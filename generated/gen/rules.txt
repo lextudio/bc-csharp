@@ -1,0 +1,200 @@
+# What the tools cannot find out about the names of the C# library. One rule in a line, the letter says which:
+#   T type published         a Java type and its partner              S type name             a type with a name of its own
+#   X published              never a partner                          W method/count word     another word for a method, everywhere
+#   M type member published  the name of a member; member/count for a method                 I type method  stays protected internal
+# and for the code that is kept of the C# library:
+#   F file    is left out                                             E type    is left out
+#   A type method   its overloads with spans call the ones with arrays, because the converted class does more there
+#   H type    the file of the C# library is taken, not the generated one
+T Org.BouncyCastle.Asn1.ASN1Encodable Org.BouncyCastle.Asn1.IAsn1Convertible
+T Org.BouncyCastle.Asn1.ASN1Object Org.BouncyCastle.Asn1.Asn1Encodable
+T Org.BouncyCastle.Asn1.ASN1Primitive Org.BouncyCastle.Asn1.Asn1Object
+W toasn1primitive/0 ToAsn1Object
+W update/3 BlockUpdate
+W size/0 Count
+T Org.BouncyCastle.Asn1.X509.TBSCertList+CRLEntry Org.BouncyCastle.Asn1.X509.CrlEntry
+X Org.BouncyCastle.Pqc.Crypto.Frodo.FrodoMatrixGenerator
+T Org.BouncyCastle.Asn1.X509.Certificate Org.BouncyCastle.Asn1.X509.X509CertificateStructure
+T Org.BouncyCastle.Asn1.X509.Attribute Org.BouncyCastle.Asn1.X509.AttributeX509
+T Org.BouncyCastle.Util.Pack Org.BouncyCastle.Crypto.Utilities.Pack
+T Org.BouncyCastle.Math.Ec.ECCurve+AbstractFp Org.BouncyCastle.Math.EC.AbstractFpCurve
+T Org.BouncyCastle.Math.Ec.ECCurve+Fp Org.BouncyCastle.Math.EC.FpCurve
+T Org.BouncyCastle.Math.Ec.ECCurve+AbstractF2m Org.BouncyCastle.Math.EC.AbstractF2mCurve
+T Org.BouncyCastle.Math.Ec.ECCurve+F2m Org.BouncyCastle.Math.EC.F2mCurve
+T Org.BouncyCastle.Math.Ec.ECPoint+AbstractFp Org.BouncyCastle.Math.EC.AbstractFpPoint
+T Org.BouncyCastle.Math.Ec.ECPoint+Fp Org.BouncyCastle.Math.EC.FpPoint
+T Org.BouncyCastle.Math.Ec.ECPoint+AbstractF2m Org.BouncyCastle.Math.EC.AbstractF2mPoint
+T Org.BouncyCastle.Math.Ec.ECPoint+F2m Org.BouncyCastle.Math.EC.F2mPoint
+T Org.BouncyCastle.Math.Ec.ECFieldElement+AbstractFp Org.BouncyCastle.Math.EC.AbstractFpFieldElement
+T Org.BouncyCastle.Math.Ec.ECFieldElement+Fp Org.BouncyCastle.Math.EC.FpFieldElement
+T Org.BouncyCastle.Math.Ec.ECFieldElement+AbstractF2m Org.BouncyCastle.Math.EC.AbstractF2mFieldElement
+T Org.BouncyCastle.Math.Ec.ECFieldElement+F2m Org.BouncyCastle.Math.EC.F2mFieldElement
+T Org.BouncyCastle.Asn1.Cmp.PKIStatus Org.BouncyCastle.Asn1.Cmp.PkiStatusEncodable
+W dofinal/3 OutputFinal
+W dooutput/3 Output
+F asn1/ConstructedDLEncoding.cs
+F asn1/ConstructedILEncoding.cs
+F asn1/PrimitiveEncoding.cs
+F asn1/PrimitiveEncodingSuffixed.cs
+F asn1/PrimitiveDerEncoding.cs
+F asn1/PrimitiveDerEncodingSuffixed.cs
+F asn1/ConstructedDerEncoding.cs
+F asn1/TaggedDLEncoding.cs
+F asn1/TaggedILEncoding.cs
+F asn1/TaggedDerEncoding.cs
+F asn1/DERSetGenerator.cs
+F asn1/DERSequenceParser.cs
+F asn1/DERSetParser.cs
+F asn1/DerStringBase.cs
+F tls/crypto/impl/bc/BcTlsCcmImpl.cs
+T Org.BouncyCastle.Asn1.X509.TBSCertificate Org.BouncyCastle.Asn1.X509.TbsCertificateStructure
+H Org.BouncyCastle.Asn1.BerOctetStringGenerator
+H Org.BouncyCastle.Asn1.BerSequenceGenerator
+H Org.BouncyCastle.Crypto.Parameters.ParametersWithIV
+H Org.BouncyCastle.Asn1.Cms.AttributeTable
+H Org.BouncyCastle.Asn1.Cms.IssuerAndSerialNumber
+H Org.BouncyCastle.Asn1.Pkcs.IssuerAndSerialNumber
+H Org.BouncyCastle.Asn1.Sec.ECPrivateKeyStructure
+H Org.BouncyCastle.Asn1.Ocsp.OcspObjectIdentifiers
+H Org.BouncyCastle.Asn1.Pkcs.MacData
+H Org.BouncyCastle.Crypto.Parameters.Gost3410PrivateKeyParameters
+H Org.BouncyCastle.Asn1.Pkcs.PrivateKeyInfo
+H Org.BouncyCastle.Crypto.Parameters.DHPrivateKeyParameters
+H Org.BouncyCastle.Asn1.Misc.MiscObjectIdentifiers
+H Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters
+H Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters
+H Org.BouncyCastle.Crypto.Parameters.DesParameters
+H Org.BouncyCastle.Crypto.Parameters.DesEdeParameters
+H Org.BouncyCastle.Crypto.Parameters.RC2Parameters
+H Org.BouncyCastle.Crypto.Parameters.DHPublicKeyParameters
+H Org.BouncyCastle.Asn1.X509.CrlNumber
+H Org.BouncyCastle.Crypto.Parameters.Gost3410PublicKeyParameters
+H Org.BouncyCastle.Asn1.X509.CertificateList
+H Org.BouncyCastle.Asn1.X509.X509Extensions
+H Org.BouncyCastle.Asn1.X509.CrlEntry
+H Org.BouncyCastle.Asn1.X509.X509ExtensionsGenerator
+M Org.BouncyCastle.Crypto.Params.MLDSAPrivateKeyParameters GetPublicKey/0 GetPublicKeyEncoded
+M Org.BouncyCastle.Crypto.Params.MLDSAPrivateKeyParameters GetPublicKeyParameters/0 GetPublicKey
+M Org.BouncyCastle.Crypto.Params.MLKEMPrivateKeyParameters GetPublicKey/0 GetPublicKeyEncoded
+M Org.BouncyCastle.Crypto.Params.MLKEMPrivateKeyParameters GetPublicKeyParameters/0 GetPublicKey
+M Org.BouncyCastle.Crypto.Params.SLHDSAPrivateKeyParameters GetPublicKey/0 GetPublicKeyEncoded
+H Org.BouncyCastle.Asn1.Asn1Generator
+H Org.BouncyCastle.Asn1.BerGenerator
+H Org.BouncyCastle.Asn1.DerGenerator
+H Org.BouncyCastle.Asn1.DerSequenceGenerator
+H Org.BouncyCastle.Asn1.X509.X509Name
+H Org.BouncyCastle.Asn1.X509.X509NameEntryConverter
+H Org.BouncyCastle.Asn1.X509.X509DefaultEntryConverter
+H Org.BouncyCastle.Asn1.X509.X509NameTokenizer
+H Org.BouncyCastle.Crypto.BufferedAsymmetricBlockCipher
+H Org.BouncyCastle.Crypto.Parameters.ECKeyParameters
+H Org.BouncyCastle.Crypto.Parameters.ECDomainParameters
+H Org.BouncyCastle.Crypto.Parameters.DHKeyParameters
+H Org.BouncyCastle.Asn1.DLGenerator
+H Org.BouncyCastle.Asn1.DLSequenceGenerator
+H Org.BouncyCastle.Asn1.DLOctetStringGenerator
+H Org.BouncyCastle.Asn1.X509.AuthorityKeyIdentifier
+H Org.BouncyCastle.Asn1.X509.SubjectKeyIdentifier
+H Org.BouncyCastle.Asn1.X509.BasicConstraints
+H Org.BouncyCastle.Asn1.X509.KeyUsage
+H Org.BouncyCastle.Asn1.Tsp.MessageImprint
+H Org.BouncyCastle.Asn1.Pkcs.EncryptedPrivateKeyInfo
+H Org.BouncyCastle.Asn1.Pkcs.KeyDerivationFunc
+H Org.BouncyCastle.Asn1.Pkcs.EncryptionScheme
+H Org.BouncyCastle.Asn1.Pkcs.PbeS2Parameters
+H Org.BouncyCastle.Asn1.Pkcs.Pbkdf2Params
+H Org.BouncyCastle.Asn1.Pkcs.PbeParameter
+H Org.BouncyCastle.Asn1.Pkcs.Pkcs12PbeParams
+H Org.BouncyCastle.Asn1.Cms.CcmParameters
+H Org.BouncyCastle.Asn1.Cms.GcmParameters
+H Org.BouncyCastle.Asn1.Cms.OriginatorPublicKey
+H Org.BouncyCastle.Asn1.X509.CrlReason
+H Org.BouncyCastle.Asn1.Ocsp.OcspResponseStatus
+H Org.BouncyCastle.Asn1.Cmp.PkiFreeText
+H Org.BouncyCastle.Asn1.X509.TbsCertificateList
+H Org.BouncyCastle.Asn1.X509.DigestInfo
+H Org.BouncyCastle.Asn1.X9.X962Parameters
+H Org.BouncyCastle.Crypto.Parameters.Gost3410KeyParameters
+H Org.BouncyCastle.Crypto.Parameters.Gost3410Parameters
+H Org.BouncyCastle.Crypto.Parameters.ECNamedDomainParameters
+H Org.BouncyCastle.Crypto.Parameters.ECGost3410Parameters
+H Org.BouncyCastle.Asn1.Utilities.Asn1Dump
+F crypto/signers/mldsa/Symmetric.cs
+F crypto/kems/mlkem/Cbd.cs
+F crypto/kems/mlkem/IndCpa.cs
+F crypto/kems/mlkem/Ntt.cs
+F crypto/kems/mlkem/Poly.cs
+F crypto/kems/mlkem/PolyVec.cs
+F crypto/kems/mlkem/Reduce.cs
+H Org.BouncyCastle.Utilities.IO.Pem.PemReader
+H Org.BouncyCastle.Utilities.IO.Pem.PemWriter
+M Org.BouncyCastle.Asn1.X509.TBSCertificate GetVersion/0 GetVersionNumber
+M Org.BouncyCastle.Asn1.X509.TBSCertificate GetVersionNumber/0 GetVersion
+M Org.BouncyCastle.Asn1.X509.Certificate GetVersion/0 GetVersionNumber
+M Org.BouncyCastle.Asn1.X509.Certificate GetVersionNumber/0 GetVersion
+M Org.BouncyCastle.Asn1.ASN1UTCTime GetTime/0 GetTimeString
+I Org.BouncyCastle.Math.Ec.ECPoint getCompressionYTilde
+M Org.BouncyCastle.Crypto.Agreement.Srp.SRP6Client a privA
+M Org.BouncyCastle.Crypto.Agreement.Srp.SRP6Client A pubA
+M Org.BouncyCastle.Crypto.Agreement.Srp.SRP6Server b privB
+M Org.BouncyCastle.Crypto.Agreement.Srp.SRP6Server B pubB
+M Org.BouncyCastle.Crypto.Agreement.ECDHBasicAgreement key privKey
+M Org.BouncyCastle.Crypto.Agreement.ECMQVBasicAgreement privateParams privParams
+M Org.BouncyCastle.Crypto.Generators.RSAKeyPairGenerator param parameters
+S Org.BouncyCastle.Asn1.X509.PKIXNameConstraintValidator Org.BouncyCastle.Asn1.X509.NameConstraintChecker
+S Org.BouncyCastle.Crypto.Util.PrivateKeyFactory Org.BouncyCastle.Crypto.Utilities.PrivateKeyReader
+S Org.BouncyCastle.Crypto.Util.PublicKeyFactory Org.BouncyCastle.Crypto.Utilities.PublicKeyReader
+S Org.BouncyCastle.Crypto.Params.CCMParameters Org.BouncyCastle.Crypto.Parameters.CcmModeParameters
+S Org.BouncyCastle.Math.Ec.Rfc8032.Ed25519+Algorithm Org.BouncyCastle.Math.EC.Rfc8032.Ed25519+Variant
+S Org.BouncyCastle.Math.Ec.Rfc8032.Ed448+Algorithm Org.BouncyCastle.Math.EC.Rfc8032.Ed448+Variant
+M Org.BouncyCastle.Crypto.Params.SRP6GroupParameters N n_
+M Org.BouncyCastle.Tls.Crypto.SRP6Group N n_
+M Org.BouncyCastle.Tls.TlsUtils VectorOfOne/1 VectorOfSingle
+H Org.BouncyCastle.Crypto.Parameters.Argon2Parameters
+H Org.BouncyCastle.Crypto.Generators.Argon2BytesGenerator
+H Org.BouncyCastle.Bcpg.PacketFormat
+T Org.BouncyCastle.Bcpg.PacketFormat Org.BouncyCastle.Bcpg.PacketFormat
+M Org.BouncyCastle.Crypto.Params.Argon2Parameters ARGON2_VERSION_13 Version13
+M Org.BouncyCastle.Openpgp.PGPSecretKey ExtractPrivateKey/1 ExtractPrivateKeyWith
+M Org.BouncyCastle.Openpgp.PGPSignatureSubpacketVector GetCriticalTags/0 GetCriticalTagNumbers
+M Org.BouncyCastle.Openpgp.PGPLiteralData NOW NowDate
+M Org.BouncyCastle.Tls.SecurityParameters negotiatedVersion m_negotiatedVersion
+H Org.BouncyCastle.Asn1.X509.KeyPurposeID
+H Org.BouncyCastle.Asn1.X509.ExtendedKeyUsage
+H Org.BouncyCastle.Asn1.Esf.OtherCertID
+H Org.BouncyCastle.Asn1.Esf.OtherHash
+H Org.BouncyCastle.Asn1.Esf.OtherHashAlgAndValue
+H Org.BouncyCastle.Asn1.Esf.OtherSigningCertificate
+H Org.BouncyCastle.Asn1.Esf.SignerLocation
+H Org.BouncyCastle.Asn1.IsisMtt.Ocsp.RequestedCertificate
+H Org.BouncyCastle.Crypto.Parameters.Gost3410KeyGenerationParameters
+F openpgp/PgpUnknown.cs
+M Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo GetPublicKey/0 GetParsedPublicKey
+M Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo GetPublicKeyData/0 GetPublicKey
+H Org.BouncyCastle.Crypto.CipherKeyGenerator
+H Org.BouncyCastle.Crypto.Generators.DesKeyGenerator
+H Org.BouncyCastle.Crypto.Generators.DesEdeKeyGenerator
+H Org.BouncyCastle.Crypto.Generators.Poly1305KeyGenerator
+H Org.BouncyCastle.Crypto.Agreement.DHBasicAgreement
+H Org.BouncyCastle.Crypto.Agreement.DHAgreement
+H Org.BouncyCastle.Crypto.Engines.ElGamalEngine
+H Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters
+H Org.BouncyCastle.Crypto.Engines.RsaCoreEngine
+H Org.BouncyCastle.Crypto.Parameters.RsaPrivateCrtKeyParameters
+H Org.BouncyCastle.Crypto.Agreement.Kdf.DHKdfParameters
+H Org.BouncyCastle.Crypto.Agreement.Kdf.ECDHKekGenerator
+H Org.BouncyCastle.Crypto.Agreement.Kdf.ConcatenationKdfGenerator
+H Org.BouncyCastle.Crypto.Generators.Gost3410KeyPairGenerator
+H Org.BouncyCastle.Crypto.Signers.DsaSigner
+H Org.BouncyCastle.Crypto.Engines.NaccacheSternEngine
+H Org.BouncyCastle.Crypto.Parameters.NaccacheSternPrivateKeyParameters
+X Org.BouncyCastle.Crypto.Utilities.ECGost3410Utilities
+M Org.BouncyCastle.Math.Primes+MROutput ProvablyCompositeNotPrimePower/0 ProvablyCompositeNotPrimePower
+A Org.BouncyCastle.Crypto.Macs.GMac DoFinal
+A Org.BouncyCastle.Crypto.Macs.SipHash DoFinal
+A Org.BouncyCastle.Crypto.Macs.Dstu7564Mac DoFinal
+A Org.BouncyCastle.Crypto.Macs.Dstu7624Mac DoFinal
+A Org.BouncyCastle.Crypto.Macs.ISO9797Alg3Mac DoFinal
+A Org.BouncyCastle.Crypto.Modes.KCcmBlockCipher ProcessPacket
+A Org.BouncyCastle.Crypto.Signers.HashMLDsaSigner BlockUpdate
+A Org.BouncyCastle.Crypto.Signers.HashSlhDsaSigner BlockUpdate

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The C# library as it is, for the same runtime. The names and types of the generated one follow it. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>BouncyCastle.Cryptography</AssemblyName>
+    <LangVersion>preview</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <WarningLevel>0</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../crypto/src/**/*.cs" Exclude="../../../crypto/src/obj/**;../../../crypto/src/bin/**;../../../crypto/src/AssemblyInfo.cs" />
+    <InternalsVisibleTo Include="BouncyCastle.Crypto.Tests" />
+  </ItemGroup>
+</Project>

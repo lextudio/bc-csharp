@@ -1,0 +1,58 @@
+# Corrections of generated files, relative to src, that the converter needs. The converted Java tests run with them.
+
+@ tls/CertificateStatus.cs
+- 		if (!IsCorrectType(statusType, response)) {
+- 			throw new System.ArgumentException("'response' is not an instance of the correct type");
++ 		if (response is System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse> list) response = Sharpen.NetCollections.From(list, (Vector<object>)null);
++ 		if (!IsCorrectType(statusType, response)) {
++ 			throw new System.ArgumentException("'response' is not an instance of the correct type");
+
+- 	public virtual object Response {
+- 		get {
+- 			return response;
++ 	public virtual object Response {
++ 		get {
++ 			return response is Vector<object> list ? Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse>(list) : response;
+
+@ crypto/generators/RSAKeyPairGenerator.cs
+- 		this.parameters = (RsaKeyGenerationParameters)param;
++ 		this.parameters = param as RsaKeyGenerationParameters ?? new RsaKeyGenerationParameters(BigInteger.ValueOf(0x10001), param.Random, param.Strength, 100);
+
+@ util/Properties.cs
+- 		return JavaSystem.GetProperty(propertyName);
++ 		string own = null;
++ 		Own(propertyName, ref own);
++ 		return own ?? JavaSystem.GetProperty(propertyName);
+
+- 	private Properties() {
++ 	static partial void Own(string propertyName, ref string value);
++
++ 	private Properties() {
+
+- const string Asn1MaxLimit = "org.bouncycastle.asn1.max_limit"
++ const string Asn1MaxLimit = "Org.BouncyCastle.Asn1.MaxLimit"
+
+- const string DHMaxSize = "org.bouncycastle.dh.max_size"
++ const string DHMaxSize = "Org.BouncyCastle.DH.MaxSize"
+
+- const string DsaMaxSize = "org.bouncycastle.dsa.max_size"
++ const string DsaMaxSize = "Org.BouncyCastle.Dsa.MaxSize"
+
+- const string PbeMaxIterationCount = "org.bouncycastle.pbe.max_iteration_count"
++ const string PbeMaxIterationCount = "Org.BouncyCastle.Pbe.MaxIterationCount"
+
+- const string PbeMaxScryptMemory = "org.bouncycastle.pbe.max_scrypt_memory"
++ const string PbeMaxScryptMemory = "Org.BouncyCastle.Pbe.MaxScryptMemory"
+
+- const string PKMacMaxIterationCount = "org.bouncycastle.pkmac.max_iteration_count"
++ const string PKMacMaxIterationCount = "Org.BouncyCastle.PKMac.MaxIterationCount"
+
+- const string X509MaxPolicyNodes = "org.bouncycastle.x509.max_policy_nodes"
++ const string X509MaxPolicyNodes = "Org.BouncyCastle.X509.MaxPolicyNodes"
+
+- const string X509Sgp22NameConstraints = "org.bouncycastle.x509.sgp22_name_constraints"
++ const string X509Sgp22NameConstraints = "Org.BouncyCastle.X509.Sgp22NameConstraints"
+
+- const string X509AllowLenientRfc822Name = "org.bouncycastle.x509.allow_lenient_rfc822_name"
++ const string X509AllowLenientRfc822Name = "Org.BouncyCastle.X509.AllowLenientRfc822Name"
+

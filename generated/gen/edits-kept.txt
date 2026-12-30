@@ -1,0 +1,298 @@
+# Corrections of files that are kept of the C# library, relative to crypto/src: "@ file", old lines with "- ", new lines with "+ "
+
+@ crypto/kems/MLKemEncapsulator.cs
+- m_engine.CipherTextBytes
++ m_engine.GetCipherTextBytes()
+
+- Span<byte> randBytes = stackalloc byte[MLKemEngine.SymBytes];
++ byte[] randBytes = new byte[MLKemEngine.SymBytes];
+
+- m_engine.KemEncrypt(m_publicKey.Encoding.AsSpan(), randBytes, encapsulation, secret);
++ byte[][] made = m_engine.KemEncrypt(m_publicKey, randBytes);
++ made[0].CopyTo(secret);
++ made[1].CopyTo(encapsulation);
+
+- return keyParameterSet.Engine;
++ return MLKemEngine.GetInstance(keyParameters);
+
+@ crypto/kems/MLKemDecapsulator.cs
+- m_engine.CipherTextBytes
++ m_engine.GetCipherTextBytes()
+
+- m_engine.KemDecrypt(m_privateKey.Encoding.AsSpan(), encapsulation, secret);
++ m_engine.KemDecrypt(m_privateKey, encapsulation.ToArray()).CopyTo(secret);
+
+- return keyParameterSet.Engine;
++ return MLKemEngine.GetInstance(keyParameters);
+
+@ crypto/parameters/MLKemParameterSet.cs
+- private readonly MLKemEngine m_engine;
++
+
+- m_engine = new MLKemEngine(k);
++
+
+- m_engine.CipherTextBytes
++ Engine.GetCipherTextBytes()
+
+- internal MLKemEngine Engine => m_engine;
++ internal MLKemEngine Engine => MLKemEngine.GetInstance(MLKemParameters.ByName[m_name]);
+
+@ crypto/parameters/MLDsaParameterSet.cs
+- internal MLDsaEngine GetEngine(SecureRandom random) => new MLDsaEngine(m_mode, random);
++
+
+@ security/PrivateKeyFactory.cs
+- parameters.ParameterSet.Engine.SecretKeyBytes
++ parameters.ParameterSet.Engine.GetSecretKeyBytes()
+
+- CreateKey(PrivateKeyInfoFactory.
++ CreateKey(Org.BouncyCastle.Pkcs.PrivateKeyInfoFactory.
+
+@ security/ParameterUtilities.cs
+- CcmParameters.GetInstance(asn1Params)
++ Asn1.Cms.CcmParameters.GetInstance(asn1Params)
+
+@ asn1/x509/CRLReason.cs
+-         public CrlReason(int reason)
++         public static new CrlReason GetInstance(object obj) => obj == null ? null : obj as CrlReason ?? new CrlReason(DerEnumerated.GetInstance(obj));
++
++         internal static CrlReason Lookup(int value) => new CrlReason(value);
++
++         public CrlReason(int reason)
+
+@ asn1/ocsp/OCSPResponseStatus.cs
+-         public OcspResponseStatus(int value)
++         public static new OcspResponseStatus GetInstance(object obj) => obj == null ? null : obj as OcspResponseStatus ?? new OcspResponseStatus(DerEnumerated.GetInstance(obj));
++
++         public OcspResponseStatus(int value)
+
+@ asn1/pkcs/KeyDerivationFunc.cs
+-         internal KeyDerivationFunc(Asn1Sequence seq)
+-             : base(seq)
+-         {
+-         }
++         internal KeyDerivationFunc(Asn1Sequence seq)
++             : this(AlgorithmIdentifier.GetInstance(seq))
++         {
++         }
++
++         private KeyDerivationFunc(AlgorithmIdentifier id)
++             : base(id.Algorithm, id.Parameters)
++         {
++         }
++
++         public static new KeyDerivationFunc GetInstance(object obj) => obj == null ? null : obj as KeyDerivationFunc ?? new KeyDerivationFunc(AlgorithmIdentifier.GetInstance(obj));
+
+@ asn1/pkcs/PrivateKeyInfo.cs
+-         public PrivateKeyInfo(AlgorithmIdentifier privateKeyAlgorithm, Asn1Encodable privateKey)
++         internal PrivateKeyInfo(AlgorithmIdentifier privateKeyAlgorithm, byte[] privateKey)
++             : this(privateKeyAlgorithm, new Raw(privateKey))
++         {
++         }
++
++         internal PrivateKeyInfo(AlgorithmIdentifier privateKeyAlgorithm, byte[] privateKey, Asn1Set attributes)
++             : this(privateKeyAlgorithm, new Raw(privateKey), attributes)
++         {
++         }
++
++         private sealed class Raw(byte[] contents) : Asn1Encodable
++         {
++             internal byte[] Contents => contents;
++             public override Asn1Object ToAsn1Object() => new DerOctetString(contents);
++         }
++
++         public PrivateKeyInfo(AlgorithmIdentifier privateKeyAlgorithm, Asn1Encodable privateKey)
+
+@ asn1/cms/AttributeTable.cs
+- new Attributes(this)
++ new Attributes(ToAsn1EncodableVector())
+
+- public Asn1EncodableVector ToAsn1EncodableVector() => Asn1EncodableVector.FromCollection(this);
++ public Asn1EncodableVector ToAsn1EncodableVector() { var v = new Asn1EncodableVector(Count); foreach (var a in this) v.Add(a); return v; }
+
+@ asn1/x509/Rfc5280Asn1Utilities.cs
+- new DerUtcTime(dateTime, 2049)
++ new DerUtcTime(dateTime)
+
+@ tls/TlsUtilities.cs
+- VectorOfOne
++ ListOfOne
+
+@ tls/AbstractTlsClient.cs
+- VectorOfOne
++ ListOfOne
+
+@ x509/AttributeCertificateHolder.cs
+- new ObjectDigestInfo(digestedObjectType, otherObjectTypeID,
++ new ObjectDigestInfo(digestedObjectType, otherObjectTypeID == null ? null : new DerObjectIdentifier(otherObjectTypeID),
+
+@ x509/DeltaCertificateTool.cs
+- issuerUniqueID: null, subjectUniqueID: null,
++ null, null,
+
+- descriptor.Validity
++ descriptor.GetValidityObject()
+
+@ crypto/signers/CompositeMLDsaSigner.cs
+- deterministic: false
++ false
+
+@ pqc/crypto/bike/BikeEngine.cs
+- Sha3Digest.CalculateDigest(e01, 16 * R_BYTE, hashRes, 384);
++ byte[] bytes = new byte[2 * R_BYTE];
++ for (int i = 0; i < bytes.Length; i++) bytes[i] = (byte)(e01[i >> 3] >> (8 * (i & 7)));
++ var sha3 = new Sha3Digest(384);
++ sha3.BlockUpdate(bytes, 0, bytes.Length);
++ sha3.DoFinal(hashRes);
+
+@ pqc/crypto/lms/LmsUtils.cs
+- new ShortenedDigest(digest, length)
++ new ShortenedDigest((IExtendedDigest)digest, length)
+
+@ pqc/asn1/CmcePrivateKey.cs
+-         : Asn1Object
++         : Asn1Encodable
+
+- public Asn1Object ToAsn1Primitive()
++ public override Asn1Object ToAsn1Object() => ToAsn1Primitive();
++         public Asn1Object ToAsn1Primitive()
+
+-         internal override IAsn1Encoding GetEncoding(int encoding)
+-         {
+-             return ToAsn1Primitive().GetEncoding(encoding);
+-         }
+- 
+-         internal override IAsn1Encoding GetEncodingImplicit(int encoding, int tagClass, int tagNo)
+-         {
+-             return ToAsn1Primitive().GetEncodingImplicit(encoding, tagClass, tagNo);
+-         }
+- 
+-         internal sealed override DerEncoding GetEncodingDer()
+-         {
+-             return ToAsn1Primitive().GetEncodingDer();
+-         }
+- 
+-         internal sealed override DerEncoding GetEncodingDerImplicit(int tagClass, int tagNo)
+-         {
+-             return ToAsn1Primitive().GetEncodingDerImplicit(tagClass, tagNo);
+-         }
+- 
+-         /// <inheritdoc/>
+-         protected override bool Asn1Equals(Asn1Object asn1Object)
+-         {
+-             return ToAsn1Primitive().CallAsn1Equals(asn1Object);
+-         }
+- 
+-         /// <inheritdoc/>
+-         protected override int Asn1GetHashCode()
+-         {
+-             return ToAsn1Primitive().CallAsn1GetHashCode();
+-         }
++
+
+@ pqc/asn1/CmcePublicKey.cs
+-         : Asn1Object
++         : Asn1Encodable
+
+- public Asn1Object ToAsn1Primitive()
++ public override Asn1Object ToAsn1Object() => ToAsn1Primitive();
++         public Asn1Object ToAsn1Primitive()
+
+-         internal override IAsn1Encoding GetEncoding(int encoding)
+-         {
+-             return ToAsn1Primitive().GetEncoding(encoding);
+-         }
+- 
+-         internal override IAsn1Encoding GetEncodingImplicit(int encoding, int tagClass, int tagNo)
+-         {
+-             return ToAsn1Primitive().GetEncodingImplicit(encoding, tagClass, tagNo);
+-         }
+- 
+-         internal override DerEncoding GetEncodingDer()
+-         {
+-             return ToAsn1Primitive().GetEncodingDer();
+-         }
+- 
+-         internal override DerEncoding GetEncodingDerImplicit(int tagClass, int tagNo)
+-         {
+-             return ToAsn1Primitive().GetEncodingDerImplicit(tagClass, tagNo);
+-         }
+- 
+-         /// <inheritdoc/>
+-         protected override bool Asn1Equals(Asn1Object asn1Object)
+-         {
+-             return ToAsn1Primitive().CallAsn1Equals(asn1Object);
+-         }
+- 
+-         /// <inheritdoc/>
+-         protected override int Asn1GetHashCode()
+-         {
+-             return ToAsn1Primitive().CallAsn1GetHashCode();
+-         }
++
+
+@ crypto/parameters/ECNamedDomainParameters.cs
+-         public static ECNamedDomainParameters LookupOid(DerObjectIdentifier oid)
++         internal static ECNamedDomainParameters Lookup(DerObjectIdentifier oid) => LookupOid(oid);
++
++         public static ECNamedDomainParameters LookupOid(DerObjectIdentifier oid)
+
+@ asn1/ocsp/OCSPObjectIdentifiers.cs
+-         public static readonly DerObjectIdentifier PkixOcspNocheck = PkixOcsp.Branch("5");
++         public static readonly DerObjectIdentifier PkixOcspNocheck = PkixOcsp.Branch("5");
++         internal static DerObjectIdentifier id_pkix_ocsp_nocheck => PkixOcspNocheck;
+
+@ x509/store/X509CertStoreSelector.cs
+- eku.Contains(KeyPurposeID.AnyExtendedKeyUsage)
++ eku.Contains(KeyPurposeID.AnyExtendedKeyUsage.ToOID())
+
+@ asn1/x509/TBSCertList.cs
+- private TbsCertificateList(Asn1Sequence seq)
++ internal TbsCertificateList(Asn1Sequence seq)
+
+@ tsp/TSPUtil.cs
+- KeyPurposeID.id_kp_timeStamping
++ KeyPurposeID.IdKPTimeStamping
+
+@ asn1/x509/KeyPurposeId.cs
+-         private KeyPurposeID(string id)
++         internal DerObjectIdentifier ToOID() => this;
++
++         private KeyPurposeID(string id)
+
+@ openpgp/PgpSecretKey.cs
+- new PublicKeyPacket(PublicKeyPacket.Version4, PublicKeyAlgorithmTag.ECDsa,
++ new PublicKeyPacket(PublicKeyAlgorithmTag.ECDsa,
+
+@ asn1/x509/X509Name.cs
+-             if (element is X509Name x509Name)
+-                 return x509Name;
++             if (element is X509Name x509Name)
++                 return x509Name;
++             if (element is X500.X500Name x500Name)
++                 return new X509Name((Asn1Sequence)x500Name.ToAsn1Object());
+
+@ asn1/x509/X509Extensions.cs
+-             if (obj is Asn1Sequence sequence)
+-                 return new X509Extensions(sequence);
++             if (obj is Asn1Sequence sequence)
++                 return new X509Extensions(sequence);
++             if (obj is Extensions extensions)
++                 return new X509Extensions((Asn1Sequence)extensions.ToAsn1Object());
+
+@ asn1/x509/X509Extensions.cs
+- Asn1Sequence asn1Sequence = Asn1Sequence.GetOptional(element);
++ Asn1Sequence asn1Sequence = Asn1Sequence.GetOptional(element is Extensions ? element.ToAsn1Object() : element);
+
+@ crypto/modes/KCcmBlockCipher.cs
+- Convert.ToInt32(associatedText.Length)
++ associatedText.Size()
+
+- Convert.ToInt32(data.Length)
++ data.Size()
+
+@ crypto/signers/DsaSigner.cs
+- : IDsa
++ : IDsaExt
+

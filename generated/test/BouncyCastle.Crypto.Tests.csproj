@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The tests of the C# library on the generated one. -p:Library=published runs them on the C# library itself, to compare. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>BouncyCastle.Crypto.Tests</AssemblyName>
+    <RootNamespace>Org.BouncyCastle</RootNamespace>
+    <LangVersion>preview</LangVersion>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <WarningLevel>0</WarningLevel>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <Tests>$(MSBuildThisFileDirectory)../../crypto/test/</Tests>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Tests)src/**/*.cs" Exclude="$(Tests)src/**/examples/**/*.cs" />
+    <EmbeddedResource Include="$(Tests)data/**/*.*" Exclude="$(Tests)data/**/README.txt" LinkBase="data" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.2.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Library)' == 'published'">
+    <ProjectReference Include="../gen/published/published.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Library)' != 'published'">
+    <!-- These look into classes that are other ones here -->
+    <Compile Remove="$(Tests)src/crypto/signers/slhdsa/test/SlhDsaEngineTest.cs;$(Tests)src/crypto/signers/slhdsa/test/WotsPlusTest.cs;$(Tests)src/crypto/test/ChaCha7539CounterLimitTest.cs;$(Tests)src/math/raw/test/InterleaveTest.cs" />
+    <!-- With small changes, which README.md explains -->
+    <Compile Remove="$(Tests)src/tls/crypto/test/BcTlsCryptoTest.cs;$(Tests)src/tls/test/AbstractTlsServerResetTest.cs;$(Tests)src/openssl/test/ReaderTest.cs;$(Tests)src/openpgp/test/PGPSignatureTest.cs" />
+    <Compile Include="*.cs" />
+    <ProjectReference Include="../BouncyCastle.Cryptography.csproj" />
+  </ItemGroup>
+</Project>

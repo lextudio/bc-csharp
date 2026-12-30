@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The converted tests of the Java library, on the converted code before the corrections for .NET -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>Program</StartupObject>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>preview</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <WarningLevel>0</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;../work/cs/**/*.cs;../../own/BigInteger.cs;../../own/BigIntegerJava.cs;../../own/Formats.cs;../../own/Java.cs;../../own/NetCollections.cs;../../own/SecureRandom.cs;../../own/enums/*.cs;../../sharpen/*.cs" />
+  </ItemGroup>
+</Project>

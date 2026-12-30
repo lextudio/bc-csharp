@@ -1,0 +1,6 @@
+# Text that is taken as it is, blanks at the end of a line included
+*.patch text eol=lf -whitespace
+gen/edits-*.txt -whitespace
+/src/** -whitespace
+/kept/** -whitespace
+/test/*.cs -whitespace

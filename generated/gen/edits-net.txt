@@ -1,0 +1,869 @@
+# Corrections of generated files, relative to src, for .NET: exceptions, checks and properties as the C# library has them.
+# They are made after the Java tests.
+
+@ asn1/ASN1Sequence.cs
+- 		else if (obj is Asn1Encodable) {
+- 			Asn1Object primitive = ((Asn1Encodable)obj).ToAsn1Object();
++ 		else if (obj is IAsn1Convertible) {
++ 			Asn1Object primitive = ((IAsn1Convertible)obj).ToAsn1Object();
+
+@ asn1/ASN1Set.cs
+- 		else if (obj is Asn1Encodable) {
+- 			Asn1Object primitive = ((Asn1Encodable)obj).ToAsn1Object();
++ 		else if (obj is IAsn1Convertible) {
++ 			Asn1Object primitive = ((IAsn1Convertible)obj).ToAsn1Object();
+
+@ asn1/ASN1ObjectIdentifier.cs
+- throw new System.ArgumentException("string " + identifier + " not a valid OID");
++ throw new System.FormatException("string " + identifier + " not a valid OID");
+
+@ asn1/ASN1RelativeOID.cs
+- throw new System.ArgumentException("string " + identifier + " not a valid relative OID");
++ throw new System.FormatException("string " + identifier + " not a valid relative OID");
+
+@ asn1/ASN1UTCTime.cs
+- 		try {
+- 			this.GetDate();
+- 		}
+- 		catch (ParseException e) {
++ 		try {
++ 			FromString(time, out _);
++ 		}
++ 		catch (System.FormatException e) {
+
+@ asn1/ASN1GeneralizedTime.cs
+- 		try {
+- 			this.GetDate();
+- 		}
+- 		catch (ParseException e) {
++ 		try {
++ 			FromString(time);
++ 		}
++ 		catch (System.FormatException e) {
+
+@ asn1/x509/GeneralSubtree.cs
+- "sequence may not be empty"
++ "Bad sequence size: 0"
+
+@ asn1/x509/SubjectDirectoryAttributes.cs
+- "sequence may not be empty"
++ "Minimum sequence size is 1"
+
+@ asn1/x509/PolicyMappings.cs
+- "sequence may not be empty"
++ "Minimum sequence size is 1"
+
+@ asn1/x509/Certificate.cs
+- 			if (sig.PadBits != 0) {
+- 				throw new System.ArgumentException("signature BIT STRING not octet aligned");
+- 			}
++
+
+@ asn1/icao/LDSSecurityObject.cs
+- 	public virtual int Version {
+- 		get {
+- 			return version.IntValueExact;
++ 	public virtual global::Org.BouncyCastle.Math.BigInteger Version {
++ 		get {
++ 			return version.Value;
+
+@ asn1/cms/BinaryTime.cs
+- throw new System.ArgumentException("'seconds' cannot be negative");
++ throw new System.ArgumentOutOfRangeException("seconds", "cannot be negative");
+
+@ asn1/pkcs/Attribute.cs
+- 		throw new System.ArgumentException("unknown object in factory: "
++ 		if (o is AttributePkcs pkcs) {
++ 			return new Attribute((Asn1Sequence)pkcs.ToAsn1Object());
++ 		}
++ 		throw new System.ArgumentException("unknown object in factory: "
+
+@ math/ec/ECCurve.cs
+- "field size out of range: " + m
++ "F2m m value out of range: " + m
+
+@ util/Arrays.cs
+- throw new System.IndexOutOfRangeException("buf.length: " + buf.Length + ", from: "
++ throw new System.ArgumentOutOfRangeException(null, "buf.length: " + buf.Length + ", from: "
+
+- throw new System.IndexOutOfRangeException("buf.length: " + buf.Length + ", off: "
++ throw new System.ArgumentOutOfRangeException(null, "buf.length: " + buf.Length + ", off: "
+
+@ crypto/fpe/FPEFF1Engine.cs
+- throw new System.NotSupportedException("FF1
++ throw new System.InvalidOperationException("FF1
+
+@ crypto/fpe/FPEFF3_1Engine.cs
+- throw new System.NotSupportedException("FPE
++ throw new System.InvalidOperationException("FPE
+
+@ crypto/digests/Haraka256Digest.cs
+- throw new System.InvalidOperationException("input must
++ throw new System.ArgumentException("input must
+
+@ crypto/digests/Haraka512Digest.cs
+- throw new System.InvalidOperationException("input must
++ throw new System.ArgumentException("input must
+
+@ crypto/digests/ShortenedDigest.cs
+- 		byte[] tmp = new byte[baseDigest.GetDigestSize()];
++ 		if (outOff > @out.Length - length) {
++ 			throw new OutputLengthException("output buffer too short");
++ 		}
++ 		byte[] tmp = new byte[baseDigest.GetDigestSize()];
+
+@ crypto/prng/drbg/SP80090DRBG.cs
+- 	int Generate(byte[] output, byte[] additionalInput, bool predictionResistant) {
+- 		throw new System.NotSupportedException();
+- 	}
++ 	int Generate(byte[] output, byte[] additionalInput, bool predictionResistant);
+
+@ crypto/modes/CCMBlockCipher.cs
+- 				throw new InvalidCipherTextException("mac check in CCM failed");
++ 				Arrays.Clear(macBlock);
++ 				throw new InvalidCipherTextException("mac check in CCM failed");
+
+@ crypto/modes/KCCMBlockCipher.cs
+- 				throw new InvalidCipherTextException("mac check failed");
++ 				Arrays.Clear(macBlock);
++ 				Arrays.Clear(mac);
++ 				throw new InvalidCipherTextException("mac check failed");
+
+@ crypto/modes/OCBBlockCipher.cs
+- 		// the final block may be written out before the tag, so the nonce counts as used from here
++ 		if (!forEncryption && mainBlockPos < macSize) {
++ 			throw new InvalidCipherTextException("data too short");
++ 		}
++ 		if (output.Length - outOff < mainBlockPos + (forEncryption ? macSize : -macSize)) {
++ 			throw new OutputLengthException("Output buffer too short");
++ 		}
++ 		// the final block may be written out before the tag, so the nonce counts as used from here
+
+@ crypto/modes/EAXBlockCipher.cs
+- 		int extra = bufOff;
+- 		byte[] tmp = new byte[bufBlock.Length];
+- 		bufOff = 0;
++ 		int extra = bufOff;
++ 		if (!forEncryption && extra < macSize) {
++ 			throw new InvalidCipherTextException("data too short");
++ 		}
++ 		if (@out.Length - outOff < extra + (forEncryption ? macSize : -macSize)) {
++ 			throw new OutputLengthException("Output buffer too short");
++ 		}
++ 		byte[] tmp = new byte[bufBlock.Length];
++ 		bufOff = 0;
+
+@ crypto/agreement/ECDHBasicAgreement.cs
+- (ECPrivateKeyParameters)key;
++ Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(key);
+
+@ crypto/agreement/ECDHCBasicAgreement.cs
+- (ECPrivateKeyParameters)key;
++ Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(key);
+
+@ crypto/agreement/ECMQVBasicAgreement.cs
+- (MqvPrivateParameters)key;
++ Sharpen.NetTypes.WithoutRandom<MqvPrivateParameters>(key);
+
+@ crypto/agreement/ECVKOAgreement.cs
+- 		ParametersWithUkm p = (ParametersWithUkm)key;
++ 		ParametersWithUkm p = Sharpen.NetTypes.WithoutRandom<ParametersWithUkm>(key);
+
+- 		this.key = (ECPrivateKeyParameters)kParam;
++ 		this.key = Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(kParam);
+
+@ crypto/agreement/X25519Agreement.cs
+- (X25519PrivateKeyParameters)parameters;
++ Sharpen.NetTypes.WithoutRandom<X25519PrivateKeyParameters>(parameters);
+
+@ crypto/agreement/X448Agreement.cs
+- (X448PrivateKeyParameters)parameters;
++ Sharpen.NetTypes.WithoutRandom<X448PrivateKeyParameters>(parameters);
+
+@ crypto/params/MLKEMPrivateKeyParameters.cs
+- 		return new MLKemPrivateKeyParameters(this, format_);
++ 		if (format == PreferredFormat) {
++ 			return this;
++ 		}
++ 		return new MLKemPrivateKeyParameters(this, format_);
+
+@ crypto/signers/HashMLDSASigner.cs
+- 		if (!expected.Name.Equals(parameters.Name)) {
++ 		if (!expected.ParameterSet.Equals(parameters.ParameterSet)) {
+
+@ bcpg/ArmoredInputStream.cs
+- "crc check failed in armored message"
++ "crc check failed in armored message."
+
+@ bcpg/AEADEncDataPacket.cs
+- throw new System.ArgumentException("chunkSize out of range");
++ throw new System.ArgumentOutOfRangeException("chunkSize");
+
+@ bcpg/sig/Utils.cs
+- throw new System.ArgumentException("Malformed data length.
++ throw new System.InvalidOperationException("Malformed data length.
+
+@ crypto/generators/ECKeyPairGenerator.cs
+- 		ECKeyGenerationParameters ecP = ECKeyGenerationParameters.Of(param);
++ 		CheckGost(param);
++ 		ECKeyGenerationParameters ecP = ECKeyGenerationParameters.Of(param);
+
+- 		this.@params = ecP.DomainParameters;
++ 		this.@params = WithGost(ecP.DomainParameters);
+
+- new ECPublicKeyParameters(Q, @params), new ECPrivateKeyParameters(d, @params)
++ new ECPublicKeyParameters(Algorithm, Q, @params), new ECPrivateKeyParameters(Algorithm, d, @params)
+
+@ openpgp/operator/PGPUtil.cs
+- 				int memorySizeExponent = s2k.GetMemorySizeExponent();
++ 				CheckLimits();
++ 				int memorySizeExponent = s2k.GetMemorySizeExponent();
+
+@ math/ec/rfc7748/X448Field.cs
+- int y_ = unchecked((int)(y));
++ long y_ = y;
+
+@ util/io/pem/PemReader.cs
+- catch (DecoderException e) {
++ catch (System.Exception e) when (e is DecoderException || e is System.FormatException) {
+
+- throw Exceptions.IoException("malformed PEM data: "
++ throw new System.IO.IOException("malformed PEM data: "
+
+@ tls/ByteQueueInputStream.cs
+- 	public override int Available() {
+- 		return buffer.Available;
+- 	}
++ 	public new virtual int Available => buffer.Available;
+
+@ asn1/ASN1Primitive.cs
+- "Extra data detected in stream"
++ "extra data found after object"
+
+@ asn1/x509/V3TBSCertificateGenerator.cs
+- "not all mandatory
++ "Not all mandatory
+
+@ crypto/digests/ShortenedDigest.cs
+- if (length > baseDigest.GetDigestSize()) {
++ if (length < 1 || length > baseDigest.GetDigestSize()) {
+
+@ asn1/cms/BinaryTime.cs
+- throw new System.ArgumentException("'time' cannot be negative");
++ throw new System.ArgumentOutOfRangeException("time", "cannot be negative");
+
+@ asn1/x509/RSAPublicKeyStructure.cs
+- if (obj is Asn1Sequence) {
+- 			return new RsaPublicKeyStructure((Asn1Sequence)obj);
+- 		}
+- 		throw new System.ArgumentException("Invalid RSAPublicKeyStructure: " + obj.GetType().GetName());
++ return new RsaPublicKeyStructure(Asn1Sequence.GetInstance(obj));
+
+@ crypto/BufferedBlockCipher.cs
+- 		cipher.Init(forEncryption, @params);
++ 		// some callers always send randomness along, for the paddings
++ 		cipher.Init(forEncryption, @params is global::Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom withRandom ? withRandom.Parameters : @params);
+
+@ crypto/agreement/ECVKOAgreement.cs
+- Sharpen.NetTypes.WithoutRandom<ParametersWithUkm>(key)
++ key as ParametersWithUkm ?? throw new System.ArgumentException("ECVkoAgreement expects ParametersWithUkm")
+
+@ crypto/generators/DSAParametersGenerator.cs
+- 		this.L = size;
+- 		this.N = GetDefaultN(size);
++ 		if (size < 512 || size > 1024 || size % 64 != 0) {
++ 			throw new System.ArgumentException("size must be from 512 - 1024 and a multiple of 64", "size");
++ 		}
++ 		this.L = size;
++ 		this.N = GetDefaultN(size);
+
+@ asn1/ASN1GeneralizedTime.cs
+- 		Date time_ = Sharpen.NetTypes.ToDate(time);
+- 		SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMddHHmmss'Z'", LocaleUtil.EN_Locale);
+- 		dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
+- 		this.contents = global::Org.BouncyCastle.Utilities.Strings.ToByteArray(dateF.Format(time_));
++ 		this.contents = System.Text.Encoding.ASCII.GetBytes(time.ToUniversalTime().ToString("yyyyMMddHHmmss.FFFFFFFK", System.Globalization.CultureInfo.InvariantCulture));
+
+@ asn1/DERGeneralizedTime.cs
+- base(Sharpen.NetTypes.ToDateTime(Sharpen.NetTypes.ToDate(time)))
++ base(time)
+
+@ bcpg/AEADEncDataPacket.cs
+- 	public virtual byte Algorithm {
+- 		get {
+- 			return algorithm;
++ 	public virtual SymmetricKeyAlgorithmTag Algorithm {
++ 		get {
++ 			return (SymmetricKeyAlgorithmTag)(algorithm);
+
+- 	public virtual byte AeadAlgorithm {
+- 		get {
+- 			return aeadAlgorithm;
++ 	public virtual AeadAlgorithmTag AeadAlgorithm {
++ 		get {
++ 			return (AeadAlgorithmTag)(aeadAlgorithm);
+
+@ bcpg/sig/RevocationKey.cs
+- 	public virtual byte SignatureClass {
+- 		get {
+- 			return data[0];
++ 	public virtual RevocationKeyTag SignatureClass {
++ 		get {
++ 			return (RevocationKeyTag)(data[0]);
+
+@ asn1/x509/AuthorityInformationAccess.cs
+- throw new System.ArgumentException("sequence may not be empty");
++ throw new System.ArgumentException("Minimum sequence size is 1", "seq");
+
+@ asn1/x509/CRLDistPoint.cs
+- throw new System.ArgumentException("sequence may not be empty");
++ throw new System.ArgumentException("Minimum sequence size is 1", "seq");
+
+@ asn1/x509/ExtendedKeyUsage.cs
+- throw new System.ArgumentException("sequence may not be empty");
++ throw new System.ArgumentException("Minimum sequence size is 1", "seq");
+
+@ asn1/x509/CertificatePolicies.cs
+- throw new System.ArgumentException("sequence may not be empty");
++ throw new System.ArgumentException("Minimum sequence size is 1", "seq");
+
+@ asn1/x509/NameConstraints.cs
+- throw new System.ArgumentException("sequence may not be empty");
++ throw new System.ArgumentException("Minimum sequence size is 1", "seq");
+
+@ crypto/params/X25519PrivateKeyParameters.cs
+- 	public void GenerateSecret(X25519PublicKeyParameters publicKey, byte[] buf, int off) {
+- 		CheckNotDestroyed();
++ 	public void GenerateSecret(X25519PublicKeyParameters publicKey, byte[] buf, int off) {
++ 		CheckNotDestroyed();
++ 		Arrays.ValidateSegment(buf, off, X25519.PointSize);
+
+@ crypto/params/X448PrivateKeyParameters.cs
+- 	public void GenerateSecret(X448PublicKeyParameters publicKey, byte[] buf, int off) {
+- 		CheckNotDestroyed();
++ 	public void GenerateSecret(X448PublicKeyParameters publicKey, byte[] buf, int off) {
++ 		CheckNotDestroyed();
++ 		Arrays.ValidateSegment(buf, off, X448.PointSize);
+
+@ crypto/prng/drbg/HashSP800DRBG.cs
+- 	public virtual int Generate(byte[] output, byte[] additionalInput, bool predictionResistant) {
++ 	public virtual int Generate(byte[] output, int outputOff, int outputLen, byte[] additionalInput, bool predictionResistant) {
++ 		Arrays.ValidateSegment(output, outputOff, outputLen);
++ 		if (outputOff == 0 && outputLen == output.Length) {
++ 			return Generate(output, additionalInput, predictionResistant);
++ 		}
++ 		byte[] part = new byte[outputLen];
++ 		int made = Generate(part, additionalInput, predictionResistant);
++ 		if (made >= 0) {
++ 			part.CopyTo(output, outputOff);
++ 		}
++ 		Arrays.Clear(part);
++ 		return made;
++ 	}
++ 
++ 	public virtual int Generate(byte[] output, byte[] additionalInput, bool predictionResistant) {
++ 		System.ArgumentNullException.ThrowIfNull(output);
+
+@ crypto/prng/drbg/HMacSP800DRBG.cs
+- 	public virtual int Generate(byte[] output, byte[] additionalInput, bool predictionResistant) {
++ 	public virtual int Generate(byte[] output, int outputOff, int outputLen, byte[] additionalInput, bool predictionResistant) {
++ 		Arrays.ValidateSegment(output, outputOff, outputLen);
++ 		if (outputOff == 0 && outputLen == output.Length) {
++ 			return Generate(output, additionalInput, predictionResistant);
++ 		}
++ 		byte[] part = new byte[outputLen];
++ 		int made = Generate(part, additionalInput, predictionResistant);
++ 		if (made >= 0) {
++ 			part.CopyTo(output, outputOff);
++ 		}
++ 		Arrays.Clear(part);
++ 		return made;
++ 	}
++ 
++ 	public virtual int Generate(byte[] output, byte[] additionalInput, bool predictionResistant) {
++ 		System.ArgumentNullException.ThrowIfNull(output);
+
+@ crypto/prng/drbg/CTRSP800DRBG.cs
+- 	public virtual int Generate(byte[] output, byte[] additionalInput, bool predictionResistant) {
++ 	public virtual int Generate(byte[] output, int outputOff, int outputLen, byte[] additionalInput, bool predictionResistant) {
++ 		Arrays.ValidateSegment(output, outputOff, outputLen);
++ 		if (outputOff == 0 && outputLen == output.Length) {
++ 			return Generate(output, additionalInput, predictionResistant);
++ 		}
++ 		byte[] part = new byte[outputLen];
++ 		int made = Generate(part, additionalInput, predictionResistant);
++ 		if (made >= 0) {
++ 			part.CopyTo(output, outputOff);
++ 		}
++ 		Arrays.Clear(part);
++ 		return made;
++ 	}
++ 
++ 	public virtual int Generate(byte[] output, byte[] additionalInput, bool predictionResistant) {
++ 		System.ArgumentNullException.ThrowIfNull(output);
+
+@ crypto/prng/drbg/DualECSP800DRBG.cs
+- 	public virtual int Generate(byte[] output, byte[] additionalInput, bool predictionResistant) {
++ 	public virtual int Generate(byte[] output, int outputOff, int outputLen, byte[] additionalInput, bool predictionResistant) {
++ 		Arrays.ValidateSegment(output, outputOff, outputLen);
++ 		if (outputOff == 0 && outputLen == output.Length) {
++ 			return Generate(output, additionalInput, predictionResistant);
++ 		}
++ 		byte[] part = new byte[outputLen];
++ 		int made = Generate(part, additionalInput, predictionResistant);
++ 		if (made >= 0) {
++ 			part.CopyTo(output, outputOff);
++ 		}
++ 		Arrays.Clear(part);
++ 		return made;
++ 	}
++ 
++ 	public virtual int Generate(byte[] output, byte[] additionalInput, bool predictionResistant) {
++ 		System.ArgumentNullException.ThrowIfNull(output);
+
+@ asn1/ASN1BitString.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public virtual string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1T61String.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1UTF8String.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1IA5String.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1UniversalString.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1PrintableString.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1GeneralString.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1NumericString.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1BMPString.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1VideotexString.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1GraphicString.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1VisibleString.cs
+- : Asn1Object, IAsn1String
++ : DerStringBase, IAsn1String
+
+- public string GetString() {
++ public override string GetString() {
+
+@ asn1/ASN1Sequence.cs
+- internal override Asn1Object ToDERObject() {
++ internal override Asn1Object ToDERObject() => MakeDer();
++ 
++ 	internal Asn1Object MakeDer() {
+
+- internal override Asn1Object ToDLObject() {
++ internal override Asn1Object ToDLObject() => MakeDL();
++ 
++ 	internal Asn1Object MakeDL() {
+
+@ asn1/ASN1Set.cs
+- internal override Asn1Object ToDERObject() {
++ internal override Asn1Object ToDERObject() => MakeDer();
++ 
++ 	internal Asn1Object MakeDer() {
+
+- internal override Asn1Object ToDLObject() {
++ internal override Asn1Object ToDLObject() => MakeDL();
++ 
++ 	internal Asn1Object MakeDL() {
+
+@ asn1/ASN1OctetString.cs
+- internal override Asn1Object ToDERObject() {
++ internal override Asn1Object ToDERObject() => MakeDer();
++ 
++ 	internal Asn1Object MakeDer() {
+
+- internal override Asn1Object ToDLObject() {
++ internal override Asn1Object ToDLObject() => MakeDL();
++ 
++ 	internal Asn1Object MakeDL() {
+
+@ asn1/ASN1TaggedObject.cs
+- internal override Asn1Object ToDERObject() {
++ internal override Asn1Object ToDERObject() => MakeDer();
++ 
++ 	internal Asn1Object MakeDer() {
+
+- internal override Asn1Object ToDLObject() {
++ internal override Asn1Object ToDLObject() => MakeDL();
++ 
++ 	internal Asn1Object MakeDL() {
+
+@ asn1/ASN1External.cs
+- internal override Asn1Object ToDERObject() {
++ internal override Asn1Object ToDERObject() => MakeDer();
++ 
++ 	internal Asn1Object MakeDer() {
+
+- internal override Asn1Object ToDLObject() {
++ internal override Asn1Object ToDLObject() => MakeDL();
++ 
++ 	internal Asn1Object MakeDL() {
+
+@ asn1/DLSequence.cs
+- class DLSequence : Asn1Sequence {
++ class DLSequence : DerSequence {
++ 	internal override Asn1Object ToDERObject() => MakeDer();
++ 
+
+@ asn1/BERSequence.cs
+- class BerSequence : Asn1Sequence {
++ class BerSequence : DLSequence {
++ 	internal override Asn1Object ToDERObject() => MakeDer();
++ 
++ 	internal override Asn1Object ToDLObject() => MakeDL();
++ 
+
+@ asn1/DLSet.cs
+- class DLSet : Asn1Set {
++ class DLSet : DerSet {
++ 	internal override Asn1Object ToDERObject() => MakeDer();
++ 
+
+- internal DLSet(bool isSorted, Asn1Encodable[] elements) : base(isSorted, elements) {
++ internal DLSet(Asn1EncodableVector elementVector, bool doSort) : base(elementVector, doSort) {
++ 	}
++ 
++ 	internal DLSet(Asn1Encodable[] elements, bool doSort) : base(elements, doSort) {
++ 	}
++ 
++ 	internal DLSet(bool isSorted, Asn1Encodable[] elements) : base(elements, isSorted ? elements : null) {
+
+@ asn1/BERSet.cs
+- class BerSet : Asn1Set {
++ class BerSet : DLSet {
++ 	internal override Asn1Object ToDERObject() => MakeDer();
++ 
++ 	internal override Asn1Object ToDLObject() => MakeDL();
++ 
+
+@ asn1/DLTaggedObject.cs
+- class DLTaggedObject : Asn1TaggedObject {
++ class DLTaggedObject : DerTaggedObject {
++ 	internal override Asn1Object ToDERObject() => MakeDer();
++ 
+
+@ asn1/BERTaggedObject.cs
+- class BerTaggedObject : Asn1TaggedObject {
++ class BerTaggedObject : DLTaggedObject {
++ 	internal override Asn1Object ToDERObject() => MakeDer();
++ 
++ 	internal override Asn1Object ToDLObject() => MakeDL();
++ 
+
+@ asn1/DLExternal.cs
+- class DLExternal : Asn1External {
++ class DLExternal : DerExternal {
++ 	internal override Asn1Object ToDERObject() => MakeDer();
++ 
+
+@ asn1/BEROctetString.cs
+- class BerOctetString : Asn1OctetString {
++ class BerOctetString : DerOctetString {
++ 	internal override Asn1Object ToDERObject() => MakeDer();
++ 
++ 	internal override Asn1Object ToDLObject() => MakeDL();
++ 
+
+@ asn1/BERBitString.cs
+- class BerBitString : DerBitString {
++ class BerBitString : DLBitString {
+
+@ asn1/DERSet.cs
+- class DerSet : Asn1Set {
++ class DerSet : Asn1Set {
++ 	internal DerSet(Asn1EncodableVector elementVector, bool doSort) : base(elementVector, doSort) {
++ 	}
++ 
++ 	internal DerSet(Asn1Encodable[] elements, bool doSort) : base(elements, doSort) {
++ 	}
++ 
++ 	internal DerSet(Asn1Encodable[] elements, Asn1Encodable[] sortedElements) : base(elements, sortedElements) {
++ 	}
++ 
+
+@ asn1/util/ASN1Dump.cs
+- else if (obj is DerSequence) {
++ else if (obj is DerSequence && !(obj is DLSequence)) {
+
+- else if (obj is DerSet) {
++ else if (obj is DerSet && !(obj is DLSet)) {
+
+- else if (obj is DerTaggedObject) {
++ else if (obj is DerTaggedObject && !(obj is DLTaggedObject)) {
+
+@ asn1/cms/ContentInfo.cs
+- prim is DerOctetString || prim is DLSequence || prim is DerSequence
++ (prim is DerOctetString || prim is DerSequence) && !(prim is BerOctetString || prim is BerSequence)
+
+@ crypto/RuntimeCryptoException.cs
+- : Sharpen.RuntimeException {
++ : CryptoException {
+
+@ util/encoders/DecoderException.cs
+- : System.InvalidOperationException,
++ : System.FormatException,
+
+@ openpgp/operator/PGPUtil.cs
+- internal partial class
++ public partial class
+
+@ crypto/fpe/SP80038G.cs
+- internal partial class
++ public partial class
+
+@ tls/TlsProtocol.cs
+- m_inputBuffers.Available()
++ m_inputBuffers.Available
+
+@ crypto/engines/AEADBaseEngine.cs
+- 			m_state = AeadBaseEngine.State.DecFinal;
+- 			break;
++ 			// decryption may go on with the same key and nonce
++ 			m_state = AeadBaseEngine.State.DecInit;
++ 			break;
+
+- 	public virtual void Reset() {
+- 		Reset(true);
++ 	void AddInitialText() {
++ 		if (m_state == AeadBaseEngine.State.DecInit && initialAssociatedText != null) {
++ 			ProcessAadBytes(initialAssociatedText, 0, initialAssociatedText.Length);
++ 		}
++ 	}
++ 
++ 	public virtual void Reset() {
++ 		Reset(true);
++ 		AddInitialText();
+
+- 		Reset(!forEncryption);
++ 		Reset(!forEncryption);
++ 		AddInitialText();
+
+- 			throw new System.InvalidOperationException(AlgorithmName + " cannot be reused for encryption");
+- 		default:
+- 			throw new System.InvalidOperationException(AlgorithmName + " needs to be initialized");
+- 		}
+- 	}
+- 
+- 	protected virtual bool CheckData
++ 			throw new System.InvalidOperationException(AlgorithmName + " cannot be reused for encryption");
++ 		case AeadBaseEngine.State.DEC_DATA:
++ 		case AeadBaseEngine.State.ENC_DATA:
++ 			throw new System.InvalidOperationException(AlgorithmName + " associated data must be added before plaintext/ciphertext");
++ 		default:
++ 			throw new System.InvalidOperationException(AlgorithmName + " needs to be initialized");
++ 		}
++ 	}
++ 
++ 	protected virtual bool CheckData
+
+- "invalid parameters passed to " + algorithmName
++ algorithmName + " Init parameters must include an IV"
+
+- " key must be " + KEY_SIZE + " bytes long"
++ " key must be " + KEY_SIZE * 8 + " bits long"
+
+@ crypto/engines/Grain128AEADEngine.cs
+- "Grain-128 AEAD"
++ "Grain-128AEAD"
+
+@ asn1/cms/BinaryTime.cs
+- throw new System.ArgumentException("'date' cannot be before the epoch");
++ throw new System.ArgumentOutOfRangeException("date", "cannot be before the epoch");
+
+@ crypto/util/OpenSSHPrivateKeyUtil.cs
+- "blob is null or empty"
++ "cannot be null or empty"
+
+@ crypto/prng/X931RNG.cs
+- 	internal virtual int Generate(byte[] output, bool predictionResistant) {
++ 	internal virtual int Generate(byte[] output, bool predictionResistant) {
++ 		System.ArgumentNullException.ThrowIfNull(output);
+
+@ asn1/pkcs/RSAPrivateKeyStructure.cs
+- 		else if (obj is Asn1Sequence) {
+- 			return new RsaPrivateKeyStructure((Asn1Sequence)obj);
+- 		}
+- 		throw new System.ArgumentException("unknown object in factory: " + obj.GetType().GetName());
++ 		return obj == null ? null : new RsaPrivateKeyStructure(Asn1Sequence.GetInstance(obj));
+
+@ bcpg/sig/RevocationReason.cs
+- public virtual byte GetRevocationReason() {
+- 		return data[0];
++ public virtual RevocationReasonTag GetRevocationReason() {
++ 		return (RevocationReasonTag)data[0];
+
+@ asn1/StreamUtil.cs
+- 		if (maxMemory > Integer.MAX_VALUE) {
+- 			return Integer.MAX_VALUE;
+- 		}
+- 		return (int)maxMemory;
++ 		return (int)System.Math.Min(maxMemory, System.Array.MaxLength);
+
+@ asn1/ASN1GeneralizedTime.cs
+- throw Exceptions.IllegalArgumentException("invalid date string", e);
++ throw new System.ArgumentException("invalid GeneralizedTime format", "time", e);
+
+@ asn1/ASN1UTCTime.cs
+- throw Exceptions.IllegalArgumentException("invalid date string", e);
++ throw new System.ArgumentException("invalid UTCTime format", "time", e);
+
+@ openpgp/PGPSignature.cs
+- byte code = reason.GetRevocationReason();
++ byte code = (byte)reason.GetRevocationReason();
+
+@ util/Exceptions.cs
+- return (System.ArgumentException)(new System.ArgumentException(message)).InitCause(cause);
++ return new System.ArgumentException(message, cause);
+
+- return (System.InvalidOperationException)(new System.InvalidOperationException(message)).InitCause(cause);
++ return new System.InvalidOperationException(message, cause);
+
+- return (System.IO.IOException)(new System.IO.IOException(message)).InitCause(cause);
++ return new System.IO.IOException(message, cause);
+
+@ openpgp/PGPSignatureGenerator.cs
+- new SignatureCreationTime(true, 
++ new SignatureCreationTime(false, 
+
+@ crypto/paddings/ISO10126d2Padding.cs
+- 		while (inOff < (@in.Length - 1)) {
+- 			@in[inOff] = (byte)random.NextInt();
+- 			inOff++;
+- 		}
+- 		@in[inOff] = code;
++ 		if (code > 1) {
++ 			random.NextBytes(@in, inOff, @in.Length - 1 - inOff);
++ 		}
++ 		@in[@in.Length - 1] = code;
+
+@ crypto/paddings/X923Padding.cs
+- 		while (inOff < @in.Length - 1) {
+- 			if (random == null) {
+- 				@in[inOff] = 0;
+- 			}
+- 			else {
+- 				@in[inOff] = (byte)random.NextInt();
+- 			}
+- 			inOff++;
+- 		}
+- 		@in[inOff] = code;
++ 		if (random == null) {
++ 			System.Array.Clear(@in, inOff, @in.Length - 1 - inOff);
++ 		}
++ 		else if (code > 1) {
++ 			random.NextBytes(@in, inOff, @in.Length - 1 - inOff);
++ 		}
++ 		@in[@in.Length - 1] = code;
+
+@ openpgp/PGPSignature.cs
+- throw new PgpException("signature is not a key signature");
++ throw new System.InvalidOperationException("signature is not a key signature");
+
+@ crypto/DefaultBufferedBlockCipher.cs
+- 		cipher.Init(forEncryption, @params);
++ 		cipher.Init(forEncryption, @params is global::Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom withRandom ? withRandom.Parameters : @params);
+
+@ crypto/agreement/ECDHRawAgreement.cs
+- (ECPrivateKeyParameters)parameters;
++ Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(parameters);
+
+@ crypto/agreement/ECDHCRawAgreement.cs
+- (ECPrivateKeyParameters)parameters;
++ Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(parameters);
+
+@ crypto/agreement/ECMQVRawAgreement.cs
+- (MqvPrivateParameters)parameters;
++ Sharpen.NetTypes.WithoutRandom<MqvPrivateParameters>(parameters);
+
+@ crypto/signers/X931Signer.cs
+- (RsaKeyParameters)param;
++ Sharpen.NetTypes.WithoutRandom<RsaKeyParameters>(param);
+
+@ util/Properties.cs
+- 	public const string OcspMaxResponseSize = "org.bouncycastle.ocsp.max_response_size";
++ 	public const string OcspMaxResponseSize = "Org.BouncyCastle.Ocsp.MaxResponseSize";
+
+- 	public const string OpenPgpStrictPartialBodyLength = "org.bouncycastle.openpgp.strict_partial_body_length";
++ 	public const string OpenPgpStrictPartialBodyLength = "Org.BouncyCastle.OpenPgp.StrictPartialBodyLength";
+
+- 	public const string DHAllowShortPrivateValue = "org.bouncycastle.dh.allow_short_private_value";
++ 	public const string DHAllowShortPrivateValue = "Org.BouncyCastle.DH.AllowShortPrivateValue";
+
+- 	public const string X509MaxCertPathBuildNodes = "org.bouncycastle.x509.max_cert_path_build_nodes";
++ 	public const string X509MaxCertPathBuildNodes = "Org.BouncyCastle.X509.MaxCertPathBuildNodes";
+
+- 	public const string X509AllowEmptyIssuerCert = "org.bouncycastle.x509.allow_empty_issuer_cert";
++ 	public const string X509AllowEmptyIssuerCert = "Org.BouncyCastle.X509.AllowEmptyIssuerCert";
+
+- 	public const string CmsAllowLegacyKeyAgreeKdf = "org.bouncycastle.cms.allow_legacy_keyagree_kdf";
++ 	public const string CmsAllowLegacyKeyAgreeKdf = "Org.BouncyCastle.Cms.AllowLegacyKeyAgreeKdf";
+
+- 	public const string LmsMaxSeedLength = "org.bouncycastle.lms.max_seed_length";
++ 	public const string LmsMaxSeedLength = "Org.BouncyCastle.Lms.MaxSeedLength";
+
+- 	public const string TspAllowInconsistentSigningTime = "org.bouncycastle.tsp.allow_inconsistent_signing_time";
++ 	public const string TspAllowInconsistentSigningTime = "Org.BouncyCastle.Tsp.AllowInconsistentSigningTime";
+
+- 	public const string TspAllowedImprintAlgorithms = "org.bouncycastle.tsp.allowed_imprint_algorithms";
++ 	public const string TspAllowedImprintAlgorithms = "Org.BouncyCastle.Tsp.AllowedImprintAlgorithms";

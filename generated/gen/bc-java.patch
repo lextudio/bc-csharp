@@ -1,0 +1,2664 @@
+diff --git a/core/src/main/java/org/bouncycastle/asn1/ASN1InputStream.java b/core/src/main/java/org/bouncycastle/asn1/ASN1InputStream.java
+--- a/core/src/main/java/org/bouncycastle/asn1/ASN1InputStream.java
++++ b/core/src/main/java/org/bouncycastle/asn1/ASN1InputStream.java
+@@ -48,7 +48,7 @@
+      */
+     public ASN1InputStream(byte[] input, boolean lazyEvaluate)
+     {
+-        this(new ByteArrayInputStream(input), input.length, lazyEvaluate);
++        this(new ByteArrayInputStream(input), StreamUtil.findDepth(), input.length, lazyEvaluate, new byte[16]);
+     }
+ 
+     /**
+@@ -81,9 +81,9 @@
+      * @param input stream containing ASN.1 encoded data.
+      * @param lazyEvaluate true if parsing inside constructed objects can be delayed.
+      */
+-    public ASN1InputStream(InputStream input, boolean lazyEvaluate)
++    public ASN1InputStream(InputStream input, boolean leaveOpen)
+     {
+-        this(input, StreamUtil.findLimit(input), lazyEvaluate);
++        this(input, StreamUtil.findLimit(input), leaveOpen);
+     }
+ 
+     /**
+@@ -94,11 +94,22 @@
+      * @param limit maximum size of a DER encoded object.
+      * @param lazyEvaluate true if parsing inside constructed objects can be delayed.
+      */
+-    public ASN1InputStream(InputStream input, int limit, boolean lazyEvaluate)
++    public ASN1InputStream(InputStream input, int limit, boolean leaveOpen)
+     {
+-        this(input, StreamUtil.findDepth(), limit, lazyEvaluate, new byte[16]);
++        this(input, StreamUtil.findDepth(), limit, false, new byte[16]);
++        this.leaveOpen = leaveOpen;
+     }
+ 
++    private boolean leaveOpen;
++
++    public void close() throws IOException
++    {
++        if (!leaveOpen)
++        {
++            super.close();
++        }
++    }
++
+     private ASN1InputStream(InputStream input, int depth, int limit, boolean lazyEvaluate, byte[] tmp)
+     {
+         super(input);
+diff --git a/core/src/main/java/org/bouncycastle/asn1/BERBitString.java b/core/src/main/java/org/bouncycastle/asn1/BERBitString.java
+--- a/core/src/main/java/org/bouncycastle/asn1/BERBitString.java
++++ b/core/src/main/java/org/bouncycastle/asn1/BERBitString.java
+@@ -3,7 +3,7 @@
+ import java.io.IOException;
+ 
+ public class BERBitString
+-    extends ASN1BitString
++    extends DERBitString
+ {
+     private static final int DEFAULT_SEGMENT_LIMIT = 1000;
+ 
+@@ -201,5 +201,15 @@
+         out.write(0x00);
+         out.write(0x00);
+     }
++
++    ASN1Primitive toDERObject()
++    {
++        return new DERBitString(contents, false);
++    }
++
++    ASN1Primitive toDLObject()
++    {
++        return new DLBitString(contents, false);
++    }
+ }
+ 
+diff --git a/core/src/main/java/org/bouncycastle/asn1/BERSequence.java b/core/src/main/java/org/bouncycastle/asn1/BERSequence.java
+--- a/core/src/main/java/org/bouncycastle/asn1/BERSequence.java
++++ b/core/src/main/java/org/bouncycastle/asn1/BERSequence.java
+@@ -62,7 +62,7 @@
+     /**
+      * Create a sequence containing an array of objects.
+      */
+-    public BERSequence(ASN1Encodable[] elements)
++    public BERSequence(ASN1Encodable... elements)
+     {
+         super(elements);
+     }
+diff --git a/core/src/main/java/org/bouncycastle/asn1/BERSet.java b/core/src/main/java/org/bouncycastle/asn1/BERSet.java
+--- a/core/src/main/java/org/bouncycastle/asn1/BERSet.java
++++ b/core/src/main/java/org/bouncycastle/asn1/BERSet.java
+@@ -49,7 +49,7 @@
+      * Create a SET from an array of objects.
+      * @param elements an array of ASN.1 objects.
+      */
+-    public BERSet(ASN1Encodable[] elements)
++    public BERSet(ASN1Encodable... elements)
+     {
+         super(elements, false);
+     }
+diff --git a/core/src/main/java/org/bouncycastle/asn1/DERBitString.java b/core/src/main/java/org/bouncycastle/asn1/DERBitString.java
+--- a/core/src/main/java/org/bouncycastle/asn1/DERBitString.java
++++ b/core/src/main/java/org/bouncycastle/asn1/DERBitString.java
+@@ -13,6 +13,21 @@
+         return (DERBitString)bitString.toDERObject();
+     }
+ 
++    public static DERBitString getInstance(Object obj)
++    {
++        return (DERBitString)ASN1BitString.getInstance(obj);
++    }
++
++    public static DERBitString getInstance(ASN1TaggedObject taggedObject, boolean explicit)
++    {
++        return (DERBitString)ASN1BitString.getInstance(taggedObject, explicit);
++    }
++
++    public static DERBitString getTagged(ASN1TaggedObject taggedObject, boolean explicit)
++    {
++        return (DERBitString)ASN1BitString.getTagged(taggedObject, explicit);
++    }
++
+     public DERBitString(byte[] data)
+     {
+         this(data, 0);
+diff --git a/core/src/main/java/org/bouncycastle/asn1/DERSequence.java b/core/src/main/java/org/bouncycastle/asn1/DERSequence.java
+--- a/core/src/main/java/org/bouncycastle/asn1/DERSequence.java
++++ b/core/src/main/java/org/bouncycastle/asn1/DERSequence.java
+@@ -69,7 +69,7 @@
+      * Create a sequence containing an array of objects.
+      * @param elements the array of objects to make up the sequence.
+      */
+-    public DERSequence(ASN1Encodable[] elements)
++    public DERSequence(ASN1Encodable... elements)
+     {
+         super(elements);
+     }
+diff --git a/core/src/main/java/org/bouncycastle/asn1/DERSet.java b/core/src/main/java/org/bouncycastle/asn1/DERSet.java
+--- a/core/src/main/java/org/bouncycastle/asn1/DERSet.java
++++ b/core/src/main/java/org/bouncycastle/asn1/DERSet.java
+@@ -51,7 +51,7 @@
+      * create a set containing an array of objects.
+      * @param elements the array of objects to make up the set.
+      */
+-    public DERSet(ASN1Encodable[] elements)
++    public DERSet(ASN1Encodable... elements)
+     {
+         super(elements, true);
+     }
+diff --git a/core/src/main/java/org/bouncycastle/asn1/DLBitString.java b/core/src/main/java/org/bouncycastle/asn1/DLBitString.java
+--- a/core/src/main/java/org/bouncycastle/asn1/DLBitString.java
++++ b/core/src/main/java/org/bouncycastle/asn1/DLBitString.java
+@@ -6,7 +6,7 @@
+  * A Definite length BIT STRING
+  */
+ public class DLBitString
+-    extends ASN1BitString
++    extends DERBitString
+ {
+     public DLBitString(byte[] data)
+     {
+@@ -73,4 +73,9 @@
+     {
+         out.writeEncodingDL(withTag, BERTags.BIT_STRING, pad, buf, off, len);
+     }
++
++    ASN1Primitive toDERObject()
++    {
++        return new DERBitString(contents, false);
++    }
+ }
+diff --git a/core/src/main/java/org/bouncycastle/asn1/DLSequence.java b/core/src/main/java/org/bouncycastle/asn1/DLSequence.java
+--- a/core/src/main/java/org/bouncycastle/asn1/DLSequence.java
++++ b/core/src/main/java/org/bouncycastle/asn1/DLSequence.java
+@@ -66,7 +66,7 @@
+      * create a sequence containing an array of objects.
+      * @param elements the array of objects to make up the sequence.
+      */
+-    public DLSequence(ASN1Encodable[] elements)
++    public DLSequence(ASN1Encodable... elements)
+     {
+         super(elements);
+     }
+diff --git a/core/src/main/java/org/bouncycastle/asn1/DLSet.java b/core/src/main/java/org/bouncycastle/asn1/DLSet.java
+--- a/core/src/main/java/org/bouncycastle/asn1/DLSet.java
++++ b/core/src/main/java/org/bouncycastle/asn1/DLSet.java
+@@ -81,7 +81,7 @@
+     /**
+      * create a set from an array of objects.
+      */
+-    public DLSet(ASN1Encodable[] elements)
++    public DLSet(ASN1Encodable... elements)
+     {
+         super(elements, false);
+     }
+diff --git a/core/src/main/java/org/bouncycastle/asn1/pkcs/IssuerAndSerialNumber.java b/core/src/main/java/org/bouncycastle/asn1/pkcs/IssuerAndSerialNumber.java
+--- a/core/src/main/java/org/bouncycastle/asn1/pkcs/IssuerAndSerialNumber.java
++++ b/core/src/main/java/org/bouncycastle/asn1/pkcs/IssuerAndSerialNumber.java
+@@ -43,19 +43,12 @@
+         this.certSerialNumber = ASN1Integer.getInstance(seq.getObjectAt(1));
+     }
+ 
+-    public IssuerAndSerialNumber(
+-        X509Name    name,
+-        BigInteger  certSerialNumber)
+-    {
+-        this.name = X500Name.getInstance(name.toASN1Primitive());
+-        this.certSerialNumber = new ASN1Integer(certSerialNumber);
+-    }
+ 
+     public IssuerAndSerialNumber(
+-        X509Name    name,
++        X500Name    name,
+         ASN1Integer  certSerialNumber)
+     {
+-        this.name = X500Name.getInstance(name.toASN1Primitive());
++        this.name = name;
+         this.certSerialNumber = certSerialNumber;
+     }
+ 
+diff --git a/core/src/main/java/org/bouncycastle/asn1/x500/style/IETFUtils.java b/core/src/main/java/org/bouncycastle/asn1/x500/style/IETFUtils.java
+--- a/core/src/main/java/org/bouncycastle/asn1/x500/style/IETFUtils.java
++++ b/core/src/main/java/org/bouncycastle/asn1/x500/style/IETFUtils.java
+@@ -22,7 +22,7 @@
+ 
+ public class IETFUtils
+ {
+-    private static String unescape(String elt)
++    static String unescape(String elt)
+     {
+         if (elt.length() == 0)
+         {
+diff --git a/core/src/main/java/org/bouncycastle/asn1/x509/NameConstraints.java b/core/src/main/java/org/bouncycastle/asn1/x509/NameConstraints.java
+--- a/core/src/main/java/org/bouncycastle/asn1/x509/NameConstraints.java
++++ b/core/src/main/java/org/bouncycastle/asn1/x509/NameConstraints.java
+@@ -93,13 +93,23 @@
+         return ar;
+     }
+ 
+-    public GeneralSubtree[] getPermittedSubtrees()
++    public ASN1Sequence getPermittedSubtrees()
+     {
++        return permitted == null ? null : new DERSequence(permitted);
++    }
++
++    public GeneralSubtree[] getPermittedSubtreesArray()
++    {
+         return cloneSubtree(permitted);
+     }
+ 
+-    public GeneralSubtree[] getExcludedSubtrees()
++    public ASN1Sequence getExcludedSubtrees()
+     {
++        return excluded == null ? null : new DERSequence(excluded);
++    }
++
++    public GeneralSubtree[] getExcludedSubtreesArray()
++    {
+         return cloneSubtree(excluded);
+     }
+ 
+diff --git a/core/src/main/java/org/bouncycastle/asn1/x509/V1TBSCertificateGenerator.java b/core/src/main/java/org/bouncycastle/asn1/x509/V1TBSCertificateGenerator.java
+--- a/core/src/main/java/org/bouncycastle/asn1/x509/V1TBSCertificateGenerator.java
++++ b/core/src/main/java/org/bouncycastle/asn1/x509/V1TBSCertificateGenerator.java
+@@ -51,11 +51,6 @@
+         /**
+      * @deprecated use X500Name method
+      */
+-    public void setIssuer(
+-        X509Name    issuer)
+-    {
+-        setIssuer(X500Name.getInstance(issuer.toASN1Primitive()));
+-    }
+ 
+     public void setIssuer(
+         X500Name issuer)
+@@ -92,14 +87,6 @@
+         setEndDate(new Time(endDate));
+     }
+ 
+-    /**
+-     * @deprecated use X500Name method
+-     */
+-    public void setSubject(
+-        X509Name    subject)
+-    {
+-        this.subject = X500Name.getInstance(subject.toASN1Primitive());
+-    }
+ 
+     public void setSubject(
+         X500Name subject)
+diff --git a/core/src/main/java/org/bouncycastle/asn1/x509/V2TBSCertListGenerator.java b/core/src/main/java/org/bouncycastle/asn1/x509/V2TBSCertListGenerator.java
+--- a/core/src/main/java/org/bouncycastle/asn1/x509/V2TBSCertListGenerator.java
++++ b/core/src/main/java/org/bouncycastle/asn1/x509/V2TBSCertListGenerator.java
+@@ -74,14 +74,6 @@
+         this.signature = signature;
+     }
+ 
+-    /**
+-     * @deprecated use X500Name method
+-     */
+-    public void setIssuer(
+-        X509Name    issuer)
+-    {
+-        setIssuer(X500Name.getInstance(issuer.toASN1Primitive()));
+-    }
+ 
+     public void setIssuer(X500Name issuer)
+     {
+@@ -195,15 +187,6 @@
+         addCRLEntry(new DERSequence(v));
+     }
+ 
+-    /**
+-     * @deprecated use the method taking Extensions
+-     */
+-    @Deprecated
+-    public void setExtensions(
+-        X509Extensions    extensions)
+-    {
+-        setExtensions(Extensions.getInstance(extensions));
+-    }
+ 
+     public void setExtensions(
+         Extensions    extensions)
+diff --git a/core/src/main/java/org/bouncycastle/asn1/x509/V3TBSCertificateGenerator.java b/core/src/main/java/org/bouncycastle/asn1/x509/V3TBSCertificateGenerator.java
+--- a/core/src/main/java/org/bouncycastle/asn1/x509/V3TBSCertificateGenerator.java
++++ b/core/src/main/java/org/bouncycastle/asn1/x509/V3TBSCertificateGenerator.java
+@@ -63,11 +63,6 @@
+         /**
+      * @deprecated use X500Name method
+      */
+-    public void setIssuer(
+-        X509Name    issuer)
+-    {
+-        setIssuer(X500Name.getInstance(issuer));
+-    }
+ 
+     public void setIssuer(
+         X500Name issuer)
+@@ -107,11 +102,6 @@
+         /**
+      * @deprecated use X500Name method
+      */
+-    public void setSubject(
+-        X509Name    subject)
+-    {
+-        this.subject = X500Name.getInstance(subject.toASN1Primitive());
+-    }
+ 
+     public void setSubject(
+         X500Name subject)
+@@ -137,15 +127,6 @@
+         this.subjectPublicKeyInfo = pubKeyInfo;
+     }
+ 
+-    /**
+-     * @deprecated use method taking Extensions
+-     * @param extensions
+-     */
+-    public void setExtensions(
+-        X509Extensions    extensions)
+-    {
+-        setExtensions(Extensions.getInstance(extensions));
+-    }
+ 
+     public void setExtensions(
+         Extensions    extensions)
+diff --git a/core/src/main/java/org/bouncycastle/asn1/x9/X9FieldElement.java b/core/src/main/java/org/bouncycastle/asn1/x9/X9FieldElement.java
+--- a/core/src/main/java/org/bouncycastle/asn1/x9/X9FieldElement.java
++++ b/core/src/main/java/org/bouncycastle/asn1/x9/X9FieldElement.java
+@@ -13,7 +13,6 @@
+ {
+     protected ECFieldElement  f;
+     
+-    private static X9IntegerConverter converter = new X9IntegerConverter();
+ 
+     public X9FieldElement(ECFieldElement f)
+     {
+@@ -43,8 +42,8 @@
+      */
+     public ASN1Primitive toASN1Primitive()
+     {
+-        int byteCount = converter.getByteLength(f);
+-        byte[] paddedBigInteger = converter.integerToBytes(f.toBigInteger(), byteCount);
++        int byteCount = X9IntegerConverter.getByteLength(f);
++        byte[] paddedBigInteger = X9IntegerConverter.integerToBytes(f.toBigInteger(), byteCount);
+ 
+         return new DEROctetString(paddedBigInteger);
+     }
+diff --git a/core/src/main/java/org/bouncycastle/asn1/x9/X9IntegerConverter.java b/core/src/main/java/org/bouncycastle/asn1/x9/X9IntegerConverter.java
+--- a/core/src/main/java/org/bouncycastle/asn1/x9/X9IntegerConverter.java
++++ b/core/src/main/java/org/bouncycastle/asn1/x9/X9IntegerConverter.java
+@@ -17,7 +17,7 @@
+      * @param c the curve of interest.
+      * @return the field size in bytes (rounded up).
+      */
+-    public int getByteLength(ECCurve c)
++    public static int getByteLength(ECCurve c)
+     {
+         return c.getFieldElementEncodingLength();
+     }
+@@ -28,7 +28,7 @@
+      * @param fe the field element of interest.
+      * @return the field size in bytes (rounded up).
+      */
+-    public int getByteLength(ECFieldElement fe)
++    public static int getByteLength(ECFieldElement fe)
+     {
+         return fe.getEncodedLength();
+     }
+@@ -40,7 +40,7 @@
+      * @param qLength the length
+      * @return the resulting byte array.
+      */
+-    public byte[] integerToBytes(
++    public static byte[] integerToBytes(
+         BigInteger s,
+         int        qLength)
+     {
+diff --git a/core/src/main/java/org/bouncycastle/crypto/CryptoServicesRegistrar.java b/core/src/main/java/org/bouncycastle/crypto/CryptoServicesRegistrar.java
+--- a/core/src/main/java/org/bouncycastle/crypto/CryptoServicesRegistrar.java
++++ b/core/src/main/java/org/bouncycastle/crypto/CryptoServicesRegistrar.java
+@@ -1,9 +1,6 @@
+ package org.bouncycastle.crypto;
+ 
+ import java.math.BigInteger;
+-import java.security.AccessController;
+-import java.security.Permission;
+-import java.security.PrivilegedAction;
+ import java.security.SecureRandom;
+ import java.util.Collections;
+ import java.util.HashMap;
+@@ -28,10 +25,6 @@
+ {
+     private static final Logger LOG = Logger.getLogger(CryptoServicesRegistrar.class.getName());
+ 
+-    private static final Permission CanSetDefaultProperty = new CryptoServicesPermission(CryptoServicesPermission.GLOBAL_CONFIG);
+-    private static final Permission CanSetThreadProperty = new CryptoServicesPermission(CryptoServicesPermission.THREAD_LOCAL_CONFIG);
+-    private static final Permission CanSetDefaultRandom = new CryptoServicesPermission(CryptoServicesPermission.DEFAULT_RANDOM);
+-    private static final Permission CanSetConstraints = new CryptoServicesPermission(CryptoServicesPermission.CONSTRAINTS);
+ 
+     private static final ThreadLocal<Map<String, Object[]>> threadProperties = new ThreadLocal<Map<String, Object[]>>();
+     private static final Map<String, Object[]> globalProperties = Collections.synchronizedMap(new HashMap<String, Object[]>());
+@@ -151,7 +144,6 @@
+      */
+     public static void setSecureRandom(final SecureRandom secureRandom)
+     {
+-        checkPermission(CanSetDefaultRandom);
+ 
+         if (secureRandom == null)
+         {
+@@ -176,7 +168,6 @@
+      */
+     public static void setSecureRandomProvider(SecureRandomProvider secureRandomProvider)
+     {
+-        checkPermission(CanSetDefaultRandom);
+ 
+         defaultSecureRandomProvider.set(secureRandomProvider);
+     }
+@@ -228,7 +219,6 @@
+      */
+     public static void setServicesConstraints(CryptoServicesConstraints constraints)
+     {
+-        checkPermission(CanSetConstraints);
+ 
+         CryptoServicesConstraints newConstraints = (constraints == null) ? noConstraintsImpl : constraints;
+ 
+@@ -363,7 +353,6 @@
+      */
+     public static <T> void setThreadProperty(Property property, T... propertyValue)
+     {
+-        checkPermission(CanSetThreadProperty);
+ 
+         if (!property.type.isAssignableFrom(propertyValue[0].getClass()))
+         {
+@@ -384,7 +373,6 @@
+      */
+     public static <T> void setGlobalProperty(Property property, T... propertyValue)
+     {
+-        checkPermission(CanSetDefaultProperty);
+ 
+         localSetGlobalProperty(property, propertyValue.clone());
+     }
+@@ -429,7 +417,6 @@
+      */
+     public static <T> T[] clearGlobalProperty(Property property)
+     {
+-        checkPermission(CanSetDefaultProperty);
+ 
+         // clear the property for the current thread as well to avoid confusion
+         localClearThreadProperty(property);
+@@ -446,7 +433,6 @@
+      */
+     public static <T> T[] clearThreadProperty(Property property)
+     {
+-        checkPermission(CanSetThreadProperty);
+ 
+         return (T[])localClearThreadProperty(property);
+     }
+@@ -471,24 +457,7 @@
+         return values;
+     }
+ 
+-    private static void checkPermission(final Permission permission)
+-    {
+-        final SecurityManager securityManager = System.getSecurityManager();
+ 
+-        if (securityManager != null)
+-        {
+-            AccessController.doPrivileged(new PrivilegedAction<Object>()
+-            {
+-                public Object run()
+-                {
+-                    securityManager.checkPermission(permission);
+-
+-                    return null;
+-                }
+-            });
+-        }
+-    }
+-
+     private static DHParameters toDH(DSAParameters dsaParams)
+     {
+         int pSize = dsaParams.getP().bitLength();
+diff --git a/core/src/main/java/org/bouncycastle/crypto/constraints/BitsOfSecurityConstraint.java b/core/src/main/java/org/bouncycastle/crypto/constraints/BitsOfSecurityConstraint.java
+--- a/core/src/main/java/org/bouncycastle/crypto/constraints/BitsOfSecurityConstraint.java
++++ b/core/src/main/java/org/bouncycastle/crypto/constraints/BitsOfSecurityConstraint.java
+@@ -17,7 +17,7 @@
+ 
+     public BitsOfSecurityConstraint(int requiredBitsOfSecurity)
+     {
+-        super(Collections.EMPTY_SET);
++        super(Collections.<String>emptySet());
+ 
+         this.requiredBitsOfSecurity = requiredBitsOfSecurity;
+     }
+diff --git a/core/src/main/java/org/bouncycastle/crypto/constraints/LegacyBitsOfSecurityConstraint.java b/core/src/main/java/org/bouncycastle/crypto/constraints/LegacyBitsOfSecurityConstraint.java
+--- a/core/src/main/java/org/bouncycastle/crypto/constraints/LegacyBitsOfSecurityConstraint.java
++++ b/core/src/main/java/org/bouncycastle/crypto/constraints/LegacyBitsOfSecurityConstraint.java
+@@ -38,7 +38,7 @@
+      */
+     public LegacyBitsOfSecurityConstraint(int requiredBitsOfSecurity, int legacyRequiredBitsOfSecurity)
+     {
+-        super(Collections.EMPTY_SET);
++        super(Collections.<String>emptySet());
+ 
+         this.requiredBitsOfSecurity = requiredBitsOfSecurity;
+         this.legacyRequiredBitsOfSecurity = legacyRequiredBitsOfSecurity;
+diff --git a/core/src/main/java/org/bouncycastle/crypto/constraints/LoggingConstraint.java b/core/src/main/java/org/bouncycastle/crypto/constraints/LoggingConstraint.java
+--- a/core/src/main/java/org/bouncycastle/crypto/constraints/LoggingConstraint.java
++++ b/core/src/main/java/org/bouncycastle/crypto/constraints/LoggingConstraint.java
+@@ -19,7 +19,7 @@
+      */
+     public LoggingConstraint()
+     {
+-        this(Collections.EMPTY_SET);
++        this(Collections.<String>emptySet());
+     }
+ 
+     /**
+diff --git a/core/src/main/java/org/bouncycastle/crypto/constraints/QuantumVulnerableConstraint.java b/core/src/main/java/org/bouncycastle/crypto/constraints/QuantumVulnerableConstraint.java
+--- a/core/src/main/java/org/bouncycastle/crypto/constraints/QuantumVulnerableConstraint.java
++++ b/core/src/main/java/org/bouncycastle/crypto/constraints/QuantumVulnerableConstraint.java
+@@ -95,7 +95,7 @@
+      */
+     public QuantumVulnerableConstraint()
+     {
+-        this(NIST_DEPRECATED_AFTER, NIST_DISALLOWED_AFTER, Collections.EMPTY_SET);
++        this(NIST_DEPRECATED_AFTER, NIST_DISALLOWED_AFTER, Collections.<String>emptySet());
+     }
+ 
+     /**
+@@ -117,7 +117,7 @@
+      */
+     public QuantumVulnerableConstraint(Date deprecatedAfter, Date disallowedAfter)
+     {
+-        this(deprecatedAfter, disallowedAfter, Collections.EMPTY_SET);
++        this(deprecatedAfter, disallowedAfter, Collections.<String>emptySet());
+     }
+ 
+     /**
+@@ -175,7 +175,7 @@
+      */
+     public static QuantumVulnerableConstraint logOnly()
+     {
+-        return logOnly(Collections.EMPTY_SET);
++        return logOnly(Collections.<String>emptySet());
+     }
+ 
+     /**
+@@ -199,7 +199,7 @@
+      */
+     public static QuantumVulnerableConstraint legacyUseOnly()
+     {
+-        return legacyUseOnly(Collections.EMPTY_SET);
++        return legacyUseOnly(Collections.<String>emptySet());
+     }
+ 
+     /**
+@@ -223,7 +223,7 @@
+      */
+     public static QuantumVulnerableConstraint rejectAll()
+     {
+-        return rejectAll(Collections.EMPTY_SET);
++        return rejectAll(Collections.<String>emptySet());
+     }
+ 
+     /**
+diff --git a/core/src/main/java/org/bouncycastle/crypto/constraints/ServicesConstraint.java b/core/src/main/java/org/bouncycastle/crypto/constraints/ServicesConstraint.java
+--- a/core/src/main/java/org/bouncycastle/crypto/constraints/ServicesConstraint.java
++++ b/core/src/main/java/org/bouncycastle/crypto/constraints/ServicesConstraint.java
+@@ -23,7 +23,7 @@
+     {
+         if (exceptions.isEmpty())
+         {
+-            this.exceptions = Collections.EMPTY_SET;
++            this.exceptions = Collections.<String>emptySet();
+         }
+         else
+         {
+diff --git a/core/src/main/java/org/bouncycastle/crypto/digests/PhotonBeetleDigest.java b/core/src/main/java/org/bouncycastle/crypto/digests/PhotonBeetleDigest.java
+--- a/core/src/main/java/org/bouncycastle/crypto/digests/PhotonBeetleDigest.java
++++ b/core/src/main/java/org/bouncycastle/crypto/digests/PhotonBeetleDigest.java
+@@ -63,8 +63,12 @@
+         else if (blockCount < 4)
+         {
+             System.arraycopy(m_buf, 0, state, blockCount << 2, m_bufPos);
+-            state[(blockCount << 2) + m_bufPos] ^= 0x01; // ozs
+-            state[DigestSize - 1] ^= (byte)1 << LAST_THREE_BITS_OFFSET;
++            int length = (blockCount << 2) + m_bufPos;
++            if (length < SQUEEZE_RATE_INBYTES)
++            {
++                state[length] ^= 0x01; // ozs
++            }
++            state[DigestSize - 1] ^= (length < SQUEEZE_RATE_INBYTES ? 1 : 2) << LAST_THREE_BITS_OFFSET;
+         }
+         else if (blockCount == 4 && m_bufPos == 0)
+         {
+diff --git a/core/src/main/java/org/bouncycastle/crypto/digests/XoodyakDigest.java b/core/src/main/java/org/bouncycastle/crypto/digests/XoodyakDigest.java
+--- a/core/src/main/java/org/bouncycastle/crypto/digests/XoodyakDigest.java
++++ b/core/src/main/java/org/bouncycastle/crypto/digests/XoodyakDigest.java
+@@ -54,7 +54,8 @@
+     @Override
+     protected void finish(byte[] output, int outOff)
+     {
+-        if (m_bufPos != 0)
++        // the empty message is one empty block as well
++        if (m_bufPos != 0 || Cd != 0)
+         {
+             if (phase != PhaseUp)
+             {
+diff --git a/core/src/main/java/org/bouncycastle/crypto/engines/AEADBaseEngine.java b/core/src/main/java/org/bouncycastle/crypto/engines/AEADBaseEngine.java
+--- a/core/src/main/java/org/bouncycastle/crypto/engines/AEADBaseEngine.java
++++ b/core/src/main/java/org/bouncycastle/crypto/engines/AEADBaseEngine.java
+@@ -487,7 +487,7 @@
+         @Override
+         public void processAADBytes(byte[] input, int inOff, int len)
+         {
+-            processAadBytes(input, inOff, len);
++            processAadBuffer(input, inOff, len);
+         }
+ 
+         public void reset()
+@@ -517,7 +517,7 @@
+         public void processAADBytes(byte[] input, int inOff, int len)
+         {
+             aadLen += len;
+-            processAadBytes(input, inOff, len);
++            processAadBuffer(input, inOff, len);
+         }
+ 
+         public int getLen()
+@@ -580,7 +580,7 @@
+         public void processAADBytes(byte[] input, int inOff, int len)
+         {
+             dataLimitCounter.increment(len);
+-            processAadBytes(input, inOff, len);
++            processAadBuffer(input, inOff, len);
+         }
+ 
+         public void reset()
+@@ -988,7 +988,7 @@
+         aadOperator.processAADBytes(input, inOff, len);
+     }
+ 
+-    private void processAadBytes(byte[] input, int inOff, int len)
++    private void processAadBuffer(byte[] input, int inOff, int len)
+     {
+         if (m_aadPos > 0)
+         {
+diff --git a/core/src/main/java/org/bouncycastle/crypto/generators/ECKeyPairGenerator.java b/core/src/main/java/org/bouncycastle/crypto/generators/ECKeyPairGenerator.java
+--- a/core/src/main/java/org/bouncycastle/crypto/generators/ECKeyPairGenerator.java
++++ b/core/src/main/java/org/bouncycastle/crypto/generators/ECKeyPairGenerator.java
+@@ -33,7 +33,7 @@
+         this("ECKeyGen");
+     }
+ 
+-    protected ECKeyPairGenerator(String name)
++    public ECKeyPairGenerator(String name)
+     {
+         this.name = name;
+     }
+@@ -41,7 +41,7 @@
+     public void init(
+         KeyGenerationParameters param)
+     {
+-        ECKeyGenerationParameters  ecP = (ECKeyGenerationParameters)param;
++        ECKeyGenerationParameters  ecP = ECKeyGenerationParameters.of(param);
+ 
+         this.random = ecP.getRandom();
+         this.params = ecP.getDomainParameters();
+diff --git a/core/src/main/java/org/bouncycastle/crypto/io/CipherIOException.java b/core/src/main/java/org/bouncycastle/crypto/io/CipherIOException.java
+--- a/core/src/main/java/org/bouncycastle/crypto/io/CipherIOException.java
++++ b/core/src/main/java/org/bouncycastle/crypto/io/CipherIOException.java
+@@ -8,7 +8,7 @@
+ public class CipherIOException
+     extends IOException
+ {
+-    private static final long serialVersionUID = 1L;
++    
+ 
+     private final Throwable cause;
+ 
+diff --git a/core/src/main/java/org/bouncycastle/crypto/io/InvalidCipherTextIOException.java b/core/src/main/java/org/bouncycastle/crypto/io/InvalidCipherTextIOException.java
+--- a/core/src/main/java/org/bouncycastle/crypto/io/InvalidCipherTextIOException.java
++++ b/core/src/main/java/org/bouncycastle/crypto/io/InvalidCipherTextIOException.java
+@@ -10,7 +10,7 @@
+ public class InvalidCipherTextIOException
+     extends CipherIOException
+ {
+-    private static final long serialVersionUID = 1L;
++    
+ 
+     public InvalidCipherTextIOException(String message, Throwable cause)
+     {
+diff --git a/core/src/main/java/org/bouncycastle/crypto/params/ECDomainParameters.java b/core/src/main/java/org/bouncycastle/crypto/params/ECDomainParameters.java
+--- a/core/src/main/java/org/bouncycastle/crypto/params/ECDomainParameters.java
++++ b/core/src/main/java/org/bouncycastle/crypto/params/ECDomainParameters.java
+@@ -15,7 +15,7 @@
+ {
+     private final ECCurve     curve;
+     private final byte[]      seed;
+-    private final ECPoint     G;
++    private final ECPoint     g;
+     private final BigInteger  n;
+     private final BigInteger  h;
+ 
+@@ -28,24 +28,24 @@
+ 
+     public ECDomainParameters(
+         ECCurve     curve,
+-        ECPoint     G,
++        ECPoint     g,
+         BigInteger  n)
+     {
+-        this(curve, G, n, ONE, null);
++        this(curve, g, n, ONE, null);
+     }
+ 
+     public ECDomainParameters(
+         ECCurve     curve,
+-        ECPoint     G,
++        ECPoint     g,
+         BigInteger  n,
+         BigInteger  h)
+     {
+-        this(curve, G, n, h, null);
++        this(curve, g, n, h, null);
+     }
+ 
+     public ECDomainParameters(
+         ECCurve     curve,
+-        ECPoint     G,
++        ECPoint     g,
+         BigInteger  n,
+         BigInteger  h,
+         byte[]      seed)
+@@ -72,7 +72,7 @@
+         }
+ 
+         this.curve = curve;
+-        this.G = validatePublicPoint(curve, G);
++        this.g = validatePublicPoint(curve, g);
+         this.n = n;
+         this.h = h;
+         this.seed = Arrays.clone(seed);
+@@ -85,7 +85,7 @@
+ 
+     public ECPoint getG()
+     {
+-        return G;
++        return g;
+     }
+ 
+     public BigInteger getN()
+@@ -128,18 +128,18 @@
+         ECDomainParameters other = (ECDomainParameters)obj;
+ 
+         return this.curve.equals(other.curve)
+-            && this.G.equals(other.G)
++            && this.g.equals(other.g)
+             && this.n.equals(other.n);
+     }
+ 
+     public int hashCode()
+     {
+-//        return Arrays.hashCode(new Object[]{ curve, G, n });
++//        return Arrays.hashCode(new Object[]{ curve, g, n });
+         int hc = 4;
+         hc *= 257;
+         hc ^= curve.hashCode();
+         hc *= 257;
+-        hc ^= G.hashCode();
++        hc ^= g.hashCode();
+         hc *= 257;
+         hc ^= n.hashCode();
+         return hc;
+diff --git a/core/src/main/java/org/bouncycastle/crypto/params/ECKeyGenerationParameters.java b/core/src/main/java/org/bouncycastle/crypto/params/ECKeyGenerationParameters.java
+--- a/core/src/main/java/org/bouncycastle/crypto/params/ECKeyGenerationParameters.java
++++ b/core/src/main/java/org/bouncycastle/crypto/params/ECKeyGenerationParameters.java
+@@ -22,4 +22,28 @@
+     {
+         return domainParams;
+     }
++
++    /**
++     * The parameters themselves, or for a strength only: the named curve that goes with it.
++     */
++    public static ECKeyGenerationParameters of(KeyGenerationParameters param)
++    {
++        if (param instanceof ECKeyGenerationParameters)
++        {
++            return (ECKeyGenerationParameters)param;
++        }
++        String name;
++        switch (param.getStrength())
++        {
++        case 192: name = "prime192v1"; break;
++        case 224: name = "secp224r1"; break;
++        case 239: name = "prime239v1"; break;
++        case 256: name = "prime256v1"; break;
++        case 384: name = "secp384r1"; break;
++        case 521: name = "secp521r1"; break;
++        default: throw new IllegalArgumentException("unknown key size.");
++        }
++        return new ECKeyGenerationParameters(new ECNamedDomainParameters(org.bouncycastle.asn1.x9.ECNamedCurveTable.getOID(name),
++            org.bouncycastle.asn1.x9.ECNamedCurveTable.getByName(name)), param.getRandom());
++    }
+ }
+diff --git a/core/src/main/java/org/bouncycastle/crypto/params/MLDSAParameters.java b/core/src/main/java/org/bouncycastle/crypto/params/MLDSAParameters.java
+--- a/core/src/main/java/org/bouncycastle/crypto/params/MLDSAParameters.java
++++ b/core/src/main/java/org/bouncycastle/crypto/params/MLDSAParameters.java
+@@ -11,13 +11,13 @@
+      * generation and signing has at least 192 bits of security, category 1 otherwise (NIST IR
+      * 8547, Table 3, note 2).
+      */
+-    public static final MLDSAParameters ml_dsa_44 = new MLDSAParameters("ml-dsa-44", 2, TYPE_PURE);
+-    public static final MLDSAParameters ml_dsa_65 = new MLDSAParameters("ml-dsa-65", 3, TYPE_PURE);
+-    public static final MLDSAParameters ml_dsa_87 = new MLDSAParameters("ml-dsa-87", 5, TYPE_PURE);
++    public static final MLDSAParameters ml_dsa_44 = new MLDSAParameters("ML-DSA-44", 2, TYPE_PURE);
++    public static final MLDSAParameters ml_dsa_65 = new MLDSAParameters("ML-DSA-65", 3, TYPE_PURE);
++    public static final MLDSAParameters ml_dsa_87 = new MLDSAParameters("ML-DSA-87", 5, TYPE_PURE);
+ 
+-    public static final MLDSAParameters ml_dsa_44_with_sha512 = new MLDSAParameters("ml-dsa-44-with-sha512", 2, TYPE_SHA2_512);
+-    public static final MLDSAParameters ml_dsa_65_with_sha512 = new MLDSAParameters("ml-dsa-65-with-sha512", 3, TYPE_SHA2_512);
+-    public static final MLDSAParameters ml_dsa_87_with_sha512 = new MLDSAParameters("ml-dsa-87-with-sha512", 5, TYPE_SHA2_512);
++    public static final MLDSAParameters ml_dsa_44_with_sha512 = new MLDSAParameters("ML-DSA-44-WITH-SHA512", 2, TYPE_SHA2_512);
++    public static final MLDSAParameters ml_dsa_65_with_sha512 = new MLDSAParameters("ML-DSA-65-WITH-SHA512", 3, TYPE_SHA2_512);
++    public static final MLDSAParameters ml_dsa_87_with_sha512 = new MLDSAParameters("ML-DSA-87-WITH-SHA512", 5, TYPE_SHA2_512);
+ 
+     private final int k;
+     private final String name;
+diff --git a/core/src/main/java/org/bouncycastle/crypto/params/MLDSAPrivateKeyParameters.java b/core/src/main/java/org/bouncycastle/crypto/params/MLDSAPrivateKeyParameters.java
+--- a/core/src/main/java/org/bouncycastle/crypto/params/MLDSAPrivateKeyParameters.java
++++ b/core/src/main/java/org/bouncycastle/crypto/params/MLDSAPrivateKeyParameters.java
+@@ -9,9 +9,9 @@
+     extends MLDSAKeyParameters
+     implements Destroyable
+ {
+-    public static final int BOTH = 0;
+-    public static final int SEED_ONLY = 1;
+-    public static final int EXPANDED_KEY = 2;
++    public static final int BOTH = 2;
++    public static final int SEED_ONLY = 0;
++    public static final int EXPANDED_KEY = 1;
+ 
+     final byte[] rho;
+     final byte[] k;
+diff --git a/core/src/main/java/org/bouncycastle/crypto/params/MLKEMPrivateKeyParameters.java b/core/src/main/java/org/bouncycastle/crypto/params/MLKEMPrivateKeyParameters.java
+--- a/core/src/main/java/org/bouncycastle/crypto/params/MLKEMPrivateKeyParameters.java
++++ b/core/src/main/java/org/bouncycastle/crypto/params/MLKEMPrivateKeyParameters.java
+@@ -9,9 +9,9 @@
+     extends MLKEMKeyParameters
+     implements Destroyable
+ {
+-    public static final int BOTH = 0;
+-    public static final int SEED_ONLY = 1;
+-    public static final int EXPANDED_KEY = 2;
++    public static final int BOTH = 2;
++    public static final int SEED_ONLY = 0;
++    public static final int EXPANDED_KEY = 1;
+ 
+     final byte[] s;
+     final byte[] hpk;
+diff --git a/core/src/main/java/org/bouncycastle/crypto/params/RC5Parameters.java b/core/src/main/java/org/bouncycastle/crypto/params/RC5Parameters.java
+--- a/core/src/main/java/org/bouncycastle/crypto/params/RC5Parameters.java
++++ b/core/src/main/java/org/bouncycastle/crypto/params/RC5Parameters.java
+@@ -1,31 +1,20 @@
+ package org.bouncycastle.crypto.params;
+ 
+-import org.bouncycastle.crypto.CipherParameters;
+ 
+ public class RC5Parameters
+-    implements CipherParameters
++    extends KeyParameter
+ {
+-    private byte[]  key;
+-    private int     rounds;
++    private int rounds;
+ 
+-    public RC5Parameters(
+-        byte[]  key,
+-        int     rounds)
++    public RC5Parameters(byte[] key, int rounds)
+     {
+-        if (key.length > 255)
+-        {
+-            throw new IllegalArgumentException("RC5 key length can be no greater than 255");
+-        }
+-
+-        this.key = new byte[key.length];
++        super(key.length > 255 ? tooLong() : key);
+         this.rounds = rounds;
+-
+-        System.arraycopy(key, 0, this.key, 0, key.length);
+     }
+ 
+-    public byte[] getKey()
++    private static byte[] tooLong()
+     {
+-        return key;
++        throw new IllegalArgumentException("RC5 key length can be no greater than 255");
+     }
+ 
+     public int getRounds()
+diff --git a/core/src/main/java/org/bouncycastle/crypto/params/SLHDSAParameters.java b/core/src/main/java/org/bouncycastle/crypto/params/SLHDSAParameters.java
+--- a/core/src/main/java/org/bouncycastle/crypto/params/SLHDSAParameters.java
++++ b/core/src/main/java/org/bouncycastle/crypto/params/SLHDSAParameters.java
+@@ -20,70 +20,70 @@
+ 
+     // "Pure" SLH-DSA Parameters
+     // SHA-2
+-    public static final SLHDSAParameters sha2_128f = new SLHDSAParameters(
+-        "sha2-128f", new Sha2EngineProvider(16, 16, 22, 6, 33, 66), TYPE_PURE);
+-    public static final SLHDSAParameters sha2_128s = new SLHDSAParameters(
+-        "sha2-128s", new Sha2EngineProvider(16, 16, 7, 12, 14, 63), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_sha2_128f = new SLHDSAParameters(
++        "SLH-DSA-SHA2-128F", new Sha2EngineProvider(16, 16, 22, 6, 33, 66), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_sha2_128s = new SLHDSAParameters(
++        "SLH-DSA-SHA2-128S", new Sha2EngineProvider(16, 16, 7, 12, 14, 63), TYPE_PURE);
+ 
+-    public static final SLHDSAParameters sha2_192f = new SLHDSAParameters(
+-        "sha2-192f", new Sha2EngineProvider(24, 16, 22, 8, 33, 66), TYPE_PURE);
+-    public static final SLHDSAParameters sha2_192s = new SLHDSAParameters(
+-        "sha2-192s", new Sha2EngineProvider(24, 16, 7, 14, 17, 63), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_sha2_192f = new SLHDSAParameters(
++        "SLH-DSA-SHA2-192F", new Sha2EngineProvider(24, 16, 22, 8, 33, 66), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_sha2_192s = new SLHDSAParameters(
++        "SLH-DSA-SHA2-192S", new Sha2EngineProvider(24, 16, 7, 14, 17, 63), TYPE_PURE);
+ 
+-    public static final SLHDSAParameters sha2_256f = new SLHDSAParameters(
+-        "sha2-256f", new Sha2EngineProvider(32, 16, 17, 9, 35, 68), TYPE_PURE);
+-    public static final SLHDSAParameters sha2_256s = new SLHDSAParameters(
+-        "sha2-256s", new Sha2EngineProvider(32, 16, 8, 14, 22, 64), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_sha2_256f = new SLHDSAParameters(
++        "SLH-DSA-SHA2-256F", new Sha2EngineProvider(32, 16, 17, 9, 35, 68), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_sha2_256s = new SLHDSAParameters(
++        "SLH-DSA-SHA2-256S", new Sha2EngineProvider(32, 16, 8, 14, 22, 64), TYPE_PURE);
+ 
+     // SHAKE-256.
+-    public static final SLHDSAParameters shake_128f = new SLHDSAParameters(
+-        "shake-128f", new Shake256EngineProvider(16, 16, 22, 6, 33, 66), TYPE_PURE);
+-    public static final SLHDSAParameters shake_128s = new SLHDSAParameters(
+-        "shake-128s", new Shake256EngineProvider(16, 16, 7, 12, 14, 63), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_shake_128f = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-128F", new Shake256EngineProvider(16, 16, 22, 6, 33, 66), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_shake_128s = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-128S", new Shake256EngineProvider(16, 16, 7, 12, 14, 63), TYPE_PURE);
+ 
+-    public static final SLHDSAParameters shake_192f = new SLHDSAParameters(
+-        "shake-192f", new Shake256EngineProvider(24, 16, 22, 8, 33, 66), TYPE_PURE);
+-    public static final SLHDSAParameters shake_192s = new SLHDSAParameters(
+-        "shake-192s", new Shake256EngineProvider(24, 16, 7, 14, 17, 63), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_shake_192f = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-192F", new Shake256EngineProvider(24, 16, 22, 8, 33, 66), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_shake_192s = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-192S", new Shake256EngineProvider(24, 16, 7, 14, 17, 63), TYPE_PURE);
+ 
+-    public static final SLHDSAParameters shake_256f = new SLHDSAParameters(
+-        "shake-256f", new Shake256EngineProvider(32, 16, 17, 9, 35, 68), TYPE_PURE);
+-    public static final SLHDSAParameters shake_256s = new SLHDSAParameters(
+-        "shake-256s", new Shake256EngineProvider(32, 16, 8, 14, 22, 64), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_shake_256f = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-256F", new Shake256EngineProvider(32, 16, 17, 9, 35, 68), TYPE_PURE);
++    public static final SLHDSAParameters slh_dsa_shake_256s = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-256S", new Shake256EngineProvider(32, 16, 8, 14, 22, 64), TYPE_PURE);
+ 
+ 
+     // "Pre-hash" SLH-DSA Parameters
+     // SHA-2
+-    public static final SLHDSAParameters sha2_128f_with_sha256 = new SLHDSAParameters(
+-        "sha2-128f-with-sha256", new Sha2EngineProvider(16, 16, 22, 6, 33, 66), TYPE_SHA2_256);
+-    public static final SLHDSAParameters sha2_128s_with_sha256 = new SLHDSAParameters(
+-        "sha2-128s-with-sha256", new Sha2EngineProvider(16, 16, 7, 12, 14, 63), TYPE_SHA2_256);
++    public static final SLHDSAParameters slh_dsa_sha2_128f_with_sha256 = new SLHDSAParameters(
++        "SLH-DSA-SHA2-128F-WITH-SHA256", new Sha2EngineProvider(16, 16, 22, 6, 33, 66), TYPE_SHA2_256);
++    public static final SLHDSAParameters slh_dsa_sha2_128s_with_sha256 = new SLHDSAParameters(
++        "SLH-DSA-SHA2-128S-WITH-SHA256", new Sha2EngineProvider(16, 16, 7, 12, 14, 63), TYPE_SHA2_256);
+ 
+-    public static final SLHDSAParameters sha2_192f_with_sha512 = new SLHDSAParameters(
+-        "sha2-192f-with-sha512", new Sha2EngineProvider(24, 16, 22, 8, 33, 66), TYPE_SHA2_512);
+-    public static final SLHDSAParameters sha2_192s_with_sha512 = new SLHDSAParameters(
+-        "sha2-192s-with-sha512", new Sha2EngineProvider(24, 16, 7, 14, 17, 63), TYPE_SHA2_512);
++    public static final SLHDSAParameters slh_dsa_sha2_192f_with_sha512 = new SLHDSAParameters(
++        "SLH-DSA-SHA2-192F-WITH-SHA512", new Sha2EngineProvider(24, 16, 22, 8, 33, 66), TYPE_SHA2_512);
++    public static final SLHDSAParameters slh_dsa_sha2_192s_with_sha512 = new SLHDSAParameters(
++        "SLH-DSA-SHA2-192S-WITH-SHA512", new Sha2EngineProvider(24, 16, 7, 14, 17, 63), TYPE_SHA2_512);
+ 
+-    public static final SLHDSAParameters sha2_256f_with_sha512 = new SLHDSAParameters(
+-        "sha2-256f-with-sha512", new Sha2EngineProvider(32, 16, 17, 9, 35, 68), TYPE_SHA2_512);
+-    public static final SLHDSAParameters sha2_256s_with_sha512 = new SLHDSAParameters(
+-        "sha2-256s-with-sha512", new Sha2EngineProvider(32, 16, 8, 14, 22, 64), TYPE_SHA2_512);
++    public static final SLHDSAParameters slh_dsa_sha2_256f_with_sha512 = new SLHDSAParameters(
++        "SLH-DSA-SHA2-256F-WITH-SHA512", new Sha2EngineProvider(32, 16, 17, 9, 35, 68), TYPE_SHA2_512);
++    public static final SLHDSAParameters slh_dsa_sha2_256s_with_sha512 = new SLHDSAParameters(
++        "SLH-DSA-SHA2-256S-WITH-SHA512", new Sha2EngineProvider(32, 16, 8, 14, 22, 64), TYPE_SHA2_512);
+ 
+     // SHAKE-256.
+-    public static final SLHDSAParameters shake_128f_with_shake128 = new SLHDSAParameters(
+-        "shake-128f-with-shake128", new Shake256EngineProvider(16, 16, 22, 6, 33, 66), TYPE_SHAKE128);
+-    public static final SLHDSAParameters shake_128s_with_shake128 = new SLHDSAParameters(
+-        "shake-128s-with-shake128", new Shake256EngineProvider(16, 16, 7, 12, 14, 63), TYPE_SHAKE128);
++    public static final SLHDSAParameters slh_dsa_shake_128f_with_shake128 = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-128F-WITH-SHAKE128", new Shake256EngineProvider(16, 16, 22, 6, 33, 66), TYPE_SHAKE128);
++    public static final SLHDSAParameters slh_dsa_shake_128s_with_shake128 = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-128S-WITH-SHAKE128", new Shake256EngineProvider(16, 16, 7, 12, 14, 63), TYPE_SHAKE128);
+ 
+-    public static final SLHDSAParameters shake_192f_with_shake256 = new SLHDSAParameters(
+-        "shake-192f-with-shake256", new Shake256EngineProvider(24, 16, 22, 8, 33, 66), TYPE_SHAKE256);
+-    public static final SLHDSAParameters shake_192s_with_shake256 = new SLHDSAParameters(
+-        "shake-192s-with-shake256", new Shake256EngineProvider(24, 16, 7, 14, 17, 63), TYPE_SHAKE256);
++    public static final SLHDSAParameters slh_dsa_shake_192f_with_shake256 = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-192F-WITH-SHAKE256", new Shake256EngineProvider(24, 16, 22, 8, 33, 66), TYPE_SHAKE256);
++    public static final SLHDSAParameters slh_dsa_shake_192s_with_shake256 = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-192S-WITH-SHAKE256", new Shake256EngineProvider(24, 16, 7, 14, 17, 63), TYPE_SHAKE256);
+ 
+-    public static final SLHDSAParameters shake_256f_with_shake256 = new SLHDSAParameters(
+-        "shake-256f-with-shake256", new Shake256EngineProvider(32, 16, 17, 9, 35, 68), TYPE_SHAKE256);
+-    public static final SLHDSAParameters shake_256s_with_shake256 = new SLHDSAParameters(
+-        "shake-256s-with-shake256", new Shake256EngineProvider(32, 16, 8, 14, 22, 64), TYPE_SHAKE256);
++    public static final SLHDSAParameters slh_dsa_shake_256f_with_shake256 = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-256F-WITH-SHAKE256", new Shake256EngineProvider(32, 16, 17, 9, 35, 68), TYPE_SHAKE256);
++    public static final SLHDSAParameters slh_dsa_shake_256s_with_shake256 = new SLHDSAParameters(
++        "SLH-DSA-SHAKE-256S-WITH-SHAKE256", new Shake256EngineProvider(32, 16, 8, 14, 22, 64), TYPE_SHAKE256);
+ 
+     private final String name;
+     private final SLHDSAEngineProvider engineProvider;
+diff --git a/core/src/main/java/org/bouncycastle/crypto/signers/HashMLDSASigner.java b/core/src/main/java/org/bouncycastle/crypto/signers/HashMLDSASigner.java
+--- a/core/src/main/java/org/bouncycastle/crypto/signers/HashMLDSASigner.java
++++ b/core/src/main/java/org/bouncycastle/crypto/signers/HashMLDSASigner.java
+@@ -38,6 +38,39 @@
+ public class HashMLDSASigner
+     implements Signer
+ {
++    private final MLDSAParameters expected;
++    private final boolean deterministic;
++
++    /** A signer for one parameter set: signs with a fresh random value, or, deterministic, without one. */
++    public HashMLDSASigner(MLDSAParameters parameters, boolean deterministic)
++    {
++        if (parameters == null)
++        {
++            throw new NullPointerException("parameters cannot be null");
++        }
++        if (parameters.isPreHash() != true)
++        {
++            throw new IllegalArgumentException("parameters are not for HashMLDSASigner");
++        }
++        this.expected = parameters;
++        this.deterministic = deterministic;
++        this.preHashDigest = null;
++        this.preHashOIDEncoding = null;
++    }
++
++    private SecureRandom choose(MLDSAParameters parameters, SecureRandom given)
++    {
++        if (expected == null)
++        {
++            return given;
++        }
++        if (!expected.getName().equals(parameters.getName()))
++        {
++            throw new IllegalArgumentException("Mismatching key parameter set");
++        }
++        return deterministic ? null : CryptoServicesRegistrar.getSecureRandom(given);
++    }
++
+     private static final byte[] EMPTY_CONTEXT = new byte[0];
+ 
+     private MLDSAPublicKeyParameters pubKey;
+@@ -59,6 +92,8 @@
+      */
+     public HashMLDSASigner()
+     {
++        this.expected = null;
++        this.deterministic = true;
+         this.preHashDigest = null;
+         this.preHashOIDEncoding = null;
+     }
+@@ -84,6 +119,8 @@
+      */
+     public HashMLDSASigner(Digest preHashDigest)
+     {
++        this.expected = null;
++        this.deterministic = true;
+         if (preHashDigest == null)
+         {
+             throw new NullPointerException("preHashDigest cannot be null");
+@@ -129,6 +166,7 @@
+             }
+ 
+             parameters = privKey.getParameters();
++            random = choose(parameters, random);
+             engine = MLDSAEngine.getInstance(parameters, random);
+ 
+             this.rho = privKey.getRho();
+@@ -146,6 +184,7 @@
+             random = null;
+ 
+             parameters = pubKey.getParameters();
++            choose(parameters, null);
+             engine = MLDSAEngine.getInstance(parameters, null);
+ 
+             this.rho = pubKey.getRho();
+diff --git a/core/src/main/java/org/bouncycastle/crypto/signers/HashSLHDSASigner.java b/core/src/main/java/org/bouncycastle/crypto/signers/HashSLHDSASigner.java
+--- a/core/src/main/java/org/bouncycastle/crypto/signers/HashSLHDSASigner.java
++++ b/core/src/main/java/org/bouncycastle/crypto/signers/HashSLHDSASigner.java
+@@ -35,6 +35,39 @@
+ public class HashSLHDSASigner
+     implements Signer
+ {
++    private final SLHDSAParameters expected;
++    private final boolean deterministic;
++
++    /** A signer for one parameter set: signs with a fresh random value, or, deterministic, without one. */
++    public HashSLHDSASigner(SLHDSAParameters parameters, boolean deterministic)
++    {
++        if (parameters == null)
++        {
++            throw new NullPointerException("parameters cannot be null");
++        }
++        if (parameters.isPreHash() != true)
++        {
++            throw new IllegalArgumentException("parameters are not for HashSLHDSASigner");
++        }
++        this.expected = parameters;
++        this.deterministic = deterministic;
++        this.preHashDigest = null;
++        this.preHashOIDEncoding = null;
++    }
++
++    private SecureRandom choose(SLHDSAParameters parameters, SecureRandom given)
++    {
++        if (expected == null)
++        {
++            return given;
++        }
++        if (!expected.getName().equals(parameters.getName()))
++        {
++            throw new IllegalArgumentException("Mismatching key parameter set");
++        }
++        return deterministic ? null : CryptoServicesRegistrar.getSecureRandom(given);
++    }
++
+     private final Digest preHashDigest;
+     private final byte[] preHashOIDEncoding;
+ 
+@@ -54,6 +87,8 @@
+      */
+     public HashSLHDSASigner()
+     {
++        this.expected = null;
++        this.deterministic = true;
+         this.preHashDigest = null;
+         this.preHashOIDEncoding = null;
+     }
+@@ -79,6 +114,8 @@
+      */
+     public HashSLHDSASigner(Digest preHashDigest)
+     {
++        this.expected = null;
++        this.deterministic = true;
+         if (preHashDigest == null)
+         {
+             throw new NullPointerException("preHashDigest cannot be null");
+@@ -119,6 +156,7 @@
+             }
+ 
+             parameters = privKey.getParameters();
++            random = choose(parameters, random);
+ 
+             pkSeed = privKey.getPublicSeed();
+             pkRoot = privKey.getRoot();
+@@ -136,6 +174,7 @@
+             pkRoot = pubKey.getRoot();
+ 
+             parameters = pubKey.getParameters();
++            choose(parameters, null);
+         }
+ 
+         CryptoServicesRegistrar.checkConstraints(Utils.getDefaultProperties("SLH-DSA",
+@@ -325,10 +364,10 @@
+         {
+         case SLHDSAParameters.TYPE_PURE:
+             String name = parameters.getName();
+-            if (name.startsWith("sha2"))
++            if (name.startsWith("SLH-DSA-SHA2"))
+             {
+-                if (SLHDSAParameters.sha2_128f == parameters
+-                    || SLHDSAParameters.sha2_128s == parameters)
++                if (SLHDSAParameters.slh_dsa_sha2_128f == parameters
++                    || SLHDSAParameters.slh_dsa_sha2_128s == parameters)
+                 {
+                     return SHA256Digest.newInstance();
+                 }
+@@ -339,8 +378,8 @@
+             }
+             else
+             {
+-                if (SLHDSAParameters.shake_128f == parameters
+-                    || SLHDSAParameters.shake_128s == parameters)
++                if (SLHDSAParameters.slh_dsa_shake_128f == parameters
++                    || SLHDSAParameters.slh_dsa_shake_128s == parameters)
+                 {
+                     return new SHAKEDigest(128);
+                 }
+diff --git a/core/src/main/java/org/bouncycastle/crypto/signers/MLDSASigner.java b/core/src/main/java/org/bouncycastle/crypto/signers/MLDSASigner.java
+--- a/core/src/main/java/org/bouncycastle/crypto/signers/MLDSASigner.java
++++ b/core/src/main/java/org/bouncycastle/crypto/signers/MLDSASigner.java
+@@ -32,6 +32,38 @@
+ public class MLDSASigner
+     implements Signer
+ {
++    private final MLDSAParameters expected;
++    private final boolean deterministic;
++
++    /** A signer for one parameter set: signs with a fresh random value, or, deterministic, without one. */
++    public MLDSASigner(MLDSAParameters parameters, boolean deterministic)
++    {
++        if (parameters == null)
++        {
++            throw new NullPointerException("parameters cannot be null");
++        }
++        if (parameters.isPreHash() != false)
++        {
++            throw new IllegalArgumentException("parameters are not for MLDSASigner");
++        }
++        this.expected = parameters;
++        this.deterministic = deterministic;
++
++    }
++
++    private SecureRandom choose(MLDSAParameters parameters, SecureRandom given)
++    {
++        if (expected == null)
++        {
++            return given;
++        }
++        if (!expected.getName().equals(parameters.getName()))
++        {
++            throw new IllegalArgumentException("Mismatching key parameter set");
++        }
++        return deterministic ? null : CryptoServicesRegistrar.getSecureRandom(given);
++    }
++
+     private static final byte[] EMPTY_CONTEXT = new byte[0];
+     private MLDSAPublicKeyParameters pubKey;
+     private MLDSAPrivateKeyParameters privKey;
+@@ -43,6 +75,8 @@
+     
+     public MLDSASigner()
+     {
++        this.expected = null;
++        this.deterministic = true;
+     }
+ 
+     public void init(boolean forSigning, CipherParameters param)
+@@ -81,6 +115,7 @@
+             }
+ 
+             parameters = privKey.getParameters();
++            random = choose(parameters, random);
+             engine = MLDSAEngine.getInstance(parameters, random);
+ 
+             this.rho = privKey.getRho();
+@@ -98,6 +133,7 @@
+             random = null;
+ 
+             parameters = pubKey.getParameters();
++            choose(parameters, null);
+             engine = MLDSAEngine.getInstance(parameters, null);
+ 
+             this.t1 = pubKey.getT1();
+diff --git a/core/src/main/java/org/bouncycastle/crypto/signers/SLHDSASigner.java b/core/src/main/java/org/bouncycastle/crypto/signers/SLHDSASigner.java
+--- a/core/src/main/java/org/bouncycastle/crypto/signers/SLHDSASigner.java
++++ b/core/src/main/java/org/bouncycastle/crypto/signers/SLHDSASigner.java
+@@ -24,8 +24,71 @@
+  * </p>
+  */
+ public class SLHDSASigner
+-    implements MessageSigner
++    implements MessageSigner, org.bouncycastle.crypto.Signer
+ {
++    private final SLHDSAParameters expected;
++    private final boolean deterministic;
++
++    private final java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
++
++    public void update(byte b)
++    {
++        buffer.write(b);
++    }
++
++    public void update(byte[] in, int off, int len)
++    {
++        buffer.write(in, off, len);
++    }
++
++    public byte[] generateSignature()
++    {
++        byte[] message = buffer.toByteArray();
++        reset();
++        return generateSignature(message);
++    }
++
++    public boolean verifySignature(byte[] signature)
++    {
++        byte[] message = buffer.toByteArray();
++        reset();
++        return verifySignature(message, signature);
++    }
++
++    public void reset()
++    {
++        buffer.reset();
++    }
++
++    /** A signer for one parameter set: signs with a fresh random value, or, deterministic, without one. */
++    public SLHDSASigner(SLHDSAParameters parameters, boolean deterministic)
++    {
++        if (parameters == null)
++        {
++            throw new NullPointerException("parameters cannot be null");
++        }
++        if (parameters.isPreHash() != false)
++        {
++            throw new IllegalArgumentException("parameters are not for SLHDSASigner");
++        }
++        this.expected = parameters;
++        this.deterministic = deterministic;
++
++    }
++
++    private SecureRandom choose(SLHDSAParameters parameters, SecureRandom given)
++    {
++        if (expected == null)
++        {
++            return given;
++        }
++        if (!expected.getName().equals(parameters.getName()))
++        {
++            throw new IllegalArgumentException("Mismatching key parameter set");
++        }
++        return deterministic ? null : CryptoServicesRegistrar.getSecureRandom(given);
++    }
++
+     private static final byte[] DEFAULT_PREFIX = new byte[]{ 0, 0 };
+ 
+     private byte[] msgPrefix;
+@@ -41,10 +104,13 @@
+      */
+     public SLHDSASigner()
+     {
++        this.expected = null;
++        this.deterministic = true;
+     }
+ 
+     public void init(boolean forSigning, CipherParameters param)
+     {
++        reset();
+         if (param instanceof ParametersWithContext)
+         {
+             ParametersWithContext withContext = (ParametersWithContext)param;
+@@ -87,6 +153,7 @@
+             pkRoot = privKey.getRoot();
+ 
+             parameters = privKey.getParameters();
++            random = choose(parameters, random);
+ 
+             // generate randomizer
+             optRand = new byte[parameters.getN()];
+@@ -101,6 +168,7 @@
+             pkRoot = pubKey.getRoot();
+ 
+             parameters = pubKey.getParameters();
++            choose(parameters, null);
+         }
+ 
+         if (parameters.isPreHash())
+diff --git a/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDS.java b/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDS.java
+--- a/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDS.java
++++ b/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDS.java
+@@ -23,7 +23,7 @@
+ public final class BDS
+     implements Serializable
+ {
+-    private static final long serialVersionUID = 1L;
++    
+     
+     private final transient WOTSPlus wotsPlus;
+ 
+@@ -266,7 +266,7 @@
+     private static Map<Integer, List<XMSSNode>> cloneRetain(Map<Integer, List<XMSSNode>> retain)
+     {
+         Map<Integer, List<XMSSNode>> clone = new TreeMap<Integer, List<XMSSNode>>();
+-        for (Iterator it = retain.keySet().iterator(); it.hasNext();)
++        for (Iterator<Integer> it = retain.keySet().iterator(); it.hasNext();)
+         {
+             Integer key = (Integer)it.next();
+             clone.put(key, new LinkedList<XMSSNode>(retain.get(key)));
+@@ -896,87 +896,7 @@
+     public BDS withMaxIndex(int maxIndex, ASN1ObjectIdentifier digestName, int digestSize)
+     {
+         return new BDS(this, maxIndex, digestName, digestSize);
+-    }
+-
+-    private void readObject(
+-        ObjectInputStream in)
+-        throws IOException, ClassNotFoundException
+-    {
+-        in.defaultReadObject();
+-
+-        // Java deserialization does not run field initializers, so a crafted stream that declares
+-        // no fields leaves every collection this state is made of null, and one that declares them
+-        // can put nulls inside them. The import path rebuilds a state around the digest its key
+-        // names before anything validates it - withWOTSDigest() clones all five collections - so
+-        // the matching checks in validate() are reached too late to be what rejects this. Refuse it
+-        // here, where the stream enters. The nodes those collections hold are validate()'s to check:
+-        // it is reached with them, and it reports a null one rather than dereferencing it.
+-        if (authenticationPath == null || retain == null || stack == null
+-            || treeHashInstances == null || keep == null)
+-        {
+-            throw new IOException("incomplete BDS state");
+-        }
+-        for (Iterator<Integer> it = retain.keySet().iterator(); it.hasNext();)
+-        {
+-            Integer height = it.next();
+-
+-            // a null key is not merely absent state: TreeMap.get(null) throws in its own right
+-            if (height == null || retain.get(height) == null)
+-            {
+-                throw new IOException("incomplete BDS state");
+-            }
+-        }
+-        for (Iterator<Integer> it = keep.keySet().iterator(); it.hasNext();)
+-        {
+-            Integer height = it.next();
+-
+-            // as with retain above: a null key is not merely absent state, TreeMap.get(null) throws
+-            if (height == null || keep.get(height) == null)
+-            {
+-                throw new IOException("incomplete BDS state");
+-            }
+-        }
+-        for (Iterator<BDSTreeHash> it = treeHashInstances.iterator(); it.hasNext();)
+-        {
+-            if (it.next() == null)
+-            {
+-                throw new IOException("incomplete BDS state");
+-            }
+-        }
+-
+-        // as in BDSStateMap.readObject(): ObjectInputStream.available() is an estimate of what can
+-        // be read without blocking rather than an end of data test, and taking a state that does
+-        // carry a maximum index for one that does not would widen a key shard back to the whole
+-        // range of the key it came from. read() returns -1 only at the end of this object's data.
+-        int first = in.read();
+-
+-        if (first < 0)
+-        {
+-            // written before the maximum index was recorded: a BDS knows its own tree height, so
+-            // it can resolve that here rather than having to mark it for someone else to resolve
+-            this.maxIndex = (1 << treeHeight) - 1;
+-        }
+-        else
+-        {
+-            byte[] encoded = new byte[4];
+-
+-            encoded[0] = (byte)first;
+-            in.readFully(encoded, 1, encoded.length - 1);
+-
+-            this.maxIndex = Pack.bigEndianToInt(encoded, 0);
+-        }
+-        if (maxIndex > ((1 << treeHeight) - 1) || index > (maxIndex + 1) || in.read() >= 0)
+-        {
+-            throw new IOException("inconsistent BDS data detected");
+-        }
+     }
+ 
+-    private void writeObject(
+-        ObjectOutputStream out)
+-        throws IOException
+-    {
+-        out.defaultWriteObject();
+ 
+-        out.writeInt(this.maxIndex);
+-    }
+ }
+diff --git a/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDSStateMap.java b/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDSStateMap.java
+--- a/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDSStateMap.java
++++ b/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDSStateMap.java
+@@ -34,7 +34,7 @@
+ public class BDSStateMap
+     implements Serializable
+ {
+-    private static final long serialVersionUID = -3464451825208522308L;
++    
+     
+     private final Map<Integer, BDS> bdsState = new TreeMap<Integer, BDS>();
+ 
+@@ -98,7 +98,7 @@
+     {
+         synchronized (stateMap)
+         {
+-            for (Iterator it = stateMap.bdsState.keySet().iterator(); it.hasNext();)
++            for (Iterator<Integer> it = stateMap.bdsState.keySet().iterator(); it.hasNext();)
+             {
+                 Integer key = (Integer)it.next();
+ 
+@@ -506,79 +506,6 @@
+ 
+         return newStateMap;
+     }
+-
+-    private void readObject(
+-        ObjectInputStream in)
+-        throws IOException, ClassNotFoundException
+-    {
+-        in.defaultReadObject();
+-
+-        // Java deserialization does not run field initializers, so a crafted stream that declares
+-        // no bdsState field at all leaves it null, and one that declares it can put nulls in it.
+-        // The import path rebuilds a state map around the digest its key names before anything
+-        // validates it - withWOTSDigest() walks the map - so validate()'s own null checks are
+-        // reached too late to be what rejects this. Refuse it here, where the stream enters.
+-        if (bdsState == null)
+-        {
+-            throw new IOException("no state in BDS state map");
+-        }
+-        for (Iterator<Integer> it = bdsState.keySet().iterator(); it.hasNext();)
+-        {
+-            Integer layer = it.next();
+ 
+-            // a null key is not merely absent state: TreeMap.get(null) throws in its own right
+-            if (layer == null || bdsState.get(layer) == null)
+-            {
+-                throw new IOException("null state in BDS state map");
+-            }
+-        }
+ 
+-        // ObjectInputStream.available() is an estimate of what can be read without blocking, not
+-        // an end of data test - it answers zero for a stream that cannot supply the next block
+-        // header without blocking - so reading a byte is what actually says whether the maximum
+-        // index is there: read() returns -1 only at the end of this object's data.
+-        int first = in.read();
+-
+-        if (first < 0)
+-        {
+-            // written before the maximum index was recorded. A state map cannot resolve that for
+-            // itself, holding no tree height of its own the way BDS does, so it marks it with a
+-            // value no state map can really carry and leaves it to XMSSMTPrivateKeyParameters,
+-            // which knows the parameter set. Zero, the mark this used to leave, is one a state map
+-            // really can carry: it is what a single use key shard taken at index 0 carries.
+-            this.maxIndex = -1L;
+-        }
+-        else
+-        {
+-            byte[] encoded = new byte[8];
+-
+-            encoded[0] = (byte)first;
+-            in.readFully(encoded, 1, encoded.length - 1);
+-
+-            this.maxIndex = Pack.bigEndianToLong(encoded, 0);
+-        }
+-
+-        // and nothing after it, as BDS.readObject() requires of its own data. The two were
+-        // reworked together onto read() and only one came away with the check, so a legacy state
+-        // map encoding carrying bytes appended past its maximum index was a second encoding of the
+-        // same state map where the byte for byte equivalent on a BDS was refused. The outer
+-        // "unexpected data found at end of ObjectInputStream" in XMSSUtil.deserialize does not
+-        // cover this: these bytes are inside this object's own data rather than after it, so they
+-        // are consumed by the read that recovers it and the stream is at its end by the time that
+-        // check looks. BDSStateCodec calls checkFinished for both of the current formats, which
+-        // leaves this path the one place the two families disagreed.
+-        if (in.read() >= 0)
+-        {
+-            throw new IOException("inconsistent BDS state map data detected");
+-        }
+-    }
+-
+-    private void writeObject(
+-        ObjectOutputStream out)
+-        throws IOException
+-    {
+-        out.defaultWriteObject();
+-
+-        out.writeLong(this.maxIndex);
+-    }
+ }
+diff --git a/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDSTreeHash.java b/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDSTreeHash.java
+--- a/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDSTreeHash.java
++++ b/core/src/main/java/org/bouncycastle/crypto/signers/xmss/BDSTreeHash.java
+@@ -9,7 +9,7 @@
+ class BDSTreeHash
+     implements Serializable, Cloneable
+ {
+-    private static final long serialVersionUID = 1L;
++    
+ 
+     private XMSSNode tailNode;
+     private final int initialHeight;
+diff --git a/core/src/main/java/org/bouncycastle/crypto/signers/xmss/XMSSNode.java b/core/src/main/java/org/bouncycastle/crypto/signers/xmss/XMSSNode.java
+--- a/core/src/main/java/org/bouncycastle/crypto/signers/xmss/XMSSNode.java
++++ b/core/src/main/java/org/bouncycastle/crypto/signers/xmss/XMSSNode.java
+@@ -13,7 +13,7 @@
+ final class XMSSNode
+     implements Serializable
+ {
+-    private static final long serialVersionUID = 1L;
++    
+ 
+     private final int height;
+     private final byte[] value;
+diff --git a/core/src/main/java/org/bouncycastle/crypto/signers/xmss/XMSSUtil.java b/core/src/main/java/org/bouncycastle/crypto/signers/xmss/XMSSUtil.java
+--- a/core/src/main/java/org/bouncycastle/crypto/signers/xmss/XMSSUtil.java
++++ b/core/src/main/java/org/bouncycastle/crypto/signers/xmss/XMSSUtil.java
+@@ -4,8 +4,6 @@
+ import java.io.IOException;
+ import java.io.InputStream;
+ import java.io.InvalidClassException;
+-import java.io.ObjectInputStream;
+-import java.io.ObjectStreamClass;
+ import java.util.HashMap;
+ import java.util.HashSet;
+ import java.util.Map;
+@@ -225,24 +223,7 @@
+             }
+         }
+ 
+-        ByteArrayInputStream in = new ByteArrayInputStream(data);
+-        ObjectInputStream is = new CheckingStream(clazz, in);
+-
+-        Object obj = is.readObject();
+-
+-        if (is.available() != 0)
+-        {
+-            throw new IOException("unexpected data found at end of ObjectInputStream");
+-        }
+-        // you'd hope this would always succeed!
+-        if (clazz.isInstance(obj))
+-        {
+-            return obj;
+-        }
+-        else
+-        {
+-            throw new IOException("unexpected class found in ObjectInputStream");
+-        }
++        throw new IOException("the state is in the serialization of Java");
+     }
+ 
+     public static int calculateTau(int index, int height)
+@@ -276,82 +257,5 @@
+         }
+         return ((globalIndex + 1) % (long)Math.pow((1 << xmssHeight), layer) == 0) ? true : false;
+     }
+-
+-    private static class CheckingStream
+-       extends ObjectInputStream
+-    {
+-        private static final Set components = new HashSet();
+-        /**
+-         * The names the four serializable state classes carried before this implementation was
+-         * promoted out of org.bouncycastle.pqc.crypto.xmss, mapped onto the classes here. A
+-         * private key written by any release before the promotion names them in the Java
+-         * serialized BDS state it carries, and each of those classes keeps the serialVersionUID
+-         * and field shape it had there, so resolving the legacy name onto the class here is all
+-         * that is needed to read one. Nothing writes these names any more - serialize() has
+-         * emitted the versioned BDSStateCodec form since that codec was introduced.
+-         */
+-        private static final Map legacyNames = new HashMap();
+-
+-        static
+-        {
+-            components.add("java.util.TreeMap");
+-            components.add("java.lang.Integer");
+-            components.add("java.lang.Number");
+-            components.add("org.bouncycastle.crypto.signers.xmss.BDS");
+-            components.add("java.util.ArrayList");
+-            components.add("org.bouncycastle.crypto.signers.xmss.XMSSNode");
+-            components.add("[B");
+-            components.add("java.util.LinkedList");
+-            components.add("java.util.Stack");
+-            components.add("java.util.Vector");
+-            components.add("[Ljava.lang.Object;");
+-            components.add("org.bouncycastle.crypto.signers.xmss.BDSTreeHash");
+ 
+-            legacyNames.put("org.bouncycastle.pqc.crypto.xmss.BDS", BDS.class);
+-            legacyNames.put("org.bouncycastle.pqc.crypto.xmss.BDSStateMap", BDSStateMap.class);
+-            legacyNames.put("org.bouncycastle.pqc.crypto.xmss.BDSTreeHash", BDSTreeHash.class);
+-            legacyNames.put("org.bouncycastle.pqc.crypto.xmss.XMSSNode", XMSSNode.class);
+-        }
+-
+-        private final Class mainClass;
+-        private boolean found = false;
+-
+-        CheckingStream(Class mainClass, InputStream in)
+-            throws IOException
+-        {
+-            super(in);
+-
+-            this.mainClass = mainClass;
+-        }
+-
+-        public Class<?> resolveClass(ObjectStreamClass desc)
+-            throws IOException,
+-            ClassNotFoundException
+-        {
+-            Class legacy = (Class)legacyNames.get(desc.getName());
+-            String name = (legacy != null) ? legacy.getName() : desc.getName();
+-
+-            if (!found)
+-            {
+-                if (!name.equals(mainClass.getName()))
+-                {
+-                    throw new InvalidClassException(
+-                        "unexpected class: ", desc.getName());
+-                }
+-                else
+-                {
+-                    found = true;
+-                }
+-            }
+-            else
+-            {
+-                if (!components.contains(name))
+-                {
+-                    throw new InvalidClassException(
+-                          "unexpected class: ", desc.getName());
+-                }
+-            }
+-            return (legacy != null) ? legacy : super.resolveClass(desc);
+-        }
+-    }
+ }
+diff --git a/core/src/main/java/org/bouncycastle/crypto/util/PublicKeyFactory.java b/core/src/main/java/org/bouncycastle/crypto/util/PublicKeyFactory.java
+--- a/core/src/main/java/org/bouncycastle/crypto/util/PublicKeyFactory.java
++++ b/core/src/main/java/org/bouncycastle/crypto/util/PublicKeyFactory.java
+@@ -442,7 +442,7 @@
+             if (data[0] == 0x04 && data[1] == data.length - 2
+                 && (data[2] == 0x02 || data[2] == 0x03))
+             {
+-                int qLength = new X9IntegerConverter().getByteLength(dParams.getCurve());
++                int qLength = X9IntegerConverter.getByteLength(dParams.getCurve());
+ 
+                 if (qLength >= data.length - 3)
+                 {
+diff --git a/core/src/main/java/org/bouncycastle/crypto/util/Utils.java b/core/src/main/java/org/bouncycastle/crypto/util/Utils.java
+--- a/core/src/main/java/org/bouncycastle/crypto/util/Utils.java
++++ b/core/src/main/java/org/bouncycastle/crypto/util/Utils.java
+@@ -25,13 +25,7 @@
+ import org.bouncycastle.crypto.params.SLHDSAParameters;
+ import org.bouncycastle.internal.asn1.iso.ISOIECObjectIdentifiers;
+ import org.bouncycastle.internal.asn1.oiw.OIWObjectIdentifiers;
+-import org.bouncycastle.pqc.crypto.falcon.FalconParameters;
+-import org.bouncycastle.pqc.crypto.hqc.HQCParameters;
+-import org.bouncycastle.pqc.crypto.ntru.NTRUParameters;
+ import org.bouncycastle.pqc.crypto.ntruplus.NTRUPlusParameters;
+-import org.bouncycastle.pqc.crypto.ntruprime.NTRULPRimeParameters;
+-import org.bouncycastle.pqc.crypto.ntruprime.SNTRUPrimeParameters;
+-import org.bouncycastle.pqc.crypto.saber.SABERParameters;
+ import org.bouncycastle.pqc.crypto.snova.SnovaParameters;
+ 
+ class Utils
+@@ -64,23 +58,23 @@
+     static final Map hqcOids = new HashMap();
+     static final Map hqcParams = new HashMap();
+ 
+-    static final Map mlkemOids = new HashMap<ASN1ObjectIdentifier, MLKEMParameters>();
+-    static final Map mlkemParams = new HashMap<MLKEMParameters, ASN1ObjectIdentifier>();
++    static final Map mlkemOids = new HashMap();
++    static final Map mlkemParams = new HashMap();
+ 
+     static final Map frodoKemOids = new HashMap();
+     static final Map frodoKemParams = new HashMap();
+ 
+-    static final Map mldsaOids = new HashMap<ASN1ObjectIdentifier, MLDSAParameters>();
+-    static final Map mldsaParams = new HashMap<MLDSAParameters, ASN1ObjectIdentifier>();
++    static final Map mldsaOids = new HashMap();
++    static final Map mldsaParams = new HashMap();
+ 
+-    static final Map slhdsaOids = new HashMap<ASN1ObjectIdentifier, SLHDSAParameters>();
+-    static final Map slhdsaParams = new HashMap<SLHDSAParameters, ASN1ObjectIdentifier>();
++    static final Map slhdsaOids = new HashMap();
++    static final Map slhdsaParams = new HashMap();
+ 
+-    static final Map snovaOids = new HashMap<ASN1ObjectIdentifier, SnovaParameters>();
+-    static final Map snovaParams = new HashMap<SnovaParameters, ASN1ObjectIdentifier>();
++    static final Map snovaOids = new HashMap();
++    static final Map snovaParams = new HashMap();
+ 
+-    static final Map ntruPlusOids = new HashMap<ASN1ObjectIdentifier, NTRUPlusParameters>();
+-    static final Map ntruPlusParams = new HashMap<NTRUPlusParameters, ASN1ObjectIdentifier>();
++    static final Map ntruPlusOids = new HashMap();
++    static final Map ntruPlusParams = new HashMap();
+ 
+     // standardised Classic McEliece (ISO/IEC 18033-2 Clause 13) -- org.bouncycastle.crypto.params.CMCEParameters
+     static final Map cmceOids = new HashMap();
+@@ -122,65 +116,11 @@
+         cmceParams.put(ISOIECObjectIdentifiers.mceliece8192128pc, org.bouncycastle.crypto.params.CMCEParameters.mceliece8192128pc);
+         cmceParams.put(ISOIECObjectIdentifiers.mceliece8192128pcf, org.bouncycastle.crypto.params.CMCEParameters.mceliece8192128pcf);
+ 
+-        saberOids.put(SABERParameters.lightsaberkem128r3, BCObjectIdentifiers.lightsaberkem128r3);
+-        saberOids.put(SABERParameters.saberkem128r3, BCObjectIdentifiers.saberkem128r3);
+-        saberOids.put(SABERParameters.firesaberkem128r3, BCObjectIdentifiers.firesaberkem128r3);
+-        saberOids.put(SABERParameters.lightsaberkem192r3, BCObjectIdentifiers.lightsaberkem192r3);
+-        saberOids.put(SABERParameters.saberkem192r3, BCObjectIdentifiers.saberkem192r3);
+-        saberOids.put(SABERParameters.firesaberkem192r3, BCObjectIdentifiers.firesaberkem192r3);
+-        saberOids.put(SABERParameters.lightsaberkem256r3, BCObjectIdentifiers.lightsaberkem256r3);
+-        saberOids.put(SABERParameters.saberkem256r3, BCObjectIdentifiers.saberkem256r3);
+-        saberOids.put(SABERParameters.firesaberkem256r3, BCObjectIdentifiers.firesaberkem256r3);
+-        saberOids.put(SABERParameters.ulightsaberkemr3, BCObjectIdentifiers.ulightsaberkemr3);
+-        saberOids.put(SABERParameters.usaberkemr3, BCObjectIdentifiers.usaberkemr3);
+-        saberOids.put(SABERParameters.ufiresaberkemr3, BCObjectIdentifiers.ufiresaberkemr3);
+-        saberOids.put(SABERParameters.lightsaberkem90sr3, BCObjectIdentifiers.lightsaberkem90sr3);
+-        saberOids.put(SABERParameters.saberkem90sr3, BCObjectIdentifiers.saberkem90sr3);
+-        saberOids.put(SABERParameters.firesaberkem90sr3, BCObjectIdentifiers.firesaberkem90sr3);
+-        saberOids.put(SABERParameters.ulightsaberkem90sr3, BCObjectIdentifiers.ulightsaberkem90sr3);
+-        saberOids.put(SABERParameters.usaberkem90sr3, BCObjectIdentifiers.usaberkem90sr3);
+-        saberOids.put(SABERParameters.ufiresaberkem90sr3, BCObjectIdentifiers.ufiresaberkem90sr3);
+ 
+-        saberParams.put(BCObjectIdentifiers.lightsaberkem128r3, SABERParameters.lightsaberkem128r3);
+-        saberParams.put(BCObjectIdentifiers.saberkem128r3, SABERParameters.saberkem128r3);
+-        saberParams.put(BCObjectIdentifiers.firesaberkem128r3, SABERParameters.firesaberkem128r3);
+-        saberParams.put(BCObjectIdentifiers.lightsaberkem192r3, SABERParameters.lightsaberkem192r3);
+-        saberParams.put(BCObjectIdentifiers.saberkem192r3, SABERParameters.saberkem192r3);
+-        saberParams.put(BCObjectIdentifiers.firesaberkem192r3, SABERParameters.firesaberkem192r3);
+-        saberParams.put(BCObjectIdentifiers.lightsaberkem256r3, SABERParameters.lightsaberkem256r3);
+-        saberParams.put(BCObjectIdentifiers.saberkem256r3, SABERParameters.saberkem256r3);
+-        saberParams.put(BCObjectIdentifiers.firesaberkem256r3, SABERParameters.firesaberkem256r3);
+-        saberParams.put(BCObjectIdentifiers.ulightsaberkemr3, SABERParameters.ulightsaberkemr3);
+-        saberParams.put(BCObjectIdentifiers.usaberkemr3, SABERParameters.usaberkemr3);
+-        saberParams.put(BCObjectIdentifiers.ufiresaberkemr3, SABERParameters.ufiresaberkemr3);
+-        saberParams.put(BCObjectIdentifiers.lightsaberkem90sr3, SABERParameters.lightsaberkem90sr3);
+-        saberParams.put(BCObjectIdentifiers.saberkem90sr3, SABERParameters.saberkem90sr3);
+-        saberParams.put(BCObjectIdentifiers.firesaberkem90sr3, SABERParameters.firesaberkem90sr3);
+-        saberParams.put(BCObjectIdentifiers.ulightsaberkem90sr3, SABERParameters.ulightsaberkem90sr3);
+-        saberParams.put(BCObjectIdentifiers.usaberkem90sr3, SABERParameters.usaberkem90sr3);
+-        saberParams.put(BCObjectIdentifiers.ufiresaberkem90sr3, SABERParameters.ufiresaberkem90sr3);
+ 
+-        ntruOids.put(NTRUParameters.ntruhps2048509, BCObjectIdentifiers.ntruhps2048509);
+-        ntruOids.put(NTRUParameters.ntruhps2048677, BCObjectIdentifiers.ntruhps2048677);
+-        ntruOids.put(NTRUParameters.ntruhps4096821, BCObjectIdentifiers.ntruhps4096821);
+-        ntruOids.put(NTRUParameters.ntruhps40961229, BCObjectIdentifiers.ntruhps40961229);
+-        ntruOids.put(NTRUParameters.ntruhrss701, BCObjectIdentifiers.ntruhrss701);
+-        ntruOids.put(NTRUParameters.ntruhrss1373, BCObjectIdentifiers.ntruhrss1373);
+ 
+-        ntruParams.put(BCObjectIdentifiers.ntruhps2048509, NTRUParameters.ntruhps2048509);
+-        ntruParams.put(BCObjectIdentifiers.ntruhps2048677, NTRUParameters.ntruhps2048677);
+-        ntruParams.put(BCObjectIdentifiers.ntruhps4096821, NTRUParameters.ntruhps4096821);
+-        ntruParams.put(BCObjectIdentifiers.ntruhps40961229, NTRUParameters.ntruhps40961229);
+-        ntruParams.put(BCObjectIdentifiers.ntruhrss701, NTRUParameters.ntruhrss701);
+-        ntruParams.put(BCObjectIdentifiers.ntruhrss1373, NTRUParameters.ntruhrss1373);
+ 
+-        falconOids.put(FalconParameters.falcon_512, BCObjectIdentifiers.falcon_512);
+-        falconOids.put(FalconParameters.falcon_1024, BCObjectIdentifiers.falcon_1024);
+ 
+-        falconParams.put(BCObjectIdentifiers.falcon_512, FalconParameters.falcon_512);
+-        falconParams.put(BCObjectIdentifiers.falcon_1024, FalconParameters.falcon_1024);
+-        falconParams.put(BCObjectIdentifiers.old_falcon_512, FalconParameters.falcon_512);
+-        falconParams.put(BCObjectIdentifiers.old_falcon_1024, FalconParameters.falcon_1024);
+ 
+         mlkemOids.put(MLKEMParameters.ml_kem_512, NISTObjectIdentifiers.id_alg_ml_kem_512);
+         mlkemOids.put(MLKEMParameters.ml_kem_768, NISTObjectIdentifiers.id_alg_ml_kem_768);
+@@ -208,33 +148,9 @@
+         frodoKemParams.put(ISOIECObjectIdentifiers.efrodokem976_aes, FrodoKEMParameters.efrodokem976aes);
+         frodoKemParams.put(ISOIECObjectIdentifiers.efrodokem1344_aes, FrodoKEMParameters.efrodokem1344aes);
+ 
+-        ntruprimeOids.put(NTRULPRimeParameters.ntrulpr653, BCObjectIdentifiers.ntrulpr653);
+-        ntruprimeOids.put(NTRULPRimeParameters.ntrulpr761, BCObjectIdentifiers.ntrulpr761);
+-        ntruprimeOids.put(NTRULPRimeParameters.ntrulpr857, BCObjectIdentifiers.ntrulpr857);
+-        ntruprimeOids.put(NTRULPRimeParameters.ntrulpr953, BCObjectIdentifiers.ntrulpr953);
+-        ntruprimeOids.put(NTRULPRimeParameters.ntrulpr1013, BCObjectIdentifiers.ntrulpr1013);
+-        ntruprimeOids.put(NTRULPRimeParameters.ntrulpr1277, BCObjectIdentifiers.ntrulpr1277);
+ 
+-        ntruprimeParams.put(BCObjectIdentifiers.ntrulpr653, NTRULPRimeParameters.ntrulpr653);
+-        ntruprimeParams.put(BCObjectIdentifiers.ntrulpr761, NTRULPRimeParameters.ntrulpr761);
+-        ntruprimeParams.put(BCObjectIdentifiers.ntrulpr857, NTRULPRimeParameters.ntrulpr857);
+-        ntruprimeParams.put(BCObjectIdentifiers.ntrulpr953, NTRULPRimeParameters.ntrulpr953);
+-        ntruprimeParams.put(BCObjectIdentifiers.ntrulpr1013, NTRULPRimeParameters.ntrulpr1013);
+-        ntruprimeParams.put(BCObjectIdentifiers.ntrulpr1277, NTRULPRimeParameters.ntrulpr1277);
+ 
+-        sntruprimeOids.put(SNTRUPrimeParameters.sntrup653, BCObjectIdentifiers.sntrup653);
+-        sntruprimeOids.put(SNTRUPrimeParameters.sntrup761, BCObjectIdentifiers.sntrup761);
+-        sntruprimeOids.put(SNTRUPrimeParameters.sntrup857, BCObjectIdentifiers.sntrup857);
+-        sntruprimeOids.put(SNTRUPrimeParameters.sntrup953, BCObjectIdentifiers.sntrup953);
+-        sntruprimeOids.put(SNTRUPrimeParameters.sntrup1013, BCObjectIdentifiers.sntrup1013);
+-        sntruprimeOids.put(SNTRUPrimeParameters.sntrup1277, BCObjectIdentifiers.sntrup1277);
+ 
+-        sntruprimeParams.put(BCObjectIdentifiers.sntrup653, SNTRUPrimeParameters.sntrup653);
+-        sntruprimeParams.put(BCObjectIdentifiers.sntrup761, SNTRUPrimeParameters.sntrup761);
+-        sntruprimeParams.put(BCObjectIdentifiers.sntrup857, SNTRUPrimeParameters.sntrup857);
+-        sntruprimeParams.put(BCObjectIdentifiers.sntrup953, SNTRUPrimeParameters.sntrup953);
+-        sntruprimeParams.put(BCObjectIdentifiers.sntrup1013, SNTRUPrimeParameters.sntrup1013);
+-        sntruprimeParams.put(BCObjectIdentifiers.sntrup1277, SNTRUPrimeParameters.sntrup1277);
+ 
+         mldsaOids.put(MLDSAParameters.ml_dsa_44, NISTObjectIdentifiers.id_ml_dsa_44);
+         mldsaOids.put(MLDSAParameters.ml_dsa_65, NISTObjectIdentifiers.id_ml_dsa_65);
+@@ -250,65 +166,59 @@
+         mldsaParams.put(NISTObjectIdentifiers.id_hash_ml_dsa_65_with_sha512, MLDSAParameters.ml_dsa_65_with_sha512);
+         mldsaParams.put(NISTObjectIdentifiers.id_hash_ml_dsa_87_with_sha512, MLDSAParameters.ml_dsa_87_with_sha512);
+ 
+-        hqcParams.put(BCObjectIdentifiers.hqc128, HQCParameters.hqc128);
+-        hqcParams.put(BCObjectIdentifiers.hqc192, HQCParameters.hqc192);
+-        hqcParams.put(BCObjectIdentifiers.hqc256, HQCParameters.hqc256);
+ 
+-        hqcOids.put(HQCParameters.hqc128, BCObjectIdentifiers.hqc128);
+-        hqcOids.put(HQCParameters.hqc192, BCObjectIdentifiers.hqc192);
+-        hqcOids.put(HQCParameters.hqc256, BCObjectIdentifiers.hqc256);
+ 
+-        slhdsaOids.put(SLHDSAParameters.sha2_128s, NISTObjectIdentifiers.id_slh_dsa_sha2_128s);
+-        slhdsaOids.put(SLHDSAParameters.sha2_128f, NISTObjectIdentifiers.id_slh_dsa_sha2_128f);
+-        slhdsaOids.put(SLHDSAParameters.sha2_192s, NISTObjectIdentifiers.id_slh_dsa_sha2_192s);
+-        slhdsaOids.put(SLHDSAParameters.sha2_192f, NISTObjectIdentifiers.id_slh_dsa_sha2_192f);
+-        slhdsaOids.put(SLHDSAParameters.sha2_256s, NISTObjectIdentifiers.id_slh_dsa_sha2_256s);
+-        slhdsaOids.put(SLHDSAParameters.sha2_256f, NISTObjectIdentifiers.id_slh_dsa_sha2_256f);
+-        slhdsaOids.put(SLHDSAParameters.shake_128s, NISTObjectIdentifiers.id_slh_dsa_shake_128s);
+-        slhdsaOids.put(SLHDSAParameters.shake_128f, NISTObjectIdentifiers.id_slh_dsa_shake_128f);
+-        slhdsaOids.put(SLHDSAParameters.shake_192s, NISTObjectIdentifiers.id_slh_dsa_shake_192s);
+-        slhdsaOids.put(SLHDSAParameters.shake_192f, NISTObjectIdentifiers.id_slh_dsa_shake_192f);
+-        slhdsaOids.put(SLHDSAParameters.shake_256s, NISTObjectIdentifiers.id_slh_dsa_shake_256s);
+-        slhdsaOids.put(SLHDSAParameters.shake_256f, NISTObjectIdentifiers.id_slh_dsa_shake_256f);
+-
+-        slhdsaOids.put(SLHDSAParameters.sha2_128s_with_sha256, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_128s_with_sha256);
+-        slhdsaOids.put(SLHDSAParameters.sha2_128f_with_sha256, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_128f_with_sha256);
+-        slhdsaOids.put(SLHDSAParameters.sha2_192s_with_sha512, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_192s_with_sha512);
+-        slhdsaOids.put(SLHDSAParameters.sha2_192f_with_sha512, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_192f_with_sha512);
+-        slhdsaOids.put(SLHDSAParameters.sha2_256s_with_sha512, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_256s_with_sha512);
+-        slhdsaOids.put(SLHDSAParameters.sha2_256f_with_sha512, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_256f_with_sha512);
+-        slhdsaOids.put(SLHDSAParameters.shake_128s_with_shake128, NISTObjectIdentifiers.id_hash_slh_dsa_shake_128s_with_shake128);
+-        slhdsaOids.put(SLHDSAParameters.shake_128f_with_shake128, NISTObjectIdentifiers.id_hash_slh_dsa_shake_128f_with_shake128);
+-        slhdsaOids.put(SLHDSAParameters.shake_192s_with_shake256, NISTObjectIdentifiers.id_hash_slh_dsa_shake_192s_with_shake256);
+-        slhdsaOids.put(SLHDSAParameters.shake_192f_with_shake256, NISTObjectIdentifiers.id_hash_slh_dsa_shake_192f_with_shake256);
+-        slhdsaOids.put(SLHDSAParameters.shake_256s_with_shake256, NISTObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256);
+-        slhdsaOids.put(SLHDSAParameters.shake_256f_with_shake256, NISTObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_128s, NISTObjectIdentifiers.id_slh_dsa_sha2_128s);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_128f, NISTObjectIdentifiers.id_slh_dsa_sha2_128f);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_192s, NISTObjectIdentifiers.id_slh_dsa_sha2_192s);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_192f, NISTObjectIdentifiers.id_slh_dsa_sha2_192f);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_256s, NISTObjectIdentifiers.id_slh_dsa_sha2_256s);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_256f, NISTObjectIdentifiers.id_slh_dsa_sha2_256f);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_128s, NISTObjectIdentifiers.id_slh_dsa_shake_128s);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_128f, NISTObjectIdentifiers.id_slh_dsa_shake_128f);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_192s, NISTObjectIdentifiers.id_slh_dsa_shake_192s);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_192f, NISTObjectIdentifiers.id_slh_dsa_shake_192f);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_256s, NISTObjectIdentifiers.id_slh_dsa_shake_256s);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_256f, NISTObjectIdentifiers.id_slh_dsa_shake_256f);
+ 
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_128s, SLHDSAParameters.sha2_128s);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_128f, SLHDSAParameters.sha2_128f);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_192s, SLHDSAParameters.sha2_192s);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_192f, SLHDSAParameters.sha2_192f);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_256s, SLHDSAParameters.sha2_256s);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_256f, SLHDSAParameters.sha2_256f);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_128s, SLHDSAParameters.shake_128s);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_128f, SLHDSAParameters.shake_128f);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_192s, SLHDSAParameters.shake_192s);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_192f, SLHDSAParameters.shake_192f);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_256s, SLHDSAParameters.shake_256s);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_256f, SLHDSAParameters.shake_256f);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_128s_with_sha256, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_128s_with_sha256);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_128f_with_sha256, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_128f_with_sha256);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_192s_with_sha512, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_192s_with_sha512);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_192f_with_sha512, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_192f_with_sha512);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_256s_with_sha512, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_256s_with_sha512);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_sha2_256f_with_sha512, NISTObjectIdentifiers.id_hash_slh_dsa_sha2_256f_with_sha512);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_128s_with_shake128, NISTObjectIdentifiers.id_hash_slh_dsa_shake_128s_with_shake128);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_128f_with_shake128, NISTObjectIdentifiers.id_hash_slh_dsa_shake_128f_with_shake128);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_192s_with_shake256, NISTObjectIdentifiers.id_hash_slh_dsa_shake_192s_with_shake256);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_192f_with_shake256, NISTObjectIdentifiers.id_hash_slh_dsa_shake_192f_with_shake256);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_256s_with_shake256, NISTObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256);
++        slhdsaOids.put(SLHDSAParameters.slh_dsa_shake_256f_with_shake256, NISTObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256);
+ 
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_128s_with_sha256, SLHDSAParameters.sha2_128s_with_sha256);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_128f_with_sha256, SLHDSAParameters.sha2_128f_with_sha256);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_192s_with_sha512, SLHDSAParameters.sha2_192s_with_sha512);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_192f_with_sha512, SLHDSAParameters.sha2_192f_with_sha512);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_256s_with_sha512, SLHDSAParameters.sha2_256s_with_sha512);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_256f_with_sha512, SLHDSAParameters.sha2_256f_with_sha512);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_128s_with_shake128, SLHDSAParameters.shake_128s_with_shake128);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_128f_with_shake128, SLHDSAParameters.shake_128f_with_shake128);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_192s_with_shake256, SLHDSAParameters.shake_192s_with_shake256);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_192f_with_shake256, SLHDSAParameters.shake_192f_with_shake256);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256, SLHDSAParameters.shake_256s_with_shake256);
+-        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256, SLHDSAParameters.shake_256f_with_shake256);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_128s, SLHDSAParameters.slh_dsa_sha2_128s);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_128f, SLHDSAParameters.slh_dsa_sha2_128f);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_192s, SLHDSAParameters.slh_dsa_sha2_192s);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_192f, SLHDSAParameters.slh_dsa_sha2_192f);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_256s, SLHDSAParameters.slh_dsa_sha2_256s);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_sha2_256f, SLHDSAParameters.slh_dsa_sha2_256f);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_128s, SLHDSAParameters.slh_dsa_shake_128s);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_128f, SLHDSAParameters.slh_dsa_shake_128f);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_192s, SLHDSAParameters.slh_dsa_shake_192s);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_192f, SLHDSAParameters.slh_dsa_shake_192f);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_256s, SLHDSAParameters.slh_dsa_shake_256s);
++        slhdsaParams.put(NISTObjectIdentifiers.id_slh_dsa_shake_256f, SLHDSAParameters.slh_dsa_shake_256f);
++
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_128s_with_sha256, SLHDSAParameters.slh_dsa_sha2_128s_with_sha256);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_128f_with_sha256, SLHDSAParameters.slh_dsa_sha2_128f_with_sha256);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_192s_with_sha512, SLHDSAParameters.slh_dsa_sha2_192s_with_sha512);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_192f_with_sha512, SLHDSAParameters.slh_dsa_sha2_192f_with_sha512);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_256s_with_sha512, SLHDSAParameters.slh_dsa_sha2_256s_with_sha512);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_sha2_256f_with_sha512, SLHDSAParameters.slh_dsa_sha2_256f_with_sha512);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_128s_with_shake128, SLHDSAParameters.slh_dsa_shake_128s_with_shake128);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_128f_with_shake128, SLHDSAParameters.slh_dsa_shake_128f_with_shake128);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_192s_with_shake256, SLHDSAParameters.slh_dsa_shake_192s_with_shake256);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_192f_with_shake256, SLHDSAParameters.slh_dsa_shake_192f_with_shake256);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256, SLHDSAParameters.slh_dsa_shake_256s_with_shake256);
++        slhdsaParams.put(NISTObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256, SLHDSAParameters.slh_dsa_shake_256f_with_shake256);
+ 
+         snovaOids.put(SnovaParameters.SNOVA_I_K, BCObjectIdentifiers.snova_I_K);
+         snovaOids.put(SnovaParameters.SNOVA_I_B, BCObjectIdentifiers.snova_I_B);
+@@ -451,36 +361,6 @@
+         return (org.bouncycastle.crypto.params.CMCEParameters)cmceParams.get(oid);
+     }
+ 
+-    static ASN1ObjectIdentifier saberOidLookup(SABERParameters params)
+-    {
+-        return (ASN1ObjectIdentifier)saberOids.get(params);
+-    }
+-
+-    static SABERParameters saberParamsLookup(ASN1ObjectIdentifier oid)
+-    {
+-        return (SABERParameters)saberParams.get(oid);
+-    }
+-
+-    static ASN1ObjectIdentifier falconOidLookup(FalconParameters params)
+-    {
+-        return (ASN1ObjectIdentifier)falconOids.get(params);
+-    }
+-
+-    static FalconParameters falconParamsLookup(ASN1ObjectIdentifier oid)
+-    {
+-        return (FalconParameters)falconParams.get(oid);
+-    }
+-
+-    static ASN1ObjectIdentifier ntruOidLookup(NTRUParameters params)
+-    {
+-        return (ASN1ObjectIdentifier)ntruOids.get(params);
+-    }
+-
+-    static NTRUParameters ntruParamsLookup(ASN1ObjectIdentifier oid)
+-    {
+-        return (NTRUParameters)ntruParams.get(oid);
+-    }
+-
+     static ASN1ObjectIdentifier mlkemOidLookup(MLKEMParameters params)
+     {
+         return (ASN1ObjectIdentifier)mlkemOids.get(params);
+@@ -501,26 +381,6 @@
+         return (FrodoKEMParameters)frodoKemParams.get(oid);
+     }
+ 
+-    static ASN1ObjectIdentifier ntrulprimeOidLookup(NTRULPRimeParameters params)
+-    {
+-        return (ASN1ObjectIdentifier)ntruprimeOids.get(params);
+-    }
+-
+-    static NTRULPRimeParameters ntrulprimeParamsLookup(ASN1ObjectIdentifier oid)
+-    {
+-        return (NTRULPRimeParameters)ntruprimeParams.get(oid);
+-    }
+-
+-    static ASN1ObjectIdentifier sntruprimeOidLookup(SNTRUPrimeParameters params)
+-    {
+-        return (ASN1ObjectIdentifier)sntruprimeOids.get(params);
+-    }
+-
+-    static SNTRUPrimeParameters sntruprimeParamsLookup(ASN1ObjectIdentifier oid)
+-    {
+-        return (SNTRUPrimeParameters)sntruprimeParams.get(oid);
+-    }
+-
+     static ASN1ObjectIdentifier mldsaOidLookup(MLDSAParameters params)
+     {
+         return (ASN1ObjectIdentifier)mldsaOids.get(params);
+@@ -531,16 +391,6 @@
+         return (MLDSAParameters)mldsaParams.get(oid);
+     }
+ 
+-
+-    static ASN1ObjectIdentifier hqcOidLookup(HQCParameters params)
+-    {
+-        return (ASN1ObjectIdentifier)hqcOids.get(params);
+-    }
+-
+-    static HQCParameters hqcParamsLookup(ASN1ObjectIdentifier oid)
+-    {
+-        return (HQCParameters)hqcParams.get(oid);
+-    }
+     
+     static ASN1ObjectIdentifier snovaOidLookup(SnovaParameters params)
+     {
+diff --git a/core/src/main/java/org/bouncycastle/math/ec/SimpleBigDecimal.java b/core/src/main/java/org/bouncycastle/math/ec/SimpleBigDecimal.java
+--- a/core/src/main/java/org/bouncycastle/math/ec/SimpleBigDecimal.java
++++ b/core/src/main/java/org/bouncycastle/math/ec/SimpleBigDecimal.java
+@@ -17,7 +17,7 @@
+ class SimpleBigDecimal
+     //extends Number   // not in J2ME - add compatibility class?
+ {
+-    private static final long serialVersionUID = 1L;
++    
+ 
+     private final BigInteger bigInt;
+     private final int scale;
+diff --git a/core/src/main/java/org/bouncycastle/pqc/crypto/DigestUtils.java b/core/src/main/java/org/bouncycastle/pqc/crypto/DigestUtils.java
+--- a/core/src/main/java/org/bouncycastle/pqc/crypto/DigestUtils.java
++++ b/core/src/main/java/org/bouncycastle/pqc/crypto/DigestUtils.java
+@@ -14,7 +14,7 @@
+      * Retrieve oid of hash/XOF function used to calculate pre-hash signatures
+      * for pre-hash versions of slh-dsa and ml-dsa
+      */
+-    static final Map digestOids = new HashMap<String, ASN1ObjectIdentifier>();
++    static final Map<String, ASN1ObjectIdentifier> digestOids = new HashMap<String, ASN1ObjectIdentifier>();
+ 
+     static
+     {
+diff --git a/core/src/main/java/org/bouncycastle/pqc/crypto/mayo/MayoSigner.java b/core/src/main/java/org/bouncycastle/pqc/crypto/mayo/MayoSigner.java
+--- a/core/src/main/java/org/bouncycastle/pqc/crypto/mayo/MayoSigner.java
++++ b/core/src/main/java/org/bouncycastle/pqc/crypto/mayo/MayoSigner.java
+@@ -907,7 +907,7 @@
+ 
+         int ok = o * k;
+         int omVecLimbs = o * mVecLimbs;
+-        final int AWidth = aWidth(params);
++        final int AWidth_ = aWidth(params);
+ 
+         // packed is XORed into, so it starts from zero
+         Arrays.clear(packed);
+@@ -922,17 +922,17 @@
+             final int row = whip[l << 1], col = whip[(l << 1) + 1];
+ 
+             // A's block at column offset o * row accumulates M_col ...
+-            addShiftedBlock(Mtmp, col * omVecLimbs, packed, row * o, o, mVecLimbs, AWidth, l);
++            addShiftedBlock(Mtmp, col * omVecLimbs, packed, row * o, o, mVecLimbs, AWidth_, l);
+ 
+             if (row != col)
+             {
+                 // ... and the block at o * col accumulates M_row
+-                addShiftedBlock(Mtmp, row * omVecLimbs, packed, col * o, o, mVecLimbs, AWidth, l);
++                addShiftedBlock(Mtmp, row * omVecLimbs, packed, col * o, o, mVecLimbs, AWidth_, l);
+             }
+         }
+ 
+         // Transpose blocks
+-        for (int c = 0; c < AWidth * ((m + (((k + 1) * k) >> 1) + 15) >>> 4); c += 16)
++        for (int c = 0; c < AWidth_ * ((m + (((k + 1) * k) >> 1) + 15) >>> 4); c += 16)
+         {
+             transpose16x16Nibbles(packed, c);
+         }
+@@ -942,11 +942,11 @@
+         final int fTailLen = params.fTail().length;
+ 
+         // Final processing
+-        for (int c = 0; c < AWidth; c += 16)
++        for (int c = 0; c < AWidth_; c += 16)
+         {
+             for (int r = m; r < m + (((k + 1) * k) >>> 1); r++)
+             {
+-                int pos = (r >>> 4) * AWidth + c + (r & 15);
++                int pos = (r >>> 4) * AWidth_ + c + (r & 15);
+                 long t0 = packed[pos] & GF16Utils.MASK_LSB;
+                 long t1 = (packed[pos] >>> 1) & GF16Utils.MASK_LSB;
+                 long t2 = (packed[pos] >>> 2) & GF16Utils.MASK_LSB;
+@@ -955,7 +955,7 @@
+                 for (int t = 0, t4 = 0; t < fTailLen; t++, t4 += 4)
+                 {
+                     int targetRow = r + t - m;
+-                    int targetPos = (targetRow >> 4) * AWidth + c + (targetRow & 15);
++                    int targetPos = (targetRow >> 4) * AWidth_ + c + (targetRow & 15);
+                     packed[targetPos] ^= (t0 * tab[t4]) ^ (t1 * tab[t4 + 1])
+                         ^ (t2 * tab[t4 + 2]) ^ (t3 * tab[t4 + 3]);
+                 }
+@@ -970,7 +970,7 @@
+             {
+                 for (int i = 0, rows = Math.min(16, m - r); i < rows; i++)
+                 {
+-                    GF16.decode(packedBytes, (((r * AWidth) >> 4) + c + i) << 3,
++                    GF16.decode(packedBytes, (((r * AWidth_) >> 4) + c + i) << 3,
+                         AOut, (r + i) * ACols + c, Math.min(16, ACols - 1 - c));
+                 }
+             }
+diff --git a/core/src/main/java/org/bouncycastle/pqc/crypto/newhope/NHExchangePairGenerator.java b/core/src/main/java/org/bouncycastle/pqc/crypto/newhope/NHExchangePairGenerator.java
+--- a/core/src/main/java/org/bouncycastle/pqc/crypto/newhope/NHExchangePairGenerator.java
++++ b/core/src/main/java/org/bouncycastle/pqc/crypto/newhope/NHExchangePairGenerator.java
+@@ -16,10 +16,6 @@
+         this.random = random;
+     }
+ 
+-    public ExchangePair GenerateExchange(AsymmetricKeyParameter senderPublicKey)
+-    {
+-        return generateExchange(senderPublicKey);
+-    }
+ 
+     public ExchangePair generateExchange(AsymmetricKeyParameter senderPublicKey)
+     {
+diff --git a/core/src/main/java/org/bouncycastle/util/Properties.java b/core/src/main/java/org/bouncycastle/util/Properties.java
+--- a/core/src/main/java/org/bouncycastle/util/Properties.java
++++ b/core/src/main/java/org/bouncycastle/util/Properties.java
+@@ -2,9 +2,6 @@
+ 
+ import java.math.BigInteger;
+ import java.security.AccessControlException;
+-import java.security.AccessController;
+-import java.security.PrivilegedAction;
+-import java.security.Security;
+ import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.HashSet;
+@@ -943,17 +940,7 @@
+      */
+     public static String getPropertyValue(final String propertyName)
+     {
+-        String val = (String)AccessController.doPrivileged(new PrivilegedAction()
+-        {
+-            public Object run()
+-            {
+-                return Security.getProperty(propertyName);
+-            }
+-        });
+-        if (val != null)
+-        {
+-            return val;
+-        }
++        
+ 
+         Map localProps = (Map)threadProperties.get();
+         if (localProps != null)
+@@ -965,13 +952,7 @@
+             }
+         }
+ 
+-        return (String)AccessController.doPrivileged(new PrivilegedAction()
+-        {
+-            public Object run()
+-            {
+-                return System.getProperty(propertyName);
+-            }
+-        });
++        return System.getProperty(propertyName);
+     }
+ 
+     public static String getPropertyValue(final String propertyName,  String defValue)
+diff --git a/core/src/main/java/org/bouncycastle/util/Shorts.java b/core/src/main/java/org/bouncycastle/util/Shorts.java
+--- a/core/src/main/java/org/bouncycastle/util/Shorts.java
++++ b/core/src/main/java/org/bouncycastle/util/Shorts.java
+@@ -6,7 +6,7 @@
+ public class Shorts
+ {
+     public static final int BYTES = 2;
+-    public static final int SIZE = Short.SIZE;
++    public static final int SIZE = 16;
+ 
+     public static Short valueOf(short value)
+     {
+diff --git a/core/src/main/java/org/bouncycastle/util/Strings.java b/core/src/main/java/org/bouncycastle/util/Strings.java
+--- a/core/src/main/java/org/bouncycastle/util/Strings.java
++++ b/core/src/main/java/org/bouncycastle/util/Strings.java
+@@ -3,8 +3,6 @@
+ import java.io.ByteArrayOutputStream;
+ import java.io.IOException;
+ import java.io.OutputStream;
+-import java.security.AccessController;
+-import java.security.PrivilegedAction;
+ import java.util.ArrayList;
+ import java.util.Vector;
+ 
+@@ -20,14 +18,7 @@
+     {
+         try
+         {
+-            LINE_SEPARATOR = AccessController.doPrivileged(new PrivilegedAction<String>()
+-            {
+-                public String run()
+-                {
+-                    // the easy way
+-                    return System.getProperty("line.separator");
+-                }
+-            });
++            LINE_SEPARATOR = System.getProperty("line.separator");
+ 
+         }
+         catch (Exception e)
+diff --git a/core/src/main/java/org/bouncycastle/util/test/FixedSecureRandom.java b/core/src/main/java/org/bouncycastle/util/test/FixedSecureRandom.java
+--- a/core/src/main/java/org/bouncycastle/util/test/FixedSecureRandom.java
++++ b/core/src/main/java/org/bouncycastle/util/test/FixedSecureRandom.java
+@@ -2,7 +2,6 @@
+ 
+ import java.io.ByteArrayOutputStream;
+ import java.io.IOException;
+-import java.security.Provider;
+ import java.security.SecureRandom;
+ 
+ import org.bouncycastle.util.Pack;
+@@ -114,7 +113,7 @@
+     public FixedSecureRandom(
+         Source[] sources)
+     {
+-        super(null, new DummyProvider());   // to prevent recursion in provider creation
++           // to prevent recursion in provider creation
+ 
+         ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+ 
+@@ -277,7 +276,7 @@
+     {
+         RandomChecker()
+         {
+-            super(null, new DummyProvider());       // to prevent recursion in provider creation
++                   // to prevent recursion in provider creation
+         }
+ 
+         byte[] data = Hex.decode("01020304ffffffff0506070811111111");
+@@ -324,12 +323,4 @@
+         return v;
+     }
+ 
+-    private static class DummyProvider
+-        extends Provider
+-    {
+-        DummyProvider()
+-        {
+-            super("BCFIPS_FIXED_RNG", 1.0, "BCFIPS Fixed Secure Random Provider");
+-        }
+-    }
+ }
+diff --git a/core/src/test/java/org/bouncycastle/asn1/test/NameConstraintsTest.java b/core/src/test/java/org/bouncycastle/asn1/test/NameConstraintsTest.java
+--- a/core/src/test/java/org/bouncycastle/asn1/test/NameConstraintsTest.java
++++ b/core/src/test/java/org/bouncycastle/asn1/test/NameConstraintsTest.java
+@@ -59,8 +59,8 @@
+         NameConstraints nc = new NameConstraints(new GeneralSubtree[]{ subtree }, null);
+ 
+         NameConstraints parsed = NameConstraints.getInstance(nc.toASN1Primitive());
+-        isTrue("permitted subtree count", parsed.getPermittedSubtrees().length == 1);
+-        isTrue("excluded subtrees absent", parsed.getExcludedSubtrees() == null);
++        isTrue("permitted subtree count", parsed.getPermittedSubtreesArray().length == 1);
++        isTrue("excluded subtrees absent", parsed.getExcludedSubtreesArray() == null);
+     }
+ 
+     public static void main(
+diff --git a/core/src/test/java/org/bouncycastle/asn1/test/X9Test.java b/core/src/test/java/org/bouncycastle/asn1/test/X9Test.java
+--- a/core/src/test/java/org/bouncycastle/asn1/test/X9Test.java
++++ b/core/src/test/java/org/bouncycastle/asn1/test/X9Test.java
+@@ -46,9 +46,8 @@
+     {
+         X9ECParameters          ecP = X962NamedCurves.getByOID(X9ObjectIdentifiers.prime239v3);
+ 
+-        X9IntegerConverter conv = new X9IntegerConverter();
+ 
+-        if (conv.getByteLength(ecP.getCurve()) != 30)
++        if (X9IntegerConverter.getByteLength(ecP.getCurve()) != 30)
+         {
+             fail("wrong byte length reported for curve");
+         }
+diff --git a/core/src/test/java/org/bouncycastle/crypto/test/ChaCha20Poly1305Test.java b/core/src/test/java/org/bouncycastle/crypto/test/ChaCha20Poly1305Test.java
+--- a/core/src/test/java/org/bouncycastle/crypto/test/ChaCha20Poly1305Test.java
++++ b/core/src/test/java/org/bouncycastle/crypto/test/ChaCha20Poly1305Test.java
+@@ -84,7 +84,7 @@
+         throws InvalidCipherTextException
+     {
+         long seed = new SecureRandom().nextLong();
+-        Random random = new Random(seed);
++        Random random = new Random((int)seed);
+ 
+         byte[] K = new byte[32];
+         random.nextBytes(K);
+diff --git a/core/src/test/java/org/bouncycastle/crypto/test/ModeReinitTest.java b/core/src/test/java/org/bouncycastle/crypto/test/ModeReinitTest.java
+--- a/core/src/test/java/org/bouncycastle/crypto/test/ModeReinitTest.java
++++ b/core/src/test/java/org/bouncycastle/crypto/test/ModeReinitTest.java
+@@ -42,7 +42,7 @@
+         throws Exception
+     {
+         long seed = new SecureRandom().nextLong();
+-        random = new Random(seed);
++        random = new Random((int)seed);
+ 
+         try
+         {
+diff --git a/core/src/test/java/org/bouncycastle/crypto/test/PaddingTest.java b/core/src/test/java/org/bouncycastle/crypto/test/PaddingTest.java
+--- a/core/src/test/java/org/bouncycastle/crypto/test/PaddingTest.java
++++ b/core/src/test/java/org/bouncycastle/crypto/test/PaddingTest.java
+@@ -177,7 +177,7 @@
+     public void performTest()
+     {
+         testOverlapping();
+-        SecureRandom rand = new SecureRandom(new byte[20]);
++        SecureRandom rand = new SecureRandom();
+ 
+         rand.setSeed(System.currentTimeMillis());
+ 
+diff --git a/pg/src/main/java/org/bouncycastle/openpgp/PGPKeyRingGenerator.java b/pg/src/main/java/org/bouncycastle/openpgp/PGPKeyRingGenerator.java
+--- a/pg/src/main/java/org/bouncycastle/openpgp/PGPKeyRingGenerator.java
++++ b/pg/src/main/java/org/bouncycastle/openpgp/PGPKeyRingGenerator.java
+@@ -324,7 +324,7 @@
+ 
+             sGen.setUnhashedSubpackets(unhashedPcks);
+ 
+-            List subSigs = new ArrayList();
++            List<PGPSignature> subSigs = new ArrayList<PGPSignature>();
+ 
+             subSigs.add(sGen.generateCertification(primaryKey.getPublicKey(), keyPair.getPublicKey()));
+ 
+@@ -363,7 +363,7 @@
+     public PGPPublicKeyRing generatePublicKeyRing()
+     {
+         Iterator it = keys.iterator();
+-        List pubKeys = new ArrayList();
++        List<PGPPublicKey> pubKeys = new ArrayList<PGPPublicKey>();
+ 
+         pubKeys.add(((PGPSecretKey)it.next()).getPublicKey());
+ 
+diff --git a/pg/src/main/java/org/bouncycastle/openpgp/PGPOnePassSignatureList.java b/pg/src/main/java/org/bouncycastle/openpgp/PGPOnePassSignatureList.java
+--- a/pg/src/main/java/org/bouncycastle/openpgp/PGPOnePassSignatureList.java
++++ b/pg/src/main/java/org/bouncycastle/openpgp/PGPOnePassSignatureList.java
+@@ -49,6 +49,6 @@
+      */
+     public Iterator<PGPOnePassSignature> iterator()
+     {
+-        return new Arrays.Iterator(sigs);
++        return new Arrays.Iterator<PGPOnePassSignature>(sigs);
+     }
+ }
+diff --git a/pg/src/main/java/org/bouncycastle/openpgp/PGPSignatureList.java b/pg/src/main/java/org/bouncycastle/openpgp/PGPSignatureList.java
+--- a/pg/src/main/java/org/bouncycastle/openpgp/PGPSignatureList.java
++++ b/pg/src/main/java/org/bouncycastle/openpgp/PGPSignatureList.java
+@@ -49,6 +49,6 @@
+      */
+     public Iterator<PGPSignature> iterator()
+     {
+-        return new Arrays.Iterator(sigs);
++        return new Arrays.Iterator<PGPSignature>(sigs);
+     }
+ }
+diff --git a/pg/src/main/java/org/bouncycastle/openpgp/api/OpenPGPKey.java b/pg/src/main/java/org/bouncycastle/openpgp/api/OpenPGPKey.java
+--- a/pg/src/main/java/org/bouncycastle/openpgp/api/OpenPGPKey.java
++++ b/pg/src/main/java/org/bouncycastle/openpgp/api/OpenPGPKey.java
+@@ -75,7 +75,7 @@
+ 
+     private static PGPSecretKeyRing fromSecretKeys(Collection<OpenPGPSecretKey> secretKeys)
+     {
+-        List pgpSecretKeys = new ArrayList();
++        List<PGPSecretKey> pgpSecretKeys = new ArrayList<PGPSecretKey>();
+         for (Iterator it = secretKeys.iterator(); it.hasNext(); )
+         {
+             OpenPGPSecretKey secretKey = (OpenPGPSecretKey)it.next();
+diff --git a/pg/src/main/java/org/bouncycastle/openpgp/api/OpenPGPMessageProcessor.java b/pg/src/main/java/org/bouncycastle/openpgp/api/OpenPGPMessageProcessor.java
+--- a/pg/src/main/java/org/bouncycastle/openpgp/api/OpenPGPMessageProcessor.java
++++ b/pg/src/main/java/org/bouncycastle/openpgp/api/OpenPGPMessageProcessor.java
+@@ -400,12 +400,12 @@
+             for (Iterator itPkesk = anonPkesks.iterator(); itPkesk.hasNext(); )
+             {
+                 PGPPublicKeyEncryptedData pkesk = (PGPPublicKeyEncryptedData)itPkesk.next();
+-                Collection keys = configuration.keyPool.getAllItems();
+-                for (Iterator itKey = keys.iterator(); itKey.hasNext(); )
++                Collection<OpenPGPKey> keys = configuration.keyPool.getAllItems();
++                for (Iterator<OpenPGPKey> itKey = keys.iterator(); itKey.hasNext(); )
+                 {
+                     OpenPGPKey key = (OpenPGPKey)itKey.next();
+-                    List encKeys = key.getEncryptionKeys();
+-                    for (Iterator itEnc = encKeys.iterator(); itEnc.hasNext(); )
++                    List<OpenPGPCertificate.OpenPGPComponentKey> encKeys = key.getEncryptionKeys();
++                    for (Iterator<OpenPGPCertificate.OpenPGPComponentKey> itEnc = encKeys.iterator(); itEnc.hasNext(); )
+                     {
+                         OpenPGPCertificate.OpenPGPComponentKey encryptionKey =
+                             (OpenPGPCertificate.OpenPGPComponentKey)itEnc.next();
+diff --git a/pg/src/main/java/org/bouncycastle/openpgp/operator/bc/BcPGPKeyConverter.java b/pg/src/main/java/org/bouncycastle/openpgp/operator/bc/BcPGPKeyConverter.java
+--- a/pg/src/main/java/org/bouncycastle/openpgp/operator/bc/BcPGPKeyConverter.java
++++ b/pg/src/main/java/org/bouncycastle/openpgp/operator/bc/BcPGPKeyConverter.java
+@@ -868,11 +868,11 @@
+         switch (algorithm)
+         {
+         case PublicKeyAlgorithmTags.SLHDSA_SHAKE_128s:
+-            return SLHDSAParameters.shake_128s;
++            return SLHDSAParameters.slh_dsa_shake_128s;
+         case PublicKeyAlgorithmTags.SLHDSA_SHAKE_128f:
+-            return SLHDSAParameters.shake_128f;
++            return SLHDSAParameters.slh_dsa_shake_128f;
+         case PublicKeyAlgorithmTags.SLHDSA_SHAKE_256s:
+-            return SLHDSAParameters.shake_256s;
++            return SLHDSAParameters.slh_dsa_shake_256s;
+         default:
+             throw new IllegalArgumentException("not an SLH-DSA algorithm: " + algorithm);
+         }
+diff --git a/pg/src/main/java/org/bouncycastle/openpgp/operator/bc/BcPGPKeyPairGeneratorProvider.java b/pg/src/main/java/org/bouncycastle/openpgp/operator/bc/BcPGPKeyPairGeneratorProvider.java
+--- a/pg/src/main/java/org/bouncycastle/openpgp/operator/bc/BcPGPKeyPairGeneratorProvider.java
++++ b/pg/src/main/java/org/bouncycastle/openpgp/operator/bc/BcPGPKeyPairGeneratorProvider.java
+@@ -133,21 +133,21 @@
+         public PGPKeyPair generateSLHDSAShake128sKeyPair()
+             throws PGPException
+         {
+-            return generateSLHDSAKeyPair(PublicKeyAlgorithmTags.SLHDSA_SHAKE_128s, SLHDSAParameters.shake_128s);
++            return generateSLHDSAKeyPair(PublicKeyAlgorithmTags.SLHDSA_SHAKE_128s, SLHDSAParameters.slh_dsa_shake_128s);
+         }
+ 
+         @Override
+         public PGPKeyPair generateSLHDSAShake128fKeyPair()
+             throws PGPException
+         {
+-            return generateSLHDSAKeyPair(PublicKeyAlgorithmTags.SLHDSA_SHAKE_128f, SLHDSAParameters.shake_128f);
++            return generateSLHDSAKeyPair(PublicKeyAlgorithmTags.SLHDSA_SHAKE_128f, SLHDSAParameters.slh_dsa_shake_128f);
+         }
+ 
+         @Override
+         public PGPKeyPair generateSLHDSAShake256sKeyPair()
+             throws PGPException
+         {
+-            return generateSLHDSAKeyPair(PublicKeyAlgorithmTags.SLHDSA_SHAKE_256s, SLHDSAParameters.shake_256s);
++            return generateSLHDSAKeyPair(PublicKeyAlgorithmTags.SLHDSA_SHAKE_256s, SLHDSAParameters.slh_dsa_shake_256s);
+         }
+ 
+         @Override
+diff --git a/tls/src/main/java/org/bouncycastle/tls/crypto/impl/PQCUtil.java b/tls/src/main/java/org/bouncycastle/tls/crypto/impl/PQCUtil.java
+--- a/tls/src/main/java/org/bouncycastle/tls/crypto/impl/PQCUtil.java
++++ b/tls/src/main/java/org/bouncycastle/tls/crypto/impl/PQCUtil.java
+@@ -76,51 +76,51 @@
+ 
+     public static int getSLHDSASignatureScheme(SLHDSAParameters parameters)
+     {
+-        if (SLHDSAParameters.sha2_128s == parameters)
++        if (SLHDSAParameters.slh_dsa_sha2_128s == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_sha2_128s;
+         }
+-        if (SLHDSAParameters.sha2_128f == parameters)
++        if (SLHDSAParameters.slh_dsa_sha2_128f == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_sha2_128f;
+         }
+-        if (SLHDSAParameters.sha2_192s == parameters)
++        if (SLHDSAParameters.slh_dsa_sha2_192s == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_sha2_192s;
+         }
+-        if (SLHDSAParameters.sha2_192f == parameters)
++        if (SLHDSAParameters.slh_dsa_sha2_192f == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_sha2_192f;
+         }
+-        if (SLHDSAParameters.sha2_256s == parameters)
++        if (SLHDSAParameters.slh_dsa_sha2_256s == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_sha2_256s;
+         }
+-        if (SLHDSAParameters.sha2_256f == parameters)
++        if (SLHDSAParameters.slh_dsa_sha2_256f == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_sha2_256f;
+         }
+-        if (SLHDSAParameters.shake_128s == parameters)
++        if (SLHDSAParameters.slh_dsa_shake_128s == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_shake_128s;
+         }
+-        if (SLHDSAParameters.shake_128f == parameters)
++        if (SLHDSAParameters.slh_dsa_shake_128f == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_shake_128f;
+         }
+-        if (SLHDSAParameters.shake_192s == parameters)
++        if (SLHDSAParameters.slh_dsa_shake_192s == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_shake_192s;
+         }
+-        if (SLHDSAParameters.shake_192f == parameters)
++        if (SLHDSAParameters.slh_dsa_shake_192f == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_shake_192f;
+         }
+-        if (SLHDSAParameters.shake_256s == parameters)
++        if (SLHDSAParameters.slh_dsa_shake_256s == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_shake_256s;
+         }
+-        if (SLHDSAParameters.shake_256f == parameters)
++        if (SLHDSAParameters.slh_dsa_shake_256f == parameters)
+         {
+             return SignatureScheme.DRAFT_slhdsa_shake_256f;
+         }
+diff --git a/util/src/main/java/org/bouncycastle/asn1/cms/IssuerAndSerialNumber.java b/util/src/main/java/org/bouncycastle/asn1/cms/IssuerAndSerialNumber.java
+--- a/util/src/main/java/org/bouncycastle/asn1/cms/IssuerAndSerialNumber.java
++++ b/util/src/main/java/org/bouncycastle/asn1/cms/IssuerAndSerialNumber.java
+@@ -98,25 +98,15 @@
+         this.serialNumber = new ASN1Integer(serialNumber);
+     }
+ 
+-    /**
+-     * @deprecated use X500Name constructor
+-     */
+-    public IssuerAndSerialNumber(
+-        X509Name    name,
+-        BigInteger  serialNumber)
+-    {
+-        this.name = X500Name.getInstance(name);
+-        this.serialNumber = new ASN1Integer(serialNumber);
+-    }
+ 
+     /**
+      * @deprecated use X500Name constructor
+      */
+     public IssuerAndSerialNumber(
+-        X509Name    name,
++        X500Name    name,
+         ASN1Integer  serialNumber)
+     {
+-        this.name = X500Name.getInstance(name);
++        this.name = name;
+         this.serialNumber = serialNumber;
+     }
+ 
+diff --git a/util/src/main/java/org/bouncycastle/cbor/c509/C509ExtensionValueCodec.java b/util/src/main/java/org/bouncycastle/cbor/c509/C509ExtensionValueCodec.java
+--- a/util/src/main/java/org/bouncycastle/cbor/c509/C509ExtensionValueCodec.java
++++ b/util/src/main/java/org/bouncycastle/cbor/c509/C509ExtensionValueCodec.java
+@@ -1297,8 +1297,8 @@
+         throws IOException
+     {
+         NameConstraints nc = NameConstraints.getInstance(ASN1Primitive.fromByteArray(extnValue));
+-        GeneralSubtree[] permitted = nc.getPermittedSubtrees();
+-        GeneralSubtree[] excluded = nc.getExcludedSubtrees();
++        GeneralSubtree[] permitted = nc.getPermittedSubtreesArray();
++        GeneralSubtree[] excluded = nc.getExcludedSubtreesArray();
+         if (permitted == null && excluded == null)
+         {
+             return false;

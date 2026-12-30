@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>BouncyCastle.Cryptography</AssemblyName>
+    <RootNamespace>Org.BouncyCastle</RootNamespace>
+    <LangVersion>preview</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <WarningLevel>0</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs;kept/**/*.cs;own/**/*.cs;sharpen/**/*.cs" />
+    <InternalsVisibleTo Include="BouncyCastle.Crypto.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,82 @@
+# Bouncy Castle for .NET, generated from the Java library
+
+This folder holds a version of `BouncyCastle.Cryptography` whose code is converted from
+[bc-java](https://github.com/bcgit/bc-java) by a program, with the names and types that the C# library in `crypto/src` has.
+It is an experiment. `crypto/src` stays as it is: the generator reads it.
+
+| Folder | What it is |
+|---|---|
+| `src` | Converted from Java. Never edited by hand. |
+| `kept` | What only the C# library has, taken from `crypto/src`: whole types, and members of converted types. Never edited by hand. |
+| `own` | Written by hand: the parts of the C# interface that neither of the two gives. |
+| `sharpen` | The part of the Java class library that the converted code uses, in C#. |
+| `gen` | The generator: the converter in Java, two tools in C#, and the lists of names and corrections. |
+| `test` | Runs the tests in `crypto/test` on the generated library. |
+
+## Generate it
+
+    pwsh generated/convert.ps1
+
+needs git, a JDK 25 and the .NET SDK 11, and takes about ten minutes. `-Test` also runs the converted tests of the Java library.
+`gen/sources.json` names the commit of bc-java. To follow a newer one, change the commit, bring `gen/bc-java.patch` up to date and run it.
+To follow a newer C# library, merge it and run it.
+
+The steps:
+
+1. The C# library is compiled, and its interface listed.
+2. The Java sources are checked out and patched. The converter lists their types and members, and a tool finds the partner of each in the C#
+   library: its name, whether it is a property, and which types it takes and returns. `gen/rules.txt` has what cannot be found out.
+3. The converter writes C#. `gen/edits-java.txt` corrects what it cannot do. In this state the converted Java tests run.
+4. `gen/edits-net.txt` makes the exceptions and checks those of the C# library.
+5. Another tool takes from `crypto/src` what the converted code lacks, compiles both together, and takes out again what does not compile.
+   `gen/edits-kept.txt` corrects it. At the end the interface is compared with that of the C# library; `gen/work/differences.txt` lists what differs.
+
+## What is converted
+
+ASN.1, the lightweight cryptography, the elliptic curves, OpenPGP and TLS, and the post-quantum algorithms that both libraries have in the same form.
+
+These come from the C# library, because the Java library has other classes for them: CMS, X.509 and PKIX above the ASN.1 level, `Org.BouncyCastle.Security`,
+OpenSSL, TSP, OCSP, CMP, PKCS #12, and Falcon, HQC, NTRU, SABER, BIKE and others of the older post-quantum packages.
+
+## Tests
+
+    dotnet test generated/test                          # the generated library
+    dotnet test generated/test -p:Library=published     # the C# library itself, to compare; delete generated/test/obj in between
+
+757 of the tests need the files of <https://github.com/bcgit/bc-test-data> in a folder next to this repository, and fail without them with both libraries.
+
+Two tests are only here: `SpanOverloadsTest` compares the methods with spans to those with arrays, because the first often come from the C# library and the
+second from the Java library, and `HashSlhDsaDigestTest` covers a change of the Java sources. Where a class of the Java library does more than that of the C#
+library, a rule `A` in `gen/rules.txt` makes the methods with spans call those with arrays.
+
+Four files of tests look into classes that are other ones here, and are left out. Four have small changes:
+
+- `BcTlsCryptoTest`, `AbstractTlsServerResetTest`: fields have a Java collection as their type.
+- `ReaderTest`: lengths may have up to 63 bits, not 31, so the text of two errors is another one.
+- `PGPSignatureTest`: a signature must have the type of a certification to be verified as one. The Java library checks that.
+
+Three tests fail for a reason of this kind:
+
+- `BytesBooleansTest` (2): a packet with a wrong length is refused when it is read, not when its value is asked for.
+- `OpenSshKeyParsingTest.TestFailures`: encrypted keys are supported, so the text of the error is another one.
+
+`convert.ps1 -Test` runs 256 tests of the Java library that came through the converter, before the corrections for .NET. 17 of them fail, because
+they ask for something that only Java has, while the tests of the C# library for the same classes pass:
+
+- the class or the text of a Java exception: `BitStringTest`, `GiftCofbTest`, `Grain128AeadTest`, `InputStreamTest`, `ParallelHashTest`,
+  `PgpPaddingTest`, `PGPv6SignatureTest`, `RomulusTest`, `RsaBlindSignatureTest`, `SM2SignerTest`, `SP80038GTest`, `StreamLimitTest`, `XofUtilsTest`
+- dates written by `SimpleDateFormat`: `GeneralizedTimeTest`, `UtcTimeTest`
+- the Turkish locale, and class files: `X500NameTest`, `ConstantTimeUsageTest`
+
+## Limits
+
+- 93 % of the constructors, 95 % of the methods, 98 % of the properties and 96 % of the fields are the same as in the C# library.
+- .NET 11 only. The converted interfaces have methods with a body, so .NET Framework and .NET Standard 2.0 are not possible.
+- `Sharpen.InputStream` and `Sharpen.OutputStream` are base classes of public streams. They are streams of .NET as well.
+- Overloads with spans that the Java library does not have often copy to an array first.
+- The fast paths of the C# library for instructions of the processor are not all used. Measured on an Apple silicon Mac against `crypto/src`:
+  SHA-256 is faster (0.7 times the time), AES-GCM about the same (1.1), RSA signatures take 1.6 times and ECDSA P-256 signatures 4 times as long.
+
+## Licence
+
+As the rest of this repository. `sharpen` and the converter come from [lextudio/ngit](https://github.com/lextudio/ngit), under the Eclipse Distribution License 1.0.
