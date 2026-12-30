@@ -56,3 +56,6 @@
 - const string X509AllowLenientRfc822Name = "org.bouncycastle.x509.allow_lenient_rfc822_name"
 + const string X509AllowLenientRfc822Name = "Org.BouncyCastle.X509.AllowLenientRfc822Name"
 
+@ pqc/crypto/hqc/HQCPublicKeyParameters.cs
+- base(true, @params)
++ base(false, @params)

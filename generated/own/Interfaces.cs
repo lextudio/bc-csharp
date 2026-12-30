@@ -8,7 +8,7 @@ namespace Org.BouncyCastle.Crypto.Digests {
 	public partial class Haraka256Digest : IDigest { public int GetByteLength() => 32; }
 	public partial class Haraka512Digest : IDigest { public int GetByteLength() => 64; }
 }
-namespace Org.BouncyCastle.Crypto.Signers.Lms {
+namespace Org.BouncyCastle.Pqc.Crypto.Lms {
 	public partial class LmsContext { public int GetByteLength() => digest.GetByteLength(); }
 }
 namespace Org.BouncyCastle.Tls.Crypto {

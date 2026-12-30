@@ -49,9 +49,13 @@ if ($From -eq 'java') {
     Write-Host 'The Java library'
     $checkout = "$work/bc-java"
     if (-not [IO.Directory]::Exists("$checkout/.git")) { Invoke-Program git init '-q' $checkout }
-    if ((git -C $checkout rev-parse --verify -q HEAD) -ne $sources.commit) { Invoke-Program git '-C' $checkout fetch '-q' '--depth' '1' $sources.repository $sources.commit }
+    foreach ($commit in $sources.commit, $sources.older.commit) {
+        if ((git -C $checkout rev-parse --verify -q "$commit^{tree}").Length -eq 0) { Invoke-Program git '-C' $checkout fetch '-q' '--depth' '1' $sources.repository $commit }
+    }
     Invoke-Program git '-C' $checkout '-c' 'core.autocrlf=false' checkout '-q' '--force' $sources.commit
     Invoke-Program git '-C' $checkout clean '-fdxq'
+    # What the Java library no longer has, but the C# library does, comes from the last release with it.
+    Invoke-Program git '-C' $checkout '-c' 'core.autocrlf=false' checkout '-q' $sources.older.commit '--' @($sources.older.paths)
     Invoke-Program git '-C' $checkout apply '--whitespace=nowarn' "$gen/bc-java.patch"
     $java = "$work/java"
     Clear-Folder $java
@@ -109,6 +113,7 @@ foreach ($file in Get-Files $converted '*.cs') {
     $path = [IO.Path]::GetRelativePath($converted, $file).Replace('\', '/')
     if ($path -notmatch '(^|/)test/') { Copy-File $file "$src/$path" }
 }
+Invoke-Tool tool tables "$work/bc-java/core/src/main/resources/org/bouncycastle/pqc/legacy/picnic" "$src/pqc/legacy/picnic"
 Invoke-Tool tool edit "$gen/edits-net.txt" $src
 Invoke-Tool tool causes $src
 

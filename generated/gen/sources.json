@@ -1,6 +1,15 @@
 {
   "repository": "https://github.com/bcgit/bc-java.git",
   "commit": "dbd56aeacc73fd7162c74848b4bf635c12eb8019",
+  "older": {
+    "commit": "57fbd3c501f7a369f64eda311d6a709fc0bcae84",
+    "paths": [
+      "core/src/main/java/org/bouncycastle/pqc/crypto/cmce",
+      "core/src/main/java/org/bouncycastle/pqc/crypto/frodo",
+      "core/src/main/java/org/bouncycastle/pqc/legacy/picnic",
+      "core/src/main/resources/org/bouncycastle/pqc/legacy/picnic"
+    ]
+  },
   "modules": [
     "core/src/main/java",
     "util/src/main/java",
@@ -11,27 +20,6 @@
     "core/src/main/java/org/bouncycastle/asn1/util/DERDump.java",
     "core/src/main/java/org/bouncycastle/crypto/CryptoServicesPermission.java",
     "core/src/main/java/org/bouncycastle/i18n",
-    "core/src/main/java/org/bouncycastle/pqc/asn1/FalconPrivateKey.java",
-    "core/src/main/java/org/bouncycastle/pqc/asn1/FalconPublicKey.java",
-    "core/src/main/java/org/bouncycastle/pqc/asn1/SABERPrivateKey.java",
-    "core/src/main/java/org/bouncycastle/pqc/asn1/SABERPublicKey.java",
-    "core/src/main/java/org/bouncycastle/pqc/asn1/SPHINCSPLUSPrivateKey.java",
-    "core/src/main/java/org/bouncycastle/pqc/asn1/SPHINCSPLUSPublicKey.java",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/falcon",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/hqc",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/ntru",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/ntruprime",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/saber",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/util/PQCOtherInfoGenerator.java",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/util/PrivateKeyFactory.java",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/util/PrivateKeyInfoFactory.java",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/util/PublicKeyFactory.java",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/util/SubjectPublicKeyInfoFactory.java",
-    "core/src/main/java/org/bouncycastle/pqc/crypto/util/Utils.java",
-    "core/src/main/java/org/bouncycastle/pqc/legacy/bike",
-    "core/src/main/java/org/bouncycastle/pqc/legacy/crystals",
-    "core/src/main/java/org/bouncycastle/pqc/legacy/sphincsplus",
-    "core/src/main/java/org/bouncycastle/pqc/math",
     "core/src/main/java/org/bouncycastle/util/CollectionStore.java",
     "core/src/main/java/org/bouncycastle/util/Selector.java",
     "core/src/main/java/org/bouncycastle/util/Store.java",

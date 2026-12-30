@@ -6,6 +6,8 @@
 #   F file    is left out                                             E type    is left out
 #   A type method   its overloads with spans call the ones with arrays, because the converted class does more there
 #   H type    the file of the C# library is taken, not the generated one
+#             (code of the C# library needs its interface; RSA, DH, ElGamal and NaccacheStern hide the secret from who measures the time
+#             and refuse more keys there than in the Java library, which the tests check)
 T Org.BouncyCastle.Asn1.ASN1Encodable Org.BouncyCastle.Asn1.IAsn1Convertible
 T Org.BouncyCastle.Asn1.ASN1Object Org.BouncyCastle.Asn1.Asn1Encodable
 T Org.BouncyCastle.Asn1.ASN1Primitive Org.BouncyCastle.Asn1.Asn1Object
@@ -13,7 +15,6 @@ W toasn1primitive/0 ToAsn1Object
 W update/3 BlockUpdate
 W size/0 Count
 T Org.BouncyCastle.Asn1.X509.TBSCertList+CRLEntry Org.BouncyCastle.Asn1.X509.CrlEntry
-X Org.BouncyCastle.Pqc.Crypto.Frodo.FrodoMatrixGenerator
 T Org.BouncyCastle.Asn1.X509.Certificate Org.BouncyCastle.Asn1.X509.X509CertificateStructure
 T Org.BouncyCastle.Asn1.X509.Attribute Org.BouncyCastle.Asn1.X509.AttributeX509
 T Org.BouncyCastle.Util.Pack Org.BouncyCastle.Crypto.Utilities.Pack
@@ -105,9 +106,6 @@ H Org.BouncyCastle.Asn1.Pkcs.PbeS2Parameters
 H Org.BouncyCastle.Asn1.Pkcs.Pbkdf2Params
 H Org.BouncyCastle.Asn1.Pkcs.PbeParameter
 H Org.BouncyCastle.Asn1.Pkcs.Pkcs12PbeParams
-H Org.BouncyCastle.Asn1.Cms.CcmParameters
-H Org.BouncyCastle.Asn1.Cms.GcmParameters
-H Org.BouncyCastle.Asn1.Cms.OriginatorPublicKey
 H Org.BouncyCastle.Asn1.X509.CrlReason
 H Org.BouncyCastle.Asn1.Ocsp.OcspResponseStatus
 H Org.BouncyCastle.Asn1.Cmp.PkiFreeText
@@ -198,3 +196,13 @@ A Org.BouncyCastle.Crypto.Macs.ISO9797Alg3Mac DoFinal
 A Org.BouncyCastle.Crypto.Modes.KCcmBlockCipher ProcessPacket
 A Org.BouncyCastle.Crypto.Signers.HashMLDsaSigner BlockUpdate
 A Org.BouncyCastle.Crypto.Signers.HashSlhDsaSigner BlockUpdate
+F pqc/crypto/cmce/GF.cs
+M Org.BouncyCastle.Pqc.Legacy.Picnic.LowmcConstants LMatrix/2 LMatrix
+M Org.BouncyCastle.Pqc.Legacy.Picnic.LowmcConstants KMatrix/2 KMatrix
+M Org.BouncyCastle.Crypto.Signers.Lms.LM_OTS Lm_ots_generate_signature/3 LMOtsGenerateSignature
+M Org.BouncyCastle.Crypto.Signers.Lms.LM_OTS Lm_ots_generate_signature/5 LMOtsGenerateSignature
+M Org.BouncyCastle.Pqc.Crypto.Ntru.NTRUParameters GetSessionKeySize/0 GetDefaultKeySize
+M Org.BouncyCastle.Pqc.Crypto.Ntruprime.NTRULPRimeParameters GetSessionKeySize/0 GetDefaultKeySize
+M Org.BouncyCastle.Pqc.Crypto.Ntruprime.SNTRUPrimeParameters GetSessionKeySize/0 GetDefaultKeySize
+M Org.BouncyCastle.Pqc.Crypto.Falcon.FalconPrivateKeyParameters GetSpolyf/0 GetSpolyLittleF
+M Org.BouncyCastle.Pqc.Crypto.Falcon.FalconPrivateKeyParameters GetSpolyF/0 GetSpolyBigF

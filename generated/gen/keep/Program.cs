@@ -1,6 +1,6 @@
 // keep <src of the C# library> <output folder> <folder with rules.txt and edits-kept.txt> <folder for the logs> <folder of generated or own code>...
 // Takes from the C# library what the converted one does not have: whole types, and members of converted types.
-// A member stays only if it compiles without the private state of the class it was written for.
+// A member stays only if it compiles without the private state of the class it was written for, and is visible outside or used, be it by the tests.
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -149,14 +149,16 @@ CompilationUnitSyntax Renamed(CompilationUnitSyntax root) {
 		Known known = null;
 		for (SyntaxNode at = type; at is TypeDeclarationSyntax && known == null; at = at.Parent) known = have.GetValueOrDefault(Key(at));
 		if (known == null) continue;
-		var names = new Dictionary<string, string>();
+		Dictionary<string, string> names = [], exact = [];
 		var seen = new HashSet<Known>();
 		for (var at = known; at != null && seen.Add(at); at = at.Bases.Where(b => !(b.Length > 1 && b[0] == 'I' && char.IsUpper(b[1]))).Select(b => bySimple.GetValueOrDefault(b)).FirstOrDefault(b => b != null))
-			foreach (string n in at.Names) names.TryAdd(Flat(n), n);
+			foreach (string n in at.Names) { names.TryAdd(Flat(n), n); exact.TryAdd(n.TrimStart('@'), n); }
+		// f and F are two fields
+		string Own(string name) => exact.GetValueOrDefault(name) ?? names.GetValueOrDefault(Flat(name));
 		foreach (var member in type.Members.Where(m => m is not TypeDeclarationSyntax))
 			foreach (var token in member.DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken))) if (known.Learned.TryGetValue(token.Text, out string to)) tokens[token] = Field(type, member, token, to);
 		foreach (var member in type.Members.Where(m => m is not TypeDeclarationSyntax))
-			foreach (var token in member.DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken) && t.Text.StartsWith("m_"))) if (!tokens.ContainsKey(token) && !names.ContainsValue(token.Text) && (names.TryGetValue(Flat(token.Text[2..]), out string to) || token.Parent.Parent is MemberAccessExpressionSyntax { Expression: not ThisExpressionSyntax } access && access.Name == token.Parent && everywhere.TryGetValue(Flat(token.Text[2..]), out to) && to != null)) tokens[token] = Field(type, member, token, to);
+			foreach (var token in member.DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken) && t.Text.StartsWith("m_"))) if (!tokens.ContainsKey(token) && !names.ContainsValue(token.Text) && (Own(token.Text[2..]) is { } to || token.Parent.Parent is MemberAccessExpressionSyntax { Expression: not ThisExpressionSyntax } access && access.Name == token.Parent && everywhere.TryGetValue(Flat(token.Text[2..]), out to) && to != null)) tokens[token] = Field(type, member, token, to);
 	}
 	root = root.ReplaceTokens(tokens.Keys, (old, now) => Identifier(now.LeadingTrivia, tokens[old], now.TrailingTrivia));
 	return tokens.Values.Any(t => t.Contains('.')) ? CSharpSyntaxTree.ParseText(root.ToFullString(), options).GetCompilationUnitRoot() : root;
@@ -207,8 +209,11 @@ bool HasContent(TypeDeclarationSyntax t) => t.Members.Any(m => m is not TypeDecl
 // Compile, take out what does not, again
 string runtime = Path.GetDirectoryName(typeof(object).Assembly.Location);
 var references = Directory.EnumerateFiles(runtime, "*.dll").Where(f => Path.GetFileName(f) is { } n && (n.StartsWith("System.") || n.StartsWith("Microsoft.Win32") || n is "netstandard.dll" or "mscorlib.dll") && !n.Contains("Native")).Select(f => { try { System.Reflection.AssemblyName.GetAssemblyName(f); return MetadataReference.CreateFromFile(f); } catch { return null; } }).Where(r => r != null).ToList();
-var compilation = CSharpCompilation.Create("BouncyCastle.Cryptography", trees.Concat(extra.Keys), references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true, concurrentBuild: true, warningLevel: 0));
+var compilation = CSharpCompilation.Create("BouncyCastle.Cryptography", trees.Concat(extra.Keys).Append(CSharpSyntaxTree.ParseText("[assembly: System.Runtime.CompilerServices.InternalsVisibleTo(\"BouncyCastle.Crypto.Tests\")]", options)), references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true, concurrentBuild: true, warningLevel: 0));
 var log = new List<string>();
+string testSource = source + "../test/src", testProject = args[2] + "/../test/BouncyCastle.Crypto.Tests.csproj", leftOut = File.ReadAllText(testProject);
+var tests = Directory.EnumerateFiles(testSource, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Where(f => !leftOut.Contains("src/" + Path.GetRelativePath(testSource, f).Replace('\\', '/')))
+	.Concat(Directory.EnumerateFiles(Path.GetDirectoryName(testProject), "*.cs")).Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f), options, f)).ToList();
 Dictionary<string, List<bool>> first = null;
 AddSpans(0);
 for (int round = 1; round <= 40; round++) {
@@ -226,6 +231,8 @@ for (int round = 1; round <= 40; round++) {
 			var node = tree.GetRoot().FindNode(error.Location.SourceSpan, false, true);
 			SyntaxNode found = null;
 			foreach (var at in node.AncestorsAndSelf()) {
+				// A namespace of which nothing is left
+				if (at is UsingDirectiveSyntax { Alias: null } && error.Id is ("CS0234" or "CS0246")) { found = at; break; }
 				if (at is BaseTypeSyntax && at.Parent.Parent is TypeDeclarationSyntax o && have.ContainsKey(Key(o))) { found = at; break; }
 				if (at is MemberDeclarationSyntax m && at.Parent is TypeDeclarationSyntax owner && have.ContainsKey(Key(owner)) && !(m is BaseTypeDeclarationSyntax && have.ContainsKey(Key(m)))) { found = m; break; }
 				// A type that nobody outside sees goes with its errors
@@ -248,7 +255,7 @@ for (int round = 1; round <= 40; round++) {
 	}
 	Console.WriteLine($"round {round}: {errors.Count} errors, taken out {taken}, open {left}");
 	File.WriteAllLines(logs + ".open.txt", open.Order());
-	if (taken == 0 && spans.Count == 0) { if (Loops() == 0) break; continue; }
+	if (taken == 0 && spans.Count == 0) { if (Loops() + Unused() == 0) break; continue; }
 	if (spans.Count > 0) AddSpans(round);
 	foreach (var (tree, nodes) in remove) {
 		var root = tree.GetCompilationUnitRoot().RemoveNodes(nodes, SyntaxRemoveOptions.KeepNoTrivia) ?? CompilationUnit();
@@ -301,6 +308,68 @@ int Loops() {
 	}
 	Console.WriteLine($"members that would call themselves: {gone}");
 	return gone;
+}
+// What nobody outside sees and nobody here uses: the converted code has its own way to do the same
+int Unused() {
+	var nodes = new Dictionary<ISymbol, SyntaxNode>(SymbolEqualityComparer.Default);
+	var uses = new Dictionary<ISymbol, HashSet<ISymbol>>(SymbolEqualityComparer.Default);
+	var open = new Stack<ISymbol>();
+	// The tests look inside as well
+	var check = CSharpCompilation.Create("BouncyCastle.Crypto.Tests", tests, [.. references, compilation.ToMetadataReference()], new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, warningLevel: 0));
+	var models = compilation.SyntaxTrees.Select(t => (t, m: compilation.GetSemanticModel(t))).Concat(tests.Select(t => (t, m: check.GetSemanticModel(t)))).ToDictionary(t => t.t, t => t.m);
+	foreach (var tree in extra.Keys)
+		foreach (var node in tree.GetRoot().DescendantNodes(n => n is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax or TypeDeclarationSyntax).OfType<MemberDeclarationSyntax>()) {
+			if (node is BaseNamespaceDeclarationSyntax || node is TypeDeclarationSyntax && have.ContainsKey(Key(node))) continue;
+			var declared = node is BaseFieldDeclarationSyntax f ? f.Declaration.Variables.Select(v => models[tree].GetDeclaredSymbol(v)).ToList() : [models[tree].GetDeclaredSymbol(node)];
+			if (declared.All(CanGo)) foreach (var one in declared) nodes[one] = node;
+		}
+	foreach (var (tree, model) in models)
+		foreach (var name in tree.GetRoot().DescendantNodes().Where(n => n is SimpleNameSyntax or ConstructorInitializerSyntax or BaseObjectCreationExpressionSyntax or ElementAccessExpressionSyntax or BinaryExpressionSyntax or AssignmentExpressionSyntax or CastExpressionSyntax or PrefixUnaryExpressionSyntax)) {
+			var info = model.GetSymbolInfo(name);
+			foreach (var symbol in info.Symbol != null ? [info.Symbol] : info.CandidateSymbols.ToArray()) {
+				var used = Definition(symbol);
+				if (!nodes.ContainsKey(used) && !(used.ContainingType is { } t && nodes.ContainsKey(Definition(t)))) continue;
+				ISymbol by = null;
+				if (extra.ContainsKey(tree)) foreach (var at in name.Ancestors().OfType<MemberDeclarationSyntax>()) {
+					var declared = at is BaseFieldDeclarationSyntax f ? model.GetDeclaredSymbol(f.Declaration.Variables[0]) : at is BaseNamespaceDeclarationSyntax ? null : model.GetDeclaredSymbol(at);
+					if (declared != null && nodes.ContainsKey(declared)) { by = declared; break; }
+				}
+				if (by == null) open.Push(used); else { if (!uses.TryGetValue(by, out var all)) uses[by] = all = new(SymbolEqualityComparer.Default); all.Add(used); }
+			}
+		}
+	var reached = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+	while (open.TryPop(out var symbol)) {
+		if (!reached.Add(symbol)) continue;
+		if (symbol.ContainingType is { } type) open.Push(Definition(type));
+		foreach (var next in uses.GetValueOrDefault(symbol) ?? []) open.Push(next);
+		// All variables of one declaration stay together
+		if (symbol is IFieldSymbol && nodes.TryGetValue(symbol, out var node) && node is BaseFieldDeclarationSyntax f) foreach (var v in f.Declaration.Variables) open.Push(models[v.SyntaxTree].GetDeclaredSymbol(v));
+	}
+	var gone = nodes.Where(n => !reached.Contains(n.Key)).Select(n => n.Value).ToHashSet();
+	gone.RemoveWhere(n => n.Ancestors().Any(gone.Contains));
+	foreach (var group in gone.GroupBy(n => n.SyntaxTree).ToList()) {
+		foreach (var node in group) log.Add($"{extra[group.Key]}\t{Title(node)}\tUNUSED");
+		var root = Pruned2(group.Key.GetCompilationUnitRoot().RemoveNodes(group, SyntaxRemoveOptions.KeepNoTrivia) ?? CompilationUnit());
+		string name = extra[group.Key]; extra.Remove(group.Key);
+		if (!Top(root).Any()) { compilation = compilation.RemoveSyntaxTrees(group.Key); continue; }
+		var made = CSharpSyntaxTree.Create(root, options, group.Key.FilePath, Encoding.UTF8);
+		extra[made] = name;
+		compilation = compilation.ReplaceSyntaxTree(group.Key, made);
+	}
+	Console.WriteLine($"not used: {gone.Count}");
+	return gone.Count;
+
+	static ISymbol Definition(ISymbol symbol) => symbol is IMethodSymbol { ReducedFrom: { } from } ? from.OriginalDefinition : symbol.OriginalDefinition;
+	bool Visible(ISymbol symbol) { for (var at = symbol; at != null && at is not INamespaceSymbol; at = at.ContainingSymbol) if (at.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal)) return false; return true; }
+	bool CanGo(ISymbol symbol) {
+		if (symbol == null || Visible(symbol)) return false;
+		if (symbol is INamedTypeSymbol) return true;
+		if (symbol.IsOverride || symbol.IsAbstract || symbol.IsVirtual || symbol.ContainingType.TypeKind is TypeKind.Interface or TypeKind.Enum) return false;
+		if (symbol is IMethodSymbol { MethodKind: not (MethodKind.Ordinary or MethodKind.Constructor) } || symbol is IMethodSymbol { MethodKind: MethodKind.Constructor, Parameters.Length: 0 }) return false;
+		// Members of whole types stay with them where the layout or an interface may ask for them
+		if (symbol is IFieldSymbol { IsStatic: false } && symbol.ContainingType.IsValueType) return false;
+		return !symbol.ContainingType.AllInterfaces.SelectMany(i => i.GetMembers()).Any(m => SymbolEqualityComparer.Default.Equals(symbol.ContainingType.FindImplementationForInterfaceMember(m), symbol));
+	}
 }
 static List<InvocationExpressionSyntax> Calls(MethodDeclarationSyntax m) => m.DescendantNodes().OfType<InvocationExpressionSyntax>().Where(c => (c.Expression as SimpleNameSyntax ?? (c.Expression as MemberAccessExpressionSyntax)?.Name)?.Identifier.Text == m.Identifier.Text).ToList();
 bool Original(MethodDeclarationSyntax member, int at) {

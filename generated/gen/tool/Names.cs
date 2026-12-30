@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 // Pairs the types and members of the converted library with those of the published one. The converter reads the result:
 //   N package namespace         T type published        A acronym spelling       M type member published
 //   P type method property      R type method parameters published types         D type method/count 1: has a body in the interface
-//   I type method 1: stays protected internal
+//   I type method 1: stays protected internal            V type 1, V type method/count 1: is public, though not in Java
 // rules.txt has what cannot be found out here.
 sealed partial class Names {
 	readonly OrderedDictionary<string, Surface.Type> java, published;
@@ -107,7 +107,7 @@ sealed partial class Names {
 				for (int word = 0; word < variants.Count; word++)
 					foreach (string partner in byName.GetValueOrDefault(variants[word]) ?? []) {
 						string kind = published[partner].Kind;
-						if (never.Contains(partner) || Regex.IsMatch(partner, @"^Org\.BouncyCastle\.Pqc\.Crypto\.\w+\.") || kind == "enum" || kind == "interface" && java[name].Kind != "interface") continue;
+						if (never.Contains(partner) || kind == "enum" || kind == "interface" && java[name].Kind != "interface") continue;
 						if (Closeness(name, partner) <= 0 && Space(name).Length > 0) continue;
 						// What is not public has the same name only in the namespace that belongs to the package
 						if (!visible.Contains(partner) && (round < 2 || !SameSpace(partner, name))) continue;
@@ -322,6 +322,15 @@ sealed partial class Names {
 		void Line(params string[] parts) => writer.WriteLine(string.Join('\t', parts));
 		foreach (var (a, b) in namespaces.OrderBy(n => n.Key, StringComparer.Ordinal)) Line("N", a, b);
 		foreach (var (a, b) in types) Line("T", a, b);
+		foreach (var (a, b) in types) {
+			if (!visible.Contains(b) || !java.TryGetValue(a, out var type)) continue;
+			Line("V", a, "1");
+			var theirs = published[b].Members.Where(m => m.Kind != "field").Select(m => m.Kind == "property" ? m.Name : $"{m.Name}/{m.Count}").ToHashSet();
+			foreach (var m in type.Members.Where(m => m.Kind != "field").DistinctBy(m => (m.Name, m.Count))) {
+				string to = renamed.GetValueOrDefault((a, $"{m.Name}/{m.Count}")) ?? renamed.GetValueOrDefault((a, m.Name), m.Name);
+				if (theirs.Contains($"{to}/{m.Count}") || m.Count == 0 && properties.TryGetValue((a, m.Name), out string property) && theirs.Contains(property)) Line("V", a, $"{m.Name}/{m.Count}", "1");
+			}
+		}
 		foreach (var r in rules['I']) Line("I", r[0], r[1], "1");
 		foreach (var (type, member, count) in bodies) Line("D", type, $"{member}/{count}", "1");
 		foreach (var (a, c) in acronyms.OrderBy(n => n.Key, StringComparer.Ordinal)) Line("A", a, c.Top);

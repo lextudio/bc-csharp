@@ -18,25 +18,36 @@ It is an experiment. `crypto/src` stays as it is: the generator reads it.
     pwsh generated/convert.ps1
 
 needs git, a JDK 25 and the .NET SDK 11, and takes about ten minutes. `-Test` also runs the converted tests of the Java library.
-`gen/sources.json` names the commit of bc-java. To follow a newer one, change the commit, bring `gen/bc-java.patch` up to date and run it.
+`gen/sources.json` names the commit of bc-java, and a release for three packages that the Java library has given up or changed since. To follow a newer one, change the commit, bring `gen/bc-java.patch` up to date and run it.
 To follow a newer C# library, merge it and run it.
 
 The steps:
 
 1. The C# library is compiled, and its interface listed.
-2. The Java sources are checked out and patched. The converter lists their types and members, and a tool finds the partner of each in the C#
+2. The Java sources are checked out, the older packages from their release, and patched. The converter lists their types and members, and a tool finds the partner of each in the C#
    library: its name, whether it is a property, and which types it takes and returns. `gen/rules.txt` has what cannot be found out.
-3. The converter writes C#. `gen/edits-java.txt` corrects what it cannot do. In this state the converted Java tests run.
+3. The converter writes C#. A tool writes the tables of Picnic, which the Java library reads from files. `gen/edits-java.txt` corrects what it cannot do. In this state the converted Java tests run.
 4. `gen/edits-net.txt` makes the exceptions and checks those of the C# library.
-5. Another tool takes from `crypto/src` what the converted code lacks, compiles both together, and takes out again what does not compile.
+5. Another tool takes from `crypto/src` what the converted code lacks, compiles both together, and takes out again what does not compile
+   and what nobody uses.
    `gen/edits-kept.txt` corrects it. At the end the interface is compared with that of the C# library; `gen/work/differences.txt` lists what differs.
 
 ## What is converted
 
-ASN.1, the lightweight cryptography, the elliptic curves, OpenPGP and TLS, and the post-quantum algorithms that both libraries have in the same form.
+79 % of the lines of code come from the Java library, 19 % from the C# library, and 2 % are written by hand (`own` and `sharpen`).
 
-These come from the C# library, because the Java library has other classes for them: CMS, X.509 and PKIX above the ASN.1 level, `Org.BouncyCastle.Security`,
-OpenSSL, TSP, OCSP, CMP, PKCS #12, and Falcon, HQC, NTRU, SABER, BIKE and others of the older post-quantum packages.
+Converted are ASN.1, the ciphers, digests and signatures, the elliptic curves, OpenPGP and TLS, and the post-quantum algorithms. Classic McEliece, FrodoKEM and
+Picnic come from release 1.85 of the Java library: the C# library has these versions, while the Java library went on to the ISO versions of the first two and
+removed the third.
+
+These come from the C# library:
+
+- CMS, X.509 and PKIX above the ASN.1 level, `Org.BouncyCastle.Security`, OpenSSL, TSP, OCSP, CMP, CRMF and PKCS #12. The Java library builds them on
+  certificate holders and on operators that are handed in, or on `java.security`, so its classes have another interface. To convert them would need a layer
+  between the two that is longer than what it replaces. The few classes that do not depend on it, mostly exceptions, would lose more of the interface than they gain.
+- What the Java library does not have: zlib, streams of .NET, methods with spans, the use of processor instructions, the composite signatures.
+- Classes that the C# library protects better, among them RSA, Diffie-Hellman, ElGamal and Naccache-Stern: it hides the secret from who measures the time, and
+  refuses more keys. These and others whose interface would change have a rule `H` in `gen/rules.txt`.
 
 ## Tests
 
@@ -44,13 +55,14 @@ OpenSSL, TSP, OCSP, CMP, PKCS #12, and Falcon, HQC, NTRU, SABER, BIKE and others
     dotnet test generated/test -p:Library=published     # the C# library itself, to compare; delete generated/test/obj in between
 
 Many tests need the files of <https://github.com/bcgit/bc-test-data> (8 GB) in a folder next to this repository, and fail without them with both libraries.
-With them, 3737 of 3767 pass and 25 are skipped. Two fail with the C# library as well (`Asn1TimeFormatTest`: .NET 11 takes the hour 24 as midnight), the other three are below.
+With them, 3196 of 3226 pass and 25 are skipped. Two fail with the C# library as well (`Asn1TimeFormatTest`: .NET 11 takes the hour 24 as midnight), the other three are below.
 
 Two tests are only here: `SpanOverloadsTest` compares the methods with spans to those with arrays, because the first often come from the C# library and the
 second from the Java library, and `HashSlhDsaDigestTest` covers a change of the Java sources. Where a class of the Java library does more than that of the C#
 library, a rule `A` in `gen/rules.txt` makes the methods with spans call those with arrays.
 
-Four files of tests look into classes that are other ones here, and are left out. Four have small changes:
+Five files of tests look into classes that are other ones here, and are left out; one of them, `BinPolyTest`, has 541 tests of a class that the C# library uses
+in its own BIKE and HQC, while the converted ones calculate for themselves. Four have small changes:
 
 - `BcTlsCryptoTest`, `AbstractTlsServerResetTest`: fields have a Java collection as their type.
 - `ReaderTest`: lengths may have up to 63 bits, not 31, so the text of two errors is another one.
@@ -81,6 +93,7 @@ they ask for something that only Java has, while the tests of the C# library for
 - Overloads with spans that the Java library does not have often copy to an array first.
 - The fast paths of the C# library for instructions of the processor are not all used. Measured on an Apple silicon Mac against `crypto/src`:
   SHA-256 is faster (0.7 times the time), AES-GCM about the same (1.1), RSA signatures take 1.6 times and ECDSA P-256 signatures 4 times as long.
+  BIKE and HQC do not use them either; how much slower they are was not measured.
 
 ## Licence
 

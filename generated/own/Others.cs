@@ -221,3 +221,27 @@ namespace Org.BouncyCastle.Utilities.Bzip2 {
 		}
 	}
 }
+
+namespace Org.BouncyCastle.Pqc.Crypto.Falcon {
+	public partial class FalconPublicKeyParameters { public byte[] GetEncoded() => GetH(); }
+}
+namespace Org.BouncyCastle.Pqc.Crypto.Hqc {
+	internal partial class HqcEngine {
+		internal void ReedSolomonEncode(byte[] cdw, byte[] msg) => ReedSolomon.Encode(cdw, msg, m_n1, m_k, m_generatorPoly);
+		internal void ReedSolomonDecode(byte[] msg, byte[] cdw) => ReedSolomon.Decode(msg, (byte[])cdw.Clone(), m_n1, m_fft, m_delta, m_k, m_generatorPoly.Length);
+	}
+}
+namespace Org.BouncyCastle.Pqc.Crypto.Lms {
+	public partial class LmsParameters {
+		// What SP 800-208 sec. 4 asks of the levels of a key; a hash function is its digest and its output length
+		internal bool UsesOneHashFunction() => lmSigParam.M == lmOTSParam.N && lmSigParam.DigestOid.Equals(lmOTSParam.DigestOid);
+		internal bool UsesSameLmsHashFunctionAs(LmsParameters other) => lmSigParam.M == other.lmSigParam.M && lmSigParam.DigestOid.Equals(other.lmSigParam.DigestOid);
+	}
+	public partial class HssPrivateKeyParameters {
+		// A hierarchy does not change, so its lists are made once: who gets the same list twice knows that nothing happened in between
+		partial class Hierarchy {
+			internal volatile System.Collections.Generic.IList<LmsPrivateKeyParameters> NetKeys;
+			internal volatile System.Collections.Generic.IList<LmsSignature> NetSig;
+		}
+	}
+}

@@ -668,10 +668,6 @@
 - internal partial class
 + public partial class
 
-@ crypto/fpe/SP80038G.cs
-- internal partial class
-+ public partial class
-
 @ tls/TlsProtocol.cs
 - m_inputBuffers.Available()
 + m_inputBuffers.Available
@@ -929,3 +925,178 @@
 - 		throw new System.NotSupportedException();
 + 	bool UsesOpaqueRecordTypeEncode() {
 + 		return UsesOpaqueRecordType;
+
+@ crypto/params/HSSPrivateKeyParameters.cs
+- using ExhaustedPrivateKeyException = Org.BouncyCastle.Crypto.ExhaustedPrivateKeyException;
++ using ExhaustedPrivateKeyException = Org.BouncyCastle.Pqc.Crypto.ExhaustedPrivateKeyException;
+
+- else if (src is DataInputStream) {
++ else if (src is System.IO.Stream and not InputStream) {
++ 			return GetInstance(Streams.ReadAll(InputStream.From((System.IO.Stream)src)));
++ 		}
++ 		else if (src is DataInputStream) {
+
+- 		byte[] cachedRoot = pKey.GetRootKey().PeekRootT();
++ 		LmsPrivateKeyParameters root = pKey.GetRootKey();
++ 		LmsPublicKeyParameters rootKey = pubKey.LmsPublicKey;
++ 		if (pubKey.Level != pKey.Level || !global::Org.BouncyCastle.Utilities.Arrays.AreEqual(root.GetI(), rootKey.GetI()) || !root.SigParameters.Equals(rootKey.SigParameters) || !root.OtsParameters.Equals(rootKey.OtsParameters)) {
++ 			throw new System.IO.IOException("HSS public key does not match the private key");
++ 		}
++ 		byte[] cachedRoot = root.PeekRootT();
+
+- private void RangeTestKeys()
++ internal void RangeTestKeys()
+
+- internal virtual List<LmsSignature> GetSig() {
+- 		return hierarchy.GetSigList();
++ internal virtual System.Collections.Generic.IList<LmsSignature> GetSig() {
++ 		var now = hierarchy;
++ 		return now.NetSig ??= Sharpen.NetCollections.ToList<LmsSignature>(now.GetSigList());
+
+- return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(hierarchy.GetKeyList());
++ var now = hierarchy;
++ 		return now.NetKeys ??= Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(now.GetKeyList());
+
+- byte[][] child =
++ var child =
+
+- child[0]
++ child.Item1
+
+- child[1]
++ child.Item2
+
+@ crypto/params/LMSPrivateKeyParameters.cs
+- using ExhaustedPrivateKeyException = Org.BouncyCastle.Crypto.ExhaustedPrivateKeyException;
++ using ExhaustedPrivateKeyException = Org.BouncyCastle.Pqc.Crypto.ExhaustedPrivateKeyException;
+
+- else if (src is DataInputStream) {
++ else if (src is System.IO.Stream and not InputStream) {
++ 			return GetInstance(Streams.ReadAll(InputStream.From((System.IO.Stream)src)));
++ 		}
++ 		else if (src is DataInputStream) {
+
+- 		if (cacheCount != 0 && (cacheCount < 3
++ 		if (cacheCount == 1) {
++ 			throw new System.IO.IOException("tree cache of the root alone cannot be checked for consistency");
++ 		}
++ 		if (cacheCount != 0 && (cacheCount < 3
+
+- internal virtual byte[][] DeriveChildKey(
++ internal virtual System.Tuple<byte[], byte[]> DeriveChildKey(
+
+- return LmsEngine.DeriveChildKey(lmsParameters.GetLMOTSParam(), I, masterSecret, q);
++ byte[][] child = LmsEngine.DeriveChildKey(lmsParameters.GetLMOTSParam(), I, masterSecret, q);
++ 			return System.Tuple.Create(child[0], child[1]);
+
+@ crypto/params/LMSPublicKeyParameters.cs
+- else if (src is DataInputStream) {
++ else if (src is System.IO.Stream and not InputStream) {
++ 			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)));
++ 		}
++ 		else if (src is DataInputStream) {
+
+@ crypto/params/HSSPublicKeyParameters.cs
+- else if (src is DataInputStream) {
++ else if (src is System.IO.Stream and not InputStream) {
++ 			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)));
++ 		}
++ 		else if (src is DataInputStream) {
+
+@ crypto/signers/lms/HSSSignature.cs
+- else if (src is DataInputStream) {
++ else if (src is System.IO.Stream and not InputStream) {
++ 			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)), L);
++ 		}
++ 		else if (src is DataInputStream) {
+
+@ crypto/signers/lms/LMSSignature.cs
+- else if (src is DataInputStream) {
++ else if (src is System.IO.Stream and not InputStream) {
++ 			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)));
++ 		}
++ 		else if (src is DataInputStream) {
+
+@ crypto/signers/lms/LMOtsPublicKey.cs
+- else if (src is DataInputStream) {
++ else if (src is System.IO.Stream and not InputStream) {
++ 			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)));
++ 		}
++ 		else if (src is DataInputStream) {
+
+@ crypto/signers/lms/LMOtsSignature.cs
+- else if (src is DataInputStream) {
++ else if (src is System.IO.Stream and not InputStream) {
++ 			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)));
++ 		}
++ 		else if (src is DataInputStream) {
+
+@ crypto/params/LMSParameters.cs
+- throw new System.ArgumentNullException(null, "lmSigParam cannot be null");
++ throw new System.ArgumentNullException("lmSigParameters");
+
+- throw new System.ArgumentNullException(null, "lmOTSParam cannot be null");
++ throw new System.ArgumentNullException("lmOtsParameters");
+
+@ crypto/params/LMSKeyGenerationParameters.cs
+- 		this.lmsParameters = lmsParameters;
++ 		if (!lmsParameters.UsesOneHashFunction()) {
++ 			throw new System.ArgumentException("LMS tree and LM-OTS parameter sets must use the same hash function (SP 800-208 sec. 4)", nameof(lmsParameters));
++ 		}
++ 		this.lmsParameters = lmsParameters;
+
+@ crypto/params/HSSKeyGenerationParameters.cs
+- throw new System.ArgumentNullException(null, "HSS level " + i + " has no parameters");
+- 			}
+- 			// TODO Consider the SP 800-208 sec. 4 restrictions: one hash function within each level (LMS tree and
+- 			// LM-OTS keys) and across the hierarchy. bc-csharp enforces both here; it is unclear what BC was aiming
+- 			// for, since the RFC 8554 parameter sets allow mixing.
++ throw new System.ArgumentException("HSS level " + i + " has no parameters", nameof(lmsParameters));
++ 			}
++ 			// SP 800-208 sec. 4: one hash function within each level and across the hierarchy
++ 			if (!copy[i].UsesOneHashFunction()) {
++ 				throw new System.ArgumentException("HSS level " + i + " mixes hash functions between its LMS tree and LM-OTS keys (SP 800-208 sec. 4)", nameof(lmsParameters));
++ 			}
++ 			if (!copy[i].UsesSameLmsHashFunctionAs(copy[0])) {
++ 				throw new System.ArgumentException("HSS level " + i + " uses a different hash function from level 0 (SP 800-208 sec. 4)", nameof(lmsParameters));
++ 			}
+
+@ crypto/signers/lms/LMSContext.cs
+- IDigest digest = this.digest;
++ IDigest digest = Digest;
+
+- 		digest.Update(@in);
++ 		Digest.Update(@in);
+
+- 		digest.BlockUpdate(@in, inOff, len);
++ 		Digest.BlockUpdate(@in, inOff, len);
+
+- return digest.DoFinal(@out, outOff);
++ throw new System.NotSupportedException("LmsContext is finished by OutputQ");
+
+- 		digest.Reset();
++ 		throw new System.NotSupportedException("LmsContext cannot be reset");
+
+@ pqc/crypto/hqc/HQCPublicKeyParameters.cs
+- base(false, @params)
++ base(false, @params ?? throw new System.ArgumentNullException(nameof(@params)))
+
+- 		if (pk.Length
++ 		if (pk == null) {
++ 			throw new System.ArgumentNullException(nameof(pk));
++ 		}
++ 		if (pk.Length
+
+@ pqc/crypto/hqc/HQCPrivateKeyParameters.cs
+- 		if (sk.Length
++ 		if (sk == null) {
++ 			throw new System.ArgumentNullException(nameof(sk));
++ 		}
++ 		if (sk.Length
+
+@ pqc/crypto/hqc/HQCKEMExtractor.cs
+- 		if (encapsulation.Length
++ 		if (encapsulation == null) {
++ 			throw new System.ArgumentNullException(nameof(encapsulation));
++ 		}
++ 		if (encapsulation.Length

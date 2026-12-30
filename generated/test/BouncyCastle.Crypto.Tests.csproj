@@ -22,8 +22,8 @@
     <ProjectReference Include="../gen/published/published.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(Library)' != 'published'">
-    <!-- These look into classes that are other ones here -->
-    <Compile Remove="$(Tests)src/crypto/signers/slhdsa/test/SlhDsaEngineTest.cs;$(Tests)src/crypto/signers/slhdsa/test/WotsPlusTest.cs;$(Tests)src/crypto/test/ChaCha7539CounterLimitTest.cs;$(Tests)src/math/raw/test/InterleaveTest.cs" />
+    <!-- These look into classes that are other ones here, or not here -->
+    <Compile Remove="$(Tests)src/crypto/signers/slhdsa/test/SlhDsaEngineTest.cs;$(Tests)src/crypto/signers/slhdsa/test/WotsPlusTest.cs;$(Tests)src/crypto/test/ChaCha7539CounterLimitTest.cs;$(Tests)src/math/raw/test/InterleaveTest.cs;$(Tests)src/math/binpoly/test/BinPolyTest.cs" />
     <!-- With small changes, which README.md explains -->
     <Compile Remove="$(Tests)src/tls/crypto/test/BcTlsCryptoTest.cs;$(Tests)src/tls/test/AbstractTlsServerResetTest.cs;$(Tests)src/openssl/test/ReaderTest.cs;$(Tests)src/openpgp/test/PGPSignatureTest.cs" />
     <Compile Include="*.cs" />

@@ -1,9 +1,6 @@
 # Corrections of files that are kept of the C# library, relative to crypto/src: "@ file", old lines with "- ", new lines with "+ "
 
 @ crypto/kems/MLKemEncapsulator.cs
-- m_engine.CipherTextBytes
-+ m_engine.GetCipherTextBytes()
-
 - Span<byte> randBytes = stackalloc byte[MLKemEngine.SymBytes];
 + byte[] randBytes = new byte[MLKemEngine.SymBytes];
 
@@ -16,9 +13,6 @@
 + return MLKemEngine.GetInstance(keyParameters);
 
 @ crypto/kems/MLKemDecapsulator.cs
-- m_engine.CipherTextBytes
-+ m_engine.GetCipherTextBytes()
-
 - m_engine.KemDecrypt(m_privateKey.Encoding.AsSpan(), encapsulation, secret);
 + m_engine.KemDecrypt(m_privateKey, encapsulation.ToArray()).CopyTo(secret);
 
@@ -33,7 +27,7 @@
 +
 
 - m_engine.CipherTextBytes
-+ Engine.GetCipherTextBytes()
++ Engine.CipherTextBytes
 
 - internal MLKemEngine Engine => m_engine;
 + internal MLKemEngine Engine => MLKemEngine.GetInstance(MLKemParameters.ByName[m_name]);
@@ -43,9 +37,6 @@
 +
 
 @ security/PrivateKeyFactory.cs
-- parameters.ParameterSet.Engine.SecretKeyBytes
-+ parameters.ParameterSet.Engine.GetSecretKeyBytes()
-
 - CreateKey(PrivateKeyInfoFactory.
 + CreateKey(Org.BouncyCastle.Pkcs.PrivateKeyInfoFactory.
 
@@ -296,3 +287,10 @@
 - : IDsa
 + : IDsaExt
 
+@ pqc/crypto/utils/PqcPrivateKeyFactory.cs
+- ntruParameters.PrivateKeyLength
++ ntruParameters.GetPrivateKeyLength()
+
+@ pqc/crypto/utils/PqcPublicKeyFactory.cs
+- ntruParameters.PublicKeyLength
++ ntruParameters.GetPublicKeyLength()
