@@ -21,14 +21,5 @@ namespace Org.BouncyCastle.Asn1.Crmf
         /// <returns>The <see cref="EncKeyWithID"/>.</returns>
         public static EncKeyWithID GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
             new EncKeyWithID(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
-
-        private static Asn1Encodable GetOptionalChoice(Asn1Encodable element)
-        {
-            var _string = DerUtf8String.GetOptional(element);
-            if (_string != null)
-                return _string;
-
-            return GeneralName.GetInstance(element);
-        }
     }
 }

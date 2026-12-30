@@ -1,0 +1,28 @@
+namespace Org.BouncyCastle.Pqc.Crypto.Hqc;
+
+using Sharpen;
+using Arrays = Org.BouncyCastle.Utilities.Arrays;
+
+public partial class HqcPublicKeyParameters : HqcKeyParameters {
+	private readonly byte[] pk;
+
+	public HqcPublicKeyParameters(HqcParameters @params, byte[] pk) : base(false, @params ?? throw new System.ArgumentNullException(nameof(@params))) {
+		if (pk == null) {
+			throw new System.ArgumentNullException(nameof(pk));
+		}
+		if (pk.Length != @params.PublicKeyBytes) {
+			throw new System.ArgumentException("'pk' has invalid length");
+		}
+		this.pk = Arrays.Clone(pk);
+	}
+
+	public virtual byte[] PublicKey {
+		get {
+			return Arrays.Clone(pk);
+		}
+	}
+
+	public virtual byte[] GetEncoded() {
+		return PublicKey;
+	}
+}

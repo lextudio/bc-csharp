@@ -27,18 +27,5 @@ namespace Org.BouncyCastle.Crypto.Signers
 
         /// <inheritdoc/>
         public virtual int GetMaxSignatureSize() => cipher.GetOutputBlockSize();
-
-        private byte[] MaskGeneratorFunction(byte[] z, int zOff, int zLen, int length)
-        {
-            if (mgfDigest is IXof xof)
-            {
-                byte[] mask = new byte[length];
-                xof.BlockUpdate(z, zOff, zLen);
-                xof.OutputFinal(mask, 0, mask.Length);
-                return mask;
-            }
-
-            return MaskGeneratorFunction1(z, zOff, zLen, length);
-        }
     }
 }

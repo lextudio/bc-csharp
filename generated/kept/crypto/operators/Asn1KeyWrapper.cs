@@ -258,11 +258,6 @@ namespace Org.BouncyCastle.Crypto.Operators
         private readonly AlgorithmIdentifier m_algID;
         private readonly IAsymmetricBlockCipher m_engine;
 
-        public RsaOaepWrapper(bool forWrapping, ICipherParameters parameters, DerObjectIdentifier digestOid)
-            : this(forWrapping, parameters, digestOid, digestOid)
-        {
-        }
-
         public RsaOaepWrapper(bool forWrapping, ICipherParameters parameters, DerObjectIdentifier digestOid,
             DerObjectIdentifier mgfOid)
         {

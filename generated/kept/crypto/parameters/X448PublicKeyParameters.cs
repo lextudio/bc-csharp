@@ -17,7 +17,5 @@ namespace Org.BouncyCastle.Crypto.Parameters
         }
 
         internal ReadOnlySpan<byte> DataSpan => data;
-
-        internal ReadOnlyMemory<byte> DataMemory => data;
     }
 }

@@ -8,34 +8,6 @@ namespace Org.BouncyCastle.Crypto.Generators
     partial class HkdfBytesGenerator
     {
 
-        /**
-         * Performs the extract part of the key derivation function.
-         *
-         * @param salt the salt to use
-         * @param ikm  the input keying material
-         * @return the PRK as KeyParameter
-         */
-        private KeyParameter Extract(byte[] salt, byte[] ikm)
-        {
-            if (salt == null)
-            {
-                // RFC 5869 sec. 2.2: when no salt is provided it defaults to HashLen zero octets,
-                // where HashLen is the hash output length. hashLen is exactly that length
-                // (hash.GetDigestSize()), which for an HMac also equals its GetMacSize().
-                hMacHash.Init(new KeyParameter(new byte[hashLen]));
-            }
-            else
-            {
-                hMacHash.Init(new KeyParameter(salt));
-            }
-
-            hMacHash.BlockUpdate(ikm, 0, ikm.Length);
-
-            byte[] prk = new byte[hashLen];
-            hMacHash.DoFinal(prk, 0);
-            return new KeyParameter(prk);
-        }
-
         /// <inheritdoc/>
         public int GenerateBytes(Span<byte> output)
         {

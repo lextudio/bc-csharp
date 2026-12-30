@@ -5,28 +5,8 @@ using Org.BouncyCastle.Utilities;
 
 namespace Org.BouncyCastle.Pqc.Crypto.NtruPrime
 {
-    /// <summary>Generates a shared secret and its encapsulation for a public key, for NTRU LPRime.</summary>
-    public class NtruLPRimeKemGenerator : IEncapsulatedSecretGenerator
+    partial class NtruLPRimeKemGenerator
     {
-        private SecureRandom sr;
-
-        /// <summary>Create a new <see cref="NtruLPRimeKemGenerator"/>.</summary>
-        /// <param name="sr">The sr.</param>
-        public NtruLPRimeKemGenerator(SecureRandom sr)
-        {
-            this.sr = sr;
-        }
-
-        /// <inheritdoc/>
-        public ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey)
-        {
-            NtruLPRimePublicKeyParameters key = (NtruLPRimePublicKeyParameters)recipientKey;
-            NtruPrimeEngine primeEngine = key.Parameters.PrimeEngine;
-            byte[] cipherText = new byte[primeEngine.CipherTextSize];
-            byte[] sessionKey = new byte[primeEngine.SessionKeySize];
-            primeEngine.kem_enc(cipherText, sessionKey,key.pubKey, sr);
-            return new NtruLPRimeKemGenerator.SecretWithEncapsulationImpl(sessionKey, cipherText);
-        }
 
         /// <summary>A shared secret together with its encapsulation.</summary>
         // TODO[api] private sealed

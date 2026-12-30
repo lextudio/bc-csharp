@@ -52,12 +52,6 @@ namespace Org.BouncyCastle.Pkix
         /// <summary>The CRL entry's revocation date, or null if the certificate has not been found revoked.</summary>
         internal DateTime? RevocationDate => m_revocationDate;
 
-        /// <summary>
-        /// The CRL entry's reason code as given, or null if it is absent, outside the int range, or the certificate has
-        /// not been found revoked.
-        /// </summary>
-        internal int? ReasonCode => m_reasonCode;
-
         /// <summary>The CRLReason to process the revocation by (see <see cref="GetReason"/>).</summary>
         internal int Reason => GetReason(m_reasonCode);
 

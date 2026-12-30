@@ -17,10 +17,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
             data.CopyTo(buf);
         }
 
-        internal ReadOnlySpan<byte> DataSpan => data;
-
-        internal ReadOnlyMemory<byte> DataMemory => data;
-
         /// <summary>
         /// Compute an Ed25519 signature. Selects between pure Ed25519, Ed25519ctx and Ed25519ph based on
         /// <paramref name="algorithm"/>. The pure variant rejects a non-<c>null</c> context; the context
@@ -126,8 +122,5 @@ namespace Org.BouncyCastle.Crypto.Parameters
             }
             }
         }
-
-        private static Ed25519PublicKeyParameters CreatePublicKey(byte[] data) =>
-            new Ed25519PublicKeyParameters(Ed25519.GeneratePublicKey(data));
     }
 }

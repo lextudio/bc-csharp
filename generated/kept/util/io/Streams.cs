@@ -344,18 +344,6 @@ namespace Org.BouncyCastle.Utilities.IO
         }
 
         /// <summary>
-        /// Read exactly <paramref name="exactLength"/> bytes from <paramref name="stream"/>, allocated incrementally.
-        /// </summary>
-        /// <remarks>
-        /// Lengths up to 128 KiB are allocated up front. Above that, the first quarter of the data is read into
-        /// 64 KiB chunks and the full-length array is allocated only once that much has actually arrived, so a caller
-        /// passing an untrusted (possibly hostile) length cannot drive an extremely large allocation from a short
-        /// input: the bytes allocated never exceed five times the bytes delivered plus 128 KiB.
-        /// </remarks>
-        internal static bool TryReadExactIncremental(Stream stream, int exactLength, out byte[] bytes) =>
-            TryReadExactIncremental(new StreamReadSource(stream), exactLength, out bytes);
-
-        /// <summary>
         /// Read exactly <paramref name="exactLength"/> bytes from <paramref name="source"/>, allocated incrementally.
         /// </summary>
         /// <remarks>
@@ -620,19 +608,6 @@ namespace Org.BouncyCastle.Utilities.IO
                 buf.WriteTo(segment);
             }
             return size;
-        }
-
-        private readonly struct StreamReadSource
-            : IReadSource
-        {
-            private readonly Stream m_stream;
-
-            internal StreamReadSource(Stream stream)
-            {
-                m_stream = stream ?? throw new ArgumentNullException(nameof(stream));
-            }
-
-            public int Read(byte[] buffer, int offset, int count) => m_stream.Read(buffer, offset, count);
         }
     }
 }

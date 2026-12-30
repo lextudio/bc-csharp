@@ -7,10 +7,6 @@ namespace Org.BouncyCastle.Asn1.Pkcs
     public class KeyDerivationFunc
         : AlgorithmIdentifier
     {
-        internal KeyDerivationFunc(Asn1Sequence seq)
-            : this(AlgorithmIdentifier.GetInstance(seq))
-        {
-        }
 
         private KeyDerivationFunc(AlgorithmIdentifier id)
             : base(id.Algorithm, id.Parameters)

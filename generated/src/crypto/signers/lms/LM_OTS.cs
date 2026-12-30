@@ -1,13 +1,11 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
-using LMOtsParameters = Org.BouncyCastle.Crypto.Parameters.LMOtsParameters;
-using LMSigParameters = Org.BouncyCastle.Crypto.Parameters.LMSigParameters;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-internal partial class LM_Ots {
+public partial class LMOts {
 	private const short D_PBLC = unchecked((short)(0x8080));
 
 	private const int ITER_K = 20;
@@ -28,16 +26,16 @@ internal partial class LM_Ots {
 		return ((sbyte)S[index] >>> shift) & mask;
 	}
 
-	internal static int Cksm(byte[] S, int sLen, LMOtsParameters parameters) {
+	public static int Cksm(byte[] S, int sLen, LMOtsParameters parameters) {
 		int sum = 0;
-		int w = parameters.GetW();
+		int w = parameters.W;
 		// NB assumption about size of "w" not overflowing integer.
 		int maxDigit = (1 << w) - 1;
 		int digitCount = sLen * 8 / w;
 		for (int i = 0; i < digitCount; i++) {
 			sum = sum + maxDigit - Coef(S, i, w);
 		}
-		return sum << parameters.GetLs();
+		return sum << parameters.Ls;
 	}
 
 	/*
@@ -49,18 +47,18 @@ internal partial class LM_Ots {
 		Pack.ShortToBigEndian((short)cs, Q, n);
 	}
 
-	public static byte[] Lms_ots_generatePublicKey(LMOtsParameters parameter, byte[] I, int q, byte[] masterSecret) {
+	public static byte[] LmsOtsGeneratePublicKey(LMOtsParameters parameter, byte[] I, int q, byte[] masterSecret) {
 		//
 		// Start hash that computes the final value.
 		//
-		int p = parameter.GetP();
-		int n = parameter.GetN();
-		int maxDigit = (1 << parameter.GetW()) - 1;
+		int p = parameter.P;
+		int n = parameter.N;
+		int maxDigit = (1 << parameter.W) - 1;
 		IDigest publicKeyDigest = DigestUtil.GetDigest(parameter);
-		byte[] prehashPrefix = Composer.Compose().Bytes(I).U32str(q).U16str(D_PBLC).PadUntil(0, 22).Build();
+		byte[] prehashPrefix = Composer.Compose().Bytes(I).U32Str(q).U16Str(D_PBLC).PadUntil(0, 22).Build();
 		publicKeyDigest.BlockUpdate(prehashPrefix, 0, prehashPrefix.Length);
 		IDigest chainDigest = DigestUtil.GetDigest(parameter);
-		byte[] buf = Composer.Compose().Bytes(I).U32str(q).PadUntil(0, 23 + chainDigest.GetDigestSize()).Build();
+		byte[] buf = Composer.Compose().Bytes(I).U32Str(q).PadUntil(0, 23 + chainDigest.GetDigestSize()).Build();
 		SeedDerive derive = new SeedDerive(I, masterSecret, DigestUtil.GetDigest(parameter));
 		derive.SetQ(q);
 		derive.SetJ(0);
@@ -81,7 +79,7 @@ internal partial class LM_Ots {
 	}
 
 	// TODO[lms] Remove as unused?
-	public static LMOtsSignature Lm_ots_generate_signature(LMSigParameters sigParams, LMOtsPrivateKey privateKey, byte[][] path, byte[] message, bool preHashed) {
+	public static LMOtsSignature LMOtsGenerateSignature(LMSigParameters sigParams, LMOtsPrivateKey privateKey, byte[][] path, byte[] message, bool preHashed) {
 		// The randomizer C is an input to Q and is carried in the signature for the verifier to reuse, so a
 		// caller supplying Q must supply the C it hashed into it; there is no parameter here to receive it.
 		if (preHashed) {
@@ -91,20 +89,20 @@ internal partial class LM_Ots {
 		// Add the randomizer.
 		//
 		LmsContext qCtx = privateKey.GetSignatureContext(sigParams, path);
-		LmsUtils.ByteArray(message, 0, message.Length, qCtx);
-		return Lm_ots_generate_signature(privateKey, qCtx.CollectQ(privateKey.GetParameter()), qCtx.GetC());
+		LmsUtilities.ByteArray(message, 0, message.Length, qCtx);
+		return LMOtsGenerateSignature(privateKey, qCtx.CollectQ(privateKey.GetParameter()), qCtx.C);
 	}
 
-	public static LMOtsSignature Lm_ots_generate_signature(LMOtsPrivateKey privateKey, byte[] Q, byte[] C) {
+	public static LMOtsSignature LMOtsGenerateSignature(LMOtsPrivateKey privateKey, byte[] Q, byte[] C) {
 		LMOtsParameters parameter = privateKey.GetParameter();
-		int n = parameter.GetN();
-		int p = parameter.GetP();
-		int w = parameter.GetW();
+		int n = parameter.N;
+		int p = parameter.P;
+		int w = parameter.W;
 		byte[] sigComposer = new byte[p * n];
 		IDigest ctx = DigestUtil.GetDigest(parameter);
 		SeedDerive derive = privateKey.GetDerivationFunction();
 		AppendCksm(Q, n, parameter);
-		byte[] tmp = Composer.Compose().Bytes(privateKey.GetI()).U32str(privateKey.GetQ()).PadUntil(0, ITER_PREV + n).Build();
+		byte[] tmp = Composer.Compose().Bytes(privateKey.I).U32Str(privateKey.Q).PadUntil(0, ITER_PREV + n).Build();
 		derive.SetJ(0);
 		for (int i = 0; i < p; i++) {
 			Pack.ShortToBigEndian((short)i, tmp, ITER_K);
@@ -121,7 +119,7 @@ internal partial class LM_Ots {
 	}
 
 	// TODO[lms] Remove as unused (and convert tests)?
-	public static bool Lm_ots_validate_signature(LMOtsPublicKey publicKey, LMOtsSignature signature, byte[] message, bool prehashed) {
+	public static bool LMOtsValidateSignature(LMOtsPublicKey publicKey, LMOtsSignature signature, byte[] message, bool prehashed) {
 		// This entry point always hashes the message itself; a caller holding Q needs the context-based
 		// LMOtsValidateSignatureCalculate overload.
 		if (prehashed) {
@@ -130,30 +128,30 @@ internal partial class LM_Ots {
 		if (!signature.GetType().Equals(publicKey.GetParameter())) {
 			throw new LmsException("public key and signature ots types do not match");
 		}
-		return Arrays.AreEqual(Lm_ots_validate_signature_calculate(publicKey, signature, message), publicKey.GetK());
+		return Arrays.AreEqual(LMOtsValidateSignatureCalculate(publicKey, signature, message), publicKey.K);
 	}
 
-	public static byte[] Lm_ots_validate_signature_calculate(LMOtsPublicKey publicKey, LMOtsSignature signature, byte[] message) {
+	public static byte[] LMOtsValidateSignatureCalculate(LMOtsPublicKey publicKey, LMOtsSignature signature, byte[] message) {
 		LmsContext ctx = publicKey.CreateOtsContext(signature);
-		LmsUtils.ByteArray(message, ctx);
+		LmsUtilities.ByteArray(message, ctx);
 		return ctx.CalculateKc();
 	}
 
 	internal static byte[] CalculateKc(LMOtsPublicKey publicKey, LMOtsSignature signature, byte[] Q) {
 		LMOtsParameters parameter = publicKey.GetParameter();
-		int n = parameter.GetN();
-		int w = parameter.GetW();
-		int p = parameter.GetP();
+		int n = parameter.N;
+		int w = parameter.W;
+		int p = parameter.P;
 		AppendCksm(Q, n, parameter);
-		byte[] I = publicKey.GetI();
-		int q = publicKey.GetQ();
+		byte[] I = publicKey.I;
+		int q = publicKey.Q;
 		IDigest finalContext = DigestUtil.GetDigest(parameter);
-		LmsUtils.ByteArray(I, finalContext);
-		LmsUtils.U32str(q, finalContext);
-		LmsUtils.U16str(D_PBLC, finalContext);
-		byte[] tmp = Composer.Compose().Bytes(I).U32str(q).PadUntil(0, ITER_PREV + n).Build();
+		LmsUtilities.ByteArray(I, finalContext);
+		LmsUtilities.U32Str(q, finalContext);
+		LmsUtilities.U16Str(D_PBLC, finalContext);
+		byte[] tmp = Composer.Compose().Bytes(I).U32Str(q).PadUntil(0, ITER_PREV + n).Build();
 		int max_digit = (1 << w) - 1;
-		byte[] y = signature.GetY();
+		byte[] y = signature.Y;
 		IDigest ctx = DigestUtil.GetDigest(parameter);
 		for (int i = 0; i < p; i++) {
 			Pack.ShortToBigEndian((short)i, tmp, ITER_K);

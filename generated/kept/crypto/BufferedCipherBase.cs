@@ -116,19 +116,5 @@ namespace Org.BouncyCastle.Crypto
 
         /// <inheritdoc/>
         public abstract void Reset();
-
-        internal static int GetFullBlocksSize(int totalSize, int blockSize)
-        {
-            Debug.Assert(blockSize > 0);
-
-            if (totalSize < 0)
-                return 0;
-
-            int blockSizeMask = blockSize - 1;
-            if ((blockSize & blockSizeMask) == 0)
-                return totalSize & ~blockSizeMask;
-
-            return totalSize - totalSize % blockSize;
-        }
     }
 }

@@ -1,4 +1,4 @@
-namespace Org.BouncyCastle.Crypto.Parameters;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 
@@ -29,10 +29,10 @@ public partial class LmsParameters {
 	 */
 	public LmsParameters(LMSigParameters lmSigParam, LMOtsParameters lmOTSParam) {
 		if (lmSigParam == null) {
-			throw new System.ArgumentNullException(null, "lmSigParam cannot be null");
+			throw new System.ArgumentNullException("lmSigParameters");
 		}
 		if (lmOTSParam == null) {
-			throw new System.ArgumentNullException(null, "lmOTSParam cannot be null");
+			throw new System.ArgumentNullException("lmOtsParameters");
 		}
 		this.lmSigParam = lmSigParam;
 		this.lmOTSParam = lmOTSParam;
@@ -70,6 +70,6 @@ public partial class LmsParameters {
 			throw new System.ArgumentNullException(null, "lmsParameters cannot be null");
 		}
 		LMSigParameters sigParameters = lmsParameters.GetLMSigParam();
-		return (1 << sigParameters.GetH()) * sigParameters.GetM();
+		return (1 << sigParameters.H) * sigParameters.M;
 	}
 }

@@ -42,8 +42,6 @@ namespace Org.BouncyCastle.Utilities.Zlib {
         private const int MAX_MEM_LEVEL=9;
 
         private const int Z_DEFAULT_COMPRESSION=-1;
-
-        private const int MAX_WBITS=15;            // 32K LZ77 window
         private const int DEF_MEM_LEVEL=8;
 
         internal class Config{
@@ -117,19 +115,15 @@ namespace Org.BouncyCastle.Utilities.Zlib {
 
         private const int Z_NO_FLUSH=0;
         private const int Z_PARTIAL_FLUSH=1;
-        private const int Z_SYNC_FLUSH=2;
         private const int Z_FULL_FLUSH=3;
         private const int Z_FINISH=4;
 
         private const int Z_OK=0;
         private const int Z_STREAM_END=1;
         private const int Z_NEED_DICT=2;
-        private const int Z_ERRNO=-1;
         private const int Z_STREAM_ERROR=-2;
         private const int Z_DATA_ERROR=-3;
-        private const int Z_MEM_ERROR=-4;
         private const int Z_BUF_ERROR=-5;
-        private const int Z_VERSION_ERROR=-6;
 
         private const int INIT_STATE=42;
         private const int BUSY_STATE=113;
@@ -557,10 +551,6 @@ namespace Org.BouncyCastle.Utilities.Zlib {
         internal void put_byte(byte[] p, int start, int len){
             System.Array.Copy(p, start, pending_buf, pending, len);
             pending+=len;
-        }
-
-        internal void put_byte(byte c){
-            pending_buf[pending++]=c;
         }
         internal void put_short(int w) {
             pending_buf[pending++]=(byte)(w/*&0xff*/);
@@ -1326,9 +1316,6 @@ namespace Org.BouncyCastle.Utilities.Zlib {
         internal int deflateInit(ZStream strm, int level, int bits){
             return deflateInit2(strm, level, Z_DEFLATED, bits, DEF_MEM_LEVEL,
                 Z_DEFAULT_STRATEGY);
-        }
-        internal int deflateInit(ZStream strm, int level){
-            return deflateInit(strm, level, MAX_WBITS);
         }
         internal int deflateInit2(ZStream strm, int level, int method,  int windowBits,
             int memLevel, int strategy){

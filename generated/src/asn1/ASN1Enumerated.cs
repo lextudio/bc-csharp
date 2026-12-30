@@ -167,7 +167,7 @@ public partial class DerEnumerated : Asn1Object {
 		@out.WriteEncodingDL(withTag, IBerTags.ENUMERATED, contents);
 	}
 
-	internal override bool Asn1Equals(Asn1Object o) {
+	public override bool Asn1Equals(Asn1Object o) {
 		if (!(o is DerEnumerated)) {
 			return false;
 		}

@@ -119,7 +119,7 @@ public abstract partial class Asn1NumericString : DerStringBase, IAsn1String {
 		return Arrays.HashCode(contents);
 	}
 
-	internal sealed override bool Asn1Equals(Asn1Object other) {
+	public sealed override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1NumericString)) {
 			return false;
 		}

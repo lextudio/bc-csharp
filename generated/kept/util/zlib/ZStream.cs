@@ -41,24 +41,7 @@ namespace Org.BouncyCastle.Utilities.Zlib {
 
         private const int MAX_WBITS=15;        // 32K LZ77 window
         private const int DEF_WBITS=MAX_WBITS;
-
-        private const int Z_NO_FLUSH=0;
-        private const int Z_PARTIAL_FLUSH=1;
-        private const int Z_SYNC_FLUSH=2;
-        private const int Z_FULL_FLUSH=3;
-        private const int Z_FINISH=4;
-
-        private const int MAX_MEM_LEVEL=9;
-
-        private const int Z_OK=0;
-        private const int Z_STREAM_END=1;
-        private const int Z_NEED_DICT=2;
-        private const int Z_ERRNO=-1;
         private const int Z_STREAM_ERROR=-2;
-        private const int Z_DATA_ERROR=-3;
-        private const int Z_MEM_ERROR=-4;
-        private const int Z_BUF_ERROR=-5;
-        private const int Z_VERSION_ERROR=-6;
 
         /// <summary>The next input bytes.</summary>
         public byte[] next_in;     // next input byte

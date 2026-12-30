@@ -21,18 +21,5 @@ namespace Org.BouncyCastle.Asn1.Icao
         /// <returns>The <see cref="LdsSecurityObject"/>.</returns>
         public static LdsSecurityObject GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
             new LdsSecurityObject(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
-
-        private static void CheckDatagroupHashCount(int count)
-        {
-            if (count < 2 || count > UBDataGroups)
-                throw new ArgumentException("wrong size in DataGroupHashValues : not in (2.." + UBDataGroups + ")");
-        }
-
-        private static DataGroupHash[] ConvertDataGroupHash(Asn1Sequence seq)
-        {
-            CheckDatagroupHashCount(seq.Count);
-
-            return seq.MapElements(DataGroupHash.GetInstance);
-        }
     }
 }

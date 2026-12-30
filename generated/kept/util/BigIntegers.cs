@@ -10,17 +10,6 @@ namespace Org.BouncyCastle.Utilities
     partial class BigIntegers
     {
 
-        private const int MaxIterations = 1000;
-
-        // Hexadecimal value of the product of the 132 smallest odd primes from 3 to 751. SP 800-89 requires that an RSA
-        // modulus have no factors smaller than 752; its example value r omits 751.
-        private static readonly BigInteger SmallPrimesProduct = new BigInteger(
-              "17b15f270460ec0c572736ed1a6c0e2486bfbba511125e2b3aea2eb072d86b322"
-            + "244d85a1b287f5ec78edba5336836bc85c4eb7751f354aec8934acad6b94d6c02"
-            + "6bdb5b93c297f050b377d12fee9b82210a0a84d8175a1448716b55514bbf26c48"
-            + "33eb233d324f7912b95e2238c0bf9486271161eb6cd2d655fc43093333ef4e3e1",
-            16);
-
         /// <summary>
         /// Write the magnitude of a non-negative BigInteger into a span of 32-bit words, least significant word first.
         /// </summary>
@@ -104,70 +93,6 @@ namespace Org.BouncyCastle.Utilities
             BigInteger unblind = vInv.ModPow(E, M);
 
             return ModMult(M, blinded, unblind);
-        }
-
-        private static void CheckModOperands(BigInteger M, BigInteger X, BigInteger Y)
-        {
-            if (M.SignValue != 1)
-                throw new ArithmeticException("BigInteger: modulus not positive");
-            if (X.SignValue < 0 || X.CompareTo(M) >= 0 || Y.SignValue < 0 || Y.CompareTo(M) >= 0)
-                throw new ArgumentException("'X' and 'Y' must be in the range [0, M)");
-        }
-
-        // z = x * y * R^-1 mod m, for R = 2^(32 * len) and x, y in [0, m); z may alias x or y. Coarsely integrated
-        // operand scanning over a window of t (2 * len + 1 words) that moves up a word each step, in place of shifting
-        // the accumulator: step i adds x * y[i], then the multiple of m that clears the window's bottom word. Every loop
-        // runs a fixed number of times and no index depends on the values.
-        private static void MontgomeryMultiply(int len, ReadOnlySpan<uint> x, ReadOnlySpan<uint> y,
-            ReadOnlySpan<uint> m, uint mDash, Span<uint> t, Span<uint> z)
-        {
-            t.Clear();
-
-            for (int i = 0; i < len; ++i)
-            {
-                // the window's top word has not been written yet, so it is zero
-                Span<uint> w = t.Slice(i, len + 2);
-
-                ulong c = (ulong)Nat.MulWordAddTo(len, y[i], x, w) + w[len];
-                w[len] = (uint)c;
-                w[len + 1] = (uint)(c >> 32);
-
-                c = (ulong)Nat.MulWordAddTo(len, w[0] * mDash, m, w) + w[len];
-                w[len] = (uint)c;
-                w[len + 1] += (uint)(c >> 32);
-            }
-
-            // the result, below 2m, is in t[len..2len]: subtract m unless it is already below m, which is when the
-            // subtraction goes negative and the top word is clear
-            ReadOnlySpan<uint> r = t.Slice(len, len + 1);
-            uint top = r[len];
-            int borrow = Nat.Sub(len, r, m, z);
-            int topSet = (int)((top | (0U - top)) >> 31);
-            Nat.CMov(len, borrow & (topSet - 1), r, z);
-        }
-
-        private static void MontgomeryMultiply(int len, uint[] x, uint[] y, uint[] m, uint mDash, uint[] t, uint[] z)
-        {
-            Array.Clear(t, 0, t.Length);
-
-            for (int i = 0; i < len; ++i)
-            {
-                // the window t[i..i+len+1]: its top word has not been written yet, so it is zero
-                ulong c = (ulong)Nat.MulWordAddTo(len, y[i], x, 0, t, i) + t[i + len];
-                t[i + len] = (uint)c;
-                t[i + len + 1] = (uint)(c >> 32);
-
-                c = (ulong)Nat.MulWordAddTo(len, t[i] * mDash, m, 0, t, i) + t[i + len];
-                t[i + len] = (uint)c;
-                t[i + len + 1] += (uint)(c >> 32);
-            }
-
-            // the result, below 2m, is in t[len..2len]: subtract m unless it is already below m, which is when the
-            // subtraction goes negative and the top word is clear
-            uint top = t[2 * len];
-            int borrow = Nat.Sub(len, t, len, m, 0, z, 0);
-            int topSet = (int)((top | (0U - top)) >> 31);
-            Nat.CMov(len, borrow & (topSet - 1), t, len, z, 0);
         }
     }
 }

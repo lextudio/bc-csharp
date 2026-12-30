@@ -10,10 +10,6 @@ namespace Org.BouncyCastle.Asn1.Ess
 {
     partial class EssCertIDv2
     {
-        private static readonly AlgorithmIdentifier DefaultHashAlgorithm =
-            DefaultDigestAlgorithmFinder.Instance.Find(NistObjectIdentifiers.IdSha256);
-        private static readonly AlgorithmIdentifier V1HashAlgorithm =
-            new AlgorithmIdentifier(OiwObjectIdentifiers.IdSha1);
 
         /// <summary>Return an <see cref="EssCertIDv2"/> from a tagged object.</summary>
         /// <param name="taggedObject">The tagged object.</param>

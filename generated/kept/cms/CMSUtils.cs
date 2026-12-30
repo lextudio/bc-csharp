@@ -75,19 +75,11 @@ namespace Org.BouncyCastle.Cms
 
         internal static bool IsDes(DerObjectIdentifier oid) => DesAlgorithms.Contains(oid);
 
-        internal static bool IsEC(DerObjectIdentifier oid) => ECAlgorithms.Contains(oid);
-
         internal static bool IsGost(DerObjectIdentifier oid) => GostAlgorithms.Contains(oid);
 
         internal static bool IsHkdf(DerObjectIdentifier oid) => HkdfAlgorithms.Contains(oid);
 
         internal static bool IsMqv(DerObjectIdentifier oid) => MqvAlgorithms.Contains(oid);
-
-        internal static bool IsRfc2631(DerObjectIdentifier oid)
-        {
-            return Asn1.Pkcs.PkcsObjectIdentifiers.IdAlgEsdh.Equals(oid)
-                || Asn1.Pkcs.PkcsObjectIdentifiers.IdAlgSsdh.Equals(oid);
-        }
 
         internal static bool IsEquivalent(AlgorithmIdentifier algID1, AlgorithmIdentifier algID2)
         {
@@ -127,9 +119,6 @@ namespace Org.BouncyCastle.Cms
 
         internal static IssuerAndSerialNumber GetIssuerAndSerialNumber(TbsCertificateStructure c) =>
             new IssuerAndSerialNumber(c.Issuer, c.SerialNumber);
-
-        internal static IssuerAndSerialNumber GetIssuerAndSerialNumber(X509CertificateStructure c) =>
-            GetIssuerAndSerialNumber(c.TbsCertificate);
 
         internal static IssuerAndSerialNumber GetIssuerAndSerialNumber(X509Certificate c) =>
             GetIssuerAndSerialNumber(c.TbsCertificate);
@@ -394,23 +383,6 @@ namespace Org.BouncyCastle.Cms
             return new CmsProcessableByteArray(encryptedContentInfo.ContentType, content.GetOctets());
         }
 
-        /// <summary>
-        /// Return the AEAD tag length carried in AuthEnvelopedData's mac field, or -1 if the algorithm is not
-        /// recognised.
-        /// </summary>
-        internal static int GetAeadMacLength(AlgorithmIdentifier encAlgID)
-        {
-            DerObjectIdentifier algorithm = encAlgID.Algorithm;
-
-            if (OidCatalogue.IsGcm(algorithm))
-                return GcmParameters.GetInstance(encAlgID.Parameters).IcvLen;
-
-            if (OidCatalogue.IsCcm(algorithm))
-                return CcmParameters.GetInstance(encAlgID.Parameters).IcvLen;
-
-            return -1;
-        }
-
         internal static void AddAttributesToGenerator(BerSequenceGenerator seqGen, CmsAttributeTableGenerator attrGen,
             int tagNo, Dictionary<CmsAttributeTableParameter, object> parameters)
         {
@@ -421,15 +393,6 @@ namespace Org.BouncyCastle.Cms
                 seqGen.AddObject(new DerTaggedObject(false, tagNo, BerSet.FromCollection(attrTable)));
             }
         }
-
-        internal static Asn1Set GetAttrBerSet(CmsAttributeTableGenerator gen) =>
-            gen == null ? null : BerSet.FromCollection(gen.GetAttributes(GetEmptyParameters()));
-
-        internal static Asn1Set GetAttrDerSet(CmsAttributeTableGenerator gen) =>
-            gen == null ? null : DerSet.FromCollection(gen.GetAttributes(GetEmptyParameters()));
-
-        internal static Asn1Set GetAttrDLSet(CmsAttributeTableGenerator gen) =>
-            gen == null ? null : DLSet.FromCollection(gen.GetAttributes(GetEmptyParameters()));
 
         internal static Dictionary<CmsAttributeTableParameter, object> GetEmptyParameters() =>
             new Dictionary<CmsAttributeTableParameter, object>();

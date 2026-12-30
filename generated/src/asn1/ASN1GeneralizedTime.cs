@@ -373,7 +373,7 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 		return new DerGeneralizedTime(contents);
 	}
 
-	internal override bool Asn1Equals(Asn1Object o) {
+	public override bool Asn1Equals(Asn1Object o) {
 		if (!(o is Asn1GeneralizedTime)) {
 			return false;
 		}

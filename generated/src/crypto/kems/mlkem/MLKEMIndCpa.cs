@@ -23,7 +23,7 @@ internal partial class MLKemIndCpa {
 	 * @return KeyPair where each key is represented as bytes
 	 */
 	internal virtual byte[][] GenerateKeyPair(byte[] d) {
-		int K = engine.GetK();
+		int K = engine.K;
 		PolyVec secretKey = new PolyVec(K);
 		PolyVec e = new PolyVec(K);
 		// (p, sigma) <- G(d || k)
@@ -38,7 +38,7 @@ internal partial class MLKemIndCpa {
 		GenerateMatrixA(matrixA, buf, false);
 		ShakeDigest xof = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
 		byte nonce = 0;
-		if (engine.GetEta1() == 2) {
+		if (engine.Eta1 == 2) {
 			for (int i = 0; i < K; i++) {
 				secretKey.GetVectorIndex(i).GetNoiseEta2(xof, buf, MLKemEngine.SymBytes, nonce++);
 			}
@@ -74,7 +74,7 @@ internal partial class MLKemIndCpa {
 	}
 
 	internal virtual void Decrypt(byte[] secretKey, byte[] cipherText, byte[] m) {
-		int K = engine.GetK();
+		int K = engine.K;
 		PolyVec bp = new PolyVec(K);
 		PolyVec skpv = new PolyVec(K);
 		Poly v = new Poly();
@@ -92,7 +92,7 @@ internal partial class MLKemIndCpa {
 	}
 
 	internal virtual byte[] Encrypt(byte[] pk, int pkOff, byte[] msg, int msgOff, byte[] coins, int coinsOff) {
-		int K = engine.GetK();
+		int K = engine.K;
 		byte nonce = unchecked((byte)(0));
 		PolyVec sp = new PolyVec(K);
 		PolyVec pkpv = new PolyVec(K);
@@ -103,13 +103,13 @@ internal partial class MLKemIndCpa {
 		Poly k = new Poly();
 		byte[] seed = UnpackPublicKey(pkpv, pk, pkOff);
 		k.FromMsg(msg, msgOff);
-		PolyVec[] matrixATransposed = new PolyVec[engine.GetK()];
+		PolyVec[] matrixATransposed = new PolyVec[engine.K];
 		for (int i = 0; i < K; i++) {
 			matrixATransposed[i] = new PolyVec(K);
 		}
 		GenerateMatrixA(matrixATransposed, seed, true);
 		ShakeDigest xof = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
-		if (engine.GetEta1() == 2) {
+		if (engine.Eta1 == 2) {
 			for (int i = 0; i < K; i++) {
 				sp.GetVectorIndex(i).GetNoiseEta2(xof, coins, coinsOff, nonce++);
 			}
@@ -150,24 +150,24 @@ internal partial class MLKemIndCpa {
 	}
 
 	private byte[] PackCipherText(PolyVec b, Poly v) {
-		int polyVecCompressedBytes = engine.GetPolyVecCompressedBytes();
-		byte[] outBuf = new byte[engine.GetCipherTextBytes()];
+		int polyVecCompressedBytes = engine.PolyVecCompressedBytes;
+		byte[] outBuf = new byte[engine.CipherTextBytes];
 		b.CompressPolyVec(outBuf, 0);
 		byte[] compressedPoly;
-		if (engine.GetK() == 4) {
+		if (engine.K == 4) {
 			compressedPoly = v.CompressPoly160();
 		}
 		else {
 			compressedPoly = v.CompressPoly128();
 		}
-		JavaSystem.Arraycopy(compressedPoly, 0, outBuf, polyVecCompressedBytes, engine.GetPolyCompressedBytes());
+		JavaSystem.Arraycopy(compressedPoly, 0, outBuf, polyVecCompressedBytes, engine.PolyCompressedBytes);
 		return outBuf;
 	}
 
 	private void UnpackCipherText(PolyVec b, Poly v, byte[] cBuf, int cOff) {
 		b.DecompressPolyVec(cBuf, cOff);
-		cOff += engine.GetPolyVecCompressedBytes();
-		if (engine.GetK() == 4) {
+		cOff += engine.PolyVecCompressedBytes;
+		if (engine.K == 4) {
 			v.DecompressPoly160(cBuf, cOff);
 		}
 		else {
@@ -177,7 +177,7 @@ internal partial class MLKemIndCpa {
 
 	internal virtual byte[] PackPublicKey(PolyVec publicKeyPolyVec, byte[] seed) {
 		int indCpaPublicKeyBytes = engine.PublicKeyBytes;
-		int polyVecBytes = engine.GetPolyVecBytes();
+		int polyVecBytes = engine.PolyVecBytes;
 		byte[] buf = new byte[indCpaPublicKeyBytes];
 		publicKeyPolyVec.ToBytes(buf, 0);
 		JavaSystem.Arraycopy(seed, 0, buf, polyVecBytes, MLKemEngine.SymBytes);
@@ -185,7 +185,7 @@ internal partial class MLKemIndCpa {
 	}
 
 	internal virtual byte[] UnpackPublicKey(PolyVec publicKeyPolyVec, byte[] pk, int pkOff) {
-		int polyVecBytes = engine.GetPolyVecBytes();
+		int polyVecBytes = engine.PolyVecBytes;
 		byte[] outputSeed = new byte[MLKemEngine.SymBytes];
 		publicKeyPolyVec.FromBytes(pk, pkOff);
 		JavaSystem.Arraycopy(pk, pkOff + polyVecBytes, outputSeed, 0, MLKemEngine.SymBytes);
@@ -193,7 +193,7 @@ internal partial class MLKemIndCpa {
 	}
 
 	internal virtual byte[] PackSecretKey(PolyVec secretKeyPolyVec) {
-		byte[] r = new byte[engine.GetPolyVecBytes()];
+		byte[] r = new byte[engine.PolyVecBytes];
 		secretKeyPolyVec.ToBytes(r, 0);
 		return r;
 	}
@@ -203,7 +203,7 @@ internal partial class MLKemIndCpa {
 	}
 
 	internal virtual void GenerateMatrixA(PolyVec[] aMatrix, byte[] seed, bool transpose) {
-		int K = engine.GetK();
+		int K = engine.K;
 		ShakeDigest xof = new ShakeDigest(128, CryptoServicePurpose.INTERNAL);
 		byte[] buf = new byte[NUM_MATRIX_BLOCKS * SHAKE128_RATE + 2];
 		for (int i = 0; i < K; i++) {

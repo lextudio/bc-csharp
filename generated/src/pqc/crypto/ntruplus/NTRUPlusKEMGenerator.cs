@@ -5,7 +5,7 @@ using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using IEncapsulatedSecretGenerator = Org.BouncyCastle.Crypto.IEncapsulatedSecretGenerator;
 using ISecretWithEncapsulation = Org.BouncyCastle.Crypto.ISecretWithEncapsulation;
-using SecretWithEncapsulationImpl = Org.BouncyCastle.Pqc.Crypto.Util.SecretWithEncapsulationImpl;
+using SecretWithEncapsulationImpl = Org.BouncyCastle.Pqc.Crypto.Utilities.SecretWithEncapsulationImpl;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
 public partial class NtruPlusKemGenerator : IEncapsulatedSecretGenerator {

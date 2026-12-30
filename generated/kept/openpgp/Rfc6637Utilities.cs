@@ -61,34 +61,5 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
 
             return pOut.ToArray();
         }
-
-        // RFC 6637 - Section 7
-        //   Implements KDF( X, oBits, Param );
-        //   Input: point X = (x,y)
-        //   oBits - the desired size of output
-        //   hBits - the size of output of hash function Hash
-        //   Param - octets representing the parameters
-        //   Assumes that oBits <= hBits
-        //   Convert the point X to the octet string, see section 6:
-        //   ZB' = 04 || x || y
-        //   and extract the x portion from ZB'
-        //         ZB = x;
-        //         MB = Hash ( 00 || 00 || 00 || 01 || ZB || Param );
-        //   return oBits leftmost bits of MB.
-        private static byte[] Kdf(HashAlgorithmTag digestAlg, byte[] ZB, int keyLen, byte[] parameters)
-        {
-            IDigest digest = PgpUtilities.CreateDigest(digestAlg);
-
-            digest.Update(0x00);
-            digest.Update(0x00);
-            digest.Update(0x00);
-            digest.Update(0x01);
-            digest.BlockUpdate(ZB, 0, ZB.Length);
-            digest.BlockUpdate(parameters, 0, parameters.Length);
-
-            byte[] hash = DigestUtilities.DoFinal(digest);
-
-            return Arrays.CopyOfRange(hash, 0, keyLen);
-        }
     }
 }

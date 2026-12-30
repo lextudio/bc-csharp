@@ -32,33 +32,5 @@ namespace Org.BouncyCastle.Crypto.Modes
 
             return blockSize;
         }
-
-        private void incrementCounterAt(int pos)
-        {
-            int i = pos;
-            while (i < ofbV.Length)
-            {
-                if (++ofbV[i++] != 0)
-                {
-                    break;
-                }
-            }
-        }
-
-        private void checkCounter()
-        {
-            // TODO:
-            // if the IV is the same as the blocksize we assume the user knows what they are doing
-            //        if (IV.length < ofbV.length)
-            //        {
-            //            for (int i = 0; i != IV.length; i++)
-            //            {
-            //                if (ofbV[i] != IV[i])
-            //                {
-            //                    throw new IllegalStateException("Counter in KCTR mode out of range.");
-            //                }
-            //            }
-            //        }
-        }
     }
 }

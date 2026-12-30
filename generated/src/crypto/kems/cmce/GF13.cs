@@ -6,8 +6,8 @@ using Interleave = Org.BouncyCastle.Math.Raw.Interleave;
 /*
  * @deprecated Now believed unsafe to use - will be removed in a future release.
  */
-internal sealed partial class Gf13 : GF {
-	internal Gf13() {
+internal sealed partial class GF13 : GF {
+	internal GF13() {
 	}
 
 	protected internal override void Gf_mul_poly(int length, int[] poly, short[] @out, short[] left, short[] right, int[] temp) {

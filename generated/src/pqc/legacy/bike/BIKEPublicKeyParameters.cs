@@ -1,0 +1,24 @@
+namespace Org.BouncyCastle.Pqc.Crypto.Bike;
+
+using Sharpen;
+using Arrays = Org.BouncyCastle.Utilities.Arrays;
+
+public partial class BikePublicKeyParameters : BikeKeyParameters {
+	internal byte[] publicKey;
+
+	/*
+	 * Constructor.
+	 *
+	 * @param publicKey byte
+	 */
+	public BikePublicKeyParameters(BikeParameters @params, byte[] publicKey) : base(false, @params) {
+		if (publicKey.Length != @params.RByte) {
+			throw new System.ArgumentException("'publicKey' has invalid length");
+		}
+		this.publicKey = Arrays.Clone(publicKey);
+	}
+
+	public virtual byte[] GetEncoded() {
+		return Arrays.Clone(publicKey);
+	}
+}

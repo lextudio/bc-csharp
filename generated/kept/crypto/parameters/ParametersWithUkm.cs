@@ -16,11 +16,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
         public void CopyUkmTo(byte[] buf, int off, int len) => Arrays.CopyBufferToSegment(ukm, buf, off, len);
 
         /// <summary>
-        /// Allows internal access to the UKM as a <see cref="ReadOnlySpan{T}"/>.
-        /// </summary>
-        internal ReadOnlySpan<byte> InternalUkm => ukm;
-
-        /// <summary>
         /// Return the length of the UKM in bytes.
         /// </summary>
         /// <returns>The length of the UKM in bytes.</returns>

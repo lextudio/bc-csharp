@@ -63,7 +63,7 @@ public abstract partial class Asn1Null : Asn1Object {
 		return -1;
 	}
 
-	internal override bool Asn1Equals(Asn1Object o) {
+	public override bool Asn1Equals(Asn1Object o) {
 		if (!(o is Asn1Null)) {
 			return false;
 		}

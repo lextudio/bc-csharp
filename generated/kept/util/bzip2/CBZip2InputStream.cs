@@ -83,16 +83,6 @@ namespace Org.BouncyCastle.Utilities.Bzip2
                 this.bsStream = null;
             }
         }
-
-        internal static int[][] CreateIntArray(int n1, int n2)
-        {
-            int[][] a = new int[n1][];
-            for (int k = 0; k < n1; ++k)
-            {
-                a[k] = new int[n2];
-            }
-            return a;
-        }
     }
 
     /// <summary>A <see cref="CBZip2InputStream"/> that leaves the underlying stream open when it is disposed.</summary>

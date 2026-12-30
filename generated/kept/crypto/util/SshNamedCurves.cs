@@ -17,15 +17,6 @@ namespace Org.BouncyCastle.Crypto.Utilities
         private static readonly Dictionary<DerObjectIdentifier, string> names =
             new Dictionary<DerObjectIdentifier, string>();
 
-        private static void DefineCurveAlias(string name, DerObjectIdentifier oid)
-        {
-            if (FindByOidLazy(oid) == null)
-                throw new InvalidOperationException();
-
-            objIds.Add(name, oid);
-            names.Add(oid, name);
-        }
-
         private static X9ECParametersHolder FindByOidLazy(DerObjectIdentifier oid) =>
             ECUtilities.FindECCurveByOidLazy(oid);
 

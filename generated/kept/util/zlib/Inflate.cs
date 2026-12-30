@@ -37,16 +37,9 @@ EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 namespace Org.BouncyCastle.Utilities.Zlib {
 
     internal sealed class Inflate{
-  
-        private const int MAX_WBITS=15; // 32K LZ77 window
 
         // preset dictionary flag in zlib header
         private const int PRESET_DICT=0x20;
-
-        internal const int Z_NO_FLUSH=0;
-        internal const int Z_PARTIAL_FLUSH=1;
-        internal const int Z_SYNC_FLUSH=2;
-        internal const int Z_FULL_FLUSH=3;
         internal const int Z_FINISH=4;
 
         private const int Z_DEFLATED=8;
@@ -54,12 +47,9 @@ namespace Org.BouncyCastle.Utilities.Zlib {
         private const int Z_OK=0;
         private const int Z_STREAM_END=1;
         private const int Z_NEED_DICT=2;
-        private const int Z_ERRNO=-1;
         private const int Z_STREAM_ERROR=-2;
         private const int Z_DATA_ERROR=-3;
-        private const int Z_MEM_ERROR=-4;
         private const int Z_BUF_ERROR=-5;
-        private const int Z_VERSION_ERROR=-6;
 
         private const int METHOD=0;   // waiting for method byte
         private const int FLAG=1;     // waiting for flag byte
@@ -370,18 +360,6 @@ namespace Org.BouncyCastle.Utilities.Zlib {
             z.total_in=r;  z.total_out = w;
             z.istate.mode = BLOCKS;
             return Z_OK;
-        }
-
-        // Returns true if inflate is currently at the end of a block generated
-        // by Z_SYNC_FLUSH or Z_FULL_FLUSH. This function is used by one PPP
-        // implementation to provide an additional safety check. PPP uses Z_SYNC_FLUSH
-        // but removes the length bytes of the resulting empty stored block. When
-        // decompressing, PPP checks that at the end of input packet, inflate is
-        // waiting for these length bytes.
-        internal int inflateSyncPoint(ZStream z){
-            if(z == null || z.istate == null || z.istate.blocks == null)
-                return Z_STREAM_ERROR;
-            return z.istate.blocks.sync_point();
         }
     }
 }

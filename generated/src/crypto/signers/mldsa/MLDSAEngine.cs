@@ -95,7 +95,7 @@ public partial class MLDsaEngine {
 
 	private readonly int DilithiumCTilde;
 
-	private readonly int CryptoPublicKeyBytes;
+	private readonly int CryptoPublicKeyBytes_;
 
 	//    private final int CryptoSecretKeyBytes;
 	private readonly int CryptoBytes;
@@ -158,8 +158,10 @@ public partial class MLDsaEngine {
 		return DilithiumCTilde;
 	}
 
-	internal virtual int GetCryptoPublicKeyBytes() {
-		return CryptoPublicKeyBytes;
+	internal virtual int CryptoPublicKeyBytes {
+		get {
+			return CryptoPublicKeyBytes_;
+		}
 	}
 
 	internal virtual int GetPolyUniformGamma1NBlocks() {
@@ -220,7 +222,7 @@ public partial class MLDsaEngine {
 		this.symmetric = new global::Org.BouncyCastle.Crypto.Signers.MLDsa.Symmetric.ShakeSymmetric();
 		this.random = random;
 		this.DilithiumPolyVecHPackedBytes = this.DilithiumOmega + this.DilithiumK;
-		this.CryptoPublicKeyBytes = SeedBytes + this.DilithiumK * DilithiumPolyT1PackedBytes;
+		this.CryptoPublicKeyBytes_ = SeedBytes + this.DilithiumK * DilithiumPolyT1PackedBytes;
 		this.CryptoBytes = DilithiumCTilde + DilithiumL * this.DilithiumPolyZPackedBytes + this.DilithiumPolyVecHPackedBytes;
 		if (this.DilithiumGamma1 == (1 << 17)) {
 			this.PolyUniformGamma1NBlocks = ((576 + symmetric.stream256BlockBytes - 1) / symmetric.stream256BlockBytes);

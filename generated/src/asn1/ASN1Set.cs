@@ -360,7 +360,7 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		return new DLSet(elements, sortedElements);
 	}
 
-	internal override bool Asn1Equals(Asn1Object other) {
+	public override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1Set)) {
 			return false;
 		}

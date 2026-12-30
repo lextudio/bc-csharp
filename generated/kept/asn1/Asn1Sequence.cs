@@ -11,17 +11,6 @@ namespace Org.BouncyCastle.Asn1
     partial class Asn1Sequence
 : IReadOnlyCollection<Asn1Encodable>
     {
-        internal class Meta : Asn1UniversalType
-        {
-            internal static readonly Asn1UniversalType Instance = new Meta();
-
-            private Meta() : base(typeof(Asn1Sequence), Asn1Tags.Sequence) {}
-
-            internal override Asn1Object FromImplicitConstructed(Asn1Sequence sequence)
-            {
-                return sequence;
-            }
-        }
 
         /// <summary>Return an <see cref="Asn1Sequence"/> from the given element, if it is one.</summary>
         /// <param name="element">The element.</param>

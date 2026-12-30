@@ -23,22 +23,5 @@ namespace Org.BouncyCastle.Asn1.Cms
 
             return null;
         }
-
-        private static bool IsDLContent(Asn1Encodable content)
-        {
-            if (content == null)
-                return true;
-
-            var asn1Object = content.ToAsn1Object();
-
-            return IsDLOctetString(asn1Object)
-                || IsDLSequence(asn1Object);
-        }
-
-        private static bool IsDLOctetString(Asn1Object asn1Object) =>
-            asn1Object.GetType().IsAssignableFrom(typeof(DerOctetString));
-
-        private static bool IsDLSequence(Asn1Object asn1Object) =>
-            asn1Object.GetType().IsAssignableFrom(typeof(DLSequence));
     }
 }

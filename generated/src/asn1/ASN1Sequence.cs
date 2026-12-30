@@ -288,7 +288,7 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		return hc;
 	}
 
-	internal override bool Asn1Equals(Asn1Object other) {
+	public override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1Sequence)) {
 			return false;
 		}

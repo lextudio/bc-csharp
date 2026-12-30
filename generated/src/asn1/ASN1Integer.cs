@@ -247,7 +247,7 @@ public partial class DerInteger : Asn1Object {
 		return Arrays.HashCode(bytes);
 	}
 
-	internal override bool Asn1Equals(Asn1Object o) {
+	public override bool Asn1Equals(Asn1Object o) {
 		if (!(o is DerInteger)) {
 			return false;
 		}

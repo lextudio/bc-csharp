@@ -8,7 +8,6 @@ namespace Org.BouncyCastle.Crypto.Digests
     {
 
         private const int DigestLength = 32;
-        private const long MaxNumberBlocks = 1L << 32;
 
         /// <inheritdoc />
         public void BlockUpdate(ReadOnlySpan<byte> input)

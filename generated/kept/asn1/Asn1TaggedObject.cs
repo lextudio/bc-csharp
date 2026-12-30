@@ -7,11 +7,6 @@ namespace Org.BouncyCastle.Asn1
 {
     partial class Asn1TaggedObject
     {
-        private const int DeclaredExplicit = 1;
-        private const int DeclaredImplicit = 2;
-        // TODO It will probably be better to track parsing constructed vs primitive instead
-        private const int ParsedExplicit = 3;
-        private const int ParsedImplicit = 4;
 
         /// <summary>Return an <see cref="Asn1TaggedObject"/> from a tagged object.</summary>
         /// <param name="taggedObject">The tagged object.</param>

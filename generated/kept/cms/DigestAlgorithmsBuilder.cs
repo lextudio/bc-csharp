@@ -54,8 +54,6 @@ namespace Org.BouncyCastle.Cms
 
         internal Asn1Set Build(bool useDL) => m_ordered.ToAsn1Set(useDer: false, useDL);
 
-        internal bool Contains(AlgorithmIdentifier algID) => m_unique.Contains(new UniqueAlgID(algID));
-
         private bool ImplAdd(AlgorithmIdentifier algID)
         {
             bool result = m_unique.Add(new UniqueAlgID(algID));
@@ -84,8 +82,6 @@ namespace Org.BouncyCastle.Cms
             public override bool Equals(object obj) => obj is UniqueAlgID other && Equivalent(other);
 
             public override int GetHashCode() => m_hashCode;
-
-            internal AlgorithmIdentifier AlgID => m_algID;
 
             bool IEquatable<UniqueAlgID>.Equals(UniqueAlgID other) => Equivalent(other);
 

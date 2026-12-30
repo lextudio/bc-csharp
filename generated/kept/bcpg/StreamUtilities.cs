@@ -17,8 +17,6 @@ namespace Org.BouncyCastle.Bcpg
             Eof = 4
         }
 
-        internal static int GetMemoryStreamLimit(MemoryStream input) => Convert.ToInt32(input.Length - input.Position);
-
         internal static uint ReadBodyLen(Stream s, out StreamFlags flags)
         {
             flags = StreamFlags.None;
@@ -49,27 +47,12 @@ namespace Org.BouncyCastle.Bcpg
             return 1U << (b0 & 0x1F);
         }
 
-        internal static uint RequireBodyLen(Stream s, out StreamFlags streamFlags)
-        {
-            uint bodyLen = ReadBodyLen(s, out streamFlags);
-            if (streamFlags.HasFlag(StreamFlags.Eof))
-                throw new EndOfStreamException();
-            return bodyLen;
-        }
-
         internal static byte RequireByte(Stream s)
         {
             int b = s.ReadByte();
             if (b < 0)
                 throw new EndOfStreamException();
             return (byte)b;
-        }
-
-        internal static byte[] RequireBytes(Stream s, int count)
-        {
-            byte[] bytes = new byte[count];
-            RequireBytes(s, bytes);
-            return bytes;
         }
 
         internal static void RequireBytes(Stream s, byte[] buffer) =>
@@ -87,70 +70,11 @@ namespace Org.BouncyCastle.Bcpg
                 throw new EndOfStreamException();
         }
 
-        internal static ushort RequireUInt16BE(Stream s)
-        {
-            Span<byte> buf = stackalloc byte[2];
-            RequireBytes(s, buf);
-            return Pack.BE_To_UInt16(buf);
-        }
-
         internal static uint RequireUInt32BE(Stream s)
         {
             Span<byte> buf = stackalloc byte[4];
             RequireBytes(s, buf);
             return Pack.BE_To_UInt32(buf);
-        }
-
-        internal static ulong RequireUInt64BE(Stream s)
-        {
-            Span<byte> buf = stackalloc byte[8];
-            RequireBytes(s, buf);
-            return Pack.BE_To_UInt64(buf);
-        }
-
-        internal static void WriteNewPacketLength(Stream s, long bodyLen, bool longLength = false)
-        {
-            if (longLength || bodyLen > 8383)
-            {
-                Span<byte> buf = stackalloc byte[5];
-                buf[0] = 0xFF;
-                Pack.UInt32_To_BE((uint)bodyLen, buf, 1);
-                s.Write(buf);
-            }
-            else if (bodyLen < 192)
-            {
-                s.WriteByte((byte)bodyLen);
-            }
-            else
-            {
-                bodyLen -= 192;
-
-                Span<byte> buf = stackalloc byte[2];
-                buf[0] = (byte)(((bodyLen >> 8) & 0xFF) + 192);
-                buf[1] = (byte)bodyLen;
-                s.Write(buf);
-            }
-        }
-
-        internal static void WriteUInt16BE(Stream s, ushort n)
-        {
-            Span<byte> buf = stackalloc byte[2];
-            Pack.UInt16_To_BE(n, buf);
-            s.Write(buf);
-        }
-
-        internal static void WriteUInt32BE(Stream s, uint n)
-        {
-            Span<byte> buf = stackalloc byte[4];
-            Pack.UInt32_To_BE(n, buf);
-            s.Write(buf);
-        }
-
-        internal static void WriteUInt64BE(Stream s, ulong n)
-        {
-            Span<byte> buf = stackalloc byte[8];
-            Pack.UInt64_To_BE(n, buf);
-            s.Write(buf);
         }
     }
 }

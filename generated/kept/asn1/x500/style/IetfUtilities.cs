@@ -11,18 +11,6 @@ namespace Org.BouncyCastle.Asn1.X500.Style
     partial class IetfUtilities
     {
 
-        private static void FlushHexBytes(StringBuilder buf, MemoryStream hexBytes, ref int lastEscaped)
-        {
-            int length = Convert.ToInt32(hexBytes.Position);
-            if (length > 0)
-            {
-                string decoded = Strings.FromUtf8ByteArray(hexBytes.ToArray());
-                hexBytes.Position = 0L;
-                buf.Append(decoded);
-                lastEscaped = buf.Length - 1;
-            }
-        }
-
         /// <summary>Append a type and value to a buffer in the string form of RFC 4514 (RFC 2253).</summary>
         /// <param name="buf">The buffer to append to.</param>
         /// <param name="typeAndValue">The type and value.</param>

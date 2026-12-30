@@ -2,12 +2,12 @@ namespace Org.BouncyCastle.Crypto.Signers.SlhDsa;
 
 using Sharpen;
 
-internal partial class Sig_Fors {
+internal partial class SIG_Fors {
 	internal readonly byte[][] authPath;
 
 	internal readonly byte[] sk;
 
-	internal Sig_Fors(byte[] sk, byte[][] authPath) {
+	internal SIG_Fors(byte[] sk, byte[][] authPath) {
 		this.authPath = authPath;
 		this.sk = sk;
 	}

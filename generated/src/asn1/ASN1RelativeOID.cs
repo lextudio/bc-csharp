@@ -166,7 +166,7 @@ public partial class Asn1RelativeOid : Asn1Object {
 		return Id;
 	}
 
-	internal override bool Asn1Equals(Asn1Object other) {
+	public override bool Asn1Equals(Asn1Object other) {
 		if ((object)this == (object)other) {
 			return true;
 		}

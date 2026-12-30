@@ -1,14 +1,11 @@
-namespace Org.BouncyCastle.Crypto.Parameters;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
-using ExhaustedPrivateKeyException = Org.BouncyCastle.Crypto.ExhaustedPrivateKeyException;
+using ExhaustedPrivateKeyException = Org.BouncyCastle.Pqc.Crypto.ExhaustedPrivateKeyException;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
-using ILmsContextBasedSigner = Org.BouncyCastle.Crypto.Signers.ILmsContextBasedSigner;
 using Integers = Org.BouncyCastle.Utilities.Integers;
-using LmsContext = Org.BouncyCastle.Crypto.Signers.Lms.LmsContext;
-using LmsEngine = Org.BouncyCastle.Crypto.Signers.Lms.LmsEngine;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
@@ -29,7 +26,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 
 	private readonly byte[] I;
 
-	private readonly LmsParameters lmsParameters;
+	private readonly global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters;
 
 	private readonly int maxQ;
 
@@ -98,23 +95,23 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 * (16 bytes) are drawn from the random, in that order, and the key starts at q = 0 with all 2^h one-time
 	 * keys available.
 	 */
-	public static LmsPrivateKeyParameters Generate(LmsParameters lmsParameters, SecureRandom random) {
+	public static LmsPrivateKeyParameters Generate(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters, SecureRandom random) {
 		if (lmsParameters == null) {
 			throw new System.ArgumentNullException(null, "lmsParameters cannot be null");
 		}
 		LMSigParameters sigParameters = lmsParameters.GetLMSigParam();
-		byte[] masterSecret = new byte[sigParameters.GetM()];
+		byte[] masterSecret = new byte[sigParameters.M];
 		random.NextBytes(masterSecret);
 		byte[] I = new byte[16];
 		random.NextBytes(I);
-		return new LmsPrivateKeyParameters(lmsParameters, 0, I, 1 << sigParameters.GetH(), masterSecret);
+		return new LmsPrivateKeyParameters(lmsParameters, 0, I, 1 << sigParameters.H, masterSecret);
 	}
 
 	/*
 	 * The stand-in an HSS hierarchy holds for a level below the root while a fresh key is built: it carries
 	 * the level's parameter set and size so that resetKeyToIndex can replace it, and refuses to act as a key.
 	 */
-	internal static LmsPrivateKeyParameters CreatePlaceholder(LmsParameters lmsParameters, int maxQ) {
+	internal static LmsPrivateKeyParameters CreatePlaceholder(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters, int maxQ) {
 		return new LmsPrivateKeyParameters(lmsParameters, maxQ);
 	}
 
@@ -123,7 +120,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 * the whole tree (2^(h + 1) nodes) or CACHE_TOP_LIMIT, whichever is smaller.
 	 */
 	private static byte[][] CreateCache(LMSigParameters sigParameters) {
-		int length = JavaMath.Min(CACHE_TOP_LIMIT, 1 << (sigParameters.GetH() + 1));
+		int length = JavaMath.Min(CACHE_TOP_LIMIT, 1 << (sigParameters.H + 1));
 		return new byte[length][];
 	}
 
@@ -131,7 +128,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 * An LMS private key positioned at one-time key q of the tree named by I (RFC 8554 sec. 5.2, Algorithm 5).
 	 * The identifier and master secret are copied, so the caller keeps its arrays.
 	 */
-	public LmsPrivateKeyParameters(LMSigParameters sigParameters, LMOtsParameters otsParameters, int q, byte[] I, int maxQ, byte[] masterSecret) : this(LmsParameters.Create(sigParameters, otsParameters), q, Arrays.Clone(I), maxQ, Arrays.Clone(masterSecret)) {
+	public LmsPrivateKeyParameters(LMSigParameters sigParameters, LMOtsParameters otsParameters, int q, byte[] I, int maxQ, byte[] masterSecret) : this(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters.Create(sigParameters, otsParameters), q, Arrays.Clone(I), maxQ, Arrays.Clone(masterSecret)) {
 	}
 
 	/*
@@ -141,16 +138,16 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 * neither retains nor reuses. The public constructors clone or draw on the caller's behalf; the callers here
 	 * pass bytes freshly decoded or derived from a parent key.
 	 */
-	internal LmsPrivateKeyParameters(LmsParameters lmsParameters, int q, byte[] I, int maxQ, byte[] masterSecret) : base(true) {
+	internal LmsPrivateKeyParameters(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters, int q, byte[] I, int maxQ, byte[] masterSecret) : base(true) {
 		LMSigParameters sigParameters = lmsParameters.GetLMSigParam();
 		// the checks the decoder applies, so a key built directly is not one it would refuse
 		if (I == null || I.Length != 16) {
 			throw new System.ArgumentException("LMS key identifier I must be 16 bytes");
 		}
-		if (masterSecret == null || masterSecret.Length < sigParameters.GetM()) {
-			throw new System.ArgumentException("master secret length is less than " + sigParameters.GetM());
+		if (masterSecret == null || masterSecret.Length < sigParameters.M) {
+			throw new System.ArgumentException("master secret length is less than " + sigParameters.M);
 		}
-		int twoToH = 1 << sigParameters.GetH();
+		int twoToH = 1 << sigParameters.H;
 		if (q < 0 || maxQ < 0 || maxQ > twoToH || q > maxQ) {
 			throw new System.ArgumentException("LMS private key q/maxQ out of range: q=" + q + " maxQ=" + maxQ + " 2^h=" + twoToH);
 		}
@@ -171,13 +168,13 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 *
 	 * @deprecated This class is not intended to be subclassed; the constructor will be removed.
 	 */
-	protected LmsPrivateKeyParameters(LMSigParameters sigParameters, LMOtsParameters otsParameters, int maxQ) : this(LmsParameters.Create(sigParameters, otsParameters), maxQ) {
+	protected LmsPrivateKeyParameters(LMSigParameters sigParameters, LMOtsParameters otsParameters, int maxQ) : this(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters.Create(sigParameters, otsParameters), maxQ) {
 	}
 
 	/*
 	 * The placeholder constructor above, taking the parameter sets already bundled.
 	 */
-	private LmsPrivateKeyParameters(LmsParameters lmsParameters, int maxQ) : base(true) {
+	private LmsPrivateKeyParameters(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters, int maxQ) : base(true) {
 		this.lmsParameters = lmsParameters;
 		this.q = -1;
 		this.I = new byte[0];
@@ -222,7 +219,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 */
 	internal virtual LmsPrivateKeyParameters RepositionTo(int q) {
 		lock (this) {
-			int twoToH = 1 << lmsParameters.GetLMSigParam().GetH();
+			int twoToH = 1 << lmsParameters.GetLMSigParam().H;
 			if (q < 0 || q > twoToH) {
 				throw new System.ArgumentException("LMS private key q out of range: q=" + q + " 2^h=" + twoToH);
 			}
@@ -234,7 +231,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		LmsPrivateKeyParameters pKey = GetInstance(privEnc);
 		LmsPublicKeyParameters pubKey = LmsPublicKeyParameters.GetInstance(pubEnc);
 		// cross-check rather than adopt, as the HSS twin does; the root only where it is cached
-		if (!Arrays.AreEqual(pKey.GetI(), pubKey.GetI()) || pKey.GetSigParameters().GetType() != pubKey.GetSigParameters().GetType() || pKey.GetOtsParameters().GetType() != pubKey.GetOtsParameters().GetType()) {
+		if (!Arrays.AreEqual(pKey.GetI(), pubKey.GetI()) || pKey.SigParameters.GetType() != pubKey.SigParameters.GetType() || pKey.OtsParameters.GetType() != pubKey.OtsParameters.GetType()) {
 			throw new System.IO.IOException("LMS public key does not match the private key");
 		}
 		byte[] cachedRoot = pKey.PeekRootT();
@@ -248,6 +245,9 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	public static LmsPrivateKeyParameters GetInstance(object src) {
 		if (src is LmsPrivateKeyParameters) {
 			return (LmsPrivateKeyParameters)src;
+		}
+		else if (src is System.IO.Stream and not InputStream) {
+			return GetInstance(Streams.ReadAll(InputStream.From((System.IO.Stream)src)));
 		}
 		else if (src is DataInputStream) {
 			DataInputStream dIn = (DataInputStream)src;
@@ -335,24 +335,24 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		// and the signature simply does not verify (github #2414). RFC 8554 sec. 5.3 has
 		// 0 <= q < 2^h; maxQ is 2^h for a whole key and lower for a shard (extractKeyShard), and
 		// q == maxQ is the legitimate exhausted state.
-		int twoToH = 1 << sigParameters.GetH();
+		int twoToH = 1 << sigParameters.H;
 		if (q < 0 || maxQ < 0 || maxQ > twoToH || q > maxQ) {
 			throw new System.IO.IOException("LMS private key q/maxQ out of range: q=" + q + " maxQ=" + maxQ + " 2^h=" + twoToH);
 		}
 		int l = dIn.ReadInt();
-		if (l < sigParameters.GetM()) {
+		if (l < sigParameters.M) {
 			// SP 800-208 sec. 6.1 requires SEED to be n bytes; generateKey has always required m
-			throw new System.IO.IOException("master secret length is less than " + sigParameters.GetM() + ": " + l);
+			throw new System.IO.IOException("master secret length is less than " + sigParameters.M + ": " + l);
 		}
 		// SP 800-208 sec. 6.1 makes SEED n bytes, so anything beyond m is interchange slack, and the ceiling
 		// keeps what is committed on the strength of a length field finite where the stream has no known
 		// length for readLenBytesFully to refuse it against. A ceiling below m is ignored: SEED cannot be shorter
 		// than m, so it would refuse every key. The limit is the caller's, read once for the whole encoding.
-		if (l > JavaMath.Max(sigParameters.GetM(), maxSeedLength)) {
+		if (l > JavaMath.Max(sigParameters.M, maxSeedLength)) {
 			throw new System.IO.IOException("master secret length exceeds " + maxSeedLength + ": " + l);
 		}
 		byte[] masterSecret = Streams.ReadLenBytesFully(dIn, l);
-		return new LmsPrivateKeyParameters(LmsParameters.Create(sigParameters, otsParameters), q, I, maxQ, masterSecret);
+		return new LmsPrivateKeyParameters(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters.Create(sigParameters, otsParameters), q, I, maxQ, masterSecret);
 	}
 
 	/*
@@ -372,10 +372,13 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		if (cacheCount < 0 || cacheCount >= CACHE_TOP_LIMIT) {
 			throw new System.IO.IOException("tree cache node count out of range: " + cacheCount);
 		}
+		if (cacheCount == 1) {
+			throw new System.IO.IOException("tree cache of the root alone cannot be checked for consistency");
+		}
 		if (cacheCount != 0 && (cacheCount < 3 || ((cacheCount + 1) & cacheCount) != 0)) {
 			throw new System.IO.IOException("tree cache node count is not a complete top of tree: " + cacheCount);
 		}
-		int m = key.GetSigParameters().GetM();
+		int m = key.SigParameters.M;
 		if ((long)cacheCount * m > dIn.Available()) {
 			throw new System.IO.IOException("tree cache length exceeded " + dIn.Available());
 		}
@@ -412,8 +415,8 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 * still caught, by its cached parent. The check is (cacheCount - 1) / 2 hashes, independent of h.
 	 */
 	private static void ValidateTreeCache(LmsPrivateKeyParameters key, byte[][] cachedT, int cacheCount) {
-		int twoToH = 1 << key.GetSigParameters().GetH();
-		IDigest H = LmsEngine.CreateDigest(key.GetSigParameters());
+		int twoToH = 1 << key.SigParameters.H;
+		IDigest H = LmsEngine.CreateDigest(key.SigParameters);
 		for (int r = 1; r < twoToH && 2 * r + 1 <= cacheCount; r++) {
 			byte[] node = LmsEngine.ComputeNode(H, key.I, r, cachedT[2 * r], cachedT[2 * r + 1]);
 			if (!Arrays.AreEqual(node, cachedT[r])) {
@@ -429,13 +432,14 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 *
 	 * @return { I of the child tree, master seed of the child tree }.
 	 */
-	internal virtual byte[][] DeriveChildKey() {
+	internal virtual System.Tuple<byte[], byte[]> DeriveChildKey() {
 		lock (this) {
 			CheckUsable();
 			if (q >= maxQ) {
 				throw new ExhaustedPrivateKeyException("ots private key exhausted");
 			}
-			return LmsEngine.DeriveChildKey(lmsParameters.GetLMOTSParam(), I, masterSecret, q);
+			byte[][] child = LmsEngine.DeriveChildKey(lmsParameters.GetLMOTSParam(), I, masterSecret, q);
+			return System.Tuple.Create(child[0], child[1]);
 		}
 	}
 
@@ -446,7 +450,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 *
 	 * @return { I of the child tree, master seed of the child tree }.
 	 */
-	internal virtual byte[][] DeriveChildKey(int q) {
+	internal virtual System.Tuple<byte[], byte[]> DeriveChildKey(int q) {
 		// maxQ rather than 2^h: the two coincide for a whole key, but a leaf beyond a shard's usage limit
 		// belongs to some other holder's range, and deriving its child is a misconfiguration to refuse.
 		if (q < 0 || q >= maxQ) {
@@ -454,7 +458,8 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 		lock (this) {
 			CheckUsable();
-			return LmsEngine.DeriveChildKey(lmsParameters.GetLMOTSParam(), I, masterSecret, q);
+			byte[][] child = LmsEngine.DeriveChildKey(lmsParameters.GetLMOTSParam(), I, masterSecret, q);
+			return System.Tuple.Create(child[0], child[1]);
 		}
 	}
 
@@ -488,7 +493,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	public virtual LmsContext GenerateLMSContext() {
+	public virtual LmsContext GenerateLmsContext() {
 		int q;
 		byte[][] path;
 		//
@@ -504,7 +509,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 			q = this.q++;
 			path = AdvanceRetainedPath(q);
 		}
-		return LmsEngine.GenerateSignContext(GetSigParameters(), GetOtsParameters(), I, q, masterSecret, path);
+		return LmsEngine.GenerateSignContext(SigParameters, OtsParameters, I, q, masterSecret, path);
 	}
 
 	public virtual byte[] GenerateSignature(LmsContext context) {
@@ -541,16 +546,22 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	public virtual LmsParameters GetLMSParameters() {
-		return lmsParameters;
+	public virtual global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters LmsParameters {
+		get {
+			return lmsParameters;
+		}
 	}
 
-	public virtual LMSigParameters GetSigParameters() {
-		return lmsParameters.GetLMSigParam();
+	public virtual LMSigParameters SigParameters {
+		get {
+			return lmsParameters.GetLMSigParam();
+		}
 	}
 
-	public virtual LMOtsParameters GetOtsParameters() {
-		return lmsParameters.GetLMOTSParam();
+	public virtual LMOtsParameters OtsParameters {
+		get {
+			return lmsParameters.GetLMOTSParam();
+		}
 	}
 
 	public virtual byte[] GetI() {
@@ -618,13 +629,15 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	public virtual int GetIndexLimit() {
-		return maxQ;
+	public virtual int IndexLimit {
+		get {
+			return maxQ;
+		}
 	}
 
 	// TODO Only needs 'int'
 	public virtual long GetUsagesRemaining() {
-		return GetIndexLimit() - GetIndex();
+		return IndexLimit - GetIndex();
 	}
 
 	/*
@@ -674,7 +687,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				return;
 			}
 			// Not an exhausted key, whose q is one past the last leaf and names no path
-			if (q < (1 << lmsParameters.GetLMSigParam().GetH())) {
+			if (q < (1 << lmsParameters.GetLMSigParam().H)) {
 				AdvanceRetainedPath(q);
 			}
 		}
@@ -711,7 +724,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 * last one-time key signed with, and retain the result in its place. Called under the key's lock.
 	 */
 	private byte[][] AdvanceRetainedPath(int q) {
-		int h = lmsParameters.GetLMSigParam().GetH();
+		int h = lmsParameters.GetLMSigParam().H;
 		int r = (1 << h) + q;
 		byte[][] path = new byte[h][];
 		byte[][] anc = new byte[h][];
@@ -773,9 +786,9 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	}
 
 	private byte[] CalcT(int r) {
-		LMSigParameters sigParameters = GetSigParameters();
+		LMSigParameters sigParameters = SigParameters;
 		IDigest tDigest = LmsEngine.CreateDigest(sigParameters);
-		int h = sigParameters.GetH();
+		int h = sigParameters.H;
 		int twoToh = 1 << h;
 		// r is a base 1 index.
 		if (r >= twoToh) {
@@ -784,7 +797,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 			// However it will cost memory to have them stick around.
 			//
 			CheckUsable();
-			return LmsEngine.ComputeLeaf(tDigest, GetOtsParameters(), I, r, r - twoToh, masterSecret);
+			return LmsEngine.ComputeLeaf(tDigest, OtsParameters, I, r, r - twoToh, masterSecret);
 		}
 		byte[] t2r = FindT(2 * r);
 		byte[] t2rPlus1 = FindT((2 * r + 1));

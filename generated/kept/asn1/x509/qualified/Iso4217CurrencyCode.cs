@@ -4,9 +4,6 @@ namespace Org.BouncyCastle.Asn1.X509.Qualified
 {
     partial class Iso4217CurrencyCode
     {
-        internal const int AlphabeticMaxSize = 3;
-        internal const int NumericMinSize = 1;
-        internal const int NumericMaxSize = 999;
 
         /// <summary>Return an <see cref="Iso4217CurrencyCode"/> from a tagged object.</summary>
         /// <param name="taggedObject">The tagged object.</param>

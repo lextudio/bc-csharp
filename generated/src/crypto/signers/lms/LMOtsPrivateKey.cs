@@ -1,14 +1,12 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
-using LMOtsParameters = Org.BouncyCastle.Crypto.Parameters.LMOtsParameters;
-using LMSigParameters = Org.BouncyCastle.Crypto.Parameters.LMSigParameters;
 
-internal partial class LMOtsPrivateKey {
+public partial class LMOtsPrivateKey {
 	private readonly LMOtsParameters parameter;
 
-	private readonly byte[] I;
+	private readonly byte[] I_;
 
 	private readonly int q;
 
@@ -16,45 +14,49 @@ internal partial class LMOtsPrivateKey {
 
 	internal LMOtsPrivateKey(LMOtsParameters parameter, byte[] i, int q, byte[] masterSecret) {
 		this.parameter = parameter;
-		I = i;
+		I_ = i;
 		this.q = q;
 		this.masterSecret = masterSecret;
 	}
 
-	internal virtual LmsContext GetSignatureContext(LMSigParameters sigParams, byte[][] path) {
-		byte[] C = new byte[parameter.GetN()];
+	public virtual LmsContext GetSignatureContext(LMSigParameters sigParams, byte[][] path) {
+		byte[] C = new byte[parameter.N];
 		SeedDerive derive = GetDerivationFunction();
-		derive.SetJ(LM_Ots.SEED_RANDOMISER_INDEX);
+		derive.SetJ(LMOts.SEED_RANDOMISER_INDEX);
 		// This value from reference impl.
 		derive.DeriveSeed(C, false);
 		IDigest ctx = DigestUtil.GetDigest(parameter);
-		LmsUtils.ByteArray(this.GetI(), ctx);
-		LmsUtils.U32str(this.GetQ(), ctx);
-		LmsUtils.U16str(LM_Ots.D_MESG, ctx);
-		LmsUtils.ByteArray(C, ctx);
+		LmsUtilities.ByteArray(this.I, ctx);
+		LmsUtilities.U32Str(this.Q, ctx);
+		LmsUtilities.U16Str(LMOts.D_MESG, ctx);
+		LmsUtilities.ByteArray(C, ctx);
 		return new LmsContext(this, sigParams, ctx, C, path);
 	}
 
 	internal virtual SeedDerive GetDerivationFunction() {
-		SeedDerive derive = new SeedDerive(I, masterSecret, DigestUtil.GetDigest(parameter));
+		SeedDerive derive = new SeedDerive(I_, masterSecret, DigestUtil.GetDigest(parameter));
 		derive.SetQ(q);
 		return derive;
 	}
 
 	internal virtual LMOtsPublicKey GeneratePublicKey() {
-		byte[] K = LM_Ots.Lms_ots_generatePublicKey(parameter, I, q, masterSecret);
-		return new LMOtsPublicKey(parameter, I, q, K);
+		byte[] K = LMOts.LmsOtsGeneratePublicKey(parameter, I_, q, masterSecret);
+		return new LMOtsPublicKey(parameter, I_, q, K);
 	}
 
 	internal virtual LMOtsParameters GetParameter() {
 		return parameter;
 	}
 
-	internal virtual byte[] GetI() {
-		return I;
+	public virtual byte[] I {
+		get {
+			return I_;
+		}
 	}
 
-	internal virtual int GetQ() {
-		return q;
+	public virtual int Q {
+		get {
+			return q;
+		}
 	}
 }

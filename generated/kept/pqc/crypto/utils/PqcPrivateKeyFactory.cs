@@ -174,7 +174,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                 var ntruParameters = PqcUtilities.NtruParamsLookup(algOid);
                 if (ntruParameters != null)
                 {
-                    int expectedLength = ntruParameters.PrivateKeyLength;
+                    int expectedLength = ntruParameters.GetPrivateKeyLength();
 
                     var privateKey = keyInfo.PrivateKey;
                     int length = privateKey.GetOctetsLength();

@@ -47,10 +47,5 @@ namespace Org.BouncyCastle.Crypto.Prng
         {
             digest.BlockUpdate(inSeed);
         }
-
-        private void DigestDoFinal(Span<byte> result)
-        {
-            digest.DoFinal(result);
-        }
     }
 }

@@ -11,16 +11,6 @@ namespace Org.BouncyCastle.Crypto.Digests
 : IDigest
     {
 
-        private static byte[][] MakeC()
-        {
-            byte[][] c = new byte[4][];
-            for (int i = 0; i < 4; ++i)
-            {
-                c[i] = new byte[32];
-            }
-            return c;
-        }
-
         /// <inheritdoc/>
         public void BlockUpdate(ReadOnlySpan<byte> input)
         {

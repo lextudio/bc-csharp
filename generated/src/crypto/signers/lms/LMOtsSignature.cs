@@ -1,20 +1,19 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
-using LMOtsParameters = Org.BouncyCastle.Crypto.Parameters.LMOtsParameters;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-internal partial class LMOtsSignature : IEncodable {
+public partial class LMOtsSignature : IEncodable {
 	private readonly LMOtsParameters type;
 
-	private readonly byte[] C;
+	private readonly byte[] C_;
 
 	private readonly byte[] y;
 
 	public LMOtsSignature(LMOtsParameters type, byte[] c, byte[] y) {
 		this.type = type;
-		C = c;
+		C_ = c;
 		this.y = y;
 	}
 
@@ -22,15 +21,18 @@ internal partial class LMOtsSignature : IEncodable {
 		if (src is LMOtsSignature) {
 			return (LMOtsSignature)src;
 		}
+		else if (src is System.IO.Stream and not InputStream) {
+			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)));
+		}
 		else if (src is DataInputStream) {
 			int typeCode = ((DataInputStream)src).ReadInt();
 			LMOtsParameters type = LMOtsParameters.GetParametersForType(typeCode);
 			if (type == null) {
 				throw new System.IO.IOException("unknown LM-OTS type code: " + typeCode);
 			}
-			byte[] C = new byte[type.GetN()];
+			byte[] C = new byte[type.N];
 			((DataInputStream)src).ReadFully(C);
-			byte[] sig = new byte[type.GetP() * type.GetN()];
+			byte[] sig = new byte[type.P * type.N];
 			((DataInputStream)src).ReadFully(sig);
 			return new LMOtsSignature(type, C, sig);
 		}
@@ -56,12 +58,16 @@ internal partial class LMOtsSignature : IEncodable {
 		return type;
 	}
 
-	public virtual byte[] GetC() {
-		return C;
+	public virtual byte[] C {
+		get {
+			return C_;
+		}
 	}
 
-	public virtual byte[] GetY() {
-		return y;
+	public virtual byte[] Y {
+		get {
+			return y;
+		}
 	}
 
 	public override bool Equals(object o) {
@@ -75,7 +81,7 @@ internal partial class LMOtsSignature : IEncodable {
 		if (type != null ? !type.Equals(that.type) : that.type != null) {
 			return false;
 		}
-		if (!Arrays.Equals(C, that.C)) {
+		if (!Arrays.Equals(C_, that.C_)) {
 			return false;
 		}
 		return Arrays.Equals(y, that.y);
@@ -83,12 +89,12 @@ internal partial class LMOtsSignature : IEncodable {
 
 	public override int GetHashCode() {
 		int result = type != null ? type.GetHashCode() : 0;
-		result = 31 * result + Arrays.HashCode(C);
+		result = 31 * result + Arrays.HashCode(C_);
 		result = 31 * result + Arrays.HashCode(y);
 		return result;
 	}
 
 	public virtual byte[] GetEncoded() {
-		return Composer.Compose().U32str(type.GetType()).Bytes(C).Bytes(y).Build();
+		return Composer.Compose().U32Str(type.GetType()).Bytes(C_).Bytes(y).Build();
 	}
 }

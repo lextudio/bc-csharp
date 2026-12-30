@@ -42,16 +42,6 @@ namespace Org.BouncyCastle.Security
             }
         }
 
-        internal static byte[] Decapsulate(IKemDecapsulator kemDecapsulator, byte[] encBuf, int encOff, int encLen)
-        {
-            if (kemDecapsulator == null)
-                throw new ArgumentNullException(nameof(kemDecapsulator));
-
-            byte[] sec = new byte[kemDecapsulator.SecretLength];
-            kemDecapsulator.Decapsulate(encBuf, encOff, encLen, sec, 0, sec.Length);
-            return sec;
-        }
-
         internal static Tuple<byte[], byte[]> Encapsulate(IKemEncapsulator kemEncapsulator)
         {
             if (kemEncapsulator == null)

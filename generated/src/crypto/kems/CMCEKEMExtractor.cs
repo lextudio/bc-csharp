@@ -8,12 +8,12 @@ using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecret
 /*
  * @deprecated Now believed unsafe to use - will be removed in a future release.
  */
-public partial class CmcekemExtractor : IEncapsulatedSecretExtractor {
+public partial class CmceKemExtractor : IEncapsulatedSecretExtractor {
 	private readonly CmcePrivateKeyParameters key;
 
 	private readonly CmceEngine engine;
 
-	public CmcekemExtractor(CmcePrivateKeyParameters privParams) {
+	public CmceKemExtractor(CmcePrivateKeyParameters privParams) {
 		if (privParams == null) {
 			throw new System.ArgumentNullException(null, "'privParams' cannot be null");
 		}

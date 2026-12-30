@@ -20,16 +20,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
         /// <summary>ML-KEM-1024 (NIST Category 5, <c>k = 4</c>).</summary>
         public static readonly MLKemParameterSet ml_kem_1024 = new MLKemParameterSet("ML-KEM-1024", 4);
 
-        private static readonly Dictionary<string, MLKemParameterSet> ByName =
-            new Dictionary<string, MLKemParameterSet>()
-        {
-            { ml_kem_512.Name, ml_kem_512 },
-            { ml_kem_768.Name, ml_kem_768 },
-            { ml_kem_1024.Name, ml_kem_1024 },
-        };
-
-        internal static MLKemParameterSet FromName(string name) => CollectionUtilities.GetValueOrNull(ByName, name);
-
         private readonly string m_name;
         
 
@@ -40,7 +30,7 @@ namespace Org.BouncyCastle.Crypto.Parameters
         }
 
         /// <summary>Length in bytes of an ML-KEM encapsulation (ciphertext) for this parameter set.</summary>
-        public int EncapsulationLength => Engine.GetCipherTextBytes();
+        public int EncapsulationLength => Engine.CipherTextBytes;
 
         internal MLKemEngine Engine => MLKemEngine.GetInstance(MLKemParameters.ByName[m_name]);
 

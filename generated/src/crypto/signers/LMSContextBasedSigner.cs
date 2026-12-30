@@ -1,10 +1,9 @@
-namespace Org.BouncyCastle.Crypto.Signers;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
-using LmsContext = Org.BouncyCastle.Crypto.Signers.Lms.LmsContext;
 
 public partial interface ILmsContextBasedSigner {
-	LmsContext GenerateLMSContext();
+	LmsContext GenerateLmsContext();
 
 	byte[] GenerateSignature(LmsContext context);
 

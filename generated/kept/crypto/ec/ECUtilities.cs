@@ -8,9 +8,6 @@ namespace Org.BouncyCastle.Crypto.EC
         internal static X9ECParameters FindECCurveByName(string name) =>
             CustomNamedCurves.GetByName(name) ?? ECNamedCurveTable.GetByName(name);
 
-        internal static X9ECParametersHolder FindECCurveByNameLazy(string name) =>
-            CustomNamedCurves.GetByNameLazy(name) ?? ECNamedCurveTable.GetByNameLazy(name);
-
         internal static X9ECParameters FindECCurveByOid(DerObjectIdentifier oid) =>
             CustomNamedCurves.GetByOid(oid) ?? ECNamedCurveTable.GetByOid(oid);
 

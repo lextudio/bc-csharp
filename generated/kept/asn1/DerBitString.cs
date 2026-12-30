@@ -10,8 +10,6 @@ namespace Org.BouncyCastle.Asn1
     partial class DerBitString
     {
 
-        internal static readonly byte[] EmptyOctetsContents = new byte[]{ 0x00 };
-
         private static readonly char[] table =
         {
             '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'
@@ -59,12 +57,6 @@ namespace Org.BouncyCastle.Asn1
         public DerBitString(IAsn1Convertible obj)
             : this(obj.ToAsn1Object())
         {
-        }
-
-        internal ReadOnlyMemory<byte> GetOctetsMemory()
-        {
-            CheckOctetAligned();
-            return contents.AsMemory(1);
         }
 
         internal ReadOnlySpan<byte> GetOctetsSpan()

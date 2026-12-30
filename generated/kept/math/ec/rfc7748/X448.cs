@@ -163,26 +163,5 @@ namespace Org.BouncyCastle.Math.EC.Rfc7748
             F.Normalize(x2);
             F.Encode(x2, r);
         }
-        partial class Elligator2
-        {
-
-            private static void ConvertToU(uint[] u, uint[] y)
-            {
-                /*
-                 * RFC 9380 defines the Elligator 2 map to edwards448 as the map to this curve followed by a
-                 * 4-isogeny (RFC 7748 4.2). The 4-isogeny in the other direction, (x, y) -> u = (y / x)^2 as for
-                 * ScalarMultBase, is its dual: applying one after the other multiplies by 4, i.e. by the cofactor.
-                 * So we take the edwards448 map (or sum of maps) BEFORE its multiplication by the cofactor (as
-                 * projective x and y, with x held in u on entry), and the dual isogeny then gives the result in
-                 * the prime-order subgroup of this curve. For the neutral element x is zero, as is its "inverse",
-                 * giving u = 0.
-                 */
-                F.Inv(u, u);
-                F.Mul(u, y, u);
-                F.Sqr(u, u);
-
-                F.Normalize(u);
-            }
-        }
     }
 }

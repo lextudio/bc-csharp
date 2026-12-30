@@ -30,9 +30,5 @@ namespace Org.BouncyCastle.Crmf
 
         /// <summary>Gets the algorithm the encrypted value is intended for, or null if not specified.</summary>
         public virtual AlgorithmIdentifier IntendedAlg => m_value.IntendedAlg;
-
-        // TODO[crmf]
-
-        private byte[] UnpadData(byte[] data) => m_padder?.GetUnpaddedData(data) ?? data;
     }
 }

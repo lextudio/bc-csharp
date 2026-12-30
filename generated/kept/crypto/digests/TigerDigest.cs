@@ -8,7 +8,6 @@ namespace Org.BouncyCastle.Crypto.Digests
     partial class TigerDigest
 : IDigest
     {
-        private const int MyByteLength = 64;
 
         private const int    DigestLength = 24;
 

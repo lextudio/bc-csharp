@@ -14,25 +14,6 @@ namespace Org.BouncyCastle.Utilities
         }
 
         /// <summary>
-        /// Publish <paramref name="candidateValue"/> into <paramref name="value"/> if nothing is there yet, and return
-        /// whichever ends up published.
-        /// </summary>
-        /// <remarks>
-        /// For a value computed before it is known whether another thread got there first: the first to publish
-        /// wins and every caller adopts that one instance, so a value shared by reference is shared from a single
-        /// copy. <see cref="EnsureSingletonInitialized{TValue, TArg}"/> is the form for a value not yet computed.
-        /// </remarks>
-        internal static TValue EnsureSingletonInitialized<TValue>(ref TValue value, TValue candidateValue)
-            where TValue : class
-        {
-            TValue currentValue = Volatile.Read(ref value);
-            if (null != currentValue)
-                return currentValue;
-
-            return Interlocked.CompareExchange(ref value, candidateValue, null) ?? candidateValue;
-        }
-
-        /// <summary>
         /// Return the value in <paramref name="value"/>, computing and publishing it with
         /// <paramref name="initialize"/> if nothing is there yet.
         /// </summary>

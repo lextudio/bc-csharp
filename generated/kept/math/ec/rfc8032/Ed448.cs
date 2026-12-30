@@ -23,26 +23,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc8032
 
         private const int XofSize = ScalarBytes * 2;
 
-        // "SigEd448"
-        private static readonly byte[] Dom4Prefix = { 0x53, 0x69, 0x67, 0x45, 0x64, 0x34, 0x34, 0x38 };
-
-        //private const int WnafWidth = 6;
-        private const int WnafWidth225 = 5;
-        private const int WnafWidthBase = 7;
-
-        // ScalarMultBase supports varying blocks, teeth, spacing so long as their product is in range [449, 479]
-        private const int PrecompBlocks = 5;
-        private const int PrecompTeeth = 5;
-        private const int PrecompSpacing = 18;
-        private const int PrecompRange = PrecompBlocks * PrecompTeeth * PrecompSpacing; // 448 < range < 480
-        private const int PrecompPoints = 1 << (PrecompTeeth - 1);
-        private const int PrecompMask = PrecompPoints - 1;
-
-        private static readonly Lock PrecompLock = new();
-        private static PointAffine[] PrecompBaseWnaf = null;
-        private static PointAffine[] PrecompBase225Wnaf = null;
-        private static uint[] PrecompBaseComb = null;
-
         private static void CalculateS(ReadOnlySpan<byte> r, ReadOnlySpan<byte> k, ReadOnlySpan<byte> s, Span<byte> S)
         {
             // NOTE: Overallocate 't' to support LittleEndian optimization below
@@ -62,22 +42,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc8032
                 Codec.Encode32(t, result);
                 Scalar448.Reduce912(result, S);
             }
-        }
-
-        private static bool CheckPointVar(ReadOnlySpan<byte> p)
-        {
-            if ((p[PointBytes - 1] & 0x7F) != 0x00)
-                return false;
-            if (Codec.Decode32(p[52..]) < P[13])
-                return true;
-
-            int last = p[28] == 0xFF ? 7 : 0;
-            for (int i = CoordUints - 2; i >= last; --i)
-            {
-                if (Codec.Decode32(p[(i * 4)..]) < P[i])
-                    return true;
-            }
-            return false;
         }
 
         private static void ExpandPrivateKey(IXof d, ReadOnlySpan<byte> sk, Span<byte> h)
@@ -134,12 +98,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc8032
             ExpandPrivateKey(CreateXof(), sk, h);
 
             return GeneratePublicPoint(h);
-        }
-
-        private static uint GetWindow4(ReadOnlySpan<uint> x, int n)
-        {
-            int w = (int)((uint)n >> 3), b = (n & 7) << 2;
-            return (x[w] >> b) & 15U;
         }
 
         private static void ImplSign(IXof d, Span<byte> h, ReadOnlySpan<byte> s, ReadOnlySpan<byte> pk, byte[] ctx,
@@ -481,11 +439,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc8032
                 throw new ArgumentException(nameof(ph));
 
             return ImplVerify(sig, publicPoint, ctx, phflag: 0x01, m);
-        }
-        partial class Elligator2
-        {
-
-            private const int FieldBytes = 56;
         }
     }
 }

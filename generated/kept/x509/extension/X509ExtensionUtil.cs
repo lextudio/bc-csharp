@@ -172,13 +172,5 @@ namespace Org.BouncyCastle.X509.Extension
             Asn1OctetString extensionValue = extensions?.GetExtensionValue(oid);
             return extensionValue == null ? null : constructor(extensionValue.GetOctets());
         }
-
-        internal static TExtension GetExtension<TExtension>(this Extensions extensions,
-            DerObjectIdentifier oid, Func<byte[], TExtension> constructor)
-            where TExtension : class
-        {
-            Asn1OctetString extensionValue = extensions?.GetExtensionValue(oid);
-            return extensionValue == null ? null : constructor(extensionValue.GetOctets());
-        }
     }
 }

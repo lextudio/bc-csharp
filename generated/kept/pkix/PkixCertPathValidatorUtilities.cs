@@ -25,12 +25,6 @@ namespace Org.BouncyCastle.Pkix
         internal static readonly string ANY_POLICY = "2.5.29.32.0";
         internal static readonly DerObjectIdentifier ANY_POLICY_OID = new DerObjectIdentifier(ANY_POLICY);
 
-        /// <summary>
-        /// key usage bits
-        /// </summary>
-        internal static readonly int KEY_CERT_SIGN = 5;
-        internal static readonly int CRL_SIGN = 6;
-
         //internal static readonly string[] crlReasons = new string[]
         //{
         //    "unspecified",

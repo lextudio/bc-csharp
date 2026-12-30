@@ -38,7 +38,7 @@ namespace Org.BouncyCastle.Crypto.Kems
         }
 
         /// <inheritdoc/>
-        public int EncapsulationLength => m_engine.GetCipherTextBytes();
+        public int EncapsulationLength => m_engine.CipherTextBytes;
 
         /// <inheritdoc/>
         public int SecretLength => MLKemEngine.SharedSecretBytes;

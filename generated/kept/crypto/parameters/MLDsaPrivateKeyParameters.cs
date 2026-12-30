@@ -16,26 +16,5 @@ namespace Org.BouncyCastle.Crypto.Parameters
         public static readonly Format DefaultFormat = Format.SeedOnly;
 
         internal byte[] Seed => seed;
-
-        private static Format CheckFormat(Format preferredFormat, byte[] seed)
-        {
-            switch (preferredFormat)
-            {
-            case Format.EncodingOnly:
-                break;
-            case Format.SeedAndEncoding:
-            case Format.SeedOnly:
-            {
-                if (seed == null)
-                    throw new InvalidOperationException("no seed available");
-
-                break;
-            }
-            default:
-                throw new ArgumentException("invalid format", nameof(preferredFormat));
-            }
-
-            return preferredFormat;
-        }
     }
 }

@@ -23,21 +23,5 @@ namespace Org.BouncyCastle.Crypto.Engines
                 n = (byte)(n + 1);
             }
         }
-
-        internal static void KsaRound(byte[] P, ref byte S, ReadOnlySpan<byte> input)
-        {
-            byte s = S;
-            int modulus = input.Length, offset = 0;
-            for (int m = 0; m < 768; m++)
-            {
-                byte pm = P[m & 0xFF];
-                s = P[(s + pm + input[offset]) & 0xFF];
-                int t = offset + 1 - modulus;
-                offset = t + (modulus & (t >> 31));
-                P[m & 0xFF] = P[s];
-                P[s] = pm;
-            }
-            S = s;
-        }
     }
 }

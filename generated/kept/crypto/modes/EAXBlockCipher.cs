@@ -8,7 +8,6 @@ namespace Org.BouncyCastle.Crypto.Modes
 {
     partial class EaxBlockCipher
     {
-        private enum Tag : byte { N, H, C };
 
         /// <inheritdoc/>
         public virtual void ProcessAadBytes(ReadOnlySpan<byte> input)

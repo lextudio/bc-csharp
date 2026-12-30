@@ -134,7 +134,7 @@ public partial class DerBoolean : Asn1Object {
 		@out.WriteEncodingDL(withTag, IBerTags.BOOLEAN, contents);
 	}
 
-	internal override bool Asn1Equals(Asn1Object other) {
+	public override bool Asn1Equals(Asn1Object other) {
 		if (!(other is DerBoolean)) {
 			return false;
 		}

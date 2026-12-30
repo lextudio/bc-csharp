@@ -1,13 +1,12 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
-using LmsPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.LmsPublicKeyParameters;
 using Objects = Org.BouncyCastle.Utilities.Objects;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-internal partial class HssSignature : IEncodable {
+public partial class HssSignature : IEncodable {
 	private readonly int lMinus1;
 
 	private readonly LmsSignedPubKey[] signedPubKey;
@@ -29,6 +28,9 @@ internal partial class HssSignature : IEncodable {
 	public static HssSignature GetInstance(object src, int L) {
 		if (src is HssSignature) {
 			return (HssSignature)src;
+		}
+		else if (src is System.IO.Stream and not InputStream) {
+			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)), L);
 		}
 		else if (src is DataInputStream) {
 			int lminus = ((DataInputStream)src).ReadInt();
@@ -66,16 +68,20 @@ internal partial class HssSignature : IEncodable {
 		throw new System.ArgumentException("cannot parse " + src);
 	}
 
-	public virtual int GetlMinus1() {
-		return lMinus1;
+	public virtual int LMinus1 {
+		get {
+			return lMinus1;
+		}
 	}
 
 	public virtual LmsSignedPubKey[] GetSignedPubKey() {
 		return signedPubKey;
 	}
 
-	public virtual LmsSignature GetSignature() {
-		return signature;
+	public virtual LmsSignature Signature {
+		get {
+			return signature;
+		}
 	}
 
 	public override bool Equals(object o) {
@@ -98,7 +104,7 @@ internal partial class HssSignature : IEncodable {
 
 	public virtual byte[] GetEncoded() {
 		Composer composer = Composer.Compose();
-		composer.U32str(lMinus1);
+		composer.U32Str(lMinus1);
 		if (signedPubKey != null) {
 			foreach (LmsSignedPubKey sigPub in signedPubKey) {
 				composer.Bytes(sigPub);

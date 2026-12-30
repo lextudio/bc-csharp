@@ -8,13 +8,5 @@ namespace Org.BouncyCastle.Asn1
 
         /// <summary>Gets the limit.</summary>
         public int Limit => _limit;
-
-        private void DisableParentEofDetect()
-        {
-            if (_in is IndefiniteLengthInputStream indef)
-            {
-                indef.SetEofOn00(false);
-            }
-        }
     }
 }

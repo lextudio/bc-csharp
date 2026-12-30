@@ -293,48 +293,6 @@ namespace Org.BouncyCastle.Tls
         }
 
         /// <exception cref="IOException"/>
-        internal static IList<SupplementalDataEntry> ReadSupplementalDataMessage(MemoryStream input)
-        {
-            byte[] supp_data = TlsUtilities.ReadOpaque24(input, 1);
-
-            AssertEmpty(input);
-
-            MemoryStream buf = new MemoryStream(supp_data, false);
-
-            var supplementalData = new List<SupplementalDataEntry>();
-
-            while (buf.Position < buf.Length)
-            {
-                int supp_data_type = TlsUtilities.ReadUint16(buf);
-                byte[] data = TlsUtilities.ReadOpaque16(buf);
-
-                supplementalData.Add(new SupplementalDataEntry(supp_data_type, data));
-            }
-
-            return supplementalData;
-        }
-
-        /// <exception cref="IOException"/>
-        internal static void WriteExtensions(Stream output, IDictionary<int, byte[]> extensions)
-        {
-            WriteExtensions(output, extensions, 0);
-        }
-
-        /// <exception cref="IOException"/>
-        internal static void WriteExtensions(Stream output, IDictionary<int, byte[]> extensions, int bindersSize)
-        {
-            if (null == extensions || extensions.Count < 1)
-                return;
-
-            byte[] extBytes = WriteExtensionsData(extensions, bindersSize);
-
-            int lengthWithBinders = extBytes.Length + bindersSize;
-            TlsUtilities.CheckUint16(lengthWithBinders);
-            TlsUtilities.WriteUint16(lengthWithBinders, output);
-            output.Write(extBytes, 0, extBytes.Length);
-        }
-
-        /// <exception cref="IOException"/>
         internal static byte[] WriteExtensionsData(IDictionary<int, byte[]> extensions)
         {
             return WriteExtensionsData(extensions, 0);
@@ -346,12 +304,6 @@ namespace Org.BouncyCastle.Tls
             MemoryStream buf = new MemoryStream();
             WriteExtensionsData(extensions, buf, bindersSize);
             return buf.ToArray();
-        }
-
-        /// <exception cref="IOException"/>
-        internal static void WriteExtensionsData(IDictionary<int, byte[]> extensions, MemoryStream buf)
-        {
-            WriteExtensionsData(extensions, buf, 0);
         }
 
         /// <exception cref="IOException"/>
@@ -403,24 +355,6 @@ namespace Org.BouncyCastle.Tls
                     TlsUtilities.WriteOpaque16(extension_data, output);
                 }
             }
-        }
-
-        /// <exception cref="IOException"/>
-        internal static void WriteSupplementalData(Stream output, IList<SupplementalDataEntry> supplementalData)
-        {
-            MemoryStream buf = new MemoryStream();
-
-            foreach (SupplementalDataEntry entry in supplementalData)
-            {
-                int supp_data_type = entry.DataType;
-                TlsUtilities.CheckUint16(supp_data_type);
-                TlsUtilities.WriteUint16(supp_data_type, buf);
-                TlsUtilities.WriteOpaque16(entry.Data, buf);
-            }
-
-            byte[] supp_data = buf.ToArray();
-
-            TlsUtilities.WriteOpaque24(supp_data, output);
         }
     }
 }

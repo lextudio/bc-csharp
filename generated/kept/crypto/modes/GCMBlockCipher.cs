@@ -16,35 +16,6 @@ namespace Org.BouncyCastle.Crypto.Modes
     partial class GcmBlockCipher
 : IAeadBlockCipher
     {
-        private static readonly Vector128<byte> ReverseBytesMask =
-            Vector128.Create((byte)15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
-
-        private static bool IsFourWaySupported => IsFourWaySupportedX86 || IsFourWaySupportedArm;
-
-        private static bool IsFourWaySupportedX86 =>
-            Org.BouncyCastle.Runtime.Intrinsics.X86.Pclmulqdq.IsEnabled &&
-            Org.BouncyCastle.Runtime.Intrinsics.X86.Ssse3.IsEnabled &&
-            Org.BouncyCastle.Runtime.Intrinsics.Vector.IsPacked;
-
-        private static bool IsFourWaySupportedArm =>
-            Org.BouncyCastle.Runtime.Intrinsics.Arm.Aes.IsEnabled &&
-            Org.BouncyCastle.Runtime.Intrinsics.Arm.AdvSimd.IsEnabled &&
-            Org.BouncyCastle.Runtime.Intrinsics.Vector.IsPackedLittleEndian;
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector128<byte> ReverseBytesArm(Vector128<byte> x)
-        {
-            var t = AdvSimd.ReverseElement8(x.AsUInt64()).AsByte();
-            return AdvSimd.ExtractVector128(t, t, 8);
-        }
-
-        internal static IGcmMultiplier CreateGcmMultiplier()
-        {
-            if (BasicGcmMultiplier.IsHardwareAccelerated)
-                return new BasicGcmMultiplier();
-
-            return new Tables4kGcmMultiplier();
-        }
 
         private const int BlockSize = 16;
 
@@ -130,32 +101,10 @@ namespace Org.BouncyCastle.Crypto.Modes
             return 0;
         }
 
-        private void gHASH(byte[] Y, byte[] b, int len)
-        {
-            for (int pos = 0; pos < len; pos += BlockSize)
-            {
-                int num = System.Math.Min(len - pos, BlockSize);
-                gHASHPartial(Y, b, pos, num);
-            }
-        }
-
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void gHASHBlock(byte[] Y, ReadOnlySpan<byte> b)
         {
             GcmUtilities.Xor(Y, b);
-            multiplier.MultiplyH(Y);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void gHASHPartial(byte[] Y, ReadOnlySpan<byte> b)
-        {
-            GcmUtilities.Xor(Y, b, b.Length);
-            multiplier.MultiplyH(Y);
-        }
-
-        private void gHASHPartial(byte[] Y, byte[] b, int off, int len)
-        {
-            GcmUtilities.Xor(Y, b, off, len);
             multiplier.MultiplyH(Y);
         }
     }

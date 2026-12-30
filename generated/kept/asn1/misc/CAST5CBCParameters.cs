@@ -23,11 +23,5 @@ namespace Org.BouncyCastle.Asn1.Misc
 
         /// <summary>Return the IV.</summary>
         public byte[] GetIV() => Arrays.Clone(iv.GetOctets());
-
-        private static bool IsDefaultIV(Asn1OctetString iv)
-        {
-            return iv.GetOctetsLength() == 8
-                && Arrays.AreAllZeroes(iv.GetOctets(), 0, 8);
-        }
     }
 }

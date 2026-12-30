@@ -1,8 +1,8 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 
-internal partial class LmsException : System.Exception {
+public partial class LmsException : System.Exception {
 	public LmsException() {
 	}
 

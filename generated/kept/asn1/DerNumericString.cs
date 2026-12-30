@@ -120,32 +120,6 @@ namespace Org.BouncyCastle.Asn1
             return true;
         }
 
-        internal static bool IsNumericString(byte[] contents)
-        {
-            for (int i = 0; i < contents.Length; ++i)
-            {
-                switch (contents[i])
-                {
-                case 0x20:
-                case 0x30:
-                case 0x31:
-                case 0x32:
-                case 0x33:
-                case 0x34:
-                case 0x35:
-                case 0x36:
-                case 0x37:
-                case 0x38:
-                case 0x39:
-                    break;
-                default:
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
         internal static DerNumericString CreatePrimitive(byte[] contents)
         {
             // TODO Validation - sort out exception types

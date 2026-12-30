@@ -94,8 +94,6 @@ namespace Org.BouncyCastle.Cms
             return e.GetEnumerator();
         }
 
-        internal List<RecipientInformation> RecipientsInternal => m_all;
-
         private IEnumerable<RecipientInformation> MatchingRecipients(RecipientID selector) =>
             CollectionUtilities.Where(m_all, recipient => selector.Equals(recipient.RecipientID));
 

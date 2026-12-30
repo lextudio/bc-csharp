@@ -10,7 +10,6 @@ namespace Org.BouncyCastle.Crypto.Macs
 {
     partial class Poly1305
     {
-        private const int BlockSize = 16;
 
         /// <summary>
         /// Initialises the raw Poly1305 MAC (no underlying cipher) with a 256 bit key, without

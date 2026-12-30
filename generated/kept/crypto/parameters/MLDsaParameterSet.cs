@@ -21,16 +21,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
         /// <summary>ML-DSA-87 (NIST Category 5, mode 5).</summary>
         public static readonly MLDsaParameterSet ml_dsa_87 = new MLDsaParameterSet("ML-DSA-87", 5);
 
-        private static readonly Dictionary<string, MLDsaParameterSet> ByName =
-            new Dictionary<string, MLDsaParameterSet>()
-        {
-            { ml_dsa_44.Name, ml_dsa_44 },
-            { ml_dsa_65.Name, ml_dsa_65 },
-            { ml_dsa_87.Name, ml_dsa_87 },
-        };
-
-        internal static MLDsaParameterSet FromName(string name) => CollectionUtilities.GetValueOrNull(ByName, name);
-
         private readonly string m_name;
         private readonly int m_mode;
 

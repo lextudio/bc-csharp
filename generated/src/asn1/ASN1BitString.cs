@@ -343,7 +343,7 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1Bi
 		return hc;
 	}
 
-	internal override bool Asn1Equals(Asn1Object other) {
+	public override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1BitString)) {
 			return false;
 		}

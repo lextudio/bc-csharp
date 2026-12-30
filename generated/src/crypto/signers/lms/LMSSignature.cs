@@ -1,8 +1,7 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
-using LMSigParameters = Org.BouncyCastle.Crypto.Parameters.LMSigParameters;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 /*
@@ -31,6 +30,9 @@ public partial class LmsSignature : IEncodable {
 		if (src is LmsSignature) {
 			return (LmsSignature)src;
 		}
+		else if (src is System.IO.Stream and not InputStream) {
+			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)));
+		}
 		else if (src is DataInputStream) {
 			int q = ((DataInputStream)src).ReadInt();
 			LMOtsSignature otsSignature = LMOtsSignature.GetInstance(src);
@@ -39,9 +41,9 @@ public partial class LmsSignature : IEncodable {
 			if (type == null) {
 				throw new System.IO.IOException("unknown LMS type code: " + typeCode);
 			}
-			byte[][] path = new byte[type.GetH()][];
+			byte[][] path = new byte[type.H][];
 			for (int h = 0; h < path.Length; h++) {
-				path[h] = new byte[type.GetM()];
+				path[h] = new byte[type.M];
 				((DataInputStream)src).ReadFully(path[h]);
 			}
 			return new LmsSignature(q, otsSignature, type, path);
@@ -98,22 +100,28 @@ public partial class LmsSignature : IEncodable {
 	}
 
 	public virtual byte[] GetEncoded() {
-		return Composer.Compose().U32str(q).Bytes(otsSignature.GetEncoded()).U32str(parameter.GetType()).Bytes(y).Build();
+		return Composer.Compose().U32Str(q).Bytes(otsSignature.GetEncoded()).U32Str(parameter.GetType()).Bytes(y).Build();
 	}
 
-	internal virtual int GetQ() {
-		return q;
+	public virtual int Q {
+		get {
+			return q;
+		}
 	}
 
-	internal virtual LMOtsSignature GetOtsSignature() {
-		return otsSignature;
+	public virtual LMOtsSignature OtsSignature {
+		get {
+			return otsSignature;
+		}
 	}
 
 	internal virtual LMSigParameters GetParameter() {
 		return parameter;
 	}
 
-	internal virtual byte[][] GetY() {
-		return y;
+	public virtual byte[][] Y {
+		get {
+			return y;
+		}
 	}
 }

@@ -180,77 +180,7 @@ namespace Org.BouncyCastle.Utilities
             return HaveSameContents(a, b);
         }
 
-        private static bool HaveSameContents(bool[] a, bool[] b)
-        {
-            int i = a.Length;
-            if (i != b.Length)
-                return false;
-            while (i != 0)
-            {
-                --i;
-                if (a[i] != b[i])
-                    return false;
-            }
-            return true;
-        }
-
-        private static bool HaveSameContents(char[] a, char[] b)
-        {
-            int i = a.Length;
-            if (i != b.Length)
-                return false;
-            while (i != 0)
-            {
-                --i;
-                if (a[i] != b[i])
-                    return false;
-            }
-            return true;
-        }
-
-        private static bool HaveSameContents(byte[] a, byte[] b)
-        {
-            int i = a.Length;
-            if (i != b.Length)
-                return false;
-            while (i != 0)
-            {
-                --i;
-                if (a[i] != b[i])
-                    return false;
-            }
-            return true;
-        }
-
-        private static bool HaveSameContents(int[] a, int[] b)
-        {
-            int i = a.Length;
-            if (i != b.Length)
-                return false;
-            while (i != 0)
-            {
-                --i;
-                if (a[i] != b[i])
-                    return false;
-            }
-            return true;
-        }
-
         private static bool HaveSameContents(uint[] a, uint[] b)
-        {
-            int i = a.Length;
-            if (i != b.Length)
-                return false;
-            while (i != 0)
-            {
-                --i;
-                if (a[i] != b[i])
-                    return false;
-            }
-            return true;
-        }
-
-        private static bool HaveSameContents(long[] a, long[] b)
         {
             int i = a.Length;
             if (i != b.Length)
@@ -614,15 +544,6 @@ namespace Org.BouncyCastle.Utilities
             return result;
         }
 
-        internal static void Reverse<T>(T[] input, T[] output)
-        {
-            int last = input.Length - 1;
-            for (int i = 0; i <= last; ++i)
-            {
-                output[i] = input[last - i];
-            }
-        }
-
         /// <summary>Reverse the order of the elements of an array in place.</summary>
         /// <param name="array">The array to reverse.</param>
         /// <returns>The same array, or null if <paramref name="array"/> is null.</returns>
@@ -811,18 +732,6 @@ namespace Org.BouncyCastle.Utilities
             InternalZeroMemory(buf);
         }
 
-        internal static void ZeroMemory(sbyte[] buf)
-        {
-            ValidateBuffer(buf);
-            InternalZeroMemory(buf);
-        }
-
-        internal static void ZeroMemory(int[] buf)
-        {
-            ValidateBuffer(buf);
-            InternalZeroMemory(buf);
-        }
-
         internal static void ZeroMemory(int[] buf, int off, int len)
         {
             ValidateSegment(buf, off, len);
@@ -835,25 +744,7 @@ namespace Org.BouncyCastle.Utilities
             InternalZeroMemory(buf);
         }
 
-        internal static void ZeroMemory(uint[] buf, int off, int len)
-        {
-            ValidateSegment(buf, off, len);
-            InternalZeroMemory(buf, off, len);
-        }
-
         internal static void ZeroMemory(ulong[] buf)
-        {
-            ValidateBuffer(buf);
-            InternalZeroMemory(buf);
-        }
-
-        internal static void ZeroMemory(ulong[] buf, int off, int len)
-        {
-            ValidateSegment(buf, off, len);
-            InternalZeroMemory(buf, off, len);
-        }
-
-        internal static void ZeroMemory(ushort[] buf)
         {
             ValidateBuffer(buf);
             InternalZeroMemory(buf);
@@ -943,25 +834,12 @@ namespace Org.BouncyCastle.Utilities
         internal static void InternalZeroMemory(char[] buf) =>
             CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(buf.AsSpan()));
 
-        internal static void InternalZeroMemory(sbyte[] buf) =>
-            CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(buf.AsSpan()));
-
-        internal static void InternalZeroMemory(ushort[] buf) =>
-            CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(buf.AsSpan()));
-
-        internal static void InternalZeroMemory(int[] buf) =>
-            CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(buf.AsSpan()));
-
         internal static void InternalZeroMemory(int[] buf, int off, int len) =>
             CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(buf.AsSpan(off, len)));
 
         internal static void InternalZeroMemory(uint[] buf) => ZeroMemory(buf.AsSpan());
 
-        internal static void InternalZeroMemory(uint[] buf, int off, int len) => ZeroMemory(buf.AsSpan(off, len));
-
         internal static void InternalZeroMemory(ulong[] buf) => ZeroMemory(buf.AsSpan());
-
-        internal static void InternalZeroMemory(ulong[] buf, int off, int len) => ZeroMemory(buf.AsSpan(off, len));
 
         /// <summary>Create a new array with an extra element added at the start of a span's contents.</summary>
         /// <param name="a">The span holding the existing elements.</param>

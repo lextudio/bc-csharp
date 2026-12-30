@@ -38,27 +38,10 @@ namespace Org.BouncyCastle.Utilities.Zlib {
 
     internal sealed class Tree{
         private const int MAX_BITS=15;
-        private const int BL_CODES=19;
-        private const int D_CODES=30;
         private const int LITERALS=256;
         private const int LENGTH_CODES=29;
         private const int L_CODES=(LITERALS+1+LENGTH_CODES);
         private const int HEAP_SIZE=(2*L_CODES+1);
-
-        // Bit length codes must not exceed MAX_BL_BITS bits
-        internal const int MAX_BL_BITS=7; 
-
-        // end of block literal code
-        internal const int END_BLOCK=256; 
-
-        // repeat previous bit length 3-6 times (2 bits of repeat count)
-        internal const int REP_3_6=16; 
-
-        // repeat a zero length 3-10 times  (3 bits of repeat count)
-        internal const int REPZ_3_10=17; 
-
-        // repeat a zero length 11-138 times  (7 bits of repeat count)
-        internal const int REPZ_11_138=18; 
 
         // extra bits for each length code
         internal static readonly int[] extra_lbits={
@@ -77,16 +60,6 @@ namespace Org.BouncyCastle.Utilities.Zlib {
 
         internal static readonly byte[] bl_order={
                                             16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
-
-
-        // The lengths of the bit length codes are sent in order of decreasing
-        // probability, to avoid transmitting the lengths for unused bit
-        // length codes.
-
-        internal const int Buf_size=8*2;
-
-        // see definition of array dist_code below
-        internal const int DIST_CODE_LEN=512;
 
         internal static readonly byte[] _dist_code = {
                                                 0,  1,  2,  3,  4,  4,  5,  5,  6,  6,  6,  6,  7,  7,  7,  7,  8,  8,  8,  8,

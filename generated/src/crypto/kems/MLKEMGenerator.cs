@@ -41,6 +41,6 @@ public partial class MLKemGenerator : IEncapsulatedSecretGenerator {
 		}
 		MLKemEngine engine = MLKemEngine.GetInstance(recipientKey.Parameters);
 		byte[][] kemEncrypt = engine.KemEncrypt(recipientKey, randBytes);
-		return new global::Org.BouncyCastle.Pqc.Crypto.Util.SecretWithEncapsulationImpl(kemEncrypt[0], kemEncrypt[1]);
+		return new global::Org.BouncyCastle.Pqc.Crypto.Utilities.SecretWithEncapsulationImpl(kemEncrypt[0], kemEncrypt[1]);
 	}
 }

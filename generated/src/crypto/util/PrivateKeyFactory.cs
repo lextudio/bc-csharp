@@ -431,7 +431,7 @@ public partial class PrivateKeyReader {
 	// FIPS 203 sec. 7.1: the decapsulation key is dk_PKE, ek, H(ek) and z, as MLKEMPrivateKeyParameters checks
 	private static int MlkemExpandedKeyLength(MLKemParameters @params) {
 		MLKemEngine eng = MLKemEngine.GetInstance(@params);
-		return eng.GetIndCpaSecretKeyBytes() + eng.GetIndCpaPublicKeyBytes() + 2 * MLKemEngine.SymBytes;
+		return eng.IndCpaSecretKeyBytes + eng.IndCpaPublicKeyBytes + 2 * MLKemEngine.SymBytes;
 	}
 
 	private static void CheckChoiceLength(byte[] value, int expectedLength, string algorithmName, string @field) {

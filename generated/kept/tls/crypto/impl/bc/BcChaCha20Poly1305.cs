@@ -23,24 +23,5 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl.BC
             KeyParameter cipherKey = new KeyParameter(key);
             cipher.Init(isEncrypting, new ParametersWithIV(cipherKey, Zeroes.AsSpan(0, 12)));
         }
-
-        private void InitMac()
-        {
-            Span<byte> firstBlock = stackalloc byte[64];
-            cipher.ProcessBytes(firstBlock, firstBlock);
-            mac.Init(firstBlock[..32]);
-            firstBlock.Fill(0x00);
-        }
-
-        private void UpdateMac(byte[] buf, int off, int len)
-        {
-            mac.BlockUpdate(buf, off, len);
-
-            int partial = len % 16;
-            if (partial != 0)
-            {
-                mac.BlockUpdate(Zeroes, 0, 16 - partial);
-            }
-        }
     }
 }

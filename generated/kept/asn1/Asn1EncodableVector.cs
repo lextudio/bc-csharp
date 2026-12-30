@@ -6,9 +6,6 @@ namespace Org.BouncyCastle.Asn1
     partial class Asn1EncodableVector
 : IReadOnlyCollection<Asn1Encodable>
     {
-        internal static readonly Asn1Encodable[] EmptyElements = Array.Empty<Asn1Encodable>();
-
-        private const int DefaultCapacity = 10;
 
         /// <summary>Create a vector holding the elements of a collection.</summary>
         /// <param name="c">The c.</param>
@@ -211,16 +208,6 @@ namespace Org.BouncyCastle.Asn1
                 Reallocate(minCapacity);
             }
             return minCapacity;
-        }
-
-        private static Asn1Encodable[] CopyElements(Asn1Encodable[] elements, int elementCount)
-        {
-            if (elementCount < 1)
-                return EmptyElements;
-
-            Asn1Encodable[] copy = new Asn1Encodable[elementCount];
-            Array.Copy(elements, 0, copy, 0, elementCount);
-            return copy;
         }
 
         private static IEnumerable<Asn1Encodable> EnumerateElements(Asn1Encodable[] elements, int elementCount)

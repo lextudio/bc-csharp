@@ -3,23 +3,23 @@ namespace Org.BouncyCastle.Asn1;
 using Sharpen;
 
 public abstract partial class Asn1Utilities {
-	internal static Asn1TaggedObject CheckContextTag(Asn1TaggedObject taggedObject, int tagNo) {
+	public static Asn1TaggedObject CheckContextTag(Asn1TaggedObject taggedObject, int tagNo) {
 		return CheckTag(taggedObject, IBerTags.CONTEXT_SPECIFIC, tagNo);
 	}
 
-	internal static Asn1TaggedObjectParser CheckContextTag(Asn1TaggedObjectParser taggedObjectParser, int tagNo) {
+	public static Asn1TaggedObjectParser CheckContextTag(Asn1TaggedObjectParser taggedObjectParser, int tagNo) {
 		return CheckTag(taggedObjectParser, IBerTags.CONTEXT_SPECIFIC, tagNo);
 	}
 
-	internal static Asn1TaggedObject CheckContextTagClass(Asn1TaggedObject taggedObject) {
+	public static Asn1TaggedObject CheckContextTagClass(Asn1TaggedObject taggedObject) {
 		return CheckTagClass(taggedObject, IBerTags.CONTEXT_SPECIFIC);
 	}
 
-	internal static Asn1TaggedObjectParser CheckContextTagClass(Asn1TaggedObjectParser taggedObjectParser) {
+	public static Asn1TaggedObjectParser CheckContextTagClass(Asn1TaggedObjectParser taggedObjectParser) {
 		return CheckTagClass(taggedObjectParser, IBerTags.CONTEXT_SPECIFIC);
 	}
 
-	internal static Asn1TaggedObject CheckTag(Asn1TaggedObject taggedObject, int tagClass, int tagNo) {
+	public static Asn1TaggedObject CheckTag(Asn1TaggedObject taggedObject, int tagClass, int tagNo) {
 		if (!taggedObject.HasTag(tagClass, tagNo)) {
 			string expected = GetTagText(tagClass, tagNo);
 			string found = GetTagText(taggedObject);
@@ -28,7 +28,7 @@ public abstract partial class Asn1Utilities {
 		return taggedObject;
 	}
 
-	internal static Asn1TaggedObjectParser CheckTag(Asn1TaggedObjectParser taggedObjectParser, int tagClass, int tagNo) {
+	public static Asn1TaggedObjectParser CheckTag(Asn1TaggedObjectParser taggedObjectParser, int tagClass, int tagNo) {
 		if (!taggedObjectParser.HasTag(tagClass, tagNo)) {
 			string expected = GetTagText(tagClass, tagNo);
 			string found = GetTagText(taggedObjectParser);
@@ -37,7 +37,7 @@ public abstract partial class Asn1Utilities {
 		return taggedObjectParser;
 	}
 
-	internal static Asn1TaggedObject CheckTagClass(Asn1TaggedObject taggedObject, int tagClass) {
+	public static Asn1TaggedObject CheckTagClass(Asn1TaggedObject taggedObject, int tagClass) {
 		if (!taggedObject.HasTagClass(tagClass)) {
 			string expected = GetTagClassText(tagClass);
 			string found = GetTagClassText(taggedObject);
@@ -46,7 +46,7 @@ public abstract partial class Asn1Utilities {
 		return taggedObject;
 	}
 
-	internal static Asn1TaggedObjectParser CheckTagClass(Asn1TaggedObjectParser taggedObjectParser, int tagClass) {
+	public static Asn1TaggedObjectParser CheckTagClass(Asn1TaggedObjectParser taggedObjectParser, int tagClass) {
 		if (!taggedObjectParser.HasTagClass(tagClass)) {
 			string expected = GetTagClassText(tagClass);
 			string found = GetTagClassText(taggedObjectParser);
@@ -80,7 +80,7 @@ public abstract partial class Asn1Utilities {
 	/*
 	 * Tag text methods
 	 */
-	internal static string GetTagClassText(Asn1Tag tag) {
+	public static string GetTagClassText(Asn1Tag tag) {
 		return GetTagClassText(tag.TagClass);
 	}
 
@@ -105,7 +105,7 @@ public abstract partial class Asn1Utilities {
 		}
 	}
 
-	internal static string GetTagText(Asn1Tag tag) {
+	public static string GetTagText(Asn1Tag tag) {
 		return GetTagText(tag.TagClass, tag.GetTagNumber());
 	}
 

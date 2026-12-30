@@ -17,10 +17,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
             data.CopyTo(buf);
         }
 
-        internal ReadOnlySpan<byte> DataSpan => data;
-
-        internal ReadOnlyMemory<byte> DataMemory => data;
-
         /// <summary>
         /// Span-based overload of <see cref="GenerateSecret(X448PublicKeyParameters, byte[], int)"/>.
         /// </summary>

@@ -206,7 +206,7 @@ public abstract partial class Asn1OctetString : Asn1Object, Asn1OctetStringParse
 		return Arrays.HashCode(this.GetOctets());
 	}
 
-	internal override bool Asn1Equals(Asn1Object o) {
+	public override bool Asn1Equals(Asn1Object o) {
 		if (!(o is Asn1OctetString)) {
 			return false;
 		}

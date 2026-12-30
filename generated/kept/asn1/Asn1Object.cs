@@ -17,10 +17,5 @@ namespace Org.BouncyCastle.Asn1
                 return result;
             }
         }
-
-        internal bool CallAsn1Equals(Asn1Object obj)
-        {
-            return Asn1Equals(obj);
-        }
     }
 }

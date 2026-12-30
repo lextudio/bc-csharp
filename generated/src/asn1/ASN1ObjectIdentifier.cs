@@ -236,7 +236,7 @@ public partial class DerObjectIdentifier : Asn1Object {
 		return Arrays.HashCode(contents);
 	}
 
-	internal override bool Asn1Equals(Asn1Object other) {
+	public override bool Asn1Equals(Asn1Object other) {
 		if ((object)this == (object)other) {
 			return true;
 		}

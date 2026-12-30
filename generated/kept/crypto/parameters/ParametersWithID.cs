@@ -20,10 +20,5 @@ namespace Org.BouncyCastle.Crypto.Parameters
         /// </summary>
         /// <returns>The length of the ID in bytes.</returns>
         public int IDLength => id.Length;
-
-        /// <summary>
-        /// Allows internal access to the ID as a <see cref="ReadOnlySpan{T}"/>.
-        /// </summary>
-        internal ReadOnlySpan<byte> InternalID => id;
     }
 }

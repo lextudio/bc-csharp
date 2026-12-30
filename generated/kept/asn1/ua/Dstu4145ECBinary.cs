@@ -8,7 +8,6 @@ namespace Org.BouncyCastle.Asn1.UA
 {
     partial class Dstu4145ECBinary
     {
-        private static DerInteger DefaultVersion = DerInteger.Zero;
 
         /// <summary>Return an <see cref="Dstu4145ECBinary"/> from a tagged object.</summary>
         /// <param name="taggedObject">The tagged object.</param>

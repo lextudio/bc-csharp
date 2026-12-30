@@ -8,11 +8,5 @@ partial class HashSP800Drbg {
 		var additionalInput_ = additionalInput.ToArray();
 		Reseed(additionalInput_);
 	}
-	private void DoHash(ReadOnlySpan<byte> input, Span<byte> output) {
-		var input_ = input.ToArray();
-		var output_ = output.ToArray();
-		DoHash(input_, output_);
-		output_.CopyTo(output);
-	}
 }
 }

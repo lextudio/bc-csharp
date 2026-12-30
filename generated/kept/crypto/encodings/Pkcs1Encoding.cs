@@ -9,18 +9,6 @@ namespace Org.BouncyCastle.Crypto.Encodings
     partial class Pkcs1Encoding
     {
 
-        private static bool NotStrict()
-        {
-            //return Properties.GetBoolean(Properties.Pkcs1NotStrict, false);
-
-            if (Properties.TryGetBoolean(Properties.Pkcs1NotStrict, out var notStrict))
-                return notStrict;
-
-            return !StrictLengthEnabled;
-        }
-
-        private const int HeaderLength = 10;
-
         /**
          * The same effect can be achieved by setting the static property directly
          * <p>
@@ -39,7 +27,5 @@ namespace Org.BouncyCastle.Crypto.Encodings
 
         /// <inheritdoc/>
         public string AlgorithmName => engine.AlgorithmName + "/PKCS1Padding";
-
-        private static int GetReducedBlockSize(int blockSize) => blockSize - HeaderLength;
     }
 }

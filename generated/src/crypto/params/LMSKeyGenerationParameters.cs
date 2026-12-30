@@ -1,4 +1,4 @@
-namespace Org.BouncyCastle.Crypto.Parameters;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
@@ -15,6 +15,9 @@ public partial class LmsKeyGenerationParameters : KeyGenerationParameters {
 	 */
 	public LmsKeyGenerationParameters(LmsParameters lmsParameters, SecureRandom random) : base(random, LmsParameters.CalculateStrength(lmsParameters)) {
 		// TODO: need something for "strength"
+		if (!lmsParameters.UsesOneHashFunction()) {
+			throw new System.ArgumentException("LMS tree and LM-OTS parameter sets must use the same hash function (SP 800-208 sec. 4)", nameof(lmsParameters));
+		}
 		this.lmsParameters = lmsParameters;
 	}
 

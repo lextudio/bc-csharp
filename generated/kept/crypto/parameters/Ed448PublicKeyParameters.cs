@@ -89,11 +89,5 @@ namespace Org.BouncyCastle.Crypto.Parameters
             }
             }
         }
-
-        private static Ed448.PublicPoint Parse(ReadOnlySpan<byte> buf)
-        {
-            return Ed448.ValidatePublicKeyPartialExport(buf)
-                ?? throw new ArgumentException("invalid public key");
-        }
     }
 }

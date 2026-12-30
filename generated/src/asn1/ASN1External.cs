@@ -133,7 +133,7 @@ public abstract partial class Asn1External : Asn1Object {
 		return true;
 	}
 
-	internal override bool Asn1Equals(Asn1Object primitive) {
+	public override bool Asn1Equals(Asn1Object primitive) {
 		if ((object)this == (object)primitive) {
 			return true;
 		}

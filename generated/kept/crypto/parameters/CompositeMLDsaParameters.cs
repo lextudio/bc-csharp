@@ -32,7 +32,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
         }
 
         private const string Sha256 = "SHA-256";
-        private const string Sha384 = "SHA-384";
         private const string Sha512 = "SHA-512";
         private const string Shake256 = "SHAKE256";
 

@@ -60,8 +60,5 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl
 
         /// <inheritdoc/>
         public bool UsesOpaqueRecordType => true;
-
-        private static TlsSecret HkdfExpandLabel(TlsSecret secret, int cryptoHashAlgorithm, string label, int length) =>
-            TlsCryptoUtilities.HkdfExpandLabel(secret, cryptoHashAlgorithm, label, TlsUtilities.EmptyBytes, length);
     }
 }

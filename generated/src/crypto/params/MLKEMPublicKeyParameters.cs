@@ -25,7 +25,7 @@ public partial class MLKemPublicKeyParameters : MLKemKeyParameters {
 
 	public MLKemPublicKeyParameters(MLKemParameters @params, byte[] t, byte[] rho) : base(false, @params) {
 		MLKemEngine engine = MLKemEngine.GetInstance(@params);
-		if (t.Length != engine.GetPolyVecBytes()) {
+		if (t.Length != engine.PolyVecBytes) {
 			throw new System.ArgumentException("'t' has invalid length");
 		}
 		if (rho.Length != MLKemEngine.SymBytes) {
@@ -41,7 +41,7 @@ public partial class MLKemPublicKeyParameters : MLKemKeyParameters {
 
 	public MLKemPublicKeyParameters(MLKemParameters @params, byte[] encoding) : base(false, @params) {
 		MLKemEngine engine = MLKemEngine.GetInstance(@params);
-		if (encoding.Length != engine.GetIndCpaPublicKeyBytes()) {
+		if (encoding.Length != engine.IndCpaPublicKeyBytes) {
 			throw new System.ArgumentException("'encoding' has invalid length");
 		}
 		this.t = Arrays.CopyOfRange(encoding, 0, encoding.Length - MLKemEngine.SymBytes);

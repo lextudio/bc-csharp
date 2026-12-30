@@ -83,21 +83,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc7748
         [Obsolete("Use 'Decode448' instead")]
         public static void Decode(ReadOnlySpan<uint> x, Span<uint> z) => Decode448(x, z);
 
-        private static void Decode224(uint[] x, int xOff, uint[] z, int zOff)
-        {
-            uint x0 = x[xOff + 0], x1 = x[xOff + 1], x2 = x[xOff + 2], x3 = x[xOff + 3];
-            uint x4 = x[xOff + 4], x5 = x[xOff + 5], x6 = x[xOff + 6];
-
-            z[zOff + 0] = x0 & M28;
-            z[zOff + 1] = (x0 >> 28 | x1 <<  4) & M28;
-            z[zOff + 2] = (x1 >> 24 | x2 <<  8) & M28;
-            z[zOff + 3] = (x2 >> 20 | x3 << 12) & M28;
-            z[zOff + 4] = (x3 >> 16 | x4 << 16) & M28;
-            z[zOff + 5] = (x4 >> 12 | x5 << 20) & M28;
-            z[zOff + 6] = (x5 >>  8 | x6 << 24) & M28;
-            z[zOff + 7] = x6 >> 4;
-        }
-
         private static void Decode224(ReadOnlySpan<uint> x, Span<uint> z)
         {
             uint x0 = x[0], x1 = x[1], x2 = x[2], x3 = x[3];
@@ -179,20 +164,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc7748
             Encode56(x[14..], z[49..]);
         }
 
-        private static void Encode224(uint[] x, int xOff, uint[] z, int zOff)
-        {
-            uint x0 = x[xOff + 0], x1 = x[xOff + 1], x2 = x[xOff + 2], x3 = x[xOff + 3];
-            uint x4 = x[xOff + 4], x5 = x[xOff + 5], x6 = x[xOff + 6], x7 = x[xOff + 7];
-
-            z[zOff + 0] =  x0        | (x1 << 28);
-            z[zOff + 1] = (x1 >>  4) | (x2 << 24);
-            z[zOff + 2] = (x2 >>  8) | (x3 << 20);
-            z[zOff + 3] = (x3 >> 12) | (x4 << 16);
-            z[zOff + 4] = (x4 >> 16) | (x5 << 12);
-            z[zOff + 5] = (x5 >> 20) | (x6 <<  8);
-            z[zOff + 6] = (x6 >> 24) | (x7 <<  4);
-        }
-
         private static void Encode224(ReadOnlySpan<uint> x, Span<uint> z)
         {
             uint x0 = x[0], x1 = x[1], x2 = x[2], x3 = x[3];
@@ -207,13 +178,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc7748
             z[6] = (x6 >> 24) | (x7 <<  4);
         }
 
-        private static void Encode24(uint n, byte[] bs, int off)
-        {
-            bs[  off] = (byte)(n      );
-            bs[++off] = (byte)(n >>  8);
-            bs[++off] = (byte)(n >> 16);
-        }
-
         private static void Encode24(uint n, Span<byte> bs)
         {
             bs[0] = (byte)(n      );
@@ -221,21 +185,9 @@ namespace Org.BouncyCastle.Math.EC.Rfc7748
             bs[2] = (byte)(n >> 16);
         }
 
-        private static void Encode32(uint n, byte[] bs, int off)
-        {
-            BinaryPrimitives.WriteUInt32LittleEndian(bs.AsSpan(off), n);
-        }
-
         private static void Encode32(uint n, Span<byte> bs)
         {
             BinaryPrimitives.WriteUInt32LittleEndian(bs, n);
-        }
-
-        private static void Encode56(uint[] x, int xOff, byte[] bs, int off)
-        {
-            uint lo = x[xOff], hi = x[xOff + 1];
-            Encode32(lo | (hi << 28), bs, off);
-            Encode24(hi >> 4, bs, off + 4);
         }
 
         private static void Encode56(ReadOnlySpan<uint> x, Span<byte> bs)
@@ -253,46 +205,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc7748
             Reduce(z, 1);
             Reduce(z, -1);
             Debug.Assert(z[15] >> 28 == 0U);
-        }
-
-        private static void PowPm3d4(uint[] x, uint[] z)
-        {
-            // z = x^((p-3)/4) = x^(2^446 - 2^222 - 1)
-            // (223 1s) (1 0s) (222 1s)
-            // Addition chain: 1 2 3 6 9 18 19 37 74 111 [222] [223]
-            uint[] x2 = Create();   Sqr(x, x2);             Mul(x, x2, x2);
-            uint[] x3 = Create();   Sqr(x2, x3);            Mul(x, x3, x3);
-            uint[] x6 = Create();   Sqr(x3, 3, x6);         Mul(x3, x6, x6);
-            uint[] x9 = Create();   Sqr(x6, 3, x9);         Mul(x3, x9, x9);
-            uint[] x18 = Create();  Sqr(x9, 9, x18);        Mul(x9, x18, x18);
-            uint[] x19 = Create();  Sqr(x18, x19);          Mul(x, x19, x19);
-            uint[] x37 = Create();  Sqr(x19, 18, x37);      Mul(x18, x37, x37);
-            uint[] x74 = Create();  Sqr(x37, 37, x74);      Mul(x37, x74, x74);
-            uint[] x111 = Create(); Sqr(x74, 37, x111);     Mul(x37, x111, x111);
-            uint[] x222 = Create(); Sqr(x111, 111, x222);   Mul(x111, x222, x222);
-            uint[] x223 = Create(); Sqr(x222, x223);        Mul(x, x223, x223);
-
-            uint[] t = Create();
-            Sqr(x223, 223, t);
-            Mul(t, x222, z);
-        }
-
-        private static void Reduce(uint[] z, int x)
-        {
-            uint u = z[15], z15 = u & M28;
-            int t = (int)(u >> 28) + x;
-
-            long cc = t;
-            for (int i = 0; i < 8; ++i)
-            {
-                cc += z[i]; z[i] = (uint)cc & M28; cc >>= 28;
-            }
-            cc += t;
-            for (int i = 8; i < 15; ++i)
-            {
-                cc += z[i]; z[i] = (uint)cc & M28; cc >>= 28;
-            }
-            z[15] = z15 + (uint)cc;
         }
 
         private static void Reduce(Span<uint> z, int x)

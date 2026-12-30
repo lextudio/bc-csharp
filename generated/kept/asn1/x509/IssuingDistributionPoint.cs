@@ -12,17 +12,5 @@ namespace Org.BouncyCastle.Asn1.X509
         /// <returns>The <see cref="IssuingDistributionPoint"/>.</returns>
         public static IssuingDistributionPoint GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
             new IssuingDistributionPoint(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
-
-        private void AppendObject(StringBuilder buf, string name, string val)
-        {
-            string indent = "    ";
-            buf.Append(indent);
-            buf.Append(name);
-            buf.AppendLine(":");
-            buf.Append(indent);
-            buf.Append(indent);
-            buf.Append(val);
-            buf.AppendLine();
-        }
     }
 }

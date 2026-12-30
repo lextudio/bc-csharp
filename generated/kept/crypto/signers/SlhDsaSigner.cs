@@ -12,15 +12,5 @@ namespace Org.BouncyCastle.Crypto.Signers
 
         /// <inheritdoc/>
         public void BlockUpdate(ReadOnlySpan<byte> input) => buffer.Write(input);
-
-        private SlhDsaEngine GetEngine(SlhDsaParameters keyParameters)
-        {
-            var keyParameterSet = keyParameters.ParameterSet;
-
-            if (keyParameterSet != expected.ParameterSet)
-                throw new ArgumentException("Mismatching key parameter set", nameof(keyParameters));
-
-            return keyParameterSet.GetEngine();
-        }
     }
 }

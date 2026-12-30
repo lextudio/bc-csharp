@@ -124,13 +124,6 @@ namespace Org.BouncyCastle.X509
             return digestResult.Collect();
         }
 
-        internal static byte[] CalculateDigest(IDigestFactory digestFactory, ReadOnlySpan<byte> buf)
-        {
-            var digestCalculator = digestFactory.CreateCalculator();
-            var digestResult = CalculateResult(digestCalculator, buf);
-            return digestResult.Collect();
-        }
-
         internal static byte[] CalculateDigest(IDigestFactory digestFactory, Asn1Encodable asn1Encodable)
         {
             var digestCalculator = digestFactory.CreateCalculator();
@@ -144,16 +137,6 @@ namespace Org.BouncyCastle.X509
             using (var stream = streamCalculator.Stream)
             {
                 stream.Write(buf, off, len);
-            }
-            return streamCalculator.GetResult();
-        }
-
-        internal static TResult CalculateResult<TResult>(IStreamCalculator<TResult> streamCalculator,
-            ReadOnlySpan<byte> buf)
-        {
-            using (var stream = streamCalculator.Stream)
-            {
-                stream.Write(buf);
             }
             return streamCalculator.GetResult();
         }
@@ -191,11 +174,6 @@ namespace Org.BouncyCastle.X509
         {
             var result = CalculateResult(streamCalculator, asn1Encodable);
             return CollectDerBitString(result);
-        }
-
-        internal static DerBitString GenerateDigest(IDigestFactory digestFactory, Asn1Encodable asn1Encodable)
-        {
-            return GenerateBitString(digestFactory.CreateCalculator(), asn1Encodable);
         }
 
         internal static DerBitString GenerateMac(IMacFactory macFactory, Asn1Encodable asn1Encodable)

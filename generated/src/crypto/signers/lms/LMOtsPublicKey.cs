@@ -1,32 +1,34 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
-using LMOtsParameters = Org.BouncyCastle.Crypto.Parameters.LMOtsParameters;
 using Objects = Org.BouncyCastle.Utilities.Objects;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-internal partial class LMOtsPublicKey : IEncodable {
+public partial class LMOtsPublicKey : IEncodable {
 	private readonly LMOtsParameters parameter;
 
-	private readonly byte[] I;
+	private readonly byte[] I_;
 
 	private readonly int q;
 
-	private readonly byte[] K;
+	private readonly byte[] K_;
 
 	public LMOtsPublicKey(LMOtsParameters parameter, byte[] i, int q, byte[] k) {
 		this.parameter = parameter;
-		this.I = i;
+		this.I_ = i;
 		this.q = q;
-		this.K = k;
+		this.K_ = k;
 	}
 
 	public static LMOtsPublicKey GetInstance(object src) {
 		if (src is LMOtsPublicKey) {
 			return (LMOtsPublicKey)src;
+		}
+		else if (src is System.IO.Stream and not InputStream) {
+			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)));
 		}
 		else if (src is DataInputStream) {
 			int otsType = ((DataInputStream)src).ReadInt();
@@ -37,7 +39,7 @@ internal partial class LMOtsPublicKey : IEncodable {
 			byte[] I = new byte[16];
 			((DataInputStream)src).ReadFully(I);
 			int q = ((DataInputStream)src).ReadInt();
-			byte[] K = new byte[parameter.GetN()];
+			byte[] K = new byte[parameter.N];
 			((DataInputStream)src).ReadFully(K);
 			return new LMOtsPublicKey(parameter, I, q, K);
 		}
@@ -63,16 +65,22 @@ internal partial class LMOtsPublicKey : IEncodable {
 		return parameter;
 	}
 
-	public virtual byte[] GetI() {
-		return I;
+	public virtual byte[] I {
+		get {
+			return I_;
+		}
 	}
 
-	public virtual int GetQ() {
-		return q;
+	public virtual int Q {
+		get {
+			return q;
+		}
 	}
 
-	public virtual byte[] GetK() {
-		return K;
+	public virtual byte[] K {
+		get {
+			return K_;
+		}
 	}
 
 	public override bool Equals(object o) {
@@ -83,36 +91,36 @@ internal partial class LMOtsPublicKey : IEncodable {
 			return false;
 		}
 		LMOtsPublicKey that = (LMOtsPublicKey)o;
-		return q == that.q && Objects.AreEqual(parameter, that.parameter) && Arrays.AreEqual(I, that.I) && Arrays.AreEqual(K, that.K);
+		return q == that.q && Objects.AreEqual(parameter, that.parameter) && Arrays.AreEqual(I_, that.I_) && Arrays.AreEqual(K_, that.K_);
 	}
 
 	public override int GetHashCode() {
 		int result = q;
 		result = 31 * result + Objects.HashCode(parameter);
-		result = 31 * result + Arrays.HashCode(I);
-		result = 31 * result + Arrays.HashCode(K);
+		result = 31 * result + Arrays.HashCode(I_);
+		result = 31 * result + Arrays.HashCode(K_);
 		return result;
 	}
 
 	public virtual byte[] GetEncoded() {
-		return Composer.Compose().U32str(parameter.GetType()).Bytes(I).U32str(q).Bytes(K).Build();
+		return Composer.Compose().U32Str(parameter.GetType()).Bytes(I_).U32Str(q).Bytes(K_).Build();
 	}
 
 	public virtual LmsContext CreateOtsContext(LMOtsSignature signature) {
 		IDigest ctx = DigestUtil.GetDigest(parameter);
-		LmsUtils.ByteArray(I, ctx);
-		LmsUtils.U32str(q, ctx);
-		LmsUtils.U16str(LM_Ots.D_MESG, ctx);
-		LmsUtils.ByteArray(signature.GetC(), ctx);
+		LmsUtilities.ByteArray(I_, ctx);
+		LmsUtilities.U32Str(q, ctx);
+		LmsUtilities.U16Str(LMOts.D_MESG, ctx);
+		LmsUtilities.ByteArray(signature.C, ctx);
 		return new LmsContext(this, signature, ctx);
 	}
 
 	public virtual LmsContext CreateOtsContext(LmsSignature signature) {
 		IDigest ctx = DigestUtil.GetDigest(parameter);
-		LmsUtils.ByteArray(I, ctx);
-		LmsUtils.U32str(q, ctx);
-		LmsUtils.U16str(LM_Ots.D_MESG, ctx);
-		LmsUtils.ByteArray(signature.GetOtsSignature().GetC(), ctx);
+		LmsUtilities.ByteArray(I_, ctx);
+		LmsUtilities.U32Str(q, ctx);
+		LmsUtilities.U16Str(LMOts.D_MESG, ctx);
+		LmsUtilities.ByteArray(signature.OtsSignature.C, ctx);
 		return new LmsContext(this, signature, ctx);
 	}
 }

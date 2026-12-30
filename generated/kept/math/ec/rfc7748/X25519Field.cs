@@ -12,8 +12,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc7748
 {
     partial class X25519Field
     {
-        private static readonly int[] RootNegOne = { -0x01F15F50, -0x0079362D, 0x00478C4F, 0x0035697F, 0x005E8630,
-            0x01FBD7A7, -0x00BFD9B1, -0x000F4D4B, 0x00027E0F, 0x00570649 };
 
         /// <summary>
         /// Conditionally copy a value: copy x to z if the condition is -1 (all bits set), leave z unchanged if 0.
@@ -53,17 +51,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc7748
         [CLSCompliant(false)]
         [Obsolete("Use 'Decode255' instead")]
         public static void Decode(ReadOnlySpan<uint> x, Span<int> z) => Decode255(x, z);
-
-        private static void Decode128(uint[] x, int xOff, int[] z, int zOff)
-        {
-            uint t0 = x[xOff + 0], t1 = x[xOff + 1], t2 = x[xOff + 2], t3 = x[xOff + 3];
-
-            z[zOff + 0] = (int)t0 & M26;
-            z[zOff + 1] = (int)((t1 <<  6) | (t0 >> 26)) & M26;
-            z[zOff + 2] = (int)((t2 << 12) | (t1 >> 20)) & M25;
-            z[zOff + 3] = (int)((t3 << 19) | (t2 >> 13)) & M26;
-            z[zOff + 4] = (int)(t3 >> 7);
-        }
 
         private static void Decode128(ReadOnlySpan<uint> x, Span<int> z)
         {
@@ -132,17 +119,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc7748
             Encode128(x[5..], z[16..]);
         }
 
-        private static void Encode128(int[] x, int xOff, uint[] z, int zOff)
-        {
-            uint x0 = (uint)x[xOff + 0], x1 = (uint)x[xOff + 1], x2 = (uint)x[xOff + 2], x3 = (uint)x[xOff + 3],
-                x4 = (uint)x[xOff + 4];
-
-            z[zOff + 0] =  x0        | (x1 << 26);
-            z[zOff + 1] = (x1 >>  6) | (x2 << 20);
-            z[zOff + 2] = (x2 >> 12) | (x3 << 13);
-            z[zOff + 3] = (x3 >> 19) | (x4 <<  7);
-        }
-
         private static void Encode128(ReadOnlySpan<int> x, Span<uint> z)
         {
             uint x0 = (uint)x[0], x1 = (uint)x[1], x2 = (uint)x[2], x3 = (uint)x[3], x4 = (uint)x[4];
@@ -162,11 +138,6 @@ namespace Org.BouncyCastle.Math.EC.Rfc7748
             uint t1 = (x1 >>  6) | (x2 << 20);  Encode32(t1, bs[4..]);
             uint t2 = (x2 >> 12) | (x3 << 13);  Encode32(t2, bs[8..]);
             uint t3 = (x3 >> 19) | (x4 <<  7);  Encode32(t3, bs[12..]);
-        }
-
-        private static void Encode32(uint n, byte[] bs, int off)
-        {
-            BinaryPrimitives.WriteUInt32LittleEndian(bs.AsSpan(off), n);
         }
 
         private static void Encode32(uint n, Span<byte> bs)

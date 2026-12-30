@@ -104,7 +104,7 @@ public abstract partial class Asn1UniversalString : DerStringBase, IAsn1String {
 		@out.WriteEncodingDL(withTag, IBerTags.UNIVERSAL_STRING, contents);
 	}
 
-	internal sealed override bool Asn1Equals(Asn1Object other) {
+	public sealed override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1UniversalString)) {
 			return false;
 		}

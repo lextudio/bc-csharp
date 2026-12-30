@@ -24,13 +24,6 @@ namespace Org.BouncyCastle.Crypto
             m_cipher = cipher ?? throw new ArgumentNullException(nameof(cipher));
         }
 
-        /**
-         * return the amount of data sitting in the buffer.
-         *
-         * @return the amount of data sitting in the buffer.
-         */
-        internal int GetBufferPosition() => bufOff;
-
         /// <inheritdoc/>
         public override string AlgorithmName => m_cipher.AlgorithmName;
 

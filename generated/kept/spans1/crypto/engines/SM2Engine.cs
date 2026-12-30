@@ -14,15 +14,5 @@ partial class SM2Engine {
 		var result_ = ProcessBlock(input_, 0, input.Length);
 		return result_;
 	}
-	private byte[] Encrypt(ReadOnlySpan<byte> input) {
-		var input_ = input.ToArray();
-		var result_ = Encrypt(input_, 0, input.Length);
-		return result_;
-	}
-	private byte[] Decrypt(ReadOnlySpan<byte> input) {
-		var input_ = input.ToArray();
-		var result_ = Decrypt(input_, 0, input.Length);
-		return result_;
-	}
 }
 }

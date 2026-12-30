@@ -12,17 +12,6 @@ namespace Org.BouncyCastle.Asn1
 {
     partial class Asn1RelativeOid
     {
-        internal class Meta : Asn1UniversalType
-        {
-            internal static readonly Asn1UniversalType Instance = new Meta();
-
-            private Meta() : base(typeof(Asn1RelativeOid), Asn1Tags.RelativeOid) {}
-
-            internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString)
-            {
-                return CreatePrimitive(octetString.GetOctets(), clone: false);
-            }
-        }
 
         private sealed class ArcOrderComparer
             : IComparer<Asn1RelativeOid>
@@ -98,17 +87,11 @@ namespace Org.BouncyCastle.Asn1
             return false;
         }
 
-        private const long LongLimit = (long.MaxValue >> 7) - 0x7F;
-
-        private static readonly Asn1RelativeOid[] Cache = new Asn1RelativeOid[64];
-
         /// <summary>Return the ID.</summary>
         public string GetID()
         {
             return Objects.EnsureSingletonInitialized(ref identifier, contents, ParseContents);
         }
-
-        private static bool ContentsEquals(byte[] a, byte[] b, int bLen) => Arrays.AreEqual(a, 0, a.Length, b, 0, bLen);
 
         /// <summary>
         /// Compare valid contents octets in arc order: numerically arc by arc, with a proper prefix ordered before its
@@ -142,50 +125,6 @@ namespace Org.BouncyCastle.Asn1
 
             int diff = (a[i] >> 7) - (b[i] >> 7);
             return diff != 0 ? diff : tiebreak;
-        }
-
-        internal static void WriteField(Span<byte> buf, ref int off, string identifier, int from, int to)
-        {
-            int length = to - from;
-            if (length <= 19)
-            {
-                var fieldValue = ulong.Parse(identifier.AsSpan(from, length));
-                WriteField(buf, ref off, fieldValue);
-            }
-            else
-            {
-                var fieldValue = new BigInteger(identifier.Substring(from, length));
-                WriteField(buf, ref off, fieldValue);
-            }
-        }
-
-        internal static void WriteField(Span<byte> buf, ref int off, ulong fieldValue)
-        {
-            int bitLength = Longs.BitLength(fieldValue | 1UL);
-            //int byteCount = (bitLength + 6) / 7;
-            int byteCount = ((bitLength + 6) * 9363) >> 16;
-            int pos = byteCount - 1;
-            buf[off + pos] = (byte)((int)fieldValue & 0x7F);
-            while (--pos >= 0)
-            {
-                fieldValue >>= 7;
-                buf[off + pos] = (byte)((int)fieldValue | 0x80);
-            }
-            off += byteCount;
-        }
-
-        internal static void WriteField(Span<byte> buf, ref int off, BigInteger fieldValue)
-        {
-            Debug.Assert(fieldValue.SignValue > 0);
-            int byteCount = (fieldValue.BitLength + 6) / 7;
-            int pos = byteCount - 1;
-            buf[off + pos] = (byte)(fieldValue.IntValue & 0x7F);
-            while (--pos >= 0)
-            {
-                fieldValue = fieldValue.ShiftRight(7);
-                buf[off + pos] = (byte)(fieldValue.IntValue | 0x80);
-            }
-            off += byteCount;
         }
     }
 }

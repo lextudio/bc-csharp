@@ -249,7 +249,7 @@ public partial class Asn1UtcTime : Asn1Object {
 		@out.WriteEncodingDL(withTag, IBerTags.UTC_TIME, contents);
 	}
 
-	internal override bool Asn1Equals(Asn1Object o) {
+	public override bool Asn1Equals(Asn1Object o) {
 		if (!(o is Asn1UtcTime)) {
 			return false;
 		}

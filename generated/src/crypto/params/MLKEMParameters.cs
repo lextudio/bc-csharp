@@ -28,7 +28,7 @@ public partial class MLKemParameters : IKemParameters, IPqcParameters {
 	}
 
 	public virtual int GetEncapsulationLength() {
-		return MLKemEngine.GetInstance(this).GetCipherTextBytes();
+		return MLKemEngine.GetInstance(this).CipherTextBytes;
 	}
 
 	public virtual string Name {

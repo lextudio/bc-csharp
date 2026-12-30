@@ -14,7 +14,5 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
         public const int MinPaddingLength = 16;
 
         internal void Encode(BcpgOutputStream bcpgOutput) => p.Encode(bcpgOutput);
-
-        internal PaddingPacket Packet => p;
     }
 }

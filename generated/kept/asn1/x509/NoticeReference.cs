@@ -42,29 +42,5 @@ namespace Org.BouncyCastle.Asn1.X509
         /// <returns>The <see cref="NoticeReference"/>.</returns>
         public static NoticeReference GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
             new NoticeReference(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
-
-        private static Asn1EncodableVector ConvertVector(IList<object> numbers)
-        {
-            Asn1EncodableVector av = new Asn1EncodableVector(numbers.Count);
-            foreach (object o in numbers)
-            {
-                DerInteger di;
-                if (o is BigInteger big)
-                {
-                    di = new DerInteger(big);
-                }
-                else if (o is int i)
-                {
-                    di = DerInteger.ValueOf(i);
-                }
-                else
-                {
-                    throw new ArgumentException();
-                }
-
-                av.Add(di);
-            }
-            return av;
-        }
     }
 }

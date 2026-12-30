@@ -16,11 +16,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
         public void CopySBoxTo(byte[] buf, int off, int len) => Arrays.CopyBufferToSegment(sBox, buf, off, len);
 
         /// <summary>
-        /// Allows internal access to the S-Box as a <see cref="ReadOnlySpan{T}"/>.
-        /// </summary>
-        internal ReadOnlySpan<byte> InternalSBox => sBox;
-
-        /// <summary>
         /// Return the length of the S-Box in bytes.
         /// </summary>
         /// <returns>The length of the S-Box in bytes.</returns>

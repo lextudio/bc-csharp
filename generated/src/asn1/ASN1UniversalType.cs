@@ -3,7 +3,7 @@ namespace Org.BouncyCastle.Asn1;
 using Sharpen;
 using Objects = Org.BouncyCastle.Utilities.Objects;
 
-internal abstract partial class Asn1UniversalType : Asn1Type {
+public abstract partial class Asn1UniversalType : Asn1Type {
 	internal readonly Asn1Tag m_tag;
 
 	internal Asn1UniversalType(System.Type javaClass, int tagNumber) : base(javaClass) {

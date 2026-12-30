@@ -1,7 +1,5 @@
 using System;
 using System.Diagnostics;
-
-using Org.BouncyCastle.Math.BinPoly;
 using Org.BouncyCastle.Math.Raw;
 using Org.BouncyCastle.Utilities;
 

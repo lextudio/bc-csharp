@@ -2,7 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Sharpen;
 
-internal sealed partial class Asn1Tag {
+public sealed partial class Asn1Tag {
 	internal static Asn1Tag Create(int tagClass, int tagNumber) {
 		return new Asn1Tag(tagClass, tagNumber);
 	}

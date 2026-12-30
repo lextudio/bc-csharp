@@ -1,10 +1,9 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
-using LmsPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.LmsPublicKeyParameters;
 
-internal partial class LmsSignedPubKey : IEncodable {
+public partial class LmsSignedPubKey : IEncodable {
 	private readonly LmsSignature signature;
 
 	private readonly LmsPublicKeyParameters publicKey;
@@ -14,12 +13,16 @@ internal partial class LmsSignedPubKey : IEncodable {
 		this.publicKey = publicKey;
 	}
 
-	public virtual LmsSignature GetSignature() {
-		return signature;
+	public virtual LmsSignature Signature {
+		get {
+			return signature;
+		}
 	}
 
-	public virtual LmsPublicKeyParameters GetPublicKey() {
-		return publicKey;
+	public virtual LmsPublicKeyParameters PublicKey {
+		get {
+			return publicKey;
+		}
 	}
 
 	public override bool Equals(object o) {

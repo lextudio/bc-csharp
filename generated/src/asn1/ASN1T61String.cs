@@ -106,7 +106,7 @@ public abstract partial class Asn1t61String : DerStringBase, IAsn1String {
 		return Arrays.Clone(contents);
 	}
 
-	internal sealed override bool Asn1Equals(Asn1Object other) {
+	public sealed override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1t61String)) {
 			return false;
 		}

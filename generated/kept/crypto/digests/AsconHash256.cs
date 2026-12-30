@@ -9,6 +9,5 @@ namespace Org.BouncyCastle.Crypto.Digests
     partial class AsconHash256
 : IDigest
     {
-        private const int Rate = 8;
     }
 }

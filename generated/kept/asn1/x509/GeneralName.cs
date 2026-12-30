@@ -76,23 +76,5 @@ namespace Org.BouncyCastle.Asn1.X509
             }
             return null;
         }
-
-        private static int[] ParseIPv6Mask(string mask)
-        {
-            int[] res = new int[8];
-
-            int bits = int.Parse(mask), resPos = 0;
-            while (bits >= 16)
-            {
-                res[resPos++] = ushort.MaxValue;
-                bits -= 16;
-            }
-            if (bits > 0)
-            {
-                res[resPos] = (ushort.MaxValue >> bits) ^ 0xFFFF;
-            }
-
-            return res;
-        }
     }
 }

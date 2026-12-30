@@ -8,7 +8,6 @@ namespace Org.BouncyCastle.Crypto.Engines
 {
     partial class IdeaEngine
     {
-        private const int Base = 0x10001;
         private const int BlockSize = 8;
         private const int Mask = 0xFFFF;
 

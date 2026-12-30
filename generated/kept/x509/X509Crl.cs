@@ -488,8 +488,6 @@ namespace Org.BouncyCastle.X509
         [Obsolete("Use 'IsIndirect' instead")]
         protected virtual bool IsIndirectCrl => m_isIndirect;
 
-        internal byte[] GetEncodedInternal() => GetCachedEncoding().GetEncoded();
-
         private CachedEncoding GetCachedEncoding() =>
             Objects.EnsureSingletonInitialized(ref m_cachedEncoding, m_certificateList, CreateCachedEncoding);
 

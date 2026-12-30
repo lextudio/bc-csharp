@@ -264,7 +264,7 @@ internal partial class PolyVec {
 
 	internal static int CheckModulus(MLKemEngine engine, byte[] inputBytes) {
 		int result = -1;
-		for (int i = 0, k = engine.GetK(); i < k; i++) {
+		for (int i = 0, k = engine.K; i < k; i++) {
 			result &= Poly.CheckModulus(inputBytes, i * MLKemEngine.PolyBytes);
 		}
 		return result;

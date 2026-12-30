@@ -28,13 +28,5 @@ namespace Org.BouncyCastle.Crypto.Engines
                 return DecryptBlock(input, output);
             }
         }
-
-        internal static void Bits32ToInts(uint inData, int[] b, int offset)
-        {
-            b[offset + 3] = (int) (inData & 0xff);
-            b[offset + 2] = (int) ((inData >> 8) & 0xff);
-            b[offset + 1] = (int) ((inData >> 16) & 0xff);
-            b[offset]     = (int) ((inData >> 24) & 0xff);
-        }
     }
 }

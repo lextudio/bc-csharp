@@ -27,8 +27,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
             seed.CopyTo(output);
         }
 
-        internal ReadOnlySpan<byte> InternalSeed => seed;
-
         /// <summary>Gets the seed length.</summary>
         public int SeedLength => seed.Length;
     }

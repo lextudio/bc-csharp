@@ -1,4 +1,4 @@
-namespace Org.BouncyCastle.Pqc.Crypto.Util;
+namespace Org.BouncyCastle.Pqc.Crypto.Utilities;
 
 using Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;

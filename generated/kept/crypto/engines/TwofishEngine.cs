@@ -102,25 +102,5 @@ namespace Org.BouncyCastle.Crypto.Engines
             Pack.UInt32_To_LE((uint)(x2 ^ gSubKeys[INPUT_WHITEN + 2]), output[8..]);
             Pack.UInt32_To_LE((uint)(x3 ^ gSubKeys[INPUT_WHITEN + 3]), output[12..]);
         }
-
-        private  int M_b0(int x)
-        {
-            return x & 0xff;
-        }
-
-        private  int M_b1(int x)
-        {
-            return (int)((uint)x >> 8) & 0xff;
-        }
-
-        private  int M_b2(int x)
-        {
-            return (int)((uint)x >> 16) & 0xff;
-        }
-
-        private  int M_b3(int x)
-        {
-            return (int)((uint)x >> 24) & 0xff;
-        }
     }
 }

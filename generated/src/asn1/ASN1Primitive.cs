@@ -117,5 +117,5 @@ public abstract partial class Asn1Object : Asn1Encodable {
 	/*
 	 * Equality (similarity) comparison for two ASN1Primitive objects.
 	 */
-	internal abstract bool Asn1Equals(Asn1Object o);
+	public abstract bool Asn1Equals(Asn1Object o);
 }

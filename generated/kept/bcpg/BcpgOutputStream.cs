@@ -8,7 +8,6 @@ namespace Org.BouncyCastle.Bcpg
 {
     partial class BcpgOutputStream
     {
-        private const int BufferSizePower = 16; // 2^16 size buffer on long files
 
         internal static BcpgOutputStream Wrap(Stream outStr)
         {

@@ -44,10 +44,10 @@ internal partial class Fors {
 		return ((NodeEntry)stack.Get(0)).m_nodeValue;
 	}
 
-	public virtual Sig_Fors[] Sign(byte[] md, byte[] skSeed, byte[] pkSeed, Adrs paramAdrs) {
+	public virtual SIG_Fors[] Sign(byte[] md, byte[] skSeed, byte[] pkSeed, Adrs paramAdrs) {
 		Adrs adrs = new Adrs(paramAdrs);
 		Fors.IndexGenerator indexGenerator = new Fors.IndexGenerator(md, engine.A);
-		Sig_Fors[] sig_fors = new Sig_Fors[engine.K];
+		SIG_Fors[] sig_fors = new SIG_Fors[engine.K];
 		// compute signature elements
 		for (int i = 0; i < engine.K; i++) {
 			// get next index
@@ -65,12 +65,12 @@ internal partial class Fors {
 				int s = (idx >>> j) ^ 1;
 				authPath[j] = TreeHash(skSeed, (i << engine.A) + (s << j), j, pkSeed, adrs);
 			}
-			sig_fors[i] = new Sig_Fors(sk, authPath);
+			sig_fors[i] = new SIG_Fors(sk, authPath);
 		}
 		return sig_fors;
 	}
 
-	public virtual byte[] PKFromSig(Sig_Fors[] sig_fors, byte[] message, byte[] pkSeed, Adrs adrs) {
+	public virtual byte[] PKFromSig(SIG_Fors[] sig_fors, byte[] message, byte[] pkSeed, Adrs adrs) {
 		byte[][] node = new byte[2][];
 		byte[][] root = new byte[engine.K][];
 		Fors.IndexGenerator indexGenerator = new Fors.IndexGenerator(message, engine.A);

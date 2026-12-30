@@ -12,12 +12,6 @@ namespace Org.BouncyCastle.Crypto.Generators
     partial class DsaParametersGenerator
     {
 
-        private static bool IsValidDsaStrength(
-            int strength)
-        {
-            return strength >= 512 && strength <= 1024 && strength % 64 == 0;
-        }
-
         /// <summary>Hash an input.</summary>
         /// <param name="d">The digest to use.</param>
         /// <param name="input">The input.</param>

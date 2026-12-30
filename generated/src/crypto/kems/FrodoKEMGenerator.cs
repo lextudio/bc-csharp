@@ -23,6 +23,6 @@ public partial class FrodoKemGenerator : IEncapsulatedSecretGenerator {
 		byte[] cipher_text = new byte[engine.GetCipherTextSize()];
 		byte[] sessionKey = new byte[engine.GetSessionKeySize()];
 		engine.Kem_enc(cipher_text, sessionKey, key.GetEncoded(), sr);
-		return new global::Org.BouncyCastle.Pqc.Crypto.Util.SecretWithEncapsulationImpl(sessionKey, cipher_text);
+		return new global::Org.BouncyCastle.Pqc.Crypto.Utilities.SecretWithEncapsulationImpl(sessionKey, cipher_text);
 	}
 }

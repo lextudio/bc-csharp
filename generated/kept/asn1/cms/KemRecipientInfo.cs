@@ -20,18 +20,5 @@ namespace Org.BouncyCastle.Asn1.Cms
         /// <returns>The <see cref="KemRecipientInfo"/>.</returns>
         public static KemRecipientInfo GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
             new KemRecipientInfo(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
-
-        private static readonly DerInteger V1 = DerInteger.Zero;
-
-        private static DerInteger ValidateKekLength(DerInteger kekLength)
-        {
-            if (!kekLength.TryGetIntValueExact(out int kekLengthValue))
-                throw new ArgumentException("Invalid 'kekLength' (outside Int32 range)");
-
-            if (kekLengthValue < 1 || kekLengthValue > 65535)
-                throw new ArgumentException("Invalid 'kekLength': " + kekLengthValue);
-
-            return kekLength;
-        }
     }
 }

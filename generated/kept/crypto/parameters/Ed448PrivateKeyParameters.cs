@@ -17,10 +17,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
             data.CopyTo(buf);
         }
 
-        internal ReadOnlySpan<byte> DataSpan => data;
-
-        internal ReadOnlyMemory<byte> DataMemory => data;
-
         /// <summary>
         /// Compute an Ed448 signature. Both Ed448 and Ed448ph require a non-<c>null</c> context up to
         /// 255 bytes; Ed448ph additionally requires <paramref name="msgLen"/> to equal
@@ -108,8 +104,5 @@ namespace Org.BouncyCastle.Crypto.Parameters
             }
             }
         }
-
-        private static Ed448PublicKeyParameters CreatePublicKey(byte[] data) =>
-            new Ed448PublicKeyParameters(Ed448.GeneratePublicKey(data));
     }
 }

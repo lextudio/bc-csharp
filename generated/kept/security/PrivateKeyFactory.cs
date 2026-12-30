@@ -358,7 +358,7 @@ namespace Org.BouncyCastle.Security
                     if (length == MLKemEngine.SeedBytes)
                         return MLKemPrivateKeyParameters.FromSeed(parameters, seed: privateKey.GetOctets());
 
-                    if (length == parameters.ParameterSet.Engine.GetSecretKeyBytes())
+                    if (length == parameters.ParameterSet.Engine.SecretKeyBytes)
                         return MLKemPrivateKeyParameters.FromEncoding(parameters, encoding: privateKey.GetOctets());
                 }
 

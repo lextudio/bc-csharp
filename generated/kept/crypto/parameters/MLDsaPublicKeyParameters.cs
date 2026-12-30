@@ -20,8 +20,5 @@ namespace Org.BouncyCastle.Crypto.Parameters
             byte[] t1 = Arrays.InternalCopySegment(buf, off + MLDsaEngine.SeedBytes, t1Length);
             return new MLDsaPublicKeyParameters(parameters, rho, t1);
         }
-
-        private static byte[] CreatePublicKeyHash(MLDsaPublicKeyParameters publicKey) =>
-            MLDsaEngine.CalculatePublicKeyHash(publicKey.rho, publicKey.t1);
     }
 }

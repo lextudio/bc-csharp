@@ -9,6 +9,5 @@ namespace Org.BouncyCastle.Crypto.Digests
     partial class AsconXof128
 : IXof
     {
-        private const int Rate = 8;
     }
 }

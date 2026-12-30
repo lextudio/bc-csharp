@@ -1,17 +1,12 @@
-namespace Org.BouncyCastle.Crypto.Signers;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
-using HssPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.HssPrivateKeyParameters;
-using HssPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.HssPublicKeyParameters;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using ISigner = Org.BouncyCastle.Crypto.ISigner;
-using LMSigParameters = Org.BouncyCastle.Crypto.Parameters.LMSigParameters;
-using LmsContext = Org.BouncyCastle.Crypto.Signers.Lms.LmsContext;
-using LmsPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.LmsPrivateKeyParameters;
-using LmsPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.LmsPublicKeyParameters;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
+using Utils = Org.BouncyCastle.Crypto.Signers.Utils;
 
 public partial class LmsSigner : ISigner {
 	private readonly ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -47,7 +42,7 @@ public partial class LmsSigner : ISigner {
 		if (forSigning) {
 			if (param is HssPrivateKeyParameters) {
 				HssPrivateKeyParameters hssPriv = (HssPrivateKeyParameters)param;
-				if (hssPriv.GetL() == 1) {
+				if (hssPriv.L == 1) {
 					//
 					// Sign through the HSS key so its index advances with the root tree's, and
 					// strip the u32str(Nspk = 0) prefix that is all a single-level HSS signature
@@ -67,8 +62,8 @@ public partial class LmsSigner : ISigner {
 		else {
 			if (param is HssPublicKeyParameters) {
 				HssPublicKeyParameters hssPub = (HssPublicKeyParameters)param;
-				if (hssPub.GetL() == 1) {
-					pubKey = hssPub.GetLMSPublicKey();
+				if (hssPub.L == 1) {
+					pubKey = hssPub.LmsPublicKey;
 				}
 				else {
 					throw new System.ArgumentException("only a single level HSS key can be used with LMS");
@@ -84,15 +79,15 @@ public partial class LmsSigner : ISigner {
 
 	private static LMSigParameters GetSigParameters(ICipherParameters key) {
 		if (key is HssPrivateKeyParameters) {
-			return ((HssPrivateKeyParameters)key).GetLMSParameters()[0].GetLMSigParam();
+			return ((HssPrivateKeyParameters)key).GetLmsParameters()[0].GetLMSigParam();
 		}
 		if (key is HssPublicKeyParameters) {
-			return ((HssPublicKeyParameters)key).GetLMSPublicKey().GetSigParameters();
+			return ((HssPublicKeyParameters)key).LmsPublicKey.SigParameters;
 		}
 		if (key is LmsPrivateKeyParameters) {
-			return ((LmsPrivateKeyParameters)key).GetSigParameters();
+			return ((LmsPrivateKeyParameters)key).SigParameters;
 		}
-		return ((LmsPublicKeyParameters)key).GetSigParameters();
+		return ((LmsPublicKeyParameters)key).SigParameters;
 	}
 
 	/*
@@ -113,7 +108,7 @@ public partial class LmsSigner : ISigner {
 		if (privKey == null) {
 			throw new System.InvalidOperationException("LMSSigner not initialised for signature generation");
 		}
-		LmsContext context = privKey.GenerateLMSContext();
+		LmsContext context = privKey.GenerateLmsContext();
 		context.BlockUpdate(message, 0, message.Length);
 		// TODO[lms] Refactor to follow bc-csharp style (current limitation is  declared exceptions)
 		byte[] signature = privKey.GenerateSignature(context);
@@ -149,7 +144,7 @@ public partial class LmsSigner : ISigner {
 		// past it the engine reports an inconsistent signature by returning false
 		LmsContext context;
 		try {
-			context = pubKey.GenerateLMSContext(signature);
+			context = pubKey.GenerateLmsContext(signature);
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 			return false;

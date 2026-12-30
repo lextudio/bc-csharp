@@ -11,13 +11,6 @@ namespace Org.BouncyCastle.Crypto.Generators
     partial class Pkcs12ParametersGenerator
     {
 
-        private byte[] GenerateDerivedKey(byte idByte, int n)
-        {
-            byte[] dKey = new byte[n];
-            GenerateDerivedKey(idByte, dKey);
-            return dKey;
-        }
-
         /**
          * generation of a derived key ala Pkcs12 V1.0.
          */

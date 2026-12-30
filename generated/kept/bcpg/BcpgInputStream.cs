@@ -9,7 +9,6 @@ namespace Org.BouncyCastle.Bcpg
 {
     partial class BcpgInputStream
     {
-        internal const int MinPartialBufferSize = 512; // RFC 9580 sec. 4.2.1.4: first partial length >= 512 octets
 
         internal static BcpgInputStream Wrap(Stream inStr)
         {

@@ -102,7 +102,7 @@ public sealed partial class Asn1ObjectDescriptor : Asn1Object {
 		return dl == baseGraphicString ? this : new Asn1ObjectDescriptor(dl);
 	}
 
-	internal override bool Asn1Equals(Asn1Object other) {
+	public override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1ObjectDescriptor)) {
 			return false;
 		}

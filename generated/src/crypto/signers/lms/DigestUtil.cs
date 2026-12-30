@@ -1,11 +1,9 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
-using LMOtsParameters = Org.BouncyCastle.Crypto.Parameters.LMOtsParameters;
-using LMSigParameters = Org.BouncyCastle.Crypto.Parameters.LMSigParameters;
 using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
 using Sha256Digest = Org.BouncyCastle.Crypto.Digests.Sha256Digest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
@@ -15,11 +13,11 @@ using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
  */
 internal partial class DigestUtil {
 	public static IDigest GetDigest(LMOtsParameters otsParameters) {
-		return CreateDigest(otsParameters.GetDigestOID(), otsParameters.GetN());
+		return CreateDigest(otsParameters.DigestOid, otsParameters.N);
 	}
 
 	public static IDigest GetDigest(LMSigParameters sigParameters) {
-		return CreateDigest(sigParameters.GetDigestOID(), sigParameters.GetM());
+		return CreateDigest(sigParameters.DigestOid, sigParameters.M);
 	}
 
 	private static IDigest CreateDigest(DerObjectIdentifier oid, int length) {

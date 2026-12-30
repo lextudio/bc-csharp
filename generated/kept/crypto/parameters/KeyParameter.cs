@@ -30,8 +30,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
         /// <param name="len">The number of bytes expected, which must equal the key length.</param>
         public void CopyKeyTo(byte[] buf, int off, int len) => Arrays.CopyBufferToSegment(key, buf, off, len);
 
-        internal bool FixedTimeEquals(byte[] data) => Arrays.FixedTimeEquals(key, data);
-
         internal ReadOnlySpan<byte> InternalKey => key;
     }
 }

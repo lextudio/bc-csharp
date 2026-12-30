@@ -1,15 +1,9 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
-using HssKeyGenerationParameters = Org.BouncyCastle.Crypto.Parameters.HssKeyGenerationParameters;
-using HssPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.HssPrivateKeyParameters;
-using HssPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.HssPublicKeyParameters;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
-using LMOtsParameters = Org.BouncyCastle.Crypto.Parameters.LMOtsParameters;
-using LMSigParameters = Org.BouncyCastle.Crypto.Parameters.LMSigParameters;
-using LmsPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.LmsPublicKeyParameters;
 
 /*
  * The LMS and HSS operations of RFC 8554 that the key parameter classes in
@@ -47,11 +41,11 @@ public sealed partial class LmsEngine {
 	 * @param H the tree digest, from {@link #createDigest(LMSigParameters)}; reset on return.
 	 */
 	public static byte[] ComputeLeaf(IDigest H, LMOtsParameters otsParameters, byte[] I, int r, int q, byte[] masterSecret) {
-		byte[] K = LM_Ots.Lms_ots_generatePublicKey(otsParameters, I, q, masterSecret);
-		LmsUtils.ByteArray(I, H);
-		LmsUtils.U32str(r, H);
-		LmsUtils.U16str(D_LEAF, H);
-		LmsUtils.ByteArray(K, H);
+		byte[] K = LMOts.LmsOtsGeneratePublicKey(otsParameters, I, q, masterSecret);
+		LmsUtilities.ByteArray(I, H);
+		LmsUtilities.U32Str(r, H);
+		LmsUtilities.U16Str(D_LEAF, H);
+		LmsUtilities.ByteArray(K, H);
 		byte[] T = new byte[H.GetDigestSize()];
 		H.DoFinal(T, 0);
 		return T;
@@ -63,11 +57,11 @@ public sealed partial class LmsEngine {
 	 * @param H the tree digest, from {@link #createDigest(LMSigParameters)}; reset on return.
 	 */
 	public static byte[] ComputeNode(IDigest H, byte[] I, int r, byte[] left, byte[] right) {
-		LmsUtils.ByteArray(I, H);
-		LmsUtils.U32str(r, H);
-		LmsUtils.U16str(D_INTR, H);
-		LmsUtils.ByteArray(left, H);
-		LmsUtils.ByteArray(right, H);
+		LmsUtilities.ByteArray(I, H);
+		LmsUtilities.U32Str(r, H);
+		LmsUtilities.U16Str(D_INTR, H);
+		LmsUtilities.ByteArray(left, H);
+		LmsUtilities.ByteArray(right, H);
 		byte[] T = new byte[H.GetDigestSize()];
 		H.DoFinal(T, 0);
 		return T;
@@ -115,7 +109,7 @@ public sealed partial class LmsEngine {
 	 *
 	 * @param L the number of levels in the HSS key.
 	 */
-	public static byte[] GenerateHSSSignature(int L, LmsContext context) {
+	public static byte[] GenerateHssSignature(int L, LmsContext context) {
 		try {
 			return (new HssSignature(L - 1, context.GetSignedPubKeys(), GenerateSign(context))).GetEncoded();
 		}
@@ -131,7 +125,7 @@ public sealed partial class LmsEngine {
 	 * @deprecated use {@link LMSPublicKeyParameters#generateLMSContext(byte[])} instead.
 	 */
 	public static LmsContext GenerateVerifyContext(LmsPublicKeyParameters publicKey, byte[] signature) {
-		return publicKey.GenerateLMSContext(signature);
+		return publicKey.GenerateLmsContext(signature);
 	}
 
 	/*
@@ -152,16 +146,16 @@ public sealed partial class LmsEngine {
 	 * </p>
 	 */
 	public static LmsContext GenerateVerifyContext(LmsPublicKeyParameters publicKey, LmsSignature signature) {
-		LMSigParameters sigParameters = publicKey.GetSigParameters();
+		LMSigParameters sigParameters = publicKey.SigParameters;
 		if (signature.GetParameter().GetType() != sigParameters.GetType()) {
 			throw new System.ArgumentException("lms type from lms signature does not match lms type" + " from public key");
 		}
-		int q = signature.GetQ();
-		if (q < 0 || q >= (1 << sigParameters.GetH())) {
+		int q = signature.Q;
+		if (q < 0 || q >= (1 << sigParameters.H)) {
 			throw new System.ArgumentException("lms leaf number q from lms signature is outside the" + " public key's tree");
 		}
-		int ots_typecode = publicKey.GetOtsParameters().GetType();
-		if (signature.GetOtsSignature().GetType().GetType() != ots_typecode) {
+		int ots_typecode = publicKey.OtsParameters.GetType();
+		if (signature.OtsSignature.GetType().GetType() != ots_typecode) {
 			throw new System.ArgumentException("ots type from lsm signature does not match ots" + " signature type from embedded ots signature");
 		}
 		LMOtsParameters otsParameters = LMOtsParameters.GetParametersForType(ots_typecode);
@@ -174,7 +168,7 @@ public sealed partial class LmsEngine {
 	 * carries over the message absorbed into it (RFC 8554 sec. 5.4.2, Algorithm 6).
 	 */
 	public static bool VerifySignature(LmsPublicKeyParameters publicKey, LmsContext context) {
-		object contextSignature = context.GetSignature();
+		object contextSignature = context.Signature;
 		// Guaranteed by every route the library has to a verification context, all of which reach
 		// LMOtsPublicKey.createOtsContext with a decoded LMS signature. No public path to mis-construction.
 		if (!(contextSignature is LmsSignature)) {
@@ -182,7 +176,7 @@ public sealed partial class LmsEngine {
 		}
 		LmsSignature signature = (LmsSignature)contextSignature;
 		LMSigParameters sigParameters = signature.GetParameter();
-		byte[][] path = signature.GetY();
+		byte[][] path = signature.Y;
 		// Kc, the LM-OTS public key the signature computes for itself
 		byte[] Kc = context.CalculateKc();
 		byte[] I = publicKey.GetI();
@@ -190,11 +184,11 @@ public sealed partial class LmsEngine {
 		// The node the walk is at, and the hash it has computed for it: the leaf of the one-time key that
 		// signed, then each parent in turn, leaving the root the signature claims.
 		// RFC 8554 sec. 5.4.2 step 4: node_num = 2^h + q, tmp = H(I || u32str(node_num) || u16str(D_LEAF) || Kc)
-		int node_num = (1 << sigParameters.GetH()) + signature.GetQ();
+		int node_num = (1 << sigParameters.H) + signature.Q;
 		byte[] nodeHash = new byte[digest.GetDigestSize()];
 		digest.BlockUpdate(I, 0, I.Length);
-		LmsUtils.U32str(node_num, digest);
-		LmsUtils.U16str(D_LEAF, digest);
+		LmsUtilities.U32Str(node_num, digest);
+		LmsUtilities.U16Str(D_LEAF, digest);
 		digest.BlockUpdate(Kc, 0, Kc.Length);
 		digest.DoFinal(nodeHash, 0);
 		int i = 0;
@@ -212,8 +206,8 @@ public sealed partial class LmsEngine {
 			byte[] left = isOdd ? siblingHash : nodeHash;
 			byte[] right = isOdd ? nodeHash : siblingHash;
 			digest.BlockUpdate(I, 0, I.Length);
-			LmsUtils.U32str(node_num, digest);
-			LmsUtils.U16str(D_INTR, digest);
+			LmsUtilities.U32Str(node_num, digest);
+			LmsUtilities.U16Str(D_INTR, digest);
 			digest.BlockUpdate(left, 0, left.Length);
 			digest.BlockUpdate(right, 0, right.Length);
 			digest.DoFinal(nodeHash, 0);
@@ -223,7 +217,7 @@ public sealed partial class LmsEngine {
 
 	internal static bool VerifySignature(LmsPublicKeyParameters publicKey, LmsSignature signature, byte[] message) {
 		LmsContext context = GenerateVerifyContext(publicKey, signature);
-		LmsUtils.ByteArray(message, context);
+		LmsUtilities.ByteArray(message, context);
 		return VerifySignature(publicKey, context);
 	}
 
@@ -238,7 +232,7 @@ public sealed partial class LmsEngine {
 	public static LmsContext GenerateHSSVerifyContext(HssPublicKeyParameters publicKey, byte[] signature) {
 		HssSignature hssSignature;
 		try {
-			hssSignature = HssSignature.GetInstance(signature, publicKey.GetL());
+			hssSignature = HssSignature.GetInstance(signature, publicKey.L);
 		}
 		catch (System.IO.IOException e) {
 			throw Exceptions.IllegalStateException("cannot parse signature", e);
@@ -246,12 +240,12 @@ public sealed partial class LmsEngine {
 		LmsSignedPubKey[] signedPubKeys = hssSignature.GetSignedPubKey();
 		LmsPublicKeyParameters key;
 		if (signedPubKeys.Length != 0) {
-			key = signedPubKeys[signedPubKeys.Length - 1].GetPublicKey();
+			key = signedPubKeys[signedPubKeys.Length - 1].PublicKey;
 		}
 		else {
-			key = publicKey.GetLMSPublicKey();
+			key = publicKey.LmsPublicKey;
 		}
-		return GenerateVerifyContext(key, hssSignature.GetSignature()).WithSignedPublicKeys(signedPubKeys);
+		return GenerateVerifyContext(key, hssSignature.Signature).WithSignedPublicKeys(signedPubKeys);
 	}
 
 	/*
@@ -259,18 +253,18 @@ public sealed partial class LmsEngine {
 	 * message absorbed into it (RFC 8554 sec. 6.3): each chaining signature over the next tree's
 	 * public key, then the leaf tree's signature over the message.
 	 */
-	public static bool VerifyHSSSignature(HssPublicKeyParameters publicKey, LmsContext context) {
+	public static bool VerifyHssSignature(HssPublicKeyParameters publicKey, LmsContext context) {
 		bool passed = true;
 		LmsSignedPubKey[] sigKeys = context.GetSignedPubKeys();
-		if (sigKeys.Length != publicKey.GetL() - 1) {
+		if (sigKeys.Length != publicKey.L - 1) {
 			return false;
 		}
-		LmsPublicKeyParameters key = publicKey.GetLMSPublicKey();
+		LmsPublicKeyParameters key = publicKey.LmsPublicKey;
 		for (int i = 0; i < sigKeys.Length; i++) {
-			LmsSignature sig = sigKeys[i].GetSignature();
-			byte[] msg = EncodePublicKey(sigKeys[i].GetPublicKey());
+			LmsSignature sig = sigKeys[i].Signature;
+			byte[] msg = EncodePublicKey(sigKeys[i].PublicKey);
 			passed &= VerifySignature(key, sig, msg);
-			key = sigKeys[i].GetPublicKey();
+			key = sigKeys[i].PublicKey;
 		}
 		return passed & VerifySignature(key, context);
 	}
@@ -301,7 +295,7 @@ public sealed partial class LmsEngine {
 	 * @return { I of the child tree (16 bytes), master seed of the child tree (n bytes) }.
 	 */
 	public static byte[][] DeriveChildKey(LMOtsParameters otsParameters, byte[] I, byte[] masterSecret, int q) {
-		int n = otsParameters.GetN();
+		int n = otsParameters.N;
 		SeedDerive derive = new SeedDerive(I, masterSecret, DigestUtil.GetDigest(otsParameters));
 		derive.SetQ(q);
 		derive.SetJ(~1);

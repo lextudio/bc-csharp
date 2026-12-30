@@ -31,7 +31,7 @@ public partial class MLKemExtractor : IEncapsulatedSecretExtractor {
 
 	public virtual int EncapsulationLength {
 		get {
-			return engine.GetCipherTextBytes();
+			return engine.CipherTextBytes;
 		}
 	}
 }

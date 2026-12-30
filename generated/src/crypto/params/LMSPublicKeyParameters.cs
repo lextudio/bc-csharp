@@ -1,28 +1,24 @@
-namespace Org.BouncyCastle.Crypto.Parameters;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
-using ILmsContextBasedVerifier = Org.BouncyCastle.Crypto.Signers.ILmsContextBasedVerifier;
-using LmsContext = Org.BouncyCastle.Crypto.Signers.Lms.LmsContext;
-using LmsEngine = Org.BouncyCastle.Crypto.Signers.Lms.LmsEngine;
-using LmsSignature = Org.BouncyCastle.Crypto.Signers.Lms.LmsSignature;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 public partial class LmsPublicKeyParameters : LmsKeyParameters, ILmsContextBasedVerifier {
-	private readonly LmsParameters lmsParameters;
+	private readonly global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters;
 
 	private readonly byte[] I;
 
 	private readonly byte[] T1;
 
-	public LmsPublicKeyParameters(LMSigParameters parameterSet, LMOtsParameters lmOtsType, byte[] T1, byte[] I) : this(LmsParameters.Create(parameterSet, lmOtsType), Arrays.Clone(T1), Arrays.Clone(I)) {
+	public LmsPublicKeyParameters(LMSigParameters parameterSet, LMOtsParameters lmOtsType, byte[] T1, byte[] I) : this(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters.Create(parameterSet, lmOtsType), Arrays.Clone(T1), Arrays.Clone(I)) {
 	}
 
 	/*
 	 * Takes ownership of T1 and I: the caller must not modify them afterwards.
 	 */
-	internal LmsPublicKeyParameters(LmsParameters lmsParameters, byte[] T1, byte[] I) : base(false) {
+	internal LmsPublicKeyParameters(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters, byte[] T1, byte[] I) : base(false) {
 		this.lmsParameters = lmsParameters;
 		this.T1 = T1;
 		this.I = I;
@@ -31,6 +27,9 @@ public partial class LmsPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 	public static LmsPublicKeyParameters GetInstance(object src) {
 		if (src is LmsPublicKeyParameters) {
 			return (LmsPublicKeyParameters)src;
+		}
+		else if (src is System.IO.Stream and not InputStream) {
+			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)));
 		}
 		else if (src is DataInputStream) {
 			int pubType = ((DataInputStream)src).ReadInt();
@@ -45,9 +44,9 @@ public partial class LmsPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 			}
 			byte[] I = new byte[16];
 			((DataInputStream)src).ReadFully(I);
-			byte[] T1 = new byte[sigParameters.GetM()];
+			byte[] T1 = new byte[sigParameters.M];
 			((DataInputStream)src).ReadFully(T1);
-			return new LmsPublicKeyParameters(LmsParameters.Create(sigParameters, ostTypeCode), T1, I);
+			return new LmsPublicKeyParameters(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters.Create(sigParameters, ostTypeCode), T1, I);
 		}
 		else if (src is byte[]) {
 			InputStream @in = null;
@@ -76,16 +75,22 @@ public partial class LmsPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 		return this.ToByteArray();
 	}
 
-	public virtual LMSigParameters GetSigParameters() {
-		return lmsParameters.GetLMSigParam();
+	public virtual LMSigParameters SigParameters {
+		get {
+			return lmsParameters.GetLMSigParam();
+		}
 	}
 
-	public virtual LMOtsParameters GetOtsParameters() {
-		return lmsParameters.GetLMOTSParam();
+	public virtual LMOtsParameters OtsParameters {
+		get {
+			return lmsParameters.GetLMOTSParam();
+		}
 	}
 
-	public virtual LmsParameters GetLMSParameters() {
-		return lmsParameters;
+	public virtual global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters LmsParameters {
+		get {
+			return lmsParameters;
+		}
 	}
 
 	public virtual byte[] GetT1() {
@@ -129,8 +134,8 @@ public partial class LmsPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 	 */
 	internal virtual byte[] ToByteArray() {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		LmsKeyParameters.U32str(GetSigParameters().GetType(), bOut);
-		LmsKeyParameters.U32str(GetOtsParameters().GetType(), bOut);
+		LmsKeyParameters.U32str(SigParameters.GetType(), bOut);
+		LmsKeyParameters.U32str(OtsParameters.GetType(), bOut);
 		LmsKeyParameters.Bytes(I, bOut);
 		LmsKeyParameters.Bytes(T1, bOut);
 		return bOut.ToByteArray();
@@ -142,7 +147,7 @@ public partial class LmsPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 	 *
 	 * @throws IllegalStateException if the signature does not decode.
 	 */
-	public virtual LmsContext GenerateLMSContext(byte[] signature) {
+	public virtual LmsContext GenerateLmsContext(byte[] signature) {
 		try {
 			return LmsEngine.GenerateVerifyContext(this, LmsSignature.GetInstance(signature));
 		}

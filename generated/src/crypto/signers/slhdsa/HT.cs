@@ -39,8 +39,8 @@ internal partial class HT {
 		// adrs.setType(ADRS.TREE);
 		adrs.SetLayerAddress(unchecked((uint)(0)));
 		adrs.SetTreeAddress(unchecked((ulong)(idx_tree)));
-		Sig_Xmss SIG_tmp = xmss_sign(M, skSeed, idx_leaf, pkSeed, adrs);
-		Sig_Xmss[] SIG_HT = new Sig_Xmss[engine.D];
+		SIG_Xmss SIG_tmp = xmss_sign(M, skSeed, idx_leaf, pkSeed, adrs);
+		SIG_Xmss[] SIG_HT = new SIG_Xmss[engine.D];
 		SIG_HT[0] = SIG_tmp;
 		adrs.SetLayerAddress(unchecked((uint)(0)));
 		adrs.SetTreeAddress(unchecked((ulong)(idx_tree)));
@@ -71,7 +71,7 @@ internal partial class HT {
 
 	// Input: index idx, XMSS signature SIG_XMSS = (sig || AUTH), n-byte message M, public seed PK.seed, address ADRS
 	// Output: n-byte root value node[0]
-	internal virtual byte[] xmss_pkFromSig(int idx, Sig_Xmss sig_xmss, byte[] M, byte[] pkSeed, Adrs paramAdrs) {
+	internal virtual byte[] xmss_pkFromSig(int idx, SIG_Xmss sig_xmss, byte[] M, byte[] pkSeed, Adrs paramAdrs) {
 		Adrs adrs = new Adrs(paramAdrs);
 		// compute WOTS+ pk from WOTS+ sig
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.WotsHash)));
@@ -101,7 +101,7 @@ internal partial class HT {
 	//    # Input: n-byte message M, secret seed SK.seed, index idx, public seed PK.seed,
 	//    address ADRS
 	//    # Output: XMSS signature SIG_XMSS = (sig || AUTH)
-	internal virtual Sig_Xmss xmss_sign(byte[] M, byte[] skSeed, int idx, byte[] pkSeed, Adrs paramAdrs) {
+	internal virtual SIG_Xmss xmss_sign(byte[] M, byte[] skSeed, int idx, byte[] pkSeed, Adrs paramAdrs) {
 		byte[][] AUTH = new byte[engine.HPrime][];
 		Adrs adrs = new Adrs(paramAdrs);
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.Tree)));
@@ -116,7 +116,7 @@ internal partial class HT {
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.WotsHash)));
 		adrs.SetKeyPairAddress(unchecked((uint)(idx)));
 		byte[] sig = wots.Sign(M, skSeed, pkSeed, adrs);
-		return new Sig_Xmss(sig, AUTH);
+		return new SIG_Xmss(sig, AUTH);
 	}
 
 	// Input: Secret seed SK.seed, start index s, target node height z, public seed PK.seed, address ADRS
@@ -153,11 +153,11 @@ internal partial class HT {
 	//    # Input: Message M, signature SIG_HT, public seed PK.seed, tree index idx_tree,
 	//    leaf index idx_leaf, HT public key PK_HT.
 	//    # Output: Boolean
-	public virtual bool Verify(byte[] M, Sig_Xmss[] sig_ht, byte[] pkSeed, long idx_tree, int idx_leaf, byte[] PK_HT) {
+	public virtual bool Verify(byte[] M, SIG_Xmss[] sig_ht, byte[] pkSeed, long idx_tree, int idx_leaf, byte[] PK_HT) {
 		// init
 		Adrs adrs = new Adrs();
 		// verify
-		Sig_Xmss SIG_tmp = sig_ht[0];
+		SIG_Xmss SIG_tmp = sig_ht[0];
 		adrs.SetLayerAddress(unchecked((uint)(0)));
 		adrs.SetTreeAddress(unchecked((ulong)(idx_tree)));
 		byte[] node = xmss_pkFromSig(idx_leaf, SIG_tmp, M, pkSeed, adrs);

@@ -62,25 +62,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
         public static readonly SlhDsaParameterSet slh_dsa_shake_256f = new SlhDsaParameterSet("SLH-DSA-SHAKE-256f",
             new Shake256EngineProvider(n: 32, w: 16, d: 17, a: 9, k: 35, h: 68));
 
-        private static readonly Dictionary<string, SlhDsaParameterSet> ByName =
-            new Dictionary<string, SlhDsaParameterSet>()
-        {
-            { slh_dsa_sha2_128f.Name, slh_dsa_sha2_128f },
-            { slh_dsa_sha2_128s.Name, slh_dsa_sha2_128s },
-            { slh_dsa_sha2_192f.Name, slh_dsa_sha2_192f },
-            { slh_dsa_sha2_192s.Name, slh_dsa_sha2_192s },
-            { slh_dsa_sha2_256f.Name, slh_dsa_sha2_256f },
-            { slh_dsa_sha2_256s.Name, slh_dsa_sha2_256s },
-            { slh_dsa_shake_128f.Name, slh_dsa_shake_128f },
-            { slh_dsa_shake_128s.Name, slh_dsa_shake_128s },
-            { slh_dsa_shake_192f.Name, slh_dsa_shake_192f },
-            { slh_dsa_shake_192s.Name, slh_dsa_shake_192s },
-            { slh_dsa_shake_256f.Name, slh_dsa_shake_256f },
-            { slh_dsa_shake_256s.Name, slh_dsa_shake_256s },
-        };
-
-        internal static SlhDsaParameterSet FromName(string name) => CollectionUtilities.GetValueOrNull(ByName, name);
-
         private readonly string m_name;
         private readonly ISlhDsaEngineProvider m_engineProvider;
 
@@ -101,8 +82,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
         public override string ToString() => Name;
 
         internal int N => m_engineProvider.N;
-
-        internal SlhDsaEngine GetEngine() => m_engineProvider.Get();
     }
 
     internal sealed class Sha2EngineProvider

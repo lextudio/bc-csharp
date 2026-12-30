@@ -276,11 +276,6 @@ namespace Org.BouncyCastle.Cms
             return new AlgorithmIdentifier(sigAlgOid, sigAlgParams);
         }
 
-        internal static string[] GetDigestAliases(string algName)
-        {
-            return m_digestAliases.TryGetValue(algName, out var aliases) ? (string[])aliases.Clone() : new string[0];
-        }
-
         /**
         * Return the digest encryption algorithm using one of the standard
         * JCA string representations rather than the algorithm identifier (if

@@ -9,17 +9,6 @@ namespace Org.BouncyCastle.Asn1
 {
     partial class Asn1GeneralizedTime
     {
-        internal class Meta : Asn1UniversalType
-        {
-            internal static readonly Asn1UniversalType Instance = new Meta();
-
-            private Meta() : base(typeof(Asn1GeneralizedTime), Asn1Tags.GeneralizedTime) {}
-
-            internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString)
-            {
-                return CreatePrimitive(octetString.GetOctets());
-            }
-        }
 
         /// <summary>Return an <see cref="Asn1GeneralizedTime"/> from the given element, if it is one.</summary>
         /// <param name="element">The element.</param>
@@ -150,11 +139,6 @@ namespace Org.BouncyCastle.Asn1
         {
             return DateTime.ParseExact(s, format, DateTimeFormatInfo.InvariantInfo,
                 DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
-        }
-
-        private static string ToStringCanonical(DateTime dateTime)
-        {
-            return dateTime.ToUniversalTime().ToString(@"yyyyMMddHHmmss.FFFFFFFK", DateTimeFormatInfo.InvariantInfo);
         }
     }
 }

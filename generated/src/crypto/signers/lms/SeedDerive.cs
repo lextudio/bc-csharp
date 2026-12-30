@@ -1,10 +1,10 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 
-internal partial class SeedDerive {
-	private readonly byte[] I;
+public partial class SeedDerive {
+	private readonly byte[] I_;
 
 	private readonly byte[] masterSeed;
 
@@ -15,13 +15,15 @@ internal partial class SeedDerive {
 	private int j;
 
 	public SeedDerive(byte[] I, byte[] masterSeed, IDigest digest) {
-		this.I = I;
+		this.I_ = I;
 		this.masterSeed = masterSeed;
 		this.digest = digest;
 	}
 
-	public virtual int GetQ() {
-		return q;
+	public virtual int Q {
+		get {
+			return q;
+		}
 	}
 
 	public virtual void SetQ(int q) {
@@ -32,15 +34,17 @@ internal partial class SeedDerive {
 		this.j = j;
 	}
 
-	public virtual byte[] GetI() {
-		return I;
+	public virtual byte[] I {
+		get {
+			return I_;
+		}
 	}
 
 	public virtual byte[] DeriveSeed(byte[] target, int offset) {
 		if (target.Length - offset < digest.GetDigestSize()) {
 			throw new System.ArgumentException("target length is less than digest size.");
 		}
-		digest.BlockUpdate(I, 0, I.Length);
+		digest.BlockUpdate(I_, 0, I_.Length);
 		digest.Update((byte)(q >>> 24));
 		digest.Update((byte)(q >>> 16));
 		digest.Update((byte)(q >>> 8));

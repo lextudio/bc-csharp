@@ -34,19 +34,7 @@ namespace Org.BouncyCastle.Bcpg
             return new S2k(hashAlgorithm, iv, itCount);
         }
 
-        private const int ExpBias = 6;
-
-        private static long DeriveIterationCount(int itCount) => (16 + (itCount & 15)) << ((itCount >> 4) + ExpBias);
-
         private static byte[] GenerateIV(SecureRandom secureRandom) => SecureRandom.GetNextBytes(secureRandom, 8);
-
-        private static void WriteCheckedByte(BcpgOutputStream bcpgOut, int val, string valName)
-        {
-            if ((val & 0xFFFFFF00) != 0)
-                throw new InvalidOperationException(valName + " not encodable");
-
-            bcpgOut.WriteByte((byte)val);
-        }
         partial class Argon2Params
         {
             /// <summary>Get the default source of randomness.</summary>
@@ -67,9 +55,6 @@ namespace Org.BouncyCastle.Bcpg
             /// <returns>The parameters.</returns>
             public static Argon2Params RecommendedParameters(SecureRandom secureRandom) =>
                 new Argon2Params(1, 4, 21, secureRandom);
-
-            private static byte[] GenerateSalt(SecureRandom secureRandom) =>
-                SecureRandom.GetNextBytes(secureRandom, 16);
         }
     }
 }

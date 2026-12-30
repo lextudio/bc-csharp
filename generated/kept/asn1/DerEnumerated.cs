@@ -8,19 +8,6 @@ namespace Org.BouncyCastle.Asn1
 {
     partial class DerEnumerated
     {
-        internal class Meta : Asn1UniversalType
-        {
-            internal static readonly Asn1UniversalType Instance = new Meta();
-
-            private Meta() : base(typeof(DerEnumerated), Asn1Tags.Enumerated) {}
-
-            internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString)
-            {
-                return CreatePrimitive(octetString.GetOctets());
-            }
-        }
-
-        private static readonly DerEnumerated[] SmallConstants = new DerEnumerated[16];
 
         /// <summary>Return an <see cref="DerEnumerated"/> from the given element, if it is one.</summary>
         /// <param name="element">The element.</param>

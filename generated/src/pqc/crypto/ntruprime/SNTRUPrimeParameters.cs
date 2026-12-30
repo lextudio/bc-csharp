@@ -1,0 +1,114 @@
+namespace Org.BouncyCastle.Pqc.Crypto.NtruPrime;
+
+using Sharpen;
+using IKemParameters = Org.BouncyCastle.Pqc.Crypto.IKemParameters;
+
+/*
+ * StreamLined NTRU Prime Parameter Specs
+ */
+public partial class SNtruPrimeParameters : IKemParameters {
+	public static readonly SNtruPrimeParameters sntrup653 = new SNtruPrimeParameters("sntrup653", 653, 4621, 288, 994, 865, 994, 1518, 32);
+
+	public static readonly SNtruPrimeParameters sntrup761 = new SNtruPrimeParameters("sntrup761", 761, 4591, 286, 1158, 1007, 1158, 1763, 32);
+
+	public static readonly SNtruPrimeParameters sntrup857 = new SNtruPrimeParameters("sntrup857", 857, 5167, 322, 1322, 1152, 1322, 1999, 32);
+
+	public static readonly SNtruPrimeParameters sntrup953 = new SNtruPrimeParameters("sntrup953", 953, 6343, 396, 1505, 1317, 1505, 2254, 32);
+
+	public static readonly SNtruPrimeParameters sntrup1013 = new SNtruPrimeParameters("sntrup1013", 1013, 7177, 448, 1623, 1423, 1623, 2417, 32);
+
+	public static readonly SNtruPrimeParameters sntrup1277 = new SNtruPrimeParameters("sntrup1277", 1277, 7879, 492, 2067, 1815, 2067, 3059, 32);
+
+	private readonly string name;
+
+	private readonly int p;
+
+	private readonly int q;
+
+	private readonly int w;
+
+	private readonly int rqPolynomialBytes;
+
+	private readonly int roundedPolynomialBytes;
+
+	private readonly int publicKeyBytes;
+
+	private readonly int privateKeyBytes;
+
+	private readonly int sharedKeyBytes;
+
+	/*
+	 * Construct Parameter set and initialize engine
+	 *
+	 * @param name                   name of parameter spec
+	 * @param p                      p is prime and degree of ring polynomial
+	 * @param q                      q is prime and used for irreducible ring polynomial
+	 * @param w                      w is a positive integer less than p
+	 * @param rqPolynomialBytes      rqPolynomialBytes is bytes taken to represent the ring polynomial
+	 * @param roundedPolynomialBytes roundedPolynomialBytes is bytes taken to represent rounded polynomial
+	 * @param publicKeyBytes         Public Key byte length
+	 * @param privateKeyBytes        Private Key byte length
+	 */
+	private SNtruPrimeParameters(string name, int p, int q, int w, int rqPolynomialBytes, int roundedPolynomialBytes, int publicKeyBytes, int privateKeyBytes, int sharedKeyBytes) {
+		this.name = name;
+		this.p = p;
+		this.q = q;
+		this.w = w;
+		this.rqPolynomialBytes = rqPolynomialBytes;
+		this.roundedPolynomialBytes = roundedPolynomialBytes;
+		this.publicKeyBytes = publicKeyBytes;
+		this.privateKeyBytes = privateKeyBytes;
+		this.sharedKeyBytes = sharedKeyBytes;
+	}
+
+	public virtual string GetName() {
+		return name;
+	}
+
+	public virtual int P {
+		get {
+			return p;
+		}
+	}
+
+	public virtual int Q {
+		get {
+			return q;
+		}
+	}
+
+	public virtual int GetW() {
+		return w;
+	}
+
+	public virtual int GetPublicKeyBytes() {
+		return publicKeyBytes;
+	}
+
+	public virtual int GetPrivateKeyBytes() {
+		return privateKeyBytes;
+	}
+
+	public virtual int GetRqPolynomialBytes() {
+		return rqPolynomialBytes;
+	}
+
+	public virtual int GetRoundedPolynomialBytes() {
+		return roundedPolynomialBytes;
+	}
+
+	public virtual int DefaultKeySize {
+		get {
+			return sharedKeyBytes * 8;
+		}
+	}
+
+	/*
+	 * Return the size in bytes of an encapsulation produced for this parameter set, so that the
+	 * encapsulating side - which holds only a public key and no extractor - reads it from the same
+	 * place SNTRUPrimeKEMExtractor does.
+	 */
+	public virtual int GetEncapsulationLength() {
+		return roundedPolynomialBytes + 32;
+	}
+}

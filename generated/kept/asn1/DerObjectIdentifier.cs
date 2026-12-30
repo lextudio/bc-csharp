@@ -12,17 +12,6 @@ namespace Org.BouncyCastle.Asn1
 {
     partial class DerObjectIdentifier
     {
-        internal class Meta : Asn1UniversalType
-        {
-            internal static readonly Asn1UniversalType Instance = new Meta();
-
-            private Meta() : base(typeof(DerObjectIdentifier), Asn1Tags.ObjectIdentifier) {}
-
-            internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString)
-            {
-                return CreatePrimitive(octetString.GetOctets(), clone: false);
-            }
-        }
 
         private sealed class ArcOrderComparer
             : IComparer<DerObjectIdentifier>
@@ -98,31 +87,10 @@ namespace Org.BouncyCastle.Asn1
             return false;
         }
 
-        private const long LongLimit = (long.MaxValue >> 7) - 0x7F;
-
-        private static readonly DerObjectIdentifier[] Cache = new DerObjectIdentifier[1024];
-
         /// <summary>Return the ID.</summary>
         public string GetID()
         {
             return Objects.EnsureSingletonInitialized(ref identifier, contents, ParseContents);
-        }
-
-        private static bool ContentsEquals(byte[] a, byte[] b, int bLen) => Arrays.AreEqual(a, 0, a.Length, b, 0, bLen);
-
-        private static void WriteField(Span<byte> buf, ref int off, string identifier, int from, int to, uint extra)
-        {
-            int length = to - from;
-            if (length <= 19)
-            {
-                var fieldValue = ulong.Parse(identifier.AsSpan(from, length)) + extra;
-                Asn1RelativeOid.WriteField(buf, ref off, fieldValue);
-            }
-            else
-            {
-                var fieldValue = new BigInteger(identifier.Substring(from, length)).Add(BigInteger.ValueOf(extra));
-                Asn1RelativeOid.WriteField(buf, ref off, fieldValue);
-            }
         }
     }
 }

@@ -1,19 +1,17 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
-using LMSigParameters = Org.BouncyCastle.Crypto.Parameters.LMSigParameters;
-using LmsParameters = Org.BouncyCastle.Crypto.Parameters.LmsParameters;
 
-internal partial class LmsUtils {
-	public static void U32str(int n, IDigest d) {
+public partial class LmsUtilities {
+	public static void U32Str(int n, IDigest d) {
 		d.Update((byte)(n >>> 24));
 		d.Update((byte)(n >>> 16));
 		d.Update((byte)(n >>> 8));
 		d.Update((byte)n);
 	}
 
-	public static void U16str(short n, IDigest d) {
+	public static void U16Str(short n, IDigest d) {
 		d.Update((byte)(n >>> 8));
 		d.Update((byte)n);
 	}
@@ -31,6 +29,6 @@ internal partial class LmsUtils {
 			throw new System.ArgumentNullException(null, "lmsParameters cannot be null");
 		}
 		LMSigParameters sigParameters = lmsParameters.GetLMSigParam();
-		return (1 << sigParameters.GetH()) * sigParameters.GetM();
+		return (1 << sigParameters.H) * sigParameters.M;
 	}
 }

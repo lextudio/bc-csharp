@@ -1,9 +1,6 @@
-namespace Org.BouncyCastle.Crypto.Parameters;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
-using ILmsContextBasedVerifier = Org.BouncyCastle.Crypto.Signers.ILmsContextBasedVerifier;
-using LmsContext = Org.BouncyCastle.Crypto.Signers.Lms.LmsContext;
-using LmsEngine = Org.BouncyCastle.Crypto.Signers.Lms.LmsEngine;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 public partial class HssPublicKeyParameters : LmsKeyParameters, ILmsContextBasedVerifier {
@@ -22,6 +19,9 @@ public partial class HssPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 	public static HssPublicKeyParameters GetInstance(object src) {
 		if (src is HssPublicKeyParameters) {
 			return (HssPublicKeyParameters)src;
+		}
+		else if (src is System.IO.Stream and not InputStream) {
+			return GetInstance(new DataInputStream(InputStream.From((System.IO.Stream)src)));
 		}
 		else if (src is DataInputStream) {
 			int L = ((DataInputStream)src).ReadInt();
@@ -54,12 +54,16 @@ public partial class HssPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 		throw new System.ArgumentException("cannot parse " + src);
 	}
 
-	public virtual int GetL() {
-		return l;
+	public virtual int L {
+		get {
+			return l;
+		}
 	}
 
-	public virtual LmsPublicKeyParameters GetLMSPublicKey() {
-		return lmsPublicKey;
+	public virtual LmsPublicKeyParameters LmsPublicKey {
+		get {
+			return lmsPublicKey;
+		}
 	}
 
 	public override bool Equals(object o) {
@@ -89,11 +93,11 @@ public partial class HssPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 		return bOut.ToByteArray();
 	}
 
-	public virtual LmsContext GenerateLMSContext(byte[] sigEnc) {
+	public virtual LmsContext GenerateLmsContext(byte[] sigEnc) {
 		return LmsEngine.GenerateHSSVerifyContext(this, sigEnc);
 	}
 
 	public virtual bool Verify(LmsContext context) {
-		return LmsEngine.VerifyHSSSignature(this, context);
+		return LmsEngine.VerifyHssSignature(this, context);
 	}
 }

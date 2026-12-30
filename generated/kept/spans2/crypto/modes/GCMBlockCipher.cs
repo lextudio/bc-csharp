@@ -23,12 +23,5 @@ partial class GcmBlockCipher {
 		EncryptBlock(input_, 0, output_, 0);
 		output_.CopyTo(output);
 	}
-	private void ProcessPartial(Span<byte> partialBlock, Span<byte> output) {
-		var partialBlock_ = partialBlock.ToArray();
-		var output_ = output.ToArray();
-		ProcessPartial(partialBlock_, 0, partialBlock.Length, output_, 0);
-		partialBlock_.CopyTo(partialBlock);
-		output_.CopyTo(output);
-	}
 }
 }

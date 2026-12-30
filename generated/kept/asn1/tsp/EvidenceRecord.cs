@@ -6,11 +6,6 @@ namespace Org.BouncyCastle.Asn1.Tsp
 {
     partial class EvidenceRecord
     {
-        /**
-         * ERS {iso(1) identified-organization(3) dod(6) internet(1) security(5) mechanisms(5) ltans(11)
-         * id-mod(0) id-mod-ers88(2) id-mod-ers88-v1(1) }
-         */
-        private static readonly DerObjectIdentifier Oid = new DerObjectIdentifier("1.3.6.1.5.5.11.0.2.1");
 
         /// <summary>Return an <see cref="EvidenceRecord"/> from a tagged object.</summary>
         /// <param name="taggedObject">The tagged object.</param>

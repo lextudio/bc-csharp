@@ -107,7 +107,7 @@ public abstract partial class Asn1ia5String : DerStringBase, IAsn1String {
 		@out.WriteEncodingDL(withTag, IBerTags.IA5_STRING, contents);
 	}
 
-	internal sealed override bool Asn1Equals(Asn1Object other) {
+	public sealed override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1ia5String)) {
 			return false;
 		}

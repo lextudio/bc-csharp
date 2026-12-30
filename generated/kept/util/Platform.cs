@@ -26,11 +26,6 @@ namespace Org.BouncyCastle.Utilities
             }
         }
 
-        internal static int IndexOf(string source, char value)
-        {
-            return InvariantCompareInfo.IndexOf(source, value, CompareOptions.Ordinal);
-        }
-
         internal static int IndexOf(string source, string value)
         {
             return InvariantCompareInfo.IndexOf(source, value, CompareOptions.Ordinal);
@@ -41,20 +36,10 @@ namespace Org.BouncyCastle.Utilities
             return InvariantCompareInfo.IndexOf(source, value, startIndex, CompareOptions.Ordinal);
         }
 
-        internal static int IndexOf(string source, string value, int startIndex)
-        {
-            return InvariantCompareInfo.IndexOf(source, value, startIndex, CompareOptions.Ordinal);
-        }
-
         internal static bool Is64BitProcess
         {
 
             get { return Environment.Is64BitProcess; }
-        }
-
-        internal static int LastIndexOf(string source, string value)
-        {
-            return InvariantCompareInfo.LastIndexOf(source, value, CompareOptions.Ordinal);
         }
 
         internal static bool StartsWith(string source, string prefix)

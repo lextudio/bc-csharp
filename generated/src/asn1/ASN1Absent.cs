@@ -26,7 +26,7 @@ public partial class Asn1Absent : Asn1Object {
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
 	}
 
-	internal override bool Asn1Equals(Asn1Object o) {
+	public override bool Asn1Equals(Asn1Object o) {
 		return (object)o == (object)this;
 	}
 }

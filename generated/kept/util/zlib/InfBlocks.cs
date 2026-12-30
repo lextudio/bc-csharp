@@ -54,13 +54,9 @@ namespace Org.BouncyCastle.Utilities.Zlib {
 
         private const int Z_OK=0;
         private const int Z_STREAM_END=1;
-        private const int Z_NEED_DICT=2;
-        private const int Z_ERRNO=-1;
         private const int Z_STREAM_ERROR=-2;
         private const int Z_DATA_ERROR=-3;
-        private const int Z_MEM_ERROR=-4;
         private const int Z_BUF_ERROR=-5;
-        private const int Z_VERSION_ERROR=-6;
 
         private const int TYPE=0;  // get type bits (3, including end bit)
         private const int LENS=1;  // get lengths for stored
@@ -545,12 +541,6 @@ namespace Org.BouncyCastle.Utilities.Zlib {
         internal void set_dictionary(byte[] d, int start, int n){
             System.Array.Copy(d, start, window, 0, n);
             read = write = n;
-        }
-
-        // Returns true if inflate is currently at the end of a block generated
-        // by Z_SYNC_FLUSH or Z_FULL_FLUSH. 
-        internal int sync_point(){
-            return mode == LENS ? 1 : 0;
         }
 
         // copy as much as possible from the sliding window to the output area

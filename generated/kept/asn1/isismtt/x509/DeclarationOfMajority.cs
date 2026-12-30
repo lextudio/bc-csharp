@@ -42,24 +42,5 @@ namespace Org.BouncyCastle.Asn1.IsisMtt.X509
         /// </exception>
         public static DeclarationOfMajority GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
             Asn1Utilities.GetTaggedChoice(taggedObject, declaredExplicit, GetInstance);
-
-        private static Asn1Encodable GetOptionalBaseObject(Asn1TaggedObject taggedObject)
-        {
-            if (taggedObject.HasContextTag())
-            {
-                switch (taggedObject.TagNo)
-                {
-                case (int)Choice.NotYoungerThan:
-                    return DerInteger.GetTagged(taggedObject, false);
-                case (int)Choice.FullAgeAtCountry:
-                    // TODO Add type for fullAgeAtCountry?
-                    return Asn1Sequence.GetTagged(taggedObject, false);
-                case (int)Choice.DateOfBirth:
-                    return Asn1GeneralizedTime.GetTagged(taggedObject, false);
-                }
-            }
-
-            return null;
-        }
     }
 }

@@ -1,4 +1,4 @@
-namespace Org.BouncyCastle.Crypto.Generators;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
@@ -7,9 +7,6 @@ using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using DefaultServiceProperties = Org.BouncyCastle.Crypto.Constraints.DefaultServiceProperties;
 using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCipherKeyPairGenerator;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
-using LMSigParameters = Org.BouncyCastle.Crypto.Parameters.LMSigParameters;
-using LmsKeyGenerationParameters = Org.BouncyCastle.Crypto.Parameters.LmsKeyGenerationParameters;
-using LmsPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.LmsPrivateKeyParameters;
 
 public partial class LmsKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	internal LmsKeyGenerationParameters param;

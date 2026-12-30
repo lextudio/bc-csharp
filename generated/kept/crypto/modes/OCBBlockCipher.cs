@@ -9,40 +9,6 @@ namespace Org.BouncyCastle.Crypto.Modes
     partial class OcbBlockCipher
     {
 
-        private int ProcessNonce(ReadOnlySpan<byte> N)
-        {
-            // TODO[api] Redesign to avoid this exceptional case
-            // Avoid problems if ProcessNonce() was overridden before this method even existed.
-            if (GetType() != typeof(OcbBlockCipher))
-                return ProcessNonce(N.ToArray());
-
-            Span<byte> nonce = stackalloc byte[16];
-            N.CopyTo(nonce[^N.Length..]);
-            nonce[0] = (byte)(macSize << 4);
-            nonce[15 - N.Length] |= 1;
-
-            int bottom = nonce[15] & 0x3F;
-            nonce[15] &= 0xC0;
-
-            /*
-             * When used with incrementing nonces, the cipher is only applied once every 64 inits.
-             */
-            if (KtopInput == null || !nonce.SequenceEqual(KtopInput))
-            {
-                KtopInput = nonce.ToArray();
-
-                Span<byte> Ktop = stackalloc byte[16];
-                hashCipher.ProcessBlock(KtopInput, Ktop);
-                Ktop.CopyTo(Stretch);
-                for (int i = 0; i < 8; ++i)
-                {
-                    Stretch[16 + i] = (byte)(Ktop[i] ^ Ktop[i + 1]);
-                }
-            }
-
-            return bottom;
-        }
-
         /// <inheritdoc/>
         public virtual int GetBlockSize()
         {

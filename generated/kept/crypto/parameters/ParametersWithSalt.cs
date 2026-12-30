@@ -16,11 +16,6 @@ namespace Org.BouncyCastle.Crypto.Parameters
         public void CopySaltTo(byte[] buf, int off, int len) => Arrays.CopyBufferToSegment(salt, buf, off, len);
 
         /// <summary>
-        /// Allows internal access to the salt as a <see cref="ReadOnlySpan{T}"/>.
-        /// </summary>
-        internal ReadOnlySpan<byte> InternalSalt => salt;
-
-        /// <summary>
         /// Return the length of the salt in bytes.
         /// </summary>
         /// <returns>The length of the salt in bytes.</returns>

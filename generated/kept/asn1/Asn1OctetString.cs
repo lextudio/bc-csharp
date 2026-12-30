@@ -9,8 +9,6 @@ namespace Org.BouncyCastle.Asn1
     partial class Asn1OctetString
     {
 
-        internal static readonly byte[] EmptyOctets = Array.Empty<byte>();
-
         /// <summary>Return an <see cref="Asn1OctetString"/> from the given element, if it is one.</summary>
         /// <param name="element">The element.</param>
         /// <returns>
@@ -26,11 +24,6 @@ namespace Org.BouncyCastle.Asn1
                 return existing;
 
             return null;
-        }
-
-        internal ReadOnlyMemory<byte> GetOctetsMemory()
-        {
-            return GetOctets().AsMemory();
         }
 
         internal ReadOnlySpan<byte> GetOctetsSpan()

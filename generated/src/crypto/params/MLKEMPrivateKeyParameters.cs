@@ -35,10 +35,10 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 	public MLKemPrivateKeyParameters(MLKemParameters @params, byte[] s, byte[] hpk, byte[] nonce, byte[] t, byte[] rho, byte[] seed) : base(true, @params) {
 		// the hash check in validate() sees only the concatenation, so a component boundary in the wrong place must be caught here
 		MLKemEngine engine = MLKemEngine.GetInstance(@params);
-		CheckLength(s, engine.GetIndCpaSecretKeyBytes(), "s");
+		CheckLength(s, engine.IndCpaSecretKeyBytes, "s");
 		CheckLength(hpk, MLKemEngine.SymBytes, "hpk");
 		CheckLength(nonce, MLKemEngine.SymBytes, "nonce");
-		CheckLength(t, engine.GetPolyVecBytes(), "t");
+		CheckLength(t, engine.PolyVecBytes, "t");
 		CheckLength(rho, MLKemEngine.SymBytes, "rho");
 		if (seed != null) {
 			CheckLength(seed, MLKemEngine.SeedBytes, "seed");
@@ -59,7 +59,7 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 
 	public MLKemPrivateKeyParameters(MLKemParameters @params, byte[] encoding, MLKemPublicKeyParameters pubKey) : base(true, @params) {
 		MLKemEngine eng = MLKemEngine.GetInstance(@params);
-		if (encoding.Length != MLKemEngine.SeedBytes && encoding.Length != eng.GetIndCpaSecretKeyBytes() + eng.GetIndCpaPublicKeyBytes() + 2 * MLKemEngine.SymBytes) {
+		if (encoding.Length != MLKemEngine.SeedBytes && encoding.Length != eng.IndCpaSecretKeyBytes + eng.IndCpaPublicKeyBytes + 2 * MLKemEngine.SymBytes) {
 			throw new System.ArgumentException("'encoding' has invalid length");
 		}
 		if (encoding.Length == MLKemEngine.SeedBytes) {
@@ -73,10 +73,10 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 		}
 		else {
 			int index = 0;
-			this.s = Arrays.CopyOfRange(encoding, 0, eng.GetIndCpaSecretKeyBytes());
-			index += eng.GetIndCpaSecretKeyBytes();
-			this.t = Arrays.CopyOfRange(encoding, index, index + eng.GetIndCpaPublicKeyBytes() - MLKemEngine.SymBytes);
-			index += eng.GetIndCpaPublicKeyBytes() - MLKemEngine.SymBytes;
+			this.s = Arrays.CopyOfRange(encoding, 0, eng.IndCpaSecretKeyBytes);
+			index += eng.IndCpaSecretKeyBytes;
+			this.t = Arrays.CopyOfRange(encoding, index, index + eng.IndCpaPublicKeyBytes - MLKemEngine.SymBytes);
+			index += eng.IndCpaPublicKeyBytes - MLKemEngine.SymBytes;
 			this.rho = Arrays.CopyOfRange(encoding, index, index + 32);
 			index += 32;
 			this.hpk = Arrays.CopyOfRange(encoding, index, index + 32);

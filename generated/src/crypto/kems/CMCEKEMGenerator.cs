@@ -12,11 +12,11 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 /*
  * @deprecated Now believed unsafe to use - will be removed in a future release.
  */
-public partial class CmcekemGenerator : IEncapsulatedSecretGenerator {
+public partial class CmceKemGenerator : IEncapsulatedSecretGenerator {
 	// the source of randomness
 	private readonly SecureRandom sr;
 
-	public CmcekemGenerator(SecureRandom random) {
+	public CmceKemGenerator(SecureRandom random) {
 		this.sr = CryptoServicesRegistrar.GetSecureRandom(random);
 	}
 
@@ -26,6 +26,6 @@ public partial class CmcekemGenerator : IEncapsulatedSecretGenerator {
 		byte[] cipher_text = new byte[engine.GetCipherTextSize()];
 		byte[] sessionKey = new byte[engine.GetSessionKeySize()];
 		engine.Kem_enc(cipher_text, sessionKey, key.GetEncoded(), sr);
-		return new global::Org.BouncyCastle.Pqc.Crypto.Util.SecretWithEncapsulationImpl(sessionKey, cipher_text);
+		return new global::Org.BouncyCastle.Pqc.Crypto.Utilities.SecretWithEncapsulationImpl(sessionKey, cipher_text);
 	}
 }

@@ -1,4 +1,4 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
@@ -6,7 +6,7 @@ using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 /*
  * Type to assist in build LMS messages.
  */
-internal partial class Composer {
+public partial class Composer {
 	private readonly ByteArrayOutputStream bos = new ByteArrayOutputStream();
 
 	private Composer() {
@@ -16,13 +16,13 @@ internal partial class Composer {
 		return new Composer();
 	}
 
-	public virtual Composer U64str(long n) {
-		U32str((int)(n >>> 32));
-		U32str((int)n);
+	public virtual Composer U64Str(long n) {
+		U32Str((int)(n >>> 32));
+		U32Str((int)n);
 		return this;
 	}
 
-	public virtual Composer U32str(int n) {
+	public virtual Composer U32Str(int n) {
 		bos.Write((sbyte)((byte)(n >>> 24)));
 		bos.Write((sbyte)((byte)(n >>> 16)));
 		bos.Write((sbyte)((byte)(n >>> 8)));
@@ -30,7 +30,7 @@ internal partial class Composer {
 		return this;
 	}
 
-	public virtual Composer U16str(int n) {
+	public virtual Composer U16Str(int n) {
 		n &= 0xFFFF;
 		bos.Write((sbyte)((byte)(n >>> 8)));
 		bos.Write((sbyte)((byte)n));

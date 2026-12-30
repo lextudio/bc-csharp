@@ -104,11 +104,11 @@ public partial class CmceEngine {
 		SYND_BYTES = (PK_NROWS + 7) / 8;
 		GFMASK = (1 << GFBITS) - 1;
 		if (GFBITS == 12) {
-			gf = new Gf12();
+			gf = new GF12();
 			benes = new Benes12(SYS_N, SYS_T, GFBITS);
 		}
 		else {
-			gf = new Gf13();
+			gf = new GF13();
 			benes = new Benes13(SYS_N, SYS_T, GFBITS);
 		}
 		usePadding = SYS_T % 8 != 0;

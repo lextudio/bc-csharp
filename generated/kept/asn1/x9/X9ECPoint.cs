@@ -10,7 +10,5 @@ namespace Org.BouncyCastle.Asn1.X9
 
         /// <summary>Return the point encoding.</summary>
         public byte[] GetPointEncoding() => Arrays.Clone(encoding.GetOctets());
-
-        private ECPoint CreatePoint() => c.DecodePoint(encoding.GetOctets());
     }
 }

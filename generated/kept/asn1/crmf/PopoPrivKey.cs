@@ -13,26 +13,5 @@ namespace Org.BouncyCastle.Asn1.Crmf
         /// <returns>The <see cref="PopoPrivKey"/>.</returns>
         public static PopoPrivKey GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
             Asn1Utilities.GetTaggedChoice(taggedObject, declaredExplicit, GetInstance);
-
-        private static Asn1Encodable GetOptionalBaseObject(Asn1TaggedObject taggedObject)
-        {
-            if (taggedObject.HasContextTag())
-            {
-                switch (taggedObject.TagNo)
-                {
-                case thisMessage:
-                case dhMAC:
-                    return DerBitString.GetTagged(taggedObject, false);
-                case subsequentMessage:
-                    return SubsequentMessage.ValueOf(DerInteger.GetTagged(taggedObject, false).IntValueExact);
-                case agreeMAC:
-                    return PKMacValue.GetTagged(taggedObject, false);
-                case encryptedKey:
-                    return EnvelopedData.GetTagged(taggedObject, false);
-
-                }
-            }
-            return null;
-        }
     }
 }

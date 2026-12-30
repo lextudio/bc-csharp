@@ -2,7 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Sharpen;
 
-internal abstract partial class Asn1Type {
+public abstract partial class Asn1Type {
 	internal readonly System.Type javaClass;
 
 	internal Asn1Type(System.Type javaClass) {

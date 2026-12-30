@@ -13,48 +13,6 @@ namespace Org.BouncyCastle.Math.EC
 
         /// <summary>Return the encoded.</summary>
         public virtual byte[] GetEncoded() => GetEncoded(false);
-
-        private class ValidityCallback
-            : IPreCompCallback
-        {
-            private readonly ECPoint m_outer;
-            private readonly bool m_decompressed, m_checkOrder;
-
-            internal ValidityCallback(ECPoint outer, bool decompressed, bool checkOrder)
-            {
-                m_outer = outer;
-                m_decompressed = decompressed;
-                m_checkOrder = checkOrder;
-            }
-
-            public PreCompInfo Precompute(PreCompInfo existing)
-            {
-                ValidityPreCompInfo info = existing as ValidityPreCompInfo ?? new ValidityPreCompInfo();
-
-                if (info.HasFailed())
-                    return info;
-
-                if (!info.HasCurveEquationPassed())
-                {
-                    if (!m_decompressed && !m_outer.SatisfiesCurveEquation())
-                    {
-                        info.ReportFailed();
-                        return info;
-                    }
-                    info.ReportCurveEquationPassed();
-                }
-                if (m_checkOrder && !info.HasOrderPassed())
-                {
-                    if (!m_outer.SatisfiesOrder())
-                    {
-                        info.ReportFailed();
-                        return info;
-                    }
-                    info.ReportOrderPassed();
-                }
-                return info;
-            }
-        }
     }
 
     /// <summary>Base class for elliptic curve points.</summary>

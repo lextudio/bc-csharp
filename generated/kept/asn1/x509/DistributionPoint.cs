@@ -15,17 +15,5 @@ namespace Org.BouncyCastle.Asn1.X509
 
         /// <summary>Gets the distribution point name.</summary>
         public DistributionPointName DistributionPointName => distributionPoint;
-
-        private void AppendObject(StringBuilder buf, string name, string val)
-        {
-            string indent = "    ";
-            buf.Append(indent);
-            buf.Append(name);
-            buf.AppendLine(":");
-            buf.Append(indent);
-            buf.Append(indent);
-            buf.Append(val);
-            buf.AppendLine();
-        }
     }
 }

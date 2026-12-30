@@ -21,16 +21,6 @@ namespace Org.BouncyCastle.Utilities
         /// </summary>
         public static Encoding UTF8 => StrictUtf8;
 
-        internal static void AppendFromByteArray(StringBuilder sb, byte[] buf, int off, int len)
-        {
-            sb.EnsureCapacity(sb.Length + len);
-
-            for (int i = 0; i < len; ++i)
-            {
-                sb.Append(Convert.ToChar(buf[off + i]));
-            }
-        }
-
         internal static bool IsOneOf(string s, params string[] candidates)
         {
             foreach (string candidate in candidates)

@@ -415,10 +415,10 @@ public abstract partial class SlhDsaEngine {
 		if (((1 + engine.K * (1 + engine.A) + engine.H + engine.D * engine.WotsLen) * engine.N) != signature.Length) {
 			return false;
 		}
-		Sig sig = new Sig(engine.N, engine.K, engine.A, engine.D, engine.HPrime, engine.WotsLen, signature);
+		SIG sig = new SIG(engine.N, engine.K, engine.A, engine.D, engine.HPrime, engine.WotsLen, signature);
 		byte[] R = sig.GetR();
-		Sig_Fors[] sig_fors = sig.GetSIG_FORS();
-		Sig_Xmss[] SIG_HT = sig.GetSIG_HT();
+		SIG_Fors[] sig_fors = sig.GetSIG_FORS();
+		SIG_Xmss[] SIG_HT = sig.GetSIG_HT();
 		// compute message digest and index
 		IndexedDigest idxDigest = engine.HMsg(R, pkSeed, pkRoot, msgPrefix, msg);
 		byte[] mHash = idxDigest.m_digest;
@@ -453,7 +453,7 @@ public abstract partial class SlhDsaEngine {
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.ForsTree)));
 		adrs.SetTreeAddress(unchecked((ulong)(idx_tree)));
 		adrs.SetKeyPairAddress(unchecked((uint)(idx_leaf)));
-		Sig_Fors[] sig_fors = fors.Sign(mHash, skSeed, pkSeed, adrs);
+		SIG_Fors[] sig_fors = fors.Sign(mHash, skSeed, pkSeed, adrs);
 		// get FORS public key - spec shows M?
 		adrs = new Adrs();
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.ForsTree)));

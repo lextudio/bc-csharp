@@ -4,7 +4,6 @@ namespace Org.BouncyCastle.Asn1.X509
 {
     partial class Extension
     {
-        private static readonly DerBoolean DefaultCritical = DerBoolean.False;
 
         /// <summary>Return an <see cref="Extension"/> from a tagged object.</summary>
         /// <param name="taggedObject">The tagged object.</param>
@@ -41,17 +40,5 @@ namespace Org.BouncyCastle.Asn1.X509
 
         /// <summary>Return the x 509 extension.</summary>
         public X509Extension GetX509Extension() => new X509Extension(critical, value);
-
-        internal static Asn1Object ConvertValueToObject(Asn1OctetString extnValue)
-        {
-            try
-            {
-                return Asn1Object.FromByteArray(extnValue.GetOctets());
-            }
-            catch (Exception e)
-            {
-                throw new ArgumentException("can't convert extension", e);
-            }
-        }
     }
 }

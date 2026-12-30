@@ -197,38 +197,5 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
                 return false;
             }
         }
-
-        /// <exception cref="PgpException"/>
-        private static void JoinPgpSignatureList(IList<PgpSignature> source, IList<PgpSignature> rlt, bool needBreak,
-            bool isNotNull)
-        {
-            if (!isNotNull)
-                return;
-
-            // rlt is indexed once rather than scanned for each signature of source, which was quadratic - see PGPSignature.Identity
-            var indices = new Dictionary<PgpSignature.Identity, int>();
-            for (int i = 0; i < rlt.Count; i++)
-            {
-                var identity = new PgpSignature.Identity(rlt[i]);
-                CollectionUtilities.TryAdd(indices, identity, i);
-            }
-
-            foreach (PgpSignature copySubSig in source)
-            {
-                var identity = new PgpSignature.Identity(copySubSig);
-                if (indices.TryGetValue(identity, out int i))
-                {
-                    rlt[i] = PgpSignature.Join(rlt[i], copySubSig);
-
-                    if (needBreak)
-                        break;
-                }
-                else
-                {
-                    indices.Add(identity, rlt.Count);
-                    rlt.Add(copySubSig);
-                }
-            }
-        }
     }
 }

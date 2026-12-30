@@ -1,9 +1,7 @@
-namespace Org.BouncyCastle.Crypto.Signers.Lms;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
-using LMOtsParameters = Org.BouncyCastle.Crypto.Parameters.LMOtsParameters;
-using LMSigParameters = Org.BouncyCastle.Crypto.Parameters.LMSigParameters;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
 /*
@@ -15,7 +13,7 @@ using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
  * contents are read by {@link LMSEngine} only.
  */
 public partial class LmsContext : IDigest {
-	private readonly byte[] C;
+	private readonly byte[] C_;
 
 	private readonly LMOtsPrivateKey key;
 
@@ -35,7 +33,7 @@ public partial class LmsContext : IDigest {
 		this.key = key;
 		this.sigParams = sigParams;
 		this.digest = digest;
-		this.C = C;
+		this.C_ = C;
 		this.path = path;
 		this.publicKey = null;
 		this.signature = null;
@@ -45,14 +43,16 @@ public partial class LmsContext : IDigest {
 		this.publicKey = publicKey;
 		this.signature = signature;
 		this.digest = digest;
-		this.C = null;
+		this.C_ = null;
 		this.key = null;
 		this.sigParams = null;
 		this.path = null;
 	}
 
-	internal virtual byte[] GetC() {
-		return C;
+	public virtual byte[] C {
+		get {
+			return C_;
+		}
 	}
 
 	/*
@@ -66,7 +66,7 @@ public partial class LmsContext : IDigest {
 	 * @return the number of bytes written.
 	 */
 	public virtual int OutputQ(byte[] output, int outOff) {
-		IDigest digest = this.digest;
+		IDigest digest = Digest;
 		int qLen = digest.GetDigestSize();
 		if (outOff > output.Length - qLen) {
 			throw new OutputLengthException("output buffer too short");
@@ -82,7 +82,7 @@ public partial class LmsContext : IDigest {
 	 * caller appends (RFC 8554 sec. 4.5). The context cannot be used afterwards.
 	 */
 	internal virtual byte[] CollectQ(LMOtsParameters otsParameters) {
-		byte[] Q = new byte[otsParameters.GetN() + 2];
+		byte[] Q = new byte[otsParameters.N + 2];
 		OutputQ(Q, 0);
 		return Q;
 	}
@@ -93,8 +93,8 @@ public partial class LmsContext : IDigest {
 	 */
 	internal virtual byte[] CalculateKc() {
 		// Either an LMS signature, whose LM-OTS part this verifies, or a bare LM-OTS one
-		LMOtsSignature otsSignature = (signature is LmsSignature) ? ((LmsSignature)signature).GetOtsSignature() : (LMOtsSignature)signature;
-		return LM_Ots.CalculateKc(publicKey, otsSignature, CollectQ(publicKey.GetParameter()));
+		LMOtsSignature otsSignature = (signature is LmsSignature) ? ((LmsSignature)signature).OtsSignature : (LMOtsSignature)signature;
+		return LMOts.CalculateKc(publicKey, otsSignature, CollectQ(publicKey.GetParameter()));
 	}
 
 	/*
@@ -103,8 +103,8 @@ public partial class LmsContext : IDigest {
 	 */
 	internal virtual LmsSignature GenerateSignature() {
 		byte[] Q = CollectQ(key.GetParameter());
-		LMOtsSignature otsSignature = LM_Ots.Lm_ots_generate_signature(key, Q, C);
-		return new LmsSignature(key.GetQ(), otsSignature, sigParams, path);
+		LMOtsSignature otsSignature = LMOts.LMOtsGenerateSignature(key, Q, C_);
+		return new LmsSignature(key.Q, otsSignature, sigParams, path);
 	}
 
 	internal virtual byte[][] GetPath() {
@@ -115,16 +115,20 @@ public partial class LmsContext : IDigest {
 		return key;
 	}
 
-	internal virtual LMOtsPublicKey GetPublicKey() {
-		return publicKey;
+	public virtual LMOtsPublicKey PublicKey {
+		get {
+			return publicKey;
+		}
 	}
 
 	internal virtual LMSigParameters GetSigParams() {
 		return sigParams;
 	}
 
-	internal virtual object GetSignature() {
-		return signature;
+	public virtual object Signature {
+		get {
+			return signature;
+		}
 	}
 
 	internal virtual LmsSignedPubKey[] GetSignedPubKeys() {
@@ -147,18 +151,18 @@ public partial class LmsContext : IDigest {
 	}
 
 	public virtual void Update(byte @in) {
-		digest.Update(@in);
+		Digest.Update(@in);
 	}
 
 	public virtual void BlockUpdate(byte[] @in, int inOff, int len) {
-		digest.BlockUpdate(@in, inOff, len);
+		Digest.BlockUpdate(@in, inOff, len);
 	}
 
 	public virtual int DoFinal(byte[] @out, int outOff) {
-		return digest.DoFinal(@out, outOff);
+		throw new System.NotSupportedException("LmsContext is finished by OutputQ");
 	}
 
 	public virtual void Reset() {
-		digest.Reset();
+		throw new System.NotSupportedException("LmsContext cannot be reset");
 	}
 }

@@ -19,8 +19,6 @@ namespace Org.BouncyCastle.Asn1.CryptoPro
         /// <summary>Gets the b.</summary>
         public BigInteger B => b.PositiveValue;
 
-        int X => x.IntPositiveValueExact;
-
         /// <summary>Gets the y.</summary>
         public BigInteger Y => y.PositiveValue;
     }

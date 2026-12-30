@@ -338,7 +338,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
         {
             if (publicKey.IsOctetAligned())
             {
-                int expectedLength = ntruParameters.PublicKeyLength;
+                int expectedLength = ntruParameters.GetPublicKeyLength();
 
                 int bytesLength = publicKey.GetBytesLength();
                 if (bytesLength == expectedLength)

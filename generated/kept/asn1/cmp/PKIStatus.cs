@@ -37,11 +37,6 @@ namespace Org.BouncyCastle.Asn1.Cmp
         public static PkiStatusEncodable GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
             new PkiStatusEncodable(DerInteger.GetTagged(taggedObject, declaredExplicit));
 
-        private PkiStatusEncodable(PkiStatus status)
-            : this(DerInteger.ValueOf((int)status))
-        {
-        }
-
         /// <summary>Gets the status.</summary>
         public virtual DerInteger Status => this.value;
     }

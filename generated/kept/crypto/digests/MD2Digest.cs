@@ -8,7 +8,6 @@ namespace Org.BouncyCastle.Crypto.Digests
 : IDigest
     {
         private const int DigestLength = 16;
-        private const int BYTE_LENGTH = 16;
 
         /// <inheritdoc/>
         public int DoFinal(Span<byte> output)

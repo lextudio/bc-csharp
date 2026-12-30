@@ -509,9 +509,6 @@ namespace Org.BouncyCastle.Security
             return defaultKeySize;
         }
 
-        internal static bool TryGetFixedKeySize(DerObjectIdentifier oid, out int keySize) =>
-            TryGetFixedKeySize(oid.Id, out keySize);
-
         /// <summary>
         /// Return the key size in bits for the given algorithm, but only when that algorithm has a single fixed key
         /// length (a variable-length cipher returns <c>false</c> even though it has a nominal default size).

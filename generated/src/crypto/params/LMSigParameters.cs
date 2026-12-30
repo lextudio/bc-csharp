@@ -1,7 +1,8 @@
-namespace Org.BouncyCastle.Crypto.Parameters;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
+using IPqcParameters = Org.BouncyCastle.Crypto.Parameters.IPqcParameters;
 using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
 
 public partial class LMSigParameters : IPqcParameters {
@@ -127,8 +128,10 @@ public partial class LMSigParameters : IPqcParameters {
 		return type;
 	}
 
-	public virtual int GetH() {
-		return h;
+	public virtual int H {
+		get {
+			return h;
+		}
 	}
 
 	/*
@@ -148,12 +151,16 @@ public partial class LMSigParameters : IPqcParameters {
 		return 8 * m;
 	}
 
-	public virtual int GetM() {
-		return m;
+	public virtual int M {
+		get {
+			return m;
+		}
 	}
 
-	public virtual DerObjectIdentifier GetDigestOID() {
-		return digestOid;
+	public virtual DerObjectIdentifier DigestOid {
+		get {
+			return digestOid;
+		}
 	}
 
 	public static LMSigParameters GetParametersForType(int type) {

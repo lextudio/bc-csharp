@@ -7,17 +7,6 @@ namespace Org.BouncyCastle.Asn1
 {
     partial class Asn1Null
     {
-        internal class Meta : Asn1UniversalType
-        {
-            internal static readonly Asn1UniversalType Instance = new Meta();
-
-            private Meta() : base(typeof(Asn1Null), Asn1Tags.Null) {}
-
-            internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString)
-            {
-                return CreatePrimitive(octetString.GetOctetsLength());
-            }
-        }
 
         /// <summary>Return an <see cref="Asn1Null"/> from the given element, if it is one.</summary>
         /// <param name="element">The element.</param>

@@ -585,19 +585,6 @@ namespace Org.BouncyCastle.Cms
             }
         }
 
-        // TODO Make public?
-        internal void Generate(Stream outStream, DerObjectIdentifier contentType, bool encapsulate,
-            Stream dataOutputStream, CmsProcessable content)
-        {
-            using (var signedOut = Open(outStream, contentType, encapsulate, dataOutputStream))
-            {
-                if (content != null)
-                {
-                    content.Write(signedOut);
-                }
-            }
-        }
-
         // RFC3852, section 5.1:
         // IF ((certificates is present) AND
         //    (any certificates with a type of other are present)) OR

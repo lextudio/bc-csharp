@@ -1,12 +1,8 @@
-namespace Org.BouncyCastle.Crypto.Parameters;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
-using ExhaustedPrivateKeyException = Org.BouncyCastle.Crypto.ExhaustedPrivateKeyException;
-using ILmsContextBasedSigner = Org.BouncyCastle.Crypto.Signers.ILmsContextBasedSigner;
-using LmsContext = Org.BouncyCastle.Crypto.Signers.Lms.LmsContext;
-using LmsEngine = Org.BouncyCastle.Crypto.Signers.Lms.LmsEngine;
-using LmsSignature = Org.BouncyCastle.Crypto.Signers.Lms.LmsSignature;
+using ExhaustedPrivateKeyException = Org.BouncyCastle.Pqc.Crypto.ExhaustedPrivateKeyException;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBasedSigner, Destroyable {
@@ -68,7 +64,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		internal LmsParameters[] GetLMSParameters() {
 			LmsParameters[] parms = new LmsParameters[keys.Length];
 			for (int i = 0; i < keys.Length; i++) {
-				parms[i] = keys[i].GetLMSParameters();
+				parms[i] = keys[i].LmsParameters;
 			}
 			return parms;
 		}
@@ -120,8 +116,8 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		//
 		// LmsPrivateKey can derive and hold the public key so we just use an array of those.
 		//
-		LmsPrivateKeyParameters[] keys = new LmsPrivateKeyParameters[parameters.GetDepth()];
-		LmsSignature[] sig = new LmsSignature[parameters.GetDepth() - 1];
+		LmsPrivateKeyParameters[] keys = new LmsPrivateKeyParameters[parameters.Depth];
+		LmsSignature[] sig = new LmsSignature[parameters.Depth - 1];
 		LmsParameters rootLms = parameters.GetLmsParameters(0);
 		//
 		// Set the HSS key up with a valid root LMSPrivateKeyParameters and placeholders for the remaining LMS keys.
@@ -129,10 +125,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		// index of zero. Rather than repeat the same reset-to-index logic in this static method.
 		//
 		keys[0] = LmsPrivateKeyParameters.Generate(rootLms, parameters.Random);
-		long hssKeyMaxIndex = 1L << rootLms.GetLMSigParam().GetH();
+		long hssKeyMaxIndex = 1L << rootLms.GetLMSigParam().H;
 		for (int t = 1; t < keys.Length; t++) {
 			LmsParameters lms = parameters.GetLmsParameters(t);
-			int h = lms.GetLMSigParam().GetH();
+			int h = lms.GetLMSigParam().H;
 			keys[t] = LmsPrivateKeyParameters.CreatePlaceholder(lms, 1 << h);
 			hssKeyMaxIndex <<= h;
 		}
@@ -141,7 +137,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		if (hssKeyMaxIndex <= 0) {
 			hssKeyMaxIndex = Long.MAX_VALUE;
 		}
-		return new HssPrivateKeyParameters(parameters.GetDepth(), Arrays.AsList<LmsPrivateKeyParameters>(keys), Arrays.AsList<LmsSignature>(sig), 0, hssKeyMaxIndex);
+		return new HssPrivateKeyParameters(parameters.Depth, Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(Arrays.AsList<LmsPrivateKeyParameters>(keys)), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsSignature>(Arrays.AsList<LmsSignature>(sig)), 0, hssKeyMaxIndex);
 	}
 
 	public HssPrivateKeyParameters(LmsPrivateKeyParameters key, long index, long indexLimit) : base(true) {
@@ -156,22 +152,24 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		ResetKeyToIndex();
 	}
 
-	public HssPrivateKeyParameters(int l, List<LmsPrivateKeyParameters> keys, List<LmsSignature> sig, long index, long indexLimit) : base(true) {
+	public HssPrivateKeyParameters(int l, System.Collections.Generic.IList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters> keys, System.Collections.Generic.IList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsSignature> sig, long index, long indexLimit) : base(true) {
+		List<LmsPrivateKeyParameters> keys_ = Sharpen.NetCollections.From(keys, (List<LmsPrivateKeyParameters>)null);
+		List<LmsSignature> sig_ = Sharpen.NetCollections.From(sig, (List<LmsSignature>)null);
 		// the same shape the decoder requires; resetKeyToIndex below indexes both lists against l
 		if (l < 1 || l > 8) {
 			throw new System.ArgumentException("L value of HSS private key out of range: " + l);
 		}
-		if (keys.Size() != l) {
+		if (keys_.Size() != l) {
 			throw new System.ArgumentException("HSS private key needs one component key per level");
 		}
-		if (sig.Size() != l - 1) {
+		if (sig_.Size() != l - 1) {
 			throw new System.ArgumentException("HSS private key needs one chaining signature per level below the root");
 		}
 		if (index < 0 || indexLimit < 0 || index > indexLimit) {
 			throw new System.ArgumentException("HSS private key index out of range: index=" + index + " indexLimit=" + indexLimit);
 		}
 		this.l = l;
-		this.hierarchy = HssPrivateKeyParameters.Hierarchy.Copy(keys, sig);
+		this.hierarchy = HssPrivateKeyParameters.Hierarchy.Copy(keys_, sig_);
 		this.index = index;
 		this.indexLimit = indexLimit;
 		this.isShard = false;
@@ -206,8 +204,13 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		// the one corruption the node-by-node check in LMSPrivateKeyParameters cannot see. It is
 		// deliberately skipped when the root is not cached: recomputing it there means rebuilding the
 		// whole tree, which is the work the cache exists to avoid (github #2414).
-		byte[] cachedRoot = pKey.GetRootKey().PeekRootT();
-		if (cachedRoot != null && !global::Org.BouncyCastle.Utilities.Arrays.AreEqual(cachedRoot, pubKey.GetLMSPublicKey().GetT1())) {
+		LmsPrivateKeyParameters root = pKey.GetRootKey();
+		LmsPublicKeyParameters rootKey = pubKey.LmsPublicKey;
+		if (pubKey.Level != pKey.Level || !global::Org.BouncyCastle.Utilities.Arrays.AreEqual(root.GetI(), rootKey.GetI()) || !root.SigParameters.Equals(rootKey.SigParameters) || !root.OtsParameters.Equals(rootKey.OtsParameters)) {
+			throw new System.IO.IOException("HSS public key does not match the private key");
+		}
+		byte[] cachedRoot = root.PeekRootT();
+		if (cachedRoot != null && !global::Org.BouncyCastle.Utilities.Arrays.AreEqual(cachedRoot, pubKey.LmsPublicKey.GetT1())) {
 			throw new System.IO.IOException("HSS private key tree cache does not match the public key");
 		}
 		return pKey;
@@ -233,7 +236,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		long implied = keys[d - 1].GetIndex();
 		int shift = 0;
 		for (int i = d - 2; i >= 0; i--) {
-			shift += keys[i + 1].GetSigParameters().GetH();
+			shift += keys[i + 1].SigParameters.H;
 			if (shift >= 63) {
 				// taller than the 64-bit index can address, so the two records cannot be compared
 				return;
@@ -248,6 +251,9 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	public static HssPrivateKeyParameters GetInstance(object src) {
 		if (src is HssPrivateKeyParameters) {
 			return (HssPrivateKeyParameters)src;
+		}
+		else if (src is System.IO.Stream and not InputStream) {
+			return GetInstance(Streams.ReadAll(InputStream.From((System.IO.Stream)src)));
 		}
 		else if (src is DataInputStream) {
 			int version = ((DataInputStream)src).ReadInt();
@@ -296,7 +302,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				try {
 					// old style single LMS key.
 					LmsPrivateKeyParameters lmsKey = LmsPrivateKeyParameters.GetInstance(src);
-					return new HssPrivateKeyParameters(lmsKey, lmsKey.GetIndex(), lmsKey.GetIndexLimit());
+					return new HssPrivateKeyParameters(lmsKey, lmsKey.GetIndex(), lmsKey.IndexLimit);
 				}
 				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
 					//
@@ -328,8 +334,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		throw new System.ArgumentException("cannot parse " + src);
 	}
 
-	public virtual int GetL() {
-		return l;
+	public virtual int L {
+		get {
+			return l;
+		}
 	}
 
 	public virtual long GetIndex() {
@@ -338,7 +346,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	public virtual LmsParameters[] GetLMSParameters() {
+	public virtual LmsParameters[] GetLmsParameters() {
 		return hierarchy.GetLMSParameters();
 	}
 
@@ -380,12 +388,14 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	/*
 	 * Return the index one past the last this key may sign with.
 	 */
-	public virtual long GetIndexLimit() {
-		return indexLimit;
+	public virtual long IndexLimit {
+		get {
+			return indexLimit;
+		}
 	}
 
 	public virtual long GetUsagesRemaining() {
-		return GetIndexLimit() - GetIndex();
+		return IndexLimit - GetIndex();
 	}
 
 	internal virtual LmsPrivateKeyParameters GetRootKey() {
@@ -422,12 +432,14 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	internal virtual List<LmsPrivateKeyParameters> GetKeys() {
-		return hierarchy.GetKeyList();
+	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters> GetKeys() {
+		var now = hierarchy;
+		return now.NetKeys ??= Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(now.GetKeyList());
 	}
 
-	internal virtual List<LmsSignature> GetSig() {
-		return hierarchy.GetSigList();
+	internal virtual System.Collections.Generic.IList<LmsSignature> GetSig() {
+		var now = hierarchy;
+		return now.NetSig ??= Sharpen.NetCollections.ToList<LmsSignature>(now.GetSigList());
 	}
 
 	/*
@@ -445,10 +457,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		long[] qTreePath = new long[oldHierarchy.Size()];
 		long q = this.index;
 		for (int t = oldHierarchy.Size() - 1; t >= 0; t--) {
-			LMSigParameters sigParameters = oldHierarchy.GetKey(t).GetSigParameters();
-			int mask = (1 << sigParameters.GetH()) - 1;
+			LMSigParameters sigParameters = oldHierarchy.GetKey(t).SigParameters;
+			int mask = (1 << sigParameters.H) - 1;
 			qTreePath[t] = q & mask;
-			q >>>= sigParameters.GetH();
+			q >>>= sigParameters.H;
 		}
 		bool changed = false;
 		LmsPrivateKeyParameters[] keys = oldHierarchy.CopyKeys();
@@ -472,9 +484,9 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 		for (int i = 1; i < qTreePath.Length; i++) {
 			LmsPrivateKeyParameters parentKey = keys[i - 1];
-			byte[][] child = parentKey.DeriveChildKey((int)qTreePath[i - 1]);
-			byte[] childI = child[0];
-			byte[] childSeed = child[1];
+			var child = parentKey.DeriveChildKey((int)qTreePath[i - 1]);
+			byte[] childI = child.Item1;
+			byte[] childSeed = child.Item2;
 			LmsPrivateKeyParameters oldKey = keys[i];
 			//
 			// Q values in LMS keys post increment after they are used.
@@ -491,7 +503,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				//
 				// This means the parent has changed.
 				//
-				ReplaceLevel(keys, sig, i, oldKey.GetLMSParameters(), (int)qTreePath[i], childI, childSeed);
+				ReplaceLevel(keys, sig, i, oldKey.LmsParameters, (int)qTreePath[i], childI, childSeed);
 				changed = true;
 			}
 			else if (!lmsQMatch) {
@@ -541,7 +553,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	 * Check the key has an index left to sign with, and replace every lower tree that has used
 	 * all of its one-time keys with the next one its parent derives (RFC 8554 sec. 6.1).
 	 */
-	private void RangeTestKeys() {
+	internal void RangeTestKeys() {
 		lock (this) {
 			if (index >= indexLimit) {
 				throw new ExhaustedPrivateKeyException("hss private key" + (isShard ? " shard" : "") + " is exhausted");
@@ -555,7 +567,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				// left to refuse for itself once it reaches it. Judging it by maxQ would replace the level
 				// with a fresh full tree, lifting a limit the caller set and spending a one-time key of the
 				// level above to sign it (testNarrowedComponentKeyIsNotReplaced).
-				int keyIndexLimit = 1 << key.GetSigParameters().GetH();
+				int keyIndexLimit = 1 << key.SigParameters.H;
 				// < rather than !=: an index above 2^h steps straight over an equality test
 				// (github #2414). Decode now rejects such a q, so this is belt and braces.
 				if (key.GetIndex() < keyIndexLimit) {
@@ -587,12 +599,12 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		LmsSignature[] newSig = oldHierarchy.CopySig();
 		for (; d < l; ++d) {
 			// Each level below the first takes its parent from the level rebuilt on the previous pass
-			byte[][] child = newKeys[d - 1].DeriveChildKey();
-			byte[] childI = child[0];
-			byte[] childSeed = child[1];
+			var child = newKeys[d - 1].DeriveChildKey();
+			byte[] childI = child.Item1;
+			byte[] childSeed = child.Item2;
 			// The replacement keeps the parameters of the key it replaces
 			LmsPrivateKeyParameters oldKey = newKeys[d];
-			ReplaceLevel(newKeys, newSig, d, oldKey.GetLMSParameters(), 0, childI, childSeed);
+			ReplaceLevel(newKeys, newSig, d, oldKey.LmsParameters, 0, childI, childSeed);
 		}
 		// The replaced keys and the signatures over them reach readers together
 		hierarchy = new HssPrivateKeyParameters.Hierarchy(newKeys, newSig);
@@ -609,8 +621,8 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		// RFC 8554 recommends the digest used in LMS and LMOTS be of the same strength to protect against
 		// attackers going after the weaker of the two digests. This is not enforced here!
 		//
-		LmsPrivateKeyParameters key = new LmsPrivateKeyParameters(lmsParameters, q, I, 1 << lmsParameters.GetLMSigParam().GetH(), masterSecret);
-		LmsContext context = keys[d - 1].GenerateLMSContext();
+		LmsPrivateKeyParameters key = new LmsPrivateKeyParameters(lmsParameters, q, I, 1 << lmsParameters.GetLMSigParam().H, masterSecret);
+		LmsContext context = keys[d - 1].GenerateLmsContext();
 		byte[] encoded = key.GetPublicKey().ToByteArray();
 		context.BlockUpdate(encoded, 0, encoded.Length);
 		keys[d] = key;
@@ -698,11 +710,11 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return MakeCopy(this);
 	}
 
-	public virtual LmsContext GenerateLMSContext() {
+	public virtual LmsContext GenerateLmsContext() {
 		LmsSignature[] signatures;
 		LmsPublicKeyParameters[] publicKeys;
 		LmsContext context;
-		int L = this.GetL();
+		int L = this.L;
 		// the HSS index and the bottom key's q are two records of one position: claim both here,
 		// bottom key first so an exhausted one leaves each untouched.
 		lock (this) {
@@ -720,7 +732,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				publicKeys[i] = hierarchy.GetKey(i + 1).GetPublicKey();
 				i = i + 1;
 			}
-			context = nextKey.GenerateLMSContext();
+			context = nextKey.GenerateLmsContext();
 			//
 			// increment the index.
 			//
@@ -730,7 +742,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	}
 
 	public virtual byte[] GenerateSignature(LmsContext context) {
-		return LmsEngine.GenerateHSSSignature(GetL(), context);
+		return LmsEngine.GenerateHssSignature(L, context);
 	}
 
 	/*

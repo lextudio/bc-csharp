@@ -128,7 +128,7 @@ public abstract partial class Asn1PrintableString : DerStringBase, IAsn1String {
 		@out.WriteEncodingDL(withTag, IBerTags.PRINTABLE_STRING, contents);
 	}
 
-	internal sealed override bool Asn1Equals(Asn1Object other) {
+	public sealed override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1PrintableString)) {
 			return false;
 		}

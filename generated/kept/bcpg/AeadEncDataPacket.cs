@@ -7,8 +7,6 @@ namespace Org.BouncyCastle.Bcpg
     partial class AeadEncDataPacket
     {
 
-        internal byte[] IV => iv;
-
         /// <summary>Create the additional authenticated data for an AEAD encrypted data packet.</summary>
         /// <param name="version">The packet version.</param>
         /// <param name="symAlgorithm">The symmetric key algorithm.</param>

@@ -86,7 +86,7 @@ public abstract partial class Asn1VideotexString : DerStringBase, IAsn1String {
 		@out.WriteEncodingDL(withTag, IBerTags.VIDEOTEX_STRING, contents);
 	}
 
-	internal sealed override bool Asn1Equals(Asn1Object other) {
+	public sealed override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1VideotexString)) {
 			return false;
 		}

@@ -1,14 +1,11 @@
-namespace Org.BouncyCastle.Crypto.Signers;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
-using HssPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.HssPrivateKeyParameters;
-using HssPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.HssPublicKeyParameters;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using ISigner = Org.BouncyCastle.Crypto.ISigner;
-using LmsContext = Org.BouncyCastle.Crypto.Signers.Lms.LmsContext;
-using LmsParameters = Org.BouncyCastle.Crypto.Parameters.LmsParameters;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
+using Utils = Org.BouncyCastle.Crypto.Signers.Utils;
 
 public partial class HssSigner : ISigner {
 	private readonly ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -41,7 +38,7 @@ public partial class HssSigner : ISigner {
 		if (forSigning) {
 			this.privKey = (HssPrivateKeyParameters)param;
 			// the strength of the hierarchy is that of its weakest level
-			LmsParameters[] lmsParams = privKey.GetLMSParameters();
+			LmsParameters[] lmsParams = privKey.GetLmsParameters();
 			bitsOfSecurity = Integer.MAX_VALUE;
 			for (int i = 0; i != lmsParams.Length; i++) {
 				bitsOfSecurity = JavaMath.Min(bitsOfSecurity, lmsParams[i].GetLMSigParam().GetClassicalSecurityStrength());
@@ -49,7 +46,7 @@ public partial class HssSigner : ISigner {
 		}
 		else {
 			this.pubKey = (HssPublicKeyParameters)param;
-			bitsOfSecurity = pubKey.GetLMSPublicKey().GetSigParameters().GetClassicalSecurityStrength();
+			bitsOfSecurity = pubKey.LmsPublicKey.SigParameters.GetClassicalSecurityStrength();
 		}
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("HSS", bitsOfSecurity, param, forSigning));
 		Reset();
@@ -73,7 +70,7 @@ public partial class HssSigner : ISigner {
 		if (privKey == null) {
 			throw new System.InvalidOperationException("HSSSigner not initialised for signature generation");
 		}
-		LmsContext context = privKey.GenerateLMSContext();
+		LmsContext context = privKey.GenerateLmsContext();
 		context.BlockUpdate(message, 0, message.Length);
 		return privKey.GenerateSignature(context);
 	}
@@ -104,7 +101,7 @@ public partial class HssSigner : ISigner {
 		// past it the engine reports an inconsistent signature by returning false
 		LmsContext context;
 		try {
-			context = pubKey.GenerateLMSContext(signature);
+			context = pubKey.GenerateLmsContext(signature);
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 			return false;

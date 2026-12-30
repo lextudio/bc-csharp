@@ -134,14 +134,6 @@ namespace Org.BouncyCastle.Asn1.Pkcs
                 throw new ArgumentException("'publicKey' requires version v2(1) or later", nameof(seq));
         }
 
-        /// <summary>Create a new <see cref="PrivateKeyInfo"/>.</summary>
-        /// <param name="privateKeyAlgorithm">The private key algorithm.</param>
-        /// <param name="privateKey">The private key.</param>
-        internal PrivateKeyInfo(AlgorithmIdentifier privateKeyAlgorithm, byte[] privateKey)
-            : this(privateKeyAlgorithm, new Raw(privateKey))
-        {
-        }
-
         internal PrivateKeyInfo(AlgorithmIdentifier privateKeyAlgorithm, byte[] privateKey, Asn1Set attributes)
             : this(privateKeyAlgorithm, new Raw(privateKey), attributes)
         {
@@ -149,7 +141,6 @@ namespace Org.BouncyCastle.Asn1.Pkcs
 
         private sealed class Raw(byte[] contents) : Asn1Encodable
         {
-            internal byte[] Contents => contents;
             public override Asn1Object ToAsn1Object() => new DerOctetString(contents);
         }
 

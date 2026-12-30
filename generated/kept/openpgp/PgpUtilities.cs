@@ -58,16 +58,6 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
             return d;
         }
 
-        internal static ECPoint DecodePoint(BigInteger encodedPoint, ECCurve curve)
-        {
-            int encodedLength = BigIntegers.GetUnsignedByteLength(encodedPoint);
-            Span<byte> encoding = encodedLength <= 512
-                ? stackalloc byte[encodedLength]
-                : new byte[encodedLength];
-            BigIntegers.AsUnsignedByteArray(encodedPoint, encoding);
-            return curve.DecodePoint(encoding);
-        }
-
         /// <summary>
         /// Convert a DER encoded DSA or ECDSA signature to the pair of multiprecision integers used in OpenPGP.
         /// </summary>
@@ -241,16 +231,6 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
                 throw new PgpException("unknown symmetric algorithm: " + algorithm);
             }
         }
-
-        internal static X9ECParameters GetX9ECParameters(DerObjectIdentifier curveOid) =>
-            ECUtilities.FindECCurveByOid(curveOid);
-
-        internal static bool IsX25519(DerObjectIdentifier curveOid) =>
-            EdECObjectIdentifiers.id_X25519.Equals(curveOid) ||
-            CryptlibObjectIdentifiers.curvey25519.Equals(curveOid);
-
-        internal static bool IsX448(DerObjectIdentifier curveOid) =>
-            EdECObjectIdentifiers.id_X448.Equals(curveOid);
 
         /// <summary>Create a key for a symmetric key algorithm from key bytes.</summary>
         /// <param name="algorithm">The symmetric key algorithm.</param>
@@ -596,53 +576,6 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
 
         internal static IDigest CreateDigest(HashAlgorithmTag hashAlgorithm) =>
             DigestUtilities.GetDigest(GetDigestName(hashAlgorithm));
-
-        internal static ISigner CreateSigner(PublicKeyAlgorithmTag publicKeyAlgorithm, HashAlgorithmTag hashAlgorithm,
-            AsymmetricKeyParameter key)
-        {
-            switch (publicKeyAlgorithm)
-            {
-            case PublicKeyAlgorithmTag.EdDsa_Legacy:
-            {
-                ISigner signer;
-                if (key is Ed25519PrivateKeyParameters || key is Ed25519PublicKeyParameters)
-                {
-                    signer = new Ed25519Signer();
-                }
-                else if (key is Ed448PrivateKeyParameters || key is Ed448PublicKeyParameters)
-                {
-                    signer = new Ed448Signer(Arrays.EmptyBytes);
-                }
-                else
-                {
-                    throw new InvalidOperationException();
-                }
-
-                return new EdDsaSigner(signer, CreateDigest(hashAlgorithm));
-            }
-            default:
-            {
-                return SignerUtilities.GetSigner(GetSignatureName(publicKeyAlgorithm, hashAlgorithm));
-            }
-            }
-        }
-
-        internal static IWrapper CreateWrapper(SymmetricKeyAlgorithmTag encAlgorithm)
-        {
-            switch (encAlgorithm)
-            {
-            case SymmetricKeyAlgorithmTag.Aes128:
-            case SymmetricKeyAlgorithmTag.Aes192:
-            case SymmetricKeyAlgorithmTag.Aes256:
-                return WrapperUtilities.GetWrapper("AESWRAP");
-            case SymmetricKeyAlgorithmTag.Camellia128:
-            case SymmetricKeyAlgorithmTag.Camellia192:
-            case SymmetricKeyAlgorithmTag.Camellia256:
-                return WrapperUtilities.GetWrapper("CAMELLIAWRAP");
-            default:
-                throw new PgpException("unknown wrap algorithm: " + encAlgorithm);
-            }
-        }
 
         private static Stream AtPosition(Stream stream, long position)
         {

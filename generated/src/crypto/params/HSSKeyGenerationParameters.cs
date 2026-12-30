@@ -1,4 +1,4 @@
-namespace Org.BouncyCastle.Crypto.Parameters;
+namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Sharpen;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
@@ -16,11 +16,15 @@ public partial class HssKeyGenerationParameters : KeyGenerationParameters {
 		LmsParameters[] copy = (LmsParameters[])((LmsParameters[])lmsParameters.Clone());
 		for (int i = 0; i < copy.Length; ++i) {
 			if (copy[i] == null) {
-				throw new System.ArgumentNullException(null, "HSS level " + i + " has no parameters");
+				throw new System.ArgumentException("HSS level " + i + " has no parameters", nameof(lmsParameters));
 			}
-			// TODO Consider the SP 800-208 sec. 4 restrictions: one hash function within each level (LMS tree and
-			// LM-OTS keys) and across the hierarchy. bc-csharp enforces both here; it is unclear what BC was aiming
-			// for, since the RFC 8554 parameter sets allow mixing.
+			// SP 800-208 sec. 4: one hash function within each level and across the hierarchy
+			if (!copy[i].UsesOneHashFunction()) {
+				throw new System.ArgumentException("HSS level " + i + " mixes hash functions between its LMS tree and LM-OTS keys (SP 800-208 sec. 4)", nameof(lmsParameters));
+			}
+			if (!copy[i].UsesSameLmsHashFunctionAs(copy[0])) {
+				throw new System.ArgumentException("HSS level " + i + " uses a different hash function from level 0 (SP 800-208 sec. 4)", nameof(lmsParameters));
+			}
 		}
 		return copy;
 	}
@@ -40,8 +44,10 @@ public partial class HssKeyGenerationParameters : KeyGenerationParameters {
 		this.lmsParameters = lmsParameters;
 	}
 
-	public virtual int GetDepth() {
-		return lmsParameters.Length;
+	public virtual int Depth {
+		get {
+			return lmsParameters.Length;
+		}
 	}
 
 	/*

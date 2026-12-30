@@ -25,21 +25,6 @@ namespace Org.BouncyCastle.Math.Raw
             return t;
         }
 
-        internal static uint Expand16to32(ushort x)
-        {
-            uint t = x;
-
-            if (Org.BouncyCastle.Runtime.Intrinsics.X86.Bmi2.IsEnabled)
-            {
-                return Bmi2.ParallelBitDeposit(t, 0x55555555U);
-            }
-            t = (t | (t << 8)) & 0x00FF00FFU;
-            t = (t | (t << 4)) & 0x0F0F0F0FU;
-            t = (t | (t << 2)) & 0x33333333U;
-            t = (t | (t << 1)) & 0x55555555U;
-            return t;
-        }
-
         internal static void Expand64To128(ulong x, Span<ulong> z)
         {
             if (Org.BouncyCastle.Runtime.Intrinsics.X86.Bmi2.X64.IsEnabled)
@@ -137,14 +122,6 @@ namespace Org.BouncyCastle.Math.Raw
             ulong u1 = Unshuffle(x1);
             even = (u1 << 32) | (u0 & 0x00000000FFFFFFFFUL);
             return (u0 >> 32) | (u1 & 0xFFFFFFFF00000000UL);
-        }
-
-        internal static ulong Transpose(ulong x)
-        {
-            x = Bits.BitPermuteStep(x, 0x00000000F0F0F0F0UL, 28);
-            x = Bits.BitPermuteStep(x, 0x0000CCCC0000CCCCUL, 14);
-            x = Bits.BitPermuteStep(x, 0x00AA00AA00AA00AAUL, 7);
-            return x;
         }
     }
 }

@@ -165,7 +165,7 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 		this.obj = obj;
 	}
 
-	internal sealed override bool Asn1Equals(Asn1Object other) {
+	public sealed override bool Asn1Equals(Asn1Object other) {
 		if (!(other is Asn1TaggedObject)) {
 			return false;
 		}
@@ -334,7 +334,7 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 		return GetBaseUniversal(declaredExplicit, universalType);
 	}
 
-	internal virtual Asn1Object GetBaseUniversal(bool declaredExplicit, Asn1UniversalType universalType) {
+	public virtual Asn1Object GetBaseUniversal(bool declaredExplicit, Asn1UniversalType universalType) {
 		if (declaredExplicit) {
 			if (!IsExplicit()) {
 				throw new System.InvalidOperationException("object implicit - explicit expected.");

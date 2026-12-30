@@ -5,7 +5,7 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 internal partial class Packing {
 	internal static byte[] PackPublicKey(PolyVec t1, MLDsaEngine engine) {
-		byte[] @out = new byte[engine.GetCryptoPublicKeyBytes() - MLDsaEngine.SeedBytes];
+		byte[] @out = new byte[engine.CryptoPublicKeyBytes - MLDsaEngine.SeedBytes];
 		for (int i = 0; i < engine.GetDilithiumK(); ++i) {
 			JavaSystem.Arraycopy(t1.GetVectorIndex(i).PolyT1Pack(), 0, @out, i * MLDsaEngine.DilithiumPolyT1PackedBytes, MLDsaEngine.DilithiumPolyT1PackedBytes);
 		}

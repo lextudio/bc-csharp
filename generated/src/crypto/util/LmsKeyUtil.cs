@@ -9,10 +9,10 @@ using Asn1Set = Org.BouncyCastle.Asn1.Asn1Set;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
-using HssPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.HssPrivateKeyParameters;
-using HssPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.HssPublicKeyParameters;
-using LmsPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.LmsPrivateKeyParameters;
-using LmsPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.LmsPublicKeyParameters;
+using HssPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Lms.HssPrivateKeyParameters;
+using HssPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Lms.HssPublicKeyParameters;
+using LmsPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters;
+using LmsPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Lms.LmsPublicKeyParameters;
 using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
 using PrivateKeyInfo = Org.BouncyCastle.Asn1.Pkcs.PrivateKeyInfo;
 using SubjectPublicKeyInfo = Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo;
@@ -43,7 +43,7 @@ internal partial class LmsKeyUtil {
 		}
 		if (publicKey is HssPublicKeyParameters) {
 			HssPublicKeyParameters @params = (HssPublicKeyParameters)publicKey;
-			byte[] encoding = Arrays.Concatenate(Pack.IntToBigEndian(@params.GetL()), @params.GetLMSPublicKey().GetEncoded());
+			byte[] encoding = Arrays.Concatenate(Pack.IntToBigEndian(@params.L), @params.LmsPublicKey.GetEncoded());
 			return new SubjectPublicKeyInfo(algorithmIdentifier, encoding);
 		}
 		return null;
@@ -62,8 +62,8 @@ internal partial class LmsKeyUtil {
 		}
 		if (privateKey is HssPrivateKeyParameters) {
 			HssPrivateKeyParameters @params = (HssPrivateKeyParameters)privateKey;
-			byte[] encoding = Arrays.Concatenate(Pack.IntToBigEndian(@params.GetL()), @params.GetEncoded());
-			byte[] pubEncoding = Arrays.Concatenate(Pack.IntToBigEndian(@params.GetL()), @params.GetPublicKey().GetLMSPublicKey().GetEncoded());
+			byte[] encoding = Arrays.Concatenate(Pack.IntToBigEndian(@params.L), @params.GetEncoded());
+			byte[] pubEncoding = Arrays.Concatenate(Pack.IntToBigEndian(@params.L), @params.GetPublicKey().LmsPublicKey.GetEncoded());
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes, pubEncoding);
 		}
 		return null;
