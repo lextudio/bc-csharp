@@ -867,3 +867,65 @@
 
 - 	public const string TspAllowedImprintAlgorithms = "org.bouncycastle.tsp.allowed_imprint_algorithms";
 + 	public const string TspAllowedImprintAlgorithms = "Org.BouncyCastle.Tsp.AllowedImprintAlgorithms";
+
+@ asn1/x509/Time.cs
+- 	public override string ToString() {
+- 		return GetTime();
+- 	}
++ 
+
+@ tls/TrustedAuthority.cs
+- using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
++ using X500Name = Org.BouncyCastle.Asn1.X509.X509Name;
+
+@ tls/TlsExtensionsUtils.cs
+- using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
++ using X500Name = Org.BouncyCastle.Asn1.X509.X509Name;
+
+@ tls/CertificateRequest.cs
+- using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
++ using X500Name = Org.BouncyCastle.Asn1.X509.X509Name;
+
+@ tls/crypto/TlsStreamSigner.cs
+- 	OutputStream GetOutputStream() {
+- 		throw new System.NotSupportedException();
++ 	OutputStream GetOutputStream() {
++ 		return OutputStream.From(Stream);
+
+@ tls/crypto/TlsStreamVerifier.cs
+- 	OutputStream GetOutputStream() {
+- 		throw new System.NotSupportedException();
++ 	OutputStream GetOutputStream() {
++ 		return OutputStream.From(Stream);
+
+@ tls/crypto/Tls13Verifier.cs
+- 	OutputStream GetOutputStream() {
+- 		throw new System.NotSupportedException();
++ 	OutputStream GetOutputStream() {
++ 		return OutputStream.From(Stream);
+
+@ tls/crypto/TlsCipher.cs
+- 	int GetCiphertextEncodeLimit(int plaintextLimit) {
+- 		throw new System.NotSupportedException();
++ 	int GetCiphertextEncodeLimit(int plaintextLimit) {
++ 		return GetCiphertextEncodeLimit(plaintextLimit, plaintextLimit);
+
+- 	int GetPlaintextDecodeLimit(int ciphertextLimit) {
+- 		throw new System.NotSupportedException();
++ 	int GetPlaintextDecodeLimit(int ciphertextLimit) {
++ 		return GetPlaintextLimit(ciphertextLimit);
+
+- 	int GetPlaintextEncodeLimit(int ciphertextLimit) {
+- 		throw new System.NotSupportedException();
++ 	int GetPlaintextEncodeLimit(int ciphertextLimit) {
++ 		return GetPlaintextLimit(ciphertextLimit);
+
+- 	bool UsesOpaqueRecordTypeDecode() {
+- 		throw new System.NotSupportedException();
++ 	bool UsesOpaqueRecordTypeDecode() {
++ 		return UsesOpaqueRecordType;
+
+- 	bool UsesOpaqueRecordTypeEncode() {
+- 		throw new System.NotSupportedException();
++ 	bool UsesOpaqueRecordTypeEncode() {
++ 		return UsesOpaqueRecordType;

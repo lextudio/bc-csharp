@@ -140,7 +140,7 @@ namespace Org.BouncyCastle.Crypto.Parameters {
 	}
 	public partial class SlhDsaPrivateKeyParameters {
 		internal byte[] SignInternal(byte[] optRand, byte[] msg, int msgOff, int msgLen) =>
-			Signers.SlhDsa.SlhDsaEngine.InternalGenerateSignature(Parameters, sk.seed, sk.prf, pk.seed, pk.root, null, msg.AsSpan(msgOff, msgLen).ToArray(), optRand);
+			Signers.SlhDsa.SlhDsaEngine.InternalGenerateSignature(Parameters, sk.seed, sk.prf, pk.seed, pk.root, null, msg.AsSpan(msgOff, msgLen).ToArray(), optRand ?? pk.seed);
 	}
 	public partial class SlhDsaPublicKeyParameters {
 		internal bool VerifyInternal(byte[] msg, int msgOff, int msgLen, byte[] signature) =>

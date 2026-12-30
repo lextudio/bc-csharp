@@ -43,7 +43,8 @@ OpenSSL, TSP, OCSP, CMP, PKCS #12, and Falcon, HQC, NTRU, SABER, BIKE and others
     dotnet test generated/test                          # the generated library
     dotnet test generated/test -p:Library=published     # the C# library itself, to compare; delete generated/test/obj in between
 
-757 of the tests need the files of <https://github.com/bcgit/bc-test-data> in a folder next to this repository, and fail without them with both libraries.
+Many tests need the files of <https://github.com/bcgit/bc-test-data> (8 GB) in a folder next to this repository, and fail without them with both libraries.
+With them, 3737 of 3767 pass and 25 are skipped. Two fail with the C# library as well (`Asn1TimeFormatTest`: .NET 11 takes the hour 24 as midnight), the other three are below.
 
 Two tests are only here: `SpanOverloadsTest` compares the methods with spans to those with arrays, because the first often come from the C# library and the
 second from the Java library, and `HashSlhDsaDigestTest` covers a change of the Java sources. Where a class of the Java library does more than that of the C#
@@ -73,6 +74,10 @@ they ask for something that only Java has, while the tests of the C# library for
 - 93 % of the constructors, 95 % of the methods, 98 % of the properties and 96 % of the fields are the same as in the C# library.
 - .NET 11 only. The converted interfaces have methods with a body, so .NET Framework and .NET Standard 2.0 are not possible.
 - `Sharpen.InputStream` and `Sharpen.OutputStream` are base classes of public streams. They are streams of .NET as well.
+- `own/Interfaces.cs` connects methods that only one of the libraries has in an interface. A class of your own has to implement one of each pair, such as
+  `Stream` or `GetOutputStream()` of `TlsStreamVerifier`; the compiler does not ask for it, and with neither the call never ends. `BcChaCha20Poly1305` (internal)
+  takes additional data only in `DoFinal`, not in `Init`. 14 signers that only the Java library has as an `ISigner`, HSS and
+  LMS among them, have no `AlgorithmName` and `GetMaxSignatureSize` and throw a `NotSupportedException`.
 - Overloads with spans that the Java library does not have often copy to an array first.
 - The fast paths of the C# library for instructions of the processor are not all used. Measured on an Apple silicon Mac against `crypto/src`:
   SHA-256 is faster (0.7 times the time), AES-GCM about the same (1.1), RSA signatures take 1.6 times and ECDSA P-256 signatures 4 times as long.
