@@ -1,0 +1,56 @@
+namespace Org.BouncyCastle.Asn1.Cmc;
+
+using Sharpen;
+using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
+using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
+using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
+using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
+using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
+
+/*
+ * <pre>
+ *    BodyPartPath ::= SEQUENCE SIZE (1..MAX) OF BodyPartID
+ * </pre>
+ */
+public partial class BodyPartPath : Asn1Encodable {
+	private readonly BodyPartID[] bodyPartIDs;
+
+	public static BodyPartPath GetInstance(object obj) {
+		if (obj is BodyPartPath) {
+			return (BodyPartPath)obj;
+		}
+		if (obj != null) {
+			return new BodyPartPath(Asn1Sequence.GetInstance(obj));
+		}
+		return null;
+	}
+
+	public static BodyPartPath GetInstance(Asn1TaggedObject obj, bool @explicit) {
+		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
+	}
+
+	/*
+	 * Construct a BodyPartPath object containing one BodyPartID.
+	 *
+	 * @param bodyPartID the BodyPartID to be contained.
+	 */
+	public BodyPartPath(BodyPartID bodyPartID) {
+		this.bodyPartIDs = new BodyPartID[] { bodyPartID };
+	}
+
+	public BodyPartPath(BodyPartID[] bodyPartIDs) {
+		this.bodyPartIDs = Utils.Clone(bodyPartIDs);
+	}
+
+	private BodyPartPath(Asn1Sequence seq) {
+		this.bodyPartIDs = Utils.ToBodyPartIDArray(seq);
+	}
+
+	public virtual BodyPartID[] GetBodyPartIDs() {
+		return Utils.Clone(bodyPartIDs);
+	}
+
+	public override Asn1Object ToAsn1Object() {
+		return new DerSequence(bodyPartIDs);
+	}
+}

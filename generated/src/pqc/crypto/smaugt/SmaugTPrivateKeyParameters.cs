@@ -1,0 +1,28 @@
+namespace Org.BouncyCastle.Pqc.Crypto.Smaugt;
+
+using Sharpen;
+using Arrays = Org.BouncyCastle.Utilities.Arrays;
+
+/*
+ * Lightweight private key parameters for SMAUG-T. Wraps the raw encoded
+ * private key bytes produced by {@link SmaugTKeyPairGenerator} for the
+ * parameter set carried on the superclass.
+ */
+public partial class SmaugTPrivateKeyParameters : SmaugTKeyParameters {
+	private readonly byte[] privateKey;
+
+	public SmaugTPrivateKeyParameters(SmaugTParameters @params, byte[] privateKey) : base(true, @params) {
+		if (privateKey.Length != @params.GetEngine().GetKemSecretKeyBytes()) {
+			throw new System.ArgumentException("'privateKey' has invalid length");
+		}
+		this.privateKey = Arrays.Clone(privateKey);
+	}
+
+	public virtual byte[] GetPrivateKey() {
+		return Arrays.Clone(privateKey);
+	}
+
+	public virtual byte[] GetEncoded() {
+		return Arrays.Clone(privateKey);
+	}
+}

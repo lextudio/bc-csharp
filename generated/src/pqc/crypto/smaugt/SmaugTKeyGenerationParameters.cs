@@ -1,0 +1,17 @@
+namespace Org.BouncyCastle.Pqc.Crypto.Smaugt;
+
+using Sharpen;
+using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
+using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
+
+public partial class SmaugTKeyGenerationParameters : KeyGenerationParameters {
+	private readonly SmaugTParameters @params;
+
+	public SmaugTKeyGenerationParameters(SecureRandom random, SmaugTParameters smaugTParameters) : base(random, 256) {
+		this.@params = smaugTParameters;
+	}
+
+	public virtual SmaugTParameters GetParameters() {
+		return @params;
+	}
+}

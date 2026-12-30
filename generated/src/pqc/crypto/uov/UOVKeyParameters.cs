@@ -1,0 +1,16 @@
+namespace Org.BouncyCastle.Pqc.Crypto.Uov;
+
+using Sharpen;
+using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
+
+public partial class UovKeyParameters : AsymmetricKeyParameter {
+	private readonly UovParameters @params;
+
+	public UovKeyParameters(bool isPrivate, UovParameters @params) : base(isPrivate) {
+		this.@params = @params;
+	}
+
+	public virtual UovParameters GetParameters() {
+		return @params;
+	}
+}

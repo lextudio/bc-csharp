@@ -1,0 +1,58 @@
+namespace Org.BouncyCastle.Crypto.Parameters;
+
+using Sharpen;
+using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
+using FixedPointCombMultiplier = Org.BouncyCastle.Math.EC.Multiplier.FixedPointCombMultiplier;
+using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
+
+public partial class MqvPrivateParameters : ICipherParameters {
+	private ECPrivateKeyParameters staticPrivateKey;
+
+	private ECPrivateKeyParameters ephemeralPrivateKey;
+
+	private ECPublicKeyParameters ephemeralPublicKey;
+
+	public MqvPrivateParameters(ECPrivateKeyParameters staticPrivateKey, ECPrivateKeyParameters ephemeralPrivateKey) : this(staticPrivateKey, ephemeralPrivateKey, null) {
+	}
+
+	public MqvPrivateParameters(ECPrivateKeyParameters staticPrivateKey, ECPrivateKeyParameters ephemeralPrivateKey, ECPublicKeyParameters ephemeralPublicKey) {
+		if (staticPrivateKey == null) {
+			throw new System.ArgumentNullException(null, "staticPrivateKey cannot be null");
+		}
+		if (ephemeralPrivateKey == null) {
+			throw new System.ArgumentNullException(null, "ephemeralPrivateKey cannot be null");
+		}
+		ECDomainParameters parameters = staticPrivateKey.Parameters;
+		if (!parameters.Equals(ephemeralPrivateKey.Parameters)) {
+			throw new System.ArgumentException("Static and ephemeral private keys have different domain parameters");
+		}
+		if (ephemeralPublicKey == null) {
+			ECPoint q = (new FixedPointCombMultiplier()).Multiply(parameters.G, ephemeralPrivateKey.D);
+			ephemeralPublicKey = new ECPublicKeyParameters(q, parameters);
+		}
+		else if (!parameters.Equals(ephemeralPublicKey.Parameters)) {
+			throw new System.ArgumentException("Ephemeral public key has different domain parameters");
+		}
+		this.staticPrivateKey = staticPrivateKey;
+		this.ephemeralPrivateKey = ephemeralPrivateKey;
+		this.ephemeralPublicKey = ephemeralPublicKey;
+	}
+
+	public virtual ECPrivateKeyParameters StaticPrivateKey {
+		get {
+			return staticPrivateKey;
+		}
+	}
+
+	public virtual ECPrivateKeyParameters EphemeralPrivateKey {
+		get {
+			return ephemeralPrivateKey;
+		}
+	}
+
+	public virtual ECPublicKeyParameters EphemeralPublicKey {
+		get {
+			return ephemeralPublicKey;
+		}
+	}
+}

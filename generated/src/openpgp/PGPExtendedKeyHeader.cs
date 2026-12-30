@@ -1,0 +1,22 @@
+namespace Org.BouncyCastle.Bcpg.OpenPgp;
+
+using Sharpen;
+
+public partial class PgpExtendedKeyHeader {
+	private readonly string name;
+
+	private readonly string value;
+
+	public PgpExtendedKeyHeader(string name, string value) {
+		this.name = name;
+		this.value = value;
+	}
+
+	public virtual string GetName() {
+		return name;
+	}
+
+	public virtual string GetValue() {
+		return value;
+	}
+}

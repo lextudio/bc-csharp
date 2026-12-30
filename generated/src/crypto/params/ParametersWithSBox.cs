@@ -1,0 +1,25 @@
+namespace Org.BouncyCastle.Crypto.Parameters;
+
+using Sharpen;
+using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
+
+public partial class ParametersWithSBox : ICipherParameters {
+	private ICipherParameters parameters;
+
+	private byte[] sBox;
+
+	public ParametersWithSBox(ICipherParameters parameters, byte[] sBox) {
+		this.parameters = parameters;
+		this.sBox = sBox;
+	}
+
+	public virtual byte[] GetSBox() {
+		return sBox;
+	}
+
+	public virtual ICipherParameters Parameters {
+		get {
+			return parameters;
+		}
+	}
+}

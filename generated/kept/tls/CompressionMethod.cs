@@ -1,0 +1,15 @@
+using System;
+
+namespace Org.BouncyCastle.Tls
+{
+    partial class CompressionMethod
+    {
+        /// <summary>The <c>cls_null</c> constant, with the value <c>0</c>.</summary>
+        public const short cls_null = 0;
+
+        /*
+         * Values from 224 decimal (0xE0) through 255 decimal (0xFF)
+         * inclusive are reserved for private use.
+         */
+    }
+}

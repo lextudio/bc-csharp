@@ -1,0 +1,53 @@
+namespace Org.BouncyCastle.Crypto.Parameters;
+
+using Sharpen;
+using Arrays = Org.BouncyCastle.Utilities.Arrays;
+using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
+
+/*
+ * An SM9 recipient's encryption public key: the identity together with the
+ * encryption master public key from which the recipient point Q is derived
+ * (GM/T 0044.4-2016). Obtained from
+ * {@link SM9EncMasterPublicKeyParameters#getUserPublicKey(byte[])} and passed to the
+ * {@link org.bouncycastle.crypto.kems.SM9KEMGenerator} when encapsulating a key to a
+ * given identity.
+ * <p>
+ * It is also what {@link org.bouncycastle.crypto.engines.SM9Engine} encrypts to.
+ * <b>Usage warning:</b> an identity's key should be used for one of the two, but not for
+ * both. Which of the two an identity's key is for is the KGC's to fix, by publishing a
+ * separate hid for each function as it already does for the key exchange.
+ */
+public partial class Sm9EncPublicKeyParameters : AsymmetricKeyParameter {
+	private readonly Sm9EncMasterPublicKeyParameters masterPublicKey;
+
+	private readonly byte[] identity;
+
+	private readonly byte hid;
+
+	internal Sm9EncPublicKeyParameters(Sm9EncMasterPublicKeyParameters masterPublicKey, byte[] identity) : this(masterPublicKey, identity, Sm9EncMasterPrivateKeyParameters.HID) {
+	}
+
+	internal Sm9EncPublicKeyParameters(Sm9EncMasterPublicKeyParameters masterPublicKey, byte[] identity, byte hid) : base(false) {
+		Sm9SigPrivateKeyParameters.CheckContext(masterPublicKey, identity);
+		this.masterPublicKey = masterPublicKey;
+		this.identity = Arrays.Clone(identity);
+		this.hid = hid;
+	}
+
+	public virtual Sm9EncMasterPublicKeyParameters GetMasterPublicKey() {
+		return masterPublicKey;
+	}
+
+	public virtual byte[] GetIdentity() {
+		return Arrays.Clone(identity);
+	}
+
+	/*
+	 * The private-key generation function identifier hid this public key's Q
+	 * point is formed under - the KGC's published choice, {@code 0x03} for a
+	 * KEM / encryption recipient key.
+	 */
+	public virtual byte GetHid() {
+		return hid;
+	}
+}

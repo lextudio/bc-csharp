@@ -1,0 +1,139 @@
+namespace Org.BouncyCastle.Crypto.Parameters;
+
+using Sharpen;
+using Arrays = Org.BouncyCastle.Utilities.Arrays;
+using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
+using Ed448 = Org.BouncyCastle.Math.EC.Rfc8032.Ed448;
+using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
+using Streams = Org.BouncyCastle.Utilities.IO.Streams;
+
+public sealed partial class Ed448PrivateKeyParameters : AsymmetricKeyParameter, Destroyable {
+	public const int KeySize = Ed448.SecretKeySize;
+
+	public const int SignatureSize = Ed448.SignatureSize;
+
+	private readonly byte[] data = new byte[KeySize];
+
+	private Ed448PublicKeyParameters cachedPublicKey;
+
+	private volatile bool destroyed;
+
+	public Ed448PrivateKeyParameters(SecureRandom random) : base(true) {
+		Ed448.GeneratePrivateKey(random, data);
+	}
+
+	public Ed448PrivateKeyParameters(byte[] buf) : this(Validate(buf), 0) {
+	}
+
+	public Ed448PrivateKeyParameters(byte[] buf, int off) : base(true) {
+		JavaSystem.Arraycopy(buf, off, data, 0, KeySize);
+	}
+
+	public Ed448PrivateKeyParameters(System.IO.Stream input) : base(true) {
+		InputStream input_ = Sharpen.InputStream.From(input);
+		if (KeySize != Streams.ReadFully(input_, data)) {
+			throw new System.IO.EndOfStreamException("EOF encountered in middle of Ed448 private key");
+		}
+	}
+
+	public void Encode(byte[] buf, int off) {
+		JavaSystem.Arraycopy(data, 0, buf, off, KeySize);
+		// checked after the copy, so a destroy() during the copy is caught; wipe whatever was copied.
+		if (destroyed) {
+			Arrays.Fill(buf, off, off + KeySize, unchecked((byte)(0)));
+			throw new System.InvalidOperationException("key destroyed");
+		}
+	}
+
+	public byte[] GetEncoded() {
+		byte[] rv = Arrays.Clone(data);
+		CheckNotDestroyed();
+		return rv;
+	}
+
+	public Ed448PublicKeyParameters GeneratePublicKey() {
+		lock (data) {
+			if (null == cachedPublicKey) {
+				CheckNotDestroyed();
+				cachedPublicKey = new Ed448PublicKeyParameters(Ed448.GeneratePublicKey(data, 0));
+			}
+			return cachedPublicKey;
+		}
+	}
+
+	/*
+	 * @deprecated use overload that doesn't take a public key
+	 */
+	public void Sign(int algorithm, Ed448PublicKeyParameters publicKey, byte[] ctx, byte[] msg, int msgOff, int msgLen, byte[] sig, int sigOff) {
+		Sign(algorithm, ctx, msg, msgOff, msgLen, sig, sigOff);
+	}
+
+	public void Sign(int algorithm, byte[] ctx, byte[] msg, int msgOff, int msgLen, byte[] sig, int sigOff) {
+		CheckNotDestroyed();
+		Ed448PublicKeyParameters publicKey = GeneratePublicKey();
+		byte[] pk = new byte[Ed448.PublicKeySize];
+		publicKey.Encode(pk, 0);
+		switch (algorithm) {
+		case Ed448.Variant.Ed448:
+			{
+				if (null == ctx) {
+					throw new System.ArgumentNullException(null, "'ctx' cannot be null");
+				}
+				if (ctx.Length > 255) {
+					throw new System.ArgumentException("ctx");
+				}
+				Ed448.Sign(data, 0, pk, 0, ctx, msg, msgOff, msgLen, sig, sigOff);
+				break;
+			}
+		case Ed448.Variant.Ed448ph:
+			{
+				if (null == ctx) {
+					throw new System.ArgumentNullException(null, "'ctx' cannot be null");
+				}
+				if (ctx.Length > 255) {
+					throw new System.ArgumentException("ctx");
+				}
+				if (Ed448.PrehashSize != msgLen) {
+					throw new System.ArgumentException("msgLen");
+				}
+				Ed448.SignPrehash(data, 0, pk, 0, ctx, msg, msgOff, sig, sigOff);
+				break;
+			}
+		default:
+			{
+				throw new System.ArgumentException("algorithm");
+			}
+		}
+	}
+
+	/*
+	 * Zeroize the private key. The public key is derived first, so {@link #generatePublicKey()} keeps
+	 * working afterwards; the methods using the private key throw {@link IllegalStateException}.
+	 */
+	public void Destroy() {
+		lock (data) {
+			if (!destroyed) {
+				GeneratePublicKey();
+				destroyed = true;
+				Arrays.Fill(data, unchecked((byte)(0)));
+			}
+		}
+	}
+
+	public bool IsDestroyed() {
+		return destroyed;
+	}
+
+	private void CheckNotDestroyed() {
+		if (destroyed) {
+			throw new System.InvalidOperationException("key destroyed");
+		}
+	}
+
+	private static byte[] Validate(byte[] buf) {
+		if (buf.Length != KeySize) {
+			throw new System.ArgumentException("'buf' must have length " + KeySize);
+		}
+		return buf;
+	}
+}

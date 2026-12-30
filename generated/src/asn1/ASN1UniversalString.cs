@@ -1,0 +1,145 @@
+namespace Org.BouncyCastle.Asn1;
+
+using Sharpen;
+using Arrays = Org.BouncyCastle.Utilities.Arrays;
+
+/*
+ * ASN.1 UniversalString object - encodes UNICODE (ISO 10646) characters using 32-bit format. In Java we
+ * have no way of representing this directly so we rely on byte arrays to carry these.
+ */
+public abstract partial class Asn1UniversalString : DerStringBase, IAsn1String {
+	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
+		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
+		}
+
+		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
+			return Asn1UniversalString.CreatePrimitive(octetString.GetOctets());
+		}
+	}
+
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1UniversalString), IBerTags.UNIVERSAL_STRING);
+
+	private static readonly char[] table = new char[] { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
+
+	/*
+	 * Return a Universal String from the passed in object.
+	 *
+	 * @param obj an ASN1UniversalString or an object that can be converted into
+	 *            one.
+	 * @throws IllegalArgumentException if the object cannot be converted.
+	 * @return an ASN1UniversalString instance, or null
+	 */
+	public static Asn1UniversalString GetInstance(object obj) {
+		if (obj == null || obj is Asn1UniversalString) {
+			return (Asn1UniversalString)obj;
+		}
+		if (obj is Asn1Encodable) {
+			Asn1Object primitive = ((Asn1Encodable)obj).ToAsn1Object();
+			if (primitive is Asn1UniversalString) {
+				return (Asn1UniversalString)primitive;
+			}
+		}
+		if (obj is byte[]) {
+			try {
+				return (Asn1UniversalString)TYPE.FromByteArray((byte[])obj);
+			}
+			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+				throw new System.ArgumentException("encoding error getInstance: " + Strings.Of(e));
+			}
+		}
+		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
+	}
+
+	/*
+	 * Return a Universal String from a tagged object.
+	 *
+	 * @param taggedObject      the tagged object holding the object we want
+	 * @param declaredExplicit true if the object is meant to be explicitly tagged false
+	 *                 otherwise.
+	 * @throws IllegalArgumentException if the tagged object cannot be converted.
+	 * @return a ASN1UniversalString instance, or null
+	 */
+	public static Asn1UniversalString GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
+		return (Asn1UniversalString)TYPE.GetContextTagged(taggedObject, declaredExplicit);
+	}
+
+	public static Asn1UniversalString GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) {
+		return (Asn1UniversalString)TYPE.GetTagged(taggedObject, declaredExplicit);
+	}
+
+	internal readonly byte[] contents;
+
+	internal Asn1UniversalString(byte[] contents, bool clone) {
+		this.contents = clone ? Arrays.Clone(contents) : contents;
+	}
+
+	public override string GetString() {
+		int dl = contents.Length;
+		StringBuilder buf = new StringBuilder(3 + 2 * (Asn1OutputStream.GetLengthOfDL(dl) + dl));
+		buf.Append("#1C");
+		EncodeHexDL(buf, dl);
+		for (int i = 0; i < dl; ++i) {
+			EncodeHexByte(buf, (sbyte)contents[i]);
+		}
+		return buf.ToString();
+	}
+
+	public override string ToString() {
+		return GetString();
+	}
+
+	public byte[] GetOctets() {
+		return Arrays.Clone(contents);
+	}
+
+	internal sealed override bool EncodeConstructed() {
+		return false;
+	}
+
+	internal sealed override int EncodedLength(bool withTag) {
+		return Asn1OutputStream.GetLengthOfEncodingDL(withTag, contents.Length);
+	}
+
+	internal sealed override void Encode(Asn1OutputStream @out, bool withTag) {
+		@out.WriteEncodingDL(withTag, IBerTags.UNIVERSAL_STRING, contents);
+	}
+
+	internal sealed override bool Asn1Equals(Asn1Object other) {
+		if (!(other is Asn1UniversalString)) {
+			return false;
+		}
+		Asn1UniversalString that = (Asn1UniversalString)other;
+		return Arrays.AreEqual(this.contents, that.contents);
+	}
+
+	public sealed override int GetHashCode() {
+		return Arrays.HashCode(contents);
+	}
+
+	internal static Asn1UniversalString CreatePrimitive(byte[] contents) {
+		return new DerUniversalString(contents, false);
+	}
+
+	private static void EncodeHexByte(StringBuilder buf, int i) {
+		buf.Append(table[(i >>> 4) & 0xF]);
+		buf.Append(table[i & 0xF]);
+	}
+
+	private static void EncodeHexDL(StringBuilder buf, int dl) {
+		if (dl < 128) {
+			EncodeHexByte(buf, dl);
+			return;
+		}
+		byte[] stack = new byte[5];
+		int pos = 5;
+		do {
+			stack[--pos] = (byte)dl;
+			dl >>>= 8;
+		} while (dl != 0);
+		int count = stack.Length - pos;
+		stack[--pos] = (byte)(0x80 | count);
+		do {
+			EncodeHexByte(buf, (sbyte)stack[pos++]);
+		} while (pos < stack.Length);
+	}
+}

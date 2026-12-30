@@ -1,0 +1,31 @@
+namespace Org.BouncyCastle.Crypto.Parameters;
+
+using Sharpen;
+using Arrays = Org.BouncyCastle.Utilities.Arrays;
+
+public partial class SlhDsaPublicKeyParameters : SlhDsaKeyParameters {
+	private readonly byte[] pkSeed;
+
+	private readonly byte[] pkRoot;
+
+	public SlhDsaPublicKeyParameters(SlhDsaParameters parameters, byte[] pkValues) : base(false, parameters) {
+		int n = parameters.GetN();
+		if (pkValues.Length != 2 * n) {
+			throw new System.ArgumentException("public key encoding does not match parameters");
+		}
+		this.pkSeed = Arrays.CopyOfRange(pkValues, 0, n);
+		this.pkRoot = Arrays.CopyOfRange(pkValues, n, 2 * n);
+	}
+
+	public virtual byte[] GetSeed() {
+		return Arrays.Clone(pkSeed);
+	}
+
+	public virtual byte[] GetRoot() {
+		return Arrays.Clone(pkRoot);
+	}
+
+	public virtual byte[] GetEncoded() {
+		return Arrays.Concatenate(pkSeed, pkRoot);
+	}
+}

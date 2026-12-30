@@ -1,0 +1,75 @@
+namespace Org.BouncyCastle.Tls;
+
+using Sharpen;
+
+/*
+ * RFC 6066 3. Server Name Indication
+ *
+ * Current implementation uses this guidance: "For backward compatibility, all future data
+ * structures associated with new NameTypes MUST begin with a 16-bit length field. TLS MAY treat
+ * provided server names as opaque data and pass the names and types to the application."
+ *
+ * RFC 6066 specifies ASCII encoding for host_name (possibly using A-labels for IDNs), but note that
+ * the previous version (RFC 4366) specified UTF-8 encoding (see RFC 6066 Appendix A). For maximum
+ * compatibility, it is recommended that client code tolerate receiving UTF-8 from the peer, but
+ * only generate ASCII itself.
+ */
+public sealed partial class ServerName {
+	private readonly short nameType;
+
+	private readonly byte[] nameData;
+
+	public ServerName(short nameType, byte[] nameData) {
+		if (!TlsUtilities.IsValidUint8(nameType)) {
+			throw new System.ArgumentException("'nameType' must be from 0 to 255");
+		}
+		if (null == nameData) {
+			throw new System.ArgumentNullException(null, "'nameData' cannot be null");
+		}
+		if (nameData.Length < 1 || !TlsUtilities.IsValidUint16(nameData.Length)) {
+			throw new System.ArgumentException("'nameData' must have length from 1 to 65535");
+		}
+		this.nameType = nameType;
+		this.nameData = nameData;
+	}
+
+	public short NameType {
+		get {
+			return nameType;
+		}
+	}
+
+	public byte[] NameData {
+		get {
+			return nameData;
+		}
+	}
+
+	/*
+	 * Encode this {@link ServerName} to an {@link OutputStream}.
+	 *
+	 * @param output
+	 *            the {@link OutputStream} to encode to.
+	 * @throws IOException
+	 */
+	public void Encode(System.IO.Stream output) {
+		OutputStream output_ = Sharpen.OutputStream.From(output);
+		TlsUtilities.WriteUint8(nameType, output_);
+		TlsUtilities.WriteOpaque16(nameData, output_);
+	}
+
+	/*
+	 * Parse a {@link ServerName} from an {@link InputStream}.
+	 *
+	 * @param input
+	 *            the {@link InputStream} to parse from.
+	 * @return a {@link ServerName} object.
+	 * @throws IOException
+	 */
+	public static ServerName Parse(System.IO.Stream input) {
+		InputStream input_ = Sharpen.InputStream.From(input);
+		short name_type = TlsUtilities.ReadUint8(input_);
+		byte[] nameData = TlsUtilities.ReadOpaque16(input_, 1);
+		return new ServerName(name_type, nameData);
+	}
+}

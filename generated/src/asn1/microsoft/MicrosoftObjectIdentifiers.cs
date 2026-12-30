@@ -1,0 +1,40 @@
+namespace Org.BouncyCastle.Asn1.Microsoft;
+
+using Sharpen;
+using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
+
+/*
+ * Microsoft
+ * <p>
+ * Object identifier base:
+ * <pre>
+ *    iso(1) identified-organization(3) dod(6) internet(1) private(4) enterprise(1) microsoft(311)
+ * </pre>
+ * 1.3.6.1.4.1.311
+ */
+public partial interface MicrosoftObjectIdentifiers {
+	/* Base OID: 1.3.6.1.4.1.311 */
+	public static readonly DerObjectIdentifier Microsoft = new DerObjectIdentifier("1.3.6.1.4.1.311");
+
+	/* OID: 1.3.6.1.4.1.311.20.2 */
+	public static readonly DerObjectIdentifier MicrosoftCertTemplateV1 = MicrosoftObjectIdentifiers.Microsoft.Branch("20.2");
+
+	/* OID: 1.3.6.1.4.1.311.21.1 */
+	public static readonly DerObjectIdentifier MicrosoftCAVersion = MicrosoftObjectIdentifiers.Microsoft.Branch("21.1");
+
+	/* OID: 1.3.6.1.4.1.311.21.2 */
+	public static readonly DerObjectIdentifier MicrosoftPrevCACertHash = MicrosoftObjectIdentifiers.Microsoft.Branch("21.2");
+
+	/* OID: 1.3.6.1.4.1.311.21.4 */
+	public static readonly DerObjectIdentifier MicrosoftCrlNextPublish = MicrosoftObjectIdentifiers.Microsoft.Branch("21.4");
+
+	/* OID: 1.3.6.1.4.1.311.21.7 */
+	public static readonly DerObjectIdentifier MicrosoftCertTemplateV2 = MicrosoftObjectIdentifiers.Microsoft.Branch("21.7");
+
+	/* OID: 1.3.6.1.4.1.311.21.10 */
+	public static readonly DerObjectIdentifier MicrosoftAppPolicies = MicrosoftObjectIdentifiers.Microsoft.Branch("21.10");
+
+	/* OID: 1.3.6.1.4.1.311.3.2.1 — SPC_TIME_STAMP_REQUEST_OBJID, the countersignature
+	 * type of a legacy (pre-RFC 3161) Authenticode time stamp request. */
+	public static readonly DerObjectIdentifier MicrosoftTimeStampRequest = MicrosoftObjectIdentifiers.Microsoft.Branch("3.2.1");
+}

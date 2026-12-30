@@ -1,0 +1,98 @@
+namespace Org.BouncyCastle.Asn1.Bsi;
+
+using Sharpen;
+using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
+
+/*
+ * See https://www.bsi.bund.de/cae/servlet/contentblob/471398/publicationFile/30615/BSI-TR-03111_pdf.pdf
+ */
+public partial interface BsiObjectIdentifiers {
+	public static readonly DerObjectIdentifier bsi_de = new DerObjectIdentifier("0.4.0.127.0.7");
+
+	/* 0.4.0.127.0.7.1.1 */
+	public static readonly DerObjectIdentifier id_ecc = BsiObjectIdentifiers.bsi_de.Branch("1.1");
+
+	/* 0.4.0.127.0.7.1.1.4.1 */
+	public static readonly DerObjectIdentifier ecdsa_plain_signatures = BsiObjectIdentifiers.id_ecc.Branch("4.1");
+
+	/* 0.4.0.127.0.7.1.1.4.1.1 */
+	public static readonly DerObjectIdentifier ecdsa_plain_SHA1 = BsiObjectIdentifiers.ecdsa_plain_signatures.Branch("1");
+
+	/* 0.4.0.127.0.7.1.1.4.1.2 */
+	public static readonly DerObjectIdentifier ecdsa_plain_SHA224 = BsiObjectIdentifiers.ecdsa_plain_signatures.Branch("2");
+
+	/* 0.4.0.127.0.7.1.1.4.1.3 */
+	public static readonly DerObjectIdentifier ecdsa_plain_SHA256 = BsiObjectIdentifiers.ecdsa_plain_signatures.Branch("3");
+
+	/* 0.4.0.127.0.7.1.1.4.1.4 */
+	public static readonly DerObjectIdentifier ecdsa_plain_SHA384 = BsiObjectIdentifiers.ecdsa_plain_signatures.Branch("4");
+
+	/* 0.4.0.127.0.7.1.1.4.1.5 */
+	public static readonly DerObjectIdentifier ecdsa_plain_SHA512 = BsiObjectIdentifiers.ecdsa_plain_signatures.Branch("5");
+
+	/* 0.4.0.127.0.7.1.1.4.1.6 */
+	public static readonly DerObjectIdentifier ecdsa_plain_RIPEMD160 = BsiObjectIdentifiers.ecdsa_plain_signatures.Branch("6");
+
+	/* 0.4.0.127.0.7.1.1.4.1.8 */
+	public static readonly DerObjectIdentifier ecdsa_plain_SHA3_224 = BsiObjectIdentifiers.ecdsa_plain_signatures.Branch("8");
+
+	/* 0.4.0.127.0.7.1.1.4.1.9 */
+	public static readonly DerObjectIdentifier ecdsa_plain_SHA3_256 = BsiObjectIdentifiers.ecdsa_plain_signatures.Branch("9");
+
+	/* 0.4.0.127.0.7.1.1.4.1.10 */
+	public static readonly DerObjectIdentifier ecdsa_plain_SHA3_384 = BsiObjectIdentifiers.ecdsa_plain_signatures.Branch("10");
+
+	/* 0.4.0.127.0.7.1.1.4.1.11 */
+	public static readonly DerObjectIdentifier ecdsa_plain_SHA3_512 = BsiObjectIdentifiers.ecdsa_plain_signatures.Branch("11");
+
+	/* 0.4.0.127.0.7.1 */
+	public static readonly DerObjectIdentifier algorithm = BsiObjectIdentifiers.bsi_de.Branch("1");
+
+	public static readonly DerObjectIdentifier ecka_eg = BsiObjectIdentifiers.id_ecc.Branch("5.1");
+
+	/* ElGamal Elliptic Curve Key Agreement and Key Derivation according to X963 OID: 0.4.0.127.0.7.1.1.5.1.1 */
+	public static readonly DerObjectIdentifier ecka_eg_X963kdf = BsiObjectIdentifiers.ecka_eg.Branch("1");
+
+	/* ElGamal Elliptic Curve Key Agreement and Key Derivation according to X963
+	 * with hash function SHA-1
+	 * OID: 0.4.0.127.0.7.1.1.5.1.1.1 */
+	public static readonly DerObjectIdentifier ecka_eg_X963kdf_SHA1 = BsiObjectIdentifiers.ecka_eg_X963kdf.Branch("1");
+
+	/* ElGamal Elliptic Curve Key Agreement and Key Derivation according to X963
+	 * with hash function SHA224
+	 * OID: 0.4.0.127.0.7.1.1.5.1.1.2 */
+	public static readonly DerObjectIdentifier ecka_eg_X963kdf_SHA224 = BsiObjectIdentifiers.ecka_eg_X963kdf.Branch("2");
+
+	/* ElGamal Elliptic Curve Key Agreement and Key Derivation according to X963
+	 * with hash function SHA256
+	 * OID: 0.4.0.127.0.7.1.1.5.1.1.3 */
+	public static readonly DerObjectIdentifier ecka_eg_X963kdf_SHA256 = BsiObjectIdentifiers.ecka_eg_X963kdf.Branch("3");
+
+	/* ElGamal Elliptic Curve Key Agreement and Key Derivation according to X963
+	 * with hash function SHA384
+	 * OID: 0.4.0.127.0.7.1.1.5.1.1.4 */
+	public static readonly DerObjectIdentifier ecka_eg_X963kdf_SHA384 = BsiObjectIdentifiers.ecka_eg_X963kdf.Branch("4");
+
+	/* ElGamal Elliptic Curve Key Agreement and Key Derivation according to X963
+	 * with hash function SHA512
+	 * OID: 0.4.0.127.0.7.1.1.5.1.1.5 */
+	public static readonly DerObjectIdentifier ecka_eg_X963kdf_SHA512 = BsiObjectIdentifiers.ecka_eg_X963kdf.Branch("5");
+
+	/* ElGamal Elliptic Curve Key Agreement and Key Derivation according to X963
+	 * with hash function RIPEMD160
+	 * OID: 0.4.0.127.0.7.1.1.5.1.1.6 */
+	public static readonly DerObjectIdentifier ecka_eg_X963kdf_RIPEMD160 = BsiObjectIdentifiers.ecka_eg_X963kdf.Branch("6");
+
+	/*
+	 *     Key Derivation Function for Session Keys
+	 */
+	public static readonly DerObjectIdentifier ecka_eg_SessionKDF = BsiObjectIdentifiers.ecka_eg.Branch("2");
+
+	public static readonly DerObjectIdentifier ecka_eg_SessionKDF_3DES = BsiObjectIdentifiers.ecka_eg_SessionKDF.Branch("1");
+
+	public static readonly DerObjectIdentifier ecka_eg_SessionKDF_AES128 = BsiObjectIdentifiers.ecka_eg_SessionKDF.Branch("2");
+
+	public static readonly DerObjectIdentifier ecka_eg_SessionKDF_AES192 = BsiObjectIdentifiers.ecka_eg_SessionKDF.Branch("3");
+
+	public static readonly DerObjectIdentifier ecka_eg_SessionKDF_AES256 = BsiObjectIdentifiers.ecka_eg_SessionKDF.Branch("4");
+}

@@ -1,0 +1,876 @@
+namespace Org.BouncyCastle.Crypto.Digests;
+
+using Sharpen;
+using Arrays = Org.BouncyCastle.Utilities.Arrays;
+using Blake3Parameters = Org.BouncyCastle.Crypto.Parameters.Blake3Parameters;
+using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
+using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
+using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
+using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
+using IXof = Org.BouncyCastle.Crypto.IXof;
+using Integers = Org.BouncyCastle.Utilities.Integers;
+using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
+using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
+
+/*
+ * Blake3 implementation.
+ */
+public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
+	/*
+	 * Already outputting error.
+	 */
+	private const string ERR_OUTPUTTING = "Already outputting";
+
+	/*
+	 * Number of Words.
+	 */
+	private const int NUMWORDS = 8;
+
+	/*
+	 * Number of Rounds.
+	 */
+	private const int ROUNDS = 7;
+
+	/*
+	 * Buffer length.
+	 */
+	private const int BLOCKLEN = NUMWORDS * Integers.BYTES * 2;
+
+	/*
+	 * Chunk length.
+	 */
+	private const int CHUNKLEN = 1024;
+
+	/*
+	 * ChunkStart Flag.
+	 */
+	private const int CHUNKSTART = 1;
+
+	/*
+	 * ChunkEnd Flag.
+	 */
+	private const int CHUNKEND = 2;
+
+	/*
+	 * Parent Flag.
+	 */
+	private const int PARENT = 4;
+
+	/*
+	 * Root Flag.
+	 */
+	private const int ROOT = 8;
+
+	/*
+	 * KeyedHash Flag.
+	 */
+	private const int KEYEDHASH = 16;
+
+	/*
+	 * DeriveContext Flag.
+	 */
+	private const int DERIVECONTEXT = 32;
+
+	/*
+	 * DeriveKey Flag.
+	 */
+	private const int DERIVEKEY = 64;
+
+	/*
+	 * Chaining0 State Locations.
+	 */
+	private const int CHAINING0 = 0;
+
+	/*
+	 * Chaining1 State Location.
+	 */
+	private const int CHAINING1 = 1;
+
+	/*
+	 * Chaining2 State Location.
+	 */
+	private const int CHAINING2 = 2;
+
+	/*
+	 * Chaining3 State Location.
+	 */
+	private const int CHAINING3 = 3;
+
+	/*
+	 * Chaining4 State Location.
+	 */
+	private const int CHAINING4 = 4;
+
+	/*
+	 * Chaining5 State Location.
+	 */
+	private const int CHAINING5 = 5;
+
+	/*
+	 * Chaining6 State Location.
+	 */
+	private const int CHAINING6 = 6;
+
+	/*
+	 * Chaining7 State Location.
+	 */
+	private const int CHAINING7 = 7;
+
+	/*
+	 * IV0 State Locations.
+	 */
+	private const int IV0 = 8;
+
+	/*
+	 * IV1 State Location.
+	 */
+	private const int IV1 = 9;
+
+	/*
+	 * IV2 State Location.
+	 */
+	private const int IV2 = 10;
+
+	/*
+	 * IV3 State Location.
+	 */
+	private const int IV3 = 11;
+
+	/*
+	 * Count0 State Location.
+	 */
+	private const int COUNT0 = 12;
+
+	/*
+	 * Count1 State Location.
+	 */
+	private const int COUNT1 = 13;
+
+	/*
+	 * DataLen State Location.
+	 */
+	private const int DATALEN = 14;
+
+	/*
+	 * Flags State Location.
+	 */
+	private const int FLAGS = 15;
+
+	/*
+	 * Blake3 Initialization Vector.
+	 */
+	private static readonly int[] IV = new int[] { 0x6a09e667, unchecked((int)0xbb67ae85), 0x3c6ef372, unchecked((int)0xa54ff53a), 0x510e527f, unchecked((int)0x9b05688c), 0x1f83d9ab, 0x5be0cd19 };
+
+	/*
+	 * The byte input/output buffer.
+	 */
+	private readonly byte[] theBuffer = new byte[BLOCKLEN];
+
+	/*
+	 * The key.
+	 */
+	private readonly int[] theK = new int[NUMWORDS];
+
+	/*
+	 * The chaining value.
+	 */
+	private readonly int[] theChaining = new int[NUMWORDS];
+
+	/*
+	 * The state.
+	 */
+	private readonly int[] theV = new int[NUMWORDS << 1];
+
+	/*
+	 * The message Buffer.
+	 */
+	private readonly int[] theM = new int[NUMWORDS << 1];
+
+	/*
+	 * The chainingStack.
+	 */
+	private readonly Stack<object> theStack = new Stack<object>();
+
+	/*
+	 * The default digestLength.
+	 */
+	private readonly int theDigestLen;
+
+	/*
+	 * Are we outputting?
+	 */
+	private bool outputting;
+
+	/*
+	 * How many more bytes can we output?
+	 */
+	private long outputAvailable;
+
+	/*
+	 * The current mode.
+	 */
+	private int theMode;
+
+	/*
+	 * The output mode.
+	 */
+	private int theOutputMode;
+
+	/*
+	 * The output dataLen.
+	 */
+	private int theOutputDataLen;
+
+	/*
+	 * The block counter.
+	 */
+	private long theCounter;
+
+	/*
+	 * The # of bytes in the current block.
+	 */
+	private int theCurrBytes;
+
+	/*
+	 * The position of the next byte in the buffer.
+	 */
+	private int thePos;
+
+	// digest purpose
+	private readonly CryptoServicePurpose purpose;
+
+	/*
+	 * Constructor.
+	 */
+	public Blake3Digest() : this((BLOCKLEN >> 1) * 8) {
+	}
+
+	/*
+	 * Constructor.
+	 *
+	 * @param pDigestSize the default digest size (in bits)
+	 */
+	public Blake3Digest(int pDigestSize) : this(pDigestSize > 100 ? pDigestSize : pDigestSize * 8, CryptoServicePurpose.ANY) {
+		// In aid of less confusion -this is to deal with the fact the
+		// original checkin for this has the digest length in bytes
+		// and every other digest we have doesn't....
+	}
+
+	/*
+	 * Base constructor with purpose.
+	 *
+	 * @param pDigestSize size of digest (in bits)
+	 * @param purpose usage purpose.
+	 */
+	public Blake3Digest(int pDigestSize, CryptoServicePurpose purpose) {
+		this.purpose = purpose;
+		theDigestLen = pDigestSize / 8;
+		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties(this, GetDigestSize() * 8, purpose));
+		Init(null);
+	}
+
+	/*
+	 * Constructor.
+	 *
+	 * @param pSource the source digest.
+	 */
+	public Blake3Digest(Blake3Digest pSource) {
+		/* Copy default digest length */
+		theDigestLen = pSource.theDigestLen;
+		purpose = pSource.purpose;
+		/* Initialise from source */
+		Reset(pSource);
+	}
+
+	public virtual int GetByteLength() {
+		return BLOCKLEN;
+	}
+
+	public virtual string AlgorithmName {
+		get {
+			return "BLAKE3";
+		}
+	}
+
+	public virtual int GetDigestSize() {
+		return theDigestLen;
+	}
+
+	/*
+	 * Initialise.
+	 *
+	 * @param pParams the parameters.
+	 */
+	public virtual void Init(Blake3Parameters pParams) {
+		/* Access key/context */
+		byte[] myKey = pParams == null ? null : pParams.GetKey();
+		byte[] myContext = pParams == null ? null : pParams.GetContext();
+		/* Reset the digest */
+		Reset();
+		/* If we have a key  */
+		if (myKey != null) {
+			/* Initialise with the key */
+			InitKey(myKey);
+			Arrays.Fill(myKey, unchecked((byte)(0)));
+			/* else if we have a context */
+		}
+		else if (myContext != null) {
+			/* Initialise for deriving context */
+			InitNullKey();
+			theMode = DERIVECONTEXT;
+			/* Derive key from context */
+			BlockUpdate(myContext, 0, myContext.Length);
+			DoFinal(theBuffer, 0);
+			InitKeyFromContext();
+			Reset();
+			/* Else init null key and reset mode */
+		}
+		else {
+			InitNullKey();
+			theMode = 0;
+		}
+	}
+
+	public virtual void Update(byte b) {
+		/* Check that we are not outputting */
+		if (outputting) {
+			throw new System.InvalidOperationException(ERR_OUTPUTTING);
+		}
+		/* If the buffer is full */
+		int blockLen = theBuffer.Length;
+		int remainingLength = blockLen - thePos;
+		if (remainingLength == 0) {
+			/* Process the buffer */
+			CompressBlock(theBuffer, 0);
+			/* Reset the buffer */
+			Arrays.Fill(theBuffer, unchecked((byte)(0)));
+			thePos = 0;
+		}
+		/* Store the byte */
+		theBuffer[thePos] = b;
+		thePos++;
+	}
+
+	public virtual void BlockUpdate(byte[] pMessage, int pOffset, int pLen) {
+		/* Ignore null operation */
+		if (pMessage == null || pLen == 0) {
+			return;
+		}
+		/* Check that we are not outputting */
+		if (outputting) {
+			throw new System.InvalidOperationException(ERR_OUTPUTTING);
+		}
+		/* Process any bytes currently in the buffer */
+		int remainingLen = 0;
+		// left bytes of buffer
+		if (thePos != 0) {
+			/* Calculate space remaining in the buffer */
+			remainingLen = BLOCKLEN - thePos;
+			/* If there is sufficient space in the buffer */
+			if (remainingLen >= pLen) {
+				/* Copy data into buffer and return */
+				JavaSystem.Arraycopy(pMessage, pOffset, theBuffer, thePos, pLen);
+				thePos += pLen;
+				return;
+			}
+			/* Fill the buffer */
+			JavaSystem.Arraycopy(pMessage, pOffset, theBuffer, thePos, remainingLen);
+			/* Process the buffer */
+			CompressBlock(theBuffer, 0);
+			/* Reset the buffer */
+			thePos = 0;
+			Arrays.Fill(theBuffer, unchecked((byte)(0)));
+		}
+		/* process all blocks except the last one */
+		int messagePos;
+		int blockWiseLastPos = pOffset + pLen - BLOCKLEN;
+		for (messagePos = pOffset + remainingLen; messagePos < blockWiseLastPos; messagePos += BLOCKLEN) {
+			/* Process the buffer */
+			CompressBlock(pMessage, messagePos);
+		}
+		/* Fill the buffer with the remaining bytes of the message */
+		int len = pLen - messagePos;
+		JavaSystem.Arraycopy(pMessage, messagePos, theBuffer, 0, pOffset + len);
+		thePos += pOffset + len;
+	}
+
+	public virtual int DoFinal(byte[] pOutput, int pOutOffset) {
+		return OutputFinal(pOutput, pOutOffset, GetDigestSize());
+	}
+
+	public virtual int OutputFinal(byte[] pOut, int pOutOffset, int pOutLen) {
+		/* Build the required output */
+		int length = Output(pOut, pOutOffset, pOutLen);
+		/* reset the underlying digest and return the length */
+		Reset();
+		return length;
+	}
+
+	public virtual int Output(byte[] pOut, int pOutOffset, int pOutLen) {
+		if (pOutOffset > (pOut.Length - pOutLen)) {
+			throw new OutputLengthException("output buffer too short");
+		}
+		/* If we have not started outputting yet */
+		if (!outputting) {
+			/* Process the buffer */
+			CompressFinalBlock(thePos);
+		}
+		/* Reject if there is insufficient Xof remaining */
+		if (pOutLen < 0 || (outputAvailable >= 0 && pOutLen > outputAvailable)) {
+			throw new System.ArgumentException("Insufficient bytes remaining");
+		}
+		/* If we have some remaining data in the current buffer */
+		int dataLeft = pOutLen;
+		int outPos = pOutOffset;
+		if (thePos < BLOCKLEN) {
+			/* Copy data from current hash */
+			int dataToCopy = JavaMath.Min(dataLeft, BLOCKLEN - thePos);
+			JavaSystem.Arraycopy(theBuffer, thePos, pOut, outPos, dataToCopy);
+			/* Adjust counters */
+			thePos += dataToCopy;
+			outPos += dataToCopy;
+			dataLeft -= dataToCopy;
+		}
+		/* Loop until we have completed the request */
+		while (dataLeft > 0) {
+			/* Calculate the next block */
+			NextOutputBlock();
+			/* Copy data from current hash */
+			int dataToCopy = JavaMath.Min(dataLeft, BLOCKLEN);
+			JavaSystem.Arraycopy(theBuffer, 0, pOut, outPos, dataToCopy);
+			/* Adjust counters */
+			thePos += dataToCopy;
+			outPos += dataToCopy;
+			dataLeft -= dataToCopy;
+		}
+		/* Adjust outputAvailable */
+		outputAvailable -= pOutLen;
+		/* Return the number of bytes transferred */
+		return pOutLen;
+	}
+
+	public virtual void Reset() {
+		ResetBlockCount();
+		thePos = 0;
+		outputting = false;
+		Arrays.Fill(theBuffer, unchecked((byte)(0)));
+	}
+
+	public virtual void Reset(IMemoable pSource) {
+		/* Access source */
+		Blake3Digest mySource = (Blake3Digest)pSource;
+		/*  Reset counter */
+		theCounter = mySource.theCounter;
+		theCurrBytes = mySource.theCurrBytes;
+		theMode = mySource.theMode;
+		/* Reset output state */
+		outputting = mySource.outputting;
+		outputAvailable = mySource.outputAvailable;
+		theOutputMode = mySource.theOutputMode;
+		theOutputDataLen = mySource.theOutputDataLen;
+		/* Copy state */
+		JavaSystem.Arraycopy(mySource.theChaining, 0, theChaining, 0, theChaining.Length);
+		JavaSystem.Arraycopy(mySource.theK, 0, theK, 0, theK.Length);
+		JavaSystem.Arraycopy(mySource.theM, 0, theM, 0, theM.Length);
+		/* Copy stack */
+		theStack.Clear();
+		for (Iterator<object> it = mySource.theStack.Iterator(); it.HasNext(); ) {
+			theStack.Push(Arrays.Clone((int[])it.Next()));
+		}
+		/* Copy buffer */
+		JavaSystem.Arraycopy(mySource.theBuffer, 0, theBuffer, 0, theBuffer.Length);
+		thePos = mySource.thePos;
+	}
+
+	public virtual IMemoable Copy() {
+		return new Blake3Digest(this);
+	}
+
+	/*
+	 * Compress next block of the message.
+	 *
+	 * @param pMessage the message buffer
+	 * @param pMsgPos  the position within the message buffer
+	 */
+	private void CompressBlock(byte[] pMessage, int pMsgPos) {
+		/* Initialise state and compress message */
+		InitChunkBlock(BLOCKLEN, false);
+		InitM(pMessage, pMsgPos);
+		Compress();
+		/* Adjust stack if we have completed a block */
+		if (theCurrBytes == 0) {
+			AdjustStack();
+		}
+	}
+
+	/*
+	 * Adjust the stack.
+	 */
+	private void AdjustStack() {
+		/* Loop to combine blocks */
+		long myCount = theCounter;
+		while (myCount > 0) {
+			/* Break loop if we are not combining */
+			if ((myCount & 1) == 1) {
+				break;
+			}
+			/* Build the message to be hashed */
+			int[] myLeft = (int[])theStack.Pop();
+			JavaSystem.Arraycopy(myLeft, 0, theM, 0, NUMWORDS);
+			JavaSystem.Arraycopy(theChaining, 0, theM, NUMWORDS, NUMWORDS);
+			/* Create parent block */
+			InitParentBlock();
+			Compress();
+			/* Next block */
+			myCount >>= 1;
+		}
+		/* Add back to the stack */
+		theStack.Push(Arrays.CopyOf(theChaining, NUMWORDS));
+	}
+
+	/*
+	 * Compress final block.
+	 *
+	 * @param pDataLen the data length
+	 */
+	private void CompressFinalBlock(int pDataLen) {
+		/* Initialise state and compress message */
+		InitChunkBlock(pDataLen, true);
+		InitM(theBuffer, 0);
+		Compress();
+		/* Finalise stack */
+		ProcessStack();
+	}
+
+	/*
+	 * Process the stack.
+	 */
+	private void ProcessStack() {
+		/* Finalise stack */
+		while (!theStack.IsEmpty()) {
+			/* Build the message to be hashed */
+			int[] myLeft = (int[])theStack.Pop();
+			JavaSystem.Arraycopy(myLeft, 0, theM, 0, NUMWORDS);
+			JavaSystem.Arraycopy(theChaining, 0, theM, NUMWORDS, NUMWORDS);
+			/* Create parent block */
+			InitParentBlock();
+			if (theStack.IsEmpty()) {
+				SetRoot();
+			}
+			Compress();
+		}
+	}
+
+	/*
+	 * Perform compression: the seven rounds of the BLAKE3 compression function over theV, with the message words in
+	 * theM, followed by the output transformation.
+	 * <p>
+	 * The state and message are worked on in local variables, with the fixed message permutation applied to them
+	 * between rounds, so that the JIT can keep them in registers; theV receives the final state and theM is left
+	 * unchanged.
+	 * </p>
+	 */
+	private void Compress() {
+		int[] v = theV;
+		int[] m = theM;
+		int v0 = v[0];
+		int v1 = v[1];
+		int v2 = v[2];
+		int v3 = v[3];
+		int v4 = v[4];
+		int v5 = v[5];
+		int v6 = v[6];
+		int v7 = v[7];
+		int v8 = v[8];
+		int v9 = v[9];
+		int v10 = v[10];
+		int v11 = v[11];
+		int v12 = v[12];
+		int v13 = v[13];
+		int v14 = v[14];
+		int v15 = v[15];
+		int m0 = m[0];
+		int m1 = m[1];
+		int m2 = m[2];
+		int m3 = m[3];
+		int m4 = m[4];
+		int m5 = m[5];
+		int m6 = m[6];
+		int m7 = m[7];
+		int m8 = m[8];
+		int m9 = m[9];
+		int m10 = m[10];
+		int m11 = m[11];
+		int m12 = m[12];
+		int m13 = m[13];
+		int m14 = m[14];
+		int m15 = m[15];
+		for (int round = 0; round < ROUNDS; round++) {
+			/* Apply to columns of V */
+			v0 += v4 + m0;
+			v12 = Integers.RotateRight(v12 ^ v0, 16);
+			v8 += v12;
+			v4 = Integers.RotateRight(v4 ^ v8, 12);
+			v0 += v4 + m1;
+			v12 = Integers.RotateRight(v12 ^ v0, 8);
+			v8 += v12;
+			v4 = Integers.RotateRight(v4 ^ v8, 7);
+			v1 += v5 + m2;
+			v13 = Integers.RotateRight(v13 ^ v1, 16);
+			v9 += v13;
+			v5 = Integers.RotateRight(v5 ^ v9, 12);
+			v1 += v5 + m3;
+			v13 = Integers.RotateRight(v13 ^ v1, 8);
+			v9 += v13;
+			v5 = Integers.RotateRight(v5 ^ v9, 7);
+			v2 += v6 + m4;
+			v14 = Integers.RotateRight(v14 ^ v2, 16);
+			v10 += v14;
+			v6 = Integers.RotateRight(v6 ^ v10, 12);
+			v2 += v6 + m5;
+			v14 = Integers.RotateRight(v14 ^ v2, 8);
+			v10 += v14;
+			v6 = Integers.RotateRight(v6 ^ v10, 7);
+			v3 += v7 + m6;
+			v15 = Integers.RotateRight(v15 ^ v3, 16);
+			v11 += v15;
+			v7 = Integers.RotateRight(v7 ^ v11, 12);
+			v3 += v7 + m7;
+			v15 = Integers.RotateRight(v15 ^ v3, 8);
+			v11 += v15;
+			v7 = Integers.RotateRight(v7 ^ v11, 7);
+			/* Apply to diagonals of V */
+			v0 += v5 + m8;
+			v15 = Integers.RotateRight(v15 ^ v0, 16);
+			v10 += v15;
+			v5 = Integers.RotateRight(v5 ^ v10, 12);
+			v0 += v5 + m9;
+			v15 = Integers.RotateRight(v15 ^ v0, 8);
+			v10 += v15;
+			v5 = Integers.RotateRight(v5 ^ v10, 7);
+			v1 += v6 + m10;
+			v12 = Integers.RotateRight(v12 ^ v1, 16);
+			v11 += v12;
+			v6 = Integers.RotateRight(v6 ^ v11, 12);
+			v1 += v6 + m11;
+			v12 = Integers.RotateRight(v12 ^ v1, 8);
+			v11 += v12;
+			v6 = Integers.RotateRight(v6 ^ v11, 7);
+			v2 += v7 + m12;
+			v13 = Integers.RotateRight(v13 ^ v2, 16);
+			v8 += v13;
+			v7 = Integers.RotateRight(v7 ^ v8, 12);
+			v2 += v7 + m13;
+			v13 = Integers.RotateRight(v13 ^ v2, 8);
+			v8 += v13;
+			v7 = Integers.RotateRight(v7 ^ v8, 7);
+			v3 += v4 + m14;
+			v14 = Integers.RotateRight(v14 ^ v3, 16);
+			v9 += v14;
+			v4 = Integers.RotateRight(v4 ^ v9, 12);
+			v3 += v4 + m15;
+			v14 = Integers.RotateRight(v14 ^ v3, 8);
+			v9 += v14;
+			v4 = Integers.RotateRight(v4 ^ v9, 7);
+			/*
+			 * Permute the message words for the next round: m'[i] = m[SIGMA[i]], with the BLAKE3 message
+			 * permutation SIGMA = {2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8}.
+			 */
+			int t0 = m0;
+			int t1 = m1;
+			int t2 = m2;
+			int t3 = m3;
+			int t4 = m4;
+			int t5 = m5;
+			int t6 = m6;
+			int t7 = m7;
+			int t8 = m8;
+			int t9 = m9;
+			int t10 = m10;
+			int t11 = m11;
+			int t12 = m12;
+			int t13 = m13;
+			int t14 = m14;
+			int t15 = m15;
+			m0 = t2;
+			m1 = t6;
+			m2 = t3;
+			m3 = t10;
+			m4 = t7;
+			m5 = t0;
+			m6 = t4;
+			m7 = t13;
+			m8 = t1;
+			m9 = t11;
+			m10 = t12;
+			m11 = t5;
+			m12 = t9;
+			m13 = t14;
+			m14 = t15;
+			m15 = t8;
+		}
+		v[0] = v0;
+		v[1] = v1;
+		v[2] = v2;
+		v[3] = v3;
+		v[4] = v4;
+		v[5] = v5;
+		v[6] = v6;
+		v[7] = v7;
+		v[8] = v8;
+		v[9] = v9;
+		v[10] = v10;
+		v[11] = v11;
+		v[12] = v12;
+		v[13] = v13;
+		v[14] = v14;
+		v[15] = v15;
+		AdjustChaining();
+	}
+
+	/*
+	 * Initialise M from message.
+	 *
+	 * @param pMessage the source message
+	 * @param pMsgPos  the message position
+	 */
+	private void InitM(byte[] pMessage, int pMsgPos) {
+		/* Copy message bytes into word array */
+		Pack.LittleEndianToInt(pMessage, pMsgPos, theM);
+	}
+
+	/*
+	 * Adjust Chaining after compression.
+	 */
+	private void AdjustChaining() {
+		/* If we are outputting */
+		if (outputting) {
+			/* Adjust full state */
+			for (int i = 0; i < NUMWORDS; i++) {
+				theV[i] ^= theV[i + NUMWORDS];
+				theV[i + NUMWORDS] ^= theChaining[i];
+			}
+			/* Output state to buffer */
+			Pack.IntToLittleEndian(theV, theBuffer, 0);
+			thePos = 0;
+			/* Else just build chain value */
+		}
+		else {
+			/* Combine V into Chaining */
+			for (int i = 0; i < NUMWORDS; i++) {
+				theChaining[i] = theV[i] ^ theV[i + NUMWORDS];
+			}
+		}
+	}
+
+	/*
+	 * Initialise null key.
+	 */
+	private void InitNullKey() {
+		JavaSystem.Arraycopy(IV, 0, theK, 0, NUMWORDS);
+	}
+
+	/*
+	 * Initialise key.
+	 *
+	 * @param pKey the keyBytes
+	 */
+	private void InitKey(byte[] pKey) {
+		/* Copy message bytes into word array */
+		Pack.LittleEndianToInt(pKey, 0, theK);
+		theMode = KEYEDHASH;
+	}
+
+	/*
+	 * Initialise key from context.
+	 */
+	private void InitKeyFromContext() {
+		JavaSystem.Arraycopy(theV, 0, theK, 0, NUMWORDS);
+		theMode = DERIVEKEY;
+	}
+
+	/*
+	 * Initialise chunk block.
+	 *
+	 * @param pDataLen the dataLength
+	 * @param pFinal   is this the final chunk?
+	 */
+	private void InitChunkBlock(int pDataLen, bool pFinal) {
+		/* Initialise the block */
+		JavaSystem.Arraycopy(theCurrBytes == 0 ? theK : theChaining, 0, theV, 0, NUMWORDS);
+		JavaSystem.Arraycopy(IV, 0, theV, NUMWORDS, NUMWORDS >> 1);
+		theV[COUNT0] = (int)theCounter;
+		theV[COUNT1] = (int)(theCounter >> Integers.SIZE);
+		theV[DATALEN] = pDataLen;
+		theV[FLAGS] = theMode + (theCurrBytes == 0 ? CHUNKSTART : 0) + (pFinal ? CHUNKEND : 0);
+		/* * Adjust block count */
+		theCurrBytes += pDataLen;
+		if (theCurrBytes >= CHUNKLEN) {
+			IncrementBlockCount();
+			theV[FLAGS] |= CHUNKEND;
+		}
+		/* If we are single chunk */
+		if (pFinal && theStack.IsEmpty()) {
+			SetRoot();
+		}
+	}
+
+	/*
+	 * Initialise parent block.
+	 */
+	private void InitParentBlock() {
+		/* Initialise the block */
+		JavaSystem.Arraycopy(theK, 0, theV, 0, NUMWORDS);
+		JavaSystem.Arraycopy(IV, 0, theV, NUMWORDS, NUMWORDS >> 1);
+		theV[COUNT0] = 0;
+		theV[COUNT1] = 0;
+		theV[DATALEN] = BLOCKLEN;
+		theV[FLAGS] = theMode | PARENT;
+	}
+
+	/*
+	 * Initialise output block.
+	 */
+	private void NextOutputBlock() {
+		/* Increment the counter */
+		theCounter++;
+		/* Initialise the block */
+		JavaSystem.Arraycopy(theChaining, 0, theV, 0, NUMWORDS);
+		JavaSystem.Arraycopy(IV, 0, theV, NUMWORDS, NUMWORDS >> 1);
+		theV[COUNT0] = (int)theCounter;
+		theV[COUNT1] = (int)(theCounter >> Integers.SIZE);
+		theV[DATALEN] = theOutputDataLen;
+		theV[FLAGS] = theOutputMode;
+		/* Generate output */
+		Compress();
+	}
+
+	/*
+	 * IncrementBlockCount.
+	 */
+	private void IncrementBlockCount() {
+		theCounter++;
+		theCurrBytes = 0;
+	}
+
+	/*
+	 * ResetBlockCount.
+	 */
+	private void ResetBlockCount() {
+		theCounter = 0;
+		theCurrBytes = 0;
+	}
+
+	/*
+	 * Set root indication.
+	 */
+	private void SetRoot() {
+		theV[FLAGS] |= ROOT;
+		theOutputMode = theV[FLAGS];
+		theOutputDataLen = theV[DATALEN];
+		theCounter = 0;
+		outputting = true;
+		outputAvailable = -1;
+		JavaSystem.Arraycopy(theV, 0, theChaining, 0, NUMWORDS);
+	}
+}

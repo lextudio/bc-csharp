@@ -1,0 +1,158 @@
+namespace Org.BouncyCastle.Asn1.Pkcs;
+
+using Sharpen;
+using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
+using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
+using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
+using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
+using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
+using BigInteger = Org.BouncyCastle.Math.BigInteger;
+using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
+using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
+
+public partial class RsaPrivateKey : Asn1Encodable {
+	private BigInteger version;
+
+	private BigInteger modulus;
+
+	private BigInteger publicExponent;
+
+	private BigInteger privateExponent;
+
+	private BigInteger prime1;
+
+	private BigInteger prime2;
+
+	private BigInteger exponent1;
+
+	private BigInteger exponent2;
+
+	private BigInteger coefficient;
+
+	private Asn1Sequence otherPrimeInfos = null;
+
+	public static RsaPrivateKey GetInstance(Asn1TaggedObject obj, bool @explicit) {
+		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
+	}
+
+	public static RsaPrivateKey GetInstance(object obj) {
+		if (obj is RsaPrivateKey) {
+			return (RsaPrivateKey)obj;
+		}
+		if (obj != null) {
+			return new RsaPrivateKey(Asn1Sequence.GetInstance(obj));
+		}
+		return null;
+	}
+
+	public RsaPrivateKey(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent, BigInteger prime1, BigInteger prime2, BigInteger exponent1, BigInteger exponent2, BigInteger coefficient) {
+		this.version = BigInteger.ValueOf(0);
+		this.modulus = modulus;
+		this.publicExponent = publicExponent;
+		this.privateExponent = privateExponent;
+		this.prime1 = prime1;
+		this.prime2 = prime2;
+		this.exponent1 = exponent1;
+		this.exponent2 = exponent2;
+		this.coefficient = coefficient;
+	}
+
+	private RsaPrivateKey(Asn1Sequence seq) {
+		if (seq.Count < 9 || seq.Count > 10) {
+			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
+		}
+		DerInteger v = DerInteger.GetInstance(seq.GetObjectAt(0));
+		int versionValue = v.IntValueExact;
+		if (versionValue < 0 || versionValue > 1) {
+			throw new System.ArgumentException("wrong version for RSA private key");
+		}
+		version = v.Value;
+		modulus = DerInteger.GetInstance(seq.GetObjectAt(1)).Value;
+		publicExponent = DerInteger.GetInstance(seq.GetObjectAt(2)).Value;
+		privateExponent = DerInteger.GetInstance(seq.GetObjectAt(3)).Value;
+		prime1 = DerInteger.GetInstance(seq.GetObjectAt(4)).Value;
+		prime2 = DerInteger.GetInstance(seq.GetObjectAt(5)).Value;
+		exponent1 = DerInteger.GetInstance(seq.GetObjectAt(6)).Value;
+		exponent2 = DerInteger.GetInstance(seq.GetObjectAt(7)).Value;
+		coefficient = DerInteger.GetInstance(seq.GetObjectAt(8)).Value;
+		if (seq.Count > 9) {
+			otherPrimeInfos = Asn1Sequence.GetInstance(seq.GetObjectAt(9));
+		}
+	}
+
+	public virtual BigInteger GetVersion() {
+		return version;
+	}
+
+	public virtual BigInteger GetModulus() {
+		return modulus;
+	}
+
+	public virtual BigInteger GetPublicExponent() {
+		return publicExponent;
+	}
+
+	public virtual BigInteger GetPrivateExponent() {
+		return privateExponent;
+	}
+
+	public virtual BigInteger GetPrime1() {
+		return prime1;
+	}
+
+	public virtual BigInteger GetPrime2() {
+		return prime2;
+	}
+
+	public virtual BigInteger GetExponent1() {
+		return exponent1;
+	}
+
+	public virtual BigInteger GetExponent2() {
+		return exponent2;
+	}
+
+	public virtual BigInteger GetCoefficient() {
+		return coefficient;
+	}
+
+	/*
+	 * This outputs the key in PKCS1v2 format.
+	 * <pre>
+	 *      RSAPrivateKey ::= SEQUENCE {
+	 *                          version Version,
+	 *                          modulus INTEGER, -- n
+	 *                          publicExponent INTEGER, -- e
+	 *                          privateExponent INTEGER, -- d
+	 *                          prime1 INTEGER, -- p
+	 *                          prime2 INTEGER, -- q
+	 *                          exponent1 INTEGER, -- d mod (p-1)
+	 *                          exponent2 INTEGER, -- d mod (q-1)
+	 *                          coefficient INTEGER, -- (inverse of q) mod p
+	 *                          otherPrimeInfos OtherPrimeInfos OPTIONAL
+	 *                      }
+	 *
+	 *      Version ::= INTEGER { two-prime(0), multi(1) }
+	 *        (CONSTRAINED BY {-- version must be multi if otherPrimeInfos present --})
+	 * </pre>
+	 * <p>
+	 * This routine is written to output PKCS1 version 2.1, private keys.
+	 */
+	public override Asn1Object ToAsn1Object() {
+		Asn1EncodableVector v = new Asn1EncodableVector(10);
+		v.Add(new DerInteger(version));
+		// version
+		v.Add(new DerInteger(GetModulus()));
+		v.Add(new DerInteger(GetPublicExponent()));
+		v.Add(new DerInteger(GetPrivateExponent()));
+		v.Add(new DerInteger(GetPrime1()));
+		v.Add(new DerInteger(GetPrime2()));
+		v.Add(new DerInteger(GetExponent1()));
+		v.Add(new DerInteger(GetExponent2()));
+		v.Add(new DerInteger(GetCoefficient()));
+		if (otherPrimeInfos != null) {
+			v.Add(otherPrimeInfos);
+		}
+		return new DerSequence(v);
+	}
+}

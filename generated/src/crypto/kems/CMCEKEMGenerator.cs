@@ -1,0 +1,31 @@
+namespace Org.BouncyCastle.Crypto.Kems;
+
+using Sharpen;
+using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
+using CmceEngine = Org.BouncyCastle.Crypto.Kems.Cmce.CmceEngine;
+using CmcePublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.CmcePublicKeyParameters;
+using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
+using IEncapsulatedSecretGenerator = Org.BouncyCastle.Crypto.IEncapsulatedSecretGenerator;
+using ISecretWithEncapsulation = Org.BouncyCastle.Crypto.ISecretWithEncapsulation;
+using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
+
+/*
+ * @deprecated Now believed unsafe to use - will be removed in a future release.
+ */
+public partial class CmcekemGenerator : IEncapsulatedSecretGenerator {
+	// the source of randomness
+	private readonly SecureRandom sr;
+
+	public CmcekemGenerator(SecureRandom random) {
+		this.sr = CryptoServicesRegistrar.GetSecureRandom(random);
+	}
+
+	public virtual ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey) {
+		CmcePublicKeyParameters key = (CmcePublicKeyParameters)recipientKey;
+		CmceEngine engine = CmceEngine.GetInstance(key.GetParameters());
+		byte[] cipher_text = new byte[engine.GetCipherTextSize()];
+		byte[] sessionKey = new byte[engine.GetSessionKeySize()];
+		engine.Kem_enc(cipher_text, sessionKey, key.GetEncoded(), sr);
+		return new global::Org.BouncyCastle.Pqc.Crypto.Util.SecretWithEncapsulationImpl(sessionKey, cipher_text);
+	}
+}

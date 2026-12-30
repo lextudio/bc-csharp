@@ -1,0 +1,121 @@
+namespace Org.BouncyCastle.Asn1;
+
+using Sharpen;
+using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
+
+/*
+ * Base class for ASN.1 primitive objects. These are the actual objects used to generate byte encodings.
+ */
+public abstract partial class Asn1Object : Asn1Encodable {
+	internal Asn1Object() {
+	}
+
+	public override void EncodeTo(System.IO.Stream output) {
+		OutputStream output_ = Sharpen.OutputStream.From(output);
+		Asn1OutputStream asn1Out = Asn1OutputStream.Create(output_);
+		asn1Out.WritePrimitive(this, true);
+		asn1Out.FlushInternal();
+	}
+
+	public override void EncodeTo(System.IO.Stream output, string encoding) {
+		OutputStream output_ = Sharpen.OutputStream.From(output);
+		Asn1OutputStream asn1Out = Asn1OutputStream.Create(output_, encoding);
+		asn1Out.WritePrimitive(this, true);
+		asn1Out.FlushInternal();
+	}
+
+	/*
+	 * Parse an ASN.1 (BER) encoding from a byte array. Checks there are no extra bytes following the encoding.
+	 *
+	 * @param data the byte array to parse.
+	 * @return the base ASN.1 object parsed from the byte array.
+	 * @throws IOException if there is a problem parsing the data, or parsing did not exhaust the available data.
+	 */
+	public static Asn1Object FromByteArray(byte[] data) {
+		Asn1InputStream aIn = new Asn1InputStream(data);
+		try {
+			Asn1Object o = aIn.ReadObject();
+			if (aIn.Available() != 0) {
+				throw new System.IO.IOException("extra data found after object");
+			}
+			return o;
+		}
+		catch (System.InvalidCastException e) {
+			throw Exceptions.IoException("cannot recognise object in stream", e);
+		}
+	}
+
+	/*
+	 * Parse the first ASN.1 (BER) encoding from an {@link InputStream}.The stream is not closed by this method and may
+	 * contain further data beyond the first ASN.1 encoding.
+	 *
+	 * @param input the stream to parse.
+	 * @return the base ASN.1 object parsed from the stream.
+	 * @throws IOException if there is a problem parsing the data.
+	 */
+	public static Asn1Object FromStream(System.IO.Stream input) {
+		InputStream input_ = Sharpen.InputStream.From(input);
+		Asn1InputStream aIn = new Asn1InputStream(input_);
+		try {
+			// NOTE: Leave open
+			return aIn.ReadObject();
+		}
+		catch (System.InvalidCastException e) {
+			throw Exceptions.IoException("cannot recognise object in stream", e);
+		}
+	}
+
+	public sealed override bool Equals(object o) {
+		if ((object)this == (object)o) {
+			return true;
+		}
+		return (o is Asn1Encodable) && Asn1Equals(((Asn1Encodable)o).ToAsn1Object());
+	}
+
+	public bool Equals(Asn1Encodable other) {
+		return (object)this == (object)other || (null != other && Asn1Equals(other.ToAsn1Object()));
+	}
+
+	public bool Equals(Asn1Object other) {
+		return this == other || Asn1Equals(other);
+	}
+
+	public sealed override Asn1Object ToAsn1Object() {
+		return this;
+	}
+
+	/*
+	 * Return the current object as one which encodes using Distinguished Encoding Rules.
+	 *
+	 * @return a DER version of this.
+	 */
+	internal virtual Asn1Object ToDERObject() {
+		return this;
+	}
+
+	/*
+	 * Return the current object as one which encodes using Definite Length encoding.
+	 *
+	 * @return a DL version of this.
+	 */
+	internal virtual Asn1Object ToDLObject() {
+		return this;
+	}
+
+	public abstract override int GetHashCode();
+
+	/*
+	 * Return true if this objected is a CONSTRUCTED one, false otherwise.
+	 * @return true if CONSTRUCTED bit set on object's tag, false otherwise.
+	 */
+	internal abstract bool EncodeConstructed();
+
+	internal abstract int EncodedLength(bool withTag);
+
+	internal abstract void Encode(Asn1OutputStream @out, bool withTag);
+
+	/*
+	 * Equality (similarity) comparison for two ASN1Primitive objects.
+	 */
+	internal abstract bool Asn1Equals(Asn1Object o);
+}

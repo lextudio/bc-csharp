@@ -1,0 +1,25 @@
+using System;
+
+using Org.BouncyCastle.Asn1.X509;
+using Org.BouncyCastle.Utilities;
+
+namespace Org.BouncyCastle.Asn1.IsisMtt.Ocsp
+{
+    partial class CertHash
+    {
+
+        /// <summary>Return an <see cref="CertHash"/> from a tagged object.</summary>
+        /// <param name="taggedObject">The tagged object.</param>
+        /// <param name="declaredExplicit">true if the tagging is explicit, false if implicit.</param>
+        /// <returns>The <see cref="CertHash"/>.</returns>
+        public static CertHash GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
+            new CertHash(Asn1Sequence.GetInstance(taggedObject, declaredExplicit));
+
+        /// <summary>Return an <see cref="CertHash"/> from a tagged object.</summary>
+        /// <param name="taggedObject">The tagged object.</param>
+        /// <param name="declaredExplicit">true if the tagging is explicit, false if implicit.</param>
+        /// <returns>The <see cref="CertHash"/>.</returns>
+        public static CertHash GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
+            new CertHash(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
+    }
+}

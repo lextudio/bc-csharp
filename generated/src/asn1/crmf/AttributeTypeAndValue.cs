@@ -1,0 +1,64 @@
+namespace Org.BouncyCastle.Asn1.Crmf;
+
+using Sharpen;
+using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
+using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
+using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
+using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
+using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
+
+public partial class AttributeTypeAndValue : Asn1Encodable {
+	private DerObjectIdentifier type;
+
+	private Asn1Encodable value;
+
+	private AttributeTypeAndValue(Asn1Sequence seq) {
+		if (seq.Count != 2) {
+			throw new System.ArgumentException("expected sequence size of 2");
+		}
+		type = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
+		value = seq.GetObjectAt(1);
+	}
+
+	public AttributeTypeAndValue(string oid, Asn1Encodable value) : this(new DerObjectIdentifier(oid), value) {
+	}
+
+	public AttributeTypeAndValue(DerObjectIdentifier type, Asn1Encodable value) {
+		this.type = type;
+		this.value = value;
+	}
+
+	public static AttributeTypeAndValue GetInstance(object o) {
+		if (o is AttributeTypeAndValue) {
+			return (AttributeTypeAndValue)o;
+		}
+		if (o != null) {
+			return new AttributeTypeAndValue(Asn1Sequence.GetInstance(o));
+		}
+		return null;
+	}
+
+	public virtual DerObjectIdentifier Type {
+		get {
+			return type;
+		}
+	}
+
+	public virtual Asn1Encodable Value {
+		get {
+			return value;
+		}
+	}
+
+	/*
+	 * <pre>
+	 * AttributeTypeAndValue ::= SEQUENCE {
+	 *           type         OBJECT IDENTIFIER,
+	 *           value        ANY DEFINED BY type }
+	 * </pre>
+	 * @return a basic ASN.1 object representation.
+	 */
+	public override Asn1Object ToAsn1Object() {
+		return new DerSequence(type, value);
+	}
+}

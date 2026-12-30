@@ -1,0 +1,42 @@
+namespace Org.BouncyCastle.Bcpg;
+
+using Sharpen;
+
+/*
+ * Basic type for a user attribute packet.
+ */
+public partial class UserAttributePacket : ContainedPacket {
+	private UserAttributeSubpacket[] subpackets;
+
+	public UserAttributePacket(BcpgInputStream @in) : this(@in, false) {
+	}
+
+	public UserAttributePacket(BcpgInputStream @in, bool newPacketFormat) : base(IPacketTags.USER_ATTRIBUTE, newPacketFormat) {
+		UserAttributeSubpacketInputStream sIn = new UserAttributeSubpacketInputStream(@in);
+		UserAttributeSubpacket sub;
+		Vector<object> v = new Vector<object>();
+		while ((sub = sIn.ReadPacket()) != null) {
+			v.AddElement(sub);
+		}
+		subpackets = new UserAttributeSubpacket[v.Size()];
+		for (int i = 0; i != subpackets.Length; i++) {
+			subpackets[i] = (UserAttributeSubpacket)v.ElementAt(i);
+		}
+	}
+
+	public UserAttributePacket(UserAttributeSubpacket[] subpackets) : base(IPacketTags.USER_ATTRIBUTE) {
+		this.subpackets = subpackets;
+	}
+
+	public virtual UserAttributeSubpacket[] GetSubpackets() {
+		return subpackets;
+	}
+
+	public override void Encode(BcpgOutputStream @out) {
+		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+		for (int i = 0; i != subpackets.Length; i++) {
+			subpackets[i].Encode(bOut);
+		}
+		@out.WritePacket(HasNewPacketFormat, IPacketTags.USER_ATTRIBUTE, bOut.ToByteArray());
+	}
+}

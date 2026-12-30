@@ -1,0 +1,19 @@
+namespace Org.BouncyCastle.Crypto.Parameters;
+
+using Sharpen;
+using IDerivationParameters = Org.BouncyCastle.Crypto.IDerivationParameters;
+
+/*
+ * parameters for Key derivation functions for ISO-18033
+ */
+public partial class Iso18033KdfParameters : IDerivationParameters {
+	internal byte[] seed;
+
+	public Iso18033KdfParameters(byte[] seed) {
+		this.seed = seed;
+	}
+
+	public virtual byte[] GetSeed() {
+		return seed;
+	}
+}

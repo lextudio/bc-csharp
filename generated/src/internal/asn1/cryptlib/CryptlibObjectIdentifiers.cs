@@ -1,0 +1,12 @@
+namespace Org.BouncyCastle.Internal.Asn1.Cryptlib;
+
+using Sharpen;
+using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
+
+public partial class CryptlibObjectIdentifiers {
+	public static readonly DerObjectIdentifier cryptlib = new DerObjectIdentifier("1.3.6.1.4.1.3029");
+
+	public static readonly DerObjectIdentifier ecc = cryptlib.Branch("1").Branch("5");
+
+	public static readonly DerObjectIdentifier curvey25519 = ecc.Branch("1");
+}

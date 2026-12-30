@@ -1,0 +1,28 @@
+namespace Org.BouncyCastle.Asn1;
+
+using Sharpen;
+
+/*
+ * DER T61String (also the teletex string), try not to use this if you don't need to. The standard support the encoding for
+ * this has been withdrawn.
+ */
+public partial class DerT61String : Asn1t61String {
+	/*
+	 * Basic constructor - with string 8 bit assumed.
+	 *
+	 * @param string the string to be wrapped.
+	 */
+	public DerT61String(string @string) : base(@string) {
+	}
+
+	/*
+	 * Basic constructor - string encoded as a sequence of bytes.
+	 *
+	 * @param string the byte encoding of the string to be wrapped.
+	 */
+	public DerT61String(byte[] @string) : this(@string, true) {
+	}
+
+	internal DerT61String(byte[] contents, bool clone) : base(contents, clone) {
+	}
+}

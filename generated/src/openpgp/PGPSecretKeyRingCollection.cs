@@ -1,0 +1,255 @@
+namespace Org.BouncyCastle.Bcpg.OpenPgp;
+
+using Sharpen;
+using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
+using Longs = Org.BouncyCastle.Utilities.Longs;
+using Strings = Org.BouncyCastle.Utilities.Strings;
+
+/*
+ * Often a PGP key ring file is made up of a succession of master/sub-key key rings.
+ * If you want to read an entire secret key file in one hit this is the class for you.
+ */
+public partial class PgpSecretKeyRingCollection : global::Org.BouncyCastle.Utilities.IIterable<PgpSecretKeyRing> {
+	private Map<long?, PgpSecretKeyRing> secretRings = new HashMap<long?, PgpSecretKeyRing>();
+
+	private List<long?> order = new ArrayList<long?>();
+
+	private PgpSecretKeyRingCollection(Map<long?, PgpSecretKeyRing> secretRings, List<long?> order) {
+		this.secretRings = secretRings;
+		this.order = order;
+	}
+
+	public PgpSecretKeyRingCollection(byte[] encoding, IKeyFingerPrintCalculator fingerPrintCalculator) : this(new ByteArrayInputStream(encoding), fingerPrintCalculator) {
+	}
+
+	/*
+	 * Build a PGPSecretKeyRingCollection from the passed in input stream.
+	 *
+	 * @param in input stream containing data
+	 * @throws IOException if a problem parsing the base stream occurs
+	 * @throws PGPException if an object is encountered which isn't a PGPSecretKeyRing
+	 */
+	public PgpSecretKeyRingCollection(InputStream @in, IKeyFingerPrintCalculator fingerPrintCalculator) {
+		PgpObjectFactory pgpFact = new PgpObjectFactory(@in, fingerPrintCalculator);
+		object obj;
+		while ((obj = pgpFact.NextObject()) != null) {
+			// Marker packets must be ignored
+			if (obj is PgpMarker || obj is PgpPadding) {
+				continue;
+			}
+			if (!(obj is PgpSecretKeyRing)) {
+				throw new PgpException(obj.GetType().GetName() + " found where PGPSecretKeyRing expected");
+			}
+			PgpSecretKeyRing pgpSecret = (PgpSecretKeyRing)obj;
+			long? key = Longs.ValueOf(pgpSecret.GetPublicKey().KeyId);
+			secretRings.Put(key, pgpSecret);
+			order.Add(key);
+		}
+	}
+
+	public PgpSecretKeyRingCollection(Collection<PgpSecretKeyRing> collection) {
+		global::Sharpen.Iterator<PgpSecretKeyRing> it = collection.Iterator();
+		while (it.HasNext()) {
+			PgpSecretKeyRing pgpSecret = (PgpSecretKeyRing)it.Next();
+			long? key = Longs.ValueOf(pgpSecret.GetPublicKey().KeyId);
+			secretRings.Put(key, pgpSecret);
+			order.Add(key);
+		}
+	}
+
+	/*
+	 * Return the number of rings in this collection.
+	 *
+	 * @return size of the collection
+	 */
+	public virtual int Size() {
+		return order.Size();
+	}
+
+	/*
+	 * return the secret key rings making up this collection.
+	 */
+	public virtual global::Sharpen.Iterator<PgpSecretKeyRing> GetKeyRings() {
+		return secretRings.Values().Iterator();
+	}
+
+	/*
+	 * Return an iterator of the key rings associated with the passed in userID.
+	 *
+	 * @param userID the user ID to be matched.
+	 * @return an iterator (possibly empty) of key rings which matched.
+	 */
+	public virtual global::Sharpen.Iterator<PgpSecretKeyRing> GetKeyRings(string userID) {
+		return GetKeyRings(userID, false, false);
+	}
+
+	/*
+	 * Return an iterator of the key rings associated with the passed in userID.
+	 * <p>
+	 *
+	 * @param userID       the user ID to be matched.
+	 * @param matchPartial if true userID need only be a substring of an actual ID string to match.
+	 * @return an iterator (possibly empty) of key rings which matched.
+	 */
+	public virtual global::Sharpen.Iterator<PgpSecretKeyRing> GetKeyRings(string userID, bool matchPartial) {
+		return GetKeyRings(userID, matchPartial, false);
+	}
+
+	/*
+	 * Return an iterator of the key rings associated with the passed in userID.
+	 * <p>
+	 *
+	 * @param userID       the user ID to be matched.
+	 * @param matchPartial if true userID need only be a substring of an actual ID string to match.
+	 * @param ignoreCase   if true case is ignored in user ID comparisons.
+	 * @return an iterator (possibly empty) of key rings which matched.
+	 */
+	public virtual global::Sharpen.Iterator<PgpSecretKeyRing> GetKeyRings(string userID, bool matchPartial, bool ignoreCase) {
+		global::Sharpen.Iterator<PgpSecretKeyRing> it = this.GetKeyRings();
+		List<PgpSecretKeyRing> rings = new ArrayList<PgpSecretKeyRing>();
+		if (ignoreCase) {
+			userID = Strings.ToLowerCase(userID);
+		}
+		while (it.HasNext()) {
+			PgpSecretKeyRing secRing = (PgpSecretKeyRing)it.Next();
+			global::Sharpen.Iterator<string> uIt = Sharpen.NetCollections.From(secRing.GetSecretKey().UserIds, (global::Sharpen.Iterator<string>)null);
+			while (uIt.HasNext()) {
+				string next = (string)uIt.Next();
+				if (ignoreCase) {
+					next = Strings.ToLowerCase(next);
+				}
+				if (matchPartial) {
+					if (next.IndexOfOrdinal(userID) >= 0) {
+						rings.Add(secRing);
+					}
+				}
+				else {
+					if (next.Equals(userID)) {
+						rings.Add(secRing);
+					}
+				}
+			}
+		}
+		return rings.Iterator();
+	}
+
+	/*
+	 * Return the PGP secret key associated with the given key id.
+	 *
+	 * @param keyID id of the secret key
+	 * @return the secret key
+	 */
+	public virtual PgpSecretKey GetSecretKey(long keyID) {
+		global::Sharpen.Iterator<PgpSecretKeyRing> it = this.GetKeyRings();
+		while (it.HasNext()) {
+			PgpSecretKeyRing secRing = (PgpSecretKeyRing)it.Next();
+			PgpSecretKey sec = secRing.GetSecretKey(keyID);
+			if (sec != null) {
+				return sec;
+			}
+		}
+		return null;
+	}
+
+	/*
+	 * Return the secret key ring which contains the key referred to by keyID.
+	 *
+	 * @param keyID id of a secret key
+	 * @return the secret key ring
+	 */
+	public virtual PgpSecretKeyRing GetSecretKeyRing(long keyID) {
+		long? id = Longs.ValueOf(keyID);
+		if (secretRings.ContainsKey(id)) {
+			return (PgpSecretKeyRing)secretRings.Get(id);
+		}
+		global::Sharpen.Iterator<PgpSecretKeyRing> it = this.GetKeyRings();
+		while (it.HasNext()) {
+			PgpSecretKeyRing secretRing = (PgpSecretKeyRing)it.Next();
+			PgpSecretKey secret = secretRing.GetSecretKey(keyID);
+			if (secret != null) {
+				return secretRing;
+			}
+		}
+		return null;
+	}
+
+	/*
+	 * Return true if a key matching the passed in key ID is present, false otherwise.
+	 *
+	 * @param keyID key ID to look for.
+	 * @return true if keyID present, false otherwise.
+	 */
+	public virtual bool Contains(long keyID) {
+		return GetSecretKey(keyID) != null;
+	}
+
+	public virtual byte[] GetEncoded() {
+		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+		this.Encode(bOut);
+		return bOut.ToByteArray();
+	}
+
+	public virtual void Encode(OutputStream outStream) {
+		BcpgOutputStream @out = BcpgOutputStream.Wrap(outStream);
+		global::Sharpen.Iterator<long?> it = order.Iterator();
+		while (it.HasNext()) {
+			PgpSecretKeyRing sr = (PgpSecretKeyRing)secretRings.Get(it.Next());
+			sr.Encode(@out);
+		}
+	}
+
+	/*
+	 * Return a new collection object containing the contents of the passed in collection and
+	 * the passed in secret key ring.
+	 *
+	 * @param ringCollection the collection the ring to be added to.
+	 * @param secretKeyRing  the key ring to be added.
+	 * @return a new collection merging the current one with the passed in ring.
+	 * @throws IllegalArgumentException if the keyID for the passed in ring is already present.
+	 */
+	public static PgpSecretKeyRingCollection AddSecretKeyRing(PgpSecretKeyRingCollection ringCollection, PgpSecretKeyRing secretKeyRing) {
+		long? key = Longs.ValueOf(secretKeyRing.GetPublicKey().KeyId);
+		if (ringCollection.secretRings.ContainsKey(key)) {
+			throw new System.ArgumentException("Collection already contains a key with a keyID for the passed in ring.");
+		}
+		Map<long?, PgpSecretKeyRing> newSecretRings = new HashMap<long?, PgpSecretKeyRing>(ringCollection.secretRings);
+		List<long?> newOrder = new ArrayList<long?>(ringCollection.order);
+		newSecretRings.Put(key, secretKeyRing);
+		newOrder.Add(key);
+		return new PgpSecretKeyRingCollection(newSecretRings, newOrder);
+	}
+
+	/*
+	 * Return a new collection object containing the contents of this collection with
+	 * the passed in secret key ring removed.
+	 *
+	 * @param ringCollection the collection the ring to be removed from.
+	 * @param secretKeyRing  the key ring to be removed.
+	 * @return a new collection merging the current one with the passed in ring.
+	 * @throws IllegalArgumentException if the keyID for the passed in ring is not present.
+	 */
+	public static PgpSecretKeyRingCollection RemoveSecretKeyRing(PgpSecretKeyRingCollection ringCollection, PgpSecretKeyRing secretKeyRing) {
+		long? key = Longs.ValueOf(secretKeyRing.GetPublicKey().KeyId);
+		if (!ringCollection.secretRings.ContainsKey(key)) {
+			throw new System.ArgumentException("Collection does not contain a key with a keyID for the passed in ring.");
+		}
+		Map<long?, PgpSecretKeyRing> newSecretRings = new HashMap<long?, PgpSecretKeyRing>(ringCollection.secretRings);
+		List<long?> newOrder = new ArrayList<long?>(ringCollection.order);
+		newSecretRings.Remove(key);
+		for (int i = 0; i < newOrder.Size(); i++) {
+			long? r = (long?)newOrder.Get(i);
+			if (r.LongValue() == key.LongValue()) {
+				newOrder.Remove(i);
+				break;
+			}
+		}
+		return new PgpSecretKeyRingCollection(newSecretRings, newOrder);
+	}
+
+	/*
+	 * Support method for Iterable where available.
+	 */
+	public virtual global::Sharpen.Iterator<PgpSecretKeyRing> Iterator() {
+		return new KeyRingIterator<PgpSecretKeyRing>(order, secretRings);
+	}
+}

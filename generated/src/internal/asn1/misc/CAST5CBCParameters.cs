@@ -1,0 +1,60 @@
+namespace Org.BouncyCastle.Internal.Asn1.Misc;
+
+using Sharpen;
+using Arrays = Org.BouncyCastle.Utilities.Arrays;
+using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
+using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
+using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
+using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
+using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
+using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
+using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
+
+public partial class Cast5CbcParameters : Asn1Encodable {
+	internal DerInteger keyLength;
+
+	internal Asn1OctetString iv;
+
+	public static Cast5CbcParameters GetInstance(object o) {
+		if (o is Cast5CbcParameters) {
+			return (Cast5CbcParameters)o;
+		}
+		else if (o != null) {
+			return new Cast5CbcParameters(Asn1Sequence.GetInstance(o));
+		}
+		return null;
+	}
+
+	public Cast5CbcParameters(byte[] iv, int keyLength) {
+		this.iv = new DerOctetString(Arrays.Clone(iv));
+		this.keyLength = DerInteger.ValueOf(keyLength);
+	}
+
+	private Cast5CbcParameters(Asn1Sequence seq) {
+		iv = (Asn1OctetString)seq.GetObjectAt(0);
+		keyLength = (DerInteger)seq.GetObjectAt(1);
+	}
+
+	public virtual byte[] GetIV() {
+		return Arrays.Clone(iv.GetOctets());
+	}
+
+	public virtual int GetKeyLength() {
+		return keyLength.IntValueExact;
+	}
+
+	/*
+	 * Produce an object suitable for an ASN1OutputStream.
+	 * <pre>
+	 * cast5CBCParameters ::= SEQUENCE {
+	 *                           iv         OCTET STRING DEFAULT 0,
+	 *                                  -- Initialization vector
+	 *                           keyLength  INTEGER
+	 *                                  -- Key length, in bits
+	 *                      }
+	 * </pre>
+	 */
+	public override Asn1Object ToAsn1Object() {
+		return new DerSequence(iv, keyLength);
+	}
+}

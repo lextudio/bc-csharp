@@ -1,0 +1,99 @@
+namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
+
+using Sharpen;
+using IPgpContentSignerBuilder = Org.BouncyCastle.Bcpg.OpenPgp.IPgpContentSignerBuilder;
+using IPgpContentSignerBuilderProviderFactory = Org.BouncyCastle.Bcpg.OpenPgp.Api.Operator.IPgpContentSignerBuilderProviderFactory;
+using KeyPassphraseException = Org.BouncyCastle.Bcpg.OpenPgp.Api.Exception.KeyPassphraseException;
+using PgpContentSignerBuilderProvider = Org.BouncyCastle.Bcpg.OpenPgp.PgpContentSignerBuilderProvider;
+using PgpException = Org.BouncyCastle.Bcpg.OpenPgp.PgpException;
+using PgpKeyPair = Org.BouncyCastle.Bcpg.OpenPgp.PgpKeyPair;
+using PgpPublicKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey;
+using PgpSignatureGenerator = Org.BouncyCastle.Bcpg.OpenPgp.PgpSignatureGenerator;
+
+/*
+ * Base class of the signature generators of the API: what they share in signing with a key that is either
+ * unlocked with a passphrase or held externally, on a card or token.
+ */
+public abstract partial class AbstractOpenPgpSignatureGenerator {
+	protected readonly IOpenPgpPolicy policy;
+
+	protected readonly OpenPgpImplementation implementation;
+
+	protected readonly Set<IPgpContentSignerBuilderProviderFactory> customContentSignerBuilderProviderFactories = new LinkedHashSet<IPgpContentSignerBuilderProviderFactory>();
+
+	public AbstractOpenPgpSignatureGenerator(OpenPgpImplementation implementation, IOpenPgpPolicy policy) {
+		this.implementation = implementation;
+		this.policy = policy;
+	}
+
+	/*
+	 * Add a custom {@link PGPContentSignerBuilderProviderFactory} for external key signing.
+	 * This is useful to allow e.g. signing with keys stored on hardware tokens or smart cards.
+	 * @param factory custom factory
+	 */
+	protected virtual void DoAddCustomPGPContentSignerBuilderProviderFactory(IPgpContentSignerBuilderProviderFactory factory) {
+		customContentSignerBuilderProviderFactories.Add(factory);
+	}
+
+	/*
+	 * Return a signature generator for a signature by the given key: unlocked with the passphrase provider, or
+	 * for a key held externally, by one of the custom factories.
+	 *
+	 * @param parameters signature parameters
+	 * @param signingKey signing key
+	 * @param passphraseProvider provider of the key's passphrase, or of the PIN of the card or token holding it
+	 * @return initialised signature generator
+	 * @throws PGPException if the key cannot be unlocked, or no factory can sign for an external key
+	 */
+	protected virtual PgpSignatureGenerator InitSignatureGenerator(SignatureParameters parameters, OpenPgpKey.OpenPgpSecretKey signingKey, IKeyPassphraseProvider passphraseProvider) {
+		if (parameters == null) {
+			throw new System.InvalidOperationException("SignatureParameters MUST NOT be null.");
+		}
+		if (signingKey.GetPGPSecretKey().IsExternalKey()) {
+			return InitExternalSignatureGenerator(parameters, signingKey, passphraseProvider, null);
+		}
+		char[] passphrase = passphraseProvider.GetKeyPassword(signingKey);
+		PgpKeyPair unlockedKey = signingKey.Unlock(passphrase).GetKeyPair();
+		if (unlockedKey == null) {
+			throw new KeyPassphraseException(signingKey, new PgpException("Cannot unlock secret key."));
+		}
+		return Utils.GetPgpSignatureGenerator(implementation, signingKey.GetPGPPublicKey(), unlockedKey.PrivateKey, parameters, parameters.GetSignatureCreationTime(), null);
+	}
+
+	/*
+	 * Return a signature generator for a key held externally, from the first custom factory that has the key.
+	 * The operation, if any, is applied to the hashed subpackets before the function the parameters carry.
+	 */
+	internal virtual PgpSignatureGenerator InitExternalSignatureGenerator(SignatureParameters parameters, OpenPgpKey.OpenPgpSecretKey signingKey, IKeyPassphraseProvider passphraseProvider, Utils.IHashedSubpacketsOperation operation) {
+		PgpPublicKey publicKey = signingKey.GetPGPPublicKey();
+		for (Iterator<IPgpContentSignerBuilderProviderFactory> it = customContentSignerBuilderProviderFactories.Iterator(); it.HasNext(); ) {
+			IPgpContentSignerBuilderProviderFactory sigFac = it.Next();
+			PgpContentSignerBuilderProvider sigProv;
+			try {
+				sigProv = sigFac.GetPGPContentSignerBuilderProvider(signingKey, passphraseProvider, parameters.GetSignatureHashAlgorithmId());
+				if (sigProv == null) {
+					// no matching card found
+					continue;
+				}
+			}
+			catch (PgpException e) {
+				// No matching card found
+				continue;
+			}
+			IPgpContentSignerBuilder contentSignerBuilder;
+			try {
+				contentSignerBuilder = sigProv.Get(publicKey);
+			}
+			catch (System.ArgumentException e) {
+				// Mismatched key
+				continue;
+			}
+			PgpSignatureGenerator sigGen = new PgpSignatureGenerator(contentSignerBuilder, publicKey);
+			sigGen.Init(parameters.GetSignatureType(), null);
+			return Utils.ApplyDefaultSubpackets(publicKey, parameters, parameters.GetSignatureCreationTime(), operation, sigGen);
+		}
+		throw new PgpException("Cannot initialize signature generator for external key " + signingKey.GetKeyIdentifier());
+	}
+
+	protected abstract int GetPreferredHashAlgorithm(OpenPgpCertificate.OpenPgpComponentKey key);
+}

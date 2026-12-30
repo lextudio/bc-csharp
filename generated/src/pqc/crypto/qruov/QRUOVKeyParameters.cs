@@ -1,0 +1,20 @@
+namespace Org.BouncyCastle.Pqc.Crypto.Qruov;
+
+using Sharpen;
+using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
+
+/*
+ * Common base for QR-UOV public and private key parameter classes; carries the
+ * {@link QRUOVParameters} parameter set the key belongs to.
+ */
+public partial class QruovKeyParameters : AsymmetricKeyParameter {
+	private readonly QruovParameters @params;
+
+	public QruovKeyParameters(bool isPrivate, QruovParameters @params) : base(isPrivate) {
+		this.@params = @params;
+	}
+
+	public virtual QruovParameters GetParameters() {
+		return @params;
+	}
+}

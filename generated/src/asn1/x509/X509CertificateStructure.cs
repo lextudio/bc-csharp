@@ -1,0 +1,109 @@
+namespace Org.BouncyCastle.Asn1.X509;
+
+using Sharpen;
+using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
+using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
+using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
+using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
+using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
+using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
+using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
+
+/*
+ * an X509Certificate structure.
+ * <pre>
+ *  Certificate ::= SEQUENCE {
+ *      tbsCertificate          TBSCertificate,
+ *      signatureAlgorithm      AlgorithmIdentifier,
+ *      signature               BIT STRING
+ *  }
+ * </pre>
+ * @deprecated use org.bouncycastle.asn1.x509.Certificate
+ */
+public partial class X509CertificateStructure_ : Asn1Encodable, X509ObjectIdentifiers, PkcsObjectIdentifiers {
+	internal Asn1Sequence seq;
+
+	internal TbsCertificateStructure_ tbsCert;
+
+	internal AlgorithmIdentifier sigAlgId;
+
+	internal DerBitString sig;
+
+	public static X509CertificateStructure_ GetInstance(Asn1TaggedObject obj, bool @explicit) {
+		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
+	}
+
+	public static X509CertificateStructure_ GetInstance(object obj) {
+		if (obj is X509CertificateStructure_) {
+			return (X509CertificateStructure_)obj;
+		}
+		else if (obj != null) {
+			return new X509CertificateStructure_(Asn1Sequence.GetInstance(obj));
+		}
+		return null;
+	}
+
+	public X509CertificateStructure_(Asn1Sequence seq) {
+		this.seq = seq;
+		//
+		// correct x509 certficate
+		//
+		if (seq.Count == 3) {
+			tbsCert = TbsCertificateStructure_.GetInstance(seq.GetObjectAt(0));
+			sigAlgId = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(1));
+			sig = DerBitString.GetInstance(seq.GetObjectAt(2));
+		}
+		else {
+			throw new System.ArgumentException("sequence wrong size for a certificate");
+		}
+	}
+
+	public virtual TbsCertificateStructure_ GetTBSCertificate() {
+		return tbsCert;
+	}
+
+	public virtual int GetVersion() {
+		return tbsCert.GetVersion();
+	}
+
+	public virtual DerInteger GetSerialNumber() {
+		return tbsCert.GetSerialNumber();
+	}
+
+	public virtual X500Name GetIssuer() {
+		return tbsCert.GetIssuer();
+	}
+
+	public virtual Validity GetValidity() {
+		return tbsCert.GetValidity();
+	}
+
+	public virtual Time GetStartDate() {
+		return tbsCert.GetStartDate();
+	}
+
+	public virtual Time GetEndDate() {
+		return tbsCert.GetEndDate();
+	}
+
+	public virtual X500Name GetSubject() {
+		return tbsCert.GetSubject();
+	}
+
+	public virtual SubjectPublicKeyInfo GetSubjectPublicKeyInfo() {
+		return tbsCert.GetSubjectPublicKeyInfo();
+	}
+
+	public virtual AlgorithmIdentifier GetSignatureAlgorithm() {
+		return sigAlgId;
+	}
+
+	public virtual DerBitString GetSignature() {
+		return sig;
+	}
+
+	public override Asn1Object ToAsn1Object() {
+		return seq;
+	}
+}

@@ -1,0 +1,250 @@
+namespace Org.BouncyCastle.Asn1.X500;
+
+using Sharpen;
+using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
+using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
+using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
+using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
+using BCStyle = Org.BouncyCastle.Asn1.X500.Style.BCStyle;
+using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
+using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
+using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
+
+/*
+ * The X.500 Name object.
+ * <pre>
+ *     Name ::= CHOICE {
+ *                       RDNSequence }
+ *
+ *     RDNSequence ::= SEQUENCE OF RelativeDistinguishedName
+ *
+ *     RelativeDistinguishedName ::= SET SIZE (1..MAX) OF AttributeTypeAndValue
+ *
+ *     AttributeTypeAndValue ::= SEQUENCE {
+ *                                   type  OBJECT IDENTIFIER,
+ *                                   value ANY }
+ * </pre>
+ */
+public partial class X500Name : Asn1Encodable, IAsn1Choice {
+	private static IX500NameStyle defaultStyle = BCStyle.INSTANCE;
+
+	private bool isHashCodeCalculated;
+
+	private int hashCodeValue;
+
+	private IX500NameStyle style;
+
+	private Rdn[] rdns;
+
+	private DerSequence rdnSeq;
+
+	/*
+	 * @deprecated use the getInstance() method that takes a style.
+	 */
+	public X500Name(IX500NameStyle style, X500Name name) {
+		this.style = style;
+		this.rdns = name.rdns;
+		this.rdnSeq = name.rdnSeq;
+	}
+
+	/*
+	 * Constructor from ASN1Sequence
+	 *
+	 * the principal will be a list of constructed sets, each containing an (OID, String) pair.
+	 */
+	private X500Name(Asn1Sequence seq) : this(defaultStyle, seq) {
+	}
+
+	private X500Name(IX500NameStyle style, Asn1Sequence seq) {
+		int count = seq.Count;
+		this.style = style;
+		this.rdns = new Rdn[count];
+		bool inPlace = true;
+		for (int index = 0; index < count; ++index) {
+			Asn1Encodable element = seq.GetObjectAt(index);
+			Rdn rdn = Rdn.GetInstance(element);
+			inPlace &= ((object)rdn == (object)element);
+			rdns[index] = rdn;
+		}
+		if (inPlace) {
+			this.rdnSeq = DerSequence.Convert(seq);
+		}
+		else {
+			this.rdnSeq = new DerSequence(this.rdns);
+		}
+	}
+
+	public X500Name(Rdn[] rDNs) : this(defaultStyle, rDNs) {
+	}
+
+	public X500Name(IX500NameStyle style, Rdn[] rDNs) {
+		this.style = style;
+		this.rdns = (Rdn[])((Rdn[])rDNs.Clone());
+		this.rdnSeq = new DerSequence(this.rdns);
+	}
+
+	public X500Name(string dirName) : this(defaultStyle, dirName) {
+	}
+
+	public X500Name(IX500NameStyle style, string dirName) : this(style.FromString(dirName)) {
+		this.style = style;
+	}
+
+	/*
+	 * Return a X500Name based on the passed in tagged object.
+	 *
+	 * @param taggedObject tag object holding name.
+	 * @param declaredExplicit true if explicitly tagged false otherwise.
+	 * @return the X500Name
+	 */
+	public static X500Name GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
+		// TODO[api] Actually validate declaredExplicit is true (because this is a CHOICE)
+		//        return getInstance(ASN1Util.getInstanceChoiceBaseObject(taggedObject, declaredExplicit, "X500Name"));
+		return GetInstance(Asn1Sequence.GetInstance(taggedObject, true));
+	}
+
+	public static X500Name GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) {
+		// TODO[api] Actually validate declaredExplicit is true (because this is a CHOICE)
+		//        return getInstance(ASN1Util.getTaggedChoiceBaseObject(taggedObject, declaredExplicit, "X500Name"));
+		return GetInstance(Asn1Sequence.GetTagged(taggedObject, true));
+	}
+
+	public static X500Name GetInstance(object obj) {
+		if (obj is X500Name) {
+			return (X500Name)obj;
+		}
+		else if (obj != null) {
+			return new X500Name(Asn1Sequence.GetInstance(obj));
+		}
+		return null;
+	}
+
+	public static X500Name GetInstance(IX500NameStyle style, object obj) {
+		if (obj is X500Name) {
+			return new X500Name(style, (X500Name)obj);
+		}
+		else if (obj != null) {
+			return new X500Name(style, Asn1Sequence.GetInstance(obj));
+		}
+		return null;
+	}
+
+	/*
+	 * return an array of RDNs in structure order.
+	 *
+	 * @return an array of RDN objects.
+	 */
+	public virtual Rdn[] GetRDNs() {
+		return (Rdn[])((Rdn[])rdns.Clone());
+	}
+
+	/*
+	 * return an array of OIDs contained in the attribute type of each RDN in structure order.
+	 *
+	 * @return an array, possibly zero length, of ASN1ObjectIdentifiers objects.
+	 */
+	public virtual DerObjectIdentifier[] GetAttributeTypes() {
+		int count = rdns.Length;
+		int totalSize = 0;
+		for (int i = 0; i < count; ++i) {
+			Rdn rdn = rdns[i];
+			totalSize += rdn.Count;
+		}
+		DerObjectIdentifier[] oids = new DerObjectIdentifier[totalSize];
+		int oidsOff = 0;
+		for (int i = 0; i < count; ++i) {
+			Rdn rdn = rdns[i];
+			oidsOff += rdn.CollectAttributeTypes(oids, oidsOff);
+		}
+		return oids;
+	}
+
+	/*
+	 * return an array of RDNs containing the attribute type given by OID in structure order.
+	 *
+	 * @param attributeType the type OID we are looking for.
+	 * @return an array, possibly zero length, of RDN objects.
+	 */
+	public virtual Rdn[] GetRDNs(DerObjectIdentifier attributeType) {
+		Rdn[] res = new Rdn[rdns.Length];
+		int count = 0;
+		for (int i = 0; i != rdns.Length; i++) {
+			Rdn rdn = rdns[i];
+			if (rdn.ContainsAttributeType(attributeType)) {
+				res[count++] = rdn;
+			}
+		}
+		if (count < res.Length) {
+			Rdn[] tmp = new Rdn[count];
+			JavaSystem.Arraycopy(res, 0, tmp, 0, tmp.Length);
+			res = tmp;
+		}
+		return res;
+	}
+
+	public virtual int Size() {
+		return rdns.Length;
+	}
+
+	public override Asn1Object ToAsn1Object() {
+		return rdnSeq;
+	}
+
+	public override int GetHashCode() {
+		if (isHashCodeCalculated) {
+			return hashCodeValue;
+		}
+		// set only once the value is in hand: marking it calculated first meant a style that threw
+		// left every later call returning 0, turning one loud failure into a silent collision source
+		hashCodeValue = style.CalculateHashCode(this);
+		isHashCodeCalculated = true;
+		return hashCodeValue;
+	}
+
+	/*
+	 * test for equality - note: case is ignored.
+	 */
+	public override bool Equals(object obj) {
+		if ((object)obj == (object)this) {
+			return true;
+		}
+		if (!(obj is X500Name || obj is Asn1Sequence)) {
+			return false;
+		}
+		Asn1Object derO = ((Asn1Encodable)obj).ToAsn1Object();
+		if (ToAsn1Object().Equals(derO)) {
+			return true;
+		}
+		try {
+			return style.AreEqual(this, GetInstance(obj));
+		}
+		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			return false;
+		}
+	}
+
+	public override string ToString() {
+		return style.ToString(this);
+	}
+
+	/*
+	 * Set the default style for X500Name construction.
+	 *
+	 * @param style  an X500NameStyle
+	 */
+	public static void SetDefaultStyle(IX500NameStyle style) {
+		if (style == null) {
+			throw new System.ArgumentNullException(null, "cannot set style to null");
+		}
+		defaultStyle = style;
+	}
+
+	/*
+	 * Return the current default style.
+	 *
+	 * @return default style for X500Name construction.
+	 */
+	public static IX500NameStyle GetDefaultStyle() {
+		return defaultStyle;
+	}
+}

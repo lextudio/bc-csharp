@@ -1,0 +1,80 @@
+using Org.BouncyCastle.Asn1;
+using Org.BouncyCastle.Asn1.Cms;
+using Org.BouncyCastle.Asn1.Pkcs;
+using Org.BouncyCastle.Asn1.X509;
+using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Crypto.Parameters;
+using Org.BouncyCastle.Security;
+using Org.BouncyCastle.Utilities;
+
+namespace Org.BouncyCastle.Cms
+{
+    /// <summary>
+    /// Internal generator for CMS password-based <c>RecipientInfo</c> values. Configured and used by
+    /// <see cref="CmsEnvelopedGenerator.AddPasswordRecipient(CmsPbeKey, string)"/>.
+    /// </summary>
+    internal class PasswordRecipientInfoGenerator
+        : RecipientInfoGenerator
+    {
+        private AlgorithmIdentifier keyDerivationAlgorithm;
+        private KeyParameter keyEncryptionKey;
+        // TODO Can get this from keyEncryptionKey?
+        private string keyEncryptionKeyOID;
+
+        /// <summary>Creates an unconfigured password recipient generator.</summary>
+        internal PasswordRecipientInfoGenerator()
+        {
+        }
+
+        /// <summary>Sets the key-derivation algorithm for the password recipient.</summary>
+        internal AlgorithmIdentifier KeyDerivationAlgorithm
+        {
+            set { this.keyDerivationAlgorithm = value; }
+        }
+
+        /// <summary>Sets the key-encryption key derived from the password.</summary>
+        internal KeyParameter KeyEncryptionKey
+        {
+            set { this.keyEncryptionKey = value; }
+        }
+
+        /// <summary>Sets the symmetric algorithm OID used for RFC 3211 key wrapping.</summary>
+        internal string KeyEncryptionKeyOID
+        {
+            set { this.keyEncryptionKeyOID = value; }
+        }
+
+        /// <summary>Wraps <paramref name="contentEncryptionKey"/> using the configured password-derived KEK.</summary>
+        /// <param name="contentEncryptionKey">The content-encryption key to wrap.</param>
+        /// <param name="random">A source of randomness used for the RFC 3211 IV.</param>
+        /// <returns>A CMS RecipientInfo for password-based key management.</returns>
+        public RecipientInfo Generate(KeyParameter contentEncryptionKey, SecureRandom random)
+        {
+            byte[] keyBytes = contentEncryptionKey.GetKey();
+
+            string rfc3211WrapperName = CmsEnvelopedHelper.GetRfc3211WrapperName(keyEncryptionKeyOID);
+            IWrapper wrapper = WrapperUtilities.GetWrapper(rfc3211WrapperName);
+
+            // Note: In Java build, the IV is automatically generated in JCE layer
+            int ivLength = Platform.StartsWithIgnoreCase(rfc3211WrapperName, "DES") ? 8 : 16;
+
+            var parametersWithIV = ParametersWithIV.Create(keyEncryptionKey, ivLength, random, SecureRandom.Fill);
+
+            wrapper.Init(forWrapping: true, new ParametersWithRandom(parametersWithIV, random));
+
+            Asn1OctetString encryptedKey = DerOctetString.FromContents(WrapperUtilities.Wrap(wrapper, keyBytes));
+
+            DerSequence seq = new DerSequence(
+                new DerObjectIdentifier(keyEncryptionKeyOID),
+                new DerOctetString(parametersWithIV.InternalIV)
+            );
+
+            var keyEncryptionAlgorithm = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdAlgPwriKek, seq);
+
+            var passwordRecipientInfo = new PasswordRecipientInfo(keyDerivationAlgorithm, keyEncryptionAlgorithm,
+                encryptedKey);
+
+            return new RecipientInfo(passwordRecipientInfo);
+        }
+    }
+}

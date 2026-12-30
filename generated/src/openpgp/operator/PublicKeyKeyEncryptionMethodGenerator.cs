@@ -1,0 +1,270 @@
+namespace Org.BouncyCastle.Bcpg.OpenPgp;
+
+using Sharpen;
+using BigInteger = Org.BouncyCastle.Math.BigInteger;
+using ContainedPacket = Org.BouncyCastle.Bcpg.ContainedPacket;
+using IPublicKeyAlgorithmTags = Org.BouncyCastle.Bcpg.IPublicKeyAlgorithmTags;
+using MPInteger = Org.BouncyCastle.Bcpg.MPInteger;
+using Properties = Org.BouncyCastle.Utilities.Properties;
+using PublicKeyEncSessionPacket = Org.BouncyCastle.Bcpg.PublicKeyEncSessionPacket;
+using PublicKeyUtils = Org.BouncyCastle.Bcpg.PublicKeyUtils;
+
+/*
+ * Abstract generator class for encryption methods that produce PKESK (public-key encrypted session key) packets.
+ * PKESKs are used when encrypting a message for a recipients public key.
+ * The purpose of this class is to allow subclasses to decide, which implementation to use.
+ */
+public abstract partial class PublicKeyKeyEncryptionMethodGenerator : IPgpKeyEncryptionMethodGenerator {
+	public const string SESSION_KEY_OBFUSCATION_PROPERTY = "org.bouncycastle.openpgp.session_key_obfuscation";
+
+	public const long WILDCARD_KEYID = 0L;
+
+	/*@
+	 * @deprecated use WILDCARD_KEYID
+	 */
+	public const long WILDCARD = 0L;
+
+	public static readonly byte[] WILDCARD_FINGERPRINT = new byte[0];
+
+	private static bool GetSessionKeyObfuscationDefault() {
+		// by default we want this to be true.
+		return !Properties.IsOverrideSetTo(SESSION_KEY_OBFUSCATION_PROPERTY, false);
+	}
+
+	private readonly PgpPublicKey pubKey;
+
+	protected bool sessionKeyObfuscation;
+
+	protected bool useWildcardRecipient;
+
+	protected PublicKeyKeyEncryptionMethodGenerator(PgpPublicKey pubKey) {
+		switch (((int)pubKey.Algorithm)) {
+		case IPublicKeyAlgorithmTags.RSA_ENCRYPT:
+		case IPublicKeyAlgorithmTags.RSA_GENERAL:
+		case IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT:
+		case IPublicKeyAlgorithmTags.ELGAMAL_GENERAL:
+		case IPublicKeyAlgorithmTags.ECDH:
+		case IPublicKeyAlgorithmTags.X25519:
+		case IPublicKeyAlgorithmTags.X448:
+			break;
+		case IPublicKeyAlgorithmTags.MLKEM768_X25519:
+		case IPublicKeyAlgorithmTags.MLKEM1024_X448:
+			// RFC 9980 sec. 4.3.2: ML-KEM-768+X25519 with v4 or v6 keys, ML-KEM-1024+X448 with v6 keys only
+			if (!PublicKeyUtils.IsAlgorithmAllowedForKeyVersion(((int)pubKey.Algorithm), pubKey.Version)) {
+				throw new System.ArgumentException("public key algorithm " + ((int)pubKey.Algorithm) + " MUST NOT be used with a version " + pubKey.Version + " key (RFC 9980 sec. 4.3.2).");
+			}
+			break;
+		case IPublicKeyAlgorithmTags.RSA_SIGN:
+			throw new System.ArgumentException("Can't use an RSA_SIGN key for encryption.");
+		case IPublicKeyAlgorithmTags.DSA:
+			throw new System.ArgumentException("Can't use DSA for encryption.");
+		case IPublicKeyAlgorithmTags.ECDSA:
+			throw new System.ArgumentException("Can't use ECDSA for encryption.");
+		case IPublicKeyAlgorithmTags.Ed448:
+		case IPublicKeyAlgorithmTags.Ed25519:
+		case IPublicKeyAlgorithmTags.EDDSA_LEGACY:
+			throw new System.ArgumentException("Can't use EdDSA for encryption.");
+		case IPublicKeyAlgorithmTags.MLDSA65_Ed25519:
+		case IPublicKeyAlgorithmTags.MLDSA87_Ed448:
+			throw new System.ArgumentException("Can't use ML-DSA + EdDSA for encryption.");
+		case IPublicKeyAlgorithmTags.SLHDSA_SHAKE_128s:
+		case IPublicKeyAlgorithmTags.SLHDSA_SHAKE_128f:
+		case IPublicKeyAlgorithmTags.SLHDSA_SHAKE_256s:
+			throw new System.ArgumentException("Can't use SLH-DSA for encryption.");
+		default:
+			throw new System.ArgumentException("unknown asymmetric algorithm: " + ((int)pubKey.Algorithm));
+		}
+		this.pubKey = pubKey;
+		this.sessionKeyObfuscation = GetSessionKeyObfuscationDefault();
+	}
+
+	/*
+	 * Return the public key algorithm of the recipient key this generator encrypts the session key for.
+	 *
+	 * @return {@link PublicKeyAlgorithmTags public key algorithm id} of the recipient key
+	 */
+	public virtual int GetPublicKeyAlgorithm() {
+		return ((int)pubKey.Algorithm);
+	}
+
+	/*
+	 * Controls whether to obfuscate the size of ECDH session keys using extra padding where necessary.
+	 * <p>
+	 * The default behaviour can be configured using the system property
+	 * "org.bouncycastle.openpgp.session_key_obfuscation", or else it will default to enabled.
+	 * </p>
+	 *
+	 * @return the current generator.
+	 */
+	public virtual PublicKeyKeyEncryptionMethodGenerator SetSessionKeyObfuscation(bool enabled) {
+		this.sessionKeyObfuscation = enabled;
+		return this;
+	}
+
+	/*
+	 * Controls whether the recipient key ID/fingerprint is hidden (replaced by a wildcard value).
+	 *
+	 * @param enabled boolean
+	 * @return this
+	 * @deprecated use {@link #setUseWildcardRecipient(boolean)} instead
+	 * TODO: Remove in a future release
+	 */
+	public virtual PublicKeyKeyEncryptionMethodGenerator SetUseWildcardKeyID(bool enabled) {
+		return SetUseWildcardRecipient(enabled);
+	}
+
+	/*
+	 * Controls whether the recipient key ID/fingerprint is hidden (replaced by a wildcard value).
+	 *
+	 * @param enabled boolean
+	 * @return this
+	 */
+	public virtual PublicKeyKeyEncryptionMethodGenerator SetUseWildcardRecipient(bool enabled) {
+		this.useWildcardRecipient = enabled;
+		return this;
+	}
+
+	public virtual byte[][] EncodeEncryptedSessionInfo(byte[] encryptedSessionInfo) {
+		byte[][] data;
+		switch (((int)pubKey.Algorithm)) {
+		case IPublicKeyAlgorithmTags.RSA_ENCRYPT:
+		case IPublicKeyAlgorithmTags.RSA_GENERAL:
+			data = new byte[1][];
+			data[0] = ConvertToEncodedMPI(encryptedSessionInfo);
+			break;
+		case IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT:
+		case IPublicKeyAlgorithmTags.ELGAMAL_GENERAL:
+			byte[] b1 = new byte[encryptedSessionInfo.Length / 2];
+			byte[] b2 = new byte[encryptedSessionInfo.Length / 2];
+			JavaSystem.Arraycopy(encryptedSessionInfo, 0, b1, 0, b1.Length);
+			JavaSystem.Arraycopy(encryptedSessionInfo, b1.Length, b2, 0, b2.Length);
+			data = new byte[2][];
+			data[0] = ConvertToEncodedMPI(b1);
+			data[1] = ConvertToEncodedMPI(b2);
+			break;
+		case IPublicKeyAlgorithmTags.ECDH:
+		case IPublicKeyAlgorithmTags.X448:
+		case IPublicKeyAlgorithmTags.X25519:
+		case IPublicKeyAlgorithmTags.MLKEM768_X25519:
+		case IPublicKeyAlgorithmTags.MLKEM1024_X448:
+			data = new byte[1][];
+			data[0] = encryptedSessionInfo;
+			break;
+		default:
+			throw new PgpException("unknown asymmetric algorithm: " + ((int)pubKey.Algorithm));
+		}
+		return data;
+	}
+
+	private byte[] ConvertToEncodedMPI(byte[] encryptedSessionInfo) {
+		try {
+			return (new MPInteger(new BigInteger(1, encryptedSessionInfo))).GetEncoded();
+		}
+		catch (System.IO.IOException e) {
+			throw new PgpException("Invalid MPI encoding: " + e.Message, e);
+		}
+	}
+
+	/*
+	 * Generate a Public-Key Encrypted Session-Key (PKESK) packet of version 3.
+	 * PKESKv3 packets are used with Symmetrically-Encrypted-Integrity-Protected Data (SEIPD) packets of
+	 * version 1 or with Symmetrically-Encrypted Data (SED) packets and MUST NOT be used with SEIPDv2 packets.
+	 * PKESKv3 packets are used with keys that do not support {@link org.bouncycastle.bcpg.sig.Features#FEATURE_SEIPD_V2}
+	 * or as a fallback.
+	 * <p/>
+	 * Generate a Public-Key Encrypted Session-Key (PKESK) packet of version 6.
+	 * PKESKv6 packets are used with Symmetrically-Encrypted Integrity-Protected Data (SEIPD) packets
+	 * of version 2 only.
+	 * PKESKv6 packets are used with keys that support {@link org.bouncycastle.bcpg.sig.Features#FEATURE_SEIPD_V2}.
+	 *
+	 * @param sessionKey session-key algorithm id + session-key + checksum
+	 * @return PKESKv6 or v3 packet
+	 * @throws PGPException if the PKESK packet cannot be generated
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-6-public-key-encryp">
+	 * RFC9580 - Version 6 Public Key Encrypted Session Key Packet</a>
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-3-public-key-encryp">
+	 * RFC9580 - Version 3 Public Key Encrypted Session Key Packet</a>
+	 */
+	public virtual ContainedPacket Generate(IPgpDataEncryptorBuilder dataEncryptorBuilder, byte[] sessionKey) {
+		if (dataEncryptorBuilder.GetAeadAlgorithm() <= 0 || dataEncryptorBuilder.IsV5StyleAEAD()) {
+			long keyId;
+			if (useWildcardRecipient) {
+				keyId = WILDCARD_KEYID;
+			}
+			else {
+				keyId = pubKey.KeyId;
+			}
+			byte[] encryptedSessionInfo = EncryptSessionInfo(pubKey, sessionKey, (byte)dataEncryptorBuilder.GetAlgorithm(), true);
+			byte[][] encodedEncSessionInfo = EncodeEncryptedSessionInfo(encryptedSessionInfo);
+			return PublicKeyEncSessionPacket.CreateV3PKESKPacket(keyId, ((int)pubKey.Algorithm), encodedEncSessionInfo);
+		}
+		else {
+			byte[] keyFingerprint;
+			int keyVersion;
+			if (useWildcardRecipient) {
+				keyFingerprint = WILDCARD_FINGERPRINT;
+				keyVersion = 0;
+			}
+			else {
+				keyFingerprint = pubKey.GetFingerprint();
+				keyVersion = pubKey.Version;
+			}
+			// In V6, do not include the symmetric-key algorithm in the session-info
+			byte[] encryptedSessionInfo = EncryptSessionInfo(pubKey, sessionKey, (byte)dataEncryptorBuilder.GetAlgorithm(), false);
+			byte[][] encodedEncSessionInfo = EncodeEncryptedSessionInfo(encryptedSessionInfo);
+			return PublicKeyEncSessionPacket.CreateV6PKESKPacket(keyVersion, keyFingerprint, ((int)pubKey.Algorithm), encodedEncSessionInfo);
+		}
+	}
+
+	protected virtual byte[] CreateSessionInfo(byte algorithm, byte[] keyBytes) {
+		byte[] sessionInfo;
+		if (algorithm != 0) {
+			sessionInfo = new byte[keyBytes.Length + 3];
+			sessionInfo[0] = algorithm;
+			JavaSystem.Arraycopy(keyBytes, 0, sessionInfo, 1, keyBytes.Length);
+			AddCheckSum(sessionInfo, 1);
+		}
+		else {
+			sessionInfo = new byte[keyBytes.Length + 2];
+			JavaSystem.Arraycopy(keyBytes, 0, sessionInfo, 0, keyBytes.Length);
+			AddCheckSum(sessionInfo, 0);
+		}
+		return sessionInfo;
+	}
+
+	private void AddCheckSum(byte[] sessionInfo, int pos) {
+		int check = 0;
+		for (int i = pos; i != sessionInfo.Length - 2; i++) {
+			check += sessionInfo[i] & 0xff;
+		}
+		sessionInfo[sessionInfo.Length - 2] = (byte)(check >> 8);
+		sessionInfo[sessionInfo.Length - 1] = (byte)check;
+	}
+
+	/*
+	 * Encrypt a session key using the recipients public key.
+	 *
+	 * @param pubKey      recipients public key
+	 * @param sessionKey  session-key
+	 * @param symAlgId for v3: session key algorithm ID; for v6: 0
+	 * @return encrypted session info
+	 * @throws PGPException
+	 */
+	protected abstract byte[] EncryptSessionInfo(PgpPublicKey pubKey, byte[] sessionKey, byte symAlgId, bool isV3);
+
+	protected static byte[] GetSessionInfo(byte[] ephPubEncoding, byte optSymKeyAlgorithm, byte[] wrappedSessionKey) {
+		int len = ephPubEncoding.Length + wrappedSessionKey.Length + (optSymKeyAlgorithm == 0 ? 1 : 2);
+		byte[] @out = new byte[len];
+		// ephemeral pub key
+		JavaSystem.Arraycopy(ephPubEncoding, 0, @out, 0, ephPubEncoding.Length);
+		// len of two/one next fields
+		@out[ephPubEncoding.Length] = (byte)(len - ephPubEncoding.Length - 1);
+		// sym key alg
+		if (optSymKeyAlgorithm != 0) {
+			@out[ephPubEncoding.Length + 1] = optSymKeyAlgorithm;
+		}
+		// wrapped session key
+		JavaSystem.Arraycopy(wrappedSessionKey, 0, @out, len - wrappedSessionKey.Length, wrappedSessionKey.Length);
+		return @out;
+	}
+}

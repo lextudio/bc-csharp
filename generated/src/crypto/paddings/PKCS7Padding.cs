@@ -1,0 +1,60 @@
+namespace Org.BouncyCastle.Crypto.Paddings;
+
+using Sharpen;
+using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextException;
+using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
+
+/*
+ * A padder that adds PKCS7/PKCS5 padding to a block.
+ */
+public partial class Pkcs7Padding : IBlockCipherPadding {
+	/*
+	 * Initialise the padder.
+	 *
+	 * @param random - a SecureRandom if available.
+	 */
+	public virtual void Init(SecureRandom random) {
+		// nothing to do.
+	}
+
+	/*
+	 * Return the name of the algorithm the padder implements.
+	 *
+	 * @return the name of the algorithm the padder implements.
+	 */
+	public virtual string PaddingName {
+		get {
+			return "PKCS7";
+		}
+	}
+
+	/*
+	 * add the pad bytes to the passed in block, returning the
+	 * number of bytes added.
+	 */
+	public virtual int AddPadding(byte[] @in, int inOff) {
+		byte code = (byte)(@in.Length - inOff);
+		while (inOff < @in.Length) {
+			@in[inOff] = code;
+			inOff++;
+		}
+		return (sbyte)code;
+	}
+
+	/*
+	 * return the number of pad bytes present in the block.
+	 */
+	public virtual int PadCount(byte[] @in) {
+		byte countAsByte = @in[@in.Length - 1];
+		int count = countAsByte & 0xFF;
+		int position = @in.Length - count;
+		int failed = (position | (count - 1)) >> 31;
+		for (int i = 0; i < @in.Length; ++i) {
+			failed |= ((sbyte)@in[i] ^ (sbyte)countAsByte) & ~((i - position) >> 31);
+		}
+		if (failed != 0) {
+			throw new InvalidCipherTextException("pad block corrupted");
+		}
+		return count;
+	}
+}
