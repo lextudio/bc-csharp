@@ -35,6 +35,8 @@ jobs:
           git sparse-checkout set --no-cone '/*' $(printf '!/pqc/crypto/%s/ ' rainbow snova qruov cross sdith faest uov mqom mirath)
           git fetch -q --depth 1 --filter=blob:none origin "$DATA"
           git checkout -q FETCH_HEAD
+          # MLDsaTest writes these names with a capital letter, which only Windows and macOS find
+          for n in 44 65 87; do ln -s mldsa${n}sha512.rsp pqc/crypto/mldsa/mldsa${n}Sha512.rsp; done
           du -sh .
       # generated/README.md says why these five fail
       - run: >
