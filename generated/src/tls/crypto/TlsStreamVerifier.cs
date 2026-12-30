@@ -4,7 +4,7 @@ using Sharpen;
 
 public partial interface TlsStreamVerifier {
 	OutputStream GetOutputStream() {
-		throw new System.NotSupportedException();
+		return OutputStream.From(Stream);
 	}
 
 	bool IsVerified();

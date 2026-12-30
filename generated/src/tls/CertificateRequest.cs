@@ -4,7 +4,7 @@ using Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
-using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
+using X500Name = Org.BouncyCastle.Asn1.X509.X509Name;
 
 /*
  * Parsing and encoding of a <i>CertificateRequest</i> struct from RFC 4346:

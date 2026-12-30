@@ -26,7 +26,7 @@ public partial interface TlsCipher {
 	 * @return the maximum output size of the ciphertext for plaintextLimit bytes of input.
 	 */
 	int GetCiphertextEncodeLimit(int plaintextLimit) {
-		throw new System.NotSupportedException();
+		return GetCiphertextEncodeLimit(plaintextLimit, plaintextLimit);
 	}
 
 	/*
@@ -36,7 +36,7 @@ public partial interface TlsCipher {
 	 * @return the maximum output size of the plaintext for ciphertextLimit bytes of input.
 	 */
 	int GetPlaintextDecodeLimit(int ciphertextLimit) {
-		throw new System.NotSupportedException();
+		return GetPlaintextLimit(ciphertextLimit);
 	}
 
 	/*
@@ -46,7 +46,7 @@ public partial interface TlsCipher {
 	 * @return the maximum input size of the plaintext for ciphertextLimit bytes of output.
 	 */
 	int GetPlaintextEncodeLimit(int ciphertextLimit) {
-		throw new System.NotSupportedException();
+		return GetPlaintextLimit(ciphertextLimit);
 	}
 
 	/*
@@ -84,10 +84,10 @@ public partial interface TlsCipher {
 	void RekeyEncoder();
 
 	bool UsesOpaqueRecordTypeDecode() {
-		throw new System.NotSupportedException();
+		return UsesOpaqueRecordType;
 	}
 
 	bool UsesOpaqueRecordTypeEncode() {
-		throw new System.NotSupportedException();
+		return UsesOpaqueRecordType;
 	}
 }

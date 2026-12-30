@@ -128,7 +128,5 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 		return time;
 	}
 
-	public override string ToString() {
-		return GetTime();
-	}
+
 }

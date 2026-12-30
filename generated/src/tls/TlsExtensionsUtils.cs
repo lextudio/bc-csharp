@@ -6,7 +6,7 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
 using Integers = Org.BouncyCastle.Utilities.Integers;
-using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
+using X500Name = Org.BouncyCastle.Asn1.X509.X509Name;
 
 public partial class TlsExtensionsUtilities {
 	public static readonly int? EXT_application_layer_protocol_negotiation = Integers.ValueOf(ExtensionType.application_layer_protocol_negotiation);

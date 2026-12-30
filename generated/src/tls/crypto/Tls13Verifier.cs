@@ -7,7 +7,7 @@ using Sharpen;
  */
 public partial interface Tls13Verifier {
 	OutputStream GetOutputStream() {
-		throw new System.NotSupportedException();
+		return OutputStream.From(Stream);
 	}
 
 	bool VerifySignature(byte[] signature);
