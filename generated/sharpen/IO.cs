@@ -3,7 +3,7 @@ using NetFile = System.IO.File;
 using NetDirectory = System.IO.Directory;
 using NetPath = System.IO.Path;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 public class InterruptedIOException : System.IO.IOException { public int bytesTransferred; public InterruptedIOException() { } public InterruptedIOException(string message) : base(message) { } }
 public class SocketTimeoutException(string message) : InterruptedIOException(message) { }

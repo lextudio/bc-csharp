@@ -1,6 +1,6 @@
 using System.Linq;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 // Small stand-ins for the three libraries that JGit uses.
 

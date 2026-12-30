@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Runtime.CompilerServices;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 public class RuntimeException : System.Exception {
 	public RuntimeException() { }

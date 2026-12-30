@@ -4,7 +4,7 @@ using System.Net.Sockets;
 using Net = System.Collections.Generic;
 using Regex = System.Text.RegularExpressions;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 public class BindException(string message) : SocketException(message) { }
 public class ConnectException(string message) : SocketException(message) { }

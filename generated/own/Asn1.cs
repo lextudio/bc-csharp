@@ -9,14 +9,14 @@ namespace Org.BouncyCastle.Asn1 {
 		internal const int EncodingBer = 1, EncodingDL = 2, EncodingDer = 3;
 		public static Asn1OutputStream Create(Stream output, string encoding, bool leaveOpen) => Create(leaveOpen ? new OpenStream(output) : output, encoding);
 		public void Dispose() => Close();
-		internal static void WriteIdentifier(Stream output, int flags, int tagNo) => WriteIdentifier(Sharpen.OutputStream.From(output), flags, tagNo);
-		internal static void WriteDL(Stream output, int length) => WriteDL(Sharpen.OutputStream.From(output), length);
+		internal static void WriteIdentifier(Stream output, int flags, int tagNo) => WriteIdentifier(Org.BouncyCastle.Sharpen.OutputStream.From(output), flags, tagNo);
+		internal static void WriteDL(Stream output, int length) => WriteDL(Org.BouncyCastle.Sharpen.OutputStream.From(output), length);
 	}
 	public partial class Asn1GeneralizedTime {
 		public DateTime ToDateTime() => FromString(System.Text.Encoding.ASCII.GetString(contents));
 	}
 	public partial class Asn1UtcTime {
-		public DateTime ToDateTime() => Sharpen.NetTypes.ToDateTime(GetAdjustedDate());
+		public DateTime ToDateTime() => Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(GetAdjustedDate());
 		public DateTime ToDateTime(int twoDigitYearMax) {
 			var time = ToDateTime();
 			int year = twoDigitYearMax / 100 * 100 + time.Year % 100;

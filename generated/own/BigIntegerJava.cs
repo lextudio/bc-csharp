@@ -2,7 +2,7 @@ using System;
 using System.Buffers.Binary;
 using System.Numerics;
 namespace Org.BouncyCastle.Math {
-	public partial class BigInteger : Sharpen.Comparable<BigInteger> {
+	public partial class BigInteger : Org.BouncyCastle.Sharpen.Comparable<BigInteger> {
 		static readonly Random Random_ = new Org.BouncyCastle.Security.SecureRandom();
 		static void Fill(Random random, Span<byte> into) { byte[] b = new byte[into.Length]; random.NextBytes(b); b.CopyTo(into); }
 		static void Fill(Random random, byte[] into) => random.NextBytes(into);
@@ -50,7 +50,7 @@ namespace Org.BouncyCastle.Math {
 		}
 	}
 }
-namespace Sharpen {
+namespace Org.BouncyCastle.Sharpen {
 	using Org.BouncyCastle.Math;
 	/// <summary>What Java has as methods and constants. A call finds these where the class has a property of the name.</summary>
 	public static class JavaBigInteger {
@@ -84,7 +84,7 @@ namespace Sharpen {
 		public static Date ToDate(System.DateTime? d) => d == null ? null : ToDate(d.Value);
 	}
 }
-namespace Sharpen {
+namespace Org.BouncyCastle.Sharpen {
 	public static class JavaRandom {
 		public static int NextInt(this System.Random r) => r is Org.BouncyCastle.Security.SecureRandom s ? s.NextInt() : (int)r.NextInt64(int.MinValue, int.MaxValue + 1L);
 		public static long NextLong(this System.Random r) { if (r is Org.BouncyCastle.Security.SecureRandom s) return s.NextLong(); byte[] b = new byte[8]; r.NextBytes(b); return System.BitConverter.ToInt64(b); }

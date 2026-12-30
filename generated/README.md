@@ -9,7 +9,7 @@ It is an experiment. `crypto/src` stays as it is: the generator reads it.
 | `src` | Converted from Java. Never edited by hand. |
 | `kept` | What only the C# library has, taken from `crypto/src`: whole types, and members of converted types. Never edited by hand. |
 | `own` | Written by hand: the parts of the C# interface that neither of the two gives. |
-| `sharpen` | The part of the Java class library that the converted code uses, in C#. |
+| `sharpen` | The part of the Java class library that the converted code uses, in C#, as `Org.BouncyCastle.Sharpen`. |
 | `gen` | The generator: the converter in Java, two tools in C#, and the lists of names and corrections. |
 | `test` | Runs the tests in `crypto/test` on the generated library. |
 
@@ -27,7 +27,7 @@ The steps:
 2. The Java sources are checked out, the older packages from their release, and patched. The converter lists their types and members, and a tool finds the partner of each in the C#
    library: its name, whether it is a property, and which types it takes and returns. `gen/rules.txt` has what cannot be found out.
 3. The converter writes C#. A tool writes the tables of Picnic, which the Java library reads from files. `gen/edits-java.txt` corrects what it cannot do. In this state the converted Java tests run.
-4. `gen/edits-net.txt` makes the exceptions and checks those of the C# library.
+4. `gen/edits-net.txt` makes the exceptions and checks those of the C# library, and a tool turns constants into fields where that one has fields.
 5. Another tool takes from `crypto/src` what the converted code lacks, compiles both together, and takes out again what does not compile
    and what nobody uses.
    `gen/edits-kept.txt` corrects it. At the end the interface is compared with that of the C# library; `gen/work/differences.txt` lists what differs.
@@ -81,11 +81,22 @@ they ask for something that only Java has, while the tests of the C# library for
 - dates written by `SimpleDateFormat`: `GeneralizedTimeTest`, `UtcTimeTest`
 - the Turkish locale, and class files: `X500NameTest`, `ConstantTimeUsageTest`
 
+## Package
+
+    pwsh generated/pack.ps1
+
+makes `LeXtudio.BouncyCastle.Cryptography`. Its assembly has the name, the version and the key of the C# library, so that what was compiled against that one
+runs with it. `PACKAGE.md` is its description. The workflow `generated.yml` tests this branch on Linux, and publishes the package to GitHub Packages when a tag
+`v<version>` is pushed.
+
 ## Limits
 
 - 93 % of the constructors, 95 % of the methods, 98 % of the properties and 96 % of the fields are the same as in the C# library.
 - .NET 11 only. The converted interfaces have methods with a body, so .NET Framework and .NET Standard 2.0 are not possible.
-- `Sharpen.InputStream` and `Sharpen.OutputStream` are base classes of public streams. They are streams of .NET as well.
+- `Org.BouncyCastle.Sharpen.InputStream` and `Org.BouncyCastle.Sharpen.OutputStream` are base classes of public streams. They are streams of .NET as well.
+- A program compiled against the C# library finds only the members that are the same. All that SSH.NET 2026.0.1 uses are there. Twelve constants of
+  `Tls.SignatureScheme` whose names begin with `DRAFT_slhdsa` are fields in the C# library, which such a program does not find.
+- The support library looks into types at run time, so the package does not say that it can be trimmed, as the C# library does.
 - `own/Interfaces.cs` connects methods that only one of the libraries has in an interface. A class of your own has to implement one of each pair, such as
   `Stream` or `GetOutputStream()` of `TlsStreamVerifier`; the compiler does not ask for it, and with neither the call never ends. `BcChaCha20Poly1305` (internal)
   takes additional data only in `DoFinal`, not in `Init`. 14 signers that only the Java library has as an `ISigner`, HSS and

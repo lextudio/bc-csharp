@@ -1,4 +1,4 @@
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 // Each interface with one method has a class that calls a function: C# cannot write an interface as a lambda expression.
 public interface Runnable { void Run(); }

@@ -3,7 +3,7 @@ using NetFile = System.IO.File;
 using NetDirectory = System.IO.Directory;
 using NetPath = System.IO.Path;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 public abstract class Buffer {
 	protected internal int position, limit, capacity, mark = -1;

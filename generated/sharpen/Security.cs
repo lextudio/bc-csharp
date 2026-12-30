@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 public class GeneralSecurityException : System.Exception { public GeneralSecurityException() { } public GeneralSecurityException(string message) : base(message) { } }
 public class NoSuchAlgorithmException(string message) : GeneralSecurityException(message) { }

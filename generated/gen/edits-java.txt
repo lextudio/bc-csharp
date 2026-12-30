@@ -3,7 +3,7 @@
 @ tls/CertificateStatus.cs
 - 		if (!IsCorrectType(statusType, response)) {
 - 			throw new System.ArgumentException("'response' is not an instance of the correct type");
-+ 		if (response is System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse> list) response = Sharpen.NetCollections.From(list, (Vector<object>)null);
++ 		if (response is System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse> list) response = Org.BouncyCastle.Sharpen.NetCollections.From(list, (Vector<object>)null);
 + 		if (!IsCorrectType(statusType, response)) {
 + 			throw new System.ArgumentException("'response' is not an instance of the correct type");
 
@@ -12,7 +12,7 @@
 - 			return response;
 + 	public virtual object Response {
 + 		get {
-+ 			return response is Vector<object> list ? Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse>(list) : response;
++ 			return response is Vector<object> list ? Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse>(list) : response;
 
 @ crypto/generators/RSAKeyPairGenerator.cs
 - 		this.parameters = (RsaKeyGenerationParameters)param;

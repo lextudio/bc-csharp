@@ -1,0 +1,66 @@
+name: Generated library
+
+# For the branch "generated" only: master is the C# library of upstream. A tag also publishes the package. The tests for macOS run by hand on a Mac.
+on:
+  push:
+    branches: [generated]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    env:
+      DATA: 07d77b6b02fca7a7f374e730fae66ebdc98e9c93
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      # Without the algorithms that the C# library does not have, most of its 8 GB
+      - name: Test data
+        run: |
+          git init -q bc-test-data
+          cd bc-test-data
+          git remote add origin https://github.com/bcgit/bc-test-data.git
+          git sparse-checkout set --no-cone '/*' $(printf '!/pqc/crypto/%s/ ' rainbow snova qruov cross sdith faest uov mqom mirath)
+          git fetch -q --depth 1 --filter=blob:none origin "$DATA"
+          git checkout -q FETCH_HEAD
+          du -sh .
+      # generated/README.md says why these five fail
+      - run: >
+          dotnet test generated/test -c Release --logger "console;verbosity=minimal" --filter
+          "FullyQualifiedName!~Asn1TimeFormatTest.InvalidGeneralizedTimeFieldRanges&FullyQualifiedName!~Asn1TimeFormatTest.InvalidUtcTimeFieldRanges&FullyQualifiedName!~BytesBooleansTest.TestParseTooShort&FullyQualifiedName!~BytesBooleansTest.TestParseTooLong&FullyQualifiedName!~OpenSshKeyParsingTest.TestFailures"
+
+  pack:
+    name: Package
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - shell: pwsh
+        run: ./generated/pack.ps1 -Tag '${{ github.ref_type == 'tag' && github.ref_name || '' }}'
+      # With the .snupkg, which GitHub Packages does not take.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: generated/bin/packages
+          if-no-files-found: error
+      - if: github.ref_type == 'tag'
+        run: dotnet nuget push 'generated/bin/packages/*.nupkg' --source https://nuget.pkg.github.com/lextudio/index.json --api-key '${{ secrets.GITHUB_TOKEN }}' --skip-duplicate --no-symbols

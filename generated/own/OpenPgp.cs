@@ -77,7 +77,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp {
 
 		static PublicKeyPacket Packet(PublicKeyAlgorithmTag algorithm, AsymmetricKeyParameter key, DateTime time) => key.IsPrivate
 			? throw new ArgumentException("Expected a public key", nameof(key))
-			: Direct.Converter.GetPGPPublicKey((int)algorithm, null, key, Sharpen.NetTypes.ToDate(time)).PublicKeyPacket;
+			: Direct.Converter.GetPGPPublicKey((int)algorithm, null, key, Org.BouncyCastle.Sharpen.NetTypes.ToDate(time)).PublicKeyPacket;
 
 		public AsymmetricKeyParameter GetKey() => Direct.Converter.GetPublicKey(this);
 	}
@@ -126,7 +126,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp {
 	public partial class PgpSecretKeyRing {
 		public PgpSecretKeyRing(byte[] encoding) : this(encoding, Direct.Fingerprint) { }
 
-		public PgpSecretKeyRing(Stream inputStream) : this(Sharpen.InputStream.From(inputStream), Direct.Fingerprint) { }
+		public PgpSecretKeyRing(Stream inputStream) : this(Org.BouncyCastle.Sharpen.InputStream.From(inputStream), Direct.Fingerprint) { }
 
 		public static PgpSecretKeyRing CopyWithNewPassword(PgpSecretKeyRing ring, char[] oldPassPhrase, char[] newPassPhrase, SymmetricKeyAlgorithmTag newEncAlgorithm, SecureRandom rand) =>
 			CopyWithNewPassword(ring, new RawDecryptor(PgpUtilities.EncodePassPhrase(oldPassPhrase, false)), Direct.Encryptor(newEncAlgorithm, PgpUtilities.EncodePassPhrase(newPassPhrase, false), rand));
@@ -135,7 +135,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp {
 	public partial class PgpPublicKeyRing {
 		public PgpPublicKeyRing(byte[] encoding) : this(encoding, Direct.Fingerprint) { }
 
-		public PgpPublicKeyRing(Stream inputStream) : this(Sharpen.InputStream.From(inputStream), Direct.Fingerprint) { }
+		public PgpPublicKeyRing(Stream inputStream) : this(Org.BouncyCastle.Sharpen.InputStream.From(inputStream), Direct.Fingerprint) { }
 	}
 
 	public partial class PgpKeyRingGenerator {
@@ -157,7 +157,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp {
 				binding.InitSign(PgpSignature.SubkeyBinding, primaryKey.PrivateKey, rand);
 				binding.SetHashedSubpackets(hashedPackets);
 				binding.SetUnhashedSubpackets(unhashedPackets);
-				var signatures = new Sharpen.ArrayList<PgpSignature>();
+				var signatures = new Org.BouncyCastle.Sharpen.ArrayList<PgpSignature>();
 				signatures.Add(binding.GenerateCertification(primaryKey.PublicKey, keyPair.PublicKey));
 				keys.Add(new PgpSecretKey(keyPair.PrivateKey, new PgpPublicKey(keyPair.PublicKey, null, signatures), checksumCalculator, keyEncryptor));
 			} catch (Exception e) when (e is not PgpException) { throw new PgpException("exception adding subkey: ", e); }
@@ -274,11 +274,11 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp {
 
 namespace Org.BouncyCastle.Bcpg {
 	public partial class PublicKeyPacket {
-		public PublicKeyPacket(byte version, PublicKeyAlgorithmTag algorithm, DateTime time, IBcpgKey key) : this(version, (int)algorithm, Sharpen.NetTypes.ToDate(time), key) { }
+		public PublicKeyPacket(byte version, PublicKeyAlgorithmTag algorithm, DateTime time, IBcpgKey key) : this(version, (int)algorithm, Org.BouncyCastle.Sharpen.NetTypes.ToDate(time), key) { }
 		public virtual byte VersionByte => (byte)Version;
 	}
 	public partial class PublicSubkeyPacket {
-		public PublicSubkeyPacket(byte version, PublicKeyAlgorithmTag algorithm, DateTime time, IBcpgKey key) : this(version, (int)algorithm, Sharpen.NetTypes.ToDate(time), key) { }
+		public PublicSubkeyPacket(byte version, PublicKeyAlgorithmTag algorithm, DateTime time, IBcpgKey key) : this(version, (int)algorithm, Org.BouncyCastle.Sharpen.NetTypes.ToDate(time), key) { }
 	}
 	public partial class SignatureSubpacket { public SignatureSubpacketTag SubpacketType => (SignatureSubpacketTag)type; }
 	public partial class UserAttributeSubpacket { public UserAttributeSubpacketTag SubpacketType => (UserAttributeSubpacketTag)type; }

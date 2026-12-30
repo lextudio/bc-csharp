@@ -116,6 +116,7 @@ foreach ($file in Get-Files $converted '*.cs') {
 Invoke-Tool tool tables "$work/bc-java/core/src/main/resources/org/bouncycastle/pqc/legacy/picnic" "$src/pqc/legacy/picnic"
 Invoke-Tool tool edit "$gen/edits-net.txt" $src
 Invoke-Tool tool causes $src
+Invoke-Tool tool constants "$work/published.txt" $src
 
 Write-Host 'What only the C# library has'
 Invoke-Tool keep "$PSScriptRoot/../crypto/src" "$PSScriptRoot/kept" $gen $work $src "$PSScriptRoot/own" "$PSScriptRoot/sharpen"

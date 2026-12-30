@@ -3,7 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 /** A map of Java as a dictionary; what one side writes the other one sees. */
 public sealed class DictionaryView<K, V> : IDictionary<K, V>, IReadOnlyDictionary<K, V>, NetCollections.IView {
@@ -112,7 +112,7 @@ public static class NetCollections {
 	public static ArrayList<E> From<T, E>(IEnumerable<T> of, Iterable<E> _) => Array<T, E>(of);
 	public static Iterator<E> From<T, E>(IEnumerable<T> of, Iterator<E> _) => Array<T, E>(of)?.Iterator();
 	public static Set<E> From<T, E>(IEnumerable<T> of, Set<E> _) { if (of == null) return null; var all = new HashSet_<E>(); foreach (T one in of) all.Add((E)(object)one); return all; }
-	private sealed class HashSet_<E> : Sharpen.HashSet<E> { }
+	private sealed class HashSet_<E> : Org.BouncyCastle.Sharpen.HashSet<E> { }
 	private static ArrayList<E> Array<T, E>(IEnumerable<T> of) {
 		if (of == null) return null;
 		if (of is IView { Of: ArrayList<E> list }) return list;

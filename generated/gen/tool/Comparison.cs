@@ -17,7 +17,7 @@ static class Comparison {
 				exact[m.Kind] = (same + (found ? 1 : 0), all + 1);
 				if (found) continue;
 				var others = mine.Members.Where(x => x.Name == m.Name && x.Count == m.Count).ToList();
-				string kind = others.Any(x => x.Kind == m.Kind && x.Parameters == m.Parameters) ? "other result" : m.Parameters.Contains("Span<") ? "span only" : others.Count > 0 ? "other parameter types" : "missing";
+				string kind = have.Contains(m with { Const = !m.Const }) ? m.Const ? "no constant" : "constant" : others.Any(x => x.Kind == m.Kind && x.Parameters == m.Parameters) ? "other result" : m.Parameters.Contains("Span<") ? "span only" : others.Count > 0 ? "other parameter types" : "missing";
 				Note($"{m.Kind}: {kind}", name, m.Name, m.Parameters, m.Result, string.Join("|", others.Select(o => o.Parameters + ":" + o.Result)));
 			}
 		}

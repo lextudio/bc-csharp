@@ -1,6 +1,6 @@
 using System;
 using System.Buffers.Binary;
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 public class Hashtable<K, V> : HashMap<K, V> {
 	public Hashtable() { }
 	public Hashtable(int size) : base(size) { }

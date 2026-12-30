@@ -67,6 +67,24 @@ namespace Org.BouncyCastle.Crypto {
 		}
 	}
 }
+// Constructors with the types that a program compiled against the C# library asks for
+namespace Org.BouncyCastle.Crypto {
+	public partial class BufferedBlockCipher { public BufferedBlockCipher(Modes.IBlockCipherMode cipherMode) : this((IBlockCipher)cipherMode) { } }
+	public abstract partial class StreamBlockCipher { public StreamBlockCipher(Modes.IBlockCipherMode cipherMode) : this((IBlockCipher)cipherMode) { } }
+}
+namespace Org.BouncyCastle.Crypto.Paddings {
+	public partial class PaddedBufferedBlockCipher { public PaddedBufferedBlockCipher(Modes.IBlockCipherMode cipherMode, IBlockCipherPadding padding) : this((IBlockCipher)cipherMode, padding) { } }
+}
+namespace Org.BouncyCastle.Crypto.Modes {
+	public partial class CtsBlockCipher { public CtsBlockCipher(IBlockCipherMode cipherMode) : this((IBlockCipher)cipherMode) { } }
+}
+namespace Org.BouncyCastle.Crypto.Macs {
+	public partial class GMac { public GMac(Modes.GcmBlockCipher cipher, int macSizeBits) : this((Modes.IGcmModeCipher)cipher, macSizeBits) { } }
+}
+namespace Org.BouncyCastle.Pqc.Crypto.NtruPrime {
+	public partial class SNtruPrimeKemExtractor { public SNtruPrimeKemExtractor(SNtruPrimeKeyParameters privParams) : this((SNtruPrimePrivateKeyParameters)privParams) { } }
+	public partial class NtruLPRimeKemExtractor { public NtruLPRimeKemExtractor(NtruLPRimeKeyParameters privParams) : this((NtruLPRimePrivateKeyParameters)privParams) { } }
+}
 namespace Org.BouncyCastle.Crypto.Generators {
 	public partial class ECKeyPairGenerator {
 		string Algorithm => name.EndsWith("KeyGen", System.StringComparison.Ordinal) ? "EC" : ECKeyParameters.VerifyAlgorithmName(name);

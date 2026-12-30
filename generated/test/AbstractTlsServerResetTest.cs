@@ -104,9 +104,9 @@ namespace Org.BouncyCastle.Tls.Tests
 
             internal CertificateStatusRequest CertificateStatusRequest => m_certificateStatusRequest;
 
-            internal IList<CertificateStatusRequestItemV2> StatusRequestV2 => Sharpen.NetCollections.ToList<CertificateStatusRequestItemV2>(m_statusRequestV2);
+            internal IList<CertificateStatusRequestItemV2> StatusRequestV2 => Org.BouncyCastle.Sharpen.NetCollections.ToList<CertificateStatusRequestItemV2>(m_statusRequestV2);
 
-            internal IList<TrustedAuthority> TrustedCAKeys => Sharpen.NetCollections.ToList<TrustedAuthority>(m_trustedCAKeys);
+            internal IList<TrustedAuthority> TrustedCAKeys => Org.BouncyCastle.Sharpen.NetCollections.ToList<TrustedAuthority>(m_trustedCAKeys);
         }
     }
 }

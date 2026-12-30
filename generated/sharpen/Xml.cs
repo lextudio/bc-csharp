@@ -1,7 +1,7 @@
 using System.Xml;
 using Net = System.Collections.Generic;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 // The simple API for XML of Java (SAX), over the reader of .NET: names as they stand in the file, no document type.
 public class SAXException : System.Exception {

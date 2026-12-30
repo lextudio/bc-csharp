@@ -8,6 +8,8 @@
     <EnableDefaultItems>false</EnableDefaultItems>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <WarningLevel>0</WarningLevel>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>../../BouncyCastle.NET.snk</AssemblyOriginatorKeyFile>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <Tests>$(MSBuildThisFileDirectory)../../crypto/test/</Tests>
   </PropertyGroup>

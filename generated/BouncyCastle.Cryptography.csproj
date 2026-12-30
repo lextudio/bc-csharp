@@ -8,8 +8,37 @@
     <EnableDefaultItems>false</EnableDefaultItems>
     <WarningLevel>0</WarningLevel>
   </PropertyGroup>
+  <!-- The name, key and version of the assembly are those of the C# library, so that what was compiled against that one, SSH.NET among others, takes this one -->
+  <PropertyGroup>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <!-- Of two files with this name, the build of a program takes the one with the higher number. That of 2.7.0 of the C# library is 2.7.0.16391. -->
+    <FileVersion>2.8.0.65534</FileVersion>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>../BouncyCastle.NET.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <PropertyGroup>
+    <PackageId>LeXtudio.BouncyCastle.Cryptography</PackageId>
+    <!-- The first two numbers are those of the C# library whose interface this one has, version.json in the folder above -->
+    <Version>2.8.0-preview.1</Version>
+    <Title>Bouncy Castle for .NET, generated from the Java library</Title>
+    <Description>An unofficial build of BouncyCastle.Cryptography for .NET 11 by LeXtudio Inc. Most of its code is converted from bc-java by a program, with the interface of the C# library. Not made or supported by the Legion of the Bouncy Castle.</Description>
+    <Authors>LeXtudio Inc.</Authors>
+    <Copyright>Copyright © The Legion of the Bouncy Castle Inc. 2000-2026, and LeXtudio Inc.</Copyright>
+    <Product>Bouncy Castle for .NET, generated from the Java library</Product>
+    <PackageTags>bouncycastle cryptography openpgp post-quantum tls</PackageTags>
+    <PackageLicenseExpression>MIT AND BSD-3-Clause</PackageLicenseExpression>
+    <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/lextudio/bc-csharp</RepositoryUrl>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs;kept/**/*.cs;own/**/*.cs;sharpen/**/*.cs" />
-    <InternalsVisibleTo Include="BouncyCastle.Crypto.Tests" />
+    <InternalsVisibleTo Include="BouncyCastle.Crypto.Tests" Key="002400000480000094000000060200000024000052534131000400000100010011ad02b18bd73070ff2cf70191f57fa3952b5f847d5ca57063756779e1c86699cbdcff785f8144cb30d045f676231b731ae3202de52c3eb09df201595871652d8e4550e35c16535d63d67ffa5d7b8f2a9d8cf77b0c3b5857f45c796579a87246492ab0d391fb620db5f8e2ba2d5f261e35ac056081846139236083326d3fbdd1" />
+    <None Include="PACKAGE.md;../LICENSE.md" Pack="true" PackagePath="/" />
+    <None Include="sharpen/LICENSE.txt" Pack="true" PackagePath="/sharpen/" />
   </ItemGroup>
 </Project>

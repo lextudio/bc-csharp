@@ -10,7 +10,7 @@ import org.eclipse.jdt.core.dom.*;
 
 /**
  * Translates Java to C# regularly: the Java library stays what it is (a support library in C# has the same types and methods, in the
- * namespace Sharpen), only what .NET itself creates, throws or prints has the .NET type. All files are read first, because names and
+ * namespace Org.BouncyCastle.Sharpen), only what .NET itself creates, throws or prints has the .NET type. All files are read first, because names and
  * visibility are decided for a method together with everything that overrides it.
  *
  * Usage: Translator (source folder) (target folder) (class path...)
@@ -34,7 +34,7 @@ public final class Translator {
 				"java.lang.InterruptedException", "System.Threading.ThreadInterruptedException", "java.lang.SecurityException", "System.Security.SecurityException", "java.io.IOException", "System.IO.IOException",
 				"java.io.EOFException", "System.IO.EndOfStreamException", "java.io.FileNotFoundException", "System.IO.FileNotFoundException", "java.lang.CloneNotSupportedException", "System.NotSupportedException",
 				"java.lang.Integer", "int?", "java.lang.Long", "long?", "java.lang.Short", "short?", "java.lang.Byte", "byte?", "java.lang.Character", "char?", "java.lang.Boolean", "bool?", "java.lang.Float", "float?",
-				"java.lang.Double", "double?", "java.lang.reflect.Constructor", "Sharpen.Constructor", "java.lang.Enum", "Sharpen.Enum", "java.lang.Number", "object", "java.util.Random", "System.Random"};
+				"java.lang.Double", "double?", "java.lang.reflect.Constructor", "Org.BouncyCastle.Sharpen.Constructor", "java.lang.Enum", "Org.BouncyCastle.Sharpen.Enum", "java.lang.Number", "object", "java.util.Random", "System.Random"};
 		for (int i = 0; i < types.length; i += 2) {
 			TYPES.put(types[i], types[i + 1]);
 			if (types[i + 1].endsWith("Exception")) HELPERS.put(types[i], "Throwables");
@@ -357,19 +357,19 @@ public final class Translator {
 		if (as == null) return text;
 		if (as.startsWith("E:") || as.startsWith("C:")) return "(" + published(as, null) + ")(" + text + ")";
 		if (as.startsWith("G:")) return published(as, null) + ".GetInstance(" + text + ")";
-		if (as.startsWith("O:")) return "Sharpen.NetTypes.ToOctets(" + text + ")";
-		if (as.startsWith("B:")) return "Sharpen.NetTypes.ToBits(" + text + ")";
-		if (as.startsWith("N:")) return "Sharpen.NetTypes.ToInteger(" + text + ")";
+		if (as.startsWith("O:")) return "Org.BouncyCastle.Sharpen.NetTypes.ToOctets(" + text + ")";
+		if (as.startsWith("B:")) return "Org.BouncyCastle.Sharpen.NetTypes.ToBits(" + text + ")";
+		if (as.startsWith("N:")) return "Org.BouncyCastle.Sharpen.NetTypes.ToInteger(" + text + ")";
 		if (as.startsWith("L:")) {
 			String net = published(as, null), of = net.substring(net.indexOf('<')), java_ = java.getErasure().getName();
 			if (text.equals("null")) return "null";
-			if (net.contains("IDictionary")) return "Sharpen.NetCollections.ToDictionary" + of + "(" + text + ")";
-			if (net.contains("ISet")) return "Sharpen.NetCollections.ToSet" + of + "(" + text + ")";
-			return "Sharpen.NetCollections.ToList" + (java_.equals("Iterator") ? of.substring(0, of.length() - 1) + ", " + (java.isParameterizedType() ? elements.apply(java.getTypeArguments()[0]) : "object") + ">" : of) + "(" + text + ")";
+			if (net.contains("IDictionary")) return "Org.BouncyCastle.Sharpen.NetCollections.ToDictionary" + of + "(" + text + ")";
+			if (net.contains("ISet")) return "Org.BouncyCastle.Sharpen.NetCollections.ToSet" + of + "(" + text + ")";
+			return "Org.BouncyCastle.Sharpen.NetCollections.ToList" + (java_.equals("Iterator") ? of.substring(0, of.length() - 1) + ", " + (java.isParameterizedType() ? elements.apply(java.getTypeArguments()[0]) : "object") + ">" : of) + "(" + text + ")";
 		}
 		return switch (as) {
 			case "System.IO.Stream" -> text.equals("null") ? "(System.IO.Stream)null" : text;
-			case "System.DateTime", "System.DateTime?" -> "Sharpen.NetTypes.To" + (as.endsWith("?") ? "Nullable" : "") + "DateTime(" + text + ")";
+			case "System.DateTime", "System.DateTime?" -> "Org.BouncyCastle.Sharpen.NetTypes.To" + (as.endsWith("?") ? "Nullable" : "") + "DateTime(" + text + ")";
 			case "uint", "ulong", "ushort" -> "unchecked((" + as + ")(" + text + "))";
 			default -> "(" + as + ")(object)(" + text + ")";
 		};
@@ -381,13 +381,13 @@ public final class Translator {
 		String own = java.isPrimitive() ? java.getName() : java.isArray() ? java.getElementType().getName() + "[]".repeat(java.getDimensions()) : "";
 		if (as.startsWith("E:")) return "((" + own + ")" + text + ")";
 		if (as.startsWith("C:")) return text;
-		if (as.startsWith("O:") || as.startsWith("B:")) return "Sharpen.NetTypes.ToBytes(" + text + ")";
-		if (as.startsWith("N:")) return "Sharpen.NetTypes.ToBigInteger(" + text + ")";
+		if (as.startsWith("O:") || as.startsWith("B:")) return "Org.BouncyCastle.Sharpen.NetTypes.ToBytes(" + text + ")";
+		if (as.startsWith("N:")) return "Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(" + text + ")";
 		if (as.startsWith("G:")) return elements.apply(java) + ".GetInstance(" + text + ")";
-		if (as.startsWith("L:")) return "Sharpen.NetCollections.From(" + text + ", (" + elements.apply(java) + ")null)";
+		if (as.startsWith("L:")) return "Org.BouncyCastle.Sharpen.NetCollections.From(" + text + ", (" + elements.apply(java) + ")null)";
 		return switch (as) {
-			case "System.IO.Stream" -> "Sharpen." + java.getErasure().getName() + ".From(" + text + ")";
-			case "System.DateTime", "System.DateTime?" -> "Sharpen.NetTypes.ToDate(" + text + ")";
+			case "System.IO.Stream" -> "Org.BouncyCastle.Sharpen." + java.getErasure().getName() + ".From(" + text + ")";
+			case "System.DateTime", "System.DateTime?" -> "Org.BouncyCastle.Sharpen.NetTypes.ToDate(" + text + ")";
 			case "uint", "ulong", "ushort" -> "unchecked((" + own + ")(" + text + "))";
 			default -> "((" + own + ")(object)" + text + ")";
 		};
@@ -554,7 +554,7 @@ public final class Translator {
 			default: break;
 		}
 		String in = namespace(type.getPackage().getName());
-		if (PUBLISHED.isEmpty() || in.equals("Sharpen")) return in;
+		if (PUBLISHED.isEmpty() || in.equals("Org.BouncyCastle.Sharpen")) return in;
 		String known = PUBLISHED.get("T" + path(type.getTypeDeclaration()));
 		return known != null ? known.substring(0, known.lastIndexOf('.')) : published(in);
 	}
@@ -568,7 +568,7 @@ public final class Translator {
 	}
 
 	static String namespace(String name) {
-		if (!name.startsWith("org.bouncycastle")) return "Sharpen";
+		if (!name.startsWith("org.bouncycastle")) return "Org.BouncyCastle.Sharpen";
 		String rest = name.substring("org.bouncycastle".length());
 		if (rest.startsWith(".lib")) rest = rest.substring(4);
 		return "Org.BouncyCastle" + Arrays.stream(rest.split("\\.")).filter(p -> !p.isEmpty()).map(p -> "." + pascal(p)).collect(Collectors.joining());
@@ -655,8 +655,8 @@ public final class Translator {
 			for (String text : moved) types.append("\n").append(text);
 			StringBuilder all = new StringBuilder(header);
 			if (types.isEmpty()) return all.toString();
-			all.append("namespace " + namespace + ";\n\nusing Sharpen;\n");
-			for (var alias : aliases.entrySet()) if (!alias.getValue().equals("Sharpen." + alias.getKey())) all.append("using " + alias.getKey() + " = " + alias.getValue() + ";\n");
+			all.append("namespace " + namespace + ";\n\nusing Org.BouncyCastle.Sharpen;\n");
+			for (var alias : aliases.entrySet()) if (!alias.getValue().equals("Org.BouncyCastle.Sharpen." + alias.getKey())) all.append("using " + alias.getKey() + " = " + alias.getValue() + ";\n");
 			return all.append(types).toString();
 		}
 
@@ -725,7 +725,7 @@ public final class Translator {
 		/** For static members: these of a generic class are in a class of the same name without parameters. */
 		private String plain(ITypeBinding type) {
 			String helper = HELPERS.get(qualified(type));
-			if (helper != null) return top("Sharpen", helper, false);
+			if (helper != null) return top("Org.BouncyCastle.Sharpen", helper, false);
 			return named(type.getTypeDeclaration().getErasure(), "");
 		}
 
@@ -736,7 +736,7 @@ public final class Translator {
 		private String top(String in, String name, boolean generic) {
 			String full = in + "." + name;
 			// The published library has a namespace of that name
-			if (full.equals("Sharpen.Collections") && namespace.startsWith("Org.BouncyCastle.Utilities")) return full;
+			if (full.equals("Org.BouncyCastle.Sharpen.Collections") && namespace.startsWith("Org.BouncyCastle.Utilities")) return full;
 			boolean hidden = !in.equals(namespace) && namespaces.getOrDefault(namespace, Set.of()).contains(name);
 			for (Scope at = scope; at != null && !hidden; at = at.parent) {
 				if (at.memberNames == null) names(at);
@@ -744,7 +744,7 @@ public final class Translator {
 			}
 			if (hidden) return "global::" + full;
 			if (in.equals(namespace)) return name;
-			if (generic) return in.equals("Sharpen") ? name : "global::" + full;
+			if (generic) return in.equals("Org.BouncyCastle.Sharpen") ? name : "global::" + full;
 			String known = aliases.putIfAbsent(name, full);
 			return known == null || known.equals(full) ? name : "global::" + full;
 		}
@@ -801,7 +801,7 @@ public final class Translator {
 				}
 				scope.members.add("private static readonly " + name + "[] values_ = { " + String.join(", ", constants) + " };\n");
 				scope.members.add("public static " + name + "[] Values() {\n\treturn (" + name + "[])values_.Clone();\n}\n");
-				scope.members.add("public static " + name + " ValueOf(string name) {\n\treturn (" + name + ")Sharpen.Enum.ValueOf(typeof(" + name + "), name);\n}\n");
+				scope.members.add("public static " + name + " ValueOf(string name) {\n\treturn (" + name + ")Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(" + name + "), name);\n}\n");
 				scope.isStatic = false;
 			}
 			String text = body(name, type, body, from, node.getStartPosition() + node.getLength());
@@ -835,15 +835,15 @@ public final class Translator {
 
 		private String base(ITypeBinding type) {
 			return switch (qualified(type)) {
-				case "java.lang.RuntimeException" -> "Sharpen.RuntimeException";
-				case "java.lang.Error" -> "Sharpen.Error";
+				case "java.lang.RuntimeException" -> "Org.BouncyCastle.Sharpen.RuntimeException";
+				case "java.lang.Error" -> "Org.BouncyCastle.Sharpen.Error";
 				default -> type(type);
 			};
 		}
 
 		private String bases(ITypeBinding type) {
 			List<String> all = new ArrayList<>();
-			if (type.isEnum() && !type.isAnonymous()) all.add("Sharpen.Enum");
+			if (type.isEnum() && !type.isAnonymous()) all.add("Org.BouncyCastle.Sharpen.Enum");
 			else if (type.getSuperclass() != null && !qualified(type.getSuperclass()).equals("java.lang.Object")) all.add(base(type.getSuperclass()));
 			for (ITypeBinding base : type.getInterfaces()) {
 				inBases = qualified(base).equals("org.bouncycastle.asn1.ASN1Encodable");
@@ -858,7 +858,7 @@ public final class Translator {
 							for (IMethodBinding own : type.getDeclaredMethods())
 								if (overrides(own, method) && overridden(own) == null && !all.contains(type(base))) all.add(type(base));
 			}
-			if (isException(type) && Arrays.stream(type.getDeclaredMethods()).anyMatch(m -> isObjectMethod(m, "getCause", 0))) all.add("Sharpen.HasCause");
+			if (isException(type) && Arrays.stream(type.getDeclaredMethods()).anyMatch(m -> isObjectMethod(m, "getCause", 0))) all.add("Org.BouncyCastle.Sharpen.HasCause");
 			return all.isEmpty() ? "" : " : " + String.join(", ", all);
 		}
 
@@ -1210,7 +1210,7 @@ public final class Translator {
 				List<String> values = new ArrayList<>();
 				if (mark instanceof SingleMemberAnnotation one) values.add("Value = " + expression(one.getValue()));
 				if (mark instanceof NormalAnnotation many) for (Object v : many.values()) values.add(pascal(((MemberValuePair) v).getName().getIdentifier()) + " = " + expression(((MemberValuePair) v).getValue()));
-				all.append("[Sharpen.JUnit." + simple(mark.resolveTypeBinding()) + (values.isEmpty() ? "" : "(" + String.join(", ", values) + ")") + "]\n");
+				all.append("[Org.BouncyCastle.Sharpen.JUnit." + simple(mark.resolveTypeBinding()) + (values.isEmpty() ? "" : "(" + String.join(", ", values) + ")") + "]\n");
 			}
 			return all.toString();
 		}
@@ -1578,9 +1578,9 @@ public final class Translator {
 				IVariableBinding variable = clause.getException().resolveBinding();
 				String name = local(variable), type = type(variable.getType());
 				String filter = switch (qualified(variable.getType())) {
-					case "java.lang.RuntimeException" -> " when (Sharpen.Throwables.IsRuntime(" + name + "))";
-					case "java.lang.Error" -> " when (Sharpen.Throwables.IsError(" + name + "))";
-					case "java.lang.Exception" -> " when (!Sharpen.Throwables.IsError(" + name + "))";
+					case "java.lang.RuntimeException" -> " when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(" + name + "))";
+					case "java.lang.Error" -> " when (Org.BouncyCastle.Sharpen.Throwables.IsError(" + name + "))";
+					case "java.lang.Exception" -> " when (!Org.BouncyCastle.Sharpen.Throwables.IsError(" + name + "))";
 					default -> "";
 				};
 				text.append("catch (" + type + " " + name + ")" + filter + " " + block(clause.getBody()));
@@ -1695,7 +1695,7 @@ public final class Translator {
 
 		private String copied(String text, ITypeBinding to) {
 			String name = qualified(to);
-			return top("Sharpen", "Collections", false) + "." + (name.equals("java.util.Set") ? "SetOf" : "ListOf") + "<" + element(to) + ">(" + text + ")";
+			return top("Org.BouncyCastle.Sharpen", "Collections", false) + "." + (name.equals("java.util.Set") ? "SetOf" : "ListOf") + "<" + element(to) + ">(" + text + ")";
 		}
 
 		private String body(Expression node) {
@@ -1725,7 +1725,7 @@ public final class Translator {
 					return "unchecked((" + target + ")(" + text + "))";
 				}
 			}
-			if (qualified(to).equals("java.lang.CharSequence") && qualified(from).equals("java.lang.String")) return top("Sharpen", "Strings", false) + ".Chars(" + text + ")";
+			if (qualified(to).equals("java.lang.CharSequence") && qualified(from).equals("java.lang.String")) return top("Org.BouncyCastle.Sharpen", "Strings", false) + ".Chars(" + text + ")";
 			return text;
 		}
 
@@ -1802,14 +1802,14 @@ public final class Translator {
 				case ConditionalExpression n -> conditional(n);
 				case InstanceofExpression n -> {
 					ITypeBinding type = n.getRightOperand().resolveBinding();
-					if (qualified(type).equals("java.lang.RuntimeException")) yield "Sharpen.Throwables.IsRuntime(" + expression(n.getLeftOperand()) + ")";
-					if (qualified(type).equals("java.lang.Error")) yield "Sharpen.Throwables.IsError(" + expression(n.getLeftOperand()) + ")";
+					if (qualified(type).equals("java.lang.RuntimeException")) yield "Org.BouncyCastle.Sharpen.Throwables.IsRuntime(" + expression(n.getLeftOperand()) + ")";
+					if (qualified(type).equals("java.lang.Error")) yield "Org.BouncyCastle.Sharpen.Throwables.IsError(" + expression(n.getLeftOperand()) + ")";
 					yield atom(n.getLeftOperand()) + " is " + type(type).replace("?", "");
 				}
 				case PatternInstanceofExpression n -> {
 					IVariableBinding variable = ((TypePattern) n.getPattern()).getPatternVariable2().resolveBinding();
 					String is = atom(n.getLeftOperand()) + " is " + type(variable.getType()).replace("?", "") + " " + local(variable);
-					yield qualified(variable.getType()).equals("java.lang.RuntimeException") ? "(" + is + " && Sharpen.Throwables.IsRuntime(" + local(variable) + "))" : qualified(variable.getType()).equals("java.lang.Error") ? "(" + is + " && Sharpen.Throwables.IsError(" + local(variable) + "))" : is;
+					yield qualified(variable.getType()).equals("java.lang.RuntimeException") ? "(" + is + " && Org.BouncyCastle.Sharpen.Throwables.IsRuntime(" + local(variable) + "))" : qualified(variable.getType()).equals("java.lang.Error") ? "(" + is + " && Org.BouncyCastle.Sharpen.Throwables.IsError(" + local(variable) + "))" : is;
 				}
 				case CastExpression n -> cast(n);
 				case ArrayAccess n -> atom(n.getArray()) + "[" + (isByte(n.getIndex()) ? "(sbyte)" : "") + expression(n.getIndex()) + "]";
@@ -1929,7 +1929,7 @@ public final class Translator {
 			List<String> sizes = ((List<?>) node.dimensions()).stream().map(d -> expression((Expression) d)).toList();
 			String element = type(type.getElementType());
 			if (sizes.size() == 1) return "new " + element + "[" + sizes.getFirst() + "]" + "[]".repeat(type.getDimensions() - 1);
-			return top("Sharpen", "Arrays", false) + ".New<" + element + "[]".repeat(type.getDimensions() - sizes.size()) + ">(" + String.join(", ", sizes) + ")";
+			return top("Org.BouncyCastle.Sharpen", "Arrays", false) + ".New<" + element + "[]".repeat(type.getDimensions() - sizes.size()) + ">(" + String.join(", ", sizes) + ")";
 		}
 
 		private String elements(ArrayInitializer node) {
@@ -1980,7 +1980,7 @@ public final class Translator {
 		/** What Java writes for a value that is added to a string. */
 		private String printed(Expression node) {
 			ITypeBinding type = node.resolveTypeBinding();
-			String of = top("Sharpen", "Strings", false) + ".Of(";
+			String of = top("Org.BouncyCastle.Sharpen", "Strings", false) + ".Of(";
 			if (type.isNullType()) return "\"null\"";
 			if (isPrimitive(type, "boolean", "float", "double") || isBoxed(type) || isException(type) || type.isArray()) return of + plain(node) + ")";
 			if (isPrimitive(type, "byte")) return "(sbyte)" + atom(node);
@@ -2061,7 +2061,7 @@ public final class Translator {
 			String type = qualified(constructor.getDeclaringClass());
 			if (!"Throwables".equals(HELPERS.get(type)) || arguments.isEmpty()) return all;
 			ITypeBinding first = constructor.getParameterTypes()[0];
-			String helper = top("Sharpen", "Throwables", false);
+			String helper = top("Org.BouncyCastle.Sharpen", "Throwables", false);
 			if (all.size() == 1 && isException(first)) return List.of(helper + ".TextOf(" + all.getFirst() + ")", all.getFirst());
 			if (all.size() == 1 && !qualified(first).equals("java.lang.String")) return List.of(helper + ".TextOf(" + all.getFirst() + ")");
 			return all.size() > 2 ? all.subList(0, 2) : all;
@@ -2072,7 +2072,7 @@ public final class Translator {
 			if (node.getAnonymousClassDeclaration() != null) return anonymous(node.getAnonymousClassDeclaration(), node.resolveConstructorBinding(), node.arguments(), node.getExpression() == null ? null : expression(node.getExpression()));
 			List<String> all = created(node.resolveConstructorBinding(), node.arguments());
 			if (qualified(type).equals("java.lang.NullPointerException") && node.getParent() instanceof ThrowStatement) return all.isEmpty() ? "new System.ArgumentNullException()" : "new System.ArgumentNullException(null, " + all.getFirst() + ")";
-			if (qualified(type).equals("java.lang.String")) return top("Sharpen", "Strings", false) + ".New(" + String.join(", ", all) + ")";
+			if (qualified(type).equals("java.lang.String")) return top("Org.BouncyCastle.Sharpen", "Strings", false) + ".New(" + String.join(", ", all) + ")";
 			if (isBoxed(type)) return "(" + type(type) + ")(" + all.getFirst() + ")";
 			List<String> hidden = new ArrayList<>();
 			ITypeBinding declaration = type.getTypeDeclaration();
@@ -2184,10 +2184,10 @@ public final class Translator {
 						boolean hidden = Stream.concat(Stream.of(seen), allBases(seen).stream()).flatMap(t -> Arrays.stream(t.getDeclaredMethods())).anyMatch(m -> m.getName().equals("getType") && m.getParameterTypes().length == 0);
 						return (hidden ? "((object)" + object + ")" : object) + ".GetType()";
 					}
-					case "wait", "notify", "notifyAll": return "Sharpen.Monitors." + name + "(" + String.join(", ", concat(object, arguments)) + ")";
+					case "wait", "notify", "notifyAll": return "Org.BouncyCastle.Sharpen.Monitors." + name + "(" + String.join(", ", concat(object, arguments)) + ")";
 					case "clone": return (target == null || target.equals("base") ? "" : target + ".") + "MemberwiseClone()";
 					case "toString":
-						if (type != null && (isException(type) || isBoxed(type))) return top("Sharpen", "Strings", false) + ".Of(" + object + ")";
+						if (type != null && (isException(type) || isBoxed(type))) return top("Org.BouncyCastle.Sharpen", "Strings", false) + ".Of(" + object + ")";
 						break;
 					default: break;
 				}
@@ -2202,7 +2202,7 @@ public final class Translator {
 				String text = object + "." + called + list;
 				return of.equals("java.lang.Class") && (called.equals("Cast")) ? "((" + type(method.getReturnType()) + ")" + text + ")" : text;
 			}
-			if (helper != null) return top("Sharpen", helper, false) + "." + (name.equals("ToString") ? "ToText" : name.equals("GetHashCode") ? "HashCode" : name) + "(" + String.join(", ", concat(object, arguments)) + ")";
+			if (helper != null) return top("Org.BouncyCastle.Sharpen", helper, false) + "." + (name.equals("ToString") ? "ToText" : name.equals("GetHashCode") ? "HashCode" : name) + "(" + String.join(", ", concat(object, arguments)) + ")";
 			// C# finds a default method only through the interface.
 			ITypeBinding seen = target == null ? receiver.isEmpty() ? scope.type : null : type;
 			if (Modifier.isDefault(method.getModifiers()) && seen != null && !seen.isInterface() && !seen.isTypeVariable() && !target(target)) return "((" + type(declaring) + ")" + object + ")." + name + generic(method) + list;

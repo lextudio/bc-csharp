@@ -213,7 +213,7 @@ sealed partial class Names {
 	static readonly Dictionary<string, string> Simple = new() {
 		["byte"] = "System.Byte", ["int"] = "System.Int32", ["long"] = "System.Int64", ["short"] = "System.Int16", ["char"] = "System.Char", ["boolean"] = "System.Boolean", ["void"] = "System.Void",
 		["float"] = "System.Single", ["double"] = "System.Double", ["java.lang.String"] = "System.String", ["java.lang.Object"] = "System.Object", ["java.math.BigInteger"] = "Org.BouncyCastle.Math.BigInteger",
-		["java.security.SecureRandom"] = "Org.BouncyCastle.Security.SecureRandom", ["java.io.InputStream"] = "Sharpen.InputStream", ["java.io.OutputStream"] = "Sharpen.OutputStream", ["java.util.Date"] = "Sharpen.Date"
+		["java.security.SecureRandom"] = "Org.BouncyCastle.Security.SecureRandom", ["java.io.InputStream"] = "Org.BouncyCastle.Sharpen.InputStream", ["java.io.OutputStream"] = "Org.BouncyCastle.Sharpen.OutputStream", ["java.util.Date"] = "Org.BouncyCastle.Sharpen.Date"
 	};
 	static readonly Dictionary<string, (string type, string word)> Unsigned = new() { ["System.Int32"] = ("System.UInt32", "uint"), ["System.Int64"] = ("System.UInt64", "ulong"), ["System.Int16"] = ("System.UInt16", "ushort") };
 	static readonly HashSet<string> Near = ["Org.BouncyCastle.Asn1.IAsn1Convertible", "Org.BouncyCastle.Asn1.Asn1Encodable", "Org.BouncyCastle.Asn1.Asn1Object"];
@@ -260,8 +260,8 @@ sealed partial class Names {
 		if (Unsigned.TryGetValue(x, out var unsigned) && to == unsigned.type) return unsigned.word + arrays;
 		if (arrays != "") return null;
 		if (x == "System.Int32" && enums.Contains(to)) return "E:" + to;
-		if (x is "Sharpen.InputStream" or "Sharpen.OutputStream" && to == "System.IO.Stream") return to;
-		return x != "Sharpen.Date" ? null : to == "System.DateTime" ? to : to == "System.Nullable<System.DateTime>" ? "System.DateTime?" : null;
+		if (x is "Org.BouncyCastle.Sharpen.InputStream" or "Org.BouncyCastle.Sharpen.OutputStream" && to == "System.IO.Stream") return to;
+		return x != "Org.BouncyCastle.Sharpen.Date" ? null : to == "System.DateTime" ? to : to == "System.Nullable<System.DateTime>" ? "System.DateTime?" : null;
 	}
 
 	static string[] Split(string parameters) => parameters == "" ? [] : Regex.IsMatch(parameters, "<[^>]*,") ? [.. Regex.Matches(parameters, @"[^,<]+(?:<[^>]*>)?(?:\[\])*").Select(m => m.Value)] : parameters.Split(',');

@@ -998,7 +998,7 @@ namespace Org.BouncyCastle.Math
 
                 for (int j = 1; j < (magnitude.Length - 1); ++j)
                 {
-                    this.magnitude[j] ^= (uint)Sharpen.JavaRandom.NextInt(random);
+                    this.magnitude[j] ^= (uint)Org.BouncyCastle.Sharpen.JavaRandom.NextInt(random);
 
                     if (CheckProbablePrime(certainty, random, true))
                         return;

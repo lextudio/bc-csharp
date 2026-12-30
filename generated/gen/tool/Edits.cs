@@ -22,6 +22,33 @@ static class Edits {
 		}
 	}
 
+	// Constants that are fields in the C# library: a program compiled against a field does not find a constant.
+	// Those that a "case" asks for stay constants.
+	public static void Constants(string published, string folder) {
+		var types = Surface.Read(published);
+		int changed = 0;
+		var texts = Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories).ToDictionary(file => file, File.ReadAllText);
+		var cases = texts.ToDictionary(t => t.Key, t => Regex.Matches(t.Value, @"\bcase ([\w.]+)[ :]").Select(m => string.Join('.', m.Groups[1].Value.Split('.').TakeLast(2))).ToHashSet());
+		var elsewhere = cases.Values.SelectMany(c => c).Where(c => c.Contains('.')).ToHashSet();
+		foreach (var (file, text) in texts) {
+			if (!text.Contains(" const ")) continue;
+			string space = Regex.Match(text, @"^namespace ([\w.]+);", RegexOptions.Multiline).Groups[1].Value;
+			var outer = new List<string>();
+			// The members of a type are one tab further in than the type.
+			string now = Regex.Replace(text, @"^(\t*)(?:(?:(?:public|protected|internal|private|abstract|sealed|static|partial|new) )*(?:class|interface|struct) (\w+)|((?:public|protected|protected internal) (?:new )?)const (\S+ (\w+) = ))", m => {
+				int depth = m.Groups[1].Length;
+				if (m.Groups[2].Success) { outer.RemoveRange(Math.Min(depth, outer.Count), Math.Max(0, outer.Count - depth)); outer.Add(m.Groups[2].Value); return m.Value; }
+				if (depth == 0 || outer.Count < depth || !types.TryGetValue($"{space}.{string.Join('+', outer.Take(depth))}", out var type)) return m.Value;
+				if (!type.Members.Any(f => f.Kind == "field" && f.Name == m.Groups[5].Value && !f.Const)) return m.Value;
+				if (cases[file].Contains(m.Groups[5].Value) || elsewhere.Contains($"{outer[depth - 1]}.{m.Groups[5].Value}")) return m.Value;
+				changed++;
+				return $"{m.Groups[1]}{m.Groups[3]}static readonly {m.Groups[4]}";
+			}, RegexOptions.Multiline);
+			if (now != text) File.WriteAllText(file, now);
+		}
+		Console.WriteLine($"Constants that are fields in the C# library: {changed}");
+	}
+
 	// Exceptions that keep their cause in a field, as in Java, tell .NET of it as well
 	public static void Causes(string folder) {
 		foreach (string file in Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)) {

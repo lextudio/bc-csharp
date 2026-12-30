@@ -49,7 +49,7 @@ namespace Org.BouncyCastle.Crypto.Signers {
 }
 namespace Org.BouncyCastle.Bcpg.OpenPgp {
 	public partial class PgpObjectFactory {
-		public PgpObjectFactory(Stream inputStream) : this(Sharpen.InputStream.From(inputStream), new global::Org.BouncyCastle.Bcpg.OpenPgp.Bc.BcKeyFingerprintCalculator()) { }
+		public PgpObjectFactory(Stream inputStream) : this(Org.BouncyCastle.Sharpen.InputStream.From(inputStream), new global::Org.BouncyCastle.Bcpg.OpenPgp.Bc.BcKeyFingerprintCalculator()) { }
 		public PgpObject NextPgpObject() => NextObject() switch { UnknownPacket p => new PgpUnknown(p), var o => (PgpObject)o };
 		public PgpObjectFactory(byte[] bytes) : this(new MemoryStream(bytes, false)) { }
 	}

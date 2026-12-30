@@ -1,9 +1,9 @@
 using System.Reflection;
 
-// A list of the members of an assembly, one in a line: type, kind, name, parameter types, result, with tabs between.
+// A list of the members of an assembly, one in a line: type, kind, name, parameter types, result, and "const" for a constant, with tabs between.
 // The line of a type itself has the kind of type, the base class and the interfaces instead.
 static class Surface {
-	public sealed record Member(string Kind, string Name, string Parameters, string Result) {
+	public sealed record Member(string Kind, string Name, string Parameters, string Result, bool Const = false) {
 		public int Count => Surface.Count(Parameters);
 	}
 
@@ -24,12 +24,12 @@ static class Surface {
 		foreach (var t in context.LoadFromAssemblyPath(Path.GetFullPath(assembly)).GetTypes().Where(t => t.IsVisible || all && !t.Name.Contains('<') && !t.Name.Contains('_')).OrderBy(t => t.FullName, StringComparer.Ordinal)) {
 			string kind = t.IsInterface ? "interface" : t.IsEnum ? "enum" : t.IsValueType ? "struct" : t.BaseType?.FullName == "System.MulticastDelegate" ? "delegate" : "class";
 			writer.WriteLine($"{t.FullName}\ttype\t{kind}\t{(t.BaseType == null ? "" : Name(t.BaseType))}\t{string.Join(",", t.GetInterfaces().Select(Name))}");
-			void Line(string what, string name, IEnumerable<ParameterInfo> parameters, System.Type result) =>
-				writer.WriteLine($"{t.FullName}\t{what}\t{name}\t{string.Join(",", parameters.Select(p => Name(p.ParameterType)))}\t{(result == null ? "" : Name(result))}");
+			void Line(string what, string name, IEnumerable<ParameterInfo> parameters, System.Type result, bool constant = false) =>
+				writer.WriteLine($"{t.FullName}\t{what}\t{name}\t{string.Join(",", parameters.Select(p => Name(p.ParameterType)))}\t{(result == null ? "" : Name(result))}{(constant ? "\tconst" : "")}");
 			foreach (var m in t.GetConstructors(every).Where(Seen)) Line("ctor", ".ctor", m.GetParameters(), null);
 			foreach (var m in t.GetMethods(every).Where(m => Seen(m) && !m.IsSpecialName)) Line("method", m.Name, m.GetParameters(), m.ReturnType);
 			foreach (var p in t.GetProperties(every).Where(p => Seen(p.GetMethod) || Seen(p.SetMethod))) Line("property", p.Name, p.GetIndexParameters(), p.PropertyType);
-			foreach (var f in t.GetFields(every).Where(f => all || f.IsPublic || f.IsFamily || f.IsFamilyOrAssembly)) Line("field", f.Name, [], f.FieldType);
+			foreach (var f in t.GetFields(every).Where(f => all || f.IsPublic || f.IsFamily || f.IsFamilyOrAssembly)) Line("field", f.Name, [], f.FieldType, f.IsLiteral && !t.IsEnum);
 		}
 	}
 
@@ -42,7 +42,7 @@ static class Surface {
 			string[] p = line.Split('\t');
 			string At(int i) => i < p.Length ? p[i] : "";
 			if (p[1] == "type") types[p[0]] = new(p[2], At(3), At(4));
-			else if (types.TryGetValue(p[0], out var type)) type.Members.Add(new(p[1], p[2], At(3), At(4)));
+			else if (types.TryGetValue(p[0], out var type)) type.Members.Add(new(p[1], p[2], At(3), At(4), At(5) == "const"));
 		}
 		return types;
 	}

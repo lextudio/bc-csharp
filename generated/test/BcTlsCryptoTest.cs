@@ -773,7 +773,7 @@ namespace Org.BouncyCastle.Tls.Crypto.Tests
         private class TestTlsDHGroupVerifier
             : DefaultTlsDHGroupVerifier
         {
-            internal IList<DHGroup> Groups => Sharpen.NetCollections.ToList<DHGroup>(m_groups);
+            internal IList<DHGroup> Groups => Org.BouncyCastle.Sharpen.NetCollections.ToList<DHGroup>(m_groups);
         }
     }
 }

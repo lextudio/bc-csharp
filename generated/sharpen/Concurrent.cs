@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 /// <summary>wait and notify of Java, for the object that is locked.</summary>
 public static class Monitors {

@@ -1,7 +1,7 @@
 using System.Linq;
 using Net = System.Collections.Generic;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 public interface Map<K, V> {
 	int Size();

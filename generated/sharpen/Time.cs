@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Linq;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 public class DateTimeException(string message) : RuntimeException(message) { }
 public class DateTimeParseException(string message) : DateTimeException(message) { }

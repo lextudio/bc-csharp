@@ -1,6 +1,6 @@
 using System.IO.Compression;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 public interface Checksum { void Update(int b); void Update(byte[] b, int off, int len); long GetValue(); void Reset(); }
 public class CRC32 : Checksum {

@@ -155,30 +155,30 @@
 
 @ crypto/agreement/ECDHBasicAgreement.cs
 - (ECPrivateKeyParameters)key;
-+ Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(key);
++ Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(key);
 
 @ crypto/agreement/ECDHCBasicAgreement.cs
 - (ECPrivateKeyParameters)key;
-+ Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(key);
++ Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(key);
 
 @ crypto/agreement/ECMQVBasicAgreement.cs
 - (MqvPrivateParameters)key;
-+ Sharpen.NetTypes.WithoutRandom<MqvPrivateParameters>(key);
++ Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<MqvPrivateParameters>(key);
 
 @ crypto/agreement/ECVKOAgreement.cs
 - 		ParametersWithUkm p = (ParametersWithUkm)key;
-+ 		ParametersWithUkm p = Sharpen.NetTypes.WithoutRandom<ParametersWithUkm>(key);
++ 		ParametersWithUkm p = Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ParametersWithUkm>(key);
 
 - 		this.key = (ECPrivateKeyParameters)kParam;
-+ 		this.key = Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(kParam);
++ 		this.key = Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(kParam);
 
 @ crypto/agreement/X25519Agreement.cs
 - (X25519PrivateKeyParameters)parameters;
-+ Sharpen.NetTypes.WithoutRandom<X25519PrivateKeyParameters>(parameters);
++ Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<X25519PrivateKeyParameters>(parameters);
 
 @ crypto/agreement/X448Agreement.cs
 - (X448PrivateKeyParameters)parameters;
-+ Sharpen.NetTypes.WithoutRandom<X448PrivateKeyParameters>(parameters);
++ Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<X448PrivateKeyParameters>(parameters);
 
 @ crypto/params/MLKEMPrivateKeyParameters.cs
 - 		return new MLKemPrivateKeyParameters(this, format_);
@@ -265,7 +265,7 @@
 + 		cipher.Init(forEncryption, @params is global::Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom withRandom ? withRandom.Parameters : @params);
 
 @ crypto/agreement/ECVKOAgreement.cs
-- Sharpen.NetTypes.WithoutRandom<ParametersWithUkm>(key)
+- Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ParametersWithUkm>(key)
 + key as ParametersWithUkm ?? throw new System.ArgumentException("ECVkoAgreement expects ParametersWithUkm")
 
 @ crypto/generators/DSAParametersGenerator.cs
@@ -278,14 +278,14 @@
 + 		this.N = GetDefaultN(size);
 
 @ asn1/ASN1GeneralizedTime.cs
-- 		Date time_ = Sharpen.NetTypes.ToDate(time);
+- 		Date time_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(time);
 - 		SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMddHHmmss'Z'", LocaleUtil.EN_Locale);
 - 		dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
 - 		this.contents = global::Org.BouncyCastle.Utilities.Strings.ToByteArray(dateF.Format(time_));
 + 		this.contents = System.Text.Encoding.ASCII.GetBytes(time.ToUniversalTime().ToString("yyyyMMddHHmmss.FFFFFFFK", System.Globalization.CultureInfo.InvariantCulture));
 
 @ asn1/DERGeneralizedTime.cs
-- base(Sharpen.NetTypes.ToDateTime(Sharpen.NetTypes.ToDate(time)))
+- base(Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(Org.BouncyCastle.Sharpen.NetTypes.ToDate(time)))
 + base(time)
 
 @ bcpg/AEADEncDataPacket.cs
@@ -657,7 +657,7 @@
 + (prim is DerOctetString || prim is DerSequence) && !(prim is BerOctetString || prim is BerSequence)
 
 @ crypto/RuntimeCryptoException.cs
-- : Sharpen.RuntimeException {
+- : Org.BouncyCastle.Sharpen.RuntimeException {
 + : CryptoException {
 
 @ util/encoders/DecoderException.cs
@@ -822,19 +822,19 @@
 
 @ crypto/agreement/ECDHRawAgreement.cs
 - (ECPrivateKeyParameters)parameters;
-+ Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(parameters);
++ Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(parameters);
 
 @ crypto/agreement/ECDHCRawAgreement.cs
 - (ECPrivateKeyParameters)parameters;
-+ Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(parameters);
++ Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(parameters);
 
 @ crypto/agreement/ECMQVRawAgreement.cs
 - (MqvPrivateParameters)parameters;
-+ Sharpen.NetTypes.WithoutRandom<MqvPrivateParameters>(parameters);
++ Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<MqvPrivateParameters>(parameters);
 
 @ crypto/signers/X931Signer.cs
 - (RsaKeyParameters)param;
-+ Sharpen.NetTypes.WithoutRandom<RsaKeyParameters>(param);
++ Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<RsaKeyParameters>(param);
 
 @ util/Properties.cs
 - 	public const string OcspMaxResponseSize = "org.bouncycastle.ocsp.max_response_size";
@@ -951,11 +951,11 @@
 - 		return hierarchy.GetSigList();
 + internal virtual System.Collections.Generic.IList<LmsSignature> GetSig() {
 + 		var now = hierarchy;
-+ 		return now.NetSig ??= Sharpen.NetCollections.ToList<LmsSignature>(now.GetSigList());
++ 		return now.NetSig ??= Org.BouncyCastle.Sharpen.NetCollections.ToList<LmsSignature>(now.GetSigList());
 
-- return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(hierarchy.GetKeyList());
+- return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(hierarchy.GetKeyList());
 + var now = hierarchy;
-+ 		return now.NetKeys ??= Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(now.GetKeyList());
++ 		return now.NetKeys ??= Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(now.GetKeyList());
 
 - byte[][] child =
 + var child =
@@ -1100,3 +1100,132 @@
 + 			throw new System.ArgumentNullException(nameof(encapsulation));
 + 		}
 + 		if (encapsulation.Length
+
+# The stream ciphers of the C# library do not return the length
+
+@ crypto/StreamCipher.cs
+- 	int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff);
++ 	void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff);
+
+@ crypto/StreamBlockCipher.cs
+- 	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ crypto/modes/SICBlockCipher.cs
+- 	public override int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public override void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ crypto/engines/Salsa20Engine.cs
+- 	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ crypto/engines/HC128Engine.cs
+- 	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ crypto/engines/HC256Engine.cs
+- 	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ crypto/engines/Grain128Engine.cs
+- 	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ crypto/engines/Grainv1Engine.cs
+- 	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ crypto/engines/RC4Engine.cs
+- 	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ crypto/engines/VMPCEngine.cs
+- 	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ crypto/engines/Zuc128CoreEngine.cs
+- 	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ crypto/engines/ISAACEngine.cs
+- 	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
++ 	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+
+- 		}
+- 		return len;
+- 	}
++ 		}
++ 	}
+
+@ tls/crypto/impl/bc/BcChaCha20Poly1305.cs
+- 			int outputLength = cipher.ProcessBytes(input, inputOffset, inputLength, output, outputOffset);
+- 			if (ciphertextLength != outputLength) {
+- 				throw new System.InvalidOperationException();
+- 			}
++ 			cipher.ProcessBytes(input, inputOffset, inputLength, output, outputOffset);
+
+- 			int outputLength = cipher.ProcessBytes(input, inputOffset, ciphertextLength, output, outputOffset);
+- 			if (ciphertextLength != outputLength) {
+- 				throw new System.InvalidOperationException();
+- 			}
++ 			cipher.ProcessBytes(input, inputOffset, ciphertextLength, output, outputOffset);

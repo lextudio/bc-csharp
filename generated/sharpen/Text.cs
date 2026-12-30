@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Linq;
 using Regex = System.Text.RegularExpressions;
 
-namespace Sharpen;
+namespace Org.BouncyCastle.Sharpen;
 
 public sealed class Locale(string language, string country, string variant) {
 	public Locale(string l, string c) : this(l, c, "") { }
