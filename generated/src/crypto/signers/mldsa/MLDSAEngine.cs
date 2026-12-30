@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.MLDsa;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using MLDsaParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaParameters;
@@ -231,7 +231,7 @@ public partial class MLDsaEngine {
 			this.PolyUniformGamma1NBlocks = ((640 + symmetric.stream256BlockBytes - 1) / symmetric.stream256BlockBytes);
 		}
 		else {
-			throw new Sharpen.RuntimeException("Wrong Dilithium Gamma1!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Wrong Dilithium Gamma1!");
 		}
 	}
 

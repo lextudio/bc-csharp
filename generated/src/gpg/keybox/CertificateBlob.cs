@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Gpg.Keybox;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * A PGP blob holds key material.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * An OutputStream for a TLS connection.

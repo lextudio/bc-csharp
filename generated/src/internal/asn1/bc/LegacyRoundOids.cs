@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Internal.Asn1.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.BCObjectIdentifiers;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 

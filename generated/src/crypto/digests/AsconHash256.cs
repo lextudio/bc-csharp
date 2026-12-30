@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
 /*

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.Sig;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ISignatureSubpacketTags = Org.BouncyCastle.Bcpg.ISignatureSubpacketTags;
 using SignatureSubpacket = Org.BouncyCastle.Bcpg.SignatureSubpacket;
 
@@ -17,24 +17,24 @@ public partial class Features : SignatureSubpacket {
 	 * Identifier for the Modification Detection (packets 18 and 19)
 	 * Symmetrically Encrypted Integrity Protected Data packet version 1.
 	 */
-	public const byte FEATURE_MODIFICATION_DETECTION = 0x01;
+	public static readonly byte FEATURE_MODIFICATION_DETECTION = 0x01;
 
 	/*
 	 * Identifier for the AEAD Encrypted Data Packet (packet 20) and version 5
 	 * Symmetric-Key Encrypted Session Key Packets (packet 3)
 	 */
-	public const byte FEATURE_AEAD_ENCRYPTED_DATA = 0x02;
+	public static readonly byte FEATURE_AEAD_ENCRYPTED_DATA = 0x02;
 
 	/*
 	 * Identifier for the Version 5 Public-Key Packet format and corresponding new
 	 * fingerprint format
 	 */
-	public const byte FEATURE_VERSION_5_PUBLIC_KEY = 0x04;
+	public static readonly byte FEATURE_VERSION_5_PUBLIC_KEY = 0x04;
 
 	/*
 	 * Symmetrically Encrypted Integrity Protected Data packet version 2.
 	 */
-	public const byte FEATURE_SEIPD_V2 = 0x08;
+	public static readonly byte FEATURE_SEIPD_V2 = 0x08;
 
 	private static byte[] FeatureToByteArray(byte feature) {
 		byte[] data = new byte[1];

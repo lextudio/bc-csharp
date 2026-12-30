@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.Encoders;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
 /*
@@ -38,7 +38,7 @@ public partial class Base64 {
 		try {
 			encoder.Encode(data, off, length, bOut);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new EncoderException("exception encoding base64 string: " + e.Message, e);
 		}
 		return bOut.ToByteArray();
@@ -50,7 +50,7 @@ public partial class Base64 {
 	 * @return the number of bytes produced.
 	 */
 	public static int Encode(byte[] data, System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return encoder.Encode(data, 0, data.Length, out_);
 	}
 
@@ -60,7 +60,7 @@ public partial class Base64 {
 	 * @return the number of bytes produced.
 	 */
 	public static int Encode(byte[] data, int off, int length, System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return encoder.Encode(data, off, length, out_);
 	}
 
@@ -83,7 +83,7 @@ public partial class Base64 {
 		try {
 			encoder.Decode(data, off, length, bOut);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new DecoderException("unable to decode base64 data: " + e.Message, e);
 		}
 		return bOut.ToByteArray();
@@ -100,7 +100,7 @@ public partial class Base64 {
 		try {
 			encoder.Decode(data, bOut);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new DecoderException("unable to decode base64 string: " + e.Message, e);
 		}
 		return bOut.ToByteArray();
@@ -113,7 +113,7 @@ public partial class Base64 {
 	 * @return the number of bytes produced.
 	 */
 	public static int Decode(string data, System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return encoder.Decode(data, out_);
 	}
 
@@ -129,7 +129,7 @@ public partial class Base64 {
 		try {
 			return encoder.Decode(base64Data, start, length, @out);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new DecoderException("unable to decode base64 data: " + e.Message, e);
 		}
 	}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
@@ -58,7 +58,7 @@ internal partial class C509SignatureValueCodec {
 				r = DerInteger.GetInstance(rs.GetObjectAt(0)).Value;
 				s = DerInteger.GetInstance(rs.GetObjectAt(1)).Value;
 			}
-			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+			catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 				throw Exceptions.IoException("malformed ECDSA signature value", e);
 			}
 			if (r.Signum() < 1 || s.Signum() < 1) {
@@ -87,7 +87,7 @@ internal partial class C509SignatureValueCodec {
 			try {
 				dhSig = DhSigStatic.GetInstance(Asn1Object.FromByteArray(signatureBytes));
 			}
-			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+			catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 				throw Exceptions.IoException("malformed DhSigStatic signature value", e);
 			}
 			IssuerAndSerialNumber issuerAndSerial = dhSig.GetIssuerAndSerial();

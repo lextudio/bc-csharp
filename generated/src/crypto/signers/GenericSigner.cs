@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using IAsymmetricBlockCipher = Org.BouncyCastle.Crypto.IAsymmetricBlockCipher;
@@ -95,7 +95,7 @@ public partial class GenericSigner : ISigner {
 			}
 			return Arrays.ConstantTimeAreEqual(sig, hash);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			return false;
 		}
 	}

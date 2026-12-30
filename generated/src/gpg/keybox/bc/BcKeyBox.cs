@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Gpg.Keybox.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcKeyFingerprintCalculator = Org.BouncyCastle.Bcpg.OpenPgp.Bc.BcKeyFingerprintCalculator;
 using KeyBox = Org.BouncyCastle.Gpg.Keybox.KeyBox;
 

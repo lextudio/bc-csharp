@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Prng;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IEntropySource = Org.BouncyCastle.Crypto.IEntropySource;
 using IEntropySourceProvider = Org.BouncyCastle.Crypto.IEntropySourceProvider;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Macs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using Dstu7624Engine = Org.BouncyCastle.Crypto.Engines.Dstu7624Engine;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 public partial class UnknownPacket : ContainedPacket {

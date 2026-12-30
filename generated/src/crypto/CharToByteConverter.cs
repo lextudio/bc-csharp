@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Interface for a converter that produces a byte encoding for a char array.

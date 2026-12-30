@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using CryptoException = Org.BouncyCastle.Crypto.CryptoException;

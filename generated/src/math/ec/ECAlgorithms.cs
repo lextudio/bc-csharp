@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECEndomorphism = Org.BouncyCastle.Math.EC.Endo.ECEndomorphism;
 using EndoUtilities = Org.BouncyCastle.Math.EC.Endo.EndoUtilities;

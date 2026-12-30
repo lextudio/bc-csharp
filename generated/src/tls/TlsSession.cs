@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Base interface for a carrier object for a TLS session.

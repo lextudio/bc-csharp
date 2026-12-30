@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
@@ -146,7 +146,7 @@ public partial class LmsSigner : ISigner {
 		try {
 			context = pubKey.GenerateLmsContext(signature);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			return false;
 		}
 		context.BlockUpdate(message, 0, message.Length);

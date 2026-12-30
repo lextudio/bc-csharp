@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * DER BMPString object encodes BMP (<i>Basic Multilingual Plane</i>) subset

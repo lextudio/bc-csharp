@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bls12_381BasicScheme = Org.BouncyCastle.Crypto.Bls.Bls12_381BasicScheme;
 using Bls12_381G1 = Org.BouncyCastle.Crypto.Bls.Bls12_381G1;

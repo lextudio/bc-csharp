@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;

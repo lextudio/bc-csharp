@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Bls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * An unreduced element of Fp^2: both components are wide values of

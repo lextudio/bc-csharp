@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;

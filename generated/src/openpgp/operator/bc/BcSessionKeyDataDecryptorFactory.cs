@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using IPgpDataDecryptor = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDataDecryptor;

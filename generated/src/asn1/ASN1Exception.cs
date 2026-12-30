@@ -1,11 +1,11 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Exception thrown in cases of corrupted or unexpected data in a stream.
  */
-public partial class Asn1Exception : System.IO.IOException, Sharpen.HasCause {
+public partial class Asn1Exception : System.IO.IOException, Org.BouncyCastle.Sharpen.HasCause {
 	private System.Exception cause;
 
 	/*

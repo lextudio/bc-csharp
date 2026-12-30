@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
 /*

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.Sig;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ISignatureSubpacketTags = Org.BouncyCastle.Bcpg.ISignatureSubpacketTags;
 
 /*

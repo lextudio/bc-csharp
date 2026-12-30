@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using PgpObjectFactory = Org.BouncyCastle.Bcpg.OpenPgp.PgpObjectFactory;
 
 /*

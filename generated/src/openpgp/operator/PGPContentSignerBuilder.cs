@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Builder for {@link PGPContentSigner} objects.

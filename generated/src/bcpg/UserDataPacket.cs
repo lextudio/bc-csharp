@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Superclass for user identities ({@link UserIDPacket}, {@link UserAttributePacket}).

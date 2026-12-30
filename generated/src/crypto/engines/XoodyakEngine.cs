@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using Integers = Org.BouncyCastle.Utilities.Integers;

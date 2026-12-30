@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Blake3Parameters = Org.BouncyCastle.Crypto.Parameters.Blake3Parameters;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;

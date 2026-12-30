@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Snova;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Gf16 = Org.BouncyCastle.Math.Raw.Gf16;
 
 /*

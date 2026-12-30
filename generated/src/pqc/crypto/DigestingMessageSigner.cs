@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;

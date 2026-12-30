@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal sealed partial class Asn1UniversalTypes {
 	private Asn1UniversalTypes() {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1GeneralizedTime = Org.BouncyCastle.Asn1.Asn1GeneralizedTime;

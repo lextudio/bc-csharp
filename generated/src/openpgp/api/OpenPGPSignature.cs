@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ArmoredOutputStream = Org.BouncyCastle.Bcpg.ArmoredOutputStream;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
@@ -145,7 +145,7 @@ public abstract partial class OpenPgpSignature {
 	 * @return signature creation time
 	 */
 	public virtual Date GetCreationTime() {
-		return Sharpen.NetTypes.ToDate(signature.CreationTime);
+		return Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime);
 	}
 
 	/*
@@ -164,7 +164,7 @@ public abstract partial class OpenPgpSignature {
 		}
 		long exp = hashed.GetSignatureExpirationTime();
 		if (exp < 0) {
-			throw new Sharpen.RuntimeException("Negative expiration time");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Negative expiration time");
 		}
 		if (exp == 0L) {
 			// Explicit or implicit no expiration
@@ -228,7 +228,7 @@ public abstract partial class OpenPgpSignature {
 			throw new PgpSignatureException("Unacceptable hash algorithm: " + ((int)signature.HashAlgorithm));
 		}
 		if (signature.Version < SignaturePacket.Version4) {
-			if (Sharpen.NetTypes.ToDate(signature.CreationTime).Before(issuer.GetCreationTime())) {
+			if (Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime).Before(issuer.GetCreationTime())) {
 				throw new MalformedOpenPgpSignatureException(this, "Signature predates issuer key creation time.");
 			}
 			return;
@@ -238,11 +238,11 @@ public abstract partial class OpenPgpSignature {
 			throw new MalformedOpenPgpSignatureException(this, "Missing hashed signature subpacket area.");
 		}
 		PgpSignatureSubpacketVector unhashed = signature.GetUnhashedSubPackets();
-		if (Sharpen.NetTypes.ToDate(hashed.GetSignatureCreationTime()) == null) {
+		if (Org.BouncyCastle.Sharpen.NetTypes.ToDate(hashed.GetSignatureCreationTime()) == null) {
 			// Signatures MUST have hashed creation time subpacket
 			throw new MalformedOpenPgpSignatureException(this, "Signature does not have a hashed SignatureCreationTime subpacket.");
 		}
-		if (Sharpen.NetTypes.ToDate(hashed.GetSignatureCreationTime()).Before(issuer.GetCreationTime())) {
+		if (Org.BouncyCastle.Sharpen.NetTypes.ToDate(hashed.GetSignatureCreationTime()).Before(issuer.GetCreationTime())) {
 			throw new MalformedOpenPgpSignatureException(this, "Signature predates issuer key creation time.");
 		}
 		NotationData[] notations = hashed.GetNotationDataOccurrences();

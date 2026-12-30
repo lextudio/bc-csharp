@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
 using IBcpgHeaderObject = Org.BouncyCastle.Bcpg.IBcpgHeaderObject;
@@ -275,7 +275,7 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 		catch (System.IO.IOException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("Exception creating cipher", e);
 		}
 	}
@@ -300,7 +300,7 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 	 *                               configured.
 	 */
 	public virtual System.IO.Stream Open(System.IO.Stream @out, long length) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return this.Open(out_, length, null);
 	}
 
@@ -328,7 +328,7 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 	 *                               configured.
 	 */
 	public virtual System.IO.Stream Open(System.IO.Stream @out, byte[] buffer) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return this.Open(out_, 0, buffer);
 	}
 

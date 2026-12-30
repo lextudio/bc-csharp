@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Hqc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IKemParameters = Org.BouncyCastle.Pqc.Crypto.IKemParameters;
 using IPqcParameters = Org.BouncyCastle.Crypto.Parameters.IPqcParameters;
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Aimer;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Parameter set for the AIMer PQC signature scheme (KpqC Round 2 submission).

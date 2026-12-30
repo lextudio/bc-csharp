@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 /*
@@ -38,7 +38,7 @@ public partial class PgpOnePassSignatureList : global::Org.BouncyCastle.Utilitie
 	/*
 	 * Support method for Iterable where available.
 	 */
-	public virtual global::Sharpen.Iterator<PgpOnePassSignature> Iterator() {
+	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpOnePassSignature> Iterator() {
 		return new Arrays.Iterator<PgpOnePassSignature>(sigs);
 	}
 }

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
 public partial class DilithiumKeyParameters : AsymmetricKeyParameter {

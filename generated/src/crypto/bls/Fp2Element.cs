@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Bls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;

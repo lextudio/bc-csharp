@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;

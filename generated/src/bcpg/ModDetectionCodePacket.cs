@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * basic packet for a modification detection code packet.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * a holding class for public/private parameter pairs.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadParameters = Org.BouncyCastle.Crypto.Parameters.AeadParameters;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
@@ -127,7 +127,7 @@ public partial class OpenSshPrivateKeyUtilities {
 			try {
 				return (new DerSequence(vec)).GetEncoded();
 			}
-			catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
+			catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
 				throw Exceptions.IllegalStateException("unable to encode DSAPrivateKeyParameters", ex);
 			}
 		}

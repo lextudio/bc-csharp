@@ -1,8 +1,8 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
-public partial class StreamParsingException : System.Exception, Sharpen.HasCause {
+public partial class StreamParsingException : System.Exception, Org.BouncyCastle.Sharpen.HasCause {
 	internal System.Exception _e;
 
 	public StreamParsingException(string message, System.Exception e) : base(message, e) {

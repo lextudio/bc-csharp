@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Utility class to allow use of Iterable feature in JDK 1.5+

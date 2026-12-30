@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CertificateType = Org.BouncyCastle.Tls.CertificateType;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;

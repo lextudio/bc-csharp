@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
@@ -64,7 +64,7 @@ public partial class HeartbeatMessage {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(type, output_);
 		TlsUtilities.CheckUint16(payload.Length);
 		TlsUtilities.WriteUint16(payload.Length, output_);
@@ -81,7 +81,7 @@ public partial class HeartbeatMessage {
 	 * @throws IOException
 	 */
 	public static HeartbeatMessage Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short type = TlsUtilities.ReadUint8(input_);
 		if (!HeartbeatMessageType.IsValid(type)) {
 			throw new TlsFatalAlert(AlertDescription.illegal_parameter);

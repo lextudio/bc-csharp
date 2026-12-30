@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * A cell holding an element re + im * i of GF(p^2) = GF(p)[i]/(i^2 + 1). The operations belong to the

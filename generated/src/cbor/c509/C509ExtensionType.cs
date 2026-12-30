@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using Extension = Org.BouncyCastle.Asn1.X509.Extension;
 using Longs = Org.BouncyCastle.Utilities.Longs;

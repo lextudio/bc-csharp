@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ContainedPacket = Org.BouncyCastle.Bcpg.ContainedPacket;
 using IPublicKeyAlgorithmTags = Org.BouncyCastle.Bcpg.IPublicKeyAlgorithmTags;

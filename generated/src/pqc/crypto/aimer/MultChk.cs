@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Aimer;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Multi-check structure for MPC verification

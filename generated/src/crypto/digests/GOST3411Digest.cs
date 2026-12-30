@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using Gost28147Engine = Org.BouncyCastle.Crypto.Engines.Gost28147Engine;

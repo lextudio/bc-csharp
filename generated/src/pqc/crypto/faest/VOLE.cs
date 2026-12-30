@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * VOLE-in-the-Head construction for FAEST v2.0.

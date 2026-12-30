@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using IBasicAgreement = Org.BouncyCastle.Crypto.IBasicAgreement;

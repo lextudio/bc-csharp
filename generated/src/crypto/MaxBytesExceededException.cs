@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * this exception is thrown whenever a cipher requires a change of key, iv

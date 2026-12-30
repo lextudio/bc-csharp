@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Hash2curve;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The MessageExpansion interface defines a contract for expanding a message.

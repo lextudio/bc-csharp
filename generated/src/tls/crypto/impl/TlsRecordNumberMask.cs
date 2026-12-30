@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Record number encryption mask generator for DTLS 1.3 (RFC 9147 4.2.3).

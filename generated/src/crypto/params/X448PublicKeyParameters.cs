@@ -1,13 +1,13 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 using X448 = Org.BouncyCastle.Math.EC.Rfc7748.X448;
 
 public sealed partial class X448PublicKeyParameters : AsymmetricKeyParameter {
-	public const int KeySize = X448.PointSize;
+	public static readonly int KeySize = X448.PointSize;
 
 	private readonly byte[] data = new byte[KeySize];
 
@@ -19,7 +19,7 @@ public sealed partial class X448PublicKeyParameters : AsymmetricKeyParameter {
 	}
 
 	public X448PublicKeyParameters(System.IO.Stream input) : base(false) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		if (KeySize != Streams.ReadFully(input_, data)) {
 			throw new System.IO.EndOfStreamException("EOF encountered in middle of X448 public key");
 		}

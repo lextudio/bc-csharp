@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class NewSessionTicket {
 	protected long ticketLifetimeHint;
@@ -31,7 +31,7 @@ public partial class NewSessionTicket {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint32(ticketLifetimeHint, output_);
 		TlsUtilities.WriteOpaque16(ticket, output_);
 	}
@@ -44,7 +44,7 @@ public partial class NewSessionTicket {
 	 * @throws IOException
 	 */
 	public static NewSessionTicket Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		long ticketLifetimeHint = TlsUtilities.ReadUint32(input_);
 		byte[] ticket = TlsUtilities.ReadOpaque16(input_);
 		return new NewSessionTicket(ticketLifetimeHint, ticket);

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The DLSet encodes ASN.1 SET value without element ordering,

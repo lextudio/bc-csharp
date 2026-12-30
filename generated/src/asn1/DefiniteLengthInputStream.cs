@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 /*

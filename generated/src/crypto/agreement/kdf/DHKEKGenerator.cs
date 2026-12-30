@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.Kdf;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;

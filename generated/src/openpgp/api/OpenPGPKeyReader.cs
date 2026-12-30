@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using PgpMarker = Org.BouncyCastle.Bcpg.OpenPgp.PgpMarker;
 using PgpObjectFactory = Org.BouncyCastle.Bcpg.OpenPgp.PgpObjectFactory;

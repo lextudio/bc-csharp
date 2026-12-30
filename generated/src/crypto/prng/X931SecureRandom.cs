@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Prng;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
 public partial class X931SecureRandom : SecureRandom {

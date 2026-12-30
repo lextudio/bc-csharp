@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The base interface for implementations of message authentication codes (MACs).

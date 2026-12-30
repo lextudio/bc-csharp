@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 using SymmetricEncIntegrityPacket = Org.BouncyCastle.Bcpg.SymmetricEncIntegrityPacket;

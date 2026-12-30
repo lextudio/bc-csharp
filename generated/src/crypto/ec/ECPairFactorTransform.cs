@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
 public partial interface IECPairFactorTransform : IECPairTransform {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.Xmss;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using XmssParameters = Org.BouncyCastle.Crypto.Parameters.XmssParameters;

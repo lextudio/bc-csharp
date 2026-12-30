@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
 public sealed partial class ProtocolVersion {

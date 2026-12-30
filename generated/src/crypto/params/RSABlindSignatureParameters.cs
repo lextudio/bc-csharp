@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using Sha384Digest = Org.BouncyCastle.Crypto.Digests.Sha384Digest;
 

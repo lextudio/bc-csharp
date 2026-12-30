@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Bike;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using Interleave = Org.BouncyCastle.Math.Raw.Interleave;
 using Mod = Org.BouncyCastle.Math.Raw.Mod;

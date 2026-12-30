@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 /*
@@ -43,7 +43,7 @@ public partial class SignatureSubpacket {
 	}
 
 	public virtual void Encode(System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		int bodyLen = data.Length + 1;
 		if (isLongLength) {
 			out_.Write(0xff);

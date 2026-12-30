@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
@@ -131,7 +131,7 @@ public partial class SicBlockCipher : StreamBlockCipher, ICtrModeCipher {
 		return blockSize;
 	}
 
-	public override int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+	public override void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
 		if (inOff + len > @in.Length) {
 			throw new DataLengthException("input buffer too small");
 		}
@@ -159,7 +159,6 @@ public partial class SicBlockCipher : StreamBlockCipher, ICtrModeCipher {
 			}
 			@out[outOff + i] = next;
 		}
-		return len;
 	}
 
 	protected internal override byte CalculateByte(byte @in) {

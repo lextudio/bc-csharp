@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using PgpSecretKeyRing = Org.BouncyCastle.Bcpg.OpenPgp.PgpSecretKeyRing;
 using PgpSecretKeyRingCollection = Org.BouncyCastle.Bcpg.OpenPgp.PgpSecretKeyRingCollection;
 

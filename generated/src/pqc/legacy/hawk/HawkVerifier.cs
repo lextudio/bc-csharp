@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Legacy.Hawk;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Longs = Org.BouncyCastle.Utilities.Longs;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 

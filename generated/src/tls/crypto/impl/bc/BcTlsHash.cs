@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
 

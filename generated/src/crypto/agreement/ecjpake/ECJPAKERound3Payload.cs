@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.Ecjpake;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
 /*

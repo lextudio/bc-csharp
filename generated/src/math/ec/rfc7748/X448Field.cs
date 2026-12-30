@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Rfc7748;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Mod = Org.BouncyCastle.Math.Raw.Mod;
 
 public abstract partial class X448Field {

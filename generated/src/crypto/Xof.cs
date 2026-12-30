@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * With FIPS PUB 202 a new kind of message digest was announced which supported extendable output, or variable digest sizes.

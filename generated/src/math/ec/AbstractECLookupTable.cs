@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class AbstractECLookupTable : ECLookupTable {
 	public virtual ECPoint LookupVar(int index) {

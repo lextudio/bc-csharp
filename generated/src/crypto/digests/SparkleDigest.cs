@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
@@ -19,7 +19,7 @@ public partial class SparkleDigest : BufferBaseDigest {
 		}
 	}
 
-	public partial class SparkleParameters : Sharpen.Enum {
+	public partial class SparkleParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly SparkleParameters ESCH256 = (SparkleParameters)new SparkleParameters().Init("ESCH256", 0);
 
 		public static readonly SparkleParameters ESCH384 = (SparkleParameters)new SparkleParameters().Init("ESCH384", 1);
@@ -31,7 +31,7 @@ public partial class SparkleDigest : BufferBaseDigest {
 		}
 
 		public static SparkleParameters ValueOf(string name) {
-			return (SparkleParameters)Sharpen.Enum.ValueOf(typeof(SparkleParameters), name);
+			return (SparkleParameters)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(SparkleParameters), name);
 		}
 	}
 

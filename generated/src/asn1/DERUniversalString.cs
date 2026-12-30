@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * DER UniversalString object - encodes UNICODE (ISO 10646) characters using 32-bit format. In Java we

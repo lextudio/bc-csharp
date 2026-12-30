@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Cmce;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using IEncapsulatedSecretGenerator = Org.BouncyCastle.Crypto.IEncapsulatedSecretGenerator;
 using ISecretWithEncapsulation = Org.BouncyCastle.Crypto.ISecretWithEncapsulation;

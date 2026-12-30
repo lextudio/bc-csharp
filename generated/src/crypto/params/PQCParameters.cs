@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Implemented by the parameter set classes of the post-quantum algorithms to report where a

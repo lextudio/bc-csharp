@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Indefinite length <code>SET</code> and <code>SET OF</code> constructs.

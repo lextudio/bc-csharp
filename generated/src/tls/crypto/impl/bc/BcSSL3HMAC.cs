@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;

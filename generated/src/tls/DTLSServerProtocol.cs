@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
@@ -60,7 +60,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			AbortServerHandshake(state, AlertDescription.internal_error);
 			throw e;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			AbortServerHandshake(state, AlertDescription.internal_error);
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
@@ -151,7 +151,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			recordLayer.InitHeartbeat(state.heartbeat, HeartbeatMode.peer_allowed_to_send == state.heartbeatPolicy);
 			return new DtlsTransport(recordLayer);
 		}
-		Vector<object> serverSupplementalData = Sharpen.NetCollections.From(server.GetServerSupplementalData(), (Vector<object>)null);
+		Vector<object> serverSupplementalData = Org.BouncyCastle.Sharpen.NetCollections.From(server.GetServerSupplementalData(), (Vector<object>)null);
 		if (serverSupplementalData != null) {
 			byte[] supplementalDataBody = DtlsProtocol.GenerateSupplementalData(serverSupplementalData);
 			handshake.SendMessage(HandshakeType.supplemental_data, supplementalDataBody);
@@ -203,14 +203,14 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 				}
 			}
 			else {
-				if (TlsUtilities.IsTlsV12(serverContext) != (Sharpen.NetCollections.From(state.certificateRequest.SupportedSignatureAlgorithms, (Vector<object>)null) != null)) {
+				if (TlsUtilities.IsTlsV12(serverContext) != (Org.BouncyCastle.Sharpen.NetCollections.From(state.certificateRequest.SupportedSignatureAlgorithms, (Vector<object>)null) != null)) {
 					throw new TlsFatalAlert(AlertDescription.internal_error);
 				}
 				state.certificateRequest = TlsUtilities.ValidateCertificateRequest(state.certificateRequest, state.keyExchange);
 				TlsUtilities.EstablishServerSigAlgs(securityParameters, state.certificateRequest);
 				if (ProtocolVersion.DTLSv12.Equals(securityParameters.NegotiatedVersion)) {
-					TlsUtilities.TrackHashAlgorithms(handshake.HandshakeHash, Sharpen.NetCollections.From(securityParameters.ServerSigAlgs, (Vector<object>)null));
-					if (serverContext.Crypto.HasAnyStreamVerifiers(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(Sharpen.NetCollections.From(securityParameters.ServerSigAlgs, (Vector<object>)null)))) {
+					TlsUtilities.TrackHashAlgorithms(handshake.HandshakeHash, Org.BouncyCastle.Sharpen.NetCollections.From(securityParameters.ServerSigAlgs, (Vector<object>)null));
+					if (serverContext.Crypto.HasAnyStreamVerifiers(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(Org.BouncyCastle.Sharpen.NetCollections.From(securityParameters.ServerSigAlgs, (Vector<object>)null)))) {
 						handshake.HandshakeHash.ForceBuffering();
 					}
 				}
@@ -301,7 +301,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 		handshake.SendMessage(HandshakeType.finished, securityParameters.LocalVerifyData);
 		handshake.Finish();
 		state.sessionMasterSecret = securityParameters.MasterSecret;
-		state.sessionParameters = (new SessionParameters.Builder()).SetCipherSuite(securityParameters.CipherSuite).SetExtendedMasterSecret(securityParameters.IsExtendedMasterSecret).SetLocalCertificate(securityParameters.LocalCertificate).SetMasterSecret(serverContext.Crypto.AdoptSecret(state.sessionMasterSecret)).SetNegotiatedVersion(securityParameters.NegotiatedVersion).SetPeerCertificate(securityParameters.PeerCertificate).SetPskIdentity(securityParameters.PskIdentity).SetSrpIdentity(securityParameters.SrpIdentity).SetServerExtensions(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions)).Build();
+		state.sessionParameters = (new SessionParameters.Builder()).SetCipherSuite(securityParameters.CipherSuite).SetExtendedMasterSecret(securityParameters.IsExtendedMasterSecret).SetLocalCertificate(securityParameters.LocalCertificate).SetMasterSecret(serverContext.Crypto.AdoptSecret(state.sessionMasterSecret)).SetNegotiatedVersion(securityParameters.NegotiatedVersion).SetPeerCertificate(securityParameters.PeerCertificate).SetPskIdentity(securityParameters.PskIdentity).SetSrpIdentity(securityParameters.SrpIdentity).SetServerExtensions(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions)).Build();
 		state.tlsSession = TlsUtilities.ImportSession(securityParameters.SessionID, state.sessionParameters);
 		if (ProtocolVersion.DTLSv12.IsEqualOrLaterVersionOf(securityParameters.NegotiatedVersion)) {
 			securityParameters.tlsUnique = securityParameters.PeerVerifyData;
@@ -358,7 +358,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 		recordLayer.EnablePendingEpochRead();
 		handshake.Finish();
 		state.sessionMasterSecret = securityParameters.MasterSecret;
-		state.sessionParameters = (new SessionParameters.Builder()).SetCipherSuite(securityParameters.CipherSuite).SetExtendedMasterSecret(securityParameters.IsExtendedMasterSecret).SetLocalCertificate(securityParameters.LocalCertificate).SetMasterSecret(serverContext.Crypto.AdoptSecret(state.sessionMasterSecret)).SetNegotiatedVersion(securityParameters.NegotiatedVersion).SetPeerCertificate(securityParameters.PeerCertificate).SetPskIdentity(securityParameters.PskIdentity).SetSrpIdentity(securityParameters.SrpIdentity).SetServerExtensions(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions)).Build();
+		state.sessionParameters = (new SessionParameters.Builder()).SetCipherSuite(securityParameters.CipherSuite).SetExtendedMasterSecret(securityParameters.IsExtendedMasterSecret).SetLocalCertificate(securityParameters.LocalCertificate).SetMasterSecret(serverContext.Crypto.AdoptSecret(state.sessionMasterSecret)).SetNegotiatedVersion(securityParameters.NegotiatedVersion).SetPeerCertificate(securityParameters.PeerCertificate).SetPskIdentity(securityParameters.PskIdentity).SetSrpIdentity(securityParameters.SrpIdentity).SetServerExtensions(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions)).Build();
 		state.tlsSession = TlsUtilities.ImportSession(securityParameters.SessionID, state.sessionParameters);
 		serverContext.HandshakeComplete(server, state.tlsSession);
 		recordLayer.InitHeartbeat(state.heartbeat, HeartbeatMode.peer_allowed_to_send == state.heartbeatPolicy);
@@ -468,7 +468,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			throw new TlsFatalAlert(AlertDescription.illegal_parameter, "DTLS 1.3 ClientHello with a non-empty legacy_cookie");
 		}
 		byte[] legacy_session_id = clientHello.SessionID;
-		Hashtable<object, object> clientHelloExtensions = Sharpen.NetCollections.From(clientHello.Extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> clientHelloExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(clientHello.Extensions, (Hashtable<object, object>)null);
 		if (null == clientHelloExtensions) {
 			throw new TlsFatalAlert(AlertDescription.missing_extension);
 		}
@@ -480,7 +480,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 		 */
 		state.selectedPSK13 = false;
 		TlsSecret pskEarlySecret = null;
-		Vector<object> clientShares = Sharpen.NetCollections.From(TlsExtensionsUtilities.GetKeyShareClientHello(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions)), (Vector<object>)null);
+		Vector<object> clientShares = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.GetKeyShareClientHello(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions)), (Vector<object>)null);
 		int[] serverSupportedGroups = null;
 		KeyShareEntry clientShare;
 		if (afterHelloRetryRequest) {
@@ -493,7 +493,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			 * "missing_extension" alert. (Established from the first ClientHello, which RFC 8446 4.1.2 does
 			 * not permit the second to change this part of.)
 			 */
-			if (null == Sharpen.NetCollections.From(securityParameters.ClientSigAlgs, (Vector<object>)null)) {
+			if (null == Org.BouncyCastle.Sharpen.NetCollections.From(securityParameters.ClientSigAlgs, (Vector<object>)null)) {
 				throw new TlsFatalAlert(AlertDescription.missing_extension);
 			}
 			/*
@@ -501,7 +501,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			 * extension received in the HelloRetryRequest into a "cookie" extension in the new ClientHello.
 			 * If the value does not match, this is not the answer to the HelloRetryRequest we sent.
 			 */
-			byte[] cookie = TlsExtensionsUtilities.GetCookieExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
+			byte[] cookie = TlsExtensionsUtilities.GetCookieExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
 			if (!Arrays.AreEqual(state.retryCookie, cookie)) {
 				throw new TlsFatalAlert(AlertDescription.illegal_parameter, "Second ClientHello did not echo the HelloRetryRequest cookie");
 			}
@@ -528,7 +528,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			 * a "signature_algorithms" extension, then the server MUST abort the handshake with a
 			 * "missing_extension" alert. (A selected PSK would exempt it; none is ever selected yet.)
 			 */
-			if (null == Sharpen.NetCollections.From(securityParameters.ClientSigAlgs, (Vector<object>)null)) {
+			if (null == Org.BouncyCastle.Sharpen.NetCollections.From(securityParameters.ClientSigAlgs, (Vector<object>)null)) {
 				throw new TlsFatalAlert(AlertDescription.missing_extension);
 			}
 			/*
@@ -573,8 +573,8 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			}
 		}
 		Hashtable<object, object> serverHelloExtensions = new Hashtable<object, object>();
-		Hashtable<object, object> serverEncryptedExtensions = Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Sharpen.NetCollections.From(server.GetServerExtensions(), (Hashtable<object, object>)null))), (Hashtable<object, object>)null);
-		server.GetServerExtensionsForConnection(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverEncryptedExtensions));
+		Hashtable<object, object> serverEncryptedExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Org.BouncyCastle.Sharpen.NetCollections.From(server.GetServerExtensions(), (Hashtable<object, object>)null))), (Hashtable<object, object>)null);
+		server.GetServerExtensionsForConnection(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverEncryptedExtensions));
 		/*
 		 * RFC 8446 4.2.7. As of TLS 1.3, servers are permitted to send the "supported_groups" extension to
 		 * the client. [..] If the server has a group it prefers to the ones in the "key_share" extension
@@ -583,18 +583,18 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 		 */
 		if (!afterHelloRetryRequest) {
 			if (!TlsUtilities.IsNullOrEmpty(serverSupportedGroups) && serverSupportedGroups[0] != securityParameters.NegotiatedGroup && !serverEncryptedExtensions.ContainsKey(TlsExtensionsUtilities.EXT_supported_groups)) {
-				TlsExtensionsUtilities.AddSupportedGroupsExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverEncryptedExtensions), serverSupportedGroups);
+				TlsExtensionsUtilities.AddSupportedGroupsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverEncryptedExtensions), serverSupportedGroups);
 			}
 		}
 		ProtocolVersion serverLegacyVersion = ProtocolVersion.DTLSv12;
-		TlsExtensionsUtilities.AddSupportedVersionsExtensionServer(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), serverVersion);
+		TlsExtensionsUtilities.AddSupportedVersionsExtensionServer(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), serverVersion);
 		/*
 		 * RFC 8446 Appendix D. Because TLS 1.3 always hashes in the transcript up to the server Finished,
 		 * implementations which support both TLS 1.3 and earlier versions SHOULD indicate the use of the
 		 * Extended Master Secret extension in their APIs whenever TLS 1.3 is used.
 		 */
 		securityParameters.extendedMasterSecret = true;
-		securityParameters.applicationProtocol = TlsExtensionsUtilities.GetAlpnExtensionServer(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverEncryptedExtensions));
+		securityParameters.applicationProtocol = TlsExtensionsUtilities.GetAlpnExtensionServer(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverEncryptedExtensions));
 		securityParameters.applicationProtocolSet = true;
 		if (!serverEncryptedExtensions.IsEmpty()) {
 			securityParameters.maxFragmentLength = TlsUtilities.ProcessMaxFragmentLengthExtension(clientHelloExtensions, serverEncryptedExtensions, AlertDescription.internal_error);
@@ -623,14 +623,14 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			agreement.ReceivePeerValue(clientShare.KeyExchange);
 			byte[] key_exchange = agreement.GenerateEphemeral();
 			KeyShareEntry serverShare = new KeyShareEntry(negotiatedGroup, key_exchange);
-			TlsExtensionsUtilities.AddKeyShareServerHello(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), serverShare);
+			TlsExtensionsUtilities.AddKeyShareServerHello(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), serverShare);
 			sharedSecret = agreement.CalculateSecret();
 		}
 		TlsUtilities.Establish13PhaseSecrets(serverContext, pskEarlySecret, sharedSecret);
 		state.serverExtensions = serverEncryptedExtensions;
 		DtlsProtocol.ApplyMaxFragmentLengthExtension(state.recordLayer, securityParameters.MaxFragmentLength);
 		TlsUtilities.CheckExtensionData13(serverHelloExtensions, HandshakeType.server_hello, AlertDescription.internal_error);
-		ServerHello serverHello = new ServerHello(serverLegacyVersion, securityParameters.ServerRandom, legacy_session_id, securityParameters.CipherSuite, Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions));
+		ServerHello serverHello = new ServerHello(serverLegacyVersion, securityParameters.ServerRandom, legacy_session_id, securityParameters.CipherSuite, Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions));
 		state.clientHello = null;
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
 		serverHello.Encode(serverContext, buf);
@@ -670,10 +670,10 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 		SecurityParameters securityParameters = serverContext.GetSecurityParametersHandshake();
 		ProtocolVersion serverVersion = securityParameters.NegotiatedVersion;
 		Hashtable<object, object> serverHelloExtensions = new Hashtable<object, object>();
-		TlsExtensionsUtilities.AddSupportedVersionsExtensionServer(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), serverVersion);
-		TlsExtensionsUtilities.AddKeyShareHelloRetryRequest(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), state.retryGroup);
+		TlsExtensionsUtilities.AddSupportedVersionsExtensionServer(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), serverVersion);
+		TlsExtensionsUtilities.AddKeyShareHelloRetryRequest(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), state.retryGroup);
 		if (null != state.retryCookie) {
-			TlsExtensionsUtilities.AddCookieExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), state.retryCookie);
+			TlsExtensionsUtilities.AddCookieExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), state.retryCookie);
 		}
 		TlsUtilities.CheckExtensionData13(serverHelloExtensions, HandshakeType.hello_retry_request, AlertDescription.internal_error);
 		/*
@@ -714,7 +714,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 		if (!firstClientHello.Version.Equals(clientHello.Version) || !Arrays.AreEqual(firstClientHello.Random, clientHello.Random) || !Arrays.AreEqual(firstClientHello.SessionID, clientHello.SessionID) || !Arrays.AreEqual(firstClientHello.CipherSuites, clientHello.CipherSuites)) {
 			throw new TlsFatalAlert(AlertDescription.illegal_parameter, "Second ClientHello did not repeat the first");
 		}
-		if (null == Sharpen.NetCollections.From(clientHello.Extensions, (Hashtable<object, object>)null)) {
+		if (null == Org.BouncyCastle.Sharpen.NetCollections.From(clientHello.Extensions, (Hashtable<object, object>)null)) {
 			throw new TlsFatalAlert(AlertDescription.missing_extension);
 		}
 		state.clientHello = clientHello;
@@ -859,7 +859,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			}
 		}
 		server.NotifySecureRenegotiation(securityParameters.IsSecureRenegotiation);
-		Hashtable<object, object> clientHelloExtensions = Sharpen.NetCollections.From(state.clientHello.Extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> clientHelloExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(state.clientHello.Extensions, (Hashtable<object, object>)null);
 		TlsSession sessionToResume = server.GetSessionToResume(state.clientHello.SessionID);
 		bool resumedSession = EstablishSession(state, sessionToResume);
 		if (resumedSession && !serverVersion.Equals(state.sessionParameters.NegotiatedVersion)) {
@@ -871,7 +871,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 		{
 			bool negotiateEMS = false;
 			if (TlsUtilities.IsExtendedMasterSecretOptional(serverVersion) && server.ShouldUseExtendedMasterSecret()) {
-				if (TlsExtensionsUtilities.HasExtendedMasterSecretExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions))) {
+				if (TlsExtensionsUtilities.HasExtendedMasterSecretExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions))) {
 					negotiateEMS = true;
 				}
 				else if (server.RequiresExtendedMasterSecret()) {
@@ -911,13 +911,13 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			TlsUtilities.NegotiatedCipherSuite(securityParameters, cipherSuite);
 		}
 		{
-			Hashtable<object, object> sessionServerExtensions = resumedSession ? Sharpen.NetCollections.From(state.sessionParameters.ReadServerExtensions(), (Hashtable<object, object>)null) : Sharpen.NetCollections.From(server.GetServerExtensions(), (Hashtable<object, object>)null);
-			state.serverExtensions = Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(sessionServerExtensions)), (Hashtable<object, object>)null);
+			Hashtable<object, object> sessionServerExtensions = resumedSession ? Org.BouncyCastle.Sharpen.NetCollections.From(state.sessionParameters.ReadServerExtensions(), (Hashtable<object, object>)null) : Org.BouncyCastle.Sharpen.NetCollections.From(server.GetServerExtensions(), (Hashtable<object, object>)null);
+			state.serverExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(sessionServerExtensions)), (Hashtable<object, object>)null);
 			if (resumedSession) {
 				TlsExtensionsUtilities.RemoveStatusRequestExtensions(state.serverExtensions);
 			}
 		}
-		server.GetServerExtensionsForConnection(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
+		server.GetServerExtensionsForConnection(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
 		// NOT renegotiating
 		{
 			/*
@@ -942,16 +942,16 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			}
 		}
 		if (securityParameters.IsExtendedMasterSecret) {
-			TlsExtensionsUtilities.AddExtendedMasterSecretExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
+			TlsExtensionsUtilities.AddExtendedMasterSecretExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
 		}
 		else {
 			state.serverExtensions.Remove(TlsExtensionsUtilities.EXT_extended_master_secret);
 		}
 		// Heartbeats
 		if (null != state.heartbeat || HeartbeatMode.peer_allowed_to_send == state.heartbeatPolicy) {
-			TlsExtensionsUtilities.AddHeartbeatExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions), new HeartbeatExtension(state.heartbeatPolicy));
+			TlsExtensionsUtilities.AddHeartbeatExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions), new HeartbeatExtension(state.heartbeatPolicy));
 		}
-		securityParameters.applicationProtocol = TlsExtensionsUtilities.GetAlpnExtensionServer(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
+		securityParameters.applicationProtocol = TlsExtensionsUtilities.GetAlpnExtensionServer(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
 		securityParameters.applicationProtocolSet = true;
 		// Connection ID
 		if (ProtocolVersion.DTLSv12.Equals(securityParameters.NegotiatedVersion)) {
@@ -959,9 +959,9 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			 * RFC 9146 3. When a DTLS session is resumed or renegotiated, the "connection_id" extension is
 			 * negotiated afresh.
 			 */
-			byte[] serverConnectionID = TlsExtensionsUtilities.GetConnectionIDExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
+			byte[] serverConnectionID = TlsExtensionsUtilities.GetConnectionIDExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
 			if (serverConnectionID != null) {
-				byte[] clientConnectionID = TlsExtensionsUtilities.GetConnectionIDExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
+				byte[] clientConnectionID = TlsExtensionsUtilities.GetConnectionIDExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
 				if (clientConnectionID == null) {
 					throw new TlsFatalAlert(AlertDescription.internal_error);
 				}
@@ -970,9 +970,9 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			}
 		}
 		if (!state.serverExtensions.IsEmpty()) {
-			securityParameters.encryptThenMAC = TlsExtensionsUtilities.HasEncryptThenMacExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
+			securityParameters.encryptThenMAC = TlsExtensionsUtilities.HasEncryptThenMacExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
 			securityParameters.maxFragmentLength = TlsUtilities.ProcessMaxFragmentLengthExtension(resumedSession ? null : clientHelloExtensions, state.serverExtensions, AlertDescription.internal_error);
-			securityParameters.truncatedHMac = TlsExtensionsUtilities.HasTruncatedHmacExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
+			securityParameters.truncatedHMac = TlsExtensionsUtilities.HasTruncatedHmacExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
 			if (!resumedSession) {
 				if (TlsUtilities.HasExpectedEmptyExtensionData(state.serverExtensions, TlsExtensionsUtilities.EXT_status_request_v2, AlertDescription.internal_error)) {
 					securityParameters.statusRequestVersion = 2;
@@ -986,7 +986,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 				state.expectSessionTicket = TlsUtilities.HasExpectedEmptyExtensionData(state.serverExtensions, TlsProtocol.EXT_SessionTicket, AlertDescription.internal_error);
 			}
 		}
-		ServerHello serverHello = new ServerHello(serverVersion, securityParameters.ServerRandom, securityParameters.SessionID, securityParameters.CipherSuite, Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
+		ServerHello serverHello = new ServerHello(serverVersion, securityParameters.ServerRandom, securityParameters.SessionID, securityParameters.CipherSuite, Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.serverExtensions));
 		state.clientHello = null;
 		DtlsProtocol.ApplyMaxFragmentLengthExtension(state.recordLayer, securityParameters.MaxFragmentLength);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
@@ -1077,7 +1077,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 		// TODO Read RFCs for guidance on the expected record layer version number
 		ProtocolVersion legacy_version = clientHello.Version;
 		int[] offeredCipherSuites = clientHello.CipherSuites;
-		Hashtable<object, object> clientHelloExtensions = Sharpen.NetCollections.From(clientHello.Extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> clientHelloExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(clientHello.Extensions, (Hashtable<object, object>)null);
 		TlsServer server = state.server;
 		TlsServerContextImpl serverContext = state.serverContext;
 		SecurityParameters securityParameters = serverContext.GetSecurityParametersHandshake();
@@ -1085,7 +1085,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 		}
 		serverContext.SetRsaPreMasterSecretVersion(legacy_version);
-		serverContext.SetClientSupportedVersions(TlsExtensionsUtilities.GetSupportedVersionsExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions)));
+		serverContext.SetClientSupportedVersions(TlsExtensionsUtilities.GetSupportedVersionsExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions)));
 		ProtocolVersion client_version = legacy_version;
 		if (null == serverContext.ClientSupportedVersions) {
 			if (client_version.IsLaterVersionOf(ProtocolVersion.DTLSv12)) {
@@ -1159,8 +1159,8 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 		 */
 		if (clientHelloExtensions != null) {
 			// NOTE: Validates the padding extension data, if present
-			TlsExtensionsUtilities.GetPaddingExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
-			securityParameters.clientServerNames = Sharpen.NetCollections.From(TlsExtensionsUtilities.GetServerNameExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions)), (Vector<object>)null);
+			TlsExtensionsUtilities.GetPaddingExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
+			securityParameters.clientServerNames = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.GetServerNameExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions)), (Vector<object>)null);
 			/*
 			 * RFC 5246 7.4.1.4.1. Note: this extension is not meaningful for TLS versions prior
 			 * to 1.2. Clients MUST NOT offer it if they are offering prior versions.
@@ -1168,10 +1168,10 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 			if (TlsUtilities.IsSignatureAlgorithmsExtensionAllowed(client_version)) {
 				TlsUtilities.EstablishClientSigAlgs(securityParameters, clientHelloExtensions);
 			}
-			securityParameters.clientSupportedGroups = TlsExtensionsUtilities.GetSupportedGroupsExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
+			securityParameters.clientSupportedGroups = TlsExtensionsUtilities.GetSupportedGroupsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
 			// Heartbeats
 			{
-				HeartbeatExtension heartbeatExtension = TlsExtensionsUtilities.GetHeartbeatExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
+				HeartbeatExtension heartbeatExtension = TlsExtensionsUtilities.GetHeartbeatExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
 				if (null != heartbeatExtension) {
 					if (HeartbeatMode.peer_allowed_to_send == heartbeatExtension.Mode) {
 						state.heartbeat = server.GetHeartbeat();
@@ -1179,7 +1179,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 					state.heartbeatPolicy = server.GetHeartbeatPolicy();
 				}
 			}
-			server.ProcessClientExtensions(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
+			server.ProcessClientExtensions(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions));
 		}
 	}
 
@@ -1192,7 +1192,7 @@ public partial class DtlsServerProtocol : DtlsProtocol {
 	protected virtual void ProcessClientSupplementalData(DtlsServerProtocol.ServerHandshakeState state, byte[] body) {
 		ByteArrayInputStream buf = new ByteArrayInputStream(body);
 		Vector<object> clientSupplementalData = TlsProtocol.ReadSupplementalDataMessage(buf);
-		state.server.ProcessClientSupplementalData(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SupplementalDataEntry>(clientSupplementalData));
+		state.server.ProcessClientSupplementalData(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SupplementalDataEntry>(clientSupplementalData));
 	}
 
 	protected virtual bool ExpectCertificateVerifyMessage(DtlsServerProtocol.ServerHandshakeState state) {

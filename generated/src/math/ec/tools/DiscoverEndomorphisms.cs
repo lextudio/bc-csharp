@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Tools;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using CustomNamedCurves = Org.BouncyCastle.Crypto.EC.CustomNamedCurves;
@@ -23,8 +23,8 @@ public partial class DiscoverEndomorphisms {
 			}
 		}
 		else {
-			SortedSet<object> curveNames = new TreeSet<object>(EnumToList(Sharpen.NetCollections.From(ECNamedCurveTable.Names, (Enumeration<object>)null)));
-			curveNames.AddAll(EnumToList(Sharpen.NetCollections.From(CustomNamedCurves.Names, (Enumeration<object>)null)));
+			SortedSet<object> curveNames = new TreeSet<object>(EnumToList(Org.BouncyCastle.Sharpen.NetCollections.From(ECNamedCurveTable.Names, (Enumeration<object>)null)));
+			curveNames.AddAll(EnumToList(Org.BouncyCastle.Sharpen.NetCollections.From(CustomNamedCurves.Names, (Enumeration<object>)null)));
 			Iterator<object> it = curveNames.Iterator();
 			while (it.HasNext()) {
 				DoDiscoverEndomorphisms((string)it.Next());

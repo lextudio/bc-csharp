@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Misc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -39,10 +39,10 @@ public partial class IdeaCbcPar : Asn1Encodable {
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString IV {
 		get {
 			if (iv != null) {
-				return Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.GetOctets()));
+				return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.GetOctets()));
 			}
 			else {
-				return Sharpen.NetTypes.ToOctets(null);
+				return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(null);
 			}
 		}
 	}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Io;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ISigner = Org.BouncyCastle.Crypto.ISigner;
 
 public partial class SignerInputStream : FilterInputStream {

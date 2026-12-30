@@ -1,9 +1,9 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api.Exception;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using OpenPgpCertificate = Org.BouncyCastle.Bcpg.OpenPgp.Api.OpenPgpCertificate;
 
-public partial class KeyPassphraseException : OpenPgpKeyException, Sharpen.HasCause {
+public partial class KeyPassphraseException : OpenPgpKeyException, Org.BouncyCastle.Sharpen.HasCause {
 	private readonly System.Exception cause;
 
 	public KeyPassphraseException(OpenPgpCertificate.OpenPgpComponentKey key, string message, System.Exception cause) : base(key, message + "\n" + ComponentKeyErrorMessage(key, cause)) {

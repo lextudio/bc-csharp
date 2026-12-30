@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
@@ -62,7 +62,7 @@ public partial class RsaUtilities {
 		try {
 			encoded = pssParams.ToAsn1Object().GetEncoded(IAsn1Encoding.DER);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			return false;
 		}
 		byte[] expected_A;

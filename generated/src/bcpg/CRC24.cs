@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class Crc24 {
 	protected const int CRC24_INIT = 0x0b704ce;

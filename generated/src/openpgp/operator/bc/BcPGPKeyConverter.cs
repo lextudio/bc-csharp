@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
@@ -246,7 +246,7 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 		catch (PgpException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("Exception constructing key", e);
 		}
 	}
@@ -387,7 +387,7 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 		catch (PgpException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("exception constructing public key", e);
 		}
 	}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
 using IPgpDigestCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDigestCalculator;

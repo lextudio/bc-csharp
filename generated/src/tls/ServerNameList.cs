@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
@@ -11,7 +11,7 @@ public partial class ServerNameList {
 	 * @param serverNameList a {@link Vector} of {@link ServerName}.
 	 */
 	public ServerNameList(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ServerName> serverNameList) {
-		Vector<object> serverNameList_ = Sharpen.NetCollections.From(serverNameList, (Vector<object>)null);
+		Vector<object> serverNameList_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverNameList, (Vector<object>)null);
 		if (null == serverNameList_) {
 			throw new System.ArgumentNullException(null, "'serverNameList' cannot be null");
 		}
@@ -33,7 +33,7 @@ public partial class ServerNameList {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
 		short[] nameTypesSeen = TlsUtilities.EmptyShorts;
 		for (int i = 0; i < serverNameList.Size(); ++i) {
@@ -58,7 +58,7 @@ public partial class ServerNameList {
 	 * @throws IOException
 	 */
 	public static ServerNameList Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		byte[] data = TlsUtilities.ReadOpaque16(input_, 1);
 		ByteArrayInputStream buf = new ByteArrayInputStream(data);
 		short[] nameTypesSeen = TlsUtilities.EmptyShorts;
@@ -71,7 +71,7 @@ public partial class ServerNameList {
 			}
 			server_name_list.AddElement(entry);
 		}
-		return new ServerNameList(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(server_name_list));
+		return new ServerNameList(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(server_name_list));
 	}
 
 	private static short[] CheckNameType(short[] nameTypesSeen, short nameType) {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 
 /*

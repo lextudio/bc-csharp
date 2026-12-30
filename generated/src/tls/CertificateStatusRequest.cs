@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Implementation of the RFC 3546 3.6. CertificateStatusRequest.
@@ -47,7 +47,7 @@ public partial class CertificateStatusRequest {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(statusType, output_);
 		switch (statusType) {
 		case CertificateStatusType.ocsp:
@@ -67,7 +67,7 @@ public partial class CertificateStatusRequest {
 	 * @throws IOException
 	 */
 	public static CertificateStatusRequest Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short status_type = TlsUtilities.ReadUint8(input_);
 		object request;
 		switch (status_type) {

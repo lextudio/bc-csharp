@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * FAEST AES constraint orchestration: encryption-round constraint accumulation

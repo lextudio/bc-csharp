@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class SymmetricKeyUtilities : ISymmetricKeyAlgorithmTags {
 	public static int GetKeyLengthInBits(global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag algorithm) {

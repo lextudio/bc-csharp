@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * RFC 5246 7.4.1.4.1
@@ -167,7 +167,7 @@ public partial class SignatureAndHashAlgorithm {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(Hash, output_);
 		TlsUtilities.WriteUint8(Signature, output_);
 	}
@@ -180,7 +180,7 @@ public partial class SignatureAndHashAlgorithm {
 	 * @throws IOException
 	 */
 	public static SignatureAndHashAlgorithm Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short hash = TlsUtilities.ReadUint8(input_);
 		short signature = TlsUtilities.ReadUint8(input_);
 		return GetInstance(hash, signature);

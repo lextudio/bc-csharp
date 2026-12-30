@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IRawAgreement = Org.BouncyCastle.Crypto.IRawAgreement;
 using XdhuPrivateParameters = Org.BouncyCastle.Crypto.Parameters.XdhuPrivateParameters;

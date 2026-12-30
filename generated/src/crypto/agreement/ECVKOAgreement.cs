@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
@@ -34,7 +34,7 @@ public partial class ECVkoAgreement {
 		if (kParam is ParametersWithRandom) {
 			kParam = ((ParametersWithRandom)kParam).Parameters;
 		}
-		this.key = Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(kParam);
+		this.key = Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(kParam);
 		this.ukm = new BigInteger(1, Arrays.Reverse(p.GetUkm()));
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECVKO", this.key));
 	}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Paddings;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextException;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.IO;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 /*
@@ -16,7 +16,7 @@ public sealed partial class Streams {
 	 * @throws IOException in case of underlying IOException.
 	 */
 	public static void Drain(System.IO.Stream inStr) {
-		InputStream inStr_ = Sharpen.InputStream.From(inStr);
+		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		byte[] bs = new byte[BUFFER_SIZE];
 		while (inStr_.ReadInto(bs, 0, bs.Length) >= 0) {
 		}
@@ -30,8 +30,8 @@ public sealed partial class Streams {
 	 * @throws IOException in case of underlying IOException.
 	 */
 	public static void PipeAll(System.IO.Stream inStr, System.IO.Stream outStr) {
-		InputStream inStr_ = Sharpen.InputStream.From(inStr);
-		OutputStream outStr_ = Sharpen.OutputStream.From(outStr);
+		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
+		OutputStream outStr_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStr);
 		PipeAll(inStr_, outStr_, BUFFER_SIZE);
 	}
 
@@ -44,8 +44,8 @@ public sealed partial class Streams {
 	 * @throws IOException in case of underlying IOException.
 	 */
 	public static void PipeAll(System.IO.Stream inStr, System.IO.Stream outStr, int bufferSize) {
-		InputStream inStr_ = Sharpen.InputStream.From(inStr);
-		OutputStream outStr_ = Sharpen.OutputStream.From(outStr);
+		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
+		OutputStream outStr_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStr);
 		byte[] bs = new byte[bufferSize];
 		int numRead;
 		while ((numRead = inStr_.ReadInto(bs, 0, bs.Length)) >= 0) {
@@ -62,8 +62,8 @@ public sealed partial class Streams {
 	 * @throws IOException in case of underlying IOException, or if limit is reached on inStr still has data in it.
 	 */
 	public static long PipeAllLimited(System.IO.Stream inStr, long limit, System.IO.Stream outStr) {
-		InputStream inStr_ = Sharpen.InputStream.From(inStr);
-		OutputStream outStr_ = Sharpen.OutputStream.From(outStr);
+		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
+		OutputStream outStr_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStr);
 		long total = 0;
 		byte[] bs = new byte[BUFFER_SIZE];
 		int numRead;
@@ -85,7 +85,7 @@ public sealed partial class Streams {
 	 * @throws IOException in case of underlying IOException.
 	 */
 	public static byte[] ReadAll(System.IO.Stream inStr) {
-		InputStream inStr_ = Sharpen.InputStream.From(inStr);
+		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
 		PipeAll(inStr_, buf);
 		return buf.ToByteArray();
@@ -101,7 +101,7 @@ public sealed partial class Streams {
 	 * @throws IOException in case of underlying IOException, or if limit is reached on inStr still has data in it.
 	 */
 	public static byte[] ReadAllLimited(System.IO.Stream inStr, int limit) {
-		InputStream inStr_ = Sharpen.InputStream.From(inStr);
+		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
 		PipeAllLimited(inStr_, limit, buf);
 		return buf.ToByteArray();
@@ -116,7 +116,7 @@ public sealed partial class Streams {
 	 * @throws IOException in case of underlying IOException.
 	 */
 	public static int ReadFully(System.IO.Stream inStr, byte[] buf) {
-		InputStream inStr_ = Sharpen.InputStream.From(inStr);
+		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		return ReadFully(inStr_, buf, 0, buf.Length);
 	}
 
@@ -131,7 +131,7 @@ public sealed partial class Streams {
 	 * @throws IOException in case of underlying IOException.
 	 */
 	public static int ReadFully(System.IO.Stream inStr, byte[] buf, int off, int len) {
-		InputStream inStr_ = Sharpen.InputStream.From(inStr);
+		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		int totalRead = 0;
 		while (totalRead < len) {
 			int numRead = inStr_.ReadInto(buf, off + totalRead, len - totalRead);

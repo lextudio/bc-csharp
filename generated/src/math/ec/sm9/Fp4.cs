@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Sm9;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 /*

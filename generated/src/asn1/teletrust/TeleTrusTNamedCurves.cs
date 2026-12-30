@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.TeleTrust;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
@@ -372,7 +372,7 @@ public partial class TeleTrusTNamedCurves {
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
 			// we need to use names so we get the mixed case names.
-			return Sharpen.NetCollections.ToList<System.String>(names.Elements());
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(names.Elements());
 		}
 	}
 

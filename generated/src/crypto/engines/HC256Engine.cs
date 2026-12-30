@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using DefaultServiceProperties = Org.BouncyCastle.Crypto.Constraints.DefaultServiceProperties;
@@ -154,7 +154,7 @@ public partial class HC256Engine : IStreamCipher {
 		return ret;
 	}
 
-	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
 		if (!initialised) {
 			throw new System.InvalidOperationException(AlgorithmName + " not initialised");
 		}
@@ -172,7 +172,6 @@ public partial class HC256Engine : IStreamCipher {
 		for (int i = 0; i < len; i++) {
 			@out[outOff + i] = (byte)((sbyte)@in[inOff + i] ^ (sbyte)GetByte());
 		}
-		return len;
 	}
 
 	public virtual void Reset() {

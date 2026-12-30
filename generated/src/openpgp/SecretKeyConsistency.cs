@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -64,7 +64,7 @@ internal partial class SecretKeyConsistency {
 		try {
 			consistent = IsConsistent(pubPk, secKey);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			// a malformed public key (an unknown curve, an invalid point) cannot match either
 			consistent = false;
 		}

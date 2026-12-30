@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Generators;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;

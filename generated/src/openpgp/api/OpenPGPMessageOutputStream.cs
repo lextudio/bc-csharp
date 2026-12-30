@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
 using PacketFormat = Org.BouncyCastle.Bcpg.PacketFormat;
 using PgpException = Org.BouncyCastle.Bcpg.OpenPgp.PgpException;
@@ -348,7 +348,7 @@ public partial class OpenPgpMessageOutputStream : OutputStream {
 					sig = gen.Generate();
 				}
 				catch (PgpException e) {
-					throw new Sharpen.RuntimeException(Throwables.TextOf(e), e);
+					throw new Org.BouncyCastle.Sharpen.RuntimeException(Throwables.TextOf(e), e);
 				}
 				sig.Encode(@out);
 			}

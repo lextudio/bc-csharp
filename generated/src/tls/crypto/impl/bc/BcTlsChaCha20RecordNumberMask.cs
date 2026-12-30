@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using ChaCha7539Engine = Org.BouncyCastle.Crypto.Engines.ChaCha7539Engine;
 using ITlsRecordNumberMask = Org.BouncyCastle.Tls.Crypto.Impl.ITlsRecordNumberMask;
@@ -37,7 +37,7 @@ public partial class BcTlsChaCha20RecordNumberMask : ITlsRecordNumberMask {
 			cipher.Skip(counter * 64L);
 			cipher.ProcessBytes(ZEROES, 0, 16, mask, maskOff);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
 	}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using SecretKeyPacket = Org.BouncyCastle.Bcpg.SecretKeyPacket;
 
 public partial class ExtendedPgpSecretKey : PgpSecretKey {

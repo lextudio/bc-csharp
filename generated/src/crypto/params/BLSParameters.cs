@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Family identifier for BLS signature schemes — currently the BLS12-381

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Falcon;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class FprEngine {
 	// Declared ahead of the static initialiser below: JLS2 (JDK 1.3 javac) forbids the

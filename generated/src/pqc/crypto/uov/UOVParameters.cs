@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Uov;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Parameter set for the Unbalanced Oil and Vinegar (UOV) signature scheme.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Generators;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;

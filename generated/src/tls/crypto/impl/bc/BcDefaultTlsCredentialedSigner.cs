@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using DefaultTlsCredentialedSigner = Org.BouncyCastle.Tls.DefaultTlsCredentialedSigner;
 using DsaPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.DsaPrivateKeyParameters;

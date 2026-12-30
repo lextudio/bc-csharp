@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Legacy.Hawk;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using Longs = Org.BouncyCastle.Utilities.Longs;

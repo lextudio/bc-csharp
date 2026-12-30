@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.Attr;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IUserAttributeSubpacketTags = Org.BouncyCastle.Bcpg.IUserAttributeSubpacketTags;
 using UserAttributeSubpacket = Org.BouncyCastle.Bcpg.UserAttributeSubpacket;
 
@@ -56,7 +56,7 @@ public partial class ImageAttribute : UserAttributeSubpacket {
 			bOut.Write(imageData);
 		}
 		catch (System.IO.IOException e) {
-			throw new Sharpen.RuntimeException("unable to encode to byte array!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("unable to encode to byte array!");
 		}
 		return bOut.ToByteArray();
 	}

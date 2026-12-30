@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Io;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 
 public partial class DigestInputStream : FilterInputStream {

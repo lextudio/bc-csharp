@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
@@ -133,7 +133,7 @@ public partial class Zuc128CoreEngine : IStreamCipher, IMemoable {
 	 * @param outOff the starting offset in the output buffer
 	 * @return the number of bytes returned in the output buffer
 	 */
-	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
 		/* Check for errors */
 		if (theResetState == null) {
 			throw new System.InvalidOperationException(AlgorithmName + " not initialised");
@@ -153,7 +153,6 @@ public partial class Zuc128CoreEngine : IStreamCipher, IMemoable {
 		for (int i = 0; i < len; i++) {
 			@out[i + outOff] = ReturnByte(@in[i + inOff]);
 		}
-		return len;
 	}
 
 	/*

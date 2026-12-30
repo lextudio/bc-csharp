@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
@@ -133,7 +133,7 @@ public partial class RsaDigestSigner : ISigner {
 			sig = rsaEngine.ProcessBlock(signature, 0, signature.Length);
 			expected = DerEncode(hash);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			return false;
 		}
 		if (sig.Length == expected.Length) {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.Xmss;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using XmssParameters = Org.BouncyCastle.Crypto.Parameters.XmssParameters;
 
@@ -58,7 +58,7 @@ internal partial class XmssReducedSignature {
 				wotsPlusSignature = tmpSignature;
 			}
 			else {
-				wotsPlusSignature = global::Sharpen.Arrays.New<byte>(len, n);
+				wotsPlusSignature = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(len, n);
 			}
 			List<XmssNode> tmpAuthPath = builder.authPath;
 			if (tmpAuthPath != null) {

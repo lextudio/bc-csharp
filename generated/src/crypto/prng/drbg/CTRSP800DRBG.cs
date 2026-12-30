@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Prng.Drbg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;

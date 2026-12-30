@@ -1,18 +1,18 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Stream that produces output based on the default encoding for the passed in objects.
  */
 public partial class Asn1OutputStream {
 	public static Asn1OutputStream Create(System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return new Asn1OutputStream(out_);
 	}
 
 	public static Asn1OutputStream Create(System.IO.Stream @out, string encoding) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		if (encoding.Equals(IAsn1Encoding.DER)) {
 			return new DerOutputStream(out_);
 		}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Ocsp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Null = Org.BouncyCastle.Asn1.Asn1Null;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Generators;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IDerivationFunction = Org.BouncyCastle.Crypto.IDerivationFunction;
 using IDerivationParameters = Org.BouncyCastle.Crypto.IDerivationParameters;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;

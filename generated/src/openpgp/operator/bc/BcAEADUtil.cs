@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using AeadParameters = Org.BouncyCastle.Crypto.Parameters.AeadParameters;
 using AeadUtilities = Org.BouncyCastle.Bcpg.AeadUtilities;

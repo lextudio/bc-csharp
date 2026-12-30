@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X9;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;

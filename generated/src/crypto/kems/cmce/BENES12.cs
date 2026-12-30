@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems.Cmce;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * @deprecated Now believed unsafe to use - will be removed in a future release.

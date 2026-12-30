@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadParameters = Org.BouncyCastle.Crypto.Parameters.AeadParameters;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
@@ -110,7 +110,7 @@ public partial class CipherFactory {
 				else if (encAlg.Equals(PkcsObjectIdentifiers.RC2Cbc)) {
 					RC2CbcParameter rc2CBCParameter = RC2CbcParameter.GetInstance(sParams);
 					RC2Parameters rc2Parameters = new RC2Parameters(((KeyParameter)encKey).GetKey(), GetRC2EffectiveKeyBits(rc2CBCParameter));
-					cipher.Init(forEncryption, new ParametersWithIV(rc2Parameters, Sharpen.NetTypes.ToBytes(rc2CBCParameter.IV)));
+					cipher.Init(forEncryption, new ParametersWithIV(rc2Parameters, Org.BouncyCastle.Sharpen.NetTypes.ToBytes(rc2CBCParameter.IV)));
 				}
 				else {
 					throw new System.ArgumentException("cannot match parameters");

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DHParameters = Org.BouncyCastle.Crypto.Parameters.DHParameters;
 using DHValidationParameters = Org.BouncyCastle.Crypto.Parameters.DHValidationParameters;

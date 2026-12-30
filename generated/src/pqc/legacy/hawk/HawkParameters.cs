@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Legacy.Hawk;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Parameter set for the Hawk PQC signature scheme. The three NIST submission

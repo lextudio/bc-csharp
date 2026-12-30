@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
 using TlsCertificateRole = Org.BouncyCastle.Tls.Crypto.TlsCertificateRole;
 using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
@@ -57,7 +57,7 @@ public partial class TlsECDHKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void GenerateClientKeyExchange(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		// In this case, the Client Key Exchange message will be sent, but will be empty.
 	}
 
@@ -66,7 +66,7 @@ public partial class TlsECDHKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessClientKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		// For ecdsa_fixed_ecdh and rsa_fixed_ecdh, the key arrived in the client certificate
 	}
 

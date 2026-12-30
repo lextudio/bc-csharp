@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * RFC 9147 4. The DTLS 1.3 unified header for DTLSCiphertext records.

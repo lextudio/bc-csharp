@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
@@ -376,7 +376,7 @@ public partial class C509Certificate {
 		try {
 			return ConvertFromX509(x509Certificate, options);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			// lazily decoded components of a malformed certificate surface unchecked
 			// exceptions from their accessors; the conversion boundary reports them all
 			// as conversion failures
@@ -443,7 +443,7 @@ public partial class C509Certificate {
 		try {
 			return X509CertificateStructure.GetInstance(Asn1Sequence.GetInstance(derEncoding));
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw Exceptions.IoException("malformed X.509 certificate", e);
 		}
 	}

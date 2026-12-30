@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Secret key of the SLH-DSA signature algorithms {@link PublicKeyAlgorithmTags#SLHDSA_SHAKE_128s},

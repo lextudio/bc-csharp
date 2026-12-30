@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Macs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CbcBlockCipher = Org.BouncyCastle.Crypto.Modes.CbcBlockCipher;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;

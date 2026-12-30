@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Threshold;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 
 public partial interface ISecretShare : IEncodable {

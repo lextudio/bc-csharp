@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
@@ -83,7 +83,7 @@ public sealed partial class Tls13NullCipher : TlsCipher {
 			writeHMAC.CalculateMac(output, outputPos + innerPlaintextLength);
 			outputPos += innerPlaintextLength + macLength;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
 		if (outputPos != output.Length) {
@@ -112,7 +112,7 @@ public sealed partial class Tls13NullCipher : TlsCipher {
 				throw new TlsFatalAlert(AlertDescription.bad_record_mac);
 			}
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.bad_record_mac, e);
 		}
 		short contentType = recordType;

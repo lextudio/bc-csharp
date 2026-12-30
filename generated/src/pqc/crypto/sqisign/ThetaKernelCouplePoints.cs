@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@code theta_kernel_couple_points_t}: the generators T1 and T2 of the kernel of a chain of (2, 2)-isogenies from

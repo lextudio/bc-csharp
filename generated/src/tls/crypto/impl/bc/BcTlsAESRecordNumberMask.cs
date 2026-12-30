@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using ITlsRecordNumberMask = Org.BouncyCastle.Tls.Crypto.Impl.ITlsRecordNumberMask;
@@ -21,7 +21,7 @@ public partial class BcTlsAesRecordNumberMask : ITlsRecordNumberMask {
 		try {
 			cipher.Init(true, new KeyParameter(key, keyOff, keyLen));
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
 	}
@@ -30,7 +30,7 @@ public partial class BcTlsAesRecordNumberMask : ITlsRecordNumberMask {
 		try {
 			cipher.ProcessBlock(ciphertext, ciphertextOff, mask, maskOff);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
 	}

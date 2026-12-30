@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
 using TlsNonceGenerator = Org.BouncyCastle.Tls.Crypto.TlsNonceGenerator;
 

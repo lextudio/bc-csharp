@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ArmoredInputStream = Org.BouncyCastle.Bcpg.ArmoredInputStream;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
@@ -277,7 +277,7 @@ public partial class PgpUtil : IHashAlgorithmTags {
 			i1 = DerInteger.GetInstance(s.GetObjectAt(0));
 			i2 = DerInteger.GetInstance(s.GetObjectAt(1));
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new PgpException("exception decoding signature", e);
 		}
 		return new MPInteger[] { new MPInteger(i1.Value), new MPInteger(i2.Value) };
@@ -360,7 +360,7 @@ public partial class PgpUtil : IHashAlgorithmTags {
 	 */
 	public static void WriteFileToLiteralData(OutputStream @out, char fileType, File file, byte[] buffer) {
 		PgpLiteralDataGenerator lData = new PgpLiteralDataGenerator();
-		OutputStream pOut = Sharpen.OutputStream.From(lData.Open(@out, fileType, file.GetName(), Sharpen.NetTypes.ToDateTime(new Date(file.LastModified())), buffer));
+		OutputStream pOut = Org.BouncyCastle.Sharpen.OutputStream.From(lData.Open(@out, fileType, file.GetName(), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(file.LastModified())), buffer));
 		PipeFileContents(file, pOut, buffer.Length);
 	}
 

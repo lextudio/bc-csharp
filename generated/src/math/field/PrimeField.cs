@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.Field;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
 internal partial class PrimeField : IFiniteField {

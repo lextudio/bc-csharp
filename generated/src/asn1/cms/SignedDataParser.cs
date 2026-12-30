@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1SequenceParser = Org.BouncyCastle.Asn1.Asn1SequenceParser;
 using Asn1Set = Org.BouncyCastle.Asn1.Asn1Set;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Mayo;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Gf16 = Org.BouncyCastle.Math.Raw.Gf16;
 

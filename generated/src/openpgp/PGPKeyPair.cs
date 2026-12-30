@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using KeyIdentifier = Org.BouncyCastle.Bcpg.KeyIdentifier;
 using PublicSubkeyPacket = Org.BouncyCastle.Bcpg.PublicSubkeyPacket;
 
@@ -74,7 +74,7 @@ public partial class PgpKeyPair {
 			// is already subkey
 		}
 		// form subkey packet
-		PublicSubkeyPacket pubSubPkt = new PublicSubkeyPacket(pub.Version, ((int)pub.Algorithm), Sharpen.NetTypes.ToDate(pub.CreationTime), pub.PublicKeyPacket.Key);
+		PublicSubkeyPacket pubSubPkt = new PublicSubkeyPacket(pub.Version, ((int)pub.Algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(pub.CreationTime), pub.PublicKeyPacket.Key);
 		PgpPrivateKey privateKey = null;
 		if (priv != null) {
 			// reconstruct private key using public subkey packet

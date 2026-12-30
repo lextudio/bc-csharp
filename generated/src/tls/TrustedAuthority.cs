@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
@@ -54,7 +54,7 @@ public partial class TrustedAuthority {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(identifierType, output_);
 		switch (identifierType) {
 		case global::Org.BouncyCastle.Tls.IdentifierType.cert_sha1_hash:
@@ -89,7 +89,7 @@ public partial class TrustedAuthority {
 	 * @throws IOException
 	 */
 	public static TrustedAuthority Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short identifier_type = TlsUtilities.ReadUint8(input_);
 		object identifier;
 		switch (identifier_type) {

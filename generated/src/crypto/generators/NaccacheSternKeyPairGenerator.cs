@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Generators;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -218,7 +218,7 @@ public partial class NaccacheSternKeyPairGenerator : IAsymmetricCipherKeyPairGen
 			JavaSystem.@out.Println("g:.......... " + g);
 			JavaSystem.@out.Println();
 		}
-		return new AsymmetricCipherKeyPair(new NaccacheSternKeyParameters(false, g, n, sigma.BitLength()), new NaccacheSternPrivateKeyParameters(g, n, sigma.BitLength(), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Math.BigInteger>(smallPrimes), phi_n));
+		return new AsymmetricCipherKeyPair(new NaccacheSternKeyParameters(false, g, n, sigma.BitLength()), new NaccacheSternPrivateKeyParameters(g, n, sigma.BitLength(), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Math.BigInteger>(smallPrimes), phi_n));
 	}
 
 	private static BigInteger GeneratePrime(int bitLength, int certainty, SecureRandom rand) {

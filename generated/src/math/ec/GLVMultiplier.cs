@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Multiplier;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;

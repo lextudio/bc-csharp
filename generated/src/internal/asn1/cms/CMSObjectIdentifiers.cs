@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Internal.Asn1.Cms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
 using X509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.X509ObjectIdentifiers;

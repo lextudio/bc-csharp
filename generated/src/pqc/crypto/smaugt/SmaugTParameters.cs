@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Smaugt;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IKemParameters = Org.BouncyCastle.Pqc.Crypto.IKemParameters;
 
 /*

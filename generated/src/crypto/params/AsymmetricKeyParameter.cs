@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class AsymmetricKeyParameter : ICipherParameters {
 	internal bool privateKey;

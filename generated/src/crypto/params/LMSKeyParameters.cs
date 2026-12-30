@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;

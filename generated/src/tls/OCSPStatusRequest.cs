@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Extensions = Org.BouncyCastle.Asn1.X509.Extensions;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
@@ -24,7 +24,7 @@ public partial class OcspStatusRequest {
 	 *            OCSP request extensions. A null value means that there are no extensions.
 	 */
 	public OcspStatusRequest(System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.Ocsp.ResponderID> responderIDList, global::Org.BouncyCastle.Asn1.X509.X509Extensions requestExtensions) {
-		Vector<object> responderIDList_ = Sharpen.NetCollections.From(responderIDList, (Vector<object>)null);
+		Vector<object> responderIDList_ = Org.BouncyCastle.Sharpen.NetCollections.From(responderIDList, (Vector<object>)null);
 		Extensions requestExtensions_ = Extensions.GetInstance(requestExtensions);
 		this.responderIDList = responderIDList_;
 		this.requestExtensions = requestExtensions_;
@@ -35,7 +35,7 @@ public partial class OcspStatusRequest {
 	 */
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.Ocsp.ResponderID> ResponderIDList {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.ResponderID>(responderIDList);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.ResponderID>(responderIDList);
 		}
 	}
 
@@ -56,7 +56,7 @@ public partial class OcspStatusRequest {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (responderIDList == null || responderIDList.IsEmpty()) {
 			TlsUtilities.WriteUint16(0, output_);
 		}
@@ -91,7 +91,7 @@ public partial class OcspStatusRequest {
 	 * @throws IOException
 	 */
 	public static OcspStatusRequest Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		Vector<object> responderIDList = new Vector<object>();
 		{
 			byte[] data = TlsUtilities.ReadOpaque16(input_);
@@ -116,6 +116,6 @@ public partial class OcspStatusRequest {
 				requestExtensions = extensions;
 			}
 		}
-		return new OcspStatusRequest(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.ResponderID>(responderIDList), global::Org.BouncyCastle.Asn1.X509.X509Extensions.GetInstance(requestExtensions));
+		return new OcspStatusRequest(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.ResponderID>(responderIDList), global::Org.BouncyCastle.Asn1.X509.X509Extensions.GetInstance(requestExtensions));
 	}
 }

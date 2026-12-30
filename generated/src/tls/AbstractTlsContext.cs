@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using Times = Org.BouncyCastle.Utilities.Times;
@@ -276,7 +276,7 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		}
 		catch (System.IO.IOException e) {
 			// Should never happen
-			throw new Sharpen.RuntimeException(Throwables.TextOf(e), e);
+			throw new Org.BouncyCastle.Sharpen.RuntimeException(Throwables.TextOf(e), e);
 		}
 	}
 

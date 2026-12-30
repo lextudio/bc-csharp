@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using Asn1OctetStringParser = Org.BouncyCastle.Asn1.Asn1OctetStringParser;
 using Asn1ParsingException = Org.BouncyCastle.Asn1.Asn1ParsingException;

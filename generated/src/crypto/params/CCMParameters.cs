@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * @deprecated use AEADParameters

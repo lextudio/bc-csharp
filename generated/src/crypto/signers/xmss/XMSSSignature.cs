@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.Xmss;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 

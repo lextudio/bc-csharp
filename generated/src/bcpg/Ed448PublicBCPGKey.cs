@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Public key of type {@link PublicKeyAlgorithmTags#Ed448}.
@@ -14,7 +14,7 @@ using Sharpen;
  */
 public partial class Ed448PublicBcpgKey : OctetArrayBcpgKey {
 	// 57 octets of the native public key
-	public const int Length = 57;
+	public static readonly int Length = 57;
 
 	public Ed448PublicBcpgKey(BcpgInputStream @in) : base(Length, @in) {
 	}

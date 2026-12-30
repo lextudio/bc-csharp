@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.Raw;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class Gf16 {
 	// SWAR per-nibble masks for the bitsliced GF(16) multiply-by-x step.

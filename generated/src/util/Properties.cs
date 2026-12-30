@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
 /*
@@ -118,7 +118,7 @@ public partial class Properties {
 	 * OCSP check the same way an unreachable responder does, so a caller with CRLs configured
 	 * falls back to those.
 	 */
-	public const string OcspMaxResponseSize = "Org.BouncyCastle.Ocsp.MaxResponseSize";
+	public static readonly string OcspMaxResponseSize = "Org.BouncyCastle.Ocsp.MaxResponseSize";
 
 	/*
 	 * The oldest, in seconds before the validation date, an OCSP response stating no nextUpdate
@@ -156,7 +156,7 @@ public partial class Properties {
 	 * RFC 9580 sec. 4.2.1.4 forbids. Off by default, so that messages written by earlier versions of BC with a
 	 * partial-body buffer shorter than 512 bytes (which BCPGOutputStream no longer produces) can still be read.
 	 */
-	public const string OpenPgpStrictPartialBodyLength = "Org.BouncyCastle.OpenPgp.StrictPartialBodyLength";
+	public static readonly string OpenPgpStrictPartialBodyLength = "Org.BouncyCastle.OpenPgp.StrictPartialBodyLength";
 
 	/*
 	 * If set to "true" (the default), verifying an OpenPGP text signature (type 0x01) over data
@@ -361,7 +361,7 @@ public partial class Properties {
 	 * 'k', 'm' or 'g' multiplier (e.g. "16m"); when unset the limit falls back to the available heap
 	 * size. Can also be set per stream via the ASN1InputStream(InputStream, int) constructor.
 	 */
-	public const string Asn1MaxLimit = "Org.BouncyCastle.Asn1.MaxLimit";
+	public static readonly string Asn1MaxLimit = "Org.BouncyCastle.Asn1.MaxLimit";
 
 	/*
 	 * Upper bound (in bits) on the prime modulus p accepted when validating an imported
@@ -372,7 +372,7 @@ public partial class Properties {
 	 * any standardised DH group. The same bound applies to the modulus p of an ElGamal public key,
 	 * whose operations cost the same. Read via {@link #asInteger(String, int)}.
 	 */
-	public const string DHMaxSize = "Org.BouncyCastle.DH.MaxSize";
+	public static readonly string DHMaxSize = "Org.BouncyCastle.DH.MaxSize";
 
 	/*
 	 * When set to "true", DH and ElGamal key pair generation accepts a private value length l below twice the
@@ -381,7 +381,7 @@ public partial class Properties {
 	 * from someone else, such as a recipient's public key, and a short l makes the generated private value easy to
 	 * recover. Default false; keys that carry a short l can always be read and used.
 	 */
-	public const string DHAllowShortPrivateValue = "Org.BouncyCastle.DH.AllowShortPrivateValue";
+	public static readonly string DHAllowShortPrivateValue = "Org.BouncyCastle.DH.AllowShortPrivateValue";
 
 	/*
 	 * Upper bound (in bits) on the prime modulus p accepted when validating an imported DSA
@@ -389,7 +389,7 @@ public partial class Properties {
 	 * cost grows super-linearly in the size of p, so an unbounded p from a crafted encoding is an
 	 * import-time CPU-exhaustion vector. Default 16384. Read via {@link #asInteger(String, int)}.
 	 */
-	public const string DsaMaxSize = "Org.BouncyCastle.Dsa.MaxSize";
+	public static readonly string DsaMaxSize = "Org.BouncyCastle.Dsa.MaxSize";
 
 	/*
 	 * Upper bound on the PBKDF2 iteration count honoured when deriving the integrity-MAC key of a
@@ -466,7 +466,7 @@ public partial class Properties {
 	 * critical keys, so generous enough for deliberately strong settings. Read via
 	 * {@link #asInteger(String, int)}.
 	 */
-	public const string PbeMaxIterationCount = "Org.BouncyCastle.Pbe.MaxIterationCount";
+	public static readonly string PbeMaxIterationCount = "Org.BouncyCastle.Pbe.MaxIterationCount";
 
 	/*
 	 * When set to "true", a password-only PBKDF2 key from a SecretKeyFactory used with a Cipher and a
@@ -482,7 +482,7 @@ public partial class Properties {
 	 * scrypt cost travels in the unauthenticated container, so an unbounded cost is a
 	 * memory-exhaustion vector. Default 1073741824 (1 GiB). Read via {@link #asInteger(String, int)}.
 	 */
-	public const string PbeMaxScryptMemory = "Org.BouncyCastle.Pbe.MaxScryptMemory";
+	public static readonly string PbeMaxScryptMemory = "Org.BouncyCastle.Pbe.MaxScryptMemory";
 
 	/*
 	 * Upper bound on the RFC 4211 PKMAC / CMP password-based-MAC iteration count honoured when no
@@ -492,7 +492,7 @@ public partial class Properties {
 	 * CPU-exhaustion vector. Default 10,000,000, generous enough for any legitimate setting. Read
 	 * via {@link #asInteger(String, int)}.
 	 */
-	public const string PKMacMaxIterationCount = "Org.BouncyCastle.PKMac.MaxIterationCount";
+	public static readonly string PKMacMaxIterationCount = "Org.BouncyCastle.PKMac.MaxIterationCount";
 
 	/*
 	 * Upper bound on the total number of valid-policy-tree nodes retained (across all depth
@@ -505,7 +505,7 @@ public partial class Properties {
 	 * legitimate policy tree (a real chain produces a handful of nodes) and is configurable for
 	 * unusual deployments. Read via {@link #asInteger(String, int)}.
 	 */
-	public const string X509MaxPolicyNodes = "Org.BouncyCastle.X509.MaxPolicyNodes";
+	public static readonly string X509MaxPolicyNodes = "Org.BouncyCastle.X509.MaxPolicyNodes";
 
 	/*
 	 * Upper bound on the total number of nodes the PKIX certification-path builder visits while
@@ -520,7 +520,7 @@ public partial class Properties {
 	 * any legitimate build (a real build returns on the first path that chains to an anchor) and is
 	 * configurable for unusual cross-certified meshes. Read via {@link #asInteger(String, int)}.
 	 */
-	public const string X509MaxCertPathBuildNodes = "Org.BouncyCastle.X509.MaxCertPathBuildNodes";
+	public static readonly string X509MaxCertPathBuildNodes = "Org.BouncyCastle.X509.MaxCertPathBuildNodes";
 
 	/*
 	 * Opt in to the relaxed directoryName name-constraint matching required by GSMA SGP.22 v2.5
@@ -532,7 +532,7 @@ public partial class Properties {
 	 * enabled explicitly; BC's default validation remains RFC 5280 strict. See github #2327.
 	 * Read via {@link #isOverrideSet(String)}.
 	 */
-	public const string X509Sgp22NameConstraints = "Org.BouncyCastle.X509.Sgp22NameConstraints";
+	public static readonly string X509Sgp22NameConstraints = "Org.BouncyCastle.X509.Sgp22NameConstraints";
 
 	/*
 	 * Fall back to the legacy lenient parsing of rfc822Name values in X.509 name-constraint checks. By
@@ -546,7 +546,7 @@ public partial class Properties {
 	 * instead. Strict is the default; set this only to restore the old behaviour. This is a safety valve,
 	 * not a recommended mode. Read via {@link #isOverrideSet(String)}.
 	 */
-	public const string X509AllowLenientRfc822Name = "Org.BouncyCastle.X509.AllowLenientRfc822Name";
+	public static readonly string X509AllowLenientRfc822Name = "Org.BouncyCastle.X509.AllowLenientRfc822Name";
 
 	/*
 	 * If set to "true", the certificate parser (TBSCertificate and everything built on it, such as
@@ -559,7 +559,7 @@ public partial class Properties {
 	 * X509CertificateReviewer reports the empty issuer whether or not the property is set. Read via
 	 * {@link #isOverrideSet(String)}.
 	 */
-	public const string X509AllowEmptyIssuerCert = "Org.BouncyCastle.X509.AllowEmptyIssuerCert";
+	public static readonly string X509AllowEmptyIssuerCert = "Org.BouncyCastle.X509.AllowEmptyIssuerCert";
 
 	/*
 	 * Opt in to short AEAD authentication tags for AES-GCM parameters. RFC 5084 constrains the
@@ -638,7 +638,7 @@ public partial class Properties {
 	 * RFC 5753 form (and, for the SHA-1 KDF schemes, the RFC 3278 form that preceded it). Read via
 	 * {@link #isOverrideSet(String, boolean)}.
 	 */
-	public const string CmsAllowLegacyKeyAgreeKdf = "Org.BouncyCastle.Cms.AllowLegacyKeyAgreeKdf";
+	public static readonly string CmsAllowLegacyKeyAgreeKdf = "Org.BouncyCastle.Cms.AllowLegacyKeyAgreeKdf";
 
 	/*
 	 * The largest number of distinct digest algorithms BC will compute over the content of one
@@ -672,7 +672,7 @@ public partial class Properties {
 	 * read from untrusted data finite. A value below the parameter set's n is ignored, since SEED may not be
 	 * shorter than that.
 	 */
-	public const string LmsMaxSeedLength = "Org.BouncyCastle.Lms.MaxSeedLength";
+	public static readonly string LmsMaxSeedLength = "Org.BouncyCastle.Lms.MaxSeedLength";
 
 	/*
 	 * Whether XMSS and XMSS^MT signatures under the SP 800-208 n = 24 parameter sets (SHA-256/192 and
@@ -701,14 +701,14 @@ public partial class Properties {
 	 * two differ by more than the accuracy plus a one minute allowance; set to "true" to have validation
 	 * pass regardless. Read via {@link #isOverrideSet(String)}.
 	 */
-	public const string TspAllowInconsistentSigningTime = "Org.BouncyCastle.Tsp.AllowInconsistentSigningTime";
+	public static readonly string TspAllowInconsistentSigningTime = "Org.BouncyCastle.Tsp.AllowInconsistentSigningTime";
 
 	/*
 	 * The hash algorithms {@code TimeStampToken.validate(SignerInformationVerifier)} accepts for a token's message
 	 * imprint, as a comma separated list of digest names or dotted OIDs (for example "SHA-256,SHA-384,SHA-512").
 	 * If not set, {@code TSPAlgorithms.ALLOWED} is used. Read via {@link #asKeySet(String)}.
 	 */
-	public const string TspAllowedImprintAlgorithms = "Org.BouncyCastle.Tsp.AllowedImprintAlgorithms";
+	public static readonly string TspAllowedImprintAlgorithms = "Org.BouncyCastle.Tsp.AllowedImprintAlgorithms";
 
 	/*
 	 * Selects the crypto services constraint {@code CryptoServicesRegistrar} installs at start-up when
@@ -884,7 +884,7 @@ public partial class Properties {
 				set.Add(Strings.ToLowerCase(sTok.NextToken()).TrimAscii());
 			}
 		}
-		return Sharpen.Collections.UnmodifiableSet(set);
+		return Org.BouncyCastle.Sharpen.Collections.UnmodifiableSet(set);
 	}
 
 	/*

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.Raw;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class Interleave {
 	private const long M32 = 0x55555555L;

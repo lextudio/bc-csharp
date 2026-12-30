@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Hash2curve.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Bls12_381G1 = Org.BouncyCastle.Crypto.Bls.Bls12_381G1;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using IPreCompCallback = Org.BouncyCastle.Math.EC.Multiplier.IPreCompCallback;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * RFC 6066 3. Server Name Indication
@@ -53,7 +53,7 @@ public sealed partial class ServerName {
 	 * @throws IOException
 	 */
 	public void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(nameType, output_);
 		TlsUtilities.WriteOpaque16(nameData, output_);
 	}
@@ -67,7 +67,7 @@ public sealed partial class ServerName {
 	 * @throws IOException
 	 */
 	public static ServerName Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short name_type = TlsUtilities.ReadUint8(input_);
 		byte[] nameData = TlsUtilities.ReadOpaque16(input_, 1);
 		return new ServerName(name_type, nameData);

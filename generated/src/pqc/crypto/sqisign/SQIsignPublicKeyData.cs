@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@code public_key_t}: the public curve E_pk, as (A : 1) once decoded, and the hint of its canonical basis of the

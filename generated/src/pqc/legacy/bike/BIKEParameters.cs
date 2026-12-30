@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Bike;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IKemParameters = Org.BouncyCastle.Pqc.Crypto.IKemParameters;
 
 public partial class BikeParameters : IKemParameters {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -31,7 +31,7 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
  * SM2 public key encryption engine - based on https://tools.ietf.org/html/draft-shen-sm2-ecdsa-02.
  */
 public partial class SM2Engine {
-	public partial class Mode : Sharpen.Enum {
+	public partial class Mode : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly Mode C1C2C3 = (Mode)new Mode().Init("C1C2C3", 0);
 
 		public static readonly Mode C1C3C2 = (Mode)new Mode().Init("C1C3C2", 1);
@@ -43,7 +43,7 @@ public partial class SM2Engine {
 		}
 
 		public static Mode ValueOf(string name) {
-			return (Mode)Sharpen.Enum.ValueOf(typeof(Mode), name);
+			return (Mode)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(Mode), name);
 		}
 	}
 

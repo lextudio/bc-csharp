@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Smaugt;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Sha3Digest = Org.BouncyCastle.Crypto.Digests.Sha3Digest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;

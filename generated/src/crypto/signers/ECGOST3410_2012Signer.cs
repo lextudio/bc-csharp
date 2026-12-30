@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * GOST R 34.10-2012 Signature Algorithm

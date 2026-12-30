@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bds = Org.BouncyCastle.Crypto.Signers.Xmss.Bds;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;

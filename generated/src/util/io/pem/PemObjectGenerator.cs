@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.IO.Pem;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Base interface for generators of PEM objects.

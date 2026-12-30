@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
@@ -11,7 +11,7 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
 public abstract partial class SerpentEngineBase : IBlockCipher {
-	protected const int BlockSize = 16;
+	protected static readonly int BlockSize = 16;
 
 	internal const int ROUNDS = 32;
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.SphincsPlus;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class IndexedDigest {
 	internal readonly long idx_tree;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Frodo;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal abstract partial class Noise {
 	internal static void Sample(short[] cdf, ushort[] r, int rOff, short[] s) {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Aimer;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;

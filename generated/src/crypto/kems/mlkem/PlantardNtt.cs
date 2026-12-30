@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems.MLKem;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The twiddles and scaling constants of the ML-KEM NTT and inverse NTT with Plantard multiplication

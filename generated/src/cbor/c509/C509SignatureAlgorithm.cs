@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerNull = Org.BouncyCastle.Asn1.DerNull;

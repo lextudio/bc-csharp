@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.Xmss;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The XMSS parameter sets, keyed by the parameters that pick one: RFC 8391 sec. 5.3 and NIST

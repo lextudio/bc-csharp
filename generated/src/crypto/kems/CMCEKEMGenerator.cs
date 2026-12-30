@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using CmceEngine = Org.BouncyCastle.Crypto.Kems.Cmce.CmceEngine;
 using CmcePublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.CmcePublicKeyParameters;

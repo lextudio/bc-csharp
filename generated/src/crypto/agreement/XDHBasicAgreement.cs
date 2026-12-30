@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using IBasicAgreement = Org.BouncyCastle.Crypto.IBasicAgreement;

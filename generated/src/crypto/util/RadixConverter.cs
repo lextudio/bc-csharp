@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 

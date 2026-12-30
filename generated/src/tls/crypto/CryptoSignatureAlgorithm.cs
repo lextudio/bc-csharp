@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class CryptoSignatureAlgorithm {
 	public const int rsa = 1;

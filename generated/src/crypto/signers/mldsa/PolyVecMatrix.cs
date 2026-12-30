@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.MLDsa;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class PolyVecMatrix {
 	private readonly PolyVec[] m_matrix;

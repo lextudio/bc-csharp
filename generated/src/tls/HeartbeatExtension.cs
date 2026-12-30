@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class HeartbeatExtension {
 	protected short mode;
@@ -26,7 +26,7 @@ public partial class HeartbeatExtension {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(mode, output_);
 	}
 
@@ -39,7 +39,7 @@ public partial class HeartbeatExtension {
 	 * @throws IOException
 	 */
 	public static HeartbeatExtension Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short mode = TlsUtilities.ReadUint8(input_);
 		if (!HeartbeatMode.IsValid(mode)) {
 			throw new TlsFatalAlert(AlertDescription.illegal_parameter);

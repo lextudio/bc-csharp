@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IRandomGenerator = Org.BouncyCastle.Crypto.Prng.IRandomGenerator;
 using TlsNonceGenerator = Org.BouncyCastle.Tls.Crypto.TlsNonceGenerator;
 

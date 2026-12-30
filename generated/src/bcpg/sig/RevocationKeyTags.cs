@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.Sig;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Revocation Key Class values.

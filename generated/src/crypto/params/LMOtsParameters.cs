@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using IPqcParameters = Org.BouncyCastle.Crypto.Parameters.IPqcParameters;
 using Integers = Org.BouncyCastle.Utilities.Integers;

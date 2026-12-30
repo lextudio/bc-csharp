@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using IStreamCipher = Org.BouncyCastle.Crypto.IStreamCipher;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;

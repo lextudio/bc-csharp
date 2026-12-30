@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * an implementation of the ARIA Key Wrapper from the NIST Key Wrap

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sphincs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCipherKeyPairGenerator;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;

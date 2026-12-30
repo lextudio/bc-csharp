@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Haetae;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Parameters for the HAETAE signature scheme (Modes 2, 3, and 5).

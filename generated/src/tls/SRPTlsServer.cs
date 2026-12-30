@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
 
 public partial class SrpTlsServer : AbstractTlsServer {
@@ -33,9 +33,9 @@ public partial class SrpTlsServer : AbstractTlsServer {
 	}
 
 	public override void ProcessClientExtensions(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> clientExtensions) {
-		Hashtable<object, object> clientExtensions_ = Sharpen.NetCollections.From(clientExtensions, (Hashtable<object, object>)null);
-		base.ProcessClientExtensions(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
-		this.m_srpIdentity = TlsSrpUtilities.GetSrpExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
+		Hashtable<object, object> clientExtensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(clientExtensions, (Hashtable<object, object>)null);
+		base.ProcessClientExtensions(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
+		this.m_srpIdentity = TlsSrpUtilities.GetSrpExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
 	}
 
 	public override int GetSelectedCipherSuite() {

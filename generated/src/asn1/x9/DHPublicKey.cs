@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X9;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
@@ -69,7 +69,7 @@ public partial class DHPublicKey : Asn1Encodable {
 	 */
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger Y {
 		get {
-			return Sharpen.NetTypes.ToInteger(this.y.PositiveValue);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(this.y.PositiveValue);
 		}
 	}
 

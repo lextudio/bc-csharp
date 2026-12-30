@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class DtlsRecordFlags {
 	public const int NONE = 0;

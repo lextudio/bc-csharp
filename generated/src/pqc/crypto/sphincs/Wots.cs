@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sphincs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class Wots {
 	internal const int WOTS_LOGW = 4;

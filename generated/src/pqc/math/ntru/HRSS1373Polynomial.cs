@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Math.Ntru;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using NtruhrssParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruhrssParameterSet;
 
 public partial class Hrss1373Polynomial : HrssPolynomial {

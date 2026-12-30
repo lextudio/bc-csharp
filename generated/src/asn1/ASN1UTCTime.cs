@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using Properties = Org.BouncyCastle.Utilities.Properties;
@@ -59,7 +59,7 @@ public partial class Asn1UtcTime : Asn1Object {
 			try {
 				return (Asn1UtcTime)TYPE.FromByteArray((byte[])obj);
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				throw new System.ArgumentException("encoding error in getInstance: " + Strings.Of(e));
 			}
 		}
@@ -110,7 +110,7 @@ public partial class Asn1UtcTime : Asn1Object {
 	 * @param time the Date to build the time from.
 	 */
 	public Asn1UtcTime(System.DateTime time) {
-		Date time_ = Sharpen.NetTypes.ToDate(time);
+		Date time_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(time);
 		SimpleDateFormat dateF = new SimpleDateFormat("yyMMddHHmmss'Z'", LocaleUtil.EN_Locale);
 		dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
 		this.contents = global::Org.BouncyCastle.Utilities.Strings.ToByteArray(dateF.Format(time_));

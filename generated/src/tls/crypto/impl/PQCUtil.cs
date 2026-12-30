@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using MLDsaParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaParameters;

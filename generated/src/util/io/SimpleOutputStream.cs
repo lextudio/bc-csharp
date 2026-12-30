@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.IO;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class SimpleOutputStream : OutputStream {
 	public override void Close() {

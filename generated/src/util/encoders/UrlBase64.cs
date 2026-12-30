@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.Encoders;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Convert binary data to and from UrlBase64 encoding.  This is identical to
@@ -27,7 +27,7 @@ public partial class UrlBase64 {
 		try {
 			encoder.Encode(data, 0, data.Length, bOut);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new EncoderException("exception encoding URL safe base64 data: " + e.Message, e);
 		}
 		return bOut.ToByteArray();
@@ -39,7 +39,7 @@ public partial class UrlBase64 {
 	 * @return the number of bytes produced.
 	 */
 	public static int Encode(byte[] data, System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return encoder.Encode(data, 0, data.Length, out_);
 	}
 
@@ -53,7 +53,7 @@ public partial class UrlBase64 {
 		try {
 			encoder.Decode(data, 0, data.Length, bOut);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new DecoderException("exception decoding URL safe base64 string: " + e.Message, e);
 		}
 		return bOut.ToByteArray();
@@ -66,7 +66,7 @@ public partial class UrlBase64 {
 	 * @return the number of bytes produced.
 	 */
 	public static int Decode(byte[] data, System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return encoder.Decode(data, 0, data.Length, out_);
 	}
 
@@ -80,7 +80,7 @@ public partial class UrlBase64 {
 		try {
 			encoder.Decode(data, bOut);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new DecoderException("exception decoding URL safe base64 string: " + e.Message, e);
 		}
 		return bOut.ToByteArray();
@@ -93,7 +93,7 @@ public partial class UrlBase64 {
 	 * @return the number of bytes produced.
 	 */
 	public static int Decode(string data, System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return encoder.Decode(data, out_);
 	}
 }

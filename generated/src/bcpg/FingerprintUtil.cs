@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 

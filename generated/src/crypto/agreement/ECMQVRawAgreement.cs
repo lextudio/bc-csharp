@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IRawAgreement = Org.BouncyCastle.Crypto.IRawAgreement;
@@ -11,7 +11,7 @@ public sealed partial class ECMqvRawAgreement : IRawAgreement {
 	private MqvPrivateParameters privateParams;
 
 	public void Init(ICipherParameters parameters) {
-		this.privateParams = Sharpen.NetTypes.WithoutRandom<MqvPrivateParameters>(parameters);
+		this.privateParams = Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<MqvPrivateParameters>(parameters);
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECMQV", this.privateParams.StaticPrivateKey));
 	}
 

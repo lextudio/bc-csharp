@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
 using TlsCertificateRole = Org.BouncyCastle.Tls.Crypto.TlsCertificateRole;
@@ -126,7 +126,7 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessServerKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		this.m_psk_identity_hint = TlsUtilities.ReadOpaque16(input_);
 		if (this.m_keyExchange == KeyExchangeAlgorithm.DHE_PSK) {
 			this.m_dhConfig = TlsDHUtilities.ReceiveDHConfig(m_context, m_dhGroupVerifier, input_);
@@ -147,7 +147,7 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void GenerateClientKeyExchange(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (m_psk_identity_hint == null) {
 			m_pskIdentity.SkipIdentityHint();
 		}
@@ -177,7 +177,7 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessClientKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		byte[] psk_identity = TlsUtilities.ReadOpaque16(input_);
 		// a copy, as generatePreMasterSecret() clears it and the manager may have returned its own array
 		this.m_psk = Arrays.Clone(m_pskIdentityManager.GetPsk(psk_identity));
@@ -210,13 +210,13 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	protected virtual void GenerateEphemeralDH(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		byte[] y = m_agreement.GenerateEphemeral();
 		TlsUtilities.WriteOpaque16(y, output_);
 	}
 
 	protected virtual void GenerateEphemeralECDH(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		byte[] point = m_agreement.GenerateEphemeral();
 		TlsUtilities.WriteOpaque8(point, output_);
 	}

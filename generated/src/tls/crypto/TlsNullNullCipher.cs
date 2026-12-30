@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;

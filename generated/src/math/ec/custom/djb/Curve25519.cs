@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Custom.Djb;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AbstractECLookupTable = Org.BouncyCastle.Math.EC.AbstractECLookupTable;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;

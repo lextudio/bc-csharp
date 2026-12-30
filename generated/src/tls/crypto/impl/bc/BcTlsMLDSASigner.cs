@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using MLDsaPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaPrivateKeyParameters;
 using MLDsaSigner = Org.BouncyCastle.Crypto.Signers.MLDsaSigner;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;

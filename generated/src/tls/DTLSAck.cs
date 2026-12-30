@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * RFC 9147 7. The ACK message, carried in its own content type rather than as a handshake message so

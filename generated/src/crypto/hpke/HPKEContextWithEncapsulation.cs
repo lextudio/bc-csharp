@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Hpke;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 /*

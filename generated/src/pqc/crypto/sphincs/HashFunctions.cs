@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sphincs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 

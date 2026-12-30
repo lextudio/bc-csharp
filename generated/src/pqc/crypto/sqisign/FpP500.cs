@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The GF(p) kernels of {@link Fp2Field} for the SQIsign v3 parameter set p500_27, p = 27 * 2^500 - 1 (NIST

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DigitallySigned = Org.BouncyCastle.Tls.DigitallySigned;
 using GenericSigner = Org.BouncyCastle.Crypto.Signers.GenericSigner;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;

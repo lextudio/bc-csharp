@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sdith;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
 using KeccakDigest = Org.BouncyCastle.Crypto.Digests.KeccakDigest;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
 using TlsDecodeResult = Org.BouncyCastle.Tls.Crypto.TlsDecodeResult;
 using TlsEncodeResult = Org.BouncyCastle.Tls.Crypto.TlsEncodeResult;
@@ -41,8 +41,8 @@ internal partial class RecordStream {
 	private bool m_ignoreChangeCipherSpec = false;
 
 	internal RecordStream(TlsProtocol handler, System.IO.Stream input, System.IO.Stream output) {
-		InputStream input_ = Sharpen.InputStream.From(input);
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		this.m_handler = handler;
 		this.m_input = input_;
 		this.m_output = output_;
@@ -326,7 +326,7 @@ internal partial class RecordStream {
 		internal volatile int m_pos = 0;
 
 		internal virtual void FillTo(System.IO.Stream input, int length) {
-			InputStream input_ = Sharpen.InputStream.From(input);
+			InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 			while (m_pos < length) {
 				try {
 					int numRead = input_.ReadInto(m_buf, m_pos, length - m_pos);
@@ -354,7 +354,7 @@ internal partial class RecordStream {
 		}
 
 		internal virtual void ReadFragment(System.IO.Stream input, int fragmentLength) {
-			InputStream input_ = Sharpen.InputStream.From(input);
+			InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 			int recordLength = RecordFormat.FragmentOffset + fragmentLength;
 			Resize(recordLength);
 			FillTo(input_, recordLength);
@@ -364,7 +364,7 @@ internal partial class RecordStream {
 		}
 
 		internal virtual bool ReadHeader(System.IO.Stream input) {
-			InputStream input_ = Sharpen.InputStream.From(input);
+			InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 			FillTo(input_, RecordFormat.FragmentOffset);
 			if (m_pos == 0) {
 				return false;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@code secret_key_t}: the public curve E_pk, the secret ideal, the change-of-basis matrix between the canonical

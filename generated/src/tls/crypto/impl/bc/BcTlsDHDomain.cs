@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
@@ -83,7 +83,7 @@ public partial class BcTlsDHDomain : TlsDHDomain {
 			BigInteger y = DecodeParameter(encoding);
 			return new DHPublicKeyParameters(y, m_domainParameters);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.handshake_failure, e);
 		}
 	}

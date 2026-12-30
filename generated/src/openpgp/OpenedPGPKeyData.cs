@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IPublicKeyAlgorithmTags = Org.BouncyCastle.Bcpg.IPublicKeyAlgorithmTags;
 using SExprParser = Org.BouncyCastle.Gpg.SExprParser;
 using SExpression = Org.BouncyCastle.Gpg.SExpression;

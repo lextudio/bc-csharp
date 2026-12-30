@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DigitallySigned = Org.BouncyCastle.Tls.DigitallySigned;
 using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm;
 using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;

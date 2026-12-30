@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -99,13 +99,13 @@ public partial class PbkdKeyData : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Password {
 		get {
-			return Sharpen.NetTypes.ToOctets(Arrays.Clone(password.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(password.GetOctets()));
 		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Salt {
 		get {
-			return Sharpen.NetTypes.ToOctets((salt != null) ? Arrays.Clone(salt.GetOctets()) : null);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets((salt != null) ? Arrays.Clone(salt.GetOctets()) : null);
 		}
 	}
 

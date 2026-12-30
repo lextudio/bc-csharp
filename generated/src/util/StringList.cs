@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * An interface defining a list of strings.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using GnuExtendedS2k = Org.BouncyCastle.Bcpg.GnuExtendedS2k;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 

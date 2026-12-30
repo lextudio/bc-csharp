@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.Encoders;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
@@ -127,7 +127,7 @@ public partial class Base32Encoder : IEncoder {
 	 * @return the number of bytes produced.
 	 */
 	public virtual int Encode(byte[] buf, int off, int len, System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		if (len < 0) {
 			return 0;
 		}
@@ -154,7 +154,7 @@ public partial class Base32Encoder : IEncoder {
 	 * @return the number of bytes produced.
 	 */
 	public virtual int Decode(byte[] data, int off, int length, System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		byte b1;
 		byte b2;
 		byte b3;

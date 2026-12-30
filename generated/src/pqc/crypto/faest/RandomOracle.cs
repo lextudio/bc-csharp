@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 

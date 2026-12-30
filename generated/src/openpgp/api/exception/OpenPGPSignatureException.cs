@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api.Exception;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using OpenPgpSignature = Org.BouncyCastle.Bcpg.OpenPgp.Api.OpenPgpSignature;
 using PgpSignatureException = Org.BouncyCastle.Bcpg.OpenPgp.PgpSignatureException;
 

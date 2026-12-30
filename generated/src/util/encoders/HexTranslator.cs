@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.Encoders;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Converters for going from hex to binary and back. Note: this class assumes ASCII processing.

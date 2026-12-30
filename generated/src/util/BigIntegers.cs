@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Mod = Org.BouncyCastle.Math.Raw.Mod;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
@@ -793,7 +793,7 @@ public sealed partial class BigIntegers {
 	}
 
 	public static void WriteUnsignedByteArray(System.IO.Stream @out, BigInteger n) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		byte[] b = n.ToByteArray();
 		int off = b[0] == 0 ? 1 : 0;
 		int len = b.Length - off;

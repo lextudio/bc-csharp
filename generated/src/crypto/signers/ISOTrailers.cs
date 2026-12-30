@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Utility methods for converting byte arrays into ints and longs, and back again.

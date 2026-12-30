@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Generators;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using FrodoKemEngine = Org.BouncyCastle.Crypto.Kems.Frodo.FrodoKemEngine;
 using FrodoKemKeyGenerationParameters = Org.BouncyCastle.Crypto.Parameters.FrodoKemKeyGenerationParameters;

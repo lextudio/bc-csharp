@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
@@ -10,7 +10,7 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
  * Utility methods for generating primes and testing for primality.
  */
 public abstract partial class Primes {
-	public const int SmallFactorLimit = 211;
+	public static readonly int SmallFactorLimit = 211;
 
 	private static readonly BigInteger ONE = BigInteger.ValueOf(1);
 

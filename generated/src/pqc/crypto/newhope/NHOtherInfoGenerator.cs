@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Newhope;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using DerOtherInfo = Org.BouncyCastle.Crypto.Utilities.DerOtherInfo;

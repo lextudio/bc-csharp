@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class DerVideotexString : Asn1VideotexString {
 	public DerVideotexString(byte[] octets) : this(octets, true) {

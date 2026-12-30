@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ITlsDtls13Cipher = Org.BouncyCastle.Tls.Crypto.ITlsDtls13Cipher;
 using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
@@ -1063,7 +1063,7 @@ public partial class DtlsRecordLayer : DatagramTransport {
 				try {
 					RaiseAlert(AlertLevel.fatal, alertDescription, null, null);
 				}
-				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+				catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 					// Ignore
 				}
 			}
@@ -1093,7 +1093,7 @@ public partial class DtlsRecordLayer : DatagramTransport {
 				try {
 					FlushFlightBuffer();
 				}
-				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+				catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 					// Ignore: we are tearing down
 				}
 				inFlight = false;
@@ -1111,7 +1111,7 @@ public partial class DtlsRecordLayer : DatagramTransport {
 				}
 				m_transport.Close();
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				// Ignore
 			}
 			m_closed = true;
@@ -1422,7 +1422,7 @@ public partial class DtlsRecordLayer : DatagramTransport {
 							}
 						}
 					}
-					catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+					catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 						// Ignore
 					}
 				}

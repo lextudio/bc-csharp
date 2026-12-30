@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using Integers = Org.BouncyCastle.Utilities.Integers;
@@ -237,7 +237,7 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1Bi
 		if (0 != padBits) {
 			throw new System.IO.IOException("expected octet-aligned bitstring, but found padBits: " + padBits);
 		}
-		return Sharpen.InputStream.From(GetBitStream());
+		return Org.BouncyCastle.Sharpen.InputStream.From(GetBitStream());
 	}
 
 	public virtual Asn1BitStringParser Parser() {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;

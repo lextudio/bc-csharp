@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Aimer;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class Field192 : Field {
 	private readonly long[] mul;

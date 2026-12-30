@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Multiplier;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AbstractF2mCurve = Org.BouncyCastle.Math.EC.AbstractF2mCurve;
 using AbstractF2mPoint = Org.BouncyCastle.Math.EC.AbstractF2mPoint;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;

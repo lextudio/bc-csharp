@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Picnic;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bits = Org.BouncyCastle.Math.Raw.Bits;
 using IXof = Org.BouncyCastle.Crypto.IXof;
@@ -390,9 +390,9 @@ public partial class PicnicEngine {
 	private int Verify(Signature sig, uint[] pubKey, uint[] plaintext, byte[] message) {
 		int[] pubKey_ = ((int[])(object)pubKey);
 		int[] plaintext_ = ((int[])(object)plaintext);
-		byte[][][] @as = global::Sharpen.Arrays.New<byte>(numMPCRounds, numMPCParties, digestSizeBytes);
-		byte[][][] gs = global::Sharpen.Arrays.New<byte>(numMPCRounds, 3, UnruhGWithInputBytes);
-		int[][][] viewOutputs = global::Sharpen.Arrays.New<int>(numMPCRounds, 3, stateSizeBytes);
+		byte[][][] @as = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, numMPCParties, digestSizeBytes);
+		byte[][][] gs = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, 3, UnruhGWithInputBytes);
+		int[][][] viewOutputs = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(numMPCRounds, 3, stateSizeBytes);
 		Signature.Proof[] proofs = sig.proofs;
 		byte[] received_challengebits = sig.challengeBits;
 		int status = 0;
@@ -691,9 +691,9 @@ public partial class PicnicEngine {
 	private int verify_picnic3(Signature2 sig, uint[] pubKey, uint[] plaintext, byte[] message) {
 		int[] pubKey_ = ((int[])(object)pubKey);
 		int[] plaintext_ = ((int[])(object)plaintext);
-		byte[][][] C = global::Sharpen.Arrays.New<byte>(numMPCRounds, numMPCParties, digestSizeBytes);
-		byte[][] Ch = global::Sharpen.Arrays.New<byte>(numMPCRounds, digestSizeBytes);
-		byte[][] Cv = global::Sharpen.Arrays.New<byte>(numMPCRounds, digestSizeBytes);
+		byte[][][] C = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, numMPCParties, digestSizeBytes);
+		byte[][] Ch = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, digestSizeBytes);
+		byte[][] Cv = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, digestSizeBytes);
 		Msg[] msgs = new Msg[numMPCRounds];
 		Tree treeCv = new Tree(this, unchecked((uint)(numMPCRounds)), digestSizeBytes);
 		byte[] challengeHash = new byte[MAX_DIGEST_SIZE];
@@ -1083,9 +1083,9 @@ public partial class PicnicEngine {
 		int[] plaintext_ = ((int[])(object)plaintext);
 		bool status;
 		/* Allocate views and commitments for all parallel iterations */
-		View[][] views = global::Sharpen.Arrays.New<View>(numMPCRounds, 3);
-		byte[][][] @as = global::Sharpen.Arrays.New<byte>(numMPCRounds, numMPCParties, digestSizeBytes);
-		byte[][][] gs = global::Sharpen.Arrays.New<byte>(numMPCRounds, 3, UnruhGWithInputBytes);
+		View[][] views = global::Org.BouncyCastle.Sharpen.Arrays.New<View>(numMPCRounds, 3);
+		byte[][][] @as = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, numMPCParties, digestSizeBytes);
+		byte[][][] gs = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, 3, UnruhGWithInputBytes);
 		/* Compute seeds for all parallel iterations */
 		byte[] seeds = ComputeSeeds((uint[])(object)(privateKey_), (uint[])(object)(pubKey_), (uint[])(object)(plaintext_), message);
 		int seedLen = numMPCParties * seedSizeBytes;
@@ -1467,13 +1467,13 @@ public partial class PicnicEngine {
 			seeds[t].GenerateSeeds(iSeeds[t + iSeedsOffset], sig.salt, unchecked((uint)(t)));
 			CreateRandomTapes(tapes[t], seeds[t].GetLeaves(), unchecked((uint)(unchecked((int)(seeds[t].GetLeavesOffset())))), sig.salt, unchecked((uint)(t)));
 		}
-		byte[][] inputs = global::Sharpen.Arrays.New<byte>(numMPCRounds, stateSizeWords * 4);
+		byte[][] inputs = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, stateSizeWords * 4);
 		byte[] auxBits = new byte[MAX_AUX_BYTES];
 		for (int t = 0; t < numMPCRounds; t++) {
 			tapes[t].ComputeAuxTape(inputs[t]);
 		}
 		/* Commit to seeds and aux bits */
-		byte[][][] C = global::Sharpen.Arrays.New<byte>(numMPCRounds, numMPCParties, digestSizeBytes);
+		byte[][][] C = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, numMPCParties, digestSizeBytes);
 		for (int t = 0; t < numMPCRounds; t++) {
 			for (int j = 0; j < numMPCParties - 1; j++) {
 				commit(C[t][j], seeds[t].GetLeaf(unchecked((uint)(j))), null, sig.salt, unchecked((uint)(t)), unchecked((uint)(j)));
@@ -1497,8 +1497,8 @@ public partial class PicnicEngine {
 			Pack.IntToLittleEndian(maskedKey, inputs[t], 0);
 		}
 		/* Commit to the commitments and views */
-		byte[][] Ch = global::Sharpen.Arrays.New<byte>(numMPCRounds, digestSizeBytes);
-		byte[][] Cv = global::Sharpen.Arrays.New<byte>(numMPCRounds, digestSizeBytes);
+		byte[][] Ch = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, digestSizeBytes);
+		byte[][] Cv = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numMPCRounds, digestSizeBytes);
 		for (int t = 0; t < numMPCRounds; t++) {
 			commit_h(Ch[t], C[t]);
 			commit_v(Cv[t], inputs[t], msgs[t]);

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadBaseEngine = Org.BouncyCastle.Crypto.Engines.AeadBaseEngine;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsconBaseEngine = Org.BouncyCastle.Crypto.Engines.AsconBaseEngine;

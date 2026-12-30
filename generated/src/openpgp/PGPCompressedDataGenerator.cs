@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
 using CBZip2OutputStream = Org.BouncyCastle.Utilities.Bzip2.CBZip2OutputStream;
 using ICompressionAlgorithmTags = Org.BouncyCastle.Bcpg.ICompressionAlgorithmTags;
@@ -91,7 +91,7 @@ public partial class PgpCompressedDataGenerator : ICompressionAlgorithmTags, ISt
 	 * @throws IllegalStateException
 	 */
 	public virtual System.IO.Stream Open(System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		if (dOut != null) {
 			throw new System.InvalidOperationException("generator already in open state");
 		}
@@ -125,7 +125,7 @@ public partial class PgpCompressedDataGenerator : ICompressionAlgorithmTags, ISt
 	 * @throws IllegalStateException if this generator already has an open OutputStream.
 	 */
 	public virtual System.IO.Stream Open(System.IO.Stream @out, byte[] buffer) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		if (dOut != null) {
 			throw new System.InvalidOperationException("generator already in open state");
 		}

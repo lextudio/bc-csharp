@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
 using EmbeddedSignature = Org.BouncyCastle.Bcpg.Sig.EmbeddedSignature;
 using Exportable = Org.BouncyCastle.Bcpg.Sig.Exportable;
@@ -170,7 +170,7 @@ public partial class PgpSignatureSubpacketGenerator {
 	 * @param date date
 	 */
 	public virtual void SetSignatureCreationTime(Date date) {
-		SetSignatureCreationTime(true, Sharpen.NetTypes.ToDateTime(date));
+		SetSignatureCreationTime(true, Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(date));
 	}
 
 	/*
@@ -180,9 +180,9 @@ public partial class PgpSignatureSubpacketGenerator {
 	 * generated.
 	 */
 	public virtual void SetSignatureCreationTime(bool isCritical, System.DateTime date) {
-		Date date_ = Sharpen.NetTypes.ToDate(date);
+		Date date_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(date);
 		RemovePacketsOfType(ISignatureSubpacketTags.CREATION_TIME);
-		packets.Add(new SignatureCreationTime(isCritical, Sharpen.NetTypes.ToDateTime(date_)));
+		packets.Add(new SignatureCreationTime(isCritical, Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(date_)));
 	}
 
 	/*

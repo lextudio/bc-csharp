@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Haetae;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class RansDecSymbol {
 	public readonly int start;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cmp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -57,9 +57,9 @@ public partial class PkiHeader : Asn1Encodable {
 	 */
 	public static readonly GeneralName NULL_NAME = new GeneralName(X500Name.GetInstance(new DerSequence()));
 
-	public const int CMP_1999 = 1;
+	public static readonly int CMP_1999 = 1;
 
-	public const int CMP_2000 = 2;
+	public static readonly int CMP_2000 = 2;
 
 	public const int CMP_2021 = 3;
 

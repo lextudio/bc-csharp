@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IUserAttributeSubpacketTags = Org.BouncyCastle.Bcpg.IUserAttributeSubpacketTags;
 using IUserDataPacket = Org.BouncyCastle.Bcpg.IUserDataPacket;
 using ImageAttribute = Org.BouncyCastle.Bcpg.Attr.ImageAttribute;

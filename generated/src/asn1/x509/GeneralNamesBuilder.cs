@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class GeneralNamesBuilder {
 	private Vector<object> names = new Vector<object>();

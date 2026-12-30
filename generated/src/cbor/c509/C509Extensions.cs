@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CborDecoder = Org.BouncyCastle.Cbor.CborDecoder;
 using CborEncoder = Org.BouncyCastle.Cbor.CborEncoder;

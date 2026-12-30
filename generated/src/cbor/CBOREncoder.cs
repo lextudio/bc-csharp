@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 

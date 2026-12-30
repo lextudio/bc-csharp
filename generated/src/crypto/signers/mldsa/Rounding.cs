@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.MLDsa;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class Rounding {
 	internal static void Power2RoundAll(int[] c0, int[] c1) {
@@ -30,7 +30,7 @@ internal partial class Rounding {
 			a1 ^= ((43 - a1) >> 31) & a1;
 		}
 		else {
-			throw new Sharpen.RuntimeException("Wrong Gamma2!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Wrong Gamma2!");
 		}
 		a0 = a - a1 * 2 * gamma2;
 		a0 -= (((MLDsaEngine.DilithiumQ - 1) / 2 - a0) >> 31) & MLDsaEngine.DilithiumQ;
@@ -72,7 +72,7 @@ internal partial class Rounding {
 			}
 		}
 		else {
-			throw new Sharpen.RuntimeException("Wrong Gamma2!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Wrong Gamma2!");
 		}
 	}
 }

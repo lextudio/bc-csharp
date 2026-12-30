@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IPublicKeyAlgorithmTags = Org.BouncyCastle.Bcpg.IPublicKeyAlgorithmTags;
@@ -146,10 +146,10 @@ public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 	 */
 	private InputStream GetDataStream(IPgpDataDecryptorFactory dataDecryptorFactory, PgpSessionKey sessionKey) {
 		if (sessionKey.GetAlgorithm() == ISymmetricKeyAlgorithmTags.NULL) {
-			return Sharpen.InputStream.From(GetInputStream());
+			return Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream());
 		}
 		try {
-			InputStream encIn = Sharpen.InputStream.From(GetInputStream());
+			InputStream encIn = Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream());
 			// OpenPGP V5 style AEAD
 			if (encData is AeadEncDataPacket) {
 				AeadEncDataPacket aeadData = (AeadEncDataPacket)encData;
@@ -198,7 +198,7 @@ public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 		catch (PgpException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("Exception starting decryption", e);
 		}
 	}

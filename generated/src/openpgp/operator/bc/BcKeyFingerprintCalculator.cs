@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IBcpgKey = Org.BouncyCastle.Bcpg.IBcpgKey;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IKeyFingerPrintCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IKeyFingerPrintCalculator;

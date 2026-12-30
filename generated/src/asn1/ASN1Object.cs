@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 
 /*
@@ -8,12 +8,12 @@ using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
  */
 public abstract partial class Asn1Encodable : IAsn1Convertible, IEncodable {
 	public virtual void EncodeTo(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		ToAsn1Object().EncodeTo(output_);
 	}
 
 	public virtual void EncodeTo(System.IO.Stream output, string encoding) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		ToAsn1Object().EncodeTo(output_, encoding);
 	}
 

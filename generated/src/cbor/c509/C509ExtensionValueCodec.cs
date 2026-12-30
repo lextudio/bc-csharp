@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1Null = Org.BouncyCastle.Asn1.Asn1Null;
@@ -139,7 +139,7 @@ internal partial class C509ExtensionValueCodec {
 		catch (System.IO.IOException e) {
 			return null;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			// BC ASN.1 getInstance methods signal unexpected shapes with unchecked
 			// exceptions; any such value simply has no specific encoding.
 			return null;
@@ -207,7 +207,7 @@ internal partial class C509ExtensionValueCodec {
 		case C509ExtensionType.AUTHORITY_KEY_IDENTIFIER:
 			{
 				AuthorityKeyIdentifier aki = AuthorityKeyIdentifier.GetInstance(Asn1Object.FromByteArray(extnValue));
-				byte[] keyId = Sharpen.NetTypes.ToBytes(aki.KeyIdentifier);
+				byte[] keyId = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(aki.KeyIdentifier);
 				GeneralNames issuer = aki.AuthorityCertIssuer;
 				BigInteger serial = aki.AuthorityCertSerialNumber;
 				if (keyId != null && issuer == null && serial == null) {
@@ -668,7 +668,7 @@ internal partial class C509ExtensionValueCodec {
 				try {
 					value = Asn1Object.FromByteArray(valueEncoding);
 				}
-				catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+				catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 					throw new System.IO.IOException("malformed C509 otherName value");
 				}
 				return new GeneralName(GeneralName.OtherName, new OtherName(typeId, value));

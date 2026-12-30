@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Hash2curve.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using DigestFactory = Org.BouncyCastle.Crypto.Utilities.DigestFactory;
 using H2cUtils = Org.BouncyCastle.Crypto.Hash2curve.H2cUtils;
@@ -97,7 +97,7 @@ public partial class XmdMessageExpansion : IMessageExpansion {
 		byte[] zPad = H2cUtils.I2osp(0, this.s / 8);
 		byte[] libStr = H2cUtils.I2osp(lenInBytes, 2);
 		byte[] msgPrime = Arrays.Concatenate(new byte[][] { zPad, msg, libStr, H2cUtils.I2osp(0, 1), dstPrime });
-		byte[][] b = global::Sharpen.Arrays.New<byte>(ell + 1, this.hashOutputBytes);
+		byte[][] b = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(ell + 1, this.hashOutputBytes);
 		b[0] = this.Hash(msgPrime);
 		b[1] = this.Hash(Arrays.Concatenate(b[0], H2cUtils.I2osp(1, 1), dstPrime));
 		byte[] uniformBytes = Arrays.Clone(b[1]);

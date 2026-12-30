@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.IO.Pem;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Base interface for parsers to convert PEM objects into specific objects.

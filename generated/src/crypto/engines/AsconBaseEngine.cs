@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class AsconBaseEngine : AeadBaseEngine {
 	protected int nr;

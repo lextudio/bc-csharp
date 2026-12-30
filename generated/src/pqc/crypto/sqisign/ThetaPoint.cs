@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@code theta_point_t}: a point (x : y : z : t) in level-2 theta coordinates of an abelian surface, or, read as its

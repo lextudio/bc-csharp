@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class VmpcKsa3Engine : VmpcEngine {
 	public override string AlgorithmName {

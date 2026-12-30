@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  *  Encodable services allow you to download an encoded copy of their internal state. This is useful for the situation where

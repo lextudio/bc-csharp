@@ -1,11 +1,11 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * generic exception class for PGP encoding/decoding problems
  */
-public partial class PgpException : System.Exception, Sharpen.HasCause {
+public partial class PgpException : System.Exception, Org.BouncyCastle.Sharpen.HasCause {
 	internal System.Exception underlying;
 
 	public PgpException(string message) : base(message) {

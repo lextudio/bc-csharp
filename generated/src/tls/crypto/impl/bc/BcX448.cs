@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;

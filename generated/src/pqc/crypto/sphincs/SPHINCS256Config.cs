@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sphincs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class Sphincs256Config {
 	internal const int SUBTREE_HEIGHT = 5;

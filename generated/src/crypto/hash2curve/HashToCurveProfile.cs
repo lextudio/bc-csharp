@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Hash2curve;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
 /*
@@ -10,7 +10,7 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
  * _NU_ is identical to _RO_, except that the encoding type is encode_to_curve. encode_to_curve is
  * not yet implemented in this lib, thus these options are not yet included
  */
-public partial class HashToCurveProfile : Sharpen.Enum {
+public partial class HashToCurveProfile : Org.BouncyCastle.Sharpen.Enum {
 	public static readonly HashToCurveProfile P256_XMD_SHA_256 = (HashToCurveProfile)new HashToCurveProfile(BigInteger.ValueOf(-10), 48, 128, 1, null, null).Init("P256_XMD_SHA_256", 0);
 
 	public static readonly HashToCurveProfile P384_XMD_SHA_384 = (HashToCurveProfile)new HashToCurveProfile(BigInteger.ValueOf(-12), 72, 192, 1, null, null).Init("P384_XMD_SHA_384", 1);
@@ -35,7 +35,7 @@ public partial class HashToCurveProfile : Sharpen.Enum {
 	}
 
 	public static HashToCurveProfile ValueOf(string name) {
-		return (HashToCurveProfile)Sharpen.Enum.ValueOf(typeof(HashToCurveProfile), name);
+		return (HashToCurveProfile)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(HashToCurveProfile), name);
 	}
 
 	// For future considerations

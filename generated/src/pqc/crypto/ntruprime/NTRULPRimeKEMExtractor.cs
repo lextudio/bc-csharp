@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.NtruPrime;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecretExtractor;
 

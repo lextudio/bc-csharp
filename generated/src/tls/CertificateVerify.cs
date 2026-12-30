@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public sealed partial class CertificateVerify {
 	private readonly int algorithm;
@@ -42,7 +42,7 @@ public sealed partial class CertificateVerify {
 	 * @throws IOException
 	 */
 	public void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint16(algorithm, output_);
 		TlsUtilities.WriteOpaque16(signature, output_);
 	}
@@ -58,7 +58,7 @@ public sealed partial class CertificateVerify {
 	 * @throws IOException
 	 */
 	public static CertificateVerify Parse(TlsContext context, System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		if (!TlsUtilities.IsTlsV13(context)) {
 			throw new System.InvalidOperationException();
 		}

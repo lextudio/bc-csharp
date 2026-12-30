@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parsers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECDomainParameters;

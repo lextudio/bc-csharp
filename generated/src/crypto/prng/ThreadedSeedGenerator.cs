@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Prng;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * A thread based seed generator - one source of randomness.

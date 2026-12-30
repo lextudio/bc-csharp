@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IMessageSigner = Org.BouncyCastle.Pqc.Crypto.IMessageSigner;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;

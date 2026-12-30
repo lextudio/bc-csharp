@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Io;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BufferedBlockCipher = Org.BouncyCastle.Crypto.BufferedBlockCipher;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
@@ -136,7 +136,7 @@ public partial class CipherInputStream : FilterInputStream {
 					maxBuf = read;
 				}
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				throw new CipherIOException("Error processing stream ", e);
 			}
 		}
@@ -158,7 +158,7 @@ public partial class CipherInputStream : FilterInputStream {
 				// a stream cipher
 			}
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			finalisationFailure = e;
 			CheckFinalisation();
 		}

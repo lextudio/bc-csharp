@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using IPgpDigestCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDigestCalculator;
 using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextException;

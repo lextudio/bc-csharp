@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using DefaultServiceProperties = Org.BouncyCastle.Crypto.Constraints.DefaultServiceProperties;
@@ -17,7 +17,7 @@ using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
  * Implementation of Daniel J. Bernstein's Salsa20 stream cipher, Snuffle 2005
  */
 public partial class Salsa20Engine : ISkippingStreamCipher {
-	public const int DEFAULT_ROUNDS = 20;
+	public static readonly int DEFAULT_ROUNDS = 20;
 
 	/* Constants */
 	private const int STATE_SIZE = 16;
@@ -206,7 +206,7 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 		}
 	}
 
-	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
 		if (!initialised) {
 			throw new System.InvalidOperationException(AlgorithmName + " not initialised");
 		}
@@ -257,7 +257,6 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 				GenerateKeyStream(keyStream);
 			}
 		}
-		return len;
 	}
 
 	public virtual long Skip(long numberOfBytes) {

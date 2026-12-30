@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Threshold;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Secret sharing (also called secret splitting) refers to methods for distributing a secret among a group.

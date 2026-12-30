@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Macs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CbcBlockCipher = Org.BouncyCastle.Crypto.Modes.CbcBlockCipher;
 using DesEngine = Org.BouncyCastle.Crypto.Engines.DesEngine;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;

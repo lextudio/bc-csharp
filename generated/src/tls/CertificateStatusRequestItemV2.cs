@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Implementation of the RFC 6961 2.2. CertificateStatusRequestItemV2.
@@ -47,7 +47,7 @@ public partial class CertificateStatusRequestItemV2 {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(statusType, output_);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
 		switch (statusType) {
@@ -71,7 +71,7 @@ public partial class CertificateStatusRequestItemV2 {
 	 * @throws IOException
 	 */
 	public static CertificateStatusRequestItemV2 Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short status_type = TlsUtilities.ReadUint8(input_);
 		object request;
 		byte[] requestBytes = TlsUtilities.ReadOpaque16(input_);

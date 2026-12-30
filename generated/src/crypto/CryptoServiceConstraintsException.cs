@@ -1,8 +1,8 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
-public partial class CryptoServiceConstraintsException : Sharpen.RuntimeException {
+public partial class CryptoServiceConstraintsException : Org.BouncyCastle.Sharpen.RuntimeException {
 	public CryptoServiceConstraintsException(string msg) : base(msg) {
 	}
 }

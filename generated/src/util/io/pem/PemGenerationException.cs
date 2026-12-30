@@ -1,11 +1,11 @@
 namespace Org.BouncyCastle.Utilities.IO.Pem;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Exception thrown on failure to generate a PEM object.
  */
-public partial class PemGenerationException : System.IO.IOException, Sharpen.HasCause {
+public partial class PemGenerationException : System.IO.IOException, Org.BouncyCastle.Sharpen.HasCause {
 	private System.Exception cause;
 
 	public PemGenerationException(string message, System.Exception cause) : base(message, cause) {

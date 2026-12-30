@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * A decryptor that wraps a stream of PGP encrypted data to decrypt, and optionally integrity check,

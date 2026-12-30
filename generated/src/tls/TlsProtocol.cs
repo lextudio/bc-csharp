@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
@@ -219,8 +219,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	}
 
 	protected TlsProtocol(System.IO.Stream input, System.IO.Stream output) {
-		InputStream input_ = Sharpen.InputStream.From(input);
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		this.m_blocking = true;
 		this.recordStream = new RecordStream(this, input_, output_);
 	}
@@ -485,7 +485,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 			}
 			if (this.m_sessionParameters == null) {
 				this.m_sessionMasterSecret = securityParameters.MasterSecret;
-				this.m_sessionParameters = (new SessionParameters.Builder()).SetCipherSuite(securityParameters.CipherSuite).SetExtendedMasterSecret(securityParameters.IsExtendedMasterSecret).SetLocalCertificate(securityParameters.LocalCertificate).SetMasterSecret(context.Crypto.AdoptSecret(this.m_sessionMasterSecret)).SetNegotiatedVersion(securityParameters.NegotiatedVersion).SetPeerCertificate(securityParameters.PeerCertificate).SetPskIdentity(securityParameters.PskIdentity).SetSrpIdentity(securityParameters.SrpIdentity).SetServerExtensions(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(this.m_serverExtensions)).Build();
+				this.m_sessionParameters = (new SessionParameters.Builder()).SetCipherSuite(securityParameters.CipherSuite).SetExtendedMasterSecret(securityParameters.IsExtendedMasterSecret).SetLocalCertificate(securityParameters.LocalCertificate).SetMasterSecret(context.Crypto.AdoptSecret(this.m_sessionMasterSecret)).SetNegotiatedVersion(securityParameters.NegotiatedVersion).SetPeerCertificate(securityParameters.PeerCertificate).SetPskIdentity(securityParameters.PskIdentity).SetSrpIdentity(securityParameters.SrpIdentity).SetServerExtensions(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(this.m_serverExtensions)).Build();
 				this.m_tlsSession = TlsUtilities.ImportSession(securityParameters.SessionID, this.m_sessionParameters);
 			}
 			else {
@@ -755,7 +755,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 			HandleException(AlertDescription.internal_error, "Failed to read record", e);
 			throw e;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			HandleException(AlertDescription.internal_error, "Failed to read record", e);
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
@@ -786,7 +786,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 			HandleException(AlertDescription.internal_error, "Failed to read record", e);
 			throw e;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			HandleException(AlertDescription.internal_error, "Failed to read record", e);
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
@@ -810,7 +810,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 			HandleException(AlertDescription.internal_error, "Failed to process record", e);
 			throw e;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			HandleException(AlertDescription.internal_error, "Failed to process record", e);
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
@@ -828,7 +828,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 			HandleException(AlertDescription.internal_error, "Failed to write record", e);
 			throw e;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			HandleException(AlertDescription.internal_error, "Failed to write record", e);
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
@@ -1264,7 +1264,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 			HandleException(AlertDescription.internal_error, "Failed to process deferred handshake", e);
 			throw e;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			HandleException(AlertDescription.internal_error, "Failed to process deferred handshake", e);
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
@@ -1521,7 +1521,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		try {
 			WriteRecord(ContentType.alert, alert, 0, 2);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			// We are already processing an exception, so just ignore this
 		}
 	}
@@ -1550,7 +1550,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	}
 
 	protected virtual void SendCertificateMessage(Certificate certificate, System.IO.Stream endPointHash) {
-		OutputStream endPointHash_ = Sharpen.OutputStream.From(endPointHash);
+		OutputStream endPointHash_ = Org.BouncyCastle.Sharpen.OutputStream.From(endPointHash);
 		TlsContext context = Context;
 		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
 		if (null != securityParameters.LocalCertificate) {
@@ -1640,7 +1640,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	}
 
 	protected virtual void SendSupplementalDataMessage(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SupplementalDataEntry> supplementalData) {
-		Vector<object> supplementalData_ = Sharpen.NetCollections.From(supplementalData, (Vector<object>)null);
+		Vector<object> supplementalData_ = Org.BouncyCastle.Sharpen.NetCollections.From(supplementalData, (Vector<object>)null);
 		HandshakeMessageOutput message = new HandshakeMessageOutput(HandshakeType.supplemental_data);
 		WriteSupplementalData(message, supplementalData_);
 		message.Send(this);
@@ -1698,8 +1698,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	 * @deprecated Will be removed.
 	 */
 	protected virtual short ProcessMaxFragmentLengthExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> clientExtensions, System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> serverExtensions, short alertDescription) {
-		Hashtable<object, object> clientExtensions_ = Sharpen.NetCollections.From(clientExtensions, (Hashtable<object, object>)null);
-		Hashtable<object, object> serverExtensions_ = Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> clientExtensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(clientExtensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> serverExtensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
 		return TlsUtilities.ProcessMaxFragmentLengthExtension(clientExtensions_, serverExtensions_, alertDescription);
 	}
 

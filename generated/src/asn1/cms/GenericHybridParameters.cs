@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;

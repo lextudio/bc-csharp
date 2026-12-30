@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 
 /*
@@ -43,8 +43,8 @@ public partial class Composer {
 				bos.Write(e.GetEncoded());
 			}
 		}
-		catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
-			throw new Sharpen.RuntimeException(ex.Message, ex);
+		catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
+			throw new Org.BouncyCastle.Sharpen.RuntimeException(ex.Message, ex);
 		}
 		return this;
 	}
@@ -53,8 +53,8 @@ public partial class Composer {
 		try {
 			bos.Write(encodable.GetEncoded());
 		}
-		catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
-			throw new Sharpen.RuntimeException(ex.Message, ex);
+		catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
+			throw new Org.BouncyCastle.Sharpen.RuntimeException(ex.Message, ex);
 		}
 		return this;
 	}
@@ -65,8 +65,8 @@ public partial class Composer {
 				bos.Write(array);
 			}
 		}
-		catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
-			throw new Sharpen.RuntimeException(ex.Message, ex);
+		catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
+			throw new Org.BouncyCastle.Sharpen.RuntimeException(ex.Message, ex);
 		}
 		return this;
 	}
@@ -79,8 +79,8 @@ public partial class Composer {
 				j++;
 			}
 		}
-		catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
-			throw new Sharpen.RuntimeException(ex.Message, ex);
+		catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
+			throw new Org.BouncyCastle.Sharpen.RuntimeException(ex.Message, ex);
 		}
 		return this;
 	}
@@ -89,8 +89,8 @@ public partial class Composer {
 		try {
 			bos.Write(array);
 		}
-		catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
-			throw new Sharpen.RuntimeException(ex.Message, ex);
+		catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
+			throw new Org.BouncyCastle.Sharpen.RuntimeException(ex.Message, ex);
 		}
 		return this;
 	}
@@ -99,8 +99,8 @@ public partial class Composer {
 		try {
 			bos.Write(array, start, len);
 		}
-		catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
-			throw new Sharpen.RuntimeException(ex.Message, ex);
+		catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
+			throw new Org.BouncyCastle.Sharpen.RuntimeException(ex.Message, ex);
 		}
 		return this;
 	}

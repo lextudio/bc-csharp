@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class FastCrc24 : Crc24 {
 	private static readonly int[] TABLE0;

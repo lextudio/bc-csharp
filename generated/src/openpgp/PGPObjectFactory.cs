@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using IPacketTags = Org.BouncyCastle.Bcpg.IPacketTags;
@@ -180,7 +180,7 @@ public partial class PgpObjectFactory : global::Org.BouncyCastle.Utilities.IIter
 		return unknownPacket;
 	}
 
-	internal sealed class Iterator_1 : global::Sharpen.Iterator<object> {
+	internal sealed class Iterator_1 : global::Org.BouncyCastle.Sharpen.Iterator<object> {
 		internal Iterator_1(PgpObjectFactory outer_) {
 			this.outer_ = outer_;
 		}
@@ -224,7 +224,7 @@ public partial class PgpObjectFactory : global::Org.BouncyCastle.Utilities.IIter
 	/*
 	 * Support method for Iterable where available.
 	 */
-	public virtual global::Sharpen.Iterator<object> Iterator() {
+	public virtual global::Org.BouncyCastle.Sharpen.Iterator<object> Iterator() {
 		return new Iterator_1(this);
 	}
 

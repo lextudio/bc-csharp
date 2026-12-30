@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class TlsMacOutputStream : OutputStream {
 	protected TlsMac mac;

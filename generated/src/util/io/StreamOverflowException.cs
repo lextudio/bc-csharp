@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.IO;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Exception thrown when too much data is written to an InputStream

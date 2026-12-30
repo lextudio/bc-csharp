@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
 /*
@@ -13,7 +13,7 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
  * @deprecated use Ascon Hash 256 Digest
  */
 public partial class AsconDigest : AsconBaseDigest {
-	public partial class AsconParameters : Sharpen.Enum {
+	public partial class AsconParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly AsconParameters AsconHash = (AsconParameters)new AsconParameters().Init("AsconHash", 0);
 
 		public static readonly AsconParameters AsconHashA = (AsconParameters)new AsconParameters().Init("AsconHashA", 1);
@@ -25,7 +25,7 @@ public partial class AsconDigest : AsconBaseDigest {
 		}
 
 		public static AsconParameters ValueOf(string name) {
-			return (AsconParameters)Sharpen.Enum.ValueOf(typeof(AsconParameters), name);
+			return (AsconParameters)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(AsconParameters), name);
 		}
 	}
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using Integers = Org.BouncyCastle.Utilities.Integers;
@@ -80,7 +80,7 @@ public partial class SkeinParameters : ICipherParameters {
 	 * Obtains a map of type (Integer) to value (byte[]) for the parameters tracked in this object.
 	 */
 	public virtual System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> GetParameters() {
-		return Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(parameters);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(parameters);
 	}
 
 	/*
@@ -133,7 +133,7 @@ public partial class SkeinParameters : ICipherParameters {
 		}
 
 		public Builder(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> paramsMap) {
-			Hashtable<object, object> paramsMap_ = Sharpen.NetCollections.From(paramsMap, (Hashtable<object, object>)null);
+			Hashtable<object, object> paramsMap_ = Org.BouncyCastle.Sharpen.NetCollections.From(paramsMap, (Hashtable<object, object>)null);
 			Enumeration<object> keys = paramsMap_.Keys();
 			while (keys.HasMoreElements()) {
 				int? key = (int?)keys.NextElement();
@@ -203,7 +203,7 @@ public partial class SkeinParameters : ICipherParameters {
 		 * @return the current builder.
 		 */
 		public virtual SkeinParameters.Builder SetPersonalisation(System.DateTime date, string emailAddress, string distinguisher) {
-			Date date_ = Sharpen.NetTypes.ToDate(date);
+			Date date_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(date);
 			try {
 				ByteArrayOutputStream bout = new ByteArrayOutputStream();
 				OutputStreamWriter @out = new OutputStreamWriter(bout, "UTF-8");

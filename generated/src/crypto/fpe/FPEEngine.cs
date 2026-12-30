@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Fpe;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using FpeParameters = Org.BouncyCastle.Crypto.Parameters.FpeParameters;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;

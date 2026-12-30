@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api.Util;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Utility class for parsing and formatting UTC timestamps.

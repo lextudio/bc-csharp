@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Exception thrown by a stateful signature algorithm when the private key counter is exhausted.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X9;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
@@ -67,14 +67,14 @@ public partial class ValidationParams : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.DerBitString Seed {
 		get {
-			return Sharpen.NetTypes.ToBits(this.seed.GetBytes());
+			return Org.BouncyCastle.Sharpen.NetTypes.ToBits(this.seed.GetBytes());
 		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger PgenCounter {
 		get {
 			// TODO Perhaps avoid forcing unsigned interpretation and add guards elsewhere
-			return Sharpen.NetTypes.ToInteger(this.pgenCounter.PositiveValue);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(this.pgenCounter.PositiveValue);
 		}
 	}
 

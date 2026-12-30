@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Io;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BufferedBlockCipher = Org.BouncyCastle.Crypto.BufferedBlockCipher;
 using IAeadBlockCipher = Org.BouncyCastle.Crypto.Modes.IAeadBlockCipher;
 using IStreamCipher = Org.BouncyCastle.Crypto.IStreamCipher;
@@ -205,7 +205,7 @@ public partial class CipherOutputStream : FilterOutputStream {
 		catch (InvalidCipherTextException e) {
 			error = new InvalidCipherTextIOException("Error finalising cipher data", e);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			error = new CipherIOException("Error closing stream: ", e);
 		}
 		try {

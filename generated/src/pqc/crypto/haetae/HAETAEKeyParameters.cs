@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Haetae;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
 /*

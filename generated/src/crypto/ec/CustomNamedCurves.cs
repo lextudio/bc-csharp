@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptlibObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Cryptlib.CryptlibObjectIdentifiers;
 using Curve25519 = Org.BouncyCastle.Math.EC.Custom.Djb.Curve25519;
@@ -830,7 +830,7 @@ public partial class CustomNamedCurves {
 	 */
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
-			return Sharpen.NetCollections.ToList<System.String>(names.Elements());
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(names.Elements());
 		}
 	}
 

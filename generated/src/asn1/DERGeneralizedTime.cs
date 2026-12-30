@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
@@ -26,7 +26,7 @@ public partial class DerGeneralizedTime : Asn1GeneralizedTime {
 	}
 
 	public DerGeneralizedTime(System.DateTime time) : base(time) {
-		Date time_ = Sharpen.NetTypes.ToDate(time);
+		Date time_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(time);
 	}
 
 	public DerGeneralizedTime(string time) : base(time) {

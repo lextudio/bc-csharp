@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IPgpContentSignerBuilder = Org.BouncyCastle.Bcpg.OpenPgp.IPgpContentSignerBuilder;
 using PgpContentSignerBuilderProvider = Org.BouncyCastle.Bcpg.OpenPgp.PgpContentSignerBuilderProvider;
 using PgpPublicKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey;

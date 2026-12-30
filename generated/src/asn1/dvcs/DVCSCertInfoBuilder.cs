@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Dvcs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1Set = Org.BouncyCastle.Asn1.Asn1Set;

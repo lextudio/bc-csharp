@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems.Frodo;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using FrodoKemParameters = Org.BouncyCastle.Crypto.Parameters.FrodoKemParameters;

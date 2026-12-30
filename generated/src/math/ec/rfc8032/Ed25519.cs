@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Rfc8032;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using Integers = Org.BouncyCastle.Utilities.Integers;
@@ -92,13 +92,13 @@ public abstract partial class Ed25519 {
 
 	private const int DIGEST_SIZE = 64;
 
-	public const int PrehashSize = DIGEST_SIZE;
+	public static readonly int PrehashSize = DIGEST_SIZE;
 
-	public const int PublicKeySize = POINT_BYTES;
+	public static readonly int PublicKeySize = POINT_BYTES;
 
-	public const int SecretKeySize = 32;
+	public static readonly int SecretKeySize = 32;
 
-	public const int SignatureSize = POINT_BYTES + SCALAR_BYTES;
+	public static readonly int SignatureSize = POINT_BYTES + SCALAR_BYTES;
 
 	// "SigEd25519 no Ed25519 collisions"
 	private static readonly byte[] DOM2_PREFIX = new byte[] { 0x53, 0x69, 0x67, 0x45, 0x64, 0x32, 0x35, 0x35, 0x31, 0x39, 0x20, 0x6e, 0x6f, 0x20, 0x45, 0x64, 0x32, 0x35, 0x35, 0x31, 0x39, 0x20, 0x63, 0x6f, 0x6c, 0x6c, 0x69, 0x73, 0x69, 0x6f, 0x6e, 0x73 };
@@ -1385,7 +1385,7 @@ public abstract partial class Ed25519 {
 	 * Methods that work with expanded format for private keys (xk/xkOff) i.e. SHA-512(seed).
 	 */
 	public partial class ExpandedKey {
-		public const int ExpandedKeySize = DIGEST_SIZE;
+		public static readonly int ExpandedKeySize = DIGEST_SIZE;
 
 		public static void ExpandPrivateKey(byte[] sk, int skOff, byte[] xk, int xkOff) {
 			Arrays.ValidateSegment(sk, skOff, SecretKeySize);

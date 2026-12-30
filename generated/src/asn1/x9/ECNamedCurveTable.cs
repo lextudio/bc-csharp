@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X9;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AnssiNamedCurves = Org.BouncyCastle.Asn1.Anssi.AnssiNamedCurves;
 using CryptlibObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Cryptlib.CryptlibObjectIdentifiers;
 using CustomNamedCurves = Org.BouncyCastle.Crypto.EC.CustomNamedCurves;
@@ -190,14 +190,14 @@ public partial class ECNamedCurveTable {
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
 			Vector<object> v = new Vector<object>();
-			AddEnumeration(v, Sharpen.NetCollections.From(X962NamedCurves.Names, (Enumeration<object>)null));
-			AddEnumeration(v, Sharpen.NetCollections.From(SecNamedCurves.Names, (Enumeration<object>)null));
-			AddEnumeration(v, Sharpen.NetCollections.From(NistNamedCurves.Names, (Enumeration<object>)null));
-			AddEnumeration(v, Sharpen.NetCollections.From(TeleTrusTNamedCurves.Names, (Enumeration<object>)null));
-			AddEnumeration(v, Sharpen.NetCollections.From(AnssiNamedCurves.Names, (Enumeration<object>)null));
-			AddEnumeration(v, Sharpen.NetCollections.From(ECGost3410NamedCurves.Names, (Enumeration<object>)null));
-			AddEnumeration(v, Sharpen.NetCollections.From(GMNamedCurves.Names, (Enumeration<object>)null));
-			return Sharpen.NetCollections.ToList<System.String>(v.Elements());
+			AddEnumeration(v, Org.BouncyCastle.Sharpen.NetCollections.From(X962NamedCurves.Names, (Enumeration<object>)null));
+			AddEnumeration(v, Org.BouncyCastle.Sharpen.NetCollections.From(SecNamedCurves.Names, (Enumeration<object>)null));
+			AddEnumeration(v, Org.BouncyCastle.Sharpen.NetCollections.From(NistNamedCurves.Names, (Enumeration<object>)null));
+			AddEnumeration(v, Org.BouncyCastle.Sharpen.NetCollections.From(TeleTrusTNamedCurves.Names, (Enumeration<object>)null));
+			AddEnumeration(v, Org.BouncyCastle.Sharpen.NetCollections.From(AnssiNamedCurves.Names, (Enumeration<object>)null));
+			AddEnumeration(v, Org.BouncyCastle.Sharpen.NetCollections.From(ECGost3410NamedCurves.Names, (Enumeration<object>)null));
+			AddEnumeration(v, Org.BouncyCastle.Sharpen.NetCollections.From(GMNamedCurves.Names, (Enumeration<object>)null));
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(v.Elements());
 		}
 	}
 

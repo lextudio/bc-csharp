@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * An LMS parameter set: the LMS tree parameters paired with the LM-OTS parameters of its one-time keys.

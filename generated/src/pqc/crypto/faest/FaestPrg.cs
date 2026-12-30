@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 

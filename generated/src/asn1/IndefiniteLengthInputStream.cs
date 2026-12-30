@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class IndefiniteLengthInputStream : LimitedInputStream {
 	private int _b1;
@@ -11,8 +11,8 @@ internal partial class IndefiniteLengthInputStream : LimitedInputStream {
 
 	private bool m_eofOn00 = true;
 
-	internal IndefiniteLengthInputStream(System.IO.Stream @in, int limit) : base(Sharpen.InputStream.From(@in), limit) {
-		InputStream in_ = Sharpen.InputStream.From(@in);
+	internal IndefiniteLengthInputStream(System.IO.Stream @in, int limit) : base(Org.BouncyCastle.Sharpen.InputStream.From(@in), limit) {
+		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 		_b1 = in_.Read();
 		_b2 = in_.Read();
 		if (_b2 < 0) {

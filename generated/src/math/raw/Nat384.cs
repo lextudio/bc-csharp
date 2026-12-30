@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.Raw;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class Nat384 {
 	public static void Mul(uint[] x, uint[] y, uint[] zz) {

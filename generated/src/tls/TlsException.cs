@@ -1,11 +1,11 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Base exception for various TLS alerts.
  */
-public partial class TlsException : System.IO.IOException, Sharpen.HasCause {
+public partial class TlsException : System.IO.IOException, Org.BouncyCastle.Sharpen.HasCause {
 	// TODO Some day we might be able to just pass this down to IOException (1.6+)
 	protected System.Exception cause;
 

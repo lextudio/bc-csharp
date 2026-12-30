@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using CryptoProObjectIdentifiers = Org.BouncyCastle.Asn1.CryptoPro.CryptoProObjectIdentifiers;
 using DerNull = Org.BouncyCastle.Asn1.DerNull;

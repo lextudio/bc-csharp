@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes.Gcm;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Interleave = Org.BouncyCastle.Math.Raw.Interleave;
 using Longs = Org.BouncyCastle.Utilities.Longs;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 internal partial class StreamUtilities {
@@ -13,7 +13,7 @@ internal partial class StreamUtilities {
 	 * @return length calculation or MAX_VALUE.
 	 */
 	internal static int FindLimit(System.IO.Stream @in) {
-		InputStream in_ = Sharpen.InputStream.From(@in);
+		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 		// TODO: this can obviously be improved.
 		if (in_ is ByteArrayInputStream) {
 			return ((ByteArrayInputStream)in_).Available();

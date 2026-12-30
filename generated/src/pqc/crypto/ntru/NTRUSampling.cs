@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Ntru;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using HpsPolynomial = Org.BouncyCastle.Pqc.Math.Ntru.HpsPolynomial;
 using HrssPolynomial = Org.BouncyCastle.Pqc.Math.Ntru.HrssPolynomial;
@@ -117,7 +117,7 @@ internal partial class NtruSampling {
 		for (i = weight / 2; i < weight; i++) {
 			s[i] |= 2;
 		}
-		global::Sharpen.Arrays.Sort(s);
+		global::Org.BouncyCastle.Sharpen.Arrays.Sort(s);
 		for (i = 0; i < n - 1; i++) {
 			r.coeffs[i] = (short)(s[i] & 3);
 		}

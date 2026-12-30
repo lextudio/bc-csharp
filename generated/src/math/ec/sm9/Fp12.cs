@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Sm9;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
@@ -343,7 +343,7 @@ public partial class Fp12 {
 		int[] d = new int[SPLIT_WORDS];
 		int[] s = new int[SPLIT_WORDS];
 		int[] p = new int[2 * SPLIT_WORDS];
-		int[][] k = global::Sharpen.Arrays.New<int>(4, SPLIT_WORDS);
+		int[][] k = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(4, SPLIT_WORDS);
 		JavaSystem.Arraycopy(x, 0, k[0], 0, SPLIT_WORDS);
 		for (int i = 0; i < 4; ++i) {
 			// d = c_i - (SPLIT_OFFSETS[i] + r_i), r_0 without its lowest bit
@@ -557,7 +557,7 @@ public partial class Fp12 {
 	private int[][] CombTables() {
 		int[][] tables = combTables;
 		if (tables == null) {
-			tables = global::Sharpen.Arrays.New<int>(COMB_TABLES, Sm9Curve.COMB_ENTRIES * SIZE);
+			tables = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(COMB_TABLES, Sm9Curve.COMB_ENTRIES * SIZE);
 			int[] b = Arrays.Clone(limbs);
 			int[] t = new int[MUL_SCRATCH];
 			for (int i = 0; i < Sm9Curve.COMB_TEETH; ++i) {
@@ -1108,7 +1108,7 @@ public partial class Fp12 {
 	static Fp12() {
 		ONE = new Fp12(Fp4.ONE, Fp4.ZERO, Fp4.ZERO);
 		SPLIT_BASIS = new int[][][] { new int[][] { new int[] { 2, 1 }, new int[] { 0, 0 }, new int[] { 2, 0 }, new int[] { 0, 1 } }, new int[][] { new int[] { 2, 0 }, new int[] { 1, 1 }, new int[] { -1, 0 }, new int[] { 1, 0 } }, new int[][] { new int[] { 1, 1 }, new int[] { 1, 0 }, new int[] { 1, 0 }, new int[] { -2, 0 } }, new int[][] { new int[] { 2, 1 }, new int[] { -1, 0 }, new int[] { -1, -1 }, new int[] { -1, 0 } } };
-		SPLIT_NEGATED_ROWS = global::Sharpen.Arrays.New<int[]>(4, 4);
+		SPLIT_NEGATED_ROWS = global::Org.BouncyCastle.Sharpen.Arrays.New<int[]>(4, 4);
 		SPLIT_ROW0 = new int[4][];
 		SPLIT_ROUNDING = new int[4][];
 		{

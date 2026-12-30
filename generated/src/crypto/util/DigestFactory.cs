@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using MD5Digest = Org.BouncyCastle.Crypto.Digests.MD5Digest;

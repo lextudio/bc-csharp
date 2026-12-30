@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
@@ -244,7 +244,7 @@ public partial class PrivateKeyReader {
 			// unrelated NullPointerException: before these six OIDs were routed here they fell
 			// through to the same message below.
 			if (key == null) {
-				throw new Sharpen.RuntimeException("algorithm identifier in private key not recognised");
+				throw new Org.BouncyCastle.Sharpen.RuntimeException("algorithm identifier in private key not recognised");
 			}
 			return key;
 		}
@@ -372,7 +372,7 @@ public partial class PrivateKeyReader {
 			return new ECPrivateKeyParameters(d, new ECGost3410Parameters(ecSpec, gostParams.PublicKeyParamSet, gostParams.DigestParamSet, gostParams.EncryptionParamSet));
 		}
 		else {
-			throw new Sharpen.RuntimeException("algorithm identifier in private key not recognised");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("algorithm identifier in private key not recognised");
 		}
 	}
 

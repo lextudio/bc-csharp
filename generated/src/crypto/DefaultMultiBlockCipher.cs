@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class DefaultMultiBlockCipher : IMultiBlockCipher {
 	protected DefaultMultiBlockCipher() {

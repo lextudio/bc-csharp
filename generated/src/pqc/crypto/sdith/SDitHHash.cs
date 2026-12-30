@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sdith;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Sha3Digest = Org.BouncyCastle.Crypto.Digests.Sha3Digest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 

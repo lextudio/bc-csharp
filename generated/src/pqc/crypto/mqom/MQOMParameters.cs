@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Mqom;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Parameter set descriptors for MQOM v2.1 ("MQ on my Mind"). Naming follows the

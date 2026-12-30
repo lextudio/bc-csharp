@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Signing: port of {@code src/signature/ref/lvlx/sign.c} (Algorithm 3.23 of the specification).

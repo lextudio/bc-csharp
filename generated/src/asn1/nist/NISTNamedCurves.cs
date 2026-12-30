@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Nist;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using SecNamedCurves = Org.BouncyCastle.Asn1.Sec.SecNamedCurves;
 using SecObjectIdentifiers = Org.BouncyCastle.Asn1.Sec.SecObjectIdentifiers;
@@ -68,7 +68,7 @@ public partial class NistNamedCurves {
 	 */
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
-			return Sharpen.NetCollections.ToList<System.String>(objIds.Keys());
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(objIds.Keys());
 		}
 	}
 

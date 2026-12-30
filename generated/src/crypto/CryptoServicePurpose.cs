@@ -1,8 +1,8 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
-public partial class CryptoServicePurpose : Sharpen.Enum {
+public partial class CryptoServicePurpose : Org.BouncyCastle.Sharpen.Enum {
 	public static readonly CryptoServicePurpose AGREEMENT = (CryptoServicePurpose)new CryptoServicePurpose(0).Init("AGREEMENT", 0);
 
 	public static readonly CryptoServicePurpose ENCRYPTION = (CryptoServicePurpose)new CryptoServicePurpose(1).Init("ENCRYPTION", 1);
@@ -40,7 +40,7 @@ public partial class CryptoServicePurpose : Sharpen.Enum {
 	}
 
 	public static CryptoServicePurpose ValueOf(string name) {
-		return (CryptoServicePurpose)Sharpen.Enum.ValueOf(typeof(CryptoServicePurpose), name);
+		return (CryptoServicePurpose)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(CryptoServicePurpose), name);
 	}
 
 	private readonly int code;

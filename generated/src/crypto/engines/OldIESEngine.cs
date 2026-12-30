@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BufferedBlockCipher = Org.BouncyCastle.Crypto.BufferedBlockCipher;
 using IBasicAgreement = Org.BouncyCastle.Crypto.IBasicAgreement;
 using IDerivationFunction = Org.BouncyCastle.Crypto.IDerivationFunction;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
@@ -48,7 +48,7 @@ public partial class ServerSrpParams {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsSrpUtilities.WriteSrpParameter(N, output_);
 		TlsSrpUtilities.WriteSrpParameter(g, output_);
 		TlsUtilities.WriteOpaque8(s, output_);
@@ -64,7 +64,7 @@ public partial class ServerSrpParams {
 	 * @throws IOException
 	 */
 	public static ServerSrpParams Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		BigInteger N = TlsSrpUtilities.ReadSrpParameter(input_);
 		BigInteger g = TlsSrpUtilities.ReadSrpParameter(input_);
 		byte[] s = TlsUtilities.ReadOpaque8(input_, 1);

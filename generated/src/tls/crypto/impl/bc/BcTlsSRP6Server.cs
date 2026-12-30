@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoException = Org.BouncyCastle.Crypto.CryptoException;

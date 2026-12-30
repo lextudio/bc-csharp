@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.Field;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial interface IPolynomial {
 	int Degree { get; }

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Mayo;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Gf16 = Org.BouncyCastle.Math.Raw.Gf16;
 
 internal partial class Gf16Utils {

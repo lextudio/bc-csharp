@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X9;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -70,10 +70,10 @@ public partial class DomainParameters : Asn1Encodable {
 	 * @param validationParams parameters for validating these domain parameters.
 	 */
 	public DomainParameters(global::Org.BouncyCastle.Asn1.DerInteger p, global::Org.BouncyCastle.Asn1.DerInteger g, global::Org.BouncyCastle.Asn1.DerInteger q, global::Org.BouncyCastle.Asn1.DerInteger j, global::Org.BouncyCastle.Asn1.X9.ValidationParams validationParams) {
-		BigInteger p_ = Sharpen.NetTypes.ToBigInteger(p);
-		BigInteger g_ = Sharpen.NetTypes.ToBigInteger(g);
-		BigInteger q_ = Sharpen.NetTypes.ToBigInteger(q);
-		BigInteger j_ = Sharpen.NetTypes.ToBigInteger(j);
+		BigInteger p_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(p);
+		BigInteger g_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(g);
+		BigInteger q_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(q);
+		BigInteger j_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(j);
 		if (p_ == null) {
 			throw new System.ArgumentException("'p' cannot be null");
 		}
@@ -133,7 +133,7 @@ public partial class DomainParameters : Asn1Encodable {
 	 */
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger P {
 		get {
-			return Sharpen.NetTypes.ToInteger(this.p.PositiveValue);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(this.p.PositiveValue);
 		}
 	}
 
@@ -144,7 +144,7 @@ public partial class DomainParameters : Asn1Encodable {
 	 */
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger G {
 		get {
-			return Sharpen.NetTypes.ToInteger(this.g.PositiveValue);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(this.g.PositiveValue);
 		}
 	}
 
@@ -155,7 +155,7 @@ public partial class DomainParameters : Asn1Encodable {
 	 */
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger Q {
 		get {
-			return Sharpen.NetTypes.ToInteger(this.q.PositiveValue);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(this.q.PositiveValue);
 		}
 	}
 
@@ -167,9 +167,9 @@ public partial class DomainParameters : Asn1Encodable {
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger J {
 		get {
 			if (this.j == null) {
-				return Sharpen.NetTypes.ToInteger(null);
+				return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(null);
 			}
-			return Sharpen.NetTypes.ToInteger(this.j.PositiveValue);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(this.j.PositiveValue);
 		}
 	}
 

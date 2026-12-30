@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Newhope;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class Params {
 	internal const int N = 1024;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Util;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * @deprecated use org.bouncycastle.util.pack

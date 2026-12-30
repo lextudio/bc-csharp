@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Esf;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1ia5String = Org.BouncyCastle.Asn1.Asn1ia5String;
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Rfc8032;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
 internal abstract partial class ScalarUtilities {

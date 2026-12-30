@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCipherKeyPairGenerator;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CustomNamedCurves = Org.BouncyCastle.Crypto.EC.CustomNamedCurves;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
@@ -64,7 +64,7 @@ public partial class SshNamedCurves {
 
 		private void Init_() {
 			{
-				Enumeration<object> e = Sharpen.NetCollections.From(CustomNamedCurves.Names, (Enumeration<object>)null);
+				Enumeration<object> e = Org.BouncyCastle.Sharpen.NetCollections.From(CustomNamedCurves.Names, (Enumeration<object>)null);
 				while (e.HasMoreElements()) {
 					string name = (string)e.NextElement();
 					ECCurve curve = CustomNamedCurves.GetByNameLazy(name).Curve;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The gluing isogeny, the first step of a chain of (2, 2)-isogenies, from a product E1 x E2 to an abelian surface in

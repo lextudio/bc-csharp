@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
 using TlsCertificateRole = Org.BouncyCastle.Tls.Crypto.TlsCertificateRole;
 using TlsEncryptor = Org.BouncyCastle.Tls.Crypto.TlsEncryptor;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.Owl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoException = Org.BouncyCastle.Crypto.CryptoException;

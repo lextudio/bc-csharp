@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
 
@@ -65,7 +65,7 @@ public partial class TlsEccUtilities {
 	}
 
 	public static TlsECConfig ReceiveECDHConfig(TlsContext context, System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short curveType = TlsUtilities.ReadUint8(input_);
 		if (curveType != ECCurveType.named_curve) {
 			throw new TlsFatalAlert(AlertDescription.handshake_failure);
@@ -81,12 +81,12 @@ public partial class TlsEccUtilities {
 	}
 
 	public static void WriteECConfig(TlsECConfig ecConfig, System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		WriteNamedECParameters(ecConfig.NamedGroup, output_);
 	}
 
 	public static void WriteNamedECParameters(int namedGroup, System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (!NamedGroup.RefersToASpecificCurve(namedGroup)) {
 			/*
 			 * RFC 4492 5.4. All those values of NamedCurve are allowed that refer to a specific

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class Rounding {
 	public static int[] Power2Round(int a) {
@@ -23,7 +23,7 @@ internal partial class Rounding {
 			a1 ^= ((43 - a1) >> 31) & a1;
 		}
 		else {
-			throw new Sharpen.RuntimeException("Wrong Gamma2!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Wrong Gamma2!");
 		}
 		a0 = a - a1 * 2 * gamma2;
 		a0 -= (((DilithiumEngine.DilithiumQ - 1) / 2 - a0) >> 31) & DilithiumEngine.DilithiumQ;
@@ -66,7 +66,7 @@ internal partial class Rounding {
 			}
 		}
 		else {
-			throw new Sharpen.RuntimeException("Wrong Gamma2!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Wrong Gamma2!");
 		}
 	}
 }

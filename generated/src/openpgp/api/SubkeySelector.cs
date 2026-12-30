@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Interface for selecting a subset of keys from a {@link PGPKeyRing}.

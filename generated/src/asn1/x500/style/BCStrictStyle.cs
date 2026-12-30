@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X500.Style;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IX500NameStyle = Org.BouncyCastle.Asn1.X500.IX500NameStyle;
 using Rdn = Org.BouncyCastle.Asn1.X500.Rdn;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;

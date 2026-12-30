@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Eac;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class BidirectionalMap : Hashtable<object, object> {
 	internal Hashtable<object, object> reverseMap = new Hashtable<object, object>();

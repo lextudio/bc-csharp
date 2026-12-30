@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
@@ -10,7 +10,7 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
  * Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/elephant-spec-final.pdf
  */
 public partial class ElephantEngine : AeadBaseEngine {
-	public partial class ElephantParameters : Sharpen.Enum {
+	public partial class ElephantParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly ElephantParameters elephant160 = (ElephantParameters)new ElephantParameters().Init("elephant160", 0);
 
 		public static readonly ElephantParameters elephant176 = (ElephantParameters)new ElephantParameters().Init("elephant176", 1);
@@ -24,7 +24,7 @@ public partial class ElephantEngine : AeadBaseEngine {
 		}
 
 		public static ElephantParameters ValueOf(string name) {
-			return (ElephantParameters)Sharpen.Enum.ValueOf(typeof(ElephantParameters), name);
+			return (ElephantParameters)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(ElephantParameters), name);
 		}
 	}
 

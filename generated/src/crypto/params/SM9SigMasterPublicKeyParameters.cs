@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Fp12 = Org.BouncyCastle.Math.EC.Sm9.Fp12;

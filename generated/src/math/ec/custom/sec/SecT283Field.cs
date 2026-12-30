@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Custom.Sec;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Interleave = Org.BouncyCastle.Math.Raw.Interleave;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * An ASN1 class that encodes to nothing, used in the OER library to deal with the Optional type.

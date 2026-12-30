@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using SlhDsaEngine = Org.BouncyCastle.Crypto.Signers.SlhDsa.SlhDsaEngine;
 
 public partial class SlhDsaParameters : IPqcParameters {

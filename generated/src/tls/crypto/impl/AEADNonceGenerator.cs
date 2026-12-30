@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial interface IAeadNonceGenerator {
 	void GenerateNonce(byte[] nonce);

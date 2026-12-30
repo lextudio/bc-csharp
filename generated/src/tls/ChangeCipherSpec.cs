@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class ChangeCipherSpec {
 	public const short change_cipher_spec = 1;

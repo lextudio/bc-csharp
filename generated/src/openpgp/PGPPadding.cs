@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
@@ -92,7 +92,7 @@ public partial class PgpPadding {
 	}
 
 	public virtual void Encode(System.IO.Stream outStream) {
-		OutputStream outStream_ = Sharpen.OutputStream.From(outStream);
+		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		BcpgOutputStream pOut = BcpgOutputStream.Wrap(outStream_);
 		p.Encode(pOut);
 	}

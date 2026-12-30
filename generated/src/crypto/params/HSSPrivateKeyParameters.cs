@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using ExhaustedPrivateKeyException = Org.BouncyCastle.Pqc.Crypto.ExhaustedPrivateKeyException;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
@@ -137,7 +137,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		if (hssKeyMaxIndex <= 0) {
 			hssKeyMaxIndex = Long.MAX_VALUE;
 		}
-		return new HssPrivateKeyParameters(parameters.Depth, Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(Arrays.AsList<LmsPrivateKeyParameters>(keys)), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsSignature>(Arrays.AsList<LmsSignature>(sig)), 0, hssKeyMaxIndex);
+		return new HssPrivateKeyParameters(parameters.Depth, Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(Arrays.AsList<LmsPrivateKeyParameters>(keys)), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsSignature>(Arrays.AsList<LmsSignature>(sig)), 0, hssKeyMaxIndex);
 	}
 
 	public HssPrivateKeyParameters(LmsPrivateKeyParameters key, long index, long indexLimit) : base(true) {
@@ -153,8 +153,8 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	}
 
 	public HssPrivateKeyParameters(int l, System.Collections.Generic.IList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters> keys, System.Collections.Generic.IList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsSignature> sig, long index, long indexLimit) : base(true) {
-		List<LmsPrivateKeyParameters> keys_ = Sharpen.NetCollections.From(keys, (List<LmsPrivateKeyParameters>)null);
-		List<LmsSignature> sig_ = Sharpen.NetCollections.From(sig, (List<LmsSignature>)null);
+		List<LmsPrivateKeyParameters> keys_ = Org.BouncyCastle.Sharpen.NetCollections.From(keys, (List<LmsPrivateKeyParameters>)null);
+		List<LmsSignature> sig_ = Org.BouncyCastle.Sharpen.NetCollections.From(sig, (List<LmsSignature>)null);
 		// the same shape the decoder requires; resetKeyToIndex below indexes both lists against l
 		if (l < 1 || l > 8) {
 			throw new System.ArgumentException("L value of HSS private key out of range: " + l);
@@ -296,7 +296,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				try {
 					return GetInstance(@in);
 				}
-				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+				catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 					hssFailure = e;
 				}
 				try {
@@ -304,7 +304,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 					LmsPrivateKeyParameters lmsKey = LmsPrivateKeyParameters.GetInstance(src);
 					return new HssPrivateKeyParameters(lmsKey, lmsKey.GetIndex(), lmsKey.IndexLimit);
 				}
-				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+				catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 					//
 					// Neither shape parsed. The retry as a single LMS key is a compatibility path for
 					// encodings that predate HSS, so when it fails too the HSS failure is the one worth
@@ -313,7 +313,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 					// masked the real reason a key was rejected, which is how the field checks below
 					// looked absent through this entry point (github #2414).
 					//
-					if (Sharpen.Throwables.IsRuntime(hssFailure)) {
+					if (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(hssFailure)) {
 						throw (System.Exception)hssFailure;
 					}
 					if (hssFailure is System.IO.IOException) {
@@ -372,8 +372,8 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		try {
 			return GetInstance(privateKeyParameters.GetEncoded());
 		}
-		catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
-			throw new Sharpen.RuntimeException(ex.Message, ex);
+		catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
+			throw new Org.BouncyCastle.Sharpen.RuntimeException(ex.Message, ex);
 		}
 	}
 
@@ -434,12 +434,12 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters> GetKeys() {
 		var now = hierarchy;
-		return now.NetKeys ??= Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(now.GetKeyList());
+		return now.NetKeys ??= Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(now.GetKeyList());
 	}
 
 	internal virtual System.Collections.Generic.IList<LmsSignature> GetSig() {
 		var now = hierarchy;
-		return now.NetSig ??= Sharpen.NetCollections.ToList<LmsSignature>(now.GetSigList());
+		return now.NetSig ??= Org.BouncyCastle.Sharpen.NetCollections.ToList<LmsSignature>(now.GetSigList());
 	}
 
 	/*

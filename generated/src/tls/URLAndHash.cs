@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
 /*
@@ -41,7 +41,7 @@ public partial class UrlAndHash {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		byte[] urlEncoding = Strings.ToByteArray(this.url);
 		TlsUtilities.WriteOpaque16(urlEncoding, output_);
 		if (this.sha1Hash == null) {
@@ -64,7 +64,7 @@ public partial class UrlAndHash {
 	 * @throws IOException
 	 */
 	public static UrlAndHash Parse(TlsContext context, System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		byte[] urlEncoding = TlsUtilities.ReadOpaque16(input_, 1);
 		string url = Strings.FromByteArray(urlEncoding);
 		byte[] sha1Hash = null;

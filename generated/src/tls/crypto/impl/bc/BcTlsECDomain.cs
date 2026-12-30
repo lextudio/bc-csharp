@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using CustomNamedCurves = Org.BouncyCastle.Crypto.EC.CustomNamedCurves;
@@ -87,7 +87,7 @@ public partial class BcTlsECDomain : TlsECDomain {
 			ECPoint point = DecodePoint(encoding);
 			return new ECPublicKeyParameters(point, m_domainParameters);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.illegal_parameter, e);
 		}
 	}

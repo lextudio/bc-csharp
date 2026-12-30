@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IXof = Org.BouncyCastle.Crypto.IXof;
 
 public abstract partial class AsconXofBase : AsconBaseDigest, IXof {

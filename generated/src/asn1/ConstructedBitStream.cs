@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class ConstructedBitStream : InputStream {
 	private readonly Asn1StreamParser m_parser;
@@ -36,7 +36,7 @@ internal partial class ConstructedBitStream : InputStream {
 				return -1;
 			}
 			m_first = false;
-			m_currentStream = Sharpen.InputStream.From(m_currentParser.GetBitStream());
+			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(m_currentParser.GetBitStream());
 		}
 		int totalRead = 0;
 		for (; ; ) {
@@ -54,7 +54,7 @@ internal partial class ConstructedBitStream : InputStream {
 					m_currentStream = null;
 					return totalRead < 1 ? -1 : totalRead;
 				}
-				m_currentStream = Sharpen.InputStream.From(m_currentParser.GetBitStream());
+				m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(m_currentParser.GetBitStream());
 			}
 		}
 	}
@@ -69,7 +69,7 @@ internal partial class ConstructedBitStream : InputStream {
 				return -1;
 			}
 			m_first = false;
-			m_currentStream = Sharpen.InputStream.From(m_currentParser.GetBitStream());
+			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(m_currentParser.GetBitStream());
 		}
 		for (; ; ) {
 			int b = m_currentStream.Read();
@@ -82,7 +82,7 @@ internal partial class ConstructedBitStream : InputStream {
 				m_currentStream = null;
 				return -1;
 			}
-			m_currentStream = Sharpen.InputStream.From(m_currentParser.GetBitStream());
+			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(m_currentParser.GetBitStream());
 		}
 	}
 

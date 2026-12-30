@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.UA;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -25,7 +25,7 @@ public partial class Dstu4145Params : Asn1Encodable {
 	}
 
 	public Dstu4145Params(DerObjectIdentifier namedCurve, global::Org.BouncyCastle.Asn1.Asn1OctetString dke) {
-		byte[] dke_ = Sharpen.NetTypes.ToBytes(dke);
+		byte[] dke_ = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(dke);
 		this.namedCurve = namedCurve;
 		this.dke = Arrays.Clone(dke_);
 	}
@@ -48,12 +48,12 @@ public partial class Dstu4145Params : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Dke {
 		get {
-			return Sharpen.NetTypes.ToOctets(Arrays.Clone(dke));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(dke));
 		}
 	}
 
 	public static global::Org.BouncyCastle.Asn1.Asn1OctetString GetDefaultDke() {
-		return Sharpen.NetTypes.ToOctets(Arrays.Clone(DEFAULT_DKE));
+		return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(DEFAULT_DKE));
 	}
 
 	public virtual DerObjectIdentifier NamedCurve {

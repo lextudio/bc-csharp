@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Newhope;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using ExchangePair = Org.BouncyCastle.Pqc.Crypto.ExchangePair;
 using IExchangePairGenerator = Org.BouncyCastle.Pqc.Crypto.IExchangePairGenerator;

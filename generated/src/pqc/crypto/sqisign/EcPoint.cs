@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@code ec_point_t}: a point (X : Z) of the Kummer line of a Montgomery curve, that is a point up to sign given by

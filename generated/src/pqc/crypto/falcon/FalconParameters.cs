@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Falcon;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IPqcParameters = Org.BouncyCastle.Crypto.Parameters.IPqcParameters;
 

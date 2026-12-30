@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Rfc8032;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal abstract partial class Wnaf {
 	internal static void GetSignedVar(int[] n, int width, byte[] ws) {

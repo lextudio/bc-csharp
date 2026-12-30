@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Io;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IMac = Org.BouncyCastle.Crypto.IMac;
 
 public partial class MacInputStream : FilterInputStream {

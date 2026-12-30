@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Hqc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;

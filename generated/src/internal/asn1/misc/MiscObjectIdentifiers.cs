@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Internal.Asn1.Misc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
 public partial interface IMiscObjectIdentifiers {

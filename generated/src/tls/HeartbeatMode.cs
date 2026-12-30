@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class HeartbeatMode {
 	public const short peer_allowed_to_send = 1;

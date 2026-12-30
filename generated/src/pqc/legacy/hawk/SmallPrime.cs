@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Legacy.Hawk;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class SmallPrime {
 	public readonly long p;

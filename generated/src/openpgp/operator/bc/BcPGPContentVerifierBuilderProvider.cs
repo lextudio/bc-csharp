@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using IPgpContentVerifier = Org.BouncyCastle.Bcpg.OpenPgp.IPgpContentVerifier;
 using IPgpContentVerifierBuilder = Org.BouncyCastle.Bcpg.OpenPgp.IPgpContentVerifierBuilder;

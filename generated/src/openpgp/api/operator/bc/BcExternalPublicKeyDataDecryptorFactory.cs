@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api.Operator.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using BcPublicKeyCryptoCallback = Org.BouncyCastle.Bcpg.OpenPgp.Bc.BcPublicKeyCryptoCallback;
 using BcPublicKeyDataDecryptorFactory = Org.BouncyCastle.Bcpg.OpenPgp.Bc.BcPublicKeyDataDecryptorFactory;

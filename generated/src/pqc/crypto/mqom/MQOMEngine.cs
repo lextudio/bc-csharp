@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Mqom;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
 /*

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
 using IPbeSecretKeyEncryptorFactory = Org.BouncyCastle.Bcpg.OpenPgp.IPbeSecretKeyEncryptorFactory;
 using IPgpDigestCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDigestCalculator;
@@ -35,7 +35,7 @@ public partial class BcCfbSecretKeyEncryptorFactory : IPbeSecretKeyEncryptorFact
 			checksumCalc = (new BcPgpDigestCalculatorProvider()).Get(IHashAlgorithmTags.SHA256);
 		}
 		catch (PgpException e) {
-			throw new Sharpen.RuntimeException(Throwables.TextOf(e), e);
+			throw new Org.BouncyCastle.Sharpen.RuntimeException(Throwables.TextOf(e), e);
 			// Does not happen in practice
 		}
 		return (new BcPbeSecretKeyEncryptorBuilder(symmetricKeyAlgorithm, checksumCalc, iterationCount)).Build(passphrase);

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using DefaultMultiBlockCipher = Org.BouncyCastle.Crypto.DefaultMultiBlockCipher;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using Integers = Org.BouncyCastle.Utilities.Integers;
@@ -9,12 +9,12 @@ public partial class TlsSrpUtilities {
 	public static readonly int? EXT_SRP = Integers.ValueOf(ExtensionType.srp);
 
 	public static void AddSrpExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, byte[] identity) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_SRP, CreateSrpExtension(identity));
 	}
 
 	public static byte[] GetSrpExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_SRP);
 		return extensionData == null ? null : ReadSrpExtension(extensionData);
 	}
@@ -34,12 +34,12 @@ public partial class TlsSrpUtilities {
 	}
 
 	public static BigInteger ReadSrpParameter(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		return new BigInteger(1, TlsUtilities.ReadOpaque16(input_, 1));
 	}
 
 	public static void WriteSrpParameter(BigInteger x, System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteOpaque16(BigIntegers.AsUnsignedByteArray(x), output_);
 	}
 

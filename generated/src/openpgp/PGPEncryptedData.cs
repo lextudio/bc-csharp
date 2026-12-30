@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IAeadAlgorithmTags = Org.BouncyCastle.Bcpg.IAeadAlgorithmTags;
@@ -27,7 +27,7 @@ public abstract partial class PgpEncryptedData : ISymmetricKeyAlgorithmTags, IAe
 		internal byte[] readBuffer = new byte[8192];
 
 		internal TruncatedStream(System.IO.Stream @in) {
-			InputStream in_ = Sharpen.InputStream.From(@in);
+			InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 			for (int i = 0; i != m_lookAhead.Length; i++) {
 				if ((m_lookAhead[i] = in_.Read()) < 0) {
 					throw new System.IO.EndOfStreamException();

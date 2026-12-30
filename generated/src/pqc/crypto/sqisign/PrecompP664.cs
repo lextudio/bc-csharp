@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Precomputed constants of the SQIsign v3.0 parameter set p664_17, p = 17 * 2^664 - 1 (NIST security level V).

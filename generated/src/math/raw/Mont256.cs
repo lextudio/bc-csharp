@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.Raw;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class Mont256 {
 	private const long M = 0xFFFFFFFFL;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.SphincsPlus;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Haraka-512 v2, https://eprint.iacr.org/2016/098.pdf

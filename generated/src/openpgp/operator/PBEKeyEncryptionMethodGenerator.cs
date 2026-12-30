@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadUtilities = Org.BouncyCastle.Bcpg.AeadUtilities;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ContainedPacket = Org.BouncyCastle.Bcpg.ContainedPacket;

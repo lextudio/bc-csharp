@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class DLFactory {
 	internal static readonly DLSequence EMPTY_SEQUENCE = new DLSequence();

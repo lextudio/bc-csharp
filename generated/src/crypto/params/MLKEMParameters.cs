@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IKemParameters = Org.BouncyCastle.Crypto.IKemParameters;
 using MLKemEngine = Org.BouncyCastle.Crypto.Kems.MLKem.MLKemEngine;
 

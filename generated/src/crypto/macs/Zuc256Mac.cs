@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Macs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IMac = Org.BouncyCastle.Crypto.IMac;
 using Zuc128CoreEngine = Org.BouncyCastle.Crypto.Engines.Zuc128CoreEngine;

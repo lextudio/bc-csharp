@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
@@ -100,7 +100,7 @@ public sealed partial class ProtocolName {
 	 * @throws IOException
 	 */
 	public void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteOpaque8(bytes, output_);
 	}
 
@@ -113,7 +113,7 @@ public sealed partial class ProtocolName {
 	 * @throws IOException
 	 */
 	public static ProtocolName Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		return new ProtocolName(TlsUtilities.ReadOpaque8(input_, 1));
 	}
 

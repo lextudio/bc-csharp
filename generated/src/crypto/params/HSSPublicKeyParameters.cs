@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 public partial class HssPublicKeyParameters : LmsKeyParameters, ILmsContextBasedVerifier {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Precomputed constants of the SQIsign v3.0 parameter set p324_3, p = 3 * 2^324 - 1 (NIST security level I).

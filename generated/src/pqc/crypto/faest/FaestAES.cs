@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Compute-S-box AES / Rijndael for FAEST v2.0.

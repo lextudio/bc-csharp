@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sdith;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
 
 /*

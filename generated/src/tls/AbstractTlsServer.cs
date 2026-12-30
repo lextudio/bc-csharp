@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
 using TlsDHConfig = Org.BouncyCastle.Tls.Crypto.TlsDHConfig;
@@ -151,8 +151,8 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 	}
 
 	protected virtual bool IsSelectableCipherSuite(int cipherSuite, int availCurveBits, int availFiniteFieldBits, System.Collections.Generic.IList<System.Int16> sigAlgs) {
-		Vector<object> sigAlgs_ = Sharpen.NetCollections.From(sigAlgs, (Vector<object>)null);
-		return TlsUtilities.IsValidVersionForCipherSuite(cipherSuite, m_context.ServerVersion) && availCurveBits >= TlsEccUtilities.GetMinimumCurveBits(cipherSuite) && availFiniteFieldBits >= TlsDHUtilities.GetMinimumFiniteFieldBits(cipherSuite) && TlsUtilities.IsValidCipherSuiteForSignatureAlgorithms(cipherSuite, Sharpen.NetCollections.ToList<System.Int16>(sigAlgs_));
+		Vector<object> sigAlgs_ = Org.BouncyCastle.Sharpen.NetCollections.From(sigAlgs, (Vector<object>)null);
+		return TlsUtilities.IsValidVersionForCipherSuite(cipherSuite, m_context.ServerVersion) && availCurveBits >= TlsEccUtilities.GetMinimumCurveBits(cipherSuite) && availFiniteFieldBits >= TlsDHUtilities.GetMinimumFiniteFieldBits(cipherSuite) && TlsUtilities.IsValidCipherSuiteForSignatureAlgorithms(cipherSuite, Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int16>(sigAlgs_));
 	}
 
 	protected virtual bool PreferLocalCipherSuites() {
@@ -223,11 +223,11 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 	}
 
 	protected virtual ProtocolName SelectProtocolName() {
-		Vector<object> serverProtocolNames = Sharpen.NetCollections.From(GetProtocolNames(), (Vector<object>)null);
+		Vector<object> serverProtocolNames = Org.BouncyCastle.Sharpen.NetCollections.From(GetProtocolNames(), (Vector<object>)null);
 		if (null == serverProtocolNames || serverProtocolNames.IsEmpty()) {
 			return null;
 		}
-		ProtocolName result = SelectProtocolName(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(m_clientProtocolNames), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(serverProtocolNames));
+		ProtocolName result = SelectProtocolName(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(m_clientProtocolNames), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(serverProtocolNames));
 		if (null == result) {
 			throw new TlsFatalAlert(AlertDescription.no_application_protocol);
 		}
@@ -235,8 +235,8 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 	}
 
 	protected virtual ProtocolName SelectProtocolName(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ProtocolName> clientProtocolNames, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ProtocolName> serverProtocolNames) {
-		Vector<object> clientProtocolNames_ = Sharpen.NetCollections.From(clientProtocolNames, (Vector<object>)null);
-		Vector<object> serverProtocolNames_ = Sharpen.NetCollections.From(serverProtocolNames, (Vector<object>)null);
+		Vector<object> clientProtocolNames_ = Org.BouncyCastle.Sharpen.NetCollections.From(clientProtocolNames, (Vector<object>)null);
+		Vector<object> serverProtocolNames_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverProtocolNames, (Vector<object>)null);
 		for (int i = 0; i < serverProtocolNames_.Size(); ++i) {
 			ProtocolName serverProtocolName = (ProtocolName)serverProtocolNames_.ElementAt(i);
 			if (clientProtocolNames_.Contains(serverProtocolName)) {
@@ -316,7 +316,7 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 	}
 
 	public virtual TlsPskExternal GetExternalPsk(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.PskIdentity> identities) {
-		Vector<object> identities_ = Sharpen.NetCollections.From(identities, (Vector<object>)null);
+		Vector<object> identities_ = Org.BouncyCastle.Sharpen.NetCollections.From(identities, (Vector<object>)null);
 		return null;
 	}
 
@@ -357,10 +357,10 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 	}
 
 	public virtual void ProcessClientExtensions(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> clientExtensions) {
-		Hashtable<object, object> clientExtensions_ = Sharpen.NetCollections.From(clientExtensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> clientExtensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(clientExtensions, (Hashtable<object, object>)null);
 		this.m_clientExtensions = clientExtensions_;
 		if (null != clientExtensions_) {
-			this.m_clientProtocolNames = Sharpen.NetCollections.From(TlsExtensionsUtilities.GetAlpnExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_)), (Vector<object>)null);
+			this.m_clientProtocolNames = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.GetAlpnExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_)), (Vector<object>)null);
 			if (ShouldSelectProtocolNameEarly()) {
 				if (null != m_clientProtocolNames && !m_clientProtocolNames.IsEmpty()) {
 					this.m_selectedProtocolName = SelectProtocolName();
@@ -368,15 +368,15 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 			}
 			// TODO[tls13] Don't need these if we have negotiated (D)TLS 1.3+
 			{
-				this.m_encryptThenMACOffered = TlsExtensionsUtilities.HasEncryptThenMacExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
-				this.m_truncatedHMacOffered = TlsExtensionsUtilities.HasTruncatedHmacExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
-				this.m_statusRequestV2 = Sharpen.NetCollections.From(TlsExtensionsUtilities.GetStatusRequestV2Extension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_)), (Vector<object>)null);
-				this.m_trustedCAKeys = Sharpen.NetCollections.From(TlsExtensionsUtilities.GetTrustedCAKeysExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_)), (Vector<object>)null);
+				this.m_encryptThenMACOffered = TlsExtensionsUtilities.HasEncryptThenMacExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
+				this.m_truncatedHMacOffered = TlsExtensionsUtilities.HasTruncatedHmacExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
+				this.m_statusRequestV2 = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.GetStatusRequestV2Extension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_)), (Vector<object>)null);
+				this.m_trustedCAKeys = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.GetTrustedCAKeysExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_)), (Vector<object>)null);
 				// We only support uncompressed format, this is just to validate the extension, and note its presence.
-				this.m_clientSentECPointFormats = (null != TlsExtensionsUtilities.GetSupportedPointFormatsExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_)));
+				this.m_clientSentECPointFormats = (null != TlsExtensionsUtilities.GetSupportedPointFormatsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_)));
 			}
-			this.m_certificateStatusRequest = TlsExtensionsUtilities.GetStatusRequestExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
-			this.m_maxFragmentLengthOffered = TlsExtensionsUtilities.GetMaxFragmentLengthExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
+			this.m_certificateStatusRequest = TlsExtensionsUtilities.GetStatusRequestExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
+			this.m_maxFragmentLengthOffered = TlsExtensionsUtilities.GetMaxFragmentLengthExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
 			if (m_maxFragmentLengthOffered >= 0 && !MaxFragmentLength.IsValid(m_maxFragmentLengthOffered)) {
 				throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 			}
@@ -416,7 +416,7 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 			 * somewhat inelegant but is a compromise designed to minimize changes to the original
 			 * cipher suite design.
 			 */
-			Vector<object> sigAlgs = Sharpen.NetCollections.From(TlsUtilities.GetUsableSignatureAlgorithms(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(Sharpen.NetCollections.From(securityParameters.ClientSigAlgs, (Vector<object>)null))), (Vector<object>)null);
+			Vector<object> sigAlgs = Org.BouncyCastle.Sharpen.NetCollections.From(TlsUtilities.GetUsableSignatureAlgorithms(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(Org.BouncyCastle.Sharpen.NetCollections.From(securityParameters.ClientSigAlgs, (Vector<object>)null))), (Vector<object>)null);
 			/*
 			 * RFC 4429 5.1. A server that receives a ClientHello containing one or both of these
 			 * extensions MUST use the client's enumerated capabilities to guide its selection of an
@@ -429,7 +429,7 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 			int[] cipherSuites = TlsUtilities.GetCommonCipherSuites(m_offeredCipherSuites, GetCipherSuites(), PreferLocalCipherSuites());
 			for (int i = 0; i < cipherSuites.Length; ++i) {
 				int cipherSuite = cipherSuites[i];
-				if (IsSelectableCipherSuite(cipherSuite, availCurveBits, availFiniteFieldBits, Sharpen.NetCollections.ToList<System.Int16>(sigAlgs)) && SelectCipherSuite(cipherSuite)) {
+				if (IsSelectableCipherSuite(cipherSuite, availCurveBits, availFiniteFieldBits, Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int16>(sigAlgs)) && SelectCipherSuite(cipherSuite)) {
 					return cipherSuite;
 				}
 			}
@@ -457,11 +457,11 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 				 * client.
 				 */
 				if (TlsUtilities.IsBlockCipherSuite(this.m_selectedCipherSuite)) {
-					TlsExtensionsUtilities.AddEncryptThenMacExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions));
+					TlsExtensionsUtilities.AddEncryptThenMacExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions));
 				}
 			}
 			if (this.m_truncatedHMacOffered && AllowTruncatedHmac()) {
-				TlsExtensionsUtilities.AddTruncatedHmacExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions));
+				TlsExtensionsUtilities.AddTruncatedHmacExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions));
 			}
 			if (this.m_clientSentECPointFormats && TlsEccUtilities.IsEccCipherSuite(this.m_selectedCipherSuite)) {
 				/*
@@ -469,7 +469,7 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 				 * message including a Supported Point Formats Extension appends this extension (along
 				 * with others) to its ServerHello message, enumerating the point formats it can parse.
 				 */
-				TlsExtensionsUtilities.AddSupportedPointFormatsExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions), new short[] { ECPointFormat.uncompressed });
+				TlsExtensionsUtilities.AddSupportedPointFormatsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions), new short[] { ECPointFormat.uncompressed });
 			}
 			if (null != this.m_statusRequestV2 && AllowMultiCertStatus()) {
 				/*
@@ -488,14 +488,14 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 				TlsExtensionsUtilities.AddEmptyExtensionData(m_serverExtensions, TlsExtensionsUtilities.EXT_status_request);
 			}
 			if (null != this.m_trustedCAKeys && AllowTrustedCAIndication()) {
-				TlsExtensionsUtilities.AddTrustedCAKeysExtensionServer(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions));
+				TlsExtensionsUtilities.AddTrustedCAKeysExtensionServer(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions));
 			}
 		}
 		if (this.m_maxFragmentLengthOffered >= 0 && MaxFragmentLength.IsValid(m_maxFragmentLengthOffered)) {
-			TlsExtensionsUtilities.AddMaxFragmentLengthExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions), this.m_maxFragmentLengthOffered);
+			TlsExtensionsUtilities.AddMaxFragmentLengthExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions), this.m_maxFragmentLengthOffered);
 		}
 		// RFC 7250 4.2 for server_certificate_type
-		short[] serverCertTypes = TlsExtensionsUtilities.GetServerCertificateTypeExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_clientExtensions));
+		short[] serverCertTypes = TlsExtensionsUtilities.GetServerCertificateTypeExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_clientExtensions));
 		if (serverCertTypes != null) {
 			TlsCredentials credentials = GetCredentials();
 			if (credentials != null) {
@@ -509,12 +509,12 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 					throw new TlsFatalAlert(AlertDescription.unsupported_certificate);
 				}
 				// outcome 3: we support the extension and have a common type
-				TlsExtensionsUtilities.AddServerCertificateTypeExtensionServer(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions), serverCertificateType);
+				TlsExtensionsUtilities.AddServerCertificateTypeExtensionServer(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions), serverCertificateType);
 			}
 		}
 		// TODO If we won't be sending a CertificateRequest, this extension can be ignored
 		// RFC 7250 4.2 for client_certificate_type
-		short[] remoteClientCertTypes = TlsExtensionsUtilities.GetClientCertificateTypeExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_clientExtensions));
+		short[] remoteClientCertTypes = TlsExtensionsUtilities.GetClientCertificateTypeExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_clientExtensions));
 		if (remoteClientCertTypes != null) {
 			short[] localClientCertTypes = GetAllowedClientCertificateTypes();
 			if (localClientCertTypes != null) {
@@ -545,15 +545,15 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 					throw new TlsFatalAlert(AlertDescription.unsupported_certificate);
 				}
 				// outcome 3: we support the extension and have a common type
-				TlsExtensionsUtilities.AddClientCertificateTypeExtensionServer(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions), selectedType);
+				TlsExtensionsUtilities.AddClientCertificateTypeExtensionServer(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions), selectedType);
 			}
 			// else outcome 1: we don't support the extension
 		}
-		return Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions);
 	}
 
 	public virtual void GetServerExtensionsForConnection(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> serverExtensions) {
-		Hashtable<object, object> serverExtensions_ = Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> serverExtensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
 		if (!ShouldSelectProtocolNameEarly()) {
 			if (null != m_clientProtocolNames && !m_clientProtocolNames.IsEmpty()) {
 				this.m_selectedProtocolName = SelectProtocolName();
@@ -568,7 +568,7 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 			serverExtensions_.Remove(TlsExtensionsUtilities.EXT_application_layer_protocol_negotiation);
 		}
 		else {
-			TlsExtensionsUtilities.AddAlpnExtensionServer(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverExtensions_), m_selectedProtocolName);
+			TlsExtensionsUtilities.AddAlpnExtensionServer(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverExtensions_), m_selectedProtocolName);
 		}
 		if (ProtocolVersion.DTLSv12.Equals(m_context.ServerVersion)) {
 			/*
@@ -578,7 +578,7 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 			if (m_clientExtensions != null && m_clientExtensions.ContainsKey(Integers.ValueOf(ExtensionType.connection_id))) {
 				byte[] serverConnectionID = GetNewConnectionID();
 				if (serverConnectionID != null) {
-					TlsExtensionsUtilities.AddConnectionIDExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverExtensions_), serverConnectionID);
+					TlsExtensionsUtilities.AddConnectionIDExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverExtensions_), serverConnectionID);
 				}
 			}
 		}
@@ -617,7 +617,7 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, TlsServer {
 	}
 
 	public virtual void ProcessClientSupplementalData(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SupplementalDataEntry> clientSupplementalData) {
-		Vector<object> clientSupplementalData_ = Sharpen.NetCollections.From(clientSupplementalData, (Vector<object>)null);
+		Vector<object> clientSupplementalData_ = Org.BouncyCastle.Sharpen.NetCollections.From(clientSupplementalData, (Vector<object>)null);
 		if (clientSupplementalData_ != null) {
 			throw new TlsFatalAlert(AlertDescription.unexpected_message);
 		}

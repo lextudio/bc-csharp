@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using IPacketTags = Org.BouncyCastle.Bcpg.IPacketTags;
 using LiteralDataPacket = Org.BouncyCastle.Bcpg.LiteralDataPacket;
@@ -50,8 +50,8 @@ public partial class PgpLiteralData {
 	 * @param inStream an input stream containing an encoding of PGP literal data.
 	 * @throws IOException if an error occurs reading from the PGP input.
 	 */
-	public PgpLiteralData(System.IO.Stream inStream) : this(Utilities.CreateBcpgInputStream(Sharpen.InputStream.From(inStream), (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.LITERAL_DATA))) {
-		InputStream inStream_ = Sharpen.InputStream.From(inStream);
+	public PgpLiteralData(System.IO.Stream inStream) : this(Utilities.CreateBcpgInputStream(Org.BouncyCastle.Sharpen.InputStream.From(inStream), (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.LITERAL_DATA))) {
+		InputStream inStream_ = Org.BouncyCastle.Sharpen.InputStream.From(inStream);
 	}
 
 	/*
@@ -100,7 +100,7 @@ public partial class PgpLiteralData {
 	 */
 	public virtual System.DateTime ModificationTime {
 		get {
-			return Sharpen.NetTypes.ToDateTime(new Date(data.ModificationTime));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(data.ModificationTime));
 		}
 	}
 
@@ -116,6 +116,6 @@ public partial class PgpLiteralData {
 	 * Equivalent to {@link #getInputStream()}.
 	 */
 	public virtual System.IO.Stream GetDataStream() {
-		return Sharpen.InputStream.From(this.GetInputStream());
+		return Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream());
 	}
 }

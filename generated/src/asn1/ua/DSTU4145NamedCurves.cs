@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.UA;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;

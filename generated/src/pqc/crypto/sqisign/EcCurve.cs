@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@code ec_curve_t}: the Montgomery curve y^2 = x^3 + (A/C) x^2 + x given projectively by (A : C), C != 0,

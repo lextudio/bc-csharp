@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
 using CryptlibObjectIdentifiers = Org.BouncyCastle.Asn1.Cryptlib.CryptlibObjectIdentifiers;
@@ -241,7 +241,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	 */
 	public virtual System.DateTime CreationTime {
 		get {
-			return Sharpen.NetTypes.ToDateTime(Sharpen.NetTypes.ToDate(publicPk.GetTime()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(Org.BouncyCastle.Sharpen.NetTypes.ToDate(publicPk.GetTime()));
 		}
 	}
 
@@ -319,14 +319,14 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		long keyID = KeyId;
 		long expiryTime = -1;
 		long lastDate = -1;
-		Iterator<PgpSignature> signatures = Sharpen.NetCollections.From(this.GetSignaturesOfType(signatureType), (Iterator<PgpSignature>)null);
+		Iterator<PgpSignature> signatures = Org.BouncyCastle.Sharpen.NetCollections.From(this.GetSignaturesOfType(signatureType), (Iterator<PgpSignature>)null);
 		while (signatures.HasNext()) {
 			PgpSignature sig = (PgpSignature)signatures.Next();
 			if (sig.KeyId == keyID) {
 				// RFC 4880 5.2.4.1: the most recent self-signature wins, even if
 				// it omits the Key Expiration Time subpacket (which removes any
 				// previously asserted expiry).
-				long thisDate = Sharpen.NetTypes.ToDate(sig.CreationTime).GetTime();
+				long thisDate = Org.BouncyCastle.Sharpen.NetTypes.ToDate(sig.CreationTime).GetTime();
 				if (thisDate > lastDate) {
 					lastDate = thisDate;
 					PgpSignatureSubpacketVector hashed = sig.GetHashedSubPackets();
@@ -451,7 +451,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 				}
 			}
 		}
-		return Sharpen.NetCollections.ToList<System.String, string>(temp.Iterator());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String, string>(temp.Iterator());
 	}
 
 	/*
@@ -467,7 +467,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 				temp.Add(((UserIdPacket)ids.Get(i)).GetRawId());
 			}
 		}
-		return Sharpen.NetCollections.ToList<System.Byte[], byte[]>(temp.Iterator());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Byte[], byte[]>(temp.Iterator());
 	}
 
 	/*
@@ -482,7 +482,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 				temp.Add((PgpUserAttributeSubpacketVector)ids.Get(i));
 			}
 		}
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector, PgpUserAttributeSubpacketVector>(temp.Iterator());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector, PgpUserAttributeSubpacketVector>(temp.Iterator());
 	}
 
 	/*
@@ -492,7 +492,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	 * @return an iterator of PGPSignature objects.
 	 */
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetSignaturesForId(string id) {
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(GetSignaturesForId(new UserIdPacket(id)));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(GetSignaturesForId(new UserIdPacket(id)));
 	}
 
 	/*
@@ -502,7 +502,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	 * @return an iterator of PGPSignature objects.
 	 */
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetSignaturesForId(byte[] rawID) {
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(GetSignaturesForId(new UserIdPacket(rawID)));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(GetSignaturesForId(new UserIdPacket(rawID)));
 	}
 
 	/*
@@ -513,18 +513,18 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	 */
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetSignaturesForKeyID(long keyID) {
 		List<PgpSignature> sigs = new ArrayList<PgpSignature>();
-		for (Iterator<PgpSignature> it = Sharpen.NetCollections.From(GetSignatures(), (Iterator<PgpSignature>)null); it.HasNext(); ) {
+		for (Iterator<PgpSignature> it = Org.BouncyCastle.Sharpen.NetCollections.From(GetSignatures(), (Iterator<PgpSignature>)null); it.HasNext(); ) {
 			PgpSignature sig = (PgpSignature)it.Next();
 			if (sig.KeyId == keyID) {
 				sigs.Add(sig);
 			}
 		}
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(sigs.Iterator());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(sigs.Iterator());
 	}
 
 	public virtual Iterator<PgpSignature> GetSignaturesForKey(KeyIdentifier identifier) {
 		List<PgpSignature> sigs = new ArrayList<PgpSignature>();
-		for (Iterator<PgpSignature> it = Sharpen.NetCollections.From(GetSignatures(), (Iterator<PgpSignature>)null); it.HasNext(); ) {
+		for (Iterator<PgpSignature> it = Org.BouncyCastle.Sharpen.NetCollections.From(GetSignatures(), (Iterator<PgpSignature>)null); it.HasNext(); ) {
 			PgpSignature sig = (PgpSignature)it.Next();
 			if (identifier.IsPresentIn(sig.GetKeyIdentifiers())) {
 				sigs.Add(sig);
@@ -560,7 +560,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 				signatures.AddAll((List<PgpSignature>)idSigs.Get(i));
 			}
 		}
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(attributeFound ? signatures.Iterator() : null);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(attributeFound ? signatures.Iterator() : null);
 	}
 
 	/*
@@ -571,14 +571,14 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	 */
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetSignaturesOfType(int signatureType) {
 		List<PgpSignature> l = new ArrayList<PgpSignature>();
-		Iterator<PgpSignature> it = Sharpen.NetCollections.From(this.GetSignatures(), (Iterator<PgpSignature>)null);
+		Iterator<PgpSignature> it = Org.BouncyCastle.Sharpen.NetCollections.From(this.GetSignatures(), (Iterator<PgpSignature>)null);
 		while (it.HasNext()) {
 			PgpSignature sig = (PgpSignature)it.Next();
 			if (sig.SignatureType == signatureType) {
 				l.Add(sig);
 			}
 		}
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(l.Iterator());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(l.Iterator());
 	}
 
 	/*
@@ -592,10 +592,10 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 			for (int i = 0; i != idSigs.Size(); i++) {
 				sigs.AddAll((List<PgpSignature>)idSigs.Get(i));
 			}
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(sigs.Iterator());
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(sigs.Iterator());
 		}
 		else {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(subSigs.Iterator());
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(subSigs.Iterator());
 		}
 	}
 
@@ -607,10 +607,10 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetKeySignatures() {
 		if (subSigs == null) {
 			List<PgpSignature> sigs = new ArrayList<PgpSignature>(keySigs);
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(sigs.Iterator());
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(sigs.Iterator());
 		}
 		else {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(subSigs.Iterator());
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(subSigs.Iterator());
 		}
 	}
 
@@ -640,7 +640,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	}
 
 	public virtual void Encode(System.IO.Stream outStream) {
-		OutputStream outStream_ = Sharpen.OutputStream.From(outStream);
+		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		Encode(outStream_, false);
 	}
 
@@ -652,14 +652,14 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	 * @throws IOException in case of encoding error.
 	 */
 	public virtual void Encode(System.IO.Stream outStream, bool forTransfer) {
-		OutputStream outStream_ = Sharpen.OutputStream.From(outStream);
+		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		BcpgOutputStream @out = BcpgOutputStream.Wrap(outStream_);
 		@out.WritePacket(publicPk);
 		if (!forTransfer && trustPk != null) {
 			@out.WritePacket(trustPk);
 		}
 		if (subSigs == null) {
-			Utilities.EncodePgpSignatures(@out, Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(keySigs), false);
+			Utilities.EncodePgpSignatures(@out, Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(keySigs), false);
 			for (int i = 0; i != ids.Size(); i++) {
 				if (ids.Get(i) is UserIdPacket) {
 					UserIdPacket id = (UserIdPacket)ids.Get(i);
@@ -673,11 +673,11 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 					@out.WritePacket((TrustPacket)idTrusts.Get(i));
 				}
 				List<PgpSignature> sigs = (List<PgpSignature>)idSigs.Get(i);
-				Utilities.EncodePgpSignatures(@out, Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(sigs), forTransfer);
+				Utilities.EncodePgpSignatures(@out, Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(sigs), forTransfer);
 			}
 		}
 		else {
-			Utilities.EncodePgpSignatures(@out, Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(subSigs), forTransfer);
+			Utilities.EncodePgpSignatures(@out, Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(subSigs), forTransfer);
 		}
 	}
 

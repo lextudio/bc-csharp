@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Hpke;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * An HPKE encryption / decryption context produced by one of the

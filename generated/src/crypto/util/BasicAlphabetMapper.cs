@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IAlphabetMapper = Org.BouncyCastle.Crypto.IAlphabetMapper;
 
 /*

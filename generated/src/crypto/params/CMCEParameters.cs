@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CmceEngine = Org.BouncyCastle.Crypto.Kems.Cmce.CmceEngine;
 using IKemParameters = Org.BouncyCastle.Crypto.IKemParameters;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.Encoders;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Utilities for working with UTF-8 encodings.

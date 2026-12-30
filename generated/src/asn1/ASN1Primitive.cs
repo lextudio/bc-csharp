@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 
 /*
@@ -11,14 +11,14 @@ public abstract partial class Asn1Object : Asn1Encodable {
 	}
 
 	public override void EncodeTo(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		Asn1OutputStream asn1Out = Asn1OutputStream.Create(output_);
 		asn1Out.WritePrimitive(this, true);
 		asn1Out.FlushInternal();
 	}
 
 	public override void EncodeTo(System.IO.Stream output, string encoding) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		Asn1OutputStream asn1Out = Asn1OutputStream.Create(output_, encoding);
 		asn1Out.WritePrimitive(this, true);
 		asn1Out.FlushInternal();
@@ -54,7 +54,7 @@ public abstract partial class Asn1Object : Asn1Encodable {
 	 * @throws IOException if there is a problem parsing the data.
 	 */
 	public static Asn1Object FromStream(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		Asn1InputStream aIn = new Asn1InputStream(input_);
 		try {
 			// NOTE: Leave open

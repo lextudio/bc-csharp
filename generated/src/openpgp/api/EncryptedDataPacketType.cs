@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using InputStreamPacket = Org.BouncyCastle.Bcpg.InputStreamPacket;
 using PgpEncryptedDataList = Org.BouncyCastle.Bcpg.OpenPgp.PgpEncryptedDataList;
@@ -12,7 +12,7 @@ using UnsupportedPacketVersionException = Org.BouncyCastle.Bcpg.UnsupportedPacke
 /*
  * Encryption Mode.
  */
-public partial class EncryptedDataPacketType : Sharpen.Enum {
+public partial class EncryptedDataPacketType : Org.BouncyCastle.Sharpen.Enum {
 	/*
 	 * Symmetrically-Encrypted Data packet.
 	 * This method is deprecated, as it does not protect against malleability.
@@ -53,7 +53,7 @@ public partial class EncryptedDataPacketType : Sharpen.Enum {
 	}
 
 	public static EncryptedDataPacketType ValueOf(string name) {
-		return (EncryptedDataPacketType)Sharpen.Enum.ValueOf(typeof(EncryptedDataPacketType), name);
+		return (EncryptedDataPacketType)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(EncryptedDataPacketType), name);
 	}
 
 	// "v5"

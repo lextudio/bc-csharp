@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.Owl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
 /*

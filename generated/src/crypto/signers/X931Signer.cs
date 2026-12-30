@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -93,7 +93,7 @@ public partial class X931Signer : ISigner {
 	}
 
 	public virtual void Init(bool forSigning, ICipherParameters param) {
-		kParam = Sharpen.NetTypes.WithoutRandom<RsaKeyParameters>(param);
+		kParam = Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<RsaKeyParameters>(param);
 		cipher.Init(forSigning, kParam);
 		keyBits = kParam.Modulus.BitLength();
 		block = new byte[(keyBits + 7) / 8];
@@ -172,7 +172,7 @@ public partial class X931Signer : ISigner {
 		try {
 			block = cipher.ProcessBlock(signature, 0, signature.Length);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			Reset();
 			return false;
 		}

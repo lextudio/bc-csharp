@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Gpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Characters = Org.BouncyCastle.Utilities.Characters;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using PgpExtendedKeyAttribute = Org.BouncyCastle.Bcpg.OpenPgp.PgpExtendedKeyAttribute;
@@ -155,7 +155,7 @@ public partial class SExpression {
 					try {
 						expr.AddValue(Hex.Decode(accumulator.ToByteArray()));
 					}
-					catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+					catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 						throw new System.IO.IOException("invalid hex data in S-Expression");
 					}
 				}
@@ -497,7 +497,7 @@ public partial class SExpression {
 		try {
 			ToCanonicalForm(bos);
 		}
-		catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
+		catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
 			throw new PgpRuntimeOperationException(ex.Message, ex);
 		}
 		return bos.ToByteArray();

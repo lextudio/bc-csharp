@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.Sig;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ISignatureSubpacketTags = Org.BouncyCastle.Bcpg.ISignatureSubpacketTags;
 using SignatureSubpacket = Org.BouncyCastle.Bcpg.SignatureSubpacket;
 
@@ -17,7 +17,7 @@ public partial class SignatureCreationTime : SignatureSubpacket {
 	 * @deprecated Will be removed
 	 */
 	protected static byte[] TimeToBytes(System.DateTime date) {
-		Date date_ = Sharpen.NetTypes.ToDate(date);
+		Date date_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(date);
 		long t = date_.GetTime() / 1000;
 		return Utilities.TimeToBytes(t);
 	}
@@ -25,15 +25,15 @@ public partial class SignatureCreationTime : SignatureSubpacket {
 	public SignatureCreationTime(bool critical, bool isLongLength, byte[] data) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.CREATION_TIME), critical, isLongLength, Utilities.CheckTimeData(data)) {
 	}
 
-	public SignatureCreationTime(bool critical, System.DateTime date) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.CREATION_TIME), critical, false, TimeToBytes(Sharpen.NetTypes.ToDateTime(Sharpen.NetTypes.ToDate(date)))) {
-		Date date_ = Sharpen.NetTypes.ToDate(date);
+	public SignatureCreationTime(bool critical, System.DateTime date) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.CREATION_TIME), critical, false, TimeToBytes(Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(Org.BouncyCastle.Sharpen.NetTypes.ToDate(date)))) {
+		Date date_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(date);
 	}
 
-	public SignatureCreationTime(Date date) : this(true, Sharpen.NetTypes.ToDateTime(date)) {
+	public SignatureCreationTime(Date date) : this(true, Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(date)) {
 	}
 
 	public virtual System.DateTime GetTime() {
 		long time = Utilities.TimeFromBytes(data);
-		return Sharpen.NetTypes.ToDateTime(new Date(time * 1000));
+		return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(time * 1000));
 	}
 }

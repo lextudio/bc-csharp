@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
@@ -33,7 +33,7 @@ public partial class DigestedData : Asn1Encodable {
 	private Asn1OctetString digest;
 
 	public DigestedData(AlgorithmIdentifier digestAlgorithm, ContentInfo encapContentInfo, global::Org.BouncyCastle.Asn1.Asn1OctetString digest) {
-		byte[] digest_ = Sharpen.NetTypes.ToBytes(digest);
+		byte[] digest_ = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(digest);
 		this.version = DerInteger.Zero;
 		this.digestAlgorithm = digestAlgorithm;
 		this.encapContentInfo = encapContentInfo;
@@ -115,7 +115,7 @@ public partial class DigestedData : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Digest {
 		get {
-			return Sharpen.NetTypes.ToOctets(Arrays.Clone(digest.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(digest.GetOctets()));
 		}
 	}
 }

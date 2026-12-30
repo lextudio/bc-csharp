@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IDerivationParameters = Org.BouncyCastle.Crypto.IDerivationParameters;
 
 /*

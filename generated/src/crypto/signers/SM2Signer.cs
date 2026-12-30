@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using CryptoException = Org.BouncyCastle.Crypto.CryptoException;
@@ -132,7 +132,7 @@ public partial class SM2Signer : ISigner, IECConstants {
 			BigInteger[] rs = encoding.Decode(ecParams.N, signature);
 			return VerifySignature(rs[0], rs[1]);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			if (LOG.IsLoggable(Level.FINE)) {
 				LOG.Log(Level.FINE, "SM2 signature verification failed due to exception", e);
 			}
@@ -186,7 +186,7 @@ public partial class SM2Signer : ISigner, IECConstants {
 		try {
 			return encoding.Encode(ecParams.N, r, s);
 		}
-		catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
+		catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
 			throw new CryptoException("unable to encode signature: " + ex.Message, ex);
 		}
 		finally {

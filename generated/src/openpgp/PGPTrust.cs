@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using TrustPacket = Org.BouncyCastle.Bcpg.TrustPacket;

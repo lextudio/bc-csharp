@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
@@ -415,7 +415,7 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 		try {
 			return PublicKeyReader.CreateKey(m_keyInfo);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.unsupported_certificate, e);
 		}
 	}

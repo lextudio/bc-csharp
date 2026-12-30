@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using SM3Digest = Org.BouncyCastle.Crypto.Digests.SM3Digest;

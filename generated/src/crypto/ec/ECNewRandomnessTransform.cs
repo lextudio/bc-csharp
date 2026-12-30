@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;

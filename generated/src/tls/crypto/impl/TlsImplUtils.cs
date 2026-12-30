@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ExporterLabel = Org.BouncyCastle.Tls.ExporterLabel;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;

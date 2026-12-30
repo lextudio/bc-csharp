@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Endo;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ECPointMap = Org.BouncyCastle.Math.EC.ECPointMap;
 
 public partial interface ECEndomorphism {

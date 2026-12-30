@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Tools;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CustomNamedCurves = Org.BouncyCastle.Crypto.EC.CustomNamedCurves;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
@@ -11,8 +11,8 @@ using X9ECParametersHolder = Org.BouncyCastle.Asn1.X9.X9ECParametersHolder;
 
 public partial class F2mSqrtOptimizer {
 	public static void Main(string[] args) {
-		SortedSet<object> names = new TreeSet<object>(EnumToList(Sharpen.NetCollections.From(ECNamedCurveTable.Names, (Enumeration<object>)null)));
-		names.AddAll(EnumToList(Sharpen.NetCollections.From(CustomNamedCurves.Names, (Enumeration<object>)null)));
+		SortedSet<object> names = new TreeSet<object>(EnumToList(Org.BouncyCastle.Sharpen.NetCollections.From(ECNamedCurveTable.Names, (Enumeration<object>)null)));
+		names.AddAll(EnumToList(Org.BouncyCastle.Sharpen.NetCollections.From(CustomNamedCurves.Names, (Enumeration<object>)null)));
 		Iterator<object> it = names.Iterator();
 		while (it.HasNext()) {
 			string name = (string)it.Next();

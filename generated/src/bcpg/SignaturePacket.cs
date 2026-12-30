@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IssuerFingerprint = Org.BouncyCastle.Bcpg.Sig.IssuerFingerprint;
 using IssuerKeyId = Org.BouncyCastle.Bcpg.Sig.IssuerKeyId;
@@ -290,9 +290,9 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 
 	private long ParseCreationTimeOrThrow(SignatureCreationTime creationTime) {
 		try {
-			return Sharpen.NetTypes.ToDate(creationTime.GetTime()).GetTime();
+			return Org.BouncyCastle.Sharpen.NetTypes.ToDate(creationTime.GetTime()).GetTime();
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new MalformedPacketException("Malformed SignatureCreationTime subpacket.", e);
 		}
 	}
@@ -494,7 +494,7 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 				}
 			}
 			catch (System.IO.IOException e) {
-				throw new Sharpen.RuntimeException("exception generating trailer: " + Strings.Of(e));
+				throw new Org.BouncyCastle.Sharpen.RuntimeException("exception generating trailer: " + Strings.Of(e));
 			}
 			trailer = sOut.ToByteArray();
 		}
@@ -546,7 +546,7 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 			bcOut.Close();
 		}
 		catch (System.IO.IOException e) {
-			throw new Sharpen.RuntimeException("internal error: " + Strings.Of(e));
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("internal error: " + Strings.Of(e));
 		}
 		return bOut.ToByteArray();
 	}
@@ -629,7 +629,7 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	private void SetCreationTime() {
 		for (int i = 0; i != hashedData.Length; i++) {
 			if (hashedData[i] is SignatureCreationTime) {
-				creationTime = Sharpen.NetTypes.ToDate(((SignatureCreationTime)hashedData[i]).GetTime()).GetTime();
+				creationTime = Org.BouncyCastle.Sharpen.NetTypes.ToDate(((SignatureCreationTime)hashedData[i]).GetTime()).GetTime();
 				break;
 			}
 		}

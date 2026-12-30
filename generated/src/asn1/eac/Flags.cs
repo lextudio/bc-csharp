@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Eac;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class Flags {
 	internal int value = 0;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IsapDigest = Org.BouncyCastle.Crypto.Digests.IsapDigest;
 using Longs = Org.BouncyCastle.Utilities.Longs;
 

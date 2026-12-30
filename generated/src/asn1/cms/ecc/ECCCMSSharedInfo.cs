@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cms.Ecc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
@@ -30,15 +30,15 @@ public partial class ECC_CMS_SharedInfo : Asn1Encodable {
 	private readonly byte[] suppPubInfo;
 
 	public ECC_CMS_SharedInfo(AlgorithmIdentifier keyInfo, global::Org.BouncyCastle.Asn1.Asn1OctetString entityUInfo, global::Org.BouncyCastle.Asn1.Asn1OctetString suppPubInfo) {
-		byte[] entityUInfo_ = Sharpen.NetTypes.ToBytes(entityUInfo);
-		byte[] suppPubInfo_ = Sharpen.NetTypes.ToBytes(suppPubInfo);
+		byte[] entityUInfo_ = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(entityUInfo);
+		byte[] suppPubInfo_ = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(suppPubInfo);
 		this.keyInfo = keyInfo;
 		this.entityUInfo = Arrays.Clone(entityUInfo_);
 		this.suppPubInfo = Arrays.Clone(suppPubInfo_);
 	}
 
 	public ECC_CMS_SharedInfo(AlgorithmIdentifier keyInfo, global::Org.BouncyCastle.Asn1.Asn1OctetString suppPubInfo) {
-		byte[] suppPubInfo_ = Sharpen.NetTypes.ToBytes(suppPubInfo);
+		byte[] suppPubInfo_ = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(suppPubInfo);
 		this.keyInfo = keyInfo;
 		this.entityUInfo = null;
 		this.suppPubInfo = Arrays.Clone(suppPubInfo_);

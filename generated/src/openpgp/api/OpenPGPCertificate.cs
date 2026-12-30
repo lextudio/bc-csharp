@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ArmoredOutputStream = Org.BouncyCastle.Bcpg.ArmoredOutputStream;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
@@ -102,7 +102,7 @@ public partial class OpenPgpCertificate {
 		this.keyRing = keyRing;
 		this.subkeys = new LinkedHashMap<KeyIdentifier, OpenPgpCertificate.OpenPgpSubkey>();
 		this.componentSignatureChains = new LinkedHashMap<OpenPgpCertificate.OpenPgpCertificateComponent, OpenPgpCertificate.OpenPgpSignatureChains>();
-		Iterator<PgpPublicKey> rawKeys = Sharpen.NetCollections.From(keyRing.GetPublicKeys(), (Iterator<PgpPublicKey>)null);
+		Iterator<PgpPublicKey> rawKeys = Org.BouncyCastle.Sharpen.NetCollections.From(keyRing.GetPublicKeys(), (Iterator<PgpPublicKey>)null);
 		PgpPublicKey rawPrimaryKey = rawKeys.Next();
 		this.primaryKey = new OpenPgpCertificate.OpenPgpPrimaryKey(rawPrimaryKey, this);
 		ProcessPrimaryKey(primaryKey);
@@ -336,7 +336,7 @@ public partial class OpenPgpCertificate {
 			return (PgpPublicKeyRing)keyRing;
 		}
 		List<PgpPublicKey> list = new ArrayList<PgpPublicKey>();
-		for (Iterator<PgpPublicKey> it = Sharpen.NetCollections.From(keyRing.GetPublicKeys(), (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
+		for (Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(keyRing.GetPublicKeys(), (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
 			list.Add(it.Next());
 		}
 		return new PgpPublicKeyRing(list);
@@ -358,7 +358,7 @@ public partial class OpenPgpCertificate {
 	 */
 	public virtual List<KeyIdentifier> GetAllKeyIdentifiers() {
 		List<KeyIdentifier> identifiers = new ArrayList<KeyIdentifier>();
-		for (Iterator<PgpPublicKey> it = Sharpen.NetCollections.From(keyRing.GetPublicKeys(), (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
+		for (Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(keyRing.GetPublicKeys(), (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
 			PgpPublicKey key = it.Next();
 			identifiers.Add(key.GetKeyIdentifier());
 		}
@@ -608,7 +608,7 @@ public partial class OpenPgpCertificate {
 		BcpgOutputStream pOut = new BcpgOutputStream(bOut, format);
 		// Make sure we export a TPK
 		List<PgpPublicKey> list = new ArrayList<PgpPublicKey>();
-		for (Iterator<PgpPublicKey> it = Sharpen.NetCollections.From(GetPGPKeyRing().GetPublicKeys(), (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
+		for (Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(GetPGPKeyRing().GetPublicKeys(), (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
 			list.Add(it.Next());
 		}
 		PgpPublicKeyRing publicKeys = new PgpPublicKeyRing(list);
@@ -1800,7 +1800,7 @@ public partial class OpenPgpCertificate {
 			}
 			long exp = hashed.GetKeyExpirationTime();
 			if (exp < 0) {
-				throw new Sharpen.RuntimeException("Negative key expiration time");
+				throw new Org.BouncyCastle.Sharpen.RuntimeException("Negative key expiration time");
 			}
 			if (exp == 0L) {
 				// Explicit or implicit no expiration
@@ -1849,7 +1849,7 @@ public partial class OpenPgpCertificate {
 				// For signing-capable subkeys, check the embedded primary key binding signature
 				VerifyEmbeddedPrimaryKeyBinding(contentVerifierBuilderProvider, policy, GetCreationTime());
 				// Binding signature MUST NOT predate the subkey itself
-				if (((OpenPgpCertificate.OpenPgpSubkey)target).GetCreationTime().After(Sharpen.NetTypes.ToDate(signature.CreationTime))) {
+				if (((OpenPgpCertificate.OpenPgpSubkey)target).GetCreationTime().After(Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime))) {
 					isCorrect = false;
 					throw new MalformedOpenPgpSignatureException(this, "Subkey binding signature predates subkey creation time.");
 				}
@@ -1857,7 +1857,7 @@ public partial class OpenPgpCertificate {
 			}
 			else if (signature.SignatureType == PgpSignature.SubkeyRevocation) {
 				// Binding signature MUST NOT predate the subkey itself
-				if (((OpenPgpCertificate.OpenPgpSubkey)target).GetCreationTime().After(Sharpen.NetTypes.ToDate(signature.CreationTime))) {
+				if (((OpenPgpCertificate.OpenPgpSubkey)target).GetCreationTime().After(Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime))) {
 					isCorrect = false;
 					throw new MalformedOpenPgpSignatureException(this, "Subkey revocation signature predates subkey creation time.");
 				}
@@ -2106,7 +2106,7 @@ public partial class OpenPgpCertificate {
 		 * @return creation time
 		 */
 		public virtual Date GetCreationTime() {
-			return Sharpen.NetTypes.ToDate(rawPubkey.CreationTime);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToDate(rawPubkey.CreationTime);
 		}
 
 		/*
@@ -2249,11 +2249,11 @@ public partial class OpenPgpCertificate {
 
 		public OpenPgpPrimaryKey(PgpPublicKey rawPubkey, OpenPgpCertificate certificate) : base(rawPubkey, certificate) {
 			this.identityComponents = new ArrayList<OpenPgpCertificate.OpenPgpIdentityComponent>();
-			Iterator<byte[]> userIds = Sharpen.NetCollections.From(rawPubkey.GetRawUserIds(), (Iterator<byte[]>)null);
+			Iterator<byte[]> userIds = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetRawUserIds(), (Iterator<byte[]>)null);
 			while (userIds.HasNext()) {
 				identityComponents.Add(new OpenPgpCertificate.OpenPgpUserId(userIds.Next(), this));
 			}
-			Iterator<PgpUserAttributeSubpacketVector> userAttributes = Sharpen.NetCollections.From(rawPubkey.GetUserAttributes(), (Iterator<PgpUserAttributeSubpacketVector>)null);
+			Iterator<PgpUserAttributeSubpacketVector> userAttributes = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetUserAttributes(), (Iterator<PgpUserAttributeSubpacketVector>)null);
 			while (userAttributes.HasNext()) {
 				identityComponents.Add(new OpenPgpCertificate.OpenPgpUserAttribute(userAttributes.Next(), this));
 			}
@@ -2463,7 +2463,7 @@ public partial class OpenPgpCertificate {
 		 * @return key signatures
 		 */
 		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetKeySignatures() {
-			Iterator<PgpSignature> iterator = Sharpen.NetCollections.From(rawPubkey.GetSignatures(), (Iterator<PgpSignature>)null);
+			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetSignatures(), (Iterator<PgpSignature>)null);
 			List<OpenPgpCertificate.OpenPgpComponentSignature> list = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
 			while (iterator.HasNext()) {
 				PgpSignature sig = iterator.Next();
@@ -2485,7 +2485,7 @@ public partial class OpenPgpCertificate {
 		 * @return list of user-id signatures
 		 */
 		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetUserIdSignatures(OpenPgpCertificate.OpenPgpUserId identity) {
-			Iterator<PgpSignature> iterator = Sharpen.NetCollections.From(rawPubkey.GetSignaturesForId(identity.GetRawUserId()), (Iterator<PgpSignature>)null);
+			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetSignaturesForId(identity.GetRawUserId()), (Iterator<PgpSignature>)null);
 			return SignIterToList(identity, iterator);
 		}
 
@@ -2496,7 +2496,7 @@ public partial class OpenPgpCertificate {
 		 * @return list of user-attribute signatures
 		 */
 		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetUserAttributeSignatures(OpenPgpCertificate.OpenPgpUserAttribute identity) {
-			Iterator<PgpSignature> iterator = Sharpen.NetCollections.From(rawPubkey.GetSignaturesForUserAttribute(identity.GetUserAttribute()), (Iterator<PgpSignature>)null);
+			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetSignaturesForUserAttribute(identity.GetUserAttribute()), (Iterator<PgpSignature>)null);
 			return SignIterToList(identity, iterator);
 		}
 
@@ -2537,7 +2537,7 @@ public partial class OpenPgpCertificate {
 		 * @return subkey signatures
 		 */
 		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetKeySignatures() {
-			Iterator<PgpSignature> iterator = Sharpen.NetCollections.From(rawPubkey.GetSignatures(), (Iterator<PgpSignature>)null);
+			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetSignatures(), (Iterator<PgpSignature>)null);
 			List<OpenPgpCertificate.OpenPgpComponentSignature> list = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
 			while (iterator.HasNext()) {
 				PgpSignature sig = iterator.Next();
@@ -2950,7 +2950,7 @@ public partial class OpenPgpCertificate {
 		 * @return true if the chain is a certification, false if it contains a revocation link.
 		 */
 		public virtual bool IsCertification() {
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
 				if (it.Next() is OpenPgpCertificate.OpenPgpSignatureChain.Revocation) {
 					return false;
 				}
@@ -2964,7 +2964,7 @@ public partial class OpenPgpCertificate {
 		 * @return true if the chain is a revocation.
 		 */
 		public virtual bool IsRevocation() {
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
 				if (it.Next() is OpenPgpCertificate.OpenPgpSignatureChain.Revocation) {
 					return true;
 				}
@@ -2978,7 +2978,7 @@ public partial class OpenPgpCertificate {
 		 * @return true if chain is hard revocation, false if it is a certification or soft revocation
 		 */
 		public virtual bool IsHardRevocation() {
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
 				if (it.Next().signature.signature.IsHardRevocation()) {
 					return true;
 				}
@@ -2994,7 +2994,7 @@ public partial class OpenPgpCertificate {
 		 */
 		public virtual Date GetSince() {
 			Date latestDate = null;
-			for (global::Sharpen.Iterator<object> it = chainLinks.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = chainLinks.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain.Link link = (OpenPgpCertificate.OpenPgpSignatureChain.Link)it.Next();
 				OpenPgpCertificate.OpenPgpComponentSignature signature = link.GetSignature();
 				Date currentDate = signature.GetCreationTime();
@@ -3050,7 +3050,7 @@ public partial class OpenPgpCertificate {
 		 */
 		public virtual Date GetUntil() {
 			Date soonestExpiration = null;
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain.Link link = it.Next();
 				Date until = link.Until();
 				if (until != null) {
@@ -3102,7 +3102,7 @@ public partial class OpenPgpCertificate {
 		 */
 		public virtual bool IsValid(IPgpContentVerifierBuilderProvider contentVerifierBuilderProvider, IOpenPgpPolicy policy) {
 			bool correct = true;
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain.Link link = it.Next();
 				if (!link.signature.isTested) {
 					link.Verify(contentVerifierBuilderProvider, policy);
@@ -3118,7 +3118,7 @@ public partial class OpenPgpCertificate {
 			StringBuilder b = new StringBuilder();
 			string until = GetUntil() == null ? "EndOfTime" : UtcUtil.Format(GetUntil());
 			b.Append("From ").Append(UtcUtil.Format(GetSince())).Append(" until ").Append(until).Append("\n");
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain.Link link = it.Next();
 				b.Append("  ").Append(link.ToString()).Append("\n");
 			}
@@ -3149,7 +3149,7 @@ public partial class OpenPgpCertificate {
 			return -1;
 		}
 
-		public virtual global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> Iterator() {
+		public virtual global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> Iterator() {
 			return chainLinks.Iterator();
 		}
 
@@ -3357,7 +3357,7 @@ public partial class OpenPgpCertificate {
 		 */
 		public virtual OpenPgpCertificate.OpenPgpSignatureChains KeySignatures() {
 			OpenPgpCertificate.OpenPgpSignatureChains keySigChains = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				int sigType = chain.GetSignature().GetSignature().SignatureType;
 				if (sigType == PgpSignature.DirectKey || sigType == PgpSignature.KeyRevocation) {
@@ -3374,7 +3374,7 @@ public partial class OpenPgpCertificate {
 		 */
 		public virtual OpenPgpCertificate.OpenPgpSignatureChains GetCertifications() {
 			OpenPgpCertificate.OpenPgpSignatureChains certifications = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				if (chain.IsCertification()) {
 					certifications.Add(chain);
@@ -3390,7 +3390,7 @@ public partial class OpenPgpCertificate {
 		 */
 		public virtual OpenPgpCertificate.OpenPgpSignatureChains GetRevocations() {
 			OpenPgpCertificate.OpenPgpSignatureChains revocations = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				if (chain.IsRevocation()) {
 					revocations.Add(chain);
@@ -3412,7 +3412,7 @@ public partial class OpenPgpCertificate {
 		 * @return positive certification chain or null
 		 */
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain GetCertificationAt(Date evaluationTime) {
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				bool isEffective = chain.IsEffectiveAt(evaluationTime);
 				bool isCertification = chain.IsCertification();
@@ -3447,7 +3447,7 @@ public partial class OpenPgpCertificate {
 		 */
 		public virtual OpenPgpCertificate.OpenPgpSignatureChains GetChainsAt(Date evaluationTime) {
 			OpenPgpCertificate.OpenPgpSignatureChains effectiveChains = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				if (chain.IsEffectiveAt(evaluationTime)) {
 					effectiveChains.Add(chain);
@@ -3464,7 +3464,7 @@ public partial class OpenPgpCertificate {
 		 * @return negative certification chain or null
 		 */
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain GetRevocationAt(Date evaluationTime) {
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				if (chain.IsRevocation() && chain.IsEffectiveAt(evaluationTime) && IsValidChain(chain)) {
 					return chain;
@@ -3486,7 +3486,7 @@ public partial class OpenPgpCertificate {
 		 */
 		internal OpenPgpCertificate.OpenPgpSignatureChains RemoveBrokenSelfSigs(IPgpContentVerifierBuilderProvider verifier, IOpenPgpPolicy policy) {
 			OpenPgpCertificate.OpenPgpSignatureChains retain = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				bool isSelfSig = chain.GetRootLinkIssuer() != null;
 				if (!isSelfSig) {
@@ -3508,7 +3508,7 @@ public partial class OpenPgpCertificate {
 
 		public override string ToString() {
 			StringBuilder b = (new StringBuilder(targetComponent.ToDetailString())).Append(" is bound with ").Append(chains.Size()).Append(" chains:").Append("\n");
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				b.Append(chain.ToString());
 			}
@@ -3523,7 +3523,7 @@ public partial class OpenPgpCertificate {
 		 */
 		public virtual OpenPgpCertificate.OpenPgpSignatureChains FromOrigin(OpenPgpCertificate.OpenPgpComponentKey root) {
 			OpenPgpCertificate.OpenPgpSignatureChains chainsFromRoot = new OpenPgpCertificate.OpenPgpSignatureChains(root);
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				if (chain.GetRootLinkIssuer() == root) {
 					chainsFromRoot.Add(chain);
@@ -3542,7 +3542,7 @@ public partial class OpenPgpCertificate {
 		 */
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain GetChainAt(Date evaluationDate) {
 			OpenPgpCertificate.OpenPgpSignatureChains atDate = GetChainsAt(evaluationDate);
-			for (global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = atDate.chains.Iterator(); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = atDate.chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				if (IsValidChain(chain)) {
 					return chain;
@@ -3551,7 +3551,7 @@ public partial class OpenPgpCertificate {
 			return null;
 		}
 
-		public virtual global::Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> Iterator() {
+		public virtual global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> Iterator() {
 			return chains.Iterator();
 		}
 	}

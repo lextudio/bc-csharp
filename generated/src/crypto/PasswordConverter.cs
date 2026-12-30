@@ -1,11 +1,11 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Standard char[] to byte[] converters for password based derivation algorithms.
  */
-public abstract partial class PasswordConverter : Sharpen.Enum, ICharToByteConverter {
+public abstract partial class PasswordConverter : Org.BouncyCastle.Sharpen.Enum, ICharToByteConverter {
 	internal sealed class PasswordConverter_1 : PasswordConverter {
 		internal PasswordConverter_1() {
 		}
@@ -67,7 +67,7 @@ public abstract partial class PasswordConverter : Sharpen.Enum, ICharToByteConve
 	}
 
 	public static PasswordConverter ValueOf(string name) {
-		return (PasswordConverter)Sharpen.Enum.ValueOf(typeof(PasswordConverter), name);
+		return (PasswordConverter)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(PasswordConverter), name);
 	}
 
 	public abstract byte[] Convert(char[] a0);

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -41,7 +41,7 @@ public partial class ObjectDataSequence : Asn1Encodable, global::Org.BouncyCastl
 		return new DerSequence(dataSequence);
 	}
 
-	public virtual global::Sharpen.Iterator<Asn1Encodable> Iterator() {
+	public virtual global::Org.BouncyCastle.Sharpen.Iterator<Asn1Encodable> Iterator() {
 		return new Arrays.Iterator<Asn1Encodable>(dataSequence);
 	}
 }

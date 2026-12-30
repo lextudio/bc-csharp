@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
@@ -21,7 +21,7 @@ public partial class ECMqvBasicAgreement : IBasicAgreement {
 	internal MqvPrivateParameters privParams;
 
 	public virtual void Init(ICipherParameters key) {
-		this.privParams = Sharpen.NetTypes.WithoutRandom<MqvPrivateParameters>(key);
+		this.privParams = Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<MqvPrivateParameters>(key);
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECMQV", this.privParams.StaticPrivateKey));
 	}
 

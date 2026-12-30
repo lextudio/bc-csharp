@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcAeadSecretKeyEncryptorFactory = Org.BouncyCastle.Bcpg.OpenPgp.Bc.BcAeadSecretKeyEncryptorFactory;
 using BcCfbSecretKeyEncryptorFactory = Org.BouncyCastle.Bcpg.OpenPgp.Bc.BcCfbSecretKeyEncryptorFactory;
 using BcKeyFingerprintCalculator = Org.BouncyCastle.Bcpg.OpenPgp.Bc.BcKeyFingerprintCalculator;

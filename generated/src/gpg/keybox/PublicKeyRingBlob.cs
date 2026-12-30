@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Gpg.Keybox;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IKeyFingerPrintCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IKeyFingerPrintCalculator;
 using PgpPublicKeyRing = Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKeyRing;
 

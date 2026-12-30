@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Mqom;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * GGM-tree helpers for MQOM v2.1. Trees are represented as a flat node array

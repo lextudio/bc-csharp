@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
 
@@ -47,13 +47,13 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 	}
 
 	protected virtual System.Collections.Generic.IList<System.Int32> GetNamedGroupRoles() {
-		Vector<object> namedGroupRoles = Sharpen.NetCollections.From(TlsUtilities.GetNamedGroupRoles(GetCipherSuites()), (Vector<object>)null);
+		Vector<object> namedGroupRoles = Org.BouncyCastle.Sharpen.NetCollections.From(TlsUtilities.GetNamedGroupRoles(GetCipherSuites()), (Vector<object>)null);
 		Vector<object> sigAlgs = m_supportedSignatureAlgorithms;
 		Vector<object> sigAlgsCert = m_supportedSignatureAlgorithmsCert;
-		if ((null == sigAlgs || TlsUtilities.ContainsAnySignatureAlgorithm(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(sigAlgs), SignatureAlgorithm.ecdsa)) || (null != sigAlgsCert && TlsUtilities.ContainsAnySignatureAlgorithm(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(sigAlgsCert), SignatureAlgorithm.ecdsa))) {
+		if ((null == sigAlgs || TlsUtilities.ContainsAnySignatureAlgorithm(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(sigAlgs), SignatureAlgorithm.ecdsa)) || (null != sigAlgsCert && TlsUtilities.ContainsAnySignatureAlgorithm(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(sigAlgsCert), SignatureAlgorithm.ecdsa))) {
 			TlsUtilities.AddToSet(namedGroupRoles, NamedGroupRole.ecdsa);
 		}
-		return Sharpen.NetCollections.ToList<System.Int32>(namedGroupRoles);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int32>(namedGroupRoles);
 	}
 
 	protected virtual void CheckForUnexpectedServerExtension(Hashtable<object, object> serverExtensions, int? extensionType) {
@@ -125,23 +125,23 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 	 * @return a {@link Vector} of {@link Integer}. See {@link NamedGroup} for group constants.
 	 */
 	protected virtual System.Collections.Generic.IList<System.Int32> GetSupportedGroups(System.Collections.Generic.IList<System.Int32> namedGroupRoles) {
-		Vector<object> namedGroupRoles_ = Sharpen.NetCollections.From(namedGroupRoles, (Vector<object>)null);
+		Vector<object> namedGroupRoles_ = Org.BouncyCastle.Sharpen.NetCollections.From(namedGroupRoles, (Vector<object>)null);
 		TlsCrypto crypto = Crypto;
 		Vector<object> supportedGroups = new Vector<object>();
 		if (namedGroupRoles_.Contains(Integers.ValueOf(NamedGroupRole.ecdh))) {
-			TlsUtilities.AddIfSupported(Sharpen.NetCollections.ToList<System.Int32>(supportedGroups), crypto, new int[] { NamedGroup.x25519, NamedGroup.x448 });
+			TlsUtilities.AddIfSupported(Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int32>(supportedGroups), crypto, new int[] { NamedGroup.x25519, NamedGroup.x448 });
 		}
 		if (namedGroupRoles_.Contains(Integers.ValueOf(NamedGroupRole.ecdh)) || namedGroupRoles_.Contains(Integers.ValueOf(NamedGroupRole.ecdsa))) {
-			TlsUtilities.AddIfSupported(Sharpen.NetCollections.ToList<System.Int32>(supportedGroups), crypto, new int[] { NamedGroup.secp256r1, NamedGroup.secp384r1 });
+			TlsUtilities.AddIfSupported(Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int32>(supportedGroups), crypto, new int[] { NamedGroup.secp256r1, NamedGroup.secp384r1 });
 		}
 		if (namedGroupRoles_.Contains(Integers.ValueOf(NamedGroupRole.dh))) {
-			TlsUtilities.AddIfSupported(Sharpen.NetCollections.ToList<System.Int32>(supportedGroups), crypto, new int[] { NamedGroup.ffdhe2048, NamedGroup.ffdhe3072, NamedGroup.ffdhe4096 });
+			TlsUtilities.AddIfSupported(Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int32>(supportedGroups), crypto, new int[] { NamedGroup.ffdhe2048, NamedGroup.ffdhe3072, NamedGroup.ffdhe4096 });
 		}
-		return Sharpen.NetCollections.ToList<System.Int32>(supportedGroups);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int32>(supportedGroups);
 	}
 
 	protected virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> GetSupportedSignatureAlgorithms() {
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(Sharpen.NetCollections.From(TlsUtilities.GetDefaultSupportedSignatureAlgorithms(m_context), (Vector<object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(Org.BouncyCastle.Sharpen.NetCollections.From(TlsUtilities.GetDefaultSupportedSignatureAlgorithms(m_context), (Vector<object>)null));
 	}
 
 	protected virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> GetSupportedSignatureAlgorithmsCert() {
@@ -216,34 +216,34 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 				offeringDTLSv12 |= ProtocolVersion.DTLSv12.Equals(supportedVersion);
 			}
 		}
-		Vector<object> protocolNames = Sharpen.NetCollections.From(GetProtocolNames(), (Vector<object>)null);
+		Vector<object> protocolNames = Org.BouncyCastle.Sharpen.NetCollections.From(GetProtocolNames(), (Vector<object>)null);
 		if (protocolNames != null) {
-			TlsExtensionsUtilities.AddAlpnExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(protocolNames));
+			TlsExtensionsUtilities.AddAlpnExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(protocolNames));
 		}
-		Vector<object> sniServerNames = Sharpen.NetCollections.From(GetSniServerNames(), (Vector<object>)null);
+		Vector<object> sniServerNames = Org.BouncyCastle.Sharpen.NetCollections.From(GetSniServerNames(), (Vector<object>)null);
 		if (sniServerNames != null) {
-			TlsExtensionsUtilities.AddServerNameExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(sniServerNames));
+			TlsExtensionsUtilities.AddServerNameExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(sniServerNames));
 		}
 		CertificateStatusRequest statusRequest = GetCertificateStatusRequest();
 		if (statusRequest != null) {
-			TlsExtensionsUtilities.AddStatusRequestExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), statusRequest);
+			TlsExtensionsUtilities.AddStatusRequestExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), statusRequest);
 		}
 		if (offeringTLSv13Plus) {
-			Vector<object> certificateAuthorities = Sharpen.NetCollections.From(GetCertificateAuthorities(), (Vector<object>)null);
+			Vector<object> certificateAuthorities = Org.BouncyCastle.Sharpen.NetCollections.From(GetCertificateAuthorities(), (Vector<object>)null);
 			if (certificateAuthorities != null) {
-				TlsExtensionsUtilities.AddCertificateAuthoritiesExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities));
+				TlsExtensionsUtilities.AddCertificateAuthoritiesExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities));
 			}
 		}
 		if (offeringPreTLSv13) {
 			// TODO Shouldn't add if no offered cipher suite uses a block cipher?
-			TlsExtensionsUtilities.AddEncryptThenMacExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions));
-			Vector<object> statusRequestV2 = Sharpen.NetCollections.From(GetMultiCertStatusRequest(), (Vector<object>)null);
+			TlsExtensionsUtilities.AddEncryptThenMacExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions));
+			Vector<object> statusRequestV2 = Org.BouncyCastle.Sharpen.NetCollections.From(GetMultiCertStatusRequest(), (Vector<object>)null);
 			if (statusRequestV2 != null) {
-				TlsExtensionsUtilities.AddStatusRequestV2Extension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2>(statusRequestV2));
+				TlsExtensionsUtilities.AddStatusRequestV2Extension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2>(statusRequestV2));
 			}
-			Vector<object> trustedCAKeys = Sharpen.NetCollections.From(GetTrustedCAIndication(), (Vector<object>)null);
+			Vector<object> trustedCAKeys = Org.BouncyCastle.Sharpen.NetCollections.From(GetTrustedCAIndication(), (Vector<object>)null);
 			if (trustedCAKeys != null) {
-				TlsExtensionsUtilities.AddTrustedCAKeysExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.TrustedAuthority>(trustedCAKeys));
+				TlsExtensionsUtilities.AddTrustedCAKeysExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.TrustedAuthority>(trustedCAKeys));
 			}
 		}
 		ProtocolVersion clientVersion = m_context.ClientVersion;
@@ -252,26 +252,26 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 		 * Clients MUST NOT offer it if they are offering prior versions.
 		 */
 		if (TlsUtilities.IsSignatureAlgorithmsExtensionAllowed(clientVersion)) {
-			Vector<object> supportedSigAlgs = Sharpen.NetCollections.From(GetSupportedSignatureAlgorithms(), (Vector<object>)null);
+			Vector<object> supportedSigAlgs = Org.BouncyCastle.Sharpen.NetCollections.From(GetSupportedSignatureAlgorithms(), (Vector<object>)null);
 			if (null != supportedSigAlgs && !supportedSigAlgs.IsEmpty()) {
 				this.m_supportedSignatureAlgorithms = supportedSigAlgs;
-				TlsExtensionsUtilities.AddSignatureAlgorithmsExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSigAlgs));
+				TlsExtensionsUtilities.AddSignatureAlgorithmsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSigAlgs));
 			}
-			Vector<object> supportedSigAlgsCert = Sharpen.NetCollections.From(GetSupportedSignatureAlgorithmsCert(), (Vector<object>)null);
+			Vector<object> supportedSigAlgsCert = Org.BouncyCastle.Sharpen.NetCollections.From(GetSupportedSignatureAlgorithmsCert(), (Vector<object>)null);
 			if (null != supportedSigAlgsCert && !supportedSigAlgsCert.IsEmpty()) {
 				this.m_supportedSignatureAlgorithmsCert = supportedSigAlgsCert;
-				TlsExtensionsUtilities.AddSignatureAlgorithmsCertExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSigAlgsCert));
+				TlsExtensionsUtilities.AddSignatureAlgorithmsCertExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSigAlgsCert));
 			}
 		}
-		Vector<object> namedGroupRoles = Sharpen.NetCollections.From(GetNamedGroupRoles(), (Vector<object>)null);
-		Vector<object> supportedGroups = Sharpen.NetCollections.From(GetSupportedGroups(Sharpen.NetCollections.ToList<System.Int32>(namedGroupRoles)), (Vector<object>)null);
+		Vector<object> namedGroupRoles = Org.BouncyCastle.Sharpen.NetCollections.From(GetNamedGroupRoles(), (Vector<object>)null);
+		Vector<object> supportedGroups = Org.BouncyCastle.Sharpen.NetCollections.From(GetSupportedGroups(Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int32>(namedGroupRoles)), (Vector<object>)null);
 		if (supportedGroups != null && !supportedGroups.IsEmpty()) {
 			this.m_supportedGroups = supportedGroups;
-			TlsExtensionsUtilities.AddSupportedGroupsExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Sharpen.NetCollections.ToList<System.Int32>(supportedGroups));
+			TlsExtensionsUtilities.AddSupportedGroupsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int32>(supportedGroups));
 		}
 		if (offeringPreTLSv13) {
 			if (namedGroupRoles.Contains(Integers.ValueOf(NamedGroupRole.ecdh)) || namedGroupRoles.Contains(Integers.ValueOf(NamedGroupRole.ecdsa))) {
-				TlsExtensionsUtilities.AddSupportedPointFormatsExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), new short[] { ECPointFormat.uncompressed });
+				TlsExtensionsUtilities.AddSupportedPointFormatsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), new short[] { ECPointFormat.uncompressed });
 			}
 		}
 		{
@@ -281,7 +281,7 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 			 */
 			short[] clientCertTypes = GetAllowedClientCertificateTypes();
 			if (clientCertTypes != null && TlsUtilities.ContainsNot(clientCertTypes, 0, clientCertTypes.Length, CertificateType.X509)) {
-				TlsExtensionsUtilities.AddClientCertificateTypeExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), clientCertTypes);
+				TlsExtensionsUtilities.AddClientCertificateTypeExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), clientCertTypes);
 			}
 		}
 		{
@@ -291,7 +291,7 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 			 */
 			short[] serverCertTypes = GetAllowedServerCertificateTypes();
 			if (serverCertTypes != null && TlsUtilities.ContainsNot(serverCertTypes, 0, serverCertTypes.Length, CertificateType.X509)) {
-				TlsExtensionsUtilities.AddServerCertificateTypeExtensionClient(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), serverCertTypes);
+				TlsExtensionsUtilities.AddServerCertificateTypeExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), serverCertTypes);
 			}
 		}
 		if (offeringDTLSv12) {
@@ -301,10 +301,10 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 			 */
 			byte[] clientConnectionID = GetNewConnectionID();
 			if (clientConnectionID != null) {
-				TlsExtensionsUtilities.AddConnectionIDExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), clientConnectionID);
+				TlsExtensionsUtilities.AddConnectionIDExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), clientConnectionID);
 			}
 		}
-		return Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions);
 	}
 
 	public virtual System.Collections.Generic.IList<System.Int32> GetEarlyKeyShareGroups() {
@@ -334,7 +334,7 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 			}
 		}
 		if (null == hybrid && null == classical) {
-			return Sharpen.NetCollections.ToList<System.Int32>(TlsUtilities.VectorOfSingle(m_supportedGroups.ElementAt(0)));
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int32>(TlsUtilities.VectorOfSingle(m_supportedGroups.ElementAt(0)));
 		}
 		Vector<object> keyShareGroups = new Vector<object>(2);
 		for (int i = 0; i < m_supportedGroups.Size(); ++i) {
@@ -343,7 +343,7 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 				keyShareGroups.AddElement(supportedGroup);
 			}
 		}
-		return Sharpen.NetCollections.ToList<System.Int32>(keyShareGroups);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int32>(keyShareGroups);
 	}
 
 	public virtual bool ShouldUseCompatibilityMode() {
@@ -366,7 +366,7 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 	}
 
 	public virtual void ProcessServerExtensions(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> serverExtensions) {
-		Hashtable<object, object> serverExtensions_ = Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> serverExtensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
 		if (null == serverExtensions_) {
 			return;
 		}
@@ -387,7 +387,7 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 			int selectedCipherSuite = securityParameters.CipherSuite;
 			if (TlsEccUtilities.IsEccCipherSuite(selectedCipherSuite)) {
 				// We only support uncompressed format, this is just to validate the extension, if present.
-				TlsExtensionsUtilities.GetSupportedPointFormatsExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverExtensions_));
+				TlsExtensionsUtilities.GetSupportedPointFormatsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverExtensions_));
 			}
 			else {
 				CheckForUnexpectedServerExtension(serverExtensions_, TlsExtensionsUtilities.EXT_ec_point_formats);
@@ -400,7 +400,7 @@ public abstract partial class AbstractTlsClient : AbstractTlsPeer, TlsClient {
 	}
 
 	public virtual void ProcessServerSupplementalData(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SupplementalDataEntry> serverSupplementalData) {
-		Vector<object> serverSupplementalData_ = Sharpen.NetCollections.From(serverSupplementalData, (Vector<object>)null);
+		Vector<object> serverSupplementalData_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverSupplementalData, (Vector<object>)null);
 		if (serverSupplementalData_ != null) {
 			throw new TlsFatalAlert(AlertDescription.unexpected_message);
 		}

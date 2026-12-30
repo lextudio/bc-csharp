@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
 
 internal partial class DtlsEpoch {

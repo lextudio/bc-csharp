@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
@@ -225,7 +225,7 @@ internal partial class DilithiumEngine {
 			this.PolyUniformGamma1NBlocks = ((640 + symmetric.Stream256BlockBytes - 1) / symmetric.Stream256BlockBytes);
 		}
 		else {
-			throw new Sharpen.RuntimeException("Wrong Dilithium Gamma1!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Wrong Dilithium Gamma1!");
 		}
 	}
 

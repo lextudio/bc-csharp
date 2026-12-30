@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public sealed partial class DigitallySigned {
 	private readonly SignatureAndHashAlgorithm algorithm;
@@ -38,7 +38,7 @@ public sealed partial class DigitallySigned {
 	 * @throws IOException
 	 */
 	public void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (algorithm != null) {
 			algorithm.Encode(output_);
 		}
@@ -56,7 +56,7 @@ public sealed partial class DigitallySigned {
 	 * @throws IOException
 	 */
 	public static DigitallySigned Parse(TlsContext context, System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		SignatureAndHashAlgorithm algorithm = null;
 		if (TlsUtilities.IsTlsV12(context)) {
 			algorithm = SignatureAndHashAlgorithm.Parse(input_);

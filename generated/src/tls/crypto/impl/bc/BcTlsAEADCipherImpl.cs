@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadParameters = Org.BouncyCastle.Crypto.Parameters.AeadParameters;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;

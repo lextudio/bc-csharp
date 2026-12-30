@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;

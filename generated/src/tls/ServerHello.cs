@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 public partial class ServerHello {
@@ -20,8 +20,8 @@ public partial class ServerHello {
 	 * A TLS 1.3 HelloRetryRequest, i.e. the 4-argument constructor with the 0x0303 'legacy_version' RFC 8446
 	 * 4.1.3 gives it.
 	 */
-	public ServerHello(byte[] sessionID, int cipherSuite, System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) : this(ProtocolVersion.TLSv12, sessionID, cipherSuite, Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null)) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+	public ServerHello(byte[] sessionID, int cipherSuite, System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) : this(ProtocolVersion.TLSv12, sessionID, cipherSuite, Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null)) {
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 	}
 
 	/*
@@ -29,11 +29,11 @@ public partial class ServerHello {
 	 * value {@link #isHelloRetryRequest()} recognises, carrying the caller's 'legacy_version': 0x0303 for
 	 * TLS 1.3 and 0xFEFD for DTLS 1.3 (RFC 9147 5.3).
 	 */
-	public ServerHello(ProtocolVersion version, byte[] sessionID, int cipherSuite, Hashtable<object, object> extensions) : this(version, Arrays.Clone(HELLO_RETRY_REQUEST_MAGIC), sessionID, cipherSuite, Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)) {
+	public ServerHello(ProtocolVersion version, byte[] sessionID, int cipherSuite, Hashtable<object, object> extensions) : this(version, Arrays.Clone(HELLO_RETRY_REQUEST_MAGIC), sessionID, cipherSuite, Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)) {
 	}
 
 	public ServerHello(ProtocolVersion version, byte[] random, byte[] sessionID, int cipherSuite, System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		this.version = version;
 		this.random = random;
 		this.sessionID = sessionID;
@@ -49,7 +49,7 @@ public partial class ServerHello {
 
 	public virtual System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> Extensions {
 		get {
-			return Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions);
 		}
 	}
 
@@ -85,7 +85,7 @@ public partial class ServerHello {
 	 * @throws IOException
 	 */
 	public virtual void Encode(TlsContext context, System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteVersion(version, output_);
 		output_.Write(random);
 		TlsUtilities.WriteOpaque8(sessionID, output_);
@@ -112,6 +112,6 @@ public partial class ServerHello {
 			throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 		}
 		Hashtable<object, object> extensions = TlsProtocol.ReadExtensions(input);
-		return new ServerHello(version, random, sessionID, cipherSuite, Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions));
+		return new ServerHello(version, random, sessionID, cipherSuite, Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions));
 	}
 }

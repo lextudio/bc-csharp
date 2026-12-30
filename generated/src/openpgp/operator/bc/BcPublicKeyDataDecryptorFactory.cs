@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AbstractPublicKeyDataDecryptorFactory = Org.BouncyCastle.Bcpg.OpenPgp.AbstractPublicKeyDataDecryptorFactory;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;

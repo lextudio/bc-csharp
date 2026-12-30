@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -172,9 +172,9 @@ public partial class KemRecipientInfo : Asn1Encodable {
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Ukm {
 		get {
 			if (ukm == null) {
-				return Sharpen.NetTypes.ToOctets(null);
+				return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(null);
 			}
-			return Sharpen.NetTypes.ToOctets(ukm.GetOctets());
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(ukm.GetOctets());
 		}
 	}
 

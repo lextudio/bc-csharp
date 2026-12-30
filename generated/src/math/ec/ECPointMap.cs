@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial interface ECPointMap {
 	ECPoint Map(ECPoint p);

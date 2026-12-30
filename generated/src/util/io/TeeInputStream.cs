@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.IO;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * An input stream which copies anything read through it to another stream.
@@ -17,8 +17,8 @@ public partial class TeeInputStream : InputStream {
 	 * @param output output stream to copy any input read to.
 	 */
 	public TeeInputStream(System.IO.Stream input, System.IO.Stream output) {
-		InputStream input_ = Sharpen.InputStream.From(input);
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		this.input = input_;
 		this.output = output_;
 	}

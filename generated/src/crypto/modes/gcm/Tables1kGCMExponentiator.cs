@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes.Gcm;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class Tables1kGcmExponentiator : IGcmExponentiator {
 	// A lookup table of the power-of-two powers of 'x'

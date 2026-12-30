@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using IPacketTags = Org.BouncyCastle.Bcpg.IPacketTags;
 using InputStreamPacket = Org.BouncyCastle.Bcpg.InputStreamPacket;
@@ -144,14 +144,14 @@ public partial class PgpEncryptedDataList : global::Org.BouncyCastle.Utilities.I
 	 * appeared in the stream they are read from.
 	 */
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpEncryptedData> GetEncryptedDataObjects() {
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpEncryptedData, PgpEncryptedData>(methods.Iterator());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpEncryptedData, PgpEncryptedData>(methods.Iterator());
 	}
 
 	/*
 	 * Support method for Iterable where available.
 	 */
-	public virtual global::Sharpen.Iterator<PgpEncryptedData> Iterator() {
-		return Sharpen.NetCollections.From(GetEncryptedDataObjects(), (global::Sharpen.Iterator<PgpEncryptedData>)null);
+	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpEncryptedData> Iterator() {
+		return Org.BouncyCastle.Sharpen.NetCollections.From(GetEncryptedDataObjects(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpEncryptedData>)null);
 	}
 
 	/*

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Hqc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 

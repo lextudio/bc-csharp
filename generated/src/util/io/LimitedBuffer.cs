@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.IO;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class LimitedBuffer : OutputStream {
 	private readonly byte[] buf;

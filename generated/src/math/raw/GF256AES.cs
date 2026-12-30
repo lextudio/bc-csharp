@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.Raw;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Constant-time GF(2^8) primitives over the AES reduction polynomial

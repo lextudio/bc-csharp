@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IEncodableDigest = Org.BouncyCastle.Crypto.Digests.IEncodableDigest;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 

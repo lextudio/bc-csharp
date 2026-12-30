@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Bike;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IXof = Org.BouncyCastle.Crypto.IXof;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 

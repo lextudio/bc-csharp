@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ArmoredOutputStream = Org.BouncyCastle.Bcpg.ArmoredOutputStream;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using IAeadAlgorithmTags = Org.BouncyCastle.Bcpg.IAeadAlgorithmTags;
@@ -260,7 +260,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 
 		public OutputStream Get(OutputStream o) {
 			try {
-				return Sharpen.OutputStream.From(val_encGen.Open(o, new byte[BUFFER_SIZE]));
+				return Org.BouncyCastle.Sharpen.OutputStream.From(val_encGen.Open(o, new byte[BUFFER_SIZE]));
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("Could not open encryptor OutputStream", e);
@@ -403,7 +403,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 
 		public OutputStream Get(OutputStream o) {
 			try {
-				return Sharpen.OutputStream.From(val_compGen.Open(o, new byte[BUFFER_SIZE]));
+				return Org.BouncyCastle.Sharpen.OutputStream.From(val_compGen.Open(o, new byte[BUFFER_SIZE]));
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("Could not apply compression", e);
@@ -433,7 +433,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 
 		public OutputStream Get(OutputStream o) {
 			try {
-				return Sharpen.OutputStream.From(val_litGen.Open(o, outer_.format, outer_.filename != null ? outer_.filename : "", Sharpen.NetTypes.ToDateTime(outer_.fileModificationDate != null ? outer_.fileModificationDate : PgpLiteralData.NowDate), new byte[BUFFER_SIZE]));
+				return Org.BouncyCastle.Sharpen.OutputStream.From(val_litGen.Open(o, outer_.format, outer_.filename != null ? outer_.filename : "", Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(outer_.fileModificationDate != null ? outer_.fileModificationDate : PgpLiteralData.NowDate), new byte[BUFFER_SIZE]));
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("Could not apply literal data wrapping", e);

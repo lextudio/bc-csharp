@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.SlhDsa;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class NodeEntry {
 	internal readonly byte[] m_nodeValue;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Ntru;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IKemParameters = Org.BouncyCastle.Pqc.Crypto.IKemParameters;
 using NtruParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruParameterSet;
 using Ntruhps2048509 = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.Ntruhps2048509;

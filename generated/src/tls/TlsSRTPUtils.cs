@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
 /*
@@ -10,12 +10,12 @@ public partial class TlsSrtpUtilities {
 	public static readonly int? EXT_use_srtp = Integers.ValueOf(ExtensionType.use_srtp);
 
 	public static void AddUseSrtpExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, UseSrtpData useSRTPData) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_use_srtp, CreateUseSrtpExtension(useSRTPData));
 	}
 
 	public static UseSrtpData GetUseSrtpExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_use_srtp);
 		return extensionData == null ? null : ReadUseSrtpExtension(extensionData);
 	}

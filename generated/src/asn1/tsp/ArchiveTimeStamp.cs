@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Tsp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -133,7 +133,7 @@ public partial class ArchiveTimeStamp : Asn1Encodable {
 	}
 
 	public virtual byte[] GetTimeStampDigestValue() {
-		return Sharpen.NetTypes.ToBytes(GetTimeStampInfo().MessageImprint.HashedMessage);
+		return Org.BouncyCastle.Sharpen.NetTypes.ToBytes(GetTimeStampInfo().MessageImprint.HashedMessage);
 	}
 
 	private TstInfo GetTimeStampInfo() {

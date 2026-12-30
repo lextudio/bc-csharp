@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Multiplier;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
@@ -9,7 +9,7 @@ using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPointMap = Org.BouncyCastle.Math.EC.ECPointMap;
 
 public abstract partial class WNafUtilities {
-	public const string PRECOMP_NAME = "bc_wnaf";
+	public static readonly string PRECOMP_NAME = "bc_wnaf";
 
 	private static readonly int[] DEFAULT_WINDOW_SIZE_CUTOFFS = new int[] { 13, 41, 121, 337, 897, 2305 };
 

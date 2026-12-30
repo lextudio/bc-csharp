@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IStringList = Org.BouncyCastle.Utilities.IStringList;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using Strings = Org.BouncyCastle.Utilities.Strings;
@@ -145,8 +145,8 @@ public partial class ArmoredInputStream : InputStream {
 	 *
 	 * @param in
 	 */
-	public ArmoredInputStream(System.IO.Stream @in) : this(Sharpen.InputStream.From(@in), true) {
-		InputStream in_ = Sharpen.InputStream.From(@in);
+	public ArmoredInputStream(System.IO.Stream @in) : this(Org.BouncyCastle.Sharpen.InputStream.From(@in), true) {
+		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 	}
 
 	/*
@@ -158,7 +158,7 @@ public partial class ArmoredInputStream : InputStream {
 	 * @param hasHeaders true if headers are to be looked for, false otherwise.
 	 */
 	public ArmoredInputStream(System.IO.Stream @in, bool hasHeaders) {
-		InputStream in_ = Sharpen.InputStream.From(@in);
+		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 		this.@in = in_;
 		this.hasHeaders = hasHeaders;
 		this.crc = new FastCrc24();
@@ -288,7 +288,7 @@ public partial class ArmoredInputStream : InputStream {
 					try {
 						line = Strings.FromUtf8ByteArray(buf.ToByteArray());
 					}
-					catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+					catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 						throw new ArmoredInputException(e.Message);
 					}
 					if (line.TrimAscii().Length == 0) {
@@ -696,7 +696,7 @@ public partial class ArmoredInputStream : InputStream {
 		}
 
 		public virtual ArmoredInputStream Build(System.IO.Stream inputStream) {
-			InputStream inputStream_ = Sharpen.InputStream.From(inputStream);
+			InputStream inputStream_ = Org.BouncyCastle.Sharpen.InputStream.From(inputStream);
 			return new ArmoredInputStream(inputStream_, this);
 		}
 	}

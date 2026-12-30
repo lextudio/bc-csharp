@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Math.Ntru.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * NTRU-HRSS parameter set with n = 1373.

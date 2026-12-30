@@ -1,11 +1,11 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Exception thrown when correctly encoded, but unexpected data is found in a stream while building an object.
  */
-public partial class Asn1ParsingException : System.InvalidOperationException, Sharpen.HasCause {
+public partial class Asn1ParsingException : System.InvalidOperationException, Org.BouncyCastle.Sharpen.HasCause {
 	private System.Exception cause;
 
 	/*

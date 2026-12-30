@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Uov;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
@@ -139,9 +139,9 @@ internal sealed partial class UovEngine {
 			// expanded contains pk_seed (public) + O (secret); scrub the whole
 			// thing for simplicity. classicSk only needs scrubbing in the
 			// PKC-SKC path (where it isn't returned).
-			global::Sharpen.Arrays.Fill(expanded, unchecked((byte)(0)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(expanded, unchecked((byte)(0)));
 			if (classicSk != null) {
-				global::Sharpen.Arrays.Fill(classicSk, unchecked((byte)(0)));
+				global::Org.BouncyCastle.Sharpen.Arrays.Fill(classicSk, unchecked((byte)(0)));
 			}
 		}
 	}
@@ -191,7 +191,7 @@ internal sealed partial class UovEngine {
 		BatchTrimatTrMadd(classicSk, sOff, p1p2, 0, expanded, oMapInExp, v, vByte, m, oByte);
 		// expanded holds O (secret) — scrub before drop; pkSeed and p1p2 are
 		// public so don't need scrubbing here.
-		global::Sharpen.Arrays.Fill(expanded, unchecked((byte)(0)));
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(expanded, unchecked((byte)(0)));
 		return classicSk;
 	}
 
@@ -221,7 +221,7 @@ internal sealed partial class UovEngine {
 			// If we expanded the seed, the expanded buffer is locally owned
 			// and secret — scrub it. The caller's array stays untouched.
 			if (owned != null) {
-				global::Sharpen.Arrays.Fill(owned, unchecked((byte)(0)));
+				global::Org.BouncyCastle.Sharpen.Arrays.Fill(owned, unchecked((byte)(0)));
 			}
 		}
 	}
@@ -253,7 +253,7 @@ internal sealed partial class UovEngine {
 		}
 		finally {
 			if (owned != null) {
-				global::Sharpen.Arrays.Fill(owned, unchecked((byte)(0)));
+				global::Org.BouncyCastle.Sharpen.Arrays.Fill(owned, unchecked((byte)(0)));
 			}
 		}
 	}
@@ -323,12 +323,12 @@ internal sealed partial class UovEngine {
 			// `withSecret` (seeded with sk_seed) doesn't expose a zeroise
 			// hook in BC's SHAKEDigest; rely on the local going out of scope
 			// and GC clearing memory in due course.
-			global::Sharpen.Arrays.Fill(vinegar, unchecked((byte)(0)));
-			global::Sharpen.Arrays.Fill(xOil, unchecked((byte)(0)));
-			global::Sharpen.Arrays.Fill(matL1, unchecked((byte)(0)));
-			global::Sharpen.Arrays.Fill(rhs, unchecked((byte)(0)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(vinegar, unchecked((byte)(0)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(xOil, unchecked((byte)(0)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(matL1, unchecked((byte)(0)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(rhs, unchecked((byte)(0)));
 			if (oTimesX != null) {
-				global::Sharpen.Arrays.Fill(oTimesX, unchecked((byte)(0)));
+				global::Org.BouncyCastle.Sharpen.Arrays.Fill(oTimesX, unchecked((byte)(0)));
 			}
 		}
 	}
@@ -546,7 +546,7 @@ internal sealed partial class UovEngine {
 	}
 
 	private static void Gf256MatProd(byte[] c, int cOff, byte[] matA, int aOff, int vecBytes, int width, byte[] b, int bOff) {
-		global::Sharpen.Arrays.Fill(c, cOff, cOff + vecBytes, unchecked((byte)(0)));
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(c, cOff, cOff + vecBytes, unchecked((byte)(0)));
 		for (int i = 0; i < width; i++) {
 			GF.VecMadd256(c, cOff, matA, aOff, b[bOff + i] & 0xff, vecBytes);
 			aOff += vecBytes;
@@ -554,7 +554,7 @@ internal sealed partial class UovEngine {
 	}
 
 	private static void Gf16MatProd(byte[] c, int cOff, byte[] matA, int aOff, int vecBytes, int width, byte[] b, int bOff) {
-		global::Sharpen.Arrays.Fill(c, cOff, cOff + vecBytes, unchecked((byte)(0)));
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(c, cOff, cOff + vecBytes, unchecked((byte)(0)));
 		for (int i = 0; i < width; i++) {
 			int bb = GF.GetEle16(b, bOff * 2 + i);
 			// ^ when b is packed and bOff is a byte offset, accessing the i-th nibble.
@@ -574,7 +574,7 @@ internal sealed partial class UovEngine {
 	}
 
 	private static void BatchQuadTrimatEvalGF256(byte[] y, byte[] trimat, int aOff, byte[] x, int dim, int sizeBatch) {
-		global::Sharpen.Arrays.Fill(y, 0, sizeBatch, unchecked((byte)(0)));
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(y, 0, sizeBatch, unchecked((byte)(0)));
 		byte[] tmp = new byte[sizeBatch];
 		for (int i = 0; i < dim; i++) {
 			Gf256MatProd(tmp, 0, trimat, aOff, sizeBatch, dim - i, x, i);
@@ -584,7 +584,7 @@ internal sealed partial class UovEngine {
 	}
 
 	private static void BatchQuadTrimatEvalGF16(byte[] y, byte[] trimat, int aOff, byte[] x, int dim, int sizeBatch) {
-		global::Sharpen.Arrays.Fill(y, 0, sizeBatch, unchecked((byte)(0)));
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(y, 0, sizeBatch, unchecked((byte)(0)));
 		byte[] tmp = new byte[sizeBatch];
 		int xByteLen = (dim + 1) >>> 1;
 		byte[] x2 = new byte[xByteLen];
@@ -622,7 +622,7 @@ internal sealed partial class UovEngine {
 	}
 
 	private void PublicMapGF256(byte[] y, byte[] pk, byte[] w) {
-		global::Sharpen.Arrays.Fill(y, 0, mByte, unchecked((byte)(0)));
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(y, 0, mByte, unchecked((byte)(0)));
 		byte[] tmp = new byte[mByte];
 		int p1Off = 0;
 		int p2Off = pkP1Bytes;
@@ -648,7 +648,7 @@ internal sealed partial class UovEngine {
 	}
 
 	private void PublicMapGF16(byte[] y, byte[] pk, byte[] w) {
-		global::Sharpen.Arrays.Fill(y, 0, mByte, unchecked((byte)(0)));
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(y, 0, mByte, unchecked((byte)(0)));
 		byte[] tmp = new byte[mByte];
 		int p1Off = 0;
 		int p2Off = pkP1Bytes;
@@ -752,7 +752,7 @@ internal sealed partial class UovEngine {
 		finally {
 			// mat is the transposed augmented matrix in row-major form;
 			// every cell is secret-correlated (derived from F2 and rhs).
-			global::Sharpen.Arrays.Fill(mat, unchecked((byte)(0)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(mat, unchecked((byte)(0)));
 		}
 	}
 
@@ -771,7 +771,7 @@ internal sealed partial class UovEngine {
 		}
 		finally {
 			// column holds extracted secret-correlated values from sqRowMatA.
-			global::Sharpen.Arrays.Fill(column, unchecked((byte)(0)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(column, unchecked((byte)(0)));
 		}
 	}
 
@@ -821,7 +821,7 @@ internal sealed partial class UovEngine {
 					}
 				}
 			}
-			global::Sharpen.Arrays.Fill(sqmatA, unchecked((byte)(0)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(sqmatA, unchecked((byte)(0)));
 			for (int i = 0; i < height; i++) {
 				int aiOff = i * (len + 1);
 				for (int j = 0; j < len; j++) {
@@ -834,7 +834,7 @@ internal sealed partial class UovEngine {
 		finally {
 			// mat holds the augmented matrix in unpacked form — every byte
 			// is a secret-correlated nibble. Scrub before drop.
-			global::Sharpen.Arrays.Fill(mat, unchecked((byte)(0)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(mat, unchecked((byte)(0)));
 		}
 	}
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 
 internal partial class StreamUtil {

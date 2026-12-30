@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using FixedPointCombMultiplier = Org.BouncyCastle.Math.EC.Multiplier.FixedPointCombMultiplier;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;

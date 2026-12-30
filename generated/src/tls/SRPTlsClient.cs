@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
 
 public partial class SrpTlsClient : AbstractTlsClient {
@@ -31,19 +31,19 @@ public partial class SrpTlsClient : AbstractTlsClient {
 	}
 
 	public override System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> GetClientExtensions() {
-		Hashtable<object, object> clientExtensions = Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Sharpen.NetCollections.From(base.GetClientExtensions(), (Hashtable<object, object>)null))), (Hashtable<object, object>)null);
-		TlsSrpUtilities.AddSrpExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), m_srpIdentity.GetSrpIdentity());
-		return Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions);
+		Hashtable<object, object> clientExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Org.BouncyCastle.Sharpen.NetCollections.From(base.GetClientExtensions(), (Hashtable<object, object>)null))), (Hashtable<object, object>)null);
+		TlsSrpUtilities.AddSrpExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions), m_srpIdentity.GetSrpIdentity());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions);
 	}
 
 	public override void ProcessServerExtensions(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> serverExtensions) {
-		Hashtable<object, object> serverExtensions_ = Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> serverExtensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
 		if (!TlsUtilities.HasExpectedEmptyExtensionData(serverExtensions_, TlsSrpUtilities.EXT_SRP, AlertDescription.illegal_parameter)) {
 			if (RequireSrpServerExtension) {
 				throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 			}
 		}
-		base.ProcessServerExtensions(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverExtensions_));
+		base.ProcessServerExtensions(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverExtensions_));
 	}
 
 	public override TlsSrpIdentity GetSrpIdentity() {

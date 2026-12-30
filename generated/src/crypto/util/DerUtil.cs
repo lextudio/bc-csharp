@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;

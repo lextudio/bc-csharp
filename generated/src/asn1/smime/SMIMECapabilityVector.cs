@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Smime;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;

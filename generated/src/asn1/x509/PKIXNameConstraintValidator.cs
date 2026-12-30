@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using DefaultServiceProperties = Org.BouncyCastle.Crypto.Constraints.DefaultServiceProperties;
@@ -80,7 +80,7 @@ public partial class VmpcEngine : IStreamCipher {
 		n = 0;
 	}
 
-	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
 		if ((inOff + len) > @in.Length) {
 			throw new DataLengthException("input buffer too short");
 		}
@@ -103,7 +103,6 @@ public partial class VmpcEngine : IStreamCipher {
 			// xor
 			@out[i + outOff] = (byte)((sbyte)@in[i + inOff] ^ (sbyte)z);
 		}
-		return len;
 	}
 
 	public virtual void Reset() {

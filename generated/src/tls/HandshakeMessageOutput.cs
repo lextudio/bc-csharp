@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class HandshakeMessageOutput : ByteArrayOutputStream {
 	internal static int GetLength(int bodyLength) {

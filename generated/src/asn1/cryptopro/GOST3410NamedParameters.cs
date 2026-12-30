@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.CryptoPro;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
@@ -36,7 +36,7 @@ public partial class Gost3410NamedParameters {
 	 */
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
-			return Sharpen.NetCollections.ToList<System.String>(objIds.Keys());
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(objIds.Keys());
 		}
 	}
 

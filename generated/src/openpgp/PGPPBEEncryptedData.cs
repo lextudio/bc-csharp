@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using InputStreamPacket = Org.BouncyCastle.Bcpg.InputStreamPacket;
 using SymmetricEncDataPacket = Org.BouncyCastle.Bcpg.SymmetricEncDataPacket;
@@ -160,7 +160,7 @@ public partial class PgpPbeEncryptedData : PgpSymmetricKeyEncryptedData {
 		catch (PgpException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("Exception creating cipher", e);
 		}
 	}
@@ -177,7 +177,7 @@ public partial class PgpPbeEncryptedData : PgpSymmetricKeyEncryptedData {
 		catch (PgpException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("Exception creating cipher", e);
 		}
 	}

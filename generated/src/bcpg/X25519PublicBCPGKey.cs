@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Public key of type {@link PublicKeyAlgorithmTags#X25519}.
@@ -14,7 +14,7 @@ using Sharpen;
  */
 public partial class X25519PublicBcpgKey : OctetArrayBcpgKey {
 	// 32 octets of the native public key
-	public const int Length = 32;
+	public static readonly int Length = 32;
 
 	public X25519PublicBcpgKey(BcpgInputStream @in) : base(Length, @in) {
 	}

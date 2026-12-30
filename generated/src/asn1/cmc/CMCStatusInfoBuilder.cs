@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cmc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1utf8String = Org.BouncyCastle.Asn1.Asn1utf8String;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;

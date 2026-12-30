@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * GF(2^8) arithmetic for FAEST v2.0's S-box computation.

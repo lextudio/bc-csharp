@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X500;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
@@ -218,7 +218,7 @@ public partial class X500Name : Asn1Encodable, IAsn1Choice {
 		try {
 			return style.AreEqual(this, GetInstance(obj));
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			return false;
 		}
 	}

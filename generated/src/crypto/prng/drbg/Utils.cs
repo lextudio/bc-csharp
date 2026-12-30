@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Prng.Drbg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IMac = Org.BouncyCastle.Crypto.IMac;
 using Integers = Org.BouncyCastle.Utilities.Integers;

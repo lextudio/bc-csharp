@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Snova;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Parameter sets for SNOVA, as specified for round 3 of the NIST additional digital signatures

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Macs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using IBlockCipherPadding = Org.BouncyCastle.Crypto.Paddings.IBlockCipherPadding;

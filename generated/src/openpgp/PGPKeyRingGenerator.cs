@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptlibObjectIdentifiers = Org.BouncyCastle.Asn1.Cryptlib.CryptlibObjectIdentifiers;
 using ECPublicBcpgKey = Org.BouncyCastle.Bcpg.ECPublicBcpgKey;
 using IPublicKeyAlgorithmTags = Org.BouncyCastle.Bcpg.IPublicKeyAlgorithmTags;
@@ -73,7 +73,7 @@ public partial class PgpKeyRingGenerator {
 		try {
 			sigGen = new PgpSignatureGenerator(keySignerBuilder, primaryKey.PublicKey);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("creating signature generator: " + Strings.Of(e), e);
 		}
 		// Keyring without user-id needs direct key sig
@@ -86,7 +86,7 @@ public partial class PgpKeyRingGenerator {
 			PgpSignature certification = sigGen.GenerateCertification(primaryKey.PublicKey);
 			publicKey = PgpPublicKey.AddCertification(publicKey, certification);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("exception doing direct-key signature: " + Strings.Of(e), e);
 		}
 		secretKey = PgpSecretKey.ReplacePublicKey(secretKey, publicKey);
@@ -110,7 +110,7 @@ public partial class PgpKeyRingGenerator {
 		this.keyEncryptor = keyEncryptor;
 		this.checksumCalculator = checksumCalculator;
 		this.keySignerBuilder = keySignerBuilder;
-		PgpSignature certSig = (PgpSignature)Sharpen.NetCollections.From(originalSecretRing.GetPublicKey().GetSignatures(), (Iterator<PgpSignature>)null).Next();
+		PgpSignature certSig = (PgpSignature)Org.BouncyCastle.Sharpen.NetCollections.From(originalSecretRing.GetPublicKey().GetSignatures(), (Iterator<PgpSignature>)null).Next();
 		List<object> hashedVec = new ArrayList<object>();
 		PgpSignatureSubpacketVector existing = certSig.GetHashedSubPackets();
 		for (int i = 0; i != existing.Count; i++) {
@@ -232,13 +232,13 @@ public partial class PgpKeyRingGenerator {
 			subSigs.Add(sGen.GenerateCertification(primaryKey.PublicKey, keyPair.PublicKey));
 			// replace the public key packet structure with a public subkey one.
 			PgpPublicKey pubSubKey = new PgpPublicKey(keyPair.PublicKey, null, subSigs);
-			pubSubKey.publicPk = new PublicSubkeyPacket(pubSubKey.Version, ((int)pubSubKey.Algorithm), Sharpen.NetTypes.ToDate(pubSubKey.CreationTime), pubSubKey.publicPk.Key);
+			pubSubKey.publicPk = new PublicSubkeyPacket(pubSubKey.Version, ((int)pubSubKey.Algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(pubSubKey.CreationTime), pubSubKey.publicPk.Key);
 			keys.Add(new PgpSecretKey(keyPair.PrivateKey, pubSubKey, checksumCalculator, keyEncryptor));
 		}
 		catch (PgpException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("exception adding subkey: ", e);
 		}
 	}

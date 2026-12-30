@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TeeInputStream = Org.BouncyCastle.Utilities.IO.TeeInputStream;
 using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
 using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
@@ -68,7 +68,7 @@ public partial class TlsDheKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessServerKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		DigestInputBuffer digestBuffer = new DigestInputBuffer();
 		InputStream teeIn = new TeeInputStream(input_, digestBuffer);
 		this.m_dhConfig = TlsDHUtilities.ReceiveDHConfig(m_context, m_dhGroupVerifier, teeIn);
@@ -87,13 +87,13 @@ public partial class TlsDheKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void GenerateClientKeyExchange(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		byte[] y = m_agreement.GenerateEphemeral();
 		TlsUtilities.WriteOpaque16(y, output_);
 	}
 
 	public override void ProcessClientKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		m_agreement.ReceivePeerValue(TlsUtilities.ReadOpaque16(input_, 1));
 	}
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Falcon;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;

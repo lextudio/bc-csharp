@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Custom.Sec;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;

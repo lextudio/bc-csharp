@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sphincs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IMessageSigner = Org.BouncyCastle.Pqc.Crypto.IMessageSigner;

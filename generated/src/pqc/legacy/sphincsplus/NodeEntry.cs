@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.SphincsPlus;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class NodeEntry {
 	internal readonly byte[] nodeValue;

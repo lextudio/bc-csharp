@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using MessageSignerAdapter = Org.BouncyCastle.Pqc.Crypto.MessageSignerAdapter;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using PqcUtilities = Org.BouncyCastle.Tls.Crypto.Impl.PqcUtilities;

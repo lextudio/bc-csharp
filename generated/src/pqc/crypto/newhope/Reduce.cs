@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Newhope;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class Reduce {
 	internal const int QInv = 12287;

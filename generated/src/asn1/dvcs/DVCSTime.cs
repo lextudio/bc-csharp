@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Dvcs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1GeneralizedTime = Org.BouncyCastle.Asn1.Asn1GeneralizedTime;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -22,7 +22,7 @@ public partial class DvcsTime : Asn1Encodable, IAsn1Choice {
 	private readonly ContentInfo timeStampToken;
 
 	// constructors:
-	public DvcsTime(Date time) : this(new Asn1GeneralizedTime(Sharpen.NetTypes.ToDateTime(time))) {
+	public DvcsTime(Date time) : this(new Asn1GeneralizedTime(Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(time))) {
 	}
 
 	public DvcsTime(Asn1GeneralizedTime genTime) {

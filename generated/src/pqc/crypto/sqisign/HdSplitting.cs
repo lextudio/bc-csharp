@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The splitting, the last stage of a chain of (2, 2)-isogenies, from the codomain in theta coordinates back to a

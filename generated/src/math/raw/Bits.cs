@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.Raw;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class Bits {
 	public static uint BitPermuteStep(uint x, uint m, int s) {

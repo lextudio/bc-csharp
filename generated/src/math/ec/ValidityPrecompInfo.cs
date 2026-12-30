@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using PreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.PreCompInfo;
 
 internal partial class ValidityPrecompInfo : PreCompInfo {

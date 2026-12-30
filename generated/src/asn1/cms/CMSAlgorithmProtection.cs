@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -26,9 +26,9 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
  * </pre>
  */
 public partial class CmsAlgorithmProtection : Asn1Encodable {
-	public const int Signature = 1;
+	public static readonly int Signature = 1;
 
-	public const int Mac = 2;
+	public static readonly int Mac = 2;
 
 	private readonly AlgorithmIdentifier digestAlgorithm;
 

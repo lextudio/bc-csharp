@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Internal.Asn1.Misc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1ia5String = Org.BouncyCastle.Asn1.Asn1ia5String;
 using DerIA5String = Org.BouncyCastle.Asn1.DerIA5String;
 

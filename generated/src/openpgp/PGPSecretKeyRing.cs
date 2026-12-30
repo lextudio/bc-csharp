@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ArmoredInputException = Org.BouncyCastle.Bcpg.ArmoredInputException;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
@@ -174,13 +174,13 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	}
 
 	public override PgpPublicKey GetPublicKey(KeyIdentifier identifier) {
-		for (global::Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
 			PgpSecretKey k = (PgpSecretKey)it.Next();
 			if (k.PublicKey != null && identifier.MatchesExplicit(k.GetKeyIdentifier())) {
 				return k.PublicKey;
 			}
 		}
-		for (global::Sharpen.Iterator<object> it = extraPubKeys.Iterator(); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = extraPubKeys.Iterator(); it.HasNext(); ) {
 			PgpPublicKey k = (PgpPublicKey)it.Next();
 			if (identifier.MatchesExplicit(k.GetKeyIdentifier())) {
 				return k;
@@ -189,15 +189,15 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return null;
 	}
 
-	public override global::Sharpen.Iterator<PgpPublicKey> GetPublicKeys(KeyIdentifier identifier) {
+	public override global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> GetPublicKeys(KeyIdentifier identifier) {
 		List<PgpPublicKey> matches = new ArrayList<PgpPublicKey>();
-		for (global::Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
 			PgpSecretKey k = (PgpSecretKey)it.Next();
 			if (k.PublicKey != null && identifier.MatchesExplicit(k.GetKeyIdentifier())) {
 				matches.Add(k.PublicKey);
 			}
 		}
-		for (global::Sharpen.Iterator<object> it = extraPubKeys.Iterator(); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = extraPubKeys.Iterator(); it.HasNext(); ) {
 			PgpPublicKey k = (PgpPublicKey)it.Next();
 			if (identifier.MatchesExplicit(k.GetKeyIdentifier())) {
 				matches.Add(k);
@@ -207,7 +207,7 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	}
 
 	public virtual PgpSecretKey GetSecretKey(KeyIdentifier identifier) {
-		for (global::Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
 			PgpSecretKey k = (PgpSecretKey)it.Next();
 			if (identifier.MatchesExplicit(k.GetKeyIdentifier())) {
 				return k;
@@ -216,9 +216,9 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return null;
 	}
 
-	public virtual global::Sharpen.Iterator<PgpSecretKey> GetSecretKeys(KeyIdentifier identifier) {
+	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> GetSecretKeys(KeyIdentifier identifier) {
 		List<PgpSecretKey> matches = new ArrayList<PgpSecretKey>();
-		for (global::Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
 			PgpSecretKey k = (PgpSecretKey)it.Next();
 			if (identifier.MatchesExplicit(k.GetKeyIdentifier())) {
 				matches.Add(k);
@@ -235,31 +235,31 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	 */
 	public override System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> GetKeysWithSignaturesBy(long keyID) {
 		List<PgpPublicKey> keysWithSigs = new ArrayList<PgpPublicKey>();
-		for (global::Sharpen.Iterator<PgpPublicKey> keyIt = Sharpen.NetCollections.From(GetPublicKeys(), (global::Sharpen.Iterator<PgpPublicKey>)null); keyIt.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> keyIt = Org.BouncyCastle.Sharpen.NetCollections.From(GetPublicKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null); keyIt.HasNext(); ) {
 			PgpPublicKey k = (PgpPublicKey)keyIt.Next();
-			global::Sharpen.Iterator<PgpSignature> sigIt = Sharpen.NetCollections.From(k.GetSignaturesForKeyID(keyID), (global::Sharpen.Iterator<PgpSignature>)null);
+			global::Org.BouncyCastle.Sharpen.Iterator<PgpSignature> sigIt = Org.BouncyCastle.Sharpen.NetCollections.From(k.GetSignaturesForKeyID(keyID), (global::Org.BouncyCastle.Sharpen.Iterator<PgpSignature>)null);
 			if (sigIt.HasNext()) {
 				keysWithSigs.Add(k);
 			}
 		}
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(keysWithSigs.Iterator());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(keysWithSigs.Iterator());
 	}
 
-	public override global::Sharpen.Iterator<PgpPublicKey> GetKeysWithSignaturesBy(KeyIdentifier identifier) {
+	public override global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> GetKeysWithSignaturesBy(KeyIdentifier identifier) {
 		List<PgpPublicKey> keysWithSigs = new ArrayList<PgpPublicKey>();
-		for (global::Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
 			PgpSecretKey k = (PgpSecretKey)it.Next();
 			if (k.PublicKey == null) {
 				continue;
 			}
-			global::Sharpen.Iterator<PgpSignature> sigIt = k.PublicKey.GetSignaturesForKey(identifier);
+			global::Org.BouncyCastle.Sharpen.Iterator<PgpSignature> sigIt = k.PublicKey.GetSignaturesForKey(identifier);
 			if (sigIt.HasNext()) {
 				keysWithSigs.Add(k.PublicKey);
 			}
 		}
-		for (global::Sharpen.Iterator<object> it = extraPubKeys.Iterator(); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = extraPubKeys.Iterator(); it.HasNext(); ) {
 			PgpPublicKey k = (PgpPublicKey)it.Next();
-			global::Sharpen.Iterator<PgpSignature> sigIt = k.GetSignaturesForKey(identifier);
+			global::Org.BouncyCastle.Sharpen.Iterator<PgpSignature> sigIt = k.GetSignaturesForKey(identifier);
 			if (sigIt.HasNext()) {
 				keysWithSigs.Add(k);
 			}
@@ -274,12 +274,12 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	 */
 	public override System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> GetPublicKeys() {
 		List<PgpPublicKey> pubKeys = new ArrayList<PgpPublicKey>();
-		for (global::Sharpen.Iterator<PgpSecretKey> it = Sharpen.NetCollections.From(GetSecretKeys(), (global::Sharpen.Iterator<PgpSecretKey>)null); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(GetSecretKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null); it.HasNext(); ) {
 			PgpPublicKey key = ((PgpSecretKey)it.Next()).PublicKey;
 			pubKeys.Add(key);
 		}
 		pubKeys.AddAll(extraPubKeys);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(Collections.UnmodifiableList(pubKeys).Iterator());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(Collections.UnmodifiableList(pubKeys).Iterator());
 	}
 
 	/*
@@ -297,7 +297,7 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	 * @return Iterator
 	 */
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSecretKey> GetSecretKeys() {
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSecretKey, PgpSecretKey>(Collections.UnmodifiableList(keys).Iterator());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSecretKey, PgpSecretKey>(Collections.UnmodifiableList(keys).Iterator());
 	}
 
 	/*
@@ -342,7 +342,7 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	 * @return iterator of unattached, or extra, public keys.
 	 */
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> GetExtraPublicKeys() {
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(Collections.UnmodifiableList(extraPubKeys).Iterator());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(Collections.UnmodifiableList(extraPubKeys).Iterator());
 	}
 
 	/*
@@ -363,7 +363,7 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	 */
 	public virtual PgpPublicKeyRing ToCertificate() {
 		List<PgpPublicKey> pubKeys = new ArrayList<PgpPublicKey>();
-		global::Sharpen.Iterator<PgpPublicKey> it = Sharpen.NetCollections.From(GetPublicKeys(), (global::Sharpen.Iterator<PgpPublicKey>)null);
+		global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(GetPublicKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null);
 		while (it.HasNext()) {
 			pubKeys.Add(it.Next());
 		}
@@ -383,7 +383,7 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	}
 
 	public override void Encode(System.IO.Stream outStream) {
-		OutputStream outStream_ = Sharpen.OutputStream.From(outStream);
+		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		for (int i = 0; i != keys.Size(); i++) {
 			PgpSecretKey k = (PgpSecretKey)keys.Get(i);
 			k.Encode(outStream_);
@@ -397,8 +397,8 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	/*
 	 * Support method for Iterable where available.
 	 */
-	public virtual global::Sharpen.Iterator<PgpSecretKey> Iterator() {
-		return Sharpen.NetCollections.From(GetSecretKeys(), (global::Sharpen.Iterator<PgpSecretKey>)null);
+	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> Iterator() {
+		return Org.BouncyCastle.Sharpen.NetCollections.From(GetSecretKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null);
 	}
 
 	/*
@@ -409,13 +409,13 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	 */
 	public static PgpSecretKeyRing ReplacePublicKeys(PgpSecretKeyRing secretRing, PgpPublicKeyRing publicRing) {
 		List<PgpSecretKey> newList = new ArrayList<PgpSecretKey>(secretRing.keys.Size());
-		for (global::Sharpen.Iterator<PgpSecretKey> it = secretRing.keys.Iterator(); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> it = secretRing.keys.Iterator(); it.HasNext(); ) {
 			PgpSecretKey sk = (PgpSecretKey)it.Next();
 			PgpPublicKey pk = publicRing.GetPublicKey(sk.KeyId);
 			newList.Add(PgpSecretKey.ReplacePublicKey(sk, pk));
 		}
 		List<PgpPublicKey> extras = new ArrayList<PgpPublicKey>(secretRing.extraPubKeys.Size());
-		for (global::Sharpen.Iterator<PgpPublicKey> it = secretRing.extraPubKeys.Iterator(); it.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> it = secretRing.extraPubKeys.Iterator(); it.HasNext(); ) {
 			PgpPublicKey extra = (PgpPublicKey)it.Next();
 			PgpPublicKey pk = publicRing.GetPublicKey(extra.KeyId);
 			extras.Add(pk != null ? pk : extra);
@@ -436,7 +436,7 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		PgpSecretKey secretKey = secretRing.GetSecretKey(publicKey.KeyId);
 		if (secretKey != null) {
 			List<PgpSecretKey> newList = new ArrayList<PgpSecretKey>(secretRing.keys.Size());
-			for (global::Sharpen.Iterator<PgpSecretKey> it = Sharpen.NetCollections.From(secretRing.GetSecretKeys(), (global::Sharpen.Iterator<PgpSecretKey>)null); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(secretRing.GetSecretKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null); it.HasNext(); ) {
 				PgpSecretKey sk = (PgpSecretKey)it.Next();
 				if (sk.KeyId == publicKey.KeyId) {
 					sk = PgpSecretKey.ReplacePublicKey(secretKey, publicKey);
@@ -448,7 +448,7 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		else {
 			List<PgpPublicKey> extras = new ArrayList<PgpPublicKey>(secretRing.extraPubKeys.Size());
 			bool found = false;
-			for (global::Sharpen.Iterator<PgpPublicKey> it = Sharpen.NetCollections.From(secretRing.GetExtraPublicKeys(), (global::Sharpen.Iterator<PgpPublicKey>)null); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(secretRing.GetExtraPublicKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null); it.HasNext(); ) {
 				PgpPublicKey pk = (PgpPublicKey)it.Next();
 				if (pk.KeyId == publicKey.KeyId) {
 					extras.Add(publicKey);
@@ -476,7 +476,7 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	 */
 	public static PgpSecretKeyRing CopyWithNewPassword(PgpSecretKeyRing ring, PbeSecretKeyDecryptor oldKeyDecryptor, PbeSecretKeyEncryptor newKeyEncryptor) {
 		List<PgpSecretKey> newKeys = new ArrayList<PgpSecretKey>(ring.keys.Size());
-		for (global::Sharpen.Iterator<PgpSecretKey> keys = Sharpen.NetCollections.From(ring.GetSecretKeys(), (global::Sharpen.Iterator<PgpSecretKey>)null); keys.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> keys = Org.BouncyCastle.Sharpen.NetCollections.From(ring.GetSecretKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null); keys.HasNext(); ) {
 			PgpSecretKey key = (PgpSecretKey)keys.Next();
 			if (key.IsPrivateKeyEmpty) {
 				newKeys.Add(key);

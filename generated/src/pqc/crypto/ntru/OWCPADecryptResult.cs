@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Ntru;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Class for return values of {@link NTRUOWCPA#decrypt}.

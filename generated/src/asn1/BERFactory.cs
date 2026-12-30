@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class BerFactory {
 	internal static readonly BerSequence EMPTY_SEQUENCE = new BerSequence();

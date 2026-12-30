@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using FrodoKemEngine = Org.BouncyCastle.Crypto.Kems.Frodo.FrodoKemEngine;
 using FrodoKemPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.FrodoKemPrivateKeyParameters;
 using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecretExtractor;

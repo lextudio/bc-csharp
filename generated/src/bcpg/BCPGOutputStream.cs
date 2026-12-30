@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 /*
@@ -45,8 +45,8 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 	 *
 	 * @param out output stream to write encoded data to.
 	 */
-	public BcpgOutputStream(System.IO.Stream @out) : this(Sharpen.OutputStream.From(@out), PacketFormat.Roundtrip) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+	public BcpgOutputStream(System.IO.Stream @out) : this(Org.BouncyCastle.Sharpen.OutputStream.From(@out), PacketFormat.Roundtrip) {
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 	}
 
 	/*
@@ -56,12 +56,12 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 	 * @param out           output stream to write encoded data to.
 	 * @param newFormatOnly true if use new format packets, false if backwards compatible preferred.
 	 */
-	public BcpgOutputStream(System.IO.Stream @out, bool newFormatOnly) : this(Sharpen.OutputStream.From(@out), newFormatOnly ? PacketFormat.Current : PacketFormat.Roundtrip) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+	public BcpgOutputStream(System.IO.Stream @out, bool newFormatOnly) : this(Org.BouncyCastle.Sharpen.OutputStream.From(@out), newFormatOnly ? PacketFormat.Current : PacketFormat.Roundtrip) {
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 	}
 
 	public BcpgOutputStream(System.IO.Stream @out, PacketFormat packetFormat) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		this.@out = out_;
 		this.packetFormat = packetFormat;
 	}
@@ -72,7 +72,7 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 	 * @param tag the packet tag for the object.
 	 */
 	public BcpgOutputStream(System.IO.Stream @out, global::Org.BouncyCastle.Bcpg.PacketTag tag) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		int tag_ = ((int)tag);
 		this.@out = out_;
 		this.packetFormat = PacketFormat.Legacy;
@@ -89,7 +89,7 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 	 * @throws IOException
 	 */
 	public BcpgOutputStream(System.IO.Stream @out, global::Org.BouncyCastle.Bcpg.PacketTag tag, long length, bool oldFormat) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		int tag_ = ((int)tag);
 		this.@out = out_;
 		this.packetFormat = oldFormat ? PacketFormat.Legacy : PacketFormat.Current;
@@ -111,7 +111,7 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 	 * @throws IOException
 	 */
 	public BcpgOutputStream(System.IO.Stream @out, global::Org.BouncyCastle.Bcpg.PacketTag tag, long length) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		int tag_ = ((int)tag);
 		this.@out = out_;
 		this.packetFormat = PacketFormat.Current;
@@ -131,7 +131,7 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 	 * @throws IOException
 	 */
 	public BcpgOutputStream(System.IO.Stream @out, global::Org.BouncyCastle.Bcpg.PacketTag tag, byte[] buffer) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		int tag_ = ((int)tag);
 		this.@out = out_;
 		this.packetFormat = PacketFormat.Current;

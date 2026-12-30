@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Saber;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class Utils {
 	private readonly int SABER_N;

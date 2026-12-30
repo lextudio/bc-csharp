@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using SignaturePacket = Org.BouncyCastle.Bcpg.SignaturePacket;
 using UserAttributeSubpacket = Org.BouncyCastle.Bcpg.UserAttributeSubpacket;

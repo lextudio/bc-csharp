@@ -1,10 +1,10 @@
 namespace Org.BouncyCastle.Crypto.Threshold;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
 public partial class ShamirSecretSplitter : ISecretSplitter {
-	public partial class Algorithm : Sharpen.Enum {
+	public partial class Algorithm : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly Algorithm AES = (Algorithm)new Algorithm().Init("AES", 0);
 
 		public static readonly Algorithm RSA = (Algorithm)new Algorithm().Init("RSA", 1);
@@ -16,7 +16,7 @@ public partial class ShamirSecretSplitter : ISecretSplitter {
 		}
 
 		public static Algorithm ValueOf(string name) {
-			return (Algorithm)Sharpen.Enum.ValueOf(typeof(Algorithm), name);
+			return (Algorithm)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(Algorithm), name);
 		}
 	}
 
@@ -28,7 +28,7 @@ public partial class ShamirSecretSplitter : ISecretSplitter {
 	 * use the same constant-time arithmetic. Use {@link #getInstance(Algorithm, int, SecureRandom)},
 	 * which takes no mode.
 	 */
-	public partial class Mode : Sharpen.Enum {
+	public partial class Mode : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly Mode Native = (Mode)new Mode().Init("Native", 0);
 
 		public static readonly Mode Table = (Mode)new Mode().Init("Table", 1);
@@ -40,7 +40,7 @@ public partial class ShamirSecretSplitter : ISecretSplitter {
 		}
 
 		public static Mode ValueOf(string name) {
-			return (Mode)Sharpen.Enum.ValueOf(typeof(Mode), name);
+			return (Mode)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(Mode), name);
 		}
 	}
 

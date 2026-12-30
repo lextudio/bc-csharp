@@ -1,13 +1,13 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 using X25519 = Org.BouncyCastle.Math.EC.Rfc7748.X25519;
 
 public sealed partial class X25519PublicKeyParameters : AsymmetricKeyParameter {
-	public const int KeySize = X25519.PointSize;
+	public static readonly int KeySize = X25519.PointSize;
 
 	private readonly byte[] data = new byte[KeySize];
 
@@ -19,7 +19,7 @@ public sealed partial class X25519PublicKeyParameters : AsymmetricKeyParameter {
 	}
 
 	public X25519PublicKeyParameters(System.IO.Stream input) : base(false) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		if (KeySize != Streams.ReadFully(input_, data)) {
 			throw new System.IO.EndOfStreamException("EOF encountered in middle of X25519 public key");
 		}

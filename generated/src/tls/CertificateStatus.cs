@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
 
@@ -10,7 +10,7 @@ public partial class CertificateStatus {
 	protected object response;
 
 	public CertificateStatus(short statusType, object response) {
-		if (response is System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse> list) response = Sharpen.NetCollections.From(list, (Vector<object>)null);
+		if (response is System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse> list) response = Org.BouncyCastle.Sharpen.NetCollections.From(list, (Vector<object>)null);
 		if (!IsCorrectType(statusType, response)) {
 			throw new System.ArgumentException("'response' is not an instance of the correct type");
 		}
@@ -43,7 +43,7 @@ public partial class CertificateStatus {
 
 	public virtual object Response {
 		get {
-			return response is Vector<object> list ? Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse>(list) : response;
+			return response is Vector<object> list ? Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse>(list) : response;
 		}
 	}
 
@@ -64,7 +64,7 @@ public partial class CertificateStatus {
 			if (!IsCorrectType(CertificateStatusType.ocsp_multi, response)) {
 				throw new System.InvalidOperationException("'response' is not an OCSPResponseList");
 			}
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse>((Vector<object>)(object)response);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse>((Vector<object>)(object)response);
 		}
 	}
 
@@ -76,7 +76,7 @@ public partial class CertificateStatus {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(statusType, output_);
 		switch (statusType) {
 		case CertificateStatusType.ocsp:
@@ -128,7 +128,7 @@ public partial class CertificateStatus {
 	 * @throws IOException
 	 */
 	public static CertificateStatus Parse(TlsContext context, System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
 		Certificate peerCertificate = securityParameters.PeerCertificate;
 		if (null == peerCertificate || peerCertificate.IsEmpty || CertificateType.X509 != peerCertificate.CertificateType) {

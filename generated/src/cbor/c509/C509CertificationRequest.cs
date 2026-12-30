@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
@@ -229,7 +229,7 @@ public partial class C509CertificationRequest {
 		try {
 			values = Asn1Set.GetInstance(Asn1Object.FromByteArray(derValues));
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new System.IO.IOException("malformed C509 CR attribute value");
 		}
 		if (values.Count == 0) {
@@ -340,7 +340,7 @@ public partial class C509CertificationRequest {
 		try {
 			return FromCertificationRequest(CertificationRequest.GetInstance(Asn1Sequence.GetInstance(derEncoding)), C509ConversionOptions.DEFAULT);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw Exceptions.IoException("malformed certification request", e);
 		}
 	}
@@ -355,7 +355,7 @@ public partial class C509CertificationRequest {
 		try {
 			return ConvertFromCertificationRequest(request, options);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw Exceptions.IoException("certification request cannot be re-encoded as C509: " + e.Message, e);
 		}
 	}
@@ -385,7 +385,7 @@ public partial class C509CertificationRequest {
 				try {
 					extensionRequestValue = C509Extensions.FromX509Extensions(Extensions.GetInstance(values.GetObjectAt(0)));
 				}
-				catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+				catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 					// not a well-formed Extensions value; carry it in the generic form
 				}
 			}
@@ -396,7 +396,7 @@ public partial class C509CertificationRequest {
 				catch (System.IO.IOException e) {
 					// the name or the certificate cannot be represented in C509; carry it in the generic form
 				}
-				catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+				catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 					// not a well-formed PrivateKeyPossessionStatement; carry it in the generic form
 				}
 			}

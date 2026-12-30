@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Ntruplus;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
 public partial class NtruPlusKeyParameters : AsymmetricKeyParameter {

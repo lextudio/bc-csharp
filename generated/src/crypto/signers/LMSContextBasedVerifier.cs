@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial interface ILmsContextBasedVerifier {
 	LmsContext GenerateLmsContext(byte[] signature);

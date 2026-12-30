@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
@@ -11,7 +11,7 @@ using Strings = Org.BouncyCastle.Utilities.Strings;
  * as DER objects with empty octet strings used to represent nulls in compulsory fields.
  */
 public sealed partial class DerMacData {
-	public partial class Type : Sharpen.Enum {
+	public partial class Type : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly Type UNILATERALU = (Type)new Type("KC_1_U").Init("UNILATERALU", 0);
 
 		public static readonly Type UNILATERALV = (Type)new Type("KC_1_V").Init("UNILATERALV", 1);
@@ -27,7 +27,7 @@ public sealed partial class DerMacData {
 		}
 
 		public static Type ValueOf(string name) {
-			return (Type)Sharpen.Enum.ValueOf(typeof(Type), name);
+			return (Type)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(Type), name);
 		}
 
 		internal readonly string enc;

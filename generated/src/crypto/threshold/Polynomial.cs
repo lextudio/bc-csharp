@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Threshold;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * GF(256) arithmetic for Shamir secret splitting, over the AES (0x11b) or RSA (0x11d) reduction

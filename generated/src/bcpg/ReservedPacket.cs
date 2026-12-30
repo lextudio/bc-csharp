@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class ReservedPacket : InputStreamPacket {
 	public ReservedPacket(BcpgInputStream @in) : this(@in, false) {

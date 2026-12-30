@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cmp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using CertId = Org.BouncyCastle.Asn1.Crmf.CertId;
 using CertificateList = Org.BouncyCastle.Asn1.X509.CertificateList;

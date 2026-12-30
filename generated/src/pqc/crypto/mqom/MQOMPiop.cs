@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Mqom;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 

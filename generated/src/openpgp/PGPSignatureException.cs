@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class PgpSignatureException : PgpException {
 	public PgpSignatureException(string message) : base(message) {

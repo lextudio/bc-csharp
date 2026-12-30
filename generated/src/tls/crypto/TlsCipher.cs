@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 
 /*

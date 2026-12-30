@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Aimer;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IMessageSigner = Org.BouncyCastle.Pqc.Crypto.IMessageSigner;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X500.Style;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * class for breaking up an X500 Name into it's component tokens, ala

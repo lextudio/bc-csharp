@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * An implementation of the Camellia key wrapper based on RFC 3657/RFC 3394.

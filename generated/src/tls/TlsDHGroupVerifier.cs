@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DHGroup = Org.BouncyCastle.Tls.Crypto.DHGroup;
 
 /*

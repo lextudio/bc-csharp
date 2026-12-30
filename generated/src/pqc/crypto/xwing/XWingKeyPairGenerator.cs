@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Xwing;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using FixedSecureRandom = Org.BouncyCastle.Crypto.Prng.FixedSecureRandom;

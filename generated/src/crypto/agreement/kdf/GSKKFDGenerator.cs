@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.Kdf;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using IDerivationParameters = Org.BouncyCastle.Crypto.IDerivationParameters;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Srp6Group = Org.BouncyCastle.Tls.Crypto.Srp6Group;
 using Strings = Org.BouncyCastle.Utilities.Strings;

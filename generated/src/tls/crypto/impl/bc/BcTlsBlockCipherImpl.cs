@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;

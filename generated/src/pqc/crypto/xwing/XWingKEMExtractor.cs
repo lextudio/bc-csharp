@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Xwing;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecretExtractor;
 using MLKemExtractor = Org.BouncyCastle.Crypto.Kems.MLKemExtractor;

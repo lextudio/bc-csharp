@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Hash2curve;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
@@ -181,7 +181,7 @@ public partial class H2cUtils {
 		while (IsSquare(nonSquare, order)) {
 			nonSquare = nonSquare.Add(BigInteger.ONE);
 			if (nonSquare.CompareTo(maxCount) > 0) {
-				throw new Sharpen.RuntimeException("Illegal Field. No non square value can be found");
+				throw new Org.BouncyCastle.Sharpen.RuntimeException("Illegal Field. No non square value can be found");
 			}
 		}
 		return nonSquare;

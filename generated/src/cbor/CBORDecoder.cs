@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
@@ -218,7 +218,7 @@ public partial class CborDecoder {
 		try {
 			return global::Org.BouncyCastle.Utilities.Strings.FromUtf8ByteArray(data, start, pos - start);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			// Strings.fromUTF8ByteArray signals malformed UTF-8 with an unchecked exception
 			throw Exceptions.IoException("CBOR text string is not well-formed UTF-8", e);
 		}
@@ -324,7 +324,7 @@ public partial class CborDecoder {
 					try {
 						global::Org.BouncyCastle.Utilities.Strings.FromUtf8ByteArray(data, start, pos - start);
 					}
-					catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+					catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 						throw Exceptions.IoException("CBOR text string is not well-formed UTF-8", e);
 					}
 				}

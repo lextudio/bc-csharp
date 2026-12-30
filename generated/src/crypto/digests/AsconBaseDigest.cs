@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsconPermutationFriend = Org.BouncyCastle.Crypto.Engines.AsconPermutationFriend;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 

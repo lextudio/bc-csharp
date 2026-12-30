@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * A parser for ASN.1 streams which also returns, where possible, parsers for the objects it encounters.
@@ -18,15 +18,15 @@ public partial class Asn1StreamParser {
 
 	private readonly byte[] tmp;
 
-	public Asn1StreamParser(System.IO.Stream @in) : this(Sharpen.InputStream.From(@in), StreamUtil.FindLimit(Sharpen.InputStream.From(@in))) {
-		InputStream in_ = Sharpen.InputStream.From(@in);
+	public Asn1StreamParser(System.IO.Stream @in) : this(Org.BouncyCastle.Sharpen.InputStream.From(@in), StreamUtil.FindLimit(Org.BouncyCastle.Sharpen.InputStream.From(@in))) {
+		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 	}
 
 	public Asn1StreamParser(byte[] encoding) : this(new ByteArrayInputStream(encoding), encoding.Length) {
 	}
 
-	public Asn1StreamParser(System.IO.Stream @in, int limit) : this(Sharpen.InputStream.From(@in), StreamUtil.FindDepth(), limit, new byte[16]) {
-		InputStream in_ = Sharpen.InputStream.From(@in);
+	public Asn1StreamParser(System.IO.Stream @in, int limit) : this(Org.BouncyCastle.Sharpen.InputStream.From(@in), StreamUtil.FindDepth(), limit, new byte[16]) {
+		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 	}
 
 	private Asn1StreamParser(InputStream @in, int depth, int limit, byte[] tmp) {

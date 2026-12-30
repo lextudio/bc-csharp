@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCertificateRole = Org.BouncyCastle.Tls.Crypto.TlsCertificateRole;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
 using TlsEncryptor = Org.BouncyCastle.Tls.Crypto.TlsEncryptor;
@@ -49,12 +49,12 @@ public partial class TlsRsaKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void GenerateClientKeyExchange(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		this.m_preMasterSecret = TlsUtilities.GenerateEncryptedPreMasterSecret(m_context, m_serverEncryptor, output_);
 	}
 
 	public override void ProcessClientKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		byte[] encryptedPreMasterSecret = TlsUtilities.ReadEncryptedPMS(m_context, input_);
 		this.m_preMasterSecret = m_serverCredentials.Decrypt(new TlsCryptoParameters(m_context), encryptedPreMasterSecret);
 	}

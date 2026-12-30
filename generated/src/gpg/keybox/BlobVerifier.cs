@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Gpg.Keybox;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Base interface for a blob integrity checking operator.

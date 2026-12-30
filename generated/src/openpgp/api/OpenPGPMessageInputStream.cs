@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using KeyIdentifier = Org.BouncyCastle.Bcpg.KeyIdentifier;
@@ -490,7 +490,7 @@ public partial class OpenPgpMessageInputStream : InputStream {
 				encryption = MessageEncryptionMechanism.LibrePgp(sessionKey.GetAlgorithm());
 			}
 			else {
-				throw new Sharpen.RuntimeException("Unexpected encrypted data packet type: " + decrypted.esk.GetType().GetName());
+				throw new Org.BouncyCastle.Sharpen.RuntimeException("Unexpected encrypted data packet type: " + decrypted.esk.GetType().GetName());
 			}
 		}
 	}
@@ -537,8 +537,8 @@ public partial class OpenPgpMessageInputStream : InputStream {
 
 		public override void Handle(object packet) {
 			PgpLiteralData literalData = (PgpLiteralData)packet;
-			outer_.resultBuilder.LiteralData(literalData.FileName, (char)literalData.Format, Sharpen.NetTypes.ToDate(literalData.ModificationTime));
-			outer_.@in = Sharpen.InputStream.From(literalData.GetDataStream());
+			outer_.resultBuilder.LiteralData(literalData.FileName, (char)literalData.Format, Org.BouncyCastle.Sharpen.NetTypes.ToDate(literalData.ModificationTime));
+			outer_.@in = Org.BouncyCastle.Sharpen.InputStream.From(literalData.GetDataStream());
 			outer_.resultBuilder.InitSignatures(outer_.processor);
 		}
 
@@ -585,7 +585,7 @@ public partial class OpenPgpMessageInputStream : InputStream {
 			// counting them off the stream, the decompression producing them has already
 			// happened. MAX_RECURSION caps how many compression layers nest, not how much any
 			// one of them yields.
-			InputStream decompressed = Sharpen.InputStream.From(compressedData.GetDataStream(outer_.processor.GetPolicy().GetMaximumDecompressedDataSize()));
+			InputStream decompressed = Org.BouncyCastle.Sharpen.InputStream.From(compressedData.GetDataStream(outer_.processor.GetPolicy().GetMaximumDecompressedDataSize()));
 			ProcessNestedStream(decompressed);
 		}
 

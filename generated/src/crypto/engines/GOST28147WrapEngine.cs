@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Gost28147Mac = Org.BouncyCastle.Crypto.Macs.Gost28147Mac;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;

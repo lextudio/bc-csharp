@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * FAEST v2.0 "extend witness": pack the AES intermediate state into the

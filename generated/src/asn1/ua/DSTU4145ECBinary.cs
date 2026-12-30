@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.UA;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -99,19 +99,19 @@ public partial class Dstu4145ECBinary : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger A {
 		get {
-			return Sharpen.NetTypes.ToInteger(a.Value);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(a.Value);
 		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString B {
 		get {
-			return Sharpen.NetTypes.ToOctets(Arrays.Clone(b.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(b.GetOctets()));
 		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger N {
 		get {
-			return Sharpen.NetTypes.ToInteger(n.Value);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(n.Value);
 		}
 	}
 

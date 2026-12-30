@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ConstraintUtils = Org.BouncyCastle.Crypto.Constraints.ConstraintUtils;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using DHKeyParameters = Org.BouncyCastle.Crypto.Parameters.DHKeyParameters;

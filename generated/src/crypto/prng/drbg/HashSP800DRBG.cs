@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Prng.Drbg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IEntropySource = Org.BouncyCastle.Crypto.IEntropySource;

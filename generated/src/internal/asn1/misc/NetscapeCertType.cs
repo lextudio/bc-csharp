@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Internal.Asn1.Misc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 
 /*

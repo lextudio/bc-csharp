@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class BerBitString : DLBitString {
 	private const int DEFAULT_SEGMENT_LIMIT = 1000;

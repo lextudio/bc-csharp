@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Falcon;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class SamplerCtx {
 	internal double sigma_min;

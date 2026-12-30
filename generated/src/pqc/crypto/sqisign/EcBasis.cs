@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@code ec_basis_t}: a basis (P, Q) of a torsion subgroup together with P - Q, all x-only.

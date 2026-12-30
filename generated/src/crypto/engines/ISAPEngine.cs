@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
@@ -13,7 +13,7 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
  * </p>
  */
 public partial class IsapEngine : AeadBaseEngine {
-	public partial class IsapType : Sharpen.Enum {
+	public partial class IsapType : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly IsapType ISAP_A_128A = (IsapType)new IsapType().Init("ISAP_A_128A", 0);
 
 		public static readonly IsapType ISAP_K_128A = (IsapType)new IsapType().Init("ISAP_K_128A", 1);
@@ -29,7 +29,7 @@ public partial class IsapEngine : AeadBaseEngine {
 		}
 
 		public static IsapType ValueOf(string name) {
-			return (IsapType)Sharpen.Enum.ValueOf(typeof(IsapType), name);
+			return (IsapType)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(IsapType), name);
 		}
 	}
 

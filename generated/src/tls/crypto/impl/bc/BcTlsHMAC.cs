@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using HMac = Org.BouncyCastle.Crypto.Macs.HMac;
 using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;

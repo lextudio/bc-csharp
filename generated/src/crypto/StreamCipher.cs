@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * the interface stream ciphers conform to.
@@ -43,7 +43,7 @@ public partial interface IStreamCipher {
 	 * @return the number of bytes produced - should always be len.
 	 * @throws DataLengthException if the output buffer is too small.
 	 */
-	int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff);
+	void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff);
 
 	/*
 	 * reset the cipher. This leaves it in the same state

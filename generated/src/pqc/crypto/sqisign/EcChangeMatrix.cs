@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@code ec_change_coord_matrix_t}: the matrix [a, b; c, d] of an x-only change of coordinates

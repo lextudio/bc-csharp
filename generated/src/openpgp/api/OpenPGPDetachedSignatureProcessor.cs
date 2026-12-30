@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using KeyIdentifier = Org.BouncyCastle.Bcpg.KeyIdentifier;
 using PgpException = Org.BouncyCastle.Bcpg.OpenPgp.PgpException;

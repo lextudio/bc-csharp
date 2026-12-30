@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sdith;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
@@ -767,7 +767,7 @@ internal sealed partial class SDitHEngine {
 			salt = new byte[outer_.saltSize];
 			aux = new byte[outer_.paramTau][];
 			sumShares = new byte[outer_.paramTau][];
-			mainPartyShares = global::Sharpen.Arrays.New<byte[]>(outer_.paramTau, outer_.paramDimD);
+			mainPartyShares = global::Org.BouncyCastle.Sharpen.Arrays.New<byte[]>(outer_.paramTau, outer_.paramDimD);
 			rootSeeds = new byte[outer_.paramTau][];
 		}
 
@@ -827,8 +827,8 @@ internal sealed partial class SDitHEngine {
 		// Full-tree storage (matches FULL_TREE feature define).
 		int numNodes = (1 << (paramDimD + 1));
 		int numLeafs = (1 << paramDimD);
-		ctx.allSeeds = global::Sharpen.Arrays.New<byte>(paramTau, numNodes, seedSize);
-		ctx.allCommits = global::Sharpen.Arrays.New<byte>(paramTau, numLeafs, commitSize);
+		ctx.allSeeds = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(paramTau, numNodes, seedSize);
+		ctx.allCommits = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(paramTau, numLeafs, commitSize);
 		for (int e = 0; e < paramTau; ++e) {
 			ExpandSeedTreeBfs(sk, ctx.rootSeeds[e], ctx.salt, ctx.h1Hash, e, ctx.aux[e], ctx.sumShares[e], ctx.mainPartyShares[e], ctx.allSeeds[e], ctx.allCommits[e]);
 		}
@@ -843,13 +843,13 @@ internal sealed partial class SDitHEngine {
 		h2Hash.Update(ctx.salt, 0, saltSize);
 		h2Hash.Update(h1, 0, hashSize);
 		// Sample r, eps from h1.
-		int[][][] r = global::Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
-		int[][][] eps = global::Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
+		int[][][] r = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
+		int[][][] eps = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
 		SampleChallenge(h1, r, eps);
 		// Precompute MPC helpers.
 		SDitHEngine.MpcHelper[][] helpers = BuildHelpers(r, eps);
-		int[][][] alpha = global::Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
-		int[][][] beta = global::Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
+		int[][][] alpha = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
+		int[][][] beta = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
 		SDitHEngine.SDitHPublicKeyExpanded pk = new SDitHEngine.SDitHPublicKeyExpanded();
 		pk.hASeed = sk.hASeed;
 		pk.y = sk.y;
@@ -863,8 +863,8 @@ internal sealed partial class SDitHEngine {
 			PackIntsLE(beta[e], tmp);
 			h2Hash.Update(tmp, 0, tmp.Length);
 			for (int i = 0; i < paramDimD; ++i) {
-				int[][] shA = global::Sharpen.Arrays.New<int>(paramD, paramT);
-				int[][] shB = global::Sharpen.Arrays.New<int>(paramD, paramT);
+				int[][] shA = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramD, paramT);
+				int[][] shB = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramD, paramT);
 				int[] shV = new int[paramT];
 				MpcCommunications(ctx.mainPartyShares[e][i], false, helpers[e], pk, alpha[e], beta[e], shA, shB, shV);
 				// Absorb sh_alpha[0], sh_beta[0], sh_v[0].
@@ -958,7 +958,7 @@ internal sealed partial class SDitHEngine {
 			}
 		}
 		// Last leaf — special handling: only a/b/c are random; s_A/q/p are derived from sk.
-		global::Sharpen.Arrays.Fill(curShare, unchecked((byte)(0)));
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(curShare, unchecked((byte)(0)));
 		byte[] leafLast = seeds[leafLevelOff + numLeafs - 1];
 		ExpandLastShareFromSeed(curShare, leafLast);
 		ShareAccumulate(aux, curShare);
@@ -1090,13 +1090,13 @@ internal sealed partial class SDitHEngine {
 	}
 
 	private SDitHEngine.MpcHelper[][] BuildHelpers(int[][][] r, int[][][] eps) {
-		SDitHEngine.MpcHelper[][] @out = global::Sharpen.Arrays.New<SDitHEngine.MpcHelper>(paramTau, paramD);
+		SDitHEngine.MpcHelper[][] @out = global::Org.BouncyCastle.Sharpen.Arrays.New<SDitHEngine.MpcHelper>(paramTau, paramD);
 		byte[] fPoly = GetFPoly();
 		for (int e = 0; e < paramTau; ++e) {
 			for (int iD = 0; iD < paramD; ++iD) {
 				SDitHEngine.MpcHelper h = new SDitHEngine.MpcHelper();
-				h.compressedPowR = global::Sharpen.Arrays.New<byte>(paramMd + 1, 16);
-				h.compressedEpsPowR = global::Sharpen.Arrays.New<byte>(paramMd + 1, 16);
+				h.compressedPowR = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(paramMd + 1, 16);
+				h.compressedEpsPowR = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(paramMd + 1, 16);
 				h.epsFr = new int[paramT];
 				for (int iT = 0; iT < paramT; ++iT) {
 					int logEps = FpointDlog(eps[e][iD][iT]);
@@ -1321,7 +1321,7 @@ internal sealed partial class SDitHEngine {
 		SDitHHash h1Hash = SDitHHash.Sha3(hashBits, SDitHHash.HASH_H1);
 		h1Hash.Update(pk.hASeed, 0, seedSize);
 		h1Hash.Update(salt, 0, saltSize);
-		byte[][][] mainPartyShares = global::Sharpen.Arrays.New<byte[]>(paramTau, paramDimD);
+		byte[][][] mainPartyShares = global::Org.BouncyCastle.Sharpen.Arrays.New<byte[]>(paramTau, paramDimD);
 		for (int e = 0; e < paramTau; ++e) {
 			for (int d = 0; d < paramDimD; ++d) {
 				mainPartyShares[e][d] = new byte[shareSize];
@@ -1343,8 +1343,8 @@ internal sealed partial class SDitHEngine {
 		}
 		byte[] h1 = new byte[hashSize];
 		h1Hash.DoFinal(h1, 0);
-		int[][][] r = global::Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
-		int[][][] eps = global::Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
+		int[][][] r = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
+		int[][][] eps = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
 		SampleChallenge(h1, r, eps);
 		SDitHHash h2Hash = SDitHHash.Sha3(hashBits, SDitHHash.HASH_H2);
 		h2Hash.Update(msg, msgOff, msgLen);
@@ -1352,8 +1352,8 @@ internal sealed partial class SDitHEngine {
 		h2Hash.Update(h1, 0, hashSize);
 		SDitHEngine.MpcHelper[][] helpers = BuildHelpers(r, eps);
 		// Unpack alpha, beta.
-		int[][][] alpha = global::Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
-		int[][][] beta = global::Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
+		int[][][] alpha = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
+		int[][][] beta = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramTau, paramD, paramT);
 		UnpackCompressed(alpha, sig, alphasOff);
 		UnpackCompressed(beta, sig, betasOff);
 		for (int e = 0; e < paramTau; ++e) {
@@ -1366,11 +1366,11 @@ internal sealed partial class SDitHEngine {
 			h2Hash.Update(tmp, 0, tmp.Length);
 			for (int i = 0; i < paramDimD; ++i) {
 				int chalParty = (challenge >> (paramDimD - 1 - i)) & 1;
-				int[][] shA = global::Sharpen.Arrays.New<int>(paramD, paramT);
-				int[][] shB = global::Sharpen.Arrays.New<int>(paramD, paramT);
+				int[][] shA = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramD, paramT);
+				int[][] shB = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramD, paramT);
 				int[] shV = new int[paramT];
-				int[][] shAa = global::Sharpen.Arrays.New<int>(paramD, paramT);
-				int[][] shBb = global::Sharpen.Arrays.New<int>(paramD, paramT);
+				int[][] shAa = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramD, paramT);
+				int[][] shBb = global::Org.BouncyCastle.Sharpen.Arrays.New<int>(paramD, paramT);
 				int[] shVv = new int[paramT];
 				if (chalParty == 1) {
 					MpcCommunications(mainPartyShares[e][i], false, helpers[e], pk, alpha[e], beta[e], shA, shB, shV);
@@ -1428,8 +1428,8 @@ internal sealed partial class SDitHEngine {
 
 	private void ExpandSeedTreeWithHintBfs(byte[] seedHints, int seedHintsOff, int hint, byte[] salt, SDitHHash msgCommit, int iteration, byte[] sigCom, int sigComOff, byte[] sigAux, int sigAuxOff, byte[][] mainPartyShares) {
 		int numLeafs = 1 << paramDimD;
-		byte[][] seeds = global::Sharpen.Arrays.New<byte>(numLeafs * 2, seedSize);
-		byte[][] commits = global::Sharpen.Arrays.New<byte>(numLeafs, commitSize);
+		byte[][] seeds = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numLeafs * 2, seedSize);
+		byte[][] commits = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(numLeafs, commitSize);
 		SDitHTreePrg tree = new SDitHTreePrg(hashBits, seedSize, salt);
 		int prevOff = 0;
 		int curOff = 1;

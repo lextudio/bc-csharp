@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.Encoders;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Encode and decode byte arrays (typically from binary to 7-bit ASCII

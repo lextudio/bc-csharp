@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Sha512tDigest = Org.BouncyCastle.Crypto.Digests.Sha512tDigest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 

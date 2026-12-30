@@ -6,7 +6,7 @@
  */
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using MarkerPacket = Org.BouncyCastle.Bcpg.MarkerPacket;
 using Packet = Org.BouncyCastle.Bcpg.Packet;

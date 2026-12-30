@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ImageAttribute = Org.BouncyCastle.Bcpg.Attr.ImageAttribute;
 
 /*

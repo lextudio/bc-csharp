@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CmceEngine = Org.BouncyCastle.Crypto.Kems.Cmce.CmceEngine;
 using CmcePrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.CmcePrivateKeyParameters;
 using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecretExtractor;

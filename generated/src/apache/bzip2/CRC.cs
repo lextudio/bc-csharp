@@ -22,7 +22,7 @@
  */
 namespace Org.BouncyCastle.Utilities.Bzip2;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
 /*

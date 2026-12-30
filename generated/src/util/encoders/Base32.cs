@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.Encoders;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
 /*
@@ -38,7 +38,7 @@ public partial class Base32 {
 		try {
 			encoder.Encode(data, off, length, bOut);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new EncoderException("exception encoding base32 string: " + e.Message, e);
 		}
 		return bOut.ToByteArray();
@@ -73,7 +73,7 @@ public partial class Base32 {
 		try {
 			encoder.Decode(data, 0, data.Length, bOut);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new DecoderException("unable to decode base32 data: " + e.Message, e);
 		}
 		return bOut.ToByteArray();
@@ -90,7 +90,7 @@ public partial class Base32 {
 		try {
 			encoder.Decode(data, bOut);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new DecoderException("unable to decode base32 string: " + e.Message, e);
 		}
 		return bOut.ToByteArray();
@@ -118,7 +118,7 @@ public partial class Base32 {
 		try {
 			return encoder.Decode(base32Data, start, length, @out);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new DecoderException("unable to decode base32 data: " + e.Message, e);
 		}
 	}

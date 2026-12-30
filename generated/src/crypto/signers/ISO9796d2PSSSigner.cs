@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using IAsymmetricBlockCipher = Org.BouncyCastle.Crypto.IAsymmetricBlockCipher;
@@ -373,7 +373,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 			try {
 				UpdateWithRecoveredMessage(signature);
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				Reset();
 				return false;
 			}

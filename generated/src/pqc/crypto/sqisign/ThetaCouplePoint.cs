@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@code theta_couple_point_t}: a point (P1, P2) of a product E1 x E2 of Montgomery curves, each coordinate x-only.

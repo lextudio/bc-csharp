@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems.MLKem;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The ML-KEM NTT and inverse NTT with Plantard multiplication (see {@link Reduce#plantardMul(int, int)})

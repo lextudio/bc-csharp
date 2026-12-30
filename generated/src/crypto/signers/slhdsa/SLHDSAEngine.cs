@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.SlhDsa;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;

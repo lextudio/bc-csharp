@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.NtruPrime;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using IStreamCipher = Org.BouncyCastle.Crypto.IStreamCipher;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;

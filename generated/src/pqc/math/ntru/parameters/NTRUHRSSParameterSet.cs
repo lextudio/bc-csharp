@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Math.Ntru.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Hrss1373Polynomial = Org.BouncyCastle.Pqc.Math.Ntru.Hrss1373Polynomial;
 using HrssPolynomial = Org.BouncyCastle.Pqc.Math.Ntru.HrssPolynomial;
 using Polynomial = Org.BouncyCastle.Pqc.Math.Ntru.Polynomial;

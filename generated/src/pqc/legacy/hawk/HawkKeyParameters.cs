@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Legacy.Hawk;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
 /*

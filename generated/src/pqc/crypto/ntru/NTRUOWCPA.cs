@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Ntru;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using HpsPolynomial = Org.BouncyCastle.Pqc.Math.Ntru.HpsPolynomial;
 using NtruParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruParameterSet;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CipherKeyGenerator = Org.BouncyCastle.Crypto.CipherKeyGenerator;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DesEdeKeyGenerator = Org.BouncyCastle.Crypto.Generators.DesEdeKeyGenerator;

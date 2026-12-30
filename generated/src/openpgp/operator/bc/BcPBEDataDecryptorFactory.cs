@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
@@ -51,7 +51,7 @@ public partial class BcPbeDataDecryptorFactory : PbeDataDecryptorFactory {
 				return keyBytes;
 			}
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("Exception recovering session info", e);
 		}
 	}

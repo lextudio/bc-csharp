@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class Exceptions {
 	// initCause() (since Java 1.4) is used in preference to the (String, Throwable) constructors
@@ -20,7 +20,7 @@ public partial class Exceptions {
 	}
 
 	// InvalidObjectException has no (String, Throwable) constructor in any Java version.
-	public static global::Sharpen.InvalidObjectException InvalidObjectException(string message, System.Exception cause) {
-		return (global::Sharpen.InvalidObjectException)(new global::Sharpen.InvalidObjectException(message)).InitCause(cause);
+	public static global::Org.BouncyCastle.Sharpen.InvalidObjectException InvalidObjectException(string message, System.Exception cause) {
+		return (global::Org.BouncyCastle.Sharpen.InvalidObjectException)(new global::Org.BouncyCastle.Sharpen.InvalidObjectException(message)).InitCause(cause);
 	}
 }

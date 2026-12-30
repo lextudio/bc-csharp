@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
 
@@ -151,8 +151,8 @@ public partial class Certificate {
 	 * @throws IOException
 	 */
 	public virtual void Encode(TlsContext context, System.IO.Stream messageOutput, System.IO.Stream endPointHashOutput) {
-		OutputStream messageOutput_ = Sharpen.OutputStream.From(messageOutput);
-		OutputStream endPointHashOutput_ = Sharpen.OutputStream.From(endPointHashOutput);
+		OutputStream messageOutput_ = Org.BouncyCastle.Sharpen.OutputStream.From(messageOutput);
+		OutputStream endPointHashOutput_ = Org.BouncyCastle.Sharpen.OutputStream.From(endPointHashOutput);
 		bool isTLSv13 = TlsUtilities.IsTlsV13(context);
 		if ((null != certificateRequestContext) != isTLSv13) {
 			throw new System.InvalidOperationException();
@@ -175,7 +175,7 @@ public partial class Certificate {
 			totalLength += derEncoding.Length;
 			totalLength += 3;
 			if (isTLSv13) {
-				Hashtable<object, object> extensions = Sharpen.NetCollections.From(entry.Extensions, (Hashtable<object, object>)null);
+				Hashtable<object, object> extensions = Org.BouncyCastle.Sharpen.NetCollections.From(entry.Extensions, (Hashtable<object, object>)null);
 				byte[] extEncoding = (null == extensions) ? TlsUtilities.EmptyBytes : TlsProtocol.WriteExtensionsData(extensions);
 				extEncodings.AddElement(extEncoding);
 				totalLength += extEncoding.Length;
@@ -228,8 +228,8 @@ public partial class Certificate {
 	 * @throws IOException
 	 */
 	public static Certificate Parse(Certificate.ParseOptions options, TlsContext context, System.IO.Stream messageInput, System.IO.Stream endPointHashOutput) {
-		InputStream messageInput_ = Sharpen.InputStream.From(messageInput);
-		OutputStream endPointHashOutput_ = Sharpen.OutputStream.From(endPointHashOutput);
+		InputStream messageInput_ = Org.BouncyCastle.Sharpen.InputStream.From(messageInput);
+		OutputStream endPointHashOutput_ = Org.BouncyCastle.Sharpen.OutputStream.From(endPointHashOutput);
 		SecurityParameters securityParameters = context.SecurityParameters;
 		bool isTLSv13 = TlsUtilities.IsTlsV13(securityParameters.NegotiatedVersion);
 		short certType = options.CertificateType;
@@ -269,7 +269,7 @@ public partial class Certificate {
 				byte[] extEncoding = TlsUtilities.ReadOpaque16(buf);
 				extensions = TlsProtocol.ReadExtensionsData13(HandshakeType.certificate, extEncoding);
 			}
-			certificate_list.AddElement(new CertificateEntry(cert, Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)));
+			certificate_list.AddElement(new CertificateEntry(cert, Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)));
 		}
 		CertificateEntry[] certificateList = new CertificateEntry[certificate_list.Size()];
 		for (int i = 0; i < certificate_list.Size(); i++) {

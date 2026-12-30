@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
 
 /*
@@ -179,19 +179,19 @@ public partial class SecurityParameters {
 
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ServerName> ClientServerNames {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(clientServerNames);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(clientServerNames);
 		}
 	}
 
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> ClientSigAlgs {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(clientSigAlgs);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(clientSigAlgs);
 		}
 	}
 
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> ClientSigAlgsCert {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(clientSigAlgsCert);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(clientSigAlgsCert);
 		}
 	}
 
@@ -215,13 +215,13 @@ public partial class SecurityParameters {
 
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> ServerSigAlgs {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(serverSigAlgs);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(serverSigAlgs);
 		}
 	}
 
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> ServerSigAlgsCert {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(serverSigAlgsCert);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(serverSigAlgsCert);
 		}
 	}
 

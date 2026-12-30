@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
@@ -202,7 +202,7 @@ public partial class PgpOnePassSignature : PgpDefaultSignatureGenerator {
 	}
 
 	public virtual void Encode(System.IO.Stream outStream) {
-		OutputStream outStream_ = Sharpen.OutputStream.From(outStream);
+		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		BcpgOutputStream.Wrap(outStream_).WritePacket(sigPack);
 	}
 }

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DHParameters = Org.BouncyCastle.Crypto.Parameters.DHParameters;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;

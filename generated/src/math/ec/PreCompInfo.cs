@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Multiplier;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Interface for classes storing precomputation data for multiplication

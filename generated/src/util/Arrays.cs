@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
 /*
@@ -22,7 +22,7 @@ public sealed partial class Arrays {
 	 * @param c the comparator determining the order.
 	 */
 	public static void Sort(object[] a, Comparator<object> c) {
-		global::Sharpen.Arrays.Sort<object>(a, c);
+		global::Org.BouncyCastle.Sharpen.Arrays.Sort<object>(a, c);
 	}
 
 	public static bool AreAllZeroes(byte[] buf, int off, int len) {
@@ -34,11 +34,11 @@ public sealed partial class Arrays {
 	}
 
 	public static bool AreEqual(bool[] a, bool[] b) {
-		return global::Sharpen.Arrays.Equals(a, b);
+		return global::Org.BouncyCastle.Sharpen.Arrays.Equals(a, b);
 	}
 
 	public static bool AreEqual(byte[] a, byte[] b) {
-		return global::Sharpen.Arrays.Equals(a, b);
+		return global::Org.BouncyCastle.Sharpen.Arrays.Equals(a, b);
 	}
 
 	public static bool AreEqual(byte[] a, int aFromIndex, int aToIndex, byte[] b, int bFromIndex, int bToIndex) {
@@ -56,23 +56,23 @@ public sealed partial class Arrays {
 	}
 
 	public static bool AreEqual(char[] a, char[] b) {
-		return global::Sharpen.Arrays.Equals(a, b);
+		return global::Org.BouncyCastle.Sharpen.Arrays.Equals(a, b);
 	}
 
 	public static bool AreEqual(int[] a, int[] b) {
-		return global::Sharpen.Arrays.Equals(a, b);
+		return global::Org.BouncyCastle.Sharpen.Arrays.Equals(a, b);
 	}
 
 	public static bool AreEqual(long[] a, long[] b) {
-		return global::Sharpen.Arrays.Equals(a, b);
+		return global::Org.BouncyCastle.Sharpen.Arrays.Equals(a, b);
 	}
 
 	public static bool AreEqual(object[] a, object[] b) {
-		return global::Sharpen.Arrays.Equals(a, b);
+		return global::Org.BouncyCastle.Sharpen.Arrays.Equals(a, b);
 	}
 
 	public static bool AreEqual(short[] a, short[] b) {
-		return global::Sharpen.Arrays.Equals(a, b);
+		return global::Org.BouncyCastle.Sharpen.Arrays.Equals(a, b);
 	}
 
 	/*
@@ -280,61 +280,61 @@ public sealed partial class Arrays {
 	}
 
 	public static void Fill(bool[] a, bool val) {
-		global::Sharpen.Arrays.Fill(a, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, val);
 	}
 
 	public static void Fill(bool[] a, int fromIndex, int toIndex, bool val) {
-		global::Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
 	}
 
 	public static void Fill(byte[] a, byte val) {
-		global::Sharpen.Arrays.Fill(a, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, val);
 	}
 
 	public static void Fill(byte[] a, int fromIndex, int toIndex, byte val) {
-		global::Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
 	}
 
 	public static void Fill(char[] a, char val) {
-		global::Sharpen.Arrays.Fill(a, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, val);
 	}
 
 	public static void Fill(char[] a, int fromIndex, int toIndex, char val) {
-		global::Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
 	}
 
 	public static void Fill(int[] a, int val) {
-		global::Sharpen.Arrays.Fill(a, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, val);
 	}
 
 	public static void Fill(int[] a, int fromIndex, int toIndex, int val) {
-		global::Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
 	}
 
 	public static void Fill(ulong[] a, ulong val) {
 		long[] a_ = ((long[])(object)a);
 		long val_ = unchecked((long)(val));
-		global::Sharpen.Arrays.Fill(a_, val_);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a_, val_);
 	}
 
 	public static void Fill(long[] a, int fromIndex, int toIndex, long val) {
-		global::Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
 	}
 
 	public static void Fill(object[] a, object val) {
-		global::Sharpen.Arrays.Fill(a, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, val);
 	}
 
 	public static void Fill(object[] a, int fromIndex, int toIndex, object val) {
-		global::Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
 	}
 
 	public static void Fill(short[] a, short val) {
-		global::Sharpen.Arrays.Fill(a, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, val);
 	}
 
 	public static void Fill(short[] a, int fromIndex, int toIndex, short val) {
-		global::Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
+		global::Org.BouncyCastle.Sharpen.Arrays.Fill(a, fromIndex, toIndex, val);
 	}
 
 	public static int HashCode(byte[] data) {
@@ -945,7 +945,7 @@ public sealed partial class Arrays {
 	/*
 	 * Iterator backed by a specific array.
 	 */
-	public partial class Iterator<T> : global::Sharpen.Iterator<T> {
+	public partial class Iterator<T> : global::Org.BouncyCastle.Sharpen.Iterator<T> {
 		internal readonly T[] dataArray;
 
 		internal int position = 0;
@@ -985,19 +985,19 @@ public sealed partial class Arrays {
 	 */
 	public static void Clear(byte[] data) {
 		if (null != data) {
-			global::Sharpen.Arrays.Fill(data, unchecked((byte)(0x00)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(data, unchecked((byte)(0x00)));
 		}
 	}
 
 	public static void Clear(int[] data) {
 		if (null != data) {
-			global::Sharpen.Arrays.Fill(data, 0);
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(data, 0);
 		}
 	}
 
 	public static void Clear(long[] data) {
 		if (null != data) {
-			global::Sharpen.Arrays.Fill(data, 0);
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(data, 0);
 		}
 	}
 
@@ -1008,7 +1008,7 @@ public sealed partial class Arrays {
 	 */
 	public static void Clear(char[] data) {
 		if (null != data) {
-			global::Sharpen.Arrays.Fill(data, unchecked((char)(0x00)));
+			global::Org.BouncyCastle.Sharpen.Arrays.Fill(data, unchecked((char)(0x00)));
 		}
 	}
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Qruov;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Parameter sets for the QR-UOV multivariate signature scheme (NIST PQC additional

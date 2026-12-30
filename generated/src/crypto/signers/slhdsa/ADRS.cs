@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.SlhDsa;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 

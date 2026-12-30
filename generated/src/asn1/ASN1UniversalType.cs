@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Objects = Org.BouncyCastle.Utilities.Objects;
 
 public abstract partial class Asn1UniversalType : Asn1Type {

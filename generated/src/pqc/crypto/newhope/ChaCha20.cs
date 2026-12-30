@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Newhope;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ChaChaEngine = Org.BouncyCastle.Crypto.Engines.ChaChaEngine;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;

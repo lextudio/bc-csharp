@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using NotationData = Org.BouncyCastle.Bcpg.Sig.NotationData;
 using PgpPublicKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey;
 using PgpSignature = Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature;
@@ -115,7 +115,7 @@ public partial interface IOpenPgpPolicy {
 	 * @return true if hash algorithm is acceptable
 	 */
 	bool HasAcceptableDocumentSignatureHashAlgorithm(PgpSignature signature) {
-		return IsAcceptableDocumentSignatureHashAlgorithm(((int)signature.HashAlgorithm), Sharpen.NetTypes.ToDate(signature.CreationTime));
+		return IsAcceptableDocumentSignatureHashAlgorithm(((int)signature.HashAlgorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime));
 	}
 
 	/*
@@ -125,7 +125,7 @@ public partial interface IOpenPgpPolicy {
 	 * @return true if hash algorithm is acceptable
 	 */
 	bool HasAcceptableRevocationSignatureHashAlgorithm(PgpSignature signature) {
-		return IsAcceptableRevocationSignatureHashAlgorithm(((int)signature.HashAlgorithm), Sharpen.NetTypes.ToDate(signature.CreationTime));
+		return IsAcceptableRevocationSignatureHashAlgorithm(((int)signature.HashAlgorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime));
 	}
 
 	/*
@@ -135,7 +135,7 @@ public partial interface IOpenPgpPolicy {
 	 * @return true if hash algorithm is acceptable
 	 */
 	bool HasAcceptableCertificationSignatureHashAlgorithm(PgpSignature signature) {
-		return IsAcceptableCertificationSignatureHashAlgorithm(((int)signature.HashAlgorithm), Sharpen.NetTypes.ToDate(signature.CreationTime));
+		return IsAcceptableCertificationSignatureHashAlgorithm(((int)signature.HashAlgorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime));
 	}
 
 	/*

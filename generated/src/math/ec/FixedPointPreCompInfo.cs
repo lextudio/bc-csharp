@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Multiplier;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 

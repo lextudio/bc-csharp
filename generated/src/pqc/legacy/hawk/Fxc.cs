@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Legacy.Hawk;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Immutable fixed-point complex value (Q32.32 real and imaginary parts) used to

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ISigner = Org.BouncyCastle.Crypto.ISigner;
 
 internal partial class SignerOutputStream : OutputStream {

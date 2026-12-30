@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems.MLKem;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class Reduce {
 	internal static short BarrettReduce(short a) {

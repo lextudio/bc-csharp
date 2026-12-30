@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using CBZip2InputStream = Org.BouncyCastle.Utilities.Bzip2.CBZip2InputStream;
 using CompressedDataPacket = Org.BouncyCastle.Bcpg.CompressedDataPacket;
@@ -185,17 +185,17 @@ public partial class PgpCompressedData : ICompressionAlgorithmTags {
 
 	private InputStream CreateDataStream() {
 		if (((int)this.Algorithm) == ICompressionAlgorithmTags.UNCOMPRESSED) {
-			return Sharpen.InputStream.From(this.GetInputStream());
+			return Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream());
 		}
 		if (((int)this.Algorithm) == ICompressionAlgorithmTags.ZIP) {
-			return new InflaterInputStream_1(this, Sharpen.InputStream.From(this.GetInputStream()), new Inflater(true));
+			return new InflaterInputStream_1(this, Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream()), new Inflater(true));
 		}
 		if (((int)this.Algorithm) == ICompressionAlgorithmTags.ZLIB) {
-			return new InflaterInputStream_2(this, Sharpen.InputStream.From(this.GetInputStream()));
+			return new InflaterInputStream_2(this, Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream()));
 		}
 		if (((int)this.Algorithm) == ICompressionAlgorithmTags.BZIP2) {
 			try {
-				return new CBZip2InputStream(Sharpen.InputStream.From(this.GetInputStream()));
+				return new CBZip2InputStream(Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream()));
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("I/O problem with stream: " + Strings.Of(e), e);

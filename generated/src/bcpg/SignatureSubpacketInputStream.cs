@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using EmbeddedSignature = Org.BouncyCastle.Bcpg.Sig.EmbeddedSignature;
 using Exportable = Org.BouncyCastle.Bcpg.Sig.Exportable;

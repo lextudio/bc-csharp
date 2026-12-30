@@ -22,7 +22,7 @@
  */
 namespace Org.BouncyCastle.Utilities.Bzip2;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Base class for both the compress and decompress classes.

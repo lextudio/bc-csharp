@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
@@ -33,7 +33,7 @@ public partial class BcpgInputStream : InputStream, IPacketTags {
 	internal int mNextB;
 
 	public BcpgInputStream(System.IO.Stream @in) {
-		InputStream in_ = Sharpen.InputStream.From(@in);
+		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 		this.@in = in_;
 	}
 
@@ -276,7 +276,7 @@ public partial class BcpgInputStream : InputStream, IPacketTags {
 		internal int m_dataLength;
 
 		internal PartialInputStream(System.IO.Stream @in, bool partial, uint dataLength) {
-			InputStream in_ = Sharpen.InputStream.From(@in);
+			InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 			int dataLength_ = unchecked((int)(dataLength));
 			this.m_in = in_;
 			this.m_partial = partial;

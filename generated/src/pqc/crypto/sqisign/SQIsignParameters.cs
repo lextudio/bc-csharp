@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Parameter sets for SQIsign (Short Quaternion and Isogeny Signature) version 3.0, the NIST PQC

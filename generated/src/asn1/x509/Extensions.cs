@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -112,7 +112,7 @@ public partial class Extensions : Asn1Encodable {
 		try {
 			(new Extensions()).Parse(seq, errors);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			errors.Add(e);
 		}
 		return errors;

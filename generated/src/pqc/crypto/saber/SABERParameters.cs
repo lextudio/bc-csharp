@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Saber;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IKemParameters = Org.BouncyCastle.Pqc.Crypto.IKemParameters;
 
 public partial class SaberParameters : IKemParameters {

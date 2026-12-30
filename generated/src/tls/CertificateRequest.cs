@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
@@ -55,16 +55,16 @@ public partial class CertificateRequest {
 	 * @param certificateTypes       see {@link ClientCertificateType} for valid constants.
 	 * @param certificateAuthorities a {@link Vector} of {@link X500Name}.
 	 */
-	public CertificateRequest(short[] certificateTypes, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithms, System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.X509Name> certificateAuthorities) : this(null, certificateTypes, Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null), null, Sharpen.NetCollections.From(certificateAuthorities, (Vector<object>)null)) {
-		Vector<object> supportedSignatureAlgorithms_ = Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
-		Vector<object> certificateAuthorities_ = Sharpen.NetCollections.From(certificateAuthorities, (Vector<object>)null);
+	public CertificateRequest(short[] certificateTypes, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithms, System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.X509Name> certificateAuthorities) : this(null, certificateTypes, Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null), null, Org.BouncyCastle.Sharpen.NetCollections.From(certificateAuthorities, (Vector<object>)null)) {
+		Vector<object> supportedSignatureAlgorithms_ = Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
+		Vector<object> certificateAuthorities_ = Org.BouncyCastle.Sharpen.NetCollections.From(certificateAuthorities, (Vector<object>)null);
 	}
 
 	// TODO[tls13] Prefer to manage the certificateRequestContext internally only?
-	public CertificateRequest(byte[] certificateRequestContext, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithms, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithmsCert, System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.X509Name> certificateAuthorities) : this(certificateRequestContext, null, CheckSupportedSignatureAlgorithms(Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null), AlertDescription.internal_error), Sharpen.NetCollections.From(supportedSignatureAlgorithmsCert, (Vector<object>)null), Sharpen.NetCollections.From(certificateAuthorities, (Vector<object>)null)) {
-		Vector<object> supportedSignatureAlgorithms_ = Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
-		Vector<object> supportedSignatureAlgorithmsCert_ = Sharpen.NetCollections.From(supportedSignatureAlgorithmsCert, (Vector<object>)null);
-		Vector<object> certificateAuthorities_ = Sharpen.NetCollections.From(certificateAuthorities, (Vector<object>)null);
+	public CertificateRequest(byte[] certificateRequestContext, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithms, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithmsCert, System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.X509Name> certificateAuthorities) : this(certificateRequestContext, null, CheckSupportedSignatureAlgorithms(Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null), AlertDescription.internal_error), Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithmsCert, (Vector<object>)null), Org.BouncyCastle.Sharpen.NetCollections.From(certificateAuthorities, (Vector<object>)null)) {
+		Vector<object> supportedSignatureAlgorithms_ = Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
+		Vector<object> supportedSignatureAlgorithmsCert_ = Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithmsCert, (Vector<object>)null);
+		Vector<object> certificateAuthorities_ = Org.BouncyCastle.Sharpen.NetCollections.From(certificateAuthorities, (Vector<object>)null);
 		/*
 		 * TODO[tls13] Removed certificateTypes, added certificate_request_context, added extensions
 		 * (required: signature_algorithms, optional: status_request, signed_certificate_timestamp,
@@ -105,7 +105,7 @@ public partial class CertificateRequest {
 	 */
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> SupportedSignatureAlgorithms {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms);
 		}
 	}
 
@@ -115,7 +115,7 @@ public partial class CertificateRequest {
 	 */
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> SupportedSignatureAlgorithmsCert {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithmsCert);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithmsCert);
 		}
 	}
 
@@ -124,7 +124,7 @@ public partial class CertificateRequest {
 	 */
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.X509Name> CertificateAuthorities {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities);
 		}
 	}
 
@@ -141,7 +141,7 @@ public partial class CertificateRequest {
 	 * @throws IOException
 	 */
 	public virtual void Encode(TlsContext context, System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		ProtocolVersion negotiatedVersion = context.ServerVersion;
 		bool isTLSv12 = TlsUtilities.IsTlsV12(negotiatedVersion);
 		bool isTLSv13 = TlsUtilities.IsTlsV13(negotiatedVersion);
@@ -156,7 +156,7 @@ public partial class CertificateRequest {
 		}
 		TlsUtilities.WriteUint8ArrayWithUint8Length(certificateTypes, output_);
 		if (isTLSv12) {
-			TlsUtilities.EncodeSupportedSignatureAlgorithms(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms), output_);
+			TlsUtilities.EncodeSupportedSignatureAlgorithms(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms), output_);
 		}
 		if (certificateAuthorities == null || certificateAuthorities.IsEmpty()) {
 			TlsUtilities.WriteUint16(0, output_);
@@ -185,12 +185,12 @@ public partial class CertificateRequest {
 	 */
 	internal virtual Hashtable<object, object> CreateExtensions13() {
 		Hashtable<object, object> extensions = new Hashtable<object, object>();
-		TlsExtensionsUtilities.AddSignatureAlgorithmsExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms));
+		TlsExtensionsUtilities.AddSignatureAlgorithmsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms));
 		if (null != supportedSignatureAlgorithmsCert) {
-			TlsExtensionsUtilities.AddSignatureAlgorithmsCertExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithmsCert));
+			TlsExtensionsUtilities.AddSignatureAlgorithmsCertExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithmsCert));
 		}
 		if (null != certificateAuthorities) {
-			TlsExtensionsUtilities.AddCertificateAuthoritiesExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities));
+			TlsExtensionsUtilities.AddCertificateAuthoritiesExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities));
 		}
 		return extensions;
 	}
@@ -206,7 +206,7 @@ public partial class CertificateRequest {
 	 * @throws IOException
 	 */
 	public static CertificateRequest Parse(TlsContext context, System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		ProtocolVersion negotiatedVersion = context.ServerVersion;
 		bool isTLSv13 = TlsUtilities.IsTlsV13(negotiatedVersion);
 		if (isTLSv13) {
@@ -218,16 +218,16 @@ public partial class CertificateRequest {
 			 */
 			byte[] extEncoding = TlsUtilities.ReadOpaque16(input_);
 			Hashtable<object, object> extensions = TlsProtocol.ReadExtensionsData13(HandshakeType.certificate_request, extEncoding);
-			Vector<object> supportedSignatureAlgorithms = CheckSupportedSignatureAlgorithms(Sharpen.NetCollections.From(TlsExtensionsUtilities.GetSignatureAlgorithmsExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)), (Vector<object>)null), AlertDescription.missing_extension);
-			Vector<object> supportedSignatureAlgorithmsCert = Sharpen.NetCollections.From(TlsExtensionsUtilities.GetSignatureAlgorithmsCertExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)), (Vector<object>)null);
-			Vector<object> certificateAuthorities = Sharpen.NetCollections.From(TlsExtensionsUtilities.GetCertificateAuthoritiesExtension(Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)), (Vector<object>)null);
-			return new CertificateRequest(certificateRequestContext, Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithmsCert), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities));
+			Vector<object> supportedSignatureAlgorithms = CheckSupportedSignatureAlgorithms(Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.GetSignatureAlgorithmsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)), (Vector<object>)null), AlertDescription.missing_extension);
+			Vector<object> supportedSignatureAlgorithmsCert = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.GetSignatureAlgorithmsCertExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)), (Vector<object>)null);
+			Vector<object> certificateAuthorities = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.GetCertificateAuthoritiesExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)), (Vector<object>)null);
+			return new CertificateRequest(certificateRequestContext, Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithmsCert), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities));
 		}
 		bool isTLSv12 = TlsUtilities.IsTlsV12(negotiatedVersion);
 		short[] certificateTypes = TlsUtilities.ReadUint8ArrayWithUint8Length(input_, 1);
 		Vector<object> supportedSignatureAlgorithms_1 = null;
 		if (isTLSv12) {
-			supportedSignatureAlgorithms_1 = Sharpen.NetCollections.From(TlsUtilities.ParseSupportedSignatureAlgorithms(input_), (Vector<object>)null);
+			supportedSignatureAlgorithms_1 = Org.BouncyCastle.Sharpen.NetCollections.From(TlsUtilities.ParseSupportedSignatureAlgorithms(input_), (Vector<object>)null);
 		}
 		Vector<object> certificateAuthorities_1 = null;
 		{
@@ -244,6 +244,6 @@ public partial class CertificateRequest {
 				} while (bis.Available() > 0);
 			}
 		}
-		return new CertificateRequest(certificateTypes, Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms_1), Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities_1));
+		return new CertificateRequest(certificateTypes, Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms_1), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities_1));
 	}
 }

@@ -22,7 +22,7 @@
  */
 namespace Org.BouncyCastle.Utilities.Bzip2;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
 /*
@@ -125,7 +125,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 	internal int z;
 
 	public CBZip2InputStream(System.IO.Stream zStream) {
-		InputStream zStream_ = Sharpen.InputStream.From(zStream);
+		InputStream zStream_ = Org.BouncyCastle.Sharpen.InputStream.From(zStream);
 		ll8 = null;
 		tt = null;
 		bsStream = zStream_;

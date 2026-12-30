@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IAsymmetricBlockCipher = Org.BouncyCastle.Crypto.IAsymmetricBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
@@ -322,7 +322,7 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 			try {
 				block = cipher.ProcessBlock(signature, 0, signature.Length);
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				return ReturnFalse(null);
 			}
 		}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Hash2curve.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AffineXY = Org.BouncyCastle.Crypto.Hash2curve.Data.AffineXY;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;

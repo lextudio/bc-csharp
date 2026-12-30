@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 

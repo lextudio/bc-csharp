@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using TeeInputStream = Org.BouncyCastle.Utilities.IO.TeeInputStream;
 
@@ -20,7 +20,7 @@ public partial class ClientHello {
 	private readonly int bindersSize;
 
 	public ClientHello(ProtocolVersion version, byte[] random, byte[] sessionID, byte[] cookie, int[] cipherSuites, System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, int bindersSize) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		this.version = version;
 		this.random = random;
 		this.sessionID = sessionID;
@@ -57,7 +57,7 @@ public partial class ClientHello {
 
 	public virtual System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> Extensions {
 		get {
-			return Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions);
 		}
 	}
 
@@ -87,7 +87,7 @@ public partial class ClientHello {
 	 * @throws IOException
 	 */
 	public virtual void Encode(TlsContext context, System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (bindersSize < 0) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -165,6 +165,6 @@ public partial class ClientHello {
 			TlsProtocol.AssertEmpty(messageInput);
 			extensions = TlsProtocol.ReadExtensionsDataClientHello(extBytes);
 		}
-		return new ClientHello(clientVersion, random, sessionID, cookie, cipherSuites, Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions), -1);
+		return new ClientHello(clientVersion, random, sessionID, cookie, cipherSuites, Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions), -1);
 	}
 }

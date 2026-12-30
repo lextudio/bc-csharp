@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -53,7 +53,7 @@ public partial class PolicyMappings : Asn1Encodable {
 	 * @deprecated use CertPolicyId constructors.
 	 */
 	public PolicyMappings(System.Collections.Generic.IDictionary<System.String,System.String> mappings) {
-		Hashtable<object, object> mappings_ = Sharpen.NetCollections.From(mappings, (Hashtable<object, object>)null);
+		Hashtable<object, object> mappings_ = Org.BouncyCastle.Sharpen.NetCollections.From(mappings, (Hashtable<object, object>)null);
 		Asn1EncodableVector dev = new Asn1EncodableVector(mappings_.Size());
 		Enumeration<object> it = mappings_.Keys();
 		while (it.HasMoreElements()) {

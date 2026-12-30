@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class TlsFatalAlert : TlsException {
 	private static string GetMessage(short alertDescription, string detailMessage) {

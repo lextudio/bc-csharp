@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Saber;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecretExtractor;
 
 public partial class SaberKemExtractor : IEncapsulatedSecretExtractor {

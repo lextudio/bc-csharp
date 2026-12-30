@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 /*
@@ -243,13 +243,13 @@ public partial class PgpCanonicalizedDataGenerator : IStreamGenerator {
 
 		public override void Close() {
 			base.Close();
-			OutputStream lOut = Sharpen.OutputStream.From(lGen.Open(@out, format, name, backingFile.Length(), Sharpen.NetTypes.ToDateTime(modificationTime)));
+			OutputStream lOut = Org.BouncyCastle.Sharpen.OutputStream.From(lGen.Open(@out, format, name, backingFile.Length(), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(modificationTime)));
 			PgpUtil.PipeFileContents(backingFile, lOut, 32678);
 		}
 	}
 
 	internal partial class IndefiniteCrlfGeneratorStream : PgpCanonicalizedDataGenerator.CrlfGeneratorStream {
-		public IndefiniteCrlfGeneratorStream(OutputStream @out, PgpLiteralDataGenerator sGen, char format, string name, Date modificationTime, byte[] buffer) : base(Sharpen.OutputStream.From(sGen.Open(@out, format, name, Sharpen.NetTypes.ToDateTime(modificationTime), buffer)), format == PgpLiteralData.Binary) {
+		public IndefiniteCrlfGeneratorStream(OutputStream @out, PgpLiteralDataGenerator sGen, char format, string name, Date modificationTime, byte[] buffer) : base(Org.BouncyCastle.Sharpen.OutputStream.From(sGen.Open(@out, format, name, Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(modificationTime), buffer)), format == PgpLiteralData.Binary) {
 		}
 
 		public override void Close() {
@@ -281,7 +281,7 @@ public partial class PgpCanonicalizedDataGenerator : IStreamGenerator {
 			PgpCanonicalizedDataGenerator.ErasableOutputStream bOut = (PgpCanonicalizedDataGenerator.ErasableOutputStream)crlfOut;
 			byte[] buf = bOut.GetBuf();
 			int length = bOut.Size();
-			OutputStream lOut = Sharpen.OutputStream.From(lGen.Open(@out, format, name, length, Sharpen.NetTypes.ToDateTime(modificationTime)));
+			OutputStream lOut = Org.BouncyCastle.Sharpen.OutputStream.From(lGen.Open(@out, format, name, length, Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(modificationTime)));
 			lOut.Write(buf, 0, length);
 			lOut.Close();
 			bOut.Erase();

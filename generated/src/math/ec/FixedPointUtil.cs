@@ -1,13 +1,13 @@
 namespace Org.BouncyCastle.Math.EC.Multiplier;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
 public partial class FixedPointUtilities {
-	public const string PRECOMP_NAME = "bc_fixed_point";
+	public static readonly string PRECOMP_NAME = "bc_fixed_point";
 
 	public static int GetCombSize(ECCurve c) {
 		BigInteger order = c.Order;

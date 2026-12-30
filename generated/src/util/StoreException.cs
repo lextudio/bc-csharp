@@ -1,11 +1,11 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Exception thrown if there's an issue doing a match in store.
  */
-public partial class StoreException : Sharpen.RuntimeException, Sharpen.HasCause {
+public partial class StoreException : Org.BouncyCastle.Sharpen.RuntimeException, Org.BouncyCastle.Sharpen.HasCause {
 	private System.Exception _e;
 
 	/*

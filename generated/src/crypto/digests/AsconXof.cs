@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
 /*
@@ -13,7 +13,7 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
  * @deprecated Now superseded - please use AsconXof128
  */
 public partial class AsconXof : AsconXofBase {
-	public partial class AsconParameters : Sharpen.Enum {
+	public partial class AsconParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly AsconParameters AsconXof = (AsconParameters)new AsconParameters().Init("AsconXof", 0);
 
 		public static readonly AsconParameters AsconXofA = (AsconParameters)new AsconParameters().Init("AsconXofA", 1);
@@ -25,7 +25,7 @@ public partial class AsconXof : AsconXofBase {
 		}
 
 		public static AsconParameters ValueOf(string name) {
-			return (AsconParameters)Sharpen.Enum.ValueOf(typeof(AsconParameters), name);
+			return (AsconParameters)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(AsconParameters), name);
 		}
 	}
 

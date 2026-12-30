@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
@@ -191,16 +191,16 @@ public partial class PublicKeyReader {
 	internal partial class DHPublicNumberConverter : PublicKeyReader.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
 			DHPublicKey dhPublicKey = DHPublicKey.GetInstance(keyInfo.ParsePublicKey());
-			BigInteger y = Sharpen.NetTypes.ToBigInteger(dhPublicKey.Y);
+			BigInteger y = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(dhPublicKey.Y);
 			DomainParameters dhParams = DomainParameters.GetInstance(PublicKeyReader.RequiredParameters(keyInfo, "DH"));
-			BigInteger p = Sharpen.NetTypes.ToBigInteger(dhParams.P);
-			BigInteger g = Sharpen.NetTypes.ToBigInteger(dhParams.G);
-			BigInteger q = Sharpen.NetTypes.ToBigInteger(dhParams.Q);
-			BigInteger j = Sharpen.NetTypes.ToBigInteger(dhParams.J);
+			BigInteger p = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(dhParams.P);
+			BigInteger g = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(dhParams.G);
+			BigInteger q = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(dhParams.Q);
+			BigInteger j = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(dhParams.J);
 			DHValidationParameters validation = null;
 			ValidationParams validationParams = dhParams.ValidationParams;
 			if (validationParams != null) {
-				validation = new DHValidationParameters(Sharpen.NetTypes.ToBytes(validationParams.Seed), validationParams.GetPgenCounterObject().IntPositiveValueExact);
+				validation = new DHValidationParameters(Org.BouncyCastle.Sharpen.NetTypes.ToBytes(validationParams.Seed), validationParams.GetPgenCounterObject().IntPositiveValueExact);
 			}
 			return new DHPublicKeyParameters(y, new DHParameters(p, g, q, j, validation));
 		}
@@ -365,19 +365,19 @@ public partial class PublicKeyReader {
 			}
 			else {
 				Dstu4145ECBinary binary = dstuParams.ECBinary;
-				byte[] b_bytes = Sharpen.NetTypes.ToBytes(binary.B);
+				byte[] b_bytes = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(binary.B);
 				if (algOid.Equals(UAObjectIdentifiers.dstu4145le)) {
 					ReverseBytes(b_bytes);
 				}
 				BigInteger b = new BigInteger(1, b_bytes);
 				Dstu4145BinaryField @field = binary.Field;
-				ECCurve curve = new F2mCurve(@field.M, @field.GetK1(), @field.GetK2(), @field.GetK3(), Sharpen.NetTypes.ToBigInteger(binary.A), b, null, null);
+				ECCurve curve = new F2mCurve(@field.M, @field.GetK1(), @field.GetK2(), @field.GetK3(), Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(binary.A), b, null, null);
 				byte[] g_bytes = binary.GetG();
 				if (algOid.Equals(UAObjectIdentifiers.dstu4145le)) {
 					ReverseBytes(g_bytes);
 				}
 				ECPoint g = Dstu4145PointEncoder.DecodePoint(curve, g_bytes);
-				ecDomain = new ECDomainParameters(curve, g, Sharpen.NetTypes.ToBigInteger(binary.N));
+				ecDomain = new ECDomainParameters(curve, g, Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(binary.N));
 			}
 			ECPoint q = Dstu4145PointEncoder.DecodePoint(ecDomain.Curve, keyEnc);
 			return new ECPublicKeyParameters(q, ecDomain);
@@ -435,7 +435,7 @@ public partial class PublicKeyReader {
 					return new MLDsaPublicKeyParameters(mlDsaParams, encKey);
 				}
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				// we're a raw encoding
 				return new MLDsaPublicKeyParameters(mlDsaParams, publicKeyData.GetOctets());
 			}
@@ -469,7 +469,7 @@ public partial class PublicKeyReader {
 					return new MLKemPublicKeyParameters(parameters, encKey);
 				}
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				// we're a raw encoding
 				return new MLKemPublicKeyParameters(parameters, publicKeyData.GetOctets());
 			}
@@ -500,7 +500,7 @@ public partial class PublicKeyReader {
 				SlhDsaParameters spParams = Utils.SlhdsaParamsLookup(keyInfo.Algorithm.Algorithm);
 				return new SlhDsaPublicKeyParameters(spParams, Arrays.CopyOfRange(keyEnc, 4, keyEnc.Length));
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				byte[] keyEnc = keyInfo.PublicKey.GetOctets();
 				SlhDsaParameters spParams = Utils.SlhdsaParamsLookup(keyInfo.Algorithm.Algorithm);
 				return new SlhDsaPublicKeyParameters(spParams, keyEnc);

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
@@ -12,7 +12,7 @@ using SparkleDigest = Org.BouncyCastle.Crypto.Digests.SparkleDigest;
  * Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/sparkle-spec-final.pdf
  */
 public partial class SparkleEngine : AeadBaseEngine {
-	public partial class SparkleParameters : Sharpen.Enum {
+	public partial class SparkleParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly SparkleParameters SCHWAEMM128_128 = (SparkleParameters)new SparkleParameters().Init("SCHWAEMM128_128", 0);
 
 		public static readonly SparkleParameters SCHWAEMM256_128 = (SparkleParameters)new SparkleParameters().Init("SCHWAEMM256_128", 1);
@@ -28,7 +28,7 @@ public partial class SparkleEngine : AeadBaseEngine {
 		}
 
 		public static SparkleParameters ValueOf(string name) {
-			return (SparkleParameters)Sharpen.Enum.ValueOf(typeof(SparkleParameters), name);
+			return (SparkleParameters)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(SparkleParameters), name);
 		}
 	}
 

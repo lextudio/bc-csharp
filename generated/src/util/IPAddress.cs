@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.Net;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Utility methods for processing String objects containing IP addresses.

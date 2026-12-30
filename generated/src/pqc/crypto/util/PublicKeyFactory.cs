@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AIMerParameters = Org.BouncyCastle.Pqc.Crypto.Aimer.AIMerParameters;
 using AIMerPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Aimer.AIMerPublicKeyParameters;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
@@ -160,7 +160,7 @@ public partial class PublicKeyFactory {
 				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
 				return new SphincsPlusPublicKeyParameters(spParams, Arrays.CopyOfRange(keyEnc, 4, keyEnc.Length));
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				byte[] keyEnc = keyInfo.PublicKey.GetOctets();
 				return new SphincsPlusPublicKeyParameters(spParams, keyEnc);
 			}
@@ -287,7 +287,7 @@ public partial class PublicKeyFactory {
 				HqcParameters hqcParams = Utils.HqcParamsLookup(keyInfo.Algorithm.Algorithm);
 				return new HqcPublicKeyParameters(hqcParams, keyEnc);
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				// raw encoding
 				byte[] keyEnc = keyInfo.PublicKey.GetOctets();
 				HqcParameters hqcParams = Utils.HqcParamsLookup(keyInfo.Algorithm.Algorithm);

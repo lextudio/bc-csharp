@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using CryptoException = Org.BouncyCastle.Crypto.CryptoException;
@@ -85,7 +85,7 @@ public partial class RsaBlindSignatureServer {
 		try {
 			sBytes = engine.ProcessBlock(blindedMsg, 0, blindedMsg.Length);
 		}
-		catch (System.Exception ex) when (!Sharpen.Throwables.IsError(ex)) {
+		catch (System.Exception ex) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ex)) {
 			throw new CryptoException("signing failure", ex);
 		}
 		BigInteger s = BigIntegers.FromUnsignedByteArray(sBytes);

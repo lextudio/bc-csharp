@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Pkcs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -67,7 +67,7 @@ public partial class RC2CbcParameter : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString IV {
 		get {
-			return Sharpen.NetTypes.ToOctets(iv.GetOctets());
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(iv.GetOctets());
 		}
 	}
 

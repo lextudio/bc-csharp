@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -238,7 +238,7 @@ public partial class FpFieldElement : global::Org.BouncyCastle.Math.EC.AbstractF
 			return this;
 		}
 		if (!q.TestBit(0)) {
-			throw new Sharpen.RuntimeException("not done yet");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("not done yet");
 		}
 		// note: even though this class implements ECConstants don't be tempted to
 		// remove the explicit declaration, some J2ME environments don't cope.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
 using IPacketTags = Org.BouncyCastle.Bcpg.IPacketTags;
 using Strings = Org.BouncyCastle.Utilities.Strings;
@@ -99,8 +99,8 @@ public partial class PgpLiteralDataGenerator : IStreamGenerator {
 	 * @param modificationTime the time of last modification we want stored.
 	 */
 	public virtual System.IO.Stream Open(System.IO.Stream @out, char format, string name, long length, System.DateTime modificationTime) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
-		Date modificationTime_ = Sharpen.NetTypes.ToDate(modificationTime);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
+		Date modificationTime_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(modificationTime);
 		if (pkOut != null) {
 			throw new System.InvalidOperationException("generator already in open state");
 		}
@@ -137,8 +137,8 @@ public partial class PgpLiteralDataGenerator : IStreamGenerator {
 	 * @throws IllegalStateException if this generator already has an open OutputStream.
 	 */
 	public virtual System.IO.Stream Open(System.IO.Stream @out, char format, string name, System.DateTime modificationTime, byte[] buffer) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
-		Date modificationTime_ = Sharpen.NetTypes.ToDate(modificationTime);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
+		Date modificationTime_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(modificationTime);
 		if (pkOut != null) {
 			throw new System.InvalidOperationException("generator already in open state");
 		}
@@ -169,7 +169,7 @@ public partial class PgpLiteralDataGenerator : IStreamGenerator {
 	 * @throws IllegalStateException if this generator already has an open OutputStream.
 	 */
 	public virtual OutputStream Open(OutputStream @out, char format, File file) {
-		return Sharpen.OutputStream.From(Open(@out, format, file.GetName(), file.Length(), Sharpen.NetTypes.ToDateTime(new Date(file.LastModified()))));
+		return Org.BouncyCastle.Sharpen.OutputStream.From(Open(@out, format, file.GetName(), file.Length(), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(file.LastModified()))));
 	}
 
 	/*

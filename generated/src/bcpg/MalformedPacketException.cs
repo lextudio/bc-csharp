@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class MalformedPacketException : System.IO.IOException {
 	public MalformedPacketException(string message) : base(message) {

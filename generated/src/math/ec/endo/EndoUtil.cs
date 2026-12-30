@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Endo;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
@@ -9,7 +9,7 @@ using IPreCompCallback = Org.BouncyCastle.Math.EC.Multiplier.IPreCompCallback;
 using PreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.PreCompInfo;
 
 public abstract partial class EndoUtilities {
-	public const string PRECOMP_NAME = "bc_endo";
+	public static readonly string PRECOMP_NAME = "bc_endo";
 
 	public static BigInteger[] DecomposeScalar(ScalarSplitParameters p, BigInteger k) {
 		int bits = p.Bits;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -55,8 +55,8 @@ public partial class NoticeReference : Asn1Encodable {
 	 * @param organization a <code>String</code> value
 	 * @param numbers a <code>Vector</code> value
 	 */
-	public NoticeReference(string organization, System.Collections.Generic.IList<System.Object> numbers) : this(organization, ConvertVector(Sharpen.NetCollections.From(numbers, (Vector<object>)null))) {
-		Vector<object> numbers_ = Sharpen.NetCollections.From(numbers, (Vector<object>)null);
+	public NoticeReference(string organization, System.Collections.Generic.IList<System.Object> numbers) : this(organization, ConvertVector(Org.BouncyCastle.Sharpen.NetCollections.From(numbers, (Vector<object>)null))) {
+		Vector<object> numbers_ = Org.BouncyCastle.Sharpen.NetCollections.From(numbers, (Vector<object>)null);
 	}
 
 	/*

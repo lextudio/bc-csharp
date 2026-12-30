@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using PublicKeyPacket = Org.BouncyCastle.Bcpg.PublicKeyPacket;
 
 /*

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api.Operator;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IKeyPassphraseProvider = Org.BouncyCastle.Bcpg.OpenPgp.Api.IKeyPassphraseProvider;
 using OpenPgpKey = Org.BouncyCastle.Bcpg.OpenPgp.Api.OpenPgpKey;
 using PgpContentSignerBuilderProvider = Org.BouncyCastle.Bcpg.OpenPgp.PgpContentSignerBuilderProvider;

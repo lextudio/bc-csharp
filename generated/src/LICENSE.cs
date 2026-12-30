@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The Bouncy Castle License

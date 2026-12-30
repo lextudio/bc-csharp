@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IOpenPgpPolicy = Org.BouncyCastle.Bcpg.OpenPgp.Api.IOpenPgpPolicy;
 using OpenPgpApi = Org.BouncyCastle.Bcpg.OpenPgp.Api.OpenPgpApi;
 using OpenPgpImplementation = Org.BouncyCastle.Bcpg.OpenPgp.Api.OpenPgpImplementation;

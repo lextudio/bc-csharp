@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IPbeSecretKeyDecryptorBuilder = Org.BouncyCastle.Bcpg.OpenPgp.IPbeSecretKeyDecryptorBuilder;
 using IPgpDigestCalculatorProvider = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDigestCalculatorProvider;
 using IPgps2kCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IPgps2kCalculator;

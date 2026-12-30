@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AggregateRuntimeException = Org.BouncyCastle.Utilities.AggregateRuntimeException;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -135,7 +135,7 @@ public partial class TbsCertificateStructure : Asn1Encodable {
 		try {
 			(new TbsCertificateStructure()).Parse(seq, errors);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			// a structural sub-field failure (e.g. a field of the wrong ASN.1 type) aborts
 			// enumeration; surface the exception so the caller still learns something went wrong.
 			errors.Add(e);

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.Xmss;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
@@ -258,7 +258,7 @@ public sealed partial class XmssEngine {
 		try {
 			sig = (new XmssSignature.Builder(@params)).WithSignature(signature).Build();
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			// malformed/truncated signature: do not propagate ArrayIndexOutOfBoundsException
 			// (short header) or IllegalArgumentException (wrong length)
 			return false;
@@ -425,7 +425,7 @@ public sealed partial class XmssEngine {
 		try {
 			sig = (new XmssmtSignature.Builder(@params)).WithSignature(signature).Build();
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			// malformed/truncated signature: do not propagate IllegalArgumentException
 			return false;
 		}

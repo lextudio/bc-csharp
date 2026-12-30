@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Bls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;

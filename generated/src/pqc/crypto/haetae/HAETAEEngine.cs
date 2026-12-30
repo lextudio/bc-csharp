@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Haetae;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
 internal partial class HaetaeEngine {

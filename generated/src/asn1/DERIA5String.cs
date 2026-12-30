@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * DER IA5String object - this is a ISO 646 (ASCII) string encoding code points 0 to 127.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
 public partial class ElGamalPrivateKeyParameters : ElGamalKeyParameters, Destroyable {
@@ -75,7 +75,7 @@ public partial class ElGamalPrivateKeyParameters : ElGamalKeyParameters, Destroy
 				try {
 					this.destroyedHashCode = GetHashCode();
 				}
-				catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+				catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 					this.destroyedHashCode = -1;
 				}
 				destroyed = true;

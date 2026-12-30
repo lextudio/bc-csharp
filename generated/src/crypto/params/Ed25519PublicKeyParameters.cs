@@ -1,12 +1,12 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using Ed25519 = Org.BouncyCastle.Math.EC.Rfc8032.Ed25519;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 public sealed partial class Ed25519PublicKeyParameters : AsymmetricKeyParameter {
-	public const int KeySize = Ed25519.PublicKeySize;
+	public static readonly int KeySize = Ed25519.PublicKeySize;
 
 	private readonly Ed25519.PublicPoint publicPoint;
 
@@ -18,7 +18,7 @@ public sealed partial class Ed25519PublicKeyParameters : AsymmetricKeyParameter 
 	}
 
 	public Ed25519PublicKeyParameters(System.IO.Stream input) : base(false) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		byte[] data = new byte[KeySize];
 		if (KeySize != Streams.ReadFully(input_, data)) {
 			throw new System.IO.EndOfStreamException("EOF encountered in middle of Ed25519 public key");

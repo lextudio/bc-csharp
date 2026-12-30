@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cmp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 
 /*

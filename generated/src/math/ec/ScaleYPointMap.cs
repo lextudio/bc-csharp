@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class ScaleYPointMap : ECPointMap {
 	protected readonly ECFieldElement scale;

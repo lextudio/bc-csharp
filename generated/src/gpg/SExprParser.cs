@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Gpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -303,10 +303,10 @@ public partial class SExprParser {
 			else {
 				PublicKeyPacket pubPacket = null;
 				if (basePubKey is EdDsaPublicBcpgKey) {
-					pubPacket = new PublicKeyPacket((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(IPublicKeyAlgorithmTags.EDDSA_LEGACY), Sharpen.NetTypes.ToDateTime(new Date()), basePubKey);
+					pubPacket = new PublicKeyPacket((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(IPublicKeyAlgorithmTags.EDDSA_LEGACY), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date()), basePubKey);
 				}
 				else if (basePubKey is ECPublicBcpgKey) {
-					pubPacket = new PublicKeyPacket((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(IPublicKeyAlgorithmTags.ECDSA), Sharpen.NetTypes.ToDateTime(new Date()), basePubKey);
+					pubPacket = new PublicKeyPacket((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(IPublicKeyAlgorithmTags.ECDSA), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date()), basePubKey);
 				}
 				pubKey = new PgpPublicKey(pubPacket, fingerPrintCalculator);
 			}
@@ -366,7 +366,7 @@ public partial class SExprParser {
 			operation.AssertPublicKeyMatch(basePubKey, pubKey.PublicKeyPacket.Key);
 		}
 		else {
-			pubKey = new PgpPublicKey(new PublicKeyPacket((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(publicKeyAlgorithmTags), Sharpen.NetTypes.ToDateTime(new Date()), basePubKey), fingerPrintCalculator);
+			pubKey = new PgpPublicKey(new PublicKeyPacket((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(publicKeyAlgorithmTags), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date()), basePubKey), fingerPrintCalculator);
 		}
 		return pubKey;
 	}

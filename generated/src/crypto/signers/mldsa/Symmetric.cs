@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.MLDsa;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 

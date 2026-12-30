@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.Ecjpake;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -161,7 +161,7 @@ public partial class EcjpakeUtil {
 		try {
 			curve.DecodePoint(X.GetEncoded(true));
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new CryptoException("Zero-knowledge proof validation failed: x does not lie on the curve", e);
 		}
 		// 4. Check that nX = infinity.

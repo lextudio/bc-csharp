@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AbstractTlsCrypto = Org.BouncyCastle.Tls.Crypto.Impl.AbstractTlsCrypto;
 using AbstractTlsSecret = Org.BouncyCastle.Tls.Crypto.Impl.AbstractTlsSecret;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
@@ -66,8 +66,8 @@ public partial class BcTlsSecret : AbstractTlsSecret {
 					return m_crypto.AdoptLocalSecret(Prf(prfAlgorithm, label, seed, length));
 				}
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-				throw new Sharpen.RuntimeException(Throwables.TextOf(e), e);
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
+				throw new Org.BouncyCastle.Sharpen.RuntimeException(Throwables.TextOf(e), e);
 			}
 		}
 	}

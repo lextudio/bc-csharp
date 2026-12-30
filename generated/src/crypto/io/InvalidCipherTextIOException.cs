@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Io;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@link IOException} wrapper around an exception indicating an invalid ciphertext, such as in

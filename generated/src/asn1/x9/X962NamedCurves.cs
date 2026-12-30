@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X9;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
@@ -551,7 +551,7 @@ public partial class X962NamedCurves {
 	 */
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
-			return Sharpen.NetCollections.ToList<System.String>(objIds.Keys());
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(objIds.Keys());
 		}
 	}
 

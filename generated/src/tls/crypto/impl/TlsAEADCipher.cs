@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ContentType = Org.BouncyCastle.Tls.ContentType;
@@ -255,7 +255,7 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 			}
 			outputPos += m_encryptCipher.DoFinal(additionalData, output, outputPos, innerPlaintextLength, output, outputPos);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
 		if (outputPos != output.Length) {
@@ -293,7 +293,7 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 		try {
 			outputPos = m_decryptCipher.DoFinal(additionalData, ciphertext, encryptionOffset, encryptionLength, ciphertext, encryptionOffset);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.bad_record_mac, e);
 		}
 		if (outputPos != innerPlaintextLength) {
@@ -358,7 +358,7 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 			// NOTE: Any padding bytes after the content type are already zero
 			outputPos += m_encryptCipher.DoFinal(additionalData, output, outputPos, innerPlaintextLength, output, outputPos);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
 		if (outputPos != output.Length) {
@@ -402,7 +402,7 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 		try {
 			outputPos = m_decryptCipher.DoFinal(additionalData, record, encryptionOffset, ciphertextLen, record, encryptionOffset);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new TlsFatalAlert(AlertDescription.bad_record_mac, e);
 		}
 		if (outputPos != innerPlaintextLength) {

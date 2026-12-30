@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using IAsymmetricBlockCipher = Org.BouncyCastle.Crypto.IAsymmetricBlockCipher;
@@ -274,7 +274,7 @@ public partial class PssSigner : ISigner {
 			Arrays.Fill(block, 0, block.Length - b.Length, unchecked((byte)(0)));
 			JavaSystem.Arraycopy(b, 0, block, block.Length - b.Length, b.Length);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			return false;
 		}
 		int firstByteMask = 0xff >>> ((block.Length * 8) - emBits);

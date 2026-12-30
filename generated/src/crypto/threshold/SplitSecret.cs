@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Threshold;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial interface ISplitSecret {
 	ISecretShare[] GetSecretShares();

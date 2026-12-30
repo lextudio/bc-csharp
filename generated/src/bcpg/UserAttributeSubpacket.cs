@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 /*
@@ -37,7 +37,7 @@ public partial class UserAttributeSubpacket {
 	}
 
 	public virtual void Encode(System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		int bodyLen = data.Length + 1;
 		if (forceLongLength) {
 			out_.Write(0xff);

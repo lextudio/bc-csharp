@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using DefaultServiceProperties = Org.BouncyCastle.Crypto.Constraints.DefaultServiceProperties;
@@ -72,7 +72,7 @@ public partial class IsaacEngine : IStreamCipher {
 		return @out;
 	}
 
-	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
 		if (!initialised) {
 			throw new System.InvalidOperationException(AlgorithmName + " not initialised");
 		}
@@ -94,7 +94,6 @@ public partial class IsaacEngine : IStreamCipher {
 			@out[i + outOff] = (byte)((sbyte)KeyStreamByte(index) ^ (sbyte)@in[i + inOff]);
 			index = (index + 1) & 1023;
 		}
-		return len;
 	}
 
 	public virtual string AlgorithmName {

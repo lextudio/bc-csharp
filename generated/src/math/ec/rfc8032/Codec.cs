@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Rfc8032;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal abstract partial class Codec {
 	internal static uint Decode16(byte[] bs, int off) {

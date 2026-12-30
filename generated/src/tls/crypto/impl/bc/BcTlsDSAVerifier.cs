@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DsaPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.DsaPublicKeyParameters;
 using DsaSigner = Org.BouncyCastle.Crypto.Signers.DsaSigner;
 using IDsa = Org.BouncyCastle.Crypto.IDsa;

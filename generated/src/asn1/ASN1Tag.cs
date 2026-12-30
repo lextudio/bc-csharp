@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public sealed partial class Asn1Tag {
 	internal static Asn1Tag Create(int tagClass, int tagNumber) {

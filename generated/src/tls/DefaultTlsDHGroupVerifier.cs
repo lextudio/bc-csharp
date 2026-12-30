@@ -1,12 +1,12 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DHGroup = Org.BouncyCastle.Tls.Crypto.DHGroup;
 using DHStandardGroups = Org.BouncyCastle.Tls.Crypto.DHStandardGroups;
 
 public partial class DefaultTlsDHGroupVerifier : TlsDHGroupVerifier {
-	public const int DefaultMinimumPrimeBits = 2048;
+	public static readonly int DefaultMinimumPrimeBits = 2048;
 
 	private static readonly Vector<object> DEFAULT_GROUPS;
 
@@ -28,7 +28,7 @@ public partial class DefaultTlsDHGroupVerifier : TlsDHGroupVerifier {
 	/*
 	 * Accept named groups and various standard DH groups with 'P' at least the specified number of bits.
 	 */
-	public DefaultTlsDHGroupVerifier(int minimumPrimeBits) : this(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.Crypto.DHGroup>(DEFAULT_GROUPS), minimumPrimeBits) {
+	public DefaultTlsDHGroupVerifier(int minimumPrimeBits) : this(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.Crypto.DHGroup>(DEFAULT_GROUPS), minimumPrimeBits) {
 	}
 
 	/*
@@ -37,7 +37,7 @@ public partial class DefaultTlsDHGroupVerifier : TlsDHGroupVerifier {
 	 * @param groups a {@link Vector} of acceptable {@link DHGroup}s.
 	 */
 	public DefaultTlsDHGroupVerifier(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.Crypto.DHGroup> groups, int minimumPrimeBits) {
-		Vector<object> groups_ = Sharpen.NetCollections.From(groups, (Vector<object>)null);
+		Vector<object> groups_ = Org.BouncyCastle.Sharpen.NetCollections.From(groups, (Vector<object>)null);
 		this.m_groups = new Vector<object>(groups_);
 		this.m_minimumPrimeBits = minimumPrimeBits;
 	}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Constraints;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServiceProperties;
 
 /*

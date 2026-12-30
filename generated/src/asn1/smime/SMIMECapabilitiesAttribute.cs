@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Smime;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Attribute = Org.BouncyCastle.Asn1.Cms.Attribute;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerSet = Org.BouncyCastle.Asn1.DerSet;

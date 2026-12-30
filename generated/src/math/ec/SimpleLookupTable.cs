@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class SimpleLookupTable : AbstractECLookupTable {
 	private static ECPoint[] Copy(ECPoint[] points, int off, int len) {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.Owl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -425,7 +425,7 @@ internal partial class OwlUtil {
 		try {
 			curve.DecodePoint(X.GetEncoded(true));
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new CryptoException("Public key validation failed: it does not lie on the curve");
 		}
 		// 4. Check that nX = infinity.

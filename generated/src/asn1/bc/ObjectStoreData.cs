@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -43,8 +43,8 @@ public partial class ObjectStoreData : Asn1Encodable {
 	public ObjectStoreData(AlgorithmIdentifier integrityAlgorithm, Date creationDate, Date lastModifiedDate, ObjectDataSequence objectDataSequence, string comment) {
 		this.version = BigInteger.ValueOf(1);
 		this.integrityAlgorithm = integrityAlgorithm;
-		this.creationDate = new DerGeneralizedTime(Sharpen.NetTypes.ToDateTime(creationDate));
-		this.lastModifiedDate = new DerGeneralizedTime(Sharpen.NetTypes.ToDateTime(lastModifiedDate));
+		this.creationDate = new DerGeneralizedTime(Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(creationDate));
+		this.lastModifiedDate = new DerGeneralizedTime(Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(lastModifiedDate));
 		this.objectDataSequence = objectDataSequence;
 		this.comment = comment;
 	}

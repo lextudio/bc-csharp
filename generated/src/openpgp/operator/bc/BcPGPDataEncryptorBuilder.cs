@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadUtilities = Org.BouncyCastle.Bcpg.AeadUtilities;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BufferedBlockCipher = Org.BouncyCastle.Crypto.BufferedBlockCipher;
@@ -220,7 +220,7 @@ public partial class BcPgpDataEncryptorBuilder : IPgpDataEncryptorBuilder {
 			try {
 				return new BcAeadUtil.PgpAeadOutputStream(isV5StyleAEAD, @out, c, new KeyParameter(keyBytes), iv, outer_.encAlgorithm, outer_.aeadAlgorithm, outer_.chunkSize);
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				throw Exceptions.IllegalStateException("unable to process stream", e);
 			}
 		}

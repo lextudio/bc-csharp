@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CborDecoder = Org.BouncyCastle.Cbor.CborDecoder;
 using CborEncoder = Org.BouncyCastle.Cbor.CborEncoder;

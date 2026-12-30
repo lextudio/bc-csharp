@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Internal use stream that allows reading of a limited number of bytes from a wrapped stream.
@@ -11,7 +11,7 @@ internal abstract partial class LimitedInputStream : InputStream {
 	private int m_limit;
 
 	internal LimitedInputStream(System.IO.Stream @in, int limit) {
-		InputStream in_ = Sharpen.InputStream.From(@in);
+		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 		this.m_in = in_;
 		this.m_limit = limit;
 	}

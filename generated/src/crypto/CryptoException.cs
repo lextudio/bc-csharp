@@ -1,11 +1,11 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * the foundation class for the hard exceptions thrown by the crypto packages.
  */
-public partial class CryptoException : System.Exception, Sharpen.HasCause {
+public partial class CryptoException : System.Exception, Org.BouncyCastle.Sharpen.HasCause {
 	private System.Exception cause;
 
 	/*

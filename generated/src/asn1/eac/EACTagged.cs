@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Eac;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;

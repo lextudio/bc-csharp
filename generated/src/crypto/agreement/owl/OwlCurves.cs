@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.Owl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AbstractFpCurve = Org.BouncyCastle.Math.EC.AbstractFpCurve;
 using CustomNamedCurves = Org.BouncyCastle.Crypto.EC.CustomNamedCurves;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;

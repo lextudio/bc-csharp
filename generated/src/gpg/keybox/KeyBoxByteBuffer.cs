@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Gpg.Keybox;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Wraps an existing ByteArrayBuffer with support for unsigned int reads.

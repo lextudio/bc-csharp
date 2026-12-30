@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Bls12_381BasicScheme = Org.BouncyCastle.Crypto.Bls.Bls12_381BasicScheme;
 using Bls12_381Serialization = Org.BouncyCastle.Crypto.Bls.Bls12_381Serialization;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;

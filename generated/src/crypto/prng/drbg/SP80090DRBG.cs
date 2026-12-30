@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Prng.Drbg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Interface to SP800-90A deterministic random bit generators.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 /*
@@ -18,8 +18,8 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 
 	private readonly byte[] tmp;
 
-	public Asn1InputStream(System.IO.Stream @is) : this(Sharpen.InputStream.From(@is), StreamUtil.FindLimit(Sharpen.InputStream.From(@is))) {
-		InputStream is_ = Sharpen.InputStream.From(@is);
+	public Asn1InputStream(System.IO.Stream @is) : this(Org.BouncyCastle.Sharpen.InputStream.From(@is), StreamUtil.FindLimit(Org.BouncyCastle.Sharpen.InputStream.From(@is))) {
+		InputStream is_ = Org.BouncyCastle.Sharpen.InputStream.From(@is);
 	}
 
 	/*
@@ -57,8 +57,8 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 	 * @param input stream containing ASN.1 encoded data.
 	 * @param limit maximum size of a DER encoded object.
 	 */
-	public Asn1InputStream(System.IO.Stream input, int limit) : this(Sharpen.InputStream.From(input), limit, false) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+	public Asn1InputStream(System.IO.Stream input, int limit) : this(Org.BouncyCastle.Sharpen.InputStream.From(input), limit, false) {
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 	}
 
 	/*
@@ -68,8 +68,8 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 	 * @param input stream containing ASN.1 encoded data.
 	 * @param lazyEvaluate true if parsing inside constructed objects can be delayed.
 	 */
-	public Asn1InputStream(System.IO.Stream input, bool leaveOpen) : this(Sharpen.InputStream.From(input), StreamUtil.FindLimit(Sharpen.InputStream.From(input)), leaveOpen) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+	public Asn1InputStream(System.IO.Stream input, bool leaveOpen) : this(Org.BouncyCastle.Sharpen.InputStream.From(input), StreamUtil.FindLimit(Org.BouncyCastle.Sharpen.InputStream.From(input)), leaveOpen) {
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 	}
 
 	/*
@@ -80,8 +80,8 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 	 * @param limit maximum size of a DER encoded object.
 	 * @param lazyEvaluate true if parsing inside constructed objects can be delayed.
 	 */
-	public Asn1InputStream(System.IO.Stream input, int limit, bool leaveOpen) : this(Sharpen.InputStream.From(input), StreamUtil.FindDepth(), limit, false, new byte[16]) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+	public Asn1InputStream(System.IO.Stream input, int limit, bool leaveOpen) : this(Org.BouncyCastle.Sharpen.InputStream.From(input), StreamUtil.FindDepth(), limit, false, new byte[16]) {
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		this.leaveOpen = leaveOpen;
 	}
 

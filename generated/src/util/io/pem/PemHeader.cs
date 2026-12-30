@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.IO.Pem;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Class representing a PEM header (name, value) pair.

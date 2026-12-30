@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Saber;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class Poly {
 	private const int KARATSUBA_N = 64;

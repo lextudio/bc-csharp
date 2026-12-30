@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.MLDsa;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The ML-DSA NTT and inverse NTT (the inverse to the Montgomery domain) with the twiddles of

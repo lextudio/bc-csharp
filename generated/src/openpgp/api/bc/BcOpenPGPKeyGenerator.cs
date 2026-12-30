@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using OpenPgpKeyGenerator = Org.BouncyCastle.Bcpg.OpenPgp.Api.OpenPgpKeyGenerator;
 
 /*

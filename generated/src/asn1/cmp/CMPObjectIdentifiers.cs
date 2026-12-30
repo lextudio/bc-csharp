@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cmp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CrmfObjectIdentifiers = Org.BouncyCastle.Asn1.Crmf.CrmfObjectIdentifiers;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using MiscObjectIdentifiers = Org.BouncyCastle.Asn1.Misc.MiscObjectIdentifiers;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X509.Qualified;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
 public partial interface EtsiQCObjectIdentifiers {

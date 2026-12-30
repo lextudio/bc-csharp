@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Rfc9380;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using X448 = Org.BouncyCastle.Math.EC.Rfc7748.X448;
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AbstractTlsCrypto = Org.BouncyCastle.Tls.Crypto.Impl.AbstractTlsCrypto;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
@@ -217,7 +217,7 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 	}
 
 	public override bool HasAnyStreamVerifiers(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> signatureAndHashAlgorithms) {
-		Vector<object> signatureAndHashAlgorithms_ = Sharpen.NetCollections.From(signatureAndHashAlgorithms, (Vector<object>)null);
+		Vector<object> signatureAndHashAlgorithms_ = Org.BouncyCastle.Sharpen.NetCollections.From(signatureAndHashAlgorithms, (Vector<object>)null);
 		for (int i = 0, count = signatureAndHashAlgorithms_.Size(); i < count; ++i) {
 			SignatureAndHashAlgorithm algorithm = (SignatureAndHashAlgorithm)signatureAndHashAlgorithms_.ElementAt(i);
 			switch (SignatureScheme.From(algorithm)) {

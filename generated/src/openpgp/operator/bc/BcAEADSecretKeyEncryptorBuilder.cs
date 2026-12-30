@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadUtilities = Org.BouncyCastle.Bcpg.AeadUtilities;
 using IAeadSecretKeyEncryptorBuilder = Org.BouncyCastle.Bcpg.OpenPgp.IAeadSecretKeyEncryptorBuilder;
 using IPacketTags = Org.BouncyCastle.Bcpg.IPacketTags;

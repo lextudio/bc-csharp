@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Cmce;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class Benes13 : Benes {
 	public Benes13(int n, int t, int m) : base(n, t, m) {

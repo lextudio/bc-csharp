@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.IsisMtt.X509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;

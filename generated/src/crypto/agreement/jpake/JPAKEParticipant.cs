@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.JPake;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoException = Org.BouncyCastle.Crypto.CryptoException;
@@ -62,21 +62,21 @@ public partial class JPakeParticipant {
 	/*
 	 * Possible internal states.  Used for state checking.
 	 */
-	public const int STATE_INITIALIZED = 0;
+	public static readonly int STATE_INITIALIZED = 0;
 
-	public const int STATE_ROUND_1_CREATED = 10;
+	public static readonly int STATE_ROUND_1_CREATED = 10;
 
-	public const int STATE_ROUND_1_VALIDATED = 20;
+	public static readonly int STATE_ROUND_1_VALIDATED = 20;
 
-	public const int STATE_ROUND_2_CREATED = 30;
+	public static readonly int STATE_ROUND_2_CREATED = 30;
 
-	public const int STATE_ROUND_2_VALIDATED = 40;
+	public static readonly int STATE_ROUND_2_VALIDATED = 40;
 
-	public const int STATE_KEY_CALCULATED = 50;
+	public static readonly int STATE_KEY_CALCULATED = 50;
 
-	public const int STATE_ROUND_3_CREATED = 60;
+	public static readonly int STATE_ROUND_3_CREATED = 60;
 
-	public const int STATE_ROUND_3_VALIDATED = 70;
+	public static readonly int STATE_ROUND_3_VALIDATED = 70;
 
 	/*
 	 * Unique identifier of this participant.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;

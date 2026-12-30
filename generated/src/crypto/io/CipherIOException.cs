@@ -1,11 +1,11 @@
 namespace Org.BouncyCastle.Crypto.Io;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@link IOException} wrapper around an exception indicating a problem with the use of a cipher.
  */
-public partial class CipherIOException : System.IO.IOException, Sharpen.HasCause {
+public partial class CipherIOException : System.IO.IOException, Org.BouncyCastle.Sharpen.HasCause {
 	private readonly System.Exception cause;
 
 	public CipherIOException(string message, System.Exception cause) : base(message, cause) {

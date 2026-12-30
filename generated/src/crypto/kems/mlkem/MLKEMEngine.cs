@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems.MLKem;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using MLKemParameters = Org.BouncyCastle.Crypto.Parameters.MLKemParameters;

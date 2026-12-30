@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Fp12 = Org.BouncyCastle.Math.EC.Sm9.Fp12;

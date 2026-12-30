@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
 using TlsImplUtilities = Org.BouncyCastle.Tls.Crypto.Impl.TlsImplUtilities;
 using TlsSigner = Org.BouncyCastle.Tls.Crypto.TlsSigner;

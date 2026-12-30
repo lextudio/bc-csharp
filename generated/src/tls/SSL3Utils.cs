@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
@@ -49,12 +49,12 @@ internal partial class Ssl3Utilities {
 	}
 
 	internal static byte[] ReadEncryptedPms(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		return Streams.ReadAll(input_);
 	}
 
 	internal static void WriteEncryptedPms(byte[] encryptedPMS, System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		output_.Write(encryptedPMS);
 	}
 }

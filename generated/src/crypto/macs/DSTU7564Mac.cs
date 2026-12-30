@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Macs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using Dstu7564Digest = Org.BouncyCastle.Crypto.Digests.Dstu7564Digest;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;

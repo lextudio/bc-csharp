@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Eac;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class CertificateHolderReference {
 	private const string ReferenceEncoding = "ISO-8859-1";

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.CryptoPro;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -34,7 +34,7 @@ public partial class Gost28147Parameters : Asn1Encodable {
 	}
 
 	public Gost28147Parameters(global::Org.BouncyCastle.Asn1.Asn1OctetString iv, DerObjectIdentifier paramSet) {
-		byte[] iv_ = Sharpen.NetTypes.ToBytes(iv);
+		byte[] iv_ = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(iv);
 		this.iv = new DerOctetString(Arrays.Clone(iv_));
 		this.paramSet = paramSet;
 	}
@@ -80,7 +80,7 @@ public partial class Gost28147Parameters : Asn1Encodable {
 	 */
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString IV {
 		get {
-			return Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.GetOctets()));
 		}
 	}
 }

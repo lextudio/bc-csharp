@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Misc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -36,10 +36,10 @@ public partial class ScryptParams : Asn1Encodable {
 
 	private readonly BigInteger keyLength;
 
-	public ScryptParams(byte[] salt, int costParameter, int blockSize, int parallelizationParameter) : this(Sharpen.NetTypes.ToOctets(salt), Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(costParameter)), Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(blockSize)), Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(parallelizationParameter)), Sharpen.NetTypes.ToInteger(null)) {
+	public ScryptParams(byte[] salt, int costParameter, int blockSize, int parallelizationParameter) : this(Org.BouncyCastle.Sharpen.NetTypes.ToOctets(salt), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(costParameter)), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(blockSize)), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(parallelizationParameter)), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(null)) {
 	}
 
-	public ScryptParams(byte[] salt, int costParameter, int blockSize, int parallelizationParameter, int keyLength) : this(Sharpen.NetTypes.ToOctets(salt), Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(costParameter)), Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(blockSize)), Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(parallelizationParameter)), Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(keyLength))) {
+	public ScryptParams(byte[] salt, int costParameter, int blockSize, int parallelizationParameter, int keyLength) : this(Org.BouncyCastle.Sharpen.NetTypes.ToOctets(salt), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(costParameter)), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(blockSize)), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(parallelizationParameter)), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(keyLength))) {
 	}
 
 	/*
@@ -52,11 +52,11 @@ public partial class ScryptParams : Asn1Encodable {
 	 * @param keyLength length of key to be derived (in octects)
 	 */
 	public ScryptParams(global::Org.BouncyCastle.Asn1.Asn1OctetString salt, global::Org.BouncyCastle.Asn1.DerInteger costParameter, global::Org.BouncyCastle.Asn1.DerInteger blockSize, global::Org.BouncyCastle.Asn1.DerInteger parallelizationParameter, global::Org.BouncyCastle.Asn1.DerInteger keyLength) {
-		byte[] salt_ = Sharpen.NetTypes.ToBytes(salt);
-		BigInteger costParameter_ = Sharpen.NetTypes.ToBigInteger(costParameter);
-		BigInteger blockSize_ = Sharpen.NetTypes.ToBigInteger(blockSize);
-		BigInteger parallelizationParameter_ = Sharpen.NetTypes.ToBigInteger(parallelizationParameter);
-		BigInteger keyLength_ = Sharpen.NetTypes.ToBigInteger(keyLength);
+		byte[] salt_ = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(salt);
+		BigInteger costParameter_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(costParameter);
+		BigInteger blockSize_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(blockSize);
+		BigInteger parallelizationParameter_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(parallelizationParameter);
+		BigInteger keyLength_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(keyLength);
 		this.salt = Arrays.Clone(salt_);
 		this.costParameter = costParameter_;
 		this.blockSize = blockSize_;
@@ -92,25 +92,25 @@ public partial class ScryptParams : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Salt {
 		get {
-			return Sharpen.NetTypes.ToOctets(Arrays.Clone(salt));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(salt));
 		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger CostParameter {
 		get {
-			return Sharpen.NetTypes.ToInteger(costParameter);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(costParameter);
 		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger BlockSize {
 		get {
-			return Sharpen.NetTypes.ToInteger(blockSize);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(blockSize);
 		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger ParallelizationParameter {
 		get {
-			return Sharpen.NetTypes.ToInteger(parallelizationParameter);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(parallelizationParameter);
 		}
 	}
 
@@ -121,7 +121,7 @@ public partial class ScryptParams : Asn1Encodable {
 	 */
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger KeyLength {
 		get {
-			return Sharpen.NetTypes.ToInteger(keyLength);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(keyLength);
 		}
 	}
 

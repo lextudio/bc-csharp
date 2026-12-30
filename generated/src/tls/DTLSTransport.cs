@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class DtlsTransport : DatagramTransport {
 	private readonly DtlsRecordLayer recordLayer;
@@ -65,7 +65,7 @@ public partial class DtlsTransport : DatagramTransport {
 			recordLayer.Fail(AlertDescription.internal_error);
 			throw e;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			recordLayer.Fail(AlertDescription.internal_error);
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
@@ -103,7 +103,7 @@ public partial class DtlsTransport : DatagramTransport {
 			recordLayer.Fail(AlertDescription.internal_error);
 			throw e;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			recordLayer.Fail(AlertDescription.internal_error);
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}
@@ -133,7 +133,7 @@ public partial class DtlsTransport : DatagramTransport {
 			recordLayer.Fail(AlertDescription.internal_error);
 			throw e;
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			recordLayer.Fail(AlertDescription.internal_error);
 			throw new TlsFatalAlert(AlertDescription.internal_error, e);
 		}

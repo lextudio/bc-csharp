@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 
 /*

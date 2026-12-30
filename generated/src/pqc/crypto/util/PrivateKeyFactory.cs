@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AIMerParameters = Org.BouncyCastle.Pqc.Crypto.Aimer.AIMerParameters;
 using AIMerPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Aimer.AIMerPrivateKeyParameters;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;

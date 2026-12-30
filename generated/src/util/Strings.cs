@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Utf8 = Org.BouncyCastle.Utilities.Encoders.Utf8;
 
 /*
@@ -19,7 +19,7 @@ public sealed partial class Strings {
 		if (len < 0) {
 			throw new System.ArgumentException("Invalid UTF-8 input");
 		}
-		return global::Sharpen.Strings.New(chars, 0, len);
+		return global::Org.BouncyCastle.Sharpen.Strings.New(chars, 0, len);
 	}
 
 	/*
@@ -52,7 +52,7 @@ public sealed partial class Strings {
 		if (len < 0) {
 			throw new System.ArgumentException("Invalid UTF-8 input");
 		}
-		return global::Sharpen.Strings.New(chars, 0, len);
+		return global::Org.BouncyCastle.Sharpen.Strings.New(chars, 0, len);
 	}
 
 	public static byte[] ToUtf8ByteArray(string @string) {
@@ -148,7 +148,7 @@ public sealed partial class Strings {
 			}
 		}
 		if (changed) {
-			return global::Sharpen.Strings.New(chars);
+			return global::Org.BouncyCastle.Sharpen.Strings.New(chars);
 		}
 		return @string;
 	}
@@ -170,7 +170,7 @@ public sealed partial class Strings {
 			}
 		}
 		if (changed) {
-			return global::Sharpen.Strings.New(chars);
+			return global::Org.BouncyCastle.Sharpen.Strings.New(chars);
 		}
 		return @string;
 	}
@@ -232,7 +232,7 @@ public sealed partial class Strings {
 	 * @return resulting String.
 	 */
 	public static string FromByteArray(byte[] bytes) {
-		return global::Sharpen.Strings.New(AsCharArray(bytes));
+		return global::Org.BouncyCastle.Sharpen.Strings.New(AsCharArray(bytes));
 	}
 
 	/*
@@ -315,12 +315,12 @@ public sealed partial class Strings {
 			try {
 				LINE_SEPARATOR = JavaSystem.GetProperty("line.separator");
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				try {
 					// the harder way
-					LINE_SEPARATOR = global::Sharpen.Strings.Format("%n");
+					LINE_SEPARATOR = global::Org.BouncyCastle.Sharpen.Strings.Format("%n");
 				}
-				catch (System.Exception ef) when (!Sharpen.Throwables.IsError(ef)) {
+				catch (System.Exception ef) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(ef)) {
 					LINE_SEPARATOR = "\n";
 					// we're desperate use this...
 				}

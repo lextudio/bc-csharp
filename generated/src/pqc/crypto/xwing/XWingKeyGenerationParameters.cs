@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Xwing;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 

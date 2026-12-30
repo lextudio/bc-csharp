@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1GeneralizedTime = Org.BouncyCastle.Asn1.Asn1GeneralizedTime;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -53,7 +53,7 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 	 * @param time a date object representing the time of interest.
 	 */
 	public Time(System.DateTime time) {
-		global::Sharpen.Date time_ = Sharpen.NetTypes.ToDate(time);
+		global::Org.BouncyCastle.Sharpen.Date time_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(time);
 		SimpleTimeZone tz = new SimpleTimeZone(0, "Z");
 		SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMddHHmmss", LocaleUtil.EN_Locale);
 		dateF.SetTimeZone(tz);
@@ -76,7 +76,7 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 	 * @param time a date object representing the time of interest.
 	 * @param locale an appropriate Locale for producing an ASN.1 GeneralizedTime value.
 	 */
-	public Time(global::Sharpen.Date time, Locale locale) {
+	public Time(global::Org.BouncyCastle.Sharpen.Date time, Locale locale) {
 		SimpleTimeZone tz = new SimpleTimeZone(0, "Z");
 		SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMddHHmmss", locale);
 		dateF.SetTimeZone(tz);
@@ -136,10 +136,10 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 		get {
 			try {
 				if (time is Asn1UtcTime) {
-					return Sharpen.NetTypes.ToDateTime(((Asn1UtcTime)time).GetAdjustedDate());
+					return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(((Asn1UtcTime)time).GetAdjustedDate());
 				}
 				else {
-					return Sharpen.NetTypes.ToDateTime(((Asn1GeneralizedTime)time).GetDate());
+					return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(((Asn1GeneralizedTime)time).GetDate());
 				}
 			}
 			catch (ParseException e) {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AbstractECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.AbstractECMultiplier;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;

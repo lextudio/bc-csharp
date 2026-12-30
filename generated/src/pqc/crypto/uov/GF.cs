@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Uov;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
 using Gf16 = Org.BouncyCastle.Math.Raw.Gf16;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;

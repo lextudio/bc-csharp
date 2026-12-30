@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -53,8 +53,8 @@ public partial class ObjectData : Asn1Encodable {
 	public ObjectData(BigInteger type, string identifier, Date creationDate, Date lastModifiedDate, byte[] data, string comment) {
 		this.type = type;
 		this.identifier = identifier;
-		this.creationDate = new DerGeneralizedTime(Sharpen.NetTypes.ToDateTime(creationDate));
-		this.lastModifiedDate = new DerGeneralizedTime(Sharpen.NetTypes.ToDateTime(lastModifiedDate));
+		this.creationDate = new DerGeneralizedTime(Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(creationDate));
+		this.lastModifiedDate = new DerGeneralizedTime(Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(lastModifiedDate));
 		this.data = new DerOctetString(Arrays.Clone(data));
 		this.comment = comment;
 	}

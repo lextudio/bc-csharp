@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Hqc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class FastFourierTransform {
 	internal static void DoFastFourierTransform(int[] output, int[] elements, int noCoefs, int fft) {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Ess;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -61,7 +61,7 @@ public partial class EssCertID : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString CertHash {
 		get {
-			return Sharpen.NetTypes.ToOctets(certHash.GetOctets());
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(certHash.GetOctets());
 		}
 	}
 

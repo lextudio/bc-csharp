@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using BcpgObject = Org.BouncyCastle.Bcpg.BcpgObject;
@@ -141,7 +141,7 @@ public partial class PgpSecretKey {
 		subSigs.Add(sGen.GenerateCertification(primaryKeyPair.PublicKey, keyPair.PublicKey));
 		// replace the public key packet structure with a public subkey one.
 		PgpPublicKey pubSubKey = new PgpPublicKey(keyPair.PublicKey, null, subSigs);
-		pubSubKey.publicPk = new PublicSubkeyPacket(pubSubKey.Version, ((int)pubSubKey.Algorithm), Sharpen.NetTypes.ToDate(pubSubKey.CreationTime), pubSubKey.publicPk.Key);
+		pubSubKey.publicPk = new PublicSubkeyPacket(pubSubKey.Version, ((int)pubSubKey.Algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(pubSubKey.CreationTime), pubSubKey.publicPk.Key);
 		this.pub = pubSubKey;
 		this.secret = BuildSecretKeyPacket(false, keyPair.PrivateKey, keyPair.PublicKey, keyEncryptor, checksumCalculator);
 	}
@@ -171,12 +171,12 @@ public partial class PgpSecretKey {
 		// make sure we can actually do what's wanted
 		if (isPrimaryKey && !(pubKey.IsEncryptionKey && ((int)pubPacket.Algorithm) != IPublicKeyAlgorithmTags.RSA_GENERAL)) {
 			PgpPublicKey mstKey = new PgpPublicKey(pubKey);
-			mstKey.publicPk = new PublicKeyPacket(pubPacket.Version, ((int)pubPacket.Algorithm), Sharpen.NetTypes.ToDate(pubPacket.GetTime()), pubPacket.Key);
+			mstKey.publicPk = new PublicKeyPacket(pubPacket.Version, ((int)pubPacket.Algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(pubPacket.GetTime()), pubPacket.Key);
 			return mstKey;
 		}
 		else {
 			PgpPublicKey subKey = new PgpPublicKey(pubKey);
-			subKey.publicPk = new PublicSubkeyPacket(pubPacket.Version, ((int)pubPacket.Algorithm), Sharpen.NetTypes.ToDate(pubPacket.GetTime()), pubPacket.Key);
+			subKey.publicPk = new PublicSubkeyPacket(pubPacket.Version, ((int)pubPacket.Algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(pubPacket.GetTime()), pubPacket.Key);
 			return subKey;
 		}
 	}
@@ -226,7 +226,7 @@ public partial class PgpSecretKey {
 		catch (PgpException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("Exception encrypting key", e);
 		}
 	}
@@ -263,7 +263,7 @@ public partial class PgpSecretKey {
 		try {
 			sGen = new PgpSignatureGenerator(certificationSignerBuilder, keyPair.PublicKey);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("creating signature generator: " + Strings.Of(e), e);
 		}
 		//
@@ -276,7 +276,7 @@ public partial class PgpSecretKey {
 			PgpSignature certification = sGen.GenerateCertification(id, keyPair.PublicKey);
 			return PgpPublicKey.AddCertification(keyPair.PublicKey, id, certification);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("exception doing certification: " + Strings.Of(e), e);
 		}
 	}
@@ -472,7 +472,7 @@ public partial class PgpSecretKey {
 	 */
 	public virtual System.Collections.Generic.IEnumerable<System.String> UserIds {
 		get {
-			return Sharpen.NetCollections.ToList<System.String, string>(Sharpen.NetCollections.From(pub.GetUserIds(), (Iterator<string>)null));
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String, string>(Org.BouncyCastle.Sharpen.NetCollections.From(pub.GetUserIds(), (Iterator<string>)null));
 		}
 	}
 
@@ -483,7 +483,7 @@ public partial class PgpSecretKey {
 	 */
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector> UserAttributes {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector, PgpUserAttributeSubpacketVector>(Sharpen.NetCollections.From(pub.GetUserAttributes(), (Iterator<PgpUserAttributeSubpacketVector>)null));
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector, PgpUserAttributeSubpacketVector>(Org.BouncyCastle.Sharpen.NetCollections.From(pub.GetUserAttributes(), (Iterator<PgpUserAttributeSubpacketVector>)null));
 		}
 	}
 
@@ -554,7 +554,7 @@ public partial class PgpSecretKey {
 		catch (PgpException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("Exception decrypting key", e);
 		}
 	}
@@ -645,7 +645,7 @@ public partial class PgpSecretKey {
 		catch (PgpException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("Exception constructing key", e);
 		}
 	}
@@ -657,7 +657,7 @@ public partial class PgpSecretKey {
 				dOut.Write(bytes, 0, length);
 				dOut.Close();
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				throw new PgpException("checksum digest calculation failed: " + e.Message, e);
 			}
 			return digCalc.GetDigest();
@@ -681,14 +681,14 @@ public partial class PgpSecretKey {
 	}
 
 	public virtual void Encode(System.IO.Stream outStream) {
-		OutputStream outStream_ = Sharpen.OutputStream.From(outStream);
+		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		BcpgOutputStream @out = BcpgOutputStream.Wrap(outStream_);
 		@out.WritePacket(secret);
 		if (pub.trustPk != null) {
 			@out.WritePacket(pub.trustPk);
 		}
 		if (pub.subSigs == null) {
-			Utilities.EncodePgpSignatures(@out, Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(pub.keySigs), false);
+			Utilities.EncodePgpSignatures(@out, Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(pub.keySigs), false);
 			for (int i = 0; i != pub.ids.Size(); i++) {
 				if (pub.ids.Get(i) is UserIdPacket) {
 					UserIdPacket id = (UserIdPacket)pub.ids.Get(i);
@@ -702,11 +702,11 @@ public partial class PgpSecretKey {
 					@out.WritePacket((TrustPacket)pub.idTrusts.Get(i));
 				}
 				List<PgpSignature> sigs = (List<PgpSignature>)pub.idSigs.Get(i);
-				Utilities.EncodePgpSignatures(@out, Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(sigs), false);
+				Utilities.EncodePgpSignatures(@out, Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(sigs), false);
 			}
 		}
 		else {
-			Utilities.EncodePgpSignatures(@out, Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(pub.subSigs), false);
+			Utilities.EncodePgpSignatures(@out, Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature>(pub.subSigs), false);
 		}
 		// For clarity; really only required if using partial body lengths
 		@out.Finish();

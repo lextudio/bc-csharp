@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Cmce;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal abstract partial class GF {
 	internal GF() {

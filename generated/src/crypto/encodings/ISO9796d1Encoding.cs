@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Encodings;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using IAsymmetricBlockCipher = Org.BouncyCastle.Crypto.IAsymmetricBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;

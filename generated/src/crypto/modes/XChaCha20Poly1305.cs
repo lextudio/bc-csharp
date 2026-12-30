@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IMac = Org.BouncyCastle.Crypto.IMac;
 using Poly1305 = Org.BouncyCastle.Crypto.Macs.Poly1305;
 using XChaCha20Engine = Org.BouncyCastle.Crypto.Engines.XChaCha20Engine;

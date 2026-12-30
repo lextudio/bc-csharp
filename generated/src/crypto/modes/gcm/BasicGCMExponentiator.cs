@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes.Gcm;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class BasicGcmExponentiator : IGcmExponentiator {
 	private long[] x;

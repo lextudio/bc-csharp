@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sphincs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ChaChaEngine = Org.BouncyCastle.Crypto.Engines.ChaChaEngine;
 using IStreamCipher = Org.BouncyCastle.Crypto.IStreamCipher;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;

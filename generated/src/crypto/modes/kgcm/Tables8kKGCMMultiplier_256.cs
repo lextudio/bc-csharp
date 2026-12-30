@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes.Kgcm;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class Tables8kKgcmMultiplier_256 : IKgcmMultiplier {
 	private long[][] T;

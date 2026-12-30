@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Cmce;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal abstract partial class Benes {
 	private static readonly long[] TransposeMasks = new long[] { 0x5555555555555555L, 0x3333333333333333L, 0x0F0F0F0F0F0F0F0FL, 0x00FF00FF00FF00FFL, 0x0000FFFF0000FFFFL, 0x00000000FFFFFFFFL };

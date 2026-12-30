@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -89,7 +89,7 @@ public partial class TlsDHUtilities {
 	}
 
 	public static TlsDHConfig ReceiveDHConfig(TlsContext context, TlsDHGroupVerifier dhGroupVerifier, System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		BigInteger p = ReadDHParameter(input_);
 		BigInteger g = ReadDHParameter(input_);
 		int namedGroup = GetNamedGroupForDHParameters(p, g);
@@ -111,19 +111,19 @@ public partial class TlsDHUtilities {
 	}
 
 	public static BigInteger ReadDHParameter(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		return new BigInteger(1, TlsUtilities.ReadOpaque16(input_, 1));
 	}
 
 	public static void WriteDHConfig(TlsDHConfig dhConfig, System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		DHGroup group = GetDHGroup(dhConfig);
 		WriteDHParameter(group.P, output_);
 		WriteDHParameter(group.G, output_);
 	}
 
 	public static void WriteDHParameter(BigInteger x, System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteOpaque16(BigIntegers.AsUnsignedByteArray(x), output_);
 	}
 }

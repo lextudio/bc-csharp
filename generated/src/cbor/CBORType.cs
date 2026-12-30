@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * CBOR major type constants, as defined in Section 3.1 of RFC 8949.

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers.MLDsa;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
@@ -101,7 +101,7 @@ internal partial class Poly {
 			// TODO: change with class
 		}
 		else {
-			throw new Sharpen.RuntimeException("Wrong Dilithium Eta!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Wrong Dilithium Eta!");
 		}
 		int buflen = polyUniformEtaNBlocks * m_symmetric.stream256BlockBytes;
 		byte[] buf = new byte[buflen];
@@ -272,7 +272,7 @@ internal partial class Poly {
 			}
 		}
 		else {
-			throw new Sharpen.RuntimeException("Eta needs to be 2 or 4!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Eta needs to be 2 or 4!");
 		}
 		return @out;
 	}
@@ -406,7 +406,7 @@ internal partial class Poly {
 			}
 		}
 		else {
-			throw new Sharpen.RuntimeException("Wrong Dilithiumn Gamma1!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Wrong Dilithiumn Gamma1!");
 		}
 	}
 
@@ -556,7 +556,7 @@ internal partial class Poly {
 			}
 		}
 		else {
-			throw new Sharpen.RuntimeException("Wrong Dilithium Gamma1!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Wrong Dilithium Gamma1!");
 		}
 	}
 
@@ -584,7 +584,7 @@ internal partial class Poly {
 			}
 		}
 		else {
-			throw new Sharpen.RuntimeException("Wrong Dilithium Gamma1!");
+			throw new Org.BouncyCastle.Sharpen.RuntimeException("Wrong Dilithium Gamma1!");
 		}
 	}
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * A left ideal of the maximal order O0 in inert form: {@code quat_ideal_t}, the triple (x, y, N) of an ideal of norm N

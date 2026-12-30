@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class EphemeralKeyPair {
 	private AsymmetricCipherKeyPair keyPair;

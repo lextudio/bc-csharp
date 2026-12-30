@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ISigner = Org.BouncyCastle.Crypto.ISigner;
 using SignerOutputStream = Org.BouncyCastle.Crypto.Io.SignerOutputStream;
 using TlsStreamVerifier = Org.BouncyCastle.Tls.Crypto.TlsStreamVerifier;

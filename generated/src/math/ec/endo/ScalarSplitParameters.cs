@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Endo;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
 public partial class ScalarSplitParameters {

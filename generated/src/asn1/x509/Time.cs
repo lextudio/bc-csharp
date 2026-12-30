@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1GeneralizedTime = Org.BouncyCastle.Asn1.Asn1GeneralizedTime;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -37,7 +37,7 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 	 * @param time a date object representing the time of interest.
 	 */
 	public Time(System.DateTime time) {
-		Date time_ = Sharpen.NetTypes.ToDate(time);
+		Date time_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(time);
 		SimpleTimeZone tz = new SimpleTimeZone(0, "Z");
 		SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMddHHmmss", LocaleUtil.EN_Locale);
 		dateF.SetTimeZone(tz);

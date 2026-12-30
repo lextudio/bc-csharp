@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
@@ -36,7 +36,7 @@ public partial class DerEnumerated : Asn1Object {
 			try {
 				return (DerEnumerated)TYPE.FromByteArray((byte[])obj);
 			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				throw new System.ArgumentException("encoding error in getInstance: " + Strings.Of(e));
 			}
 		}

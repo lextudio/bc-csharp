@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Generators;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DigestFactory = Org.BouncyCastle.Crypto.Utilities.DigestFactory;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;

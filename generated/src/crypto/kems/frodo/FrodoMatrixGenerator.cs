@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems.Frodo;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;

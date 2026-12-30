@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Custom.GM;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;

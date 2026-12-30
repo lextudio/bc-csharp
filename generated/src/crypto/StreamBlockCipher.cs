@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * A parent class for block cipher modes that do not require block aligned data to be processed, but can function in
@@ -26,7 +26,7 @@ public abstract partial class StreamBlockCipher : DefaultMultiBlockCipher, IStre
 		return CalculateByte(@in);
 	}
 
-	public virtual int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
+	public virtual void ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
 		if (inOff + len > @in.Length) {
 			throw new DataLengthException("input buffer too small");
 		}
@@ -44,7 +44,6 @@ public abstract partial class StreamBlockCipher : DefaultMultiBlockCipher, IStre
 		while (inStart < inEnd) {
 			@out[outStart++] = CalculateByte(@in[inStart++]);
 		}
-		return len;
 	}
 
 	protected internal abstract byte CalculateByte(byte b);

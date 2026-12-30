@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Argon2BytesGenerator = Org.BouncyCastle.Crypto.Generators.Argon2BytesGenerator;
 using Argon2Parameters = Org.BouncyCastle.Crypto.Parameters.Argon2Parameters;
 using IPgps2kCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IPgps2kCalculator;

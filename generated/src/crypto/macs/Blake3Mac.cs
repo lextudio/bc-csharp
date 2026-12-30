@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Macs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Blake3Digest = Org.BouncyCastle.Crypto.Digests.Blake3Digest;
 using Blake3Parameters = Org.BouncyCastle.Crypto.Parameters.Blake3Parameters;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;

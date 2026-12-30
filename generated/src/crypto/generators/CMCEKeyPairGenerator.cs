@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Generators;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using CmceEngine = Org.BouncyCastle.Crypto.Kems.Cmce.CmceEngine;
 using CmceKeyGenerationParameters = Org.BouncyCastle.Crypto.Parameters.CmceKeyGenerationParameters;

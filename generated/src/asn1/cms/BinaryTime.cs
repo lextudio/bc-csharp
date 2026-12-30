@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
@@ -40,7 +40,7 @@ public partial class BinaryTime : Asn1Encodable {
 	 *         (RFC 6019 prohibits negative values).
 	 */
 	public BinaryTime(System.DateTime date) {
-		Date date_ = Sharpen.NetTypes.ToDate(date);
+		Date date_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(date);
 		long millis = date_.GetTime();
 		long seconds = millis >= 0 ? millis / 1000 : (millis - 999) / 1000;
 		if (seconds < 0) {

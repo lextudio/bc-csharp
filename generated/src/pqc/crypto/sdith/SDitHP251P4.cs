@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sdith;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * GF(p251^4) arithmetic for SDitH p251 variants, port of the reference p251p4.c.

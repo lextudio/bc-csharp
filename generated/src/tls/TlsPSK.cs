@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
 
 public partial interface TlsPsk {

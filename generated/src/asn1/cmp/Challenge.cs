@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Cmp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
@@ -113,7 +113,7 @@ public partial class Challenge : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Witness {
 		get {
-			return Sharpen.NetTypes.ToOctets(witness.GetOctets());
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(witness.GetOctets());
 		}
 	}
 

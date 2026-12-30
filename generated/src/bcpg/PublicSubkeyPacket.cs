@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * basic packet for a PGP public key
@@ -20,9 +20,9 @@ public partial class PublicSubkeyPacket : PublicKeyPacket {
 	 * @param key
 	 * @deprecated use versioned {@link #PublicSubkeyPacket(int, int, Date, BCPGKey)} instead
 	 */
-	public PublicSubkeyPacket(global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag algorithm, System.DateTime time, IBcpgKey key) : this(PublicKeyPacket.Version4, ((int)algorithm), Sharpen.NetTypes.ToDate(time), key) {
+	public PublicSubkeyPacket(global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag algorithm, System.DateTime time, IBcpgKey key) : this(PublicKeyPacket.Version4, ((int)algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(time), key) {
 		int algorithm_ = ((int)algorithm);
-		Date time_ = Sharpen.NetTypes.ToDate(time);
+		Date time_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(time);
 	}
 
 	/*

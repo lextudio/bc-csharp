@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Crmf;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 
 public partial class SubsequentMessage : DerInteger {

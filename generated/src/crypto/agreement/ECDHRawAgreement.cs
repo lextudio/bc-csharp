@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
@@ -11,7 +11,7 @@ public sealed partial class ECDHRawAgreement : IRawAgreement {
 	private ECPrivateKeyParameters privateKey;
 
 	public void Init(ICipherParameters parameters) {
-		this.privateKey = Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(parameters);
+		this.privateKey = Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(parameters);
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECDH", this.privateKey));
 	}
 

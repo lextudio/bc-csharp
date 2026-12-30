@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Picnic;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class KMatricesWithPointer : KMatrices {
 	private int matrixPointer;

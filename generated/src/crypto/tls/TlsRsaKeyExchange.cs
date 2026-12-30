@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -58,7 +58,7 @@ public abstract partial class TlsRsaKeyExchange {
 			}
 			Arrays.Fill(encoding, unchecked((byte)(0)));
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			/*
 			 * Decryption should never throw an exception; return a random value instead.
 			 *

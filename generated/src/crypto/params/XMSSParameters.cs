@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using Integers = Org.BouncyCastle.Utilities.Integers;

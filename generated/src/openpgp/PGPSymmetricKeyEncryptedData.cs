@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using InputStreamPacket = Org.BouncyCastle.Bcpg.InputStreamPacket;
 using SymmetricEncIntegrityPacket = Org.BouncyCastle.Bcpg.SymmetricEncIntegrityPacket;
@@ -18,7 +18,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 				throw new PgpException("session key and AEAD algorithm mismatch");
 			}
 			IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(aeadData, sessionKey);
-			InputStream encIn = Sharpen.InputStream.From(GetInputStream());
+			InputStream encIn = Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream());
 			return dataDecryptor.GetInputStream(encIn);
 		}
 		else if (encData is SymmetricEncIntegrityPacket) {
@@ -30,7 +30,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 			}
 			else if (seipd.Version == SymmetricEncIntegrityPacket.Version2) {
 				IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(seipd, sessionKey);
-				return dataDecryptor.GetInputStream(Sharpen.InputStream.From(GetInputStream()));
+				return dataDecryptor.GetInputStream(Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream()));
 			}
 			else {
 				throw new UnsupportedPacketVersionException("Unsupported SEIPD packet version: " + seipd.Version);
@@ -44,7 +44,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 
 	private InputStream GetDataStream(bool withIntegrityPacket, IPgpDataDecryptor dataDecryptor) {
 		try {
-			InputStream encIn = Sharpen.InputStream.From(GetInputStream());
+			InputStream encIn = Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream());
 			encIn.Mark(dataDecryptor.GetBlockSize() + 2);
 			// iv + 2 octets checksum
 			if (ProcessSymmetricEncIntegrityPacketDataStream(withIntegrityPacket, dataDecryptor, encIn, UseQuickCheck())) {
@@ -56,7 +56,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 		catch (PgpException e) {
 			throw e;
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw new PgpException("Exception creating cipher", e);
 		}
 	}

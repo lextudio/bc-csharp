@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class KeyRingIterator<T> : Iterator<T> {
 	internal readonly Iterator<long?> iterator;

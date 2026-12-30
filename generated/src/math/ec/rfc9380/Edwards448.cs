@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Rfc9380;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Ed448 = Org.BouncyCastle.Math.EC.Rfc8032.Ed448;
 
@@ -17,7 +17,7 @@ public abstract partial class Edwards448 {
 	/*
 	 * The size in bytes of an encoded point.
 	 */
-	public const int PointSize = Ed448.PublicKeySize;
+	public static readonly int PointSize = Ed448.PublicKeySize;
 
 	/*
 	 * Encode a message to a point in the prime-order subgroup, using the {@code encode_to_curve} suite

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsException = Org.BouncyCastle.Tls.TlsException;
 
 /*

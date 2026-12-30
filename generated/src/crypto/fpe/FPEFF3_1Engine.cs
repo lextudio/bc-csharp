@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Fpe;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using FpeParameters = Org.BouncyCastle.Crypto.Parameters.FpeParameters;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;

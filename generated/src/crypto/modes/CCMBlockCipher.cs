@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AeadParameters = Org.BouncyCastle.Crypto.Parameters.AeadParameters;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CbcBlockCipherMac = Org.BouncyCastle.Crypto.Macs.CbcBlockCipherMac;

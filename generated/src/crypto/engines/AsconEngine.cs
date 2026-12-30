@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
 /*
@@ -21,7 +21,7 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
  * @deprecated Now superseded. Please refer to {@link AsconAEAD128} (the SP 800-232 version) for future implementations.
  */
 public partial class AsconEngine : AsconBaseEngine {
-	public partial class AsconParameters : Sharpen.Enum {
+	public partial class AsconParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly AsconParameters ascon80pq = (AsconParameters)new AsconParameters().Init("ascon80pq", 0);
 
 		public static readonly AsconParameters ascon128a = (AsconParameters)new AsconParameters().Init("ascon128a", 1);
@@ -35,7 +35,7 @@ public partial class AsconEngine : AsconBaseEngine {
 		}
 
 		public static AsconParameters ValueOf(string name) {
-			return (AsconParameters)Sharpen.Enum.ValueOf(typeof(AsconParameters), name);
+			return (AsconParameters)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(AsconParameters), name);
 		}
 	}
 

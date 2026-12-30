@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * {@code theta_gluing_t}: the first step of a chain, the (2, 2)-isogeny from E1 x E2 to an abelian surface that is

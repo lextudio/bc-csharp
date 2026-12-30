@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -127,7 +127,7 @@ public partial class C509AlgorithmIdentifier {
 		try {
 			algId_1 = (@params == null) ? new AlgorithmIdentifier(oid) : new AlgorithmIdentifier(oid, Asn1Object.FromByteArray(@params));
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw Exceptions.IoException("malformed C509 AlgorithmIdentifier parameters", e);
 		}
 		int? registryValue = signatureRegistry ? C509SignatureAlgorithm.GetValue(algId_1) : C509PublicKeyAlgorithm.GetValue(algId_1);

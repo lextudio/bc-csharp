@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Note: this class is for processing DER/DL encoded sequences only.
@@ -37,7 +37,7 @@ internal partial class LazyEncodedSequence : Asn1Sequence {
 		return base.GetHashCode();
 	}
 
-	public override global::Sharpen.Iterator<Asn1Encodable> Iterator() {
+	public override global::Org.BouncyCastle.Sharpen.Iterator<Asn1Encodable> Iterator() {
 		Force();
 		return base.Iterator();
 	}

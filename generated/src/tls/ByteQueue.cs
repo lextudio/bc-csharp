@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * A queue for bytes. This file could be more optimized.
@@ -103,7 +103,7 @@ public partial class ByteQueue {
 	 * @param length How many bytes to copy.
 	 */
 	public virtual void CopyTo(System.IO.Stream output, int length) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (length > available) {
 			throw new System.InvalidOperationException("Cannot copy " + length + " bytes, only got " + available);
 		}

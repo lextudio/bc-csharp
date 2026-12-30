@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ConstraintUtils = Org.BouncyCastle.Crypto.Constraints.ConstraintUtils;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;

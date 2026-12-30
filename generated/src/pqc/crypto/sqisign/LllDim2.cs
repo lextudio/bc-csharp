@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * The rank-2 lattice reductions: port of {@code src/quaternion/ref/lvlx/lll/lehmer_xgcd.c} (over Z: the short basis of

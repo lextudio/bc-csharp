@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Macs;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CShakeDigest = Org.BouncyCastle.Crypto.Digests.CShakeDigest;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class PgpSecretKeyDecryptorWithAad : PbeSecretKeyDecryptor {
 	public PgpSecretKeyDecryptorWithAad(char[] passPhrase, IPgpDigestCalculatorProvider calculatorProvider) : base(passPhrase, calculatorProvider) {

@@ -1,8 +1,8 @@
 namespace Org.BouncyCastle.Gpg.Keybox;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
-public partial class BlobType : Sharpen.Enum {
+public partial class BlobType : Org.BouncyCastle.Sharpen.Enum {
 	public static readonly BlobType EMPTY_BLOB = (BlobType)new BlobType(0).Init("EMPTY_BLOB", 0);
 
 	public static readonly BlobType FIRST_BLOB = (BlobType)new BlobType(1).Init("FIRST_BLOB", 1);
@@ -18,7 +18,7 @@ public partial class BlobType : Sharpen.Enum {
 	}
 
 	public static BlobType ValueOf(string name) {
-		return (BlobType)Sharpen.Enum.ValueOf(typeof(BlobType), name);
+		return (BlobType)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(BlobType), name);
 	}
 
 	private readonly int byteValue;

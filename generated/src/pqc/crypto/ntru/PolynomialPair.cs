@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Ntru;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Polynomial = Org.BouncyCastle.Pqc.Math.Ntru.Polynomial;
 
 /*

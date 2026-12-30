@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.Srp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using Srp6GroupParameters = Org.BouncyCastle.Crypto.Parameters.Srp6GroupParameters;

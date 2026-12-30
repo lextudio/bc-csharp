@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Qruov;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AesEngine = Org.BouncyCastle.Crypto.Engines.AesEngine;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
@@ -158,8 +158,8 @@ internal partial class QruovEngine {
 		this.fqlScratch = new int[2 * L - 1];
 		this.pkExpandR1 = new byte[tau1];
 		this.pkExpandR2 = new byte[tau2];
-		this.tmpMLV = global::Sharpen.Arrays.New<byte>(M, L, V);
-		this.tmpMLM = global::Sharpen.Arrays.New<byte>(M, L, M);
+		this.tmpMLV = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(M, L, V);
+		this.tmpMLM = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(M, L, M);
 	}
 
 	private static byte[] BuildInverseTable(int q) {
@@ -1069,12 +1069,12 @@ internal partial class QruovEngine {
 	//  KeyGen, Sign, Verify
 	// -----------------------------------------------------------------------
 	internal virtual void KeyGen(byte[] seedSk, byte[] seedPk, byte[][][][] P3) {
-		byte[][][] Sd = global::Sharpen.Arrays.New<byte>(V, L, M);
-		byte[][][] SdT = global::Sharpen.Arrays.New<byte>(M, L, V);
-		byte[][][] Pi1 = global::Sharpen.Arrays.New<byte>(V, L, V);
-		byte[][][] Pi2 = global::Sharpen.Arrays.New<byte>(V, L, M);
-		byte[][][] Pi2T = global::Sharpen.Arrays.New<byte>(M, L, V);
-		byte[][][] TMP = global::Sharpen.Arrays.New<byte>(M, L, V);
+		byte[][][] Sd = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(V, L, M);
+		byte[][][] SdT = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(M, L, V);
+		byte[][][] Pi1 = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(V, L, V);
+		byte[][][] Pi2 = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(V, L, M);
+		byte[][][] Pi2T = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(M, L, V);
+		byte[][][] TMP = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(M, L, V);
 		ExpandSk(seedSk, Sd, SdT);
 		QruovEngine.Prg ctx = InitPkPrg(seedPk);
 		for (int i = 0; i < m; i++) {
@@ -1089,17 +1089,17 @@ internal partial class QruovEngine {
 	}
 
 	internal virtual void Sign(byte[] seedSk, byte[] seedPk, byte[] seedY, byte[] seedR, byte[] seedSol, byte[] message, byte[] sigR, byte[][] sigS) {
-		byte[][][] Sd = global::Sharpen.Arrays.New<byte>(V, L, M);
-		byte[][][] SdT = global::Sharpen.Arrays.New<byte>(M, L, V);
-		byte[][][] Pi1 = global::Sharpen.Arrays.New<byte>(V, L, V);
-		byte[][][] Pi2 = global::Sharpen.Arrays.New<byte>(V, L, M);
-		byte[][] y = global::Sharpen.Arrays.New<byte>(L, V);
-		byte[][] yTPi1 = global::Sharpen.Arrays.New<byte>(L, V);
-		byte[][] yTPi1Sd = global::Sharpen.Arrays.New<byte>(L, M);
-		byte[][] yTPi2 = global::Sharpen.Arrays.New<byte>(L, M);
-		byte[][] yTFi2 = global::Sharpen.Arrays.New<byte>(L, M);
-		byte[][] eqn = global::Sharpen.Arrays.New<byte>(m, m);
-		byte[][] R = global::Sharpen.Arrays.New<byte>(m, m);
+		byte[][][] Sd = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(V, L, M);
+		byte[][][] SdT = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(M, L, V);
+		byte[][][] Pi1 = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(V, L, V);
+		byte[][][] Pi2 = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(V, L, M);
+		byte[][] y = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(L, V);
+		byte[][] yTPi1 = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(L, V);
+		byte[][] yTPi1Sd = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(L, M);
+		byte[][] yTPi2 = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(L, M);
+		byte[][] yTFi2 = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(L, M);
+		byte[][] eqn = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(m, m);
+		byte[][] R = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(m, m);
 		byte[] c = new byte[m];
 		ExpandSk(seedSk, Sd, SdT);
 		ExpandY(seedY, y);
@@ -1152,7 +1152,7 @@ internal partial class QruovEngine {
 		} while (!Consistent(ef, b, cacheR, R));
 		byte[] oilU = new byte[m];
 		SampleASolution(seedSol, ef, b, oilU, b2);
-		byte[][] oil = global::Sharpen.Arrays.New<byte>(L, M);
+		byte[][] oil = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(L, M);
 		Pack0(oilU, oil);
 		// SIG_GEN
 		byte[] u_1 = new byte[L];
@@ -1179,10 +1179,10 @@ internal partial class QruovEngine {
 		ExpandMu(seedPk, message, mu);
 		byte[] msgArr = new byte[m];
 		HashToM(mu, sigR, msgArr);
-		byte[][][] Pi1 = global::Sharpen.Arrays.New<byte>(V, L, V);
-		byte[][][] Pi2 = global::Sharpen.Arrays.New<byte>(V, L, M);
-		byte[][] y = global::Sharpen.Arrays.New<byte>(L, V);
-		byte[][] oil = global::Sharpen.Arrays.New<byte>(L, M);
+		byte[][][] Pi1 = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(V, L, V);
+		byte[][][] Pi2 = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(V, L, M);
+		byte[][] y = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(L, V);
+		byte[][] oil = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(L, M);
 		for (int i = 0; i < V; i++) {
 			for (int k = 0; k < L; k++) {
 				y[k][i] = sigS[i][k];
@@ -1203,8 +1203,8 @@ internal partial class QruovEngine {
 	}
 
 	private bool VerifyI(byte[][][] Pi1, byte[][][] Pi2, byte[][][] Pi3, byte[][] oil, byte[][] vine, byte msgI) {
-		byte[][] tmpV = global::Sharpen.Arrays.New<byte>(L, V);
-		byte[][] tmpO = global::Sharpen.Arrays.New<byte>(L, M);
+		byte[][] tmpV = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(L, V);
+		byte[][] tmpO = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(L, M);
 		byte[] t = new byte[L];
 		byte[] u = new byte[L];
 		for (int j = 0; j < V; j++) {

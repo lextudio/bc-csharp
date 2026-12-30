@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Rfc8032;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 using Nat256 = Org.BouncyCastle.Math.Raw.Nat256;
 

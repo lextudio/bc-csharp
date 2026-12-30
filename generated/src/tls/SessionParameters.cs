@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
 
@@ -74,7 +74,7 @@ public sealed partial class SessionParameters {
 		}
 
 		public SessionParameters.Builder SetServerExtensions(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> serverExtensions) {
-			Hashtable<object, object> serverExtensions_ = Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
+			Hashtable<object, object> serverExtensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
 			if (serverExtensions_ == null || serverExtensions_.IsEmpty()) {
 				encodedServerExtensions = null;
 			}
@@ -186,6 +186,6 @@ public sealed partial class SessionParameters {
 			return null;
 		}
 		ByteArrayInputStream buf = new ByteArrayInputStream(encodedServerExtensions);
-		return Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(TlsProtocol.ReadExtensions(buf));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(TlsProtocol.ReadExtensions(buf));
 	}
 }

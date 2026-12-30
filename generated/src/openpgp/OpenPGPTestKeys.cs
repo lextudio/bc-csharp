@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ArmoredInputStream = Org.BouncyCastle.Bcpg.ArmoredInputStream;
 using BcPgpObjectFactory = Org.BouncyCastle.Bcpg.OpenPgp.Bc.BcPgpObjectFactory;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;

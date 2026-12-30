@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes.Kgcm;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class BasicKgcmMultiplier_128 : IKgcmMultiplier {
 	private readonly long[] H = new long[KgcmUtil_128.SIZE];

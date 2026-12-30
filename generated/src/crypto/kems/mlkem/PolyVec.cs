@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Kems.MLKem;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 internal partial class PolyVec {
@@ -188,7 +188,7 @@ internal partial class PolyVec {
 
 		internal MulCache(PolyVec vector) {
 			this.vector = vector;
-			this.products = global::Sharpen.Arrays.New<short>(vector.m_vec.Length, MLKemEngine.N / 2);
+			this.products = global::Org.BouncyCastle.Sharpen.Arrays.New<short>(vector.m_vec.Length, MLKemEngine.N / 2);
 			for (int i = 0; i < products.Length; i++) {
 				vector.m_vec[i].MulCache(products[i]);
 			}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using CborDecoder = Org.BouncyCastle.Cbor.CborDecoder;
@@ -117,7 +117,7 @@ public partial class C509PrivateKey : Destroyable {
 		try {
 			return PrivateKeyInfo.GetInstance(new DerSequence(new Asn1Encodable[] { new DerInteger(0), algorithm.ToX509AlgorithmIdentifier(), new DerOctetString(keyOctets) }));
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw Exceptions.IoException("unable to build PrivateKeyInfo", e);
 		}
 	}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
@@ -31,7 +31,7 @@ public partial class ECDHBasicAgreement : IBasicAgreement {
 	private ECPrivateKeyParameters privKey;
 
 	public virtual void Init(ICipherParameters key) {
-		this.privKey = Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(key);
+		this.privKey = Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(key);
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECDH", this.privKey));
 	}
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Isara;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
 public partial interface IsaraObjectIdentifiers {

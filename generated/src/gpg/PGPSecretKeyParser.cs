@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Gpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using OpenedPgpKeyData = Org.BouncyCastle.Bcpg.OpenPgp.OpenedPgpKeyData;
 using PgpExtendedKeyHeader = Org.BouncyCastle.Bcpg.OpenPgp.PgpExtendedKeyHeader;
 using Strings = Org.BouncyCastle.Utilities.Strings;

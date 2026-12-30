@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X9;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 
 /*

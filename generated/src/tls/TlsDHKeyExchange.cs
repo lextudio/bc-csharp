@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
 using TlsCertificateRole = Org.BouncyCastle.Tls.Crypto.TlsCertificateRole;
 using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
@@ -51,7 +51,7 @@ public partial class TlsDHKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void GenerateClientKeyExchange(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		/*
 		 * RFC 2246 7.4.7.2 If the client certificate already contains a suitable Diffie-Hellman
 		 * key, then Yc is implicit and does not need to be sent again. In this case, the Client Key
@@ -64,7 +64,7 @@ public partial class TlsDHKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessClientKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		// For dss_fixed_dh and rsa_fixed_dh, the key arrived in the client certificate
 	}
 

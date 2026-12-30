@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Rfc8032;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IXof = Org.BouncyCastle.Crypto.IXof;
 using Integers = Org.BouncyCastle.Utilities.Integers;
@@ -88,13 +88,13 @@ public abstract partial class Ed448 {
 
 	private const int XOF_SIZE = SCALAR_BYTES * 2;
 
-	public const int PrehashSize = 64;
+	public static readonly int PrehashSize = 64;
 
-	public const int PublicKeySize = POINT_BYTES;
+	public static readonly int PublicKeySize = POINT_BYTES;
 
-	public const int SecretKeySize = 57;
+	public static readonly int SecretKeySize = 57;
 
-	public const int SignatureSize = POINT_BYTES + SCALAR_BYTES;
+	public static readonly int SignatureSize = POINT_BYTES + SCALAR_BYTES;
 
 	// "SigEd448"
 	private static readonly byte[] DOM4_PREFIX = new byte[] { 0x53, 0x69, 0x67, 0x45, 0x64, 0x34, 0x34, 0x38 };

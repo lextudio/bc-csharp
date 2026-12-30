@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 
@@ -359,7 +359,7 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		return sb.ToString();
 	}
 
-	public virtual global::Sharpen.Iterator<Asn1Encodable> Iterator() {
+	public virtual global::Org.BouncyCastle.Sharpen.Iterator<Asn1Encodable> Iterator() {
 		return new Arrays.Iterator<Asn1Encodable>(elements);
 	}
 

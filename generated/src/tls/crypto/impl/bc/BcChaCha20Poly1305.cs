@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ChaCha7539Engine = Org.BouncyCastle.Crypto.Engines.ChaCha7539Engine;
@@ -33,10 +33,7 @@ public partial class BcChaCha20Poly1305 : TlsAeadCipherImpl {
 		}
 		if (isEncrypting) {
 			int ciphertextLength = inputLength;
-			int outputLength = cipher.ProcessBytes(input, inputOffset, inputLength, output, outputOffset);
-			if (ciphertextLength != outputLength) {
-				throw new System.InvalidOperationException();
-			}
+			cipher.ProcessBytes(input, inputOffset, inputLength, output, outputOffset);
 			UpdateMAC(output, outputOffset, ciphertextLength);
 			byte[] lengths = new byte[16];
 			Pack.LongToLittleEndian(additionalDataLength & 0xFFFFFFFFL, lengths, 0);
@@ -57,10 +54,7 @@ public partial class BcChaCha20Poly1305 : TlsAeadCipherImpl {
 			if (badMac) {
 				throw new TlsFatalAlert(AlertDescription.bad_record_mac);
 			}
-			int outputLength = cipher.ProcessBytes(input, inputOffset, ciphertextLength, output, outputOffset);
-			if (ciphertextLength != outputLength) {
-				throw new System.InvalidOperationException();
-			}
+			cipher.ProcessBytes(input, inputOffset, ciphertextLength, output, outputOffset);
 			return ciphertextLength;
 		}
 	}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
@@ -605,7 +605,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 	 */
 	public virtual System.DateTime CreationTime {
 		get {
-			return Sharpen.NetTypes.ToDateTime(new Date(sigPck.CreationTime));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(sigPck.CreationTime));
 		}
 	}
 
@@ -750,7 +750,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream outStream) {
-		OutputStream outStream_ = Sharpen.OutputStream.From(outStream);
+		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		Encode(outStream_, false);
 	}
 
@@ -762,7 +762,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 	 * @throws IOException in case of encoding error.
 	 */
 	public virtual void Encode(System.IO.Stream outStream, bool forTransfer) {
-		OutputStream outStream_ = Sharpen.OutputStream.From(outStream);
+		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		// Exportable signatures MUST NOT be exported if forTransfer==true
 		if (forTransfer && ((GetHashedSubPackets() != null && !GetHashedSubPackets().IsExportable()) || (GetUnhashedSubPackets() != null && !GetUnhashedSubPackets().IsExportable()))) {
 			return;
@@ -941,7 +941,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		// merge unhashed subpackets
 		SignatureSubpacket[] sig1Unhashed = sig1.GetUnhashedSubPackets().packets;
 		SignatureSubpacket[] sig2Unhashed = sig2.GetUnhashedSubPackets().packets;
-		List<SignatureSubpacket> merged = new ArrayList<SignatureSubpacket>(global::Sharpen.Arrays.AsList<SignatureSubpacket>(sig1Unhashed));
+		List<SignatureSubpacket> merged = new ArrayList<SignatureSubpacket>(global::Org.BouncyCastle.Sharpen.Arrays.AsList<SignatureSubpacket>(sig1Unhashed));
 		// an ordered set lookup, not a scan of sig1's area for each of sig2's subpackets - the unhashed area is
 		// not signed, so anyone can fill it, and with subpackets whose hash codes collide (see MergeOrder)
 		Set<SignatureSubpacket> existing = new TreeSet<SignatureSubpacket>(MergeOrder.SIGNATURE_SUBPACKET);

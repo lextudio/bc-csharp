@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 public partial class PskIdentity {
@@ -39,13 +39,13 @@ public partial class PskIdentity {
 	}
 
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteOpaque16(identity, output_);
 		TlsUtilities.WriteUint32(obfuscatedTicketAge, output_);
 	}
 
 	public static PskIdentity Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		byte[] identity = TlsUtilities.ReadOpaque16(input_, 1);
 		long obfuscatedTicketAge = TlsUtilities.ReadUint32(input_);
 		return new PskIdentity(identity, obfuscatedTicketAge);

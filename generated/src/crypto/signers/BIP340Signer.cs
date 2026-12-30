@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
@@ -110,7 +110,7 @@ public partial class Bip340Signer : ISigner {
 				ECPoint q = SECP256K1.Curve.DecodePoint(Arrays.Prepend(xOnly, unchecked((byte)(0x02))));
 				return new ECPublicKeyParameters(q, SECP256K1);
 			}
-			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+			catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			}
 		}
 		return null;

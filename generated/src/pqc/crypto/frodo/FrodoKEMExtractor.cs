@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Frodo;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecretExtractor;
 
 /*

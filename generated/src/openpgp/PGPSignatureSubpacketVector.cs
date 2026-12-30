@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Exportable = Org.BouncyCastle.Bcpg.Sig.Exportable;
 using Features = Org.BouncyCastle.Bcpg.Sig.Features;
 using ISignatureSubpacketTags = Org.BouncyCastle.Bcpg.ISignatureSubpacketTags;
@@ -164,9 +164,9 @@ public partial class PgpSignatureSubpacketVector {
 	public virtual System.DateTime GetSignatureCreationTime() {
 		SignatureSubpacket p = this.GetSubpacket((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.CREATION_TIME));
 		if (p == null) {
-			return Sharpen.NetTypes.ToDateTime(null);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(null);
 		}
-		return Sharpen.NetTypes.ToDateTime(Sharpen.NetTypes.ToDate(((SignatureCreationTime)p).GetTime()));
+		return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(Org.BouncyCastle.Sharpen.NetTypes.ToDate(((SignatureCreationTime)p).GetTime()));
 	}
 
 	/*

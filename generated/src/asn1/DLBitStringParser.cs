@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Parser for a DL encoded BIT STRING.
@@ -15,11 +15,11 @@ public partial class DLBitStringParser : Asn1BitStringParser {
 	}
 
 	public virtual System.IO.Stream GetBitStream() {
-		return Sharpen.InputStream.From(GetBitStream(false));
+		return Org.BouncyCastle.Sharpen.InputStream.From(GetBitStream(false));
 	}
 
 	public virtual System.IO.Stream GetOctetStream() {
-		return Sharpen.InputStream.From(GetBitStream(true));
+		return Org.BouncyCastle.Sharpen.InputStream.From(GetBitStream(true));
 	}
 
 	public virtual int PadBits {

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;

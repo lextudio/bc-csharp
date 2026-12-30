@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ISecretWithEncapsulation = Org.BouncyCastle.Crypto.ISecretWithEncapsulation;
 

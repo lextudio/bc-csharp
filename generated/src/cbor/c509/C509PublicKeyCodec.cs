@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Cbor.C509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -56,7 +56,7 @@ internal partial class C509PublicKeyCodec {
 				modulus = DerInteger.GetInstance(rsaKey.GetObjectAt(0)).Value;
 				exponent = DerInteger.GetInstance(rsaKey.GetObjectAt(1)).Value;
 			}
-			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+			catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 				throw Exceptions.IoException("malformed RSA subjectPublicKey", e);
 			}
 			if (modulus.Signum() < 1 || exponent.Signum() < 1) {
@@ -133,7 +133,7 @@ internal partial class C509PublicKeyCodec {
 		try {
 			return new SubjectPublicKeyInfo(algorithm.ToX509AlgorithmIdentifier(), keyBytes);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw Exceptions.IoException("malformed C509 subjectPublicKey", e);
 		}
 	}
@@ -154,7 +154,7 @@ internal partial class C509PublicKeyCodec {
 			ECPoint point = curveParameters.Curve.DecodePoint(compressed);
 			return point.GetEncoded(false);
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw Exceptions.IoException("malformed compressed point in C509 subjectPublicKey", e);
 		}
 	}

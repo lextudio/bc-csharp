@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
 using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
@@ -55,7 +55,7 @@ public partial class TlsECDHanonKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessServerKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		this.m_ecConfig = TlsEccUtilities.ReceiveECDHConfig(m_context, input_);
 		byte[] point = TlsUtilities.ReadOpaque8(input_, 1);
 		this.m_agreement = m_context.Crypto.CreateECDomain(m_ecConfig).CreateECDH();
@@ -71,7 +71,7 @@ public partial class TlsECDHanonKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void GenerateClientKeyExchange(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		GenerateEphemeral(output_);
 	}
 
@@ -80,7 +80,7 @@ public partial class TlsECDHanonKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessClientKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		byte[] point = TlsUtilities.ReadOpaque8(input_, 1);
 		ProcessEphemeral(point);
 	}
@@ -90,7 +90,7 @@ public partial class TlsECDHanonKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	protected virtual void GenerateEphemeral(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		byte[] point = m_agreement.GenerateEphemeral();
 		TlsUtilities.WriteOpaque8(point, output_);
 	}

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -81,7 +81,7 @@ public partial class SubjectDirectoryAttributes : Asn1Encodable {
 	 *
 	 */
 	public SubjectDirectoryAttributes(System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.AttributeX509> attributes) {
-		Vector<object> attributes_ = Sharpen.NetCollections.From(attributes, (Vector<object>)null);
+		Vector<object> attributes_ = Org.BouncyCastle.Sharpen.NetCollections.From(attributes, (Vector<object>)null);
 		Enumeration<object> e = attributes_.Elements();
 		while (e.HasMoreElements()) {
 			this.attributes.AddElement(e.NextElement());
@@ -122,7 +122,7 @@ public partial class SubjectDirectoryAttributes : Asn1Encodable {
 	 */
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Asn1.X509.AttributeX509> Attributes {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.AttributeX509>(attributes);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.AttributeX509>(attributes);
 		}
 	}
 }

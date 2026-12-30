@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.X509;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
@@ -44,9 +44,9 @@ public partial class IssuerSerial : Asn1Encodable {
 		}
 	}
 
-	public IssuerSerial(global::Org.BouncyCastle.Asn1.X509.X509Name issuer, global::Org.BouncyCastle.Asn1.DerInteger serial) : this(new GeneralNames(new GeneralName(X500Name.GetInstance(issuer))), new DerInteger(Sharpen.NetTypes.ToBigInteger(serial))) {
+	public IssuerSerial(global::Org.BouncyCastle.Asn1.X509.X509Name issuer, global::Org.BouncyCastle.Asn1.DerInteger serial) : this(new GeneralNames(new GeneralName(X500Name.GetInstance(issuer))), new DerInteger(Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(serial))) {
 		X500Name issuer_ = X500Name.GetInstance(issuer);
-		BigInteger serial_ = Sharpen.NetTypes.ToBigInteger(serial);
+		BigInteger serial_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(serial);
 	}
 
 	public IssuerSerial(GeneralNames issuer, BigInteger serial) : this(issuer, new DerInteger(serial)) {

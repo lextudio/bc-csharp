@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using EcdhuPrivateParameters = Org.BouncyCastle.Crypto.Parameters.EcdhuPrivateParameters;
 using EcdhuPublicParameters = Org.BouncyCastle.Crypto.Parameters.EcdhuPublicParameters;

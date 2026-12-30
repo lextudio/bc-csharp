@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Srp6Group = Org.BouncyCastle.Tls.Crypto.Srp6Group;
 using Srp6StandardGroups = Org.BouncyCastle.Tls.Crypto.Srp6StandardGroups;
@@ -15,7 +15,7 @@ public partial class DefaultTlsSrpConfigVerifier : TlsSrpConfigVerifier {
 	/*
 	 * Accept only the group parameters specified in RFC 5054 Appendix A.
 	 */
-	public DefaultTlsSrpConfigVerifier() : this(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.Crypto.Srp6Group>(DEFAULT_GROUPS)) {
+	public DefaultTlsSrpConfigVerifier() : this(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.Crypto.Srp6Group>(DEFAULT_GROUPS)) {
 	}
 
 	/*
@@ -24,7 +24,7 @@ public partial class DefaultTlsSrpConfigVerifier : TlsSrpConfigVerifier {
 	 * @param groups a {@link Vector} of acceptable {@link SRP6Group}.
 	 */
 	public DefaultTlsSrpConfigVerifier(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.Crypto.Srp6Group> groups) {
-		Vector<object> groups_ = Sharpen.NetCollections.From(groups, (Vector<object>)null);
+		Vector<object> groups_ = Org.BouncyCastle.Sharpen.NetCollections.From(groups, (Vector<object>)null);
 		this.m_groups = new Vector<object>(groups_);
 	}
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * Base class for OpenPGP public (primary) keys.
@@ -27,7 +27,7 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-3-public-keys">
 	 *     OpenPGP - Version 3 Public Keys</a>
 	 */
-	public const int Version3 = 3;
+	public static readonly int Version3 = 3;
 
 	/*
 	 * OpenPGP v4 keys are (at the time of writing) widely used, but are subject to some attacks.
@@ -130,9 +130,9 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	 * @param key key object
 	 * @deprecated use versioned {@link #PublicKeyPacket(int, int, Date, BCPGKey)} instead
 	 */
-	public PublicKeyPacket(global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag algorithm, System.DateTime time, IBcpgKey key) : this(Version4, ((int)algorithm), Sharpen.NetTypes.ToDate(time), key) {
+	public PublicKeyPacket(global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag algorithm, System.DateTime time, IBcpgKey key) : this(Version4, ((int)algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(time), key) {
 		int algorithm_ = ((int)algorithm);
-		Date time_ = Sharpen.NetTypes.ToDate(time);
+		Date time_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(time);
 	}
 
 	/*
@@ -231,7 +231,7 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 				throw new System.IO.IOException("unknown PGP public key algorithm encountered: " + algorithm);
 			}
 		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new MalformedPacketException("Malformed PGP key.", e);
 		}
 	}
@@ -274,7 +274,7 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	 * @return creation time of the key
 	 */
 	public virtual System.DateTime GetTime() {
-		return Sharpen.NetTypes.ToDateTime(new Date(time * 1000));
+		return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(time * 1000));
 	}
 
 	/*

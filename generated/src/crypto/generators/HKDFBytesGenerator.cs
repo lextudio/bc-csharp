@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Generators;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using HMac = Org.BouncyCastle.Crypto.Macs.HMac;
 using HkdfParameters = Org.BouncyCastle.Crypto.Parameters.HkdfParameters;

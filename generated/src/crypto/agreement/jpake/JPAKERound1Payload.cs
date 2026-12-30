@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.JPake;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 

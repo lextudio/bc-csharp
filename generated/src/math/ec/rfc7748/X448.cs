@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Rfc7748;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Ed448 = Org.BouncyCastle.Math.EC.Rfc8032.Ed448;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;

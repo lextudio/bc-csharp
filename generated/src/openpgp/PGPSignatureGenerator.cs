@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
@@ -265,7 +265,7 @@ public partial class PgpSignatureGenerator : PgpDefaultSignatureGenerator {
 			{
 				// Insert hashed signature creation time if missing
 				if (PacketNotPresent(hashed, ISignatureSubpacketTags.CREATION_TIME)) {
-					hashed = InsertSubpacket(hashed, new SignatureCreationTime(false, Sharpen.NetTypes.ToDateTime(new Date())));
+					hashed = InsertSubpacket(hashed, new SignatureCreationTime(false, Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date())));
 				}
 				// Insert unhashed issuer key-ID if missing
 				if (PacketNotPresent(hashed, ISignatureSubpacketTags.ISSUER_KEY_ID) && PacketNotPresent(unhashed, ISignatureSubpacketTags.ISSUER_KEY_ID)) {
@@ -277,7 +277,7 @@ public partial class PgpSignatureGenerator : PgpDefaultSignatureGenerator {
 			{
 				// Insert hashed signature creation time if missing
 				if (PacketNotPresent(hashed, ISignatureSubpacketTags.CREATION_TIME)) {
-					hashed = InsertSubpacket(hashed, new SignatureCreationTime(false, Sharpen.NetTypes.ToDateTime(new Date())));
+					hashed = InsertSubpacket(hashed, new SignatureCreationTime(false, Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date())));
 				}
 				// Insert hashed issuer fingerprint subpacket if missing
 				if (PacketNotPresent(hashed, ISignatureSubpacketTags.ISSUER_FINGERPRINT) && PacketNotPresent(unhashed, ISignatureSubpacketTags.ISSUER_FINGERPRINT) && signingPubKey != null) {

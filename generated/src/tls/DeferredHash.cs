@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoHashAlgorithm = Org.BouncyCastle.Tls.Crypto.CryptoHashAlgorithm;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
@@ -30,7 +30,7 @@ internal partial class DeferredHash : TlsHandshakeHash {
 	}
 
 	public virtual void CopyBufferTo(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (m_buf == null) {
 			// If you see this, you need to call forceBuffering() before sealHashAlgorithms()
 			throw new System.InvalidOperationException("Not buffering");
@@ -85,13 +85,13 @@ internal partial class DeferredHash : TlsHandshakeHash {
 		case PrfAlgorithm.ssl_prf_legacy:
 		case PrfAlgorithm.tls_prf_legacy:
 			{
-				CloneHash(Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash>(newHashes), CryptoHashAlgorithm.md5);
-				CloneHash(Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash>(newHashes), CryptoHashAlgorithm.sha1);
+				CloneHash(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash>(newHashes), CryptoHashAlgorithm.md5);
+				CloneHash(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash>(newHashes), CryptoHashAlgorithm.sha1);
 				break;
 			}
 		default:
 			{
-				CloneHash(Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash>(newHashes), securityParameters.PrfCryptoHashAlgorithm);
+				CloneHash(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash>(newHashes), securityParameters.PrfCryptoHashAlgorithm);
 				break;
 			}
 		}
@@ -206,7 +206,7 @@ internal partial class DeferredHash : TlsHandshakeHash {
 	}
 
 	protected virtual void CloneHash(System.Collections.Generic.IDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash> newHashes, int cryptoHashAlgorithm) {
-		Hashtable<object, object> newHashes_ = Sharpen.NetCollections.From(newHashes, (Hashtable<object, object>)null);
+		Hashtable<object, object> newHashes_ = Org.BouncyCastle.Sharpen.NetCollections.From(newHashes, (Hashtable<object, object>)null);
 		CloneHash(newHashes_, Box(cryptoHashAlgorithm));
 	}
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Gpg.Keybox.Bc;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IBlobVerifier = Org.BouncyCastle.Gpg.Keybox.IBlobVerifier;
 using MD5Digest = Org.BouncyCastle.Crypto.Digests.MD5Digest;

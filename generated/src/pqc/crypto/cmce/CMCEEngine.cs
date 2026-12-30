@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Cmce;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IXof = Org.BouncyCastle.Crypto.IXof;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
@@ -1144,7 +1144,7 @@ internal partial class CmceEngine {
 		for (i = 0; i < SYS_N; i++) {
 			inv[i] = unchecked((short)(gf.GFInv(unchecked((ushort)(inv[i])))));
 		}
-		byte[][] mat = global::Sharpen.Arrays.New<byte>(PK_NROWS, (SYS_N / 8));
+		byte[][] mat = global::Org.BouncyCastle.Sharpen.Arrays.New<byte>(PK_NROWS, (SYS_N / 8));
 		byte b;
 		for (i = 0; i < PK_NROWS; i++) {
 			for (j = 0; j < SYS_N / 8; j++) {
@@ -1186,7 +1186,7 @@ internal partial class CmceEngine {
 		// L1/L2/L3 constant-time properties are preserved.
 		int nBytes = SYS_N / 8;
 		int nLongs = (nBytes + 7) / 8;
-		long[][] matL = global::Sharpen.Arrays.New<long>(PK_NROWS, nLongs);
+		long[][] matL = global::Org.BouncyCastle.Sharpen.Arrays.New<long>(PK_NROWS, nLongs);
 		for (i = 0; i < PK_NROWS; i++) {
 			PackRow(mat[i], nBytes, matL[i]);
 		}
@@ -1342,7 +1342,7 @@ internal partial class CmceEngine {
 	private int Generate_irr_poly(short[] @field) {
 		// Irreducible 2.4.1 - 2. Define β = β0 + β1y + ···+ βt−1yt−1 ∈Fq[y]/F(y).
 		// generating poly
-		short[][] m = global::Sharpen.Arrays.New<short>(SYS_T + 1, SYS_T);
+		short[][] m = global::Org.BouncyCastle.Sharpen.Arrays.New<short>(SYS_T + 1, SYS_T);
 		// filling matrix
 		{
 			m[0][0] = 1;

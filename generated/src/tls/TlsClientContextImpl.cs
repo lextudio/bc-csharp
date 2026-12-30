@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
 
 internal partial class TlsClientContextImpl : AbstractTlsContext, TlsClientContext {

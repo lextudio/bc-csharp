@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class LazyConstructionEnumeration : Enumeration<object> {
 	private Asn1InputStream aIn;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Integers = Org.BouncyCastle.Utilities.Integers;
@@ -474,7 +474,7 @@ public partial class SkeinEngine : IMemoable {
 			if (key.Length < 16) {
 				throw new System.ArgumentException("Skein key must be at least 128 bits.");
 			}
-			InitParams(Sharpen.NetCollections.From(@params.GetParameters(), (Hashtable<object, object>)null));
+			InitParams(Org.BouncyCastle.Sharpen.NetCollections.From(@params.GetParameters(), (Hashtable<object, object>)null));
 		}
 		CreateInitialState();
 		// Initialise message block

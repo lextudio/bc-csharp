@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IEncodableService = Org.BouncyCastle.Crypto.IEncodableService;
 
 /*

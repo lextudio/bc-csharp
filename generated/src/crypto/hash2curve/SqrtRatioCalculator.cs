@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Hash2curve;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using SqrtRatio = Org.BouncyCastle.Crypto.Hash2curve.Impl.SqrtRatio;
 

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Frodo;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IKemParameters = Org.BouncyCastle.Pqc.Crypto.IKemParameters;
 using IXof = Org.BouncyCastle.Crypto.IXof;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;

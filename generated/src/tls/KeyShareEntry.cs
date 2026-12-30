@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial class KeyShareEntry {
 	private static bool CheckKeyExchangeLength(int length) {
@@ -52,7 +52,7 @@ public partial class KeyShareEntry {
 	 * @throws IOException
 	 */
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint16(NamedGroup, output_);
 		TlsUtilities.WriteOpaque16(KeyExchange, output_);
 	}
@@ -65,7 +65,7 @@ public partial class KeyShareEntry {
 	 * @throws IOException
 	 */
 	public static KeyShareEntry Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		int namedGroup = TlsUtilities.ReadUint16(input_);
 		byte[] keyExchange = TlsUtilities.ReadOpaque16(input_, 1);
 		return new KeyShareEntry(namedGroup, keyExchange);

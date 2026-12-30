@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Math.Ntru;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using NtruhpsParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruhpsParameterSet;
 
 /*

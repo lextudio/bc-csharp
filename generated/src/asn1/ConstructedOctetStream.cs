@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class ConstructedOctetStream : InputStream {
 	private readonly Asn1StreamParser m_parser;
@@ -23,7 +23,7 @@ internal partial class ConstructedOctetStream : InputStream {
 				return -1;
 			}
 			m_first = false;
-			m_currentStream = Sharpen.InputStream.From(next.GetOctetStream());
+			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.GetOctetStream());
 		}
 		int totalRead = 0;
 		for (; ; ) {
@@ -40,7 +40,7 @@ internal partial class ConstructedOctetStream : InputStream {
 					m_currentStream = null;
 					return totalRead < 1 ? -1 : totalRead;
 				}
-				m_currentStream = Sharpen.InputStream.From(next.GetOctetStream());
+				m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.GetOctetStream());
 			}
 		}
 	}
@@ -55,7 +55,7 @@ internal partial class ConstructedOctetStream : InputStream {
 				return -1;
 			}
 			m_first = false;
-			m_currentStream = Sharpen.InputStream.From(next.GetOctetStream());
+			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.GetOctetStream());
 		}
 		for (; ; ) {
 			int b = m_currentStream.Read();
@@ -67,7 +67,7 @@ internal partial class ConstructedOctetStream : InputStream {
 				m_currentStream = null;
 				return -1;
 			}
-			m_currentStream = Sharpen.InputStream.From(next.GetOctetStream());
+			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.GetOctetStream());
 		}
 	}
 

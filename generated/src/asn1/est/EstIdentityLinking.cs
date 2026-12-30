@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1.Est;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Attribute = Org.BouncyCastle.Asn1.Pkcs.Attribute;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;

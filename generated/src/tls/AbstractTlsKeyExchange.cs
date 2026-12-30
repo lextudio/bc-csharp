@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
 
 /*
@@ -43,7 +43,7 @@ public abstract partial class AbstractTlsKeyExchange : TlsKeyExchange {
 	}
 
 	public virtual void ProcessServerKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		if (!RequiresServerKeyExchange) {
 			throw new TlsFatalAlert(AlertDescription.unexpected_message);
 		}
@@ -60,7 +60,7 @@ public abstract partial class AbstractTlsKeyExchange : TlsKeyExchange {
 	}
 
 	public virtual void ProcessClientKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		// Key exchange implementation MUST support client key exchange
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}

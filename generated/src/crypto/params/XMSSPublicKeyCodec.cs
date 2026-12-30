@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using XmssEngine = Org.BouncyCastle.Crypto.Signers.Xmss.XmssEngine;

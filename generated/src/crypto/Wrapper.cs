@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial interface IWrapper {
 	void Init(bool forWrapping, ICipherParameters param);

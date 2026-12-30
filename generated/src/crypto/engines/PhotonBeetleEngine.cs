@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using PhotonBeetleDigest = Org.BouncyCastle.Crypto.Digests.PhotonBeetleDigest;
 
@@ -12,7 +12,7 @@ using PhotonBeetleDigest = Org.BouncyCastle.Crypto.Digests.PhotonBeetleDigest;
  * </p>
  */
 public partial class PhotonBeetleEngine : AeadBaseEngine {
-	public partial class PhotonBeetleParameters : Sharpen.Enum {
+	public partial class PhotonBeetleParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly PhotonBeetleParameters pb32 = (PhotonBeetleParameters)new PhotonBeetleParameters().Init("pb32", 0);
 
 		public static readonly PhotonBeetleParameters pb128 = (PhotonBeetleParameters)new PhotonBeetleParameters().Init("pb128", 1);
@@ -24,7 +24,7 @@ public partial class PhotonBeetleEngine : AeadBaseEngine {
 		}
 
 		public static PhotonBeetleParameters ValueOf(string name) {
-			return (PhotonBeetleParameters)Sharpen.Enum.ValueOf(typeof(PhotonBeetleParameters), name);
+			return (PhotonBeetleParameters)Org.BouncyCastle.Sharpen.Enum.ValueOf(typeof(PhotonBeetleParameters), name);
 		}
 	}
 

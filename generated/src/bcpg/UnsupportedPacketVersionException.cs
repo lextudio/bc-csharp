@@ -1,8 +1,8 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
-public partial class UnsupportedPacketVersionException : Sharpen.RuntimeException {
+public partial class UnsupportedPacketVersionException : Org.BouncyCastle.Sharpen.RuntimeException {
 	public UnsupportedPacketVersionException(string msg) : base(msg) {
 	}
 }

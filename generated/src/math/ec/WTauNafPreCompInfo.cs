@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Math.EC.Multiplier;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AbstractF2mPoint = Org.BouncyCastle.Math.EC.AbstractF2mPoint;
 
 /*

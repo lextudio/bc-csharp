@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public abstract partial class Asn1Type {
 	internal readonly System.Type javaClass;

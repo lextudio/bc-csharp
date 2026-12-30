@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parsers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DHParameters = Org.BouncyCastle.Crypto.Parameters.DHParameters;

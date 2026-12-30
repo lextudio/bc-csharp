@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Modes.Kgcm;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Interleave = Org.BouncyCastle.Math.Raw.Interleave;
 
 /*

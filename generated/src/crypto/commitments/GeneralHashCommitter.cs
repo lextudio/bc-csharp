@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Commitments;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Commitment = Org.BouncyCastle.Crypto.Commitment;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;

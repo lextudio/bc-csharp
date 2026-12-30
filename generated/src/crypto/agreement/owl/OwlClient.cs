@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement.Owl;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AbstractFpCurve = Org.BouncyCastle.Math.EC.AbstractFpCurve;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;

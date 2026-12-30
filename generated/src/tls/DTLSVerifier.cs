@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
 using TlsMac = Org.BouncyCastle.Tls.Crypto.TlsMac;

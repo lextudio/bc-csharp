@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Utilities.IO;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 /*
  * An output stream which copies anything written into it to another stream.
@@ -17,8 +17,8 @@ public partial class TeeOutputStream : OutputStream {
 	 * @param output2 a secondary stream that anything written to output1 is also written to.
 	 */
 	public TeeOutputStream(System.IO.Stream output1, System.IO.Stream output2) {
-		OutputStream output1_ = Sharpen.OutputStream.From(output1);
-		OutputStream output2_ = Sharpen.OutputStream.From(output2);
+		OutputStream output1_ = Org.BouncyCastle.Sharpen.OutputStream.From(output1);
+		OutputStream output2_ = Org.BouncyCastle.Sharpen.OutputStream.From(output2);
 		this.output1 = output1_;
 		this.output2 = output2_;
 	}

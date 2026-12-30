@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
 using KeyFlags = Org.BouncyCastle.Bcpg.Sig.KeyFlags;
 using KeyIdentifier = Org.BouncyCastle.Bcpg.KeyIdentifier;

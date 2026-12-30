@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
@@ -94,7 +94,7 @@ public partial class TlsSrpKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessServerKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		DigestInputBuffer digestBuffer = null;
 		InputStream teeIn = input_;
 		if (m_keyExchange != KeyExchangeAlgorithm.SRP) {
@@ -124,7 +124,7 @@ public partial class TlsSrpKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void GenerateClientKeyExchange(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		byte[] identity = m_srpIdentity.GetSrpIdentity();
 		byte[] password = m_srpIdentity.GetSrpPassword();
 		BigInteger A = m_srpClient.GenerateClientCredentials(m_srpSalt, identity, password);
@@ -133,7 +133,7 @@ public partial class TlsSrpKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessClientKeyExchange(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		/*
 		 * RFC 5054 2.5.4: The server MUST abort the handshake with an "illegal_parameter" alert if
 		 * A % N = 0.

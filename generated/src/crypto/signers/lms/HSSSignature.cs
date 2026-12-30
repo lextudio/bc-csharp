@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 using Objects = Org.BouncyCastle.Utilities.Objects;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Uov;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 public partial class UovPrivateKeyParameters : UovKeyParameters {

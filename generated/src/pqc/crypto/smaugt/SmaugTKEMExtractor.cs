@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Pqc.Crypto.Smaugt;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecretExtractor;
 
 public partial class SmaugTkemExtractor : IEncapsulatedSecretExtractor {

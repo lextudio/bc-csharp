@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Bcpg;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
 /*
@@ -117,7 +117,7 @@ public partial class ArmoredOutputStream : OutputStream {
 	 * @param out the OutputStream to wrap.
 	 */
 	public ArmoredOutputStream(System.IO.Stream @out) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		this.@out = out_;
 		if (nl == null) {
 			nl = "\r\n";
@@ -132,9 +132,9 @@ public partial class ArmoredOutputStream : OutputStream {
 	 * @param headers additional headers that add to or override the {@link #resetHeaders() default
 	 *                headers}.
 	 */
-	public ArmoredOutputStream(System.IO.Stream @out, System.Collections.Generic.IDictionary<System.String,System.String> headers) : this(Sharpen.OutputStream.From(@out)) {
-		OutputStream out_ = Sharpen.OutputStream.From(@out);
-		Hashtable<string, string> headers_ = Sharpen.NetCollections.From(headers, (Hashtable<string, string>)null);
+	public ArmoredOutputStream(System.IO.Stream @out, System.Collections.Generic.IDictionary<System.String,System.String> headers) : this(Org.BouncyCastle.Sharpen.OutputStream.From(@out)) {
+		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
+		Hashtable<string, string> headers_ = Org.BouncyCastle.Sharpen.NetCollections.From(headers, (Hashtable<string, string>)null);
 		Enumeration<string> e = headers_.Keys();
 		while (e.HasMoreElements()) {
 			string key = e.NextElement();
@@ -458,7 +458,7 @@ public partial class ArmoredOutputStream : OutputStream {
 		}
 
 		public virtual ArmoredOutputStream Build(System.IO.Stream outputStream) {
-			OutputStream outputStream_ = Sharpen.OutputStream.From(outputStream);
+			OutputStream outputStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outputStream);
 			return new ArmoredOutputStream(outputStream_, this);
 		}
 

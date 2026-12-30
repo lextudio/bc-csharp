@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Agreement;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IRawAgreement = Org.BouncyCastle.Crypto.IRawAgreement;
@@ -11,7 +11,7 @@ public sealed partial class X25519Agreement : IRawAgreement {
 	private X25519PrivateKeyParameters privateKey;
 
 	public void Init(ICipherParameters parameters) {
-		this.privateKey = Sharpen.NetTypes.WithoutRandom<X25519PrivateKeyParameters>(parameters);
+		this.privateKey = Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<X25519PrivateKeyParameters>(parameters);
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("X25519", this.privateKey));
 	}
 

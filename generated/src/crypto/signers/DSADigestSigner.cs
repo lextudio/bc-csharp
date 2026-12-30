@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Signers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
@@ -79,7 +79,7 @@ public partial class DsaDigestSigner : ISigner {
 		try {
 			return encoding.Encode(GetOrder(), sig[0], sig[1]);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw Exceptions.IllegalStateException("unable to encode signature", e);
 		}
 	}
@@ -94,7 +94,7 @@ public partial class DsaDigestSigner : ISigner {
 			BigInteger[] sig = encoding.Decode(GetOrder(), signature);
 			return dsa.VerifySignature(hash, sig[0], sig[1]);
 		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			return false;
 		}
 	}

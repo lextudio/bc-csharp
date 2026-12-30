@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
@@ -70,8 +70,8 @@ public partial class TlsExtensionsUtilities {
 	public static readonly int? EXT_trusted_ca_keys = Integers.ValueOf(ExtensionType.trusted_ca_keys);
 
 	public static System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> EnsureExtensionsInitialised(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		return Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions_ == null ? new Hashtable<object, object>() : extensions_);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions_ == null ? new Hashtable<object, object>() : extensions_);
 	}
 
 	/*
@@ -95,59 +95,59 @@ public partial class TlsExtensionsUtilities {
 	 * @param protocolNameList a {@link Vector} of {@link ProtocolName}
 	 */
 	public static void AddAlpnExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ProtocolName> protocolNameList) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		Vector<object> protocolNameList_ = Sharpen.NetCollections.From(protocolNameList, (Vector<object>)null);
-		extensions_.Put(EXT_application_layer_protocol_negotiation, CreateAlpnExtensionClient(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(protocolNameList_)));
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Vector<object> protocolNameList_ = Org.BouncyCastle.Sharpen.NetCollections.From(protocolNameList, (Vector<object>)null);
+		extensions_.Put(EXT_application_layer_protocol_negotiation, CreateAlpnExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(protocolNameList_)));
 	}
 
 	public static void AddAlpnExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, ProtocolName protocolName) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_application_layer_protocol_negotiation, CreateAlpnExtensionServer(protocolName));
 	}
 
 	public static void AddCertificateAuthoritiesExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.X509Name> authorities) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		Vector<object> authorities_ = Sharpen.NetCollections.From(authorities, (Vector<object>)null);
-		extensions_.Put(EXT_certificate_authorities, CreateCertificateAuthoritiesExtension(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(authorities_)));
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Vector<object> authorities_ = Org.BouncyCastle.Sharpen.NetCollections.From(authorities, (Vector<object>)null);
+		extensions_.Put(EXT_certificate_authorities, CreateCertificateAuthoritiesExtension(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(authorities_)));
 	}
 
 	public static void AddClientCertificateTypeExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short[] certificateTypes) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_client_certificate_type, CreateCertificateTypeExtensionClient(certificateTypes));
 	}
 
 	public static void AddClientCertificateTypeExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short certificateType) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_client_certificate_type, CreateCertificateTypeExtensionServer(certificateType));
 	}
 
 	public static void AddClientCertificateUrlExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_client_certificate_url, CreateClientCertificateUrlExtension());
 	}
 
 	public static void AddCompressCertificateExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, int[] algorithms) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_compress_certificate, CreateCompressCertificateExtension(algorithms));
 	}
 
 	public static void AddConnectionIDExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, byte[] connectionID) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_connection_id, CreateConnectionIDExtension(connectionID));
 	}
 
 	public static void AddCookieExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, byte[] cookie) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_cookie, CreateCookieExtension(cookie));
 	}
 
 	public static void AddEarlyDataIndication(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_early_data, CreateEarlyDataIndication());
 	}
 
 	public static void AddEarlyDataMaxSize(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, long maxSize) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_early_data, CreateEarlyDataMaxSize(maxSize));
 	}
 
@@ -156,160 +156,160 @@ public partial class TlsExtensionsUtilities {
 	}
 
 	public static void AddEncryptThenMacExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_encrypt_then_mac, CreateEncryptThenMacExtension());
 	}
 
 	public static void AddExtendedMasterSecretExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_extended_master_secret, CreateExtendedMasterSecretExtension());
 	}
 
 	public static void AddHeartbeatExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, HeartbeatExtension heartbeatExtension) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_heartbeat, CreateHeartbeatExtension(heartbeatExtension));
 	}
 
 	public static void AddKeyShareClientHello(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.KeyShareEntry> clientShares) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		Vector<object> clientShares_ = Sharpen.NetCollections.From(clientShares, (Vector<object>)null);
-		extensions_.Put(EXT_key_share, CreateKeyShareClientHello(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.KeyShareEntry>(clientShares_)));
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Vector<object> clientShares_ = Org.BouncyCastle.Sharpen.NetCollections.From(clientShares, (Vector<object>)null);
+		extensions_.Put(EXT_key_share, CreateKeyShareClientHello(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.KeyShareEntry>(clientShares_)));
 	}
 
 	public static void AddKeyShareHelloRetryRequest(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, int namedGroup) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_key_share, CreateKeyShareHelloRetryRequest(namedGroup));
 	}
 
 	public static void AddKeyShareServerHello(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, KeyShareEntry serverShare) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_key_share, CreateKeyShareServerHello(serverShare));
 	}
 
 	public static void AddMaxFragmentLengthExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short maxFragmentLength) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_max_fragment_length, CreateMaxFragmentLengthExtension(maxFragmentLength));
 	}
 
 	public static void AddOidFiltersExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IDictionary<global::Org.BouncyCastle.Asn1.DerObjectIdentifier,System.Byte[]> filters) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		Hashtable<object, object> filters_ = Sharpen.NetCollections.From(filters, (Hashtable<object, object>)null);
-		extensions_.Put(EXT_oid_filters, CreateOidFiltersExtension(Sharpen.NetCollections.ToDictionary<global::Org.BouncyCastle.Asn1.DerObjectIdentifier,System.Byte[]>(filters_)));
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> filters_ = Org.BouncyCastle.Sharpen.NetCollections.From(filters, (Hashtable<object, object>)null);
+		extensions_.Put(EXT_oid_filters, CreateOidFiltersExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<global::Org.BouncyCastle.Asn1.DerObjectIdentifier,System.Byte[]>(filters_)));
 	}
 
 	public static void AddPaddingExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, int dataLength) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_padding, CreatePaddingExtension(dataLength));
 	}
 
 	public static void AddPostHandshakeAuthExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_post_handshake_auth, CreatePostHandshakeAuthExtension());
 	}
 
 	public static void AddPreSharedKeyClientHello(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, OfferedPsks offeredPsks) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_pre_shared_key, CreatePreSharedKeyClientHello(offeredPsks));
 	}
 
 	public static void AddPreSharedKeyServerHello(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, int selectedIdentity) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_pre_shared_key, CreatePreSharedKeyServerHello(selectedIdentity));
 	}
 
 	public static void AddPskKeyExchangeModesExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short[] modes) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_psk_key_exchange_modes, CreatePskKeyExchangeModesExtension(modes));
 	}
 
 	public static void AddRecordSizeLimitExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, int recordSizeLimit) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_record_size_limit, CreateRecordSizeLimitExtension(recordSizeLimit));
 	}
 
 	public static void AddServerCertificateTypeExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short[] certificateTypes) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_server_certificate_type, CreateCertificateTypeExtensionClient(certificateTypes));
 	}
 
 	public static void AddServerCertificateTypeExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short certificateType) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_server_certificate_type, CreateCertificateTypeExtensionServer(certificateType));
 	}
 
 	public static void AddServerNameExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ServerName> serverNameList) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		Vector<object> serverNameList_ = Sharpen.NetCollections.From(serverNameList, (Vector<object>)null);
-		extensions_.Put(EXT_server_name, CreateServerNameExtensionClient(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(serverNameList_)));
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Vector<object> serverNameList_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverNameList, (Vector<object>)null);
+		extensions_.Put(EXT_server_name, CreateServerNameExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(serverNameList_)));
 	}
 
 	public static void AddServerNameExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_server_name, CreateServerNameExtensionServer());
 	}
 
 	public static void AddSignatureAlgorithmsExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithms) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		Vector<object> supportedSignatureAlgorithms_ = Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
-		extensions_.Put(EXT_signature_algorithms, CreateSignatureAlgorithmsExtension(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms_)));
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Vector<object> supportedSignatureAlgorithms_ = Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
+		extensions_.Put(EXT_signature_algorithms, CreateSignatureAlgorithmsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms_)));
 	}
 
 	public static void AddSignatureAlgorithmsCertExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithms) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		Vector<object> supportedSignatureAlgorithms_ = Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
-		extensions_.Put(EXT_signature_algorithms_cert, CreateSignatureAlgorithmsCertExtension(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms_)));
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Vector<object> supportedSignatureAlgorithms_ = Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
+		extensions_.Put(EXT_signature_algorithms_cert, CreateSignatureAlgorithmsCertExtension(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms_)));
 	}
 
 	public static void AddStatusRequestExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, CertificateStatusRequest statusRequest) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_status_request, CreateStatusRequestExtension(statusRequest));
 	}
 
 	public static void AddStatusRequestV2Extension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2> statusRequestV2) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		Vector<object> statusRequestV2_ = Sharpen.NetCollections.From(statusRequestV2, (Vector<object>)null);
-		extensions_.Put(EXT_status_request_v2, CreateStatusRequestV2Extension(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2>(statusRequestV2_)));
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Vector<object> statusRequestV2_ = Org.BouncyCastle.Sharpen.NetCollections.From(statusRequestV2, (Vector<object>)null);
+		extensions_.Put(EXT_status_request_v2, CreateStatusRequestV2Extension(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2>(statusRequestV2_)));
 	}
 
 	public static void AddSupportedGroupsExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IList<System.Int32> namedGroups) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		Vector<object> namedGroups_ = Sharpen.NetCollections.From(namedGroups, (Vector<object>)null);
-		extensions_.Put(EXT_supported_groups, CreateSupportedGroupsExtension(Sharpen.NetCollections.ToList<System.Int32>(namedGroups_)));
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Vector<object> namedGroups_ = Org.BouncyCastle.Sharpen.NetCollections.From(namedGroups, (Vector<object>)null);
+		extensions_.Put(EXT_supported_groups, CreateSupportedGroupsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Int32>(namedGroups_)));
 	}
 
 	public static void AddSupportedGroupsExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, int[] namedGroups) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_supported_groups, CreateSupportedGroupsExtension(namedGroups));
 	}
 
 	public static void AddSupportedPointFormatsExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short[] ecPointFormats) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_ec_point_formats, CreateSupportedPointFormatsExtension(ecPointFormats));
 	}
 
 	public static void AddSupportedVersionsExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, ProtocolVersion[] versions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_supported_versions, CreateSupportedVersionsExtensionClient(versions));
 	}
 
 	public static void AddSupportedVersionsExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, ProtocolVersion selectedVersion) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_supported_versions, CreateSupportedVersionsExtensionServer(selectedVersion));
 	}
 
 	public static void AddTruncatedHmacExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_truncated_hmac, CreateTruncatedHmacExtension());
 	}
 
 	public static void AddTrustedCAKeysExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.TrustedAuthority> trustedAuthoritiesList) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		Vector<object> trustedAuthoritiesList_ = Sharpen.NetCollections.From(trustedAuthoritiesList, (Vector<object>)null);
-		extensions_.Put(EXT_trusted_ca_keys, CreateTrustedCAKeysExtensionClient(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.TrustedAuthority>(trustedAuthoritiesList_)));
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Vector<object> trustedAuthoritiesList_ = Org.BouncyCastle.Sharpen.NetCollections.From(trustedAuthoritiesList, (Vector<object>)null);
+		extensions_.Put(EXT_trusted_ca_keys, CreateTrustedCAKeysExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.TrustedAuthority>(trustedAuthoritiesList_)));
 	}
 
 	public static void AddTrustedCAKeysExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		extensions_.Put(EXT_trusted_ca_keys, CreateTrustedCAKeysExtensionServer());
 	}
 
@@ -317,31 +317,31 @@ public partial class TlsExtensionsUtilities {
 	 * @return a {@link Vector} of {@link ProtocolName}
 	 */
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ProtocolName> GetAlpnExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_application_layer_protocol_negotiation);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(extensionData == null ? null : Sharpen.NetCollections.From(ReadAlpnExtensionClient(extensionData), (Vector<object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(extensionData == null ? null : Org.BouncyCastle.Sharpen.NetCollections.From(ReadAlpnExtensionClient(extensionData), (Vector<object>)null));
 	}
 
 	public static ProtocolName GetAlpnExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_application_layer_protocol_negotiation);
 		return extensionData == null ? null : ReadAlpnExtensionServer(extensionData);
 	}
 
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.X509Name> GetCertificateAuthoritiesExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_certificate_authorities);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(extensionData == null ? null : Sharpen.NetCollections.From(ReadCertificateAuthoritiesExtension(extensionData), (Vector<object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(extensionData == null ? null : Org.BouncyCastle.Sharpen.NetCollections.From(ReadCertificateAuthoritiesExtension(extensionData), (Vector<object>)null));
 	}
 
 	public static short[] GetClientCertificateTypeExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_client_certificate_type);
 		return extensionData == null ? null : ReadCertificateTypeExtensionClient(extensionData);
 	}
 
 	public static short GetClientCertificateTypeExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_client_certificate_type);
 		return extensionData == null ? (short)unchecked((short)(-1)) : ReadCertificateTypeExtensionServer(extensionData);
 	}
@@ -350,109 +350,109 @@ public partial class TlsExtensionsUtilities {
 	 * @deprecated Use version without defaultValue instead
 	 */
 	public static short GetClientCertificateTypeExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short defaultValue) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_client_certificate_type);
 		return extensionData == null ? defaultValue : ReadCertificateTypeExtensionServer(extensionData);
 	}
 
 	public static int[] GetCompressCertificateExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_compress_certificate);
 		return extensionData == null ? null : ReadCompressCertificateExtension(extensionData);
 	}
 
 	public static byte[] GetConnectionIDExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_connection_id);
 		return extensionData == null ? null : ReadConnectionIDExtension(extensionData);
 	}
 
 	public static byte[] GetCookieExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_cookie);
 		return extensionData == null ? null : ReadCookieExtension(extensionData);
 	}
 
 	public static long GetEarlyDataMaxSize(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_early_data);
 		return extensionData == null ? -1L : ReadEarlyDataMaxSize(extensionData);
 	}
 
 	public static HeartbeatExtension GetHeartbeatExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_heartbeat);
 		return extensionData == null ? null : ReadHeartbeatExtension(extensionData);
 	}
 
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.KeyShareEntry> GetKeyShareClientHello(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_key_share);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.KeyShareEntry>(extensionData == null ? null : Sharpen.NetCollections.From(ReadKeyShareClientHello(extensionData), (Vector<object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.KeyShareEntry>(extensionData == null ? null : Org.BouncyCastle.Sharpen.NetCollections.From(ReadKeyShareClientHello(extensionData), (Vector<object>)null));
 	}
 
 	public static int GetKeyShareHelloRetryRequest(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_key_share);
 		return extensionData == null ? -1 : ReadKeyShareHelloRetryRequest(extensionData);
 	}
 
 	public static KeyShareEntry GetKeyShareServerHello(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_key_share);
 		return extensionData == null ? null : ReadKeyShareServerHello(extensionData);
 	}
 
 	public static short GetMaxFragmentLengthExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_max_fragment_length);
 		return extensionData == null ? (short)unchecked((short)(-1)) : ReadMaxFragmentLengthExtension(extensionData);
 	}
 
 	public static System.Collections.Generic.IDictionary<global::Org.BouncyCastle.Asn1.DerObjectIdentifier,System.Byte[]> GetOidFiltersExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_oid_filters);
-		return Sharpen.NetCollections.ToDictionary<global::Org.BouncyCastle.Asn1.DerObjectIdentifier,System.Byte[]>(extensionData == null ? null : Sharpen.NetCollections.From(ReadOidFiltersExtension(extensionData), (Hashtable<object, object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<global::Org.BouncyCastle.Asn1.DerObjectIdentifier,System.Byte[]>(extensionData == null ? null : Org.BouncyCastle.Sharpen.NetCollections.From(ReadOidFiltersExtension(extensionData), (Hashtable<object, object>)null));
 	}
 
 	public static int GetPaddingExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_padding);
 		return extensionData == null ? -1 : ReadPaddingExtension(extensionData);
 	}
 
 	public static OfferedPsks GetPreSharedKeyClientHello(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_pre_shared_key);
 		return extensionData == null ? null : ReadPreSharedKeyClientHello(extensionData);
 	}
 
 	public static int GetPreSharedKeyServerHello(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_pre_shared_key);
 		return extensionData == null ? -1 : ReadPreSharedKeyServerHello(extensionData);
 	}
 
 	public static short[] GetPskKeyExchangeModesExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_psk_key_exchange_modes);
 		return extensionData == null ? null : ReadPskKeyExchangeModesExtension(extensionData);
 	}
 
 	public static int GetRecordSizeLimitExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_record_size_limit);
 		return extensionData == null ? -1 : ReadRecordSizeLimitExtension(extensionData);
 	}
 
 	public static short[] GetServerCertificateTypeExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_server_certificate_type);
 		return extensionData == null ? null : ReadCertificateTypeExtensionClient(extensionData);
 	}
 
 	public static short GetServerCertificateTypeExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_server_certificate_type);
 		return extensionData == null ? (short)unchecked((short)(-1)) : ReadCertificateTypeExtensionServer(extensionData);
 	}
@@ -461,115 +461,115 @@ public partial class TlsExtensionsUtilities {
 	 * @deprecated Use version without defaultValue instead
 	 */
 	public static short GetServerCertificateTypeExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short defaultValue) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_server_certificate_type);
 		return extensionData == null ? defaultValue : ReadCertificateTypeExtensionServer(extensionData);
 	}
 
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ServerName> GetServerNameExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_server_name);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(extensionData == null ? null : Sharpen.NetCollections.From(ReadServerNameExtensionClient(extensionData), (Vector<object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(extensionData == null ? null : Org.BouncyCastle.Sharpen.NetCollections.From(ReadServerNameExtensionClient(extensionData), (Vector<object>)null));
 	}
 
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> GetSignatureAlgorithmsExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_signature_algorithms);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(extensionData == null ? null : Sharpen.NetCollections.From(ReadSignatureAlgorithmsExtension(extensionData), (Vector<object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(extensionData == null ? null : Org.BouncyCastle.Sharpen.NetCollections.From(ReadSignatureAlgorithmsExtension(extensionData), (Vector<object>)null));
 	}
 
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> GetSignatureAlgorithmsCertExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_signature_algorithms_cert);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(extensionData == null ? null : Sharpen.NetCollections.From(ReadSignatureAlgorithmsCertExtension(extensionData), (Vector<object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(extensionData == null ? null : Org.BouncyCastle.Sharpen.NetCollections.From(ReadSignatureAlgorithmsCertExtension(extensionData), (Vector<object>)null));
 	}
 
 	public static CertificateStatusRequest GetStatusRequestExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_status_request);
 		return extensionData == null ? null : ReadStatusRequestExtension(extensionData);
 	}
 
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2> GetStatusRequestV2Extension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_status_request_v2);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2>(extensionData == null ? null : Sharpen.NetCollections.From(ReadStatusRequestV2Extension(extensionData), (Vector<object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2>(extensionData == null ? null : Org.BouncyCastle.Sharpen.NetCollections.From(ReadStatusRequestV2Extension(extensionData), (Vector<object>)null));
 	}
 
 	public static int[] GetSupportedGroupsExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_supported_groups);
 		return extensionData == null ? null : ReadSupportedGroupsExtension(extensionData);
 	}
 
 	public static short[] GetSupportedPointFormatsExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_ec_point_formats);
 		return extensionData == null ? null : ReadSupportedPointFormatsExtension(extensionData);
 	}
 
 	public static ProtocolVersion[] GetSupportedVersionsExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_supported_versions);
 		return extensionData == null ? null : ReadSupportedVersionsExtensionClient(extensionData);
 	}
 
 	public static ProtocolVersion GetSupportedVersionsExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_supported_versions);
 		return extensionData == null ? null : ReadSupportedVersionsExtensionServer(extensionData);
 	}
 
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.TrustedAuthority> GetTrustedCAKeysExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_trusted_ca_keys);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.TrustedAuthority>(extensionData == null ? null : Sharpen.NetCollections.From(ReadTrustedCAKeysExtensionClient(extensionData), (Vector<object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.TrustedAuthority>(extensionData == null ? null : Org.BouncyCastle.Sharpen.NetCollections.From(ReadTrustedCAKeysExtensionClient(extensionData), (Vector<object>)null));
 	}
 
 	public static bool HasClientCertificateUrlExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_client_certificate_url);
 		return extensionData == null ? false : ReadClientCertificateUrlExtension(extensionData);
 	}
 
 	public static bool HasEarlyDataIndication(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_early_data);
 		return extensionData == null ? false : ReadEarlyDataIndication(extensionData);
 	}
 
 	public static bool HasEncryptThenMacExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_encrypt_then_mac);
 		return extensionData == null ? false : ReadEncryptThenMacExtension(extensionData);
 	}
 
 	public static bool HasExtendedMasterSecretExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_extended_master_secret);
 		return extensionData == null ? false : ReadExtendedMasterSecretExtension(extensionData);
 	}
 
 	public static bool HasServerNameExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_server_name);
 		return extensionData == null ? false : ReadServerNameExtensionServer(extensionData);
 	}
 
 	public static bool HasPostHandshakeAuthExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_post_handshake_auth);
 		return extensionData == null ? false : ReadPostHandshakeAuthExtension(extensionData);
 	}
 
 	public static bool HasTruncatedHmacExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_truncated_hmac);
 		return extensionData == null ? false : ReadTruncatedHmacExtension(extensionData);
 	}
 
 	public static bool HasTrustedCAKeysExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
-		Hashtable<object, object> extensions_ = Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
+		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_trusted_ca_keys);
 		return extensionData == null ? false : ReadTrustedCAKeysExtensionServer(extensionData);
 	}
@@ -578,7 +578,7 @@ public partial class TlsExtensionsUtilities {
 	 * @param protocolNameList a {@link Vector} of {@link ProtocolName}
 	 */
 	public static byte[] CreateAlpnExtensionClient(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ProtocolName> protocolNameList) {
-		Vector<object> protocolNameList_ = Sharpen.NetCollections.From(protocolNameList, (Vector<object>)null);
+		Vector<object> protocolNameList_ = Org.BouncyCastle.Sharpen.NetCollections.From(protocolNameList, (Vector<object>)null);
 		if (protocolNameList_ == null || protocolNameList_.Size() < 1) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -595,11 +595,11 @@ public partial class TlsExtensionsUtilities {
 	public static byte[] CreateAlpnExtensionServer(ProtocolName protocolName) {
 		Vector<object> protocol_name_list = new Vector<object>();
 		protocol_name_list.AddElement(protocolName);
-		return CreateAlpnExtensionClient(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(protocol_name_list));
+		return CreateAlpnExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(protocol_name_list));
 	}
 
 	public static byte[] CreateCertificateAuthoritiesExtension(System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.X509Name> authorities) {
-		Vector<object> authorities_ = Sharpen.NetCollections.From(authorities, (Vector<object>)null);
+		Vector<object> authorities_ = Org.BouncyCastle.Sharpen.NetCollections.From(authorities, (Vector<object>)null);
 		if (null == authorities_ || authorities_.IsEmpty()) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -680,7 +680,7 @@ public partial class TlsExtensionsUtilities {
 	}
 
 	public static byte[] CreateKeyShareClientHello(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.KeyShareEntry> clientShares) {
-		Vector<object> clientShares_ = Sharpen.NetCollections.From(clientShares, (Vector<object>)null);
+		Vector<object> clientShares_ = Org.BouncyCastle.Sharpen.NetCollections.From(clientShares, (Vector<object>)null);
 		if (clientShares_ == null || clientShares_.IsEmpty()) {
 			return TlsUtilities.EncodeUint16(0);
 		}
@@ -712,7 +712,7 @@ public partial class TlsExtensionsUtilities {
 	}
 
 	public static byte[] CreateOidFiltersExtension(System.Collections.Generic.IDictionary<global::Org.BouncyCastle.Asn1.DerObjectIdentifier,System.Byte[]> filters) {
-		Hashtable<object, object> filters_ = Sharpen.NetCollections.From(filters, (Hashtable<object, object>)null);
+		Hashtable<object, object> filters_ = Org.BouncyCastle.Sharpen.NetCollections.From(filters, (Hashtable<object, object>)null);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
 		// Placeholder for length
 		TlsUtilities.WriteUint16(0, buf);
@@ -769,12 +769,12 @@ public partial class TlsExtensionsUtilities {
 	}
 
 	public static byte[] CreateServerNameExtensionClient(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ServerName> serverNameList) {
-		Vector<object> serverNameList_ = Sharpen.NetCollections.From(serverNameList, (Vector<object>)null);
+		Vector<object> serverNameList_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverNameList, (Vector<object>)null);
 		if (serverNameList_ == null) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
-		(new ServerNameList(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(serverNameList_))).Encode(buf);
+		(new ServerNameList(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(serverNameList_))).Encode(buf);
 		return buf.ToByteArray();
 	}
 
@@ -783,15 +783,15 @@ public partial class TlsExtensionsUtilities {
 	}
 
 	public static byte[] CreateSignatureAlgorithmsExtension(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithms) {
-		Vector<object> supportedSignatureAlgorithms_ = Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
+		Vector<object> supportedSignatureAlgorithms_ = Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
-		TlsUtilities.EncodeSupportedSignatureAlgorithms(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms_), buf);
+		TlsUtilities.EncodeSupportedSignatureAlgorithms(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms_), buf);
 		return buf.ToByteArray();
 	}
 
 	public static byte[] CreateSignatureAlgorithmsCertExtension(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithms) {
-		Vector<object> supportedSignatureAlgorithms_ = Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
-		return CreateSignatureAlgorithmsExtension(Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms_));
+		Vector<object> supportedSignatureAlgorithms_ = Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
+		return CreateSignatureAlgorithmsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms_));
 	}
 
 	public static byte[] CreateStatusRequestExtension(CertificateStatusRequest statusRequest) {
@@ -827,7 +827,7 @@ public partial class TlsExtensionsUtilities {
 	}
 
 	public static byte[] CreateStatusRequestV2Extension(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2> statusRequestV2) {
-		Vector<object> statusRequestV2_ = Sharpen.NetCollections.From(statusRequestV2, (Vector<object>)null);
+		Vector<object> statusRequestV2_ = Org.BouncyCastle.Sharpen.NetCollections.From(statusRequestV2, (Vector<object>)null);
 		if (statusRequestV2_ == null || statusRequestV2_.IsEmpty()) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -842,7 +842,7 @@ public partial class TlsExtensionsUtilities {
 	}
 
 	public static byte[] CreateSupportedGroupsExtension(System.Collections.Generic.IList<System.Int32> namedGroups) {
-		Vector<object> namedGroups_ = Sharpen.NetCollections.From(namedGroups, (Vector<object>)null);
+		Vector<object> namedGroups_ = Org.BouncyCastle.Sharpen.NetCollections.From(namedGroups, (Vector<object>)null);
 		if (namedGroups_ == null || namedGroups_.IsEmpty()) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -895,7 +895,7 @@ public partial class TlsExtensionsUtilities {
 	}
 
 	public static byte[] CreateTrustedCAKeysExtensionClient(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.TrustedAuthority> trustedAuthoritiesList) {
-		Vector<object> trustedAuthoritiesList_ = Sharpen.NetCollections.From(trustedAuthoritiesList, (Vector<object>)null);
+		Vector<object> trustedAuthoritiesList_ = Org.BouncyCastle.Sharpen.NetCollections.From(trustedAuthoritiesList, (Vector<object>)null);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
 		// Placeholder for length
 		TlsUtilities.WriteUint16(0, buf);
@@ -939,11 +939,11 @@ public partial class TlsExtensionsUtilities {
 			ProtocolName protocolName = ProtocolName.Parse(buf);
 			protocol_name_list.AddElement(protocolName);
 		}
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(protocol_name_list);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ProtocolName>(protocol_name_list);
 	}
 
 	public static ProtocolName ReadAlpnExtensionServer(byte[] extensionData) {
-		Vector<object> protocol_name_list = Sharpen.NetCollections.From(ReadAlpnExtensionClient(extensionData), (Vector<object>)null);
+		Vector<object> protocol_name_list = Org.BouncyCastle.Sharpen.NetCollections.From(ReadAlpnExtensionClient(extensionData), (Vector<object>)null);
 		if (protocol_name_list.Size() != 1) {
 			throw new TlsFatalAlert(AlertDescription.decode_error);
 		}
@@ -970,7 +970,7 @@ public partial class TlsExtensionsUtilities {
 			TlsUtilities.RequireDerEncoding(ca, derEncoding);
 			authorities.AddElement(ca);
 		}
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(authorities);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(authorities);
 	}
 
 	public static short[] ReadCertificateTypeExtensionClient(byte[] extensionData) {
@@ -1051,7 +1051,7 @@ public partial class TlsExtensionsUtilities {
 			KeyShareEntry clientShare = KeyShareEntry.Parse(buf);
 			clientShares.AddElement(clientShare);
 		}
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.KeyShareEntry>(clientShares);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.KeyShareEntry>(clientShares);
 	}
 
 	public static int ReadKeyShareHelloRetryRequest(byte[] extensionData) {
@@ -1096,7 +1096,7 @@ public partial class TlsExtensionsUtilities {
 			byte[] certificateExtensionValues = TlsUtilities.ReadOpaque16(buf);
 			filters.Put(certificateExtensionOID, certificateExtensionValues);
 		}
-		return Sharpen.NetCollections.ToDictionary<global::Org.BouncyCastle.Asn1.DerObjectIdentifier,System.Byte[]>(filters);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<global::Org.BouncyCastle.Asn1.DerObjectIdentifier,System.Byte[]>(filters);
 	}
 
 	public static int ReadPaddingExtension(byte[] extensionData) {
@@ -1154,7 +1154,7 @@ public partial class TlsExtensionsUtilities {
 		ByteArrayInputStream buf = new ByteArrayInputStream(extensionData);
 		ServerNameList serverNameList = ServerNameList.Parse(buf);
 		TlsProtocol.AssertEmpty(buf);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(serverNameList.GetServerNameList());
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.ServerName>(serverNameList.GetServerNameList());
 	}
 
 	public static bool ReadServerNameExtensionServer(byte[] extensionData) {
@@ -1166,13 +1166,13 @@ public partial class TlsExtensionsUtilities {
 			throw new System.ArgumentException("'extensionData' cannot be null");
 		}
 		ByteArrayInputStream buf = new ByteArrayInputStream(extensionData);
-		Vector<object> supported_signature_algorithms = Sharpen.NetCollections.From(TlsUtilities.ParseSupportedSignatureAlgorithms(buf), (Vector<object>)null);
+		Vector<object> supported_signature_algorithms = Org.BouncyCastle.Sharpen.NetCollections.From(TlsUtilities.ParseSupportedSignatureAlgorithms(buf), (Vector<object>)null);
 		TlsProtocol.AssertEmpty(buf);
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supported_signature_algorithms);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supported_signature_algorithms);
 	}
 
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> ReadSignatureAlgorithmsCertExtension(byte[] extensionData) {
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(Sharpen.NetCollections.From(ReadSignatureAlgorithmsExtension(extensionData), (Vector<object>)null));
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(Org.BouncyCastle.Sharpen.NetCollections.From(ReadSignatureAlgorithmsExtension(extensionData), (Vector<object>)null));
 	}
 
 	public static CertificateStatusRequest ReadStatusRequestExtension(byte[] extensionData) {
@@ -1223,7 +1223,7 @@ public partial class TlsExtensionsUtilities {
 			CertificateStatusRequestItemV2 entry = CertificateStatusRequestItemV2.Parse(buf);
 			statusRequestV2.Add(entry);
 		}
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2>(statusRequestV2);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.CertificateStatusRequestItemV2>(statusRequestV2);
 	}
 
 	public static int[] ReadSupportedGroupsExtension(byte[] extensionData) {
@@ -1302,7 +1302,7 @@ public partial class TlsExtensionsUtilities {
 			TrustedAuthority entry = TrustedAuthority.Parse(buf);
 			trusted_authorities_list.AddElement(entry);
 		}
-		return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.TrustedAuthority>(trusted_authorities_list);
+		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.TrustedAuthority>(trusted_authorities_list);
 	}
 
 	public static bool ReadTrustedCAKeysExtensionServer(byte[] extensionData) {

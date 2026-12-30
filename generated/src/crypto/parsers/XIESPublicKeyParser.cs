@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Parsers;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using IKeyParser = Org.BouncyCastle.Crypto.IKeyParser;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 public partial interface IBerTags {
 	// 0x00: Reserved for use by the encoding rules

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
 using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
@@ -48,8 +48,8 @@ public partial class OfferedPsks {
 
 	protected readonly int bindersSize;
 
-	public OfferedPsks(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.PskIdentity> identities) : this(Sharpen.NetCollections.From(identities, (Vector<object>)null), null, -1) {
-		Vector<object> identities_ = Sharpen.NetCollections.From(identities, (Vector<object>)null);
+	public OfferedPsks(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.PskIdentity> identities) : this(Org.BouncyCastle.Sharpen.NetCollections.From(identities, (Vector<object>)null), null, -1) {
+		Vector<object> identities_ = Org.BouncyCastle.Sharpen.NetCollections.From(identities, (Vector<object>)null);
 	}
 
 	private OfferedPsks(Vector<object> identities, Vector<object> binders, int bindersSize) {
@@ -69,7 +69,7 @@ public partial class OfferedPsks {
 
 	public virtual System.Collections.Generic.IList<System.Byte[]> Binders {
 		get {
-			return Sharpen.NetCollections.ToList<System.Byte[]>(binders);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Byte[]>(binders);
 		}
 	}
 
@@ -81,7 +81,7 @@ public partial class OfferedPsks {
 
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.PskIdentity> Identities {
 		get {
-			return Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.PskIdentity>(identities);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.PskIdentity>(identities);
 		}
 	}
 
@@ -95,7 +95,7 @@ public partial class OfferedPsks {
 	}
 
 	public virtual void Encode(System.IO.Stream output) {
-		OutputStream output_ = Sharpen.OutputStream.From(output);
+		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		// identities
 		{
 			int lengthOfIdentitiesList = 0;
@@ -169,7 +169,7 @@ public partial class OfferedPsks {
 	}
 
 	public static OfferedPsks Parse(System.IO.Stream input) {
-		InputStream input_ = Sharpen.InputStream.From(input);
+		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		Vector<object> identities = new Vector<object>();
 		{
 			int totalLengthIdentities = TlsUtilities.ReadUint16(input_);

@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Crypto.Utilities;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Cast5CbcParameters = Org.BouncyCastle.Internal.Asn1.Misc.Cast5CbcParameters;
 using CcmParameters = Org.BouncyCastle.Internal.Asn1.Cms.CcmParameters;

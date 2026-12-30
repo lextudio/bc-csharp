@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Tls;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 using CryptoHashAlgorithm = Org.BouncyCastle.Tls.Crypto.CryptoHashAlgorithm;
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
 
@@ -64,13 +64,13 @@ public partial class SignatureScheme {
 	public const int mldsa87 = 0x0906;
 
 	/* @deprecated Use 'mldsa44' instead. */
-	public const int DRAFT_mldsa44 = mldsa44;
+	public static readonly int DRAFT_mldsa44 = mldsa44;
 
 	/* @deprecated Use 'mldsa65' instead. */
-	public const int DRAFT_mldsa65 = mldsa65;
+	public static readonly int DRAFT_mldsa65 = mldsa65;
 
 	/* @deprecated Use 'mldsa87' instead. */
-	public const int DRAFT_mldsa87 = mldsa87;
+	public static readonly int DRAFT_mldsa87 = mldsa87;
 
 	/*
 	 * draft-reddy-tls-slhdsa-01

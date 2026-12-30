@@ -1,6 +1,6 @@
 namespace Org.BouncyCastle.Asn1;
 
-using Sharpen;
+using Org.BouncyCastle.Sharpen;
 
 internal partial class DerFactory {
 	internal static readonly DerSequence EMPTY_SEQUENCE = new DerSequence();
