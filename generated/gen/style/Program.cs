@@ -185,7 +185,8 @@ sealed class Planner(CSharpCompilation compilation) {
 			if (type.GetMembers(name).Any(m => !except.Contains(m.OriginalDefinition))) return false;
 		}
 		if (of.Any(t => t.Name == name)) return false;
-		foreach (var type in family) (claimed.TryGetValue(type, out var taken) ? taken : claimed[type] = new()).Add(name);
+		// Only the declaring types get the name: a sibling may have the same, a base or derived one is in its family.
+		foreach (var type in of.Select(t => t.OriginalDefinition)) (claimed.TryGetValue(type, out var taken) ? taken : claimed[type] = new()).Add(name);
 		return true;
 	}
 

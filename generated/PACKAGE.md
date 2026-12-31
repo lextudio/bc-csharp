@@ -11,7 +11,7 @@ This is a preview, and nobody has audited it.
 ## Use it
 
 ```xml
-<PackageReference Include="LeXtudio.BouncyCastle.Cryptography" Version="2.8.0-preview.2" />
+<PackageReference Include="LeXtudio.BouncyCastle.Cryptography" Version="2.8.0-preview.3" />
 ```
 
 It does not stand in for `BouncyCastle.Cryptography`. A library compiled against that one, SSH.NET among others, does not run with this one, although

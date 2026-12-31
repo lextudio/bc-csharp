@@ -23,7 +23,7 @@
   <PropertyGroup>
     <PackageId>LeXtudio.BouncyCastle.Cryptography</PackageId>
     <!-- The first two numbers are those of the C# library whose interface this one has, version.json in the folder above -->
-    <Version>2.8.0-preview.2</Version>
+    <Version>2.8.0-preview.3</Version>
     <Title>Bouncy Castle for .NET, generated from the Java library</Title>
     <Description>An unofficial build of BouncyCastle.Cryptography for .NET 11 by LeXtudio Inc. Most of its code is converted from bc-java by a program, with the interface of the C# library. Not made or supported by the Legion of the Bouncy Castle.</Description>
     <Authors>LeXtudio Inc.</Authors>
