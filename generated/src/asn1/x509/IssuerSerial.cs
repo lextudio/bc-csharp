@@ -75,16 +75,16 @@ public partial class IssuerSerial : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  IssuerSerial  ::=  SEQUENCE {
-	 *       issuer         GeneralNames,
-	 *       serial         CertificateSerialNumber,
-	 *       issuerUID      UniqueIdentifier OPTIONAL
-	 *  }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  IssuerSerial  ::=  SEQUENCE {
+	///       issuer         GeneralNames,
+	///       serial         CertificateSerialNumber,
+	///       issuerUID      UniqueIdentifier OPTIONAL
+	///  }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(issuer);

@@ -30,7 +30,7 @@ namespace Org.BouncyCastle.Crmf
 
             try
             {
-                m_keyContent = new CmsProcessableByteArray(CrmfObjectIdentifiers.id_ct_encKeyWithID, encKeyWithID.GetEncoded());
+                m_keyContent = new CmsProcessableByteArray(ICrmfObjectIdentifiers.id_ct_encKeyWithID, encKeyWithID.GetEncoded());
             }
             catch (IOException e)
             {
@@ -43,7 +43,7 @@ namespace Org.BouncyCastle.Crmf
         /// <summary>Add a recipient generator to this control.</summary>
         /// <param name="recipientGen">A recipient generator created for a specific recipient.</param>
         /// <returns>This builder object.</returns>
-        public PkiArchiveControlBuilder AddRecipientGenerator(RecipientInfoGenerator recipientGen)
+        public PkiArchiveControlBuilder AddRecipientGenerator(IRecipientInfoGenerator recipientGen)
         {
             m_envGen.AddRecipientInfoGenerator(recipientGen);
             return this;

@@ -3,17 +3,12 @@ namespace Org.BouncyCastle.Crypto.Prng;
 using Org.BouncyCastle.Sharpen;
 using IEntropySource = Org.BouncyCastle.Crypto.IEntropySource;
 
-/*
- * Utility methods for making use of EntropySources.
- */
+/// <summary>Utility methods for making use of EntropySources.</summary>
 public partial class EntropyUtilities {
-	/*
-	 * Generate numBytes worth of entropy from the passed in entropy source.
-	 *
-	 * @param entropySource the entropy source to request the data from.
-	 * @param numBytes the number of bytes of entropy requested.
-	 * @return a byte array populated with the random data.
-	 */
+	/// <summary>Generate numBytes worth of entropy from the passed in entropy source.</summary>
+	/// <param name="entropySource">the entropy source to request the data from.</param>
+	/// <param name="numBytes">the number of bytes of entropy requested.</param>
+	/// <returns>a byte array populated with the random data.</returns>
 	public static byte[] GenerateSeed(IEntropySource entropySource, int numBytes) {
 		byte[] bytes = new byte[numBytes];
 		if (numBytes * 8 <= entropySource.EntropySize) {

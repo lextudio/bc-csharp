@@ -3,27 +3,23 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 using Org.BouncyCastle.Sharpen;
 using KeyIdentifier = Org.BouncyCastle.Bcpg.KeyIdentifier;
 
-/*
- * Interface for providing OpenPGP keys or certificates.
- *
- * @param <M> either {@link OpenPGPCertificate} or {@link OpenPGPKey}
- */
+/// <summary>Interface for providing OpenPGP keys or certificates.</summary>
+/// <typeparam name="M">either <see cref="OpenPgpCertificate"/> or <see cref="OpenPgpKey"/></typeparam>
 public partial interface IOpenPgpKeyMaterialProvider<M> where M : OpenPgpCertificate {
-	/*
-	 * Provide the requested {@link OpenPGPCertificate} or {@link OpenPGPKey} containing the component key identified
-	 * by the passed in {@link KeyIdentifier}.
-	 *
-	 * @param componentKeyIdentifier identifier of a component key (primary key or subkey)
-	 * @return the OpenPGP certificate or key containing the identified component key
-	 */
+	/// <summary>
+	/// Provide the requested <see cref="OpenPgpCertificate"/> or <see cref="OpenPgpKey"/> containing the component key identified
+	/// by the passed in <see cref="KeyIdentifier"/>.
+	/// </summary>
+	/// <param name="componentKeyIdentifier">identifier of a component key (primary key or subkey)</param>
+	/// <returns>the OpenPGP certificate or key containing the identified component key</returns>
 	M Provide(KeyIdentifier componentKeyIdentifier);
 }
 
 public static partial class IOpenPgpKeyMaterialProvider {
-	/*
-	 * Interface for requesting {@link OpenPGPCertificate OpenPGPCertificates} by providing a {@link KeyIdentifier}.
-	 * The {@link KeyIdentifier} can either be that of the certificates primary key, or of a subkey.
-	 */
+	/// <summary>
+	/// Interface for requesting <see cref="OpenPgpCertificate">OpenPGPCertificates</see> by providing a <see cref="KeyIdentifier"/>.
+	/// The <see cref="KeyIdentifier"/> can either be that of the certificates primary key, or of a subkey.
+	/// </summary>
 	public partial interface IOpenPgpCertificateProvider : IOpenPgpKeyMaterialProvider<OpenPgpCertificate> {
 	}
 
@@ -33,10 +29,10 @@ public static partial class IOpenPgpKeyMaterialProvider {
 		}
 	}
 
-	/*
-	 * Interface for requesting {@link OpenPGPKey OpenPGPKeys} by providing a {@link KeyIdentifier}.
-	 * The {@link KeyIdentifier} can either be that of the keys primary key, or of a subkey.
-	 */
+	/// <summary>
+	/// Interface for requesting <see cref="OpenPgpKey">OpenPGPKeys</see> by providing a <see cref="KeyIdentifier"/>.
+	/// The <see cref="KeyIdentifier"/> can either be that of the keys primary key, or of a subkey.
+	/// </summary>
 	public partial interface IOpenPgpKeyProvider : IOpenPgpKeyMaterialProvider<OpenPgpKey> {
 	}
 

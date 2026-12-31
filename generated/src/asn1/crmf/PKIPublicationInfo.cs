@@ -9,18 +9,18 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * PKIPublicationInfo ::= SEQUENCE {
- *                  action     INTEGER {
- *                                 dontPublish (0),
- *                                 pleasePublish (1) },
- *                  pubInfos  SEQUENCE SIZE (1..MAX) OF SinglePubInfo OPTIONAL }
- * -- pubInfos MUST NOT be present if action is "dontPublish"
- * -- (if action is "pleasePublish" and pubInfos is omitted,
- * -- "dontCare" is assumed)
- * </pre>
- */
+/// <summary>
+/// <code>
+/// PKIPublicationInfo ::= SEQUENCE {
+///                  action     INTEGER {
+///                                 dontPublish (0),
+///                                 pleasePublish (1) },
+///                  pubInfos  SEQUENCE SIZE (1..MAX) OF SinglePubInfo OPTIONAL }
+/// -- pubInfos MUST NOT be present if action is "dontPublish"
+/// -- (if action is "pleasePublish" and pubInfos is omitted,
+/// -- "dontCare" is assumed)
+/// </code>
+/// </summary>
 public partial class PkiPublicationInfo : Asn1Encodable {
 	public static readonly DerInteger DontPublish = DerInteger.Zero;
 
@@ -47,19 +47,13 @@ public partial class PkiPublicationInfo : Asn1Encodable {
 		this.action = action;
 	}
 
-	/*
-	 * Constructor with a single pubInfo, assumes pleasePublish as the action.
-	 *
-	 * @param pubInfo the pubInfo to be published (can be null if don't care is required).
-	 */
+	/// <summary>Constructor with a single pubInfo, assumes pleasePublish as the action.</summary>
+	/// <param name="pubInfo">the pubInfo to be published (can be null if don't care is required).</param>
 	public PkiPublicationInfo(SinglePubInfo pubInfo) : this(pubInfo != null ? new SinglePubInfo[] { pubInfo } : (SinglePubInfo[])(null)) {
 	}
 
-	/*
-	 * Constructor with multiple pubInfo, assumes pleasePublish as the action.
-	 *
-	 * @param pubInfos the pubInfos to be published (can be null if don't care is required).
-	 */
+	/// <summary>Constructor with multiple pubInfo, assumes pleasePublish as the action.</summary>
+	/// <param name="pubInfos">the pubInfos to be published (can be null if don't care is required).</param>
 	public PkiPublicationInfo(SinglePubInfo[] pubInfos) {
 		this.action = PleasePublish;
 		if (pubInfos != null) {
@@ -70,11 +64,11 @@ public partial class PkiPublicationInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * RFC 4211 sec. 6.3: pubInfos MUST NOT be present if action is dontPublish, and the field is
-	 * SEQUENCE SIZE (1..MAX), so a present one carries at least one SinglePubInfo. "Don't care" is
-	 * an absent pubInfos with the pleasePublish action, not an empty or contradictory one.
-	 */
+	/// <summary>
+	/// RFC 4211 sec. 6.3: pubInfos MUST NOT be present if action is dontPublish, and the field is
+	/// SEQUENCE SIZE (1..MAX), so a present one carries at least one SinglePubInfo. "Don't care" is
+	/// an absent pubInfos with the pleasePublish action, not an empty or contradictory one.
+	/// </summary>
 	private static Asn1Sequence CheckPubInfos(DerInteger action, Asn1Sequence pubInfos) {
 		if (DontPublish.Equals(action)) {
 			throw new System.ArgumentException("pubInfos must be absent if action is dontPublish");
@@ -101,22 +95,21 @@ public partial class PkiPublicationInfo : Asn1Encodable {
 		}
 	}
 
-	public virtual SinglePubInfo[] GetPubInfos() {
-		if (pubInfos == null) {
-			return null;
+	public virtual SinglePubInfo[] PubInfos {
+		get {
+			if (pubInfos == null) {
+				return null;
+			}
+			SinglePubInfo[] results = new SinglePubInfo[pubInfos.Count];
+			for (int i = 0; i != results.Length; i++) {
+				results[i] = SinglePubInfo.GetInstance(pubInfos.GetObjectAt(i));
+			}
+			return results;
 		}
-		SinglePubInfo[] results = new SinglePubInfo[pubInfos.Count];
-		for (int i = 0; i != results.Length; i++) {
-			results[i] = SinglePubInfo.GetInstance(pubInfos.GetObjectAt(i));
-		}
-		return results;
 	}
 
-	/*
-	 * Return the primitive representation of PKIPublicationInfo.
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>Return the primitive representation of PKIPublicationInfo.</summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(action);

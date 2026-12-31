@@ -10,19 +10,21 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * HC-128 is a software-efficient stream cipher created by Hongjun Wu. It
- * generates keystream from a 128-bit secret key and a 128-bit initialization
- * vector.
- * <p>
- * https://www.ecrypt.eu.org/stream/p3ciphers/hc/hc128_p3.pdf
- * </p><p>
- * It is a third phase candidate in the eStream contest, and is patent-free.
- * No attacks are known as of today (April 2007). See
- *
- * https://www.ecrypt.eu.org/stream/hcp3.html
- * </p>
- */
+/// <summary>
+/// HC-128 is a software-efficient stream cipher created by Hongjun Wu. It
+/// generates keystream from a 128-bit secret key and a 128-bit initialization
+/// vector.
+/// </summary>
+/// <remarks>
+/// <para>
+/// https://www.ecrypt.eu.org/stream/p3ciphers/hc/hc128_p3.pdf
+/// </para><para>
+/// It is a third phase candidate in the eStream contest, and is patent-free.
+/// No attacks are known as of today (April 2007). See
+///
+/// https://www.ecrypt.eu.org/stream/hcp3.html
+/// </para>
+/// </remarks>
 public partial class HC128Engine : IStreamCipher {
 	private int[] p = new int[512];
 
@@ -133,26 +135,27 @@ public partial class HC128Engine : IStreamCipher {
 		}
 	}
 
-	/*
-	 * Initialise a HC-128 cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption. Irrelevant, as
-	 *                      encryption and decryption are the same.
-	 * @param params        the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 *                                  inappropriate (ie. the key is not 128 bit long).
-	 */
+	/// <summary>Initialise a HC-128 cipher.</summary>
+	/// <param name="forEncryption">
+	/// whether or not we are for encryption. Irrelevant, as
+	///                      encryption and decryption are the same.
+	/// </param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	///                                  inappropriate (ie. the key is not 128 bit long).
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		ICipherParameters keyParam;
 		if (@params is ParametersWithIV) {
-			iv = ((ParametersWithIV)@params).GetIV();
+			iv = ((ParametersWithIV)@params).IV;
 			keyParam = ((ParametersWithIV)@params).Parameters;
 		}
 		else {
 			throw new System.ArgumentException("no IV passed");
 		}
 		if (keyParam is KeyParameter) {
-			key = ((KeyParameter)keyParam).GetKey();
+			key = ((KeyParameter)keyParam).Key;
 			Init();
 			CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(this.AlgorithmName, 128, @params, Utils.GetPurpose(forEncryption)));
 		}

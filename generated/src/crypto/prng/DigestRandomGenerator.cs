@@ -4,13 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 
-/*
- * Random generation based on the digest with counter. Calling addSeedMaterial will
- * always increase the entropy of the hash.
- * <p>
- * Internal access to the digest is synchronized so a single one of these can be shared.
- * </p>
- */
+/// <summary>
+/// Random generation based on the digest with counter. Calling addSeedMaterial will
+/// always increase the entropy of the hash.
+/// </summary>
+/// <remarks>Internal access to the digest is synchronized so a single one of these can be shared.</remarks>
 public partial class DigestRandomGenerator : IRandomGenerator {
 	private static long CYCLE_COUNT = 10;
 

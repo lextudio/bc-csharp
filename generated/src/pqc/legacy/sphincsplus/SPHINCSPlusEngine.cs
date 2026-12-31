@@ -16,10 +16,7 @@ using Sha512Digest = Org.BouncyCastle.Crypto.Digests.Sha512Digest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
 internal abstract partial class SphincsPlusEngine {
-	/*
-	 * @deprecated
-	 * obsolete to be removed
-	 */
+	/// <remarks>Deprecated. obsolete to be removed</remarks>
 	internal readonly bool robust;
 
 	internal readonly int N;

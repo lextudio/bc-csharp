@@ -4,13 +4,9 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 
-/*
- * XMSS Public Key.
- */
+/// <summary>XMSS Public Key.</summary>
 public sealed partial class XmssPublicKeyParameters : XmssKeyParameters, IEncodable {
-	/*
-	 * XMSS parameters object.
-	 */
+	/// <summary>XMSS parameters object.</summary>
 	private readonly XmssParameters @params;
 
 	private readonly int oid;
@@ -19,13 +15,13 @@ public sealed partial class XmssPublicKeyParameters : XmssKeyParameters, IEncoda
 
 	private readonly byte[] publicSeed;
 
-	private XmssPublicKeyParameters(XmssPublicKeyParameters.Builder builder) : base(false, builder.@params.GetTreeDigest()) {
+	private XmssPublicKeyParameters(XmssPublicKeyParameters.Builder builder) : base(false, builder.@params.TreeDigest) {
 		@params = builder.@params;
 		// through the codec, which is where the encoding is: which of the two ways this builder
 		// was given its fields decides where the parameter set identifier comes from and whether
 		// the root and the seed are checked at n or read out at it, and that is the same rule for
 		// both families - it was written out once per family here.
-		XmssPublicKeyCodec fields = XmssPublicKeyCodec.Resolve(builder.publicKey, @params.GetTreeDigestSize(), @params.GetParameterSetOID(), builder.root, builder.publicSeed);
+		XmssPublicKeyCodec fields = XmssPublicKeyCodec.Resolve(builder.publicKey, @params.TreeDigestSize, @params.ParameterSetOID, builder.root, builder.publicSeed);
 		oid = fields.GetOid();
 		root = fields.GetRoot();
 		publicSeed = fields.GetPublicSeed();
@@ -73,9 +69,7 @@ public sealed partial class XmssPublicKeyParameters : XmssKeyParameters, IEncoda
 		}
 	}
 
-	/*
-	 * @deprecated use getEncoded() - this method will become private.
-	 */
+	/// <remarks>Deprecated. use getEncoded() - this method will become private.</remarks>
 	public byte[] ToByteArray() {
 		return XmssPublicKeyCodec.Encode(oid, root, publicSeed);
 	}

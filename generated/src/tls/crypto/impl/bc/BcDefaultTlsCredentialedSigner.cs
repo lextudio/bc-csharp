@@ -12,13 +12,13 @@ using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;
 using SlhDsaPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaPrivateKeyParameters;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
-using TlsSigner = Org.BouncyCastle.Tls.Crypto.TlsSigner;
+using ITlsSigner = Org.BouncyCastle.Tls.Crypto.ITlsSigner;
 
-/*
- * Credentialed class for generating signatures based on the use of primitives from the BC light-weight API.
- */
+/// <summary>
+/// Credentialed class for generating signatures based on the use of primitives from the BC light-weight API.
+/// </summary>
 public partial class BcDefaultTlsCredentialedSigner : DefaultTlsCredentialedSigner {
-	private static TlsSigner MakeSigner(BcTlsCrypto crypto, AsymmetricKeyParameter privateKey, global::Org.BouncyCastle.Tls.Certificate certificate, global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm signatureAndHashAlgorithm) {
+	private static ITlsSigner MakeSigner(BcTlsCrypto crypto, AsymmetricKeyParameter privateKey, global::Org.BouncyCastle.Tls.Certificate certificate, global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm signatureAndHashAlgorithm) {
 		if (privateKey is RsaKeyParameters) {
 			RsaKeyParameters privKeyRSA = (RsaKeyParameters)privateKey;
 			if (signatureAndHashAlgorithm != null) {
@@ -54,7 +54,7 @@ public partial class BcDefaultTlsCredentialedSigner : DefaultTlsCredentialedSign
 		}
 		else if (privateKey is MLDsaPrivateKeyParameters) {
 			if (signatureAndHashAlgorithm != null) {
-				TlsSigner signer = BcTlsMLDsaSigner.Create(crypto, (MLDsaPrivateKeyParameters)privateKey, SignatureScheme.From(signatureAndHashAlgorithm));
+				ITlsSigner signer = BcTlsMLDsaSigner.Create(crypto, (MLDsaPrivateKeyParameters)privateKey, SignatureScheme.From(signatureAndHashAlgorithm));
 				if (signer != null) {
 					return signer;
 				}
@@ -63,7 +63,7 @@ public partial class BcDefaultTlsCredentialedSigner : DefaultTlsCredentialedSign
 		}
 		else if (privateKey is SlhDsaPrivateKeyParameters) {
 			if (signatureAndHashAlgorithm != null) {
-				TlsSigner signer = BcTlsSlhDsaSigner.Create(crypto, (SlhDsaPrivateKeyParameters)privateKey, SignatureScheme.From(signatureAndHashAlgorithm));
+				ITlsSigner signer = BcTlsSlhDsaSigner.Create(crypto, (SlhDsaPrivateKeyParameters)privateKey, SignatureScheme.From(signatureAndHashAlgorithm));
 				if (signer != null) {
 					return signer;
 				}

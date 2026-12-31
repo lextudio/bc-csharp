@@ -5,45 +5,36 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * WOTS+.
- */
+/// <summary>WOTS+.</summary>
 internal sealed partial class WotsPlus {
-	/*
-	 * The length RFC 8391 sec. 4.1.2 fixes PRF's second argument at - the 32 bytes of an
-	 * {@link XMSSAddress} encoding, and the width {@link #expandSecretKeySeed} writes an index
-	 * in, or copies an address in after SEED, depending on how the key derives its chains' keys.
-	 */
+	/// <summary>
+	/// The length RFC 8391 sec. 4.1.2 fixes PRF's second argument at - the 32 bytes of an
+	/// <see cref="XmssAddress"/> encoding, and the width <c>expandSecretKeySeed</c> writes an index
+	/// in, or copies an address in after SEED, depending on how the key derives its chains' keys.
+	/// </summary>
 	private const int PRF_INDEX_SIZE = 32;
 
-	/*
-	 * WOTS+ parameters.
-	 */
+	/// <summary>WOTS+ parameters.</summary>
 	private readonly WotsPlusParameters @params;
 
-	/*
-	 * Randomization functions.
-	 */
+	/// <summary>Randomization functions.</summary>
 	private readonly KeyedHashFunctions khf;
 
-	/*
-	 * The secret the one-time key's chains are derived from: the key's own seed PRF(SK_SEED, ADRS)
-	 * for a key of BC 1.87 and earlier, SK_SEED itself for an SP 800-208 one - see
-	 * {@link #importSecretKey}.
-	 */
+	/// <summary>
+	/// The secret the one-time key's chains are derived from: the key's own seed PRF(SK_SEED, ADRS)
+	/// for a key of BC 1.87 and earlier, SK_SEED itself for an SP 800-208 one - see
+	/// <c>importSecretKey</c>.
+	/// </summary>
 	private readonly byte[] secretKeySeed;
 
-	/*
-	 * WOTS+ public seed.
-	 */
+	/// <summary>WOTS+ public seed.</summary>
 	private readonly byte[] publicSeed;
 
-	/*
-	 * Constructs a new WOTS+ one-time signature system based on the given WOTS+
-	 * parameters.
-	 *
-	 * @param params Parameters for WOTSPlus object.
-	 */
+	/// <summary>
+	/// Constructs a new WOTS+ one-time signature system based on the given WOTS+
+	/// parameters.
+	/// </summary>
+	/// <param name="params">Parameters for WOTSPlus object.</param>
 	internal WotsPlus(WotsPlusParameters @params) {
 		this.@params = @params;
 		int n = @params.GetTreeDigestSize();
@@ -52,12 +43,9 @@ internal sealed partial class WotsPlus {
 		publicSeed = new byte[n];
 	}
 
-	/*
-	 * Import keys to WOTS+ instance.
-	 *
-	 * @param secretKeySeed Secret key seed.
-	 * @param publicSeed    Public seed.
-	 */
+	/// <summary>Import keys to WOTS+ instance.</summary>
+	/// <param name="secretKeySeed">Secret key seed.</param>
+	/// <param name="publicSeed">Public seed.</param>
 	internal void ImportKeys(byte[] secretKeySeed, byte[] publicSeed) {
 		int n = @params.GetTreeDigestSize();
 		// through the shared check rather than a copy of its message: a20b761bc3 put the one
@@ -79,28 +67,29 @@ internal sealed partial class WotsPlus {
 		JavaSystem.Arraycopy(publicSeed, 0, this.publicSeed, 0, this.publicSeed.Length);
 	}
 
-	/*
-	 * Zeroize the WOTS+ secret key imported last. The array cleared is this instance's own - the
-	 * constructor allocates it and {@link #importKeys} copies into it - so this reaches no
-	 * caller-owned data whatever the caller does with the seed it passed. Called when the private
-	 * key whose traversal state owns this instance is destroyed; the instance is not usable
-	 * afterwards without a fresh import.
-	 */
+	/// <summary>
+	/// Zeroize the WOTS+ secret key imported last. The array cleared is this instance's own - the
+	/// constructor allocates it and <c>importKeys</c> copies into it - so this reaches no
+	/// caller-owned data whatever the caller does with the seed it passed. Called when the private
+	/// key whose traversal state owns this instance is destroyed; the instance is not usable
+	/// afterwards without a fresh import.
+	/// </summary>
 	internal void ClearSecretKeySeed() {
 		Arrays.Clear(secretKeySeed);
 	}
 
-	/*
-	 * Creates a signature for the n-byte messageDigest.
-	 *
-	 * @param messageDigest  Digest to sign.
-	 * @param address        the 32-byte encoding of the OTS hash address this one-time key is at.
-	 *                       The caller owns it and has set the OTS address word, which is what
-	 *                       names the key; the loop below writes the chain address word of it and
-	 *                       {@link #chain} the two after that.
-	 * @return the len n-byte blocks of the signature, a fresh array of fresh blocks that the
-	 *         caller takes over.
-	 */
+	/// <summary>Creates a signature for the n-byte messageDigest.</summary>
+	/// <param name="messageDigest">Digest to sign.</param>
+	/// <param name="address">
+	/// the 32-byte encoding of the OTS hash address this one-time key is at.
+	///                       The caller owns it and has set the OTS address word, which is what
+	///                       names the key; the loop below writes the chain address word of it and
+	///                       <c>chain</c> the two after that.
+	/// </param>
+	/// <returns>
+	/// the len n-byte blocks of the signature, a fresh array of fresh blocks that the
+	///         caller takes over.
+	/// </returns>
 	internal byte[][] Sign(byte[] messageDigest, byte[] address) {
 		List<int?> baseWMessage = BaseWMessageWithChecksum(messageDigest);
 		/* create signature */
@@ -124,16 +113,17 @@ internal sealed partial class WotsPlus {
 		return signature;
 	}
 
-	/*
-	 * Calculates a public key based on digest and signature.
-	 *
-	 * @param messageDigest  The digest that was signed.
-	 * @param signature      the len n-byte blocks of the signature on that digest, which this
-	 *                       method reads and never writes.
-	 * @param address        the 32-byte encoding of the OTS hash address the signing key was at;
-	 *                       written as in {@link #sign}.
-	 * @return WOTS+ public key derived from digest and signature.
-	 */
+	/// <summary>Calculates a public key based on digest and signature.</summary>
+	/// <param name="messageDigest">The digest that was signed.</param>
+	/// <param name="signature">
+	/// the len n-byte blocks of the signature on that digest, which this
+	///                       method reads and never writes.
+	/// </param>
+	/// <param name="address">
+	/// the 32-byte encoding of the OTS hash address the signing key was at;
+	///                       written as in <c>sign</c>.
+	/// </param>
+	/// <returns>WOTS+ public key derived from digest and signature.</returns>
 	internal WotsPlusPublicKeyParameters GetPublicKeyFromSignature(byte[] messageDigest, byte[][] signature, byte[] address) {
 		List<int?> baseWMessage = BaseWMessageWithChecksum(messageDigest);
 		//
@@ -161,23 +151,30 @@ internal sealed partial class WotsPlus {
 		return new WotsPlusPublicKeyParameters(publicKey);
 	}
 
-	/*
-	 * Computes an iteration of F on an n-byte input using outputs of PRF.
-	 *
-	 * @param startHash      Starting point. Read and never written, and never handed back, so the
-	 *                       caller may reuse one buffer for it across the chains of a key.
-	 * @param startIndex     Start index.
-	 * @param steps          Steps to take.
-	 * @param address        the 32-byte encoding of this chain's OTS hash address. The caller owns
-	 *                       it and has set the chain address word; this method writes the hash
-	 *                       address and key-and-mask words of it as it steps.
-	 * @param key            an n-byte working buffer the caller owns. Written and read within a
-	 *                       step, meaningless between calls.
-	 * @param tmpMasked      a second n-byte working buffer on the same terms. It must be neither
-	 *                       {@code key} nor {@code startHash}.
-	 * @return a freshly allocated n-byte array holding the value obtained by iterating F for steps
-	 * times on input startHash, using the outputs of PRF.
-	 */
+	/// <summary>Computes an iteration of F on an n-byte input using outputs of PRF.</summary>
+	/// <param name="startHash">
+	/// Starting point. Read and never written, and never handed back, so the
+	///                       caller may reuse one buffer for it across the chains of a key.
+	/// </param>
+	/// <param name="startIndex">Start index.</param>
+	/// <param name="steps">Steps to take.</param>
+	/// <param name="address">
+	/// the 32-byte encoding of this chain's OTS hash address. The caller owns
+	///                       it and has set the chain address word; this method writes the hash
+	///                       address and key-and-mask words of it as it steps.
+	/// </param>
+	/// <param name="key">
+	/// an n-byte working buffer the caller owns. Written and read within a
+	///                       step, meaningless between calls.
+	/// </param>
+	/// <param name="tmpMasked">
+	/// a second n-byte working buffer on the same terms. It must be neither
+	///                       <c>key</c> nor <c>startHash</c>.
+	/// </param>
+	/// <returns>
+	/// a freshly allocated n-byte array holding the value obtained by iterating F for steps
+	/// times on input startHash, using the outputs of PRF.
+	/// </returns>
 	private byte[] Chain(byte[] startHash, int startIndex, int steps, byte[] address, byte[] key, byte[] tmpMasked) {
 		int n = @params.GetTreeDigestSize();
 		if (startHash.Length != n) {
@@ -244,12 +241,12 @@ internal sealed partial class WotsPlus {
 		return @out;
 	}
 
-	/*
-	 * The len = len1 + len2 base-w digits WOTS+ signs: the digest's own len1 digits followed by
-	 * the len2 digits of their checksum (RFC 8391 sec. 3.1.1 algorithm 1, steps 1-3). Signing and
-	 * public-key recovery both need exactly this sequence - one to sign it, the other to verify
-	 * against it - so it is derived once here rather than in each caller.
-	 */
+	/// <summary>
+	/// The len = len1 + len2 base-w digits WOTS+ signs: the digest's own len1 digits followed by
+	/// the len2 digits of their checksum (RFC 8391 sec. 3.1.1 algorithm 1, steps 1-3). Signing and
+	/// public-key recovery both need exactly this sequence - one to sign it, the other to verify
+	/// against it - so it is derived once here rather than in each caller.
+	/// </summary>
 	private List<int?> BaseWMessageWithChecksum(byte[] messageDigest) {
 		List<int?> baseWMessage = ConvertToBaseW(messageDigest, WotsPlusParameters.WINTERNITZ_PARAMETER, @params.GetLen1());
 		/* create checksum */
@@ -265,14 +262,11 @@ internal sealed partial class WotsPlus {
 		return baseWMessage;
 	}
 
-	/*
-	 * Obtain base w values from Input.
-	 *
-	 * @param messageDigest Input data.
-	 * @param w             Base.
-	 * @param outLength     Length of output.
-	 * @return outLength-length list of base w integers.
-	 */
+	/// <summary>Obtain base w values from Input.</summary>
+	/// <param name="messageDigest">Input data.</param>
+	/// <param name="w">Base.</param>
+	/// <param name="outLength">Length of output.</param>
+	/// <returns>outLength-length list of base w integers.</returns>
 	private List<int?> ConvertToBaseW(byte[] messageDigest, int w, int outLength) {
 		if (w != 4 && w != 16) {
 			throw new System.ArgumentException("w needs to be 4 or 16");
@@ -293,35 +287,40 @@ internal sealed partial class WotsPlus {
 		return res;
 	}
 
-	/*
-	 * Import the one-time key at an OTS hash address of the XMSS key whose secret seed is
-	 * {@code secretSeed}, along with the public seed - the key {@link #sign} and
-	 * {@link #getPublicKey} then work with.
-	 * <p>
-	 * How a one-time key's len secret values are derived is the one thing about a key that its
-	 * public key and signatures do not show, and keys of BC 1.87 and earlier do it differently from
-	 * SP 800-208, so this goes by {@link WOTSPlusParameters#hasLegacyKeyDerivation()}:
-	 * </p>
-	 * <ul>
-	 * <li>BC 1.87 and earlier: the key is reduced to a seed of its own, PRF(SK_SEED, ADRS) with ADRS's
-	 * chain address, hash address and key-and-mask zero, and the secret value of chain i is
-	 * PRF(that seed, toByte(i, 32)). This instance holds the key's seed.</li>
-	 * <li>SP 800-208 sec. 6.2 (Algorithm 10'): the secret value of chain i is
-	 * PRFkeygen(SK_SEED, SEED || ADRS), ADRS with its chain address i and its hash address and
-	 * key-and-mask zero - what the XMSS reference implementation computes, for every parameter set.
-	 * There is no per-key seed in between, so this instance holds SK_SEED, and each chain's value is
-	 * derived under the address sign() or getPublicKey() is given: every caller passes the same
-	 * encoding to it as to this.</li>
-	 * </ul>
-	 *
-	 * @param secretSeed the XMSS private key's secret seed, SK_SEED of RFC 8391 sec. 4.1.3 (S_XMSS of
-	 *                   SP 800-208 sec. 6.2).
-	 * @param address    the 32-byte encoding of the OTS hash address this one-time key is at. The
-	 *                   caller owns it and has set the OTS address word; only that, the layer
-	 *                   address and the tree address name the key, and this method clears the
-	 *                   three words below them in place - see below.
-	 * @param publicSeed the XMSS key's public seed, SEED.
-	 */
+	/// <summary>
+	/// Import the one-time key at an OTS hash address of the XMSS key whose secret seed is
+	/// <c>secretSeed</c>, along with the public seed - the key <c>sign</c> and
+	/// <c>getPublicKey</c> then work with.
+	/// </summary>
+	/// <param name="secretSeed">
+	/// the XMSS private key's secret seed, SK_SEED of RFC 8391 sec. 4.1.3 (S_XMSS of
+	///                   SP 800-208 sec. 6.2).
+	/// </param>
+	/// <param name="address">
+	/// the 32-byte encoding of the OTS hash address this one-time key is at. The
+	///                   caller owns it and has set the OTS address word; only that, the layer
+	///                   address and the tree address name the key, and this method clears the
+	///                   three words below them in place - see below.
+	/// </param>
+	/// <param name="publicSeed">the XMSS key's public seed, SEED.</param>
+	/// <remarks>
+	/// <para>
+	/// How a one-time key's len secret values are derived is the one thing about a key that its
+	/// public key and signatures do not show, and keys of BC 1.87 and earlier do it differently from
+	/// SP 800-208, so this goes by <c>WOTSPlusParameters.hasLegacyKeyDerivation()</c>:
+	/// </para>
+	/// <list type="bullet">
+	/// <item><description>BC 1.87 and earlier: the key is reduced to a seed of its own, PRF(SK_SEED, ADRS) with ADRS's
+	/// chain address, hash address and key-and-mask zero, and the secret value of chain i is
+	/// PRF(that seed, toByte(i, 32)). This instance holds the key's seed.</description></item>
+	/// <item><description>SP 800-208 sec. 6.2 (Algorithm 10'): the secret value of chain i is
+	/// PRFkeygen(SK_SEED, SEED || ADRS), ADRS with its chain address i and its hash address and
+	/// key-and-mask zero - what the XMSS reference implementation computes, for every parameter set.
+	/// There is no per-key seed in between, so this instance holds SK_SEED, and each chain's value is
+	/// derived under the address sign() or getPublicKey() is given: every caller passes the same
+	/// encoding to it as to this.</description></item>
+	/// </list>
+	/// </remarks>
 	internal void ImportSecretKey(byte[] secretSeed, byte[] address, byte[] publicSeed) {
 		// The address a key is derived under is the caller's with its chain address, hash address
 		// and key-and-mask cleared, so the zeros go into the caller's encoding where the address
@@ -340,11 +339,11 @@ internal sealed partial class WotsPlus {
 		}
 	}
 
-	/*
-	 * The working buffer {@link #expandSecretKeySeed} derives a chain's secret value from, one per
-	 * sign() or getPublicKey() call: toByte(i, 32) for a key of BC 1.87 and earlier, SEED || ADRS for
-	 * an SP 800-208 one, with SEED written once here since it is the same for every chain.
-	 */
+	/// <summary>
+	/// The working buffer <c>expandSecretKeySeed</c> derives a chain's secret value from, one per
+	/// sign() or getPublicKey() call: toByte(i, 32) for a key of BC 1.87 and earlier, SEED || ADRS for
+	/// an SP 800-208 one, with SEED written once here since it is the same for every chain.
+	/// </summary>
 	private byte[] NewKeyInput() {
 		if (@params.HasLegacyKeyDerivation()) {
 			return new byte[PRF_INDEX_SIZE];
@@ -355,18 +354,21 @@ internal sealed partial class WotsPlus {
 		return keyInput;
 	}
 
-	/*
-	 * Derive the secret value of chain index of the imported one-time key; see
-	 * {@link #importSecretKey} for the two derivations.
-	 *
-	 * @param index    Index.
-	 * @param address  the one-time key's address, its chain address word set to index; read and
-	 *                 never written.
-	 * @param keyInput a buffer from {@link #newKeyInput()}, which this writes the rest of the
-	 *                 derivation's input into. Every chain writes the same bytes of it, so one
-	 *                 buffer serves every index of a key.
-	 * @param out      an n-byte buffer the secret value is written into.
-	 */
+	/// <summary>
+	/// Derive the secret value of chain index of the imported one-time key; see
+	/// <c>importSecretKey</c> for the two derivations.
+	/// </summary>
+	/// <param name="index">Index.</param>
+	/// <param name="address">
+	/// the one-time key's address, its chain address word set to index; read and
+	///                 never written.
+	/// </param>
+	/// <param name="keyInput">
+	/// a buffer from <c>newKeyInput()</c>, which this writes the rest of the
+	///                 derivation's input into. Every chain writes the same bytes of it, so one
+	///                 buffer serves every index of a key.
+	/// </param>
+	/// <param name="out">an n-byte buffer the secret value is written into.</param>
 	private void ExpandSecretKeySeed(int index, byte[] address, byte[] keyInput, byte[] @out) {
 		if (index < 0 || index >= @params.GetLen()) {
 			throw new System.ArgumentException("index out of bounds");
@@ -393,50 +395,42 @@ internal sealed partial class WotsPlus {
 		}
 	}
 
-	/*
-	 * Getter parameters.
-	 *
-	 * @return params.
-	 */
+	/// <summary>Getter parameters.</summary>
+	/// <returns>params.</returns>
 	internal WotsPlusParameters GetParams() {
 		return @params;
 	}
 
-	/*
-	 * Getter keyed hash functions.
-	 *
-	 * @return keyed hash functions.
-	 */
+	/// <summary>Getter keyed hash functions.</summary>
+	/// <returns>keyed hash functions.</returns>
 	internal KeyedHashFunctions GetKhf() {
 		return khf;
 	}
 
-	/*
-	 * This instance's public seed, by reference rather than through a defensive copy.
-	 * <p>
-	 * The convention a clone here would be keeping is that a key or an IV is copied as it crosses
-	 * the library's boundary, and importKeys() above still copies in for exactly that reason. This
-	 * does not cross it: WOTSPlus is package-private, so no code outside
-	 * org.bouncycastle.crypto.signers.xmss can name the type, let alone call this, and the one
-	 * caller in the package - XMSSNodeUtil.randomizeHash - passes what it gets to PRF as a key and
-	 * does nothing else with it. The copy this replaces was made once per interior node of every
-	 * tree walked, 68607 of them in an h=10 key generation.
-	 * </p>
-	 *
-	 * @return public seed.
-	 */
+	/// <summary>This instance's public seed, by reference rather than through a defensive copy.</summary>
+	/// <returns>public seed.</returns>
+	/// <remarks>
+	/// The convention a clone here would be keeping is that a key or an IV is copied as it crosses
+	/// the library's boundary, and importKeys() above still copies in for exactly that reason. This
+	/// does not cross it: WOTSPlus is package-private, so no code outside
+	/// org.bouncycastle.crypto.signers.xmss can name the type, let alone call this, and the one
+	/// caller in the package - XMSSNodeUtil.randomizeHash - passes what it gets to PRF as a key and
+	/// does nothing else with it. The copy this replaces was made once per interior node of every
+	/// tree walked, 68607 of them in an h=10 key generation.
+	/// </remarks>
 	internal byte[] GetPublicSeed() {
 		return publicSeed;
 	}
 
-	/*
-	 * Calculates a new public key based on the state of secretKeySeed,
-	 * publicSeed and the address given.
-	 *
-	 * @param address the 32-byte encoding of the OTS hash address this one-time key is at; written
-	 *                as in {@link #sign}.
-	 * @return WOTS+ public key.
-	 */
+	/// <summary>
+	/// Calculates a new public key based on the state of secretKeySeed,
+	/// publicSeed and the address given.
+	/// </summary>
+	/// <param name="address">
+	/// the 32-byte encoding of the OTS hash address this one-time key is at; written
+	///                as in <c>sign</c>.
+	/// </param>
+	/// <returns>WOTS+ public key.</returns>
 	internal WotsPlusPublicKeyParameters GetPublicKey(byte[] address) {
 		int n = @params.GetTreeDigestSize();
 		byte[][] publicKey = new byte[@params.GetLen()][];

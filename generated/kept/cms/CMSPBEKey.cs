@@ -47,7 +47,7 @@ namespace Org.BouncyCastle.Cms
             char[] password,
             AlgorithmIdentifier keyDerivationAlgorithm)
         {
-            if (!keyDerivationAlgorithm.Algorithm.Equals(PkcsObjectIdentifiers.IdPbkdf2))
+            if (!keyDerivationAlgorithm.Algorithm.Equals(IPkcsObjectIdentifiers.IdPbkdf2))
                 throw new ArgumentException("Unsupported key derivation algorithm: "
                     + keyDerivationAlgorithm.Algorithm);
 
@@ -73,7 +73,7 @@ namespace Org.BouncyCastle.Cms
         /// <exception cref="ArgumentException">The key derivation algorithm is not PBKDF2.</exception>
         public CmsPbeKey(ReadOnlySpan<char> password, AlgorithmIdentifier keyDerivationAlgorithm)
         {
-            if (!keyDerivationAlgorithm.Algorithm.Equals(PkcsObjectIdentifiers.IdPbkdf2))
+            if (!keyDerivationAlgorithm.Algorithm.Equals(IPkcsObjectIdentifiers.IdPbkdf2))
                 throw new ArgumentException("Unsupported key derivation algorithm: "
                     + keyDerivationAlgorithm.Algorithm);
 
@@ -119,10 +119,11 @@ namespace Org.BouncyCastle.Cms
         }
 
         /// <summary>Returns null; raw encoding is not supported.</summary>
-        /// <returns>Always null.</returns>
-        public byte[] GetEncoded()
-        {
-            return null;
+        /// <value>Always null.</value>
+        public byte[] Encoded {
+        	get {
+	            return null;
+	        }
         }
 
         internal abstract KeyParameter GetEncoded(DerObjectIdentifier algorithmOid);

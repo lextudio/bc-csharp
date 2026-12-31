@@ -26,7 +26,7 @@ namespace Org.BouncyCastle.Cmp
         /// <param name="sender">The sender of the message.</param>
         /// <param name="recipient">The recipient of the message.</param>
         public ProtectedPkiMessageBuilder(GeneralName sender, GeneralName recipient)
-            : this(PkiHeader.CMP_2000, sender, recipient)
+            : this(PkiHeader.Cmp2000, sender, recipient)
         {
         }
 

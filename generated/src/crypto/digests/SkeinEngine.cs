@@ -6,56 +6,52 @@ using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
+using SkeinMac = Org.BouncyCastle.Crypto.Macs.SkeinMac;
 using SkeinParameters = Org.BouncyCastle.Crypto.Parameters.SkeinParameters;
 using ThreefishEngine = Org.BouncyCastle.Crypto.Engines.ThreefishEngine;
 
-/*
- * Implementation of the Skein family of parameterised hash functions in 256, 512 and 1024 bit block
- * sizes, based on the {@link ThreefishEngine Threefish} tweakable block cipher.
- * <p>
- * This is the 1.3 version of Skein defined in the Skein hash function submission to the NIST SHA-3
- * competition in October 2010.
- * <p>
- * Skein was designed by Niels Ferguson - Stefan Lucks - Bruce Schneier - Doug Whiting - Mihir
- * Bellare - Tadayoshi Kohno - Jon Callas - Jesse Walker.
- * <p>
- * This implementation is the basis for {@link SkeinDigest} and {@link SkeinMac}, implementing the
- * parameter based configuration system that allows Skein to be adapted to multiple applications. <br>
- * Initialising the engine with {@link SkeinParameters} allows standard and arbitrary parameters to
- * be applied during the Skein hash function.
- * <p>
- * Implemented:
- * <ul>
- * <li>256, 512 and 1024 bit internal states.</li>
- * <li>Full 96 bit input length.</li>
- * <li>Parameters defined in the Skein specification, and arbitrary other pre and post message
- * parameters.</li>
- * <li>Arbitrary output size in 1 byte intervals.</li>
- * </ul>
- * <p>
- * Not implemented:
- * <ul>
- * <li>Sub-byte length input (bit padding).</li>
- * <li>Tree hashing.</li>
- * </ul>
- *
- * @see SkeinParameters
- */
+/// <summary>
+/// Implementation of the Skein family of parameterised hash functions in 256, 512 and 1024 bit block
+/// sizes, based on the <see cref="ThreefishEngine">Threefish</see> tweakable block cipher.
+/// </summary>
+/// <seealso cref="SkeinParameters"/>
+/// <remarks>
+/// <para>
+/// This is the 1.3 version of Skein defined in the Skein hash function submission to the NIST SHA-3
+/// competition in October 2010.
+/// </para><para>
+/// Skein was designed by Niels Ferguson - Stefan Lucks - Bruce Schneier - Doug Whiting - Mihir
+/// Bellare - Tadayoshi Kohno - Jon Callas - Jesse Walker.
+/// </para><para>
+/// This implementation is the basis for <see cref="SkeinDigest"/> and <see cref="SkeinMac"/>, implementing the
+/// parameter based configuration system that allows Skein to be adapted to multiple applications.
+/// Initialising the engine with <see cref="SkeinParameters"/> allows standard and arbitrary parameters to
+/// be applied during the Skein hash function.
+/// </para><para>
+/// Implemented:
+/// </para><list type="bullet">
+/// <item><description>256, 512 and 1024 bit internal states.</description></item>
+/// <item><description>Full 96 bit input length.</description></item>
+/// <item><description>Parameters defined in the Skein specification, and arbitrary other pre and post message
+/// parameters.</description></item>
+/// <item><description>Arbitrary output size in 1 byte intervals.</description></item>
+/// </list>
+/// <para>
+/// Not implemented:
+/// </para><list type="bullet">
+/// <item><description>Sub-byte length input (bit padding).</description></item>
+/// <item><description>Tree hashing.</description></item>
+/// </list>
+/// </remarks>
 public partial class SkeinEngine : IMemoable {
-	/*
-	 * 256 bit block size - Skein 256
-	 */
-	public const int SKEIN_256 = ThreefishEngine.BLOCKSIZE_256;
+	/// <summary>256 bit block size - Skein 256</summary>
+	public const int SKEIN_256 = ThreefishEngine.Blocksize256;
 
-	/*
-	 * 512 bit block size - Skein 512
-	 */
-	public const int SKEIN_512 = ThreefishEngine.BLOCKSIZE_512;
+	/// <summary>512 bit block size - Skein 512</summary>
+	public const int SKEIN_512 = ThreefishEngine.Blocksize512;
 
-	/*
-	 * 1024 bit block size - Skein 1024
-	 */
-	public const int SKEIN_1024 = ThreefishEngine.BLOCKSIZE_1024;
+	/// <summary>1024 bit block size - Skein 1024</summary>
+	public const int SKEIN_1024 = ThreefishEngine.Blocksize1024;
 
 	// Minimal at present, but more complex when tree hashing is implemented
 	internal partial class Configuration {
@@ -104,30 +100,22 @@ public partial class SkeinEngine : IMemoable {
 		}
 	}
 
-	/*
-	 * The parameter type for the Skein key.
-	 */
+	/// <summary>The parameter type for the Skein key.</summary>
 	private const int PARAM_TYPE_KEY = 0;
 
-	/*
-	 * The parameter type for the Skein configuration block.
-	 */
+	/// <summary>The parameter type for the Skein configuration block.</summary>
 	private const int PARAM_TYPE_CONFIG = 4;
 
-	/*
-	 * The parameter type for the message.
-	 */
+	/// <summary>The parameter type for the message.</summary>
 	private const int PARAM_TYPE_MESSAGE = 48;
 
-	/*
-	 * The parameter type for the output transformation.
-	 */
+	/// <summary>The parameter type for the output transformation.</summary>
 	private const int PARAM_TYPE_OUTPUT = 63;
 
-	/*
-	 * Precalculated UBI(CFG) states for common state/output combinations without key or other
-	 * pre-message params.
-	 */
+	/// <summary>
+	/// Precalculated UBI(CFG) states for common state/output combinations without key or other
+	/// pre-message params.
+	/// </summary>
 	private static readonly Hashtable<object, object> INITIAL_STATES;
 
 	private static void InitialState(int blockSize, int outputSize, long[] state) {
@@ -139,29 +127,19 @@ public partial class SkeinEngine : IMemoable {
 	}
 
 	internal partial class UbiTweak {
-		/*
-		 * Point at which position might overflow long, so switch to add with carry logic
-		 */
+		/// <summary>Point at which position might overflow long, so switch to add with carry logic</summary>
 		internal const long LOW_RANGE = Long.MAX_VALUE - Integer.MAX_VALUE;
 
-		/*
-		 * Bit 127 = final
-		 */
+		/// <summary>Bit 127 = final</summary>
 		internal const long T1_FINAL = 1L << 63;
 
-		/*
-		 * Bit 126 = first
-		 */
+		/// <summary>Bit 126 = first</summary>
 		internal const long T1_FIRST = 1L << 62;
 
-		/*
-		 * UBI uses a 128 bit tweak
-		 */
+		/// <summary>UBI uses a 128 bit tweak</summary>
 		internal long[] tweak = new long[2];
 
-		/*
-		 * Whether 64 bit position exceeded
-		 */
+		/// <summary>Whether 64 bit position exceeded</summary>
 		internal bool extendedPosition;
 
 		internal UbiTweak() {
@@ -221,9 +199,7 @@ public partial class SkeinEngine : IMemoable {
 			}
 		}
 
-		/*
-		 * Advances the position in the tweak by the specified value.
-		 */
+		/// <summary>Advances the position in the tweak by the specified value.</summary>
 		internal virtual void AdvancePosition(int advance) {
 			// Bits 0..95 = position
 			if (extendedPosition) {
@@ -259,26 +235,18 @@ public partial class SkeinEngine : IMemoable {
 		}
 	}
 
-	/*
-	 * The Unique Block Iteration chaining mode.
-	 */
+	/// <summary>The Unique Block Iteration chaining mode.</summary>
 	// TODO: This might be better as methods...
 	internal partial class UBI {
 		internal readonly SkeinEngine.UbiTweak tweak = new SkeinEngine.UbiTweak();
 
-		/*
-		 * Buffer for the current block of message data
-		 */
+		/// <summary>Buffer for the current block of message data</summary>
 		internal byte[] currentBlock;
 
-		/*
-		 * Offset into the current message block
-		 */
+		/// <summary>Offset into the current message block</summary>
 		internal int currentOffset;
 
-		/*
-		 * Buffer for message words for feedback into encrypted block
-		 */
+		/// <summary>Buffer for message words for feedback into encrypted block</summary>
 		internal long[] message;
 
 		internal UBI(SkeinEngine outer_, int blockSize) {
@@ -344,59 +312,42 @@ public partial class SkeinEngine : IMemoable {
 		internal readonly SkeinEngine outer_;
 	}
 
-	/*
-	 * Underlying Threefish tweakable block cipher
-	 */
+	/// <summary>Underlying Threefish tweakable block cipher</summary>
 	internal readonly ThreefishEngine threefish;
 
-	/*
-	 * Size of the digest output, in bytes
-	 */
+	/// <summary>Size of the digest output, in bytes</summary>
 	private readonly int outputSizeBytes;
 
-	/*
-	 * The current chaining/state value
-	 */
+	/// <summary>The current chaining/state value</summary>
 	internal long[] chain;
 
-	/*
-	 * The initial state value
-	 */
+	/// <summary>The initial state value</summary>
 	private long[] initialState;
 
-	/*
-	 * The (optional) key parameter
-	 */
+	/// <summary>The (optional) key parameter</summary>
 	private byte[] key;
 
-	/*
-	 * Parameters to apply prior to the message
-	 */
+	/// <summary>Parameters to apply prior to the message</summary>
 	private SkeinEngine.Parameter[] preMessageParameters;
 
-	/*
-	 * Parameters to apply after the message, but prior to output
-	 */
+	/// <summary>Parameters to apply after the message, but prior to output</summary>
 	private SkeinEngine.Parameter[] postMessageParameters;
 
-	/*
-	 * The current UBI operation
-	 */
+	/// <summary>The current UBI operation</summary>
 	private readonly SkeinEngine.UBI ubi;
 
-	/*
-	 * Buffer for single byte update method
-	 */
+	/// <summary>Buffer for single byte update method</summary>
 	private readonly byte[] singleByte = new byte[1];
 
-	/*
-	 * Constructs a Skein engine.
-	 *
-	 * @param blockSizeBits  the internal state size in bits - one of {@link #SKEIN_256}, {@link #SKEIN_512} or
-	 *                       {@link #SKEIN_1024}.
-	 * @param outputSizeBits the output/digest size to produce in bits, which must be an integral number of
-	 *                       bytes.
-	 */
+	/// <summary>Constructs a Skein engine.</summary>
+	/// <param name="blockSizeBits">
+	/// the internal state size in bits - one of <see cref="SkeinEngine.SKEIN_256"/>, <see cref="SkeinEngine.SKEIN_512"/> or
+	///                       <see cref="SkeinEngine.SKEIN_1024"/>.
+	/// </param>
+	/// <param name="outputSizeBits">
+	/// the output/digest size to produce in bits, which must be an integral number of
+	///                       bytes.
+	/// </param>
 	public SkeinEngine(int blockSizeBits, int outputSizeBits) {
 		if (outputSizeBits % 8 != 0) {
 			throw new System.ArgumentException("Output size must be a multiple of 8 bits. :" + outputSizeBits);
@@ -407,9 +358,7 @@ public partial class SkeinEngine : IMemoable {
 		this.ubi = new SkeinEngine.UBI(this, threefish.GetBlockSize());
 	}
 
-	/*
-	 * Creates a SkeinEngine as an exact copy of an existing instance.
-	 */
+	/// <summary>Creates a SkeinEngine as an exact copy of an existing instance.</summary>
 	public SkeinEngine(SkeinEngine engine) : this(engine.BlockSize * 8, engine.OutputSize * 8) {
 		CopyIn(engine);
 	}
@@ -458,12 +407,11 @@ public partial class SkeinEngine : IMemoable {
 		}
 	}
 
-	/*
-	 * Initialises the Skein engine with the provided parameters. See {@link SkeinParameters} for
-	 * details on the parameterisation of the Skein hash function.
-	 *
-	 * @param params the parameters to apply to this engine, or <code>null</code> to use no parameters.
-	 */
+	/// <summary>
+	/// Initialises the Skein engine with the provided parameters. See <see cref="SkeinParameters"/> for
+	/// details on the parameterisation of the Skein hash function.
+	/// </summary>
+	/// <param name="params">the parameters to apply to this engine, or <c>null</c> to use no parameters.</param>
 	public virtual void Init(SkeinParameters @params) {
 		this.chain = null;
 		this.key = null;
@@ -522,9 +470,7 @@ public partial class SkeinEngine : IMemoable {
 		}
 	}
 
-	/*
-	 * Calculate the initial (pre message block) chaining state.
-	 */
+	/// <summary>Calculate the initial (pre message block) chaining state.</summary>
 	private void CreateInitialState() {
 		long[] precalc = (long[])INITIAL_STATES.Get(VariantIdentifier(BlockSize, OutputSize));
 		if ((key == null) && (precalc != null)) {
@@ -536,7 +482,7 @@ public partial class SkeinEngine : IMemoable {
 			chain = new long[BlockSize / 8];
 			// Process key block
 			if (key != null) {
-				UbiComplete(SkeinParameters.PARAM_TYPE_KEY, key);
+				UbiComplete(SkeinParameters.ParamTypeKey, key);
 			}
 			// Process configuration block
 			UbiComplete(PARAM_TYPE_CONFIG, (new SkeinEngine.Configuration(outputSizeBytes * 8L)).Bytes);
@@ -551,10 +497,10 @@ public partial class SkeinEngine : IMemoable {
 		initialState = Arrays.Clone(chain);
 	}
 
-	/*
-	 * Reset the engine to the initial state (with the key and any pre-message parameters , ready to
-	 * accept message input.
-	 */
+	/// <summary>
+	/// Reset the engine to the initial state (with the key and any pre-message parameters , ready to
+	/// accept message input.
+	/// </summary>
 	public virtual void Reset() {
 		JavaSystem.Arraycopy(initialState, 0, chain, 0, chain.Length);
 		UbiInit(PARAM_TYPE_MESSAGE);

@@ -11,26 +11,24 @@ using DecoderException = Org.BouncyCastle.Utilities.Encoders.DecoderException;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using ECNamedCurveTable = Org.BouncyCastle.Asn1.X9.ECNamedCurveTable;
-using EdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.EdECObjectIdentifiers;
+using IEdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.IEdECObjectIdentifiers;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
-using GnuObjectIdentifiers = Org.BouncyCastle.Asn1.Gnu.GnuObjectIdentifiers;
+using IGnuObjectIdentifiers = Org.BouncyCastle.Asn1.Gnu.IGnuObjectIdentifiers;
 using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
 using IPacketTags = Org.BouncyCastle.Bcpg.IPacketTags;
 using IPublicKeyAlgorithmTags = Org.BouncyCastle.Bcpg.IPublicKeyAlgorithmTags;
 using ISymmetricKeyAlgorithmTags = Org.BouncyCastle.Bcpg.ISymmetricKeyAlgorithmTags;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using MPInteger = Org.BouncyCastle.Bcpg.MPInteger;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
-using SecObjectIdentifiers = Org.BouncyCastle.Asn1.Sec.SecObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
+using ISecObjectIdentifiers = Org.BouncyCastle.Asn1.Sec.ISecObjectIdentifiers;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using SymmetricKeyUtilities = Org.BouncyCastle.Bcpg.SymmetricKeyUtilities;
-using TeleTrusTObjectIdentifiers = Org.BouncyCastle.Asn1.TeleTrust.TeleTrusTObjectIdentifiers;
-using X509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.X509ObjectIdentifiers;
+using ITeleTrusTObjectIdentifiers = Org.BouncyCastle.Asn1.TeleTrust.ITeleTrusTObjectIdentifiers;
+using IX509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.IX509ObjectIdentifiers;
 
-/*
- * PGP utilities.
- */
+/// <summary>PGP utilities.</summary>
 public partial class PgpUtil : IHashAlgorithmTags {
 	private static string defProvider = "BC";
 
@@ -41,23 +39,23 @@ public partial class PgpUtil : IHashAlgorithmTags {
 
 		private void Init_() {
 			{
-				Put("sha1", Integers.ValueOf(IHashAlgorithmTags.SHA1));
-				Put("sha224", Integers.ValueOf(IHashAlgorithmTags.SHA224));
-				Put("sha256", Integers.ValueOf(IHashAlgorithmTags.SHA256));
-				Put("sha384", Integers.ValueOf(IHashAlgorithmTags.SHA384));
-				Put("sha512", Integers.ValueOf(IHashAlgorithmTags.SHA512));
-				Put("sha3-224", Integers.ValueOf(IHashAlgorithmTags.SHA3_224));
-				Put("sha3-256", Integers.ValueOf(IHashAlgorithmTags.SHA3_256));
-				Put("sha3-384", Integers.ValueOf(IHashAlgorithmTags.SHA3_384));
-				Put("sha3-512", Integers.ValueOf(IHashAlgorithmTags.SHA3_512));
-				Put("ripemd160", Integers.ValueOf(IHashAlgorithmTags.RIPEMD160));
-				Put("rmd160", Integers.ValueOf(IHashAlgorithmTags.RIPEMD160));
-				Put("md2", Integers.ValueOf(IHashAlgorithmTags.MD2));
-				Put("md4", Integers.ValueOf(IHashAlgorithmTags.MD4));
-				Put("tiger", Integers.ValueOf(IHashAlgorithmTags.TIGER_192));
-				Put("haval", Integers.ValueOf(IHashAlgorithmTags.HAVAL_5_160));
-				Put("sm3", Integers.ValueOf(IHashAlgorithmTags.SM3));
-				Put("md5", Integers.ValueOf(IHashAlgorithmTags.MD5));
+				Put("sha1", Integers.ValueOf(IHashAlgorithmTags.Sha1));
+				Put("sha224", Integers.ValueOf(IHashAlgorithmTags.Sha224));
+				Put("sha256", Integers.ValueOf(IHashAlgorithmTags.Sha256));
+				Put("sha384", Integers.ValueOf(IHashAlgorithmTags.Sha384));
+				Put("sha512", Integers.ValueOf(IHashAlgorithmTags.Sha512));
+				Put("sha3-224", Integers.ValueOf(IHashAlgorithmTags.Sha3_224));
+				Put("sha3-256", Integers.ValueOf(IHashAlgorithmTags.Sha3_256));
+				Put("sha3-384", Integers.ValueOf(IHashAlgorithmTags.Sha3_384));
+				Put("sha3-512", Integers.ValueOf(IHashAlgorithmTags.Sha3_512));
+				Put("ripemd160", Integers.ValueOf(IHashAlgorithmTags.Ripemd160));
+				Put("rmd160", Integers.ValueOf(IHashAlgorithmTags.Ripemd160));
+				Put("md2", Integers.ValueOf(IHashAlgorithmTags.Md2));
+				Put("md4", Integers.ValueOf(IHashAlgorithmTags.Md4));
+				Put("tiger", Integers.ValueOf(IHashAlgorithmTags.Tiger192));
+				Put("haval", Integers.ValueOf(IHashAlgorithmTags.Haval5_160));
+				Put("sm3", Integers.ValueOf(IHashAlgorithmTags.Sm3));
+				Put("md5", Integers.ValueOf(IHashAlgorithmTags.Md5));
 			}
 		}
 	}
@@ -72,15 +70,15 @@ public partial class PgpUtil : IHashAlgorithmTags {
 		private void Init_() {
 			{
 				Put(CryptlibObjectIdentifiers.curvey25519, "Curve25519");
-				Put(GnuObjectIdentifiers.Ed25519, "Ed25519Legacy");
-				Put(EdECObjectIdentifiers.id_X25519, "Curve25519");
-				Put(EdECObjectIdentifiers.id_Ed25519, "Ed25519");
-				Put(SecObjectIdentifiers.SecP256r1, "NIST P-256");
-				Put(SecObjectIdentifiers.SecP384r1, "NIST P-384");
-				Put(SecObjectIdentifiers.SecP521r1, "NIST P-521");
-				Put(TeleTrusTObjectIdentifiers.BrainpoolP256R1, "brainpoolP256r1");
-				Put(TeleTrusTObjectIdentifiers.BrainpoolP384R1, "brainpoolP384r1");
-				Put(TeleTrusTObjectIdentifiers.BrainpoolP512R1, "brainpoolP512r1");
+				Put(IGnuObjectIdentifiers.Ed25519, "Ed25519Legacy");
+				Put(IEdECObjectIdentifiers.id_X25519, "Curve25519");
+				Put(IEdECObjectIdentifiers.id_Ed25519, "Ed25519");
+				Put(ISecObjectIdentifiers.SecP256r1, "NIST P-256");
+				Put(ISecObjectIdentifiers.SecP384r1, "NIST P-384");
+				Put(ISecObjectIdentifiers.SecP521r1, "NIST P-521");
+				Put(ITeleTrusTObjectIdentifiers.BrainpoolP256R1, "brainpoolP256r1");
+				Put(ITeleTrusTObjectIdentifiers.BrainpoolP384R1, "brainpoolP384r1");
+				Put(ITeleTrusTObjectIdentifiers.BrainpoolP512R1, "brainpoolP512r1");
 			}
 		}
 	}
@@ -89,68 +87,67 @@ public partial class PgpUtil : IHashAlgorithmTags {
 
 	public static DerObjectIdentifier GetDigestIdentifier(int hashAlgorithmId) {
 		switch (hashAlgorithmId) {
-		case IHashAlgorithmTags.MD5:
-			return PkcsObjectIdentifiers.MD5;
-		case IHashAlgorithmTags.SHA1:
-			return X509ObjectIdentifiers.IdSha1;
-		case IHashAlgorithmTags.SHA224:
-			return NistObjectIdentifiers.IdSha224;
-		case IHashAlgorithmTags.SHA256:
-			return NistObjectIdentifiers.IdSha256;
-		case IHashAlgorithmTags.SHA384:
-			return NistObjectIdentifiers.IdSha384;
-		case IHashAlgorithmTags.SHA512:
-			return NistObjectIdentifiers.IdSha512;
-		case IHashAlgorithmTags.SHA3_224:
-			return NistObjectIdentifiers.IdSha3_224;
-		case IHashAlgorithmTags.SHA3_256:
-			return NistObjectIdentifiers.IdSha3_256;
-		case IHashAlgorithmTags.SHA3_384:
-			return NistObjectIdentifiers.IdSha3_384;
-		case IHashAlgorithmTags.SHA3_512:
-			return NistObjectIdentifiers.IdSha3_512;
-		case IHashAlgorithmTags.RIPEMD160:
-			return TeleTrusTObjectIdentifiers.RipeMD128;
+		case IHashAlgorithmTags.Md5:
+			return IPkcsObjectIdentifiers.Md5;
+		case IHashAlgorithmTags.Sha1:
+			return IX509ObjectIdentifiers.IdSha1;
+		case IHashAlgorithmTags.Sha224:
+			return INistObjectIdentifiers.IdSha224;
+		case IHashAlgorithmTags.Sha256:
+			return INistObjectIdentifiers.IdSha256;
+		case IHashAlgorithmTags.Sha384:
+			return INistObjectIdentifiers.IdSha384;
+		case IHashAlgorithmTags.Sha512:
+			return INistObjectIdentifiers.IdSha512;
+		case IHashAlgorithmTags.Sha3_224:
+			return INistObjectIdentifiers.IdSha3_224;
+		case IHashAlgorithmTags.Sha3_256:
+			return INistObjectIdentifiers.IdSha3_256;
+		case IHashAlgorithmTags.Sha3_384:
+			return INistObjectIdentifiers.IdSha3_384;
+		case IHashAlgorithmTags.Sha3_512:
+			return INistObjectIdentifiers.IdSha3_512;
+		case IHashAlgorithmTags.Ripemd160:
+			return ITeleTrusTObjectIdentifiers.RipeMD128;
 		}
 		throw new PgpException("unknown hash algorithm id: " + hashAlgorithmId);
 	}
 
-	/*
-	 * Return an appropriate name for the hash algorithm represented by the passed
-	 * in hash algorithm ID number.
-	 *
-	 * @param hashAlgorithm the algorithm ID for a hash algorithm.
-	 * @return a String representation of the hash name.
-	 */
+	/// <summary>
+	/// Return an appropriate name for the hash algorithm represented by the passed
+	/// in hash algorithm ID number.
+	/// </summary>
+	/// <param name="hashAlgorithm">the algorithm ID for a hash algorithm.</param>
+	/// <returns>a String representation of the hash name.</returns>
 	public static string GetDigestName(int hashAlgorithm) {
 		switch (hashAlgorithm) {
-		case IHashAlgorithmTags.SHA1:
+		case IHashAlgorithmTags.Sha1:
 			return "SHA1";
-		case IHashAlgorithmTags.MD2:
+		case IHashAlgorithmTags.Md2:
 			return "MD2";
-		case IHashAlgorithmTags.MD5:
+		case IHashAlgorithmTags.Md5:
 			return "MD5";
-		case IHashAlgorithmTags.RIPEMD160:
+		case IHashAlgorithmTags.Ripemd160:
 			return "RIPEMD160";
-		case IHashAlgorithmTags.SHA256:
+		case IHashAlgorithmTags.Sha256:
 			return "SHA256";
-		case IHashAlgorithmTags.SHA384:
+		case IHashAlgorithmTags.Sha384:
 			return "SHA384";
-		case IHashAlgorithmTags.SHA512:
+		case IHashAlgorithmTags.Sha512:
 			return "SHA512";
-		case IHashAlgorithmTags.SHA224:
+		case IHashAlgorithmTags.Sha224:
 			return "SHA224";
-		case IHashAlgorithmTags.SHA3_256:
-		case IHashAlgorithmTags.SHA3_256_OLD:
+		case IHashAlgorithmTags.Sha3_256:
+		case IHashAlgorithmTags.Sha3_256Old:
 			return "SHA3-256";
-		case IHashAlgorithmTags.SHA3_384:
+		case IHashAlgorithmTags.Sha3_384:
 			return "SHA3-384";
-		case IHashAlgorithmTags.SHA3_512:
-		case IHashAlgorithmTags.SHA3_512_OLD:
+		case IHashAlgorithmTags.Sha3_512:
+		case IHashAlgorithmTags.Sha3_512Old:
 			return "SHA3-512";
-		case IHashAlgorithmTags.SHA3_224:
+		case IHashAlgorithmTags.Sha3_224:
 			return "SHA3-224";
-		case IHashAlgorithmTags.TIGER_192:
+		case IHashAlgorithmTags.Tiger192:
 			return "TIGER";
 		default:
 			throw new PgpException("unknown hash algorithm tag in getDigestName: " + hashAlgorithm);
@@ -165,12 +162,9 @@ public partial class PgpUtil : IHashAlgorithmTags {
 		throw new System.ArgumentException("unable to map " + name + " to a hash id");
 	}
 
-	/*
-	 * Return the EC curve name for the passed in OID.
-	 *
-	 * @param oid the EC curve object identifier in the PGP key
-	 * @return a string representation of the OID.
-	 */
+	/// <summary>Return the EC curve name for the passed in OID.</summary>
+	/// <param name="oid">the EC curve object identifier in the PGP key</param>
+	/// <returns>a string representation of the OID.</returns>
 	public static string GetCurveName(DerObjectIdentifier oid) {
 		string name = (string)oidToName.Get(oid);
 		if (name != null) {
@@ -180,27 +174,26 @@ public partial class PgpUtil : IHashAlgorithmTags {
 		return ECNamedCurveTable.GetName(oid);
 	}
 
-	/*
-	 * Return an appropriate name for the signature algorithm represented by the passed
-	 * in public key and hash algorithm ID numbers.
-	 *
-	 * @param keyAlgorithm  the algorithm ID for the public key algorithm used in the signature.
-	 * @param hashAlgorithm the algorithm ID for the hash algorithm used.
-	 * @return a String representation of the signature name.
-	 */
+	/// <summary>
+	/// Return an appropriate name for the signature algorithm represented by the passed
+	/// in public key and hash algorithm ID numbers.
+	/// </summary>
+	/// <param name="keyAlgorithm">the algorithm ID for the public key algorithm used in the signature.</param>
+	/// <param name="hashAlgorithm">the algorithm ID for the hash algorithm used.</param>
+	/// <returns>a String representation of the signature name.</returns>
 	public static string GetSignatureName(int keyAlgorithm, int hashAlgorithm) {
 		string encAlg;
 		switch (keyAlgorithm) {
-		case IPublicKeyAlgorithmTags.RSA_GENERAL:
-		case IPublicKeyAlgorithmTags.RSA_SIGN:
+		case IPublicKeyAlgorithmTags.RsaGeneral:
+		case IPublicKeyAlgorithmTags.RsaSign:
 			encAlg = "RSA";
 			break;
-		case IPublicKeyAlgorithmTags.DSA:
+		case IPublicKeyAlgorithmTags.Dsa:
 			encAlg = "DSA";
 			break;
-		case IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT:
+		case IPublicKeyAlgorithmTags.ElgamalEncrypt:
 		// in some malformed cases.
-		case IPublicKeyAlgorithmTags.ELGAMAL_GENERAL:
+		case IPublicKeyAlgorithmTags.ElgamalGeneral:
 			encAlg = "ElGamal";
 			break;
 		default:
@@ -209,64 +202,57 @@ public partial class PgpUtil : IHashAlgorithmTags {
 		return GetDigestName(hashAlgorithm) + "with" + encAlg;
 	}
 
-	/*
-	 * Return an appropriate name for the symmetric algorithm represented by the passed
-	 * in symmetric algorithm ID number.
-	 *
-	 * @param algorithm the algorithm ID for a symmetric cipher.
-	 * @return a String representation of the cipher name.
-	 */
+	/// <summary>
+	/// Return an appropriate name for the symmetric algorithm represented by the passed
+	/// in symmetric algorithm ID number.
+	/// </summary>
+	/// <param name="algorithm">the algorithm ID for a symmetric cipher.</param>
+	/// <returns>a String representation of the cipher name.</returns>
 	public static string GetSymmetricCipherName(int algorithm) {
 		switch (algorithm) {
-		case ISymmetricKeyAlgorithmTags.NULL:
+		case ISymmetricKeyAlgorithmTags.Null:
 			return null;
-		case ISymmetricKeyAlgorithmTags.TRIPLE_DES:
+		case ISymmetricKeyAlgorithmTags.TripleDes:
 			return "DESEDE";
-		case ISymmetricKeyAlgorithmTags.IDEA:
+		case ISymmetricKeyAlgorithmTags.Idea:
 			return "IDEA";
-		case ISymmetricKeyAlgorithmTags.CAST5:
+		case ISymmetricKeyAlgorithmTags.Cast5:
 			return "CAST5";
-		case ISymmetricKeyAlgorithmTags.BLOWFISH:
+		case ISymmetricKeyAlgorithmTags.Blowfish:
 			return "Blowfish";
-		case ISymmetricKeyAlgorithmTags.SAFER:
+		case ISymmetricKeyAlgorithmTags.Safer:
 			return "SAFER";
-		case ISymmetricKeyAlgorithmTags.DES:
+		case ISymmetricKeyAlgorithmTags.Des:
 			return "DES";
-		case ISymmetricKeyAlgorithmTags.AES_128:
-		case ISymmetricKeyAlgorithmTags.AES_192:
-		case ISymmetricKeyAlgorithmTags.AES_256:
+		case ISymmetricKeyAlgorithmTags.Aes128:
+		case ISymmetricKeyAlgorithmTags.Aes192:
+		case ISymmetricKeyAlgorithmTags.Aes256:
 			return "AES";
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_128:
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_192:
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_256:
+		case ISymmetricKeyAlgorithmTags.Camellia128:
+		case ISymmetricKeyAlgorithmTags.Camellia192:
+		case ISymmetricKeyAlgorithmTags.Camellia256:
 			return "Camellia";
-		case ISymmetricKeyAlgorithmTags.TWOFISH:
+		case ISymmetricKeyAlgorithmTags.Twofish:
 			return "Twofish";
 		default:
 			throw new System.ArgumentException("unknown symmetric algorithm: " + algorithm);
 		}
 	}
 
-	/*
-	 * Return the JCA/JCE provider that will be used by factory classes in situations where a
-	 * provider must be determined on the fly.
-	 *
-	 * @return the name of the default provider.
-	 * @deprecated unused
-	 */
-	public static string GetDefaultProvider() {
-		// TODO: no longer used.
-		return defProvider;
-	}
-
-	/*
-	 * Set the provider to be used by the package when it is necessary to find one on the fly.
-	 *
-	 * @param provider the name of the JCA/JCE provider to use by default.
-	 * @deprecated unused
-	 */
-	public static void SetDefaultProvider(string provider) {
-		defProvider = provider;
+	/// <summary>
+	/// Return the JCA/JCE provider that will be used by factory classes in situations where a
+	/// provider must be determined on the fly.
+	/// </summary>
+	/// <value>the name of the default provider.</value>
+	/// <remarks>Deprecated. unused</remarks>
+	public static string DefaultProvider {
+		get {
+			// TODO: no longer used.
+			return defProvider;
+		}
+		set {
+			defProvider = value;
+		}
 	}
 
 	internal static MPInteger[] DsaSigToMpi(byte[] encoding) {
@@ -283,22 +269,16 @@ public partial class PgpUtil : IHashAlgorithmTags {
 		return new MPInteger[] { new MPInteger(i1.Value), new MPInteger(i2.Value) };
 	}
 
-	/*
-	 * Return true if the byte[] blob probably represents key ring data.
-	 *
-	 * @return true if data likely represents a key ring stream.
-	 */
+	/// <summary>Return true if the byte[] blob probably represents key ring data.</summary>
+	/// <returns>true if data likely represents a key ring stream.</returns>
 	public static bool IsKeyRing(byte[] blob) {
 		BcpgInputStream bIn = new BcpgInputStream(new ByteArrayInputStream(blob));
 		int tag = ((int)bIn.NextPacketTag());
-		return tag == IPacketTags.PUBLIC_KEY || tag == IPacketTags.PUBLIC_SUBKEY || tag == IPacketTags.SECRET_KEY || tag == IPacketTags.SECRET_SUBKEY;
+		return tag == IPacketTags.PUBLIC_KEY || tag == IPacketTags.PublicSubkey || tag == IPacketTags.SecretKey || tag == IPacketTags.SecretSubkey;
 	}
 
-	/*
-	 * Return true if the byte[] blob probably represents key box data.
-	 *
-	 * @return true if data likely represents a key box stream.
-	 */
+	/// <summary>Return true if the byte[] blob probably represents key box data.</summary>
+	/// <returns>true if data likely represents a key box stream.</returns>
 	public static bool IsKeyBox(byte[] data) {
 		if (data.Length < 12) {
 			return false;
@@ -311,15 +291,14 @@ public partial class PgpUtil : IHashAlgorithmTags {
 		return bIn.Read() == 'K' && bIn.Read() == 'B' && bIn.Read() == 'X' && bIn.Read() == 'f';
 	}
 
-	/*
-	 * Generates a random key for a {@link SymmetricKeyAlgorithmTags symmetric encryption algorithm}
-	 * .
-	 *
-	 * @param algorithm the symmetric key algorithm identifier.
-	 * @param random    a source of random data.
-	 * @return a key of the length required by the specified encryption algorithm.
-	 * @throws PGPException if the encryption algorithm is unknown.
-	 */
+	/// <summary>
+	/// Generates a random key for a <see cref="ISymmetricKeyAlgorithmTags">symmetric encryption algorithm</see>
+	/// .
+	/// </summary>
+	/// <param name="algorithm">the symmetric key algorithm identifier.</param>
+	/// <param name="random">a source of random data.</param>
+	/// <returns>a key of the length required by the specified encryption algorithm.</returns>
+	/// <exception cref="PgpException">if the encryption algorithm is unknown.</exception>
 	public static byte[] MakeRandomKey(int algorithm, SecureRandom random) {
 		int keySize;
 		try {
@@ -333,31 +312,31 @@ public partial class PgpUtil : IHashAlgorithmTags {
 		return keyBytes;
 	}
 
-	/*
-	 * Write out the contents of the provided file as a literal data packet.
-	 *
-	 * @param out      the stream to write the literal data to.
-	 * @param fileType the {@link PGPLiteralData} type to use for the file data.
-	 * @param file     the file to write the contents of.
-	 * @throws IOException if an error occurs reading the file or writing to the output stream.
-	 */
+	/// <summary>Write out the contents of the provided file as a literal data packet.</summary>
+	/// <param name="out">the stream to write the literal data to.</param>
+	/// <param name="fileType">the <see cref="PgpLiteralData"/> type to use for the file data.</param>
+	/// <param name="file">the file to write the contents of.</param>
+	/// <remarks>
+	/// Throws <c>IOException</c> if an error occurs reading the file or writing to the output stream.
+	/// </remarks>
 	public static void WriteFileToLiteralData(OutputStream @out, char fileType, File file) {
 		PgpLiteralDataGenerator lData = new PgpLiteralDataGenerator();
 		OutputStream pOut = lData.Open(@out, fileType, file);
 		PipeFileContents(file, pOut, 32768);
 	}
 
-	/*
-	 * Write out the contents of the provided file as a literal data packet in partial packet
-	 * format.
-	 *
-	 * @param out      the stream to write the literal data to.
-	 * @param fileType the {@link PGPLiteralData} type to use for the file data.
-	 * @param file     the file to write the contents of.
-	 * @param buffer   buffer to be used to chunk the file into partial packets.
-	 * @throws IOException if an error occurs reading the file or writing to the output stream.
-	 * @see PGPLiteralDataGenerator#open(OutputStream, char, String, Date, byte[])
-	 */
+	/// <summary>
+	/// Write out the contents of the provided file as a literal data packet in partial packet
+	/// format.
+	/// </summary>
+	/// <param name="out">the stream to write the literal data to.</param>
+	/// <param name="fileType">the <see cref="PgpLiteralData"/> type to use for the file data.</param>
+	/// <param name="file">the file to write the contents of.</param>
+	/// <param name="buffer">buffer to be used to chunk the file into partial packets.</param>
+	/// <seealso cref="PgpLiteralDataGenerator.Open"/>
+	/// <remarks>
+	/// Throws <c>IOException</c> if an error occurs reading the file or writing to the output stream.
+	/// </remarks>
 	public static void WriteFileToLiteralData(OutputStream @out, char fileType, File file, byte[] buffer) {
 		PgpLiteralDataGenerator lData = new PgpLiteralDataGenerator();
 		OutputStream pOut = Org.BouncyCastle.Sharpen.OutputStream.From(lData.Open(@out, fileType, file.GetName(), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(file.LastModified())), buffer));
@@ -391,19 +370,17 @@ public partial class PgpUtil : IHashAlgorithmTags {
 		return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || (ch == '+') || (ch == '/') || (ch == '\r') || (ch == '\n');
 	}
 
-	/*
-	 * Obtains a stream that can be used to read PGP data from the provided stream.
-	 * <p>
-	 * If the initial bytes of the underlying stream are binary PGP encodings, then the stream will
-	 * be returned directly, otherwise an {@link ArmoredInputStream} is used to wrap the provided
-	 * stream and remove ASCII-Armored encoding.
-	 * </p>
-	 *
-	 * @param in the stream to be checked and possibly wrapped.
-	 * @return a stream that will return PGP binary encoded data.
-	 * @throws IOException if an error occurs reading the stream, or initialising the
-	 *                     {@link ArmoredInputStream}.
-	 */
+	/// <summary>Obtains a stream that can be used to read PGP data from the provided stream.</summary>
+	/// <param name="in">the stream to be checked and possibly wrapped.</param>
+	/// <returns>a stream that will return PGP binary encoded data.</returns>
+	/// <remarks>
+	/// <para>
+	/// If the initial bytes of the underlying stream are binary PGP encodings, then the stream will
+	/// be returned directly, otherwise an <see cref="ArmoredInputStream"/> is used to wrap the provided
+	/// stream and remove ASCII-Armored encoding.
+	/// </para><para>Throws <c>IOException</c> if an error occurs reading the stream, or initialising the
+	///                     <see cref="ArmoredInputStream"/>.</para>
+	/// </remarks>
 	public static InputStream GetDecoderStream(InputStream @in) {
 		if (!@in.MarkSupported()) {
 			@in = new PgpUtil.BufferedInputStreamExt(@in);

@@ -2,7 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
 public sealed partial class SessionParameters {
 	public sealed partial class Builder {
@@ -10,7 +10,7 @@ public sealed partial class SessionParameters {
 
 		internal Certificate localCertificate = null;
 
-		internal TlsSecret masterSecret = null;
+		internal ITlsSecret masterSecret = null;
 
 		internal ProtocolVersion negotiatedVersion;
 
@@ -48,7 +48,7 @@ public sealed partial class SessionParameters {
 			return this;
 		}
 
-		public SessionParameters.Builder SetMasterSecret(TlsSecret masterSecret) {
+		public SessionParameters.Builder SetMasterSecret(ITlsSecret masterSecret) {
 			this.masterSecret = masterSecret;
 			return this;
 		}
@@ -97,7 +97,7 @@ public sealed partial class SessionParameters {
 
 	private Certificate localCertificate;
 
-	private TlsSecret masterSecret;
+	private ITlsSecret masterSecret;
 
 	private ProtocolVersion negotiatedVersion;
 
@@ -111,7 +111,7 @@ public sealed partial class SessionParameters {
 
 	private bool extendedMasterSecret;
 
-	private SessionParameters(int cipherSuite, Certificate localCertificate, TlsSecret masterSecret, ProtocolVersion negotiatedVersion, Certificate peerCertificate, byte[] pskIdentity, byte[] srpIdentity, byte[] encodedServerExtensions, bool extendedMasterSecret) {
+	private SessionParameters(int cipherSuite, Certificate localCertificate, ITlsSecret masterSecret, ProtocolVersion negotiatedVersion, Certificate peerCertificate, byte[] pskIdentity, byte[] srpIdentity, byte[] encodedServerExtensions, bool extendedMasterSecret) {
 		this.cipherSuite = cipherSuite;
 		this.localCertificate = localCertificate;
 		this.masterSecret = masterSecret;
@@ -145,7 +145,7 @@ public sealed partial class SessionParameters {
 		}
 	}
 
-	public TlsSecret MasterSecret {
+	public ITlsSecret MasterSecret {
 		get {
 			return masterSecret;
 		}

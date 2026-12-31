@@ -5,7 +5,7 @@ using AbstractECLookupTable = Org.BouncyCastle.Math.EC.AbstractECLookupTable;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
-using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
+using IECLookupTable = Org.BouncyCastle.Math.EC.IECLookupTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using IECConstants = Org.BouncyCastle.Math.EC.IECConstants;
@@ -15,15 +15,15 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 public partial class SecP160K1Curve : global::Org.BouncyCastle.Math.EC.AbstractFpCurve {
 	public static readonly BigInteger q = SecP160R2FieldElement.Q;
 
-	private const int SECP160K1_DEFAULT_COORDS = ECCurve.COORD_JACOBIAN;
+	private const int SECP160K1_DEFAULT_COORDS = ECCurve.CoordJacobian;
 
-	private static readonly ECFieldElement[] SECP160K1_AFFINE_ZS = new ECFieldElement[] { new SecP160R2FieldElement(IECConstants.ONE) };
+	private static readonly ECFieldElement[] SECP160K1_AFFINE_ZS = new ECFieldElement[] { new SecP160R2FieldElement(IECConstants.One) };
 
 	protected SecP160K1Point m_infinity;
 
 	public SecP160K1Curve() : base(q) {
 		this.m_infinity = new SecP160K1Point(this, null, null);
-		this.m_a = FromBigInteger(IECConstants.ZERO);
+		this.m_a = FromBigInteger(IECConstants.Zero);
 		this.m_b = FromBigInteger(BigInteger.ValueOf(7));
 		this.m_order = new BigInteger(1, Hex.DecodeStrict("0100000000000000000001B8FA16DFAB9ACA16B6B3"));
 		this.m_cofactor = BigInteger.ValueOf(1);
@@ -36,7 +36,7 @@ public partial class SecP160K1Curve : global::Org.BouncyCastle.Math.EC.AbstractF
 
 	public override bool SupportsCoordinateSystem(int coord) {
 		switch (coord) {
-		case ECCurve.COORD_JACOBIAN:
+		case ECCurve.CoordJacobian:
 			return true;
 		default:
 			return false;
@@ -132,7 +132,7 @@ public partial class SecP160K1Curve : global::Org.BouncyCastle.Math.EC.AbstractF
 		internal readonly SecP160K1Curve outer_;
 	}
 
-	public override ECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
+	public override IECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
 		int FE_INTS = 5;
 		int[] table = new int[len * FE_INTS * 2];
 		{

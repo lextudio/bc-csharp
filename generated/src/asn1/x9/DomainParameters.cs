@@ -10,18 +10,18 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * X9.44 Diffie-Hellman domain parameters.
- * <pre>
- *    DomainParameters ::= SEQUENCE {
- *       p                INTEGER,           -- odd prime, p=jq +1
- *       g                INTEGER,           -- generator, g
- *       q                INTEGER,           -- factor of p-1
- *       j                INTEGER OPTIONAL,  -- subgroup factor, j &gt;= 2
- *       validationParams  ValidationParams OPTIONAL
- *    }
- * </pre>
- */
+/// <summary>X9.44 Diffie-Hellman domain parameters.</summary>
+/// <remarks>
+/// <code>
+///    DomainParameters ::= SEQUENCE {
+///       p                INTEGER,           -- odd prime, p=jq +1
+///       g                INTEGER,           -- generator, g
+///       q                INTEGER,           -- factor of p-1
+///       j                INTEGER OPTIONAL,  -- subgroup factor, j &gt;= 2
+///       validationParams  ValidationParams OPTIONAL
+///    }
+/// </code>
+/// </remarks>
 public partial class DomainParameters : Asn1Encodable {
 	private readonly DerInteger p;
 
@@ -33,23 +33,17 @@ public partial class DomainParameters : Asn1Encodable {
 
 	private readonly global::Org.BouncyCastle.Asn1.X9.ValidationParams validationParams;
 
-	/*
-	 * Return a DomainParameters object from the passed in tagged object.
-	 *
-	 * @param obj a tagged object.
-	 * @param explicit true if the contents of the object is explictly tagged, false otherwise.
-	 * @return a DomainParameters
-	 */
+	/// <summary>Return a DomainParameters object from the passed in tagged object.</summary>
+	/// <param name="obj">a tagged object.</param>
+	/// <param name="explicit">true if the contents of the object is explictly tagged, false otherwise.</param>
+	/// <returns>a DomainParameters</returns>
 	public static DomainParameters GetInstance(Asn1TaggedObject obj, bool @explicit) {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Return a DomainParameters object from the passed in object.
-	 *
-	 * @param obj an object for conversion or a byte[].
-	 * @return a DomainParameters
-	 */
+	/// <summary>Return a DomainParameters object from the passed in object.</summary>
+	/// <param name="obj">an object for conversion or a byte[].</param>
+	/// <returns>a DomainParameters</returns>
 	public static DomainParameters GetInstance(object obj) {
 		if (obj is DomainParameters) {
 			return (DomainParameters)obj;
@@ -60,15 +54,12 @@ public partial class DomainParameters : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Base constructor - the full domain parameter set.
-	 *
-	 * @param p the prime p defining the Galois field.
-	 * @param g the generator of the multiplicative subgroup of order g.
-	 * @param q specifies the prime factor of p - 1
-	 * @param j optionally specifies the value that satisfies the equation p = jq+1
-	 * @param validationParams parameters for validating these domain parameters.
-	 */
+	/// <summary>Base constructor - the full domain parameter set.</summary>
+	/// <param name="p">the prime p defining the Galois field.</param>
+	/// <param name="g">the generator of the multiplicative subgroup of order g.</param>
+	/// <param name="q">specifies the prime factor of p - 1</param>
+	/// <param name="j">optionally specifies the value that satisfies the equation p = jq+1</param>
+	/// <param name="validationParams">parameters for validating these domain parameters.</param>
 	public DomainParameters(global::Org.BouncyCastle.Asn1.DerInteger p, global::Org.BouncyCastle.Asn1.DerInteger g, global::Org.BouncyCastle.Asn1.DerInteger q, global::Org.BouncyCastle.Asn1.DerInteger j, global::Org.BouncyCastle.Asn1.X9.ValidationParams validationParams) {
 		BigInteger p_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(p);
 		BigInteger g_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(g);
@@ -99,7 +90,7 @@ public partial class DomainParameters : Asn1Encodable {
 		if (seq.Count < 3 || seq.Count > 5) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		this.p = DerInteger.GetInstance(e.NextElement());
 		this.g = DerInteger.GetInstance(e.NextElement());
 		this.q = DerInteger.GetInstance(e.NextElement());
@@ -126,44 +117,32 @@ public partial class DomainParameters : Asn1Encodable {
 		return e.HasMoreElements() ? (Asn1Encodable)e.NextElement() : null;
 	}
 
-	/*
-	 * Return the prime p defining the Galois field.
-	 *
-	 * @return the prime p.
-	 */
+	/// <summary>Return the prime p defining the Galois field.</summary>
+	/// <returns>the prime p.</returns>
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger P {
 		get {
 			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(this.p.PositiveValue);
 		}
 	}
 
-	/*
-	 * Return the generator of the multiplicative subgroup of order g.
-	 *
-	 * @return the generator g.
-	 */
+	/// <summary>Return the generator of the multiplicative subgroup of order g.</summary>
+	/// <returns>the generator g.</returns>
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger G {
 		get {
 			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(this.g.PositiveValue);
 		}
 	}
 
-	/*
-	 * Return q, the prime factor of p - 1
-	 *
-	 * @return q value
-	 */
+	/// <summary>Return q, the prime factor of p - 1</summary>
+	/// <returns>q value</returns>
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger Q {
 		get {
 			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(this.q.PositiveValue);
 		}
 	}
 
-	/*
-	 * Return the value that satisfies the equation p = jq+1 (if present).
-	 *
-	 * @return j value or null.
-	 */
+	/// <summary>Return the value that satisfies the equation p = jq+1 (if present).</summary>
+	/// <returns>j value or null.</returns>
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger J {
 		get {
 			if (this.j == null) {
@@ -173,22 +152,16 @@ public partial class DomainParameters : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return the validation parameters for this set (if present).
-	 *
-	 * @return validation parameters, or null if absent.
-	 */
+	/// <summary>Return the validation parameters for this set (if present).</summary>
+	/// <returns>validation parameters, or null if absent.</returns>
 	public virtual global::Org.BouncyCastle.Asn1.X9.ValidationParams ValidationParams {
 		get {
 			return this.validationParams;
 		}
 	}
 
-	/*
-	 * Return an ASN.1 primitive representation of this object.
-	 *
-	 * @return a DERSequence containing the parameter values.
-	 */
+	/// <summary>Return an ASN.1 primitive representation of this object.</summary>
+	/// <returns>a DERSequence containing the parameter values.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(5);
 		v.Add(this.p);

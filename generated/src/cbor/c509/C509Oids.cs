@@ -5,15 +5,13 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 
-/*
- * Conversion between {@link ASN1ObjectIdentifier} and the unwrapped CBOR OID form of
- * RFC 9090, which is the byte string holding the content octets of the DER encoding
- * of the object identifier.
- */
+/// <summary>
+/// Conversion between <see cref="DerObjectIdentifier"/> and the unwrapped CBOR OID form of
+/// RFC 9090, which is the byte string holding the content octets of the DER encoding
+/// of the object identifier.
+/// </summary>
 internal partial class C509Oids {
-	/*
-	 * Return the DER content octets of the given object identifier.
-	 */
+	/// <summary>Return the DER content octets of the given object identifier.</summary>
 	internal static byte[] ToContents(DerObjectIdentifier oid) {
 		byte[] der;
 		try {
@@ -32,11 +30,8 @@ internal partial class C509Oids {
 		return Arrays.CopyOfRange(der, 1 + lengthOctets, der.Length);
 	}
 
-	/*
-	 * Reconstruct an object identifier from DER content octets.
-	 *
-	 * @throws IOException if the content octets are not a valid OID encoding.
-	 */
+	/// <summary>Reconstruct an object identifier from DER content octets.</summary>
+	/// <remarks>Throws <c>IOException</c> if the content octets are not a valid OID encoding.</remarks>
 	internal static DerObjectIdentifier FromContents(byte[] contents) {
 		if (contents.Length < 1) {
 			throw new System.IO.IOException("CBOR OID content is empty");

@@ -383,7 +383,7 @@ namespace Org.BouncyCastle.Math.Raw
             if (z.Length < len)
                 throw new ArgumentException();
 
-            int xLen = x.GetLengthofUInt32ArrayUnsigned();
+            int xLen = x.LengthofUInt32ArrayUnsigned;
             x.ToUInt32ArrayLittleEndianUnsigned(z[..xLen]);
             z[xLen..].Fill(0x00);
         }

@@ -57,8 +57,8 @@ namespace Org.BouncyCastle.Cms
         /// <summary>The number of recipients in the collection.</summary>
         public int Count => m_all.Count;
 
-        /// <returns>A list of all recipients in the collection</returns>
-        public IList<RecipientInformation> GetRecipients() => new List<RecipientInformation>(m_all);
+        /// <value>A list of all recipients in the collection</value>
+        public IList<RecipientInformation> Recipients => new List<RecipientInformation>(m_all);
 
         /// <summary>
         /// Return a possibly empty list of recipients matching the passed in <see cref="RecipientID"/>.

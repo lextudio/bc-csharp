@@ -150,7 +150,7 @@ public partial class SecNamedCurves {
 		protected override ECCurve CreateCurve() {
 			// p = 2^160 - 2^32 - 2^14 - 2^12 - 2^9 - 2^8 - 2^7 - 2^3 - 2^2 - 1
 			BigInteger p = SecNamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFAC73");
-			BigInteger a = IECConstants.ZERO;
+			BigInteger a = IECConstants.Zero;
 			BigInteger b = BigInteger.ValueOf(7);
 			BigInteger n = SecNamedCurves.FromHex("0100000000000000000001B8FA16DFAB9ACA16B6B3");
 			BigInteger h = BigInteger.ValueOf(1);
@@ -232,7 +232,7 @@ public partial class SecNamedCurves {
 		protected override ECCurve CreateCurve() {
 			// p = 2^192 - 2^32 - 2^12 - 2^8 - 2^7 - 2^6 - 2^3 - 1
 			BigInteger p = SecNamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFEE37");
-			BigInteger a = IECConstants.ZERO;
+			BigInteger a = IECConstants.Zero;
 			BigInteger b = BigInteger.ValueOf(3);
 			BigInteger n = SecNamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFE26F2FC170F69466A74DEFD8D");
 			BigInteger h = BigInteger.ValueOf(1);
@@ -287,7 +287,7 @@ public partial class SecNamedCurves {
 		protected override ECCurve CreateCurve() {
 			// p = 2^224 - 2^32 - 2^12 - 2^11 - 2^9 - 2^7 - 2^4 - 2 - 1
 			BigInteger p = SecNamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFE56D");
-			BigInteger a = IECConstants.ZERO;
+			BigInteger a = IECConstants.Zero;
 			BigInteger b = BigInteger.ValueOf(5);
 			BigInteger n = SecNamedCurves.FromHex("010000000000000000000000000001DCE8D2EC6184CAF0A971769FB1F7");
 			BigInteger h = BigInteger.ValueOf(1);
@@ -342,7 +342,7 @@ public partial class SecNamedCurves {
 		protected override ECCurve CreateCurve() {
 			// p = 2^256 - 2^32 - 2^9 - 2^8 - 2^7 - 2^6 - 2^4 - 1
 			BigInteger p = SecNamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F");
-			BigInteger a = IECConstants.ZERO;
+			BigInteger a = IECConstants.Zero;
 			BigInteger b = BigInteger.ValueOf(7);
 			BigInteger n = SecNamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141");
 			BigInteger h = BigInteger.ValueOf(1);
@@ -704,7 +704,7 @@ public partial class SecNamedCurves {
 		protected override ECCurve CreateCurve() {
 			int m = 233;
 			int k = 74;
-			BigInteger a = IECConstants.ZERO;
+			BigInteger a = IECConstants.Zero;
 			BigInteger b = BigInteger.ValueOf(1);
 			BigInteger n = SecNamedCurves.FromHex("8000000000000000000000000000069D5BB915BCD46EFB1AD5F173ABDF");
 			BigInteger h = BigInteger.ValueOf(4);
@@ -758,7 +758,7 @@ public partial class SecNamedCurves {
 		protected override ECCurve CreateCurve() {
 			int m = 239;
 			int k = 158;
-			BigInteger a = IECConstants.ZERO;
+			BigInteger a = IECConstants.Zero;
 			BigInteger b = BigInteger.ValueOf(1);
 			BigInteger n = SecNamedCurves.FromHex("2000000000000000000000000000005A79FEC67CB6E91F1C1DA800E478A5");
 			BigInteger h = BigInteger.ValueOf(4);
@@ -787,7 +787,7 @@ public partial class SecNamedCurves {
 			int k1 = 5;
 			int k2 = 7;
 			int k3 = 12;
-			BigInteger a = IECConstants.ZERO;
+			BigInteger a = IECConstants.Zero;
 			BigInteger b = BigInteger.ValueOf(1);
 			BigInteger n = SecNamedCurves.FromHex("01FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE9AE2ED07577265DFF7F94451E061E163C61");
 			BigInteger h = BigInteger.ValueOf(4);
@@ -843,7 +843,7 @@ public partial class SecNamedCurves {
 		protected override ECCurve CreateCurve() {
 			int m = 409;
 			int k = 87;
-			BigInteger a = IECConstants.ZERO;
+			BigInteger a = IECConstants.Zero;
 			BigInteger b = BigInteger.ValueOf(1);
 			BigInteger n = SecNamedCurves.FromHex("7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE5F83B2D4EA20400EC4557D5ED3E3E7CA5B4B5C83B8E01E5FCF");
 			BigInteger h = BigInteger.ValueOf(4);
@@ -899,7 +899,7 @@ public partial class SecNamedCurves {
 			int k1 = 2;
 			int k2 = 5;
 			int k3 = 10;
-			BigInteger a = IECConstants.ZERO;
+			BigInteger a = IECConstants.Zero;
 			BigInteger b = BigInteger.ValueOf(1);
 			BigInteger n = SecNamedCurves.FromHex("020000000000000000000000000000000000000000000000000000000000000000000000131850E1F19A63E4B391A8DB917F4138B630D84BE5D639381E91DEB45CFE778F637C1001");
 			BigInteger h = BigInteger.ValueOf(4);
@@ -970,12 +970,11 @@ public partial class SecNamedCurves {
 		return oid == null ? null : GetByOidLazy(oid);
 	}
 
-	/*
-	 * return the X9ECParameters object for the named curve represented by
-	 * the passed in object identifier. Null if the curve isn't present.
-	 *
-	 * @param oid an object identifier representing a named curve, if present.
-	 */
+	/// <summary>
+	/// return the X9ECParameters object for the named curve represented by
+	/// the passed in object identifier. Null if the curve isn't present.
+	/// </summary>
+	/// <param name="oid">an object identifier representing a named curve, if present.</param>
 	public static X9ECParameters GetByOid(DerObjectIdentifier oid) {
 		X9ECParametersHolder holder = GetByOidLazy(oid);
 		return holder == null ? null : holder.Parameters;
@@ -985,27 +984,24 @@ public partial class SecNamedCurves {
 		return (X9ECParametersHolder)curves.Get(oid);
 	}
 
-	/*
-	 * return the object identifier signified by the passed in name. Null
-	 * if there is no object identifier associated with name.
-	 *
-	 * @return the object identifier associated with name, if present.
-	 */
+	/// <summary>
+	/// return the object identifier signified by the passed in name. Null
+	/// if there is no object identifier associated with name.
+	/// </summary>
+	/// <returns>the object identifier associated with name, if present.</returns>
 	public static DerObjectIdentifier GetOid(string name) {
 		return (DerObjectIdentifier)objIds.Get(global::Org.BouncyCastle.Utilities.Strings.ToLowerCase(name));
 	}
 
-	/*
-	 * return the named curve name represented by the given object identifier.
-	 */
+	/// <summary>return the named curve name represented by the given object identifier.</summary>
 	public static string GetName(DerObjectIdentifier oid) {
 		return (string)names.Get(oid);
 	}
 
-	/*
-	 * returns an enumeration containing the name strings for curves
-	 * contained in this structure.
-	 */
+	/// <summary>
+	/// returns an enumeration containing the name strings for curves
+	/// contained in this structure.
+	/// </summary>
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(names.Elements());
@@ -1050,39 +1046,39 @@ public partial class SecNamedCurves {
 		curves = new Hashtable<object, object>();
 		names = new Hashtable<object, object>();
 		{
-			DefineCurve("secp112r1", SecObjectIdentifiers.SecP112r1, secp112r1);
-			DefineCurve("secp112r2", SecObjectIdentifiers.SecP112r2, secp112r2);
-			DefineCurve("secp128r1", SecObjectIdentifiers.SecP128r1, secp128r1);
-			DefineCurve("secp128r2", SecObjectIdentifiers.SecP128r2, secp128r2);
-			DefineCurve("secp160k1", SecObjectIdentifiers.SecP160k1, secp160k1);
-			DefineCurve("secp160r1", SecObjectIdentifiers.SecP160r1, secp160r1);
-			DefineCurve("secp160r2", SecObjectIdentifiers.SecP160r2, secp160r2);
-			DefineCurve("secp192k1", SecObjectIdentifiers.SecP192k1, secp192k1);
-			DefineCurve("secp192r1", SecObjectIdentifiers.SecP192r1, secp192r1);
-			DefineCurve("secp224k1", SecObjectIdentifiers.SecP224k1, secp224k1);
-			DefineCurve("secp224r1", SecObjectIdentifiers.SecP224r1, secp224r1);
-			DefineCurve("secp256k1", SecObjectIdentifiers.SecP256k1, secp256k1);
-			DefineCurve("secp256r1", SecObjectIdentifiers.SecP256r1, secp256r1);
-			DefineCurve("secp384r1", SecObjectIdentifiers.SecP384r1, secp384r1);
-			DefineCurve("secp521r1", SecObjectIdentifiers.SecP521r1, secp521r1);
-			DefineCurve("sect113r1", SecObjectIdentifiers.SecT113r1, sect113r1);
-			DefineCurve("sect113r2", SecObjectIdentifiers.SecT113r2, sect113r2);
-			DefineCurve("sect131r1", SecObjectIdentifiers.SecT131r1, sect131r1);
-			DefineCurve("sect131r2", SecObjectIdentifiers.SecT131r2, sect131r2);
-			DefineCurve("sect163k1", SecObjectIdentifiers.SecT163k1, sect163k1);
-			DefineCurve("sect163r1", SecObjectIdentifiers.SecT163r1, sect163r1);
-			DefineCurve("sect163r2", SecObjectIdentifiers.SecT163r2, sect163r2);
-			DefineCurve("sect193r1", SecObjectIdentifiers.SecT193r1, sect193r1);
-			DefineCurve("sect193r2", SecObjectIdentifiers.SecT193r2, sect193r2);
-			DefineCurve("sect233k1", SecObjectIdentifiers.SecT233k1, sect233k1);
-			DefineCurve("sect233r1", SecObjectIdentifiers.SecT233r1, sect233r1);
-			DefineCurve("sect239k1", SecObjectIdentifiers.SecT239k1, sect239k1);
-			DefineCurve("sect283k1", SecObjectIdentifiers.SecT283k1, sect283k1);
-			DefineCurve("sect283r1", SecObjectIdentifiers.SecT283r1, sect283r1);
-			DefineCurve("sect409k1", SecObjectIdentifiers.SecT409k1, sect409k1);
-			DefineCurve("sect409r1", SecObjectIdentifiers.SecT409r1, sect409r1);
-			DefineCurve("sect571k1", SecObjectIdentifiers.SecT571k1, sect571k1);
-			DefineCurve("sect571r1", SecObjectIdentifiers.SecT571r1, sect571r1);
+			DefineCurve("secp112r1", ISecObjectIdentifiers.SecP112r1, secp112r1);
+			DefineCurve("secp112r2", ISecObjectIdentifiers.SecP112r2, secp112r2);
+			DefineCurve("secp128r1", ISecObjectIdentifiers.SecP128r1, secp128r1);
+			DefineCurve("secp128r2", ISecObjectIdentifiers.SecP128r2, secp128r2);
+			DefineCurve("secp160k1", ISecObjectIdentifiers.SecP160k1, secp160k1);
+			DefineCurve("secp160r1", ISecObjectIdentifiers.SecP160r1, secp160r1);
+			DefineCurve("secp160r2", ISecObjectIdentifiers.SecP160r2, secp160r2);
+			DefineCurve("secp192k1", ISecObjectIdentifiers.SecP192k1, secp192k1);
+			DefineCurve("secp192r1", ISecObjectIdentifiers.SecP192r1, secp192r1);
+			DefineCurve("secp224k1", ISecObjectIdentifiers.SecP224k1, secp224k1);
+			DefineCurve("secp224r1", ISecObjectIdentifiers.SecP224r1, secp224r1);
+			DefineCurve("secp256k1", ISecObjectIdentifiers.SecP256k1, secp256k1);
+			DefineCurve("secp256r1", ISecObjectIdentifiers.SecP256r1, secp256r1);
+			DefineCurve("secp384r1", ISecObjectIdentifiers.SecP384r1, secp384r1);
+			DefineCurve("secp521r1", ISecObjectIdentifiers.SecP521r1, secp521r1);
+			DefineCurve("sect113r1", ISecObjectIdentifiers.SecT113r1, sect113r1);
+			DefineCurve("sect113r2", ISecObjectIdentifiers.SecT113r2, sect113r2);
+			DefineCurve("sect131r1", ISecObjectIdentifiers.SecT131r1, sect131r1);
+			DefineCurve("sect131r2", ISecObjectIdentifiers.SecT131r2, sect131r2);
+			DefineCurve("sect163k1", ISecObjectIdentifiers.SecT163k1, sect163k1);
+			DefineCurve("sect163r1", ISecObjectIdentifiers.SecT163r1, sect163r1);
+			DefineCurve("sect163r2", ISecObjectIdentifiers.SecT163r2, sect163r2);
+			DefineCurve("sect193r1", ISecObjectIdentifiers.SecT193r1, sect193r1);
+			DefineCurve("sect193r2", ISecObjectIdentifiers.SecT193r2, sect193r2);
+			DefineCurve("sect233k1", ISecObjectIdentifiers.SecT233k1, sect233k1);
+			DefineCurve("sect233r1", ISecObjectIdentifiers.SecT233r1, sect233r1);
+			DefineCurve("sect239k1", ISecObjectIdentifiers.SecT239k1, sect239k1);
+			DefineCurve("sect283k1", ISecObjectIdentifiers.SecT283k1, sect283k1);
+			DefineCurve("sect283r1", ISecObjectIdentifiers.SecT283r1, sect283r1);
+			DefineCurve("sect409k1", ISecObjectIdentifiers.SecT409k1, sect409k1);
+			DefineCurve("sect409r1", ISecObjectIdentifiers.SecT409r1, sect409r1);
+			DefineCurve("sect571k1", ISecObjectIdentifiers.SecT571k1, sect571k1);
+			DefineCurve("sect571r1", ISecObjectIdentifiers.SecT571r1, sect571r1);
 		}
 	}
 }

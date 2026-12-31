@@ -11,16 +11,16 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * <pre>
- *  CrlIdentifier ::= SEQUENCE
- * {
- *   crlissuer    Name,
- *   crlIssuedTime  UTCTime,
- *   crlNumber    INTEGER OPTIONAL
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+///  CrlIdentifier ::= SEQUENCE
+/// {
+///   crlissuer    Name,
+///   crlIssuedTime  UTCTime,
+///   crlNumber    INTEGER OPTIONAL
+/// }
+/// </code>
+/// </summary>
 public partial class CrlIdentifier : Asn1Encodable {
 	private X500Name crlIssuer;
 

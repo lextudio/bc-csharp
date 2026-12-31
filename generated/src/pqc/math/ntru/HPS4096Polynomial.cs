@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Pqc.Math.Ntru;
 using Org.BouncyCastle.Sharpen;
 using NtruhpsParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruhpsParameterSet;
 
-/*
- * Polynomial class for HPS parameters with q = 4096
- */
+/// <summary>Polynomial class for HPS parameters with q = 4096</summary>
 public partial class Hps4096Polynomial : HpsPolynomial {
 	public Hps4096Polynomial(NtruhpsParameterSet @params) : base(@params) {
 	}

@@ -4,11 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IDerivationParameters = Org.BouncyCastle.Crypto.IDerivationParameters;
 
-/*
- * Note that counter is only supported at the location presented in the
- * NIST SP 800-108 specification, not in the additional locations present
- * in the CAVP test vectors.
- */
+/// <summary>
+/// Note that counter is only supported at the location presented in the
+/// NIST SP 800-108 specification, not in the additional locations present
+/// in the CAVP test vectors.
+/// </summary>
 public sealed partial class KdfDoublePipelineIterationParameters : IDerivationParameters {
 	// could be any valid value, using 32, don't know why
 	private const int UNUSED_R = 32;

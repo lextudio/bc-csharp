@@ -9,14 +9,14 @@ using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
 internal partial class EacTagged {
 	internal static Asn1TaggedObject Create(int eacTag, Asn1Sequence seq) {
-		return new DerTaggedObject(false, IBerTags.APPLICATION, eacTag, seq);
+		return new DerTaggedObject(false, IBerTags.Application, eacTag, seq);
 	}
 
 	internal static Asn1TaggedObject Create(int eacTag, PublicKeyDataObject key) {
-		return new DerTaggedObject(false, IBerTags.APPLICATION, eacTag, key);
+		return new DerTaggedObject(false, IBerTags.Application, eacTag, key);
 	}
 
 	internal static Asn1TaggedObject Create(int eacTag, byte[] octets) {
-		return new DerTaggedObject(false, IBerTags.APPLICATION, eacTag, new DerOctetString(octets));
+		return new DerTaggedObject(false, IBerTags.Application, eacTag, new DerOctetString(octets));
 	}
 }

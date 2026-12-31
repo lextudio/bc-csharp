@@ -5,32 +5,30 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using DefaultBufferedBlockCipher = Org.BouncyCastle.Crypto.DefaultBufferedBlockCipher;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
+using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextException;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * A Cipher Text Stealing (CTS) mode cipher. CTS allows block ciphers to
- * be used to produce cipher text which is the same length as the plain text.
- * <p>
- *     This class implements the NIST version as documented in "Addendum to NIST SP 800-38A, Recommendation for Block Cipher Modes of Operation: Three Variants of Ciphertext Stealing for CBC Mode"
- * </p>
- */
+/// <summary>
+/// A Cipher Text Stealing (CTS) mode cipher. CTS allows block ciphers to
+/// be used to produce cipher text which is the same length as the plain text.
+/// </summary>
+/// <remarks>
+/// This class implements the NIST version as documented in "Addendum to NIST SP 800-38A, Recommendation for Block Cipher Modes of Operation: Three Variants of Ciphertext Stealing for CBC Mode"
+/// </remarks>
 public partial class NistctsBlockCipher : DefaultBufferedBlockCipher {
-	public const int CS1 = 1;
+	public const int Cs1 = 1;
 
-	public const int CS2 = 2;
+	public const int Cs2 = 2;
 
-	public const int CS3 = 3;
+	public const int Cs3 = 3;
 
 	private readonly int type;
 
 	private readonly int blockSize;
 
-	/*
-	 * Create a buffered block cipher that uses NIST Cipher Text Stealing
-	 *
-	 * @param type type of CTS mode (CS1, CS2, or CS3)
-	 * @param cipher the underlying block cipher used to create the CBC block cipher this cipher uses..
-	 */
+	/// <summary>Create a buffered block cipher that uses NIST Cipher Text Stealing</summary>
+	/// <param name="type">type of CTS mode (CS1, CS2, or CS3)</param>
+	/// <param name="cipher">the underlying block cipher used to create the CBC block cipher this cipher uses..</param>
 	public NistctsBlockCipher(int type, IBlockCipher cipher) {
 		this.type = type;
 		this.cipher = CbcBlockCipher.NewInstance(cipher);
@@ -39,14 +37,15 @@ public partial class NistctsBlockCipher : DefaultBufferedBlockCipher {
 		bufOff = 0;
 	}
 
-	/*
-	 * return the size of the output buffer required for an update
-	 * an input of len bytes.
-	 *
-	 * @param len the length of the input.
-	 * @return the space required to accommodate a call to update
-	 * with len bytes of input.
-	 */
+	/// <summary>
+	/// return the size of the output buffer required for an update
+	/// an input of len bytes.
+	/// </summary>
+	/// <param name="len">the length of the input.</param>
+	/// <returns>
+	/// the space required to accommodate a call to update
+	/// with len bytes of input.
+	/// </returns>
 	public override int GetUpdateOutputSize(int len) {
 		int total = len + bufOff;
 		int leftOver = total % buf.Length;
@@ -56,28 +55,26 @@ public partial class NistctsBlockCipher : DefaultBufferedBlockCipher {
 		return total - leftOver;
 	}
 
-	/*
-	 * return the size of the output buffer required for an update plus a
-	 * doFinal with an input of len bytes.
-	 *
-	 * @param len the length of the input.
-	 * @return the space required to accommodate a call to update and doFinal
-	 * with len bytes of input.
-	 */
+	/// <summary>
+	/// return the size of the output buffer required for an update plus a
+	/// doFinal with an input of len bytes.
+	/// </summary>
+	/// <param name="len">the length of the input.</param>
+	/// <returns>
+	/// the space required to accommodate a call to update and doFinal
+	/// with len bytes of input.
+	/// </returns>
 	public override int GetOutputSize(int len) {
 		return len + bufOff;
 	}
 
-	/*
-	 * process a single byte, producing an output block if necessary.
-	 *
-	 * @param in the input byte.
-	 * @param out the space for any output that might be produced.
-	 * @param outOff the offset from which the output will be copied.
-	 * @return the number of output bytes copied to out.
-	 * @throws org.bouncycastle.crypto.DataLengthException if there isn't enough space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 */
+	/// <summary>process a single byte, producing an output block if necessary.</summary>
+	/// <param name="in">the input byte.</param>
+	/// <param name="out">the space for any output that might be produced.</param>
+	/// <param name="outOff">the offset from which the output will be copied.</param>
+	/// <returns>the number of output bytes copied to out.</returns>
+	/// <exception cref="DataLengthException">if there isn't enough space in out.</exception>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	public override int ProcessByte(byte @in, byte[] @out, int outOff) {
 		int resultLen = 0;
 		if (bufOff == buf.Length) {
@@ -89,23 +86,20 @@ public partial class NistctsBlockCipher : DefaultBufferedBlockCipher {
 		return resultLen;
 	}
 
-	/*
-	 * process an array of bytes, producing output if necessary.
-	 *
-	 * @param in the input byte array.
-	 * @param inOff the offset at which the input data starts.
-	 * @param len the number of bytes to be copied out of the input array.
-	 * @param out the space for any output that might be produced.
-	 * @param outOff the offset from which the output will be copied.
-	 * @return the number of output bytes copied to out.
-	 * @throws org.bouncycastle.crypto.DataLengthException if there isn't enough space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 */
+	/// <summary>process an array of bytes, producing output if necessary.</summary>
+	/// <param name="in">the input byte array.</param>
+	/// <param name="inOff">the offset at which the input data starts.</param>
+	/// <param name="len">the number of bytes to be copied out of the input array.</param>
+	/// <param name="out">the space for any output that might be produced.</param>
+	/// <param name="outOff">the offset from which the output will be copied.</param>
+	/// <returns>the number of output bytes copied to out.</returns>
+	/// <exception cref="DataLengthException">if there isn't enough space in out.</exception>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	public override int ProcessBytes(byte[] @in, int inOff, int len, byte[] @out, int outOff) {
 		if (len < 0) {
 			throw new System.ArgumentException("Can't have a negative input length!");
 		}
-		int blockSize = GetBlockSize();
+		int blockSize = BlockSize;
 		int length = GetUpdateOutputSize(len);
 		if (length > 0) {
 			if ((outOff + length) > @out.Length) {
@@ -139,19 +133,22 @@ public partial class NistctsBlockCipher : DefaultBufferedBlockCipher {
 		return resultLen;
 	}
 
-	/*
-	 * Process the last block in the buffer.
-	 *
-	 * @param out the array the block currently being held is copied into.
-	 * @param outOff the offset at which the copying starts.
-	 * @return the number of output bytes copied to out.
-	 * @throws org.bouncycastle.crypto.DataLengthException if there is insufficient space in out for
-	 * the output.
-	 * @throws IllegalStateException if the underlying cipher is not
-	 * initialised.
-	 * @throws org.bouncycastle.crypto.InvalidCipherTextException if cipher text decrypts wrongly (in
-	 * case the exception will never get thrown).
-	 */
+	/// <summary>Process the last block in the buffer.</summary>
+	/// <param name="out">the array the block currently being held is copied into.</param>
+	/// <param name="outOff">the offset at which the copying starts.</param>
+	/// <returns>the number of output bytes copied to out.</returns>
+	/// <exception cref="DataLengthException">
+	/// if there is insufficient space in out for
+	/// the output.
+	/// </exception>
+	/// <exception cref="InvalidCipherTextException">
+	/// if cipher text decrypts wrongly (in
+	/// case the exception will never get thrown).
+	/// </exception>
+	/// <remarks>
+	/// Throws <c>IllegalStateException</c> if the underlying cipher is not
+	/// initialised.
+	/// </remarks>
 	public override int DoFinal(byte[] @out, int outOff) {
 		if (bufOff + outOff > @out.Length) {
 			throw new OutputLengthException("output buffer to small in doFinal");
@@ -165,11 +162,11 @@ public partial class NistctsBlockCipher : DefaultBufferedBlockCipher {
 			}
 			if (bufOff > blockSize) {
 				byte[] lastBlock = new byte[blockSize];
-				if (this.type == CS2 || this.type == CS3) {
+				if (this.type == Cs2 || this.type == Cs3) {
 					cipher.ProcessBlock(buf, 0, block, 0);
 					JavaSystem.Arraycopy(buf, blockSize, lastBlock, 0, len);
 					cipher.ProcessBlock(lastBlock, 0, lastBlock, 0);
-					if (this.type == CS2 && len == blockSize) {
+					if (this.type == Cs2 && len == blockSize) {
 						JavaSystem.Arraycopy(block, 0, @out, outOff, blockSize);
 						JavaSystem.Arraycopy(lastBlock, 0, @out, outOff + blockSize, len);
 					}
@@ -198,7 +195,7 @@ public partial class NistctsBlockCipher : DefaultBufferedBlockCipher {
 			}
 			byte[] lastBlock = new byte[blockSize];
 			if (bufOff > blockSize) {
-				if (this.type == CS3 || (this.type == CS2 && ((buf.Length - bufOff) % blockSize) != 0)) {
+				if (this.type == Cs3 || (this.type == Cs2 && ((buf.Length - bufOff) % blockSize) != 0)) {
 					if (cipher is ICbcModeCipher) {
 						IBlockCipher c = ((ICbcModeCipher)cipher).UnderlyingCipher;
 						c.ProcessBlock(buf, 0, block, 0);

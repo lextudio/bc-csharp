@@ -10,16 +10,17 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- *
- * Classic McEliece Public Key Format.
- * See https://datatracker.ietf.org/doc/draft-uni-qsckeys/ for details.
- * <pre>
- *     FALCONPublicKey := SEQUENCE {
- *         h           OCTET STRING       -- integer polynomial h
- *     }
- * </pre>
- */
+/// <summary>
+/// Classic McEliece Public Key Format.
+/// See https://datatracker.ietf.org/doc/draft-uni-qsckeys/ for details.
+/// </summary>
+/// <remarks>
+/// <code>
+///     FALCONPublicKey := SEQUENCE {
+///         h           OCTET STRING       -- integer polynomial h
+///     }
+/// </code>
+/// </remarks>
 public partial class FalconPublicKey : Asn1Encodable {
 	private byte[] h;
 
@@ -27,9 +28,7 @@ public partial class FalconPublicKey : Asn1Encodable {
 		this.h = h;
 	}
 
-	/*
-	 * @deprecated use getInstance()
-	 */
+	/// <remarks>Deprecated. use getInstance()</remarks>
 	public FalconPublicKey(Asn1Sequence seq) {
 		h = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
 	}

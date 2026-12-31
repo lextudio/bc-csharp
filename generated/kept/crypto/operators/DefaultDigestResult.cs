@@ -27,6 +27,6 @@ namespace Org.BouncyCastle.Crypto.Operators
         public int Collect(Span<byte> output) => m_digest.DoFinal(output);
 
         /// <inheritdoc/>
-        public int GetMaxResultLength() => m_digest.GetDigestSize();
+        public int MaxResultLength => m_digest.GetDigestSize();
     }
 }

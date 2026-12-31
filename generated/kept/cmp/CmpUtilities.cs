@@ -35,8 +35,8 @@ namespace Org.BouncyCastle.Cmp
              * defers to RFC 9481 instead. Ed448 uses SHAKE256 with a 512-bit output, which in CMP is plain
              * id-shake256 (RFC 9481 2.2), not the id-shake256-len form CMS uses for Ed448 (RFC 8419).
              */
-            AddCertHashAlgorithm(EdECObjectIdentifiers.id_Ed25519, NistObjectIdentifiers.IdSha512);
-            AddCertHashAlgorithm(EdECObjectIdentifiers.id_Ed448, NistObjectIdentifiers.IdShake256);
+            AddCertHashAlgorithm(IEdECObjectIdentifiers.id_Ed25519, INistObjectIdentifiers.IdSha512);
+            AddCertHashAlgorithm(IEdECObjectIdentifiers.id_Ed448, INistObjectIdentifiers.IdShake256);
 
             /*
              * ML-DSA and SLH-DSA: the pre-hash variants specify their hash; the pure variants specify none, and no
@@ -64,8 +64,8 @@ namespace Org.BouncyCastle.Cmp
              * NOTE: HSS/LMS is in the same position, but is left to the digest algorithm finder (SHA-256), which
              * is what it has always used here, and what bc-java sends.
              */
-            HashAlgRequired.Add(IanaObjectIdentifiers.id_alg_xmss_hashsig);
-            HashAlgRequired.Add(IanaObjectIdentifiers.id_alg_xmssmt_hashsig);
+            HashAlgRequired.Add(IIanaObjectIdentifiers.id_alg_xmss_hashsig);
+            HashAlgRequired.Add(IIanaObjectIdentifiers.id_alg_xmssmt_hashsig);
         }
 
         private static void AddCertHashAlgorithm(DerObjectIdentifier signatureOid, DerObjectIdentifier digestOid) =>

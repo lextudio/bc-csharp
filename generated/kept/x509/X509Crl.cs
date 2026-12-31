@@ -98,7 +98,7 @@ namespace Org.BouncyCastle.X509
         public virtual CertificateList CertificateList => m_certificateList;
 
         /// <summary>Returns the extensions of the CRL, or null for a version 1 CRL.</summary>
-        protected override X509Extensions GetX509Extensions() =>
+        protected override X509Extensions X509Extensions =>
             m_certificateList.Version >= 2 ? m_certificateList.Extensions : null;
 
         // TODO[api] Rename 'key' to 'publicKey'
@@ -213,7 +213,7 @@ namespace Org.BouncyCastle.X509
         public virtual X509CrlEntry GetRevokedCertificate(BigInteger serialNumber)
         {
             X509Name certificateIssuer = null;
-            foreach (CrlEntry entry in m_certificateList.GetRevokedCertificateEnumeration())
+            foreach (CrlEntry entry in m_certificateList.RevokedCertificateEnumeration)
             {
                 certificateIssuer = X509CrlEntry.LoadCertificateIssuer(entry, m_isIndirect, certificateIssuer);
 
@@ -231,7 +231,7 @@ namespace Org.BouncyCastle.X509
         /// </summary>
         public virtual X509CrlEntry GetRevokedCertificate(X509Certificate certificate)
         {
-            var entries = m_certificateList.GetRevokedCertificateEnumeration().GetEnumerator();
+            var entries = m_certificateList.RevokedCertificateEnumeration.GetEnumerator();
             if (entries.MoveNext())
             {
                 var certIssuer = certificate.IssuerDN;
@@ -269,38 +269,40 @@ namespace Org.BouncyCastle.X509
         }
 
         /// <summary>Return the entries of all the revoked certificates listed in the CRL.</summary>
-        /// <returns>The entries, or null if there are none.</returns>
-        public virtual ISet<X509CrlEntry> GetRevokedCertificates()
-        {
-            var entries = m_certificateList.GetRevokedCertificateEnumeration().GetEnumerator();
-            if (!entries.MoveNext())
-                return null;
+        /// <value>The entries, or null if there are none.</value>
+        public virtual ISet<X509CrlEntry> RevokedCertificates {
+        	get {
+	            var entries = m_certificateList.RevokedCertificateEnumeration.GetEnumerator();
+	            if (!entries.MoveNext())
+	                return null;
 
-            var entrySet = new HashSet<X509CrlEntry>();
-            X509Name certificateIssuer = null;
-            do
-            {
-                var entry = entries.Current;
-                certificateIssuer = X509CrlEntry.LoadCertificateIssuer(entry, m_isIndirect, certificateIssuer);
-                entrySet.Add(new X509CrlEntry(entry, certificateIssuer));
-            }
-            while (entries.MoveNext());
+	            var entrySet = new HashSet<X509CrlEntry>();
+	            X509Name certificateIssuer = null;
+	            do
+	            {
+	                var entry = entries.Current;
+	                certificateIssuer = X509CrlEntry.LoadCertificateIssuer(entry, m_isIndirect, certificateIssuer);
+	                entrySet.Add(new X509CrlEntry(entry, certificateIssuer));
+	            }
+	            while (entries.MoveNext());
 
-            return entrySet;
+	            return entrySet;
+	        }
         }
 
         /// <summary>Return the DER encoding of the tbsCertList field.</summary>
         /// <exception cref="CrlException">The field could not be encoded.</exception>
-        public virtual byte[] GetTbsCertList()
-        {
-            try
-            {
-                return m_certificateList.TbsCertList.GetDerEncoded();
-            }
-            catch (IOException e)
-            {
-                throw new CrlException("Encoding error", e);
-            }
+        public virtual byte[] TbsCertList {
+        	get {
+	            try
+	            {
+	                return m_certificateList.TbsCertList.DerEncoded;
+	            }
+	            catch (IOException e)
+	            {
+	                throw new CrlException("Encoding error", e);
+	            }
+	        }
         }
 
         /// <summary>Return the signature octets.</summary>
@@ -384,7 +386,7 @@ namespace Org.BouncyCastle.X509
             buf.Append("          Next update: ").Append(NextUpdate).AppendLine();
             buf.Append("  Signature Algorithm: ").Append(SigAlgName).AppendLine();
 
-            byte[] sig = m_certificateList.Signature.GetBytes();
+            byte[] sig = m_certificateList.Signature.Bytes;
             int sigPos = System.Math.Min(20, sig.Length);
 
             buf.Append("            Signature: ").AppendLine(Hex.ToHexString(sig, 0, sigPos));
@@ -461,7 +463,7 @@ namespace Org.BouncyCastle.X509
                 while (e.MoveNext());
             }
 
-            var certSet = GetRevokedCertificates();
+            var certSet = RevokedCertificates;
             if (certSet != null)
             {
                 foreach (X509CrlEntry entry in certSet)

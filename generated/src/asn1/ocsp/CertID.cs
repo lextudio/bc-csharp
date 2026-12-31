@@ -119,16 +119,16 @@ public partial class CertID : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * CertID          ::=     SEQUENCE {
-	 *     hashAlgorithm       AlgorithmIdentifier,
-	 *     issuerNameHash      OCTET STRING, -- Hash of Issuer's DN
-	 *     issuerKeyHash       OCTET STRING, -- Hash of Issuers public key
-	 *     serialNumber        CertificateSerialNumber }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// CertID          ::=     SEQUENCE {
+	///     hashAlgorithm       AlgorithmIdentifier,
+	///     issuerNameHash      OCTET STRING, -- Hash of Issuer's DN
+	///     issuerKeyHash       OCTET STRING, -- Hash of Issuers public key
+	///     serialNumber        CertificateSerialNumber }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
 		v.Add(hashAlgorithm);

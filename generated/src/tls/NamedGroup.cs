@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 7919
- */
+/// <summary>RFC 7919</summary>
 public partial class NamedGroup {
 	/*
 	 * RFC 4492 5.1.1
@@ -93,19 +91,19 @@ public partial class NamedGroup {
 	/*
 	 * RFC 9189
 	 */
-	public const int GC256A = 34;
+	public const int Gc256a = 34;
 
-	public const int GC256B = 35;
+	public const int Gc256b = 35;
 
-	public const int GC256C = 36;
+	public const int Gc256c = 36;
 
-	public const int GC256D = 37;
+	public const int Gc256d = 37;
 
-	public const int GC512A = 38;
+	public const int Gc512a = 38;
 
-	public const int GC512B = 39;
+	public const int Gc512b = 39;
 
-	public const int GC512C = 40;
+	public const int Gc512c = 40;
 
 	/*
 	 * RFC 8998
@@ -141,31 +139,31 @@ public partial class NamedGroup {
 
 	public const int arbitrary_explicit_char2_curves = 0xFF02;
 
-	/* @deprecated Experimental API (unstable): unofficial value from Open Quantum Safe project. */
+	/// <remarks>Deprecated. Experimental API (unstable): unofficial value from Open Quantum Safe project.</remarks>
 	public const int OQS_mlkem512 = 0x0247;
 
-	/* @deprecated Experimental API (unstable): unofficial value from Open Quantum Safe project. */
+	/// <remarks>Deprecated. Experimental API (unstable): unofficial value from Open Quantum Safe project.</remarks>
 	public const int OQS_mlkem768 = 0x0248;
 
-	/* @deprecated Experimental API (unstable): unofficial value from Open Quantum Safe project. */
+	/// <remarks>Deprecated. Experimental API (unstable): unofficial value from Open Quantum Safe project.</remarks>
 	public const int OQS_mlkem1024 = 0x0249;
 
 	/*
 	 * draft-ietf-tls-mlkem-11 (formerly draft-connolly-tls-mlkem-key-agreement); IANA has assigned these
 	 * values.
 	 */
-	public const int MLKEM512 = 0x0200;
+	public const int Mlkem512 = 0x0200;
 
-	public const int MLKEM768 = 0x0201;
+	public const int Mlkem768 = 0x0201;
 
-	public const int MLKEM1024 = 0x0202;
+	public const int Mlkem1024 = 0x0202;
 
 	/*
 	 * RFC 10024 (was draft-ietf-tls-ecdhe-mlkem)
 	 */
 	public const int SecP256r1MLKEM768 = 0x11EB;
 
-	public const int X25519MLKEM768 = 0x11EC;
+	public const int X25519mlkem768 = 0x11EC;
 
 	public const int SecP384r1MLKEM1024 = 0x11ED;
 
@@ -242,10 +240,10 @@ public partial class NamedGroup {
 		case brainpoolP256r1:
 		case brainpoolP256r1tls13:
 		case curveSM2:
-		case GC256A:
-		case GC256B:
-		case GC256C:
-		case GC256D:
+		case Gc256a:
+		case Gc256b:
+		case Gc256c:
+		case Gc256d:
 		case secp256k1:
 		case secp256r1:
 			return 256;
@@ -263,9 +261,9 @@ public partial class NamedGroup {
 			return 446;
 		case brainpoolP512r1:
 		case brainpoolP512r1tls13:
-		case GC512A:
-		case GC512B:
-		case GC512C:
+		case Gc512a:
+		case Gc512b:
+		case Gc512c:
 			return 512;
 		case secp521r1:
 			return 521;
@@ -312,8 +310,8 @@ public partial class NamedGroup {
 		switch (namedGroup) {
 		case SecP256r1MLKEM768:
 			return secp256r1;
-		case X25519MLKEM768:
-			return MLKEM768;
+		case X25519mlkem768:
+			return Mlkem768;
 		case SecP384r1MLKEM1024:
 			return secp384r1;
 		case curveSM2MLKEM768:
@@ -326,13 +324,13 @@ public partial class NamedGroup {
 	public static int GetHybridSecond(int namedGroup) {
 		switch (namedGroup) {
 		case SecP256r1MLKEM768:
-			return MLKEM768;
-		case X25519MLKEM768:
+			return Mlkem768;
+		case X25519mlkem768:
 			return x25519;
 		case SecP384r1MLKEM1024:
-			return MLKEM1024;
+			return Mlkem1024;
 		case curveSM2MLKEM768:
-			return MLKEM768;
+			return Mlkem768;
 		default:
 			return -1;
 		}
@@ -346,7 +344,7 @@ public partial class NamedGroup {
 			return 65;
 		case secp384r1:
 			return 97;
-		case MLKEM768:
+		case Mlkem768:
 			return 1184;
 		}
 		return -1;
@@ -360,7 +358,7 @@ public partial class NamedGroup {
 			return 65;
 		case secp384r1:
 			return 97;
-		case MLKEM768:
+		case Mlkem768:
 			return 1088;
 		}
 		return -1;
@@ -369,33 +367,41 @@ public partial class NamedGroup {
 	public static string GetKemName(int namedGroup) {
 		switch (namedGroup) {
 		case OQS_mlkem512:
-		case MLKEM512:
+		case Mlkem512:
 			return "ML-KEM-512";
 		case OQS_mlkem768:
-		case MLKEM768:
+		case Mlkem768:
 			return "ML-KEM-768";
 		case OQS_mlkem1024:
-		case MLKEM1024:
+		case Mlkem1024:
 			return "ML-KEM-1024";
 		default:
 			return null;
 		}
 	}
 
-	public static int GetMaximumChar2CurveBits() {
-		return 571;
+	public static int MaximumChar2CurveBits {
+		get {
+			return 571;
+		}
 	}
 
-	public static int GetMaximumCurveBits() {
-		return 571;
+	public static int MaximumCurveBits {
+		get {
+			return 571;
+		}
 	}
 
-	public static int GetMaximumFiniteFieldBits() {
-		return 8192;
+	public static int MaximumFiniteFieldBits {
+		get {
+			return 8192;
+		}
 	}
 
-	public static int GetMaximumPrimeCurveBits() {
-		return 521;
+	public static int MaximumPrimeCurveBits {
+		get {
+			return 521;
+		}
 	}
 
 	public static string GetName(int namedGroup) {
@@ -413,19 +419,19 @@ public partial class NamedGroup {
 			return "brainpoolP384r1tls13";
 		case brainpoolP512r1tls13:
 			return "brainpoolP512r1tls13";
-		case GC256A:
+		case Gc256a:
 			return "GC256A";
-		case GC256B:
+		case Gc256b:
 			return "GC256B";
-		case GC256C:
+		case Gc256c:
 			return "GC256C";
-		case GC256D:
+		case Gc256d:
 			return "GC256D";
-		case GC512A:
+		case Gc512a:
 			return "GC512A";
-		case GC512B:
+		case Gc512b:
 			return "GC512B";
-		case GC512C:
+		case Gc512c:
 			return "GC512C";
 		case curveSM2:
 			return "curveSM2";
@@ -435,15 +441,15 @@ public partial class NamedGroup {
 			return "OQS_mlkem768";
 		case OQS_mlkem1024:
 			return "OQS_mlkem1024";
-		case MLKEM512:
+		case Mlkem512:
 			return "MLKEM512";
-		case MLKEM768:
+		case Mlkem768:
 			return "MLKEM768";
-		case MLKEM1024:
+		case Mlkem1024:
 			return "MLKEM1024";
 		case SecP256r1MLKEM768:
 			return "SecP256r1MLKEM768";
-		case X25519MLKEM768:
+		case X25519mlkem768:
 			return "X25519MLKEM768";
 		case SecP384r1MLKEM1024:
 			return "SecP384r1MLKEM1024";
@@ -533,7 +539,7 @@ public partial class NamedGroup {
 	public static bool RefersToASpecificHybrid(int namedGroup) {
 		switch (namedGroup) {
 		case SecP256r1MLKEM768:
-		case X25519MLKEM768:
+		case X25519mlkem768:
 		case SecP384r1MLKEM1024:
 		case curveSM2MLKEM768:
 			return true;
@@ -547,9 +553,9 @@ public partial class NamedGroup {
 		case OQS_mlkem512:
 		case OQS_mlkem768:
 		case OQS_mlkem1024:
-		case MLKEM512:
-		case MLKEM768:
-		case MLKEM1024:
+		case Mlkem512:
+		case Mlkem768:
+		case Mlkem1024:
 			return true;
 		default:
 			return false;

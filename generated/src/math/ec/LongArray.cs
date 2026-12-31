@@ -162,7 +162,7 @@ internal partial class LongArray {
 			}
 			w = m_ints[--i];
 		} while (w == 0);
-		return i * Longs.SIZE + Longs.BitLength(w);
+		return i * Longs.Size + Longs.BitLength(w);
 	}
 
 	private int DegreeFrom(int limit) {
@@ -174,7 +174,7 @@ internal partial class LongArray {
 			}
 			w = m_ints[--i];
 		} while (w == 0);
-		return i * Longs.SIZE + Longs.BitLength(w);
+		return i * Longs.Size + Longs.BitLength(w);
 	}
 
 	//    private int lowestCoefficient()
@@ -209,7 +209,7 @@ internal partial class LongArray {
 	public virtual BigInteger ToBigInteger() {
 		int usedLen = GetUsedLength();
 		if (usedLen == 0) {
-			return IECConstants.ZERO;
+			return IECConstants.Zero;
 		}
 		long highestInt = m_ints[usedLen - 1];
 		byte[] temp = new byte[8];
@@ -1394,7 +1394,7 @@ internal partial class LongArray {
 	//        {
 	//            if (numTerms % 5 == 0)
 	//            {
-	////                t1 = expItohTsujii23(t1, 5, m, ks);
+	/// <summary>/                t1 = expItohTsujii23(t1, 5, m, ks)</summary>
 	//
 	//                LongArray t3 = t1;
 	//                t1 = t1.modSquareN(scale, m, ks);

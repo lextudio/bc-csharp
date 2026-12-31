@@ -5,9 +5,7 @@ using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 
-/*
- * CertConfirmContent ::= SEQUENCE OF CertStatus
- */
+/// <summary>CertConfirmContent ::= SEQUENCE OF CertStatus</summary>
 public partial class CertConfirmContent : Asn1Encodable {
 	private readonly Asn1Sequence content;
 
@@ -33,13 +31,12 @@ public partial class CertConfirmContent : Asn1Encodable {
 		return result;
 	}
 
-	/*
-	 * <pre>
-	 * CertConfirmContent ::= SEQUENCE OF CertStatus
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// CertConfirmContent ::= SEQUENCE OF CertStatus
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return content;
 	}

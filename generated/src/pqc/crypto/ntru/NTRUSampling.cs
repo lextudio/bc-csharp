@@ -9,28 +9,20 @@ using NtruhpsParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruhpsPar
 using NtruhrssParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruhrssParameterSet;
 using Polynomial = Org.BouncyCastle.Pqc.Math.Ntru.Polynomial;
 
-/*
- * NTRU sampling.
- *
- * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.10
- */
+/// <summary>NTRU sampling.</summary>
+/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 internal partial class NtruSampling {
 	private readonly NtruParameterSet @params;
 
-	/*
-	 * Constructor
-	 *
-	 * @param params an NTRU parameter set
-	 */
+	/// <summary>Constructor</summary>
+	/// <param name="params">an NTRU parameter set</param>
 	public NtruSampling(NtruParameterSet @params) {
 		this.@params = @params;
 	}
 
-	/*
-	 * @param uniformBytes random byte array
-	 * @return a pair of polynomial {@code f} and {@code g}
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.10.1
-	 */
+	/// <param name="uniformBytes">random byte array</param>
+	/// <returns>a pair of polynomial <c>f</c> and <c>g</c></returns>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	public virtual PolynomialPair SampleFg(byte[] uniformBytes) {
 		// assert uniformBytes.length == this.params.sampleFgBytes();
 		if (this.@params is NtruhrssParameterSet) {
@@ -50,11 +42,9 @@ internal partial class NtruSampling {
 		}
 	}
 
-	/*
-	 * @param uniformBytes random byte array
-	 * @return a pair of polynomial {@code r} and {@code m}
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.10.2
-	 */
+	/// <param name="uniformBytes">random byte array</param>
+	/// <returns>a pair of polynomial <c>r</c> and <c>m</c></returns>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	public virtual PolynomialPair SampleRm(byte[] uniformBytes) {
 		// assert uniformBytes.length == this.params.sampleRmBytes();
 		if (this.@params is NtruhrssParameterSet) {
@@ -72,11 +62,9 @@ internal partial class NtruSampling {
 		}
 	}
 
-	/*
-	 * @param uniformBytes random byte array
-	 * @return a ternary polynomial
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.10.3
-	 */
+	/// <param name="uniformBytes">random byte array</param>
+	/// <returns>a ternary polynomial</returns>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	public virtual Polynomial SampleIid(byte[] uniformBytes) {
 		// assert uniformBytes.length == this.params.sampleIidBytes();
 		Polynomial r = this.@params.CreatePolynomial();
@@ -87,11 +75,11 @@ internal partial class NtruSampling {
 		return r;
 	}
 
-	/*
-	 * @param uniformBytes random byte array
-	 * @return a ternary polynomial with exactly q/16 − 1 coefficients equal to 1 and q/16 − 1 coefficient equal to −1
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.10.5
-	 */
+	/// <param name="uniformBytes">random byte array</param>
+	/// <returns>
+	/// a ternary polynomial with exactly q/16 − 1 coefficients equal to 1 and q/16 − 1 coefficient equal to −1
+	/// </returns>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	public virtual HpsPolynomial SampleFixedType(byte[] uniformBytes) {
 		// assert uniformBytes.length == this.params.sampleFixedTypeBytes();
 		int n = this.@params.N();
@@ -125,11 +113,9 @@ internal partial class NtruSampling {
 		return r;
 	}
 
-	/*
-	 * @param uniformBytes random byte array
-	 * @return a ternary polynomial that satisfies the non-negative correlation property
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.10.4
-	 */
+	/// <param name="uniformBytes">random byte array</param>
+	/// <returns>a ternary polynomial that satisfies the non-negative correlation property</returns>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	public virtual HrssPolynomial SampleIidPlus(byte[] uniformBytes) {
 		// assert uniformBytes.length == this.params.sampleIidBytes();
 		int n = this.@params.N();

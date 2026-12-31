@@ -82,18 +82,18 @@ public partial class EncKeyWithID : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * EncKeyWithID ::= SEQUENCE {
-	 *      privateKey           PrivateKeyInfo,
-	 *      identifier CHOICE {
-	 *         string               UTF8String,
-	 *         generalName          GeneralName
-	 *     } OPTIONAL
-	 * }
-	 * </pre>
-	 * @return an ASN.1 primitive composition of this EncKeyWithID.
-	 */
+	/// <summary>
+	/// <code>
+	/// EncKeyWithID ::= SEQUENCE {
+	///      privateKey           PrivateKeyInfo,
+	///      identifier CHOICE {
+	///         string               UTF8String,
+	///         generalName          GeneralName
+	///     } OPTIONAL
+	/// }
+	/// </code>
+	/// </summary>
+	/// <returns>an ASN.1 primitive composition of this EncKeyWithID.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(privKeyInfo);

@@ -11,7 +11,7 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
-using BCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.BCObjectIdentifiers;
+using IBCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.IBCObjectIdentifiers;
 using BikeParameters = Org.BouncyCastle.Pqc.Crypto.Bike.BikeParameters;
 using BikePrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Bike.BikePrivateKeyParameters;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
@@ -45,7 +45,7 @@ using NtruPlusParameters = Org.BouncyCastle.Pqc.Crypto.Ntruplus.NtruPlusParamete
 using NtruPlusPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Ntruplus.NtruPlusPrivateKeyParameters;
 using NtruPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Ntru.NtruPrivateKeyParameters;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
-using PqcObjectIdentifiers = Org.BouncyCastle.Pqc.Asn1.PqcObjectIdentifiers;
+using IPqcObjectIdentifiers = Org.BouncyCastle.Pqc.Asn1.IPqcObjectIdentifiers;
 using PrivateKeyInfo = Org.BouncyCastle.Asn1.Pkcs.PrivateKeyInfo;
 using QruovParameters = Org.BouncyCastle.Pqc.Crypto.Qruov.QruovParameters;
 using QruovPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Qruov.QruovPrivateKeyParameters;
@@ -70,17 +70,12 @@ using SphincsPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Sphincs.SphincsP
 using UovParameters = Org.BouncyCastle.Pqc.Crypto.Uov.UovParameters;
 using UovPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Uov.UovPrivateKeyParameters;
 
-/*
- * Factory for creating private key objects from PKCS8 PrivateKeyInfo objects.
- */
+/// <summary>Factory for creating private key objects from PKCS8 PrivateKeyInfo objects.</summary>
 public partial class PrivateKeyFactory {
-	/*
-	 * Create a private key parameter from a PKCS8 PrivateKeyInfo encoding.
-	 *
-	 * @param privateKeyInfoData the PrivateKeyInfo encoding
-	 * @return a suitable private key parameter
-	 * @throws IOException on an error decoding the key
-	 */
+	/// <summary>Create a private key parameter from a PKCS8 PrivateKeyInfo encoding.</summary>
+	/// <param name="privateKeyInfoData">the PrivateKeyInfo encoding</param>
+	/// <returns>a suitable private key parameter</returns>
+	/// <remarks>Throws <c>IOException</c> on an error decoding the key</remarks>
 	public static AsymmetricKeyParameter CreateKey(byte[] privateKeyInfoData) {
 		if (privateKeyInfoData == null) {
 			throw new System.ArgumentException("privateKeyInfoData array null");
@@ -91,35 +86,31 @@ public partial class PrivateKeyFactory {
 		return CreateKey(PrivateKeyInfo.GetInstance(Asn1Object.FromByteArray(privateKeyInfoData)));
 	}
 
-	/*
-	 * Create a private key parameter from a PKCS8 PrivateKeyInfo encoding read from a
-	 * stream.
-	 *
-	 * @param inStr the stream to read the PrivateKeyInfo encoding from
-	 * @return a suitable private key parameter
-	 * @throws IOException on an error decoding the key
-	 */
+	/// <summary>
+	/// Create a private key parameter from a PKCS8 PrivateKeyInfo encoding read from a
+	/// stream.
+	/// </summary>
+	/// <param name="inStr">the stream to read the PrivateKeyInfo encoding from</param>
+	/// <returns>a suitable private key parameter</returns>
+	/// <remarks>Throws <c>IOException</c> on an error decoding the key</remarks>
 	public static AsymmetricKeyParameter CreateKey(InputStream inStr) {
 		return CreateKey(PrivateKeyInfo.GetInstance((new Asn1InputStream(inStr)).ReadObject()));
 	}
 
-	/*
-	 * Create a private key parameter from the passed in PKCS8 PrivateKeyInfo object.
-	 *
-	 * @param keyInfo the PrivateKeyInfo object containing the key material
-	 * @return a suitable private key parameter
-	 * @throws IOException on an error decoding the key
-	 */
+	/// <summary>Create a private key parameter from the passed in PKCS8 PrivateKeyInfo object.</summary>
+	/// <param name="keyInfo">the PrivateKeyInfo object containing the key material</param>
+	/// <returns>a suitable private key parameter</returns>
+	/// <remarks>Throws <c>IOException</c> on an error decoding the key</remarks>
 	public static AsymmetricKeyParameter CreateKey(PrivateKeyInfo keyInfo) {
 		if (keyInfo == null) {
 			throw new System.ArgumentException("keyInfo array null");
 		}
 		AlgorithmIdentifier algId = keyInfo.PrivateKeyAlgorithm;
 		DerObjectIdentifier algOID = algId.Algorithm;
-		if (algOID.Equals(PqcObjectIdentifiers.sphincs256)) {
+		if (algOID.Equals(IPqcObjectIdentifiers.sphincs256)) {
 			return new SphincsPrivateKeyParameters(Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets(), Utils.Sphincs256LookupTreeAlgName(Sphincs256KeyParams.GetInstance(algId.Parameters)));
 		}
-		else if (algOID.Equals(PqcObjectIdentifiers.newHope)) {
+		else if (algOID.Equals(IPqcObjectIdentifiers.newHope)) {
 			return new NHPrivateKeyParameters(Convert(Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets()));
 		}
 		else if (Utils.sphincsPlusParams.ContainsKey(algOID)) {
@@ -128,7 +119,7 @@ public partial class PrivateKeyFactory {
 			if (obj is Asn1Sequence) {
 				SphincsPlusPrivateKey spKey = SphincsPlusPrivateKey.GetInstance(obj);
 				SphincsPlusPublicKey publicKey = spKey.PublicKey;
-				return new SphincsPlusPrivateKeyParameters(spParams, spKey.GetSkseed(), spKey.GetSkprf(), publicKey.GetPkseed(), publicKey.GetPkroot());
+				return new SphincsPlusPrivateKeyParameters(spParams, spKey.Skseed, spKey.Skprf, publicKey.Pkseed, publicKey.Pkroot);
 			}
 			else {
 				return new SphincsPlusPrivateKeyParameters(spParams, Asn1OctetString.GetInstance(obj).GetOctets());
@@ -154,7 +145,7 @@ public partial class PrivateKeyFactory {
 			SNtruPrimeParameters spParams = Utils.SntruprimeParamsLookup(algOID);
 			return new SNtruPrimePrivateKeyParameters(spParams, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(0)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(1)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(2)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(3)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(4)).GetOctets());
 		}
-		else if (algOID.Equals(BCObjectIdentifiers.dilithium2) || algOID.Equals(BCObjectIdentifiers.dilithium3) || algOID.Equals(BCObjectIdentifiers.dilithium5)) {
+		else if (algOID.Equals(IBCObjectIdentifiers.dilithium2) || algOID.Equals(IBCObjectIdentifiers.dilithium3) || algOID.Equals(IBCObjectIdentifiers.dilithium5)) {
 			Asn1Encodable keyObj = keyInfo.ParsePrivateKey();
 			DilithiumParameters dilParams = Utils.DilithiumParamsLookup(algOID);
 			if (keyObj is Asn1Sequence) {
@@ -165,11 +156,11 @@ public partial class PrivateKeyFactory {
 				}
 				if (keyInfo.PublicKeyData != null) {
 					DilithiumPublicKeyParameters pubParams = PublicKeyFactory.DilithiumConverter.GetPublicKeyParams(dilParams, keyInfo.PublicKeyData);
-					return new DilithiumPrivateKeyParameters(dilParams, DerBitString.GetInstance(keyEnc.GetObjectAt(1)).GetOctets(), DerBitString.GetInstance(keyEnc.GetObjectAt(2)).GetOctets(), DerBitString.GetInstance(keyEnc.GetObjectAt(3)).GetOctets(), DerBitString.GetInstance(keyEnc.GetObjectAt(4)).GetOctets(), DerBitString.GetInstance(keyEnc.GetObjectAt(5)).GetOctets(), DerBitString.GetInstance(keyEnc.GetObjectAt(6)).GetOctets(), pubParams.GetT1());
+					return new DilithiumPrivateKeyParameters(dilParams, DerBitString.GetInstance(keyEnc.GetObjectAt(1)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(2)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(3)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(4)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(5)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(6)).Octets, pubParams.GetT1());
 					// encT1
 				}
 				else {
-					return new DilithiumPrivateKeyParameters(dilParams, DerBitString.GetInstance(keyEnc.GetObjectAt(1)).GetOctets(), DerBitString.GetInstance(keyEnc.GetObjectAt(2)).GetOctets(), DerBitString.GetInstance(keyEnc.GetObjectAt(3)).GetOctets(), DerBitString.GetInstance(keyEnc.GetObjectAt(4)).GetOctets(), DerBitString.GetInstance(keyEnc.GetObjectAt(5)).GetOctets(), DerBitString.GetInstance(keyEnc.GetObjectAt(6)).GetOctets(), null);
+					return new DilithiumPrivateKeyParameters(dilParams, DerBitString.GetInstance(keyEnc.GetObjectAt(1)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(2)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(3)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(4)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(5)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(6)).Octets, null);
 				}
 			}
 			else if (keyObj is DerOctetString) {
@@ -184,12 +175,12 @@ public partial class PrivateKeyFactory {
 				throw new System.IO.IOException("not supported");
 			}
 		}
-		else if (algOID.Equals(BCObjectIdentifiers.falcon_512) || algOID.Equals(BCObjectIdentifiers.falcon_1024)) {
+		else if (algOID.Equals(IBCObjectIdentifiers.falcon_512) || algOID.Equals(IBCObjectIdentifiers.falcon_1024)) {
 			FalconPrivateKey falconKey = FalconPrivateKey.GetInstance(keyInfo.ParsePrivateKey());
 			FalconParameters falconParams = Utils.FalconParamsLookup(algOID);
 			return new FalconPrivateKeyParameters(falconParams, falconKey.Getf(), falconKey.GetG(), falconKey.GetF(), falconKey.GetPublicKey().GetH());
 		}
-		else if (algOID.Equals(BCObjectIdentifiers.old_falcon_512) || algOID.Equals(BCObjectIdentifiers.old_falcon_1024)) {
+		else if (algOID.Equals(IBCObjectIdentifiers.old_falcon_512) || algOID.Equals(IBCObjectIdentifiers.old_falcon_1024)) {
 			FalconPrivateKey falconKey = FalconPrivateKey.GetInstance(keyInfo.ParsePrivateKey());
 			FalconParameters falconParams = Utils.FalconParamsLookup(algOID);
 			return new FalconPrivateKeyParameters(falconParams, falconKey.Getf(), falconKey.GetG(), falconKey.GetF(), falconKey.GetPublicKey().GetH());
@@ -211,7 +202,7 @@ public partial class PrivateKeyFactory {
 			HqcParameters hqcParams = Utils.HqcParamsLookup(algOID);
 			return new HqcPrivateKeyParameters(hqcParams, keyEnc);
 		}
-		else if (BCObjectIdentifiers.mayo_1_r3.Equals(algOID) || BCObjectIdentifiers.mayo_2_r3.Equals(algOID) || BCObjectIdentifiers.mayo_3_r3.Equals(algOID) || BCObjectIdentifiers.mayo_5_r3.Equals(algOID)) {
+		else if (IBCObjectIdentifiers.mayo_1_r3.Equals(algOID) || IBCObjectIdentifiers.mayo_2_r3.Equals(algOID) || IBCObjectIdentifiers.mayo_3_r3.Equals(algOID) || IBCObjectIdentifiers.mayo_5_r3.Equals(algOID)) {
 			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
 			MayoParameters mayoParams = Utils.MayoParamsLookup(algOID);
 			return new MayoPrivateKeyParameters(mayoParams, keyEnc);
@@ -229,7 +220,7 @@ public partial class PrivateKeyFactory {
 				snovaPriv.GetPublicKeyParameters();
 			}
 			catch (System.InvalidOperationException e) {
-				throw Exceptions.IllegalArgumentException("inconsistent " + snovaParams.GetName() + " private key", e);
+				throw Exceptions.IllegalArgumentException("inconsistent " + snovaParams.Name + " private key", e);
 			}
 			return snovaPriv;
 		}
@@ -290,10 +281,10 @@ public partial class PrivateKeyFactory {
 		}
 	}
 
-	/*
-	 * So it seems for the new PQC algorithms, there's a couple of approaches to what goes in the OCTET STRING
-	 * and in this case there may also be SEQUENCE.
-	 */
+	/// <summary>
+	/// So it seems for the new PQC algorithms, there's a couple of approaches to what goes in the OCTET STRING
+	/// and in this case there may also be SEQUENCE.
+	/// </summary>
 	private static Asn1Object ParsePrimitiveString(Asn1OctetString octStr, int expectedLength) {
 		byte[] data = octStr.GetOctets();
 		//

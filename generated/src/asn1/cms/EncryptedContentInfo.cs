@@ -16,17 +16,18 @@ using DLTaggedObject = Org.BouncyCastle.Asn1.DLTaggedObject;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-6.1">RFC 5652</a> EncryptedContentInfo object.
- *
- * <pre>
- * EncryptedContentInfo ::= SEQUENCE {
- *     contentType ContentType,
- *     contentEncryptionAlgorithm ContentEncryptionAlgorithmIdentifier,
- *     encryptedContent [0] IMPLICIT EncryptedContent OPTIONAL
- * }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-6.1">RFC 5652</see> EncryptedContentInfo object.
+/// </summary>
+/// <remarks>
+/// <code>
+/// EncryptedContentInfo ::= SEQUENCE {
+///     contentType ContentType,
+///     contentEncryptionAlgorithm ContentEncryptionAlgorithmIdentifier,
+///     encryptedContent [0] IMPLICIT EncryptedContent OPTIONAL
+/// }
+/// </code>
+/// </remarks>
 public partial class EncryptedContentInfo : Asn1Encodable {
 	private DerObjectIdentifier contentType;
 
@@ -47,23 +48,21 @@ public partial class EncryptedContentInfo : Asn1Encodable {
 		contentType = (DerObjectIdentifier)seq.GetObjectAt(0);
 		contentEncryptionAlgorithm = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(1));
 		if (seq.Count > 2) {
-			encryptedContent = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(2), IBerTags.CONTEXT_SPECIFIC, 0), false);
+			encryptedContent = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(2), IBerTags.ContextSpecific, 0), false);
 		}
 	}
 
-	/*
-	 * Return an EncryptedContentInfo object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link EncryptedContentInfo} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an EncryptedContentInfo object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="EncryptedContentInfo"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static EncryptedContentInfo GetInstance(object obj) {
 		if (obj is EncryptedContentInfo) {
 			return (EncryptedContentInfo)obj;
@@ -92,15 +91,14 @@ public partial class EncryptedContentInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * The encoding follows the encrypted content: a {@link BEROctetString}
-	 * keeps the indefinite-length (BER) form this class has always produced,
-	 * any definite-length octet string (e.g. a parse of a DER-encoded
-	 * message, or a DEROctetString supplied by a generator honouring a
-	 * definite-length encoding request) yields a definite-length sequence.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// The encoding follows the encrypted content: a <see cref="BerOctetString"/>
+	/// keeps the indefinite-length (BER) form this class has always produced,
+	/// any definite-length octet string (e.g. a parse of a DER-encoded
+	/// message, or a DEROctetString supplied by a generator honouring a
+	/// definite-length encoding request) yields a definite-length sequence.
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(contentType);

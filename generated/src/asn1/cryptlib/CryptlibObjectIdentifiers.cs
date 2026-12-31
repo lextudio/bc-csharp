@@ -8,11 +8,7 @@ public partial class CryptlibObjectIdentifiers {
 
 	public static readonly DerObjectIdentifier ecc = cryptlib.Branch("1").Branch("5");
 
-	/*
-	 * Curve25519Legacy for use with ECDH.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#ec-curves">
-	 * RFC9580 - ECC Curves for OpenPGP</a>
-	 */
+	/// <summary>Curve25519Legacy for use with ECDH.</summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#ec-curves"/>
 	public static readonly DerObjectIdentifier curvey25519 = ecc.Branch("1");
 }

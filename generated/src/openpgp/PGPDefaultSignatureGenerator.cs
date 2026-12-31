@@ -14,43 +14,39 @@ public abstract partial class PgpDefaultSignatureGenerator {
 
 	protected readonly int version;
 
-	/*
-	 * Verification only: a second stream fed the pre-1.87 canonical text form, in which a bare CR
-	 * was hashed as CR LF, or null if no such fallback is wanted. See {@link #update(byte)}.
-	 */
+	/// <summary>
+	/// Verification only: a second stream fed the pre-1.87 canonical text form, in which a bare CR
+	/// was hashed as CR LF, or null if no such fallback is wanted. See <see cref="PgpDefaultSignatureGenerator.Update"/>.
+	/// </summary>
 	protected OutputStream legacyTextSigOut;
 
-	/*
-	 * Set once the text-mode input has contained a CR not followed by LF, the only input on which
-	 * the current and the legacy canonical text forms differ.
-	 */
+	/// <summary>
+	/// Set once the text-mode input has contained a CR not followed by LF, the only input on which
+	/// the current and the legacy canonical text forms differ.
+	/// </summary>
 	protected bool sawBareCR;
 
 	public PgpDefaultSignatureGenerator(int version) {
 		this.version = version;
 	}
 
-	/*
-	 * Reset the text canonicalisation state for a new signature calculation.
-	 */
+	/// <summary>Reset the text canonicalisation state for a new signature calculation.</summary>
 	protected virtual void ResetTextState() {
 		lastb = 0;
 		sawBareCR = false;
 		legacyTextSigOut = null;
 	}
 
-	/*
-	 * Update the signature with a byte of the signed data.
-	 * <p>
-	 * For a text signature (type 0x01) the data is hashed in canonical text form, as RFC 9580
-	 * sec. 5.2.1.2 describes: a LF not preceded by a CR is hashed as CR LF, and every other byte,
-	 * a CR not followed by a LF included, is hashed unaltered. A bare CR is therefore not a line
-	 * ending, which is what GnuPG, GopenPGP, OpenPGP.js, rpgpie, RNP and PGPy do (github #2553).
-	 * Releases before 1.87 hashed a bare CR as CR LF; when verifying, that form is also accepted
-	 * unless {@link org.bouncycastle.util.Properties#OPENPGP_TEXT_SIG_ALLOW_LEGACY_CR} is set to
-	 * false.
-	 * </p>
-	 */
+	/// <summary>Update the signature with a byte of the signed data.</summary>
+	/// <remarks>
+	/// For a text signature (type 0x01) the data is hashed in canonical text form, as RFC 9580
+	/// sec. 5.2.1.2 describes: a LF not preceded by a CR is hashed as CR LF, and every other byte,
+	/// a CR not followed by a LF included, is hashed unaltered. A bare CR is therefore not a line
+	/// ending, which is what GnuPG, GopenPGP, OpenPGP.js, rpgpie, RNP and PGPy do (github #2553).
+	/// Releases before 1.87 hashed a bare CR as CR LF; when verifying, that form is also accepted
+	/// unless <see cref="Properties.OpenpgpTextSigAllowLegacyCr"/> is set to
+	/// false.
+	/// </remarks>
 	public virtual void Update(byte b) {
 		if (sigType == PgpSignature.CanonicalTextDocument) {
 			if (lastb == '\r' && b != '\n') {
@@ -90,29 +86,33 @@ public abstract partial class PgpDefaultSignatureGenerator {
 		}
 	}
 
-	/*
-	 * Return true if the text-mode data hashed so far is one the legacy canonical text form
-	 * hashes differently - that is, it holds a bare CR, a trailing CR included.
-	 */
-	protected virtual bool IsLegacyTextFormDifferent() {
-		return sawBareCR || lastb == '\r';
+	/// <summary>
+	/// Return true if the text-mode data hashed so far is one the legacy canonical text form
+	/// hashes differently - that is, it holds a bare CR, a trailing CR included.
+	/// </summary>
+	protected virtual bool IsLegacyTextFormDifferent {
+		get {
+			return sawBareCR || lastb == '\r';
+		}
 	}
 
-	/*
-	 * Return true if a text signature should also be checked against the pre-1.87 canonical text
-	 * form (see {@link #update(byte)}).
-	 */
-	protected static bool IsLegacyTextFormAllowed() {
-		return Properties.IsOverrideSet(Properties.OPENPGP_TEXT_SIG_ALLOW_LEGACY_CR, true);
+	/// <summary>
+	/// Return true if a text signature should also be checked against the pre-1.87 canonical text
+	/// form (see <see cref="PgpDefaultSignatureGenerator.Update"/>).
+	/// </summary>
+	protected static bool IsLegacyTextFormAllowed {
+		get {
+			return Properties.IsOverrideSet(Properties.OpenpgpTextSigAllowLegacyCr, true);
+		}
 	}
 
-	/*
-	 * Second chance for a text signature that did not verify over the current canonical form:
-	 * check it over the legacy form, if a legacy hash was kept and the data is one on which the two
-	 * forms differ (on any other data they are the same bytes, so the answer cannot change).
-	 */
+	/// <summary>
+	/// Second chance for a text signature that did not verify over the current canonical form:
+	/// check it over the legacy form, if a legacy hash was kept and the data is one on which the two
+	/// forms differ (on any other data they are the same bytes, so the answer cannot change).
+	/// </summary>
 	protected virtual bool VerifyLegacyTextForm(IPgpContentVerifier legacyVerifier, byte[] trailer, byte[] signature) {
-		if (legacyVerifier == null || legacyTextSigOut == null || !IsLegacyTextFormDifferent()) {
+		if (legacyVerifier == null || legacyTextSigOut == null || !this.IsLegacyTextFormDifferent) {
 			return false;
 		}
 		try {
@@ -195,7 +195,7 @@ public abstract partial class PgpDefaultSignatureGenerator {
 	private byte[] GetEncodedPublicKey(PgpPublicKey pubKey) {
 		byte[] keyBytes;
 		try {
-			keyBytes = pubKey.publicPk.GetEncodedContents();
+			keyBytes = pubKey.publicPk.EncodedContents;
 		}
 		catch (System.IO.IOException e) {
 			throw new PgpException("exception preparing key.", e);

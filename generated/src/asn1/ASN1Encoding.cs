@@ -2,22 +2,14 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Supported encoding formats.
- */
+/// <summary>Supported encoding formats.</summary>
 public partial interface IAsn1Encoding {
-	/*
-	 * DER - distinguished encoding rules.
-	 */
-	public const string DER = "DER";
+	/// <summary>DER - distinguished encoding rules.</summary>
+	public const string Der = "DER";
 
-	/*
-	 * DL - definite length encoding.
-	 */
-	public const string DL = "DL";
+	/// <summary>DL - definite length encoding.</summary>
+	public const string Dl = "DL";
 
-	/*
-	 * BER - basic encoding rules.
-	 */
-	public const string BER = "BER";
+	/// <summary>BER - basic encoding rules.</summary>
+	public const string Ber = "BER";
 }

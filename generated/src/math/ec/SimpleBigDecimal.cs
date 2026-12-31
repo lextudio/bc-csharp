@@ -3,44 +3,48 @@ namespace Org.BouncyCastle.Math.EC;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * Class representing a simple version of a big decimal. A
- * <code>SimpleBigDecimal</code> is basically a
- * {@link java.math.BigInteger BigInteger} with a few digits on the right of
- * the decimal point. The number of (binary) digits on the right of the decimal
- * point is called the <code>scale</code> of the <code>SimpleBigDecimal</code>.
- * Unlike in {@link java.math.BigDecimal BigDecimal}, the scale is not adjusted
- * automatically, but must be set manually. All <code>SimpleBigDecimal</code>s
- * taking part in the same arithmetic operation must have equal scale. The
- * result of a multiplication of two <code>SimpleBigDecimal</code>s returns a
- * <code>SimpleBigDecimal</code> with double scale.
- */
+/// <summary>
+/// Class representing a simple version of a big decimal. A
+/// <c>SimpleBigDecimal</c> is basically a
+/// <c>BigInteger</c> with a few digits on the right of
+/// the decimal point. The number of (binary) digits on the right of the decimal
+/// point is called the <c>scale</c> of the <c>SimpleBigDecimal</c>.
+/// Unlike in <c>BigDecimal</c>, the scale is not adjusted
+/// automatically, but must be set manually. All <c>SimpleBigDecimal</c>s
+/// taking part in the same arithmetic operation must have equal scale. The
+/// result of a multiplication of two <c>SimpleBigDecimal</c>s returns a
+/// <c>SimpleBigDecimal</c> with double scale.
+/// </summary>
 internal partial class SimpleBigDecimal {
 	//extends Number   // not in J2ME - add compatibility class?
 	private readonly BigInteger bigInt;
 
 	private readonly int scale;
 
-	/*
-	 * Returns a <code>SimpleBigDecimal</code> representing the same numerical
-	 * value as <code>value</code>.
-	 * @param value The value of the <code>SimpleBigDecimal</code> to be
-	 * created.
-	 * @param scale The scale of the <code>SimpleBigDecimal</code> to be
-	 * created.
-	 * @return The such created <code>SimpleBigDecimal</code>.
-	 */
+	/// <summary>
+	/// Returns a <c>SimpleBigDecimal</c> representing the same numerical
+	/// value as <c>value</c>.
+	/// </summary>
+	/// <param name="value">
+	/// The value of the <c>SimpleBigDecimal</c> to be
+	/// created.
+	/// </param>
+	/// <param name="scale">
+	/// The scale of the <c>SimpleBigDecimal</c> to be
+	/// created.
+	/// </param>
+	/// <returns>The such created <c>SimpleBigDecimal</c>.</returns>
 	public static SimpleBigDecimal GetInstance(BigInteger value, int scale) {
 		return new SimpleBigDecimal(value.ShiftLeft(scale), scale);
 	}
 
-	/*
-	 * Constructor for <code>SimpleBigDecimal</code>. The value of the
-	 * constructed <code>SimpleBigDecimal</code> equals <code>bigInt /
-	 * 2<sup>scale</sup></code>.
-	 * @param bigInt The <code>bigInt</code> value parameter.
-	 * @param scale The scale of the constructed <code>SimpleBigDecimal</code>.
-	 */
+	/// <summary>
+	/// Constructor for <c>SimpleBigDecimal</c>. The value of the
+	/// constructed <c>SimpleBigDecimal</c> equals <c>bigInt /
+	/// 2scale</c>.
+	/// </summary>
+	/// <param name="bigInt">The <c>bigInt</c> value parameter.</param>
+	/// <param name="scale">The scale of the constructed <c>SimpleBigDecimal</c>.</param>
 	public SimpleBigDecimal(BigInteger bigInt, int scale) {
 		if (scale < 0) {
 			throw new System.ArgumentException("scale may not be negative");
@@ -123,7 +127,7 @@ internal partial class SimpleBigDecimal {
 	}
 
 	public virtual BigInteger Round() {
-		SimpleBigDecimal oneHalf = new SimpleBigDecimal(IECConstants.ONE, 1);
+		SimpleBigDecimal oneHalf = new SimpleBigDecimal(IECConstants.One, 1);
 		return Add(oneHalf.AdjustScale(scale)).Floor();
 	}
 
@@ -157,10 +161,10 @@ internal partial class SimpleBigDecimal {
 		BigInteger floorBigInt = Floor();
 		BigInteger fract = bigInt.Subtract(floorBigInt.ShiftLeft(scale));
 		if (bigInt.Signum() == -1) {
-			fract = IECConstants.ONE.ShiftLeft(scale).Subtract(fract);
+			fract = IECConstants.One.ShiftLeft(scale).Subtract(fract);
 		}
-		if ((floorBigInt.Signum() == -1) && (!(fract.Equals(IECConstants.ZERO)))) {
-			floorBigInt = floorBigInt.Add(IECConstants.ONE);
+		if ((floorBigInt.Signum() == -1) && (!(fract.Equals(IECConstants.Zero)))) {
+			floorBigInt = floorBigInt.Add(IECConstants.One);
 		}
 		string leftOfPoint = floorBigInt.ToString();
 		char[] fractCharArr = new char[scale];

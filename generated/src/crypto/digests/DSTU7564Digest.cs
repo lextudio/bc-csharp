@@ -9,11 +9,11 @@ using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Reference implementation of national ukrainian standard of hashing transformation DSTU7564.
- * Thanks to Roman Oliynykov' native C implementation:
- * https://github.com/Roman-Oliynykov/Kupyna-reference
- */
+/// <summary>
+/// Reference implementation of national ukrainian standard of hashing transformation DSTU7564.
+/// Thanks to Roman Oliynykov' native C implementation:
+/// https://github.com/Roman-Oliynykov/Kupyna-reference
+/// </summary>
 public partial class Dstu7564Digest : IExtendedDigest, IMemoable {
 	/* Number of 8-byte words in operating state for <= 256-bit hash codes */
 	private const int NB_512 = 8;
@@ -58,7 +58,7 @@ public partial class Dstu7564Digest : IExtendedDigest, IMemoable {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 	}
 
-	public Dstu7564Digest(int hashSizeBits) : this(hashSizeBits, CryptoServicePurpose.ANY) {
+	public Dstu7564Digest(int hashSizeBits) : this(hashSizeBits, CryptoServicePurpose.Any) {
 	}
 
 	public Dstu7564Digest(int hashSizeBits, CryptoServicePurpose purpose) {
@@ -117,8 +117,10 @@ public partial class Dstu7564Digest : IExtendedDigest, IMemoable {
 		return hashSize;
 	}
 
-	public virtual int GetByteLength() {
-		return blockSize;
+	public virtual int ByteLength {
+		get {
+			return blockSize;
+		}
 	}
 
 	public virtual void Update(byte @in) {

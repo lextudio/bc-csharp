@@ -2,42 +2,31 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Generic signer interface for hash based and message recovery signers.
- */
+/// <summary>Generic signer interface for hash based and message recovery signers.</summary>
 public partial interface ISigner {
-	/*
-	 * Initialise the signer for signing or verification.
-	 *
-	 * @param forSigning true if for signing, false otherwise
-	 * @param param necessary parameters.
-	 */
+	/// <summary>Initialise the signer for signing or verification.</summary>
+	/// <param name="forSigning">true if for signing, false otherwise</param>
+	/// <param name="param">necessary parameters.</param>
 	void Init(bool forSigning, ICipherParameters param);
 
-	/*
-	 * update the internal digest with the byte b
-	 */
+	/// <summary>update the internal digest with the byte b</summary>
 	void Update(byte b);
 
-	/*
-	 * update the internal digest with the byte array in
-	 */
+	/// <summary>update the internal digest with the byte array in</summary>
 	void BlockUpdate(byte[] @in, int off, int len);
 
-	/*
-	 * generate a signature for the message we've been loaded with using
-	 * the key we were initialised with.
-	 */
+	/// <summary>
+	/// generate a signature for the message we've been loaded with using
+	/// the key we were initialised with.
+	/// </summary>
 	byte[] GenerateSignature();
 
-	/*
-	 * return true if the internal state represents the signature described
-	 * in the passed in array.
-	 */
+	/// <summary>
+	/// return true if the internal state represents the signature described
+	/// in the passed in array.
+	/// </summary>
 	bool VerifySignature(byte[] signature);
 
-	/*
-	 * reset the internal state
-	 */
+	/// <summary>reset the internal state</summary>
 	void Reset();
 }

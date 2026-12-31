@@ -92,7 +92,7 @@ namespace Org.BouncyCastle.Tsp
         public byte[] GetMessageImprintDigest() => MessageImprint.GetHashedMessage();
 
         /// <summary>Return the ASN.1 encoded representation of this object.</summary>
-        public byte[] GetEncoded() => m_tstInfo.GetEncoded();
+        public byte[] Encoded => m_tstInfo.GetEncoded();
 
         /// <summary>Return the underlying ASN.1 structure.</summary>
         public TstInfo TstInfo => m_tstInfo;

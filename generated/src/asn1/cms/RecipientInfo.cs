@@ -9,19 +9,20 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-6.2">RFC 5652</a>:
- * Content encryption key delivery mechanisms.
- * <p>
- * <pre>
- * RecipientInfo ::= CHOICE {
- *     ktri      KeyTransRecipientInfo,
- *     kari  [1] KeyAgreeRecipientInfo,
- *     kekri [2] KEKRecipientInfo,
- *     pwri  [3] PasswordRecipientInfo,
- *     ori   [4] OtherRecipientInfo }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-6.2">RFC 5652</see>:
+/// Content encryption key delivery mechanisms.
+/// </summary>
+/// <remarks>
+/// <code>
+/// RecipientInfo ::= CHOICE {
+///     ktri      KeyTransRecipientInfo,
+///     kari  [1] KeyAgreeRecipientInfo,
+///     kekri [2] KEKRecipientInfo,
+///     pwri  [3] PasswordRecipientInfo,
+///     ori   [4] OtherRecipientInfo }
+/// </code>
+/// </remarks>
 public partial class RecipientInfo : Asn1Encodable, IAsn1Choice {
 	internal Asn1Encodable info;
 
@@ -49,20 +50,18 @@ public partial class RecipientInfo : Asn1Encodable, IAsn1Choice {
 		this.info = info;
 	}
 
-	/*
-	 * Return a RecipientInfo object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link RecipientInfo} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with RecipientInfo structure inside
-	 * <li> {@link org.bouncycastle.asn1.ASN1TaggedObject#getInstance(java.lang.Object) ASN1TaggedObject} input formats with RecipientInfo structure inside
-	 * </ul>
-	 *
-	 * @param o the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a RecipientInfo object from the given object.</summary>
+	/// <param name="o">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="RecipientInfo"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with RecipientInfo structure inside
+	/// </description></item><item><description> <see cref="Asn1TaggedObject.GetInstance">ASN1TaggedObject</see> input formats with RecipientInfo structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static RecipientInfo GetInstance(object o) {
 		if (o == null || o is RecipientInfo) {
 			return (RecipientInfo)o;
@@ -76,7 +75,7 @@ public partial class RecipientInfo : Asn1Encodable, IAsn1Choice {
 		throw new System.ArgumentException("unknown object in factory: " + o.GetType().GetName());
 	}
 
-	/* @deprecated Will be removed */
+	/// <remarks>Deprecated. Will be removed</remarks>
 	public virtual DerInteger Version {
 		get {
 			if (!(info is Asn1TaggedObject)) {
@@ -130,13 +129,11 @@ public partial class RecipientInfo : Asn1Encodable, IAsn1Choice {
 
 	private KekRecipientInfo GetKEKInfo(Asn1TaggedObject o) {
 		// For compatibility with erroneous version, we don't always pass 'false' here
-		bool declaredExplicit = o.IsExplicit();
+		bool declaredExplicit = o.IsExplicit;
 		return KekRecipientInfo.GetInstance(o, declaredExplicit);
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		return info.ToAsn1Object();
 	}

@@ -61,33 +61,33 @@ using TwofishEngine = Org.BouncyCastle.Crypto.Engines.TwofishEngine;
 internal partial class BcImplProvider {
 	internal static IDigest CreateDigest(int algorithm) {
 		switch (algorithm) {
-		case IHashAlgorithmTags.SHA1:
+		case IHashAlgorithmTags.Sha1:
 			return new Sha1Digest();
-		case IHashAlgorithmTags.SHA224:
+		case IHashAlgorithmTags.Sha224:
 			return new Sha224Digest();
-		case IHashAlgorithmTags.SHA256:
+		case IHashAlgorithmTags.Sha256:
 			return new Sha256Digest();
-		case IHashAlgorithmTags.SHA384:
+		case IHashAlgorithmTags.Sha384:
 			return new Sha384Digest();
-		case IHashAlgorithmTags.SHA512:
+		case IHashAlgorithmTags.Sha512:
 			return new Sha512Digest();
-		case IHashAlgorithmTags.SHA3_224:
+		case IHashAlgorithmTags.Sha3_224:
 			return new Sha3Digest(224);
-		case IHashAlgorithmTags.SHA3_256:
-		case IHashAlgorithmTags.SHA3_256_OLD:
+		case IHashAlgorithmTags.Sha3_256:
+		case IHashAlgorithmTags.Sha3_256Old:
 			return new Sha3Digest(256);
-		case IHashAlgorithmTags.SHA3_384:
+		case IHashAlgorithmTags.Sha3_384:
 			return new Sha3Digest(384);
-		case IHashAlgorithmTags.SHA3_512:
-		case IHashAlgorithmTags.SHA3_512_OLD:
+		case IHashAlgorithmTags.Sha3_512:
+		case IHashAlgorithmTags.Sha3_512Old:
 			return new Sha3Digest(512);
-		case IHashAlgorithmTags.MD2:
+		case IHashAlgorithmTags.Md2:
 			return new MD2Digest();
-		case IHashAlgorithmTags.MD5:
+		case IHashAlgorithmTags.Md5:
 			return new MD5Digest();
-		case IHashAlgorithmTags.RIPEMD160:
+		case IHashAlgorithmTags.Ripemd160:
 			return new RipeMD160Digest();
-		case IHashAlgorithmTags.TIGER_192:
+		case IHashAlgorithmTags.Tiger192:
 			return new TigerDigest();
 		default:
 			throw new PgpException("cannot recognise digest");
@@ -96,14 +96,14 @@ internal partial class BcImplProvider {
 
 	internal static ISigner CreateSigner(int keyAlgorithm, int hashAlgorithm, ICipherParameters keyParam) {
 		switch (keyAlgorithm) {
-		case IPublicKeyAlgorithmTags.RSA_GENERAL:
-		case IPublicKeyAlgorithmTags.RSA_SIGN:
+		case IPublicKeyAlgorithmTags.RsaGeneral:
+		case IPublicKeyAlgorithmTags.RsaSign:
 			return new RsaDigestSigner(CreateDigest(hashAlgorithm));
-		case IPublicKeyAlgorithmTags.DSA:
+		case IPublicKeyAlgorithmTags.Dsa:
 			return new DsaDigestSigner(new DsaSigner(), CreateDigest(hashAlgorithm));
-		case IPublicKeyAlgorithmTags.ECDSA:
+		case IPublicKeyAlgorithmTags.Ecdsa:
 			return new DsaDigestSigner(new ECDsaSigner(), CreateDigest(hashAlgorithm));
-		case IPublicKeyAlgorithmTags.EDDSA_LEGACY:
+		case IPublicKeyAlgorithmTags.EddsaLegacy:
 			if (keyParam is Ed25519PrivateKeyParameters || keyParam is Ed25519PublicKeyParameters) {
 				return new BcImplProvider.EdDsaSigner(new Ed25519Signer(), CreateDigest(hashAlgorithm));
 			}
@@ -124,10 +124,10 @@ internal partial class BcImplProvider {
 		}
 	}
 
-	/*
-	 * RFC 9980 sec. 5.3.1 and 6.2.1: a composite ML-DSA + EdDSA or an SLH-DSA signature MUST use a hash
-	 * algorithm with a digest size of at least 256 bits, and a verifier MUST reject one that does not.
-	 */
+	/// <summary>
+	/// RFC 9980 sec. 5.3.1 and 6.2.1: a composite ML-DSA + EdDSA or an SLH-DSA signature MUST use a hash
+	/// algorithm with a digest size of at least 256 bits, and a verifier MUST reject one that does not.
+	/// </summary>
 	internal static IDigest CreatePQCSignatureDigest(int keyAlgorithm, int hashAlgorithm) {
 		IDigest digest = CreateDigest(hashAlgorithm);
 		if (digest.GetDigestSize() < 32) {
@@ -139,32 +139,32 @@ internal partial class BcImplProvider {
 	internal static IBlockCipher CreateBlockCipher(int encAlgorithm) {
 		IBlockCipher engine;
 		switch (encAlgorithm) {
-		case ISymmetricKeyAlgorithmTags.AES_128:
-		case ISymmetricKeyAlgorithmTags.AES_192:
-		case ISymmetricKeyAlgorithmTags.AES_256:
+		case ISymmetricKeyAlgorithmTags.Aes128:
+		case ISymmetricKeyAlgorithmTags.Aes192:
+		case ISymmetricKeyAlgorithmTags.Aes256:
 			engine = AesEngine.NewInstance();
 			break;
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_128:
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_192:
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_256:
+		case ISymmetricKeyAlgorithmTags.Camellia128:
+		case ISymmetricKeyAlgorithmTags.Camellia192:
+		case ISymmetricKeyAlgorithmTags.Camellia256:
 			engine = new CamelliaEngine();
 			break;
-		case ISymmetricKeyAlgorithmTags.BLOWFISH:
+		case ISymmetricKeyAlgorithmTags.Blowfish:
 			engine = new BlowfishEngine();
 			break;
-		case ISymmetricKeyAlgorithmTags.CAST5:
+		case ISymmetricKeyAlgorithmTags.Cast5:
 			engine = new Cast5Engine();
 			break;
-		case ISymmetricKeyAlgorithmTags.DES:
+		case ISymmetricKeyAlgorithmTags.Des:
 			engine = new DesEngine();
 			break;
-		case ISymmetricKeyAlgorithmTags.IDEA:
+		case ISymmetricKeyAlgorithmTags.Idea:
 			engine = new IdeaEngine();
 			break;
-		case ISymmetricKeyAlgorithmTags.TWOFISH:
+		case ISymmetricKeyAlgorithmTags.Twofish:
 			engine = new TwofishEngine();
 			break;
-		case ISymmetricKeyAlgorithmTags.TRIPLE_DES:
+		case ISymmetricKeyAlgorithmTags.TripleDes:
 			engine = new DesEdeEngine();
 			break;
 		default:
@@ -175,13 +175,13 @@ internal partial class BcImplProvider {
 
 	internal static IWrapper CreateWrapper(int encAlgorithm) {
 		switch (encAlgorithm) {
-		case ISymmetricKeyAlgorithmTags.AES_128:
-		case ISymmetricKeyAlgorithmTags.AES_192:
-		case ISymmetricKeyAlgorithmTags.AES_256:
+		case ISymmetricKeyAlgorithmTags.Aes128:
+		case ISymmetricKeyAlgorithmTags.Aes192:
+		case ISymmetricKeyAlgorithmTags.Aes256:
 			return new Rfc3394WrapEngine(AesEngine.NewInstance());
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_128:
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_192:
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_256:
+		case ISymmetricKeyAlgorithmTags.Camellia128:
+		case ISymmetricKeyAlgorithmTags.Camellia192:
+		case ISymmetricKeyAlgorithmTags.Camellia256:
 			//RFC 5581 s3: Camellia may be used in any place in OpenPGP where a symmetric cipher
 			//   is usable, and it is subject to the same usage requirements
 			return new Rfc3394WrapEngine(new CamelliaEngine());
@@ -193,19 +193,19 @@ internal partial class BcImplProvider {
 	internal static IAsymmetricBlockCipher CreatePublicKeyCipher(int encAlgorithm) {
 		IAsymmetricBlockCipher c;
 		switch (encAlgorithm) {
-		case IPublicKeyAlgorithmTags.RSA_ENCRYPT:
-		case IPublicKeyAlgorithmTags.RSA_GENERAL:
+		case IPublicKeyAlgorithmTags.RsaEncrypt:
+		case IPublicKeyAlgorithmTags.RsaGeneral:
 			c = new Pkcs1Encoding(new RsaBlindedEngine());
 			break;
-		case IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT:
-		case IPublicKeyAlgorithmTags.ELGAMAL_GENERAL:
+		case IPublicKeyAlgorithmTags.ElgamalEncrypt:
+		case IPublicKeyAlgorithmTags.ElgamalGeneral:
 			c = new Pkcs1Encoding(new ElGamalEngine());
 			break;
-		case IPublicKeyAlgorithmTags.DSA:
+		case IPublicKeyAlgorithmTags.Dsa:
 			throw new PgpException("Can't use DSA for encryption.");
-		case IPublicKeyAlgorithmTags.ECDSA:
+		case IPublicKeyAlgorithmTags.Ecdsa:
 			throw new PgpException("Can't use ECDSA for encryption.");
-		case IPublicKeyAlgorithmTags.ECDH:
+		case IPublicKeyAlgorithmTags.Ecdh:
 		case IPublicKeyAlgorithmTags.X25519:
 		case IPublicKeyAlgorithmTags.X448:
 			throw new PgpException("Not implemented.");
@@ -215,12 +215,12 @@ internal partial class BcImplProvider {
 		return c;
 	}
 
-	/*
-	 * The ML-DSA + EdDSA composite signature of RFC 9980 sec. 5.2: the message digest (RFC 9580 sec. 5.2.4) is
-	 * signed independently with PureEdDSA (RFC 8032, empty context) and with the hedged pure ML-DSA (FIPS 204,
-	 * empty context), and the signature is the EdDSA signature followed by the ML-DSA signature. Verification
-	 * requires both component signatures to verify (sec. 5.2.3).
-	 */
+	/// <summary>
+	/// The ML-DSA + EdDSA composite signature of RFC 9980 sec. 5.2: the message digest (RFC 9580 sec. 5.2.4) is
+	/// signed independently with PureEdDSA (RFC 8032, empty context) and with the hedged pure ML-DSA (FIPS 204,
+	/// empty context), and the signature is the EdDSA signature followed by the ML-DSA signature. Verification
+	/// requires both component signatures to verify (sec. 5.2.3).
+	/// </summary>
 	internal partial class MLDsaCompositeSigner : ISigner {
 		internal readonly int keyAlgorithm;
 
@@ -254,8 +254,8 @@ internal partial class BcImplProvider {
 				throw new System.ArgumentException("ML-DSA + EdDSA composite signer requires BcPGPCompositeKeyParameters");
 			}
 			BcPgpCompositeKeyParameters comp = (BcPgpCompositeKeyParameters)param;
-			AsymmetricKeyParameter eddsaKey = comp.GetTraditionalKey();
-			AsymmetricKeyParameter mldsaKey = comp.GetPostQuantumKey();
+			AsymmetricKeyParameter eddsaKey = comp.TraditionalKey;
+			AsymmetricKeyParameter mldsaKey = comp.PostQuantumKey;
 			if (keyAlgorithm == IPublicKeyAlgorithmTags.MLDSA65_Ed25519) {
 				if (!(eddsaKey is Ed25519PrivateKeyParameters || eddsaKey is Ed25519PublicKeyParameters)) {
 					throw new System.ArgumentException("ML-DSA-65 + Ed25519 requires an Ed25519 component key");
@@ -331,10 +331,10 @@ internal partial class BcImplProvider {
 		}
 	}
 
-	/*
-	 * The SLH-DSA signature of RFC 9980 sec. 6: the message digest (RFC 9580 sec. 5.2.4) is signed with the
-	 * hedged pure variant of slh_sign (FIPS 205, empty context).
-	 */
+	/// <summary>
+	/// The SLH-DSA signature of RFC 9980 sec. 6: the message digest (RFC 9580 sec. 5.2.4) is signed with the
+	/// hedged pure variant of slh_sign (FIPS 205, empty context).
+	/// </summary>
 	internal partial class SlhDsaDigestSigner : ISigner {
 		internal readonly int keyAlgorithm;
 

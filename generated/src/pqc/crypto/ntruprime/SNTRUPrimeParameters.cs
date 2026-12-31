@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.NtruPrime;
 using Org.BouncyCastle.Sharpen;
 using IKemParameters = Org.BouncyCastle.Pqc.Crypto.IKemParameters;
 
-/*
- * StreamLined NTRU Prime Parameter Specs
- */
+/// <summary>StreamLined NTRU Prime Parameter Specs</summary>
 public partial class SNtruPrimeParameters : IKemParameters {
 	public static readonly SNtruPrimeParameters sntrup653 = new SNtruPrimeParameters("sntrup653", 653, 4621, 288, 994, 865, 994, 1518, 32);
 
@@ -37,18 +35,15 @@ public partial class SNtruPrimeParameters : IKemParameters {
 
 	private readonly int sharedKeyBytes;
 
-	/*
-	 * Construct Parameter set and initialize engine
-	 *
-	 * @param name                   name of parameter spec
-	 * @param p                      p is prime and degree of ring polynomial
-	 * @param q                      q is prime and used for irreducible ring polynomial
-	 * @param w                      w is a positive integer less than p
-	 * @param rqPolynomialBytes      rqPolynomialBytes is bytes taken to represent the ring polynomial
-	 * @param roundedPolynomialBytes roundedPolynomialBytes is bytes taken to represent rounded polynomial
-	 * @param publicKeyBytes         Public Key byte length
-	 * @param privateKeyBytes        Private Key byte length
-	 */
+	/// <summary>Construct Parameter set and initialize engine</summary>
+	/// <param name="name">name of parameter spec</param>
+	/// <param name="p">p is prime and degree of ring polynomial</param>
+	/// <param name="q">q is prime and used for irreducible ring polynomial</param>
+	/// <param name="w">w is a positive integer less than p</param>
+	/// <param name="rqPolynomialBytes">rqPolynomialBytes is bytes taken to represent the ring polynomial</param>
+	/// <param name="roundedPolynomialBytes">roundedPolynomialBytes is bytes taken to represent rounded polynomial</param>
+	/// <param name="publicKeyBytes">Public Key byte length</param>
+	/// <param name="privateKeyBytes">Private Key byte length</param>
 	private SNtruPrimeParameters(string name, int p, int q, int w, int rqPolynomialBytes, int roundedPolynomialBytes, int publicKeyBytes, int privateKeyBytes, int sharedKeyBytes) {
 		this.name = name;
 		this.p = p;
@@ -89,8 +84,10 @@ public partial class SNtruPrimeParameters : IKemParameters {
 		return privateKeyBytes;
 	}
 
-	public virtual int GetRqPolynomialBytes() {
-		return rqPolynomialBytes;
+	public virtual int RqPolynomialBytes {
+		get {
+			return rqPolynomialBytes;
+		}
 	}
 
 	public virtual int GetRoundedPolynomialBytes() {
@@ -103,11 +100,11 @@ public partial class SNtruPrimeParameters : IKemParameters {
 		}
 	}
 
-	/*
-	 * Return the size in bytes of an encapsulation produced for this parameter set, so that the
-	 * encapsulating side - which holds only a public key and no extractor - reads it from the same
-	 * place SNTRUPrimeKEMExtractor does.
-	 */
+	/// <summary>
+	/// Return the size in bytes of an encapsulation produced for this parameter set, so that the
+	/// encapsulating side - which holds only a public key and no extractor - reads it from the same
+	/// place SNTRUPrimeKEMExtractor does.
+	/// </summary>
 	public virtual int GetEncapsulationLength() {
 		return roundedPolynomialBytes + 32;
 	}

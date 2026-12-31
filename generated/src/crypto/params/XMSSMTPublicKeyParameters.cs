@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 
-/*
- * XMSS^MT Public Key.
- */
+/// <summary>XMSS^MT Public Key.</summary>
 public sealed partial class XmssmtPublicKeyParameters : XmssmtKeyParameters, IEncodable {
 	private readonly XmssmtParameters @params;
 
@@ -70,9 +68,7 @@ public sealed partial class XmssmtPublicKeyParameters : XmssmtKeyParameters, IEn
 		}
 	}
 
-	/*
-	 * @deprecated use getEncoded() - this method will become private.
-	 */
+	/// <remarks>Deprecated. use getEncoded() - this method will become private.</remarks>
 	public byte[] ToByteArray() {
 		return XmssPublicKeyCodec.Encode(oid, root, publicSeed);
 	}

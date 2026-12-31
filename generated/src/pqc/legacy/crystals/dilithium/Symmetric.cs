@@ -26,10 +26,7 @@ public abstract partial class Symmetric {
 
 	internal abstract void Stream256SqueezeBlocks(byte[] output, int offset, int size);
 
-	/*
-	 * @deprecated
-	 * obsolete to be removed
-	 */
+	/// <remarks>Deprecated. obsolete to be removed</remarks>
 	internal partial class AesSymmetric : Symmetric {
 		internal readonly IStreamCipher cipher;
 

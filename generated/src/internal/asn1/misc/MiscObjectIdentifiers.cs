@@ -8,63 +8,41 @@ public partial interface IMiscObjectIdentifiers {
 	// Netscape
 	//       iso/itu(2) joint-assign(16) us(840) uscompany(1) netscape(113730) cert-extensions(1) }
 	//
-	/*
-	 * Netscape cert extensions OID base: 2.16.840.1.113730.1
-	 */
+	/// <summary>Netscape cert extensions OID base: 2.16.840.1.113730.1</summary>
 	public static readonly DerObjectIdentifier netscape = new DerObjectIdentifier("2.16.840.1.113730.1");
 
-	/*
-	 * Netscape cert CertType OID: 2.16.840.1.113730.1.1
-	 */
+	/// <summary>Netscape cert CertType OID: 2.16.840.1.113730.1.1</summary>
 	public static readonly DerObjectIdentifier netscapeCertType = IMiscObjectIdentifiers.netscape.Branch("1");
 
-	/*
-	 * Netscape cert BaseURL OID: 2.16.840.1.113730.1.2
-	 */
+	/// <summary>Netscape cert BaseURL OID: 2.16.840.1.113730.1.2</summary>
 	public static readonly DerObjectIdentifier netscapeBaseURL = IMiscObjectIdentifiers.netscape.Branch("2");
 
-	/*
-	 * Netscape cert RevocationURL OID: 2.16.840.1.113730.1.3
-	 */
+	/// <summary>Netscape cert RevocationURL OID: 2.16.840.1.113730.1.3</summary>
 	public static readonly DerObjectIdentifier netscapeRevocationURL = IMiscObjectIdentifiers.netscape.Branch("3");
 
-	/*
-	 * Netscape cert CARevocationURL OID: 2.16.840.1.113730.1.4
-	 */
+	/// <summary>Netscape cert CARevocationURL OID: 2.16.840.1.113730.1.4</summary>
 	public static readonly DerObjectIdentifier netscapeCARevocationURL = IMiscObjectIdentifiers.netscape.Branch("4");
 
-	/*
-	 * Netscape cert RenewalURL OID: 2.16.840.1.113730.1.7
-	 */
+	/// <summary>Netscape cert RenewalURL OID: 2.16.840.1.113730.1.7</summary>
 	public static readonly DerObjectIdentifier netscapeRenewalURL = IMiscObjectIdentifiers.netscape.Branch("7");
 
-	/*
-	 * Netscape cert CApolicyURL OID: 2.16.840.1.113730.1.8
-	 */
+	/// <summary>Netscape cert CApolicyURL OID: 2.16.840.1.113730.1.8</summary>
 	public static readonly DerObjectIdentifier netscapeCApolicyURL = IMiscObjectIdentifiers.netscape.Branch("8");
 
-	/*
-	 * Netscape cert SSLServerName OID: 2.16.840.1.113730.1.12
-	 */
+	/// <summary>Netscape cert SSLServerName OID: 2.16.840.1.113730.1.12</summary>
 	public static readonly DerObjectIdentifier netscapeSSLServerName = IMiscObjectIdentifiers.netscape.Branch("12");
 
-	/*
-	 * Netscape cert CertComment OID: 2.16.840.1.113730.1.13
-	 */
+	/// <summary>Netscape cert CertComment OID: 2.16.840.1.113730.1.13</summary>
 	public static readonly DerObjectIdentifier netscapeCertComment = IMiscObjectIdentifiers.netscape.Branch("13");
 
 	//
 	// Verisign
 	//       iso/itu(2) joint-assign(16) us(840) uscompany(1) verisign(113733) cert-extensions(1) }
 	//
-	/*
-	 * Verisign OID base: 2.16.840.1.113733.1
-	 */
+	/// <summary>Verisign OID base: 2.16.840.1.113733.1</summary>
 	public static readonly DerObjectIdentifier verisign = new DerObjectIdentifier("2.16.840.1.113733.1");
 
-	/*
-	 * Verisign CZAG (Country,Zip,Age,Gender) Extension OID: 2.16.840.1.113733.1.6.3
-	 */
+	/// <summary>Verisign CZAG (Country,Zip,Age,Gender) Extension OID: 2.16.840.1.113733.1.6.3</summary>
 	public static readonly DerObjectIdentifier verisignCzagExtension = IMiscObjectIdentifiers.verisign.Branch("6.3");
 
 	public static readonly DerObjectIdentifier verisignPrivate_6_9 = IMiscObjectIdentifiers.verisign.Branch("6.9");
@@ -73,9 +51,7 @@ public partial interface IMiscObjectIdentifiers {
 
 	public static readonly DerObjectIdentifier verisignBitString_6_13 = IMiscObjectIdentifiers.verisign.Branch("6.13");
 
-	/*
-	 * Verisign D&amp;B D-U-N-S number Extension OID: 2.16.840.1.113733.1.6.15
-	 */
+	/// <summary>Verisign D&amp;B D-U-N-S number Extension OID: 2.16.840.1.113733.1.6.15</summary>
 	public static readonly DerObjectIdentifier verisignDnbDunsNumber = IMiscObjectIdentifiers.verisign.Branch("6.15");
 
 	public static readonly DerObjectIdentifier verisignIssStrongCrypto = IMiscObjectIdentifiers.verisign.Branch("8.1");
@@ -84,33 +60,25 @@ public partial interface IMiscObjectIdentifiers {
 	// Novell
 	//       iso/itu(2) country(16) us(840) organization(1) novell(113719)
 	//
-	/*
-	 * Novell OID base: 2.16.840.1.113719
-	 */
+	/// <summary>Novell OID base: 2.16.840.1.113719</summary>
 	public static readonly DerObjectIdentifier novell = new DerObjectIdentifier("2.16.840.1.113719");
 
-	/*
-	 * Novell SecurityAttribs OID: 2.16.840.1.113719.1.9.4.1
-	 */
+	/// <summary>Novell SecurityAttribs OID: 2.16.840.1.113719.1.9.4.1</summary>
 	public static readonly DerObjectIdentifier novellSecurityAttribs = IMiscObjectIdentifiers.novell.Branch("1.9.4.1");
 
 	//
 	// Entrust
 	//       iso(1) member-body(16) us(840) nortelnetworks(113533) entrust(7)
 	//
-	/*
-	 * NortelNetworks Entrust OID base: 1.2.840.113533.7
-	 */
+	/// <summary>NortelNetworks Entrust OID base: 1.2.840.113533.7</summary>
 	public static readonly DerObjectIdentifier entrust = new DerObjectIdentifier("1.2.840.113533.7");
 
-	/*
-	 * NortelNetworks Entrust VersionExtension OID: 1.2.840.113533.7.65.0
-	 */
+	/// <summary>NortelNetworks Entrust VersionExtension OID: 1.2.840.113533.7.65.0</summary>
 	public static readonly DerObjectIdentifier entrustVersionExtension = IMiscObjectIdentifiers.entrust.Branch("65.0");
 
-	/*
-	 * cast5CBC OBJECT IDENTIFIER ::= {iso(1) member-body(2) us(840) nt(113533) nsn(7) algorithms(66) 10} SEE RFC 2984
-	 */
+	/// <summary>
+	/// cast5CBC OBJECT IDENTIFIER ::= {iso(1) member-body(2) us(840) nt(113533) nsn(7) algorithms(66) 10} SEE RFC 2984
+	/// </summary>
 	public static readonly DerObjectIdentifier cast5CBC = IMiscObjectIdentifiers.entrust.Branch("66.10");
 
 	//
@@ -240,57 +208,57 @@ public partial interface IMiscObjectIdentifiers {
 
 	public static readonly DerObjectIdentifier id_MLDSA_COMPSIG = new DerObjectIdentifier("2.16.840.1.114027.80.9.1");
 
-	/* 2.16.840.1.114027.80.9.1.0 id-MLDSA44-RSA2048-PSS-SHA256 */
+	/// <summary>2.16.840.1.114027.80.9.1.0 id-MLDSA44-RSA2048-PSS-SHA256</summary>
 	public static readonly DerObjectIdentifier id_MLDSA44_RSA2048_PSS_SHA256 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.0");
 
-	/* 2.16.840.1.114027.80.9.1.1 id-MLDSA44-RSA2048-PKCS15-SHA256 */
+	/// <summary>2.16.840.1.114027.80.9.1.1 id-MLDSA44-RSA2048-PKCS15-SHA256</summary>
 	public static readonly DerObjectIdentifier id_MLDSA44_RSA2048_PKCS15_SHA256 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.1");
 
-	/* 2.16.840.1.114027.80.9.1.2 id-MLDSA44-Ed25519-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.2 id-MLDSA44-Ed25519-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA44_Ed25519_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.2");
 
-	/* 2.16.840.1.114027.80.9.1.3 id-MLDSA44-ECDSA-P256-SHA256 */
+	/// <summary>2.16.840.1.114027.80.9.1.3 id-MLDSA44-ECDSA-P256-SHA256</summary>
 	public static readonly DerObjectIdentifier id_MLDSA44_ECDSA_P256_SHA256 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.3");
 
-	/* 2.16.840.1.114027.80.9.1.4 id-MLDSA65-RSA3072-PSS-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.4 id-MLDSA65-RSA3072-PSS-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA65_RSA3072_PSS_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.4");
 
-	/* 2.16.840.1.114027.80.9.1.5 id-MLDSA65-RSA3072-PKCS15-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.5 id-MLDSA65-RSA3072-PKCS15-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA65_RSA3072_PKCS15_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.5");
 
-	/* 2.16.840.1.114027.80.9.1.6 id-MLDSA65-RSA4096-PSS-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.6 id-MLDSA65-RSA4096-PSS-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA65_RSA4096_PSS_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.6");
 
-	/* 2.16.840.1.114027.80.9.1.7 id-MLDSA65-RSA4096-PKCS15-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.7 id-MLDSA65-RSA4096-PKCS15-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA65_RSA4096_PKCS15_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.7");
 
-	/* 2.16.840.1.114027.80.9.1.8 id-MLDSA65-ECDSA-P256-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.8 id-MLDSA65-ECDSA-P256-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA65_ECDSA_P256_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.8");
 
-	/* 2.16.840.1.114027.80.9.1.9 id-MLDSA65-ECDSA-P384-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.9 id-MLDSA65-ECDSA-P384-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA65_ECDSA_P384_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.9");
 
-	/* 2.16.840.1.114027.80.9.1.10 id-MLDSA65-ECDSA-brainpoolP256r1-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.10 id-MLDSA65-ECDSA-brainpoolP256r1-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA65_ECDSA_brainpoolP256r1_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.10");
 
-	/* 2.16.840.1.114027.80.9.1.11 id-MLDSA65-Ed25519-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.11 id-MLDSA65-Ed25519-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA65_Ed25519_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.11");
 
-	/* 2.16.840.1.114027.80.9.1.12 id-MLDSA87-ECDSA-P384-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.12 id-MLDSA87-ECDSA-P384-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA87_ECDSA_P384_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.12");
 
-	/* 2.16.840.1.114027.80.9.1.13 id-MLDSA87-ECDSA-brainpoolP384r1-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.13 id-MLDSA87-ECDSA-brainpoolP384r1-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA87_ECDSA_brainpoolP384r1_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.13");
 
-	/* 2.16.840.1.114027.80.9.1.14 id-MLDSA87-Ed448-SHAKE256 */
+	/// <summary>2.16.840.1.114027.80.9.1.14 id-MLDSA87-Ed448-SHAKE256</summary>
 	public static readonly DerObjectIdentifier id_MLDSA87_Ed448_SHAKE256 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.14");
 
-	/* 2.16.840.1.114027.80.9.1.15 id-MLDSA87-RSA3072-PSS-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.15 id-MLDSA87-RSA3072-PSS-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA87_RSA3072_PSS_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.15");
 
-	/* 2.16.840.1.114027.80.9.1.16 id-MLDSA87-RSA4096-PSS-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.16 id-MLDSA87-RSA4096-PSS-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA87_RSA4096_PSS_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.16");
 
-	/* 2.16.840.1.114027.80.9.1.17 id-MLDSA87-ECDSA-P521-SHA512 */
+	/// <summary>2.16.840.1.114027.80.9.1.17 id-MLDSA87-ECDSA-P521-SHA512</summary>
 	public static readonly DerObjectIdentifier id_MLDSA87_ECDSA_P521_SHA512 = new DerObjectIdentifier("2.16.840.1.114027.80.9.1.17");
 }

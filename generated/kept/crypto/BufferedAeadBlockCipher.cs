@@ -41,7 +41,7 @@ namespace Org.BouncyCastle.Crypto
          *
          * @return the blocksize for the underlying cipher.
          */
-        public override int GetBlockSize() => m_cipher.GetBlockSize();
+        public override int BlockSize => m_cipher.GetBlockSize();
 
         /**
          * return the size of the output buffer required for an update

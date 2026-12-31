@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 
-/*
- * Standard Diffie-Hellman groups from various IETF specifications.
- */
+/// <summary>Standard Diffie-Hellman groups from various IETF specifications.</summary>
 public partial class DHStandardGroups {
 	private static readonly BigInteger TWO = BigInteger.ValueOf(2);
 

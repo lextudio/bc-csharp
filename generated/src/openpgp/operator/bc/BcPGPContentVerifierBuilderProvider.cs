@@ -36,24 +36,32 @@ public partial class BcPgpContentVerifierBuilderProvider : IPgpContentVerifierBu
 				this.val_signer = val_signer;
 			}
 
-			public int GetHashAlgorithm() {
-				return outer_.hashAlgorithm;
+			public int HashAlgorithm {
+				get {
+					return outer_.hashAlgorithm;
+				}
 			}
 
-			public int GetKeyAlgorithm() {
-				return outer_.keyAlgorithm;
+			public int KeyAlgorithm {
+				get {
+					return outer_.keyAlgorithm;
+				}
 			}
 
-			public long GetKeyID() {
-				return val_publicKey.KeyId;
+			public long KeyID {
+				get {
+					return val_publicKey.KeyId;
+				}
 			}
 
 			public bool Verify(byte[] expected) {
 				return val_signer.VerifySignature(expected);
 			}
 
-			public OutputStream GetOutputStream() {
-				return new SignerOutputStream(val_signer);
+			public OutputStream OutputStream {
+				get {
+					return new SignerOutputStream(val_signer);
+				}
 			}
 
 			internal readonly PgpPublicKey val_publicKey;

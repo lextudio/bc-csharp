@@ -2,9 +2,9 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A BIT STRING with DER encoding - the first byte contains the count of padding bits included in the byte array's last byte.
- */
+/// <summary>
+/// A BIT STRING with DER encoding - the first byte contains the count of padding bits included in the byte array's last byte.
+/// </summary>
 public partial class DerBitString : Asn1BitString {
 	public static DerBitString Convert(Asn1BitString bitString) {
 		return (DerBitString)bitString.ToDERObject();
@@ -55,10 +55,10 @@ public partial class DerBitString : Asn1BitString {
 		byte lastOctet = contents[last];
 		byte lastOctetDER = (byte)((sbyte)contents[last] & (0xFF << padBits));
 		if (lastOctet == lastOctetDER) {
-			@out.WriteEncodingDL(withTag, IBerTags.BIT_STRING, contents);
+			@out.WriteEncodingDL(withTag, IBerTags.BitString, contents);
 		}
 		else {
-			@out.WriteEncodingDL(withTag, IBerTags.BIT_STRING, contents, 0, last, lastOctetDER);
+			@out.WriteEncodingDL(withTag, IBerTags.BitString, contents, 0, last, lastOctetDER);
 		}
 	}
 

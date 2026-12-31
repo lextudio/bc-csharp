@@ -11,15 +11,15 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * PKIMessage ::= SEQUENCE {
- * header           PKIHeader,
- * body             PKIBody,
- * protection   [0] PKIProtection OPTIONAL,
- * extraCerts   [1] SEQUENCE SIZE (1..MAX) OF CMPCertificate
- * OPTIONAL
- * }
- */
+/// <summary>
+/// PKIMessage ::= SEQUENCE {
+/// header           PKIHeader,
+/// body             PKIBody,
+/// protection   [0] PKIProtection OPTIONAL,
+/// extraCerts   [1] SEQUENCE SIZE (1..MAX) OF CMPCertificate
+/// OPTIONAL
+/// }
+/// </summary>
 public partial class PkiMessage : Asn1Encodable {
 	private readonly PkiHeader header;
 
@@ -33,7 +33,7 @@ public partial class PkiMessage : Asn1Encodable {
 		if (seq.Count < 1) {
 			throw new System.ArgumentException("PKIMessage missing PKIHeader structure");
 		}
-		Enumeration<object> en = seq.GetObjects();
+		Enumeration<object> en = seq.Objects;
 		header = PkiHeader.GetInstance(en.NextElement());
 		if (en.HasMoreElements()) {
 			body = PkiBody.GetInstance(en.NextElement());
@@ -46,7 +46,7 @@ public partial class PkiMessage : Asn1Encodable {
 		// protection [0] and extraCerts [1], each optional, in that order
 		int lastTagNo = -1;
 		while (en.HasMoreElements()) {
-			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.ContextSpecific);
 			if (tObj.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tObj.TagNo + "] repeated or out of order");
 			}
@@ -68,14 +68,11 @@ public partial class PkiMessage : Asn1Encodable {
 		this.extraCerts = extraCerts;
 	}
 
-	/*
-	 * Creates a new PKIMessage.
-	 *
-	 * @param header     message header
-	 * @param body       message body
-	 * @param protection message protection (may be null)
-	 * @param extraCerts extra certificates (may be null)
-	 */
+	/// <summary>Creates a new PKIMessage.</summary>
+	/// <param name="header">message header</param>
+	/// <param name="body">message body</param>
+	/// <param name="protection">message protection (may be null)</param>
+	/// <param name="extraCerts">extra certificates (may be null)</param>
 	public PkiMessage(PkiHeader header, PkiBody body, DerBitString protection, CmpCertificate[] extraCerts) {
 		this.header = header;
 		this.body = body;
@@ -122,30 +119,31 @@ public partial class PkiMessage : Asn1Encodable {
 		}
 	}
 
-	public virtual CmpCertificate[] GetExtraCerts() {
-		if (extraCerts == null) {
-			return null;
+	public virtual CmpCertificate[] ExtraCerts {
+		get {
+			if (extraCerts == null) {
+				return null;
+			}
+			CmpCertificate[] results = new CmpCertificate[extraCerts.Count];
+			for (int i = 0; i < results.Length; i++) {
+				results[i] = CmpCertificate.GetInstance(extraCerts.GetObjectAt(i));
+			}
+			return results;
 		}
-		CmpCertificate[] results = new CmpCertificate[extraCerts.Count];
-		for (int i = 0; i < results.Length; i++) {
-			results[i] = CmpCertificate.GetInstance(extraCerts.GetObjectAt(i));
-		}
-		return results;
 	}
 
-	/*
-	 * <pre>
-	 * PKIMessage ::= SEQUENCE {
-	 *                  header           PKIHeader,
-	 *                  body             PKIBody,
-	 *                  protection   [0] PKIProtection OPTIONAL,
-	 *                  extraCerts   [1] SEQUENCE SIZE (1..MAX) OF CMPCertificate
-	 *                                                                     OPTIONAL
-	 * }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// PKIMessage ::= SEQUENCE {
+	///                  header           PKIHeader,
+	///                  body             PKIBody,
+	///                  protection   [0] PKIProtection OPTIONAL,
+	///                  extraCerts   [1] SEQUENCE SIZE (1..MAX) OF CMPCertificate
+	///                                                                     OPTIONAL
+	/// }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
 		v.Add(header);

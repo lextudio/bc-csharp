@@ -2413,10 +2413,10 @@ internal partial class HawkEngine {
 		}
 	}
 
-	/*
-	 * Compute q = x / 31 and r = x % 31 for an unsigned integer x. This
-	 * method is constant-time and works for values x up to 63487 (inclusive).
-	 */
+	/// <summary>
+	/// Compute q = x / 31 and r = x % 31 for an unsigned integer x. This
+	/// method is constant-time and works for values x up to 63487 (inclusive).
+	/// </summary>
 	public static int[] DivRem31(int x) {
 		int divrem31_x = x;
 		int divrem31_q = (int)((divrem31_x * 67651L) >>> 21);
@@ -2456,13 +2456,12 @@ internal partial class HawkEngine {
 		}
 	}
 
-	/*
-	 * Solving the NTRU equation, top recursion level. This is a specialized
-	 * variant for solve_NTRU_intermediate() with depth == 0, for lower RAM
-	 * usage and faster operation.
-	 * <p>
-	 * Returned value: 0 on success, a negative error code otherwise.
-	 */
+	/// <summary>
+	/// Solving the NTRU equation, top recursion level. This is a specialized
+	/// variant for solve_NTRU_intermediate() with depth == 0, for lower RAM
+	/// usage and faster operation.
+	/// </summary>
+	/// <remarks>Returned value: 0 on success, a negative error code otherwise.</remarks>
 	public static int Solve_NTRU_depth0(HawkParameters prof, int logn, byte[] f, int fOff, byte[] g, int gOff, int[] tmp, int tmpOffset) {
 		int n = 1 << logn;
 		int hn = n >>> 1;

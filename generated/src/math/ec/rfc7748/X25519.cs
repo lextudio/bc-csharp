@@ -5,48 +5,48 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Ed25519 = Org.BouncyCastle.Math.EC.Rfc8032.Ed25519;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * A low-level implementation of X25519 (RFC 7748).
- * <p>
- * <b>Algorithm map.</b>
- * <ul>
- *   <li>{@link #generatePrivateKey} &mdash; 32 random bytes followed by
- *       {@link #clampPrivateKey} (RFC 7748 sec. 5 clamping: clear bits
- *       254..255 then 0..2, set bit 254).</li>
- *   <li>{@link #generatePublicKey} / {@link #scalarMultBase} &mdash;
- *       computed as {@code k * B} on the birationally-equivalent
- *       {@code edwards25519} curve via
- *       {@link Ed25519#scalarMultBaseYZ(Friend, byte[], int, int[], int[])}
- *       (a signed multi-comb in extended Edwards coordinates), then
- *       converted to the curve25519 {@code u} coordinate using the RFC
- *       7748 sec. 4.1 birational map {@code u = (1 + Y) / (1 - Y)}
- *       where {@code Y = y / z}.</li>
- *   <li>{@link #scalarMult} (key agreement) &mdash; Montgomery ladder on
- *       XZ-only projective coordinates per RFC 7748 sec. 5, with
- *       per-bit constant-time {@code cswap}; the
- *       {@code A24 = (A + 2) / 4} curve constant is precomputed from
- *       {@code A = 486662}. The final three doublings correspond to the
- *       always-cleared low bits of the scalar; these clear the cofactor
- *       to ensure a non-twist result.</li>
- *   <li>{@link #calculateAgreement} &mdash; {@link #scalarMult} followed
- *       by the RFC 7748 sec. 6.1 all-zero rejection.</li>
- * </ul>
- * <p>
- * <b>Side-channel scope.</b> Secret-scalar operations are written to be
- * constant-time at the Java level: the Montgomery ladder in
- * {@link #scalarMult} performs identical field operations per bit with
- * branchless {@code cswap}; {@link #scalarMultBase} routes through the
- * Ed25519 signed-comb, which walks all precomputed entries with mask-based
- * {@code cmov} rather than a secret-indexed array load and applies
- * conditional negation by XOR-with-mask; the final modular inverse uses
- * constant-time {@code Mod.modOddInverse}. The all-zero rejection in
- * {@link #calculateAgreement} runs an OR-accumulator and only leaks the
- * RFC-mandated public rejection criterion. This is sufficient against a
- * remote network timing attacker but is not a substitute for a constant-time
- * native implementation against a co-located cache-line-resolution
- * adversary &mdash; JVM-level timing variance from JIT, GC and cache
- * eviction is not addressable in pure Java.
- */
+/// <summary>A low-level implementation of X25519 (RFC 7748).</summary>
+/// <remarks>
+/// <para>
+/// Algorithm map.
+/// </para><list type="bullet">
+///   <item><description><see cref="X25519.GeneratePrivateKey"/> — 32 random bytes followed by
+///       <see cref="X25519.ClampPrivateKey"/> (RFC 7748 sec. 5 clamping: clear bits
+///       254..255 then 0..2, set bit 254).</description></item>
+///   <item><description><see cref="X25519.GeneratePublicKey"/> / <see cref="X25519.ScalarMultBase"/> —
+///       computed as <c>k * B</c> on the birationally-equivalent
+///       <c>edwards25519</c> curve via
+///       <see cref="Ed25519.ScalarMultBaseYZ"/>
+///       (a signed multi-comb in extended Edwards coordinates), then
+///       converted to the curve25519 <c>u</c> coordinate using the RFC
+///       7748 sec. 4.1 birational map <c>u = (1 + Y) / (1 - Y)</c>
+///       where <c>Y = y / z</c>.</description></item>
+///   <item><description><see cref="X25519.ScalarMult"/> (key agreement) — Montgomery ladder on
+///       XZ-only projective coordinates per RFC 7748 sec. 5, with
+///       per-bit constant-time <c>cswap</c>; the
+///       <c>A24 = (A + 2) / 4</c> curve constant is precomputed from
+///       <c>A = 486662</c>. The final three doublings correspond to the
+///       always-cleared low bits of the scalar; these clear the cofactor
+///       to ensure a non-twist result.</description></item>
+///   <item><description><see cref="X25519.CalculateAgreement"/> — <see cref="X25519.ScalarMult"/> followed
+///       by the RFC 7748 sec. 6.1 all-zero rejection.</description></item>
+/// </list>
+/// <para>
+/// Side-channel scope. Secret-scalar operations are written to be
+/// constant-time at the Java level: the Montgomery ladder in
+/// <see cref="X25519.ScalarMult"/> performs identical field operations per bit with
+/// branchless <c>cswap</c>; <see cref="X25519.ScalarMultBase"/> routes through the
+/// Ed25519 signed-comb, which walks all precomputed entries with mask-based
+/// <c>cmov</c> rather than a secret-indexed array load and applies
+/// conditional negation by XOR-with-mask; the final modular inverse uses
+/// constant-time <c>Mod.modOddInverse</c>. The all-zero rejection in
+/// <see cref="X25519.CalculateAgreement"/> runs an OR-accumulator and only leaks the
+/// RFC-mandated public rejection criterion. This is sufficient against a
+/// remote network timing attacker but is not a substitute for a constant-time
+/// native implementation against a co-located cache-line-resolution
+/// adversary — JVM-level timing variance from JIT, GC and cache
+/// eviction is not addressable in pure Java.</para>
+/// </remarks>
 public abstract partial class X25519 {
 	public partial class Friend {
 		internal static readonly X25519.Friend INSTANCE = new X25519.Friend();
@@ -205,25 +205,24 @@ public abstract partial class X25519 {
 		X25519Field.Encode(y, r, rOff);
 	}
 
-	/*
-	 * The Elligator 2 map to this curve, as specified in
-	 * <a href="https://www.rfc-editor.org/rfc/rfc9380">RFC 9380</a> (section 6.7.1, with Z == 2).
-	 * <p>
-	 * A field element is given as {@link #POINT_SIZE} bytes and decoded as a u-coordinate is: little-endian,
-	 * ignoring the top bit and accepting values that are not fully reduced, so that every input is valid. Points are
-	 * output as the u-coordinate only, with zero for the neutral element. The calculations are constant time.
-	 * </p>
-	 */
+	/// <summary>
+	/// The Elligator 2 map to this curve, as specified in
+	/// <see href="https://www.rfc-editor.org/rfc/rfc9380">RFC 9380</see> (section 6.7.1, with Z == 2).
+	/// </summary>
+	/// <remarks>
+	/// A field element is given as <see cref="X25519.PointSize"/> bytes and decoded as a u-coordinate is: little-endian,
+	/// ignoring the top bit and accepting values that are not fully reduced, so that every input is valid. Points are
+	/// output as the u-coordinate only, with zero for the neutral element. The calculations are constant time.
+	/// </remarks>
 	public abstract partial class Elligator2 {
-		/*
-		 * Map two field elements to a point in the prime-order subgroup: the sum of their Elligator 2 maps,
-		 * followed by multiplication by the cofactor.
-		 *
-		 * @param fes    the two field elements, one after the other (2 * {@link X25519#POINT_SIZE} bytes).
-		 * @param fesOff the offset into {@code fes} at which the first one starts.
-		 * @param r      the buffer to receive the result ({@link X25519#POINT_SIZE} bytes).
-		 * @param rOff   the offset into {@code r} at which to start writing.
-		 */
+		/// <summary>
+		/// Map two field elements to a point in the prime-order subgroup: the sum of their Elligator 2 maps,
+		/// followed by multiplication by the cofactor.
+		/// </summary>
+		/// <param name="fes">the two field elements, one after the other (2 * <see cref="X25519.PointSize"/> bytes).</param>
+		/// <param name="fesOff">the offset into <c>fes</c> at which the first one starts.</param>
+		/// <param name="r">the buffer to receive the result (<see cref="X25519.PointSize"/> bytes).</param>
+		/// <param name="rOff">the offset into <c>r</c> at which to start writing.</param>
 		public static void MapSumToSubgroup(byte[] fes, int fesOff, byte[] r, int rOff) {
 			Arrays.ValidateSegment(fes, fesOff, PointSize * 2);
 			Arrays.ValidateSegment(r, rOff, PointSize);
@@ -238,15 +237,14 @@ public abstract partial class X25519 {
 			X25519Field.Encode(u, r, rOff);
 		}
 
-		/*
-		 * Map a field element to a point in the prime-order subgroup: the Elligator 2 map followed by
-		 * multiplication by the cofactor.
-		 *
-		 * @param fe    the field element ({@link X25519#POINT_SIZE} bytes).
-		 * @param feOff the offset into {@code fe} at which it starts.
-		 * @param r     the buffer to receive the result ({@link X25519#POINT_SIZE} bytes).
-		 * @param rOff  the offset into {@code r} at which to start writing.
-		 */
+		/// <summary>
+		/// Map a field element to a point in the prime-order subgroup: the Elligator 2 map followed by
+		/// multiplication by the cofactor.
+		/// </summary>
+		/// <param name="fe">the field element (<see cref="X25519.PointSize"/> bytes).</param>
+		/// <param name="feOff">the offset into <c>fe</c> at which it starts.</param>
+		/// <param name="r">the buffer to receive the result (<see cref="X25519.PointSize"/> bytes).</param>
+		/// <param name="rOff">the offset into <c>r</c> at which to start writing.</param>
 		public static void MapToSubgroup(byte[] fe, int feOff, byte[] r, int rOff) {
 			Arrays.ValidateSegment(fe, feOff, PointSize);
 			Arrays.ValidateSegment(r, rOff, PointSize);

@@ -112,10 +112,10 @@ public partial class Curve25519FieldElement : global::Org.BouncyCastle.Math.EC.A
 		return new Curve25519FieldElement(z);
 	}
 
-	/*
-	 * return a sqrt root - the routine verifies that the calculation returns the right value - if
-	 * none exists it returns null.
-	 */
+	/// <summary>
+	/// return a sqrt root - the routine verifies that the calculation returns the right value - if
+	/// none exists it returns null.
+	/// </summary>
 	public override ECFieldElement Sqrt() {
 		/*
 		 * Q == 8m + 5, so we use Pocklington's method for this case.

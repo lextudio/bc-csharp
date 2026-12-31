@@ -57,7 +57,7 @@ public partial class V2Form : Asn1Encodable {
 		}
 		int lastTagNo = -1;
 		for (int i = index; i != seq.Count; i++) {
-			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 			if (o.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + o.TagNo + "] repeated or out of order");
 			}
@@ -92,19 +92,19 @@ public partial class V2Form : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  V2Form ::= SEQUENCE {
-	 *       issuerName            GeneralNames  OPTIONAL,
-	 *       baseCertificateID     [0] IssuerSerial  OPTIONAL,
-	 *       objectDigestInfo      [1] ObjectDigestInfo  OPTIONAL
-	 *         -- issuerName MUST be present in this profile
-	 *         -- baseCertificateID and objectDigestInfo MUST NOT
-	 *         -- be present in this profile
-	 *  }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  V2Form ::= SEQUENCE {
+	///       issuerName            GeneralNames  OPTIONAL,
+	///       baseCertificateID     [0] IssuerSerial  OPTIONAL,
+	///       objectDigestInfo      [1] ObjectDigestInfo  OPTIONAL
+	///         -- issuerName MUST be present in this profile
+	///         -- baseCertificateID and objectDigestInfo MUST NOT
+	///         -- be present in this profile
+	///  }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		if (issuerName != null) {

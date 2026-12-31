@@ -10,24 +10,23 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * Generator for Version 3 TBSCertificateStructures.
- * <pre>
- * TBSCertificate ::= SEQUENCE {
- *      version          [ 0 ]  Version DEFAULT v1(0),
- *      serialNumber            CertificateSerialNumber,
- *      signature               AlgorithmIdentifier,
- *      issuer                  Name,
- *      validity                Validity,
- *      subject                 Name,
- *      subjectPublicKeyInfo    SubjectPublicKeyInfo,
- *      issuerUniqueID    [ 1 ] IMPLICIT UniqueIdentifier OPTIONAL,
- *      subjectUniqueID   [ 2 ] IMPLICIT UniqueIdentifier OPTIONAL,
- *      extensions        [ 3 ] Extensions OPTIONAL
- *      }
- * </pre>
- *
- */
+/// <summary>Generator for Version 3 TBSCertificateStructures.</summary>
+/// <remarks>
+/// <code>
+/// TBSCertificate ::= SEQUENCE {
+///      version          [ 0 ]  Version DEFAULT v1(0),
+///      serialNumber            CertificateSerialNumber,
+///      signature               AlgorithmIdentifier,
+///      issuer                  Name,
+///      validity                Validity,
+///      subject                 Name,
+///      subjectPublicKeyInfo    SubjectPublicKeyInfo,
+///      issuerUniqueID    [ 1 ] IMPLICIT UniqueIdentifier OPTIONAL,
+///      subjectUniqueID   [ 2 ] IMPLICIT UniqueIdentifier OPTIONAL,
+///      extensions        [ 3 ] Extensions OPTIONAL
+///      }
+/// </code>
+/// </remarks>
 public partial class V3TbsCertificateGenerator {
 	private static readonly DerTaggedObject VERSION = new DerTaggedObject(true, 0, DerInteger.Two);
 
@@ -66,9 +65,7 @@ public partial class V3TbsCertificateGenerator {
 		this.signature = signature;
 	}
 
-	/*
-	 * @deprecated use X500Name method
-	 */
+	/// <remarks>Deprecated. use X500Name method</remarks>
 	public virtual void SetIssuer(global::Org.BouncyCastle.Asn1.X509.X509Name issuer) {
 		X500Name issuer_ = X500Name.GetInstance(issuer);
 		this.issuer = issuer_;
@@ -98,9 +95,7 @@ public partial class V3TbsCertificateGenerator {
 		SetEndDate(new Time(endDate));
 	}
 
-	/*
-	 * @deprecated use X500Name method
-	 */
+	/// <remarks>Deprecated. use X500Name method</remarks>
 	public virtual void SetSubject(global::Org.BouncyCastle.Asn1.X509.X509Name subject) {
 		X500Name subject_ = X500Name.GetInstance(subject);
 		this.subject = subject_;

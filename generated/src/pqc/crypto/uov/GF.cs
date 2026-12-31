@@ -5,21 +5,21 @@ using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
 using Gf16 = Org.BouncyCastle.Math.Raw.Gf16;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * GF(2^8) and GF(2^4) vector primitives for UOV.
- * <p>
- * The scalar GF(2^8) multiply/inverse live in the shared
- * {@link org.bouncycastle.math.raw.GF256AES} (same 0x11b AES field), and the scalar
- * GF(2^4) multiply/inverse plus the word-parallel multiply-accumulate step in
- * {@link org.bouncycastle.math.raw.GF16} (same x^4 + x + 1 field, shared with MAYO).
- * The vector multiply-accumulate kernels below drive
- * {@link org.bouncycastle.math.raw.GF256AES#mulFx8(int, long)} and
- * {@link org.bouncycastle.math.raw.GF16#mulAddStep16(long, long, long, long, long)}.
- * <p>
- * GF(2^8) reduction polynomial: x^8 + x^4 + x^3 + x + 1 (0x11b) — the AES field.
- * GF(2^4) reduction polynomial: x^4 + x + 1 (0x13). Matches the reference
- * pqov implementation in src/gf16.h.
- */
+/// <summary>GF(2^8) and GF(2^4) vector primitives for UOV.</summary>
+/// <remarks>
+/// <para>
+/// The scalar GF(2^8) multiply/inverse live in the shared
+/// <see cref="GF256Aes"/> (same 0x11b AES field), and the scalar
+/// GF(2^4) multiply/inverse plus the word-parallel multiply-accumulate step in
+/// <see cref="Gf16"/> (same x^4 + x + 1 field, shared with MAYO).
+/// The vector multiply-accumulate kernels below drive
+/// <see cref="GF256Aes.MulFx8"/> and
+/// <see cref="Gf16.MulAddStep16"/>.
+/// </para><para>
+/// GF(2^8) reduction polynomial: x^8 + x^4 + x^3 + x + 1 (0x11b) — the AES field.
+/// GF(2^4) reduction polynomial: x^4 + x + 1 (0x13). Matches the reference
+/// pqov implementation in src/gf16.h.</para>
+/// </remarks>
 internal sealed partial class GF {
 	private GF() {
 	}

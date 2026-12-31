@@ -3,16 +3,16 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Integers = Org.BouncyCastle.Utilities.Integers;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
-using TlsStreamSigner = Org.BouncyCastle.Tls.Crypto.TlsStreamSigner;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
+using ITlsStreamSigner = Org.BouncyCastle.Tls.Crypto.ITlsStreamSigner;
 
 public partial class DtlsClientProtocol : DtlsProtocol {
 	public DtlsClientProtocol() {
 	}
 
-	public virtual DtlsTransport Connect(TlsClient client, DatagramTransport transport) {
+	public virtual DtlsTransport Connect(ITlsClient client, IDatagramTransport transport) {
 		if (client == null) {
 			throw new System.ArgumentException("'client' cannot be null");
 		}
@@ -22,7 +22,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		TlsClientContextImpl clientContext = new TlsClientContextImpl(client.Crypto);
 		client.Init(clientContext);
 		clientContext.HandshakeBeginning(client);
-		SecurityParameters securityParameters = clientContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = clientContext.SecurityParametersHandshake;
 		securityParameters.extendedPadding = client.ShouldUseExtendedPadding();
 		DtlsRecordLayer recordLayer = new DtlsRecordLayer(clientContext, client, transport);
 		client.NotifyCloseHandle(recordLayer);
@@ -61,10 +61,10 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 	}
 
 	protected virtual DtlsTransport ClientHandshake(DtlsClientProtocol.ClientHandshakeState state) {
-		TlsClient client = state.client;
+		ITlsClient client = state.client;
 		TlsClientContextImpl clientContext = state.clientContext;
 		DtlsRecordLayer recordLayer = state.recordLayer;
-		SecurityParameters securityParameters = clientContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = clientContext.SecurityParametersHandshake;
 		DtlsReliableHandshake handshake = new DtlsReliableHandshake(clientContext, recordLayer, client.GetHandshakeTimeoutMillis(), client.GetHandshakeResendTimeMillis(), null, TlsUtilities.GetMaxHandshakeMessageSize(client));
 		byte[] clientHelloBody = GenerateClientHello(state);
 		recordLayer.SetWriteVersion(ProtocolVersion.DTLSv10);
@@ -110,7 +110,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 			 * is what flushes it, in the DTLS 1.3 header form now that the negotiated version is known - and
 			 * only then is the HelloRetryRequest hashed after it.
 			 */
-			TlsHandshakeHash handshakeHash = handshake.HandshakeHash;
+			ITlsHandshakeHash handshakeHash = handshake.HandshakeHash;
 			handshakeHash.NotifyPrfDetermined();
 			TlsUtilities.AdjustTranscriptForRetry(handshakeHash);
 			handshake.UpdateHandshakeMessagesDigest(serverMessage);
@@ -244,19 +244,19 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		else {
 			throw new TlsFatalAlert(AlertDescription.unexpected_message);
 		}
-		TlsCredentials clientAuthCredentials = null;
-		TlsCredentialedSigner clientAuthSigner = null;
+		ITlsCredentials clientAuthCredentials = null;
+		ITlsCredentialedSigner clientAuthSigner = null;
 		Certificate clientAuthCertificate = null;
 		SignatureAndHashAlgorithm clientAuthAlgorithm = null;
-		TlsStreamSigner clientAuthStreamSigner = null;
+		ITlsStreamSigner clientAuthStreamSigner = null;
 		if (state.certificateRequest != null) {
 			clientAuthCredentials = TlsUtilities.EstablishClientCredentials(state.authentication, state.certificateRequest);
 			if (clientAuthCredentials != null) {
 				clientAuthCertificate = clientAuthCredentials.Certificate;
-				if (clientAuthCredentials is TlsCredentialedSigner) {
-					clientAuthSigner = (TlsCredentialedSigner)clientAuthCredentials;
+				if (clientAuthCredentials is ITlsCredentialedSigner) {
+					clientAuthSigner = (ITlsCredentialedSigner)clientAuthCredentials;
 					clientAuthAlgorithm = TlsUtilities.GetSignatureAndHashAlgorithm(securityParameters.NegotiatedVersion, clientAuthSigner);
-					clientAuthStreamSigner = clientAuthSigner.GetStreamSigner();
+					clientAuthStreamSigner = clientAuthSigner.StreamSigner;
 					TlsUtilities.Verify12SignatureAlgorithm(clientAuthAlgorithm, AlertDescription.internal_error);
 					if (ProtocolVersion.DTLSv12.Equals(securityParameters.NegotiatedVersion)) {
 						TlsUtilities.VerifySupportedSignatureAlgorithm(Org.BouncyCastle.Sharpen.NetCollections.From(securityParameters.ServerSigAlgs, (Vector<object>)null), clientAuthAlgorithm, AlertDescription.internal_error);
@@ -277,7 +277,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		else {
 			state.keyExchange.ProcessClientCredentials(clientAuthCredentials);
 		}
-		Vector<object> clientSupplementalData = Org.BouncyCastle.Sharpen.NetCollections.From(client.GetClientSupplementalData(), (Vector<object>)null);
+		Vector<object> clientSupplementalData = Org.BouncyCastle.Sharpen.NetCollections.From(client.ClientSupplementalData, (Vector<object>)null);
 		if (clientSupplementalData != null) {
 			byte[] supplementalDataBody = DtlsProtocol.GenerateSupplementalData(clientSupplementalData);
 			handshake.SendMessage(HandshakeType.supplemental_data, supplementalDataBody);
@@ -330,16 +330,16 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		return new DtlsTransport(recordLayer);
 	}
 
-	/*
-	 * RFC 9147: the client half of a DTLS 1.3 handshake, from just after the ServerHello (handshake traffic
-	 * keys installed at epoch 2) through to sending the client's Finished and installing the application
-	 * traffic keys at epoch 3.
-	 */
+	/// <summary>
+	/// RFC 9147: the client half of a DTLS 1.3 handshake, from just after the ServerHello (handshake traffic
+	/// keys installed at epoch 2) through to sending the client's Finished and installing the application
+	/// traffic keys at epoch 3.
+	/// </summary>
 	protected virtual DtlsTransport ClientHandshake13(DtlsClientProtocol.ClientHandshakeState state, DtlsReliableHandshake handshake) {
-		TlsClient client = state.client;
+		ITlsClient client = state.client;
 		TlsClientContextImpl clientContext = state.clientContext;
 		DtlsRecordLayer recordLayer = state.recordLayer;
-		SecurityParameters securityParameters = clientContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = clientContext.SecurityParametersHandshake;
 		Receive13EncryptedExtensions(state, handshake.ReceiveMessageBody(HandshakeType.encrypted_extensions));
 		DtlsReliableHandshake.Message serverMessage = handshake.ReceiveMessage();
 		if (serverMessage.Type == HandshakeType.certificate_request) {
@@ -378,7 +378,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		 * change_cipher_spec message in either direction.
 		 */
 		if (null != state.certificateRequest) {
-			TlsCredentialedSigner clientCredentials = TlsUtilities.Establish13ClientCredentials(state.authentication, state.certificateRequest);
+			ITlsCredentialedSigner clientCredentials = TlsUtilities.Establish13ClientCredentials(state.authentication, state.certificateRequest);
 			Certificate clientCertificate = null;
 			if (null != clientCredentials) {
 				clientCertificate = clientCredentials.Certificate;
@@ -428,10 +428,10 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 	}
 
 	protected virtual byte[] GenerateClientHello(DtlsClientProtocol.ClientHandshakeState state) {
-		TlsClient client = state.client;
+		ITlsClient client = state.client;
 		TlsClientContextImpl clientContext = state.clientContext;
-		SecurityParameters securityParameters = clientContext.GetSecurityParametersHandshake();
-		ProtocolVersion[] supportedVersions = client.GetProtocolVersions();
+		SecurityParameters securityParameters = clientContext.SecurityParametersHandshake;
+		ProtocolVersion[] supportedVersions = client.ProtocolVersions;
 		ProtocolVersion earliestVersion = ProtocolVersion.GetEarliestDtls(supportedVersions);
 		ProtocolVersion latestVersion = ProtocolVersion.GetLatestDtls(supportedVersions);
 		if (!ProtocolVersion.IsSupportedDTLSVersionClient(latestVersion)) {
@@ -447,11 +447,11 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 			bool useGMTUnixTime = !offeringDTLSv13Plus && client.ShouldUseGmtUnixTime();
 			securityParameters.clientRandom = TlsProtocol.CreateRandomBlock(useGMTUnixTime, clientContext);
 		}
-		TlsSession sessionToResume = offeringDTLSv12Minus ? client.GetSessionToResume() : null;
+		ITlsSession sessionToResume = offeringDTLSv12Minus ? client.SessionToResume : null;
 		// NOTE: Client is free to modify the cipher suites up until getSessionToResume
-		state.offeredCipherSuites = client.GetCipherSuites();
-		bool fallback = client.IsFallback();
-		state.clientExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Org.BouncyCastle.Sharpen.NetCollections.From(client.GetClientExtensions(), (Hashtable<object, object>)null))), (Hashtable<object, object>)null);
+		state.offeredCipherSuites = client.CipherSuites;
+		bool fallback = client.IsFallback;
+		state.clientExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Org.BouncyCastle.Sharpen.NetCollections.From(client.ClientExtensions, (Hashtable<object, object>)null))), (Hashtable<object, object>)null);
 		bool shouldUseEMS = client.ShouldUseExtendedMasterSecret();
 		EstablishSession(state, sessionToResume);
 		byte[] legacy_session_id = TlsUtilities.GetSessionID(state.tlsSession);
@@ -520,9 +520,9 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 			 * Including both is NOT RECOMMENDED.
 			 */
 			bool noRenegExt = !TlsUtilities.HasExtension(state.clientExtensions, TlsProtocol.EXT_RenegotiationInfo);
-			bool noRenegSCSV = !Arrays.Contains(state.offeredCipherSuites, CipherSuite.TLS_EMPTY_RENEGOTIATION_INFO_SCSV);
+			bool noRenegSCSV = !Arrays.Contains(state.offeredCipherSuites, CipherSuite.TlsEmptyRenegotiationInfoScsv);
 			if (noRenegExt && noRenegSCSV) {
-				state.offeredCipherSuites = Arrays.Append(state.offeredCipherSuites, CipherSuite.TLS_EMPTY_RENEGOTIATION_INFO_SCSV);
+				state.offeredCipherSuites = Arrays.Append(state.offeredCipherSuites, CipherSuite.TlsEmptyRenegotiationInfoScsv);
 			}
 		}
 		/* (Fallback SCSV)
@@ -532,13 +532,13 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		 * client SHOULD put TLS_FALLBACK_SCSV after all cipher suites that it actually intends
 		 * to negotiate.)
 		 */
-		if (fallback && !Arrays.Contains(state.offeredCipherSuites, CipherSuite.TLS_FALLBACK_SCSV)) {
-			state.offeredCipherSuites = Arrays.Append(state.offeredCipherSuites, CipherSuite.TLS_FALLBACK_SCSV);
+		if (fallback && !Arrays.Contains(state.offeredCipherSuites, CipherSuite.TlsFallbackScsv)) {
+			state.offeredCipherSuites = Arrays.Append(state.offeredCipherSuites, CipherSuite.TlsFallbackScsv);
 		}
 		// Heartbeats
 		{
-			state.heartbeat = client.GetHeartbeat();
-			state.heartbeatPolicy = client.GetHeartbeatPolicy();
+			state.heartbeat = client.Heartbeat;
+			state.heartbeatPolicy = client.HeartbeatPolicy;
 			if (null != state.heartbeat || HeartbeatMode.peer_allowed_to_send == state.heartbeatPolicy) {
 				TlsExtensionsUtilities.AddHeartbeatExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(state.clientExtensions), new HeartbeatExtension(state.heartbeatPolicy));
 			}
@@ -574,7 +574,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		state.tlsSession = null;
 	}
 
-	protected virtual bool EstablishSession(DtlsClientProtocol.ClientHandshakeState state, TlsSession sessionToResume) {
+	protected virtual bool EstablishSession(DtlsClientProtocol.ClientHandshakeState state, ITlsSession sessionToResume) {
 		state.tlsSession = null;
 		state.sessionParameters = null;
 		state.sessionMasterSecret = null;
@@ -592,8 +592,8 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		if (!sessionParameters.IsExtendedMasterSecret && !TlsUtilities.IsExtendedMasterSecretOptional(sessionVersion)) {
 			return false;
 		}
-		TlsCrypto crypto = state.clientContext.Crypto;
-		TlsSecret sessionMasterSecret = TlsUtilities.GetSessionMasterSecret(crypto, sessionParameters.MasterSecret);
+		ITlsCrypto crypto = state.clientContext.Crypto;
+		ITlsSecret sessionMasterSecret = TlsUtilities.GetSessionMasterSecret(crypto, sessionParameters.MasterSecret);
 		if (null == sessionMasterSecret) {
 			return false;
 		}
@@ -610,23 +610,23 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		CancelSession(state);
 	}
 
-	/*
-	 * Whether a ServerHello body is a HelloRetryRequest (RFC 8446 4.1.3: a ServerHello whose 'random' is the
-	 * special value). Used only to route the message; all validation is left to
-	 * {@link #process13HelloRetryRequest} or {@link #processServerHello}.
-	 */
+	/// <summary>
+	/// Whether a ServerHello body is a HelloRetryRequest (RFC 8446 4.1.3: a ServerHello whose 'random' is the
+	/// special value). Used only to route the message; all validation is left to
+	/// <see cref="DtlsClientProtocol.Process13HelloRetryRequest"/> or <see cref="DtlsClientProtocol.ProcessServerHello"/>.
+	/// </summary>
 	protected static bool IsHelloRetryRequest(byte[] body) {
-		return ServerHello.Parse(new ByteArrayInputStream(body)).IsHelloRetryRequest();
+		return ServerHello.Parse(new ByteArrayInputStream(body)).IsHelloRetryRequest;
 	}
 
-	/*
-	 * Mirrors TlsClientProtocol.process13HelloRetryRequest. The "cookie" extension carried here is the
-	 * RFC 8446 4.2.2 retry token: opaque to the client, which simply echoes it in its second ClientHello.
-	 */
+	/// <summary>
+	/// Mirrors TlsClientProtocol.process13HelloRetryRequest. The "cookie" extension carried here is the
+	/// RFC 8446 4.2.2 retry token: opaque to the client, which simply echoes it in its second ClientHello.
+	/// </summary>
 	protected virtual void Process13HelloRetryRequest(DtlsClientProtocol.ClientHandshakeState state, byte[] body) {
-		TlsClient client = state.client;
+		ITlsClient client = state.client;
 		TlsClientContextImpl clientContext = state.clientContext;
-		SecurityParameters securityParameters = clientContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = clientContext.SecurityParametersHandshake;
 		/*
 		 * RFC 9147 5.3. The second ClientHello is still a plaintext record, carrying 'legacy_record_version'
 		 * 0xFEFD.
@@ -734,17 +734,17 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		state.retryGroup = selectedGroup;
 	}
 
-	/*
-	 * Mirrors TlsClientProtocol.send13ClientHelloRetry, except that the message goes out through
-	 * DTLSReliableHandshake and RFC 9147 5 drops the TLS 1.3 compatibility-mode change_cipher_spec that
-	 * precedes it there.
-	 * <p>
-	 * RFC 8446 4.1.2: the second ClientHello repeats the first unchanged except for the "key_share",
-	 * "early_data", "cookie", "pre_shared_key" and "padding" extensions, which is why the ClientHello object
-	 * itself is kept and re-encoded. Its 'legacy_cookie' field stays empty: RFC 9147 5.3 keeps that field
-	 * only for backwards compatibility with the DTLS 1.2 HelloVerifyRequest exchange.
-	 * </p>
-	 */
+	/// <summary>
+	/// Mirrors TlsClientProtocol.send13ClientHelloRetry, except that the message goes out through
+	/// DTLSReliableHandshake and RFC 9147 5 drops the TLS 1.3 compatibility-mode change_cipher_spec that
+	/// precedes it there.
+	/// </summary>
+	/// <remarks>
+	/// RFC 8446 4.1.2: the second ClientHello repeats the first unchanged except for the "key_share",
+	/// "early_data", "cookie", "pre_shared_key" and "padding" extensions, which is why the ClientHello object
+	/// itself is kept and re-encoded. Its 'legacy_cookie' field stays empty: RFC 9147 5.3 keeps that field
+	/// only for backwards compatibility with the DTLS 1.2 HelloVerifyRequest exchange.
+	/// </remarks>
 	protected virtual byte[] Generate13ClientHelloRetry(DtlsClientProtocol.ClientHandshakeState state) {
 		ClientHello clientHello = state.clientHello;
 		/*
@@ -789,19 +789,19 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		return buf.ToByteArray();
 	}
 
-	/*
-	 * Mirrors TlsClientProtocol.process13ServerHello: check the ServerHello against the ClientHello that was
-	 * sent, then run the RFC 8446 7.1 key schedule as far as the handshake secret.
-	 */
+	/// <summary>
+	/// Mirrors TlsClientProtocol.process13ServerHello: check the ServerHello against the ClientHello that was
+	/// sent, then run the RFC 8446 7.1 key schedule as far as the handshake secret.
+	/// </summary>
 	protected virtual void Process13ServerHello(DtlsClientProtocol.ClientHandshakeState state, ServerHello serverHello, bool afterHelloRetryRequest) {
-		TlsClient client = state.client;
+		ITlsClient client = state.client;
 		TlsClientContextImpl clientContext = state.clientContext;
-		SecurityParameters securityParameters = clientContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = clientContext.SecurityParametersHandshake;
 		/*
 		 * RFC 8446 4.1.4. A HelloRetryRequest is handled in clientHandshake, ahead of this; reaching here
 		 * with one means a second one, which must be refused.
 		 */
-		if (serverHello.IsHelloRetryRequest()) {
+		if (serverHello.IsHelloRetryRequest) {
 			throw new TlsFatalAlert(AlertDescription.unexpected_message, "HelloRetryRequest received where a ServerHello was expected");
 		}
 		ProtocolVersion legacy_version = serverHello.Version;
@@ -851,16 +851,16 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		 * to expect; a version of 1 records only that we asked.
 		 */
 		securityParameters.statusRequestVersion = state.clientExtensions.ContainsKey(TlsExtensionsUtilities.EXT_status_request) ? 1 : 0;
-		TlsSecret pskEarlySecret = null;
+		ITlsSecret pskEarlySecret = null;
 		{
 			int selected_identity = TlsExtensionsUtilities.GetPreSharedKeyServerHello(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions));
-			TlsPsk selectedPSK = null;
+			ITlsPsk selectedPSK = null;
 			if (selected_identity >= 0) {
 				if (null == state.clientBinders || selected_identity >= state.clientBinders.m_psks.Length) {
 					throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 				}
 				selectedPSK = state.clientBinders.m_psks[selected_identity];
-				if (selectedPSK.PrfAlgorithm != securityParameters.GetPRFAlgorithm()) {
+				if (selectedPSK.PrfAlgorithm != securityParameters.PRFAlgorithm) {
 					throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 				}
 				pskEarlySecret = state.clientBinders.m_earlySecrets[selected_identity];
@@ -868,7 +868,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 			}
 			client.NotifySelectedPsk(selectedPSK);
 		}
-		TlsSecret sharedSecret = null;
+		ITlsSecret sharedSecret = null;
 		{
 			KeyShareEntry serverShare = TlsExtensionsUtilities.GetKeyShareServerHello(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions));
 			if (null == serverShare) {
@@ -881,7 +881,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 					throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 				}
 				int namedGroup = serverShare.NamedGroup;
-				TlsAgreement agreement = (TlsAgreement)state.clientAgreements.Get(Integers.ValueOf(namedGroup));
+				ITlsAgreement agreement = (ITlsAgreement)state.clientAgreements.Get(Integers.ValueOf(namedGroup));
 				if (null == agreement) {
 					throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 				}
@@ -903,13 +903,13 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		state.tlsSession = TlsUtilities.ImportSession(securityParameters.SessionID, null);
 	}
 
-	/*
-	 * Mirrors TlsClientProtocol.process13ServerHelloCoda. Where the stream class hands the new cipher to
-	 * RecordStream, DTLS installs it as the pending epoch and switches both directions to it: RFC 9147 6.1
-	 * reserves epoch 1 for early data, so the handshake traffic keys are epoch 2. RFC 9147 5 drops the TLS
-	 * 1.3 compatibility-mode change_cipher_spec, so none is sent.
-	 */
-	protected virtual void Process13ServerHelloCoda(DtlsClientProtocol.ClientHandshakeState state, TlsHandshakeHash handshakeHash, bool afterHelloRetryRequest) {
+	/// <summary>
+	/// Mirrors TlsClientProtocol.process13ServerHelloCoda. Where the stream class hands the new cipher to
+	/// RecordStream, DTLS installs it as the pending epoch and switches both directions to it: RFC 9147 6.1
+	/// reserves epoch 1 for early data, so the handshake traffic keys are epoch 2. RFC 9147 5 drops the TLS
+	/// 1.3 compatibility-mode change_cipher_spec, so none is sent.
+	/// </summary>
+	protected virtual void Process13ServerHelloCoda(DtlsClientProtocol.ClientHandshakeState state, ITlsHandshakeHash handshakeHash, bool afterHelloRetryRequest) {
 		TlsClientContextImpl clientContext = state.clientContext;
 		DtlsRecordLayer recordLayer = state.recordLayer;
 		byte[] serverHelloTranscriptHash = TlsUtilities.GetCurrentPRFHash(handshakeHash);
@@ -919,9 +919,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		recordLayer.EnablePendingEpochRead();
 	}
 
-	/*
-	 * Mirrors TlsClientProtocol.receive13CertificateRequest.
-	 */
+	/// <summary>Mirrors TlsClientProtocol.receive13CertificateRequest.</summary>
 	protected virtual void Receive13CertificateRequest(DtlsClientProtocol.ClientHandshakeState state, byte[] body) {
 		/*
 		 * RFC 8446 4.3.2. A server which is authenticating with a certificate MAY optionally
@@ -937,16 +935,14 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 			throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 		}
 		state.certificateRequest = certificateRequest;
-		TlsUtilities.EstablishServerSigAlgs(state.clientContext.GetSecurityParametersHandshake(), certificateRequest);
+		TlsUtilities.EstablishServerSigAlgs(state.clientContext.SecurityParametersHandshake, certificateRequest);
 	}
 
-	/*
-	 * Mirrors TlsClientProtocol.receive13EncryptedExtensions.
-	 */
+	/// <summary>Mirrors TlsClientProtocol.receive13EncryptedExtensions.</summary>
 	protected virtual void Receive13EncryptedExtensions(DtlsClientProtocol.ClientHandshakeState state, byte[] body) {
-		TlsClient client = state.client;
+		ITlsClient client = state.client;
 		TlsClientContextImpl clientContext = state.clientContext;
-		SecurityParameters securityParameters = clientContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = clientContext.SecurityParametersHandshake;
 		ByteArrayInputStream buf = new ByteArrayInputStream(body);
 		byte[] extBytes = TlsUtilities.ReadOpaque16(buf);
 		TlsProtocol.AssertEmpty(buf);
@@ -980,7 +976,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		if (!securityParameters.IsResumedSession) {
 			// RFC 8446 4.4.2.1. See the note in process13ServerHello.
 			securityParameters.statusRequestVersion = state.clientExtensions.ContainsKey(TlsExtensionsUtilities.EXT_status_request) ? 1 : 0;
-			TlsCrypto crypto = clientContext.Crypto;
+			ITlsCrypto crypto = clientContext.Crypto;
 			securityParameters.clientCertificateType = TlsUtilities.ProcessClientCertificateTypeExtension13(crypto, sessionClientExtensions, sessionServerExtensions, AlertDescription.illegal_parameter);
 			securityParameters.serverCertificateType = TlsUtilities.ProcessServerCertificateTypeExtension13(crypto, sessionClientExtensions, sessionServerExtensions, AlertDescription.illegal_parameter);
 		}
@@ -991,9 +987,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		DtlsProtocol.ApplyMaxFragmentLengthExtension(state.recordLayer, securityParameters.MaxFragmentLength);
 	}
 
-	/*
-	 * Mirrors TlsClientProtocol.receive13ServerCertificate.
-	 */
+	/// <summary>Mirrors TlsClientProtocol.receive13ServerCertificate.</summary>
 	protected virtual void Receive13ServerCertificate(DtlsClientProtocol.ClientHandshakeState state, byte[] body) {
 		if (state.selectedPSK13) {
 			throw new TlsFatalAlert(AlertDescription.unexpected_message);
@@ -1003,13 +997,13 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		TlsUtilities.ProcessServerCertificate(state.clientContext, null, null, state.authentication, state.clientExtensions, state.serverExtensions);
 	}
 
-	/*
-	 * Mirrors TlsClientProtocol.receive13ServerCertificateVerify. The transcript passed in must exclude the
-	 * CertificateVerify message itself, which is why it is read with a delayed digest.
-	 */
-	protected virtual void Receive13ServerCertificateVerify(DtlsClientProtocol.ClientHandshakeState state, byte[] body, TlsHandshakeHash handshakeHash) {
+	/// <summary>
+	/// Mirrors TlsClientProtocol.receive13ServerCertificateVerify. The transcript passed in must exclude the
+	/// CertificateVerify message itself, which is why it is read with a delayed digest.
+	/// </summary>
+	protected virtual void Receive13ServerCertificateVerify(DtlsClientProtocol.ClientHandshakeState state, byte[] body, ITlsHandshakeHash handshakeHash) {
 		TlsClientContextImpl clientContext = state.clientContext;
-		Certificate serverCertificate = clientContext.GetSecurityParametersHandshake().PeerCertificate;
+		Certificate serverCertificate = clientContext.SecurityParametersHandshake.PeerCertificate;
 		if (null == serverCertificate || serverCertificate.IsEmpty) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -1019,13 +1013,13 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		TlsUtilities.Verify13CertificateVerifyServer(clientContext, handshakeHash, certificateVerify);
 	}
 
-	/*
-	 * Mirrors TlsClientProtocol.receive13ServerFinished (TlsProtocol.process13FinishedMessage). The
-	 * transcript passed in must exclude the Finished message itself.
-	 */
-	protected virtual void Receive13ServerFinished(DtlsClientProtocol.ClientHandshakeState state, byte[] body, TlsHandshakeHash handshakeHash) {
+	/// <summary>
+	/// Mirrors TlsClientProtocol.receive13ServerFinished (TlsProtocol.process13FinishedMessage). The
+	/// transcript passed in must exclude the Finished message itself.
+	/// </summary>
+	protected virtual void Receive13ServerFinished(DtlsClientProtocol.ClientHandshakeState state, byte[] body, ITlsHandshakeHash handshakeHash) {
 		TlsClientContextImpl clientContext = state.clientContext;
-		SecurityParameters securityParameters = clientContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = clientContext.SecurityParametersHandshake;
 		byte[] expected_verify_data = TlsUtilities.CalculateVerifyData(clientContext, handshakeHash, true);
 		ByteArrayInputStream buf = new ByteArrayInputStream(body);
 		byte[] verify_data = TlsUtilities.ReadFully(expected_verify_data.Length, buf);
@@ -1088,9 +1082,9 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 	}
 
 	protected virtual void ProcessServerHello(DtlsClientProtocol.ClientHandshakeState state, byte[] body) {
-		TlsClient client = state.client;
+		ITlsClient client = state.client;
 		TlsClientContextImpl clientContext = state.clientContext;
-		SecurityParameters securityParameters = clientContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = clientContext.SecurityParametersHandshake;
 		ByteArrayInputStream buf = new ByteArrayInputStream(body);
 		ServerHello serverHello = ServerHello.Parse(buf);
 		Hashtable<object, object> serverHelloExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(serverHello.Extensions, (Hashtable<object, object>)null);
@@ -1309,7 +1303,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 				else if (TlsUtilities.HasExpectedEmptyExtensionData(sessionServerExtensions, TlsExtensionsUtilities.EXT_status_request, AlertDescription.illegal_parameter)) {
 					securityParameters.statusRequestVersion = 1;
 				}
-				TlsCrypto crypto = clientContext.Crypto;
+				ITlsCrypto crypto = clientContext.Crypto;
 				securityParameters.clientCertificateType = TlsUtilities.ProcessClientCertificateTypeExtension(crypto, sessionClientExtensions, sessionServerExtensions, AlertDescription.illegal_parameter);
 				securityParameters.serverCertificateType = TlsUtilities.ProcessServerCertificateTypeExtension(crypto, sessionClientExtensions, sessionServerExtensions, AlertDescription.illegal_parameter);
 				state.expectSessionTicket = TlsUtilities.HasExpectedEmptyExtensionData(sessionServerExtensions, TlsProtocol.EXT_SessionTicket, AlertDescription.illegal_parameter);
@@ -1332,11 +1326,11 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 		state.client.ProcessServerSupplementalData(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SupplementalDataEntry>(serverSupplementalData));
 	}
 
-	/*
-	 * Determine the protocol version a ServerHello selects, without otherwise processing it: the
-	 * "supported_versions" extension if present (RFC 8446 4.2.1), else 'legacy_version'. Used only to route
-	 * the ServerHello; all validation of the pair is left to {@link #processServerHello}.
-	 */
+	/// <summary>
+	/// Determine the protocol version a ServerHello selects, without otherwise processing it: the
+	/// "supported_versions" extension if present (RFC 8446 4.2.1), else 'legacy_version'. Used only to route
+	/// the ServerHello; all validation of the pair is left to <see cref="DtlsClientProtocol.ProcessServerHello"/>.
+	/// </summary>
 	protected static ProtocolVersion ReadSelectedVersion(byte[] body) {
 		ServerHello serverHello = ServerHello.Parse(new ByteArrayInputStream(body));
 		ProtocolVersion supported_version = TlsExtensionsUtilities.GetSupportedVersionsExtensionServer(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Org.BouncyCastle.Sharpen.NetCollections.From(serverHello.Extensions, (Hashtable<object, object>)null)));
@@ -1345,7 +1339,7 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 
 	protected virtual void ReportServerVersion(DtlsClientProtocol.ClientHandshakeState state, ProtocolVersion server_version) {
 		TlsClientContextImpl clientContext = state.clientContext;
-		SecurityParameters securityParameters = clientContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = clientContext.SecurityParametersHandshake;
 		ProtocolVersion currentServerVersion = securityParameters.NegotiatedVersion;
 		if (null != currentServerVersion) {
 			if (!currentServerVersion.Equals(server_version)) {
@@ -1381,17 +1375,17 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 	}
 
 	protected internal partial class ClientHandshakeState {
-		internal TlsClient client = null;
+		internal ITlsClient client = null;
 
 		internal TlsClientContextImpl clientContext = null;
 
 		internal DtlsRecordLayer recordLayer = null;
 
-		internal TlsSession tlsSession = null;
+		internal ITlsSession tlsSession = null;
 
 		internal SessionParameters sessionParameters = null;
 
-		internal TlsSecret sessionMasterSecret = null;
+		internal ITlsSecret sessionMasterSecret = null;
 
 		internal SessionParameters.Builder sessionParametersBuilder = null;
 
@@ -1421,15 +1415,15 @@ public partial class DtlsClientProtocol : DtlsProtocol {
 
 		internal int retryGroup = -1;
 
-		internal TlsKeyExchange keyExchange = null;
+		internal ITlsKeyExchange keyExchange = null;
 
-		internal TlsAuthentication authentication = null;
+		internal ITlsAuthentication authentication = null;
 
 		internal CertificateStatus certificateStatus = null;
 
 		internal CertificateRequest certificateRequest = null;
 
-		internal TlsHeartbeat heartbeat = null;
+		internal ITlsHeartbeat heartbeat = null;
 
 		internal short heartbeatPolicy = HeartbeatMode.peer_not_allowed_to_send;
 	}

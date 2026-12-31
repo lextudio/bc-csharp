@@ -7,29 +7,26 @@ using IMessageSigner = Org.BouncyCastle.Pqc.Crypto.IMessageSigner;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 
-/*
- * SPHINCS-256 signer.
- * <p>
- * This implementation is heavily based on the reference implementation in SUPERCOP, the main difference being the digests used
- * for message hashing and tree construction are now configurable (within limits...) and that the implementation produces
- * detached signatures.
- * </p>
- * <p>
- * The SPHINCS reference implementation is public domain, as per the statement in the second last paragraph of
- * section 1 in https://eprint.iacr.org/2014/795.pdf
- * </p>
- */
+/// <summary>SPHINCS-256 signer.</summary>
+/// <remarks>
+/// <para>
+/// This implementation is heavily based on the reference implementation in SUPERCOP, the main difference being the digests used
+/// for message hashing and tree construction are now configurable (within limits...) and that the implementation produces
+/// detached signatures.
+/// </para>
+/// <para>
+/// The SPHINCS reference implementation is public domain, as per the statement in the second last paragraph of
+/// section 1 in https://eprint.iacr.org/2014/795.pdf
+/// </para>
+/// </remarks>
 public partial class Sphincs256Signer : IMessageSigner {
 	private readonly HashFunctions hashFunctions;
 
 	private byte[] keyData;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param nDigest    the "n-digest" must produce 32 bytes of output - used for tree construction.
-	 * @param twoNDigest the "2n-digest" must produce 64 bytes of output - used for initial message/key/seed hashing.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="nDigest">the "n-digest" must produce 32 bytes of output - used for tree construction.</param>
+	/// <param name="twoNDigest">the "2n-digest" must produce 64 bytes of output - used for initial message/key/seed hashing.</param>
 	public Sphincs256Signer(IDigest nDigest, IDigest twoNDigest) {
 		if (nDigest.GetDigestSize() != 32) {
 			throw new System.ArgumentException("n-digest needs to produce 32 bytes of output");
@@ -44,10 +41,10 @@ public partial class Sphincs256Signer : IMessageSigner {
 		if (forSigning) {
 			if (param is ParametersWithRandom) {
 				// SPHINCS-256 signatures are deterministic, RNG is not required.
-				keyData = ((SphincsPrivateKeyParameters)((ParametersWithRandom)param).Parameters).GetKeyData();
+				keyData = ((SphincsPrivateKeyParameters)((ParametersWithRandom)param).Parameters).KeyData;
 			}
 			else {
-				keyData = ((SphincsPrivateKeyParameters)param).GetKeyData();
+				keyData = ((SphincsPrivateKeyParameters)param).KeyData;
 			}
 		}
 		else {

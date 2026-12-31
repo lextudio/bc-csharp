@@ -6,16 +6,16 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * Implementation of the SHA_Interleave function from RFC 2945, section 3.1, as used by
- * SRP-SHA1 to produce a session key twice the length of a regular SHA-1 hash.
- * <p>
- * The complete input is buffered until {@link #doFinal(byte[], int)} is called: leading
- * zero bytes are removed, a further leading byte is removed if the remaining length is odd,
- * the even-numbered and odd-numbered bytes are then hashed separately with SHA-1, and the
- * two hashes are interleaved to form the 40 byte result.
- * </p>
- */
+/// <summary>
+/// Implementation of the SHA_Interleave function from RFC 2945, section 3.1, as used by
+/// SRP-SHA1 to produce a session key twice the length of a regular SHA-1 hash.
+/// </summary>
+/// <remarks>
+/// The complete input is buffered until <see cref="Sha1InterleaveDigest.DoFinal"/> is called: leading
+/// zero bytes are removed, a further leading byte is removed if the remaining length is odd,
+/// the even-numbered and odd-numbered bytes are then hashed separately with SHA-1, and the
+/// two hashes are interleaved to form the 40 byte result.
+/// </remarks>
 public partial class Sha1InterleaveDigest : IDigest, IMemoable {
 	private const int DIGEST_LENGTH = 40;
 
@@ -24,9 +24,7 @@ public partial class Sha1InterleaveDigest : IDigest, IMemoable {
 	public Sha1InterleaveDigest() {
 	}
 
-	/*
-	 * Copy constructor. This will copy the state of the provided message digest.
-	 */
+	/// <summary>Copy constructor. This will copy the state of the provided message digest.</summary>
 	public Sha1InterleaveDigest(Sha1InterleaveDigest t) {
 		t.bOut.CopyTo(bOut);
 	}

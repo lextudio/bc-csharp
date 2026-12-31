@@ -10,7 +10,7 @@ using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using DefaultServiceProperties = Org.BouncyCastle.Crypto.Constraints.DefaultServiceProperties;
 using ECDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECDomainParameters;
 using ECKeyGenerationParameters = Org.BouncyCastle.Crypto.Parameters.ECKeyGenerationParameters;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
@@ -40,13 +40,13 @@ public partial class ECKeyPairGenerator : IAsymmetricCipherKeyPairGenerator, IEC
 		ECKeyGenerationParameters ecP = ECKeyGenerationParameters.Of(param);
 		this.random = ecP.Random;
 		this.@params = WithGost(ecP.DomainParameters);
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(name, ConstraintUtils.BitsOfSecurityFor(this.@params.Curve), ecP.DomainParameters, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(name, ConstraintUtils.BitsOfSecurityFor(this.@params.Curve), ecP.DomainParameters, CryptoServicePurpose.Keygen));
 	}
 
-	/*
-	 * Given the domain parameters this routine generates an EC key
-	 * pair in accordance with X9.62 section 5.2.1 pages 26, 27.
-	 */
+	/// <summary>
+	/// Given the domain parameters this routine generates an EC key
+	/// pair in accordance with X9.62 section 5.2.1 pages 26, 27.
+	/// </summary>
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
 		BigInteger n = @params.N;
 		int nBitLength = n.BitLength();
@@ -67,10 +67,10 @@ public partial class ECKeyPairGenerator : IAsymmetricCipherKeyPairGenerator, IEC
 	}
 
 	protected virtual bool IsOutOfRangeD(BigInteger d, BigInteger n) {
-		return d.CompareTo(IECConstants.ONE) < 0 || (d.CompareTo(n) >= 0);
+		return d.CompareTo(IECConstants.One) < 0 || (d.CompareTo(n) >= 0);
 	}
 
-	protected virtual ECMultiplier CreateBasePointMultiplier() {
+	protected virtual IECMultiplier CreateBasePointMultiplier() {
 		return new FixedPointCombMultiplier();
 	}
 }

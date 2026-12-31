@@ -121,130 +121,155 @@ public partial class MayoParameters {
 		this.sigBytes = ((k * n + 1) >> 1) + saltBytes;
 	}
 
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
-	public virtual int GetN() {
-		return n;
+	public virtual int N {
+		get {
+			return n;
+		}
 	}
 
-	public virtual int GetM() {
-		return m;
+	public virtual int M {
+		get {
+			return m;
+		}
 	}
 
-	public virtual int GetMVecLimbs() {
-		return mVecLimbs;
+	public virtual int MVecLimbs {
+		get {
+			return mVecLimbs;
+		}
 	}
 
-	public virtual int GetO() {
-		return o;
+	public virtual int O {
+		get {
+			return o;
+		}
 	}
 
-	/*
-	 * The number of vinegar variables, n - o.
-	 */
-	public virtual int GetV() {
-		return v;
+	/// <summary>The number of vinegar variables, n - o.</summary>
+	public virtual int V {
+		get {
+			return v;
+		}
 	}
 
-	/*
-	 * The number of columns of the linear system solved when signing, k * o + 1.
-	 */
+	/// <summary>The number of columns of the linear system solved when signing, k * o + 1.</summary>
 	public virtual int GetACols() {
 		return ACols;
 	}
 
-	public virtual int GetK() {
-		return k;
+	public virtual int K {
+		get {
+			return k;
+		}
 	}
 
-	public virtual int GetMBytes() {
-		return mBytes;
+	public virtual int MBytes {
+		get {
+			return mBytes;
+		}
 	}
 
 	public virtual int GetOBytes() {
 		return OBytes;
 	}
 
-	public virtual int GetVBytes() {
-		return vBytes;
+	public virtual int VBytes {
+		get {
+			return vBytes;
+		}
 	}
 
-	public virtual int GetRBytes() {
-		return rBytes;
+	public virtual int RBytes {
+		get {
+			return rBytes;
+		}
 	}
 
-	/*
-	 * The size of packed P1, {@code v(v + 1) / 2} m-vectors of {@code m_bytes} each - 129600 bytes
-	 * for MAYO-1. Note this is not the bound for an array of P1's limbs, which is
-	 * {@link #getP1Limbs()}: the two differ whenever m is not a multiple of 16, an m-vector's last
-	 * limb then being only partly filled.
-	 *
-	 * @deprecated the library neither produces nor accepts a packed P1 - the keystream
-	 * {@code MVecKeystream} derives P1 from the public seed a chunk at a time, writing limbs - so
-	 * there is nothing this size describes, and no replacement for it.
-	 */
+	/// <summary>
+	/// The size of packed P1, <c>v(v + 1) / 2</c> m-vectors of <c>m_bytes</c> each - 129600 bytes
+	/// for MAYO-1. Note this is not the bound for an array of P1's limbs, which is
+	/// <see cref="MayoParameters.P1Limbs"/>: the two differ whenever m is not a multiple of 16, an m-vector's last
+	/// limb then being only partly filled.
+	/// </summary>
+	/// <remarks>
+	/// Deprecated. the library neither produces nor accepts a packed P1 - the keystream
+	/// <c>MVecKeystream</c> derives P1 from the public seed a chunk at a time, writing limbs - so
+	/// there is nothing this size describes, and no replacement for it.
+	/// </remarks>
 	public virtual int GetP1Bytes() {
 		return P1Bytes;
 	}
 
-	/*
-	 * The size of packed P2, {@code v * o} m-vectors of {@code m_bytes} each - 25600 bytes for
-	 * MAYO-1. Note this is not the bound for an array of P2's limbs, which is
-	 * {@link #getP2Limbs()}: the two differ whenever m is not a multiple of 16, an m-vector's last
-	 * limb then being only partly filled.
-	 *
-	 * @deprecated the library neither produces nor accepts a packed P2 - the keystream
-	 * {@code MVecKeystream} derives P2 from the public seed a chunk at a time, writing limbs - so
-	 * there is nothing this size describes, and no replacement for it.
-	 */
+	/// <summary>
+	/// The size of packed P2, <c>v * o</c> m-vectors of <c>m_bytes</c> each - 25600 bytes for
+	/// MAYO-1. Note this is not the bound for an array of P2's limbs, which is
+	/// <see cref="MayoParameters.P2Limbs"/>: the two differ whenever m is not a multiple of 16, an m-vector's last
+	/// limb then being only partly filled.
+	/// </summary>
+	/// <remarks>
+	/// Deprecated. the library neither produces nor accepts a packed P2 - the keystream
+	/// <c>MVecKeystream</c> derives P2 from the public seed a chunk at a time, writing limbs - so
+	/// there is nothing this size describes, and no replacement for it.
+	/// </remarks>
 	public virtual int GetP2Bytes() {
 		return P2Bytes;
 	}
 
-	public virtual int GetCskBytes() {
-		return cskBytes;
+	public virtual int CskBytes {
+		get {
+			return cskBytes;
+		}
 	}
 
-	public virtual int GetCpkBytes() {
-		return cpkBytes;
+	public virtual int CpkBytes {
+		get {
+			return cpkBytes;
+		}
 	}
 
-	public virtual int GetSigBytes() {
-		return sigBytes;
+	public virtual int SigBytes {
+		get {
+			return sigBytes;
+		}
 	}
 
-	/*
-	 * The tail of the reduction polynomial f(z), lowest coefficient first. Returns a copy: the
-	 * four parameter sets are process-wide singletons, so handing out the live array would let
-	 * any caller change the field BC reduces by for every subsequent signature.
-	 */
+	/// <summary>
+	/// The tail of the reduction polynomial f(z), lowest coefficient first. Returns a copy: the
+	/// four parameter sets are process-wide singletons, so handing out the live array would let
+	/// any caller change the field BC reduces by for every subsequent signature.
+	/// </summary>
 	public virtual int[] GetFTail() {
 		return Arrays.Clone(fTail);
 	}
 
-	/*
-	 * The array {@link #getFTail()} hands out a copy of, for a caller inside this package.
-	 * <p>
-	 * To be read and never written, for the reason that accessor copies: the parameter sets are
-	 * process-wide singletons, so a caller that changed this would change what BC reduces by for
-	 * every subsequent signature. The signer reads it in computeRHS, so once per ctr attempt,
-	 * and has no use for a copy of four ints; computeA reads {@link #fTailTab()} instead. Both
-	 * take the tail's length from this array rather than assuming the four every parameter set
-	 * has.
-	 */
+	/// <summary>
+	/// The array <see cref="MayoParameters.GetFTail"/> hands out a copy of, for a caller inside this package.
+	/// </summary>
+	/// <remarks>
+	/// To be read and never written, for the reason that accessor copies: the parameter sets are
+	/// process-wide singletons, so a caller that changed this would change what BC reduces by for
+	/// every subsequent signature. The signer reads it in computeRHS, so once per ctr attempt,
+	/// and has no use for a copy of four ints; computeA reads <c>fTailTab()</c> instead. Both
+	/// take the tail's length from this array rather than assuming the four every parameter set
+	/// has.
+	/// </remarks>
 	internal virtual int[] FTail() {
 		return fTail;
 	}
 
-	/*
-	 * The tail of f(z) weighted by the four powers of two, on the terms {@link #fTail()} gives:
-	 * entry {@code 4 * i + j} is {@code fTail[i]} times {@code 1 << j} in GF(16), which is what
-	 * the last pass of MayoSigner.computeA multiplies a nibble's four bits by. Four products to
-	 * a coefficient of the tail, of the parameter set and nothing else, so they are computed here
-	 * rather than on every ctr attempt of every signature.
-	 */
+	/// <summary>
+	/// The tail of f(z) weighted by the four powers of two, on the terms <c>fTail()</c> gives:
+	/// entry <c>4 * i + j</c> is <c>fTail[i]</c> times <c>1 &lt;&lt; j</c> in GF(16), which is what
+	/// the last pass of MayoSigner.computeA multiplies a nibble's four bits by. Four products to
+	/// a coefficient of the tail, of the parameter set and nothing else, so they are computed here
+	/// rather than on every ctr attempt of every signature.
+	/// </summary>
 	internal virtual byte[] FTailTab() {
 		return fTailTab;
 	}
@@ -260,54 +285,63 @@ public partial class MayoParameters {
 		return tab;
 	}
 
-	/*
-	 * The whipping schedule for this parameter set's k: {@code table[2 * l]} and
-	 * {@code table[2 * l + 1]} are the row and column of the E_{i,j} carrying label l, with
-	 * {@code table[2 * l] >= table[2 * l + 1]}.
-	 * <p>
-	 * To be read and never written, on the terms {@link #fTail()} gives; unlike the tail it has
-	 * no public accessor, nothing outside this package having a use for it. It is the larger of
-	 * the two - 110 ints for MAYO-1, 30 for MAYO-2, 132 for MAYO-3 and 156 for MAYO-5 - and is
-	 * read in the same two places.
-	 */
+	/// <summary>
+	/// The whipping schedule for this parameter set's k: <c>table[2 * l]</c> and
+	/// <c>table[2 * l + 1]</c> are the row and column of the E_{i,j} carrying label l, with
+	/// <c>table[2 * l] &gt;= table[2 * l + 1]</c>.
+	/// </summary>
+	/// <remarks>
+	/// To be read and never written, on the terms <c>fTail()</c> gives; unlike the tail it has
+	/// no public accessor, nothing outside this package having a use for it. It is the larger of
+	/// the two - 110 ints for MAYO-1, 30 for MAYO-2, 132 for MAYO-3 and 156 for MAYO-5 - and is
+	/// read in the same two places.
+	/// </remarks>
 	internal virtual int[] WhipPos() {
 		return whipPos;
 	}
 
-	public virtual int GetSaltBytes() {
-		return saltBytes;
+	public virtual int SaltBytes {
+		get {
+			return saltBytes;
+		}
 	}
 
-	public virtual int GetDigestBytes() {
-		return digestBytes;
+	public virtual int DigestBytes {
+		get {
+			return digestBytes;
+		}
 	}
 
-	public virtual int GetPkSeedBytes() {
-		return pkSeedBytes;
+	public virtual int PkSeedBytes {
+		get {
+			return pkSeedBytes;
+		}
 	}
 
-	public virtual int GetSkSeedBytes() {
-		return skSeedBytes;
+	public virtual int SkSeedBytes {
+		get {
+			return skSeedBytes;
+		}
 	}
 
-	/*
-	 * Computes: (v * (v + 1) / 2) * mVecLimbs
-	 */
-	public virtual int GetP1Limbs() {
-		return ((v * (v + 1)) >> 1) * mVecLimbs;
+	/// <summary>Computes: (v * (v + 1) / 2) * mVecLimbs</summary>
+	public virtual int P1Limbs {
+		get {
+			return ((v * (v + 1)) >> 1) * mVecLimbs;
+		}
 	}
 
-	/*
-	 * Computes: v * o * mVecLimbs
-	 */
-	public virtual int GetP2Limbs() {
-		return v * o * mVecLimbs;
+	/// <summary>Computes: v * o * mVecLimbs</summary>
+	public virtual int P2Limbs {
+		get {
+			return v * o * mVecLimbs;
+		}
 	}
 
-	/*
-	 * Computes: (o * (o + 1) / 2) * mVecLimbs
-	 */
-	public virtual int GetP3Limbs() {
-		return ((o * (o + 1)) >> 1) * mVecLimbs;
+	/// <summary>Computes: (o * (o + 1) / 2) * mVecLimbs</summary>
+	public virtual int P3Limbs {
+		get {
+			return ((o * (o + 1)) >> 1) * mVecLimbs;
+		}
 	}
 }

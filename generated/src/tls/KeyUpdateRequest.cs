@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 8446 4.6.3
- */
+/// <summary>RFC 8446 4.6.3</summary>
 public partial class KeyUpdateRequest {
 	public const short update_not_requested = 0;
 

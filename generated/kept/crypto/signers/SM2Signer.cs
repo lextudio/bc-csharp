@@ -27,6 +27,6 @@ namespace Org.BouncyCastle.Crypto.Signers
         }
 
         /// <inheritdoc/>
-        public virtual int GetMaxSignatureSize() => encoding.GetMaxEncodingSize(ecParams.N);
+        public virtual int MaxSignatureSize => encoding.GetMaxEncodingSize(ecParams.N);
     }
 }

@@ -4,21 +4,25 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 
-/*
- * The constants of one SQIsign v3.0 parameter set and its field: what the reference implementation's generic
- * ({@code lvlx}) code reads from the per-set headers and precomputed tables. One instance per parameter set, built
- * on first use from {@link PrecompP324}, {@link PrecompP500} or {@link PrecompP664}; instances are immutable and
- * shared.
- * <p>
- * The parameter sets are named by their prime, as upstream names them: p324_3 = 3 * 2^324 - 1 (NIST level I),
- * p500_27 = 27 * 2^500 - 1 (level III) and p664_17 = 17 * 2^664 - 1 (level V).
- * </p>
- */
+/// <summary>
+/// The constants of one SQIsign v3.0 parameter set and its field: what the reference implementation's generic
+/// (<c>lvlx</c>) code reads from the per-set headers and precomputed tables. One instance per parameter set, built
+/// on first use from <see cref="PrecompP324"/>, <see cref="PrecompP500"/> or <see cref="PrecompP664"/>; instances are immutable and
+/// shared.
+/// </summary>
+/// <remarks>
+/// The parameter sets are named by their prime, as upstream names them: p324_3 = 3 * 2^324 - 1 (NIST level I),
+/// p500_27 = 27 * 2^500 - 1 (level III) and p664_17 = 17 * 2^664 - 1 (level V).
+/// </remarks>
 internal sealed partial class SQIsignEngine {
-	/* {@code EC_EXTRA_TORSION}: the public-key and challenge torsion bases have order 2^(lambda + 2). */
+	/// <summary>
+	/// <c>EC_EXTRA_TORSION</c>: the public-key and challenge torsion bases have order 2^(lambda + 2).
+	/// </summary>
 	internal const int EC_EXTRA_TORSION = 2;
 
-	/* {@code HD_EXTRA_TORSION}: a 2-dimensional chain of length n takes kernel points of order 2^(n + 2). */
+	/// <summary>
+	/// <c>HD_EXTRA_TORSION</c>: a 2-dimensional chain of length n takes kernel points of order 2^(n + 2).
+	/// </summary>
 	internal const int HD_EXTRA_TORSION = 2;
 
 	internal readonly string name;
@@ -27,13 +31,13 @@ internal sealed partial class SQIsignEngine {
 
 	internal readonly BigInteger p;
 
-	/* {@code SECURITY_BITS} = {@code CHALLENGE_BITS} = {@code CHALLENGE_POWER}. */
+	/// <summary><c>SECURITY_BITS</c> = <c>CHALLENGE_BITS</c> = <c>CHALLENGE_POWER</c>.</summary>
 	internal readonly int lambda;
 
-	/* {@code TORSION_EVEN_POWER}: p + 1 = cofactor * 2^f. */
+	/// <summary><c>TORSION_EVEN_POWER</c>: p + 1 = cofactor * 2^f.</summary>
 	internal readonly int f;
 
-	/* {@code p_cofactor_for_2f}: (p + 1) / 2^f. */
+	/// <summary><c>p_cofactor_for_2f</c>: (p + 1) / 2^f.</summary>
 	internal readonly int pCofactorFor2f;
 
 	// encoded_sizes.h
@@ -53,10 +57,10 @@ internal sealed partial class SQIsignEngine {
 
 	internal readonly int signatureBytes;
 
-	/* {@code IBZ_MAX_BITS} = 64 * {@code IBZ_NLIMBS}: the width every C integer is bounded by. */
+	/// <summary><c>IBZ_MAX_BITS</c> = 64 * <c>IBZ_NLIMBS</c>: the width every C integer is bounded by.</summary>
 	internal readonly int ibzMaxBits;
 
-	/* {@code NWORDS_ORDER * NUM_BITS_LIMB} with 64-bit words. */
+	/// <summary><c>NWORDS_ORDER * NUM_BITS_LIMB</c> with 64-bit words.</summary>
 	internal readonly int orderBits;
 
 	// quaternion_constants.h
@@ -70,7 +74,7 @@ internal sealed partial class SQIsignEngine {
 
 	internal readonly int quatSqrtPBits;
 
-	/* floor(sqrt(p)). */
+	/// <summary>floor(sqrt(p)).</summary>
 	internal readonly BigInteger quatSqrtP;
 
 	// torsion_constants.c, quaternion_data.c
@@ -83,14 +87,18 @@ internal sealed partial class SQIsignEngine {
 	internal readonly BigInteger quatPrimeCofactor;
 
 	// e0_basis.c, endomorphism_action.c
-	/* Affine x-coordinates of {@code BASIS_EVEN} = (P, Q, P - Q) on E0 : y^2 = x^3 + x, as (re, im). */
+	/// <summary>
+	/// Affine x-coordinates of <c>BASIS_EVEN</c> = (P, Q, P - Q) on E0 : y^2 = x^3 + x, as (re, im).
+	/// </summary>
 	private readonly BigInteger[] basisE0Px;
 
 	private readonly BigInteger[] basisE0Qx;
 
 	private readonly BigInteger[] basisE0PmQx;
 
-	/* {@code ACTION_I}, ..., {@code ACTION_GEN4}, each 2x2 matrix row-major with entries in [0, 2^f). */
+	/// <summary>
+	/// <c>ACTION_I</c>, ..., <c>ACTION_GEN4</c>, each 2x2 matrix row-major with entries in [0, 2^f).
+	/// </summary>
 	private readonly BigInteger[][] actions;
 
 	internal const int ACTION_I = 0;
@@ -105,7 +113,7 @@ internal sealed partial class SQIsignEngine {
 
 	internal const int ACTION_GEN4 = 5;
 
-	/* The bounds of the lattice reductions, {@code lll_config.h}. */
+	/// <summary>The bounds of the lattice reductions, <c>lll_config.h</c>.</summary>
 	internal readonly LllConfig lll;
 
 	// the elliptic-curve layer over this set's field, src/ec
@@ -134,10 +142,10 @@ internal sealed partial class SQIsignEngine {
 	// integers and quaternions, src/mp and src/quaternion; the Ibz constants are read only
 	internal readonly Mp mp;
 
-	/* {@code QUATALG_PINFTY.p}. */
+	/// <summary><c>QUATALG_PINFTY.p</c>.</summary>
 	internal readonly Ibz quatP;
 
-	/* {@code SEC_DEGREE}, {@code COM_DEGREE}, {@code QUAT_prime_cofactor}. */
+	/// <summary><c>SEC_DEGREE</c>, <c>COM_DEGREE</c>, <c>QUAT_prime_cofactor</c>.</summary>
 	internal readonly Ibz secDegreeIbz;
 
 	internal readonly Ibz comDegreeIbz;
@@ -233,22 +241,24 @@ internal sealed partial class SQIsignEngine {
 		return @out;
 	}
 
-	/* A fresh cell holding the x-coordinate of P of {@code BASIS_EVEN}. */
+	/// <summary>A fresh cell holding the x-coordinate of P of <c>BASIS_EVEN</c>.</summary>
 	internal Fp2 BasisE0Px() {
 		return new Fp2(gf.FpFromBigInteger(basisE0Px[0]), gf.FpFromBigInteger(basisE0Px[1]));
 	}
 
-	/* A fresh cell holding the x-coordinate of Q of {@code BASIS_EVEN}. */
+	/// <summary>A fresh cell holding the x-coordinate of Q of <c>BASIS_EVEN</c>.</summary>
 	internal Fp2 BasisE0Qx() {
 		return new Fp2(gf.FpFromBigInteger(basisE0Qx[0]), gf.FpFromBigInteger(basisE0Qx[1]));
 	}
 
-	/* A fresh cell holding the x-coordinate of P - Q of {@code BASIS_EVEN}. */
+	/// <summary>A fresh cell holding the x-coordinate of P - Q of <c>BASIS_EVEN</c>.</summary>
 	internal Fp2 BasisE0PmQx() {
 		return new Fp2(gf.FpFromBigInteger(basisE0PmQx[0]), gf.FpFromBigInteger(basisE0PmQx[1]));
 	}
 
-	/* Entry (row, col) of the 2x2 action matrix {@code which} ({@link #ACTION_I} ... {@link #ACTION_GEN4}). */
+	/// <summary>
+	/// Entry (row, col) of the 2x2 action matrix <c>which</c> (<c>ACTION_I</c> ... <c>ACTION_GEN4</c>).
+	/// </summary>
 	internal BigInteger Action(int which, int row, int col) {
 		return actions[which][2 * row + col];
 	}

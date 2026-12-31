@@ -36,23 +36,27 @@ public partial class LdsVersionInfo : Asn1Encodable {
 		return null;
 	}
 
-	public virtual string GetLdsVersion() {
-		return ldsVersion.GetString();
+	public virtual string LdsVersion {
+		get {
+			return ldsVersion.String;
+		}
 	}
 
-	public virtual string GetUnicodeVersion() {
-		return unicodeVersion.GetString();
+	public virtual string UnicodeVersion {
+		get {
+			return unicodeVersion.String;
+		}
 	}
 
-	/*
-	 * <pre>
-	 * LDSVersionInfo ::= SEQUENCE {
-	 *    ldsVersion PRINTABLE STRING
-	 *    unicodeVersion PRINTABLE STRING
-	 *  }
-	 * </pre>
-	 * @return  an ASN.1 primitive composition of this LDSVersionInfo.
-	 */
+	/// <summary>
+	/// <code>
+	/// LDSVersionInfo ::= SEQUENCE {
+	///    ldsVersion PRINTABLE STRING
+	///    unicodeVersion PRINTABLE STRING
+	///  }
+	/// </code>
+	/// </summary>
+	/// <returns>an ASN.1 primitive composition of this LDSVersionInfo.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(ldsVersion, unicodeVersion);
 	}

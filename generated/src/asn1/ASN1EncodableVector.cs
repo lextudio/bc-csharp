@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Mutable class for building ASN.1 constructed objects such as SETs or SEQUENCEs.
- */
+/// <summary>Mutable class for building ASN.1 constructed objects such as SETs or SEQUENCEs.</summary>
 public partial class Asn1EncodableVector {
 	internal static readonly Asn1Encodable[] EMPTY_ELEMENTS = new Asn1Encodable[0];
 
@@ -82,12 +80,9 @@ public partial class Asn1EncodableVector {
 		this.elementCount = minCapacity;
 	}
 
-	/*
-	 * Return the object at position i in this vector.
-	 *
-	 * @param i the index of the object of interest.
-	 * @return the object at position i.
-	 */
+	/// <summary>Return the object at position i in this vector.</summary>
+	/// <param name="i">the index of the object of interest.</param>
+	/// <returns>the object at position i.</returns>
 	public virtual Asn1Encodable Get(int i) {
 		if (i >= elementCount) {
 			throw new System.IndexOutOfRangeException(i + " >= " + elementCount);
@@ -95,11 +90,8 @@ public partial class Asn1EncodableVector {
 		return elements[i];
 	}
 
-	/*
-	 * Return the size of the vector.
-	 *
-	 * @return the object count in the vector.
-	 */
+	/// <summary>Return the size of the vector.</summary>
+	/// <returns>the object count in the vector.</returns>
 	public virtual int Count {
 		get {
 			return elementCount;

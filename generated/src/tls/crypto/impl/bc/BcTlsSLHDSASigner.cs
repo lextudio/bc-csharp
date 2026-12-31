@@ -8,7 +8,7 @@ using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm
 using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;
 using SlhDsaPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaPrivateKeyParameters;
 using SlhDsaSigner = Org.BouncyCastle.Crypto.Signers.SlhDsaSigner;
-using TlsStreamSigner = Org.BouncyCastle.Tls.Crypto.TlsStreamSigner;
+using ITlsStreamSigner = Org.BouncyCastle.Tls.Crypto.ITlsStreamSigner;
 
 public partial class BcTlsSlhDsaSigner : BcTlsSigner {
 	public static BcTlsSlhDsaSigner Create(BcTlsCrypto crypto, SlhDsaPrivateKeyParameters privateKey, int signatureScheme) {
@@ -27,7 +27,7 @@ public partial class BcTlsSlhDsaSigner : BcTlsSigner {
 		this.signatureScheme = signatureScheme;
 	}
 
-	public override TlsStreamSigner GetStreamSigner(SignatureAndHashAlgorithm algorithm) {
+	public override ITlsStreamSigner GetStreamSigner(SignatureAndHashAlgorithm algorithm) {
 		if (algorithm == null || SignatureScheme.From(algorithm) != signatureScheme) {
 			throw new System.InvalidOperationException("Invalid algorithm: " + algorithm);
 		}

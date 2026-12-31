@@ -10,16 +10,18 @@ using DistributionPointName = Org.BouncyCastle.Asn1.X509.DistributionPointName;
 using GeneralNames = Org.BouncyCastle.Asn1.X509.GeneralNames;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * GenMsg:    {id-it TBD1}, SEQUENCE SIZE (1..MAX) OF CRLStatus
- * GenRep:    {id-it TBD2}, SEQUENCE SIZE (1..MAX) OF
- * CertificateList  |  &lt; absent &gt;
- * <p>
- * CRLSource ::= CHOICE {
- * dpn          [0] DistributionPointName,
- * issuer       [1] GeneralNames }
- * <p>
- */
+/// <summary>
+/// GenMsg:    {id-it TBD1}, SEQUENCE SIZE (1..MAX) OF CRLStatus
+/// GenRep:    {id-it TBD2}, SEQUENCE SIZE (1..MAX) OF
+/// CertificateList  |  &lt; absent &gt;
+/// </summary>
+/// <remarks>
+/// <para>
+/// CRLSource ::= CHOICE {
+/// dpn          [0] DistributionPointName,
+/// issuer       [1] GeneralNames }
+/// </para><para></para>
+/// </remarks>
 public partial class CrlSource : Asn1Encodable, IAsn1Choice {
 	private readonly DistributionPointName dpn;
 

@@ -8,11 +8,9 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SignatureCreationTime = Org.BouncyCastle.Bcpg.Sig.SignatureCreationTime;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-/*
- * generic signature packet
- */
+/// <summary>generic signature packet</summary>
 public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags {
-	public const int MAX_SUBPACKET_LEN = 2 * 1024 * 1024;
+	public const int MaxSubpacketLen = 2 * 1024 * 1024;
 
 	// 2mb, allows for embedded McEliece keys for example.
 	public const int Version2 = 2;
@@ -77,31 +75,13 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 		}
 	}
 
-	/*
-	 * Generate a version 4 signature packet.
-	 *
-	 * @param signatureType
-	 * @param keyAlgorithm
-	 * @param hashAlgorithm
-	 * @param hashedData
-	 * @param unhashedData
-	 * @param fingerPrint
-	 * @param signature
-	 */
+	/// <summary>Generate a version 4 signature packet.</summary>
 	public SignaturePacket(int signatureType, long keyID, global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag keyAlgorithm, global::Org.BouncyCastle.Bcpg.HashAlgorithmTag hashAlgorithm, SignatureSubpacket[] hashedData, SignatureSubpacket[] unhashedData, byte[] fingerPrint, MPInteger[] signature) : this(4, signatureType, keyID, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)keyAlgorithm)), (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)hashAlgorithm)), hashedData, unhashedData, fingerPrint, signature) {
 		int keyAlgorithm_ = ((int)keyAlgorithm);
 		int hashAlgorithm_ = ((int)hashAlgorithm);
 	}
 
-	/*
-	 * Generate a version 2/3 signature packet.
-	 *
-	 * @param signatureType
-	 * @param keyAlgorithm
-	 * @param hashAlgorithm
-	 * @param fingerPrint
-	 * @param signature
-	 */
+	/// <summary>Generate a version 2/3 signature packet.</summary>
 	public SignaturePacket(int version, int signatureType, long keyID, global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag keyAlgorithm, global::Org.BouncyCastle.Bcpg.HashAlgorithmTag hashAlgorithm, long creationTime, byte[] fingerPrint, MPInteger[] signature) : this(version, signatureType, keyID, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)keyAlgorithm)), (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)hashAlgorithm)), null, null, fingerPrint, signature) {
 		int keyAlgorithm_ = ((int)keyAlgorithm);
 		int hashAlgorithm_ = ((int)hashAlgorithm);
@@ -166,14 +146,10 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 		}
 	}
 
-	/*
-	 * Parse a version 2 or version 3 signature.
-	 * @param in input stream which already skipped over the version number
-	 * @throws IOException if the packet is malformed
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc4880.html#section-5.2.2">
-	 *     Version 3 packet format</a>
-	 */
+	/// <summary>Parse a version 2 or version 3 signature.</summary>
+	/// <param name="in">input stream which already skipped over the version number</param>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc4880.html#section-5.2.2"/>
+	/// <remarks>Throws <c>IOException</c> if the packet is malformed</remarks>
 	private void ParseV2_V3(BcpgInputStream @in) {
 		int l = @in.Read();
 		// length l MUST be 5
@@ -188,17 +164,14 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 		ParseSignature(@in);
 	}
 
-	/*
-	 * Parse a version 4 or version 5 signature.
-	 * The difference between version 4 and 5 is that a version 5 signature contains additional metadata.
-	 * @param in input stream which already skipped over the version number
-	 * @throws IOException if the packet is malformed
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc4880.html#section-5.2.3">
-	 *     Version 4 packet format</a>
-	 * @see <a href="https://www.ietf.org/archive/id/draft-koch-librepgp-00.html#name-version-4-and-5-signature-p">
-	 *     Version 5 packet format</a>
-	 */
+	/// <summary>
+	/// Parse a version 4 or version 5 signature.
+	/// The difference between version 4 and 5 is that a version 5 signature contains additional metadata.
+	/// </summary>
+	/// <param name="in">input stream which already skipped over the version number</param>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc4880.html#section-5.2.3"/>
+	/// <seealso href="https://www.ietf.org/archive/id/draft-koch-librepgp-00.html#name-version-4-and-5-signature-p"/>
+	/// <remarks>Throws <c>IOException</c> if the packet is malformed</remarks>
 	private void ParseV4_V5(BcpgInputStream @in) {
 		signatureType = @in.Read();
 		keyAlgorithm = @in.Read();
@@ -210,16 +183,14 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 		ParseSignature(@in);
 	}
 
-	/*
-	 * Parse a version 6 signature.
-	 * Version 6 signatures do use 4 octet subpacket area length descriptors and contain an additional salt value
-	 * (which may or may not be of size 0, LibrePGP and OpenPGP are in disagreement here).
-	 * @param in input stream which already skipped over the version number
-	 * @throws IOException if the packet is malformed
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-4-and-6-signature-p">
-	 *     OpenPGP - Version 6 packet format</a>
-	 */
+	/// <summary>
+	/// Parse a version 6 signature.
+	/// Version 6 signatures do use 4 octet subpacket area length descriptors and contain an additional salt value
+	/// (which may or may not be of size 0, LibrePGP and OpenPGP are in disagreement here).
+	/// </summary>
+	/// <param name="in">input stream which already skipped over the version number</param>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-4-and-6-signature-p"/>
+	/// <remarks>Throws <c>IOException</c> if the packet is malformed</remarks>
 	private void ParseV6(BcpgInputStream @in) {
 		signatureType = @in.Read();
 		keyAlgorithm = @in.Read();
@@ -237,13 +208,12 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 		ParseSignature(@in);
 	}
 
-	/*
-	 * Parse the hashed and unhashed signature subpacket areas of the signature.
-	 * Version 4 and 5 signature encode the area length using 2 octets, while version 6 uses 4 octet lengths instead.
-	 *
-	 * @param in input stream which skipped to after the hash algorithm octet
-	 * @throws IOException if the packet is malformed
-	 */
+	/// <summary>
+	/// Parse the hashed and unhashed signature subpacket areas of the signature.
+	/// Version 4 and 5 signature encode the area length using 2 octets, while version 6 uses 4 octet lengths instead.
+	/// </summary>
+	/// <param name="in">input stream which skipped to after the hash algorithm octet</param>
+	/// <remarks>Throws <c>IOException</c> if the packet is malformed</remarks>
 	private void ParseSubpackets(BcpgInputStream @in) {
 		Vector<SignatureSubpacket> vec = ReadSignatureSubpacketVector(@in);
 		hashedData = new SignatureSubpacket[vec.Size()];
@@ -281,7 +251,7 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 
 	private long ParseKeyIdOrThrow(IssuerFingerprint fingerprint) {
 		try {
-			return fingerprint.GetKeyID();
+			return fingerprint.KeyID;
 		}
 		catch (System.ArgumentException e) {
 			throw new MalformedPacketException("Malformed IssuerFingerprint subpacket.", e);
@@ -290,7 +260,7 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 
 	private long ParseCreationTimeOrThrow(SignatureCreationTime creationTime) {
 		try {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToDate(creationTime.GetTime()).GetTime();
+			return Org.BouncyCastle.Sharpen.NetTypes.ToDate(creationTime.Time).GetTime();
 		}
 		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw new MalformedPacketException("Malformed SignatureCreationTime subpacket.", e);
@@ -308,8 +278,8 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 		if (hashedLength < 0) {
 			throw new MalformedPacketException("Signature subpackets encoding length cannot be negative.");
 		}
-		if (hashedLength > MAX_SUBPACKET_LEN) {
-			throw new MalformedPacketException("Signature subpackets encoding length (" + hashedLength + ") exceeds max limit (" + MAX_SUBPACKET_LEN + ")");
+		if (hashedLength > MaxSubpacketLen) {
+			throw new MalformedPacketException("Signature subpackets encoding length (" + hashedLength + ") exceeds max limit (" + MaxSubpacketLen + ")");
 		}
 		byte[] hashed = new byte[hashedLength];
 		@in.ReadFully(hashed);
@@ -325,26 +295,25 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 		return vec;
 	}
 
-	/*
-	 * Parse the algorithm-specific signature encoding.
-	 * Ed25519 and Ed448, as well as the RFC 9980 ML-DSA + EdDSA composites and SLH-DSA, do not populate the
-	 * signature MPInteger field, but instead read the raw signature to signatureEncoding directly.
-	 *
-	 * @param in input stream which skipped the head of the signature
-	 * @throws IOException if the packet is malformed
-	 */
+	/// <summary>
+	/// Parse the algorithm-specific signature encoding.
+	/// Ed25519 and Ed448, as well as the RFC 9980 ML-DSA + EdDSA composites and SLH-DSA, do not populate the
+	/// signature MPInteger field, but instead read the raw signature to signatureEncoding directly.
+	/// </summary>
+	/// <param name="in">input stream which skipped the head of the signature</param>
+	/// <remarks>Throws <c>IOException</c> if the packet is malformed</remarks>
 	private void ParseSignature(BcpgInputStream @in) {
 		switch (keyAlgorithm) {
-		case IPublicKeyAlgorithmTags.RSA_GENERAL:
-		case IPublicKeyAlgorithmTags.RSA_SIGN:
+		case IPublicKeyAlgorithmTags.RsaGeneral:
+		case IPublicKeyAlgorithmTags.RsaSign:
 			MPInteger v = new MPInteger(@in);
 			signature = new MPInteger[1];
 			signature[0] = v;
 			break;
-		case IPublicKeyAlgorithmTags.DSA:
-		case IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT:
+		case IPublicKeyAlgorithmTags.Dsa:
+		case IPublicKeyAlgorithmTags.ElgamalEncrypt:
 		// yep, this really does happen sometimes.
-		case IPublicKeyAlgorithmTags.ELGAMAL_GENERAL:
+		case IPublicKeyAlgorithmTags.ElgamalGeneral:
 			MPInteger r = new MPInteger(@in);
 			MPInteger s = new MPInteger(@in);
 			signature = new MPInteger[2];
@@ -372,8 +341,8 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 			signatureEncoding = new byte[SlhDsaPublicBcpgKey.GetSignatureLength(keyAlgorithm)];
 			@in.ReadFully(signatureEncoding);
 			break;
-		case IPublicKeyAlgorithmTags.ECDSA:
-		case IPublicKeyAlgorithmTags.EDDSA_LEGACY:
+		case IPublicKeyAlgorithmTags.Ecdsa:
+		case IPublicKeyAlgorithmTags.EddsaLegacy:
 			MPInteger ecR = new MPInteger(@in);
 			MPInteger ecS = new MPInteger(@in);
 			signature = new MPInteger[2];
@@ -381,7 +350,7 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 			signature[1] = ecS;
 			break;
 		default:
-			if (keyAlgorithm >= IPublicKeyAlgorithmTags.EXPERIMENTAL_1 && keyAlgorithm <= IPublicKeyAlgorithmTags.EXPERIMENTAL_11) {
+			if (keyAlgorithm >= IPublicKeyAlgorithmTags.EXPERIMENTAL_1 && keyAlgorithm <= IPublicKeyAlgorithmTags.Experimental11) {
 				signature = null;
 				signatureEncoding = Streams.ReadAll(@in);
 			}
@@ -394,176 +363,166 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 
 	public static SignaturePacket CopyOfWith(SignaturePacket packet, SignatureSubpacket[] unhashedSubpackets) {
 		if (packet.Version == Version6) {
-			return new SignaturePacket(packet.Version, packet.SignatureType, packet.KeyId, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)packet.KeyAlgorithm)), (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)packet.HashAlgorithm)), packet.GetHashedSubPackets(), unhashedSubpackets, packet.GetFingerprint(), packet.GetSignatureBytes(), packet.GetSalt());
+			return new SignaturePacket(packet.Version, packet.SignatureType, packet.KeyId, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)packet.KeyAlgorithm)), (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)packet.HashAlgorithm)), packet.HashedSubPackets, unhashedSubpackets, packet.GetFingerprint(), packet.SignatureBytes, packet.GetSalt());
 		}
 		else {
-			SignaturePacket copy = new SignaturePacket(packet.Version, packet.HasNewPacketFormat, packet.SignatureType, packet.KeyId, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)packet.KeyAlgorithm)), (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)packet.HashAlgorithm)), packet.GetHashedSubPackets(), unhashedSubpackets, packet.GetFingerprint(), packet.GetSignature());
+			SignaturePacket copy = new SignaturePacket(packet.Version, packet.HasNewPacketFormat, packet.SignatureType, packet.KeyId, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)packet.KeyAlgorithm)), (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)packet.HashAlgorithm)), packet.HashedSubPackets, unhashedSubpackets, packet.GetFingerprint(), packet.GetSignature());
 			// a version 4 signature by e.g. Ed25519 carries its value as a native encoding, not as MPIs
 			copy.signatureEncoding = Arrays.Clone(packet.signatureEncoding);
 			return copy;
 		}
 	}
 
-	/*
-	 * get the version number
-	 */
+	/// <summary>get the version number</summary>
 	public virtual int Version {
 		get {
 			return version;
 		}
 	}
 
-	/*
-	 * return the signature type.
-	 */
+	/// <summary>return the signature type.</summary>
 	public virtual int SignatureType {
 		get {
 			return signatureType;
 		}
 	}
 
-	/*
-	 * return the keyID
-	 * @return the keyID that created the signature.
-	 */
+	/// <summary>return the keyID</summary>
+	/// <returns>the keyID that created the signature.</returns>
 	public virtual long KeyId {
 		get {
 			return keyID;
 		}
 	}
 
-	/*
-	 * Return the signature's fingerprint.
-	 * @return fingerprint (digest prefix) of the signature
-	 */
+	/// <summary>Return the signature's fingerprint.</summary>
+	/// <returns>fingerprint (digest prefix) of the signature</returns>
 	public virtual byte[] GetFingerprint() {
 		return Arrays.Clone(fingerPrint);
 	}
 
-	/*
-	 * Return the signature's salt.
-	 * Only for v6 signatures.
-	 * @return salt
-	 */
+	/// <summary>
+	/// Return the signature's salt.
+	/// Only for v6 signatures.
+	/// </summary>
+	/// <returns>salt</returns>
 	public virtual byte[] GetSalt() {
 		return salt;
 	}
 
-	/*
-	 * return the signature trailer that must be included with the data
-	 * to reconstruct the signature
-	 *
-	 * @return byte[]
-	 */
-	public virtual byte[] GetSignatureTrailer() {
-		byte[] trailer = null;
-		if (version == Version3 || version == Version2) {
-			trailer = new byte[5];
-			long time = creationTime / 1000;
-			trailer[0] = (byte)signatureType;
-			Pack.IntToBigEndian((int)time, trailer, 1);
-		}
-		else if (version == Version4 || version == Version5 || version == Version6) {
-			ByteArrayOutputStream sOut = new ByteArrayOutputStream();
-			SignatureSubpacket[] hashed = this.GetHashedSubPackets();
-			try {
-				sOut.Write((sbyte)((byte)this.Version));
-				sOut.Write((sbyte)((byte)this.SignatureType));
-				sOut.Write((sbyte)((byte)((int)this.KeyAlgorithm)));
-				sOut.Write((sbyte)((byte)((int)this.HashAlgorithm)));
-				ByteArrayOutputStream hOut = new ByteArrayOutputStream();
-				for (int i = 0; i != hashed.Length; i++) {
-					hashed[i].Encode(hOut);
-				}
-				byte[] data = hOut.ToByteArray();
-				if (version != Version6) {
-					StreamUtilities.Write2OctetLength(sOut, data.Length);
-				}
-				else {
-					StreamUtilities.Write4OctetLength(sOut, data.Length);
-				}
-				sOut.Write(data);
-				byte[] hData = sOut.ToByteArray();
-				sOut.Write((sbyte)((byte)this.Version));
-				sOut.Write(unchecked((sbyte)(unchecked((byte)(0xff)))));
-				if (version == Version5) {
-					StreamUtilities.Write8OctetLength(sOut, hData.Length);
-				}
-				else {
-					StreamUtilities.Write4OctetLength(sOut, hData.Length);
-				}
+	/// <summary>
+	/// return the signature trailer that must be included with the data
+	/// to reconstruct the signature
+	/// </summary>
+	/// <value>byte[]</value>
+	public virtual byte[] SignatureTrailer {
+		get {
+			byte[] trailer = null;
+			if (version == Version3 || version == Version2) {
+				trailer = new byte[5];
+				long time = creationTime / 1000;
+				trailer[0] = (byte)signatureType;
+				Pack.IntToBigEndian((int)time, trailer, 1);
 			}
-			catch (System.IO.IOException e) {
-				throw new Org.BouncyCastle.Sharpen.RuntimeException("exception generating trailer: " + Strings.Of(e));
+			else if (version == Version4 || version == Version5 || version == Version6) {
+				ByteArrayOutputStream sOut = new ByteArrayOutputStream();
+				SignatureSubpacket[] hashed = this.HashedSubPackets;
+				try {
+					sOut.Write((sbyte)((byte)this.Version));
+					sOut.Write((sbyte)((byte)this.SignatureType));
+					sOut.Write((sbyte)((byte)((int)this.KeyAlgorithm)));
+					sOut.Write((sbyte)((byte)((int)this.HashAlgorithm)));
+					ByteArrayOutputStream hOut = new ByteArrayOutputStream();
+					for (int i = 0; i != hashed.Length; i++) {
+						hashed[i].Encode(hOut);
+					}
+					byte[] data = hOut.ToByteArray();
+					if (version != Version6) {
+						StreamUtilities.Write2OctetLength(sOut, data.Length);
+					}
+					else {
+						StreamUtilities.Write4OctetLength(sOut, data.Length);
+					}
+					sOut.Write(data);
+					byte[] hData = sOut.ToByteArray();
+					sOut.Write((sbyte)((byte)this.Version));
+					sOut.Write(unchecked((sbyte)(unchecked((byte)(0xff)))));
+					if (version == Version5) {
+						StreamUtilities.Write8OctetLength(sOut, hData.Length);
+					}
+					else {
+						StreamUtilities.Write4OctetLength(sOut, hData.Length);
+					}
+				}
+				catch (System.IO.IOException e) {
+					throw new Org.BouncyCastle.Sharpen.RuntimeException("exception generating trailer: " + Strings.Of(e));
+				}
+				trailer = sOut.ToByteArray();
 			}
-			trailer = sOut.ToByteArray();
+			return trailer;
 		}
-		return trailer;
 	}
 
-	/*
-	 * return the encryption algorithm tag
-	 */
+	/// <summary>return the encryption algorithm tag</summary>
 	public virtual global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag KeyAlgorithm {
 		get {
 			return (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(keyAlgorithm);
 		}
 	}
 
-	/*
-	 * return the hashAlgorithm tag
-	 */
+	/// <summary>return the hashAlgorithm tag</summary>
 	public virtual global::Org.BouncyCastle.Bcpg.HashAlgorithmTag HashAlgorithm {
 		get {
 			return (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(hashAlgorithm);
 		}
 	}
 
-	/*
-	 * return the signature as a set of integers - note this is normalised to be the
-	 * ASN.1 encoding of what appears in the signature packet.
-	 * Note, that Ed25519 and Ed448 returns null, as the raw signature is stored in signatureEncoding only.
-	 * For those, use {@link #getSignatureBytes()} instead.
-	 */
+	/// <summary>
+	/// return the signature as a set of integers - note this is normalised to be the
+	/// ASN.1 encoding of what appears in the signature packet.
+	/// Note, that Ed25519 and Ed448 returns null, as the raw signature is stored in signatureEncoding only.
+	/// For those, use <see cref="SignaturePacket.SignatureBytes"/> instead.
+	/// </summary>
 	public virtual MPInteger[] GetSignature() {
 		return signature;
 	}
 
-	/*
-	 * Return the byte encoding of the signature section.
-	 * @return uninterpreted signature bytes.
-	 */
-	public virtual byte[] GetSignatureBytes() {
-		if (signatureEncoding != null) {
-			return Arrays.Clone(signatureEncoding);
-		}
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		try {
-			BcpgOutputStream bcOut = new BcpgOutputStream(bOut);
-			for (int i = 0; i != signature.Length; i++) {
-				bcOut.WriteObject(signature[i]);
+	/// <summary>Return the byte encoding of the signature section.</summary>
+	/// <value>uninterpreted signature bytes.</value>
+	public virtual byte[] SignatureBytes {
+		get {
+			if (signatureEncoding != null) {
+				return Arrays.Clone(signatureEncoding);
 			}
-			bcOut.Close();
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			try {
+				BcpgOutputStream bcOut = new BcpgOutputStream(bOut);
+				for (int i = 0; i != signature.Length; i++) {
+					bcOut.WriteObject(signature[i]);
+				}
+				bcOut.Close();
+			}
+			catch (System.IO.IOException e) {
+				throw new Org.BouncyCastle.Sharpen.RuntimeException("internal error: " + Strings.Of(e));
+			}
+			return bOut.ToByteArray();
 		}
-		catch (System.IO.IOException e) {
-			throw new Org.BouncyCastle.Sharpen.RuntimeException("internal error: " + Strings.Of(e));
+	}
+
+	public virtual SignatureSubpacket[] HashedSubPackets {
+		get {
+			return hashedData;
 		}
-		return bOut.ToByteArray();
 	}
 
-	public virtual SignatureSubpacket[] GetHashedSubPackets() {
-		return hashedData;
+	public virtual SignatureSubpacket[] UnhashedSubPackets {
+		get {
+			return unhashedData;
+		}
 	}
 
-	public virtual SignatureSubpacket[] GetUnhashedSubPackets() {
-		return unhashedData;
-	}
-
-	/*
-	 * Return the creation time of the signature in milli-seconds.
-	 *
-	 * @return the creation time in millis
-	 */
+	/// <summary>Return the creation time of the signature in milli-seconds.</summary>
+	/// <returns>the creation time in millis</returns>
 	public virtual long CreationTime {
 		get {
 			return creationTime;
@@ -629,19 +588,19 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	private void SetCreationTime() {
 		for (int i = 0; i != hashedData.Length; i++) {
 			if (hashedData[i] is SignatureCreationTime) {
-				creationTime = Org.BouncyCastle.Sharpen.NetTypes.ToDate(((SignatureCreationTime)hashedData[i]).GetTime()).GetTime();
+				creationTime = Org.BouncyCastle.Sharpen.NetTypes.ToDate(((SignatureCreationTime)hashedData[i]).Time).GetTime();
 				break;
 			}
 		}
 	}
 
-	/*
-	 * Iterate over the hashed and unhashed signature subpackets to identify either a {@link IssuerKeyID} or
-	 * {@link IssuerFingerprint} subpacket to derive the issuer key-ID from.
-	 * The issuer {@link IssuerKeyID} and {@link IssuerFingerprint} subpacket information is "self-authenticating",
-	 * as its authenticity can be verified by checking the signature with the corresponding key.
-	 * Therefore, we can also check the unhashed signature subpacket area.
-	 */
+	/// <summary>
+	/// Iterate over the hashed and unhashed signature subpackets to identify either a <see cref="IssuerKeyId"/> or
+	/// <see cref="IssuerFingerprint"/> subpacket to derive the issuer key-ID from.
+	/// The issuer <see cref="IssuerKeyId"/> and <see cref="IssuerFingerprint"/> subpacket information is "self-authenticating",
+	/// as its authenticity can be verified by checking the signature with the corresponding key.
+	/// Therefore, we can also check the unhashed signature subpacket area.
+	/// </summary>
 	private void SetIssuerKeyId() {
 		if (keyID != 0L) {
 			return;

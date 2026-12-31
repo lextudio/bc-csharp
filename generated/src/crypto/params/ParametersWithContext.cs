@@ -24,8 +24,10 @@ public partial class ParametersWithContext : ICipherParameters {
 		JavaSystem.Arraycopy(context, 0, buf, off, len);
 	}
 
-	public virtual byte[] GetContext() {
-		return Arrays.Clone(context);
+	public virtual byte[] Context {
+		get {
+			return Arrays.Clone(context);
+		}
 	}
 
 	public virtual int ContextLength {

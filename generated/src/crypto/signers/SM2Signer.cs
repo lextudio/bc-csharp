@@ -9,7 +9,7 @@ using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECDomainParameters;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
 using ECKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECKeyParameters;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
@@ -19,14 +19,13 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IECConstants = Org.BouncyCastle.Math.EC.IECConstants;
 using ISigner = Org.BouncyCastle.Crypto.ISigner;
+using NullDigest = Org.BouncyCastle.Crypto.Digests.NullDigest;
 using ParametersWithID = Org.BouncyCastle.Crypto.Parameters.ParametersWithID;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SM3Digest = Org.BouncyCastle.Crypto.Digests.SM3Digest;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * The SM2 Digital Signature algorithm.
- */
+/// <summary>The SM2 Digital Signature algorithm.</summary>
 public partial class SM2Signer : ISigner, IECConstants {
 	private static readonly Logger LOG = Logger.GetLogger((typeof(SM2Signer)).GetName());
 
@@ -75,7 +74,7 @@ public partial class SM2Signer : ISigner, IECConstants {
 		byte[] userID;
 		if (param is ParametersWithID) {
 			baseParam = ((ParametersWithID)param).Parameters;
-			userID = ((ParametersWithID)param).GetID();
+			userID = ((ParametersWithID)param).ID;
 			// The length in bits must be expressible in two bytes
 			if (userID.Length >= 8192) {
 				throw new System.ArgumentException("SM2 user ID must be less than 2^16 bits long");
@@ -98,7 +97,7 @@ public partial class SM2Signer : ISigner, IECConstants {
 			ecParams = ecPrivateKey.Parameters;
 			BigInteger d = ecPrivateKey.D;
 			BigInteger n = ecParams.N;
-			if (d.CompareTo(IECConstants.ONE) < 0 || d.CompareTo(n.Subtract(IECConstants.ONE)) >= 0) {
+			if (d.CompareTo(IECConstants.One) < 0 || d.CompareTo(n.Subtract(IECConstants.One)) >= 0) {
 				throw new System.ArgumentException("SM2 private key out of range");
 			}
 			kCalculator.Init(n, CryptoServicesRegistrar.GetSecureRandom(random));
@@ -164,7 +163,7 @@ public partial class SM2Signer : ISigner, IECConstants {
 		BigInteger d = ((ECPrivateKeyParameters)ecKey).D;
 		BigInteger r;
 		BigInteger s;
-		ECMultiplier basePointMultiplier = CreateBasePointMultiplier();
+		IECMultiplier basePointMultiplier = CreateBasePointMultiplier();
 		// 5.2.1 Draft RFC:  SM2 Public Key Algorithms
 		do {
 			BigInteger k;
@@ -175,13 +174,13 @@ public partial class SM2Signer : ISigner, IECConstants {
 				ECPoint p = basePointMultiplier.Multiply(ecParams.G, k).Normalize();
 				// A5
 				r = e.Add(p.AffineXCoord.ToBigInteger()).Mod(n);
-			} while (r.Equals(IECConstants.ZERO) || r.Add(k).Equals(n));
+			} while (r.Equals(IECConstants.Zero) || r.Add(k).Equals(n));
 			// A6
-			BigInteger dPlus1ModN = BigIntegers.ModOddInverse(n, d.Add(IECConstants.ONE));
+			BigInteger dPlus1ModN = BigIntegers.ModOddInverse(n, d.Add(IECConstants.One));
 			// the secret d and (1 + d)^-1 are kept off BigInteger.mod, whose cost follows the quotient; d is in [1, n-1] by validatePrivateScalar, k and r are reduced, and n is odd
 			s = BigIntegers.ModSubtract(n, k, BigIntegers.ModMult(n, r, d));
 			s = BigIntegers.ModMult(n, dPlus1ModN, s);
-		} while (s.Equals(IECConstants.ZERO));
+		} while (s.Equals(IECConstants.Zero));
 		// A7
 		try {
 			return encoding.Encode(ecParams.N, r, s);
@@ -198,14 +197,14 @@ public partial class SM2Signer : ISigner, IECConstants {
 		BigInteger n = ecParams.N;
 		// 5.3.1 Draft RFC:  SM2 Public Key Algorithms
 		// B1
-		if (r.CompareTo(IECConstants.ONE) < 0 || r.CompareTo(n) >= 0) {
+		if (r.CompareTo(IECConstants.One) < 0 || r.CompareTo(n) >= 0) {
 			if (LOG.IsLoggable(Level.FINE)) {
 				LOG.Fine("SM2 signature verification failed: r out of range");
 			}
 			return false;
 		}
 		// B2
-		if (s.CompareTo(IECConstants.ONE) < 0 || s.CompareTo(n) >= 0) {
+		if (s.CompareTo(IECConstants.One) < 0 || s.CompareTo(n) >= 0) {
 			if (LOG.IsLoggable(Level.FINE)) {
 				LOG.Fine("SM2 signature verification failed: s out of range");
 			}
@@ -217,7 +216,7 @@ public partial class SM2Signer : ISigner, IECConstants {
 		BigInteger e = CalculateE(n, eHash);
 		// B5
 		BigInteger t = r.Add(s).Mod(n);
-		if (t.Equals(IECConstants.ZERO)) {
+		if (t.Equals(IECConstants.Zero)) {
 			if (LOG.IsLoggable(Level.FINE)) {
 				LOG.Fine("SM2 signature verification failed: t equals zero");
 			}
@@ -256,25 +255,24 @@ public partial class SM2Signer : ISigner, IECConstants {
 		return result;
 	}
 
-	/*
-	 * Compute the SM2 <code>Z</code> value -
-	 * <code>H(ENTL || ID || a || b || xG || yG || xA || yA)</code> as given in 5.1.4.4 of the draft
-	 * RFC "SM2 Public Key Algorithms". This is called once from
-	 * {@link #init(boolean, org.bouncycastle.crypto.CipherParameters) init} with the digest
-	 * freshly reset, and the value returned is prepended to the message before <code>e</code> is
-	 * calculated.
-	 * <p>
-	 * An override must leave the digest empty on return - this implementation feeds the digest and
-	 * then consumes it with a <code>doFinal()</code>. Returning a zero-length array leaves the
-	 * message unprefixed, so a signer constructed with a
-	 * {@link org.bouncycastle.crypto.digests.NullDigest} will then sign and verify a caller-supplied
-	 * pre-hashed <code>e</code> as passed in, for the case where <code>Z</code> and the message hash
-	 * are calculated elsewhere.
-	 * </p>
-	 *
-	 * @param userID the SM2 user ID passed in at init, or the default one if none was given.
-	 * @return the Z value the message is to be prefixed with.
-	 */
+	/// <summary>
+	/// Compute the SM2 <c>Z</c> value -
+	/// <c>H(ENTL || ID || a || b || xG || yG || xA || yA)</c> as given in 5.1.4.4 of the draft
+	/// RFC "SM2 Public Key Algorithms". This is called once from
+	/// <see cref="SM2Signer.Init">init</see> with the digest
+	/// freshly reset, and the value returned is prepended to the message before <c>e</c> is
+	/// calculated.
+	/// </summary>
+	/// <param name="userID">the SM2 user ID passed in at init, or the default one if none was given.</param>
+	/// <returns>the Z value the message is to be prefixed with.</returns>
+	/// <remarks>
+	/// An override must leave the digest empty on return - this implementation feeds the digest and
+	/// then consumes it with a <c>doFinal()</c>. Returning a zero-length array leaves the
+	/// message unprefixed, so a signer constructed with a
+	/// <see cref="NullDigest"/> will then sign and verify a caller-supplied
+	/// pre-hashed <c>e</c> as passed in, for the case where <c>Z</c> and the message hash
+	/// are calculated elsewhere.
+	/// </remarks>
 	protected virtual byte[] GetZ(byte[] userID) {
 		AddUserID(digest, userID);
 		AddFieldElement(digest, ecParams.Curve.A);
@@ -295,11 +293,11 @@ public partial class SM2Signer : ISigner, IECConstants {
 	}
 
 	private void AddFieldElement(IDigest digest, ECFieldElement v) {
-		byte[] p = v.GetEncoded();
+		byte[] p = v.Encoded;
 		digest.BlockUpdate(p, 0, p.Length);
 	}
 
-	protected virtual ECMultiplier CreateBasePointMultiplier() {
+	protected virtual IECMultiplier CreateBasePointMultiplier() {
 		return new FixedPointCombMultiplier();
 	}
 

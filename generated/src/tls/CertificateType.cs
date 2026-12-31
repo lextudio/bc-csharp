@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 6091
- */
+/// <summary>RFC 6091</summary>
 public partial class CertificateType {
 	public const short X509 = 0;
 

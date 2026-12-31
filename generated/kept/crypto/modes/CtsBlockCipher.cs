@@ -9,6 +9,6 @@ namespace Org.BouncyCastle.Crypto.Modes
     {
 
         /// <inheritdoc/>
-        public override int GetBlockSize() => blockSize;
+        public override int BlockSize => blockSize;
     }
 }

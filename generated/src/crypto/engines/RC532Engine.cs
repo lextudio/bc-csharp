@@ -8,13 +8,12 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using RC5Parameters = Org.BouncyCastle.Crypto.Parameters.RC5Parameters;
 
-/*
- * The specification for RC5 came from the <code>RC5 Encryption Algorithm</code>
- * publication in RSA CryptoBytes, Spring of 1995.
- * <em>https://www.rsasecurity.com/rsalabs/cryptobytes</em>.
- * <p>
- * This implementation has a word size of 32 bits.
- */
+/// <summary>
+/// The specification for RC5 came from the <c>RC5 Encryption Algorithm</c>
+/// publication in RSA CryptoBytes, Spring of 1995.
+/// https://www.rsasecurity.com/rsalabs/cryptobytes.
+/// </summary>
+/// <remarks>This implementation has a word size of 32 bits.</remarks>
 public partial class RC532Engine : IBlockCipher {
 	/*
 	 * the number of rounds to perform
@@ -41,10 +40,10 @@ public partial class RC532Engine : IBlockCipher {
 
 	private bool forEncryption;
 
-	/*
-	 * Create an instance of the RC5 encryption algorithm
-	 * and set some defaults
-	 */
+	/// <summary>
+	/// Create an instance of the RC5 encryption algorithm
+	/// and set some defaults
+	/// </summary>
 	public RC532Engine() {
 		_noRounds = 12;
 		// the default
@@ -61,25 +60,24 @@ public partial class RC532Engine : IBlockCipher {
 		return 2 * 4;
 	}
 
-	/*
-	 * initialise a RC5-32 cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a RC5-32 cipher.</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		byte[] key;
 		if (@params is RC5Parameters) {
 			RC5Parameters p = (RC5Parameters)@params;
 			_noRounds = p.Rounds;
-			key = p.GetKey();
+			key = p.Key;
 			SetKey(key);
 		}
 		else if (@params is KeyParameter) {
 			KeyParameter p = (KeyParameter)@params;
-			key = p.GetKey();
+			key = p.Key;
 			SetKey(key);
 		}
 		else {
@@ -96,11 +94,8 @@ public partial class RC532Engine : IBlockCipher {
 	public virtual void Reset() {
 	}
 
-	/*
-	 * Re-key the cipher.
-	 * <p>
-	 * @param  key  the key to be used
-	 */
+	/// <summary>Re-key the cipher.</summary>
+	/// <param name="key">the key to be used</param>
 	private void SetKey(byte[] key) {
 		//
 		// KEY EXPANSION:
@@ -153,15 +148,14 @@ public partial class RC532Engine : IBlockCipher {
 		}
 	}
 
-	/*
-	 * Encrypt the given block starting at the given offset and place
-	 * the result in the provided buffer starting at the given offset.
-	 * <p>
-	 * @param  in     in byte buffer containing data to encrypt
-	 * @param  inOff  offset into src buffer
-	 * @param  out     out buffer where encrypted data is written
-	 * @param  outOff  offset into out buffer
-	 */
+	/// <summary>
+	/// Encrypt the given block starting at the given offset and place
+	/// the result in the provided buffer starting at the given offset.
+	/// </summary>
+	/// <param name="in">in byte buffer containing data to encrypt</param>
+	/// <param name="inOff">offset into src buffer</param>
+	/// <param name="out">out buffer where encrypted data is written</param>
+	/// <param name="outOff">offset into out buffer</param>
 	private int EncryptBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		int A = BytesToWord(@in, inOff) + _S[0];
 		int B = BytesToWord(@in, inOff + 4) + _S[1];
@@ -191,30 +185,28 @@ public partial class RC532Engine : IBlockCipher {
 	// PRIVATE Helper Methods
 	//
 	//////////////////////////////////////////////////////////////
-	/*
-	 * Perform a left "spin" of the word. The rotation of the given
-	 * word <em>x</em> is rotated left by <em>y</em> bits.
-	 * Only the <em>lg(32)</em> low-order bits of <em>y</em>
-	 * are used to determine the rotation amount. Here it is
-	 * assumed that the wordsize used is a power of 2.
-	 * <p>
-	 * @param  x  word to rotate
-	 * @param  y    number of bits to rotate % 32
-	 */
+	/// <summary>
+	/// Perform a left "spin" of the word. The rotation of the given
+	/// word x is rotated left by y bits.
+	/// Only the lg(32) low-order bits of y
+	/// are used to determine the rotation amount. Here it is
+	/// assumed that the wordsize used is a power of 2.
+	/// </summary>
+	/// <param name="x">word to rotate</param>
+	/// <param name="y">number of bits to rotate % 32</param>
 	private int RotateLeft(int x, int y) {
 		return ((x << (y & (32 - 1))) | (x >>> (32 - (y & (32 - 1)))));
 	}
 
-	/*
-	 * Perform a right "spin" of the word. The rotation of the given
-	 * word <em>x</em> is rotated left by <em>y</em> bits.
-	 * Only the <em>lg(32)</em> low-order bits of <em>y</em>
-	 * are used to determine the rotation amount. Here it is
-	 * assumed that the wordsize used is a power of 2.
-	 * <p>
-	 * @param  x  word to rotate
-	 * @param  y    number of bits to rotate % 32
-	 */
+	/// <summary>
+	/// Perform a right "spin" of the word. The rotation of the given
+	/// word x is rotated left by y bits.
+	/// Only the lg(32) low-order bits of y
+	/// are used to determine the rotation amount. Here it is
+	/// assumed that the wordsize used is a power of 2.
+	/// </summary>
+	/// <param name="x">word to rotate</param>
+	/// <param name="y">number of bits to rotate % 32</param>
 	private int RotateRight(int x, int y) {
 		return ((x >>> (y & (32 - 1))) | (x << (32 - (y & (32 - 1)))));
 	}

@@ -10,15 +10,15 @@ using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * Diffie-Hellman domain validation parameters.
- * <pre>
- * ValidationParams ::= SEQUENCE {
- *    seed         BIT STRING,
- *    pgenCounter  INTEGER
- * }
- * </pre>
- */
+/// <summary>Diffie-Hellman domain validation parameters.</summary>
+/// <remarks>
+/// <code>
+/// ValidationParams ::= SEQUENCE {
+///    seed         BIT STRING,
+///    pgenCounter  INTEGER
+/// }
+/// </code>
+/// </remarks>
 public partial class ValidationParams : Asn1Encodable {
 	private DerBitString seed;
 
@@ -67,7 +67,7 @@ public partial class ValidationParams : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.DerBitString Seed {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToBits(this.seed.GetBytes());
+			return Org.BouncyCastle.Sharpen.NetTypes.ToBits(this.seed.Bytes);
 		}
 	}
 
@@ -78,8 +78,10 @@ public partial class ValidationParams : Asn1Encodable {
 		}
 	}
 
-	public virtual DerInteger GetPgenCounterObject() {
-		return pgenCounter;
+	public virtual DerInteger PgenCounterObject {
+		get {
+			return pgenCounter;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

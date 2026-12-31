@@ -10,30 +10,19 @@ using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using IXof = Org.BouncyCastle.Crypto.IXof;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Kangaroo.
- */
+/// <summary>Kangaroo.</summary>
 public sealed partial class Kangaroo {
-	/*
-	 * Default digest length.
-	 */
+	/// <summary>Default digest length.</summary>
 	private const int DIGESTLEN = 32;
 
-	/*
-	 * KangarooTwelve.
-	 */
+	/// <summary>KangarooTwelve.</summary>
 	public partial class KangarooTwelve : Kangaroo.KangarooBase {
-		/*
-		 * Constructor.
-		 */
-		public KangarooTwelve() : this(DIGESTLEN, CryptoServicePurpose.ANY) {
+		/// <summary>Constructor.</summary>
+		public KangarooTwelve() : this(DIGESTLEN, CryptoServicePurpose.Any) {
 		}
 
-		/*
-		 * Constructor.
-		 *
-		 * @param pLength the digest length
-		 */
+		/// <summary>Constructor.</summary>
+		/// <param name="pLength">the digest length</param>
 		public KangarooTwelve(int pLength, CryptoServicePurpose purpose) : base(128, 12, pLength, purpose) {
 		}
 
@@ -47,21 +36,14 @@ public sealed partial class Kangaroo {
 		}
 	}
 
-	/*
-	 * MarsupilamiFourteen.
-	 */
+	/// <summary>MarsupilamiFourteen.</summary>
 	public partial class MarsupilamiFourteen : Kangaroo.KangarooBase {
-		/*
-		 * Constructor.
-		 */
-		public MarsupilamiFourteen() : this(DIGESTLEN, CryptoServicePurpose.ANY) {
+		/// <summary>Constructor.</summary>
+		public MarsupilamiFourteen() : this(DIGESTLEN, CryptoServicePurpose.Any) {
 		}
 
-		/*
-		 * Constructor.
-		 *
-		 * @param pLength the digest length
-		 */
+		/// <summary>Constructor.</summary>
+		/// <param name="pLength">the digest length</param>
 		public MarsupilamiFourteen(int pLength, CryptoServicePurpose purpose) : base(256, 14, pLength, purpose) {
 		}
 
@@ -75,49 +57,34 @@ public sealed partial class Kangaroo {
 		}
 	}
 
-	/*
-	 * Kangaroo Parameters.
-	 */
+	/// <summary>Kangaroo Parameters.</summary>
 	public partial class KangarooParameters : ICipherParameters {
-		/*
-		 * The personalisation.
-		 */
+		/// <summary>The personalisation.</summary>
 		internal byte[] thePersonal;
 
-		/*
-		 * Obtain the personalisation.
-		 *
-		 * @return the personalisation
-		 */
-		public virtual byte[] GetPersonalisation() {
-			return Arrays.Clone(thePersonal);
+		/// <summary>Obtain the personalisation.</summary>
+		/// <value>the personalisation</value>
+		public virtual byte[] Personalisation {
+			get {
+				return Arrays.Clone(thePersonal);
+			}
 		}
 
-		/*
-		 * Parameter Builder.
-		 */
+		/// <summary>Parameter Builder.</summary>
 		public partial class Builder {
-			/*
-			 * The personalisation.
-			 */
+			/// <summary>The personalisation.</summary>
 			internal byte[] thePersonal;
 
-			/*
-			 * Set the personalisation.
-			 *
-			 * @param pPersonal the personalisation
-			 * @return the Builder
-			 */
+			/// <summary>Set the personalisation.</summary>
+			/// <param name="pPersonal">the personalisation</param>
+			/// <returns>the Builder</returns>
 			public virtual Kangaroo.KangarooParameters.Builder SetPersonalisation(byte[] pPersonal) {
 				thePersonal = Arrays.Clone(pPersonal);
 				return this;
 			}
 
-			/*
-			 * Build the parameters.
-			 *
-			 * @return the parameters
-			 */
+			/// <summary>Build the parameters.</summary>
+			/// <returns>the parameters</returns>
 			public virtual Kangaroo.KangarooParameters Build() {
 				/* Create params */
 				Kangaroo.KangarooParameters myParams = new Kangaroo.KangarooParameters();
@@ -131,82 +98,51 @@ public sealed partial class Kangaroo {
 		}
 	}
 
-	/*
-	 * The Kangaroo Base.
-	 */
+	/// <summary>The Kangaroo Base.</summary>
 	public abstract partial class KangarooBase : IExtendedDigest, IXof {
-		/*
-		 * Block Size.
-		 */
+		/// <summary>Block Size.</summary>
 		internal const int BLKSIZE = 8192;
 
-		/*
-		 * Single marker.
-		 */
+		/// <summary>Single marker.</summary>
 		internal static readonly byte[] SINGLE = new byte[] { 7 };
 
-		/*
-		 * Intermediate marker.
-		 */
+		/// <summary>Intermediate marker.</summary>
 		internal static readonly byte[] INTERMEDIATE = new byte[] { 0xb };
 
-		/*
-		 * Final marker.
-		 */
+		/// <summary>Final marker.</summary>
 		internal static readonly byte[] FINAL = new byte[] { unchecked((byte)(-1)), unchecked((byte)(-1)), 6 };
 
-		/*
-		 * First marker.
-		 */
+		/// <summary>First marker.</summary>
 		internal static readonly byte[] FIRST = new byte[] { 3, 0, 0, 0, 0, 0, 0, 0 };
 
-		/*
-		 * The single byte buffer.
-		 */
+		/// <summary>The single byte buffer.</summary>
 		internal readonly byte[] singleByte = new byte[1];
 
-		/*
-		 * The Tree Sponge.
-		 */
+		/// <summary>The Tree Sponge.</summary>
 		internal readonly Kangaroo.KangarooSponge theTree;
 
-		/*
-		 * The Leaf Sponge.
-		 */
+		/// <summary>The Leaf Sponge.</summary>
 		internal readonly Kangaroo.KangarooSponge theLeaf;
 
-		/*
-		 * The chain length.
-		 */
+		/// <summary>The chain length.</summary>
 		internal readonly int theChainLen;
 
-		/*
-		 * The personalisation.
-		 */
+		/// <summary>The personalisation.</summary>
 		internal byte[] thePersonal;
 
-		/*
-		 * Are we squeezing?.
-		 */
+		/// <summary>Are we squeezing?.</summary>
 		internal bool squeezing;
 
-		/*
-		 * The current node.
-		 */
+		/// <summary>The current node.</summary>
 		internal int theCurrNode;
 
-		/*
-		 * The data processed in the current node.
-		 */
+		/// <summary>The data processed in the current node.</summary>
 		internal int theProcessed;
 
-		/*
-		 * Constructor.
-		 *
-		 * @param pStrength the strength
-		 * @param pRounds   the rounds.
-		 * @param pLength   the digest length
-		 */
+		/// <summary>Constructor.</summary>
+		/// <param name="pStrength">the strength</param>
+		/// <param name="pRounds">the rounds.</param>
+		/// <param name="pLength">the digest length</param>
 		internal KangarooBase(int pStrength, int pRounds, int pLength, CryptoServicePurpose purpose) {
 			/* Create underlying digests */
 			theTree = new Kangaroo.KangarooSponge(pStrength, pRounds);
@@ -217,11 +153,8 @@ public sealed partial class Kangaroo {
 			CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties(this, pStrength, purpose));
 		}
 
-		/*
-		 * Constructor.
-		 *
-		 * @param pPersonal the personalisation
-		 */
+		/// <summary>Constructor.</summary>
+		/// <param name="pPersonal">the personalisation</param>
 		internal void BuildPersonal(byte[] pPersonal) {
 			/* Build personalisation */
 			int myLen = pPersonal == null ? 0 : pPersonal.Length;
@@ -230,22 +163,21 @@ public sealed partial class Kangaroo {
 			JavaSystem.Arraycopy(myEnc, 0, thePersonal, myLen, myEnc.Length);
 		}
 
-		public virtual int GetByteLength() {
-			return theTree.theRateBytes;
+		public virtual int ByteLength {
+			get {
+				return theTree.theRateBytes;
+			}
 		}
 
 		public virtual int GetDigestSize() {
 			return theChainLen >> 1;
 		}
 
-		/*
-		 * Initialise the digest.
-		 *
-		 * @param pParams the parameters
-		 */
+		/// <summary>Initialise the digest.</summary>
+		/// <param name="pParams">the parameters</param>
 		public virtual void Init(Kangaroo.KangarooParameters pParams) {
 			/* Build the new personalisation */
-			BuildPersonal(pParams.GetPersonalisation());
+			BuildPersonal(pParams.Personalisation);
 			/* Reset everything */
 			Reset();
 		}
@@ -286,13 +218,10 @@ public sealed partial class Kangaroo {
 			return pOutLen;
 		}
 
-		/*
-		 * Process data.
-		 *
-		 * @param pIn       the input buffer
-		 * @param pInOffSet the starting offset in the input buffer
-		 * @param pLen      the length of data to process
-		 */
+		/// <summary>Process data.</summary>
+		/// <param name="pIn">the input buffer</param>
+		/// <param name="pInOffSet">the starting offset in the input buffer</param>
+		/// <param name="pLen">the length of data to process</param>
 		internal void ProcessData(byte[] pIn, int pInOffSet, int pLen) {
 			/* Check validity */
 			if (squeezing) {
@@ -337,11 +266,8 @@ public sealed partial class Kangaroo {
 			squeezing = false;
 		}
 
-		/*
-		 * Complete Leaf.
-		 *
-		 * @param pMoreToCome is there more data to come? true/false
-		 */
+		/// <summary>Complete Leaf.</summary>
+		/// <param name="pMoreToCome">is there more data to come? true/false</param>
 		internal void SwitchLeaf(bool pMoreToCome) {
 			/* If we are the first node */
 			if (theCurrNode == 0) {
@@ -366,9 +292,7 @@ public sealed partial class Kangaroo {
 			theProcessed = 0;
 		}
 
-		/*
-		 * Switch to squeezing.
-		 */
+		/// <summary>Switch to squeezing.</summary>
 		internal void SwitchToSqueezing() {
 			/* Absorb the personalisation */
 			ProcessData(thePersonal, 0, thePersonal.Length);
@@ -385,9 +309,7 @@ public sealed partial class Kangaroo {
 			squeezing = true;
 		}
 
-		/*
-		 * Switch single node to squeezing.
-		 */
+		/// <summary>Switch single node to squeezing.</summary>
 		internal void SwitchSingle() {
 			/* Absorb single node marker */
 			theTree.Absorb(SINGLE, 0, 1);
@@ -395,9 +317,7 @@ public sealed partial class Kangaroo {
 			theTree.PadAndSwitchToSqueezingPhase();
 		}
 
-		/*
-		 * Switch multiple node to squeezing.
-		 */
+		/// <summary>Switch multiple node to squeezing.</summary>
 		internal void SwitchFinal() {
 			/* Complete the current leaf */
 			SwitchLeaf(false);
@@ -410,19 +330,16 @@ public sealed partial class Kangaroo {
 			theTree.PadAndSwitchToSqueezingPhase();
 		}
 
-		/*
-		 * right Encode a length.
-		 *
-		 * @param strLen the length to encode
-		 * @return the encoded length
-		 */
+		/// <summary>right Encode a length.</summary>
+		/// <param name="strLen">the length to encode</param>
+		/// <returns>the encoded length</returns>
 		internal static byte[] LengthEncode(long strLen) {
 			/* Calculate # of bytes required to hold length */
 			byte n = 0;
 			long v = strLen;
 			if (v != 0) {
 				n = 1;
-				while ((v >>= Bytes.SIZE) != 0) {
+				while ((v >>= Bytes.Size) != 0) {
 					n++;
 				}
 			}
@@ -431,7 +348,7 @@ public sealed partial class Kangaroo {
 			b[(sbyte)n] = n;
 			/* Encode the length */
 			for (int i = 0; i < (sbyte)n; i++) {
-				b[i] = (byte)(strLen >> (Bytes.SIZE * ((sbyte)n - i - 1)));
+				b[i] = (byte)(strLen >> (Bytes.Size * ((sbyte)n - i - 1)));
 			}
 			/* Return the encoded length */
 			return b;
@@ -440,51 +357,32 @@ public sealed partial class Kangaroo {
 		public abstract string AlgorithmName { get; }
 	}
 
-	/*
-	 * The Kangaroo Sponge.
-	 */
+	/// <summary>The Kangaroo Sponge.</summary>
 	internal partial class KangarooSponge {
-		/*
-		 * The round constants.
-		 */
+		/// <summary>The round constants.</summary>
 		internal static readonly long[] KeccakRoundConstants = new long[] { 0x0000000000000001L, 0x0000000000008082L, unchecked((long)0x800000000000808aUL), unchecked((long)0x8000000080008000UL), 0x000000000000808bL, 0x0000000080000001L, unchecked((long)0x8000000080008081UL), unchecked((long)0x8000000000008009UL), 0x000000000000008aL, 0x0000000000000088L, 0x0000000080008009L, 0x000000008000000aL, 0x000000008000808bL, unchecked((long)0x800000000000008bUL), unchecked((long)0x8000000000008089UL), unchecked((long)0x8000000000008003UL), unchecked((long)0x8000000000008002UL), unchecked((long)0x8000000000000080UL), 0x000000000000800aL, unchecked((long)0x800000008000000aUL), unchecked((long)0x8000000080008081UL), unchecked((long)0x8000000000008080UL), 0x0000000080000001L, unchecked((long)0x8000000080008008UL) };
 
-		/*
-		 * The number of rounds.
-		 */
+		/// <summary>The number of rounds.</summary>
 		internal readonly int theRounds;
 
-		/*
-		 * The rateBytes.
-		 */
+		/// <summary>The rateBytes.</summary>
 		internal readonly int theRateBytes;
 
-		/*
-		 * The state.
-		 */
+		/// <summary>The state.</summary>
 		internal readonly long[] theState = new long[25];
 
-		/*
-		 * The queue.
-		 */
+		/// <summary>The queue.</summary>
 		internal readonly byte[] theQueue;
 
-		/*
-		 * The numnber of bytes in the queue.
-		 */
+		/// <summary>The numnber of bytes in the queue.</summary>
 		internal int bytesInQueue;
 
-		/*
-		 * Are we squeezing?
-		 */
+		/// <summary>Are we squeezing?</summary>
 		internal bool squeezing;
 
-		/*
-		 * Constructor.
-		 *
-		 * @param pStrength the strength
-		 * @param pRounds   the rounds.
-		 */
+		/// <summary>Constructor.</summary>
+		/// <param name="pStrength">the strength</param>
+		/// <param name="pRounds">the rounds.</param>
 		internal KangarooSponge(int pStrength, int pRounds) {
 			theRateBytes = (1600 - (pStrength << 1)) >> 3;
 			theRounds = pRounds;
@@ -492,9 +390,7 @@ public sealed partial class Kangaroo {
 			InitSponge();
 		}
 
-		/*
-		 * Initialise the sponge.
-		 */
+		/// <summary>Initialise the sponge.</summary>
 		internal void InitSponge() {
 			Arrays.Fill((ulong[])(object)(theState), unchecked((ulong)(0L)));
 			Arrays.Fill(theQueue, unchecked((byte)(0)));
@@ -502,13 +398,10 @@ public sealed partial class Kangaroo {
 			squeezing = false;
 		}
 
-		/*
-		 * Absorb data into sponge.
-		 *
-		 * @param data the data buffer
-		 * @param off  the starting offset in the buffer.
-		 * @param len  the length of data to absorb
-		 */
+		/// <summary>Absorb data into sponge.</summary>
+		/// <param name="data">the data buffer</param>
+		/// <param name="off">the starting offset in the buffer.</param>
+		/// <param name="len">the length of data to absorb</param>
 		internal void Absorb(byte[] data, int off, int len) {
 			/* Sanity checks */
 			if (squeezing) {
@@ -535,9 +428,7 @@ public sealed partial class Kangaroo {
 			}
 		}
 
-		/*
-		 * Handle padding.
-		 */
+		/// <summary>Handle padding.</summary>
 		internal void PadAndSwitchToSqueezingPhase() {
 			/* Fill any remaining space in queue with zeroes */
 			for (int i = bytesInQueue; i < theRateBytes; i++) {
@@ -550,13 +441,10 @@ public sealed partial class Kangaroo {
 			squeezing = true;
 		}
 
-		/*
-		 * Squeeze data out.
-		 *
-		 * @param output       the output buffer
-		 * @param offset       the offset in the output buffer
-		 * @param outputLength the output length
-		 */
+		/// <summary>Squeeze data out.</summary>
+		/// <param name="output">the output buffer</param>
+		/// <param name="offset">the offset in the output buffer</param>
+		/// <param name="outputLength">the output length</param>
 		internal void Squeeze(byte[] output, int offset, int outputLength) {
 			if (!squeezing) {
 				PadAndSwitchToSqueezingPhase();
@@ -575,12 +463,9 @@ public sealed partial class Kangaroo {
 			}
 		}
 
-		/*
-		 * Absorb a block of data.
-		 *
-		 * @param data the data to absorb
-		 * @param off  the starting offset in the data
-		 */
+		/// <summary>Absorb a block of data.</summary>
+		/// <param name="data">the data to absorb</param>
+		/// <param name="off">the starting offset in the data</param>
 		internal void KangarooAbsorb(byte[] data, int off) {
 			int count = theRateBytes >> 3;
 			int offSet = off;
@@ -591,16 +476,12 @@ public sealed partial class Kangaroo {
 			KangarooPermutation();
 		}
 
-		/*
-		 * Extract a block of data to the queue.
-		 */
+		/// <summary>Extract a block of data to the queue.</summary>
 		internal void KangarooExtract() {
 			Pack.LongToLittleEndian(theState, 0, theRateBytes >> 3, theQueue, 0);
 		}
 
-		/*
-		 * Permutation (KP).
-		 */
+		/// <summary>Permutation (KP).</summary>
 		internal void KangarooPermutation() {
 			long[] A = theState;
 			long a00 = A[0];

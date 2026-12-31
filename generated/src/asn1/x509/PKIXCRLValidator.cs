@@ -7,50 +7,49 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * Validator for the CRL scope rules of RFC 5280 sec. 6.3.3: the (b)(1) cRLIssuer check, the
- * (b)(2) issuing distribution point checks, the (c) delta CRL consistency checks and the (d)
- * reasons intersection. The methods work purely on ASN.1 structures so the JCA cert path
- * implementations in the provider and in the PKIX revocation checker can share them - the
- * scope analogue of {@link PKIXNameConstraintValidator}.
- */
+/// <summary>
+/// Validator for the CRL scope rules of RFC 5280 sec. 6.3.3: the (b)(1) cRLIssuer check, the
+/// (b)(2) issuing distribution point checks, the (c) delta CRL consistency checks and the (d)
+/// reasons intersection. The methods work purely on ASN.1 structures so the JCA cert path
+/// implementations in the provider and in the PKIX revocation checker can share them - the
+/// scope analogue of <see cref="NameConstraintChecker"/>.
+/// </summary>
 public partial class PkixcrlValidator {
-	/*
-	 * A reasons mask asserting all revocation reasons.
-	 */
-	public const int ALL_REASONS = ReasonFlags.AACompromise | ReasonFlags.AffiliationChanged | ReasonFlags.CACompromise | ReasonFlags.CertificateHold | ReasonFlags.CessationOfOperation | ReasonFlags.KeyCompromise | ReasonFlags.PrivilegeWithdrawn | ReasonFlags.Unused | ReasonFlags.Superseded;
+	/// <summary>A reasons mask asserting all revocation reasons.</summary>
+	public const int AllReasons = ReasonFlags.AACompromise | ReasonFlags.AffiliationChanged | ReasonFlags.CACompromise | ReasonFlags.CertificateHold | ReasonFlags.CessationOfOperation | ReasonFlags.KeyCompromise | ReasonFlags.PrivilegeWithdrawn | ReasonFlags.Unused | ReasonFlags.Superseded;
 
-	/*
-	 * Return true if {@link #checkDistributionPointName} will need the CRL issuer name for the
-	 * passed in issuing distribution point - i.e. its distribution point name is relative to
-	 * the CRL issuer.
-	 */
+	/// <summary>
+	/// Return true if <see cref="PkixcrlValidator.CheckDistributionPointName"/> will need the CRL issuer name for the
+	/// passed in issuing distribution point - i.e. its distribution point name is relative to
+	/// the CRL issuer.
+	/// </summary>
 	public static bool RequiresCRLIssuer(IssuingDistributionPoint idp) {
 		return idp != null && idp.DistributionPoint != null && idp.DistributionPoint.Type == DistributionPointName.NameRelativeToCrlIssuer;
 	}
 
-	/*
-	 * Return true if {@link #checkDistributionPointName} will need the certificate issuer name
-	 * for the passed in issuing distribution point and distribution point - i.e. the DP name is
-	 * relative to the CRL issuer and the DP carries no cRLIssuer to resolve it against.
-	 */
+	/// <summary>
+	/// Return true if <see cref="PkixcrlValidator.CheckDistributionPointName"/> will need the certificate issuer name
+	/// for the passed in issuing distribution point and distribution point - i.e. the DP name is
+	/// relative to the CRL issuer and the DP carries no cRLIssuer to resolve it against.
+	/// </summary>
 	public static bool RequiresCertificateIssuer(IssuingDistributionPoint idp, DistributionPoint dp) {
 		return idp != null && idp.DistributionPoint != null && dp.GetDistributionPoint() != null && dp.GetDistributionPoint().Type == DistributionPointName.NameRelativeToCrlIssuer && dp.CrlIssuer == null;
 	}
 
-	/*
-	 * RFC 5280 sec. 6.3.3 (b)(2)(i): if the distribution point name is present in the IDP CRL
-	 * extension and the distribution field is present in the DP, verify that one of the names
-	 * in the IDP matches one of the names in the DP; if the distribution field is omitted from
-	 * the DP, verify that one of the names in the IDP matches one of the names in the cRLIssuer
-	 * field of the DP.
-	 *
-	 * @param idp        the CRL's issuing distribution point (may be null - no checks apply).
-	 * @param dp         the distribution point from the certificate.
-	 * @param crlIssuer  the CRL issuer name; only required when {@link #requiresCRLIssuer}.
-	 * @param certIssuer the certificate issuer name; only required when {@link #requiresCertificateIssuer}.
-	 * @throws CRLValidatorException if no match is found or the DP is malformed.
-	 */
+	/// <summary>
+	/// RFC 5280 sec. 6.3.3 (b)(2)(i): if the distribution point name is present in the IDP CRL
+	/// extension and the distribution field is present in the DP, verify that one of the names
+	/// in the IDP matches one of the names in the DP; if the distribution field is omitted from
+	/// the DP, verify that one of the names in the IDP matches one of the names in the cRLIssuer
+	/// field of the DP.
+	/// </summary>
+	/// <param name="idp">the CRL's issuing distribution point (may be null - no checks apply).</param>
+	/// <param name="dp">the distribution point from the certificate.</param>
+	/// <param name="crlIssuer">the CRL issuer name; only required when <see cref="PkixcrlValidator.RequiresCRLIssuer"/>.</param>
+	/// <param name="certIssuer">
+	/// the certificate issuer name; only required when <see cref="PkixcrlValidator.RequiresCertificateIssuer"/>.
+	/// </param>
+	/// <exception cref="CrlValidatorException">if no match is found or the DP is malformed.</exception>
 	public static void CheckDistributionPointName(IssuingDistributionPoint idp, DistributionPoint dp, X500Name crlIssuer, X500Name certIssuer) {
 		if (idp == null || idp.DistributionPoint == null) {
 			return;
@@ -59,7 +58,7 @@ public partial class PkixcrlValidator {
 		DistributionPointName dpName = idp.DistributionPoint;
 		List<object> names = new ArrayList<object>();
 		if (dpName.Type == DistributionPointName.FullName) {
-			GeneralName[] genNames = GeneralNames.GetInstance(dpName.Name).GetNames();
+			GeneralName[] genNames = GeneralNames.GetInstance(dpName.Name).Names;
 			for (int j = 0; j < genNames.Length; j++) {
 				names.Add(genNames[j]);
 			}
@@ -80,11 +79,11 @@ public partial class PkixcrlValidator {
 			dpName = dp.GetDistributionPoint();
 			GeneralName[] genNames = null;
 			if (dpName.Type == DistributionPointName.FullName) {
-				genNames = GeneralNames.GetInstance(dpName.Name).GetNames();
+				genNames = GeneralNames.GetInstance(dpName.Name).Names;
 			}
 			if (dpName.Type == DistributionPointName.NameRelativeToCrlIssuer) {
 				if (dp.CrlIssuer != null) {
-					genNames = dp.CrlIssuer.GetNames();
+					genNames = dp.CrlIssuer.Names;
 				}
 				else {
 					genNames = new GeneralName[] { new GeneralName(certIssuer) };
@@ -118,7 +117,7 @@ public partial class PkixcrlValidator {
 			if (dp.CrlIssuer == null) {
 				throw new CrlValidatorException("Either the cRLIssuer or the distributionPoint field must " + "be contained in DistributionPoint.");
 			}
-			GeneralName[] genNames = dp.CrlIssuer.GetNames();
+			GeneralName[] genNames = dp.CrlIssuer.Names;
 			for (int j = 0; j < genNames.Length; j++) {
 				if (names.Contains(genNames[j])) {
 					matches = true;
@@ -133,26 +132,25 @@ public partial class PkixcrlValidator {
 		}
 	}
 
-	/*
-	 * RFC 5280 sec. 6.3.3 (b)(2)(ii)-(iv): the onlyContainsUserCerts, onlyContainsCACerts and
-	 * onlyContainsAttributeCerts checks.
-	 *
-	 * @param idp                  the CRL's issuing distribution point (may be null - no checks apply).
-	 * @param certBasicConstraints the certificate's basic constraints extension, null if absent.
-	 * @param isCertificate        true for a public key certificate, false for an attribute certificate.
-	 * @throws CRLValidatorException if the certificate is outside the CRL's asserted scope.
-	 */
+	/// <summary>
+	/// RFC 5280 sec. 6.3.3 (b)(2)(ii)-(iv): the onlyContainsUserCerts, onlyContainsCACerts and
+	/// onlyContainsAttributeCerts checks.
+	/// </summary>
+	/// <param name="idp">the CRL's issuing distribution point (may be null - no checks apply).</param>
+	/// <param name="certBasicConstraints">the certificate's basic constraints extension, null if absent.</param>
+	/// <param name="isCertificate">true for a public key certificate, false for an attribute certificate.</param>
+	/// <exception cref="CrlValidatorException">if the certificate is outside the CRL's asserted scope.</exception>
 	public static void CheckOnlyContains(IssuingDistributionPoint idp, BasicConstraints certBasicConstraints, bool isCertificate) {
 		if (idp == null) {
 			return;
 		}
 		if (isCertificate) {
 			// (b) (2) (ii)
-			if (idp.OnlyContainsUserCerts && (certBasicConstraints != null && certBasicConstraints.IsCA())) {
+			if (idp.OnlyContainsUserCerts && (certBasicConstraints != null && certBasicConstraints.IsCA)) {
 				throw new CrlValidatorException("CA Cert CRL only contains user certificates.");
 			}
 			// (b) (2) (iii)
-			if (idp.OnlyContainsCACerts && (certBasicConstraints == null || !certBasicConstraints.IsCA())) {
+			if (idp.OnlyContainsCACerts && (certBasicConstraints == null || !certBasicConstraints.IsCA)) {
 				throw new CrlValidatorException("End CRL only contains CA certificates.");
 			}
 		}
@@ -162,18 +160,17 @@ public partial class PkixcrlValidator {
 		}
 	}
 
-	/*
-	 * RFC 5280 sec. 6.3.3 (b)(1), cRLIssuer present in the DP: verify that the issuer field in
-	 * the complete CRL matches cRLIssuer in the DP and that the CRL is an indirect CRL.
-	 *
-	 * @param dp               the distribution point, with a cRLIssuer field present.
-	 * @param crlIssuerEncoded the DER encoding of the CRL's issuer name.
-	 * @param isIndirect       whether the CRL's issuing distribution point asserts indirectCRL.
-	 * @throws CRLValidatorException if the issuer does not match or the CRL is not indirect.
-	 */
+	/// <summary>
+	/// RFC 5280 sec. 6.3.3 (b)(1), cRLIssuer present in the DP: verify that the issuer field in
+	/// the complete CRL matches cRLIssuer in the DP and that the CRL is an indirect CRL.
+	/// </summary>
+	/// <param name="dp">the distribution point, with a cRLIssuer field present.</param>
+	/// <param name="crlIssuerEncoded">the DER encoding of the CRL's issuer name.</param>
+	/// <param name="isIndirect">whether the CRL's issuing distribution point asserts indirectCRL.</param>
+	/// <exception cref="CrlValidatorException">if the issuer does not match or the CRL is not indirect.</exception>
 	public static void CheckCRLIssuer(DistributionPoint dp, byte[] crlIssuerEncoded, bool isIndirect) {
 		bool matchIssuer = false;
-		GeneralName[] genNames = dp.CrlIssuer.GetNames();
+		GeneralName[] genNames = dp.CrlIssuer.Names;
 		for (int j = 0; j < genNames.Length; j++) {
 			if (genNames[j].TagNo == GeneralName.DirectoryName) {
 				try {
@@ -194,12 +191,11 @@ public partial class PkixcrlValidator {
 		}
 	}
 
-	/*
-	 * RFC 5280 sec. 6.3.3 (c)(2): the complete CRL and delta CRL must carry matching issuing
-	 * distribution point extensions (or both omit them).
-	 *
-	 * @throws CRLValidatorException if the issuing distribution points do not match.
-	 */
+	/// <summary>
+	/// RFC 5280 sec. 6.3.3 (c)(2): the complete CRL and delta CRL must carry matching issuing
+	/// distribution point extensions (or both omit them).
+	/// </summary>
+	/// <exception cref="CrlValidatorException">if the issuing distribution points do not match.</exception>
 	public static void CheckDeltaIssuingDistributionPoint(IssuingDistributionPoint completeIDP, IssuingDistributionPoint deltaIDP) {
 		bool match = false;
 		if (completeIDP == null) {
@@ -217,12 +213,11 @@ public partial class PkixcrlValidator {
 		}
 	}
 
-	/*
-	 * RFC 5280 sec. 6.3.3 (c)(3): the complete CRL and delta CRL must both carry an authority
-	 * key identifier, and the two must match.
-	 *
-	 * @throws CRLValidatorException if either key identifier is absent or they do not match.
-	 */
+	/// <summary>
+	/// RFC 5280 sec. 6.3.3 (c)(3): the complete CRL and delta CRL must both carry an authority
+	/// key identifier, and the two must match.
+	/// </summary>
+	/// <exception cref="CrlValidatorException">if either key identifier is absent or they do not match.</exception>
 	public static void CheckDeltaAuthorityKeyIdentifiers(Asn1Object completeKeyIdentifier, Asn1Object deltaKeyIdentifier) {
 		if (completeKeyIdentifier == null) {
 			throw new CrlValidatorException("CRL authority key identifier is null.");
@@ -235,34 +230,32 @@ public partial class PkixcrlValidator {
 		}
 	}
 
-	/*
-	 * RFC 5280 sec. 6.3.3 (i)/(j): whether a CRL entry's revocation takes effect for the
-	 * validation date - it does when the date is not before the entry's revocation date, and
-	 * additionally, whatever the dates, for the unspecified, keyCompromise, cACompromise and
-	 * aACompromise reasons.
-	 *
-	 * @param validDate      the date validation is being performed for.
-	 * @param revocationDate the CRL entry's revocation date.
-	 * @param reasonCodeValue the entry's {@link CRLReason} code, {@link CRLReason#unspecified} if absent.
-	 * @return true if the certificate is to be treated as revoked at validDate.
-	 */
+	/// <summary>
+	/// RFC 5280 sec. 6.3.3 (i)/(j): whether a CRL entry's revocation takes effect for the
+	/// validation date - it does when the date is not before the entry's revocation date, and
+	/// additionally, whatever the dates, for the unspecified, keyCompromise, cACompromise and
+	/// aACompromise reasons.
+	/// </summary>
+	/// <param name="validDate">the date validation is being performed for.</param>
+	/// <param name="revocationDate">the CRL entry's revocation date.</param>
+	/// <param name="reasonCodeValue">the entry's <see cref="CrlReason"/> code, <see cref="CrlReason.Unspecified"/> if absent.</param>
+	/// <returns>true if the certificate is to be treated as revoked at validDate.</returns>
 	public static bool IsRevocationEffective(Date validDate, Date revocationDate, int reasonCodeValue) {
 		return !(validDate.GetTime() < revocationDate.GetTime()) || reasonCodeValue == CrlReason.Unspecified || reasonCodeValue == CrlReason.KeyCompromise || reasonCodeValue == CrlReason.CACompromise || reasonCodeValue == CrlReason.AACompromise;
 	}
 
-	/*
-	 * RFC 5280 sec. 6.3.3 (d)(1)-(d)(4): intersect the reasons asserted by the CRL's issuing
-	 * distribution point and the certificate's distribution point; absent reasons are
-	 * interpreted as all reasons.
-	 *
-	 * @return the intersected {@link ReasonFlags} reasons.
-	 */
+	/// <summary>
+	/// RFC 5280 sec. 6.3.3 (d)(1)-(d)(4): intersect the reasons asserted by the CRL's issuing
+	/// distribution point and the certificate's distribution point; absent reasons are
+	/// interpreted as all reasons.
+	/// </summary>
+	/// <returns>the intersected <see cref="ReasonFlags"/> reasons.</returns>
 	public static int IntersectReasons(IssuingDistributionPoint idp, DistributionPoint dp) {
-		int idpFlags = ALL_REASONS;
+		int idpFlags = AllReasons;
 		if (idp != null && idp.OnlySomeReasons != null) {
 			idpFlags = idp.OnlySomeReasons.IntValue();
 		}
-		int dpFlags = ALL_REASONS;
+		int dpFlags = AllReasons;
 		if (dp.Reasons != null) {
 			dpFlags = dp.Reasons.IntValue();
 		}

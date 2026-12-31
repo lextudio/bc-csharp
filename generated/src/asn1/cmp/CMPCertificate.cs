@@ -17,22 +17,20 @@ public partial class CmpCertificate : Asn1Encodable, IAsn1Choice {
 
 	private Asn1Encodable otherCert;
 
-	/*
-	 * Note: the addition of attribute certificates is a BC extension. If you use this constructor they
-	 * will be added with a tag value of 1.
-	 *
-	 * @deprecated use (type, otherCert) constructor
-	 */
+	/// <summary>
+	/// Note: the addition of attribute certificates is a BC extension. If you use this constructor they
+	/// will be added with a tag value of 1.
+	/// </summary>
+	/// <remarks>Deprecated. use (type, otherCert) constructor</remarks>
 	public CmpCertificate(AttributeCertificate x509v2AttrCert) : this(1, x509v2AttrCert) {
 	}
 
-	/*
-	 * Note: the addition of other certificates is a BC extension. If you use this constructor they
-	 * will be added with an explicit tag value of type.
-	 *
-	 * @param type      the type of the certificate (used as a tag value).
-	 * @param otherCert the object representing the certificate
-	 */
+	/// <summary>
+	/// Note: the addition of other certificates is a BC extension. If you use this constructor they
+	/// will be added with an explicit tag value of type.
+	/// </summary>
+	/// <param name="type">the type of the certificate (used as a tag value).</param>
+	/// <param name="otherCert">the object representing the certificate</param>
 	public CmpCertificate(int type, Asn1Encodable otherCert) {
 		this.otherTagValue = type;
 		this.otherCert = otherCert;
@@ -48,7 +46,7 @@ public partial class CmpCertificate : Asn1Encodable, IAsn1Choice {
 	public static CmpCertificate GetInstance(Asn1TaggedObject ato, bool isExplicit) {
 		if (ato != null) {
 			if (isExplicit) {
-				return GetInstance(ato.GetExplicitBaseObject());
+				return GetInstance(ato.ExplicitBaseObject);
 			}
 			else {
 				throw new System.ArgumentException("tag must be explicit");
@@ -74,7 +72,7 @@ public partial class CmpCertificate : Asn1Encodable, IAsn1Choice {
 		}
 		if (o is Asn1TaggedObject) {
 			Asn1TaggedObject taggedObject = Asn1TaggedObject.GetContextInstance(o);
-			return new CmpCertificate(taggedObject.TagNo, taggedObject.GetBaseObject());
+			return new CmpCertificate(taggedObject.TagNo, taggedObject.BaseObject);
 		}
 		throw new System.ArgumentException("Invalid object: " + o.GetType().GetName());
 	}
@@ -91,14 +89,15 @@ public partial class CmpCertificate : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Return an AttributeCertificate interpretation of otherCert.
-	 *
-	 * @return an AttributeCertificate
-	 * @deprecated use getOtherCert and getOtherTag to make sure message is really what it should be.
-	 */
-	public virtual AttributeCertificate GetX509v2AttrCert() {
-		return AttributeCertificate.GetInstance(otherCert);
+	/// <summary>Return an AttributeCertificate interpretation of otherCert.</summary>
+	/// <value>an AttributeCertificate</value>
+	/// <remarks>
+	/// Deprecated. use getOtherCert and getOtherTag to make sure message is really what it should be.
+	/// </remarks>
+	public virtual AttributeCertificate X509v2AttrCert {
+		get {
+			return AttributeCertificate.GetInstance(otherCert);
+		}
 	}
 
 	public virtual int OtherCertTag {
@@ -113,17 +112,16 @@ public partial class CmpCertificate : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * CMPCertificate ::= CHOICE {
-	 *            x509v3PKCert    Certificate
-	 *            otherCert      [tag] EXPLICIT ANY DEFINED BY tag
-	 *  }
-	 * </pre>
-	 * Note: the addition of the explicit tagging is a BC extension. We apologise for the warped syntax, but hopefully you get the idea.
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// CMPCertificate ::= CHOICE {
+	///            x509v3PKCert    Certificate
+	///            otherCert      [tag] EXPLICIT ANY DEFINED BY tag
+	///  }
+	/// </code>
+	/// Note: the addition of the explicit tagging is a BC extension. We apologise for the warped syntax, but hopefully you get the idea.
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		if (otherCert != null) {
 			// explicit following CMP conventions

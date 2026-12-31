@@ -8,16 +8,15 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * PolicyMappings V3 extension, described in RFC3280.
- * <pre>
- *    PolicyMappings ::= SEQUENCE SIZE (1..MAX) OF SEQUENCE {
- *      issuerDomainPolicy      CertPolicyId,
- *      subjectDomainPolicy     CertPolicyId }
- * </pre>
- *
- * @see <a href="https://www.faqs.org/rfc/rfc3280.txt">RFC 3280, section 4.2.1.6</a>
- */
+/// <summary>PolicyMappings V3 extension, described in RFC3280.</summary>
+/// <seealso href="https://www.faqs.org/rfc/rfc3280.txt"/>
+/// <remarks>
+/// <code>
+///    PolicyMappings ::= SEQUENCE SIZE (1..MAX) OF SEQUENCE {
+///      issuerDomainPolicy      CertPolicyId,
+///      subjectDomainPolicy     CertPolicyId }
+/// </code>
+/// </remarks>
 public partial class PolicyMappings : Asn1Encodable {
 	internal Asn1Sequence seq = null;
 
@@ -31,12 +30,11 @@ public partial class PolicyMappings : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Creates a new <code>PolicyMappings</code> instance.
-	 *
-	 * @param seq an <code>ASN1Sequence</code> constructed as specified
-	 *            in RFC 3280
-	 */
+	/// <summary>Creates a new <c>PolicyMappings</c> instance.</summary>
+	/// <param name="seq">
+	/// an <c>ASN1Sequence</c> constructed as specified
+	///            in RFC 3280
+	/// </param>
 	private PolicyMappings(Asn1Sequence seq) {
 		if (seq.Count < 1) {
 			throw new System.ArgumentException("Minimum sequence size is 1");
@@ -44,14 +42,13 @@ public partial class PolicyMappings : Asn1Encodable {
 		this.seq = seq;
 	}
 
-	/*
-	 * Creates a new <code>PolicyMappings</code> instance.
-	 *
-	 * @param mappings a <code>HashMap</code> value that maps
-	 *                 <code>String</code> oids
-	 *                 to other <code>String</code> oids.
-	 * @deprecated use CertPolicyId constructors.
-	 */
+	/// <summary>Creates a new <c>PolicyMappings</c> instance.</summary>
+	/// <param name="mappings">
+	/// a <c>HashMap</c> value that maps
+	///                 <c>String</c> oids
+	///                 to other <c>String</c> oids.
+	/// </param>
+	/// <remarks>Deprecated. use CertPolicyId constructors.</remarks>
 	public PolicyMappings(System.Collections.Generic.IDictionary<System.String,System.String> mappings) {
 		Hashtable<object, object> mappings_ = Org.BouncyCastle.Sharpen.NetCollections.From(mappings, (Hashtable<object, object>)null);
 		Asn1EncodableVector dev = new Asn1EncodableVector(mappings_.Size());

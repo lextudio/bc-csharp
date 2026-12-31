@@ -22,9 +22,7 @@ public abstract partial class Symmetric {
 
 	internal abstract void Stream256squeezeBlocks(byte[] output, int offset, int size);
 
-	/*
-	 * Clear the state of the 256 stream, which {@link #stream256init} seeds with a secret.
-	 */
+	/// <summary>Clear the state of the 256 stream, which <c>stream256init</c> seeds with a secret.</summary>
 	internal abstract void Stream256reset();
 
 	internal partial class ShakeSymmetric : Symmetric {
@@ -33,8 +31,8 @@ public abstract partial class Symmetric {
 		internal readonly ShakeDigest digest256;
 
 		internal ShakeSymmetric() : base(168, 136) {
-			digest128 = new ShakeDigest(128, CryptoServicePurpose.INTERNAL);
-			digest256 = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+			digest128 = new ShakeDigest(128, CryptoServicePurpose.Internal);
+			digest256 = new ShakeDigest(256, CryptoServicePurpose.Internal);
 		}
 
 		internal void StreamInit(ShakeDigest digest, byte[] seed, short nonce) {

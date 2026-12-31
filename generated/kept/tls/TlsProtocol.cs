@@ -27,14 +27,14 @@ namespace Org.BouncyCastle.Tls
         protected virtual void BeginHandshake()
         {
             AbstractTlsContext context = ContextAdmin;
-            TlsPeer peer = Peer;
+            ITlsPeer peer = Peer;
 
             maxHandshakeMessageSize = TlsUtilities.GetMaxHandshakeMessageSize(peer);
             handshakeTimeout = Timeout.ForWaitMillis(peer.GetHandshakeTimeoutMillis(),
                 DateTimeUtilities.CurrentUnixMs());
 
             handshakeHash = new DeferredHash(context);
-            connection_state = CS_START;
+            connection_state = CsStart;
             selectedPSK13 = false;
 
             context.HandshakeBeginning(peer);
@@ -151,13 +151,13 @@ namespace Org.BouncyCastle.Tls
                          */
                         switch (appDataSplitMode)
                         {
-                        case ADS_MODE_0_N_FIRSTONLY:
+                        case AdsMode0NFirstonly:
                         {
                             this.appDataSplitEnabled = false;
                             SafeWriteRecord(ContentType.application_data, ReadOnlySpan<byte>.Empty);
                             break;
                         }
-                        case ADS_MODE_0_N:
+                        case AdsMode0N:
                         {
                             SafeWriteRecord(ContentType.application_data, ReadOnlySpan<byte>.Empty);
                             break;
@@ -197,7 +197,7 @@ namespace Org.BouncyCastle.Tls
         /// <exception cref="IOException"/>
         protected virtual void ProcessFinishedMessage(MemoryStream buf)
         {
-            TlsContext context = Context;
+            ITlsContext context = Context;
             SecurityParameters securityParameters = context.SecurityParameters;
             bool isServerContext = context.IsServer;
 
@@ -233,7 +233,7 @@ namespace Org.BouncyCastle.Tls
         /// <exception cref="IOException"/>
         protected virtual void Process13FinishedMessage(MemoryStream buf)
         {
-            TlsContext context = Context;
+            ITlsContext context = Context;
             SecurityParameters securityParameters = context.SecurityParameters;
             bool isServerContext = context.IsServer;
 

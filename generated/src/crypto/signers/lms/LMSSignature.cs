@@ -4,12 +4,12 @@ using Org.BouncyCastle.Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-/*
- * An LMS signature (RFC 8554 sec. 5.4). Opaque outside this package: decode one with
- * {@link #getInstance(Object)} and re-encode it with {@link #getEncoded()}. An
- * {@link org.bouncycastle.crypto.params.HSSPrivateKeyParameters} carries the chaining signatures
- * of its hierarchy as instances of this class.
- */
+/// <summary>
+/// An LMS signature (RFC 8554 sec. 5.4). Opaque outside this package: decode one with
+/// <see cref="LmsSignature.GetInstance"/> and re-encode it with <see cref="LmsSignature.GetEncoded"/>. An
+/// <see cref="HssPrivateKeyParameters"/> carries the chaining signatures
+/// of its hierarchy as instances of this class.
+/// </summary>
 public partial class LmsSignature : IEncodable {
 	private readonly int q;
 

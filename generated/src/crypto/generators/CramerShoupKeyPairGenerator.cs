@@ -16,9 +16,7 @@ using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCip
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * a Cramer Shoup key pair generator
- */
+/// <summary>a Cramer Shoup key pair generator</summary>
 public partial class CramerShoupKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private static readonly BigInteger ONE = BigInteger.ValueOf(1);
 
@@ -26,14 +24,14 @@ public partial class CramerShoupKeyPairGenerator : IAsymmetricCipherKeyPairGener
 
 	public virtual void Init(KeyGenerationParameters param) {
 		this.param = (CramerShoupKeyGenerationParameters)param;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("CramerShoupKeyGen", ConstraintUtils.BitsOfSecurityFor(this.param.GetParameters().GetP()), this.param.GetParameters(), CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("CramerShoupKeyGen", ConstraintUtils.BitsOfSecurityFor(this.param.GetParameters().P), this.param.GetParameters(), CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
 		CramerShoupParameters csParams = param.GetParameters();
 		CramerShoupPrivateKeyParameters sk = GeneratePrivateKey(param.Random, csParams);
 		CramerShoupPublicKeyParameters pk = CalculatePublicKey(csParams, sk);
-		sk.SetPk(pk);
+		sk.Pk = pk;
 		return new AsymmetricCipherKeyPair(pk, sk);
 	}
 
@@ -42,18 +40,18 @@ public partial class CramerShoupKeyPairGenerator : IAsymmetricCipherKeyPairGener
 	}
 
 	private CramerShoupPrivateKeyParameters GeneratePrivateKey(SecureRandom random, CramerShoupParameters csParams) {
-		BigInteger p = csParams.GetP();
+		BigInteger p = csParams.P;
 		CramerShoupPrivateKeyParameters key = new CramerShoupPrivateKeyParameters(csParams, GenerateRandomElement(p, random), GenerateRandomElement(p, random), GenerateRandomElement(p, random), GenerateRandomElement(p, random), GenerateRandomElement(p, random));
 		return key;
 	}
 
 	private CramerShoupPublicKeyParameters CalculatePublicKey(CramerShoupParameters csParams, CramerShoupPrivateKeyParameters sk) {
-		BigInteger g1 = csParams.GetG1();
-		BigInteger g2 = csParams.GetG2();
-		BigInteger p = csParams.GetP();
-		BigInteger c = g1.ModPow(sk.GetX1(), p).Multiply(g2.ModPow(sk.GetX2(), p));
-		BigInteger d = g1.ModPow(sk.GetY1(), p).Multiply(g2.ModPow(sk.GetY2(), p));
-		BigInteger h = g1.ModPow(sk.GetZ(), p);
+		BigInteger g1 = csParams.G1;
+		BigInteger g2 = csParams.G2;
+		BigInteger p = csParams.P;
+		BigInteger c = g1.ModPow(sk.X1, p).Multiply(g2.ModPow(sk.X2, p));
+		BigInteger d = g1.ModPow(sk.Y1, p).Multiply(g2.ModPow(sk.Y2, p));
+		BigInteger h = g1.ModPow(sk.Z, p);
 		return new CramerShoupPublicKeyParameters(csParams, c, d, h);
 	}
 }

@@ -59,7 +59,7 @@ namespace Org.BouncyCastle.Utilities.Zlib
         /// <summary>The zlib stream state.</summary>
         protected ZStream z;
         /// <summary>The flush level.</summary>
-        protected int flushLevel = JZlib.Z_NO_FLUSH;
+        protected int flushLevel = JZlib.ZNoFlush;
         /// <summary>The buffer for data read from the underlying stream.</summary>
         // TODO Allow custom buf
         protected byte[] buf = new byte[BufferSize];
@@ -217,16 +217,16 @@ namespace Org.BouncyCastle.Utilities.Zlib
                     ? z.deflate(flushLevel)
                     : z.inflate(flushLevel);
 
-                if (nomoreinput && err == JZlib.Z_BUF_ERROR)
+                if (nomoreinput && err == JZlib.ZBufError)
                     return 0;
-                if (err != JZlib.Z_OK && err != JZlib.Z_STREAM_END)
+                if (err != JZlib.ZOk && err != JZlib.ZStreamEnd)
                     // TODO
                     //throw new ZStreamException((compress ? "de" : "in") + "flating: " + z.msg);
                     throw new IOException((compress ? "de" : "in") + "flating: " + z.msg);
-                if ((nomoreinput || err == JZlib.Z_STREAM_END) && z.avail_out == count)
+                if ((nomoreinput || err == JZlib.ZStreamEnd) && z.avail_out == count)
                     return 0;
             }
-            while (z.avail_out == count && err == JZlib.Z_OK);
+            while (z.avail_out == count && err == JZlib.ZOk);
             //Console.Error.WriteLine("("+(len-z.avail_out)+")");
             return count - z.avail_out;
         }

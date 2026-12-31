@@ -13,42 +13,41 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-3">RFC 5652</a> ContentInfo, and
- * <a href="https://tools.ietf.org/html/rfc5652#section-5.2">RFC 5652</a> EncapsulatedContentInfo objects.
- *
- * <pre>
- * ContentInfo ::= SEQUENCE {
- *     contentType ContentType,
- *     content [0] EXPLICIT ANY DEFINED BY contentType OPTIONAL
- * }
- *
- * EncapsulatedContentInfo ::= SEQUENCE {
- *     eContentType ContentType,
- *     eContent [0] EXPLICIT OCTET STRING OPTIONAL
- * }
- * </pre>
- */
-public partial class ContentInfo : Asn1Encodable, CmsObjectIdentifiers {
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-3">RFC 5652</see> ContentInfo, and
+/// <see href="https://tools.ietf.org/html/rfc5652#section-5.2">RFC 5652</see> EncapsulatedContentInfo objects.
+/// </summary>
+/// <remarks>
+/// <code>
+/// ContentInfo ::= SEQUENCE {
+///     contentType ContentType,
+///     content [0] EXPLICIT ANY DEFINED BY contentType OPTIONAL
+/// }
+///
+/// EncapsulatedContentInfo ::= SEQUENCE {
+///     eContentType ContentType,
+///     eContent [0] EXPLICIT OCTET STRING OPTIONAL
+/// }
+/// </code>
+/// </remarks>
+public partial class ContentInfo : Asn1Encodable, ICmsObjectIdentifiers {
 	private readonly DerObjectIdentifier contentType;
 
 	private readonly Asn1Encodable content;
 
 	private readonly bool isDefiniteLength;
 
-	/*
-	 * Return an ContentInfo object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link ContentInfo} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with ContentInfo structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an ContentInfo object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="ContentInfo"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with ContentInfo structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static ContentInfo GetInstance(object obj) {
 		if (obj is ContentInfo) {
 			return (ContentInfo)obj;
@@ -76,10 +75,10 @@ public partial class ContentInfo : Asn1Encodable, CmsObjectIdentifiers {
 		Asn1Encodable content = null;
 		if (count > 1) {
 			Asn1TaggedObject tagged = Asn1TaggedObject.GetContextInstance(seq.GetObjectAt(1));
-			if (!tagged.IsExplicit() || tagged.TagNo != 0) {
+			if (!tagged.IsExplicit || tagged.TagNo != 0) {
 				throw new System.ArgumentException("Bad tag for 'content'");
 			}
-			content = tagged.GetExplicitBaseObject();
+			content = tagged.ExplicitBaseObject;
 		}
 		this.content = content;
 		isDefiniteLength = !(seq is BerSequence);
@@ -113,18 +112,15 @@ public partial class ContentInfo : Asn1Encodable, CmsObjectIdentifiers {
 		}
 	}
 
-	/*
-	 * Return true if this object encapsulates a definite-length structure.
-	 *
-	 * @return true if definite-length, false if indefinite.
-	 */
-	public virtual bool IsDefiniteLength() {
-		return isDefiniteLength;
+	/// <summary>Return true if this object encapsulates a definite-length structure.</summary>
+	/// <value>true if definite-length, false if indefinite.</value>
+	public virtual bool IsDefiniteLength {
+		get {
+			return isDefiniteLength;
+		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		if (isDefiniteLength) {
 			return content == null ? new DLSequence(contentType) : new DLSequence(contentType, new DLTaggedObject(0, content));

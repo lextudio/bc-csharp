@@ -2,24 +2,16 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * General interface fdr classes that produce and validate commitments.
- */
+/// <summary>General interface fdr classes that produce and validate commitments.</summary>
 public partial interface ICommitter {
-	/*
-	 * Generate a commitment for the passed in message.
-	 *
-	 * @param message the message to be committed to,
-	 * @return a Commitment
-	 */
+	/// <summary>Generate a commitment for the passed in message.</summary>
+	/// <param name="message">the message to be committed to,</param>
+	/// <returns>a Commitment</returns>
 	Commitment Commit(byte[] message);
 
-	/*
-	 * Return true if the passed in commitment represents a commitment to the passed in maessage.
-	 *
-	 * @param commitment a commitment previously generated.
-	 * @param message the message that was expected to have been committed to.
-	 * @return true if commitment matches message, false otherwise.
-	 */
+	/// <summary>Return true if the passed in commitment represents a commitment to the passed in maessage.</summary>
+	/// <param name="commitment">a commitment previously generated.</param>
+	/// <param name="message">the message that was expected to have been committed to.</param>
+	/// <returns>true if commitment matches message, false otherwise.</returns>
 	bool IsRevealed(Commitment commitment, byte[] message);
 }

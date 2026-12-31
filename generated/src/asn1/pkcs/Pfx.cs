@@ -8,10 +8,8 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using BerSequence = Org.BouncyCastle.Asn1.BerSequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 
-/*
- * the infamous Pfx from PKCS12
- */
-public partial class Pfx : Asn1Encodable, PkcsObjectIdentifiers {
+/// <summary>the infamous Pfx from PKCS12</summary>
+public partial class Pfx : Asn1Encodable, IPkcsObjectIdentifiers {
 	private ContentInfo contentInfo;
 
 	private global::Org.BouncyCastle.Asn1.Pkcs.MacData macData = null;

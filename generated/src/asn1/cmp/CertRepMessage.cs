@@ -10,13 +10,13 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * CertRepMessage ::= SEQUENCE {
- * caPubs          [1] SEQUENCE SIZE (1..MAX) OF CMPCertificate
- * OPTIONAL,
- * response            SEQUENCE OF CertResponse
- * }
- */
+/// <summary>
+/// CertRepMessage ::= SEQUENCE {
+/// caPubs          [1] SEQUENCE SIZE (1..MAX) OF CMPCertificate
+/// OPTIONAL,
+/// response            SEQUENCE OF CertResponse
+/// }
+/// </summary>
 public partial class CertRepMessage : Asn1Encodable {
 	private readonly Asn1Sequence caPubs;
 
@@ -28,7 +28,7 @@ public partial class CertRepMessage : Asn1Encodable {
 		}
 		int index = 0;
 		if (seq.Count > 1) {
-			caPubs = Asn1Sequence.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.CONTEXT_SPECIFIC, 1), true);
+			caPubs = Asn1Sequence.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.ContextSpecific, 1), true);
 		}
 		else {
 			caPubs = null;
@@ -59,36 +59,39 @@ public partial class CertRepMessage : Asn1Encodable {
 		return null;
 	}
 
-	public virtual CmpCertificate[] GetCAPubs() {
-		if (caPubs == null) {
-			return null;
+	public virtual CmpCertificate[] CAPubs {
+		get {
+			if (caPubs == null) {
+				return null;
+			}
+			CmpCertificate[] results = new CmpCertificate[caPubs.Count];
+			for (int i = 0; i != results.Length; i++) {
+				results[i] = CmpCertificate.GetInstance(caPubs.GetObjectAt(i));
+			}
+			return results;
 		}
-		CmpCertificate[] results = new CmpCertificate[caPubs.Count];
-		for (int i = 0; i != results.Length; i++) {
-			results[i] = CmpCertificate.GetInstance(caPubs.GetObjectAt(i));
-		}
-		return results;
 	}
 
-	public virtual CertResponse[] GetResponse() {
-		CertResponse[] results = new CertResponse[response.Count];
-		for (int i = 0; i != results.Length; i++) {
-			results[i] = CertResponse.GetInstance(response.GetObjectAt(i));
+	public virtual CertResponse[] Response {
+		get {
+			CertResponse[] results = new CertResponse[response.Count];
+			for (int i = 0; i != results.Length; i++) {
+				results[i] = CertResponse.GetInstance(response.GetObjectAt(i));
+			}
+			return results;
 		}
-		return results;
 	}
 
-	/*
-	 * <pre>
-	 * CertRepMessage ::= SEQUENCE {
-	 *                          caPubs       [1] SEQUENCE SIZE (1..MAX) OF CMPCertificate
-	 *                                                                             OPTIONAL,
-	 *                          response         SEQUENCE OF CertResponse
-	 * }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// CertRepMessage ::= SEQUENCE {
+	///                          caPubs       [1] SEQUENCE SIZE (1..MAX) OF CMPCertificate
+	///                                                                             OPTIONAL,
+	///                          response         SEQUENCE OF CertResponse
+	/// }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		if (caPubs != null) {

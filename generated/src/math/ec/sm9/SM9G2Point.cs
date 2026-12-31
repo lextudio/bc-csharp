@@ -5,13 +5,14 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
+using Sm9p256v1Curve = Org.BouncyCastle.Math.EC.Custom.GM.Sm9p256v1Curve;
 
-/*
- * Affine point of the group G2 for SM9, the order-N subgroup of the sextic twist
- * E'(F_p2): y^2 = x^3 + 5u (GM/T 0044.5-2016). Immutable. G1 by contrast is an ordinary
- * prime-field curve, handled by the custom constant-time
- * {@link org.bouncycastle.math.ec.custom.gm.SM9P256V1Curve} (see {@link SM9Curve#G1}).
- */
+/// <summary>
+/// Affine point of the group G2 for SM9, the order-N subgroup of the sextic twist
+/// E'(F_p2): y^2 = x^3 + 5u (GM/T 0044.5-2016). Immutable. G1 by contrast is an ordinary
+/// prime-field curve, handled by the custom constant-time
+/// <see cref="Sm9p256v1Curve"/> (see <see cref="Sm9Curve.G1"/>).
+/// </summary>
 public partial class Sm9g2Point {
 	internal static readonly Sm9g2Point INFINITY = new Sm9g2Point();
 
@@ -41,8 +42,10 @@ public partial class Sm9g2Point {
 		this.infinity = false;
 	}
 
-	public virtual bool IsInfinity() {
-		return infinity;
+	public virtual bool IsInfinity {
+		get {
+			return infinity;
+		}
 	}
 
 	internal virtual Sm9g2Point Twice() {
@@ -79,63 +82,65 @@ public partial class Sm9g2Point {
 		return new Sm9g2Point(x3, y3);
 	}
 
-	/*
-	 * Scalar multiplication, returning [k]this. This point must be in G2, as every point decode()
-	 * returns is.
-	 * <p>
-	 * The KGC runs it on its secrets - [ks]P2 for a signature master key and [t2]P2 for each
-	 * encryption user key it derives - so four things are done for it:
-	 * <ul>
-	 * <li>The scalar is blinded with a random multiple of N, which leaves [k]this unchanged for a
-	 * point of G2, into a value of exactly 320 bits, the first of them set (see
-	 * {@link SM9Curve#blind}): the multiplication runs the same steps from the same leading bit
-	 * whatever k is, where a ladder over k itself stayed at the point at infinity, on cheaper
-	 * arithmetic, through k's leading zero bits.</li>
-	 * <li>It works in Jacobian coordinates, (X, Y, Z) standing for (X/Z^2, Y/Z^3), on values that
-	 * carry a random factor drawn for the call, as the Miller loop starts from a random
-	 * representative of its G2 argument: every value it works on carries a factor no two calls
-	 * share.</li>
-	 * <li>It inverts once, at the end, where the affine arithmetic inverted at every addition
-	 * and doubling.</li>
-	 * <li>It does not branch on the scalar's bits, nor choose by them the memory it reads, and its
-	 * additions take the cases their formulas do not, an operand at infinity among them, by the
-	 * same steps as any other. The F_p2 arithmetic underneath runs in constant time.</li>
-	 * </ul>
-	 * <p>
-	 * P2 itself, the instance {@link SM9Curve#P2} - the base of both - runs Lim and Lee's comb,
-	 * over a table of thirty-two multiples of P2 and their doubles that its first call makes and P2
-	 * keeps, 8 KB of points anyone can compute. The blinded scalar's bits fall into sixty-four
-	 * columns of five, column c holding bits c, c + 64, c + 128, c + 192 and c + 256, and entry d of
-	 * the table, for
-	 * d = d0 + 2d1 + 4d2 + 8d3 + 16d4, is [1 + d0 + d1 2^64 + d2 2^128 + d3 2^192 + d4 2^256]P2. From
-	 * the top column down, each column doubles the running point and adds the entry its bits pick
-	 * out, read out of the table in full, through {@link #lookup}. The 1 in each entry's multiple
-	 * makes entry 0 P2 rather than the point at infinity, which has no affine coordinates to hold;
-	 * the entries the columns add then carry [2^64 - 1]P2 as well, so the comb is run over the
-	 * blinded scalar less 2^64 - 1, which the blinding leaves positive. A call takes sixty-three
-	 * doublings and sixty-three additions, where the ladder takes 320 doublings and 319 additions;
-	 * the first also makes the table.
-	 * <p>
-	 * The entries are fixed points, whose coordinates would tell apart each column's entry as it is
-	 * read and added. So each call draws a random non-zero lambda of F_p2 and carries the entries
-	 * from (x, y) to (lambda^2 x, lambda^3 y), points of the twist y^2 = x^3 + lambda^6 5u, which that
-	 * map takes this one to, and runs the comb there: the doubling and the addition do not involve
-	 * the curve's constant, and a result (X, Y, Z) there is (X, Y, lambda Z) here. The copy of the
-	 * table the factor is applied to is erased when the call ends; the table itself holds only
-	 * multiples of P2. Each column's scan of the table starts at an entry drawn at random for it, one
-	 * byte each of a sixty-four-byte draw the call makes, and wraps round, and the value it reads
-	 * into is cleared first, so that the step of the scan that moves the column's entry into place
-	 * does not give the column's bits away - see {@link #lookup}. And the running point may be at
-	 * infinity, equal to the entry it adds, or its negation - for a small k such as 1 or 2 the
-	 * blinding makes one of the first two happen in about one call in thirty-two - so the table holds
-	 * each entry's double beside it, and the addition takes the double or the entry in place of the
-	 * sum under masks (see {@link #addEntry}), with no doubling but the column's.
-	 * <p>
-	 * Any other point runs a Montgomery ladder, maintaining the invariant r1 = r0 + this: one
-	 * addition and one doubling per bit, from (x Z^2, y Z^3, Z) for a random non-zero Z drawn for
-	 * the call, its two running points exchanged at each bit, or not, by a masked swap that reads
-	 * and writes both either way, and updated in the same steps whichever it did.
-	 */
+	/// <summary>
+	/// Scalar multiplication, returning [k]this. This point must be in G2, as every point decode()
+	/// returns is.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The KGC runs it on its secrets - [ks]P2 for a signature master key and [t2]P2 for each
+	/// encryption user key it derives - so four things are done for it:
+	/// </para><list type="bullet">
+	/// <item><description>The scalar is blinded with a random multiple of N, which leaves [k]this unchanged for a
+	/// point of G2, into a value of exactly 320 bits, the first of them set (see
+	/// <c>SM9Curve.blind</c>): the multiplication runs the same steps from the same leading bit
+	/// whatever k is, where a ladder over k itself stayed at the point at infinity, on cheaper
+	/// arithmetic, through k's leading zero bits.</description></item>
+	/// <item><description>It works in Jacobian coordinates, (X, Y, Z) standing for (X/Z^2, Y/Z^3), on values that
+	/// carry a random factor drawn for the call, as the Miller loop starts from a random
+	/// representative of its G2 argument: every value it works on carries a factor no two calls
+	/// share.</description></item>
+	/// <item><description>It inverts once, at the end, where the affine arithmetic inverted at every addition
+	/// and doubling.</description></item>
+	/// <item><description>It does not branch on the scalar's bits, nor choose by them the memory it reads, and its
+	/// additions take the cases their formulas do not, an operand at infinity among them, by the
+	/// same steps as any other. The F_p2 arithmetic underneath runs in constant time.</description></item>
+	/// </list>
+	/// <para>
+	/// P2 itself, the instance <see cref="Sm9Curve.P2"/> - the base of both - runs Lim and Lee's comb,
+	/// over a table of thirty-two multiples of P2 and their doubles that its first call makes and P2
+	/// keeps, 8 KB of points anyone can compute. The blinded scalar's bits fall into sixty-four
+	/// columns of five, column c holding bits c, c + 64, c + 128, c + 192 and c + 256, and entry d of
+	/// the table, for
+	/// d = d0 + 2d1 + 4d2 + 8d3 + 16d4, is [1 + d0 + d1 2^64 + d2 2^128 + d3 2^192 + d4 2^256]P2. From
+	/// the top column down, each column doubles the running point and adds the entry its bits pick
+	/// out, read out of the table in full, through <c>lookup</c>. The 1 in each entry's multiple
+	/// makes entry 0 P2 rather than the point at infinity, which has no affine coordinates to hold;
+	/// the entries the columns add then carry [2^64 - 1]P2 as well, so the comb is run over the
+	/// blinded scalar less 2^64 - 1, which the blinding leaves positive. A call takes sixty-three
+	/// doublings and sixty-three additions, where the ladder takes 320 doublings and 319 additions;
+	/// the first also makes the table.
+	/// </para><para>
+	/// The entries are fixed points, whose coordinates would tell apart each column's entry as it is
+	/// read and added. So each call draws a random non-zero lambda of F_p2 and carries the entries
+	/// from (x, y) to (lambda^2 x, lambda^3 y), points of the twist y^2 = x^3 + lambda^6 5u, which that
+	/// map takes this one to, and runs the comb there: the doubling and the addition do not involve
+	/// the curve's constant, and a result (X, Y, Z) there is (X, Y, lambda Z) here. The copy of the
+	/// table the factor is applied to is erased when the call ends; the table itself holds only
+	/// multiples of P2. Each column's scan of the table starts at an entry drawn at random for it, one
+	/// byte each of a sixty-four-byte draw the call makes, and wraps round, and the value it reads
+	/// into is cleared first, so that the step of the scan that moves the column's entry into place
+	/// does not give the column's bits away - see <c>lookup</c>. And the running point may be at
+	/// infinity, equal to the entry it adds, or its negation - for a small k such as 1 or 2 the
+	/// blinding makes one of the first two happen in about one call in thirty-two - so the table holds
+	/// each entry's double beside it, and the addition takes the double or the entry in place of the
+	/// sum under masks (see <c>addEntry</c>), with no doubling but the column's.
+	/// </para><para>
+	/// Any other point runs a Montgomery ladder, maintaining the invariant r1 = r0 + this: one
+	/// addition and one doubling per bit, from (x Z^2, y Z^3, Z) for a random non-zero Z drawn for
+	/// the call, its two running points exchanged at each bit, or not, by a masked swap that reads
+	/// and writes both either way, and updated in the same steps whichever it did.</para>
+	/// </remarks>
 	public virtual Sm9g2Point Multiply(BigInteger k) {
 		if (k.Signum() < 0 || k.BitLength() > Sm9Curve.N.BitLength()) {
 			// the ladder walks a fixed window of N.bitLength() bits, so a wider scalar was
@@ -187,15 +192,15 @@ public partial class Sm9g2Point {
 	// coordinates
 	private const int ENTRY = 2 * AFFINE;
 
-	/*
-	 * The table {@link #multiply} reads for P2: the thirty-two points
-	 * [1 + d0 + d1 2^64 + d2 2^128 + d3 2^192 + d4 2^256]P for d = d0 + 2d1 + 4d2 + 8d3 + 16d4 from
-	 * 0 to 31, P being this point, each followed by its double - that of entry 0, [2]P, being entry
-	 * 1 - both as x || y in affine coordinates, made on the first call and kept. They are public, and
-	 * are made without a draw: {@link #publicAffine} brings each to affine coordinates without the
-	 * random factor that blinds the inversion of a point that may be secret. Two threads that make
-	 * the first call together may both make the table, and get equal tables.
-	 */
+	/// <summary>
+	/// The table <see cref="Sm9g2Point.Multiply"/> reads for P2: the thirty-two points
+	/// [1 + d0 + d1 2^64 + d2 2^128 + d3 2^192 + d4 2^256]P for d = d0 + 2d1 + 4d2 + 8d3 + 16d4 from
+	/// 0 to 31, P being this point, each followed by its double - that of entry 0, [2]P, being entry
+	/// 1 - both as x || y in affine coordinates, made on the first call and kept. They are public, and
+	/// are made without a draw: <c>publicAffine</c> brings each to affine coordinates without the
+	/// random factor that blinds the inversion of a point that may be secret. Two threads that make
+	/// the first call together may both make the table, and get equal tables.
+	/// </summary>
 	private int[] CombTable() {
 		int[] table = combTable;
 		if (table == null) {
@@ -231,10 +236,10 @@ public partial class Sm9g2Point {
 		return table;
 	}
 
-	/*
-	 * [k + 2^64 - 1]P for P the point of the given table and k the 320 bits of ten 32-bit words,
-	 * least significant first, by the comb {@link #multiply} describes.
-	 */
+	/// <summary>
+	/// [k + 2^64 - 1]P for P the point of the given table and k the 320 bits of ten 32-bit words,
+	/// least significant first, by the comb <see cref="Sm9g2Point.Multiply"/> describes.
+	/// </summary>
 	private static Sm9g2Point Comb(int[] table, int[] k) {
 		int[] t = new int[SCRATCH];
 		// the table's points (x, y), the entries and their doubles, carried to (lambda^2 x,
@@ -251,7 +256,7 @@ public partial class Sm9g2Point {
 		}
 		// the entry each column's lookup starts its scan at, a byte drawn for it
 		byte[] starts = new byte[Sm9Curve.COMB_SPACING];
-		CryptoServicesRegistrar.GetSecureRandom().NextBytes(starts);
+		CryptoServicesRegistrar.SecureRandom.NextBytes(starts);
 		// the running point r, from the top column's entry; e holds each entry read, with its double
 		int[] r = new int[POINT];
 		int[] e = new int[ENTRY];
@@ -277,16 +282,16 @@ public partial class Sm9g2Point {
 		return p;
 	}
 
-	/*
-	 * z = the entry at d of a table of the given number of entries, a power of 2, each a point and
-	 * its double, x || y in affine coordinates, one after another, as the comb's table holds them,
-	 * read by moving every entry into z under a mask that is set for the entry at d alone, so that
-	 * which memory is read does not depend on d: the masked move BouncyCastle's lookup tables of EC
-	 * points make, and {@link Fp12#lookup} makes through Nat.cmov. As there, the scan starts at the
-	 * entry at start, taken mod the number of entries, and wraps round, and z is cleared first: for
-	 * a start drawn at random, the one step that moves words into z is uniform whatever d is, and it
-	 * moves the whole entry.
-	 */
+	/// <summary>
+	/// z = the entry at d of a table of the given number of entries, a power of 2, each a point and
+	/// its double, x || y in affine coordinates, one after another, as the comb's table holds them,
+	/// read by moving every entry into z under a mask that is set for the entry at d alone, so that
+	/// which memory is read does not depend on d: the masked move BouncyCastle's lookup tables of EC
+	/// points make, and <c>Fp12.lookup</c> makes through Nat.cmov. As there, the scan starts at the
+	/// entry at start, taken mod the number of entries, and wraps round, and z is cleared first: for
+	/// a start drawn at random, the one step that moves words into z is uniform whatever d is, and it
+	/// moves the whole entry.
+	/// </summary>
 	internal static void Lookup(int[] table, int entries, int d, int start, int[] z) {
 		Nat.Zero(ENTRY, (uint[])(object)(z));
 		for (int s = 0; s < entries; ++s) {
@@ -299,10 +304,10 @@ public partial class Sm9g2Point {
 		}
 	}
 
-	/*
-	 * [k]this for a k of exactly the given number of bits, given as 32-bit words, least significant
-	 * first, by the Montgomery ladder over Jacobian coordinates that {@link #multiply} describes.
-	 */
+	/// <summary>
+	/// [k]this for a k of exactly the given number of bits, given as 32-bit words, least significant
+	/// first, by the Montgomery ladder over Jacobian coordinates that <see cref="Sm9g2Point.Multiply"/> describes.
+	/// </summary>
 	private Sm9g2Point Ladder(int[] k, int bits) {
 		int[] r0 = new int[POINT];
 		int[] r1 = new int[POINT];
@@ -315,11 +320,11 @@ public partial class Sm9g2Point {
 		return q;
 	}
 
-	/*
-	 * [k]this into r0 and [k + 1]this into r1, in Jacobian coordinates, for a k of exactly the given
-	 * number of bits, by that ladder, which starts from a random representative of this point and
-	 * keeps r1 = r0 + this throughout; t is scratch of SCRATCH limbs.
-	 */
+	/// <summary>
+	/// [k]this into r0 and [k + 1]this into r1, in Jacobian coordinates, for a k of exactly the given
+	/// number of bits, by that ladder, which starts from a random representative of this point and
+	/// keeps r1 = r0 + this throughout; t is scratch of SCRATCH limbs.
+	/// </summary>
 	private void Ladder(int[] k, int bits, int[] r0, int[] r1, int[] t) {
 		Representative(r0);
 		Twice(r0, r1, t);
@@ -387,18 +392,19 @@ public partial class Sm9g2Point {
 		// y = Y / Z^3
 	}
 
-	/*
-	 * z = 2p for p = (X, Y, Z) in Jacobian coordinates on y^2 = x^3 + 5u (the curve's a being 0) -
-	 * or on any y^2 = x^3 + b, which the formulas do not involve: Z3 = 2YZ,
-	 * so the point at infinity (Z = 0) doubles to itself and a point of order 2 (Y = 0) to infinity
-	 * with no case of its own. z may be p.
-	 * <p>
-	 * X^2, Y^4, (X + Y^2)^2, (3X^2)^2 and 3X^2 (4XY^2 - X3) are formed in full, as
-	 * {@link Fp2#sqrWide} and {@link Fp2#mulWide} form them, and each coefficient of 4XY^2, 3X^2, X3
-	 * and Y3 is formed from them unreduced and reduced once: twelve reductions where reducing each
-	 * square and product took fourteen, and six additions and subtractions in F_q where it took
-	 * twenty-eight. Every wide value lies between -22q^2 and 18q^2.
-	 */
+	/// <summary>
+	/// z = 2p for p = (X, Y, Z) in Jacobian coordinates on y^2 = x^3 + 5u (the curve's a being 0) -
+	/// or on any y^2 = x^3 + b, which the formulas do not involve: Z3 = 2YZ,
+	/// so the point at infinity (Z = 0) doubles to itself and a point of order 2 (Y = 0) to infinity
+	/// with no case of its own. z may be p.
+	/// </summary>
+	/// <remarks>
+	/// X^2, Y^4, (X + Y^2)^2, (3X^2)^2 and 3X^2 (4XY^2 - X3) are formed in full, as
+	/// <c>Fp2.sqrWide</c> and <c>Fp2.mulWide</c> form them, and each coefficient of 4XY^2, 3X^2, X3
+	/// and Y3 is formed from them unreduced and reduced once: twelve reductions where reducing each
+	/// square and product took fourteen, and six additions and subtractions in F_q where it took
+	/// twenty-eight. Every wide value lies between -22q^2 and 18q^2.
+	/// </remarks>
 	private static void Twice(int[] p, int[] z, int[] t) {
 		int n = Fp2.SIZE;
 		int w = Fp.WIDE;
@@ -453,29 +459,30 @@ public partial class Sm9g2Point {
 		}
 	}
 
-	/*
-	 * z = p + r in Jacobian coordinates for two points whose difference is not infinity: the
-	 * ladder's two running points, which differ by the point being multiplied, and the two points of
-	 * each addition of isInSubgroup's chain, a running [s]P and [d]P, d being the digit, 1 or -1,
-	 * which differ by [s - d]P. P is not infinity there, and its order divides N h2, the order of
-	 * the twist, which every point of this class lies on - decode() checks it, and the arithmetic
-	 * keeps it - while each of the chain's eleven s - d is prime to N h2. So the two are never
-	 * equal, and when their x-coordinates agree they are opposite: then H = 0, and so
-	 * Z3 = Z1 Z2 H = 0, the point at infinity, their sum. Either may be infinity itself: the
-	 * ladder's, for a point of G2, when a prefix of the blinded scalar is a multiple of N - k + r*N
-	 * has one for a small k, [1]P passing through infinity whenever r is even - and the chain's
-	 * running point for a point of order 13, for which the chain meets two opposite operands as
-	 * well. The formulas would carry that Z = 0 into every later sum, so the result would be
-	 * infinity where it is not: their sum is replaced by whichever point is finite, under masks
-	 * taken from the two Z coordinates, in the same steps whether either is at infinity or not. z
-	 * may be p or r. For operands that may be equal, {@link #addAny} takes that case as well.
-	 * <p>
-	 * X3 and Y3 are formed from s^2, H^3, X1 Z2^2 H^2 and the two products Y3 takes, formed in full,
-	 * as {@link Fp2#sqrWide} and {@link Fp2#mulWide} form them, unreduced, and each of their
-	 * coefficients is reduced once: thirty reductions where reducing each square and product took
-	 * thirty-two, and six additions and subtractions in F_q where it took fourteen. Every wide value
-	 * lies between -5q^2 and 8q^2.
-	 */
+	/// <summary>
+	/// z = p + r in Jacobian coordinates for two points whose difference is not infinity: the
+	/// ladder's two running points, which differ by the point being multiplied, and the two points of
+	/// each addition of isInSubgroup's chain, a running [s]P and [d]P, d being the digit, 1 or -1,
+	/// which differ by [s - d]P. P is not infinity there, and its order divides N h2, the order of
+	/// the twist, which every point of this class lies on - decode() checks it, and the arithmetic
+	/// keeps it - while each of the chain's eleven s - d is prime to N h2. So the two are never
+	/// equal, and when their x-coordinates agree they are opposite: then H = 0, and so
+	/// Z3 = Z1 Z2 H = 0, the point at infinity, their sum. Either may be infinity itself: the
+	/// ladder's, for a point of G2, when a prefix of the blinded scalar is a multiple of N - k + r*N
+	/// has one for a small k, [1]P passing through infinity whenever r is even - and the chain's
+	/// running point for a point of order 13, for which the chain meets two opposite operands as
+	/// well. The formulas would carry that Z = 0 into every later sum, so the result would be
+	/// infinity where it is not: their sum is replaced by whichever point is finite, under masks
+	/// taken from the two Z coordinates, in the same steps whether either is at infinity or not. z
+	/// may be p or r. For operands that may be equal, <c>addAny</c> takes that case as well.
+	/// </summary>
+	/// <remarks>
+	/// X3 and Y3 are formed from s^2, H^3, X1 Z2^2 H^2 and the two products Y3 takes, formed in full,
+	/// as <c>Fp2.sqrWide</c> and <c>Fp2.mulWide</c> form them, unreduced, and each of their
+	/// coefficients is reduced once: thirty reductions where reducing each square and product took
+	/// thirty-two, and six additions and subtractions in F_q where it took fourteen. Every wide value
+	/// lies between -5q^2 and 8q^2.
+	/// </remarks>
 	private static void Add(int[] p, int[] r, int[] z, int[] t) {
 		int n = Fp2.SIZE;
 		int w = Fp.WIDE;
@@ -543,18 +550,18 @@ public partial class Sm9g2Point {
 		JavaSystem.Arraycopy(t, sum, z, 0, POINT);
 	}
 
-	/*
-	 * z = p + a for p = (X1, Y1, Z1) in Jacobian coordinates and a = (x2, y2) in affine ones, from
-	 * aOff: {@link #add} with Z2 = 1, on y^2 = x^3 + b for any b, which neither formula involves.
-	 * The comb's table is made by it, and the point it is made from, unlike the ladder's running
-	 * point, is equal to the point it adds, entry 0, to make entry 1. The formulas give (0, 0, 0) for
-	 * the sum 2p of two equal points, and for p at infinity a point that is not the sum, a, where for
-	 * p the negation of a they give the point at infinity, which is the sum, H being 0 and so
-	 * Z3 = Z1 H = 0. So it forms 2p into d each time, and takes it, or a with Z = 1, in place of the
-	 * sum under masks taken from H and the difference of the y-coordinates and from Z1, in the same
-	 * steps whether either case arises or not; the comb's additions take the double from the table
-	 * instead (see {@link #addEntry}). z may be p; d may be neither.
-	 */
+	/// <summary>
+	/// z = p + a for p = (X1, Y1, Z1) in Jacobian coordinates and a = (x2, y2) in affine ones, from
+	/// aOff: <see cref="Sm9g2Point.Add"/> with Z2 = 1, on y^2 = x^3 + b for any b, which neither formula involves.
+	/// The comb's table is made by it, and the point it is made from, unlike the ladder's running
+	/// point, is equal to the point it adds, entry 0, to make entry 1. The formulas give (0, 0, 0) for
+	/// the sum 2p of two equal points, and for p at infinity a point that is not the sum, a, where for
+	/// p the negation of a they give the point at infinity, which is the sum, H being 0 and so
+	/// Z3 = Z1 H = 0. So it forms 2p into d each time, and takes it, or a with Z = 1, in place of the
+	/// sum under masks taken from H and the difference of the y-coordinates and from Z1, in the same
+	/// steps whether either case arises or not; the comb's additions take the double from the table
+	/// instead (see <c>addEntry</c>). z may be p; d may be neither.
+	/// </summary>
 	private static void AddAffine(int[] p, int[] a, int aOff, int[] z, int[] d, int[] t) {
 		Twice(p, d, t);
 		int equal = Sum(p, a, aOff, t);
@@ -565,14 +572,14 @@ public partial class Sm9g2Point {
 		JavaSystem.Arraycopy(t, SUM, z, 0, POINT);
 	}
 
-	/*
-	 * z = p + a for p = (X1, Y1, Z1) in Jacobian coordinates and an entry of the comb's table, e, the
-	 * point a = (x2, y2) followed by its double 2a, both in affine coordinates: as {@link #addAffine}
-	 * adds, but with the double of a, where the running point is equal to a, read from the entry
-	 * rather than formed from the running point beside the sum. The comb's running point may be at
-	 * infinity, equal to a or its negation, and the addition takes 2a, or a, with Z = 1 in place of
-	 * the sum under the same masks, in the same steps whether either case arises or not. z may be p.
-	 */
+	/// <summary>
+	/// z = p + a for p = (X1, Y1, Z1) in Jacobian coordinates and an entry of the comb's table, e, the
+	/// point a = (x2, y2) followed by its double 2a, both in affine coordinates: as <c>addAffine</c>
+	/// adds, but with the double of a, where the running point is equal to a, read from the entry
+	/// rather than formed from the running point beside the sum. The comb's running point may be at
+	/// infinity, equal to a or its negation, and the addition takes 2a, or a, with Z = 1 in place of
+	/// the sum under the same masks, in the same steps whether either case arises or not. z may be p.
+	/// </summary>
 	private static void AddEntry(int[] p, int[] e, int[] z, int[] t) {
 		int equal = Sum(p, e, 0, t);
 		int pAtInfinity = AtInfinity(p);
@@ -648,15 +655,15 @@ public partial class Sm9g2Point {
 		return 1 + ((d | -d) >> 31);
 	}
 
-	/*
-	 * z = p + r for any two points in Jacobian coordinates: {@link #add}, which takes an operand at
-	 * infinity and two opposite operands, and, for two equal ones, which it would take to (0, 0, 0),
-	 * the double of p, formed into d each time and taken under a mask. isInSubgroup() adds
-	 * pi([t]P) and pi^2([t]P) to [t + 1]P by it, though those additions meet none of these cases
-	 * for any point of the twist other than infinity (see {@link #isInSubgroup()}): it takes them
-	 * there all the same, at the cost of a doubling each, so that the test does not rest on that
-	 * argument alone. z may be p or r; d may be neither.
-	 */
+	/// <summary>
+	/// z = p + r for any two points in Jacobian coordinates: <see cref="Sm9g2Point.Add"/>, which takes an operand at
+	/// infinity and two opposite operands, and, for two equal ones, which it would take to (0, 0, 0),
+	/// the double of p, formed into d each time and taken under a mask. isInSubgroup() adds
+	/// pi([t]P) and pi^2([t]P) to [t + 1]P by it, though those additions meet none of these cases
+	/// for any point of the twist other than infinity (see <see cref="Sm9g2Point.IsInSubgroup"/>): it takes them
+	/// there all the same, at the cost of a doubling each, so that the test does not rest on that
+	/// argument alone. z may be p or r; d may be neither.
+	/// </summary>
 	private static void AddAny(int[] p, int[] r, int[] z, int[] d, int[] t) {
 		int same = SamePoint(p, r, t);
 		Twice(p, d, t);
@@ -704,24 +711,26 @@ public partial class Sm9g2Point {
 		Fp2.Conj(p, Z, z, Z);
 	}
 
-	/*
-	 * Uncompressed encoding 0x04 || x || y, each F_p2 coordinate written high
-	 * dimension first (u-coefficient then constant), 32 bytes per F_p component;
-	 * 129 bytes total.
-	 */
-	public virtual byte[] GetEncoded() {
-		if (infinity) {
-			// there is no 129-byte form of it, and decode() takes only that form - emitting the
-			// standard's one-octet 0x00 here would give the class an encoding it cannot read
-			// back, the emit/parse asymmetry this implementation avoids elsewhere. Previously a
-			// NullPointerException off the absent coordinates.
-			throw new System.InvalidOperationException("SM9 G2 point at infinity has no uncompressed encoding");
+	/// <summary>
+	/// Uncompressed encoding 0x04 || x || y, each F_p2 coordinate written high
+	/// dimension first (u-coefficient then constant), 32 bytes per F_p component;
+	/// 129 bytes total.
+	/// </summary>
+	public virtual byte[] Encoded {
+		get {
+			if (infinity) {
+				// there is no 129-byte form of it, and decode() takes only that form - emitting the
+				// standard's one-octet 0x00 here would give the class an encoding it cannot read
+				// back, the emit/parse asymmetry this implementation avoids elsewhere. Previously a
+				// NullPointerException off the absent coordinates.
+				throw new System.InvalidOperationException("SM9 G2 point at infinity has no uncompressed encoding");
+			}
+			byte[] @out = new byte[129];
+			@out[0] = 0x04;
+			Fp2Bytes(x, @out, 1);
+			Fp2Bytes(y, @out, 65);
+			return @out;
 		}
-		byte[] @out = new byte[129];
-		@out[0] = 0x04;
-		Fp2Bytes(x, @out, 1);
-		Fp2Bytes(y, @out, 65);
-		return @out;
 	}
 
 	// twist b' = 5u for E'(F_p2): y^2 = x^3 + 5u (GM/T 0044.5), used to validate imported points.
@@ -735,21 +744,21 @@ public partial class Sm9g2Point {
 		if (!p.IsOnCurve(B_TWIST)) {
 			throw new System.ArgumentException("SM9 G2 point not on the twist curve");
 		}
-		if (!p.IsInSubgroup()) {
+		if (!p.IsInSubgroup) {
 			throw new System.ArgumentException("SM9 G2 point not in the order-N subgroup");
 		}
 		return p;
 	}
 
-	/*
-	 * [t]this into u and [t + 1]this into a, in Jacobian coordinates, for the BN parameter t: from a
-	 * random representative p of this point, a doubling for each digit of t's non-adjacent form
-	 * below its top one, each followed, where the digit is 1 or -1, by an addition of p or of -p,
-	 * and then an addition of p. t is public, so the steps are the same whatever the point. The
-	 * additions are {@link #add}'s, which takes an operand at infinity and two opposite operands,
-	 * as a point outside G2 may give them, but not two equal ones, which no point of this class
-	 * gives them (see add); t is scratch of SCRATCH limbs.
-	 */
+	/// <summary>
+	/// [t]this into u and [t + 1]this into a, in Jacobian coordinates, for the BN parameter t: from a
+	/// random representative p of this point, a doubling for each digit of t's non-adjacent form
+	/// below its top one, each followed, where the digit is 1 or -1, by an addition of p or of -p,
+	/// and then an addition of p. t is public, so the steps are the same whatever the point. The
+	/// additions are <see cref="Sm9g2Point.Add"/>'s, which takes an operand at infinity and two opposite operands,
+	/// as a point outside G2 may give them, but not two equal ones, which no point of this class
+	/// gives them (see add); t is scratch of SCRATCH limbs.
+	/// </summary>
 	private void MultiplyByT(int[] u, int[] a, int[] t) {
 		byte[] naf = Sm9Pairing.T_NAF;
 		int[] p = new int[POINT];
@@ -770,80 +779,84 @@ public partial class Sm9g2Point {
 		Arrays.Clear(m);
 	}
 
-	/*
-	 * Whether this point lies in G2, the order-N subgroup of the twist curve -
-	 * that is, whether [N]P is the point at infinity.
-	 * <p>
-	 * Being on the twist curve is not enough. E'(F_p2) has order N*h2 with
-	 * h2 = 2q - N, a 256-bit composite (13 divides it), so unlike G1 - whose
-	 * cofactor is 1, which is what lets on-curve-and-not-infinity settle membership
-	 * there - the twist carries points of other orders, and the pairing has no
-	 * bilinear meaning on them: e(P1, A + B) does not equal e(P1, A) * e(P1, B) for
-	 * an A outside G2, and the Miller loop can reach a degenerate division and raise
-	 * ArithmeticException. Every encoded G2 point that arrives from outside the
-	 * process is therefore checked here, and a caller that builds one through
-	 * {@link #add} or {@link #multiply} can check it the same way.
-	 * <p>
-	 * The test is [t + 1]P + pi([t]P) + pi^2([t]P) = pi^3([2t]P), for the BN parameter t and
-	 * pi(x, y) = (x^q gamma^-2, y^q gamma^-3), the q-power Frobenius carried to the twist and back,
-	 * which gives the pairing its point Q1 (see {@link SM9Pairing}): whether f(pi)P = O for
-	 * f(x) = (t + 1) + t x + t x^2 - 2t x^3. pi takes each point of G2 to its q-th multiple, and
-	 * q = N + 6t^2, so on G2 f(pi) is [f(6t^2)], and N divides f(6t^2): every point of G2 passes. And
-	 * pi satisfies pi^2 - tr pi + q = 0 on the whole twist, tr = 6t^2 + 1 being the trace of the
-	 * Frobenius of E, so f(pi) is a0 + a1 pi there, a0 + a1 x being the remainder of f on division
-	 * by x^2 - tr x + q, and a point that passes has, applying a0 + a1 (tr - pi) as well,
-	 * [a0^2 + a0 a1 tr + a1^2 q]P = O. That multiplier is a multiple of N prime to h2, so the point's
-	 * order divides N; N does not divide h2, so the points of E'(F_p2) whose order divides N are
-	 * those of G2.
-	 * <p>
-	 * [t]P is formed by a chain of doublings and additions over the non-adjacent form of t, whose
-	 * sixty-four digits have eleven that are not 0: sixty-three doublings and ten additions, where
-	 * the ladder {@link #multiply} runs would take sixty-three doublings and sixty-two additions over
-	 * the 63 bits of t (and [N]P a ladder over 256 bits). t being public, a ladder's regularity gains
-	 * nothing here. [t + 1]P is one addition more. None of the chain's additions meets two equal
-	 * operands (see {@link #add}), so none forms the double that {@link #addAny} forms each time to
-	 * take that case; the rest is two additions through addAny, a doubling and three applications
-	 * of pi, and the two sides are compared in Jacobian coordinates, so nothing is inverted. For no
-	 * point of the twist other than infinity do those two additions meet an operand at infinity or
-	 * two equal or opposite operands, or the comparison a side at infinity: each would need [t]P,
-	 * [t + 1]P, [2t]P, or (t + 1) -+ t pi or (t + 1) + t pi -+ t pi^2 applied to P, to be O, and
-	 * the point's order, which divides N h2, h2 = 2q - N, the order of the twist being N h2, would
-	 * then divide the multiplier's norm, a0^2 + a0 a1 tr + a1^2 q for its remainder a0 + a1 pi,
-	 * each of which is prime to N h2. The additions take them through addAny all the same. The
-	 * cost, under a sixth of a pairing, is paid when a key is decoded, not per operation.
-	 */
-	public virtual bool IsInSubgroup() {
-		if (infinity) {
-			return true;
+	/// <summary>
+	/// Whether this point lies in G2, the order-N subgroup of the twist curve -
+	/// that is, whether [N]P is the point at infinity.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Being on the twist curve is not enough. E'(F_p2) has order N*h2 with
+	/// h2 = 2q - N, a 256-bit composite (13 divides it), so unlike G1 - whose
+	/// cofactor is 1, which is what lets on-curve-and-not-infinity settle membership
+	/// there - the twist carries points of other orders, and the pairing has no
+	/// bilinear meaning on them: e(P1, A + B) does not equal e(P1, A) * e(P1, B) for
+	/// an A outside G2, and the Miller loop can reach a degenerate division and raise
+	/// ArithmeticException. Every encoded G2 point that arrives from outside the
+	/// process is therefore checked here, and a caller that builds one through
+	/// <see cref="Sm9g2Point.Add"/> or <see cref="Sm9g2Point.Multiply"/> can check it the same way.
+	/// </para><para>
+	/// The test is [t + 1]P + pi([t]P) + pi^2([t]P) = pi^3([2t]P), for the BN parameter t and
+	/// pi(x, y) = (x^q gamma^-2, y^q gamma^-3), the q-power Frobenius carried to the twist and back,
+	/// which gives the pairing its point Q1 (see <see cref="Sm9Pairing"/>): whether f(pi)P = O for
+	/// f(x) = (t + 1) + t x + t x^2 - 2t x^3. pi takes each point of G2 to its q-th multiple, and
+	/// q = N + 6t^2, so on G2 f(pi) is [f(6t^2)], and N divides f(6t^2): every point of G2 passes. And
+	/// pi satisfies pi^2 - tr pi + q = 0 on the whole twist, tr = 6t^2 + 1 being the trace of the
+	/// Frobenius of E, so f(pi) is a0 + a1 pi there, a0 + a1 x being the remainder of f on division
+	/// by x^2 - tr x + q, and a point that passes has, applying a0 + a1 (tr - pi) as well,
+	/// [a0^2 + a0 a1 tr + a1^2 q]P = O. That multiplier is a multiple of N prime to h2, so the point's
+	/// order divides N; N does not divide h2, so the points of E'(F_p2) whose order divides N are
+	/// those of G2.
+	/// </para><para>
+	/// [t]P is formed by a chain of doublings and additions over the non-adjacent form of t, whose
+	/// sixty-four digits have eleven that are not 0: sixty-three doublings and ten additions, where
+	/// the ladder <see cref="Sm9g2Point.Multiply"/> runs would take sixty-three doublings and sixty-two additions over
+	/// the 63 bits of t (and [N]P a ladder over 256 bits). t being public, a ladder's regularity gains
+	/// nothing here. [t + 1]P is one addition more. None of the chain's additions meets two equal
+	/// operands (see <see cref="Sm9g2Point.Add"/>), so none forms the double that <c>addAny</c> forms each time to
+	/// take that case; the rest is two additions through addAny, a doubling and three applications
+	/// of pi, and the two sides are compared in Jacobian coordinates, so nothing is inverted. For no
+	/// point of the twist other than infinity do those two additions meet an operand at infinity or
+	/// two equal or opposite operands, or the comparison a side at infinity: each would need [t]P,
+	/// [t + 1]P, [2t]P, or (t + 1) -+ t pi or (t + 1) + t pi -+ t pi^2 applied to P, to be O, and
+	/// the point's order, which divides N h2, h2 = 2q - N, the order of the twist being N h2, would
+	/// then divide the multiplier's norm, a0^2 + a0 a1 tr + a1^2 q for its remainder a0 + a1 pi,
+	/// each of which is prime to N h2. The additions take them through addAny all the same. The
+	/// cost, under a sixth of a pairing, is paid when a key is decoded, not per operation.</para>
+	/// </remarks>
+	public virtual bool IsInSubgroup {
+		get {
+			if (infinity) {
+				return true;
+			}
+			// not multiply(t): blinding t with a multiple of N would put the question with t + r*N in
+			// place of t, and for a P of order 13 the answer to that is yes for one draw of r in
+			// thirteen. The chain takes t itself, and still starts from a random representative of P,
+			// which may be a secret key. The chain's additions take an operand at infinity and two
+			// opposite ones, which a point of small order meets; the additions after it and the
+			// comparison meet none of these cases, nor two equal operands, for any point of the twist
+			// but infinity, as the javadoc says, and the additions go through addAny all the same.
+			int[] a = new int[POINT];
+			int[] u = new int[POINT];
+			int[] d = new int[POINT];
+			int[] t = new int[SCRATCH];
+			MultiplyByT(u, a, t);
+			// u = [t]P, a = [t + 1]P
+			Frobenius(u, u);
+			AddAny(a, u, a, d, t);
+			// + pi([t]P)
+			Frobenius(u, u);
+			AddAny(a, u, a, d, t);
+			// + pi^2([t]P)
+			Frobenius(u, u);
+			Twice(u, u, t);
+			// pi^3([2t]P) = [2]pi^3([t]P)
+			int @in = SamePoint(a, u, t);
+			Arrays.Clear(a);
+			Arrays.Clear(u);
+			Arrays.Clear(d);
+			Arrays.Clear(t);
+			return @in != 0;
 		}
-		// not multiply(t): blinding t with a multiple of N would put the question with t + r*N in
-		// place of t, and for a P of order 13 the answer to that is yes for one draw of r in
-		// thirteen. The chain takes t itself, and still starts from a random representative of P,
-		// which may be a secret key. The chain's additions take an operand at infinity and two
-		// opposite ones, which a point of small order meets; the additions after it and the
-		// comparison meet none of these cases, nor two equal operands, for any point of the twist
-		// but infinity, as the javadoc says, and the additions go through addAny all the same.
-		int[] a = new int[POINT];
-		int[] u = new int[POINT];
-		int[] d = new int[POINT];
-		int[] t = new int[SCRATCH];
-		MultiplyByT(u, a, t);
-		// u = [t]P, a = [t + 1]P
-		Frobenius(u, u);
-		AddAny(a, u, a, d, t);
-		// + pi([t]P)
-		Frobenius(u, u);
-		AddAny(a, u, a, d, t);
-		// + pi^2([t]P)
-		Frobenius(u, u);
-		Twice(u, u, t);
-		// pi^3([2t]P) = [2]pi^3([t]P)
-		int @in = SamePoint(a, u, t);
-		Arrays.Clear(a);
-		Arrays.Clear(u);
-		Arrays.Clear(d);
-		Arrays.Clear(t);
-		return @in != 0;
 	}
 
 	// an F_p2 coordinate as 64 bytes from off, high dimension (u-coefficient) first; the point can

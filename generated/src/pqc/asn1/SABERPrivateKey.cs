@@ -11,18 +11,17 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- *    Expires 13 May 2022
- *    SABERPrivateKey ::= SEQUENCE {
- *        version     INTEGER  {v0(0)}    -- version (round 3)
- *        z           OCTET STRING,       -- 32-byte random value z
- *        s           OCTET STRING,       -- short integer polynomial s
- *        PublicKey   [0] IMPLICIT SABERPublicKey OPTIONAL,
- *                                        -- see next section
- *        hpk         OCTET STRING        -- H(pk)
- *    }
- *
- */
+/// <summary>
+/// Expires 13 May 2022
+///    SABERPrivateKey ::= SEQUENCE {
+///        version     INTEGER  {v0(0)}    -- version (round 3)
+///        z           OCTET STRING,       -- 32-byte random value z
+///        s           OCTET STRING,       -- short integer polynomial s
+///        PublicKey   [0] IMPLICIT SABERPublicKey OPTIONAL,
+///                                        -- see next section
+///        hpk         OCTET STRING        -- H(pk)
+///    }
+/// </summary>
 public partial class SaberPrivateKey : Asn1Encodable {
 	private int version;
 
@@ -70,16 +69,20 @@ public partial class SaberPrivateKey : Asn1Encodable {
 		return version;
 	}
 
-	public virtual byte[] GetZ() {
-		return z;
+	public virtual byte[] Z {
+		get {
+			return z;
+		}
 	}
 
 	public virtual byte[] GetS() {
 		return s;
 	}
 
-	public virtual byte[] GetHpk() {
-		return hpk;
+	public virtual byte[] Hpk {
+		get {
+			return hpk;
+		}
 	}
 
 	public virtual SaberPublicKey GetPublicKey() {

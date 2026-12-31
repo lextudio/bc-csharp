@@ -13,16 +13,18 @@ using BerSequence = Org.BouncyCastle.Asn1.BerSequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-7">RFC 5652</a> DigestedData object.
- * <pre>
- * DigestedData ::= SEQUENCE {
- *       version CMSVersion,
- *       digestAlgorithm DigestAlgorithmIdentifier,
- *       encapContentInfo EncapsulatedContentInfo,
- *       digest Digest }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-7">RFC 5652</see> DigestedData object.
+/// </summary>
+/// <remarks>
+/// <code>
+/// DigestedData ::= SEQUENCE {
+///       version CMSVersion,
+///       digestAlgorithm DigestAlgorithmIdentifier,
+///       encapContentInfo EncapsulatedContentInfo,
+///       digest Digest }
+/// </code>
+/// </remarks>
 public partial class DigestedData : Asn1Encodable {
 	private DerInteger version;
 
@@ -50,32 +52,31 @@ public partial class DigestedData : Asn1Encodable {
 		this.digest = Asn1OctetString.GetInstance(seq.GetObjectAt(3));
 	}
 
-	/*
-	 * Return a DigestedData object from a tagged object.
-	 *
-	 * @param ato the tagged object holding the object we want.
-	 * @param isExplicit true if the object is meant to be explicitly
-	 *              tagged false otherwise.
-	 * @throws IllegalArgumentException if the object held by the
-	 *          tagged object cannot be converted.
-	 */
+	/// <summary>Return a DigestedData object from a tagged object.</summary>
+	/// <param name="ato">the tagged object holding the object we want.</param>
+	/// <param name="isExplicit">
+	/// true if the object is meant to be explicitly
+	///              tagged false otherwise.
+	/// </param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the object held by the
+	///          tagged object cannot be converted.
+	/// </remarks>
 	public static DigestedData GetInstance(Asn1TaggedObject ato, bool isExplicit) {
 		return GetInstance(Asn1Sequence.GetInstance(ato, isExplicit));
 	}
 
-	/*
-	 * Return a DigestedData object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link DigestedData} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a DigestedData object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="DigestedData"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static DigestedData GetInstance(object obj) {
 		if (obj is DigestedData) {
 			return (DigestedData)obj;

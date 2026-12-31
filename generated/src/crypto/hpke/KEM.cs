@@ -6,33 +6,35 @@ using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Abstract base for HPKE Key Encapsulation Mechanisms per
- * <a href="https://www.rfc-editor.org/rfc/rfc9180.html#section-4">RFC 9180 &sect;4</a>.
- * <p>
- * Concrete subclass {@link DHKEM} implements the five DHKEM variants registered
- * by RFC 9180 (P-256/P-384/P-521/X25519/X448); {@link MLKEM} and {@link XWingKEM}
- * implement the post-quantum ML-KEM (draft-connolly-cfrg-hpke-mlkem) and hybrid
- * X-Wing (draft-connolly-cfrg-xwing-kem) KEMs. Other external implementations
- * can be plugged in by subclassing this class and passing the
- * instance to the {@code HPKE(mode, kemId, kdfId, aeadId, KEM, encSize)}
- * constructor; the framework only requires:
- * <ul>
- *   <li>{@code Encap} / {@code Decap} &mdash; the basic KEM encapsulate /
- *       decapsulate pair returning {@code [enc, sharedSecret]}.</li>
- *   <li>{@code Encap(pkR, kpE)} &mdash; a sender-supplied-ephemeral variant
- *       used by the OHTTP test vectors and any deterministic KAT.</li>
- *   <li>{@code AuthEncap} / {@code AuthDecap} &mdash; the authenticated variant
- *       used by {@code mode_auth} / {@code mode_auth_psk}.</li>
- *   <li>{@code GeneratePrivateKey} / {@code DeriveKeyPair(ikm)} &mdash; fresh
- *       and deterministic key generation respectively.</li>
- *   <li>{@code SerializePublicKey} / {@code DeserializePublicKey} /
- *       {@code SerializePrivateKey} / {@code DeserializePrivateKey} &mdash; the
- *       KEM-specific wire encoding.</li>
- *   <li>{@code getEncryptionSize} &mdash; the byte-length of the {@code enc}
- *       output, used by the facade to allocate space.</li>
- * </ul>
- */
+/// <summary>
+/// Abstract base for HPKE Key Encapsulation Mechanisms per
+/// <see href="https://www.rfc-editor.org/rfc/rfc9180.html#section-4">RFC 9180 &amp;sect;4</see>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Concrete subclass <see cref="Dhkem"/> implements the five DHKEM variants registered
+/// by RFC 9180 (P-256/P-384/P-521/X25519/X448); <see cref="MLKem"/> and <see cref="XWingKem"/>
+/// implement the post-quantum ML-KEM (draft-connolly-cfrg-hpke-mlkem) and hybrid
+/// X-Wing (draft-connolly-cfrg-xwing-kem) KEMs. Other external implementations
+/// can be plugged in by subclassing this class and passing the
+/// instance to the <c>HPKE(mode, kemId, kdfId, aeadId, KEM, encSize)</c>
+/// constructor; the framework only requires:
+/// </para><list type="bullet">
+///   <item><description><c>Encap</c> / <c>Decap</c> — the basic KEM encapsulate /
+///       decapsulate pair returning <c>[enc, sharedSecret]</c>.</description></item>
+///   <item><description><c>Encap(pkR, kpE)</c> — a sender-supplied-ephemeral variant
+///       used by the OHTTP test vectors and any deterministic KAT.</description></item>
+///   <item><description><c>AuthEncap</c> / <c>AuthDecap</c> — the authenticated variant
+///       used by <c>mode_auth</c> / <c>mode_auth_psk</c>.</description></item>
+///   <item><description><c>GeneratePrivateKey</c> / <c>DeriveKeyPair(ikm)</c> — fresh
+///       and deterministic key generation respectively.</description></item>
+///   <item><description><c>SerializePublicKey</c> / <c>DeserializePublicKey</c> /
+///       <c>SerializePrivateKey</c> / <c>DeserializePrivateKey</c> — the
+///       KEM-specific wire encoding.</description></item>
+///   <item><description><c>getEncryptionSize</c> — the byte-length of the <c>enc</c>
+///       output, used by the facade to allocate space.</description></item>
+/// </list>
+/// </remarks>
 public abstract partial class Kem {
 	// Key Generation
 	public abstract AsymmetricCipherKeyPair GeneratePrivateKey();
@@ -69,11 +71,11 @@ public abstract partial class Kem {
 
 	internal abstract int GetEncryptionSize();
 
-	/*
-	 * The single-stage LabeledDerive of draft-ietf-hpke-hpke sec. 4.4 with the SHAKE256 KDF of
-	 * draft-ietf-hpke-pq sec. 5, as used by the DeriveKeyPair functions of the ML-KEM and hybrid KEMs:
-	 * SHAKE256(ikm || "HPKE-v1" || "KEM" || kem_id || len(label) || label || L || context, L).
-	 */
+	/// <summary>
+	/// The single-stage LabeledDerive of draft-ietf-hpke-hpke sec. 4.4 with the SHAKE256 KDF of
+	/// draft-ietf-hpke-pq sec. 5, as used by the DeriveKeyPair functions of the ML-KEM and hybrid KEMs:
+	/// SHAKE256(ikm || "HPKE-v1" || "KEM" || kem_id || len(label) || label || L || context, L).
+	/// </summary>
 	internal static byte[] LabeledDeriveSHAKE256(short kemId, byte[] ikm, string label, byte[] context, int L) {
 		byte[] labelBytes = Strings.ToByteArray(label);
 		ShakeDigest shake = new ShakeDigest(256);

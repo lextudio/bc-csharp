@@ -11,7 +11,7 @@ namespace Org.BouncyCastle.OpenSsl
 {
     /// <summary>PEM generator for PKCS#8 private keys, optionally encrypted with a password-based algorithm.</summary>
     public class Pkcs8Generator
-        : PemObjectGenerator
+        : IPemObjectGenerator
     {
         // TODO[Pkcs8Generator]
         //public static readonly DerObjectIdentifier Aes128Cbc = NistObjectIdentifiers.IdAes128Cbc;
@@ -20,21 +20,21 @@ namespace Org.BouncyCastle.OpenSsl
         //public static readonly DerObjectIdentifier Des3Cbc = PkcsObjectIdentifiers.DesEde3Cbc;
 
         /// <summary>The PKCS#12 password-based encryption scheme using SHA-1 and 128 bit RC4.</summary>
-        public static readonly DerObjectIdentifier PbeWithShaAnd128BitRC4 = PkcsObjectIdentifiers.PbeWithShaAnd128BitRC4;
+        public static readonly DerObjectIdentifier PbeWithShaAnd128BitRC4 = IPkcsObjectIdentifiers.PbeWithShaAnd128BitRC4;
         /// <summary>The PKCS#12 password-based encryption scheme using SHA-1 and 40 bit RC4.</summary>
-        public static readonly DerObjectIdentifier PbeWithShaAnd40BitRC4 = PkcsObjectIdentifiers.PbeWithShaAnd40BitRC4;
+        public static readonly DerObjectIdentifier PbeWithShaAnd40BitRC4 = IPkcsObjectIdentifiers.PbeWithShaAnd40BitRC4;
         /// <summary>
         /// The PKCS#12 password-based encryption scheme using SHA-1 and three-key triple DES in CBC mode.
         /// </summary>
-        public static readonly DerObjectIdentifier PbeWithShaAnd3KeyTripleDesCbc = PkcsObjectIdentifiers.PbeWithShaAnd3KeyTripleDesCbc;
+        public static readonly DerObjectIdentifier PbeWithShaAnd3KeyTripleDesCbc = IPkcsObjectIdentifiers.PbeWithShaAnd3KeyTripleDesCbc;
         /// <summary>
         /// The PKCS#12 password-based encryption scheme using SHA-1 and two-key triple DES in CBC mode.
         /// </summary>
-        public static readonly DerObjectIdentifier PbeWithShaAnd2KeyTripleDesCbc = PkcsObjectIdentifiers.PbeWithShaAnd2KeyTripleDesCbc;
+        public static readonly DerObjectIdentifier PbeWithShaAnd2KeyTripleDesCbc = IPkcsObjectIdentifiers.PbeWithShaAnd2KeyTripleDesCbc;
         /// <summary>The PKCS#12 password-based encryption scheme using SHA-1 and 128 bit RC2 in CBC mode.</summary>
-        public static readonly DerObjectIdentifier PbeWithShaAnd128BitRC2Cbc = PkcsObjectIdentifiers.PbeWithShaAnd128BitRC2Cbc;
+        public static readonly DerObjectIdentifier PbeWithShaAnd128BitRC2Cbc = IPkcsObjectIdentifiers.PbeWithShaAnd128BitRC2Cbc;
         /// <summary>The PKCS#12 password-based encryption scheme using SHA-1 and 40 bit RC2 in CBC mode.</summary>
-        public static readonly DerObjectIdentifier PbewithShaAnd40BitRC2Cbc = PkcsObjectIdentifiers.PbewithShaAnd40BitRC2Cbc;
+        public static readonly DerObjectIdentifier PbewithShaAnd40BitRC2Cbc = IPkcsObjectIdentifiers.PbewithShaAnd40BitRC2Cbc;
 
         // TODO[Pkcs8Generator]
         //public static readonly AlgorithmIdentifier PrfHmacSha1 = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdHmacWithSha1, DerNull.Instance);
@@ -50,22 +50,22 @@ namespace Org.BouncyCastle.OpenSsl
 
         /// <summary>The PKCS#12 PBE algorithm with SHA-1 and 128 bit RC4.</summary>
         [Obsolete("Use 'PbeWithShaAnd128BitRC4' instead")]
-        public static readonly string PbeSha1_RC4_128 = PkcsObjectIdentifiers.PbeWithShaAnd128BitRC4.Id;
+        public static readonly string PbeSha1_RC4_128 = IPkcsObjectIdentifiers.PbeWithShaAnd128BitRC4.Id;
         /// <summary>The PKCS#12 PBE algorithm with SHA-1 and 40 bit RC4.</summary>
         [Obsolete("Use 'PbeWithShaAnd40BitRC4' instead")]
-        public static readonly string PbeSha1_RC4_40 = PkcsObjectIdentifiers.PbeWithShaAnd40BitRC4.Id;
+        public static readonly string PbeSha1_RC4_40 = IPkcsObjectIdentifiers.PbeWithShaAnd40BitRC4.Id;
         /// <summary>The PKCS#12 PBE algorithm with SHA-1 and three-key Triple DES.</summary>
         [Obsolete("Use 'PbeWithShaAnd3KeyTripleDesCbc' instead")]
-        public static readonly string PbeSha1_3DES = PkcsObjectIdentifiers.PbeWithShaAnd3KeyTripleDesCbc.Id;
+        public static readonly string PbeSha1_3DES = IPkcsObjectIdentifiers.PbeWithShaAnd3KeyTripleDesCbc.Id;
         /// <summary>The PKCS#12 PBE algorithm with SHA-1 and two-key Triple DES.</summary>
         [Obsolete("Use 'PbeWithShaAnd2KeyTripleDesCbc' instead")]
-        public static readonly string PbeSha1_2DES = PkcsObjectIdentifiers.PbeWithShaAnd2KeyTripleDesCbc.Id;
+        public static readonly string PbeSha1_2DES = IPkcsObjectIdentifiers.PbeWithShaAnd2KeyTripleDesCbc.Id;
         /// <summary>The PKCS#12 PBE algorithm with SHA-1 and 128 bit RC2.</summary>
         [Obsolete("Use 'PbeWithShaAnd128BitRC2Cbc' instead")]
-        public static readonly string PbeSha1_RC2_128 = PkcsObjectIdentifiers.PbeWithShaAnd128BitRC2Cbc.Id;
+        public static readonly string PbeSha1_RC2_128 = IPkcsObjectIdentifiers.PbeWithShaAnd128BitRC2Cbc.Id;
         /// <summary>The PKCS#12 PBE algorithm with SHA-1 and 40 bit RC2.</summary>
         [Obsolete("Use 'PbewithShaAnd40BitRC2Cbc' instead")]
-        public static readonly string PbeSha1_RC2_40 = PkcsObjectIdentifiers.PbewithShaAnd40BitRC2Cbc.Id;
+        public static readonly string PbeSha1_RC2_40 = IPkcsObjectIdentifiers.PbewithShaAnd40BitRC2Cbc.Id;
 
         private char[] password;
         private string algorithm;

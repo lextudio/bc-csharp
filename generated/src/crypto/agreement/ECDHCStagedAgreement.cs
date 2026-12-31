@@ -20,8 +20,10 @@ public partial class ECDHCStagedAgreement : IStagedAgreement {
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECCDH", this.key));
 	}
 
-	public virtual int GetFieldSize() {
-		return key.Parameters.Curve.FieldElementEncodingLength;
+	public virtual int FieldSize {
+		get {
+			return key.Parameters.Curve.FieldElementEncodingLength;
+		}
 	}
 
 	public virtual AsymmetricKeyParameter CalculateStage(ICipherParameters pubKey) {

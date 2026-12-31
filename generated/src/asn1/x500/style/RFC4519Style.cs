@@ -96,20 +96,16 @@ public partial class Rfc4519Style : AbstractX500NameStyle {
 
 	public static readonly DerObjectIdentifier x500UniqueIdentifier;
 
-	/*
-	 * default look up table translating OID values into their common symbols following
-	 * the convention in RFC 2253 with a few extras
-	 */
+	/// <summary>
+	/// default look up table translating OID values into their common symbols following
+	/// the convention in RFC 2253 with a few extras
+	/// </summary>
 	private static readonly Hashtable<object, object> DefaultSymbols;
 
-	/*
-	 * look up table translating common symbols into their OIDS.
-	 */
+	/// <summary>look up table translating common symbols into their OIDS.</summary>
 	private static readonly Hashtable<object, object> DefaultLookUp;
 
-	/*
-	 * Singleton instance.
-	 */
+	/// <summary>Singleton instance.</summary>
 	public static readonly IX500NameStyle INSTANCE;
 
 	protected readonly Hashtable<object, object> defaultLookUp;
@@ -174,7 +170,7 @@ public partial class Rfc4519Style : AbstractX500NameStyle {
 	public override string ToString(X500Name name) {
 		StringBuilder buf = new StringBuilder();
 		bool first = true;
-		Rdn[] rdns = name.GetRDNs();
+		Rdn[] rdns = name.RDNs;
 		for (int i = rdns.Length - 1; i >= 0; i--) {
 			if (first) {
 				first = false;

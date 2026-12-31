@@ -5,9 +5,9 @@ using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using FixedPointCombMultiplier = Org.BouncyCastle.Math.EC.Multiplier.FixedPointCombMultiplier;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * Parameters holder for private unified static/ephemeral agreement as described in NIST SP 800-56A.
- */
+/// <summary>
+/// Parameters holder for private unified static/ephemeral agreement as described in NIST SP 800-56A.
+/// </summary>
 public partial class EcdhuPrivateParameters : ICipherParameters {
 	private ECPrivateKeyParameters staticPrivateKey;
 

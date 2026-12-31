@@ -31,7 +31,7 @@ namespace Org.BouncyCastle.Crypto.Digests
 
         public int GetDigestSize() => m_outputSize;
 
-        public int GetByteLength() => m_xof.GetByteLength();
+        public int ByteLength => m_xof.ByteLength;
 
         public void Update(byte input) => m_xof.Update(input);
 

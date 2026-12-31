@@ -9,9 +9,7 @@ using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * @deprecated use ValidationParams
- */
+/// <remarks>Deprecated. use ValidationParams</remarks>
 public partial class DHValidationParms : Asn1Encodable {
 	private DerBitString seed;
 

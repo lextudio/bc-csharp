@@ -5,9 +5,7 @@ using IAeadAlgorithmTags = Org.BouncyCastle.Bcpg.IAeadAlgorithmTags;
 using ISymmetricKeyAlgorithmTags = Org.BouncyCastle.Bcpg.ISymmetricKeyAlgorithmTags;
 using PreferredAeadCiphersuites = Org.BouncyCastle.Bcpg.Sig.PreferredAeadCiphersuites;
 
-/*
- * Encryption mode (SEIPDv1 / SEIPDv2 / OED) and algorithms.
- */
+/// <summary>Encryption mode (SEIPDv1 / SEIPDv2 / OED) and algorithms.</summary>
 public partial class MessageEncryptionMechanism {
 	private readonly EncryptedDataPacketType mode;
 
@@ -15,98 +13,91 @@ public partial class MessageEncryptionMechanism {
 
 	private readonly int aeadAlgorithm;
 
-	/*
-	 * Create a {@link MessageEncryptionMechanism} tuple.
-	 *
-	 * @param mode                  encryption mode (packet type)
-	 * @param symmetricKeyAlgorithm symmetric key algorithm for message encryption
-	 * @param aeadAlgorithm         aead algorithm for message encryption
-	 */
+	/// <summary>Create a <see cref="MessageEncryptionMechanism"/> tuple.</summary>
+	/// <param name="mode">encryption mode (packet type)</param>
+	/// <param name="symmetricKeyAlgorithm">symmetric key algorithm for message encryption</param>
+	/// <param name="aeadAlgorithm">aead algorithm for message encryption</param>
 	private MessageEncryptionMechanism(EncryptedDataPacketType mode, int symmetricKeyAlgorithm, int aeadAlgorithm) {
 		this.mode = mode;
 		this.symmetricKeyAlgorithm = symmetricKeyAlgorithm;
 		this.aeadAlgorithm = aeadAlgorithm;
 	}
 
-	/*
-	 * Return the encryption mode (packet type) the message will use, or null where it will not be
-	 * encrypted at all - see {@link #unencrypted()}, which a sign-only message uses. Test with
-	 * {@link #isEncrypted()} before switching on the result.
-	 *
-	 * @return encryption mode, null if unencrypted
-	 */
-	public virtual EncryptedDataPacketType GetMode() {
-		return mode;
+	/// <summary>
+	/// Return the encryption mode (packet type) the message will use, or null where it will not be
+	/// encrypted at all - see <see cref="MessageEncryptionMechanism.Unencrypted"/>, which a sign-only message uses. Test with
+	/// <see cref="MessageEncryptionMechanism.IsEncrypted"/> before switching on the result.
+	/// </summary>
+	/// <value>encryption mode, null if unencrypted</value>
+	public virtual EncryptedDataPacketType Mode {
+		get {
+			return mode;
+		}
 	}
 
-	public virtual int GetSymmetricKeyAlgorithm() {
-		return symmetricKeyAlgorithm;
+	public virtual int SymmetricKeyAlgorithm {
+		get {
+			return symmetricKeyAlgorithm;
+		}
 	}
 
-	public virtual int GetAeadAlgorithm() {
-		return aeadAlgorithm;
+	public virtual int AeadAlgorithm {
+		get {
+			return aeadAlgorithm;
+		}
 	}
 
-	/*
-	 * The data will not be encrypted.
-	 * Useful for sign-only operations.
-	 *
-	 * @return unencrypted encryption setup
-	 */
+	/// <summary>
+	/// The data will not be encrypted.
+	/// Useful for sign-only operations.
+	/// </summary>
+	/// <returns>unencrypted encryption setup</returns>
 	public static MessageEncryptionMechanism Unencrypted() {
 		int none = 0;
-		return new MessageEncryptionMechanism(null, ISymmetricKeyAlgorithmTags.NULL, none);
+		return new MessageEncryptionMechanism(null, ISymmetricKeyAlgorithmTags.Null, none);
 	}
 
 	public static MessageEncryptionMechanism LegacyEncryptedNonIntegrityProtected(int symmetricKeyAlgorithm) {
 		int none = 0;
-		return new MessageEncryptionMechanism(EncryptedDataPacketType.SED, symmetricKeyAlgorithm, none);
+		return new MessageEncryptionMechanism(EncryptedDataPacketType.Sed, symmetricKeyAlgorithm, none);
 	}
 
-	/*
-	 * The data will be encrypted and integrity protected using a SEIPDv1 packet.
-	 *
-	 * @param symmetricKeyAlgorithm symmetric cipher algorithm for message encryption
-	 * @return sym. enc. integrity protected encryption setup
-	 */
+	/// <summary>The data will be encrypted and integrity protected using a SEIPDv1 packet.</summary>
+	/// <param name="symmetricKeyAlgorithm">symmetric cipher algorithm for message encryption</param>
+	/// <returns>sym. enc. integrity protected encryption setup</returns>
 	public static MessageEncryptionMechanism IntegrityProtected(int symmetricKeyAlgorithm) {
 		int none = 0;
 		return new MessageEncryptionMechanism(EncryptedDataPacketType.SEIPDv1, symmetricKeyAlgorithm, none);
 	}
 
-	/*
-	 * The data will be OCB-encrypted as specified by the non-standard LibrePGP document.
-	 *
-	 * @param symmetricKeyAlgorithm symmetric key algorithm which will be combined with OCB to form
-	 *                              an OCB-encrypted data packet
-	 * @return LibrePGP OCB encryption setup
-	 */
+	/// <summary>The data will be OCB-encrypted as specified by the non-standard LibrePGP document.</summary>
+	/// <param name="symmetricKeyAlgorithm">
+	/// symmetric key algorithm which will be combined with OCB to form
+	///                              an OCB-encrypted data packet
+	/// </param>
+	/// <returns>LibrePGP OCB encryption setup</returns>
 	public static MessageEncryptionMechanism LibrePgp(int symmetricKeyAlgorithm) {
-		return new MessageEncryptionMechanism(EncryptedDataPacketType.LIBREPGP_OED, symmetricKeyAlgorithm, IAeadAlgorithmTags.OCB);
+		return new MessageEncryptionMechanism(EncryptedDataPacketType.LibrepgpOed, symmetricKeyAlgorithm, IAeadAlgorithmTags.Ocb);
 	}
 
-	/*
-	 * The data will be AEAD-encrypted using the method described in RFC9580.
-	 *
-	 * @param symmetricKeyAlgorithm symmetric cipher algorithm
-	 * @param aeadAlgorithm         AEAD algorithm
-	 * @return AEAD encryption setup
-	 */
+	/// <summary>The data will be AEAD-encrypted using the method described in RFC9580.</summary>
+	/// <param name="symmetricKeyAlgorithm">symmetric cipher algorithm</param>
+	/// <param name="aeadAlgorithm">AEAD algorithm</param>
+	/// <returns>AEAD encryption setup</returns>
 	public static MessageEncryptionMechanism Aead(int symmetricKeyAlgorithm, int aeadAlgorithm) {
 		return new MessageEncryptionMechanism(EncryptedDataPacketType.SEIPDv2, symmetricKeyAlgorithm, aeadAlgorithm);
 	}
 
 	public static MessageEncryptionMechanism Aead(PreferredAeadCiphersuites.Combination combination) {
-		return Aead(combination.GetSymmetricAlgorithm(), combination.GetAeadAlgorithm());
+		return Aead(combination.SymmetricAlgorithm, combination.AeadAlgorithm);
 	}
 
-	/*
-	 * Return true, if the message will be encrypted.
-	 *
-	 * @return is encrypted
-	 */
-	public virtual bool IsEncrypted() {
-		return symmetricKeyAlgorithm != ISymmetricKeyAlgorithmTags.NULL;
+	/// <summary>Return true, if the message will be encrypted.</summary>
+	/// <value>is encrypted</value>
+	public virtual bool IsEncrypted {
+		get {
+			return symmetricKeyAlgorithm != ISymmetricKeyAlgorithmTags.Null;
+		}
 	}
 
 	public override int GetHashCode() {
@@ -125,7 +116,7 @@ public partial class MessageEncryptionMechanism {
 			return false;
 		}
 		MessageEncryptionMechanism m = (MessageEncryptionMechanism)obj;
-		return GetMode() == m.GetMode() && GetSymmetricKeyAlgorithm() == m.GetSymmetricKeyAlgorithm() && GetAeadAlgorithm() == m.GetAeadAlgorithm();
+		return Mode == m.Mode && SymmetricKeyAlgorithm == m.SymmetricKeyAlgorithm && AeadAlgorithm == m.AeadAlgorithm;
 	}
 
 	public override string ToString() {
@@ -133,7 +124,7 @@ public partial class MessageEncryptionMechanism {
 			return "unencrypted";
 		}
 		string @out = mode.Name() + "[cipher: " + symmetricKeyAlgorithm;
-		if (mode == EncryptedDataPacketType.SEIPDv2 || mode == EncryptedDataPacketType.LIBREPGP_OED) {
+		if (mode == EncryptedDataPacketType.SEIPDv2 || mode == EncryptedDataPacketType.LibrepgpOed) {
 			@out += " aead: " + aeadAlgorithm;
 		}
 		return @out + "]";

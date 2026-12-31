@@ -10,14 +10,13 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- *    Expires 13 May 2022
- *    SABERPublicKey := SEQUENCE {
- *        seed_A      OCTET STRING,        -- 32-byte seed
- *        b           OCTET STRING         -- short integer polynomial b
- *    }
- *
- */
+/// <summary>
+/// Expires 13 May 2022
+///    SABERPublicKey := SEQUENCE {
+///        seed_A      OCTET STRING,        -- 32-byte seed
+///        b           OCTET STRING         -- short integer polynomial b
+///    }
+/// </summary>
 public partial class SaberPublicKey : Asn1Encodable {
 	private byte[] seed_A;
 
@@ -33,12 +32,16 @@ public partial class SaberPublicKey : Asn1Encodable {
 		b = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
 	}
 
-	public virtual byte[] GetSeed_A() {
-		return seed_A;
+	public virtual byte[] Seed_A {
+		get {
+			return seed_A;
+		}
 	}
 
-	public virtual byte[] GetB() {
-		return b;
+	public virtual byte[] B {
+		get {
+			return b;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

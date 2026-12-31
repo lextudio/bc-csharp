@@ -3,7 +3,7 @@ using System.IO;
 
 namespace Org.BouncyCastle.Tls.Crypto
 {
-    partial interface TlsSecret
+    partial interface ITlsSecret
     {
 
         /// <summary>Gets the length.</summary>

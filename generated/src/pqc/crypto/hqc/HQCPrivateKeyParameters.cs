@@ -3,21 +3,19 @@ namespace Org.BouncyCastle.Pqc.Crypto.Hqc;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * An HQC decapsulation key. Its encoding is dkKEM = seedKEM, the 32-byte seed from which the HQC
- * specification of 2026-10-12 derives the whole key pair (Section 3.7, Table 9); the expanded form
- * decapsulation works on - ekPKE, seedPKE.dk and sigma - is derived from it on first use and kept,
- * the caching the specification allows to offset the cost of re-deriving it on every decapsulation.
- */
+/// <summary>
+/// An HQC decapsulation key. Its encoding is dkKEM = seedKEM, the 32-byte seed from which the HQC
+/// specification of 2026-10-12 derives the whole key pair (Section 3.7, Table 9); the expanded form
+/// decapsulation works on - ekPKE, seedPKE.dk and sigma - is derived from it on first use and kept,
+/// the caching the specification allows to offset the cost of re-deriving it on every decapsulation.
+/// </summary>
 public partial class HqcPrivateKeyParameters : HqcKeyParameters {
 	private readonly byte[] seed;
 
 	private byte[] expanded;
 
-	/*
-	 * @param params the parameter set.
-	 * @param sk     the 32-byte seedKEM.
-	 */
+	/// <param name="params">the parameter set.</param>
+	/// <param name="sk">the 32-byte seedKEM.</param>
 	public HqcPrivateKeyParameters(HqcParameters @params, byte[] sk) : base(true, @params) {
 		if (sk == null) {
 			throw new System.ArgumentNullException(nameof(sk));
@@ -32,36 +30,29 @@ public partial class HqcPrivateKeyParameters : HqcKeyParameters {
 		this.expanded = Arrays.Clone(expanded);
 	}
 
-	/*
-	 * Return the encapsulation key this decapsulation key pairs with, derived from the seed.
-	 *
-	 * @return the matching public key parameters.
-	 */
+	/// <summary>Return the encapsulation key this decapsulation key pairs with, derived from the seed.</summary>
+	/// <returns>the matching public key parameters.</returns>
 	public virtual HqcPublicKeyParameters GetPublicKeyParameters() {
 		byte[] expanded = GetExpandedKey();
 		return new HqcPublicKeyParameters(Parameters, Arrays.CopyOfRange(expanded, 0, Parameters.PublicKeyBytes));
 	}
 
-	/*
-	 * @return a copy of the 32-byte seedKEM.
-	 */
+	/// <returns>a copy of the 32-byte seedKEM.</returns>
 	public virtual byte[] PrivateKey {
 		get {
 			return Arrays.Clone(this.seed);
 		}
 	}
 
-	/*
-	 * @return the key's encoding, the 32-byte seedKEM.
-	 */
+	/// <returns>the key's encoding, the 32-byte seedKEM.</returns>
 	public virtual byte[] GetEncoded() {
 		return Arrays.Clone(this.seed);
 	}
 
-	/*
-	 * The expanded key ekPKE || seedPKE.dk || sigma, derived on first call and cached. Callers
-	 * read it in place and must not modify it.
-	 */
+	/// <summary>
+	/// The expanded key ekPKE || seedPKE.dk || sigma, derived on first call and cached. Callers
+	/// read it in place and must not modify it.
+	/// </summary>
 	internal virtual byte[] GetExpandedKey() {
 		lock (this) {
 			if (expanded == null) {

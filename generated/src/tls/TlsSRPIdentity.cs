@@ -2,11 +2,9 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Processor interface for an SRP identity.
- */
-public partial interface TlsSrpIdentity {
-	byte[] GetSrpIdentity();
+/// <summary>Processor interface for an SRP identity.</summary>
+public partial interface ITlsSrpIdentity {
+	byte[] SrpIdentity { get; }
 
-	byte[] GetSrpPassword();
+	byte[] SrpPassword { get; }
 }

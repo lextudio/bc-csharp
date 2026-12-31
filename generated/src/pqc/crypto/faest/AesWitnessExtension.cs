@@ -2,60 +2,62 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * FAEST v2.0 "extend witness": pack the AES intermediate state into the
- * proof-input byte vector the VOLE-AES prover commits to.
- * <p>
- * The packed witness has the following layout (matching the spec / the
- * reference implementation):
- * <ul>
- *   <li><b>Key-schedule prefix</b> ({@code Lke} bits, faest-ref aes.c:472):
- *       <ul>
- *         <li>FAEST mode: the first {@code nk} columns (the key itself) plus
- *             {@code S_ke / 4} columns selected from the schedule at stride
- *             4 (for &lambda; &isin; {128, 256}) or 6 (&lambda; = 192).</li>
- *         <li>FAEST-EM mode: the OWF secret key verbatim
- *             ({@code λ / 8} bytes).</li>
- *       </ul>
- *   </li>
- *   <li><b>Per-block AES trace</b> ({@code beta} blocks):
- *       <ul>
- *         <li>For each middle round {@code r} (1 &le; r &lt; numRounds):
- *             <ul>
- *               <li>If {@code r} is <em>odd</em>: emit
- *                   {@link FaestAES#invnorm} nibbles of consecutive byte
- *                   pairs of the pre-SubBytes state ({@code blockWords * 2}
- *                   bytes).</li>
- *               <li>Then apply SubBytes &amp; ShiftRows.</li>
- *               <li>If {@code r} is <em>even</em>: emit the raw state
- *                   ({@code blockWords * 4} bytes).</li>
- *               <li>Then apply MixColumns &amp; AddRoundKey.</li>
- *             </ul>
- *         </li>
- *         <li>The final round is not stored.</li>
- *       </ul>
- *   </li>
- * </ul>
- * Total output length is {@code params.getEll() / 8} bytes (the prover's
- * witness {@code w}).
- * <p>
- * In FAEST-EM mode {@code key} and {@code in} are swapped at the start:
- * the OWF is {@code AES(input).encrypt(key) XOR key}, so the AES round
- * function is keyed by {@code input}.
- * <p>
- * Source of truth: {@code aes_extend_witness}, aes.c:411.
- */
+/// <summary>
+/// FAEST v2.0 "extend witness": pack the AES intermediate state into the
+/// proof-input byte vector the VOLE-AES prover commits to.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The packed witness has the following layout (matching the spec / the
+/// reference implementation):
+/// </para><list type="bullet">
+///   <item><description>Key-schedule prefix (<c>Lke</c> bits, faest-ref aes.c:472):
+///       <list type="bullet">
+///         <item><description>FAEST mode: the first <c>nk</c> columns (the key itself) plus
+///             <c>S_ke / 4</c> columns selected from the schedule at stride
+///             4 (for &amp;lambda; &amp;isin; {128, 256}) or 6 (&amp;lambda; = 192).</description></item>
+///         <item><description>FAEST-EM mode: the OWF secret key verbatim
+///             (<c>λ / 8</c> bytes).</description></item>
+///       </list>
+///   </description></item>
+///   <item><description>Per-block AES trace (<c>beta</c> blocks):
+///       <list type="bullet">
+///         <item><description>For each middle round <c>r</c> (1 &amp;le; r &lt; numRounds):
+///             <list type="bullet">
+///               <item><description>If <c>r</c> is odd: emit
+///                   <c>FaestAES.invnorm</c> nibbles of consecutive byte
+///                   pairs of the pre-SubBytes state (<c>blockWords * 2</c>
+///                   bytes).</description></item>
+///               <item><description>Then apply SubBytes &amp; ShiftRows.</description></item>
+///               <item><description>If <c>r</c> is even: emit the raw state
+///                   (<c>blockWords * 4</c> bytes).</description></item>
+///               <item><description>Then apply MixColumns &amp; AddRoundKey.</description></item>
+///             </list>
+///         </description></item>
+///         <item><description>The final round is not stored.</description></item>
+///       </list>
+///   </description></item>
+/// </list>
+/// Total output length is <c>params.getEll() / 8</c> bytes (the prover's
+/// witness <c>w</c>).
+/// <para>
+/// In FAEST-EM mode <c>key</c> and <c>in</c> are swapped at the start:
+/// the OWF is <c>AES(input).encrypt(key) XOR key</c>, so the AES round
+/// function is keyed by <c>input</c>.
+/// </para><para>
+/// Source of truth: <c>aes_extend_witness</c>, aes.c:411.</para>
+/// </remarks>
 internal sealed partial class AesWitnessExtension {
 	private AesWitnessExtension() {
 	}
 
-	/*
-	 * Produce the packed witness for the given {@code (key, in)} pair under
-	 * the supplied parameter set. Output length is {@code params.getEll() / 8}.
-	 */
+	/// <summary>
+	/// Produce the packed witness for the given <c>(key, in)</c> pair under
+	/// the supplied parameter set. Output length is <c>params.getEll() / 8</c>.
+	/// </summary>
 	internal static byte[] ExtendWitness(byte[] key, byte[] @in, FaestParameters @params) {
-		int lambda = @params.GetLambda();
-		int ell = @params.GetEll();
+		int lambda = @params.Lambda;
+		int ell = @params.Ell;
 		int Ske = @params.GetSke();
 		int numRounds = @params.GetR();
 		int nk = lambda / 32;
@@ -75,7 +77,7 @@ internal sealed partial class AesWitnessExtension {
 		// by what the caller passed as `in`, and `key` becomes the plaintext.
 		byte[] aesKey;
 		byte[] aesIn;
-		if (@params.IsEm()) {
+		if (@params.IsEm) {
 			aesKey = @in;
 			aesIn = key;
 		}
@@ -90,7 +92,7 @@ internal sealed partial class AesWitnessExtension {
 		byte[] w = new byte[(ell + 7) >>> 3];
 		int wOff = 0;
 		// Key-schedule prefix.
-		if (!@params.IsEm()) {
+		if (!@params.IsEm) {
 			// First nk columns = the original key bytes (already at the start of roundKeys).
 			for (int i = 0; i < nk; ++i) {
 				JavaSystem.Arraycopy(roundKeys, i * 4, w, wOff, 4);
@@ -128,11 +130,11 @@ internal sealed partial class AesWitnessExtension {
 		return w;
 	}
 
-	/*
-	 * Run one AES encryption block-by-block, interleaving witness writes per
-	 * the spec: invnorm-nibble pairs on odd rounds (before SubBytes), raw
-	 * state on even rounds (after SubBytes+ShiftRows). Returns bytes written.
-	 */
+	/// <summary>
+	/// Run one AES encryption block-by-block, interleaving witness writes per
+	/// the spec: invnorm-nibble pairs on odd rounds (before SubBytes), raw
+	/// state on even rounds (after SubBytes+ShiftRows). Returns bytes written.
+	/// </summary>
 	private static int EmitBlockTrace(byte[] w, int wOff, byte[] @in, int inOff, byte[] roundKeys, int blockWords, int numRounds) {
 		int start = wOff;
 		byte[] state = new byte[blockWords * 4];

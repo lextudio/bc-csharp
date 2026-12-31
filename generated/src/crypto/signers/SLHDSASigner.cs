@@ -14,16 +14,14 @@ using SlhDsaParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaParameters;
 using SlhDsaPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaPrivateKeyParameters;
 using SlhDsaPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaPublicKeyParameters;
 
-/*
- * SLH-DSA signer.
- * <p>
- * This version is based on the 3rd submission with deference to the updated reference
- * implementation on github as at November 9th 2021. This version includes the changes
- * for the countermeasure for the long-message second preimage attack - see
- * "https://github.com/sphincs/sphincsplus/commit/61cd2695c6f984b4f4d6ed675378ed9a486cbede"
- * for further details.
- * </p>
- */
+/// <summary>SLH-DSA signer.</summary>
+/// <remarks>
+/// This version is based on the 3rd submission with deference to the updated reference
+/// implementation on github as at November 9th 2021. This version includes the changes
+/// for the countermeasure for the long-message second preimage attack - see
+/// "https://github.com/sphincs/sphincsplus/commit/61cd2695c6f984b4f4d6ed675378ed9a486cbede"
+/// for further details.
+/// </remarks>
 public partial class SlhDsaSigner : IMessageSigner, ISigner {
 	private readonly SlhDsaParameters expected;
 
@@ -55,7 +53,9 @@ public partial class SlhDsaSigner : IMessageSigner, ISigner {
 		buffer.Reset();
 	}
 
-	/* A signer for one parameter set: signs with a fresh random value, or, deterministic, without one. */
+	/// <summary>
+	/// A signer for one parameter set: signs with a fresh random value, or, deterministic, without one.
+	/// </summary>
 	public SlhDsaSigner(SlhDsaParameters parameters, bool deterministic) {
 		if (parameters == null) {
 			throw new System.ArgumentNullException(null, "parameters cannot be null");
@@ -67,9 +67,7 @@ public partial class SlhDsaSigner : IMessageSigner, ISigner {
 		this.deterministic = deterministic;
 	}
 
-	/*
-	 * Base constructor.
-	 */
+	/// <summary>Base constructor.</summary>
 	public SlhDsaSigner() {
 		this.expected = null;
 		this.deterministic = true;
@@ -130,12 +128,12 @@ public partial class SlhDsaSigner : IMessageSigner, ISigner {
 				privKey = (SlhDsaPrivateKeyParameters)param;
 				random = null;
 			}
-			pkSeed = privKey.GetPublicSeed();
-			pkRoot = privKey.GetRoot();
+			pkSeed = privKey.PublicSeed;
+			pkRoot = privKey.Root;
 			parameters = privKey.Parameters;
 			random = Choose(parameters, random);
 			// generate randomizer
-			optRand = new byte[parameters.GetN()];
+			optRand = new byte[parameters.N];
 		}
 		else {
 			pubKey = (SlhDsaPublicKeyParameters)param;
@@ -149,7 +147,7 @@ public partial class SlhDsaSigner : IMessageSigner, ISigner {
 		if (parameters.IsPreHash) {
 			throw new System.ArgumentException("\"pure\" slh-dsa must use non pre-hash parameters");
 		}
-		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("SLH-DSA", parameters.GetClassicalSecurityStrength(), forSigning ? (ICipherParameters)privKey : (ICipherParameters)pubKey, forSigning));
+		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("SLH-DSA", parameters.ClassicalSecurityStrength, forSigning ? (ICipherParameters)privKey : (ICipherParameters)pubKey, forSigning));
 	}
 
 	public virtual byte[] GenerateSignature(byte[] message) {
@@ -160,7 +158,7 @@ public partial class SlhDsaSigner : IMessageSigner, ISigner {
 			random.NextBytes(optRand);
 		}
 		else {
-			JavaSystem.Arraycopy(privKey.GetPublicSeed(), 0, optRand, 0, optRand.Length);
+			JavaSystem.Arraycopy(privKey.PublicSeed, 0, optRand, 0, optRand.Length);
 		}
 		byte[] sig = ImplGenerateSignature(msgPrefix, message, optRand);
 		Arrays.Clear(optRand);
@@ -185,7 +183,7 @@ public partial class SlhDsaSigner : IMessageSigner, ISigner {
 
 	private byte[] ImplGenerateSignature(byte[] prefix, byte[] message, byte[] optRand) {
 		byte[] skSeed = privKey.GetSeed();
-		byte[] skPrf = privKey.GetPrf();
+		byte[] skPrf = privKey.Prf;
 		try {
 			return SlhDsaEngine.InternalGenerateSignature(privKey.Parameters, skSeed, skPrf, pkSeed, pkRoot, prefix, message, optRand);
 		}

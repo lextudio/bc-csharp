@@ -35,39 +35,39 @@ namespace Org.BouncyCastle.Security
         static PrivateKeyFactory()
         {
             // TODO See RSAUtil.isRsaOid in Java build
-            Converters.Add(PkcsObjectIdentifiers.RsaEncryption, RsaConverter);
-            Converters.Add(X509ObjectIdentifiers.IdEARsa, RsaConverter);
-            Converters.Add(PkcsObjectIdentifiers.IdRsassaPss, RsaConverter);
-            Converters.Add(PkcsObjectIdentifiers.IdRsaesOaep, RsaConverter);
+            Converters.Add(IPkcsObjectIdentifiers.RsaEncryption, RsaConverter);
+            Converters.Add(IX509ObjectIdentifiers.IdEARsa, RsaConverter);
+            Converters.Add(IPkcsObjectIdentifiers.IdRsassaPss, RsaConverter);
+            Converters.Add(IPkcsObjectIdentifiers.IdRsaesOaep, RsaConverter);
 
             // TODO? X9ObjectIdentifiers.DHPublicNumber
-            Converters.Add(PkcsObjectIdentifiers.DhKeyAgreement, PkcsDHConverter);
+            Converters.Add(IPkcsObjectIdentifiers.DhKeyAgreement, PkcsDHConverter);
 
-            Converters.Add(OiwObjectIdentifiers.ElGamalAlgorithm, ElGamalConverter);
+            Converters.Add(IOiwObjectIdentifiers.ElGamalAlgorithm, ElGamalConverter);
 
-            Converters.Add(X9ObjectIdentifiers.IdDsa, DsaConverter);
+            Converters.Add(IX9ObjectIdentifiers.IdDsa, DsaConverter);
             // TODO? OiwObjectIdentifiers.DsaWithSha1 (only because PublicKeyFactory has it)
 
             /*
              * TODO id-ecDH (SecObjectIdentifiers.ecdh) and/or id-ecMQV (SecObjectIdentifiers.ecmqv) could be supported
              * if we could properly restrict usage of the resulting key.
              */
-            Converters.Add(X9ObjectIdentifiers.IdECPublicKey, ECConverter);
+            Converters.Add(IX9ObjectIdentifiers.IdECPublicKey, ECConverter);
 
-            Converters.Add(CryptoProObjectIdentifiers.GostR3410x2001, ECGost3410Converter);
-            Converters.Add(RosstandartObjectIdentifiers.id_tc26_gost_3410_12_256, ECGost3410Converter);
-            Converters.Add(RosstandartObjectIdentifiers.id_tc26_gost_3410_12_512, ECGost3410Converter);
-            Converters.Add(RosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_256, ECGost3410Converter);
-            Converters.Add(RosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_512, ECGost3410Converter);
+            Converters.Add(ICryptoProObjectIdentifiers.GostR3410x2001, ECGost3410Converter);
+            Converters.Add(IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256, ECGost3410Converter);
+            Converters.Add(IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_512, ECGost3410Converter);
+            Converters.Add(IRosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_256, ECGost3410Converter);
+            Converters.Add(IRosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_512, ECGost3410Converter);
 
-            Converters.Add(CryptoProObjectIdentifiers.GostR3410x94, Gost3410Converter);
+            Converters.Add(ICryptoProObjectIdentifiers.GostR3410x94, Gost3410Converter);
 
-            Converters.Add(EdECObjectIdentifiers.id_X25519, X25519Converter);
+            Converters.Add(IEdECObjectIdentifiers.id_X25519, X25519Converter);
             Converters.Add(CryptlibObjectIdentifiers.curvey25519, X25519Converter);
-            Converters.Add(EdECObjectIdentifiers.id_X448, X448Converter);
-            Converters.Add(EdECObjectIdentifiers.id_Ed25519, Ed25519Converter);
-            Converters.Add(GnuObjectIdentifiers.Ed25519, Ed25519Converter);
-            Converters.Add(EdECObjectIdentifiers.id_Ed448, Ed448Converter);
+            Converters.Add(IEdECObjectIdentifiers.id_X448, X448Converter);
+            Converters.Add(IEdECObjectIdentifiers.id_Ed25519, Ed25519Converter);
+            Converters.Add(IGnuObjectIdentifiers.Ed25519, Ed25519Converter);
+            Converters.Add(IEdECObjectIdentifiers.id_Ed448, Ed448Converter);
 
             foreach (var entry in MLDsaParameters.ByOid)
             {
@@ -90,8 +90,8 @@ namespace Org.BouncyCastle.Security
                 Converters.Add(entry.Key, keyInfo => SlhDsaConverter(keyInfo, parameters));
             }
 
-            Converters.Add(UAObjectIdentifiers.dstu4145be, keyInfo => Dstu4145Converter(keyInfo, bigEndian: true));
-            Converters.Add(UAObjectIdentifiers.dstu4145le, keyInfo => Dstu4145Converter(keyInfo, bigEndian: false));
+            Converters.Add(IUAObjectIdentifiers.dstu4145be, keyInfo => Dstu4145Converter(keyInfo, bigEndian: true));
+            Converters.Add(IUAObjectIdentifiers.dstu4145le, keyInfo => Dstu4145Converter(keyInfo, bigEndian: false));
         }
 
         /// <summary>Create a private key from an encoded PrivateKeyInfo.</summary>
@@ -274,7 +274,7 @@ namespace Org.BouncyCastle.Security
             try
             {
                 var privateKey = keyInfo.PrivateKey;
-                int length = privateKey.GetOctetsLength();
+                int length = privateKey.OctetsLength;
 
                 // TODO[api] Eventually remove legacy support for raw octets
                 {
@@ -351,7 +351,7 @@ namespace Org.BouncyCastle.Security
             try
             {
                 var privateKey = keyInfo.PrivateKey;
-                int length = privateKey.GetOctetsLength();
+                int length = privateKey.OctetsLength;
 
                 // TODO[api] Eventually remove legacy support for raw octets
                 {
@@ -414,7 +414,7 @@ namespace Org.BouncyCastle.Security
                 int privateKeyLength = parameters.ParameterSet.PrivateKeyLength;
 
                 var privateKey = keyInfo.PrivateKey;
-                int octetsLength = privateKey.GetOctetsLength();
+                int octetsLength = privateKey.OctetsLength;
 
                 if (octetsLength == privateKeyLength)
                 {

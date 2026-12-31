@@ -1,23 +1,23 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
-using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
+using ITlsHash = Org.BouncyCastle.Tls.Crypto.ITlsHash;
 using TlsHashOutputStream = Org.BouncyCastle.Tls.Crypto.TlsHashOutputStream;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
 public partial class OfferedPsks {
 	internal partial class BindersConfig {
-		internal readonly TlsPsk[] m_psks;
+		internal readonly ITlsPsk[] m_psks;
 
 		internal readonly short[] m_pskKeyExchangeModes;
 
-		internal readonly TlsSecret[] m_earlySecrets;
+		internal readonly ITlsSecret[] m_earlySecrets;
 
 		internal readonly int m_bindersSize;
 
-		internal BindersConfig(TlsPsk[] psks, short[] pskKeyExchangeModes, TlsSecret[] earlySecrets, int bindersSize) {
+		internal BindersConfig(ITlsPsk[] psks, short[] pskKeyExchangeModes, ITlsSecret[] earlySecrets, int bindersSize) {
 			this.m_psks = psks;
 			this.m_pskKeyExchangeModes = pskKeyExchangeModes;
 			this.m_earlySecrets = earlySecrets;
@@ -28,13 +28,13 @@ public partial class OfferedPsks {
 	internal partial class SelectedConfig {
 		internal readonly int m_index;
 
-		internal readonly TlsPsk m_psk;
+		internal readonly ITlsPsk m_psk;
 
 		internal readonly short[] m_pskKeyExchangeModes;
 
-		internal readonly TlsSecret m_earlySecret;
+		internal readonly ITlsSecret m_earlySecret;
 
-		internal SelectedConfig(int index, TlsPsk psk, short[] pskKeyExchangeModes, TlsSecret earlySecret) {
+		internal SelectedConfig(int index, ITlsPsk psk, short[] pskKeyExchangeModes, ITlsSecret earlySecret) {
 			this.m_index = index;
 			this.m_psk = psk;
 			this.m_pskKeyExchangeModes = pskKeyExchangeModes;
@@ -101,7 +101,7 @@ public partial class OfferedPsks {
 			int lengthOfIdentitiesList = 0;
 			for (int i = 0; i < identities.Size(); ++i) {
 				PskIdentity identity = (PskIdentity)identities.ElementAt(i);
-				lengthOfIdentitiesList += identity.GetEncodedLength();
+				lengthOfIdentitiesList += identity.EncodedLength;
 			}
 			TlsUtilities.CheckUint16(lengthOfIdentitiesList);
 			TlsUtilities.WriteUint16(lengthOfIdentitiesList, output_);
@@ -126,25 +126,25 @@ public partial class OfferedPsks {
 		}
 	}
 
-	/*
-	 * @param isDTLS whether the binders are for a DTLS 1.3 ClientHello, which selects the "dtls13" HKDF label prefix
-	 *               (RFC 9147 5.9) rather than TLS 1.3's "tls13 ".
-	 */
-	internal static void EncodeBinders(OutputStream output, TlsCrypto crypto, TlsHandshakeHash handshakeHash, OfferedPsks.BindersConfig bindersConfig, bool isDTLS) {
-		TlsPsk[] psks = bindersConfig.m_psks;
-		TlsSecret[] earlySecrets = bindersConfig.m_earlySecrets;
+	/// <param name="isDTLS">
+	/// whether the binders are for a DTLS 1.3 ClientHello, which selects the "dtls13" HKDF label prefix
+	///               (RFC 9147 5.9) rather than TLS 1.3's "tls13 ".
+	/// </param>
+	internal static void EncodeBinders(OutputStream output, ITlsCrypto crypto, ITlsHandshakeHash handshakeHash, OfferedPsks.BindersConfig bindersConfig, bool isDTLS) {
+		ITlsPsk[] psks = bindersConfig.m_psks;
+		ITlsSecret[] earlySecrets = bindersConfig.m_earlySecrets;
 		int expectedLengthOfBindersList = bindersConfig.m_bindersSize - 2;
 		TlsUtilities.CheckUint16(expectedLengthOfBindersList);
 		TlsUtilities.WriteUint16(expectedLengthOfBindersList, output);
 		int lengthOfBindersList = 0;
 		for (int i = 0; i < psks.Length; ++i) {
-			TlsPsk psk = psks[i];
-			TlsSecret earlySecret = earlySecrets[i];
+			ITlsPsk psk = psks[i];
+			ITlsSecret earlySecret = earlySecrets[i];
 			// TODO[tls13-psk] Handle resumption PSKs
 			bool isExternalPSK = true;
 			int pskCryptoHashAlgorithm = TlsCryptoUtilities.GetHashForPrf(psk.PrfAlgorithm);
 			// TODO[tls13-psk] Cache the transcript hashes per algorithm to avoid duplicates for multiple PSKs
-			TlsHash hash = crypto.CreateHash(pskCryptoHashAlgorithm);
+			ITlsHash hash = crypto.CreateHash(pskCryptoHashAlgorithm);
 			handshakeHash.CopyBufferTo(new TlsHashOutputStream(hash));
 			byte[] transcriptHash = hash.CalculateHash();
 			byte[] binder = TlsUtilities.CalculatePSKBinder(crypto, isExternalPSK, pskCryptoHashAlgorithm, earlySecret, transcriptHash, isDTLS);
@@ -156,10 +156,10 @@ public partial class OfferedPsks {
 		}
 	}
 
-	internal static int GetBindersSize(TlsPsk[] psks) {
+	internal static int GetBindersSize(ITlsPsk[] psks) {
 		int lengthOfBindersList = 0;
 		for (int i = 0; i < psks.Length; ++i) {
-			TlsPsk psk = psks[i];
+			ITlsPsk psk = psks[i];
 			int prfAlgorithm = psk.PrfAlgorithm;
 			int prfCryptoHashAlgorithm = TlsCryptoUtilities.GetHashForPrf(prfAlgorithm);
 			lengthOfBindersList += 1 + TlsCryptoUtilities.GetHashOutputSize(prfCryptoHashAlgorithm);

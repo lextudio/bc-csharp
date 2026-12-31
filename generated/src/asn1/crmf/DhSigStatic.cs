@@ -11,15 +11,15 @@ using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using IssuerAndSerialNumber = Org.BouncyCastle.Asn1.Cms.IssuerAndSerialNumber;
 
-/*
- * From RFC 2875 for Diffie-Hellman POP.
- * <pre>
- *     DhSigStatic ::= SEQUENCE {
- *         IssuerAndSerial IssuerAndSerialNumber OPTIONAL,
- *         hashValue       MessageDigest
- *     }
- * </pre>
- */
+/// <summary>From RFC 2875 for Diffie-Hellman POP.</summary>
+/// <remarks>
+/// <code>
+///     DhSigStatic ::= SEQUENCE {
+///         IssuerAndSerial IssuerAndSerialNumber OPTIONAL,
+///         hashValue       MessageDigest
+///     }
+/// </code>
+/// </remarks>
 public partial class DhSigStatic : Asn1Encodable {
 	private readonly IssuerAndSerialNumber issuerAndSerial;
 
@@ -57,8 +57,10 @@ public partial class DhSigStatic : Asn1Encodable {
 		return null;
 	}
 
-	public virtual IssuerAndSerialNumber GetIssuerAndSerial() {
-		return issuerAndSerial;
+	public virtual IssuerAndSerialNumber IssuerAndSerial {
+		get {
+			return issuerAndSerial;
+		}
 	}
 
 	public virtual byte[] GetHashValue() {

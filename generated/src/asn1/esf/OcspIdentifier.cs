@@ -8,14 +8,14 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using ResponderID = Org.BouncyCastle.Asn1.Ocsp.ResponderID;
 
-/*
- * <pre>
- * OcspIdentifier ::= SEQUENCE {
- *     ocspResponderID ResponderID, -- As in OCSP response data
- *     producedAt GeneralizedTime -- As in OCSP response data
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// OcspIdentifier ::= SEQUENCE {
+///     ocspResponderID ResponderID, -- As in OCSP response data
+///     producedAt GeneralizedTime -- As in OCSP response data
+/// }
+/// </code>
+/// </summary>
 public partial class OcspIdentifier : Asn1Encodable {
 	private ResponderID ocspResponderID;
 

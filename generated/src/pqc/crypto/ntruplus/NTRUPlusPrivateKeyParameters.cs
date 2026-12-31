@@ -7,7 +7,7 @@ public partial class NtruPlusPrivateKeyParameters : NtruPlusKeyParameters {
 	private readonly byte[] sk;
 
 	public NtruPlusPrivateKeyParameters(NtruPlusParameters @params, byte[] sk) : base(true, @params) {
-		if (sk.Length != @params.GetSecretKeyBytes()) {
+		if (sk.Length != @params.SecretKeyBytes) {
 			throw new System.ArgumentException("'sk' has invalid length");
 		}
 		this.sk = Arrays.Clone(sk);

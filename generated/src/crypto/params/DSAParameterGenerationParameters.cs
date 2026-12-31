@@ -18,26 +18,22 @@ public partial class DsaParameterGenerationParameters {
 
 	private readonly SecureRandom random;
 
-	/*
-	 * Construct without a usage index, this will do a random construction of G.
-	 *
-	 * @param L desired length of prime P in bits (the effective key size).
-	 * @param N desired length of prime Q in bits.
-	 * @param certainty certainty level for prime number generation.
-	 * @param random the source of randomness to use.
-	 */
+	/// <summary>Construct without a usage index, this will do a random construction of G.</summary>
+	/// <param name="L">desired length of prime P in bits (the effective key size).</param>
+	/// <param name="N">desired length of prime Q in bits.</param>
+	/// <param name="certainty">certainty level for prime number generation.</param>
+	/// <param name="random">the source of randomness to use.</param>
 	public DsaParameterGenerationParameters(int L, int N, int certainty, SecureRandom random) : this(L, N, certainty, random, -1) {
 	}
 
-	/*
-	 * Construct for a specific usage index - this has the effect of using verifiable canonical generation of G.
-	 *
-	 * @param L desired length of prime P in bits (the effective key size).
-	 * @param N desired length of prime Q in bits.
-	 * @param certainty certainty level for prime number generation.
-	 * @param random the source of randomness to use.
-	 * @param usageIndex a valid usage index.
-	 */
+	/// <summary>
+	/// Construct for a specific usage index - this has the effect of using verifiable canonical generation of G.
+	/// </summary>
+	/// <param name="L">desired length of prime P in bits (the effective key size).</param>
+	/// <param name="N">desired length of prime Q in bits.</param>
+	/// <param name="certainty">certainty level for prime number generation.</param>
+	/// <param name="random">the source of randomness to use.</param>
+	/// <param name="usageIndex">a valid usage index.</param>
 	public DsaParameterGenerationParameters(int L, int N, int certainty, SecureRandom random, int usageIndex) {
 		this.l = L;
 		this.n = N;

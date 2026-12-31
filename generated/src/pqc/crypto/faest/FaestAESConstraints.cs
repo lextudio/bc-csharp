@@ -2,14 +2,13 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * FAEST AES constraint orchestration: encryption-round constraint accumulation
- * ({@code enc_constraints}) and the top-level {@code constraints} that wires
- * key-expansion and encryption constraints into the polynomial that proves an
- * AES (or Rijndael, for FAEST-EM) one-way-function evaluation.
- * <p>
- * faest-ref source of truth: {@code faest_aes.c} (lines 3167-4990).
- */
+/// <summary>
+/// FAEST AES constraint orchestration: encryption-round constraint accumulation
+/// (<c>enc_constraints</c>) and the top-level <c>constraints</c> that wires
+/// key-expansion and encryption constraints into the polynomial that proves an
+/// AES (or Rijndael, for FAEST-EM) one-way-function evaluation.
+/// </summary>
+/// <remarks>faest-ref source of truth: <c>faest_aes.c</c> (lines 3167-4990).</remarks>
 internal sealed partial class FaestAesConstraints {
 	private FaestAesConstraints() {
 	}
@@ -272,7 +271,7 @@ internal sealed partial class FaestAesConstraints {
 	// polynomial. For FAEST-EM (Even-Mansour), the OWF key is public and round keys
 	// are derived by running expand_key on owf_in; expkey_constraints is skipped.
 	internal static void ConstraintsProver128(long[] zDeg0, long[] zDeg1, long[] zDeg2, byte[] w, long[] wTag, byte[] owfIn, byte[] owfOut, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int R = @params.GetR();
 		int Ske = @params.GetSke();
 		int Lke = @params.GetLke();
@@ -283,7 +282,7 @@ internal sealed partial class FaestAesConstraints {
 		int numEncConstraints = 3 * Senc / 2;
 		int blocksize = 32 * Nst;
 		int beta = (lambda + blocksize - 1) / blocksize;
-		bool isEM = @params.IsEm();
+		bool isEM = @params.IsEm;
 		// z_deg0[0] = 0; z_deg1[0] = w_tag[0] * w_tag[1]; z_deg2[0] = w_tag[0]*w[1] + w_tag[1]*w[0]
 		Arrays.Fill(zDeg0, 0, Bf128.LIMBS, 0L);
 		Bf128.Mul(zDeg1, 0, wTag, 0, wTag, Bf128.LIMBS);
@@ -379,7 +378,7 @@ internal sealed partial class FaestAesConstraints {
 	}
 
 	internal static void ConstraintsVerifier128(long[] zKey, long[] wKey, byte[] owfIn, byte[] owfOut, long[] delta, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int R = @params.GetR();
 		int Lke = @params.GetLke();
 		int Lenc = @params.GetLenc();
@@ -391,7 +390,7 @@ internal sealed partial class FaestAesConstraints {
 		int numKsConstraints = 2 * Ske;
 		int blocksize = 32 * Nst;
 		int beta = (lambda + blocksize - 1) / blocksize;
-		bool isEM = @params.IsEm();
+		bool isEM = @params.IsEm;
 		// z_key[0] = delta * w_key[0] * w_key[1]
 		long[] t = new long[Bf128.LIMBS];
 		Bf128.Mul(t, 0, wKey, 0, wKey, Bf128.LIMBS);
@@ -453,8 +452,10 @@ internal sealed partial class FaestAesConstraints {
 	}
 
 	// ====== helpers ======
-	/* Returns a copy of {@code src[off..off+n]} so we can pass slices into routines
-	 * that require offset-0 access. Slightly wasteful but keeps the code readable. */
+	/// <summary>
+	/// Returns a copy of <c>src[off..off+n]</c> so we can pass slices into routines
+	/// that require offset-0 access. Slightly wasteful but keeps the code readable.
+	/// </summary>
 	private static byte[] SliceBits(byte[] src, int off, int n) {
 		byte[] r = new byte[n];
 		JavaSystem.Arraycopy(src, off, r, 0, n);
@@ -722,7 +723,7 @@ internal sealed partial class FaestAesConstraints {
 	// polynomial. For FAEST-EM (Even-Mansour), the OWF key is public and round keys
 	// are derived by running expand_key on owf_in; expkey_constraints is skipped.
 	internal static void ConstraintsProver192(long[] zDeg0, long[] zDeg1, long[] zDeg2, byte[] w, long[] wTag, byte[] owfIn, byte[] owfOut, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int R = @params.GetR();
 		int Ske = @params.GetSke();
 		int Lke = @params.GetLke();
@@ -733,7 +734,7 @@ internal sealed partial class FaestAesConstraints {
 		int numEncConstraints = 3 * Senc / 2;
 		int blocksize = 32 * Nst;
 		int beta = (lambda + blocksize - 1) / blocksize;
-		bool isEM = @params.IsEm();
+		bool isEM = @params.IsEm;
 		// z_deg0[0] = 0; z_deg1[0] = w_tag[0] * w_tag[1]; z_deg2[0] = w_tag[0]*w[1] + w_tag[1]*w[0]
 		Arrays.Fill(zDeg0, 0, Bf192.LIMBS, 0L);
 		Bf192.Mul(zDeg1, 0, wTag, 0, wTag, Bf192.LIMBS);
@@ -826,7 +827,7 @@ internal sealed partial class FaestAesConstraints {
 	}
 
 	internal static void ConstraintsVerifier192(long[] zKey, long[] wKey, byte[] owfIn, byte[] owfOut, long[] delta, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int R = @params.GetR();
 		int Lke = @params.GetLke();
 		int Lenc = @params.GetLenc();
@@ -838,7 +839,7 @@ internal sealed partial class FaestAesConstraints {
 		int numKsConstraints = 2 * Ske;
 		int blocksize = 32 * Nst;
 		int beta = (lambda + blocksize - 1) / blocksize;
-		bool isEM = @params.IsEm();
+		bool isEM = @params.IsEm;
 		// z_key[0] = delta * w_key[0] * w_key[1]
 		long[] t = new long[Bf192.LIMBS];
 		Bf192.Mul(t, 0, wKey, 0, wKey, Bf192.LIMBS);
@@ -1154,7 +1155,7 @@ internal sealed partial class FaestAesConstraints {
 	// polynomial. For FAEST-EM (Even-Mansour), the OWF key is public and round keys
 	// are derived by running expand_key on owf_in; expkey_constraints is skipped.
 	internal static void ConstraintsProver256(long[] zDeg0, long[] zDeg1, long[] zDeg2, byte[] w, long[] wTag, byte[] owfIn, byte[] owfOut, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int R = @params.GetR();
 		int Ske = @params.GetSke();
 		int Lke = @params.GetLke();
@@ -1165,7 +1166,7 @@ internal sealed partial class FaestAesConstraints {
 		int numEncConstraints = 3 * Senc / 2;
 		int blocksize = 32 * Nst;
 		int beta = (lambda + blocksize - 1) / blocksize;
-		bool isEM = @params.IsEm();
+		bool isEM = @params.IsEm;
 		// z_deg0[0] = 0; z_deg1[0] = w_tag[0] * w_tag[1]; z_deg2[0] = w_tag[0]*w[1] + w_tag[1]*w[0]
 		Arrays.Fill(zDeg0, 0, Bf256.LIMBS, 0L);
 		Bf256.Mul(zDeg1, 0, wTag, 0, wTag, Bf256.LIMBS);
@@ -1258,7 +1259,7 @@ internal sealed partial class FaestAesConstraints {
 	}
 
 	internal static void ConstraintsVerifier256(long[] zKey, long[] wKey, byte[] owfIn, byte[] owfOut, long[] delta, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int R = @params.GetR();
 		int Lke = @params.GetLke();
 		int Lenc = @params.GetLenc();
@@ -1270,7 +1271,7 @@ internal sealed partial class FaestAesConstraints {
 		int numKsConstraints = 2 * Ske;
 		int blocksize = 32 * Nst;
 		int beta = (lambda + blocksize - 1) / blocksize;
-		bool isEM = @params.IsEm();
+		bool isEM = @params.IsEm;
 		// z_key[0] = delta * w_key[0] * w_key[1]
 		long[] t = new long[Bf256.LIMBS];
 		Bf256.Mul(t, 0, wKey, 0, wKey, Bf256.LIMBS);

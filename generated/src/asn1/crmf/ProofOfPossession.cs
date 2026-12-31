@@ -9,13 +9,13 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
 public partial class ProofOfPossession : Asn1Encodable, IAsn1Choice {
-	public const int TYPE_RA_VERIFIED = 0;
+	public const int TypeRaVerified = 0;
 
-	public const int TYPE_SIGNING_KEY = 1;
+	public const int TypeSigningKey = 1;
 
-	public const int TYPE_KEY_ENCIPHERMENT = 2;
+	public const int TypeKeyEncipherment = 2;
 
-	public const int TYPE_KEY_AGREEMENT = 3;
+	public const int TypeKeyAgreement = 3;
 
 	private int tagNo;
 
@@ -40,22 +40,20 @@ public partial class ProofOfPossession : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/* Creates a ProofOfPossession with type raVerified. */
+	/// <summary>Creates a ProofOfPossession with type raVerified.</summary>
 	public ProofOfPossession() {
-		tagNo = TYPE_RA_VERIFIED;
+		tagNo = TypeRaVerified;
 		obj = DerNull.Instance;
 	}
 
-	/* Creates a ProofOfPossession for a signing key. */
+	/// <summary>Creates a ProofOfPossession for a signing key.</summary>
 	public ProofOfPossession(PopoSigningKey poposk) {
-		tagNo = TYPE_SIGNING_KEY;
+		tagNo = TypeSigningKey;
 		obj = poposk;
 	}
 
-	/*
-	 * Creates a ProofOfPossession for key encipherment or agreement.
-	 * @param type one of TYPE_KEY_ENCIPHERMENT or TYPE_KEY_AGREEMENT
-	 */
+	/// <summary>Creates a ProofOfPossession for key encipherment or agreement.</summary>
+	/// <param name="type">one of TYPE_KEY_ENCIPHERMENT or TYPE_KEY_AGREEMENT</param>
 	public ProofOfPossession(int type, PopoPrivKey privkey) {
 		tagNo = type;
 		obj = privkey;
@@ -83,18 +81,18 @@ public partial class ProofOfPossession : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * ProofOfPossession ::= CHOICE {
-	 *                           raVerified        [0] NULL,
-	 *                           -- used if the RA has already verified that the requester is in
-	 *                           -- possession of the private key
-	 *                           signature         [1] POPOSigningKey,
-	 *                           keyEncipherment   [2] POPOPrivKey,
-	 *                           keyAgreement      [3] POPOPrivKey }
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// ProofOfPossession ::= CHOICE {
+	///                           raVerified        [0] NULL,
+	///                           -- used if the RA has already verified that the requester is in
+	///                           -- possession of the private key
+	///                           signature         [1] POPOSigningKey,
+	///                           keyEncipherment   [2] POPOPrivKey,
+	///                           keyAgreement      [3] POPOPrivKey }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerTaggedObject(false, tagNo, obj);
 	}

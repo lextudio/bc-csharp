@@ -3,15 +3,13 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 using X448 = Org.BouncyCastle.Math.EC.Rfc7748.X448;
 
-/*
- * Support class for X448 using the BC light-weight library.
- */
-public partial class BcX448 : TlsAgreement {
+/// <summary>Support class for X448 using the BC light-weight library.</summary>
+public partial class BcX448 : ITlsAgreement {
 	protected readonly BcTlsCrypto m_crypto;
 
 	protected readonly byte[] m_privateKey = new byte[X448.ScalarSize];
@@ -36,7 +34,7 @@ public partial class BcX448 : TlsAgreement {
 		JavaSystem.Arraycopy(peerValue, 0, m_peerPublicKey, 0, X448.PointSize);
 	}
 
-	public virtual TlsSecret CalculateSecret() {
+	public virtual ITlsSecret CalculateSecret() {
 		try {
 			byte[] secret = new byte[X448.PointSize];
 			if (!X448.CalculateAgreement(m_privateKey, 0, m_peerPublicKey, 0, secret, 0)) {

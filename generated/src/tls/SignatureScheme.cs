@@ -63,13 +63,13 @@ public partial class SignatureScheme {
 
 	public const int mldsa87 = 0x0906;
 
-	/* @deprecated Use 'mldsa44' instead. */
+	/// <remarks>Deprecated. Use 'mldsa44' instead.</remarks>
 	public static readonly int DRAFT_mldsa44 = mldsa44;
 
-	/* @deprecated Use 'mldsa65' instead. */
+	/// <remarks>Deprecated. Use 'mldsa65' instead.</remarks>
 	public static readonly int DRAFT_mldsa65 = mldsa65;
 
-	/* @deprecated Use 'mldsa87' instead. */
+	/// <remarks>Deprecated. Use 'mldsa87' instead.</remarks>
 	public static readonly int DRAFT_mldsa87 = mldsa87;
 
 	/*
@@ -239,10 +239,10 @@ public partial class SignatureScheme {
 		}
 	}
 
-	/*
-	 * For TLS 1.3+ usage, some signature schemes are constrained to use a particular
-	 * ({@link NamedGroup}. Not relevant for TLS 1.2 and below.
-	 */
+	/// <summary>
+	/// For TLS 1.3+ usage, some signature schemes are constrained to use a particular
+	/// (<see cref="NamedGroup"/>. Not relevant for TLS 1.2 and below.
+	/// </summary>
 	public static int GetNamedGroup(int signatureScheme) {
 		switch (signatureScheme) {
 		case ecdsa_brainpoolP256r1tls13_sha256:
@@ -264,7 +264,7 @@ public partial class SignatureScheme {
 		}
 	}
 
-	/* @deprecated Use {@link #getCryptoHashAlgorithm(int)} instead. */
+	/// <remarks>Deprecated. Use <see cref="SignatureScheme.GetCryptoHashAlgorithm"/> instead.</remarks>
 	public static int GetRSAPSSCryptoHashAlgorithm(int signatureScheme) {
 		switch (signatureScheme) {
 		case rsa_pss_pss_sha256:

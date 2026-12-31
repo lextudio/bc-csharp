@@ -111,10 +111,10 @@ public partial class SM2P256V1FieldElement : global::Org.BouncyCastle.Math.EC.Ab
 		return new SM2P256V1FieldElement((uint[])(object)(z));
 	}
 
-	/*
-	 * return a sqrt root - the routine verifies that the calculation returns the right value - if
-	 * none exists it returns null.
-	 */
+	/// <summary>
+	/// return a sqrt root - the routine verifies that the calculation returns the right value - if
+	/// none exists it returns null.
+	/// </summary>
 	public override ECFieldElement Sqrt() {
 		/*
 		 * Raise this element to the exponent 2^254 - 2^222 - 2^94 + 2^62

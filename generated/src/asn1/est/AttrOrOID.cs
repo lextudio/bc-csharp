@@ -8,11 +8,11 @@ using Attribute = Org.BouncyCastle.Asn1.Pkcs.Attribute;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <pre>
- *    AttrOrOID ::= CHOICE (oid OBJECT IDENTIFIER, attribute Attribute }
- * </pre>
- */
+/// <summary>
+/// <code>
+///    AttrOrOID ::= CHOICE (oid OBJECT IDENTIFIER, attribute Attribute }
+/// </code>
+/// </summary>
 public partial class AttrOrOid : Asn1Encodable, IAsn1Choice {
 	private readonly DerObjectIdentifier oid;
 
@@ -55,16 +55,20 @@ public partial class AttrOrOid : Asn1Encodable, IAsn1Choice {
 		return null;
 	}
 
-	public virtual bool IsOid() {
-		return oid != null;
+	public virtual bool IsOid {
+		get {
+			return oid != null;
+		}
 	}
 
 	public virtual DerObjectIdentifier GetOid() {
 		return oid;
 	}
 
-	public virtual Attribute GetAttribute() {
-		return attribute;
+	public virtual Attribute Attribute {
+		get {
+			return attribute;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

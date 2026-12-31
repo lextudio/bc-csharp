@@ -15,9 +15,7 @@ using KdfParameters = Org.BouncyCastle.Crypto.Parameters.KdfParameters;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * The RSA Key Encapsulation Mechanism (RSA-KEM) from ISO 18033-2.
- */
+/// <summary>The RSA Key Encapsulation Mechanism (RSA-KEM) from ISO 18033-2.</summary>
 public partial class RsakemGenerator : IEncapsulatedSecretGenerator {
 	private static readonly BigInteger ZERO = BigInteger.ValueOf(0);
 
@@ -29,12 +27,9 @@ public partial class RsakemGenerator : IEncapsulatedSecretGenerator {
 
 	private SecureRandom rnd;
 
-	/*
-	 * Set up the RSA-KEM.
-	 *
-	 * @param kdf the key derivation function to be used.
-	 * @param rnd the random source for the session key.
-	 */
+	/// <summary>Set up the RSA-KEM.</summary>
+	/// <param name="kdf">the key derivation function to be used.</param>
+	/// <param name="rnd">the random source for the session key.</param>
 	public RsakemGenerator(int keyLen, IDerivationFunction kdf, SecureRandom rnd) {
 		this.keyLen = keyLen;
 		this.kdf = kdf;
@@ -46,7 +41,7 @@ public partial class RsakemGenerator : IEncapsulatedSecretGenerator {
 		if (key.IsPrivate) {
 			throw new System.ArgumentException("public key required for encryption");
 		}
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("RSAKem", ConstraintUtils.BitsOfSecurityFor(key.Modulus), key, CryptoServicePurpose.ENCRYPTION));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("RSAKem", ConstraintUtils.BitsOfSecurityFor(key.Modulus), key, CryptoServicePurpose.Encryption));
 		BigInteger n = key.Modulus;
 		BigInteger e = key.Exponent;
 		// Generate the ephemeral random and encode it

@@ -16,8 +16,8 @@ namespace Org.BouncyCastle.Pkix
         /// All attribute certificate extensions that the checker might possibly be able to process should be
         /// included.
         /// </remarks>
-        /// <returns>The supported extension OIDs, or null if no extensions are supported.</returns>
-        public abstract ISet<DerObjectIdentifier> GetSupportedExtensions();
+        /// <value>The supported extension OIDs, or null if no extensions are supported.</value>
+        public abstract ISet<DerObjectIdentifier> SupportedExtensions { get; }
 
         /// <summary>Performs checks on the specified attribute certificate.</summary>
         /// <remarks>Every handled extension is removed from the <paramref name="unresolvedCritExts"/> collection.

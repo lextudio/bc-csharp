@@ -3,16 +3,16 @@ namespace Org.BouncyCastle.Pqc.Crypto.Aimer;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Lightweight private key parameters for AIMer. Wraps the raw encoded private
- * key bytes produced by {@link AIMerKeyPairGenerator} for the parameter set
- * carried on the superclass.
- */
+/// <summary>
+/// Lightweight private key parameters for AIMer. Wraps the raw encoded private
+/// key bytes produced by <see cref="AIMerKeyPairGenerator"/> for the parameter set
+/// carried on the superclass.
+/// </summary>
 public partial class AIMerPrivateKeyParameters : AIMerKeyParameters {
 	private readonly byte[] keyData;
 
 	public AIMerPrivateKeyParameters(AIMerParameters @params, byte[] keyData) : base(true, @params) {
-		if (keyData.Length != @params.GetSecretKeyBytes()) {
+		if (keyData.Length != @params.SecretKeyBytes) {
 			throw new System.ArgumentException("'keyData' has invalid length");
 		}
 		this.keyData = Arrays.Clone(keyData);

@@ -4,20 +4,20 @@ using Org.BouncyCastle.Sharpen;
 using FrodoKemEngine = Org.BouncyCastle.Crypto.Kems.Frodo.FrodoKemEngine;
 using IKemParameters = Org.BouncyCastle.Crypto.IKemParameters;
 
-/*
- * Parameter sets for FrodoKEM as standardised in ISO/IEC 18033-2:2006/Amd 2:2026, Clause 14.
- * <p>
- * For each of the two standardised security levels (976 and 1344) there are, in both a SHAKE128 and
- * an AES-128 matrix-generation variant:
- * <ul>
- *   <li>the salted "FrodoKEM" variant ({@link #frodokem976shake}, {@link #frodokem1344shake},
- *       {@link #frodokem976aes}, {@link #frodokem1344aes}), which applies the Salted Fujisaki-Okamoto
- *       transform for tight multi-ciphertext security; and</li>
- *   <li>the ephemeral "eFrodoKEM" variant ({@link #efrodokem976shake}, {@link #efrodokem1344shake},
- *       {@link #efrodokem976aes}, {@link #efrodokem1344aes}), which omits the salt and must only be
- *       used where fewer than 2^8 ciphertexts are produced per public key.</li>
- * </ul>
- */
+/// <summary>Parameter sets for FrodoKEM as standardised in ISO/IEC 18033-2:2006/Amd 2:2026, Clause 14.</summary>
+/// <remarks>
+/// <para>
+/// For each of the two standardised security levels (976 and 1344) there are, in both a SHAKE128 and
+/// an AES-128 matrix-generation variant:
+/// </para><list type="bullet">
+///   <item><description>the salted "FrodoKEM" variant (<see cref="FrodoKemParameters.frodokem976shake"/>, <see cref="FrodoKemParameters.frodokem1344shake"/>,
+///       <see cref="FrodoKemParameters.frodokem976aes"/>, <see cref="FrodoKemParameters.frodokem1344aes"/>), which applies the Salted Fujisaki-Okamoto
+///       transform for tight multi-ciphertext security; and</description></item>
+///   <item><description>the ephemeral "eFrodoKEM" variant (<see cref="FrodoKemParameters.efrodokem976shake"/>, <see cref="FrodoKemParameters.efrodokem1344shake"/>,
+///       <see cref="FrodoKemParameters.efrodokem976aes"/>, <see cref="FrodoKemParameters.efrodokem1344aes"/>), which omits the salt and must only be
+///       used where fewer than 2^8 ciphertexts are produced per public key.</description></item>
+/// </list>
+/// </remarks>
 public partial class FrodoKemParameters : IKemParameters {
 	// salted FrodoKEM (the standard variant) - SHAKE128 matrix generation
 	public static readonly FrodoKemParameters frodokem976shake = new FrodoKemParameters("frodokem976shake", 976, 16, 3, true, false);
@@ -72,7 +72,7 @@ public partial class FrodoKemParameters : IKemParameters {
 	}
 
 	public virtual int GetEncapsulationLength() {
-		return FrodoKemEngine.GetInstance(this).GetCipherTextSize();
+		return FrodoKemEngine.GetInstance(this).CipherTextSize;
 	}
 
 	public virtual int GetN() {
@@ -87,11 +87,15 @@ public partial class FrodoKemParameters : IKemParameters {
 		return B;
 	}
 
-	public virtual bool IsSalted() {
-		return salted;
+	public virtual bool IsSalted {
+		get {
+			return salted;
+		}
 	}
 
-	public virtual bool IsAes() {
-		return aes;
+	public virtual bool IsAes {
+		get {
+			return aes;
+		}
 	}
 }

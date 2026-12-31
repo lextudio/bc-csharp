@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Crypto.Agreement.Kdf;
 using Org.BouncyCastle.Sharpen;
 using IDerivationParameters = Org.BouncyCastle.Crypto.IDerivationParameters;
 
-/*
- * BSI Key Derivation Function Parameters for Session Keys (see BSI-TR-03111 Section 4.3.3)
- */
+/// <summary>BSI Key Derivation Function Parameters for Session Keys (see BSI-TR-03111 Section 4.3.3)</summary>
 public partial class GskkdfParameters : IDerivationParameters {
 	private readonly byte[] z;
 
@@ -22,15 +20,21 @@ public partial class GskkdfParameters : IDerivationParameters {
 		this.nonce = nonce;
 	}
 
-	public virtual byte[] GetZ() {
-		return z;
+	public virtual byte[] Z {
+		get {
+			return z;
+		}
 	}
 
-	public virtual int GetStartCounter() {
-		return startCounter;
+	public virtual int StartCounter {
+		get {
+			return startCounter;
+		}
 	}
 
-	public virtual byte[] GetNonce() {
-		return nonce;
+	public virtual byte[] Nonce {
+		get {
+			return nonce;
+		}
 	}
 }

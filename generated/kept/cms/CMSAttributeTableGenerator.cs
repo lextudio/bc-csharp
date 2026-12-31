@@ -13,7 +13,7 @@ namespace Org.BouncyCastle.Cms
     }
 
     /// <summary>Generator for the signed or unsigned attributes of a CMS signer or authenticated data.</summary>
-    public interface CmsAttributeTableGenerator
+    public interface ICmsAttributeTableGenerator
     {
         /// <summary>Return the attributes to include.</summary>
         /// <param name="parameters">

@@ -6,33 +6,35 @@ using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * Zcash-format compressed point serialization for BLS12-381 G1 and G2,
- * matching the encoding used by Zcash, Eth2, Filecoin, and the IETF
- * pairing-friendly-curves draft.
- * <p>
- * G1 compressed encoding is 48 bytes; G2 compressed encoding is 96 bytes.
- * The high three bits of the first byte are flags:
- * <ul>
- *   <li>bit 7 (0x80): compressed (always set in this format)</li>
- *   <li>bit 6 (0x40): infinity (set iff this is the point at infinity)</li>
- *   <li>bit 5 (0x20): y-sign (set iff y &gt; -y in the encoded byte order)</li>
- * </ul>
- * Because BLS12-381 Fp is 381 bits, the x-coordinate big-endian bytes have
- * three free top bits, which is where the flag bits live. For Fp&sup2;
- * coordinates, Zcash convention orders {@code (c1, c0)} — the imaginary
- * part first.
- * <p>
- * The y-sign flag uses the lexicographic ordering of the encoded
- * {@code y} versus {@code -y}: for Fp this reduces to {@code y > (p-1)/2},
- * for Fp&sup2; to "{@code y.c1 > (p-1)/2}, or {@code y.c0 > (p-1)/2} when
- * {@code y.c1 == 0}".
- * <p>
- * Decompression validates the curve equation and the flag combinations but
- * does <em>not</em> perform a prime-order subgroup check — callers that
- * need a {@link BLS12_381BasicScheme#keyValidate validated} public key or
- * a subgroup-checked signature should do that explicitly.
- */
+/// <summary>
+/// Zcash-format compressed point serialization for BLS12-381 G1 and G2,
+/// matching the encoding used by Zcash, Eth2, Filecoin, and the IETF
+/// pairing-friendly-curves draft.
+/// </summary>
+/// <remarks>
+/// <para>
+/// G1 compressed encoding is 48 bytes; G2 compressed encoding is 96 bytes.
+/// The high three bits of the first byte are flags:
+/// </para><list type="bullet">
+///   <item><description>bit 7 (0x80): compressed (always set in this format)</description></item>
+///   <item><description>bit 6 (0x40): infinity (set iff this is the point at infinity)</description></item>
+///   <item><description>bit 5 (0x20): y-sign (set iff y &gt; -y in the encoded byte order)</description></item>
+/// </list>
+/// Because BLS12-381 Fp is 381 bits, the x-coordinate big-endian bytes have
+/// three free top bits, which is where the flag bits live. For Fp&amp;sup2;
+/// coordinates, Zcash convention orders <c>(c1, c0)</c> — the imaginary
+/// part first.
+/// <para>
+/// The y-sign flag uses the lexicographic ordering of the encoded
+/// <c>y</c> versus <c>-y</c>: for Fp this reduces to <c>y &gt; (p-1)/2</c>,
+/// for Fp&amp;sup2; to "<c>y.c1 &gt; (p-1)/2</c>, or <c>y.c0 &gt; (p-1)/2</c> when
+/// <c>y.c1 == 0</c>".
+/// </para><para>
+/// Decompression validates the curve equation and the flag combinations but
+/// does not perform a prime-order subgroup check — callers that
+/// need a <see cref="Bls12_381BasicScheme.KeyValidate">validated</see> public key or
+/// a subgroup-checked signature should do that explicitly.</para>
+/// </remarks>
 public partial class Bls12_381Serialization {
 	private const int G1_COMPRESSED_SIZE = 48;
 
@@ -53,9 +55,7 @@ public partial class Bls12_381Serialization {
 	private Bls12_381Serialization() {
 	}
 
-	/*
-	 * Compress a G1 point to its 48-byte Zcash-format encoding.
-	 */
+	/// <summary>Compress a G1 point to its 48-byte Zcash-format encoding.</summary>
 	public static byte[] CompressG1(ECPoint point) {
 		if (point.IsInfinity) {
 			byte[] result = new byte[G1_COMPRESSED_SIZE];
@@ -71,11 +71,11 @@ public partial class Bls12_381Serialization {
 		return result_1;
 	}
 
-	/*
-	 * Decompress a 48-byte Zcash-format encoding back to a G1 point on the
-	 * supplied curve. Validates the flag combinations and the curve
-	 * equation; does not subgroup-check.
-	 */
+	/// <summary>
+	/// Decompress a 48-byte Zcash-format encoding back to a G1 point on the
+	/// supplied curve. Validates the flag combinations and the curve
+	/// equation; does not subgroup-check.
+	/// </summary>
 	public static ECPoint DecompressG1(byte[] bytes, ECCurve curve) {
 		if (bytes == null || bytes.Length != G1_COMPRESSED_SIZE) {
 			throw new System.ArgumentException("G1 compressed encoding must be " + G1_COMPRESSED_SIZE + " bytes");
@@ -119,12 +119,10 @@ public partial class Bls12_381Serialization {
 		return curve.CreatePoint(x, y);
 	}
 
-	/*
-	 * Compress a G2 point to its 96-byte Zcash-format encoding.
-	 */
+	/// <summary>Compress a G2 point to its 96-byte Zcash-format encoding.</summary>
 	public static byte[] CompressG2(Bls12_381G2Point point) {
 		byte[] result = new byte[G2_COMPRESSED_SIZE];
-		if (point.IsInfinity()) {
+		if (point.IsInfinity) {
 			result[0] = unchecked((byte)(FLAG_COMPRESSED | FLAG_INFINITY));
 			return result;
 		}
@@ -140,12 +138,12 @@ public partial class Bls12_381Serialization {
 		return result;
 	}
 
-	/*
-	 * Decompress a 96-byte Zcash-format encoding back to a G2 point.
-	 * Validates the flag combinations, that the recovered x is in Fp&sup2;,
-	 * and that {@code (x, y)} satisfies the G2 curve equation; does not
-	 * subgroup-check.
-	 */
+	/// <summary>
+	/// Decompress a 96-byte Zcash-format encoding back to a G2 point.
+	/// Validates the flag combinations, that the recovered x is in Fp&amp;sup2;,
+	/// and that <c>(x, y)</c> satisfies the G2 curve equation; does not
+	/// subgroup-check.
+	/// </summary>
 	public static Bls12_381G2Point DecompressG2(byte[] bytes) {
 		if (bytes == null || bytes.Length != G2_COMPRESSED_SIZE) {
 			throw new System.ArgumentException("G2 compressed encoding must be " + G2_COMPRESSED_SIZE + " bytes");
@@ -166,7 +164,7 @@ public partial class Bls12_381Serialization {
 					throw new System.ArgumentException("G2 infinity encoding has non-zero x");
 				}
 			}
-			return Bls12_381G2Point.INFINITY;
+			return Bls12_381G2Point.Infinity;
 		}
 		int signFlag = (flags & FLAG_SIGN) != 0 ? 1 : 0;
 		byte[] c1Bytes = new byte[G1_COMPRESSED_SIZE];

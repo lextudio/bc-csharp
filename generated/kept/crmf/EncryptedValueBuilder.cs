@@ -96,12 +96,12 @@ namespace Org.BouncyCastle.Crmf
             {
                 Pkcs8EncryptedPrivateKeyInfo encInfo = encInfoBldr.Build(encryptor);
 
-                encSymmKey = new DerBitString(wrapper.Wrap(((KeyParameter)encryptor.Key).GetKey()).Collect());
+                encSymmKey = new DerBitString(wrapper.Wrap(((KeyParameter)encryptor.Key).Key).Collect());
 
                 AlgorithmIdentifier keyAlg = (AlgorithmIdentifier)wrapper.AlgorithmDetails;
                 Asn1OctetString valueHint = null;
 
-                return new EncryptedValue(intendedAlg, symmAlg, encSymmKey, keyAlg, valueHint, new DerBitString(encInfo.GetEncryptedData()));
+                return new EncryptedValue(intendedAlg, symmAlg, encSymmKey, keyAlg, valueHint, new DerBitString(encInfo.EncryptedData));
             }
             catch (Exception e)
             {
@@ -132,7 +132,7 @@ namespace Org.BouncyCastle.Crmf
             DerBitString encSymmKey;
             try
             {
-                encSymmKey = new DerBitString(wrapper.Wrap(((KeyParameter)encryptor.Key).GetKey()).Collect());
+                encSymmKey = new DerBitString(wrapper.Wrap(((KeyParameter)encryptor.Key).Key).Collect());
             }
             catch (Exception e)
             {

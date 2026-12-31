@@ -18,26 +18,26 @@ using MLKemGenerator = Org.BouncyCastle.Crypto.Kems.MLKemGenerator;
 using MLKemParameters = Org.BouncyCastle.Crypto.Parameters.MLKemParameters;
 using MLKemPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPrivateKeyParameters;
 using MLKemPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPublicKeyParameters;
-using SecObjectIdentifiers = Org.BouncyCastle.Asn1.Sec.SecObjectIdentifiers;
+using ISecObjectIdentifiers = Org.BouncyCastle.Asn1.Sec.ISecObjectIdentifiers;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Sha3Digest = Org.BouncyCastle.Crypto.Digests.Sha3Digest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * The MLKEM768-P256 and MLKEM1024-P384 hybrid KEMs of draft-irtf-cfrg-concrete-hybrid-kems as HPKE
- * KEMs per draft-ietf-hpke-pq sec. 4.
- * <p>
- * Both are the CG framework of draft-irtf-cfrg-hybrid-kems: a 32-byte seed is expanded with SHAKE256
- * into the ML-KEM (d, z) seed and the group seed, the curve scalar is taken from the group seed by
- * rejection sampling, keys and ciphertexts are the ML-KEM value followed by the uncompressed curve
- * point, and the shared secret is SHA3-256(ss_PQ || ss_T || ct_T || ek_T || label). The private key
- * wire format is the seed; {@code DeriveKeyPair} derives the seed as the SHAKE256 LabeledDerive of
- * the ikm with the label "DeriveKeyPair". Neither KEM is authenticated, so the auth and auth_psk
- * modes are not supported.
- *
- * @see <a href="https://datatracker.ietf.org/doc/draft-irtf-cfrg-concrete-hybrid-kems/">Concrete Hybrid PQ/T Key Encapsulation Mechanisms</a>
- * @see <a href="https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/">Post-Quantum and Post-Quantum/Traditional Hybrid Algorithms for HPKE</a>
- */
+/// <summary>
+/// The MLKEM768-P256 and MLKEM1024-P384 hybrid KEMs of draft-irtf-cfrg-concrete-hybrid-kems as HPKE
+/// KEMs per draft-ietf-hpke-pq sec. 4.
+/// </summary>
+/// <seealso href="https://datatracker.ietf.org/doc/draft-irtf-cfrg-concrete-hybrid-kems/"/>
+/// <seealso href="https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/"/>
+/// <remarks>
+/// Both are the CG framework of draft-irtf-cfrg-hybrid-kems: a 32-byte seed is expanded with SHAKE256
+/// into the ML-KEM (d, z) seed and the group seed, the curve scalar is taken from the group seed by
+/// rejection sampling, keys and ciphertexts are the ML-KEM value followed by the uncompressed curve
+/// point, and the shared secret is SHA3-256(ss_PQ || ss_T || ct_T || ek_T || label). The private key
+/// wire format is the seed; <c>DeriveKeyPair</c> derives the seed as the SHAKE256 LabeledDerive of
+/// the ikm with the label "DeriveKeyPair". Neither KEM is authenticated, so the auth and auth_psk
+/// modes are not supported.
+/// </remarks>
 internal partial class MlkemecHybridKem : Kem {
 	private const int Nseed = 32;
 
@@ -70,7 +70,7 @@ internal partial class MlkemecHybridKem : Kem {
 		switch (kemId) {
 		case Hpke.kem_MLKEM768_P256:
 			pqParameters = MLKemParameters.ml_kem_768;
-			domainParams = ECNamedDomainParameters.Lookup(SecObjectIdentifiers.SecP256r1);
+			domainParams = ECNamedDomainParameters.Lookup(ISecObjectIdentifiers.SecP256r1);
 			label = global::Org.BouncyCastle.Utilities.Strings.ToByteArray("MLKEM768-P256");
 			NekPQ = 1184;
 			NctPQ = 1088;
@@ -80,7 +80,7 @@ internal partial class MlkemecHybridKem : Kem {
 			break;
 		case Hpke.kem_MLKEM1024_P384:
 			pqParameters = MLKemParameters.ml_kem_1024;
-			domainParams = ECNamedDomainParameters.Lookup(SecObjectIdentifiers.SecP384r1);
+			domainParams = ECNamedDomainParameters.Lookup(ISecObjectIdentifiers.SecP384r1);
 			label = global::Org.BouncyCastle.Utilities.Strings.ToByteArray("MLKEM1024-P384");
 			NekPQ = 1568;
 			NctPQ = 1568;
@@ -95,7 +95,7 @@ internal partial class MlkemecHybridKem : Kem {
 
 	public override AsymmetricCipherKeyPair GeneratePrivateKey() {
 		byte[] seed = new byte[Nseed];
-		CryptoServicesRegistrar.GetSecureRandom().NextBytes(seed);
+		CryptoServicesRegistrar.SecureRandom.NextBytes(seed);
 		return KeyPairFromSeed(seed);
 	}
 
@@ -110,7 +110,7 @@ internal partial class MlkemecHybridKem : Kem {
 	}
 
 	protected internal override byte[][] Encap(AsymmetricKeyParameter recipientPublicKey) {
-		SecureRandom random = CryptoServicesRegistrar.GetSecureRandom();
+		SecureRandom random = CryptoServicesRegistrar.SecureRandom;
 		byte[] randomness = new byte[NrandomPQ + NseedT];
 		random.NextBytes(randomness);
 		return Encap(recipientPublicKey, randomness);
@@ -135,8 +135,8 @@ internal partial class MlkemecHybridKem : Kem {
 		byte[] ctT = ctTPoint.GetEncoded(false);
 		byte[] ssT = ElementToSharedSecret(new ECPrivateKeyParameters(skE, domainParams), ekTKey);
 		byte[][] output = new byte[2][];
-		output[0] = Combine(pq.GetSecret(), ssT, ctT, ekT);
-		output[1] = Arrays.Concatenate(pq.GetEncapsulation(), ctT);
+		output[0] = Combine(pq.Secret, ssT, ctT, ekT);
+		output[1] = Arrays.Concatenate(pq.Encapsulation, ctT);
 		return output;
 	}
 
@@ -152,7 +152,7 @@ internal partial class MlkemecHybridKem : Kem {
 			throw new System.ArgumentException("'encapsulatedKey' has invalid length");
 		}
 		HybridKemPrivateKeyParameters sk = (HybridKemPrivateKeyParameters)recipientKeyPair.Private;
-		if (sk.GetKemId() != kemId) {
+		if (sk.KemId != kemId) {
 			throw new System.ArgumentException("private key does not match KEM");
 		}
 		byte[] ctPQ = Arrays.CopyOfRange(encapsulatedKey, 0, NctPQ);
@@ -160,7 +160,7 @@ internal partial class MlkemecHybridKem : Kem {
 		byte[] ssPQ = (new MLKemExtractor(sk.GetPQKey())).ExtractSecret(ctPQ);
 		ECPublicKeyParameters ctTKey = new ECPublicKeyParameters(domainParams.Curve.DecodePoint(ctT), domainParams);
 		byte[] ssT = ElementToSharedSecret(sk.GetTKey(), ctTKey);
-		byte[] ek = sk.GetPublicKeyParameters().GetEncoded();
+		byte[] ek = sk.PublicKeyParameters.GetEncoded();
 		byte[] ekT = Arrays.CopyOfRange(ek, NekPQ, ek.Length);
 		return Combine(ssPQ, ssT, ctT, ekT);
 	}
@@ -175,10 +175,10 @@ internal partial class MlkemecHybridKem : Kem {
 
 	public override byte[] SerializePrivateKey(AsymmetricKeyParameter key) {
 		HybridKemPrivateKeyParameters sk = (HybridKemPrivateKeyParameters)key;
-		if (sk.GetKemId() != kemId) {
+		if (sk.KemId != kemId) {
 			throw new System.ArgumentException("private key does not match KEM");
 		}
-		return sk.GetSeed();
+		return sk.Seed;
 	}
 
 	public override AsymmetricKeyParameter DeserializePublicKey(byte[] encodedPublicKey) {
@@ -228,10 +228,10 @@ internal partial class MlkemecHybridKem : Kem {
 		return new AsymmetricCipherKeyPair(pub, priv);
 	}
 
-	/*
-	 * RandomScalar of draft-irtf-cfrg-concrete-hybrid-kems sec. 3.1.1: read Nscalar-byte big-endian
-	 * chunks of the seed until one is in [1, order - 1].
-	 */
+	/// <summary>
+	/// RandomScalar of draft-irtf-cfrg-concrete-hybrid-kems sec. 3.1.1: read Nscalar-byte big-endian
+	/// chunks of the seed until one is in [1, order - 1].
+	/// </summary>
 	private BigInteger RandomScalar(byte[] seed) {
 		BigInteger n = domainParams.N;
 		for (int start = 0; start + Nscalar <= seed.Length; start += Nscalar) {

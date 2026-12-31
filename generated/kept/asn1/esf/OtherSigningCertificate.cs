@@ -120,7 +120,7 @@ namespace Org.BouncyCastle.Asn1.Esf
         public OtherCertID[] GetCerts() => m_certs.MapElements(OtherCertID.GetInstance);
 
         /// <summary>Return the policies.</summary>
-        public PolicyInformation[] GetPolicies() => m_policies?.MapElements(PolicyInformation.GetInstance);
+        public PolicyInformation[] Policies => m_policies?.MapElements(PolicyInformation.GetInstance);
 
         /// <inheritdoc/>
         public override Asn1Object ToAsn1Object()

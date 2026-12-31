@@ -3,40 +3,40 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Top-level FAEST sign and verify orchestrator.
- * <p>
- * Wires together {@link VOLE#commit}/{@link VOLE#reconstruct}, the
- * {@link UniversalHashing#voleHash vole-hash}, the witness expansion
- * ({@link AesWitnessExtension}), the constraint prover/verifier
- * ({@link FaestProof}), {@link BAVC#open}, and the H_2/H_3/H_4 transcript
- * hashes from {@link RandomOracle} into the FAEST sign/verify pair.
- * <p>
- * Signature layout (faest-ref {@code faest.c:22-94}):
- * <pre>
- *   c[0..tau-2]   (tau-1) * (ell/8 + 3*lambda/8 + UNIVERSAL_HASH_B)  bytes
- *   u_tilde        lambda/8 + UNIVERSAL_HASH_B                      bytes
- *   d              ell/8                                            bytes
- *   a1_tilde       lambda/8                                         bytes
- *   a2_tilde       lambda/8                                         bytes
- *   decom_i        (variable, ends sig_size - lambda/8 - IV_SIZE - 4)
- *   chall_3        lambda/8                                         bytes
- *   iv_pre         IV_SIZE                                          bytes
- *   ctr            4                                                bytes
- * </pre>
- * faest-ref source of truth: {@code faest.c}.
- */
+/// <summary>Top-level FAEST sign and verify orchestrator.</summary>
+/// <remarks>
+/// <para>
+/// Wires together <c>VOLE.commit</c>/<c>VOLE.reconstruct</c>, the
+/// <c>vole-hash</c>, the witness expansion
+/// (<see cref="AesWitnessExtension"/>), the constraint prover/verifier
+/// (<see cref="FaestProof"/>), <c>BAVC.open</c>, and the H_2/H_3/H_4 transcript
+/// hashes from <see cref="RandomOracle"/> into the FAEST sign/verify pair.
+/// </para><para>
+/// Signature layout (faest-ref <c>faest.c:22-94</c>):
+/// <code>
+///   c[0..tau-2]   (tau-1) * (ell/8 + 3*lambda/8 + UNIVERSAL_HASH_B)  bytes
+///   u_tilde        lambda/8 + UNIVERSAL_HASH_B                      bytes
+///   d              ell/8                                            bytes
+///   a1_tilde       lambda/8                                         bytes
+///   a2_tilde       lambda/8                                         bytes
+///   decom_i        (variable, ends sig_size - lambda/8 - IV_SIZE - 4)
+///   chall_3        lambda/8                                         bytes
+///   iv_pre         IV_SIZE                                          bytes
+///   ctr            4                                                bytes
+/// </code>
+/// faest-ref source of truth: <c>faest.c</c>.</para>
+/// </remarks>
 internal sealed partial class Faest {
 	private Faest() {
 	}
 
 	// ----- signature layout helpers -----
 	private static int EllHatBytes(FaestParameters p) {
-		return p.GetEll() / 8 + 3 * p.GetLambdaBytes() + FaestParameters.UNIVERSAL_HASH_B;
+		return p.Ell / 8 + 3 * p.LambdaBytes + FaestParameters.UniversalHashB;
 	}
 
 	private static int UtildeBytes(FaestParameters p) {
-		return p.GetLambdaBytes() + FaestParameters.UNIVERSAL_HASH_B;
+		return p.LambdaBytes + FaestParameters.UniversalHashB;
 	}
 
 	internal static int SigOffsetC(int i, FaestParameters p) {
@@ -44,7 +44,7 @@ internal sealed partial class Faest {
 	}
 
 	internal static int SigOffsetUTilde(FaestParameters p) {
-		return (p.GetTau() - 1) * EllHatBytes(p);
+		return (p.Tau - 1) * EllHatBytes(p);
 	}
 
 	internal static int SigOffsetD(FaestParameters p) {
@@ -52,27 +52,27 @@ internal sealed partial class Faest {
 	}
 
 	internal static int SigOffsetA1Tilde(FaestParameters p) {
-		return SigOffsetD(p) + p.GetEll() / 8;
+		return SigOffsetD(p) + p.Ell / 8;
 	}
 
 	internal static int SigOffsetA2Tilde(FaestParameters p) {
-		return SigOffsetA1Tilde(p) + p.GetLambdaBytes();
+		return SigOffsetA1Tilde(p) + p.LambdaBytes;
 	}
 
 	internal static int SigOffsetDecomI(FaestParameters p) {
-		return SigOffsetA2Tilde(p) + p.GetLambdaBytes();
+		return SigOffsetA2Tilde(p) + p.LambdaBytes;
 	}
 
 	internal static int SigOffsetChall3(FaestParameters p) {
-		return p.GetSigSize() - 4 - FaestParameters.IV_SIZE - p.GetLambdaBytes();
+		return p.SigSize - 4 - FaestParameters.IvSize - p.LambdaBytes;
 	}
 
 	internal static int SigOffsetIvPre(FaestParameters p) {
-		return p.GetSigSize() - 4 - FaestParameters.IV_SIZE;
+		return p.SigSize - 4 - FaestParameters.IvSize;
 	}
 
 	internal static int SigOffsetCtr(FaestParameters p) {
-		return p.GetSigSize() - 4;
+		return p.SigSize - 4;
 	}
 
 	internal static int SigSizeDecomI(FaestParameters p) {
@@ -92,9 +92,9 @@ internal sealed partial class Faest {
 
 	private static void HashIv(byte[] iv, int ivOff, byte[] ivPre, int ivPreOff, int lambda) {
 		RandomOracle ro = new RandomOracle(lambda);
-		ro.Absorb(ivPre, ivPreOff, FaestParameters.IV_SIZE);
+		ro.Absorb(ivPre, ivPreOff, FaestParameters.IvSize);
 		ro.AbsorbByte(RandomOracle.DOMAIN_H4);
-		ro.Squeeze(iv, ivOff, FaestParameters.IV_SIZE);
+		ro.Squeeze(iv, ivOff, FaestParameters.IvSize);
 	}
 
 	private static void HashRIv(byte[] rootKey, byte[] sig, int ivPreSigOff, byte[] iv, byte[] owfKey, byte[] mu, byte[] rho, int lambda) {
@@ -107,18 +107,18 @@ internal sealed partial class Faest {
 		}
 		ro.AbsorbByte(RandomOracle.DOMAIN_H3);
 		ro.Squeeze(rootKey, 0, lambdaBytes);
-		ro.Squeeze(sig, ivPreSigOff, FaestParameters.IV_SIZE);
+		ro.Squeeze(sig, ivPreSigOff, FaestParameters.IvSize);
 		HashIv(iv, 0, sig, ivPreSigOff, lambda);
 	}
 
 	private static void HashChallenge1(byte[] chall1, byte[] mu, byte[] hcom, byte[] sig, int cOff, byte[] iv, int lambda, int ell, int tau) {
 		int lambdaBytes = lambda / 8;
-		int ellHatBytes = ell / 8 + 3 * lambdaBytes + FaestParameters.UNIVERSAL_HASH_B;
+		int ellHatBytes = ell / 8 + 3 * lambdaBytes + FaestParameters.UniversalHashB;
 		RandomOracle ro = new RandomOracle(lambda);
 		ro.Absorb(mu, 0, 2 * lambdaBytes);
 		ro.Absorb(hcom, 0, 2 * lambdaBytes);
 		ro.Absorb(sig, cOff, ellHatBytes * (tau - 1));
-		ro.Absorb(iv, 0, FaestParameters.IV_SIZE);
+		ro.Absorb(iv, 0, FaestParameters.IvSize);
 		ro.AbsorbByte(RandomOracle.DOMAIN_H2_1);
 		ro.Squeeze(chall1, 0, 5 * lambdaBytes + 8);
 	}
@@ -127,13 +127,13 @@ internal sealed partial class Faest {
 		int lambdaBytes = lambda / 8;
 		RandomOracle ro = new RandomOracle(lambda);
 		ro.Absorb(chall1, 0, 5 * lambdaBytes + 8);
-		ro.Absorb(sig, uTildeOff, lambdaBytes + FaestParameters.UNIVERSAL_HASH_B);
+		ro.Absorb(sig, uTildeOff, lambdaBytes + FaestParameters.UniversalHashB);
 		return ro;
 	}
 
 	private static void HashChallenge2UpdateVTilde(RandomOracle ctx, byte[] vTilde, int lambda) {
 		int lambdaBytes = lambda / 8;
-		ctx.Absorb(vTilde, 0, lambdaBytes + FaestParameters.UNIVERSAL_HASH_B);
+		ctx.Absorb(vTilde, 0, lambdaBytes + FaestParameters.UniversalHashB);
 	}
 
 	private static void HashChallenge2Finalize(byte[] chall2, RandomOracle ctx, byte[] sig, int dOff, int lambda, int ell) {
@@ -180,14 +180,16 @@ internal sealed partial class Faest {
 		ro.Squeeze(chall3, 0, lambdaBytes);
 	}
 
-	/* True iff bits {@code start..lambda} of {@code chall3} are all zero — the
-	 *  proof-of-work grind condition (faest-ref {@code check_challenge_3}).
-	 *  Constant-time: OR-folds every bit in the range and tests once at the end,
-	 *  rather than early-returning on the first set bit. During the sign-time
-	 *  grind loop the candidate {@code chall3} is secret-derived; the accepted
-	 *  iteration count is published via the signature counter anyway, but
-	 *  avoiding the per-bit branch keeps timing of the rejected candidates from
-	 *  leaking which high bit fired the rejection. */
+	/// <summary>
+	/// True iff bits <c>start..lambda</c> of <c>chall3</c> are all zero — the
+	///  proof-of-work grind condition (faest-ref <c>check_challenge_3</c>).
+	///  Constant-time: OR-folds every bit in the range and tests once at the end,
+	///  rather than early-returning on the first set bit. During the sign-time
+	///  grind loop the candidate <c>chall3</c> is secret-derived; the accepted
+	///  iteration count is published via the signature counter anyway, but
+	///  avoiding the per-bit branch keeps timing of the rejected candidates from
+	///  leaking which high bit fired the rejection.
+	/// </summary>
 	private static bool CheckChallenge3(byte[] chall3, int start, int lambda) {
 		int acc = 0;
 		for (int b = start; b < lambda; b++) {
@@ -196,17 +198,20 @@ internal sealed partial class Faest {
 		return acc == 0;
 	}
 
-	/* Decode chall_3 into tau indices, each k or k-1 bits long. Returns null if
-	 *  any index exceeds the corresponding {@code Ni}. faest-ref:
-	 *  {@code decode_all_chall_3}.
-	 *  <p>
-	 *  Constant-time: walks the full index list and OR-accumulates an
-	 *  out-of-range flag; only the final return distinguishes valid from
-	 *  invalid, so the per-byte timing of the decoded indices doesn't leak. */
+	/// <summary>
+	/// Decode chall_3 into tau indices, each k or k-1 bits long. Returns null if
+	///  any index exceeds the corresponding <c>Ni</c>. faest-ref:
+	///  <c>decode_all_chall_3</c>.
+	/// </summary>
+	/// <remarks>
+	/// Constant-time: walks the full index list and OR-accumulates an
+	///  out-of-range flag; only the final return distinguishes valid from
+	///  invalid, so the per-byte timing of the decoded indices doesn't leak.
+	/// </remarks>
 	private static int[] DecodeAllChall3(byte[] chall3, FaestParameters @params) {
-		int tau = @params.GetTau();
-		int tau1 = @params.GetTau1();
-		int k = @params.GetK();
+		int tau = @params.Tau;
+		int tau1 = @params.Tau1;
+		int k = @params.K;
 		int[] @out = new int[tau];
 		int oob = 0;
 		for (int i = 0; i < tau; i++) {
@@ -232,21 +237,23 @@ internal sealed partial class Faest {
 		return oob != 0 ? null : @out;
 	}
 
-	/*
-	 * Compute the FAEST one-way function output {@code y = OWF(key, input)} per
-	 * the parameter set.
-	 * <ul>
-	 *   <li>Non-EM (lambda=128): AES-128 encryption.</li>
-	 *   <li>Non-EM (lambda=192/256): two parallel AES-192/AES-256 encryptions of
-	 *       {@code (input, input XOR 1)} concatenated.</li>
-	 *   <li>EM (lambda=128): AES-128 with key = {@code input}, plaintext = {@code key};
-	 *       result XOR'd with {@code key}.</li>
-	 *   <li>EM (lambda=192/256): Rijndael-192/256 (192/256-bit block) analogue.</li>
-	 * </ul>
-	 */
+	/// <summary>
+	/// Compute the FAEST one-way function output <c>y = OWF(key, input)</c> per
+	/// the parameter set.
+	/// </summary>
+	/// <remarks>
+	/// <list type="bullet">
+	///   <item><description>Non-EM (lambda=128): AES-128 encryption.</description></item>
+	///   <item><description>Non-EM (lambda=192/256): two parallel AES-192/AES-256 encryptions of
+	///       <c>(input, input XOR 1)</c> concatenated.</description></item>
+	///   <item><description>EM (lambda=128): AES-128 with key = <c>input</c>, plaintext = <c>key</c>;
+	///       result XOR'd with <c>key</c>.</description></item>
+	///   <item><description>EM (lambda=192/256): Rijndael-192/256 (192/256-bit block) analogue.</description></item>
+	/// </list>
+	/// </remarks>
 	internal static void Owf(byte[] key, byte[] input, byte[] output, FaestParameters p) {
-		int lambda = p.GetLambda();
-		if (p.IsEm()) {
+		int lambda = p.Lambda;
+		if (p.IsEm) {
 			if (lambda == 128) {
 				FaestAes.Aes128EncryptBlock(input, 0, key, 0, output, 0);
 			}
@@ -279,23 +286,23 @@ internal sealed partial class Faest {
 	}
 
 	// ----- public API -----
-	/*
-	 * FAEST sign. Writes the signature to {@code sig[0..p.getSigSize()]}.
-	 * faest-ref: {@code faest_sign}, faest.c:304.
-	 */
+	/// <summary>
+	/// FAEST sign. Writes the signature to <c>sig[0..p.getSigSize()]</c>.
+	/// faest-ref: <c>faest_sign</c>, faest.c:304.
+	/// </summary>
 	internal static void Sign(byte[] sig, byte[] msg, byte[] owfKey, byte[] owfInput, byte[] owfOutput, byte[] rho, FaestParameters p) {
-		int ell = p.GetEll();
+		int ell = p.Ell;
 		int ellBytes = ell / 8;
-		int lambda = p.GetLambda();
-		int lambdaBytes = p.GetLambdaBytes();
-		int tau = p.GetTau();
-		int ellHat = ell + 3 * lambda + 8 * FaestParameters.UNIVERSAL_HASH_B;
+		int lambda = p.Lambda;
+		int lambdaBytes = p.LambdaBytes;
+		int tau = p.Tau;
+		int ellHat = ell + 3 * lambda + 8 * FaestParameters.UniversalHashB;
 		int ellHatBytes = ellHat / 8;
-		int wGrind = p.GetWGrind();
+		int wGrind = p.WGrind;
 		byte[] mu = new byte[2 * lambdaBytes];
 		HashMu(mu, owfInput, owfOutput, msg, 0, msg.Length, lambda);
 		byte[] rootKey = new byte[lambdaBytes];
-		byte[] iv = new byte[FaestParameters.IV_SIZE];
+		byte[] iv = new byte[FaestParameters.IvSize];
 		HashRIv(rootKey, sig, SigOffsetIvPre(p), iv, owfKey, mu, rho, lambda);
 		Vole.Commit voleCommit = Vole.DoCommit(rootKey, iv, ellHat, p);
 		// Copy c into the signature.
@@ -306,7 +313,7 @@ internal sealed partial class Faest {
 		UniversalHashing.VoleHash(sig, SigOffsetUTilde(p), chall1, 0, voleCommit.u, 0, ell, lambda);
 		// chall_2 = H2(chall_1 || u_tilde || V_tilde[0..lambda] || d) with DOMAIN_H2_2.
 		RandomOracle chall2Ctx = HashChallenge2Init(chall1, sig, SigOffsetUTilde(p), lambda);
-		byte[] vTilde = new byte[lambdaBytes + FaestParameters.UNIVERSAL_HASH_B];
+		byte[] vTilde = new byte[lambdaBytes + FaestParameters.UniversalHashB];
 		for (int i = 0; i < lambda; i++) {
 			UniversalHashing.VoleHash(vTilde, 0, chall1, 0, voleCommit.v[i], 0, ell, lambda);
 			HashChallenge2UpdateVTilde(chall2Ctx, vTilde, lambda);
@@ -365,25 +372,25 @@ internal sealed partial class Faest {
 		sig[SigOffsetCtr(p) + 3] = (byte)(ctr >>> 24);
 	}
 
-	/*
-	 * FAEST verify. Returns 0 on success, a negative value on failure.
-	 * faest-ref: {@code faest_verify}, faest.c:426.
-	 */
+	/// <summary>
+	/// FAEST verify. Returns 0 on success, a negative value on failure.
+	/// faest-ref: <c>faest_verify</c>, faest.c:426.
+	/// </summary>
 	internal static int Verify(byte[] msg, byte[] sig, byte[] owfInput, byte[] owfOutput, FaestParameters p) {
-		int ell = p.GetEll();
-		int lambda = p.GetLambda();
-		int lambdaBytes = p.GetLambdaBytes();
-		int tau = p.GetTau();
-		int ellHat = ell + 3 * lambda + 8 * FaestParameters.UNIVERSAL_HASH_B;
+		int ell = p.Ell;
+		int lambda = p.Lambda;
+		int lambdaBytes = p.LambdaBytes;
+		int tau = p.Tau;
+		int ellHat = ell + 3 * lambda + 8 * FaestParameters.UniversalHashB;
 		int ellHatBytes = ellHat / 8;
-		int utildeBytes = lambdaBytes + FaestParameters.UNIVERSAL_HASH_B;
+		int utildeBytes = lambdaBytes + FaestParameters.UniversalHashB;
 		byte[] chall3 = Arrays.CopyOfRange(sig, SigOffsetChall3(p), SigOffsetChall3(p) + lambdaBytes);
-		if (!CheckChallenge3(chall3, lambda - p.GetWGrind(), lambda)) {
+		if (!CheckChallenge3(chall3, lambda - p.WGrind, lambda)) {
 			return -2;
 		}
 		byte[] mu = new byte[2 * lambdaBytes];
 		HashMu(mu, owfInput, owfOutput, msg, 0, msg.Length, lambda);
-		byte[] iv = new byte[FaestParameters.IV_SIZE];
+		byte[] iv = new byte[FaestParameters.IvSize];
 		HashIv(iv, 0, sig, SigOffsetIvPre(p), lambda);
 		int[] decoded = DecodeAllChall3(chall3, p);
 		if (decoded == null) {
@@ -399,7 +406,7 @@ internal sealed partial class Faest {
 		byte[] chall1 = new byte[5 * lambdaBytes + 8];
 		HashChallenge1(chall1, mu, rec.com, sig, SigOffsetC(0, p), iv, lambda, ell, tau);
 		RandomOracle chall2Ctx = HashChallenge2Init(chall1, sig, SigOffsetUTilde(p), lambda);
-		byte[] qTilde = new byte[lambdaBytes + FaestParameters.UNIVERSAL_HASH_B];
+		byte[] qTilde = new byte[lambdaBytes + FaestParameters.UniversalHashB];
 		for (int i = 0; i < lambda; i++) {
 			UniversalHashing.VoleHash(qTilde, 0, chall1, 0, rec.q[i], 0, ell, lambda);
 			int chall3Bit = ((sbyte)chall3[i >> 3] >>> (i & 7)) & 1;

@@ -19,14 +19,12 @@ public partial class ElGamalParametersGenerator {
 		this.random = random;
 	}
 
-	/*
-	 * which generates the p and g values from the given parameters,
-	 * returning the ElGamalParameters object.
-	 * <p>
-	 * Note: can take a while...
-	 *
-	 * @return a generated ElGamal parameters object.
-	 */
+	/// <summary>
+	/// which generates the p and g values from the given parameters,
+	/// returning the ElGamalParameters object.
+	/// </summary>
+	/// <returns>a generated ElGamal parameters object.</returns>
+	/// <remarks>Note: can take a while...</remarks>
 	public virtual ElGamalParameters GenerateParameters() {
 		//
 		// find a safe prime p where p = 2*q + 1, where p and q are prime.
@@ -41,7 +39,7 @@ public partial class ElGamalParametersGenerator {
 		BigInteger p = safePrimes[0];
 		//        BigInteger q = safePrimes[1];
 		//        assert (p.intValue() & 7) == 7;
-		BigInteger g = BigIntegers.TWO;
+		BigInteger g = BigIntegers.Two;
 		return new ElGamalParameters(p, g);
 	}
 }

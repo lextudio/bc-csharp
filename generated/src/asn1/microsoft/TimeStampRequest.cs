@@ -9,32 +9,34 @@ using ContentInfo = Org.BouncyCastle.Asn1.Cms.ContentInfo;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The Microsoft Authenticode time stamp request, as sent to a legacy
- * (pre-RFC 3161) Authenticode time stamping service (the protocol behind
- * {@code signtool /t}; the RFC 3161 protocol is {@code signtool /tr}).
- * <pre>
- * TimeStampRequest ::= SEQUENCE {
- *    countersignatureType OBJECT IDENTIFIER,
- *    attributes Attributes OPTIONAL,
- *    content  ContentInfo
- * }
- * </pre>
- * The countersignatureType identifying a time stamp countersignature is the exact
- * OID 1.3.6.1.4.1.311.3.2.1 ({@link MicrosoftObjectIdentifiers#microsoftTimeStampRequest}).
- * No attributes are currently included in requests. The content is a PKCS#7 ContentInfo
- * of type data whose content is the encryptedDigest (signature) from the SignerInfo of
- * the PKCS#7 SignedData to be time stamped.
- * <p>
- * On the wire the request travels as the body of an HTTP 1.1 POST, base64 encoded,
- * with Content-Type application/octet-stream. The response is a base64 encoded PKCS#7
- * SignedData whose SignerInfo the requester copies into the original SignedData as a
- * PKCS#9 countersignature (an unsigned attribute of the original SignerInfo), merging
- * the time stamper's certificates into the original SignedData's certificate set.
- * <p>
- * See <a href="https://learn.microsoft.com/en-us/windows/win32/seccrypto/time-stamping-authenticode-signatures">
- * Time Stamping Authenticode Signatures</a>.
- */
+/// <summary>
+/// The Microsoft Authenticode time stamp request, as sent to a legacy
+/// (pre-RFC 3161) Authenticode time stamping service (the protocol behind
+/// <c>signtool /t</c>; the RFC 3161 protocol is <c>signtool /tr</c>).
+/// </summary>
+/// <remarks>
+/// <code>
+/// TimeStampRequest ::= SEQUENCE {
+///    countersignatureType OBJECT IDENTIFIER,
+///    attributes Attributes OPTIONAL,
+///    content  ContentInfo
+/// }
+/// </code>
+/// The countersignatureType identifying a time stamp countersignature is the exact
+/// OID 1.3.6.1.4.1.311.3.2.1 (<see cref="IMicrosoftObjectIdentifiers.MicrosoftTimeStampRequest"/>).
+/// No attributes are currently included in requests. The content is a PKCS#7 ContentInfo
+/// of type data whose content is the encryptedDigest (signature) from the SignerInfo of
+/// the PKCS#7 SignedData to be time stamped.
+/// <para>
+/// On the wire the request travels as the body of an HTTP 1.1 POST, base64 encoded,
+/// with Content-Type application/octet-stream. The response is a base64 encoded PKCS#7
+/// SignedData whose SignerInfo the requester copies into the original SignedData as a
+/// PKCS#9 countersignature (an unsigned attribute of the original SignerInfo), merging
+/// the time stamper's certificates into the original SignedData's certificate set.
+/// </para><para>
+/// See <see href="https://learn.microsoft.com/en-us/windows/win32/seccrypto/time-stamping-authenticode-signatures">
+/// Time Stamping Authenticode Signatures</see>.</para>
+/// </remarks>
 public partial class TimeStampRequest : Asn1Encodable {
 	private readonly DerObjectIdentifier countersignatureType;
 
@@ -66,13 +68,12 @@ public partial class TimeStampRequest : Asn1Encodable {
 		this.content = ContentInfo.GetInstance(seq.GetObjectAt(seq.Count - 1));
 	}
 
-	/*
-	 * Construct a time stamp request for the given content using the standard
-	 * Authenticode countersignature type OID, 1.3.6.1.4.1.311.3.2.1, and no attributes.
-	 *
-	 * @param content a ContentInfo of type data carrying the signature to be time stamped.
-	 */
-	public TimeStampRequest(ContentInfo content) : this(MicrosoftObjectIdentifiers.MicrosoftTimeStampRequest, null, content) {
+	/// <summary>
+	/// Construct a time stamp request for the given content using the standard
+	/// Authenticode countersignature type OID, 1.3.6.1.4.1.311.3.2.1, and no attributes.
+	/// </summary>
+	/// <param name="content">a ContentInfo of type data carrying the signature to be time stamped.</param>
+	public TimeStampRequest(ContentInfo content) : this(IMicrosoftObjectIdentifiers.MicrosoftTimeStampRequest, null, content) {
 	}
 
 	public TimeStampRequest(DerObjectIdentifier countersignatureType, global::Org.BouncyCastle.Asn1.Cms.Attributes attributes, ContentInfo content) {
@@ -87,9 +88,7 @@ public partial class TimeStampRequest : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return the attributes included in the request, or null if there are none.
-	 */
+	/// <summary>Return the attributes included in the request, or null if there are none.</summary>
 	public virtual global::Org.BouncyCastle.Asn1.Cms.Attributes Attributes {
 		get {
 			return attributes;

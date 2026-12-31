@@ -103,7 +103,7 @@ namespace Org.BouncyCastle.Crypto
 
                 m_uninitialised = false;
 
-                EngineInit(new KeyGenerationParameters(CryptoServicesRegistrar.GetSecureRandom(), m_defaultStrength));
+                EngineInit(new KeyGenerationParameters(CryptoServicesRegistrar.SecureRandom, m_defaultStrength));
             }
         }
     }

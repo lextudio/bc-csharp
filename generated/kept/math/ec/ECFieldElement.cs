@@ -29,7 +29,7 @@ namespace Org.BouncyCastle.Math.EC
         /// <summary>Write the fixed-length encoding of this element.</summary>
         /// <param name="buf">The buffer to write to.</param>
         public virtual void EncodeTo(Span<byte> buf) =>
-            BigIntegers.AsUnsignedByteArray(ToBigInteger(), buf[..GetEncodedLength()]);
+            BigIntegers.AsUnsignedByteArray(ToBigInteger(), buf[..EncodedLength]);
     }
     partial class FpFieldElement
     {

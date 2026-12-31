@@ -18,10 +18,10 @@ public partial class MqomKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
 		MqomEngine engine = MqomEngine.GetInstance(parameters);
-		byte[] seedKey = new byte[2 * parameters.GetSeedSize()];
+		byte[] seedKey = new byte[2 * parameters.SeedSize];
 		random.NextBytes(seedKey);
-		byte[] pk = new byte[parameters.GetPublicKeySize()];
-		byte[] sk = new byte[parameters.GetPrivateKeySize()];
+		byte[] pk = new byte[parameters.PublicKeySize];
+		byte[] sk = new byte[parameters.PrivateKeySize];
 		engine.KeyGen(seedKey, sk, pk);
 		return new AsymmetricCipherKeyPair(new MqomPublicKeyParameters(parameters, pk), new MqomPrivateKeyParameters(parameters, sk));
 	}

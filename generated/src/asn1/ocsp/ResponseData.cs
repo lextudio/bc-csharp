@@ -14,17 +14,17 @@ using Extensions = Org.BouncyCastle.Asn1.X509.Extensions;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using X509Extensions = Org.BouncyCastle.Asn1.X509.X509Extensions;
 
-/*
- * OCSP RFC 2560, RFC 6960
- * <pre>
- * ResponseData ::= SEQUENCE {
- *     version              [0] EXPLICIT Version DEFAULT v1,
- *     responderID              ResponderID,
- *     producedAt               GeneralizedTime,
- *     responses                SEQUENCE OF SingleResponse,
- *     responseExtensions   [1] EXPLICIT Extensions OPTIONAL }
- * </pre>
- */
+/// <summary>OCSP RFC 2560, RFC 6960</summary>
+/// <remarks>
+/// <code>
+/// ResponseData ::= SEQUENCE {
+///     version              [0] EXPLICIT Version DEFAULT v1,
+///     responderID              ResponderID,
+///     producedAt               GeneralizedTime,
+///     responses                SEQUENCE OF SingleResponse,
+///     responseExtensions   [1] EXPLICIT Extensions OPTIONAL }
+/// </code>
+/// </remarks>
 public partial class ResponseData : Asn1Encodable {
 	private static readonly DerInteger V1 = DerInteger.Zero;
 
@@ -49,13 +49,7 @@ public partial class ResponseData : Asn1Encodable {
 		this.responseExtensions = responseExtensions_;
 	}
 
-	/*
-	 * @deprecated use method taking Extensions
-	 * @param responderID
-	 * @param producedAt
-	 * @param responses
-	 * @param responseExtensions
-	 */
+	/// <remarks>Deprecated. use method taking Extensions</remarks>
 	public ResponseData(global::Org.BouncyCastle.Asn1.Ocsp.ResponderID responderID, Asn1GeneralizedTime producedAt, Asn1Sequence responses, X509Extensions responseExtensions) : this(V1, responderID, Asn1GeneralizedTime.GetInstance(producedAt), responses, global::Org.BouncyCastle.Asn1.X509.X509Extensions.GetInstance(Extensions.GetInstance(responseExtensions))) {
 	}
 
@@ -88,7 +82,7 @@ public partial class ResponseData : Asn1Encodable {
 		this.producedAt = Asn1GeneralizedTime.GetInstance(seq.GetObjectAt(index++));
 		this.responses = Asn1Sequence.GetInstance(seq.GetObjectAt(index++));
 		if (seq.Count > index) {
-			this.responseExtensions = Extensions.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.CONTEXT_SPECIFIC, 1), true);
+			this.responseExtensions = Extensions.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.ContextSpecific, 1), true);
 		}
 		if (seq.Count != index) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
@@ -139,17 +133,17 @@ public partial class ResponseData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * ResponseData ::= SEQUENCE {
-	 *     version              [0] EXPLICIT Version DEFAULT v1,
-	 *     responderID              ResponderID,
-	 *     producedAt               GeneralizedTime,
-	 *     responses                SEQUENCE OF SingleResponse,
-	 *     responseExtensions   [1] EXPLICIT Extensions OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// ResponseData ::= SEQUENCE {
+	///     version              [0] EXPLICIT Version DEFAULT v1,
+	///     responderID              ResponderID,
+	///     producedAt               GeneralizedTime,
+	///     responses                SEQUENCE OF SingleResponse,
+	///     responseExtensions   [1] EXPLICIT Extensions OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(5);
 		if (versionPresent || !version.Equals(V1)) {

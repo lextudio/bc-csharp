@@ -96,32 +96,33 @@ namespace Org.BouncyCastle.Asn1
         private MemoryStream GetMemoryStream() => new MemoryStream(contents, 1, contents.Length - 1, false);
 
         /// <summary>Gets the parser.</summary>
-        public Asn1BitStringParser Parser => this;
+        public IAsn1BitStringParser Parser => this;
 
         /// <inheritdoc/>
-        public override string GetString()
-        {
-            byte[] str;
-            try
-            {
-                str = GetEncoded(Der);
-            }
-            catch (IOException e)
-            {
-                throw new Asn1ParsingException("Internal error encoding BitString", e);
-            }
+        public override string String {
+        	get {
+	            byte[] str;
+	            try
+	            {
+	                str = GetEncoded(Der);
+	            }
+	            catch (IOException e)
+	            {
+	                throw new Asn1ParsingException("Internal error encoding BitString", e);
+	            }
 
-            StringBuilder buffer = new StringBuilder(1 + str.Length * 2);
-            buffer.Append('#');
+	            StringBuilder buffer = new StringBuilder(1 + str.Length * 2);
+	            buffer.Append('#');
 
-            for (int i = 0; i != str.Length; i++)
-            {
-                uint u8 = str[i];
-                buffer.Append(table[u8 >> 4]);
-                buffer.Append(table[u8 & 0xF]);
-            }
+	            for (int i = 0; i != str.Length; i++)
+	            {
+	                uint u8 = str[i];
+	                buffer.Append(table[u8 >> 4]);
+	                buffer.Append(table[u8 & 0xF]);
+	            }
 
-            return buffer.ToString();
+	            return buffer.ToString();
+	        }
         }
 
         private void CheckOctetAligned()

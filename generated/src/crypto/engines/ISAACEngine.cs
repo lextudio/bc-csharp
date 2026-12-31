@@ -10,10 +10,10 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Implementation of Bob Jenkin's ISAAC (Indirection Shift Accumulate Add and Count).
- * see: https://www.burtleburtle.net/bob/rand/isaacafa.html
- */
+/// <summary>
+/// Implementation of Bob Jenkin's ISAAC (Indirection Shift Accumulate Add and Count).
+/// see: https://www.burtleburtle.net/bob/rand/isaacafa.html
+/// </summary>
 public partial class IsaacEngine : IStreamCipher {
 	// Constants
 	private readonly int sizeL = 8;
@@ -40,14 +40,13 @@ public partial class IsaacEngine : IStreamCipher {
 
 	private bool initialised = false;
 
-	/*
-	 * initialise an ISAAC cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise an ISAAC cipher.</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (!(@params is KeyParameter)) {
 			throw new System.ArgumentException("invalid parameter passed to ISAAC init - " + @params.GetType().GetName());
@@ -58,7 +57,7 @@ public partial class IsaacEngine : IStreamCipher {
 		 * irrelevant.
 		 */
 		KeyParameter p = (KeyParameter)@params;
-		byte[] key = p.GetKey();
+		byte[] key = p.Key;
 		SetKey(key);
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, key.Length < 32 ? key.Length * 8 : 256, @params, Utils.GetPurpose(forEncryption)));
 	}

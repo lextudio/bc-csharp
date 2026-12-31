@@ -3,13 +3,9 @@ namespace Org.BouncyCastle.Pqc.Math.Ntru;
 using Org.BouncyCastle.Sharpen;
 using NtruParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruParameterSet;
 
-/*
- * Polynomial for {@link org.bouncycastle.pqc.crypto.ntru}.
- */
+/// <summary>Polynomial for <c>org.bouncycastle.pqc.crypto.ntru</c>.</summary>
 public abstract partial class Polynomial {
-	/*
-	 * An array of coefficients
-	 */
+	/// <summary>An array of coefficients</summary>
 	// TODO: maybe the maths library needs to move.
 	public short[] coeffs;
 
@@ -20,13 +16,11 @@ public abstract partial class Polynomial {
 		this.@params = @params;
 	}
 
-	/*
-	 * @param x
-	 * @param y
-	 * @return -1 if x<0 and y<0; otherwise return 0
-	 * <p>
-	 * theory: if x and y are negative, MSB is 1. shifting right by 15 bits will produce 0xffff
-	 */
+	/// <returns>
+	/// -1 if x&lt;0 and y&lt;0; otherwise return 0
+	/// <para>
+	/// theory: if x and y are negative, MSB is 1. shifting right by 15 bits will produce 0xffff</para>
+	/// </returns>
 	// defined in poly_r2_inv.c and poly_s3_inv.c. both functions are identical
 	internal static short BothNegativeMask(short x, short y) {
 		return (short)((x & y) >>> 15);
@@ -83,43 +77,29 @@ public abstract partial class Polynomial {
 		}
 	}
 
-	/*
-	 * Pack Sq polynomial as a byte array
-	 *
-	 * @param len array length of packed polynomial
-	 * @return
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.8.5
-	 */
+	/// <summary>Pack Sq polynomial as a byte array</summary>
+	/// <param name="len">array length of packed polynomial</param>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	// defined in packq.c
 	public abstract byte[] SqToBytes(int len);
 
-	/*
-	 * Unpack a Sq polynomial
-	 *
-	 * @param a byte array of packed polynomial
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.8.6
-	 */
+	/// <summary>Unpack a Sq polynomial</summary>
+	/// <param name="a">byte array of packed polynomial</param>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	// defined in packq.c
 	public abstract void SqFromBytes(byte[] a);
 
-	/*
-	 * Pack a Rq0 polynomial as a byte array
-	 *
-	 * @param len array length of packed polynomial
-	 * @return
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.8.3
-	 */
+	/// <summary>Pack a Rq0 polynomial as a byte array</summary>
+	/// <param name="len">array length of packed polynomial</param>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	// defined in packq.c
 	public virtual byte[] RqSumZeroToBytes(int len) {
 		return this.SqToBytes(len);
 	}
 
-	/*
-	 * Unpack a Rq0 polynomial
-	 *
-	 * @param a byte array of packed polynomial
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.8.4
-	 */
+	/// <summary>Unpack a Rq0 polynomial</summary>
+	/// <param name="a">byte array of packed polynomial</param>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	// defined in packq.c
 	public virtual void RqSumZeroFromBytes(byte[] a) {
 		int n = this.coeffs.Length;
@@ -130,13 +110,9 @@ public abstract partial class Polynomial {
 		}
 	}
 
-	/*
-	 * Pack an S3 polynomial as a byte array
-	 *
-	 * @param messageSize array length of packed polynomial
-	 * @return
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.8.7
-	 */
+	/// <summary>Pack an S3 polynomial as a byte array</summary>
+	/// <param name="messageSize">array length of packed polynomial</param>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	// defined in pack3.c
 	public virtual byte[] S3ToBytes(int messageSize) {
 		byte[] msg = new byte[messageSize];
@@ -168,12 +144,9 @@ public abstract partial class Polynomial {
 		}
 	}
 
-	/*
-	 * Unpack a S3 polynomial
-	 *
-	 * @param msg byte array of packed polynomial
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.8.8
-	 */
+	/// <summary>Unpack a S3 polynomial</summary>
+	/// <param name="msg">byte array of packed polynomial</param>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	// defined in pack3.c
 	public virtual void S3FromBytes(byte[] msg) {
 		int n = this.coeffs.Length;
@@ -250,12 +223,12 @@ public abstract partial class Polynomial {
 		}
 	}
 
-	/*
-	 * Recursive Karatsuba linear convolution over the integers (taken mod 2^32 by natural int
-	 * overflow). Writes exactly {@code 2*len - 1} entries to {@code r[rOff..]}; uses {@code t[tOff..]}
-	 * as scratch. {@code r} and {@code t} may be the same backing array, provided the written
-	 * result range and the scratch range are disjoint (the callers guarantee this).
-	 */
+	/// <summary>
+	/// Recursive Karatsuba linear convolution over the integers (taken mod 2^32 by natural int
+	/// overflow). Writes exactly <c>2*len - 1</c> entries to <c>r[rOff..]</c>; uses <c>t[tOff..]</c>
+	/// as scratch. <c>r</c> and <c>t</c> may be the same backing array, provided the written
+	/// result range and the scratch range are disjoint (the callers guarantee this).
+	/// </summary>
 	private static void KMul(int[] r, int rOff, int[] a, int aOff, int[] b, int bOff, int len, int[] t, int tOff) {
 		if (len <= RQ_MUL_THRESHOLD) {
 			int outLen = 2 * len - 1;
@@ -327,10 +300,7 @@ public abstract partial class Polynomial {
 		this.Mod3PhiN();
 	}
 
-	/*
-	 * @param a
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.9.3
-	 */
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	// defined in poly_lift.c
 	public abstract void Lift(Polynomial a);
 

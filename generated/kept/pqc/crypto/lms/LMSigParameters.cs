@@ -5,7 +5,7 @@ using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Utilities.Collections;
 using Org.BouncyCastle.Utilities.IO;
 
-using NistOids = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
+using NistOids = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
 
 namespace Org.BouncyCastle.Pqc.Crypto.Lms
 {

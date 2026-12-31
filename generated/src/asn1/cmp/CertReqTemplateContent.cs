@@ -7,18 +7,20 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * GenMsg:    {id-it 19}, &lt; absent &gt;
- * GenRep:    {id-it 19}, CertReqTemplateContent | &lt; absent &gt;
- * <p>
- * CertReqTemplateValue  ::= CertReqTemplateContent
- * <p>
- * CertReqTemplateContent ::= SEQUENCE {
- * certTemplate           CertTemplate,
- * keySpec                Controls OPTIONAL }
- * <p>
- * Controls  ::= SEQUENCE SIZE (1..MAX) OF AttributeTypeAndValue
- */
+/// <summary>
+/// GenMsg:    {id-it 19}, &lt; absent &gt;
+/// GenRep:    {id-it 19}, CertReqTemplateContent | &lt; absent &gt;
+/// </summary>
+/// <remarks>
+/// <para>
+/// CertReqTemplateValue  ::= CertReqTemplateContent
+/// </para><para>
+/// CertReqTemplateContent ::= SEQUENCE {
+/// certTemplate           CertTemplate,
+/// keySpec                Controls OPTIONAL }
+/// </para><para>
+/// Controls  ::= SEQUENCE SIZE (1..MAX) OF AttributeTypeAndValue</para>
+/// </remarks>
 public partial class CertReqTemplateContent : Asn1Encodable {
 	private readonly global::Org.BouncyCastle.Asn1.Crmf.CertTemplate certTemplate;
 

@@ -14,17 +14,15 @@ using XWingKeyPairGenerator = Org.BouncyCastle.Pqc.Crypto.Xwing.XWingKeyPairGene
 using XWingPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Xwing.XWingPrivateKeyParameters;
 using XWingPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Xwing.XWingPublicKeyParameters;
 
-/*
- * X-Wing (X25519 / ML-KEM-768 hybrid) as an HPKE KEM per draft-connolly-cfrg-xwing-kem.
- * <p>
- * The private key wire format is the 32-byte X-Wing seed; {@code DeriveKeyPair}
- * derives that seed as the SHAKE256 LabeledDerive of the ikm with the label "DeriveKeyPair",
- * as draft-ietf-hpke-pq sec. 4 specifies for the hybrid KEMs (where X-Wing is MLKEM768-X25519,
- * KEM id 0x647a). X-Wing is not an authenticated KEM, so the auth and auth_psk modes are not
- * supported.
- *
- * @see <a href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/">X-Wing KEM</a>
- */
+/// <summary>X-Wing (X25519 / ML-KEM-768 hybrid) as an HPKE KEM per draft-connolly-cfrg-xwing-kem.</summary>
+/// <seealso href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/"/>
+/// <remarks>
+/// The private key wire format is the 32-byte X-Wing seed; <c>DeriveKeyPair</c>
+/// derives that seed as the SHAKE256 LabeledDerive of the ikm with the label "DeriveKeyPair",
+/// as draft-ietf-hpke-pq sec. 4 specifies for the hybrid KEMs (where X-Wing is MLKEM768-X25519,
+/// KEM id 0x647a). X-Wing is not an authenticated KEM, so the auth and auth_psk modes are not
+/// supported.
+/// </remarks>
 internal partial class XWingKem : Kem {
 	private const int Nsk = 32;
 
@@ -40,7 +38,7 @@ internal partial class XWingKem : Kem {
 
 	public override AsymmetricCipherKeyPair GeneratePrivateKey() {
 		XWingKeyPairGenerator kpGen = new XWingKeyPairGenerator();
-		kpGen.Init(new XWingKeyGenerationParameters(CryptoServicesRegistrar.GetSecureRandom()));
+		kpGen.Init(new XWingKeyGenerationParameters(CryptoServicesRegistrar.SecureRandom));
 		return kpGen.GenerateKeyPair();
 	}
 
@@ -59,7 +57,7 @@ internal partial class XWingKem : Kem {
 	}
 
 	protected internal override byte[][] Encap(AsymmetricKeyParameter recipientPublicKey) {
-		return Encap(recipientPublicKey, new XWingKemGenerator(CryptoServicesRegistrar.GetSecureRandom()));
+		return Encap(recipientPublicKey, new XWingKemGenerator(CryptoServicesRegistrar.SecureRandom));
 	}
 
 	protected internal override byte[][] Encap(AsymmetricKeyParameter pkR, AsymmetricCipherKeyPair kpE) {
@@ -76,8 +74,8 @@ internal partial class XWingKem : Kem {
 	private byte[][] Encap(AsymmetricKeyParameter pkR, XWingKemGenerator generator) {
 		ISecretWithEncapsulation secEnc = generator.GenerateEncapsulated((XWingPublicKeyParameters)pkR);
 		byte[][] output = new byte[2][];
-		output[0] = secEnc.GetSecret();
-		output[1] = secEnc.GetEncapsulation();
+		output[0] = secEnc.Secret;
+		output[1] = secEnc.Encapsulation;
 		return output;
 	}
 

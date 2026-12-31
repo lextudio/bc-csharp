@@ -155,7 +155,7 @@ namespace Org.BouncyCastle.X509
             if (other == null)
                 throw new ArgumentNullException(nameof(other));
 
-            var revocations = other.GetRevokedCertificates();
+            var revocations = other.RevokedCertificates;
 
             if (revocations != null)
             {

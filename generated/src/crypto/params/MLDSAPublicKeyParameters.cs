@@ -9,10 +9,10 @@ public partial class MLDsaPublicKeyParameters : MLDsaKeyParameters {
 		return Arrays.Concatenate(rho, t1);
 	}
 
-	/*
-	 * Hash code for an ML-DSA key: rho is a uniformly random seed, and equal keys share it, so it stands for the
-	 * whole key. Shared with {@link MLDSAPrivateKeyParameters} so a key pair hashes alike.
-	 */
+	/// <summary>
+	/// Hash code for an ML-DSA key: rho is a uniformly random seed, and equal keys share it, so it stands for the
+	/// whole key. Shared with <see cref="MLDsaPrivateKeyParameters"/> so a key pair hashes alike.
+	/// </summary>
 	internal static int HashCode(MLDsaParameters parameters, byte[] rho) {
 		return 31 * parameters.Name.GetHashCode() + Arrays.HashCode(rho);
 	}

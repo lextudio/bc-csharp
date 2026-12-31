@@ -10,9 +10,9 @@ namespace Org.BouncyCastle.Asn1.Pkcs
         : Asn1Encodable
     {
         /// <summary>The default hash algorithm, SHA-1.</summary>
-        public readonly static AlgorithmIdentifier DefaultHashAlgorithm = new AlgorithmIdentifier(OiwObjectIdentifiers.IdSha1, DerNull.Instance);
+        public readonly static AlgorithmIdentifier DefaultHashAlgorithm = new AlgorithmIdentifier(IOiwObjectIdentifiers.IdSha1, DerNull.Instance);
         /// <summary>The default mask generation algorithm, MGF1 with SHA-1.</summary>
-        public readonly static AlgorithmIdentifier DefaultMaskGenAlgorithm = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1, DefaultHashAlgorithm);
+        public readonly static AlgorithmIdentifier DefaultMaskGenAlgorithm = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, DefaultHashAlgorithm);
         /// <summary>The default mask generation function, MGF1 with SHA-1.</summary>
         [Obsolete("Use 'DefaultMaskGenAlgorithm' instead")]
         public readonly static AlgorithmIdentifier DefaultMaskGenFunction = DefaultMaskGenAlgorithm;

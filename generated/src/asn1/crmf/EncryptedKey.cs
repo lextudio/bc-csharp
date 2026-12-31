@@ -8,11 +8,11 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using EnvelopedData = Org.BouncyCastle.Asn1.Cms.EnvelopedData;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * EncryptedKey ::= CHOICE {
- *          encryptedValue        EncryptedValue, -- deprecated
- *          envelopedData     [0] EnvelopedData }
- */
+/// <summary>
+/// EncryptedKey ::= CHOICE {
+///          encryptedValue        EncryptedValue, -- deprecated
+///          envelopedData     [0] EnvelopedData }
+/// </summary>
 public partial class EncryptedKey : Asn1Encodable, IAsn1Choice {
 	private EnvelopedData envelopedData;
 
@@ -53,15 +53,15 @@ public partial class EncryptedKey : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * <pre>
-	 *    EncryptedKey ::= CHOICE {
-	 *        encryptedValue        EncryptedValue, -- deprecated
-	 *        envelopedData     [0] EnvelopedData }
-	 *        -- The encrypted private key MUST be placed in the envelopedData
-	 *        -- encryptedContentInfo encryptedContent OCTET STRING.
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	///    EncryptedKey ::= CHOICE {
+	///        encryptedValue        EncryptedValue, -- deprecated
+	///        envelopedData     [0] EnvelopedData }
+	///        -- The encrypted private key MUST be placed in the envelopedData
+	///        -- encryptedContentInfo encryptedContent OCTET STRING.
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		if (encryptedValue != null) {
 			return encryptedValue.ToAsn1Object();

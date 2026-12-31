@@ -17,7 +17,7 @@ public partial class MLKemExtractor : IEncapsulatedSecretExtractor {
 		if (privateKey == null) {
 			throw new System.ArgumentNullException(null, "'privateKey' cannot be null");
 		}
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ML-KEM", privateKey.Parameters.GetClassicalSecurityStrength(), privateKey, CryptoServicePurpose.DECRYPTION));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ML-KEM", privateKey.Parameters.ClassicalSecurityStrength, privateKey, CryptoServicePurpose.Decryption));
 		this.privateKey = privateKey;
 		this.engine = MLKemEngine.GetInstance(privateKey.Parameters);
 	}

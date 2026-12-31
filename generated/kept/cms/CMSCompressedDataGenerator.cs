@@ -14,10 +14,10 @@ namespace Org.BouncyCastle.Cms
     public class CmsCompressedDataGenerator
     {
         /// <summary>The object identifier for ZLIB compression (<c>id-zlibCompress</c>).</summary>
-        public static readonly string ZLib = CmsObjectIdentifiers.ZlibCompress.Id;
+        public static readonly string ZLib = ICmsObjectIdentifiers.ZlibCompress.Id;
 
         private static readonly AlgorithmIdentifier ZLibCompressionAlgorithm =
-            new AlgorithmIdentifier(CmsObjectIdentifiers.ZlibCompress);
+            new AlgorithmIdentifier(ICmsObjectIdentifiers.ZlibCompress);
 
         /// <summary>Creates a compressed-data generator.</summary>
         public CmsCompressedDataGenerator()
@@ -26,7 +26,7 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Generate an object that contains an CMS CompressedData.</summary>
         [Obsolete("Use 'Generate(CmsTypedData, string)' instead")]
-        public CmsCompressedData Generate(CmsProcessable content, string compressionOid) =>
+        public CmsCompressedData Generate(ICmsProcessable content, string compressionOid) =>
             Generate(CmsUtilities.GetTypedData(content), compressionOid);
 
         /// <summary>Generates a CMS CompressedData message for <paramref name="content"/>.</summary>
@@ -37,7 +37,7 @@ namespace Org.BouncyCastle.Cms
         /// Thrown if <paramref name="compressionOid"/> is not supported.
         /// </exception>
         /// <exception cref="CmsException">Thrown if the content cannot be compressed.</exception>
-        public CmsCompressedData Generate(CmsTypedData content, string compressionOid)
+        public CmsCompressedData Generate(ICmsTypedData content, string compressionOid)
         {
             if (ZLib != compressionOid)
                 throw new ArgumentException("Unsupported compression algorithm: " + compressionOid,
@@ -62,7 +62,7 @@ namespace Org.BouncyCastle.Cms
 
             var compressedData = new CompressedData(ZLibCompressionAlgorithm, encapContentInfo);
 
-            var contentInfo = new ContentInfo(CmsObjectIdentifiers.CompressedData, compressedData);
+            var contentInfo = new ContentInfo(ICmsObjectIdentifiers.CompressedData, compressedData);
 
             return new CmsCompressedData(contentInfo);
         }

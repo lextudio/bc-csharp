@@ -3,13 +3,10 @@ namespace Org.BouncyCastle.Pqc.Math.Ntru.Parameters;
 using Org.BouncyCastle.Sharpen;
 using Polynomial = Org.BouncyCastle.Pqc.Math.Ntru.Polynomial;
 
-/*
- * Abstract class for all NTRU parameter sets.
- *
- * @see NTRUHPSParameterSet
- * @see NTRUHRSSParameterSet
- * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification document</a>
- */
+/// <summary>Abstract class for all NTRU parameter sets.</summary>
+/// <seealso cref="NtruhpsParameterSet"/>
+/// <seealso cref="NtruhrssParameterSet"/>
+/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 public abstract partial class NtruParameterSet {
 	private readonly int n;
 
@@ -29,159 +26,108 @@ public abstract partial class NtruParameterSet {
 		this.sharedKeyBytes = sharedKeyBytes;
 	}
 
-	/*
-	 * Creates a polynomial based on this parameter set.
-	 *
-	 * @return an instance of {@link Polynomial}
-	 */
+	/// <summary>Creates a polynomial based on this parameter set.</summary>
+	/// <returns>an instance of <see cref="Polynomial"/></returns>
 	public abstract Polynomial CreatePolynomial();
 
-	/*
-	 * n
-	 *
-	 * @return n is a prime and both 2 and 3 are of order n − 1 in (Z/n)×
-	 */
+	/// <summary>n</summary>
+	/// <returns>n is a prime and both 2 and 3 are of order n − 1 in (Z/n)×</returns>
 	public virtual int N() {
 		return n;
 	}
 
-	/*
-	 * logq
-	 *
-	 * @return log2(q)
-	 */
+	/// <summary>logq</summary>
+	/// <returns>log2(q)</returns>
 	public virtual int LogQ() {
 		return logQ;
 	}
 
-	/*
-	 * q
-	 *
-	 * @return q is a power of two
-	 */
+	/// <summary>q</summary>
+	/// <returns>q is a power of two</returns>
 	public virtual int Q() {
 		return 1 << logQ;
 	}
 
-	/*
-	 * The number of random bytes consumed by keygen.
-	 *
-	 * @return {@code key_seed_bits/8}
-	 */
+	/// <summary>The number of random bytes consumed by keygen.</summary>
+	/// <returns><c>key_seed_bits/8</c></returns>
 	public virtual int SeedBytes() {
 		return seedBytes;
 	}
 
-	/*
-	 * The number of bytes used to key the implicit rejection mechanism.
-	 *
-	 * @return {@code prf_key_bits/8}
-	 */
+	/// <summary>The number of bytes used to key the implicit rejection mechanism.</summary>
+	/// <returns><c>prf_key_bits/8</c></returns>
 	public virtual int PrfKeyBytes() {
 		return prfKeyBytes;
 	}
 
-	/*
-	 * @return {@code kem_shared_key_bits/8}
-	 */
+	/// <returns><c>kem_shared_key_bits/8</c></returns>
 	public virtual int SharedKeyBytes() {
 		return sharedKeyBytes;
 	}
 
-	/*
-	 * @return {@code sample_iid_bits/8}
-	 */
+	/// <returns><c>sample_iid_bits/8</c></returns>
 	public virtual int SampleIidBytes() {
 		return n - 1;
 	}
 
-	/*
-	 * @return {@code sample_xed_type_bits}
-	 */
+	/// <returns><c>sample_xed_type_bits</c></returns>
 	public virtual int SampleFixedTypeBytes() {
 		return (30 * (n - 1) + 7) / 8;
 	}
 
-	/*
-	 * @return {@code sample_key_bits/8}
-	 */
+	/// <returns><c>sample_key_bits/8</c></returns>
 	public abstract int SampleFgBytes();
 
-	/*
-	 * @return {@code sample_plaintext_bits/8}
-	 */
+	/// <returns><c>sample_plaintext_bits/8</c></returns>
 	public abstract int SampleRmBytes();
 
 	public virtual int PackDegree() {
 		return n - 1;
 	}
 
-	/*
-	 * @return {@code packed_s3_bytes}
-	 */
+	/// <returns><c>packed_s3_bytes</c></returns>
 	public virtual int PackTrinaryBytes() {
 		return (PackDegree() + 4) / 5;
 	}
 
-	/*
-	 * The number of bytes in a plaintext for the DPKE.
-	 *
-	 * @return {@code dpke_plaintext_bytes}
-	 */
+	/// <summary>The number of bytes in a plaintext for the DPKE.</summary>
+	/// <returns><c>dpke_plaintext_bytes</c></returns>
 	public virtual int OwcpaMsgBytes() {
 		return 2 * PackTrinaryBytes();
 	}
 
-	/*
-	 * The number of bytes in a public key for the DPKE.
-	 *
-	 * @return {@code dpke_public_key_bytes}
-	 */
+	/// <summary>The number of bytes in a public key for the DPKE.</summary>
+	/// <returns><c>dpke_public_key_bytes</c></returns>
 	public virtual int OwcpaPublicKeyBytes() {
 		return (logQ * PackDegree() + 7) / 8;
 	}
 
-	/*
-	 * The number of bytes in a private key for the DPKE.
-	 *
-	 * @return {@code dpke_private_key_bytes}
-	 */
+	/// <summary>The number of bytes in a private key for the DPKE.</summary>
+	/// <returns><c>dpke_private_key_bytes</c></returns>
 	public virtual int OwcpaSecretKeyBytes() {
 		return 2 * PackTrinaryBytes() + OwcpaPublicKeyBytes();
 	}
 
-	/*
-	 * The number of bytes in a ciphertext for the DPKE.
-	 *
-	 * @return {@code dpke_ciphertext_bytes}
-	 */
+	/// <summary>The number of bytes in a ciphertext for the DPKE.</summary>
+	/// <returns><c>dpke_ciphertext_bytes</c></returns>
 	public virtual int OwcpaBytes() {
 		return (logQ * PackDegree() + 7) / 8;
 	}
 
-	/*
-	 * The number of bytes in a public key for the KEM.
-	 *
-	 * @return {@code kem_public_key_bytes}
-	 */
+	/// <summary>The number of bytes in a public key for the KEM.</summary>
+	/// <returns><c>kem_public_key_bytes</c></returns>
 	public virtual int NtruPublicKeyBytes() {
 		return OwcpaPublicKeyBytes();
 	}
 
-	/*
-	 * The number of bytes in a private key for the KEM.
-	 *
-	 * @return {@code kem_private_key_bytes}
-	 */
+	/// <summary>The number of bytes in a private key for the KEM.</summary>
+	/// <returns><c>kem_private_key_bytes</c></returns>
 	public virtual int NtruSecretKeyBytes() {
 		return OwcpaSecretKeyBytes() + prfKeyBytes;
 	}
 
-	/*
-	 * The number of bytes in a ciphertext for the KEM.
-	 *
-	 * @return {@code kem_ciphertext_bytes}
-	 */
+	/// <summary>The number of bytes in a ciphertext for the KEM.</summary>
+	/// <returns><c>kem_ciphertext_bytes</c></returns>
 	public virtual int NtruCiphertextBytes() {
 		return OwcpaBytes();
 	}

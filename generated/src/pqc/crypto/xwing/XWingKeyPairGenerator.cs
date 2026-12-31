@@ -18,15 +18,12 @@ using X25519KeyPairGenerator = Org.BouncyCastle.Crypto.Generators.X25519KeyPairG
 using X25519PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.X25519PrivateKeyParameters;
 using X25519PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.X25519PublicKeyParameters;
 
-/*
- * Generates key pairs compatible with the X-Wing hybrid Key Encapsulation Mechanism (KEM).
- * <p>
- * This class produces key pairs that include both X25519 and ML-KEM-768 components,
- * suitable for use in the X-Wing KEM as specified in the IETF draft.
- * </p>
- *
- * @see <a href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/07/">X-Wing KEM Draft</a>
- */
+/// <summary>Generates key pairs compatible with the X-Wing hybrid Key Encapsulation Mechanism (KEM).</summary>
+/// <seealso href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/07/"/>
+/// <remarks>
+/// This class produces key pairs that include both X25519 and ML-KEM-768 components,
+/// suitable for use in the X-Wing KEM as specified in the IETF draft.
+/// </remarks>
 public partial class XWingKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private SecureRandom random;
 

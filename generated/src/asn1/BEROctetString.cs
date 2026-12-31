@@ -3,20 +3,20 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * ASN.1 OctetStrings, with indefinite length rules, and <i>constructed form</i> support.
- * <p>
- * The Basic Encoding Rules (BER) format allows encoding using so called "<i>constructed form</i>",
- * which DER and CER formats forbid allowing only "primitive form".
- * </p><p>
- * This class <b>always</b> produces the constructed form with underlying segments
- * in an indefinite length array.  If the input wasn't the same, then this output
- * is not faithful reproduction.
- * </p>
- * <p>
- * See {@link ASN1OctetString} for X.690 encoding rules of OCTET-STRING objects.
- * </p>
- */
+/// <summary>ASN.1 OctetStrings, with indefinite length rules, and constructed form support.</summary>
+/// <remarks>
+/// <para>
+/// The Basic Encoding Rules (BER) format allows encoding using so called "constructed form",
+/// which DER and CER formats forbid allowing only "primitive form".
+/// </para><para>
+/// This class always produces the constructed form with underlying segments
+/// in an indefinite length array.  If the input wasn't the same, then this output
+/// is not faithful reproduction.
+/// </para>
+/// <para>
+/// See <see cref="Asn1OctetString"/> for X.690 encoding rules of OCTET-STRING objects.
+/// </para>
+/// </remarks>
 public partial class BerOctetString : DerOctetString {
 	internal override Asn1Object ToDERObject() => MakeDer();
 
@@ -46,9 +46,7 @@ public partial class BerOctetString : DerOctetString {
 		return contents == null ? null : InternalWithContents(contents);
 	}
 
-	/*
-	 * Convert a vector of octet strings into a single byte string
-	 */
+	/// <summary>Convert a vector of octet strings into a single byte string</summary>
 	internal static byte[] FlattenOctetStrings(Asn1OctetString[] octetStrings) {
 		int count = octetStrings.Length;
 		switch (count) {
@@ -88,37 +86,31 @@ public partial class BerOctetString : DerOctetString {
 
 	private readonly Asn1OctetString[] elements;
 
-	/*
-	 * Create an OCTET-STRING object from a byte[]
-	 * @param string the octets making up the octet string.
-	 */
+	/// <summary>Create an OCTET-STRING object from a byte[]</summary>
+	/// <param name="string">the octets making up the octet string.</param>
 	public BerOctetString(byte[] @string) : this(@string, DEFAULT_SEGMENT_LIMIT) {
 	}
 
-	/*
-	 * Multiple {@link ASN1OctetString} data blocks are input,
-	 * the result is <i>constructed form</i>.
-	 *
-	 * @param elements an array of OCTET STRING to construct the BER OCTET STRING from.
-	 */
+	/// <summary>
+	/// Multiple <see cref="Asn1OctetString"/> data blocks are input,
+	/// the result is constructed form.
+	/// </summary>
+	/// <param name="elements">an array of OCTET STRING to construct the BER OCTET STRING from.</param>
 	public BerOctetString(Asn1OctetString[] elements) : this(elements, DEFAULT_SEGMENT_LIMIT) {
 	}
 
-	/*
-	 * Create an OCTET-STRING object from a byte[]
-	 * @param string the octets making up the octet string.
-	 * @param segmentLimit the number of octets stored in each DER encoded component OCTET STRING.
-	 */
+	/// <summary>Create an OCTET-STRING object from a byte[]</summary>
+	/// <param name="string">the octets making up the octet string.</param>
+	/// <param name="segmentLimit">the number of octets stored in each DER encoded component OCTET STRING.</param>
 	public BerOctetString(byte[] @string, int segmentLimit) : this(@string, null, segmentLimit) {
 	}
 
-	/*
-	 * Multiple {@link ASN1OctetString} data blocks are input,
-	 * the result is <i>constructed form</i>.
-	 *
-	 * @param elements an array of OCTET STRING to construct the BER OCTET STRING from.
-	 * @param segmentLimit the number of octets stored in each DER encoded component OCTET STRING.
-	 */
+	/// <summary>
+	/// Multiple <see cref="Asn1OctetString"/> data blocks are input,
+	/// the result is constructed form.
+	/// </summary>
+	/// <param name="elements">an array of OCTET STRING to construct the BER OCTET STRING from.</param>
+	/// <param name="segmentLimit">the number of octets stored in each DER encoded component OCTET STRING.</param>
 	public BerOctetString(Asn1OctetString[] elements, int segmentLimit) : this(FlattenOctetStrings(elements), elements, segmentLimit) {
 	}
 
@@ -153,7 +145,7 @@ public partial class BerOctetString : DerOctetString {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteIdentifier(withTag, IBerTags.CONSTRUCTED | IBerTags.OCTET_STRING);
+		@out.WriteIdentifier(withTag, IBerTags.Constructed | IBerTags.OctetString);
 		@out.Write(0x80);
 		if (null != elements) {
 			@out.WritePrimitives(elements);

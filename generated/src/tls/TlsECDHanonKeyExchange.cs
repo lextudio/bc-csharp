@@ -1,13 +1,11 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * (D)TLS ECDH_anon key exchange (see RFC 4492).
- */
+/// <summary>(D)TLS ECDH_anon key exchange (see RFC 4492).</summary>
 public partial class TlsECDHanonKeyExchange : AbstractTlsKeyExchange {
 	private static int CheckKeyExchange(int keyExchange) {
 		switch (keyExchange) {
@@ -20,7 +18,7 @@ public partial class TlsECDHanonKeyExchange : AbstractTlsKeyExchange {
 
 	protected TlsECConfig m_ecConfig;
 
-	protected TlsAgreement m_agreement;
+	protected ITlsAgreement m_agreement;
 
 	public TlsECDHanonKeyExchange(int keyExchange) : this(keyExchange, null) {
 	}
@@ -32,7 +30,7 @@ public partial class TlsECDHanonKeyExchange : AbstractTlsKeyExchange {
 	public override void SkipServerCredentials() {
 	}
 
-	public override void ProcessServerCredentials(TlsCredentials serverCredentials) {
+	public override void ProcessServerCredentials(ITlsCredentials serverCredentials) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
@@ -62,11 +60,13 @@ public partial class TlsECDHanonKeyExchange : AbstractTlsKeyExchange {
 		ProcessEphemeral(point);
 	}
 
-	public override short[] GetClientCertificateTypes() {
-		return null;
+	public override short[] ClientCertificateTypes {
+		get {
+			return null;
+		}
 	}
 
-	public override void ProcessClientCredentials(TlsCredentials clientCredentials) {
+	public override void ProcessClientCredentials(ITlsCredentials clientCredentials) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
@@ -85,7 +85,7 @@ public partial class TlsECDHanonKeyExchange : AbstractTlsKeyExchange {
 		ProcessEphemeral(point);
 	}
 
-	public override TlsSecret GeneratePreMasterSecret() {
+	public override ITlsSecret GeneratePreMasterSecret() {
 		return m_agreement.CalculateSecret();
 	}
 

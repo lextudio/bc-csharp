@@ -8,33 +8,32 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The DataGroupHash object.
- * <pre>
- * DataGroupHash  ::=  SEQUENCE {
- *      dataGroupNumber         DataGroupNumber,
- *      dataGroupHashValue     OCTET STRING }
- *
- * DataGroupNumber ::= INTEGER {
- *         dataGroup1    (1),
- *         dataGroup1    (2),
- *         dataGroup1    (3),
- *         dataGroup1    (4),
- *         dataGroup1    (5),
- *         dataGroup1    (6),
- *         dataGroup1    (7),
- *         dataGroup1    (8),
- *         dataGroup1    (9),
- *         dataGroup1    (10),
- *         dataGroup1    (11),
- *         dataGroup1    (12),
- *         dataGroup1    (13),
- *         dataGroup1    (14),
- *         dataGroup1    (15),
- *         dataGroup1    (16) }
- *
- * </pre>
- */
+/// <summary>The DataGroupHash object.</summary>
+/// <remarks>
+/// <code>
+/// DataGroupHash  ::=  SEQUENCE {
+///      dataGroupNumber         DataGroupNumber,
+///      dataGroupHashValue     OCTET STRING }
+///
+/// DataGroupNumber ::= INTEGER {
+///         dataGroup1    (1),
+///         dataGroup1    (2),
+///         dataGroup1    (3),
+///         dataGroup1    (4),
+///         dataGroup1    (5),
+///         dataGroup1    (6),
+///         dataGroup1    (7),
+///         dataGroup1    (8),
+///         dataGroup1    (9),
+///         dataGroup1    (10),
+///         dataGroup1    (11),
+///         dataGroup1    (12),
+///         dataGroup1    (13),
+///         dataGroup1    (14),
+///         dataGroup1    (15),
+///         dataGroup1    (16) }
+/// </code>
+/// </remarks>
 public partial class DataGroupHash : Asn1Encodable {
 	internal DerInteger dataGroupNumber;
 

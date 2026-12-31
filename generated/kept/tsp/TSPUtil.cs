@@ -22,7 +22,7 @@ namespace Org.BouncyCastle.Tsp
     /// <summary>The resolution to which the generation time of a time-stamp token is rounded down.</summary>
     public enum Resolution
     {
-        R_SECONDS, R_TENTHS_OF_SECONDS, R_HUNDREDTHS_OF_SECONDS, R_MILLISECONDS
+        RSeconds, RTenthsOfSeconds, RHundredthsOfSeconds, RMilliseconds
     }
 
     /// <summary>Utility methods for the time stamp protocol.</summary>
@@ -34,23 +34,23 @@ namespace Org.BouncyCastle.Tsp
 
         static TspUtil()
         {
-            DigestLengths.Add(PkcsObjectIdentifiers.MD5, 16);
-            DigestLengths.Add(OiwObjectIdentifiers.IdSha1, 20);
-            DigestLengths.Add(NistObjectIdentifiers.IdSha224, 28);
-            DigestLengths.Add(NistObjectIdentifiers.IdSha256, 32);
-            DigestLengths.Add(NistObjectIdentifiers.IdSha384, 48);
-            DigestLengths.Add(NistObjectIdentifiers.IdSha512, 64);
-            DigestLengths.Add(NistObjectIdentifiers.IdSha3_224, 28);
-            DigestLengths.Add(NistObjectIdentifiers.IdSha3_256, 32);
-            DigestLengths.Add(NistObjectIdentifiers.IdSha3_384, 48);
-            DigestLengths.Add(NistObjectIdentifiers.IdSha3_512, 64);
-            DigestLengths.Add(TeleTrusTObjectIdentifiers.RipeMD128, 16);
-            DigestLengths.Add(TeleTrusTObjectIdentifiers.RipeMD160, 20);
-            DigestLengths.Add(TeleTrusTObjectIdentifiers.RipeMD256, 32);
-            DigestLengths.Add(CryptoProObjectIdentifiers.GostR3411, 32);
-            DigestLengths.Add(RosstandartObjectIdentifiers.id_tc26_gost_3411_12_256, 32);
-            DigestLengths.Add(RosstandartObjectIdentifiers.id_tc26_gost_3411_12_512, 64);
-            DigestLengths.Add(GMObjectIdentifiers.sm3, 32);
+            DigestLengths.Add(IPkcsObjectIdentifiers.Md5, 16);
+            DigestLengths.Add(IOiwObjectIdentifiers.IdSha1, 20);
+            DigestLengths.Add(INistObjectIdentifiers.IdSha224, 28);
+            DigestLengths.Add(INistObjectIdentifiers.IdSha256, 32);
+            DigestLengths.Add(INistObjectIdentifiers.IdSha384, 48);
+            DigestLengths.Add(INistObjectIdentifiers.IdSha512, 64);
+            DigestLengths.Add(INistObjectIdentifiers.IdSha3_224, 28);
+            DigestLengths.Add(INistObjectIdentifiers.IdSha3_256, 32);
+            DigestLengths.Add(INistObjectIdentifiers.IdSha3_384, 48);
+            DigestLengths.Add(INistObjectIdentifiers.IdSha3_512, 64);
+            DigestLengths.Add(ITeleTrusTObjectIdentifiers.RipeMD128, 16);
+            DigestLengths.Add(ITeleTrusTObjectIdentifiers.RipeMD160, 20);
+            DigestLengths.Add(ITeleTrusTObjectIdentifiers.RipeMD256, 32);
+            DigestLengths.Add(ICryptoProObjectIdentifiers.GostR3411, 32);
+            DigestLengths.Add(IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_256, 32);
+            DigestLengths.Add(IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_512, 64);
+            DigestLengths.Add(IGMObjectIdentifiers.sm3, 32);
         }
 
         /// <summary>
@@ -70,7 +70,7 @@ namespace Org.BouncyCastle.Tsp
             if (unsignedAttributes != null)
             {
                 foreach (Asn1.Cms.Attribute tsAttr in unsignedAttributes.GetAll(
-                    PkcsObjectIdentifiers.IdAASignatureTimeStampToken))
+                    IPkcsObjectIdentifiers.IdAASignatureTimeStampToken))
                 {
                     foreach (Asn1Encodable asn1 in tsAttr.AttrValues)
                     {
@@ -82,7 +82,7 @@ namespace Org.BouncyCastle.Tsp
                             TimeStampTokenInfo tstInfo = timeStampToken.TimeStampInfo;
 
                             byte[] expectedDigest = DigestUtilities.CalculateDigest(tstInfo.HashAlgorithm,
-                                signerInfo.GetSignature());
+                                signerInfo.Signature);
 
                             if (!Arrays.FixedTimeEquals(expectedDigest, tstInfo.MessageImprintDigest.GetOctets()))
                                 throw new TspValidationException("Incorrect digest in message imprint");
@@ -159,13 +159,13 @@ namespace Org.BouncyCastle.Tsp
         {
             switch (resolution)
             {
-            case Resolution.R_SECONDS:
+            case Resolution.RSeconds:
                 return DateTimeUtilities.WithPrecisionSecond(dateTime);
-            case Resolution.R_TENTHS_OF_SECONDS:
+            case Resolution.RTenthsOfSeconds:
                 return DateTimeUtilities.WithPrecisionDecisecond(dateTime);
-            case Resolution.R_HUNDREDTHS_OF_SECONDS:
+            case Resolution.RHundredthsOfSeconds:
                 return DateTimeUtilities.WithPrecisionCentisecond(dateTime);
-            case Resolution.R_MILLISECONDS:
+            case Resolution.RMilliseconds:
                 return DateTimeUtilities.WithPrecisionMillisecond(dateTime);
             default:
                 throw new ArgumentException("Invalid enum value", nameof(resolution));

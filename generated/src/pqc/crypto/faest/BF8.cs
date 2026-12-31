@@ -2,27 +2,27 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * GF(2^8) arithmetic for FAEST v2.0's S-box computation.
- * <p>
- * Reduction polynomial: x^8 + x^4 + x^3 + x + 1 (modulus low-word 0x1b),
- * the standard AES Rijndael polynomial.
- * <p>
- * Everything here is bit-serial constant-time &mdash; no S-box / inverse table
- * lookups. This matters in FAEST because the inputs to {@link #inv} (and
- * therefore the S-box) are derived from the secret AES key; a table-based
- * implementation would leak the key via cache timing.
- * <p>
- * faest-ref source of truth: {@code fields.c} (bf8_*).
- */
+/// <summary>GF(2^8) arithmetic for FAEST v2.0's S-box computation.</summary>
+/// <remarks>
+/// <para>
+/// Reduction polynomial: x^8 + x^4 + x^3 + x + 1 (modulus low-word 0x1b),
+/// the standard AES Rijndael polynomial.
+/// </para><para>
+/// Everything here is bit-serial constant-time — no S-box / inverse table
+/// lookups. This matters in FAEST because the inputs to <c>inv</c> (and
+/// therefore the S-box) are derived from the secret AES key; a table-based
+/// implementation would leak the key via cache timing.
+/// </para><para>
+/// faest-ref source of truth: <c>fields.c</c> (bf8_*).</para>
+/// </remarks>
 internal sealed partial class Bf8 {
-	/* Reduction-polynomial low byte = AES Rijndael polynomial. faest-ref: fields.c:13. */
+	/// <summary>Reduction-polynomial low byte = AES Rijndael polynomial. faest-ref: fields.c:13.</summary>
 	internal const int MODULUS = 0x1b;
 
 	private Bf8() {
 	}
 
-	/* {@code a * b} in GF(2^8). faest-ref: {@code bf8_mul}, fields.c:71. */
+	/// <summary><c>a * b</c> in GF(2^8). faest-ref: <c>bf8_mul</c>, fields.c:71.</summary>
 	internal static int Mul(int a, int b) {
 		a &= 0xff;
 		b &= 0xff;
@@ -35,16 +35,16 @@ internal sealed partial class Bf8 {
 		return result & 0xff;
 	}
 
-	/* {@code a^2} in GF(2^8). faest-ref: {@code bf8_square}, fields.c:81. */
+	/// <summary><c>a^2</c> in GF(2^8). faest-ref: <c>bf8_square</c>, fields.c:81.</summary>
 	internal static int Square(int a) {
 		return Mul(a, a);
 	}
 
-	/*
-	 * {@code a^-1} in GF(2^8) via repeated squaring: {@code a^254}.
-	 * {@code bf8_inv(0) == 0} by the squaring chain, which is the convention
-	 * the AES S-box relies on. faest-ref: {@code bf8_inv}, fields.c:92.
-	 */
+	/// <summary>
+	/// <c>a^-1</c> in GF(2^8) via repeated squaring: <c>a^254</c>.
+	/// <c>bf8_inv(0) == 0</c> by the squaring chain, which is the convention
+	/// the AES S-box relies on. faest-ref: <c>bf8_inv</c>, fields.c:92.
+	/// </summary>
 	internal static int Inv(int a) {
 		int t2 = Square(a);
 		int t3 = Mul(a, t2);
@@ -59,14 +59,14 @@ internal sealed partial class Bf8 {
 		return Mul(t252, t2);
 	}
 
-	/*
-	 * Squaring on the GF(2^8) "bit-vector" representation: {@code x} is an
-	 * eight-element array where {@code x[i]} holds bit {@code i} of the
-	 * GF(2^8) element. Outputs {@code x[i]^2}'s bit representation in place.
-	 * Used by the FAEST proof primitives to square bit-decomposed witnesses
-	 * without going through {@link #square}. faest-ref: {@code bits_sq},
-	 * fields.c:44.
-	 */
+	/// <summary>
+	/// Squaring on the GF(2^8) "bit-vector" representation: <c>x</c> is an
+	/// eight-element array where <c>x[i]</c> holds bit <c>i</c> of the
+	/// GF(2^8) element. Outputs <c>x[i]^2</c>'s bit representation in place.
+	/// Used by the FAEST proof primitives to square bit-decomposed witnesses
+	/// without going through <c>square</c>. faest-ref: <c>bits_sq</c>,
+	/// fields.c:44.
+	/// </summary>
 	internal static void Bits_sq(byte[] x) {
 		byte x0 = x[0];
 		byte x1 = x[1];
@@ -86,7 +86,7 @@ internal sealed partial class Bf8 {
 		x[7] = (byte)((sbyte)x6 ^ (sbyte)x7);
 	}
 
-	/* XOR-parity of the eight bits of {@code v}. */
+	/// <summary>XOR-parity of the eight bits of <c>v</c>.</summary>
 	internal static int Parity(int v) {
 		v &= 0xff;
 		v ^= v >>> 4;

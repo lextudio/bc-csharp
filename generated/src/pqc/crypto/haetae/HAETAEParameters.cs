@@ -2,13 +2,11 @@ namespace Org.BouncyCastle.Pqc.Crypto.Haetae;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Parameters for the HAETAE signature scheme (Modes 2, 3, and 5).
- * <p>
- * This class mirrors the constants defined in <code>params.h</code>.
- * Instances are immutable and can be shared freely.
- * </p>
- */
+/// <summary>Parameters for the HAETAE signature scheme (Modes 2, 3, and 5).</summary>
+/// <remarks>
+/// This class mirrors the constants defined in <c>params.h</c>.
+/// Instances are immutable and can be shared freely.
+/// </remarks>
 public partial class HaetaeParameters {
 	// ==================== Mode Instances ====================
 	public static readonly HaetaeParameters haetae2 = new HaetaeParameters("HAETAE-2", 2, 4, 58, 9846.02, 9838.98, 12777.52, 48.858, 8192, 4096, 13, 39.191835884530846, 1474, 132, 7, 512, 9, 480, 96, new long[] { 0x770077e2e41aL, 0x1162L }, new long[] { 0x693861ad937bL, 0x9caa56L }, 13, 239, 13, 6, new RansEncSymbol[] { new RansEncSymbol(801112064, -1416664605, 0, 642, 8), new RansEncSymbol(515899392, -2060187564, 382, 778, 7), new RansEncSymbol(136314880, -66076419, 628, 959, 6), new RansEncSymbol(14680064, -1840700269, 693, 1017, 2), new RansEncSymbol(2097152, -1, 1723, 1023, 0), new RansEncSymbol(2097152, -1, 1724, 1023, 0), new RansEncSymbol(2097152, -1, 1725, 1023, 0), new RansEncSymbol(2097152, -1, 1726, 1023, 0), new RansEncSymbol(2097152, -1, 1727, 1023, 0), new RansEncSymbol(2097152, -1, 1728, 1023, 0), new RansEncSymbol(14680064, -1840700269, 706, 1017, 2), new RansEncSymbol(136314880, -66076419, 713, 959, 6), new RansEncSymbol(515899392, -2060187564, 778, 778, 7) }, new RansDecSymbol[] { new RansDecSymbol(0, 382), new RansDecSymbol(382, 246), new RansDecSymbol(628, 65), new RansDecSymbol(693, 7), new RansDecSymbol(700, 1), new RansDecSymbol(701, 1), new RansDecSymbol(702, 1), new RansDecSymbol(703, 1), new RansDecSymbol(704, 1), new RansDecSymbol(705, 1), new RansDecSymbol(706, 7), new RansDecSymbol(713, 65), new RansDecSymbol(778, 246) }, new RansEncSymbol[] { new RansEncSymbol(2097152, -1, 1023, 1023, 0), new RansEncSymbol(2097152, -1, 1024, 1023, 0), new RansEncSymbol(2097152, -1, 1025, 1023, 0), new RansEncSymbol(10485760, -858993459, 3, 1019, 2), new RansEncSymbol(121634816, -1925330167, 8, 966, 5), new RansEncSymbol(515899392, -2060187564, 66, 778, 7), new RansEncSymbol(834666496, -1532375266, 312, 626, 8), new RansEncSymbol(517996544, -2069235255, 710, 777, 7), new RansEncSymbol(123731968, -1965493508, 957, 965, 5), new RansEncSymbol(10485760, -858993459, 1016, 1019, 2), new RansEncSymbol(2097152, -1, 2044, 1023, 0), new RansEncSymbol(2097152, -1, 2045, 1023, 0), new RansEncSymbol(2097152, -1, 2046, 1023, 0) }, new RansDecSymbol[] { new RansDecSymbol(0, 1), new RansDecSymbol(1, 1), new RansDecSymbol(2, 1), new RansDecSymbol(3, 5), new RansDecSymbol(8, 58), new RansDecSymbol(66, 246), new RansDecSymbol(312, 398), new RansDecSymbol(710, 247), new RansDecSymbol(957, 59), new RansDecSymbol(1016, 5), new RansDecSymbol(1021, 1), new RansDecSymbol(1022, 1), new RansDecSymbol(1023, 1) }, new short[] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16 }, new short[] { 0, 1, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 10, 11, 12 });
@@ -18,50 +16,32 @@ public partial class HaetaeParameters {
 	public static readonly HaetaeParameters haetae5 = new HaetaeParameters("HAETAE-5", 4, 7, 128, 22343.66, 22334.95, 24441.49, 55.13, 8192, 4096, 13, 53.0659966456864, 2948, 501, 358, 256, 8, 512, 64, new long[] { 0x700ff3e8890dL, 0x702L }, new long[] { 0x5768588eed31L, 0x73bd40L }, 33, 471, 19, 9, new RansEncSymbol[] { new RansEncSymbol(255852544, -2041869698, 0, 902, 6), new RansEncSymbol(245366784, -1945583475, 122, 907, 6), new RansEncSymbol(213909504, -1600085855, 239, 922, 6), new RansEncSymbol(169869312, -901412889, 341, 943, 6), new RansEncSymbol(123731968, -1965493508, 422, 965, 5), new RansEncSymbol(81788928, -770891565, 481, 985, 5), new RansEncSymbol(48234496, -1307163959, 520, 1001, 4), new RansEncSymbol(27262976, -1651910498, 543, 1011, 3), new RansEncSymbol(12582912, -1431655765, 556, 1018, 2), new RansEncSymbol(6291456, -1431655765, 562, 1021, 1), new RansEncSymbol(2097152, -1, 1588, 1023, 0), new RansEncSymbol(2097152, -1, 1589, 1023, 0), new RansEncSymbol(2097152, -1, 1590, 1023, 0), new RansEncSymbol(2097152, -1, 1591, 1023, 0), new RansEncSymbol(2097152, -1, 1592, 1023, 0), new RansEncSymbol(2097152, -1, 1593, 1023, 0), new RansEncSymbol(2097152, -1, 1594, 1023, 0), new RansEncSymbol(2097152, -1, 1595, 1023, 0), new RansEncSymbol(2097152, -1, 1596, 1023, 0), new RansEncSymbol(2097152, -1, 1597, 1023, 0), new RansEncSymbol(2097152, -1, 1598, 1023, 0), new RansEncSymbol(2097152, -1, 1599, 1023, 0), new RansEncSymbol(2097152, -1, 1600, 1023, 0), new RansEncSymbol(2097152, -1, 1601, 1023, 0), new RansEncSymbol(6291456, -1431655765, 579, 1021, 1), new RansEncSymbol(12582912, -1431655765, 582, 1018, 2), new RansEncSymbol(27262976, -1651910498, 588, 1011, 3), new RansEncSymbol(50331648, -1431655765, 601, 1000, 4), new RansEncSymbol(81788928, -770891565, 625, 985, 5), new RansEncSymbol(123731968, -1965493508, 664, 965, 5), new RansEncSymbol(169869312, -901412889, 723, 943, 6), new RansEncSymbol(213909504, -1600085855, 804, 922, 6), new RansEncSymbol(247463936, -1965493508, 906, 906, 6) }, new RansDecSymbol[] { new RansDecSymbol(0, 122), new RansDecSymbol(122, 117), new RansDecSymbol(239, 102), new RansDecSymbol(341, 81), new RansDecSymbol(422, 59), new RansDecSymbol(481, 39), new RansDecSymbol(520, 23), new RansDecSymbol(543, 13), new RansDecSymbol(556, 6), new RansDecSymbol(562, 3), new RansDecSymbol(565, 1), new RansDecSymbol(566, 1), new RansDecSymbol(567, 1), new RansDecSymbol(568, 1), new RansDecSymbol(569, 1), new RansDecSymbol(570, 1), new RansDecSymbol(571, 1), new RansDecSymbol(572, 1), new RansDecSymbol(573, 1), new RansDecSymbol(574, 1), new RansDecSymbol(575, 1), new RansDecSymbol(576, 1), new RansDecSymbol(577, 1), new RansDecSymbol(578, 1), new RansDecSymbol(579, 3), new RansDecSymbol(582, 6), new RansDecSymbol(588, 13), new RansDecSymbol(601, 24), new RansDecSymbol(625, 39), new RansDecSymbol(664, 59), new RansDecSymbol(723, 81), new RansDecSymbol(804, 102), new RansDecSymbol(906, 118) }, new RansEncSymbol[] { new RansEncSymbol(2097152, -1, 1023, 1023, 0), new RansEncSymbol(2097152, -1, 1024, 1023, 0), new RansEncSymbol(2097152, -1, 1025, 1023, 0), new RansEncSymbol(2097152, -1, 1026, 1023, 0), new RansEncSymbol(4194304, -2147483648, 4, 1022, 0), new RansEncSymbol(27262976, -1651910498, 6, 1011, 3), new RansEncSymbol(100663296, -1431655765, 19, 976, 5), new RansEncSymbol(247463936, -1965493508, 67, 906, 6), new RansEncSymbol(427819008, -1600085855, 185, 820, 7), new RansEncSymbol(513802240, -2051066014, 389, 779, 7), new RansEncSymbol(427819008, -1600085855, 634, 820, 7), new RansEncSymbol(247463936, -1965493508, 838, 906, 6), new RansEncSymbol(100663296, -1431655765, 956, 976, 5), new RansEncSymbol(29360128, -1840700269, 1004, 1010, 3), new RansEncSymbol(4194304, -2147483648, 1018, 1022, 0), new RansEncSymbol(2097152, -1, 2043, 1023, 0), new RansEncSymbol(2097152, -1, 2044, 1023, 0), new RansEncSymbol(2097152, -1, 2045, 1023, 0), new RansEncSymbol(2097152, -1, 2046, 1023, 0) }, new RansDecSymbol[] { new RansDecSymbol(0, 1), new RansDecSymbol(1, 1), new RansDecSymbol(2, 1), new RansDecSymbol(3, 1), new RansDecSymbol(4, 2), new RansDecSymbol(6, 13), new RansDecSymbol(19, 48), new RansDecSymbol(67, 118), new RansDecSymbol(185, 204), new RansDecSymbol(389, 245), new RansDecSymbol(634, 204), new RansDecSymbol(838, 118), new RansDecSymbol(956, 48), new RansDecSymbol(1004, 14), new RansDecSymbol(1018, 2), new RansDecSymbol(1020, 1), new RansDecSymbol(1021, 1), new RansDecSymbol(1022, 1), new RansDecSymbol(1023, 1) }, new short[] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12 }, new short[] { 0, 1, 2, 3, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 15, 16, 17, 18 });
 
 	// ==================== Common Constants (same for all modes) ====================
-	/*
-	 * Size of the seed (bytes)
-	 */
-	public const int SEED_BYTES = 32;
+	/// <summary>Size of the seed (bytes)</summary>
+	public const int SeedBytes = 32;
 
-	/*
-	 * Size of the challenge hash (bytes)
-	 */
-	public const int CRH_BYTES = 64;
+	/// <summary>Size of the challenge hash (bytes)</summary>
+	public const int CrhBytes = 64;
 
-	/*
-	 * Ring dimension N
-	 */
+	/// <summary>Ring dimension N</summary>
 	public const int N = 256;
 
-	/*
-	 * Modulus Q
-	 */
+	/// <summary>Modulus Q</summary>
 	public const int Q = 64513;
 
-	/*
-	 * 2 * Q
-	 */
-	public const int DQ = Q * 2;
+	/// <summary>2 * Q</summary>
+	public const int Dq = Q * 2;
 
-	/*
-	 * η parameter (always 1)
-	 */
-	public const int ETA = 1;
+	/// <summary>η parameter (always 1)</summary>
+	public const int Eta = 1;
 
-	/*
-	 * Packed size of a polynomial with η‑coefficients
-	 */
-	public const int POLYETA_PACKED_BYTES = 64;
+	/// <summary>Packed size of a polynomial with η‑coefficients</summary>
+	public const int PolyetaPackedBytes = 64;
 
-	/*
-	 * Packed size of a challenge polynomial
-	 */
-	public const int POLYC_PACKED_BYTES = 32;
+	/// <summary>Packed size of a challenge polynomial</summary>
+	public const int PolycPackedBytes = 32;
 
-	/*
-	 * Packed size of polynomial high bits (N * 9 / 8)
-	 */
-	public const int POLY_HIGHBITS_PACKED_BYTES = N * 9 / 8;
+	/// <summary>Packed size of polynomial high bits (N * 9 / 8)</summary>
+	public const int PolyHighbitsPackedBytes = N * 9 / 8;
 
 	// 288
 	// ==================== Instance Fields ====================
@@ -190,9 +170,9 @@ public partial class HaetaeParameters {
 		this.b0Sq = (long)(b0 * b0);
 		this.b1Sq = (long)(b1 * b1);
 		this.b2Sq = (long)(b2 * b2);
-		this.polyveckHighbitsPackedBytes = POLY_HIGHBITS_PACKED_BYTES * k;
-		this.publicKeyBytes = SEED_BYTES + k * polyqPackedBytes;
-		this.secretKeyBytes = publicKeyBytes + m * POLYETA_PACKED_BYTES + k * poly2etaPackedBytes + SEED_BYTES;
+		this.polyveckHighbitsPackedBytes = PolyHighbitsPackedBytes * k;
+		this.publicKeyBytes = SeedBytes + k * polyqPackedBytes;
+		this.secretKeyBytes = publicKeyBytes + m * PolyetaPackedBytes + k * poly2etaPackedBytes + SeedBytes;
 	}
 
 	private static short[] BuildSymbolTable(RansDecSymbol[] dsyms) {
@@ -210,172 +190,242 @@ public partial class HaetaeParameters {
 	}
 
 	// ==================== Getters ====================
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
-	public virtual int GetK() {
-		return k;
+	public virtual int K {
+		get {
+			return k;
+		}
 	}
 
-	public virtual int GetL() {
-		return l;
+	public virtual int L {
+		get {
+			return l;
+		}
 	}
 
-	public virtual int GetM() {
-		return m;
+	public virtual int M {
+		get {
+			return m;
+		}
 	}
 
-	public virtual int GetTau() {
-		return tau;
+	public virtual int Tau {
+		get {
+			return tau;
+		}
 	}
 
-	public virtual double GetB0() {
-		return b0;
+	public virtual double B0 {
+		get {
+			return b0;
+		}
 	}
 
-	public virtual double GetB1() {
-		return b1;
+	public virtual double B1 {
+		get {
+			return b1;
+		}
 	}
 
-	public virtual double GetB2() {
-		return b2;
+	public virtual double B2 {
+		get {
+			return b2;
+		}
 	}
 
-	public virtual double GetGamma() {
-		return gamma;
+	public virtual double Gamma {
+		get {
+			return gamma;
+		}
 	}
 
-	public virtual int GetLn() {
-		return ln;
+	public virtual int Ln {
+		get {
+			return ln;
+		}
 	}
 
-	public virtual int GetLnHalf() {
-		return lnHalf;
+	public virtual int LnHalf {
+		get {
+			return lnHalf;
+		}
 	}
 
-	public virtual int GetLnBits() {
-		return lnBits;
+	public virtual int LnBits {
+		get {
+			return lnBits;
+		}
 	}
 
-	public virtual double GetSqnm() {
-		return sqnm;
+	public virtual double Sqnm {
+		get {
+			return sqnm;
+		}
 	}
 
-	/*
-	 * Size of the signature in bytes
-	 */
-	public virtual int GetCryptoBytes() {
-		return cryptoBytes;
+	/// <summary>Size of the signature in bytes</summary>
+	public virtual int CryptoBytes {
+		get {
+			return cryptoBytes;
+		}
 	}
 
-	public virtual int GetBaseEncHbZ1() {
-		return baseEncHbZ1;
+	public virtual int BaseEncHbZ1 {
+		get {
+			return baseEncHbZ1;
+		}
 	}
 
-	public virtual int GetBaseEncH() {
-		return baseEncH;
+	public virtual int BaseEncH {
+		get {
+			return baseEncH;
+		}
 	}
 
-	public virtual int GetAlphaHint() {
-		return alphaHint;
+	public virtual int AlphaHint {
+		get {
+			return alphaHint;
+		}
 	}
 
-	public virtual int GetLogAlphaHint() {
-		return logAlphaHint;
+	public virtual int LogAlphaHint {
+		get {
+			return logAlphaHint;
+		}
 	}
 
-	/*
-	 * Packed size of a polynomial with coefficients modulo Q
-	 */
-	public virtual int GetPolyqPackedBytes() {
-		return polyqPackedBytes;
+	/// <summary>Packed size of a polynomial with coefficients modulo Q</summary>
+	public virtual int PolyqPackedBytes {
+		get {
+			return polyqPackedBytes;
+		}
 	}
 
-	/*
-	 * Packed size of a polynomial with coefficients in [‑2η, 2η]
-	 */
-	public virtual int GetPoly2etaPackedBytes() {
-		return poly2etaPackedBytes;
+	/// <summary>Packed size of a polynomial with coefficients in [‑2η, 2η]</summary>
+	public virtual int Poly2etaPackedBytes {
+		get {
+			return poly2etaPackedBytes;
+		}
 	}
 
-	public virtual int GetHalfAlphaHint() {
-		return halfAlphaHint;
+	public virtual int HalfAlphaHint {
+		get {
+			return halfAlphaHint;
+		}
 	}
 
-	public virtual long GetB0Sq() {
-		return b0Sq;
+	public virtual long B0Sq {
+		get {
+			return b0Sq;
+		}
 	}
 
-	public virtual long GetB1Sq() {
-		return b1Sq;
+	public virtual long B1Sq {
+		get {
+			return b1Sq;
+		}
 	}
 
-	public virtual long GetB2Sq() {
-		return b2Sq;
+	public virtual long B2Sq {
+		get {
+			return b2Sq;
+		}
 	}
 
-	public virtual int GetPolyveckHighbitsPackedBytes() {
-		return polyveckHighbitsPackedBytes;
+	public virtual int PolyveckHighbitsPackedBytes {
+		get {
+			return polyveckHighbitsPackedBytes;
+		}
 	}
 
-	public virtual int GetPublicKeyBytes() {
-		return publicKeyBytes;
+	public virtual int PublicKeyBytes {
+		get {
+			return publicKeyBytes;
+		}
 	}
 
-	public virtual int GetSecretKeyBytes() {
-		return secretKeyBytes;
+	public virtual int SecretKeyBytes {
+		get {
+			return secretKeyBytes;
+		}
 	}
 
-	public virtual long[] GetStartCube() {
-		return startCube;
+	public virtual long[] StartCube {
+		get {
+			return startCube;
+		}
 	}
 
-	/*
-	 * Returns a copy of the start_times_threehalves constant.
-	 */
-	public virtual long[] GetStartTimesThreehalves() {
-		return startTimesThreehalves;
+	/// <summary>Returns a copy of the start_times_threehalves constant.</summary>
+	public virtual long[] StartTimesThreehalves {
+		get {
+			return startTimesThreehalves;
+		}
 	}
 
-	public virtual int GetM_h() {
-		return m_h;
+	public virtual int M_h {
+		get {
+			return m_h;
+		}
 	}
 
-	public virtual int GetOffset_h() {
-		return offset_h;
+	public virtual int Offset_h {
+		get {
+			return offset_h;
+		}
 	}
 
-	public virtual int GetM_hb_z1() {
-		return m_hb_z1;
+	public virtual int M_hb_z1 {
+		get {
+			return m_hb_z1;
+		}
 	}
 
-	public virtual int GetOffset_hb_z1() {
-		return offset_hb_z1;
+	public virtual int Offset_hb_z1 {
+		get {
+			return offset_hb_z1;
+		}
 	}
 
-	public virtual RansEncSymbol[] GetEsyms_h() {
-		return esyms_h;
+	public virtual RansEncSymbol[] Esyms_h {
+		get {
+			return esyms_h;
+		}
 	}
 
-	public virtual RansDecSymbol[] GetDsyms_h() {
-		return dsyms_h;
+	public virtual RansDecSymbol[] Dsyms_h {
+		get {
+			return dsyms_h;
+		}
 	}
 
-	public virtual RansEncSymbol[] GetEsyms_hb_z1() {
-		return esyms_hb_z1;
+	public virtual RansEncSymbol[] Esyms_hb_z1 {
+		get {
+			return esyms_hb_z1;
+		}
 	}
 
-	public virtual RansDecSymbol[] GetDsyms_hb_z1() {
-		return dsyms_hb_z1;
+	public virtual RansDecSymbol[] Dsyms_hb_z1 {
+		get {
+			return dsyms_hb_z1;
+		}
 	}
 
-	public virtual short[] GetSymbolH() {
-		return symbolH;
+	public virtual short[] SymbolH {
+		get {
+			return symbolH;
+		}
 	}
 
-	public virtual short[] GetSymbolH_z1() {
-		return symbolHbZ1;
+	public virtual short[] SymbolH_z1 {
+		get {
+			return symbolHbZ1;
+		}
 	}
 
 	// ==================== Utility ====================

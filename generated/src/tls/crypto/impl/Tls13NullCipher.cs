@@ -7,31 +7,29 @@ using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using ContentType = Org.BouncyCastle.Tls.ContentType;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 using SecurityParameters = Org.BouncyCastle.Tls.SecurityParameters;
-using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
+using ITlsCipher = Org.BouncyCastle.Tls.Crypto.ITlsCipher;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
 using TlsDecodeResult = Org.BouncyCastle.Tls.Crypto.TlsDecodeResult;
 using TlsEncodeResult = Org.BouncyCastle.Tls.Crypto.TlsEncodeResult;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
-using TlsHmac = Org.BouncyCastle.Tls.Crypto.TlsHmac;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsHmac = Org.BouncyCastle.Tls.Crypto.ITlsHmac;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-/*
- * A generic TLS 1.3 "integrity-only" cipher.
- */
-public sealed partial class Tls13NullCipher : TlsCipher {
+/// <summary>A generic TLS 1.3 "integrity-only" cipher.</summary>
+public sealed partial class Tls13NullCipher : ITlsCipher {
 	private readonly TlsCryptoParameters cryptoParams;
 
-	private readonly TlsHmac readHMAC;
+	private readonly ITlsHmac readHMAC;
 
-	private readonly TlsHmac writeHMAC;
+	private readonly ITlsHmac writeHMAC;
 
 	private readonly byte[] readNonce;
 
 	private readonly byte[] writeNonce;
 
-	public Tls13NullCipher(TlsCryptoParameters cryptoParams, TlsHmac readHMAC, TlsHmac writeHMAC) {
+	public Tls13NullCipher(TlsCryptoParameters cryptoParams, ITlsHmac readHMAC, ITlsHmac writeHMAC) {
 		SecurityParameters securityParameters = cryptoParams.SecurityParameters;
 		if (!TlsImplUtilities.IsTlsV13(securityParameters.NegotiatedVersion)) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
@@ -132,11 +130,11 @@ public sealed partial class Tls13NullCipher : TlsCipher {
 	}
 
 	public void RekeyDecoder() {
-		RekeyHmac(cryptoParams.GetSecurityParametersConnection(), readHMAC, readNonce, !cryptoParams.IsServer);
+		RekeyHmac(cryptoParams.SecurityParametersConnection, readHMAC, readNonce, !cryptoParams.IsServer);
 	}
 
 	public void RekeyEncoder() {
-		RekeyHmac(cryptoParams.GetSecurityParametersConnection(), writeHMAC, writeNonce, cryptoParams.IsServer);
+		RekeyHmac(cryptoParams.SecurityParametersConnection, writeHMAC, writeNonce, cryptoParams.IsServer);
 	}
 
 	public bool UsesOpaqueRecordTypeDecode() {
@@ -147,8 +145,8 @@ public sealed partial class Tls13NullCipher : TlsCipher {
 		return true;
 	}
 
-	private void RekeyHmac(SecurityParameters securityParameters, TlsHmac hmac, byte[] nonce, bool serverSecret) {
-		TlsSecret secret = serverSecret ? securityParameters.TrafficSecretServer : securityParameters.TrafficSecretClient;
+	private void RekeyHmac(SecurityParameters securityParameters, ITlsHmac hmac, byte[] nonce, bool serverSecret) {
+		ITlsSecret secret = serverSecret ? securityParameters.TrafficSecretServer : securityParameters.TrafficSecretClient;
 		// TODO[tls13] For early data, have to disable server->client
 		if (null == secret) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
@@ -158,7 +156,7 @@ public sealed partial class Tls13NullCipher : TlsCipher {
 		SetupHmac(hmac, nonce, secret, securityParameters.PrfCryptoHashAlgorithm, isDTLS);
 	}
 
-	private void SetupHmac(TlsHmac hmac, byte[] nonce, TlsSecret secret, int cryptoHashAlgorithm, bool isDTLS) {
+	private void SetupHmac(ITlsHmac hmac, byte[] nonce, ITlsSecret secret, int cryptoHashAlgorithm, bool isDTLS) {
 		int length = hmac.MacLength;
 		byte[] key = HkdfExpandLabel(secret, cryptoHashAlgorithm, "key", length, isDTLS).Extract();
 		byte[] iv = HkdfExpandLabel(secret, cryptoHashAlgorithm, "iv", length, isDTLS).Extract();
@@ -185,7 +183,7 @@ public sealed partial class Tls13NullCipher : TlsCipher {
 		return additional_data;
 	}
 
-	private static TlsSecret HkdfExpandLabel(TlsSecret secret, int cryptoHashAlgorithm, string label, int length, bool isDTLS) {
+	private static ITlsSecret HkdfExpandLabel(ITlsSecret secret, int cryptoHashAlgorithm, string label, int length, bool isDTLS) {
 		return TlsCryptoUtilities.HkdfExpandLabel(secret, cryptoHashAlgorithm, label, TlsUtilities.EmptyBytes, length, isDTLS);
 	}
 }

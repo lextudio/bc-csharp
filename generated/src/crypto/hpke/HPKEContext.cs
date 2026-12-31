@@ -2,24 +2,26 @@ namespace Org.BouncyCastle.Crypto.Hpke;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * An HPKE encryption / decryption context produced by one of the
- * {@code HPKE.setup*R} (recipient) factory methods, or &mdash; via the
- * {@link HPKEContextWithEncapsulation} subclass &mdash; by one of the
- * {@code HPKE.setup*S} (sender) factories.
- * <p>
- * The context is stateful: each {@link #seal(byte[], byte[])} /
- * {@link #open(byte[], byte[])} call advances an internal sequence number that
- * is XOR-mixed into the AEAD nonce per RFC 9180 &sect;5.2, allowing a single
- * context to encrypt or decrypt many messages in order without nonce reuse.
- * {@link #export(byte[], int)} derives auxiliary key material from the
- * exporter secret and is deterministic &mdash; repeated calls with the same
- * {@code (exporterContext, L)} return the same bytes.
- * <p>
- * Senders should use {@link HPKEContextWithEncapsulation#getEncapsulation}
- * to obtain the {@code enc} octet string that must be transmitted alongside
- * the first ciphertext so the receiver can run the matching {@code setup*R}.
- */
+/// <summary>
+/// An HPKE encryption / decryption context produced by one of the
+/// <c>HPKE.setup*R</c> (recipient) factory methods, or — via the
+/// <see cref="HpkeContextWithEncapsulation"/> subclass — by one of the
+/// <c>HPKE.setup*S</c> (sender) factories.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The context is stateful: each <see cref="HpkeContext.Seal"/> /
+/// <see cref="HpkeContext.Open"/> call advances an internal sequence number that
+/// is XOR-mixed into the AEAD nonce per RFC 9180 &amp;sect;5.2, allowing a single
+/// context to encrypt or decrypt many messages in order without nonce reuse.
+/// <see cref="HpkeContext.Export"/> derives auxiliary key material from the
+/// exporter secret and is deterministic — repeated calls with the same
+/// <c>(exporterContext, L)</c> return the same bytes.
+/// </para><para>
+/// Senders should use <see cref="HpkeContextWithEncapsulation.Encapsulation"/>
+/// to obtain the <c>enc</c> octet string that must be transmitted alongside
+/// the first ciphertext so the receiver can run the matching <c>setup*R</c>.</para>
+/// </remarks>
 public partial class HpkeContext {
 	protected internal readonly Aead aead;
 

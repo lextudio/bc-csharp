@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 2246 6.2.1
- */
+/// <summary>RFC 2246 6.2.1</summary>
 public partial class ContentType {
 	public const short change_cipher_spec = 20;
 
@@ -18,7 +16,7 @@ public partial class ContentType {
 
 	public const short tls12_cid = 25;
 
-	/* RFC 9147 7.1 */
+	/// <summary>RFC 9147 7.1</summary>
 	public const short ack = 26;
 
 	public static string GetName(short contentType) {

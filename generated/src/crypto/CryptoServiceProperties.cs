@@ -5,9 +5,9 @@ using Org.BouncyCastle.Sharpen;
 public partial interface ICryptoServiceProperties {
 	int BitsOfSecurity();
 
-	string GetServiceName();
+	string ServiceName { get; }
 
-	CryptoServicePurpose GetPurpose();
+	CryptoServicePurpose Purpose { get; }
 
-	object GetParams();
+	object Params { get; }
 }

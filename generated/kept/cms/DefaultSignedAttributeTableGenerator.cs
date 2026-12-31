@@ -15,7 +15,7 @@ namespace Org.BouncyCastle.Cms
     /// <see cref="CmsSignedDataGenerator"/> <c>AddSigner</c> overloads.
     /// </summary>
     public class DefaultSignedAttributeTableGenerator
-        : CmsAttributeTableGenerator
+        : ICmsAttributeTableGenerator
     {
         private readonly IDictionary<DerObjectIdentifier, object> m_table;
 
@@ -69,27 +69,27 @@ namespace Org.BouncyCastle.Cms
         private static void AddStandardAttributes(IDictionary<CmsAttributeTableParameter, object> parameters,
             IDictionary<DerObjectIdentifier, object> std)
         {
-            if (!std.ContainsKey(CmsAttributes.ContentType))
+            if (!std.ContainsKey(ICmsAttributes.ContentType))
             {
                 // contentType will be absent if we're trying to generate a counter signature.
                 if (parameters.TryGetValue(CmsAttributeTableParameter.ContentType, out var contentType))
                 {
-                    Attribute attr = new Attribute(CmsAttributes.ContentType,
+                    Attribute attr = new Attribute(ICmsAttributes.ContentType,
                         new DerSet((DerObjectIdentifier)contentType));
                     std[attr.AttrType] = attr;
                 }
             }
 
-            if (!std.ContainsKey(CmsAttributes.SigningTime))
+            if (!std.ContainsKey(ICmsAttributes.SigningTime))
             {
-                Attribute attr = new Attribute(CmsAttributes.SigningTime, new DerSet(new Time(DateTime.UtcNow)));
+                Attribute attr = new Attribute(ICmsAttributes.SigningTime, new DerSet(new Time(DateTime.UtcNow)));
                 std[attr.AttrType] = attr;
             }
 
-            if (!std.ContainsKey(CmsAttributes.MessageDigest))
+            if (!std.ContainsKey(ICmsAttributes.MessageDigest))
             {
                 byte[] messageDigest = (byte[])parameters[CmsAttributeTableParameter.Digest];
-                Attribute attr = new Attribute(CmsAttributes.MessageDigest,
+                Attribute attr = new Attribute(ICmsAttributes.MessageDigest,
                     new DerSet(new DerOctetString(messageDigest)));
                 std[attr.AttrType] = attr;
             }
@@ -105,7 +105,7 @@ namespace Org.BouncyCastle.Cms
                 var signatureAlgID = (AlgorithmIdentifier)valueObject;
                 var algorithmProtection = new CmsAlgorithmProtection(digestAlgID, CmsAlgorithmProtection.Signature,
                     signatureAlgID);
-                Attribute attr = new Attribute(CmsAttributes.CmsAlgorithmProtect, new DerSet(algorithmProtection));
+                Attribute attr = new Attribute(ICmsAttributes.CmsAlgorithmProtect, new DerSet(algorithmProtection));
                 std[attr.AttrType] = attr;
             }
         }

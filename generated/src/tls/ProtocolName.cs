@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * RFC 7301 Represents a protocol name for use with ALPN.
- */
+/// <summary>RFC 7301 Represents a protocol name for use with ALPN.</summary>
 public sealed partial class ProtocolName {
 	public static ProtocolName AsRawBytes(byte[] bytes) {
 		return new ProtocolName(Arrays.Clone(bytes));
@@ -58,7 +56,7 @@ public sealed partial class ProtocolName {
 
 	public static readonly ProtocolName Ntske_1 = AsUtf8Encoding("ntske/1");
 
-	public static readonly ProtocolName SNU_RPC = AsUtf8Encoding("sunrpc");
+	public static readonly ProtocolName SnuRpc = AsUtf8Encoding("sunrpc");
 
 	public static readonly ProtocolName Http_3 = AsUtf8Encoding("h3");
 
@@ -84,34 +82,30 @@ public sealed partial class ProtocolName {
 		this.bytes = bytes;
 	}
 
-	public byte[] GetBytes() {
-		return Arrays.Clone(bytes);
+	public byte[] Bytes {
+		get {
+			return Arrays.Clone(bytes);
+		}
 	}
 
-	public string GetUtf8Decoding() {
-		return Strings.FromUtf8ByteArray(bytes);
+	public string Utf8Decoding {
+		get {
+			return Strings.FromUtf8ByteArray(bytes);
+		}
 	}
 
-	/*
-	 * Encode this {@link ProtocolName} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="ProtocolName"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteOpaque8(bytes, output_);
 	}
 
-	/*
-	 * Parse a {@link ProtocolName} from an {@link InputStream}.
-	 *
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link ProtocolName} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse a <see cref="ProtocolName"/> from an <c>InputStream</c>.</summary>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="ProtocolName"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static ProtocolName Parse(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		return new ProtocolName(TlsUtilities.ReadOpaque8(input_, 1));

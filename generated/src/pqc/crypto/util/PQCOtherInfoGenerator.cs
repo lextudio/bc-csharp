@@ -17,10 +17,10 @@ using NtruParameters = Org.BouncyCastle.Pqc.Crypto.Ntru.NtruParameters;
 using NtruPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Ntru.NtruPrivateKeyParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * OtherInfo Generator for which can be used for populating the SuppPrivInfo field used to provide shared
- * secret data used with NIST SP 800-56A agreement algorithms.
- */
+/// <summary>
+/// OtherInfo Generator for which can be used for populating the SuppPrivInfo field used to provide shared
+/// secret data used with NIST SP 800-56A agreement algorithms.
+/// </summary>
 public partial class PqcOtherInfoGenerator {
 	protected readonly DerOtherInfo.Builder m_otherInfoBuilder;
 
@@ -28,36 +28,28 @@ public partial class PqcOtherInfoGenerator {
 
 	protected bool m_used = false;
 
-	/*
-	 * Create a basic builder with just the compulsory fields.
-	 *
-	 * @param algorithmID the algorithm associated with this invocation of the KDF.
-	 * @param partyUInfo  sender party info.
-	 * @param partyVInfo  receiver party info.
-	 * @param random a source of randomness.
-	 */
+	/// <summary>Create a basic builder with just the compulsory fields.</summary>
+	/// <param name="algorithmID">the algorithm associated with this invocation of the KDF.</param>
+	/// <param name="partyUInfo">sender party info.</param>
+	/// <param name="partyVInfo">receiver party info.</param>
+	/// <param name="random">a source of randomness.</param>
 	public PqcOtherInfoGenerator(AlgorithmIdentifier algorithmID, byte[] partyUInfo, byte[] partyVInfo, SecureRandom random) {
 		this.m_otherInfoBuilder = new DerOtherInfo.Builder(algorithmID, partyUInfo, partyVInfo);
 		this.m_random = random;
 	}
 
-	/*
-	 * Party U (initiator) generation.
-	 */
+	/// <summary>Party U (initiator) generation.</summary>
 	public partial class PartyU : PqcOtherInfoGenerator {
 		internal AsymmetricCipherKeyPair aKp;
 
 		internal IEncapsulatedSecretExtractor encSE;
 
-		/*
-		 * Create a basic builder with just the compulsory fields for the initiator.
-		 *
-		 * @param kemParams the key type parameters for populating the private info field.
-		 * @param algorithmID the algorithm associated with this invocation of the KDF.
-		 * @param partyUInfo  sender party info.
-		 * @param partyVInfo  receiver party info.
-		 * @param random a source of randomness.
-		 */
+		/// <summary>Create a basic builder with just the compulsory fields for the initiator.</summary>
+		/// <param name="kemParams">the key type parameters for populating the private info field.</param>
+		/// <param name="algorithmID">the algorithm associated with this invocation of the KDF.</param>
+		/// <param name="partyUInfo">sender party info.</param>
+		/// <param name="partyVInfo">receiver party info.</param>
+		/// <param name="random">a source of randomness.</param>
 		public PartyU(IKemParameters kemParams, AlgorithmIdentifier algorithmID, byte[] partyUInfo, byte[] partyVInfo, SecureRandom random) : base(algorithmID, partyUInfo, partyVInfo, random) {
 			if (kemParams is NtruParameters) {
 				NtruKeyPairGenerator kPg = new NtruKeyPairGenerator();
@@ -70,19 +62,18 @@ public partial class PqcOtherInfoGenerator {
 			}
 		}
 
-		/*
-		 * Add optional supplementary public info (DER tagged, implicit, 0).
-		 *
-		 * @param suppPubInfo supplementary public info.
-		 * @return the current builder instance.
-		 */
+		/// <summary>Add optional supplementary public info (DER tagged, implicit, 0).</summary>
+		/// <param name="suppPubInfo">supplementary public info.</param>
+		/// <returns>the current builder instance.</returns>
 		public virtual PqcOtherInfoGenerator WithSuppPubInfo(byte[] suppPubInfo) {
 			this.m_otherInfoBuilder.WithSuppPubInfo(suppPubInfo);
 			return this;
 		}
 
-		public virtual byte[] GetSuppPrivInfoPartA() {
-			return PqcOtherInfoGenerator.GetEncoded(aKp.Public);
+		public virtual byte[] SuppPrivInfoPartA {
+			get {
+				return PqcOtherInfoGenerator.GetEncoded(aKp.Public);
+			}
 		}
 
 		public virtual DerOtherInfo Generate(byte[] suppPrivInfoPartB) {
@@ -91,21 +82,16 @@ public partial class PqcOtherInfoGenerator {
 		}
 	}
 
-	/*
-	 * Party V (responder) generation.
-	 */
+	/// <summary>Party V (responder) generation.</summary>
 	public partial class PartyV : PqcOtherInfoGenerator {
 		internal IEncapsulatedSecretGenerator encSG;
 
-		/*
-		 * Create a basic builder with just the compulsory fields for the responder.
-		 *
-		 * @param kemParams the key type parameters for populating the private info field.
-		 * @param algorithmID the algorithm associated with this invocation of the KDF.
-		 * @param partyUInfo  sender party info.
-		 * @param partyVInfo  receiver party info.
-		 * @param random a source of randomness.
-		 */
+		/// <summary>Create a basic builder with just the compulsory fields for the responder.</summary>
+		/// <param name="kemParams">the key type parameters for populating the private info field.</param>
+		/// <param name="algorithmID">the algorithm associated with this invocation of the KDF.</param>
+		/// <param name="partyUInfo">sender party info.</param>
+		/// <param name="partyVInfo">receiver party info.</param>
+		/// <param name="random">a source of randomness.</param>
 		public PartyV(IKemParameters kemParams, AlgorithmIdentifier algorithmID, byte[] partyUInfo, byte[] partyVInfo, SecureRandom random) : base(algorithmID, partyUInfo, partyVInfo, random) {
 			if (kemParams is NtruParameters) {
 				encSG = new NtruKemGenerator(random);
@@ -115,12 +101,9 @@ public partial class PqcOtherInfoGenerator {
 			}
 		}
 
-		/*
-		 * Add optional supplementary public info (DER tagged, implicit, 0).
-		 *
-		 * @param suppPubInfo supplementary public info.
-		 * @return the current builder instance.
-		 */
+		/// <summary>Add optional supplementary public info (DER tagged, implicit, 0).</summary>
+		/// <param name="suppPubInfo">supplementary public info.</param>
+		/// <returns>the current builder instance.</returns>
 		public virtual PqcOtherInfoGenerator WithSuppPubInfo(byte[] suppPubInfo) {
 			this.m_otherInfoBuilder.WithSuppPubInfo(suppPubInfo);
 			return this;
@@ -130,8 +113,8 @@ public partial class PqcOtherInfoGenerator {
 			m_used = false;
 			try {
 				ISecretWithEncapsulation bEp = encSG.GenerateEncapsulated(PqcOtherInfoGenerator.GetPublicKey(suppPrivInfoPartA));
-				this.m_otherInfoBuilder.WithSuppPrivInfo(bEp.GetSecret());
-				return bEp.GetEncapsulation();
+				this.m_otherInfoBuilder.WithSuppPrivInfo(bEp.Secret);
+				return bEp.Encapsulation;
 			}
 			catch (System.IO.IOException e) {
 				throw new System.ArgumentException("cannot decode public key");

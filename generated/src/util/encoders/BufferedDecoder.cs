@@ -2,10 +2,10 @@ namespace Org.BouncyCastle.Utilities.Encoders;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A buffering class to allow translation from one format to another to
- * be done in discrete chunks.
- */
+/// <summary>
+/// A buffering class to allow translation from one format to another to
+/// be done in discrete chunks.
+/// </summary>
 public partial class BufferedDecoder {
 	protected byte[] buf;
 
@@ -13,13 +13,11 @@ public partial class BufferedDecoder {
 
 	protected ITranslator translator;
 
-	/*
-	 * @param translator the translator to use.
-	 * @param bufSize amount of input to buffer for each chunk.
-	 */
+	/// <param name="translator">the translator to use.</param>
+	/// <param name="bufSize">amount of input to buffer for each chunk.</param>
 	public BufferedDecoder(ITranslator translator, int bufSize) {
 		this.translator = translator;
-		if ((bufSize % translator.GetEncodedBlockSize()) != 0) {
+		if ((bufSize % translator.EncodedBlockSize) != 0) {
 			throw new System.ArgumentException("buffer size not multiple of input block size");
 		}
 		buf = new byte[bufSize];

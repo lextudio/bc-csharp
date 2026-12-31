@@ -43,10 +43,10 @@ namespace Org.BouncyCastle.X509
         /// Constructor for CRLEntries of indirect CRLs.
         /// </summary>
         /// <remarks>
-        /// If <paramref name="isIndirect"/> is <c>false</c> <see cref="GetCertificateIssuer"/> will always return
+        /// If <paramref name="isIndirect"/> is <c>false</c> <see cref="CertificateIssuer"/> will always return
         /// <c>null</c>, <paramref name="previousCertificateIssuer"/> is ignored. If <c>true</c> and this CRL entry
         /// has no Certificate Issuer extension, then <paramref name="previousCertificateIssuer"/> is returned by
-        /// <see cref="GetCertificateIssuer"/>.
+        /// <see cref="CertificateIssuer"/>.
         /// </remarks>
         /// <param name="c">The ASN.1 <see cref="CrlEntry"/> object.</param>
         /// <param name="isIndirect"><c>true</c> if the corresponding CRL is an indirect CRL.</param>
@@ -84,7 +84,7 @@ namespace Org.BouncyCastle.X509
                 if (certificateIssuer == null)
                     return previousCertificateIssuer;
 
-                foreach (var name in certificateIssuer.GetNames())
+                foreach (var name in certificateIssuer.Names)
                 {
                     if (name.TagNo == GeneralName.DirectoryName)
                         return X509Name.GetInstance(name.Name);
@@ -98,13 +98,13 @@ namespace Org.BouncyCastle.X509
         }
 
         /// <summary>Return the issuer of the revoked certificate.</summary>
-        /// <returns>
+        /// <value>
         /// The issuer name, or null if the CRL is not an indirect CRL or no issuer can be determined.
-        /// </returns>
-        public X509Name GetCertificateIssuer() => m_certificateIssuer;
+        /// </value>
+        public X509Name CertificateIssuer => m_certificateIssuer;
 
         /// <summary>Returns the extensions of the entry, or null if there are none.</summary>
-        protected override X509Extensions GetX509Extensions() => m_crlEntry.Extensions;
+        protected override X509Extensions X509Extensions => m_crlEntry.Extensions;
 
         /// <summary>Return the DER encoding of the entry.</summary>
         /// <exception cref="CrlException">The entry could not be encoded.</exception>
@@ -170,7 +170,7 @@ namespace Org.BouncyCastle.X509
 
             buf.Append("        userCertificate: ").Append(SerialNumber).AppendLine();
             buf.Append("         revocationDate: ").Append(RevocationDate).AppendLine();
-            buf.Append("      certificateIssuer: ").Append(GetCertificateIssuer()).AppendLine();
+            buf.Append("      certificateIssuer: ").Append(CertificateIssuer).AppendLine();
 
             X509Extensions extensions = m_crlEntry.Extensions;
 

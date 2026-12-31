@@ -10,9 +10,7 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * Camellia - based on RFC 3713, smaller implementation, about half the size of CamelliaEngine.
- */
+/// <summary>Camellia - based on RFC 3713, smaller implementation, about half the size of CamelliaEngine.</summary>
 public partial class CamelliaLightEngine : IBlockCipher {
 	private const int BLOCK_SIZE = 16;
 
@@ -425,7 +423,7 @@ public partial class CamelliaLightEngine : IBlockCipher {
 		if (!(@params is KeyParameter)) {
 			throw new System.ArgumentException("only simple KeyParameter expected.");
 		}
-		SetKey(forEncryption, ((KeyParameter)@params).GetKey());
+		SetKey(forEncryption, ((KeyParameter)@params).Key);
 		initialized = true;
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, BitsOfSecurity(), @params, Utils.GetPurpose(forEncryption)));
 	}

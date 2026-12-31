@@ -81,7 +81,7 @@ namespace Org.BouncyCastle.X509.Store
 
                 if (targetInfo != null)
                 {
-                    Targets[] targetss = targetInfo.GetTargetsObjects();
+                    Targets[] targetss = targetInfo.TargetsObjects;
 
                     if (targetNames.Count > 0 && !MatchTargetNames(targetss, targetNames))
                         return false;
@@ -184,7 +184,7 @@ namespace Org.BouncyCastle.X509.Store
 
         /// <summary>Enumerate the target names.</summary>
         /// <seealso cref="SetTargetNames(IEnumerable{object})"/>
-        public IEnumerable<GeneralName> GetTargetNames() => CollectionUtilities.Proxy(targetNames);
+        public IEnumerable<GeneralName> TargetNames => CollectionUtilities.Proxy(targetNames);
 
         /// <summary>
         /// Adds a target group criterion for the attribute certificate to the target information extension criteria.
@@ -236,7 +236,7 @@ namespace Org.BouncyCastle.X509.Store
 
         /// <summary>Enumerate the target groups.</summary>
         /// <seealso cref="SetTargetGroups(IEnumerable{object})"/>
-        public IEnumerable<GeneralName> GetTargetGroups() => CollectionUtilities.Proxy(targetGroups);
+        public IEnumerable<GeneralName> TargetGroups => CollectionUtilities.Proxy(targetGroups);
 
         private ISet<GeneralName> ExtractGeneralNames(IEnumerable<object> names)
         {

@@ -5,7 +5,7 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
 
 public partial class TlsEccUtilities {
-	public static TlsECConfig CreateNamedECConfig(TlsContext context, int namedGroup) {
+	public static TlsECConfig CreateNamedECConfig(ITlsContext context, int namedGroup) {
 		if (NamedGroup.GetCurveBits(namedGroup) < 1) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -24,12 +24,12 @@ public partial class TlsEccUtilities {
 	public static bool IsEccCipherSuite(int cipherSuite) {
 		switch (TlsUtilities.GetKeyExchangeAlgorithm(cipherSuite)) {
 		case KeyExchangeAlgorithm.ECDH_anon:
-		case KeyExchangeAlgorithm.ECDH_ECDSA:
-		case KeyExchangeAlgorithm.ECDH_RSA:
-		case KeyExchangeAlgorithm.ECDHE_ECDSA:
-		case KeyExchangeAlgorithm.ECDHE_PSK:
-		case KeyExchangeAlgorithm.ECDHE_RSA:
-		case KeyExchangeAlgorithm.GOSTR341112_256:
+		case KeyExchangeAlgorithm.EcdhEcdsa:
+		case KeyExchangeAlgorithm.EcdhRsa:
+		case KeyExchangeAlgorithm.EcdheEcdsa:
+		case KeyExchangeAlgorithm.EcdhePsk:
+		case KeyExchangeAlgorithm.EcdheRsa:
+		case KeyExchangeAlgorithm.Gostr341112_256:
 			return true;
 		default:
 			return false;
@@ -64,7 +64,7 @@ public partial class TlsEccUtilities {
 		}
 	}
 
-	public static TlsECConfig ReceiveECDHConfig(TlsContext context, System.IO.Stream input) {
+	public static TlsECConfig ReceiveECDHConfig(ITlsContext context, System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short curveType = TlsUtilities.ReadUint8(input_);
 		if (curveType != ECCurveType.named_curve) {
@@ -72,7 +72,7 @@ public partial class TlsEccUtilities {
 		}
 		int namedGroup = TlsUtilities.ReadUint16(input_);
 		if (NamedGroup.RefersToAnECDHCurve(namedGroup)) {
-			int[] clientSupportedGroups = context.GetSecurityParametersHandshake().ClientSupportedGroups;
+			int[] clientSupportedGroups = context.SecurityParametersHandshake.ClientSupportedGroups;
 			if (null == clientSupportedGroups || Arrays.Contains(clientSupportedGroups, namedGroup)) {
 				return new TlsECConfig(namedGroup);
 			}

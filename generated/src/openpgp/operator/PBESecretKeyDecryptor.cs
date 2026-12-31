@@ -27,7 +27,7 @@ public abstract partial class PbeSecretKeyDecryptor {
 	public virtual byte[] MakeKeyFromPassPhrase(int keyAlgorithm, S2k s2k) {
 		if (s2k == null || s2k.Type != S2k.Argon2) {
 			if (s2k == null) {
-				return PgpUtilities.MakeKeyFromPassPhrase(new PgpUtilities.HashBasedS2kCalculator(calculatorProvider.Get(IHashAlgorithmTags.MD5)), keyAlgorithm, s2k, passPhrase);
+				return PgpUtilities.MakeKeyFromPassPhrase(new PgpUtilities.HashBasedS2kCalculator(calculatorProvider.Get(IHashAlgorithmTags.Md5)), keyAlgorithm, s2k, passPhrase);
 			}
 			return PgpUtilities.MakeKeyFromPassPhrase(new PgpUtilities.HashBasedS2kCalculator(calculatorProvider.Get(((int)s2k.HashAlgorithm))), keyAlgorithm, s2k, passPhrase);
 		}

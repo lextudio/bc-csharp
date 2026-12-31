@@ -164,6 +164,6 @@ namespace Org.BouncyCastle.Pkcs
             return iterations;
         }
 
-        private static byte[] DLEncode(Asn1Encodable asn1Encodable) => asn1Encodable.GetEncoded(Asn1Encodable.DL);
+        private static byte[] DLEncode(Asn1Encodable asn1Encodable) => asn1Encodable.GetEncoded(Asn1Encodable.Dl);
     }
 }

@@ -11,14 +11,14 @@ using IMac = Org.BouncyCastle.Crypto.IMac;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using PrfAlgorithm = Org.BouncyCastle.Tls.PrfAlgorithm;
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-/*
- * BC light-weight support class for handling TLS secrets and deriving key material and other secrets from them.
- */
+/// <summary>
+/// BC light-weight support class for handling TLS secrets and deriving key material and other secrets from them.
+/// </summary>
 public partial class BcTlsSecret : AbstractTlsSecret {
-	public static BcTlsSecret Convert(BcTlsCrypto crypto, TlsSecret secret) {
+	public static BcTlsSecret Convert(BcTlsCrypto crypto, ITlsSecret secret) {
 		if (secret is BcTlsSecret) {
 			return (BcTlsSecret)secret;
 		}
@@ -51,7 +51,7 @@ public partial class BcTlsSecret : AbstractTlsSecret {
 		this.m_crypto = crypto;
 	}
 
-	public override TlsSecret DeriveUsingPrf(int prfAlgorithm, string label, byte[] seed, int length) {
+	public override ITlsSecret DeriveUsingPrf(int prfAlgorithm, string label, byte[] seed, int length) {
 		lock (this) {
 			CheckAlive();
 			try {
@@ -72,7 +72,7 @@ public partial class BcTlsSecret : AbstractTlsSecret {
 		}
 	}
 
-	public override TlsSecret HkdfExpand(int cryptoHashAlgorithm, byte[] info, int length) {
+	public override ITlsSecret HkdfExpand(int cryptoHashAlgorithm, byte[] info, int length) {
 		lock (this) {
 			if (length < 1) {
 				return m_crypto.AdoptLocalSecret(TlsUtilities.EmptyBytes);
@@ -106,7 +106,7 @@ public partial class BcTlsSecret : AbstractTlsSecret {
 		}
 	}
 
-	public override TlsSecret HkdfExtract(int cryptoHashAlgorithm, TlsSecret ikm) {
+	public override ITlsSecret HkdfExtract(int cryptoHashAlgorithm, ITlsSecret ikm) {
 		lock (this) {
 			CheckAlive();
 			byte[] salt = m_data;

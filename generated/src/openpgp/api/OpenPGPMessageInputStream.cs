@@ -19,28 +19,30 @@ using PgpSignatureException = Org.BouncyCastle.Bcpg.OpenPgp.PgpSignatureExceptio
 using PgpSignatureList = Org.BouncyCastle.Bcpg.OpenPgp.PgpSignatureList;
 using SymmetricEncIntegrityPacket = Org.BouncyCastle.Bcpg.SymmetricEncIntegrityPacket;
 
-/*
- * An {@link InputStream} that processes an OpenPGP message.
- * Its contents are the plaintext from the messages LiteralData packet.
- * You can get information about the message (signatures, encryption method, message metadata)
- * by reading ALL data from the stream, closing it with {@link #close()} and then retrieving a {@link Result} object
- * by calling {@link #getResult()}.
- * <p>
- * <b>Unauthenticated plaintext note:</b> data read from this stream has not yet been checked for integrity.
- * Decryption is performed as the stream is read, and the integrity of the message is only established once
- * {@link #close()} has returned without throwing. For a version 1 Symmetrically Encrypted and Integrity Protected
- * Data packet, the Modification Detection Code covers the whole message and is verified at the end of the data,
- * so every plaintext byte is emitted before the check runs; a tampered message is reported by an
- * {@link IOException} from the final {@link #read()} or from {@link #close()}, after the plaintext has already
- * been handed over. A caller should therefore treat everything read from this stream as unverified, and should not
- * act on it, pass it on or parse it further until {@link #close()} has completed normally. RFC 9580 sec. 13.7
- * discusses what releasing decrypted data before confirming its integrity can leak.
- * <p>
- * A version 2 packet is not affected in the same way: it is encrypted with an AEAD algorithm in chunks, and each
- * chunk's authentication tag is verified before that chunk's plaintext is emitted, so the unverified window is
- * bounded by one chunk. Signature verification is separate from either and is only complete once
- * {@link #close()} has returned and {@link #getResult()} has been consulted.
- */
+/// <summary>
+/// An <c>InputStream</c> that processes an OpenPGP message.
+/// Its contents are the plaintext from the messages LiteralData packet.
+/// You can get information about the message (signatures, encryption method, message metadata)
+/// by reading ALL data from the stream, closing it with <see cref="OpenPgpMessageInputStream.Close"/> and then retrieving a <see cref="OpenPgpMessageInputStream.Result"/> object
+/// by calling <see cref="OpenPgpMessageInputStream.GetResult"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Unauthenticated plaintext note: data read from this stream has not yet been checked for integrity.
+/// Decryption is performed as the stream is read, and the integrity of the message is only established once
+/// <see cref="OpenPgpMessageInputStream.Close"/> has returned without throwing. For a version 1 Symmetrically Encrypted and Integrity Protected
+/// Data packet, the Modification Detection Code covers the whole message and is verified at the end of the data,
+/// so every plaintext byte is emitted before the check runs; a tampered message is reported by an
+/// <c>IOException</c> from the final <see cref="OpenPgpMessageInputStream.Read"/> or from <see cref="OpenPgpMessageInputStream.Close"/>, after the plaintext has already
+/// been handed over. A caller should therefore treat everything read from this stream as unverified, and should not
+/// act on it, pass it on or parse it further until <see cref="OpenPgpMessageInputStream.Close"/> has completed normally. RFC 9580 sec. 13.7
+/// discusses what releasing decrypted data before confirming its integrity can leak.
+/// </para><para>
+/// A version 2 packet is not affected in the same way: it is encrypted with an AEAD algorithm in chunks, and each
+/// chunk's authentication tag is verified before that chunk's plaintext is emitted, so the unverified window is
+/// bounded by one chunk. Signature verification is separate from either and is only complete once
+/// <see cref="OpenPgpMessageInputStream.Close"/> has returned and <see cref="OpenPgpMessageInputStream.GetResult"/> has been consulted.</para>
+/// </remarks>
 public partial class OpenPgpMessageInputStream : InputStream {
 	public static int MAX_RECURSION = 16;
 
@@ -250,40 +252,58 @@ public partial class OpenPgpMessageInputStream : InputStream {
 			return new OpenPgpMessageInputStream.Result.Builder();
 		}
 
-		public virtual MessageEncryptionMechanism GetEncryptionMethod() {
-			return encryptionMethod;
+		public virtual MessageEncryptionMechanism EncryptionMethod {
+			get {
+				return encryptionMethod;
+			}
 		}
 
-		public virtual OpenPgpCertificate.OpenPgpComponentKey GetDecryptionKey() {
-			return decryptionKey;
+		public virtual OpenPgpCertificate.OpenPgpComponentKey DecryptionKey {
+			get {
+				return decryptionKey;
+			}
 		}
 
-		public virtual char[] GetDecryptionPassphrase() {
-			return decryptionPassphrase;
+		public virtual char[] DecryptionPassphrase {
+			get {
+				return decryptionPassphrase;
+			}
 		}
 
-		public virtual PgpSessionKey GetSessionKey() {
-			return sessionKey;
+		public virtual PgpSessionKey SessionKey {
+			get {
+				return sessionKey;
+			}
 		}
 
-		public virtual int GetCompressionAlgorithm() {
-			return compressionAlgorithm;
+		public virtual int CompressionAlgorithm {
+			get {
+				return compressionAlgorithm;
+			}
 		}
 
-		public virtual string GetFilename() {
-			return filename;
+		public virtual string Filename {
+			get {
+				return filename;
+			}
 		}
 
-		public virtual char GetFileFormat() {
-			return fileFormat;
+		public virtual char FileFormat {
+			get {
+				return fileFormat;
+			}
 		}
 
-		public virtual Date GetFileModificationTime() {
-			return fileModificationTime;
+		public virtual Date FileModificationTime {
+			get {
+				return fileModificationTime;
+			}
 		}
 
-		public virtual List<OpenPgpSignature.OpenPgpDocumentSignature> GetSignatures() {
-			return new ArrayList<OpenPgpSignature.OpenPgpDocumentSignature>(documentSignatures);
+		public virtual List<OpenPgpSignature.OpenPgpDocumentSignature> Signatures {
+			get {
+				return new ArrayList<OpenPgpSignature.OpenPgpDocumentSignature>(documentSignatures);
+			}
 		}
 
 		internal partial class Builder {
@@ -296,12 +316,11 @@ public partial class OpenPgpMessageInputStream : InputStream {
 				return layers.Get(layers.Size() - 1);
 			}
 
-			/*
-			 * Enter a nested OpenPGP packet layer.
-			 *
-			 * @return the new layer
-			 * @throws PGPException if the parser exceeded the maximum nesting depth ({@link #MAX_RECURSION}).
-			 */
+			/// <summary>Enter a nested OpenPGP packet layer.</summary>
+			/// <returns>the new layer</returns>
+			/// <exception cref="PgpException">
+			/// if the parser exceeded the maximum nesting depth (<see cref="OpenPgpMessageInputStream.MAX_RECURSION"/>).
+			/// </exception>
 			internal virtual OpenPgpMessageInputStream.Layer OpenLayer() {
 				if (layers.Size() >= MAX_RECURSION) {
 					throw new PgpException("Exceeded maximum packet nesting depth.");
@@ -311,9 +330,7 @@ public partial class OpenPgpMessageInputStream : InputStream {
 				return layer;
 			}
 
-			/*
-			 * Close a nested OpenPGP packet layer.
-			 */
+			/// <summary>Close a nested OpenPGP packet layer.</summary>
 			internal virtual void CloseLayer() {
 				for (int i = layers.Size() - 1; i >= 0; i--) {
 					OpenPgpMessageInputStream.Layer l = layers.Get(i);
@@ -324,49 +341,36 @@ public partial class OpenPgpMessageInputStream : InputStream {
 				}
 			}
 
-			/*
-			 * Set the nested packet type of the current layer to {@link CompressedData}.
-			 *
-			 * @param compressionAlgorithm compression algorithm ID
-			 */
+			/// <summary>
+			/// Set the nested packet type of the current layer to <see cref="OpenPgpMessageInputStream.CompressedData"/>.
+			/// </summary>
+			/// <param name="compressionAlgorithm">compression algorithm ID</param>
 			internal virtual void Compressed(int compressionAlgorithm) {
 				Last().SetNested(new OpenPgpMessageInputStream.CompressedData(compressionAlgorithm));
 			}
 
-			/*
-			 * Add One-Pass-Signature packets on the current layer.
-			 *
-			 * @param pgpOnePassSignatures one pass signature packets
-			 */
+			/// <summary>Add One-Pass-Signature packets on the current layer.</summary>
+			/// <param name="pgpOnePassSignatures">one pass signature packets</param>
 			internal virtual void OnePassSignatures(PgpOnePassSignatureList pgpOnePassSignatures) {
 				//                last().onePassVerifier.addSignatures(pgpOnePassSignatures.iterator());
 				Last().onePassSignatures.AddOnePassSignatures(pgpOnePassSignatures);
 			}
 
-			/*
-			 * Build the {@link Result}.
-			 *
-			 * @return result
-			 */
+			/// <summary>Build the <see cref="OpenPgpMessageInputStream.Result"/>.</summary>
+			/// <returns>result</returns>
 			internal virtual OpenPgpMessageInputStream.Result Build() {
 				return new OpenPgpMessageInputStream.Result(layers);
 			}
 
-			/*
-			 * Add prefixed signatures on the current layer.
-			 *
-			 * @param prefixedSigs prefixed signatures
-			 */
+			/// <summary>Add prefixed signatures on the current layer.</summary>
+			/// <param name="prefixedSigs">prefixed signatures</param>
 			internal virtual void PrefixedSignatures(PgpSignatureList prefixedSigs) {
 				Last().prefixedSignatures.AddAll(prefixedSigs);
 				//last().prefixedVerifier.addSignatures(prefixedSigs.iterator());
 			}
 
-			/*
-			 * Initialize any signatures on the current layer, prefixed and one-pass-signatures.
-			 *
-			 * @param processor message processor
-			 */
+			/// <summary>Initialize any signatures on the current layer, prefixed and one-pass-signatures.</summary>
+			/// <param name="processor">message processor</param>
 			internal virtual void InitSignatures(OpenPgpMessageProcessor processor) {
 				Last().onePassSignatures.Init(processor);
 				Last().prefixedSignatures.Init(processor);
@@ -374,11 +378,8 @@ public partial class OpenPgpMessageInputStream : InputStream {
 				//                last().prefixedVerifier.commonInit(processor);
 			}
 
-			/*
-			 * Verify all signatures on the current layer, prefixed and one-pass-signatures.
-			 *
-			 * @param processor message processor
-			 */
+			/// <summary>Verify all signatures on the current layer, prefixed and one-pass-signatures.</summary>
+			/// <param name="processor">message processor</param>
 			internal virtual void VerifySignatures(OpenPgpMessageProcessor processor) {
 				OpenPgpMessageInputStream.Layer last = Last();
 				if (last.signatures != null) {
@@ -391,22 +392,16 @@ public partial class OpenPgpMessageInputStream : InputStream {
 				//                last.signatures.addAll(last.prefixedVerifier.verify(processor));
 			}
 
-			/*
-			 * Set literal data metadata on the current layer.
-			 *
-			 * @param fileName         filename
-			 * @param format           data format
-			 * @param modificationTime modification time
-			 */
+			/// <summary>Set literal data metadata on the current layer.</summary>
+			/// <param name="fileName">filename</param>
+			/// <param name="format">data format</param>
+			/// <param name="modificationTime">modification time</param>
 			internal virtual void LiteralData(string fileName, char format, Date modificationTime) {
 				Last().SetNested(new OpenPgpMessageInputStream.LiteralData(fileName, format, modificationTime));
 			}
 
-			/*
-			 * Set metadata from an encrypted data packet on the current layer.
-			 *
-			 * @param decrypted decryption result
-			 */
+			/// <summary>Set metadata from an encrypted data packet on the current layer.</summary>
+			/// <param name="decrypted">decryption result</param>
 			internal virtual void Encrypted(OpenPgpMessageProcessor.Decrypted decrypted) {
 				Last().SetNested(new OpenPgpMessageInputStream.EncryptedData(decrypted));
 			}
@@ -477,17 +472,17 @@ public partial class OpenPgpMessageInputStream : InputStream {
 			this.decryptionKey = decrypted.decryptionKey;
 			this.decryptionPassphrase = decrypted.decryptionPassphrase;
 			this.sessionKey = decrypted.sessionKey;
-			if (decrypted.esk.GetEncData() is SymmetricEncIntegrityPacket) {
-				SymmetricEncIntegrityPacket seipd = (SymmetricEncIntegrityPacket)decrypted.esk.GetEncData();
+			if (decrypted.esk.EncData is SymmetricEncIntegrityPacket) {
+				SymmetricEncIntegrityPacket seipd = (SymmetricEncIntegrityPacket)decrypted.esk.EncData;
 				if (seipd.Version == SymmetricEncIntegrityPacket.Version2) {
-					encryption = MessageEncryptionMechanism.Aead(seipd.GetCipherAlgorithm(), seipd.GetAeadAlgorithm());
+					encryption = MessageEncryptionMechanism.Aead(seipd.CipherAlgorithm, seipd.AeadAlgorithm);
 				}
 				else {
-					encryption = MessageEncryptionMechanism.IntegrityProtected(sessionKey.GetAlgorithm());
+					encryption = MessageEncryptionMechanism.IntegrityProtected(sessionKey.Algorithm);
 				}
 			}
-			else if (decrypted.esk.GetEncData() is AeadEncDataPacket) {
-				encryption = MessageEncryptionMechanism.LibrePgp(sessionKey.GetAlgorithm());
+			else if (decrypted.esk.EncData is AeadEncDataPacket) {
+				encryption = MessageEncryptionMechanism.LibrePgp(sessionKey.Algorithm);
 			}
 			else {
 				throw new Org.BouncyCastle.Sharpen.RuntimeException("Unexpected encrypted data packet type: " + decrypted.esk.GetType().GetName());
@@ -585,7 +580,7 @@ public partial class OpenPgpMessageInputStream : InputStream {
 			// counting them off the stream, the decompression producing them has already
 			// happened. MAX_RECURSION caps how many compression layers nest, not how much any
 			// one of them yields.
-			InputStream decompressed = Org.BouncyCastle.Sharpen.InputStream.From(compressedData.GetDataStream(outer_.processor.GetPolicy().GetMaximumDecompressedDataSize()));
+			InputStream decompressed = Org.BouncyCastle.Sharpen.InputStream.From(compressedData.GetDataStream(outer_.processor.GetPolicy().MaximumDecompressedDataSize));
 			ProcessNestedStream(decompressed);
 		}
 
@@ -682,7 +677,7 @@ public partial class OpenPgpMessageInputStream : InputStream {
 		internal virtual void Init(OpenPgpMessageProcessor processor) {
 			for (Iterator<object> it = onePassSignatures.Iterator(); it.HasNext(); ) {
 				PgpOnePassSignature ops = (PgpOnePassSignature)it.Next();
-				KeyIdentifier identifier = ops.GetKeyIdentifier();
+				KeyIdentifier identifier = ops.KeyIdentifier;
 				OpenPgpCertificate cert = processor.ProvideCertificate(identifier);
 				if (cert == null) {
 					continue;
@@ -694,7 +689,7 @@ public partial class OpenPgpMessageInputStream : InputStream {
 						continue;
 					}
 					issuers.Put(ops, key);
-					ops.Init(processor.GetImplementation().PgpContentVerifierBuilderProvider(), key.GetPGPPublicKey());
+					ops.Init(processor.GetImplementation().PgpContentVerifierBuilderProvider(), key.PGPPublicKey);
 				}
 				catch (PgpException e) {
 					processor.OnException(e);
@@ -776,7 +771,7 @@ public partial class OpenPgpMessageInputStream : InputStream {
 		internal virtual void Init(OpenPgpMessageProcessor processor) {
 			for (Iterator<object> it = prefixedSignatures.Iterator(); it.HasNext(); ) {
 				PgpSignature sig = (PgpSignature)it.Next();
-				KeyIdentifier identifier = OpenPgpSignature.GetMostExpressiveIdentifier(sig.GetKeyIdentifiers());
+				KeyIdentifier identifier = OpenPgpSignature.GetMostExpressiveIdentifier(sig.KeyIdentifiers);
 				if (identifier == null) {
 					continue;
 				}
@@ -790,7 +785,7 @@ public partial class OpenPgpMessageInputStream : InputStream {
 				}
 				OpenPgpSignature.OpenPgpDocumentSignature signature = new OpenPgpSignature.OpenPgpDocumentSignature(sig, key);
 				try {
-					signature.signature.Init(processor.GetImplementation().PgpContentVerifierBuilderProvider(), key.GetPGPPublicKey());
+					signature.signature.Init(processor.GetImplementation().PgpContentVerifierBuilderProvider(), key.PGPPublicKey);
 				}
 				catch (PgpException e) {
 					processor.OnException(e);

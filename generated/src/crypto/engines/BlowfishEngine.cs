@@ -10,12 +10,12 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * A class that provides Blowfish key encryption operations,
- * such as encoding data and generating keys.
- * All the algorithms herein are from Applied Cryptography
- * and implement a simplified cryptography interface.
- */
+/// <summary>
+/// A class that provides Blowfish key encryption operations,
+/// such as encoding data and generating keys.
+/// All the algorithms herein are from Applied Cryptography
+/// and implement a simplified cryptography interface.
+/// </summary>
 public sealed partial class BlowfishEngine : IBlockCipher {
 	private static readonly int[] KP = new int[] { 0x243F6A88, unchecked((int)0x85A308D3), 0x13198A2E, 0x03707344, unchecked((int)0xA4093822), 0x299F31D0, 0x082EFA98, unchecked((int)0xEC4E6C89), 0x452821E6, 0x38D01377, unchecked((int)0xBE5466CF), 0x34E90C6C, unchecked((int)0xC0AC29B7), unchecked((int)0xC97C50DD), 0x3F84D5B5, unchecked((int)0xB5470917), unchecked((int)0x9216D5D9), unchecked((int)0x8979FB1B) };
 
@@ -64,18 +64,17 @@ public sealed partial class BlowfishEngine : IBlockCipher {
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, BitsOfSecurity()));
 	}
 
-	/*
-	 * initialise a Blowfish cipher.
-	 *
-	 * @param encrypting whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a Blowfish cipher.</summary>
+	/// <param name="encrypting">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public void Init(bool encrypting, ICipherParameters @params) {
 		if (@params is KeyParameter) {
 			this.encrypting = encrypting;
-			this.workingKey = ((KeyParameter)@params).GetKey();
+			this.workingKey = ((KeyParameter)@params).Key;
 			SetKey(this.workingKey);
 			CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, BitsOfSecurity(), @params, GetPurpose()));
 			return;
@@ -122,9 +121,7 @@ public sealed partial class BlowfishEngine : IBlockCipher {
 		return (((S0[(x >>> 24)] + S1[(x >>> 16) & 0xff]) ^ S2[(x >>> 8) & 0xff]) + S3[x & 0xff]);
 	}
 
-	/*
-	 * apply the encryption cycle to each value pair in the table.
-	 */
+	/// <summary>apply the encryption cycle to each value pair in the table.</summary>
 	private void ProcessTable(int xl, int xr, int[] table) {
 		int size = table.Length;
 		for (int s = 0; s < size; s += 2) {
@@ -212,11 +209,11 @@ public sealed partial class BlowfishEngine : IBlockCipher {
 		ProcessTable(S2[SBOX_SK - 2], S2[SBOX_SK - 1], S3);
 	}
 
-	/*
-	 * Encrypt the given input starting at the given offset and place
-	 * the result in the provided buffer starting at the given offset.
-	 * The input will be an exact multiple of our blocksize.
-	 */
+	/// <summary>
+	/// Encrypt the given input starting at the given offset and place
+	/// the result in the provided buffer starting at the given offset.
+	/// The input will be an exact multiple of our blocksize.
+	/// </summary>
 	private void EncryptBlock(byte[] src, int srcIndex, byte[] dst, int dstIndex) {
 		int xl = BytesTo32bits(src, srcIndex);
 		int xr = BytesTo32bits(src, srcIndex + 4);
@@ -230,11 +227,11 @@ public sealed partial class BlowfishEngine : IBlockCipher {
 		Bits32ToBytes(xl, dst, dstIndex + 4);
 	}
 
-	/*
-	 * Decrypt the given input starting at the given offset and place
-	 * the result in the provided buffer starting at the given offset.
-	 * The input will be an exact multiple of our blocksize.
-	 */
+	/// <summary>
+	/// Decrypt the given input starting at the given offset and place
+	/// the result in the provided buffer starting at the given offset.
+	/// The input will be an exact multiple of our blocksize.
+	/// </summary>
 	private void DecryptBlock(byte[] src, int srcIndex, byte[] dst, int dstIndex) {
 		int xl = BytesTo32bits(src, srcIndex);
 		int xr = BytesTo32bits(src, srcIndex + 4);
@@ -268,8 +265,8 @@ public sealed partial class BlowfishEngine : IBlockCipher {
 
 	private CryptoServicePurpose GetPurpose() {
 		if (workingKey == null) {
-			return CryptoServicePurpose.ANY;
+			return CryptoServicePurpose.Any;
 		}
-		return encrypting ? CryptoServicePurpose.ENCRYPTION : CryptoServicePurpose.DECRYPTION;
+		return encrypting ? CryptoServicePurpose.Encryption : CryptoServicePurpose.Decryption;
 	}
 }

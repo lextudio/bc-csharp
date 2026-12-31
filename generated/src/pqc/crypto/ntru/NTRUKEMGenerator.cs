@@ -12,12 +12,11 @@ using SecretWithEncapsulationImpl = Org.BouncyCastle.Pqc.Crypto.Utilities.Secret
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Sha3Digest = Org.BouncyCastle.Crypto.Digests.Sha3Digest;
 
-/*
- * Encapsulate a secret using NTRU. returns a {@link SecretWithEncapsulation} as encapsulation.
- *
- * @see NTRUKEMExtractor
- * @see <a href="https://ntru.org/">NTRU website</a>
- */
+/// <summary>
+/// Encapsulate a secret using NTRU. returns a <see cref="ISecretWithEncapsulation"/> as encapsulation.
+/// </summary>
+/// <seealso cref="NtruKemExtractor"/>
+/// <seealso href="https://ntru.org/"/>
 public partial class NtruKemGenerator : IEncapsulatedSecretGenerator {
 	private readonly SecureRandom random;
 

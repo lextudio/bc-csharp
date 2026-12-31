@@ -2,18 +2,18 @@ namespace Org.BouncyCastle.Utilities.Encoders;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Converters for going from hex to binary and back. Note: this class assumes ASCII processing.
- */
+/// <summary>Converters for going from hex to binary and back. Note: this class assumes ASCII processing.</summary>
 public partial class HexTranslator : ITranslator {
 	private static readonly byte[] hexTable = new byte[] { unchecked((byte)('0')), unchecked((byte)('1')), unchecked((byte)('2')), unchecked((byte)('3')), unchecked((byte)('4')), unchecked((byte)('5')), unchecked((byte)('6')), unchecked((byte)('7')), unchecked((byte)('8')), unchecked((byte)('9')), unchecked((byte)('a')), unchecked((byte)('b')), unchecked((byte)('c')), unchecked((byte)('d')), unchecked((byte)('e')), unchecked((byte)('f')) };
 
-	/*
-	 * size of the output block on encoding produced by getDecodedBlockSize()
-	 * bytes.
-	 */
-	public virtual int GetEncodedBlockSize() {
-		return 2;
+	/// <summary>
+	/// size of the output block on encoding produced by getDecodedBlockSize()
+	/// bytes.
+	/// </summary>
+	public virtual int EncodedBlockSize {
+		get {
+			return 2;
+		}
 	}
 
 	public virtual int Encode(byte[] @in, int inOff, int length, byte[] @out, int outOff) {
@@ -25,12 +25,14 @@ public partial class HexTranslator : ITranslator {
 		return length * 2;
 	}
 
-	/*
-	 * size of the output block on decoding produced by getEncodedBlockSize()
-	 * bytes.
-	 */
-	public virtual int GetDecodedBlockSize() {
-		return 1;
+	/// <summary>
+	/// size of the output block on decoding produced by getEncodedBlockSize()
+	/// bytes.
+	/// </summary>
+	public virtual int DecodedBlockSize {
+		get {
+			return 1;
+		}
 	}
 
 	public virtual int Decode(byte[] @in, int inOff, int length, byte[] @out, int outOff) {

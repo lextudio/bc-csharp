@@ -10,7 +10,7 @@ using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECDomainParameters;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
 using ECKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECKeyParameters;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
@@ -20,12 +20,8 @@ using IDsaExt = Org.BouncyCastle.Crypto.IDsaExt;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * DSTU 4145-2002
- * <p>
- * National Ukrainian standard of digital signature based on elliptic curves (DSTU 4145-2002).
- * </p>
- */
+/// <summary>DSTU 4145-2002</summary>
+/// <remarks>National Ukrainian standard of digital signature based on elliptic curves (DSTU 4145-2002).</remarks>
 public partial class Dstu4145Signer : IDsaExt {
 	private static readonly BigInteger ONE = BigInteger.ValueOf(1);
 
@@ -71,7 +67,7 @@ public partial class Dstu4145Signer : IDsaExt {
 		ECFieldElement Fe;
 		ECFieldElement y;
 		BigInteger d = ((ECPrivateKeyParameters)key).D;
-		ECMultiplier basePointMultiplier = CreateBasePointMultiplier();
+		IECMultiplier basePointMultiplier = CreateBasePointMultiplier();
 		do {
 			do {
 				do {
@@ -110,7 +106,7 @@ public partial class Dstu4145Signer : IDsaExt {
 		return FieldElement2Integer(n, y).CompareTo(r) == 0;
 	}
 
-	protected virtual ECMultiplier CreateBasePointMultiplier() {
+	protected virtual IECMultiplier CreateBasePointMultiplier() {
 		return new FixedPointCombMultiplier();
 	}
 

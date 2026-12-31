@@ -2,6 +2,7 @@ namespace Org.BouncyCastle.Crypto.Generators;
 
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
+using ConcatenationKdfGenerator = Org.BouncyCastle.Crypto.Agreement.Kdf.ConcatenationKdfGenerator;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using IDerivationFunction = Org.BouncyCastle.Crypto.IDerivationFunction;
 using IDerivationParameters = Org.BouncyCastle.Crypto.IDerivationParameters;
@@ -12,21 +13,23 @@ using KdfParameters = Org.BouncyCastle.Crypto.Parameters.KdfParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * The one-step key derivation function of NIST SP 800-56C Rev. 2, Section 4.1, with any of its three
- * auxiliary functions: a hash (Option 1), HMAC keyed with the salt (Option 2), or KMAC keyed with the
- * salt and customised with "KDF" (Option 3).
- * <p>
- * For the hash and HMAC options the output is the concatenation of H(counter || Z || FixedInfo) for a
- * 32-bit big-endian counter starting at 1, truncated to the requested length; with the hash option this is
- * the Concatenation KDF of SP 800-56A ({@link org.bouncycastle.crypto.agreement.kdf.ConcatenationKDFGenerator}).
- * With the KMAC option the standard sets the KMAC output length to the requested length so that a single
- * call, with the counter at 1, produces the whole output. When no salt is given the default salt of the
- * standard is used: for HMAC an all-zero string the size of the hash block (which HMAC's key padding makes
- * equivalent to an empty key), for KMAC128 164 zero bytes and for KMAC256 132 zero bytes.
- * <p>
- * Initialise with a {@link KDFParameters} carrying the shared secret Z and the FixedInfo.
- */
+/// <summary>
+/// The one-step key derivation function of NIST SP 800-56C Rev. 2, Section 4.1, with any of its three
+/// auxiliary functions: a hash (Option 1), HMAC keyed with the salt (Option 2), or KMAC keyed with the
+/// salt and customised with "KDF" (Option 3).
+/// </summary>
+/// <remarks>
+/// <para>
+/// For the hash and HMAC options the output is the concatenation of H(counter || Z || FixedInfo) for a
+/// 32-bit big-endian counter starting at 1, truncated to the requested length; with the hash option this is
+/// the Concatenation KDF of SP 800-56A (<see cref="ConcatenationKdfGenerator"/>).
+/// With the KMAC option the standard sets the KMAC output length to the requested length so that a single
+/// call, with the counter at 1, produces the whole output. When no salt is given the default salt of the
+/// standard is used: for HMAC an all-zero string the size of the hash block (which HMAC's key padding makes
+/// equivalent to an empty key), for KMAC128 164 zero bytes and for KMAC256 132 zero bytes.
+/// </para><para>
+/// Initialise with a <see cref="KdfParameters"/> carrying the shared secret Z and the FixedInfo.</para>
+/// </remarks>
 public partial class OneStepKdfBytesGenerator : IDerivationFunction {
 	private const int KMAC128_DEFAULT_SALT_LENGTH = 164;
 
@@ -44,11 +47,8 @@ public partial class OneStepKdfBytesGenerator : IDerivationFunction {
 
 	private byte[] fixedInfo;
 
-	/*
-	 * Option 1: a hash function as the auxiliary function.
-	 *
-	 * @param digest the hash function.
-	 */
+	/// <summary>Option 1: a hash function as the auxiliary function.</summary>
+	/// <param name="digest">the hash function.</param>
 	public OneStepKdfBytesGenerator(IDigest digest) {
 		this.digest = digest;
 		this.mac = null;
@@ -56,13 +56,12 @@ public partial class OneStepKdfBytesGenerator : IDerivationFunction {
 		this.hLen = digest.GetDigestSize();
 	}
 
-	/*
-	 * Option 2 or 3: HMAC or KMAC as the auxiliary function, keyed with the salt. A KMAC must have been
-	 * constructed with the customization string "KDF" as the standard requires.
-	 *
-	 * @param mac  the HMAC or KMAC to use.
-	 * @param salt the salt, or null for the standard's default salt.
-	 */
+	/// <summary>
+	/// Option 2 or 3: HMAC or KMAC as the auxiliary function, keyed with the salt. A KMAC must have been
+	/// constructed with the customization string "KDF" as the standard requires.
+	/// </summary>
+	/// <param name="mac">the HMAC or KMAC to use.</param>
+	/// <param name="salt">the salt, or null for the standard's default salt.</param>
 	public OneStepKdfBytesGenerator(IMac mac, byte[] salt) {
 		this.digest = null;
 		this.mac = mac;
@@ -85,8 +84,8 @@ public partial class OneStepKdfBytesGenerator : IDerivationFunction {
 			throw new System.ArgumentException("KDF parameters required for OneStepKDFBytesGenerator");
 		}
 		KdfParameters p = (KdfParameters)param;
-		this.z = p.GetSharedSecret();
-		this.fixedInfo = p.GetIV();
+		this.z = p.SharedSecret;
+		this.fixedInfo = p.IV;
 		if (this.z == null) {
 			throw new System.ArgumentException("shared secret Z required");
 		}

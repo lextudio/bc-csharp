@@ -37,16 +37,17 @@ namespace Org.BouncyCastle.Crypto.Engines
          *
          * @return maximum size for an input block.
          */
-        public virtual int GetInputBlockSize()
-        {
-            CheckInitialised();
+        public virtual int InputBlockSize {
+        	get {
+	            CheckInitialised();
 
-            if (m_forEncryption)
-            {
-                return (m_bitSize - 1) / 8;
-            }
+	            if (m_forEncryption)
+	            {
+	                return (m_bitSize - 1) / 8;
+	            }
 
-            return (m_bitSize + 7) / 8;
+	            return (m_bitSize + 7) / 8;
+	        }
         }
 
         /**
@@ -56,16 +57,17 @@ namespace Org.BouncyCastle.Crypto.Engines
          *
          * @return maximum size for an output block.
          */
-        public virtual int GetOutputBlockSize()
-        {
-            CheckInitialised();
+        public virtual int OutputBlockSize {
+        	get {
+	            CheckInitialised();
 
-            if (m_forEncryption)
-            {
-                return (m_bitSize + 7) / 8;
-            }
+	            if (m_forEncryption)
+	            {
+	                return (m_bitSize + 7) / 8;
+	            }
 
-            return (m_bitSize - 1) / 8;
+	            return (m_bitSize - 1) / 8;
+	        }
         }
 
         /// <inheritdoc/>
@@ -95,7 +97,7 @@ namespace Org.BouncyCastle.Crypto.Engines
             CheckInitialised();
 
             return m_forEncryption
-                ? BigIntegers.AsUnsignedByteArray(GetOutputBlockSize(), result)
+                ? BigIntegers.AsUnsignedByteArray(OutputBlockSize, result)
                 : BigIntegers.AsUnsignedByteArray(result);
         }
 

@@ -3,17 +3,18 @@ namespace Org.BouncyCastle.Math.EC.Sm9;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Element of F_p4 = F_p2[v]/(v^2 - u), i.e. v^2 = u, for SM9 (GM/T 0044.5-2016,
- * 1-2-4-12 tower). Written a + b*v with a the low and b the high (v-coefficient)
- * dimension, a, b in {@link Fp2}. Immutable: its thirty-two limbs, a's and then b's, are not
- * changed once it is made.
- * <p>
- * The static methods compute on elements held in int arrays, as {@link Fp2}'s do, for
- * {@link Fp12}, with {@link #MUL_SCRATCH} and {@link #SQR_SCRATCH} limbs of scratch for the product
- * and the square. {@link #mulWide}, {@link #sqrWide} and {@link #mulFp2Wide} give their results as
- * four wide values - see {@link Fp#WIDE} - the coefficients of 1, u, v and u v.
- */
+/// <summary>
+/// Element of F_p4 = F_p2[v]/(v^2 - u), i.e. v^2 = u, for SM9 (GM/T 0044.5-2016,
+/// 1-2-4-12 tower). Written a + b*v with a the low and b the high (v-coefficient)
+/// dimension, a, b in <see cref="Fp2"/>. Immutable: its thirty-two limbs, a's and then b's, are not
+/// changed once it is made.
+/// </summary>
+/// <remarks>
+/// The static methods compute on elements held in int arrays, as <see cref="Fp2"/>'s do, for
+/// <see cref="Fp12"/>, with <c>MUL_SCRATCH</c> and <c>SQR_SCRATCH</c> limbs of scratch for the product
+/// and the square. <c>mulWide</c>, <c>sqrWide</c> and <c>mulFp2Wide</c> give their results as
+/// four wide values - see <c>Fp.WIDE</c> - the coefficients of 1, u, v and u v.
+/// </remarks>
 internal partial class Fp4 {
 	internal const int SIZE = 2 * Fp2.SIZE;
 
@@ -43,16 +44,12 @@ internal partial class Fp4 {
 		this.limbs = limbs;
 	}
 
-	/*
-	 * The constant term a.
-	 */
+	/// <summary>The constant term a.</summary>
 	internal virtual Fp2 A() {
 		return new Fp2(Arrays.CopyOfRange(limbs, 0, Fp2.SIZE));
 	}
 
-	/*
-	 * The v coefficient b.
-	 */
+	/// <summary>The v coefficient b.</summary>
 	internal virtual Fp2 B() {
 		return new Fp2(Arrays.CopyOfRange(limbs, Fp2.SIZE, SIZE));
 	}
@@ -88,9 +85,7 @@ internal partial class Fp4 {
 		return new Fp4(z);
 	}
 
-	/*
-	 * Multiply by v (v^2 = u): (a + b v) * v = b*u + a v.
-	 */
+	/// <summary>Multiply by v (v^2 = u): (a + b v) * v = b*u + a v.</summary>
 	internal virtual Fp4 MulV() {
 		int[] z = new int[SIZE];
 		AddMulV(ZERO.limbs, 0, limbs, 0, z, 0);
@@ -116,38 +111,34 @@ internal partial class Fp4 {
 		Fp2.Sub(x, xOff + Fp2.SIZE, y, yOff + Fp2.SIZE, z, zOff + Fp2.SIZE);
 	}
 
-	/*
-	 * z = x + y v = (x.a + y.b u) + (x.b + y.a) v, v^2 being u. z may be x but not y.
-	 */
+	/// <summary>z = x + y v = (x.a + y.b u) + (x.b + y.a) v, v^2 being u. z may be x but not y.</summary>
 	internal static void AddMulV(int[] x, int xOff, int[] y, int yOff, int[] z, int zOff) {
 		Fp2.AddMulU(x, xOff, y, yOff + Fp2.SIZE, z, zOff);
 		Fp2.Add(x, xOff + Fp2.SIZE, y, yOff, z, zOff + Fp2.SIZE);
 	}
 
-	/*
-	 * z = x y: the four coefficients {@link #mulWide} forms, each reduced once, where reducing its
-	 * nine products in F_q would take nine reductions.
-	 */
+	/// <summary>
+	/// z = x y: the four coefficients <c>mulWide</c> forms, each reduced once, where reducing its
+	/// nine products in F_q would take nine reductions.
+	/// </summary>
 	internal static void Mul(int[] x, int xOff, int[] y, int yOff, int[] z, int zOff, int[] t, int tOff) {
 		MulWide(x, xOff, y, yOff, t, tOff, t, tOff + 4 * Fp.WIDE);
 		Reduce(t, tOff, z, zOff);
 	}
 
-	/*
-	 * z = x^2: the four coefficients {@link #sqrWide} forms, each reduced once.
-	 */
+	/// <summary>z = x^2: the four coefficients <c>sqrWide</c> forms, each reduced once.</summary>
 	internal static void Sqr(int[] x, int xOff, int[] z, int zOff, int[] t, int tOff) {
 		SqrWide(x, xOff, t, tOff, t, tOff + 4 * Fp.WIDE);
 		Reduce(t, tOff, z, zOff);
 	}
 
-	/*
-	 * zz = x y as four wide values, by Karatsuba's form: (a + b v)(c + d v)
-	 * = (ac + bd u) + ((a + b)(c + d) - ac - bd) v, three F_p2 products formed as {@link Fp2#mulWide}
-	 * forms them, with a + b and c + d reduced, and none of the four coefficients reduced. Each lies
-	 * between -4q^2 and 5q^2. t is scratch of {@link #MUL_WIDE_SCRATCH} limbs, which zz may not
-	 * overlap.
-	 */
+	/// <summary>
+	/// zz = x y as four wide values, by Karatsuba's form: (a + b v)(c + d v)
+	/// = (ac + bd u) + ((a + b)(c + d) - ac - bd) v, three F_p2 products formed as <c>Fp2.mulWide</c>
+	/// forms them, with a + b and c + d reduced, and none of the four coefficients reduced. Each lies
+	/// between -4q^2 and 5q^2. t is scratch of <c>MUL_WIDE_SCRATCH</c> limbs, which zz may not
+	/// overlap.
+	/// </summary>
 	internal static void MulWide(int[] x, int xOff, int[] y, int yOff, int[] zz, int zzOff, int[] t, int tOff) {
 		int bd = tOff + 2 * Fp.WIDE;
 		int p = bd + 2 * Fp.WIDE;
@@ -162,12 +153,12 @@ internal partial class Fp4 {
 		Karatsuba(t, tOff, bd, p, zz, zzOff);
 	}
 
-	/*
-	 * zz = x^2 as four wide values: (a + b v)^2 = (a^2 + b^2 u) + ((a + b)^2 - a^2 - b^2) v, three F_p2
-	 * squares formed as {@link Fp2#sqrWide} forms them, and none of the four coefficients reduced.
-	 * Each lies between -6q^2 and 5q^2. t is scratch of {@link #SQR_WIDE_SCRATCH} limbs, which zz may
-	 * not overlap.
-	 */
+	/// <summary>
+	/// zz = x^2 as four wide values: (a + b v)^2 = (a^2 + b^2 u) + ((a + b)^2 - a^2 - b^2) v, three F_p2
+	/// squares formed as <c>Fp2.sqrWide</c> forms them, and none of the four coefficients reduced.
+	/// Each lies between -6q^2 and 5q^2. t is scratch of <c>SQR_WIDE_SCRATCH</c> limbs, which zz may
+	/// not overlap.
+	/// </summary>
 	internal static void SqrWide(int[] x, int xOff, int[] zz, int zzOff, int[] t, int tOff) {
 		int b2 = tOff + 2 * Fp.WIDE;
 		int p = b2 + 2 * Fp.WIDE;
@@ -180,11 +171,11 @@ internal partial class Fp4 {
 		Karatsuba(t, tOff, b2, p, zz, zzOff);
 	}
 
-	/*
-	 * zz = x l for l an element of F_p2, as four wide values: (a + b v) l = a l + b l v, two F_p2
-	 * products formed as {@link Fp2#mulWide} forms them. t is scratch of
-	 * {@link Fp2#MUL_WIDE_SCRATCH} limbs, which zz may not overlap.
-	 */
+	/// <summary>
+	/// zz = x l for l an element of F_p2, as four wide values: (a + b v) l = a l + b l v, two F_p2
+	/// products formed as <c>Fp2.mulWide</c> forms them. t is scratch of
+	/// <c>Fp2.MUL_WIDE_SCRATCH</c> limbs, which zz may not overlap.
+	/// </summary>
 	internal static void MulFp2Wide(int[] x, int xOff, int[] l, int lOff, int[] zz, int zzOff, int[] t, int tOff) {
 		Fp2.MulWide(x, xOff, l, lOff, zz, zzOff, t, tOff);
 		Fp2.MulWide(x, xOff + Fp2.SIZE, l, lOff, zz, zzOff + 2 * Fp.WIDE, t, tOff);

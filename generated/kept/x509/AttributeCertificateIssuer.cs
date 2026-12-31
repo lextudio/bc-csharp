@@ -37,7 +37,7 @@ namespace Org.BouncyCastle.X509
                 name = (GeneralNames)form;
             }
 
-            GeneralName[] names = name.GetNames();
+            GeneralName[] names = name.Names;
 
             int count = 0;
             for (int i = 0; i != names.Length; i++)
@@ -63,37 +63,38 @@ namespace Org.BouncyCastle.X509
         }
 
         /// <summary>Return any principal objects inside the attribute certificate issuer object.</summary>
-        /// <returns>An array of IPrincipal objects (usually X509Principal).</returns>
-        public X509Name[] GetPrincipals()
-        {
-            object[] p = this.GetNames();
+        /// <value>An array of IPrincipal objects (usually X509Principal).</value>
+        public X509Name[] Principals {
+        	get {
+	            object[] p = this.GetNames();
 
-            int count = 0;
-            for (int i = 0; i != p.Length; i++)
-            {
-                if (p[i] is X509Name)
-                {
-                    ++count;
-                }
-            }
+	            int count = 0;
+	            for (int i = 0; i != p.Length; i++)
+	            {
+	                if (p[i] is X509Name)
+	                {
+	                    ++count;
+	                }
+	            }
 
-            X509Name[] result = new X509Name[count];
+	            X509Name[] result = new X509Name[count];
 
-            int pos = 0;
-            for (int i = 0; i != p.Length; i++)
-            {
-                if (p[i] is X509Name)
-                {
-                    result[pos++] = (X509Name)p[i];
-                }
-            }
+	            int pos = 0;
+	            for (int i = 0; i != p.Length; i++)
+	            {
+	                if (p[i] is X509Name)
+	                {
+	                    result[pos++] = (X509Name)p[i];
+	                }
+	            }
 
-            return result;
+	            return result;
+	        }
         }
 
         private bool MatchesDN(X509Name subject, GeneralNames targets)
         {
-            GeneralName[] names = targets.GetNames();
+            GeneralName[] names = targets.Names;
 
             for (int i = 0; i != names.Length; i++)
             {

@@ -11,11 +11,11 @@ namespace Org.BouncyCastle.Pkcs
     public class Pkcs12StoreBuilder
     {
         // TODO[api] Change default to a PBES2 algorithm
-        private DerObjectIdentifier certAlgorithm = PkcsObjectIdentifiers.PbewithShaAnd40BitRC2Cbc;
+        private DerObjectIdentifier certAlgorithm = IPkcsObjectIdentifiers.PbewithShaAnd40BitRC2Cbc;
         private DerObjectIdentifier certPrfAlgorithm = null;
 
         // TODO[api] Change default to a PBES2 algorithm
-        private DerObjectIdentifier keyAlgorithm = PkcsObjectIdentifiers.PbeWithShaAnd3KeyTripleDesCbc;
+        private DerObjectIdentifier keyAlgorithm = IPkcsObjectIdentifiers.PbeWithShaAnd3KeyTripleDesCbc;
         private DerObjectIdentifier keyPrfAlgorithm = null;
 
         private bool useDerEncoding = false;

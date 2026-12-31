@@ -48,15 +48,15 @@ public partial class SigPolicyQualifierInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * SigPolicyQualifierInfo ::= SEQUENCE {
-	 *    sigPolicyQualifierId SigPolicyQualifierId,
-	 *    sigQualifier ANY DEFINED BY sigPolicyQualifierId }
-	 *
-	 * SigPolicyQualifierId ::= OBJECT IDENTIFIER
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// SigPolicyQualifierInfo ::= SEQUENCE {
+	///    sigPolicyQualifierId SigPolicyQualifierId,
+	///    sigQualifier ANY DEFINED BY sigPolicyQualifierId }
+	///
+	/// SigPolicyQualifierId ::= OBJECT IDENTIFIER
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(sigPolicyQualifierId);

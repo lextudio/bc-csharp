@@ -5,16 +5,17 @@ using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * Jacobian-coordinate point of the SM9 G1 curve y^2 = x^3 + 5 (a = 0) over
- * {@link SM9P256V1Field}.
- * <p>
- * The group law is the standard a=0 Jacobian addition (add-2007-bl) and doubling
- * (dbl-2009-l), written in terms of the {@link ECFieldElement} operations so it is
- * correct over the Montgomery-form field. (It does not use the Solinas-specific
- * int[]-level fused reductions that {@link SM2P256V1Point} relies on, which are
- * not valid for a Montgomery representation.)
- */
+/// <summary>
+/// Jacobian-coordinate point of the SM9 G1 curve y^2 = x^3 + 5 (a = 0) over
+/// <see cref="Sm9p256v1Field"/>.
+/// </summary>
+/// <remarks>
+/// The group law is the standard a=0 Jacobian addition (add-2007-bl) and doubling
+/// (dbl-2009-l), written in terms of the <see cref="ECFieldElement"/> operations so it is
+/// correct over the Montgomery-form field. (It does not use the Solinas-specific
+/// int[]-level fused reductions that <see cref="SM2P256V1Point"/> relies on, which are
+/// not valid for a Montgomery representation.)
+/// </remarks>
 public partial class Sm9p256v1Point : global::Org.BouncyCastle.Math.EC.AbstractFpPoint {
 	internal Sm9p256v1Point(ECCurve curve, ECFieldElement x, ECFieldElement y) : base(curve, x, y) {
 	}
@@ -26,23 +27,22 @@ public partial class Sm9p256v1Point : global::Org.BouncyCastle.Math.EC.AbstractF
 		return new Sm9p256v1Point(null, AffineXCoord, AffineYCoord);
 	}
 
-	/*
-	 * The compressed length is refused, as {@link #encodeTo(boolean, byte[], int)} refuses the
-	 * compressed encoding itself.
-	 */
+	/// <summary>
+	/// The compressed length is refused, as <see cref="Sm9p256v1Point.EncodeTo"/> refuses the
+	/// compressed encoding itself.
+	/// </summary>
 	public override int GetEncodedLength(bool compressed) {
 		CheckEncoding(compressed);
 		return base.GetEncodedLength(compressed);
 	}
 
-	/*
-	 * Only the uncompressed encoding is written. The SM9 G1 curve cannot decompress a point - its
-	 * field has no square root, see {@link SM9P256V1FieldElement#sqrt()} - so a compressed
-	 * encoding written here was one {@link ECCurve#decodePoint(byte[])} on the same curve then
-	 * refused. The point at infinity keeps its one-octet encoding, which decodes.
-	 *
-	 * @throws UnsupportedOperationException if compressed is true for a finite point.
-	 */
+	/// <summary>
+	/// Only the uncompressed encoding is written. The SM9 G1 curve cannot decompress a point - its
+	/// field has no square root, see <see cref="Sm9p256v1FieldElement.Sqrt"/> - so a compressed
+	/// encoding written here was one <see cref="ECCurve.DecodePoint"/> on the same curve then
+	/// refused. The point at infinity keeps its one-octet encoding, which decodes.
+	/// </summary>
+	/// <remarks>Throws <c>UnsupportedOperationException</c> if compressed is true for a finite point.</remarks>
 	public override void EncodeTo(bool compressed, byte[] buf, int off) {
 		CheckEncoding(compressed);
 		base.EncodeTo(compressed, buf, off);

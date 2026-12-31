@@ -68,7 +68,7 @@ namespace Org.BouncyCastle.Crypto.Operators
         {
             try
             {
-                if (PkcsObjectIdentifiers.RC2Cbc.GetID().Equals(encryptionOid))
+                if (IPkcsObjectIdentifiers.RC2Cbc.GetID().Equals(encryptionOid))
                 {
                     byte[] iv = new byte[8];
                     random.NextBytes(iv);

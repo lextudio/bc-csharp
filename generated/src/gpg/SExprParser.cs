@@ -14,11 +14,11 @@ using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPublicBcpgKey = Org.BouncyCastle.Bcpg.ECPublicBcpgKey;
 using ECSecretBcpgKey = Org.BouncyCastle.Bcpg.ECSecretBcpgKey;
 using EdDsaPublicBcpgKey = Org.BouncyCastle.Bcpg.EdDsaPublicBcpgKey;
-using EdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.EdECObjectIdentifiers;
+using IEdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.IEdECObjectIdentifiers;
 using EdSecretBcpgKey = Org.BouncyCastle.Bcpg.EdSecretBcpgKey;
 using ElGamalPublicBcpgKey = Org.BouncyCastle.Bcpg.ElGamalPublicBcpgKey;
 using ElGamalSecretBcpgKey = Org.BouncyCastle.Bcpg.ElGamalSecretBcpgKey;
-using GnuObjectIdentifiers = Org.BouncyCastle.Asn1.Gnu.GnuObjectIdentifiers;
+using IGnuObjectIdentifiers = Org.BouncyCastle.Asn1.Gnu.IGnuObjectIdentifiers;
 using IBcpgKey = Org.BouncyCastle.Bcpg.IBcpgKey;
 using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
 using IKeyFingerPrintCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IKeyFingerPrintCalculator;
@@ -42,17 +42,12 @@ using SecretKeyPacket = Org.BouncyCastle.Bcpg.SecretKeyPacket;
 using TeleTrusTNamedCurves = Org.BouncyCastle.Asn1.TeleTrust.TeleTrusTNamedCurves;
 using X9ECParametersHolder = Org.BouncyCastle.Asn1.X9.X9ECParametersHolder;
 
-/*
- * A parser for secret keys stored in SExpr
- */
+/// <summary>A parser for secret keys stored in SExpr</summary>
 public partial class SExprParser {
 	private readonly IPgpDigestCalculatorProvider digestProvider;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param digestProvider a provider for digest calculations. Used to confirm key protection hashes.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="digestProvider">a provider for digest calculations. Used to confirm key protection hashes.</param>
 	public SExprParser(IPgpDigestCalculatorProvider digestProvider) {
 		this.digestProvider = digestProvider;
 	}
@@ -125,15 +120,15 @@ public partial class SExprParser {
 	private static readonly string[] elgBigIntegers = new string[] { "p", "g", "y" };
 
 	public partial interface IProtectionFormatTypeTags {
-		public const int PRIVATE_KEY = 1;
+		public const int PrivateKey = 1;
 
-		public const int PROTECTED_PRIVATE_KEY = 2;
+		public const int ProtectedPrivateKey = 2;
 
-		public const int SHADOWED_PRIVATE_KEY = 3;
+		public const int ShadowedPrivateKey = 3;
 
-		public const int OPENPGP_PRIVATE_KEY = 4;
+		public const int OpenpgpPrivateKey = 4;
 
-		public const int PROTECTED_SHARED_SECRET = 5;
+		public const int ProtectedSharedSecret = 5;
 	}
 
 	internal partial interface IProtectionModeTags {
@@ -144,11 +139,10 @@ public partial class SExprParser {
 		public const int OPENPGP_NATIVE = 3;
 	}
 
-	/*
-	 * Parse a secret key from one of the GPG S expression keys associating it with the passed in public key.
-	 *
-	 * @return a secret key object.
-	 */
+	/// <summary>
+	/// Parse a secret key from one of the GPG S expression keys associating it with the passed in public key.
+	/// </summary>
+	/// <returns>a secret key object.</returns>
 	public virtual PgpSecretKey ParseSecretKey(InputStream inputStream, IPbeProtectionRemoverFactory keyProtectionRemoverFactory, PgpPublicKey pubKey) {
 		if (pubKey == null) {
 			throw new System.ArgumentNullException(null, "Public key cannot be null");
@@ -156,11 +150,8 @@ public partial class SExprParser {
 		return Parse(inputStream, keyProtectionRemoverFactory, null, pubKey);
 	}
 
-	/*
-	 * Parse a secret key from one of the GPG S expression keys.
-	 *
-	 * @return a secret key object.
-	 */
+	/// <summary>Parse a secret key from one of the GPG S expression keys.</summary>
+	/// <returns>a secret key object.</returns>
 	public virtual PgpSecretKey ParseSecretKey(InputStream inputStream, IPbeProtectionRemoverFactory keyProtectionRemoverFactory, IKeyFingerPrintCalculator fingerPrintCalculator) {
 		return Parse(inputStream, keyProtectionRemoverFactory, fingerPrintCalculator, null);
 	}
@@ -182,7 +173,7 @@ public partial class SExprParser {
 		}
 		SExpression keyExpression = SExpression.ParseCanonical(@in, maxDepth);
 		int type = GetProtectionType(keyExpression.GetString(0));
-		if (type == SExprParser.IProtectionFormatTypeTags.PRIVATE_KEY || type == SExprParser.IProtectionFormatTypeTags.PROTECTED_PRIVATE_KEY || type == SExprParser.IProtectionFormatTypeTags.SHADOWED_PRIVATE_KEY) {
+		if (type == SExprParser.IProtectionFormatTypeTags.PrivateKey || type == SExprParser.IProtectionFormatTypeTags.ProtectedPrivateKey || type == SExprParser.IProtectionFormatTypeTags.ShadowedPrivateKey) {
 			SExpression expression = keyExpression.GetExpression(1);
 			string keyType = expression.GetString(0);
 			IPublicKeyAlgorithmTags[] secretKey = GetPGPSecretKey(keyProtectionRemoverFactory, fingerPrintCalculator, pubKey, maxDepth, type, expression, keyType, digestProvider);
@@ -303,26 +294,26 @@ public partial class SExprParser {
 			else {
 				PublicKeyPacket pubPacket = null;
 				if (basePubKey is EdDsaPublicBcpgKey) {
-					pubPacket = new PublicKeyPacket((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(IPublicKeyAlgorithmTags.EDDSA_LEGACY), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date()), basePubKey);
+					pubPacket = new PublicKeyPacket((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(IPublicKeyAlgorithmTags.EddsaLegacy), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date()), basePubKey);
 				}
 				else if (basePubKey is ECPublicBcpgKey) {
-					pubPacket = new PublicKeyPacket((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(IPublicKeyAlgorithmTags.ECDSA), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date()), basePubKey);
+					pubPacket = new PublicKeyPacket((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(IPublicKeyAlgorithmTags.Ecdsa), Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date()), basePubKey);
 				}
 				pubKey = new PgpPublicKey(pubPacket, fingerPrintCalculator);
 			}
 			secretKeyPacket = GetSecKeyPacket(pubKey, keyProtectionRemoverFactory, maxDepth, type, expression, digestProvider, eccLabels, new IGetSecKeyDataOperation_5(expression));
 		}
 		else if (keyType.Equals("dsa")) {
-			pubKey = GetPublicKey(fingerPrintCalculator, pubKey, expression, IPublicKeyAlgorithmTags.DSA, dsaBigIntegers, new IgetPublicKeyOperation_6());
+			pubKey = GetPublicKey(fingerPrintCalculator, pubKey, expression, IPublicKeyAlgorithmTags.Dsa, dsaBigIntegers, new IgetPublicKeyOperation_6());
 			secretKeyPacket = GetSecKeyPacket(pubKey, keyProtectionRemoverFactory, maxDepth, type, expression, digestProvider, dsaLabels, new IGetSecKeyDataOperation_7());
 		}
 		else if (keyType.Equals("elg")) {
-			pubKey = GetPublicKey(fingerPrintCalculator, pubKey, expression, IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT, elgBigIntegers, new IgetPublicKeyOperation_8());
+			pubKey = GetPublicKey(fingerPrintCalculator, pubKey, expression, IPublicKeyAlgorithmTags.ElgamalEncrypt, elgBigIntegers, new IgetPublicKeyOperation_8());
 			secretKeyPacket = GetSecKeyPacket(pubKey, keyProtectionRemoverFactory, maxDepth, type, expression, digestProvider, elgLabels, new IGetSecKeyDataOperation_9());
 		}
 		else if (keyType.Equals("rsa")) {
 			// TODO: type of RSA key?
-			pubKey = GetPublicKey(fingerPrintCalculator, pubKey, expression, IPublicKeyAlgorithmTags.RSA_GENERAL, rsaBigIntegers, new IgetPublicKeyOperation_10());
+			pubKey = GetPublicKey(fingerPrintCalculator, pubKey, expression, IPublicKeyAlgorithmTags.RsaGeneral, rsaBigIntegers, new IgetPublicKeyOperation_10());
 			secretKeyPacket = GetSecKeyPacket(pubKey, keyProtectionRemoverFactory, maxDepth, type, expression, digestProvider, rsaLabels, new IGetSecKeyDataOperation_11());
 		}
 		else {
@@ -341,7 +332,7 @@ public partial class SExprParser {
 		int flag = 0;
 		int flag_break = (1 << bigIntegerLabels.Length) - 1;
 		BigInteger[] bigIntegers = new BigInteger[bigIntegerLabels.Length];
-		List<object> values = expression.GetValues();
+		List<object> values = expression.Values;
 		for (int vi = 0; vi != values.Size(); vi++) {
 			object item = values.Get(vi);
 			if (item is SExpression) {
@@ -386,8 +377,8 @@ public partial class SExprParser {
 		S2k s2K = null;
 		byte[] nonce = null;
 		SExpression keyIn;
-		if (type != SExprParser.IProtectionFormatTypeTags.SHADOWED_PRIVATE_KEY) {
-			if (type == SExprParser.IProtectionFormatTypeTags.PROTECTED_PRIVATE_KEY) {
+		if (type != SExprParser.IProtectionFormatTypeTags.ShadowedPrivateKey) {
+			if (type == SExprParser.IProtectionFormatTypeTags.ProtectedPrivateKey) {
 				SExpression protectedKey = expression.GetExpressionWithLabel("protected");
 				if (protectedKey == null) {
 					throw new System.ArgumentException(type + " does not have protected block");
@@ -402,17 +393,17 @@ public partial class SExprParser {
 					s2K = new S2k((global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(PgpUtil.GetDigestIDForName(s2kParams.GetString(0))), s2kParams.GetBytes(1), s2kParams.GetInt(2));
 					nonce = protectionKeyParameters.GetBytes(1);
 					PbeSecretKeyDecryptor keyDecryptor = keyProtectionRemoverFactory.CreateDecryptor(protectionStr);
-					byte[] key = keyDecryptor.MakeKeyFromPassPhrase(ISymmetricKeyAlgorithmTags.AES_128, s2K);
+					byte[] key = keyDecryptor.MakeKeyFromPassPhrase(ISymmetricKeyAlgorithmTags.Aes128, s2K);
 					byte[] keyData = protectedKey.GetBytes(3);
 					if (protection == SExprParser.IProtectionModeTags.OPENPGP_S2K3_SHA1_AES_CBC) {
-						data = keyDecryptor.RecoverKeyData(ISymmetricKeyAlgorithmTags.AES_128, key, nonce, keyData, 0, keyData.Length);
+						data = keyDecryptor.RecoverKeyData(ISymmetricKeyAlgorithmTags.Aes128, key, nonce, keyData, 0, keyData.Length);
 						keyIn = SExpression.ParseCanonical(new ByteArrayInputStream(data), maxDepth);
 						if (digestProvider != null) {
-							IPgpDigestCalculator digestCalculator = digestProvider.Get(IHashAlgorithmTags.SHA1);
-							OutputStream dOut = digestCalculator.GetOutputStream();
+							IPgpDigestCalculator digestCalculator = digestProvider.Get(IHashAlgorithmTags.Sha1);
+							OutputStream dOut = digestCalculator.OutputStream;
 							byte[] aad = SExpression.BuildExpression(expression, keyIn.GetExpression(0), (string[])labels.Get(Integers.ValueOf(protection))).ToCanonicalForm();
 							dOut.Write(aad);
-							byte[] check = digestCalculator.GetDigest();
+							byte[] check = digestCalculator.Digest;
 							byte[] hashBytes = keyIn.GetExpression(1).GetBytes(2);
 							if (!Arrays.ConstantTimeAreEqual(check, hashBytes)) {
 								throw new PgpException("checksum on protected data failed in SExpr");
@@ -427,7 +418,7 @@ public partial class SExprParser {
 							throw new System.InvalidOperationException("no decryption support for protected elgamal keys");
 						}
 						byte[] aad = SExpression.BuildExpression(expression, filter).ToCanonicalForm();
-						data = ((PgpSecretKeyDecryptorWithAad)keyDecryptor).RecoverKeyData(ISymmetricKeyAlgorithmTags.AES_128, key, nonce, aad, keyData, 0, keyData.Length);
+						data = ((PgpSecretKeyDecryptorWithAad)keyDecryptor).RecoverKeyData(ISymmetricKeyAlgorithmTags.Aes128, key, nonce, aad, keyData, 0, keyData.Length);
 						keyIn = SExpression.ParseCanonical(new ByteArrayInputStream(data), maxDepth).GetExpression(0);
 					}
 				}
@@ -441,14 +432,14 @@ public partial class SExprParser {
 			}
 			secKeyData = operation.GetSecKeyData(keyIn);
 		}
-		return new SecretKeyPacket(pubKey.PublicKeyPacket, (global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag)(ISymmetricKeyAlgorithmTags.NULL), s2K, nonce, secKeyData);
+		return new SecretKeyPacket(pubKey.PublicKeyPacket, (global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag)(ISymmetricKeyAlgorithmTags.Null), s2K, nonce, secKeyData);
 	}
 
 	private static IBcpgKey GetECCBasePublicKey(SExpression expression) {
 		byte[] qoint = null;
 		string curve = null;
 		int flag = 0;
-		List<object> values = expression.GetValues();
+		List<object> values = expression.Values;
 		for (int vi = 0; vi != values.Size(); vi++) {
 			object item = values.Get(vi);
 			if (item is SExpression) {
@@ -475,10 +466,10 @@ public partial class SExprParser {
 		}
 		string curve_lowercase = global::Org.BouncyCastle.Utilities.Strings.ToLowerCase(curve);
 		if (curve_lowercase.Equals("ed25519")) {
-			return new EdDsaPublicBcpgKey(EdECObjectIdentifiers.id_Ed25519, new BigInteger(1, qoint));
+			return new EdDsaPublicBcpgKey(IEdECObjectIdentifiers.id_Ed25519, new BigInteger(1, qoint));
 		}
 		else if (curve_lowercase.Equals("ed448")) {
-			return new EdDsaPublicBcpgKey(EdECObjectIdentifiers.id_Ed448, new BigInteger(1, qoint));
+			return new EdDsaPublicBcpgKey(IEdECObjectIdentifiers.id_Ed448, new BigInteger(1, qoint));
 		}
 		else {
 			DerObjectIdentifier oid = ECNamedCurveTable.GetOid(curve);
@@ -513,23 +504,23 @@ public partial class SExprParser {
 		}
 	}
 
-	/*
-	 * GnuPG key files name the curve, but a version 4 public key packet identifies Ed25519 by the legacy
-	 * OID 1.3.6.1.4.1.11591.15.1 (RFC 9580 sec. 9.2) rather than by the one of RFC 8410.
-	 */
+	/// <summary>
+	/// GnuPG key files name the curve, but a version 4 public key packet identifies Ed25519 by the legacy
+	/// OID 1.3.6.1.4.1.11591.15.1 (RFC 9580 sec. 9.2) rather than by the one of RFC 8410.
+	/// </summary>
 	private static DerObjectIdentifier NormalizeEdwardsCurve(DerObjectIdentifier curveOID) {
-		return GnuObjectIdentifiers.Ed25519.Equals(curveOID) ? EdECObjectIdentifiers.id_Ed25519 : curveOID;
+		return IGnuObjectIdentifiers.Ed25519.Equals(curveOID) ? IEdECObjectIdentifiers.id_Ed25519 : curveOID;
 	}
 
 	public static int GetProtectionType(string str) {
 		if (str.Equals("private-key")) {
-			return SExprParser.IProtectionFormatTypeTags.PRIVATE_KEY;
+			return SExprParser.IProtectionFormatTypeTags.PrivateKey;
 		}
 		else if (str.Equals("protected-private-key")) {
-			return SExprParser.IProtectionFormatTypeTags.PROTECTED_PRIVATE_KEY;
+			return SExprParser.IProtectionFormatTypeTags.ProtectedPrivateKey;
 		}
 		else if (str.Equals("shadowed-private-key")) {
-			return SExprParser.IProtectionFormatTypeTags.SHADOWED_PRIVATE_KEY;
+			return SExprParser.IProtectionFormatTypeTags.ShadowedPrivateKey;
 		}
 		// The other two types are not supported for now
 		return -1;

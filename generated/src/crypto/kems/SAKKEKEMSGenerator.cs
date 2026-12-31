@@ -14,64 +14,65 @@ using ISecretWithEncapsulation = Org.BouncyCastle.Crypto.ISecretWithEncapsulatio
 using SakkePublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.SakkePublicKeyParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * This class implements the SAKKE (Sakai-Kasahara Key Encryption) Key Encapsulation Mechanism
- * as defined in RFC 6508. It generates an encapsulated shared secret value (SSV) using
- * Identity-Based Encryption (IBE) for secure transmission from a Sender to a Receiver.
- * <p>
- * The algorithm follows these steps (as per RFC 6508, Section 6.2.1):
- * <ol>
- *   <li>Generate a random SSV in the range [0, 2^n - 1].</li>
- *   <li>Compute r = HashToIntegerRange(SSV || b, q).</li>
- *   <li>Compute R_(b,S) = [r]([b]P + Z_S) on the elliptic curve.</li>
- *   <li>Compute H = SSV XOR HashToIntegerRange(g^r, 2^n).</li>
- *   <li>Encode the encapsulated data (R_(b,S), H).</li>
- * </ol>
- * </p>
- *
- * @see <a href="https://datatracker.ietf.org/doc/html/rfc6508">RFC 6508: Sakai-Kasahara Key Encryption (SAKKE)</a>
- */
+/// <summary>
+/// This class implements the SAKKE (Sakai-Kasahara Key Encryption) Key Encapsulation Mechanism
+/// as defined in RFC 6508. It generates an encapsulated shared secret value (SSV) using
+/// Identity-Based Encryption (IBE) for secure transmission from a Sender to a Receiver.
+/// </summary>
+/// <seealso href="https://datatracker.ietf.org/doc/html/rfc6508"/>
+/// <remarks>
+/// <para>
+/// The algorithm follows these steps (as per RFC 6508, Section 6.2.1):
+/// </para><list type="number">
+///   <item><description>Generate a random SSV in the range [0, 2^n - 1].</description></item>
+///   <item><description>Compute r = HashToIntegerRange(SSV || b, q).</description></item>
+///   <item><description>Compute R_(b,S) = [r]([b]P + Z_S) on the elliptic curve.</description></item>
+///   <item><description>Compute H = SSV XOR HashToIntegerRange(g^r, 2^n).</description></item>
+///   <item><description>Encode the encapsulated data (R_(b,S), H).</description></item>
+/// </list>
+/// </remarks>
 public partial class SakkekemsGenerator : IEncapsulatedSecretGenerator {
 	private readonly SecureRandom random;
 
-	/*
-	 * Constructs a SAKKEKEMSGenerator with the specified source of randomness.
-	 *
-	 * @param random a {@link SecureRandom} instance for generating cryptographically secure random values.
-	 *               Must not be {@code null}.
-	 */
+	/// <summary>Constructs a SAKKEKEMSGenerator with the specified source of randomness.</summary>
+	/// <param name="random">
+	/// a <c>SecureRandom</c> instance for generating cryptographically secure random values.
+	///               Must not be <c>null</c>.
+	/// </param>
 	public SakkekemsGenerator(SecureRandom random) {
 		this.random = random;
 	}
 
-	/*
-	 * Generates an encapsulated shared secret value (SSV) using the recipient's public key parameters
-	 * as specified in RFC 6508, Section 6.2.1.
-	 * <p>
-	 * This method performs the following operations:
-	 * <ul>
-	 *   <li>Derives cryptographic parameters from the recipient's public key.</li>
-	 *   <li>Generates a random SSV and computes the encapsulation components (R_(b,S), H).</li>
-	 *   <li>Encodes the encapsulated data as specified in RFC 6508, Section 4.</li>
-	 * </ul>
-	 * </p>
-	 *
-	 * @param recipientKey the recipient's public key parameters. Must be an instance of
-	 *                     {@link SAKKEPublicKeyParameters}. Must not be {@code null}.
-	 * @return a {@link SecretWithEncapsulation} containing the SSV and the encapsulated data.
-	 */
+	/// <summary>
+	/// Generates an encapsulated shared secret value (SSV) using the recipient's public key parameters
+	/// as specified in RFC 6508, Section 6.2.1.
+	/// </summary>
+	/// <param name="recipientKey">
+	/// the recipient's public key parameters. Must be an instance of
+	///                     <see cref="SakkePublicKeyParameters"/>. Must not be <c>null</c>.
+	/// </param>
+	/// <returns>a <see cref="ISecretWithEncapsulation"/> containing the SSV and the encapsulated data.</returns>
+	/// <remarks>
+	/// <para>
+	/// This method performs the following operations:
+	/// </para><list type="bullet">
+	///   <item><description>Derives cryptographic parameters from the recipient's public key.</description></item>
+	///   <item><description>Generates a random SSV and computes the encapsulation components (R_(b,S), H).</description></item>
+	///   <item><description>Encodes the encapsulated data as specified in RFC 6508, Section 4.</description></item>
+	/// </list>
+	/// </remarks>
 	public virtual ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey) {
 		// Extract public parameters from the recipient's key
 		SakkePublicKeyParameters keyParameters = (SakkePublicKeyParameters)recipientKey;
 		ECPoint Z = keyParameters.GetZ();
-		BigInteger b = keyParameters.GetIdentifier();
-		BigInteger p = keyParameters.GetPrime();
-		BigInteger q = keyParameters.GetQ();
-		BigInteger g = keyParameters.GetG();
+		BigInteger b = keyParameters.Identifier;
+		BigInteger p = keyParameters.Prime;
+		BigInteger q = keyParameters.Q;
+		BigInteger g = keyParameters.G;
 		int n = keyParameters.GetN();
-		ECCurve curve = keyParameters.GetCurve();
-		ECPoint P = keyParameters.GetPoint();
-		IDigest digest = keyParameters.GetDigest();
+		ECCurve curve = keyParameters.Curve;
+		ECPoint P = keyParameters.Point;
+		IDigest digest = keyParameters.Digest;
 		// 1. Generate random SSV in range [0, 2^n - 1]
 		BigInteger ssv = BigIntegers.CreateRandomBigInteger(n, random);
 		// 2. Compute r = HashToIntegerRange(SSV || b, q)

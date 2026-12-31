@@ -12,11 +12,15 @@ public partial class PgpExtendedKeyHeader {
 		this.value = value;
 	}
 
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
-	public virtual string GetValue() {
-		return value;
+	public virtual string Value {
+		get {
+			return value;
+		}
 	}
 }

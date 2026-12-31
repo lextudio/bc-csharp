@@ -24,42 +24,40 @@ using Sm9SigPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.Sm9SigPriv
 using Sm9Sm3 = Org.BouncyCastle.Crypto.Generators.Sm9Sm3;
 using Sm9g2Point = Org.BouncyCastle.Math.EC.Sm9.Sm9g2Point;
 
-/*
- * The SM9 identity-based digital signature algorithm (GM/T 0044.2-2016).
- * <p>
- * For signing, initialise with an {@link SM9SigPrivateKeyParameters} (optionally
- * wrapped in {@link ParametersWithRandom}). For verifying, initialise with an
- * {@link SM9SigMasterPublicKeyParameters} wrapped in a {@link ParametersWithID}
- * carrying the signer's identity.
- * <p>
- * The produced signature is encoded as h (32 bytes, big-endian) followed by the
- * uncompressed encoding of the G1 point S (0x04 || x || y), and that is the only
- * encoding verification accepts.
- * <p>
- * The message comes first in H2's input M || w, so it is hashed as update() is given it rather than
- * held until the signature is made or checked: each draw of the nonce, and verification, takes the
- * hash up from the state the message leaves.
- */
+/// <summary>The SM9 identity-based digital signature algorithm (GM/T 0044.2-2016).</summary>
+/// <remarks>
+/// <para>
+/// For signing, initialise with an <see cref="Sm9SigPrivateKeyParameters"/> (optionally
+/// wrapped in <see cref="ParametersWithRandom"/>). For verifying, initialise with an
+/// <see cref="Sm9SigMasterPublicKeyParameters"/> wrapped in a <see cref="ParametersWithID"/>
+/// carrying the signer's identity.
+/// </para><para>
+/// The produced signature is encoded as h (32 bytes, big-endian) followed by the
+/// uncompressed encoding of the G1 point S (0x04 || x || y), and that is the only
+/// encoding verification accepts.
+/// </para><para>
+/// The message comes first in H2's input M || w, so it is hashed as update() is given it rather than
+/// held until the signature is made or checked: each draw of the nonce, and verification, takes the
+/// hash up from the state the message leaves.</para>
+/// </remarks>
 public partial class Sm9Signer : ISigner {
-	/*
-	 * Draws of the nonce r allowed for one signature. A draw is discarded when it falls outside
-	 * [1, N-1], which a draw of N's bit length does with probability under 0.29, or when the scalar
-	 * l comes out zero, the standard's own retry, with probability about 2^-255. Needing this many
-	 * draws in a row has a probability below 2^-220, so reaching it means the random source is not
-	 * producing usable values rather than that the draws were unlucky.
-	 */
+	/// <summary>
+	/// Draws of the nonce r allowed for one signature. A draw is discarded when it falls outside
+	/// [1, N-1], which a draw of N's bit length does with probability under 0.29, or when the scalar
+	/// l comes out zero, the standard's own retry, with probability about 2^-255. Needing this many
+	/// draws in a row has a probability below 2^-220, so reaching it means the random source is not
+	/// producing usable values rather than that the draws were unlucky.
+	/// </summary>
 	private const int MAX_REDRAWS = 128;
 
-	/*
-	 * The bytes of H2's output that are kept: hlen = 8 * ceil(5 * log2(N) / 32) bits (GM/T 0044.2
-	 * 5.4.2.3), which SM9Sm3.h2 works out for any N, is 320 bits for this one - all of the first
-	 * output of SM3 and the leftmost 8 bytes of the second.
-	 */
+	/// <summary>
+	/// The bytes of H2's output that are kept: hlen = 8 * ceil(5 * log2(N) / 32) bits (GM/T 0044.2
+	/// 5.4.2.3), which SM9Sm3.h2 works out for any N, is 320 bits for this one - all of the first
+	/// output of SM3 and the leftmost 8 bytes of the second.
+	/// </summary>
 	private const int HLEN = 40;
 
-	/*
-	 * A block of zeros, whose words and their expansion are all zero.
-	 */
+	/// <summary>A block of zeros, whose words and their expansion are all zero.</summary>
 	private static readonly byte[] ZEROS = new byte[64];
 
 	// H2's input as far as it is known, from init on: its prefix 0x02 and the message given since
@@ -100,7 +98,7 @@ public partial class Sm9Signer : ISigner {
 			// a copy rather than the caller's array: verifySignature reads the identity only
 			// when it runs, so a caller that reused its array after init had its signatures
 			// checked against whichever identity the array held by then
-			id = Arrays.Clone(((ParametersWithID)@base).GetID());
+			id = Arrays.Clone(((ParametersWithID)@base).ID);
 			@base = ((ParametersWithID)@base).Parameters;
 		}
 		Sm9SigPrivateKeyParameters key = null;
@@ -247,7 +245,7 @@ public partial class Sm9Signer : ISigner {
 		BigInteger n = Sm9Curve.N;
 		BigInteger h = new BigInteger(1, Arrays.CopyOfRange(signature, 0, 32));
 		// B1
-		if (h.CompareTo(IECConstants.ONE) < 0 || h.CompareTo(n.Subtract(IECConstants.ONE)) > 0) {
+		if (h.CompareTo(IECConstants.One) < 0 || h.CompareTo(n.Subtract(IECConstants.One)) > 0) {
 			return false;
 		}
 		// The catch covers the decode and nothing else. It used to span the whole body, the
@@ -265,7 +263,7 @@ public partial class Sm9Signer : ISigner {
 			// a coordinate at or above q is not a field element: an invalid signature, not an error
 			return false;
 		}
-		if (s.IsInfinity || !s.IsValid()) {
+		if (s.IsInfinity || !s.IsValid) {
 			return false;
 		}
 		BigInteger h1 = Sm9Sm3.H1(Arrays.Append(identity, Sm9SigMasterPrivateKeyParameters.HID), n);
@@ -282,7 +280,7 @@ public partial class Sm9Signer : ISigner {
 		// bit of a half of h1 about 128 bits long.
 		ECPoint a = Sm9Curve.MultiplyPublic(s, h1);
 		ECPoint b = s.Add((new FixedPointCombMultiplier()).Multiply(Sm9Curve.P1, h));
-		Fp12 w = Sm9Pairing.MultiPair(new ECPoint[] { a, b }, new Sm9g2Point[] { Sm9Curve.P2, verifyKey.GetPointG2() });
+		Fp12 w = Sm9Pairing.MultiPair(new ECPoint[] { a, b }, new Sm9g2Point[] { Sm9Curve.P2, verifyKey.PointG2 });
 		byte[] wb = Sm9Pairing.ToBytes(w);
 		try {
 			return H2(wb).Equals(h);
@@ -297,12 +295,12 @@ public partial class Sm9Signer : ISigner {
 		Restart();
 	}
 
-	/*
-	 * Start H2's input over, from its prefix 0x02, keeping nothing of the message before.
-	 * SM3Digest keeps the words of the block it is filling and of the last it compressed, and that
-	 * block's expansion, where its reset() does not reach; a block of zeros compressed first
-	 * overwrites them all with zeros.
-	 */
+	/// <summary>
+	/// Start H2's input over, from its prefix 0x02, keeping nothing of the message before.
+	/// SM3Digest keeps the words of the block it is filling and of the last it compressed, and that
+	/// block's expansion, where its reset() does not reach; a block of zeros compressed first
+	/// overwrites them all with zeros.
+	/// </summary>
 	private void Restart() {
 		digest.Reset();
 		digest.BlockUpdate(ZEROS, 0, ZEROS.Length);
@@ -310,14 +308,14 @@ public partial class Sm9Signer : ISigner {
 		digest.Update(unchecked((byte)(0x02)));
 	}
 
-	/*
-	 * H2(M || w, N) (GM/T 0044.2 5.4.2.3), for the message M the digest has been given: the leftmost
-	 * HLEN bytes of SM3(0x02 || M || w || 1) || SM3(0x02 || M || w || 2), the counter 32 bits
-	 * big-endian, reduced into [1, N-1], as SM9Sm3.h2 computes it from the whole input. The digest
-	 * is copied rather than finished, so that a nonce drawn again takes the hash up from the state
-	 * the message left, and each counter starts from a copy of the state w leaves, as the counters
-	 * of SM9Sm3 do.
-	 */
+	/// <summary>
+	/// H2(M || w, N) (GM/T 0044.2 5.4.2.3), for the message M the digest has been given: the leftmost
+	/// HLEN bytes of SM3(0x02 || M || w || 1) || SM3(0x02 || M || w || 2), the counter 32 bits
+	/// big-endian, reduced into [1, N-1], as SM9Sm3.h2 computes it from the whole input. The digest
+	/// is copied rather than finished, so that a nonce drawn again takes the hash up from the state
+	/// the message left, and each counter starts from a copy of the state w leaves, as the counters
+	/// of SM9Sm3 do.
+	/// </summary>
 	private BigInteger H2(byte[] w) {
 		SM3Digest sm3 = new SM3Digest(digest);
 		sm3.BlockUpdate(w, 0, w.Length);
@@ -347,7 +345,7 @@ public partial class Sm9Signer : ISigner {
 		// fresh digest, as SM9Sm3 overwrites its copy
 		afterW.Reset(new SM3Digest());
 		// Ha, exactly hlen bits long, interpreted big-endian
-		return (new BigInteger(1, ha)).Mod(Sm9Curve.N.Subtract(IECConstants.ONE)).Add(IECConstants.ONE);
+		return (new BigInteger(1, ha)).Mod(Sm9Curve.N.Subtract(IECConstants.One)).Add(IECConstants.One);
 	}
 
 	private static byte[] EncodeSignature(BigInteger h, ECPoint s) {

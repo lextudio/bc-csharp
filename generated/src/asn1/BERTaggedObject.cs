@@ -2,31 +2,27 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * BER TaggedObject - in ASN.1 notation this is any object preceded by
- * a [n] where n is some number - these are assumed to follow the construction
- * rules (as with sequences).
- */
+/// <summary>
+/// BER TaggedObject - in ASN.1 notation this is any object preceded by
+/// a [n] where n is some number - these are assumed to follow the construction
+/// rules (as with sequences).
+/// </summary>
 public partial class BerTaggedObject : DLTaggedObject {
 	internal override Asn1Object ToDERObject() => MakeDer();
 
 	internal override Asn1Object ToDLObject() => MakeDL();
 
-	/*
-	 * @param tagNo the tag number for this object.
-	 * @param obj the tagged object.
-	 */
+	/// <param name="tagNo">the tag number for this object.</param>
+	/// <param name="obj">the tagged object.</param>
 	public BerTaggedObject(int tagNo, Asn1Encodable obj) : base(true, tagNo, obj) {
 	}
 
 	public BerTaggedObject(int tagClass, int tagNo, Asn1Encodable obj) : base(true, tagClass, tagNo, obj) {
 	}
 
-	/*
-	 * @param explicit true if an explicitly tagged object.
-	 * @param tagNo the tag number for this object.
-	 * @param obj the tagged object.
-	 */
+	/// <param name="explicit">true if an explicitly tagged object.</param>
+	/// <param name="tagNo">the tag number for this object.</param>
+	/// <param name="obj">the tagged object.</param>
 	public BerTaggedObject(bool @explicit, int tagNo, Asn1Encodable obj) : base(@explicit, tagNo, obj) {
 	}
 
@@ -37,12 +33,12 @@ public partial class BerTaggedObject : DLTaggedObject {
 	}
 
 	internal override bool EncodeConstructed() {
-		return IsExplicit() || obj.ToAsn1Object().EncodeConstructed();
+		return this.IsExplicit || obj.ToAsn1Object().EncodeConstructed();
 	}
 
 	internal override int EncodedLength(bool withTag) {
 		Asn1Object primitive = obj.ToAsn1Object();
-		bool @explicit = IsExplicit();
+		bool @explicit = this.IsExplicit;
 		int length = primitive.EncodedLength(@explicit);
 		if (@explicit) {
 			length += 3;
@@ -54,11 +50,11 @@ public partial class BerTaggedObject : DLTaggedObject {
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
 		//        assert out.getClass().isAssignableFrom(ASN1OutputStream.class);
 		Asn1Object primitive = obj.ToAsn1Object();
-		bool @explicit = IsExplicit();
+		bool @explicit = this.IsExplicit;
 		if (withTag) {
 			int flags = tagClass;
 			if (@explicit || primitive.EncodeConstructed()) {
-				flags |= IBerTags.CONSTRUCTED;
+				flags |= IBerTags.Constructed;
 			}
 			@out.WriteIdentifier(true, flags, tagNo);
 		}

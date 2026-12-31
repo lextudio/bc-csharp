@@ -6,14 +6,13 @@ using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * Implements OpenPGP's rather strange version of Cipher-FeedBack (CFB) mode
- * on top of a simple cipher. This class assumes the IV has been prepended
- * to the data stream already, and just accomodates the reset after
- * (blockSize + 2) bytes have been read.
- * <p>
- * For further info see <a href="https://www.ietf.org/rfc/rfc2440.html">RFC 2440</a>.
- */
+/// <summary>
+/// Implements OpenPGP's rather strange version of Cipher-FeedBack (CFB) mode
+/// on top of a simple cipher. This class assumes the IV has been prepended
+/// to the data stream already, and just accomodates the reset after
+/// (blockSize + 2) bytes have been read.
+/// </summary>
+/// <remarks>For further info see <see href="https://www.ietf.org/rfc/rfc2440.html">RFC 2440</see>.</remarks>
 public partial class OpenPgpCfbBlockCipher : IBlockCipher {
 	private byte[] IV;
 
@@ -29,12 +28,11 @@ public partial class OpenPgpCfbBlockCipher : IBlockCipher {
 
 	private bool forEncryption;
 
-	/*
-	 * Basic constructor.
-	 *
-	 * @param cipher the block cipher to be used as the basis of the
-	 * feedback mode.
-	 */
+	/// <summary>Basic constructor.</summary>
+	/// <param name="cipher">
+	/// the block cipher to be used as the basis of the
+	/// feedback mode.
+	/// </param>
 	public OpenPgpCfbBlockCipher(IBlockCipher cipher) {
 		this.cipher = cipher;
 		this.blockSize = cipher.GetBlockSize();
@@ -43,104 +41,98 @@ public partial class OpenPgpCfbBlockCipher : IBlockCipher {
 		this.FRE = new byte[blockSize];
 	}
 
-	/*
-	 * return the underlying block cipher that we are wrapping.
-	 *
-	 * @return the underlying block cipher that we are wrapping.
-	 */
+	/// <summary>return the underlying block cipher that we are wrapping.</summary>
+	/// <returns>the underlying block cipher that we are wrapping.</returns>
 	public virtual IBlockCipher UnderlyingCipher {
 		get {
 			return cipher;
 		}
 	}
 
-	/*
-	 * return the algorithm name and mode.
-	 *
-	 * @return the name of the underlying algorithm followed by "/OpenPGPCFB"
-	 * and the block size in bits.
-	 */
+	/// <summary>return the algorithm name and mode.</summary>
+	/// <returns>
+	/// the name of the underlying algorithm followed by "/OpenPGPCFB"
+	/// and the block size in bits.
+	/// </returns>
 	public virtual string AlgorithmName {
 		get {
 			return cipher.AlgorithmName + "/OpenPGPCFB";
 		}
 	}
 
-	/*
-	 * return the block size we are operating at.
-	 *
-	 * @return the block size we are operating at (in bytes).
-	 */
+	/// <summary>return the block size we are operating at.</summary>
+	/// <returns>the block size we are operating at (in bytes).</returns>
 	public virtual int GetBlockSize() {
 		return cipher.GetBlockSize();
 	}
 
-	/*
-	 * Process one block of input from the array in and write it to
-	 * the out array.
-	 *
-	 * @param in the array containing the input data.
-	 * @param inOff offset into the in array the data starts at.
-	 * @param out the array the output data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 * @throws DataLengthException if there isn't enough data in in, or
-	 * space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 * @return the number of bytes processed and produced.
-	 */
+	/// <summary>
+	/// Process one block of input from the array in and write it to
+	/// the out array.
+	/// </summary>
+	/// <param name="in">the array containing the input data.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="out">the array the output data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
+	/// <exception cref="DataLengthException">
+	/// if there isn't enough data in in, or
+	/// space in out.
+	/// </exception>
+	/// <returns>the number of bytes processed and produced.</returns>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	public virtual int ProcessBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		return (forEncryption) ? EncryptBlock(@in, inOff, @out, outOff) : DecryptBlock(@in, inOff, @out, outOff);
 	}
 
-	/*
-	 * reset the chaining vector back to the IV and reset the underlying
-	 * cipher.
-	 */
+	/// <summary>
+	/// reset the chaining vector back to the IV and reset the underlying
+	/// cipher.
+	/// </summary>
 	public virtual void Reset() {
 		count = 0;
 		JavaSystem.Arraycopy(IV, 0, FR, 0, FR.Length);
 		cipher.Reset();
 	}
 
-	/*
-	 * Initialise the cipher and, possibly, the initialisation vector (IV).
-	 * If an IV isn't passed as part of the parameter, the IV will be all zeros.
-	 * An IV which is too short is handled in FIPS compliant fashion.
-	 *
-	 * @param forEncryption if true the cipher is initialised for
-	 *  encryption, if false for decryption.
-	 * @param params the key and other data required by the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>
+	/// Initialise the cipher and, possibly, the initialisation vector (IV).
+	/// If an IV isn't passed as part of the parameter, the IV will be all zeros.
+	/// An IV which is too short is handled in FIPS compliant fashion.
+	/// </summary>
+	/// <param name="forEncryption">
+	/// if true the cipher is initialised for
+	///  encryption, if false for decryption.
+	/// </param>
+	/// <param name="params">the key and other data required by the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		this.forEncryption = forEncryption;
 		Reset();
 		cipher.Init(true, @params);
 	}
 
-	/*
-	 * Encrypt one byte of data according to CFB mode.
-	 * @param data the byte to encrypt
-	 * @param blockOff offset in the current block
-	 * @return the encrypted byte
-	 */
+	/// <summary>Encrypt one byte of data according to CFB mode.</summary>
+	/// <param name="data">the byte to encrypt</param>
+	/// <param name="blockOff">offset in the current block</param>
+	/// <returns>the encrypted byte</returns>
 	private byte EncryptByte(byte data, int blockOff) {
 		return (byte)((sbyte)FRE[blockOff] ^ (sbyte)data);
 	}
 
-	/*
-	 * Do the appropriate processing for CFB IV mode encryption.
-	 *
-	 * @param in the array containing the data to be encrypted.
-	 * @param inOff offset into the in array the data starts at.
-	 * @param out the array the encrypted data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 * @throws DataLengthException if there isn't enough data in in, or
-	 * space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 * @return the number of bytes processed and produced.
-	 */
+	/// <summary>Do the appropriate processing for CFB IV mode encryption.</summary>
+	/// <param name="in">the array containing the data to be encrypted.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="out">the array the encrypted data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
+	/// <exception cref="DataLengthException">
+	/// if there isn't enough data in in, or
+	/// space in out.
+	/// </exception>
+	/// <returns>the number of bytes processed and produced.</returns>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	private int EncryptBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		if ((inOff + blockSize) > @in.Length) {
 			throw new DataLengthException("input buffer too short");
@@ -181,18 +173,17 @@ public partial class OpenPgpCfbBlockCipher : IBlockCipher {
 		return blockSize;
 	}
 
-	/*
-	 * Do the appropriate processing for CFB IV mode decryption.
-	 *
-	 * @param in the array containing the data to be decrypted.
-	 * @param inOff offset into the in array the data starts at.
-	 * @param out the array the encrypted data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 * @throws DataLengthException if there isn't enough data in in, or
-	 * space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 * @return the number of bytes processed and produced.
-	 */
+	/// <summary>Do the appropriate processing for CFB IV mode decryption.</summary>
+	/// <param name="in">the array containing the data to be decrypted.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="out">the array the encrypted data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
+	/// <exception cref="DataLengthException">
+	/// if there isn't enough data in in, or
+	/// space in out.
+	/// </exception>
+	/// <returns>the number of bytes processed and produced.</returns>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	private int DecryptBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		if ((inOff + blockSize) > @in.Length) {
 			throw new DataLengthException("input buffer too short");

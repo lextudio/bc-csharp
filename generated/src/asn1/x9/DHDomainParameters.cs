@@ -10,9 +10,7 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * @deprecated use DomainParameters
- */
+/// <remarks>Deprecated. use DomainParameters</remarks>
 public partial class DHDomainParameters : Asn1Encodable {
 	private DerInteger p;
 
@@ -76,7 +74,7 @@ public partial class DHDomainParameters : Asn1Encodable {
 		if (seq.Count < 3 || seq.Count > 5) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		this.p = DerInteger.GetInstance(e.NextElement());
 		this.g = DerInteger.GetInstance(e.NextElement());
 		this.q = DerInteger.GetInstance(e.NextElement());

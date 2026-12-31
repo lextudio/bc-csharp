@@ -7,9 +7,7 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * Holding class for the AttributeTypeAndValue structures that make up an RDN.
- */
+/// <summary>Holding class for the AttributeTypeAndValue structures that make up an RDN.</summary>
 public partial class AttributeTypeAndValue : Asn1Encodable {
 	private DerObjectIdentifier type;
 
@@ -50,14 +48,14 @@ public partial class AttributeTypeAndValue : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * AttributeTypeAndValue ::= SEQUENCE {
-	 *           type         OBJECT IDENTIFIER,
-	 *           value        ANY DEFINED BY type }
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// AttributeTypeAndValue ::= SEQUENCE {
+	///           type         OBJECT IDENTIFIER,
+	///           value        ANY DEFINED BY type }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(type, value);
 	}

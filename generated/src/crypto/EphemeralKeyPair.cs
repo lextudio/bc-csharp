@@ -12,11 +12,15 @@ public partial class EphemeralKeyPair {
 		this.publicKeyEncoder = publicKeyEncoder;
 	}
 
-	public virtual AsymmetricCipherKeyPair GetKeyPair() {
-		return keyPair;
+	public virtual AsymmetricCipherKeyPair KeyPair {
+		get {
+			return keyPair;
+		}
 	}
 
-	public virtual byte[] GetEncodedPublicKey() {
-		return publicKeyEncoder.GetEncoded(keyPair.Public);
+	public virtual byte[] EncodedPublicKey {
+		get {
+			return publicKeyEncoder.GetEncoded(keyPair.Public);
+		}
 	}
 }

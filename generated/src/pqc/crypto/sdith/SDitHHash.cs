@@ -4,16 +4,17 @@ using Org.BouncyCastle.Sharpen;
 using Sha3Digest = Org.BouncyCastle.Crypto.Digests.Sha3Digest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Domain-separated SHA3 / SHAKE wrappers for SDitH, matching the reference
- * hash-sha3.c and rng.c. Each hash absorbs a single one-byte prefix
- * (HASH_COM=0, HASH_H1=1, HASH_H2=2, HASH_TREE=3) before any payload.
- * <p>
- * For category 1 the hash is SHA3-256 and the XOF is SHAKE128 — this matches
- * the cat1 settings used by the shipped KAT vectors. The class wires those in
- * as static factories; the digest sizes are exposed via the SDitHParameters
- * the engine carries.
- */
+/// <summary>
+/// Domain-separated SHA3 / SHAKE wrappers for SDitH, matching the reference
+/// hash-sha3.c and rng.c. Each hash absorbs a single one-byte prefix
+/// (HASH_COM=0, HASH_H1=1, HASH_H2=2, HASH_TREE=3) before any payload.
+/// </summary>
+/// <remarks>
+/// For category 1 the hash is SHA3-256 and the XOF is SHAKE128 — this matches
+/// the cat1 settings used by the shipped KAT vectors. The class wires those in
+/// as static factories; the digest sizes are exposed via the SDitHParameters
+/// the engine carries.
+/// </remarks>
 internal sealed partial class SDitHHash {
 	internal const byte HASH_COM = 0;
 

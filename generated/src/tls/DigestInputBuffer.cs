@@ -2,10 +2,10 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
-using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
+using ITlsHash = Org.BouncyCastle.Tls.Crypto.ITlsHash;
 
 internal partial class DigestInputBuffer : ByteArrayOutputStream {
-	internal virtual void UpdateDigest(TlsHash d) {
+	internal virtual void UpdateDigest(ITlsHash d) {
 		d.Update(this.buf, 0, count);
 	}
 

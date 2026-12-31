@@ -186,8 +186,8 @@ namespace Org.BouncyCastle.Cms
                 KeyParameter agreedWrapKey = CalculateAgreedWrapKey(agreeAlgOid, wrapAlgID, senderPublicKey,
                     m_info.UserKeyingMaterial, receiverPrivateKey, rawUkm: false);
 
-                if (CryptoProObjectIdentifiers.id_Gost28147_89_None_KeyWrap.Equals(wrapAlgOid) ||
-                    CryptoProObjectIdentifiers.id_Gost28147_89_CryptoPro_KeyWrap.Equals(wrapAlgOid))
+                if (ICryptoProObjectIdentifiers.id_Gost28147_89_None_KeyWrap.Equals(wrapAlgOid) ||
+                    ICryptoProObjectIdentifiers.id_Gost28147_89_CryptoPro_KeyWrap.Equals(wrapAlgOid))
                 {
                     // TODO[cms] GOST key wrapping
                 }

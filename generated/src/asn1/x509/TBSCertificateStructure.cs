@@ -8,31 +8,30 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * The TBSCertificate object.
- * <pre>
- * TBSCertificate ::= SEQUENCE {
- *      version          [ 0 ]  Version DEFAULT v1(0),
- *      serialNumber            CertificateSerialNumber,
- *      signature               AlgorithmIdentifier,
- *      issuer                  Name,
- *      validity                Validity,
- *      subject                 Name,
- *      subjectPublicKeyInfo    SubjectPublicKeyInfo,
- *      issuerUniqueID    [ 1 ] IMPLICIT UniqueIdentifier OPTIONAL,
- *      subjectUniqueID   [ 2 ] IMPLICIT UniqueIdentifier OPTIONAL,
- *      extensions        [ 3 ] Extensions OPTIONAL
- *      }
- * </pre>
- * <p>
- * Note: issuerUniqueID and subjectUniqueID are both deprecated by the IETF. This class
- * will parse them, but you really shouldn't be creating new ones.
- * @deprecated use TBSCertificate
- */
-public partial class TbsCertificateStructure_ : Asn1Encodable, X509ObjectIdentifiers, PkcsObjectIdentifiers {
+/// <summary>The TBSCertificate object.</summary>
+/// <remarks>
+/// <code>
+/// TBSCertificate ::= SEQUENCE {
+///      version          [ 0 ]  Version DEFAULT v1(0),
+///      serialNumber            CertificateSerialNumber,
+///      signature               AlgorithmIdentifier,
+///      issuer                  Name,
+///      validity                Validity,
+///      subject                 Name,
+///      subjectPublicKeyInfo    SubjectPublicKeyInfo,
+///      issuerUniqueID    [ 1 ] IMPLICIT UniqueIdentifier OPTIONAL,
+///      subjectUniqueID   [ 2 ] IMPLICIT UniqueIdentifier OPTIONAL,
+///      extensions        [ 3 ] Extensions OPTIONAL
+///      }
+/// </code>
+/// <para>
+/// Note: issuerUniqueID and subjectUniqueID are both deprecated by the IETF. This class
+/// will parse them, but you really shouldn't be creating new ones.</para><para>Deprecated. use TBSCertificate</para>
+/// </remarks>
+public partial class TbsCertificateStructure_ : Asn1Encodable, IX509ObjectIdentifiers, IPkcsObjectIdentifiers {
 	internal Asn1Sequence seq;
 
 	internal DerInteger version;
@@ -92,7 +91,7 @@ public partial class TbsCertificateStructure_ : Asn1Encodable, X509ObjectIdentif
 		// issuerUniqueID [1], subjectUniqueID [2] and extensions [3], each at most once and in that order
 		int lastTagNo = 0;
 		for (int pos = seqStart + 7; pos < seq.Count; pos++) {
-			Asn1TaggedObject extra = Asn1TaggedObject.GetInstance(seq.GetObjectAt(pos), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject extra = Asn1TaggedObject.GetInstance(seq.GetObjectAt(pos), IBerTags.ContextSpecific);
 			if (extra.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + extra.TagNo + "] repeated or out of order");
 			}
@@ -117,8 +116,10 @@ public partial class TbsCertificateStructure_ : Asn1Encodable, X509ObjectIdentif
 		return version.IntValueExact + 1;
 	}
 
-	public virtual DerInteger GetVersionNumber() {
-		return version;
+	public virtual DerInteger VersionNumber {
+		get {
+			return version;
+		}
 	}
 
 	public virtual DerInteger GetSerialNumber() {
@@ -137,28 +138,38 @@ public partial class TbsCertificateStructure_ : Asn1Encodable, X509ObjectIdentif
 		return validity;
 	}
 
-	public virtual Time GetStartDate() {
-		return validity.NotBefore;
+	public virtual Time StartDate {
+		get {
+			return validity.NotBefore;
+		}
 	}
 
-	public virtual Time GetEndDate() {
-		return validity.NotAfter;
+	public virtual Time EndDate {
+		get {
+			return validity.NotAfter;
+		}
 	}
 
 	public virtual X500Name GetSubject() {
 		return subject;
 	}
 
-	public virtual SubjectPublicKeyInfo GetSubjectPublicKeyInfo() {
-		return subjectPublicKeyInfo;
+	public virtual SubjectPublicKeyInfo SubjectPublicKeyInfo {
+		get {
+			return subjectPublicKeyInfo;
+		}
 	}
 
-	public virtual DerBitString GetIssuerUniqueId() {
-		return issuerUniqueId;
+	public virtual DerBitString IssuerUniqueId {
+		get {
+			return issuerUniqueId;
+		}
 	}
 
-	public virtual DerBitString GetSubjectUniqueId() {
-		return subjectUniqueId;
+	public virtual DerBitString SubjectUniqueId {
+		get {
+			return subjectUniqueId;
+		}
 	}
 
 	public virtual X509Extensions GetExtensions() {

@@ -11,11 +11,7 @@ public partial class KeyShareEntry {
 
 	protected readonly byte[] keyExchange;
 
-	/*
-	 * @param namedGroup
-	 *            {@link NamedGroup}
-	 * @param keyExchange
-	 */
+	/// <param name="namedGroup"><see cref="global::Org.BouncyCastle.Tls.NamedGroup"/></param>
 	public KeyShareEntry(int namedGroup, byte[] keyExchange) {
 		if (!TlsUtilities.IsValidUint16(namedGroup)) {
 			throw new System.ArgumentException("'namedGroup' should be a uint16");
@@ -30,9 +26,7 @@ public partial class KeyShareEntry {
 		this.keyExchange = keyExchange;
 	}
 
-	/*
-	 * @return {@link NamedGroup}
-	 */
+	/// <returns><see cref="global::Org.BouncyCastle.Tls.NamedGroup"/></returns>
 	public virtual int NamedGroup {
 		get {
 			return namedGroup;
@@ -45,25 +39,19 @@ public partial class KeyShareEntry {
 		}
 	}
 
-	/*
-	 * Encode this {@link KeyShareEntry} to an {@link OutputStream}.
-	 *
-	 * @param output the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="KeyShareEntry"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint16(NamedGroup, output_);
 		TlsUtilities.WriteOpaque16(KeyExchange, output_);
 	}
 
-	/*
-	 * Parse a {@link KeyShareEntry} from an {@link InputStream}.
-	 *
-	 * @param input the {@link InputStream} to parse from.
-	 * @return a {@link KeyShareEntry} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse a <see cref="KeyShareEntry"/> from an <c>InputStream</c>.</summary>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="KeyShareEntry"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static KeyShareEntry Parse(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		int namedGroup = TlsUtilities.ReadUint16(input_);

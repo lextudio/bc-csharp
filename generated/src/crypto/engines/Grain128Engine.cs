@@ -10,20 +10,18 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * Implementation of Martin Hell's, Thomas Johansson's and Willi Meier's stream
- * cipher, Grain-128.
- */
+/// <summary>
+/// Implementation of Martin Hell's, Thomas Johansson's and Willi Meier's stream
+/// cipher, Grain-128.
+/// </summary>
 public partial class Grain128Engine : IStreamCipher {
-	/*
-	 * Constants
-	 */
+	/// <summary>Constants</summary>
 	private const int STATE_SIZE = 4;
 
-	/*
-	 * Variables to hold the state of the engine during encryption and
-	 * decryption
-	 */
+	/// <summary>
+	/// Variables to hold the state of the engine during encryption and
+	/// decryption
+	/// </summary>
 	private byte[] workingKey;
 
 	private byte[] workingIV;
@@ -46,13 +44,10 @@ public partial class Grain128Engine : IStreamCipher {
 		}
 	}
 
-	/*
-	 * Initialize a Grain-128 cipher.
-	 *
-	 * @param forEncryption Whether or not we are for encryption.
-	 * @param params        The parameters required to set up the cipher.
-	 * @throws IllegalArgumentException If the params argument is inappropriate.
-	 */
+	/// <summary>Initialize a Grain-128 cipher.</summary>
+	/// <param name="forEncryption">Whether or not we are for encryption.</param>
+	/// <param name="params">The parameters required to set up the cipher.</param>
+	/// <remarks>Throws <c>IllegalArgumentException</c> If the params argument is inappropriate.</remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		/*
 		 * Grain encryption and decryption is completely symmetrical, so the
@@ -62,7 +57,7 @@ public partial class Grain128Engine : IStreamCipher {
 			throw new System.ArgumentException("Grain-128 Init parameters must include an IV");
 		}
 		ParametersWithIV ivParams = (ParametersWithIV)@params;
-		byte[] iv = ivParams.GetIV();
+		byte[] iv = ivParams.IV;
 		if (iv == null || iv.Length != 12) {
 			throw new System.ArgumentException("Grain-128 requires exactly 12 bytes of IV");
 		}
@@ -70,7 +65,7 @@ public partial class Grain128Engine : IStreamCipher {
 			throw new System.ArgumentException("Grain-128 init parameters must include a key");
 		}
 		KeyParameter key = (KeyParameter)ivParams.Parameters;
-		byte[] keyBytes = key.GetKey();
+		byte[] keyBytes = key.Key;
 		if (keyBytes.Length != 16) {
 			throw new System.ArgumentException("Grain-128 key must be 128 bits long");
 		}
@@ -88,9 +83,7 @@ public partial class Grain128Engine : IStreamCipher {
 		Reset();
 	}
 
-	/*
-	 * 256 clocks initialization phase.
-	 */
+	/// <summary>256 clocks initialization phase.</summary>
 	private void InitGrain() {
 		for (int i = 0; i < 8; i++) {
 			output = GetOutput();
@@ -100,11 +93,8 @@ public partial class Grain128Engine : IStreamCipher {
 		initialised = true;
 	}
 
-	/*
-	 * Get output from non-linear function g(x).
-	 *
-	 * @return Output from NFSR.
-	 */
+	/// <summary>Get output from non-linear function g(x).</summary>
+	/// <returns>Output from NFSR.</returns>
 	private int GetOutputNFSR() {
 		int b0 = nfsr[0];
 		int b3 = nfsr[0] >>> 3 | nfsr[1] << 29;
@@ -128,11 +118,8 @@ public partial class Grain128Engine : IStreamCipher {
 		return b0 ^ b26 ^ b56 ^ b91 ^ b96 ^ b3 & b67 ^ b11 & b13 ^ b17 & b18 ^ b27 & b59 ^ b40 & b48 ^ b61 & b65 ^ b68 & b84;
 	}
 
-	/*
-	 * Get output from linear function f(x).
-	 *
-	 * @return Output from LFSR.
-	 */
+	/// <summary>Get output from linear function f(x).</summary>
+	/// <returns>Output from LFSR.</returns>
 	private int GetOutputLFSR() {
 		int s0 = lfsr[0];
 		int s7 = lfsr[0] >>> 7 | lfsr[1] << 25;
@@ -143,11 +130,8 @@ public partial class Grain128Engine : IStreamCipher {
 		return s0 ^ s7 ^ s38 ^ s70 ^ s81 ^ s96;
 	}
 
-	/*
-	 * Get output from output function h(x).
-	 *
-	 * @return Output from h(x).
-	 */
+	/// <summary>Get output from output function h(x).</summary>
+	/// <returns>Output from h(x).</returns>
 	private int GetOutput() {
 		int b2 = nfsr[0] >>> 2 | nfsr[1] << 30;
 		int b12 = nfsr[0] >>> 12 | nfsr[1] << 20;
@@ -169,13 +153,10 @@ public partial class Grain128Engine : IStreamCipher {
 		return b12 & s8 ^ s13 & s20 ^ b95 & s42 ^ s60 & s79 ^ b12 & b95 & s94 ^ s93 ^ b2 ^ b15 ^ b36 ^ b45 ^ b64 ^ b73 ^ b89;
 	}
 
-	/*
-	 * Shift array 32 bits and add val to index.length - 1.
-	 *
-	 * @param array The array to shift.
-	 * @param val   The value to shift in.
-	 * @return The shifted array with val added to index.length - 1.
-	 */
+	/// <summary>Shift array 32 bits and add val to index.length - 1.</summary>
+	/// <param name="array">The array to shift.</param>
+	/// <param name="val">The value to shift in.</param>
+	/// <returns>The shifted array with val added to index.length - 1.</returns>
 	private int[] Shift(int[] array, int val) {
 		array[0] = array[1];
 		array[1] = array[2];
@@ -184,12 +165,9 @@ public partial class Grain128Engine : IStreamCipher {
 		return array;
 	}
 
-	/*
-	 * Set keys, reset cipher.
-	 *
-	 * @param keyBytes The key.
-	 * @param ivBytes  The IV.
-	 */
+	/// <summary>Set keys, reset cipher.</summary>
+	/// <param name="keyBytes">The key.</param>
+	/// <param name="ivBytes">The IV.</param>
 	private void SetKey(byte[] keyBytes, byte[] ivBytes) {
 		ivBytes[12] = unchecked((byte)(0xFF));
 		ivBytes[13] = unchecked((byte)(0xFF));
@@ -234,9 +212,7 @@ public partial class Grain128Engine : IStreamCipher {
 		InitGrain();
 	}
 
-	/*
-	 * Run Grain one round(i.e. 32 bits).
-	 */
+	/// <summary>Run Grain one round(i.e. 32 bits).</summary>
 	private void OneRound() {
 		output = GetOutput();
 		@out[0] = (byte)output;

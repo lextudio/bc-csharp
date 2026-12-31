@@ -42,68 +42,68 @@ namespace Org.BouncyCastle.Security
                 "AESWRAP");
             AddAlgorithm("AES128",
                 SecurityUtilities.WrongAes128,
-                NistObjectIdentifiers.IdAes128Cbc,
-                NistObjectIdentifiers.IdAes128Ccm,
-                NistObjectIdentifiers.IdAes128Cfb,
-                NistObjectIdentifiers.IdAes128Ecb,
-                NistObjectIdentifiers.IdAes128Gcm,
-                NistObjectIdentifiers.IdAes128Ofb,
-                NistObjectIdentifiers.IdAes128Wrap,
-                NistObjectIdentifiers.IdAes128WrapPad);
+                INistObjectIdentifiers.IdAes128Cbc,
+                INistObjectIdentifiers.IdAes128Ccm,
+                INistObjectIdentifiers.IdAes128Cfb,
+                INistObjectIdentifiers.IdAes128Ecb,
+                INistObjectIdentifiers.IdAes128Gcm,
+                INistObjectIdentifiers.IdAes128Ofb,
+                INistObjectIdentifiers.IdAes128Wrap,
+                INistObjectIdentifiers.IdAes128WrapPad);
             AddAlgorithm("AES192",
                 SecurityUtilities.WrongAes192,
-                NistObjectIdentifiers.IdAes192Cbc,
-                NistObjectIdentifiers.IdAes192Ccm,
-                NistObjectIdentifiers.IdAes192Cfb,
-                NistObjectIdentifiers.IdAes192Ecb,
-                NistObjectIdentifiers.IdAes192Gcm,
-                NistObjectIdentifiers.IdAes192Ofb,
-                NistObjectIdentifiers.IdAes192Wrap,
-                NistObjectIdentifiers.IdAes192WrapPad);
+                INistObjectIdentifiers.IdAes192Cbc,
+                INistObjectIdentifiers.IdAes192Ccm,
+                INistObjectIdentifiers.IdAes192Cfb,
+                INistObjectIdentifiers.IdAes192Ecb,
+                INistObjectIdentifiers.IdAes192Gcm,
+                INistObjectIdentifiers.IdAes192Ofb,
+                INistObjectIdentifiers.IdAes192Wrap,
+                INistObjectIdentifiers.IdAes192WrapPad);
             AddAlgorithm("AES256",
                 SecurityUtilities.WrongAes256,
-                NistObjectIdentifiers.IdAes256Cbc,
-                NistObjectIdentifiers.IdAes256Ccm,
-                NistObjectIdentifiers.IdAes256Cfb,
-                NistObjectIdentifiers.IdAes256Ecb,
-                NistObjectIdentifiers.IdAes256Gcm,
-                NistObjectIdentifiers.IdAes256Ofb,
-                NistObjectIdentifiers.IdAes256Wrap,
-                NistObjectIdentifiers.IdAes256WrapPad);
+                INistObjectIdentifiers.IdAes256Cbc,
+                INistObjectIdentifiers.IdAes256Ccm,
+                INistObjectIdentifiers.IdAes256Cfb,
+                INistObjectIdentifiers.IdAes256Ecb,
+                INistObjectIdentifiers.IdAes256Gcm,
+                INistObjectIdentifiers.IdAes256Ofb,
+                INistObjectIdentifiers.IdAes256Wrap,
+                INistObjectIdentifiers.IdAes256WrapPad);
             AddAlgorithm("ARIA");
             AddAlgorithm("ARIA128",
-                NsriObjectIdentifiers.id_aria128_cbc,
-                NsriObjectIdentifiers.id_aria128_ccm,
-                NsriObjectIdentifiers.id_aria128_cfb,
-                NsriObjectIdentifiers.id_aria128_ctr,
-                NsriObjectIdentifiers.id_aria128_ecb,
-                NsriObjectIdentifiers.id_aria128_gcm,
-                NsriObjectIdentifiers.id_aria128_kw,
-                NsriObjectIdentifiers.id_aria128_kwp,
-                NsriObjectIdentifiers.id_aria128_ocb2,
-                NsriObjectIdentifiers.id_aria128_ofb);
+                INsriObjectIdentifiers.id_aria128_cbc,
+                INsriObjectIdentifiers.id_aria128_ccm,
+                INsriObjectIdentifiers.id_aria128_cfb,
+                INsriObjectIdentifiers.id_aria128_ctr,
+                INsriObjectIdentifiers.id_aria128_ecb,
+                INsriObjectIdentifiers.id_aria128_gcm,
+                INsriObjectIdentifiers.id_aria128_kw,
+                INsriObjectIdentifiers.id_aria128_kwp,
+                INsriObjectIdentifiers.id_aria128_ocb2,
+                INsriObjectIdentifiers.id_aria128_ofb);
             AddAlgorithm("ARIA192",
-                NsriObjectIdentifiers.id_aria192_cbc,
-                NsriObjectIdentifiers.id_aria192_ccm,
-                NsriObjectIdentifiers.id_aria192_cfb,
-                NsriObjectIdentifiers.id_aria192_ctr,
-                NsriObjectIdentifiers.id_aria192_ecb,
-                NsriObjectIdentifiers.id_aria192_gcm,
-                NsriObjectIdentifiers.id_aria192_kw,
-                NsriObjectIdentifiers.id_aria192_kwp,
-                NsriObjectIdentifiers.id_aria192_ocb2,
-                NsriObjectIdentifiers.id_aria192_ofb);
+                INsriObjectIdentifiers.id_aria192_cbc,
+                INsriObjectIdentifiers.id_aria192_ccm,
+                INsriObjectIdentifiers.id_aria192_cfb,
+                INsriObjectIdentifiers.id_aria192_ctr,
+                INsriObjectIdentifiers.id_aria192_ecb,
+                INsriObjectIdentifiers.id_aria192_gcm,
+                INsriObjectIdentifiers.id_aria192_kw,
+                INsriObjectIdentifiers.id_aria192_kwp,
+                INsriObjectIdentifiers.id_aria192_ocb2,
+                INsriObjectIdentifiers.id_aria192_ofb);
             AddAlgorithm("ARIA256",
-                NsriObjectIdentifiers.id_aria256_cbc,
-                NsriObjectIdentifiers.id_aria256_ccm,
-                NsriObjectIdentifiers.id_aria256_cfb,
-                NsriObjectIdentifiers.id_aria256_ctr,
-                NsriObjectIdentifiers.id_aria256_ecb,
-                NsriObjectIdentifiers.id_aria256_gcm,
-                NsriObjectIdentifiers.id_aria256_kw,
-                NsriObjectIdentifiers.id_aria256_kwp,
-                NsriObjectIdentifiers.id_aria256_ocb2,
-                NsriObjectIdentifiers.id_aria256_ofb);
+                INsriObjectIdentifiers.id_aria256_cbc,
+                INsriObjectIdentifiers.id_aria256_ccm,
+                INsriObjectIdentifiers.id_aria256_cfb,
+                INsriObjectIdentifiers.id_aria256_ctr,
+                INsriObjectIdentifiers.id_aria256_ecb,
+                INsriObjectIdentifiers.id_aria256_gcm,
+                INsriObjectIdentifiers.id_aria256_kw,
+                INsriObjectIdentifiers.id_aria256_kwp,
+                INsriObjectIdentifiers.id_aria256_ocb2,
+                INsriObjectIdentifiers.id_aria256_ofb);
             AddAlgorithm("BLOWFISH",
                 MiscObjectIdentifiers.cryptlib_algorithm_blowfish_CBC,
                 // Keep the legacy OID: OpenSSL wrote bf-cbc with it, and still reads it (openssl/openssl#25289)
@@ -111,14 +111,14 @@ namespace Org.BouncyCastle.Security
             AddAlgorithm("CAMELLIA",
                 "CAMELLIAWRAP");
             AddAlgorithm("CAMELLIA128",
-                NttObjectIdentifiers.IdCamellia128Cbc,
-                NttObjectIdentifiers.IdCamellia128Wrap);
+                INttObjectIdentifiers.IdCamellia128Cbc,
+                INttObjectIdentifiers.IdCamellia128Wrap);
             AddAlgorithm("CAMELLIA192",
-                NttObjectIdentifiers.IdCamellia192Cbc,
-                NttObjectIdentifiers.IdCamellia192Wrap);
+                INttObjectIdentifiers.IdCamellia192Cbc,
+                INttObjectIdentifiers.IdCamellia192Wrap);
             AddAlgorithm("CAMELLIA256",
-                NttObjectIdentifiers.IdCamellia256Cbc,
-                NttObjectIdentifiers.IdCamellia256Wrap);
+                INttObjectIdentifiers.IdCamellia256Cbc,
+                INttObjectIdentifiers.IdCamellia256Wrap);
             AddAlgorithm("CAST5",
                 MiscObjectIdentifiers.cast5CBC);
             AddAlgorithm("CAST6");
@@ -126,36 +126,36 @@ namespace Org.BouncyCastle.Security
             AddAlgorithm("CHACHA7539",
                 "CHACHA20",
                 "CHACHA20-POLY1305",
-                PkcsObjectIdentifiers.IdAlgAeadChaCha20Poly1305);
+                IPkcsObjectIdentifiers.IdAlgAeadChaCha20Poly1305);
             AddAlgorithm("XCHACHA20",
                 "XCHACHA20-POLY1305");
             AddAlgorithm("DES",
-                OiwObjectIdentifiers.DesCbc,
-                OiwObjectIdentifiers.DesCfb,
-                OiwObjectIdentifiers.DesEcb,
-                OiwObjectIdentifiers.DesOfb);
+                IOiwObjectIdentifiers.DesCbc,
+                IOiwObjectIdentifiers.DesCfb,
+                IOiwObjectIdentifiers.DesEcb,
+                IOiwObjectIdentifiers.DesOfb);
             AddAlgorithm("DESEDE",
                 "DESEDEWRAP",
                 "TDEA",
-                OiwObjectIdentifiers.DesEde,
-                PkcsObjectIdentifiers.IdAlgCms3DesWrap);
+                IOiwObjectIdentifiers.DesEde,
+                IPkcsObjectIdentifiers.IdAlgCms3DesWrap);
             AddAlgorithm("DESEDE3",
-                PkcsObjectIdentifiers.DesEde3Cbc);
+                IPkcsObjectIdentifiers.DesEde3Cbc);
             AddAlgorithm("GOST28147",
                 "GOST",
                 "GOST-28147",
-                CryptoProObjectIdentifiers.GostR28147Gcfb);
+                ICryptoProObjectIdentifiers.GostR28147Gcfb);
             AddAlgorithm("HC128");
             AddAlgorithm("HC256");
             AddAlgorithm("IDEA",
                 MiscObjectIdentifiers.as_sys_sec_alg_ideaCBC);
             AddAlgorithm("NOEKEON");
             AddAlgorithm("RC2",
-                PkcsObjectIdentifiers.RC2Cbc,
-                PkcsObjectIdentifiers.IdAlgCmsRC2Wrap);
+                IPkcsObjectIdentifiers.RC2Cbc,
+                IPkcsObjectIdentifiers.IdAlgCmsRC2Wrap);
             AddAlgorithm("RC4",
                 "ARC4",
-                PkcsObjectIdentifiers.rc4);
+                IPkcsObjectIdentifiers.rc4);
             AddAlgorithm("RC5",
                 "RC5-32");
             AddAlgorithm("RC5-64");
@@ -163,8 +163,8 @@ namespace Org.BouncyCastle.Security
             AddAlgorithm("RIJNDAEL");
             AddAlgorithm("SALSA20");
             AddAlgorithm("SEED",
-                KisaObjectIdentifiers.IdNpkiAppCmsSeedWrap,
-                KisaObjectIdentifiers.IdSeedCbc);
+                IKisaObjectIdentifiers.IdNpkiAppCmsSeedWrap,
+                IKisaObjectIdentifiers.IdSeedCbc);
             AddAlgorithm("SERPENT");
             AddAlgorithm("SKIPJACK");
             AddAlgorithm("SM4");
@@ -292,11 +292,11 @@ namespace Org.BouncyCastle.Security
 
             if (DerObjectIdentifier.TryFromID(algorithm, out var algOid))
             {
-                if (algOid.On(NistObjectIdentifiers.Aes))
+                if (algOid.On(INistObjectIdentifiers.Aes))
                 {
-                    if (NistObjectIdentifiers.IdAes128Gcm.Equals(algOid) ||
-                        NistObjectIdentifiers.IdAes192Gcm.Equals(algOid) ||
-                        NistObjectIdentifiers.IdAes256Gcm.Equals(algOid))
+                    if (INistObjectIdentifiers.IdAes128Gcm.Equals(algOid) ||
+                        INistObjectIdentifiers.IdAes192Gcm.Equals(algOid) ||
+                        INistObjectIdentifiers.IdAes256Gcm.Equals(algOid))
                     {
                         if (!(key is KeyParameter keyParameter))
                             throw new ArgumentException("key data must be accessible for GCM operation");
@@ -306,16 +306,16 @@ namespace Org.BouncyCastle.Security
                         return new AeadParameters(keyParameter, gcmParameters.IcvLen * 8, gcmParameters.GetNonce());
                     }
 
-                    if (NistObjectIdentifiers.IdAes128Ccm.Equals(algOid) ||
-                        NistObjectIdentifiers.IdAes192Ccm.Equals(algOid) ||
-                        NistObjectIdentifiers.IdAes256Ccm.Equals(algOid))
+                    if (INistObjectIdentifiers.IdAes128Ccm.Equals(algOid) ||
+                        INistObjectIdentifiers.IdAes192Ccm.Equals(algOid) ||
+                        INistObjectIdentifiers.IdAes256Ccm.Equals(algOid))
                     {
                         if (!(key is KeyParameter keyParameter))
                             throw new ArgumentException("key data must be accessible for CCM operation");
 
                         var ccmParameters = Asn1.Cms.CcmParameters.GetInstance(asn1Params);
 
-                        return new AeadParameters(keyParameter, ccmParameters.IcvLen * 8, ccmParameters.GetNonce());
+                        return new AeadParameters(keyParameter, ccmParameters.IcvLen * 8, ccmParameters.Nonce);
                     }
                 }
             }
@@ -435,7 +435,7 @@ namespace Org.BouncyCastle.Security
                     throw new ArgumentOutOfRangeException(nameof(cipherParameters), len, message);
                 }
 
-                context = withContext.GetContext();
+                context = withContext.Context;
                 return withContext.Parameters;
             }
 
@@ -471,7 +471,7 @@ namespace Org.BouncyCastle.Security
         {
             if (cipherParameters is ParametersWithUkm withUkm)
             {
-                ukm = withUkm.GetUkm();
+                ukm = withUkm.Ukm;
                 return withUkm.Parameters;
             }
 

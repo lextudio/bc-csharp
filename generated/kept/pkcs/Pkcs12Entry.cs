@@ -35,7 +35,7 @@ namespace Org.BouncyCastle.Pkcs
         /// <summary>
         /// Returns <c>true</c> if this entry has a PKCS#9 friendly name attribute.
         /// </summary>
-        public bool HasFriendlyName => m_attributes.ContainsKey(PkcsObjectIdentifiers.Pkcs9AtFriendlyName);
+        public bool HasFriendlyName => m_attributes.ContainsKey(IPkcsObjectIdentifiers.Pkcs9AtFriendlyName);
 
         /// <summary>
         /// Sets or replaces the PKCS#9 friendly name bag attribute on this entry.
@@ -43,7 +43,7 @@ namespace Org.BouncyCastle.Pkcs
         /// <param name="friendlyName">The friendly name to store.</param>
         public void SetFriendlyName(string friendlyName)
         {
-            m_attributes[PkcsObjectIdentifiers.Pkcs9AtFriendlyName] = new DerBmpString(friendlyName);
+            m_attributes[IPkcsObjectIdentifiers.Pkcs9AtFriendlyName] = new DerBmpString(friendlyName);
         }
 
         /// <summary>

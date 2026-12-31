@@ -7,47 +7,39 @@ using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServicePropertie
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * FIPS 180-2 implementation of SHA-384.
- *
- * <pre>
- *         block  word  digest
- * SHA-1   512    32    160
- * SHA-256 512    32    256
- * SHA-384 1024   64    384
- * SHA-512 1024   64    512
- * </pre>
- */
+/// <summary>FIPS 180-2 implementation of SHA-384.</summary>
+/// <remarks>
+/// <code>
+///         block  word  digest
+/// SHA-1   512    32    160
+/// SHA-256 512    32    256
+/// SHA-384 1024   64    384
+/// SHA-512 1024   64    512
+/// </code>
+/// </remarks>
 public partial class Sha384Digest : LongDigest {
 	private const int DIGEST_LENGTH = 48;
 
-	/*
-	 * Standard constructor
-	 */
-	public Sha384Digest() : this(CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	public Sha384Digest() : this(CryptoServicePurpose.Any) {
 	}
 
-	/*
-	 * Standard constructor, with purpose
-	 */
+	/// <summary>Standard constructor, with purpose</summary>
 	public Sha384Digest(CryptoServicePurpose purpose) : base(purpose) {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 		Reset();
 	}
 
-	/*
-	 * Copy constructor.  This will copy the state of the provided
-	 * message digest.
-	 */
+	/// <summary>
+	/// Copy constructor.  This will copy the state of the provided
+	/// message digest.
+	/// </summary>
 	public Sha384Digest(Sha384Digest t) : base(t) {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 	}
 
-	/*
-	 * State constructor - create a digest initialised with the state of a previous one.
-	 *
-	 * @param encodedState the encoded state from the originating digest.
-	 */
+	/// <summary>State constructor - create a digest initialised with the state of a previous one.</summary>
+	/// <param name="encodedState">the encoded state from the originating digest.</param>
 	public Sha384Digest(byte[] encodedState) : base(CryptoServicePurpose.ForCode((sbyte)encodedState[encodedState.Length - 1])) {
 		RestoreState(encodedState);
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
@@ -75,9 +67,7 @@ public partial class Sha384Digest : LongDigest {
 		return DIGEST_LENGTH;
 	}
 
-	/*
-	 * reset the chaining variables
-	 */
+	/// <summary>reset the chaining variables</summary>
 	public override void Reset() {
 		base.Reset();
 		/* SHA-384 initial hash value
@@ -103,11 +93,13 @@ public partial class Sha384Digest : LongDigest {
 		base.CopyIn(d);
 	}
 
-	public override byte[] GetEncodedState() {
-		byte[] encoded = new byte[GetEncodedStateSize() + 1];
-		base.PopulateState(encoded);
-		encoded[encoded.Length - 1] = (byte)purpose.GetCode();
-		return encoded;
+	public override byte[] EncodedState {
+		get {
+			byte[] encoded = new byte[EncodedStateSize + 1];
+			base.PopulateState(encoded);
+			encoded[encoded.Length - 1] = (byte)purpose.Code;
+			return encoded;
+		}
 	}
 
 	protected override ICryptoServiceProperties CryptoServiceProperties() {

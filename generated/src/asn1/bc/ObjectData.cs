@@ -16,18 +16,18 @@ using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerUtf8String = Org.BouncyCastle.Asn1.DerUtf8String;
 
-/*
- * <pre>
- * ObjectData ::= SEQUENCE {
- *     type             INTEGER,
- *     identifier       UTF8String,
- *     creationDate     GeneralizedTime,
- *     lastModifiedDate GeneralizedTime,
- *     data             OCTET STRING,
- *     comment          UTF8String OPTIONAL
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// ObjectData ::= SEQUENCE {
+///     type             INTEGER,
+///     identifier       UTF8String,
+///     creationDate     GeneralizedTime,
+///     lastModifiedDate GeneralizedTime,
+///     data             OCTET STRING,
+///     comment          UTF8String OPTIONAL
+/// }
+/// </code>
+/// </summary>
 public partial class ObjectData : Asn1Encodable {
 	private readonly BigInteger type;
 
@@ -43,11 +43,11 @@ public partial class ObjectData : Asn1Encodable {
 
 	private ObjectData(Asn1Sequence seq) {
 		this.type = DerInteger.GetInstance(seq.GetObjectAt(0)).Value;
-		this.identifier = Asn1utf8String.GetInstance(seq.GetObjectAt(1)).GetString();
+		this.identifier = Asn1utf8String.GetInstance(seq.GetObjectAt(1)).String;
 		this.creationDate = Asn1GeneralizedTime.GetInstance(seq.GetObjectAt(2));
 		this.lastModifiedDate = Asn1GeneralizedTime.GetInstance(seq.GetObjectAt(3));
 		this.data = Asn1OctetString.GetInstance(seq.GetObjectAt(4));
-		this.comment = (seq.Count == 6) ? Asn1utf8String.GetInstance(seq.GetObjectAt(5)).GetString() : null;
+		this.comment = (seq.Count == 6) ? Asn1utf8String.GetInstance(seq.GetObjectAt(5)).String : null;
 	}
 
 	public ObjectData(BigInteger type, string identifier, Date creationDate, Date lastModifiedDate, byte[] data, string comment) {
@@ -69,24 +69,34 @@ public partial class ObjectData : Asn1Encodable {
 		return null;
 	}
 
-	public virtual string GetComment() {
-		return comment;
+	public virtual string Comment {
+		get {
+			return comment;
+		}
 	}
 
-	public virtual Asn1GeneralizedTime GetCreationDate() {
-		return creationDate;
+	public virtual Asn1GeneralizedTime CreationDate {
+		get {
+			return creationDate;
+		}
 	}
 
-	public virtual byte[] GetData() {
-		return Arrays.Clone(data.GetOctets());
+	public virtual byte[] Data {
+		get {
+			return Arrays.Clone(data.GetOctets());
+		}
 	}
 
-	public virtual string GetIdentifier() {
-		return identifier;
+	public virtual string Identifier {
+		get {
+			return identifier;
+		}
 	}
 
-	public virtual Asn1GeneralizedTime GetLastModifiedDate() {
-		return lastModifiedDate;
+	public virtual Asn1GeneralizedTime LastModifiedDate {
+		get {
+			return lastModifiedDate;
+		}
 	}
 
 	public virtual BigInteger GetType() {

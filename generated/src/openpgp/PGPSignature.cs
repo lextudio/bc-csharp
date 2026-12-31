@@ -26,165 +26,127 @@ using SignaturePacket = Org.BouncyCastle.Bcpg.SignaturePacket;
 using SignatureSubpacket = Org.BouncyCastle.Bcpg.SignatureSubpacket;
 using TrustPacket = Org.BouncyCastle.Bcpg.TrustPacket;
 
-/*
- * A PGP signature object.
- */
+/// <summary>A PGP signature object.</summary>
 public partial class PgpSignature : PgpDefaultSignatureGenerator {
-	/*
-	 * The signature is made over some binary data.
-	 * No preprocessing is applied.
-	 * <br>
-	 * This signature type is used to create data signatures.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-binary-signature-type-id-0x">
-	 * RFC9580 - Binary Signature of a Document</a>
-	 */
+	/// <summary>
+	/// The signature is made over some binary data.
+	/// No preprocessing is applied.
+	///
+	/// This signature type is used to create data signatures.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-binary-signature-type-id-0x"/>
 	public const int BinaryDocument = 0x00;
 
-	/*
-	 * The signature is made over text data.
-	 * In a preprocessing step, the text data is canonicalized (line endings may be altered).
-	 * <br>
-	 * This signature type is used to create data signatures.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-text-signature-type-id-0x01">
-	 * RFC9580 - Text Signature of a Canonical Document</a>
-	 */
+	/// <summary>
+	/// The signature is made over text data.
+	/// In a preprocessing step, the text data is canonicalized (line endings may be altered).
+	///
+	/// This signature type is used to create data signatures.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-text-signature-type-id-0x01"/>
 	public const int CanonicalTextDocument = 0x01;
 
-	/*
-	 * The signature is made only over its own signature subpackets.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-standalone-signature-type-i">
-	 * RFC9580 - Standalone Signature</a>
-	 */
+	/// <summary>The signature is made only over its own signature subpackets.</summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-standalone-signature-type-i"/>
 	public const int StandAlone = 0x02;
 
-	/*
-	 * Generic certification over a user-id or user-attribute.
-	 * The issuer of a generic certification does not make any claims as to what extent they checked
-	 * the authenticity of the identity claim.
-	 * <br>
-	 * This signature type is used to bind user information to primary keys, or to certify the identity claim
-	 * of a third party.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-generic-certification-signa">
-	 * RFC9580 - Generic Certification Signature of a User ID and Public Key Packet</a>
-	 */
+	/// <summary>
+	/// Generic certification over a user-id or user-attribute.
+	/// The issuer of a generic certification does not make any claims as to what extent they checked
+	/// the authenticity of the identity claim.
+	///
+	/// This signature type is used to bind user information to primary keys, or to certify the identity claim
+	/// of a third party.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-generic-certification-signa"/>
 	public const int DefaultCertification = 0x10;
 
-	/*
-	 * Persona certification over a user-id or user-attribute.
-	 * The issuer of a persona certification did explicitly not check the authenticity of the identity claim.
-	 * <br>
-	 * This signature type is used to bind user information to primary keys, or to certify the identity claim
-	 * of a third party.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-persona-certification-signa">
-	 * RFC9580 - Persona Certification Signature of a User ID and Public Key Packet</a>
-	 */
+	/// <summary>
+	/// Persona certification over a user-id or user-attribute.
+	/// The issuer of a persona certification did explicitly not check the authenticity of the identity claim.
+	///
+	/// This signature type is used to bind user information to primary keys, or to certify the identity claim
+	/// of a third party.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-persona-certification-signa"/>
 	public const int NoCertification = 0x11;
 
-	/*
-	 * Casual certification over a user-id or user-attribute.
-	 * The issuer of a casual certification did some casual verification to check the authenticity of the
-	 * identity claim.
-	 * <br>
-	 * This signature type is used to bind user information to primary keys, or to certify the identity claim
-	 * of a third party.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-casual-certification-signat">
-	 * RFC9580 - Casual Certification of a User ID an Public Key Packet</a>
-	 */
+	/// <summary>
+	/// Casual certification over a user-id or user-attribute.
+	/// The issuer of a casual certification did some casual verification to check the authenticity of the
+	/// identity claim.
+	///
+	/// This signature type is used to bind user information to primary keys, or to certify the identity claim
+	/// of a third party.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-casual-certification-signat"/>
 	public const int CasualCertification = 0x12;
 
-	/*
-	 * Positive certification over a user-id or user-attribute.
-	 * The issuer of a positive certification did extensive effort to check the authenticity of the identity claim.
-	 * <br>
-	 * This signature type is used to bind user information to primary keys, or to certify the identity claim
-	 * of a third party.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-positive-certification-sign">
-	 * RFC9580 - Positive Certification Signature of a User ID and Public Key Packet</a>
-	 */
+	/// <summary>
+	/// Positive certification over a user-id or user-attribute.
+	/// The issuer of a positive certification did extensive effort to check the authenticity of the identity claim.
+	///
+	/// This signature type is used to bind user information to primary keys, or to certify the identity claim
+	/// of a third party.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-positive-certification-sign"/>
 	public const int PositiveCertification = 0x13;
 
-	/*
-	 * Subkey Binding Signature to bind a subkey to a primary key.
-	 * This signature type is used to bind a subkey to the primary key of a certificate.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-subkey-binding-signature-ty">
-	 * RFC9580 - Subkey Binding Signature</a>
-	 */
+	/// <summary>
+	/// Subkey Binding Signature to bind a subkey to a primary key.
+	/// This signature type is used to bind a subkey to the primary key of a certificate.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-subkey-binding-signature-ty"/>
 	public const int SubkeyBinding = 0x18;
 
-	/*
-	 * Primary-Key Binding Signature to bind a signing-capable subkey to a primary key.
-	 * This (back-) signature is used as an embedded signature in a {@link #SUBKEY_BINDING} signature and acts as
-	 * a claim by the subkey, stating that it is in fact a subkey of the primary key.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-primary-key-binding-signatu">
-	 * RFC9580 - Primary Key Binding Signature</a>
-	 */
+	/// <summary>
+	/// Primary-Key Binding Signature to bind a signing-capable subkey to a primary key.
+	/// This (back-) signature is used as an embedded signature in a <see cref="PgpSignature.SubkeyBinding"/> signature and acts as
+	/// a claim by the subkey, stating that it is in fact a subkey of the primary key.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-primary-key-binding-signatu"/>
 	public const int PrimaryKeyBinding = 0x19;
 
-	/*
-	 * The signature is made directly over a primary key.
-	 * If issued as a self-signature, its contents apply to the whole certificate, meaning this signature
-	 * is appropriate to set algorithm preferences which also apply to its subkeys.
-	 * Issued as a signature over a third-party certificate, it can be used to mark said certificate as a CA.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-direct-key-signature-type-i">
-	 * RFC9580 - Direct Key Signature</a>
-	 */
+	/// <summary>
+	/// The signature is made directly over a primary key.
+	/// If issued as a self-signature, its contents apply to the whole certificate, meaning this signature
+	/// is appropriate to set algorithm preferences which also apply to its subkeys.
+	/// Issued as a signature over a third-party certificate, it can be used to mark said certificate as a CA.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-direct-key-signature-type-i"/>
 	public const int DirectKey = 0x1f;
 
-	/*
-	 * The signature is used to revoke a primary key (and in turn the whole certificate with all its subkeys).
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-key-revocation-signature-ty">
-	 * RFC9580 - Key Revocation Signature</a>
-	 */
+	/// <summary>
+	/// The signature is used to revoke a primary key (and in turn the whole certificate with all its subkeys).
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-key-revocation-signature-ty"/>
 	public const int KeyRevocation = 0x20;
 
-	/*
-	 * The signature is used to revoke the binding of a particular subkey.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-subkey-revocation-signature">
-	 * RFC9580 - Subkey Revocation Signature</a>
-	 */
+	/// <summary>The signature is used to revoke the binding of a particular subkey.</summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-subkey-revocation-signature"/>
 	public const int SubkeyRevocation = 0x28;
 
-	/*
-	 * The signature is used to revoke a user-id certification signature
-	 * ({@link #DEFAULT_CERTIFICATION}, {@link #NO_CERTIFICATION}, {@link #CASUAL_CERTIFICATION},
-	 * {@link #POSITIVE_CERTIFICATION}) or {@link #DIRECT_KEY} signature.
-	 * Issued as a self-signature, it can be used to revoke an identity claim.
-	 * Issued over a third-party certificate, it revokes the attestation of the third-party's claim.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-certification-revocation-si">
-	 * RFC9580 - Certification Revocation Signature</a>
-	 */
+	/// <summary>
+	/// The signature is used to revoke a user-id certification signature
+	/// (<see cref="PgpSignature.DefaultCertification"/>, <see cref="PgpSignature.NoCertification"/>, <see cref="PgpSignature.CasualCertification"/>,
+	/// <see cref="PgpSignature.PositiveCertification"/>) or <see cref="PgpSignature.DirectKey"/> signature.
+	/// Issued as a self-signature, it can be used to revoke an identity claim.
+	/// Issued over a third-party certificate, it revokes the attestation of the third-party's claim.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-certification-revocation-si"/>
 	public const int CertificationRevocation = 0x30;
 
-	/*
-	 * The signature is only meaningful for the timestamp contained in it.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-timestamp-signature-type-id">
-	 * RFC9580 - Timestamp Signature</a>
-	 */
+	/// <summary>The signature is only meaningful for the timestamp contained in it.</summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-timestamp-signature-type-id"/>
 	public const int Timestamp = 0x40;
 
-	/*
-	 * This signature is issued over another signature and can act as an attestation of that signature.
-	 * This concept can be used to "approve" third-party certifications over the own key, allowing
-	 * third-party certifications to be published on key-servers that usually strip such signatures
-	 * to prevent certificate flooding.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-third-party-confirmation-si">
-	 * RFC9580 - Third-Party Confirmation Signature/a>
-	 */
+	/// <summary>
+	/// This signature is issued over another signature and can act as an attestation of that signature.
+	/// This concept can be used to "approve" third-party certifications over the own key, allowing
+	/// third-party certifications to be published on key-servers that usually strip such signatures
+	/// to prevent certificate flooding.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-third-party-confirmation-si"/>
 	public const int ThirdPartyConfirmation = 0x50;
 
 	internal readonly SignaturePacket sigPck;
@@ -202,13 +164,10 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		return (SignaturePacket)packet;
 	}
 
-	/*
-	 * Parse a {@link PGPSignature} from an OpenPGP packet input stream.
-	 *
-	 * @param pIn packet input stream
-	 * @throws IOException
-	 * @throws PGPException
-	 */
+	/// <summary>Parse a <see cref="PgpSignature"/> from an OpenPGP packet input stream.</summary>
+	/// <param name="pIn">packet input stream</param>
+	/// <exception cref="PgpException"></exception>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public PgpSignature(BcpgInputStream pIn) : this(Cast(pIn.ReadPacket())) {
 	}
 
@@ -227,64 +186,48 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		this.trustPck = trustPacket;
 	}
 
-	/*
-	 * Return the OpenPGP version number for this signature.
-	 *
-	 * @return signature version number.
-	 */
+	/// <summary>Return the OpenPGP version number for this signature.</summary>
+	/// <returns>signature version number.</returns>
 	public virtual int Version {
 		get {
 			return sigPck.Version;
 		}
 	}
 
-	/*
-	 * Return the key algorithm associated with this signature.
-	 *
-	 * @return signature key algorithm.
-	 */
+	/// <summary>Return the key algorithm associated with this signature.</summary>
+	/// <returns>signature key algorithm.</returns>
 	public virtual global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag KeyAlgorithm {
 		get {
 			return (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)sigPck.KeyAlgorithm));
 		}
 	}
 
-	/*
-	 * Return the hash algorithm associated with this signature.
-	 *
-	 * @return signature hash algorithm.
-	 */
+	/// <summary>Return the hash algorithm associated with this signature.</summary>
+	/// <returns>signature hash algorithm.</returns>
 	public virtual global::Org.BouncyCastle.Bcpg.HashAlgorithmTag HashAlgorithm {
 		get {
 			return (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)sigPck.HashAlgorithm));
 		}
 	}
 
-	/*
-	 * Return the digest prefix of the signature.
-	 *
-	 * @return digest prefix
-	 */
-	public virtual byte[] GetDigestPrefix() {
-		return sigPck.GetFingerprint();
+	/// <summary>Return the digest prefix of the signature.</summary>
+	/// <value>digest prefix</value>
+	public virtual byte[] DigestPrefix {
+		get {
+			return sigPck.GetFingerprint();
+		}
 	}
 
-	/*
-	 * Return true if this signature represents a certification.
-	 *
-	 * @return true if this signature represents a certification, false otherwise.
-	 */
+	/// <summary>Return true if this signature represents a certification.</summary>
+	/// <returns>true if this signature represents a certification, false otherwise.</returns>
 	public virtual bool IsCertification() {
 		return IsCertification(SignatureType);
 	}
 
-	/*
-	 * Initialize the signature for verification.
-	 *
-	 * @param verifierBuilderProvider provide the implementation for signature verification
-	 * @param pubKey                  issuer public key
-	 * @throws PGPException
-	 */
+	/// <summary>Initialize the signature for verification.</summary>
+	/// <param name="verifierBuilderProvider">provide the implementation for signature verification</param>
+	/// <param name="pubKey">issuer public key</param>
+	/// <exception cref="PgpException"></exception>
 	public virtual void Init(IPgpContentVerifierBuilderProvider verifierBuilderProvider, PgpPublicKey pubKey) {
 		if (sigType == 0xFF) {
 			throw new PgpException("Illegal signature type 0xFF provided.");
@@ -301,11 +244,11 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		}
 		IPgpContentVerifierBuilder verifierBuilder = CreateVerifierProvider(verifierBuilderProvider);
 		Init(verifierBuilder.Build(pubKey));
-		if (sigType == CanonicalTextDocument && PgpDefaultSignatureGenerator.IsLegacyTextFormAllowed()) {
+		if (sigType == CanonicalTextDocument && PgpDefaultSignatureGenerator.IsLegacyTextFormAllowed) {
 			// a second hash over the pre-1.87 form, consulted only if the data held a bare CR
 			// and the signature does not verify over the current form (github #2553).
 			legacyTextVerifier = verifierBuilder.Build(pubKey);
-			legacyTextSigOut = legacyTextVerifier.GetOutputStream();
+			legacyTextSigOut = legacyTextVerifier.OutputStream;
 			UpdateWithSalt(legacyTextSigOut);
 		}
 	}
@@ -318,7 +261,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		this.verifier = verifier;
 		this.legacyTextVerifier = null;
 		ResetTextState();
-		this.sigOut = verifier.GetOutputStream();
+		this.sigOut = verifier.OutputStream;
 		CheckSaltSize();
 		UpdateWithSalt(sigOut);
 	}
@@ -344,17 +287,19 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		}
 	}
 
-	/*
-	 * Finish the verification and return true if the signature is "correct".
-	 * Note: The fact that this method returned <pre>true</pre> does not yet mean that the signature is valid.
-	 * A correct signature may very well be expired, the issuer key may be revoked, etc.
-	 * All these constraints are not checked by this method.
-	 *
-	 * @return true if the signature is correct
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Finish the verification and return true if the signature is "correct".
+	/// Note: The fact that this method returned
+	/// </summary>
+	/// <returns>true if the signature is correct</returns>
+	/// <exception cref="PgpException"></exception>
+	/// <remarks>
+	/// <code>true</code> does not yet mean that the signature is valid.
+	/// A correct signature may very well be expired, the issuer key may be revoked, etc.
+	/// All these constraints are not checked by this method.
+	/// </remarks>
 	public virtual bool Verify() {
-		byte[] trailer = this.GetSignatureTrailer();
+		byte[] trailer = this.SignatureTrailer;
 		try {
 			sigOut.Write(trailer);
 			sigOut.Close();
@@ -362,21 +307,20 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		catch (System.IO.IOException e) {
 			throw new PgpException(e.Message, e);
 		}
-		if (verifier.Verify(this.GetSignature())) {
+		if (verifier.Verify(this.Signature)) {
 			return true;
 		}
-		return VerifyLegacyTextForm(legacyTextVerifier, trailer, this.GetSignature());
+		return VerifyLegacyTextForm(legacyTextVerifier, trailer, this.Signature);
 	}
 
-	/*
-	 * Verify the signature as certifying the passed in public key as associated
-	 * with the passed in user attributes.
-	 *
-	 * @param userAttributes user attributes the key was stored under
-	 * @param key            the key to be verified.
-	 * @return true if the signature matches, false otherwise.
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Verify the signature as certifying the passed in public key as associated
+	/// with the passed in user attributes.
+	/// </summary>
+	/// <param name="userAttributes">user attributes the key was stored under</param>
+	/// <param name="key">the key to be verified.</param>
+	/// <returns>true if the signature matches, false otherwise.</returns>
+	/// <exception cref="PgpException"></exception>
 	public virtual bool VerifyCertification(PgpUserAttributeSubpacketVector userAttributes, PgpPublicKey key) {
 		if (verifier == null) {
 			throw new PgpException("PGPSignature not initialised - call init().");
@@ -391,31 +335,29 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		UpdateWithPublicKey(key);
 		GetAttributesHash(userAttributes);
 		AddTrailer();
-		return verifier.Verify(this.GetSignature());
+		return verifier.Verify(this.Signature);
 	}
 
-	/*
-	 * Verify the signature as certifying the passed in public key as associated
-	 * with the passed in id.
-	 *
-	 * @param id  id the key was stored under
-	 * @param key the key to be verified.
-	 * @return true if the signature matches, false otherwise.
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Verify the signature as certifying the passed in public key as associated
+	/// with the passed in id.
+	/// </summary>
+	/// <param name="id">id the key was stored under</param>
+	/// <param name="key">the key to be verified.</param>
+	/// <returns>true if the signature matches, false otherwise.</returns>
+	/// <exception cref="PgpException"></exception>
 	public virtual bool VerifyCertification(string id, PgpPublicKey key) {
 		return VerifyCertification(global::Org.BouncyCastle.Utilities.Strings.ToUtf8ByteArray(id), key);
 	}
 
-	/*
-	 * Verify the signature as certifying the passed in public key as associated
-	 * with the passed in rawID.
-	 *
-	 * @param rawID id the key was stored under in its raw byte form.
-	 * @param key   the key to be verified.
-	 * @return true if the signature matches, false otherwise.
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Verify the signature as certifying the passed in public key as associated
+	/// with the passed in rawID.
+	/// </summary>
+	/// <param name="rawID">id the key was stored under in its raw byte form.</param>
+	/// <param name="key">the key to be verified.</param>
+	/// <returns>true if the signature matches, false otherwise.</returns>
+	/// <exception cref="PgpException"></exception>
 	public virtual bool VerifyCertification(byte[] rawID, PgpPublicKey key) {
 		if (verifier == null) {
 			throw new PgpException("PGPSignature not initialised - call init().");
@@ -427,7 +369,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 	}
 
 	private static bool IsForbiddenPQCBindingHash(int hashAlgorithm) {
-		return hashAlgorithm == IHashAlgorithmTags.MD5 || hashAlgorithm == IHashAlgorithmTags.SHA1 || hashAlgorithm == IHashAlgorithmTags.RIPEMD160;
+		return hashAlgorithm == IHashAlgorithmTags.Md5 || hashAlgorithm == IHashAlgorithmTags.Sha1 || hashAlgorithm == IHashAlgorithmTags.Ripemd160;
 	}
 
 	internal virtual bool DoVerifyCertification(byte[] rawID, PgpPublicKey key) {
@@ -437,18 +379,17 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		//
 		UpdateWithIdData(0xb4, rawID);
 		AddTrailer();
-		return verifier.Verify(this.GetSignature());
+		return verifier.Verify(this.Signature);
 	}
 
-	/*
-	 * Verify a certification for the passed in key against the passed in
-	 * master key.
-	 *
-	 * @param masterKey the key we are verifying against.
-	 * @param pubKey    the key we are verifying.
-	 * @return true if the certification is valid, false otherwise.
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Verify a certification for the passed in key against the passed in
+	/// master key.
+	/// </summary>
+	/// <param name="masterKey">the key we are verifying against.</param>
+	/// <param name="pubKey">the key we are verifying.</param>
+	/// <returns>true if the certification is valid, false otherwise.</returns>
+	/// <exception cref="PgpException"></exception>
 	public virtual bool VerifyCertification(PgpPublicKey masterKey, PgpPublicKey pubKey) {
 		if (verifier == null) {
 			throw new PgpException("PGPSignature not initialised - call init().");
@@ -468,12 +409,12 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		UpdateWithPublicKey(masterKey);
 		UpdateWithPublicKey(pubKey);
 		AddTrailer();
-		return verifier.Verify(this.GetSignature());
+		return verifier.Verify(this.Signature);
 	}
 
 	private void AddTrailer() {
 		try {
-			sigOut.Write(sigPck.GetSignatureTrailer());
+			sigOut.Write(sigPck.SignatureTrailer);
 			sigOut.Close();
 		}
 		catch (System.IO.IOException e) {
@@ -481,13 +422,10 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		}
 	}
 
-	/*
-	 * Verify a key certification, such as a revocation, for the passed in key.
-	 *
-	 * @param pubKey the key we are checking.
-	 * @return true if the certification is valid, false otherwise.
-	 * @throws PGPException
-	 */
+	/// <summary>Verify a key certification, such as a revocation, for the passed in key.</summary>
+	/// <param name="pubKey">the key we are checking.</param>
+	/// <returns>true if the certification is valid, false otherwise.</returns>
+	/// <exception cref="PgpException"></exception>
 	public virtual bool VerifyCertification(PgpPublicKey pubKey) {
 		if (verifier == null) {
 			throw new PgpException("PGPSignature not initialised - call init().");
@@ -501,58 +439,54 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 	internal virtual bool DoVerifyCertification(PgpPublicKey pubKey) {
 		UpdateWithPublicKey(pubKey);
 		AddTrailer();
-		return verifier.Verify(this.GetSignature());
+		return verifier.Verify(this.Signature);
 	}
 
-	/*
-	 * Return the type id of the signature.
-	 *
-	 * @return type id
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-signature-types">
-	 * RFC9580 - Signature Types</a>
-	 */
+	/// <summary>Return the type id of the signature.</summary>
+	/// <returns>type id</returns>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-signature-types"/>
 	public virtual int SignatureType {
 		get {
 			return sigPck.SignatureType;
 		}
 	}
 
-	/*
-	 * Return the id of the key that created the signature.
-	 * Note: Since signatures of version 4 or later encode the issuer information inside a
-	 * signature subpacket ({@link IssuerKeyID} or {@link IssuerFingerprint}), there is not
-	 * a single source of truth for the key-id.
-	 * To match any suitable issuer keys, use {@link #getKeyIdentifiers()} instead.
-	 *
-	 * @return keyID of the signatures corresponding key.
-	 */
+	/// <summary>
+	/// Return the id of the key that created the signature.
+	/// Note: Since signatures of version 4 or later encode the issuer information inside a
+	/// signature subpacket (<see cref="IssuerKeyId"/> or <see cref="IssuerFingerprint"/>), there is not
+	/// a single source of truth for the key-id.
+	/// To match any suitable issuer keys, use <see cref="PgpSignature.KeyIdentifiers"/> instead.
+	/// </summary>
+	/// <returns>keyID of the signatures corresponding key.</returns>
 	public virtual long KeyId {
 		get {
 			return sigPck.KeyId;
 		}
 	}
 
-	/*
-	 * Create a list of {@link KeyIdentifier} objects, for all {@link IssuerFingerprint}
-	 * and {@link IssuerKeyID} signature subpackets found in either the hashed or unhashed areas
-	 * of the signature.
-	 *
-	 * @return all detectable {@link KeyIdentifier KeyIdentifiers}
-	 */
-	public virtual List<KeyIdentifier> GetKeyIdentifiers() {
-		List<KeyIdentifier> identifiers = new ArrayList<KeyIdentifier>();
-		if (Version <= SignaturePacket.Version3) {
-			identifiers.Add(new KeyIdentifier(KeyId));
+	/// <summary>
+	/// Create a list of <see cref="KeyIdentifier"/> objects, for all <see cref="IssuerFingerprint"/>
+	/// and <see cref="IssuerKeyId"/> signature subpackets found in either the hashed or unhashed areas
+	/// of the signature.
+	/// </summary>
+	/// <value>all detectable <see cref="KeyIdentifier">KeyIdentifiers</see></value>
+	public virtual List<KeyIdentifier> KeyIdentifiers {
+		get {
+			List<KeyIdentifier> identifiers = new ArrayList<KeyIdentifier>();
+			if (Version <= SignaturePacket.Version3) {
+				identifiers.Add(new KeyIdentifier(KeyId));
+			}
+			else {
+				identifiers.AddAll(HashedKeyIdentifiers);
+				identifiers.AddAll(UnhashedKeyIdentifiers);
+			}
+			return identifiers;
 		}
-		else {
-			identifiers.AddAll(GetHashedKeyIdentifiers());
-			identifiers.AddAll(GetUnhashedKeyIdentifiers());
-		}
-		return identifiers;
 	}
 
 	public virtual bool HasKeyIdentifier(KeyIdentifier identifier) {
-		for (Iterator<object> it = GetKeyIdentifiers().Iterator(); it.HasNext(); ) {
+		for (Iterator<object> it = KeyIdentifiers.Iterator(); it.HasNext(); ) {
 			if (((KeyIdentifier)it.Next()).MatchesExplicit(identifier)) {
 				return true;
 			}
@@ -560,26 +494,28 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		return false;
 	}
 
-	/*
-	 * Return a list of all {@link KeyIdentifier KeyIdentifiers} that could be derived from
-	 * any {@link IssuerFingerprint} or {@link IssuerKeyID} subpackets of the hashed signature
-	 * subpacket area.
-	 *
-	 * @return hashed key identifiers
-	 */
-	public virtual List<KeyIdentifier> GetHashedKeyIdentifiers() {
-		return ExtractKeyIdentifiers(sigPck.GetHashedSubPackets());
+	/// <summary>
+	/// Return a list of all <see cref="KeyIdentifier">KeyIdentifiers</see> that could be derived from
+	/// any <see cref="IssuerFingerprint"/> or <see cref="IssuerKeyId"/> subpackets of the hashed signature
+	/// subpacket area.
+	/// </summary>
+	/// <value>hashed key identifiers</value>
+	public virtual List<KeyIdentifier> HashedKeyIdentifiers {
+		get {
+			return ExtractKeyIdentifiers(sigPck.HashedSubPackets);
+		}
 	}
 
-	/*
-	 * Return a list of all {@link KeyIdentifier KeyIdentifiers} that could be derived from
-	 * any {@link IssuerFingerprint} or {@link IssuerKeyID} subpackets of the unhashed signature
-	 * subpacket area.
-	 *
-	 * @return unhashed key identifiers
-	 */
-	public virtual List<KeyIdentifier> GetUnhashedKeyIdentifiers() {
-		return ExtractKeyIdentifiers(sigPck.GetUnhashedSubPackets());
+	/// <summary>
+	/// Return a list of all <see cref="KeyIdentifier">KeyIdentifiers</see> that could be derived from
+	/// any <see cref="IssuerFingerprint"/> or <see cref="IssuerKeyId"/> subpackets of the unhashed signature
+	/// subpacket area.
+	/// </summary>
+	/// <value>unhashed key identifiers</value>
+	public virtual List<KeyIdentifier> UnhashedKeyIdentifiers {
+		get {
+			return ExtractKeyIdentifiers(sigPck.UnhashedSubPackets);
+		}
 	}
 
 	private List<KeyIdentifier> ExtractKeyIdentifiers(SignatureSubpacket[] subpackets) {
@@ -598,55 +534,53 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		return identifiers;
 	}
 
-	/*
-	 * Return the creation time of the signature.
-	 *
-	 * @return the signature creation time.
-	 */
+	/// <summary>Return the creation time of the signature.</summary>
+	/// <returns>the signature creation time.</returns>
 	public virtual System.DateTime CreationTime {
 		get {
 			return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(sigPck.CreationTime));
 		}
 	}
 
-	public virtual byte[] GetSignatureTrailer() {
-		return sigPck.GetSignatureTrailer();
-	}
-
-	/*
-	 * Return true if the signature has either hashed or unhashed subpackets.
-	 *
-	 * @return true if either hashed or unhashed subpackets are present, false otherwise.
-	 */
-	public virtual bool HasSubpackets {
+	public virtual byte[] SignatureTrailer {
 		get {
-			return sigPck.GetHashedSubPackets() != null || sigPck.GetUnhashedSubPackets() != null;
+			return sigPck.SignatureTrailer;
 		}
 	}
 
-	/*
-	 * Return the hashed subpackets of the signature.
-	 * Hashed signature subpackets are covered by the signature.
-	 *
-	 * @return hashed signature subpackets
-	 */
-	public virtual PgpSignatureSubpacketVector GetHashedSubPackets() {
-		return CreateSubpacketVector(sigPck.GetHashedSubPackets());
+	/// <summary>Return true if the signature has either hashed or unhashed subpackets.</summary>
+	/// <returns>true if either hashed or unhashed subpackets are present, false otherwise.</returns>
+	public virtual bool HasSubpackets {
+		get {
+			return sigPck.HashedSubPackets != null || sigPck.UnhashedSubPackets != null;
+		}
 	}
 
-	/*
-	 * Return the unhashed subpackets of the signature.
-	 * As unhashed signature subpackets are NOT covered by the signature, an attacker might inject false
-	 * information after the fact, therefore only "self-authenticating" information from this area can
-	 * be trusted.
-	 * Self-authenticating information are for example the {@link org.bouncycastle.bcpg.sig.IssuerKeyID}
-	 * or {@link org.bouncycastle.bcpg.sig.IssuerFingerprint}, whose authenticity can be confirmed by
-	 * verifying the signature using the declared key.
-	 *
-	 * @return unhashed signature subpackets
-	 */
-	public virtual PgpSignatureSubpacketVector GetUnhashedSubPackets() {
-		return CreateSubpacketVector(sigPck.GetUnhashedSubPackets());
+	/// <summary>
+	/// Return the hashed subpackets of the signature.
+	/// Hashed signature subpackets are covered by the signature.
+	/// </summary>
+	/// <value>hashed signature subpackets</value>
+	public virtual PgpSignatureSubpacketVector HashedSubPackets {
+		get {
+			return CreateSubpacketVector(sigPck.HashedSubPackets);
+		}
+	}
+
+	/// <summary>
+	/// Return the unhashed subpackets of the signature.
+	/// As unhashed signature subpackets are NOT covered by the signature, an attacker might inject false
+	/// information after the fact, therefore only "self-authenticating" information from this area can
+	/// be trusted.
+	/// Self-authenticating information are for example the <see cref="IssuerKeyId"/>
+	/// or <see cref="IssuerFingerprint"/>, whose authenticity can be confirmed by
+	/// verifying the signature using the declared key.
+	/// </summary>
+	/// <value>unhashed signature subpackets</value>
+	public virtual PgpSignatureSubpacketVector UnhashedSubPackets {
+		get {
+			return CreateSubpacketVector(sigPck.UnhashedSubPackets);
+		}
 	}
 
 	private PgpSignatureSubpacketVector CreateSubpacketVector(SignatureSubpacket[] pcks) {
@@ -656,115 +590,103 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		return null;
 	}
 
-	/*
-	 * Return the salt of a v6 signature.
-	 *
-	 * @return salt
-	 */
+	/// <summary>Return the salt of a v6 signature.</summary>
+	/// <returns>salt</returns>
 	internal virtual byte[] GetSalt() {
 		return sigPck.GetSalt();
 	}
 
-	/*
-	 * Return the cryptographic raw signature contained in the OpenPGP signature packet.
-	 * The value is dependent on the signing algorithm.
-	 *
-	 * @return cryptographic signature
-	 * @throws PGPException
-	 */
-	public virtual byte[] GetSignature() {
-		MPInteger[] sigValues = sigPck.GetSignature();
-		byte[] signature;
-		if (sigValues != null) {
-			if (sigValues.Length == 1) {
-				signature = BigIntegers.AsUnsignedByteArray(sigValues[0].Value);
-			}
-			else if (((int)KeyAlgorithm) == IPublicKeyAlgorithmTags.EDDSA_LEGACY) {
-				byte[] a = BigIntegers.AsUnsignedByteArray(sigValues[0].Value);
-				byte[] b = BigIntegers.AsUnsignedByteArray(sigValues[1].Value);
-				if (a.Length + b.Length > Ed25519.SignatureSize) {
-					if (a.Length > Ed448.PublicKeySize || b.Length > Ed448.SignatureSize) {
-						throw new PgpException("Malformed Ed448 signature encoding (too long).");
+	/// <summary>
+	/// Return the cryptographic raw signature contained in the OpenPGP signature packet.
+	/// The value is dependent on the signing algorithm.
+	/// </summary>
+	/// <value>cryptographic signature</value>
+	/// <exception cref="PgpException"></exception>
+	public virtual byte[] Signature {
+		get {
+			MPInteger[] sigValues = sigPck.GetSignature();
+			byte[] signature;
+			if (sigValues != null) {
+				if (sigValues.Length == 1) {
+					signature = BigIntegers.AsUnsignedByteArray(sigValues[0].Value);
+				}
+				else if (((int)KeyAlgorithm) == IPublicKeyAlgorithmTags.EddsaLegacy) {
+					byte[] a = BigIntegers.AsUnsignedByteArray(sigValues[0].Value);
+					byte[] b = BigIntegers.AsUnsignedByteArray(sigValues[1].Value);
+					if (a.Length + b.Length > Ed25519.SignatureSize) {
+						if (a.Length > Ed448.PublicKeySize || b.Length > Ed448.SignatureSize) {
+							throw new PgpException("Malformed Ed448 signature encoding (too long).");
+						}
+						signature = new byte[Ed448.SignatureSize];
+						JavaSystem.Arraycopy(a, 0, signature, Ed448.PublicKeySize - a.Length, a.Length);
+						JavaSystem.Arraycopy(b, 0, signature, Ed448.SignatureSize - b.Length, b.Length);
 					}
-					signature = new byte[Ed448.SignatureSize];
-					JavaSystem.Arraycopy(a, 0, signature, Ed448.PublicKeySize - a.Length, a.Length);
-					JavaSystem.Arraycopy(b, 0, signature, Ed448.SignatureSize - b.Length, b.Length);
+					else {
+						if (a.Length > Ed25519.PublicKeySize || b.Length > Ed25519.SignatureSize) {
+							throw new PgpException("Malformed Ed25519 signature encoding (too long).");
+						}
+						signature = new byte[Ed25519.SignatureSize];
+						JavaSystem.Arraycopy(a, 0, signature, Ed25519.PublicKeySize - a.Length, a.Length);
+						JavaSystem.Arraycopy(b, 0, signature, Ed25519.SignatureSize - b.Length, b.Length);
+					}
 				}
 				else {
-					if (a.Length > Ed25519.PublicKeySize || b.Length > Ed25519.SignatureSize) {
-						throw new PgpException("Malformed Ed25519 signature encoding (too long).");
+					try {
+						Asn1EncodableVector v = new Asn1EncodableVector();
+						v.Add(new DerInteger(sigValues[0].Value));
+						v.Add(new DerInteger(sigValues[1].Value));
+						signature = (new DerSequence(v)).GetEncoded();
 					}
-					signature = new byte[Ed25519.SignatureSize];
-					JavaSystem.Arraycopy(a, 0, signature, Ed25519.PublicKeySize - a.Length, a.Length);
-					JavaSystem.Arraycopy(b, 0, signature, Ed25519.SignatureSize - b.Length, b.Length);
+					catch (System.IO.IOException e) {
+						throw new PgpException("exception encoding DSA sig.", e);
+					}
 				}
 			}
 			else {
-				try {
-					Asn1EncodableVector v = new Asn1EncodableVector();
-					v.Add(new DerInteger(sigValues[0].Value));
-					v.Add(new DerInteger(sigValues[1].Value));
-					signature = (new DerSequence(v)).GetEncoded();
-				}
-				catch (System.IO.IOException e) {
-					throw new PgpException("exception encoding DSA sig.", e);
-				}
+				signature = sigPck.SignatureBytes;
 			}
+			return signature;
 		}
-		else {
-			signature = sigPck.GetSignatureBytes();
-		}
-		return signature;
 	}
 
-	/*
-	 * Return the OpenPGP packet encoding of the signature.
-	 *
-	 * @return OpenPGP packet encoding
-	 * @throws IOException
-	 */
+	/// <summary>Return the OpenPGP packet encoding of the signature.</summary>
+	/// <returns>OpenPGP packet encoding</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual byte[] GetEncoded() {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		this.Encode(bOut);
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Return an encoding of the signature, with trust packets stripped out if forTransfer is true.
-	 *
-	 * @param forTransfer if the purpose of encoding is to send key to other users.
-	 * @return a encoded byte array representing the key.
-	 * @throws IOException in case of encoding error.
-	 */
+	/// <summary>Return an encoding of the signature, with trust packets stripped out if forTransfer is true.</summary>
+	/// <param name="forTransfer">if the purpose of encoding is to send key to other users.</param>
+	/// <returns>a encoded byte array representing the key.</returns>
+	/// <remarks>Throws <c>IOException</c> in case of encoding error.</remarks>
 	public virtual byte[] GetEncoded(bool forTransfer) {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		this.Encode(bOut, forTransfer);
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Encode the signature to an OpenPGP packet stream.
-	 * This method does not strip out any trust packets.
-	 *
-	 * @param outStream packet stream
-	 * @throws IOException
-	 */
+	/// <summary>
+	/// Encode the signature to an OpenPGP packet stream.
+	/// This method does not strip out any trust packets.
+	/// </summary>
+	/// <param name="outStream">packet stream</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream outStream) {
 		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		Encode(outStream_, false);
 	}
 
-	/*
-	 * Encode the signature to outStream, with trust packets stripped out if forTransfer is true.
-	 *
-	 * @param outStream   stream to write the key encoding to.
-	 * @param forTransfer if the purpose of encoding is to send key to other users.
-	 * @throws IOException in case of encoding error.
-	 */
+	/// <summary>Encode the signature to outStream, with trust packets stripped out if forTransfer is true.</summary>
+	/// <param name="outStream">stream to write the key encoding to.</param>
+	/// <param name="forTransfer">if the purpose of encoding is to send key to other users.</param>
+	/// <remarks>Throws <c>IOException</c> in case of encoding error.</remarks>
 	public virtual void Encode(System.IO.Stream outStream, bool forTransfer) {
 		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		// Exportable signatures MUST NOT be exported if forTransfer==true
-		if (forTransfer && ((GetHashedSubPackets() != null && !GetHashedSubPackets().IsExportable()) || (GetUnhashedSubPackets() != null && !GetUnhashedSubPackets().IsExportable()))) {
+		if (forTransfer && ((HashedSubPackets != null && !HashedSubPackets.IsExportable) || (UnhashedSubPackets != null && !UnhashedSubPackets.IsExportable))) {
 			return;
 		}
 		BcpgOutputStream @out = BcpgOutputStream.Wrap(outStream_);
@@ -774,12 +696,10 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		}
 	}
 
-	/*
-	 * Return true if the passed in signature type represents a certification, false if the signature type is not.
-	 *
-	 * @param signatureType
-	 * @return true if signatureType is a certification, false otherwise.
-	 */
+	/// <summary>
+	/// Return true if the passed in signature type represents a certification, false if the signature type is not.
+	/// </summary>
+	/// <returns>true if signatureType is a certification, false otherwise.</returns>
 	public static bool IsCertification(int signatureType) {
 		return DefaultCertification == signatureType || NoCertification == signatureType || CasualCertification == signatureType || PositiveCertification == signatureType;
 	}
@@ -788,67 +708,66 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		return KeyRevocation == signatureType || CertificationRevocation == signatureType || SubkeyRevocation == signatureType;
 	}
 
-	public virtual bool IsHardRevocation() {
-		if (!IsRevocation(SignatureType)) {
-			return false;
-			// no revocation
+	public virtual bool IsHardRevocation {
+		get {
+			if (!IsRevocation(SignatureType)) {
+				return false;
+				// no revocation
+			}
+			if (!HasSubpackets) {
+				return true;
+				// consider missing subpackets (and therefore missing reason) as hard revocation
+			}
+			// only consider reasons from the hashed packet area
+			RevocationReason reason = HashedSubPackets != null ? HashedSubPackets.RevocationReason : null;
+			if (reason == null) {
+				return true;
+				// missing reason packet is hard
+			}
+			byte code = (byte)reason.GetRevocationReason();
+			if ((sbyte)code >= 100 && (sbyte)code <= 110) {
+				// private / experimental reasons are considered hard
+				return true;
+			}
+			// Reason is not from the set of known soft reasons
+			return code != IRevocationReasonTags.KeySuperseded && code != IRevocationReasonTags.KeyRetired && code != IRevocationReasonTags.UserNoLongerValid;
 		}
-		if (!HasSubpackets) {
-			return true;
-			// consider missing subpackets (and therefore missing reason) as hard revocation
-		}
-		// only consider reasons from the hashed packet area
-		RevocationReason reason = GetHashedSubPackets() != null ? GetHashedSubPackets().GetRevocationReason() : null;
-		if (reason == null) {
-			return true;
-			// missing reason packet is hard
-		}
-		byte code = (byte)reason.GetRevocationReason();
-		if ((sbyte)code >= 100 && (sbyte)code <= 110) {
-			// private / experimental reasons are considered hard
-			return true;
-		}
-		// Reason is not from the set of known soft reasons
-		return code != IRevocationReasonTags.KEY_SUPERSEDED && code != IRevocationReasonTags.KEY_RETIRED && code != IRevocationReasonTags.USER_NO_LONGER_VALID;
 	}
 
-	/*
-	 * Return true, if the cryptographic signature encoding of the two signatures match.
-	 *
-	 * @param sig1 first signature
-	 * @param sig2 second signature
-	 * @return true if both signatures contain the same cryptographic signature
-	 */
+	/// <summary>Return true, if the cryptographic signature encoding of the two signatures match.</summary>
+	/// <param name="sig1">first signature</param>
+	/// <param name="sig2">second signature</param>
+	/// <returns>true if both signatures contain the same cryptographic signature</returns>
 	public static bool IsSignatureEncodingEqual(PgpSignature sig1, PgpSignature sig2) {
-		return Arrays.AreEqual(sig1.sigPck.GetSignatureBytes(), sig2.sigPck.GetSignatureBytes());
+		return Arrays.AreEqual(sig1.sigPck.SignatureBytes, sig2.sigPck.SignatureBytes);
 	}
 
-	/*
-	 * Return true, if the two signatures are copies of the same signature, differing at most in their unhashed
-	 * subpacket area. Unlike {@link #isSignatureEncodingEqual(PGPSignature, PGPSignature)} this also compares
-	 * the version, the algorithms, the salt and everything the signature value is computed over (signature type
-	 * and hashed subpackets, or for a version 3 signature its type, creation time and issuer key ID), so a copy
-	 * whose hashed data was rewritten while the signature value was kept - which no longer verifies - is not
-	 * mistaken for the original.
-	 *
-	 * @param sig1 first signature
-	 * @param sig2 second signature
-	 * @return true if both are copies of the same signature
-	 */
+	/// <summary>
+	/// Return true, if the two signatures are copies of the same signature, differing at most in their unhashed
+	/// subpacket area. Unlike <see cref="PgpSignature.IsSignatureEncodingEqual"/> this also compares
+	/// the version, the algorithms, the salt and everything the signature value is computed over (signature type
+	/// and hashed subpackets, or for a version 3 signature its type, creation time and issuer key ID), so a copy
+	/// whose hashed data was rewritten while the signature value was kept - which no longer verifies - is not
+	/// mistaken for the original.
+	/// </summary>
+	/// <param name="sig1">first signature</param>
+	/// <param name="sig2">second signature</param>
+	/// <returns>true if both are copies of the same signature</returns>
 	internal static bool IsSameSignature(PgpSignature sig1, PgpSignature sig2) {
 		return (new PgpSignature.Identity(sig1)).Equals(new PgpSignature.Identity(sig2));
 	}
 
-	/*
-	 * What two copies of the same signature have in common, as an index key: the test {@link #isSameSignature}
-	 * applies, with the signature value and trailer encoded once at construction, so that a merge can look a
-	 * signature up in an index rather than compare it against every signature already held - each comparison
-	 * re-encoding both - which made merging a certificate flooded with certifications quadratic.
-	 * <p>
-	 * The key is ordered rather than hashed: a merge never verifies a signature, so a flooded copy can give
-	 * every certification the same signature value, and every field here is the copy's to choose, so no hash
-	 * of them keeps a hash table's lookups out of its collision fallback. See {@link MergeOrder}.
-	 */
+	/// <summary>
+	/// What two copies of the same signature have in common, as an index key: the test <c>isSameSignature</c>
+	/// applies, with the signature value and trailer encoded once at construction, so that a merge can look a
+	/// signature up in an index rather than compare it against every signature already held - each comparison
+	/// re-encoding both - which made merging a certificate flooded with certifications quadratic.
+	/// </summary>
+	/// <remarks>
+	/// The key is ordered rather than hashed: a merge never verifies a signature, so a flooded copy can give
+	/// every certification the same signature value, and every field here is the copy's to choose, so no hash
+	/// of them keeps a hash table's lookups out of its collision fallback. See <see cref="MergeOrder"/>.
+	/// </remarks>
 	internal sealed partial class Identity : Comparable<object> {
 		internal readonly SignaturePacket m_packet;
 
@@ -860,9 +779,9 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 
 		internal Identity(PgpSignature signature) {
 			this.m_packet = signature.sigPck;
-			this.m_trailer = m_packet.GetSignatureTrailer();
+			this.m_trailer = m_packet.SignatureTrailer;
 			this.salt = m_packet.GetSalt();
-			this.m_signatureBytes = m_packet.GetSignatureBytes();
+			this.m_signatureBytes = m_packet.SignatureBytes;
 		}
 
 		public int CompareTo(object o) {
@@ -917,19 +836,18 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		}
 	}
 
-	/*
-	 * Join two copies of the same signature.
-	 * As an entity might append additional information to an existing signatures unhashed subpacket area
-	 * (e.g. an embedded {@link #THIRD_PARTY_CONFIRMATION} signature), an implementation might want to
-	 * join an existing instance of a signature with an updated copy, e.g. retrieved from a key server.
-	 * This method merges both signature instances by joining unhashed subpackets. The two must be copies of the
-	 * same signature, differing at most in their unhashed subpacket area.
-	 *
-	 * @param sig1 first signature
-	 * @param sig2 second signature
-	 * @return merged signature
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Join two copies of the same signature.
+	/// As an entity might append additional information to an existing signatures unhashed subpacket area
+	/// (e.g. an embedded <see cref="PgpSignature.ThirdPartyConfirmation"/> signature), an implementation might want to
+	/// join an existing instance of a signature with an updated copy, e.g. retrieved from a key server.
+	/// This method merges both signature instances by joining unhashed subpackets. The two must be copies of the
+	/// same signature, differing at most in their unhashed subpacket area.
+	/// </summary>
+	/// <param name="sig1">first signature</param>
+	/// <param name="sig2">second signature</param>
+	/// <returns>merged signature</returns>
+	/// <exception cref="PgpException"></exception>
 	public static PgpSignature Join(PgpSignature sig1, PgpSignature sig2) {
 		if (!IsSameSignature(sig1, sig2)) {
 			throw new System.ArgumentException("These are different signatures.");
@@ -939,8 +857,8 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 			return sig1;
 		}
 		// merge unhashed subpackets
-		SignatureSubpacket[] sig1Unhashed = sig1.GetUnhashedSubPackets().packets;
-		SignatureSubpacket[] sig2Unhashed = sig2.GetUnhashedSubPackets().packets;
+		SignatureSubpacket[] sig1Unhashed = sig1.UnhashedSubPackets.packets;
+		SignatureSubpacket[] sig2Unhashed = sig2.UnhashedSubPackets.packets;
 		List<SignatureSubpacket> merged = new ArrayList<SignatureSubpacket>(global::Org.BouncyCastle.Sharpen.Arrays.AsList<SignatureSubpacket>(sig1Unhashed));
 		// an ordered set lookup, not a scan of sig1's area for each of sig2's subpackets - the unhashed area is
 		// not signed, so anyone can fill it, and with subpackets whose hash codes collide (see MergeOrder)

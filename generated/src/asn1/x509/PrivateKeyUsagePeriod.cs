@@ -11,13 +11,13 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <pre>
- *    PrivateKeyUsagePeriod ::= SEQUENCE {
- *      notBefore       [0]     GeneralizedTime OPTIONAL,
- *      notAfter        [1]     GeneralizedTime OPTIONAL }
- * </pre>
- */
+/// <summary>
+/// <code>
+///    PrivateKeyUsagePeriod ::= SEQUENCE {
+///      notBefore       [0]     GeneralizedTime OPTIONAL,
+///      notAfter        [1]     GeneralizedTime OPTIONAL }
+/// </code>
+/// </summary>
 public partial class PrivateKeyUsagePeriod : Asn1Encodable {
 	public static PrivateKeyUsagePeriod GetInstance(object obj) {
 		if (obj is PrivateKeyUsagePeriod) {
@@ -34,10 +34,10 @@ public partial class PrivateKeyUsagePeriod : Asn1Encodable {
 	private Asn1GeneralizedTime _notAfter;
 
 	private PrivateKeyUsagePeriod(Asn1Sequence seq) {
-		Enumeration<object> en = seq.GetObjects();
+		Enumeration<object> en = seq.Objects;
 		int lastTagNo = -1;
 		while (en.HasMoreElements()) {
-			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.ContextSpecific);
 			if (tObj.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tObj.TagNo + "] repeated or out of order");
 			}

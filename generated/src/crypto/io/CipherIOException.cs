@@ -2,9 +2,9 @@ namespace Org.BouncyCastle.Crypto.Io;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * {@link IOException} wrapper around an exception indicating a problem with the use of a cipher.
- */
+/// <summary>
+/// <c>IOException</c> wrapper around an exception indicating a problem with the use of a cipher.
+/// </summary>
 public partial class CipherIOException : System.IO.IOException, Org.BouncyCastle.Sharpen.HasCause {
 	private readonly System.Exception cause;
 

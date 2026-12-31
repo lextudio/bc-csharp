@@ -16,25 +16,25 @@ using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRa
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * ML-DSA (FIPS 204) signer/verifier.
- * <p>
- * {@link #verifySignature(byte[])} (and {@link #verifyMuSignature(byte[], byte[])}) return
- * <code>false</code> uniformly for a cryptographically wrong signature and for one that is
- * structurally malformed per FIPS 204 Algorithm 8 (wrong length, an out-of-order or duplicate
- * hint index, or a hint weight exceeding the parameter set's omega) - the two cases are not
- * distinguished, and neither ever throws for a decode failure. This differs from some other
- * implementations (e.g. the JDK's own SUN ML-DSA provider), which signal a decode failure
- * separately from a cryptographic mismatch; see
- * <a href="https://github.com/bcgit/bc-java/issues/2367">github #2367</a>.
- * </p>
- */
+/// <summary>ML-DSA (FIPS 204) signer/verifier.</summary>
+/// <remarks>
+/// <see cref="MLDsaSigner.VerifySignature"/> (and <see cref="MLDsaSigner.VerifyMuSignature"/>) return
+/// <c>false</c> uniformly for a cryptographically wrong signature and for one that is
+/// structurally malformed per FIPS 204 Algorithm 8 (wrong length, an out-of-order or duplicate
+/// hint index, or a hint weight exceeding the parameter set's omega) - the two cases are not
+/// distinguished, and neither ever throws for a decode failure. This differs from some other
+/// implementations (e.g. the JDK's own SUN ML-DSA provider), which signal a decode failure
+/// separately from a cryptographic mismatch; see
+/// <see href="https://github.com/bcgit/bc-java/issues/2367">github #2367</see>.
+/// </remarks>
 public partial class MLDsaSigner : ISigner {
 	private readonly MLDsaParameters expected;
 
 	private readonly bool deterministic;
 
-	/* A signer for one parameter set: signs with a fresh random value, or, deterministic, without one. */
+	/// <summary>
+	/// A signer for one parameter set: signs with a fresh random value, or, deterministic, without one.
+	/// </summary>
 	public MLDsaSigner(MLDsaParameters parameters, bool deterministic) {
 		if (parameters == null) {
 			throw new System.ArgumentNullException(null, "parameters cannot be null");
@@ -90,7 +90,7 @@ public partial class MLDsaSigner : ISigner {
 		this.rho = this.k = this.t0 = this.t1 = this.s1 = this.s2 = null;
 		if (param is ParametersWithContext) {
 			ParametersWithContext withContext = (ParametersWithContext)param;
-			ctx = withContext.GetContext();
+			ctx = withContext.Context;
 			param = withContext.Parameters;
 			if (ctx.Length > 255) {
 				throw new System.ArgumentException("context too long");
@@ -111,12 +111,12 @@ public partial class MLDsaSigner : ISigner {
 			parameters = privKey.Parameters;
 			random = Choose(parameters, random);
 			engine = MLDsaEngine.GetInstance(parameters, random);
-			this.rho = privKey.GetRho();
-			this.t0 = privKey.GetT0();
-			this.k = privKey.GetK();
-			this.s1 = privKey.GetS1();
-			this.s2 = privKey.GetS2();
-			engine.InitSign(privKey.GetTr(), false, ctx);
+			this.rho = privKey.Rho;
+			this.t0 = privKey.T0;
+			this.k = privKey.K;
+			this.s1 = privKey.S1;
+			this.s2 = privKey.S2;
+			engine.InitSign(privKey.Tr, false, ctx);
 		}
 		else {
 			pubKey = (MLDsaPublicKeyParameters)param;
@@ -132,7 +132,7 @@ public partial class MLDsaSigner : ISigner {
 		if (parameters.IsPreHash) {
 			throw new System.ArgumentException("\"pure\" ml-dsa must use non pre-hash parameters");
 		}
-		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ML-DSA", parameters.GetClassicalSecurityStrength(), forSigning ? (ICipherParameters)privKey : (ICipherParameters)pubKey, forSigning));
+		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ML-DSA", parameters.ClassicalSecurityStrength, forSigning ? (ICipherParameters)privKey : (ICipherParameters)pubKey, forSigning));
 		Reset();
 	}
 
@@ -185,15 +185,14 @@ public partial class MLDsaSigner : ISigner {
 		return sig;
 	}
 
-	/*
-	 * Compare a mu value with the mu of the message fed through update(): SHAKE256 over tr, the context
-	 * and the message, which is what {@link #generateMu()} returns on the signing side for the same key,
-	 * context and message. The signer is reset afterwards, as it is after any other verification.
-	 *
-	 * @param mu the candidate mu, 64 bytes.
-	 * @return true if mu is the message's mu under this key and context, false otherwise.
-	 * @throws DataLengthException if mu is not 64 bytes long.
-	 */
+	/// <summary>
+	/// Compare a mu value with the mu of the message fed through update(): SHAKE256 over tr, the context
+	/// and the message, which is what <see cref="MLDsaSigner.GenerateMu"/> returns on the signing side for the same key,
+	/// context and message. The signer is reset afterwards, as it is after any other verification.
+	/// </summary>
+	/// <param name="mu">the candidate mu, 64 bytes.</param>
+	/// <returns>true if mu is the message's mu under this key and context, false otherwise.</returns>
+	/// <exception cref="DataLengthException">if mu is not 64 bytes long.</exception>
 	public virtual bool VerifyMu(byte[] mu) {
 		if (mu.Length != MLDsaEngine.CrhBytes) {
 			Reset();
@@ -221,13 +220,13 @@ public partial class MLDsaSigner : ISigner {
 	}
 
 	public virtual void Reset() {
-		msgDigest = engine.GetShake256Digest();
+		msgDigest = engine.Shake256Digest;
 	}
 
 	// only used for validation testing
 	protected virtual byte[] InternalGenerateSignature(byte[] message, byte[] random) {
 		MLDsaEngine engine = MLDsaEngine.GetInstance(privKey.Parameters, this.random);
-		engine.InitSign(privKey.GetTr(), false, null);
+		engine.InitSign(privKey.Tr, false, null);
 		return engine.SignInternal(message, message.Length, rho, k, t0, s1, s2, random);
 	}
 
@@ -235,7 +234,7 @@ public partial class MLDsaSigner : ISigner {
 	protected virtual bool InternalVerifySignature(byte[] message, byte[] signature) {
 		MLDsaEngine engine = MLDsaEngine.GetInstance(pubKey.Parameters, random);
 		engine.InitVerify(rho, t1, false, null);
-		ShakeDigest msgDigest = engine.GetShake256Digest();
+		ShakeDigest msgDigest = engine.Shake256Digest;
 		msgDigest.BlockUpdate(message, 0, message.Length);
 		return engine.VerifyInternal(signature, signature.Length, msgDigest, rho, t1);
 	}

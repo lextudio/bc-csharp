@@ -6,18 +6,16 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * Base class for an EC Public Key.
- * For subclasses, see {@link ECDHPublicBCPGKey}, {@link ECDSAPublicBCPGKey} or {@link EdDSAPublicBCPGKey}.
- */
+/// <summary>
+/// Base class for an EC Public Key.
+/// For subclasses, see <see cref="ECDHPublicBcpgKey"/>, <see cref="ECDsaPublicBcpgKey"/> or <see cref="EdDsaPublicBcpgKey"/>.
+/// </summary>
 public abstract partial class ECPublicBcpgKey : BcpgObject, IBcpgKey {
 	internal DerObjectIdentifier oid;
 
 	internal BigInteger point;
 
-	/*
-	 * @param in the stream to read the packet from.
-	 */
+	/// <param name="in">the stream to read the packet from.</param>
 	protected ECPublicBcpgKey(BcpgInputStream @in) {
 		this.oid = DerObjectIdentifier.GetInstance(Asn1Object.FromByteArray(ReadBytesOfEncodedLength(@in)));
 		this.point = (new MPInteger(@in)).Value;
@@ -33,22 +31,16 @@ public abstract partial class ECPublicBcpgKey : BcpgObject, IBcpgKey {
 		this.oid = oid;
 	}
 
-	/*
-	 * return "PGP"
-	 *
-	 * @see org.bouncycastle.bcpg.BCPGKey#getFormat()
-	 */
+	/// <summary>return "PGP"</summary>
+	/// <seealso cref="IBcpgKey.Format"/>
 	public virtual string Format {
 		get {
 			return "PGP";
 		}
 	}
 
-	/*
-	 * return the standard PGP encoding of the key.
-	 *
-	 * @see org.bouncycastle.bcpg.BCPGKey#getEncoded()
-	 */
+	/// <summary>return the standard PGP encoding of the key.</summary>
+	/// <seealso cref="IBcpgKey.GetEncoded"/>
 	public override byte[] GetEncoded() {
 		return BcpgOutputStream.GetEncodedOrNull(this);
 	}
@@ -60,18 +52,14 @@ public abstract partial class ECPublicBcpgKey : BcpgObject, IBcpgKey {
 		@out.WriteObject(point);
 	}
 
-	/*
-	 * @return point
-	 */
+	/// <returns>point</returns>
 	public virtual BigInteger EncodedPoint {
 		get {
 			return point;
 		}
 	}
 
-	/*
-	 * @return oid
-	 */
+	/// <returns>oid</returns>
 	public virtual DerObjectIdentifier CurveOid {
 		get {
 			return oid;

@@ -2,30 +2,20 @@ namespace Org.BouncyCastle.Tls.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Base interface for ephemeral key agreement calculator.
- */
-public partial interface TlsAgreement {
-	/*
-	 * Generate an ephemeral key pair, returning the encoding of the public key.
-	 *
-	 * @return a byte encoding of the public key.
-	 * @throws IOException in case of error.
-	 */
+/// <summary>Base interface for ephemeral key agreement calculator.</summary>
+public partial interface ITlsAgreement {
+	/// <summary>Generate an ephemeral key pair, returning the encoding of the public key.</summary>
+	/// <returns>a byte encoding of the public key.</returns>
+	/// <remarks>Throws <c>IOException</c> in case of error.</remarks>
 	byte[] GenerateEphemeral();
 
-	/*
-	 * Pass in the public key for the peer to the agreement calculator.
-	 *
-	 * @param peerValue a byte encoding of the peer public key.
-	 * @throws IOException in case of error.
-	 */
+	/// <summary>Pass in the public key for the peer to the agreement calculator.</summary>
+	/// <param name="peerValue">a byte encoding of the peer public key.</param>
+	/// <remarks>Throws <c>IOException</c> in case of error.</remarks>
 	void ReceivePeerValue(byte[] peerValue);
 
-	/*
-	 * Calculate the agreed secret based on the calculator's current state.
-	 * @return the calculated secret.
-	 * @throws IOException in case of error.
-	 */
-	TlsSecret CalculateSecret();
+	/// <summary>Calculate the agreed secret based on the calculator's current state.</summary>
+	/// <returns>the calculated secret.</returns>
+	/// <remarks>Throws <c>IOException</c> in case of error.</remarks>
+	ITlsSecret CalculateSecret();
 }

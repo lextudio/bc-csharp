@@ -2,20 +2,18 @@ namespace Org.BouncyCastle.Utilities;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Utility methods and constants for ints.
- */
+/// <summary>Utility methods and constants for ints.</summary>
 public partial class Integers {
-	public const int BYTES = 4;
+	public const int Bytes = 4;
 
-	public const int SIZE = Integer.SIZE;
+	public const int Size = Integer.SIZE;
 
 	public static int BitCount(int i) {
 		return Integer.BitCount(i);
 	}
 
 	public static int BitLength(int i) {
-		return SIZE - NumberOfLeadingZeros(i);
+		return Size - NumberOfLeadingZeros(i);
 	}
 
 	public static int Compare(int x, int y) {
@@ -62,11 +60,11 @@ public partial class Integers {
 		return Integer.RotateRight(i, distance);
 	}
 
-	/*
-	 * Return the big-endian encoding of {@code i} taken as an unsigned 32-bit value, in the fewest
-	 * octets that hold its significant bits: 0 is the empty array, 255 is {@code FF}, 256 is
-	 * {@code 01 00}, and a negative argument takes all four.
-	 */
+	/// <summary>
+	/// Return the big-endian encoding of <c>i</c> taken as an unsigned 32-bit value, in the fewest
+	/// octets that hold its significant bits: 0 is the empty array, 255 is <c>FF</c>, 256 is
+	/// <c>01 00</c>, and a negative argument takes all four.
+	/// </summary>
 	public static byte[] ToUnsignedByteArray(int i) {
 		int len = (BitLength(i) + 7) >>> 3;
 		byte[] bs = new byte[len];

@@ -10,13 +10,11 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * SM4 Block Cipher - SM4 is a 128 bit block cipher with a 128 bit key.
- * <p>
- *     The implementation here is based on the document <a href="https://eprint.iacr.org/2008/329.pdf">https://eprint.iacr.org/2008/329.pdf</a>
- *     by Whitfield Diffie and George Ledin, which is a translation of Prof. LU Shu-wang's original standard.
- * </p>
- */
+/// <summary>SM4 Block Cipher - SM4 is a 128 bit block cipher with a 128 bit key.</summary>
+/// <remarks>
+/// The implementation here is based on the document <see href="https://eprint.iacr.org/2008/329.pdf">https://eprint.iacr.org/2008/329.pdf</see>
+///     by Whitfield Diffie and George Ledin, which is a translation of Prof. LU Shu-wang's original standard.
+/// </remarks>
 public partial class SM4Engine : IBlockCipher {
 	private const int BLOCK_SIZE = 16;
 
@@ -117,7 +115,7 @@ public partial class SM4Engine : IBlockCipher {
 
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (@params is KeyParameter) {
-			byte[] key = ((KeyParameter)@params).GetKey();
+			byte[] key = ((KeyParameter)@params).Key;
 			if (key.Length != 16) {
 				throw new System.ArgumentException("SM4 requires a 128 bit key");
 			}

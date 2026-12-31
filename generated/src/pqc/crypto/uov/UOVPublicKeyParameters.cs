@@ -10,8 +10,8 @@ public partial class UovPublicKeyParameters : UovKeyParameters {
 		if (encoded == null) {
 			throw new System.ArgumentNullException(null, "encoded cannot be null");
 		}
-		if (encoded.Length != @params.GetPublicKeyBytes()) {
-			throw new System.ArgumentException("public key encoding wrong length for " + @params.GetName());
+		if (encoded.Length != @params.PublicKeyBytes) {
+			throw new System.ArgumentException("public key encoding wrong length for " + @params.Name);
 		}
 		this.encoded = Arrays.Clone(encoded);
 	}
@@ -20,12 +20,12 @@ public partial class UovPublicKeyParameters : UovKeyParameters {
 		return Arrays.Clone(encoded);
 	}
 
-	/*
-	 * Package-private read-only view of the encoded key. Returns the
-	 * internal byte[] without cloning so the engine can avoid allocating
-	 * multi-MB defensive copies per verify call. Callers MUST treat the
-	 * returned array as read-only; never mutate, never expose.
-	 */
+	/// <summary>
+	/// Package-private read-only view of the encoded key. Returns the
+	/// internal byte[] without cloning so the engine can avoid allocating
+	/// multi-MB defensive copies per verify call. Callers MUST treat the
+	/// returned array as read-only; never mutate, never expose.
+	/// </summary>
 	internal virtual byte[] BorrowEncoded() {
 		return encoded;
 	}

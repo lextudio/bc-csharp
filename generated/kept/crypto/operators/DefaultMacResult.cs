@@ -27,6 +27,6 @@ namespace Org.BouncyCastle.Crypto.Operators
         public int Collect(Span<byte> output) => m_mac.DoFinal(output);
 
         /// <inheritdoc/>
-        public int GetMaxResultLength() => m_mac.GetMacSize();
+        public int MaxResultLength => m_mac.GetMacSize();
     }
 }

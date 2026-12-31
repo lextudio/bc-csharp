@@ -6,99 +6,105 @@ using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using Mod = Org.BouncyCastle.Math.Raw.Mod;
 
-/*
- * Arithmetic in GF(p) and in GF(p^2) = GF(p)[i]/(i^2 + 1) for the SQIsign v3 primes p = c * 2^f - 1 (so p = 3 mod 4),
- * p324_3, p500_27 and p664_17. Port of {@code src/gf/ref/lvlx/fp2.c} and of the {@code fp_*} API over the per-prime
- * modular arithmetic in {@code src/gf/ref/<set>/fp_<set>_64.inc}; one instance serves each parameter set.
- * <p>
- * Elements live in {@link Fp} / {@link Fp2} cells in Montgomery form, as in C: a cell holds a representative v of
- * x R mod p with 0 &lt;= v &lt; 2p, in nl limbs of radix 2^r (r = 28, 29, 28 and nl = 12, 18, 24, so R = 2^336, 2^522
- * and 2^672), the low nl - 1 limbs in [0, 2^r) and the top limb holding v &gt;&gt; r (nl - 1); the limbs above nl stay
- * zero. Multiplication, addition and subtraction are the generated kernels {@link FpP324}, {@link FpP500} and
- * {@link FpP664}, which take and return this form, and every other operation is built on them. C uses another R and
- * other limbs, which no output can see.
- * </p>
- * <p>
- * The canonical value in [0, p), the element itself, is computed only where an output depends on it: in
- * {@link #fpEncode}, in the order {@link #fp2LessThan}, in the tests for zero, one and equality (zero has the
- * representatives 0 and p, one has R mod p and R mod p + p) and in the inversion. So every output agrees with C's.
- * Where an operation's result is not fixed by the mathematics alone - which square root {@link #fp2Sqrt(Fp2)}
- * returns, and what the square roots return for a non-square - the C formula is followed step for step.
- * </p>
- * <p>
- * As in C, every operation except {@link #fp2PowVartime} runs in time independent of the values of its operands: the
- * kernels and the limb loops have bounds fixed by p, products are reduced without division, canonicalisation,
- * comparisons and selections are computed with masks, and inversion uses the constant-time safegcd of
- * {@link Mod#modOddInverse}. The one other branch, on which kernel class serves p, depends on p alone. The
- * exponentiations behind the square roots and the quadratic residue test follow a fixed chain that depends only on p.
- * </p>
- * <p>
- * Names and argument order follow the C functions: {@code fp2_mul(x, y, z)} is {@link #fp2Mul(Fp2, Fp2, Fp2)}, the
- * output first; outputs may alias inputs except where a method says otherwise. Predicates return masks, 0xFFFFFFFF
- * for true and 0 for false, and {@code ctl} arguments take the values the C functions take.
- * </p>
- * <p>
- * {@link #fp2Inv}, {@link #fp2Sqrt}, {@link #fp2SqrtVerify}, {@link #fp2BatchedInv} and {@link #fp2PowVartime} zero
- * the cells they allocate before they return, since {@link EcPairing} calls them on values derived from the secret
- * torsion basis. The other operations, the multiplication and squaring among them, do not zero their working cells.
- * </p>
- */
+/// <summary>
+/// Arithmetic in GF(p) and in GF(p^2) = GF(p)[i]/(i^2 + 1) for the SQIsign v3 primes p = c * 2^f - 1 (so p = 3 mod 4),
+/// p324_3, p500_27 and p664_17. Port of <c>src/gf/ref/lvlx/fp2.c</c> and of the <c>fp_*</c> API over the per-prime
+/// modular arithmetic in <c>src/gf/ref/&lt;set&gt;/fp_&lt;set&gt;_64.inc</c>; one instance serves each parameter set.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Elements live in <see cref="Fp"/> / <see cref="Fp2"/> cells in Montgomery form, as in C: a cell holds a representative v of
+/// x R mod p with 0 &lt;= v &lt; 2p, in nl limbs of radix 2^r (r = 28, 29, 28 and nl = 12, 18, 24, so R = 2^336, 2^522
+/// and 2^672), the low nl - 1 limbs in [0, 2^r) and the top limb holding v &gt;&gt; r (nl - 1); the limbs above nl stay
+/// zero. Multiplication, addition and subtraction are the generated kernels <see cref="FpP324"/>, <see cref="FpP500"/> and
+/// <see cref="FpP664"/>, which take and return this form, and every other operation is built on them. C uses another R and
+/// other limbs, which no output can see.
+/// </para>
+/// <para>
+/// The canonical value in [0, p), the element itself, is computed only where an output depends on it: in
+/// <c>fpEncode</c>, in the order <c>fp2LessThan</c>, in the tests for zero, one and equality (zero has the
+/// representatives 0 and p, one has R mod p and R mod p + p) and in the inversion. So every output agrees with C's.
+/// Where an operation's result is not fixed by the mathematics alone - which square root <c>fp2Sqrt(Fp2)</c>
+/// returns, and what the square roots return for a non-square - the C formula is followed step for step.
+/// </para>
+/// <para>
+/// As in C, every operation except <c>fp2PowVartime</c> runs in time independent of the values of its operands: the
+/// kernels and the limb loops have bounds fixed by p, products are reduced without division, canonicalisation,
+/// comparisons and selections are computed with masks, and inversion uses the constant-time safegcd of
+/// <see cref="Mod.ModOddInverse"/>. The one other branch, on which kernel class serves p, depends on p alone. The
+/// exponentiations behind the square roots and the quadratic residue test follow a fixed chain that depends only on p.
+/// </para>
+/// <para>
+/// Names and argument order follow the C functions: <c>fp2_mul(x, y, z)</c> is <c>fp2Mul(Fp2, Fp2, Fp2)</c>, the
+/// output first; outputs may alias inputs except where a method says otherwise. Predicates return masks, 0xFFFFFFFF
+/// for true and 0 for false, and <c>ctl</c> arguments take the values the C functions take.
+/// </para>
+/// <para>
+/// <c>fp2Inv</c>, <c>fp2Sqrt</c>, <c>fp2SqrtVerify</c>, <c>fp2BatchedInv</c> and <c>fp2PowVartime</c> zero
+/// the cells they allocate before they return, since <see cref="EcPairing"/> calls them on values derived from the secret
+/// torsion basis. The other operations, the multiplication and squaring among them, do not zero their working cells.
+/// </para>
+/// </remarks>
 internal sealed partial class Fp2Field {
 	private const long M = 0xFFFFFFFFL;
 
-	/* The prime p. */
+	/// <summary>The prime p.</summary>
 	internal readonly BigInteger p;
 
-	/* {@code FP_ENCODED_BYTES}: bytes of the little-endian encoding of an element of GF(p). */
+	/// <summary><c>FP_ENCODED_BYTES</c>: bytes of the little-endian encoding of an element of GF(p).</summary>
 	internal readonly int encodedBytes;
 
-	/* {@code FP2_ENCODED_BYTES}. */
+	/// <summary><c>FP2_ENCODED_BYTES</c>.</summary>
 	internal readonly int fp2EncodedBytes;
 
-	/* p = c * 2^f - 1. */
+	/// <summary>p = c * 2^f - 1.</summary>
 	private readonly int c;
 
 	private readonly int f;
 
-	/* Which kernel class serves p: 0 for {@link FpP324}, 1 for {@link FpP500}, 2 for {@link FpP664}. */
+	/// <summary>
+	/// Which kernel class serves p: 0 for <see cref="FpP324"/>, 1 for <see cref="FpP500"/>, 2 for <see cref="FpP664"/>.
+	/// </summary>
 	private readonly int kSel;
 
-	/* The representation's radix 2^r and number of limbs nl, and 2^r - 1. */
+	/// <summary>The representation's radix 2^r and number of limbs nl, and 2^r - 1.</summary>
 	private readonly int r;
 
 	private readonly int nl;
 
 	private readonly int rMask;
 
-	/* p in the radix limbs. */
+	/// <summary>p in the radix limbs.</summary>
 	private readonly int[] pR;
 
-	/* The integer 0, which {@link #fpNeg} subtracts from. */
+	/// <summary>The integer 0, which <c>fpNeg</c> subtracts from.</summary>
 	private readonly int[] zero;
 
-	/* The integer 1: multiplying by it takes an element out of Montgomery form, to a value in [0, p]. */
+	/// <summary>
+	/// The integer 1: multiplying by it takes an element out of Montgomery form, to a value in [0, p].
+	/// </summary>
 	private readonly int[] intOne;
 
-	/* R mod p, one in Montgomery form. */
+	/// <summary>R mod p, one in Montgomery form.</summary>
 	private readonly int[] montOne;
 
-	/* R^2 mod p: multiplying an integer below 2p by it puts the integer into Montgomery form. */
+	/// <summary>R^2 mod p: multiplying an integer below 2p by it puts the integer into Montgomery form.</summary>
 	private readonly int[] montR2;
 
-	/* R^3 mod p: multiplying (x R)^-1 by it gives x^-1 in Montgomery form. */
+	/// <summary>R^3 mod p: multiplying (x R)^-1 by it gives x^-1 in Montgomery form.</summary>
 	private readonly int[] montR3;
 
-	/* p in 32-bit limbs, for {@link Mod#modOddInverse}, and their number. */
+	/// <summary>p in 32-bit limbs, for <see cref="Mod.ModOddInverse"/>, and their number.</summary>
 	private readonly int[] p32;
 
 	private readonly int n32;
 
-	/* R^-1 mod p, for {@link #fpToBigInteger}. */
+	/// <summary>R^-1 mod p, for <c>fpToBigInteger</c>.</summary>
 	private readonly BigInteger rInv;
 
 	internal Fp2Field(BigInteger p) {
 		BigInteger pPlus1 = p.Add(BigIntegers.One);
-		int f = pPlus1.GetLowestSetBit();
+		int f = pPlus1.LowestSetBit;
 		BigInteger c = pPlus1.ShiftRight(f);
 		// the primes the kernels are generated for
 		if (f == 324 && c.Equals(BigInteger.ValueOf(3))) {
@@ -136,7 +142,7 @@ internal sealed partial class Fp2Field {
 		this.rInv = R.ModInverse(p);
 	}
 
-	/* v, which must lie in [0, 2^(r nl)), in the radix limbs; not constant time, for constants. */
+	/// <summary>v, which must lie in [0, 2^(r nl)), in the radix limbs; not constant time, for constants.</summary>
 	private int[] Radix(BigInteger v) {
 		int[] @out = new int[nl];
 		for (int i = 0; i < nl - 1; i++) {
@@ -148,12 +154,12 @@ internal sealed partial class Fp2Field {
 	}
 
 	// ---- limb arithmetic ---------------------------------------------------------------------------------------
-	/* 0xFFFFFFFF when z == 0, else 0. */
+	/// <summary>0xFFFFFFFF when z == 0, else 0.</summary>
 	private static int IsZeroMask(int z) {
 		return ((z | -z) >> 31) ^ -1;
 	}
 
-	/* z = x y / R mod p. */
+	/// <summary>z = x y / R mod p.</summary>
 	private void Mul(int[] z, int[] x, int[] y) {
 		if (kSel == 0) {
 			FpP324.Mul(x, y, z);
@@ -170,7 +176,7 @@ internal sealed partial class Fp2Field {
 		Mul(z, x, x);
 	}
 
-	/* z = x + y mod p. */
+	/// <summary>z = x + y mod p.</summary>
 	private void Add(int[] z, int[] x, int[] y) {
 		if (kSel == 0) {
 			FpP324.Add(x, y, z);
@@ -183,7 +189,7 @@ internal sealed partial class Fp2Field {
 		}
 	}
 
-	/* z = x - y mod p. */
+	/// <summary>z = x - y mod p.</summary>
 	private void Sub(int[] z, int[] x, int[] y) {
 		if (kSel == 0) {
 			FpP324.Sub(x, y, z);
@@ -196,7 +202,7 @@ internal sealed partial class Fp2Field {
 		}
 	}
 
-	/* 0xFFFFFFFF when the value of the radix limbs t, normalised, is below p, else 0. */
+	/// <summary>0xFFFFFFFF when the value of the radix limbs t, normalised, is below p, else 0.</summary>
 	private int BelowP(int[] t) {
 		long b = 0;
 		for (int i = 0; i < nl - 1; i++) {
@@ -207,7 +213,7 @@ internal sealed partial class Fp2Field {
 		return (int)(b >> 63);
 	}
 
-	/* dst = src mod p for normalised radix limbs src below 2p: src - p when src &gt;= p, else src. */
+	/// <summary>dst = src mod p for normalised radix limbs src below 2p: src - p when src &gt;= p, else src.</summary>
 	private void Canon(int[] dst, int[] src) {
 		int s = ~BelowP(src);
 		long b = 0;
@@ -219,16 +225,18 @@ internal sealed partial class Fp2Field {
 		dst[nl - 1] = (int)(b + src[nl - 1] - (pR[nl - 1] & s));
 	}
 
-	/* dst = the canonical value of the element a, in [0, p): out of Montgomery form into [0, p], then mod p. */
+	/// <summary>
+	/// dst = the canonical value of the element a, in [0, p): out of Montgomery form into [0, p], then mod p.
+	/// </summary>
 	private void Value(int[] dst, int[] a) {
 		Mul(dst, a, intOne);
 		Canon(dst, dst);
 	}
 
-	/*
-	 * w[0..n32) = the radix limbs t as 32-bit words, for t &lt; 2^(32 n32). Word k gathers the bits of limbs j to
-	 * j + 2, j = 32k / r: as r &gt;= 28, three limbs always cover 32 bits. The indices depend only on p.
-	 */
+	/// <summary>
+	/// w[0..n32) = the radix limbs t as 32-bit words, for t &lt; 2^(32 n32). Word k gathers the bits of limbs j to
+	/// j + 2, j = 32k / r: as r &gt;= 28, three limbs always cover 32 bits. The indices depend only on p.
+	/// </summary>
 	private void ToWords(int[] t, int[] w) {
 		int[] u = new int[nl + 2];
 		JavaSystem.Arraycopy(t, 0, u, 0, nl);
@@ -241,7 +249,9 @@ internal sealed partial class Fp2Field {
 		}
 	}
 
-	/* t[0..nl) = the 32-bit words w[0..n32), w &lt; 2^(r nl), as normalised radix limbs; w has a zero word n32. */
+	/// <summary>
+	/// t[0..nl) = the 32-bit words w[0..n32), w &lt; 2^(r nl), as normalised radix limbs; w has a zero word n32.
+	/// </summary>
 	private void FromWords(int[] w, int[] t) {
 		for (int j = 0; j < nl; j++) {
 			int bit = r * j;
@@ -252,7 +262,7 @@ internal sealed partial class Fp2Field {
 		}
 	}
 
-	/* z = x^e for a public exponent e >= 1. */
+	/// <summary>z = x^e for a public exponent e &gt;= 1.</summary>
 	private void PowSmall(int[] z, int[] x, int e) {
 		int[] t = new int[nl];
 		JavaSystem.Arraycopy(x, 0, t, 0, nl);
@@ -265,12 +275,12 @@ internal sealed partial class Fp2Field {
 		JavaSystem.Arraycopy(t, 0, z, 0, nl);
 	}
 
-	/*
-	 * z = x^((p - 3) / 4), the progenitor from which C derives the inverse, the square root and the quadratic residue
-	 * test. As (p - 3) / 4 = c 2^(f - 2) - 1 = c (2^(f - 2) - 1) + (c - 1), it is y^c x^(c - 1) for
-	 * y = x^(2^(f - 2) - 1), and y comes from the usual chain for 2^k - 1. The sequence of operations depends only on
-	 * p.
-	 */
+	/// <summary>
+	/// z = x^((p - 3) / 4), the progenitor from which C derives the inverse, the square root and the quadratic residue
+	/// test. As (p - 3) / 4 = c 2^(f - 2) - 1 = c (2^(f - 2) - 1) + (c - 1), it is y^c x^(c - 1) for
+	/// y = x^(2^(f - 2) - 1), and y comes from the usual chain for 2^k - 1. The sequence of operations depends only on
+	/// p.
+	/// </summary>
 	private void Progenitor(int[] z, int[] x) {
 		int k = f - 2;
 		int[] y = new int[nl];
@@ -297,7 +307,7 @@ internal sealed partial class Fp2Field {
 		Mul(z, u, y);
 	}
 
-	/* 0xFFFFFFFF when the element is zero, that is when the representative a is 0 or p. */
+	/// <summary>0xFFFFFFFF when the element is zero, that is when the representative a is 0 or p.</summary>
 	private int IsZero(int[] a) {
 		int d0 = 0;
 		int dp = 0;
@@ -308,7 +318,9 @@ internal sealed partial class Fp2Field {
 		return IsZeroMask(d0) | IsZeroMask(dp);
 	}
 
-	/* 0xFFFFFFFF when the element is one, that is when the representative a is R mod p or R mod p + p. */
+	/// <summary>
+	/// 0xFFFFFFFF when the element is one, that is when the representative a is R mod p or R mod p + p.
+	/// </summary>
 	private int IsOne(int[] a) {
 		int[] t = new int[nl];
 		Canon(t, a);
@@ -331,7 +343,9 @@ internal sealed partial class Fp2Field {
 		JavaSystem.Arraycopy(montOne, 0, x.v, 0, nl);
 	}
 
-	/* val as normalised radix limbs, an integer below 2^32 &lt; 2p; {@code val} is read as unsigned. */
+	/// <summary>
+	/// val as normalised radix limbs, an integer below 2^32 &lt; 2p; <c>val</c> is read as unsigned.
+	/// </summary>
 	private int[] Small(int val) {
 		int[] t = new int[nl];
 		t[0] = val & rMask;
@@ -339,12 +353,12 @@ internal sealed partial class Fp2Field {
 		return t;
 	}
 
-	/* {@code fp_set_small}; {@code val} is read as an unsigned 32-bit integer. */
+	/// <summary><c>fp_set_small</c>; <c>val</c> is read as an unsigned 32-bit integer.</summary>
 	internal void FpSetSmall(Fp x, int val) {
 		Mul(x.v, Small(val), montR2);
 	}
 
-	/* {@code fp_mul_small}; {@code val} is read as an unsigned 32-bit integer. */
+	/// <summary><c>fp_mul_small</c>; <c>val</c> is read as an unsigned 32-bit integer.</summary>
 	internal void FpMulSmall(Fp x, Fp a, int val) {
 		int[] t = Small(val);
 		Mul(t, t, montR2);
@@ -365,7 +379,7 @@ internal sealed partial class Fp2Field {
 		JavaSystem.Arraycopy(a.v, 0, @out.v, 0, nl);
 	}
 
-	/* {@code fp_encode}: {@link #encodedBytes} bytes of the canonical value, little endian. */
+	/// <summary><c>fp_encode</c>: <c>encodedBytes</c> bytes of the canonical value, little endian.</summary>
 	internal void FpEncode(byte[] dst, int off, Fp a) {
 		int[] t = new int[nl];
 		Value(t, a.v);
@@ -376,11 +390,11 @@ internal sealed partial class Fp2Field {
 		}
 	}
 
-	/*
-	 * {@code fp_decode}: reads {@link #encodedBytes} little-endian bytes. Returns 0xFFFFFFFF when the value is below
-	 * p; otherwise sets {@code d} to zero and returns 0. The value is cleared before it is brought into Montgomery
-	 * form, so the multiplication only ever sees an integer below p.
-	 */
+	/// <summary>
+	/// <c>fp_decode</c>: reads <c>encodedBytes</c> little-endian bytes. Returns 0xFFFFFFFF when the value is below
+	/// p; otherwise sets <c>d</c> to zero and returns 0. The value is cleared before it is brought into Montgomery
+	/// form, so the multiplication only ever sees an integer below p.
+	/// </summary>
 	internal int FpDecode(Fp d, byte[] src, int off) {
 		int[] w = new int[n32 + 1];
 		for (int i = 0; i < encodedBytes; i++) {
@@ -396,7 +410,9 @@ internal sealed partial class Fp2Field {
 		return below;
 	}
 
-	/* {@code fp_select}: d = a0 if ctl == 0, d = a1 if ctl == 0xFFFFFFFF (the only values C allows). */
+	/// <summary>
+	/// <c>fp_select</c>: d = a0 if ctl == 0, d = a1 if ctl == 0xFFFFFFFF (the only values C allows).
+	/// </summary>
 	internal void FpSelect(Fp d, Fp a0, Fp a1, int ctl) {
 		int[] x = a0.v;
 		int[] y = a1.v;
@@ -406,7 +422,7 @@ internal sealed partial class Fp2Field {
 		}
 	}
 
-	/* {@code fp_cswap}: swaps a and b when the low bit of ctl is set. */
+	/// <summary><c>fp_cswap</c>: swaps a and b when the low bit of ctl is set.</summary>
 	internal void FpCswap(Fp a, Fp b, int ctl) {
 		int mask = -(ctl & 1);
 		int[] x = a.v;
@@ -438,10 +454,10 @@ internal sealed partial class Fp2Field {
 		Mul(@out.v, a.v, b.v);
 	}
 
-	/*
-	 * {@code fp_inv}: x = 1/x in place, and 0 for 0 (the C code computes x^(p-2)). The inverse of the canonical
-	 * x R mod p is x^-1 R^-1, and the multiplication by R^3 mod p brings that to x^-1 R.
-	 */
+	/// <summary>
+	/// <c>fp_inv</c>: x = 1/x in place, and 0 for 0 (the C code computes x^(p-2)). The inverse of the canonical
+	/// x R mod p is x^-1 R^-1, and the multiplication by R^3 mod p brings that to x^-1 R.
+	/// </summary>
 	internal void FpInv(Fp x) {
 		int[] t = new int[nl];
 		Canon(t, x.v);
@@ -458,10 +474,10 @@ internal sealed partial class Fp2Field {
 		Mul(x.v, t, montR3);
 	}
 
-	/*
-	 * t[0..nl) = {@link #fromWords}(w) with every limb ANDed with keep. fpInv applies its zero mask here, during the
-	 * conversion, rather than in a second pass over the words. Keep the mask inside this loop.
-	 */
+	/// <summary>
+	/// t[0..nl) = <c>fromWords</c>(w) with every limb ANDed with keep. fpInv applies its zero mask here, during the
+	/// conversion, rather than in a second pass over the words. Keep the mask inside this loop.
+	/// </summary>
 	private void FromWordsMasked(int[] w, int[] t, int keep) {
 		for (int j = 0; j < nl; j++) {
 			int bit = r * j;
@@ -472,7 +488,9 @@ internal sealed partial class Fp2Field {
 		}
 	}
 
-	/* {@code fp_is_square}: 0xFFFFFFFF when a is a square in GF(p), zero included (a^((p-1)/2) is 1 or a is 0). */
+	/// <summary>
+	/// <c>fp_is_square</c>: 0xFFFFFFFF when a is a square in GF(p), zero included (a^((p-1)/2) is 1 or a is 0).
+	/// </summary>
 	internal int FpIsSquare(Fp a) {
 		int[] t = new int[nl];
 		Progenitor(t, a.v);
@@ -481,17 +499,17 @@ internal sealed partial class Fp2Field {
 		return IsOne(t) | IsZero(a.v);
 	}
 
-	/* {@code fp_sqrt}: a = a^((p+1)/4) in place, a square root when a is a square. */
+	/// <summary><c>fp_sqrt</c>: a = a^((p+1)/4) in place, a square root when a is a square.</summary>
 	internal void FpSqrt(Fp a) {
 		int[] t = new int[nl];
 		Progenitor(t, a.v);
 		Mul(a.v, t, a.v);
 	}
 
-	/*
-	 * {@code fp_half}: v / 2 for the representative v, plus p first when v is odd. Halving the representative halves
-	 * the element, Montgomery form or not, and (v + p) / 2 &lt; 3p / 2 keeps the result below 2p.
-	 */
+	/// <summary>
+	/// <c>fp_half</c>: v / 2 for the representative v, plus p first when v is odd. Halving the representative halves
+	/// the element, Montgomery form or not, and (v + p) / 2 &lt; 3p / 2 keeps the result below 2p.
+	/// </summary>
 	internal void FpHalf(Fp @out, Fp a) {
 		int[] x = a.v;
 		int[] z = @out.v;
@@ -510,19 +528,19 @@ internal sealed partial class Fp2Field {
 		z[nl - 1] = t[nl - 1] >>> 1;
 	}
 
-	/* {@code fp_exp3div4}: out = a^((p-3)/4). */
+	/// <summary><c>fp_exp3div4</c>: out = a^((p-3)/4).</summary>
 	internal void FpExp3Div4(Fp @out, Fp a) {
 		Progenitor(@out.v, a.v);
 	}
 
-	/* A new cell holding x mod p; not constant time, for constants and tests. */
+	/// <summary>A new cell holding x mod p; not constant time, for constants and tests.</summary>
 	internal Fp FpFromBigInteger(BigInteger x) {
 		Fp @out = new Fp();
 		JavaSystem.Arraycopy(Radix(x.Mod(p).ShiftLeft(r * nl).Mod(p)), 0, @out.v, 0, nl);
 		return @out;
 	}
 
-	/* The value of {@code a}, in [0, p); not constant time, for constants and tests. */
+	/// <summary>The value of <c>a</c>, in [0, p); not constant time, for constants and tests.</summary>
 	internal BigInteger FpToBigInteger(Fp a) {
 		BigInteger v = BigIntegers.Zero;
 		for (int i = nl - 1; i >= 0; i--) {
@@ -532,13 +550,13 @@ internal sealed partial class Fp2Field {
 	}
 
 	// ---- GF(p^2): fp2.h ------------------------------------------------------------------------------------------
-	/* {@code fp2_set_small}; {@code val} is read as an unsigned 32-bit integer. */
+	/// <summary><c>fp2_set_small</c>; <c>val</c> is read as an unsigned 32-bit integer.</summary>
 	internal void Fp2SetSmall(Fp2 x, int val) {
 		FpSetSmall(x.re, val);
 		FpSetZero(x.im);
 	}
 
-	/* {@code fp2_mul_small}; {@code m} is read as an unsigned 32-bit integer. */
+	/// <summary><c>fp2_mul_small</c>; <c>m</c> is read as an unsigned 32-bit integer.</summary>
 	internal void Fp2MulSmall(Fp2 x, Fp2 y, int m) {
 		FpMulSmall(x.re, y.re, m);
 		FpMulSmall(x.im, y.im, m);
@@ -593,7 +611,7 @@ internal sealed partial class Fp2Field {
 		FpNeg(x.im, y.im);
 	}
 
-	/* {@code fp2_mul}: (a + bi)(c + di) = (ac - bd) + ((a + b)(c + d) - ac - bd)i. */
+	/// <summary><c>fp2_mul</c>: (a + bi)(c + di) = (ac - bd) + ((a + b)(c + d) - ac - bd)i.</summary>
 	internal void Fp2Mul(Fp2 x, Fp2 y, Fp2 z) {
 		Fp t0 = new Fp();
 		Fp t1 = new Fp();
@@ -608,7 +626,7 @@ internal sealed partial class Fp2Field {
 		FpSub(x.re, ac, t1);
 	}
 
-	/* {@code fp2_sqr}: (a + bi)^2 = (a + b)(a - b) + 2ab i. */
+	/// <summary><c>fp2_sqr</c>: (a + bi)^2 = (a + b)(a - b) + 2ab i.</summary>
 	internal void Fp2Sqr(Fp2 x, Fp2 y) {
 		Fp sum = new Fp();
 		Fp diff = new Fp();
@@ -619,10 +637,10 @@ internal sealed partial class Fp2Field {
 		FpMul(x.re, sum, diff);
 	}
 
-	/*
-	 * {@code fp2_mul_by_i}: x = -i * y when ctl == 0 and x = i * y when ctl == 1. As in C, x must not alias y when
-	 * ctl == 1 (the real part is written before the imaginary part reads y).
-	 */
+	/// <summary>
+	/// <c>fp2_mul_by_i</c>: x = -i * y when ctl == 0 and x = i * y when ctl == 1. As in C, x must not alias y when
+	/// ctl == 1 (the real part is written before the imaginary part reads y).
+	/// </summary>
 	internal void Fp2MulByI(Fp2 x, Fp2 y, int ctl) {
 		Fp t0 = new Fp();
 		Fp t1 = new Fp();
@@ -632,13 +650,13 @@ internal sealed partial class Fp2Field {
 		FpSelect(x.im, t0, y.re, -ctl);
 	}
 
-	/* {@code fp2_frob}: the Frobenius a + bi -> a - bi. */
+	/// <summary><c>fp2_frob</c>: the Frobenius a + bi -&gt; a - bi.</summary>
 	internal void Fp2Frob(Fp2 @out, Fp2 @in) {
 		FpCopy(@out.re, @in.re);
 		FpNeg(@out.im, @in.im);
 	}
 
-	/* {@code fp2_inv}: x = 1/x in place, and 0 for 0. */
+	/// <summary><c>fp2_inv</c>: x = 1/x in place, and 0 for 0.</summary>
 	internal void Fp2Inv(Fp2 x) {
 		Fp t0 = new Fp();
 		Fp t1 = new Fp();
@@ -653,7 +671,7 @@ internal sealed partial class Fp2Field {
 		t1.Clear();
 	}
 
-	/* {@code fp2_is_square}: whether the norm re^2 + im^2 is a square in GF(p). */
+	/// <summary><c>fp2_is_square</c>: whether the norm re^2 + im^2 is a square in GF(p).</summary>
 	internal int Fp2IsSquare(Fp2 x) {
 		Fp t0 = new Fp();
 		Fp t1 = new Fp();
@@ -663,11 +681,11 @@ internal sealed partial class Fp2Field {
 		return FpIsSquare(t0);
 	}
 
-	/*
-	 * {@code fp2_sqrt}: a square root of a, in place, by the method of Aardal et al. (eprint 2024/1563) exactly as the
-	 * C code computes it, without normalising the sign of the root. The result for a non-square is whatever the same
-	 * steps produce.
-	 */
+	/// <summary>
+	/// <c>fp2_sqrt</c>: a square root of a, in place, by the method of Aardal et al. (eprint 2024/1563) exactly as the
+	/// C code computes it, without normalising the sign of the root. The result for a non-square is whatever the same
+	/// steps produce.
+	/// </summary>
 	internal void Fp2Sqrt(Fp2 a) {
 		Fp x0 = new Fp();
 		Fp x1 = new Fp();
@@ -703,7 +721,9 @@ internal sealed partial class Fp2Field {
 		t1.Clear();
 	}
 
-	/* {@code fp2_sqrt_verify}: a = sqrt(a) in place; returns 0xFFFFFFFF when the result squares to the input. */
+	/// <summary>
+	/// <c>fp2_sqrt_verify</c>: a = sqrt(a) in place; returns 0xFFFFFFFF when the result squares to the input.
+	/// </summary>
 	internal int Fp2SqrtVerify(Fp2 a) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -721,10 +741,10 @@ internal sealed partial class Fp2Field {
 		FpHalf(x.im, y.im);
 	}
 
-	/*
-	 * {@code fp2_batched_inv}: inverts x[0..len) in place with one field inversion (Montgomery's trick). As in C, a
-	 * zero element makes every output zero.
-	 */
+	/// <summary>
+	/// <c>fp2_batched_inv</c>: inverts x[0..len) in place with one field inversion (Montgomery's trick). As in C, a
+	/// zero element makes every output zero.
+	/// </summary>
 	internal void Fp2BatchedInv(Fp2[] x, int len) {
 		Fp2[] t1 = new Fp2[len];
 		Fp2[] t2 = new Fp2[len];
@@ -757,11 +777,11 @@ internal sealed partial class Fp2Field {
 		inverse.Clear();
 	}
 
-	/*
-	 * {@code fp2_pow_vartime}: out = x^exp for exp >= 0, by square and multiply over the bits of exp. As in C this is
-	 * not constant time and takes only public exponents. The C function also squares over the leading zero bits of
-	 * its digit array, which does not change the result.
-	 */
+	/// <summary>
+	/// <c>fp2_pow_vartime</c>: out = x^exp for exp &gt;= 0, by square and multiply over the bits of exp. As in C this is
+	/// not constant time and takes only public exponents. The C function also squares over the leading zero bits of
+	/// its digit array, which does not change the result.
+	/// </summary>
 	internal void Fp2PowVartime(Fp2 @out, Fp2 x, BigInteger exp) {
 		Fp2 acc = new Fp2();
 		Fp2Copy(acc, x);
@@ -776,13 +796,15 @@ internal sealed partial class Fp2Field {
 		acc.Clear();
 	}
 
-	/* {@code fp2_encode}: re then im, {@link #encodedBytes} little-endian bytes each. */
+	/// <summary><c>fp2_encode</c>: re then im, <c>encodedBytes</c> little-endian bytes each.</summary>
 	internal void Fp2Encode(byte[] dst, int off, Fp2 a) {
 		FpEncode(dst, off, a.re);
 		FpEncode(dst, off + encodedBytes, a.im);
 	}
 
-	/* {@code fp2_decode}: decodes each half as {@link #fpDecode} does and returns the AND of the two masks. */
+	/// <summary>
+	/// <c>fp2_decode</c>: decodes each half as <c>fpDecode</c> does and returns the AND of the two masks.
+	/// </summary>
 	internal int Fp2Decode(Fp2 d, byte[] src, int off) {
 		int re = FpDecode(d.re, src, off);
 		int im = FpDecode(d.im, src, off + encodedBytes);
@@ -799,12 +821,12 @@ internal sealed partial class Fp2Field {
 		FpCswap(a.im, b.im, ctl);
 	}
 
-	/*
-	 * {@code fp2_less_than}: 0xFFFFFFFF when x1 &lt; x2 as little-endian integers of their encodings re || im, that is
-	 * when im(x1) &lt; im(x2), or the imaginary parts are equal and re(x1) &lt; re(x2). Every radix limb of a
-	 * canonical value is below 2^r, so the borrow of x1 - x2 over the limbs of the canonical values, re then im, gives
-	 * what C's byte loop gives.
-	 */
+	/// <summary>
+	/// <c>fp2_less_than</c>: 0xFFFFFFFF when x1 &lt; x2 as little-endian integers of their encodings re || im, that is
+	/// when im(x1) &lt; im(x2), or the imaginary parts are equal and re(x1) &lt; re(x2). Every radix limb of a
+	/// canonical value is below 2^r, so the borrow of x1 - x2 over the limbs of the canonical values, re then im, gives
+	/// what C's byte loop gives.
+	/// </summary>
 	internal int Fp2LessThan(Fp2 x1, Fp2 x2) {
 		int[] a = new int[nl];
 		int[] b = new int[nl];

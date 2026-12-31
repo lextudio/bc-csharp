@@ -2,21 +2,21 @@ namespace Org.BouncyCastle.Crypto.Engines;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A class that provides CAST6 key encryption operations,
- * such as encoding data and generating keys.
- *
- * All the algorithms herein are from the Internet RFC
- *
- * RFC2612 - CAST6 (128bit block, 128-256bit key)
- *
- * and implement a simplified cryptography interface.
- */
+/// <summary>
+/// A class that provides CAST6 key encryption operations,
+/// such as encoding data and generating keys.
+///
+/// All the algorithms herein are from the Internet RFC
+///
+/// RFC2612 - CAST6 (128bit block, 128-256bit key)
+///
+/// and implement a simplified cryptography interface.
+/// </summary>
 public sealed partial class Cast6Engine : Cast5Engine {
 	//====================================
 	// Useful constants
 	//====================================
-	protected const int ROUNDS = 12;
+	protected const int Rounds = 12;
 
 	protected const int BLOCK_SIZE = 16;
 
@@ -25,10 +25,10 @@ public sealed partial class Cast6Engine : Cast5Engine {
 	 * Put the round and mask keys into an array.
 	 * Kr0[i] => _Kr[i*4 + 0]
 	 */
-	protected int[] _Kr = new int[ROUNDS * 4];
+	protected int[] _Kr = new int[Rounds * 4];
 
 	// the rotating round key(s)
-	protected int[] _Km = new int[ROUNDS * 4];
+	protected int[] _Km = new int[Rounds * 4];
 
 	// the masking round key(s)
 	/*
@@ -129,15 +129,14 @@ public sealed partial class Cast6Engine : Cast5Engine {
 		}
 	}
 
-	/*
-	 * Encrypt the given input starting at the given offset and place
-	 * the result in the provided buffer starting at the given offset.
-	 *
-	 * @param src        The plaintext buffer
-	 * @param srcIndex    An offset into src
-	 * @param dst        The ciphertext buffer
-	 * @param dstIndex    An offset into dst
-	 */
+	/// <summary>
+	/// Encrypt the given input starting at the given offset and place
+	/// the result in the provided buffer starting at the given offset.
+	/// </summary>
+	/// <param name="src">The plaintext buffer</param>
+	/// <param name="srcIndex">An offset into src</param>
+	/// <param name="dst">The ciphertext buffer</param>
+	/// <param name="dstIndex">An offset into dst</param>
 	protected override int EncryptBlock(byte[] src, int srcIndex, byte[] dst, int dstIndex) {
 		int[] result = new int[4];
 		// process the input block
@@ -155,15 +154,14 @@ public sealed partial class Cast6Engine : Cast5Engine {
 		return BLOCK_SIZE;
 	}
 
-	/*
-	 * Decrypt the given input starting at the given offset and place
-	 * the result in the provided buffer starting at the given offset.
-	 *
-	 * @param src        The plaintext buffer
-	 * @param srcIndex    An offset into src
-	 * @param dst        The ciphertext buffer
-	 * @param dstIndex    An offset into dst
-	 */
+	/// <summary>
+	/// Decrypt the given input starting at the given offset and place
+	/// the result in the provided buffer starting at the given offset.
+	/// </summary>
+	/// <param name="src">The plaintext buffer</param>
+	/// <param name="srcIndex">An offset into src</param>
+	/// <param name="dst">The ciphertext buffer</param>
+	/// <param name="dstIndex">An offset into dst</param>
 	protected override int DecryptBlock(byte[] src, int srcIndex, byte[] dst, int dstIndex) {
 		int[] result = new int[4];
 		// process the input block
@@ -181,15 +179,12 @@ public sealed partial class Cast6Engine : Cast5Engine {
 		return BLOCK_SIZE;
 	}
 
-	/*
-	 * Does the 12 quad rounds rounds to encrypt the block.
-	 *
-	 * @param A    the 00-31  bits of the plaintext block
-	 * @param B    the 32-63  bits of the plaintext block
-	 * @param C    the 64-95  bits of the plaintext block
-	 * @param D    the 96-127 bits of the plaintext block
-	 * @param result the resulting ciphertext
-	 */
+	/// <summary>Does the 12 quad rounds rounds to encrypt the block.</summary>
+	/// <param name="A">the 00-31  bits of the plaintext block</param>
+	/// <param name="B">the 32-63  bits of the plaintext block</param>
+	/// <param name="C">the 64-95  bits of the plaintext block</param>
+	/// <param name="D">the 96-127 bits of the plaintext block</param>
+	/// <param name="result">the resulting ciphertext</param>
 	protected void CAST_Encipher(int A, int B, int C, int D, int[] result) {
 		int x;
 		for (int i = 0; i < 6; i++) {
@@ -214,15 +209,12 @@ public sealed partial class Cast6Engine : Cast5Engine {
 		result[3] = D;
 	}
 
-	/*
-	 * Does the 12 quad rounds rounds to decrypt the block.
-	 *
-	 * @param A    the 00-31  bits of the ciphertext block
-	 * @param B    the 32-63  bits of the ciphertext block
-	 * @param C    the 64-95  bits of the ciphertext block
-	 * @param D    the 96-127 bits of the ciphertext block
-	 * @param result the resulting plaintext
-	 */
+	/// <summary>Does the 12 quad rounds rounds to decrypt the block.</summary>
+	/// <param name="A">the 00-31  bits of the ciphertext block</param>
+	/// <param name="B">the 32-63  bits of the ciphertext block</param>
+	/// <param name="C">the 64-95  bits of the ciphertext block</param>
+	/// <param name="D">the 96-127 bits of the ciphertext block</param>
+	/// <param name="result">the resulting plaintext</param>
 	protected void CAST_Decipher(int A, int B, int C, int D, int[] result) {
 		int x;
 		for (int i = 0; i < 6; i++) {

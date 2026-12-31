@@ -2,13 +2,11 @@ namespace Org.BouncyCastle.Utilities;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Utility methods and constants for shorts.
- */
+/// <summary>Utility methods and constants for shorts.</summary>
 public partial class Shorts {
-	public const int BYTES = 2;
+	public const int Bytes = 2;
 
-	public const int SIZE = 16;
+	public const int Size = 16;
 
 	public static short? ValueOf(short value) {
 		return Short.ValueOf(value);

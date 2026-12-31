@@ -4,50 +4,40 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * The payload sent by the client during the third pass of an Owl exchange.
- * <p>
- * Each {@link OwlClient} creates and sends an instance
- * of this payload to the {@link OwlServer} after validating the previous payload
- * {@link OwlAuthenticationServerResponse}.
- * The payload to send should be created via
- * {@link OwlClient#authenticationFinish(OwlAuthenticationServerResponse)}.
- * <p>
- * Each {@link OwlClient} must also validate the payload
- * received from the {@link OwlServer}, which is done by the same function
- * {@link OwlClient#authenticationFinish(OwlAuthenticationServerResponse)}.
- */
+/// <summary>The payload sent by the client during the third pass of an Owl exchange.</summary>
+/// <remarks>
+/// <para>
+/// Each <see cref="OwlClient"/> creates and sends an instance
+/// of this payload to the <see cref="OwlServer"/> after validating the previous payload
+/// <see cref="OwlAuthenticationServerResponse"/>.
+/// The payload to send should be created via
+/// <see cref="OwlClient.AuthenticationFinish"/>.
+/// </para><para>
+/// Each <see cref="OwlClient"/> must also validate the payload
+/// received from the <see cref="OwlServer"/>, which is done by the same function
+/// <see cref="OwlClient.AuthenticationFinish"/>.</para>
+/// </remarks>
 public partial class OwlAuthenticationFinish {
-	/*
-	 *  Client's unique Id
-	 */
+	/// <summary>Client's unique Id</summary>
 	private readonly string clientId;
 
-	/*
-	 * The value alpha = (x2 x pi) * [X1 + X3 + X4].
-	 */
+	/// <summary>The value alpha = (x2 x pi) * [X1 + X3 + X4].</summary>
 	private readonly ECPoint alpha;
 
-	/*
-	 * The zero Knowledge proof for alpha.
-	 * <p>
-	 * This is a class {@link ECSchnorrZKP} with two fields, containing {v * [G], r} for x2pi.
-	 * </p>
-	 */
+	/// <summary>The zero Knowledge proof for alpha.</summary>
+	/// <remarks>
+	/// This is a class <see cref="ECSchnorrZkp"/> with two fields, containing {v * [G], r} for x2pi.
+	/// </remarks>
 	private readonly ECSchnorrZkp knowledgeProofForAlpha;
 
-	/*
-	 * The value of r = x1 - t.h mod n
-	 */
+	/// <summary>The value of r = x1 - t.h mod n</summary>
 	private readonly BigInteger r;
 
-	/*
-	 * Constructor of OwlAuthenticationFinish
-	 * @param clientId Client's identity
-	 * @param alpha The public key alpha sent by the client in the third pass
-	 * @param knowledgeProofForAlpha The zero-knowledge proof for the knowledge of the private key for alpha
-	 * @param r The response r for proving the knowledge of t=H(usrname||password) mod n.
-	 */
+	/// <summary>Constructor of OwlAuthenticationFinish</summary>
+	/// <param name="clientId">Client's identity</param>
+	/// <param name="alpha">The public key alpha sent by the client in the third pass</param>
+	/// <param name="knowledgeProofForAlpha">The zero-knowledge proof for the knowledge of the private key for alpha</param>
+	/// <param name="r">The response r for proving the knowledge of t=H(usrname||password) mod n.</param>
 	public OwlAuthenticationFinish(string clientId, ECPoint alpha, ECSchnorrZkp knowledgeProofForAlpha, BigInteger r) {
 		OwlUtil.ValidateNotNull(clientId, "clientId");
 		OwlUtil.ValidateNotNull(alpha, "alpha");
@@ -59,35 +49,39 @@ public partial class OwlAuthenticationFinish {
 		this.r = r;
 	}
 
-	/*
-	 * Get the client's identity (also known as username)
-	 * @return The client's identity
-	 */
-	public virtual string GetClientId() {
-		return clientId;
+	/// <summary>Get the client's identity (also known as username)</summary>
+	/// <value>The client's identity</value>
+	public virtual string ClientId {
+		get {
+			return clientId;
+		}
 	}
 
-	/*
-	 * Get the public key alpha = (x2 x pi) * [X1 + X3 + X4]. sent by the client in the third pass
-	 * @return The public key alpha
-	 */
-	public virtual ECPoint GetAlpha() {
-		return alpha;
+	/// <summary>Get the public key alpha = (x2 x pi) * [X1 + X3 + X4]. sent by the client in the third pass</summary>
+	/// <value>The public key alpha</value>
+	public virtual ECPoint Alpha {
+		get {
+			return alpha;
+		}
 	}
 
-	/*
-	 * Get the response r as part of the zero-knowledge proof for proving the knowledge of t, r = x1 - t.h mod n where x1 is the ephemeral private key for the public key X1 sent in the first pass of Owl
-	 * @return The response r sent by the client in the third pass
-	 */
-	public virtual BigInteger GetR() {
-		return r;
+	/// <summary>
+	/// Get the response r as part of the zero-knowledge proof for proving the knowledge of t, r = x1 - t.h mod n where x1 is the ephemeral private key for the public key X1 sent in the first pass of Owl
+	/// </summary>
+	/// <value>The response r sent by the client in the third pass</value>
+	public virtual BigInteger R {
+		get {
+			return r;
+		}
 	}
 
-	/*
-	 * Get the Schnorr zero-knowledge proof for the knowledge of the private key (x2 x pi) for the public key alpha
-	 * @return {@link ECSchnorrZKP}
-	 */
-	public virtual ECSchnorrZkp GetKnowledgeProofForAlpha() {
-		return knowledgeProofForAlpha;
+	/// <summary>
+	/// Get the Schnorr zero-knowledge proof for the knowledge of the private key (x2 x pi) for the public key alpha
+	/// </summary>
+	/// <value><see cref="ECSchnorrZkp"/></value>
+	public virtual ECSchnorrZkp KnowledgeProofForAlpha {
+		get {
+			return knowledgeProofForAlpha;
+		}
 	}
 }

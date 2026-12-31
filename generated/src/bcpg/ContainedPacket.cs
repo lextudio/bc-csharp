@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 
-/*
- * Basic type for a PGP packet.
- */
+/// <summary>Basic type for a PGP packet.</summary>
 public abstract partial class ContainedPacket : Packet, IEncodable {
 	internal ContainedPacket(int packetTag) : this(packetTag, false) {
 	}

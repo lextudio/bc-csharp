@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 
-/*
- * a multiple precision integer
- */
+/// <summary>a multiple precision integer</summary>
 public partial class MPInteger : BcpgObject {
 	private readonly BigInteger value;
 

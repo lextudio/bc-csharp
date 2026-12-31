@@ -37,17 +37,16 @@ public partial class BcAeadUtil : PgpaeadUtil {
 
 	internal const string GetEskAndTagErrorMessage = "cannot encrypt session info";
 
-	/*
-	 * Derive a message key and IV from the given session key.
-	 * The result is two byte arrays containing the key bytes and the IV.
-	 *
-	 * @param aeadAlgo   AEAD algorithm
-	 * @param cipherAlgo symmetric cipher algorithm
-	 * @param sessionKey session key
-	 * @param salt       salt
-	 * @param hkdfInfo   HKDF info
-	 * @return message key and separate IV
-	 */
+	/// <summary>
+	/// Derive a message key and IV from the given session key.
+	/// The result is two byte arrays containing the key bytes and the IV.
+	/// </summary>
+	/// <param name="aeadAlgo">AEAD algorithm</param>
+	/// <param name="cipherAlgo">symmetric cipher algorithm</param>
+	/// <param name="sessionKey">session key</param>
+	/// <param name="salt">salt</param>
+	/// <param name="hkdfInfo">HKDF info</param>
+	/// <returns>message key and separate IV</returns>
 	internal static byte[][] DeriveMessageKeyAndIv(int aeadAlgo, int cipherAlgo, byte[] sessionKey, byte[] salt, byte[] hkdfInfo) {
 		int keyLen = SymmetricKeyUtilities.GetKeyLengthInOctets((global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag)(cipherAlgo));
 		int ivLen = AeadUtilities.GetIVLength((global::Org.BouncyCastle.Bcpg.AeadAlgorithmTag)(aeadAlgo));
@@ -83,10 +82,10 @@ public partial class BcAeadUtil : PgpaeadUtil {
 	}
 
 	public static IAeadBlockCipher CreateAEADCipher(int encAlgorithm, int aeadAlgorithm) {
-		if (encAlgorithm == ISymmetricKeyAlgorithmTags.AES_128 || encAlgorithm == ISymmetricKeyAlgorithmTags.AES_192 || encAlgorithm == ISymmetricKeyAlgorithmTags.AES_256) {
+		if (encAlgorithm == ISymmetricKeyAlgorithmTags.Aes128 || encAlgorithm == ISymmetricKeyAlgorithmTags.Aes192 || encAlgorithm == ISymmetricKeyAlgorithmTags.Aes256) {
 			return CreateAEADCipher(aeadAlgorithm, new IEngine_1());
 		}
-		else if (encAlgorithm == ISymmetricKeyAlgorithmTags.CAMELLIA_128 || encAlgorithm == ISymmetricKeyAlgorithmTags.CAMELLIA_192 || encAlgorithm == ISymmetricKeyAlgorithmTags.CAMELLIA_256) {
+		else if (encAlgorithm == ISymmetricKeyAlgorithmTags.Camellia128 || encAlgorithm == ISymmetricKeyAlgorithmTags.Camellia192 || encAlgorithm == ISymmetricKeyAlgorithmTags.Camellia256) {
 			return CreateAEADCipher(aeadAlgorithm, new IEngine_2());
 		}
 		// Block Cipher must work on 16 byte blocks
@@ -105,11 +104,11 @@ public partial class BcAeadUtil : PgpaeadUtil {
 
 	private static IAeadBlockCipher CreateAEADCipher(int aeadAlgorithm, BcAeadUtil.IEngine engine) {
 		switch (aeadAlgorithm) {
-		case IAeadAlgorithmTags.EAX:
+		case IAeadAlgorithmTags.Eax:
 			return new EaxBlockCipher(engine.NewInstance());
-		case IAeadAlgorithmTags.OCB:
+		case IAeadAlgorithmTags.Ocb:
 			return new OcbBlockCipher(engine.NewInstance(), engine.NewInstance());
-		case IAeadAlgorithmTags.GCM:
+		case IAeadAlgorithmTags.Gcm:
 			return GcmBlockCipher.NewInstance(engine.NewInstance());
 		default:
 			throw new PgpException("unrecognised AEAD algorithm: " + aeadAlgorithm);
@@ -136,12 +135,16 @@ public partial class BcAeadUtil : PgpaeadUtil {
 			}
 		}
 
-		public int GetBlockSize() {
-			return val_c.UnderlyingCipher.GetBlockSize();
+		public int BlockSize {
+			get {
+				return val_c.UnderlyingCipher.GetBlockSize();
+			}
 		}
 
-		public IPgpDigestCalculator GetIntegrityCalculator() {
-			return new Sha1pgpDigestCalculator();
+		public IPgpDigestCalculator IntegrityCalculator {
+			get {
+				return new Sha1pgpDigestCalculator();
+			}
 		}
 
 		internal readonly IAeadBlockCipher val_c;
@@ -159,25 +162,26 @@ public partial class BcAeadUtil : PgpaeadUtil {
 		internal readonly byte[] val_aaData;
 	}
 
-	/*
-	 * Create a decryptor for OpenPGP v5 AED (AEAD Encrypted Data) packets.
-	 * This is type of packet is used by GnuPG.
-	 * For version 2 SEIPD packets used in OpenPGP v6, see
-	 * {@link #createOpenPgpV6DataDecryptor(SymmetricEncIntegrityPacket, PGPSessionKey)} instead.
-	 *
-	 * @param aeadEncDataPacket AEAD encrypted data packet
-	 * @param sessionKey        session key retrieved from a version 5 symmetric-key encrypted session key packet
-	 *                          or version 3 public-key encrypted session key packet.
-	 * @return decryptor for AEAD encrypted data packets
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Create a decryptor for OpenPGP v5 AED (AEAD Encrypted Data) packets.
+	/// This is type of packet is used by GnuPG.
+	/// For version 2 SEIPD packets used in OpenPGP v6, see
+	/// <c>createOpenPgpV6DataDecryptor(SymmetricEncIntegrityPacket, PGPSessionKey)</c> instead.
+	/// </summary>
+	/// <param name="aeadEncDataPacket">AEAD encrypted data packet</param>
+	/// <param name="sessionKey">
+	/// session key retrieved from a version 5 symmetric-key encrypted session key packet
+	///                          or version 3 public-key encrypted session key packet.
+	/// </param>
+	/// <returns>decryptor for AEAD encrypted data packets</returns>
+	/// <exception cref="PgpException"></exception>
 	internal static IPgpDataDecryptor CreateOpenPgpV5DataDecryptor(AeadEncDataPacket aeadEncDataPacket, PgpSessionKey sessionKey) {
 		int aeadAlgorithm = (sbyte)aeadEncDataPacket.AeadAlgorithm;
-		byte[] iv = aeadEncDataPacket.GetIV();
+		byte[] iv = aeadEncDataPacket.IV;
 		int chunkSize = aeadEncDataPacket.ChunkSize;
-		int encAlgorithm = sessionKey.GetAlgorithm();
-		byte[] key = sessionKey.GetKey();
-		byte[] aaData = aeadEncDataPacket.GetAAData();
+		int encAlgorithm = sessionKey.Algorithm;
+		byte[] key = sessionKey.Key;
+		byte[] aaData = aeadEncDataPacket.AAData;
 		KeyParameter secretKey = new KeyParameter(key);
 		IAeadBlockCipher c = CreateAEADCipher(encAlgorithm, aeadAlgorithm);
 		return new IPgpDataDecryptor_3(c, secretKey, iv, encAlgorithm, aeadAlgorithm, chunkSize, aaData);
@@ -203,12 +207,16 @@ public partial class BcAeadUtil : PgpaeadUtil {
 			}
 		}
 
-		public int GetBlockSize() {
-			return val_c.UnderlyingCipher.GetBlockSize();
+		public int BlockSize {
+			get {
+				return val_c.UnderlyingCipher.GetBlockSize();
+			}
 		}
 
-		public IPgpDigestCalculator GetIntegrityCalculator() {
-			return new Sha1pgpDigestCalculator();
+		public IPgpDigestCalculator IntegrityCalculator {
+			get {
+				return new Sha1pgpDigestCalculator();
+			}
 		}
 
 		internal readonly IAeadBlockCipher val_c;
@@ -226,25 +234,26 @@ public partial class BcAeadUtil : PgpaeadUtil {
 		internal readonly byte[] val_aaData;
 	}
 
-	/*
-	 * Create a data decryptor for SEIPD v2 packets used in OpenPGP v6.
-	 * Those are symmetrically encrypted integrity protected data packets that make use of AEAD.
-	 *
-	 * @param seipd      version 2 symmetrically encrypted integrity-protected data packet
-	 * @param sessionKey session key as retrieved from a version 6 symmetric- or public-key-encrypted session key packet.
-	 * @return decryptor
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Create a data decryptor for SEIPD v2 packets used in OpenPGP v6.
+	/// Those are symmetrically encrypted integrity protected data packets that make use of AEAD.
+	/// </summary>
+	/// <param name="seipd">version 2 symmetrically encrypted integrity-protected data packet</param>
+	/// <param name="sessionKey">
+	/// session key as retrieved from a version 6 symmetric- or public-key-encrypted session key packet.
+	/// </param>
+	/// <returns>decryptor</returns>
+	/// <exception cref="PgpException"></exception>
 	internal static IPgpDataDecryptor CreateOpenPgpV6DataDecryptor(SymmetricEncIntegrityPacket seipd, PgpSessionKey sessionKey) {
 		// We cannot handle v1 SEIPD packets in this method (OpenPGP v4)
 		if (seipd.Version == SymmetricEncIntegrityPacket.Version1) {
 			throw new PgpException("SEIPD packet MUST be of version 2 or greater.");
 		}
-		int cipherAlgo = seipd.GetCipherAlgorithm();
-		int aeadAlgo = seipd.GetAeadAlgorithm();
-		int chunkSize = seipd.GetChunkSize();
+		int cipherAlgo = seipd.CipherAlgorithm;
+		int aeadAlgo = seipd.AeadAlgorithm;
+		int chunkSize = seipd.ChunkSize;
 		byte[] aaData = seipd.GetAAData();
-		byte[][] messageKeyAndIv = DeriveMessageKeyAndIv(aeadAlgo, cipherAlgo, sessionKey.GetKey(), seipd.GetSalt(), aaData);
+		byte[][] messageKeyAndIv = DeriveMessageKeyAndIv(aeadAlgo, cipherAlgo, sessionKey.Key, seipd.Salt, aaData);
 		byte[] messageKey = messageKeyAndIv[0];
 		byte[] iv = messageKeyAndIv[1];
 		KeyParameter secretKey = new KeyParameter(messageKey);
@@ -307,20 +316,17 @@ public partial class BcAeadUtil : PgpaeadUtil {
 		// set once the trailing message tag has been verified
 		internal readonly bool isV5StyleAEAD;
 
-		/*
-		 * InputStream for decrypting AEAD encrypted data.
-		 *
-		 * @param isV5StyleAEAD flavour of AEAD (OpenPGP v5 or v6)
-		 * @param in            underlying InputStream
-		 * @param c             decryption cipher
-		 * @param secretKey     decryption key
-		 * @param iv            initialization vector
-		 * @param encAlgorithm  symmetric cipher algorithm
-		 * @param aeadAlgorithm AEAD algorithm
-		 * @param chunkSize     chunk size of the AEAD encryption
-		 * @param aaData        associated data
-		 * @throws IOException
-		 */
+		/// <summary>InputStream for decrypting AEAD encrypted data.</summary>
+		/// <param name="isV5StyleAEAD">flavour of AEAD (OpenPGP v5 or v6)</param>
+		/// <param name="in">underlying InputStream</param>
+		/// <param name="c">decryption cipher</param>
+		/// <param name="secretKey">decryption key</param>
+		/// <param name="iv">initialization vector</param>
+		/// <param name="encAlgorithm">symmetric cipher algorithm</param>
+		/// <param name="aeadAlgorithm">AEAD algorithm</param>
+		/// <param name="chunkSize">chunk size of the AEAD encryption</param>
+		/// <param name="aaData">associated data</param>
+		/// <remarks>Throws <c>IOException</c></remarks>
 		public PgpAeadInputStream(bool isV5StyleAEAD, InputStream @in, IAeadBlockCipher c, KeyParameter secretKey, byte[] iv, int encAlgorithm, int aeadAlgorithm, int chunkSize, byte[] aaData) {
 			this.isV5StyleAEAD = isV5StyleAEAD;
 			this.@in = @in;
@@ -498,18 +504,15 @@ public partial class BcAeadUtil : PgpaeadUtil {
 
 		internal long totalBytes = 0;
 
-		/*
-		 * OutputStream for AEAD encryption.
-		 *
-		 * @param isV5StyleAEAD flavour of AEAD (OpenPGP v5 or v6)
-		 * @param out           underlying OutputStream
-		 * @param c             AEAD cipher
-		 * @param secretKey     secret key
-		 * @param iv            initialization vector
-		 * @param encAlgorithm  encryption algorithm
-		 * @param aeadAlgorithm aead algorithm
-		 * @param chunkSize     chunk size of the AEAD encryption
-		 */
+		/// <summary>OutputStream for AEAD encryption.</summary>
+		/// <param name="isV5StyleAEAD">flavour of AEAD (OpenPGP v5 or v6)</param>
+		/// <param name="out">underlying OutputStream</param>
+		/// <param name="c">AEAD cipher</param>
+		/// <param name="secretKey">secret key</param>
+		/// <param name="iv">initialization vector</param>
+		/// <param name="encAlgorithm">encryption algorithm</param>
+		/// <param name="aeadAlgorithm">aead algorithm</param>
+		/// <param name="chunkSize">chunk size of the AEAD encryption</param>
 		public PgpAeadOutputStream(bool isV5StyleAEAD, OutputStream @out, IAeadBlockCipher c, KeyParameter secretKey, byte[] iv, int encAlgorithm, int aeadAlgorithm, int chunkSize) {
 			this.isV5StyleAEAD = isV5StyleAEAD;
 			this.@out = @out;

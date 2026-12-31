@@ -22,8 +22,10 @@ public partial class DhmqvPublicParameters : ICipherParameters {
 		this.ephemeralPublicKey = ephemeralPublicKey;
 	}
 
-	public virtual DHPublicKeyParameters GetStaticPublicKey() {
-		return staticPublicKey;
+	public virtual DHPublicKeyParameters StaticPublicKey {
+		get {
+			return staticPublicKey;
+		}
 	}
 
 	public virtual DHPublicKeyParameters GetEphemeralPublicKey() {

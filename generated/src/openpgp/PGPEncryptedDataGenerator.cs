@@ -13,54 +13,43 @@ using SymmetricEncDataPacket = Org.BouncyCastle.Bcpg.SymmetricEncDataPacket;
 using SymmetricEncIntegrityPacket = Org.BouncyCastle.Bcpg.SymmetricEncIntegrityPacket;
 using TeeOutputStream = Org.BouncyCastle.Utilities.IO.TeeOutputStream;
 
-/*
- * Generator for encrypted objects.
- * <p>
- * A PGPEncryptedDataGenerator is used by configuring one or more {@link #methods encryption
- * methods}, and then invoking one of the open functions to create an OutputStream that raw data can
- * be supplied to for encryption:</p>
- * <ul>
- * <li>If the length of the data to be written is known in advance, use
- * {@link #open(OutputStream, long)} to create a packet containing a single encrypted object.</li>
- * <li>If the length of the data is unknown, use {@link #open(OutputStream, byte[])} to create an
- * packet consisting of a series of encrypted objects (partials).</li>
- * </ul>
- * <p>
- * Raw data is not typically written directly to the OutputStream obtained from a
- * PGPEncryptedDataGenerator. The OutputStream is usually wrapped by a
- * {@link PGPLiteralDataGenerator}, and often with a {@link PGPCompressedDataGenerator} between.
- * </p><p>
- * Once plaintext data for encryption has been written to the constructed OutputStream, writing of
- * the encrypted object stream is completed by closing the OutputStream obtained from the
- * <code>open()</code> method, or equivalently invoking {@link #close()} on this generator.
- * </p>
- */
+/// <summary>Generator for encrypted objects.</summary>
+/// <remarks>
+/// <para>
+/// A PGPEncryptedDataGenerator is used by configuring one or more <c>encryption methods</c>, and then invoking one of the open functions to create an OutputStream that raw data can
+/// be supplied to for encryption:</para>
+/// <list type="bullet">
+/// <item><description>If the length of the data to be written is known in advance, use
+/// <see cref="PgpEncryptedDataGenerator.Open"/> to create a packet containing a single encrypted object.</description></item>
+/// <item><description>If the length of the data is unknown, use <see cref="PgpEncryptedDataGenerator.Open"/> to create an
+/// packet consisting of a series of encrypted objects (partials).</description></item>
+/// </list>
+/// <para>
+/// Raw data is not typically written directly to the OutputStream obtained from a
+/// PGPEncryptedDataGenerator. The OutputStream is usually wrapped by a
+/// <see cref="PgpLiteralDataGenerator"/>, and often with a <see cref="PgpCompressedDataGenerator"/> between.
+/// </para><para>
+/// Once plaintext data for encryption has been written to the constructed OutputStream, writing of
+/// the encrypted object stream is completed by closing the OutputStream obtained from the
+/// <c>open()</c> method, or equivalently invoking <see cref="PgpEncryptedDataGenerator.Close"/> on this generator.
+/// </para>
+/// </remarks>
 public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, IStreamGenerator {
 	// TODO: These seem to belong on the PBE classes. Are they even used now?
-	/*
-	 * Specifier for SHA-1 S2K PBE generator.
-	 */
-	public const int S2K_SHA1 = IHashAlgorithmTags.SHA1;
+	/// <summary>Specifier for SHA-1 S2K PBE generator.</summary>
+	public const int S2kSha1 = IHashAlgorithmTags.Sha1;
 
-	/*
-	 * Specifier for SHA-224 S2K PBE generator.
-	 */
-	public const int S2K_SHA224 = IHashAlgorithmTags.SHA224;
+	/// <summary>Specifier for SHA-224 S2K PBE generator.</summary>
+	public const int S2kSha224 = IHashAlgorithmTags.Sha224;
 
-	/*
-	 * Specifier for SHA-256 S2K PBE generator.
-	 */
-	public const int S2K_SHA256 = IHashAlgorithmTags.SHA256;
+	/// <summary>Specifier for SHA-256 S2K PBE generator.</summary>
+	public const int S2kSha256 = IHashAlgorithmTags.Sha256;
 
-	/*
-	 * Specifier for SHA-384 S2K PBE generator.
-	 */
-	public const int S2K_SHA384 = IHashAlgorithmTags.SHA384;
+	/// <summary>Specifier for SHA-384 S2K PBE generator.</summary>
+	public const int S2kSha384 = IHashAlgorithmTags.Sha384;
 
-	/*
-	 * Specifier for SHA-512 S2K PBE generator.
-	 */
-	public const int S2K_SHA512 = IHashAlgorithmTags.SHA512;
+	/// <summary>Specifier for SHA-512 S2K PBE generator.</summary>
+	public const int S2kSha512 = IHashAlgorithmTags.Sha512;
 
 	private BcpgOutputStream pOut;
 
@@ -90,46 +79,37 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 
 	private PgpEncryptedDataGenerator.ISessionKeyExtractionCallback sessionKeyExtractionCallback = null;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param encryptorBuilder builder to create actual data encryptor.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="encryptorBuilder">builder to create actual data encryptor.</param>
 	public PgpEncryptedDataGenerator(IPgpDataEncryptorBuilder encryptorBuilder) : this(encryptorBuilder, false) {
 	}
 
-	/*
-	 * Base constructor with the option to turn on formatting for PGP 2.6.x compatibility.
-	 *
-	 * @param encryptorBuilder builder to create actual data encryptor.
-	 * @param oldFormat        PGP 2.6.x compatibility requested.
-	 */
+	/// <summary>Base constructor with the option to turn on formatting for PGP 2.6.x compatibility.</summary>
+	/// <param name="encryptorBuilder">builder to create actual data encryptor.</param>
+	/// <param name="oldFormat">PGP 2.6.x compatibility requested.</param>
 	public PgpEncryptedDataGenerator(IPgpDataEncryptorBuilder encryptorBuilder, bool oldFormat) {
 		this.dataEncryptorBuilder = encryptorBuilder;
 		this.useOldFormat = oldFormat;
-		this.defAlgorithm = dataEncryptorBuilder.GetAlgorithm();
-		this.rand = dataEncryptorBuilder.GetSecureRandom();
+		this.defAlgorithm = dataEncryptorBuilder.Algorithm;
+		this.rand = dataEncryptorBuilder.SecureRandom;
 		rand.NextBytes(salt);
 	}
 
-	/*
-	 * Some versions of PGP always expect a session key, this will force use
-	 * of a session key even if a single PBE encryptor is provided.
-	 *
-	 * @param forceSessionKey true if a session key should always be used, default is true.
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#section-5.3.1-4">
-	 * RFC9580 - Description of the optional encrypted session key field</a>
-	 */
+	/// <summary>
+	/// Some versions of PGP always expect a session key, this will force use
+	/// of a session key even if a single PBE encryptor is provided.
+	/// </summary>
+	/// <param name="forceSessionKey">true if a session key should always be used, default is true.</param>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#section-5.3.1-4"/>
 	public virtual void SetForceSessionKey(bool forceSessionKey) {
 		this.forceSessionKey = forceSessionKey;
 	}
 
-	/*
-	 * Add a key encryption method to be used to encrypt the session data associated with this
-	 * encrypted data.
-	 *
-	 * @param method key encryption method to use.
-	 */
+	/// <summary>
+	/// Add a key encryption method to be used to encrypt the session data associated with this
+	/// encrypted data.
+	/// </summary>
+	/// <param name="method">key encryption method to use.</param>
 	public virtual void AddMethod(IPgpKeyEncryptionMethodGenerator method) {
 		methods.Add(method);
 	}
@@ -138,28 +118,29 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 		this.sessionKeyExtractionCallback = callback;
 	}
 
-	/*
-	 * Create an OutputStream based on the configured methods.
-	 * <p>
-	 * If the supplied buffer is non <code>null</code> the stream returned will write a sequence of
-	 * partial packets, otherwise the length will be used to output a fixed length packet.
-	 * <p>
-	 * The stream created can be closed off by either calling close() on the stream or close() on
-	 * the generator. Closing the returned stream does not close off the OutputStream parameter out.
-	 *
-	 * @param out    the stream to write encrypted packets to.
-	 * @param length the length of the data to be encrypted. Ignored if buffer is non
-	 *               <code>null</code>.
-	 * @param buffer a buffer to use to buffer and write partial packets.
-	 * @return the generator's output stream.
-	 * @throws IOException           if an error occurs writing stream header information to the provider
-	 *                               output stream.
-	 * @throws PGPException          if an error occurs initialising PGP encryption for the configured
-	 *                               encryption methods.
-	 * @throws IllegalStateException if this generator already has an open OutputStream, or no
-	 *                               {@link #addMethod(PGPKeyEncryptionMethodGenerator) encryption methods} are
-	 *                               configured.
-	 */
+	/// <summary>Create an OutputStream based on the configured methods.</summary>
+	/// <param name="out">the stream to write encrypted packets to.</param>
+	/// <param name="length">
+	/// the length of the data to be encrypted. Ignored if buffer is non
+	///               <c>null</c>.
+	/// </param>
+	/// <param name="buffer">a buffer to use to buffer and write partial packets.</param>
+	/// <returns>the generator's output stream.</returns>
+	/// <exception cref="PgpException">
+	/// if an error occurs initialising PGP encryption for the configured
+	///                               encryption methods.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// If the supplied buffer is non <c>null</c> the stream returned will write a sequence of
+	/// partial packets, otherwise the length will be used to output a fixed length packet.
+	/// </para><para>
+	/// The stream created can be closed off by either calling close() on the stream or close() on
+	/// the generator. Closing the returned stream does not close off the OutputStream parameter out.</para><para>Throws <c>IOException</c> if an error occurs writing stream header information to the provider
+	///                               output stream.</para><para>Throws <c>IllegalStateException</c> if this generator already has an open OutputStream, or no
+	///                               <see cref="PgpEncryptedDataGenerator.AddMethod">encryption methods</see> are
+	///                               configured.</para>
+	/// </remarks>
 	private OutputStream Open(OutputStream @out, long length, byte[] buffer) {
 		if (cOut != null) {
 			throw new System.InvalidOperationException("generator already in open state");
@@ -174,11 +155,11 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 		// sessionKey with prepended alg-id, appended checksum, null indicates direct use of S2K output as sessionKey/messageKey
 		bool directS2K = !forceSessionKey && methods.Size() == 1 && methods.Get(0) is PbeKeyEncryptionMethodGenerator;
 		// not public key
-		bool isV5StyleAEAD = dataEncryptorBuilder.IsV5StyleAEAD();
+		bool isV5StyleAEAD = dataEncryptorBuilder.IsV5StyleAEAD;
 		//v5
 		// OpenPGP v2 SEIPD (a.k.a. v6 AEAD): the message key and IV are derived from the session
 		// key and salt rather than using the session key directly.
-		bool isV6StyleAEAD = dataEncryptorBuilder.GetAeadAlgorithm() != -1 && !isV5StyleAEAD;
+		bool isV6StyleAEAD = dataEncryptorBuilder.AeadAlgorithm != -1 && !isV5StyleAEAD;
 		if (directS2K && !isV6StyleAEAD) {
 			sessionKey = ((PbeKeyEncryptionMethodGenerator)methods.Get(0)).GetKey(defAlgorithm);
 		}
@@ -192,15 +173,15 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 		// salt through its own crypto stack (RFC 9580 sec. 5.13.2); otherwise the session key is
 		// used directly.
 		IPgpDataEncryptor dataEncryptor = isV6StyleAEAD ? dataEncryptorBuilder.Build(sessionKey, salt) : dataEncryptorBuilder.Build(sessionKey);
-		digestCalc = dataEncryptor.GetIntegrityCalculator();
+		digestCalc = dataEncryptor.IntegrityCalculator;
 		IBcpgHeaderObject encOut;
 		if (digestCalc == null && !(dataEncryptor is IPgpaeadDataEncryptor)) {
 			// RFC 9980 sec. 4.3.1: the obsolete Symmetrically Encrypted Data packet MUST NOT carry data
 			// protected with a PQ(/T) encryption algorithm
 			for (int i = 0; i < methods.Size(); i++) {
 				IPgpKeyEncryptionMethodGenerator method = (IPgpKeyEncryptionMethodGenerator)methods.Get(i);
-				if (method is PublicKeyKeyEncryptionMethodGenerator && PublicKeyUtils.IsPQCAlgorithm(((PublicKeyKeyEncryptionMethodGenerator)method).GetPublicKeyAlgorithm())) {
-					throw new PgpException("public key algorithm " + ((PublicKeyKeyEncryptionMethodGenerator)method).GetPublicKeyAlgorithm() + " MUST NOT be used with the Symmetrically Encrypted Data packet (RFC 9980 sec. 4.3.1) - enable integrity protection or AEAD");
+				if (method is PublicKeyKeyEncryptionMethodGenerator && PublicKeyUtils.IsPQCAlgorithm(((PublicKeyKeyEncryptionMethodGenerator)method).PublicKeyAlgorithm)) {
+					throw new PgpException("public key algorithm " + ((PublicKeyKeyEncryptionMethodGenerator)method).PublicKeyAlgorithm + " MUST NOT be used with the Symmetrically Encrypted Data packet (RFC 9980 sec. 4.3.1) - enable integrity protection or AEAD");
 				}
 			}
 		}
@@ -220,17 +201,17 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 				long ivOrSaltLen;
 				// data is encrypted by AEAD Encrypted Data packet (rfc4880bis10), so write v5 SKESK packet
 				if (isV5StyleAEAD) {
-					byte[] iv = aeadDataEncryptor.GetIV();
-					encOut = new AeadEncDataPacket((global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag)(defAlgorithm), (global::Org.BouncyCastle.Bcpg.AeadAlgorithmTag)(aeadDataEncryptor.GetAEADAlgorithm()), aeadDataEncryptor.GetChunkSize(), iv);
+					byte[] iv = aeadDataEncryptor.IV;
+					encOut = new AeadEncDataPacket((global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag)(defAlgorithm), (global::Org.BouncyCastle.Bcpg.AeadAlgorithmTag)(aeadDataEncryptor.AEADAlgorithm), aeadDataEncryptor.ChunkSize, iv);
 					ivOrSaltLen = iv.Length;
 				}
 				else {
 					//AEAD(HKDF(S2K(passphrase), info), secrets, packetprefix)
-					encOut = SymmetricEncIntegrityPacket.CreateVersion2Packet(defAlgorithm, aeadDataEncryptor.GetAEADAlgorithm(), aeadDataEncryptor.GetChunkSize(), salt);
+					encOut = SymmetricEncIntegrityPacket.CreateVersion2Packet(defAlgorithm, aeadDataEncryptor.AEADAlgorithm, aeadDataEncryptor.ChunkSize, salt);
 					ivOrSaltLen = salt.Length;
 				}
 				if (buffer == null) {
-					long chunkLength = 1L << (aeadDataEncryptor.GetChunkSize() + 6);
+					long chunkLength = 1L << (aeadDataEncryptor.ChunkSize + 6);
 					long tagLengths = ((length + chunkLength - 1) / chunkLength) * 16L + 16L;
 					// data blocks + final tag
 					pOut = new PgpEncryptedDataGenerator.ClosableBcpgOutputStream(@out, encOut, (length + tagLengths + 4L + ivOrSaltLen));
@@ -254,7 +235,7 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 					//
 					// we have to add block size + 2 for the generated IV and + 1 + 22 if integrity protected
 					//
-					long outLength = (digestCalc == null) ? length + dataEncryptor.GetBlockSize() + 2 : length + dataEncryptor.GetBlockSize() + 2 + 1 + 22;
+					long outLength = (digestCalc == null) ? length + dataEncryptor.BlockSize + 2 : length + dataEncryptor.BlockSize + 2 + 1 + 22;
 					pOut = new PgpEncryptedDataGenerator.ClosableBcpgOutputStream(@out, encOut, outLength, useOldFormat);
 				}
 				else {
@@ -262,9 +243,9 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 				}
 				genOut = cOut = dataEncryptor.GetOutputStream(pOut);
 				if (digestCalc != null) {
-					genOut = new TeeOutputStream(digestCalc.GetOutputStream(), cOut);
+					genOut = new TeeOutputStream(digestCalc.OutputStream, cOut);
 				}
-				byte[] inLineIv = new byte[dataEncryptor.GetBlockSize() + 2];
+				byte[] inLineIv = new byte[dataEncryptor.BlockSize + 2];
 				rand.NextBytes(inLineIv);
 				inLineIv[inLineIv.Length - 1] = inLineIv[inLineIv.Length - 3];
 				inLineIv[inLineIv.Length - 2] = inLineIv[inLineIv.Length - 4];
@@ -280,79 +261,82 @@ public partial class PgpEncryptedDataGenerator : ISymmetricKeyAlgorithmTags, ISt
 		}
 	}
 
-	/*
-	 * Create an OutputStream based on the configured methods to write a single encrypted object of
-	 * known length.
-	 *
-	 * <p>
-	 * The stream created can be closed off by either calling close() on the stream or close() on
-	 * the generator. Closing the returned stream does not close off the OutputStream parameter out.
-	 *
-	 * @param out    the stream to write encrypted packets to.
-	 * @param length the length of the data to be encrypted.
-	 * @return the output stream to write data to for encryption.
-	 * @throws IOException           if an error occurs writing stream header information to the provider
-	 *                               output stream.
-	 * @throws PGPException          if an error occurs initialising PGP encryption for the configured
-	 *                               encryption methods.
-	 * @throws IllegalStateException if this generator already has an open OutputStream, or no
-	 *                               {@link #addMethod(PGPKeyEncryptionMethodGenerator) encryption methods} are
-	 *                               configured.
-	 */
+	/// <summary>
+	/// Create an OutputStream based on the configured methods to write a single encrypted object of
+	/// known length.
+	/// </summary>
+	/// <param name="out">the stream to write encrypted packets to.</param>
+	/// <param name="length">the length of the data to be encrypted.</param>
+	/// <returns>the output stream to write data to for encryption.</returns>
+	/// <exception cref="PgpException">
+	/// if an error occurs initialising PGP encryption for the configured
+	///                               encryption methods.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The stream created can be closed off by either calling close() on the stream or close() on
+	/// the generator. Closing the returned stream does not close off the OutputStream parameter out.</para><para>Throws <c>IOException</c> if an error occurs writing stream header information to the provider
+	///                               output stream.</para><para>Throws <c>IllegalStateException</c> if this generator already has an open OutputStream, or no
+	///                               <see cref="PgpEncryptedDataGenerator.AddMethod">encryption methods</see> are
+	///                               configured.</para>
+	/// </remarks>
 	public virtual System.IO.Stream Open(System.IO.Stream @out, long length) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return this.Open(out_, length, null);
 	}
 
-	/*
-	 * Create an OutputStream which will encrypt the data as it is written to it. The stream of
-	 * encrypted data will be written out in chunks (partial packets) according to the size of the
-	 * passed in buffer.
-	 * <p>
-	 * The stream created can be closed off by either calling close() on the stream or close() on
-	 * the generator. Closing the returned stream does not close off the OutputStream parameter out.
-	 * <p>
-	 * <b>Note</b>: if the buffer is not a power of 2 in length only the largest power of 2 bytes
-	 * worth of the buffer will be used.
-	 *
-	 * @param out    the stream to write encrypted packets to.
-	 * @param buffer a buffer to use to buffer and write partial packets. The returned stream takes
-	 *               ownership of the buffer and will use it to buffer plaintext data for encryption.
-	 * @return the output stream to write data to for encryption.
-	 * @throws IOException           if an error occurs writing stream header information to the provider
-	 *                               output stream.
-	 * @throws PGPException          if an error occurs initialising PGP encryption for the configured
-	 *                               encryption methods.
-	 * @throws IllegalStateException if this generator already has an open OutputStream, or no
-	 *                               {@link #addMethod(PGPKeyEncryptionMethodGenerator) encryption methods} are
-	 *                               configured.
-	 */
+	/// <summary>
+	/// Create an OutputStream which will encrypt the data as it is written to it. The stream of
+	/// encrypted data will be written out in chunks (partial packets) according to the size of the
+	/// passed in buffer.
+	/// </summary>
+	/// <param name="out">the stream to write encrypted packets to.</param>
+	/// <param name="buffer">
+	/// a buffer to use to buffer and write partial packets. The returned stream takes
+	///               ownership of the buffer and will use it to buffer plaintext data for encryption.
+	/// </param>
+	/// <returns>the output stream to write data to for encryption.</returns>
+	/// <exception cref="PgpException">
+	/// if an error occurs initialising PGP encryption for the configured
+	///                               encryption methods.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The stream created can be closed off by either calling close() on the stream or close() on
+	/// the generator. Closing the returned stream does not close off the OutputStream parameter out.
+	/// </para><para>
+	/// Note: if the buffer is not a power of 2 in length only the largest power of 2 bytes
+	/// worth of the buffer will be used.</para><para>Throws <c>IOException</c> if an error occurs writing stream header information to the provider
+	///                               output stream.</para><para>Throws <c>IllegalStateException</c> if this generator already has an open OutputStream, or no
+	///                               <see cref="PgpEncryptedDataGenerator.AddMethod">encryption methods</see> are
+	///                               configured.</para>
+	/// </remarks>
 	public virtual System.IO.Stream Open(System.IO.Stream @out, byte[] buffer) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return this.Open(out_, 0, buffer);
 	}
 
-	/*
-	 * Close off the encrypted object - this is equivalent to calling close on the stream returned
-	 * by the <code>open()</code> methods.
-	 * <p>
-	 * <b>Note</b>: This does not close the underlying output stream, only the stream on top of it
-	 * created by the <code>open()</code> method.
-	 *
-	 * @throws IOException if an error occurs writing trailing information (such as integrity check
-	 *                     information) to the underlying stream.
-	 */
+	/// <summary>
+	/// Close off the encrypted object - this is equivalent to calling close on the stream returned
+	/// by the <c>open()</c> methods.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Note: This does not close the underlying output stream, only the stream on top of it
+	/// created by the <c>open()</c> method.</para><para>Throws <c>IOException</c> if an error occurs writing trailing information (such as integrity check
+	///                     information) to the underlying stream.</para>
+	/// </remarks>
 	public virtual void Close() {
 		if (cOut != null) {
 			if (digestCalc != null) {
 				//
 				// hand code a mod detection packet
 				//
-				BcpgOutputStream bOut = new BcpgOutputStream(genOut, (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.MOD_DETECTION_CODE), 20);
+				BcpgOutputStream bOut = new BcpgOutputStream(genOut, (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.ModDetectionCode), 20);
 				// For clarity; really only required if using partial body lengths
 				bOut.Finish();
 				bOut.Flush();
-				byte[] dig = digestCalc.GetDigest();
+				byte[] dig = digestCalc.Digest;
 				cOut.Write(dig);
 			}
 			cOut.Close();

@@ -13,16 +13,16 @@ using MLKemParameters = Org.BouncyCastle.Crypto.Parameters.MLKemParameters;
 using MLKemPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPrivateKeyParameters;
 using MLKemPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPublicKeyParameters;
 
-/*
- * ML-KEM as an HPKE KEM per draft-ietf-hpke-pq (which replaced draft-connolly-cfrg-hpke-mlkem).
- * <p>
- * The private key wire format is the 64-byte seed {@code (d, z)} of FIPS 203;
- * {@code DeriveKeyPair} derives that seed as the SHAKE256 LabeledDerive of the ikm with the
- * label "DeriveKeyPair" (draft-ietf-hpke-pq sec. 3), so any ikm length is accepted. ML-KEM is
- * not an authenticated KEM, so the auth and auth_psk modes are not supported.
- *
- * @see <a href="https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/">Post-Quantum and Post-Quantum/Traditional Hybrid Algorithms for HPKE</a>
- */
+/// <summary>
+/// ML-KEM as an HPKE KEM per draft-ietf-hpke-pq (which replaced draft-connolly-cfrg-hpke-mlkem).
+/// </summary>
+/// <seealso href="https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/"/>
+/// <remarks>
+/// The private key wire format is the 64-byte seed <c>(d, z)</c> of FIPS 203;
+/// <c>DeriveKeyPair</c> derives that seed as the SHAKE256 LabeledDerive of the ikm with the
+/// label "DeriveKeyPair" (draft-ietf-hpke-pq sec. 3), so any ikm length is accepted. ML-KEM is
+/// not an authenticated KEM, so the auth and auth_psk modes are not supported.
+/// </remarks>
 internal partial class MLKem : Kem {
 	private readonly short kemId;
 
@@ -59,7 +59,7 @@ internal partial class MLKem : Kem {
 
 	public override AsymmetricCipherKeyPair GeneratePrivateKey() {
 		MLKemKeyPairGenerator kpGen = new MLKemKeyPairGenerator();
-		kpGen.Init(new MLKemKeyGenerationParameters(CryptoServicesRegistrar.GetSecureRandom(), parameters));
+		kpGen.Init(new MLKemKeyGenerationParameters(CryptoServicesRegistrar.SecureRandom, parameters));
 		return kpGen.GenerateKeyPair();
 	}
 
@@ -77,11 +77,11 @@ internal partial class MLKem : Kem {
 	}
 
 	protected internal override byte[][] Encap(AsymmetricKeyParameter recipientPublicKey) {
-		MLKemGenerator generator = new MLKemGenerator(CryptoServicesRegistrar.GetSecureRandom());
+		MLKemGenerator generator = new MLKemGenerator(CryptoServicesRegistrar.SecureRandom);
 		ISecretWithEncapsulation secEnc = generator.GenerateEncapsulated(CheckPublicKey(recipientPublicKey));
 		byte[][] output = new byte[2][];
-		output[0] = secEnc.GetSecret();
-		output[1] = secEnc.GetEncapsulation();
+		output[0] = secEnc.Secret;
+		output[1] = secEnc.Encapsulation;
 		return output;
 	}
 
@@ -95,8 +95,8 @@ internal partial class MLKem : Kem {
 		}
 		ISecretWithEncapsulation secEnc = MLKemGenerator.InternalGenerateEncapsulated(CheckPublicKey(pkR), ier);
 		byte[][] output = new byte[2][];
-		output[0] = secEnc.GetSecret();
-		output[1] = secEnc.GetEncapsulation();
+		output[0] = secEnc.Secret;
+		output[1] = secEnc.Encapsulation;
 		return output;
 	}
 

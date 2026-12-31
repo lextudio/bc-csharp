@@ -9,16 +9,18 @@ using Longs = Org.BouncyCastle.Utilities.Longs;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Implementation of the cryptographic hash function BLAKE2b. BLAKE2b is optimized for 64-bit platforms and produces
- * digests of any size between 1 and 64 bytes.
- * <p>
- * BLAKE2b offers a built-in keying mechanism to be used directly for authentication ("Prefix-MAC") rather than an HMAC
- * construction.
- * <p>
- * BLAKE2b offers built-in support for a salt for randomized hashing and a personal string for defining a unique hash
- * function for each application.
- */
+/// <summary>
+/// Implementation of the cryptographic hash function BLAKE2b. BLAKE2b is optimized for 64-bit platforms and produces
+/// digests of any size between 1 and 64 bytes.
+/// </summary>
+/// <remarks>
+/// <para>
+/// BLAKE2b offers a built-in keying mechanism to be used directly for authentication ("Prefix-MAC") rather than an HMAC
+/// construction.
+/// </para><para>
+/// BLAKE2b offers built-in support for a salt for randomized hashing and a personal string for defining a unique hash
+/// function for each application.</para>
+/// </remarks>
 public partial class Blake2bDigest : IExtendedDigest {
 	/*
 	 * BLAKE2b Initialization Vector (the same as SHA-512 IV).
@@ -100,15 +102,12 @@ public partial class Blake2bDigest : IExtendedDigest {
 	// digest purpose
 	private readonly CryptoServicePurpose purpose;
 
-	public Blake2bDigest() : this(512, CryptoServicePurpose.ANY) {
+	public Blake2bDigest() : this(512, CryptoServicePurpose.Any) {
 	}
 
-	/*
-	 * Basic sized constructor - size in bits.
-	 *
-	 * @param digestSize size of digest (in bits)
-	 */
-	public Blake2bDigest(int digestSize) : this(digestSize, CryptoServicePurpose.ANY) {
+	/// <summary>Basic sized constructor - size in bits.</summary>
+	/// <param name="digestSize">size of digest (in bits)</param>
+	public Blake2bDigest(int digestSize) : this(digestSize, CryptoServicePurpose.Any) {
 	}
 
 	public Blake2bDigest(Blake2bDigest digest) {
@@ -134,11 +133,9 @@ public partial class Blake2bDigest : IExtendedDigest {
 		this.purpose = digest.purpose;
 	}
 
-	/*
-	 * Basic sized constructor with purpose.
-	 * @param digestSize size of the digest in bits
-	 * @param purpose usage purpose.
-	 */
+	/// <summary>Basic sized constructor with purpose.</summary>
+	/// <param name="digestSize">size of the digest in bits</param>
+	/// <param name="purpose">usage purpose.</param>
 	public Blake2bDigest(int digestSize, CryptoServicePurpose purpose) {
 		this.purpose = purpose;
 		if (digestSize < 8 || digestSize > 512 || digestSize % 8 != 0) {
@@ -150,16 +147,15 @@ public partial class Blake2bDigest : IExtendedDigest {
 		Init();
 	}
 
-	/*
-	 * BLAKE2b for authentication ("Prefix-MAC mode").
-	 * After calling the doFinal() method, the key will
-	 * remain to be used for further computations of
-	 * this instance.
-	 * The key can be overwritten using the clearKey() method.
-	 *
-	 * @param key A key up to 64 bytes or null
-	 */
-	public Blake2bDigest(byte[] key) : this(key, CryptoServicePurpose.ANY) {
+	/// <summary>
+	/// BLAKE2b for authentication ("Prefix-MAC mode").
+	/// After calling the doFinal() method, the key will
+	/// remain to be used for further computations of
+	/// this instance.
+	/// The key can be overwritten using the clearKey() method.
+	/// </summary>
+	/// <param name="key">A key up to 64 bytes or null</param>
+	public Blake2bDigest(byte[] key) : this(key, CryptoServicePurpose.Any) {
 	}
 
 	public Blake2bDigest(byte[] key, CryptoServicePurpose purpose) {
@@ -181,19 +177,18 @@ public partial class Blake2bDigest : IExtendedDigest {
 		Init();
 	}
 
-	/*
-	 * BLAKE2b with key, required digest length (in bytes), salt and personalization.
-	 * After calling the doFinal() method, the key, the salt and the personal string
-	 * will remain and might be used for further computations with this instance.
-	 * The key can be overwritten using the clearKey() method, the salt (pepper)
-	 * can be overwritten using the clearSalt() method.
-	 *
-	 * @param key             A key up to 64 bytes or null
-	 * @param digestLength    from 1 up to 64 bytes
-	 * @param salt            16 bytes or null
-	 * @param personalization 16 bytes or null
-	 */
-	public Blake2bDigest(byte[] key, int digestLength, byte[] salt, byte[] personalization) : this(key, digestLength, salt, personalization, CryptoServicePurpose.ANY) {
+	/// <summary>
+	/// BLAKE2b with key, required digest length (in bytes), salt and personalization.
+	/// After calling the doFinal() method, the key, the salt and the personal string
+	/// will remain and might be used for further computations with this instance.
+	/// The key can be overwritten using the clearKey() method, the salt (pepper)
+	/// can be overwritten using the clearSalt() method.
+	/// </summary>
+	/// <param name="key">A key up to 64 bytes or null</param>
+	/// <param name="digestLength">from 1 up to 64 bytes</param>
+	/// <param name="salt">16 bytes or null</param>
+	/// <param name="personalization">16 bytes or null</param>
+	public Blake2bDigest(byte[] key, int digestLength, byte[] salt, byte[] personalization) : this(key, digestLength, salt, personalization, CryptoServicePurpose.Any) {
 	}
 
 	public Blake2bDigest(byte[] key, int digestLength, byte[] salt, byte[] personalization, CryptoServicePurpose purpose) {
@@ -232,16 +227,17 @@ public partial class Blake2bDigest : IExtendedDigest {
 		Init();
 	}
 
-	/*
-	 * BLAKE2b with an explicit parameter block, laid out as in RFC 7693 sec. 2.5: digest length, key length, fanout,
-	 * depth, leaf length, node offset, node depth, inner hash length, salt and personalization.
-	 *
-	 * @param key   the key, exactly as long as the key length in the parameter block, or null if the caller
-	 *              absorbs the key itself (as a tree hash such as BLAKE2bp does).
-	 * @param param the 64 byte parameter block.
-	 */
+	/// <summary>
+	/// BLAKE2b with an explicit parameter block, laid out as in RFC 7693 sec. 2.5: digest length, key length, fanout,
+	/// depth, leaf length, node offset, node depth, inner hash length, salt and personalization.
+	/// </summary>
+	/// <param name="key">
+	/// the key, exactly as long as the key length in the parameter block, or null if the caller
+	///              absorbs the key itself (as a tree hash such as BLAKE2bp does).
+	/// </param>
+	/// <param name="param">the 64 byte parameter block.</param>
 	public Blake2bDigest(byte[] key, byte[] param) {
-		this.purpose = CryptoServicePurpose.ANY;
+		this.purpose = CryptoServicePurpose.Any;
 		if (param.Length != 64) {
 			throw new System.ArgumentException("BLAKE2b parameter block must be 64 bytes");
 		}
@@ -306,11 +302,8 @@ public partial class Blake2bDigest : IExtendedDigest {
 		internalState[15] = f1 ^ blake2b_IV[7];
 	}
 
-	/*
-	 * update the message digest with a single byte.
-	 *
-	 * @param b the input byte to be entered.
-	 */
+	/// <summary>update the message digest with a single byte.</summary>
+	/// <param name="b">the input byte to be entered.</param>
 	public virtual void Update(byte b) {
 		// process the buffer if full else add to buffer:
 		int remainingLength = BLOCK_LENGTH_BYTES - bufferPos;
@@ -328,13 +321,10 @@ public partial class Blake2bDigest : IExtendedDigest {
 		}
 	}
 
-	/*
-	 * update the message digest with a block of bytes.
-	 *
-	 * @param message the byte array containing the data.
-	 * @param offset  the offset into the byte array where the data starts.
-	 * @param len     the length of the data.
-	 */
+	/// <summary>update the message digest with a block of bytes.</summary>
+	/// <param name="message">the byte array containing the data.</param>
+	/// <param name="offset">the offset into the byte array where the data starts.</param>
+	/// <param name="len">the length of the data.</param>
 	public virtual void BlockUpdate(byte[] message, int offset, int len) {
 		if (message == null || len == 0) {
 			return;
@@ -372,13 +362,12 @@ public partial class Blake2bDigest : IExtendedDigest {
 		bufferPos += offset + len - messagePos;
 	}
 
-	/*
-	 * Close the digest, producing the final digest value. The doFinal() call leaves the digest reset.
-	 * Key, salt and personal string remain.
-	 *
-	 * @param out       the array the digest is to be copied into.
-	 * @param outOffset the offset into the out array the digest is to start at.
-	 */
+	/// <summary>
+	/// Close the digest, producing the final digest value. The doFinal() call leaves the digest reset.
+	/// Key, salt and personal string remain.
+	/// </summary>
+	/// <param name="out">the array the digest is to be copied into.</param>
+	/// <param name="outOffset">the offset into the out array the digest is to start at.</param>
 	public virtual int DoFinal(byte[] @out, int outOffset) {
 		if (outOffset > (@out.Length - digestLength)) {
 			throw new OutputLengthException("output buffer too short");
@@ -401,10 +390,10 @@ public partial class Blake2bDigest : IExtendedDigest {
 		return digestLength;
 	}
 
-	/*
-	 * Reset the digest back to it's initial state. The key, the salt and the personal string will remain for further
-	 * computations.
-	 */
+	/// <summary>
+	/// Reset the digest back to it's initial state. The key, the salt and the personal string will remain for further
+	/// computations.
+	/// </summary>
 	public virtual void Reset() {
 		bufferPos = 0;
 		f0 = 0L;
@@ -456,46 +445,39 @@ public partial class Blake2bDigest : IExtendedDigest {
 		// replaces 11 of BLAKE
 	}
 
-	/*
-	 * Mark this digest as computing the last node at its level of a hash tree. The setting is kept
-	 * by reset() and by the copy constructor, like the other tree parameters.
-	 */
+	/// <summary>
+	/// Mark this digest as computing the last node at its level of a hash tree. The setting is kept
+	/// by reset() and by the copy constructor, like the other tree parameters.
+	/// </summary>
 	protected internal virtual void SetAsLastNode() {
 		isLastNode = true;
 	}
 
-	/*
-	 * return the algorithm name
-	 *
-	 * @return the algorithm name
-	 */
+	/// <summary>return the algorithm name</summary>
+	/// <returns>the algorithm name</returns>
 	public virtual string AlgorithmName {
 		get {
 			return "BLAKE2b";
 		}
 	}
 
-	/*
-	 * return the size, in bytes, of the digest produced by this message digest.
-	 *
-	 * @return the size, in bytes, of the digest produced by this message digest.
-	 */
+	/// <summary>return the size, in bytes, of the digest produced by this message digest.</summary>
+	/// <returns>the size, in bytes, of the digest produced by this message digest.</returns>
 	public virtual int GetDigestSize() {
 		return digestLength;
 	}
 
-	/*
-	 * Return the size in bytes of the internal buffer the digest applies it's compression function to.
-	 *
-	 * @return byte length of the digests internal buffer.
-	 */
-	public virtual int GetByteLength() {
-		return BLOCK_LENGTH_BYTES;
+	/// <summary>
+	/// Return the size in bytes of the internal buffer the digest applies it's compression function to.
+	/// </summary>
+	/// <value>byte length of the digests internal buffer.</value>
+	public virtual int ByteLength {
+		get {
+			return BLOCK_LENGTH_BYTES;
+		}
 	}
 
-	/*
-	 * Overwrite the key if it is no longer used (zeroization)
-	 */
+	/// <summary>Overwrite the key if it is no longer used (zeroization)</summary>
 	public virtual void ClearKey() {
 		if (key != null) {
 			Arrays.Fill(key, unchecked((byte)(0)));
@@ -503,9 +485,7 @@ public partial class Blake2bDigest : IExtendedDigest {
 		}
 	}
 
-	/*
-	 * Overwrite the salt (pepper) if it is secret and no longer used (zeroization)
-	 */
+	/// <summary>Overwrite the salt (pepper) if it is secret and no longer used (zeroization)</summary>
 	public virtual void ClearSalt() {
 		if (salt != null) {
 			Arrays.Fill(salt, unchecked((byte)(0)));

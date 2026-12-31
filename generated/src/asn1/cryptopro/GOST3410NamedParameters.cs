@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
-/*
- * table of the available named parameters for GOST 3410-94.
- */
+/// <summary>table of the available named parameters for GOST 3410-94.</summary>
 public partial class Gost3410NamedParameters {
 	internal static readonly Hashtable<object, object> objIds;
 
@@ -20,20 +18,19 @@ public partial class Gost3410NamedParameters {
 
 	private static readonly Gost3410ParamSetParameters cryptoProXchA;
 
-	/*
-	 * return the GOST3410ParamSetParameters object for the given OID, null if it
-	 * isn't present.
-	 *
-	 * @param oid an object identifier representing a named parameters, if present.
-	 */
+	/// <summary>
+	/// return the GOST3410ParamSetParameters object for the given OID, null if it
+	/// isn't present.
+	/// </summary>
+	/// <param name="oid">an object identifier representing a named parameters, if present.</param>
 	public static Gost3410ParamSetParameters GetByOid(DerObjectIdentifier oid) {
 		return (Gost3410ParamSetParameters)@params.Get(oid);
 	}
 
-	/*
-	 * returns an enumeration containing the name strings for parameters
-	 * contained in this structure.
-	 */
+	/// <summary>
+	/// returns an enumeration containing the name strings for parameters
+	/// contained in this structure.
+	/// </summary>
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(objIds.Keys());
@@ -60,16 +57,16 @@ public partial class Gost3410NamedParameters {
 		cryptoProB = new Gost3410ParamSetParameters(1024, new BigInteger("139454871199115825601409655107690713107041707059928031797758001454375765357722984094124368522288239833039114681648076688236921220737322672160740747771700911134550432053804647694904686120113087816240740184800477047157336662926249423571248823968542221753660143391485680840520336859458494803187341288580489525163"), new BigInteger("79885141663410976897627118935756323747307951916507639758300472692338873533959"), new BigInteger("42941826148615804143873447737955502392672345968607143066798112994089471231420027060385216699563848719957657284814898909770759462613437669456364882730370838934791080835932647976778601915343474400961034231316672578686920482194932878633360203384797092684342247621055760235016132614780652761028509445403338652341"));
 		cryptoProXchA = new Gost3410ParamSetParameters(1024, new BigInteger("142011741597563481196368286022318089743276138395243738762872573441927459393512718973631166078467600360848946623567625795282774719212241929071046134208380636394084512691828894000571524625445295769349356752728956831541775441763139384457191755096847107846595662547942312293338483924514339614727760681880609734239"), new BigInteger("91771529896554605945588149018382750217296858393520724172743325725474374979801"), new BigInteger("133531813272720673433859519948319001217942375967847486899482359599369642528734712461590403327731821410328012529253871914788598993103310567744136196364803064721377826656898686468463277710150809401182608770201615324990468332931294920912776241137878030224355746606283971659376426832674269780880061631528163475887"));
 		{
-			@params.Put(CryptoProObjectIdentifiers.GostR3410x94CryptoProA, cryptoProA);
-			@params.Put(CryptoProObjectIdentifiers.GostR3410x94CryptoProB, cryptoProB);
+			@params.Put(ICryptoProObjectIdentifiers.GostR3410x94CryptoProA, cryptoProA);
+			@params.Put(ICryptoProObjectIdentifiers.GostR3410x94CryptoProB, cryptoProB);
 			//        params.put(CryptoProObjectIdentifiers.gostR3410_94_CryptoPro_C, cryptoProC);
 			//        params.put(CryptoProObjectIdentifiers.gostR3410_94_CryptoPro_D, cryptoProD);
-			@params.Put(CryptoProObjectIdentifiers.GostR3410x94CryptoProXchA, cryptoProXchA);
+			@params.Put(ICryptoProObjectIdentifiers.GostR3410x94CryptoProXchA, cryptoProXchA);
 			//        params.put(CryptoProObjectIdentifiers.gostR3410_94_CryptoPro_XchB, cryptoProXchA);
 			//        params.put(CryptoProObjectIdentifiers.gostR3410_94_CryptoPro_XchC, cryptoProXchA);
-			objIds.Put("GostR3410-94-CryptoPro-A", CryptoProObjectIdentifiers.GostR3410x94CryptoProA);
-			objIds.Put("GostR3410-94-CryptoPro-B", CryptoProObjectIdentifiers.GostR3410x94CryptoProB);
-			objIds.Put("GostR3410-94-CryptoPro-XchA", CryptoProObjectIdentifiers.GostR3410x94CryptoProXchA);
+			objIds.Put("GostR3410-94-CryptoPro-A", ICryptoProObjectIdentifiers.GostR3410x94CryptoProA);
+			objIds.Put("GostR3410-94-CryptoPro-B", ICryptoProObjectIdentifiers.GostR3410x94CryptoProB);
+			objIds.Put("GostR3410-94-CryptoPro-XchA", ICryptoProObjectIdentifiers.GostR3410x94CryptoProXchA);
 		}
 	}
 }

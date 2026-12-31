@@ -12,7 +12,7 @@ internal partial class ECUtilities {
 		BigInteger k;
 		do {
 			k = BigIntegers.CreateRandomBigInteger(nBitLength, random);
-		} while (k.Equals(IECConstants.ZERO) || (k.CompareTo(n) >= 0));
+		} while (k.Equals(IECConstants.Zero) || (k.CompareTo(n) >= 0));
 		return k;
 	}
 }

@@ -13,7 +13,7 @@ public abstract partial class PublicKeyDataObject : Asn1Encodable {
 		if (obj != null) {
 			Asn1Sequence seq = Asn1Sequence.GetInstance(obj);
 			DerObjectIdentifier usage = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
-			if (usage.On(EacObjectIdentifiers.id_TA_ECDSA)) {
+			if (usage.On(IEacObjectIdentifiers.id_TA_ECDSA)) {
 				return new ECDsaPublicKey(seq);
 			}
 			else {
@@ -23,5 +23,5 @@ public abstract partial class PublicKeyDataObject : Asn1Encodable {
 		return null;
 	}
 
-	public abstract DerObjectIdentifier GetUsage();
+	public abstract DerObjectIdentifier Usage { get; }
 }

@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Implementation of the RFC 6961 2.2. CertificateStatusRequestItemV2.
- */
+/// <summary>Implementation of the RFC 6961 2.2. CertificateStatusRequestItemV2.</summary>
 public partial class CertificateStatusRequestItemV2 {
 	protected short statusType;
 
@@ -39,13 +37,9 @@ public partial class CertificateStatusRequestItemV2 {
 		}
 	}
 
-	/*
-	 * Encode this {@link CertificateStatusRequestItemV2} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="CertificateStatusRequestItemV2"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(statusType, output_);
@@ -62,14 +56,10 @@ public partial class CertificateStatusRequestItemV2 {
 		TlsUtilities.WriteOpaque16(requestBytes, output_);
 	}
 
-	/*
-	 * Parse a {@link CertificateStatusRequestItemV2} from an {@link InputStream}.
-	 *
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link CertificateStatusRequestItemV2} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse a <see cref="CertificateStatusRequestItemV2"/> from an <c>InputStream</c>.</summary>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="CertificateStatusRequestItemV2"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static CertificateStatusRequestItemV2 Parse(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short status_type = TlsUtilities.ReadUint8(input_);

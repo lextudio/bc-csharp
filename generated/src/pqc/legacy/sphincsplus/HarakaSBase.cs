@@ -2,12 +2,10 @@ namespace Org.BouncyCastle.Pqc.Crypto.SphincsPlus;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Haraka-512 v2, https://eprint.iacr.org/2016/098.pdf
- * <p>
- * Haraka512-256 with reference to Python Reference Impl from: https://github.com/sphincs/sphincsplus
- * </p>
- */
+/// <summary>Haraka-512 v2, https://eprint.iacr.org/2016/098.pdf</summary>
+/// <remarks>
+/// Haraka512-256 with reference to Python Reference Impl from: https://github.com/sphincs/sphincsplus
+/// </remarks>
 internal partial class HarakaSBase {
 	protected internal long[][] haraka512_rc = new long[][] { new long[] { 0x24cf0ab9086f628bL, unchecked((long)0xbdd6eeecc83b8382UL), unchecked((long)0xd96fb0306cdad0a7UL), unchecked((long)0xaace082ac8f95f89UL), 0x449d8e8870d7041fL, 0x49bb2f80b2b3e2f8L, 0x0569ae98d93bb258L, 0x23dc9691e7d6a4b1L }, new long[] { unchecked((long)0xd8ba10ede0fe5b6eUL), 0x7ecf7dbe424c7b8eL, 0x6ea9949c6df62a31L, unchecked((long)0xbf3f3c97ec9c313eUL), 0x241d03a196a1861eL, unchecked((long)0xead3a51116e5a2eaUL), 0x77d479fcad9574e3L, 0x18657a1af894b7a0L }, new long[] { 0x10671e1a7f595522L, unchecked((long)0xd9a00ff675d28c7bUL), 0x2f1edf0d2b9ba661L, unchecked((long)0xb8ff58b8e3de45f9UL), unchecked((long)0xee29261da9865c02UL), unchecked((long)0xd1532aa4b50bdf43UL), unchecked((long)0x8bf858159b231bb1UL), unchecked((long)0xdf17439d22d4f599UL) }, new long[] { unchecked((long)0xdd4b2f0870b918c0UL), 0x757a81f3b39b1bb6L, 0x7a5c556898952e3fL, 0x7dd70a16d915d87aL, 0x3ae61971982b8301L, unchecked((long)0xc3ab319e030412beUL), 0x17c0033ac094a8cbL, 0x5a0630fc1a8dc4efL }, new long[] { 0x17708988c1632f73L, unchecked((long)0xf92ddae090b44f4fUL), 0x11ac0285c43aa314L, 0x509059941936b8baL, unchecked((long)0xd03e152fa2ce9b69UL), 0x3fbcbcb63a32998bL, 0x6204696d692254f7L, unchecked((long)0x915542ed93ec59b4UL) }, new long[] { unchecked((long)0xf4ed94aa8879236eUL), unchecked((long)0xff6cb41cd38e03c0UL), 0x069b38602368aeabL, 0x669495b820f0ddbaL, unchecked((long)0xf42013b1b8bf9e3dUL), unchecked((long)0xcf935efe6439734dUL), unchecked((long)0xbc1dcf42ca29e3f8UL), 0x7e6d3ed29f78ad67L }, new long[] { unchecked((long)0xf3b0f6837ffcddaaUL), 0x3a76faef934ddf41L, unchecked((long)0xcec7ae583a9c8e35UL), unchecked((long)0xe4dd18c68f0260afUL), 0x2c0e5df1ad398eaaL, 0x478df5236ae22e8cL, unchecked((long)0xfb944c46fe865f39UL), unchecked((long)0xaa48f82f028132baUL) }, new long[] { 0x231b9ae2b76aca77L, 0x292a76a712db0b40L, 0x5850625dc8134491L, 0x73137dd469810fb5L, unchecked((long)0x8a12a6a202a474fdUL), unchecked((long)0xd36fd9daa78bdb80UL), unchecked((long)0xb34c5e733505706fUL), unchecked((long)0xbaf1cdca818d9d96UL) }, new long[] { 0x2e99781335e8c641L, unchecked((long)0xbddfe5cce47d560eUL), unchecked((long)0xf74e9bf32e5e040cUL), 0x1d7a709d65996be9L, 0x670df36a9cf66cddL, unchecked((long)0xd05ef84a176a2875UL), 0x0f888e828cb1c44eL, 0x1a79e9c9727b052cL }, new long[] { unchecked((long)0x83497348628d84deUL), 0x2e9387d51f22a754L, unchecked((long)0xb000068da2f852d6UL), 0x378c9e1190fd6fe5L, unchecked((long)0x870027c316de7293UL), unchecked((long)0xe51a9d4462e047bbUL), unchecked((long)0x90ecf7f8c6251195UL), 0x655953bfbed90a9cL } };
 

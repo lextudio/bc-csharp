@@ -87,7 +87,7 @@ namespace Org.BouncyCastle.Asn1.X509
         }
 
         /// <summary>Return the key identifier.</summary>
-        public byte[] GetKeyIdentifier() => Arrays.Clone(m_keyIdentifier);
+        public byte[] KeyIdentifier => Arrays.Clone(m_keyIdentifier);
 
         // TODO[api] Add once m_keyIdentifier is an Asn1OctetString
         //public Asn1OctetString KeyIdentifier => m_keyIdentifier;
@@ -136,7 +136,7 @@ namespace Org.BouncyCastle.Asn1.X509
         private static byte[] GetDigest(SubjectPublicKeyInfo spki)
         {
             // TODO[api] This ASN.1 class is the wrong place for this calculation
-            return DigestUtilities.CalculateDigest(OiwObjectIdentifiers.IdSha1, spki.PublicKey.GetBytes());
+            return DigestUtilities.CalculateDigest(IOiwObjectIdentifiers.IdSha1, spki.PublicKey.Bytes);
         }
     }
 }

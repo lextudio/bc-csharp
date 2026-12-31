@@ -2,17 +2,12 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Parser DER EXTERNAL tagged objects.
- */
+/// <summary>Parser DER EXTERNAL tagged objects.</summary>
 public partial class DerExternalParser : IAsn1ExternalParser {
 	private Asn1StreamParser _parser;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param parser the underlying parser to read the DER EXTERNAL from.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="parser">the underlying parser to read the DER EXTERNAL from.</param>
 	public DerExternalParser(Asn1StreamParser parser) {
 		this._parser = parser;
 	}
@@ -21,21 +16,15 @@ public partial class DerExternalParser : IAsn1ExternalParser {
 		return _parser.ReadObject();
 	}
 
-	/*
-	 * Return an in-memory, encodable, representation of the EXTERNAL object.
-	 *
-	 * @return a DERExternal.
-	 * @throws IOException if there is an issue loading the data.
-	 */
+	/// <summary>Return an in-memory, encodable, representation of the EXTERNAL object.</summary>
+	/// <returns>a DERExternal.</returns>
+	/// <remarks>Throws <c>IOException</c> if there is an issue loading the data.</remarks>
 	public virtual Asn1Object GetLoadedObject() {
 		return Parse(_parser);
 	}
 
-	/*
-	 * Return an DERExternal representing this parser and its contents.
-	 *
-	 * @return an DERExternal
-	 */
+	/// <summary>Return an DERExternal representing this parser and its contents.</summary>
+	/// <returns>an DERExternal</returns>
 	public virtual Asn1Object ToAsn1Object() {
 		try {
 			return GetLoadedObject();

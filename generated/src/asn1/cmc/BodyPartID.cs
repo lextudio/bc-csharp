@@ -6,13 +6,13 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 
-/*
- * <pre>
- *       bodyIdMax INTEGER ::= 4294967295
- *
- *       BodyPartID ::= INTEGER(0..bodyIdMax)
- * </pre>
- */
+/// <summary>
+/// <code>
+///       bodyIdMax INTEGER ::= 4294967295
+///
+///       BodyPartID ::= INTEGER(0..bodyIdMax)
+/// </code>
+/// </summary>
 public partial class BodyPartID : Asn1Encodable {
 	public const long bodyIdMax = 4294967295L;
 

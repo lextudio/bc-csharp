@@ -14,7 +14,7 @@ public partial class Sphincs256KeyPairGenerator : IAsymmetricCipherKeyPairGenera
 
 	public virtual void Init(KeyGenerationParameters param) {
 		random = param.Random;
-		treeDigest = ((Sphincs256KeyGenerationParameters)param).GetTreeDigest();
+		treeDigest = ((Sphincs256KeyGenerationParameters)param).TreeDigest;
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {

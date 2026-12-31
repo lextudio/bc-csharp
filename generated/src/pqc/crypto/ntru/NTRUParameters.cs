@@ -10,38 +10,24 @@ using Ntruhps4096821 = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.Ntruhps4096821;
 using Ntruhrss1373 = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.Ntruhrss1373;
 using Ntruhrss701 = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.Ntruhrss701;
 
-/*
- * NTRU cipher parameter sets
- */
+/// <summary>NTRU cipher parameter sets</summary>
 public partial class NtruParameters : IKemParameters {
-	/*
-	 * NTRU-HPS parameter set with n = 509 and q = 2048.
-	 */
+	/// <summary>NTRU-HPS parameter set with n = 509 and q = 2048.</summary>
 	public static readonly NtruParameters NtruHps2048509 = new NtruParameters("ntruhps2048509", new Ntruhps2048509());
 
-	/*
-	 * NTRU-HPS parameter set with n = 677 and q = 2048.
-	 */
+	/// <summary>NTRU-HPS parameter set with n = 677 and q = 2048.</summary>
 	public static readonly NtruParameters NtruHps2048677 = new NtruParameters("ntruhps2048677", new Ntruhps2048677());
 
-	/*
-	 * NTRU-HPS parameter set with n = 821 and q = 4096.
-	 */
+	/// <summary>NTRU-HPS parameter set with n = 821 and q = 4096.</summary>
 	public static readonly NtruParameters NtruHps4096821 = new NtruParameters("ntruhps4096821", new Ntruhps4096821());
 
-	/*
-	 * NTRU-HPS parameter set with n = 1229 and q = 4096.
-	 */
+	/// <summary>NTRU-HPS parameter set with n = 1229 and q = 4096.</summary>
 	public static readonly NtruParameters NtruHps40961229 = new NtruParameters("ntruhps40961229", new Ntruhps40961229());
 
-	/*
-	 * NTRU-HRSS parameter set with n = 701.
-	 */
+	/// <summary>NTRU-HRSS parameter set with n = 701.</summary>
 	public static readonly NtruParameters NtruHrss701 = new NtruParameters("ntruhrss701", new Ntruhrss701());
 
-	/*
-	 * NTRU-HRSS parameter set with n = 1373.
-	 */
+	/// <summary>NTRU-HRSS parameter set with n = 1373.</summary>
 	public static readonly NtruParameters NtruHrss1373 = new NtruParameters("ntruhrss1373", new Ntruhrss1373());
 
 	private readonly string name;

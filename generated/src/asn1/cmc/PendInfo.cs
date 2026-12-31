@@ -10,14 +10,14 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * PendInfo ::= SEQUENCE {
- *    pendToken        OCTET STRING,
- *    pendTime         GeneralizedTime
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// PendInfo ::= SEQUENCE {
+///    pendToken        OCTET STRING,
+///    pendTime         GeneralizedTime
+/// }
+/// </code>
+/// </summary>
 public partial class PendInfo : Asn1Encodable {
 	private readonly byte[] pendToken;
 
@@ -50,11 +50,15 @@ public partial class PendInfo : Asn1Encodable {
 		return new DerSequence(new DerOctetString(pendToken), pendTime);
 	}
 
-	public virtual byte[] GetPendToken() {
-		return Arrays.Clone(pendToken);
+	public virtual byte[] PendToken {
+		get {
+			return Arrays.Clone(pendToken);
+		}
 	}
 
-	public virtual Asn1GeneralizedTime GetPendTime() {
-		return pendTime;
+	public virtual Asn1GeneralizedTime PendTime {
+		get {
+			return pendTime;
+		}
 	}
 }

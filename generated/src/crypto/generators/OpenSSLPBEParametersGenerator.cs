@@ -8,45 +8,35 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using PbeParametersGenerator = Org.BouncyCastle.Crypto.PbeParametersGenerator;
 
-/*
- * Generator for PBE derived keys and ivs as usd by OpenSSL.
- * <p>
- * Originally this scheme was a simple extension of PKCS 5 V2.0 Scheme 1 using MD5 with an
- * iteration count of 1. The default digest was changed to SHA-256 with OpenSSL 1.1.0. This
- * implementation still defaults to MD5, but the digest can now be set.
- * <p>
- */
+/// <summary>Generator for PBE derived keys and ivs as usd by OpenSSL.</summary>
+/// <remarks>
+/// <para>
+/// Originally this scheme was a simple extension of PKCS 5 V2.0 Scheme 1 using MD5 with an
+/// iteration count of 1. The default digest was changed to SHA-256 with OpenSSL 1.1.0. This
+/// implementation still defaults to MD5, but the digest can now be set.
+/// </para><para></para>
+/// </remarks>
 public partial class OpenSslPbeParametersGenerator : PbeParametersGenerator {
 	private readonly IDigest digest;
 
-	/*
-	 * Construct a OpenSSL Parameters generator - digest the original MD5.
-	 */
+	/// <summary>Construct a OpenSSL Parameters generator - digest the original MD5.</summary>
 	public OpenSslPbeParametersGenerator() : this(DigestFactory.CreateMD5()) {
 	}
 
-	/*
-	 * Construct a OpenSSL Parameters generator - digest as specified.
-	 *
-	 * @param digest the digest to use as the PRF.
-	 */
+	/// <summary>Construct a OpenSSL Parameters generator - digest as specified.</summary>
+	/// <param name="digest">the digest to use as the PRF.</param>
 	public OpenSslPbeParametersGenerator(IDigest digest) {
 		this.digest = digest;
 	}
 
-	/*
-	 * Initialise - note the iteration count for this algorithm is fixed at 1.
-	 *
-	 * @param password password to use.
-	 * @param salt salt to use.
-	 */
+	/// <summary>Initialise - note the iteration count for this algorithm is fixed at 1.</summary>
+	/// <param name="password">password to use.</param>
+	/// <param name="salt">salt to use.</param>
 	public virtual void Init(byte[] password, byte[] salt) {
 		base.Init(password, salt, 1);
 	}
 
-	/*
-	 * the derived key function, the ith hash of the password and the salt.
-	 */
+	/// <summary>the derived key function, the ith hash of the password and the salt.</summary>
 	private byte[] GenerateDerivedKey(int bytesNeeded) {
 		byte[] buf = new byte[digest.GetDigestSize()];
 		byte[] key = new byte[bytesNeeded];
@@ -70,30 +60,30 @@ public partial class OpenSslPbeParametersGenerator : PbeParametersGenerator {
 		return key;
 	}
 
-	/*
-	 * Generate a key parameter derived from the password, salt, and iteration
-	 * count we are currently initialised with.
-	 *
-	 * @param keySize the size of the key we want (in bits)
-	 * @return a KeyParameter object.
-	 * @throws IllegalArgumentException if the key length larger than the base hash size.
-	 */
+	/// <summary>
+	/// Generate a key parameter derived from the password, salt, and iteration
+	/// count we are currently initialised with.
+	/// </summary>
+	/// <param name="keySize">the size of the key we want (in bits)</param>
+	/// <returns>a KeyParameter object.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the key length larger than the base hash size.</remarks>
 	public override ICipherParameters GenerateDerivedParameters(int keySize) {
 		keySize = keySize / 8;
 		byte[] dKey = GenerateDerivedKey(keySize);
 		return new KeyParameter(dKey, 0, keySize);
 	}
 
-	/*
-	 * Generate a key with initialisation vector parameter derived from
-	 * the password, salt, and iteration count we are currently initialised
-	 * with.
-	 *
-	 * @param keySize the size of the key we want (in bits)
-	 * @param ivSize the size of the iv we want (in bits)
-	 * @return a ParametersWithIV object.
-	 * @throws IllegalArgumentException if keySize + ivSize is larger than the base hash size.
-	 */
+	/// <summary>
+	/// Generate a key with initialisation vector parameter derived from
+	/// the password, salt, and iteration count we are currently initialised
+	/// with.
+	/// </summary>
+	/// <param name="keySize">the size of the key we want (in bits)</param>
+	/// <param name="ivSize">the size of the iv we want (in bits)</param>
+	/// <returns>a ParametersWithIV object.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if keySize + ivSize is larger than the base hash size.
+	/// </remarks>
 	public override ICipherParameters GenerateDerivedParameters(int keySize, int ivSize) {
 		keySize = keySize / 8;
 		ivSize = ivSize / 8;
@@ -101,14 +91,13 @@ public partial class OpenSslPbeParametersGenerator : PbeParametersGenerator {
 		return new ParametersWithIV(new KeyParameter(dKey, 0, keySize), dKey, keySize, ivSize);
 	}
 
-	/*
-	 * Generate a key parameter for use with a MAC derived from the password,
-	 * salt, and iteration count we are currently initialised with.
-	 *
-	 * @param keySize the size of the key we want (in bits)
-	 * @return a KeyParameter object.
-	 * @throws IllegalArgumentException if the key length larger than the base hash size.
-	 */
+	/// <summary>
+	/// Generate a key parameter for use with a MAC derived from the password,
+	/// salt, and iteration count we are currently initialised with.
+	/// </summary>
+	/// <param name="keySize">the size of the key we want (in bits)</param>
+	/// <returns>a KeyParameter object.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the key length larger than the base hash size.</remarks>
 	public override ICipherParameters GenerateDerivedMacParameters(int keySize) {
 		return GenerateDerivedParameters(keySize);
 	}

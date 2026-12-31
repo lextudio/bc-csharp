@@ -8,18 +8,20 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-6.2.1">RFC 5652</a>:
- * Content encryption key delivery mechanisms.
- * <pre>
- * RecipientIdentifier ::= CHOICE {
- *     issuerAndSerialNumber IssuerAndSerialNumber,
- *     subjectKeyIdentifier [0] SubjectKeyIdentifier
- * }
- *
- * SubjectKeyIdentifier ::= OCTET STRING
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-6.2.1">RFC 5652</see>:
+/// Content encryption key delivery mechanisms.
+/// </summary>
+/// <remarks>
+/// <code>
+/// RecipientIdentifier ::= CHOICE {
+///     issuerAndSerialNumber IssuerAndSerialNumber,
+///     subjectKeyIdentifier [0] SubjectKeyIdentifier
+/// }
+///
+/// SubjectKeyIdentifier ::= OCTET STRING
+/// </code>
+/// </remarks>
 public partial class RecipientIdentifier : Asn1Encodable, IAsn1Choice {
 	private Asn1Encodable id;
 
@@ -35,21 +37,19 @@ public partial class RecipientIdentifier : Asn1Encodable, IAsn1Choice {
 		this.id = id;
 	}
 
-	/*
-	 * Return a RecipientIdentifier object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link RecipientIdentifier} object
-	 * <li> {@link IssuerAndSerialNumber} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1OctetString#getInstance(java.lang.Object) ASN1OctetString} input formats (OctetString, byte[]) with value of KeyIdentifier in DER form
-	 * <li> {@link org.bouncycastle.asn1.ASN1Primitive ASN1Primitive} for RecipientIdentifier constructor
-	 * </ul>
-	 *
-	 * @param o the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a RecipientIdentifier object from the given object.</summary>
+	/// <param name="o">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="RecipientIdentifier"/> object
+	/// </description></item><item><description> <see cref="IssuerAndSerialNumber"/> object
+	/// </description></item><item><description> <see cref="Asn1OctetString.GetInstance">ASN1OctetString</see> input formats (OctetString, byte[]) with value of KeyIdentifier in DER form
+	/// </description></item><item><description> <see cref="Asn1Object">ASN1Primitive</see> for RecipientIdentifier constructor
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static RecipientIdentifier GetInstance(object o) {
 		if (o == null || o is RecipientIdentifier) {
 			return (RecipientIdentifier)o;
@@ -81,9 +81,7 @@ public partial class RecipientIdentifier : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		return id.ToAsn1Object();
 	}

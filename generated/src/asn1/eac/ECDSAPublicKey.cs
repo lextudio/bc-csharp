@@ -14,20 +14,20 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * an Iso7816ECDSAPublicKeyStructure structure.
- * <pre>
- *  Certificate Holder Authorization ::= SEQUENCE {
- *      ASN1TaggedObject primeModulusP;        // OPTIONAL
- *      ASN1TaggedObject firstCoefA;            // OPTIONAL
- *      ASN1TaggedObject secondCoefB;        // OPTIONAL
- *      ASN1TaggedObject basePointG;            // OPTIONAL
- *      ASN1TaggedObject orderOfBasePointR;    // OPTIONAL
- *      ASN1TaggedObject publicPointY;        //REQUIRED
- *      ASN1TaggedObject    cofactorF;            // OPTIONAL
- *  }
- * </pre>
- */
+/// <summary>an Iso7816ECDSAPublicKeyStructure structure.</summary>
+/// <remarks>
+/// <code>
+///  Certificate Holder Authorization ::= SEQUENCE {
+///      ASN1TaggedObject primeModulusP;        // OPTIONAL
+///      ASN1TaggedObject firstCoefA;            // OPTIONAL
+///      ASN1TaggedObject secondCoefB;        // OPTIONAL
+///      ASN1TaggedObject basePointG;            // OPTIONAL
+///      ASN1TaggedObject orderOfBasePointR;    // OPTIONAL
+///      ASN1TaggedObject publicPointY;        //REQUIRED
+///      ASN1TaggedObject    cofactorF;            // OPTIONAL
+///  }
+/// </code>
+/// </remarks>
 public partial class ECDsaPublicKey : PublicKeyDataObject {
 	private DerObjectIdentifier usage;
 
@@ -69,14 +69,14 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 	private const int F = 0x40;
 
 	internal ECDsaPublicKey(Asn1Sequence seq) {
-		Enumeration<object> en = seq.GetObjects();
+		Enumeration<object> en = seq.Objects;
 		this.usage = DerObjectIdentifier.GetInstance(en.NextElement());
 		options = 0;
 		int lastTagNo = 0;
 		while (en.HasMoreElements()) {
 			object obj = en.NextElement();
 			if (obj is Asn1TaggedObject) {
-				Asn1TaggedObject to = Asn1TaggedObject.GetInstance(obj, IBerTags.CONTEXT_SPECIFIC);
+				Asn1TaggedObject to = Asn1TaggedObject.GetInstance(obj, IBerTags.ContextSpecific);
 				if (to.TagNo <= lastTagNo) {
 					throw new System.ArgumentException("tag [" + to.TagNo + "] repeated or out of order");
 				}
@@ -133,16 +133,20 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 		SetCofactorF(BigInteger.ValueOf(cofactor));
 	}
 
-	public override DerObjectIdentifier GetUsage() {
-		return usage;
+	public override DerObjectIdentifier Usage {
+		get {
+			return usage;
+		}
 	}
 
-	public virtual byte[] GetBasePointG() {
-		if ((options & G) != 0) {
-			return Arrays.Clone(basePointG);
-		}
-		else {
-			return null;
+	public virtual byte[] BasePointG {
+		get {
+			if ((options & G) != 0) {
+				return Arrays.Clone(basePointG);
+			}
+			else {
+				return null;
+			}
 		}
 	}
 
@@ -156,12 +160,14 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 		}
 	}
 
-	public virtual BigInteger GetCofactorF() {
-		if ((options & F) != 0) {
-			return cofactorF;
-		}
-		else {
-			return null;
+	public virtual BigInteger CofactorF {
+		get {
+			if ((options & F) != 0) {
+				return cofactorF;
+			}
+			else {
+				return null;
+			}
 		}
 	}
 
@@ -175,12 +181,14 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 		}
 	}
 
-	public virtual BigInteger GetFirstCoefA() {
-		if ((options & A) != 0) {
-			return firstCoefA;
-		}
-		else {
-			return null;
+	public virtual BigInteger FirstCoefA {
+		get {
+			if ((options & A) != 0) {
+				return firstCoefA;
+			}
+			else {
+				return null;
+			}
 		}
 	}
 
@@ -194,12 +202,14 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 		}
 	}
 
-	public virtual BigInteger GetOrderOfBasePointR() {
-		if ((options & R) != 0) {
-			return orderOfBasePointR;
-		}
-		else {
-			return null;
+	public virtual BigInteger OrderOfBasePointR {
+		get {
+			if ((options & R) != 0) {
+				return orderOfBasePointR;
+			}
+			else {
+				return null;
+			}
 		}
 	}
 
@@ -213,12 +223,14 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 		}
 	}
 
-	public virtual BigInteger GetPrimeModulusP() {
-		if ((options & P) != 0) {
-			return primeModulusP;
-		}
-		else {
-			return null;
+	public virtual BigInteger PrimeModulusP {
+		get {
+			if ((options & P) != 0) {
+				return primeModulusP;
+			}
+			else {
+				return null;
+			}
 		}
 	}
 
@@ -232,12 +244,14 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 		}
 	}
 
-	public virtual byte[] GetPublicPointY() {
-		if ((options & Y) != 0) {
-			return Arrays.Clone(publicPointY);
-		}
-		else {
-			return null;
+	public virtual byte[] PublicPointY {
+		get {
+			if ((options & Y) != 0) {
+				return Arrays.Clone(publicPointY);
+			}
+			else {
+				return null;
+			}
 		}
 	}
 
@@ -251,12 +265,14 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 		}
 	}
 
-	public virtual BigInteger GetSecondCoefB() {
-		if ((options & B) != 0) {
-			return secondCoefB;
-		}
-		else {
-			return null;
+	public virtual BigInteger SecondCoefB {
+		get {
+			if ((options & B) != 0) {
+				return secondCoefB;
+			}
+			else {
+				return null;
+			}
 		}
 	}
 
@@ -278,15 +294,15 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 		Asn1EncodableVector v = new Asn1EncodableVector(8);
 		v.Add(oid);
 		if (!publicPointOnly) {
-			v.Add(new UnsignedInteger(0x01, GetPrimeModulusP()));
-			v.Add(new UnsignedInteger(0x02, GetFirstCoefA()));
-			v.Add(new UnsignedInteger(0x03, GetSecondCoefB()));
-			v.Add(new DerTaggedObject(false, 0x04, new DerOctetString(GetBasePointG())));
-			v.Add(new UnsignedInteger(0x05, GetOrderOfBasePointR()));
+			v.Add(new UnsignedInteger(0x01, PrimeModulusP));
+			v.Add(new UnsignedInteger(0x02, FirstCoefA));
+			v.Add(new UnsignedInteger(0x03, SecondCoefB));
+			v.Add(new DerTaggedObject(false, 0x04, new DerOctetString(BasePointG)));
+			v.Add(new UnsignedInteger(0x05, OrderOfBasePointR));
 		}
-		v.Add(new DerTaggedObject(false, 0x06, new DerOctetString(GetPublicPointY())));
+		v.Add(new DerTaggedObject(false, 0x06, new DerOctetString(PublicPointY)));
 		if (!publicPointOnly) {
-			v.Add(new UnsignedInteger(0x07, GetCofactorF()));
+			v.Add(new UnsignedInteger(0x07, CofactorF));
 		}
 		return v;
 	}

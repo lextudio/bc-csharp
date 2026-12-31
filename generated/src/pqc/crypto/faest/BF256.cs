@@ -3,23 +3,23 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * GF(2^256) arithmetic for FAEST v2.0.
- * <p>
- * Reduction polynomial: x^256 + x^10 + x^5 + x^2 + 1 (modulus low-word 0x425).
- * Elements are stored as four 64-bit limbs little-endian.
- * <p>
- * faest-ref source of truth: {@code fields.c} (bf256_*).
- */
+/// <summary>GF(2^256) arithmetic for FAEST v2.0.</summary>
+/// <remarks>
+/// <para>
+/// Reduction polynomial: x^256 + x^10 + x^5 + x^2 + 1 (modulus low-word 0x425).
+/// Elements are stored as four 64-bit limbs little-endian.
+/// </para><para>
+/// faest-ref source of truth: <c>fields.c</c> (bf256_*).</para>
+/// </remarks>
 internal sealed partial class Bf256 {
-	/* Reduction-polynomial low word. faest-ref: fields.c:21. */
+	/// <summary>Reduction-polynomial low word. faest-ref: fields.c:21.</summary>
 	internal const long MODULUS = (1L << 10) | (1L << 5) | (1L << 2) | 1L;
 
 	internal const int LIMBS = 4;
 
 	internal const int BYTES = 32;
 
-	/* Precomputed alpha^1..alpha^7 for GF(2^8) embedded in GF(2^256). faest-ref: bf256_alpha. */
+	/// <summary>Precomputed alpha^1..alpha^7 for GF(2^8) embedded in GF(2^256). faest-ref: bf256_alpha.</summary>
 	internal static readonly long[][] ALPHA = new long[][] { new long[] { unchecked((long)0x969788420bdefee7UL), unchecked((long)0xbed68d38a0474e67UL), unchecked((long)0xdf229845f8f1e16aUL), 0x04c9a8cf20c95833L }, new long[] { unchecked((long)0xa95af52ad52289c1UL), 0x2ba5c48d2c42072fL, unchecked((long)0xd14a0d376c00b0eaUL), 0x064e4d699c5b4af1L }, new long[] { 0x55dab3833f809d1dL, 0x1771831e533b0f57L, unchecked((long)0xfb96573fad3fac10UL), 0x6195e3db7011f68dL }, new long[] { unchecked((long)0xde010519b01bcdd5UL), 0x752758911a30e3f6L, 0x2a0778b6489ea03fL, 0x56c24fd64f768838L }, new long[] { unchecked((long)0x98c2f529e98a30b6UL), 0x1bc4dbd440f18482L, 0x2fbe09947d49a981L, 0x22270b6d71574ffcL }, new long[] { unchecked((long)0x9e75afb9de44670bUL), unchecked((long)0xaced66c666f1afbcUL), unchecked((long)0xf001253ff2991f7eUL), unchecked((long)0xc03d372fd1fa29f3UL) }, new long[] { unchecked((long)0xba43b698b332e88bUL), 0x5237c4d625b86f0dL, 0x2f652b2af4e81545L, 0x133eea09d26b7bb8L } };
 
 	private Bf256() {
@@ -208,8 +208,10 @@ internal sealed partial class Bf256 {
 		acc[accOff + 3] ^= x[xOff + 3];
 	}
 
-	/* {@code dst := a * x} — multiplication by the field generator. faest-ref:
-	 *  {@code bf256_dbl}, fields.c:653. */
+	/// <summary>
+	/// <c>dst := a * x</c> — multiplication by the field generator. faest-ref:
+	///  <c>bf256_dbl</c>, fields.c:653.
+	/// </summary>
 	internal static void Dbl(long[] dst, int dOff, long[] a, int aOff) {
 		long a0 = a[aOff];
 		long a1 = a[aOff + 1];
@@ -222,7 +224,7 @@ internal sealed partial class Bf256 {
 		dst[dOff + 3] = (a3 << 1) | (a2 >>> 63);
 	}
 
-	/* {@code sumPoly(xs)} per faest-ref {@code bf256_sum_poly}. */
+	/// <summary><c>sumPoly(xs)</c> per faest-ref <c>bf256_sum_poly</c>.</summary>
 	internal static void SumPoly(long[] dst, int dOff, long[] xs, int xsOff) {
 		long[] ret = new long[LIMBS];
 		JavaSystem.Arraycopy(xs, xsOff + (256 - 1) * LIMBS, ret, 0, LIMBS);
@@ -240,10 +242,10 @@ internal sealed partial class Bf256 {
 		dst[dOff + 3] = ret[3];
 	}
 
-	/*
-	 * {@code dst := a * b} in GF(2^256). Bit-serial shift-and-reduce. faest-ref:
-	 * {@code bf256_mul}, fields.c:609.
-	 */
+	/// <summary>
+	/// <c>dst := a * b</c> in GF(2^256). Bit-serial shift-and-reduce. faest-ref:
+	/// <c>bf256_mul</c>, fields.c:609.
+	/// </summary>
 	internal static void Mul(long[] dst, int dOff, long[] a, int aOff, long[] b, int bOff) {
 		long a0 = a[aOff];
 		long a1 = a[aOff + 1];
@@ -289,10 +291,10 @@ internal sealed partial class Bf256 {
 		dst[dOff + 3] = r3;
 	}
 
-	/*
-	 * {@code dst := a * b} for {@code b} in GF(2^64). 64-iteration variant of
-	 * {@link #mul}. faest-ref: {@code bf256_mul_64}, fields.c:628.
-	 */
+	/// <summary>
+	/// <c>dst := a * b</c> for <c>b</c> in GF(2^64). 64-iteration variant of
+	/// <c>mul</c>. faest-ref: <c>bf256_mul_64</c>, fields.c:628.
+	/// </summary>
 	internal static void Mul64(long[] dst, int dOff, long[] a, int aOff, long b) {
 		long a0 = a[aOff];
 		long a1 = a[aOff + 1];

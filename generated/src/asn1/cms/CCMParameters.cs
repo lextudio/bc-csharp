@@ -11,15 +11,14 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5084">RFC 5084</a>: CCMParameters object.
- * <p>
- * <pre>
-CCMParameters ::= SEQUENCE {
-aes-nonce        OCTET STRING, -- recommended size is 12 octets
-aes-ICVlen       AES-CCM-ICVlen DEFAULT 12 }
- * </pre>
- */
+/// <summary><see href="https://tools.ietf.org/html/rfc5084">RFC 5084</see>: CCMParameters object.</summary>
+/// <remarks>
+/// <code>
+///  CCMParameters ::= SEQUENCE {
+///    aes-nonce        OCTET STRING, -- recommended size is 12 octets
+///    aes-ICVlen       AES-CCM-ICVlen DEFAULT 12 }
+/// </code>
+/// </remarks>
 public partial class CcmParameters : Asn1Encodable {
 	private const int DEFAULT_ICVLEN = 12;
 
@@ -27,19 +26,17 @@ public partial class CcmParameters : Asn1Encodable {
 
 	private int icvLen;
 
-	/*
-	 * Return an CCMParameters object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link org.bouncycastle.asn1.cms.CCMParameters} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(Object) ASN1Sequence} input formats with CCMParameters structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an CCMParameters object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="CcmParameters"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with CCMParameters structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static CcmParameters GetInstance(object obj) {
 		if (obj is CcmParameters) {
 			return (CcmParameters)obj;
@@ -65,8 +62,10 @@ public partial class CcmParameters : Asn1Encodable {
 		this.icvLen = ValidateICVLen(icvLen);
 	}
 
-	public virtual byte[] GetNonce() {
-		return Arrays.Clone(nonce);
+	public virtual byte[] Nonce {
+		get {
+			return Arrays.Clone(nonce);
+		}
 	}
 
 	public virtual int IcvLen {

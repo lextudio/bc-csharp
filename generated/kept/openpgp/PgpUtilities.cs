@@ -25,7 +25,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
 {
     partial class PgpUtilities
     {
-        private static readonly S2k LegacyS2k = new S2k(HashAlgorithmTag.MD5);
+        private static readonly S2k LegacyS2k = new S2k(HashAlgorithmTag.Md5);
 
         private static readonly Dictionary<string, HashAlgorithmTag> NameToHashID = CreateNameToHashID();
         private static readonly Dictionary<DerObjectIdentifier, string> OidToName = CreateOidToName();
@@ -40,21 +40,21 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
             d.Add("sha512", HashAlgorithmTag.Sha512);
             d.Add("ripemd160", HashAlgorithmTag.RipeMD160);
             d.Add("rmd160", HashAlgorithmTag.RipeMD160);
-            d.Add("md2", HashAlgorithmTag.MD2);
+            d.Add("md2", HashAlgorithmTag.Md2);
             d.Add("tiger", HashAlgorithmTag.Tiger192);
             d.Add("haval", HashAlgorithmTag.Haval5pass160);
-            d.Add("md5", HashAlgorithmTag.MD5);
+            d.Add("md5", HashAlgorithmTag.Md5);
             return d;
         }
 
         private static Dictionary<DerObjectIdentifier, string> CreateOidToName()
         {
             var d = new Dictionary<DerObjectIdentifier, string>();
-            d.Add(EdECObjectIdentifiers.id_X25519, "Curve25519");
-            d.Add(EdECObjectIdentifiers.id_Ed25519, "Ed25519");
-            d.Add(SecObjectIdentifiers.SecP256r1, "NIST P-256");
-            d.Add(SecObjectIdentifiers.SecP384r1, "NIST P-384");
-            d.Add(SecObjectIdentifiers.SecP521r1, "NIST P-521");
+            d.Add(IEdECObjectIdentifiers.id_X25519, "Curve25519");
+            d.Add(IEdECObjectIdentifiers.id_Ed25519, "Ed25519");
+            d.Add(ISecObjectIdentifiers.SecP256r1, "NIST P-256");
+            d.Add(ISecObjectIdentifiers.SecP384r1, "NIST P-384");
+            d.Add(ISecObjectIdentifiers.SecP521r1, "NIST P-521");
             return d;
         }
 
@@ -97,9 +97,9 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
             {
             case HashAlgorithmTag.Sha1:
                 return "SHA1";
-            case HashAlgorithmTag.MD2:
+            case HashAlgorithmTag.Md2:
                 return "MD2";
-            case HashAlgorithmTag.MD5:
+            case HashAlgorithmTag.Md5:
                 return "MD5";
             case HashAlgorithmTag.RipeMD160:
                 return "RIPEMD160";
@@ -172,7 +172,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
             case PublicKeyAlgorithmTag.Dsa:
                 encAlg = "DSA";
                 break;
-            case PublicKeyAlgorithmTag.ECDH:
+            case PublicKeyAlgorithmTag.Ecdh:
                 encAlg = "ECDH";
                 break;
             case PublicKeyAlgorithmTag.ECDsa:
@@ -358,7 +358,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
 
                 // In 'trusted' mode since we applied our own checks.
                 var argon2Parameters = new Argon2Parameters.Builder(Argon2Parameters.Argon2id)
-                    .WithSalt(argon2Config.GetSalt())
+                    .WithSalt(argon2Config.Salt)
                     .WithIterations(argon2Config.Passes)
                     .WithParallelism(argon2Config.Parallelism)
                     .WithMemoryPowOfTwo(argon2Config.MemorySizeExponent)
@@ -401,14 +401,14 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
                 }
                 case S2k.Salted:
                 {
-                    byte[] iv = s2k.GetIV();
+                    byte[] iv = s2k.IV;
                     digest.BlockUpdate(iv, 0, iv.Length);
                     digest.BlockUpdate(pBytes, 0, pBytes.Length);
                     break;
                 }
                 case S2k.SaltedAndIterated:
                 {
-                    byte[] iv = s2k.GetIV();
+                    byte[] iv = s2k.IV;
                     digest.BlockUpdate(iv, 0, iv.Length);
                     digest.BlockUpdate(pBytes, 0, pBytes.Length);
 

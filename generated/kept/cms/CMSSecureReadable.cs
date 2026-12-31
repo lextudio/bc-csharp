@@ -10,6 +10,6 @@ namespace Org.BouncyCastle.Cms
         Asn1Set AuthAttrSet { get; set; }
         DerObjectIdentifier ContentType { get; }
         object CryptoObject { get; }
-        CmsReadable GetReadable(KeyParameter key);
+        ICmsReadable GetReadable(KeyParameter key);
     }
 }

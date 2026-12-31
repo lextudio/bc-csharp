@@ -2,16 +2,14 @@ namespace Org.BouncyCastle.Bcpg;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Basic type for a user attribute packet.
- */
+/// <summary>Basic type for a user attribute packet.</summary>
 public partial class UserAttributePacket : ContainedPacket {
 	private UserAttributeSubpacket[] subpackets;
 
 	public UserAttributePacket(BcpgInputStream @in) : this(@in, false) {
 	}
 
-	public UserAttributePacket(BcpgInputStream @in, bool newPacketFormat) : base(IPacketTags.USER_ATTRIBUTE, newPacketFormat) {
+	public UserAttributePacket(BcpgInputStream @in, bool newPacketFormat) : base(IPacketTags.UserAttribute, newPacketFormat) {
 		UserAttributeSubpacketInputStream sIn = new UserAttributeSubpacketInputStream(@in);
 		UserAttributeSubpacket sub;
 		Vector<object> v = new Vector<object>();
@@ -24,12 +22,14 @@ public partial class UserAttributePacket : ContainedPacket {
 		}
 	}
 
-	public UserAttributePacket(UserAttributeSubpacket[] subpackets) : base(IPacketTags.USER_ATTRIBUTE) {
+	public UserAttributePacket(UserAttributeSubpacket[] subpackets) : base(IPacketTags.UserAttribute) {
 		this.subpackets = subpackets;
 	}
 
-	public virtual UserAttributeSubpacket[] GetSubpackets() {
-		return subpackets;
+	public virtual UserAttributeSubpacket[] Subpackets {
+		get {
+			return subpackets;
+		}
 	}
 
 	public override void Encode(BcpgOutputStream @out) {
@@ -37,6 +37,6 @@ public partial class UserAttributePacket : ContainedPacket {
 		for (int i = 0; i != subpackets.Length; i++) {
 			subpackets[i].Encode(bOut);
 		}
-		@out.WritePacket(HasNewPacketFormat, IPacketTags.USER_ATTRIBUTE, bOut.ToByteArray());
+		@out.WritePacket(HasNewPacketFormat, IPacketTags.UserAttribute, bOut.ToByteArray());
 	}
 }

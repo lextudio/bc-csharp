@@ -12,46 +12,48 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The SM9 public-key encryption ciphertext structure of GM/T 0080-2020 (the
- * C1/C2/C3 values are defined by the encryption algorithm in GM/T 0044.4).
- * <pre>
- * SM9Cipher ::= SEQUENCE {
- *     enType  INTEGER,       -- data-encapsulation type (see below)
- *     C1      BIT STRING,    -- the point C1 = [r]Q_B of G1, uncompressed (0x04||x||y)
- *     C3      OCTET STRING,  -- the MAC value C3 (32 bytes)
- *     C2      OCTET STRING   -- the encapsulated message C2
- * }
- * </pre>
- * The field order and types (enType INTEGER, C1 BIT STRING, C3/C2 OCTET STRING)
- * have been cross-checked against the GmSSL and gmsm (emmansun) reference
- * implementations of GM/T 0080-2020. The GM/T 0080-2020 data-encapsulation type
- * values are 0 = KDF stream cipher (XOR), 1 = SM4-ECB, 2 = SM4-CBC, 4 = SM4-OFB,
- * 8 = SM4-CFB, and this type represents every one of them, so that a conformant ciphertext
- * of any mode can be parsed and inspected. Which modes are <i>implemented</i> is a separate
- * question, answered one layer up: {@code Cipher.SM9} decrypts in the stream
- * ({@link #EN_TYPE_STREAM}) and SM4-ECB ({@link #EN_TYPE_SM4}) modes and refuses a ciphertext
- * whose enType is not the one it was configured for. The value is never taken as the mode to
- * decrypt in.
- * <p>
- * C1 and C3 have a fixed size, 65 and 32 bytes, and both constructors hold them to it; C2 is
- * as long as the encapsulated message makes it.
- */
+/// <summary>
+/// The SM9 public-key encryption ciphertext structure of GM/T 0080-2020 (the
+/// C1/C2/C3 values are defined by the encryption algorithm in GM/T 0044.4).
+/// </summary>
+/// <remarks>
+/// <code>
+/// SM9Cipher ::= SEQUENCE {
+///     enType  INTEGER,       -- data-encapsulation type (see below)
+///     C1      BIT STRING,    -- the point C1 = [r]Q_B of G1, uncompressed (0x04||x||y)
+///     C3      OCTET STRING,  -- the MAC value C3 (32 bytes)
+///     C2      OCTET STRING   -- the encapsulated message C2
+/// }
+/// </code>
+/// The field order and types (enType INTEGER, C1 BIT STRING, C3/C2 OCTET STRING)
+/// have been cross-checked against the GmSSL and gmsm (emmansun) reference
+/// implementations of GM/T 0080-2020. The GM/T 0080-2020 data-encapsulation type
+/// values are 0 = KDF stream cipher (XOR), 1 = SM4-ECB, 2 = SM4-CBC, 4 = SM4-OFB,
+/// 8 = SM4-CFB, and this type represents every one of them, so that a conformant ciphertext
+/// of any mode can be parsed and inspected. Which modes are implemented is a separate
+/// question, answered one layer up: <c>Cipher.SM9</c> decrypts in the stream
+/// (<see cref="Sm9Cipher.EnTypeStream"/>) and SM4-ECB (<see cref="Sm9Cipher.EnTypeSm4"/>) modes and refuses a ciphertext
+/// whose enType is not the one it was configured for. The value is never taken as the mode to
+/// decrypt in.
+/// <para>
+/// C1 and C3 have a fixed size, 65 and 32 bytes, and both constructors hold them to it; C2 is
+/// as long as the encapsulated message makes it.</para>
+/// </remarks>
 public partial class Sm9Cipher : Asn1Encodable {
-	/* GM/T 0080-2020 data-encapsulation type 0: the KDF-based stream cipher (XOR). */
-	public const int EN_TYPE_STREAM = 0;
+	/// <summary>GM/T 0080-2020 data-encapsulation type 0: the KDF-based stream cipher (XOR).</summary>
+	public const int EnTypeStream = 0;
 
-	/* GM/T 0080-2020 data-encapsulation type 1: SM4 in ECB mode. */
-	public const int EN_TYPE_SM4 = 1;
+	/// <summary>GM/T 0080-2020 data-encapsulation type 1: SM4 in ECB mode.</summary>
+	public const int EnTypeSm4 = 1;
 
-	/* GM/T 0080-2020 data-encapsulation type 2: SM4 in CBC mode (not implemented by Cipher.SM9). */
-	public const int EN_TYPE_SM4_CBC = 2;
+	/// <summary>GM/T 0080-2020 data-encapsulation type 2: SM4 in CBC mode (not implemented by Cipher.SM9).</summary>
+	public const int EnTypeSm4Cbc = 2;
 
-	/* GM/T 0080-2020 data-encapsulation type 4: SM4 in OFB mode (not implemented by Cipher.SM9). */
-	public const int EN_TYPE_SM4_OFB = 4;
+	/// <summary>GM/T 0080-2020 data-encapsulation type 4: SM4 in OFB mode (not implemented by Cipher.SM9).</summary>
+	public const int EnTypeSm4Ofb = 4;
 
-	/* GM/T 0080-2020 data-encapsulation type 8: SM4 in CFB mode (not implemented by Cipher.SM9). */
-	public const int EN_TYPE_SM4_CFB = 8;
+	/// <summary>GM/T 0080-2020 data-encapsulation type 8: SM4 in CFB mode (not implemented by Cipher.SM9).</summary>
+	public const int EnTypeSm4Cfb = 8;
 
 	private readonly int enType;
 
@@ -86,7 +88,7 @@ public partial class Sm9Cipher : Asn1Encodable {
 		// enType is read via hasValue rather than intValueExact so a crafted out-of-range
 		// INTEGER yields a uniform IllegalArgumentException, not an ArithmeticException.
 		DerInteger type = DerInteger.GetInstance(seq.GetObjectAt(0));
-		int[] known = new int[] { EN_TYPE_STREAM, EN_TYPE_SM4, EN_TYPE_SM4_CBC, EN_TYPE_SM4_OFB, EN_TYPE_SM4_CFB };
+		int[] known = new int[] { EnTypeStream, EnTypeSm4, EnTypeSm4Cbc, EnTypeSm4Ofb, EnTypeSm4Cfb };
 		int found = -1;
 		for (int i = 0; i != known.Length; i++) {
 			if (type.HasValue(known[i])) {
@@ -104,15 +106,15 @@ public partial class Sm9Cipher : Asn1Encodable {
 	}
 
 	private static bool IsEnType(int enType) {
-		return enType == EN_TYPE_STREAM || enType == EN_TYPE_SM4 || enType == EN_TYPE_SM4_CBC || enType == EN_TYPE_SM4_OFB || enType == EN_TYPE_SM4_CFB;
+		return enType == EnTypeStream || enType == EnTypeSm4 || enType == EnTypeSm4Cbc || enType == EnTypeSm4Ofb || enType == EnTypeSm4Cfb;
 	}
 
-	/*
-	 * The engine reads C1 || C3 || C2 at fixed offsets, so with the sizes unchecked a C3 a byte
-	 * short with C2 carrying its last byte - or a byte long carrying C2's first - decoded to
-	 * different fields that concatenate to the identical input, and a C1 of any other length
-	 * was taken as the point.
-	 */
+	/// <summary>
+	/// The engine reads C1 || C3 || C2 at fixed offsets, so with the sizes unchecked a C3 a byte
+	/// short with C2 carrying its last byte - or a byte long carrying C2's first - decoded to
+	/// different fields that concatenate to the identical input, and a C1 of any other length
+	/// was taken as the point.
+	/// </summary>
 	private static void CheckLengths(byte[] c1, byte[] c3) {
 		if (c1.Length != 65) {
 			throw new System.ArgumentException("SM9 ciphertext C1 must be 65 bytes");
@@ -126,7 +128,7 @@ public partial class Sm9Cipher : Asn1Encodable {
 		if (bitString.PadBits != 0) {
 			throw new System.ArgumentException("SM9 ciphertext C1 must be an octet-aligned BIT STRING");
 		}
-		return bitString.GetOctets();
+		return bitString.Octets;
 	}
 
 	public static Sm9Cipher GetInstance(object o) {
@@ -139,20 +141,28 @@ public partial class Sm9Cipher : Asn1Encodable {
 		return null;
 	}
 
-	public virtual int GetEnType() {
-		return enType;
+	public virtual int EnType {
+		get {
+			return enType;
+		}
 	}
 
-	public virtual byte[] GetC1() {
-		return Arrays.Clone(c1);
+	public virtual byte[] C1 {
+		get {
+			return Arrays.Clone(c1);
+		}
 	}
 
-	public virtual byte[] GetC3() {
-		return Arrays.Clone(c3);
+	public virtual byte[] C3 {
+		get {
+			return Arrays.Clone(c3);
+		}
 	}
 
-	public virtual byte[] GetC2() {
-		return Arrays.Clone(c2);
+	public virtual byte[] C2 {
+		get {
+			return Arrays.Clone(c2);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

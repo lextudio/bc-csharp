@@ -12,9 +12,7 @@ using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm
 using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 
-/*
- * Operator supporting the generation of RSASSA-PSS signatures using the BC light-weight API.
- */
+/// <summary>Operator supporting the generation of RSASSA-PSS signatures using the BC light-weight API.</summary>
 public partial class BcTlsRsaPssSigner : BcTlsSigner {
 	private readonly int signatureScheme;
 

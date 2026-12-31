@@ -2,20 +2,15 @@ namespace Org.BouncyCastle.Utilities.IO.Pem;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Class representing a PEM header (name, value) pair.
- */
+/// <summary>Class representing a PEM header (name, value) pair.</summary>
 public partial class PemHeader {
 	private string name;
 
 	private string value;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param name name of the header property.
-	 * @param value value of the header property.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="name">name of the header property.</param>
+	/// <param name="value">value of the header property.</param>
 	public PemHeader(string name, string value) {
 		this.name = name;
 		this.value = value;

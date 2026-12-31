@@ -2,35 +2,36 @@ namespace Org.BouncyCastle.Crypto.Bls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * An unreduced element of Fp^2: both components are wide values of
- * {@link Fp#WIDE}, integers, possibly negative, standing for their
- * Montgomery reductions. Products of {@link Fp2Element}s are formed here in
- * full, summed, and reduced once by {@link #reduce()}: "lazy reduction". In
- * the Fp^6 / Fp^12 tower each output coefficient is a sum of several Fp^2
- * products, so this halves the number of reductions there.
- * <p>
- * Bounds: a product of two elements has components in {@code (-2p^2, 2p^2)};
- * the tower formulas add at most a handful of such terms, staying far inside
- * the {@code |x| < 2^768} (about 97 p^2) that {@link Fp#reduceWide} accepts.
- * It checks that bound rather than assume it.
- */
+/// <summary>
+/// An unreduced element of Fp^2: both components are wide values of
+/// <c>Fp.WIDE</c>, integers, possibly negative, standing for their
+/// Montgomery reductions. Products of <see cref="Fp2Element"/>s are formed here in
+/// full, summed, and reduced once by <c>reduce()</c>: "lazy reduction". In
+/// the Fp^6 / Fp^12 tower each output coefficient is a sum of several Fp^2
+/// products, so this halves the number of reductions there.
+/// </summary>
+/// <remarks>
+/// Bounds: a product of two elements has components in <c>(-2p^2, 2p^2)</c>;
+/// the tower formulas add at most a handful of such terms, staying far inside
+/// the <c>|x| &lt; 2^768</c> (about 97 p^2) that <c>Fp.reduceWide</c> accepts.
+/// It checks that bound rather than assume it.
+/// </remarks>
 internal sealed partial class Fp2Wide {
 	private const int S = Fp.SIZE;
 
 	private const int W = Fp.WIDE;
 
-	/* c0 at 0, c1 at {@link Fp#WIDE}. */
+	/// <summary>c0 at 0, c1 at <c>Fp.WIDE</c>.</summary>
 	private readonly int[] w;
 
 	private Fp2Wide(int[] w) {
 		this.w = w;
 	}
 
-	/*
-	 * {@code a * b}, unreduced, by Karatsuba: three products,
-	 * {@code a0 b0 - a1 b1} and {@code (a0 + a1)(b0 + b1) - a0 b0 - a1 b1}.
-	 */
+	/// <summary>
+	/// <c>a * b</c>, unreduced, by Karatsuba: three products,
+	/// <c>a0 b0 - a1 b1</c> and <c>(a0 + a1)(b0 + b1) - a0 b0 - a1 b1</c>.
+	/// </summary>
 	internal static Fp2Wide Mul(Fp2Element a, Fp2Element b) {
 		int[] x = a.v;
 		int[] y = b.v;
@@ -47,7 +48,7 @@ internal sealed partial class Fp2Wide {
 		return new Fp2Wide(z);
 	}
 
-	/* {@code a^2 = (a0 + a1)(a0 - a1) + 2 a0 a1 * I}, unreduced: two products. */
+	/// <summary><c>a^2 = (a0 + a1)(a0 - a1) + 2 a0 a1 * I</c>, unreduced: two products.</summary>
 	internal static Fp2Wide Square(Fp2Element a) {
 		int[] x = a.v;
 		int[] s = new int[2 * S];
@@ -74,7 +75,7 @@ internal sealed partial class Fp2Wide {
 		return new Fp2Wide(z);
 	}
 
-	/* Multiply by the Fp^6 non-residue {@code 1 + I}: {@code (c0 - c1) + (c0 + c1) * I}. */
+	/// <summary>Multiply by the Fp^6 non-residue <c>1 + I</c>: <c>(c0 - c1) + (c0 + c1) * I</c>.</summary>
 	internal Fp2Wide MulByNonResidue() {
 		int[] z = new int[2 * W];
 		Fp.SubWide(w, 0, w, W, z, 0);
@@ -82,7 +83,7 @@ internal sealed partial class Fp2Wide {
 		return new Fp2Wide(z);
 	}
 
-	/* The reduced element: one reduction per component. */
+	/// <summary>The reduced element: one reduction per component.</summary>
 	internal Fp2Element Reduce() {
 		int[] z = new int[2 * S];
 		Fp.ReduceWide(w, 0, z, 0);

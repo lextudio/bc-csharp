@@ -6,26 +6,28 @@ using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCip
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Implementation of the NTRU+ asymmetric key pair generator following the NTRU+ KEM specifications.
- * <p>
- * This generator produces {@link NTRUPlusPublicKeyParameters} and {@link NTRUPlusPrivateKeyParameters}
- * based on the chosen NTRU+ algorithm parameters. The implementation follows the specification
- * defined in the official NTRU+ documentation and reference implementation.
- * </p>
- * <p>
- * NTRU+ is a key encapsulation mechanism (KEM) and public key encryption (PKE) scheme based on
- * structured lattices. It was selected as a final algorithm in the Korean Post-Quantum Cryptography
- * Competition (KpqC).
- * </p>
- *
- * <p>References:</p>
- * <ul>
- *   <li><a href="https://sites.google.com/view/ntruplus/home">NTRU+ Official Website</a></li>
- *   <li><a href="https://github.com/ntruplus/ntruplus">NTRU+ Reference Implementation (C)</a></li>
- *   <li><a href="https://drive.google.com/file/d/1jEECOq-pD1mdgu-9MPFkucCaeK11C4Bz/view?usp=sharing">NTRU+ Submission Document (KpqC Round 2)</a></li>
- * </ul>
- */
+/// <summary>
+/// Implementation of the NTRU+ asymmetric key pair generator following the NTRU+ KEM specifications.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This generator produces <see cref="NtruPlusPublicKeyParameters"/> and <see cref="NtruPlusPrivateKeyParameters"/>
+/// based on the chosen NTRU+ algorithm parameters. The implementation follows the specification
+/// defined in the official NTRU+ documentation and reference implementation.
+/// </para>
+/// <para>
+/// NTRU+ is a key encapsulation mechanism (KEM) and public key encryption (PKE) scheme based on
+/// structured lattices. It was selected as a final algorithm in the Korean Post-Quantum Cryptography
+/// Competition (KpqC).
+/// </para>
+///
+/// <para>References:</para>
+/// <list type="bullet">
+///   <item><description><see href="https://sites.google.com/view/ntruplus/home">NTRU+ Official Website</see></description></item>
+///   <item><description><see href="https://github.com/ntruplus/ntruplus">NTRU+ Reference Implementation (C)</see></description></item>
+///   <item><description><see href="https://drive.google.com/file/d/1jEECOq-pD1mdgu-9MPFkucCaeK11C4Bz/view?usp=sharing">NTRU+ Submission Document (KpqC Round 2)</see></description></item>
+/// </list>
+/// </remarks>
 public partial class NtruPlusKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private NtruPlusParameters @params;
 
@@ -37,12 +39,12 @@ public partial class NtruPlusKeyPairGenerator : IAsymmetricCipherKeyPairGenerato
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
-		byte[] pk = new byte[@params.GetPublicKeyBytes()];
-		byte[] sk = new byte[@params.GetSecretKeyBytes()];
+		byte[] pk = new byte[@params.PublicKeyBytes];
+		byte[] sk = new byte[@params.SecretKeyBytes];
 		NtruPlusEngine engine = new NtruPlusEngine(@params);
 		byte[] coins = new byte[NtruPlusEngine.SSBytes];
 		// NTRUPLUS_SYMBYTES
-		int n = @params.GetN();
+		int n = @params.N;
 		// Create polynomial objects
 		short[] f = new short[n];
 		short[] finv = new short[n];

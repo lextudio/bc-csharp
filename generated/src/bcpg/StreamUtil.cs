@@ -6,12 +6,9 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 internal partial class StreamUtilities {
 	private static readonly long MAX_MEMORY = Runtime.GetRuntime().MaxMemory();
 
-	/*
-	 * Find out possible longest length, capped by available memory.
-	 *
-	 * @param in input stream of interest
-	 * @return length calculation or MAX_VALUE.
-	 */
+	/// <summary>Find out possible longest length, capped by available memory.</summary>
+	/// <param name="in">input stream of interest</param>
+	/// <returns>length calculation or MAX_VALUE.</returns>
 	internal static int FindLimit(System.IO.Stream @in) {
 		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 		// TODO: this can obviously be improved.
@@ -122,12 +119,12 @@ internal partial class StreamUtilities {
 
 	internal static int flag_partial = 2;
 
-	/*
-	 * Note: flags is an array of three boolean values:
-	 * flags[0] indicates l is negative, flag for eof
-	 * flags[1] indicates (is)longLength = true
-	 * flags[2] indicate partial = true
-	 */
+	/// <summary>
+	/// Note: flags is an array of three boolean values:
+	/// flags[0] indicates l is negative, flag for eof
+	/// flags[1] indicates (is)longLength = true
+	/// flags[2] indicate partial = true
+	/// </summary>
 	internal static int ReadBodyLen(InputStream @in, bool[] flags) {
 		Arrays.Fill(flags, false);
 		int l = @in.Read();

@@ -12,16 +12,16 @@ using DHKeyGenerationParameters = Org.BouncyCastle.Crypto.Parameters.DHKeyGenera
 using DHParameters = Org.BouncyCastle.Crypto.Parameters.DHParameters;
 using DHPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.DHPrivateKeyParameters;
 using DHPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.DHPublicKeyParameters;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
 using TlsDHConfig = Org.BouncyCastle.Tls.Crypto.TlsDHConfig;
-using TlsDHDomain = Org.BouncyCastle.Tls.Crypto.TlsDHDomain;
+using ITlsDHDomain = Org.BouncyCastle.Tls.Crypto.ITlsDHDomain;
 using TlsDHUtilities = Org.BouncyCastle.Tls.TlsDHUtilities;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 
-/*
- * BC light-weight support class for Diffie-Hellman key pair generation and key agreement over a specified Diffie-Hellman configuration.
- */
-public partial class BcTlsDHDomain : TlsDHDomain {
+/// <summary>
+/// BC light-weight support class for Diffie-Hellman key pair generation and key agreement over a specified Diffie-Hellman configuration.
+/// </summary>
+public partial class BcTlsDHDomain : ITlsDHDomain {
 	private static byte[] EncodeValue(DHParameters dh, bool padded, BigInteger x) {
 		return padded ? BigIntegers.AsUnsignedByteArray(GetValueLength(dh), x) : BigIntegers.AsUnsignedByteArray(x);
 	}
@@ -62,7 +62,7 @@ public partial class BcTlsDHDomain : TlsDHDomain {
 		return CalculateDHAgreement(m_crypto, privateKey, publicKey, isPadded);
 	}
 
-	public virtual TlsAgreement CreateDH() {
+	public virtual ITlsAgreement CreateDH() {
 		return new BcTlsDH(this);
 	}
 

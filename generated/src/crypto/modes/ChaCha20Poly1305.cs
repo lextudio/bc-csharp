@@ -78,12 +78,12 @@ public partial class ChaCha20Poly1305 : IAeadCipher {
 	public ChaCha20Poly1305(IMac poly1305) : this(poly1305, new ChaCha7539Engine(), 12) {
 	}
 
-	/*
-	 * Subclass-only constructor allowing the underlying ChaCha20 engine and
-	 * nonce size to be supplied (used by XChaCha20-Poly1305, which swaps in
-	 * an XChaCha20Engine and a 24-byte nonce while reusing the rest of the
-	 * AEAD construction unchanged).
-	 */
+	/// <summary>
+	/// Subclass-only constructor allowing the underlying ChaCha20 engine and
+	/// nonce size to be supplied (used by XChaCha20-Poly1305, which swaps in
+	/// an XChaCha20Engine and a 24-byte nonce while reusing the rest of the
+	/// AEAD construction unchanged).
+	/// </summary>
 	protected ChaCha20Poly1305(IMac poly1305, ChaCha7539Engine chacha20, int nonceSize) {
 		if (null == poly1305) {
 			throw new System.ArgumentNullException(null, "'poly1305' cannot be null");
@@ -114,9 +114,9 @@ public partial class ChaCha20Poly1305 : IAeadCipher {
 				throw new System.ArgumentException("Invalid value for MAC size: " + macSizeInBits);
 			}
 			keyParameter = aeadParameters.Key;
-			initNonce = aeadParameters.GetNonce();
+			initNonce = aeadParameters.Nonce;
 			chacha20Params = new ParametersWithIV(keyParameter, initNonce);
-			this.initialAAD = aeadParameters.GetAssociatedText();
+			this.initialAAD = aeadParameters.AssociatedText;
 		}
 		else if (@params is ParametersWithIV) {
 			ParametersWithIV withIV = (ParametersWithIV)@params;
@@ -127,7 +127,7 @@ public partial class ChaCha20Poly1305 : IAeadCipher {
 				}
 				keyParameter = (KeyParameter)innerParameters;
 			}
-			initNonce = withIV.GetIV();
+			initNonce = withIV.IV;
 			chacha20Params = withIV;
 			this.initialAAD = null;
 		}
@@ -151,7 +151,7 @@ public partial class ChaCha20Poly1305 : IAeadCipher {
 		}
 		// Check for encryption with reused nonce
 		if (ChaCha20Poly1305.State.UNINITIALIZED != state && forEncryption && Arrays.AreEqual(nonce, initNonce)) {
-			if (null == keyParameter || Arrays.AreEqual(key, keyParameter.GetKey())) {
+			if (null == keyParameter || Arrays.AreEqual(key, keyParameter.Key)) {
 				throw new System.ArgumentException("cannot reuse nonce for " + AlgorithmName + " encryption");
 			}
 		}
@@ -435,8 +435,10 @@ public partial class ChaCha20Poly1305 : IAeadCipher {
 		return resultLen;
 	}
 
-	public virtual byte[] GetMac() {
-		return Arrays.Clone(mac);
+	public virtual byte[] Mac {
+		get {
+			return Arrays.Clone(mac);
+		}
 	}
 
 	public virtual void Reset() {
@@ -496,13 +498,13 @@ public partial class ChaCha20Poly1305 : IAeadCipher {
 		this.state = nextState;
 	}
 
-	/*
-	 * Return the length, a multiple of BUF_SIZE and at most maxLen, of a run of whole blocks that may go to the
-	 * cipher and to Poly1305 in one call each. When decrypting, blocks that start in the buffer are first completed
-	 * from the input one at a time, after which the input is block-aligned and every block followed by at least
-	 * MAC_SIZE more bytes can go as one run. The last block before DATA_LIMIT is left to the one-block path, and
-	 * maxLen is capped by the caller at the room left in the output, so what happens at either limit is unchanged.
-	 */
+	/// <summary>
+	/// Return the length, a multiple of BUF_SIZE and at most maxLen, of a run of whole blocks that may go to the
+	/// cipher and to Poly1305 in one call each. When decrypting, blocks that start in the buffer are first completed
+	/// from the input one at a time, after which the input is block-aligned and every block followed by at least
+	/// MAC_SIZE more bytes can go as one run. The last block before DATA_LIMIT is left to the one-block path, and
+	/// maxLen is capped by the caller at the room left in the output, so what happens at either limit is unchanged.
+	/// </summary>
 	private int WholeBlockRun(int maxLen) {
 		long headroom = DATA_LIMIT - BUF_SIZE - dataCount;
 		if (maxLen < BUF_SIZE || headroom < BUF_SIZE) {

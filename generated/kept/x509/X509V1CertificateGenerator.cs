@@ -144,7 +144,7 @@ namespace Org.BouncyCastle.X509
         /// <returns>The unsigned certificate.</returns>
         public X509Certificate GenerateUnsigned()
         {
-            var sigAlgID = new AlgorithmIdentifier(X509ObjectIdentifiers.id_alg_unsigned);
+            var sigAlgID = new AlgorithmIdentifier(IX509ObjectIdentifiers.id_alg_unsigned);
 
             m_tbsGen.SetSignature(sigAlgID);
 

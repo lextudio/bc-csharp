@@ -10,8 +10,8 @@ namespace Org.BouncyCastle.Cms
 {
     /// <summary>
     /// Represents a CMS AuthenticatedData (MAC-protected) message. Parse an encoded message, obtain recipients from
-    /// <see cref="GetRecipientInfos"/>, match one with <see cref="RecipientID"/>, recover content via
-    /// <see cref="RecipientInformation"/>, and verify integrity with <see cref="GetMac"/>.
+    /// <see cref="RecipientInfos"/>, match one with <see cref="RecipientID"/>, recover content via
+    /// <see cref="RecipientInformation"/>, and verify integrity with <see cref="Mac"/>.
     /// </summary>
     public class CmsAuthenticatedData
     {
@@ -61,7 +61,7 @@ namespace Org.BouncyCastle.Cms
             //
             ContentInfo encapContentInfo = m_authenticatedData.EncapsulatedContentInfo;
 
-            CmsReadable readable = CmsUtilities.ProcessContentOctetString(encapContentInfo);
+            ICmsReadable readable = CmsUtilities.ProcessContentOctetString(encapContentInfo);
 
             // RFC 6211 Validate Algorithm Protection attribute if present
             VerifyAlgorithmProtectionAttribute();
@@ -96,7 +96,7 @@ namespace Org.BouncyCastle.Cms
         public OriginatorInformation OriginatorInformation => m_originatorInformation;
 
         /// <summary>Returns a copy of the message authentication code (MAC) value.</summary>
-        public byte[] GetMac() => Arrays.Clone(m_authenticatedData.Mac.GetOctets());
+        public byte[] Mac => Arrays.Clone(m_authenticatedData.Mac.GetOctets());
 
         /// <summary>Gets the MAC algorithm identifier.</summary>
         public AlgorithmIdentifier MacAlgorithmID => m_authenticatedData.MacAlgorithm;
@@ -106,7 +106,7 @@ namespace Org.BouncyCastle.Cms
         public string MacAlgOid => MacAlgorithmID.Algorithm.GetID();
 
         /// <summary>Returns a store of the intended recipients for this message.</summary>
-        public RecipientInformationStore GetRecipientInfos() => m_recipientInfoStore;
+        public RecipientInformationStore RecipientInfos => m_recipientInfoStore;
 
         /// <summary>Gets the CMS ContentInfo wrapper for this message.</summary>
         public ContentInfo ContentInfo => m_contentInfo;
@@ -114,7 +114,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>Return a table of the authenticated attributes. Use <see cref="AuthAttributes"/> instead.
         /// </summary>
         [Obsolete("Use 'AuthAttributes' property instead")]
-        public Asn1.Cms.AttributeTable GetAuthAttrs() => AuthAttributes;
+        public Asn1.Cms.AttributeTable AuthAttrs => AuthAttributes;
 
         /// <summary>Gets a table of authenticated attributes indexed by attribute OID.</summary>
         public Asn1.Cms.AttributeTable AuthAttributes
@@ -132,7 +132,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>Return a table of the unauthenticated attributes. Use <see cref="UnauthAttributes"/> instead.
         /// </summary>
         [Obsolete("Use 'UnauthAttributes' property instead")]
-        public Asn1.Cms.AttributeTable GetUnauthAttrs() => UnauthAttributes;
+        public Asn1.Cms.AttributeTable UnauthAttrs => UnauthAttributes;
 
         /// <summary>Gets a table of unauthenticated attributes indexed by attribute OID.</summary>
         public Asn1.Cms.AttributeTable UnauthAttributes
@@ -148,32 +148,33 @@ namespace Org.BouncyCastle.Cms
         }
 
         /// <summary>Returns the DER encoding of this message.</summary>
-        public byte[] GetEncoded() => m_contentInfo.GetEncoded();
+        public byte[] Encoded => m_contentInfo.GetEncoded();
 
         /// <summary>
         /// Returns the message-digest value carried in authenticated attributes, or null if none is present.
         /// </summary>
-        /// <returns>A copy of the message-digest octets, or null when the attribute is absent.</returns>
+        /// <value>A copy of the message-digest octets, or null when the attribute is absent.</value>
         /// <exception cref="CmsException">Authenticated attributes are present but invalid.</exception>
-        public byte[] GetContentDigest()
-        {
-            // TODO Full validation; this is syntactic validation on access only; the actual digest is not checked
-            Asn1Encodable validMessageDigest = GetSingleValuedAuthAttribute(CmsAttributes.MessageDigest,
-                "message-digest");
-            if (validMessageDigest == null)
-            {
-                if (m_authenticatedData.AuthAttrs != null)
-                    throw new CmsException("the message-digest authenticated attribute type MUST be present when there are any authenticated attributes present");
-            }
-            else
-            {
-                if (!(validMessageDigest is  Asn1OctetString authMessageDigest))
-                    throw new CmsException("message-digest attribute value not of ASN.1 type 'OCTET STRING'");
+        public byte[] ContentDigest {
+        	get {
+	            // TODO Full validation; this is syntactic validation on access only; the actual digest is not checked
+	            Asn1Encodable validMessageDigest = GetSingleValuedAuthAttribute(ICmsAttributes.MessageDigest,
+	                "message-digest");
+	            if (validMessageDigest == null)
+	            {
+	                if (m_authenticatedData.AuthAttrs != null)
+	                    throw new CmsException("the message-digest authenticated attribute type MUST be present when there are any authenticated attributes present");
+	            }
+	            else
+	            {
+	                if (!(validMessageDigest is  Asn1OctetString authMessageDigest))
+	                    throw new CmsException("message-digest attribute value not of ASN.1 type 'OCTET STRING'");
 
-                return Arrays.Clone(authMessageDigest.GetOctets());
-            }
+	                return Arrays.Clone(authMessageDigest.GetOctets());
+	            }
 
-            return null;
+	            return null;
+	        }
         }
 
         private Asn1Encodable GetSingleValuedAuthAttribute(DerObjectIdentifier attrOid, string printableName)
@@ -210,7 +211,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>RFC 6211 Validate Algorithm Protection attribute if present.</summary>
         private void VerifyAlgorithmProtectionAttribute()
         {
-            Asn1Encodable validAlgorithmProtection = GetSingleValuedAuthAttribute(CmsAttributes.CmsAlgorithmProtect,
+            Asn1Encodable validAlgorithmProtection = GetSingleValuedAuthAttribute(ICmsAttributes.CmsAlgorithmProtect,
                 "cmsAlgorithmProtect");
             if (validAlgorithmProtection != null)
             {

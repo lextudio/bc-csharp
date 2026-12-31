@@ -12,29 +12,29 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using PrivateKeyInfo = Org.BouncyCastle.Asn1.Pkcs.PrivateKeyInfo;
 
-/*
- * A C509 private key structure (Section 3.6 of draft-ietf-cose-cbor-encoded-cert-21):
- * <pre>
- * C509PrivateKey = [
- *    C509PrivateKeyType: int,
- *    subjectPrivateKeyAlgorithm: AlgorithmIdentifier,
- *    subjectPrivateKey: any,
- * ]
- * </pre>
- * For type 0 the subjectPrivateKey is the PrivateKey OCTET STRING value field of
- * RFC 5958 as a CBOR byte string; for type 1 it is a COSE_Key structure (RFC 9052),
- * carried here uninterpreted. The subjectPrivateKeyAlgorithm draws from the C509
- * Public Key Algorithms Registry (Section 8.15).
- * <p>
- * The structure transports secret material, so it is {@link Destroyable}: after
- * {@link #destroy()} the key bytes are zeroized and the accessors fail.
- */
+/// <summary>A C509 private key structure (Section 3.6 of draft-ietf-cose-cbor-encoded-cert-21):</summary>
+/// <remarks>
+/// <code>
+/// C509PrivateKey = [
+///    C509PrivateKeyType: int,
+///    subjectPrivateKeyAlgorithm: AlgorithmIdentifier,
+///    subjectPrivateKey: any,
+/// ]
+/// </code>
+/// For type 0 the subjectPrivateKey is the PrivateKey OCTET STRING value field of
+/// RFC 5958 as a CBOR byte string; for type 1 it is a COSE_Key structure (RFC 9052),
+/// carried here uninterpreted. The subjectPrivateKeyAlgorithm draws from the C509
+/// Public Key Algorithms Registry (Section 8.15).
+/// <para>
+/// The structure transports secret material, so it is <c>Destroyable</c>: after
+/// <see cref="C509PrivateKey.Destroy"/> the key bytes are zeroized and the accessors fail.</para>
+/// </remarks>
 public partial class C509PrivateKey : Destroyable {
-	/* subjectPrivateKey is the RFC 5958 PrivateKey OCTET STRING value field as a byte string. */
-	public const int TYPE_ASYMMETRIC_KEY_PACKAGE = 0;
+	/// <summary>subjectPrivateKey is the RFC 5958 PrivateKey OCTET STRING value field as a byte string.</summary>
+	public const int TypeAsymmetricKeyPackage = 0;
 
-	/* subjectPrivateKey is a COSE_Key structure (RFC 9052) containing a private key. */
-	public const int TYPE_COSE_KEY = 1;
+	/// <summary>subjectPrivateKey is a COSE_Key structure (RFC 9052) containing a private key.</summary>
+	public const int TypeCoseKey = 1;
 
 	private readonly int privateKeyType;
 
@@ -50,9 +50,7 @@ public partial class C509PrivateKey : Destroyable {
 		this.subjectPrivateKeyItem = subjectPrivateKeyItem;
 	}
 
-	/*
-	 * Parse a C509 private key structure from its CBOR encoding.
-	 */
+	/// <summary>Parse a C509 private key structure from its CBOR encoding.</summary>
 	public static C509PrivateKey GetInstance(byte[] encoding) {
 		CborDecoder @in = new CborDecoder(encoding);
 		int count = @in.ReadArrayHeader();
@@ -66,30 +64,30 @@ public partial class C509PrivateKey : Destroyable {
 
 	internal static C509PrivateKey Parse(CborDecoder @in) {
 		int type = @in.ReadInt();
-		if (type != TYPE_ASYMMETRIC_KEY_PACKAGE && type != TYPE_COSE_KEY) {
+		if (type != TypeAsymmetricKeyPackage && type != TypeCoseKey) {
 			throw new System.IO.IOException("unsupported C509PrivateKeyType: " + type);
 		}
 		C509AlgorithmIdentifier algorithm = C509AlgorithmIdentifier.ParsePublicKeyAlgorithm(@in);
 		byte[] item = @in.ReadEncodedItem();
 		CborDecoder itemIn = new CborDecoder(item);
-		if (type == TYPE_ASYMMETRIC_KEY_PACKAGE) {
-			if (itemIn.PeekMajorType() != CborType.BYTE_STRING) {
+		if (type == TypeAsymmetricKeyPackage) {
+			if (itemIn.PeekMajorType() != CborType.ByteString) {
 				throw new System.IO.IOException("C509PrivateKey type 0 subjectPrivateKey must be a byte string");
 			}
 		}
 		else {
-			if (itemIn.PeekMajorType() != CborType.MAP) {
+			if (itemIn.PeekMajorType() != CborType.Map) {
 				throw new System.IO.IOException("C509PrivateKey type 1 subjectPrivateKey must be a COSE_Key map");
 			}
 		}
 		return new C509PrivateKey(type, algorithm, item);
 	}
 
-	/*
-	 * Build a type 0 C509 private key from a PKCS#8 / RFC 5958 PrivateKeyInfo. The
-	 * privateKeyAlgorithm becomes the subjectPrivateKeyAlgorithm and the PrivateKey
-	 * OCTET STRING value field the subjectPrivateKey.
-	 */
+	/// <summary>
+	/// Build a type 0 C509 private key from a PKCS#8 / RFC 5958 PrivateKeyInfo. The
+	/// privateKeyAlgorithm becomes the subjectPrivateKeyAlgorithm and the PrivateKey
+	/// OCTET STRING value field the subjectPrivateKey.
+	/// </summary>
 	public static C509PrivateKey FromPrivateKeyInfo(PrivateKeyInfo privateKeyInfo) {
 		C509AlgorithmIdentifier algorithm = C509AlgorithmIdentifier.ForPublicKeyAlgorithm(privateKeyInfo.PrivateKeyAlgorithm);
 		// getOctets() hands back the live array inside the PrivateKeyInfo - do not
@@ -97,18 +95,17 @@ public partial class C509PrivateKey : Destroyable {
 		byte[] keyOctets = privateKeyInfo.PrivateKey.GetOctets();
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		(new CborEncoder(bOut)).WriteByteString(keyOctets);
-		return new C509PrivateKey(TYPE_ASYMMETRIC_KEY_PACKAGE, algorithm, bOut.ToByteArray());
+		return new C509PrivateKey(TypeAsymmetricKeyPackage, algorithm, bOut.ToByteArray());
 	}
 
-	/*
-	 * Return the PKCS#8 / RFC 5958 PrivateKeyInfo view of a type 0 C509 private key.
-	 *
-	 * @throws IllegalStateException if this is a type 1 (COSE_Key) structure or the
-	 *         key has been destroyed.
-	 */
+	/// <summary>Return the PKCS#8 / RFC 5958 PrivateKeyInfo view of a type 0 C509 private key.</summary>
+	/// <remarks>
+	/// Throws <c>IllegalStateException</c> if this is a type 1 (COSE_Key) structure or the
+	///         key has been destroyed.
+	/// </remarks>
 	public virtual PrivateKeyInfo ToPrivateKeyInfo() {
 		CheckNotDestroyed();
-		if (privateKeyType != TYPE_ASYMMETRIC_KEY_PACKAGE) {
+		if (privateKeyType != TypeAsymmetricKeyPackage) {
 			throw new System.InvalidOperationException("only a type 0 C509PrivateKey has a PrivateKeyInfo form");
 		}
 		// the PrivateKey OCTET STRING value field is carried opaque, so the
@@ -122,38 +119,40 @@ public partial class C509PrivateKey : Destroyable {
 		}
 	}
 
-	/*
-	 * Return the private key type ({@link #TYPE_ASYMMETRIC_KEY_PACKAGE} or
-	 * {@link #TYPE_COSE_KEY}).
-	 */
-	public virtual int GetPrivateKeyType() {
-		return privateKeyType;
+	/// <summary>
+	/// Return the private key type (<see cref="C509PrivateKey.TypeAsymmetricKeyPackage"/> or
+	/// <see cref="C509PrivateKey.TypeCoseKey"/>).
+	/// </summary>
+	public virtual int PrivateKeyType {
+		get {
+			return privateKeyType;
+		}
 	}
 
-	/*
-	 * Return the subject private key algorithm.
-	 */
-	public virtual C509AlgorithmIdentifier GetSubjectPrivateKeyAlgorithm() {
-		return algorithm;
+	/// <summary>Return the subject private key algorithm.</summary>
+	public virtual C509AlgorithmIdentifier SubjectPrivateKeyAlgorithm {
+		get {
+			return algorithm;
+		}
 	}
 
-	/*
-	 * Return the CBOR encoding of the subjectPrivateKey item - the key material.
-	 */
-	public virtual byte[] GetSubjectPrivateKeyEncoding() {
-		CheckNotDestroyed();
-		return Arrays.Clone(subjectPrivateKeyItem);
+	/// <summary>Return the CBOR encoding of the subjectPrivateKey item - the key material.</summary>
+	public virtual byte[] SubjectPrivateKeyEncoding {
+		get {
+			CheckNotDestroyed();
+			return Arrays.Clone(subjectPrivateKeyItem);
+		}
 	}
 
-	/*
-	 * Return the complete CBOR encoding of this structure.
-	 */
-	public virtual byte[] GetEncoded() {
-		CheckNotDestroyed();
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		CborEncoder @out = new CborEncoder(bOut);
-		EncodeTo(@out);
-		return bOut.ToByteArray();
+	/// <summary>Return the complete CBOR encoding of this structure.</summary>
+	public virtual byte[] Encoded {
+		get {
+			CheckNotDestroyed();
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			CborEncoder @out = new CborEncoder(bOut);
+			EncodeTo(@out);
+			return bOut.ToByteArray();
+		}
 	}
 
 	internal virtual void EncodeTo(CborEncoder @out) {

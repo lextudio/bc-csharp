@@ -35,7 +35,7 @@ public partial class BcKeyFingerprintCalculator : IKeyFingerPrintCalculator {
 		}
 		else if (publicPk.Version == PublicKeyPacket.Version4) {
 			try {
-				byte[] kBytes = publicPk.GetEncodedContents();
+				byte[] kBytes = publicPk.EncodedContents;
 				digest = new Sha1Digest();
 				digest.Update(unchecked((byte)(0x99)));
 				digest.Update((byte)(kBytes.Length >> 8));
@@ -48,7 +48,7 @@ public partial class BcKeyFingerprintCalculator : IKeyFingerPrintCalculator {
 		}
 		else if (publicPk.Version == PublicKeyPacket.LibrePgp5 || publicPk.Version == PublicKeyPacket.Version6) {
 			try {
-				byte[] kBytes = publicPk.GetEncodedContents();
+				byte[] kBytes = publicPk.EncodedContents;
 				digest = new Sha256Digest();
 				digest.Update((byte)(publicPk.Version == PublicKeyPacket.Version6 ? 0x9b : 0x9a));
 				digest.Update((byte)(kBytes.Length >> 24));

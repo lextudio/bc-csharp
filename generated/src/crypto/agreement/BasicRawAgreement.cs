@@ -23,7 +23,7 @@ public sealed partial class BasicRawAgreement : IRawAgreement {
 
 	public int AgreementSize {
 		get {
-			return basicAgreement.GetFieldSize();
+			return basicAgreement.FieldSize;
 		}
 	}
 

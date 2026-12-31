@@ -9,30 +9,29 @@ using PbeParametersGenerator = Org.BouncyCastle.Crypto.PbeParametersGenerator;
 using Salsa20Engine = Org.BouncyCastle.Crypto.Engines.Salsa20Engine;
 using Sha256Digest = Org.BouncyCastle.Crypto.Digests.Sha256Digest;
 
-/*
- * Implementation of the scrypt a password-based key derivation function.
- * <p>
- * Scrypt was created by Colin Percival and is specified in <a
- * href="https://tools.ietf.org/html/rfc7914">RFC 7914 - The scrypt Password-Based Key Derivation Function</a>
- */
+/// <summary>Implementation of the scrypt a password-based key derivation function.</summary>
+/// <remarks>
+/// Scrypt was created by Colin Percival and is specified in <see href="https://tools.ietf.org/html/rfc7914">RFC 7914 - The scrypt Password-Based Key Derivation Function</see>
+/// </remarks>
 public partial class SCrypt {
 	private SCrypt() {
 		// not used.
 	}
 
-	/*
-	 * Generate a key using the scrypt key derivation function.
-	 *
-	 * @param P     the bytes of the pass phrase.
-	 * @param S     the salt to use for this invocation.
-	 * @param N     CPU/Memory cost parameter. Must be larger than 1, a power of 2 and less than
-	 *              <code>2^(128 * r / 8)</code>.
-	 * @param r     the block size, must be &gt;= 1.
-	 * @param p     Parallelization parameter. Must be a positive integer less than or equal to
-	 *              <code>Integer.MAX_VALUE / (128 * r * 8)</code>.
-	 * @param dkLen the length of the key to generate.
-	 * @return the generated key.
-	 */
+	/// <summary>Generate a key using the scrypt key derivation function.</summary>
+	/// <param name="P">the bytes of the pass phrase.</param>
+	/// <param name="S">the salt to use for this invocation.</param>
+	/// <param name="N">
+	/// CPU/Memory cost parameter. Must be larger than 1, a power of 2 and less than
+	///              <c>2^(128 * r / 8)</c>.
+	/// </param>
+	/// <param name="r">the block size, must be &gt;= 1.</param>
+	/// <param name="p">
+	/// Parallelization parameter. Must be a positive integer less than or equal to
+	///              <c>Integer.MAX_VALUE / (128 * r * 8)</c>.
+	/// </param>
+	/// <param name="dkLen">the length of the key to generate.</param>
+	/// <returns>the generated key.</returns>
 	public static byte[] Generate(byte[] P, byte[] S, int N, int r, int p, int dkLen) {
 		if (P == null) {
 			throw new System.ArgumentException("Passphrase P must be provided.");
@@ -96,7 +95,7 @@ public partial class SCrypt {
 		PbeParametersGenerator pGen = new Pkcs5S2ParametersGenerator(Sha256Digest.NewInstance());
 		pGen.Init(P, S, 1);
 		KeyParameter key = (KeyParameter)pGen.GenerateDerivedMacParameters(dkLen * 8);
-		return key.GetKey();
+		return key.Key;
 	}
 
 	private static void SMix(int[] B, int BOff, int N, int d, int r) {

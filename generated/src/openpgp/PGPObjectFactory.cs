@@ -8,28 +8,28 @@ using Packet = Org.BouncyCastle.Bcpg.Packet;
 using UnknownPacket = Org.BouncyCastle.Bcpg.UnknownPacket;
 using UnsupportedPacketVersionException = Org.BouncyCastle.Bcpg.UnsupportedPacketVersionException;
 
-/*
- * General class for reading a PGP object stream.
- * <p>
- * Note: if this class finds a {@link PGPPublicKey} or a {@link PGPSecretKey} it will create a
- * {@link PGPPublicKeyRing}, or a {@link PGPSecretKeyRing} for each key found. If all you are trying
- * to do is read a key ring file use either {@link PGPPublicKeyRingCollection} or
- * {@link PGPSecretKeyRingCollection}.
- * </p><p>
- * This factory supports reading the following types of objects: </p>
- * <ul>
- * <li>{@link PacketTags#SIGNATURE} - produces a {@link PGPSignatureList}</li>
- * <li>{@link PacketTags#SECRET_KEY} - produces a {@link PGPSecretKeyRing}</li>
- * <li>{@link PacketTags#PUBLIC_KEY} - produces a {@link PGPPublicKeyRing}</li>
- * <li>{@link PacketTags#PUBLIC_SUBKEY} - produces a {@link PGPPublicKey}</li>
- * <li>{@link PacketTags#COMPRESSED_DATA} - produces a {@link PGPCompressedData}</li>
- * <li>{@link PacketTags#LITERAL_DATA} - produces a {@link PGPLiteralData}</li>
- * <li>{@link PacketTags#PUBLIC_KEY_ENC_SESSION} - produces a {@link PGPEncryptedDataList}</li>
- * <li>{@link PacketTags#SYMMETRIC_KEY_ENC_SESSION} - produces a {@link PGPEncryptedDataList}</li>
- * <li>{@link PacketTags#ONE_PASS_SIGNATURE} - produces a {@link PGPOnePassSignatureList}</li>
- * <li>{@link PacketTags#MARKER} - produces a {@link PGPMarker}</li>
- * </ul>
- */
+/// <summary>General class for reading a PGP object stream.</summary>
+/// <remarks>
+/// <para>
+/// Note: if this class finds a <see cref="PgpPublicKey"/> or a <see cref="PgpSecretKey"/> it will create a
+/// <see cref="PgpPublicKeyRing"/>, or a <see cref="PgpSecretKeyRing"/> for each key found. If all you are trying
+/// to do is read a key ring file use either <see cref="PgpPublicKeyRingCollection"/> or
+/// <see cref="PgpSecretKeyRingCollection"/>.
+/// </para><para>
+/// This factory supports reading the following types of objects: </para>
+/// <list type="bullet">
+/// <item><description><see cref="IPacketTags.SIGNATURE"/> - produces a <see cref="PgpSignatureList"/></description></item>
+/// <item><description><see cref="IPacketTags.SecretKey"/> - produces a <see cref="PgpSecretKeyRing"/></description></item>
+/// <item><description><see cref="IPacketTags.PUBLIC_KEY"/> - produces a <see cref="PgpPublicKeyRing"/></description></item>
+/// <item><description><see cref="IPacketTags.PublicSubkey"/> - produces a <see cref="PgpPublicKey"/></description></item>
+/// <item><description><see cref="IPacketTags.CompressedData"/> - produces a <see cref="PgpCompressedData"/></description></item>
+/// <item><description><see cref="IPacketTags.LiteralData"/> - produces a <see cref="PgpLiteralData"/></description></item>
+/// <item><description><see cref="IPacketTags.PublicKeyEncSession"/> - produces a <see cref="PgpEncryptedDataList"/></description></item>
+/// <item><description><see cref="IPacketTags.SymmetricKeyEncSession"/> - produces a <see cref="PgpEncryptedDataList"/></description></item>
+/// <item><description><see cref="IPacketTags.OnePassSignature"/> - produces a <see cref="PgpOnePassSignatureList"/></description></item>
+/// <item><description><see cref="IPacketTags.Marker"/> - produces a <see cref="PgpMarker"/></description></item>
+/// </list>
+/// </remarks>
 public partial class PgpObjectFactory : global::Org.BouncyCastle.Utilities.IIterable<object> {
 	private BcpgInputStream @in;
 
@@ -37,38 +37,35 @@ public partial class PgpObjectFactory : global::Org.BouncyCastle.Utilities.IIter
 
 	private bool throwForUnknownCriticalPackets = false;
 
-	/*
-	 * Create an object factory suitable for reading PGP objects such as keys, key rings and key
-	 * ring collections, or PGP encrypted data.
-	 *
-	 * @param in                    stream to read PGP data from.
-	 * @param fingerPrintCalculator calculator to use in key finger print calculations.
-	 */
+	/// <summary>
+	/// Create an object factory suitable for reading PGP objects such as keys, key rings and key
+	/// ring collections, or PGP encrypted data.
+	/// </summary>
+	/// <param name="in">stream to read PGP data from.</param>
+	/// <param name="fingerPrintCalculator">calculator to use in key finger print calculations.</param>
 	public PgpObjectFactory(InputStream @in, IKeyFingerPrintCalculator fingerPrintCalculator) {
 		this.@in = BcpgInputStream.Wrap(@in);
 		this.fingerPrintCalculator = fingerPrintCalculator;
 	}
 
-	/*
-	 * Create an object factory suitable for reading PGP objects such as keys, key rings and key
-	 * ring collections, or PGP encrypted data.
-	 *
-	 * @param bytes                 PGP encoded data.
-	 * @param fingerPrintCalculator calculator to use in key finger print calculations.
-	 */
+	/// <summary>
+	/// Create an object factory suitable for reading PGP objects such as keys, key rings and key
+	/// ring collections, or PGP encrypted data.
+	/// </summary>
+	/// <param name="bytes">PGP encoded data.</param>
+	/// <param name="fingerPrintCalculator">calculator to use in key finger print calculations.</param>
 	public PgpObjectFactory(byte[] bytes, IKeyFingerPrintCalculator fingerPrintCalculator) : this(new ByteArrayInputStream(bytes), fingerPrintCalculator) {
 	}
 
-	/*
-	 * Return the next object in the stream, or <code>null</code> if the end of stream is reached.
-	 *
-	 * @return one of the supported objects - see class docs for details.
-	 * @throws IOException if an error occurs reading from the wrapped stream or parsing data, including
-	 * a packet of a version this implementation does not support (the {@link UnsupportedPacketVersionException}
-	 * is available as the cause) and a packet or packet sequence the object built from it refuses as
-	 * malformed, such as a version 4 SKESK before a version 2 SEIPD (the IllegalArgumentException or
-	 * IllegalStateException is available as the cause).
-	 */
+	/// <summary>Return the next object in the stream, or <c>null</c> if the end of stream is reached.</summary>
+	/// <returns>one of the supported objects - see class docs for details.</returns>
+	/// <remarks>
+	/// Throws <c>IOException</c> if an error occurs reading from the wrapped stream or parsing data, including
+	/// a packet of a version this implementation does not support (the <see cref="UnsupportedPacketVersionException"/>
+	/// is available as the cause) and a packet or packet sequence the object built from it refuses as
+	/// malformed, such as a version 4 SKESK before a version 2 SEIPD (the IllegalArgumentException or
+	/// IllegalStateException is available as the cause).
+	/// </remarks>
 	public virtual object NextObject() {
 		try {
 			return ReadNextObject();
@@ -90,11 +87,11 @@ public partial class PgpObjectFactory : global::Org.BouncyCastle.Utilities.IIter
 		switch (tag) {
 		case -1:
 			return null;
-		case IPacketTags.RESERVED:
-		case IPacketTags.EXPERIMENTAL_1:
-		case IPacketTags.EXPERIMENTAL_2:
-		case IPacketTags.EXPERIMENTAL_3:
-		case IPacketTags.EXPERIMENTAL_4:
+		case IPacketTags.Reserved:
+		case IPacketTags.Experimental1:
+		case IPacketTags.Experimental2:
+		case IPacketTags.Experimental3:
+		case IPacketTags.Experimental4:
 			return @in.ReadPacket();
 		case IPacketTags.SIGNATURE:
 			{
@@ -114,7 +111,7 @@ public partial class PgpObjectFactory : global::Org.BouncyCastle.Utilities.IIter
 				}
 				return new PgpSignatureList((PgpSignature[])l.ToArray(new PgpSignature[l.Size()]));
 			}
-		case IPacketTags.SECRET_KEY:
+		case IPacketTags.SecretKey:
 			try {
 				return new PgpSecretKeyRing(@in, fingerPrintCalculator);
 			}
@@ -123,29 +120,29 @@ public partial class PgpObjectFactory : global::Org.BouncyCastle.Utilities.IIter
 			}
 		case IPacketTags.PUBLIC_KEY:
 			return new PgpPublicKeyRing(@in, fingerPrintCalculator);
-		case IPacketTags.PUBLIC_SUBKEY:
+		case IPacketTags.PublicSubkey:
 			try {
 				return PgpPublicKeyRing.ReadSubkey(@in, fingerPrintCalculator);
 			}
 			catch (PgpException e) {
 				throw Exceptions.IoException("processing error: " + e.Message, e);
 			}
-		case IPacketTags.COMPRESSED_DATA:
+		case IPacketTags.CompressedData:
 			return new PgpCompressedData(@in);
-		case IPacketTags.LITERAL_DATA:
+		case IPacketTags.LiteralData:
 			return new PgpLiteralData(@in);
-		case IPacketTags.TRUST:
+		case IPacketTags.Trust:
 			return new PgpTrust(@in);
-		case IPacketTags.PUBLIC_KEY_ENC_SESSION:
-		case IPacketTags.SYMMETRIC_KEY_ENC_SESSION:
-		case IPacketTags.SYMMETRIC_KEY_ENC:
-		case IPacketTags.SYM_ENC_INTEGRITY_PRO:
-		case IPacketTags.AEAD_ENC_DATA:
+		case IPacketTags.PublicKeyEncSession:
+		case IPacketTags.SymmetricKeyEncSession:
+		case IPacketTags.SymmetricKeyEnc:
+		case IPacketTags.SymEncIntegrityPro:
+		case IPacketTags.AeadEncData:
 			return new PgpEncryptedDataList(@in);
-		case IPacketTags.ONE_PASS_SIGNATURE:
+		case IPacketTags.OnePassSignature:
 			{
 				ArrayList<object> l = new ArrayList<object>();
-				while (((int)@in.NextPacketTag()) == IPacketTags.ONE_PASS_SIGNATURE) {
+				while (((int)@in.NextPacketTag()) == IPacketTags.OnePassSignature) {
 					try {
 						l.Add(new PgpOnePassSignature(@in));
 					}
@@ -155,13 +152,13 @@ public partial class PgpObjectFactory : global::Org.BouncyCastle.Utilities.IIter
 				}
 				return new PgpOnePassSignatureList((PgpOnePassSignature[])l.ToArray(new PgpOnePassSignature[l.Size()]));
 			}
-		case IPacketTags.MARKER:
+		case IPacketTags.Marker:
 			return new PgpMarker(@in);
 		case IPacketTags.PADDING:
 			return new PgpPadding(@in);
-		case IPacketTags.MOD_DETECTION_CODE:
-		case IPacketTags.USER_ID:
-		case IPacketTags.USER_ATTRIBUTE:
+		case IPacketTags.ModDetectionCode:
+		case IPacketTags.UserId:
+		case IPacketTags.UserAttribute:
 			return new UnknownPacket((global::Org.BouncyCastle.Bcpg.PacketTag)(tag), @in);
 		}
 		int nextTag = ((int)@in.NextPacketTag());
@@ -221,20 +218,17 @@ public partial class PgpObjectFactory : global::Org.BouncyCastle.Utilities.IIter
 		internal readonly PgpObjectFactory outer_;
 	}
 
-	/*
-	 * Support method for Iterable where available.
-	 */
+	/// <summary>Support method for Iterable where available.</summary>
 	public virtual global::Org.BouncyCastle.Sharpen.Iterator<object> Iterator() {
 		return new Iterator_1(this);
 	}
 
-	/*
-	 * If set to true, the object factory will throw an {@link IOException} if it encounters an unknown packet with a
-	 * packet tag within the critical range (0 - 39).
-	 *
-	 * @param throwException whether to throw
-	 * @return object factory
-	 */
+	/// <summary>
+	/// If set to true, the object factory will throw an <c>IOException</c> if it encounters an unknown packet with a
+	/// packet tag within the critical range (0 - 39).
+	/// </summary>
+	/// <param name="throwException">whether to throw</param>
+	/// <returns>object factory</returns>
 	public virtual PgpObjectFactory SetThrowForUnknownCriticalPackets(bool throwException) {
 		this.throwForUnknownCriticalPackets = throwException;
 		return this;

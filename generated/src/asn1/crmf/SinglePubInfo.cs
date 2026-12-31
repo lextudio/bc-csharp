@@ -9,17 +9,17 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 
-/*
- * <pre>
- * SinglePubInfo ::= SEQUENCE {
- *        pubMethod    INTEGER {
- *           dontCare    (0),
- *           x500        (1),
- *           web         (2),
- *           ldap        (3) },
- *       pubLocation  GeneralName OPTIONAL }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// SinglePubInfo ::= SEQUENCE {
+///        pubMethod    INTEGER {
+///           dontCare    (0),
+///           x500        (1),
+///           web         (2),
+///           ldap        (3) },
+///       pubLocation  GeneralName OPTIONAL }
+/// </code>
+/// </summary>
 public partial class SinglePubInfo : Asn1Encodable {
 	public static readonly DerInteger dontCare = DerInteger.ValueOf(0);
 
@@ -58,8 +58,10 @@ public partial class SinglePubInfo : Asn1Encodable {
 		return null;
 	}
 
-	public virtual DerInteger GetPubMethod() {
-		return pubMethod;
+	public virtual DerInteger PubMethod {
+		get {
+			return pubMethod;
+		}
 	}
 
 	public virtual GeneralName PubLocation {
@@ -68,11 +70,8 @@ public partial class SinglePubInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return the primitive representation of SinglePubInfo.
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>Return the primitive representation of SinglePubInfo.</summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(pubMethod);

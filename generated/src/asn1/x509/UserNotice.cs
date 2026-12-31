@@ -7,54 +7,49 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <code>UserNotice</code> class, used in
- * <code>CertificatePolicies</code> X509 extensions (in policy
- * qualifiers).
- * <pre>
- * UserNotice ::= SEQUENCE {
- *      noticeRef        NoticeReference OPTIONAL,
- *      explicitText     DisplayText OPTIONAL}
- *
- * </pre>
- *
- * @see PolicyQualifierId
- * @see PolicyInformation
- */
+/// <summary>
+/// <c>UserNotice</c> class, used in
+/// <c>CertificatePolicies</c> X509 extensions (in policy
+/// qualifiers).
+/// </summary>
+/// <seealso cref="PolicyQualifierID"/>
+/// <seealso cref="PolicyInformation"/>
+/// <remarks>
+/// <code>
+/// UserNotice ::= SEQUENCE {
+///      noticeRef        NoticeReference OPTIONAL,
+///      explicitText     DisplayText OPTIONAL}
+/// </code>
+/// </remarks>
 public partial class UserNotice : Asn1Encodable {
 	private readonly NoticeReference noticeRef;
 
 	private readonly DisplayText explicitText;
 
-	/*
-	 * Creates a new <code>UserNotice</code> instance.
-	 *
-	 * @param noticeRef a <code>NoticeReference</code> value
-	 * @param explicitText a <code>DisplayText</code> value
-	 */
+	/// <summary>Creates a new <c>UserNotice</c> instance.</summary>
+	/// <param name="noticeRef">a <c>NoticeReference</c> value</param>
+	/// <param name="explicitText">a <c>DisplayText</c> value</param>
 	public UserNotice(NoticeReference noticeRef, DisplayText explicitText) {
 		this.noticeRef = noticeRef;
 		this.explicitText = explicitText;
 	}
 
-	/*
-	 * Creates a new <code>UserNotice</code> instance.
-	 *
-	 * @param noticeRef a <code>NoticeReference</code> value
-	 * @param str the explicitText field as a String.
-	 */
+	/// <summary>Creates a new <c>UserNotice</c> instance.</summary>
+	/// <param name="noticeRef">a <c>NoticeReference</c> value</param>
+	/// <param name="str">the explicitText field as a String.</param>
 	public UserNotice(NoticeReference noticeRef, string str) : this(noticeRef, new DisplayText(str)) {
 	}
 
-	/*
-	 * Creates a new <code>UserNotice</code> instance.
-	 * <p>Useful from reconstructing a <code>UserNotice</code> instance
-	 * from its encodable/encoded form.
-	 *
-	 * @param as an <code>ASN1Sequence</code> value obtained from either
-	 * calling @{link toASN1Primitive()} for a <code>UserNotice</code>
-	 * instance or from parsing it from a DER-encoded stream.
-	 */
+	/// <summary>Creates a new <c>UserNotice</c> instance.</summary>
+	/// <param name="as">
+	/// an <c>ASN1Sequence</c> value obtained from either
+	/// calling @{link toASN1Primitive()} for a <c>UserNotice</c>
+	/// instance or from parsing it from a DER-encoded stream.
+	/// </param>
+	/// <remarks>
+	/// Useful from reconstructing a <c>UserNotice</c> instance
+	/// from its encodable/encoded form.
+	/// </remarks>
 	private UserNotice(Asn1Sequence @as) {
 		if (@as.Count == 2) {
 			noticeRef = NoticeReference.GetInstance(@as.GetObjectAt(0));

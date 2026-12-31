@@ -15,21 +15,21 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * <pre>
- *   CertificationRequest ::= SEQUENCE {
- *     certificationRequestInfo  SEQUENCE {
- *       version                   INTEGER,
- *       subject                   Name,
- *       subjectPublicKeyInfo      SEQUENCE {
- *          algorithm                 AlgorithmIdentifier,
- *          subjectPublicKey          BIT STRING },
- *       attributes                [0] IMPLICIT SET OF Attribute },
- *    signatureAlgorithm        AlgorithmIdentifier,
- *    signature                 BIT STRING
- *  }
- * </pre>
- */
+/// <summary>
+/// <code>
+///   CertificationRequest ::= SEQUENCE {
+///     certificationRequestInfo  SEQUENCE {
+///       version                   INTEGER,
+///       subject                   Name,
+///       subjectPublicKeyInfo      SEQUENCE {
+///          algorithm                 AlgorithmIdentifier,
+///          subjectPublicKey          BIT STRING },
+///       attributes                [0] IMPLICIT SET OF Attribute },
+///    signatureAlgorithm        AlgorithmIdentifier,
+///    signature                 BIT STRING
+///  }
+/// </code>
+/// </summary>
 public partial class CertificationRequest : Asn1Encodable {
 	private readonly CertificationRequest.CertificationRequestInfo certificationRequestInfo;
 
@@ -69,35 +69,44 @@ public partial class CertificationRequest : Asn1Encodable {
 		return certificationRequestInfo.GetVersion().Value;
 	}
 
-	public virtual X500Name GetSubject() {
-		return certificationRequestInfo.GetSubject();
+	public virtual X500Name Subject {
+		get {
+			return certificationRequestInfo.GetSubject();
+		}
 	}
 
-	public virtual Asn1Set GetAttributes() {
-		return certificationRequestInfo.GetAttributes();
+	public virtual Asn1Set Attributes {
+		get {
+			return certificationRequestInfo.GetAttributes();
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetSubjectPublicKeyAlgorithm() {
-		return AlgorithmIdentifier.GetInstance(certificationRequestInfo.GetSubjectPublicKeyInfo().GetObjectAt(0));
+	public virtual AlgorithmIdentifier SubjectPublicKeyAlgorithm {
+		get {
+			return AlgorithmIdentifier.GetInstance(certificationRequestInfo.GetSubjectPublicKeyInfo().GetObjectAt(0));
+		}
 	}
 
-	public virtual DerBitString GetSubjectPublicKey() {
-		return DerBitString.GetInstance(certificationRequestInfo.GetSubjectPublicKeyInfo().GetObjectAt(1));
+	public virtual DerBitString SubjectPublicKey {
+		get {
+			return DerBitString.GetInstance(certificationRequestInfo.GetSubjectPublicKeyInfo().GetObjectAt(1));
+		}
 	}
 
-	/*
-	 * If the public key is an encoded object this will return the ASN.1 primitives encoded - if the bitstring
-	 * can't be decoded this routine throws an IOException.
-	 *
-	 * @throws IOException - if the bit string doesn't represent a DER encoded object.
-	 * @return the public key as an ASN.1 primitive.
-	 */
+	/// <summary>
+	/// If the public key is an encoded object this will return the ASN.1 primitives encoded - if the bitstring
+	/// can't be decoded this routine throws an IOException.
+	/// </summary>
+	/// <returns>the public key as an ASN.1 primitive.</returns>
+	/// <remarks>Throws <c>IOException</c> - if the bit string doesn't represent a DER encoded object.</remarks>
 	public virtual Asn1Object ParsePublicKey() {
-		return Asn1Object.FromByteArray(GetSubjectPublicKey().GetOctets());
+		return Asn1Object.FromByteArray(SubjectPublicKey.Octets);
 	}
 
-	public virtual AlgorithmIdentifier GetSignatureAlgorithm() {
-		return signatureAlgorithm;
+	public virtual AlgorithmIdentifier SignatureAlgorithm {
+		get {
+			return signatureAlgorithm;
+		}
 	}
 
 	public virtual DerBitString GetSignature() {

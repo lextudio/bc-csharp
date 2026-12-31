@@ -13,17 +13,17 @@ using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 using ReasonFlags = Org.BouncyCastle.Asn1.X509.ReasonFlags;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * <pre>
- * id-cmc-getCRL OBJECT IDENTIFIER ::= {id-cmc 16}
- *
- * GetCRL ::= SEQUENCE {
- *    issuerName    Name,
- *    cRLName       GeneralName OPTIONAL,
- *    time          GeneralizedTime OPTIONAL,
- *    reasons       ReasonFlags OPTIONAL }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// id-cmc-getCRL OBJECT IDENTIFIER ::= {id-cmc 16}
+///
+/// GetCRL ::= SEQUENCE {
+///    issuerName    Name,
+///    cRLName       GeneralName OPTIONAL,
+///    time          GeneralizedTime OPTIONAL,
+///    reasons       ReasonFlags OPTIONAL }
+/// </code>
+/// </summary>
 public partial class GetCrl : Asn1Encodable {
 	private readonly X500Name issuerName;
 
@@ -82,8 +82,10 @@ public partial class GetCrl : Asn1Encodable {
 		return time;
 	}
 
-	public virtual ReasonFlags GetReasons() {
-		return reasons;
+	public virtual ReasonFlags Reasons {
+		get {
+			return reasons;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

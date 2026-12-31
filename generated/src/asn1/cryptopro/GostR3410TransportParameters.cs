@@ -15,15 +15,15 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using SubjectPublicKeyInfo = Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo;
 
-/*
- *  <pre>
- * GostR3410-TransportParameters ::= SEQUENCE {
- *        encryptionParamSet   OBJECT IDENTIFIER,
- *        ephemeralPublicKey   [0] IMPLICIT SubjectPublicKeyInfo OPTIONAL,
- *        ukm                  OCTET STRING
- * }
- *  </pre>
- */
+/// <summary>
+/// <code>
+/// GostR3410-TransportParameters ::= SEQUENCE {
+///        encryptionParamSet   OBJECT IDENTIFIER,
+///        ephemeralPublicKey   [0] IMPLICIT SubjectPublicKeyInfo OPTIONAL,
+///        ukm                  OCTET STRING
+/// }
+/// </code>
+/// </summary>
 public partial class GostR3410TransportParameters : Asn1Encodable {
 	private readonly DerObjectIdentifier encryptionParamSet;
 
@@ -45,7 +45,7 @@ public partial class GostR3410TransportParameters : Asn1Encodable {
 		}
 		else if (seq.Count == 3) {
 			this.encryptionParamSet = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
-			this.ephemeralPublicKey = SubjectPublicKeyInfo.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0), false);
+			this.ephemeralPublicKey = SubjectPublicKeyInfo.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), false);
 			this.ukm = Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets();
 		}
 		else {
@@ -71,8 +71,10 @@ public partial class GostR3410TransportParameters : Asn1Encodable {
 		return encryptionParamSet;
 	}
 
-	public virtual SubjectPublicKeyInfo GetEphemeralPublicKey() {
-		return ephemeralPublicKey;
+	public virtual SubjectPublicKeyInfo EphemeralPublicKey {
+		get {
+			return ephemeralPublicKey;
+		}
 	}
 
 	public virtual byte[] GetUkm() {

@@ -8,13 +8,13 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IXof = Org.BouncyCastle.Crypto.IXof;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * ParallelHash - a hash designed  to  support the efficient hashing of very long strings, by taking advantage
- * of the parallelism available in modern processors with an optional XOF mode.
- * <p>
- * From NIST Special Publication 800-185 - SHA-3 Derived Functions:cSHAKE, KMAC, TupleHash and ParallelHash
- * </p>
- */
+/// <summary>
+/// ParallelHash - a hash designed  to  support the efficient hashing of very long strings, by taking advantage
+/// of the parallelism available in modern processors with an optional XOF mode.
+/// </summary>
+/// <remarks>
+/// From NIST Special Publication 800-185 - SHA-3 Derived Functions:cSHAKE, KMAC, TupleHash and ParallelHash
+/// </remarks>
 public partial class ParallelHash : IXof, IDigest {
 	private static readonly byte[] N_PARALLEL_HASH = Strings.ToByteArray("ParallelHash");
 
@@ -40,17 +40,14 @@ public partial class ParallelHash : IXof, IDigest {
 
 	private readonly CryptoServicePurpose purpose;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param bitLength security strength (bits) of the underlying SHAKE function, 128 or 256.
-	 * @param S         the customization string - available for local use.
-	 * @param B         the blocksize (in bytes) for hashing.
-	 */
-	public ParallelHash(int bitLength, byte[] S, int B) : this(bitLength, S, B, bitLength * 2, CryptoServicePurpose.ANY) {
+	/// <summary>Base constructor.</summary>
+	/// <param name="bitLength">security strength (bits) of the underlying SHAKE function, 128 or 256.</param>
+	/// <param name="S">the customization string - available for local use.</param>
+	/// <param name="B">the blocksize (in bytes) for hashing.</param>
+	public ParallelHash(int bitLength, byte[] S, int B) : this(bitLength, S, B, bitLength * 2, CryptoServicePurpose.Any) {
 	}
 
-	public ParallelHash(int bitLength, byte[] S, int B, int outputSize) : this(bitLength, S, B, outputSize, CryptoServicePurpose.ANY) {
+	public ParallelHash(int bitLength, byte[] S, int B, int outputSize) : this(bitLength, S, B, outputSize, CryptoServicePurpose.Any) {
 	}
 
 	public ParallelHash(int bitLength, byte[] S, int B, int outputSize, CryptoServicePurpose purpose) {
@@ -90,8 +87,10 @@ public partial class ParallelHash : IXof, IDigest {
 		}
 	}
 
-	public virtual int GetByteLength() {
-		return cshake.GetByteLength();
+	public virtual int ByteLength {
+		get {
+			return cshake.ByteLength;
+		}
 	}
 
 	public virtual int GetDigestSize() {
@@ -162,21 +161,18 @@ public partial class ParallelHash : IXof, IDigest {
 		return rv;
 	}
 
-	/*
-	 * Output the results of the final calculation for this digest to outLen number of bytes.
-	 * <p>
-	 * The requested output length is the L parameter bound into the calculation, so the result is
-	 * ParallelHash(X, B, outLen * 8, S) as defined in NIST SP 800-185 section 6.3, rather than the
-	 * first outLen bytes of the digest produced at this object's configured output size. Section
-	 * 6.1 requires this: "Changing any input parameter to ParallelHash, even the requested output
-	 * length, will result in unrelated output."
-	 * </p>
-	 *
-	 * @param out output array to write the output bytes to.
-	 * @param outOff offset to start writing the bytes at.
-	 * @param outLen the number of output bytes requested.
-	 * @return the number of bytes written
-	 */
+	/// <summary>Output the results of the final calculation for this digest to outLen number of bytes.</summary>
+	/// <param name="out">output array to write the output bytes to.</param>
+	/// <param name="outOff">offset to start writing the bytes at.</param>
+	/// <param name="outLen">the number of output bytes requested.</param>
+	/// <returns>the number of bytes written</returns>
+	/// <remarks>
+	/// The requested output length is the L parameter bound into the calculation, so the result is
+	/// ParallelHash(X, B, outLen * 8, S) as defined in NIST SP 800-185 section 6.3, rather than the
+	/// first outLen bytes of the digest produced at this object's configured output size. Section
+	/// 6.1 requires this: "Changing any input parameter to ParallelHash, even the requested output
+	/// length, will result in unrelated output."
+	/// </remarks>
 	public virtual int OutputFinal(byte[] @out, int outOff, int outLen) {
 		if (firstOutput) {
 			WrapUp(outLen);

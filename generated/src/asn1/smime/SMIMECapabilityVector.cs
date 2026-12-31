@@ -7,9 +7,7 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * Handler for creating a vector S/MIME Capabilities
- */
+/// <summary>Handler for creating a vector S/MIME Capabilities</summary>
 public partial class SmimeCapabilityVector {
 	private Asn1EncodableVector capabilities = new Asn1EncodableVector();
 

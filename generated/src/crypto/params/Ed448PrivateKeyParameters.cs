@@ -61,9 +61,7 @@ public sealed partial class Ed448PrivateKeyParameters : AsymmetricKeyParameter, 
 		}
 	}
 
-	/*
-	 * @deprecated use overload that doesn't take a public key
-	 */
+	/// <remarks>Deprecated. use overload that doesn't take a public key</remarks>
 	public void Sign(int algorithm, Ed448PublicKeyParameters publicKey, byte[] ctx, byte[] msg, int msgOff, int msgLen, byte[] sig, int sigOff) {
 		Sign(algorithm, ctx, msg, msgOff, msgLen, sig, sigOff);
 	}
@@ -106,10 +104,10 @@ public sealed partial class Ed448PrivateKeyParameters : AsymmetricKeyParameter, 
 		}
 	}
 
-	/*
-	 * Zeroize the private key. The public key is derived first, so {@link #generatePublicKey()} keeps
-	 * working afterwards; the methods using the private key throw {@link IllegalStateException}.
-	 */
+	/// <summary>
+	/// Zeroize the private key. The public key is derived first, so <see cref="Ed448PrivateKeyParameters.GeneratePublicKey"/> keeps
+	/// working afterwards; the methods using the private key throw <c>IllegalStateException</c>.
+	/// </summary>
 	public void Destroy() {
 		lock (data) {
 			if (!destroyed) {

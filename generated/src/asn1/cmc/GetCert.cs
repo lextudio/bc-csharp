@@ -9,15 +9,15 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 
-/*
- * <pre>
- *      id-cmc-getCert OBJECT IDENTIFIER ::= {id-cmc 15}
- *
- *      GetCert ::= SEQUENCE {
- *           issuerName      GeneralName,
- *           serialNumber    INTEGER }
- * </pre>
- */
+/// <summary>
+/// <code>
+///      id-cmc-getCert OBJECT IDENTIFIER ::= {id-cmc 15}
+///
+///      GetCert ::= SEQUENCE {
+///           issuerName      GeneralName,
+///           serialNumber    INTEGER }
+/// </code>
+/// </summary>
 public partial class GetCert : Asn1Encodable {
 	private readonly GeneralName issuerName;
 
@@ -46,12 +46,16 @@ public partial class GetCert : Asn1Encodable {
 		return null;
 	}
 
-	public virtual GeneralName GetIssuerName() {
-		return issuerName;
+	public virtual GeneralName IssuerName {
+		get {
+			return issuerName;
+		}
 	}
 
-	public virtual BigInteger GetSerialNumber() {
-		return serialNumber;
+	public virtual BigInteger SerialNumber {
+		get {
+			return serialNumber;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

@@ -5,10 +5,8 @@ using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 
-/*
- * The cipher for TLS_NULL_WITH_NULL_NULL.
- */
-public partial class TlsNullNullCipher : TlsCipher {
+/// <summary>The cipher for TLS_NULL_WITH_NULL_NULL.</summary>
+public partial class TlsNullNullCipher : ITlsCipher {
 	public static readonly TlsNullNullCipher Instance = new TlsNullNullCipher();
 
 	public virtual int GetCiphertextDecodeLimit(int plaintextLimit) {

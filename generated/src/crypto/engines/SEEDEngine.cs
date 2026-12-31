@@ -9,9 +9,7 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * Implementation of the SEED algorithm as described in RFC 4009
- */
+/// <summary>Implementation of the SEED algorithm as described in RFC 4009</summary>
 public partial class SeedEngine : IBlockCipher {
 	private readonly int BLOCK_SIZE = 16;
 
@@ -31,7 +29,7 @@ public partial class SeedEngine : IBlockCipher {
 
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		this.forEncryption = forEncryption;
-		wKey = CreateWorkingKey(((KeyParameter)@params).GetKey());
+		wKey = CreateWorkingKey(((KeyParameter)@params).Key);
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(this.AlgorithmName, 128, @params, Utils.GetPurpose(forEncryption)));
 	}
 

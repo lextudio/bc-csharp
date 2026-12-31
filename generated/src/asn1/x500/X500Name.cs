@@ -10,21 +10,21 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * The X.500 Name object.
- * <pre>
- *     Name ::= CHOICE {
- *                       RDNSequence }
- *
- *     RDNSequence ::= SEQUENCE OF RelativeDistinguishedName
- *
- *     RelativeDistinguishedName ::= SET SIZE (1..MAX) OF AttributeTypeAndValue
- *
- *     AttributeTypeAndValue ::= SEQUENCE {
- *                                   type  OBJECT IDENTIFIER,
- *                                   value ANY }
- * </pre>
- */
+/// <summary>The X.500 Name object.</summary>
+/// <remarks>
+/// <code>
+///     Name ::= CHOICE {
+///                       RDNSequence }
+///
+///     RDNSequence ::= SEQUENCE OF RelativeDistinguishedName
+///
+///     RelativeDistinguishedName ::= SET SIZE (1..MAX) OF AttributeTypeAndValue
+///
+///     AttributeTypeAndValue ::= SEQUENCE {
+///                                   type  OBJECT IDENTIFIER,
+///                                   value ANY }
+/// </code>
+/// </remarks>
 public partial class X500Name : Asn1Encodable, IAsn1Choice {
 	private static IX500NameStyle defaultStyle = BCStyle.INSTANCE;
 
@@ -38,20 +38,18 @@ public partial class X500Name : Asn1Encodable, IAsn1Choice {
 
 	private DerSequence rdnSeq;
 
-	/*
-	 * @deprecated use the getInstance() method that takes a style.
-	 */
+	/// <remarks>Deprecated. use the getInstance() method that takes a style.</remarks>
 	public X500Name(IX500NameStyle style, X500Name name) {
 		this.style = style;
 		this.rdns = name.rdns;
 		this.rdnSeq = name.rdnSeq;
 	}
 
-	/*
-	 * Constructor from ASN1Sequence
-	 *
-	 * the principal will be a list of constructed sets, each containing an (OID, String) pair.
-	 */
+	/// <summary>
+	/// Constructor from ASN1Sequence
+	///
+	/// the principal will be a list of constructed sets, each containing an (OID, String) pair.
+	/// </summary>
 	private X500Name(Asn1Sequence seq) : this(defaultStyle, seq) {
 	}
 
@@ -90,13 +88,10 @@ public partial class X500Name : Asn1Encodable, IAsn1Choice {
 		this.style = style;
 	}
 
-	/*
-	 * Return a X500Name based on the passed in tagged object.
-	 *
-	 * @param taggedObject tag object holding name.
-	 * @param declaredExplicit true if explicitly tagged false otherwise.
-	 * @return the X500Name
-	 */
+	/// <summary>Return a X500Name based on the passed in tagged object.</summary>
+	/// <param name="taggedObject">tag object holding name.</param>
+	/// <param name="declaredExplicit">true if explicitly tagged false otherwise.</param>
+	/// <returns>the X500Name</returns>
 	public static X500Name GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		// TODO[api] Actually validate declaredExplicit is true (because this is a CHOICE)
 		//        return getInstance(ASN1Util.getInstanceChoiceBaseObject(taggedObject, declaredExplicit, "X500Name"));
@@ -129,42 +124,37 @@ public partial class X500Name : Asn1Encodable, IAsn1Choice {
 		return null;
 	}
 
-	/*
-	 * return an array of RDNs in structure order.
-	 *
-	 * @return an array of RDN objects.
-	 */
-	public virtual Rdn[] GetRDNs() {
-		return (Rdn[])((Rdn[])rdns.Clone());
+	/// <summary>return an array of RDNs in structure order.</summary>
+	/// <value>an array of RDN objects.</value>
+	public virtual Rdn[] RDNs {
+		get {
+			return (Rdn[])((Rdn[])rdns.Clone());
+		}
 	}
 
-	/*
-	 * return an array of OIDs contained in the attribute type of each RDN in structure order.
-	 *
-	 * @return an array, possibly zero length, of ASN1ObjectIdentifiers objects.
-	 */
-	public virtual DerObjectIdentifier[] GetAttributeTypes() {
-		int count = rdns.Length;
-		int totalSize = 0;
-		for (int i = 0; i < count; ++i) {
-			Rdn rdn = rdns[i];
-			totalSize += rdn.Count;
+	/// <summary>return an array of OIDs contained in the attribute type of each RDN in structure order.</summary>
+	/// <value>an array, possibly zero length, of ASN1ObjectIdentifiers objects.</value>
+	public virtual DerObjectIdentifier[] AttributeTypes {
+		get {
+			int count = rdns.Length;
+			int totalSize = 0;
+			for (int i = 0; i < count; ++i) {
+				Rdn rdn = rdns[i];
+				totalSize += rdn.Count;
+			}
+			DerObjectIdentifier[] oids = new DerObjectIdentifier[totalSize];
+			int oidsOff = 0;
+			for (int i = 0; i < count; ++i) {
+				Rdn rdn = rdns[i];
+				oidsOff += rdn.CollectAttributeTypes(oids, oidsOff);
+			}
+			return oids;
 		}
-		DerObjectIdentifier[] oids = new DerObjectIdentifier[totalSize];
-		int oidsOff = 0;
-		for (int i = 0; i < count; ++i) {
-			Rdn rdn = rdns[i];
-			oidsOff += rdn.CollectAttributeTypes(oids, oidsOff);
-		}
-		return oids;
 	}
 
-	/*
-	 * return an array of RDNs containing the attribute type given by OID in structure order.
-	 *
-	 * @param attributeType the type OID we are looking for.
-	 * @return an array, possibly zero length, of RDN objects.
-	 */
+	/// <summary>return an array of RDNs containing the attribute type given by OID in structure order.</summary>
+	/// <param name="attributeType">the type OID we are looking for.</param>
+	/// <returns>an array, possibly zero length, of RDN objects.</returns>
 	public virtual Rdn[] GetRDNs(DerObjectIdentifier attributeType) {
 		Rdn[] res = new Rdn[rdns.Length];
 		int count = 0;
@@ -201,9 +191,7 @@ public partial class X500Name : Asn1Encodable, IAsn1Choice {
 		return hashCodeValue;
 	}
 
-	/*
-	 * test for equality - note: case is ignored.
-	 */
+	/// <summary>test for equality - note: case is ignored.</summary>
 	public override bool Equals(object obj) {
 		if ((object)obj == (object)this) {
 			return true;
@@ -227,24 +215,17 @@ public partial class X500Name : Asn1Encodable, IAsn1Choice {
 		return style.ToString(this);
 	}
 
-	/*
-	 * Set the default style for X500Name construction.
-	 *
-	 * @param style  an X500NameStyle
-	 */
-	public static void SetDefaultStyle(IX500NameStyle style) {
-		if (style == null) {
-			throw new System.ArgumentNullException(null, "cannot set style to null");
+	/// <summary>Return the current default style.</summary>
+	/// <value>default style for X500Name construction.</value>
+	public static IX500NameStyle DefaultStyle {
+		get {
+			return defaultStyle;
 		}
-		defaultStyle = style;
-	}
-
-	/*
-	 * Return the current default style.
-	 *
-	 * @return default style for X500Name construction.
-	 */
-	public static IX500NameStyle GetDefaultStyle() {
-		return defaultStyle;
+		set {
+			if (value == null) {
+				throw new System.ArgumentNullException(null, "cannot set style to null");
+			}
+			defaultStyle = value;
+		}
 	}
 }

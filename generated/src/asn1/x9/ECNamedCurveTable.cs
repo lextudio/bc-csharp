@@ -11,17 +11,14 @@ using NistNamedCurves = Org.BouncyCastle.Asn1.Nist.NistNamedCurves;
 using SecNamedCurves = Org.BouncyCastle.Asn1.Sec.SecNamedCurves;
 using TeleTrusTNamedCurves = Org.BouncyCastle.Asn1.TeleTrust.TeleTrusTNamedCurves;
 
-/*
- * A general class that reads all X9.62 style EC curve tables.
- */
+/// <summary>A general class that reads all X9.62 style EC curve tables.</summary>
 public partial class ECNamedCurveTable {
-	/*
-	 * return a X9ECParameters object representing the passed in named
-	 * curve. The routine returns null if the curve is not present.
-	 *
-	 * @param name the name of the curve requested
-	 * @return an X9ECParameters object or null if the curve is not available.
-	 */
+	/// <summary>
+	/// return a X9ECParameters object representing the passed in named
+	/// curve. The routine returns null if the curve is not present.
+	/// </summary>
+	/// <param name="name">the name of the curve requested</param>
+	/// <returns>an X9ECParameters object or null if the curve is not available.</returns>
 	public static X9ECParameters GetByName(string name) {
 		X9ECParameters ecP = X962NamedCurves.GetByName(name);
 		if (ecP == null) {
@@ -68,12 +65,11 @@ public partial class ECNamedCurveTable {
 		return holder;
 	}
 
-	/*
-	 * return the object identifier signified by the passed in name. Null
-	 * if there is no object identifier associated with name.
-	 *
-	 * @return the object identifier associated with name, if present.
-	 */
+	/// <summary>
+	/// return the object identifier signified by the passed in name. Null
+	/// if there is no object identifier associated with name.
+	/// </summary>
+	/// <returns>the object identifier associated with name, if present.</returns>
 	public static DerObjectIdentifier GetOid(string name) {
 		DerObjectIdentifier oid = X962NamedCurves.GetOid(name);
 		if (oid == null) {
@@ -100,13 +96,12 @@ public partial class ECNamedCurveTable {
 		return oid;
 	}
 
-	/*
-	 * return a X9ECParameters object representing the passed in named
-	 * curve.
-	 *
-	 * @param oid the object id of the curve requested
-	 * @return a standard name for the curve.
-	 */
+	/// <summary>
+	/// return a X9ECParameters object representing the passed in named
+	/// curve.
+	/// </summary>
+	/// <param name="oid">the object id of the curve requested</param>
+	/// <returns>a standard name for the curve.</returns>
 	public static string GetName(DerObjectIdentifier oid) {
 		string name = X962NamedCurves.GetName(oid);
 		if (name == null) {
@@ -133,13 +128,12 @@ public partial class ECNamedCurveTable {
 		return name;
 	}
 
-	/*
-	 * return a X9ECParameters object representing the passed in named
-	 * curve.
-	 *
-	 * @param oid the object id of the curve requested
-	 * @return an X9ECParameters object or null if the curve is not available.
-	 */
+	/// <summary>
+	/// return a X9ECParameters object representing the passed in named
+	/// curve.
+	/// </summary>
+	/// <param name="oid">the object id of the curve requested</param>
+	/// <returns>an X9ECParameters object or null if the curve is not available.</returns>
 	public static X9ECParameters GetByOid(DerObjectIdentifier oid) {
 		X9ECParameters ecP = X962NamedCurves.GetByOid(oid);
 		if (ecP == null) {
@@ -182,11 +176,8 @@ public partial class ECNamedCurveTable {
 		return holder;
 	}
 
-	/*
-	 * return an enumeration of the names of the available curves.
-	 *
-	 * @return an enumeration of the names of the available curves.
-	 */
+	/// <summary>return an enumeration of the names of the available curves.</summary>
+	/// <returns>an enumeration of the names of the available curves.</returns>
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
 			Vector<object> v = new Vector<object>();

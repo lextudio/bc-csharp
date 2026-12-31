@@ -14,14 +14,14 @@ using IAsymmetricBlockCipher = Org.BouncyCastle.Crypto.IAsymmetricBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using ISigner = Org.BouncyCastle.Crypto.ISigner;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using Pkcs1Encoding = Org.BouncyCastle.Crypto.Encodings.Pkcs1Encoding;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using RsaBlindedEngine = Org.BouncyCastle.Crypto.Engines.RsaBlindedEngine;
-using TeleTrusTObjectIdentifiers = Org.BouncyCastle.Asn1.TeleTrust.TeleTrusTObjectIdentifiers;
-using X509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.X509ObjectIdentifiers;
+using ITeleTrusTObjectIdentifiers = Org.BouncyCastle.Asn1.TeleTrust.ITeleTrusTObjectIdentifiers;
+using IX509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.IX509ObjectIdentifiers;
 
 public partial class RsaDigestSigner : ISigner {
 	private readonly IAsymmetricBlockCipher rsaEngine = new Pkcs1Encoding(new RsaBlindedEngine());
@@ -48,23 +48,16 @@ public partial class RsaDigestSigner : ISigner {
 		}
 	}
 
-	/*
-	 * @deprecated
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public virtual string AlgorithmName {
 		get {
 			return digest.AlgorithmName + "withRSA";
 		}
 	}
 
-	/*
-	 * Initialize the signer for signing or verification.
-	 *
-	 * @param forSigning
-	 *            true if for signing, false otherwise
-	 * @param parameters
-	 *            necessary parameters.
-	 */
+	/// <summary>Initialize the signer for signing or verification.</summary>
+	/// <param name="forSigning">true if for signing, false otherwise</param>
+	/// <param name="parameters">necessary parameters.</param>
 	public virtual void Init(bool forSigning, ICipherParameters parameters) {
 		this.forSigning = forSigning;
 		AsymmetricKeyParameter k;
@@ -84,24 +77,20 @@ public partial class RsaDigestSigner : ISigner {
 		rsaEngine.Init(forSigning, parameters);
 	}
 
-	/*
-	 * update the internal digest with the byte b
-	 */
+	/// <summary>update the internal digest with the byte b</summary>
 	public virtual void Update(byte input) {
 		digest.Update(input);
 	}
 
-	/*
-	 * update the internal digest with the byte array in
-	 */
+	/// <summary>update the internal digest with the byte array in</summary>
 	public virtual void BlockUpdate(byte[] input, int inOff, int length) {
 		digest.BlockUpdate(input, inOff, length);
 	}
 
-	/*
-	 * Generate a signature for the message we've been loaded with using the key
-	 * we were initialised with.
-	 */
+	/// <summary>
+	/// Generate a signature for the message we've been loaded with using the key
+	/// we were initialised with.
+	/// </summary>
 	public virtual byte[] GenerateSignature() {
 		if (!forSigning) {
 			throw new System.InvalidOperationException("RSADigestSigner not initialised for signature generation.");
@@ -117,10 +106,10 @@ public partial class RsaDigestSigner : ISigner {
 		}
 	}
 
-	/*
-	 * return true if the internal state represents the signature described in
-	 * the passed in array.
-	 */
+	/// <summary>
+	/// return true if the internal state represents the signature described in
+	/// the passed in array.
+	/// </summary>
 	public virtual bool VerifySignature(byte[] signature) {
 		if (forSigning) {
 			throw new System.InvalidOperationException("RSADigestSigner not initialised for verification");
@@ -139,7 +128,7 @@ public partial class RsaDigestSigner : ISigner {
 		if (sig.Length == expected.Length) {
 			return Arrays.ConstantTimeAreEqual(sig, expected);
 		}
-		else if (sig.Length == expected.Length - 2 && !Properties.IsOverrideSet(Properties.PKCS1_STRICT_DIGESTINFO)) {
+		else if (sig.Length == expected.Length - 2 && !Properties.IsOverrideSet(Properties.Pkcs1StrictDigestinfo)) {
 			int sigOffset = sig.Length - hash.Length - 2;
 			int expectedOffset = expected.Length - hash.Length - 2;
 			expected[1] = unchecked((byte)((sbyte)expected[1] - (2)));
@@ -180,30 +169,30 @@ public partial class RsaDigestSigner : ISigner {
 			}
 		}
 		DigestInfo dInfo = new DigestInfo(algId, hash);
-		return dInfo.GetEncoded(IAsn1Encoding.DER);
+		return dInfo.GetEncoded(IAsn1Encoding.Der);
 	}
 
 	static RsaDigestSigner() {
 		oidMap = new Hashtable<object, object>();
 		{
 			// Null-digester is intentionally NOT on this mapping.
-			oidMap.Put("RIPEMD128", TeleTrusTObjectIdentifiers.RipeMD128);
-			oidMap.Put("RIPEMD160", TeleTrusTObjectIdentifiers.RipeMD160);
-			oidMap.Put("RIPEMD256", TeleTrusTObjectIdentifiers.RipeMD256);
-			oidMap.Put("SHA-1", X509ObjectIdentifiers.IdSha1);
-			oidMap.Put("SHA-224", NistObjectIdentifiers.IdSha224);
-			oidMap.Put("SHA-256", NistObjectIdentifiers.IdSha256);
-			oidMap.Put("SHA-384", NistObjectIdentifiers.IdSha384);
-			oidMap.Put("SHA-512", NistObjectIdentifiers.IdSha512);
-			oidMap.Put("SHA-512/224", NistObjectIdentifiers.IdSha512_224);
-			oidMap.Put("SHA-512/256", NistObjectIdentifiers.IdSha512_256);
-			oidMap.Put("SHA3-224", NistObjectIdentifiers.IdSha3_224);
-			oidMap.Put("SHA3-256", NistObjectIdentifiers.IdSha3_256);
-			oidMap.Put("SHA3-384", NistObjectIdentifiers.IdSha3_384);
-			oidMap.Put("SHA3-512", NistObjectIdentifiers.IdSha3_512);
-			oidMap.Put("MD2", PkcsObjectIdentifiers.MD2);
-			oidMap.Put("MD4", PkcsObjectIdentifiers.MD4);
-			oidMap.Put("MD5", PkcsObjectIdentifiers.MD5);
+			oidMap.Put("RIPEMD128", ITeleTrusTObjectIdentifiers.RipeMD128);
+			oidMap.Put("RIPEMD160", ITeleTrusTObjectIdentifiers.RipeMD160);
+			oidMap.Put("RIPEMD256", ITeleTrusTObjectIdentifiers.RipeMD256);
+			oidMap.Put("SHA-1", IX509ObjectIdentifiers.IdSha1);
+			oidMap.Put("SHA-224", INistObjectIdentifiers.IdSha224);
+			oidMap.Put("SHA-256", INistObjectIdentifiers.IdSha256);
+			oidMap.Put("SHA-384", INistObjectIdentifiers.IdSha384);
+			oidMap.Put("SHA-512", INistObjectIdentifiers.IdSha512);
+			oidMap.Put("SHA-512/224", INistObjectIdentifiers.IdSha512_224);
+			oidMap.Put("SHA-512/256", INistObjectIdentifiers.IdSha512_256);
+			oidMap.Put("SHA3-224", INistObjectIdentifiers.IdSha3_224);
+			oidMap.Put("SHA3-256", INistObjectIdentifiers.IdSha3_256);
+			oidMap.Put("SHA3-384", INistObjectIdentifiers.IdSha3_384);
+			oidMap.Put("SHA3-512", INistObjectIdentifiers.IdSha3_512);
+			oidMap.Put("MD2", IPkcsObjectIdentifiers.Md2);
+			oidMap.Put("MD4", IPkcsObjectIdentifiers.Md4);
+			oidMap.Put("MD5", IPkcsObjectIdentifiers.Md5);
 		}
 	}
 }

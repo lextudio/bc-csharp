@@ -8,7 +8,7 @@ using Org.BouncyCastle.Utilities;
 using Org.BouncyCastle.Utilities.Date;
 namespace Org.BouncyCastle.Tls {
 partial class DtlsRecordLayer {
-	private int ProcessRecord(int received, byte[] record, Span<byte> buffer, DtlsRecordCallback recordCallback) {
+	private int ProcessRecord(int received, byte[] record, Span<byte> buffer, IDtlsRecordCallback recordCallback) {
 		var buffer_ = buffer.ToArray();
 		var result_ = ProcessRecord(received, record, buffer_, 0, buffer.Length, recordCallback);
 		buffer_.CopyTo(buffer);

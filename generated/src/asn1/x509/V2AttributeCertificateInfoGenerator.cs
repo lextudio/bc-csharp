@@ -10,23 +10,22 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerSet = Org.BouncyCastle.Asn1.DerSet;
 
-/*
- * Generator for Version 2 AttributeCertificateInfo
- * <pre>
- * AttributeCertificateInfo ::= SEQUENCE {
- *       version              AttCertVersion -- version is v2,
- *       holder               Holder,
- *       issuer               AttCertIssuer,
- *       signature            AlgorithmIdentifier,
- *       serialNumber         CertificateSerialNumber,
- *       attrCertValidityPeriod   AttCertValidityPeriod,
- *       attributes           SEQUENCE OF Attribute,
- *       issuerUniqueID       UniqueIdentifier OPTIONAL,
- *       extensions           Extensions OPTIONAL
- * }
- * </pre>
- *
- */
+/// <summary>Generator for Version 2 AttributeCertificateInfo</summary>
+/// <remarks>
+/// <code>
+/// AttributeCertificateInfo ::= SEQUENCE {
+///       version              AttCertVersion -- version is v2,
+///       holder               Holder,
+///       issuer               AttCertIssuer,
+///       signature            AlgorithmIdentifier,
+///       serialNumber         CertificateSerialNumber,
+///       attrCertValidityPeriod   AttCertValidityPeriod,
+///       attributes           SEQUENCE OF Attribute,
+///       issuerUniqueID       UniqueIdentifier OPTIONAL,
+///       extensions           Extensions OPTIONAL
+/// }
+/// </code>
+/// </remarks>
 public partial class V2AttributeCertificateInfoGenerator {
 	private DerInteger version;
 
@@ -63,9 +62,6 @@ public partial class V2AttributeCertificateInfoGenerator {
 		attributes.Add(new AttributeX509(new DerObjectIdentifier(oid), new DerSet(value)));
 	}
 
-	/*
-	 * @param attribute
-	 */
 	public virtual void AddAttribute(AttributeX509 attribute) {
 		attributes.Add(attribute);
 	}
@@ -94,10 +90,7 @@ public partial class V2AttributeCertificateInfoGenerator {
 		this.issuerUniqueID = issuerUniqueID;
 	}
 
-	/*
-	 * @deprecated use method taking Extensions
-	 * @param extensions
-	 */
+	/// <remarks>Deprecated. use method taking Extensions</remarks>
 	public virtual void SetExtensions(X509Extensions extensions) {
 		this.extensions = Extensions.GetInstance(extensions.ToAsn1Object());
 	}

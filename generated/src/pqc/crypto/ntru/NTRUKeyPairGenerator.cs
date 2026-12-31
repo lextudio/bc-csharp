@@ -8,12 +8,11 @@ using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using NtruParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruParameterSet;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Key generator for NTRU.
- * <p>
- * Note: the {@link #init(KeyGenerationParameters)} method only accepts {@link NTRUKeyParameters}. Otherwise, a
- * {@link ClassCastException} may occur.
- */
+/// <summary>Key generator for NTRU.</summary>
+/// <remarks>
+/// Note: the <see cref="NtruKeyPairGenerator.Init"/> method only accepts <see cref="NtruKeyParameters"/>. Otherwise, a
+/// <c>ClassCastException</c> may occur.
+/// </remarks>
 public partial class NtruKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private NtruKeyGenerationParameters @params;
 

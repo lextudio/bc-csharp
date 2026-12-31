@@ -17,19 +17,21 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using DerUtf8String = Org.BouncyCastle.Asn1.DerUtf8String;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * Carrier for the contents of a {@link javax.crypto.interfaces.PBEKey} stored
- * in a BCFKS keystore.
- * <pre>
- *     PbkdKeyData ::= SEQUENCE {
- *         keyAlgorithm   UTF8String,
- *         password       OCTET STRING,
- *         salt           [0] IMPLICIT OCTET STRING OPTIONAL,
- *         iterationCount [1] IMPLICIT INTEGER OPTIONAL,
- *         encoded        [2] IMPLICIT OCTET STRING OPTIONAL
- *     }
- * </pre>
- */
+/// <summary>
+/// Carrier for the contents of a <c>javax.crypto.interfaces.PBEKey</c> stored
+/// in a BCFKS keystore.
+/// </summary>
+/// <remarks>
+/// <code>
+///     PbkdKeyData ::= SEQUENCE {
+///         keyAlgorithm   UTF8String,
+///         password       OCTET STRING,
+///         salt           [0] IMPLICIT OCTET STRING OPTIONAL,
+///         iterationCount [1] IMPLICIT INTEGER OPTIONAL,
+///         encoded        [2] IMPLICIT OCTET STRING OPTIONAL
+///     }
+/// </code>
+/// </remarks>
 public partial class PbkdKeyData : Asn1Encodable {
 	private readonly Asn1utf8String keyAlgorithm;
 
@@ -57,7 +59,7 @@ public partial class PbkdKeyData : Asn1Encodable {
 		Asn1OctetString encoded = null;
 		int lastTagNo = -1;
 		for (int i = 2; i != seq.Count; i++) {
-			Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 			if (tagged.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tagged.TagNo + "] repeated or out of order");
 			}
@@ -93,7 +95,7 @@ public partial class PbkdKeyData : Asn1Encodable {
 
 	public virtual string KeyAlgorithm {
 		get {
-			return keyAlgorithm.GetString();
+			return keyAlgorithm.String;
 		}
 	}
 
@@ -115,8 +117,10 @@ public partial class PbkdKeyData : Asn1Encodable {
 		}
 	}
 
-	public virtual byte[] GetKeyEncoding() {
-		return (encoded != null) ? Arrays.Clone(encoded.GetOctets()) : null;
+	public virtual byte[] KeyEncoding {
+		get {
+			return (encoded != null) ? Arrays.Clone(encoded.GetOctets()) : null;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

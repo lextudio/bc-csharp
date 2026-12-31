@@ -21,19 +21,18 @@ internal abstract partial class Field {
 
 	protected long[] temp;
 
-	/*
-	 * Computes the polynomial square of a 64‑bit value over GF(2)[x].
-	 * <p>
-	 * The input is treated as a polynomial of degree at most 63 with coefficients in GF(2).
-	 * The result is a 128‑bit polynomial (degree at most 126) represented as two 64‑bit
-	 * parts: the first element of the returned array is the high 64 bits, the second
-	 * element is the low 64 bits.
-	 * <p>
-	 * The algorithm interleaves zero bits between the bits of the input, which is
-	 * equivalent to squaring in the polynomial ring GF(2)[x].
-	 *
-	 * @param x the 64‑bit input value (coefficients of the polynomial, LSB = coefficient of x^0)
-	 */
+	/// <summary>Computes the polynomial square of a 64‑bit value over GF(2)[x].</summary>
+	/// <param name="x">the 64‑bit input value (coefficients of the polynomial, LSB = coefficient of x^0)</param>
+	/// <remarks>
+	/// <para>
+	/// The input is treated as a polynomial of degree at most 63 with coefficients in GF(2).
+	/// The result is a 128‑bit polynomial (degree at most 126) represented as two 64‑bit
+	/// parts: the first element of the returned array is the high 64 bits, the second
+	/// element is the low 64 bits.
+	/// </para><para>
+	/// The algorithm interleaves zero bits between the bits of the input, which is
+	/// equivalent to squaring in the polynomial ring GF(2)[x].</para>
+	/// </remarks>
 	internal static void Poly64_sqr_s(long[] @out, int outOff, long x) {
 		long y = x >>> 32;
 		x &= C5;
@@ -471,22 +470,20 @@ internal abstract partial class Field {
 
 	public abstract void GF_mul_s(long[] c, long[] a, long[] b);
 
-	/*
-	 * Inverse Mersenne S-box with e1 = 49
-	 */
+	/// <summary>Inverse Mersenne S-box with e1 = 49</summary>
 	public abstract void GF_exp_invmer_e_1(long[] @out, long[] @in);
 
 	public abstract void GF_exp_invmer_e_2(long[] @out, long[] @in);
 
-	/*
-	 * Mersenne exponentiation with e_star = 3
-	 * out = in^(2^3 - 1) = in^7
-	 */
+	/// <summary>
+	/// Mersenne exponentiation with e_star = 3
+	/// out = in^(2^3 - 1) = in^7
+	/// </summary>
 	public abstract void GF_exp_mer_e_star(long[] @out, long[] @in);
 
-	/*
-	 * GF multiplication with addition: c += a * b (schoolbook method)
-	 * This uses poly64_mul_s (schoolbook 64-bit multiplication)
-	 */
+	/// <summary>
+	/// GF multiplication with addition: c += a * b (schoolbook method)
+	/// This uses poly64_mul_s (schoolbook 64-bit multiplication)
+	/// </summary>
 	public abstract void GF_mul_add_s(long[] c, long[] a, long[] b);
 }

@@ -29,13 +29,13 @@ internal partial class PolyVec {
 		}
 	}
 
-	/*
-	 * The forward NTT without the Barrett reduction of {@link Poly#polyNtt()}. Each of the 7 layers adds a
-	 * Plantard product in [-(q + 1) / 2, q / 2] to a coefficient or subtracts it, so inputs of at most q in
-	 * absolute value give outputs of at most q + 7 * (q + 1) / 2 = 14,984 (PlantardTransformTest). That is
-	 * enough for the second operand of {@link #pointwiseAccumulate} and for a sum with a coefficient of at
-	 * most (q + 1) / 2 that is reduced before it is used.
-	 */
+	/// <summary>
+	/// The forward NTT without the Barrett reduction of <c>Poly.polyNtt()</c>. Each of the 7 layers adds a
+	/// Plantard product in [-(q + 1) / 2, q / 2] to a coefficient or subtracts it, so inputs of at most q in
+	/// absolute value give outputs of at most q + 7 * (q + 1) / 2 = 14,984 (PlantardTransformTest). That is
+	/// enough for the second operand of <c>pointwiseAccumulate</c> and for a sum with a coefficient of at
+	/// most (q + 1) / 2 that is reduced before it is used.
+	/// </summary>
 	internal virtual void PolyVecNttUnreduced() {
 		for (int i = 0; i < m_vec.Length; i++) {
 			PlantardTransform.Ntt(m_vec[i].Coeffs);
@@ -48,10 +48,10 @@ internal partial class PolyVec {
 		}
 	}
 
-	/*
-	 * Compress to 11 bits for k = 4 and to 10 bits otherwise. Every coefficient must lie in [-1667, 3331];
-	 * the result is then the same as for the coefficient mod q (CompressTest).
-	 */
+	/// <summary>
+	/// Compress to 11 bits for k = 4 and to 10 bits otherwise. Every coefficient must lie in [-1667, 3331];
+	/// the result is then the same as for the coefficient mod q (CompressTest).
+	/// </summary>
 	internal virtual void CompressPolyVec(byte[] rBuf, int rOff) {
 		int pos = rOff;
 		if (m_vec.Length == 4) {
@@ -168,19 +168,19 @@ internal partial class PolyVec {
 		}
 	}
 
-	/*
-	 * This vector together with the products that its base multiplications need. Made once, it serves
-	 * every product against this vector.
-	 */
+	/// <summary>
+	/// This vector together with the products that its base multiplications need. Made once, it serves
+	/// every product against this vector.
+	/// </summary>
 	internal virtual PolyVec.MulCache DoMulCache() {
 		return new PolyVec.MulCache(this);
 	}
 
-	/*
-	 * A vector in the NTT domain and, for each of its polynomials, the N / 2 products of
-	 * {@link Poly#mulCache(short[])}. They are taken from the vector when this is made: the vector must
-	 * not change while this is in use.
-	 */
+	/// <summary>
+	/// A vector in the NTT domain and, for each of its polynomials, the N / 2 products of
+	/// <c>Poly.mulCache(short[])</c>. They are taken from the vector when this is made: the vector must
+	/// not change while this is in use.
+	/// </summary>
 	internal partial class MulCache {
 		internal readonly PolyVec vector;
 
@@ -194,10 +194,10 @@ internal partial class PolyVec {
 			}
 		}
 
-		/*
-		 * Overwrite the products and drop them: a product with this afterwards throws a
-		 * NullPointerException instead of using stale values.
-		 */
+		/// <summary>
+		/// Overwrite the products and drop them: a product with this afterwards throws a
+		/// NullPointerException instead of using stale values.
+		/// </summary>
 		internal virtual void Clear() {
 			for (int i = 0; i < products.Length; i++) {
 				Arrays.Fill(products[i], unchecked((short)(0)));
@@ -206,18 +206,19 @@ internal partial class PolyVec {
 		}
 	}
 
-	/*
-	 * out = inp1 . inp2 * -2^-32 in the NTT domain, each output coefficient in [-(q + 1) / 2, q / 2].
-	 * <p>
-	 * The products are summed exactly and each output coefficient is reduced once, by a Plantard
-	 * reduction. With |inp1| &lt;= 4095 (the 12-bit encoding, which a private key's s is not checked
-	 * against q), |inp2| &lt;= 14,984 (the bound of {@link #polyVecNttUnreduced()}) and its cached products
-	 * at most (q + 1) / 2 in absolute value, a sum over k &lt;= 4 terms is at most 8 * 4095 * 14,984 =
-	 * 490,875,840 in absolute value, inside the q^2 * 2^6 = 709,263,424 the Plantard reduction is exact
-	 * for. Below 2^31 its result is the centred remainder ({@link Reduce#plantardMul}), so it is the same
-	 * whichever representative of inp2 mod q is used. The factor of -2^-32 is removed by the inverse
-	 * NTT's final scaling, or by {@link Poly#removePlantardFactor()}.
-	 */
+	/// <summary>
+	/// out = inp1 . inp2 * -2^-32 in the NTT domain, each output coefficient in [-(q + 1) / 2, q / 2].
+	/// </summary>
+	/// <remarks>
+	/// The products are summed exactly and each output coefficient is reduced once, by a Plantard
+	/// reduction. With |inp1| &lt;= 4095 (the 12-bit encoding, which a private key's s is not checked
+	/// against q), |inp2| &lt;= 14,984 (the bound of <c>polyVecNttUnreduced()</c>) and its cached products
+	/// at most (q + 1) / 2 in absolute value, a sum over k &lt;= 4 terms is at most 8 * 4095 * 14,984 =
+	/// 490,875,840 in absolute value, inside the q^2 * 2^6 = 709,263,424 the Plantard reduction is exact
+	/// for. Below 2^31 its result is the centred remainder (<c>Reduce.plantardMul</c>), so it is the same
+	/// whichever representative of inp2 mod q is used. The factor of -2^-32 is removed by the inverse
+	/// NTT's final scaling, or by <c>Poly.removePlantardFactor()</c>.
+	/// </remarks>
 	internal static void PointwiseAccumulate(Poly @out, PolyVec inp1, PolyVec.MulCache inp2) {
 		int[] acc = new int[MLKemEngine.N];
 		for (int i = 0; i < inp1.m_vec.Length; i++) {

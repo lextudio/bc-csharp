@@ -8,14 +8,14 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using ContentInfo = Org.BouncyCastle.Asn1.Cms.ContentInfo;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <pre>
- *     DVCSTime ::= CHOICE  {
- *         genTime                      GeneralizedTime,
- *         timeStampToken               ContentInfo
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     DVCSTime ::= CHOICE  {
+///         genTime                      GeneralizedTime,
+///         timeStampToken               ContentInfo
+///     }
+/// </code>
+/// </summary>
 public partial class DvcsTime : Asn1Encodable, IAsn1Choice {
 	private readonly Asn1GeneralizedTime genTime;
 
@@ -52,17 +52,21 @@ public partial class DvcsTime : Asn1Encodable, IAsn1Choice {
 		if (!@explicit) {
 			throw new System.ArgumentException("choice item must be explicitly tagged");
 		}
-		return GetInstance(Asn1TaggedObject.GetContextInstance(obj).GetExplicitBaseObject());
+		return GetInstance(Asn1TaggedObject.GetContextInstance(obj).ExplicitBaseObject);
 		// must be explicitly tagged
 	}
 
 	// selectors:
-	public virtual Asn1GeneralizedTime GetGenTime() {
-		return genTime;
+	public virtual Asn1GeneralizedTime GenTime {
+		get {
+			return genTime;
+		}
 	}
 
-	public virtual ContentInfo GetTimeStampToken() {
-		return timeStampToken;
+	public virtual ContentInfo TimeStampToken {
+		get {
+			return timeStampToken;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

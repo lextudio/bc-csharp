@@ -43,17 +43,17 @@ public partial class Cast5CbcParameters : Asn1Encodable {
 		return keyLength.IntValueExact;
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * cast5CBCParameters ::= SEQUENCE {
-	 *                           iv         OCTET STRING DEFAULT 0,
-	 *                                  -- Initialization vector
-	 *                           keyLength  INTEGER
-	 *                                  -- Key length, in bits
-	 *                      }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// cast5CBCParameters ::= SEQUENCE {
+	///                           iv         OCTET STRING DEFAULT 0,
+	///                                  -- Initialization vector
+	///                           keyLength  INTEGER
+	///                                  -- Key length, in bits
+	///                      }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(iv, keyLength);
 	}

@@ -27,30 +27,24 @@ public partial class SigPolicyQualifiers : Asn1Encodable {
 		qualifiers = new DerSequence(qualifierInfos);
 	}
 
-	/*
-	 * Return the number of qualifier info elements present.
-	 *
-	 * @return number of elements present.
-	 */
+	/// <summary>Return the number of qualifier info elements present.</summary>
+	/// <returns>number of elements present.</returns>
 	public virtual int Size() {
 		return qualifiers.Count;
 	}
 
-	/*
-	 * Return the SigPolicyQualifierInfo at index i.
-	 *
-	 * @param i index of the info of interest
-	 * @return the info at index i.
-	 */
+	/// <summary>Return the SigPolicyQualifierInfo at index i.</summary>
+	/// <param name="i">index of the info of interest</param>
+	/// <returns>the info at index i.</returns>
 	public virtual SigPolicyQualifierInfo GetInfoAt(int i) {
 		return SigPolicyQualifierInfo.GetInstance(qualifiers.GetObjectAt(i));
 	}
 
-	/*
-	 * <pre>
-	 * SigPolicyQualifiers ::= SEQUENCE SIZE (1..MAX) OF SigPolicyQualifierInfo
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// SigPolicyQualifiers ::= SEQUENCE SIZE (1..MAX) OF SigPolicyQualifierInfo
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		return qualifiers;
 	}

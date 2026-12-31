@@ -12,22 +12,22 @@ using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecret
 using SakkePrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.SakkePrivateKeyParameters;
 using SakkePublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.SakkePublicKeyParameters;
 
-/*
- * Implements the receiver side of the SAKKE (Sakai-Kasahara Key Encryption) protocol
- * as defined in RFC 6508. This class extracts the shared secret value (SSV) from
- * encapsulated data using the receiver's private key.
- * <p>
- * The extraction process follows these steps (RFC 6508, Section 6.2.2):
- * <ol>
- *   <li>Parse encapsulated data into R_(b,S) and H</li>
- *   <li>Compute pairing result w = &lt;R_(b,S), K_(b,S)&gt;</li>
- *   <li>Recover SSV via SSV = H XOR HashToIntegerRange(w, 2^n)</li>
- *   <li>Validate R_(b,S) by recomputing it with derived parameters</li>
- * </ol>
- * </p>
- *
- * @see <a href="https://datatracker.ietf.org/doc/html/rfc6508">Sakai-Kasahara Key Encryption (SAKKE)</a>
- */
+/// <summary>
+/// Implements the receiver side of the SAKKE (Sakai-Kasahara Key Encryption) protocol
+/// as defined in RFC 6508. This class extracts the shared secret value (SSV) from
+/// encapsulated data using the receiver's private key.
+/// </summary>
+/// <seealso href="https://datatracker.ietf.org/doc/html/rfc6508"/>
+/// <remarks>
+/// <para>
+/// The extraction process follows these steps (RFC 6508, Section 6.2.2):
+/// </para><list type="number">
+///   <item><description>Parse encapsulated data into R_(b,S) and H</description></item>
+///   <item><description>Compute pairing result w = &lt;R_(b,S), K_(b,S)&gt;</description></item>
+///   <item><description>Recover SSV via SSV = H XOR HashToIntegerRange(w, 2^n)</description></item>
+///   <item><description>Validate R_(b,S) by recomputing it with derived parameters</description></item>
+/// </list>
+/// </remarks>
 public partial class SakkekemExtractor : IEncapsulatedSecretExtractor {
 	private readonly ECCurve curve;
 
@@ -48,21 +48,20 @@ public partial class SakkekemExtractor : IEncapsulatedSecretExtractor {
 
 	private readonly IDigest digest;
 
-	/*
-	 * Initializes the extractor with cryptographic parameters from the receiver's private key.
-	 *
-	 * @param privateKey The receiver's private key containing public parameters
-	 *                   (curve, prime, generator, etc.) and the Receiver Secret Key (RSK).
-	 *                   Must not be {@code null}.
-	 */
+	/// <summary>Initializes the extractor with cryptographic parameters from the receiver's private key.</summary>
+	/// <param name="privateKey">
+	/// The receiver's private key containing public parameters
+	///                   (curve, prime, generator, etc.) and the Receiver Secret Key (RSK).
+	///                   Must not be <c>null</c>.
+	/// </param>
 	public SakkekemExtractor(SakkePrivateKeyParameters privateKey) {
-		SakkePublicKeyParameters publicKey = privateKey.GetPublicParams();
-		this.curve = publicKey.GetCurve();
-		this.q = publicKey.GetQ();
-		this.P = publicKey.GetPoint();
-		this.p = publicKey.GetPrime();
+		SakkePublicKeyParameters publicKey = privateKey.PublicParams;
+		this.curve = publicKey.Curve;
+		this.q = publicKey.Q;
+		this.P = publicKey.Point;
+		this.p = publicKey.Prime;
 		this.Z_S = publicKey.GetZ();
-		this.identifier = publicKey.GetIdentifier();
+		this.identifier = publicKey.Identifier;
 		// the scalar derives from the master secret, so all three steps that touch it are constant
 		// time: BigIntegers.modAdd rather than add(...).mod(q) to canonicalise the sum,
 		// BigIntegers.modOddInverse rather than BigInteger.modInverse, which is variable time in the
@@ -82,22 +81,21 @@ public partial class SakkekemExtractor : IEncapsulatedSecretExtractor {
 		// it is public, and (b + z)^-1 mod q does not depend on which representative of b we use,
 		// so the RSK is the same value this computed before modAdd was introduced. Note b is still
 		// used unreduced everywhere else, since the hash and the encoding are over its bytes.
-		this.K_bs = ECAlgorithms.MultiplySecret(P, BigIntegers.ModOddInverse(q, BigIntegers.ModAdd(q, this.identifier.Mod(q), privateKey.GetMasterSecret())), q).Normalize();
+		this.K_bs = ECAlgorithms.MultiplySecret(P, BigIntegers.ModOddInverse(q, BigIntegers.ModAdd(q, this.identifier.Mod(q), privateKey.MasterSecret)), q).Normalize();
 		this.n = publicKey.GetN();
-		this.digest = publicKey.GetDigest();
+		this.digest = publicKey.Digest;
 	}
 
-	/*
-	 * Extracts the shared secret value (SSV) from encapsulated data as per RFC 6508.
-	 *
-	 * @param encapsulation The encapsulated data containing:
-	 *                      <ul>
-	 *                        <li>R_(b,S): Elliptic curve point (uncompressed format, 257 bytes)</li>
-	 *                        <li>H: Integer value (n/8 bytes)</li>
-	 *                      </ul>
-	 * @return The extracted SSV as a byte array.
-	 * @throws IllegalStateException If: Validation of R_(b,S) fails
-	 */
+	/// <summary>Extracts the shared secret value (SSV) from encapsulated data as per RFC 6508.</summary>
+	/// <param name="encapsulation">
+	/// The encapsulated data containing:
+	///                      <list type="bullet">
+	///                        <item><description>R_(b,S): Elliptic curve point (uncompressed format, 257 bytes)</description></item>
+	///                        <item><description>H: Integer value (n/8 bytes)</description></item>
+	///                      </list>
+	/// </param>
+	/// <returns>The extracted SSV as a byte array.</returns>
+	/// <remarks>Throws <c>IllegalStateException</c> If: Validation of R_(b,S) fails</remarks>
 	public virtual byte[] ExtractSecret(byte[] encapsulation) {
 		// Step 1: Parse Encapsulated Data (R_bS, H)
 		ECPoint R_bS = curve.DecodePoint(Arrays.CopyOfRange(encapsulation, 0, 257));
@@ -129,16 +127,15 @@ public partial class SakkekemExtractor : IEncapsulatedSecretExtractor {
 		}
 	}
 
-	/*
-	 * Computes the Tate-Lichtenbaum pairing &lt;R, Q&gt; for SAKKE validation.
-	 * Follows the pairing algorithm described in RFC 6508, Section 3.2.
-	 *
-	 * @param R First pairing input (elliptic curve point)
-	 * @param Q Second pairing input (elliptic curve point)
-	 * @param p Prime field characteristic
-	 * @param q Subgroup order
-	 * @return Pairing result in PF_p[q], represented as a field element
-	 */
+	/// <summary>
+	/// Computes the Tate-Lichtenbaum pairing &lt;R, Q&gt; for SAKKE validation.
+	/// Follows the pairing algorithm described in RFC 6508, Section 3.2.
+	/// </summary>
+	/// <param name="R">First pairing input (elliptic curve point)</param>
+	/// <param name="Q">Second pairing input (elliptic curve point)</param>
+	/// <param name="p">Prime field characteristic</param>
+	/// <param name="q">Subgroup order</param>
+	/// <returns>Pairing result in PF_p[q], represented as a field element</returns>
 	internal static BigInteger ComputePairing(ECPoint R, ECPoint Q, BigInteger p, BigInteger q) {
 		// v = (1,0) in F_p^2
 		BigInteger[] v = new BigInteger[] { BigInteger.ONE, BigInteger.ZERO };
@@ -180,28 +177,22 @@ public partial class SakkekemExtractor : IEncapsulatedSecretExtractor {
 		return v[1].Multiply(v0Inv).Mod(p);
 	}
 
-	/*
-	 * Performs multiplication in F_p^2 field.
-	 *
-	 * @param a0 Real component of first operand
-	 * @param b0 Imaginary component of first operand
-	 * @param a1 Real component of second operand
-	 * @param b1 Imaginary component of second operand
-	 * @param p      Prime field characteristic
-	 * @return Result of multiplication in F_p^2 as [real, imaginary] array
-	 */
+	/// <summary>Performs multiplication in F_p^2 field.</summary>
+	/// <param name="a0">Real component of first operand</param>
+	/// <param name="b0">Imaginary component of first operand</param>
+	/// <param name="a1">Real component of second operand</param>
+	/// <param name="b1">Imaginary component of second operand</param>
+	/// <param name="p">Prime field characteristic</param>
+	/// <returns>Result of multiplication in F_p^2 as [real, imaginary] array</returns>
 	internal static BigInteger[] Fp2Multiply(BigInteger a0, BigInteger b0, BigInteger a1, BigInteger b1, BigInteger p) {
 		return new BigInteger[] { a0.Multiply(a1).Subtract(b0.Multiply(b1)).Mod(p), a0.Multiply(b1).Add(b0.Multiply(a1)).Mod(p) };
 	}
 
-	/*
-	 * Computes squaring operation in F_p^2 field.
-	 *
-	 * @param a Real component of input
-	 * @param b Imaginary component of input
-	 * @param p        Prime field characteristic
-	 * @return Squared result in F_p^2 as [newX, newY] array
-	 */
+	/// <summary>Computes squaring operation in F_p^2 field.</summary>
+	/// <param name="a">Real component of input</param>
+	/// <param name="b">Imaginary component of input</param>
+	/// <param name="p">Prime field characteristic</param>
+	/// <returns>Squared result in F_p^2 as [newX, newY] array</returns>
 	internal static BigInteger[] Fp2PointSquare(BigInteger a, BigInteger b, BigInteger p) {
 		return new BigInteger[] { a.Add(b).Multiply(a.Subtract(b)).Mod(p), a.Multiply(b).ShiftLeft(1).Mod(p) };
 	}

@@ -16,10 +16,10 @@ using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRa
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Essentially the Cramer-Shoup encryption / decryption algorithms according to
- * "A practical public key cryptosystem provably secure against adaptive chosen ciphertext attack." (Crypto 1998)
- */
+/// <summary>
+/// Essentially the Cramer-Shoup encryption / decryption algorithms according to
+/// "A practical public key cryptosystem provably secure against adaptive chosen ciphertext attack." (Crypto 1998)
+/// </summary>
 public partial class CramerShoupCoreEngine {
 	private static readonly BigInteger ONE = BigInteger.ValueOf(1);
 
@@ -31,24 +31,18 @@ public partial class CramerShoupCoreEngine {
 
 	private byte[] label = null;
 
-	/*
-	 * initialise the CramerShoup engine.
-	 *
-	 * @param forEncryption whether this engine should encrypt or decrypt
-	 * @param param         the necessary CramerShoup key parameters.
-	 * @param label         the label for labelled CS as {@link String}
-	 */
+	/// <summary>initialise the CramerShoup engine.</summary>
+	/// <param name="forEncryption">whether this engine should encrypt or decrypt</param>
+	/// <param name="param">the necessary CramerShoup key parameters.</param>
+	/// <param name="label">the label for labelled CS as <c>String</c></param>
 	public virtual void Init(bool forEncryption, ICipherParameters param, string label) {
 		Init(forEncryption, param);
 		this.label = Strings.ToUtf8ByteArray(label);
 	}
 
-	/*
-	 * initialise the CramerShoup engine.
-	 *
-	 * @param forEncryption whether this engine should encrypt or decrypt
-	 * @param param         the necessary CramerShoup key parameters.
-	 */
+	/// <summary>initialise the CramerShoup engine.</summary>
+	/// <param name="forEncryption">whether this engine should encrypt or decrypt</param>
+	/// <param name="param">the necessary CramerShoup key parameters.</param>
 	public virtual void Init(bool forEncryption, ICipherParameters param) {
 		SecureRandom providedRandom = null;
 		if (param is ParametersWithRandom) {
@@ -62,48 +56,52 @@ public partial class CramerShoupCoreEngine {
 		// randomness is needed on both paths now: decryption blinds its private exponents
 		this.random = InitSecureRandom(true, providedRandom);
 		this.forEncryption = forEncryption;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("CramerShoup", ConstraintUtils.BitsOfSecurityFor(key.GetParameters().GetP()), key, Utils.GetPurpose(forEncryption)));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("CramerShoup", ConstraintUtils.BitsOfSecurityFor(key.GetParameters().P), key, Utils.GetPurpose(forEncryption)));
 	}
 
-	/*
-	 * Return the maximum size for an input block to this engine. For Cramer
-	 * Shoup this is always one byte less than the key size on encryption, and
-	 * the same length as the key size on decryption.
-	 * TODO: correct?
-	 * @return maximum size for an input block.
-	 */
-	public virtual int GetInputBlockSize() {
-		int bitSize = key.GetParameters().GetP().BitLength();
-		if (forEncryption) {
-			return (bitSize + 7) / 8 - 1;
-		}
-		else {
-			return (bitSize + 7) / 8;
+	/// <summary>
+	/// Return the maximum size for an input block to this engine. For Cramer
+	/// Shoup this is always one byte less than the key size on encryption, and
+	/// the same length as the key size on decryption.
+	/// TODO: correct?
+	/// </summary>
+	/// <value>maximum size for an input block.</value>
+	public virtual int InputBlockSize {
+		get {
+			int bitSize = key.GetParameters().P.BitLength();
+			if (forEncryption) {
+				return (bitSize + 7) / 8 - 1;
+			}
+			else {
+				return (bitSize + 7) / 8;
+			}
 		}
 	}
 
-	/*
-	 * Return the maximum size for an output block to this engine. For Cramer
-	 * Shoup this is always one byte less than the key size on decryption, and
-	 * the same length as the key size on encryption.
-	 * TODO: correct?
-	 * @return maximum size for an output block.
-	 */
-	public virtual int GetOutputBlockSize() {
-		int bitSize = key.GetParameters().GetP().BitLength();
-		if (forEncryption) {
-			return (bitSize + 7) / 8;
-		}
-		else {
-			return (bitSize + 7) / 8 - 1;
+	/// <summary>
+	/// Return the maximum size for an output block to this engine. For Cramer
+	/// Shoup this is always one byte less than the key size on decryption, and
+	/// the same length as the key size on encryption.
+	/// TODO: correct?
+	/// </summary>
+	/// <value>maximum size for an output block.</value>
+	public virtual int OutputBlockSize {
+		get {
+			int bitSize = key.GetParameters().P.BitLength();
+			if (forEncryption) {
+				return (bitSize + 7) / 8;
+			}
+			else {
+				return (bitSize + 7) / 8 - 1;
+			}
 		}
 	}
 
 	public virtual BigInteger ConvertInput(byte[] @in, int inOff, int inLen) {
-		if (inLen > (GetInputBlockSize() + 1)) {
+		if (inLen > (InputBlockSize + 1)) {
 			throw new DataLengthException("input too large for Cramer Shoup cipher.");
 		}
-		else if (inLen == (GetInputBlockSize() + 1) && forEncryption) {
+		else if (inLen == (InputBlockSize + 1) && forEncryption) {
 			throw new DataLengthException("input too large for Cramer Shoup cipher.");
 		}
 		byte[] block;
@@ -115,7 +113,7 @@ public partial class CramerShoupCoreEngine {
 			block = @in;
 		}
 		BigInteger res = new BigInteger(1, block);
-		if (res.CompareTo(key.GetParameters().GetP()) >= 0) {
+		if (res.CompareTo(key.GetParameters().P) >= 0) {
 			throw new DataLengthException("input too large for Cramer Shoup cipher.");
 		}
 		return res;
@@ -124,15 +122,15 @@ public partial class CramerShoupCoreEngine {
 	public virtual byte[] ConvertOutput(BigInteger result) {
 		byte[] output = result.ToByteArray();
 		if (!forEncryption) {
-			if (output[0] == 0 && output.Length > GetOutputBlockSize()) {
+			if (output[0] == 0 && output.Length > OutputBlockSize) {
 				// have ended up with an extra zero byte, copy down.
 				byte[] tmp = new byte[output.Length - 1];
 				JavaSystem.Arraycopy(output, 1, tmp, 0, tmp.Length);
 				return tmp;
 			}
-			if (output.Length < GetOutputBlockSize()) {
+			if (output.Length < OutputBlockSize) {
 				// have ended up with less bytes than normal, lengthen
-				byte[] tmp = new byte[GetOutputBlockSize()];
+				byte[] tmp = new byte[OutputBlockSize];
 				JavaSystem.Arraycopy(output, 0, tmp, tmp.Length - output.Length, output.Length);
 				return tmp;
 			}
@@ -152,10 +150,10 @@ public partial class CramerShoupCoreEngine {
 		CramerShoupCiphertext result = null;
 		if (!key.IsPrivate && this.forEncryption && key is CramerShoupPublicKeyParameters) {
 			CramerShoupPublicKeyParameters pk = (CramerShoupPublicKeyParameters)key;
-			BigInteger p = pk.GetParameters().GetP();
-			BigInteger g1 = pk.GetParameters().GetG1();
-			BigInteger g2 = pk.GetParameters().GetG2();
-			BigInteger h = pk.GetH();
+			BigInteger p = pk.GetParameters().P;
+			BigInteger g1 = pk.GetParameters().G1;
+			BigInteger g2 = pk.GetParameters().G2;
+			BigInteger h = pk.H;
 			if (!IsValidMessage(input, p)) {
 				return result;
 			}
@@ -182,7 +180,7 @@ public partial class CramerShoupCoreEngine {
 			byte[] @out = new byte[digest.GetDigestSize()];
 			digest.DoFinal(@out, 0);
 			a = new BigInteger(1, @out);
-			v = pk.GetC().ModPow(r, p).Multiply(pk.GetD().ModPow(r.Multiply(a), p)).Mod(p);
+			v = pk.C.ModPow(r, p).Multiply(pk.D.ModPow(r.Multiply(a), p)).Mod(p);
 			result = new CramerShoupCiphertext(u1, u2, e, v);
 		}
 		return result;
@@ -192,13 +190,13 @@ public partial class CramerShoupCoreEngine {
 		BigInteger result = null;
 		if (key.IsPrivate && !this.forEncryption && key is CramerShoupPrivateKeyParameters) {
 			CramerShoupPrivateKeyParameters sk = (CramerShoupPrivateKeyParameters)key;
-			BigInteger p = sk.GetParameters().GetP();
+			BigInteger p = sk.GetParameters().P;
 			IDigest digest = sk.GetParameters().GetH();
-			byte[] u1Bytes = input.GetU1().ToByteArray();
+			byte[] u1Bytes = input.U1.ToByteArray();
 			digest.BlockUpdate(u1Bytes, 0, u1Bytes.Length);
-			byte[] u2Bytes = input.GetU2().ToByteArray();
+			byte[] u2Bytes = input.U2.ToByteArray();
 			digest.BlockUpdate(u2Bytes, 0, u2Bytes.Length);
-			byte[] eBytes = input.GetE().ToByteArray();
+			byte[] eBytes = input.E.ToByteArray();
 			digest.BlockUpdate(eBytes, 0, eBytes.Length);
 			if (this.label != null) {
 				byte[] lBytes = this.label;
@@ -221,12 +219,12 @@ public partial class CramerShoupCoreEngine {
 			// of p-1 before the variable-time modPow sees it. Raising a value coprime to a prime p to
 			// p-1 gives 1, so the results are unchanged. The multiple is of p-1 and not of a subgroup
 			// order: these parameters carry no q, and u1/u2 have only been range checked.
-			BigInteger v = input.u1.ModPow(BigIntegers.CreateBlindedExponent(sk.GetX1().Add(sk.GetY1().Multiply(a)), pSub1, random), p).Multiply(input.u2.ModPow(BigIntegers.CreateBlindedExponent(sk.GetX2().Add(sk.GetY2().Multiply(a)), pSub1, random), p)).Mod(p);
+			BigInteger v = input.u1.ModPow(BigIntegers.CreateBlindedExponent(sk.X1.Add(sk.Y1.Multiply(a)), pSub1, random), p).Multiply(input.u2.ModPow(BigIntegers.CreateBlindedExponent(sk.X2.Add(sk.Y2.Multiply(a)), pSub1, random), p)).Mod(p);
 			// check correctness of ciphertext
 			if (input.v.Equals(v)) {
 				// u1^-z as u1^(p-1-z), so that recovering the message needs no modInverse - which is
 				// not constant time either, and was being applied to a secret-derived value.
-				BigInteger negZ = BigIntegers.CreateBlindedExponent(pSub1.Subtract(sk.GetZ()), pSub1, random);
+				BigInteger negZ = BigIntegers.CreateBlindedExponent(pSub1.Subtract(sk.Z), pSub1, random);
 				result = input.e.Multiply(input.u1.ModPow(negZ, p)).Mod(p);
 			}
 			else {
@@ -240,9 +238,7 @@ public partial class CramerShoupCoreEngine {
 		return BigIntegers.CreateRandomInRange(ONE, p.Subtract(ONE), random);
 	}
 
-	/*
-	 * just checking whether the message m is actually less than the group order p
-	 */
+	/// <summary>just checking whether the message m is actually less than the group order p</summary>
 	private bool IsValidMessage(BigInteger m, BigInteger p) {
 		return m.CompareTo(p) < 0;
 	}
@@ -251,9 +247,7 @@ public partial class CramerShoupCoreEngine {
 		return needed ? CryptoServicesRegistrar.GetSecureRandom(provided) : null;
 	}
 
-	/*
-	 * CS exception for wrong cipher-texts
-	 */
+	/// <summary>CS exception for wrong cipher-texts</summary>
 	public partial class CramerShoupCiphertextException : System.Exception {
 		public CramerShoupCiphertextException(string msg) : base(msg) {
 		}

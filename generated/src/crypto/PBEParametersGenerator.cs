@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Sharpen;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * super class for all Password Based Encryption (PBE) parameter generator classes.
- */
+/// <summary>super class for all Password Based Encryption (PBE) parameter generator classes.</summary>
 public abstract partial class PbeParametersGenerator {
 	protected byte[] mPassword;
 
@@ -13,93 +11,75 @@ public abstract partial class PbeParametersGenerator {
 
 	protected int mIterationCount;
 
-	/*
-	 * base constructor.
-	 */
+	/// <summary>base constructor.</summary>
 	protected PbeParametersGenerator() {
 	}
 
-	/*
-	 * initialise the PBE generator.
-	 *
-	 * @param password the password converted into bytes (see below).
-	 * @param salt the salt to be mixed with the password.
-	 * @param iterationCount the number of iterations the "mixing" function
-	 * is to be applied for.
-	 */
+	/// <summary>initialise the PBE generator.</summary>
+	/// <param name="password">the password converted into bytes (see below).</param>
+	/// <param name="salt">the salt to be mixed with the password.</param>
+	/// <param name="iterationCount">
+	/// the number of iterations the "mixing" function
+	/// is to be applied for.
+	/// </param>
 	public virtual void Init(byte[] password, byte[] salt, int iterationCount) {
 		this.mPassword = password;
 		this.mSalt = salt;
 		this.mIterationCount = iterationCount;
 	}
 
-	/*
-	 * return the password byte array.
-	 *
-	 * @return the password byte array.
-	 */
+	/// <summary>return the password byte array.</summary>
+	/// <returns>the password byte array.</returns>
 	public virtual byte[] Password {
 		get {
 			return mPassword;
 		}
 	}
 
-	/*
-	 * return the salt byte array.
-	 *
-	 * @return the salt byte array.
-	 */
+	/// <summary>return the salt byte array.</summary>
+	/// <returns>the salt byte array.</returns>
 	public virtual byte[] Salt {
 		get {
 			return mSalt;
 		}
 	}
 
-	/*
-	 * return the iteration count.
-	 *
-	 * @return the iteration count.
-	 */
+	/// <summary>return the iteration count.</summary>
+	/// <returns>the iteration count.</returns>
 	public virtual int IterationCount {
 		get {
 			return mIterationCount;
 		}
 	}
 
-	/*
-	 * generate derived parameters for a key of length keySize.
-	 *
-	 * @param keySize the length, in bits, of the key required.
-	 * @return a parameters object representing a key.
-	 */
+	/// <summary>generate derived parameters for a key of length keySize.</summary>
+	/// <param name="keySize">the length, in bits, of the key required.</param>
+	/// <returns>a parameters object representing a key.</returns>
 	public abstract ICipherParameters GenerateDerivedParameters(int keySize);
 
-	/*
-	 * generate derived parameters for a key of length keySize, and
-	 * an initialisation vector (IV) of length ivSize.
-	 *
-	 * @param keySize the length, in bits, of the key required.
-	 * @param ivSize the length, in bits, of the iv required.
-	 * @return a parameters object representing a key and an IV.
-	 */
+	/// <summary>
+	/// generate derived parameters for a key of length keySize, and
+	/// an initialisation vector (IV) of length ivSize.
+	/// </summary>
+	/// <param name="keySize">the length, in bits, of the key required.</param>
+	/// <param name="ivSize">the length, in bits, of the iv required.</param>
+	/// <returns>a parameters object representing a key and an IV.</returns>
 	public abstract ICipherParameters GenerateDerivedParameters(int keySize, int ivSize);
 
-	/*
-	 * generate derived parameters for a key of length keySize, specifically
-	 * for use with a MAC.
-	 *
-	 * @param keySize the length, in bits, of the key required.
-	 * @return a parameters object representing a key.
-	 */
+	/// <summary>
+	/// generate derived parameters for a key of length keySize, specifically
+	/// for use with a MAC.
+	/// </summary>
+	/// <param name="keySize">the length, in bits, of the key required.</param>
+	/// <returns>a parameters object representing a key.</returns>
 	public abstract ICipherParameters GenerateDerivedMacParameters(int keySize);
 
-	/*
-	 * converts a password to a byte array according to the scheme in
-	 * PKCS5 (ascii, no padding)
-	 *
-	 * @param password a character array representing the password.
-	 * @return a byte array representing the password.
-	 */
+	/// <summary>
+	/// converts a password to a byte array according to the scheme in
+	/// PKCS5 (ascii, no padding)
+	/// </summary>
+	/// <param name="password">a character array representing the password.</param>
+	/// <returns>a byte array representing the password.</returns>
 	public static byte[] Pkcs5PasswordToBytes(char[] password) {
 		if (password != null) {
 			byte[] bytes = new byte[password.Length];
@@ -113,13 +93,12 @@ public abstract partial class PbeParametersGenerator {
 		}
 	}
 
-	/*
-	 * converts a password to a byte array according to the scheme in
-	 * PKCS5 (UTF-8, no padding)
-	 *
-	 * @param password a character array representing the password.
-	 * @return a byte array representing the password.
-	 */
+	/// <summary>
+	/// converts a password to a byte array according to the scheme in
+	/// PKCS5 (UTF-8, no padding)
+	/// </summary>
+	/// <param name="password">a character array representing the password.</param>
+	/// <returns>a byte array representing the password.</returns>
 	public static byte[] Pkcs5PasswordToUtf8Bytes(char[] password) {
 		if (password != null) {
 			return Strings.ToUtf8ByteArray(password);
@@ -129,13 +108,12 @@ public abstract partial class PbeParametersGenerator {
 		}
 	}
 
-	/*
-	 * converts a password to a byte array according to the scheme in
-	 * PKCS12 (unicode, big endian, 2 zero pad bytes at the end).
-	 *
-	 * @param password a character array representing the password.
-	 * @return a byte array representing the password.
-	 */
+	/// <summary>
+	/// converts a password to a byte array according to the scheme in
+	/// PKCS12 (unicode, big endian, 2 zero pad bytes at the end).
+	/// </summary>
+	/// <param name="password">a character array representing the password.</param>
+	/// <returns>a byte array representing the password.</returns>
 	public static byte[] Pkcs12PasswordToBytes(char[] password) {
 		if (password != null && password.Length > 0) {
 			// +1 for extra 2 pad bytes.

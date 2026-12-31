@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A Definite length BIT STRING
- */
+/// <summary>A Definite length BIT STRING</summary>
 public partial class DLBitString : DerBitString {
 	public DLBitString(byte[] data) : this(data, 0) {
 	}
@@ -33,7 +31,7 @@ public partial class DLBitString : DerBitString {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.BIT_STRING, contents);
+		@out.WriteEncodingDL(withTag, IBerTags.BitString, contents);
 	}
 
 	internal override Asn1Object ToDLObject() {
@@ -45,11 +43,11 @@ public partial class DLBitString : DerBitString {
 	}
 
 	internal static void Encode(Asn1OutputStream @out, bool withTag, byte[] buf, int off, int len) {
-		@out.WriteEncodingDL(withTag, IBerTags.BIT_STRING, buf, off, len);
+		@out.WriteEncodingDL(withTag, IBerTags.BitString, buf, off, len);
 	}
 
 	internal static void Encode(Asn1OutputStream @out, bool withTag, byte pad, byte[] buf, int off, int len) {
-		@out.WriteEncodingDL(withTag, IBerTags.BIT_STRING, pad, buf, off, len);
+		@out.WriteEncodingDL(withTag, IBerTags.BitString, pad, buf, off, len);
 	}
 
 	internal override Asn1Object ToDERObject() {

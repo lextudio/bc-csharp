@@ -1,28 +1,29 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
 using Org.BouncyCastle.Sharpen;
+using BitsOfSecurityConstraint = Org.BouncyCastle.Crypto.Constraints.BitsOfSecurityConstraint;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServiceProperties;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * SHA-224 as described in RFC 3874
- * <p>
- * Note: SHA-224 provides 112 bits of security (NIST IR 8547, Table 8) and is disallowed under
- * SP 800-131A after 2030. A {@link org.bouncycastle.crypto.constraints.BitsOfSecurityConstraint}
- * of 128 refuses it.
- * </p>
- * <pre>
- *         block  word  digest
- * SHA-1   512    32    160
- * SHA-224 512    32    224
- * SHA-256 512    32    256
- * SHA-384 1024   64    384
- * SHA-512 1024   64    512
- * </pre>
- */
+/// <summary>SHA-224 as described in RFC 3874</summary>
+/// <remarks>
+/// <para>
+/// Note: SHA-224 provides 112 bits of security (NIST IR 8547, Table 8) and is disallowed under
+/// SP 800-131A after 2030. A <see cref="BitsOfSecurityConstraint"/>
+/// of 128 refuses it.
+/// </para>
+/// <code>
+///         block  word  digest
+/// SHA-1   512    32    160
+/// SHA-224 512    32    224
+/// SHA-256 512    32    256
+/// SHA-384 1024   64    384
+/// SHA-512 1024   64    512
+/// </code>
+/// </remarks>
 // TODO[api] Share the block function with SHA256Digest (as LongDigest does for SHA-384/512); only the IVs and the
 // output truncation differ.
 public partial class Sha224Digest : GeneralDigest, IEncodableDigest {
@@ -48,34 +49,27 @@ public partial class Sha224Digest : GeneralDigest, IEncodableDigest {
 
 	private int xOff;
 
-	/*
-	 * Standard constructor
-	 */
-	public Sha224Digest() : this(CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	public Sha224Digest() : this(CryptoServicePurpose.Any) {
 	}
 
-	/*
-	 * Standard constructor, with purpose
-	 */
+	/// <summary>Standard constructor, with purpose</summary>
 	public Sha224Digest(CryptoServicePurpose purpose) : base(purpose) {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 		Reset();
 	}
 
-	/*
-	 * Copy constructor.  This will copy the state of the provided
-	 * message digest.
-	 */
+	/// <summary>
+	/// Copy constructor.  This will copy the state of the provided
+	/// message digest.
+	/// </summary>
 	public Sha224Digest(Sha224Digest t) : base(t) {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 		DoCopy(t);
 	}
 
-	/*
-	 * State constructor - create a digest initialised with the state of a previous one.
-	 *
-	 * @param encodedState the encoded state from the originating digest.
-	 */
+	/// <summary>State constructor - create a digest initialised with the state of a previous one.</summary>
+	/// <param name="encodedState">the encoded state from the originating digest.</param>
 	public Sha224Digest(byte[] encodedState) : base(encodedState) {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 		H1 = Pack.BigEndianToInt(encodedState, 16);
@@ -144,9 +138,7 @@ public partial class Sha224Digest : GeneralDigest, IEncodableDigest {
 		return DIGEST_LENGTH;
 	}
 
-	/*
-	 * reset the chaining variables
-	 */
+	/// <summary>reset the chaining variables</summary>
 	public override void Reset() {
 		base.Reset();
 		/* SHA-224 initial hash value
@@ -307,10 +299,10 @@ public partial class Sha224Digest : GeneralDigest, IEncodableDigest {
 		return ((x >>> 17) | (x << 15)) ^ ((x >>> 19) | (x << 13)) ^ (x >>> 10);
 	}
 
-	/*
-	 * SHA-256 Constants (represent the first 32 bits of the fractional parts of the cube roots of the first sixty-four
-	 * prime numbers)
-	 */
+	/// <summary>
+	/// SHA-256 Constants (represent the first 32 bits of the fractional parts of the cube roots of the first sixty-four
+	/// prime numbers)
+	/// </summary>
 	internal static readonly int[] K = new int[] { 0x428a2f98, 0x71374491, unchecked((int)0xb5c0fbcf), unchecked((int)0xe9b5dba5), 0x3956c25b, 0x59f111f1, unchecked((int)0x923f82a4), unchecked((int)0xab1c5ed5), unchecked((int)0xd807aa98), 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, unchecked((int)0x80deb1fe), unchecked((int)0x9bdc06a7), unchecked((int)0xc19bf174), unchecked((int)0xe49b69c1), unchecked((int)0xefbe4786), 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, unchecked((int)0x983e5152), unchecked((int)0xa831c66d), unchecked((int)0xb00327c8), unchecked((int)0xbf597fc7), unchecked((int)0xc6e00bf3), unchecked((int)0xd5a79147), 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, unchecked((int)0x81c2c92e), unchecked((int)0x92722c85), unchecked((int)0xa2bfe8a1), unchecked((int)0xa81a664b), unchecked((int)0xc24b8b70), unchecked((int)0xc76c51a3), unchecked((int)0xd192e819), unchecked((int)0xd6990624), unchecked((int)0xf40e3585), 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, unchecked((int)0x84c87814), unchecked((int)0x8cc70208), unchecked((int)0x90befffa), unchecked((int)0xa4506ceb), unchecked((int)0xbef9a3f7), unchecked((int)0xc67178f2) };
 
 	public override IMemoable Copy() {
@@ -322,23 +314,25 @@ public partial class Sha224Digest : GeneralDigest, IEncodableDigest {
 		DoCopy(d);
 	}
 
-	public virtual byte[] GetEncodedState() {
-		byte[] state = new byte[52 + xOff * 4 + 1];
-		base.PopulateState(state);
-		Pack.IntToBigEndian(H1, state, 16);
-		Pack.IntToBigEndian(H2, state, 20);
-		Pack.IntToBigEndian(H3, state, 24);
-		Pack.IntToBigEndian(H4, state, 28);
-		Pack.IntToBigEndian(H5, state, 32);
-		Pack.IntToBigEndian(H6, state, 36);
-		Pack.IntToBigEndian(H7, state, 40);
-		Pack.IntToBigEndian(H8, state, 44);
-		Pack.IntToBigEndian(xOff, state, 48);
-		for (int i = 0; i != xOff; i++) {
-			Pack.IntToBigEndian(X[i], state, 52 + (i * 4));
+	public virtual byte[] EncodedState {
+		get {
+			byte[] state = new byte[52 + xOff * 4 + 1];
+			base.PopulateState(state);
+			Pack.IntToBigEndian(H1, state, 16);
+			Pack.IntToBigEndian(H2, state, 20);
+			Pack.IntToBigEndian(H3, state, 24);
+			Pack.IntToBigEndian(H4, state, 28);
+			Pack.IntToBigEndian(H5, state, 32);
+			Pack.IntToBigEndian(H6, state, 36);
+			Pack.IntToBigEndian(H7, state, 40);
+			Pack.IntToBigEndian(H8, state, 44);
+			Pack.IntToBigEndian(xOff, state, 48);
+			for (int i = 0; i != xOff; i++) {
+				Pack.IntToBigEndian(X[i], state, 52 + (i * 4));
+			}
+			state[state.Length - 1] = (byte)purpose.Code;
+			return state;
 		}
-		state[state.Length - 1] = (byte)purpose.GetCode();
-		return state;
 	}
 
 	protected override ICryptoServiceProperties CryptoServiceProperties() {

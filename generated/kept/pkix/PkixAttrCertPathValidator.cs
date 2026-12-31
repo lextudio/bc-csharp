@@ -26,7 +26,7 @@ namespace Org.BouncyCastle.Pkix
         /// <exception cref="PkixCertPathValidatorException">The verification fails.</exception>
         public virtual PkixCertPathValidatorResult Validate(PkixCertPath certPath, PkixParameters pkixParams)
         {
-            if (!(pkixParams.GetTargetConstraintsAttrCert() is X509AttrCertStoreSelector attrCertSelector))
+            if (!(pkixParams.TargetConstraintsAttrCert is X509AttrCertStoreSelector attrCertSelector))
             {
                 throw new ArgumentException(
                     "TargetConstraints must be an instance of " + typeof(X509AttrCertStoreSelector).FullName,

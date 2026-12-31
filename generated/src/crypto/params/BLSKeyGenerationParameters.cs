@@ -11,7 +11,9 @@ public partial class BlsKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = blsParameters;
 	}
 
-	public virtual BlsParameters GetParameters() {
-		return @params;
+	public virtual BlsParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

@@ -17,11 +17,8 @@ internal partial class MLKemIndCpa {
 		this.engine = engine;
 	}
 
-	/*
-	 * Generates IndCpa Key Pair
-	 *
-	 * @return KeyPair where each key is represented as bytes
-	 */
+	/// <summary>Generates IndCpa Key Pair</summary>
+	/// <returns>KeyPair where each key is represented as bytes</returns>
 	internal virtual byte[][] GenerateKeyPair(byte[] d) {
 		int K = engine.K;
 		PolyVec secretKey = new PolyVec(K);
@@ -36,7 +33,7 @@ internal partial class MLKemIndCpa {
 			matrixA[i] = new PolyVec(K);
 		}
 		GenerateMatrixA(matrixA, buf, false);
-		ShakeDigest xof = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+		ShakeDigest xof = new ShakeDigest(256, CryptoServicePurpose.Internal);
 		byte nonce = 0;
 		if (engine.Eta1 == 2) {
 			for (int i = 0; i < K; i++) {
@@ -108,7 +105,7 @@ internal partial class MLKemIndCpa {
 			matrixATransposed[i] = new PolyVec(K);
 		}
 		GenerateMatrixA(matrixATransposed, seed, true);
-		ShakeDigest xof = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+		ShakeDigest xof = new ShakeDigest(256, CryptoServicePurpose.Internal);
 		if (engine.Eta1 == 2) {
 			for (int i = 0; i < K; i++) {
 				sp.GetVectorIndex(i).GetNoiseEta2(xof, coins, coinsOff, nonce++);
@@ -204,7 +201,7 @@ internal partial class MLKemIndCpa {
 
 	internal virtual void GenerateMatrixA(PolyVec[] aMatrix, byte[] seed, bool transpose) {
 		int K = engine.K;
-		ShakeDigest xof = new ShakeDigest(128, CryptoServicePurpose.INTERNAL);
+		ShakeDigest xof = new ShakeDigest(128, CryptoServicePurpose.Internal);
 		byte[] buf = new byte[NUM_MATRIX_BLOCKS * SHAKE128_RATE + 2];
 		for (int i = 0; i < K; i++) {
 			for (int j = 0; j < K; j++) {
@@ -223,10 +220,10 @@ internal partial class MLKemIndCpa {
 		}
 	}
 
-	/*
-	 * FIPS 203 Algorithm 7 (SampleNTT): fill a with coefficients rejection sampled from the XOF output, read as one
-	 * continuous stream. buf must hold at least NUM_MATRIX_BLOCKS * SHAKE128_RATE + 2 bytes.
-	 */
+	/// <summary>
+	/// FIPS 203 Algorithm 7 (SampleNTT): fill a with coefficients rejection sampled from the XOF output, read as one
+	/// continuous stream. buf must hold at least NUM_MATRIX_BLOCKS * SHAKE128_RATE + 2 bytes.
+	/// </summary>
 	internal static void SampleNtt(IXof xof, Poly a, byte[] buf) {
 		int buflen = NUM_MATRIX_BLOCKS * SHAKE128_RATE;
 		xof.Output(buf, 0, buflen);
@@ -242,17 +239,17 @@ internal partial class MLKemIndCpa {
 		}
 	}
 
-	/*
-	 * Accept the 12-bit candidates below q into outputBuffer[coeffOff], ..., outputBuffer[coeffOff + len - 1]
-	 * and return how many were accepted. Each candidate is written to the next free slot, and the slot is
-	 * only taken (ctr advances) if the candidate is below q, so no candidate's acceptance is branched on
-	 * directly; about one candidate in five, at random, is rejected. The checks of ctr &lt; len, here and
-	 * in the loop condition, still depend on how many candidates were accepted, so the time taken shows
-	 * how many candidates were read, though not which were rejected. The matrix is derived from the public
-	 * seed rho, so neither is secret. A rejected candidate can be left in slot coeffOff + ctr, which is
-	 * still free (ctr &lt; len): the next candidate is written there again, and {@link #sampleNtt} goes on
-	 * until all N slots hold accepted candidates.
-	 */
+	/// <summary>
+	/// Accept the 12-bit candidates below q into outputBuffer[coeffOff], ..., outputBuffer[coeffOff + len - 1]
+	/// and return how many were accepted. Each candidate is written to the next free slot, and the slot is
+	/// only taken (ctr advances) if the candidate is below q, so no candidate's acceptance is branched on
+	/// directly; about one candidate in five, at random, is rejected. The checks of ctr &lt; len, here and
+	/// in the loop condition, still depend on how many candidates were accepted, so the time taken shows
+	/// how many candidates were read, though not which were rejected. The matrix is derived from the public
+	/// seed rho, so neither is secret. A rejected candidate can be left in slot coeffOff + ctr, which is
+	/// still free (ctr &lt; len): the next candidate is written there again, and <c>sampleNtt</c> goes on
+	/// until all N slots hold accepted candidates.
+	/// </summary>
 	private static int RejectionSampling(Poly outputBuffer, int coeffOff, int len, byte[] inpBuf, int inpBufLen) {
 		short Q = unchecked((short)MLKemEngine.Q);
 		int ctr = 0;

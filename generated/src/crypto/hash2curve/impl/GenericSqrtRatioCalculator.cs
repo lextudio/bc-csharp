@@ -6,35 +6,34 @@ using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using H2cUtils = Org.BouncyCastle.Crypto.Hash2curve.H2cUtils;
 using ISqrtRatioCalculator = Org.BouncyCastle.Crypto.Hash2curve.ISqrtRatioCalculator;
 
-/*
- * Generic implementation of the sqrt_ratio(u, v) operation defined in RFC 9380.
- *
- * <p>
- * This computes a square root of u/v in the prime field Fp associated with an elliptic curve, when
- * such a square root exists, and otherwise returns a valid square root of z·u/v for a fixed
- * quadratic non-residue z. This function is a required component of all map-to-curve constructions
- * in RFC 9380, including the Simplified SWU and Elligator 2 maps.
- * </p>
- *
- * <p>
- * RFC 9380 defines optimized sqrt_ratio formulas for certain curves where the field prime p
- * satisfies special congruences (e.g. p ≡ 3 mod 4 or p ≡ 5 mod 8). However, those optimizations are
- * curve-specific and do not apply to all hash-to-curve suites. This implementation instead follows
- * the fully generic algorithm from Appendix F.2.1.1 of RFC 9380, which is valid for any elliptic curve
- * defined over a prime field Fp.
- * </p>
- *
- * <p>
- * This generic version supports all curves used in the RFC 9380 test vectors, including the NIST
- * P-256 / P-384 / P-521 curves, Curve25519, Edwards25519 (Ristretto255), Curve448, and Edwards448
- * (Decaf448). It provides a single uniform implementation suitable for all supported hash-to-curve
- * suites.
- * </p>
- */
+/// <summary>Generic implementation of the sqrt_ratio(u, v) operation defined in RFC 9380.</summary>
+/// <remarks>
+/// <para>
+/// This computes a square root of u/v in the prime field Fp associated with an elliptic curve, when
+/// such a square root exists, and otherwise returns a valid square root of z·u/v for a fixed
+/// quadratic non-residue z. This function is a required component of all map-to-curve constructions
+/// in RFC 9380, including the Simplified SWU and Elligator 2 maps.
+/// </para>
+///
+/// <para>
+/// RFC 9380 defines optimized sqrt_ratio formulas for certain curves where the field prime p
+/// satisfies special congruences (e.g. p ≡ 3 mod 4 or p ≡ 5 mod 8). However, those optimizations are
+/// curve-specific and do not apply to all hash-to-curve suites. This implementation instead follows
+/// the fully generic algorithm from Appendix F.2.1.1 of RFC 9380, which is valid for any elliptic curve
+/// defined over a prime field Fp.
+/// </para>
+///
+/// <para>
+/// This generic version supports all curves used in the RFC 9380 test vectors, including the NIST
+/// P-256 / P-384 / P-521 curves, Curve25519, Edwards25519 (Ristretto255), Curve448, and Edwards448
+/// (Decaf448). It provides a single uniform implementation suitable for all supported hash-to-curve
+/// suites.
+/// </para>
+/// </remarks>
 public partial class GenericSqrtRatioCalculator : ISqrtRatioCalculator {
 	/* The elliptic curve for the instance */
 	//    private final ECCurve curve;
-	/* A non-square element of F */
+	/// <summary>A non-square element of F</summary>
 	//    private final BigInteger z;
 	private readonly BigInteger q;
 
@@ -52,14 +51,15 @@ public partial class GenericSqrtRatioCalculator : ISqrtRatioCalculator {
 
 	private readonly BigInteger c7;
 
-	/*
-	 * Constructs a {@code GenericSqrtRatioCalculator} instance with the specified elliptic curve and a
-	 * given value z.
-	 *
-	 * @param curve the elliptic curve over a finite field to be used for square root and ratio
-	 * calculations
-	 * @param z a non-square element of F
-	 */
+	/// <summary>
+	/// Constructs a <c>GenericSqrtRatioCalculator</c> instance with the specified elliptic curve and a
+	/// given value z.
+	/// </summary>
+	/// <param name="curve">
+	/// the elliptic curve over a finite field to be used for square root and ratio
+	/// calculations
+	/// </param>
+	/// <param name="z">a non-square element of F</param>
 	public GenericSqrtRatioCalculator(ECCurve curve, BigInteger z) {
 		//        this.curve = curve;
 		this.q = curve.Field.Characteristic;
@@ -85,7 +85,7 @@ public partial class GenericSqrtRatioCalculator : ISqrtRatioCalculator {
 		return c1;
 	}
 
-	/* {@inheritDoc} */
+	/// <inheritdoc/>
 	public virtual global::Org.BouncyCastle.Crypto.Hash2curve.Impl.SqrtRatio SqrtRatio(BigInteger u, BigInteger v) {
 		BigInteger tv1 = this.c6;
 		BigInteger tv2 = v.ModPow(this.c4, this.q);

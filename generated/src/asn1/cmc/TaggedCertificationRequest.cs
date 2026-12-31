@@ -7,14 +7,14 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *       TaggedCertificationRequest ::= SEQUENCE {
- *                  bodyPartID            BodyPartID,
- *                  certificationRequest  CertificationRequest
- *       }
- * </pre>
- */
+/// <summary>
+/// <code>
+///       TaggedCertificationRequest ::= SEQUENCE {
+///                  bodyPartID            BodyPartID,
+///                  certificationRequest  CertificationRequest
+///       }
+/// </code>
+/// </summary>
 public partial class TaggedCertificationRequest : Asn1Encodable {
 	private readonly BodyPartID bodyPartID;
 
@@ -51,8 +51,10 @@ public partial class TaggedCertificationRequest : Asn1Encodable {
 		return bodyPartID;
 	}
 
-	public virtual CertificationRequest GetCertificationRequest() {
-		return certificationRequest;
+	public virtual CertificationRequest CertificationRequest {
+		get {
+			return certificationRequest;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

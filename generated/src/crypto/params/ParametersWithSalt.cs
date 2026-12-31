@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Sharpen;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * Cipher parameters with a fixed salt value associated with them.
- */
+/// <summary>Cipher parameters with a fixed salt value associated with them.</summary>
 public partial class ParametersWithSalt : ICipherParameters {
 	private byte[] salt;
 
@@ -20,8 +18,10 @@ public partial class ParametersWithSalt : ICipherParameters {
 		JavaSystem.Arraycopy(salt, saltOff, this.salt, 0, saltLen);
 	}
 
-	public virtual byte[] GetSalt() {
-		return salt;
+	public virtual byte[] Salt {
+		get {
+			return salt;
+		}
 	}
 
 	public virtual ICipherParameters Parameters {

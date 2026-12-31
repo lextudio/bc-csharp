@@ -28,9 +28,9 @@ namespace Org.BouncyCastle.Pkix
         public static PkixBuilderParameters GetInstance(PkixParameters pkixParams)
         {
             PkixBuilderParameters parameters = new PkixBuilderParameters(
-                pkixParams.GetTrustAnchors(),
-                pkixParams.GetTargetConstraintsCert(),
-                pkixParams.GetTargetConstraintsAttrCert());
+                pkixParams.TrustAnchors,
+                pkixParams.TargetConstraintsCert,
+                pkixParams.TargetConstraintsAttrCert);
             parameters.SetParams(pkixParams);
             return parameters;
         }
@@ -60,8 +60,8 @@ namespace Org.BouncyCastle.Pkix
             ISelector<X509V2AttributeCertificate> targetConstraintsAttrCert)
             : base(trustAnchors)
         {
-            SetTargetConstraintsCert(targetConstraintsCert);
-            SetTargetConstraintsAttrCert(targetConstraintsAttrCert);
+            TargetConstraintsCert = targetConstraintsCert;
+            TargetConstraintsAttrCert = targetConstraintsAttrCert;
         }
 
         /// <summary>
@@ -87,8 +87,8 @@ namespace Org.BouncyCastle.Pkix
             ISelector<X509V2AttributeCertificate> targetConstraintsAttrCert)
             : base(trustAnchor)
         {
-            SetTargetConstraintsCert(targetConstraintsCert);
-            SetTargetConstraintsAttrCert(targetConstraintsAttrCert);
+            TargetConstraintsCert = targetConstraintsCert;
+            TargetConstraintsAttrCert = targetConstraintsAttrCert;
         }
 
         /// <summary>Gets or sets the maximum number of intermediate certificates allowed in a path.</summary>
@@ -109,39 +109,30 @@ namespace Org.BouncyCastle.Pkix
         /// <summary>
         /// Excluded certificates are not used for building a certification path.
         /// </summary>
-        /// <returns>the excluded certificates.</returns>
-        public virtual ISet<X509Certificate> GetExcludedCerts() => new HashSet<X509Certificate>(excludedCerts);
+        /// <value>the excluded certificates.</value>
+        public virtual ISet<X509Certificate> ExcludedCerts {
+        	get => new HashSet<X509Certificate>(excludedCerts);
+        	set {
+	            if (value == null)
+	            {
+	                this.excludedCerts = new HashSet<X509Certificate>();
+	            }
+	            else
+	            {
+	                this.excludedCerts = new HashSet<X509Certificate>(value);
+	            }
+	        }
+        }
 
         /// <summary>
         /// Return whether the given certificate is one of the excluded certificates, which are not used for
         /// building a certification path.
         /// </summary>
         /// <remarks>
-        /// Equivalent to testing <see cref="GetExcludedCerts"/> for membership, but without copying the set.
+        /// Equivalent to testing <see cref="ExcludedCerts"/> for membership, but without copying the set.
         /// </remarks>
         /// <param name="cert">The certificate to test.</param>
         public virtual bool IsExcludedCert(X509Certificate cert) => excludedCerts.Contains(cert);
-
-        /// <summary>
-        /// Sets the excluded certificates which are not used for building a
-        /// certification path. If the <code>ISet</code> is <code>null</code> an
-        /// empty set is assumed.
-        /// </summary>
-        /// <remarks>
-        /// The given set is cloned to protect it against subsequent modifications.
-        /// </remarks>
-        /// <param name="excludedCerts">The excluded certificates to set.</param>
-        public virtual void SetExcludedCerts(ISet<X509Certificate> excludedCerts)
-        {
-            if (excludedCerts == null)
-            {
-                this.excludedCerts = new HashSet<X509Certificate>();
-            }
-            else
-            {
-                this.excludedCerts = new HashSet<X509Certificate>(excludedCerts);
-            }
-        }
 
         /// <summary>Copies the settings of the given parameters into this instance.</summary>
         /// <remarks>
@@ -165,9 +156,9 @@ namespace Org.BouncyCastle.Pkix
         public override object Clone()
         {
             PkixBuilderParameters parameters = new PkixBuilderParameters(
-                GetTrustAnchors(),
-                GetTargetConstraintsCert(),
-                GetTargetConstraintsAttrCert());
+                TrustAnchors,
+                TargetConstraintsCert,
+                TargetConstraintsAttrCert);
             parameters.SetParams(this);
             return parameters;
         }

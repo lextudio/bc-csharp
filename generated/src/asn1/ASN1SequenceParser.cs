@@ -2,15 +2,10 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A basic parser for a SEQUENCE object
- */
-public partial interface Asn1SequenceParser : IAsn1Convertible, IInMemoryRepresentable {
-	/*
-	 * Read the next object from the underlying object representing a SEQUENCE.
-	 *
-	 * @throws IOException for bad input stream.
-	 * @return the next object, null if we are at the end.
-	 */
+/// <summary>A basic parser for a SEQUENCE object</summary>
+public partial interface IAsn1SequenceParser : IAsn1Convertible, IInMemoryRepresentable {
+	/// <summary>Read the next object from the underlying object representing a SEQUENCE.</summary>
+	/// <returns>the next object, null if we are at the end.</returns>
+	/// <remarks>Throws <c>IOException</c> for bad input stream.</remarks>
 	IAsn1Convertible ReadObject();
 }

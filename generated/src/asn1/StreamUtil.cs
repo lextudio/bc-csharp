@@ -24,15 +24,12 @@ internal partial class StreamUtil {
 	}
 
 	internal static int FindDepth() {
-		return JavaMath.Max(0, Properties.AsInteger(Properties.ASN1_MAX_CONS_DEPTH, 64));
+		return JavaMath.Max(0, Properties.AsInteger(Properties.Asn1MaxConsDepth, 64));
 	}
 
-	/*
-	 * Find out possible longest length, capped by available memory.
-	 *
-	 * @param in input stream of interest
-	 * @return length calculation or MAX_VALUE.
-	 */
+	/// <summary>Find out possible longest length, capped by available memory.</summary>
+	/// <param name="in">input stream of interest</param>
+	/// <returns>length calculation or MAX_VALUE.</returns>
 	internal static int FindLimit(InputStream @in) {
 		if (@in is LimitedInputStream) {
 			return ((LimitedInputStream)@in).Limit;

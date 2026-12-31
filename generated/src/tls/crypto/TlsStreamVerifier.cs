@@ -2,10 +2,12 @@ namespace Org.BouncyCastle.Tls.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-public partial interface TlsStreamVerifier {
-	OutputStream GetOutputStream() {
-		return OutputStream.From(Stream);
+public partial interface ITlsStreamVerifier {
+	OutputStream OutputStream {
+		get {
+			return OutputStream.From(Stream);
+		}
 	}
 
-	bool IsVerified();
+	bool IsVerified { get; }
 }

@@ -19,16 +19,12 @@ public partial class ContentIdentifier : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Create from OCTET STRING whose octets represent the identifier.
-	 */
+	/// <summary>Create from OCTET STRING whose octets represent the identifier.</summary>
 	private ContentIdentifier(Asn1OctetString value) {
 		this.value = value;
 	}
 
-	/*
-	 * Create from byte array representing the identifier.
-	 */
+	/// <summary>Create from byte array representing the identifier.</summary>
 	public ContentIdentifier(byte[] value) : this(new DerOctetString(value)) {
 	}
 
@@ -38,15 +34,15 @@ public partial class ContentIdentifier : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * The definition of ContentIdentifier is
-	 * <pre>
-	 * ContentIdentifier ::=  OCTET STRING
-	 * </pre>
-	 * id-aa-contentIdentifier OBJECT IDENTIFIER ::= { iso(1)
-	 *  member-body(2) us(840) rsadsi(113549) pkcs(1) pkcs9(9)
-	 *  smime(16) id-aa(2) 7 }
-	 */
+	/// <summary>The definition of ContentIdentifier is</summary>
+	/// <remarks>
+	/// <code>
+	/// ContentIdentifier ::=  OCTET STRING
+	/// </code>
+	/// id-aa-contentIdentifier OBJECT IDENTIFIER ::= { iso(1)
+	///  member-body(2) us(840) rsadsi(113549) pkcs(1) pkcs9(9)
+	///  smime(16) id-aa(2) 7 }
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return value;
 	}

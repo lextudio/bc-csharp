@@ -4,12 +4,12 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 
-/*
- * Utility class for matching key-ids / fingerprints.
- * A {@link KeyIdentifier} can be created from either a 64-bit key-id, a fingerprint, or both.
- * This class was created to enable a seamless transition from use of key-ids in the API
- * towards identifying keys via fingerprints.
- */
+/// <summary>
+/// Utility class for matching key-ids / fingerprints.
+/// A <see cref="KeyIdentifier"/> can be created from either a 64-bit key-id, a fingerprint, or both.
+/// This class was created to enable a seamless transition from use of key-ids in the API
+/// towards identifying keys via fingerprints.
+/// </summary>
 public partial class KeyIdentifier {
 	private readonly byte[] fingerprint;
 
@@ -18,13 +18,12 @@ public partial class KeyIdentifier {
 	public KeyIdentifier(string hexEncoded) : this(Hex.Decode(hexEncoded)) {
 	}
 
-	/*
-	 * Create a new {@link KeyIdentifier} based on a keys fingerprint.
-	 * For fingerprints matching the format of a v4, v5 or v6 key, the constructor will
-	 * try to derive the corresponding key-id from the fingerprint.
-	 *
-	 * @param fingerprint fingerprint
-	 */
+	/// <summary>
+	/// Create a new <see cref="KeyIdentifier"/> based on a keys fingerprint.
+	/// For fingerprints matching the format of a v4, v5 or v6 key, the constructor will
+	/// try to derive the corresponding key-id from the fingerprint.
+	/// </summary>
+	/// <param name="fingerprint">fingerprint</param>
 	public KeyIdentifier(byte[] fingerprint) {
 		// Long KeyID
 		if (fingerprint.Length == 8) {
@@ -45,23 +44,19 @@ public partial class KeyIdentifier {
 		}
 	}
 
-	/*
-	 * Create a {@link KeyIdentifier} based on the given fingerprint and key-id.
-	 *
-	 * @param fingerprint fingerprint
-	 * @param keyId key-id
-	 */
+	/// <summary>Create a <see cref="KeyIdentifier"/> based on the given fingerprint and key-id.</summary>
+	/// <param name="fingerprint">fingerprint</param>
+	/// <param name="keyId">key-id</param>
 	public KeyIdentifier(byte[] fingerprint, long keyId) {
 		this.fingerprint = Arrays.Clone(fingerprint);
 		this.keyId = keyId;
 	}
 
-	/*
-	 * Create a {@link KeyIdentifier} based on the given key-id.
-	 * {@code fingerprint} will be set to {@code null}.
-	 *
-	 * @param keyId key-id
-	 */
+	/// <summary>
+	/// Create a <see cref="KeyIdentifier"/> based on the given key-id.
+	/// <c>fingerprint</c> will be set to <c>null</c>.
+	/// </summary>
+	/// <param name="keyId">key-id</param>
 	public KeyIdentifier(long keyId) {
 		if (keyId == 0L) {
 			this.keyId = 0L;
@@ -73,74 +68,68 @@ public partial class KeyIdentifier {
 		}
 	}
 
-	/*
-	 * Create a wildcard {@link KeyIdentifier}.
-	 */
+	/// <summary>Create a wildcard <see cref="KeyIdentifier"/>.</summary>
 	private KeyIdentifier() : this(0L) {
 	}
 
-	/*
-	 * Create a wildcard {@link KeyIdentifier}.
-	 *
-	 * @return wildcard key identifier
-	 */
+	/// <summary>Create a wildcard <see cref="KeyIdentifier"/>.</summary>
+	/// <returns>wildcard key identifier</returns>
 	public static KeyIdentifier Wildcard() {
 		return new KeyIdentifier();
 	}
 
-	/*
-	 * Return the fingerprint of the {@link KeyIdentifier}.
-	 * {@code fingerprint} might be null, if the {@link KeyIdentifier} was created from just a key-id.
-	 * If {@link #isWildcard()} returns true, this method returns an empty, but non-null array.
-	 *
-	 * @return fingerprint
-	 */
-	public virtual byte[] GetFingerprint() {
-		return Arrays.Clone(fingerprint);
+	/// <summary>
+	/// Return the fingerprint of the <see cref="KeyIdentifier"/>.
+	/// <c>fingerprint</c> might be null, if the <see cref="KeyIdentifier"/> was created from just a key-id.
+	/// If <see cref="KeyIdentifier.IsWildcard"/> returns true, this method returns an empty, but non-null array.
+	/// </summary>
+	/// <value>fingerprint</value>
+	public virtual byte[] Fingerprint {
+		get {
+			return Arrays.Clone(fingerprint);
+		}
 	}
 
-	/*
-	 * Return the key-id of the {@link KeyIdentifier}.
-	 * This might be {@code 0L} if {@link #isWildcard()} returns true, or if an unknown
-	 * fingerprint was passed in.
-	 *
-	 * @return key-id
-	 */
-	public virtual long GetKeyId() {
-		return keyId;
+	/// <summary>
+	/// Return the key-id of the <see cref="KeyIdentifier"/>.
+	/// This might be <c>0L</c> if <see cref="KeyIdentifier.IsWildcard"/> returns true, or if an unknown
+	/// fingerprint was passed in.
+	/// </summary>
+	/// <value>key-id</value>
+	public virtual long KeyId {
+		get {
+			return keyId;
+		}
 	}
 
-	/*
-	 * Returns true, if the {@link KeyIdentifier} specifies a wildcard (matches anything).
-	 * This is for example used with anonymous recipient key-ids / fingerprints, where the recipient
-	 * needs to try all available keys to decrypt the message.
-	 *
-	 * @return is wildcard
-	 */
-	public virtual bool IsWildcard() {
-		return keyId == 0L && (fingerprint == null || fingerprint.Length == 0);
+	/// <summary>
+	/// Returns true, if the <see cref="KeyIdentifier"/> specifies a wildcard (matches anything).
+	/// This is for example used with anonymous recipient key-ids / fingerprints, where the recipient
+	/// needs to try all available keys to decrypt the message.
+	/// </summary>
+	/// <value>is wildcard</value>
+	public virtual bool IsWildcard {
+		get {
+			return keyId == 0L && (fingerprint == null || fingerprint.Length == 0);
+		}
 	}
 
-	/*
-	 * Return true if the KeyIdentifier has a fingerprint corresponding to the passed in one.
-	 *
-	 * @param fingerprint the fingerprint to match against.
-	 * @return true if there's a match, false otherwise.
-	 */
+	/// <summary>Return true if the KeyIdentifier has a fingerprint corresponding to the passed in one.</summary>
+	/// <param name="fingerprint">the fingerprint to match against.</param>
+	/// <returns>true if there's a match, false otherwise.</returns>
 	public virtual bool HasFingerprint(byte[] fingerprint) {
 		return Arrays.ConstantTimeAreEqual(this.fingerprint, fingerprint);
 	}
 
-	/*
-	 * Return true, if this {@link KeyIdentifier} matches the given other {@link KeyIdentifier}.
-	 * This will return true if the fingerprint matches, or if the key-id matches,
-	 * or if {@link #isWildcard()} returns true.
-	 *
-	 * @param other the identifier we are matching against.
-	 * @return true if we match other, false otherwise.
-	 */
+	/// <summary>
+	/// Return true, if this <see cref="KeyIdentifier"/> matches the given other <see cref="KeyIdentifier"/>.
+	/// This will return true if the fingerprint matches, or if the key-id matches,
+	/// or if <see cref="KeyIdentifier.IsWildcard"/> returns true.
+	/// </summary>
+	/// <param name="other">the identifier we are matching against.</param>
+	/// <returns>true if we match other, false otherwise.</returns>
 	public virtual bool Matches(KeyIdentifier other) {
-		if (IsWildcard() || other.IsWildcard()) {
+		if (this.IsWildcard || other.IsWildcard) {
 			return true;
 		}
 		return MatchesExplicit(other);
@@ -158,27 +147,26 @@ public partial class KeyIdentifier {
 	public static bool Matches(List<KeyIdentifier> identifiers, KeyIdentifier identifier, bool @explicit) {
 		for (Iterator<object> it = identifiers.Iterator(); it.HasNext(); ) {
 			KeyIdentifier candidate = (KeyIdentifier)it.Next();
-			if (!@explicit && candidate.IsWildcard()) {
+			if (!@explicit && candidate.IsWildcard) {
 				return true;
 			}
-			if (candidate.GetFingerprint() != null && Arrays.ConstantTimeAreEqual(candidate.GetFingerprint(), identifier.GetFingerprint())) {
+			if (candidate.Fingerprint != null && Arrays.ConstantTimeAreEqual(candidate.Fingerprint, identifier.Fingerprint)) {
 				return true;
 			}
-			if (candidate.GetKeyId() == identifier.GetKeyId()) {
+			if (candidate.KeyId == identifier.KeyId) {
 				return true;
 			}
 		}
 		return false;
 	}
 
-	/*
-	 * Return true, if this {@link KeyIdentifier} is present in the given list of {@link KeyIdentifier} .
-	 * This will return true if a fingerprint matches, or if a key-id matches,
-	 * or if {@link #isWildcard()} returns true.
-	 *
-	 * @param others the list of key identifiers to check.
-	 * @return true, if the identifier is present in the list, false otherwise.
-	 */
+	/// <summary>
+	/// Return true, if this <see cref="KeyIdentifier"/> is present in the given list of <see cref="KeyIdentifier"/> .
+	/// This will return true if a fingerprint matches, or if a key-id matches,
+	/// or if <see cref="KeyIdentifier.IsWildcard"/> returns true.
+	/// </summary>
+	/// <param name="others">the list of key identifiers to check.</param>
+	/// <returns>true, if the identifier is present in the list, false otherwise.</returns>
 	public virtual bool IsPresentIn(List<KeyIdentifier> others) {
 		for (Iterator<object> it = others.Iterator(); it.HasNext(); ) {
 			if (this.MatchesExplicit((KeyIdentifier)it.Next())) {
@@ -199,18 +187,18 @@ public partial class KeyIdentifier {
 			return false;
 		}
 		KeyIdentifier other = (KeyIdentifier)obj;
-		if (GetFingerprint() != null && other.GetFingerprint() != null) {
-			return Arrays.ConstantTimeAreEqual(GetFingerprint(), other.GetFingerprint());
+		if (Fingerprint != null && other.Fingerprint != null) {
+			return Arrays.ConstantTimeAreEqual(Fingerprint, other.Fingerprint);
 		}
-		return GetKeyId() == other.GetKeyId();
+		return KeyId == other.KeyId;
 	}
 
 	public override int GetHashCode() {
-		return (int)GetKeyId();
+		return (int)KeyId;
 	}
 
 	public override string ToString() {
-		if (IsWildcard()) {
+		if (this.IsWildcard) {
 			return "*";
 		}
 		if (fingerprint == null) {
@@ -221,7 +209,7 @@ public partial class KeyIdentifier {
 	}
 
 	public virtual string ToPrettyPrint() {
-		if (IsWildcard()) {
+		if (this.IsWildcard) {
 			return "*";
 		}
 		if (fingerprint == null) {

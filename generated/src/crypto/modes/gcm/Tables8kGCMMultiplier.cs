@@ -15,7 +15,7 @@ public partial class Tables8kGcmMultiplier : IGcmMultiplier {
 		else if (0 != GcmUtilities.AreEqual(this.H, H)) {
 			return;
 		}
-		this.H = new byte[GcmUtilities.SIZE_BYTES];
+		this.H = new byte[GcmUtilities.SizeBytes];
 		GcmUtilities.Copy(H, this.H);
 		for (int i = 0; i < 2; ++i) {
 			long[][] t = T[i];

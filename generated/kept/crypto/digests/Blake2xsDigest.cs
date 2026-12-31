@@ -65,7 +65,7 @@ namespace Org.BouncyCastle.Crypto.Digests
                 if (digestPos + outLen > digestLength)
                     throw new ArgumentException("Output length is above the digest length");
             }
-            else if (blockPos << 5 >= GetUnknownMaxLength())
+            else if (blockPos << 5 >= UnknownMaxLength)
             {
                 throw new ArgumentException("Maximum length is 2^32 blocks of 32 bytes");
             }

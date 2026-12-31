@@ -2,20 +2,21 @@ namespace Org.BouncyCastle.Crypto.Signers.MLDsa;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The ML-DSA NTT and inverse NTT (the inverse to the Montgomery domain) with the twiddles of
- * {@link Ntt#nttZetas}, with pairs of layers merged, four coefficients and three twiddles at a time.
- * <p>
- * A pair covers the layers with butterfly distances 2s and s, for s = 64, 16, 4, 1 in the forward NTT
- * and s = 1, 4, 16, 64 in the inverse. It goes through the n = 64 / s blocks of 4s coefficients, and for
- * each i &lt; s works on x0, x1, x2, x3 at distances 0, s, 2s, 3s; for s = 4 the four values of i are
- * written out. In block b the forward NTT pairs x0 with x2 and x1 with x3 (z1 = nttZetas[n + b]), then
- * x0 with x1 (z2 = nttZetas[2n + 2b]) and x2 with x3 (z3 = nttZetas[2n + 2b + 1]). The inverse pairs x0
- * with x1 (z1 = -nttZetas[4n - 1 - 2b]) and x2 with x3 (z2 = -nttZetas[4n - 2 - 2b]), then x0 with x2
- * and x1 with x3 (z3 = -nttZetas[2n - 1 - b]), and ends with a Montgomery multiplication of every
- * coefficient by 2^64 / 256.
- * All values and all results are those of the layers run one after the other.
- */
+/// <summary>
+/// The ML-DSA NTT and inverse NTT (the inverse to the Montgomery domain) with the twiddles of
+/// <c>Ntt.nttZetas</c>, with pairs of layers merged, four coefficients and three twiddles at a time.
+/// </summary>
+/// <remarks>
+/// A pair covers the layers with butterfly distances 2s and s, for s = 64, 16, 4, 1 in the forward NTT
+/// and s = 1, 4, 16, 64 in the inverse. It goes through the n = 64 / s blocks of 4s coefficients, and for
+/// each i &lt; s works on x0, x1, x2, x3 at distances 0, s, 2s, 3s; for s = 4 the four values of i are
+/// written out. In block b the forward NTT pairs x0 with x2 and x1 with x3 (z1 = nttZetas[n + b]), then
+/// x0 with x1 (z2 = nttZetas[2n + 2b]) and x2 with x3 (z3 = nttZetas[2n + 2b + 1]). The inverse pairs x0
+/// with x1 (z1 = -nttZetas[4n - 1 - 2b]) and x2 with x3 (z2 = -nttZetas[4n - 2 - 2b]), then x0 with x2
+/// and x1 with x3 (z3 = -nttZetas[2n - 1 - b]), and ends with a Montgomery multiplication of every
+/// coefficient by 2^64 / 256.
+/// All values and all results are those of the layers run one after the other.
+/// </remarks>
 internal partial class MergedLayerNtt {
 	internal static void Ntt(int[] r) {
 		int z1128 = global::Org.BouncyCastle.Crypto.Signers.MLDsa.Ntt.nttZetas[1];
@@ -195,15 +196,14 @@ internal partial class MergedLayerNtt {
 		}
 	}
 
-	/*
-	 * The inverse NTT, to the Montgomery domain.
-	 * <p>
-	 * The result is exact mod q only if every input is within 2^23 of 0, which is not checked: the
-	 * coefficient at index 0 adds up all 256 inputs in an int. Montgomery products and sums of products
-	 * reduced once are within q of 0, 8,191 inside this bound, and the results of {@link Reduce#reduce32}
-	 * are inside it too. Whatever the input, the results are within (q + 41,978) / 2 = q / 2 + 20,989 of
-	 * 0, the bound of the final Montgomery multiplication by 41,978, which signing relies on.
-	 */
+	/// <summary>The inverse NTT, to the Montgomery domain.</summary>
+	/// <remarks>
+	/// The result is exact mod q only if every input is within 2^23 of 0, which is not checked: the
+	/// coefficient at index 0 adds up all 256 inputs in an int. Montgomery products and sums of products
+	/// reduced once are within q of 0, 8,191 inside this bound, and the results of <c>Reduce.reduce32</c>
+	/// are inside it too. Whatever the input, the results are within (q + 41,978) / 2 = q / 2 + 20,989 of
+	/// 0, the bound of the final Montgomery multiplication by 41,978, which signing relies on.
+	/// </remarks>
 	internal static void InvNttToMont(int[] r) {
 		for (int b = 0; b < 64; ++b) {
 			int z1 = -global::Org.BouncyCastle.Crypto.Signers.MLDsa.Ntt.nttZetas[255 - 2 * b];

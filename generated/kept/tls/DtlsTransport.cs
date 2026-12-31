@@ -21,7 +21,7 @@ namespace Org.BouncyCastle.Tls
         /// A <paramref name="waitMillis"/> of zero is interpreted as an infinite timeout.
         /// </remarks>
         /// <exception cref="IOException"/>
-        public virtual int Receive(Span<byte> buffer, int waitMillis, DtlsRecordCallback recordCallback)
+        public virtual int Receive(Span<byte> buffer, int waitMillis, IDtlsRecordCallback recordCallback)
         {
             if (waitMillis < 0)
                 throw new ArgumentException("cannot be negative", nameof(waitMillis));
@@ -71,7 +71,7 @@ namespace Org.BouncyCastle.Tls
 
         // TODO[api] Add to DatagramTransport
         /// <exception cref="IOException"/>
-        public virtual int ReceivePending(Span<byte> buffer, DtlsRecordCallback recordCallback = null)
+        public virtual int ReceivePending(Span<byte> buffer, IDtlsRecordCallback recordCallback = null)
         {
             try
             {

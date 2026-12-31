@@ -140,7 +140,7 @@ internal abstract partial class ScalarUtilities {
 		while (i > 0 && x[i] == sign) {
 			--i;
 		}
-		return i * Integers.SIZE + Integers.BitLength(x[i] ^ sign);
+		return i * Integers.Size + Integers.BitLength(x[i] ^ sign);
 	}
 
 	internal static int GetBitLengthPositive(int last, int[] x) {
@@ -148,7 +148,7 @@ internal abstract partial class ScalarUtilities {
 		while (i > 0 && x[i] == 0) {
 			--i;
 		}
-		return i * Integers.SIZE + Integers.BitLength(x[i]);
+		return i * Integers.Size + Integers.BitLength(x[i]);
 	}
 
 	internal static bool LessThanUnsigned(int last, int[] x, int[] y) {

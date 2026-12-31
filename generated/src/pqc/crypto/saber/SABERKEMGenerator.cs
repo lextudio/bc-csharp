@@ -17,9 +17,9 @@ public partial class SaberKemGenerator : IEncapsulatedSecretGenerator {
 
 	public virtual ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey) {
 		SaberPublicKeyParameters key = (SaberPublicKeyParameters)recipientKey;
-		SaberEngine engine = key.Parameters.GetEngine();
-		byte[] cipher_text = new byte[engine.GetCipherTextSize()];
-		byte[] sessionKey = new byte[engine.GetSessionKeySize()];
+		SaberEngine engine = key.Parameters.Engine;
+		byte[] cipher_text = new byte[engine.CipherTextSize];
+		byte[] sessionKey = new byte[engine.SessionKeySize];
 		engine.crypto_kem_enc(cipher_text, sessionKey, key.GetPublicKey(), sr);
 		return new SecretWithEncapsulationImpl(sessionKey, cipher_text);
 	}

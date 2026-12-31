@@ -2,49 +2,31 @@ namespace Org.BouncyCastle.Cbor;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * CBOR major type constants, as defined in Section 3.1 of RFC 8949.
- */
+/// <summary>CBOR major type constants, as defined in Section 3.1 of RFC 8949.</summary>
 public sealed partial class CborType {
-	/*
-	 * Major type 0: an unsigned integer in the range 0 to 2^64-1.
-	 */
-	public const int UNSIGNED_INTEGER = 0;
+	/// <summary>Major type 0: an unsigned integer in the range 0 to 2^64-1.</summary>
+	public const int UnsignedInteger = 0;
 
-	/*
-	 * Major type 1: a negative integer in the range -2^64 to -1.
-	 */
-	public const int NEGATIVE_INTEGER = 1;
+	/// <summary>Major type 1: a negative integer in the range -2^64 to -1.</summary>
+	public const int NegativeInteger = 1;
 
-	/*
-	 * Major type 2: a byte string.
-	 */
-	public const int BYTE_STRING = 2;
+	/// <summary>Major type 2: a byte string.</summary>
+	public const int ByteString = 2;
 
-	/*
-	 * Major type 3: a text string encoded as UTF-8.
-	 */
-	public const int TEXT_STRING = 3;
+	/// <summary>Major type 3: a text string encoded as UTF-8.</summary>
+	public const int TextString = 3;
 
-	/*
-	 * Major type 4: an array of data items.
-	 */
-	public const int ARRAY = 4;
+	/// <summary>Major type 4: an array of data items.</summary>
+	public const int Array = 4;
 
-	/*
-	 * Major type 5: a map of pairs of data items.
-	 */
-	public const int MAP = 5;
+	/// <summary>Major type 5: a map of pairs of data items.</summary>
+	public const int Map = 5;
 
-	/*
-	 * Major type 6: a tagged data item.
-	 */
-	public const int TAG = 6;
+	/// <summary>Major type 6: a tagged data item.</summary>
+	public const int Tag = 6;
 
-	/*
-	 * Major type 7: floating-point numbers and simple values (false, true, null, undefined).
-	 */
-	public const int SIMPLE = 7;
+	/// <summary>Major type 7: floating-point numbers and simple values (false, true, null, undefined).</summary>
+	public const int Simple = 7;
 
 	private CborType() {
 	}

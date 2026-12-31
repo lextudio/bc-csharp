@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * base interface for general purpose byte derivation functions.
- */
+/// <summary>base interface for general purpose byte derivation functions.</summary>
 public partial interface IDerivationFunction {
 	void Init(IDerivationParameters param);
 

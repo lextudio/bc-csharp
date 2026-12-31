@@ -35,27 +35,27 @@ namespace Org.BouncyCastle.Security
 
         static MacUtilities()
         {
-            AlgorithmOidMap[IanaObjectIdentifiers.HmacMD5] = "HMAC-MD5";
-            AlgorithmOidMap[IanaObjectIdentifiers.HmacRipeMD160] = "HMAC-RIPEMD160";
-            AlgorithmOidMap[IanaObjectIdentifiers.HmacSha1] = "HMAC-SHA1";
-            AlgorithmOidMap[IanaObjectIdentifiers.HmacTiger] = "HMAC-TIGER";
+            AlgorithmOidMap[IIanaObjectIdentifiers.HmacMD5] = "HMAC-MD5";
+            AlgorithmOidMap[IIanaObjectIdentifiers.HmacRipeMD160] = "HMAC-RIPEMD160";
+            AlgorithmOidMap[IIanaObjectIdentifiers.HmacSha1] = "HMAC-SHA1";
+            AlgorithmOidMap[IIanaObjectIdentifiers.HmacTiger] = "HMAC-TIGER";
 
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha1] = "HMAC-SHA1";
-            AlgorithmOidMap[MiscObjectIdentifiers.HMAC_SHA1] = "HMAC-SHA1";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha224] = "HMAC-SHA224";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha256] = "HMAC-SHA256";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha384] = "HMAC-SHA384";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha512] = "HMAC-SHA512";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha512_224] = "HMAC-SHA512-224";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha512_256] = "HMAC-SHA512-256";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha1] = "HMAC-SHA1";
+            AlgorithmOidMap[MiscObjectIdentifiers.HmacSha1] = "HMAC-SHA1";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha224] = "HMAC-SHA224";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha256] = "HMAC-SHA256";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha384] = "HMAC-SHA384";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha512] = "HMAC-SHA512";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha512_224] = "HMAC-SHA512-224";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha512_256] = "HMAC-SHA512-256";
 
-            AlgorithmOidMap[NistObjectIdentifiers.IdHMacWithSha3_224] = "HMAC-SHA3-224";
-            AlgorithmOidMap[NistObjectIdentifiers.IdHMacWithSha3_256] = "HMAC-SHA3-256";
-            AlgorithmOidMap[NistObjectIdentifiers.IdHMacWithSha3_384] = "HMAC-SHA3-384";
-            AlgorithmOidMap[NistObjectIdentifiers.IdHMacWithSha3_512] = "HMAC-SHA3-512";
+            AlgorithmOidMap[INistObjectIdentifiers.IdHMacWithSha3_224] = "HMAC-SHA3-224";
+            AlgorithmOidMap[INistObjectIdentifiers.IdHMacWithSha3_256] = "HMAC-SHA3-256";
+            AlgorithmOidMap[INistObjectIdentifiers.IdHMacWithSha3_384] = "HMAC-SHA3-384";
+            AlgorithmOidMap[INistObjectIdentifiers.IdHMacWithSha3_512] = "HMAC-SHA3-512";
 
-            AlgorithmOidMap[RosstandartObjectIdentifiers.id_tc26_hmac_gost_3411_12_256] = "HMAC-GOST3411-2012-256";
-            AlgorithmOidMap[RosstandartObjectIdentifiers.id_tc26_hmac_gost_3411_12_512] = "HMAC-GOST3411-2012-512";
+            AlgorithmOidMap[IRosstandartObjectIdentifiers.id_tc26_hmac_gost_3411_12_256] = "HMAC-GOST3411-2012-256";
+            AlgorithmOidMap[IRosstandartObjectIdentifiers.id_tc26_hmac_gost_3411_12_512] = "HMAC-GOST3411-2012-512";
 
             // TODO AESMAC?
 
@@ -63,7 +63,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["DES/CFB8"] = "DESMAC/CFB8";
             AlgorithmMap["DES64"] = "DESMAC64";
             AlgorithmMap["DESEDE"] = "DESEDEMAC";
-            AlgorithmOidMap[PkcsObjectIdentifiers.DesEde3Cbc] = "DESEDEMAC";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.DesEde3Cbc] = "DESEDEMAC";
             AlgorithmMap["DESEDE/CFB8"] = "DESEDEMAC/CFB8";
             AlgorithmMap["DESISO9797MAC"] = "DESWITHISO9797";
             AlgorithmMap["DESEDE64"] = "DESEDEMAC64";
@@ -89,7 +89,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["SIPHASH"] = "SIPHASH-2-4";
 
             AlgorithmMap["PBEWITHHMACSHA"] = "PBEWITHHMACSHA1";
-            AlgorithmOidMap[OiwObjectIdentifiers.IdSha1] = "PBEWITHHMACSHA1";
+            AlgorithmOidMap[IOiwObjectIdentifiers.IdSha1] = "PBEWITHHMACSHA1";
 
         }
 

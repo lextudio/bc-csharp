@@ -15,46 +15,47 @@ using RsaEngine = Org.BouncyCastle.Crypto.Engines.RsaEngine;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Client side of the RSA Blind Signature Scheme with Appendix (RSABSSA) defined
- * in RFC 9474. A single {@link #blind} call performs both {@code Prepare}
- * (sec. 4.1) and {@code Blind} (sec. 4.2); {@link #finalize(Blinded, byte[])}
- * performs {@code Finalize} (sec. 4.4). The {@code BlindSign} server step lives
- * in {@link RSABlindSignatureServer} and the variant choices in
- * {@link RSABlindSignatureParameters}.
- * <p>
- * The client side is therefore two calls — {@code blind} then {@code finalize} —
- * with the server's {@code BlindSign} in between:
- * <pre>{@code
- * RSABlindSignatureClient client = new RSABlindSignatureClient(
- *     RSABlindSignatureParameters.RSABSSA_SHA384_PSS_RANDOMIZED, publicKey);
- *
- * RSABlindSignatureClient.Blinded blinded = client.blind(msg);
- *
- * // send blinded.getBlindedMessage() to the server; receive blind_sig
- *
- * byte[] sig = client.finalize(blinded, blindSig);
- * // (blinded.getPreparedMessage(), sig) is the RSASSA-PSS pair verifiers check
- * }</pre>
- * The {@link SecureRandom} used for the prepare prefix, the EMSA-PSS salt, and
- * the blinding factor is supplied at construction; the
- * {@code (parameters, publicKey)} convenience constructor uses the
- * {@link CryptoServicesRegistrar} default.
- * <p>
- * {@code Blind} is expressed on the existing BC RSA blinding toolkit —
- * {@link RSABlindingFactorGenerator}, {@link RSABlindingParameters} and
- * {@link PSSSigner} driven by an {@link RSABlindingEngine} — the same
- * composition {@code PSSBlindTest} uses for Chaum RSA-PSS blind signing.
- * <p>
- * Each request's state is carried by the returned {@link Blinded} (the blinded
- * message, the prepared message, and the secret unblinding value), so a single
- * instance is reusable across requests.
- * <p>
- * For randomised variants the resulting signature is over a prepared message
- * that prepends a fresh 32-byte prefix to {@code msg} (RFC 9474 sec. 4.1); that
- * prepared message — {@link Blinded#getPreparedMessage()} — is what downstream
- * verifiers check the signature against, not the original {@code msg}.
- */
+/// <summary>
+/// Client side of the RSA Blind Signature Scheme with Appendix (RSABSSA) defined
+/// in RFC 9474. A single <see cref="RsaBlindSignatureClient.Blind"/> call performs both <c>Prepare</c>
+/// (sec. 4.1) and <c>Blind</c> (sec. 4.2); <see cref="RsaBlindSignatureClient.Finalize"/>
+/// performs <c>Finalize</c> (sec. 4.4). The <c>BlindSign</c> server step lives
+/// in <see cref="RsaBlindSignatureServer"/> and the variant choices in
+/// <see cref="RsaBlindSignatureParameters"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The client side is therefore two calls — <c>blind</c> then <c>finalize</c> —
+/// with the server's <c>BlindSign</c> in between:
+/// <code>RSABlindSignatureClient client = new RSABlindSignatureClient(
+///     RSABlindSignatureParameters.RSABSSA_SHA384_PSS_RANDOMIZED, publicKey);
+///
+/// RSABlindSignatureClient.Blinded blinded = client.blind(msg);
+///
+/// // send blinded.getBlindedMessage() to the server; receive blind_sig
+///
+/// byte[] sig = client.finalize(blinded, blindSig);
+/// // (blinded.getPreparedMessage(), sig) is the RSASSA-PSS pair verifiers check
+/// </code>
+/// The <c>SecureRandom</c> used for the prepare prefix, the EMSA-PSS salt, and
+/// the blinding factor is supplied at construction; the
+/// <c>(parameters, publicKey)</c> convenience constructor uses the
+/// <see cref="CryptoServicesRegistrar"/> default.
+/// </para><para>
+/// <c>Blind</c> is expressed on the existing BC RSA blinding toolkit —
+/// <see cref="RsaBlindingFactorGenerator"/>, <see cref="RsaBlindingParameters"/> and
+/// <see cref="PssSigner"/> driven by an <see cref="RsaBlindingEngine"/> — the same
+/// composition <c>PSSBlindTest</c> uses for Chaum RSA-PSS blind signing.
+/// </para><para>
+/// Each request's state is carried by the returned <see cref="RsaBlindSignatureClient.Blinded"/> (the blinded
+/// message, the prepared message, and the secret unblinding value), so a single
+/// instance is reusable across requests.
+/// </para><para>
+/// For randomised variants the resulting signature is over a prepared message
+/// that prepends a fresh 32-byte prefix to <c>msg</c> (RFC 9474 sec. 4.1); that
+/// prepared message — <see cref="RsaBlindSignatureClient.Blinded.PreparedMessage"/> — is what downstream
+/// verifiers check the signature against, not the original <c>msg</c>.</para>
+/// </remarks>
 public partial class RsaBlindSignatureClient {
 	private readonly RsaBlindSignatureParameters parameters;
 
@@ -64,25 +65,24 @@ public partial class RsaBlindSignatureClient {
 
 	private readonly SecureRandom random;
 
-	/*
-	 * Equivalent to {@link #RSABlindSignatureClient(RSABlindSignatureParameters, RSAKeyParameters, SecureRandom)}
-	 * with a {@link SecureRandom} obtained from {@link CryptoServicesRegistrar}.
-	 *
-	 * @param parameters the RFC 9474 sec. 5 variant.
-	 * @param publicKey  the server's RSA public key.
-	 */
-	public RsaBlindSignatureClient(RsaBlindSignatureParameters parameters, RsaKeyParameters publicKey) : this(parameters, publicKey, CryptoServicesRegistrar.GetSecureRandom()) {
+	/// <summary>
+	/// Equivalent to <see cref="RsaBlindSignatureClient"/>
+	/// with a <c>SecureRandom</c> obtained from <see cref="CryptoServicesRegistrar"/>.
+	/// </summary>
+	/// <param name="parameters">the RFC 9474 sec. 5 variant.</param>
+	/// <param name="publicKey">the server's RSA public key.</param>
+	public RsaBlindSignatureClient(RsaBlindSignatureParameters parameters, RsaKeyParameters publicKey) : this(parameters, publicKey, CryptoServicesRegistrar.SecureRandom) {
 	}
 
-	/*
-	 * @param parameters the RFC 9474 sec. 5 variant.
-	 * @param publicKey  the server's RSA public key.
-	 * @param random     source of randomness for the prepare prefix (randomised
-	 *                   variants), the EMSA-PSS salt, and the blinding factor;
-	 *                   must not be {@code null} — use
-	 *                   {@link #RSABlindSignatureClient(RSABlindSignatureParameters, RSAKeyParameters)}
-	 *                   for the {@link CryptoServicesRegistrar} default.
-	 */
+	/// <param name="parameters">the RFC 9474 sec. 5 variant.</param>
+	/// <param name="publicKey">the server's RSA public key.</param>
+	/// <param name="random">
+	/// source of randomness for the prepare prefix (randomised
+	///                   variants), the EMSA-PSS salt, and the blinding factor;
+	///                   must not be <c>null</c> — use
+	///                   <see cref="RsaBlindSignatureClient"/>
+	///                   for the <see cref="CryptoServicesRegistrar"/> default.
+	/// </param>
 	public RsaBlindSignatureClient(RsaBlindSignatureParameters parameters, RsaKeyParameters publicKey, SecureRandom random) {
 		if (parameters == null) {
 			throw new System.ArgumentNullException(null, "'parameters' cannot be null");
@@ -102,20 +102,21 @@ public partial class RsaBlindSignatureClient {
 		this.random = random;
 	}
 
-	/*
-	 * RFC 9474 {@code Prepare} (sec. 4.1) followed by {@code Blind} (sec. 4.2):
-	 * prepare {@code msg} (prepend a fresh 32-byte prefix for randomised
-	 * variants, identity otherwise), EMSA-PSS encode it, draw an invertible
-	 * blinding factor {@code r}, and blind the encoding to
-	 * {@code z = encoded_msg * r^e mod n}. The returned {@link Blinded} carries
-	 * the prepared message, the {@code blinded_msg} to send to the server, and
-	 * the secret unblinding value for {@link #finalize(Blinded, byte[])}.
-	 *
-	 * @param msg the application message to be signed.
-	 * @throws CryptoException if EMSA-PSS encoding fails (e.g. the modulus is too
-	 *                         small for the variant's hash/salt lengths) or the
-	 *                         encoded message is not coprime with the modulus.
-	 */
+	/// <summary>
+	/// RFC 9474 <c>Prepare</c> (sec. 4.1) followed by <c>Blind</c> (sec. 4.2):
+	/// prepare <c>msg</c> (prepend a fresh 32-byte prefix for randomised
+	/// variants, identity otherwise), EMSA-PSS encode it, draw an invertible
+	/// blinding factor <c>r</c>, and blind the encoding to
+	/// <c>z = encoded_msg * r^e mod n</c>. The returned <see cref="RsaBlindSignatureClient.Blinded"/> carries
+	/// the prepared message, the <c>blinded_msg</c> to send to the server, and
+	/// the secret unblinding value for <see cref="RsaBlindSignatureClient.Finalize"/>.
+	/// </summary>
+	/// <param name="msg">the application message to be signed.</param>
+	/// <exception cref="CryptoException">
+	/// if EMSA-PSS encoding fails (e.g. the modulus is too
+	///                         small for the variant's hash/salt lengths) or the
+	///                         encoded message is not coprime with the modulus.
+	/// </exception>
 	public virtual RsaBlindSignatureClient.Blinded Blind(byte[] msg) {
 		if (msg == null) {
 			throw new System.ArgumentNullException(null, "'msg' cannot be null");
@@ -132,7 +133,7 @@ public partial class RsaBlindSignatureClient {
 		// the encoded block and RSABlindingEngine (its cipher, in encrypt mode) applies
 		// the Chaum blinding. For PSS variants PSSSigner draws the salt from random; for
 		// PSSZERO the salt length is zero and no salt is drawn.
-		PssSigner blindEncoder = new PssSigner(new RsaBlindingEngine(), parameters.CreateDigest(), parameters.GetSaltLength());
+		PssSigner blindEncoder = new PssSigner(new RsaBlindingEngine(), parameters.CreateDigest(), parameters.SaltLength);
 		blindEncoder.Init(true, new ParametersWithRandom(new RsaBlindingParameters(publicKey, r), random));
 		blindEncoder.BlockUpdate(preparedMsg, 0, preparedMsg.Length);
 		byte[] blindedMsg = blindEncoder.GenerateSignature();
@@ -145,21 +146,25 @@ public partial class RsaBlindSignatureClient {
 		return new RsaBlindSignatureClient.Blinded(blindedMsg, preparedMsg, BigIntegers.ModOddInverse(n, r));
 	}
 
-	/*
-	 * RFC 9474 {@code Finalize} (sec. 4.4): unblind the server's signature for
-	 * the supplied {@link Blinded} request and verify it as a standard
-	 * RSASSA-PSS signature over the prepared message.
-	 * <p>
-	 * The method name follows the RFC 9474 sec. 4.4 {@code Finalize} step; it is
-	 * an overload of {@link Object#finalize()} (distinct signature), not an override.
-	 *
-	 * @param blinded  the value returned by {@link #blind} for this request.
-	 * @param blindSig the {@code blind_sig} returned by the server.
-	 * @return the unblinded RSASSA-PSS signature; it verifies against
-	 *         {@code blinded.getPreparedMessage()}.
-	 * @throws CryptoException if {@code blindSig} has the wrong length or the
-	 *                         unblinded signature fails RSASSA-PSS verification.
-	 */
+	/// <summary>
+	/// RFC 9474 <c>Finalize</c> (sec. 4.4): unblind the server's signature for
+	/// the supplied <see cref="RsaBlindSignatureClient.Blinded"/> request and verify it as a standard
+	/// RSASSA-PSS signature over the prepared message.
+	/// </summary>
+	/// <param name="blinded">the value returned by <see cref="RsaBlindSignatureClient.Blind"/> for this request.</param>
+	/// <param name="blindSig">the <c>blind_sig</c> returned by the server.</param>
+	/// <returns>
+	/// the unblinded RSASSA-PSS signature; it verifies against
+	///         <c>blinded.getPreparedMessage()</c>.
+	/// </returns>
+	/// <exception cref="CryptoException">
+	/// if <c>blindSig</c> has the wrong length or the
+	///                         unblinded signature fails RSASSA-PSS verification.
+	/// </exception>
+	/// <remarks>
+	/// The method name follows the RFC 9474 sec. 4.4 <c>Finalize</c> step; it is
+	/// an overload of <c>Object.finalize()</c> (distinct signature), not an override.
+	/// </remarks>
 	public virtual byte[] Finalize(RsaBlindSignatureClient.Blinded blinded, byte[] blindSig) {
 		if (blinded == null) {
 			throw new System.ArgumentNullException(null, "'blinded' cannot be null");
@@ -178,7 +183,7 @@ public partial class RsaBlindSignatureClient {
 		// RFC 9474 sec. 4.4 step 5 / sec. 4.5: verify as a standard RSASSA-PSS signature
 		// (RFC 8017 sec. 8.1.2 RSASSA-PSS-VERIFY) before returning, so a fault that
 		// survived BlindSign is caught client-side too.
-		PssSigner verifier = new PssSigner(new RsaEngine(), parameters.CreateDigest(), parameters.GetSaltLength());
+		PssSigner verifier = new PssSigner(new RsaEngine(), parameters.CreateDigest(), parameters.SaltLength);
 		verifier.Init(false, publicKey);
 		verifier.BlockUpdate(blinded.preparedMessage, 0, blinded.preparedMessage.Length);
 		if (!verifier.VerifySignature(sig)) {
@@ -188,23 +193,23 @@ public partial class RsaBlindSignatureClient {
 	}
 
 	private byte[] Prepare(byte[] msg) {
-		if (!parameters.IsRandomized()) {
+		if (!parameters.IsRandomized) {
 			return Arrays.Clone(msg);
 		}
-		byte[] prefix = new byte[RsaBlindSignatureParameters.RANDOMIZED_PREFIX_LEN];
+		byte[] prefix = new byte[RsaBlindSignatureParameters.RandomizedPrefixLen];
 		random.NextBytes(prefix);
 		return Arrays.Concatenate(prefix, msg);
 	}
 
-	/*
-	 * Output of {@link RSABlindSignatureClient#blind}.
-	 * {@link #getBlindedMessage()} is sent to the server;
-	 * {@link #getPreparedMessage()} is the message the resulting signature is
-	 * over. The instance is passed back to
-	 * {@link RSABlindSignatureClient#finalize(Blinded, byte[])}, which uses the
-	 * carried prepared message and the secret unblinding value (the latter is
-	 * not exposed).
-	 */
+	/// <summary>
+	/// Output of <see cref="RsaBlindSignatureClient.Blind"/>.
+	/// <see cref="RsaBlindSignatureClient.Blinded.BlindedMessage"/> is sent to the server;
+	/// <see cref="RsaBlindSignatureClient.Blinded.PreparedMessage"/> is the message the resulting signature is
+	/// over. The instance is passed back to
+	/// <see cref="RsaBlindSignatureClient.Finalize"/>, which uses the
+	/// carried prepared message and the secret unblinding value (the latter is
+	/// not exposed).
+	/// </summary>
 	public sealed partial class Blinded {
 		internal readonly byte[] blindedMessage;
 
@@ -218,12 +223,16 @@ public partial class RsaBlindSignatureClient {
 			this.inverse = inverse;
 		}
 
-		public byte[] GetBlindedMessage() {
-			return Arrays.Clone(blindedMessage);
+		public byte[] BlindedMessage {
+			get {
+				return Arrays.Clone(blindedMessage);
+			}
 		}
 
-		public byte[] GetPreparedMessage() {
-			return Arrays.Clone(preparedMessage);
+		public byte[] PreparedMessage {
+			get {
+				return Arrays.Clone(preparedMessage);
+			}
 		}
 	}
 }

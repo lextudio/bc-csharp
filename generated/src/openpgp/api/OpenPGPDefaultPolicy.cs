@@ -4,6 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
 using IPublicKeyAlgorithmTags = Org.BouncyCastle.Bcpg.IPublicKeyAlgorithmTags;
 using ISymmetricKeyAlgorithmTags = Org.BouncyCastle.Bcpg.ISymmetricKeyAlgorithmTags;
+using PgpCompressedData = Org.BouncyCastle.Bcpg.OpenPgp.PgpCompressedData;
 using UtcUtil = Org.BouncyCastle.Bcpg.OpenPgp.Api.Util.UtcUtil;
 
 public partial class OpenPgpDefaultPolicy : IOpenPgpPolicy {
@@ -15,11 +16,11 @@ public partial class OpenPgpDefaultPolicy : IOpenPgpPolicy {
 
 	private readonly Map<int?, int?> publicKeyMinimalBitStrengths = new HashMap<int?, int?>();
 
-	private int defaultDocumentSignatureHashAlgorithm = IHashAlgorithmTags.SHA512;
+	private int defaultDocumentSignatureHashAlgorithm = IHashAlgorithmTags.Sha512;
 
-	private int defaultCertificationSignatureHashAlgorithm = IHashAlgorithmTags.SHA512;
+	private int defaultCertificationSignatureHashAlgorithm = IHashAlgorithmTags.Sha512;
 
-	private int defaultSymmetricKeyAlgorithm = ISymmetricKeyAlgorithmTags.AES_128;
+	private int defaultSymmetricKeyAlgorithm = ISymmetricKeyAlgorithmTags.Aes128;
 
 	private long maximumDecompressedDataSize = -1;
 
@@ -27,51 +28,51 @@ public partial class OpenPgpDefaultPolicy : IOpenPgpPolicy {
 		/*
 		 * Certification Signature Hash Algorithms
 		 */
-		SetDefaultCertificationSignatureHashAlgorithm(IHashAlgorithmTags.SHA512);
+		SetDefaultCertificationSignatureHashAlgorithm(IHashAlgorithmTags.Sha512);
 		// SHA-3
-		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.SHA3_512);
-		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.SHA3_256);
+		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.Sha3_512);
+		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.Sha3_256);
 		// SHA-2
-		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.SHA512);
-		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.SHA384);
-		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.SHA256);
-		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.SHA224);
+		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.Sha512);
+		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.Sha384);
+		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.Sha256);
+		AcceptCertificationSignatureHashAlgorithm(IHashAlgorithmTags.Sha224);
 		// SHA-1
-		AcceptCertificationSignatureHashAlgorithmUntil(IHashAlgorithmTags.SHA1, UtcUtil.Parse("2023-02-01 00:00:00 UTC"));
-		AcceptCertificationSignatureHashAlgorithmUntil(IHashAlgorithmTags.RIPEMD160, UtcUtil.Parse("2023-02-01 00:00:00 UTC"));
-		AcceptCertificationSignatureHashAlgorithmUntil(IHashAlgorithmTags.MD5, UtcUtil.Parse("1997-02-01 00:00:00 UTC"));
+		AcceptCertificationSignatureHashAlgorithmUntil(IHashAlgorithmTags.Sha1, UtcUtil.Parse("2023-02-01 00:00:00 UTC"));
+		AcceptCertificationSignatureHashAlgorithmUntil(IHashAlgorithmTags.Ripemd160, UtcUtil.Parse("2023-02-01 00:00:00 UTC"));
+		AcceptCertificationSignatureHashAlgorithmUntil(IHashAlgorithmTags.Md5, UtcUtil.Parse("1997-02-01 00:00:00 UTC"));
 		/*
 		 * Document Signature Hash Algorithms
 		 */
-		SetDefaultDocumentSignatureHashAlgorithm(IHashAlgorithmTags.SHA512);
+		SetDefaultDocumentSignatureHashAlgorithm(IHashAlgorithmTags.Sha512);
 		// SHA-3
-		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.SHA3_512);
-		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.SHA3_256);
+		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.Sha3_512);
+		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.Sha3_256);
 		// SHA-2
-		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.SHA512);
-		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.SHA384);
-		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.SHA256);
-		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.SHA224);
+		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.Sha512);
+		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.Sha384);
+		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.Sha256);
+		AcceptDocumentSignatureHashAlgorithm(IHashAlgorithmTags.Sha224);
 		/*
 		 * Symmetric Key Algorithms
 		 */
-		SetDefaultSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.AES_128);
-		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.AES_256);
-		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.AES_192);
-		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.AES_128);
-		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.TWOFISH);
-		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.CAMELLIA_256);
-		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.CAMELLIA_192);
-		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.CAMELLIA_128);
+		SetDefaultSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.Aes128);
+		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.Aes256);
+		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.Aes192);
+		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.Aes128);
+		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.Twofish);
+		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.Camellia256);
+		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.Camellia192);
+		AcceptSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.Camellia128);
 		/*
 		 * Public Key Algorithms and key strengths
 		 */
-		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.RSA_GENERAL, 2000);
-		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.RSA_ENCRYPT, 2000);
-		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.RSA_SIGN, 2000);
-		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.ECDSA, 250);
-		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.EDDSA_LEGACY, 250);
-		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.ECDH, 250);
+		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.RsaGeneral, 2000);
+		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.RsaEncrypt, 2000);
+		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.RsaSign, 2000);
+		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.Ecdsa, 250);
+		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.EddsaLegacy, 250);
+		AcceptPublicKeyAlgorithmWithMinimalStrength(IPublicKeyAlgorithmTags.Ecdh, 250);
 		AcceptPublicKeyAlgorithm(IPublicKeyAlgorithmTags.X25519);
 		AcceptPublicKeyAlgorithm(IPublicKeyAlgorithmTags.X448);
 		AcceptPublicKeyAlgorithm(IPublicKeyAlgorithmTags.Ed25519);
@@ -82,8 +83,8 @@ public partial class OpenPgpDefaultPolicy : IOpenPgpPolicy {
 		AcceptPublicKeyAlgorithm(IPublicKeyAlgorithmTags.SLHDSA_SHAKE_128s);
 		AcceptPublicKeyAlgorithm(IPublicKeyAlgorithmTags.SLHDSA_SHAKE_128f);
 		AcceptPublicKeyAlgorithm(IPublicKeyAlgorithmTags.SLHDSA_SHAKE_256s);
-		AcceptPublicKeyAlgorithm(IPublicKeyAlgorithmTags.MLKEM768_X25519);
-		AcceptPublicKeyAlgorithm(IPublicKeyAlgorithmTags.MLKEM1024_X448);
+		AcceptPublicKeyAlgorithm(IPublicKeyAlgorithmTags.Mlkem768X25519);
+		AcceptPublicKeyAlgorithm(IPublicKeyAlgorithmTags.Mlkem1024X448);
 	}
 
 	public virtual OpenPgpDefaultPolicy RejectHashAlgorithm(int hashAlgorithmId) {
@@ -151,8 +152,10 @@ public partial class OpenPgpDefaultPolicy : IOpenPgpPolicy {
 		return IsAcceptable(hashAlgorithmId, signatureCreationTime, certificateHashAlgorithmCutoffDates);
 	}
 
-	public virtual int GetDefaultCertificationSignatureHashAlgorithm() {
-		return defaultCertificationSignatureHashAlgorithm;
+	public virtual int DefaultCertificationSignatureHashAlgorithm {
+		get {
+			return defaultCertificationSignatureHashAlgorithm;
+		}
 	}
 
 	public virtual OpenPgpDefaultPolicy SetDefaultCertificationSignatureHashAlgorithm(int hashAlgorithmId) {
@@ -160,8 +163,10 @@ public partial class OpenPgpDefaultPolicy : IOpenPgpPolicy {
 		return this;
 	}
 
-	public virtual int GetDefaultDocumentSignatureHashAlgorithm() {
-		return defaultDocumentSignatureHashAlgorithm;
+	public virtual int DefaultDocumentSignatureHashAlgorithm {
+		get {
+			return defaultDocumentSignatureHashAlgorithm;
+		}
 	}
 
 	public virtual OpenPgpDefaultPolicy SetDefaultDocumentSignatureHashAlgorithm(int hashAlgorithmId) {
@@ -173,8 +178,10 @@ public partial class OpenPgpDefaultPolicy : IOpenPgpPolicy {
 		return IsAcceptable(symmetricKeyAlgorithmId, symmetricKeyAlgorithmCutoffDates);
 	}
 
-	public virtual int GetDefaultSymmetricKeyAlgorithm() {
-		return defaultSymmetricKeyAlgorithm;
+	public virtual int DefaultSymmetricKeyAlgorithm {
+		get {
+			return defaultSymmetricKeyAlgorithm;
+		}
 	}
 
 	public virtual OpenPgpDefaultPolicy SetDefaultSymmetricKeyAlgorithm(int symmetricKeyAlgorithmId) {
@@ -186,27 +193,30 @@ public partial class OpenPgpDefaultPolicy : IOpenPgpPolicy {
 		return IsAcceptable(publicKeyAlgorithmId, bitStrength, publicKeyMinimalBitStrengths);
 	}
 
-	public virtual long GetMaximumDecompressedDataSize() {
-		return maximumDecompressedDataSize;
+	public virtual long MaximumDecompressedDataSize {
+		get {
+			return maximumDecompressedDataSize;
+		}
 	}
 
-	/*
-	 * Set the maximum number of bytes a compressed data packet may decompress to. Unbounded by
-	 * default, mirroring the low-level
-	 * {@link org.bouncycastle.openpgp.PGPCompressedData#getDataStream()}; an application
-	 * processing untrusted messages whose plaintext has a known upper bound should set one. A
-	 * negative value restores the unbounded behaviour.
-	 *
-	 * @param maximumDecompressedDataSize maximum decompressed size in bytes
-	 * @return this
-	 */
+	/// <summary>
+	/// Set the maximum number of bytes a compressed data packet may decompress to. Unbounded by
+	/// default, mirroring the low-level
+	/// <see cref="PgpCompressedData.DataStream"/>; an application
+	/// processing untrusted messages whose plaintext has a known upper bound should set one. A
+	/// negative value restores the unbounded behaviour.
+	/// </summary>
+	/// <param name="maximumDecompressedDataSize">maximum decompressed size in bytes</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpDefaultPolicy SetMaximumDecompressedDataSize(long maximumDecompressedDataSize) {
 		this.maximumDecompressedDataSize = maximumDecompressedDataSize;
 		return this;
 	}
 
-	public virtual IOpenPgpPolicy.OpenPgpNotationRegistry GetNotationRegistry() {
-		return null;
+	public virtual IOpenPgpPolicy.OpenPgpNotationRegistry NotationRegistry {
+		get {
+			return null;
+		}
 	}
 
 	private bool IsAcceptable(int algorithmId, Date usageDate, Map<int?, Date> cutoffTable) {

@@ -9,9 +9,7 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * An RC6 engine.
- */
+/// <summary>An RC6 engine.</summary>
 public partial class RC6Engine : IBlockCipher {
 	private const int wordSize = 32;
 
@@ -45,10 +43,10 @@ public partial class RC6Engine : IBlockCipher {
 	// log2(32)
 	private bool forEncryption;
 
-	/*
-	 * Create an instance of the RC6 encryption algorithm
-	 * and set some defaults
-	 */
+	/// <summary>
+	/// Create an instance of the RC6 encryption algorithm
+	/// and set some defaults
+	/// </summary>
 	public RC6Engine() {
 		_S = null;
 	}
@@ -63,21 +61,20 @@ public partial class RC6Engine : IBlockCipher {
 		return 4 * bytesPerWord;
 	}
 
-	/*
-	 * initialise a RC5-32 cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a RC5-32 cipher.</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (!(@params is KeyParameter)) {
 			throw new System.ArgumentException("invalid parameter passed to RC6 init - " + @params.GetType().GetName());
 		}
 		KeyParameter p = (KeyParameter)@params;
 		this.forEncryption = forEncryption;
-		byte[] key = p.GetKey();
+		byte[] key = p.Key;
 		SetKey(key);
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, key.Length * 8, @params, Utils.GetPurpose(forEncryption)));
 	}
@@ -99,11 +96,8 @@ public partial class RC6Engine : IBlockCipher {
 	public virtual void Reset() {
 	}
 
-	/*
-	 * Re-key the cipher.
-	 * <p>
-	 * @param  key  the key to be used
-	 */
+	/// <summary>Re-key the cipher.</summary>
+	/// <param name="key">the key to be used</param>
 	private void SetKey(byte[] key) {
 		//
 		// KEY EXPANSION:
@@ -247,30 +241,28 @@ public partial class RC6Engine : IBlockCipher {
 	// PRIVATE Helper Methods
 	//
 	//////////////////////////////////////////////////////////////
-	/*
-	 * Perform a left "spin" of the word. The rotation of the given
-	 * word <em>x</em> is rotated left by <em>y</em> bits.
-	 * Only the <em>lg(wordSize)</em> low-order bits of <em>y</em>
-	 * are used to determine the rotation amount. Here it is
-	 * assumed that the wordsize used is 32.
-	 * <p>
-	 * @param  x  word to rotate
-	 * @param  y    number of bits to rotate % wordSize
-	 */
+	/// <summary>
+	/// Perform a left "spin" of the word. The rotation of the given
+	/// word x is rotated left by y bits.
+	/// Only the lg(wordSize) low-order bits of y
+	/// are used to determine the rotation amount. Here it is
+	/// assumed that the wordsize used is 32.
+	/// </summary>
+	/// <param name="x">word to rotate</param>
+	/// <param name="y">number of bits to rotate % wordSize</param>
 	private int RotateLeft(int x, int y) {
 		return (x << y) | (x >>> -y);
 	}
 
-	/*
-	 * Perform a right "spin" of the word. The rotation of the given
-	 * word <em>x</em> is rotated left by <em>y</em> bits.
-	 * Only the <em>lg(wordSize)</em> low-order bits of <em>y</em>
-	 * are used to determine the rotation amount. Here it is
-	 * assumed that the wordsize used is a power of 2.
-	 * <p>
-	 * @param  x  word to rotate
-	 * @param  y    number of bits to rotate % wordSize
-	 */
+	/// <summary>
+	/// Perform a right "spin" of the word. The rotation of the given
+	/// word x is rotated left by y bits.
+	/// Only the lg(wordSize) low-order bits of y
+	/// are used to determine the rotation amount. Here it is
+	/// assumed that the wordsize used is a power of 2.
+	/// </summary>
+	/// <param name="x">word to rotate</param>
+	/// <param name="y">number of bits to rotate % wordSize</param>
 	private int RotateRight(int x, int y) {
 		return (x >>> y) | (x << -y);
 	}

@@ -10,9 +10,7 @@ internal partial class Permute {
 		return (x << y) | (x >>> -y);
 	}
 
-	/*
-	 * ChaCha core function
-	 */
+	/// <summary>ChaCha core function</summary>
 	public static void DoPermute(int rounds, int[] x) {
 		if (x.Length != 16) {
 			throw new System.ArgumentException();

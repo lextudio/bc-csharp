@@ -2,11 +2,11 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Builder for {@link PGPContentSigner} objects.
- * The purpose of this class is to act as an abstract factory, whose subclasses can decide, which concrete
- * implementation to use for the {@link PGPContentSigner}.
- */
+/// <summary>
+/// Builder for <see cref="IPgpContentSigner"/> objects.
+/// The purpose of this class is to act as an abstract factory, whose subclasses can decide, which concrete
+/// implementation to use for the <see cref="IPgpContentSigner"/>.
+/// </summary>
 public partial interface IPgpContentSignerBuilder {
 	IPgpContentSigner Build(int signatureType, PgpPrivateKey privateKey);
 }

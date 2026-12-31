@@ -22,14 +22,14 @@ public partial class PicnicEngine {
 	// the word size for the implementation. Not a LowMC parameter
 	private const int LOWMC_MAX_STATE_SIZE = 64;
 
-	protected internal const int LOWMC_MAX_WORDS = (LOWMC_MAX_STATE_SIZE / 4);
+	protected internal const int LowmcMaxWords = (LOWMC_MAX_STATE_SIZE / 4);
 
-	protected const int LOWMC_MAX_KEY_BITS = 256;
+	protected const int LowmcMaxKeyBits = 256;
 
-	protected const int LOWMC_MAX_AND_GATES = (3 * 38 * 10 + 4);
+	protected const int LowmcMaxAndGates = (3 * 38 * 10 + 4);
 
 	/* Rounded to nearest byte */
-	private const int MAX_AUX_BYTES = ((LOWMC_MAX_AND_GATES + LOWMC_MAX_KEY_BITS) / 8 + 1);
+	private const int MAX_AUX_BYTES = ((LowmcMaxAndGates + LowmcMaxKeyBits) / 8 + 1);
 
 	/* Maximum lengths in bytes */
 	private const int PICNIC_MAX_LOWMC_BLOCK_SIZE = 32;
@@ -43,16 +43,14 @@ public partial class PicnicEngine {
 	 * < Largest serialized private key size, in bytes
 	 */
 	//    private static final int PICNIC_MAX_SIGNATURE_SIZE = 209522;
-	/*
-	 * < Largest signature size, in bytes
-	 */
+	/// <summary>&lt; Largest signature size, in bytes</summary>
 	private const int TRANSFORM_FS = 0;
 
 	private const int TRANSFORM_UR = 1;
 
 	private const int TRANSFORM_INVALID = 255;
 
-	/// parameters
+	/// <summary>parameter</summary>
 	private readonly int CRYPTO_SECRETKEYBYTES;
 
 	private readonly int CRYPTO_PUBLICKEYBYTES;
@@ -93,27 +91,32 @@ public partial class PicnicEngine {
 
 	protected internal readonly IXof digest;
 
-	///
 	private readonly int transform;
 
 	private readonly int parameters;
 
 	private int signatureLength;
 
-	public virtual int GetSecretKeySize() {
-		return CRYPTO_SECRETKEYBYTES;
+	public virtual int SecretKeySize {
+		get {
+			return CRYPTO_SECRETKEYBYTES;
+		}
 	}
 
-	public virtual int GetPublicKeySize() {
-		return CRYPTO_PUBLICKEYBYTES;
+	public virtual int PublicKeySize {
+		get {
+			return CRYPTO_PUBLICKEYBYTES;
+		}
 	}
 
 	public virtual int GetSignatureSize(int messageLength) {
 		return CRYPTO_BYTES + messageLength;
 	}
 
-	public virtual int GetTrueSignatureSize() {
-		return signatureLength;
+	public virtual int TrueSignatureSize {
+		get {
+			return signatureLength;
+		}
 	}
 
 	protected internal readonly LowmcConstants _lowmcConstants;
@@ -508,18 +511,18 @@ public partial class PicnicEngine {
 		Arrays.Fill(tmp_, 0, tmp_.Length, 0);
 		mpc_xor_constant_verify((uint[])(object)(tmp_), (uint[])(object)(plaintext_), 0, stateSizeWords, challenge);
 		KMatricesWithPointer current = _lowmcConstants.KMatrix(this, 0);
-		matrix_mul_offset((uint[])(object)(tmp_), 0, (uint[])(object)(view1.inputShare), 0, (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
-		matrix_mul_offset((uint[])(object)(tmp_), stateSizeWords, (uint[])(object)(view2.inputShare), 0, (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+		matrix_mul_offset((uint[])(object)(tmp_), 0, (uint[])(object)(view1.inputShare), 0, (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
+		matrix_mul_offset((uint[])(object)(tmp_), stateSizeWords, (uint[])(object)(view2.inputShare), 0, (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 		mpc_xor((uint[])(object)(tmp_), (uint[])(object)(tmp_), 2);
 		for (int r = 1; r <= numRounds; ++r) {
 			current = _lowmcConstants.KMatrix(this, r);
-			matrix_mul_offset((uint[])(object)(tmp_), 0, (uint[])(object)(view1.inputShare), 0, (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
-			matrix_mul_offset((uint[])(object)(tmp_), stateSizeWords, (uint[])(object)(view2.inputShare), 0, (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+			matrix_mul_offset((uint[])(object)(tmp_), 0, (uint[])(object)(view1.inputShare), 0, (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
+			matrix_mul_offset((uint[])(object)(tmp_), stateSizeWords, (uint[])(object)(view2.inputShare), 0, (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 			mpc_substitution_verify((uint[])(object)(tmp_), tapes, view1, view2);
 			current = _lowmcConstants.LMatrix(this, r - 1);
-			mpc_matrix_mul((uint[])(object)(tmp_), 2 * stateSizeWords, (uint[])(object)(tmp_), 2 * stateSizeWords, (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer(), 2);
+			mpc_matrix_mul((uint[])(object)(tmp_), 2 * stateSizeWords, (uint[])(object)(tmp_), 2 * stateSizeWords, (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer, 2);
 			current = _lowmcConstants.RConstant(this, r - 1);
-			mpc_xor_constant_verify((uint[])(object)(tmp_), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer(), stateSizeWords, challenge);
+			mpc_xor_constant_verify((uint[])(object)(tmp_), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer, stateSizeWords, challenge);
 			mpc_xor((uint[])(object)(tmp_), (uint[])(object)(tmp_), 2);
 		}
 		JavaSystem.Arraycopy(tmp_, 2 * stateSizeWords, view1.outputShare, 0, stateSizeWords);
@@ -980,7 +983,7 @@ public partial class PicnicEngine {
 		}
 	}
 
-	/** Serialization functions ***/
+	/// <summary>Serialization functions **</summary>
 	internal virtual int SerializeSignature(Signature sig, byte[] sigBytes, int sigOffset) {
 		Signature.Proof[] proofs = sig.proofs;
 		byte[] challengeBits = sig.challengeBits;
@@ -1121,7 +1124,7 @@ public partial class PicnicEngine {
 			int[] tmp_int = Pack.LittleEndianToInt(tmp, 0, tmp.Length / 4);
 			mpc_LowMC(tape, views[k], (uint[])(object)(plaintext_), (uint[])(object)(tmp_int));
 			Pack.IntToLittleEndian(tmp_int, tmp, 0);
-			int[] temp = new int[LOWMC_MAX_WORDS];
+			int[] temp = new int[LowmcMaxWords];
 			xor_three((uint[])(object)(temp), (uint[])(object)(views[k][0].outputShare), (uint[])(object)(views[k][1].outputShare), (uint[])(object)(views[k][2].outputShare));
 			if (!SubarrayEquals((uint[])(object)(temp), (uint[])(object)(pubKey_), stateSizeWords)) {
 				LOG.Fine("Simulation failed; output does not match public key (round = " + k + ")");
@@ -1303,19 +1306,19 @@ public partial class PicnicEngine {
 		mpc_xor_constant((uint[])(object)(slab_), 3 * stateSizeWords, (uint[])(object)(plaintext_), 0, stateSizeWords);
 		KMatricesWithPointer current = _lowmcConstants.KMatrix(this, 0);
 		for (int player = 0; player < 3; player++) {
-			matrix_mul_offset((uint[])(object)(slab_), player * stateSizeWords, (uint[])(object)(views[player].inputShare), 0, (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+			matrix_mul_offset((uint[])(object)(slab_), player * stateSizeWords, (uint[])(object)(views[player].inputShare), 0, (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 		}
 		mpc_xor((uint[])(object)(slab_), (uint[])(object)(slab_), 3);
 		for (int r = 1; r <= numRounds; r++) {
 			current = _lowmcConstants.KMatrix(this, r);
 			for (int player = 0; player < 3; player++) {
-				matrix_mul_offset((uint[])(object)(slab_), player * stateSizeWords, (uint[])(object)(views[player].inputShare), 0, (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+				matrix_mul_offset((uint[])(object)(slab_), player * stateSizeWords, (uint[])(object)(views[player].inputShare), 0, (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 			}
 			mpc_substitution((uint[])(object)(slab_), tapes, views);
 			current = _lowmcConstants.LMatrix(this, r - 1);
-			mpc_matrix_mul((uint[])(object)(slab_), 3 * stateSizeWords, (uint[])(object)(slab_), 3 * stateSizeWords, (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer(), 3);
+			mpc_matrix_mul((uint[])(object)(slab_), 3 * stateSizeWords, (uint[])(object)(slab_), 3 * stateSizeWords, (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer, 3);
 			current = _lowmcConstants.RConstant(this, r - 1);
-			mpc_xor_constant((uint[])(object)(slab_), 3 * stateSizeWords, (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer(), stateSizeWords);
+			mpc_xor_constant((uint[])(object)(slab_), 3 * stateSizeWords, (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer, stateSizeWords);
 			mpc_xor((uint[])(object)(slab_), (uint[])(object)(slab_), 3);
 		}
 		for (int i = 0; i < 3; i++) {
@@ -1365,7 +1368,7 @@ public partial class PicnicEngine {
 		}
 	}
 
-	/** Functions implementing Sign ***/
+	/// <summary>Functions implementing Sign **</summary>
 	private void mpc_AND(uint[] in1, uint[] in2, uint[] @out, Tape rand, View[] views) {
 		int[] in1_ = ((int[])(object)in1);
 		int[] in2_ = ((int[])(object)in2);
@@ -1687,10 +1690,10 @@ public partial class PicnicEngine {
 		int[] plaintext_ = ((int[])(object)plaintext);
 		int[] pubKey_ = ((int[])(object)pubKey);
 		int ret = 0;
-		int[] roundKey = new int[LOWMC_MAX_WORDS];
-		int[] state = new int[LOWMC_MAX_WORDS];
+		int[] roundKey = new int[LowmcMaxWords];
+		int[] state = new int[LowmcMaxWords];
 		KMatricesWithPointer current = _lowmcConstants.KMatrix(this, 0);
-		matrix_mul((uint[])(object)(roundKey), (uint[])(object)(maskedKey_), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+		matrix_mul((uint[])(object)(roundKey), (uint[])(object)(maskedKey_), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 		// roundKey = maskedKey * KMatrix[0]
 		xor_array((uint[])(object)(state), (uint[])(object)(roundKey), (uint[])(object)(plaintext_), 0);
 		// state = plaintext + roundKey
@@ -1698,13 +1701,13 @@ public partial class PicnicEngine {
 			TapesToWords((uint[])(object)(tmp_shares_), tape);
 			mpc_sbox((uint[])(object)(state), (uint[])(object)(tmp_shares_), tape, msg);
 			current = _lowmcConstants.LMatrix(this, r - 1);
-			matrix_mul((uint[])(object)(state), (uint[])(object)(state), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+			matrix_mul((uint[])(object)(state), (uint[])(object)(state), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 			// state = state * LMatrix (r-1)
 			current = _lowmcConstants.RConstant(this, r - 1);
-			xor_array((uint[])(object)(state), (uint[])(object)(state), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+			xor_array((uint[])(object)(state), (uint[])(object)(state), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 			// state += RConstant
 			current = _lowmcConstants.KMatrix(this, r);
-			matrix_mul((uint[])(object)(roundKey), (uint[])(object)(maskedKey_), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+			matrix_mul((uint[])(object)(roundKey), (uint[])(object)(maskedKey_), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 			xor_array((uint[])(object)(state), (uint[])(object)(roundKey), (uint[])(object)(state), 0);
 			// state += roundKey
 		}
@@ -1967,22 +1970,22 @@ public partial class PicnicEngine {
 		int[] plaintext_ = ((int[])(object)plaintext);
 		int[] output_ = ((int[])(object)output);
 		int[] key_ = ((int[])(object)key);
-		int[] roundKey = new int[LOWMC_MAX_WORDS];
+		int[] roundKey = new int[LowmcMaxWords];
 		if (plaintext_ != (output_)) {
 			/* output will hold the intermediate state */
 			JavaSystem.Arraycopy(plaintext_, 0, output_, 0, stateSizeWords);
 		}
 		KMatricesWithPointer current = _lowmcConstants.KMatrix(this, 0);
-		matrix_mul((uint[])(object)(roundKey), (uint[])(object)(key_), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+		matrix_mul((uint[])(object)(roundKey), (uint[])(object)(key_), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 		xor_array((uint[])(object)(output_), (uint[])(object)(output_), (uint[])(object)(roundKey), 0);
 		for (int r = 1; r <= numRounds; r++) {
 			current = _lowmcConstants.KMatrix(this, r);
-			matrix_mul((uint[])(object)(roundKey), (uint[])(object)(key_), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+			matrix_mul((uint[])(object)(roundKey), (uint[])(object)(key_), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 			Substitution((uint[])(object)(output_));
 			current = _lowmcConstants.LMatrix(this, r - 1);
-			matrix_mul((uint[])(object)(output_), (uint[])(object)(output_), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+			matrix_mul((uint[])(object)(output_), (uint[])(object)(output_), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 			current = _lowmcConstants.RConstant(this, r - 1);
-			xor_array((uint[])(object)(output_), (uint[])(object)(output_), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+			xor_array((uint[])(object)(output_), (uint[])(object)(output_), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 			xor_array((uint[])(object)(output_), (uint[])(object)(output_), (uint[])(object)(roundKey), 0);
 		}
 	}
@@ -2031,7 +2034,7 @@ public partial class PicnicEngine {
 		int[] matrix_ = ((int[])(object)matrix);
 		// Use temp to correctly handle the case when state = output
 		int prod;
-		int[] temp = new int[LOWMC_MAX_WORDS];
+		int[] temp = new int[LowmcMaxWords];
 		temp[stateSizeWords - 1] = 0;
 		int wholeWords = stateSizeBits / WORD_SIZE_BITS;
 		int unusedStateBits = stateSizeWords * WORD_SIZE_BITS - stateSizeBits;

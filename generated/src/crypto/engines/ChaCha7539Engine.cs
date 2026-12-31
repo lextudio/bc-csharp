@@ -3,13 +3,9 @@ namespace Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Implementation of Daniel J. Bernstein's ChaCha stream cipher.
- */
+/// <summary>Implementation of Daniel J. Bernstein's ChaCha stream cipher.</summary>
 public partial class ChaCha7539Engine : Salsa20Engine {
-	/*
-	 * Creates a 20 rounds ChaCha engine.
-	 */
+	/// <summary>Creates a 20 rounds ChaCha engine.</summary>
 	public ChaCha7539Engine() {
 	}
 
@@ -66,8 +62,10 @@ public partial class ChaCha7539Engine : Salsa20Engine {
 		--engineState[12];
 	}
 
-	protected override long GetCounter() {
-		return engineState[12] & 0xffffffffL;
+	protected override long Counter {
+		get {
+			return engineState[12] & 0xffffffffL;
+		}
 	}
 
 	protected override void ResetCounter() {

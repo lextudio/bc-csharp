@@ -18,12 +18,12 @@ public partial class CertificateStatus {
 		this.response = response;
 	}
 
-	/*
-	 * Whether there exists an OCSP response for certificate 0 of the chain this status answers for:
-	 * always true for {@link CertificateStatusType#ocsp}, true for
-	 * {@link CertificateStatusType#ocsp_multi} only when there was a non-empty response for
-	 * position 0.
-	 */
+	/// <summary>
+	/// Whether there exists an OCSP response for certificate 0 of the chain this status answers for:
+	/// always true for <see cref="CertificateStatusType.ocsp"/>, true for
+	/// <see cref="CertificateStatusType.ocsp_multi"/> only when there was a non-empty response for
+	/// position 0.
+	/// </summary>
 	internal virtual bool HasLeafResponse() {
 		switch (statusType) {
 		case CertificateStatusType.ocsp:
@@ -56,9 +56,9 @@ public partial class CertificateStatus {
 		}
 	}
 
-	/*
-	 * @return a {@link Vector} of (possibly null) {@link OCSPResponse}.
-	 */
+	/// <returns>
+	/// a <c>Vector</c> of (possibly null) <see cref="global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse"/>.
+	/// </returns>
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse> OcspResponseList {
 		get {
 			if (!IsCorrectType(CertificateStatusType.ocsp_multi, response)) {
@@ -68,13 +68,9 @@ public partial class CertificateStatus {
 		}
 	}
 
-	/*
-	 * Encode this {@link CertificateStatus} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="CertificateStatus"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(statusType, output_);
@@ -82,7 +78,7 @@ public partial class CertificateStatus {
 		case CertificateStatusType.ocsp:
 			{
 				global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse ocspResponse = (global::Org.BouncyCastle.Asn1.Ocsp.OcspResponse)response;
-				byte[] derEncoding = ocspResponse.GetEncoded(IAsn1Encoding.DER);
+				byte[] derEncoding = ocspResponse.GetEncoded(IAsn1Encoding.Der);
 				TlsUtilities.WriteOpaque24(derEncoding, output_);
 				break;
 			}
@@ -98,7 +94,7 @@ public partial class CertificateStatus {
 						derEncodings.AddElement(TlsUtilities.EmptyBytes);
 					}
 					else {
-						byte[] derEncoding = ocspResponse.GetEncoded(IAsn1Encoding.DER);
+						byte[] derEncoding = ocspResponse.GetEncoded(IAsn1Encoding.Der);
 						derEncodings.AddElement(derEncoding);
 						totalLength += derEncoding.Length;
 					}
@@ -117,19 +113,14 @@ public partial class CertificateStatus {
 		}
 	}
 
-	/*
-	 * Parse a {@link CertificateStatus} from an {@link InputStream}.
-	 *
-	 * @param context
-	 *            the {@link TlsContext} of the current connection.
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link CertificateStatus} object.
-	 * @throws IOException
-	 */
-	public static CertificateStatus Parse(TlsContext context, System.IO.Stream input) {
+	/// <summary>Parse a <see cref="CertificateStatus"/> from an <c>InputStream</c>.</summary>
+	/// <param name="context">the <see cref="ITlsContext"/> of the current connection.</param>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="CertificateStatus"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public static CertificateStatus Parse(ITlsContext context, System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
-		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = context.SecurityParametersHandshake;
 		Certificate peerCertificate = securityParameters.PeerCertificate;
 		if (null == peerCertificate || peerCertificate.IsEmpty || CertificateType.X509 != peerCertificate.CertificateType) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
@@ -217,7 +208,7 @@ public partial class CertificateStatus {
 		}
 	}
 
-	/* @deprecated Use {@link #checkStatusType(short, int, int)} instead. */
+	/// <remarks>Deprecated. Use <see cref="CertificateStatus.CheckStatusType"/> instead.</remarks>
 	protected static void RequireStatusRequestVersion(int minVersion, int statusRequestVersion) {
 		if (statusRequestVersion < minVersion) {
 			throw new TlsFatalAlert(AlertDescription.decode_error);

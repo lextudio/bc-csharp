@@ -19,7 +19,7 @@ using NHPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Newhope.NHPublicKeyPar
 using NtruLPRimePublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.NtruPrime.NtruLPRimePublicKeyParameters;
 using NtruPlusPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Ntruplus.NtruPlusPublicKeyParameters;
 using NtruPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Ntru.NtruPublicKeyParameters;
-using PqcObjectIdentifiers = Org.BouncyCastle.Pqc.Asn1.PqcObjectIdentifiers;
+using IPqcObjectIdentifiers = Org.BouncyCastle.Pqc.Asn1.IPqcObjectIdentifiers;
 using QruovPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Qruov.QruovPublicKeyParameters;
 using SDitHPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Sdith.SDitHPublicKeyParameters;
 using SNtruPrimePublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.NtruPrime.SNtruPrimePublicKeyParameters;
@@ -33,30 +33,25 @@ using SphincsPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Sphincs.SphincsPu
 using SubjectPublicKeyInfo = Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo;
 using UovPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Uov.UovPublicKeyParameters;
 
-/*
- * Factory to create ASN.1 subject public key info objects from lightweight public keys.
- */
+/// <summary>Factory to create ASN.1 subject public key info objects from lightweight public keys.</summary>
 public partial class SubjectPublicKeyInfoFactory {
 	private SubjectPublicKeyInfoFactory() {
 	}
 
-	/*
-	 * Create a SubjectPublicKeyInfo public key.
-	 *
-	 * @param publicKey the key to be encoded into the info object.
-	 * @return a SubjectPublicKeyInfo representing the key.
-	 * @throws java.io.IOException on an error encoding the key
-	 */
+	/// <summary>Create a SubjectPublicKeyInfo public key.</summary>
+	/// <param name="publicKey">the key to be encoded into the info object.</param>
+	/// <returns>a SubjectPublicKeyInfo representing the key.</returns>
+	/// <remarks>Throws <c>java.io.IOException</c> on an error encoding the key</remarks>
 	public static SubjectPublicKeyInfo CreateSubjectPublicKeyInfo(AsymmetricKeyParameter publicKey) {
 		if (publicKey is SphincsPublicKeyParameters) {
 			SphincsPublicKeyParameters @params = (SphincsPublicKeyParameters)publicKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(PqcObjectIdentifiers.sphincs256, new Sphincs256KeyParams(Utils.Sphincs256LookupTreeAlgID(@params.GetTreeDigest())));
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPqcObjectIdentifiers.sphincs256, new Sphincs256KeyParams(Utils.Sphincs256LookupTreeAlgID(@params.GetTreeDigest())));
 			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.GetKeyData());
 		}
 		else if (publicKey is NHPublicKeyParameters) {
 			NHPublicKeyParameters @params = (NHPublicKeyParameters)publicKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(PqcObjectIdentifiers.newHope);
-			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.GetPubData());
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPqcObjectIdentifiers.newHope);
+			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.PubData);
 		}
 		else if (publicKey is SphincsPlusPublicKeyParameters) {
 			SphincsPlusPublicKeyParameters @params = (SphincsPlusPublicKeyParameters)publicKey;

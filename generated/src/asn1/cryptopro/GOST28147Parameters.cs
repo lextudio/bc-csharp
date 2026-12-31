@@ -11,9 +11,7 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * ASN.1 algorithm identifier parameters for GOST-28147
- */
+/// <summary>ASN.1 algorithm identifier parameters for GOST-28147</summary>
 public partial class Gost28147Parameters : Asn1Encodable {
 	private Asn1OctetString iv;
 
@@ -47,37 +45,31 @@ public partial class Gost28147Parameters : Asn1Encodable {
 		paramSet = DerObjectIdentifier.GetInstance(seq.GetObjectAt(1));
 	}
 
-	/*
-	 * <pre>
-	 * Gost28147-89-Parameters ::=
-	 *               SEQUENCE {
-	 *                       iv                   Gost28147-89-IV,
-	 *                       encryptionParamSet   OBJECT IDENTIFIER
-	 *                }
-	 *
-	 *   Gost28147-89-IV ::= OCTET STRING (SIZE (8))
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// Gost28147-89-Parameters ::=
+	///               SEQUENCE {
+	///                       iv                   Gost28147-89-IV,
+	///                       encryptionParamSet   OBJECT IDENTIFIER
+	///                }
+	///
+	///   Gost28147-89-IV ::= OCTET STRING (SIZE (8))
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(iv, paramSet);
 	}
 
-	/*
-	 * Return the OID representing the sBox to use.
-	 *
-	 * @return the sBox OID.
-	 */
+	/// <summary>Return the OID representing the sBox to use.</summary>
+	/// <returns>the sBox OID.</returns>
 	public virtual DerObjectIdentifier EncryptionParamSet {
 		get {
 			return paramSet;
 		}
 	}
 
-	/*
-	 * Return the initialisation vector to use.
-	 *
-	 * @return the IV.
-	 */
+	/// <summary>Return the initialisation vector to use.</summary>
+	/// <returns>the IV.</returns>
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString IV {
 		get {
 			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.GetOctets()));

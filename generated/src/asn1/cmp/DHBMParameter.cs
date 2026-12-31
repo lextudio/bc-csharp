@@ -7,14 +7,14 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * DHBMParameter ::= SEQUENCE {
- * owf                 AlgorithmIdentifier,
- * -- AlgId for a One-Way Function (SHA-1 recommended)
- * mac                 AlgorithmIdentifier
- * -- the MAC AlgId (e.g., DES-MAC, Triple-DES-MAC [PKCS11],
- * }   -- or HMAC [RFC2104, RFC2202])
- */
+/// <summary>
+/// DHBMParameter ::= SEQUENCE {
+/// owf                 AlgorithmIdentifier,
+/// -- AlgId for a One-Way Function (SHA-1 recommended)
+/// mac                 AlgorithmIdentifier
+/// -- the MAC AlgId (e.g., DES-MAC, Triple-DES-MAC [PKCS11],
+/// }   -- or HMAC [RFC2104, RFC2202])
+/// </summary>
 public partial class DhbmParameter : Asn1Encodable {
 	private readonly AlgorithmIdentifier owf;
 

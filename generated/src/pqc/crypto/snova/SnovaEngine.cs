@@ -12,16 +12,16 @@ using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 using SicBlockCipher = Org.BouncyCastle.Crypto.Modes.SicBlockCipher;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * The SNOVA round 3 key expansion and central map evaluation shared by key generation, signing and
- * verification, following the reference implementation's {@code snova_ref.c}.
- * <p>
- * Matrices are flat arrays of GF(16) elements, one per byte, row-major. A variable is an l x r
- * block; the public and central map matrices are l x l blocks. The block of P11 for map i, row
- * block j and column block k is at ((i * v + j) * v + k) * l^2 of the public expansion, which
- * holds P11, then P12, then P21, each for every one of the m1 maps (Algorithm 8).
- * </p>
- */
+/// <summary>
+/// The SNOVA round 3 key expansion and central map evaluation shared by key generation, signing and
+/// verification, following the reference implementation's <c>snova_ref.c</c>.
+/// </summary>
+/// <remarks>
+/// Matrices are flat arrays of GF(16) elements, one per byte, row-major. A variable is an l x r
+/// block; the public and central map matrices are l x l blocks. The block of P11 for map i, row
+/// block j and column block k is at ((i * v + j) * v + k) * l^2 of the public expansion, which
+/// holds P11, then P12, then P21, each for every one of the m1 maps (Algorithm 8).
+/// </remarks>
 internal partial class SnovaEngine {
 	private static readonly byte[] ABQ_SEED = Strings.ToByteArray("SNOVA_ABQ");
 
@@ -90,10 +90,10 @@ internal partial class SnovaEngine {
 	// one engine for each parameter set, built when first asked for
 	private static readonly Map<object, object> engines = new HashMap<object, object>();
 
-	/*
-	 * The engine of a parameter set. An engine holds only the fixed constants of its parameter set and
-	 * is never modified once built, so every signer and key pair generator of the set shares one.
-	 */
+	/// <summary>
+	/// The engine of a parameter set. An engine holds only the fixed constants of its parameter set and
+	/// is never modified once built, so every signer and key pair generator of the set shares one.
+	/// </summary>
 	internal static SnovaEngine GetInstance(SnovaParameters @params) {
 		lock (engines) {
 			SnovaEngine engine = (SnovaEngine)engines.Get(@params);
@@ -107,17 +107,17 @@ internal partial class SnovaEngine {
 
 	private SnovaEngine(SnovaParameters @params) {
 		this.@params = @params;
-		this.v = @params.GetV();
-		this.o = @params.GetO();
-		this.l = @params.GetL();
-		this.r = @params.GetR();
-		this.m1 = @params.GetM1();
-		this.n = @params.GetN();
+		this.v = @params.V;
+		this.o = @params.O;
+		this.l = @params.L;
+		this.r = @params.R;
+		this.m1 = @params.M1;
+		this.n = @params.N;
 		this.lsq = l * l;
 		this.rsq = r * r;
 		this.lr = l * r;
 		this.lrLongs = (lr + 7) >>> 3;
-		this.alpha = @params.GetAlpha();
+		this.alpha = @params.Alpha;
 		this.p12Off = m1 * v * v * lsq;
 		this.p21Off = m1 * v * n * lsq;
 		S = new byte[l * lsq];
@@ -167,12 +167,12 @@ internal partial class SnovaEngine {
 		}
 	}
 
-	/*
-	 * The fixed A, B, Q1 and Q2 (Algorithm 7): SHAKE256 of "SNOVA_ABQ", read as GF(16) elements,
-	 * gives all of A, then all of B, then q1 and q2. A and B are made invertible by adding
-	 * multiples of S when they are square, that is when r = l. This forms Q1 from q1; the
-	 * constructor forms the rows of Q2 from q2.
-	 */
+	/// <summary>
+	/// The fixed A, B, Q1 and Q2 (Algorithm 7): SHAKE256 of "SNOVA_ABQ", read as GF(16) elements,
+	/// gives all of A, then all of B, then q1 and q2. A and B are made invertible by adding
+	/// multiples of S when they are square, that is when r = l. This forms Q1 from q1; the
+	/// constructor forms the rows of Q2 from q2.
+	/// </summary>
 	private void GenFixedABQ() {
 		int oAlpha = o * alpha;
 		int count = oAlpha * (rsq + lr + 2 * l);
@@ -199,10 +199,10 @@ internal partial class SnovaEngine {
 		}
 	}
 
-	/*
-	 * out = sum over j of c[j] * S^j, for the l coefficients c[cOff..], a row at a time from the
-	 * packed rows of the powers of S. Used for the secret T12, so table-free and branch-free.
-	 */
+	/// <summary>
+	/// out = sum over j of c[j] * S^j, for the l coefficients c[cOff..], a row at a time from the
+	/// packed rows of the powers of S. Used for the secret T12, so table-free and branch-free.
+	/// </summary>
 	private void GenAFqS(byte[] c, int cOff, byte[] @out, int outOff) {
 		for (int i = 0; i < l; i++, outOff += l) {
 			long sum = 0;
@@ -216,10 +216,10 @@ internal partial class SnovaEngine {
 		}
 	}
 
-	/*
-	 * Add 1 * S, 2 * S, ... in turn to a singular l x l matrix until it is invertible. A and B are
-	 * public, so this may branch on them.
-	 */
+	/// <summary>
+	/// Add 1 * S, 2 * S, ... in turn to a singular l x l matrix until it is invertible. A and B are
+	/// public, so this may branch on them.
+	/// </summary>
 	private void MakeInvertibleByAddingAS(byte[] source, int off) {
 		if (Determinant(source, off) != 0) {
 			return;
@@ -321,11 +321,11 @@ internal partial class SnovaEngine {
 		return result;
 	}
 
-	/*
-	 * T12 (Algorithm 4): SHAKE256 of the private seed, read as GF(16) elements, gives l coefficients
-	 * for each of the v x o blocks, the block for row j and column k being their polynomial in S, at
-	 * (j * o + k) * l^2. Every block is symmetric, since S is.
-	 */
+	/// <summary>
+	/// T12 (Algorithm 4): SHAKE256 of the private seed, read as GF(16) elements, gives l coefficients
+	/// for each of the v x o blocks, the block for row j and column k being their polynomial in S, at
+	/// (j * o + k) * l^2. Every block is symmetric, since S is.
+	/// </summary>
 	internal virtual void GenT12(byte[] skSeed, int skSeedOff, byte[] t12) {
 		int count = v * o * l;
 		// both allocated before the seed is expanded, so that no allocation can fail with the
@@ -343,14 +343,14 @@ internal partial class SnovaEngine {
 		Arrays.Fill(coefficients, unchecked((byte)(0)));
 	}
 
-	/*
-	 * Expand P11, P12 and P21 of the m1 public matrices from the public seed (Algorithms 5 and 8),
-	 * with SHAKE128 in counter mode or AES-128-CTR.
-	 */
+	/// <summary>
+	/// Expand P11, P12 and P21 of the m1 public matrices from the public seed (Algorithms 5 and 8),
+	/// with SHAKE128 in counter mode or AES-128-CTR.
+	/// </summary>
 	internal virtual byte[] GenPublicMatrices(byte[] pkSeed, int pkSeedOff) {
 		int count = m1 * (v * v + 2 * v * o) * lsq;
 		byte[] prngOutput = new byte[(count + 1) >>> 1];
-		if (@params.IsPkExpandShake()) {
+		if (@params.IsPkExpandShake) {
 			// SHAKE128 of the seed and an 8-byte little-endian block counter, 168 bytes per block
 			int shake128Rate = 168;
 			byte[] counterBytes = new byte[8];
@@ -374,9 +374,9 @@ internal partial class SnovaEngine {
 		return p;
 	}
 
-	/*
-	 * F12 = P12 + P11 * T12, for every one of the m1 maps (see {@link #genF12(byte[], long[], byte[])}).
-	 */
+	/// <summary>
+	/// F12 = P12 + P11 * T12, for every one of the m1 maps (see <c>genF12(byte[], long[], byte[])</c>).
+	/// </summary>
 	internal virtual void GenF12(byte[] p, byte[] t12, byte[] f12) {
 		long[] t12Rows = PackBlockRows(t12, v);
 		try {
@@ -387,9 +387,7 @@ internal partial class SnovaEngine {
 		}
 	}
 
-	/*
-	 * F12 and P22 for key generation, from the rows of T12 packed once for both.
-	 */
+	/// <summary>F12 and P22 for key generation, from the rows of T12 packed once for both.</summary>
 	internal virtual void GenF12AndP22(byte[] p, byte[] t12, byte[] f12, byte[] p22) {
 		long[] t12Rows = PackBlockRows(t12, v);
 		try {
@@ -401,11 +399,11 @@ internal partial class SnovaEngine {
 		}
 	}
 
-	/*
-	 * F12 = P12 + P11 * T12, for every one of the m1 maps. Row k of F12[i][j][c] is formed for
-	 * every c at once, as the sum over blocks idx and positions kk of element (k, kk) of
-	 * P11[i][j][idx] times row kk of T12[idx][c], with T12 packed by {@link #packBlockRows}.
-	 */
+	/// <summary>
+	/// F12 = P12 + P11 * T12, for every one of the m1 maps. Row k of F12[i][j][c] is formed for
+	/// every c at once, as the sum over blocks idx and positions kk of element (k, kk) of
+	/// P11[i][j][idx] times row kk of T12[idx][c], with T12 packed by <c>packBlockRows</c>.
+	/// </summary>
 	private void GenF12(byte[] p, long[] t12Rows, byte[] f12) {
 		JavaSystem.Arraycopy(p, p12Off, f12, 0, m1 * v * o * lsq);
 		int olLongs = (o * l + 7) >>> 3;
@@ -422,12 +420,12 @@ internal partial class SnovaEngine {
 		Arrays.Fill((ulong[])(object)(acc), unchecked((ulong)(0L)));
 	}
 
-	/*
-	 * P22 = transpose(T12) * F12 + P21 * T12, for every one of the m1 maps, the block for map i, row
-	 * j and column c at ((i * o + j) * o + c) * l^2. Row k of P22[i][j][c] is formed for every c at
-	 * once from F12 and T12 packed by {@link #packBlockRows}. The blocks of T12 are symmetric, so
-	 * transpose(T12[idx][j]) is T12[idx][j] itself.
-	 */
+	/// <summary>
+	/// P22 = transpose(T12) * F12 + P21 * T12, for every one of the m1 maps, the block for map i, row
+	/// j and column c at ((i * o + j) * o + c) * l^2. Row k of P22[i][j][c] is formed for every c at
+	/// once from F12 and T12 packed by <c>packBlockRows</c>. The blocks of T12 are symmetric, so
+	/// transpose(T12[idx][j]) is T12[idx][j] itself.
+	/// </summary>
 	private void GenP22(byte[] p, byte[] t12, long[] t12Rows, byte[] f12, byte[] p22) {
 		int olLongs = (o * l + 7) >>> 3;
 		// acc first, so that no allocation can fail with F12 in f12Rows
@@ -447,11 +445,11 @@ internal partial class SnovaEngine {
 		Arrays.Fill((ulong[])(object)(acc), unchecked((ulong)(0L)));
 	}
 
-	/*
-	 * The rows of count block rows of o blocks each, block (j, c) at (j * o + c) * l^2, packed for
-	 * products with the blocks on the right: row kk of block (j, c) for every c is one vector of
-	 * o * l elements from rows[(j * l + kk) * olLongs], lane c * l + e holding its element e.
-	 */
+	/// <summary>
+	/// The rows of count block rows of o blocks each, block (j, c) at (j * o + c) * l^2, packed for
+	/// products with the blocks on the right: row kk of block (j, c) for every c is one vector of
+	/// o * l elements from rows[(j * l + kk) * olLongs], lane c * l + e holding its element e.
+	/// </summary>
 	private long[] PackBlockRows(byte[] blocks, int count) {
 		int olLongs = (o * l + 7) >>> 3;
 		long[] rows = new long[count * l * olLongs];
@@ -465,11 +463,11 @@ internal partial class SnovaEngine {
 		return rows;
 	}
 
-	/*
-	 * Reduce acc, an unreduced packed vector of o * l elements laid out as {@link #packBlockRows}
-	 * lays out a row, and XOR its lanes c * l to c * l + l - 1 into out[off + c * l^2], for each of
-	 * the o blocks c.
-	 */
+	/// <summary>
+	/// Reduce acc, an unreduced packed vector of o * l elements laid out as <c>packBlockRows</c>
+	/// lays out a row, and XOR its lanes c * l to c * l + l - 1 into out[off + c * l^2], for each of
+	/// the o blocks c.
+	/// </summary>
 	private void UnpackBlockRow(long[] acc, byte[] @out, int off) {
 		for (int t = 0; t < acc.Length; t++) {
 			acc[t] = Gf16Utils.Reduce(acc[t]);
@@ -479,12 +477,12 @@ internal partial class SnovaEngine {
 		}
 	}
 
-	/*
-	 * Whip the variables: whipped[(a * blocks + j) * l * r] = S^a * u[j], for a below l and each of
-	 * the given number of l x r blocks of u. The same rows also go to w packed, as
-	 * {@link #evaluate} reads them: row k of S^a * u[j] for every a as one vector of l * r
-	 * elements from w[(j * l + k) * lrLongs], lane a * r + c holding its element c.
-	 */
+	/// <summary>
+	/// Whip the variables: whipped[(a * blocks + j) * l * r] = S^a * u[j], for a below l and each of
+	/// the given number of l x r blocks of u. The same rows also go to w packed, as
+	/// <c>evaluate</c> reads them: row k of S^a * u[j] for every a as one vector of l * r
+	/// elements from w[(j * l + k) * lrLongs], lane a * r + c holding its element c.
+	/// </summary>
 	internal virtual void Whip(byte[] u, int blocks, byte[] whipped, long[] w) {
 		Arrays.Fill(whipped, 0, l * blocks * lr, unchecked((byte)(0)));
 		Arrays.Fill(w, 0, blocks * l * lrLongs, 0L);
@@ -508,21 +506,21 @@ internal partial class SnovaEngine {
 		Arrays.Fill((ulong[])(object)(uRows), unchecked((ulong)(0L)));
 	}
 
-	/*
-	 * The products of the public matrices with the whipped variables, the first step of
-	 * {@link #evaluate}: for every map i, block row j of P[i] and power b, the l x r matrix
-	 * sumT0[i][b][j], the sum over nj of P[i][j][nj] * S^b * u[nj], row k for every b going to the
-	 * packed vector t0[((i * dim + j) * l + k) * lrLongs ..], laid out as w is. u has dim blocks,
-	 * dim being v or n, and w is the whipped variables packed as {@link #whip} gives them. P[i] is
-	 * the dim x dim block matrix whose blocks are read where they are: P11, P12 and P21 from the
-	 * public expansion p, P22 from p22. With dim = v, P[i] is P11 alone and p22 is not read.
-	 * <p>
-	 * Each element of P[i] multiplies the l rows S^b u of one row of u together. The whipped
-	 * variables are secret when signing, so every product is the table-free, branch-free product
-	 * of {@link GF16Utils}, and every index and loop bound is a function of the parameter set
-	 * alone.
-	 * </p>
-	 */
+	/// <summary>
+	/// The products of the public matrices with the whipped variables, the first step of
+	/// <c>evaluate</c>: for every map i, block row j of P[i] and power b, the l x r matrix
+	/// sumT0[i][b][j], the sum over nj of P[i][j][nj] * S^b * u[nj], row k for every b going to the
+	/// packed vector t0[((i * dim + j) * l + k) * lrLongs ..], laid out as w is. u has dim blocks,
+	/// dim being v or n, and w is the whipped variables packed as <c>whip</c> gives them. P[i] is
+	/// the dim x dim block matrix whose blocks are read where they are: P11, P12 and P21 from the
+	/// public expansion p, P22 from p22. With dim = v, P[i] is P11 alone and p22 is not read.
+	/// </summary>
+	/// <remarks>
+	/// Each element of P[i] multiplies the l rows S^b u of one row of u together. The whipped
+	/// variables are secret when signing, so every product is the table-free, branch-free product
+	/// of <see cref="Gf16Utils"/>, and every index and loop bound is a function of the parameter set
+	/// alone.
+	/// </remarks>
 	internal virtual void MulMapsByWhipped(byte[] p, byte[] p22, int dim, long[] w, long[] t0) {
 		long[] acc = new long[lrLongs];
 		// Row j of the blocks of P[i] is a run of v blocks, row j of P11 or of P21, then for dim = n
@@ -558,26 +556,28 @@ internal partial class SnovaEngine {
 		Arrays.Fill((ulong[])(object)(acc), unchecked((ulong)(0L)));
 	}
 
-	/*
-	 * Evaluate the whipped central map (Algorithms 16 and 21) for whipped variables u: add, for each
-	 * of the o equations i, the r x l matrix sum over terms a of
-	 * A[i, a] * transpose(u) * Q1[i, a] * P[i'] * Q2[i, a] * u * B[i, a], with i' = (i + a) mod m1,
-	 * into out[i * l * r]. u has dim blocks, dim being v or n, whipped is the whipped variables as
-	 * {@link #whip} gives them, and t0 the products P[i'] * S^b * u as
-	 * {@link #mulMapsByWhipped} gives them.
-	 * <p>
-	 * The products with the Q matrices are taken apart into the powers of S: first
-	 * D[i', a, b] = transpose(S^a u) * P[i'] * (S^b u) for every i', a and b, then the scalar
-	 * combinations by q1 and q2 for each term.
-	 * </p>
-	 * <p>
-	 * The products are formed a row at a time from packed rows (see {@link GF16Utils}): the
-	 * elements of one matrix multiply the packed rows of the other, and the sums stay unreduced
-	 * until a row is complete. The whipped variables are secret when signing, so every product is
-	 * the table-free, branch-free {@link GF16Utils#mulLanes(int, long)}, and every index and loop
-	 * bound is a function of the parameter set alone.
-	 * </p>
-	 */
+	/// <summary>
+	/// Evaluate the whipped central map (Algorithms 16 and 21) for whipped variables u: add, for each
+	/// of the o equations i, the r x l matrix sum over terms a of
+	/// A[i, a] * transpose(u) * Q1[i, a] * P[i'] * Q2[i, a] * u * B[i, a], with i' = (i + a) mod m1,
+	/// into out[i * l * r]. u has dim blocks, dim being v or n, whipped is the whipped variables as
+	/// <c>whip</c> gives them, and t0 the products P[i'] * S^b * u as
+	/// <c>mulMapsByWhipped</c> gives them.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The products with the Q matrices are taken apart into the powers of S: first
+	/// D[i', a, b] = transpose(S^a u) * P[i'] * (S^b u) for every i', a and b, then the scalar
+	/// combinations by q1 and q2 for each term.
+	/// </para>
+	/// <para>
+	/// The products are formed a row at a time from packed rows (see <see cref="Gf16Utils"/>): the
+	/// elements of one matrix multiply the packed rows of the other, and the sums stay unreduced
+	/// until a row is complete. The whipped variables are secret when signing, so every product is
+	/// the table-free, branch-free <c>GF16Utils.mulLanes(int, long)</c>, and every index and loop
+	/// bound is a function of the parameter set alone.
+	/// </para>
+	/// </remarks>
 	internal virtual void Evaluate(int dim, byte[] whipped, long[] t0, byte[] @out) {
 		// all allocated before the whipped variables are read, so that no allocation can fail with
 		// a secret in one of them
@@ -652,15 +652,15 @@ internal partial class SnovaEngine {
 		Arrays.Fill((ulong[])(object)(outRows), unchecked((ulong)(0L)));
 	}
 
-	/*
-	 * The whipped F21 of the signer: row j of the l x r matrix for map i, power b and oil block k,
-	 * whippedF21[((i * l + b) * o + k) * l + j], packed, receives row j of the sum over
-	 * the v vinegar blocks nj of F21[i][k][nj] * S^b * u[nj], for every map i, oil block k and power b,
-	 * where F21 = P21 + transpose(T12) * P11. The products P11 * S^b * u are t0, from
-	 * {@link #mulMapsByWhipped} with dim = v, so this is P21 * S^b * u plus T12 times t0, and F21
-	 * itself is never formed. The blocks of T12 are symmetric, so transpose(T12[idx][k]) is
-	 * T12[idx][k] itself.
-	 */
+	/// <summary>
+	/// The whipped F21 of the signer: row j of the l x r matrix for map i, power b and oil block k,
+	/// whippedF21[((i * l + b) * o + k) * l + j], packed, receives row j of the sum over
+	/// the v vinegar blocks nj of F21[i][k][nj] * S^b * u[nj], for every map i, oil block k and power b,
+	/// where F21 = P21 + transpose(T12) * P11. The products P11 * S^b * u are t0, from
+	/// <c>mulMapsByWhipped</c> with dim = v, so this is P21 * S^b * u plus T12 times t0, and F21
+	/// itself is never formed. The blocks of T12 are symmetric, so transpose(T12[idx][k]) is
+	/// T12[idx][k] itself.
+	/// </summary>
 	internal virtual void WhipF21(byte[] p, byte[] t12, long[] w, long[] t0, long[] whippedF21) {
 		long[] acc = new long[lrLongs];
 		for (int mi = 0; mi < m1; mi++) {
@@ -676,11 +676,11 @@ internal partial class SnovaEngine {
 		Arrays.Fill((ulong[])(object)(acc), unchecked((ulong)(0L)));
 	}
 
-	/*
-	 * The whipped F12 of the signer: row j of the l x r matrix for map i, power b and oil block k,
-	 * whippedF12[((i * l + b) * o + k) * l + j], packed, receives row j of the sum over the v
-	 * vinegar blocks nj of transpose(F12[i][nj][k]) * S^b * u[nj].
-	 */
+	/// <summary>
+	/// The whipped F12 of the signer: row j of the l x r matrix for map i, power b and oil block k,
+	/// whippedF12[((i * l + b) * o + k) * l + j], packed, receives row j of the sum over the v
+	/// vinegar blocks nj of transpose(F12[i][nj][k]) * S^b * u[nj].
+	/// </summary>
 	internal virtual void WhipF12(byte[] f12, long[] w, long[] whippedF12) {
 		long[] acc = new long[lrLongs];
 		for (int mi = 0; mi < m1; mi++) {
@@ -695,10 +695,10 @@ internal partial class SnovaEngine {
 		Arrays.Fill((ulong[])(object)(acc), unchecked((ulong)(0L)));
 	}
 
-	/*
-	 * Reduce acc, an unreduced packed vector laid out as a row of {@link #whip}'s w, and store its
-	 * lanes b * r to b * r + r - 1 as the packed row out[off + b * stride], for each power b.
-	 */
+	/// <summary>
+	/// Reduce acc, an unreduced packed vector laid out as a row of <c>whip</c>'s w, and store its
+	/// lanes b * r to b * r + r - 1 as the packed row out[off + b * stride], for each power b.
+	/// </summary>
 	private void StoreWhippedRows(long[] acc, long[] @out, int off, int stride) {
 		for (int t = 0; t < acc.Length; t++) {
 			acc[t] = Gf16Utils.Reduce(acc[t]);
@@ -708,24 +708,24 @@ internal partial class SnovaEngine {
 		}
 	}
 
-	/*
-	 * Add the coefficients of the oil variables to the signer's linear system (Algorithm 17). For
-	 * equation i, term a and oil block k, with i' = (i + a) mod m1 and id = i * alpha + a, the F21
-	 * term is A * transpose(X[k]) * x21 and the F12 term is x12 * X[k] * B, where
-	 * x21 = Q1 * (sum over b of q2[b] * whippedF21[i'][b][k]) * B and
-	 * x12 = A * transpose(sum over b of q1[b] * whippedF12[i'][b][k]) * Q2, X[k] being the l x r
-	 * matrix of oil block k. Row t1 * l + t2 of the r x l result of equation i is row
-	 * i * l * r + t1 * l + t2 of gauss, and the coefficient of element (c1, c2) of X[k] in it is
-	 * column k * l * r + c1 * r + c2. The rows of gauss are packed, words longs a row, column c in
-	 * lane c.
-	 * <p>
-	 * whippedF21 and whippedF12 are packed rows as {@link #whipF21} and {@link #whipF12} give them.
-	 * For each equation and oil block the coefficients of every term are added unreduced and
-	 * reduced once. The whipped matrices are secret, so every product is the table-free,
-	 * branch-free product of {@link GF16Utils}, and every index and loop bound is a function of
-	 * the parameter set alone.
-	 * </p>
-	 */
+	/// <summary>
+	/// Add the coefficients of the oil variables to the signer's linear system (Algorithm 17). For
+	/// equation i, term a and oil block k, with i' = (i + a) mod m1 and id = i * alpha + a, the F21
+	/// term is A * transpose(X[k]) * x21 and the F12 term is x12 * X[k] * B, where
+	/// x21 = Q1 * (sum over b of q2[b] * whippedF21[i'][b][k]) * B and
+	/// x12 = A * transpose(sum over b of q1[b] * whippedF12[i'][b][k]) * Q2, X[k] being the l x r
+	/// matrix of oil block k. Row t1 * l + t2 of the r x l result of equation i is row
+	/// i * l * r + t1 * l + t2 of gauss, and the coefficient of element (c1, c2) of X[k] in it is
+	/// column k * l * r + c1 * r + c2. The rows of gauss are packed, words longs a row, column c in
+	/// lane c.
+	/// </summary>
+	/// <remarks>
+	/// whippedF21 and whippedF12 are packed rows as <c>whipF21</c> and <c>whipF12</c> give them.
+	/// For each equation and oil block the coefficients of every term are added unreduced and
+	/// reduced once. The whipped matrices are secret, so every product is the table-free,
+	/// branch-free product of <see cref="Gf16Utils"/>, and every index and loop bound is a function of
+	/// the parameter set alone.
+	/// </remarks>
 	internal virtual void AddOilCoefficients(long[] whippedF21, long[] whippedF12, long[] gauss, int words) {
 		long[] temp21 = new long[l];
 		long[] temp21xB = new long[l];

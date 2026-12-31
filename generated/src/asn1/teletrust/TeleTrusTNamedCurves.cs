@@ -12,10 +12,10 @@ using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 using X9ECParametersHolder = Org.BouncyCastle.Asn1.X9.X9ECParametersHolder;
 using X9ECPoint = Org.BouncyCastle.Asn1.X9.X9ECPoint;
 
-/*
- * Elliptic curves defined in "ECC Brainpool Standard Curves and Curve Generation"
- * https://www.ecc-brainpool.org/download/draft_pkix_additional_ecc_dp.txt
- */
+/// <summary>
+/// Elliptic curves defined in "ECC Brainpool Standard Curves and Curve Generation"
+/// https://www.ecc-brainpool.org/download/draft_pkix_additional_ecc_dp.txt
+/// </summary>
 public partial class TeleTrusTNamedCurves {
 	private static X9ECPoint ConfigureBasepoint(ECCurve curve, string encoding) {
 		X9ECPoint G = new X9ECPoint(curve, Hex.DecodeStrict(encoding));
@@ -333,12 +333,11 @@ public partial class TeleTrusTNamedCurves {
 		return oid == null ? null : GetByOidLazy(oid);
 	}
 
-	/*
-	 * return the X9ECParameters object for the named curve represented by
-	 * the passed in object identifier. Null if the curve isn't present.
-	 *
-	 * @param oid an object identifier representing a named curve, if present.
-	 */
+	/// <summary>
+	/// return the X9ECParameters object for the named curve represented by
+	/// the passed in object identifier. Null if the curve isn't present.
+	/// </summary>
+	/// <param name="oid">an object identifier representing a named curve, if present.</param>
 	public static X9ECParameters GetByOid(DerObjectIdentifier oid) {
 		X9ECParametersHolder holder = GetByOidLazy(oid);
 		return holder == null ? null : holder.Parameters;
@@ -348,27 +347,24 @@ public partial class TeleTrusTNamedCurves {
 		return (X9ECParametersHolder)curves.Get(oid);
 	}
 
-	/*
-	 * return the object identifier signified by the passed in name. Null
-	 * if there is no object identifier associated with name.
-	 *
-	 * @return the object identifier associated with name, if present.
-	 */
+	/// <summary>
+	/// return the object identifier signified by the passed in name. Null
+	/// if there is no object identifier associated with name.
+	/// </summary>
+	/// <returns>the object identifier associated with name, if present.</returns>
 	public static DerObjectIdentifier GetOid(string name) {
 		return (DerObjectIdentifier)objIds.Get(Strings.ToLowerCase(name));
 	}
 
-	/*
-	 * return the named curve name represented by the given object identifier.
-	 */
+	/// <summary>return the named curve name represented by the given object identifier.</summary>
 	public static string GetName(DerObjectIdentifier oid) {
 		return (string)names.Get(oid);
 	}
 
-	/*
-	 * returns an enumeration containing the name strings for curves
-	 * contained in this structure.
-	 */
+	/// <summary>
+	/// returns an enumeration containing the name strings for curves
+	/// contained in this structure.
+	/// </summary>
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
 			// we need to use names so we get the mixed case names.
@@ -399,20 +395,20 @@ public partial class TeleTrusTNamedCurves {
 		curves = new Hashtable<object, object>();
 		names = new Hashtable<object, object>();
 		{
-			DefineCurve("brainpoolP160r1", TeleTrusTObjectIdentifiers.BrainpoolP160R1, brainpoolP160r1);
-			DefineCurve("brainpoolP160t1", TeleTrusTObjectIdentifiers.BrainpoolP160T1, brainpoolP160t1);
-			DefineCurve("brainpoolP192r1", TeleTrusTObjectIdentifiers.BrainpoolP192R1, brainpoolP192r1);
-			DefineCurve("brainpoolP192t1", TeleTrusTObjectIdentifiers.BrainpoolP192T1, brainpoolP192t1);
-			DefineCurve("brainpoolP224r1", TeleTrusTObjectIdentifiers.BrainpoolP224R1, brainpoolP224r1);
-			DefineCurve("brainpoolP224t1", TeleTrusTObjectIdentifiers.BrainpoolP224T1, brainpoolP224t1);
-			DefineCurve("brainpoolP256r1", TeleTrusTObjectIdentifiers.BrainpoolP256R1, brainpoolP256r1);
-			DefineCurve("brainpoolP256t1", TeleTrusTObjectIdentifiers.BrainpoolP256T1, brainpoolP256t1);
-			DefineCurve("brainpoolP320r1", TeleTrusTObjectIdentifiers.BrainpoolP320R1, brainpoolP320r1);
-			DefineCurve("brainpoolP320t1", TeleTrusTObjectIdentifiers.BrainpoolP320T1, brainpoolP320t1);
-			DefineCurve("brainpoolP384r1", TeleTrusTObjectIdentifiers.BrainpoolP384R1, brainpoolP384r1);
-			DefineCurve("brainpoolP384t1", TeleTrusTObjectIdentifiers.BrainpoolP384T1, brainpoolP384t1);
-			DefineCurve("brainpoolP512r1", TeleTrusTObjectIdentifiers.BrainpoolP512R1, brainpoolP512r1);
-			DefineCurve("brainpoolP512t1", TeleTrusTObjectIdentifiers.BrainpoolP512T1, brainpoolP512t1);
+			DefineCurve("brainpoolP160r1", ITeleTrusTObjectIdentifiers.BrainpoolP160R1, brainpoolP160r1);
+			DefineCurve("brainpoolP160t1", ITeleTrusTObjectIdentifiers.BrainpoolP160T1, brainpoolP160t1);
+			DefineCurve("brainpoolP192r1", ITeleTrusTObjectIdentifiers.BrainpoolP192R1, brainpoolP192r1);
+			DefineCurve("brainpoolP192t1", ITeleTrusTObjectIdentifiers.BrainpoolP192T1, brainpoolP192t1);
+			DefineCurve("brainpoolP224r1", ITeleTrusTObjectIdentifiers.BrainpoolP224R1, brainpoolP224r1);
+			DefineCurve("brainpoolP224t1", ITeleTrusTObjectIdentifiers.BrainpoolP224T1, brainpoolP224t1);
+			DefineCurve("brainpoolP256r1", ITeleTrusTObjectIdentifiers.BrainpoolP256R1, brainpoolP256r1);
+			DefineCurve("brainpoolP256t1", ITeleTrusTObjectIdentifiers.BrainpoolP256T1, brainpoolP256t1);
+			DefineCurve("brainpoolP320r1", ITeleTrusTObjectIdentifiers.BrainpoolP320R1, brainpoolP320r1);
+			DefineCurve("brainpoolP320t1", ITeleTrusTObjectIdentifiers.BrainpoolP320T1, brainpoolP320t1);
+			DefineCurve("brainpoolP384r1", ITeleTrusTObjectIdentifiers.BrainpoolP384R1, brainpoolP384r1);
+			DefineCurve("brainpoolP384t1", ITeleTrusTObjectIdentifiers.BrainpoolP384T1, brainpoolP384t1);
+			DefineCurve("brainpoolP512r1", ITeleTrusTObjectIdentifiers.BrainpoolP512R1, brainpoolP512r1);
+			DefineCurve("brainpoolP512t1", ITeleTrusTObjectIdentifiers.BrainpoolP512T1, brainpoolP512t1);
 		}
 	}
 }

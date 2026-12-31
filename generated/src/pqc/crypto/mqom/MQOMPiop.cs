@@ -4,16 +4,17 @@ using Org.BouncyCastle.Sharpen;
 using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * ComputePAlpha / RecomputePAlpha (spec algorithms 6-9). Supports both
- * r3 (Gamma = identity) and r5 variants (Gamma drawn via XOF8). The
- * field arithmetic dispatches on the (base, ext) field combination of
- * the parameter set.
- *
- * <p>Instances are not thread-safe — large scratch buffers (notably the
- * per-equation matrix A_hat, which can reach ~864&nbsp;KB on Cat5
- * short-r5 parameter sets) are reused across calls.
- */
+/// <summary>
+/// ComputePAlpha / RecomputePAlpha (spec algorithms 6-9). Supports both
+/// r3 (Gamma = identity) and r5 variants (Gamma drawn via XOF8). The
+/// field arithmetic dispatches on the (base, ext) field combination of
+/// the parameter set.
+/// </summary>
+/// <remarks>
+/// Instances are not thread-safe — large scratch buffers (notably the
+/// per-equation matrix A_hat, which can reach ~864 KB on Cat5
+/// short-r5 parameter sets) are reused across calls.
+/// </remarks>
 internal sealed partial class MqomPiop {
 	private readonly MqomParameters @params;
 
@@ -71,14 +72,14 @@ internal sealed partial class MqomPiop {
 		this.@params = sym.GetParameters();
 		this.sym = sym;
 		this.expand = new MqomExpand(sym);
-		this.n = @params.GetMqN();
-		this.m = @params.GetMqM() / @params.GetMu();
-		this.eta = @params.GetEta();
-		this.tau = @params.GetTau();
-		this.baseLog2 = @params.GetBaseFieldLog2();
-		this.extLog2 = @params.GetExtFieldLog2();
+		this.n = @params.MqN;
+		this.m = @params.MqM / @params.Mu;
+		this.eta = @params.Eta;
+		this.tau = @params.Tau;
+		this.baseLog2 = @params.BaseFieldLog2;
+		this.extLog2 = @params.ExtFieldLog2;
 		this.extBytesPerElt = extLog2 / 8;
-		this.batching = @params.GetVariant() == MqomParameters.VARIANT_R5;
+		this.batching = @params.Variant == MqomParameters.VariantR5;
 		int nBytesExt = n * extBytesPerElt;
 		int mBytesExt = m * extBytesPerElt;
 		this.scratchAHat = new byte[m * n * n * extBytesPerElt];
@@ -99,7 +100,7 @@ internal sealed partial class MqomPiop {
 			gamma = scratchGamma;
 			ShakeDigest xof = sym.NewXof();
 			sym.XofUpdateTag(xof, 8);
-			xof.BlockUpdate(com, 0, @params.GetDigestSize());
+			xof.BlockUpdate(com, 0, @params.DigestSize);
 			sym.XofSqueeze(xof, gamma, 0, gamma.Length);
 		}
 		int nBytesExt = n * extBytesPerElt;
@@ -165,7 +166,7 @@ internal sealed partial class MqomPiop {
 			gamma = scratchGamma;
 			ShakeDigest xof = sym.NewXof();
 			sym.XofUpdateTag(xof, 8);
-			xof.BlockUpdate(com, 0, @params.GetDigestSize());
+			xof.BlockUpdate(com, 0, @params.DigestSize);
 			sym.XofSqueeze(xof, gamma, 0, gamma.Length);
 		}
 		int nBytesExt = n * extBytesPerElt;
@@ -263,7 +264,7 @@ internal sealed partial class MqomPiop {
 		return (extLog2 == 8) ? MqomField.BaseExtVectMult_baseToGf256(baseLog2, aBase, aOff, bExt, bOff, n) : MqomField.BaseExtVectMult_baseToGf256to2(baseLog2, aBase, aOff, bExt, bOff, n);
 	}
 
-	/* sum_j Gamma[i][j] * z[j] in K. */
+	/// <summary>sum_j Gamma[i][j] * z[j] in K.</summary>
 	private int GammaDot(byte[] gamma, int i, byte[] z) {
 		int rowOff = i * m * extBytesPerElt;
 		return ExtVectMult(gamma, rowOff, z, 0, m);

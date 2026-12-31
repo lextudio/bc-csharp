@@ -6,19 +6,18 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using CustomNamedCurves = Org.BouncyCastle.Crypto.EC.CustomNamedCurves;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using FixedPointCombMultiplier = Org.BouncyCastle.Math.EC.Multiplier.FixedPointCombMultiplier;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IEntropySource = Org.BouncyCastle.Crypto.IEntropySource;
 
-/*
- * A SP800-90A Dual EC DRBG.
- *
- * @deprecated Dual_EC_DRBG was withdrawn from SP 800-90A in Revision 1 (2015) and is not an
- * approved DRBG; use {@link HashSP800DRBG}, {@link HMacSP800DRBG} or {@link CTRSP800DRBG}. It will
- * be removed in a future release.
- */
+/// <summary>A SP800-90A Dual EC DRBG.</summary>
+/// <remarks>
+/// Deprecated. Dual_EC_DRBG was withdrawn from SP 800-90A in Revision 1 (2015) and is not an
+/// approved DRBG; use <see cref="HashSP800Drbg"/>, <see cref="HMacSP800Drbg"/> or <see cref="CtrSP800Drbg"/>. It will
+/// be removed in a future release.
+/// </remarks>
 public partial class DualEcsp800drbg : ISP80090Drbg {
 	/*
 	 * Default P, Q values for each curve
@@ -82,34 +81,26 @@ public partial class DualEcsp800drbg : ISP80090Drbg {
 
 	private int _sLength;
 
-	private ECMultiplier _fixedPointMultiplier = new FixedPointCombMultiplier();
+	private IECMultiplier _fixedPointMultiplier = new FixedPointCombMultiplier();
 
-	/*
-	 * Construct a SP800-90A Dual EC DRBG.
-	 * <p>
-	 * Minimum entropy requirement is the security strength requested.
-	 * </p>
-	 * @param digest source digest to use with the DRB stream.
-	 * @param securityStrength security strength required (in bits)
-	 * @param entropySource source of entropy to use for seeding/reseeding.
-	 * @param personalizationString personalization string to distinguish this DRBG (may be null).
-	 * @param nonce nonce to further distinguish this DRBG (may be null).
-	 */
+	/// <summary>Construct a SP800-90A Dual EC DRBG.</summary>
+	/// <param name="digest">source digest to use with the DRB stream.</param>
+	/// <param name="securityStrength">security strength required (in bits)</param>
+	/// <param name="entropySource">source of entropy to use for seeding/reseeding.</param>
+	/// <param name="personalizationString">personalization string to distinguish this DRBG (may be null).</param>
+	/// <param name="nonce">nonce to further distinguish this DRBG (may be null).</param>
+	/// <remarks>Minimum entropy requirement is the security strength requested.</remarks>
 	public DualEcsp800drbg(IDigest digest, int securityStrength, IEntropySource entropySource, byte[] personalizationString, byte[] nonce) : this(nistPoints, digest, securityStrength, entropySource, personalizationString, nonce) {
 	}
 
-	/*
-	 * Construct a SP800-90A Dual EC DRBG.
-	 * <p>
-	 * Minimum entropy requirement is the security strength requested.
-	 * </p>
-	 * @param pointSet an array of points to choose from, in order of increasing security strength
-	 * @param digest source digest to use with the DRB stream.
-	 * @param securityStrength security strength required (in bits)
-	 * @param entropySource source of entropy to use for seeding/reseeding.
-	 * @param personalizationString personalization string to distinguish this DRBG (may be null).
-	 * @param nonce nonce to further distinguish this DRBG (may be null).
-	 */
+	/// <summary>Construct a SP800-90A Dual EC DRBG.</summary>
+	/// <param name="pointSet">an array of points to choose from, in order of increasing security strength</param>
+	/// <param name="digest">source digest to use with the DRB stream.</param>
+	/// <param name="securityStrength">security strength required (in bits)</param>
+	/// <param name="entropySource">source of entropy to use for seeding/reseeding.</param>
+	/// <param name="personalizationString">personalization string to distinguish this DRBG (may be null).</param>
+	/// <param name="nonce">nonce to further distinguish this DRBG (may be null).</param>
+	/// <remarks>Minimum entropy requirement is the security strength requested.</remarks>
 	public DualEcsp800drbg(DualECPoints[] pointSet, IDigest digest, int securityStrength, IEntropySource entropySource, byte[] personalizationString, byte[] nonce) {
 		_digest = digest;
 		_entropySource = entropySource;
@@ -123,14 +114,14 @@ public partial class DualEcsp800drbg : ISP80090Drbg {
 		byte[] entropy = GetEntropy();
 		byte[] seedMaterial = Arrays.Concatenate(entropy, nonce, personalizationString);
 		for (int i = 0; i != pointSet.Length; i++) {
-			if (securityStrength <= pointSet[i].GetSecurityStrength()) {
-				if (Utils.GetMaxSecurityStrength(digest) < pointSet[i].GetSecurityStrength()) {
+			if (securityStrength <= pointSet[i].SecurityStrength) {
+				if (Utils.GetMaxSecurityStrength(digest) < pointSet[i].SecurityStrength) {
 					throw new System.ArgumentException("Requested security strength is not supported by digest");
 				}
-				_seedlen = pointSet[i].GetSeedLen();
-				_outlen = pointSet[i].GetMaxOutlen() / 8;
-				_P = pointSet[i].GetP();
-				_Q = pointSet[i].GetQ();
+				_seedlen = pointSet[i].SeedLen;
+				_outlen = pointSet[i].MaxOutlen / 8;
+				_P = pointSet[i].P;
+				_Q = pointSet[i].Q;
 				break;
 			}
 		}
@@ -142,26 +133,19 @@ public partial class DualEcsp800drbg : ISP80090Drbg {
 		_reseedCounter = 0;
 	}
 
-	/*
-	 * Return the block size (in bits) of the DRBG.
-	 *
-	 * @return the number of bits produced on each internal round of the DRBG.
-	 */
+	/// <summary>Return the block size (in bits) of the DRBG.</summary>
+	/// <returns>the number of bits produced on each internal round of the DRBG.</returns>
 	public virtual int BlockSize {
 		get {
 			return _outlen * 8;
 		}
 	}
 
-	/*
-	 * Populate a passed in array with random data.
-	 *
-	 * @param output output array for generated bits.
-	 * @param additionalInput additional input to be added to the DRBG in this step.
-	 * @param predictionResistant true if a reseed should be forced, false otherwise.
-	 *
-	 * @return number of bits generated, -1 if a reseed required.
-	 */
+	/// <summary>Populate a passed in array with random data.</summary>
+	/// <param name="output">output array for generated bits.</param>
+	/// <param name="additionalInput">additional input to be added to the DRBG in this step.</param>
+	/// <param name="predictionResistant">true if a reseed should be forced, false otherwise.</param>
+	/// <returns>number of bits generated, -1 if a reseed required.</returns>
 	public virtual int Generate(byte[] output, int outputOff, int outputLen, byte[] additionalInput, bool predictionResistant) {
 		Arrays.ValidateSegment(output, outputOff, outputLen);
 		if (outputOff == 0 && outputLen == output.Length) {
@@ -234,11 +218,8 @@ public partial class DualEcsp800drbg : ISP80090Drbg {
 		return numberOfBits;
 	}
 
-	/*
-	 * Reseed the DRBG.
-	 *
-	 * @param additionalInput additional input to be added to the DRBG in this step.
-	 */
+	/// <summary>Reseed the DRBG.</summary>
+	/// <param name="additionalInput">additional input to be added to the DRBG in this step.</param>
 	public virtual void Reseed(byte[] additionalInput) {
 		if (Utils.IsTooLarge(additionalInput, MAX_ADDITIONAL_INPUT / 8)) {
 			throw new System.ArgumentException("Additional input string too large");

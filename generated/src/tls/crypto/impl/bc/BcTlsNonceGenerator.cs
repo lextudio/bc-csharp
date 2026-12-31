@@ -2,9 +2,9 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
 using Org.BouncyCastle.Sharpen;
 using IRandomGenerator = Org.BouncyCastle.Crypto.Prng.IRandomGenerator;
-using TlsNonceGenerator = Org.BouncyCastle.Tls.Crypto.TlsNonceGenerator;
+using ITlsNonceGenerator = Org.BouncyCastle.Tls.Crypto.ITlsNonceGenerator;
 
-internal sealed partial class BcTlsNonceGenerator : TlsNonceGenerator {
+internal sealed partial class BcTlsNonceGenerator : ITlsNonceGenerator {
 	private readonly IRandomGenerator m_randomGenerator;
 
 	internal BcTlsNonceGenerator(IRandomGenerator randomGenerator) {

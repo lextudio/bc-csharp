@@ -10,7 +10,7 @@ namespace Org.BouncyCastle.Cms
 {
     /// <summary>
     /// Represents a CMS CompressedData message. Parse an encoded message, then decompress via
-    /// <see cref="GetContent()"/> or <see cref="GetContentStream()"/>.
+    /// <see cref="Content"/> or <see cref="ContentStream"/>.
     /// </summary>
     public class CmsCompressedData
     {
@@ -47,13 +47,13 @@ namespace Org.BouncyCastle.Cms
         public DerObjectIdentifier CompressedContentType => m_compressedData.EncapContentInfo.ContentType;
 
         /// <summary>Returns a typed stream over the decompressed content.</summary>
-        /// <returns>A stream over the uncompressed content.</returns>
-        public CmsTypedStream GetContentStream() => new CmsTypedStream(CompressedContentType, Decompress());
+        /// <value>A stream over the uncompressed content.</value>
+        public CmsTypedStream ContentStream => new CmsTypedStream(CompressedContentType, Decompress());
 
         /// <summary>Returns the decompressed content.</summary>
-        /// <returns>The uncompressed content octets.</returns>
+        /// <value>The uncompressed content octets.</value>
         /// <exception cref="CmsException">Thrown if the compressed data cannot be read.</exception>
-        public byte[] GetContent() => Decompress(zIn => CmsUtilities.StreamToByteArray(zIn));
+        public byte[] Content => Decompress(zIn => CmsUtilities.StreamToByteArray(zIn));
 
         /// <summary>
         /// Returns the decompressed content, throwing if the uncompressed size would exceed <paramref name="limit"/>.
@@ -73,7 +73,7 @@ namespace Org.BouncyCastle.Cms
         public ContentInfo ContentInfo => m_contentInfo;
 
         /// <summary>Returns the DER encoding of this message.</summary>
-        public byte[] GetEncoded() => m_contentInfo.GetEncoded();
+        public byte[] Encoded => m_contentInfo.GetEncoded();
 
         private byte[] Decompress(Func<Stream, byte[]> converter)
         {
@@ -100,7 +100,7 @@ namespace Org.BouncyCastle.Cms
         {
             ContentInfo encapContentInfo = m_compressedData.EncapContentInfo;
             Asn1OctetString encapContent = CmsUtilities.SafeGetContent(encapContentInfo, Asn1OctetString.GetInstance);
-            return ZLib.DecompressInput(encapContent.GetOctetStream());
+            return ZLib.DecompressInput(encapContent.OctetStream);
         }
     }
 }

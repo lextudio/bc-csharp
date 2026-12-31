@@ -2,61 +2,61 @@ namespace Org.BouncyCastle.Pqc.Crypto.Uov;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Parameter set for the Unbalanced Oil and Vinegar (UOV) signature scheme.
- * <p>
- * Tracks the OV / pqov NIST submission's four mathematical variants (uov-Is,
- * uov-Ip, uov-III, uov-V) × three key-encoding variants (classic, pkc,
- * pkc-skc), giving twelve named parameter sets. The math is shared within
- * a parameter-family; only the public/private-key serialization differs
- * between encoding variants:
- * <ul>
- * <li><b>classic</b>: uncompressed pk = P1 || P2 || P3; uncompressed sk =
- *     sk_seed || O || P1 || S (where S = F2).</li>
- * <li><b>pkc</b>: compressed pk = pk_seed (16 bytes) || P3; uncompressed sk.</li>
- * <li><b>pkc-skc</b>: compressed pk; sk = sk_seed (32 bytes) only.</li>
- * </ul>
- */
+/// <summary>Parameter set for the Unbalanced Oil and Vinegar (UOV) signature scheme.</summary>
+/// <remarks>
+/// <para>
+/// Tracks the OV / pqov NIST submission's four mathematical variants (uov-Is,
+/// uov-Ip, uov-III, uov-V) × three key-encoding variants (classic, pkc,
+/// pkc-skc), giving twelve named parameter sets. The math is shared within
+/// a parameter-family; only the public/private-key serialization differs
+/// between encoding variants:
+/// </para><list type="bullet">
+/// <item><description>classic: uncompressed pk = P1 || P2 || P3; uncompressed sk =
+///     sk_seed || O || P1 || S (where S = F2).</description></item>
+/// <item><description>pkc: compressed pk = pk_seed (16 bytes) || P3; uncompressed sk.</description></item>
+/// <item><description>pkc-skc: compressed pk; sk = sk_seed (32 bytes) only.</description></item>
+/// </list>
+/// </remarks>
 public partial class UovParameters {
-	public const int GF_16 = 16;
+	public const int Gf16 = 16;
 
-	public const int GF_256 = 256;
+	public const int Gf256 = 256;
 
-	public const int VARIANT_CLASSIC = 0;
+	public const int VariantClassic = 0;
 
-	public const int VARIANT_PKC = 1;
+	public const int VariantPkc = 1;
 
-	public const int VARIANT_PKC_SKC = 2;
+	public const int VariantPkcSkc = 2;
 
-	public const int SK_SEED_BYTES = 32;
+	public const int SkSeedBytes = 32;
 
-	public const int PK_SEED_BYTES = 16;
+	public const int PkSeedBytes = 16;
 
-	public const int SALT_BYTES = 16;
+	public const int SaltBytes = 16;
 
-	public static readonly UovParameters uov_Is = new UovParameters("uov-is", GF_16, 160, 64, 32, VARIANT_CLASSIC);
+	public static readonly UovParameters uov_Is = new UovParameters("uov-is", Gf16, 160, 64, 32, VariantClassic);
 
-	public static readonly UovParameters uov_Is_pkc = new UovParameters("uov-is-pkc", GF_16, 160, 64, 32, VARIANT_PKC);
+	public static readonly UovParameters uov_Is_pkc = new UovParameters("uov-is-pkc", Gf16, 160, 64, 32, VariantPkc);
 
-	public static readonly UovParameters uov_Is_pkc_skc = new UovParameters("uov-is-pkc-skc", GF_16, 160, 64, 32, VARIANT_PKC_SKC);
+	public static readonly UovParameters uov_Is_pkc_skc = new UovParameters("uov-is-pkc-skc", Gf16, 160, 64, 32, VariantPkcSkc);
 
-	public static readonly UovParameters uov_Ip = new UovParameters("uov-ip", GF_256, 112, 44, 32, VARIANT_CLASSIC);
+	public static readonly UovParameters uov_Ip = new UovParameters("uov-ip", Gf256, 112, 44, 32, VariantClassic);
 
-	public static readonly UovParameters uov_Ip_pkc = new UovParameters("uov-ip-pkc", GF_256, 112, 44, 32, VARIANT_PKC);
+	public static readonly UovParameters uov_Ip_pkc = new UovParameters("uov-ip-pkc", Gf256, 112, 44, 32, VariantPkc);
 
-	public static readonly UovParameters uov_Ip_pkc_skc = new UovParameters("uov-ip-pkc-skc", GF_256, 112, 44, 32, VARIANT_PKC_SKC);
+	public static readonly UovParameters uov_Ip_pkc_skc = new UovParameters("uov-ip-pkc-skc", Gf256, 112, 44, 32, VariantPkcSkc);
 
-	public static readonly UovParameters uov_III = new UovParameters("uov-iii", GF_256, 184, 72, 48, VARIANT_CLASSIC);
+	public static readonly UovParameters uov_III = new UovParameters("uov-iii", Gf256, 184, 72, 48, VariantClassic);
 
-	public static readonly UovParameters uov_III_pkc = new UovParameters("uov-iii-pkc", GF_256, 184, 72, 48, VARIANT_PKC);
+	public static readonly UovParameters uov_III_pkc = new UovParameters("uov-iii-pkc", Gf256, 184, 72, 48, VariantPkc);
 
-	public static readonly UovParameters uov_III_pkc_skc = new UovParameters("uov-iii-pkc-skc", GF_256, 184, 72, 48, VARIANT_PKC_SKC);
+	public static readonly UovParameters uov_III_pkc_skc = new UovParameters("uov-iii-pkc-skc", Gf256, 184, 72, 48, VariantPkcSkc);
 
-	public static readonly UovParameters uov_V = new UovParameters("uov-v", GF_256, 244, 96, 64, VARIANT_CLASSIC);
+	public static readonly UovParameters uov_V = new UovParameters("uov-v", Gf256, 244, 96, 64, VariantClassic);
 
-	public static readonly UovParameters uov_V_pkc = new UovParameters("uov-v-pkc", GF_256, 244, 96, 64, VARIANT_PKC);
+	public static readonly UovParameters uov_V_pkc = new UovParameters("uov-v-pkc", Gf256, 244, 96, 64, VariantPkc);
 
-	public static readonly UovParameters uov_V_pkc_skc = new UovParameters("uov-v-pkc-skc", GF_256, 244, 96, 64, VARIANT_PKC_SKC);
+	public static readonly UovParameters uov_V_pkc_skc = new UovParameters("uov-v-pkc-skc", Gf256, 244, 96, 64, VariantPkcSkc);
 
 	private readonly string name;
 
@@ -82,111 +82,163 @@ public partial class UovParameters {
 		this.variant = variant;
 	}
 
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
-	public virtual int GetGfSize() {
-		return gfSize;
+	public virtual int GfSize {
+		get {
+			return gfSize;
+		}
 	}
 
-	public virtual bool IsGF16() {
-		return gfSize == GF_16;
+	public virtual bool IsGF16 {
+		get {
+			return gfSize == Gf16;
+		}
 	}
 
-	public virtual int GetN() {
-		return n;
+	public virtual int N {
+		get {
+			return n;
+		}
 	}
 
-	public virtual int GetM() {
-		return m;
+	public virtual int M {
+		get {
+			return m;
+		}
 	}
 
-	public virtual int GetO() {
-		return m;
+	public virtual int O {
+		get {
+			return m;
+		}
 	}
 
-	public virtual int GetV() {
-		return v;
+	public virtual int V {
+		get {
+			return v;
+		}
 	}
 
-	public virtual int GetHashLen() {
-		return hashLen;
+	public virtual int HashLen {
+		get {
+			return hashLen;
+		}
 	}
 
-	public virtual int GetVariant() {
-		return variant;
+	public virtual int Variant {
+		get {
+			return variant;
+		}
 	}
 
-	public virtual bool IsCompressedPublicKey() {
-		return variant != VARIANT_CLASSIC;
+	public virtual bool IsCompressedPublicKey {
+		get {
+			return variant != VariantClassic;
+		}
 	}
 
-	public virtual bool IsCompressedSecretKey() {
-		return variant == VARIANT_PKC_SKC;
+	public virtual bool IsCompressedSecretKey {
+		get {
+			return variant == VariantPkcSkc;
+		}
 	}
 
 	public virtual int PackedBytes(int numElements) {
-		return IsGF16() ? ((numElements + 1) >>> 1) : numElements;
+		return this.IsGF16 ? ((numElements + 1) >>> 1) : numElements;
 	}
 
-	public virtual int GetVByte() {
-		return PackedBytes(v);
+	public virtual int VByte {
+		get {
+			return PackedBytes(v);
+		}
 	}
 
-	public virtual int GetOByte() {
-		return PackedBytes(m);
+	public virtual int OByte {
+		get {
+			return PackedBytes(m);
+		}
 	}
 
-	public virtual int GetNByte() {
-		return PackedBytes(n);
+	public virtual int NByte {
+		get {
+			return PackedBytes(n);
+		}
 	}
 
-	public virtual int GetMByte() {
-		return GetOByte();
+	public virtual int MByte {
+		get {
+			return OByte;
+		}
 	}
 
-	public virtual int GetSignatureBytes() {
-		return GetNByte() + SALT_BYTES;
+	public virtual int SignatureBytes {
+		get {
+			return NByte + SaltBytes;
+		}
 	}
 
-	public virtual int GetPkP1Bytes() {
-		return GetOByte() * (v * (v + 1) / 2);
+	public virtual int PkP1Bytes {
+		get {
+			return OByte * (v * (v + 1) / 2);
+		}
 	}
 
-	public virtual int GetPkP2Bytes() {
-		return GetOByte() * v * m;
+	public virtual int PkP2Bytes {
+		get {
+			return OByte * v * m;
+		}
 	}
 
-	public virtual int GetPkP3Bytes() {
-		return GetOByte() * (m * (m + 1) / 2);
+	public virtual int PkP3Bytes {
+		get {
+			return OByte * (m * (m + 1) / 2);
+		}
 	}
 
-	public virtual int GetClassicPublicKeyBytes() {
-		return GetPkP1Bytes() + GetPkP2Bytes() + GetPkP3Bytes();
+	public virtual int ClassicPublicKeyBytes {
+		get {
+			return PkP1Bytes + PkP2Bytes + PkP3Bytes;
+		}
 	}
 
-	public virtual int GetCompressedPublicKeyBytes() {
-		return PK_SEED_BYTES + GetPkP3Bytes();
+	public virtual int CompressedPublicKeyBytes {
+		get {
+			return PkSeedBytes + PkP3Bytes;
+		}
 	}
 
-	public virtual int GetPublicKeyBytes() {
-		return IsCompressedPublicKey() ? GetCompressedPublicKeyBytes() : GetClassicPublicKeyBytes();
+	public virtual int PublicKeyBytes {
+		get {
+			return this.IsCompressedPublicKey ? CompressedPublicKeyBytes : ClassicPublicKeyBytes;
+		}
 	}
 
-	public virtual int GetOMapBytes() {
-		return GetVByte() * m;
+	public virtual int OMapBytes {
+		get {
+			return VByte * m;
+		}
 	}
 
-	public virtual int GetClassicSecretKeyBytes() {
-		return SK_SEED_BYTES + GetOMapBytes() + GetPkP1Bytes() + GetPkP2Bytes();
+	public virtual int ClassicSecretKeyBytes {
+		get {
+			return SkSeedBytes + OMapBytes + PkP1Bytes + PkP2Bytes;
+		}
 	}
 
-	public virtual int GetCompressedSecretKeyBytes() {
-		return SK_SEED_BYTES;
+	public virtual int CompressedSecretKeyBytes {
+		get {
+			return SkSeedBytes;
+		}
 	}
 
-	public virtual int GetSecretKeyBytes() {
-		return IsCompressedSecretKey() ? GetCompressedSecretKeyBytes() : GetClassicSecretKeyBytes();
+	public virtual int SecretKeyBytes {
+		get {
+			return this.IsCompressedSecretKey ? CompressedSecretKeyBytes : ClassicSecretKeyBytes;
+		}
 	}
 }

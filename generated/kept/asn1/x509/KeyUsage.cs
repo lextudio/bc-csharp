@@ -76,14 +76,14 @@ namespace Org.BouncyCastle.Asn1.X509
 
         private KeyUsage(
             DerBitString usage)
-            : base(usage.GetBytes(), usage.PadBits)
+            : base(usage.Bytes, usage.PadBits)
         {
         }
 
         /// <inheritdoc/>
         public override string ToString()
         {
-            byte[] data = GetBytes();
+            byte[] data = Bytes;
             if (data.Length == 1)
             {
                 return "KeyUsage: 0x" + (data[0] & 0xff).ToString("X");

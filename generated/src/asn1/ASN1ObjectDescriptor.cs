@@ -17,15 +17,12 @@ public sealed partial class Asn1ObjectDescriptor : Asn1Object {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1ObjectDescriptor), IBerTags.OBJECT_DESCRIPTOR);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1ObjectDescriptor), IBerTags.ObjectDescriptor);
 
-	/*
-	 * Return an ObjectDescriptor from the passed in object.
-	 *
-	 * @param obj an ASN1ObjectDescriptor or an object that can be converted into one.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1ObjectDescriptor instance, or null.
-	 */
+	/// <summary>Return an ObjectDescriptor from the passed in object.</summary>
+	/// <param name="obj">an ASN1ObjectDescriptor or an object that can be converted into one.</param>
+	/// <returns>an ASN1ObjectDescriptor instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1ObjectDescriptor GetInstance(object obj) {
 		if (obj == null || obj is Asn1ObjectDescriptor) {
 			return (Asn1ObjectDescriptor)obj;
@@ -47,15 +44,14 @@ public sealed partial class Asn1ObjectDescriptor : Asn1Object {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return an ObjectDescriptor from a tagged object.
-	 *
-	 * @param taggedObject the tagged object holding the object we want.
-	 * @param declaredExplicit true if the object is meant to be explicitly tagged,
-	 *                     false otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot be converted.
-	 * @return an ASN1ObjectDescriptor instance, or null.
-	 */
+	/// <summary>Return an ObjectDescriptor from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want.</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly tagged,
+	///                     false otherwise.
+	/// </param>
+	/// <returns>an ASN1ObjectDescriptor instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the tagged object cannot be converted.</remarks>
 	public static Asn1ObjectDescriptor GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1ObjectDescriptor)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -88,7 +84,7 @@ public sealed partial class Asn1ObjectDescriptor : Asn1Object {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteIdentifier(withTag, IBerTags.OBJECT_DESCRIPTOR);
+		@out.WriteIdentifier(withTag, IBerTags.ObjectDescriptor);
 		baseGraphicString.Encode(@out, false);
 	}
 

@@ -11,14 +11,14 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *   KMACwithSHAKE256-params ::= SEQUENCE {
- *      kMACOutputLength     INTEGER DEFAULT 512, -- Output length in bits
- *      customizationString  OCTET STRING DEFAULT ''H
- *    }
- * </pre>
- */
+/// <summary>
+/// <code>
+///   KMACwithSHAKE256-params ::= SEQUENCE {
+///      kMACOutputLength     INTEGER DEFAULT 512, -- Output length in bits
+///      customizationString  OCTET STRING DEFAULT ''H
+///    }
+/// </code>
+/// </summary>
 public partial class KMacWithShake256Params : Asn1Encodable {
 	private static readonly byte[] EMPTY_STRING = new byte[0];
 

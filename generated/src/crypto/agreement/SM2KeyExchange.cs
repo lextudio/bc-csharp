@@ -18,9 +18,7 @@ using SM2KeyExchangePrivateParameters = Org.BouncyCastle.Crypto.Parameters.SM2Ke
 using SM2KeyExchangePublicParameters = Org.BouncyCastle.Crypto.Parameters.SM2KeyExchangePublicParameters;
 using SM3Digest = Org.BouncyCastle.Crypto.Digests.SM3Digest;
 
-/*
- * SM2 Key Exchange protocol - based on https://tools.ietf.org/html/draft-shen-sm2-ecdsa-02
- */
+/// <summary>SM2 Key Exchange protocol - based on https://tools.ietf.org/html/draft-shen-sm2-ecdsa-02</summary>
 public partial class SM2KeyExchange {
 	private readonly IDigest digest;
 
@@ -51,7 +49,7 @@ public partial class SM2KeyExchange {
 		SM2KeyExchangePrivateParameters baseParam;
 		if (privParam is ParametersWithID) {
 			baseParam = (SM2KeyExchangePrivateParameters)((ParametersWithID)privParam).Parameters;
-			userID = CheckUserID(((ParametersWithID)privParam).GetID());
+			userID = CheckUserID(((ParametersWithID)privParam).ID);
 		}
 		else {
 			baseParam = (SM2KeyExchangePrivateParameters)privParam;
@@ -72,7 +70,7 @@ public partial class SM2KeyExchange {
 		byte[] otherUserID;
 		if (pubParam is ParametersWithID) {
 			otherPub = (SM2KeyExchangePublicParameters)((ParametersWithID)pubParam).Parameters;
-			otherUserID = CheckUserID(((ParametersWithID)pubParam).GetID());
+			otherUserID = CheckUserID(((ParametersWithID)pubParam).ID);
 		}
 		else {
 			otherPub = (SM2KeyExchangePublicParameters)pubParam;
@@ -96,7 +94,7 @@ public partial class SM2KeyExchange {
 		byte[] otherUserID;
 		if (pubParam is ParametersWithID) {
 			otherPub = (SM2KeyExchangePublicParameters)((ParametersWithID)pubParam).Parameters;
-			otherUserID = CheckUserID(((ParametersWithID)pubParam).GetID());
+			otherUserID = CheckUserID(((ParametersWithID)pubParam).ID);
 		}
 		else {
 			otherPub = (SM2KeyExchangePublicParameters)pubParam;
@@ -229,7 +227,7 @@ public partial class SM2KeyExchange {
 	}
 
 	private void AddFieldElement(IDigest digest, ECFieldElement v) {
-		byte[] p = v.GetEncoded();
+		byte[] p = v.Encoded;
 		digest.BlockUpdate(p, 0, p.Length);
 	}
 

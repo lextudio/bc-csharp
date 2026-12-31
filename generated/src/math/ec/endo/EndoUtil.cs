@@ -6,10 +6,10 @@ using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using IECConstants = Org.BouncyCastle.Math.EC.IECConstants;
 using IPreCompCallback = Org.BouncyCastle.Math.EC.Multiplier.IPreCompCallback;
-using PreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.PreCompInfo;
+using IPreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.IPreCompInfo;
 
 public abstract partial class EndoUtilities {
-	public static readonly string PRECOMP_NAME = "bc_endo";
+	public static readonly string PrecompName = "bc_endo";
 
 	public static BigInteger[] DecomposeScalar(ScalarSplitParameters p, BigInteger k) {
 		int bits = p.Bits;
@@ -21,12 +21,12 @@ public abstract partial class EndoUtilities {
 	}
 
 	internal sealed class IPreCompCallback_1 : IPreCompCallback {
-		internal IPreCompCallback_1(ECEndomorphism val_endomorphism, ECPoint val_p) {
+		internal IPreCompCallback_1(IECEndomorphism val_endomorphism, ECPoint val_p) {
 			this.val_endomorphism = val_endomorphism;
 			this.val_p = val_p;
 		}
 
-		public PreCompInfo Precompute(PreCompInfo existing) {
+		public IPreCompInfo Precompute(IPreCompInfo existing) {
 			EndoPreCompInfo existingEndo = (existing is EndoPreCompInfo) ? (EndoPreCompInfo)existing : null;
 			if (CheckExisting(existingEndo, val_endomorphism)) {
 				return existingEndo;
@@ -38,18 +38,18 @@ public abstract partial class EndoUtilities {
 			return result;
 		}
 
-		internal bool CheckExisting(EndoPreCompInfo existingEndo, ECEndomorphism endomorphism) {
+		internal bool CheckExisting(EndoPreCompInfo existingEndo, IECEndomorphism endomorphism) {
 			return null != existingEndo && existingEndo.Endomorphism == endomorphism && existingEndo.MappedPoint != null;
 		}
 
-		internal readonly ECEndomorphism val_endomorphism;
+		internal readonly IECEndomorphism val_endomorphism;
 
 		internal readonly ECPoint val_p;
 	}
 
-	public static ECPoint MapPoint(ECEndomorphism endomorphism, ECPoint p) {
+	public static ECPoint MapPoint(IECEndomorphism endomorphism, ECPoint p) {
 		ECCurve c = p.Curve;
-		EndoPreCompInfo precomp = (EndoPreCompInfo)c.Precompute(p, PRECOMP_NAME, new IPreCompCallback_1(endomorphism, p));
+		EndoPreCompInfo precomp = (EndoPreCompInfo)c.Precompute(p, PrecompName, new IPreCompCallback_1(endomorphism, p));
 		return precomp.MappedPoint;
 	}
 
@@ -59,7 +59,7 @@ public abstract partial class EndoUtilities {
 		bool extra = b.TestBit(t - 1);
 		b = b.ShiftRight(t);
 		if (extra) {
-			b = b.Add(IECConstants.ONE);
+			b = b.Add(IECConstants.One);
 		}
 		return negative ? b.Negate() : b;
 	}

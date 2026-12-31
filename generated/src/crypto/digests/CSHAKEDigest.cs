@@ -5,32 +5,28 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 
-/*
- * Customizable SHAKE function.
- */
+/// <summary>Customizable SHAKE function.</summary>
 public partial class CShakeDigest : ShakeDigest {
 	private static readonly byte[] padding = new byte[100];
 
 	private byte[] diff;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param bitLength security strength (in bits) of the underlying SHAKE function, 128 or 256.
-	 * @param N         the function name string, note this is reserved for use by NIST. Avoid using it if not required.
-	 * @param S         the customization string - available for local use.
-	 */
-	public CShakeDigest(int bitLength, byte[] N, byte[] S) : this(bitLength, CryptoServicePurpose.ANY, N, S) {
+	/// <summary>Base constructor.</summary>
+	/// <param name="bitLength">security strength (in bits) of the underlying SHAKE function, 128 or 256.</param>
+	/// <param name="N">
+	/// the function name string, note this is reserved for use by NIST. Avoid using it if not required.
+	/// </param>
+	/// <param name="S">the customization string - available for local use.</param>
+	public CShakeDigest(int bitLength, byte[] N, byte[] S) : this(bitLength, CryptoServicePurpose.Any, N, S) {
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param bitLength security strength (in bits) of the underlying SHAKE function, 128 or 256.
-	 * @param purpose   the purpose for constructing the CSHAKEDigest
-	 * @param N         the function name string, note this is reserved for use by NIST. Avoid using it if not required.
-	 * @param S         the customization string - available for local use.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="bitLength">security strength (in bits) of the underlying SHAKE function, 128 or 256.</param>
+	/// <param name="purpose">the purpose for constructing the CSHAKEDigest</param>
+	/// <param name="N">
+	/// the function name string, note this is reserved for use by NIST. Avoid using it if not required.
+	/// </param>
+	/// <param name="S">the customization string - available for local use.</param>
 	public CShakeDigest(int bitLength, CryptoServicePurpose purpose, byte[] N, byte[] S) : base(bitLength, purpose) {
 		if ((N == null || N.Length == 0) && (S == null || S.Length == 0)) {
 			diff = null;
@@ -110,19 +106,21 @@ public partial class CShakeDigest : ShakeDigest {
 		}
 	}
 
-	public override byte[] GetEncodedState() {
-		int sha3StateLength = state.Length * 8 + dataQueue.Length + 12 + 2;
-		byte[] encState;
-		if (diff == null) {
-			encState = new byte[sha3StateLength];
-			base.GetEncodedState(encState);
+	public override byte[] EncodedState {
+		get {
+			int sha3StateLength = state.Length * 8 + dataQueue.Length + 12 + 2;
+			byte[] encState;
+			if (diff == null) {
+				encState = new byte[sha3StateLength];
+				base.GetEncodedState(encState);
+			}
+			else {
+				encState = new byte[sha3StateLength + diff.Length];
+				base.GetEncodedState(encState);
+				JavaSystem.Arraycopy(diff, 0, encState, sha3StateLength, diff.Length);
+			}
+			return encState;
 		}
-		else {
-			encState = new byte[sha3StateLength + diff.Length];
-			base.GetEncodedState(encState);
-			JavaSystem.Arraycopy(diff, 0, encState, sha3StateLength, diff.Length);
-		}
-		return encState;
 	}
 
 	public override IMemoable Copy() {

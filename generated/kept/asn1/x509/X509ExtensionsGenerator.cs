@@ -88,7 +88,7 @@ namespace Org.BouncyCastle.Asn1.X509
         /// associated with the extension.
         /// </summary>
         /// <param name="extension">The extension.</param>
-        public void AddExtension(Extension extension) => AddExtension(extension.ExtnID, extension.GetX509Extension());
+        public void AddExtension(Extension extension) => AddExtension(extension.ExtnID, extension.X509Extension);
 
         /// <summary>Add all the extensions of a table of extensions.</summary>
         /// <param name="extensions">The extensions to add.</param>
@@ -172,7 +172,7 @@ namespace Org.BouncyCastle.Asn1.X509
         /// <param name="extension">The new extension.</param>
         /// <exception cref="InvalidOperationException">The extension is not present.</exception>
         public void ReplaceExtension(Extension extension) =>
-            ReplaceExtension(extension.ExtnID, extension.GetX509Extension());
+            ReplaceExtension(extension.ExtnID, extension.X509Extension);
 
         /// <summary>Reset the generator</summary>
         public void Reset()

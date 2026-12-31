@@ -7,13 +7,13 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * CAKeyUpdAnnContent ::= SEQUENCE {
- *          oldWithNew   CMPCertificate, -- old pub signed with new priv
- *          newWithOld   CMPCertificate, -- new pub signed with old priv
- *          newWithNew   CMPCertificate  -- new pub signed with new priv
- *      }
- */
+/// <summary>
+/// CAKeyUpdAnnContent ::= SEQUENCE {
+///          oldWithNew   CMPCertificate, -- old pub signed with new priv
+///          newWithOld   CMPCertificate, -- new pub signed with old priv
+///          newWithNew   CMPCertificate  -- new pub signed with new priv
+///      }
+/// </summary>
 public partial class CAKeyUpdAnnContent : Asn1Encodable {
 	private readonly CmpCertificate oldWithNew;
 
@@ -64,17 +64,16 @@ public partial class CAKeyUpdAnnContent : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * CAKeyUpdAnnContent ::= SEQUENCE {
-	 *                             oldWithNew   CMPCertificate, -- old pub signed with new priv
-	 *                             newWithOld   CMPCertificate, -- new pub signed with old priv
-	 *                             newWithNew   CMPCertificate  -- new pub signed with new priv
-	 *  }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// CAKeyUpdAnnContent ::= SEQUENCE {
+	///                             oldWithNew   CMPCertificate, -- old pub signed with new priv
+	///                             newWithOld   CMPCertificate, -- new pub signed with old priv
+	///                             newWithNew   CMPCertificate  -- new pub signed with new priv
+	///  }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(oldWithNew);

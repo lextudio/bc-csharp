@@ -18,9 +18,7 @@ public partial class ECKeyGenerationParameters : KeyGenerationParameters {
 		}
 	}
 
-	/*
-	 * The parameters themselves, or for a strength only: the named curve that goes with it.
-	 */
+	/// <summary>The parameters themselves, or for a strength only: the named curve that goes with it.</summary>
 	public static ECKeyGenerationParameters Of(KeyGenerationParameters param) {
 		if (param is ECKeyGenerationParameters) {
 			return (ECKeyGenerationParameters)param;

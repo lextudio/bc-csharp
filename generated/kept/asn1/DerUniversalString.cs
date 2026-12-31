@@ -95,20 +95,21 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <inheritdoc/>
-        public override string GetString()
-        {
-            int dl = contents.Length;
-            int capacity = 3 + 2 * (Asn1OutputStream.GetLengthOfDL(dl) + dl);
-            StringBuilder buf = new StringBuilder("#1C", capacity);
-            EncodeHexDL(buf, dl);
+        public override string String {
+        	get {
+	            int dl = contents.Length;
+	            int capacity = 3 + 2 * (Asn1OutputStream.GetLengthOfDL(dl) + dl);
+	            StringBuilder buf = new StringBuilder("#1C", capacity);
+	            EncodeHexDL(buf, dl);
 
-            for (int i = 0; i < dl; ++i)
-            {
-                EncodeHexByte(buf, contents[i]);
-            }
+	            for (int i = 0; i < dl; ++i)
+	            {
+	                EncodeHexByte(buf, contents[i]);
+	            }
 
-            Debug.Assert(buf.Length == capacity);
-            return buf.ToString();
+	            Debug.Assert(buf.Length == capacity);
+	            return buf.ToString();
+	        }
         }
 
         internal static DerUniversalString CreatePrimitive(byte[] contents)

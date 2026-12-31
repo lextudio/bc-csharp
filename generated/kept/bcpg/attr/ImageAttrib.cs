@@ -79,6 +79,6 @@ namespace Org.BouncyCastle.Bcpg.Attr
         public virtual int Encoding => m_encoding;
 
         /// <summary>Return the image data.</summary>
-        public virtual byte[] GetImageData() => m_imageData;
+        public virtual byte[] ImageData => m_imageData;
     }
 }

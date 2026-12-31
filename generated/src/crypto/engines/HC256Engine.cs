@@ -10,20 +10,22 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * HC-256 is a software-efficient stream cipher created by Hongjun Wu. It
- * generates keystream from a 256-bit secret key and a 256-bit initialization
- * vector.
- * <p>
- * https://www.ecrypt.eu.org/stream/p3ciphers/hc/hc256_p3.pdf
- * </p><p>
- * Its brother, HC-128, is a third phase candidate in the eStream contest.
- * The algorithm is patent-free. No attacks are known as of today (April 2007).
- * See
- *
- * https://www.ecrypt.eu.org/stream/hcp3.html
- * </p>
- */
+/// <summary>
+/// HC-256 is a software-efficient stream cipher created by Hongjun Wu. It
+/// generates keystream from a 256-bit secret key and a 256-bit initialization
+/// vector.
+/// </summary>
+/// <remarks>
+/// <para>
+/// https://www.ecrypt.eu.org/stream/p3ciphers/hc/hc256_p3.pdf
+/// </para><para>
+/// Its brother, HC-128, is a third phase candidate in the eStream contest.
+/// The algorithm is patent-free. No attacks are known as of today (April 2007).
+/// See
+///
+/// https://www.ecrypt.eu.org/stream/hcp3.html
+/// </para>
+/// </remarks>
 public partial class HC256Engine : IStreamCipher {
 	private int[] p = new int[1024];
 
@@ -105,26 +107,27 @@ public partial class HC256Engine : IStreamCipher {
 		}
 	}
 
-	/*
-	 * Initialise a HC-256 cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption. Irrelevant, as
-	 *                      encryption and decryption are the same.
-	 * @param params        the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 *                                  inappropriate (ie. the key is not 256 bit long).
-	 */
+	/// <summary>Initialise a HC-256 cipher.</summary>
+	/// <param name="forEncryption">
+	/// whether or not we are for encryption. Irrelevant, as
+	///                      encryption and decryption are the same.
+	/// </param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	///                                  inappropriate (ie. the key is not 256 bit long).
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		ICipherParameters keyParam = @params;
 		if (@params is ParametersWithIV) {
-			iv = ((ParametersWithIV)@params).GetIV();
+			iv = ((ParametersWithIV)@params).IV;
 			keyParam = ((ParametersWithIV)@params).Parameters;
 		}
 		else {
 			iv = new byte[0];
 		}
 		if (keyParam is KeyParameter) {
-			key = ((KeyParameter)keyParam).GetKey();
+			key = ((KeyParameter)keyParam).Key;
 			Init();
 			CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(this.AlgorithmName, key.Length * 8, @params, Utils.GetPurpose(forEncryption)));
 		}

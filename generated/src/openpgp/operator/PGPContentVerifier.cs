@@ -3,17 +3,15 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Sharpen;
 
 public partial interface IPgpContentVerifier {
-	OutputStream GetOutputStream();
+	OutputStream OutputStream { get; }
 
-	int GetHashAlgorithm();
+	int HashAlgorithm { get; }
 
-	int GetKeyAlgorithm();
+	int KeyAlgorithm { get; }
 
-	long GetKeyID();
+	long KeyID { get; }
 
-	/*
-	 * @param expected expected value of the signature on the data.
-	 * @return true if the signature verifies, false otherwise
-	 */
+	/// <param name="expected">expected value of the signature on the data.</param>
+	/// <returns>true if the signature verifies, false otherwise</returns>
 	bool Verify(byte[] expected);
 }

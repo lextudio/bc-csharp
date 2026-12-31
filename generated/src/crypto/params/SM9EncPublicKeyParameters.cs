@@ -3,20 +3,23 @@ namespace Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
+using Sm9Engine = Org.BouncyCastle.Crypto.Engines.Sm9Engine;
+using Sm9kemGenerator = Org.BouncyCastle.Crypto.Kems.Sm9kemGenerator;
 
-/*
- * An SM9 recipient's encryption public key: the identity together with the
- * encryption master public key from which the recipient point Q is derived
- * (GM/T 0044.4-2016). Obtained from
- * {@link SM9EncMasterPublicKeyParameters#getUserPublicKey(byte[])} and passed to the
- * {@link org.bouncycastle.crypto.kems.SM9KEMGenerator} when encapsulating a key to a
- * given identity.
- * <p>
- * It is also what {@link org.bouncycastle.crypto.engines.SM9Engine} encrypts to.
- * <b>Usage warning:</b> an identity's key should be used for one of the two, but not for
- * both. Which of the two an identity's key is for is the KGC's to fix, by publishing a
- * separate hid for each function as it already does for the key exchange.
- */
+/// <summary>
+/// An SM9 recipient's encryption public key: the identity together with the
+/// encryption master public key from which the recipient point Q is derived
+/// (GM/T 0044.4-2016). Obtained from
+/// <see cref="Sm9EncMasterPublicKeyParameters.GetUserPublicKey"/> and passed to the
+/// <see cref="Sm9kemGenerator"/> when encapsulating a key to a
+/// given identity.
+/// </summary>
+/// <remarks>
+/// It is also what <see cref="Sm9Engine"/> encrypts to.
+/// Usage warning: an identity's key should be used for one of the two, but not for
+/// both. Which of the two an identity's key is for is the KGC's to fix, by publishing a
+/// separate hid for each function as it already does for the key exchange.
+/// </remarks>
 public partial class Sm9EncPublicKeyParameters : AsymmetricKeyParameter {
 	private readonly Sm9EncMasterPublicKeyParameters masterPublicKey;
 
@@ -42,11 +45,11 @@ public partial class Sm9EncPublicKeyParameters : AsymmetricKeyParameter {
 		return Arrays.Clone(identity);
 	}
 
-	/*
-	 * The private-key generation function identifier hid this public key's Q
-	 * point is formed under - the KGC's published choice, {@code 0x03} for a
-	 * KEM / encryption recipient key.
-	 */
+	/// <summary>
+	/// The private-key generation function identifier hid this public key's Q
+	/// point is formed under - the KGC's published choice, <c>0x03</c> for a
+	/// KEM / encryption recipient key.
+	/// </summary>
 	public virtual byte GetHid() {
 		return hid;
 	}

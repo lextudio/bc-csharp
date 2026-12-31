@@ -1,231 +1,204 @@
 namespace Org.BouncyCastle.Bcpg;
 
 using Org.BouncyCastle.Sharpen;
+using PgpCompressedData = Org.BouncyCastle.Bcpg.OpenPgp.PgpCompressedData;
+using PgpEncryptedData = Org.BouncyCastle.Bcpg.OpenPgp.PgpEncryptedData;
+using PgpLiteralData = Org.BouncyCastle.Bcpg.OpenPgp.PgpLiteralData;
+using PgpMarker = Org.BouncyCastle.Bcpg.OpenPgp.PgpMarker;
+using PgpOnePassSignature = Org.BouncyCastle.Bcpg.OpenPgp.PgpOnePassSignature;
+using PgpOnePassSignatureList = Org.BouncyCastle.Bcpg.OpenPgp.PgpOnePassSignatureList;
+using PgpPadding = Org.BouncyCastle.Bcpg.OpenPgp.PgpPadding;
+using PgpPublicKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey;
+using PgpPublicKeyEncryptedData = Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKeyEncryptedData;
+using PgpSecretKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpSecretKey;
+using PgpSignature = Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature;
+using PgpSymmetricKeyEncryptedData = Org.BouncyCastle.Bcpg.OpenPgp.PgpSymmetricKeyEncryptedData;
+using PgpUserAttributeSubpacketVector = Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector;
 
-/*
- * Basic PGP packet tag types.
- */
+/// <summary>Basic PGP packet tag types.</summary>
 public partial interface IPacketTags {
-	public const int RESERVED = 0;
+	public const int Reserved = 0;
 
 	//  Reserved - a packet tag must not have this value
-	/*
-	 * Public-Key (Persistent-Key) Encrypted Session-Key Packet.
-	 * Packet class: {@link PublicKeyEncSessionPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPPublicKeyEncryptedData}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-public-key-encrypted-sessio">
-	 * Public-Key Encrypted Session Key Packet</a>
-	 */
-	public const int PUBLIC_KEY_ENC_SESSION = 1;
+	/// <summary>
+	/// Public-Key (Persistent-Key) Encrypted Session-Key Packet.
+	/// Packet class: <see cref="PublicKeyEncSessionPacket"/>
+	/// Business logic: <see cref="PgpPublicKeyEncryptedData"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-public-key-encrypted-sessio"/>
+	public const int PublicKeyEncSession = 1;
 
 	// Public-Key Encrypted Session Key Packet
-	/*
-	 * Signature Packet.
-	 * Packet class: {@link SignaturePacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPSignature}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-signature-packet-type-id-2">
-	 * Signature Packet</a>
-	 */
+	/// <summary>
+	/// Signature Packet.
+	/// Packet class: <see cref="SignaturePacket"/>
+	/// Business logic: <see cref="PgpSignature"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-signature-packet-type-id-2"/>
 	public const int SIGNATURE = 2;
 
 	// Signature Packet
-	/*
-	 * Symmetric Key (String-to-Key) Encrypted Session-Key Packet.
-	 * Packet class: {@link SymmetricKeyEncSessionPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPSymmetricKeyEncryptedData}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-symmetric-key-encrypted-ses">
-	 * Symmetric-Key Encrypted Session-Key Packet</a>
-	 */
-	public const int SYMMETRIC_KEY_ENC_SESSION = 3;
+	/// <summary>
+	/// Symmetric Key (String-to-Key) Encrypted Session-Key Packet.
+	/// Packet class: <see cref="SymmetricKeyEncSessionPacket"/>
+	/// Business logic: <see cref="PgpSymmetricKeyEncryptedData"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-symmetric-key-encrypted-ses"/>
+	public const int SymmetricKeyEncSession = 3;
 
 	// Symmetric-Key Encrypted Session Key Packet
-	/*
-	 * One-Pass-Signature Packet.
-	 * Packet class: {@link OnePassSignaturePacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPOnePassSignature},
-	 * {@link org.bouncycastle.openpgp.PGPOnePassSignatureList}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-one-pass-signature-packet-t">
-	 * One-Pass-Signature Packet</a>
-	 */
-	public const int ONE_PASS_SIGNATURE = 4;
+	/// <summary>
+	/// One-Pass-Signature Packet.
+	/// Packet class: <see cref="OnePassSignaturePacket"/>
+	/// Business logic: <see cref="PgpOnePassSignature"/>,
+	/// <see cref="PgpOnePassSignatureList"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-one-pass-signature-packet-t"/>
+	public const int OnePassSignature = 4;
 
 	// One-Pass Signature Packet
-	/*
-	 * (Primary) Secret-Key Packet.
-	 * Packet class: {@link SecretKeyPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPSecretKey}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-secret-key-packet-type-id-5">
-	 * Secret-Key Packet</a>
-	 */
-	public const int SECRET_KEY = 5;
+	/// <summary>
+	/// (Primary) Secret-Key Packet.
+	/// Packet class: <see cref="SecretKeyPacket"/>
+	/// Business logic: <see cref="PgpSecretKey"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-secret-key-packet-type-id-5"/>
+	public const int SecretKey = 5;
 
 	// Secret Key Packet
-	/*
-	 * (Primary) Public-Key Packet.
-	 * Packet class: {@link PublicKeyPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPPublicKey}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-public-key-packet-type-id-6">
-	 * Public-Key Packet</a>
-	 */
+	/// <summary>
+	/// (Primary) Public-Key Packet.
+	/// Packet class: <see cref="PublicKeyPacket"/>
+	/// Business logic: <see cref="PgpPublicKey"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-public-key-packet-type-id-6"/>
 	public const int PUBLIC_KEY = 6;
 
 	// Public Key Packet
-	/*
-	 * Secret-Subkey Packet.
-	 * Packet class: {@link SecretSubkeyPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPSecretKey}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-secret-subkey-packet-type-i">
-	 * Secret-Subkey Packet</a>
-	 */
-	public const int SECRET_SUBKEY = 7;
+	/// <summary>
+	/// Secret-Subkey Packet.
+	/// Packet class: <see cref="SecretSubkeyPacket"/>
+	/// Business logic: <see cref="PgpSecretKey"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-secret-subkey-packet-type-i"/>
+	public const int SecretSubkey = 7;
 
 	// Secret Subkey Packet
-	/*
-	 * Compressed-Data Packet.
-	 * Packet class: {@link CompressedDataPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPCompressedData}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-compressed-data-packet-type">
-	 * Compressed Data Packet</a>
-	 */
-	public const int COMPRESSED_DATA = 8;
+	/// <summary>
+	/// Compressed-Data Packet.
+	/// Packet class: <see cref="CompressedDataPacket"/>
+	/// Business logic: <see cref="PgpCompressedData"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-compressed-data-packet-type"/>
+	public const int CompressedData = 8;
 
 	// Compressed Data Packet
-	/*
-	 * Symmetrically Encrypted Data Packet.
-	 * Packet class: {@link SymmetricEncDataPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPSymmetricKeyEncryptedData}
-	 * Note: This encrypted data packet in favor of {@link #SYM_ENC_INTEGRITY_PRO}.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-symmetrically-encrypted-dat">
-	 * Symmetrically Encrypted Data Packet</a>
-	 */
-	public const int SYMMETRIC_KEY_ENC = 9;
+	/// <summary>
+	/// Symmetrically Encrypted Data Packet.
+	/// Packet class: <see cref="SymmetricEncDataPacket"/>
+	/// Business logic: <see cref="PgpSymmetricKeyEncryptedData"/>
+	/// Note: This encrypted data packet in favor of <see cref="IPacketTags.SymEncIntegrityPro"/>.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-symmetrically-encrypted-dat"/>
+	public const int SymmetricKeyEnc = 9;
 
 	// Symmetrically Encrypted Data Packet
-	/*
-	 * Marker Packet.
-	 * Packet class: {@link MarkerPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPMarker}
-	 * This packet is deprecated and MUST be ignored.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-marker-packet-type-id-10">
-	 * Marker Packet</a>
-	 */
-	public const int MARKER = 10;
+	/// <summary>
+	/// Marker Packet.
+	/// Packet class: <see cref="MarkerPacket"/>
+	/// Business logic: <see cref="PgpMarker"/>
+	/// This packet is deprecated and MUST be ignored.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-marker-packet-type-id-10"/>
+	public const int Marker = 10;
 
 	// Marker Packet
-	/*
-	 * Literal Data Packet.
-	 * Packet class: {@link LiteralDataPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPLiteralData}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-literal-data-packet-type-id">
-	 * Literal Data Packet</a>
-	 */
-	public const int LITERAL_DATA = 11;
+	/// <summary>
+	/// Literal Data Packet.
+	/// Packet class: <see cref="LiteralDataPacket"/>
+	/// Business logic: <see cref="PgpLiteralData"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-literal-data-packet-type-id"/>
+	public const int LiteralData = 11;
 
 	// Literal Data Packet
-	/*
-	 * Trust Packet.
-	 * Packet class: {@link TrustPacket}
-	 * This class has no dedicated business logic implementation.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-trust-packet-type-id-12">
-	 * Trust Packet</a>
-	 */
-	public const int TRUST = 12;
+	/// <summary>
+	/// Trust Packet.
+	/// Packet class: <see cref="TrustPacket"/>
+	/// This class has no dedicated business logic implementation.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-trust-packet-type-id-12"/>
+	public const int Trust = 12;
 
 	// Trust Packet
-	/*
-	 * User ID Packet.
-	 * Packet class: {@link UserIDPacket}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-user-id-packet-type-id-13">
-	 * User ID Packet</a>
-	 */
-	public const int USER_ID = 13;
+	/// <summary>
+	/// User ID Packet.
+	/// Packet class: <see cref="UserIdPacket"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-user-id-packet-type-id-13"/>
+	public const int UserId = 13;
 
 	// User ID Packet
-	/*
-	 * Public-Subkey Packet.
-	 * Packet class: {@link PublicSubkeyPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPPublicKey}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-public-subkey-packet-type-i">
-	 * Public-Subkey Packet</a>
-	 */
-	public const int PUBLIC_SUBKEY = 14;
+	/// <summary>
+	/// Public-Subkey Packet.
+	/// Packet class: <see cref="PublicSubkeyPacket"/>
+	/// Business logic: <see cref="PgpPublicKey"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-public-subkey-packet-type-i"/>
+	public const int PublicSubkey = 14;
 
 	// Public Subkey Packet
-	/*
-	 * User Attribute Packet.
-	 * Packet class: {@link UserAttributePacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPUserAttributeSubpacketVector}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-user-attribute-packet-type-">
-	 * User Attribute Packet</a>
-	 */
-	public const int USER_ATTRIBUTE = 17;
+	/// <summary>
+	/// User Attribute Packet.
+	/// Packet class: <see cref="UserAttributePacket"/>
+	/// Business logic: <see cref="PgpUserAttributeSubpacketVector"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-user-attribute-packet-type-"/>
+	public const int UserAttribute = 17;
 
 	// User attribute
-	/*
-	 * Symmetrically Encrypted, Integrity-Protected Data Packet.
-	 * Packet class: {@link SymmetricEncIntegrityPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPSymmetricKeyEncryptedData}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-symmetrically-encrypted-int">
-	 * Symmetrically Encrypted Integrity Protected Data Packet</a>
-	 */
-	public const int SYM_ENC_INTEGRITY_PRO = 18;
+	/// <summary>
+	/// Symmetrically Encrypted, Integrity-Protected Data Packet.
+	/// Packet class: <see cref="SymmetricEncIntegrityPacket"/>
+	/// Business logic: <see cref="PgpSymmetricKeyEncryptedData"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-symmetrically-encrypted-int"/>
+	public const int SymEncIntegrityPro = 18;
 
 	// Symmetric encrypted, integrity protected
-	/*
-	 * Modification Detection Code Packet.
-	 * This is no longer a stand-alone packet and has been integrated into the {@link #SYM_ENC_INTEGRITY_PRO}.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-terminology-changes">
-	 * Terminology Changes</a>
-	 */
-	public const int MOD_DETECTION_CODE = 19;
+	/// <summary>
+	/// Modification Detection Code Packet.
+	/// This is no longer a stand-alone packet and has been integrated into the <see cref="IPacketTags.SymEncIntegrityPro"/>.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-terminology-changes"/>
+	public const int ModDetectionCode = 19;
 
 	// Modification detection code
-	/*
-	 * OCB Encrypted Data Packet (LibrePGP only).
-	 * This packet is not used by the official OpenPGP standard.
-	 * Packet class: {@link AEADEncDataPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPEncryptedData}
-	 *
-	 * @see <a href="https://www.ietf.org/archive/id/draft-koch-librepgp-01.html#name-ocb-encrypted-data-packet-t">
-	 * OCB Encrypted Data Packet</a>
-	 */
-	public const int AEAD_ENC_DATA = 20;
+	/// <summary>
+	/// OCB Encrypted Data Packet (LibrePGP only).
+	/// This packet is not used by the official OpenPGP standard.
+	/// Packet class: <see cref="AeadEncDataPacket"/>
+	/// Business logic: <see cref="PgpEncryptedData"/>
+	/// </summary>
+	/// <seealso href="https://www.ietf.org/archive/id/draft-koch-librepgp-01.html#name-ocb-encrypted-data-packet-t"/>
+	public const int AeadEncData = 20;
 
 	// AEAD Encrypted Data (seems deprecated)
-	/*
-	 * Padding Packet.
-	 * Packet class: {@link PaddingPacket}
-	 * Business logic: {@link org.bouncycastle.openpgp.PGPPadding}
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-padding-packet-type-id-21">
-	 * Padding Packet</a>
-	 */
+	/// <summary>
+	/// Padding Packet.
+	/// Packet class: <see cref="PaddingPacket"/>
+	/// Business logic: <see cref="PgpPadding"/>
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-padding-packet-type-id-21"/>
 	public const int PADDING = 21;
 
 	// Padding Packet
-	public const int EXPERIMENTAL_1 = 60;
+	public const int Experimental1 = 60;
 
 	// Private or Experimental Values
-	public const int EXPERIMENTAL_2 = 61;
+	public const int Experimental2 = 61;
 
-	public const int EXPERIMENTAL_3 = 62;
+	public const int Experimental3 = 62;
 
-	public const int EXPERIMENTAL_4 = 63;
+	public const int Experimental4 = 63;
 }

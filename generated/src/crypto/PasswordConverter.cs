@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Standard char[] to byte[] converters for password based derivation algorithms.
- */
+/// <summary>Standard char[] to byte[] converters for password based derivation algorithms.</summary>
 public abstract partial class PasswordConverter : Org.BouncyCastle.Sharpen.Enum, ICharToByteConverter {
 	internal sealed class PasswordConverter_1 : PasswordConverter {
 		internal PasswordConverter_1() {
@@ -19,9 +17,7 @@ public abstract partial class PasswordConverter : Org.BouncyCastle.Sharpen.Enum,
 		}
 	}
 
-	/*
-	 * Do a straight char[] to 8 bit conversion.
-	 */
+	/// <summary>Do a straight char[] to 8 bit conversion.</summary>
 	public static readonly PasswordConverter Ascii = (PasswordConverter)new PasswordConverter_1().Init("ASCII", 0);
 
 	internal sealed class PasswordConverter_2 : PasswordConverter {
@@ -37,9 +33,7 @@ public abstract partial class PasswordConverter : Org.BouncyCastle.Sharpen.Enum,
 		}
 	}
 
-	/*
-	 * Do a char[] conversion by producing UTF-8 data.
-	 */
+	/// <summary>Do a char[] conversion by producing UTF-8 data.</summary>
 	public static readonly PasswordConverter Utf8 = (PasswordConverter)new PasswordConverter_2().Init("UTF8", 1);
 
 	internal sealed class PasswordConverter_3 : PasswordConverter {
@@ -55,9 +49,7 @@ public abstract partial class PasswordConverter : Org.BouncyCastle.Sharpen.Enum,
 		}
 	}
 
-	/*
-	 * Do char[] to BMP conversion (i.e. 2 bytes per character).
-	 */
+	/// <summary>Do char[] to BMP conversion (i.e. 2 bytes per character).</summary>
 	public static readonly PasswordConverter Pkcs12 = (PasswordConverter)new PasswordConverter_3().Init("PKCS12", 2);
 
 	private static readonly PasswordConverter[] values_ = { Ascii, Utf8, Pkcs12 };

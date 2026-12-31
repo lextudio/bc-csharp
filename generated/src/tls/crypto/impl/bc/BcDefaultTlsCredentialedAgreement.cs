@@ -6,15 +6,15 @@ using DHPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.DHPrivateKeyPa
 using DHPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.DHPublicKeyParameters;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
-using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
-using TlsCredentialedAgreement = Org.BouncyCastle.Tls.TlsCredentialedAgreement;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsCertificate = Org.BouncyCastle.Tls.Crypto.ITlsCertificate;
+using ITlsCredentialedAgreement = Org.BouncyCastle.Tls.ITlsCredentialedAgreement;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * Credentialed class generating agreed secrets from a peer's public key for our end of the TLS connection using the BC light-weight API.
- */
-public partial class BcDefaultTlsCredentialedAgreement : TlsCredentialedAgreement {
-	protected TlsCredentialedAgreement m_agreementCredentials;
+/// <summary>
+/// Credentialed class generating agreed secrets from a peer's public key for our end of the TLS connection using the BC light-weight API.
+/// </summary>
+public partial class BcDefaultTlsCredentialedAgreement : ITlsCredentialedAgreement {
+	protected ITlsCredentialedAgreement m_agreementCredentials;
 
 	public BcDefaultTlsCredentialedAgreement(BcTlsCrypto crypto, global::Org.BouncyCastle.Tls.Certificate certificate, AsymmetricKeyParameter privateKey) {
 		if (crypto == null) {
@@ -49,11 +49,11 @@ public partial class BcDefaultTlsCredentialedAgreement : TlsCredentialedAgreemen
 		}
 	}
 
-	public virtual TlsSecret GenerateAgreement(TlsCertificate peerCertificate) {
+	public virtual ITlsSecret GenerateAgreement(ITlsCertificate peerCertificate) {
 		return m_agreementCredentials.GenerateAgreement(peerCertificate);
 	}
 
-	internal partial class DHCredentialedAgreement : TlsCredentialedAgreement {
+	internal partial class DHCredentialedAgreement : ITlsCredentialedAgreement {
 		internal readonly BcTlsCrypto m_crypto;
 
 		internal readonly global::Org.BouncyCastle.Tls.Certificate m_certificate;
@@ -66,8 +66,8 @@ public partial class BcDefaultTlsCredentialedAgreement : TlsCredentialedAgreemen
 			this.m_privateKey = privateKey;
 		}
 
-		public virtual TlsSecret GenerateAgreement(TlsCertificate peerCertificate) {
-			DHPublicKeyParameters peerPublicKey = BcTlsCertificate.Convert(m_crypto, peerCertificate).GetPubKeyDH();
+		public virtual ITlsSecret GenerateAgreement(ITlsCertificate peerCertificate) {
+			DHPublicKeyParameters peerPublicKey = BcTlsCertificate.Convert(m_crypto, peerCertificate).PubKeyDH;
 			return BcTlsDHDomain.CalculateDHAgreement(m_crypto, m_privateKey, peerPublicKey, false);
 		}
 
@@ -78,7 +78,7 @@ public partial class BcDefaultTlsCredentialedAgreement : TlsCredentialedAgreemen
 		}
 	}
 
-	internal partial class ECCredentialedAgreement : TlsCredentialedAgreement {
+	internal partial class ECCredentialedAgreement : ITlsCredentialedAgreement {
 		internal readonly BcTlsCrypto m_crypto;
 
 		internal readonly global::Org.BouncyCastle.Tls.Certificate m_certificate;
@@ -91,8 +91,8 @@ public partial class BcDefaultTlsCredentialedAgreement : TlsCredentialedAgreemen
 			this.m_privateKey = privateKey;
 		}
 
-		public virtual TlsSecret GenerateAgreement(TlsCertificate peerCertificate) {
-			ECPublicKeyParameters peerPublicKey = BcTlsCertificate.Convert(m_crypto, peerCertificate).GetPubKeyEC();
+		public virtual ITlsSecret GenerateAgreement(ITlsCertificate peerCertificate) {
+			ECPublicKeyParameters peerPublicKey = BcTlsCertificate.Convert(m_crypto, peerCertificate).PubKeyEC;
 			return BcTlsECDomain.CalculateECDHAgreement(m_crypto, m_privateKey, peerPublicKey);
 		}
 

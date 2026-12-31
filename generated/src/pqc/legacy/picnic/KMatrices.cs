@@ -19,23 +19,33 @@ public partial class KMatrices {
 		this.data = data_;
 	}
 
-	public virtual int GetNmatrices() {
-		return nmatrices;
+	public virtual int Nmatrices {
+		get {
+			return nmatrices;
+		}
 	}
 
-	public virtual int GetSize() {
-		return rows * columns;
+	public virtual int Size {
+		get {
+			return rows * columns;
+		}
 	}
 
-	public virtual int GetRows() {
-		return rows;
+	public virtual int Rows {
+		get {
+			return rows;
+		}
 	}
 
-	public virtual int GetColumns() {
-		return columns;
+	public virtual int Columns {
+		get {
+			return columns;
+		}
 	}
 
-	public virtual uint[] GetData() {
-		return (uint[])(object)(data);
+	public virtual uint[] Data {
+		get {
+			return (uint[])(object)(data);
+		}
 	}
 }

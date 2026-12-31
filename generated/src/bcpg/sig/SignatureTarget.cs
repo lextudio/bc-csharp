@@ -5,19 +5,16 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ISignatureSubpacketTags = Org.BouncyCastle.Bcpg.ISignatureSubpacketTags;
 using SignatureSubpacket = Org.BouncyCastle.Bcpg.SignatureSubpacket;
 
-/*
- * Signature Subpacket containing the hash value of another signature to which this signature applies to.
- *
- * @see <a href="https://datatracker.ietf.org/doc/html/rfc4880#section-5.2.3.25">
- *     RFC4880 - Signature Target</a>
- * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-signature-target">
- *     RFC9580 - Signature Target</a>
- */
+/// <summary>
+/// Signature Subpacket containing the hash value of another signature to which this signature applies to.
+/// </summary>
+/// <seealso href="https://datatracker.ietf.org/doc/html/rfc4880#section-5.2.3.25"/>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-signature-target"/>
 public partial class SignatureTarget : SignatureSubpacket {
-	public SignatureTarget(bool critical, bool isLongLength, byte[] data) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.SIGNATURE_TARGET), critical, isLongLength, VerifyData(data)) {
+	public SignatureTarget(bool critical, bool isLongLength, byte[] data) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.SignatureTarget), critical, isLongLength, VerifyData(data)) {
 	}
 
-	public SignatureTarget(bool critical, int publicKeyAlgorithm, int hashAlgorithm, byte[] hashData) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.SIGNATURE_TARGET), critical, false, Arrays.Concatenate(new byte[] { (byte)publicKeyAlgorithm, (byte)hashAlgorithm }, hashData)) {
+	public SignatureTarget(bool critical, int publicKeyAlgorithm, int hashAlgorithm, byte[] hashData) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.SignatureTarget), critical, false, Arrays.Concatenate(new byte[] { (byte)publicKeyAlgorithm, (byte)hashAlgorithm }, hashData)) {
 	}
 
 	// RFC 9580 5.2.3.33: the Signature Target body is 1 octet public-key algorithm, 1 octet
@@ -41,7 +38,9 @@ public partial class SignatureTarget : SignatureSubpacket {
 		}
 	}
 
-	public virtual byte[] GetHashData() {
-		return Arrays.CopyOfRange(data, 2, data.Length);
+	public virtual byte[] HashData {
+		get {
+			return Arrays.CopyOfRange(data, 2, data.Length);
+		}
 	}
 }

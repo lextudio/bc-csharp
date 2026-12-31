@@ -9,9 +9,7 @@ using Integers = Org.BouncyCastle.Utilities.Integers;
 using KdfDoublePipelineIterationParameters = Org.BouncyCastle.Crypto.Parameters.KdfDoublePipelineIterationParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 
-/*
- * This KDF has been defined by the publicly available NIST SP 800-108 specification.
- */
+/// <summary>This KDF has been defined by the publicly available NIST SP 800-108 specification.</summary>
 public partial class KdfDoublePipelineIterationBytesGenerator : IMacDerivationFunction {
 	// please refer to the standard for the meaning of the variable names
 	// all field lengths are in bytes, not in bits as specified by the standard

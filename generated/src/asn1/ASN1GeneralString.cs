@@ -3,13 +3,11 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * ASN.1 GENERAL-STRING data type.
- * <p>
- * This is an 8-bit encoded ISO 646 (ASCII) character set
- * with optional escapes to other character sets.
- * </p>
- */
+/// <summary>ASN.1 GENERAL-STRING data type.</summary>
+/// <remarks>
+/// This is an 8-bit encoded ISO 646 (ASCII) character set
+/// with optional escapes to other character sets.
+/// </remarks>
 public abstract partial class Asn1GeneralString : DerStringBase, IAsn1String {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -20,15 +18,12 @@ public abstract partial class Asn1GeneralString : DerStringBase, IAsn1String {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1GeneralString), IBerTags.GENERAL_STRING);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1GeneralString), IBerTags.GeneralString);
 
-	/*
-	 * Return a GeneralString from the given object.
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1GeneralString instance, or null.
-	 */
+	/// <summary>Return a GeneralString from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <returns>an ASN1GeneralString instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1GeneralString GetInstance(object obj) {
 		if (obj == null || obj is Asn1GeneralString) {
 			return (Asn1GeneralString)obj;
@@ -50,15 +45,14 @@ public abstract partial class Asn1GeneralString : DerStringBase, IAsn1String {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return a GeneralString from a tagged object.
-	 *
-	 * @param taggedObject      the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly tagged false
-	 *                 otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot be converted.
-	 * @return an ASN1GeneralString instance.
-	 */
+	/// <summary>Return a GeneralString from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly tagged false
+	///                 otherwise.
+	/// </param>
+	/// <returns>an ASN1GeneralString instance.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the tagged object cannot be converted.</remarks>
 	public static Asn1GeneralString GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1GeneralString)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -77,24 +71,20 @@ public abstract partial class Asn1GeneralString : DerStringBase, IAsn1String {
 		this.contents = clone ? Arrays.Clone(contents) : contents;
 	}
 
-	/*
-	 * Return a Java String representation of our contained String.
-	 *
-	 * @return a Java String representing our contents.
-	 */
-	public override string GetString() {
-		return global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
+	/// <summary>Return a Java String representation of our contained String.</summary>
+	/// <value>a Java String representing our contents.</value>
+	public override string String {
+		get {
+			return global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
+		}
 	}
 
 	public override string ToString() {
-		return GetString();
+		return String;
 	}
 
-	/*
-	 * Return a byte array representation of our contained String.
-	 *
-	 * @return a byte array representing our contents.
-	 */
+	/// <summary>Return a byte array representation of our contained String.</summary>
+	/// <returns>a byte array representing our contents.</returns>
 	public byte[] GetOctets() {
 		return Arrays.Clone(contents);
 	}
@@ -108,7 +98,7 @@ public abstract partial class Asn1GeneralString : DerStringBase, IAsn1String {
 	}
 
 	internal sealed override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.GENERAL_STRING, contents);
+		@out.WriteEncodingDL(withTag, IBerTags.GeneralString, contents);
 	}
 
 	public sealed override bool Asn1Equals(Asn1Object other) {

@@ -11,14 +11,14 @@ using CertificateList = Org.BouncyCastle.Asn1.X509.CertificateList;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * <pre>
- * RevocationValues ::= SEQUENCE {
- *    crlVals [0] SEQUENCE OF CertificateList OPTIONAL,
- *    ocspVals [1] SEQUENCE OF BasicOCSPResponse OPTIONAL,
- *    otherRevVals [2] OtherRevVals OPTIONAL}
- * </pre>
- */
+/// <summary>
+/// <code>
+/// RevocationValues ::= SEQUENCE {
+///    crlVals [0] SEQUENCE OF CertificateList OPTIONAL,
+///    ocspVals [1] SEQUENCE OF BasicOCSPResponse OPTIONAL,
+///    otherRevVals [2] OtherRevVals OPTIONAL}
+/// </code>
+/// </summary>
 public partial class RevocationValues : Asn1Encodable {
 	private Asn1Sequence crlVals;
 
@@ -40,7 +40,7 @@ public partial class RevocationValues : Asn1Encodable {
 		if (seq.Count > 3) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		int lastTagNo = -1;
 		while (e.HasMoreElements()) {
 			Asn1TaggedObject o = Asn1TaggedObject.GetContextInstance(e.NextElement());
@@ -50,23 +50,23 @@ public partial class RevocationValues : Asn1Encodable {
 			lastTagNo = o.TagNo;
 			switch (o.TagNo) {
 			case 0:
-				Asn1Sequence crlValsSeq = (Asn1Sequence)o.GetExplicitBaseObject();
-				Enumeration<object> crlValsEnum = crlValsSeq.GetObjects();
+				Asn1Sequence crlValsSeq = (Asn1Sequence)o.ExplicitBaseObject;
+				Enumeration<object> crlValsEnum = crlValsSeq.Objects;
 				while (crlValsEnum.HasMoreElements()) {
 					CertificateList.GetInstance(crlValsEnum.NextElement());
 				}
 				this.crlVals = crlValsSeq;
 				break;
 			case 1:
-				Asn1Sequence ocspValsSeq = (Asn1Sequence)o.GetExplicitBaseObject();
-				Enumeration<object> ocspValsEnum = ocspValsSeq.GetObjects();
+				Asn1Sequence ocspValsSeq = (Asn1Sequence)o.ExplicitBaseObject;
+				Enumeration<object> ocspValsEnum = ocspValsSeq.Objects;
 				while (ocspValsEnum.HasMoreElements()) {
 					BasicOcspResponse.GetInstance(ocspValsEnum.NextElement());
 				}
 				this.ocspVals = ocspValsSeq;
 				break;
 			case 2:
-				this.otherRevVals = global::Org.BouncyCastle.Asn1.Esf.OtherRevVals.GetInstance(o.GetExplicitBaseObject());
+				this.otherRevVals = global::Org.BouncyCastle.Asn1.Esf.OtherRevVals.GetInstance(o.ExplicitBaseObject);
 				break;
 			default:
 				throw new System.ArgumentException("invalid tag: " + o.TagNo);
@@ -84,26 +84,30 @@ public partial class RevocationValues : Asn1Encodable {
 		this.otherRevVals = otherRevVals;
 	}
 
-	public virtual CertificateList[] GetCrlVals() {
-		if (null == this.crlVals) {
-			return new CertificateList[0];
+	public virtual CertificateList[] CrlVals {
+		get {
+			if (null == this.crlVals) {
+				return new CertificateList[0];
+			}
+			CertificateList[] result = new CertificateList[this.crlVals.Count];
+			for (int idx = 0; idx < result.Length; idx++) {
+				result[idx] = CertificateList.GetInstance(this.crlVals.GetObjectAt(idx));
+			}
+			return result;
 		}
-		CertificateList[] result = new CertificateList[this.crlVals.Count];
-		for (int idx = 0; idx < result.Length; idx++) {
-			result[idx] = CertificateList.GetInstance(this.crlVals.GetObjectAt(idx));
-		}
-		return result;
 	}
 
-	public virtual BasicOcspResponse[] GetOcspVals() {
-		if (null == this.ocspVals) {
-			return new BasicOcspResponse[0];
+	public virtual BasicOcspResponse[] OcspVals {
+		get {
+			if (null == this.ocspVals) {
+				return new BasicOcspResponse[0];
+			}
+			BasicOcspResponse[] result = new BasicOcspResponse[this.ocspVals.Count];
+			for (int idx = 0; idx < result.Length; idx++) {
+				result[idx] = BasicOcspResponse.GetInstance(this.ocspVals.GetObjectAt(idx));
+			}
+			return result;
 		}
-		BasicOcspResponse[] result = new BasicOcspResponse[this.ocspVals.Count];
-		for (int idx = 0; idx < result.Length; idx++) {
-			result[idx] = BasicOcspResponse.GetInstance(this.ocspVals.GetObjectAt(idx));
-		}
-		return result;
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.Esf.OtherRevVals OtherRevVals {

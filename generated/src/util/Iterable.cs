@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Utilities;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Utility class to allow use of Iterable feature in JDK 1.5+
- */
+/// <summary>Utility class to allow use of Iterable feature in JDK 1.5+</summary>
 public partial interface IIterable<T> : Iterable<T> {
 }
 

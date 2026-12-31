@@ -3,11 +3,8 @@ namespace Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Sharpen;
 
 public partial interface IEncapsulatedSecretGenerator {
-	/*
-	 * Generate secret/encapsulation based on the recipient public key.
-	 *
-	 * @return An SecretWithEncapsulation derived from the recipient public key.
-	 */
+	/// <summary>Generate secret/encapsulation based on the recipient public key.</summary>
+	/// <returns>An SecretWithEncapsulation derived from the recipient public key.</returns>
 	ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey);
 }
 

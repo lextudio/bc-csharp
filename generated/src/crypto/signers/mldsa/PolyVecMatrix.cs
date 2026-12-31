@@ -5,11 +5,8 @@ using Org.BouncyCastle.Sharpen;
 internal partial class PolyVecMatrix {
 	private readonly PolyVec[] m_matrix;
 
-	/*
-	 * Matrix of K rows, each row a PolyVec of length L.
-	 *
-	 * @param engine source engine for the matrix to be used by.
-	 */
+	/// <summary>Matrix of K rows, each row a PolyVec of length L.</summary>
+	/// <param name="engine">source engine for the matrix to be used by.</param>
 	internal PolyVecMatrix(MLDsaEngine engine) {
 		int K = engine.GetDilithiumK();
 		int L = engine.GetDilithiumL();

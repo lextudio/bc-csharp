@@ -2,22 +2,14 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Interface for the parsing of a generic tagged ASN.1 object.
- */
-public partial interface Asn1TaggedObjectParser : IAsn1Convertible, IInMemoryRepresentable {
-	/*
-	 * Return the tag class associated with this object.
-	 *
-	 * @return the tag class.
-	 */
+/// <summary>Interface for the parsing of a generic tagged ASN.1 object.</summary>
+public partial interface IAsn1TaggedObjectParser : IAsn1Convertible, IInMemoryRepresentable {
+	/// <summary>Return the tag class associated with this object.</summary>
+	/// <returns>the tag class.</returns>
 	int TagClass { get; }
 
-	/*
-	 * Return the tag number associated with this object.
-	 *
-	 * @return the tag number.
-	 */
+	/// <summary>Return the tag number associated with this object.</summary>
+	/// <returns>the tag number.</returns>
 	int TagNo { get; }
 
 	bool HasContextTag() {
@@ -34,15 +26,15 @@ public partial interface Asn1TaggedObjectParser : IAsn1Convertible, IInMemoryRep
 
 	IAsn1Convertible ParseBaseUniversal(bool declaredExplicit, int baseTagNo);
 
-	/*
-	 * Needed for open types, until we have better type-guided parsing support. Use sparingly for other
-	 * purposes, and prefer {@link #parseExplicitBaseTagged()} or {@link #parseBaseUniversal(boolean, int)}
-	 * where possible. Before using, check for matching tag {@link #getTagClass() class} and
-	 * {@link #getTagNo() number}.
-	 */
+	/// <summary>
+	/// Needed for open types, until we have better type-guided parsing support. Use sparingly for other
+	/// purposes, and prefer <see cref="Asn1TaggedObjectParser.ParseExplicitBaseTagged"/> or <see cref="Asn1TaggedObjectParser.ParseBaseUniversal"/>
+	/// where possible. Before using, check for matching tag <see cref="Asn1TaggedObjectParser.TagClass">class</see> and
+	/// <see cref="Asn1TaggedObjectParser.TagNo">number</see>.
+	/// </summary>
 	IAsn1Convertible ParseExplicitBaseObject();
 
-	Asn1TaggedObjectParser ParseExplicitBaseTagged();
+	IAsn1TaggedObjectParser ParseExplicitBaseTagged();
 
-	Asn1TaggedObjectParser ParseImplicitBaseTagged(int baseTagClass, int baseTagNo);
+	IAsn1TaggedObjectParser ParseImplicitBaseTagged(int baseTagClass, int baseTagNo);
 }

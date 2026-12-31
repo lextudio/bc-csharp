@@ -3,41 +3,27 @@ namespace Org.BouncyCastle.Crypto.Modes;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Some methods for GOST 3412 cipher algorithm
- */
+/// <summary>Some methods for GOST 3412 cipher algorithm</summary>
 internal partial class Gost3413CipherUtil {
-	/*
-	 * copy first <b>size</b> elements from <b>from</b>
-	 *
-	 * @param from source array
-	 * @param size size of new array
-	 * @return
-	 */
+	/// <summary>copy first size elements from from</summary>
+	/// <param name="from">source array</param>
+	/// <param name="size">size of new array</param>
 	public static byte[] MSB(byte[] from, int size) {
 		return Arrays.CopyOf(from, size);
 	}
 
-	/*
-	 * copy last <b>size</b> elements from <b>from</b>
-	 *
-	 * @param from source array
-	 * @param size size of new array
-	 * @return
-	 */
+	/// <summary>copy last size elements from from</summary>
+	/// <param name="from">source array</param>
+	/// <param name="size">size of new array</param>
 	public static byte[] LSB(byte[] from, int size) {
 		byte[] result = new byte[size];
 		JavaSystem.Arraycopy(from, from.Length - size, result, 0, size);
 		return result;
 	}
 
-	/*
-	 * componentwise addition modulo 2 (XOR)
-	 *
-	 * @param in    clear text
-	 * @param gamma gamma parameter
-	 * @return
-	 */
+	/// <summary>componentwise addition modulo 2 (XOR)</summary>
+	/// <param name="in">clear text</param>
+	/// <param name="gamma">gamma parameter</param>
 	public static byte[] Sum(byte[] @in, byte[] gamma) {
 		byte[] @out = new byte[@in.Length];
 		for (int i = 0; i < @in.Length; i++) {
@@ -46,14 +32,10 @@ internal partial class Gost3413CipherUtil {
 		return @out;
 	}
 
-	/*
-	 * copy from <b>input</b> array <b>size</b> bytes with <b>offset</b>
-	 *
-	 * @param input  input byte array
-	 * @param size   count bytes to copy
-	 * @param offset <b>inputs</b> offset
-	 * @return
-	 */
+	/// <summary>copy from input array size bytes with offset</summary>
+	/// <param name="input">input byte array</param>
+	/// <param name="size">count bytes to copy</param>
+	/// <param name="offset">inputs offset</param>
 	public static byte[] CopyFromInput(byte[] input, int size, int offset) {
 		if (input.Length < (size + offset)) {
 			size = input.Length - offset;

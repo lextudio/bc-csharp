@@ -3,19 +3,19 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * Between ideals of the maximal order O0 and isogenies from E0: port of {@code src/id2iso/ref/lvlx/id2iso.c} and
- * {@code dim2id2iso.c}.
- * <p>
- * An ideal I of O0 becomes its isogeny (the codomain and the images of the basis of E0[2^f]) through qlapoty and one
- * chain of (2, 2)-isogenies: qlapoty finds beta1 in I and an endomorphism theta with d1 + d2 = 2^(f - 2), d1 =
- * norm(beta1) / norm(I), and the kernel ([theta / d1] B0, B0) on E0 x E0, B0 the basis of E0[2^f], defines a chain of
- * length f - 2 whose second codomain curve is the codomain of I; the images of [beta1 / d1] B0 on it are the images
- * of B0. The other functions move between bases and matrices: the action of an endomorphism of E0 on B0, a kernel
- * given by its coordinates on B0 to its ideal of norm 2^f, and change-of-basis matrices from Tate-pairing discrete
- * logarithms.
- * </p>
- */
+/// <summary>
+/// Between ideals of the maximal order O0 and isogenies from E0: port of <c>src/id2iso/ref/lvlx/id2iso.c</c> and
+/// <c>dim2id2iso.c</c>.
+/// </summary>
+/// <remarks>
+/// An ideal I of O0 becomes its isogeny (the codomain and the images of the basis of E0[2^f]) through qlapoty and one
+/// chain of (2, 2)-isogenies: qlapoty finds beta1 in I and an endomorphism theta with d1 + d2 = 2^(f - 2), d1 =
+/// norm(beta1) / norm(I), and the kernel ([theta / d1] B0, B0) on E0 x E0, B0 the basis of E0[2^f], defines a chain of
+/// length f - 2 whose second codomain curve is the codomain of I; the images of [beta1 / d1] B0 on it are the images
+/// of B0. The other functions move between bases and matrices: the action of an endomorphism of E0 on B0, a kernel
+/// given by its coordinates on B0 to its ideal of norm 2^f, and change-of-basis matrices from Tate-pairing discrete
+/// logarithms.
+/// </remarks>
 internal sealed partial class Id2Iso {
 	private readonly Fp2Field gf;
 
@@ -37,22 +37,24 @@ internal sealed partial class Id2Iso {
 
 	private readonly SQIsignEngine engine;
 
-	/* {@code TORSION_EVEN_POWER}. */
+	/// <summary><c>TORSION_EVEN_POWER</c>.</summary>
 	private readonly int f;
 
-	/* {@code CHALLENGE_POWER}. */
+	/// <summary><c>CHALLENGE_POWER</c>.</summary>
 	private readonly int lambda;
 
-	/* {@code QUAT_qlapoty_used_power_of_two}. */
+	/// <summary><c>QUAT_qlapoty_used_power_of_two</c>.</summary>
 	private readonly int usedTorsion;
 
-	/* {@code NWORDS_ORDER} words of 64 bits: the width of the discrete logarithms. */
+	/// <summary><c>NWORDS_ORDER</c> words of 64 bits: the width of the discrete logarithms.</summary>
 	private readonly int orderBits;
 
-	/* {@code TWO_TO_CHALLENGE_BITS}. */
+	/// <summary><c>TWO_TO_CHALLENGE_BITS</c>.</summary>
 	private readonly Ibz twoToChallengeBits;
 
-	/* {@code ACTION_I}, {@code ACTION_J}, {@code ACTION_GEN2}, {@code ACTION_GEN3}, {@code ACTION_GEN4}: read only. */
+	/// <summary>
+	/// <c>ACTION_I</c>, <c>ACTION_J</c>, <c>ACTION_GEN2</c>, <c>ACTION_GEN3</c>, <c>ACTION_GEN4</c>: read only.
+	/// </summary>
 	private readonly Ibz[][] actionI;
 
 	private readonly Ibz[][] actionJ;
@@ -86,7 +88,7 @@ internal sealed partial class Id2Iso {
 		this.actionGen4 = Action(engine, SQIsignEngine.ACTION_GEN4);
 	}
 
-	/* An action matrix as C stores it: every entry with bound bitsize + 1. */
+	/// <summary>An action matrix as C stores it: every entry with bound bitsize + 1.</summary>
 	private static Ibz[][] Action(SQIsignEngine engine, int which) {
 		Ibz[][] m = Arrays.New<Ibz>(2, 2);
 		for (int i = 0; i < 2; i++) {
@@ -97,14 +99,16 @@ internal sealed partial class Id2Iso {
 		return m;
 	}
 
-	/* {@code CURVE_E0}: y^2 = x^3 + x, (A : C) = (0 : 1), with A24 = (1/2 : 1) computed as in the C table. */
+	/// <summary>
+	/// <c>CURVE_E0</c>: y^2 = x^3 + x, (A : C) = (0 : 1), with A24 = (1/2 : 1) computed as in the C table.
+	/// </summary>
 	internal EcCurve CurveE0() {
 		EcCurve E0 = new EcCurve(gf);
 		ec.CurveNormalizeA24(E0);
 		return E0;
 	}
 
-	/* {@code BASIS_EVEN}: the basis (P, Q, P - Q) of E0[2^f], each point (x : 1). */
+	/// <summary><c>BASIS_EVEN</c>: the basis (P, Q, P - Q) of E0[2^f], each point (x : 1).</summary>
 	internal EcBasis BasisEven() {
 		EcBasis B = new EcBasis(gf);
 		gf.Fp2Copy(B.P.x, engine.BasisE0Px());
@@ -117,12 +121,12 @@ internal sealed partial class Id2Iso {
 	}
 
 	// ---- id2iso.c ----------------------------------------------------------------------------------------------
-	/*
-	 * {@code id2iso_matrix_application_even_basis}: bas = (P, Q) of E[2^f] replaced by ([a]P + [b]Q, [c]P + [d]Q)
-	 * for mat = [[a, c], [b, d]], and P - Q by its image too when lastPoint is set (otherwise left as it was). The
-	 * entries of mat are reduced modulo 2^f in place, as in C. A scalar multiplication the formulas cannot do leaves
-	 * its point unchanged.
-	 */
+	/// <summary>
+	/// <c>id2iso_matrix_application_even_basis</c>: bas = (P, Q) of E[2^f] replaced by ([a]P + [b]Q, [c]P + [d]Q)
+	/// for mat = [[a, c], [b, d]], and P - Q by its image too when lastPoint is set (otherwise left as it was). The
+	/// entries of mat are reduced modulo 2^f in place, as in C. A scalar multiplication the formulas cannot do leaves
+	/// its point unchanged.
+	/// </summary>
 	internal void MatrixApplicationEvenBasis(EcBasis bas, EcCurve E, Ibz[][] mat, int f, bool lastPoint) {
 		Ibz tmp = new Ibz();
 		Ibz powTwo = new Ibz();
@@ -150,12 +154,12 @@ internal sealed partial class Id2Iso {
 		}
 	}
 
-	/*
-	 * {@code id2iso_endomorphism_application_even_basis}: bas, a basis of E0[2^f] such as {@link #basisEven}, replaced
-	 * by its image under theta, an element of O0 whose content is odd: theta = content * (c0 + c1 gen2 + c2 gen3 +
-	 * c3 gen4) on the basis (1, i, (i + j)/2, (1 + ij)/2) of O0 acts on B0 by the matrix content * (c0 + c1 ACTION_GEN2
-	 * + c2 ACTION_GEN3 + c3 ACTION_GEN4) modulo 2^f. E only serves the scalar multiplications.
-	 */
+	/// <summary>
+	/// <c>id2iso_endomorphism_application_even_basis</c>: bas, a basis of E0[2^f] such as <c>basisEven</c>, replaced
+	/// by its image under theta, an element of O0 whose content is odd: theta = content * (c0 + c1 gen2 + c2 gen3 +
+	/// c3 gen4) on the basis (1, i, (i + j)/2, (1 + ij)/2) of O0 acts on B0 by the matrix content * (c0 + c1 ACTION_GEN2
+	/// + c2 ACTION_GEN3 + c3 ACTION_GEN4) modulo 2^f. E only serves the scalar multiplications.
+	/// </summary>
 	internal void EndomorphismApplicationEvenBasis(EcBasis bas, EcCurve E, QuatAlgElem theta, int f, bool lastPoint) {
 		Ibz tmp = new Ibz();
 		Ibz twoE = new Ibz();
@@ -194,14 +198,14 @@ internal sealed partial class Id2Iso {
 		MatrixApplicationEvenBasis(bas, E, mat, f, lastPoint);
 	}
 
-	/*
-	 * {@code id2iso_kernel_dlogs_to_ideal_even}: the O0-ideal of norm 2^f of the isogeny from E0 of kernel
-	 * &lt;[v0]P + [v1]Q&gt; for the basis (P, Q) of E0[2^f] and vec2 = (v0, v1), as the inert ideal times split.
-	 * The endomorphisms 1 and j + (1 + k)/2 take the kernel point to a basis of the torsion subgroup; decomposing the
-	 * image under i on it, a P + b (j + (1 + k)/2) P = i P, gives a - i + b (j + (1 + k)/2), which kills the kernel.
-	 * When that generator is divisible by 1 + i, it is multiplied by 1 + i and divided by its content, the norm
-	 * becomes 2^(f - 1) and split = 1 - i (C's comment says i - 1); otherwise split = 1.
-	 */
+	/// <summary>
+	/// <c>id2iso_kernel_dlogs_to_ideal_even</c>: the O0-ideal of norm 2^f of the isogeny from E0 of kernel
+	/// &lt;[v0]P + [v1]Q&gt; for the basis (P, Q) of E0[2^f] and vec2 = (v0, v1), as the inert ideal times split.
+	/// The endomorphisms 1 and j + (1 + k)/2 take the kernel point to a basis of the torsion subgroup; decomposing the
+	/// image under i on it, a P + b (j + (1 + k)/2) P = i P, gives a - i + b (j + (1 + k)/2), which kills the kernel.
+	/// When that generator is divisible by 1 + i, it is multiplied by 1 + i and divided by its content, the norm
+	/// becomes 2^(f - 1) and split = 1 - i (C's comment says i - 1); otherwise split = 1.
+	/// </summary>
 	internal void KernelDlogsToIdealEven(QuatIdeal ideal, QuatAlgElem split, Ibz[] vec2, int f) {
 		// algorithm: apply endomorphisms 1 and j+(1+k)/2 to the kernel point,
 		// the result should form a basis of the respective torsion subgroup.
@@ -269,12 +273,12 @@ internal sealed partial class Id2Iso {
 		ideals.CreateO0PowTwo(ideal, gen, twoPow);
 	}
 
-	/*
-	 * {@code id2iso_internal_change_of_basis_matrix_tate_impl}: from the discrete logarithms of one basis on the other,
-	 * B2 (or B1 when inverting) being a basis of E[2^f] with f = {@code TORSION_EVEN_POWER}: without invert, mat =
-	 * [[x1, x3], [x2, x4]] with [2^(TORSION_EVEN_POWER - f)] B1.P = [x1] B2.P + [x2] B2.Q and B1.Q likewise; with
-	 * invert, the logarithms of B2 on B1, inverted modulo 2^f.
-	 */
+	/// <summary>
+	/// <c>id2iso_internal_change_of_basis_matrix_tate_impl</c>: from the discrete logarithms of one basis on the other,
+	/// B2 (or B1 when inverting) being a basis of E[2^f] with f = <c>TORSION_EVEN_POWER</c>: without invert, mat =
+	/// [[x1, x3], [x2, x4]] with [2^(TORSION_EVEN_POWER - f)] B1.P = [x1] B2.P + [x2] B2.Q and B1.Q likewise; with
+	/// invert, the logarithms of B2 on B1, inverted modulo 2^f.
+	/// </summary>
 	private void ChangeOfBasisMatrixTateImpl(Ibz[][] mat, EcBasis B1, EcBasis B2, EcCurve E, int f, bool invert) {
 		BigInteger[] x;
 		if (invert) {
@@ -292,29 +296,29 @@ internal sealed partial class Id2Iso {
 		}
 	}
 
-	/*
-	 * {@code id2iso_change_of_basis_matrix_tate}: mat with (mat v) . B2 = v . B1 (up to the factor
-	 * 2^(TORSION_EVEN_POWER - f)), for B2 a basis of E[2^TORSION_EVEN_POWER] and B1 one of E[2^f]. Normalises E.
-	 */
+	/// <summary>
+	/// <c>id2iso_change_of_basis_matrix_tate</c>: mat with (mat v) . B2 = v . B1 (up to the factor
+	/// 2^(TORSION_EVEN_POWER - f)), for B2 a basis of E[2^TORSION_EVEN_POWER] and B1 one of E[2^f]. Normalises E.
+	/// </summary>
 	internal void ChangeOfBasisMatrixTate(Ibz[][] mat, EcBasis B1, EcBasis B2, EcCurve E, int f) {
 		ChangeOfBasisMatrixTateImpl(mat, B1, B2, E, f, false);
 	}
 
-	/*
-	 * {@code id2iso_change_of_basis_matrix_tate_invert}: mat with (mat v) . B1 = [2^(TORSION_EVEN_POWER - f)] v . B2,
-	 * for B1 a basis of E[2^TORSION_EVEN_POWER] and B2 one of E[2^f]. Normalises E.
-	 */
+	/// <summary>
+	/// <c>id2iso_change_of_basis_matrix_tate_invert</c>: mat with (mat v) . B1 = [2^(TORSION_EVEN_POWER - f)] v . B2,
+	/// for B1 a basis of E[2^TORSION_EVEN_POWER] and B2 one of E[2^f]. Normalises E.
+	/// </summary>
 	internal void ChangeOfBasisMatrixTateInvert(Ibz[][] mat, EcBasis B1, EcBasis B2, EcCurve E, int f) {
 		ChangeOfBasisMatrixTateImpl(mat, B1, B2, E, f, true);
 	}
 
 	// ---- dim2id2iso.c ------------------------------------------------------------------------------------------
-	/*
-	 * {@code dim2id2iso_ideal_to_isogeny_qlapoty}: the codomain of the isogeny of ideal and the images of
-	 * {@link #basisEven} on it, through qlapoty (beta1 and d1 are its outputs) and the chain of length
-	 * {@code QUAT_qlapoty_used_power_of_two} from E0 x E0. Returns false when the chain fails. C aborts the process
-	 * when qlapoty fails (it does only for ideals with a very short equivalent); this throws instead.
-	 */
+	/// <summary>
+	/// <c>dim2id2iso_ideal_to_isogeny_qlapoty</c>: the codomain of the isogeny of ideal and the images of
+	/// <c>basisEven</c> on it, through qlapoty (beta1 and d1 are its outputs) and the chain of length
+	/// <c>QUAT_qlapoty_used_power_of_two</c> from E0 x E0. Returns false when the chain fails. C aborts the process
+	/// when qlapoty fails (it does only for ideals with a very short equivalent); this throws instead.
+	/// </summary>
 	internal bool IdealToIsogenyQlapoty(QuatAlgElem beta1, Ibz d1, EcCurve codomain, EcBasis basis, QuatIdeal ideal, SQIsignPrng.Domain def) {
 		QuatAlgElem theta = new QuatAlgElem();
 		QuatAlgElem applyToBasis = new QuatAlgElem();
@@ -361,9 +365,9 @@ internal sealed partial class Id2Iso {
 		return true;
 	}
 
-	/*
-	 * {@code dim2id2iso_arbitrary_isogeny_evaluation}: {@link #idealToIsogenyQlapoty} without its quaternion outputs.
-	 */
+	/// <summary>
+	/// <c>dim2id2iso_arbitrary_isogeny_evaluation</c>: <c>idealToIsogenyQlapoty</c> without its quaternion outputs.
+	/// </summary>
 	internal bool ArbitraryIsogenyEvaluation(EcBasis basis, EcCurve codomain, QuatIdeal ideal, SQIsignPrng.Domain def) {
 		return IdealToIsogenyQlapoty(new QuatAlgElem(), new Ibz(), codomain, basis, ideal, def);
 	}

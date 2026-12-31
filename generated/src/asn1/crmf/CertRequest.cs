@@ -63,15 +63,15 @@ public partial class CertRequest : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * CertRequest ::= SEQUENCE {
-	 *                      certReqId     INTEGER,          -- ID for matching request and reply
-	 *                      certTemplate  CertTemplate,  -- Selected fields of cert to be issued
-	 *                      controls      Controls OPTIONAL }   -- Attributes affecting issuance
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// CertRequest ::= SEQUENCE {
+	///                      certReqId     INTEGER,          -- ID for matching request and reply
+	///                      certTemplate  CertTemplate,  -- Selected fields of cert to be issued
+	///                      controls      Controls OPTIONAL }   -- Attributes affecting issuance
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(certReqId);

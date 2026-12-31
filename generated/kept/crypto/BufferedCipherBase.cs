@@ -21,7 +21,7 @@ namespace Org.BouncyCastle.Crypto
         public abstract void Init(bool forEncryption, ICipherParameters parameters);
 
         /// <inheritdoc/>
-        public abstract int GetBlockSize();
+        public abstract int BlockSize { get; }
 
         /// <inheritdoc/>
         public abstract int GetOutputSize(int inputLen);

@@ -31,16 +31,13 @@ public partial class HssKeyGenerationParameters : KeyGenerationParameters {
 
 	private readonly LmsParameters[] lmsParameters;
 
-	/*
-	 * Base constructor - parameters and a source of randomness.
-	 *
-	 * @param lmsParameters array of LMS parameters, one per level in the hierarchy (up to 8 levels).
-	 * @param random   the random byte source.
-	 */
+	/// <summary>Base constructor - parameters and a source of randomness.</summary>
+	/// <param name="lmsParameters">array of LMS parameters, one per level in the hierarchy (up to 8 levels).</param>
+	/// <param name="random">the random byte source.</param>
 	public HssKeyGenerationParameters(LmsParameters[] lmsParameters, SecureRandom random) : this(random, ValidateParameters(lmsParameters)) {
 	}
 
-	private HssKeyGenerationParameters(SecureRandom random, LmsParameters[] lmsParameters) : base(random, LmsParameters.CalculateStrength(lmsParameters[0])) {
+	private HssKeyGenerationParameters(SecureRandom random, LmsParameters[] lmsParameters) : base(random, global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters.CalculateStrength(lmsParameters[0])) {
 		this.lmsParameters = lmsParameters;
 	}
 
@@ -50,16 +47,17 @@ public partial class HssKeyGenerationParameters : KeyGenerationParameters {
 		}
 	}
 
-	/*
-	 * The parameters of one level of the hierarchy, 0 being the root; {@link #getDepth()} gives the range.
-	 *
-	 * @throws ArrayIndexOutOfBoundsException if index is outside 0 .. getDepth() - 1.
-	 */
+	/// <summary>
+	/// The parameters of one level of the hierarchy, 0 being the root; <see cref="HssKeyGenerationParameters.Depth"/> gives the range.
+	/// </summary>
+	/// <remarks>Throws <c>ArrayIndexOutOfBoundsException</c> if index is outside 0 .. getDepth() - 1.</remarks>
 	public virtual LmsParameters GetLmsParameters(int index) {
 		return lmsParameters[index];
 	}
 
-	public virtual LmsParameters[] GetLmsParameters() {
-		return (LmsParameters[])((LmsParameters[])lmsParameters.Clone());
+	public virtual LmsParameters[] LmsParameters {
+		get {
+			return (LmsParameters[])((LmsParameters[])lmsParameters.Clone());
+		}
 	}
 }

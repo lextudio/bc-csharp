@@ -22,7 +22,7 @@ public partial class MLDsaKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	public virtual void Init(KeyGenerationParameters param) {
 		this.parameters = ((MLDsaKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ML-DSAKeyGen", parameters.GetClassicalSecurityStrength(), parameters, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ML-DSAKeyGen", parameters.ClassicalSecurityStrength, parameters, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {

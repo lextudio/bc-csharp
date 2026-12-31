@@ -3,9 +3,9 @@ namespace Org.BouncyCastle.Pqc.Crypto.Cmce;
 using Org.BouncyCastle.Sharpen;
 using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecretExtractor;
 
-/*
- * @deprecated the standardised Classic McEliece KEM (ISO/IEC 18033-2:2006/Amd 2:2026) is now provided under org.bouncycastle.crypto and org.bouncycastle.jcajce (see org.bouncycastle.crypto.params.CMCEParameters and org.bouncycastle.jcajce.spec.CMCEParameterSpec). This is the legacy NIST round 3 (non-pc, incl. mceliece348864) implementation, retained for backwards compatibility.
- */
+/// <remarks>
+/// Deprecated. the standardised Classic McEliece KEM (ISO/IEC 18033-2:2006/Amd 2:2026) is now provided under org.bouncycastle.crypto and org.bouncycastle.jcajce (see org.bouncycastle.crypto.params.CMCEParameters and org.bouncycastle.jcajce.spec.CMCEParameterSpec). This is the legacy NIST round 3 (non-pc, incl. mceliece348864) implementation, retained for backwards compatibility.
+/// </remarks>
 public partial class CmceKemExtractor : IEncapsulatedSecretExtractor {
 	private CmceEngine engine;
 
@@ -19,8 +19,8 @@ public partial class CmceKemExtractor : IEncapsulatedSecretExtractor {
 	private void InitCipher(CmceParameters param) {
 		engine = param.GetEngine();
 		CmcePrivateKeyParameters privateParams = (CmcePrivateKeyParameters)key;
-		if (privateParams.GetPrivateKey().Length < engine.GetPrivateKeySize()) {
-			key = new CmcePrivateKeyParameters(privateParams.Parameters, engine.Decompress_private_key(privateParams.GetPrivateKey()));
+		if (privateParams.PrivateKey.Length < engine.GetPrivateKeySize()) {
+			key = new CmcePrivateKeyParameters(privateParams.Parameters, engine.Decompress_private_key(privateParams.PrivateKey));
 		}
 	}
 
@@ -33,7 +33,7 @@ public partial class CmceKemExtractor : IEncapsulatedSecretExtractor {
 			throw new System.ArgumentException("encapsulation wrong length");
 		}
 		byte[] session_key = new byte[sessionKeySizeInBits / 8];
-		engine.Kem_dec(session_key, encapsulation, ((CmcePrivateKeyParameters)key).GetPrivateKey());
+		engine.Kem_dec(session_key, encapsulation, ((CmcePrivateKeyParameters)key).PrivateKey);
 		return session_key;
 	}
 

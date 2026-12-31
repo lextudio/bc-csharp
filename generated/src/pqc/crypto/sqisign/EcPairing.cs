@@ -6,24 +6,26 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Discrete logarithms in the 2^e-torsion by Tate pairings computed with cubical (biextension) arithmetic: port of
- * {@code src/ec/ref/lvlx/biextension.c}.
- * <p>
- * Only {@code pairing_dlog_2_tate} is ported: it is the one function of the file the protocol calls (to compute the
- * change-of-basis matrices of key generation and signing). {@code pairing_reduced_tate} has no caller outside the C
- * tests. The differences P - R, P - S, R - Q and S - Q that the pairings need are computed x-only, before the
- * normalisation that batches all twelve inversions into one.
- * </p>
- * <p>
- * As C notes, the cubical addition is off by a factor 4 from the true cubical arithmetic, which the final
- * exponentiation of a Tate pairing over GF(p^2) removes.
- * </p>
- * <p>
- * Key generation computes the private key's change-of-basis matrix here from the secret torsion basis, so the methods
- * zero the points, field elements and digits they allocate before they return.
- * </p>
- */
+/// <summary>
+/// Discrete logarithms in the 2^e-torsion by Tate pairings computed with cubical (biextension) arithmetic: port of
+/// <c>src/ec/ref/lvlx/biextension.c</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Only <c>pairing_dlog_2_tate</c> is ported: it is the one function of the file the protocol calls (to compute the
+/// change-of-basis matrices of key generation and signing). <c>pairing_reduced_tate</c> has no caller outside the C
+/// tests. The differences P - R, P - S, R - Q and S - Q that the pairings need are computed x-only, before the
+/// normalisation that batches all twelve inversions into one.
+/// </para>
+/// <para>
+/// As C notes, the cubical addition is off by a factor 4 from the true cubical arithmetic, which the final
+/// exponentiation of a Tate pairing over GF(p^2) removes.
+/// </para>
+/// <para>
+/// Key generation computes the private key's change-of-basis matrix here from the secret torsion basis, so the methods
+/// zero the points, field elements and digits they allocate before they return.
+/// </para>
+/// </remarks>
 internal sealed partial class EcPairing {
 	private readonly SQIsignEngine engine;
 
@@ -40,7 +42,7 @@ internal sealed partial class EcPairing {
 		this.pCofactorFor2f = BigInteger.ValueOf(engine.pCofactorFor2f);
 	}
 
-	/* pairing_dlog_params_t, for two bases (P, Q) of E[2^f] and (R, S) of E[2^e]. */
+	/// <summary>pairing_dlog_params_t, for two bases (P, Q) of E[2^f] and (R, S) of E[2^e].</summary>
 	internal sealed partial class DlogParams {
 		internal int e;
 
@@ -72,7 +74,7 @@ internal sealed partial class EcPairing {
 			this.A24 = new EcPoint(gf);
 		}
 
-		/* Zeroes the bases, the difference points, the inverses and A24. */
+		/// <summary>Zeroes the bases, the difference points, the inverses and A24.</summary>
 		internal void Clear() {
 			PQ.Clear();
 			RS.Clear();
@@ -86,7 +88,7 @@ internal sealed partial class EcPairing {
 		}
 	}
 
-	/* cubicalADD: like xADD with the difference given as (1 : ixPQ). */
+	/// <summary>cubicalADD: like xADD with the difference given as (1 : ixPQ).</summary>
 	private void CubicalADD(EcPoint R, EcPoint P, EcPoint Q, Fp2 ixPQ) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -109,7 +111,9 @@ internal sealed partial class EcPairing {
 		t3.Clear();
 	}
 
-	/* cubicalDBLADD: given cubical representatives of P, Q and x(P - Q) = (1 : ixPQ), PpQ = P + Q and QQ = [2]Q. */
+	/// <summary>
+	/// cubicalDBLADD: given cubical representatives of P, Q and x(P - Q) = (1 : ixPQ), PpQ = P + Q and QQ = [2]Q.
+	/// </summary>
 	private void CubicalDBLADD(EcPoint PpQ, EcPoint QQ, EcPoint P, EcPoint Q, Fp2 ixPQ, EcPoint A24) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -139,16 +143,18 @@ internal sealed partial class EcPairing {
 		t3.Clear();
 	}
 
-	/* point_ratio: the monodromy ratio as the point (nQ.x * P.x : PnQ.x), (1 : 0) standing for the zero of E. */
+	/// <summary>
+	/// point_ratio: the monodromy ratio as the point (nQ.x * P.x : PnQ.x), (1 : 0) standing for the zero of E.
+	/// </summary>
 	private void PointRatio(EcPoint R, EcPoint PnQ, EcPoint nQ, EcPoint P) {
 		gf.Fp2Mul(R.x, nQ.x, P.x);
 		gf.Fp2Copy(R.z, PnQ.x);
 	}
 
-	/*
-	 * translate: the cubical translation of P by the 2-torsion point T: (X : Z) when T = (A : 0), (Z : X) when
-	 * T = (0 : B), (AX - BZ : BX - AZ) otherwise. P and T may be the same point.
-	 */
+	/// <summary>
+	/// translate: the cubical translation of P by the 2-torsion point T: (X : Z) when T = (A : 0), (Z : X) when
+	/// T = (0 : B), (AX - BZ : BX - AZ) otherwise. P and T may be the same point.
+	/// </summary>
 	private void Translate(EcPoint P, EcPoint T) {
 		Fp2 pxNew = new Fp2();
 		Fp2 pzNew = new Fp2();
@@ -178,18 +184,18 @@ internal sealed partial class EcPairing {
 		t1.Clear();
 	}
 
-	/* clear_cofac: r = a^((p + 1) / 2^f). */
+	/// <summary>clear_cofac: r = a^((p + 1) / 2^f).</summary>
 	private void ClearCofac(Fp2 r, Fp2 a) {
 		gf.Fp2PowVartime(r, a, pCofactorFor2f);
 	}
 
-	/*
-	 * fp2_dlog_2e_rec: the recursive discrete logarithm in a group of order 2^len, splitting len into a right half
-	 * len/2 (rounded down) solved first and a left half. C returns a = dlp1 + 2^right dlp2 with dlp1 &lt; 2^right, so
-	 * each digit of a has a place fixed by the recursion alone: the digit found at depth len == 1 is bit
-	 * {@code offset} of the result, and this sets it there in {@code a}, as C does without branching on its value.
-	 * Only the validity bit is branched on; it fails only on invalid input.
-	 */
+	/// <summary>
+	/// fp2_dlog_2e_rec: the recursive discrete logarithm in a group of order 2^len, splitting len into a right half
+	/// len/2 (rounded down) solved first and a left half. C returns a = dlp1 + 2^right dlp2 with dlp1 &lt; 2^right, so
+	/// each digit of a has a place fixed by the recursion alone: the digit found at depth len == 1 is bit
+	/// <c>offset</c> of the result, and this sets it there in <c>a</c>, as C does without branching on its value.
+	/// Only the validity bit is branched on; it fails only on invalid input.
+	/// </summary>
 	private bool Fp2Dlog2eRec(int[] a, int offset, int len, Fp2[] powsF, Fp2[] powsG, int stacklen) {
 		if (len == 0) {
 			return true;
@@ -225,11 +231,11 @@ internal sealed partial class EcPairing {
 		}
 	}
 
-	/*
-	 * fp2_dlog_2e: the scalar s with f = g^s, given f and 1/g in a group of order 2^e. When f is not a power of g it
-	 * returns 0 for e &gt; 1, and for e = 1 the digit the single step finds, as C does. The digits are converted to a
-	 * BigInteger at the end, as C's callers convert the digit array to an integer.
-	 */
+	/// <summary>
+	/// fp2_dlog_2e: the scalar s with f = g^s, given f and 1/g in a group of order 2^e. When f is not a power of g it
+	/// returns 0 for e &gt; 1, and for e = 1 the digit the single step finds, as C does. The digits are converted to a
+	/// BigInteger at the end, as C's callers convert the digit array to an integer.
+	/// </summary>
 	internal BigInteger Fp2Dlog2e(Fp2 f, Fp2 gInverse, int e) {
 		int log = 0;
 		for (int len = e; len > 1; len >>= 1) {
@@ -265,10 +271,10 @@ internal sealed partial class EcPairing {
 		return s;
 	}
 
-	/*
-	 * cubical_normalization_dlog: normalises x(P), x(Q), x(R), x(S), x(P - Q) and the four difference points to
-	 * Z = 1, stores PZ/PX and QZ/QX, and normalises the curve to (A/C : 1), all with one batched inversion.
-	 */
+	/// <summary>
+	/// cubical_normalization_dlog: normalises x(P), x(Q), x(R), x(S), x(P - Q) and the four difference points to
+	/// Z = 1, stores PZ/PX and QZ/QX, and normalises the curve to (A/C : 1), all with one batched inversion.
+	/// </summary>
 	private void CubicalNormalizationDlog(EcPairing.DlogParams d, EcCurve curve) {
 		EcBasis PQ = d.PQ;
 		EcBasis RS = d.RS;
@@ -312,9 +318,9 @@ internal sealed partial class EcPairing {
 		gf.Fp2SetOne(P.z);
 	}
 
-	/*
-	 * compute_kappa: the coefficients of k11 X^2 - k01 XZ + k00 Z^2, whose roots are x(P + Q) and x(P - Q).
-	 */
+	/// <summary>
+	/// compute_kappa: the coefficients of k11 X^2 - k01 XZ + k00 Z^2, whose roots are x(P + Q) and x(P - Q).
+	/// </summary>
 	private void ComputeKappa(Fp2 k00, Fp2 k01, Fp2 k11, EcPoint P, EcPoint Q, EcCurve E) {
 		Fp2 xP1xP2 = new Fp2();
 		Fp2 xP1zP2 = new Fp2();
@@ -346,10 +352,10 @@ internal sealed partial class EcPairing {
 		zP1zP2.Clear();
 	}
 
-	/*
-	 * shared_difference_point: x(P1 - P2) as the root shared by the quadratics of (P1, P2) and (P1 + Q, P2 + Q),
-	 * given x(P1 + Q) = P1Q and x(P2 + Q) = P2Q.
-	 */
+	/// <summary>
+	/// shared_difference_point: x(P1 - P2) as the root shared by the quadratics of (P1, P2) and (P1 + Q, P2 + Q),
+	/// given x(P1 + Q) = P1Q and x(P2 + Q) = P2Q.
+	/// </summary>
 	private void SharedDifferencePoint(EcPoint P1mP2, EcPoint P1, EcPoint P2, EcPoint P1Q, EcPoint P2Q, EcCurve curve) {
 		Fp2 k00 = new Fp2();
 		Fp2 k01 = new Fp2();
@@ -377,7 +383,9 @@ internal sealed partial class EcPairing {
 		t.Clear();
 	}
 
-	/* compute_shared_difference_points: x(P - R), x(P - S), x(R - Q), x(S - Q) for the bases (P, Q) and (R, S). */
+	/// <summary>
+	/// compute_shared_difference_points: x(P - R), x(P - S), x(R - Q), x(S - Q) for the bases (P, Q) and (R, S).
+	/// </summary>
 	private void ComputeSharedDifferencePoints(EcPairing.DlogParams d, EcCurve curve) {
 		Fp2 k00 = new Fp2();
 		Fp2 k01 = new Fp2();
@@ -407,10 +415,10 @@ internal sealed partial class EcPairing {
 		k11.Clear();
 	}
 
-	/*
-	 * tate_dlog_partial: the Tate pairings t(P, Q), t(R, P), t(R, Q), t(S, P), t(S, Q) by cubical ladders, reduced
-	 * together, and the four discrete logarithms against t(P, Q).
-	 */
+	/// <summary>
+	/// tate_dlog_partial: the Tate pairings t(P, Q), t(R, P), t(R, Q), t(S, P), t(S, Q) by cubical ladders, reduced
+	/// together, and the four discrete logarithms against t(P, Q).
+	/// </summary>
 	private BigInteger[] TateDlogPartial(EcPairing.DlogParams d) {
 		int eFull = engine.f;
 		int eDiff = eFull - d.e;
@@ -513,13 +521,13 @@ internal sealed partial class EcPairing {
 		return new BigInteger[] { r1, r2, s1, s2 };
 	}
 
-	/*
-	 * {@code pairing_dlog_2_tate}: for a basis PQ of E[2^f] (f = {@code TORSION_EVEN_POWER}) and a basis RS of
-	 * E[2^e], returns {r1, r2, s1, s2} with R = [r1]P + [r2]Q and S = [s1]P + [s2]Q (as points of order 2^e, the
-	 * coefficients mod 2^e). The curve must have C = 1, as at every call in C: the difference points come from
-	 * quadratics whose outer coefficients omit the factor C (compute_kappa). As in C this normalises the curve's A24
-	 * and then the curve itself to (A/C : 1).
-	 */
+	/// <summary>
+	/// <c>pairing_dlog_2_tate</c>: for a basis PQ of E[2^f] (f = <c>TORSION_EVEN_POWER</c>) and a basis RS of
+	/// E[2^e], returns {r1, r2, s1, s2} with R = [r1]P + [r2]Q and S = [s1]P + [s2]Q (as points of order 2^e, the
+	/// coefficients mod 2^e). The curve must have C = 1, as at every call in C: the difference points come from
+	/// quadratics whose outer coefficients omit the factor C (compute_kappa). As in C this normalises the curve's A24
+	/// and then the curve itself to (A/C : 1).
+	/// </summary>
 	internal BigInteger[] Dlog2Tate(EcBasis PQ, EcBasis RS, EcCurve curve, int e) {
 		// precomputing the correct curve data
 		ec.CurveNormalizeA24(curve);

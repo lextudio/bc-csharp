@@ -2,10 +2,10 @@ namespace Org.BouncyCastle.Gpg.Keybox;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Wraps an existing ByteArrayBuffer with support for unsigned int reads.
- * Method names in the nomenclature of the spec.
- */
+/// <summary>
+/// Wraps an existing ByteArrayBuffer with support for unsigned int reads.
+/// Method names in the nomenclature of the spec.
+/// </summary>
 internal partial class KeyBoxByteBuffer {
 	private readonly ByteBuffer buffer;
 

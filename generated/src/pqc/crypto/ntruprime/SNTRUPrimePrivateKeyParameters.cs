@@ -22,12 +22,16 @@ public partial class SNtruPrimePrivateKeyParameters : SNtruPrimeKeyParameters {
 		this.hash = Arrays.Clone(hash);
 	}
 
-	public virtual byte[] GetF() {
-		return Arrays.Clone(f);
+	public virtual byte[] F {
+		get {
+			return Arrays.Clone(f);
+		}
 	}
 
-	public virtual byte[] GetGinv() {
-		return Arrays.Clone(ginv);
+	public virtual byte[] Ginv {
+		get {
+			return Arrays.Clone(ginv);
+		}
 	}
 
 	public virtual byte[] GetPk() {

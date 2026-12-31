@@ -2,18 +2,18 @@ namespace Org.BouncyCastle.Asn1.Esf;
 
 using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 
-public partial interface CommitmentTypeIdentifier {
-	public static readonly DerObjectIdentifier ProofOfOrigin = PkcsObjectIdentifiers.IdCtiEtsProofOfOrigin;
+public partial interface ICommitmentTypeIdentifier {
+	public static readonly DerObjectIdentifier ProofOfOrigin = IPkcsObjectIdentifiers.IdCtiEtsProofOfOrigin;
 
-	public static readonly DerObjectIdentifier ProofOfReceipt = PkcsObjectIdentifiers.IdCtiEtsProofOfReceipt;
+	public static readonly DerObjectIdentifier ProofOfReceipt = IPkcsObjectIdentifiers.IdCtiEtsProofOfReceipt;
 
-	public static readonly DerObjectIdentifier ProofOfDelivery = PkcsObjectIdentifiers.IdCtiEtsProofOfDelivery;
+	public static readonly DerObjectIdentifier ProofOfDelivery = IPkcsObjectIdentifiers.IdCtiEtsProofOfDelivery;
 
-	public static readonly DerObjectIdentifier ProofOfSender = PkcsObjectIdentifiers.IdCtiEtsProofOfSender;
+	public static readonly DerObjectIdentifier ProofOfSender = IPkcsObjectIdentifiers.IdCtiEtsProofOfSender;
 
-	public static readonly DerObjectIdentifier ProofOfApproval = PkcsObjectIdentifiers.IdCtiEtsProofOfApproval;
+	public static readonly DerObjectIdentifier ProofOfApproval = IPkcsObjectIdentifiers.IdCtiEtsProofOfApproval;
 
-	public static readonly DerObjectIdentifier ProofOfCreation = PkcsObjectIdentifiers.IdCtiEtsProofOfCreation;
+	public static readonly DerObjectIdentifier ProofOfCreation = IPkcsObjectIdentifiers.IdCtiEtsProofOfCreation;
 }

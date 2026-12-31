@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Utility class that provides padding addition and removal for PGP session keys.
- */
+/// <summary>Utility class that provides padding addition and removal for PGP session keys.</summary>
 public partial class PgpPad {
 	private PgpPad() {
 	}

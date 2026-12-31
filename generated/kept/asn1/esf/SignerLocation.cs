@@ -114,7 +114,7 @@ namespace Org.BouncyCastle.Asn1.Esf
         public DirectoryString Locality => m_localityName;
 
         /// <summary>Return the postal.</summary>
-        public DirectoryString[] GetPostal() =>
+        public DirectoryString[] Postal =>
             m_postalAddress?.MapElements(DirectoryString.GetInstance);
 
         /// <summary>Gets the postal address.</summary>

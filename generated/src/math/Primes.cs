@@ -6,9 +6,7 @@ using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Utility methods for generating primes and testing for primality.
- */
+/// <summary>Utility methods for generating primes and testing for primality.</summary>
 public abstract partial class Primes {
 	public static readonly int SmallFactorLimit = 211;
 
@@ -18,11 +16,10 @@ public abstract partial class Primes {
 
 	private static readonly BigInteger THREE = BigInteger.ValueOf(3);
 
-	/*
-	 * Used to return the output from the
-	 * {@linkplain Primes#enhancedMRProbablePrimeTest(BigInteger, SecureRandom, int) Enhanced
-	 * Miller-Rabin Probabilistic Primality Test}
-	 */
+	/// <summary>
+	/// Used to return the output from the
+	/// <see cref="Primes.EnhancedMRProbablePrimeTest">Enhanced Miller-Rabin Probabilistic Primality Test</see>
+	/// </summary>
 	public partial class MROutput {
 		internal static Primes.MROutput ProbablyPrime() {
 			return new Primes.MROutput(false, null);
@@ -64,11 +61,10 @@ public abstract partial class Primes {
 		}
 	}
 
-	/*
-	 * Used to return the output from the
-	 * {@linkplain Primes#generateSTRandomPrime(Digest, int, byte[]) Shawe-Taylor Random_Prime
-	 * Routine}
-	 */
+	/// <summary>
+	/// Used to return the output from the
+	/// <see cref="Primes.GenerateSTRandomPrime">Shawe-Taylor Random_Prime Routine</see>
+	/// </summary>
 	public partial class STOutput {
 		internal BigInteger prime;
 
@@ -101,20 +97,18 @@ public abstract partial class Primes {
 		}
 	}
 
-	/*
-	 * FIPS 186-4 C.6 Shawe-Taylor Random_Prime Routine
-	 *
-	 * Construct a provable prime number using a hash function.
-	 *
-	 * @param hash
-	 *            the {@link Digest} instance to use (as "Hash()"). Cannot be null.
-	 * @param length
-	 *            the length (in bits) of the prime to be generated. Must be at least 2.
-	 * @param inputSeed
-	 *            the seed to be used for the generation of the requested prime. Cannot be null or
-	 *            empty.
-	 * @return an {@link STOutput} instance containing the requested prime.
-	 */
+	/// <summary>
+	/// FIPS 186-4 C.6 Shawe-Taylor Random_Prime Routine
+	///
+	/// Construct a provable prime number using a hash function.
+	/// </summary>
+	/// <param name="hash">the <see cref="IDigest"/> instance to use (as "Hash()"). Cannot be null.</param>
+	/// <param name="length">the length (in bits) of the prime to be generated. Must be at least 2.</param>
+	/// <param name="inputSeed">
+	/// the seed to be used for the generation of the requested prime. Cannot be null or
+	///            empty.
+	/// </param>
+	/// <returns>an <see cref="Primes.STOutput"/> instance containing the requested prime.</returns>
 	public static Primes.STOutput GenerateSTRandomPrime(IDigest hash, int length, byte[] inputSeed) {
 		if (hash == null) {
 			throw new System.ArgumentException("'hash' cannot be null");
@@ -128,22 +122,18 @@ public abstract partial class Primes {
 		return ImplSTRandomPrime(hash, length, Arrays.Clone(inputSeed));
 	}
 
-	/*
-	 * FIPS 186-4 C.3.2 Enhanced Miller-Rabin Probabilistic Primality Test
-	 *
-	 * Run several iterations of the Miller-Rabin algorithm with randomly-chosen bases. This is an
-	 * alternative to {@link #isMRProbablePrime(BigInteger, SecureRandom, int)} that provides more
-	 * information about a composite candidate, which may be useful when generating or validating
-	 * RSA moduli.
-	 *
-	 * @param candidate
-	 *            the {@link BigInteger} instance to test for primality.
-	 * @param random
-	 *            the source of randomness to use to choose bases.
-	 * @param iterations
-	 *            the number of randomly-chosen bases to perform the test for.
-	 * @return an {@link MROutput} instance that can be further queried for details.
-	 */
+	/// <summary>
+	/// FIPS 186-4 C.3.2 Enhanced Miller-Rabin Probabilistic Primality Test
+	///
+	/// Run several iterations of the Miller-Rabin algorithm with randomly-chosen bases. This is an
+	/// alternative to <see cref="Primes.IsMRProbablePrime"/> that provides more
+	/// information about a composite candidate, which may be useful when generating or validating
+	/// RSA moduli.
+	/// </summary>
+	/// <param name="candidate">the <c>BigInteger</c> instance to test for primality.</param>
+	/// <param name="random">the source of randomness to use to choose bases.</param>
+	/// <param name="iterations">the number of randomly-chosen bases to perform the test for.</param>
+	/// <returns>an <see cref="Primes.MROutput"/> instance that can be further queried for details.</returns>
 	public static Primes.MROutput EnhancedMRProbablePrimeTest(BigInteger candidate, SecureRandom random, int iterations) {
 		CheckCandidate(candidate, "candidate");
 		if (random == null) {
@@ -161,7 +151,7 @@ public abstract partial class Primes {
 		BigInteger w = candidate;
 		BigInteger wSubOne = candidate.Subtract(ONE);
 		BigInteger wSubTwo = candidate.Subtract(TWO);
-		int a = wSubOne.GetLowestSetBit();
+		int a = wSubOne.LowestSetBit;
 		BigInteger m = wSubOne.ShiftRight(a);
 		for (int i = 0; i < iterations; ++i) {
 			BigInteger b = BigIntegers.CreateRandomInRange(TWO, wSubTwo, random);
@@ -204,36 +194,31 @@ public abstract partial class Primes {
 		return Primes.MROutput.ProbablyPrime();
 	}
 
-	/*
-	 * A fast check for small divisors, up to some implementation-specific limit.
-	 *
-	 * @param candidate
-	 *            the {@link BigInteger} instance to test for division by small factors.
-	 *
-	 * @return <code>true</code> if the candidate is found to have any small factors,
-	 *         <code>false</code> otherwise.
-	 */
+	/// <summary>A fast check for small divisors, up to some implementation-specific limit.</summary>
+	/// <param name="candidate">the <c>BigInteger</c> instance to test for division by small factors.</param>
+	/// <returns>
+	/// <c>true</c> if the candidate is found to have any small factors,
+	///         <c>false</c> otherwise.
+	/// </returns>
 	public static bool HasAnySmallFactors(BigInteger candidate) {
 		CheckCandidate(candidate, "candidate");
 		return ImplHasAnySmallFactors(candidate);
 	}
 
-	/*
-	 * FIPS 186-4 C.3.1 Miller-Rabin Probabilistic Primality Test
-	 *
-	 * Run several iterations of the Miller-Rabin algorithm with randomly-chosen bases.
-	 *
-	 * @param candidate
-	 *            the {@link BigInteger} instance to test for primality.
-	 * @param random
-	 *            the source of randomness to use to choose bases.
-	 * @param iterations
-	 *            the number of randomly-chosen bases to perform the test for.
-	 * @return <code>false</code> if any witness to compositeness is found amongst the chosen bases
-	 *         (so <code>candidate</code> is definitely NOT prime), or else <code>true</code>
-	 *         (indicating primality with some probability dependent on the number of iterations
-	 *         that were performed).
-	 */
+	/// <summary>
+	/// FIPS 186-4 C.3.1 Miller-Rabin Probabilistic Primality Test
+	///
+	/// Run several iterations of the Miller-Rabin algorithm with randomly-chosen bases.
+	/// </summary>
+	/// <param name="candidate">the <c>BigInteger</c> instance to test for primality.</param>
+	/// <param name="random">the source of randomness to use to choose bases.</param>
+	/// <param name="iterations">the number of randomly-chosen bases to perform the test for.</param>
+	/// <returns>
+	/// <c>false</c> if any witness to compositeness is found amongst the chosen bases
+	///         (so <c>candidate</c> is definitely NOT prime), or else <c>true</c>
+	///         (indicating primality with some probability dependent on the number of iterations
+	///         that were performed).
+	/// </returns>
 	public static bool IsMRProbablePrime(BigInteger candidate, SecureRandom random, int iterations) {
 		CheckCandidate(candidate, "candidate");
 		if (random == null) {
@@ -251,7 +236,7 @@ public abstract partial class Primes {
 		BigInteger w = candidate;
 		BigInteger wSubOne = candidate.Subtract(ONE);
 		BigInteger wSubTwo = candidate.Subtract(TWO);
-		int a = wSubOne.GetLowestSetBit();
+		int a = wSubOne.LowestSetBit;
 		BigInteger m = wSubOne.ShiftRight(a);
 		for (int i = 0; i < iterations; ++i) {
 			BigInteger b = BigIntegers.CreateRandomInRange(TWO, wSubTwo, random);
@@ -262,18 +247,17 @@ public abstract partial class Primes {
 		return true;
 	}
 
-	/*
-	 * FIPS 186-4 C.3.1 Miller-Rabin Probabilistic Primality Test (to a fixed base).
-	 *
-	 * Run a single iteration of the Miller-Rabin algorithm against the specified base.
-	 *
-	 * @param candidate
-	 *            the {@link BigInteger} instance to test for primality.
-	 * @param base
-	 *            the base value to use for this iteration.
-	 * @return <code>false</code> if the specified base is a witness to compositeness (so
-	 *         <code>candidate</code> is definitely NOT prime), or else <code>true</code>.
-	 */
+	/// <summary>
+	/// FIPS 186-4 C.3.1 Miller-Rabin Probabilistic Primality Test (to a fixed base).
+	///
+	/// Run a single iteration of the Miller-Rabin algorithm against the specified base.
+	/// </summary>
+	/// <param name="candidate">the <c>BigInteger</c> instance to test for primality.</param>
+	/// <param name="base">the base value to use for this iteration.</param>
+	/// <returns>
+	/// <c>false</c> if the specified base is a witness to compositeness (so
+	///         <c>candidate</c> is definitely NOT prime), or else <c>true</c>.
+	/// </returns>
 	public static bool IsMRProbablePrimeToBase(BigInteger candidate, BigInteger @base) {
 		CheckCandidate(candidate, "candidate");
 		CheckCandidate(@base, "base");
@@ -285,7 +269,7 @@ public abstract partial class Primes {
 		}
 		BigInteger w = candidate;
 		BigInteger wSubOne = candidate.Subtract(ONE);
-		int a = wSubOne.GetLowestSetBit();
+		int a = wSubOne.LowestSetBit;
 		BigInteger m = wSubOne.ShiftRight(a);
 		return ImplMRProbablePrimeToBase(w, wSubOne, m, a, @base);
 	}

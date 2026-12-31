@@ -13,7 +13,7 @@ public partial class BasicGcmExponentiator : IGcmExponentiator {
 		// Initial value is little-endian 1
 		long[] y = GcmUtilities.OneAsLongs();
 		if (pow > 0) {
-			long[] powX = new long[GcmUtilities.SIZE_LONGS];
+			long[] powX = new long[GcmUtilities.SizeLongs];
 			GcmUtilities.Copy(x, powX);
 			do {
 				if ((pow & 1L) != 0) {

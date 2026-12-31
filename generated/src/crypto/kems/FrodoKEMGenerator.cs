@@ -20,8 +20,8 @@ public partial class FrodoKemGenerator : IEncapsulatedSecretGenerator {
 	public virtual ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey) {
 		FrodoKemPublicKeyParameters key = (FrodoKemPublicKeyParameters)recipientKey;
 		FrodoKemEngine engine = FrodoKemEngine.GetInstance(key.GetParameters());
-		byte[] cipher_text = new byte[engine.GetCipherTextSize()];
-		byte[] sessionKey = new byte[engine.GetSessionKeySize()];
+		byte[] cipher_text = new byte[engine.CipherTextSize];
+		byte[] sessionKey = new byte[engine.SessionKeySize];
 		engine.Kem_enc(cipher_text, sessionKey, key.GetEncoded(), sr);
 		return new global::Org.BouncyCastle.Pqc.Crypto.Utilities.SecretWithEncapsulationImpl(sessionKey, cipher_text);
 	}

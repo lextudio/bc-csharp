@@ -7,19 +7,20 @@ public partial class MayoPublicKeyParameters : MayoKeyParameters {
 	private readonly byte[] p;
 
 	public MayoPublicKeyParameters(MayoParameters @params, byte[] p) : base(false, @params) {
-		if (p.Length != @params.GetCpkBytes()) {
+		if (p.Length != @params.CpkBytes) {
 			throw new System.ArgumentException("'p' has invalid length");
 		}
 		this.p = Arrays.Clone(p);
 	}
 
-	/*
-	 * The encoded compact public key, the same bytes as {@link #getEncoded()}. Note the name
-	 * predates the encoding: this is the whole cpk - the public seed followed by packed
-	 * Upper(P3) - and not a P matrix on its own.
-	 *
-	 * @deprecated use {@link #getEncoded()} - the name misdescribes what is returned.
-	 */
+	/// <summary>
+	/// The encoded compact public key, the same bytes as <see cref="MayoPublicKeyParameters.GetEncoded"/>. Note the name
+	/// predates the encoding: this is the whole cpk - the public seed followed by packed
+	/// Upper(P3) - and not a P matrix on its own.
+	/// </summary>
+	/// <remarks>
+	/// Deprecated. use <see cref="MayoPublicKeyParameters.GetEncoded"/> - the name misdescribes what is returned.
+	/// </remarks>
 	public virtual byte[] GetP() {
 		return GetEncoded();
 	}

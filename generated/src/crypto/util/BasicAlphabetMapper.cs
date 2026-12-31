@@ -3,28 +3,22 @@ namespace Org.BouncyCastle.Crypto.Utilities;
 using Org.BouncyCastle.Sharpen;
 using IAlphabetMapper = Org.BouncyCastle.Crypto.IAlphabetMapper;
 
-/*
- * A basic alphabet mapper that just creates a mapper based on the
- * passed in array of characters.
- */
+/// <summary>
+/// A basic alphabet mapper that just creates a mapper based on the
+/// passed in array of characters.
+/// </summary>
 public partial class BasicAlphabetMapper : IAlphabetMapper {
 	private Map<char?, int?> indexMap = new HashMap<char?, int?>();
 
 	private Map<int?, char?> charMap = new HashMap<int?, char?>();
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param alphabet a String of characters making up the alphabet.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="alphabet">a String of characters making up the alphabet.</param>
 	public BasicAlphabetMapper(string alphabet) : this(alphabet.ToCharArray()) {
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param alphabet an array of characters making up the alphabet.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="alphabet">an array of characters making up the alphabet.</param>
 	public BasicAlphabetMapper(char[] alphabet) {
 		for (int i = 0; i != alphabet.Length; i++) {
 			if (indexMap.ContainsKey(alphabet[i])) {

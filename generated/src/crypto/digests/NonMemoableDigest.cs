@@ -3,18 +3,13 @@ namespace Org.BouncyCastle.Crypto.Digests;
 using Org.BouncyCastle.Sharpen;
 using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 
-/*
- * Wrapper removes exposure to the Memoable interface on an ExtendedDigest implementation.
- */
+/// <summary>Wrapper removes exposure to the Memoable interface on an ExtendedDigest implementation.</summary>
 public partial class NonMemoableDigest : IExtendedDigest {
 	private IExtendedDigest mBaseDigest;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param baseDigest underlying digest to use.
-	 * @throws IllegalArgumentException if baseDigest is null
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="baseDigest">underlying digest to use.</param>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if baseDigest is null</remarks>
 	public NonMemoableDigest(IExtendedDigest baseDigest) {
 		if (baseDigest == null) {
 			throw new System.ArgumentException("baseDigest must not be null");
@@ -48,7 +43,9 @@ public partial class NonMemoableDigest : IExtendedDigest {
 		mBaseDigest.Reset();
 	}
 
-	public virtual int GetByteLength() {
-		return mBaseDigest.GetByteLength();
+	public virtual int ByteLength {
+		get {
+			return mBaseDigest.ByteLength;
+		}
 	}
 }

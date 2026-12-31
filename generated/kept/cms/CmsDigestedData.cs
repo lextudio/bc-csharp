@@ -55,10 +55,10 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Return the digested content.</summary>
         /// <exception cref="CmsException">The content cannot be read.</exception>
-        public CmsTypedData GetDigestedContent() => CmsUtilities.ProcessContentOctetString(m_digestedData.EncapContentInfo);
+        public ICmsTypedData DigestedContent => CmsUtilities.ProcessContentOctetString(m_digestedData.EncapContentInfo);
 
         /// <summary>Return the encoded ContentInfo.</summary>
-        public byte[] GetEncoded() => m_contentInfo.GetEncoded();
+        public byte[] Encoded => m_contentInfo.GetEncoded();
 
         /// <summary>Check that the digest in the message matches the content.</summary>
         /// <returns>true if the digest matches.</returns>

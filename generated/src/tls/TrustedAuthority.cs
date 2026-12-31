@@ -31,12 +31,16 @@ public partial class TrustedAuthority {
 		}
 	}
 
-	public virtual byte[] GetCertSha1Hash() {
-		return Arrays.Clone((byte[])identifier);
+	public virtual byte[] CertSha1Hash {
+		get {
+			return Arrays.Clone((byte[])identifier);
+		}
 	}
 
-	public virtual byte[] GetKeySha1Hash() {
-		return Arrays.Clone((byte[])identifier);
+	public virtual byte[] KeySha1Hash {
+		get {
+			return Arrays.Clone((byte[])identifier);
+		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.X509.X509Name X509Name {
@@ -46,13 +50,9 @@ public partial class TrustedAuthority {
 		}
 	}
 
-	/*
-	 * Encode this {@link TrustedAuthority} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="TrustedAuthority"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(identifierType, output_);
@@ -71,7 +71,7 @@ public partial class TrustedAuthority {
 		case global::Org.BouncyCastle.Tls.IdentifierType.x509_name:
 			{
 				X500Name dn = (X500Name)identifier;
-				byte[] derEncoding = dn.GetEncoded(IAsn1Encoding.DER);
+				byte[] derEncoding = dn.GetEncoded(IAsn1Encoding.Der);
 				TlsUtilities.WriteOpaque16(derEncoding, output_);
 				break;
 			}
@@ -80,14 +80,10 @@ public partial class TrustedAuthority {
 		}
 	}
 
-	/*
-	 * Parse a {@link TrustedAuthority} from an {@link InputStream}.
-	 *
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link TrustedAuthority} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse a <see cref="TrustedAuthority"/> from an <c>InputStream</c>.</summary>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="TrustedAuthority"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static TrustedAuthority Parse(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short identifier_type = TlsUtilities.ReadUint8(input_);

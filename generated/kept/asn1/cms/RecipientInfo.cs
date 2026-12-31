@@ -63,7 +63,7 @@ namespace Org.BouncyCastle.Asn1.Cms
             Debug.Assert(tagged.HasContextTag(2));
 
             // For compatibility with erroneous version, we don't always pass 'false' here
-            bool declaredExplicit = tagged.IsExplicit();
+            bool declaredExplicit = tagged.IsExplicit;
 
             return KekRecipientInfo.GetTagged(tagged, declaredExplicit);
         }

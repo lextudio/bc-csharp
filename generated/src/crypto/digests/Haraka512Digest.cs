@@ -4,12 +4,8 @@ using Org.BouncyCastle.Sharpen;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 
-/*
- * Haraka-512 v2, https://eprint.iacr.org/2016/098.pdf
- * <p>
- * Haraka512-256 with reference to Python Reference Impl from: https://github.com/kste/haraka
- * </p>
- */
+/// <summary>Haraka-512 v2, https://eprint.iacr.org/2016/098.pdf</summary>
+/// <remarks>Haraka512-256 with reference to Python Reference Impl from: https://github.com/kste/haraka</remarks>
 public partial class Haraka512Digest : HarakaBase {
 	private readonly byte[] buffer;
 
@@ -17,7 +13,7 @@ public partial class Haraka512Digest : HarakaBase {
 
 	private readonly CryptoServicePurpose purpose;
 
-	public Haraka512Digest() : this(CryptoServicePurpose.ANY) {
+	public Haraka512Digest() : this(CryptoServicePurpose.Any) {
 	}
 
 	public Haraka512Digest(CryptoServicePurpose purpose) {
@@ -111,7 +107,7 @@ public partial class Haraka512Digest : HarakaBase {
 		JavaSystem.Arraycopy(s1[1], 8, @out, outOff + 8, 8);
 		JavaSystem.Arraycopy(s1[2], 0, @out, outOff + 16, 8);
 		JavaSystem.Arraycopy(s1[3], 0, @out, outOff + 24, 8);
-		return HarakaBase.DIGEST_SIZE;
+		return HarakaBase.DigestSize;
 	}
 
 	public override string AlgorithmName {

@@ -9,9 +9,7 @@ using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using StreamBlockCipher = Org.BouncyCastle.Crypto.StreamBlockCipher;
 
-/*
- * Implementation of DSTU7624 CTR mode
- */
+/// <summary>Implementation of DSTU7624 CTR mode</summary>
 public partial class KCtrBlockCipher : StreamBlockCipher {
 	private byte[] iv;
 
@@ -36,7 +34,7 @@ public partial class KCtrBlockCipher : StreamBlockCipher {
 		this.initialised = true;
 		if (@params is ParametersWithIV) {
 			ParametersWithIV ivParam = (ParametersWithIV)@params;
-			byte[] iv = ivParam.GetIV();
+			byte[] iv = ivParam.IV;
 			int diff = this.iv.Length - iv.Length;
 			if (diff < 0) {
 				throw new System.ArgumentException("KCTR IV must be at most " + this.iv.Length + " bytes");

@@ -3,65 +3,67 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * GF(2^128) arithmetic for FAEST v2.0.
- * <p>
- * Reduction polynomial: x^128 + x^7 + x^2 + x + 1 (modulus low-word 0x87).
- * <p>
- * Elements are stored as a pair of unsigned 64-bit limbs in <em>little-endian</em>
- * order: {@code limbs[off]} is the low 64 bits, {@code limbs[off + 1]} is the
- * high 64 bits. All operations take output / input arrays + offsets so callers
- * can pack many elements into a single {@code long[]} without per-element
- * allocation &mdash; matching how {@code faest-ref/fields.c} packs the
- * {@code bf128_t} arrays used by the VOLE-AES inner loops.
- * <p>
- * faest-ref source of truth: {@code fields.c} (bf128_*).
- */
+/// <summary>GF(2^128) arithmetic for FAEST v2.0.</summary>
+/// <remarks>
+/// <para>
+/// Reduction polynomial: x^128 + x^7 + x^2 + x + 1 (modulus low-word 0x87).
+/// </para><para>
+/// Elements are stored as a pair of unsigned 64-bit limbs in little-endian
+/// order: <c>limbs[off]</c> is the low 64 bits, <c>limbs[off + 1]</c> is the
+/// high 64 bits. All operations take output / input arrays + offsets so callers
+/// can pack many elements into a single <c>long[]</c> without per-element
+/// allocation — matching how <c>faest-ref/fields.c</c> packs the
+/// <c>bf128_t</c> arrays used by the VOLE-AES inner loops.
+/// </para><para>
+/// faest-ref source of truth: <c>fields.c</c> (bf128_*).</para>
+/// </remarks>
 internal sealed partial class Bf128 {
-	/* Reduction-polynomial low word. faest-ref: fields.c:17. */
+	/// <summary>Reduction-polynomial low word. faest-ref: fields.c:17.</summary>
 	internal const long MODULUS = (1L << 7) | (1L << 2) | (1L << 1) | 1L;
 
-	/* Number of 64-bit limbs per element. */
+	/// <summary>Number of 64-bit limbs per element.</summary>
 	internal const int LIMBS = 2;
 
-	/* Byte width of a packed element. */
+	/// <summary>Byte width of a packed element.</summary>
 	internal const int BYTES = 16;
 
-	/*
-	 * Precomputed {@code alpha^i} for {@code i} in 1..7, where alpha is the
-	 * generator of the GF(2^8) subfield embedded in GF(2^128). Used by the
-	 * byte-combine helpers. Values copied verbatim from faest-ref fields.c
-	 * {@code bf128_alpha}.
-	 */
+	/// <summary>
+	/// Precomputed <c>alpha^i</c> for <c>i</c> in 1..7, where alpha is the
+	/// generator of the GF(2^8) subfield embedded in GF(2^128). Used by the
+	/// byte-combine helpers. Values copied verbatim from faest-ref fields.c
+	/// <c>bf128_alpha</c>.
+	/// </summary>
 	internal static readonly long[][] ALPHA = new long[][] { new long[] { unchecked((long)0xa13fe8ac5560ce0dUL), 0x053d8555a9979a1cL }, new long[] { unchecked((long)0xec7759ca3488aee1UL), 0x4cf4b7439cbfbb84L }, new long[] { unchecked((long)0xbfcf02ae363946a8UL), 0x35ad604f7d51d2c6L }, new long[] { 0x6b8330483c2e9849L, 0x0dcb364640a222feL }, new long[] { 0x252b49277b1b82b4L, 0x549810e11a88dea5L }, new long[] { unchecked((long)0xc72bf2ef2521ff22UL), unchecked((long)0xd681a5686c0c1f75UL) }, new long[] { 0x7a7a8e94e136f9bcL, 0x0950311a4fb78fe0L } };
 
 	private Bf128() {
 	}
 
-	/* Write {@code ALPHA[idx]} into {@code dst[dOff..dOff+LIMBS]}. faest-ref: {@code bf128_get_alpha}. */
+	/// <summary>
+	/// Write <c>ALPHA[idx]</c> into <c>dst[dOff..dOff+LIMBS]</c>. faest-ref: <c>bf128_get_alpha</c>.
+	/// </summary>
 	internal static void GetAlpha(long[] dst, int dOff, int idx) {
 		dst[dOff] = ALPHA[idx][0];
 		dst[dOff + 1] = ALPHA[idx][1];
 	}
 
-	/* {@code dst := bit & 1}. faest-ref: {@code bf128_from_bit}. */
+	/// <summary><c>dst := bit &amp; 1</c>. faest-ref: <c>bf128_from_bit</c>.</summary>
 	internal static void FromBit(long[] dst, int dOff, int bit) {
 		dst[dOff] = bit & 1L;
 		dst[dOff + 1] = 0L;
 	}
 
-	/* {@code dst := a & -(bit & 1)}. faest-ref: {@code bf128_mul_bit}. */
+	/// <summary><c>dst := a &amp; -(bit &amp; 1)</c>. faest-ref: <c>bf128_mul_bit</c>.</summary>
 	internal static void MulBit(long[] dst, int dOff, long[] a, int aOff, int bit) {
 		long mask = -((long)bit & 1L);
 		dst[dOff] = a[aOff] & mask;
 		dst[dOff + 1] = a[aOff + 1] & mask;
 	}
 
-	/*
-	 * Bit-vector squaring: 8 GF(2^128) elements squared simultaneously via
-	 * the GF(2^8) bit-recurrence. Same coefficient pattern as
-	 * {@link BF8#bits_sq}. faest-ref: {@code bf128_sq_bit}, fields.c:157.
-	 */
+	/// <summary>
+	/// Bit-vector squaring: 8 GF(2^128) elements squared simultaneously via
+	/// the GF(2^8) bit-recurrence. Same coefficient pattern as
+	/// <c>BF8.bits_sq</c>. faest-ref: <c>bf128_sq_bit</c>, fields.c:157.
+	/// </summary>
 	internal static void SqBit(long[] @out, int outOff, long[] @in, int inOff) {
 		// Capture the eight input elements first; in/out may alias.
 		long i0lo = @in[inOff];
@@ -98,11 +100,11 @@ internal sealed partial class Bf128 {
 		@out[outOff + 15] = i6hi ^ i7hi;
 	}
 
-	/*
-	 * {@code dst := x[0] + sum_{i=1..7} x[i] * alpha^i}. Folds 8 GF(2^128)
-	 * elements into one via the alpha basis. faest-ref: {@code bf128_byte_combine},
-	 * fields.c:149.
-	 */
+	/// <summary>
+	/// <c>dst := x[0] + sum_{i=1..7} x[i] * alpha^i</c>. Folds 8 GF(2^128)
+	/// elements into one via the alpha basis. faest-ref: <c>bf128_byte_combine</c>,
+	/// fields.c:149.
+	/// </summary>
 	internal static void ByteCombine(long[] dst, int dOff, long[] x, int xOff) {
 		long lo = x[xOff];
 		long hi = x[xOff + 1];
@@ -116,11 +118,11 @@ internal sealed partial class Bf128 {
 		dst[dOff + 1] = hi;
 	}
 
-	/*
-	 * {@code dst := from_bit(bits[0]) + sum_{i=1..7} mul_bit(alpha^i, bits[i])}.
-	 * {@code bits[i]} is a byte holding a single bit in the lsb. faest-ref:
-	 * {@code bf128_byte_combine_bits}, fields.c:174.
-	 */
+	/// <summary>
+	/// <c>dst := from_bit(bits[0]) + sum_{i=1..7} mul_bit(alpha^i, bits[i])</c>.
+	/// <c>bits[i]</c> is a byte holding a single bit in the lsb. faest-ref:
+	/// <c>bf128_byte_combine_bits</c>, fields.c:174.
+	/// </summary>
 	internal static void ByteCombineBits(long[] dst, int dOff, byte[] bits, int bitsOff) {
 		long lo = (bits[bitsOff] & 1L);
 		long hi = 0L;
@@ -133,14 +135,14 @@ internal sealed partial class Bf128 {
 		dst[dOff + 1] = hi;
 	}
 
-	/* Convenience: {@link #sqBit} followed by {@link #byteCombine}. */
+	/// <summary>Convenience: <c>sqBit</c> followed by <c>byteCombine</c>.</summary>
 	internal static void ByteCombineSq(long[] dst, int dOff, long[] x, int xOff) {
 		long[] sq = new long[8 * LIMBS];
 		SqBit(sq, 0, x, xOff);
 		ByteCombine(dst, dOff, sq, 0);
 	}
 
-	/* Convenience: {@link BF8#bits_sq} followed by {@link #byteCombineBits}. */
+	/// <summary>Convenience: <c>BF8.bits_sq</c> followed by <c>byteCombineBits</c>.</summary>
 	internal static void ByteCombineBitsSq(long[] dst, int dOff, byte[] bits, int bitsOff) {
 		byte[] y = new byte[8];
 		JavaSystem.Arraycopy(bits, bitsOff, y, 0, 8);
@@ -148,24 +150,24 @@ internal sealed partial class Bf128 {
 		ByteCombineBits(dst, dOff, y, 0);
 	}
 
-	/* Write the additive identity into {@code dst[off..off+LIMBS]}. */
+	/// <summary>Write the additive identity into <c>dst[off..off+LIMBS]</c>.</summary>
 	internal static void Zero(long[] dst, int off) {
 		dst[off] = 0L;
 		dst[off + 1] = 0L;
 	}
 
-	/* Write the multiplicative identity into {@code dst[off..off+LIMBS]}. */
+	/// <summary>Write the multiplicative identity into <c>dst[off..off+LIMBS]</c>.</summary>
 	internal static void One(long[] dst, int off) {
 		dst[off] = 1L;
 		dst[off + 1] = 0L;
 	}
 
-	/* {@code a == b} on limb tuples. */
+	/// <summary><c>a == b</c> on limb tuples.</summary>
 	internal static bool Equals(long[] a, int aOff, long[] b, int bOff) {
 		return a[aOff] == b[bOff] && a[aOff + 1] == b[bOff + 1];
 	}
 
-	/* {@code dst := a + b} (XOR). Safe with overlap. faest-ref: bf128_add macro. */
+	/// <summary><c>dst := a + b</c> (XOR). Safe with overlap. faest-ref: bf128_add macro.</summary>
 	internal static void Add(long[] dst, int dOff, long[] a, int aOff, long[] b, int bOff) {
 		long lo = a[aOff] ^ b[bOff];
 		long hi = a[aOff + 1] ^ b[bOff + 1];
@@ -173,14 +175,16 @@ internal sealed partial class Bf128 {
 		dst[dOff + 1] = hi;
 	}
 
-	/* {@code acc ^= x}. */
+	/// <summary><c>acc ^= x</c>.</summary>
 	internal static void AddInPlace(long[] acc, int accOff, long[] x, int xOff) {
 		acc[accOff] ^= x[xOff];
 		acc[accOff + 1] ^= x[xOff + 1];
 	}
 
-	/* {@code dst := a * x} — multiplication by the field generator. faest-ref:
-	 *  {@code bf128_dbl}, fields.c:276. */
+	/// <summary>
+	/// <c>dst := a * x</c> — multiplication by the field generator. faest-ref:
+	///  <c>bf128_dbl</c>, fields.c:276.
+	/// </summary>
 	internal static void Dbl(long[] dst, int dOff, long[] a, int aOff) {
 		long aLo = a[aOff];
 		long aHi = a[aOff + 1];
@@ -189,9 +193,11 @@ internal sealed partial class Bf128 {
 		dst[dOff + 1] = (aHi << 1) | (aLo >>> 63);
 	}
 
-	/* {@code dst := sum_{i=0..127} xs[127-i] * alpha^i} — Horner evaluation at
-	 *  alpha (= the field generator x). faest-ref: {@code bf128_sum_poly},
-	 *  fields.c:284. */
+	/// <summary>
+	/// <c>dst := sum_{i=0..127} xs[127-i] * alpha^i</c> — Horner evaluation at
+	///  alpha (= the field generator x). faest-ref: <c>bf128_sum_poly</c>,
+	///  fields.c:284.
+	/// </summary>
 	internal static void SumPoly(long[] dst, int dOff, long[] xs, int xsOff) {
 		long[] ret = new long[LIMBS];
 		JavaSystem.Arraycopy(xs, xsOff + (128 - 1) * LIMBS, ret, 0, LIMBS);
@@ -204,13 +210,13 @@ internal sealed partial class Bf128 {
 		dst[dOff + 1] = ret[1];
 	}
 
-	/*
-	 * {@code dst := a * b} in GF(2^128). Bit-serial shift-and-reduce: at each
-	 * step shift {@code a} left by one bit, fold the high-bit overflow into
-	 * {@code a[0]} via {@code MODULUS}, and XOR {@code a} into the result when
-	 * the corresponding bit of {@code b} is set. faest-ref: {@code bf128_mul},
-	 * fields.c:246.
-	 */
+	/// <summary>
+	/// <c>dst := a * b</c> in GF(2^128). Bit-serial shift-and-reduce: at each
+	/// step shift <c>a</c> left by one bit, fold the high-bit overflow into
+	/// <c>a[0]</c> via <c>MODULUS</c>, and XOR <c>a</c> into the result when
+	/// the corresponding bit of <c>b</c> is set. faest-ref: <c>bf128_mul</c>,
+	/// fields.c:246.
+	/// </summary>
 	internal static void Mul(long[] dst, int dOff, long[] a, int aOff, long[] b, int bOff) {
 		long aLo = a[aOff];
 		long aHi = a[aOff + 1];
@@ -235,11 +241,11 @@ internal sealed partial class Bf128 {
 		dst[dOff + 1] = rHi;
 	}
 
-	/*
-	 * {@code dst := a * b} where {@code b} is a 64-bit field element from GF(2^64)
-	 * embedded into BF128. Same bit-serial reduction as {@link #mul} but only 64
-	 * iterations. faest-ref: {@code bf128_mul_64}, fields.c:258.
-	 */
+	/// <summary>
+	/// <c>dst := a * b</c> where <c>b</c> is a 64-bit field element from GF(2^64)
+	/// embedded into BF128. Same bit-serial reduction as <c>mul</c> but only 64
+	/// iterations. faest-ref: <c>bf128_mul_64</c>, fields.c:258.
+	/// </summary>
 	internal static void Mul64(long[] dst, int dOff, long[] a, int aOff, long b) {
 		long aLo = a[aOff];
 		long aHi = a[aOff + 1];
@@ -258,19 +264,19 @@ internal sealed partial class Bf128 {
 		dst[dOff + 1] = rHi;
 	}
 
-	/*
-	 * Load element from {@code src[srcOff..srcOff+BYTES]} (little-endian) into
-	 * {@code dst[off..off+LIMBS]}.
-	 */
+	/// <summary>
+	/// Load element from <c>src[srcOff..srcOff+BYTES]</c> (little-endian) into
+	/// <c>dst[off..off+LIMBS]</c>.
+	/// </summary>
 	internal static void Load(long[] dst, int off, byte[] src, int srcOff) {
 		dst[off] = Pack.LittleEndianToLong(src, srcOff);
 		dst[off + 1] = Pack.LittleEndianToLong(src, srcOff + 8);
 	}
 
-	/*
-	 * Store element from {@code src[off..off+LIMBS]} into {@code dst[dstOff..dstOff+BYTES]}
-	 * little-endian.
-	 */
+	/// <summary>
+	/// Store element from <c>src[off..off+LIMBS]</c> into <c>dst[dstOff..dstOff+BYTES]</c>
+	/// little-endian.
+	/// </summary>
 	internal static void Store(byte[] dst, int dstOff, long[] src, int off) {
 		Pack.LongToLittleEndian(src[off], dst, dstOff);
 		Pack.LongToLittleEndian(src[off + 1], dst, dstOff + 8);

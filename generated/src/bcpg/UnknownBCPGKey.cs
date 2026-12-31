@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Bcpg;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Key class for unknown/unsupported OpenPGP key types.
- */
+/// <summary>Key class for unknown/unsupported OpenPGP key types.</summary>
 public partial class UnknownBcpgKey : OctetArrayBcpgKey {
 	public UnknownBcpgKey(int length, BcpgInputStream @in) : base(length, @in) {
 	}

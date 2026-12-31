@@ -15,31 +15,31 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * The GeneralName object.
- * <pre>
- * GeneralName ::= CHOICE {
- *      otherName                       [0]     OtherName,
- *      rfc822Name                      [1]     IA5String,
- *      dNSName                         [2]     IA5String,
- *      x400Address                     [3]     ORAddress,
- *      directoryName                   [4]     Name,
- *      ediPartyName                    [5]     EDIPartyName,
- *      uniformResourceIdentifier       [6]     IA5String,
- *      iPAddress                       [7]     OCTET STRING,
- *      registeredID                    [8]     OBJECT IDENTIFIER}
- *
- * OtherName ::= SEQUENCE {
- *      type-id    OBJECT IDENTIFIER,
- *      value      [0] EXPLICIT ANY DEFINED BY type-id }
- *
- * EDIPartyName ::= SEQUENCE {
- *      nameAssigner            [0]     DirectoryString OPTIONAL,
- *      partyName               [1]     DirectoryString }
- *
- * Name ::= CHOICE { RDNSequence }
- * </pre>
- */
+/// <summary>The GeneralName object.</summary>
+/// <remarks>
+/// <code>
+/// GeneralName ::= CHOICE {
+///      otherName                       [0]     OtherName,
+///      rfc822Name                      [1]     IA5String,
+///      dNSName                         [2]     IA5String,
+///      x400Address                     [3]     ORAddress,
+///      directoryName                   [4]     Name,
+///      ediPartyName                    [5]     EDIPartyName,
+///      uniformResourceIdentifier       [6]     IA5String,
+///      iPAddress                       [7]     OCTET STRING,
+///      registeredID                    [8]     OBJECT IDENTIFIER}
+///
+/// OtherName ::= SEQUENCE {
+///      type-id    OBJECT IDENTIFIER,
+///      value      [0] EXPLICIT ANY DEFINED BY type-id }
+///
+/// EDIPartyName ::= SEQUENCE {
+///      nameAssigner            [0]     DirectoryString OPTIONAL,
+///      partyName               [1]     DirectoryString }
+///
+/// Name ::= CHOICE { RDNSequence }
+/// </code>
+/// </remarks>
 public partial class GeneralName : Asn1Encodable, IAsn1Choice {
 	public const int OtherName = 0;
 
@@ -63,10 +63,7 @@ public partial class GeneralName : Asn1Encodable, IAsn1Choice {
 
 	private int tag;
 
-	/*
-	 * @deprecated use X500Name constructor.
-	 * @param dirName
-	 */
+	/// <remarks>Deprecated. use X500Name constructor.</remarks>
 	public GeneralName(X509Name dirName) {
 		this.obj = X500Name.GetInstance(dirName);
 		this.tag = 4;
@@ -77,61 +74,59 @@ public partial class GeneralName : Asn1Encodable, IAsn1Choice {
 		this.tag = 4;
 	}
 
-	/*
-	 * When the subjectAltName extension contains an Internet mail address,
-	 * the address MUST be included as an rfc822Name. The format of an
-	 * rfc822Name is an "addr-spec" as defined in RFC 822 [RFC 822].
-	 *
-	 * When the subjectAltName extension contains a domain name service
-	 * label, the domain name MUST be stored in the dNSName (an IA5String).
-	 * The name MUST be in the "preferred name syntax," as specified by RFC
-	 * 1034 [RFC 1034].
-	 *
-	 * When the subjectAltName extension contains a URI, the name MUST be
-	 * stored in the uniformResourceIdentifier (an IA5String). The name MUST
-	 * be a non-relative URL, and MUST follow the URL syntax and encoding
-	 * rules specified in [RFC 1738].  The name must include both a scheme
-	 * (e.g., "http" or "ftp") and a scheme-specific-part.  The scheme-
-	 * specific-part must include a fully qualified domain name or IP
-	 * address as the host.
-	 *
-	 * When the subjectAltName extension contains a iPAddress, the address
-	 * MUST be stored in the octet string in "network byte order," as
-	 * specified in RFC 791 [RFC 791]. The least significant bit (LSB) of
-	 * each octet is the LSB of the corresponding byte in the network
-	 * address. For IP Version 4, as specified in RFC 791, the octet string
-	 * MUST contain exactly four octets.  For IP Version 6, as specified in
-	 * RFC 1883, the octet string MUST contain exactly sixteen octets [RFC
-	 * 1883].
-	 */
+	/// <summary>
+	/// When the subjectAltName extension contains an Internet mail address,
+	/// the address MUST be included as an rfc822Name. The format of an
+	/// rfc822Name is an "addr-spec" as defined in RFC 822 [RFC 822].
+	///
+	/// When the subjectAltName extension contains a domain name service
+	/// label, the domain name MUST be stored in the dNSName (an IA5String).
+	/// The name MUST be in the "preferred name syntax," as specified by RFC
+	/// 1034 [RFC 1034].
+	///
+	/// When the subjectAltName extension contains a URI, the name MUST be
+	/// stored in the uniformResourceIdentifier (an IA5String). The name MUST
+	/// be a non-relative URL, and MUST follow the URL syntax and encoding
+	/// rules specified in [RFC 1738].  The name must include both a scheme
+	/// (e.g., "http" or "ftp") and a scheme-specific-part.  The scheme-
+	/// specific-part must include a fully qualified domain name or IP
+	/// address as the host.
+	///
+	/// When the subjectAltName extension contains a iPAddress, the address
+	/// MUST be stored in the octet string in "network byte order," as
+	/// specified in RFC 791 [RFC 791]. The least significant bit (LSB) of
+	/// each octet is the LSB of the corresponding byte in the network
+	/// address. For IP Version 4, as specified in RFC 791, the octet string
+	/// MUST contain exactly four octets.  For IP Version 6, as specified in
+	/// RFC 1883, the octet string MUST contain exactly sixteen octets [RFC
+	/// 1883].
+	/// </summary>
 	public GeneralName(int tag, Asn1Encodable name) {
 		this.obj = name;
 		this.tag = tag;
 	}
 
-	/*
-	 * Create a GeneralName for the given tag from the passed in String.
-	 * <p>
-	 * This constructor can handle:
-	 * <ul>
-	 * <li>rfc822Name
-	 * <li>iPAddress
-	 * <li>directoryName
-	 * <li>dNSName
-	 * <li>uniformResourceIdentifier
-	 * <li>registeredID
-	 * </ul>
-	 * For x400Address, otherName and ediPartyName there is no common string
-	 * format defined.
-	 * <p>
-	 * Note: A directory name can be encoded in different ways into a byte
-	 * representation. Be aware of this if the byte representation is used for
-	 * comparing results.
-	 *
-	 * @param tag tag number
-	 * @param name string representation of name
-	 * @throws IllegalArgumentException if the string encoding is not correct or     *             not supported.
-	 */
+	/// <summary>Create a GeneralName for the given tag from the passed in String.</summary>
+	/// <param name="tag">tag number</param>
+	/// <param name="name">string representation of name</param>
+	/// <remarks>
+	/// <para>
+	/// This constructor can handle:
+	/// </para><list type="bullet">
+	/// <item><description>rfc822Name
+	/// </description></item><item><description>iPAddress
+	/// </description></item><item><description>directoryName
+	/// </description></item><item><description>dNSName
+	/// </description></item><item><description>uniformResourceIdentifier
+	/// </description></item><item><description>registeredID
+	/// </description></item></list>
+	/// For x400Address, otherName and ediPartyName there is no common string
+	/// format defined.
+	/// <para>
+	/// Note: A directory name can be encoded in different ways into a byte
+	/// representation. Be aware of this if the byte representation is used for
+	/// comparing results.</para><para>Throws <c>IllegalArgumentException</c> if the string encoding is not correct or     *             not supported.</para>
+	/// </remarks>
 	public GeneralName(int tag, string name) {
 		this.tag = tag;
 		if (tag == Rfc822Name || tag == DnsName || tag == UniformResourceIdentifier) {
@@ -227,7 +222,7 @@ public partial class GeneralName : Asn1Encodable, IAsn1Choice {
 		case Rfc822Name:
 		case DnsName:
 		case UniformResourceIdentifier:
-			buf.Append(Asn1ia5String.GetInstance(obj).GetString());
+			buf.Append(Asn1ia5String.GetInstance(obj).String);
 			break;
 		case DirectoryName:
 			buf.Append(X500Name.GetInstance(obj).ToString());

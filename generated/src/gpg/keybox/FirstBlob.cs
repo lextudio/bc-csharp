@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 
-/*
- * First blob contains meta data about the KeyBox.
- */
+/// <summary>First blob contains meta data about the KeyBox.</summary>
 public partial class FirstBlob : Blob {
 	private readonly int headerFlags;
 
@@ -39,15 +37,21 @@ public partial class FirstBlob : Blob {
 		return new FirstBlob(@base, length, type, version, headerFlags, fileCreatedAt, lastMaintenanceRun);
 	}
 
-	public virtual int GetHeaderFlags() {
-		return headerFlags;
+	public virtual int HeaderFlags {
+		get {
+			return headerFlags;
+		}
 	}
 
-	public virtual long GetFileCreatedAt() {
-		return fileCreatedAt;
+	public virtual long FileCreatedAt {
+		get {
+			return fileCreatedAt;
+		}
 	}
 
-	public virtual long GetLastMaintenanceRun() {
-		return lastMaintenanceRun;
+	public virtual long LastMaintenanceRun {
+		get {
+			return lastMaintenanceRun;
+		}
 	}
 }

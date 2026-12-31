@@ -76,7 +76,7 @@ namespace Org.BouncyCastle.Pkix
         /// per the call site's exception policy.
         /// </summary>
         internal static string ExtractIA5String(Asn1Encodable nameValue) =>
-            DerIA5String.GetInstance(nameValue).GetString();
+            DerIA5String.GetInstance(nameValue).String;
 
         /// <summary>Is <paramref name="ip"/> a 16-byte IPv4-mapped IPv6 address (RFC 4291 sec. 2.5.5.2)?</summary>
         internal static bool IsIPv4MappedIPv6Address(byte[] ip) =>

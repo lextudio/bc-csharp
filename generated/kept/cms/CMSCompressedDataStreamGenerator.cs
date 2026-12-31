@@ -29,7 +29,7 @@ namespace Org.BouncyCastle.Cms
     public class CmsCompressedDataStreamGenerator
     {
         /// <summary>The OID for ZLIB compression, the only algorithm supported by this generator.</summary>
-        public static readonly string ZLib = CmsObjectIdentifiers.ZlibCompress.Id;
+        public static readonly string ZLib = ICmsObjectIdentifiers.ZlibCompress.Id;
 
         private int m_bufferSize;
 
@@ -54,7 +54,7 @@ namespace Org.BouncyCastle.Cms
         /// <returns>A stream the content to be compressed is written to; close it to finalize the structure.</returns>
         public Stream Open(Stream outStream)
         {
-            return Open(outStream, CmsObjectIdentifiers.Data.Id, ZLib);
+            return Open(outStream, ICmsObjectIdentifiers.Data.Id, ZLib);
         }
 
         /// <summary>
@@ -65,7 +65,7 @@ namespace Org.BouncyCastle.Cms
         /// <returns>A stream the content to be compressed is written to; close it to finalize the structure.</returns>
         public Stream Open(Stream outStream, string compressionOid)
         {
-            return Open(outStream, CmsObjectIdentifiers.Data.Id, compressionOid);
+            return Open(outStream, ICmsObjectIdentifiers.Data.Id, compressionOid);
         }
 
         /// <summary>
@@ -84,19 +84,19 @@ namespace Org.BouncyCastle.Cms
 
             // ContentInfo
             BerSequenceGenerator sGen = new BerSequenceGenerator(outStream);
-            sGen.AddObject(CmsObjectIdentifiers.CompressedData);
+            sGen.AddObject(ICmsObjectIdentifiers.CompressedData);
 
             // CompressedData
-            BerSequenceGenerator cGen = new BerSequenceGenerator(sGen.GetRawOutputStream(), 0, true);
+            BerSequenceGenerator cGen = new BerSequenceGenerator(sGen.RawOutputStream, 0, true);
             cGen.AddObject(DerInteger.Zero);
-            cGen.AddObject(new AlgorithmIdentifier(CmsObjectIdentifiers.ZlibCompress));
+            cGen.AddObject(new AlgorithmIdentifier(ICmsObjectIdentifiers.ZlibCompress));
 
             // EncapsulatedContentInfo
-            BerSequenceGenerator eciGen = new BerSequenceGenerator(cGen.GetRawOutputStream());
+            BerSequenceGenerator eciGen = new BerSequenceGenerator(cGen.RawOutputStream);
             eciGen.AddObject(new DerObjectIdentifier(contentOid));
 
             // eContent [0] EXPLICIT OCTET STRING OPTIONAL
-            BerOctetStringGenerator ecGen = new BerOctetStringGenerator(eciGen.GetRawOutputStream(), 0, true);
+            BerOctetStringGenerator ecGen = new BerOctetStringGenerator(eciGen.RawOutputStream, 0, true);
             Stream ecStream = ecGen.GetOctetOutputStream(m_bufferSize);
 
             var compressedStream = Utilities.IO.Compression.ZLib.CompressOutput(ecStream, -1);

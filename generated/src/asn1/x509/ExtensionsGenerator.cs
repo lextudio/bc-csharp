@@ -11,9 +11,7 @@ using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
 
-/*
- * Generator for X.509 extensions
- */
+/// <summary>Generator for X.509 extensions</summary>
 public partial class ExtensionsGenerator {
 	private Hashtable<object, object> extensions = new Hashtable<object, object>();
 
@@ -21,40 +19,36 @@ public partial class ExtensionsGenerator {
 
 	private static readonly Set<object> dupsAllowed;
 
-	/*
-	 * Reset the generator
-	 */
+	/// <summary>Reset the generator</summary>
 	public virtual void Reset() {
 		extensions = new Hashtable<object, object>();
 		extOrdering = new Vector<object>();
 	}
 
-	/*
-	 * Add an extension with the given oid and the passed in value to be included
-	 * in the OCTET STRING associated with the extension.
-	 *
-	 * @param oid      OID for the extension.
-	 * @param critical true if critical, false otherwise.
-	 * @param value    the ASN.1 object to be included in the extension.
-	 */
+	/// <summary>
+	/// Add an extension with the given oid and the passed in value to be included
+	/// in the OCTET STRING associated with the extension.
+	/// </summary>
+	/// <param name="oid">OID for the extension.</param>
+	/// <param name="critical">true if critical, false otherwise.</param>
+	/// <param name="value">the ASN.1 object to be included in the extension.</param>
 	public virtual void AddExtension(DerObjectIdentifier oid, bool critical, Asn1Encodable value) {
 		Extension existingExtension = (Extension)extensions.Get(oid);
 		if (existingExtension != null) {
-			ImplAddExtensionDup(existingExtension, critical, value.ToAsn1Object().GetEncoded(IAsn1Encoding.DER));
+			ImplAddExtensionDup(existingExtension, critical, value.ToAsn1Object().GetEncoded(IAsn1Encoding.Der));
 		}
 		else {
 			ImplAddExtension(new Extension(oid, critical, new DerOctetString(value)));
 		}
 	}
 
-	/*
-	 * Add an extension with the given oid and the passed in byte array to be wrapped in the
-	 * OCTET STRING associated with the extension.
-	 *
-	 * @param oid      OID for the extension.
-	 * @param critical true if critical, false otherwise.
-	 * @param value    the byte array to be wrapped.
-	 */
+	/// <summary>
+	/// Add an extension with the given oid and the passed in byte array to be wrapped in the
+	/// OCTET STRING associated with the extension.
+	/// </summary>
+	/// <param name="oid">OID for the extension.</param>
+	/// <param name="critical">true if critical, false otherwise.</param>
+	/// <param name="value">the byte array to be wrapped.</param>
 	public virtual void AddExtension(DerObjectIdentifier oid, bool critical, byte[] value) {
 		Extension existingExtension = (Extension)extensions.Get(oid);
 		if (existingExtension != null) {
@@ -65,11 +59,8 @@ public partial class ExtensionsGenerator {
 		}
 	}
 
-	/*
-	 * Add a given extension.
-	 *
-	 * @param extension the full extension value.
-	 */
+	/// <summary>Add a given extension.</summary>
+	/// <param name="extension">the full extension value.</param>
 	public virtual void AddExtension(Extension extension) {
 		if (HasExtension(extension.ExtnID)) {
 			throw new System.ArgumentException("extension " + extension.ExtnID + " already added");
@@ -77,7 +68,7 @@ public partial class ExtensionsGenerator {
 		ImplAddExtension(extension);
 	}
 
-	/* @deprecated Use addExtensions instead. */
+	/// <remarks>Deprecated. Use addExtensions instead.</remarks>
 	public virtual void AddExtension(Extensions extensions) {
 		AddExtensions(extensions);
 	}
@@ -91,35 +82,30 @@ public partial class ExtensionsGenerator {
 		}
 	}
 
-	/*
-	 * Replace an extension with the given oid and the passed in value to be included
-	 * in the OCTET STRING associated with the extension.
-	 *
-	 * @param oid      OID for the extension.
-	 * @param critical true if critical, false otherwise.
-	 * @param value    the ASN.1 object to be included in the extension.
-	 */
+	/// <summary>
+	/// Replace an extension with the given oid and the passed in value to be included
+	/// in the OCTET STRING associated with the extension.
+	/// </summary>
+	/// <param name="oid">OID for the extension.</param>
+	/// <param name="critical">true if critical, false otherwise.</param>
+	/// <param name="value">the ASN.1 object to be included in the extension.</param>
 	public virtual void ReplaceExtension(DerObjectIdentifier oid, bool critical, Asn1Encodable value) {
 		ReplaceExtension(new Extension(oid, critical, new DerOctetString(value)));
 	}
 
-	/*
-	 * Replace an extension with the given oid and the passed in byte array to be wrapped in the
-	 * OCTET STRING associated with the extension.
-	 *
-	 * @param oid      OID for the extension.
-	 * @param critical true if critical, false otherwise.
-	 * @param value    the byte array to be wrapped.
-	 */
+	/// <summary>
+	/// Replace an extension with the given oid and the passed in byte array to be wrapped in the
+	/// OCTET STRING associated with the extension.
+	/// </summary>
+	/// <param name="oid">OID for the extension.</param>
+	/// <param name="critical">true if critical, false otherwise.</param>
+	/// <param name="value">the byte array to be wrapped.</param>
 	public virtual void ReplaceExtension(DerObjectIdentifier oid, bool critical, byte[] value) {
 		ReplaceExtension(new Extension(oid, critical, value));
 	}
 
-	/*
-	 * Replace a given extension.
-	 *
-	 * @param extension the full extension value.
-	 */
+	/// <summary>Replace a given extension.</summary>
+	/// <param name="extension">the full extension value.</param>
 	public virtual void ReplaceExtension(Extension extension) {
 		if (!HasExtension(extension.ExtnID)) {
 			throw new System.ArgumentException("extension " + extension.ExtnID + " not present");
@@ -127,11 +113,8 @@ public partial class ExtensionsGenerator {
 		extensions.Put(extension.ExtnID, extension);
 	}
 
-	/*
-	 * Remove a given extension.
-	 *
-	 * @param oid OID for the extension to remove.
-	 */
+	/// <summary>Remove a given extension.</summary>
+	/// <param name="oid">OID for the extension to remove.</param>
 	public virtual void RemoveExtension(DerObjectIdentifier oid) {
 		if (!HasExtension(oid)) {
 			throw new System.ArgumentException("extension " + oid + " not present");
@@ -140,40 +123,30 @@ public partial class ExtensionsGenerator {
 		extensions.Remove(oid);
 	}
 
-	/*
-	 * Return if the extension indicated by OID is present.
-	 *
-	 * @param oid the OID for the extension of interest.
-	 * @return true if a matching extension is present, false otherwise.
-	 */
+	/// <summary>Return if the extension indicated by OID is present.</summary>
+	/// <param name="oid">the OID for the extension of interest.</param>
+	/// <returns>true if a matching extension is present, false otherwise.</returns>
 	public virtual bool HasExtension(DerObjectIdentifier oid) {
 		return extensions.ContainsKey(oid);
 	}
 
-	/*
-	 * Return the current value of the extension for OID.
-	 *
-	 * @param oid the OID for the extension we want to fetch.
-	 * @return the Extension, or null if it is not present.
-	 */
+	/// <summary>Return the current value of the extension for OID.</summary>
+	/// <param name="oid">the OID for the extension we want to fetch.</param>
+	/// <returns>the Extension, or null if it is not present.</returns>
 	public virtual Extension GetExtension(DerObjectIdentifier oid) {
 		return (Extension)extensions.Get(oid);
 	}
 
-	/*
-	 * Return true if there are no extension present in this generator.
-	 *
-	 * @return true if empty, false otherwise
-	 */
-	public virtual bool IsEmpty() {
-		return extOrdering.IsEmpty();
+	/// <summary>Return true if there are no extension present in this generator.</summary>
+	/// <value>true if empty, false otherwise</value>
+	public virtual bool IsEmpty {
+		get {
+			return extOrdering.IsEmpty();
+		}
 	}
 
-	/*
-	 * Generate an Extensions object based on the current state of the generator.
-	 *
-	 * @return an X09Extensions object.
-	 */
+	/// <summary>Generate an Extensions object based on the current state of the generator.</summary>
+	/// <returns>an X09Extensions object.</returns>
 	public virtual Extensions Generate() {
 		Extension[] exts = new Extension[extOrdering.Size()];
 		for (int i = 0; i != extOrdering.Size(); i++) {
@@ -195,10 +168,10 @@ public partial class ExtensionsGenerator {
 		Asn1Sequence seq1 = Asn1Sequence.GetInstance(Asn1OctetString.GetInstance(existingExtension.ExtnValue).GetOctets());
 		Asn1Sequence seq2 = Asn1Sequence.GetInstance(value);
 		Asn1EncodableVector items = new Asn1EncodableVector(seq1.Count + seq2.Count);
-		for (Enumeration<object> en = seq1.GetObjects(); en.HasMoreElements(); ) {
+		for (Enumeration<object> en = seq1.Objects; en.HasMoreElements(); ) {
 			items.Add((Asn1Encodable)en.NextElement());
 		}
-		for (Enumeration<object> en = seq2.GetObjects(); en.HasMoreElements(); ) {
+		for (Enumeration<object> en = seq2.Objects; en.HasMoreElements(); ) {
 			items.Add((Asn1Encodable)en.NextElement());
 		}
 		try {

@@ -12,31 +12,31 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;
 using IAsn1String = Org.BouncyCastle.Asn1.IAsn1String;
-using IsisMttObjectIdentifiers = Org.BouncyCastle.Asn1.IsisMtt.IsisMttObjectIdentifiers;
+using IIsisMttObjectIdentifiers = Org.BouncyCastle.Asn1.IsisMtt.IIsisMttObjectIdentifiers;
 
-/*
- * Names of authorities which are responsible for the administration of title
- * registers.
- *
- * <pre>
- *             NamingAuthority ::= SEQUENCE
- *             {
- *               namingAuthorityId OBJECT IDENTIFIER OPTIONAL,
- *               namingAuthorityUrl IA5String OPTIONAL,
- *               namingAuthorityText DirectoryString(SIZE(1..128)) OPTIONAL
- *             }
- * </pre>
- * @see org.bouncycastle.asn1.isismtt.x509.AdmissionSyntax
- *
- */
+/// <summary>
+/// Names of authorities which are responsible for the administration of title
+/// registers.
+/// </summary>
+/// <seealso cref="AdmissionSyntax"/>
+/// <remarks>
+/// <code>
+///             NamingAuthority ::= SEQUENCE
+///             {
+///               namingAuthorityId OBJECT IDENTIFIER OPTIONAL,
+///               namingAuthorityUrl IA5String OPTIONAL,
+///               namingAuthorityText DirectoryString(SIZE(1..128)) OPTIONAL
+///             }
+/// </code>
+/// </remarks>
 public partial class NamingAuthority : Asn1Encodable {
-	/*
-	 * Profession OIDs should always be defined under the OID branch of the
-	 * responsible naming authority. At the time of this writing, the work group
-	 * �Recht, Wirtschaft, Steuern� (�Law, Economy, Taxes�) is registered as the
-	 * first naming authority under the OID id-isismtt-at-namingAuthorities.
-	 */
-	public static readonly DerObjectIdentifier IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern = new DerObjectIdentifier(IsisMttObjectIdentifiers.IdIsisMttATNamingAuthorities + ".1");
+	/// <summary>
+	/// Profession OIDs should always be defined under the OID branch of the
+	/// responsible naming authority. At the time of this writing, the work group
+	/// �Recht, Wirtschaft, Steuern� (�Law, Economy, Taxes�) is registered as the
+	/// first naming authority under the OID id-isismtt-at-namingAuthorities.
+	/// </summary>
+	public static readonly DerObjectIdentifier IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern = new DerObjectIdentifier(IIsisMttObjectIdentifiers.IdIsisMttATNamingAuthorities + ".1");
 
 	private DerObjectIdentifier namingAuthorityId;
 
@@ -58,19 +58,18 @@ public partial class NamingAuthority : Asn1Encodable {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Constructor from ASN1Sequence.
-	 * <pre>
-	 *             NamingAuthority ::= SEQUENCE
-	 *             {
-	 *               namingAuthorityId OBJECT IDENTIFIER OPTIONAL,
-	 *               namingAuthorityUrl IA5String OPTIONAL,
-	 *               namingAuthorityText DirectoryString(SIZE(1..128)) OPTIONAL
-	 *             }
-	 * </pre>
-	 *
-	 * @param seq The ASN.1 sequence.
-	 */
+	/// <summary>Constructor from ASN1Sequence.</summary>
+	/// <param name="seq">The ASN.1 sequence.</param>
+	/// <remarks>
+	/// <code>
+	///             NamingAuthority ::= SEQUENCE
+	///             {
+	///               namingAuthorityId OBJECT IDENTIFIER OPTIONAL,
+	///               namingAuthorityUrl IA5String OPTIONAL,
+	///               namingAuthorityText DirectoryString(SIZE(1..128)) OPTIONAL
+	///             }
+	/// </code>
+	/// </remarks>
 	private NamingAuthority(Asn1Sequence seq) {
 		int count = seq.Count;
 		if (count > 3) {
@@ -82,7 +81,7 @@ public partial class NamingAuthority : Asn1Encodable {
 			namingAuthorityId = DerObjectIdentifier.GetInstance(seq.GetObjectAt(i++));
 		}
 		if (i < count && seq.GetObjectAt(i) is Asn1ia5String) {
-			namingAuthorityUrl = Asn1ia5String.GetInstance(seq.GetObjectAt(i++)).GetString();
+			namingAuthorityUrl = Asn1ia5String.GetInstance(seq.GetObjectAt(i++)).String;
 		}
 		if (i < count && seq.GetObjectAt(i) is IAsn1String) {
 			namingAuthorityText = DirectoryString.GetInstance(seq.GetObjectAt(i++));
@@ -92,63 +91,51 @@ public partial class NamingAuthority : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Constructor from given details.
-	 * <p>
-	 * All parameters can be combined.
-	 *
-	 * @param namingAuthorityId   ObjectIdentifier for naming authority.
-	 * @param namingAuthorityUrl  URL for naming authority.
-	 * @param namingAuthorityText Textual representation of naming authority.
-	 */
+	/// <summary>Constructor from given details.</summary>
+	/// <param name="namingAuthorityId">ObjectIdentifier for naming authority.</param>
+	/// <param name="namingAuthorityUrl">URL for naming authority.</param>
+	/// <param name="namingAuthorityText">Textual representation of naming authority.</param>
+	/// <remarks>All parameters can be combined.</remarks>
 	public NamingAuthority(DerObjectIdentifier namingAuthorityId, string namingAuthorityUrl, DirectoryString namingAuthorityText) {
 		this.namingAuthorityId = namingAuthorityId;
 		this.namingAuthorityUrl = namingAuthorityUrl;
 		this.namingAuthorityText = namingAuthorityText;
 	}
 
-	/*
-	 * @return Returns the namingAuthorityId.
-	 */
+	/// <returns>Returns the namingAuthorityId.</returns>
 	public virtual DerObjectIdentifier NamingAuthorityID {
 		get {
 			return namingAuthorityId;
 		}
 	}
 
-	/*
-	 * @return Returns the namingAuthorityText.
-	 */
+	/// <returns>Returns the namingAuthorityText.</returns>
 	public virtual DirectoryString NamingAuthorityText {
 		get {
 			return namingAuthorityText;
 		}
 	}
 
-	/*
-	 * @return Returns the namingAuthorityUrl.
-	 */
+	/// <returns>Returns the namingAuthorityUrl.</returns>
 	public virtual string NamingAuthorityUrl {
 		get {
 			return namingAuthorityUrl;
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * Returns:
-	 * <pre>
-	 *             NamingAuthority ::= SEQUENCE
-	 *             {
-	 *               namingAuthorityId OBJECT IDENTIFIER OPTIONAL,
-	 *               namingAuthorityUrl IA5String OPTIONAL,
-	 *               namingAuthorityText DirectoryString(SIZE(1..128)) OPTIONAL
-	 *             }
-	 * </pre>
-	 *
-	 * @return a DERObject
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <returns>a DERObject</returns>
+	/// <remarks>
+	/// Returns:
+	/// <code>
+	///             NamingAuthority ::= SEQUENCE
+	///             {
+	///               namingAuthorityId OBJECT IDENTIFIER OPTIONAL,
+	///               namingAuthorityUrl IA5String OPTIONAL,
+	///               namingAuthorityText DirectoryString(SIZE(1..128)) OPTIONAL
+	///             }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector vec = new Asn1EncodableVector(3);
 		if (namingAuthorityId != null) {

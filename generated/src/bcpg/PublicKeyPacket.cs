@@ -1,53 +1,37 @@
 namespace Org.BouncyCastle.Bcpg;
 
 using Org.BouncyCastle.Sharpen;
+using KeyExpirationTime = Org.BouncyCastle.Bcpg.Sig.KeyExpirationTime;
 
-/*
- * Base class for OpenPGP public (primary) keys.
- * The public key packet holds the public parameters of an OpenPGP key pair.
- * An OpenPGP certificate (transferable public key) consists of one primary key and optionally multiple subkey packets.
- *
- * @see <a href="https://www.rfc-editor.org/rfc/rfc4880.html#section-5.5.1.1">
- *     RFC4880 - Public-Key Packet</a>
- * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-public-key-packet-type-id-6">
- *     RFC9580 - Public-Key Packet</a>
- * @see <a href="https://www.ietf.org/archive/id/draft-koch-librepgp-00.html#name-public-key-packet-tag-6">
- *     LibrePGP - Public-Key Packet</a>
- * @see <a href="https://www.rfc-editor.org/rfc/rfc9980.html">
- *     RFC 9980 - Post-Quantum Cryptography in OpenPGP (key material packets of sec. 4.3.2, 5.3.2 and 6.2.2)</a>
- */
+/// <summary>
+/// Base class for OpenPGP public (primary) keys.
+/// The public key packet holds the public parameters of an OpenPGP key pair.
+/// An OpenPGP certificate (transferable public key) consists of one primary key and optionally multiple subkey packets.
+/// </summary>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc4880.html#section-5.5.1.1"/>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-public-key-packet-type-id-6"/>
+/// <seealso href="https://www.ietf.org/archive/id/draft-koch-librepgp-00.html#name-public-key-packet-tag-6"/>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc9980.html"/>
 public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags {
-	public const int MAX_LEN = 2 * 1024 * 1024;
+	public const int MaxLen = 2 * 1024 * 1024;
 
 	// 2mb; McEliece keys can get ~1mb in size, so allow some margin
-	/*
-	 * OpenPGP v3 keys are deprecated.
-	 * They can only be used with RSA.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-3-public-keys">
-	 *     OpenPGP - Version 3 Public Keys</a>
-	 */
+	/// <summary>
+	/// OpenPGP v3 keys are deprecated.
+	/// They can only be used with RSA.
+	/// </summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-3-public-keys"/>
 	public static readonly int Version3 = 3;
 
-	/*
-	 * OpenPGP v4 keys are (at the time of writing) widely used, but are subject to some attacks.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-4-public-keys">
-	 *     OpenPGP - Version 4 Public Keys</a>
-	 */
+	/// <summary>OpenPGP v4 keys are (at the time of writing) widely used, but are subject to some attacks.</summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-4-public-keys"/>
 	public const int Version4 = 4;
 
-	/*
-	 * Non-Standard LibrePGP introduced v5, which is only supported by a subset of vendors.
-	 */
+	/// <summary>Non-Standard LibrePGP introduced v5, which is only supported by a subset of vendors.</summary>
 	public const int LibrePgp5 = 5;
 
-	/*
-	 * OpenPGP v6 keys are newly introduced.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-6-public-keys">
-	 *     OpenPGP - Version 6 Public Keys</a>
-	 */
+	/// <summary>OpenPGP v6 keys are newly introduced.</summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-6-public-keys"/>
 	public const int Version6 = 6;
 
 	private int version;
@@ -61,46 +45,45 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 
 	private IBcpgKey key;
 
-	/*
-	 * Parse a {@link PublicKeyPacket} from an OpenPGP {@link BCPGInputStream}.
-	 * The packet format is remembered as {@link PacketFormat#LEGACY}.
-	 * @param in packet input stream
-	 * @throws IOException
-	 */
+	/// <summary>
+	/// Parse a <see cref="PublicKeyPacket"/> from an OpenPGP <see cref="BcpgInputStream"/>.
+	/// The packet format is remembered as <see cref="PacketFormat.Legacy"/>.
+	/// </summary>
+	/// <param name="in">packet input stream</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	internal PublicKeyPacket(BcpgInputStream @in) : this(@in, false) {
 	}
 
-	/*
-	 * Parse a {@link PublicKeyPacket} from an OpenPGP {@link BCPGInputStream}.
-	 * If <pre>newPacketFormat</pre> is true, the packet format is remembered as {@link PacketFormat#CURRENT},
-	 * otherwise as {@link PacketFormat#LEGACY}.
-	 * @param in packet input stream
-	 * @param newPacketFormat new packet format
-	 * @throws IOException
-	 */
+	/// <summary>
+	/// Parse a <see cref="PublicKeyPacket"/> from an OpenPGP <see cref="BcpgInputStream"/>.
+	/// If
+	/// </summary>
+	/// <param name="in">packet input stream</param>
+	/// <param name="newPacketFormat">new packet format</param>
+	/// <remarks>
+	/// <code>newPacketFormat</code> is true, the packet format is remembered as <see cref="PacketFormat.Current"/>,
+	/// otherwise as <see cref="PacketFormat.Legacy"/>.<para>Throws <c>IOException</c> </para>
+	/// </remarks>
 	internal PublicKeyPacket(BcpgInputStream @in, bool newPacketFormat) : this(IPacketTags.PUBLIC_KEY, @in, newPacketFormat) {
 	}
 
-	/*
-	 * Parse a {@link PublicKeyPacket} or {@link PublicSubkeyPacket} from an OpenPGP {@link BCPGInputStream}.
-	 * If <pre>keyTag</pre> is {@link #PUBLIC_KEY}, the packet is a primary key.
-	 * If instead it is {@link #PUBLIC_SUBKEY}, it is a subkey packet.
-	 * If <pre>newPacketFormat</pre> is true, the packet format is remembered as {@link PacketFormat#CURRENT},
-	 * otherwise as {@link PacketFormat#LEGACY}.
-	 * @param keyTag packet type ID
-	 * @param in packet input stream
-	 * @param newPacketFormat packet format
-	 * @throws IOException if the key packet cannot be parsed
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-3-public-keys">
-	 *     OpenPGP - Version 3 Public Keys</a>
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-4-public-keys">
-	 *     OpenPGP - Version 4 Public Keys</a>
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-6-public-keys">
-	 *     OpenPGP - Version 6 Public Keys</a>
-	 * @see <a href="https://www.ietf.org/archive/id/draft-koch-librepgp-01.html#name-public-key-packet-formats">
-	 *     LibrePGP - Public-Key Packet Formats</a>
-	 */
+	/// <summary>
+	/// Parse a <see cref="PublicKeyPacket"/> or <see cref="PublicSubkeyPacket"/> from an OpenPGP <see cref="BcpgInputStream"/>.
+	/// If
+	/// </summary>
+	/// <param name="keyTag">packet type ID</param>
+	/// <param name="in">packet input stream</param>
+	/// <param name="newPacketFormat">packet format</param>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-3-public-keys"/>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-4-public-keys"/>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-6-public-keys"/>
+	/// <seealso href="https://www.ietf.org/archive/id/draft-koch-librepgp-01.html#name-public-key-packet-formats"/>
+	/// <remarks>
+	/// <code>keyTag</code> is <see cref="IPacketTags.PUBLIC_KEY"/>, the packet is a primary key.
+	/// If instead it is <see cref="IPacketTags.PublicSubkey"/>, it is a subkey packet.
+	/// If <code>newPacketFormat</code> is true, the packet format is remembered as <see cref="PacketFormat.Current"/>,
+	/// otherwise as <see cref="PacketFormat.Legacy"/>.<para>Throws <c>IOException</c> if the key packet cannot be parsed</para>
+	/// </remarks>
 	internal PublicKeyPacket(int keyTag, BcpgInputStream @in, bool newPacketFormat) : base(keyTag, newPacketFormat) {
 		version = @in.Read();
 		if (version < 2 || version > Version6) {
@@ -122,39 +105,37 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 		ParseKey(@in, algorithm, keyOctets);
 	}
 
-	/*
-	 * Construct version 4 public primary key packet.
-	 *
-	 * @param algorithm public key algorithm id
-	 * @param time creation time
-	 * @param key key object
-	 * @deprecated use versioned {@link #PublicKeyPacket(int, int, Date, BCPGKey)} instead
-	 */
+	/// <summary>Construct version 4 public primary key packet.</summary>
+	/// <param name="algorithm">public key algorithm id</param>
+	/// <param name="time">creation time</param>
+	/// <param name="key">key object</param>
+	/// <remarks>Deprecated. use versioned <see cref="PublicKeyPacket"/> instead</remarks>
 	public PublicKeyPacket(global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag algorithm, System.DateTime time, IBcpgKey key) : this(Version4, ((int)algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(time), key) {
 		int algorithm_ = ((int)algorithm);
 		Date time_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(time);
 	}
 
-	/*
-	 * Construct an OpenPGP public primary key packet.
-	 * @param version packet version
-	 * @param algorithm public key algorithm id
-	 * @param time creation time
-	 * @param key key object
-	 */
+	/// <summary>Construct an OpenPGP public primary key packet.</summary>
+	/// <param name="version">packet version</param>
+	/// <param name="algorithm">public key algorithm id</param>
+	/// <param name="time">creation time</param>
+	/// <param name="key">key object</param>
 	public PublicKeyPacket(int version, int algorithm, Date time, IBcpgKey key) : this(IPacketTags.PUBLIC_KEY, version, algorithm, time, key) {
 	}
 
-	/*
-	 * Construct an OpenPGP public key packet.
-	 * If <pre>keyTag</pre> is {@link #PUBLIC_KEY}, the packet is a primary key.
-	 * If instead it is {@link #PUBLIC_SUBKEY}, it is a subkey packet.
-	 * @param keyTag public key packet type ID
-	 * @param version packet version
-	 * @param algorithm public key algorithm id
-	 * @param time creation time
-	 * @param key key object
-	 */
+	/// <summary>
+	/// Construct an OpenPGP public key packet.
+	/// If
+	/// </summary>
+	/// <param name="keyTag">public key packet type ID</param>
+	/// <param name="version">packet version</param>
+	/// <param name="algorithm">public key algorithm id</param>
+	/// <param name="time">creation time</param>
+	/// <param name="key">key object</param>
+	/// <remarks>
+	/// <code>keyTag</code> is <see cref="IPacketTags.PUBLIC_KEY"/>, the packet is a primary key.
+	/// If instead it is <see cref="IPacketTags.PublicSubkey"/>, it is a subkey packet.
+	/// </remarks>
 	internal PublicKeyPacket(int keyTag, int version, int algorithm, Date time, IBcpgKey key) : base(keyTag) {
 		if (!PublicKeyUtils.IsAlgorithmAllowedForKeyVersion(algorithm, version)) {
 			// RFC 9980 sec. 3.5: the PQ(/T) algorithms are for v6 keys only, bar ML-KEM-768+X25519 in v4
@@ -166,29 +147,27 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 		this.key = key;
 	}
 
-	/*
-	 * Parse algorithm-specific public key material.
-	 * @param in input stream which read just up to the public key material
-	 * @param algorithmId public key algorithm ID
-	 * @param optLen optional: Length of the public key material. -1 if not present.
-	 * @throws IOException if the pk material cannot be parsed
-	 */
+	/// <summary>Parse algorithm-specific public key material.</summary>
+	/// <param name="in">input stream which read just up to the public key material</param>
+	/// <param name="algorithmId">public key algorithm ID</param>
+	/// <param name="optLen">optional: Length of the public key material. -1 if not present.</param>
+	/// <remarks>Throws <c>IOException</c> if the pk material cannot be parsed</remarks>
 	private void ParseKey(BcpgInputStream @in, int algorithmId, long optLen) {
 		try {
 			switch (algorithmId) {
-			case IPublicKeyAlgorithmTags.RSA_ENCRYPT:
-			case IPublicKeyAlgorithmTags.RSA_GENERAL:
-			case IPublicKeyAlgorithmTags.RSA_SIGN:
+			case IPublicKeyAlgorithmTags.RsaEncrypt:
+			case IPublicKeyAlgorithmTags.RsaGeneral:
+			case IPublicKeyAlgorithmTags.RsaSign:
 				key = new RsaPublicBcpgKey(@in);
 				break;
-			case IPublicKeyAlgorithmTags.DSA:
+			case IPublicKeyAlgorithmTags.Dsa:
 				key = new DsaPublicBcpgKey(@in);
 				break;
-			case IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT:
-			case IPublicKeyAlgorithmTags.ELGAMAL_GENERAL:
+			case IPublicKeyAlgorithmTags.ElgamalEncrypt:
+			case IPublicKeyAlgorithmTags.ElgamalGeneral:
 				key = new ElGamalPublicBcpgKey(@in);
 				break;
-			case IPublicKeyAlgorithmTags.ECDH:
+			case IPublicKeyAlgorithmTags.Ecdh:
 				key = new ECDHPublicBcpgKey(@in);
 				break;
 			case IPublicKeyAlgorithmTags.X25519:
@@ -197,10 +176,10 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 			case IPublicKeyAlgorithmTags.X448:
 				key = new X448PublicBcpgKey(@in);
 				break;
-			case IPublicKeyAlgorithmTags.ECDSA:
+			case IPublicKeyAlgorithmTags.Ecdsa:
 				key = new ECDsaPublicBcpgKey(@in);
 				break;
-			case IPublicKeyAlgorithmTags.EDDSA_LEGACY:
+			case IPublicKeyAlgorithmTags.EddsaLegacy:
 				key = new EdDsaPublicBcpgKey(@in);
 				break;
 			case IPublicKeyAlgorithmTags.Ed25519:
@@ -218,8 +197,8 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 			case IPublicKeyAlgorithmTags.SLHDSA_SHAKE_256s:
 				key = new SlhDsaPublicBcpgKey(algorithmId, @in);
 				break;
-			case IPublicKeyAlgorithmTags.MLKEM768_X25519:
-			case IPublicKeyAlgorithmTags.MLKEM1024_X448:
+			case IPublicKeyAlgorithmTags.Mlkem768X25519:
+			case IPublicKeyAlgorithmTags.Mlkem1024X448:
 				key = new MLKemCompositePublicBcpgKey(algorithmId, @in);
 				break;
 			default:
@@ -236,89 +215,80 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 		}
 	}
 
-	/*
-	 * Return the packet version.
-	 * @return packet version
-	 */
+	/// <summary>Return the packet version.</summary>
+	/// <returns>packet version</returns>
 	public virtual int Version {
 		get {
 			return version;
 		}
 	}
 
-	/*
-	 * Return the {@link PublicKeyAlgorithmTags algorithm id} of the public key.
-	 * @return algorithm id
-	 */
+	/// <summary>Return the <see cref="IPublicKeyAlgorithmTags">algorithm id</see> of the public key.</summary>
+	/// <returns>algorithm id</returns>
 	public virtual global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag Algorithm {
 		get {
 			return (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(algorithm);
 		}
 	}
 
-	/*
-	 * Only for v3 keys - The time in days since the keys creation, during which the key is valid.
-	 *
-	 * @return v3 key validity period in days since creation.
-	 * @deprecated v4 and v6 keys instead signal their expiration time via the
-	 * {@link org.bouncycastle.bcpg.sig.KeyExpirationTime} signature subpacket.
-	 */
+	/// <summary>Only for v3 keys - The time in days since the keys creation, during which the key is valid.</summary>
+	/// <returns>v3 key validity period in days since creation.</returns>
+	/// <remarks>
+	/// Deprecated. v4 and v6 keys instead signal their expiration time via the
+	/// <see cref="KeyExpirationTime"/> signature subpacket.
+	/// </remarks>
 	public virtual int ValidDays {
 		get {
 			return validDays;
 		}
 	}
 
-	/*
-	 * Return the keys creation time.
-	 * @return creation time of the key
-	 */
+	/// <summary>Return the keys creation time.</summary>
+	/// <returns>creation time of the key</returns>
 	public virtual System.DateTime GetTime() {
 		return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(time * 1000));
 	}
 
-	/*
-	 * Return the key object.
-	 * @return key
-	 */
+	/// <summary>Return the key object.</summary>
+	/// <returns>key</returns>
 	public virtual IBcpgKey Key {
 		get {
 			return key;
 		}
 	}
 
-	/*
-	 * Return the encoded packet contents without the packet frame.
-	 * @return encoded packet contents
-	 * @throws IOException
-	 */
-	public virtual byte[] GetEncodedContents() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		BcpgOutputStream pOut = new BcpgOutputStream(bOut);
-		pOut.Write(version);
-		StreamUtilities.WriteSeconds(pOut, time);
-		if (version <= Version3) {
-			StreamUtilities.Write2OctetLength(pOut, validDays);
+	/// <summary>Return the encoded packet contents without the packet frame.</summary>
+	/// <value>encoded packet contents</value>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public virtual byte[] EncodedContents {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			BcpgOutputStream pOut = new BcpgOutputStream(bOut);
+			pOut.Write(version);
+			StreamUtilities.WriteSeconds(pOut, time);
+			if (version <= Version3) {
+				StreamUtilities.Write2OctetLength(pOut, validDays);
+			}
+			pOut.Write(algorithm);
+			if (version == Version6 || version == LibrePgp5) {
+				StreamUtilities.Write4OctetLength(pOut, key.GetEncoded().Length);
+			}
+			pOut.WriteObject((BcpgObject)key);
+			pOut.Close();
+			return bOut.ToByteArray();
 		}
-		pOut.Write(algorithm);
-		if (version == Version6 || version == LibrePgp5) {
-			StreamUtilities.Write4OctetLength(pOut, key.GetEncoded().Length);
-		}
-		pOut.WriteObject((BcpgObject)key);
-		pOut.Close();
-		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Encode the packet to the OpenPGP {@link BCPGOutputStream}.
-	 * If the {@link BCPGOutputStream} packet format is set to {@link PacketFormat#ROUNDTRIP}, the result
-	 * of {@link #hasNewPacketFormat()} determines, which packet format is used to encode the packet.
-	 * Otherwise, the {@link BCPGOutputStream} dictates which format to use.
-	 * @param out packet output stream
-	 * @throws IOException
-	 */
+	/// <summary>
+	/// Encode the packet to the OpenPGP <see cref="BcpgOutputStream"/>.
+	/// If the <see cref="BcpgOutputStream"/> packet format is set to <see cref="PacketFormat.Roundtrip"/>, the result
+	/// of <see cref="Packet.HasNewPacketFormat"/> determines, which packet format is used to encode the packet.
+	/// Otherwise, the <see cref="BcpgOutputStream"/> dictates which format to use.
+	/// </summary>
+	/// <param name="out">packet output stream</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public override void Encode(BcpgOutputStream @out) {
-		@out.WritePacket(HasNewPacketFormat, ((int)PacketTag), GetEncodedContents());
+		@out.WritePacket(HasNewPacketFormat, ((int)PacketTag), EncodedContents);
 	}
 
 	public static long GetKeyID(PublicKeyPacket publicPk, byte[] fingerprint) {

@@ -49,44 +49,39 @@ public partial class Srp6Utilities {
 		return val;
 	}
 
-	/*
-	 * Computes the client evidence message (M1) according to the standard routine:
-	 * M1 = H( A | B | S )
-	 *
-	 * @param digest The Digest used as the hashing function H
-	 * @param N      Modulus used to get the pad length
-	 * @param A      The public client value
-	 * @param B      The public server value
-	 * @param S      The secret calculated by both sides
-	 * @return M1 The calculated client evidence message
-	 */
+	/// <summary>
+	/// Computes the client evidence message (M1) according to the standard routine:
+	/// M1 = H( A | B | S )
+	/// </summary>
+	/// <param name="digest">The Digest used as the hashing function H</param>
+	/// <param name="N">Modulus used to get the pad length</param>
+	/// <param name="A">The public client value</param>
+	/// <param name="B">The public server value</param>
+	/// <param name="S">The secret calculated by both sides</param>
+	/// <returns>M1 The calculated client evidence message</returns>
 	public static BigInteger CalculateM1(IDigest digest, BigInteger N, BigInteger A, BigInteger B, BigInteger S) {
 		return new BigInteger(1, CalculateM1Encoded(digest, N, A, B, S));
 	}
 
-	/*
-	 * Computes the server evidence message (M2) according to the standard routine:
-	 * M2 = H( A | M1 | S )
-	 *
-	 * @param digest The Digest used as the hashing function H
-	 * @param N      Modulus used to get the pad length
-	 * @param A      The public client value
-	 * @param M1     The client evidence message
-	 * @param S      The secret calculated by both sides
-	 * @return M2 The calculated server evidence message
-	 */
+	/// <summary>
+	/// Computes the server evidence message (M2) according to the standard routine:
+	/// M2 = H( A | M1 | S )
+	/// </summary>
+	/// <param name="digest">The Digest used as the hashing function H</param>
+	/// <param name="N">Modulus used to get the pad length</param>
+	/// <param name="A">The public client value</param>
+	/// <param name="M1">The client evidence message</param>
+	/// <param name="S">The secret calculated by both sides</param>
+	/// <returns>M2 The calculated server evidence message</returns>
 	public static BigInteger CalculateM2(IDigest digest, BigInteger N, BigInteger A, BigInteger M1, BigInteger S) {
 		return new BigInteger(1, CalculateM2Encoded(digest, N, A, M1, S));
 	}
 
-	/*
-	 * Computes the final Key according to the standard routine: Key = H(S)
-	 *
-	 * @param digest The Digest used as the hashing function H
-	 * @param N      Modulus used to get the pad length
-	 * @param S      The secret calculated by both sides
-	 * @return the final Key value.
-	 */
+	/// <summary>Computes the final Key according to the standard routine: Key = H(S)</summary>
+	/// <param name="digest">The Digest used as the hashing function H</param>
+	/// <param name="N">Modulus used to get the pad length</param>
+	/// <param name="S">The secret calculated by both sides</param>
+	/// <returns>the final Key value.</returns>
 	public static BigInteger CalculateKey(IDigest digest, BigInteger N, BigInteger S) {
 		int padLength = (N.BitLength() + 7) / 8;
 		byte[] _S = GetPadded(S, padLength);
@@ -96,18 +91,18 @@ public partial class Srp6Utilities {
 		return new BigInteger(1, output);
 	}
 
-	/*
-	 * As {@link #calculateM1(Digest, BigInteger, BigInteger, BigInteger, BigInteger)}, but leaving
-	 * the result in the digest's own fixed-width output form for {@link #constantTimeEquals}.
-	 */
+	/// <summary>
+	/// As <see cref="Srp6Utilities.CalculateM1"/>, but leaving
+	/// the result in the digest's own fixed-width output form for <c>constantTimeEquals</c>.
+	/// </summary>
 	internal static byte[] CalculateM1Encoded(IDigest digest, BigInteger N, BigInteger A, BigInteger B, BigInteger S) {
 		return HashPaddedTriplet(digest, N, A, B, S);
 	}
 
-	/*
-	 * As {@link #calculateM2(Digest, BigInteger, BigInteger, BigInteger, BigInteger)}, but leaving
-	 * the result in the digest's own fixed-width output form for {@link #constantTimeEquals}.
-	 */
+	/// <summary>
+	/// As <see cref="Srp6Utilities.CalculateM2"/>, but leaving
+	/// the result in the digest's own fixed-width output form for <c>constantTimeEquals</c>.
+	/// </summary>
 	internal static byte[] CalculateM2Encoded(IDigest digest, BigInteger N, BigInteger A, BigInteger M1, BigInteger S) {
 		return HashPaddedTriplet(digest, N, A, M1, S);
 	}
@@ -146,20 +141,20 @@ public partial class Srp6Utilities {
 		return bs;
 	}
 
-	/*
-	 * Constant-time comparison of an evidence message received from the peer against the locally
-	 * computed one.
-	 * <p>
-	 * The expected value is kept in its raw digest-output form so the comparison runs over a fixed
-	 * number of bytes: read back as a BigInteger its encoding is minimal, so the length alone would
-	 * vary with the secret-derived value. The supplied value is a non-negative digest output too,
-	 * so one that is negative or too large to be one cannot match and is rejected before any
-	 * comparison - a decision taken purely on what the peer sent, which reveals nothing.
-	 *
-	 * @param expectedEnc the locally computed evidence message, as the digest produced it.
-	 * @param supplied the evidence message received from the peer.
-	 * @return true if the two are equal.
-	 */
+	/// <summary>
+	/// Constant-time comparison of an evidence message received from the peer against the locally
+	/// computed one.
+	/// </summary>
+	/// <param name="expectedEnc">the locally computed evidence message, as the digest produced it.</param>
+	/// <param name="supplied">the evidence message received from the peer.</param>
+	/// <returns>true if the two are equal.</returns>
+	/// <remarks>
+	/// The expected value is kept in its raw digest-output form so the comparison runs over a fixed
+	/// number of bytes: read back as a BigInteger its encoding is minimal, so the length alone would
+	/// vary with the secret-derived value. The supplied value is a non-negative digest output too,
+	/// so one that is negative or too large to be one cannot match and is rejected before any
+	/// comparison - a decision taken purely on what the peer sent, which reveals nothing.
+	/// </remarks>
 	internal static bool ConstantTimeEquals(byte[] expectedEnc, BigInteger supplied) {
 		if (supplied.Signum() < 0 || supplied.BitLength() > expectedEnc.Length * 8) {
 			return false;

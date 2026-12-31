@@ -5,10 +5,10 @@ using Asn1ia5String = Org.BouncyCastle.Asn1.Asn1ia5String;
 using DerIA5String = Org.BouncyCastle.Asn1.DerIA5String;
 
 public partial class VerisignCzagExtension : DerIA5String {
-	public VerisignCzagExtension(Asn1ia5String str) : base(str.GetString()) {
+	public VerisignCzagExtension(Asn1ia5String str) : base(str.String) {
 	}
 
 	public override string ToString() {
-		return "VerisignCzagExtension: " + this.GetString();
+		return "VerisignCzagExtension: " + this.String;
 	}
 }

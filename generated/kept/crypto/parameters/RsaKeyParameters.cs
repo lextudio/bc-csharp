@@ -114,7 +114,7 @@ namespace Org.BouncyCastle.Crypto.Parameters
                 if (iterations > 0)
                 {
                     Primes.MROutput mr = Primes.EnhancedMRProbablePrimeTest(modulus,
-                        CryptoServicesRegistrar.GetSecureRandom(), iterations);
+                        CryptoServicesRegistrar.SecureRandom, iterations);
                     if (!mr.IsProvablyComposite)
                         throw new ArgumentException("RSA modulus is not composite", nameof(modulus));
 

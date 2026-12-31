@@ -3,16 +3,16 @@ namespace Org.BouncyCastle.Pqc.Crypto.Qruov;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Lightweight public key parameters for QR-UOV. Wraps the raw encoded public
- * key bytes produced by {@link QRUOVKeyPairGenerator} for the parameter set
- * carried on the superclass.
- */
+/// <summary>
+/// Lightweight public key parameters for QR-UOV. Wraps the raw encoded public
+/// key bytes produced by <see cref="QruovKeyPairGenerator"/> for the parameter set
+/// carried on the superclass.
+/// </summary>
 public partial class QruovPublicKeyParameters : QruovKeyParameters {
 	private readonly byte[] pk;
 
 	public QruovPublicKeyParameters(QruovParameters @params, byte[] pk) : base(false, @params) {
-		if (pk.Length != @params.GetPublicKeyBytes()) {
+		if (pk.Length != @params.PublicKeyBytes) {
 			throw new System.ArgumentException("'pk' has invalid length");
 		}
 		this.pk = Arrays.Clone(pk);

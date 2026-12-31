@@ -55,7 +55,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
                 if (!(obj is PgpPublicKeyRing pgpPub))
                     throw new PgpException(Platform.GetTypeName(obj) + " found where PgpPublicKeyRing expected");
 
-                long key = pgpPub.GetPublicKey().KeyId;
+                long key = pgpPub.PublicKey.KeyId;
                 m_pubRings.Add(key, pgpPub);
                 m_order.Add(key);
             }
@@ -102,7 +102,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
 
             foreach (PgpPublicKeyRing pubRing in KeyRings)
             {
-                foreach (string nextUserID in pubRing.GetPublicKey().GetUserIds())
+                foreach (string nextUserID in pubRing.PublicKey.UserIds)
                 {
                     if (matchPartial)
                     {
@@ -186,11 +186,12 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
         }
 
         /// <summary>Return the encoded.</summary>
-        public byte[] GetEncoded()
-        {
-            MemoryStream bOut = new MemoryStream();
-            Encode(bOut);
-            return bOut.ToArray();
+        public byte[] Encoded {
+        	get {
+	            MemoryStream bOut = new MemoryStream();
+	            Encode(bOut);
+	            return bOut.ToArray();
+	        }
         }
 
         /// <summary>Write the encoding of this object.</summary>
@@ -218,7 +219,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
         public static PgpPublicKeyRingBundle AddPublicKeyRing(PgpPublicKeyRingBundle bundle,
             PgpPublicKeyRing publicKeyRing)
         {
-            long key = publicKeyRing.GetPublicKey().KeyId;
+            long key = publicKeyRing.PublicKey.KeyId;
 
             if (bundle.m_pubRings.ContainsKey(key))
                 throw new ArgumentException("Bundle already contains a key with a keyId for the passed in ring.");
@@ -243,7 +244,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
         public static PgpPublicKeyRingBundle RemovePublicKeyRing(PgpPublicKeyRingBundle bundle,
             PgpPublicKeyRing publicKeyRing)
         {
-            long key = publicKeyRing.GetPublicKey().KeyId;
+            long key = publicKeyRing.PublicKey.KeyId;
 
             if (!bundle.m_pubRings.ContainsKey(key))
                 throw new ArgumentException("Bundle does not contain a key with a keyId for the passed in ring.");

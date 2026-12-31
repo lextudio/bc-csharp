@@ -12,17 +12,17 @@ using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * <pre>
- * OOBCertHash ::= SEQUENCE {
- * hashAlg     [0] AlgorithmIdentifier     OPTIONAL,
- * certId      [1] CertId                  OPTIONAL,
- * hashVal         BIT STRING
- * -- hashVal is calculated over the DER encoding of the
- * -- self-signed certificate with the identifier certID.
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// OOBCertHash ::= SEQUENCE {
+/// hashAlg     [0] AlgorithmIdentifier     OPTIONAL,
+/// certId      [1] CertId                  OPTIONAL,
+/// hashVal         BIT STRING
+/// -- hashVal is calculated over the DER encoding of the
+/// -- self-signed certificate with the identifier certID.
+/// }
+/// </code>
+/// </summary>
 public partial class OobCertHash : Asn1Encodable {
 	private readonly AlgorithmIdentifier hashAlg;
 
@@ -95,19 +95,18 @@ public partial class OobCertHash : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * OOBCertHash ::= SEQUENCE {
-	 *                      hashAlg     [0] AlgorithmIdentifier     OPTIONAL,
-	 *                      certId      [1] CertId                  OPTIONAL,
-	 *                      hashVal         BIT STRING
-	 *                      -- hashVal is calculated over the DER encoding of the
-	 *                      -- self-signed certificate with the identifier certID.
-	 *       }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// OOBCertHash ::= SEQUENCE {
+	///                      hashAlg     [0] AlgorithmIdentifier     OPTIONAL,
+	///                      certId      [1] CertId                  OPTIONAL,
+	///                      hashVal         BIT STRING
+	///                      -- hashVal is calculated over the DER encoding of the
+	///                      -- self-signed certificate with the identifier certID.
+	///       }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		AddOptional(v, 0, hashAlg);

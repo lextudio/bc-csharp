@@ -30,14 +30,13 @@ public partial class RC4Engine : IStreamCipher {
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, 20));
 	}
 
-	/*
-	 * initialise a RC4 cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a RC4 cipher.</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (@params is KeyParameter) {
 			/*
@@ -45,7 +44,7 @@ public partial class RC4Engine : IStreamCipher {
 			 * symmetrical, so the 'forEncryption' is
 			 * irrelevant.
 			 */
-			this.workingKey = ((KeyParameter)@params).GetKey();
+			this.workingKey = ((KeyParameter)@params).Key;
 			this.forEncryption = forEncryption;
 			SetKey(workingKey);
 			CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, 20, @params, Utils.GetPurpose(forEncryption)));

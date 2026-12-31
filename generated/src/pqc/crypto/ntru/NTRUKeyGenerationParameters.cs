@@ -4,26 +4,19 @@ using Org.BouncyCastle.Sharpen;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Key generation parameters for NTRU.
- */
+/// <summary>Key generation parameters for NTRU.</summary>
 public partial class NtruKeyGenerationParameters : KeyGenerationParameters {
 	private readonly NtruParameters ntruParameters;
 
-	/*
-	 * Constructor.
-	 *
-	 * @param random a secure random number generator
-	 * @param params an NTRU parameter set
-	 */
+	/// <summary>Constructor.</summary>
+	/// <param name="random">a secure random number generator</param>
+	/// <param name="params">an NTRU parameter set</param>
 	public NtruKeyGenerationParameters(SecureRandom random, NtruParameters @params) : base(random, 0) {
 		// We won't be using strength as the key length differs between public & private key
 		this.ntruParameters = @params;
 	}
 
-	/*
-	 * @return the NTRU parameter set used for this key generation
-	 */
+	/// <returns>the NTRU parameter set used for this key generation</returns>
 	public virtual NtruParameters GetParameters() {
 		return ntruParameters;
 	}

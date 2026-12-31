@@ -7,37 +7,37 @@ using Nat = Org.BouncyCastle.Math.Raw.Nat;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
 public abstract partial class GcmUtilities {
-	public const int SIZE_BYTES = 16;
+	public const int SizeBytes = 16;
 
-	public const int SIZE_INTS = 4;
+	public const int SizeInts = 4;
 
-	public const int SIZE_LONGS = 2;
+	public const int SizeLongs = 2;
 
 	private const int E1 = unchecked((int)0xe1000000);
 
 	private const long E1L = (E1 & 0xFFFFFFFFL) << 32;
 
 	public static byte[] OneAsBytes() {
-		byte[] tmp = new byte[SIZE_BYTES];
+		byte[] tmp = new byte[SizeBytes];
 		tmp[0] = unchecked((byte)(0x80));
 		return tmp;
 	}
 
 	public static int[] OneAsInts() {
-		int[] tmp = new int[SIZE_INTS];
+		int[] tmp = new int[SizeInts];
 		tmp[0] = 1 << 31;
 		return tmp;
 	}
 
 	public static long[] OneAsLongs() {
-		long[] tmp = new long[SIZE_LONGS];
+		long[] tmp = new long[SizeLongs];
 		tmp[0] = 1L << 63;
 		return tmp;
 	}
 
 	public static byte AreEqual(byte[] x, byte[] y) {
 		int d = 0;
-		for (int i = 0; i < SIZE_BYTES; ++i) {
+		for (int i = 0; i < SizeBytes; ++i) {
 			d |= (sbyte)x[i] ^ (sbyte)y[i];
 		}
 		return (byte)unchecked((int)(Nat.CZero(unchecked((uint)(d)))));
@@ -60,47 +60,47 @@ public abstract partial class GcmUtilities {
 	}
 
 	public static byte[] AsBytes(int[] x) {
-		byte[] z = new byte[SIZE_BYTES];
-		Pack.IntToBigEndian(x, 0, SIZE_INTS, z, 0);
+		byte[] z = new byte[SizeBytes];
+		Pack.IntToBigEndian(x, 0, SizeInts, z, 0);
 		return z;
 	}
 
 	public static void AsBytes(int[] x, byte[] z) {
-		Pack.IntToBigEndian(x, 0, SIZE_INTS, z, 0);
+		Pack.IntToBigEndian(x, 0, SizeInts, z, 0);
 	}
 
 	public static byte[] AsBytes(long[] x) {
-		byte[] z = new byte[SIZE_BYTES];
-		Pack.LongToBigEndian(x, 0, SIZE_LONGS, z, 0);
+		byte[] z = new byte[SizeBytes];
+		Pack.LongToBigEndian(x, 0, SizeLongs, z, 0);
 		return z;
 	}
 
 	public static void AsBytes(long[] x, byte[] z) {
-		Pack.LongToBigEndian(x, 0, SIZE_LONGS, z, 0);
+		Pack.LongToBigEndian(x, 0, SizeLongs, z, 0);
 	}
 
 	public static int[] AsInts(byte[] x) {
-		int[] z = new int[SIZE_INTS];
-		Pack.BigEndianToInt(x, 0, z, 0, SIZE_INTS);
+		int[] z = new int[SizeInts];
+		Pack.BigEndianToInt(x, 0, z, 0, SizeInts);
 		return z;
 	}
 
 	public static void AsInts(byte[] x, int[] z) {
-		Pack.BigEndianToInt(x, 0, z, 0, SIZE_INTS);
+		Pack.BigEndianToInt(x, 0, z, 0, SizeInts);
 	}
 
 	public static long[] AsLongs(byte[] x) {
-		long[] z = new long[SIZE_LONGS];
-		Pack.BigEndianToLong(x, 0, z, 0, SIZE_LONGS);
+		long[] z = new long[SizeLongs];
+		Pack.BigEndianToLong(x, 0, z, 0, SizeLongs);
 		return z;
 	}
 
 	public static void AsLongs(byte[] x, long[] z) {
-		Pack.BigEndianToLong(x, 0, z, 0, SIZE_LONGS);
+		Pack.BigEndianToLong(x, 0, z, 0, SizeLongs);
 	}
 
 	public static void Copy(byte[] x, byte[] z) {
-		for (int i = 0; i < SIZE_BYTES; ++i) {
+		for (int i = 0; i < SizeBytes; ++i) {
 			z[i] = x[i];
 		}
 	}
@@ -176,7 +176,7 @@ public abstract partial class GcmUtilities {
 		int z1 = 0;
 		int z2 = 0;
 		int z3 = 0;
-		for (int i = 0; i < SIZE_INTS; ++i) {
+		for (int i = 0; i < SizeInts; ++i) {
 			int bits = x[i];
 			for (int j = 0; j < 32; ++j) {
 				int m1 = bits >> 31;
@@ -369,13 +369,13 @@ public abstract partial class GcmUtilities {
 	}
 
 	public static long[] PAsLongs() {
-		long[] tmp = new long[SIZE_LONGS];
+		long[] tmp = new long[SizeLongs];
 		tmp[0] = 1L << 62;
 		return tmp;
 	}
 
 	public static void Square(long[] x, long[] z) {
-		long[] t = new long[SIZE_LONGS * 2];
+		long[] t = new long[SizeLongs * 2];
 		Interleave.Expand64To128Rev(x[0], t, 0);
 		Interleave.Expand64To128Rev(x[1], t, 2);
 		long z0 = t[0];
@@ -401,7 +401,7 @@ public abstract partial class GcmUtilities {
 			++i;
 			x[i] ^= y[i];
 			++i;
-		} while (i < SIZE_BYTES);
+		} while (i < SizeBytes);
 	}
 
 	public static void Xor(byte[] x, byte[] y, int yOff) {
@@ -415,7 +415,7 @@ public abstract partial class GcmUtilities {
 			++i;
 			x[i] ^= y[yOff + i];
 			++i;
-		} while (i < SIZE_BYTES);
+		} while (i < SizeBytes);
 	}
 
 	public static void Xor(byte[] x, int xOff, byte[] y, int yOff, byte[] z, int zOff) {
@@ -429,7 +429,7 @@ public abstract partial class GcmUtilities {
 			++i;
 			z[zOff + i] = (byte)((sbyte)x[xOff + i] ^ (sbyte)y[yOff + i]);
 			++i;
-		} while (i < SIZE_BYTES);
+		} while (i < SizeBytes);
 	}
 
 	public static void Xor(byte[] x, byte[] y, int yOff, int yLen) {
@@ -455,7 +455,7 @@ public abstract partial class GcmUtilities {
 			++i;
 			z[i] = (byte)((sbyte)x[i] ^ (sbyte)y[i]);
 			++i;
-		} while (i < SIZE_BYTES);
+		} while (i < SizeBytes);
 	}
 
 	public static void Xor(int[] x, int[] y) {

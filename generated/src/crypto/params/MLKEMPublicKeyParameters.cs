@@ -9,10 +9,10 @@ public partial class MLKemPublicKeyParameters : MLKemKeyParameters {
 		return Arrays.Concatenate(t, rho);
 	}
 
-	/*
-	 * Hash code for an ML-KEM key: rho is a uniformly random seed, and equal keys share it, so it stands for the
-	 * whole key. Shared with {@link MLKEMPrivateKeyParameters} so a key pair hashes alike.
-	 */
+	/// <summary>
+	/// Hash code for an ML-KEM key: rho is a uniformly random seed, and equal keys share it, so it stands for the
+	/// whole key. Shared with <see cref="MLKemPrivateKeyParameters"/> so a key pair hashes alike.
+	/// </summary>
 	internal static int HashCode(MLKemParameters parameters, byte[] rho) {
 		return 31 * parameters.Name.GetHashCode() + Arrays.HashCode(rho);
 	}

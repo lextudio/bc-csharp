@@ -6,15 +6,12 @@ using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecret
 using MLKemExtractor = Org.BouncyCastle.Crypto.Kems.MLKemExtractor;
 using X25519PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.X25519PublicKeyParameters;
 
-/*
- * Implements the decapsulation process of the X-Wing hybrid Key Encapsulation Mechanism (KEM).
- * <p>
- * This class allows the recipient to derive the shared secret from a given ciphertext using their private key,
- * as defined in the X-Wing KEM specification.
- * </p>
- *
- * @see <a href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/07/">X-Wing KEM Draft</a>
- */
+/// <summary>Implements the decapsulation process of the X-Wing hybrid Key Encapsulation Mechanism (KEM).</summary>
+/// <seealso href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/07/"/>
+/// <remarks>
+/// This class allows the recipient to derive the shared secret from a given ciphertext using their private key,
+/// as defined in the X-Wing KEM specification.
+/// </remarks>
 public partial class XWingKemExtractor : IEncapsulatedSecretExtractor {
 	private const int MLKEM_CIPHERTEXT_SIZE = 1088;
 

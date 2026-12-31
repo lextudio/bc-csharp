@@ -9,16 +9,16 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The MonetaryValue object.
- * <pre>
- * MonetaryValue  ::=  SEQUENCE {
- *       currency              Iso4217CurrencyCode,
- *       amount               INTEGER,
- *       exponent             INTEGER }
- * -- value = amount * 10^exponent
- * </pre>
- */
+/// <summary>The MonetaryValue object.</summary>
+/// <remarks>
+/// <code>
+/// MonetaryValue  ::=  SEQUENCE {
+///       currency              Iso4217CurrencyCode,
+///       amount               INTEGER,
+///       exponent             INTEGER }
+/// -- value = amount * 10^exponent
+/// </code>
+/// </remarks>
 public partial class MonetaryValue : Asn1Encodable {
 	private Iso4217CurrencyCode currency;
 
@@ -40,7 +40,7 @@ public partial class MonetaryValue : Asn1Encodable {
 		if (seq.Count != 3) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		// currency
 		currency = Iso4217CurrencyCode.GetInstance(e.NextElement());
 		// hashAlgorithm

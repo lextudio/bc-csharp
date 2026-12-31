@@ -12,16 +12,17 @@ using BerTaggedObject = Org.BouncyCastle.Asn1.BerTaggedObject;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-8">RFC 5652</a> EncryptedData object.
- * <p>
- * <pre>
- * EncryptedData ::= SEQUENCE {
- *     version CMSVersion,
- *     encryptedContentInfo EncryptedContentInfo,
- *     unprotectedAttrs [1] IMPLICIT UnprotectedAttributes OPTIONAL }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-8">RFC 5652</see> EncryptedData object.
+/// </summary>
+/// <remarks>
+/// <code>
+/// EncryptedData ::= SEQUENCE {
+///     version CMSVersion,
+///     encryptedContentInfo EncryptedContentInfo,
+///     unprotectedAttrs [1] IMPLICIT UnprotectedAttributes OPTIONAL }
+/// </code>
+/// </remarks>
 public partial class EncryptedData : Asn1Encodable {
 	private DerInteger version;
 
@@ -29,19 +30,17 @@ public partial class EncryptedData : Asn1Encodable {
 
 	private Asn1Set unprotectedAttrs;
 
-	/*
-	 * Return an EncryptedData object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link EncryptedData} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats
-	 * </ul>
-	 *
-	 * @param o the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an EncryptedData object from the given object.</summary>
+	/// <param name="o">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="EncryptedData"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static EncryptedData GetInstance(object o) {
 		if (o is EncryptedData) {
 			return (EncryptedData)o;
@@ -68,7 +67,7 @@ public partial class EncryptedData : Asn1Encodable {
 		this.version = DerInteger.GetInstance(seq.GetObjectAt(0));
 		this.encryptedContentInfo = global::Org.BouncyCastle.Asn1.Cms.EncryptedContentInfo.GetInstance(seq.GetObjectAt(1));
 		if (seq.Count == 3) {
-			this.unprotectedAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(2), IBerTags.CONTEXT_SPECIFIC, 1), false);
+			this.unprotectedAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(2), IBerTags.ContextSpecific, 1), false);
 		}
 	}
 
@@ -90,9 +89,7 @@ public partial class EncryptedData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(version);

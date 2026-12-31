@@ -7,24 +7,22 @@ using ContentType = Org.BouncyCastle.Tls.ContentType;
 using ITlsDtls13Cipher = Org.BouncyCastle.Tls.Crypto.ITlsDtls13Cipher;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 using SecurityParameters = Org.BouncyCastle.Tls.SecurityParameters;
-using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
+using ITlsCipher = Org.BouncyCastle.Tls.Crypto.ITlsCipher;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
 using TlsDecodeResult = Org.BouncyCastle.Tls.Crypto.TlsDecodeResult;
 using TlsEncodeResult = Org.BouncyCastle.Tls.Crypto.TlsEncodeResult;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-/*
- * A generic AEAD cipher, covering TLS 1.2, TLS 1.3 and DTLS 1.3 record protection.
- */
-public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
-	public const int AEAD_CCM = 1;
+/// <summary>A generic AEAD cipher, covering TLS 1.2, TLS 1.3 and DTLS 1.3 record protection.</summary>
+public sealed partial class TlsAeadCipher : ITlsCipher, ITlsDtls13Cipher {
+	public const int AeadCcm = 1;
 
-	public const int AEAD_CHACHA20_POLY1305 = 2;
+	public const int AeadChacha20Poly1305 = 2;
 
-	public const int AEAD_GCM = 3;
+	public const int AeadGcm = 3;
 
 	private const int NONCE_RFC5288 = 1;
 
@@ -56,9 +54,9 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 
 	private readonly int m_record_iv_length;
 
-	private readonly TlsAeadCipherImpl m_decryptCipher;
+	private readonly ITlsAeadCipherImpl m_decryptCipher;
 
-	private readonly TlsAeadCipherImpl m_encryptCipher;
+	private readonly ITlsAeadCipherImpl m_encryptCipher;
 
 	private readonly byte[] m_decryptNonce;
 
@@ -84,19 +82,19 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 
 	private readonly ITlsRecordNumberMask encryptMask;
 
-	/* @deprecated Use version with extra 'nonceGeneratorFactory' parameter */
-	public TlsAeadCipher(TlsCryptoParameters cryptoParams, TlsAeadCipherImpl encryptCipher, TlsAeadCipherImpl decryptCipher, int keySize, int macSize, int aeadType) : this(cryptoParams, encryptCipher, decryptCipher, keySize, macSize, aeadType, null) {
+	/// <remarks>Deprecated. Use version with extra 'nonceGeneratorFactory' parameter</remarks>
+	public TlsAeadCipher(TlsCryptoParameters cryptoParams, ITlsAeadCipherImpl encryptCipher, ITlsAeadCipherImpl decryptCipher, int keySize, int macSize, int aeadType) : this(cryptoParams, encryptCipher, decryptCipher, keySize, macSize, aeadType, null) {
 	}
 
-	public TlsAeadCipher(TlsCryptoParameters cryptoParams, TlsAeadCipherImpl encryptCipher, TlsAeadCipherImpl decryptCipher, int keySize, int macSize, int aeadType, IAeadNonceGeneratorFactory nonceGeneratorFactory) : this(cryptoParams, encryptCipher, decryptCipher, keySize, macSize, aeadType, nonceGeneratorFactory, null, null) {
+	public TlsAeadCipher(TlsCryptoParameters cryptoParams, ITlsAeadCipherImpl encryptCipher, ITlsAeadCipherImpl decryptCipher, int keySize, int macSize, int aeadType, IAeadNonceGeneratorFactory nonceGeneratorFactory) : this(cryptoParams, encryptCipher, decryptCipher, keySize, macSize, aeadType, nonceGeneratorFactory, null, null) {
 	}
 
-	/*
-	 * @param encryptMask record number encryption mask for the sending direction (DTLS 1.3 only, may be null
-	 *        when DTLS 1.3 will not be negotiated).
-	 * @param decryptMask record number encryption mask for the receiving direction (DTLS 1.3 only).
-	 */
-	public TlsAeadCipher(TlsCryptoParameters cryptoParams, TlsAeadCipherImpl encryptCipher, TlsAeadCipherImpl decryptCipher, int keySize, int macSize, int aeadType, IAeadNonceGeneratorFactory nonceGeneratorFactory, ITlsRecordNumberMask encryptMask, ITlsRecordNumberMask decryptMask) {
+	/// <param name="encryptMask">
+	/// record number encryption mask for the sending direction (DTLS 1.3 only, may be null
+	///        when DTLS 1.3 will not be negotiated).
+	/// </param>
+	/// <param name="decryptMask">record number encryption mask for the receiving direction (DTLS 1.3 only).</param>
+	public TlsAeadCipher(TlsCryptoParameters cryptoParams, ITlsAeadCipherImpl encryptCipher, ITlsAeadCipherImpl decryptCipher, int keySize, int macSize, int aeadType, IAeadNonceGeneratorFactory nonceGeneratorFactory, ITlsRecordNumberMask encryptMask, ITlsRecordNumberMask decryptMask) {
 		/*
 		 * The parameters in force, not specifically the handshake ones: a DTLS 1.3 key update builds a
 		 * cipher after the handshake has completed, when only the connection parameters remain. During a
@@ -169,7 +167,7 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 		if (keyBlockSize != pos) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
-		if (AEAD_GCM == aeadType && nonceGeneratorFactory != null) {
+		if (AeadGcm == aeadType && nonceGeneratorFactory != null) {
 			int nonceLength = m_fixed_iv_length + m_record_iv_length;
 			byte[] baseNonce = Arrays.CopyOf(m_encryptNonce, nonceLength);
 			int counterSizeInBits;
@@ -463,11 +461,11 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 	}
 
 	public void RekeyDecoder() {
-		RekeyCipher(m_cryptoParams.GetSecurityParametersConnection(), m_decryptCipher, m_decryptNonce, decryptMask, !m_cryptoParams.IsServer);
+		RekeyCipher(m_cryptoParams.SecurityParametersConnection, m_decryptCipher, m_decryptNonce, decryptMask, !m_cryptoParams.IsServer);
 	}
 
 	public void RekeyEncoder() {
-		RekeyCipher(m_cryptoParams.GetSecurityParametersConnection(), m_encryptCipher, m_encryptNonce, encryptMask, m_cryptoParams.IsServer);
+		RekeyCipher(m_cryptoParams.SecurityParametersConnection, m_encryptCipher, m_encryptNonce, encryptMask, m_cryptoParams.IsServer);
 	}
 
 	public bool UsesOpaqueRecordTypeDecode() {
@@ -519,11 +517,11 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 		}
 	}
 
-	private void RekeyCipher(SecurityParameters securityParameters, TlsAeadCipherImpl cipher, byte[] nonce, ITlsRecordNumberMask mask, bool serverSecret) {
+	private void RekeyCipher(SecurityParameters securityParameters, ITlsAeadCipherImpl cipher, byte[] nonce, ITlsRecordNumberMask mask, bool serverSecret) {
 		if (!isTLSv13) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
-		TlsSecret secret = serverSecret ? securityParameters.TrafficSecretServer : securityParameters.TrafficSecretClient;
+		ITlsSecret secret = serverSecret ? securityParameters.TrafficSecretServer : securityParameters.TrafficSecretClient;
 		// TODO[tls13] For early data, have to disable server->client
 		if (null == secret) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
@@ -531,7 +529,7 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 		Setup13Cipher(cipher, nonce, mask, secret, securityParameters.PrfCryptoHashAlgorithm);
 	}
 
-	private void Setup13Cipher(TlsAeadCipherImpl cipher, byte[] nonce, ITlsRecordNumberMask mask, TlsSecret secret, int cryptoHashAlgorithm) {
+	private void Setup13Cipher(ITlsAeadCipherImpl cipher, byte[] nonce, ITlsRecordNumberMask mask, ITlsSecret secret, int cryptoHashAlgorithm) {
 		// RFC 9147 5.9. DTLS 1.3 derives with the "dtls13" label prefix rather than TLS 1.3's "tls13 ".
 		byte[] key = HkdfExpandLabel(secret, cryptoHashAlgorithm, "key", m_keySize, isDTLSv13).Extract();
 		byte[] iv = HkdfExpandLabel(secret, cryptoHashAlgorithm, "iv", m_fixed_iv_length, isDTLSv13).Extract();
@@ -551,17 +549,17 @@ public sealed partial class TlsAeadCipher : TlsCipher, ITlsDtls13Cipher {
 
 	private static int GetNonceMode(bool isTLSv13, int aeadType) {
 		switch (aeadType) {
-		case AEAD_CCM:
-		case AEAD_GCM:
+		case AeadCcm:
+		case AeadGcm:
 			return isTLSv13 ? NONCE_RFC7905 : NONCE_RFC5288;
-		case AEAD_CHACHA20_POLY1305:
+		case AeadChacha20Poly1305:
 			return NONCE_RFC7905;
 		default:
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 	}
 
-	private static TlsSecret HkdfExpandLabel(TlsSecret secret, int cryptoHashAlgorithm, string label, int length, bool isDTLS) {
+	private static ITlsSecret HkdfExpandLabel(ITlsSecret secret, int cryptoHashAlgorithm, string label, int length, bool isDTLS) {
 		return TlsCryptoUtilities.HkdfExpandLabel(secret, cryptoHashAlgorithm, label, TlsUtilities.EmptyBytes, length, isDTLS);
 	}
 }

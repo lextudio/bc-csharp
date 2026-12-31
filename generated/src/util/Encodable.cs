@@ -2,16 +2,11 @@ namespace Org.BouncyCastle.Utilities;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Interface implemented by objects that can be converted into byte arrays.
- */
+/// <summary>Interface implemented by objects that can be converted into byte arrays.</summary>
 public partial interface IEncodable {
-	/*
-	 * Return a byte array representing the implementing object.
-	 *
-	 * @return a byte array representing the encoding.
-	 * @throws java.io.IOException if an issue arises generation the encoding.
-	 */
+	/// <summary>Return a byte array representing the implementing object.</summary>
+	/// <returns>a byte array representing the encoding.</returns>
+	/// <remarks>Throws <c>java.io.IOException</c> if an issue arises generation the encoding.</remarks>
 	byte[] GetEncoded();
 }
 

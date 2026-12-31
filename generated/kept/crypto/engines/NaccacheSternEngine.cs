@@ -142,19 +142,20 @@ namespace Org.BouncyCastle.Crypto.Engines
         *
         * @see Org.BouncyCastle.Crypto.AsymmetricBlockCipher#GetInputBlockSize()
         */
-        public virtual int GetInputBlockSize()
-        {
-            if (forEncryption)
-            {
-                // We can only encrypt values up to lowerSigmaBound
-                return (key.LowerSigmaBound + 7) / 8 - 1;
-            }
-            else
-            {
-                // We pad to modulus-size bytes for easier decryption.
-// return key.Modulus.ToByteArray().Length;
-                return key.Modulus.BitLength / 8 + 1;
-            }
+        public virtual int InputBlockSize {
+        	get {
+	            if (forEncryption)
+	            {
+	                // We can only encrypt values up to lowerSigmaBound
+	                return (key.LowerSigmaBound + 7) / 8 - 1;
+	            }
+	            else
+	            {
+	                // We pad to modulus-size bytes for easier decryption.
+	// return key.Modulus.ToByteArray().Length;
+	                return key.Modulus.BitLength / 8 + 1;
+	            }
+	        }
         }
 
         /**
@@ -162,19 +163,20 @@ namespace Org.BouncyCastle.Crypto.Engines
         *
         * @see Org.BouncyCastle.Crypto.AsymmetricBlockCipher#GetOutputBlockSize()
         */
-        public virtual int GetOutputBlockSize()
-        {
-            if (forEncryption)
-            {
-                // encrypted Data is always padded up to modulus size
-// return key.Modulus.ToByteArray().Length;
-                return key.Modulus.BitLength / 8 + 1;
-            }
-            else
-            {
-                // decrypted Data has upper limit lowerSigmaBound
-                return (key.LowerSigmaBound + 7) / 8 - 1;
-            }
+        public virtual int OutputBlockSize {
+        	get {
+	            if (forEncryption)
+	            {
+	                // encrypted Data is always padded up to modulus size
+	// return key.Modulus.ToByteArray().Length;
+	                return key.Modulus.BitLength / 8 + 1;
+	            }
+	            else
+	            {
+	                // decrypted Data has upper limit lowerSigmaBound
+	                return (key.LowerSigmaBound + 7) / 8 - 1;
+	            }
+	        }
         }
 
         /**
@@ -188,7 +190,7 @@ namespace Org.BouncyCastle.Crypto.Engines
             if (key == null)
                 throw new InvalidOperationException("NaccacheStern engine not initialised");
 
-            int inBlockSize = GetInputBlockSize();
+            int inBlockSize = InputBlockSize;
 
             if (length > inBlockSize + 1)
                 throw new DataLengthException("input too large for Naccache-Stern cipher.\n");
@@ -310,7 +312,7 @@ namespace Org.BouncyCastle.Crypto.Engines
         public virtual byte[] AddCryptedBlocks(byte[] block1, byte[] block2)
         {
             // check for correct blocksize
-            int blockSize = forEncryption ? GetOutputBlockSize() : GetInputBlockSize();
+            int blockSize = forEncryption ? OutputBlockSize : InputBlockSize;
 
             if (block1.Length > blockSize || block2.Length > blockSize)
                 throw new InvalidCipherTextException("BlockLength too large for simple addition.\n");
@@ -334,12 +336,12 @@ namespace Org.BouncyCastle.Crypto.Engines
         */
         public virtual byte[] ProcessData(byte[] data)
         {
-            int inBlockSize = GetInputBlockSize();
+            int inBlockSize = InputBlockSize;
 
             if (data.Length <= inBlockSize)
                 return ProcessBlock(data, 0, data.Length);
 
-            int outBlockSize = GetOutputBlockSize();
+            int outBlockSize = OutputBlockSize;
             int datapos = 0;
             int retpos = 0;
             byte[] retval = new byte[(data.Length / inBlockSize + 1) * outBlockSize];

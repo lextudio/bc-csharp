@@ -3,15 +3,13 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Public/Secret BCPGKey which is encoded as an array of octets rather than an MPI.
- */
+/// <summary>Public/Secret BCPGKey which is encoded as an array of octets rather than an MPI.</summary>
 public abstract partial class OctetArrayBcpgKey : BcpgObject, IBcpgKey {
 	private readonly byte[] key;
 
 	internal OctetArrayBcpgKey(int length, BcpgInputStream @in) {
-		if (length > PublicKeyPacket.MAX_LEN) {
-			throw new System.IO.IOException("Max key length (" + PublicKeyPacket.MAX_LEN + ") exceeded (" + length + ")");
+		if (length > PublicKeyPacket.MaxLen) {
+			throw new System.IO.IOException("Max key length (" + PublicKeyPacket.MaxLen + ") exceeded (" + length + ")");
 		}
 		key = new byte[length];
 		@in.ReadFully(key);
@@ -25,11 +23,8 @@ public abstract partial class OctetArrayBcpgKey : BcpgObject, IBcpgKey {
 		JavaSystem.Arraycopy(key, 0, this.key, 0, length);
 	}
 
-	/*
-	 * return the standard PGP encoding of the key.
-	 *
-	 * @see org.bouncycastle.bcpg.BCPGKey#getEncoded()
-	 */
+	/// <summary>return the standard PGP encoding of the key.</summary>
+	/// <seealso cref="IBcpgKey.GetEncoded"/>
 	public override byte[] GetEncoded() {
 		try {
 			return base.GetEncoded();

@@ -7,12 +7,12 @@ using Integers = Org.BouncyCastle.Utilities.Integers;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using XoodyakDigest = Org.BouncyCastle.Crypto.Digests.XoodyakDigest;
 
-/*
- * Xoodyak v1, <a href="https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/xoodyak-spec-final.pdf"></a>
- * <p>
- * Xoodyak with reference to C Reference Impl from: <a href="https://github.com/XKCP/XKCP"></a>
- * </p>
- */
+/// <summary>
+/// Xoodyak v1, <see href="https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/xoodyak-spec-final.pdf"></see>
+/// </summary>
+/// <remarks>
+/// Xoodyak with reference to C Reference Impl from: <see href="https://github.com/XKCP/XKCP"></see>
+/// </remarks>
 public partial class XoodyakEngine : AeadBaseEngine {
 	private readonly byte[] state;
 

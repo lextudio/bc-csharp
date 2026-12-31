@@ -8,12 +8,11 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The object that contains the public key stored in a certificate.
- * <p>
- * The getEncoded() method in the public keys in the JCE produces a DER
- * encoded one of these.
- */
+/// <summary>The object that contains the public key stored in a certificate.</summary>
+/// <remarks>
+/// The getEncoded() method in the public keys in the JCE produces a DER
+/// encoded one of these.
+/// </remarks>
 public partial class SubjectPublicKeyInfo : Asn1Encodable {
 	private AlgorithmIdentifier algId;
 
@@ -48,14 +47,12 @@ public partial class SubjectPublicKeyInfo : Asn1Encodable {
 		this.algId = algId;
 	}
 
-	/*
-	@deprecated use SubjectPublicKeyInfo.getInstance()
-	 */
+	/// <remarks>Deprecated. use SubjectPublicKeyInfo.getInstance()</remarks>
 	public SubjectPublicKeyInfo(Asn1Sequence seq) {
 		if (seq.Count != 2) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		this.algId = AlgorithmIdentifier.GetInstance(e.NextElement());
 		this.keyData = DerBitString.GetInstance(e.NextElement());
 	}
@@ -66,60 +63,58 @@ public partial class SubjectPublicKeyInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @deprecated use getAlgorithm()
-	 * @return    alg ID.
-	 */
+	/// <returns>alg ID.</returns>
+	/// <remarks>Deprecated. use getAlgorithm()</remarks>
 	public virtual AlgorithmIdentifier AlgorithmID {
 		get {
 			return algId;
 		}
 	}
 
-	/*
-	 * for when the public key is an encoded object - if the bitstring
-	 * can't be decoded this routine throws an IOException.
-	 *
-	 * @throws IOException - if the bit string doesn't represent a DER
-	 * encoded object.
-	 * @return the public key as an ASN.1 primitive.
-	 */
+	/// <summary>
+	/// for when the public key is an encoded object - if the bitstring
+	/// can't be decoded this routine throws an IOException.
+	/// </summary>
+	/// <returns>the public key as an ASN.1 primitive.</returns>
+	/// <remarks>
+	/// Throws <c>IOException</c> - if the bit string doesn't represent a DER
+	/// encoded object.
+	/// </remarks>
 	public virtual Asn1Object ParsePublicKey() {
-		return Asn1Object.FromByteArray(keyData.GetOctets());
+		return Asn1Object.FromByteArray(keyData.Octets);
 	}
 
-	/*
-	 * for when the public key is an encoded object - if the bitstring
-	 * can't be decoded this routine throws an IOException.
-	 *
-	 * @throws IOException - if the bit string doesn't represent a DER
-	 * encoded object.
-	 * @deprecated use parsePublicKey
-	 * @return the public key as an ASN.1 primitive.
-	 */
-	public virtual Asn1Object GetParsedPublicKey() {
-		return Asn1Object.FromByteArray(keyData.GetOctets());
+	/// <summary>
+	/// for when the public key is an encoded object - if the bitstring
+	/// can't be decoded this routine throws an IOException.
+	/// </summary>
+	/// <value>the public key as an ASN.1 primitive.</value>
+	/// <remarks>
+	/// <para>Throws <c>IOException</c> - if the bit string doesn't represent a DER
+	/// encoded object.</para><para>Deprecated. use parsePublicKey</para>
+	/// </remarks>
+	public virtual Asn1Object ParsedPublicKey {
+		get {
+			return Asn1Object.FromByteArray(keyData.Octets);
+		}
 	}
 
-	/*
-	 * for when the public key is raw bits.
-	 *
-	 * @return the public key as the raw bit string...
-	 */
+	/// <summary>for when the public key is raw bits.</summary>
+	/// <returns>the public key as the raw bit string...</returns>
 	public virtual DerBitString PublicKey {
 		get {
 			return keyData;
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * SubjectPublicKeyInfo ::= SEQUENCE {
-	 *                          algorithm AlgorithmIdentifier,
-	 *                          publicKey BIT STRING }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// SubjectPublicKeyInfo ::= SEQUENCE {
+	///                          algorithm AlgorithmIdentifier,
+	///                          publicKey BIT STRING }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(algId, keyData);
 	}

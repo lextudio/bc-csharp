@@ -4,17 +4,12 @@ using Org.BouncyCastle.Sharpen;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * XMSS^MT key-pair generation parameters.
- */
+/// <summary>XMSS^MT key-pair generation parameters.</summary>
 public sealed partial class XmssmtKeyGenerationParameters : KeyGenerationParameters {
 	private readonly XmssmtParameters xmssmtParameters;
 
-	/*
-	 * XMSSMT constructor...
-	 *
-	 * @param prng   Secure random to use.
-	 */
+	/// <summary>XMSSMT constructor...</summary>
+	/// <param name="prng">Secure random to use.</param>
 	public XmssmtKeyGenerationParameters(XmssmtParameters xmssmtParameters, SecureRandom prng) : base(prng, -1) {
 		this.xmssmtParameters = xmssmtParameters;
 	}

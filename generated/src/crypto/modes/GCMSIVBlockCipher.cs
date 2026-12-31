@@ -18,140 +18,96 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using Tables4kGcmMultiplier = Org.BouncyCastle.Crypto.Modes.Gcm.Tables4kGcmMultiplier;
 
-/*
- * GCM-SIV Mode.
- * <p>It should be noted that the specified limit of 2<sup>36</sup> bytes is not supported. This is because all bytes are
- * cached in a <b>ByteArrayOutputStream</b> object (which has a limit of a little less than 2<sup>31</sup> bytes),
- * and are output on the <b>doFinal</b>() call (which can only process a maximum of 2<sup>31</sup> bytes).</p>
- * <p>The practical limit of 2<sup>31</sup> - 24 bytes is policed, and attempts to breach the limit will be rejected</p>
- * <p>In order to properly support the higher limit, an extended form of <b>ByteArrayOutputStream</b> would be needed
- * which would use multiple arrays to store the data. In addition, a new <b>doOutput</b> method would be required (similar
- * to that in <b>XOF</b> digests), which would allow the data to be output over multiple calls. Alternatively an extended
- * form of <b>ByteArrayInputStream</b> could be used to deliver the data.</p>
- */
+/// <summary>GCM-SIV Mode.</summary>
+/// <remarks>
+/// <para>It should be noted that the specified limit of 236 bytes is not supported. This is because all bytes are
+/// cached in a ByteArrayOutputStream object (which has a limit of a little less than 231 bytes),
+/// and are output on the doFinal() call (which can only process a maximum of 231 bytes).</para>
+/// <para>The practical limit of 231 - 24 bytes is policed, and attempts to breach the limit will be rejected</para>
+/// <para>In order to properly support the higher limit, an extended form of ByteArrayOutputStream would be needed
+/// which would use multiple arrays to store the data. In addition, a new doOutput method would be required (similar
+/// to that in XOF digests), which would allow the data to be output over multiple calls. Alternatively an extended
+/// form of ByteArrayInputStream could be used to deliver the data.</para>
+/// </remarks>
 public partial class GcmSivBlockCipher : IAeadBlockCipher {
-	/*
-	 * The buffer length.
-	 */
+	/// <summary>The buffer length.</summary>
 	private const int BUFLEN = 16;
 
-	/*
-	 * The halfBuffer length.
-	 */
+	/// <summary>The halfBuffer length.</summary>
 	private const int HALFBUFLEN = BUFLEN >> 1;
 
-	/*
-	 * The nonce length.
-	 */
+	/// <summary>The nonce length.</summary>
 	private const int NONCELEN = 12;
 
-	/*
-	 * The maximum data length (AEAD/PlainText). Due to implementation constraints this is restricted to the maximum
-	 * array length (https://programming.guide/java/array-maximum-length.html) minus the BUFLEN to allow for the MAC
-	 */
+	/// <summary>
+	/// The maximum data length (AEAD/PlainText). Due to implementation constraints this is restricted to the maximum
+	/// array length (https://programming.guide/java/array-maximum-length.html) minus the BUFLEN to allow for the MAC
+	/// </summary>
 	private const int MAX_DATALEN = Integer.MAX_VALUE - 8 - BUFLEN;
 
-	/*
-	 * The top bit mask.
-	 */
+	/// <summary>The top bit mask.</summary>
 	private const byte MASK = unchecked((byte)(0x80));
 
-	/*
-	 * The addition constant.
-	 */
+	/// <summary>The addition constant.</summary>
 	private const byte ADD = unchecked((byte)(0xE1));
 
-	/*
-	 * The initialisation flag.
-	 */
+	/// <summary>The initialisation flag.</summary>
 	private const int INIT = 1;
 
-	/*
-	 * The aeadComplete flag.
-	 */
+	/// <summary>The aeadComplete flag.</summary>
 	private const int AEAD_COMPLETE = 2;
 
-	/*
-	 * The cipher.
-	 */
+	/// <summary>The cipher.</summary>
 	private readonly IBlockCipher theCipher;
 
-	/*
-	 * The multiplier.
-	 */
+	/// <summary>The multiplier.</summary>
 	private readonly IGcmMultiplier theMultiplier;
 
-	/*
-	 * The gHash buffer.
-	 */
+	/// <summary>The gHash buffer.</summary>
 	private readonly byte[] theGHash = new byte[BUFLEN];
 
-	/*
-	 * The reverse buffer.
-	 */
+	/// <summary>The reverse buffer.</summary>
 	private readonly byte[] theReverse = new byte[BUFLEN];
 
-	/*
-	 * The aeadHasher.
-	 */
+	/// <summary>The aeadHasher.</summary>
 	private readonly GcmSivBlockCipher.GcmSivHasher theAEADHasher;
 
-	/*
-	 * The dataHasher.
-	 */
+	/// <summary>The dataHasher.</summary>
 	private readonly GcmSivBlockCipher.GcmSivHasher theDataHasher;
 
-	/*
-	 * The plainDataStream.
-	 */
+	/// <summary>The plainDataStream.</summary>
 	private GcmSivBlockCipher.GcmSivCache thePlain;
 
-	/*
-	 * The encryptedDataStream (decryption only).
-	 */
+	/// <summary>The encryptedDataStream (decryption only).</summary>
 	private GcmSivBlockCipher.GcmSivCache theEncData;
 
-	/*
-	 * Are we encrypting?
-	 */
+	/// <summary>Are we encrypting?</summary>
 	private bool forEncryption;
 
-	/*
-	 * The initialAEAD.
-	 */
+	/// <summary>The initialAEAD.</summary>
 	private byte[] theInitialAEAD;
 
-	/*
-	 * The nonce.
-	 */
+	/// <summary>The nonce.</summary>
 	private byte[] theNonce;
 
-	/*
-	 * The flags.
-	 */
+	/// <summary>The flags.</summary>
 	private int theFlags;
 
 	// defined fixed
 	private byte[] macBlock = new byte[16];
 
-	/*
-	 * Constructor.
-	 */
+	/// <summary>Constructor.</summary>
 	public GcmSivBlockCipher() : this(AesEngine.NewInstance()) {
 	}
 
-	/*
-	 * Constructor.
-	 * @param pCipher the underlying cipher
-	 */
+	/// <summary>Constructor.</summary>
+	/// <param name="pCipher">the underlying cipher</param>
 	public GcmSivBlockCipher(IBlockCipher pCipher) : this(pCipher, new Tables4kGcmMultiplier()) {
 	}
 
-	/*
-	 * Constructor.
-	 * @param pCipher the underlying cipher
-	 * @param pMultiplier the multiplier
-	 */
+	/// <summary>Constructor.</summary>
+	/// <param name="pCipher">the underlying cipher</param>
+	/// <param name="pMultiplier">the multiplier</param>
 	public GcmSivBlockCipher(IBlockCipher pCipher, IGcmMultiplier pMultiplier) {
 		/* Ensure that the cipher is the correct size */
 		if (pCipher.GetBlockSize() != BUFLEN) {
@@ -179,13 +135,13 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		/* Access parameters */
 		if (cipherParameters is AeadParameters) {
 			AeadParameters myAEAD = (AeadParameters)cipherParameters;
-			myInitialAEAD = myAEAD.GetAssociatedText();
-			myNonce = myAEAD.GetNonce();
+			myInitialAEAD = myAEAD.AssociatedText;
+			myNonce = myAEAD.Nonce;
 			myKey = myAEAD.Key;
 		}
 		else if (cipherParameters is ParametersWithIV) {
 			ParametersWithIV myParms = (ParametersWithIV)cipherParameters;
-			myNonce = myParms.GetIV();
+			myNonce = myParms.IV;
 			myKey = (KeyParameter)myParms.Parameters;
 		}
 		else {
@@ -214,10 +170,8 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	/*
-	 * check AEAD status.
-	 * @param pLen the aeadLength
-	 */
+	/// <summary>check AEAD status.</summary>
+	/// <param name="pLen">the aeadLength</param>
 	private void CheckAEADStatus(int pLen) {
 		/* Check we are initialised */
 		if ((theFlags & INIT) == 0) {
@@ -233,10 +187,8 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	/*
-	 * check status.
-	 * @param pLen the dataLength
-	 */
+	/// <summary>check status.</summary>
+	/// <param name="pLen">the dataLength</param>
 	private void CheckStatus(int pLen) {
 		/* Check we are initialised */
 		if ((theFlags & INIT) == 0) {
@@ -339,8 +291,10 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	public virtual byte[] GetMac() {
-		return Arrays.Clone(macBlock);
+	public virtual byte[] Mac {
+		get {
+			return Arrays.Clone(macBlock);
+		}
 	}
 
 	public virtual int GetUpdateOutputSize(int pLen) {
@@ -359,9 +313,7 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		ResetStreams();
 	}
 
-	/*
-	 * Reset Streams.
-	 */
+	/// <summary>Reset Streams.</summary>
 	private void ResetStreams() {
 		/* Clear the plainText buffer */
 		if (thePlain != null) {
@@ -381,22 +333,18 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	/*
-	 * Obtain buffer length (allowing for null).
-	 * @param pBuffer the buffere
-	 * @return the length
-	 */
+	/// <summary>Obtain buffer length (allowing for null).</summary>
+	/// <param name="pBuffer">the buffere</param>
+	/// <returns>the length</returns>
 	private static int BufLength(byte[] pBuffer) {
 		return pBuffer == null ? 0 : pBuffer.Length;
 	}
 
-	/*
-	 * Check buffer.
-	 * @param pBuffer the buffer
-	 * @param pOffset the offset
-	 * @param pLen the length
-	 * @param pOutput is this an output buffer?
-	 */
+	/// <summary>Check buffer.</summary>
+	/// <param name="pBuffer">the buffer</param>
+	/// <param name="pOffset">the offset</param>
+	/// <param name="pLen">the length</param>
+	/// <param name="pOutput">is this an output buffer?</param>
 	private static void CheckBuffer(byte[] pBuffer, int pOffset, int pLen, bool pOutput) {
 		/* Access lengths */
 		int myBufLen = BufLength(pBuffer);
@@ -408,13 +356,11 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	/*
-	 * encrypt data stream.
-	 * @param pCounter the counter
-	 * @param pTarget the target buffer
-	 * @param pOffset the target offset
-	 * @return the length of data encrypted
-	 */
+	/// <summary>encrypt data stream.</summary>
+	/// <param name="pCounter">the counter</param>
+	/// <param name="pTarget">the target buffer</param>
+	/// <param name="pOffset">the target offset</param>
+	/// <returns>the length of data encrypted</returns>
 	private int EncryptPlain(byte[] pCounter, byte[] pTarget, int pOffset) {
 		/* Access buffer and length */
 		byte[] mySrc = thePlain.GetBuffer();
@@ -441,10 +387,8 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		return thePlain.Size();
 	}
 
-	/*
-	 * decrypt data stream.
-	 * @throws InvalidCipherTextException on data too short or mac check failed
-	 */
+	/// <summary>decrypt data stream.</summary>
+	/// <exception cref="InvalidCipherTextException">on data too short or mac check failed</exception>
 	private void DecryptPlain() {
 		/* Access buffer and length */
 		byte[] mySrc = theEncData.GetBuffer();
@@ -483,10 +427,8 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		JavaSystem.Arraycopy(myTag, 0, macBlock, 0, macBlock.Length);
 	}
 
-	/*
-	 * calculate tag.
-	 * @return the calculated tag
-	 */
+	/// <summary>calculate tag.</summary>
+	/// <returns>the calculated tag</returns>
 	private byte[] CalculateTag() {
 		/* Complete the hash */
 		theDataHasher.completeHash();
@@ -504,10 +446,8 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		return myResult;
 	}
 
-	/*
-	 * complete polyVAL.
-	 * @return the calculated value
-	 */
+	/// <summary>complete polyVAL.</summary>
+	/// <returns>the calculated value</returns>
 	private byte[] CompletePolyVal() {
 		/* Build the polyVal result */
 		byte[] myResult = new byte[BUFLEN];
@@ -516,34 +456,28 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		return myResult;
 	}
 
-	/*
-	 * process lengths.
-	 */
+	/// <summary>process lengths.</summary>
 	private void GHashLengths() {
 		/* Create reversed bigEndian buffer to keep it simple */
 		byte[] myIn = new byte[BUFLEN];
-		Pack.LongToBigEndian(Bytes.SIZE * unchecked((long)(theDataHasher.getBytesProcessed())), myIn, 0);
-		Pack.LongToBigEndian(Bytes.SIZE * unchecked((long)(theAEADHasher.getBytesProcessed())), myIn, Longs.BYTES);
+		Pack.LongToBigEndian(Bytes.Size * unchecked((long)(theDataHasher.getBytesProcessed())), myIn, 0);
+		Pack.LongToBigEndian(Bytes.Size * unchecked((long)(theAEADHasher.getBytesProcessed())), myIn, Longs.Bytes);
 		/* hash value */
 		GHASH(myIn);
 	}
 
-	/*
-	 * perform the next GHASH step.
-	 * @param pNext the next value
-	 */
+	/// <summary>perform the next GHASH step.</summary>
+	/// <param name="pNext">the next value</param>
 	private void GHASH(byte[] pNext) {
 		XorBlock(theGHash, pNext);
 		theMultiplier.MultiplyH(theGHash);
 	}
 
-	/*
-	 * Byte reverse a buffer.
-	 * @param pInput the input buffer
-	 * @param pOffset the offset
-	 * @param pLength the length of data (<= BUFLEN)
-	 * @param pOutput the output buffer
-	 */
+	/// <summary>Byte reverse a buffer.</summary>
+	/// <param name="pInput">the input buffer</param>
+	/// <param name="pOffset">the offset</param>
+	/// <param name="pLength">the length of data (&lt;= BUFLEN)</param>
+	/// <param name="pOutput">the output buffer</param>
 	private static void FillReverse(byte[] pInput, int pOffset, int pLength, byte[] pOutput) {
 		/* Loop through the buffer */
 		for (int i = 0, j = BUFLEN - 1; i < pLength; i++, j--) {
@@ -552,11 +486,9 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	/*
-	 * xor a full block buffer.
-	 * @param pLeft the left operand and result
-	 * @param pRight the right operand
-	 */
+	/// <summary>xor a full block buffer.</summary>
+	/// <param name="pLeft">the left operand and result</param>
+	/// <param name="pRight">the right operand</param>
 	private static void XorBlock(byte[] pLeft, byte[] pRight) {
 		/* Loop through the bytes */
 		for (int i = 0; i < BUFLEN; i++) {
@@ -564,13 +496,11 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	/*
-	 * xor a partial block buffer.
-	 * @param pLeft the left operand and result
-	 * @param pRight the right operand
-	 * @param pOffset the offset in the right operand
-	 * @param pLength the length of data in the right operand
-	 */
+	/// <summary>xor a partial block buffer.</summary>
+	/// <param name="pLeft">the left operand and result</param>
+	/// <param name="pRight">the right operand</param>
+	/// <param name="pOffset">the offset in the right operand</param>
+	/// <param name="pLength">the length of data in the right operand</param>
 	private static void XorBlock(byte[] pLeft, byte[] pRight, int pOffset, int pLength) {
 		/* Loop through the bytes */
 		for (int i = 0; i < pLength; i++) {
@@ -578,23 +508,19 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	/*
-	 * increment the counter.
-	 * @param pCounter the counter to increment
-	 */
+	/// <summary>increment the counter.</summary>
+	/// <param name="pCounter">the counter to increment</param>
 	private static void IncrementCounter(byte[] pCounter) {
 		/* Loop through the bytes incrementing counter */
-		for (int i = 0; i < Integers.BYTES; i++) {
+		for (int i = 0; i < Integers.Bytes; i++) {
 			if (++pCounter[i] != 0) {
 				break;
 			}
 		}
 	}
 
-	/*
-	 * multiply by X.
-	 * @param pValue the value to adjust
-	 */
+	/// <summary>multiply by X.</summary>
+	/// <param name="pValue">the value to adjust</param>
 	private static void MulX(byte[] pValue) {
 		/* Loop through the bytes */
 		byte myMask = unchecked((byte)(0));
@@ -609,10 +535,8 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	/*
-	 * Derive Keys.
-	 * @param pKey the keyGeneration key
-	 */
+	/// <summary>Derive Keys.</summary>
+	/// <param name="pKey">the keyGeneration key</param>
 	private void DeriveKeys(KeyParameter pKey) {
 		/* Create the buffers */
 		byte[] myIn = new byte[BUFLEN];
@@ -660,87 +584,61 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 		theFlags |= INIT;
 	}
 
-	/*
-	 * GCMSIVCache.
-	 */
+	/// <summary>GCMSIVCache.</summary>
 	internal partial class GcmSivCache : ByteArrayOutputStream {
-		/*
-		 * Constructor.
-		 */
+		/// <summary>Constructor.</summary>
 		internal GcmSivCache() {
 		}
 
-		/*
-		 * Obtain the buffer.
-		 * @return the buffer
-		 */
+		/// <summary>Obtain the buffer.</summary>
+		/// <returns>the buffer</returns>
 		internal virtual byte[] GetBuffer() {
 			return this.buf;
 		}
 
-		/*
-		 * Clear the buffer.
-		 */
+		/// <summary>Clear the buffer.</summary>
 		internal virtual void ClearBuffer() {
 			Arrays.Fill(GetBuffer(), unchecked((byte)(0)));
 		}
 	}
 
-	/*
-	 * Hash Control.
-	 */
+	/// <summary>Hash Control.</summary>
 	internal partial class GcmSivHasher {
-		/*
-		 * Cache.
-		 */
+		/// <summary>Cache.</summary>
 		internal readonly byte[] theBuffer = new byte[BUFLEN];
 
-		/*
-		 * Single byte cache.
-		 */
+		/// <summary>Single byte cache.</summary>
 		internal readonly byte[] theByte = new byte[1];
 
-		/*
-		 * Count of active bytes in cache.
-		 */
+		/// <summary>Count of active bytes in cache.</summary>
 		internal int numActive;
 
-		/*
-		 * Count of hashed bytes.
-		 */
+		/// <summary>Count of hashed bytes.</summary>
 		internal long numHashed;
 
-		/*
-		 * Obtain the count of bytes hashed.
-		 * @return the count
-		 */
+		/// <summary>Obtain the count of bytes hashed.</summary>
+		/// <returns>the count</returns>
 		internal virtual ulong getBytesProcessed() {
 			return unchecked((ulong)(numHashed));
 		}
 
-		/*
-		 * Reset the hasher.
-		 */
+		/// <summary>Reset the hasher.</summary>
 		internal virtual void Reset() {
 			numActive = 0;
 			numHashed = 0;
 		}
 
-		/*
-		 * update hash.
-		 * @param pByte the byte
-		 */
+		/// <summary>update hash.</summary>
+		/// <param name="pByte">the byte</param>
 		internal virtual void UpdateHash(byte pByte) {
 			theByte[0] = pByte;
 			UpdateHash(theByte, 0, 1);
 		}
 
-		/*
-		 * update hash.
-		 * @param pBuffer the buffer
-		 * @param pOffset the offset within the buffer
-		 * @param pLen the length of data
-		 */
+		/// <summary>update hash.</summary>
+		/// <param name="pBuffer">the buffer</param>
+		/// <param name="pOffset">the offset within the buffer</param>
+		/// <param name="pLen">the length of data</param>
 		internal virtual void UpdateHash(byte[] pBuffer, int pOffset, int pLen) {
 			/* If we should process the cache */
 			int mySpace = BUFLEN - numActive;
@@ -775,9 +673,7 @@ public partial class GcmSivBlockCipher : IAeadBlockCipher {
 			numHashed += pLen;
 		}
 
-		/*
-		 * complete hash.
-		 */
+		/// <summary>complete hash.</summary>
 		internal virtual void completeHash() {
 			/* If we have remaining data */
 			if (numActive > 0) {

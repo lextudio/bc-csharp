@@ -2,21 +2,21 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Key-expansion primitives for the FAEST AES constraint system.
- * <p>
- * These implement the witness layout used by the FAEST prover/verifier for the
- * AES key schedule: {@code keyexpForward} regenerates the expanded round-key
- * bits/tags from the witness, {@code keyexpBackward} undoes one S-box layer
- * (peeling off the affine and round-constant) to recover the round-key bytes
- * that would have been input to {@code Inv} during key expansion, and
- * {@code expkeyConstraintsProver/Verifier} emit the key-schedule constraint
- * polynomial.
- * <p>
- * faest-ref source of truth: {@code faest_aes.c} (lines 2247-3166).
- */
+/// <summary>Key-expansion primitives for the FAEST AES constraint system.</summary>
+/// <remarks>
+/// <para>
+/// These implement the witness layout used by the FAEST prover/verifier for the
+/// AES key schedule: <c>keyexpForward</c> regenerates the expanded round-key
+/// bits/tags from the witness, <c>keyexpBackward</c> undoes one S-box layer
+/// (peeling off the affine and round-constant) to recover the round-key bytes
+/// that would have been input to <c>Inv</c> during key expansion, and
+/// <c>expkeyConstraintsProver/Verifier</c> emit the key-schedule constraint
+/// polynomial.
+/// </para><para>
+/// faest-ref source of truth: <c>faest_aes.c</c> (lines 2247-3166).</para>
+/// </remarks>
 internal sealed partial class FaestKeyExpansion {
-	/* AES round constants. faest-ref: faest_aes.c:82. */
+	/// <summary>AES round constants. faest-ref: faest_aes.c:82.</summary>
 	internal static readonly byte[] RCON = new byte[] { unchecked((byte)(0x01)), unchecked((byte)(0x02)), unchecked((byte)(0x04)), unchecked((byte)(0x08)), unchecked((byte)(0x10)), unchecked((byte)(0x20)), unchecked((byte)(0x40)), unchecked((byte)(0x80)), unchecked((byte)(0x1b)), unchecked((byte)(0x36)), unchecked((byte)(0x6c)), unchecked((byte)(0xd8)), unchecked((byte)(0xab)), unchecked((byte)(0x4d)), unchecked((byte)(0x9a)), unchecked((byte)(0x2f)), unchecked((byte)(0x5e)), unchecked((byte)(0xbc)), unchecked((byte)(0x63)), unchecked((byte)(0xc6)), unchecked((byte)(0x97)), unchecked((byte)(0x35)), unchecked((byte)(0x6a)), unchecked((byte)(0xd4)), unchecked((byte)(0xb3)), unchecked((byte)(0x7d)), unchecked((byte)(0xfa)), unchecked((byte)(0xef)), unchecked((byte)(0xc5)), unchecked((byte)(0x91)) };
 
 	private FaestKeyExpansion() {
@@ -33,7 +33,7 @@ internal sealed partial class FaestKeyExpansion {
 	//       y[32*j] = w[i_wd]                          (next 32 linking bits)
 	//   - Otherwise y[32*j] = y[32*(j-Nk)] XOR y[32*(j-1)] (standard XOR chain)
 	internal static void KeyexpForwardProver128(byte[] y, long[] yTag, byte[] w, long[] wTag, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		int R = @params.GetR();
 		for (int i = 0; i < lambda; i++) {
@@ -57,7 +57,7 @@ internal sealed partial class FaestKeyExpansion {
 	}
 
 	internal static void KeyexpForwardProver192(byte[] y, long[] yTag, byte[] w, long[] wTag, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		int R = @params.GetR();
 		for (int i = 0; i < lambda; i++) {
@@ -81,7 +81,7 @@ internal sealed partial class FaestKeyExpansion {
 	}
 
 	internal static void KeyexpForwardProver256(byte[] y, long[] yTag, byte[] w, long[] wTag, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		int R = @params.GetR();
 		for (int i = 0; i < lambda; i++) {
@@ -105,7 +105,7 @@ internal sealed partial class FaestKeyExpansion {
 	}
 
 	internal static void KeyexpForwardVerifier128(long[] yKey, long[] wKey, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		int R = @params.GetR();
 		for (int i = 0; i < lambda; i++) {
@@ -126,7 +126,7 @@ internal sealed partial class FaestKeyExpansion {
 	}
 
 	internal static void KeyexpForwardVerifier192(long[] yKey, long[] wKey, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		int R = @params.GetR();
 		for (int i = 0; i < lambda; i++) {
@@ -147,7 +147,7 @@ internal sealed partial class FaestKeyExpansion {
 	}
 
 	internal static void KeyexpForwardVerifier256(long[] yKey, long[] wKey, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		int R = @params.GetR();
 		for (int i = 0; i < lambda; i++) {
@@ -176,7 +176,7 @@ internal sealed partial class FaestKeyExpansion {
 	// input to the S-box's GF(2^8) inverse — the part FAEST proves separately.
 	internal static void KeyexpBackwardProver128(byte[] y, long[] yTag, byte[] x, long[] xTag, byte[] key, long[] keyTag, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		byte[] xt = new byte[8];
 		long[] xtTag = new long[8 * Bf128.LIMBS];
 		int iwd = 0;
@@ -208,7 +208,7 @@ internal sealed partial class FaestKeyExpansion {
 
 	internal static void KeyexpBackwardProver192(byte[] y, long[] yTag, byte[] x, long[] xTag, byte[] key, long[] keyTag, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		byte[] xt = new byte[8];
 		long[] xtTag = new long[8 * Bf192.LIMBS];
 		int iwd = 0;
@@ -240,7 +240,7 @@ internal sealed partial class FaestKeyExpansion {
 
 	internal static void KeyexpBackwardProver256(byte[] y, long[] yTag, byte[] x, long[] xTag, byte[] key, long[] keyTag, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		byte[] xt = new byte[8];
 		long[] xtTag = new long[8 * Bf256.LIMBS];
 		int iwd = 0;
@@ -272,7 +272,7 @@ internal sealed partial class FaestKeyExpansion {
 
 	internal static void KeyexpBackwardVerifier128(long[] yKey, long[] xKey, long[] keyKey, long[] delta, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		long[] xtKey = new long[8 * Bf128.LIMBS];
 		long[] rcKey = new long[Bf128.LIMBS];
 		int iwd = 0;
@@ -305,7 +305,7 @@ internal sealed partial class FaestKeyExpansion {
 
 	internal static void KeyexpBackwardVerifier192(long[] yKey, long[] xKey, long[] keyKey, long[] delta, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		long[] xtKey = new long[8 * Bf192.LIMBS];
 		long[] rcKey = new long[Bf192.LIMBS];
 		int iwd = 0;
@@ -338,7 +338,7 @@ internal sealed partial class FaestKeyExpansion {
 
 	internal static void KeyexpBackwardVerifier256(long[] yKey, long[] xKey, long[] keyKey, long[] delta, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		long[] xtKey = new long[8 * Bf256.LIMBS];
 		long[] rcKey = new long[Bf256.LIMBS];
 		int iwd = 0;
@@ -380,7 +380,7 @@ internal sealed partial class FaestKeyExpansion {
 	// After Schoenemann's product expansion these split into (z_deg0, z_deg1).
 	internal static void ExpkeyConstraintsProver128(long[] zDeg0, long[] zDeg1, byte[] k, long[] kTag, byte[] w, long[] wTag, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		KeyexpForwardProver128(k, kTag, w, wTag, @params);
 		byte[] wFlat = new byte[8 * Ske];
@@ -440,7 +440,7 @@ internal sealed partial class FaestKeyExpansion {
 
 	internal static void ExpkeyConstraintsProver192(long[] zDeg0, long[] zDeg1, byte[] k, long[] kTag, byte[] w, long[] wTag, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		KeyexpForwardProver192(k, kTag, w, wTag, @params);
 		byte[] wFlat = new byte[8 * Ske];
@@ -495,7 +495,7 @@ internal sealed partial class FaestKeyExpansion {
 
 	internal static void ExpkeyConstraintsProver256(long[] zDeg0, long[] zDeg1, byte[] k, long[] kTag, byte[] w, long[] wTag, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		KeyexpForwardProver256(k, kTag, w, wTag, @params);
 		byte[] wFlat = new byte[8 * Ske];
@@ -550,7 +550,7 @@ internal sealed partial class FaestKeyExpansion {
 
 	internal static void ExpkeyConstraintsVerifier128(long[] zDeg1, long[] kKey, long[] wKey, long[] delta, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		KeyexpForwardVerifier128(kKey, wKey, @params);
 		long[] wFlatKey = new long[8 * Ske * Bf128.LIMBS];
@@ -592,7 +592,7 @@ internal sealed partial class FaestKeyExpansion {
 
 	internal static void ExpkeyConstraintsVerifier192(long[] zDeg1, long[] kKey, long[] wKey, long[] delta, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		KeyexpForwardVerifier192(kKey, wKey, @params);
 		long[] wFlatKey = new long[8 * Ske * Bf192.LIMBS];
@@ -632,7 +632,7 @@ internal sealed partial class FaestKeyExpansion {
 
 	internal static void ExpkeyConstraintsVerifier256(long[] zDeg1, long[] kKey, long[] wKey, long[] delta, FaestParameters @params) {
 		int Ske = @params.GetSke();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int Nk = lambda / 32;
 		KeyexpForwardVerifier256(kKey, wKey, @params);
 		long[] wFlatKey = new long[8 * Ske * Bf256.LIMBS];

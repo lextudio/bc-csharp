@@ -2,12 +2,12 @@ namespace Org.BouncyCastle.Math.EC;
 
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
-using ECEndomorphism = Org.BouncyCastle.Math.EC.Endo.ECEndomorphism;
+using IECEndomorphism = Org.BouncyCastle.Math.EC.Endo.IECEndomorphism;
 using EndoUtilities = Org.BouncyCastle.Math.EC.Endo.EndoUtilities;
 using FixedPointCombMultiplier = Org.BouncyCastle.Math.EC.Multiplier.FixedPointCombMultiplier;
 using FixedPointPreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.FixedPointPreCompInfo;
 using FixedPointUtilities = Org.BouncyCastle.Math.EC.Multiplier.FixedPointUtilities;
-using GlvEndomorphism = Org.BouncyCastle.Math.EC.Endo.GlvEndomorphism;
+using IGlvEndomorphism = Org.BouncyCastle.Math.EC.Endo.IGlvEndomorphism;
 using IFiniteField = Org.BouncyCastle.Math.Field.IFiniteField;
 using IPolynomialExtensionField = Org.BouncyCastle.Math.Field.IPolynomialExtensionField;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
@@ -20,7 +20,7 @@ public partial class ECAlgorithms {
 	}
 
 	public static bool IsF2mField(IFiniteField @field) {
-		return @field.Dimension > 1 && @field.Characteristic.Equals(IECConstants.TWO) && @field is IPolynomialExtensionField;
+		return @field.Dimension > 1 && @field.Characteristic.Equals(IECConstants.Two) && @field is IPolynomialExtensionField;
 	}
 
 	public static bool IsFpCurve(ECCurve c) {
@@ -51,9 +51,9 @@ public partial class ECAlgorithms {
 		for (int i = 1; i < count; ++i) {
 			imported[i] = ImportPoint(c, ps[i]);
 		}
-		ECEndomorphism endomorphism = c.GetEndomorphism();
-		if (endomorphism is GlvEndomorphism) {
-			return ImplCheckResult(ImplSumOfMultipliesGLV(imported, ks, (GlvEndomorphism)endomorphism));
+		IECEndomorphism endomorphism = c.Endomorphism;
+		if (endomorphism is IGlvEndomorphism) {
+			return ImplCheckResult(ImplSumOfMultipliesGLV(imported, ks, (IGlvEndomorphism)endomorphism));
 		}
 		return ImplCheckResult(ImplSumOfMultiplies(imported, ks));
 	}
@@ -68,9 +68,9 @@ public partial class ECAlgorithms {
 				return ImplCheckResult(P.Multiply(a).Add(Q.Multiply(b)));
 			}
 		}
-		ECEndomorphism endomorphism = cp.GetEndomorphism();
-		if (endomorphism is GlvEndomorphism) {
-			return ImplCheckResult(ImplSumOfMultipliesGLV(new ECPoint[] { P, Q }, new BigInteger[] { a, b }, (GlvEndomorphism)endomorphism));
+		IECEndomorphism endomorphism = cp.Endomorphism;
+		if (endomorphism is IGlvEndomorphism) {
+			return ImplCheckResult(ImplSumOfMultipliesGLV(new ECPoint[] { P, Q }, new BigInteger[] { a, b }, (IGlvEndomorphism)endomorphism));
 		}
 		return ImplCheckResult(ImplShamirsTrickWNaf(P, a, Q, b));
 	}
@@ -153,17 +153,14 @@ public partial class ECAlgorithms {
 		zs[off] = u;
 	}
 
-	/*
-	 * Simple shift-and-add multiplication. Serves as reference implementation to verify (possibly
-	 * faster) implementations, and for very small scalars. CAUTION: This implementation is NOT
-	 * constant-time in any way. It is only intended to be used for diagnostics.
-	 *
-	 * @param p
-	 *            The point to multiply.
-	 * @param k
-	 *            The multiplier.
-	 * @return The result of the point multiplication <code>kP</code>.
-	 */
+	/// <summary>
+	/// Simple shift-and-add multiplication. Serves as reference implementation to verify (possibly
+	/// faster) implementations, and for very small scalars. CAUTION: This implementation is NOT
+	/// constant-time in any way. It is only intended to be used for diagnostics.
+	/// </summary>
+	/// <param name="p">The point to multiply.</param>
+	/// <param name="k">The multiplier.</param>
+	/// <returns>The result of the point multiplication <c>kP</c>.</returns>
 	public static ECPoint ReferenceMultiply(ECPoint p, BigInteger k) {
 		BigInteger x = k.Abs();
 		ECPoint q = p.Curve.Infinity;
@@ -186,44 +183,48 @@ public partial class ECAlgorithms {
 		return p.Multiply(k);
 	}
 
-	/*
-	 * Multiply a point by a scalar that must not be leaked - a private key, or any value derived
-	 * from one - without exposing the scalar through control flow or memory-access pattern.
-	 * <p>
-	 * {@link ECPoint#multiply(BigInteger)} uses the curve's configured multiplier, which for most
-	 * curves is a windowed-NAF implementation whose timing depends on the scalar; it is the right
-	 * choice for a public scalar (verification, for instance) but not for a secret one. Use this
-	 * method wherever the scalar is secret and the point is supplied by a peer.
-	 * <p>
-	 * The result is the same point {@link ECPoint#multiply(BigInteger)} would return; only the
-	 * timing profile differs. See {@link ECConstantTimeMultiplier} for what is and is not covered.
-	 *
-	 * @param p the point to multiply, typically a peer's public key; must lie in the subgroup
-	 *          whose order is the curve's.
-	 * @param k the secret scalar; must be less than the curve order.
-	 * @return <code>kP</code>.
-	 */
+	/// <summary>
+	/// Multiply a point by a scalar that must not be leaked - a private key, or any value derived
+	/// from one - without exposing the scalar through control flow or memory-access pattern.
+	/// </summary>
+	/// <param name="p">
+	/// the point to multiply, typically a peer's public key; must lie in the subgroup
+	///          whose order is the curve's.
+	/// </param>
+	/// <param name="k">the secret scalar; must be less than the curve order.</param>
+	/// <returns><c>kP</c>.</returns>
+	/// <remarks>
+	/// <para>
+	/// <see cref="ECPoint.Multiply"/> uses the curve's configured multiplier, which for most
+	/// curves is a windowed-NAF implementation whose timing depends on the scalar; it is the right
+	/// choice for a public scalar (verification, for instance) but not for a secret one. Use this
+	/// method wherever the scalar is secret and the point is supplied by a peer.
+	/// </para><para>
+	/// The result is the same point <see cref="ECPoint.Multiply"/> would return; only the
+	/// timing profile differs. See <see cref="ECConstantTimeMultiplier"/> for what is and is not covered.</para>
+	/// </remarks>
 	public static ECPoint MultiplySecret(ECPoint p, BigInteger k) {
 		return (new ECConstantTimeMultiplier()).Multiply(p, k);
 	}
 
-	/*
-	 * As {@link #multiplySecret(ECPoint, BigInteger)}, with the group order supplied rather than
-	 * taken from the curve. Prefer this form wherever the order is to hand - domain parameters
-	 * always carry it, whereas {@link ECCurve#getOrder()} is null for a curve built without one.
-	 *
-	 * @param p the point to multiply, typically a peer's public key; must lie in the subgroup of
-	 *          order {@code order}.
-	 * @param k the secret scalar; must be less than {@code order}.
-	 * @param order the group order; must be odd, as every standard EC group order is.
-	 * @return <code>kP</code>.
-	 */
+	/// <summary>
+	/// As <see cref="ECAlgorithms.MultiplySecret"/>, with the group order supplied rather than
+	/// taken from the curve. Prefer this form wherever the order is to hand - domain parameters
+	/// always carry it, whereas <see cref="ECCurve.Order"/> is null for a curve built without one.
+	/// </summary>
+	/// <param name="p">
+	/// the point to multiply, typically a peer's public key; must lie in the subgroup of
+	///          order <c>order</c>.
+	/// </param>
+	/// <param name="k">the secret scalar; must be less than <c>order</c>.</param>
+	/// <param name="order">the group order; must be odd, as every standard EC group order is.</param>
+	/// <returns><c>kP</c>.</returns>
 	public static ECPoint MultiplySecret(ECPoint p, BigInteger k, BigInteger order) {
 		return (new ECConstantTimeMultiplier(order)).Multiply(p, k);
 	}
 
 	public static ECPoint ValidatePoint(ECPoint p) {
-		if (!p.IsValid()) {
+		if (!p.IsValid) {
 			throw new System.InvalidOperationException("Invalid point");
 		}
 		return p;
@@ -295,7 +296,7 @@ public partial class ECAlgorithms {
 		return ImplShamirsTrickWNaf(preCompP, preCompNegP, wnafP, preCompQ, preCompNegQ, wnafQ);
 	}
 
-	internal static ECPoint ImplShamirsTrickWNaf(ECEndomorphism endomorphism, ECPoint P, BigInteger k, BigInteger l) {
+	internal static ECPoint ImplShamirsTrickWNaf(IECEndomorphism endomorphism, ECPoint P, BigInteger k, BigInteger l) {
 		bool negK = k.Signum() < 0;
 		bool negL = l.Signum() < 0;
 		k = k.Abs();
@@ -369,7 +370,7 @@ public partial class ECAlgorithms {
 		return ImplSumOfMultiplies(negs, infos, wnafs);
 	}
 
-	internal static ECPoint ImplSumOfMultipliesGLV(ECPoint[] ps, BigInteger[] ks, GlvEndomorphism glvEndomorphism) {
+	internal static ECPoint ImplSumOfMultipliesGLV(ECPoint[] ps, BigInteger[] ks, IGlvEndomorphism glvEndomorphism) {
 		BigInteger n = ps[0].Curve.Order;
 		int len = ps.Length;
 		BigInteger[] abs = new BigInteger[len << 1];
@@ -391,13 +392,13 @@ public partial class ECAlgorithms {
 		return ImplSumOfMultiplies(pqs, abs);
 	}
 
-	internal static ECPoint ImplSumOfMultiplies(ECEndomorphism endomorphism, ECPoint[] ps, BigInteger[] ks) {
+	internal static ECPoint ImplSumOfMultiplies(IECEndomorphism endomorphism, ECPoint[] ps, BigInteger[] ks) {
 		int halfCount = ps.Length;
 		int fullCount = halfCount << 1;
 		bool[] negs = new bool[fullCount];
 		WNafPreCompInfo[] infos = new WNafPreCompInfo[fullCount];
 		byte[][] wnafs = new byte[fullCount][];
-		ECPointMap pointMap = endomorphism.PointMap;
+		IECPointMap pointMap = endomorphism.PointMap;
 		for (int i = 0; i < halfCount; ++i) {
 			int j0 = i << 1;
 			int j1 = j0 + 1;
@@ -474,8 +475,8 @@ public partial class ECAlgorithms {
 		}
 		FixedPointPreCompInfo infoP = FixedPointUtilities.Precompute(p);
 		FixedPointPreCompInfo infoQ = FixedPointUtilities.Precompute(q);
-		ECLookupTable lookupTableP = infoP.LookupTable;
-		ECLookupTable lookupTableQ = infoQ.LookupTable;
+		IECLookupTable lookupTableP = infoP.LookupTable;
+		IECLookupTable lookupTableQ = infoQ.LookupTable;
 		int widthP = infoP.Width;
 		int widthQ = infoQ.Width;
 		// TODO This shouldn't normally happen, but a better "solution" is desirable anyway

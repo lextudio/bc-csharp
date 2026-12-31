@@ -14,43 +14,44 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * The method used to retrieve a related certificate, as defined by
- * draft-ietf-lamps-certdiscovery-04 (A Mechanism for X.509 Certificate Discovery).
- *
- * <pre>
- *     CertDiscoveryMethod ::= CHOICE {
- *         byUri          IA5String,
- *         byInclusion    Certificate,
- *         byLocalPolicy  NULL,
- *         byOther        [0] INSTANCE OF OTHER-DISCOVERY-METHOD
- *     }
- *
- *     OTHER-DISCOVERY-METHOD ::= TYPE-IDENTIFIER
- * </pre>
- *
- * The module is defined with EXPLICIT TAGS, so {@code byOther} is an explicitly
- * tagged SEQUENCE { type-id OBJECT IDENTIFIER, value [0] EXPLICIT ANY DEFINED BY type-id },
- * the same shape as an X.509 {@link OtherName}.
- * <p>
- * {@code byUri} carries the URI from which the Referenced Certificate may be
- * retrieved, {@code byInclusion} embeds the Referenced Certificate directly,
- * {@code byLocalPolicy} signals that the relying party is expected to resolve
- * it through local configuration, and {@code byOther} carries a method defined
- * outside the draft, identified by its type-id.
- * </p>
- */
+/// <summary>
+/// The method used to retrieve a related certificate, as defined by
+/// draft-ietf-lamps-certdiscovery-04 (A Mechanism for X.509 Certificate Discovery).
+/// </summary>
+/// <remarks>
+/// <code>
+///     CertDiscoveryMethod ::= CHOICE {
+///         byUri          IA5String,
+///         byInclusion    Certificate,
+///         byLocalPolicy  NULL,
+///         byOther        [0] INSTANCE OF OTHER-DISCOVERY-METHOD
+///     }
+///
+///     OTHER-DISCOVERY-METHOD ::= TYPE-IDENTIFIER
+/// </code>
+///
+/// The module is defined with EXPLICIT TAGS, so <c>byOther</c> is an explicitly
+/// tagged SEQUENCE { type-id OBJECT IDENTIFIER, value [0] EXPLICIT ANY DEFINED BY type-id },
+/// the same shape as an X.509 <see cref="OtherName"/>.
+/// <para>
+/// <c>byUri</c> carries the URI from which the Referenced Certificate may be
+/// retrieved, <c>byInclusion</c> embeds the Referenced Certificate directly,
+/// <c>byLocalPolicy</c> signals that the relying party is expected to resolve
+/// it through local configuration, and <c>byOther</c> carries a method defined
+/// outside the draft, identified by its type-id.
+/// </para>
+/// </remarks>
 public partial class CertDiscoveryMethod : Asn1Encodable, IAsn1Choice {
-	/* Alternative index for {@code byUri}. */
+	/// <summary>Alternative index for <c>byUri</c>.</summary>
 	public const int byUri = 0;
 
-	/* Alternative index for {@code byInclusion}. */
+	/// <summary>Alternative index for <c>byInclusion</c>.</summary>
 	public const int byInclusion = 1;
 
-	/* Alternative index for {@code byLocalPolicy}. */
+	/// <summary>Alternative index for <c>byLocalPolicy</c>.</summary>
 	public const int byLocalPolicy = 2;
 
-	/* Alternative index for {@code byOther} (carried on the wire under context tag [0]). */
+	/// <summary>Alternative index for <c>byOther</c> (carried on the wire under context tag [0]).</summary>
 	public const int byOther = 3;
 
 	private const int BY_OTHER_TAG = 0;
@@ -59,37 +60,34 @@ public partial class CertDiscoveryMethod : Asn1Encodable, IAsn1Choice {
 
 	private readonly Asn1Encodable value;
 
-	/*
-	 * Create a {@code byUri} discovery method carrying the supplied URI.
-	 */
+	/// <summary>Create a <c>byUri</c> discovery method carrying the supplied URI.</summary>
 	public static CertDiscoveryMethod ByUri(string uri) {
 		return new CertDiscoveryMethod(byUri, new DerIA5String(uri));
 	}
 
-	/*
-	 * Create a {@code byInclusion} discovery method embedding the supplied
-	 * certificate directly.
-	 */
+	/// <summary>
+	/// Create a <c>byInclusion</c> discovery method embedding the supplied
+	/// certificate directly.
+	/// </summary>
 	public static CertDiscoveryMethod ByInclusion(X509CertificateStructure certificate) {
 		return new CertDiscoveryMethod(byInclusion, certificate);
 	}
 
-	/*
-	 * Create a {@code byLocalPolicy} discovery method (the wire form is
-	 * ASN.1 NULL; the relying party resolves the certificate through local
-	 * configuration).
-	 */
+	/// <summary>
+	/// Create a <c>byLocalPolicy</c> discovery method (the wire form is
+	/// ASN.1 NULL; the relying party resolves the certificate through local
+	/// configuration).
+	/// </summary>
 	public static CertDiscoveryMethod ByLocalPolicy() {
 		return new CertDiscoveryMethod(byLocalPolicy, DerNull.Instance);
 	}
 
-	/*
-	 * Create a {@code byOther} discovery method, an instance of the
-	 * OTHER-DISCOVERY-METHOD information object class.
-	 *
-	 * @param methodType  the type-id identifying the method.
-	 * @param methodValue the value associated with that type-id.
-	 */
+	/// <summary>
+	/// Create a <c>byOther</c> discovery method, an instance of the
+	/// OTHER-DISCOVERY-METHOD information object class.
+	/// </summary>
+	/// <param name="methodType">the type-id identifying the method.</param>
+	/// <param name="methodValue">the value associated with that type-id.</param>
 	public static CertDiscoveryMethod ByOther(DerObjectIdentifier methodType, Asn1Encodable methodValue) {
 		if (methodType == null) {
 			throw new System.ArgumentNullException(null, "'methodType' cannot be null");
@@ -143,44 +141,52 @@ public partial class CertDiscoveryMethod : Asn1Encodable, IAsn1Choice {
 		throw new System.ArgumentException("unknown object in CertDiscoveryMethod: " + prim.GetType().GetName());
 	}
 
-	/*
-	 * Return one of {@link #byUri}, {@link #byInclusion}, {@link #byLocalPolicy},
-	 * {@link #byOther}.
-	 */
+	/// <summary>
+	/// Return one of <see cref="CertDiscoveryMethod.byUri"/>, <see cref="CertDiscoveryMethod.byInclusion"/>, <see cref="CertDiscoveryMethod.byLocalPolicy"/>,
+	/// <see cref="CertDiscoveryMethod.byOther"/>.
+	/// </summary>
 	public virtual int GetType() {
 		return type;
 	}
 
-	/*
-	 * Return the URI carried by a {@code byUri} method, or {@code null} for
-	 * the other alternatives.
-	 */
-	public virtual string GetUri() {
-		return type == byUri ? ((Asn1ia5String)value).GetString() : null;
+	/// <summary>
+	/// Return the URI carried by a <c>byUri</c> method, or <c>null</c> for
+	/// the other alternatives.
+	/// </summary>
+	public virtual string Uri {
+		get {
+			return type == byUri ? ((Asn1ia5String)value).String : null;
+		}
 	}
 
-	/*
-	 * Return the certificate carried by a {@code byInclusion} method, or
-	 * {@code null} for the other alternatives.
-	 */
-	public virtual X509CertificateStructure GetCertificate() {
-		return type == byInclusion ? (X509CertificateStructure)value : null;
+	/// <summary>
+	/// Return the certificate carried by a <c>byInclusion</c> method, or
+	/// <c>null</c> for the other alternatives.
+	/// </summary>
+	public virtual X509CertificateStructure Certificate {
+		get {
+			return type == byInclusion ? (X509CertificateStructure)value : null;
+		}
 	}
 
-	/*
-	 * Return the type-id of a {@code byOther} method, or {@code null} for the
-	 * other alternatives.
-	 */
-	public virtual DerObjectIdentifier GetOtherMethodType() {
-		return type == byOther ? ((OtherName)value).TypeID : null;
+	/// <summary>
+	/// Return the type-id of a <c>byOther</c> method, or <c>null</c> for the
+	/// other alternatives.
+	/// </summary>
+	public virtual DerObjectIdentifier OtherMethodType {
+		get {
+			return type == byOther ? ((OtherName)value).TypeID : null;
+		}
 	}
 
-	/*
-	 * Return the value of a {@code byOther} method, or {@code null} for the
-	 * other alternatives.
-	 */
-	public virtual Asn1Encodable GetOtherMethodValue() {
-		return type == byOther ? ((OtherName)value).Value : null;
+	/// <summary>
+	/// Return the value of a <c>byOther</c> method, or <c>null</c> for the
+	/// other alternatives.
+	/// </summary>
+	public virtual Asn1Encodable OtherMethodValue {
+		get {
+			return type == byOther ? ((OtherName)value).Value : null;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

@@ -10,8 +10,9 @@ using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using CustomNamedCurves = Org.BouncyCastle.Crypto.EC.CustomNamedCurves;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECDomainParameters;
+using ECKeyPairGenerator = Org.BouncyCastle.Crypto.Generators.ECKeyPairGenerator;
 using ECKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECKeyParameters;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
@@ -24,23 +25,25 @@ using Sha256Digest = Org.BouncyCastle.Crypto.Digests.Sha256Digest;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 
-/*
- * Schnorr signatures for secp256k1 per
- * <a href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP-340</a> (with the
- * BIP-340bis variable-length-message extension).
- * <p>
- * Public keys are the 32-byte big-endian X coordinate of the unique even-Y curve point with that X.
- * Signatures are the fixed 64-byte concatenation {@code bytes(R) || bytes(s)} — neither encoding
- * matches BC's ECDSA defaults.
- * <p>
- * Auxiliary randomness follows the usual BC low-level signer convention: the signer is randomized by
- * default. A {@link ParametersWithRandom} on {@link #init} supplies the source for the fresh 32-byte
- * {@code aux_rand} drawn per {@link #generateSignature} call (BIP-340 §3.2, recommended for side-channel
- * hardening); when none is supplied the default {@link CryptoServicesRegistrar} source is substituted, as
- * for {@link SM2Signer} / {@link ECDSASigner}. Deterministic Schnorr (aux_rand = 0^32) is BIP-340 compliant
- * but must be requested explicitly via {@link #BIP340Signer(boolean)} — the absence of a supplied
- * SecureRandom does not silently select it.
- */
+/// <summary>
+/// Schnorr signatures for secp256k1 per
+/// <see href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP-340</see> (with the
+/// BIP-340bis variable-length-message extension).
+/// </summary>
+/// <remarks>
+/// <para>
+/// Public keys are the 32-byte big-endian X coordinate of the unique even-Y curve point with that X.
+/// Signatures are the fixed 64-byte concatenation <c>bytes(R) || bytes(s)</c> — neither encoding
+/// matches BC's ECDSA defaults.
+/// </para><para>
+/// Auxiliary randomness follows the usual BC low-level signer convention: the signer is randomized by
+/// default. A <see cref="ParametersWithRandom"/> on <see cref="Bip340Signer.Init"/> supplies the source for the fresh 32-byte
+/// <c>aux_rand</c> drawn per <see cref="Bip340Signer.GenerateSignature"/> call (BIP-340 §3.2, recommended for side-channel
+/// hardening); when none is supplied the default <see cref="CryptoServicesRegistrar"/> source is substituted, as
+/// for <see cref="SM2Signer"/> / <see cref="ECDsaSigner"/>. Deterministic Schnorr (aux_rand = 0^32) is BIP-340 compliant
+/// but must be requested explicitly via <see cref="Bip340Signer"/> — the absence of a supplied
+/// SecureRandom does not silently select it.</para>
+/// </remarks>
 public partial class Bip340Signer : ISigner {
 	private const int X_SIZE = 32;
 
@@ -73,37 +76,39 @@ public partial class Bip340Signer : ISigner {
 
 	private ECPoint signingP;
 
-	/*
-	 * Create a randomized BIP-340 signer: a per-signature {@code aux_rand} is drawn from the supplied
-	 * {@link ParametersWithRandom} source, or the default {@link CryptoServicesRegistrar} source when none
-	 * is supplied.
-	 */
+	/// <summary>
+	/// Create a randomized BIP-340 signer: a per-signature <c>aux_rand</c> is drawn from the supplied
+	/// <see cref="ParametersWithRandom"/> source, or the default <see cref="CryptoServicesRegistrar"/> source when none
+	/// is supplied.
+	/// </summary>
 	public Bip340Signer() : this(false) {
 	}
 
-	/*
-	 * @param deterministic when {@code true}, sign deterministically with {@code aux_rand = 0^32} (BIP-340
-	 *                      §3.3 default signing with empty auxiliary randomness) and ignore any supplied
-	 *                      SecureRandom; when {@code false} (the usual case) draw a per-signature 32-byte
-	 *                      {@code aux_rand} from the supplied or default SecureRandom.
-	 */
+	/// <param name="deterministic">
+	/// when <c>true</c>, sign deterministically with <c>aux_rand = 0^32</c> (BIP-340
+	///                      §3.3 default signing with empty auxiliary randomness) and ignore any supplied
+	///                      SecureRandom; when <c>false</c> (the usual case) draw a per-signature 32-byte
+	///                      <c>aux_rand</c> from the supplied or default SecureRandom.
+	/// </param>
 	public Bip340Signer(bool deterministic) {
 		this.deterministic = deterministic;
 	}
 
-	/*
-	 * secp256k1 domain parameters. Use to construct {@link ECPrivateKeyParameters} / call an
-	 * {@link org.bouncycastle.crypto.generators.ECKeyPairGenerator} for BIP-340.
-	 */
-	public static ECDomainParameters GetDomain() {
-		return SECP256K1;
+	/// <summary>
+	/// secp256k1 domain parameters. Use to construct <see cref="ECPrivateKeyParameters"/> / call an
+	/// <see cref="ECKeyPairGenerator"/> for BIP-340.
+	/// </summary>
+	public static ECDomainParameters Domain {
+		get {
+			return SECP256K1;
+		}
 	}
 
-	/*
-	 * Lift a 32-byte x-only BIP-340 public key to an {@link ECPublicKeyParameters} carrying the unique
-	 * even-Y secp256k1 point with that X. Returns {@code null} for the cases BIP-340 §3.1 defines as
-	 * verification failures: wrong length, X out of {@code [0, p)}, or no curve point with that X.
-	 */
+	/// <summary>
+	/// Lift a 32-byte x-only BIP-340 public key to an <see cref="ECPublicKeyParameters"/> carrying the unique
+	/// even-Y secp256k1 point with that X. Returns <c>null</c> for the cases BIP-340 §3.1 defines as
+	/// verification failures: wrong length, X out of <c>[0, p)</c>, or no curve point with that X.
+	/// </summary>
 	public static ECPublicKeyParameters DecodePublicKey(byte[] xOnly) {
 		if (xOnly != null && xOnly.Length == X_SIZE) {
 			try {
@@ -131,37 +136,39 @@ public partial class Bip340Signer : ISigner {
 		}
 	}
 
-	/*
-	 * Initialise with a key pair whose public key is already to hand, drawing {@code aux_rand} from the
-	 * default {@link CryptoServicesRegistrar} source when signing.
-	 *
-	 * @param keyPair a secp256k1 key pair, as produced by
-	 *                {@link org.bouncycastle.crypto.generators.ECKeyPairGenerator} over {@link #getDomain()}.
-	 * @see #init(boolean, AsymmetricCipherKeyPair, SecureRandom)
-	 */
+	/// <summary>
+	/// Initialise with a key pair whose public key is already to hand, drawing <c>aux_rand</c> from the
+	/// default <see cref="CryptoServicesRegistrar"/> source when signing.
+	/// </summary>
+	/// <param name="keyPair">
+	/// a secp256k1 key pair, as produced by
+	///                <see cref="ECKeyPairGenerator"/> over <see cref="Bip340Signer.Domain"/>.
+	/// </param>
+	/// <seealso cref="Bip340Signer.Init"/>
 	public virtual void Init(bool forSigning, AsymmetricCipherKeyPair keyPair) {
 		Init(forSigning, keyPair, null);
 	}
 
-	/*
-	 * Initialise with a key pair whose public key is already to hand.
-	 * <p>
-	 * Signing needs the public point twice - for the parity of {@code d} and for {@code bytes(P)} in the
-	 * nonce and challenge hashes (BIP-340 sec. 3.3 steps 3-4) - and otherwise derives it with a
-	 * {@code d'*G} multiplication, which is about half the cost of producing a signature. A caller that
-	 * already holds the public key can supply it here and skip that.
-	 * <p>
-	 * <b>The public key must be the one belonging to the private key.</b> That is not checked, since
-	 * checking it means performing the very multiplication being avoided; supplying any other key simply
-	 * yields a signature that does not verify. Prefer a pair that came from
-	 * {@link org.bouncycastle.crypto.generators.ECKeyPairGenerator}, or one whose public half was read
-	 * back through {@link #decodePublicKey} from storage that recorded it alongside the private key.
-	 *
-	 * @param keyPair a secp256k1 key pair; only the public half is used when {@code forSigning} is false.
-	 * @param random  source for the per-signature {@code aux_rand}, or null for the default
-	 *                {@link CryptoServicesRegistrar} source. Ignored when verifying, and by a signer
-	 *                constructed with {@link #BIP340Signer(boolean) deterministic} signing.
-	 */
+	/// <summary>Initialise with a key pair whose public key is already to hand.</summary>
+	/// <param name="keyPair">a secp256k1 key pair; only the public half is used when <c>forSigning</c> is false.</param>
+	/// <param name="random">
+	/// source for the per-signature <c>aux_rand</c>, or null for the default
+	///                <see cref="CryptoServicesRegistrar"/> source. Ignored when verifying, and by a signer
+	///                constructed with <see cref="Bip340Signer">deterministic</see> signing.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// Signing needs the public point twice - for the parity of <c>d</c> and for <c>bytes(P)</c> in the
+	/// nonce and challenge hashes (BIP-340 sec. 3.3 steps 3-4) - and otherwise derives it with a
+	/// <c>d'*G</c> multiplication, which is about half the cost of producing a signature. A caller that
+	/// already holds the public key can supply it here and skip that.
+	/// </para><para>
+	/// The public key must be the one belonging to the private key. That is not checked, since
+	/// checking it means performing the very multiplication being avoided; supplying any other key simply
+	/// yields a signature that does not verify. Prefer a pair that came from
+	/// <see cref="ECKeyPairGenerator"/>, or one whose public half was read
+	/// back through <see cref="Bip340Signer.DecodePublicKey"/> from storage that recorded it alongside the private key.</para>
+	/// </remarks>
 	public virtual void Init(bool forSigning, AsymmetricCipherKeyPair keyPair, SecureRandom random) {
 		if (forSigning) {
 			ECPublicKeyParameters ecPublicKey = (ECPublicKeyParameters)keyPair.Public;
@@ -237,7 +244,7 @@ public partial class Bip340Signer : ISigner {
 		if (d.Signum() <= 0 || d.CompareTo(n) >= 0) {
 			throw new System.ArgumentException("BIP-340 private key out of range");
 		}
-		ECMultiplier mult = new FixedPointCombMultiplier();
+		IECMultiplier mult = new FixedPointCombMultiplier();
 		// Steps 3-4: P = d' * G (supplied by init); d = d' if has_even_y(P) else n - d'.
 		if (!HasEvenY(P_pt)) {
 			d = n.Subtract(d);
@@ -317,7 +324,7 @@ public partial class Bip340Signer : ISigner {
 	}
 
 	private static byte[] XBytes(ECPoint point) {
-		return point.AffineXCoord.GetEncoded();
+		return point.AffineXCoord.Encoded;
 	}
 
 	private static Sha256Digest TaggedDigest(byte[] tagHash) {

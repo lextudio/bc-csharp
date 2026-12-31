@@ -9,11 +9,11 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Srp6GroupParameters = Org.BouncyCastle.Crypto.Parameters.Srp6GroupParameters;
 
-/*
- * Implements the client side SRP-6a protocol. Note that this class is stateful, and therefore NOT threadsafe.
- * This implementation of SRP is based on the optimized message sequence put forth by Thomas Wu in the paper
- * "SRP-6: Improvements and Refinements to the Secure Remote Password Protocol, 2002"
- */
+/// <summary>
+/// Implements the client side SRP-6a protocol. Note that this class is stateful, and therefore NOT threadsafe.
+/// This implementation of SRP is based on the optimized message sequence put forth by Thomas Wu in the paper
+/// "SRP-6: Improvements and Refinements to the Secure Remote Password Protocol, 2002"
+/// </summary>
 public partial class Srp6Client {
 	protected BigInteger N;
 
@@ -44,13 +44,11 @@ public partial class Srp6Client {
 	public Srp6Client() {
 	}
 
-	/*
-	 * Initialises the client to begin new authentication attempt
-	 * @param N The safe prime associated with the client's verifier
-	 * @param g The group parameter associated with the client's verifier
-	 * @param digest The digest algorithm associated with the client's verifier
-	 * @param random For key generation
-	 */
+	/// <summary>Initialises the client to begin new authentication attempt</summary>
+	/// <param name="N">The safe prime associated with the client's verifier</param>
+	/// <param name="g">The group parameter associated with the client's verifier</param>
+	/// <param name="digest">The digest algorithm associated with the client's verifier</param>
+	/// <param name="random">For key generation</param>
 	public virtual void Init(BigInteger N, BigInteger g, IDigest digest, SecureRandom random) {
 		this.N = N;
 		this.g = g;
@@ -62,13 +60,11 @@ public partial class Srp6Client {
 		Init(group.N, group.G, digest, random);
 	}
 
-	/*
-	 * Generates client's credentials given the client's salt, identity and password
-	 * @param salt The salt used in the client's verifier.
-	 * @param identity The user's identity (eg. username)
-	 * @param password The user's password
-	 * @return Client's public value to send to server
-	 */
+	/// <summary>Generates client's credentials given the client's salt, identity and password</summary>
+	/// <param name="salt">The salt used in the client's verifier.</param>
+	/// <param name="identity">The user's identity (eg. username)</param>
+	/// <param name="password">The user's password</param>
+	/// <returns>Client's public value to send to server</returns>
 	public virtual BigInteger GenerateClientCredentials(byte[] salt, byte[] identity, byte[] password) {
 		this.x = Srp6Utilities.CalculateX(digest, N, salt, identity, password);
 		this.privA = SelectPrivateValue();
@@ -76,12 +72,10 @@ public partial class Srp6Client {
 		return pubA;
 	}
 
-	/*
-	 * Generates the secret S given the server's credentials
-	 * @param serverB The server's credentials
-	 * @return Client's verification message for the server
-	 * @throws CryptoException If server's credentials are invalid
-	 */
+	/// <summary>Generates the secret S given the server's credentials</summary>
+	/// <param name="serverB">The server's credentials</param>
+	/// <returns>Client's verification message for the server</returns>
+	/// <exception cref="CryptoException">If server's credentials are invalid</exception>
 	public virtual BigInteger CalculateSecret(BigInteger serverB) {
 		this.B = Srp6Utilities.ValidatePublicValue(N, serverB);
 		this.u = Srp6Utilities.CalculateU(digest, N, pubA, B);
@@ -100,25 +94,25 @@ public partial class Srp6Client {
 		return B.Subtract(tmp).Mod(N).ModPow(BlindExponent(exp), N);
 	}
 
-	/*
-	 * Add a random multiple of N-1 to a private exponent, so that the variable-time
-	 * BigInteger.modPow applied to it sees a different exponent on each call. Raising any value
-	 * coprime to the prime N to the power N-1 gives 1 by Fermat's little theorem, so the result is
-	 * unchanged; a base of 0 is likewise unaffected, since 0 to any positive power is 0. The
-	 * multiple is of N-1 rather than of the order of g because the bases blinded here include a
-	 * server-supplied value that need not lie in the subgroup g generates, and for a safe prime an
-	 * odd multiple of that order would give the wrong answer for the values that do not.
-	 */
+	/// <summary>
+	/// Add a random multiple of N-1 to a private exponent, so that the variable-time
+	/// BigInteger.modPow applied to it sees a different exponent on each call. Raising any value
+	/// coprime to the prime N to the power N-1 gives 1 by Fermat's little theorem, so the result is
+	/// unchanged; a base of 0 is likewise unaffected, since 0 to any positive power is 0. The
+	/// multiple is of N-1 rather than of the order of g because the bases blinded here include a
+	/// server-supplied value that need not lie in the subgroup g generates, and for a safe prime an
+	/// odd multiple of that order would give the wrong answer for the values that do not.
+	/// </summary>
 	private BigInteger BlindExponent(BigInteger e) {
 		return BigIntegers.CreateBlindedExponent(e, N.Subtract(BigIntegers.One), CryptoServicesRegistrar.GetSecureRandom(random));
 	}
 
-	/*
-	 * Computes the client evidence message M1 using the previously received values.
-	 * To be called after calculating the secret S.
-	 * @return M1: the client side generated evidence message
-	 * @throws CryptoException
-	 */
+	/// <summary>
+	/// Computes the client evidence message M1 using the previously received values.
+	/// To be called after calculating the secret S.
+	/// </summary>
+	/// <returns>M1: the client side generated evidence message</returns>
+	/// <exception cref="CryptoException"></exception>
 	public virtual BigInteger CalculateClientEvidenceMessage() {
 		// Verify pre-requirements
 		if (this.pubA == null || this.B == null || this.S == null) {
@@ -129,11 +123,10 @@ public partial class Srp6Client {
 		return M1;
 	}
 
-	/* Authenticates the server evidence message M2 received and saves it only if correct.
-	 * @param serverM2 the server side generated evidence message
-	 * @return A boolean indicating if the server message M2 was the expected one.
-	 * @throws CryptoException
-	 */
+	/// <summary>Authenticates the server evidence message M2 received and saves it only if correct.</summary>
+	/// <param name="serverM2">the server side generated evidence message</param>
+	/// <returns>A boolean indicating if the server message M2 was the expected one.</returns>
+	/// <exception cref="CryptoException"></exception>
 	public virtual bool VerifyServerEvidenceMessage(BigInteger serverM2) {
 		// Verify pre-requirements
 		if (this.pubA == null || this.M1 == null || this.S == null) {
@@ -148,12 +141,12 @@ public partial class Srp6Client {
 		return false;
 	}
 
-	/*
-	 * Computes the final session key as a result of the SRP successful mutual authentication
-	 * To be called after verifying the server evidence message M2.
-	 * @return Key: the mutually authenticated symmetric session key
-	 * @throws CryptoException
-	 */
+	/// <summary>
+	/// Computes the final session key as a result of the SRP successful mutual authentication
+	/// To be called after verifying the server evidence message M2.
+	/// </summary>
+	/// <returns>Key: the mutually authenticated symmetric session key</returns>
+	/// <exception cref="CryptoException"></exception>
 	public virtual BigInteger CalculateSessionKey() {
 		// Verify pre-requirements (here we enforce a previous calculation of M1 and M2)
 		if (this.S == null || this.M1 == null || this.M2 == null) {

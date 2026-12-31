@@ -9,12 +9,11 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * an implementation of Rijndael, based on the documentation and reference implementation
- * by Paulo Barreto, Vincent Rijmen, for v2.0 August '99.
- * <p>
- * Note: this implementation is based on information prior to final NIST publication.
- */
+/// <summary>
+/// an implementation of Rijndael, based on the documentation and reference implementation
+/// by Paulo Barreto, Vincent Rijmen, for v2.0 August '99.
+/// </summary>
+/// <remarks>Note: this implementation is based on information prior to final NIST publication.</remarks>
 public partial class RijndaelEngine : IBlockCipher {
 	private const int MAXROUNDS = 14;
 
@@ -34,10 +33,10 @@ public partial class RijndaelEngine : IBlockCipher {
 
 	internal static byte[][] shifts1 = new byte[][] { new byte[] { 0, 24, 16, 8 }, new byte[] { 0, 32, 24, 16 }, new byte[] { 0, 40, 32, 24 }, new byte[] { 0, 48, 40, 24 }, new byte[] { 0, 56, 40, 32 } };
 
-	/*
-	 * multiply two elements of GF(2^m)
-	 * needed for MixColumn and InvMixColumn
-	 */
+	/// <summary>
+	/// multiply two elements of GF(2^m)
+	/// needed for MixColumn and InvMixColumn
+	/// </summary>
 	private byte Mul0x2(int b) {
 		if (b != 0) {
 			return aLogtable[25 + (logtable[b] & 0xff)];
@@ -92,9 +91,7 @@ public partial class RijndaelEngine : IBlockCipher {
 		}
 	}
 
-	/*
-	 * xor corresponding text input and round key input bytes
-	 */
+	/// <summary>xor corresponding text input and round key input bytes</summary>
 	private void KeyAddition(long[] rk) {
 		A0 ^= rk[0];
 		A1 ^= rk[1];
@@ -106,10 +103,10 @@ public partial class RijndaelEngine : IBlockCipher {
 		return (((r >>> shift) | (r << (BC - shift)))) & BC_MASK;
 	}
 
-	/*
-	 * Row 0 remains unchanged
-	 * The other three rows are shifted a variable amount
-	 */
+	/// <summary>
+	/// Row 0 remains unchanged
+	/// The other three rows are shifted a variable amount
+	/// </summary>
 	private void ShiftRow(byte[] shiftsSC) {
 		A1 = Shift(A1, (sbyte)shiftsSC[1]);
 		A2 = Shift(A2, (sbyte)shiftsSC[2]);
@@ -124,10 +121,10 @@ public partial class RijndaelEngine : IBlockCipher {
 		return res;
 	}
 
-	/*
-	 * Replace every byte of the input by the byte at that place
-	 * in the nonlinear S-box
-	 */
+	/// <summary>
+	/// Replace every byte of the input by the byte at that place
+	/// in the nonlinear S-box
+	/// </summary>
 	private void Substitution(byte[] box) {
 		A0 = ApplyS(A0, box);
 		A1 = ApplyS(A1, box);
@@ -135,9 +132,7 @@ public partial class RijndaelEngine : IBlockCipher {
 		A3 = ApplyS(A3, box);
 	}
 
-	/*
-	 * Mix the bytes of every column in a linear way
-	 */
+	/// <summary>Mix the bytes of every column in a linear way</summary>
 	private void MixColumn() {
 		long r0;
 		long r1;
@@ -160,10 +155,10 @@ public partial class RijndaelEngine : IBlockCipher {
 		A3 = r3;
 	}
 
-	/*
-	 * Mix the bytes of every column in a linear way
-	 * This is the opposite operation of Mixcolumn
-	 */
+	/// <summary>
+	/// Mix the bytes of every column in a linear way
+	/// This is the opposite operation of Mixcolumn
+	/// </summary>
 	private void InvMixColumn() {
 		long r0;
 		long r1;
@@ -193,10 +188,10 @@ public partial class RijndaelEngine : IBlockCipher {
 		A3 = r3;
 	}
 
-	/*
-	 * Calculate the necessary round keys
-	 * The number of calculations depends on keyBits and blockBits
-	 */
+	/// <summary>
+	/// Calculate the necessary round keys
+	/// The number of calculations depends on keyBits and blockBits
+	/// </summary>
 	private long[][] GenerateWorkingKey(byte[] key) {
 		int KC;
 		int t;
@@ -312,17 +307,12 @@ public partial class RijndaelEngine : IBlockCipher {
 
 	private byte[] shifts1SC;
 
-	/*
-	 * default constructor - 128 bit block size.
-	 */
+	/// <summary>default constructor - 128 bit block size.</summary>
 	public RijndaelEngine() : this(128) {
 	}
 
-	/*
-	 * basic constructor - set the cipher up for a given blocksize
-	 *
-	 * @param blockBits the blocksize in bits, must be 128, 192, or 256.
-	 */
+	/// <summary>basic constructor - set the cipher up for a given blocksize</summary>
+	/// <param name="blockBits">the blocksize in bits, must be 128, 192, or 256.</param>
 	public RijndaelEngine(int blockBits) {
 		switch (blockBits) {
 		case 128:
@@ -361,17 +351,16 @@ public partial class RijndaelEngine : IBlockCipher {
 		this.blockBits = blockBits;
 	}
 
-	/*
-	 * initialise a Rijndael cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a Rijndael cipher.</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (@params is KeyParameter) {
-			byte[] key = ((KeyParameter)@params).GetKey();
+			byte[] key = ((KeyParameter)@params).Key;
 			workingKey = GenerateWorkingKey(key);
 			this.forEncryption = forEncryption;
 			CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, key.Length * 8, @params, Utils.GetPurpose(forEncryption)));

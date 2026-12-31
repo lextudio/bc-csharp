@@ -3,14 +3,10 @@ namespace Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Sharpen;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Source provider for SecureRandom implementations.
- */
+/// <summary>Source provider for SecureRandom implementations.</summary>
 public partial interface ISecureRandomProvider {
-	/*
-	 * Return a SecureRandom instance.
-	 * @return a SecureRandom
-	 */
+	/// <summary>Return a SecureRandom instance.</summary>
+	/// <returns>a SecureRandom</returns>
 	SecureRandom Get();
 }
 

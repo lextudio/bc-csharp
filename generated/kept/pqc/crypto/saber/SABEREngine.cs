@@ -15,9 +15,9 @@ namespace Org.BouncyCastle.Pqc.Crypto.Saber
         public Symmetric Symmetric => symmetric;
         
         public int EQ => SABER_EQ;
-        public int N => SABER_N;
+        public int N => SaberN;
 
-        public int EP => SABER_EP;
+        public int EP => SaberEp;
 
         public int KeyBytes => SABER_KEYBYTES;
 

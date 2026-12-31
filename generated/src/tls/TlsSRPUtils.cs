@@ -6,16 +6,16 @@ using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
 public partial class TlsSrpUtilities {
-	public static readonly int? EXT_SRP = Integers.ValueOf(ExtensionType.srp);
+	public static readonly int? ExtSrp = Integers.ValueOf(ExtensionType.srp);
 
 	public static void AddSrpExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, byte[] identity) {
 		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		extensions_.Put(EXT_SRP, CreateSrpExtension(identity));
+		extensions_.Put(ExtSrp, CreateSrpExtension(identity));
 	}
 
 	public static byte[] GetSrpExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
 		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
-		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_SRP);
+		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, ExtSrp);
 		return extensionData == null ? null : ReadSrpExtension(extensionData);
 	}
 
@@ -45,9 +45,9 @@ public partial class TlsSrpUtilities {
 
 	public static bool IsSrpCipherSuite(int cipherSuite) {
 		switch (TlsUtilities.GetKeyExchangeAlgorithm(cipherSuite)) {
-		case KeyExchangeAlgorithm.SRP:
-		case KeyExchangeAlgorithm.SRP_DSS:
-		case KeyExchangeAlgorithm.SRP_RSA:
+		case KeyExchangeAlgorithm.Srp:
+		case KeyExchangeAlgorithm.SrpDss:
+		case KeyExchangeAlgorithm.SrpRsa:
 			return true;
 		default:
 			return false;

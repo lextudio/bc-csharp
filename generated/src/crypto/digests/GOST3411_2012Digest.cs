@@ -8,9 +8,7 @@ using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 
-/*
- * Base class for GOST3411-2012 256-bit and GOST3411-2012 512-bit digests.
- */
+/// <summary>Base class for GOST3411-2012 256-bit and GOST3411-2012 512-bit digests.</summary>
 public abstract partial class Gost3411_2012Digest : IExtendedDigest, IMemoable {
 	private readonly byte[] IV = new byte[64];
 
@@ -41,8 +39,10 @@ public abstract partial class Gost3411_2012Digest : IExtendedDigest, IMemoable {
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties(this, GetDigestSize() * 4, purpose));
 	}
 
-	public virtual int GetByteLength() {
-		return 64;
+	public virtual int ByteLength {
+		get {
+			return 64;
+		}
 	}
 
 	public abstract string AlgorithmName { get; }

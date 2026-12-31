@@ -49,7 +49,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             AlgorithmIdentifier algID = keyInfo.PrivateKeyAlgorithm;
             DerObjectIdentifier algOid = algID.Algorithm;
 
-            if (algOid.Equals(PkcsObjectIdentifiers.IdAlgHssLmsHashsig))
+            if (algOid.Equals(IPkcsObjectIdentifiers.IdAlgHssLmsHashsig))
             {
                 byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
                 DerBitString pubKey = keyInfo.PublicKey;
@@ -59,7 +59,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                     LmsPublicKeyParameters publicKey = null;
                     if (pubKey != null)
                     {
-                        byte[] pubEnc = pubKey.GetOctets();
+                        byte[] pubEnc = pubKey.Octets;
 
                         publicKey = LmsPublicKeyParameters.Parse(pubEnc, 4, pubEnc.Length - 4);
                     }
@@ -69,21 +69,21 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
 
                 throw new ArgumentException("invalid LMS private key");
             }
-            if (algOid.On(BCObjectIdentifiers.pqc_kem_mceliece))
+            if (algOid.On(IBCObjectIdentifiers.pqc_kem_mceliece))
             {
                 CmcePrivateKey cmceKey = CmcePrivateKey.GetInstance(keyInfo.ParsePrivateKey());
                 CmceParameters spParams = PqcUtilities.McElieceParamsLookup(algOid);
 
                 return new CmcePrivateKeyParameters(spParams, cmceKey.Delta, cmceKey.C, cmceKey.G, cmceKey.Alpha, cmceKey.S);
             }
-            if (algOid.On(BCObjectIdentifiers.pqc_kem_frodo))
+            if (algOid.On(IBCObjectIdentifiers.pqc_kem_frodo))
             {
                 byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
                 FrodoParameters spParams = PqcUtilities.FrodoParamsLookup(algOid);
 
                 return new FrodoPrivateKeyParameters(spParams, keyEnc);
             }
-            if (algOid.On(BCObjectIdentifiers.sphincsPlus) || algOid.On(BCObjectIdentifiers.sphincsPlus_interop))
+            if (algOid.On(IBCObjectIdentifiers.sphincsPlus) || algOid.On(IBCObjectIdentifiers.sphincsPlus_interop))
             {
                 Asn1Encodable obj = keyInfo.ParsePrivateKey();
                 SphincsPlusParameters spParams = PqcUtilities.SphincsPlusParamsLookup(algOid);
@@ -94,8 +94,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
 
                     SphincsPlusPublicKey publicKey = spKey.PublicKey;
 
-                    return new SphincsPlusPrivateKeyParameters(spParams, spKey.GetSkseed(), spKey.GetSkprf(),
-                        publicKey.GetPkseed(), publicKey.GetPkroot());
+                    return new SphincsPlusPrivateKeyParameters(spParams, spKey.Skseed, spKey.Skprf,
+                        publicKey.Pkseed, publicKey.Pkroot);
                 }
                 else
                 {
@@ -104,21 +104,21 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                     return new SphincsPlusPrivateKeyParameters(spParams, oct.GetOctets());
                 }
             }
-            if (algOid.On(BCObjectIdentifiers.pqc_kem_saber))
+            if (algOid.On(IBCObjectIdentifiers.pqc_kem_saber))
             {
                 byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
                 SaberParameters spParams = PqcUtilities.SaberParamsLookup(algOid);
 
                 return new SaberPrivateKeyParameters(spParams, keyEnc);
             }
-            if (algOid.On(BCObjectIdentifiers.picnic))
+            if (algOid.On(IBCObjectIdentifiers.picnic))
             {
                 byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
                 PicnicParameters picnicParams = PqcUtilities.PicnicParamsLookup(algOid);
 
                 return new PicnicPrivateKeyParameters(picnicParams, keyEnc);
             }
-            if (algOid.On(BCObjectIdentifiers.pqc_kem_bike))
+            if (algOid.On(IBCObjectIdentifiers.pqc_kem_bike))
             {
                 byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
                 BikeParameters bikeParams = PqcUtilities.BikeParamsLookup(algOid);
@@ -129,16 +129,16 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
 
                 return new BikePrivateKeyParameters(bikeParams, h0, h1, sigma);
             }
-            if (algOid.On(BCObjectIdentifiers.pqc_kem_hqc))
+            if (algOid.On(IBCObjectIdentifiers.pqc_kem_hqc))
             {
                 byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
                 HqcParameters hqcParams = PqcUtilities.HqcParamsLookup(algOid);
 
                 return new HqcPrivateKeyParameters(hqcParams, keyEnc);
             }
-            if (algOid.Equals(BCObjectIdentifiers.dilithium2) ||
-                algOid.Equals(BCObjectIdentifiers.dilithium3) ||
-                algOid.Equals(BCObjectIdentifiers.dilithium5))
+            if (algOid.Equals(IBCObjectIdentifiers.dilithium2) ||
+                algOid.Equals(IBCObjectIdentifiers.dilithium3) ||
+                algOid.Equals(IBCObjectIdentifiers.dilithium5))
             {
                 Asn1OctetString keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey());
 
@@ -153,8 +153,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
 
                 return new DilithiumPrivateKeyParameters(spParams, encoding: keyEnc.GetOctets(), pubKey);
             }
-            if (algOid.Equals(BCObjectIdentifiers.falcon_512) ||
-                algOid.Equals(BCObjectIdentifiers.falcon_1024))
+            if (algOid.Equals(IBCObjectIdentifiers.falcon_512) ||
+                algOid.Equals(IBCObjectIdentifiers.falcon_1024))
             {
                 Asn1Sequence keyEnc = Asn1Sequence.GetInstance(keyInfo.ParsePrivateKey());
                 FalconParameters spParams = PqcUtilities.FalconParamsLookup(algOid);
@@ -167,9 +167,9 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                     Asn1OctetString.GetInstance(keyEnc[1]).GetOctets(),
                     Asn1OctetString.GetInstance(keyEnc[2]).GetOctets(),
                     Asn1OctetString.GetInstance(keyEnc[3]).GetOctets(),
-                    keyInfo.PublicKey?.GetOctets()); // encT1
+                    keyInfo.PublicKey?.Octets); // encT1
             }
-            if (algOid.On(BCObjectIdentifiers.pqc_kem_ntru))
+            if (algOid.On(IBCObjectIdentifiers.pqc_kem_ntru))
             {
                 var ntruParameters = PqcUtilities.NtruParamsLookup(algOid);
                 if (ntruParameters != null)
@@ -177,7 +177,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                     int expectedLength = ntruParameters.GetPrivateKeyLength();
 
                     var privateKey = keyInfo.PrivateKey;
-                    int length = privateKey.GetOctetsLength();
+                    int length = privateKey.OctetsLength;
 
                     // TODO[pqc] Future support for raw encoding
                     //if (length == expectedLength)
@@ -188,7 +188,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                         try
                         {
                             Asn1Object obj = keyInfo.ParsePrivateKey();
-                            if (obj is Asn1OctetString oct && oct.GetOctetsLength() == expectedLength)
+                            if (obj is Asn1OctetString oct && oct.OctetsLength == expectedLength)
                                 return NtruPrivateKeyParameters.FromEncoding(ntruParameters, encoding: oct.GetOctets());
                         }
                         catch (Exception)

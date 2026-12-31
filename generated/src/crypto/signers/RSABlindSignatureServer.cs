@@ -9,22 +9,24 @@ using RsaBlindedEngine = Org.BouncyCastle.Crypto.Engines.RsaBlindedEngine;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using RsaPrivateCrtKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaPrivateCrtKeyParameters;
 
-/*
- * Server side of the RSA Blind Signature Scheme with Appendix (RSABSSA) defined
- * in RFC 9474. Implements the {@code BlindSign} step (sec. 4.3): given a blinded
- * message produced by {@link RSABlindSignatureClient#blind}, compute
- * {@code s = m^d mod n} and return it, after a self-consistency check
- * ({@code s^e == m mod n}) that catches CRT faults before the value leaves
- * the server.
- * <p>
- * The private-key operation is driven through
- * {@link org.bouncycastle.crypto.engines.RSABlindedEngine} so the modular
- * exponentiation is itself blinded against timing side-channels — orthogonal to
- * the RFC 9474 client/server blinding, which only hides the message.
- * <p>
- * The variant choice (PSS vs PSSZERO, randomised vs deterministic) is opaque
- * to the server — only the client cares — so this class is variant-agnostic.
- */
+/// <summary>
+/// Server side of the RSA Blind Signature Scheme with Appendix (RSABSSA) defined
+/// in RFC 9474. Implements the <c>BlindSign</c> step (sec. 4.3): given a blinded
+/// message produced by <see cref="RsaBlindSignatureClient.Blind"/>, compute
+/// <c>s = m^d mod n</c> and return it, after a self-consistency check
+/// (<c>s^e == m mod n</c>) that catches CRT faults before the value leaves
+/// the server.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The private-key operation is driven through
+/// <see cref="RsaBlindedEngine"/> so the modular
+/// exponentiation is itself blinded against timing side-channels — orthogonal to
+/// the RFC 9474 client/server blinding, which only hides the message.
+/// </para><para>
+/// The variant choice (PSS vs PSSZERO, randomised vs deterministic) is opaque
+/// to the server — only the client cares — so this class is variant-agnostic.</para>
+/// </remarks>
 public partial class RsaBlindSignatureServer {
 	private readonly RsaKeyParameters privateKey;
 
@@ -34,12 +36,12 @@ public partial class RsaBlindSignatureServer {
 
 	private readonly IAsymmetricBlockCipher engine;
 
-	/*
-	 * @param privateKey the server's RSA private key. CRT-form
-	 *                   ({@link RSAPrivateCrtKeyParameters}) is strongly
-	 *                   recommended; the public exponent must be available
-	 *                   for the RSAVP1 self-check (RFC 9474 sec. 4.3 step 3).
-	 */
+	/// <param name="privateKey">
+	/// the server's RSA private key. CRT-form
+	///                   (<see cref="RsaPrivateCrtKeyParameters"/>) is strongly
+	///                   recommended; the public exponent must be available
+	///                   for the RSAVP1 self-check (RFC 9474 sec. 4.3 step 3).
+	/// </param>
 	public RsaBlindSignatureServer(RsaKeyParameters privateKey) {
 		if (privateKey == null) {
 			throw new System.ArgumentNullException(null, "'privateKey' cannot be null");
@@ -61,17 +63,20 @@ public partial class RsaBlindSignatureServer {
 		this.engine.Init(true, privateKey);
 	}
 
-	/*
-	 * RFC 9474 sec. 4.3 {@code BlindSign}. Verifies {@code blindedMsg} as an
-	 * integer in {@code [0, n)} of the modulus length, applies RSASP1, and
-	 * checks that RSAVP1 round-trips back to the input before returning.
-	 *
-	 * @param blindedMsg the blinded message received from the client; must be
-	 *                   exactly {@code modulus_len} bytes.
-	 * @return the blinded signature, {@code modulus_len} bytes.
-	 * @throws CryptoException if the input is the wrong length, out of range,
-	 *                         or the RSASP1/RSAVP1 round-trip fails (CRT fault).
-	 */
+	/// <summary>
+	/// RFC 9474 sec. 4.3 <c>BlindSign</c>. Verifies <c>blindedMsg</c> as an
+	/// integer in <c>[0, n)</c> of the modulus length, applies RSASP1, and
+	/// checks that RSAVP1 round-trips back to the input before returning.
+	/// </summary>
+	/// <param name="blindedMsg">
+	/// the blinded message received from the client; must be
+	///                   exactly <c>modulus_len</c> bytes.
+	/// </param>
+	/// <returns>the blinded signature, <c>modulus_len</c> bytes.</returns>
+	/// <exception cref="CryptoException">
+	/// if the input is the wrong length, out of range,
+	///                         or the RSASP1/RSAVP1 round-trip fails (CRT fault).
+	/// </exception>
 	public virtual byte[] BlindSign(byte[] blindedMsg) {
 		if (blindedMsg.Length != modulusLen) {
 			throw new CryptoException("blinded message has wrong length: expected " + modulusLen + ", got " + blindedMsg.Length);

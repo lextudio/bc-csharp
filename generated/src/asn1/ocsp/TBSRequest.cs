@@ -27,12 +27,7 @@ public partial class TbsRequest : Asn1Encodable {
 
 	internal bool versionSet;
 
-	/*
-	 * @deprecated use method taking Extensions
-	 * @param requestorName
-	 * @param requestList
-	 * @param requestExtensions
-	 */
+	/// <remarks>Deprecated. use method taking Extensions</remarks>
 	public TbsRequest(GeneralName requestorName, Asn1Sequence requestList, X509Extensions requestExtensions) {
 		this.version = V1;
 		this.requestorName = requestorName;
@@ -70,14 +65,14 @@ public partial class TbsRequest : Asn1Encodable {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		if (seq.GetObjectAt(index) is Asn1TaggedObject) {
-			requestorName = GeneralName.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.CONTEXT_SPECIFIC, 1), true);
+			requestorName = GeneralName.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.ContextSpecific, 1), true);
 		}
 		if (seq.Count < index + 1) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		requestList = Asn1Sequence.GetInstance(seq.GetObjectAt(index++));
 		if (seq.Count > index) {
-			requestExtensions = Extensions.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.CONTEXT_SPECIFIC, 2), true);
+			requestExtensions = Extensions.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.ContextSpecific, 2), true);
 		}
 		if (seq.Count != index) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
@@ -122,16 +117,16 @@ public partial class TbsRequest : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * TBSRequest      ::=     SEQUENCE {
-	 *     version             [0]     EXPLICIT Version DEFAULT v1,
-	 *     requestorName       [1]     EXPLICIT GeneralName OPTIONAL,
-	 *     requestList                 SEQUENCE OF Request,
-	 *     requestExtensions   [2]     EXPLICIT Extensions OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// TBSRequest      ::=     SEQUENCE {
+	///     version             [0]     EXPLICIT Version DEFAULT v1,
+	///     requestorName       [1]     EXPLICIT GeneralName OPTIONAL,
+	///     requestList                 SEQUENCE OF Request,
+	///     requestExtensions   [2]     EXPLICIT Extensions OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
 		//

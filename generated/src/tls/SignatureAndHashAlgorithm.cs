@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 5246 7.4.1.4.1
- */
+/// <summary>RFC 5246 7.4.1.4.1</summary>
 public partial class SignatureAndHashAlgorithm {
 	public static readonly SignatureAndHashAlgorithm ecdsa_brainpoolP256r1tls13_sha256 = Create(SignatureScheme.ecdsa_brainpoolP256r1tls13_sha256);
 
@@ -120,10 +118,8 @@ public partial class SignatureAndHashAlgorithm {
 
 	protected readonly short signature;
 
-	/*
-	 * @param hash      {@link HashAlgorithm}
-	 * @param signature {@link SignatureAlgorithm}
-	 */
+	/// <param name="hash"><see cref="HashAlgorithm"/></param>
+	/// <param name="signature"><see cref="SignatureAlgorithm"/></param>
 	public SignatureAndHashAlgorithm(short hash, short signature) {
 		/*
 		 * TODO]tls] The TlsUtils methods are inlined here to avoid circular static initialization
@@ -142,43 +138,33 @@ public partial class SignatureAndHashAlgorithm {
 		this.signature = signature;
 	}
 
-	/*
-	 * @return {@link HashAlgorithm}
-	 */
+	/// <returns><see cref="HashAlgorithm"/></returns>
 	public virtual short Hash {
 		get {
 			return hash;
 		}
 	}
 
-	/*
-	 * @return {@link SignatureAlgorithm}
-	 */
+	/// <returns><see cref="SignatureAlgorithm"/></returns>
 	public virtual short Signature {
 		get {
 			return signature;
 		}
 	}
 
-	/*
-	 * Encode this {@link SignatureAndHashAlgorithm} to an {@link OutputStream}.
-	 *
-	 * @param output the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="SignatureAndHashAlgorithm"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(Hash, output_);
 		TlsUtilities.WriteUint8(Signature, output_);
 	}
 
-	/*
-	 * Parse a {@link SignatureAndHashAlgorithm} from an {@link InputStream}.
-	 *
-	 * @param input the {@link InputStream} to parse from.
-	 * @return a {@link SignatureAndHashAlgorithm} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse a <see cref="SignatureAndHashAlgorithm"/> from an <c>InputStream</c>.</summary>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="SignatureAndHashAlgorithm"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static SignatureAndHashAlgorithm Parse(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short hash = TlsUtilities.ReadUint8(input_);

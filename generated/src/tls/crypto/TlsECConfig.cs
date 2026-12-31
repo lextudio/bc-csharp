@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Carrier class for Elliptic Curve parameter configuration.
- */
+/// <summary>Carrier class for Elliptic Curve parameter configuration.</summary>
 public partial class TlsECConfig {
 	protected readonly int m_namedGroup;
 
@@ -12,11 +10,8 @@ public partial class TlsECConfig {
 		this.m_namedGroup = namedGroup;
 	}
 
-	/*
-	 * Return the group used.
-	 *
-	 * @return the {@link NamedGroup named group} used.
-	 */
+	/// <summary>Return the group used.</summary>
+	/// <returns>the <see cref="global::Org.BouncyCastle.Tls.NamedGroup">named group</see> used.</returns>
 	public virtual int NamedGroup {
 		get {
 			return m_namedGroup;

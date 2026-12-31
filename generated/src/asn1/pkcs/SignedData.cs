@@ -11,10 +11,8 @@ using BerSequence = Org.BouncyCastle.Asn1.BerSequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * a PKCS#7 signed data object.
- */
-public partial class SignedData : Asn1Encodable, PkcsObjectIdentifiers {
+/// <summary>a PKCS#7 signed data object.</summary>
+public partial class SignedData : Asn1Encodable, IPkcsObjectIdentifiers {
 	private DerInteger version;
 
 	private Asn1Set digestAlgorithms;
@@ -115,21 +113,21 @@ public partial class SignedData : Asn1Encodable, PkcsObjectIdentifiers {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  SignedData ::= SEQUENCE {
-	 *      version Version,
-	 *      digestAlgorithms DigestAlgorithmIdentifiers,
-	 *      contentInfo ContentInfo,
-	 *      certificates
-	 *          [0] IMPLICIT ExtendedCertificatesAndCertificates
-	 *                   OPTIONAL,
-	 *      crls
-	 *          [1] IMPLICIT CertificateRevocationLists OPTIONAL,
-	 *      signerInfos SignerInfos }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  SignedData ::= SEQUENCE {
+	///      version Version,
+	///      digestAlgorithms DigestAlgorithmIdentifiers,
+	///      contentInfo ContentInfo,
+	///      certificates
+	///          [0] IMPLICIT ExtendedCertificatesAndCertificates
+	///                   OPTIONAL,
+	///      crls
+	///          [1] IMPLICIT CertificateRevocationLists OPTIONAL,
+	///      signerInfos SignerInfos }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(6);
 		v.Add(version);

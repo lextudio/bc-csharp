@@ -7,28 +7,30 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using Sha512Digest = Org.BouncyCastle.Crypto.Digests.Sha512Digest;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Core of password hashing scheme Bcrypt,
- * designed by Niels Provos and David Mazières,
- * corresponds to the C reference implementation.
- * <p>
- * This implementation does not correspondent to the 1999 published paper
- * "A Future-Adaptable Password Scheme" of Niels Provos and David Mazières,
- * see: https://www.usenix.org/legacy/events/usenix99/provos/provos_html/node1.html.
- * In contrast to the paper, the order of key setup and salt setup is reversed:
- * state &lt;- ExpandKey(state, 0, key)
- * state &lt;- ExpandKey(state, 0, salt)
- * This corresponds to the OpenBSD reference implementation of Bcrypt.
- * </p><p>
- * Note:
- * There is no successful cryptanalysis (status 2015), but
- * the amount of memory and the band width of Bcrypt
- * may be insufficient to effectively prevent attacks
- * with custom hardware like FPGAs, ASICs
- * </p><p>
- * This implementation uses some parts of Bouncy Castle's BlowfishEngine.
- * </p>
- */
+/// <summary>
+/// Core of password hashing scheme Bcrypt,
+/// designed by Niels Provos and David Mazières,
+/// corresponds to the C reference implementation.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This implementation does not correspondent to the 1999 published paper
+/// "A Future-Adaptable Password Scheme" of Niels Provos and David Mazières,
+/// see: https://www.usenix.org/legacy/events/usenix99/provos/provos_html/node1.html.
+/// In contrast to the paper, the order of key setup and salt setup is reversed:
+/// state &lt;- ExpandKey(state, 0, key)
+/// state &lt;- ExpandKey(state, 0, salt)
+/// This corresponds to the OpenBSD reference implementation of Bcrypt.
+/// </para><para>
+/// Note:
+/// There is no successful cryptanalysis (status 2015), but
+/// the amount of memory and the band width of Bcrypt
+/// may be insufficient to effectively prevent attacks
+/// with custom hardware like FPGAs, ASICs
+/// </para><para>
+/// This implementation uses some parts of Bouncy Castle's BlowfishEngine.
+/// </para>
+/// </remarks>
 public sealed partial class BCrypt {
 	// magic String "OrpheanBeholderScryDoubt" is used as clear text for encryption
 	private static readonly int[] MAGIC_STRING = new int[] { 0x4F727068, 0x65616E42, 0x65686F6C, 0x64657253, 0x63727944, 0x6F756274 };
@@ -206,14 +208,11 @@ public sealed partial class BCrypt {
 		}
 	}
 
-	/*
-	 * Derives a raw 192 bit Bcrypt key
-	 *
-	 * @param cost the cost factor, treated as an exponent of 2
-	 * @param salt a 16 byte salt
-	 * @param psw  the password
-	 * @return a 192 bit key
-	 */
+	/// <summary>Derives a raw 192 bit Bcrypt key</summary>
+	/// <param name="cost">the cost factor, treated as an exponent of 2</param>
+	/// <param name="salt">a 16 byte salt</param>
+	/// <param name="psw">the password</param>
+	/// <returns>a 192 bit key</returns>
 	private byte[] DeriveRawKey(int cost, byte[] salt, byte[] psw) {
 		if (salt.Length != 16) {
 			throw new DataLengthException("Invalid salt size: 16 bytes expected.");
@@ -256,98 +255,95 @@ public sealed partial class BCrypt {
 		return EncryptMagicString();
 	}
 
-	/*
-	 * Size of the salt parameter in bytes
-	 */
+	/// <summary>Size of the salt parameter in bytes</summary>
 	internal const int SALT_SIZE_BYTES = 16;
 
-	/*
-	 * Minimum value of cost parameter, equal to log2(bytes of salt)
-	 */
+	/// <summary>Minimum value of cost parameter, equal to log2(bytes of salt)</summary>
 	internal const int MIN_COST = 4;
 
-	/*
-	 * Maximum value of cost parameter (31 == 2,147,483,648)
-	 */
+	/// <summary>Maximum value of cost parameter (31 == 2,147,483,648)</summary>
 	internal const int MAX_COST = 31;
 
-	/*
-	 * Maximum size of password == max (unrestricted) size of Blowfish key
-	 */
+	/// <summary>Maximum size of password == max (unrestricted) size of Blowfish key</summary>
 	// Blowfish spec limits keys to 448bit/56 bytes to ensure all bits of key affect all ciphertext
 	// bits, but technically algorithm handles 72 byte keys and most implementations support this.
 	internal const int MAX_PASSWORD_BYTES = 72;
 
-	/*
-	 * Converts a character password to bytes incorporating the required trailing zero byte.
-	 *
-	 * @param password the password to be encoded.
-	 * @return a byte representation of the password in UTF8 + trailing zero.
-	 */
+	/// <summary>Converts a character password to bytes incorporating the required trailing zero byte.</summary>
+	/// <param name="password">the password to be encoded.</param>
+	/// <returns>a byte representation of the password in UTF8 + trailing zero.</returns>
 	public static byte[] PasswordToByteArray(char[] password) {
 		return Arrays.Append(Strings.ToUtf8ByteArray(password), unchecked((byte)(0)));
 	}
 
-	/*
-	 * Calculates the <b>bcrypt</b> hash of an input, passing the password bytes through to the
-	 * EksBlowfishSetup password schedule unchanged. The bcrypt specification requires the password
-	 * input to be null-terminated; this overload does not append the terminator, so the caller must
-	 * supply {@code pwInput} already terminated (for example via {@link #passwordToByteArray(char[])}).
-	 * Without a trailing 0x00 byte, distinct passwords whose encodings differ only by repetition
-	 * (e.g. {@code "abc"} and {@code "abcabc"}) collide and produce identical hashes.
-	 * <p>
-	 * This implements the raw <b>bcrypt</b> function as defined in the bcrypt specification, not
-	 * the crypt encoded version implemented in OpenBSD, see {@link OpenBSDBCrypt} for that.
-	 * </p>
-	 * @param pwInput    the password bytes (up to 72 bytes) to use for this invocation.
-	 * @param salt     the 128 bit salt to use for this invocation.
-	 * @param cost     the bcrypt cost parameter. The cost of the bcrypt function grows as
-	 *                 <code>2^cost</code>. Legal values are 4..31 inclusive.
-	 * @return the output of the raw bcrypt operation: a 192 bit (24 byte) hash.
-	 * @deprecated as a direct replacement use {@link #generate(byte[], byte[], int, boolean)} so
-	 *             the terminator choice is explicit at the call site &mdash; pass {@code true} to
-	 *             have the spec-required 0x00 terminator appended (equivalent to feeding
-	 *             {@code pwInput} through {@link #passwordToByteArray(char[])}), {@code false}
-	 *             when the supplied bytes already include it. For general password hashing prefer
-	 *             {@link OpenBSDBCrypt}, which handles termination, salt formatting and the
-	 *             modular crypt output line; this raw primitive remains available for test-vector
-	 *             validation and interop with implementations that emit the 24-byte hash directly
-	 *             (issue #1741).
-	 */
+	/// <summary>
+	/// Calculates the bcrypt hash of an input, passing the password bytes through to the
+	/// EksBlowfishSetup password schedule unchanged. The bcrypt specification requires the password
+	/// input to be null-terminated; this overload does not append the terminator, so the caller must
+	/// supply <c>pwInput</c> already terminated (for example via <see cref="BCrypt.PasswordToByteArray"/>).
+	/// Without a trailing 0x00 byte, distinct passwords whose encodings differ only by repetition
+	/// (e.g. <c>"abc"</c> and <c>"abcabc"</c>) collide and produce identical hashes.
+	/// </summary>
+	/// <param name="pwInput">the password bytes (up to 72 bytes) to use for this invocation.</param>
+	/// <param name="salt">the 128 bit salt to use for this invocation.</param>
+	/// <param name="cost">
+	/// the bcrypt cost parameter. The cost of the bcrypt function grows as
+	///                 <c>2^cost</c>. Legal values are 4..31 inclusive.
+	/// </param>
+	/// <returns>the output of the raw bcrypt operation: a 192 bit (24 byte) hash.</returns>
+	/// <remarks>
+	/// <para>
+	/// This implements the raw bcrypt function as defined in the bcrypt specification, not
+	/// the crypt encoded version implemented in OpenBSD, see <see cref="OpenBsdBCrypt"/> for that.
+	/// </para><para>Deprecated. as a direct replacement use <see cref="BCrypt.Generate"/> so
+	///             the terminator choice is explicit at the call site — pass <c>true</c> to
+	///             have the spec-required 0x00 terminator appended (equivalent to feeding
+	///             <c>pwInput</c> through <see cref="BCrypt.PasswordToByteArray"/>), <c>false</c>
+	///             when the supplied bytes already include it. For general password hashing prefer
+	///             <see cref="OpenBsdBCrypt"/>, which handles termination, salt formatting and the
+	///             modular crypt output line; this raw primitive remains available for test-vector
+	///             validation and interop with implementations that emit the 24-byte hash directly
+	///             (issue #1741).</para>
+	/// </remarks>
 	public static byte[] Generate(byte[] pwInput, byte[] salt, int cost) {
 		return Generate(pwInput, salt, cost, false);
 	}
 
-	/*
-	 * Calculates the <b>bcrypt</b> hash of an input, optionally appending the bcrypt password
-	 * terminator (a single 0x00 byte) to {@code pwInput} before the EksBlowfishSetup password
-	 * schedule. For general password hashing use {@link OpenBSDBCrypt} rather than this primitive;
-	 * this entry point is intended for callers driving the raw bcrypt function against published
-	 * test vectors or interoperating with another implementation that produces the 24-byte raw
-	 * hash directly.
-	 * <p>
-	 * Setting {@code addTerminator} {@code true} is equivalent to feeding bytes produced by
-	 * {@link #passwordToByteArray(char[])} and is the right choice for any caller that has not
-	 * already terminated the input. Setting it {@code false} passes {@code pwInput} through
-	 * unchanged &mdash; appropriate when the supplied bytes are already terminated, or when
-	 * reproducing a test vector that fixes the exact input.
-	 * </p>
-	 * <p>
-	 * When {@code pwInput.length} is exactly {@value #MAX_PASSWORD_BYTES} (the bcrypt 72-byte
-	 * input limit), {@code addTerminator} is ignored and the input is used as-is &mdash; there is
-	 * no room for an additional byte without exceeding the limit. Two 72-byte inputs sharing a
-	 * common prefix may therefore collide in the same way an unterminated shorter input does.
-	 * </p>
-	 *
-	 * @param pwInput       the password bytes (up to 72 bytes) to use for this invocation.
-	 * @param salt          the 128 bit salt to use for this invocation.
-	 * @param cost          the bcrypt cost parameter. The cost of the bcrypt function grows as
-	 *                      <code>2^cost</code>. Legal values are 4..31 inclusive.
-	 * @param addTerminator whether to append the bcrypt password-terminator byte (0x00) to
-	 *                      {@code pwInput} before the password schedule. Ignored when
-	 *                      {@code pwInput.length} is exactly 72.
-	 * @return the output of the raw bcrypt operation: a 192 bit (24 byte) hash.
-	 */
+	/// <summary>
+	/// Calculates the bcrypt hash of an input, optionally appending the bcrypt password
+	/// terminator (a single 0x00 byte) to <c>pwInput</c> before the EksBlowfishSetup password
+	/// schedule. For general password hashing use <see cref="OpenBsdBCrypt"/> rather than this primitive;
+	/// this entry point is intended for callers driving the raw bcrypt function against published
+	/// test vectors or interoperating with another implementation that produces the 24-byte raw
+	/// hash directly.
+	/// </summary>
+	/// <param name="pwInput">the password bytes (up to 72 bytes) to use for this invocation.</param>
+	/// <param name="salt">the 128 bit salt to use for this invocation.</param>
+	/// <param name="cost">
+	/// the bcrypt cost parameter. The cost of the bcrypt function grows as
+	///                      <c>2^cost</c>. Legal values are 4..31 inclusive.
+	/// </param>
+	/// <param name="addTerminator">
+	/// whether to append the bcrypt password-terminator byte (0x00) to
+	///                      <c>pwInput</c> before the password schedule. Ignored when
+	///                      <c>pwInput.length</c> is exactly 72.
+	/// </param>
+	/// <returns>the output of the raw bcrypt operation: a 192 bit (24 byte) hash.</returns>
+	/// <remarks>
+	/// <para>
+	/// Setting <c>addTerminator</c> <c>true</c> is equivalent to feeding bytes produced by
+	/// <see cref="BCrypt.PasswordToByteArray"/> and is the right choice for any caller that has not
+	/// already terminated the input. Setting it <c>false</c> passes <c>pwInput</c> through
+	/// unchanged — appropriate when the supplied bytes are already terminated, or when
+	/// reproducing a test vector that fixes the exact input.
+	/// </para>
+	/// <para>
+	/// When <c>pwInput.length</c> is exactly <c>#MAX_PASSWORD_BYTES</c> (the bcrypt 72-byte
+	/// input limit), <c>addTerminator</c> is ignored and the input is used as-is — there is
+	/// no room for an additional byte without exceeding the limit. Two 72-byte inputs sharing a
+	/// common prefix may therefore collide in the same way an unterminated shorter input does.
+	/// </para>
+	/// </remarks>
 	public static byte[] Generate(byte[] pwInput, byte[] salt, int cost, bool addTerminator) {
 		if (pwInput == null || salt == null) {
 			throw new System.ArgumentException("pwInput and salt are required");
@@ -371,23 +367,21 @@ public sealed partial class BCrypt {
 	//====================================
 	// OpenSSH bcrypt_pbkdf
 	//====================================
-	/*
-	 * Clear text for the OpenSSH bcrypt_pbkdf hash step ("OxychromaticBlowfishSwatDynamite",
-	 * 32 bytes = 8 32-bit words). Distinct from the OpenBSD MAGIC_STRING used by the password
-	 * hash above.
-	 */
+	/// <summary>
+	/// Clear text for the OpenSSH bcrypt_pbkdf hash step ("OxychromaticBlowfishSwatDynamite",
+	/// 32 bytes = 8 32-bit words). Distinct from the OpenBSD MAGIC_STRING used by the password
+	/// hash above.
+	/// </summary>
 	private static readonly byte[] BCRYPT_PBKDF_MAGIC = Strings.ToByteArray("OxychromaticBlowfishSwatDynamite");
 
-	/*
-	 * Output size, in bytes, of a single OpenSSH {@code bcrypt_hash} block.
-	 */
+	/// <summary>Output size, in bytes, of a single OpenSSH <c>bcrypt_hash</c> block.</summary>
 	private const int BCRYPT_PBKDF_HASH_SIZE = 32;
 
-	/*
-	 * The generic Blowfish encipher operation (16 rounds), updating {@code lr[0]} / {@code lr[1]}
-	 * in place. Uses the current {@link #P} / {@link #S} state and matches the layout the existing
-	 * {@link #processTable} fill relies on (output stored as the swapped pair).
-	 */
+	/// <summary>
+	/// The generic Blowfish encipher operation (16 rounds), updating <c>lr[0]</c> / <c>lr[1]</c>
+	/// in place. Uses the current <c>P</c> / <c>S</c> state and matches the layout the existing
+	/// <c>processTable</c> fill relies on (output stored as the swapped pair).
+	/// </summary>
 	private void Encipher(int[] lr) {
 		int xl = lr[0];
 		int xr = lr[1];
@@ -401,10 +395,10 @@ public sealed partial class BCrypt {
 		lr[1] = xl;
 	}
 
-	/*
-	 * OpenSSH {@code Blowfish_stream2word}: read the next big-endian 32-bit word from {@code data},
-	 * cycling back to the start when the end is reached. {@code offset[0]} carries the cursor.
-	 */
+	/// <summary>
+	/// OpenSSH <c>Blowfish_stream2word</c>: read the next big-endian 32-bit word from <c>data</c>,
+	/// cycling back to the start when the end is reached. <c>offset[0]</c> carries the cursor.
+	/// </summary>
 	private static int StreamToWord(byte[] data, int[] offset) {
 		int word = 0;
 		int off = offset[0];
@@ -416,11 +410,11 @@ public sealed partial class BCrypt {
 		return word;
 	}
 
-	/*
-	 * OpenSSH {@code Blowfish_expandstate}: the salted (eksblowfish) key schedule, with both
-	 * {@code data} and {@code key} streamed cyclically. Unlike {@link #processTableWithSalt} this
-	 * accepts an arbitrary-length salt, as bcrypt_pbkdf passes 64-byte SHA-512 outputs.
-	 */
+	/// <summary>
+	/// OpenSSH <c>Blowfish_expandstate</c>: the salted (eksblowfish) key schedule, with both
+	/// <c>data</c> and <c>key</c> streamed cyclically. Unlike <c>processTableWithSalt</c> this
+	/// accepts an arbitrary-length salt, as bcrypt_pbkdf passes 64-byte SHA-512 outputs.
+	/// </summary>
 	private void ExpandState(byte[] data, byte[] key) {
 		int[] keyOffset = new int[1];
 		for (int i = 0; i < P_SZ; i++) {
@@ -444,10 +438,10 @@ public sealed partial class BCrypt {
 		}
 	}
 
-	/*
-	 * OpenSSH {@code Blowfish_expand0state}: as {@link #expandState} but with an all-zero data
-	 * stream, so only the key is mixed into P and the encipher output chains through P and S.
-	 */
+	/// <summary>
+	/// OpenSSH <c>Blowfish_expand0state</c>: as <c>expandState</c> but with an all-zero data
+	/// stream, so only the key is mixed into P and the encipher output chains through P and S.
+	/// </summary>
 	private void Expand0State(byte[] key) {
 		int[] keyOffset = new int[1];
 		for (int i = 0; i < P_SZ; i++) {
@@ -466,10 +460,10 @@ public sealed partial class BCrypt {
 		}
 	}
 
-	/*
-	 * OpenSSH {@code bcrypt_hash}: 64-round eksblowfish setup over the two 64-byte SHA-512 inputs,
-	 * then 64 ECB encryptions of the 32-byte magic, emitted as little-endian words.
-	 */
+	/// <summary>
+	/// OpenSSH <c>bcrypt_hash</c>: 64-round eksblowfish setup over the two 64-byte SHA-512 inputs,
+	/// then 64 ECB encryptions of the 32-byte magic, emitted as little-endian words.
+	/// </summary>
 	private byte[] BcryptHash(byte[] sha2pass, byte[] sha2salt) {
 		InitState();
 		ExpandState(sha2salt, sha2pass);
@@ -505,21 +499,24 @@ public sealed partial class BCrypt {
 		return @out;
 	}
 
-	/*
-	 * The OpenSSH {@code bcrypt_pbkdf} password-based key derivation function, as used to protect
-	 * the {@code openssh-key-v1} private key format (kdfname {@code "bcrypt"}). It layers SHA-512
-	 * over a 32-byte {@code bcrypt_hash} primitive and distributes the output non-linearly; it is
-	 * <b>not</b> interchangeable with PBKDF2-over-bcrypt or with the OpenBSD password hash produced
-	 * by {@link #generate(byte[], byte[], int, boolean)} / {@link OpenBSDBCrypt}.
-	 *
-	 * @param password     the passphrase bytes (the OpenSSH client uses the raw UTF-8 bytes, with
-	 *                     no trailing NUL).
-	 * @param salt         the salt taken from the key's kdfoptions; must be non-empty.
-	 * @param rounds       the iteration count from the key's kdfoptions; must be at least 1.
-	 * @param outputLength the number of key bytes to derive (the cipher key length plus IV length);
-	 *                     must be between 1 and 1024 inclusive.
-	 * @return {@code outputLength} derived key bytes.
-	 */
+	/// <summary>
+	/// The OpenSSH <c>bcrypt_pbkdf</c> password-based key derivation function, as used to protect
+	/// the <c>openssh-key-v1</c> private key format (kdfname <c>"bcrypt"</c>). It layers SHA-512
+	/// over a 32-byte <c>bcrypt_hash</c> primitive and distributes the output non-linearly; it is
+	/// not interchangeable with PBKDF2-over-bcrypt or with the OpenBSD password hash produced
+	/// by <see cref="BCrypt.Generate"/> / <see cref="OpenBsdBCrypt"/>.
+	/// </summary>
+	/// <param name="password">
+	/// the passphrase bytes (the OpenSSH client uses the raw UTF-8 bytes, with
+	///                     no trailing NUL).
+	/// </param>
+	/// <param name="salt">the salt taken from the key's kdfoptions; must be non-empty.</param>
+	/// <param name="rounds">the iteration count from the key's kdfoptions; must be at least 1.</param>
+	/// <param name="outputLength">
+	/// the number of key bytes to derive (the cipher key length plus IV length);
+	///                     must be between 1 and 1024 inclusive.
+	/// </param>
+	/// <returns><c>outputLength</c> derived key bytes.</returns>
 	public static byte[] PbkdfGenerate(byte[] password, byte[] salt, int rounds, int outputLength) {
 		if (password == null || salt == null) {
 			throw new System.ArgumentException("password and salt are required");

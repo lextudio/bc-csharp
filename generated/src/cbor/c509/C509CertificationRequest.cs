@@ -26,35 +26,35 @@ using Extensions = Org.BouncyCastle.Asn1.X509.Extensions;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
 using IX509AttributeIdentifiers = Org.BouncyCastle.Asn1.X509.IX509AttributeIdentifiers;
 using Longs = Org.BouncyCastle.Utilities.Longs;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 using PrivateKeyPossessionStatement = Org.BouncyCastle.Asn1.X509.PrivateKeyPossessionStatement;
 using SubjectPublicKeyInfo = Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * A C509 certification request (Section 4 of draft-ietf-cose-cbor-encoded-cert-21):
- * <pre>
- * C509CertificationRequest = [ TBSCertificationRequest, subjectSignatureValue: any ]
- * </pre>
- * where the six elements of the TBSCertificationRequest group are inlined into the
- * array. As with certificates, type 2 is natively signed (the signature covers the
- * TBSCertificationRequest CBOR sequence) and type 3 is an invertible re-encoding of a
- * DER RFC 2986 certification request whose signature is copied and remains verifiable
- * over the reconstructed DER.
- */
+/// <summary>A C509 certification request (Section 4 of draft-ietf-cose-cbor-encoded-cert-21):</summary>
+/// <remarks>
+/// <code>
+/// C509CertificationRequest = [ TBSCertificationRequest, subjectSignatureValue: any ]
+/// </code>
+/// where the six elements of the TBSCertificationRequest group are inlined into the
+/// array. As with certificates, type 2 is natively signed (the signature covers the
+/// TBSCertificationRequest CBOR sequence) and type 3 is an invertible re-encoding of a
+/// DER RFC 2986 certification request whose signature is copied and remains verifiable
+/// over the reconstructed DER.
+/// </remarks>
 public partial class C509CertificationRequest {
-	/* Natively signed C509 certification request (c509CertificationRequestType = 2). */
-	public const int TYPE_NATIVE = 2;
+	/// <summary>Natively signed C509 certification request (c509CertificationRequestType = 2).</summary>
+	public const int TypeNative = 2;
 
-	/* CBOR re-encoding of an RFC 2986 certification request (c509CertificationRequestType = 3). */
-	public const int TYPE_REENCODED_PKCS10 = 3;
+	/// <summary>CBOR re-encoding of an RFC 2986 certification request (c509CertificationRequestType = 3).</summary>
+	public const int TypeReencodedPkcs10 = 3;
 
-	/* CBOR tag 121 marking a challengePassword carried as a PrintableString (Section 4.3.2). */
+	/// <summary>CBOR tag 121 marking a challengePassword carried as a PrintableString (Section 4.3.2).</summary>
 	private const long TAG_PRINTABLE_STRING = 121;
 
-	private static readonly DerObjectIdentifier pkcs_9_at_extensionRequest = PkcsObjectIdentifiers.Pkcs9AtExtensionRequest;
+	private static readonly DerObjectIdentifier pkcs_9_at_extensionRequest = IPkcsObjectIdentifiers.Pkcs9AtExtensionRequest;
 
-	private static readonly DerObjectIdentifier pkcs_9_at_challengePassword = PkcsObjectIdentifiers.Pkcs9AtChallengePassword;
+	private static readonly DerObjectIdentifier pkcs_9_at_challengePassword = IPkcsObjectIdentifiers.Pkcs9AtChallengePassword;
 
 	private static readonly DerObjectIdentifier id_aa_privateKeyPossessionStatement = IX509AttributeIdentifiers.id_at_statementOfPossession;
 
@@ -88,9 +88,7 @@ public partial class C509CertificationRequest {
 		this.signature = signature;
 	}
 
-	/*
-	 * Parse a C509 certification request from its CBOR encoding.
-	 */
+	/// <summary>Parse a C509 certification request from its CBOR encoding.</summary>
 	public static C509CertificationRequest GetInstance(byte[] encoding) {
 		CborDecoder @in = new CborDecoder(encoding);
 		int count = @in.ReadArrayHeader();
@@ -100,30 +98,30 @@ public partial class C509CertificationRequest {
 		C509CertificationRequest.Fields fields = ParseTBSFields(@in);
 		byte[] signatureValueItem = @in.ReadEncodedItem();
 		CborDecoder valueIn = new CborDecoder(signatureValueItem);
-		byte[] signature = C509SignatureValueCodec.DecodeSignatureValue(fields.requestType == TYPE_NATIVE, fields.subjectSignatureAlgorithm, valueIn);
+		byte[] signature = C509SignatureValueCodec.DecodeSignatureValue(fields.requestType == TypeNative, fields.subjectSignatureAlgorithm, valueIn);
 		valueIn.ExpectEnd();
 		@in.ExpectEnd();
 		return fields.Build(signatureValueItem, signature);
 	}
 
-	/*
-	 * Assemble a certification request from an encoded TBSCertificationRequest (see
-	 * {@link #createTBSCertificationRequest}) and the newly created signature over it.
-	 */
+	/// <summary>
+	/// Assemble a certification request from an encoded TBSCertificationRequest (see
+	/// <see cref="C509CertificationRequest.CreateTBSCertificationRequest"/>) and the newly created signature over it.
+	/// </summary>
 	public static C509CertificationRequest Create(byte[] tbsCertificationRequest, byte[] signature) {
-		return Create(tbsCertificationRequest, signature, C509ConversionOptions.DEFAULT);
+		return Create(tbsCertificationRequest, signature, C509ConversionOptions.Default);
 	}
 
-	/*
-	 * Assemble a certification request from an encoded TBSCertificationRequest and
-	 * the newly created signature over it, with the options controlling the ECDSA
-	 * signature component width.
-	 */
+	/// <summary>
+	/// Assemble a certification request from an encoded TBSCertificationRequest and
+	/// the newly created signature over it, with the options controlling the ECDSA
+	/// signature component width.
+	/// </summary>
 	public static C509CertificationRequest Create(byte[] tbsCertificationRequest, byte[] signature, C509ConversionOptions options) {
 		CborDecoder tbsIn = new CborDecoder(tbsCertificationRequest);
 		C509CertificationRequest.Fields fields = ParseTBSFields(tbsIn);
 		tbsIn.ExpectEnd();
-		byte[] signatureValueItem = C509SignatureValueCodec.EncodeSignatureValue(fields.requestType == TYPE_NATIVE, fields.subjectSignatureAlgorithm, signature, options.GetEcdsaSignatureValueWidth());
+		byte[] signatureValueItem = C509SignatureValueCodec.EncodeSignatureValue(fields.requestType == TypeNative, fields.subjectSignatureAlgorithm, signature, options.GetEcdsaSignatureValueWidth());
 		return fields.Build(signatureValueItem, signature);
 	}
 
@@ -150,12 +148,12 @@ public partial class C509CertificationRequest {
 	private static C509CertificationRequest.Fields ParseTBSFields(CborDecoder @in) {
 		C509CertificationRequest.Fields fields = new C509CertificationRequest.Fields();
 		fields.requestType = @in.ReadInt();
-		if (fields.requestType != TYPE_NATIVE && fields.requestType != TYPE_REENCODED_PKCS10) {
+		if (fields.requestType != TypeNative && fields.requestType != TypeReencodedPkcs10) {
 			throw new System.IO.IOException("unsupported c509CertificationRequestType: " + fields.requestType);
 		}
 		fields.subjectSignatureAlgorithm = C509AlgorithmIdentifier.ParseSignatureAlgorithm(@in);
 		// an unregistered int code has a meaning only where there is no RFC 2986 form to reconstruct
-		bool nativeForm = fields.requestType == TYPE_NATIVE;
+		bool nativeForm = fields.requestType == TypeNative;
 		fields.subject = C509Name.Parse(nativeForm, @in);
 		fields.subjectPublicKeyAlgorithm = C509AlgorithmIdentifier.ParsePublicKeyAlgorithm(@in);
 		fields.subjectPublicKeyItem = @in.ReadEncodedItem();
@@ -173,11 +171,11 @@ public partial class C509CertificationRequest {
 
 	private static C509Attribute ParseAttribute(bool nativeForm, CborDecoder @in) {
 		int major = @in.PeekMajorType();
-		if (major == CborType.UNSIGNED_INTEGER || major == CborType.NEGATIVE_INTEGER) {
+		if (major == CborType.UnsignedInteger || major == CborType.NegativeInteger) {
 			long registryValue = @in.ReadInteger();
 			DerObjectIdentifier oid;
 			byte[] value;
-			if (registryValue == C509Attribute.EXTENSION_REQUEST) {
+			if (registryValue == C509Attribute.ExtensionRequest) {
 				oid = pkcs_9_at_extensionRequest;
 				// the value has type Extensions (Section 4.3.1); validate it fully
 				value = @in.ReadEncodedItem();
@@ -185,14 +183,14 @@ public partial class C509CertificationRequest {
 				C509Extensions.Parse(nativeForm, valueIn);
 				valueIn.ExpectEnd();
 			}
-			else if (registryValue == C509Attribute.CHALLENGE_PASSWORD) {
+			else if (registryValue == C509Attribute.ChallengePassword) {
 				oid = pkcs_9_at_challengePassword;
 				value = @in.ReadEncodedItem();
 				CborDecoder valueIn = new CborDecoder(value);
 				ReadChallengePassword(valueIn);
 				valueIn.ExpectEnd();
 			}
-			else if (registryValue == C509Attribute.PRIVATE_KEY_POSSESSION_STATEMENT) {
+			else if (registryValue == C509Attribute.PrivateKeyPossessionStatement) {
 				oid = id_aa_privateKeyPossessionStatement;
 				// the value has type PrivateKeyPossessionStatement (Section 4.3.3)
 				value = @in.ReadEncodedItem();
@@ -210,7 +208,7 @@ public partial class C509CertificationRequest {
 			}
 			return new C509Attribute(Longs.ValueOf(registryValue), oid, value);
 		}
-		if (major == CborType.BYTE_STRING) {
+		if (major == CborType.ByteString) {
 			DerObjectIdentifier oid = C509Oids.FromContents(@in.ReadByteString());
 			C509UnregisteredCodes.CheckNotStandIn(nativeForm, oid);
 			byte[] value = @in.ReadEncodedItem();
@@ -239,7 +237,7 @@ public partial class C509CertificationRequest {
 	}
 
 	private static string ReadChallengePassword(CborDecoder @in) {
-		if (@in.PeekMajorType() == CborType.TAG) {
+		if (@in.PeekMajorType() == CborType.Tag) {
 			long tag = @in.ReadTag();
 			if (tag != TAG_PRINTABLE_STRING) {
 				throw new System.IO.IOException("C509 ChallengePassword with unsupported tag " + tag);
@@ -249,48 +247,60 @@ public partial class C509CertificationRequest {
 		return @in.ReadTextString();
 	}
 
-	/*
-	 * Encode the TBSCertificationRequest group for a request about to be signed. For
-	 * a natively signed request the returned encoding is exactly the byte string the
-	 * signature is computed over.
-	 *
-	 * @param requestType {@link #TYPE_NATIVE} or {@link #TYPE_REENCODED_PKCS10}.
-	 * @param subjectSignatureAlgorithm the X.509 signature (or RFC 6955
-	 *        proof-of-possession) algorithm.
-	 * @param subject the subject name.
-	 * @param subjectPublicKeyInfo the subject public key.
-	 * @param extensionRequest extensions requested of the CA (RFC 2985
-	 *        extensionRequest), or null for none.
-	 * @param challengePassword a challenge password (RFC 2985), or null for none.
-	 */
+	/// <summary>
+	/// Encode the TBSCertificationRequest group for a request about to be signed. For
+	/// a natively signed request the returned encoding is exactly the byte string the
+	/// signature is computed over.
+	/// </summary>
+	/// <param name="requestType">
+	/// <see cref="C509CertificationRequest.TypeNative"/> or <see cref="C509CertificationRequest.TypeReencodedPkcs10"/>.
+	/// </param>
+	/// <param name="subjectSignatureAlgorithm">
+	/// the X.509 signature (or RFC 6955
+	///        proof-of-possession) algorithm.
+	/// </param>
+	/// <param name="subject">the subject name.</param>
+	/// <param name="subjectPublicKeyInfo">the subject public key.</param>
+	/// <param name="extensionRequest">
+	/// extensions requested of the CA (RFC 2985
+	///        extensionRequest), or null for none.
+	/// </param>
+	/// <param name="challengePassword">a challenge password (RFC 2985), or null for none.</param>
 	public static byte[] CreateTBSCertificationRequest(int requestType, AlgorithmIdentifier subjectSignatureAlgorithm, X500Name subject, SubjectPublicKeyInfo subjectPublicKeyInfo, Extensions extensionRequest, string challengePassword, C509ConversionOptions options) {
 		return CreateTBSCertificationRequest(requestType, subjectSignatureAlgorithm, subject, subjectPublicKeyInfo, extensionRequest, challengePassword, null, options);
 	}
 
-	/*
-	 * Encode the TBSCertificationRequest group for a request about to be signed,
-	 * optionally carrying an RFC 9883 private key possession statement. For a
-	 * natively signed request the returned encoding is exactly the byte string the
-	 * signature is computed over.
-	 *
-	 * @param requestType {@link #TYPE_NATIVE} or {@link #TYPE_REENCODED_PKCS10}.
-	 * @param subjectSignatureAlgorithm the X.509 signature (or RFC 6955
-	 *        proof-of-possession) algorithm.
-	 * @param subject the subject name.
-	 * @param subjectPublicKeyInfo the subject public key.
-	 * @param extensionRequest extensions requested of the CA (RFC 2985
-	 *        extensionRequest), or null for none.
-	 * @param challengePassword a challenge password (RFC 2985), or null for none.
-	 * @param possessionStatement a private key possession statement (RFC 9883,
-	 *        Section 4.3.3), or null for none.
-	 */
+	/// <summary>
+	/// Encode the TBSCertificationRequest group for a request about to be signed,
+	/// optionally carrying an RFC 9883 private key possession statement. For a
+	/// natively signed request the returned encoding is exactly the byte string the
+	/// signature is computed over.
+	/// </summary>
+	/// <param name="requestType">
+	/// <see cref="C509CertificationRequest.TypeNative"/> or <see cref="C509CertificationRequest.TypeReencodedPkcs10"/>.
+	/// </param>
+	/// <param name="subjectSignatureAlgorithm">
+	/// the X.509 signature (or RFC 6955
+	///        proof-of-possession) algorithm.
+	/// </param>
+	/// <param name="subject">the subject name.</param>
+	/// <param name="subjectPublicKeyInfo">the subject public key.</param>
+	/// <param name="extensionRequest">
+	/// extensions requested of the CA (RFC 2985
+	///        extensionRequest), or null for none.
+	/// </param>
+	/// <param name="challengePassword">a challenge password (RFC 2985), or null for none.</param>
+	/// <param name="possessionStatement">
+	/// a private key possession statement (RFC 9883,
+	///        Section 4.3.3), or null for none.
+	/// </param>
 	public static byte[] CreateTBSCertificationRequest(int requestType, AlgorithmIdentifier subjectSignatureAlgorithm, X500Name subject, SubjectPublicKeyInfo subjectPublicKeyInfo, Extensions extensionRequest, string challengePassword, C509PrivateKeyPossessionStatement possessionStatement, C509ConversionOptions options) {
-		if (requestType != TYPE_NATIVE && requestType != TYPE_REENCODED_PKCS10) {
+		if (requestType != TypeNative && requestType != TypeReencodedPkcs10) {
 			throw new System.IO.IOException("unsupported c509CertificationRequestType: " + requestType);
 		}
 		C509AlgorithmIdentifier sigAlg = C509AlgorithmIdentifier.ForSignatureAlgorithm(subjectSignatureAlgorithm);
 		C509AlgorithmIdentifier pkAlg = C509AlgorithmIdentifier.ForPublicKeyAlgorithm(subjectPublicKeyInfo.Algorithm);
-		bool nativeForm = requestType == TYPE_NATIVE;
+		bool nativeForm = requestType == TypeNative;
 		C509Name subjectName;
 		try {
 			subjectName = C509Name.FromX500Name(nativeForm, subject);
@@ -298,7 +308,7 @@ public partial class C509CertificationRequest {
 		catch (System.ArgumentException e) {
 			throw Exceptions.IoException(e.Message, e);
 		}
-		byte[] subjectPublicKeyItem = C509PublicKeyCodec.EncodeSubjectPublicKey(pkAlg, subjectPublicKeyInfo, options.IsPointCompression(), requestType == TYPE_NATIVE);
+		byte[] subjectPublicKeyItem = C509PublicKeyCodec.EncodeSubjectPublicKey(pkAlg, subjectPublicKeyInfo, options.IsPointCompression(), requestType == TypeNative);
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		CborEncoder @out = new CborEncoder(bOut);
 		@out.WriteInteger(requestType);
@@ -310,47 +320,47 @@ public partial class C509CertificationRequest {
 		@out.WriteArrayHeader(2 * attributeCount);
 		if (extensionRequest != null) {
 			C509Extensions c509Extensions = C509Extensions.FromX509Extensions(nativeForm, extensionRequest);
-			if (requestType == TYPE_NATIVE) {
+			if (requestType == TypeNative) {
 				for (int i = 0; i != c509Extensions.Size(); i++) {
 					C509Extension ext = c509Extensions.GetExtension(i);
-					if (ext.GetRegistryValue() == null && C509ExtensionType.GetValue(ext.GetExtnId()) != null) {
-						throw new System.IO.IOException("extension " + ext.GetExtnId() + " cannot use its specific CBOR encoding and so cannot appear in a natively signed request");
+					if (ext.RegistryValue == null && C509ExtensionType.GetValue(ext.ExtnId) != null) {
+						throw new System.IO.IOException("extension " + ext.ExtnId + " cannot use its specific CBOR encoding and so cannot appear in a natively signed request");
 					}
 				}
 			}
-			@out.WriteInteger(C509Attribute.EXTENSION_REQUEST);
+			@out.WriteInteger(C509Attribute.ExtensionRequest);
 			c509Extensions.EncodeTo(@out);
 		}
 		if (challengePassword != null) {
-			@out.WriteInteger(C509Attribute.CHALLENGE_PASSWORD);
+			@out.WriteInteger(C509Attribute.ChallengePassword);
 			@out.WriteTextString(challengePassword);
 		}
 		if (possessionStatement != null) {
-			@out.WriteInteger(C509Attribute.PRIVATE_KEY_POSSESSION_STATEMENT);
+			@out.WriteInteger(C509Attribute.PrivateKeyPossessionStatement);
 			possessionStatement.EncodeTo(nativeForm, @out);
 		}
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Convert a DER-encoded RFC 2986 certification request to a CBOR re-encoded C509
-	 * certification request (type 3) using the default conversion options.
-	 */
+	/// <summary>
+	/// Convert a DER-encoded RFC 2986 certification request to a CBOR re-encoded C509
+	/// certification request (type 3) using the default conversion options.
+	/// </summary>
 	public static C509CertificationRequest FromCertificationRequest(byte[] derEncoding) {
 		try {
-			return FromCertificationRequest(CertificationRequest.GetInstance(Asn1Sequence.GetInstance(derEncoding)), C509ConversionOptions.DEFAULT);
+			return FromCertificationRequest(CertificationRequest.GetInstance(Asn1Sequence.GetInstance(derEncoding)), C509ConversionOptions.Default);
 		}
 		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 			throw Exceptions.IoException("malformed certification request", e);
 		}
 	}
 
-	/*
-	 * Convert a DER-encoded RFC 2986 certification request to a CBOR re-encoded C509
-	 * certification request (type 3). As with certificates the conversion is gated on
-	 * exact invertibility - if re-encoding the result does not reproduce the input
-	 * DER byte for byte, the conversion is refused.
-	 */
+	/// <summary>
+	/// Convert a DER-encoded RFC 2986 certification request to a CBOR re-encoded C509
+	/// certification request (type 3). As with certificates the conversion is gated on
+	/// exact invertibility - if re-encoding the result does not reproduce the input
+	/// DER byte for byte, the conversion is refused.
+	/// </summary>
 	public static C509CertificationRequest FromCertificationRequest(CertificationRequest request, C509ConversionOptions options) {
 		try {
 			return ConvertFromCertificationRequest(request, options);
@@ -361,7 +371,7 @@ public partial class C509CertificationRequest {
 	}
 
 	private static C509CertificationRequest ConvertFromCertificationRequest(CertificationRequest request, C509ConversionOptions options) {
-		CertificationRequestInfo info = request.GetCertificationRequestInfo();
+		CertificationRequestInfo info = request.CertificationRequestInfo;
 		if (!info.Version.HasValue(0)) {
 			throw new System.IO.IOException("only version 1 certification requests can be re-encoded as C509");
 		}
@@ -401,21 +411,21 @@ public partial class C509CertificationRequest {
 				}
 			}
 			if (extensionRequestValue != null) {
-				attrEnc.WriteInteger(C509Attribute.EXTENSION_REQUEST);
+				attrEnc.WriteInteger(C509Attribute.ExtensionRequest);
 				extensionRequestValue.EncodeTo(attrEnc);
 			}
 			else if (possessionStatement != null) {
-				attrEnc.WriteInteger(C509Attribute.PRIVATE_KEY_POSSESSION_STATEMENT);
+				attrEnc.WriteInteger(C509Attribute.PrivateKeyPossessionStatement);
 				possessionStatement.EncodeTo(false, attrEnc);
 			}
 			else if (pkcs_9_at_challengePassword.Equals(attribute.GetAttrType()) && values.Count == 1 && (values.GetObjectAt(0) is Asn1utf8String || values.GetObjectAt(0) is Asn1PrintableString)) {
-				attrEnc.WriteInteger(C509Attribute.CHALLENGE_PASSWORD);
+				attrEnc.WriteInteger(C509Attribute.ChallengePassword);
 				if (values.GetObjectAt(0) is Asn1PrintableString) {
 					attrEnc.WriteTag(TAG_PRINTABLE_STRING);
-					attrEnc.WriteTextString(((Asn1PrintableString)values.GetObjectAt(0)).GetString());
+					attrEnc.WriteTextString(((Asn1PrintableString)values.GetObjectAt(0)).String);
 				}
 				else {
-					attrEnc.WriteTextString(((Asn1utf8String)values.GetObjectAt(0)).GetString());
+					attrEnc.WriteTextString(((Asn1utf8String)values.GetObjectAt(0)).String);
 				}
 			}
 			else if (values.Count == 0) {
@@ -424,7 +434,7 @@ public partial class C509CertificationRequest {
 			else {
 				// generic form: the DER-encoded attribute values SET (Section 4.3)
 				attrEnc.WriteByteString(C509Oids.ToContents(attribute.GetAttrType()));
-				attrEnc.WriteByteString(values.GetEncoded(IAsn1Encoding.DER));
+				attrEnc.WriteByteString(values.GetEncoded(IAsn1Encoding.Der));
 			}
 		}
 		C509AlgorithmIdentifier sigAlg = C509AlgorithmIdentifier.ForSignatureAlgorithm(request.SignatureAlgorithm);
@@ -439,31 +449,31 @@ public partial class C509CertificationRequest {
 		byte[] subjectPublicKeyItem = C509PublicKeyCodec.EncodeSubjectPublicKey(pkAlg, info.SubjectPublicKeyInfo, options.IsPointCompression(), false);
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		CborEncoder @out = new CborEncoder(bOut);
-		@out.WriteInteger(TYPE_REENCODED_PKCS10);
+		@out.WriteInteger(TypeReencodedPkcs10);
 		sigAlg.EncodeTo(@out);
 		subjectName.EncodeTo(@out);
 		pkAlg.EncodeTo(@out);
 		@out.WriteEncoded(subjectPublicKeyItem);
 		@out.WriteEncoded(attrOut.ToByteArray());
-		C509CertificationRequest c509 = Create(bOut.ToByteArray(), request.Signature.GetBytes(), options);
-		byte[] rebuilt = c509.ToCertificationRequest().GetEncoded(IAsn1Encoding.DER);
-		byte[] original = request.GetEncoded(IAsn1Encoding.DER);
+		C509CertificationRequest c509 = Create(bOut.ToByteArray(), request.Signature.Bytes, options);
+		byte[] rebuilt = c509.ToCertificationRequest().GetEncoded(IAsn1Encoding.Der);
+		byte[] original = request.GetEncoded(IAsn1Encoding.Der);
 		if (!Arrays.AreEqual(rebuilt, original)) {
 			throw new System.IO.IOException("certification request cannot be losslessly re-encoded as C509 - it is not DER or uses a construct outside the C509 profile");
 		}
 		return c509;
 	}
 
-	/*
-	 * Reconstruct the RFC 2986 certification request a CBOR re-encoded C509
-	 * certification request stands for.
-	 *
-	 * @throws IllegalStateException if this is a natively signed request.
-	 * @throws IOException if an attribute has no DER reconstruction - a
-	 *         privateKeyPossessionStatement carrying a natively signed certificate.
-	 */
+	/// <summary>
+	/// Reconstruct the RFC 2986 certification request a CBOR re-encoded C509
+	/// certification request stands for.
+	/// </summary>
+	/// <remarks>
+	/// <para>Throws <c>IllegalStateException</c> if this is a natively signed request.</para><para>Throws <c>IOException</c> if an attribute has no DER reconstruction - a
+	///         privateKeyPossessionStatement carrying a natively signed certificate.</para>
+	/// </remarks>
 	public virtual CertificationRequest ToCertificationRequest() {
-		if (requestType != TYPE_REENCODED_PKCS10) {
+		if (requestType != TypeReencodedPkcs10) {
 			throw new System.InvalidOperationException("a natively signed C509 certification request has no RFC 2986 form - its signature covers the CBOR encoding");
 		}
 		Asn1Encodable[] attributeElements = new Asn1Encodable[attributes.Length];
@@ -475,15 +485,15 @@ public partial class C509CertificationRequest {
 	}
 
 	private static Attribute ToPKCS10Attribute(C509Attribute attribute) {
-		long? registryValue = attribute.GetRegistryValue();
-		CborDecoder valueIn = new CborDecoder(attribute.GetValueEncoding());
+		long? registryValue = attribute.RegistryValue;
+		CborDecoder valueIn = new CborDecoder(attribute.ValueEncoding);
 		if (registryValue == null) {
 			byte[] derValue = valueIn.ReadByteString();
 			valueIn.ExpectEnd();
-			return new Attribute(attribute.GetAttrType(), ParseAttributeValues(derValue));
+			return new Attribute(attribute.AttrType, ParseAttributeValues(derValue));
 		}
 		switch (registryValue.IntValue()) {
-		case C509Attribute.EXTENSION_REQUEST:
+		case C509Attribute.ExtensionRequest:
 			{
 				C509Extensions extensions = C509Extensions.Parse(false, valueIn);
 				valueIn.ExpectEnd();
@@ -491,46 +501,48 @@ public partial class C509CertificationRequest {
 				if (x509Extensions == null) {
 					x509Extensions = new Extensions(new Extension[0]);
 				}
-				return new Attribute(attribute.GetAttrType(), new DerSet(x509Extensions));
+				return new Attribute(attribute.AttrType, new DerSet(x509Extensions));
 			}
-		case C509Attribute.CHALLENGE_PASSWORD:
+		case C509Attribute.ChallengePassword:
 			{
-				bool printable = valueIn.PeekMajorType() == CborType.TAG;
+				bool printable = valueIn.PeekMajorType() == CborType.Tag;
 				string password = ReadChallengePassword(valueIn);
 				valueIn.ExpectEnd();
-				return new Attribute(attribute.GetAttrType(), new DerSet(printable ? (Asn1Encodable)(new DerPrintableString(password)) : new DerUtf8String(password)));
+				return new Attribute(attribute.AttrType, new DerSet(printable ? (Asn1Encodable)(new DerPrintableString(password)) : new DerUtf8String(password)));
 			}
-		case C509Attribute.PRIVATE_KEY_POSSESSION_STATEMENT:
+		case C509Attribute.PrivateKeyPossessionStatement:
 			{
 				C509PrivateKeyPossessionStatement statement = C509PrivateKeyPossessionStatement.Parse(false, valueIn);
 				valueIn.ExpectEnd();
-				return new Attribute(attribute.GetAttrType(), new DerSet(statement.ToPrivateKeyPossessionStatement()));
+				return new Attribute(attribute.AttrType, new DerSet(statement.ToPrivateKeyPossessionStatement()));
 			}
 		default:
 			throw new System.IO.IOException("C509 CR attribute " + Strings.Of(registryValue) + " has no RFC 2986 reconstruction");
 		}
 	}
 
-	/*
-	 * Return the complete CBOR encoding of this certification request.
-	 */
-	public virtual byte[] GetEncoded() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		CborEncoder @out = new CborEncoder(bOut);
-		@out.WriteArrayHeader(7);
-		EncodeTBSTo(@out);
-		@out.WriteEncoded(signatureValueItem);
-		return bOut.ToByteArray();
+	/// <summary>Return the complete CBOR encoding of this certification request.</summary>
+	public virtual byte[] Encoded {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			CborEncoder @out = new CborEncoder(bOut);
+			@out.WriteArrayHeader(7);
+			EncodeTBSTo(@out);
+			@out.WriteEncoded(signatureValueItem);
+			return bOut.ToByteArray();
+		}
 	}
 
-	/*
-	 * Return the encoding of the TBSCertificationRequest group as a CBOR sequence -
-	 * for a natively signed request, the exact bytes the signature covers.
-	 */
-	public virtual byte[] GetTBSCertificationRequestEncoded() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		EncodeTBSTo(new CborEncoder(bOut));
-		return bOut.ToByteArray();
+	/// <summary>
+	/// Return the encoding of the TBSCertificationRequest group as a CBOR sequence -
+	/// for a natively signed request, the exact bytes the signature covers.
+	/// </summary>
+	public virtual byte[] TBSCertificationRequestEncoded {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			EncodeTBSTo(new CborEncoder(bOut));
+			return bOut.ToByteArray();
+		}
 	}
 
 	private void EncodeTBSTo(CborEncoder @out) {
@@ -542,66 +554,70 @@ public partial class C509CertificationRequest {
 		@out.WriteArrayHeader(2 * attributes.Length);
 		for (int i = 0; i != attributes.Length; i++) {
 			C509Attribute attribute = attributes[i];
-			if (attribute.GetRegistryValue() != null) {
-				@out.WriteInteger(attribute.GetRegistryValue().LongValue());
+			if (attribute.RegistryValue != null) {
+				@out.WriteInteger(attribute.RegistryValue.LongValue());
 			}
 			else {
-				@out.WriteByteString(C509Oids.ToContents(attribute.GetAttrType()));
+				@out.WriteByteString(C509Oids.ToContents(attribute.AttrType));
 			}
-			@out.WriteEncoded(attribute.GetValueEncoding());
+			@out.WriteEncoded(attribute.ValueEncoding);
 		}
 	}
 
-	/*
-	 * Return the request type ({@link #TYPE_NATIVE} or {@link #TYPE_REENCODED_PKCS10}).
-	 */
-	public virtual int GetRequestType() {
-		return requestType;
+	/// <summary>
+	/// Return the request type (<see cref="C509CertificationRequest.TypeNative"/> or <see cref="C509CertificationRequest.TypeReencodedPkcs10"/>).
+	/// </summary>
+	public virtual int RequestType {
+		get {
+			return requestType;
+		}
 	}
 
-	/*
-	 * Return the subject signature algorithm.
-	 */
-	public virtual C509AlgorithmIdentifier GetSubjectSignatureAlgorithm() {
-		return subjectSignatureAlgorithm;
+	/// <summary>Return the subject signature algorithm.</summary>
+	public virtual C509AlgorithmIdentifier SubjectSignatureAlgorithm {
+		get {
+			return subjectSignatureAlgorithm;
+		}
 	}
 
-	/*
-	 * Return the subject name.
-	 */
-	public virtual X500Name GetSubject() {
-		return subject.ToX500Name();
+	/// <summary>Return the subject name.</summary>
+	public virtual X500Name Subject {
+		get {
+			return subject.ToX500Name();
+		}
 	}
 
-	/*
-	 * Return the subject public key algorithm.
-	 */
-	public virtual C509AlgorithmIdentifier GetSubjectPublicKeyAlgorithm() {
-		return subjectPublicKeyAlgorithm;
+	/// <summary>Return the subject public key algorithm.</summary>
+	public virtual C509AlgorithmIdentifier SubjectPublicKeyAlgorithm {
+		get {
+			return subjectPublicKeyAlgorithm;
+		}
 	}
 
-	/*
-	 * Return the subject public key.
-	 */
-	public virtual SubjectPublicKeyInfo GetSubjectPublicKeyInfo() {
-		return subjectPublicKeyInfo;
+	/// <summary>Return the subject public key.</summary>
+	public virtual SubjectPublicKeyInfo SubjectPublicKeyInfo {
+		get {
+			return subjectPublicKeyInfo;
+		}
 	}
 
-	/*
-	 * Return the request attributes.
-	 */
-	public virtual C509Attribute[] GetAttributes() {
-		C509Attribute[] result = new C509Attribute[attributes.Length];
-		JavaSystem.Arraycopy(attributes, 0, result, 0, attributes.Length);
-		return result;
+	/// <summary>Return the request attributes.</summary>
+	public virtual C509Attribute[] Attributes {
+		get {
+			C509Attribute[] result = new C509Attribute[attributes.Length];
+			JavaSystem.Arraycopy(attributes, 0, result, 0, attributes.Length);
+			return result;
+		}
 	}
 
-	/*
-	 * Return the signature value in its X.509 form: for an ECDSA style algorithm the
-	 * DER SEQUENCE of the two INTEGERs, for an RFC 6955 proof-of-possession algorithm
-	 * the DER DhSigStatic, otherwise the BIT STRING value field unchanged.
-	 */
-	public virtual byte[] GetSignature() {
-		return Arrays.Clone(signature);
+	/// <summary>
+	/// Return the signature value in its X.509 form: for an ECDSA style algorithm the
+	/// DER SEQUENCE of the two INTEGERs, for an RFC 6955 proof-of-possession algorithm
+	/// the DER DhSigStatic, otherwise the BIT STRING value field unchanged.
+	/// </summary>
+	public virtual byte[] Signature {
+		get {
+			return Arrays.Clone(signature);
+		}
 	}
 }

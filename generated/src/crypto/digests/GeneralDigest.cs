@@ -7,10 +7,10 @@ using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * base implementation of MD4 family style digest as outlined in
- * "Handbook of Applied Cryptography", pages 344 - 347.
- */
+/// <summary>
+/// base implementation of MD4 family style digest as outlined in
+/// "Handbook of Applied Cryptography", pages 344 - 347.
+/// </summary>
 public abstract partial class GeneralDigest : IExtendedDigest, IMemoable {
 	private const int BYTE_LENGTH = 64;
 
@@ -22,10 +22,8 @@ public abstract partial class GeneralDigest : IExtendedDigest, IMemoable {
 
 	private long byteCount;
 
-	/*
-	 * Standard constructor
-	 */
-	protected GeneralDigest() : this(CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	protected GeneralDigest() : this(CryptoServicePurpose.Any) {
 	}
 
 	protected GeneralDigest(CryptoServicePurpose purpose) {
@@ -33,11 +31,11 @@ public abstract partial class GeneralDigest : IExtendedDigest, IMemoable {
 		xBufOff = 0;
 	}
 
-	/*
-	 * Copy constructor.  We are using copy constructors in place
-	 * of the Object.clone() interface as this interface is not
-	 * supported by J2ME.
-	 */
+	/// <summary>
+	/// Copy constructor.  We are using copy constructors in place
+	/// of the Object.clone() interface as this interface is not
+	/// supported by J2ME.
+	/// </summary>
 	protected GeneralDigest(GeneralDigest t) {
 		this.purpose = t.purpose;
 		CopyIn(t);
@@ -124,8 +122,10 @@ public abstract partial class GeneralDigest : IExtendedDigest, IMemoable {
 		Pack.LongToBigEndian(byteCount, state, 8);
 	}
 
-	public virtual int GetByteLength() {
-		return BYTE_LENGTH;
+	public virtual int ByteLength {
+		get {
+			return BYTE_LENGTH;
+		}
 	}
 
 	protected abstract void ProcessWord(byte[] @in, int inOff);

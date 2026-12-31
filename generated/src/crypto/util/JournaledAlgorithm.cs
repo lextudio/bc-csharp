@@ -12,22 +12,24 @@ using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-/*
- * JournaledAlgorithm keeps state of the JournalingSecureRandom and the
- * AlgorithmIdentifier necessary to fully resume an encryption session. This
- * class can be used to retrieve a session even if a process is completely
- * stopped. NOTE: This should be used with a shutdown hook to save the state of
- * the journaling and the algorithm identifier even in the case of a forced
- * shutdown.
- * <p>
- * The raw encoding is in ASN.1 format.
- * </p>
- * <p>
- * Details: Use serialization of critical parameters of the the
- * JournalingSecureRandom and AlgorithmIdentifier. Because these two classes are
- * not serializable, create interior class to serialize only the critical
- * parameters in the form of byte[] arrays
- */
+/// <summary>
+/// JournaledAlgorithm keeps state of the JournalingSecureRandom and the
+/// AlgorithmIdentifier necessary to fully resume an encryption session. This
+/// class can be used to retrieve a session even if a process is completely
+/// stopped. NOTE: This should be used with a shutdown hook to save the state of
+/// the journaling and the algorithm identifier even in the case of a forced
+/// shutdown.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The raw encoding is in ASN.1 format.
+/// </para>
+/// <para>
+/// Details: Use serialization of critical parameters of the the
+/// JournalingSecureRandom and AlgorithmIdentifier. Because these two classes are
+/// not serializable, create interior class to serialize only the critical
+/// parameters in the form of byte[] arrays</para>
+/// </remarks>
 public partial class JournaledAlgorithm : IEncodable {
 	private JournalingSecureRandom journaling;
 
@@ -44,20 +46,18 @@ public partial class JournaledAlgorithm : IEncodable {
 		this.algID = aid;
 	}
 
-	/*
-	 * Construct from a previous encoding, using CryptoServicesRegistrar.getSecureRandom() as the backup source of entropy.
-	 *
-	 * @param encoding raw encoding of a previous JournaledAlgorithm.
-	 */
-	public JournaledAlgorithm(byte[] encoding) : this(encoding, CryptoServicesRegistrar.GetSecureRandom()) {
+	/// <summary>
+	/// Construct from a previous encoding, using CryptoServicesRegistrar.getSecureRandom() as the backup source of entropy.
+	/// </summary>
+	/// <param name="encoding">raw encoding of a previous JournaledAlgorithm.</param>
+	public JournaledAlgorithm(byte[] encoding) : this(encoding, CryptoServicesRegistrar.SecureRandom) {
 	}
 
-	/*
-	 * Construct from a previous encoding, using the passed in random as a source for when the existing entropy runs out.
-	 *
-	 * @param encoding raw encoding of a previous JournaledAlgorithm.
-	 * @param random back up source of entropy.
-	 */
+	/// <summary>
+	/// Construct from a previous encoding, using the passed in random as a source for when the existing entropy runs out.
+	/// </summary>
+	/// <param name="encoding">raw encoding of a previous JournaledAlgorithm.</param>
+	/// <param name="random">back up source of entropy.</param>
 	public JournaledAlgorithm(byte[] encoding, SecureRandom random) {
 		if (encoding == null) {
 			throw new System.ArgumentNullException(null, "encoding passed to JournaledAlgorithm is null");
@@ -74,21 +74,23 @@ public partial class JournaledAlgorithm : IEncodable {
 		this.journaling = new JournalingSecureRandom(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets(), random);
 	}
 
-	public virtual JournalingSecureRandom GetJournalingSecureRandom() {
-		return journaling;
+	public virtual JournalingSecureRandom JournalingSecureRandom {
+		get {
+			return journaling;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetAlgorithmIdentifier() {
-		return algID;
+	public virtual AlgorithmIdentifier AlgorithmIdentifier {
+		get {
+			return algID;
+		}
 	}
 
-	/*
-	 * Store state of JournalingSecureRandom and AlgorithmIdentifier in temporary
-	 * file
-	 *
-	 * @param tempfile
-	 * @throws IOException
-	 */
+	/// <summary>
+	/// Store state of JournalingSecureRandom and AlgorithmIdentifier in temporary
+	/// file
+	/// </summary>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void StoreState(File tempfile) {
 		if (tempfile == null) {
 			throw new System.ArgumentNullException(null, "file for storage is null in JournaledAlgorithm");
@@ -123,14 +125,9 @@ public partial class JournaledAlgorithm : IEncodable {
 		}
 	}
 
-	/*
-	 * Reconstructs JournaledAlgorithm session from file containing it's raw encoding.
-	 *
-	 * @param tempfile temporary file containing serialized state
-	 * @return
-	 * @throws IOException
-	 * @throws ClassNotFoundException
-	 */
+	/// <summary>Reconstructs JournaledAlgorithm session from file containing it's raw encoding.</summary>
+	/// <param name="tempfile">temporary file containing serialized state</param>
+	/// <remarks><para>Throws <c>IOException</c> </para><para>Throws <c>ClassNotFoundException</c> </para></remarks>
 	public static JournaledAlgorithm GetState(File tempfile, SecureRandom random) {
 		if (tempfile == null) {
 			throw new System.ArgumentNullException(null, "File for loading is null in JournaledAlgorithm");
@@ -147,13 +144,13 @@ public partial class JournaledAlgorithm : IEncodable {
 	public virtual byte[] GetEncoded() {
 		Asn1EncodableVector v = new Asn1EncodableVector();
 		v.Add(algID);
-		v.Add(new DerOctetString(journaling.GetFullTranscript()));
+		v.Add(new DerOctetString(journaling.FullTranscript));
 		return (new DerSequence(v)).GetEncoded();
 	}
 
 	private void ReadObject(ObjectInputStream @in) {
 		@in.DefaultReadObject();
-		InitFromEncoding((byte[])@in.ReadObject(), CryptoServicesRegistrar.GetSecureRandom());
+		InitFromEncoding((byte[])@in.ReadObject(), CryptoServicesRegistrar.SecureRandom);
 	}
 
 	private void WriteObject(ObjectOutputStream @out) {

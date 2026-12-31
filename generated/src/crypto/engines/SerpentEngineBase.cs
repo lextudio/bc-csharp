@@ -28,18 +28,17 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, 256));
 	}
 
-	/*
-	 * initialise a Serpent cipher.
-	 *
-	 * @param encrypting whether or not we are for encryption.
-	 * @param params     the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a Serpent cipher.</summary>
+	/// <param name="encrypting">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool encrypting, ICipherParameters @params) {
 		if (@params is KeyParameter) {
 			this.encrypting = encrypting;
-			byte[] keyBytes = ((KeyParameter)@params).GetKey();
+			byte[] keyBytes = ((KeyParameter)@params).Key;
 			this.wKey = MakeWorkingKey(keyBytes);
 			CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, keyBytes.Length * 8, @params, GetPurpose()));
 			return;
@@ -57,19 +56,20 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		return BlockSize;
 	}
 
-	/*
-	 * Process one block of input from the array in and write it to
-	 * the out array.
-	 *
-	 * @param in     the array containing the input data.
-	 * @param inOff  offset into the in array the data starts at.
-	 * @param out    the array the output data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 * @return the number of bytes processed and produced.
-	 * @throws DataLengthException if there isn't enough data in in, or
-	 * space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 */
+	/// <summary>
+	/// Process one block of input from the array in and write it to
+	/// the out array.
+	/// </summary>
+	/// <param name="in">the array containing the input data.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="out">the array the output data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
+	/// <returns>the number of bytes processed and produced.</returns>
+	/// <exception cref="DataLengthException">
+	/// if there isn't enough data in in, or
+	/// space in out.
+	/// </exception>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	public int ProcessBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		if (wKey == null) {
 			throw new System.InvalidOperationException(AlgorithmName + " not initialised");
@@ -121,9 +121,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 	/*                                                              */
 	/* We hereby give permission for information in this file to be */
 	/* used freely subject only to acknowledgement of its origin.    */
-	/*
-	 * S0 - { 3, 8,15, 1,10, 6, 5,11,14,13, 4, 2, 7, 0, 9,12 } - 15 terms.
-	 */
+	/// <summary>S0 - { 3, 8,15, 1,10, 6, 5,11,14,13, 4, 2, 7, 0, 9,12 } - 15 terms.</summary>
 	protected void Sb0(int[] X, int a, int b, int c, int d) {
 		int t1 = a ^ d;
 		int t3 = c ^ t1;
@@ -136,9 +134,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[0] = t12 ^ (~t7);
 	}
 
-	/*
-	 * InvSO - {13, 3,11, 0,10, 6, 5,12, 1,14, 4, 7,15, 9, 8, 2 } - 15 terms.
-	 */
+	/// <summary>InvSO - {13, 3,11, 0,10, 6, 5,12, 1,14, 4, 7,15, 9, 8, 2 } - 15 terms.</summary>
 	protected void Ib0(int[] X, int a, int b, int c, int d) {
 		int t1 = ~a;
 		int t2 = a ^ b;
@@ -151,9 +147,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[0] = X[3] ^ (t5 ^ t8);
 	}
 
-	/*
-	 * S1 - {15,12, 2, 7, 9, 0, 5,10, 1,11,14, 8, 6,13, 3, 4 } - 14 terms.
-	 */
+	/// <summary>S1 - {15,12, 2, 7, 9, 0, 5,10, 1,11,14, 8, 6,13, 3, 4 } - 14 terms.</summary>
 	protected void Sb1(int[] X, int a, int b, int c, int d) {
 		int t2 = b ^ (~a);
 		int t5 = c ^ (a | t2);
@@ -166,9 +160,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[0] = t5 ^ (t8 & t11);
 	}
 
-	/*
-	 * InvS1 - { 5, 8, 2,14,15, 6,12, 3,11, 4, 7, 9, 1,13,10, 0 } - 14 steps.
-	 */
+	/// <summary>InvS1 - { 5, 8, 2,14,15, 6,12, 3,11, 4, 7, 9, 1,13,10, 0 } - 14 steps.</summary>
 	protected void Ib1(int[] X, int a, int b, int c, int d) {
 		int t1 = b ^ d;
 		int t3 = a ^ (b & t1);
@@ -183,9 +175,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[2] = t4 ^ (t10 | t11);
 	}
 
-	/*
-	 * S2 - { 8, 6, 7, 9, 3,12,10,15,13, 1,14, 4, 0,11, 5, 2 } - 16 terms.
-	 */
+	/// <summary>S2 - { 8, 6, 7, 9, 3,12,10,15,13, 1,14, 4, 0,11, 5, 2 } - 16 terms.</summary>
 	protected void Sb2(int[] X, int a, int b, int c, int d) {
 		int t1 = ~a;
 		int t2 = b ^ d;
@@ -199,9 +189,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[1] = (t2 ^ X[3]) ^ (X[2] ^ (d | t1));
 	}
 
-	/*
-	 * InvS2 - {12, 9,15, 4,11,14, 1, 2, 0, 3, 6,13, 5, 8,10, 7 } - 16 steps.
-	 */
+	/// <summary>InvS2 - {12, 9,15, 4,11,14, 1, 2, 0, 3, 6,13, 5, 8,10, 7 } - 16 steps.</summary>
 	protected void Ib2(int[] X, int a, int b, int c, int d) {
 		int t1 = b ^ d;
 		int t2 = ~t1;
@@ -219,9 +207,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[2] = (d & t11) ^ (t3 ^ t12);
 	}
 
-	/*
-	 * S3 - { 0,15,11, 8,12, 9, 6, 3,13, 1, 2, 4,10, 7, 5,14 } - 16 terms.
-	 */
+	/// <summary>S3 - { 0,15,11, 8,12, 9, 6, 3,13, 1, 2, 4,10, 7, 5,14 } - 16 terms.</summary>
 	protected void Sb3(int[] X, int a, int b, int c, int d) {
 		int t1 = a ^ b;
 		int t2 = a & c;
@@ -239,9 +225,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[3] = (b | d) ^ (t4 ^ t12);
 	}
 
-	/*
-	 * InvS3 - { 0, 9,10, 7,11,14, 6,13, 3, 5,12, 2, 4, 8,15, 1 } - 15 terms
-	 */
+	/// <summary>InvS3 - { 0, 9,10, 7,11,14, 6,13, 3, 5,12, 2, 4, 8,15, 1 } - 15 terms</summary>
 	protected void Ib3(int[] X, int a, int b, int c, int d) {
 		int t1 = a | b;
 		int t2 = b ^ c;
@@ -259,9 +243,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[1] = X[3] ^ (X[0] ^ t11);
 	}
 
-	/*
-	 * S4 - { 1,15, 8, 3,12, 0,11, 6, 2, 5, 4,10, 9,14, 7,13 } - 15 terms.
-	 */
+	/// <summary>S4 - { 1,15, 8, 3,12, 0,11, 6, 2, 5, 4,10, 9,14, 7,13 } - 15 terms.</summary>
 	protected void Sb4(int[] X, int a, int b, int c, int d) {
 		int t1 = a ^ d;
 		int t2 = d & t1;
@@ -278,9 +260,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[1] = (a ^ t3) ^ (t10 & X[2]);
 	}
 
-	/*
-	 * InvS4 - { 5, 0, 8, 3,10, 9, 7,14, 2,12,11, 6, 4,15,13, 1 } - 15 terms.
-	 */
+	/// <summary>InvS4 - { 5, 0, 8, 3,10, 9, 7,14, 2,12,11, 6, 4,15,13, 1 } - 15 terms.</summary>
 	protected void Ib4(int[] X, int a, int b, int c, int d) {
 		int t1 = c | d;
 		int t2 = a & t1;
@@ -297,9 +277,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[2] = (t3 & t11) ^ (X[1] ^ t7);
 	}
 
-	/*
-	 * S5 - {15, 5, 2,11, 4,10, 9,12, 0, 3,14, 8,13, 6, 7, 1 } - 16 terms.
-	 */
+	/// <summary>S5 - {15, 5, 2,11, 4,10, 9,12, 0, 3,14, 8,13, 6, 7, 1 } - 16 terms.</summary>
 	protected void Sb5(int[] X, int a, int b, int c, int d) {
 		int t1 = ~a;
 		int t2 = a ^ b;
@@ -317,9 +295,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[3] = (b ^ t7) ^ (X[1] & t12);
 	}
 
-	/*
-	 * InvS5 - { 8,15, 2, 9, 4, 1,13,14,11, 6, 5, 3, 7,12,10, 0 } - 16 terms.
-	 */
+	/// <summary>InvS5 - { 8,15, 2, 9, 4, 1,13,14,11, 6, 5, 3, 7,12,10, 0 } - 16 terms.</summary>
 	protected void Ib5(int[] X, int a, int b, int c, int d) {
 		int t1 = ~c;
 		int t2 = b & t1;
@@ -336,9 +312,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[2] = (b & t10) ^ (t4 | (a ^ c));
 	}
 
-	/*
-	 * S6 - { 7, 2,12, 5, 8, 4, 6,11,14, 9, 1,15,13, 3,10, 0 } - 15 terms.
-	 */
+	/// <summary>S6 - { 7, 2,12, 5, 8, 4, 6,11,14, 9, 1,15,13, 3,10, 0 } - 15 terms.</summary>
 	protected void Sb6(int[] X, int a, int b, int c, int d) {
 		int t1 = ~a;
 		int t2 = a ^ d;
@@ -355,9 +329,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[3] = (~t5) ^ (t3 & t11);
 	}
 
-	/*
-	 * InvS6 - {15,10, 1,13, 5, 3, 6, 0, 4, 9,14, 7, 2,12, 8,11 } - 15 terms.
-	 */
+	/// <summary>InvS6 - {15,10, 1,13, 5, 3, 6, 0, 4, 9,14, 7, 2,12, 8,11 } - 15 terms.</summary>
 	protected void Ib6(int[] X, int a, int b, int c, int d) {
 		int t1 = ~a;
 		int t2 = a ^ b;
@@ -374,9 +346,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[2] = (d & t1) ^ (t3 ^ t11);
 	}
 
-	/*
-	 * S7 - { 1,13,15, 0,14, 8, 2,11, 7, 4,12,10, 9, 3, 5, 6 } - 16 terms.
-	 */
+	/// <summary>S7 - { 1,13,15, 0,14, 8, 2,11, 7, 4,12,10, 9, 3, 5, 6 } - 16 terms.</summary>
 	protected void Sb7(int[] X, int a, int b, int c, int d) {
 		int t1 = b ^ c;
 		int t2 = c & t1;
@@ -394,9 +364,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[0] = (~t11) ^ (X[3] & X[2]);
 	}
 
-	/*
-	 * InvS7 - { 3, 0, 6,13, 9,14,15, 8, 5,12,11, 7,10, 1, 4, 2 } - 17 terms.
-	 */
+	/// <summary>InvS7 - { 3, 0, 6,13, 9,14,15, 8, 5,12,11, 7,10, 1, 4, 2 } - 17 terms.</summary>
 	protected void Ib7(int[] X, int a, int b, int c, int d) {
 		int t3 = c | (a & b);
 		int t4 = d & (a | b);
@@ -409,9 +377,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[2] = (t3 ^ X[1]) ^ (X[0] ^ (a & X[3]));
 	}
 
-	/*
-	 * Apply the linear transformation to the register set.
-	 */
+	/// <summary>Apply the linear transformation to the register set.</summary>
 	protected void LT(int[] X) {
 		int x0 = RotateLeft(X[0], 13);
 		int x2 = RotateLeft(X[2], 3);
@@ -423,9 +389,7 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 		X[2] = RotateLeft(x2 ^ X[3] ^ (X[1] << 7), 22);
 	}
 
-	/*
-	 * Apply the inverse of the linear transformation to the register set.
-	 */
+	/// <summary>Apply the inverse of the linear transformation to the register set.</summary>
 	protected void InverseLT(int[] X) {
 		int x2 = RotateRight(X[2], 22) ^ X[3] ^ (X[1] << 7);
 		int x0 = RotateRight(X[0], 5) ^ X[1] ^ X[3];
@@ -446,8 +410,8 @@ public abstract partial class SerpentEngineBase : IBlockCipher {
 	// Service Definitions
 	private CryptoServicePurpose GetPurpose() {
 		if (wKey == null) {
-			return CryptoServicePurpose.ANY;
+			return CryptoServicePurpose.Any;
 		}
-		return encrypting ? CryptoServicePurpose.ENCRYPTION : CryptoServicePurpose.DECRYPTION;
+		return encrypting ? CryptoServicePurpose.Encryption : CryptoServicePurpose.Decryption;
 	}
 }

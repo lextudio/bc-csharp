@@ -19,33 +19,31 @@ using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using SubjectPublicKeyInfo = Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 
-/*
- * The C509 encoding of the subjectPublicKey field (Sections 3.1.7 and 3.2.1 of
- * draft-ietf-cose-cbor-encoded-cert-21).
- * <p>
- * For rsaEncryption the two INTEGER value fields are carried as unwrapped unsigned
- * bignums, with the array and exponent omitted when the exponent is 65537. For
- * id-ecPublicKey Weierstrass keys the point may be compressed: a natively signed
- * certificate uses the SEC 1 octets 0x02/0x03/0x04, while a re-encoded certificate
- * uses 0xfe/0xfd in place of 0x02/0x03 to record that the DER encoding held an
- * uncompressed point. For everything else the BIT STRING value field (which must
- * have zero unused bits) is carried as a byte string.
- */
+/// <summary>
+/// The C509 encoding of the subjectPublicKey field (Sections 3.1.7 and 3.2.1 of
+/// draft-ietf-cose-cbor-encoded-cert-21).
+/// </summary>
+/// <remarks>
+/// For rsaEncryption the two INTEGER value fields are carried as unwrapped unsigned
+/// bignums, with the array and exponent omitted when the exponent is 65537. For
+/// id-ecPublicKey Weierstrass keys the point may be compressed: a natively signed
+/// certificate uses the SEC 1 octets 0x02/0x03/0x04, while a re-encoded certificate
+/// uses 0xfe/0xfd in place of 0x02/0x03 to record that the DER encoding held an
+/// uncompressed point. For everything else the BIT STRING value field (which must
+/// have zero unused bits) is carried as a byte string.
+/// </remarks>
 internal partial class C509PublicKeyCodec {
-	/*
-	 * Encode the subjectPublicKey item for the given algorithm.
-	 *
-	 * @param nativeForm true for a natively signed certificate (type 2).
-	 */
+	/// <summary>Encode the subjectPublicKey item for the given algorithm.</summary>
+	/// <param name="nativeForm">true for a natively signed certificate (type 2).</param>
 	internal static byte[] EncodeSubjectPublicKey(C509AlgorithmIdentifier algorithm, SubjectPublicKeyInfo spki, bool compressPoints, bool nativeForm) {
 		if (spki.PublicKey.PadBits != 0) {
 			throw new System.IO.IOException("C509 subjectPublicKey BIT STRING must have zero unused bits");
 		}
-		byte[] keyBytes = spki.PublicKey.GetBytes();
+		byte[] keyBytes = spki.PublicKey.Bytes;
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		CborEncoder @out = new CborEncoder(bOut);
-		int? registryValue = algorithm.GetRegistryValue();
-		if (registryValue != null && registryValue.IntValue() == C509PublicKeyAlgorithm.RSA) {
+		int? registryValue = algorithm.RegistryValue;
+		if (registryValue != null && registryValue.IntValue() == C509PublicKeyAlgorithm.Rsa) {
 			BigInteger modulus;
 			BigInteger exponent;
 			try {
@@ -92,17 +90,15 @@ internal partial class C509PublicKeyCodec {
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Reconstruct the SubjectPublicKeyInfo the given subjectPublicKey item stands for.
-	 */
+	/// <summary>Reconstruct the SubjectPublicKeyInfo the given subjectPublicKey item stands for.</summary>
 	internal static SubjectPublicKeyInfo DecodeSubjectPublicKey(C509AlgorithmIdentifier algorithm, byte[] cborItem) {
 		CborDecoder @in = new CborDecoder(cborItem);
-		int? registryValue = algorithm.GetRegistryValue();
+		int? registryValue = algorithm.RegistryValue;
 		byte[] keyBytes;
-		if (registryValue != null && registryValue.IntValue() == C509PublicKeyAlgorithm.RSA) {
+		if (registryValue != null && registryValue.IntValue() == C509PublicKeyAlgorithm.Rsa) {
 			BigInteger modulus;
 			BigInteger exponent;
-			if (@in.PeekMajorType() == CborType.ARRAY) {
+			if (@in.PeekMajorType() == CborType.Array) {
 				int count = @in.ReadArrayHeader();
 				if (count != 2) {
 					throw new System.IO.IOException("C509 RSA subjectPublicKey array must have 2 elements");
@@ -138,10 +134,10 @@ internal partial class C509PublicKeyCodec {
 		}
 	}
 
-	/*
-	 * Expand a point recorded with the 0xfe/0xfd markers of Section 3.2.1 back to the
-	 * uncompressed form the DER encoding held.
-	 */
+	/// <summary>
+	/// Expand a point recorded with the 0xfe/0xfd markers of Section 3.2.1 back to the
+	/// uncompressed form the DER encoding held.
+	/// </summary>
 	private static byte[] DecompressPoint(int publicKeyAlgorithm, bool yOdd, byte[] markedPoint) {
 		DerObjectIdentifier curveOid = C509PublicKeyAlgorithm.GetCurveOID(publicKeyAlgorithm);
 		X9ECParameters curveParameters = ECNamedCurveTable.GetByOid(curveOid);

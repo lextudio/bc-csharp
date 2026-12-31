@@ -22,7 +22,7 @@ namespace Org.BouncyCastle.OpenSsl
 {
     /// <summary>PEM generator for the original set of PEM objects used in OpenSSL.</summary>
     public class MiscPemGenerator
-        : PemObjectGenerator
+        : IPemObjectGenerator
     {
         private readonly object obj;
         private readonly string algorithm;
@@ -63,7 +63,7 @@ namespace Org.BouncyCastle.OpenSsl
             if (obj is PemObject pemObject)
                 return pemObject;
 
-            if (obj is PemObjectGenerator pemObjectGenerator)
+            if (obj is IPemObjectGenerator pemObjectGenerator)
                 return pemObjectGenerator.Generate();
 
             if (obj is X509Certificate certificate)
@@ -94,7 +94,7 @@ namespace Org.BouncyCastle.OpenSsl
             else if (obj is X509TrustedCertificateBlock trustedCert)
             {
                 type = "TRUSTED CERTIFICATE";
-                encoding = trustedCert.GetEncoded();
+                encoding = trustedCert.Encoded;
             }
             else if (obj is AsymmetricKeyParameter akp)
             {
@@ -123,7 +123,7 @@ namespace Org.BouncyCastle.OpenSsl
             else if (obj is Pkcs8EncryptedPrivateKeyInfo pkcs8EncryptedPrivateKeyInfo)
             {
                 type = "ENCRYPTED PRIVATE KEY";
-                encoding = pkcs8EncryptedPrivateKeyInfo.GetEncoded();
+                encoding = pkcs8EncryptedPrivateKeyInfo.Encoded;
             }
             else if (obj is Pkcs10CertificationRequest certReq)
             {
@@ -246,20 +246,20 @@ namespace Org.BouncyCastle.OpenSsl
             var algID = info.PrivateKeyAlgorithm;
             var algOid = algID.Algorithm;
 
-            if (algOid.Equals(PkcsObjectIdentifiers.RsaEncryption))
+            if (algOid.Equals(IPkcsObjectIdentifiers.RsaEncryption))
             {
                 keyType = "RSA PRIVATE KEY";
 
                 return info.ParsePrivateKey().GetEncoded();
             }
-            else if (algOid.Equals(X9ObjectIdentifiers.IdECPublicKey))
+            else if (algOid.Equals(IX9ObjectIdentifiers.IdECPublicKey))
             {
                 keyType = "EC PRIVATE KEY";
 
                 return info.ParsePrivateKey().GetEncoded();
             }
-            else if (algOid.Equals(X9ObjectIdentifiers.IdDsa) ||
-                     algOid.Equals(OiwObjectIdentifiers.DsaWithSha1))
+            else if (algOid.Equals(IX9ObjectIdentifiers.IdDsa) ||
+                     algOid.Equals(IOiwObjectIdentifiers.DsaWithSha1))
             {
                 keyType = "DSA PRIVATE KEY";
 

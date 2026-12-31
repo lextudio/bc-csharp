@@ -6,9 +6,7 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
 
-/*
- * class for processing an FieldElement as a DER object.
- */
+/// <summary>class for processing an FieldElement as a DER object.</summary>
 public partial class X9FieldElement : Asn1Encodable {
 	protected ECFieldElement f;
 
@@ -22,22 +20,22 @@ public partial class X9FieldElement : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  FieldElement ::= OCTET STRING
-	 * </pre>
-	 * <p>
-	 * <ol>
-	 * <li> if <i>q</i> is an odd prime then the field element is
-	 * processed as an Integer and converted to an octet string
-	 * according to x 9.62 4.3.1.</li>
-	 * <li> if <i>q</i> is 2<sup>m</sup> then the bit string
-	 * contained in the field element is converted into an octet
-	 * string with the same ordering padded at the front if necessary.
-	 * </li>
-	 * </ol>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  FieldElement ::= OCTET STRING
+	/// </code>
+	/// <para>
+	/// </para><list type="number">
+	/// <item><description> if q is an odd prime then the field element is
+	/// processed as an Integer and converted to an octet string
+	/// according to x 9.62 4.3.1.</description></item>
+	/// <item><description> if q is 2m then the bit string
+	/// contained in the field element is converted into an octet
+	/// string with the same ordering padded at the front if necessary.
+	/// </description></item>
+	/// </list>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		int byteCount = X9IntegerConverter.GetByteLength(f);
 		byte[] paddedBigInteger = X9IntegerConverter.IntegerToBytes(f.ToBigInteger(), byteCount);

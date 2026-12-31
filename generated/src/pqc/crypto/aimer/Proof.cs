@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Aimer;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Proof structure for AIMER signature scheme
- */
+/// <summary>Proof structure for AIMER signature scheme</summary>
 internal partial class Proof {
 	internal readonly byte[][] revealPath;
 
@@ -25,8 +23,8 @@ internal partial class Proof {
 
 	// [AIM2_NUM_BYTES_FIELD]
 	public Proof(AIMerParameters @params) {
-		int fieldBytes = @params.GetAim2NumBytesField();
-		int L = @params.GetAimerL();
+		int fieldBytes = @params.Aim2NumBytesField;
+		int L = @params.AimerL;
 		// Initialize arrays
 		this.revealPath = null;
 		//new byte[logN][seedSize];
@@ -39,20 +37,17 @@ internal partial class Proof {
 		//new byte[fieldBytes];
 	}
 
-	/*
-	 * Constructor that reads proof data from a signature byte array
-	 *
-	 * @param params AIMER parameters
-	 * @param sig    Signature byte array
-	 * @param sigOff Offset in the signature array where proof data starts
-	 */
+	/// <summary>Constructor that reads proof data from a signature byte array</summary>
+	/// <param name="params">AIMER parameters</param>
+	/// <param name="sig">Signature byte array</param>
+	/// <param name="sigOff">Offset in the signature array where proof data starts</param>
 	public Proof(AIMerParameters @params, byte[] sig, int sigOff) {
 		// Calculate sizes from parameters
-		int logN = @params.GetAimerLogN();
-		int seedSize = @params.GetAimerSeedSize();
-		int commitSize = @params.GetAimerCommitSize();
-		int fieldBytes = @params.GetAim2NumBytesField();
-		int L = @params.GetAimerL();
+		int logN = @params.AimerLogN;
+		int seedSize = @params.AimerSeedSize;
+		int commitSize = @params.AimerCommitSize;
+		int fieldBytes = @params.Aim2NumBytesField;
+		int L = @params.AimerL;
 		// Initialize arrays
 		this.revealPath = Arrays.New<byte>(logN, seedSize);
 		this.missingCommitment = new byte[commitSize];
@@ -87,7 +82,7 @@ internal partial class Proof {
 
 	// Static method to calculate proof size for given parameters
 	public static int GetByteSize(AIMerParameters @params) {
-		return @params.GetAimerLogN() * @params.GetAimerSeedSize() + @params.GetAimerCommitSize() + @params.GetAim2NumBytesField() * (3 + @params.GetAimerL());
+		return @params.AimerLogN * @params.AimerSeedSize + @params.AimerCommitSize + @params.Aim2NumBytesField * (3 + @params.AimerL);
 		// 3 = deltaPt + deltaC + missingAlphaShare
 	}
 }

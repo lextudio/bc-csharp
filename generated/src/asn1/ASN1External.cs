@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using Objects = Org.BouncyCastle.Utilities.Objects;
 
-/*
- * Class representing the DER-type External
- */
+/// <summary>Class representing the DER-type External</summary>
 public abstract partial class Asn1External : Asn1Object {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -18,7 +16,7 @@ public abstract partial class Asn1External : Asn1Object {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1External), IBerTags.EXTERNAL);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1External), IBerTags.External);
 
 	public static Asn1External GetInstance(object obj) {
 		if (obj == null || obj is Asn1External) {
@@ -109,7 +107,7 @@ public abstract partial class Asn1External : Asn1Object {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteIdentifier(withTag, IBerTags.CONSTRUCTED | IBerTags.EXTERNAL);
+		@out.WriteIdentifier(withTag, IBerTags.Constructed | IBerTags.External);
 		BuildSequence().Encode(@out, false);
 	}
 
@@ -144,60 +142,52 @@ public abstract partial class Asn1External : Asn1Object {
 		return Objects.AreEqual(this.directReference, that.directReference) && Objects.AreEqual(this.indirectReference, that.indirectReference) && Objects.AreEqual(this.dataValueDescriptor, that.dataValueDescriptor) && this.encoding == that.encoding && this.externalContent.Equals(that.externalContent);
 	}
 
-	/*
-	 * Returns the data value descriptor
-	 * @return The descriptor
-	 */
+	/// <summary>Returns the data value descriptor</summary>
+	/// <returns>The descriptor</returns>
 	public virtual Asn1Object GetDataValueDescriptor() {
 		return dataValueDescriptor;
 	}
 
-	/*
-	 * Returns the direct reference of the external element
-	 * @return The reference
-	 */
+	/// <summary>Returns the direct reference of the external element</summary>
+	/// <returns>The reference</returns>
 	public virtual DerObjectIdentifier GetDirectReference() {
 		return directReference;
 	}
 
-	/*
-	 * Returns the encoding of the content. Valid values are
-	 * <ul>
-	 * <li><code>0</code> single-ASN1-type</li>
-	 * <li><code>1</code> OCTET STRING</li>
-	 * <li><code>2</code> BIT STRING</li>
-	 * </ul>
-	 * @return The encoding
-	 */
+	/// <summary>Returns the encoding of the content. Valid values are</summary>
+	/// <returns>The encoding</returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description><c>0</c> single-ASN1-type</description></item>
+	/// <item><description><c>1</c> OCTET STRING</description></item>
+	/// <item><description><c>2</c> BIT STRING</description></item>
+	/// </list>
+	/// </remarks>
 	public virtual int GetEncoding() {
 		return encoding;
 	}
 
-	/*
-	 * Returns the content of this element
-	 * @return The content
-	 */
+	/// <summary>Returns the content of this element</summary>
+	/// <returns>The content</returns>
 	public virtual Asn1Object GetExternalContent() {
 		return externalContent;
 	}
 
-	/*
-	 * Returns the indirect reference of this element
-	 * @return The reference
-	 */
+	/// <summary>Returns the indirect reference of this element</summary>
+	/// <returns>The reference</returns>
 	public virtual DerInteger GetIndirectReference() {
 		return indirectReference;
 	}
 
-	/*
-	 * Checks the encoding of the content. Valid values are
-	 * <ul>
-	 * <li><code>0</code> single-ASN1-type</li>
-	 * <li><code>1</code> OCTET STRING</li>
-	 * <li><code>2</code> BIT STRING</li>
-	 * </ul>
-	 * @param encoding The encoding
-	 */
+	/// <summary>Checks the encoding of the content. Valid values are</summary>
+	/// <param name="encoding">The encoding</param>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description><c>0</c> single-ASN1-type</description></item>
+	/// <item><description><c>1</c> OCTET STRING</description></item>
+	/// <item><description><c>2</c> BIT STRING</description></item>
+	/// </list>
+	/// </remarks>
 	private static int CheckEncoding(int encoding) {
 		if (encoding < 0 || encoding > 2) {
 			throw new System.ArgumentException("invalid encoding value: " + encoding);
@@ -220,7 +210,7 @@ public abstract partial class Asn1External : Asn1Object {
 		Asn1Utilities.CheckContextTagClass(encoding);
 		switch (encoding.TagNo) {
 		case 0:
-			return encoding.GetExplicitBaseObject().ToAsn1Object();
+			return encoding.ExplicitBaseObject.ToAsn1Object();
 		case 1:
 			return Asn1OctetString.GetInstance(encoding, false);
 		case 2:

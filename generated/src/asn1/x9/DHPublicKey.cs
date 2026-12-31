@@ -7,32 +7,26 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 
-/*
- * X9.42 definition of a DHPublicKey
- * <pre>
- *     DHPublicKey ::= INTEGER
- * </pre>
- */
+/// <summary>X9.42 definition of a DHPublicKey</summary>
+/// <remarks>
+/// <code>
+///     DHPublicKey ::= INTEGER
+/// </code>
+/// </remarks>
 public partial class DHPublicKey : Asn1Encodable {
 	private DerInteger y;
 
-	/*
-	 * Return a DHPublicKey from the passed in tagged object.
-	 *
-	 * @param obj a tagged object.
-	 * @param explicit true if the contents of the object is explictly tagged, false otherwise.
-	 * @return a DHPublicKey
-	 */
+	/// <summary>Return a DHPublicKey from the passed in tagged object.</summary>
+	/// <param name="obj">a tagged object.</param>
+	/// <param name="explicit">true if the contents of the object is explictly tagged, false otherwise.</param>
+	/// <returns>a DHPublicKey</returns>
 	public static DHPublicKey GetInstance(Asn1TaggedObject obj, bool @explicit) {
 		return GetInstance(DerInteger.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Return a DHPublicKey from the passed in object.
-	 *
-	 * @param obj an object for conversion or a byte[].
-	 * @return a DHPublicKey
-	 */
+	/// <summary>Return a DHPublicKey from the passed in object.</summary>
+	/// <param name="obj">an object for conversion or a byte[].</param>
+	/// <returns>a DHPublicKey</returns>
 	public static DHPublicKey GetInstance(object obj) {
 		if (obj == null || obj is DHPublicKey) {
 			return (DHPublicKey)obj;
@@ -50,11 +44,8 @@ public partial class DHPublicKey : Asn1Encodable {
 		this.y = y;
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param y the public value Y.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="y">the public value Y.</param>
 	public DHPublicKey(BigInteger y) {
 		if (y == null) {
 			throw new System.ArgumentException("'y' cannot be null");
@@ -62,22 +53,16 @@ public partial class DHPublicKey : Asn1Encodable {
 		this.y = new DerInteger(y);
 	}
 
-	/*
-	 * Return the public value Y for the key.
-	 *
-	 * @return the Y value.
-	 */
+	/// <summary>Return the public value Y for the key.</summary>
+	/// <returns>the Y value.</returns>
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger Y {
 		get {
 			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(this.y.PositiveValue);
 		}
 	}
 
-	/*
-	 * Return an ASN.1 primitive representation of this object.
-	 *
-	 * @return an ASN1Integer.
-	 */
+	/// <summary>Return an ASN.1 primitive representation of this object.</summary>
+	/// <returns>an ASN1Integer.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return this.y;
 	}

@@ -4,10 +4,10 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 
-/*
- * Utility class to convert decimal numbers (BigInteger) into a number in the base provided and the other way round.
- * <p>For an application of this see the FPE parameter classes.</p>
- */
+/// <summary>
+/// Utility class to convert decimal numbers (BigInteger) into a number in the base provided and the other way round.
+/// </summary>
+/// <remarks>For an application of this see the FPE parameter classes.</remarks>
 public partial class RadixConverter {
 	/*
 	The conversions in this class are more complex than the standard ways of converting between basis because we want to improve the performance by limiting the
@@ -49,10 +49,8 @@ public partial class RadixConverter {
 
 	private readonly BigInteger[] digitsGroupSpacePowers;
 
-	/*
-	 * @param radix                the radix to use for base conversions
-	 * @param numberOfCachedPowers number of intermediate base powers to precompute and cache.
-	 */
+	/// <param name="radix">the radix to use for base conversions</param>
+	/// <param name="numberOfCachedPowers">number of intermediate base powers to precompute and cache.</param>
 	public RadixConverter(int radix, int numberOfCachedPowers) {
 		this.radix = radix;
 		// solves radix^n < Long.MAX_VALUE to find n (maxDigitsFitsInLong)
@@ -61,14 +59,14 @@ public partial class RadixConverter {
 		this.digitsGroupSpacePowers = PrecomputeDigitsGroupPowers(numberOfCachedPowers, digitsGroupSpaceSize);
 	}
 
-	/*
-	 * @param radix the radix to use for base conversions.
-	 */
+	/// <param name="radix">the radix to use for base conversions.</param>
 	public RadixConverter(int radix) : this(radix, DEFAULT_POWERS_TO_CACHE) {
 	}
 
-	public virtual int GetRadix() {
-		return radix;
+	public virtual int Radix {
+		get {
+			return radix;
+		}
 	}
 
 	public virtual void ToEncoding(BigInteger number, int messageLength, short[] @out) {
@@ -138,8 +136,10 @@ public partial class RadixConverter {
 		return res;
 	}
 
-	public virtual int GetDigitsGroupLength() {
-		return digitsGroupLength;
+	public virtual int DigitsGroupLength {
+		get {
+			return digitsGroupLength;
+		}
 	}
 
 	private long FromEncoding(int groupStartDigitIndex, int groupEndDigitIndex, short[] digits) {

@@ -48,12 +48,16 @@ public partial class Gost2814789KeyWrapParameters : Asn1Encodable {
 		return null;
 	}
 
-	public virtual DerObjectIdentifier GetEncryptionParamSet() {
-		return encryptionParamSet;
+	public virtual DerObjectIdentifier EncryptionParamSet {
+		get {
+			return encryptionParamSet;
+		}
 	}
 
-	public virtual byte[] GetUkm() {
-		return Arrays.Clone(ukm);
+	public virtual byte[] Ukm {
+		get {
+			return Arrays.Clone(ukm);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

@@ -7,16 +7,15 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Stateful engine implementing the SDitH-Hypercube signature scheme.
- * <p>
- * Port of the reference C implementation under
- * {@code sdith/Reference_Implementation/Hypercube_Variant/sdith_hypercube_cat1_gf256/}.
- * Currently only the {@code sdith_hypercube_cat1_gf256} parameter set is wired
- * in; the engine is structured so other categories / fields can be added by
- * extending the parameter-table lookups and precomputed-table arrays without
- * touching the algorithm flow.
- */
+/// <summary>Stateful engine implementing the SDitH-Hypercube signature scheme.</summary>
+/// <remarks>
+/// Port of the reference C implementation under
+/// <c>sdith/Reference_Implementation/Hypercube_Variant/sdith_hypercube_cat1_gf256/</c>.
+/// Currently only the <c>sdith_hypercube_cat1_gf256</c> parameter set is wired
+/// in; the engine is structured so other categories / fields can be added by
+/// extending the parameter-table lookups and precomputed-table arrays without
+/// touching the algorithm flow.
+/// </remarks>
 internal sealed partial class SDitHEngine {
 	private readonly SDitHParameters @params;
 
@@ -55,12 +54,12 @@ internal sealed partial class SDitHEngine {
 
 	private readonly int xofBits;
 
-	/*
-	 * Layout of one MPC share (in bytes):
-	 * s_A[k] || q_poly[d * wd] || p_poly[d * wd] || a[d * t * 4] || b[d * t * 4] || c[t * 4]
-	 * Field element widths in the a/b/c blocks are always 4 bytes (uint32_t in the
-	 * reference), masked down to fpointSize bytes when interpreted.
-	 */
+	/// <summary>
+	/// Layout of one MPC share (in bytes):
+	/// s_A[k] || q_poly[d * wd] || p_poly[d * wd] || a[d * t * 4] || b[d * t * 4] || c[t * 4]
+	/// Field element widths in the a/b/c blocks are always 4 bytes (uint32_t in the
+	/// reference), masked down to fpointSize bytes when interpreted.
+	/// </summary>
 	private readonly int shareSize;
 
 	private readonly int shareSA;
@@ -75,35 +74,31 @@ internal sealed partial class SDitHEngine {
 
 	private readonly int shareC;
 
-	/*
-	 * Auxiliary share layout written into the signature: s_A || q_poly || p_poly || c.
-	 */
+	/// <summary>Auxiliary share layout written into the signature: s_A || q_poly || p_poly || c.</summary>
 	private readonly int auxSize;
 
-	/*
-	 * Compressed-alpha / compressed-beta per-iteration size: d * t * fpointSize.
-	 */
+	/// <summary>Compressed-alpha / compressed-beta per-iteration size: d * t * fpointSize.</summary>
 	private readonly int alphaBetaBytes;
 
 	public SDitHEngine(SDitHParameters @params, SecureRandom random) {
 		this.@params = @params;
 		this.random = random;
-		this.seedSize = @params.GetSeedSize();
-		this.saltSize = @params.GetSaltSize();
-		this.hashSize = @params.GetHashSize();
-		this.commitSize = @params.GetCommitSize();
-		this.fpointSize = @params.GetFpointSize();
-		this.paramK = @params.GetK();
-		this.paramD = @params.GetD();
-		this.paramT = @params.GetT();
-		this.paramTau = @params.GetTau();
-		this.paramDimD = @params.GetDimD();
-		this.paramWd = @params.GetWd();
-		this.paramMd = @params.GetMd();
-		this.paramYSize = @params.GetYSize();
-		this.paramHaNSlice = @params.GetHaNSlice();
-		this.hashBits = @params.GetHashBits();
-		this.xofBits = @params.GetXofBits();
+		this.seedSize = @params.SeedSize;
+		this.saltSize = @params.SaltSize;
+		this.hashSize = @params.HashSize;
+		this.commitSize = @params.CommitSize;
+		this.fpointSize = @params.FpointSize;
+		this.paramK = @params.K;
+		this.paramD = @params.D;
+		this.paramT = @params.T;
+		this.paramTau = @params.Tau;
+		this.paramDimD = @params.DimD;
+		this.paramWd = @params.Wd;
+		this.paramMd = @params.Md;
+		this.paramYSize = @params.YSize;
+		this.paramHaNSlice = @params.HaNSlice;
+		this.hashBits = @params.HashBits;
+		this.xofBits = @params.XofBits;
 		// Share-block layout. The C reference's mpc_share_t struct is NOT packed,
 		// so the compiler inserts padding between the byte arrays (s_A, q_poly, p_poly)
 		// and the uint32_t arrays (a, b, c) so that the uint32_t arrays land on a
@@ -143,9 +138,7 @@ internal sealed partial class SDitHEngine {
 		return (1 << (fpointSize * 8)) - 1;
 	}
 
-	/*
-	 * Pull a fresh XOF context seeded with the given byte array.
-	 */
+	/// <summary>Pull a fresh XOF context seeded with the given byte array.</summary>
 	private ShakeDigest NewXof(byte[] seed, int off, int len) {
 		ShakeDigest x = new ShakeDigest(xofBits);
 		x.BlockUpdate(seed, off, len);
@@ -158,11 +151,11 @@ internal sealed partial class SDitHEngine {
 		x.Output(@out, off, len);
 	}
 
-	/*
-	 * Squeeze {@code len} field-element bytes from the XOF. For GF(256) every
-	 * byte is valid; for GF(p251) the reference rejection-samples bytes &lt; 251
-	 * with ~1.03x oversampling — see {@code sdith_xof_next_bytes_mod251}.
-	 */
+	/// <summary>
+	/// Squeeze <c>len</c> field-element bytes from the XOF. For GF(256) every
+	/// byte is valid; for GF(p251) the reference rejection-samples bytes &lt; 251
+	/// with ~1.03x oversampling — see <c>sdith_xof_next_bytes_mod251</c>.
+	/// </summary>
 	private void SqueezeFieldBytes(ShakeDigest x, byte[] @out, int off, int len) {
 		if (!IsP251()) {
 			Squeeze(x, @out, off, len);
@@ -184,54 +177,40 @@ internal sealed partial class SDitHEngine {
 
 	// ----- field-aware arithmetic -----
 	private bool IsP251() {
-		return @params.GetField() == SDitHParameters.FIELD_P251;
+		return @params.Field == SDitHParameters.FieldP251;
 	}
 
-	/*
-	 * SD-base-field byte add: XOR for GF(256), mod-251 add for GF(p251).
-	 */
+	/// <summary>SD-base-field byte add: XOR for GF(256), mod-251 add for GF(p251).</summary>
 	private int FieldByteAdd(int a, int b) {
 		return IsP251() ? SDitHp251.Add(a, b) : ((a ^ b) & 0xff);
 	}
 
-	/*
-	 * SD-base-field byte sub: XOR for GF(256), mod-251 sub for GF(p251).
-	 */
+	/// <summary>SD-base-field byte sub: XOR for GF(256), mod-251 sub for GF(p251).</summary>
 	private int FieldByteSub(int a, int b) {
 		return IsP251() ? SDitHp251.Sub(a, b) : ((a ^ b) & 0xff);
 	}
 
-	/*
-	 * SD-base-field byte mul: naive GF(256) mul or mod-251 mul.
-	 */
+	/// <summary>SD-base-field byte mul: naive GF(256) mul or mod-251 mul.</summary>
 	private int FieldByteMul(int a, int b) {
 		return IsP251() ? SDitHp251.MulNaive(a, b) : GF256Aes.Mul(a, b);
 	}
 
-	/*
-	 * SD-base-field byte negate: identity for GF(256), 251-x for GF(p251).
-	 */
+	/// <summary>SD-base-field byte negate: identity for GF(256), 251-x for GF(p251).</summary>
 	private int FieldByteNeg(int a) {
 		return IsP251() ? SDitHp251.Neg(a) : (a & 0xff);
 	}
 
-	/*
-	 * Extension-field (uint32_t) add.
-	 */
+	/// <summary>Extension-field (uint32_t) add.</summary>
 	private int FpointAdd(int a, int b) {
 		return IsP251() ? SDitHp251p4.Add(a, b) : (a ^ b);
 	}
 
-	/*
-	 * Extension-field (uint32_t) sub.
-	 */
+	/// <summary>Extension-field (uint32_t) sub.</summary>
 	private int FpointSub(int a, int b) {
 		return IsP251() ? SDitHp251p4.Sub(a, b) : (a ^ b);
 	}
 
-	/*
-	 * Extension-field multiplication.
-	 */
+	/// <summary>Extension-field multiplication.</summary>
 	private int FpointMul(int a, int b) {
 		return IsP251() ? SDitHp251p4.MulNaive(a, b) : SDitHgf2p32.MulNaive(a, b);
 	}
@@ -270,9 +249,7 @@ internal sealed partial class SDitHEngine {
 		}
 	}
 
-	/*
-	 * Share accumulation: GF(256) XOR or mod-251 add over every byte of the share buffer.
-	 */
+	/// <summary>Share accumulation: GF(256) XOR or mod-251 add over every byte of the share buffer.</summary>
 	private void ShareAccumulate(byte[] dst, byte[] src) {
 		if (!IsP251()) {
 			for (int b = 0; b < shareSize; ++b) {
@@ -288,17 +265,17 @@ internal sealed partial class SDitHEngine {
 	}
 
 	// ----- key generation -----
-	/*
-	 * Generate a fresh SDitH key pair. Returns {@code {pk, sk}} where:
-	 * <ul>
-	 *   <li>{@code pk} is {@code H_a_seed || y}.</li>
-	 *   <li>{@code sk} is the full expanded form
-	 *       {@code H_a_seed || y || s_A || q_poly || p_poly}.</li>
-	 * </ul>
-	 * The master seed {@code m_seed} is sampled from the configured RNG and
-	 * thrown away (the reference does not persist it in the PKCS-style
-	 * encoding — only the expanded sk and compressed pk).
-	 */
+	/// <summary>Generate a fresh SDitH key pair. Returns <c>{pk, sk}</c> where:</summary>
+	/// <remarks>
+	/// <list type="bullet">
+	///   <item><description><c>pk</c> is <c>H_a_seed || y</c>.</description></item>
+	///   <item><description><c>sk</c> is the full expanded form
+	///       <c>H_a_seed || y || s_A || q_poly || p_poly</c>.</description></item>
+	/// </list>
+	/// The master seed <c>m_seed</c> is sampled from the configured RNG and
+	/// thrown away (the reference does not persist it in the PKCS-style
+	/// encoding — only the expanded sk and compressed pk).
+	/// </remarks>
 	public byte[][] GenerateKeyPair() {
 		byte[] mSeed = new byte[seedSize];
 		random.NextBytes(mSeed);
@@ -327,18 +304,18 @@ internal sealed partial class SDitHEngine {
 		internal byte[][] hA;
 	}
 
-	/*
-	 * Threshold-variant keygen. Differs from the hypercube path in two ways:
-	 * <ol>
-	 *   <li>Position and value bytes are sampled one byte at a time from a
-	 *       single XOF, interleaved per chunk — matching the reference
-	 *       {@code expand_extended_witness} which calls {@code byte_sample} /
-	 *       {@code random_points} per accepted byte.</li>
-	 *   <li>For GF(p251), value sampling rejects bytes &ge; 251 one byte at a
-	 *       time (the hypercube bulk-mod251 tape would consume the XOF stream
-	 *       differently).</li>
-	 * </ol>
-	 */
+	/// <summary>Threshold-variant keygen. Differs from the hypercube path in two ways:</summary>
+	/// <remarks>
+	/// <list type="number">
+	///   <item><description>Position and value bytes are sampled one byte at a time from a
+	///       single XOF, interleaved per chunk — matching the reference
+	///       <c>expand_extended_witness</c> which calls <c>byte_sample</c> /
+	///       <c>random_points</c> per accepted byte.</description></item>
+	///   <item><description>For GF(p251), value sampling rejects bytes &amp;ge; 251 one byte at a
+	///       time (the hypercube bulk-mod251 tape would consume the XOF stream
+	///       differently).</description></item>
+	/// </list>
+	/// </remarks>
 	internal SDitHEngine.IsdInstance GenerateIsdInstanceForThreshold(byte[] mSeed) {
 		SDitHEngine.IsdInstance inst = new SDitHEngine.IsdInstance();
 		ShakeDigest entropy = NewXof(mSeed, 0, seedSize);
@@ -465,11 +442,11 @@ internal sealed partial class SDitHEngine {
 		return inst;
 	}
 
-	/*
-	 * Variant-aware key pair generation. For threshold variants this delegates
-	 * to {@link #generateIsdInstanceForThreshold(byte[])} (per-byte interleaved
-	 * sampling) so the resulting bytes match the reference C signer.
-	 */
+	/// <summary>
+	/// Variant-aware key pair generation. For threshold variants this delegates
+	/// to <c>generateIsdInstanceForThreshold(byte[])</c> (per-byte interleaved
+	/// sampling) so the resulting bytes match the reference C signer.
+	/// </summary>
 	public byte[][] GenerateKeyPairThreshold() {
 		byte[] mSeed = new byte[seedSize];
 		random.NextBytes(mSeed);
@@ -651,7 +628,7 @@ internal sealed partial class SDitHEngine {
 
 	private byte[] GetFPoly() {
 		if (IsP251()) {
-			switch (@params.GetCategory()) {
+			switch (@params.Category) {
 			case 1:
 				return SDitHPrecomputed.F_POLY_P251_CAT1;
 			case 3:
@@ -661,7 +638,7 @@ internal sealed partial class SDitHEngine {
 			}
 		}
 		else {
-			switch (@params.GetCategory()) {
+			switch (@params.Category) {
 			case 1:
 				return SDitHPrecomputed.F_POLY_CAT1;
 			case 3:
@@ -670,12 +647,12 @@ internal sealed partial class SDitHEngine {
 				return SDitHPrecomputed.F_POLY_CAT5;
 			}
 		}
-		throw new System.InvalidOperationException("unknown SDitH parameter set: " + @params.GetName());
+		throw new System.InvalidOperationException("unknown SDitH parameter set: " + @params.Name);
 	}
 
 	private byte[] GetLeadingCoefficientsLjForS() {
 		if (IsP251()) {
-			switch (@params.GetCategory()) {
+			switch (@params.Category) {
 			case 1:
 				return SDitHPrecomputed.LEADING_COEFFICIENTS_OF_LJ_FOR_S_P251_CAT1;
 			case 3:
@@ -685,7 +662,7 @@ internal sealed partial class SDitHEngine {
 			}
 		}
 		else {
-			switch (@params.GetCategory()) {
+			switch (@params.Category) {
 			case 1:
 				return SDitHPrecomputed.LEADING_COEFFICIENTS_OF_LJ_FOR_S_CAT1;
 			case 3:
@@ -694,16 +671,16 @@ internal sealed partial class SDitHEngine {
 				return SDitHPrecomputed.LEADING_COEFFICIENTS_OF_LJ_FOR_S_CAT5;
 			}
 		}
-		throw new System.InvalidOperationException("unknown SDitH parameter set: " + @params.GetName());
+		throw new System.InvalidOperationException("unknown SDitH parameter set: " + @params.Name);
 	}
 
-	/*
-	 * Synthetic division by (X - alpha). If P_in is monic of degree {@code inDegree}
-	 * (so {@code in} has {@code inDegree+1} coefficients) and (X - alpha) divides P_in,
-	 * writes P_in / (X - alpha) into {@code out} — a monic polynomial of degree
-	 * {@code inDegree - 1}, taking {@code inDegree} slots. The last slot of {@code out}
-	 * holds the new leading coefficient (1).
-	 */
+	/// <summary>
+	/// Synthetic division by (X - alpha). If P_in is monic of degree <c>inDegree</c>
+	/// (so <c>in</c> has <c>inDegree+1</c> coefficients) and (X - alpha) divides P_in,
+	/// writes P_in / (X - alpha) into <c>out</c> — a monic polynomial of degree
+	/// <c>inDegree - 1</c>, taking <c>inDegree</c> slots. The last slot of <c>out</c>
+	/// holds the new leading coefficient (1).
+	/// </summary>
 	private void RemoveOneDegreeFactorFromMonic(byte[] @out, byte[] @in, int inDegree, int alpha) {
 		@out[inDegree - 1] = 1;
 		for (int i = inDegree - 2; i >= 0; --i) {
@@ -711,9 +688,7 @@ internal sealed partial class SDitHEngine {
 		}
 	}
 
-	/*
-	 * Expand the public key's compressed form back into a usable H_a matrix.
-	 */
+	/// <summary>Expand the public key's compressed form back into a usable H_a matrix.</summary>
 	internal byte[][] ExpandHa(byte[] hASeed) {
 		byte[] hAFlat = new byte[paramK * paramYSize];
 		ShakeDigest hARng = NewXof(hASeed, 0, seedSize);
@@ -736,10 +711,10 @@ internal sealed partial class SDitHEngine {
 	// ===== signing & verification =====
 	// The hot-path of sign / verify is broken into helpers that mirror the C
 	// reference closely so each section can be cross-checked against the source.
-	/*
-	 * Holds the per-iteration sign-side state (aux share, sum share, full seeds /
-	 * commits, salt). Allocated once per sign call.
-	 */
+	/// <summary>
+	/// Holds the per-iteration sign-side state (aux share, sum share, full seeds /
+	/// commits, salt). Allocated once per sign call.
+	/// </summary>
 	internal sealed partial class SignCtx {
 		internal byte[] salt;
 
@@ -774,22 +749,19 @@ internal sealed partial class SDitHEngine {
 		internal readonly SDitHEngine outer_;
 	}
 
-	/*
-	 * Sign a message. Returns the raw signature bytes (no message appended).
-	 * <p>
-	 * The reference defines the signed-message format as {@code sig || msg};
-	 * the higher-level API in this module returns just the signature and lets
-	 * the caller decide whether to prepend/append the message.
-	 */
+	/// <summary>Sign a message. Returns the raw signature bytes (no message appended).</summary>
+	/// <remarks>
+	/// The reference defines the signed-message format as <c>sig || msg</c>;
+	/// the higher-level API in this module returns just the signature and lets
+	/// the caller decide whether to prepend/append the message.
+	/// </remarks>
 	public byte[] Sign(SDitHEngine.SDitHPrivateKeyExpanded sk, byte[] msg, int msgOff, int msgLen) {
 		SDitHEngine.SignCtx ctx = new SDitHEngine.SignCtx(this);
 		SignOffline(ctx, sk);
 		return SignOnline(ctx, sk, msg, msgOff, msgLen);
 	}
 
-	/*
-	 * Verify a signature against a message. Returns true iff valid.
-	 */
+	/// <summary>Verify a signature against a message. Returns true iff valid.</summary>
 	public bool Verify(SDitHEngine.SDitHPublicKeyExpanded pk, byte[] msg, int msgOff, int msgLen, byte[] sig, int sigOff, int sigLen) {
 		if (sigLen != SignatureSize()) {
 			return false;
@@ -797,9 +769,7 @@ internal sealed partial class SDitHEngine {
 		return DoVerify(pk, msg, msgOff, msgLen, sig, sigOff);
 	}
 
-	/*
-	 * Returns the fixed signature byte size for the current parameter set.
-	 */
+	/// <summary>Returns the fixed signature byte size for the current parameter set.</summary>
 	public int SignatureSize() {
 		int treeSeeds = paramTau * paramDimD * seedSize;
 		int coms = paramTau * commitSize;
@@ -1047,9 +1017,7 @@ internal sealed partial class SDitHEngine {
 		}
 	}
 
-	/*
-	 * Only the a/b blocks come from the seed; s_A/q/p/c are derived in-place later.
-	 */
+	/// <summary>Only the a/b blocks come from the seed; s_A/q/p/c are derived in-place later.</summary>
 	private void ExpandLastShareFromSeed(byte[] outShare, byte[] seed) {
 		ShakeDigest x = NewXof(seed, 0, seedSize);
 		int abBytes = paramD * paramT * 2 * 4;
@@ -1079,9 +1047,7 @@ internal sealed partial class SDitHEngine {
 
 	// ===== MPC helpers =====
 	internal sealed partial class MpcHelper {
-		/*
-		 * compressed_pow_r[p][16] — for each evaluation point t, log(r^p) ⊕ packing.
-		 */
+		/// <summary>compressed_pow_r[p][16] — for each evaluation point t, log(r^p) ⊕ packing.</summary>
 		internal byte[][] compressedPowR;
 
 		internal byte[][] compressedEpsPowR;
@@ -1522,9 +1488,7 @@ internal sealed partial class SDitHEngine {
 	}
 
 	// ===== expanded-key helpers exposed to the higher-level signer =====
-	/*
-	 * Bag of pre-expanded private-key fields, including H_a matrix.
-	 */
+	/// <summary>Bag of pre-expanded private-key fields, including H_a matrix.</summary>
 	public sealed partial class SDitHPrivateKeyExpanded {
 		public byte[] hASeed;
 
@@ -1539,9 +1503,7 @@ internal sealed partial class SDitHEngine {
 		public byte[][] hA;
 	}
 
-	/*
-	 * Bag of pre-expanded public-key fields, including H_a matrix.
-	 */
+	/// <summary>Bag of pre-expanded public-key fields, including H_a matrix.</summary>
 	public sealed partial class SDitHPublicKeyExpanded {
 		public byte[] hASeed;
 

@@ -2,10 +2,8 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Parser for indefinite-length tagged objects.
- */
-internal partial class BerTaggedObjectParser : Asn1TaggedObjectParser {
+/// <summary>Parser for indefinite-length tagged objects.</summary>
+internal partial class BerTaggedObjectParser : IAsn1TaggedObjectParser {
 	internal readonly int m_tagClass;
 
 	internal readonly int m_tagNo;
@@ -31,11 +29,11 @@ internal partial class BerTaggedObjectParser : Asn1TaggedObjectParser {
 	}
 
 	public virtual bool HasContextTag() {
-		return this.m_tagClass == IBerTags.CONTEXT_SPECIFIC;
+		return this.m_tagClass == IBerTags.ContextSpecific;
 	}
 
 	public virtual bool HasContextTag(int tagNo) {
-		return this.m_tagClass == IBerTags.CONTEXT_SPECIFIC && this.m_tagNo == tagNo;
+		return this.m_tagClass == IBerTags.ContextSpecific && this.m_tagNo == tagNo;
 	}
 
 	public virtual bool HasTag(int tagClass, int tagNo) {
@@ -46,12 +44,9 @@ internal partial class BerTaggedObjectParser : Asn1TaggedObjectParser {
 		return this.m_tagClass == tagClass;
 	}
 
-	/*
-	 * Return an in-memory, encodable, representation of the tagged object.
-	 *
-	 * @return an ASN1TaggedObject.
-	 * @throws IOException if there is an issue loading the data.
-	 */
+	/// <summary>Return an in-memory, encodable, representation of the tagged object.</summary>
+	/// <returns>an ASN1TaggedObject.</returns>
+	/// <remarks>Throws <c>IOException</c> if there is an issue loading the data.</remarks>
 	public virtual Asn1Object GetLoadedObject() {
 		return m_parser.LoadTaggedIL(m_tagClass, m_tagNo);
 	}
@@ -67,19 +62,16 @@ internal partial class BerTaggedObjectParser : Asn1TaggedObjectParser {
 		return m_parser.ReadObject();
 	}
 
-	public virtual Asn1TaggedObjectParser ParseExplicitBaseTagged() {
+	public virtual IAsn1TaggedObjectParser ParseExplicitBaseTagged() {
 		return m_parser.ParseTaggedObject();
 	}
 
-	public virtual Asn1TaggedObjectParser ParseImplicitBaseTagged(int baseTagClass, int baseTagNo) {
+	public virtual IAsn1TaggedObjectParser ParseImplicitBaseTagged(int baseTagClass, int baseTagNo) {
 		return new BerTaggedObjectParser(baseTagClass, baseTagNo, m_parser);
 	}
 
-	/*
-	 * Return an ASN1TaggedObject representing this parser and its contents.
-	 *
-	 * @return an ASN1TaggedObject
-	 */
+	/// <summary>Return an ASN1TaggedObject representing this parser and its contents.</summary>
+	/// <returns>an ASN1TaggedObject</returns>
 	public virtual Asn1Object ToAsn1Object() {
 		try {
 			return GetLoadedObject();

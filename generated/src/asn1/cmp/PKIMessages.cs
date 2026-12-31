@@ -6,9 +6,7 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * PKIMessages ::= SEQUENCE SIZE (1..MAX) OF PKIMessage
- */
+/// <summary>PKIMessages ::= SEQUENCE SIZE (1..MAX) OF PKIMessage</summary>
 public partial class PkiMessages : Asn1Encodable {
 	private readonly Asn1Sequence content;
 
@@ -42,13 +40,12 @@ public partial class PkiMessages : Asn1Encodable {
 		return result;
 	}
 
-	/*
-	 * <pre>
-	 * PKIMessages ::= SEQUENCE SIZE (1..MAX) OF PKIMessage
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// PKIMessages ::= SEQUENCE SIZE (1..MAX) OF PKIMessage
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return content;
 	}

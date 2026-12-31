@@ -9,21 +9,20 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <code>NoticeReference</code> class, used in
- * <code>CertificatePolicies</code> X509 V3 extensions
- * (in policy qualifiers).
- *
- * <pre>
- *  NoticeReference ::= SEQUENCE {
- *      organization     DisplayText,
- *      noticeNumbers    SEQUENCE OF INTEGER }
- *
- * </pre>
- *
- * @see PolicyQualifierInfo
- * @see PolicyInformation
- */
+/// <summary>
+/// <c>NoticeReference</c> class, used in
+/// <c>CertificatePolicies</c> X509 V3 extensions
+/// (in policy qualifiers).
+/// </summary>
+/// <seealso cref="PolicyQualifierInfo"/>
+/// <seealso cref="PolicyInformation"/>
+/// <remarks>
+/// <code>
+///  NoticeReference ::= SEQUENCE {
+///      organization     DisplayText,
+///      noticeNumbers    SEQUENCE OF INTEGER }
+/// </code>
+/// </remarks>
 public partial class NoticeReference : Asn1Encodable {
 	private DisplayText organization;
 
@@ -49,45 +48,37 @@ public partial class NoticeReference : Asn1Encodable {
 		return av;
 	}
 
-	/*
-	 * Creates a new <code>NoticeReference</code> instance.
-	 *
-	 * @param organization a <code>String</code> value
-	 * @param numbers a <code>Vector</code> value
-	 */
+	/// <summary>Creates a new <c>NoticeReference</c> instance.</summary>
+	/// <param name="organization">a <c>String</c> value</param>
+	/// <param name="numbers">a <c>Vector</c> value</param>
 	public NoticeReference(string organization, System.Collections.Generic.IList<System.Object> numbers) : this(organization, ConvertVector(Org.BouncyCastle.Sharpen.NetCollections.From(numbers, (Vector<object>)null))) {
 		Vector<object> numbers_ = Org.BouncyCastle.Sharpen.NetCollections.From(numbers, (Vector<object>)null);
 	}
 
-	/*
-	 * Creates a new <code>NoticeReference</code> instance.
-	 *
-	 * @param organization a <code>String</code> value
-	 * @param noticeNumbers an <code>ASN1EncodableVector</code> value
-	 */
+	/// <summary>Creates a new <c>NoticeReference</c> instance.</summary>
+	/// <param name="organization">a <c>String</c> value</param>
+	/// <param name="noticeNumbers">an <c>ASN1EncodableVector</c> value</param>
 	public NoticeReference(string organization, Asn1EncodableVector noticeNumbers) : this(new DisplayText(organization), noticeNumbers) {
 	}
 
-	/*
-	 * Creates a new <code>NoticeReference</code> instance.
-	 *
-	 * @param organization displayText
-	 * @param noticeNumbers an <code>ASN1EncodableVector</code> value
-	 */
+	/// <summary>Creates a new <c>NoticeReference</c> instance.</summary>
+	/// <param name="organization">displayText</param>
+	/// <param name="noticeNumbers">an <c>ASN1EncodableVector</c> value</param>
 	public NoticeReference(DisplayText organization, Asn1EncodableVector noticeNumbers) {
 		this.organization = organization;
 		this.noticeNumbers = new DerSequence(noticeNumbers);
 	}
 
-	/*
-	 * Creates a new <code>NoticeReference</code> instance.
-	 * <p>Useful for reconstructing a <code>NoticeReference</code>
-	 * instance from its encodable/encoded form.
-	 *
-	 * @param as an <code>ASN1Sequence</code> value obtained from either
-	 * calling @{link toASN1Primitive()} for a <code>NoticeReference</code>
-	 * instance or from parsing it from a DER-encoded stream.
-	 */
+	/// <summary>Creates a new <c>NoticeReference</c> instance.</summary>
+	/// <param name="as">
+	/// an <c>ASN1Sequence</c> value obtained from either
+	/// calling @{link toASN1Primitive()} for a <c>NoticeReference</c>
+	/// instance or from parsing it from a DER-encoded stream.
+	/// </param>
+	/// <remarks>
+	/// Useful for reconstructing a <c>NoticeReference</c>
+	/// instance from its encodable/encoded form.
+	/// </remarks>
 	private NoticeReference(Asn1Sequence @as) {
 		if (@as.Count != 2) {
 			throw new System.ArgumentException("Bad sequence size: " + @as.Count);
@@ -112,19 +103,18 @@ public partial class NoticeReference : Asn1Encodable {
 		}
 	}
 
-	public virtual DerInteger[] GetNoticeNumbers() {
-		DerInteger[] tmp = new DerInteger[noticeNumbers.Count];
-		for (int i = 0; i != noticeNumbers.Count; i++) {
-			tmp[i] = DerInteger.GetInstance(noticeNumbers.GetObjectAt(i));
+	public virtual DerInteger[] NoticeNumbers {
+		get {
+			DerInteger[] tmp = new DerInteger[noticeNumbers.Count];
+			for (int i = 0; i != noticeNumbers.Count; i++) {
+				tmp[i] = DerInteger.GetInstance(noticeNumbers.GetObjectAt(i));
+			}
+			return tmp;
 		}
-		return tmp;
 	}
 
-	/*
-	 * Describe <code>toASN1Object</code> method here.
-	 *
-	 * @return a <code>ASN1Primitive</code> value
-	 */
+	/// <summary>Describe <c>toASN1Object</c> method here.</summary>
+	/// <returns>a <c>ASN1Primitive</c> value</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(organization, noticeNumbers);
 	}

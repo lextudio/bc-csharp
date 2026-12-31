@@ -36,7 +36,7 @@ namespace Org.BouncyCastle.Crypto.Agreement
         }
 
         /// <inheritdoc/>
-        public virtual int GetFieldSize() => (m_key.Parameters.P.BitLength + 7) / 8;
+        public virtual int FieldSize => (m_key.Parameters.P.BitLength + 7) / 8;
 
         /// <summary>
         /// Given a short term public key from a given party calculate the next message in the agreement sequence.

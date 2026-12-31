@@ -3,34 +3,26 @@ namespace Org.BouncyCastle.Crypto.Paddings;
 using Org.BouncyCastle.Sharpen;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * A padder that adds NULL byte padding to a block.
- */
+/// <summary>A padder that adds NULL byte padding to a block.</summary>
 public partial class ZeroBytePadding : IBlockCipherPadding {
-	/*
-	 * Initialise the padder.
-	 *
-	 * @param random - a SecureRandom if available.
-	 */
+	/// <summary>Initialise the padder.</summary>
+	/// <param name="random">- a SecureRandom if available.</param>
 	public virtual void Init(SecureRandom random) {
 		// nothing to do.
 	}
 
-	/*
-	 * Return the name of the algorithm the padder implements.
-	 *
-	 * @return the name of the algorithm the padder implements.
-	 */
+	/// <summary>Return the name of the algorithm the padder implements.</summary>
+	/// <returns>the name of the algorithm the padder implements.</returns>
 	public virtual string PaddingName {
 		get {
 			return "ZeroByte";
 		}
 	}
 
-	/*
-	 * add the pad bytes to the passed in block, returning the
-	 * number of bytes added.
-	 */
+	/// <summary>
+	/// add the pad bytes to the passed in block, returning the
+	/// number of bytes added.
+	/// </summary>
 	public virtual int AddPadding(byte[] @in, int inOff) {
 		int added = (@in.Length - inOff);
 		while (inOff < @in.Length) {
@@ -40,9 +32,7 @@ public partial class ZeroBytePadding : IBlockCipherPadding {
 		return added;
 	}
 
-	/*
-	 * return the number of pad bytes present in the block.
-	 */
+	/// <summary>return the number of pad bytes present in the block.</summary>
 	public virtual int PadCount(byte[] @in) {
 		int count = 0;
 		int still00Mask = -1;

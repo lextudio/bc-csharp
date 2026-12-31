@@ -2,24 +2,19 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * this exception is thrown if a buffer that is meant to have output
- * copied into it turns out to be too short, or if we've been given
- * insufficient input. In general this exception will get thrown rather
- * than an ArrayOutOfBounds exception.
- */
+/// <summary>
+/// this exception is thrown if a buffer that is meant to have output
+/// copied into it turns out to be too short, or if we've been given
+/// insufficient input. In general this exception will get thrown rather
+/// than an ArrayOutOfBounds exception.
+/// </summary>
 public partial class DataLengthException : RuntimeCryptoException {
-	/*
-	 * base constructor.
-	 */
+	/// <summary>base constructor.</summary>
 	public DataLengthException() {
 	}
 
-	/*
-	 * create a DataLengthException with the given message.
-	 *
-	 * @param message the message to be carried with the exception.
-	 */
+	/// <summary>create a DataLengthException with the given message.</summary>
+	/// <param name="message">the message to be carried with the exception.</param>
 	public DataLengthException(string message) : base(message) {
 	}
 }

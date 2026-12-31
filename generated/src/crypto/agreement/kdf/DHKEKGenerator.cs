@@ -15,9 +15,7 @@ using OtherInfo = Org.BouncyCastle.Asn1.X9.OtherInfo;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * RFC 2631 Diffie-hellman KEK derivation function.
- */
+/// <summary>RFC 2631 Diffie-hellman KEK derivation function.</summary>
 public partial class DHKekGenerator : IDerivationFunction {
 	private readonly IDigest digest;
 
@@ -71,7 +69,7 @@ public partial class DHKekGenerator : IDerivationFunction {
 			try {
 				// NOTE: Modify counterOctets in-situ since counter is private to this method
 				Pack.IntToBigEndian(++counter32, counterOctets);
-				otherInfo.EncodeTo(digestSink, IAsn1Encoding.DER);
+				otherInfo.EncodeTo(digestSink, IAsn1Encoding.Der);
 			}
 			catch (System.IO.IOException e) {
 				throw Exceptions.IllegalArgumentException("unable to encode parameter info", e);

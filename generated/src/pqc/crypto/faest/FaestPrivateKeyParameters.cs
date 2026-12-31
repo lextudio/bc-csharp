@@ -4,18 +4,18 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
-/*
- * FAEST private key: encoded as {@code owfInput || owfKey} (matching the upstream
- * {@code SK_INPUT || SK_KEY} layout). Length matches {@link FaestParameters#getSkSize()}.
- */
+/// <summary>
+/// FAEST private key: encoded as <c>owfInput || owfKey</c> (matching the upstream
+/// <c>SK_INPUT || SK_KEY</c> layout). Length matches <see cref="FaestParameters.SkSize"/>.
+/// </summary>
 public partial class FaestPrivateKeyParameters : AsymmetricKeyParameter {
 	private readonly FaestParameters parameters;
 
 	private readonly byte[] privateKey;
 
 	public FaestPrivateKeyParameters(FaestParameters parameters, byte[] privateKey) : base(true) {
-		if (privateKey.Length != parameters.GetSkSize()) {
-			throw new System.ArgumentException("private key length must be " + parameters.GetSkSize() + ", got " + privateKey.Length);
+		if (privateKey.Length != parameters.SkSize) {
+			throw new System.ArgumentException("private key length must be " + parameters.SkSize + ", got " + privateKey.Length);
 		}
 		this.parameters = parameters;
 		this.privateKey = Arrays.Clone(privateKey);
@@ -33,13 +33,13 @@ public partial class FaestPrivateKeyParameters : AsymmetricKeyParameter {
 		return parameters;
 	}
 
-	/* OWF input (the public OWF argument): first {@code owfInputSize} bytes. */
+	/// <summary>OWF input (the public OWF argument): first <c>owfInputSize</c> bytes.</summary>
 	internal virtual byte[] GetOwfInput() {
-		return Arrays.CopyOfRange(privateKey, 0, parameters.GetOwfInputSize());
+		return Arrays.CopyOfRange(privateKey, 0, parameters.OwfInputSize);
 	}
 
-	/* OWF key (the secret OWF argument): remaining {@code lambda/8} bytes. */
+	/// <summary>OWF key (the secret OWF argument): remaining <c>lambda/8</c> bytes.</summary>
 	internal virtual byte[] GetOwfKey() {
-		return Arrays.CopyOfRange(privateKey, parameters.GetOwfInputSize(), privateKey.Length);
+		return Arrays.CopyOfRange(privateKey, parameters.OwfInputSize, privateKey.Length);
 	}
 }

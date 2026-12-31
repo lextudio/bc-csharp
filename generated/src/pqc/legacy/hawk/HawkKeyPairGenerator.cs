@@ -9,12 +9,12 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Lightweight Hawk key pair generator. Initialised with a
- * {@link HawkKeyGenerationParameters} containing the parameter set and a
- * {@link SecureRandom}; produces a {@link HawkPublicKeyParameters} /
- * {@link HawkPrivateKeyParameters} pair.
- */
+/// <summary>
+/// Lightweight Hawk key pair generator. Initialised with a
+/// <see cref="HawkKeyGenerationParameters"/> containing the parameter set and a
+/// <c>SecureRandom</c>; produces a <see cref="HawkPublicKeyParameters"/> /
+/// <see cref="HawkPrivateKeyParameters"/> pair.
+/// </summary>
 public partial class HawkKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private HawkParameters p;
 
@@ -50,8 +50,8 @@ public partial class HawkKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 		int seedLen = 8 + (1 << (logn - 5));
 		int seedOffset = ((q11Offset + n) << 2) + ((((q01Offset + n) >> 1) & 1) << 1) + (((GOffset + n) >> 1) & 1);
 		// Calculate private and public key sizes
-		int privLen = p.GetPrivateKeySize();
-		int pubLen = p.GetPublicKeySize();
+		int privLen = p.PrivateKeySize;
+		int pubLen = p.PublicKeySize;
 		int tprivOffset = seedOffset + seedLen;
 		int tpubOffset = tprivOffset + privLen;
 		// Convert tmp buffer to different types for easier access

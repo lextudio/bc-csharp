@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * RFC 6066 5.
- */
+/// <summary>RFC 6066 5.</summary>
 public partial class UrlAndHash {
 	protected string url;
 
@@ -34,12 +32,9 @@ public partial class UrlAndHash {
 		}
 	}
 
-	/*
-	 * Encode this {@link URLAndHash} to an {@link OutputStream}.
-	 *
-	 * @param output the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="UrlAndHash"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		byte[] urlEncoding = Strings.ToByteArray(this.url);
@@ -53,17 +48,12 @@ public partial class UrlAndHash {
 		}
 	}
 
-	/*
-	 * Parse a {@link URLAndHash} from an {@link InputStream}.
-	 *
-	 * @param context
-	 *            the {@link TlsContext} of the current connection.
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link URLAndHash} object.
-	 * @throws IOException
-	 */
-	public static UrlAndHash Parse(TlsContext context, System.IO.Stream input) {
+	/// <summary>Parse a <see cref="UrlAndHash"/> from an <c>InputStream</c>.</summary>
+	/// <param name="context">the <see cref="ITlsContext"/> of the current connection.</param>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="UrlAndHash"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public static UrlAndHash Parse(ITlsContext context, System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		byte[] urlEncoding = TlsUtilities.ReadOpaque16(input_, 1);
 		string url = Strings.FromByteArray(urlEncoding);

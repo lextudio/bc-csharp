@@ -9,9 +9,7 @@ public partial class BerBitString : DLBitString {
 
 	private readonly DerBitString[] elements;
 
-	/*
-	 * Convert a vector of bit strings into a single bit string
-	 */
+	/// <summary>Convert a vector of bit strings into a single bit string</summary>
 	internal static byte[] FlattenBitStrings(DerBitString[] bitStrings) {
 		int count = bitStrings.Length;
 		switch (count) {
@@ -79,7 +77,7 @@ public partial class BerBitString : DLBitString {
 		this.segmentLimit = DEFAULT_SEGMENT_LIMIT;
 	}
 
-	public BerBitString(Asn1Encodable obj) : this(obj.ToAsn1Object().GetEncoded(IAsn1Encoding.DER), 0) {
+	public BerBitString(Asn1Encodable obj) : this(obj.ToAsn1Object().GetEncoded(IAsn1Encoding.Der), 0) {
 	}
 
 	public BerBitString(DerBitString[] elements) : this(elements, DEFAULT_SEGMENT_LIMIT) {
@@ -126,7 +124,7 @@ public partial class BerBitString : DLBitString {
 			DLBitString.Encode(@out, withTag, contents, 0, contents.Length);
 			return;
 		}
-		@out.WriteIdentifier(withTag, IBerTags.CONSTRUCTED | IBerTags.BIT_STRING);
+		@out.WriteIdentifier(withTag, IBerTags.Constructed | IBerTags.BitString);
 		@out.Write(0x80);
 		if (null != elements) {
 			@out.WritePrimitives(elements);

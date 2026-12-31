@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Asn1.X9;
 using Org.BouncyCastle.Sharpen;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 
-/*
- * A holding class that allows for X9ECParameters to be lazily constructed.
- */
+/// <summary>A holding class that allows for X9ECParameters to be lazily constructed.</summary>
 public abstract partial class X9ECParametersHolder {
 	private ECCurve curve;
 

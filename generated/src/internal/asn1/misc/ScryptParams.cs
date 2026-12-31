@@ -12,19 +12,18 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * RFC 7914 scrypt parameters.
- *
- * <pre>
- * scrypt-params ::= SEQUENCE {
- *      salt OCTET STRING,
- *      costParameter INTEGER (1..MAX),
- *      blockSize INTEGER (1..MAX),
- *      parallelizationParameter INTEGER (1..MAX),
- *      keyLength INTEGER (1..MAX) OPTIONAL
- * }
- * </pre>
- */
+/// <summary>RFC 7914 scrypt parameters.</summary>
+/// <remarks>
+/// <code>
+/// scrypt-params ::= SEQUENCE {
+///      salt OCTET STRING,
+///      costParameter INTEGER (1..MAX),
+///      blockSize INTEGER (1..MAX),
+///      parallelizationParameter INTEGER (1..MAX),
+///      keyLength INTEGER (1..MAX) OPTIONAL
+/// }
+/// </code>
+/// </remarks>
 public partial class ScryptParams : Asn1Encodable {
 	private readonly byte[] salt;
 
@@ -42,15 +41,12 @@ public partial class ScryptParams : Asn1Encodable {
 	public ScryptParams(byte[] salt, int costParameter, int blockSize, int parallelizationParameter, int keyLength) : this(salt, BigInteger.ValueOf(costParameter), BigInteger.ValueOf(blockSize), BigInteger.ValueOf(parallelizationParameter), BigInteger.ValueOf(keyLength)) {
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param salt salt value
-	 * @param costParameter specifies the CPU/Memory cost parameter N
-	 * @param blockSize block size parameter r
-	 * @param parallelizationParameter parallelization parameter
-	 * @param keyLength length of key to be derived (in octects)
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="salt">salt value</param>
+	/// <param name="costParameter">specifies the CPU/Memory cost parameter N</param>
+	/// <param name="blockSize">block size parameter r</param>
+	/// <param name="parallelizationParameter">parallelization parameter</param>
+	/// <param name="keyLength">length of key to be derived (in octects)</param>
 	public ScryptParams(byte[] salt, BigInteger costParameter, BigInteger blockSize, BigInteger parallelizationParameter, BigInteger keyLength) {
 		this.salt = Arrays.Clone(salt);
 		this.costParameter = costParameter;
@@ -89,23 +85,26 @@ public partial class ScryptParams : Asn1Encodable {
 		return Arrays.Clone(salt);
 	}
 
-	public virtual BigInteger GetCostParameter() {
-		return costParameter;
+	public virtual BigInteger CostParameter {
+		get {
+			return costParameter;
+		}
 	}
 
-	public virtual BigInteger GetBlockSize() {
-		return blockSize;
+	public virtual BigInteger BlockSize {
+		get {
+			return blockSize;
+		}
 	}
 
-	public virtual BigInteger GetParallelizationParameter() {
-		return parallelizationParameter;
+	public virtual BigInteger ParallelizationParameter {
+		get {
+			return parallelizationParameter;
+		}
 	}
 
-	/*
-	 * Return the length in octets for the derived key.
-	 *
-	 * @return length for key to be derived (in octets)
-	 */
+	/// <summary>Return the length in octets for the derived key.</summary>
+	/// <returns>length for key to be derived (in octets)</returns>
 	public virtual BigInteger GetKeyLength() {
 		return keyLength;
 	}

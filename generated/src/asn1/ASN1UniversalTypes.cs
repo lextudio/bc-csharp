@@ -8,73 +8,73 @@ internal sealed partial class Asn1UniversalTypes {
 
 	internal static Asn1UniversalType Get(int tagNumber) {
 		switch (tagNumber) {
-		case IBerTags.BOOLEAN:
+		case IBerTags.Boolean:
 			return DerBoolean.TYPE;
-		case IBerTags.INTEGER:
+		case IBerTags.Integer:
 			return DerInteger.TYPE;
-		case IBerTags.BIT_STRING:
+		case IBerTags.BitString:
 			return DerBitString.TYPE;
-		case IBerTags.OCTET_STRING:
+		case IBerTags.OctetString:
 			return Asn1OctetString.TYPE;
 		case IBerTags.NULL:
 			return Asn1Null.TYPE;
-		case IBerTags.OBJECT_IDENTIFIER:
+		case IBerTags.ObjectIdentifier:
 			return DerObjectIdentifier.TYPE;
-		case IBerTags.OBJECT_DESCRIPTOR:
+		case IBerTags.ObjectDescriptor:
 			// [UNIVERSAL 7] IMPLICIT GraphicString
 			return Asn1ObjectDescriptor.TYPE;
-		case IBerTags.EXTERNAL:
+		case IBerTags.External:
 			return Asn1External.TYPE;
-		case IBerTags.ENUMERATED:
+		case IBerTags.Enumerated:
 			return DerEnumerated.TYPE;
-		case IBerTags.UTF8_STRING:
+		case IBerTags.Utf8String:
 			// [UNIVERSAL 12] IMPLICIT OCTET STRING (encode as if)
 			return Asn1utf8String.TYPE;
-		case IBerTags.RELATIVE_OID:
+		case IBerTags.RelativeOid:
 			return Asn1RelativeOid.TYPE;
-		case IBerTags.SEQUENCE:
+		case IBerTags.Sequence:
 			return Asn1Sequence.TYPE;
-		case IBerTags.SET:
+		case IBerTags.Set:
 			return Asn1Set.TYPE;
-		case IBerTags.NUMERIC_STRING:
+		case IBerTags.NumericString:
 			// [UNIVERSAL 18] IMPLICIT OCTET STRING (encode as if)
 			return Asn1NumericString.TYPE;
-		case IBerTags.PRINTABLE_STRING:
+		case IBerTags.PrintableString:
 			// [UNIVERSAL 19] IMPLICIT OCTET STRING (encode as if)
 			return Asn1PrintableString.TYPE;
-		case IBerTags.T61_STRING:
+		case IBerTags.T61String:
 			// [UNIVERSAL 20] IMPLICIT OCTET STRING (encode as if)
 			return Asn1t61String.TYPE;
-		case IBerTags.VIDEOTEX_STRING:
+		case IBerTags.VideotexString:
 			// [UNIVERSAL 21] IMPLICIT OCTET STRING (encode as if)
 			return Asn1VideotexString.TYPE;
-		case IBerTags.IA5_STRING:
+		case IBerTags.Ia5String:
 			// [UNIVERSAL 22] IMPLICIT OCTET STRING (encode as if)
 			return Asn1ia5String.TYPE;
-		case IBerTags.UTC_TIME:
+		case IBerTags.UtcTime:
 			// [UNIVERSAL 23] IMPLICIT VisibleString (restricted values)
 			return Asn1UtcTime.TYPE;
-		case IBerTags.GENERALIZED_TIME:
+		case IBerTags.GeneralizedTime:
 			// [UNIVERSAL 24] IMPLICIT VisibleString (restricted values)
 			return Asn1GeneralizedTime.TYPE;
-		case IBerTags.GRAPHIC_STRING:
+		case IBerTags.GraphicString:
 			// [UNIVERSAL 25] IMPLICIT OCTET STRING (encode as if)
 			return Asn1GraphicString.TYPE;
-		case IBerTags.VISIBLE_STRING:
+		case IBerTags.VisibleString:
 			// [UNIVERSAL 26] IMPLICIT OCTET STRING (encode as if)
 			return Asn1VisibleString.TYPE;
-		case IBerTags.GENERAL_STRING:
+		case IBerTags.GeneralString:
 			// [UNIVERSAL 27] IMPLICIT OCTET STRING (encode as if)
 			return Asn1GeneralString.TYPE;
-		case IBerTags.UNIVERSAL_STRING:
+		case IBerTags.UniversalString:
 			// [UNIVERSAL 28] IMPLICIT OCTET STRING (encode as if)
 			return Asn1UniversalString.TYPE;
-		case IBerTags.BMP_STRING:
+		case IBerTags.BmpString:
 			// [UNIVERSAL 30] IMPLICIT OCTET STRING (encode as if)
 			return Asn1bmpString.TYPE;
-		case IBerTags.REAL:
-		case IBerTags.EMBEDDED_PDV:
-		case IBerTags.UNRESTRICTED_STRING:
+		case IBerTags.Real:
+		case IBerTags.EmbeddedPdv:
+		case IBerTags.UnrestrictedString:
 		default:
 			return null;
 		}

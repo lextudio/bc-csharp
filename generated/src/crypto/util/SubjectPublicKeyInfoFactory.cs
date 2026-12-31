@@ -4,7 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
-using BCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.BCObjectIdentifiers;
+using IBCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.IBCObjectIdentifiers;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CmcePublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.CmcePublicKeyParameters;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
@@ -23,7 +23,7 @@ using FrodoKemPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.FrodoKemP
 using IEdECObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Edec.IEdECObjectIdentifiers;
 using MLDsaPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaPublicKeyParameters;
 using MLKemPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPublicKeyParameters;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using RsaPublicKey = Org.BouncyCastle.Asn1.Pkcs.RsaPublicKey;
 using SlhDsaPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaPublicKeyParameters;
@@ -33,23 +33,18 @@ using X448PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PublicKey
 using X962Parameters = Org.BouncyCastle.Asn1.X9.X962Parameters;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 using X9ECPoint = Org.BouncyCastle.Asn1.X9.X9ECPoint;
-using X9ObjectIdentifiers = Org.BouncyCastle.Asn1.X9.X9ObjectIdentifiers;
+using IX9ObjectIdentifiers = Org.BouncyCastle.Asn1.X9.IX9ObjectIdentifiers;
 using XWingPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Xwing.XWingPublicKeyParameters;
 
-/*
- * Factory to create ASN.1 subject public key info objects from lightweight public keys.
- */
+/// <summary>Factory to create ASN.1 subject public key info objects from lightweight public keys.</summary>
 public partial class SubjectPublicKeyInfoFactory {
 	private SubjectPublicKeyInfoFactory() {
 	}
 
-	/*
-	 * Create a SubjectPublicKeyInfo public key.
-	 *
-	 * @param publicKey the key to be encoded into the info object.
-	 * @return a SubjectPublicKeyInfo representing the key.
-	 * @throws java.io.IOException on an error encoding the key
-	 */
+	/// <summary>Create a SubjectPublicKeyInfo public key.</summary>
+	/// <param name="publicKey">the key to be encoded into the info object.</param>
+	/// <returns>a SubjectPublicKeyInfo representing the key.</returns>
+	/// <remarks>Throws <c>java.io.IOException</c> on an error encoding the key</remarks>
 	public static SubjectPublicKeyInfo CreateSubjectPublicKeyInfo(AsymmetricKeyParameter publicKey) {
 		// the two helpers below answer null for anything they do not handle, so they are asked
 		// rather than tested for - encoding a key is the work this method exists to do, and doing
@@ -57,7 +52,7 @@ public partial class SubjectPublicKeyInfoFactory {
 		SubjectPublicKeyInfo keyInfo;
 		if (publicKey is RsaKeyParameters) {
 			RsaKeyParameters pub = (RsaKeyParameters)publicKey;
-			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(PkcsObjectIdentifiers.RsaEncryption, DerNull.Instance), new RsaPublicKey(pub.Modulus, pub.Exponent));
+			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IPkcsObjectIdentifiers.RsaEncryption, DerNull.Instance), new RsaPublicKey(pub.Modulus, pub.Exponent));
 		}
 		else if (publicKey is MLDsaPublicKeyParameters) {
 			MLDsaPublicKeyParameters @params = (MLDsaPublicKeyParameters)publicKey;
@@ -81,7 +76,7 @@ public partial class SubjectPublicKeyInfoFactory {
 		}
 		else if (publicKey is XWingPublicKeyParameters) {
 			XWingPublicKeyParameters @params = (XWingPublicKeyParameters)publicKey;
-			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(BCObjectIdentifiers.xwing), @params.GetEncoded());
+			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IBCObjectIdentifiers.xwing), @params.GetEncoded());
 		}
 		else if (publicKey is SlhDsaPublicKeyParameters) {
 			SlhDsaPublicKeyParameters @params = (SlhDsaPublicKeyParameters)publicKey;
@@ -96,7 +91,7 @@ public partial class SubjectPublicKeyInfoFactory {
 			if (dsaParams != null) {
 				@params = new DsaParameter(dsaParams.P, dsaParams.Q, dsaParams.G);
 			}
-			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(X9ObjectIdentifiers.IdDsa, @params), new DerInteger(pub.Y));
+			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IX9ObjectIdentifiers.IdDsa, @params), new DerInteger(pub.Y));
 		}
 		else if (publicKey is ECPublicKeyParameters) {
 			ECPublicKeyParameters pub = (ECPublicKeyParameters)publicKey;
@@ -131,7 +126,7 @@ public partial class SubjectPublicKeyInfoFactory {
 			}
 			// TODO Support point compression
 			byte[] pubKeyOctets = pub.Q.GetEncoded(false);
-			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(X9ObjectIdentifiers.IdECPublicKey, @params), pubKeyOctets);
+			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IX9ObjectIdentifiers.IdECPublicKey, @params), pubKeyOctets);
 		}
 		else if (publicKey is X448PublicKeyParameters) {
 			X448PublicKeyParameters key = (X448PublicKeyParameters)publicKey;

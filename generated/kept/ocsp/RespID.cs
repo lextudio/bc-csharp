@@ -38,7 +38,7 @@ namespace Org.BouncyCastle.Ocsp
             try
             {
                 SubjectPublicKeyInfo info = SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(publicKey);
-                byte[] key = info.PublicKey.GetBytes();
+                byte[] key = info.PublicKey.Bytes;
                 byte[] keyHash = DigestUtilities.CalculateDigest("SHA1", key);
 
                 m_id = new ResponderID(new DerOctetString(keyHash));

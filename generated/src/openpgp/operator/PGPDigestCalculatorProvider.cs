@@ -1,21 +1,21 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
 using Org.BouncyCastle.Sharpen;
+using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
 
-/*
- * A factory for digest algorithms.
- * The purpose of this class is to act as an abstract factory, whose subclasses can decide, which concrete
- * implementation to use for calculating PGP digests.
- */
+/// <summary>
+/// A factory for digest algorithms.
+/// The purpose of this class is to act as an abstract factory, whose subclasses can decide, which concrete
+/// implementation to use for calculating PGP digests.
+/// </summary>
 public partial interface IPgpDigestCalculatorProvider {
-	/*
-	 * Construct a new instance of a cryptographic digest.
-	 *
-	 * @param algorithm the identifier of the {@link HashAlgorithmTags digest algorithm} to
-	 *            instantiate.
-	 * @return a digest calculator for the specified algorithm.
-	 * @throws PGPException if an error occurs constructing the specified digest.
-	 */
+	/// <summary>Construct a new instance of a cryptographic digest.</summary>
+	/// <param name="algorithm">
+	/// the identifier of the <see cref="IHashAlgorithmTags">digest algorithm</see> to
+	///            instantiate.
+	/// </param>
+	/// <returns>a digest calculator for the specified algorithm.</returns>
+	/// <exception cref="PgpException">if an error occurs constructing the specified digest.</exception>
 	IPgpDigestCalculator Get(int algorithm);
 }
 

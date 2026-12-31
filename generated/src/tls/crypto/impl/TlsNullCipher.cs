@@ -6,18 +6,16 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ContentType = Org.BouncyCastle.Tls.ContentType;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 using SecurityParameters = Org.BouncyCastle.Tls.SecurityParameters;
-using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
+using ITlsCipher = Org.BouncyCastle.Tls.Crypto.ITlsCipher;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
 using TlsDecodeResult = Org.BouncyCastle.Tls.Crypto.TlsDecodeResult;
 using TlsEncodeResult = Org.BouncyCastle.Tls.Crypto.TlsEncodeResult;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
-using TlsHmac = Org.BouncyCastle.Tls.Crypto.TlsHmac;
+using ITlsHmac = Org.BouncyCastle.Tls.Crypto.ITlsHmac;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-/*
- * The NULL cipher.
- */
-public sealed partial class TlsNullCipher : TlsCipher {
+/// <summary>The NULL cipher.</summary>
+public sealed partial class TlsNullCipher : ITlsCipher {
 	private readonly TlsSuiteHmac m_readMac;
 
 	private readonly TlsSuiteHmac m_writeMac;
@@ -30,8 +28,8 @@ public sealed partial class TlsNullCipher : TlsCipher {
 
 	private readonly bool m_encryptUseInnerPlaintext;
 
-	public TlsNullCipher(TlsCryptoParameters cryptoParams, TlsHmac clientMac, TlsHmac serverMac) {
-		SecurityParameters securityParameters = cryptoParams.GetSecurityParametersHandshake();
+	public TlsNullCipher(TlsCryptoParameters cryptoParams, ITlsHmac clientMac, ITlsHmac serverMac) {
+		SecurityParameters securityParameters = cryptoParams.SecurityParametersHandshake;
 		ProtocolVersion negotiatedVersion = securityParameters.NegotiatedVersion;
 		if (TlsImplUtilities.IsTlsV13(negotiatedVersion)) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);

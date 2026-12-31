@@ -7,18 +7,18 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * The TypeOfBiometricData object.
- * <pre>
- * TypeOfBiometricData ::= CHOICE {
- *   predefinedBiometricType   PredefinedBiometricType,
- *   biometricDataOid          OBJECT IDENTIFIER }
- *
- * PredefinedBiometricType ::= INTEGER {
- *   picture(0),handwritten-signature(1)}
- *   (picture|handwritten-signature)
- * </pre>
- */
+/// <summary>The TypeOfBiometricData object.</summary>
+/// <remarks>
+/// <code>
+/// TypeOfBiometricData ::= CHOICE {
+///   predefinedBiometricType   PredefinedBiometricType,
+///   biometricDataOid          OBJECT IDENTIFIER }
+///
+/// PredefinedBiometricType ::= INTEGER {
+///   picture(0),handwritten-signature(1)}
+///   (picture|handwritten-signature)
+/// </code>
+/// </remarks>
 public partial class TypeOfBiometricData : Asn1Encodable, IAsn1Choice {
 	public const int Picture = 0;
 

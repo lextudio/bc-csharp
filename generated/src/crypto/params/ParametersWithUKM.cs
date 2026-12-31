@@ -3,13 +3,12 @@ namespace Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Sharpen;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * Wrapper class for parameters which include User Keying Material (UKM).
- * <p>
- * Combined with a {@link ParametersWithRandom}, this goes on the outside:
- * {@code ParametersWithUKM(ParametersWithRandom(key))}. The UKM is consumed by the wrap engine or key
- * agreement, and anything inside it is passed on.
- */
+/// <summary>Wrapper class for parameters which include User Keying Material (UKM).</summary>
+/// <remarks>
+/// Combined with a <see cref="ParametersWithRandom"/>, this goes on the outside:
+/// <c>ParametersWithUKM(ParametersWithRandom(key))</c>. The UKM is consumed by the wrap engine or key
+/// agreement, and anything inside it is passed on.
+/// </remarks>
 public partial class ParametersWithUkm : ICipherParameters {
 	private byte[] ukm;
 
@@ -24,8 +23,10 @@ public partial class ParametersWithUkm : ICipherParameters {
 		JavaSystem.Arraycopy(ukm, ukmOff, this.ukm, 0, ukmLen);
 	}
 
-	public virtual byte[] GetUkm() {
-		return ukm;
+	public virtual byte[] Ukm {
+		get {
+			return ukm;
+		}
 	}
 
 	public virtual ICipherParameters Parameters {

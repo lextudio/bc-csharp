@@ -10,25 +10,24 @@ using PgpSignatureException = Org.BouncyCastle.Bcpg.OpenPgp.PgpSignatureExceptio
 using PgpSignatureList = Org.BouncyCastle.Bcpg.OpenPgp.PgpSignatureList;
 using PgpUtil = Org.BouncyCastle.Bcpg.OpenPgp.PgpUtil;
 
-/*
- * High-Level Processor for Messages Signed Using Detached OpenPGP Signatures.
- * <p>
- * To use this class, first instantiate the processor, optionally passing in a concrete
- * {@link OpenPGPImplementation} and {@link OpenPGPPolicy}.
- * Then, pass in any detached signatures you want to verify using {@link #addSignatures(InputStream)}.
- * Next, provide the expected issuers {@link OpenPGPCertificate OpenPGPCertificates} for signature
- * verification using {@link #addVerificationCertificate(OpenPGPCertificate)}.
- * Signatures for which no certificate was provided, and certificates for which no signature was added,
- * are ignored.
- * Optionally, you can specify a validity date range for the signatures using
- * {@link #verifyNotBefore(Date)} and {@link #verifyNotAfter(Date)}.
- * Signatures outside this range will be ignored as invalid.
- * Lastly, provide an {@link InputStream} containing the original plaintext data, over which you want to
- * verify the detached signatures using {@link #process(InputStream)}.
- * As a result you will receive a list containing all processed
- * {@link OpenPGPSignature.OpenPGPDocumentSignature OpenPGPDocumentSignatures}.
- * For these, you can check validity by calling {@link OpenPGPSignature.OpenPGPDocumentSignature#isValid()}.
- */
+/// <summary>High-Level Processor for Messages Signed Using Detached OpenPGP Signatures.</summary>
+/// <remarks>
+/// To use this class, first instantiate the processor, optionally passing in a concrete
+/// <see cref="OpenPgpImplementation"/> and <see cref="IOpenPgpPolicy"/>.
+/// Then, pass in any detached signatures you want to verify using <see cref="OpenPgpDetachedSignatureProcessor.AddSignatures"/>.
+/// Next, provide the expected issuers <see cref="OpenPgpCertificate">OpenPGPCertificates</see> for signature
+/// verification using <see cref="OpenPgpDetachedSignatureProcessor.AddVerificationCertificate"/>.
+/// Signatures for which no certificate was provided, and certificates for which no signature was added,
+/// are ignored.
+/// Optionally, you can specify a validity date range for the signatures using
+/// <see cref="OpenPgpDetachedSignatureProcessor.VerifyNotBefore"/> and <see cref="OpenPgpDetachedSignatureProcessor.VerifyNotAfter"/>.
+/// Signatures outside this range will be ignored as invalid.
+/// Lastly, provide an <c>InputStream</c> containing the original plaintext data, over which you want to
+/// verify the detached signatures using <see cref="OpenPgpDetachedSignatureProcessor.Process"/>.
+/// As a result you will receive a list containing all processed
+/// <see cref="OpenPgpSignature.OpenPgpDocumentSignature">OpenPGPDocumentSignatures</see>.
+/// For these, you can check validity by calling <see cref="OpenPgpSignature.OpenPgpDocumentSignature.IsValid"/>.
+/// </remarks>
 public partial class OpenPgpDetachedSignatureProcessor {
 	private readonly OpenPgpImplementation implementation;
 
@@ -46,39 +45,36 @@ public partial class OpenPgpDetachedSignatureProcessor {
 	// beginning of time
 	private OpenPgpMessageProcessor.IPgpExceptionCallback exceptionCallback = null;
 
-	/*
-	 * Instantiate a signature processor using the default {@link OpenPGPImplementation} and its {@link OpenPGPPolicy}.
-	 */
-	public OpenPgpDetachedSignatureProcessor() : this(OpenPgpImplementation.GetInstance()) {
+	/// <summary>
+	/// Instantiate a signature processor using the default <see cref="OpenPgpImplementation"/> and its <see cref="IOpenPgpPolicy"/>.
+	/// </summary>
+	public OpenPgpDetachedSignatureProcessor() : this(OpenPgpImplementation.Instance) {
 	}
 
-	/*
-	 * Instantiate a signature processor using a custom {@link OpenPGPImplementation} and its {@link OpenPGPPolicy}.
-	 *
-	 * @param implementation custom OpenPGP implementation
-	 */
+	/// <summary>
+	/// Instantiate a signature processor using a custom <see cref="OpenPgpImplementation"/> and its <see cref="IOpenPgpPolicy"/>.
+	/// </summary>
+	/// <param name="implementation">custom OpenPGP implementation</param>
 	public OpenPgpDetachedSignatureProcessor(OpenPgpImplementation implementation) : this(implementation, implementation.Policy()) {
 	}
 
-	/*
-	 * Instantiate a signature processor using a custom {@link OpenPGPImplementation} and custom {@link OpenPGPPolicy}.
-	 *
-	 * @param implementation custom OpenPGP implementation
-	 * @param policy         custom OpenPGP policy
-	 */
+	/// <summary>
+	/// Instantiate a signature processor using a custom <see cref="OpenPgpImplementation"/> and custom <see cref="IOpenPgpPolicy"/>.
+	/// </summary>
+	/// <param name="implementation">custom OpenPGP implementation</param>
+	/// <param name="policy">custom OpenPGP policy</param>
 	public OpenPgpDetachedSignatureProcessor(OpenPgpImplementation implementation, IOpenPgpPolicy policy) {
 		this.implementation = implementation;
 		this.policy = policy;
 	}
 
-	/*
-	 * Read one or more {@link PGPSignature detached signatures} from the provided {@link InputStream} and
-	 * add them to the processor.
-	 *
-	 * @param inputStream input stream of armored or unarmored detached OpenPGP signatures
-	 * @return this
-	 * @throws IOException if something goes wrong reading from the stream
-	 */
+	/// <summary>
+	/// Read one or more <see cref="PgpSignature">detached signatures</see> from the provided <c>InputStream</c> and
+	/// add them to the processor.
+	/// </summary>
+	/// <param name="inputStream">input stream of armored or unarmored detached OpenPGP signatures</param>
+	/// <returns>this</returns>
+	/// <remarks>Throws <c>IOException</c> if something goes wrong reading from the stream</remarks>
 	public virtual OpenPgpDetachedSignatureProcessor AddSignatures(InputStream inputStream) {
 		InputStream decoderStream = PgpUtil.GetDecoderStream(inputStream);
 		BcpgInputStream pIn = BcpgInputStream.Wrap(decoderStream);
@@ -95,13 +91,12 @@ public partial class OpenPgpDetachedSignatureProcessor {
 		return this;
 	}
 
-	/*
-	 * Add one or more {@link PGPSignature detached signatures} from the given {@link PGPSignatureList} to the
-	 * processor.
-	 *
-	 * @param signatures detached signature list
-	 * @return this
-	 */
+	/// <summary>
+	/// Add one or more <see cref="PgpSignature">detached signatures</see> from the given <see cref="PgpSignatureList"/> to the
+	/// processor.
+	/// </summary>
+	/// <param name="signatures">detached signature list</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpDetachedSignatureProcessor AddSignatures(PgpSignatureList signatures) {
 		for (Iterator<PgpSignature> it = signatures.Iterator(); it.HasNext(); ) {
 			AddSignature(it.Next());
@@ -109,69 +104,62 @@ public partial class OpenPgpDetachedSignatureProcessor {
 		return this;
 	}
 
-	/*
-	 * Add a single {@link PGPSignature detached signature} to the processor.
-	 *
-	 * @param signature detached signature
-	 * @return this
-	 */
+	/// <summary>Add a single <see cref="PgpSignature">detached signature</see> to the processor.</summary>
+	/// <param name="signature">detached signature</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpDetachedSignatureProcessor AddSignature(PgpSignature signature) {
 		pgpSignatures.Add(signature);
 		return this;
 	}
 
-	/*
-	 * Add an issuers {@link OpenPGPCertificate} for signature verification.
-	 *
-	 * @param certificate OpenPGP certificate
-	 * @return this
-	 */
+	/// <summary>Add an issuers <see cref="OpenPgpCertificate"/> for signature verification.</summary>
+	/// <param name="certificate">OpenPGP certificate</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpDetachedSignatureProcessor AddVerificationCertificate(OpenPgpCertificate certificate) {
 		this.certificatePool.AddItem(certificate);
 		return this;
 	}
 
-	/*
-	 * Reject detached signatures made before <pre>date</pre>.
-	 * By default, this value is set to the beginning of time.
-	 *
-	 * @param date date
-	 * @return this
-	 */
+	/// <summary>Reject detached signatures made before</summary>
+	/// <param name="date">date</param>
+	/// <returns>this</returns>
+	/// <remarks>
+	/// <code>date</code>.
+	/// By default, this value is set to the beginning of time.
+	/// </remarks>
 	public virtual OpenPgpDetachedSignatureProcessor VerifyNotBefore(Date date) {
 		this.verifyNotBefore = date;
 		return this;
 	}
 
-	/*
-	 * Reject detached signatures made after the given <pre>date</pre>.
-	 * By default, this value is set to the current time at instantiation time, in order to prevent
-	 * verification of signatures from the future.
-	 *
-	 * @param date date
-	 * @return this
-	 */
+	/// <summary>Reject detached signatures made after the given</summary>
+	/// <param name="date">date</param>
+	/// <returns>this</returns>
+	/// <remarks>
+	/// <code>date</code>.
+	/// By default, this value is set to the current time at instantiation time, in order to prevent
+	/// verification of signatures from the future.
+	/// </remarks>
 	public virtual OpenPgpDetachedSignatureProcessor VerifyNotAfter(Date date) {
 		this.verifyNotAfter = date;
 		return this;
 	}
 
-	/*
-	 * Process the plaintext data from the given {@link InputStream} and return a list of processed
-	 * detached signatures.
-	 * Note: This list will NOT contain any malformed signatures, or signatures for which no verification key was found.
-	 * Correctness of these signatures can be checked via {@link OpenPGPSignature.OpenPGPDocumentSignature#isValid()}.
-	 *
-	 * @param inputStream data over which the detached signatures are calculated
-	 * @return list of processed detached signatures
-	 * @throws IOException if the data cannot be processed
-	 */
+	/// <summary>
+	/// Process the plaintext data from the given <c>InputStream</c> and return a list of processed
+	/// detached signatures.
+	/// Note: This list will NOT contain any malformed signatures, or signatures for which no verification key was found.
+	/// Correctness of these signatures can be checked via <see cref="OpenPgpSignature.OpenPgpDocumentSignature.IsValid"/>.
+	/// </summary>
+	/// <param name="inputStream">data over which the detached signatures are calculated</param>
+	/// <returns>list of processed detached signatures</returns>
+	/// <remarks>Throws <c>IOException</c> if the data cannot be processed</remarks>
 	public virtual List<OpenPgpSignature.OpenPgpDocumentSignature> Process(InputStream inputStream) {
 		List<OpenPgpSignature.OpenPgpDocumentSignature> documentSignatures = new ArrayList<OpenPgpSignature.OpenPgpDocumentSignature>();
 		for (Iterator<object> it = pgpSignatures.Iterator(); it.HasNext(); ) {
 			PgpSignature signature = (PgpSignature)it.Next();
 			// Match up signatures with certificates
-			KeyIdentifier identifier = OpenPgpSignature.GetMostExpressiveIdentifier(signature.GetKeyIdentifiers());
+			KeyIdentifier identifier = OpenPgpSignature.GetMostExpressiveIdentifier(signature.KeyIdentifiers);
 			if (identifier == null) {
 				// Missing issuer -> ignore sig
 				continue;
@@ -188,7 +176,7 @@ public partial class OpenPgpDetachedSignatureProcessor {
 			}
 			// Initialize signatures with verification key
 			try {
-				signature.Init(implementation.PgpContentVerifierBuilderProvider(), signingKey.GetPGPPublicKey());
+				signature.Init(implementation.PgpContentVerifierBuilderProvider(), signingKey.PGPPublicKey);
 			}
 			catch (PgpException e) {
 				if (exceptionCallback != null) {
@@ -219,7 +207,7 @@ public partial class OpenPgpDetachedSignatureProcessor {
 		int r;
 		while ((r = inputStream.ReadInto(buf)) != -1) {
 			for (Iterator<object> it = documentSignatures.Iterator(); it.HasNext(); ) {
-				((OpenPgpSignature.OpenPgpDocumentSignature)it.Next()).GetSignature().Update(buf, 0, r);
+				((OpenPgpSignature.OpenPgpDocumentSignature)it.Next()).Signature.Update(buf, 0, r);
 			}
 		}
 		// Verify signatures
@@ -237,13 +225,12 @@ public partial class OpenPgpDetachedSignatureProcessor {
 		return documentSignatures;
 	}
 
-	/*
-	 * Add a callback to which any OpenPGP-related exceptions are forwarded.
-	 * Useful for debugging purposes.
-	 *
-	 * @param callback callback
-	 * @return this
-	 */
+	/// <summary>
+	/// Add a callback to which any OpenPGP-related exceptions are forwarded.
+	/// Useful for debugging purposes.
+	/// </summary>
+	/// <param name="callback">callback</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpDetachedSignatureProcessor SetExceptionCallback(OpenPgpMessageProcessor.IPgpExceptionCallback callback) {
 		this.exceptionCallback = callback;
 		return this;

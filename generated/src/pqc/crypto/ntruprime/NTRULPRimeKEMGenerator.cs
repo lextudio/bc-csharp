@@ -21,10 +21,10 @@ public partial class NtruLPRimeKemGenerator : IEncapsulatedSecretGenerator {
 		NtruLPRimeParameters @params = publicKey.Parameters;
 		int p = @params.P;
 		int q = @params.Q;
-		int w = @params.GetW();
-		int roundedPolynomialBytes = @params.GetRoundedPolynomialBytes();
-		int tau0 = @params.GetTau0();
-		int tau1 = @params.GetTau1();
+		int w = @params.W;
+		int roundedPolynomialBytes = @params.RoundedPolynomialBytes;
+		int tau0 = @params.Tau0;
+		int tau1 = @params.Tau1;
 		/*
 		 * cache = SHA-512(4|pk)
 		 */

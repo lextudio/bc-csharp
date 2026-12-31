@@ -13,8 +13,10 @@ public partial class ParametersWithID : ICipherParameters {
 		this.id = id;
 	}
 
-	public virtual byte[] GetID() {
-		return id;
+	public virtual byte[] ID {
+		get {
+			return id;
+		}
 	}
 
 	public virtual ICipherParameters Parameters {

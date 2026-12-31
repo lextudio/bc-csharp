@@ -4,38 +4,24 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Interface define calculators of K values for DSA/ECDSA.
- */
+/// <summary>Interface define calculators of K values for DSA/ECDSA.</summary>
 public partial interface IDsaKCalculator {
-	/*
-	 * Return true if this calculator is deterministic, false otherwise.
-	 *
-	 * @return true if deterministic, otherwise false.
-	 */
+	/// <summary>Return true if this calculator is deterministic, false otherwise.</summary>
+	/// <returns>true if deterministic, otherwise false.</returns>
 	bool IsDeterministic { get; }
 
-	/*
-	 * Non-deterministic initialiser.
-	 *
-	 * @param n the order of the DSA group.
-	 * @param random a source of randomness.
-	 */
+	/// <summary>Non-deterministic initialiser.</summary>
+	/// <param name="n">the order of the DSA group.</param>
+	/// <param name="random">a source of randomness.</param>
 	void Init(BigInteger n, SecureRandom random);
 
-	/*
-	 * Deterministic initialiser.
-	 *
-	 * @param n the order of the DSA group.
-	 * @param d the DSA private value.
-	 * @param message the message being signed.
-	 */
+	/// <summary>Deterministic initialiser.</summary>
+	/// <param name="n">the order of the DSA group.</param>
+	/// <param name="d">the DSA private value.</param>
+	/// <param name="message">the message being signed.</param>
 	void Init(BigInteger n, BigInteger d, byte[] message);
 
-	/*
-	 * Return the next valid value of K.
-	 *
-	 * @return a K value.
-	 */
+	/// <summary>Return the next valid value of K.</summary>
+	/// <returns>a K value.</returns>
 	BigInteger NextK();
 }

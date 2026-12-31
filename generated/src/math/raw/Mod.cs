@@ -3,13 +3,14 @@ namespace Org.BouncyCastle.Math.Raw;
 using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
-/*
- * Modular inversion as implemented in this class is based on the paper "Fast constant-time gcd
- * computation and modular inversion" by Daniel J. Bernstein and Bo-Yin Yang.
- * <p/>
- * In some cases (when it is faster) we use the "half delta" variant of safegcd based on
- * <a href="https://github.com/sipa/safegcd-bounds">hddivsteps</a>.
- */
+/// <summary>
+/// Modular inversion as implemented in this class is based on the paper "Fast constant-time gcd
+/// computation and modular inversion" by Daniel J. Bernstein and Bo-Yin Yang.
+/// </summary>
+/// <remarks>
+/// In some cases (when it is faster) we use the "half delta" variant of safegcd based on
+/// <see href="https://github.com/sipa/safegcd-bounds">hddivsteps</see>.
+/// </remarks>
 public abstract partial class Mod {
 	private const int M30 = 0x3FFFFFFF;
 
@@ -50,7 +51,7 @@ public abstract partial class Mod {
 		//        assert len32 > 0;
 		//        assert (m[0] & 1) != 0;
 		//        assert m[len32 - 1] != 0;
-		int bits = (len32 * Integers.SIZE) - Integers.NumberOfLeadingZeros(m[len32 - 1]);
+		int bits = (len32 * Integers.Size) - Integers.NumberOfLeadingZeros(m[len32 - 1]);
 		int len30 = (bits + 29) / 30;
 		int[] t = new int[4];
 		int[] D = new int[len30];
@@ -89,7 +90,7 @@ public abstract partial class Mod {
 		//        assert len32 > 0;
 		//        assert (m[0] & 1) != 0;
 		//        assert m[len32 - 1] != 0;
-		int bits = (len32 * Integers.SIZE) - Integers.NumberOfLeadingZeros(m[len32 - 1]);
+		int bits = (len32 * Integers.Size) - Integers.NumberOfLeadingZeros(m[len32 - 1]);
 		int len30 = (bits + 29) / 30;
 		int clz = bits - Nat.GetBitLength(len32, x);
 		//        assert clz >= 0;
@@ -153,7 +154,7 @@ public abstract partial class Mod {
 		//        assert len32 > 0;
 		//        assert (m[0] & 1) != 0;
 		//        assert m[len32 - 1] != 0;
-		int bits = (len32 * Integers.SIZE) - Integers.NumberOfLeadingZeros(m[len32 - 1]);
+		int bits = (len32 * Integers.Size) - Integers.NumberOfLeadingZeros(m[len32 - 1]);
 		int len30 = (bits + 29) / 30;
 		int[] t = new int[4];
 		int[] F = new int[len30];
@@ -179,7 +180,7 @@ public abstract partial class Mod {
 		//        assert len32 > 0;
 		//        assert (m[0] & 1) != 0;
 		//        assert m[len32 - 1] != 0;
-		int bits = (len32 * Integers.SIZE) - Integers.NumberOfLeadingZeros(m[len32 - 1]);
+		int bits = (len32 * Integers.Size) - Integers.NumberOfLeadingZeros(m[len32 - 1]);
 		int len30 = (bits + 29) / 30;
 		int clz = bits - Nat.GetBitLength(len32, x);
 		//        assert clz >= 0;

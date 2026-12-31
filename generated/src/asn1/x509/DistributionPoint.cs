@@ -11,16 +11,16 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * The DistributionPoint object.
- * <pre>
- * DistributionPoint ::= SEQUENCE {
- *      distributionPoint [0] DistributionPointName OPTIONAL,
- *      reasons           [1] ReasonFlags OPTIONAL,
- *      cRLIssuer         [2] GeneralNames OPTIONAL
- * }
- * </pre>
- */
+/// <summary>The DistributionPoint object.</summary>
+/// <remarks>
+/// <code>
+/// DistributionPoint ::= SEQUENCE {
+///      distributionPoint [0] DistributionPointName OPTIONAL,
+///      reasons           [1] ReasonFlags OPTIONAL,
+///      cRLIssuer         [2] GeneralNames OPTIONAL
+/// }
+/// </code>
+/// </remarks>
 public partial class DistributionPoint : Asn1Encodable {
 	internal DistributionPointName distributionPoint;
 
@@ -45,7 +45,7 @@ public partial class DistributionPoint : Asn1Encodable {
 	public DistributionPoint(Asn1Sequence seq) {
 		int lastTagNo = -1;
 		for (int i = 0; i != seq.Count; i++) {
-			Asn1TaggedObject t = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject t = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 			if (t.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + t.TagNo + "] repeated or out of order");
 			}

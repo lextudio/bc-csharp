@@ -7,18 +7,19 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1ia5String = Org.BouncyCastle.Asn1.Asn1ia5String;
 using DerIA5String = Org.BouncyCastle.Asn1.DerIA5String;
 
-/*
- * This is designed to parse
- * the PublicKeyAndChallenge created by the KEYGEN tag included by
- * Mozilla based browsers.
- *  <pre>
- *  PublicKeyAndChallenge ::= SEQUENCE {
- *    spki SubjectPublicKeyInfo,
- *    challenge IA5STRING
- *  }
- *
- *  </pre>
- */
+/// <summary>
+/// This is designed to parse
+/// the PublicKeyAndChallenge created by the KEYGEN tag included by
+/// Mozilla based browsers.
+/// </summary>
+/// <remarks>
+/// <code>
+///  PublicKeyAndChallenge ::= SEQUENCE {
+///    spki SubjectPublicKeyInfo,
+///    challenge IA5STRING
+///  }
+/// </code>
+/// </remarks>
 public partial class PublicKeyAndChallenge : Asn1Encodable {
 	private Asn1Sequence pkacSeq;
 
@@ -55,16 +56,16 @@ public partial class PublicKeyAndChallenge : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @deprecated Use {@link #getChallengeIA5()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="PublicKeyAndChallenge.ChallengeIA5"/> instead.</remarks>
 	public virtual DerIA5String Challenge {
 		get {
-			return null == challenge || challenge is DerIA5String ? (DerIA5String)challenge : new DerIA5String(challenge.GetString(), false);
+			return null == challenge || challenge is DerIA5String ? (DerIA5String)challenge : new DerIA5String(challenge.String, false);
 		}
 	}
 
-	public virtual Asn1ia5String GetChallengeIA5() {
-		return challenge;
+	public virtual Asn1ia5String ChallengeIA5 {
+		get {
+			return challenge;
+		}
 	}
 }

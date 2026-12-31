@@ -8,9 +8,7 @@ using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * implements Cipher-Block-Chaining (CBC) mode on top of a simple cipher.
- */
+/// <summary>implements Cipher-Block-Chaining (CBC) mode on top of a simple cipher.</summary>
 public partial class CbcBlockCipher : DefaultMultiBlockCipher, ICbcModeCipher {
 	private byte[] IV;
 
@@ -24,21 +22,15 @@ public partial class CbcBlockCipher : DefaultMultiBlockCipher, ICbcModeCipher {
 
 	private bool encrypting;
 
-	/*
-	 * Return a new CBC mode cipher based on the passed in base cipher
-	 *
-	 * @param cipher the base cipher for the CBC mode.
-	 */
+	/// <summary>Return a new CBC mode cipher based on the passed in base cipher</summary>
+	/// <param name="cipher">the base cipher for the CBC mode.</param>
 	public static ICbcModeCipher NewInstance(IBlockCipher cipher) {
 		return new CbcBlockCipher(cipher);
 	}
 
-	/*
-	 * Basic constructor.
-	 *
-	 * @param cipher the block cipher to be used as the basis of chaining.
-	 * @deprecated use the CBCBlockCipher.newInstance() static method.
-	 */
+	/// <summary>Basic constructor.</summary>
+	/// <param name="cipher">the block cipher to be used as the basis of chaining.</param>
+	/// <remarks>Deprecated. use the CBCBlockCipher.newInstance() static method.</remarks>
 	public CbcBlockCipher(IBlockCipher cipher) {
 		this.cipher = cipher;
 		this.blockSize = cipher.GetBlockSize();
@@ -47,33 +39,33 @@ public partial class CbcBlockCipher : DefaultMultiBlockCipher, ICbcModeCipher {
 		this.cbcNextV = new byte[blockSize];
 	}
 
-	/*
-	 * return the underlying block cipher that we are wrapping.
-	 *
-	 * @return the underlying block cipher that we are wrapping.
-	 */
+	/// <summary>return the underlying block cipher that we are wrapping.</summary>
+	/// <returns>the underlying block cipher that we are wrapping.</returns>
 	public virtual IBlockCipher UnderlyingCipher {
 		get {
 			return cipher;
 		}
 	}
 
-	/*
-	 * Initialise the cipher and, possibly, the initialisation vector (IV).
-	 * If an IV isn't passed as part of the parameter, the IV will be all zeros.
-	 *
-	 * @param encrypting if true the cipher is initialised for
-	 *  encryption, if false for decryption.
-	 * @param params the key and other data required by the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>
+	/// Initialise the cipher and, possibly, the initialisation vector (IV).
+	/// If an IV isn't passed as part of the parameter, the IV will be all zeros.
+	/// </summary>
+	/// <param name="encrypting">
+	/// if true the cipher is initialised for
+	///  encryption, if false for decryption.
+	/// </param>
+	/// <param name="params">the key and other data required by the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public override void Init(bool encrypting, ICipherParameters @params) {
 		bool oldEncrypting = this.encrypting;
 		this.encrypting = encrypting;
 		if (@params is ParametersWithIV) {
 			ParametersWithIV ivParam = (ParametersWithIV)@params;
-			byte[] iv = ivParam.GetIV();
+			byte[] iv = ivParam.IV;
 			if (iv.Length != blockSize) {
 				throw new System.ArgumentException("initialisation vector must be the same length as block size");
 			}
@@ -93,65 +85,59 @@ public partial class CbcBlockCipher : DefaultMultiBlockCipher, ICbcModeCipher {
 		}
 	}
 
-	/*
-	 * return the algorithm name and mode.
-	 *
-	 * @return the name of the underlying algorithm followed by "/CBC".
-	 */
+	/// <summary>return the algorithm name and mode.</summary>
+	/// <returns>the name of the underlying algorithm followed by "/CBC".</returns>
 	public override string AlgorithmName {
 		get {
 			return cipher.AlgorithmName + "/CBC";
 		}
 	}
 
-	/*
-	 * return the block size of the underlying cipher.
-	 *
-	 * @return the block size of the underlying cipher.
-	 */
+	/// <summary>return the block size of the underlying cipher.</summary>
+	/// <returns>the block size of the underlying cipher.</returns>
 	public override int GetBlockSize() {
 		return cipher.GetBlockSize();
 	}
 
-	/*
-	 * Process one block of input from the array in and write it to
-	 * the out array.
-	 *
-	 * @param in the array containing the input data.
-	 * @param inOff offset into the in array the data starts at.
-	 * @param out the array the output data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 * @throws DataLengthException if there isn't enough data in in, or
-	 * space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 * @return the number of bytes processed and produced.
-	 */
+	/// <summary>
+	/// Process one block of input from the array in and write it to
+	/// the out array.
+	/// </summary>
+	/// <param name="in">the array containing the input data.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="out">the array the output data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
+	/// <exception cref="DataLengthException">
+	/// if there isn't enough data in in, or
+	/// space in out.
+	/// </exception>
+	/// <returns>the number of bytes processed and produced.</returns>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	public override int ProcessBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		return (encrypting) ? EncryptBlock(@in, inOff, @out, outOff) : DecryptBlock(@in, inOff, @out, outOff);
 	}
 
-	/*
-	 * reset the chaining vector back to the IV and reset the underlying
-	 * cipher.
-	 */
+	/// <summary>
+	/// reset the chaining vector back to the IV and reset the underlying
+	/// cipher.
+	/// </summary>
 	public override void Reset() {
 		JavaSystem.Arraycopy(IV, 0, cbcV, 0, IV.Length);
 		Arrays.Fill(cbcNextV, unchecked((byte)(0)));
 		cipher.Reset();
 	}
 
-	/*
-	 * Do the appropriate chaining step for CBC mode encryption.
-	 *
-	 * @param in the array containing the data to be encrypted.
-	 * @param inOff offset into the in array the data starts at.
-	 * @param out the array the encrypted data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 * @throws DataLengthException if there isn't enough data in in, or
-	 * space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 * @return the number of bytes processed and produced.
-	 */
+	/// <summary>Do the appropriate chaining step for CBC mode encryption.</summary>
+	/// <param name="in">the array containing the data to be encrypted.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="out">the array the encrypted data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
+	/// <exception cref="DataLengthException">
+	/// if there isn't enough data in in, or
+	/// space in out.
+	/// </exception>
+	/// <returns>the number of bytes processed and produced.</returns>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	private int EncryptBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		if ((inOff + blockSize) > @in.Length) {
 			throw new DataLengthException("input buffer too short");
@@ -171,18 +157,17 @@ public partial class CbcBlockCipher : DefaultMultiBlockCipher, ICbcModeCipher {
 		return length;
 	}
 
-	/*
-	 * Do the appropriate chaining step for CBC mode decryption.
-	 *
-	 * @param in the array containing the data to be decrypted.
-	 * @param inOff offset into the in array the data starts at.
-	 * @param out the array the decrypted data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 * @throws DataLengthException if there isn't enough data in in, or
-	 * space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 * @return the number of bytes processed and produced.
-	 */
+	/// <summary>Do the appropriate chaining step for CBC mode decryption.</summary>
+	/// <param name="in">the array containing the data to be decrypted.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="out">the array the decrypted data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
+	/// <exception cref="DataLengthException">
+	/// if there isn't enough data in in, or
+	/// space in out.
+	/// </exception>
+	/// <returns>the number of bytes processed and produced.</returns>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	private int DecryptBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		if ((inOff + blockSize) > @in.Length) {
 			throw new DataLengthException("input buffer too short");

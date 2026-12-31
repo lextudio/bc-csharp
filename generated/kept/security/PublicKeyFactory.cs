@@ -33,39 +33,39 @@ namespace Org.BouncyCastle.Security
         static PublicKeyFactory()
         {
             // TODO See RSAUtil.isRsaOid in Java build
-            Converters.Add(PkcsObjectIdentifiers.RsaEncryption, RsaConverter);
-            Converters.Add(X509ObjectIdentifiers.IdEARsa, RsaConverter);
-            Converters.Add(PkcsObjectIdentifiers.IdRsassaPss, RsaConverter);
-            Converters.Add(PkcsObjectIdentifiers.IdRsaesOaep, RsaConverter);
+            Converters.Add(IPkcsObjectIdentifiers.RsaEncryption, RsaConverter);
+            Converters.Add(IX509ObjectIdentifiers.IdEARsa, RsaConverter);
+            Converters.Add(IPkcsObjectIdentifiers.IdRsassaPss, RsaConverter);
+            Converters.Add(IPkcsObjectIdentifiers.IdRsaesOaep, RsaConverter);
 
-            Converters.Add(X9ObjectIdentifiers.DHPublicNumber, DHConverter);
-            Converters.Add(PkcsObjectIdentifiers.DhKeyAgreement, PkcsDHConverter);
+            Converters.Add(IX9ObjectIdentifiers.DHPublicNumber, DHConverter);
+            Converters.Add(IPkcsObjectIdentifiers.DhKeyAgreement, PkcsDHConverter);
 
-            Converters.Add(OiwObjectIdentifiers.ElGamalAlgorithm, ElGamalConverter);
+            Converters.Add(IOiwObjectIdentifiers.ElGamalAlgorithm, ElGamalConverter);
 
-            Converters.Add(X9ObjectIdentifiers.IdDsa, DsaConverter);
-            Converters.Add(OiwObjectIdentifiers.DsaWithSha1, DsaConverter);
+            Converters.Add(IX9ObjectIdentifiers.IdDsa, DsaConverter);
+            Converters.Add(IOiwObjectIdentifiers.DsaWithSha1, DsaConverter);
 
             /*
              * TODO id-ecDH (SecObjectIdentifiers.ecdh) and/or id-ecMQV (SecObjectIdentifiers.ecmqv) could be supported
              * if we could properly restrict usage of the resulting key.
              */
-            Converters.Add(X9ObjectIdentifiers.IdECPublicKey, ECConverter);
+            Converters.Add(IX9ObjectIdentifiers.IdECPublicKey, ECConverter);
 
-            Converters.Add(CryptoProObjectIdentifiers.GostR3410x2001, ECGost3410Converter);
-            Converters.Add(RosstandartObjectIdentifiers.id_tc26_gost_3410_12_256, ECGost3410Converter);
-            Converters.Add(RosstandartObjectIdentifiers.id_tc26_gost_3410_12_512, ECGost3410Converter);
-            Converters.Add(RosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_256, ECGost3410Converter);
-            Converters.Add(RosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_512, ECGost3410Converter);
+            Converters.Add(ICryptoProObjectIdentifiers.GostR3410x2001, ECGost3410Converter);
+            Converters.Add(IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256, ECGost3410Converter);
+            Converters.Add(IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_512, ECGost3410Converter);
+            Converters.Add(IRosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_256, ECGost3410Converter);
+            Converters.Add(IRosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_512, ECGost3410Converter);
 
-            Converters.Add(CryptoProObjectIdentifiers.GostR3410x94, Gost3410Converter);
+            Converters.Add(ICryptoProObjectIdentifiers.GostR3410x94, Gost3410Converter);
 
-            Converters.Add(EdECObjectIdentifiers.id_X25519, X25519Converter);
+            Converters.Add(IEdECObjectIdentifiers.id_X25519, X25519Converter);
             Converters.Add(CryptlibObjectIdentifiers.curvey25519, X25519Converter);
-            Converters.Add(EdECObjectIdentifiers.id_X448, X448Converter);
-            Converters.Add(EdECObjectIdentifiers.id_Ed25519, Ed25519Converter);
-            Converters.Add(GnuObjectIdentifiers.Ed25519, Ed25519Converter);
-            Converters.Add(EdECObjectIdentifiers.id_Ed448, Ed448Converter);
+            Converters.Add(IEdECObjectIdentifiers.id_X448, X448Converter);
+            Converters.Add(IEdECObjectIdentifiers.id_Ed25519, Ed25519Converter);
+            Converters.Add(IGnuObjectIdentifiers.Ed25519, Ed25519Converter);
+            Converters.Add(IEdECObjectIdentifiers.id_Ed448, Ed448Converter);
 
             foreach (var entry in MLDsaParameters.ByOid)
             {
@@ -76,7 +76,7 @@ namespace Org.BouncyCastle.Security
             {
                 CompositeMLDsaParameters parameters = entry.Value;
                 Converters.Add(entry.Key, keyInfo =>
-                    CompositeMLDsaPublicKeyParameters.FromEncoding(parameters, keyInfo.PublicKey.GetOctets()));
+                    CompositeMLDsaPublicKeyParameters.FromEncoding(parameters, keyInfo.PublicKey.Octets));
             }
             foreach (var entry in MLKemParameters.ByOid)
             {
@@ -89,8 +89,8 @@ namespace Org.BouncyCastle.Security
                 Converters.Add(entry.Key, keyInfo => GetSlhDsaPublicKey(parameters, keyInfo.PublicKey));
             }
 
-            Converters.Add(UAObjectIdentifiers.dstu4145be, keyInfo => Dstu4145Converter(keyInfo, bigEndian: true));
-            Converters.Add(UAObjectIdentifiers.dstu4145le, keyInfo => Dstu4145Converter(keyInfo, bigEndian: false));
+            Converters.Add(IUAObjectIdentifiers.dstu4145be, keyInfo => Dstu4145Converter(keyInfo, bigEndian: true));
+            Converters.Add(IUAObjectIdentifiers.dstu4145le, keyInfo => Dstu4145Converter(keyInfo, bigEndian: false));
         }
 
         /// <summary>Create a public key from an encoded SubjectPublicKeyInfo.</summary>
@@ -148,7 +148,7 @@ namespace Org.BouncyCastle.Security
             ValidationParams validationParams = dp.ValidationParams;
             if (validationParams != null)
             {
-                validation = new DHValidationParameters(validationParams.Seed.GetBytes(),
+                validation = new DHValidationParameters(validationParams.Seed.Bytes,
                     // TODO Perhaps avoid forcing unsigned interpretation and add guards elsewhere
                     validationParams.PgenCounter.IntPositiveValueExact);
             }
@@ -194,7 +194,7 @@ namespace Org.BouncyCastle.Security
         {
             X962Parameters parameters = X962Parameters.GetInstance(keyInfo.Algorithm.Parameters);
             ECDomainParameters domainParameters = ECDomainParameters.FromX962Parameters(parameters);
-            ECPoint q = domainParameters.Curve.DecodePoint(keyInfo.PublicKey.GetBytes());
+            ECPoint q = domainParameters.Curve.DecodePoint(keyInfo.PublicKey.Bytes);
             return new ECPublicKeyParameters("EC", q, domainParameters);
         }
 
@@ -296,15 +296,15 @@ namespace Org.BouncyCastle.Security
         {
             try
             {
-                if (publicKey.IsOctetAligned())
+                if (publicKey.IsOctetAligned)
                 {
                     int publicKeyLength = parameters.ParameterSet.PublicKeyLength;
 
-                    int bytesLength = publicKey.GetBytesLength();
+                    int bytesLength = publicKey.BytesLength;
                     if (bytesLength == publicKeyLength)
                     {
                         // TODO[pqc] Avoid redundant copies?
-                        var encoding = publicKey.GetOctets();
+                        var encoding = publicKey.Octets;
                         return MLDsaPublicKeyParameters.FromEncoding(parameters, encoding);
                     }
 
@@ -314,7 +314,7 @@ namespace Org.BouncyCastle.Security
                         Asn1Object obj = Asn1Object.FromMemoryStream(publicKey.GetOctetMemoryStream());
                         if (obj is Asn1OctetString octetString)
                         {
-                            if (octetString.GetOctetsLength() == publicKeyLength)
+                            if (octetString.OctetsLength == publicKeyLength)
                             {
                                 var encoding = octetString.GetOctets();
                                 return MLDsaPublicKeyParameters.FromEncoding(parameters, encoding);
@@ -335,15 +335,15 @@ namespace Org.BouncyCastle.Security
         {
             try
             {
-                if (publicKey.IsOctetAligned())
+                if (publicKey.IsOctetAligned)
                 {
                     int publicKeyLength = parameters.ParameterSet.Engine.PublicKeyBytes;
 
-                    int bytesLength = publicKey.GetBytesLength();
+                    int bytesLength = publicKey.BytesLength;
                     if (bytesLength == publicKeyLength)
                     {
                         // TODO[pqc] Avoid redundant copies?
-                        var encoding = publicKey.GetOctets();
+                        var encoding = publicKey.Octets;
                         return MLKemPublicKeyParameters.FromEncoding(parameters, encoding);
                     }
                 }
@@ -370,15 +370,15 @@ namespace Org.BouncyCastle.Security
         {
             try
             {
-                if (publicKey.IsOctetAligned())
+                if (publicKey.IsOctetAligned)
                 {
                     int publicKeyLength = parameters.ParameterSet.PublicKeyLength;
 
-                    int bytesLength = publicKey.GetBytesLength();
+                    int bytesLength = publicKey.BytesLength;
                     if (bytesLength == publicKeyLength)
                     {
                         // TODO[pqc] Avoid redundant copies?
-                        var encoding = publicKey.GetOctets();
+                        var encoding = publicKey.Octets;
                         return SlhDsaPublicKeyParameters.FromEncoding(parameters, encoding);
                     }
 
@@ -388,7 +388,7 @@ namespace Org.BouncyCastle.Security
                         Asn1Object obj = Asn1Object.FromMemoryStream(publicKey.GetOctetMemoryStream());
                         if (obj is Asn1OctetString oct)
                         {
-                            if (oct.GetOctetsLength() == 4 + publicKeyLength)
+                            if (oct.OctetsLength == 4 + publicKeyLength)
                             {
                                 byte[] octets = oct.GetOctets();
                                 byte[] encoding = Arrays.CopyOfRange(octets, 4, octets.Length);

@@ -37,11 +37,8 @@ public partial class GeneralNames : Asn1Encodable {
 		return GetInstance(Extensions.GetExtensionParsedValue(extensions_, extOID));
 	}
 
-	/*
-	 * Construct a GeneralNames object containing one GeneralName.
-	 *
-	 * @param name the name to be contained.
-	 */
+	/// <summary>Construct a GeneralNames object containing one GeneralName.</summary>
+	/// <param name="name">the name to be contained.</param>
 	public GeneralNames(GeneralName name) {
 		this.names = new GeneralName[] { name };
 	}
@@ -57,16 +54,18 @@ public partial class GeneralNames : Asn1Encodable {
 		}
 	}
 
-	public virtual GeneralName[] GetNames() {
-		return Copy(names);
+	public virtual GeneralName[] Names {
+		get {
+			return Copy(names);
+		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * GeneralNames ::= SEQUENCE SIZE {1..MAX} OF GeneralName
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// GeneralNames ::= SEQUENCE SIZE {1..MAX} OF GeneralName
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(names);
 	}

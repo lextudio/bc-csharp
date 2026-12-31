@@ -10,8 +10,8 @@ public partial class MqomPublicKeyParameters : MqomKeyParameters {
 		if (encoded == null) {
 			throw new System.ArgumentNullException(null, "encoded cannot be null");
 		}
-		if (encoded.Length != @params.GetPublicKeySize()) {
-			throw new System.ArgumentException("public key length wrong for " + @params.GetName() + ": expected " + @params.GetPublicKeySize() + " bytes, got " + encoded.Length);
+		if (encoded.Length != @params.PublicKeySize) {
+			throw new System.ArgumentException("public key length wrong for " + @params.Name + ": expected " + @params.PublicKeySize + " bytes, got " + encoded.Length);
 		}
 		this.encoded = Arrays.Clone(encoded);
 	}
@@ -20,13 +20,17 @@ public partial class MqomPublicKeyParameters : MqomKeyParameters {
 		return Arrays.Clone(encoded);
 	}
 
-	public virtual byte[] GetMSeedEq() {
-		return Arrays.CopyOfRange(encoded, 0, 2 * GetParameters().GetSeedSize());
+	public virtual byte[] MSeedEq {
+		get {
+			return Arrays.CopyOfRange(encoded, 0, 2 * GetParameters().SeedSize);
+		}
 	}
 
-	public virtual byte[] GetY() {
-		MqomParameters p = GetParameters();
-		int off = 2 * p.GetSeedSize();
-		return Arrays.CopyOfRange(encoded, off, encoded.Length);
+	public virtual byte[] Y {
+		get {
+			MqomParameters p = GetParameters();
+			int off = 2 * p.SeedSize;
+			return Arrays.CopyOfRange(encoded, off, encoded.Length);
+		}
 	}
 }

@@ -8,16 +8,18 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The QcType statementInfo defined by ETSI EN 319 412-5 sec. 4.2.3, used inside
- * a QCStatement whose statementId is {@link ETSIQCObjectIdentifiers#id_etsi_qcs_QcType}.
- * <pre>
- * QcType ::= SEQUENCE OF OBJECT IDENTIFIER
- * </pre>
- * The OIDs are drawn from {@link ETSIQCObjectIdentifiers#id_etsi_qct_esign},
- * {@link ETSIQCObjectIdentifiers#id_etsi_qct_eseal} and
- * {@link ETSIQCObjectIdentifiers#id_etsi_qct_web}.
- */
+/// <summary>
+/// The QcType statementInfo defined by ETSI EN 319 412-5 sec. 4.2.3, used inside
+/// a QCStatement whose statementId is <see cref="IEtsiQCObjectIdentifiers.id_etsi_qcs_QcType"/>.
+/// </summary>
+/// <remarks>
+/// <code>
+/// QcType ::= SEQUENCE OF OBJECT IDENTIFIER
+/// </code>
+/// The OIDs are drawn from <see cref="IEtsiQCObjectIdentifiers.id_etsi_qct_esign"/>,
+/// <see cref="IEtsiQCObjectIdentifiers.id_etsi_qct_eseal"/> and
+/// <see cref="IEtsiQCObjectIdentifiers.id_etsi_qct_web"/>.
+/// </remarks>
 public partial class QcType : Asn1Encodable {
 	private readonly DerObjectIdentifier[] types;
 
@@ -46,13 +48,13 @@ public partial class QcType : Asn1Encodable {
 		this.types = (DerObjectIdentifier[])((DerObjectIdentifier[])types.Clone());
 	}
 
-	public virtual DerObjectIdentifier[] GetTypes() {
-		return (DerObjectIdentifier[])((DerObjectIdentifier[])types.Clone());
+	public virtual DerObjectIdentifier[] Types {
+		get {
+			return (DerObjectIdentifier[])((DerObjectIdentifier[])types.Clone());
+		}
 	}
 
-	/*
-	 * Return true if the supplied QcType OID is one of the declared types.
-	 */
+	/// <summary>Return true if the supplied QcType OID is one of the declared types.</summary>
 	public virtual bool HasType(DerObjectIdentifier type) {
 		for (int i = 0; i != types.Length; i++) {
 			if (types[i].Equals(type)) {

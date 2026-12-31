@@ -2,8 +2,6 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Marker interface to distinguish a TLS server context.
- */
-public partial interface TlsServerContext : TlsContext {
+/// <summary>Marker interface to distinguish a TLS server context.</summary>
+public partial interface ITlsServerContext : ITlsContext {
 }

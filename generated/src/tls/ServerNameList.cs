@@ -7,9 +7,7 @@ using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 public partial class ServerNameList {
 	protected Vector<object> serverNameList;
 
-	/*
-	 * @param serverNameList a {@link Vector} of {@link ServerName}.
-	 */
+	/// <param name="serverNameList">a <c>Vector</c> of <see cref="ServerName"/>.</param>
 	public ServerNameList(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ServerName> serverNameList) {
 		Vector<object> serverNameList_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverNameList, (Vector<object>)null);
 		if (null == serverNameList_) {
@@ -18,20 +16,14 @@ public partial class ServerNameList {
 		this.serverNameList = serverNameList_;
 	}
 
-	/*
-	 * @return a {@link Vector} of {@link ServerName}.
-	 */
+	/// <returns>a <c>Vector</c> of <see cref="ServerName"/>.</returns>
 	public virtual Vector<object> GetServerNameList() {
 		return serverNameList;
 	}
 
-	/*
-	 * Encode this {@link ServerNameList} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="ServerNameList"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
@@ -49,14 +41,10 @@ public partial class ServerNameList {
 		Streams.WriteBufTo(buf, output_);
 	}
 
-	/*
-	 * Parse a {@link ServerNameList} from an {@link InputStream}.
-	 *
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link ServerNameList} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse a <see cref="ServerNameList"/> from an <c>InputStream</c>.</summary>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="ServerNameList"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static ServerNameList Parse(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		byte[] data = TlsUtilities.ReadOpaque16(input_, 1);

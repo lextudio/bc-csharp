@@ -31,22 +31,16 @@ public partial class CertificatePolicies : Asn1Encodable {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Retrieve a CertificatePolicies for a passed in Extensions object, if present.
-	 *
-	 * @param extensions the extensions object to be examined.
-	 * @return  the CertificatePolicies, null if the extension is not present.
-	 */
+	/// <summary>Retrieve a CertificatePolicies for a passed in Extensions object, if present.</summary>
+	/// <param name="extensions">the extensions object to be examined.</param>
+	/// <returns>the CertificatePolicies, null if the extension is not present.</returns>
 	public static CertificatePolicies FromExtensions(global::Org.BouncyCastle.Asn1.X509.X509Extensions extensions) {
 		Extensions extensions_ = Extensions.GetInstance(extensions);
 		return GetInstance(Extensions.GetExtensionParsedValue(extensions_, Extension.certificatePolicies));
 	}
 
-	/*
-	 * Construct a CertificatePolicies object containing one PolicyInformation.
-	 *
-	 * @param name the name to be contained.
-	 */
+	/// <summary>Construct a CertificatePolicies object containing one PolicyInformation.</summary>
+	/// <param name="name">the name to be contained.</param>
 	public CertificatePolicies(PolicyInformation name) {
 		this.policyInformation = new PolicyInformation[] { name };
 	}
@@ -61,12 +55,14 @@ public partial class CertificatePolicies : Asn1Encodable {
 		}
 		this.policyInformation = new PolicyInformation[seq.Count];
 		for (int i = 0; i != seq.Count; i++) {
-			policyInformation[i] = PolicyInformation.GetInstance(seq.GetObjectAt(i));
+			policyInformation[i] = global::Org.BouncyCastle.Asn1.X509.PolicyInformation.GetInstance(seq.GetObjectAt(i));
 		}
 	}
 
-	public virtual PolicyInformation[] GetPolicyInformation() {
-		return Copy(policyInformation);
+	public virtual PolicyInformation[] PolicyInformation {
+		get {
+			return Copy(policyInformation);
+		}
 	}
 
 	public virtual PolicyInformation GetPolicyInformation(DerObjectIdentifier policyIdentifier) {
@@ -78,12 +74,12 @@ public partial class CertificatePolicies : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * CertificatePolicies ::= SEQUENCE SIZE {1..MAX} OF PolicyInformation
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// CertificatePolicies ::= SEQUENCE SIZE {1..MAX} OF PolicyInformation
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(policyInformation);
 	}

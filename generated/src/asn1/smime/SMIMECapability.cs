@@ -7,33 +7,29 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 
 public partial class SmimeCapability : Asn1Encodable {
-	/*
-	 * general preferences
-	 */
-	public static readonly DerObjectIdentifier PreferSignedData = PkcsObjectIdentifiers.PreferSignedData;
+	/// <summary>general preferences</summary>
+	public static readonly DerObjectIdentifier PreferSignedData = IPkcsObjectIdentifiers.PreferSignedData;
 
-	public static readonly DerObjectIdentifier CannotDecryptAny = PkcsObjectIdentifiers.CannotDecryptAny;
+	public static readonly DerObjectIdentifier CannotDecryptAny = IPkcsObjectIdentifiers.CannotDecryptAny;
 
-	public static readonly DerObjectIdentifier SmimeCapabilitiesVersions = PkcsObjectIdentifiers.SmimeCapabilitiesVersions;
+	public static readonly DerObjectIdentifier SmimeCapabilitiesVersions = IPkcsObjectIdentifiers.SmimeCapabilitiesVersions;
 
-	/*
-	 * encryption algorithms preferences
-	 */
+	/// <summary>encryption algorithms preferences</summary>
 	public static readonly DerObjectIdentifier DesCbc = new DerObjectIdentifier("1.3.14.3.2.7");
 
-	public static readonly DerObjectIdentifier DesEde3Cbc = PkcsObjectIdentifiers.DesEde3Cbc;
+	public static readonly DerObjectIdentifier DesEde3Cbc = IPkcsObjectIdentifiers.DesEde3Cbc;
 
-	public static readonly DerObjectIdentifier RC2Cbc = PkcsObjectIdentifiers.RC2Cbc;
+	public static readonly DerObjectIdentifier RC2Cbc = IPkcsObjectIdentifiers.RC2Cbc;
 
-	public static readonly DerObjectIdentifier aES128_CBC = NistObjectIdentifiers.IdAes128Cbc;
+	public static readonly DerObjectIdentifier aES128_CBC = INistObjectIdentifiers.IdAes128Cbc;
 
-	public static readonly DerObjectIdentifier aES192_CBC = NistObjectIdentifiers.IdAes192Cbc;
+	public static readonly DerObjectIdentifier aES192_CBC = INistObjectIdentifiers.IdAes192Cbc;
 
-	public static readonly DerObjectIdentifier aES256_CBC = NistObjectIdentifiers.IdAes256Cbc;
+	public static readonly DerObjectIdentifier aES256_CBC = INistObjectIdentifiers.IdAes256Cbc;
 
 	private DerObjectIdentifier capabilityID;
 
@@ -73,15 +69,15 @@ public partial class SmimeCapability : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * SMIMECapability ::= SEQUENCE {
-	 *     capabilityID OBJECT IDENTIFIER,
-	 *     parameters ANY DEFINED BY capabilityID OPTIONAL
-	 * }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// SMIMECapability ::= SEQUENCE {
+	///     capabilityID OBJECT IDENTIFIER,
+	///     parameters ANY DEFINED BY capabilityID OPTIONAL
+	/// }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(capabilityID);

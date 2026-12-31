@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Gpg.Keybox;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A PGP blob holds key material.
- */
+/// <summary>A PGP blob holds key material.</summary>
 public partial class KeyBlob : Blob {
 	private readonly int blobFlags;
 
@@ -129,7 +127,7 @@ public partial class KeyBlob : Blob {
 			int keyInformationStructureSize = buffer.U16();
 			List<KeyInformation> keyInformation = new ArrayList<KeyInformation>();
 			for (int t = keyNumber - 1; t >= 0; t--) {
-				keyInformation.Add(KeyInformation.GetInstance(buffer, keyInformationStructureSize, @base));
+				keyInformation.Add(global::Org.BouncyCastle.Gpg.Keybox.KeyInformation.GetInstance(buffer, keyInformationStructureSize, @base));
 			}
 			int sizeOfSerialNumber = buffer.U16();
 			byte[] serialNumber = buffer.BN(sizeOfSerialNumber);
@@ -142,7 +140,7 @@ public partial class KeyBlob : Blob {
 				// Bound the cumulative user-ID data by the blob length: each entry copies an
 				// attacker-controlled slice of the blob, so an inflated user-ID count with each entry
 				// pointing at (almost) the whole blob would otherwise retain ~bufferSize^2 bytes.
-				totalUserIdLength += userID.GetLengthOfUserId();
+				totalUserIdLength += userID.LengthOfUserId;
 				if (totalUserIdLength > length) {
 					throw new System.InvalidOperationException("userID data exceeds blob length");
 				}
@@ -174,67 +172,99 @@ public partial class KeyBlob : Blob {
 		}
 	}
 
-	public virtual int GetBlobFlags() {
-		return blobFlags;
+	public virtual int BlobFlags {
+		get {
+			return blobFlags;
+		}
 	}
 
-	public virtual int GetKeyNumber() {
-		return keyNumber;
+	public virtual int KeyNumber {
+		get {
+			return keyNumber;
+		}
 	}
 
-	public virtual List<KeyInformation> GetKeyInformation() {
-		return keyInformation;
+	public virtual List<KeyInformation> KeyInformation {
+		get {
+			return keyInformation;
+		}
 	}
 
-	public virtual byte[] GetSerialNumber() {
-		return serialNumber;
+	public virtual byte[] SerialNumber {
+		get {
+			return serialNumber;
+		}
 	}
 
-	public virtual int GetNumberOfUserIDs() {
-		return numberOfUserIDs;
+	public virtual int NumberOfUserIDs {
+		get {
+			return numberOfUserIDs;
+		}
 	}
 
-	public virtual List<UserID> GetUserIds() {
-		return userIds;
+	public virtual List<UserID> UserIds {
+		get {
+			return userIds;
+		}
 	}
 
-	public virtual int GetNumberOfSignatures() {
-		return numberOfSignatures;
+	public virtual int NumberOfSignatures {
+		get {
+			return numberOfSignatures;
+		}
 	}
 
-	public virtual List<long?> GetExpirationTime() {
-		return expirationTime;
+	public virtual List<long?> ExpirationTime {
+		get {
+			return expirationTime;
+		}
 	}
 
-	public virtual int GetAssignedOwnerTrust() {
-		return assignedOwnerTrust;
+	public virtual int AssignedOwnerTrust {
+		get {
+			return assignedOwnerTrust;
+		}
 	}
 
-	public virtual int GetAllValidity() {
-		return allValidity;
+	public virtual int AllValidity {
+		get {
+			return allValidity;
+		}
 	}
 
-	public virtual long GetRecheckAfter() {
-		return recheckAfter;
+	public virtual long RecheckAfter {
+		get {
+			return recheckAfter;
+		}
 	}
 
-	public virtual long GetNewestTimestamp() {
-		return newestTimestamp;
+	public virtual long NewestTimestamp {
+		get {
+			return newestTimestamp;
+		}
 	}
 
-	public virtual long GetBlobCreatedAt() {
-		return blobCreatedAt;
+	public virtual long BlobCreatedAt {
+		get {
+			return blobCreatedAt;
+		}
 	}
 
-	public virtual byte[] GetKeyBytes() {
-		return keyBytes;
+	public virtual byte[] KeyBytes {
+		get {
+			return keyBytes;
+		}
 	}
 
-	public virtual byte[] GetReserveBytes() {
-		return reserveBytes;
+	public virtual byte[] ReserveBytes {
+		get {
+			return reserveBytes;
+		}
 	}
 
-	public virtual byte[] GetChecksum() {
-		return checksum;
+	public virtual byte[] Checksum {
+		get {
+			return checksum;
+		}
 	}
 }

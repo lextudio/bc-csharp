@@ -8,51 +8,53 @@ using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using WNafUtilities = Org.BouncyCastle.Math.EC.Multiplier.WNafUtilities;
 
-/*
- * The SM9 R-ate pairing e: G1 x G2 -&gt; G_T over the 256-bit BN curve
- * (GM/T 0044.5-2016). Computed as the optimal-ate/R-ate Miller loop with loop
- * parameter 6t+2, a two-term Frobenius tail, and the final exponentiation
- * f^((q^12-1)/N).
- * <p>
- * The Miller loop runs over the non-adjacent form of 6t+2, on the twist E'(F_p2) itself, in
- * homogeneous projective coordinates, and evaluates each line at P as a sparse element of F_p12 -
- * see {@code lines}. The Frobenius images of Q are the conjugates of its coordinates times
- * constants, and the final exponentiation is split in two: f^((q^6 - 1)(q^2 + 1)) by the
- * Frobenius, which costs one inversion, and the rest, (q^4 - q^2 + 1)/N, 767 bits of the 2811-bit
- * exponent, by three exponentiations by the 63-bit BN parameter t and the Frobenius - see
- * {@code hardPart}.
- * <p>
- * On the decryption, KEM and key-exchange paths the second argument is the user's private
- * key, and the first is chosen by whoever supplied the ciphertext or the ephemeral value.
- * The F_p arithmetic underneath, {@link Fp}'s, runs in constant time, and the loop does not
- * start from Q but from a random representative of it, (x Z, y Z, Z) for a non-zero Z drawn
- * afresh for each call: every coordinate and every line value derived from the key then carries
- * a random factor that no two calls share, and an observer choosing the first argument has no
- * fixed secret operand to average measurements against. The factors lie in F_p2, which the first
- * step of the final exponentiation annihilates, so the result is unchanged; the value the
- * exponentiation runs on is given a random factor of its own before that step, one the
- * exponentiation annihilates in turn - see {@code finalExponentiation}.
- * The lines through Q and -Q, and through the Frobenius images of Q, which are computed from Q as
- * it is, take the affine coordinates of those points as they are - values fixed by the key, though
- * not touched by the first argument.
- * <p>
- * The first argument is the point the loop's lines are evaluated at, and {@link #pairing}
- * evaluates them at its affine coordinates, the same two values in every line of every call: it
- * takes that point to be public.
- * <p>
- * {@link #multiPair} takes a product of pairings in one Miller loop and one final exponentiation,
- * for signature verification and for the pairing value a master public key fixes, without this
- * randomisation: its arguments must all be public.
- */
+/// <summary>
+/// The SM9 R-ate pairing e: G1 x G2 -&gt; G_T over the 256-bit BN curve
+/// (GM/T 0044.5-2016). Computed as the optimal-ate/R-ate Miller loop with loop
+/// parameter 6t+2, a two-term Frobenius tail, and the final exponentiation
+/// f^((q^12-1)/N).
+/// </summary>
+/// <remarks>
+/// <para>
+/// The Miller loop runs over the non-adjacent form of 6t+2, on the twist E'(F_p2) itself, in
+/// homogeneous projective coordinates, and evaluates each line at P as a sparse element of F_p12 -
+/// see <c>lines</c>. The Frobenius images of Q are the conjugates of its coordinates times
+/// constants, and the final exponentiation is split in two: f^((q^6 - 1)(q^2 + 1)) by the
+/// Frobenius, which costs one inversion, and the rest, (q^4 - q^2 + 1)/N, 767 bits of the 2811-bit
+/// exponent, by three exponentiations by the 63-bit BN parameter t and the Frobenius - see
+/// <c>hardPart</c>.
+/// </para><para>
+/// On the decryption, KEM and key-exchange paths the second argument is the user's private
+/// key, and the first is chosen by whoever supplied the ciphertext or the ephemeral value.
+/// The F_p arithmetic underneath, <see cref="Fp"/>'s, runs in constant time, and the loop does not
+/// start from Q but from a random representative of it, (x Z, y Z, Z) for a non-zero Z drawn
+/// afresh for each call: every coordinate and every line value derived from the key then carries
+/// a random factor that no two calls share, and an observer choosing the first argument has no
+/// fixed secret operand to average measurements against. The factors lie in F_p2, which the first
+/// step of the final exponentiation annihilates, so the result is unchanged; the value the
+/// exponentiation runs on is given a random factor of its own before that step, one the
+/// exponentiation annihilates in turn - see <c>finalExponentiation</c>.
+/// The lines through Q and -Q, and through the Frobenius images of Q, which are computed from Q as
+/// it is, take the affine coordinates of those points as they are - values fixed by the key, though
+/// not touched by the first argument.
+/// </para><para>
+/// The first argument is the point the loop's lines are evaluated at, and <see cref="Sm9Pairing.Pairing"/>
+/// evaluates them at its affine coordinates, the same two values in every line of every call: it
+/// takes that point to be public.
+/// </para><para>
+/// <see cref="Sm9Pairing.MultiPair"/> takes a product of pairings in one Miller loop and one final exponentiation,
+/// for signature verification and for the pairing value a master public key fixes, without this
+/// randomisation: its arguments must all be public.</para>
+/// </remarks>
 public partial class Sm9Pairing {
 	private static readonly BigInteger Q = Fp.Q;
 
-	/*
-	 * gamma = w^(q - 1) = (w^12)^((q - 1)/12) = (-2)^((q - 1)/12): w^12 = v^4 = u^2 = -2, and 12
-	 * divides q - 1, so gamma lies in F_q, with gamma^12 = 1 and gamma^6 = -1 (-2 is not a square
-	 * mod q, which is what makes u^2 + 2 irreducible). Every Frobenius constant below is a power of
-	 * it, and gamma^-k is gamma^(12 - k).
-	 */
+	/// <summary>
+	/// gamma = w^(q - 1) = (w^12)^((q - 1)/12) = (-2)^((q - 1)/12): w^12 = v^4 = u^2 = -2, and 12
+	/// divides q - 1, so gamma lies in F_q, with gamma^12 = 1 and gamma^6 = -1 (-2 is not a square
+	/// mod q, which is what makes u^2 + 2 irreducible). Every Frobenius constant below is a power of
+	/// it, and gamma^-k is gamma^(12 - k).
+	/// </summary>
 	private static readonly BigInteger GAMMA = Q.Subtract(BigInteger.ValueOf(2)).ModPow(Q.Subtract(BigInteger.ONE).Divide(BigInteger.ValueOf(12)), Q);
 
 	// The Frobenius images of Q on the twist: psi(x, y) = (x w^-2, y w^-3) raised to q and carried
@@ -100,32 +102,34 @@ public partial class Sm9Pairing {
 	// scratch of the sparse product that multiplies it in, which the square's fits in as well
 	private const int LOOP_SCRATCH = Fp4.SIZE + Fp2.SIZE + Fp12.MUL_SPARSE_SCRATCH;
 
-	/*
-	 * Doubles T = (X, Y, Z) in place - homogeneous projective coordinates on the twist
-	 * y^2 = x^3 + b', b' = 5u, so x = X/Z and y = Y/Z - and writes into l from lOff the coefficients
-	 * c0 || cY || cX of the tangent at T, whose value at P = (xP, yP) is c0 + cY yP v - cX xP w^2, as
-	 * {@link #line} multiplies it in. T is in t, from X, Y and Z, and s is scratch of LINE_SCRATCH
-	 * limbs.
-	 * <p>
-	 * On the image of the twist in E(F_p12) the tangent at T has slope lambda w^-1, with
-	 * lambda = 3x^2 / 2y the slope on the twist, and its value at P is
-	 * yP - y w^-3 - lambda w^-1 (xP - x w^-2). Times v = w^3 that is
-	 * (lambda x - y) + yP v - lambda xP w^2, and times 2YZ as well, clearing the denominators of
-	 * y and lambda = 3X^2 / 2YZ, it is (Y^2 - 3b'Z^2) + 2YZ yP v - 3X^2 xP w^2: T is on the curve,
-	 * Y^2 Z = X^3 + b'Z^3, so 3X^3 - 2Y^2 Z = Z(Y^2 - 3b'Z^2). The factor v 2YZ lies in F_p4, and
-	 * q^4 - 1 divides the final exponent (q^12 - 1) / N, so the final exponentiation takes it to 1.
-	 * <p>
-	 * The double is Costello, Lange and Naehrig's, times 4: X3 = 2XY (Y^2 - 9b'Z^2),
-	 * Y3 = (Y^2 + 9b'Z^2)^2 - 108 b'^2 Z^4 and Z3 = 8Y^3 Z. With the line it takes seven squares in
-	 * F_p2, 2XY and 2YZ among them as (X + Y)^2 - X^2 - Y^2 and (Y + Z)^2 - Y^2 - Z^2, and two
-	 * products, where the Jacobian doubling and its line took six squares and five products. The
-	 * squares and the product Y^2 2YZ are formed in full, as {@link Fp2#sqrWide} and
-	 * {@link Fp2#mulWide} form them, and each coefficient of the sums and multiples of them the
-	 * formulas take - 2YZ, 2XY, 3b'Z^2 = 15u Z^2, Y3 = (Y^2 + 9b'Z^2)^2 - 12(3b'Z^2)^2,
-	 * Z3 = 4Y^2 2YZ and 3X^2 - is formed from them unreduced and reduced once: sixteen reductions
-	 * where the doubling and its line took eighteen, and fourteen additions and subtractions in F_q
-	 * where they took forty-nine. Every wide value lies between -60q^2 and 25q^2.
-	 */
+	/// <summary>
+	/// Doubles T = (X, Y, Z) in place - homogeneous projective coordinates on the twist
+	/// y^2 = x^3 + b', b' = 5u, so x = X/Z and y = Y/Z - and writes into l from lOff the coefficients
+	/// c0 || cY || cX of the tangent at T, whose value at P = (xP, yP) is c0 + cY yP v - cX xP w^2, as
+	/// <c>line</c> multiplies it in. T is in t, from X, Y and Z, and s is scratch of LINE_SCRATCH
+	/// limbs.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// On the image of the twist in E(F_p12) the tangent at T has slope lambda w^-1, with
+	/// lambda = 3x^2 / 2y the slope on the twist, and its value at P is
+	/// yP - y w^-3 - lambda w^-1 (xP - x w^-2). Times v = w^3 that is
+	/// (lambda x - y) + yP v - lambda xP w^2, and times 2YZ as well, clearing the denominators of
+	/// y and lambda = 3X^2 / 2YZ, it is (Y^2 - 3b'Z^2) + 2YZ yP v - 3X^2 xP w^2: T is on the curve,
+	/// Y^2 Z = X^3 + b'Z^3, so 3X^3 - 2Y^2 Z = Z(Y^2 - 3b'Z^2). The factor v 2YZ lies in F_p4, and
+	/// q^4 - 1 divides the final exponent (q^12 - 1) / N, so the final exponentiation takes it to 1.
+	/// </para><para>
+	/// The double is Costello, Lange and Naehrig's, times 4: X3 = 2XY (Y^2 - 9b'Z^2),
+	/// Y3 = (Y^2 + 9b'Z^2)^2 - 108 b'^2 Z^4 and Z3 = 8Y^3 Z. With the line it takes seven squares in
+	/// F_p2, 2XY and 2YZ among them as (X + Y)^2 - X^2 - Y^2 and (Y + Z)^2 - Y^2 - Z^2, and two
+	/// products, where the Jacobian doubling and its line took six squares and five products. The
+	/// squares and the product Y^2 2YZ are formed in full, as <c>Fp2.sqrWide</c> and
+	/// <c>Fp2.mulWide</c> form them, and each coefficient of the sums and multiples of them the
+	/// formulas take - 2YZ, 2XY, 3b'Z^2 = 15u Z^2, Y3 = (Y^2 + 9b'Z^2)^2 - 12(3b'Z^2)^2,
+	/// Z3 = 4Y^2 2YZ and 3X^2 - is formed from them unreduced and reduced once: sixteen reductions
+	/// where the doubling and its line took eighteen, and fourteen additions and subtractions in F_q
+	/// where they took forty-nine. Every wide value lies between -60q^2 and 25q^2.</para>
+	/// </remarks>
 	private static void LineDouble(int[] t, int[] l, int lOff, int[] s) {
 		int n = Fp2.SIZE;
 		int w = Fp.WIDE;
@@ -199,20 +203,20 @@ public partial class Sm9Pairing {
 		Fp.ReduceWide(s, o, l, lOff + 2 * n + k);
 	}
 
-	/*
-	 * Adds the affine twist point (x2, y2), elements of F_p2 from offset 0, to T in place and writes
-	 * into l from lOff the coefficients of the line through the two, as {@link #lineDouble} does for
-	 * the tangent. With R = y2 Z - Y and H = x2 Z - X the slope on the twist is lambda = R / H, and
-	 * taking the line through (x2, y2) the value at P, times v as in {@link #lineDouble}, is
-	 * (lambda x2 - y2) + yP v - lambda xP w^2; times H it is (R x2 - H y2) + H yP v - R xP w^2, off by
-	 * the factor v H in F_p4. The sum is X3 = H A, Y3 = R(X H^2 - A) - Y H^3 and Z3 = Z H^3, for
-	 * A = R^2 Z - H^3 - 2X H^2: with the line, two squares in F_p2 and eleven products, where the
-	 * Jacobian addition and its line took three squares and ten products. A, Y3 and the line's
-	 * R x2 - H y2 are formed from products formed in full, unreduced, and reduced once, as
-	 * {@link #lineDouble} forms its sums: twenty-two reductions where the addition and its line took
-	 * twenty-six, and six additions and subtractions in F_q where they took sixteen. Every wide value
-	 * lies between -5q^2 and 7q^2.
-	 */
+	/// <summary>
+	/// Adds the affine twist point (x2, y2), elements of F_p2 from offset 0, to T in place and writes
+	/// into l from lOff the coefficients of the line through the two, as <c>lineDouble</c> does for
+	/// the tangent. With R = y2 Z - Y and H = x2 Z - X the slope on the twist is lambda = R / H, and
+	/// taking the line through (x2, y2) the value at P, times v as in <c>lineDouble</c>, is
+	/// (lambda x2 - y2) + yP v - lambda xP w^2; times H it is (R x2 - H y2) + H yP v - R xP w^2, off by
+	/// the factor v H in F_p4. The sum is X3 = H A, Y3 = R(X H^2 - A) - Y H^3 and Z3 = Z H^3, for
+	/// A = R^2 Z - H^3 - 2X H^2: with the line, two squares in F_p2 and eleven products, where the
+	/// Jacobian addition and its line took three squares and ten products. A, Y3 and the line's
+	/// R x2 - H y2 are formed from products formed in full, unreduced, and reduced once, as
+	/// <c>lineDouble</c> forms its sums: twenty-two reductions where the addition and its line took
+	/// twenty-six, and six additions and subtractions in F_q where they took sixteen. Every wide value
+	/// lies between -5q^2 and 7q^2.
+	/// </summary>
 	private static void LineAdd(int[] t, int[] x2, int[] y2, int[] l, int lOff, int[] s) {
 		int n = Fp2.SIZE;
 		int w = Fp.WIDE;
@@ -339,23 +343,24 @@ public partial class Sm9Pairing {
 		return count;
 	}
 
-	/*
-	 * The coefficients of the lines of Q's Miller loop, LINE limbs each, from T, given as
-	 * {@link #lineDouble} takes it, which it updates, in the order the loop multiplies them in: at
-	 * each digit of LOOP_NAF below its top one the tangent, and the line through Q when the digit is
-	 * 1, or through -Q = (x, -y) when it is -1, then the two lines of the Frobenius tail -
-	 * R-ate/optimal-ate: Q1 = pi(Q) = (x^q gamma^-2, y^q gamma^-3) added, and
-	 * Q2 = pi^2(Q) = (x gamma^-4, -y) subtracted, which is adding (x gamma^-4, y). They depend on Q
-	 * and T's starting point alone, not on P.
-	 * <p>
-	 * The non-adjacent form of 6t + 2 has ten digits that are not 0 below its top one, where its
-	 * binary form has fifteen bits set, so the loop takes ten lines through Q or -Q where it took
-	 * fifteen through Q. Miller's algorithm divides at each step by the vertical line through the
-	 * point it reaches, and where it subtracts Q by the one through Q as well; the loop leaves all of
-	 * them out, since their values at P, xP - x w^-2 for a point (x, y) of the twist, lie in F_p6,
-	 * w^-2 being w^4 / u, and q^6 - 1 divides the final exponent. The pairing is the one the binary
-	 * form gives.
-	 */
+	/// <summary>
+	/// The coefficients of the lines of Q's Miller loop, LINE limbs each, from T, given as
+	/// <c>lineDouble</c> takes it, which it updates, in the order the loop multiplies them in: at
+	/// each digit of LOOP_NAF below its top one the tangent, and the line through Q when the digit is
+	/// 1, or through -Q = (x, -y) when it is -1, then the two lines of the Frobenius tail -
+	/// R-ate/optimal-ate: Q1 = pi(Q) = (x^q gamma^-2, y^q gamma^-3) added, and
+	/// Q2 = pi^2(Q) = (x gamma^-4, -y) subtracted, which is adding (x gamma^-4, y). They depend on Q
+	/// and T's starting point alone, not on P.
+	/// </summary>
+	/// <remarks>
+	/// The non-adjacent form of 6t + 2 has ten digits that are not 0 below its top one, where its
+	/// binary form has fifteen bits set, so the loop takes ten lines through Q or -Q where it took
+	/// fifteen through Q. Miller's algorithm divides at each step by the vertical line through the
+	/// point it reaches, and where it subtracts Q by the one through Q as well; the loop leaves all of
+	/// them out, since their values at P, xP - x w^-2 for a point (x, y) of the twist, lie in F_p6,
+	/// w^-2 being w^4 / u, and q^6 - 1 divides the final exponent. The pairing is the one the binary
+	/// form gives.
+	/// </remarks>
 	private static int[] Lines(int[] t, Sm9g2Point q) {
 		int[] l = new int[LINES * LINE];
 		int[] s = new int[LINE_SCRATCH];
@@ -377,11 +382,11 @@ public partial class Sm9Pairing {
 		return l;
 	}
 
-	/*
-	 * The lines of Q's Miller loop from Q itself, T = (x, y, 1), computed on the first call for a Q
-	 * and kept with it. For {@link #multiPair}, whose Q are public: P2, or a master public key,
-	 * whose lines verification would otherwise recompute for every signature.
-	 */
+	/// <summary>
+	/// The lines of Q's Miller loop from Q itself, T = (x, y, 1), computed on the first call for a Q
+	/// and kept with it. For <see cref="Sm9Pairing.MultiPair"/>, whose Q are public: P2, or a master public key,
+	/// whose lines verification would otherwise recompute for every signature.
+	/// </summary>
 	private static int[] PublicLines(Sm9g2Point q) {
 		int[] l = q.millerLines;
 		if (l == null) {
@@ -395,10 +400,10 @@ public partial class Sm9Pairing {
 		return l;
 	}
 
-	/*
-	 * e(P, Q) for P in G1 (a point of E(F_q)) and Q in G2 (a point of the twist). P is taken to be
-	 * public.
-	 */
+	/// <summary>
+	/// e(P, Q) for P in G1 (a point of E(F_q)) and Q in G2 (a point of the twist). P is taken to be
+	/// public.
+	/// </summary>
 	public static Fp12 Pairing(ECPoint p, Sm9g2Point q) {
 		CheckArguments(p, q);
 		return Pair(Coordinates(p.Normalize()), q);
@@ -416,10 +421,10 @@ public partial class Sm9Pairing {
 		if (p == null || q == null) {
 			throw new System.ArgumentNullException(null, "SM9 pairing arguments cannot be null");
 		}
-		if (p.IsInfinity || !Sm9Curve.G1.Equals(p.Curve) || !p.IsValid()) {
+		if (p.IsInfinity || !Sm9Curve.G1.Equals(p.Curve) || !p.IsValid) {
 			throw new System.ArgumentException("SM9 pairing first argument is not a point of G1");
 		}
-		if (q.IsInfinity()) {
+		if (q.IsInfinity) {
 			throw new System.ArgumentException("SM9 pairing second argument is not a point of G2");
 		}
 	}
@@ -439,25 +444,26 @@ public partial class Sm9Pairing {
 		return FinalExponentiation(f);
 	}
 
-	/*
-	 * The product e(P_0, Q_0) e(P_1, Q_1) ... of the pairings of p[i] in G1 and q[i] in G2, in one
-	 * Miller loop, whose squarings the pairs share, and one final exponentiation. Signature
-	 * verification's w' = e(S, [h1]P2 + P_pub-s) g^h is, by bilinearity,
-	 * e([h1]S, P2) e(S + [h]P1, P_pub-s), which this gives in about the time of one
-	 * {@link #pairing}; and the pairing value a master public key fixes, e(P_pub-e, P2) or
-	 * e(P1, P_pub-s), whose arguments are public as well, is the product of one pair.
-	 * <p>
-	 * <b>For public arguments only.</b> Unlike {@link #pairing}, it does not randomise its
-	 * operands: the Miller loop starts from each Q itself and the final exponentiation takes no
-	 * random factor, so every value it works on is fixed by its arguments, and a private key passed
-	 * here would be exposed to whoever can observe the computation. The lines of each Q's loop
-	 * depend on Q alone, so they are computed on the Q's first use here and kept with it - P2's
-	 * once, and a master public key's for as long as the key object lives - where {@link #pairing}
-	 * computes its point's afresh, from a random representative, on every call. A pair with either
-	 * point at infinity contributes 1; the G1 points are validated as {@link #pairing} validates its
-	 * first argument, and brought to affine coordinates without a random draw, and the G2 points,
-	 * like its second, are taken to be points of G2.
-	 */
+	/// <summary>
+	/// The product e(P_0, Q_0) e(P_1, Q_1) ... of the pairings of p[i] in G1 and q[i] in G2, in one
+	/// Miller loop, whose squarings the pairs share, and one final exponentiation. Signature
+	/// verification's w' = e(S, [h1]P2 + P_pub-s) g^h is, by bilinearity,
+	/// e([h1]S, P2) e(S + [h]P1, P_pub-s), which this gives in about the time of one
+	/// <see cref="Sm9Pairing.Pairing"/>; and the pairing value a master public key fixes, e(P_pub-e, P2) or
+	/// e(P1, P_pub-s), whose arguments are public as well, is the product of one pair.
+	/// </summary>
+	/// <remarks>
+	/// For public arguments only. Unlike <see cref="Sm9Pairing.Pairing"/>, it does not randomise its
+	/// operands: the Miller loop starts from each Q itself and the final exponentiation takes no
+	/// random factor, so every value it works on is fixed by its arguments, and a private key passed
+	/// here would be exposed to whoever can observe the computation. The lines of each Q's loop
+	/// depend on Q alone, so they are computed on the Q's first use here and kept with it - P2's
+	/// once, and a master public key's for as long as the key object lives - where <see cref="Sm9Pairing.Pairing"/>
+	/// computes its point's afresh, from a random representative, on every call. A pair with either
+	/// point at infinity contributes 1; the G1 points are validated as <see cref="Sm9Pairing.Pairing"/> validates its
+	/// first argument, and brought to affine coordinates without a random draw, and the G2 points,
+	/// like its second, are taken to be points of G2.
+	/// </remarks>
 	public static Fp12 MultiPair(ECPoint[] p, Sm9g2Point[] q) {
 		if (p == null || q == null) {
 			throw new System.ArgumentNullException(null, "SM9 pairing arguments cannot be null");
@@ -472,10 +478,10 @@ public partial class Sm9Pairing {
 			if (p[i] == null || q[i] == null) {
 				throw new System.ArgumentNullException(null, "SM9 pairing arguments cannot be null");
 			}
-			if (!Sm9Curve.G1.Equals(p[i].Curve) || !p[i].IsValid()) {
+			if (!Sm9Curve.G1.Equals(p[i].Curve) || !p[i].IsValid) {
 				throw new System.ArgumentException("SM9 pairing first argument is not a point of G1");
 			}
-			if (p[i].IsInfinity || q[i].IsInfinity()) {
+			if (p[i].IsInfinity || q[i].IsInfinity) {
 				continue;
 			}
 			// public, so brought to affine coordinates by normalizeAll, whose inversion takes no
@@ -495,15 +501,15 @@ public partial class Sm9Pairing {
 		return PublicFinalExponentiation(MillerLoop(c, l, n));
 	}
 
-	/*
-	 * The product of the Miller loops of the first n pairs (P_j, Q_j), n at least 1, P_j given by
-	 * its affine coordinates, x negated, as {@link #coordinates} gives them, and Q_j by the
-	 * coefficients of its loop's lines, as {@link #lines} lists them: each step squares the
-	 * running value once for all of them. The running value starts at 1, which the first step would
-	 * square and then multiply by the first line: it starts at that line's value instead, and the
-	 * first step does not square it. It is squared and multiplied in place, on one scratch array for
-	 * the whole loop, which is erased at the end.
-	 */
+	/// <summary>
+	/// The product of the Miller loops of the first n pairs (P_j, Q_j), n at least 1, P_j given by
+	/// its affine coordinates, x negated, as <c>coordinates</c> gives them, and Q_j by the
+	/// coefficients of its loop's lines, as <c>lines</c> lists them: each step squares the
+	/// running value once for all of them. The running value starts at 1, which the first step would
+	/// square and then multiply by the first line: it starts at that line's value instead, and the
+	/// first step does not square it. It is squared and multiplied in place, on one scratch array for
+	/// the whole loop, which is erased at the end.
+	/// </summary>
 	private static Fp12 MillerLoop(int[][][] p, int[][] l, int n) {
 		// null until the first line is multiplied in, standing for 1 - see line
 		int[] f = null;
@@ -533,22 +539,23 @@ public partial class Sm9Pairing {
 		return new Fp12(f);
 	}
 
-	/*
-	 * f^((q^12 - 1)/N), as (f^((q^6 - 1)(q^2 + 1)))^HARD with HARD = (q^4 - q^2 + 1)/N - N divides
-	 * q^4 - q^2 + 1, the twelfth cyclotomic polynomial at q: the first factor by the Frobenius, at
-	 * the cost of one inversion, and the second by {@link #hardPart}.
-	 * <p>
-	 * The random factors the Miller loop leaves in f - powers of the Z of the random representative
-	 * of Q that {@link #pairing} starts from - lie in F_p2, whose elements raised to q^6 - 1 give 1,
-	 * so the product f^(q^6) f^-1 the exponentiation starts with would give a value fixed by the
-	 * arguments - the user's key among them - for the steps after it to take as an operand. The
-	 * random factor rho - see {@link #hardPartKernel} - is therefore folded into f^-1 before that
-	 * product, which then gives f^(q^6 - 1) rho, so that from there on the exponentiation runs on a
-	 * random representative of that value, as the Miller loop runs on one of Q; what the first part
-	 * leaves of rho, the second takes to 1, and the result is unchanged. Folded into the product's
-	 * result, rho would leave that result, and the two steps that take it as an operand, fixed by
-	 * the arguments.
-	 */
+	/// <summary>
+	/// f^((q^12 - 1)/N), as (f^((q^6 - 1)(q^2 + 1)))^HARD with HARD = (q^4 - q^2 + 1)/N - N divides
+	/// q^4 - q^2 + 1, the twelfth cyclotomic polynomial at q: the first factor by the Frobenius, at
+	/// the cost of one inversion, and the second by <c>hardPart</c>.
+	/// </summary>
+	/// <remarks>
+	/// The random factors the Miller loop leaves in f - powers of the Z of the random representative
+	/// of Q that <see cref="Sm9Pairing.Pairing"/> starts from - lie in F_p2, whose elements raised to q^6 - 1 give 1,
+	/// so the product f^(q^6) f^-1 the exponentiation starts with would give a value fixed by the
+	/// arguments - the user's key among them - for the steps after it to take as an operand. The
+	/// random factor rho - see <c>hardPartKernel</c> - is therefore folded into f^-1 before that
+	/// product, which then gives f^(q^6 - 1) rho, so that from there on the exponentiation runs on a
+	/// random representative of that value, as the Miller loop runs on one of Q; what the first part
+	/// leaves of rho, the second takes to 1, and the result is unchanged. Folded into the product's
+	/// result, rho would leave that result, and the two steps that take it as an operand, fixed by
+	/// the arguments.
+	/// </remarks>
 	private static Fp12 FinalExponentiation(Fp12 f) {
 		int[] s = new int[Fp12.MUL_SCRATCH];
 		Fp12 f1 = Frobenius6(f).Multiply(f.Invert().Multiply(HardPartKernel(), s), s);
@@ -560,10 +567,10 @@ public partial class Sm9Pairing {
 		// (f^(q^6 - 1) rho)^((q^2 + 1) HARD)
 	}
 
-	/*
-	 * f^((q^12 - 1)/N) as {@link #finalExponentiation} takes it, without the random factor, for
-	 * an f that {@link #multiPair}'s public arguments fix.
-	 */
+	/// <summary>
+	/// f^((q^12 - 1)/N) as <c>finalExponentiation</c> takes it, without the random factor, for
+	/// an f that <see cref="Sm9Pairing.MultiPair"/>'s public arguments fix.
+	/// </summary>
 	private static Fp12 PublicFinalExponentiation(Fp12 f) {
 		int[] s = new int[Fp12.MUL_SCRATCH];
 		Fp12 f1 = Frobenius6(f).Multiply(f.Invert(), s);
@@ -575,19 +582,19 @@ public partial class Sm9Pairing {
 		// f1^((q^2 + 1) HARD)
 	}
 
-	/*
-	 * f^HARD for f in the cyclotomic subgroup, the subgroup of order q^4 - q^2 + 1 in which the first
-	 * part of the final exponentiation leaves its value. For the BN parameterisation
-	 * q = 36t^4 + 36t^3 + 24t^2 + 6t + 1, N = 36t^4 + 36t^3 + 18t^2 + 6t + 1, HARD is exactly
-	 * l3 q^3 + l2 q^2 + l1 q + l0 with l3 = 1, l2 = 6t^2 + 1, l1 = -36t^3 - 18t^2 - 12t + 1 and
-	 * l0 = -36t^3 - 30t^2 - 18t - 2, and raising to q, q^2 or q^3 is a Frobenius map. So, as Scott
-	 * et al. give it, f^HARD = y0 y1^2 y2^6 y3^12 y4^18 y5^30 y6^36 for y0 to y6 formed from f, f^t,
-	 * f^(t^2) and f^(t^3) by the Frobenius, products and inverses, and the chain below takes that
-	 * product in four squarings and nine products: three exponentiations by the 63-bit t where
-	 * {@link Fp12#pow} would take one by the 767-bit HARD. The value is the same, the expansion being
-	 * of HARD itself rather than of a multiple of it, and the inverses are conjugates, since
-	 * f^(q^6) = f^-1 in that subgroup.
-	 */
+	/// <summary>
+	/// f^HARD for f in the cyclotomic subgroup, the subgroup of order q^4 - q^2 + 1 in which the first
+	/// part of the final exponentiation leaves its value. For the BN parameterisation
+	/// q = 36t^4 + 36t^3 + 24t^2 + 6t + 1, N = 36t^4 + 36t^3 + 18t^2 + 6t + 1, HARD is exactly
+	/// l3 q^3 + l2 q^2 + l1 q + l0 with l3 = 1, l2 = 6t^2 + 1, l1 = -36t^3 - 18t^2 - 12t + 1 and
+	/// l0 = -36t^3 - 30t^2 - 18t - 2, and raising to q, q^2 or q^3 is a Frobenius map. So, as Scott
+	/// et al. give it, f^HARD = y0 y1^2 y2^6 y3^12 y4^18 y5^30 y6^36 for y0 to y6 formed from f, f^t,
+	/// f^(t^2) and f^(t^3) by the Frobenius, products and inverses, and the chain below takes that
+	/// product in four squarings and nine products: three exponentiations by the 63-bit t where
+	/// <see cref="Fp12.Pow"/> would take one by the 767-bit HARD. The value is the same, the expansion being
+	/// of HARD itself rather than of a multiple of it, and the inverses are conjugates, since
+	/// f^(q^6) = f^-1 in that subgroup.
+	/// </summary>
 	private static Fp12 HardPart(Fp12 f) {
 		Fp12 ft = PowT(f);
 		// f^t
@@ -630,33 +637,33 @@ public partial class Sm9Pairing {
 		return z;
 	}
 
-	/*
-	 * The random factor rho {@link #finalExponentiation} folds into the value it runs on, an element of
-	 * the subgroup of order HARD, in which what the first part of the final exponentiation leaves of
-	 * it, rho^(q^2 + 1), lies as well, for the second part to take to 1:
-	 * B^(e + 2^11 - 1), for a base B of that subgroup drawn once and kept - see {@link #kernelTable} -
-	 * and an e of 64 bits drawn for the call, taken by {@link #kernelPower} in ten squarings and ten
-	 * products, where drawing a uniform element of the subgroup, as {@link #randomKernelElement}
-	 * draws B, takes an inversion and two exponentiations by t. rho is thus one of 2^64 consecutive
-	 * powers of B, drawn independently for each call, rather than an element drawn uniformly from the
-	 * whole subgroup; the 2^11 - 1, which the comb's table adds, changes which powers they are and not
-	 * how one is drawn.
-	 */
+	/// <summary>
+	/// The random factor rho <c>finalExponentiation</c> folds into the value it runs on, an element of
+	/// the subgroup of order HARD, in which what the first part of the final exponentiation leaves of
+	/// it, rho^(q^2 + 1), lies as well, for the second part to take to 1:
+	/// B^(e + 2^11 - 1), for a base B of that subgroup drawn once and kept - see <c>kernelTable</c> -
+	/// and an e of 64 bits drawn for the call, taken by <c>kernelPower</c> in ten squarings and ten
+	/// products, where drawing a uniform element of the subgroup, as <c>randomKernelElement</c>
+	/// draws B, takes an inversion and two exponentiations by t. rho is thus one of 2^64 consecutive
+	/// powers of B, drawn independently for each call, rather than an element drawn uniformly from the
+	/// whole subgroup; the 2^11 - 1, which the comb's table adds, changes which powers they are and not
+	/// how one is drawn.
+	/// </summary>
 	private static Fp12 HardPartKernel() {
 		byte[] b = new byte[8];
-		CryptoServicesRegistrar.GetSecureRandom().NextBytes(b);
+		CryptoServicesRegistrar.SecureRandom.NextBytes(b);
 		long e = Pack.BigEndianToLong(b, 0);
 		Arrays.Clear(b);
 		return KernelPower(e);
 	}
 
-	/*
-	 * A random element of the subgroup of order HARD: y = z^((q^6 - 1)(q^2 + 1)) lies in the
-	 * subgroup of order q^4 - q^2 + 1 = N * HARD for any non-zero z, and y^N in the subgroup of order
-	 * HARD. N is q - 6t^2 exactly, so y^N = y^q (y^(t^2))^-6, the q-th power a Frobenius map and the
-	 * inverse a conjugate as in {@link #hardPart}: two exponentiations by the 63-bit t where
-	 * {@link Fp12#pow} would take one by the 256-bit N, for the same value.
-	 */
+	/// <summary>
+	/// A random element of the subgroup of order HARD: y = z^((q^6 - 1)(q^2 + 1)) lies in the
+	/// subgroup of order q^4 - q^2 + 1 = N * HARD for any non-zero z, and y^N in the subgroup of order
+	/// HARD. N is q - 6t^2 exactly, so y^N = y^q (y^(t^2))^-6, the q-th power a Frobenius map and the
+	/// inverse a conjugate as in <c>hardPart</c>: two exponentiations by the 63-bit t where
+	/// <see cref="Fp12.Pow"/> would take one by the 256-bit N, for the same value.
+	/// </summary>
 	private static Fp12 RandomKernelElement() {
 		Fp12 z = new Fp12(new Fp4(Fp2.RandomNonZero(), Fp2.RandomNonZero()), new Fp4(Fp2.RandomNonZero(), Fp2.RandomNonZero()), new Fp4(Fp2.RandomNonZero(), Fp2.RandomNonZero()));
 		Fp12 z1 = Frobenius6(z).Multiply(z.Invert());
@@ -683,16 +690,16 @@ public partial class Sm9Pairing {
 
 	private static readonly object KERNEL_TABLE_LOCK = new object();
 
-	/*
-	 * The table {@link #kernelPower} reads, 24 KB: the sixty-four elements
-	 * B^(1 + d0 + d1 2^11 + d2 2^22 + d3 2^33 + d4 2^44 + d5 2^55) for
-	 * d = d0 + 2d1 + 4d2 + 8d3 + 16d4 + 32d5 from 0 to 63, B being a random element of the subgroup of
-	 * order HARD that {@link #randomKernelElement} draws from the default source on the first call,
-	 * and that is kept, in the table, for as long as the class is loaded. The 1 in each entry's
-	 * exponent makes entry 0 B rather than 1, an element all but one of whose twelve coefficients are
-	 * 0, which a column whose bits are all 0 would otherwise multiply in. A call whose draw fails
-	 * leaves no table behind, and the next call draws again.
-	 */
+	/// <summary>
+	/// The table <c>kernelPower</c> reads, 24 KB: the sixty-four elements
+	/// B^(1 + d0 + d1 2^11 + d2 2^22 + d3 2^33 + d4 2^44 + d5 2^55) for
+	/// d = d0 + 2d1 + 4d2 + 8d3 + 16d4 + 32d5 from 0 to 63, B being a random element of the subgroup of
+	/// order HARD that <c>randomKernelElement</c> draws from the default source on the first call,
+	/// and that is kept, in the table, for as long as the class is loaded. The 1 in each entry's
+	/// exponent makes entry 0 B rather than 1, an element all but one of whose twelve coefficients are
+	/// 0, which a column whose bits are all 0 would otherwise multiply in. A call whose draw fails
+	/// leaves no table behind, and the next call draws again.
+	/// </summary>
 	private static int[] KernelTable() {
 		lock (KERNEL_TABLE_LOCK) {
 			if (kernelTable == null) {
@@ -718,25 +725,25 @@ public partial class Sm9Pairing {
 		}
 	}
 
-	/*
-	 * B^(e + 2^11 - 1) for the base B of {@link #kernelTable}, e read as an unsigned 64-bit value, by
-	 * Lim and Lee's comb: e's bits fall into eleven columns of six, column c holding bits c, c + 11,
-	 * c + 22, c + 33, c + 44 and c + 55 - bits 64 and 65, in the top two columns, lying past e and
-	 * taken as 0 - which pick out the entry T_c of the table that is B times the product of the
-	 * B^(2^(11 i)) whose bits are set, and the product of the T_c^(2^c) is B^e times the B^(2^c)
-	 * each entry's factor B contributes, B^(2^11 - 1) in all. From the top column down, each column
-	 * squares the running value and multiplies its entry in - ten squarings and ten products
-	 * whatever e is - and each entry is read out of the table in full, through {@link Fp12#lookup},
-	 * so that neither the operations nor the memory they read depend on e. Each column's scan
-	 * starts at an entry drawn at random for it, one byte each of an eleven-byte draw the call
-	 * makes, and wraps round, and the value it reads into is cleared first, so that the step of the
-	 * scan that moves the column's entry into place does not give the column's bits away either.
-	 */
+	/// <summary>
+	/// B^(e + 2^11 - 1) for the base B of <c>kernelTable</c>, e read as an unsigned 64-bit value, by
+	/// Lim and Lee's comb: e's bits fall into eleven columns of six, column c holding bits c, c + 11,
+	/// c + 22, c + 33, c + 44 and c + 55 - bits 64 and 65, in the top two columns, lying past e and
+	/// taken as 0 - which pick out the entry T_c of the table that is B times the product of the
+	/// B^(2^(11 i)) whose bits are set, and the product of the T_c^(2^c) is B^e times the B^(2^c)
+	/// each entry's factor B contributes, B^(2^11 - 1) in all. From the top column down, each column
+	/// squares the running value and multiplies its entry in - ten squarings and ten products
+	/// whatever e is - and each entry is read out of the table in full, through <c>Fp12.lookup</c>,
+	/// so that neither the operations nor the memory they read depend on e. Each column's scan
+	/// starts at an entry drawn at random for it, one byte each of an eleven-byte draw the call
+	/// makes, and wraps round, and the value it reads into is cleared first, so that the step of the
+	/// scan that moves the column's entry into place does not give the column's bits away either.
+	/// </summary>
 	private static Fp12 KernelPower(long e) {
 		int[] table = KernelTable();
 		// the entry each column's lookup starts its scan at, a byte drawn for it
 		byte[] starts = new byte[COMB_SPACING];
-		CryptoServicesRegistrar.GetSecureRandom().NextBytes(starts);
+		CryptoServicesRegistrar.SecureRandom.NextBytes(starts);
 		int[] r = new int[Fp12.SIZE];
 		int[] x = new int[Fp12.SIZE];
 		int[] t = new int[Fp12.MUL_SCRATCH];
@@ -768,14 +775,14 @@ public partial class Sm9Pairing {
 	// SM9G2Point.isInSubgroup multiplies by t over it
 	internal static readonly byte[] T_NAF = WNafUtilities.GenerateNaf(Sm9Curve.T);
 
-	/*
-	 * y^t for y in the cyclotomic subgroup, t being the BN parameter, which is public: y's successive
-	 * squares are formed in Karabina's compressed form, in four F_p2 products each, and those at the
-	 * non-zero digits of t's non-adjacent form are decompressed together, with one inversion, and
-	 * multiplied together - conjugated where the digit is -1, the conjugate of an element of the
-	 * subgroup being its inverse. The squaring {@link Fp12#pow} uses takes nine F_p2 squares, and its
-	 * binary form of t fourteen products.
-	 */
+	/// <summary>
+	/// y^t for y in the cyclotomic subgroup, t being the BN parameter, which is public: y's successive
+	/// squares are formed in Karabina's compressed form, in four F_p2 products each, and those at the
+	/// non-zero digits of t's non-adjacent form are decompressed together, with one inversion, and
+	/// multiplied together - conjugated where the digit is -1, the conjugate of an element of the
+	/// subgroup being its inverse. The squaring <see cref="Fp12.Pow"/> uses takes nine F_p2 squares, and its
+	/// binary form of t fourteen products.
+	/// </summary>
 	private static Fp12 PowT(Fp12 y) {
 		int count = 0;
 		for (int i = 0; i != T_NAF.Length; ++i) {
@@ -823,9 +830,7 @@ public partial class Sm9Pairing {
 
 	private const int C1 = 5 * Fp2.SIZE;
 
-	/*
-	 * z^(q^6): F_p2 is fixed, v^(q^6) = -v and w^(q^6) = gamma^6 w = -w.
-	 */
+	/// <summary>z^(q^6): F_p2 is fixed, v^(q^6) = -v and w^(q^6) = gamma^6 w = -w.</summary>
 	private static Fp12 Frobenius6(Fp12 z) {
 		int[] r = Arrays.Clone(z.limbs);
 		Fp2.Neg(r, A1, r, A1);
@@ -834,9 +839,7 @@ public partial class Sm9Pairing {
 		return new Fp12(r);
 	}
 
-	/*
-	 * z^(q^2): F_p2 is fixed, v^(q^2) = -v and w^(q^2) = gamma^2 w.
-	 */
+	/// <summary>z^(q^2): F_p2 is fixed, v^(q^2) = -v and w^(q^2) = gamma^2 w.</summary>
 	internal static Fp12 Frobenius2(Fp12 z) {
 		int[] x = z.limbs;
 		int[] r = new int[Fp12.SIZE];
@@ -851,10 +854,10 @@ public partial class Sm9Pairing {
 		return new Fp12(r);
 	}
 
-	/*
-	 * z^q: x^q is the conjugate of x in F_p2, v^q = gamma^3 v and w^q = gamma w.
-	 * {@link Fp12#powSecure} raises its base to q, q^2 and q^3 through this and {@link #frobenius2}.
-	 */
+	/// <summary>
+	/// z^q: x^q is the conjugate of x in F_p2, v^q = gamma^3 v and w^q = gamma w.
+	/// <see cref="Fp12.PowSecure"/> raises its base to q, q^2 and q^3 through this and <c>frobenius2</c>.
+	/// </summary>
 	internal static Fp12 Frobenius(Fp12 z) {
 		int[] x = z.limbs;
 		int[] r = new int[Fp12.SIZE];
@@ -873,11 +876,11 @@ public partial class Sm9Pairing {
 		Fp2.MulFp(r, off, gamma.limbs, 0, r, off);
 	}
 
-	/*
-	 * Serialize a G_T element to bytes per GM/T 0044.5: high dimension first,
-	 * recursively over the 1-2-4-12 tower (w^2, w^1, w^0; then v^1, v^0; then
-	 * u^1, u^0), 32 bytes per F_q component; 384 bytes total.
-	 */
+	/// <summary>
+	/// Serialize a G_T element to bytes per GM/T 0044.5: high dimension first,
+	/// recursively over the 1-2-4-12 tower (w^2, w^1, w^0; then v^1, v^0; then
+	/// u^1, u^0), 32 bytes per F_q component; 384 bytes total.
+	/// </summary>
 	public static byte[] ToBytes(Fp12 z) {
 		// the value serialised can be a secret - the pairing value a key is derived from - and
 		// Fp.encode takes each coefficient out of Montgomery form in constant time and erases its

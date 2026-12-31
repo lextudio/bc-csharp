@@ -11,7 +11,7 @@ namespace Org.BouncyCastle.Asn1.Pkcs
     {
         /// <summary>The default pseudo-random function, HMAC with SHA-1.</summary>
         public static readonly AlgorithmIdentifier DefaultPrf = new AlgorithmIdentifier(
-            PkcsObjectIdentifiers.IdHmacWithSha1, DerNull.Instance);
+            IPkcsObjectIdentifiers.IdHmacWithSha1, DerNull.Instance);
 
         /// <summary>Return an <see cref="Pbkdf2Params"/> from the given object.</summary>
         /// <param name="obj">

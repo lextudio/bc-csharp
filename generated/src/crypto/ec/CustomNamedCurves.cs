@@ -6,13 +6,13 @@ using CryptlibObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Cryptlib.Cryptl
 using Curve25519 = Org.BouncyCastle.Math.EC.Custom.Djb.Curve25519;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
-using GMObjectIdentifiers = Org.BouncyCastle.Asn1.GM.GMObjectIdentifiers;
+using IGMObjectIdentifiers = Org.BouncyCastle.Asn1.GM.IGMObjectIdentifiers;
 using GlvTypeBEndomorphism = Org.BouncyCastle.Math.EC.Endo.GlvTypeBEndomorphism;
 using GlvTypeBParameters = Org.BouncyCastle.Math.EC.Endo.GlvTypeBParameters;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using SM2P256V1Curve = Org.BouncyCastle.Math.EC.Custom.GM.SM2P256V1Curve;
 using ScalarSplitParameters = Org.BouncyCastle.Math.EC.Endo.ScalarSplitParameters;
-using SecObjectIdentifiers = Org.BouncyCastle.Asn1.Sec.SecObjectIdentifiers;
+using ISecObjectIdentifiers = Org.BouncyCastle.Asn1.Sec.ISecObjectIdentifiers;
 using SecP128R1Curve = Org.BouncyCastle.Math.EC.Custom.Sec.SecP128R1Curve;
 using SecP160K1Curve = Org.BouncyCastle.Math.EC.Custom.Sec.SecP160K1Curve;
 using SecP160R1Curve = Org.BouncyCastle.Math.EC.Custom.Sec.SecP160R1Curve;
@@ -792,13 +792,11 @@ public partial class CustomNamedCurves {
 		return (X9ECParametersHolder)nameToCurve.Get(global::Org.BouncyCastle.Utilities.Strings.ToLowerCase(name));
 	}
 
-	/*
-	 * return the X9ECParameters object for the named curve represented by the passed in object
-	 * identifier. Null if the curve isn't present.
-	 *
-	 * @param oid
-	 *            an object identifier representing a named curve, if present.
-	 */
+	/// <summary>
+	/// return the X9ECParameters object for the named curve represented by the passed in object
+	/// identifier. Null if the curve isn't present.
+	/// </summary>
+	/// <param name="oid">an object identifier representing a named curve, if present.</param>
 	public static X9ECParameters GetByOid(DerObjectIdentifier oid) {
 		X9ECParametersHolder holder = GetByOidLazy(oid);
 		return holder == null ? null : holder.Parameters;
@@ -808,26 +806,21 @@ public partial class CustomNamedCurves {
 		return (X9ECParametersHolder)oidToCurve.Get(oid);
 	}
 
-	/*
-	 * return the object identifier signified by the passed in name. Null if there is no object
-	 * identifier associated with name.
-	 *
-	 * @return the object identifier associated with name, if present.
-	 */
+	/// <summary>
+	/// return the object identifier signified by the passed in name. Null if there is no object
+	/// identifier associated with name.
+	/// </summary>
+	/// <returns>the object identifier associated with name, if present.</returns>
 	public static DerObjectIdentifier GetOid(string name) {
 		return (DerObjectIdentifier)nameToOID.Get(global::Org.BouncyCastle.Utilities.Strings.ToLowerCase(name));
 	}
 
-	/*
-	 * return the named curve name represented by the given object identifier.
-	 */
+	/// <summary>return the named curve name represented by the given object identifier.</summary>
 	public static string GetName(DerObjectIdentifier oid) {
 		return (string)oidToName.Get(oid);
 	}
 
-	/*
-	 * returns an enumeration containing the name strings for curves contained in this structure.
-	 */
+	/// <summary>returns an enumeration containing the name strings for curves contained in this structure.</summary>
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(names.Elements());
@@ -876,53 +869,53 @@ public partial class CustomNamedCurves {
 			DefineCurveWithOID("curve25519", CryptlibObjectIdentifiers.curvey25519, curve25519);
 			//        defineCurveWithOID("secp112r1", SECObjectIdentifiers.secp112r1, secp112r1);
 			//        defineCurveWithOID("secp112r2", SECObjectIdentifiers.secp112r2, secp112r2);
-			DefineCurveWithOID("secp128r1", SecObjectIdentifiers.SecP128r1, secp128r1);
+			DefineCurveWithOID("secp128r1", ISecObjectIdentifiers.SecP128r1, secp128r1);
 			//        defineCurveWithOID("secp128r2", SECObjectIdentifiers.secp128r2, secp128r2);
-			DefineCurveWithOID("secp160k1", SecObjectIdentifiers.SecP160k1, secp160k1);
-			DefineCurveWithOID("secp160r1", SecObjectIdentifiers.SecP160r1, secp160r1);
-			DefineCurveWithOID("secp160r2", SecObjectIdentifiers.SecP160r2, secp160r2);
-			DefineCurveWithOID("secp192k1", SecObjectIdentifiers.SecP192k1, secp192k1);
-			DefineCurveWithOID("secp192r1", SecObjectIdentifiers.SecP192r1, secp192r1);
-			DefineCurveWithOID("secp224k1", SecObjectIdentifiers.SecP224k1, secp224k1);
-			DefineCurveWithOID("secp224r1", SecObjectIdentifiers.SecP224r1, secp224r1);
-			DefineCurveWithOID("secp256k1", SecObjectIdentifiers.SecP256k1, secp256k1);
-			DefineCurveWithOID("secp256r1", SecObjectIdentifiers.SecP256r1, secp256r1);
-			DefineCurveWithOID("secp384r1", SecObjectIdentifiers.SecP384r1, secp384r1);
-			DefineCurveWithOID("secp521r1", SecObjectIdentifiers.SecP521r1, secp521r1);
-			DefineCurveWithOID("sect113r1", SecObjectIdentifiers.SecT113r1, sect113r1);
-			DefineCurveWithOID("sect113r2", SecObjectIdentifiers.SecT113r2, sect113r2);
-			DefineCurveWithOID("sect131r1", SecObjectIdentifiers.SecT131r1, sect131r1);
-			DefineCurveWithOID("sect131r2", SecObjectIdentifiers.SecT131r2, sect131r2);
-			DefineCurveWithOID("sect163k1", SecObjectIdentifiers.SecT163k1, sect163k1);
-			DefineCurveWithOID("sect163r1", SecObjectIdentifiers.SecT163r1, sect163r1);
-			DefineCurveWithOID("sect163r2", SecObjectIdentifiers.SecT163r2, sect163r2);
-			DefineCurveWithOID("sect193r1", SecObjectIdentifiers.SecT193r1, sect193r1);
-			DefineCurveWithOID("sect193r2", SecObjectIdentifiers.SecT193r2, sect193r2);
-			DefineCurveWithOID("sect233k1", SecObjectIdentifiers.SecT233k1, sect233k1);
-			DefineCurveWithOID("sect233r1", SecObjectIdentifiers.SecT233r1, sect233r1);
-			DefineCurveWithOID("sect239k1", SecObjectIdentifiers.SecT239k1, sect239k1);
-			DefineCurveWithOID("sect283k1", SecObjectIdentifiers.SecT283k1, sect283k1);
-			DefineCurveWithOID("sect283r1", SecObjectIdentifiers.SecT283r1, sect283r1);
-			DefineCurveWithOID("sect409k1", SecObjectIdentifiers.SecT409k1, sect409k1);
-			DefineCurveWithOID("sect409r1", SecObjectIdentifiers.SecT409r1, sect409r1);
-			DefineCurveWithOID("sect571k1", SecObjectIdentifiers.SecT571k1, sect571k1);
-			DefineCurveWithOID("sect571r1", SecObjectIdentifiers.SecT571r1, sect571r1);
-			DefineCurveWithOID("sm2p256v1", GMObjectIdentifiers.sm2p256v1, sm2p256v1);
-			DefineCurveAlias("B-163", SecObjectIdentifiers.SecT163r2);
-			DefineCurveAlias("B-233", SecObjectIdentifiers.SecT233r1);
-			DefineCurveAlias("B-283", SecObjectIdentifiers.SecT283r1);
-			DefineCurveAlias("B-409", SecObjectIdentifiers.SecT409r1);
-			DefineCurveAlias("B-571", SecObjectIdentifiers.SecT571r1);
-			DefineCurveAlias("K-163", SecObjectIdentifiers.SecT163k1);
-			DefineCurveAlias("K-233", SecObjectIdentifiers.SecT233k1);
-			DefineCurveAlias("K-283", SecObjectIdentifiers.SecT283k1);
-			DefineCurveAlias("K-409", SecObjectIdentifiers.SecT409k1);
-			DefineCurveAlias("K-571", SecObjectIdentifiers.SecT571k1);
-			DefineCurveAlias("P-192", SecObjectIdentifiers.SecP192r1);
-			DefineCurveAlias("P-224", SecObjectIdentifiers.SecP224r1);
-			DefineCurveAlias("P-256", SecObjectIdentifiers.SecP256r1);
-			DefineCurveAlias("P-384", SecObjectIdentifiers.SecP384r1);
-			DefineCurveAlias("P-521", SecObjectIdentifiers.SecP521r1);
+			DefineCurveWithOID("secp160k1", ISecObjectIdentifiers.SecP160k1, secp160k1);
+			DefineCurveWithOID("secp160r1", ISecObjectIdentifiers.SecP160r1, secp160r1);
+			DefineCurveWithOID("secp160r2", ISecObjectIdentifiers.SecP160r2, secp160r2);
+			DefineCurveWithOID("secp192k1", ISecObjectIdentifiers.SecP192k1, secp192k1);
+			DefineCurveWithOID("secp192r1", ISecObjectIdentifiers.SecP192r1, secp192r1);
+			DefineCurveWithOID("secp224k1", ISecObjectIdentifiers.SecP224k1, secp224k1);
+			DefineCurveWithOID("secp224r1", ISecObjectIdentifiers.SecP224r1, secp224r1);
+			DefineCurveWithOID("secp256k1", ISecObjectIdentifiers.SecP256k1, secp256k1);
+			DefineCurveWithOID("secp256r1", ISecObjectIdentifiers.SecP256r1, secp256r1);
+			DefineCurveWithOID("secp384r1", ISecObjectIdentifiers.SecP384r1, secp384r1);
+			DefineCurveWithOID("secp521r1", ISecObjectIdentifiers.SecP521r1, secp521r1);
+			DefineCurveWithOID("sect113r1", ISecObjectIdentifiers.SecT113r1, sect113r1);
+			DefineCurveWithOID("sect113r2", ISecObjectIdentifiers.SecT113r2, sect113r2);
+			DefineCurveWithOID("sect131r1", ISecObjectIdentifiers.SecT131r1, sect131r1);
+			DefineCurveWithOID("sect131r2", ISecObjectIdentifiers.SecT131r2, sect131r2);
+			DefineCurveWithOID("sect163k1", ISecObjectIdentifiers.SecT163k1, sect163k1);
+			DefineCurveWithOID("sect163r1", ISecObjectIdentifiers.SecT163r1, sect163r1);
+			DefineCurveWithOID("sect163r2", ISecObjectIdentifiers.SecT163r2, sect163r2);
+			DefineCurveWithOID("sect193r1", ISecObjectIdentifiers.SecT193r1, sect193r1);
+			DefineCurveWithOID("sect193r2", ISecObjectIdentifiers.SecT193r2, sect193r2);
+			DefineCurveWithOID("sect233k1", ISecObjectIdentifiers.SecT233k1, sect233k1);
+			DefineCurveWithOID("sect233r1", ISecObjectIdentifiers.SecT233r1, sect233r1);
+			DefineCurveWithOID("sect239k1", ISecObjectIdentifiers.SecT239k1, sect239k1);
+			DefineCurveWithOID("sect283k1", ISecObjectIdentifiers.SecT283k1, sect283k1);
+			DefineCurveWithOID("sect283r1", ISecObjectIdentifiers.SecT283r1, sect283r1);
+			DefineCurveWithOID("sect409k1", ISecObjectIdentifiers.SecT409k1, sect409k1);
+			DefineCurveWithOID("sect409r1", ISecObjectIdentifiers.SecT409r1, sect409r1);
+			DefineCurveWithOID("sect571k1", ISecObjectIdentifiers.SecT571k1, sect571k1);
+			DefineCurveWithOID("sect571r1", ISecObjectIdentifiers.SecT571r1, sect571r1);
+			DefineCurveWithOID("sm2p256v1", IGMObjectIdentifiers.sm2p256v1, sm2p256v1);
+			DefineCurveAlias("B-163", ISecObjectIdentifiers.SecT163r2);
+			DefineCurveAlias("B-233", ISecObjectIdentifiers.SecT233r1);
+			DefineCurveAlias("B-283", ISecObjectIdentifiers.SecT283r1);
+			DefineCurveAlias("B-409", ISecObjectIdentifiers.SecT409r1);
+			DefineCurveAlias("B-571", ISecObjectIdentifiers.SecT571r1);
+			DefineCurveAlias("K-163", ISecObjectIdentifiers.SecT163k1);
+			DefineCurveAlias("K-233", ISecObjectIdentifiers.SecT233k1);
+			DefineCurveAlias("K-283", ISecObjectIdentifiers.SecT283k1);
+			DefineCurveAlias("K-409", ISecObjectIdentifiers.SecT409k1);
+			DefineCurveAlias("K-571", ISecObjectIdentifiers.SecT571k1);
+			DefineCurveAlias("P-192", ISecObjectIdentifiers.SecP192r1);
+			DefineCurveAlias("P-224", ISecObjectIdentifiers.SecP224r1);
+			DefineCurveAlias("P-256", ISecObjectIdentifiers.SecP256r1);
+			DefineCurveAlias("P-384", ISecObjectIdentifiers.SecP384r1);
+			DefineCurveAlias("P-521", ISecObjectIdentifiers.SecP521r1);
 		}
 	}
 }

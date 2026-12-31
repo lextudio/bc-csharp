@@ -8,14 +8,12 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * Builder and holder class for preparing SP 800-56A compliant OtherInfo. The data is ultimately encoded as a DER SEQUENCE.
- * Empty octet strings are used to represent nulls in compulsory fields.
- */
+/// <summary>
+/// Builder and holder class for preparing SP 800-56A compliant OtherInfo. The data is ultimately encoded as a DER SEQUENCE.
+/// Empty octet strings are used to represent nulls in compulsory fields.
+/// </summary>
 public partial class DerOtherInfo {
-	/*
-	 * Builder to create OtherInfo
-	 */
+	/// <summary>Builder to create OtherInfo</summary>
 	public sealed partial class Builder {
 		internal readonly AlgorithmIdentifier algorithmID;
 
@@ -27,46 +25,34 @@ public partial class DerOtherInfo {
 
 		internal Asn1TaggedObject suppPrivInfo;
 
-		/*
-		 * Create a basic builder with just the compulsory fields.
-		 *
-		 * @param algorithmID the algorithm associated with this invocation of the KDF.
-		 * @param partyUInfo  sender party info.
-		 * @param partyVInfo  receiver party info.
-		 */
+		/// <summary>Create a basic builder with just the compulsory fields.</summary>
+		/// <param name="algorithmID">the algorithm associated with this invocation of the KDF.</param>
+		/// <param name="partyUInfo">sender party info.</param>
+		/// <param name="partyVInfo">receiver party info.</param>
 		public Builder(AlgorithmIdentifier algorithmID, byte[] partyUInfo, byte[] partyVInfo) {
 			this.algorithmID = algorithmID;
 			this.partyUInfo = DerUtilities.GetOctetString(partyUInfo);
 			this.partyVInfo = DerUtilities.GetOctetString(partyVInfo);
 		}
 
-		/*
-		 * Add optional supplementary public info (DER tagged, implicit, 0).
-		 *
-		 * @param suppPubInfo supplementary public info.
-		 * @return  the current builder instance.
-		 */
+		/// <summary>Add optional supplementary public info (DER tagged, implicit, 0).</summary>
+		/// <param name="suppPubInfo">supplementary public info.</param>
+		/// <returns>the current builder instance.</returns>
 		public DerOtherInfo.Builder WithSuppPubInfo(byte[] suppPubInfo) {
 			this.suppPubInfo = new DerTaggedObject(false, 0, DerUtilities.GetOctetString(suppPubInfo));
 			return this;
 		}
 
-		/*
-		 * Add optional supplementary private info (DER tagged, implicit, 1).
-		 *
-		 * @param suppPrivInfo supplementary private info.
-		 * @return the current builder instance.
-		 */
+		/// <summary>Add optional supplementary private info (DER tagged, implicit, 1).</summary>
+		/// <param name="suppPrivInfo">supplementary private info.</param>
+		/// <returns>the current builder instance.</returns>
 		public DerOtherInfo.Builder WithSuppPrivInfo(byte[] suppPrivInfo) {
 			this.suppPrivInfo = new DerTaggedObject(false, 1, DerUtilities.GetOctetString(suppPrivInfo));
 			return this;
 		}
 
-		/*
-		 * Build the KTSOtherInfo.
-		 *
-		 * @return an KTSOtherInfo containing the data.
-		 */
+		/// <summary>Build the KTSOtherInfo.</summary>
+		/// <returns>an KTSOtherInfo containing the data.</returns>
 		public DerOtherInfo Build() {
 			Asn1EncodableVector v = new Asn1EncodableVector();
 			v.Add(algorithmID);
@@ -88,7 +74,9 @@ public partial class DerOtherInfo {
 		this.sequence = sequence;
 	}
 
-	public virtual byte[] GetEncoded() {
-		return sequence.GetEncoded();
+	public virtual byte[] Encoded {
+		get {
+			return sequence.GetEncoded();
+		}
 	}
 }

@@ -9,14 +9,14 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * OCSP RFC 2560, RFC 6960
- * <pre>
- * ResponseBytes ::=       SEQUENCE {
- *     responseType   OBJECT IDENTIFIER,
- *     response       OCTET STRING }
- * </pre>
- */
+/// <summary>OCSP RFC 2560, RFC 6960</summary>
+/// <remarks>
+/// <code>
+/// ResponseBytes ::=       SEQUENCE {
+///     responseType   OBJECT IDENTIFIER,
+///     response       OCTET STRING }
+/// </code>
+/// </remarks>
 public partial class ResponseBytes : Asn1Encodable {
 	internal DerObjectIdentifier responseType;
 
@@ -61,14 +61,14 @@ public partial class ResponseBytes : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * ResponseBytes ::=       SEQUENCE {
-	 *     responseType   OBJECT IDENTIFIER,
-	 *     response       OCTET STRING }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// ResponseBytes ::=       SEQUENCE {
+	///     responseType   OBJECT IDENTIFIER,
+	///     response       OCTET STRING }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(responseType, response);
 	}

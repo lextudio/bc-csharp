@@ -9,7 +9,7 @@ public partial class SlhDsaPublicKeyParameters : SlhDsaKeyParameters {
 	private readonly byte[] pkRoot;
 
 	public SlhDsaPublicKeyParameters(SlhDsaParameters parameters, byte[] pkValues) : base(false, parameters) {
-		int n = parameters.GetN();
+		int n = parameters.N;
 		if (pkValues.Length != 2 * n) {
 			throw new System.ArgumentException("public key encoding does not match parameters");
 		}

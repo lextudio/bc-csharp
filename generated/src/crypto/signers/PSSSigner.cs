@@ -14,70 +14,67 @@ using RsaBlindingParameters = Org.BouncyCastle.Crypto.Parameters.RsaBlindingPara
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * RSA-PSS as described in PKCS# 1 v 2.1.
- * <p>
- * Note: the usual value for the salt length is the number of
- * bytes in the hash function.
- * <p>
- * The {@link #createRawSigner(AsymmetricBlockCipher, Digest)} family builds a signer that
- * operates on a <b>pre-computed</b> message hash (mHash) rather than the message itself.
- * RFC 8017 (PKCS#1 v2.2) sec. 9.1 EMSA-PSS first hashes the message M to mHash and then
- * salts and re-hashes; these factories replace only that first hash with a
- * {@link org.bouncycastle.crypto.digests.Prehash} pass-through, so the caller supplies
- * mHash via {@code update(...)} and the signer still performs the salt / M' / second-hash /
- * masking steps. The bytes supplied must be exactly the content digest's output length,
- * otherwise signing or verification fails with "Incorrect prehash size". This is the
- * lightweight-API equivalent of a "sign/verify pre-computed hash" entry point
- * (github #1145). See {@code org.bouncycastle.crypto.examples.RSAPSSPreComputedHashExample}.
- */
+/// <summary>RSA-PSS as described in PKCS# 1 v 2.1.</summary>
+/// <remarks>
+/// <para>
+/// Note: the usual value for the salt length is the number of
+/// bytes in the hash function.
+/// </para><para>
+/// The <see cref="PssSigner.CreateRawSigner"/> family builds a signer that
+/// operates on a pre-computed message hash (mHash) rather than the message itself.
+/// RFC 8017 (PKCS#1 v2.2) sec. 9.1 EMSA-PSS first hashes the message M to mHash and then
+/// salts and re-hashes; these factories replace only that first hash with a
+/// <see cref="Prehash"/> pass-through, so the caller supplies
+/// mHash via <c>update(...)</c> and the signer still performs the salt / M' / second-hash /
+/// masking steps. The bytes supplied must be exactly the content digest's output length,
+/// otherwise signing or verification fails with "Incorrect prehash size". This is the
+/// lightweight-API equivalent of a "sign/verify pre-computed hash" entry point
+/// (github #1145). See <c>org.bouncycastle.crypto.examples.RSAPSSPreComputedHashExample</c>.</para>
+/// </remarks>
 public partial class PssSigner : ISigner {
 	public const byte TrailerImplicit = unchecked((byte)(0xBC));
 
-	/*
-	 * Create a PSS signer/verifier that consumes a pre-computed message hash. The caller
-	 * feeds exactly {@code digest.getDigestSize()} bytes (the hash of the message under
-	 * {@code digest}) through {@code update(...)} before {@code generateSignature()} /
-	 * {@code verifySignature(...)}; {@code digest} is also used for the EMSA-PSS second
-	 * hash and the MGF1 mask, and the salt length defaults to the digest output length
-	 * with the implicit (0xBC) trailer.
-	 *
-	 * @param cipher the asymmetric cipher to use (e.g. a configured RSAEngine).
-	 * @param digest the digest the supplied hash was produced with.
-	 */
+	/// <summary>
+	/// Create a PSS signer/verifier that consumes a pre-computed message hash. The caller
+	/// feeds exactly <c>digest.getDigestSize()</c> bytes (the hash of the message under
+	/// <c>digest</c>) through <c>update(...)</c> before <c>generateSignature()</c> /
+	/// <c>verifySignature(...)</c>; <c>digest</c> is also used for the EMSA-PSS second
+	/// hash and the MGF1 mask, and the salt length defaults to the digest output length
+	/// with the implicit (0xBC) trailer.
+	/// </summary>
+	/// <param name="cipher">the asymmetric cipher to use (e.g. a configured RSAEngine).</param>
+	/// <param name="digest">the digest the supplied hash was produced with.</param>
 	public static PssSigner CreateRawSigner(IAsymmetricBlockCipher cipher, IDigest digest) {
 		return new PssSigner(cipher, Prehash.ForDigest(digest), digest, digest, digest.GetDigestSize(), TrailerImplicit);
 	}
 
-	/*
-	 * Create a PSS signer/verifier that consumes a pre-computed message hash, with the MGF
-	 * digest, salt length and trailer specified explicitly. The caller feeds exactly
-	 * {@code contentDigest.getDigestSize()} bytes (the pre-computed hash) through
-	 * {@code update(...)}; {@code contentDigest} performs the EMSA-PSS second hash and
-	 * {@code mgfDigest} drives the MGF1 mask.
-	 *
-	 * @param cipher the asymmetric cipher to use.
-	 * @param contentDigest the digest the supplied hash was produced with, also used for the second hash.
-	 * @param mgfDigest the digest to use for the MGF1 mask generation function.
-	 * @param sLen the length of the salt to use (in bytes).
-	 * @param trailer the trailer byte (usually {@link #TRAILER_IMPLICIT}).
-	 */
+	/// <summary>
+	/// Create a PSS signer/verifier that consumes a pre-computed message hash, with the MGF
+	/// digest, salt length and trailer specified explicitly. The caller feeds exactly
+	/// <c>contentDigest.getDigestSize()</c> bytes (the pre-computed hash) through
+	/// <c>update(...)</c>; <c>contentDigest</c> performs the EMSA-PSS second hash and
+	/// <c>mgfDigest</c> drives the MGF1 mask.
+	/// </summary>
+	/// <param name="cipher">the asymmetric cipher to use.</param>
+	/// <param name="contentDigest">the digest the supplied hash was produced with, also used for the second hash.</param>
+	/// <param name="mgfDigest">the digest to use for the MGF1 mask generation function.</param>
+	/// <param name="sLen">the length of the salt to use (in bytes).</param>
+	/// <param name="trailer">the trailer byte (usually <see cref="PssSigner.TrailerImplicit"/>).</param>
 	public static PssSigner CreateRawSigner(IAsymmetricBlockCipher cipher, IDigest contentDigest, IDigest mgfDigest, int sLen, byte trailer) {
 		return new PssSigner(cipher, Prehash.ForDigest(contentDigest), contentDigest, mgfDigest, sLen, trailer);
 	}
 
-	/*
-	 * Create a PSS signer/verifier that consumes a pre-computed message hash, using a fixed
-	 * salt (chiefly for known-answer testing where the salt must be reproducible). The caller
-	 * feeds exactly {@code contentDigest.getDigestSize()} bytes (the pre-computed hash) through
-	 * {@code update(...)}.
-	 *
-	 * @param cipher the asymmetric cipher to use.
-	 * @param contentDigest the digest the supplied hash was produced with, also used for the second hash.
-	 * @param mgfDigest the digest to use for the MGF1 mask generation function.
-	 * @param salt the fixed salt to use.
-	 * @param trailer the trailer byte (usually {@link #TRAILER_IMPLICIT}).
-	 */
+	/// <summary>
+	/// Create a PSS signer/verifier that consumes a pre-computed message hash, using a fixed
+	/// salt (chiefly for known-answer testing where the salt must be reproducible). The caller
+	/// feeds exactly <c>contentDigest.getDigestSize()</c> bytes (the pre-computed hash) through
+	/// <c>update(...)</c>.
+	/// </summary>
+	/// <param name="cipher">the asymmetric cipher to use.</param>
+	/// <param name="contentDigest">the digest the supplied hash was produced with, also used for the second hash.</param>
+	/// <param name="mgfDigest">the digest to use for the MGF1 mask generation function.</param>
+	/// <param name="salt">the fixed salt to use.</param>
+	/// <param name="trailer">the trailer byte (usually <see cref="PssSigner.TrailerImplicit"/>).</param>
 	public static PssSigner CreateRawSigner(IAsymmetricBlockCipher cipher, IDigest contentDigest, IDigest mgfDigest, byte[] salt, byte trailer) {
 		return new PssSigner(cipher, Prehash.ForDigest(contentDigest), contentDigest, mgfDigest, salt, trailer);
 	}
@@ -110,13 +107,10 @@ public partial class PssSigner : ISigner {
 
 	private byte trailer;
 
-	/*
-	 * basic constructor
-	 *
-	 * @param cipher the asymmetric cipher to use.
-	 * @param digest the digest to use.
-	 * @param sLen the length of the salt to use (in bytes).
-	 */
+	/// <summary>basic constructor</summary>
+	/// <param name="cipher">the asymmetric cipher to use.</param>
+	/// <param name="digest">the digest to use.</param>
+	/// <param name="sLen">the length of the salt to use (in bytes).</param>
 	public PssSigner(IAsymmetricBlockCipher cipher, IDigest digest, int sLen) : this(cipher, digest, sLen, TrailerImplicit) {
 	}
 
@@ -176,7 +170,7 @@ public partial class PssSigner : ISigner {
 		else {
 			@params = param;
 			if (forSigning) {
-				random = CryptoServicesRegistrar.GetSecureRandom();
+				random = CryptoServicesRegistrar.SecureRandom;
 			}
 		}
 		RsaKeyParameters kParam;
@@ -197,40 +191,32 @@ public partial class PssSigner : ISigner {
 		Reset();
 	}
 
-	/*
-	 * clear possible sensitive data
-	 */
+	/// <summary>clear possible sensitive data</summary>
 	private void ClearBlock(byte[] block) {
 		for (int i = 0; i != block.Length; i++) {
 			block[i] = 0;
 		}
 	}
 
-	/*
-	 * update the internal digest with the byte b
-	 */
+	/// <summary>update the internal digest with the byte b</summary>
 	public virtual void Update(byte b) {
 		contentDigest1.Update(b);
 	}
 
-	/*
-	 * update the internal digest with the byte array in
-	 */
+	/// <summary>update the internal digest with the byte array in</summary>
 	public virtual void BlockUpdate(byte[] @in, int off, int len) {
 		contentDigest1.BlockUpdate(@in, off, len);
 	}
 
-	/*
-	 * reset the internal state
-	 */
+	/// <summary>reset the internal state</summary>
 	public virtual void Reset() {
 		contentDigest1.Reset();
 	}
 
-	/*
-	 * generate a signature for the message we've been loaded with using
-	 * the key we were initialised with.
-	 */
+	/// <summary>
+	/// generate a signature for the message we've been loaded with using
+	/// the key we were initialised with.
+	/// </summary>
 	public virtual byte[] GenerateSignature() {
 		if (contentDigest1.GetDigestSize() != hLen) {
 			throw new System.InvalidOperationException();
@@ -260,10 +246,10 @@ public partial class PssSigner : ISigner {
 		return b;
 	}
 
-	/*
-	 * return true if the internal state represents the signature described
-	 * in the passed in array.
-	 */
+	/// <summary>
+	/// return true if the internal state represents the signature described
+	/// in the passed in array.
+	/// </summary>
 	public virtual bool VerifySignature(byte[] signature) {
 		if (contentDigest1.GetDigestSize() != hLen) {
 			throw new System.InvalidOperationException();
@@ -317,9 +303,7 @@ public partial class PssSigner : ISigner {
 		return true;
 	}
 
-	/*
-	 * int to octet string.
-	 */
+	/// <summary>int to octet string.</summary>
 	private void ItoOSP(int i, byte[] sp) {
 		sp[0] = (byte)(i >>> 24);
 		sp[1] = (byte)(i >>> 16);
@@ -339,9 +323,7 @@ public partial class PssSigner : ISigner {
 		}
 	}
 
-	/*
-	 * mask generator function, as described in PKCS1v2.
-	 */
+	/// <summary>mask generator function, as described in PKCS1v2.</summary>
 	private byte[] MaskGeneratorFunction1(byte[] Z, int zOff, int zLen, int length) {
 		byte[] mask = new byte[length];
 		byte[] hashBuf = new byte[mgfhLen];

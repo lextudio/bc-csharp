@@ -43,8 +43,8 @@ namespace Org.BouncyCastle.Crmf
         }
 
         /// <summary>Return the type of this control.</summary>
-        /// <returns><see cref="CrmfObjectIdentifiers.id_regCtrl_pkiPublicationInfo"/>.</returns>
-        public DerObjectIdentifier Type => CrmfObjectIdentifiers.id_regCtrl_pkiPublicationInfo;
+        /// <returns><see cref="ICrmfObjectIdentifiers.id_regCtrl_pkiPublicationInfo"/>.</returns>
+        public DerObjectIdentifier Type => ICrmfObjectIdentifiers.id_regCtrl_pkiPublicationInfo;
 
         /// <summary>Return the publication information associated with this control.</summary>
         /// <returns>A <see cref="PkiPublicationInfo"/> structure.</returns>

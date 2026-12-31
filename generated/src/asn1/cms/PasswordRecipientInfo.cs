@@ -13,18 +13,20 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-10.2.7">RFC 5652</a>:
- * Content encryption key delivery mechanisms.
- * <pre>
- * PasswordRecipientInfo ::= SEQUENCE {
- *     version       CMSVersion,   -- Always set to 0
- *     keyDerivationAlgorithm [0] KeyDerivationAlgorithmIdentifier
- *                             OPTIONAL,
- *     keyEncryptionAlgorithm KeyEncryptionAlgorithmIdentifier,
- *     encryptedKey  EncryptedKey }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-10.2.7">RFC 5652</see>:
+/// Content encryption key delivery mechanisms.
+/// </summary>
+/// <remarks>
+/// <code>
+/// PasswordRecipientInfo ::= SEQUENCE {
+///     version       CMSVersion,   -- Always set to 0
+///     keyDerivationAlgorithm [0] KeyDerivationAlgorithmIdentifier
+///                             OPTIONAL,
+///     keyEncryptionAlgorithm KeyEncryptionAlgorithmIdentifier,
+///     encryptedKey  EncryptedKey }
+/// </code>
+/// </remarks>
 public partial class PasswordRecipientInfo : Asn1Encodable {
 	private DerInteger version;
 
@@ -56,7 +58,7 @@ public partial class PasswordRecipientInfo : Asn1Encodable {
 			if (seq.Count != 4) {
 				throw new System.ArgumentException("expected sequence size of 4");
 			}
-			keyDerivationAlgorithm = AlgorithmIdentifier.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0), false);
+			keyDerivationAlgorithm = AlgorithmIdentifier.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), false);
 			keyEncryptionAlgorithm = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(2));
 			encryptedKey = (Asn1OctetString)seq.GetObjectAt(3);
 		}
@@ -69,32 +71,31 @@ public partial class PasswordRecipientInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return a PasswordRecipientInfo object from a tagged object.
-	 *
-	 * @param obj the tagged object holding the object we want.
-	 * @param explicit true if the object is meant to be explicitly
-	 *              tagged false otherwise.
-	 * @throws IllegalArgumentException if the object held by the
-	 *          tagged object cannot be converted.
-	 */
+	/// <summary>Return a PasswordRecipientInfo object from a tagged object.</summary>
+	/// <param name="obj">the tagged object holding the object we want.</param>
+	/// <param name="explicit">
+	/// true if the object is meant to be explicitly
+	///              tagged false otherwise.
+	/// </param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the object held by the
+	///          tagged object cannot be converted.
+	/// </remarks>
 	public static PasswordRecipientInfo GetInstance(Asn1TaggedObject obj, bool @explicit) {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Return a PasswordRecipientInfo object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link PasswordRecipientInfo} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with PasswordRecipientInfo structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a PasswordRecipientInfo object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="PasswordRecipientInfo"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with PasswordRecipientInfo structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static PasswordRecipientInfo GetInstance(object obj) {
 		if (obj is PasswordRecipientInfo) {
 			return (PasswordRecipientInfo)obj;
@@ -129,9 +130,7 @@ public partial class PasswordRecipientInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
 		v.Add(version);

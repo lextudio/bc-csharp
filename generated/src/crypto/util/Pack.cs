@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Crypto.Util;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * @deprecated use org.bouncycastle.util.pack
- */
+/// <remarks>Deprecated. use org.bouncycastle.util.pack</remarks>
 public abstract partial class Pack {
 	public static int BigEndianToInt(byte[] bs, int off) {
 		int n = (sbyte)bs[off] << 24;

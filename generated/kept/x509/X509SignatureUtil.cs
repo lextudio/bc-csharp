@@ -24,58 +24,58 @@ namespace Org.BouncyCastle.X509
              * depends on particular digest names in some cases (e.g. non-hyphenated SHA algorithms).
              */
 
-            if (PkcsObjectIdentifiers.MD5.Equals(digestAlgOid))
+            if (IPkcsObjectIdentifiers.Md5.Equals(digestAlgOid))
                 return "MD5";
 
-            if (OiwObjectIdentifiers.IdSha1.Equals(digestAlgOid))
+            if (IOiwObjectIdentifiers.IdSha1.Equals(digestAlgOid))
                 return "SHA1";
 
-            if (NistObjectIdentifiers.IdSha224.Equals(digestAlgOid))
+            if (INistObjectIdentifiers.IdSha224.Equals(digestAlgOid))
                 return "SHA224";
 
-            if (NistObjectIdentifiers.IdSha256.Equals(digestAlgOid))
+            if (INistObjectIdentifiers.IdSha256.Equals(digestAlgOid))
                 return "SHA256";
 
-            if (NistObjectIdentifiers.IdSha384.Equals(digestAlgOid))
+            if (INistObjectIdentifiers.IdSha384.Equals(digestAlgOid))
                 return "SHA384";
 
-            if (NistObjectIdentifiers.IdSha512.Equals(digestAlgOid))
+            if (INistObjectIdentifiers.IdSha512.Equals(digestAlgOid))
                 return "SHA512";
 
-            if (NistObjectIdentifiers.IdSha512_224.Equals(digestAlgOid))
+            if (INistObjectIdentifiers.IdSha512_224.Equals(digestAlgOid))
                 return "SHA512(224)";
 
-            if (NistObjectIdentifiers.IdSha512_256.Equals(digestAlgOid))
+            if (INistObjectIdentifiers.IdSha512_256.Equals(digestAlgOid))
                 return "SHA512(256)";
 
-            if (NistObjectIdentifiers.IdSha3_224.Equals(digestAlgOid))
+            if (INistObjectIdentifiers.IdSha3_224.Equals(digestAlgOid))
                 return "SHA3-224";
 
-            if (NistObjectIdentifiers.IdSha3_256.Equals(digestAlgOid))
+            if (INistObjectIdentifiers.IdSha3_256.Equals(digestAlgOid))
                 return "SHA3-256";
 
-            if (NistObjectIdentifiers.IdSha3_384.Equals(digestAlgOid))
+            if (INistObjectIdentifiers.IdSha3_384.Equals(digestAlgOid))
                 return "SHA3-384";
 
-            if (NistObjectIdentifiers.IdSha3_512.Equals(digestAlgOid))
+            if (INistObjectIdentifiers.IdSha3_512.Equals(digestAlgOid))
                 return "SHA3-512";
 
-            if (TeleTrusTObjectIdentifiers.RipeMD128.Equals(digestAlgOid))
+            if (ITeleTrusTObjectIdentifiers.RipeMD128.Equals(digestAlgOid))
                 return "RIPEMD128";
 
-            if (TeleTrusTObjectIdentifiers.RipeMD160.Equals(digestAlgOid))
+            if (ITeleTrusTObjectIdentifiers.RipeMD160.Equals(digestAlgOid))
                 return "RIPEMD160";
 
-            if (TeleTrusTObjectIdentifiers.RipeMD256.Equals(digestAlgOid))
+            if (ITeleTrusTObjectIdentifiers.RipeMD256.Equals(digestAlgOid))
                 return "RIPEMD256";
 
-            if (CryptoProObjectIdentifiers.GostR3411.Equals(digestAlgOid))
+            if (ICryptoProObjectIdentifiers.GostR3411.Equals(digestAlgOid))
                 return "GOST3411";
 
-            if (RosstandartObjectIdentifiers.id_tc26_gost_3411_12_256.Equals(digestAlgOid))
+            if (IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_256.Equals(digestAlgOid))
                 return "GOST3411-2012-256";
 
-            if (RosstandartObjectIdentifiers.id_tc26_gost_3411_12_512.Equals(digestAlgOid))
+            if (IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_512.Equals(digestAlgOid))
                 return "GOST3411-2012-512";
 
             return digestAlgOid.GetID();
@@ -88,13 +88,13 @@ namespace Org.BouncyCastle.X509
 
             if (!X509Utilities.IsAbsentParameters(sigAlgParams))
             {
-                if (PkcsObjectIdentifiers.IdRsassaPss.Equals(sigAlgOid))
+                if (IPkcsObjectIdentifiers.IdRsassaPss.Equals(sigAlgOid))
                 {
                     var rsassaPssParameters = RsassaPssParameters.GetInstance(sigAlgParams);
 
                     return GetDigestName(rsassaPssParameters.HashAlgorithm.Algorithm) + "withRSAandMGF1";
                 }
-                if (X9ObjectIdentifiers.ECDsaWithSha2.Equals(sigAlgOid))
+                if (IX9ObjectIdentifiers.ECDsaWithSha2.Equals(sigAlgOid))
                 {
                     AlgorithmIdentifier ecDsaParams = AlgorithmIdentifier.GetInstance(sigAlgParams);
 

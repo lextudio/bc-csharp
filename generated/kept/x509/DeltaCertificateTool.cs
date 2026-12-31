@@ -51,13 +51,13 @@ namespace Org.BouncyCastle.X509
             var dcdExtension = baseExtensions.GetExtension(X509Extensions.DRAFT_DeltaCertificateDescriptor) ??
                 throw new InvalidOperationException("no deltaCertificateDescriptor present");
 
-            var descriptor = DeltaCertificateDescriptor.GetInstance(dcdExtension.GetParsedValue());
+            var descriptor = DeltaCertificateDescriptor.GetInstance(dcdExtension.ParsedValue);
 
             var version = baseTbsCert.VersionNumber;
             var serialNumber = descriptor.SerialNumber;
             var signature = descriptor.Signature ?? baseTbsCert.Signature;
             var issuer = descriptor.Issuer ?? baseTbsCert.Issuer;
-            var validity = descriptor.GetValidityObject() ?? baseTbsCert.Validity;
+            var validity = descriptor.ValidityObject ?? baseTbsCert.Validity;
             var subject = descriptor.Subject ?? baseTbsCert.Subject;
             var subjectPublicKeyInfo = descriptor.SubjectPublicKeyInfo;
             var extensions = ExtractDeltaExtensions(descriptor.Extensions, baseExtensions);
@@ -100,7 +100,7 @@ namespace Org.BouncyCastle.X509
                 issuer = null;
             }
 
-            Validity validity = descriptor.GetValidityObject();
+            Validity validity = descriptor.ValidityObject;
             if (validity != null && validity.Equals(tbsCertificate.Validity))
             {
                 validity = null;

@@ -10,24 +10,23 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * ASN.1 def for Diffie-Hellman key exchange OtherInfo structure. See
- * RFC 2631, or X9.42, for further details.
- * <pre>
- *  OtherInfo ::= SEQUENCE {
- *      keyInfo KeySpecificInfo,
- *      partyAInfo [0] OCTET STRING OPTIONAL,
- *      suppPubInfo [2] OCTET STRING
- *  }
- * </pre>
- */
+/// <summary>
+/// ASN.1 def for Diffie-Hellman key exchange OtherInfo structure. See
+/// RFC 2631, or X9.42, for further details.
+/// </summary>
+/// <remarks>
+/// <code>
+///  OtherInfo ::= SEQUENCE {
+///      keyInfo KeySpecificInfo,
+///      partyAInfo [0] OCTET STRING OPTIONAL,
+///      suppPubInfo [2] OCTET STRING
+///  }
+/// </code>
+/// </remarks>
 public partial class OtherInfo : Asn1Encodable {
-	/*
-	 * Return a OtherInfo object from the passed in object.
-	 *
-	 * @param obj an object for conversion or a byte[].
-	 * @return a OtherInfo
-	 */
+	/// <summary>Return a OtherInfo object from the passed in object.</summary>
+	/// <param name="obj">an object for conversion or a byte[].</param>
+	/// <returns>a OtherInfo</returns>
 	public static OtherInfo GetInstance(object obj) {
 		if (obj is OtherInfo) {
 			return (OtherInfo)obj;
@@ -88,44 +87,32 @@ public partial class OtherInfo : Asn1Encodable {
 		this.suppPubInfo = suppPubInfo;
 	}
 
-	/*
-	 * Return the key specific info for the KEK/CEK.
-	 *
-	 * @return the key specific info.
-	 */
+	/// <summary>Return the key specific info for the KEK/CEK.</summary>
+	/// <returns>the key specific info.</returns>
 	public virtual KeySpecificInfo KeyInfo {
 		get {
 			return keyInfo;
 		}
 	}
 
-	/*
-	 * PartyA info for key deriviation.
-	 *
-	 * @return PartyA info.
-	 */
+	/// <summary>PartyA info for key deriviation.</summary>
+	/// <returns>PartyA info.</returns>
 	public virtual Asn1OctetString PartyAInfo {
 		get {
 			return partyAInfo;
 		}
 	}
 
-	/*
-	 * The length of the KEK to be generated as a 4 byte big endian.
-	 *
-	 * @return KEK length as a 4 byte big endian in an octet string.
-	 */
+	/// <summary>The length of the KEK to be generated as a 4 byte big endian.</summary>
+	/// <returns>KEK length as a 4 byte big endian in an octet string.</returns>
 	public virtual Asn1OctetString SuppPubInfo {
 		get {
 			return suppPubInfo;
 		}
 	}
 
-	/*
-	 * Return an ASN.1 primitive representation of this object.
-	 *
-	 * @return a DERSequence containing the OtherInfo values.
-	 */
+	/// <summary>Return an ASN.1 primitive representation of this object.</summary>
+	/// <returns>a DERSequence containing the OtherInfo values.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(keyInfo);

@@ -23,7 +23,7 @@ namespace Org.BouncyCastle.Crypto.Macs
         {
             if (parameters is ParametersWithIV ivParam)
             {
-                byte[] iv = ivParam.GetIV();
+                byte[] iv = ivParam.IV;
 
                 if (iv.Length < IV.Length)
                 {

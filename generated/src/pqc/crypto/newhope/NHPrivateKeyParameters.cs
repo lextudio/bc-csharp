@@ -11,7 +11,9 @@ public partial class NHPrivateKeyParameters : AsymmetricKeyParameter {
 		this.secData = Arrays.Clone(secData);
 	}
 
-	public virtual short[] GetSecData() {
-		return Arrays.Clone(secData);
+	public virtual short[] SecData {
+		get {
+			return Arrays.Clone(secData);
+		}
 	}
 }

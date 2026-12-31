@@ -14,19 +14,19 @@ using DefaultServiceProperties = Org.BouncyCastle.Crypto.Constraints.DefaultServ
 using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCipherKeyPairGenerator;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 
-/*
- * a Diffie-Hellman key pair generator.
- *
- * This generates keys consistent for use in the MTI/A0 key agreement protocol
- * as described in "Handbook of Applied Cryptography", Pages 516-519.
- */
+/// <summary>
+/// a Diffie-Hellman key pair generator.
+///
+/// This generates keys consistent for use in the MTI/A0 key agreement protocol
+/// as described in "Handbook of Applied Cryptography", Pages 516-519.
+/// </summary>
 public partial class DHKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private DHKeyGenerationParameters param;
 
 	public virtual void Init(KeyGenerationParameters param) {
 		this.param = (DHKeyGenerationParameters)param;
 		DHKeyGeneratorHelper.CheckPrivateValueLength(this.param.Parameters.P, this.param.Parameters.L);
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("DHKeyGen", ConstraintUtils.BitsOfSecurityFor(this.param.Parameters.P), this.param.Parameters, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("DHKeyGen", ConstraintUtils.BitsOfSecurityFor(this.param.Parameters.P), this.param.Parameters, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {

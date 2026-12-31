@@ -3,18 +3,18 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sdith;
 using Org.BouncyCastle.Sharpen;
 using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
 
-/*
- * GF(2^32) arithmetic helpers for SDitH, port of the reference gf2p32.c.
- * <p>
- * Tower-field construction:
- * <ul>
- *   <li>GF(2^16) = GF(256)[X] / (X^2 + X + 0x20), generator 0x118a.</li>
- *   <li>GF(2^32) = GF(2^16)[Y] / (Y^2 + Y + 0x2000), generator 0x8d1f8c20.</li>
- * </ul>
- * Multiplication is performed via log/exp tables (non-constant-time) for
- * compatibility with the reference; constant-time naive multiplication is also
- * provided for verification. The tables are lazily initialised.
- */
+/// <summary>GF(2^32) arithmetic helpers for SDitH, port of the reference gf2p32.c.</summary>
+/// <remarks>
+/// <para>
+/// Tower-field construction:
+/// </para><list type="bullet">
+///   <item><description>GF(2^16) = GF(256)[X] / (X^2 + X + 0x20), generator 0x118a.</description></item>
+///   <item><description>GF(2^32) = GF(2^16)[Y] / (Y^2 + Y + 0x2000), generator 0x8d1f8c20.</description></item>
+/// </list>
+/// Multiplication is performed via log/exp tables (non-constant-time) for
+/// compatibility with the reference; constant-time naive multiplication is also
+/// provided for verification. The tables are lazily initialised.
+/// </remarks>
 internal sealed partial class SDitHgf2p32 {
 	internal const int GEN_GF2P16 = 0x118a;
 

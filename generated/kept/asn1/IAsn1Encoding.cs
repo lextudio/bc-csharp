@@ -6,6 +6,6 @@ namespace Org.BouncyCastle.Asn1
     {
         void Encode(Asn1OutputStream asn1Out) => throw new System.NotSupportedException();
 
-        int GetLength() => throw new System.NotSupportedException();
+        int Length => throw new System.NotSupportedException();
     }
 }

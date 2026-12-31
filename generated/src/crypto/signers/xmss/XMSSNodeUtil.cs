@@ -4,30 +4,31 @@ using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
 internal partial class XmssNodeUtil {
-	/*
-	 * Compresses a WOTS+ public key to a single n-byte string.
-	 * <p>
-	 * The key and the length it is walked with arrive from two places - the array from publicKey,
-	 * len from wotsPlus - and nothing in the signature ties them together. They agree because every
-	 * caller takes the key from the same WOTSPlus instance it passes here, a line or two earlier:
-	 * BDS and BDSTreeHash from getPublicKey(), XMSSVerifierUtil from getPublicKeyFromSignature().
-	 * A key from another parameter set would index past the end of the array, or leave its tail
-	 * unread. That pairing is this method's real precondition and it is the caller's to keep.
-	 * </p>
-	 *
-	 * @param publicKey WOTS+ public key to compress.
-	 * @param address   the 32-byte encoding of this leaf's L-tree address. The caller owns it and
-	 *                  has set the L-tree address word, which is what names the leaf; this walk
-	 *                  writes the tree height and tree index words of it, and randomizeHash below
-	 *                  writes key-and-mask. Each of those three is written before the hash that
-	 *                  reads it, so what a previous leaf's walk left in them is gone before
-	 *                  anything is hashed.
-	 * @param key       an n-byte buffer the caller owns, and tmpMask a 2n-byte one, handed on to
-	 *                  randomizeHash for every node of this L-tree; see there for why one pair
-	 *                  serves a whole walk.
-	 * @param tmpMask   see key.
-	 * @return Compressed n-byte string of public key.
-	 */
+	/// <summary>Compresses a WOTS+ public key to a single n-byte string.</summary>
+	/// <param name="publicKey">WOTS+ public key to compress.</param>
+	/// <param name="address">
+	/// the 32-byte encoding of this leaf's L-tree address. The caller owns it and
+	///                  has set the L-tree address word, which is what names the leaf; this walk
+	///                  writes the tree height and tree index words of it, and randomizeHash below
+	///                  writes key-and-mask. Each of those three is written before the hash that
+	///                  reads it, so what a previous leaf's walk left in them is gone before
+	///                  anything is hashed.
+	/// </param>
+	/// <param name="key">
+	/// an n-byte buffer the caller owns, and tmpMask a 2n-byte one, handed on to
+	///                  randomizeHash for every node of this L-tree; see there for why one pair
+	///                  serves a whole walk.
+	/// </param>
+	/// <param name="tmpMask">see key.</param>
+	/// <returns>Compressed n-byte string of public key.</returns>
+	/// <remarks>
+	/// The key and the length it is walked with arrive from two places - the array from publicKey,
+	/// len from wotsPlus - and nothing in the signature ties them together. They agree because every
+	/// caller takes the key from the same WOTSPlus instance it passes here, a line or two earlier:
+	/// BDS and BDSTreeHash from getPublicKey(), XMSSVerifierUtil from getPublicKeyFromSignature().
+	/// A key from another parameter set would index past the end of the array, or leave its tail
+	/// unread. That pairing is this method's real precondition and it is the caller's to keep.
+	/// </remarks>
 	internal static XmssNode LTree(WotsPlus wotsPlus, WotsPlusPublicKeyParameters publicKey, byte[] address, byte[] key, byte[] tmpMask) {
 		int len = wotsPlus.GetParams().GetLen();
 		/* the key's blocks as the leaves of the L-tree, and the walk overwrites the array, not them */
@@ -48,31 +49,34 @@ internal partial class XmssNodeUtil {
 		return publicKeyNodes[0];
 	}
 
-	/*
-	 * Randomization of nodes in binary tree.
-	 * <p>
-	 * Unlike the addresses, the nodes reaching here are not always built a line earlier: they come
-	 * from a BDS state's stack, authentication path, kept nodes or a tree hash's tail, and such a
-	 * state can have arrived by deserialization. That they are there at all is settled where the
-	 * state enters rather than here - BDS.readObject refuses a stream carrying null collections or
-	 * null entries, BDS.validate walks every node a state holds, and nextAuthenticationPath names
-	 * the one node it fetches by index ("missing keep node in BDS state") because an NPE out of the
-	 * hash below would not say what was wrong. The equal-height check is a different thing again:
-	 * the algorithm only ever hashes two nodes of the same height together.
-	 * </p>
-	 *
-	 * @param left    Left node.
-	 * @param right   Right node.
-	 * @param address the 32-byte encoding of the address of the node being computed. The caller
-	 *                owns it and has written the words that name that node; this method writes the
-	 *                key-and-mask word of it, once before each of the three hashes below.
-	 * @param key     an n-byte buffer the caller owns, for the one of the three PRF results that H
-	 *                reads as a key rather than as the data it hashes.
-	 * @param tmpMask a 2n-byte buffer the caller owns, for the other two - the bitmasks, which are
-	 *                produced straight into it and which maskInto then turns into the masked pair
-	 *                H hashes.
-	 * @return Randomized hash of parent of left / right node.
-	 */
+	/// <summary>Randomization of nodes in binary tree.</summary>
+	/// <param name="left">Left node.</param>
+	/// <param name="right">Right node.</param>
+	/// <param name="address">
+	/// the 32-byte encoding of the address of the node being computed. The caller
+	///                owns it and has written the words that name that node; this method writes the
+	///                key-and-mask word of it, once before each of the three hashes below.
+	/// </param>
+	/// <param name="key">
+	/// an n-byte buffer the caller owns, for the one of the three PRF results that H
+	///                reads as a key rather than as the data it hashes.
+	/// </param>
+	/// <param name="tmpMask">
+	/// a 2n-byte buffer the caller owns, for the other two - the bitmasks, which are
+	///                produced straight into it and which maskInto then turns into the masked pair
+	///                H hashes.
+	/// </param>
+	/// <returns>Randomized hash of parent of left / right node.</returns>
+	/// <remarks>
+	/// Unlike the addresses, the nodes reaching here are not always built a line earlier: they come
+	/// from a BDS state's stack, authentication path, kept nodes or a tree hash's tail, and such a
+	/// state can have arrived by deserialization. That they are there at all is settled where the
+	/// state enters rather than here - BDS.readObject refuses a stream carrying null collections or
+	/// null entries, BDS.validate walks every node a state holds, and nextAuthenticationPath names
+	/// the one node it fetches by index ("missing keep node in BDS state") because an NPE out of the
+	/// hash below would not say what was wrong. The equal-height check is a different thing again:
+	/// the algorithm only ever hashes two nodes of the same height together.
+	/// </remarks>
 	internal static XmssNode RandomizeHash(WotsPlus wotsPlus, XmssNode left, XmssNode right, byte[] address, byte[] key, byte[] tmpMask) {
 		if (left.GetHeight() != right.GetHeight()) {
 			throw new System.InvalidOperationException("height of both nodes must be equal");

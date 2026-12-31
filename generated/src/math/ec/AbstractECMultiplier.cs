@@ -5,7 +5,7 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-public abstract partial class AbstractECMultiplier : ECMultiplier {
+public abstract partial class AbstractECMultiplier : IECMultiplier {
 	public virtual ECPoint Multiply(ECPoint p, BigInteger k) {
 		int sign = k.Signum();
 		if (sign == 0 || p.IsInfinity) {

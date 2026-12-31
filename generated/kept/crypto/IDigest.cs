@@ -6,7 +6,7 @@ namespace Org.BouncyCastle.Crypto
     {
 
         /// <summary>Return the size, in bytes, of the internal buffer used by this digest.</summary>
-        /// <returns>The size, in bytes, of the internal buffer used by this digest.</returns>
-        int GetByteLength() => throw new System.NotSupportedException();
+        /// <value>The size, in bytes, of the internal buffer used by this digest.</value>
+        int ByteLength => throw new System.NotSupportedException();
     }
 }

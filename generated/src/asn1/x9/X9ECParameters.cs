@@ -15,11 +15,11 @@ using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using IFiniteField = Org.BouncyCastle.Math.Field.IFiniteField;
 using IPolynomialExtensionField = Org.BouncyCastle.Math.Field.IPolynomialExtensionField;
 
-/*
- * ASN.1 def for Elliptic-Curve ECParameters structure. See
- * X9.62, for further details.
- */
-public partial class X9ECParameters : Asn1Encodable, X9ObjectIdentifiers {
+/// <summary>
+/// ASN.1 def for Elliptic-Curve ECParameters structure. See
+/// X9.62, for further details.
+/// </summary>
+public partial class X9ECParameters : Asn1Encodable, IX9ObjectIdentifiers {
 	private static readonly BigInteger ONE = BigInteger.ValueOf(1);
 
 	private X9FieldID fieldID;
@@ -68,7 +68,7 @@ public partial class X9ECParameters : Asn1Encodable, X9ObjectIdentifiers {
 		}
 		else if (ECAlgorithms.IsF2mField(@field)) {
 			IPolynomialExtensionField f2mField = (IPolynomialExtensionField)@field;
-			int[] exponents = f2mField.MinimalPolynomial.GetExponentsPresent();
+			int[] exponents = f2mField.MinimalPolynomial.ExponentsPresent;
 			if (exponents.Length == 3) {
 				this.fieldID = new X9FieldID(exponents[2], exponents[1]);
 			}
@@ -119,59 +119,50 @@ public partial class X9ECParameters : Asn1Encodable, X9ObjectIdentifiers {
 	}
 
 	public virtual byte[] GetSeed() {
-		return curve.GetSeed();
+		return curve.Seed;
 	}
 
 	public virtual bool HasSeed() {
 		return curve.HasSeed();
 	}
 
-	/*
-	 * Return the ASN.1 entry representing the Curve.
-	 *
-	 * @return the X9Curve for the curve in these parameters.
-	 */
+	/// <summary>Return the ASN.1 entry representing the Curve.</summary>
+	/// <returns>the X9Curve for the curve in these parameters.</returns>
 	public virtual X9Curve CurveEntry {
 		get {
 			return curve;
 		}
 	}
 
-	/*
-	 * Return the ASN.1 entry representing the FieldID.
-	 *
-	 * @return the X9FieldID for the FieldID in these parameters.
-	 */
+	/// <summary>Return the ASN.1 entry representing the FieldID.</summary>
+	/// <returns>the X9FieldID for the FieldID in these parameters.</returns>
 	public virtual X9FieldID FieldIDEntry {
 		get {
 			return fieldID;
 		}
 	}
 
-	/*
-	 * Return the ASN.1 entry representing the base point G.
-	 *
-	 * @return the X9ECPoint for the base point in these parameters.
-	 */
+	/// <summary>Return the ASN.1 entry representing the base point G.</summary>
+	/// <returns>the X9ECPoint for the base point in these parameters.</returns>
 	public virtual X9ECPoint BaseEntry {
 		get {
 			return g;
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  ECParameters ::= SEQUENCE {
-	 *      version         INTEGER { ecpVer1(1) } (ecpVer1),
-	 *      fieldID         FieldID {{FieldTypes}},
-	 *      curve           X9Curve,
-	 *      base            X9ECPoint,
-	 *      order           INTEGER,
-	 *      cofactor        INTEGER OPTIONAL
-	 *  }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  ECParameters ::= SEQUENCE {
+	///      version         INTEGER { ecpVer1(1) } (ecpVer1),
+	///      fieldID         FieldID {{FieldTypes}},
+	///      curve           X9Curve,
+	///      base            X9ECPoint,
+	///      order           INTEGER,
+	///      cofactor        INTEGER OPTIONAL
+	///  }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(6);
 		v.Add(new DerInteger(ONE));

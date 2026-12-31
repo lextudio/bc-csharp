@@ -10,17 +10,16 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using BerSequence = Org.BouncyCastle.Asn1.BerSequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc3274">RFC 3274</a>: CMS Compressed Data.
- *
- * <pre>
- * CompressedData ::= SEQUENCE {
- *     version CMSVersion,
- *     compressionAlgorithm CompressionAlgorithmIdentifier,
- *     encapContentInfo EncapsulatedContentInfo
- * }
- * </pre>
- */
+/// <summary><see href="https://tools.ietf.org/html/rfc3274">RFC 3274</see>: CMS Compressed Data.</summary>
+/// <remarks>
+/// <code>
+/// CompressedData ::= SEQUENCE {
+///     version CMSVersion,
+///     compressionAlgorithm CompressionAlgorithmIdentifier,
+///     encapContentInfo EncapsulatedContentInfo
+/// }
+/// </code>
+/// </remarks>
 public partial class CompressedData : Asn1Encodable {
 	private DerInteger version;
 
@@ -43,32 +42,31 @@ public partial class CompressedData : Asn1Encodable {
 		this.encapContentInfo = ContentInfo.GetInstance(seq.GetObjectAt(2));
 	}
 
-	/*
-	 * Return a CompressedData object from a tagged object.
-	 *
-	 * @param ato the tagged object holding the object we want.
-	 * @param isExplicit true if the object is meant to be explicitly
-	 *              tagged false otherwise.
-	 * @throws IllegalArgumentException if the object held by the
-	 *          tagged object cannot be converted.
-	 */
+	/// <summary>Return a CompressedData object from a tagged object.</summary>
+	/// <param name="ato">the tagged object holding the object we want.</param>
+	/// <param name="isExplicit">
+	/// true if the object is meant to be explicitly
+	///              tagged false otherwise.
+	/// </param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the object held by the
+	///          tagged object cannot be converted.
+	/// </remarks>
 	public static CompressedData GetInstance(Asn1TaggedObject ato, bool isExplicit) {
 		return GetInstance(Asn1Sequence.GetInstance(ato, isExplicit));
 	}
 
-	/*
-	 * Return a CompressedData object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link CompressedData} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with CompressedData structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a CompressedData object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="CompressedData"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with CompressedData structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static CompressedData GetInstance(object obj) {
 		if (obj is CompressedData) {
 			return (CompressedData)obj;

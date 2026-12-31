@@ -14,14 +14,14 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <pre>
- *     ECC-CMS-SharedInfo ::= SEQUENCE {
- *        keyInfo AlgorithmIdentifier,
- *        entityUInfo [0] EXPLICIT OCTET STRING OPTIONAL,
- *        suppPubInfo [2] EXPLICIT OCTET STRING   }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     ECC-CMS-SharedInfo ::= SEQUENCE {
+///        keyInfo AlgorithmIdentifier,
+///        entityUInfo [0] EXPLICIT OCTET STRING OPTIONAL,
+///        suppPubInfo [2] EXPLICIT OCTET STRING   }
+/// </code>
+/// </summary>
 public partial class ECC_CMS_SharedInfo : Asn1Encodable {
 	private readonly AlgorithmIdentifier keyInfo;
 
@@ -61,21 +61,22 @@ public partial class ECC_CMS_SharedInfo : Asn1Encodable {
 			throw new System.ArgumentException("suppPubInfo missing");
 		}
 		this.entityUInfo = entityUInfo;
-		this.suppPubInfo = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(i++), IBerTags.CONTEXT_SPECIFIC, 2), true).GetOctets();
+		this.suppPubInfo = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(i++), IBerTags.ContextSpecific, 2), true).GetOctets();
 		if (i != seq.Count) {
 			throw new System.ArgumentException("unexpected element at position " + i);
 		}
 	}
 
-	/*
-	 * Return an ECC-CMS-SharedInfo object from a tagged object.
-	 *
-	 * @param obj      the tagged object holding the object we want.
-	 * @param explicit true if the object is meant to be explicitly
-	 *                 tagged false otherwise.
-	 * @throws IllegalArgumentException if the object held by the
-	 *                                  tagged object cannot be converted.
-	 */
+	/// <summary>Return an ECC-CMS-SharedInfo object from a tagged object.</summary>
+	/// <param name="obj">the tagged object holding the object we want.</param>
+	/// <param name="explicit">
+	/// true if the object is meant to be explicitly
+	///                 tagged false otherwise.
+	/// </param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the object held by the
+	///                                  tagged object cannot be converted.
+	/// </remarks>
 	public static ECC_CMS_SharedInfo GetInstance(Asn1TaggedObject obj, bool @explicit) {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
@@ -90,9 +91,7 @@ public partial class ECC_CMS_SharedInfo : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(keyInfo);

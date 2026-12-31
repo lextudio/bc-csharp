@@ -19,8 +19,10 @@ public partial class NtruLPRimePrivateKeyParameters : NtruLPRimeKeyParameters {
 		this.hash = Arrays.Clone(hash);
 	}
 
-	public virtual byte[] GetEnca() {
-		return Arrays.Clone(enca);
+	public virtual byte[] Enca {
+		get {
+			return Arrays.Clone(enca);
+		}
 	}
 
 	public virtual byte[] GetPk() {
@@ -31,12 +33,14 @@ public partial class NtruLPRimePrivateKeyParameters : NtruLPRimeKeyParameters {
 		return Arrays.Clone(rho);
 	}
 
-	public virtual byte[] GetHash() {
-		return Arrays.Clone(hash);
+	public virtual byte[] Hash {
+		get {
+			return Arrays.Clone(hash);
+		}
 	}
 
 	public virtual byte[] GetEncoded() {
-		byte[] key = new byte[Parameters.GetPrivateKeyBytes()];
+		byte[] key = new byte[Parameters.PrivateKeyBytes];
 		JavaSystem.Arraycopy(enca, 0, key, 0, enca.Length);
 		JavaSystem.Arraycopy(pk, 0, key, enca.Length, pk.Length);
 		JavaSystem.Arraycopy(rho, 0, key, enca.Length + pk.Length, rho.Length);

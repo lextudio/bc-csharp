@@ -4,18 +4,18 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
-/*
- * FAEST public key: encoded as {@code owfInput || owfOutput}.
- * Length matches {@link FaestParameters#getPkSize()}.
- */
+/// <summary>
+/// FAEST public key: encoded as <c>owfInput || owfOutput</c>.
+/// Length matches <see cref="FaestParameters.PkSize"/>.
+/// </summary>
 public partial class FaestPublicKeyParameters : AsymmetricKeyParameter {
 	private readonly FaestParameters parameters;
 
 	private readonly byte[] publicKey;
 
 	public FaestPublicKeyParameters(FaestParameters parameters, byte[] publicKey) : base(false) {
-		if (publicKey.Length != parameters.GetPkSize()) {
-			throw new System.ArgumentException("public key length must be " + parameters.GetPkSize() + ", got " + publicKey.Length);
+		if (publicKey.Length != parameters.PkSize) {
+			throw new System.ArgumentException("public key length must be " + parameters.PkSize + ", got " + publicKey.Length);
 		}
 		this.parameters = parameters;
 		this.publicKey = Arrays.Clone(publicKey);
@@ -33,13 +33,13 @@ public partial class FaestPublicKeyParameters : AsymmetricKeyParameter {
 		return parameters;
 	}
 
-	/* OWF input (the public OWF argument): first {@code owfInputSize} bytes. */
+	/// <summary>OWF input (the public OWF argument): first <c>owfInputSize</c> bytes.</summary>
 	internal virtual byte[] GetOwfInput() {
-		return Arrays.CopyOfRange(publicKey, 0, parameters.GetOwfInputSize());
+		return Arrays.CopyOfRange(publicKey, 0, parameters.OwfInputSize);
 	}
 
-	/* OWF output (the public OWF image): remaining bytes after the input. */
+	/// <summary>OWF output (the public OWF image): remaining bytes after the input.</summary>
 	internal virtual byte[] GetOwfOutput() {
-		return Arrays.CopyOfRange(publicKey, parameters.GetOwfInputSize(), publicKey.Length);
+		return Arrays.CopyOfRange(publicKey, parameters.OwfInputSize, publicKey.Length);
 	}
 }

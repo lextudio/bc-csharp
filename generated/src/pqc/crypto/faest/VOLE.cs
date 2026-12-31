@@ -2,35 +2,35 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * VOLE-in-the-Head construction for FAEST v2.0.
- * <p>
- * Sits on top of {@link BAVC}: each repetition's BAVC leaves are converted
- * into a row-wise VOLE correlation via the {@link #convertToVole} kernel.
- * {@link #commit} returns the prover-side ({@code u}, {@code v}, {@code c});
- * {@link #reconstruct} returns the verifier-side ({@code q}) given a BAVC
- * decommitment, the published correction {@code c}, and the decoded
- * challenge indices {@code iDelta}.
- * <p>
- * VOLE relation: for the {@code r}-th row of the resulting matrix,
- * {@code q[r] == v[r] ^ delta[r] * u} where {@code delta[r]} is the
- * concatenated bit of the challenge across repetitions. Repetition 0
- * contributes its rows unmasked (delta-bit applied as 0 by convention);
- * subsequent repetitions XOR-mask {@code c[i-1]} into {@code q[r]}.
- * <p>
- * Source of truth: {@code vole.c}.
- */
+/// <summary>VOLE-in-the-Head construction for FAEST v2.0.</summary>
+/// <remarks>
+/// <para>
+/// Sits on top of <see cref="Bavc"/>: each repetition's BAVC leaves are converted
+/// into a row-wise VOLE correlation via the <c>convertToVole</c> kernel.
+/// <c>commit</c> returns the prover-side (<c>u</c>, <c>v</c>, <c>c</c>);
+/// <c>reconstruct</c> returns the verifier-side (<c>q</c>) given a BAVC
+/// decommitment, the published correction <c>c</c>, and the decoded
+/// challenge indices <c>iDelta</c>.
+/// </para><para>
+/// VOLE relation: for the <c>r</c>-th row of the resulting matrix,
+/// <c>q[r] == v[r] ^ delta[r] * u</c> where <c>delta[r]</c> is the
+/// concatenated bit of the challenge across repetitions. Repetition 0
+/// contributes its rows unmasked (delta-bit applied as 0 by convention);
+/// subsequent repetitions XOR-mask <c>c[i-1]</c> into <c>q[r]</c>.
+/// </para><para>
+/// Source of truth: <c>vole.c</c>.</para>
+/// </remarks>
 internal sealed partial class Vole {
-	/*
-	 * Tweak offset (high bit) used to disambiguate VOLE-related PRG calls from
-	 * BAVC tree-expansion calls. faest-ref: {@code vole.c:17}.
-	 */
+	/// <summary>
+	/// Tweak offset (high bit) used to disambiguate VOLE-related PRG calls from
+	/// BAVC tree-expansion calls. faest-ref: <c>vole.c:17</c>.
+	/// </summary>
 	private const long TWEAK_OFFSET = 0x80000000L;
 
 	private Vole() {
 	}
 
-	/* Output of {@link #commit}. */
+	/// <summary>Output of <c>commit</c>.</summary>
 	internal sealed partial class Commit {
 		internal readonly Bavc.Commitment bavc;
 
@@ -51,7 +51,7 @@ internal sealed partial class Vole {
 		}
 	}
 
-	/* Output of {@link #reconstruct}. */
+	/// <summary>Output of <c>reconstruct</c>.</summary>
 	internal sealed partial class Reconstruct {
 		internal readonly byte[] com;
 
@@ -65,14 +65,14 @@ internal sealed partial class Vole {
 		}
 	}
 
-	/* faest-ref: {@code vole_commit}, vole.c:68. */
+	/// <summary>faest-ref: <c>vole_commit</c>, vole.c:68.</summary>
 	internal static Vole.Commit DoCommit(byte[] rootKey, byte[] iv, int ellhat, FaestParameters @params) {
-		int lambda = @params.GetLambda();
-		int lambdaBytes = @params.GetLambdaBytes();
+		int lambda = @params.Lambda;
+		int lambdaBytes = @params.LambdaBytes;
 		int ellhatBytes = (ellhat + 7) >>> 3;
-		int tau = @params.GetTau();
-		int tau1 = @params.GetTau1();
-		int k = @params.GetK();
+		int tau = @params.Tau;
+		int tau1 = @params.Tau1;
+		int k = @params.K;
 		Bavc.Commitment bavc = Bavc.Commit(rootKey, iv, @params);
 		byte[][] v = Arrays.New<byte>(lambda, ellhatBytes);
 		byte[] ui = new byte[tau * ellhatBytes];
@@ -102,24 +102,21 @@ internal sealed partial class Vole {
 		return new Vole.Commit(bavc, c, u, v);
 	}
 
-	/*
-	 * Verifier-side reconstruction. faest-ref: {@code vole_reconstruct}, vole.c:105.
-	 * <p>
-	 * Returns {@code null} if BAVC reconstruction fails (malformed decommitment).
-	 */
+	/// <summary>Verifier-side reconstruction. faest-ref: <c>vole_reconstruct</c>, vole.c:105.</summary>
+	/// <remarks>Returns <c>null</c> if BAVC reconstruction fails (malformed decommitment).</remarks>
 	internal static Vole.Reconstruct DoReconstruct(byte[] decom, int[] iDelta, byte[] iv, byte[] c, int ellhat, FaestParameters @params) {
-		int lambda = @params.GetLambda();
-		int lambdaBytes = @params.GetLambdaBytes();
+		int lambda = @params.Lambda;
+		int lambdaBytes = @params.LambdaBytes;
 		int ellhatBytes = (ellhat + 7) >>> 3;
-		int tau = @params.GetTau();
-		int tau1 = @params.GetTau1();
-		int k = @params.GetK();
+		int tau = @params.Tau;
+		int tau1 = @params.Tau1;
+		int k = @params.K;
 		Bavc.Reconstruction bavcRec = Bavc.Reconstruct(decom, iDelta, iv, @params);
 		if (bavcRec == null) {
 			return null;
 		}
 		byte[] sd = new byte[(1 << k) * lambdaBytes];
-		byte[][] qtmp = Arrays.New<byte>(FaestParameters.MAX_LAMBDA, ellhatBytes);
+		byte[][] qtmp = Arrays.New<byte>(FaestParameters.MaxLambda, ellhatBytes);
 		byte[][] q = Arrays.New<byte>(lambda, ellhatBytes);
 		int qIdx = 0;
 		int sdIOff = 0;
@@ -165,23 +162,24 @@ internal sealed partial class Vole {
 		return new Vole.Reconstruct(bavcRec.h, q);
 	}
 
-	/*
-	 * Convert one repetition's BAVC leaves into a VOLE row-block. The number
-	 * of rows produced is the repetition's depth; the optional {@code u}
-	 * output is the "all-leaves-XOR" row, only populated when
-	 * {@code sd0_bot} is false (i.e. seed 0 is known &mdash; the prover side).
-	 * Returns the depth, which is also the number of rows written into
-	 * {@code v[vOff..]}. faest-ref: {@code ConvertToVole}, vole.c:23.
-	 *
-	 * @param sd0Bot         {@code true} during verify-side reconstruction:
-	 *                        the leaf at position 0 of {@code sd} is unknown
-	 *                        ({@code _|_}) and should NOT be PRG-expanded.
-	 * @param vOff           starting row index in the {@code v} matrix.
-	 */
+	/// <summary>
+	/// Convert one repetition's BAVC leaves into a VOLE row-block. The number
+	/// of rows produced is the repetition's depth; the optional <c>u</c>
+	/// output is the "all-leaves-XOR" row, only populated when
+	/// <c>sd0_bot</c> is false (i.e. seed 0 is known — the prover side).
+	/// Returns the depth, which is also the number of rows written into
+	/// <c>v[vOff..]</c>. faest-ref: <c>ConvertToVole</c>, vole.c:23.
+	/// </summary>
+	/// <param name="sd0Bot">
+	/// <c>true</c> during verify-side reconstruction:
+	///                        the leaf at position 0 of <c>sd</c> is unknown
+	///                        (<c>_|_</c>) and should NOT be PRG-expanded.
+	/// </param>
+	/// <param name="vOff">starting row index in the <c>v</c> matrix.</param>
 	internal static int ConvertToVole(byte[] iv, byte[] sd, int sdOff, bool sd0Bot, int i, int outLenBytes, byte[] u, int uOff, byte[][] v, int vOff, FaestParameters @params) {
-		int lambda = @params.GetLambda();
-		int tau1 = @params.GetTau1();
-		int k = @params.GetK();
+		int lambda = @params.Lambda;
+		int tau1 = @params.Tau1;
+		int k = @params.K;
 		int numInstances = Bavc.MaxNodeIndex(i, tau1, k);
 		int lambdaBytes = lambda / 8;
 		int depth = Bavc.MaxNodeDepth(i, tau1, k);

@@ -8,9 +8,7 @@ using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Implementation of WhirlpoolDigest, based on Java source published by Barreto and Rijmen.
- */
+/// <summary>Implementation of WhirlpoolDigest, based on Java source published by Barreto and Rijmen.</summary>
 public sealed partial class WhirlpoolDigest : IExtendedDigest, IMemoable {
 	private const int BITCOUNT_ARRAY_SIZE = 32;
 
@@ -64,7 +62,7 @@ public sealed partial class WhirlpoolDigest : IExtendedDigest, IMemoable {
 
 	private readonly CryptoServicePurpose purpose;
 
-	public WhirlpoolDigest() : this(CryptoServicePurpose.ANY) {
+	public WhirlpoolDigest() : this(CryptoServicePurpose.Any) {
 	}
 
 	public WhirlpoolDigest(CryptoServicePurpose purpose) {
@@ -78,9 +76,7 @@ public sealed partial class WhirlpoolDigest : IExtendedDigest, IMemoable {
 	}
 
 	// the current "cipher" state
-	/*
-	 * Copy constructor. This will copy the state of the provided message digest.
-	 */
+	/// <summary>Copy constructor. This will copy the state of the provided message digest.</summary>
 	public WhirlpoolDigest(WhirlpoolDigest originalDigest) {
 		this.purpose = originalDigest.purpose;
 		Reset(originalDigest);
@@ -126,9 +122,7 @@ public sealed partial class WhirlpoolDigest : IExtendedDigest, IMemoable {
 		return GetDigestSize();
 	}
 
-	/*
-	 * reset the chaining variables
-	 */
+	/// <summary>reset the chaining variables</summary>
 	public void Reset() {
 		// set variables to null, blank, whatever
 		_bufferPos = 0;
@@ -255,8 +249,10 @@ public sealed partial class WhirlpoolDigest : IExtendedDigest, IMemoable {
 		return rv;
 	}
 
-	public int GetByteLength() {
-		return BYTE_LENGTH;
+	public int ByteLength {
+		get {
+			return BYTE_LENGTH;
+		}
 	}
 
 	public IMemoable Copy() {

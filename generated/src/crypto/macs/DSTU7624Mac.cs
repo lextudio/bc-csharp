@@ -9,27 +9,27 @@ using IMac = Org.BouncyCastle.Crypto.IMac;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * Implementation of DSTU7624 MAC mode.
- * <p>
- * This is a CBC-MAC variant (a CBC chain whose final block is masked with kDelta = E(0) before the
- * last encryption) and, like raw CBC-MAC, it is defined only for input that is a whole number of
- * blocks: {@link #doFinal} rejects a trailing partial block with "input must be a multiple of
- * blocksize". The restriction is deliberate and is <b>not</b> relaxed by zero-padding the final
- * block. The MAC binds no message length, so zero-padding a partial block would make the tag of an
- * N-byte message collide with that of a longer message sharing the same final block once padded
- * (the documented ambiguity of ISO/IEC 9797-1 padding method 1). DSTU 7624:2014 specifies no
- * partial-block padding for this MAC and publishes no vector for one, so any padding scheme BC chose
- * (zero-pad, or the unambiguous 10* / ISO 9797-1 method 2 that CMAC uses) would be non-conformant
- * and non-interoperable. Callers needing to authenticate arbitrary-length input should pad to a
- * block boundary with an agreed scheme before calling update, or use a length-binding MAC such as
- * KGMac. See github #287.
- * </p>
- * <p>
- * An empty message is outside the domain of DSTU 7624:2014 sec. 9.1 (at least one block) and is
- * rejected by {@link #doFinal}; it would otherwise have the same tag as a single all-zero block.
- * </p>
- */
+/// <summary>Implementation of DSTU7624 MAC mode.</summary>
+/// <remarks>
+/// <para>
+/// This is a CBC-MAC variant (a CBC chain whose final block is masked with kDelta = E(0) before the
+/// last encryption) and, like raw CBC-MAC, it is defined only for input that is a whole number of
+/// blocks: <see cref="Dstu7624Mac.DoFinal"/> rejects a trailing partial block with "input must be a multiple of
+/// blocksize". The restriction is deliberate and is not relaxed by zero-padding the final
+/// block. The MAC binds no message length, so zero-padding a partial block would make the tag of an
+/// N-byte message collide with that of a longer message sharing the same final block once padded
+/// (the documented ambiguity of ISO/IEC 9797-1 padding method 1). DSTU 7624:2014 specifies no
+/// partial-block padding for this MAC and publishes no vector for one, so any padding scheme BC chose
+/// (zero-pad, or the unambiguous 10* / ISO 9797-1 method 2 that CMAC uses) would be non-conformant
+/// and non-interoperable. Callers needing to authenticate arbitrary-length input should pad to a
+/// block boundary with an agreed scheme before calling update, or use a length-binding MAC such as
+/// KGMac. See github #287.
+/// </para>
+/// <para>
+/// An empty message is outside the domain of DSTU 7624:2014 sec. 9.1 (at least one block) and is
+/// rejected by <see cref="Dstu7624Mac.DoFinal"/>; it would otherwise have the same tag as a single all-zero block.
+/// </para>
+/// </remarks>
 public partial class Dstu7624Mac : IMac {
 	private const int BITS_IN_BYTE = 8;
 

@@ -25,8 +25,10 @@ public partial class ECMqvBasicAgreement : IBasicAgreement {
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECMQV", this.privParams.StaticPrivateKey));
 	}
 
-	public virtual int GetFieldSize() {
-		return privParams.StaticPrivateKey.Parameters.Curve.FieldElementEncodingLength;
+	public virtual int FieldSize {
+		get {
+			return privParams.StaticPrivateKey.Parameters.Curve.FieldElementEncodingLength;
+		}
 	}
 
 	public virtual BigInteger CalculateAgreement(ICipherParameters pubKey) {
@@ -53,7 +55,7 @@ public partial class ECMqvBasicAgreement : IBasicAgreement {
 	private static ECPoint CalculateMqvAgreement(ECDomainParameters parameters, ECPrivateKeyParameters d1U, ECPrivateKeyParameters d2U, ECPublicKeyParameters Q2U, ECPublicKeyParameters Q1V, ECPublicKeyParameters Q2V) {
 		BigInteger n = parameters.N;
 		int e = (n.BitLength() + 1) / 2;
-		BigInteger powE = IECConstants.ONE.ShiftLeft(e);
+		BigInteger powE = IECConstants.One.ShiftLeft(e);
 		ECCurve curve = parameters.Curve;
 		// The Q2U public key is optional - but will be calculated for us if it wasn't present
 		ECPoint q2u = ECAlgorithms.CleanPoint(curve, Q2U.Q);

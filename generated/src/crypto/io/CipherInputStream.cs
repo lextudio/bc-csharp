@@ -9,15 +9,16 @@ using ISkippingCipher = Org.BouncyCastle.Crypto.ISkippingCipher;
 using IStreamCipher = Org.BouncyCastle.Crypto.IStreamCipher;
 using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextException;
 
-/*
- * A CipherInputStream is composed of an InputStream and a cipher so that read() methods return data
- * that are read in from the underlying InputStream but have been additionally processed by the
- * Cipher. The cipher must be fully initialized before being used by a CipherInputStream.
- * <p>
- * For example, if the Cipher is initialized for decryption, the
- * CipherInputStream will attempt to read in data and decrypt them,
- * before returning the decrypted data.
- */
+/// <summary>
+/// A CipherInputStream is composed of an InputStream and a cipher so that read() methods return data
+/// that are read in from the underlying InputStream but have been additionally processed by the
+/// Cipher. The cipher must be fully initialized before being used by a CipherInputStream.
+/// </summary>
+/// <remarks>
+/// For example, if the Cipher is initialized for decryption, the
+/// CipherInputStream will attempt to read in data and decrypt them,
+/// before returning the decrypted data.
+/// </remarks>
 public partial class CipherInputStream : FilterInputStream {
 	private const int INPUT_BUF_SIZE = 2048;
 
@@ -53,59 +54,54 @@ public partial class CipherInputStream : FilterInputStream {
 
 	private bool markFinalized;
 
-	/*
-	 * Constructs a CipherInputStream from an InputStream and a
-	 * BufferedBlockCipher.
-	 */
+	/// <summary>
+	/// Constructs a CipherInputStream from an InputStream and a
+	/// BufferedBlockCipher.
+	/// </summary>
 	public CipherInputStream(InputStream @is, BufferedBlockCipher cipher) : this(@is, cipher, INPUT_BUF_SIZE) {
 	}
 
-	/*
-	 * Constructs a CipherInputStream from an InputStream and a StreamCipher.
-	 */
+	/// <summary>Constructs a CipherInputStream from an InputStream and a StreamCipher.</summary>
 	public CipherInputStream(InputStream @is, IStreamCipher cipher) : this(@is, cipher, INPUT_BUF_SIZE) {
 	}
 
-	/*
-	 * Constructs a CipherInputStream from an InputStream and an AEADBlockCipher.
-	 */
+	/// <summary>Constructs a CipherInputStream from an InputStream and an AEADBlockCipher.</summary>
 	public CipherInputStream(InputStream @is, IAeadBlockCipher cipher) : this(@is, cipher, INPUT_BUF_SIZE) {
 	}
 
-	/*
-	 * Constructs a CipherInputStream from an InputStream, a
-	 * BufferedBlockCipher, and a specified internal buffer size.
-	 */
+	/// <summary>
+	/// Constructs a CipherInputStream from an InputStream, a
+	/// BufferedBlockCipher, and a specified internal buffer size.
+	/// </summary>
 	public CipherInputStream(InputStream @is, BufferedBlockCipher cipher, int bufSize) : base(@is) {
 		this.bufferedBlockCipher = cipher;
 		this.inBuf = new byte[bufSize];
 		this.skippingCipher = (cipher is ISkippingCipher) ? (ISkippingCipher)cipher : null;
 	}
 
-	/*
-	 * Constructs a CipherInputStream from an InputStream, a StreamCipher, and a specified internal buffer size.
-	 */
+	/// <summary>
+	/// Constructs a CipherInputStream from an InputStream, a StreamCipher, and a specified internal buffer size.
+	/// </summary>
 	public CipherInputStream(InputStream @is, IStreamCipher cipher, int bufSize) : base(@is) {
 		this.streamCipher = cipher;
 		this.inBuf = new byte[bufSize];
 		this.skippingCipher = (cipher is ISkippingCipher) ? (ISkippingCipher)cipher : null;
 	}
 
-	/*
-	 * Constructs a CipherInputStream from an InputStream, an AEADBlockCipher, and a specified internal buffer size.
-	 */
+	/// <summary>
+	/// Constructs a CipherInputStream from an InputStream, an AEADBlockCipher, and a specified internal buffer size.
+	/// </summary>
 	public CipherInputStream(InputStream @is, IAeadBlockCipher cipher, int bufSize) : base(@is) {
 		this.aeadBlockCipher = cipher;
 		this.inBuf = new byte[bufSize];
 		this.skippingCipher = (cipher is ISkippingCipher) ? (ISkippingCipher)cipher : null;
 	}
 
-	/*
-	 * Read data from underlying stream and process with cipher until end of stream or some data is
-	 * available after cipher processing.
-	 *
-	 * @return -1 to indicate end of stream, or the number of bytes (> 0) available.
-	 */
+	/// <summary>
+	/// Read data from underlying stream and process with cipher until end of stream or some data is
+	/// available after cipher processing.
+	/// </summary>
+	/// <returns>-1 to indicate end of stream, or the number of bytes (&gt; 0) available.</returns>
 	private int NextChunk() {
 		if (finalized) {
 			CheckFinalisation();
@@ -174,16 +170,19 @@ public partial class CipherInputStream : FilterInputStream {
 		}
 	}
 
-	/*
-	 * Reads data from the underlying stream and processes it with the cipher until the cipher
-	 * outputs data, and returns the next available byte.
-	 * <p>
-	 * If the underlying stream is exhausted by this call, the cipher will be finalised.
-	 * </p>
-	 * @throws IOException if there was an error closing the input stream.
-	 * @throws InvalidCipherTextIOException if the data read from the stream was invalid ciphertext
-	 * (e.g. the cipher is an AEAD cipher and the ciphertext tag check fails).
-	 */
+	/// <summary>
+	/// Reads data from the underlying stream and processes it with the cipher until the cipher
+	/// outputs data, and returns the next available byte.
+	/// </summary>
+	/// <exception cref="InvalidCipherTextIOException">
+	/// if the data read from the stream was invalid ciphertext
+	/// (e.g. the cipher is an AEAD cipher and the ciphertext tag check fails).
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// If the underlying stream is exhausted by this call, the cipher will be finalised.
+	/// </para><para>Throws <c>IOException</c> if there was an error closing the input stream.</para>
+	/// </remarks>
 	public override int Read() {
 		if (bufOff >= maxBuf) {
 			if (NextChunk() < 0) {
@@ -193,38 +192,48 @@ public partial class CipherInputStream : FilterInputStream {
 		return buf[bufOff++] & 0xff;
 	}
 
-	/*
-	 * Reads data from the underlying stream and processes it with the cipher until the cipher
-	 * outputs data, and then returns up to <code>b.length</code> bytes in the provided array.
-	 * <p>
-	 * If the underlying stream is exhausted by this call, the cipher will be finalised.
-	 * </p>
-	 * @param b the buffer into which the data is read.
-	 * @return the total number of bytes read into the buffer, or <code>-1</code> if there is no
-	 *         more data because the end of the stream has been reached.
-	 * @throws IOException if there was an error closing the input stream.
-	 * @throws InvalidCipherTextIOException if the data read from the stream was invalid ciphertext
-	 * (e.g. the cipher is an AEAD cipher and the ciphertext tag check fails).
-	 */
+	/// <summary>
+	/// Reads data from the underlying stream and processes it with the cipher until the cipher
+	/// outputs data, and then returns up to <c>b.length</c> bytes in the provided array.
+	/// </summary>
+	/// <param name="b">the buffer into which the data is read.</param>
+	/// <returns>
+	/// the total number of bytes read into the buffer, or <c>-1</c> if there is no
+	///         more data because the end of the stream has been reached.
+	/// </returns>
+	/// <exception cref="InvalidCipherTextIOException">
+	/// if the data read from the stream was invalid ciphertext
+	/// (e.g. the cipher is an AEAD cipher and the ciphertext tag check fails).
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// If the underlying stream is exhausted by this call, the cipher will be finalised.
+	/// </para><para>Throws <c>IOException</c> if there was an error closing the input stream.</para>
+	/// </remarks>
 	public override int ReadInto(byte[] b) {
 		return ReadInto(b, 0, b.Length);
 	}
 
-	/*
-	 * Reads data from the underlying stream and processes it with the cipher until the cipher
-	 * outputs data, and then returns up to <code>len</code> bytes in the provided array.
-	 * <p>
-	 * If the underlying stream is exhausted by this call, the cipher will be finalised.
-	 * </p>
-	 * @param b   the buffer into which the data is read.
-	 * @param off the start offset in the destination array <code>b</code>
-	 * @param len the maximum number of bytes read.
-	 * @return the total number of bytes read into the buffer, or <code>-1</code> if there is no
-	 *         more data because the end of the stream has been reached.
-	 * @throws IOException if there was an error closing the input stream.
-	 * @throws InvalidCipherTextIOException if the data read from the stream was invalid ciphertext
-	 * (e.g. the cipher is an AEAD cipher and the ciphertext tag check fails).
-	 */
+	/// <summary>
+	/// Reads data from the underlying stream and processes it with the cipher until the cipher
+	/// outputs data, and then returns up to <c>len</c> bytes in the provided array.
+	/// </summary>
+	/// <param name="b">the buffer into which the data is read.</param>
+	/// <param name="off">the start offset in the destination array <c>b</c></param>
+	/// <param name="len">the maximum number of bytes read.</param>
+	/// <returns>
+	/// the total number of bytes read into the buffer, or <c>-1</c> if there is no
+	///         more data because the end of the stream has been reached.
+	/// </returns>
+	/// <exception cref="InvalidCipherTextIOException">
+	/// if the data read from the stream was invalid ciphertext
+	/// (e.g. the cipher is an AEAD cipher and the ciphertext tag check fails).
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// If the underlying stream is exhausted by this call, the cipher will be finalised.
+	/// </para><para>Throws <c>IOException</c> if there was an error closing the input stream.</para>
+	/// </remarks>
 	public override int ReadInto(byte[] b, int off, int len) {
 		if (bufOff >= maxBuf) {
 			if (NextChunk() < 0) {
@@ -266,12 +275,9 @@ public partial class CipherInputStream : FilterInputStream {
 		return maxBuf - bufOff;
 	}
 
-	/*
-	 * Ensure the cipher text buffer has space sufficient to accept an upcoming output.
-	 *
-	 * @param updateSize the size of the pending update.
-	 * @param finalOutput <code>true</code> iff this the cipher is to be finalised.
-	 */
+	/// <summary>Ensure the cipher text buffer has space sufficient to accept an upcoming output.</summary>
+	/// <param name="updateSize">the size of the pending update.</param>
+	/// <param name="finalOutput"><c>true</c> iff this the cipher is to be finalised.</param>
 	private void EnsureCapacity(int updateSize, bool finalOutput) {
 		int bufLen = updateSize;
 		if (finalOutput) {
@@ -295,15 +301,16 @@ public partial class CipherInputStream : FilterInputStream {
 		}
 	}
 
-	/*
-	 * Closes the underlying input stream and finalises the processing of the data by the cipher.
-	 * Closing a stream that is already closed only closes the underlying stream again.
-	 *
-	 * @throws IOException if there was an error closing the input stream.
-	 * @throws InvalidCipherTextIOException if the data read from the stream was invalid ciphertext
-	 *             (e.g. the cipher is an AEAD cipher and the ciphertext tag check fails), including
-	 *             where an earlier read has already reported it.
-	 */
+	/// <summary>
+	/// Closes the underlying input stream and finalises the processing of the data by the cipher.
+	/// Closing a stream that is already closed only closes the underlying stream again.
+	/// </summary>
+	/// <exception cref="InvalidCipherTextIOException">
+	/// if the data read from the stream was invalid ciphertext
+	///             (e.g. the cipher is an AEAD cipher and the ciphertext tag check fails), including
+	///             where an earlier read has already reported it.
+	/// </exception>
+	/// <remarks>Throws <c>IOException</c> if there was an error closing the input stream.</remarks>
 	public override void Close() {
 		try {
 			@in.Close();
@@ -344,19 +351,17 @@ public partial class CipherInputStream : FilterInputStream {
 		Arrays.Fill(inBuf, unchecked((byte)(0)));
 	}
 
-	/*
-	 * Mark the current position.
-	 * <p>
-	 * This method only works if markSupported() returns true - which means the underlying stream supports marking, and the cipher passed
-	 * in to this stream's constructor is a SkippingCipher (so capable of being reset to an arbitrary point easily).
-	 * </p>
-	 * @param readlimit the maximum read ahead required before a reset() may be called.
-	 */
+	/// <summary>Mark the current position.</summary>
+	/// <param name="readlimit">the maximum read ahead required before a reset() may be called.</param>
+	/// <remarks>
+	/// This method only works if markSupported() returns true - which means the underlying stream supports marking, and the cipher passed
+	/// in to this stream's constructor is a SkippingCipher (so capable of being reset to an arbitrary point easily).
+	/// </remarks>
 	public override void Mark(int readlimit) {
 		// this stream reads up to a buffer ahead of its caller, so the underlying stream has to allow for that too
 		@in.Mark((readlimit > Integer.MAX_VALUE - inBuf.Length) ? Integer.MAX_VALUE : readlimit + inBuf.Length);
 		if (skippingCipher != null) {
-			markPosition = skippingCipher.GetPosition();
+			markPosition = skippingCipher.Position;
 		}
 		markBuf = Arrays.Clone(buf, markBuf);
 		markBufOff = bufOff;
@@ -364,11 +369,10 @@ public partial class CipherInputStream : FilterInputStream {
 		markFinalized = finalized;
 	}
 
-	/*
-	 * Reset to the last marked position, if supported.
-	 *
-	 * @throws IOException if marking not supported by the cipher used, or the underlying stream.
-	 */
+	/// <summary>Reset to the last marked position, if supported.</summary>
+	/// <remarks>
+	/// Throws <c>IOException</c> if marking not supported by the cipher used, or the underlying stream.
+	/// </remarks>
 	public override void Reset() {
 		if (skippingCipher == null) {
 			throw new System.IO.IOException("cipher must implement SkippingCipher to be used with reset()");
@@ -386,12 +390,11 @@ public partial class CipherInputStream : FilterInputStream {
 		}
 	}
 
-	/*
-	 * Return true if mark(readlimit) is supported. This will be true if the underlying stream supports marking and the
-	 * cipher used is a SkippingCipher,
-	 *
-	 * @return true if mark(readlimit) supported, false otherwise.
-	 */
+	/// <summary>
+	/// Return true if mark(readlimit) is supported. This will be true if the underlying stream supports marking and the
+	/// cipher used is a SkippingCipher,
+	/// </summary>
+	/// <returns>true if mark(readlimit) supported, false otherwise.</returns>
 	public override bool MarkSupported() {
 		if (skippingCipher != null) {
 			return @in.MarkSupported();

@@ -5,8 +5,13 @@ using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
 using EmbeddedSignature = Org.BouncyCastle.Bcpg.Sig.EmbeddedSignature;
 using Exportable = Org.BouncyCastle.Bcpg.Sig.Exportable;
 using Features = Org.BouncyCastle.Bcpg.Sig.Features;
+using IAeadAlgorithmTags = Org.BouncyCastle.Bcpg.IAeadAlgorithmTags;
+using ICompressionAlgorithmTags = Org.BouncyCastle.Bcpg.ICompressionAlgorithmTags;
+using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
 using IRevocationKeyTags = Org.BouncyCastle.Bcpg.Sig.IRevocationKeyTags;
+using IRevocationReasonTags = Org.BouncyCastle.Bcpg.Sig.IRevocationReasonTags;
 using ISignatureSubpacketTags = Org.BouncyCastle.Bcpg.ISignatureSubpacketTags;
+using ISymmetricKeyAlgorithmTags = Org.BouncyCastle.Bcpg.ISymmetricKeyAlgorithmTags;
 using IntendedRecipientFingerprint = Org.BouncyCastle.Bcpg.Sig.IntendedRecipientFingerprint;
 using IssuerFingerprint = Org.BouncyCastle.Bcpg.Sig.IssuerFingerprint;
 using IssuerKeyId = Org.BouncyCastle.Bcpg.Sig.IssuerKeyId;
@@ -31,273 +36,236 @@ using SignatureTarget = Org.BouncyCastle.Bcpg.Sig.SignatureTarget;
 using SignerUserId = Org.BouncyCastle.Bcpg.Sig.SignerUserId;
 using TrustSignature = Org.BouncyCastle.Bcpg.Sig.TrustSignature;
 
-/*
- * Generator for signature subpackets.
- */
+/// <summary>Generator for signature subpackets.</summary>
 public partial class PgpSignatureSubpacketGenerator {
 	internal List<SignatureSubpacket> packets = new ArrayList<SignatureSubpacket>();
 
-	/*
-	 * Base constructor, creates an empty generator.
-	 */
+	/// <summary>Base constructor, creates an empty generator.</summary>
 	public PgpSignatureSubpacketGenerator() {
 	}
 
-	/*
-	 * Constructor for pre-initialising the generator from an existing one.
-	 *
-	 * @param sigSubV an initial set of subpackets.
-	 */
+	/// <summary>Constructor for pre-initialising the generator from an existing one.</summary>
+	/// <param name="sigSubV">an initial set of subpackets.</param>
 	public PgpSignatureSubpacketGenerator(PgpSignatureSubpacketVector sigSubV) {
 		if (sigSubV != null) {
 			packets.AddAll(Arrays.AsList<SignatureSubpacket>(sigSubV.packets));
 		}
 	}
 
-	/*
-	 * Specify, whether or not the signature is revocable.
-	 *
-	 * @param isCritical  true if should be treated as critical, false otherwise.
-	 * @param isRevocable true if the signature should be revocable, false otherwise.
-	 */
+	/// <summary>Specify, whether or not the signature is revocable.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="isRevocable">true if the signature should be revocable, false otherwise.</param>
 	public virtual void SetRevocable(bool isCritical, bool isRevocable) {
-		RemovePacketsOfType(ISignatureSubpacketTags.REVOCABLE);
+		RemovePacketsOfType(ISignatureSubpacketTags.Revocable);
 		packets.Add(new Revocable(isCritical, isRevocable));
 	}
 
-	/*
-	 * Specify, whether the signature should be marked as exportable.
-	 * If this subpacket is missing, the signature is treated as being exportable.
-	 * The subpacket is marked as critical, as is required (for non-exportable signatures) by the spec.
-	 *
-	 * @param isExportable true if the signature should be exportable, false otherwise.
-	 */
+	/// <summary>
+	/// Specify, whether the signature should be marked as exportable.
+	/// If this subpacket is missing, the signature is treated as being exportable.
+	/// The subpacket is marked as critical, as is required (for non-exportable signatures) by the spec.
+	/// </summary>
+	/// <param name="isExportable">true if the signature should be exportable, false otherwise.</param>
 	public virtual void SetExportable(bool isExportable) {
 		SetExportable(true, isExportable);
 	}
 
-	/*
-	 * Specify, whether or not the signature should be marked as exportable.
-	 * If this subpacket is missing, the signature is treated as being exportable.
-	 *
-	 * @param isCritical   true if should be treated as critical, false otherwise.
-	 * @param isExportable true if the signature should be exportable, false otherwise.
-	 */
+	/// <summary>
+	/// Specify, whether or not the signature should be marked as exportable.
+	/// If this subpacket is missing, the signature is treated as being exportable.
+	/// </summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="isExportable">true if the signature should be exportable, false otherwise.</param>
 	public virtual void SetExportable(bool isCritical, bool isExportable) {
-		RemovePacketsOfType(ISignatureSubpacketTags.EXPORTABLE);
+		RemovePacketsOfType(ISignatureSubpacketTags.Exportable);
 		packets.Add(new Exportable(isCritical, isExportable));
 	}
 
-	/*
-	 * Specify the set of features of the key.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param feature    features bitmap
-	 */
+	/// <summary>Specify the set of features of the key.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="feature">features bitmap</param>
 	public virtual void SetFeature(bool isCritical, byte feature) {
-		RemovePacketsOfType(ISignatureSubpacketTags.FEATURES);
+		RemovePacketsOfType(ISignatureSubpacketTags.Features);
 		packets.Add(new Features(isCritical, feature));
 	}
 
-	/*
-	 * Add a TrustSignature packet to the signature. The values for depth and trust are
-	 * largely installation dependent but there are some guidelines in RFC 4880 -
-	 * 5.2.3.13.
-	 *
-	 * @param isCritical  true if the packet is critical.
-	 * @param depth       depth level.
-	 * @param trustAmount trust amount.
-	 */
+	/// <summary>
+	/// Add a TrustSignature packet to the signature. The values for depth and trust are
+	/// largely installation dependent but there are some guidelines in RFC 4880 -
+	/// 5.2.3.13.
+	/// </summary>
+	/// <param name="isCritical">true if the packet is critical.</param>
+	/// <param name="depth">depth level.</param>
+	/// <param name="trustAmount">trust amount.</param>
 	public virtual void SetTrust(bool isCritical, int depth, int trustAmount) {
-		RemovePacketsOfType(ISignatureSubpacketTags.TRUST_SIG);
+		RemovePacketsOfType(ISignatureSubpacketTags.TrustSig);
 		packets.Add(new TrustSignature(isCritical, depth, trustAmount));
 	}
 
-	/*
-	 * Set the number of seconds a key is valid for after the time of its creation. A
-	 * value of zero means the key never expires.
-	 * The subpacket will be marked as critical, as is recommended by the spec.
-	 *
-	 * @param seconds seconds from key creation to expiration
-	 */
+	/// <summary>
+	/// Set the number of seconds a key is valid for after the time of its creation. A
+	/// value of zero means the key never expires.
+	/// The subpacket will be marked as critical, as is recommended by the spec.
+	/// </summary>
+	/// <param name="seconds">seconds from key creation to expiration</param>
 	public virtual void SetKeyExpirationTime(long seconds) {
 		SetKeyExpirationTime(true, seconds);
 	}
 
-	/*
-	 * Set the number of seconds a key is valid for after the time of its creation. A
-	 * value of zero means the key never expires.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param seconds
-	 */
+	/// <summary>
+	/// Set the number of seconds a key is valid for after the time of its creation. A
+	/// value of zero means the key never expires.
+	/// </summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
 	public virtual void SetKeyExpirationTime(bool isCritical, long seconds) {
-		RemovePacketsOfType(ISignatureSubpacketTags.KEY_EXPIRE_TIME);
+		RemovePacketsOfType(ISignatureSubpacketTags.KeyExpireTime);
 		packets.Add(new KeyExpirationTime(isCritical, seconds));
 	}
 
-	/*
-	 * Set the number of seconds a signature is valid for after the time of its creation.
-	 * A value of zero means the signature never expires.
-	 * The subpacket will be marked as critical, as is recommended by the spec.
-	 * .
-	 *
-	 * @param seconds seconds from signature creation to expiration
-	 */
+	/// <summary>
+	/// Set the number of seconds a signature is valid for after the time of its creation.
+	/// A value of zero means the signature never expires.
+	/// The subpacket will be marked as critical, as is recommended by the spec.
+	/// .
+	/// </summary>
+	/// <param name="seconds">seconds from signature creation to expiration</param>
 	public virtual void SetSignatureExpirationTime(long seconds) {
 		SetSignatureExpirationTime(true, seconds);
 	}
 
-	/*
-	 * Set the number of seconds a signature is valid for after the time of its creation.
-	 * A value of zero means the signature never expires.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param seconds
-	 */
+	/// <summary>
+	/// Set the number of seconds a signature is valid for after the time of its creation.
+	/// A value of zero means the signature never expires.
+	/// </summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
 	public virtual void SetSignatureExpirationTime(bool isCritical, long seconds) {
-		RemovePacketsOfType(ISignatureSubpacketTags.EXPIRE_TIME);
+		RemovePacketsOfType(ISignatureSubpacketTags.ExpireTime);
 		packets.Add(new SignatureExpirationTime(isCritical, seconds));
 	}
 
-	/*
-	 * Set the creation time for the signature.
-	 * The subpacket will be marked as critical, as is recommended by the spec.
-	 * <p>
-	 * Note: this overrides the generation of a creation time when the signature is
-	 * generated.
-	 *
-	 * @param date date
-	 */
+	/// <summary>
+	/// Set the creation time for the signature.
+	/// The subpacket will be marked as critical, as is recommended by the spec.
+	/// </summary>
+	/// <param name="date">date</param>
+	/// <remarks>
+	/// Note: this overrides the generation of a creation time when the signature is
+	/// generated.
+	/// </remarks>
 	public virtual void SetSignatureCreationTime(Date date) {
 		SetSignatureCreationTime(true, Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(date));
 	}
 
-	/*
-	 * Set the creation time for the signature.
-	 * <p>
-	 * Note: this overrides the generation of a creation time when the signature is
-	 * generated.
-	 */
+	/// <summary>Set the creation time for the signature.</summary>
+	/// <remarks>
+	/// Note: this overrides the generation of a creation time when the signature is
+	/// generated.
+	/// </remarks>
 	public virtual void SetSignatureCreationTime(bool isCritical, System.DateTime date) {
 		Date date_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(date);
-		RemovePacketsOfType(ISignatureSubpacketTags.CREATION_TIME);
+		RemovePacketsOfType(ISignatureSubpacketTags.CreationTime);
 		packets.Add(new SignatureCreationTime(isCritical, Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(date_)));
 	}
 
-	/*
-	 * Specify the preferred hash algorithms of the key.
-	 * See {@link org.bouncycastle.bcpg.HashAlgorithmTags}.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param algorithms array of algorithms in descending preference
-	 */
+	/// <summary>
+	/// Specify the preferred hash algorithms of the key.
+	/// See <see cref="IHashAlgorithmTags"/>.
+	/// </summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="algorithms">array of algorithms in descending preference</param>
 	public virtual void SetPreferredHashAlgorithms(bool isCritical, int[] algorithms) {
-		RemovePacketsOfType(ISignatureSubpacketTags.PREFERRED_HASH_ALGS);
-		packets.Add(new PreferredAlgorithms((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.PREFERRED_HASH_ALGS), isCritical, algorithms));
+		RemovePacketsOfType(ISignatureSubpacketTags.PreferredHashAlgs);
+		packets.Add(new PreferredAlgorithms((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.PreferredHashAlgs), isCritical, algorithms));
 	}
 
-	/*
-	 * Specify the preferred symmetric encryption algorithms of the key.
-	 * See {@link org.bouncycastle.bcpg.SymmetricKeyAlgorithmTags}.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param algorithms array of algorithms in descending preference
-	 */
+	/// <summary>
+	/// Specify the preferred symmetric encryption algorithms of the key.
+	/// See <see cref="ISymmetricKeyAlgorithmTags"/>.
+	/// </summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="algorithms">array of algorithms in descending preference</param>
 	public virtual void SetPreferredSymmetricAlgorithms(bool isCritical, int[] algorithms) {
-		RemovePacketsOfType(ISignatureSubpacketTags.PREFERRED_SYM_ALGS);
-		packets.Add(new PreferredAlgorithms((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.PREFERRED_SYM_ALGS), isCritical, algorithms));
+		RemovePacketsOfType(ISignatureSubpacketTags.PreferredSymAlgs);
+		packets.Add(new PreferredAlgorithms((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.PreferredSymAlgs), isCritical, algorithms));
 	}
 
-	/*
-	 * Specify the preferred compression algorithms of this key.
-	 * See {@link org.bouncycastle.bcpg.CompressionAlgorithmTags}.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param algorithms array of algorithms in descending preference
-	 */
+	/// <summary>
+	/// Specify the preferred compression algorithms of this key.
+	/// See <see cref="ICompressionAlgorithmTags"/>.
+	/// </summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="algorithms">array of algorithms in descending preference</param>
 	public virtual void SetPreferredCompressionAlgorithms(bool isCritical, int[] algorithms) {
-		RemovePacketsOfType(ISignatureSubpacketTags.PREFERRED_COMP_ALGS);
-		packets.Add(new PreferredAlgorithms((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.PREFERRED_COMP_ALGS), isCritical, algorithms));
+		RemovePacketsOfType(ISignatureSubpacketTags.PreferredCompAlgs);
+		packets.Add(new PreferredAlgorithms((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.PreferredCompAlgs), isCritical, algorithms));
 	}
 
-	/*
-	 * This method is BROKEN!
-	 * Specify the preferred AEAD algorithms of this key.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param algorithms array of algorithms in descending preference
-	 * @deprecated use {@link #setPreferredAEADCiphersuites(boolean, PreferredAEADCiphersuites.Combination[])}
-	 * or {@link #setPreferredLibrePgpEncryptionModes(boolean, int[])} instead.
-	 */
+	/// <summary>
+	/// This method is BROKEN!
+	/// Specify the preferred AEAD algorithms of this key.
+	/// </summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="algorithms">array of algorithms in descending preference</param>
+	/// <remarks>
+	/// Deprecated. use <see cref="PgpSignatureSubpacketGenerator.SetPreferredAEADCiphersuites"/>
+	/// or <see cref="PgpSignatureSubpacketGenerator.SetPreferredLibrePgpEncryptionModes"/> instead.
+	/// </remarks>
 	public virtual void SetPreferredAeadAlgorithms(bool isCritical, int[] algorithms) {
-		RemovePacketsOfType(ISignatureSubpacketTags.PREFERRED_AEAD_ALGORITHMS);
-		packets.Add(new PreferredAlgorithms((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.PREFERRED_AEAD_ALGORITHMS), isCritical, algorithms));
+		RemovePacketsOfType(ISignatureSubpacketTags.PreferredAeadAlgorithms);
+		packets.Add(new PreferredAlgorithms((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.PreferredAeadAlgorithms), isCritical, algorithms));
 	}
 
-	/*
-	 * Specify the preferred OpenPGP AEAD ciphersuites of this key.
-	 *
-	 * @param isCritical true, if this packet should be treated as critical, false otherwise.
-	 * @param algorithms array of algorithms in descending preference
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-preferred-aead-ciphersuites">
-	 * RFC9580: Preferred AEAD Ciphersuites</a>
-	 */
+	/// <summary>Specify the preferred OpenPGP AEAD ciphersuites of this key.</summary>
+	/// <param name="isCritical">true, if this packet should be treated as critical, false otherwise.</param>
+	/// <param name="algorithms">array of algorithms in descending preference</param>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-preferred-aead-ciphersuites"/>
 	public virtual void SetPreferredAEADCiphersuites(bool isCritical, PreferredAeadCiphersuites.Combination[] algorithms) {
-		RemovePacketsOfType(ISignatureSubpacketTags.PREFERRED_AEAD_ALGORITHMS);
+		RemovePacketsOfType(ISignatureSubpacketTags.PreferredAeadAlgorithms);
 		packets.Add(new PreferredAeadCiphersuites(isCritical, algorithms));
 	}
 
-	/*
-	 * Specify the preferred OpenPGP AEAD ciphersuites of this key.
-	 *
-	 * @param builder builder to build the ciphersuites packet from
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-preferred-aead-ciphersuites">
-	 * RFC9580: Preferred AEAD Ciphersuites</a>
-	 */
+	/// <summary>Specify the preferred OpenPGP AEAD ciphersuites of this key.</summary>
+	/// <param name="builder">builder to build the ciphersuites packet from</param>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-preferred-aead-ciphersuites"/>
 	public virtual void SetPreferredAEADCiphersuites(PreferredAeadCiphersuites.Builder builder) {
-		RemovePacketsOfType(ISignatureSubpacketTags.PREFERRED_AEAD_ALGORITHMS);
+		RemovePacketsOfType(ISignatureSubpacketTags.PreferredAeadAlgorithms);
 		packets.Add(builder.Build());
 	}
 
-	/*
-	 * Set the preferred encryption modes for LibrePGP keys.
-	 * Note: LibrePGP is not OpenPGP. An application strictly compliant to only the OpenPGP standard will not
-	 * know how to handle LibrePGP encryption modes.
-	 * The LibrePGP spec states that this subpacket shall be ignored and the application shall instead assume
-	 * {@link org.bouncycastle.bcpg.AEADAlgorithmTags#OCB}.
-	 *
-	 * @param isCritical whether the packet is critical
-	 * @param algorithms list of algorithms
-	 * @see <a href="https://www.ietf.org/archive/id/draft-koch-librepgp-01.html#name-preferred-encryption-modes">
-	 * LibrePGP: Preferred Encryption Modes</a>
-	 * @see org.bouncycastle.bcpg.AEADAlgorithmTags for possible algorithms
-	 * @deprecated the use of this subpacket is deprecated in LibrePGP
-	 */
+	/// <summary>
+	/// Set the preferred encryption modes for LibrePGP keys.
+	/// Note: LibrePGP is not OpenPGP. An application strictly compliant to only the OpenPGP standard will not
+	/// know how to handle LibrePGP encryption modes.
+	/// The LibrePGP spec states that this subpacket shall be ignored and the application shall instead assume
+	/// <see cref="IAeadAlgorithmTags.Ocb"/>.
+	/// </summary>
+	/// <param name="isCritical">whether the packet is critical</param>
+	/// <param name="algorithms">list of algorithms</param>
+	/// <seealso href="https://www.ietf.org/archive/id/draft-koch-librepgp-01.html#name-preferred-encryption-modes"/>
+	/// <seealso cref="IAeadAlgorithmTags"/>
+	/// <remarks>Deprecated. the use of this subpacket is deprecated in LibrePGP</remarks>
 	public virtual void SetPreferredLibrePgpEncryptionModes(bool isCritical, int[] algorithms) {
-		RemovePacketsOfType(ISignatureSubpacketTags.LIBREPGP_PREFERRED_ENCRYPTION_MODES);
+		RemovePacketsOfType(ISignatureSubpacketTags.LibrepgpPreferredEncryptionModes);
 		packets.Add(new LibrePgpPreferredEncryptionModes(isCritical, algorithms));
 	}
 
-	/*
-	 * Specify the preferred key server for the signed user-id / key.
-	 * Note, that the key server might also be a http/ftp etc. URI pointing to the key itself.
-	 *
-	 * @param isCritical true if the subpacket should be treated as critical
-	 * @param uri        key server URI
-	 * @deprecated use {@link #addPreferredKeyServer(boolean, String)} instead.
-	 */
+	/// <summary>
+	/// Specify the preferred key server for the signed user-id / key.
+	/// Note, that the key server might also be a http/ftp etc. URI pointing to the key itself.
+	/// </summary>
+	/// <param name="isCritical">true if the subpacket should be treated as critical</param>
+	/// <param name="uri">key server URI</param>
+	/// <remarks>Deprecated. use <see cref="PgpSignatureSubpacketGenerator.AddPreferredKeyServer"/> instead.</remarks>
 	public virtual void SetPreferredKeyServer(bool isCritical, string uri) {
 		AddPreferredKeyServer(isCritical, uri);
 	}
 
-	/*
-	 * Specify a preferred key server for the signed user-id / key.
-	 * Note, that the key server might also be a http/ftp etc. URI pointing to the key itself.
-	 *
-	 * @param isCritical true if the subpacket should be treated as critical
-	 * @param uri        key server URI
-	 */
+	/// <summary>
+	/// Specify a preferred key server for the signed user-id / key.
+	/// Note, that the key server might also be a http/ftp etc. URI pointing to the key itself.
+	/// </summary>
+	/// <param name="isCritical">true if the subpacket should be treated as critical</param>
+	/// <param name="uri">key server URI</param>
 	public virtual void AddPreferredKeyServer(bool isCritical, string uri) {
 		packets.Add(new PreferredKeyServer(isCritical, uri));
 	}
@@ -306,46 +274,38 @@ public partial class PgpSignatureSubpacketGenerator {
 		packets.Add(new PolicyUri(isCritical, policyUri));
 	}
 
-	/*
-	 * Set this keys key flags.
-	 * See {@link PGPKeyFlags}.
-	 * The subpacket will be marked as critical, as is recommended by the spec.
-	 *
-	 * @param flags flags
-	 */
+	/// <summary>
+	/// Set this keys key flags.
+	/// See <see cref="IPgpKeyFlags"/>.
+	/// The subpacket will be marked as critical, as is recommended by the spec.
+	/// </summary>
+	/// <param name="flags">flags</param>
 	public virtual void SetKeyFlags(int flags) {
 		SetKeyFlags(true, flags);
 	}
 
-	/*
-	 * Set this keys key flags.
-	 * See {@link PGPKeyFlags}.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param flags      flags
-	 */
+	/// <summary>
+	/// Set this keys key flags.
+	/// See <see cref="IPgpKeyFlags"/>.
+	/// </summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="flags">flags</param>
 	public virtual void SetKeyFlags(bool isCritical, int flags) {
-		RemovePacketsOfType(ISignatureSubpacketTags.KEY_FLAGS);
+		RemovePacketsOfType(ISignatureSubpacketTags.KeyFlags);
 		packets.Add(new KeyFlags(isCritical, flags));
 	}
 
-	/*
-	 * Add a signer user-id to the signature.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param userID     signer user-id
-	 * @deprecated use {@link #addSignerUserID(boolean, String)} instead.
-	 */
+	/// <summary>Add a signer user-id to the signature.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="userID">signer user-id</param>
+	/// <remarks>Deprecated. use <see cref="PgpSignatureSubpacketGenerator.AddSignerUserId"/> instead.</remarks>
 	public virtual void SetSignerUserId(bool isCritical, string userID) {
 		AddSignerUserId(isCritical, userID);
 	}
 
-	/*
-	 * Add a signer user-id to the signature.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param userID     signer user-id
-	 */
+	/// <summary>Add a signer user-id to the signature.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="userID">signer user-id</param>
 	public virtual void AddSignerUserId(bool isCritical, string userID) {
 		if (userID == null) {
 			throw new System.ArgumentException("attempt to set null SignerUserID");
@@ -353,23 +313,17 @@ public partial class PgpSignatureSubpacketGenerator {
 		packets.Add(new SignerUserId(isCritical, userID));
 	}
 
-	/*
-	 * Add a signer user-id to the signature.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param rawUserID  signer user-id
-	 * @deprecated use {@link #addSignerUserID(boolean, byte[])} instead.
-	 */
+	/// <summary>Add a signer user-id to the signature.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="rawUserID">signer user-id</param>
+	/// <remarks>Deprecated. use <see cref="PgpSignatureSubpacketGenerator.AddSignerUserId"/> instead.</remarks>
 	public virtual void SetSignerUserId(bool isCritical, byte[] rawUserID) {
 		AddSignerUserId(isCritical, rawUserID);
 	}
 
-	/*
-	 * Add a signer user-id to the signature.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param rawUserID  signer user-id
-	 */
+	/// <summary>Add a signer user-id to the signature.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="rawUserID">signer user-id</param>
 	public virtual void AddSignerUserId(bool isCritical, byte[] rawUserID) {
 		if (rawUserID == null) {
 			throw new System.ArgumentException("attempt to set null SignerUserID");
@@ -377,25 +331,20 @@ public partial class PgpSignatureSubpacketGenerator {
 		packets.Add(new SignerUserId(isCritical, false, rawUserID));
 	}
 
-	/*
-	 * Add an embedded signature packet.
-	 *
-	 * @param isCritical   true if should be treated as critical, false otherwise.
-	 * @param pgpSignature embedded signature
-	 * @throws IOException in case of an error
-	 * @deprecated use {@link #addEmbeddedSignature(boolean, PGPSignature)} instead.
-	 */
+	/// <summary>Add an embedded signature packet.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="pgpSignature">embedded signature</param>
+	/// <remarks>
+	/// <para>Throws <c>IOException</c> in case of an error</para><para>Deprecated. use <see cref="PgpSignatureSubpacketGenerator.AddEmbeddedSignature"/> instead.</para>
+	/// </remarks>
 	public virtual void SetEmbeddedSignature(bool isCritical, PgpSignature pgpSignature) {
 		AddEmbeddedSignature(isCritical, pgpSignature);
 	}
 
-	/*
-	 * Add an embedded signature packet.
-	 *
-	 * @param isCritical   true if should be treated as critical, false otherwise.
-	 * @param pgpSignature embedded signature
-	 * @throws IOException in case of an error
-	 */
+	/// <summary>Add an embedded signature packet.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="pgpSignature">embedded signature</param>
+	/// <remarks>Throws <c>IOException</c> in case of an error</remarks>
 	public virtual void AddEmbeddedSignature(bool isCritical, PgpSignature pgpSignature) {
 		// Encode the signature forcing legacy packet format, such that we consistently cut off the proper amount
 		// of header bytes
@@ -417,178 +366,151 @@ public partial class PgpSignatureSubpacketGenerator {
 	}
 
 	public virtual void SetPrimaryUserId(bool isCritical, bool isPrimaryUserID) {
-		RemovePacketsOfType(ISignatureSubpacketTags.PRIMARY_USER_ID);
+		RemovePacketsOfType(ISignatureSubpacketTags.PrimaryUserId);
 		packets.Add(new PrimaryUserId(isCritical, isPrimaryUserID));
 	}
 
-	/*
-	 * Add a notation data packet to the signature.
-	 *
-	 * @param isCritical      true if should be treated as critical, false otherwise.
-	 * @param isHumanReadable true if the notation is human-readable.
-	 * @param notationName    name of the notation key
-	 * @param notationValue   value of the notation
-	 * @deprecated use {@link #addNotationData(boolean, boolean, String, String)} instead.
-	 */
+	/// <summary>Add a notation data packet to the signature.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="isHumanReadable">true if the notation is human-readable.</param>
+	/// <param name="notationName">name of the notation key</param>
+	/// <param name="notationValue">value of the notation</param>
+	/// <remarks>Deprecated. use <see cref="PgpSignatureSubpacketGenerator.AddNotationData"/> instead.</remarks>
 	public virtual void SetNotationData(bool isCritical, bool isHumanReadable, string notationName, string notationValue) {
 		AddNotationData(isCritical, isHumanReadable, notationName, notationValue);
 	}
 
-	/*
-	 * Add a notation data packet to the signature.
-	 *
-	 * @param isCritical      true if should be treated as critical, false otherwise.
-	 * @param isHumanReadable true if the notation is human-readable.
-	 * @param notationName    name of the notation key.
-	 * @param notationValue   value of the notation.
-	 */
+	/// <summary>Add a notation data packet to the signature.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="isHumanReadable">true if the notation is human-readable.</param>
+	/// <param name="notationName">name of the notation key.</param>
+	/// <param name="notationValue">value of the notation.</param>
 	public virtual void AddNotationData(bool isCritical, bool isHumanReadable, string notationName, string notationValue) {
 		packets.Add(new NotationData(isCritical, isHumanReadable, notationName, notationValue));
 	}
 
-	/*
-	 * Sets revocation reason sub packet.
-	 * See {@link org.bouncycastle.bcpg.sig.RevocationReasonTags}.
-	 *
-	 * @param isCritical  true if should be treated as critical, false otherwise.
-	 * @param reason      reason code for the revocation
-	 * @param description human readable description of the revocation reason
-	 */
+	/// <summary>
+	/// Sets revocation reason sub packet.
+	/// See <see cref="IRevocationReasonTags"/>.
+	/// </summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="reason">reason code for the revocation</param>
+	/// <param name="description">human readable description of the revocation reason</param>
 	public virtual void SetRevocationReason(bool isCritical, byte reason, string description) {
-		RemovePacketsOfType(ISignatureSubpacketTags.REVOCATION_REASON);
+		RemovePacketsOfType(ISignatureSubpacketTags.RevocationReason);
 		packets.Add(new RevocationReason(isCritical, reason, description));
 	}
 
-	/*
-	 * Adds a revocation key sub packet.
-	 *
-	 * @param isCritical   true if should be treated as critical, false otherwise.
-	 * @param keyAlgorithm algorithm of the revocation key
-	 * @param fingerprint  fingerprint of the revocation key (v4 only)
-	 * @deprecated the revocation key mechanism is deprecated. Applications MUST NOT generate such a packet.
-	 */
+	/// <summary>Adds a revocation key sub packet.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="keyAlgorithm">algorithm of the revocation key</param>
+	/// <param name="fingerprint">fingerprint of the revocation key (v4 only)</param>
+	/// <remarks>
+	/// Deprecated. the revocation key mechanism is deprecated. Applications MUST NOT generate such a packet.
+	/// </remarks>
 	public virtual void SetRevocationKey(bool isCritical, global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag keyAlgorithm, byte[] fingerprint) {
 		int keyAlgorithm_ = ((int)keyAlgorithm);
 		AddRevocationKey(isCritical, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(keyAlgorithm_), fingerprint);
 	}
 
-	/*
-	 * Adds a revocation key sub packet.
-	 *
-	 * @param isCritical   true if should be treated as critical, false otherwise.
-	 * @param keyAlgorithm algorithm of the revocation key
-	 * @param fingerprint  fingerprint of the revocation key (v4 only)
-	 * @deprecated the revocation key mechanism is deprecated. Applications MUST NOT generate such a packet.
-	 */
+	/// <summary>Adds a revocation key sub packet.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="keyAlgorithm">algorithm of the revocation key</param>
+	/// <param name="fingerprint">fingerprint of the revocation key (v4 only)</param>
+	/// <remarks>
+	/// Deprecated. the revocation key mechanism is deprecated. Applications MUST NOT generate such a packet.
+	/// </remarks>
 	public virtual void AddRevocationKey(bool isCritical, global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag keyAlgorithm, byte[] fingerprint) {
 		int keyAlgorithm_ = ((int)keyAlgorithm);
-		packets.Add(new RevocationKey(isCritical, IRevocationKeyTags.CLASS_DEFAULT, keyAlgorithm_, fingerprint));
+		packets.Add(new RevocationKey(isCritical, IRevocationKeyTags.ClassDefault, keyAlgorithm_, fingerprint));
 	}
 
-	/*
-	 * Sets issuer key-id subpacket.
-	 *
-	 * @param isCritical true if should be treated as critical, false otherwise.
-	 * @param keyID      id of the key that issued the signature
-	 */
+	/// <summary>Sets issuer key-id subpacket.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="keyID">id of the key that issued the signature</param>
 	public virtual void SetIssuerKeyID(bool isCritical, long keyID) {
-		RemovePacketsOfType(ISignatureSubpacketTags.ISSUER_KEY_ID);
+		RemovePacketsOfType(ISignatureSubpacketTags.IssuerKeyId);
 		packets.Add(new IssuerKeyId(isCritical, keyID));
 	}
 
-	/*
-	 * Sets the signature target sub packet.
-	 *
-	 * @param isCritical         true if should be treated as critical, false otherwise.
-	 * @param publicKeyAlgorithm algorithm of the key that issued the signature that is being referred to.
-	 * @param hashAlgorithm      hash algorithm that was used to calculate the hash data.
-	 * @param hashData           hash of the signature that is being referred to.
-	 */
+	/// <summary>Sets the signature target sub packet.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="publicKeyAlgorithm">algorithm of the key that issued the signature that is being referred to.</param>
+	/// <param name="hashAlgorithm">hash algorithm that was used to calculate the hash data.</param>
+	/// <param name="hashData">hash of the signature that is being referred to.</param>
 	public virtual void SetSignatureTarget(bool isCritical, int publicKeyAlgorithm, int hashAlgorithm, byte[] hashData) {
-		RemovePacketsOfType(ISignatureSubpacketTags.SIGNATURE_TARGET);
+		RemovePacketsOfType(ISignatureSubpacketTags.SignatureTarget);
 		packets.Add(new SignatureTarget(isCritical, publicKeyAlgorithm, hashAlgorithm, hashData));
 	}
 
-	/*
-	 * Sets the signature issuer fingerprint for the signing key.
-	 *
-	 * @param isCritical true if critical, false otherwise.
-	 * @param secretKey  the secret key used to generate the associated signature.
-	 */
+	/// <summary>Sets the signature issuer fingerprint for the signing key.</summary>
+	/// <param name="isCritical">true if critical, false otherwise.</param>
+	/// <param name="secretKey">the secret key used to generate the associated signature.</param>
 	public virtual void SetIssuerFingerprint(bool isCritical, PgpSecretKey secretKey) {
 		this.SetIssuerFingerprint(isCritical, secretKey.PublicKey);
 	}
 
-	/*
-	 * Sets the signature issuer fingerprint for the signing key.
-	 *
-	 * @param isCritical true if critical, false otherwise.
-	 * @param publicKey  the public key needed to verify the associated signature.
-	 */
+	/// <summary>Sets the signature issuer fingerprint for the signing key.</summary>
+	/// <param name="isCritical">true if critical, false otherwise.</param>
+	/// <param name="publicKey">the public key needed to verify the associated signature.</param>
 	public virtual void SetIssuerFingerprint(bool isCritical, PgpPublicKey publicKey) {
-		RemovePacketsOfType(ISignatureSubpacketTags.ISSUER_FINGERPRINT);
-		packets.Add(new IssuerFingerprint(isCritical, publicKey.Version, publicKey.GetFingerprint()));
+		RemovePacketsOfType(ISignatureSubpacketTags.IssuerFingerprint);
+		packets.Add(new IssuerFingerprint(isCritical, publicKey.Version, publicKey.Fingerprint));
 	}
 
-	/*
-	 * Adds a intended recipient fingerprint for an encrypted payload the signature is associated with.
-	 *
-	 * @param isCritical true if critical, false otherwise.
-	 * @param publicKey  the public key the encrypted payload was encrypted against.
-	 * @deprecated use {@link #addIntendedRecipientFingerprint(boolean, PGPPublicKey)} instead.
-	 */
+	/// <summary>
+	/// Adds a intended recipient fingerprint for an encrypted payload the signature is associated with.
+	/// </summary>
+	/// <param name="isCritical">true if critical, false otherwise.</param>
+	/// <param name="publicKey">the public key the encrypted payload was encrypted against.</param>
+	/// <remarks>
+	/// Deprecated. use <see cref="PgpSignatureSubpacketGenerator.AddIntendedRecipientFingerprint"/> instead.
+	/// </remarks>
 	public virtual void SetIntendedRecipientFingerprint(bool isCritical, PgpPublicKey publicKey) {
 		AddIntendedRecipientFingerprint(isCritical, publicKey);
 	}
 
-	/*
-	 * Adds a intended recipient fingerprint for an encrypted payload the signature is associated with.
-	 * The subpacket will be marked as critical, as is recommended by the spec.
-	 *
-	 * @param publicKey the public key the encrypted payload was encrypted against.
-	 */
+	/// <summary>
+	/// Adds a intended recipient fingerprint for an encrypted payload the signature is associated with.
+	/// The subpacket will be marked as critical, as is recommended by the spec.
+	/// </summary>
+	/// <param name="publicKey">the public key the encrypted payload was encrypted against.</param>
 	public virtual void AddIntendedRecipientFingerprint(PgpPublicKey publicKey) {
 		// RFC9580 states, that the packet SHOULD be critical if generated in a v6 signature,
 		//  but it doesn't harm to default to critical for any signature version
 		AddIntendedRecipientFingerprint(true, publicKey);
 	}
 
-	/*
-	 * Adds a intended recipient fingerprint for an encrypted payload the signature is associated with.
-	 *
-	 * @param isCritical true if critical, false otherwise.
-	 * @param publicKey  the public key the encrypted payload was encrypted against.
-	 */
+	/// <summary>
+	/// Adds a intended recipient fingerprint for an encrypted payload the signature is associated with.
+	/// </summary>
+	/// <param name="isCritical">true if critical, false otherwise.</param>
+	/// <param name="publicKey">the public key the encrypted payload was encrypted against.</param>
 	public virtual void AddIntendedRecipientFingerprint(bool isCritical, PgpPublicKey publicKey) {
-		packets.Add(new IntendedRecipientFingerprint(isCritical, publicKey.Version, publicKey.GetFingerprint()));
+		packets.Add(new IntendedRecipientFingerprint(isCritical, publicKey.Version, publicKey.Fingerprint));
 	}
 
-	/*
-	 * Add a custom subpacket.
-	 * Miscellaneous subpackets are subpackets that Bouncycastle does not recognize or
-	 * doesn't have first class support for.
-	 *
-	 * @param subpacket subpacket
-	 */
+	/// <summary>
+	/// Add a custom subpacket.
+	/// Miscellaneous subpackets are subpackets that Bouncycastle does not recognize or
+	/// doesn't have first class support for.
+	/// </summary>
+	/// <param name="subpacket">subpacket</param>
 	public virtual void AddCustomSubpacket(SignatureSubpacket subpacket) {
 		packets.Add(subpacket);
 	}
 
-	/*
-	 * Remove a previously set packet from the generator.
-	 *
-	 * @param packet the signature subpacket to remove.
-	 */
+	/// <summary>Remove a previously set packet from the generator.</summary>
+	/// <param name="packet">the signature subpacket to remove.</param>
 	public virtual bool RemovePacket(SignatureSubpacket packet) {
 		return packets.Remove(packet);
 	}
 
-	/*
-	 * Remove all {@link SignatureSubpacket} objects of the given subpacketType from the underlying subpacket vector.
-	 *
-	 * @param subpacketType type to remove
-	 * @return true if any packet was removed, false otherwise
-	 */
+	/// <summary>
+	/// Remove all <see cref="SignatureSubpacket"/> objects of the given subpacketType from the underlying subpacket vector.
+	/// </summary>
+	/// <param name="subpacketType">type to remove</param>
+	/// <returns>true if any packet was removed, false otherwise</returns>
 	public virtual bool RemovePacketsOfType(int subpacketType) {
 		bool remove = false;
 		for (int i = packets.Size() - 1; i >= 0; i--) {
@@ -600,12 +522,9 @@ public partial class PgpSignatureSubpacketGenerator {
 		return remove;
 	}
 
-	/*
-	 * Return true if a particular subpacket type exists.
-	 *
-	 * @param type type to look for.
-	 * @return true if present, false otherwise.
-	 */
+	/// <summary>Return true if a particular subpacket type exists.</summary>
+	/// <param name="type">type to look for.</param>
+	/// <returns>true if present, false otherwise.</returns>
 	public virtual bool HasSubpacket(global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag type) {
 		int type_ = ((int)type);
 		for (int i = 0; i != packets.Size(); i++) {
@@ -616,13 +535,12 @@ public partial class PgpSignatureSubpacketGenerator {
 		return false;
 	}
 
-	/*
-	 * Return all signature subpackets of the passed in type currently in
-	 * the generator.
-	 *
-	 * @param type subpacket type code
-	 * @return an array of zero or more matching subpackets.
-	 */
+	/// <summary>
+	/// Return all signature subpackets of the passed in type currently in
+	/// the generator.
+	/// </summary>
+	/// <param name="type">subpacket type code</param>
+	/// <returns>an array of zero or more matching subpackets.</returns>
 	public virtual SignatureSubpacket[] GetSubpackets(global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag type) {
 		int type_ = ((int)type);
 		List<object> list = new ArrayList<object>();
@@ -647,22 +565,18 @@ public partial class PgpSignatureSubpacketGenerator {
 		return false;
 	}
 
-	/*
-	 * Adds a regular expression.
-	 * The subpacket is marked as critical, as is recommended by the spec.
-	 *
-	 * @param regularExpression the regular expression
-	 */
+	/// <summary>
+	/// Adds a regular expression.
+	/// The subpacket is marked as critical, as is recommended by the spec.
+	/// </summary>
+	/// <param name="regularExpression">the regular expression</param>
 	public virtual void AddRegularExpression(string regularExpression) {
 		AddRegularExpression(true, regularExpression);
 	}
 
-	/*
-	 * Adds a regular expression.
-	 *
-	 * @param isCritical        true if should be treated as critical, false otherwise.
-	 * @param regularExpression the regular expression
-	 */
+	/// <summary>Adds a regular expression.</summary>
+	/// <param name="isCritical">true if should be treated as critical, false otherwise.</param>
+	/// <param name="regularExpression">the regular expression</param>
 	public virtual void AddRegularExpression(bool isCritical, string regularExpression) {
 		if (regularExpression == null) {
 			throw new System.ArgumentException("attempt to set null regular expression");

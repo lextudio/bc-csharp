@@ -5,27 +5,29 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 
-/*
-- * UTC time object.
- * Internal facade of {@link ASN1UTCTime}.
- * <p>
- * This datatype is valid only from 1950-01-01 00:00:00 UTC until 2049-12-31 23:59:59 UTC.
- * </p>
- * <hr>
- * <p><b>X.690</b></p>
- * <p><b>11: Restrictions on BER employed by both CER and DER</b></p>
- * <p><b>11.8 UTCTime </b></p>
- * <b>11.8.1</b> The encoding shall terminate with "Z",
- * as described in the ITU-T X.680 | ISO/IEC 8824-1 clause on UTCTime.
- * <p>
- * <b>11.8.2</b> The seconds element shall always be present.
- * <p>
- * <b>11.8.3</b> Midnight (GMT) shall be represented in the form:
- * <blockquote>
- * "YYMMDD000000Z"
- * </blockquote>
- * where "YYMMDD" represents the day following the midnight in question.
- */
+/// <summary>
+/// - * UTC time object.
+/// Internal facade of <see cref="Asn1UtcTime"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This datatype is valid only from 1950-01-01 00:00:00 UTC until 2049-12-31 23:59:59 UTC.
+/// </para>
+///
+/// <para>X.690</para>
+/// <para>11: Restrictions on BER employed by both CER and DER</para>
+/// <para>11.8 UTCTime </para>
+/// 11.8.1 The encoding shall terminate with "Z",
+/// as described in the ITU-T X.680 | ISO/IEC 8824-1 clause on UTCTime.
+/// <para>
+/// 11.8.2 The seconds element shall always be present.
+/// </para><para>
+/// 11.8.3 Midnight (GMT) shall be represented in the form:
+///
+/// "YYMMDD000000Z"
+///
+/// where "YYMMDD" represents the day following the midnight in question.</para>
+/// </remarks>
 public partial class Asn1UtcTime : Asn1Object {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -36,15 +38,12 @@ public partial class Asn1UtcTime : Asn1Object {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1UtcTime), IBerTags.UTC_TIME);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1UtcTime), IBerTags.UtcTime);
 
-	/*
-	 * Return an UTC Time from the passed in object.
-	 *
-	 * @param obj an ASN1UTCTime or an object that can be converted into one.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1UTCTime instance, or null.
-	 */
+	/// <summary>Return an UTC Time from the passed in object.</summary>
+	/// <param name="obj">an ASN1UTCTime or an object that can be converted into one.</param>
+	/// <returns>an ASN1UTCTime instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1UtcTime GetInstance(object obj) {
 		if (obj == null || obj is Asn1UtcTime) {
 			return (Asn1UtcTime)obj;
@@ -66,15 +65,14 @@ public partial class Asn1UtcTime : Asn1Object {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return an UTC Time from a tagged object.
-	 *
-	 * @param taggedObject the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly tagged false
-	 *                     otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot be converted.
-	 * @return an ASN1UTCTime instance, or null.
-	 */
+	/// <summary>Return an UTC Time from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly tagged false
+	///                     otherwise.
+	/// </param>
+	/// <returns>an ASN1UTCTime instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the tagged object cannot be converted.</remarks>
 	public static Asn1UtcTime GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1UtcTime)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -85,16 +83,14 @@ public partial class Asn1UtcTime : Asn1Object {
 
 	internal readonly byte[] contents;
 
-	/*
-	 * The correct format for this is YYMMDDHHMMSSZ (it used to be that seconds were
-	 * never encoded. When you're creating one of these objects from scratch, that's
-	 * what you want to use, otherwise we'll try to deal with whatever gets read from
-	 * the input stream... (this is why the input format is different from the getTime()
-	 * method output).
-	 * <p>
-	 *
-	 * @param time the time string.
-	 */
+	/// <summary>
+	/// The correct format for this is YYMMDDHHMMSSZ (it used to be that seconds were
+	/// never encoded. When you're creating one of these objects from scratch, that's
+	/// what you want to use, otherwise we'll try to deal with whatever gets read from
+	/// the input stream... (this is why the input format is different from the getTime()
+	/// method output).
+	/// </summary>
+	/// <param name="time">the time string.</param>
 	public Asn1UtcTime(string time) {
 		this.contents = global::Org.BouncyCastle.Utilities.Strings.ToByteArray(time);
 		try {
@@ -105,10 +101,8 @@ public partial class Asn1UtcTime : Asn1Object {
 		}
 	}
 
-	/*
-	 * Base constructor from a java.util.date object
-	 * @param time the Date to build the time from.
-	 */
+	/// <summary>Base constructor from a java.util.date object</summary>
+	/// <param name="time">the Date to build the time from.</param>
 	public Asn1UtcTime(System.DateTime time) {
 		Date time_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(time);
 		SimpleDateFormat dateF = new SimpleDateFormat("yyMMddHHmmss'Z'", LocaleUtil.EN_Locale);
@@ -116,19 +110,18 @@ public partial class Asn1UtcTime : Asn1Object {
 		this.contents = global::Org.BouncyCastle.Utilities.Strings.ToByteArray(dateF.Format(time_));
 	}
 
-	/*
-	 * Base constructor from a {@link Date} and an explicit {@link Locale}. The {@code locale}
-	 * selects the calendar used by the underlying {@link SimpleDateFormat}. Most callers
-	 * should prefer the simple {@link #ASN1UTCTime(Date)} form, which always formats under an
-	 * English Gregorian locale (so the encoded year is the spec-mandated Gregorian one
-	 * regardless of {@link Locale#getDefault()}, including on JVMs whose default uses a
-	 * non-Gregorian calendar such as Thai Buddhist {@code th_TH_TH_#u-nu-thai} or Japanese
-	 * Imperial {@code ja_JP_JP_#u-ca-japanese}). Reach for this {@code (Date, Locale)} form
-	 * only when you need explicit control over the formatter's calendar.
-	 *
-	 * @param time a date object representing the time of interest.
-	 * @param locale the Locale whose calendar the underlying SimpleDateFormat should use.
-	 */
+	/// <summary>
+	/// Base constructor from a <c>Date</c> and an explicit <c>Locale</c>. The <c>locale</c>
+	/// selects the calendar used by the underlying <c>SimpleDateFormat</c>. Most callers
+	/// should prefer the simple <see cref="Asn1UtcTime"/> form, which always formats under an
+	/// English Gregorian locale (so the encoded year is the spec-mandated Gregorian one
+	/// regardless of <c>Locale.getDefault()</c>, including on JVMs whose default uses a
+	/// non-Gregorian calendar such as Thai Buddhist <c>th_TH_TH_#u-nu-thai</c> or Japanese
+	/// Imperial <c>ja_JP_JP_#u-ca-japanese</c>). Reach for this <c>(Date, Locale)</c> form
+	/// only when you need explicit control over the formatter's calendar.
+	/// </summary>
+	/// <param name="time">a date object representing the time of interest.</param>
+	/// <param name="locale">the Locale whose calendar the underlying SimpleDateFormat should use.</param>
 	public Asn1UtcTime(Date time, Locale locale) {
 		SimpleDateFormat dateF = new SimpleDateFormat("yyMMddHHmmss'Z'", locale);
 		dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
@@ -145,47 +138,49 @@ public partial class Asn1UtcTime : Asn1Object {
 		}
 	}
 
-	/*
-	 * Return the time as a date based on whatever a 2 digit year will return. For
-	 * standardised processing use getAdjustedDate().
-	 *
-	 * @return the resulting date
-	 * @throws ParseException if the date string cannot be parsed.
-	 */
+	/// <summary>
+	/// Return the time as a date based on whatever a 2 digit year will return. For
+	/// standardised processing use getAdjustedDate().
+	/// </summary>
+	/// <returns>the resulting date</returns>
+	/// <remarks>Throws <c>ParseException</c> if the date string cannot be parsed.</remarks>
 	public virtual Date GetDate() {
 		SimpleDateFormat dateF = new SimpleDateFormat("yyMMddHHmmssz", LocaleUtil.EN_Locale);
 		return dateF.Parse(TimeString);
 	}
 
-	/*
-	 * Return the time as an adjusted date
-	 * in the range of 1950 - 2049.
-	 *
-	 * @return a date in the range of 1950 to 2049.
-	 * @throws ParseException if the date string cannot be parsed.
-	 */
-	public virtual Date GetAdjustedDate() {
-		SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMddHHmmssz", LocaleUtil.EN_Locale);
-		dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
-		return dateF.Parse(GetAdjustedTime());
+	/// <summary>
+	/// Return the time as an adjusted date
+	/// in the range of 1950 - 2049.
+	/// </summary>
+	/// <value>a date in the range of 1950 to 2049.</value>
+	/// <remarks>Throws <c>ParseException</c> if the date string cannot be parsed.</remarks>
+	public virtual Date AdjustedDate {
+		get {
+			SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMddHHmmssz", LocaleUtil.EN_Locale);
+			dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
+			return dateF.Parse(AdjustedTime);
+		}
 	}
 
-	/*
-	 * Return the time - always in the form of
-	 *  YYMMDDhhmmssGMT(+hh:mm|-hh:mm).
-	 * <p>
-	 * Normally in a certificate we would expect "Z" rather than "GMT",
-	 * however adding the "GMT" means we can just use:
-	 * <pre>
-	 *     dateF = new SimpleDateFormat("yyMMddHHmmssz");
-	 * </pre>
-	 * To read in the time and get a date which is compatible with our local
-	 * time zone.
-	 * <p>
-	 * <b>Note:</b> In some cases, due to the local date processing, this
-	 * may lead to unexpected results. If you want to stick the normal
-	 * convention of 1950 to 2049 use the getAdjustedTime() method.
-	 */
+	/// <summary>
+	/// Return the time - always in the form of
+	///  YYMMDDhhmmssGMT(+hh:mm|-hh:mm).
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Normally in a certificate we would expect "Z" rather than "GMT",
+	/// however adding the "GMT" means we can just use:
+	/// <code>
+	///     dateF = new SimpleDateFormat("yyMMddHHmmssz");
+	/// </code>
+	/// To read in the time and get a date which is compatible with our local
+	/// time zone.
+	/// </para><para>
+	/// Note: In some cases, due to the local date processing, this
+	/// may lead to unexpected results. If you want to stick the normal
+	/// convention of 1950 to 2049 use the getAdjustedTime() method.</para>
+	/// </remarks>
 	public virtual string TimeString {
 		get {
 			string stime = global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
@@ -219,17 +214,19 @@ public partial class Asn1UtcTime : Asn1Object {
 		}
 	}
 
-	/*
-	 * Return a time string as an adjusted date with a 4 digit year. This goes
-	 * in the range of 1950 - 2049.
-	 */
-	public virtual string GetAdjustedTime() {
-		string d = this.TimeString;
-		if (d[0] < '5') {
-			return "20" + d;
-		}
-		else {
-			return "19" + d;
+	/// <summary>
+	/// Return a time string as an adjusted date with a 4 digit year. This goes
+	/// in the range of 1950 - 2049.
+	/// </summary>
+	public virtual string AdjustedTime {
+		get {
+			string d = this.TimeString;
+			if (d[0] < '5') {
+				return "20" + d;
+			}
+			else {
+				return "19" + d;
+			}
 		}
 	}
 
@@ -246,7 +243,7 @@ public partial class Asn1UtcTime : Asn1Object {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.UTC_TIME, contents);
+		@out.WriteEncodingDL(withTag, IBerTags.UtcTime, contents);
 	}
 
 	public override bool Asn1Equals(Asn1Object o) {
@@ -276,7 +273,7 @@ public partial class Asn1UtcTime : Asn1Object {
 		// as GMT and which turns up in CMS signing-time attributes in circulation (github #2411).
 		// Nothing else is admitted by it, and the property has to be set for even that much. Both
 		// extra tests are on the failure path, so well-formed values cost nothing.
-		if (!Asn1TimeFormat.IsValidUTCTime(contents) && !(Asn1TimeFormat.IsZoneLessUTCTime(contents) && Properties.IsOverrideSet(Properties.ASN1_ALLOW_ZONELESS_UTCTIME))) {
+		if (!Asn1TimeFormat.IsValidUTCTime(contents) && !(Asn1TimeFormat.IsZoneLessUTCTime(contents) && Properties.IsOverrideSet(Properties.Asn1AllowZonelessUtctime))) {
 			throw new System.ArgumentException("invalid UTCTime format");
 		}
 		return new Asn1UtcTime(contents);
@@ -288,16 +285,16 @@ public partial class Asn1UtcTime : Asn1Object {
 		// primitive's contents must conform to X.690 sec. 11.8 / RFC 5280 sec. 4.1.2.5.1.
 		// Setting Properties.ASN1_ALLOW_NON_DER_TIME to "false" enforces that on write to a
 		// DEROutputStream (default "true"/unset preserves the historical pass-through).
-		if (!Properties.IsOverrideSet(Properties.ASN1_ALLOW_NON_DER_TIME, true) && !IsDERUTCTime(contents)) {
+		if (!Properties.IsOverrideSet(Properties.Asn1AllowNonDerTime, true) && !IsDERUTCTime(contents)) {
 			throw new DerEncodingException("cannot emit UTCTime as DER: not in DER format (see Properties.ASN1_ALLOW_NON_DER_TIME)");
 		}
 		return this;
 	}
 
-	/*
-	 * DER UTCTime (X.690 sec. 11.8): the seconds element is always present and the value is
-	 * terminated by "Z", i.e. exactly "YYMMDDHHMMSSZ".
-	 */
+	/// <summary>
+	/// DER UTCTime (X.690 sec. 11.8): the seconds element is always present and the value is
+	/// terminated by "Z", i.e. exactly "YYMMDDHHMMSSZ".
+	/// </summary>
 	private static bool IsDERUTCTime(byte[] contents) {
 		if (contents.Length != 13 || contents[12] != 'Z') {
 			return false;

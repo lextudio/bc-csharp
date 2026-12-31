@@ -16,7 +16,7 @@ namespace Org.BouncyCastle.Tls
             base.BeginHandshake();
 
             SendClientHello();
-            this.connection_state = CS_CLIENT_HELLO;
+            this.connection_state = CsClientHello;
         }
 
         internal override AbstractTlsContext ContextAdmin

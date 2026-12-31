@@ -7,10 +7,10 @@ using IBlockCipherPadding = Org.BouncyCastle.Crypto.Paddings.IBlockCipherPadding
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IMac = Org.BouncyCastle.Crypto.IMac;
 
-/*
- * standard CBC Block Cipher MAC - if no padding is specified the default of
- * pad of zeroes is used.
- */
+/// <summary>
+/// standard CBC Block Cipher MAC - if no padding is specified the default of
+/// pad of zeroes is used.
+/// </summary>
 public partial class CbcBlockCipherMac : IMac {
 	private byte[] mac;
 
@@ -24,55 +24,53 @@ public partial class CbcBlockCipherMac : IMac {
 
 	private int macSize;
 
-	/*
-	 * create a standard MAC based on a CBC block cipher. This will produce an
-	 * authentication code half the length of the block size of the cipher.
-	 *
-	 * @param cipher the cipher to be used as the basis of the MAC generation.
-	 */
+	/// <summary>
+	/// create a standard MAC based on a CBC block cipher. This will produce an
+	/// authentication code half the length of the block size of the cipher.
+	/// </summary>
+	/// <param name="cipher">the cipher to be used as the basis of the MAC generation.</param>
 	public CbcBlockCipherMac(IBlockCipher cipher) : this(cipher, (cipher.GetBlockSize() * 8) / 2, null) {
 	}
 
-	/*
-	 * create a standard MAC based on a CBC block cipher. This will produce an
-	 * authentication code half the length of the block size of the cipher.
-	 *
-	 * @param cipher the cipher to be used as the basis of the MAC generation.
-	 * @param padding the padding to be used to complete the last block.
-	 */
+	/// <summary>
+	/// create a standard MAC based on a CBC block cipher. This will produce an
+	/// authentication code half the length of the block size of the cipher.
+	/// </summary>
+	/// <param name="cipher">the cipher to be used as the basis of the MAC generation.</param>
+	/// <param name="padding">the padding to be used to complete the last block.</param>
 	public CbcBlockCipherMac(IBlockCipher cipher, IBlockCipherPadding padding) : this(cipher, (cipher.GetBlockSize() * 8) / 2, padding) {
 	}
 
-	/*
-	 * create a standard MAC based on a block cipher with the size of the
-	 * MAC been given in bits. This class uses CBC mode as the basis for the
-	 * MAC generation.
-	 * <p>
-	 * Note: the size of the MAC must be at least 24 bits (FIPS Publication 81),
-	 * or 16 bits if being used as a data authenticator (FIPS Publication 113),
-	 * and in general should be less than the size of the block cipher as it reduces
-	 * the chance of an exhaustive attack (see Handbook of Applied Cryptography).
-	 *
-	 * @param cipher the cipher to be used as the basis of the MAC generation.
-	 * @param macSizeInBits the size of the MAC in bits, must be a multiple of 8.
-	 */
+	/// <summary>
+	/// create a standard MAC based on a block cipher with the size of the
+	/// MAC been given in bits. This class uses CBC mode as the basis for the
+	/// MAC generation.
+	/// </summary>
+	/// <param name="cipher">the cipher to be used as the basis of the MAC generation.</param>
+	/// <param name="macSizeInBits">the size of the MAC in bits, must be a multiple of 8.</param>
+	/// <remarks>
+	/// Note: the size of the MAC must be at least 24 bits (FIPS Publication 81),
+	/// or 16 bits if being used as a data authenticator (FIPS Publication 113),
+	/// and in general should be less than the size of the block cipher as it reduces
+	/// the chance of an exhaustive attack (see Handbook of Applied Cryptography).
+	/// </remarks>
 	public CbcBlockCipherMac(IBlockCipher cipher, int macSizeInBits) : this(cipher, macSizeInBits, null) {
 	}
 
-	/*
-	 * create a standard MAC based on a block cipher with the size of the
-	 * MAC been given in bits. This class uses CBC mode as the basis for the
-	 * MAC generation.
-	 * <p>
-	 * Note: the size of the MAC must be at least 24 bits (FIPS Publication 81),
-	 * or 16 bits if being used as a data authenticator (FIPS Publication 113),
-	 * and in general should be less than the size of the block cipher as it reduces
-	 * the chance of an exhaustive attack (see Handbook of Applied Cryptography).
-	 *
-	 * @param cipher the cipher to be used as the basis of the MAC generation.
-	 * @param macSizeInBits the size of the MAC in bits, must be a multiple of 8.
-	 * @param padding the padding to be used to complete the last block.
-	 */
+	/// <summary>
+	/// create a standard MAC based on a block cipher with the size of the
+	/// MAC been given in bits. This class uses CBC mode as the basis for the
+	/// MAC generation.
+	/// </summary>
+	/// <param name="cipher">the cipher to be used as the basis of the MAC generation.</param>
+	/// <param name="macSizeInBits">the size of the MAC in bits, must be a multiple of 8.</param>
+	/// <param name="padding">the padding to be used to complete the last block.</param>
+	/// <remarks>
+	/// Note: the size of the MAC must be at least 24 bits (FIPS Publication 81),
+	/// or 16 bits if being used as a data authenticator (FIPS Publication 113),
+	/// and in general should be less than the size of the block cipher as it reduces
+	/// the chance of an exhaustive attack (see Handbook of Applied Cryptography).
+	/// </remarks>
 	public CbcBlockCipherMac(IBlockCipher cipher, int macSizeInBits, IBlockCipherPadding padding) {
 		if ((macSizeInBits % 8) != 0) {
 			throw new System.ArgumentException("MAC size must be multiple of 8");
@@ -154,9 +152,7 @@ public partial class CbcBlockCipherMac : IMac {
 		return macSize;
 	}
 
-	/*
-	 * Reset the mac generator.
-	 */
+	/// <summary>Reset the mac generator.</summary>
 	public virtual void Reset() {
 		/*
 		 * clean the buffer.

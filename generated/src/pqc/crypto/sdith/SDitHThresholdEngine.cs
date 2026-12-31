@@ -7,21 +7,21 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Stateful engine implementing the SDitH-Threshold (nfpr, non-FPR) signature scheme.
- * <p>
- * Port of the reference C implementation under
- * {@code sdith/Reference_Implementation/Threshold_Variant/sdith_threshold_cat*_*}.
- * The threshold variant differs from the hypercube variant in that parties'
- * input shares are produced by linear secret sharing (Shamir-style over the
- * base field) rather than via a seed tree, and the protocol commits each
- * party-share into a Merkle tree per execution; only {@code PARAM_NB_REVEALED}
- * party indices per execution are then opened.
- * <p>
- * Key generation (the SD instance, witness, etc.) is identical to the hypercube
- * variant — the threshold engine delegates to
- * {@link SDitHEngine#generateIsdInstance(byte[])} for that part.
- */
+/// <summary>Stateful engine implementing the SDitH-Threshold (nfpr, non-FPR) signature scheme.</summary>
+/// <remarks>
+/// <para>
+/// Port of the reference C implementation under
+/// <c>sdith/Reference_Implementation/Threshold_Variant/sdith_threshold_cat*_*</c>.
+/// The threshold variant differs from the hypercube variant in that parties'
+/// input shares are produced by linear secret sharing (Shamir-style over the
+/// base field) rather than via a seed tree, and the protocol commits each
+/// party-share into a Merkle tree per execution; only <c>PARAM_NB_REVEALED</c>
+/// party indices per execution are then opened.
+/// </para><para>
+/// Key generation (the SD instance, witness, etc.) is identical to the hypercube
+/// variant — the threshold engine delegates to
+/// <c>SDitHEngine.generateIsdInstance(byte[])</c> for that part.</para>
+/// </remarks>
 internal sealed partial class SDitHThresholdEngine {
 	private readonly SDitHParameters @params;
 
@@ -109,29 +109,29 @@ internal sealed partial class SDitHThresholdEngine {
 	private readonly int brV;
 
 	public SDitHThresholdEngine(SDitHParameters @params, SecureRandom random) {
-		if (@params.GetVariant() != SDitHParameters.VARIANT_THRESHOLD) {
-			throw new System.ArgumentException("not a threshold parameter set: " + @params.GetName());
+		if (@params.Variant != SDitHParameters.VariantThreshold) {
+			throw new System.ArgumentException("not a threshold parameter set: " + @params.Name);
 		}
 		this.@params = @params;
 		this.random = random;
-		this.seedSize = @params.GetSeedSize();
-		this.saltSize = @params.GetSaltSize();
-		this.hashSize = @params.GetHashSize();
-		this.commitSize = @params.GetCommitSize();
-		this.extDegree = @params.GetFpointSize();
-		this.paramK = @params.GetK();
-		this.paramD = @params.GetD();
-		this.paramT = @params.GetT();
-		this.paramTau = @params.GetTau();
-		this.paramLogNbParties = @params.GetDimD();
-		this.paramNbParties = @params.GetNbParties();
-		this.paramNbRevealed = @params.GetNbRevealed();
-		this.paramWd = @params.GetWd();
-		this.paramMd = @params.GetMd();
-		this.paramYSize = @params.GetYSize();
-		this.paramHaNSlice = @params.GetHaNSlice();
-		this.hashBits = @params.GetHashBits();
-		this.xofBits = @params.GetXofBits();
+		this.seedSize = @params.SeedSize;
+		this.saltSize = @params.SaltSize;
+		this.hashSize = @params.HashSize;
+		this.commitSize = @params.CommitSize;
+		this.extDegree = @params.FpointSize;
+		this.paramK = @params.K;
+		this.paramD = @params.D;
+		this.paramT = @params.T;
+		this.paramTau = @params.Tau;
+		this.paramLogNbParties = @params.DimD;
+		this.paramNbParties = @params.NbParties;
+		this.paramNbRevealed = @params.NbRevealed;
+		this.paramWd = @params.Wd;
+		this.paramMd = @params.Md;
+		this.paramYSize = @params.YSize;
+		this.paramHaNSlice = @params.HaNSlice;
+		this.hashBits = @params.HashBits;
+		this.xofBits = @params.XofBits;
 		this.witSize = paramK + 2 * paramD * paramWd;
 		this.unifSize = 2 * paramD * paramT * extDegree;
 		this.corrSize = paramT * extDegree;
@@ -157,7 +157,7 @@ internal sealed partial class SDitHThresholdEngine {
 
 	// ----- field-aware byte helpers (duplicated from SDitHEngine to keep the engines independent) -----
 	private bool IsP251() {
-		return @params.GetField() == SDitHParameters.FIELD_P251;
+		return @params.Field == SDitHParameters.FieldP251;
 	}
 
 	private int FieldByteAdd(int a, int b) {
@@ -176,9 +176,7 @@ internal sealed partial class SDitHThresholdEngine {
 		return IsP251() ? SDitHp251.Neg(a) : (a & 0xff);
 	}
 
-	/*
-	 * vz[i] ^= vx[i] (gf256) or vz[i] = (vz[i] + vx[i]) mod 251 — over a byte block.
-	 */
+	/// <summary>vz[i] ^= vx[i] (gf256) or vz[i] = (vz[i] + vx[i]) mod 251 — over a byte block.</summary>
 	private void AddTabPoints(byte[] vz, int vzOff, byte[] vx, int vxOff, int size) {
 		if (!IsP251()) {
 			for (int i = 0; i < size; ++i) {
@@ -193,9 +191,7 @@ internal sealed partial class SDitHThresholdEngine {
 		}
 	}
 
-	/*
-	 * vz[i] -= vx[i] (gf256 = XOR) or vz[i] = (vz[i] - vx[i] + 251) mod 251.
-	 */
+	/// <summary>vz[i] -= vx[i] (gf256 = XOR) or vz[i] = (vz[i] - vx[i] + 251) mod 251.</summary>
 	private void SubTabPoints(byte[] vz, int vzOff, byte[] vx, int vxOff, int size) {
 		if (!IsP251()) {
 			for (int i = 0; i < size; ++i) {
@@ -210,9 +206,7 @@ internal sealed partial class SDitHThresholdEngine {
 		}
 	}
 
-	/*
-	 * vz[i] = vz[i] * y + vx[i] over the base field, treating bytes as field elements.
-	 */
+	/// <summary>vz[i] = vz[i] * y + vx[i] over the base field, treating bytes as field elements.</summary>
 	private void MulAndAddTabPoints(byte[] vz, int vzOff, int y, byte[] vx, int vxOff, int size) {
 		if (!IsP251()) {
 			// vz = vz*y + vx over GF(256): word-parallel scalar-times-vector
@@ -236,9 +230,7 @@ internal sealed partial class SDitHThresholdEngine {
 		}
 	}
 
-	/*
-	 * vz[i] = -vz[i] (no-op for gf256, mod-251 negation otherwise).
-	 */
+	/// <summary>vz[i] = -vz[i] (no-op for gf256, mod-251 negation otherwise).</summary>
 	private void NegTabPoints(byte[] vz, int vzOff, int size) {
 		if (!IsP251()) {
 			return;
@@ -249,9 +241,7 @@ internal sealed partial class SDitHThresholdEngine {
 		}
 	}
 
-	/*
-	 * vecMat-cols-muladd over the sliced H_A representation (GF(256)/p251).
-	 */
+	/// <summary>vecMat-cols-muladd over the sliced H_A representation (GF(256)/p251).</summary>
 	private void VecMatNColsMulAdd(byte[] vz, int vzOff, byte[] vx, int vxOff, byte[] my, int myOff, int m, int n) {
 		if (IsP251()) {
 			SDitHp251.VecMatNColsMulAdd(vz, vzOff, vx, vxOff, my, myOff, m, n);
@@ -297,9 +287,7 @@ internal sealed partial class SDitHThresholdEngine {
 		Pack.IntToLittleEndian(r, dst, dstOff);
 	}
 
-	/*
-	 * Mixed (base × ext) multiplication: each byte of b multiplied by the base-field scalar a.
-	 */
+	/// <summary>Mixed (base × ext) multiplication: each byte of b multiplied by the base-field scalar a.</summary>
 	private void FpointMulMixedBytes(byte[] dst, int dstOff, int a, byte[] b, int bOff) {
 		if (!IsP251()) {
 			for (int i = 0; i < extDegree; ++i) {
@@ -331,13 +319,13 @@ internal sealed partial class SDitHThresholdEngine {
 		x.Output(@out, off, len);
 	}
 
-	/*
-	 * Threshold-variant p251 rejection sampling. Matches the reference
-	 * {@code gf251_random_elements} byte-for-byte: read {@code len-pos} bytes
-	 * per iteration, filter accepted (&lt; 251) bytes in place, repeat until
-	 * full. This differs from the hypercube engine's {@code sdith_xof_next_bytes_mod251}
-	 * which oversamples by ~1.03x in a single read.
-	 */
+	/// <summary>
+	/// Threshold-variant p251 rejection sampling. Matches the reference
+	/// <c>gf251_random_elements</c> byte-for-byte: read <c>len-pos</c> bytes
+	/// per iteration, filter accepted (&lt; 251) bytes in place, repeat until
+	/// full. This differs from the hypercube engine's <c>sdith_xof_next_bytes_mod251</c>
+	/// which oversamples by ~1.03x in a single read.
+	/// </summary>
 	private void SqueezeFieldBytes(ShakeDigest x, byte[] @out, int off, int len) {
 		if (!IsP251()) {
 			Squeeze(x, @out, off, len);
@@ -374,7 +362,7 @@ internal sealed partial class SDitHThresholdEngine {
 	// ----- precomputed tables -----
 	private byte[] GetFPoly() {
 		if (IsP251()) {
-			switch (@params.GetCategory()) {
+			switch (@params.Category) {
 			case 1:
 				return SDitHPrecomputed.F_POLY_P251_CAT1;
 			case 3:
@@ -384,7 +372,7 @@ internal sealed partial class SDitHThresholdEngine {
 			}
 		}
 		else {
-			switch (@params.GetCategory()) {
+			switch (@params.Category) {
 			case 1:
 				return SDitHPrecomputed.F_POLY_CAT1;
 			case 3:
@@ -393,15 +381,15 @@ internal sealed partial class SDitHThresholdEngine {
 				return SDitHPrecomputed.F_POLY_CAT5;
 			}
 		}
-		throw new System.InvalidOperationException("unknown SDitH parameter set: " + @params.GetName());
+		throw new System.InvalidOperationException("unknown SDitH parameter set: " + @params.Name);
 	}
 
 	// ----- share-build helpers (Shamir-style polynomial evaluation) -----
-	/*
-	 * share = plain * eval^r + rnd[0]*eval^(r-1) + ... + rnd[r-1]
-	 * Operates over the share byte buffer. For eval = 0, share = rnd[r-1] (no
-	 * polynomial evaluation).
-	 */
+	/// <summary>
+	/// share = plain * eval^r + rnd[0]*eval^(r-1) + ... + rnd[r-1]
+	/// Operates over the share byte buffer. For eval = 0, share = rnd[r-1] (no
+	/// polynomial evaluation).
+	/// </summary>
 	private void ComputeCompleteShare(byte[] @out, byte[] plain, byte[][] rnd, int eval) {
 		JavaSystem.Arraycopy(rnd[paramNbRevealed - 1], 0, @out, 0, shareSize);
 		if (eval != 0) {
@@ -433,9 +421,7 @@ internal sealed partial class SDitHThresholdEngine {
 	}
 
 	// ----- MPC challenge expansion -----
-	/*
-	 * Container for one MPC challenge instance.
-	 */
+	/// <summary>Container for one MPC challenge instance.</summary>
 	internal sealed partial class MpcChallenge {
 		internal byte[] eval;
 
@@ -514,20 +500,19 @@ internal sealed partial class SDitHThresholdEngine {
 	}
 
 	// ----- MPC compute communications -----
-	/*
-	 * Runs the simulated MPC protocol on the given share, producing the
-	 * broadcast output. Matches {@code run_multiparty_computation} in the
-	 * reference, with field-aware sub/neg semantics.
-	 *
-	 * @param outBr             broadcast output buffer (size {@link #brSize})
-	 * @param mpcCh             MPC challenge (eval/eps/powers/f_eval)
-	 * @param share             input share (size {@link #shareSize})
-	 * @param plainBr           plaintext broadcast (used in the v term)
-	 * @param hA                expanded SD matrix (slices)
-	 * @param y                 syndrome (only used when {@code hasSharingOffset})
-	 * @param hasSharingOffset  1 if this share carries the SD offset (s_B = y - H s_A), 0 otherwise
-	 * @param entireComputation if true compute the v term too; if false only alpha and beta are set
-	 */
+	/// <summary>
+	/// Runs the simulated MPC protocol on the given share, producing the
+	/// broadcast output. Matches <c>run_multiparty_computation</c> in the
+	/// reference, with field-aware sub/neg semantics.
+	/// </summary>
+	/// <param name="outBr">broadcast output buffer (size <c>brSize</c>)</param>
+	/// <param name="mpcCh">MPC challenge (eval/eps/powers/f_eval)</param>
+	/// <param name="share">input share (size <c>shareSize</c>)</param>
+	/// <param name="plainBr">plaintext broadcast (used in the v term)</param>
+	/// <param name="hA">expanded SD matrix (slices)</param>
+	/// <param name="y">syndrome (only used when <c>hasSharingOffset</c>)</param>
+	/// <param name="hasSharingOffset">1 if this share carries the SD offset (s_B = y - H s_A), 0 otherwise</param>
+	/// <param name="entireComputation">if true compute the v term too; if false only alpha and beta are set</param>
 	private void RunMultipartyComputation(byte[] outBr, SDitHThresholdEngine.MpcChallenge mpcCh, byte[] share, byte[] plainBr, byte[][] hA, byte[] y, bool hasSharingOffset, bool entireComputation) {
 		// s = s_A || s_B; size = paramD * paramMd = m bytes (codeword length).
 		byte[] s = new byte[paramD * paramMd];
@@ -620,26 +605,26 @@ internal sealed partial class SDitHThresholdEngine {
 		}
 	}
 
-	/*
-	 * The plain broadcast = run MPC on plain share, hasSharingOffset=true,
-	 * entireComputation=false (the v term is zero by construction so we skip it).
-	 */
+	/// <summary>
+	/// The plain broadcast = run MPC on plain share, hasSharingOffset=true,
+	/// entireComputation=false (the v term is zero by construction so we skip it).
+	/// </summary>
 	private void MpcComputePlainBroadcast(byte[] outBr, SDitHThresholdEngine.MpcChallenge mpcCh, byte[] plain, byte[][] hA, byte[] y) {
 		RunMultipartyComputation(outBr, mpcCh, plain, outBr, hA, y, true, false);
 	}
 
-	/*
-	 * Per-rnd-share broadcast = run MPC on a random share, hasSharingOffset=false,
-	 * entireComputation=true (full v term).
-	 */
+	/// <summary>
+	/// Per-rnd-share broadcast = run MPC on a random share, hasSharingOffset=false,
+	/// entireComputation=true (full v term).
+	/// </summary>
 	private void MpcComputeCommunications(byte[] outBr, SDitHThresholdEngine.MpcChallenge mpcCh, byte[] share, byte[] plainBr, byte[][] hA, byte[] y, bool hasSharingOffset) {
 		RunMultipartyComputation(outBr, mpcCh, share, plainBr, hA, y, hasSharingOffset, true);
 	}
 
-	/*
-	 * Reverse: given a share's witness portion and a broadcast, recover the
-	 * (unif, corr) parts. Used in verification.
-	 */
+	/// <summary>
+	/// Reverse: given a share's witness portion and a broadcast, recover the
+	/// (unif, corr) parts. Used in verification.
+	/// </summary>
 	private void MpcComputeCommunicationsInverse(byte[] share, SDitHThresholdEngine.MpcChallenge mpcCh, byte[] broadcast, byte[] plainBr, byte[][] hA, byte[] y, bool hasSharingOffset) {
 		// Build s = s_A || s_B (same layout as forward) for the polynomial evaluations.
 		byte[] s = new byte[paramD * paramMd];
@@ -729,10 +714,10 @@ internal sealed partial class SDitHThresholdEngine {
 		h.DoFinal(outCommit, 0);
 	}
 
-	/*
-	 * Build a Merkle tree over an array of leaf commitments and return the
-	 * root. The tree height = ceilLog2(nbLeaves).
-	 */
+	/// <summary>
+	/// Build a Merkle tree over an array of leaf commitments and return the
+	/// root. The tree height = ceilLog2(nbLeaves).
+	/// </summary>
 	private static int CeilLog2(int x) {
 		if (x <= 1) {
 			return 0;
@@ -746,10 +731,10 @@ internal sealed partial class SDitHThresholdEngine {
 		return n;
 	}
 
-	/*
-	 * Per-execution Merkle tree. Stored as a flat node array (1-based: nodes[index-1]).
-	 * Build via build_merkle_tree, open via open_merkle_tree.
-	 */
+	/// <summary>
+	/// Per-execution Merkle tree. Stored as a flat node array (1-based: nodes[index-1]).
+	/// Build via build_merkle_tree, open via open_merkle_tree.
+	/// </summary>
 	internal sealed partial class MerkleTree {
 		internal readonly int nbLeaves;
 
@@ -798,12 +783,12 @@ internal sealed partial class SDitHThresholdEngine {
 		internal readonly SDitHThresholdEngine outer_;
 	}
 
-	/*
-	 * Compute the indices of internal nodes that need to be revealed for
-	 * authenticating the given leaves. Returns the list of node indices (each
-	 * relative to a 1-based tree numbering). The list is in BFS/parent order
-	 * as the C reference walks them.
-	 */
+	/// <summary>
+	/// Compute the indices of internal nodes that need to be revealed for
+	/// authenticating the given leaves. Returns the list of node indices (each
+	/// relative to a 1-based tree numbering). The list is in BFS/parent order
+	/// as the C reference walks them.
+	/// </summary>
 	private int[] GetRevealedNodes(int treeDepth, int nbLeaves, int[] leavesIndexes) {
 		int nbRevealedLeaves = leavesIndexes.Length;
 		int[] queue = new int[nbRevealedLeaves];
@@ -855,10 +840,10 @@ internal sealed partial class SDitHThresholdEngine {
 		return @out;
 	}
 
-	/*
-	 * Returns the bytes (concatenated digests) of the revealed nodes for
-	 * authenticating {@code openLeaves} in the tree.
-	 */
+	/// <summary>
+	/// Returns the bytes (concatenated digests) of the revealed nodes for
+	/// authenticating <c>openLeaves</c> in the tree.
+	/// </summary>
 	private byte[] OpenMerkleTree(SDitHThresholdEngine.MerkleTree tree, int[] openLeaves) {
 		int[] revealed = GetRevealedNodes(tree.height, tree.nbLeaves, openLeaves);
 		byte[] auth = new byte[revealed.Length * hashSize];
@@ -872,10 +857,10 @@ internal sealed partial class SDitHThresholdEngine {
 		return GetRevealedNodes(treeDepth, nbLeaves, openLeaves).Length * hashSize;
 	}
 
-	/*
-	 * Recompute Merkle root from authentication path. Modifies the leaves
-	 * buffer (treated as a circular queue). Returns the root or null on error.
-	 */
+	/// <summary>
+	/// Recompute Merkle root from authentication path. Modifies the leaves
+	/// buffer (treated as a circular queue). Returns the root or null on error.
+	/// </summary>
 	private byte[] GetMerkleRootFromAuth(int treeDepth, int nbLeaves, int[] openLeaves, byte[] leavesQueue, int leavesQueueOff, byte[] auth, int authOff, int authSize) {
 		int nbRevealedLeaves = openLeaves.Length;
 		int firstIndex = 1 << treeDepth;
@@ -972,17 +957,17 @@ internal sealed partial class SDitHThresholdEngine {
 	}
 
 	// ----- view-challenge expansion -----
-	/*
-	 * Raw-Keccak XOF wrapper. The reference implementation's
-	 * {@code expand_view_challenge_hash} calls {@code xof_squeeze} without a
-	 * preceding {@code xof_final}, which the XKCP Keccak handles by padding
-	 * with the raw {@code 0x01} suffix (i.e. no NIST domain separator). To
-	 * match this byte-for-byte, the Java port uses Keccak[1600] directly via
-	 * a {@link KeccakDigest} subclass that skips the SHAKE 4-bit {@code 0x0F}
-	 * absorbBits step. The {@code xof_init/xof_update} and {@code xof_final}
-	 * paths (used by {@code expand_mpc_challenge_hash} and {@code prg_init})
-	 * remain standard SHAKE.
-	 */
+	/// <summary>
+	/// Raw-Keccak XOF wrapper. The reference implementation's
+	/// <c>expand_view_challenge_hash</c> calls <c>xof_squeeze</c> without a
+	/// preceding <c>xof_final</c>, which the XKCP Keccak handles by padding
+	/// with the raw <c>0x01</c> suffix (i.e. no NIST domain separator). To
+	/// match this byte-for-byte, the Java port uses Keccak[1600] directly via
+	/// a <see cref="KeccakDigest"/> subclass that skips the SHAKE 4-bit <c>0x0F</c>
+	/// absorbBits step. The <c>xof_init/xof_update</c> and <c>xof_final</c>
+	/// paths (used by <c>expand_mpc_challenge_hash</c> and <c>prg_init</c>)
+	/// remain standard SHAKE.
+	/// </summary>
 	internal sealed partial class RawKeccakXof : KeccakDigest {
 		internal RawKeccakXof(int bitLength) : base(bitLength) {
 		}
@@ -1285,6 +1270,6 @@ internal sealed partial class SDitHThresholdEngine {
 
 	public int MaxSignatureSize() {
 		// Max possible signature size: bounded by treeMaxOpenLeaves authentication nodes per execution.
-		return saltSize + hashSize + compressedBrSize + paramTau * paramNbRevealed * (brSize + witSize) + paramTau * @params.GetTreeMaxOpenLeaves() * hashSize;
+		return saltSize + hashSize + compressedBrSize + paramTau * paramNbRevealed * (brSize + witSize) + paramTau * @params.TreeMaxOpenLeaves * hashSize;
 	}
 }

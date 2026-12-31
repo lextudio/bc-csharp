@@ -4,19 +4,15 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Grain-128 AEAD, based on the current round 3 submission, https://grain-128aead.github.io/
- */
+/// <summary>Grain-128 AEAD, based on the current round 3 submission, https://grain-128aead.github.io/</summary>
 public partial class Grain128AeadEngine : AeadBaseEngine {
-	/*
-	 * Constants
-	 */
+	/// <summary>Constants</summary>
 	private const int STATE_SIZE = 4;
 
-	/*
-	 * Variables to hold the state of the engine during encryption and
-	 * decryption
-	 */
+	/// <summary>
+	/// Variables to hold the state of the engine during encryption and
+	/// decryption
+	/// </summary>
 	private byte[] workingKey;
 
 	private byte[] workingIV;
@@ -41,9 +37,7 @@ public partial class Grain128AeadEngine : AeadBaseEngine {
 		SetInnerMembers(AeadBaseEngine.ProcessingBufferType.Immediate, AeadBaseEngine.AadOperatorType.Stream, AeadBaseEngine.DataOperatorType.StreamCipher);
 	}
 
-	/*
-	 * Initialize a Grain-128AEAD cipher.
-	 */
+	/// <summary>Initialize a Grain-128AEAD cipher.</summary>
 	protected override void Init(byte[] key, byte[] iv) {
 		/*
 		 * Initialize variables.
@@ -65,11 +59,8 @@ public partial class Grain128AeadEngine : AeadBaseEngine {
 		}
 	}
 
-	/*
-	 * Get output from non-linear function g(x).
-	 *
-	 * @return Output from NFSR.
-	 */
+	/// <summary>Get output from non-linear function g(x).</summary>
+	/// <returns>Output from NFSR.</returns>
 	private int GetOutputNFSR() {
 		int b0 = nfsr[0];
 		int b3 = nfsr[0] >>> 3;
@@ -103,11 +94,8 @@ public partial class Grain128AeadEngine : AeadBaseEngine {
 		return (b0 ^ b26 ^ b56 ^ b91 ^ b96 ^ b3 & b67 ^ b11 & b13 ^ b17 & b18 ^ b27 & b59 ^ b40 & b48 ^ b61 & b65 ^ b68 & b84 ^ b22 & b24 & b25 ^ b70 & b78 & b82 ^ b88 & b92 & b93 & b95) & 1;
 	}
 
-	/*
-	 * Get output from linear function f(x).
-	 *
-	 * @return Output from LFSR.
-	 */
+	/// <summary>Get output from linear function f(x).</summary>
+	/// <returns>Output from LFSR.</returns>
 	private int GetOutputLFSR() {
 		int s0 = lfsr[0];
 		int s7 = lfsr[0] >>> 7;
@@ -118,11 +106,8 @@ public partial class Grain128AeadEngine : AeadBaseEngine {
 		return (s0 ^ s7 ^ s38 ^ s70 ^ s81 ^ s96) & 1;
 	}
 
-	/*
-	 * Get output from output function h(x).
-	 *
-	 * @return y_t.
-	 */
+	/// <summary>Get output from output function h(x).</summary>
+	/// <returns>y_t.</returns>
 	private int GetOutput() {
 		int b2 = nfsr[0] >>> 2;
 		int b12 = nfsr[0] >>> 12;
@@ -144,12 +129,9 @@ public partial class Grain128AeadEngine : AeadBaseEngine {
 		return ((b12 & s8) ^ (s13 & s20) ^ (b95 & s42) ^ (s60 & s79) ^ (b12 & b95 & s94) ^ s93 ^ b2 ^ b15 ^ b36 ^ b45 ^ b64 ^ b73 ^ b89) & 1;
 	}
 
-	/*
-	 * Shift array 1 bit and add val to index - 1.
-	 *
-	 * @param array The array to shift.
-	 * @param val   The value to shift in.
-	 */
+	/// <summary>Shift array 1 bit and add val to index - 1.</summary>
+	/// <param name="array">The array to shift.</param>
+	/// <param name="val">The value to shift in.</param>
 	private void Shift(int[] array, int val) {
 		array[0] = (array[0] >>> 1) | (array[1] << 31);
 		array[1] = (array[1] >>> 1) | (array[2] << 31);
@@ -214,8 +196,8 @@ public partial class Grain128AeadEngine : AeadBaseEngine {
 
 	protected override void ProcessFinalAAD() {
 		// Encode(ad length) denotes the message length encoded in the DER format.
-		int len = aadOperator.GetLen();
-		byte[] input = ((AeadBaseEngine.StreamAadOperator)aadOperator).GetBytes();
+		int len = aadOperator.Len;
+		byte[] input = ((AeadBaseEngine.StreamAadOperator)aadOperator).Bytes;
 		// Need up to 5 bytes for the DER length as an 'int'
 		byte[] ader = new byte[5];
 		int pos;
@@ -254,7 +236,7 @@ public partial class Grain128AeadEngine : AeadBaseEngine {
 	}
 
 	protected override void ProcessBufferEncrypt(byte[] input, int inOff, byte[] output, int outOff) {
-		int len = dataOperator.GetLen();
+		int len = dataOperator.Len;
 		for (int i = 0; i < len; ++i) {
 			byte cc = 0;
 			byte input_i = input[inOff + i];
@@ -268,7 +250,7 @@ public partial class Grain128AeadEngine : AeadBaseEngine {
 	}
 
 	protected override void ProcessBufferDecrypt(byte[] input, int inOff, byte[] output, int outOff) {
-		int len = dataOperator.GetLen();
+		int len = dataOperator.Len;
 		for (int i = 0; i < len; ++i) {
 			byte cc = 0;
 			byte input_i = input[inOff + i];

@@ -5,10 +5,8 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
-/*
- * Base class for BIT STRING objects
- */
-public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1BitStringParser {
+/// <summary>Base class for BIT STRING objects</summary>
+public abstract partial class Asn1BitString : DerStringBase, IAsn1String, IAsn1BitStringParser {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
 		}
@@ -22,7 +20,7 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1Bi
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1BitString), IBerTags.BIT_STRING);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1BitString), IBerTags.BitString);
 
 	public static Asn1BitString GetInstance(object obj) {
 		if (obj == null || obj is Asn1BitString) {
@@ -57,13 +55,12 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1Bi
 
 	private static readonly char[] table = new char[] { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
 
-	/*
-	 * @param bitString an int containing the BIT STRING
-	 * @return the correct number of pad bits for a bit string defined in
-	 * a 32 bit constant
-	 *
-	 * @deprecated Will be removed
-	 */
+	/// <param name="bitString">an int containing the BIT STRING</param>
+	/// <returns>
+	/// the correct number of pad bits for a bit string defined in
+	/// a 32 bit constant
+	/// </returns>
+	/// <remarks>Deprecated. Will be removed</remarks>
 	protected static int GetPadBits(int bitString) {
 		int val = 0;
 		for (int i = 3; i >= 0; i--) {
@@ -94,13 +91,12 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1Bi
 		return 8 - bits;
 	}
 
-	/*
-	 * @param bitString an int containing the BIT STRING
-	 * @return the correct number of bytes for a bit string defined in
-	 * a 32 bit constant
-	 *
-	 * @deprecated Will be removed
-	 */
+	/// <param name="bitString">an int containing the BIT STRING</param>
+	/// <returns>
+	/// the correct number of bytes for a bit string defined in
+	/// a 32 bit constant
+	/// </returns>
+	/// <remarks>Deprecated. Will be removed</remarks>
 	protected static byte[] GetBytes(int bitString) {
 		if (bitString == 0) {
 			return new byte[0];
@@ -128,12 +124,9 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1Bi
 		this.contents = new byte[] { (byte)padBits, data };
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param data the octets making up the bit string.
-	 * @param padBits the number of extra bits at the end of the string.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="data">the octets making up the bit string.</param>
+	/// <param name="padBits">the number of extra bits at the end of the string.</param>
 	internal Asn1BitString(byte[] data, int padBits) {
 		if (data == null) {
 			throw new System.ArgumentNullException(null, "'data' cannot be null");
@@ -189,15 +182,15 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1Bi
 		this.contents = contents;
 	}
 
-	/*
-	 * Build the contents octets for a BIT STRING holding the DER encoding of 'obj' - the
-	 * pad-count octet (zero) followed by the encoding - in a single allocation.
-	 */
+	/// <summary>
+	/// Build the contents octets for a BIT STRING holding the DER encoding of 'obj' - the
+	/// pad-count octet (zero) followed by the encoding - in a single allocation.
+	/// </summary>
 	internal static byte[] DerEncodedContents(Asn1Encodable obj) {
 		Asn1Object primitive = obj.ToAsn1Object().ToDERObject();
 		byte[] contents = new byte[1 + primitive.EncodedLength(true)];
 		Asn1BitString.ContentsOutputStream cOut = new Asn1BitString.ContentsOutputStream(contents, 1);
-		primitive.EncodeTo(cOut, IAsn1Encoding.DER);
+		primitive.EncodeTo(cOut, IAsn1Encoding.Der);
 		if (cOut.GetPosition() != contents.Length) {
 			throw new System.InvalidOperationException("encoded length did not match actual encoding");
 		}
@@ -240,36 +233,33 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1Bi
 		return Org.BouncyCastle.Sharpen.InputStream.From(GetBitStream());
 	}
 
-	public virtual Asn1BitStringParser Parser() {
+	public virtual IAsn1BitStringParser Parser() {
 		return this;
 	}
 
-	/*
-	 * Return a String representation of this BIT STRING
-	 *
-	 * @return a String representation.
-	 */
-	public override string GetString() {
-		byte[] @string;
-		try {
-			@string = GetEncoded();
+	/// <summary>Return a String representation of this BIT STRING</summary>
+	/// <value>a String representation.</value>
+	public override string String {
+		get {
+			byte[] @string;
+			try {
+				@string = GetEncoded();
+			}
+			catch (System.IO.IOException e) {
+				throw new Asn1ParsingException("Internal error encoding BitString", e);
+			}
+			StringBuilder buf = new StringBuilder(1 + @string.Length * 2);
+			buf.Append('#');
+			for (int i = 0; i != @string.Length; i++) {
+				byte b = @string[i];
+				buf.Append(table[((sbyte)b >>> 4) & 0xf]);
+				buf.Append(table[b & 0xf]);
+			}
+			return buf.ToString();
 		}
-		catch (System.IO.IOException e) {
-			throw new Asn1ParsingException("Internal error encoding BitString", e);
-		}
-		StringBuilder buf = new StringBuilder(1 + @string.Length * 2);
-		buf.Append('#');
-		for (int i = 0; i != @string.Length; i++) {
-			byte b = @string[i];
-			buf.Append(table[((sbyte)b >>> 4) & 0xf]);
-			buf.Append(table[b & 0xf]);
-		}
-		return buf.ToString();
 	}
 
-	/*
-	 * @return the value of the bit string as an int (truncating if necessary)
-	 */
+	/// <returns>the value of the bit string as an int (truncating if necessary)</returns>
 	public virtual int IntValue() {
 		int value = 0;
 		int end = JavaMath.Min(5, contents.Length - 1);
@@ -284,40 +274,47 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1Bi
 		return value;
 	}
 
-	/*
-	 * Return the octets contained in this BIT STRING, checking that this BIT STRING really
-	 * does represent an octet aligned string. Only use this method when the standard you are
-	 * following dictates that the BIT STRING will be octet aligned.
-	 *
-	 * @return a copy of the octet aligned data.
-	 */
-	public virtual byte[] GetOctets() {
-		if (contents[0] != 0) {
-			throw new System.InvalidOperationException("attempt to get non-octet aligned data from BIT STRING");
+	/// <summary>
+	/// Return the octets contained in this BIT STRING, checking that this BIT STRING really
+	/// does represent an octet aligned string. Only use this method when the standard you are
+	/// following dictates that the BIT STRING will be octet aligned.
+	/// </summary>
+	/// <value>a copy of the octet aligned data.</value>
+	public virtual byte[] Octets {
+		get {
+			if (contents[0] != 0) {
+				throw new System.InvalidOperationException("attempt to get non-octet aligned data from BIT STRING");
+			}
+			if (contents.Length == 1) {
+				return Asn1OctetString.EMPTY_OCTETS;
+			}
+			return Arrays.CopyOfRange(contents, 1, contents.Length);
 		}
-		if (contents.Length == 1) {
-			return Asn1OctetString.EMPTY_OCTETS;
-		}
-		return Arrays.CopyOfRange(contents, 1, contents.Length);
 	}
 
-	public virtual byte[] GetBytes() {
-		if (contents.Length == 1) {
-			return Asn1OctetString.EMPTY_OCTETS;
+	public virtual byte[] Bytes {
+		get {
+			if (contents.Length == 1) {
+				return Asn1OctetString.EMPTY_OCTETS;
+			}
+			int padBits = contents[0] & 0xFF;
+			byte[] rv = Arrays.CopyOfRange(contents, 1, contents.Length);
+			// DER requires pad bits be zero
+			rv[rv.Length - 1] &= (byte)(0xFF << padBits);
+			return rv;
 		}
-		int padBits = contents[0] & 0xFF;
-		byte[] rv = Arrays.CopyOfRange(contents, 1, contents.Length);
-		// DER requires pad bits be zero
-		rv[rv.Length - 1] &= (byte)(0xFF << padBits);
-		return rv;
 	}
 
-	public virtual int GetBytesLength() {
-		return contents.Length - 1;
+	public virtual int BytesLength {
+		get {
+			return contents.Length - 1;
+		}
 	}
 
-	public virtual bool IsOctetAligned() {
-		return PadBits == 0;
+	public virtual bool IsOctetAligned {
+		get {
+			return PadBits == 0;
+		}
 	}
 
 	public virtual int PadBits {
@@ -327,7 +324,7 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, Asn1Bi
 	}
 
 	public override string ToString() {
-		return GetString();
+		return String;
 	}
 
 	public override int GetHashCode() {

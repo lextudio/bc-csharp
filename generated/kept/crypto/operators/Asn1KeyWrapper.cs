@@ -23,7 +23,7 @@ namespace Org.BouncyCastle.Crypto.Operators
         /// <param name="algorithm">The algorithm.</param>
         /// <param name="cert">The cert.</param>
         public Asn1KeyWrapper(string algorithm, X509Certificate cert)
-             : this(algorithm, cert.GetPublicKey())
+             : this(algorithm, cert.PublicKey)
         {
         }
 
@@ -39,7 +39,7 @@ namespace Org.BouncyCastle.Crypto.Operators
         /// <param name="algorithm">The algorithm.</param>
         /// <param name="cert">The cert.</param>
         public Asn1KeyWrapper(DerObjectIdentifier algorithm, X509Certificate cert)
-             : this(algorithm, null, cert.GetPublicKey())
+             : this(algorithm, null, cert.PublicKey)
         {
         }
 
@@ -55,7 +55,7 @@ namespace Org.BouncyCastle.Crypto.Operators
         /// <param name="algorithm">The algorithm.</param>
         /// <param name="cert">The cert.</param>
         public Asn1KeyWrapper(AlgorithmIdentifier algorithm, X509Certificate cert)
-            : this(algorithm.Algorithm, algorithm.Parameters, cert.GetPublicKey())
+            : this(algorithm.Algorithm, algorithm.Parameters, cert.PublicKey)
         {
         }
 
@@ -64,7 +64,7 @@ namespace Org.BouncyCastle.Crypto.Operators
         /// <param name="parameters">The parameters.</param>
         /// <param name="cert">The cert.</param>
         public Asn1KeyWrapper(DerObjectIdentifier algorithm, Asn1Encodable parameters, X509Certificate cert)
-            : this(algorithm, parameters, cert.GetPublicKey())
+            : this(algorithm, parameters, cert.PublicKey)
         {
         }
 
@@ -82,12 +82,12 @@ namespace Org.BouncyCastle.Crypto.Operators
         /// <param name="key">The key.</param>
         public Asn1KeyWrapper(DerObjectIdentifier algorithm, Asn1Encodable parameters, ICipherParameters key)
         {
-            if (PkcsObjectIdentifiers.IdRsaesOaep.Equals(algorithm))
+            if (IPkcsObjectIdentifiers.IdRsaesOaep.Equals(algorithm))
             {
                 RsaesOaepParameters oaepParams = RsaesOaepParameters.GetInstance(parameters);
                 AlgorithmIdentifier mgfAlgID = oaepParams.MaskGenAlgorithm;
 
-                if (PkcsObjectIdentifiers.IdMgf1.Equals(mgfAlgID.Algorithm))
+                if (IPkcsObjectIdentifiers.IdMgf1.Equals(mgfAlgID.Algorithm))
                 {
                     mgfAlgID = AlgorithmIdentifier.GetInstance(mgfAlgID.Parameters);
                 }
@@ -95,7 +95,7 @@ namespace Org.BouncyCastle.Crypto.Operators
                 m_wrapper = new RsaOaepWrapper(forWrapping: true, key, oaepParams.HashAlgorithm.Algorithm,
                     mgfAlgID.Algorithm);
             }
-            else if (PkcsObjectIdentifiers.RsaEncryption.Equals(algorithm))
+            else if (IPkcsObjectIdentifiers.RsaEncryption.Equals(algorithm))
             {
                 m_wrapper = new RsaPkcs1Wrapper(forWrapping: true, key);
             }
@@ -140,12 +140,12 @@ namespace Org.BouncyCastle.Crypto.Operators
         /// <param name="key">The key.</param>
         public Asn1KeyUnwrapper(DerObjectIdentifier algorithm, Asn1Encodable parameters, ICipherParameters key)
         {
-            if (PkcsObjectIdentifiers.IdRsaesOaep.Equals(algorithm))
+            if (IPkcsObjectIdentifiers.IdRsaesOaep.Equals(algorithm))
             {
                 RsaesOaepParameters oaepParams = RsaesOaepParameters.GetInstance(parameters);
                 AlgorithmIdentifier mgfAlgID = oaepParams.MaskGenAlgorithm;
 
-                if (PkcsObjectIdentifiers.IdMgf1.Equals(mgfAlgID.Algorithm))
+                if (IPkcsObjectIdentifiers.IdMgf1.Equals(mgfAlgID.Algorithm))
                 {
                     mgfAlgID = AlgorithmIdentifier.GetInstance(mgfAlgID.Parameters);
                 }
@@ -153,7 +153,7 @@ namespace Org.BouncyCastle.Crypto.Operators
                 m_unwrapper = new RsaOaepWrapper(forWrapping: false, key, oaepParams.HashAlgorithm.Algorithm,
                     mgfAlgID.Algorithm);
             }
-            else if (PkcsObjectIdentifiers.RsaEncryption.Equals(algorithm))
+            else if (IPkcsObjectIdentifiers.RsaEncryption.Equals(algorithm))
             {
                 m_unwrapper = new RsaPkcs1Wrapper(forWrapping: false, key);
             }
@@ -184,17 +184,17 @@ namespace Org.BouncyCastle.Crypto.Operators
             m_providerMap.Add("RSA/ECB/PKCS1PADDING", new RsaPkcs1WrapperProvider());
             m_providerMap.Add("RSA/NONE/PKCS1PADDING", new RsaPkcs1WrapperProvider());
             m_providerMap.Add("RSA/NONE/OAEPWITHSHA1ANDMGF1PADDING",
-                new RsaOaepWrapperProvider(OiwObjectIdentifiers.IdSha1));
+                new RsaOaepWrapperProvider(IOiwObjectIdentifiers.IdSha1));
             m_providerMap.Add("RSA/NONE/OAEPWITHSHA224ANDMGF1PADDING",
-                new RsaOaepWrapperProvider(NistObjectIdentifiers.IdSha224));
+                new RsaOaepWrapperProvider(INistObjectIdentifiers.IdSha224));
             m_providerMap.Add("RSA/NONE/OAEPWITHSHA256ANDMGF1PADDING",
-                new RsaOaepWrapperProvider(NistObjectIdentifiers.IdSha256));
+                new RsaOaepWrapperProvider(INistObjectIdentifiers.IdSha256));
             m_providerMap.Add("RSA/NONE/OAEPWITHSHA384ANDMGF1PADDING",
-                new RsaOaepWrapperProvider(NistObjectIdentifiers.IdSha384));
+                new RsaOaepWrapperProvider(INistObjectIdentifiers.IdSha384));
             m_providerMap.Add("RSA/NONE/OAEPWITHSHA512ANDMGF1PADDING",
-                new RsaOaepWrapperProvider(NistObjectIdentifiers.IdSha512));
+                new RsaOaepWrapperProvider(INistObjectIdentifiers.IdSha512));
             m_providerMap.Add("RSA/NONE/OAEPWITHSHA256ANDMGF1WITHSHA1PADDING",
-                new RsaOaepWrapperProvider(NistObjectIdentifiers.IdSha256, OiwObjectIdentifiers.IdSha1));
+                new RsaOaepWrapperProvider(INistObjectIdentifiers.IdSha256, IOiwObjectIdentifiers.IdSha1));
         }
 
         public static IKeyWrapper WrapperForName(string algorithm, ICipherParameters parameters)
@@ -227,7 +227,7 @@ namespace Org.BouncyCastle.Crypto.Operators
 
         public RsaPkcs1Wrapper(bool forWrapping, ICipherParameters parameters)
         {
-            m_algID = new AlgorithmIdentifier(PkcsObjectIdentifiers.RsaEncryption, DerNull.Instance);
+            m_algID = new AlgorithmIdentifier(IPkcsObjectIdentifiers.RsaEncryption, DerNull.Instance);
             m_engine = new Pkcs1Encoding(new RsaBlindedEngine());
             m_engine.Init(forWrapping, parameters);
         }
@@ -264,17 +264,17 @@ namespace Org.BouncyCastle.Crypto.Operators
             AlgorithmIdentifier digestAlgID = new AlgorithmIdentifier(digestOid, DerNull.Instance);
 
             AlgorithmIdentifier mgfAlgID;
-            if (mgfOid.Equals(NistObjectIdentifiers.IdShake128) || mgfOid.Equals(NistObjectIdentifiers.IdShake256))
+            if (mgfOid.Equals(INistObjectIdentifiers.IdShake128) || mgfOid.Equals(INistObjectIdentifiers.IdShake256))
             {
                 mgfAlgID = new AlgorithmIdentifier(mgfOid);
             }
             else
             {
-                mgfAlgID = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1,
+                mgfAlgID = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1,
                     new AlgorithmIdentifier(mgfOid, DerNull.Instance));
             }
 
-            m_algID = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdRsaesOaep,
+            m_algID = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdRsaesOaep,
                 new RsaesOaepParameters(digestAlgID, mgfAlgID));
 
             m_engine = new OaepEncoding(new RsaBlindedEngine(), DigestUtilities.GetDigest(digestOid),

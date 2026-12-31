@@ -6,7 +6,7 @@ public partial class GeneralNamesBuilder {
 	private Vector<object> names = new Vector<object>();
 
 	public virtual GeneralNamesBuilder AddNames(GeneralNames names) {
-		GeneralName[] n = names.GetNames();
+		GeneralName[] n = names.Names;
 		for (int i = 0; i != n.Length; i++) {
 			this.names.AddElement(n[i]);
 		}

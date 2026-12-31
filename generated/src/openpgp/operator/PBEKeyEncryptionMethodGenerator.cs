@@ -1,24 +1,27 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
 using Org.BouncyCastle.Sharpen;
+using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using AeadUtilities = Org.BouncyCastle.Bcpg.AeadUtilities;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ContainedPacket = Org.BouncyCastle.Bcpg.ContainedPacket;
+using IAeadAlgorithmTags = Org.BouncyCastle.Bcpg.IAeadAlgorithmTags;
+using ISymmetricKeyAlgorithmTags = Org.BouncyCastle.Bcpg.ISymmetricKeyAlgorithmTags;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using SymmetricKeyEncSessionPacket = Org.BouncyCastle.Bcpg.SymmetricKeyEncSessionPacket;
 
-/*
- * PGP style PBE encryption method.
- * <p>
- * A pass phrase is used to generate an encryption key using the PGP {@link S2K string-to-key}
- * method.
- * </p><p>
- * Note that the iteration count provided to this method is a single byte as described by the
- * {@link S2K} algorithm, and the actual iteration count ranges exponentially from
- * <code>0x01</code> == 1088 to <code>0xFF</code> == 65,011,712.
- * </p>
- */
+/// <summary>PGP style PBE encryption method.</summary>
+/// <remarks>
+/// <para>
+/// A pass phrase is used to generate an encryption key using the PGP <see cref="S2k">string-to-key</see>
+/// method.
+/// </para><para>
+/// Note that the iteration count provided to this method is a single byte as described by the
+/// <see cref="S2k"/> algorithm, and the actual iteration count ranges exponentially from
+/// <c>0x01</c> == 1088 to <c>0xFF</c> == 65,011,712.
+/// </para>
+/// </remarks>
 public abstract partial class PbeKeyEncryptionMethodGenerator : IPgpKeyEncryptionMethodGenerator {
 	private char[] passPhrase;
 
@@ -34,46 +37,38 @@ public abstract partial class PbeKeyEncryptionMethodGenerator : IPgpKeyEncryptio
 
 	private int wrapAlg = -1;
 
-	/*
-	 * Construct a PBE key generator using the default iteration count (<code>0x60</code> == 65536
-	 * iterations).
-	 *
-	 * @param passPhrase          the pass phrase to encrypt with.
-	 * @param s2kDigestCalculator a digest calculator to use in the string-to-key function.
-	 */
+	/// <summary>
+	/// Construct a PBE key generator using the default iteration count (<c>0x60</c> == 65536
+	/// iterations).
+	/// </summary>
+	/// <param name="passPhrase">the pass phrase to encrypt with.</param>
+	/// <param name="s2kDigestCalculator">a digest calculator to use in the string-to-key function.</param>
 	protected PbeKeyEncryptionMethodGenerator(char[] passPhrase, IPgpDigestCalculator s2kDigestCalculator) : this(passPhrase, s2kDigestCalculator, 0x60) {
 	}
 
-	/*
-	 * Construct a PBE key generator using Argon2 as S2K mechanism.
-	 *
-	 * @param passPhrase passphrase
-	 * @param params     argon2 parameters
-	 */
+	/// <summary>Construct a PBE key generator using Argon2 as S2K mechanism.</summary>
+	/// <param name="passPhrase">passphrase</param>
+	/// <param name="params">argon2 parameters</param>
 	protected PbeKeyEncryptionMethodGenerator(char[] passPhrase, S2k.Argon2Params @params) : this(passPhrase, @params, null) {
 	}
 
-	/*
-	 * Construct a PBE key generator using Argon2 as S2K mechanism.
-	 *
-	 * @param passPhrase    passphrase
-	 * @param params        argon2 parameters
-	 * @param s2kCalculator the calculator to use for the Argon2 key derivation.
-	 */
+	/// <summary>Construct a PBE key generator using Argon2 as S2K mechanism.</summary>
+	/// <param name="passPhrase">passphrase</param>
+	/// <param name="params">argon2 parameters</param>
+	/// <param name="s2kCalculator">the calculator to use for the Argon2 key derivation.</param>
 	protected PbeKeyEncryptionMethodGenerator(char[] passPhrase, S2k.Argon2Params @params, IPgps2kCalculator s2kCalculator) {
 		this.passPhrase = passPhrase;
 		this.s2k = new S2k(@params);
 		this.s2kCalculator = s2kCalculator;
 	}
 
-	/*
-	 * Construct a PBE key generator using a specific iteration level.
-	 *
-	 * @param passPhrase          the pass phrase to encrypt with.
-	 * @param s2kDigestCalculator a digest calculator to use in the string-to-key function.
-	 * @param s2kCount            a single byte {@link S2K} iteration count specifier, which is translated to
-	 *                            an actual iteration count by the S2K class.
-	 */
+	/// <summary>Construct a PBE key generator using a specific iteration level.</summary>
+	/// <param name="passPhrase">the pass phrase to encrypt with.</param>
+	/// <param name="s2kDigestCalculator">a digest calculator to use in the string-to-key function.</param>
+	/// <param name="s2kCount">
+	/// a single byte <see cref="S2k"/> iteration count specifier, which is translated to
+	///                            an actual iteration count by the S2K class.
+	/// </param>
 	protected PbeKeyEncryptionMethodGenerator(char[] passPhrase, IPgpDigestCalculator s2kDigestCalculator, int s2kCount) {
 		this.passPhrase = passPhrase;
 		this.s2kCalculator = new PgpUtilities.HashBasedS2kCalculator(s2kDigestCalculator);
@@ -83,41 +78,34 @@ public abstract partial class PbeKeyEncryptionMethodGenerator : IPgpKeyEncryptio
 		this.s2kCount = s2kCount;
 	}
 
-	/*
-	 * Sets a user defined source of randomness.
-	 * <p>
-	 * If no SecureRandom is configured, a default SecureRandom will be used.
-	 * </p>
-	 *
-	 * @return the current generator.
-	 */
+	/// <summary>Sets a user defined source of randomness.</summary>
+	/// <returns>the current generator.</returns>
+	/// <remarks>If no SecureRandom is configured, a default SecureRandom will be used.</remarks>
 	public virtual PbeKeyEncryptionMethodGenerator SetSecureRandom(SecureRandom random) {
 		this.random = random;
 		return this;
 	}
 
-	/*
-	 * Set a specific algorithm to be used where this PBE method generator is
-	 * used to wrap a session key for encrypting data, rather than providing the
-	 * encryption key for the data.
-	 * <p>
-	 * The default wrapping algorithm is the same algorithm as the one specified for
-	 * data encryption with the PGPEncryptedDataGenerator used.
-	 * </p>
-	 *
-	 * @return the current generator.
-	 */
+	/// <summary>
+	/// Set a specific algorithm to be used where this PBE method generator is
+	/// used to wrap a session key for encrypting data, rather than providing the
+	/// encryption key for the data.
+	/// </summary>
+	/// <returns>the current generator.</returns>
+	/// <remarks>
+	/// The default wrapping algorithm is the same algorithm as the one specified for
+	/// data encryption with the PGPEncryptedDataGenerator used.
+	/// </remarks>
 	public virtual PbeKeyEncryptionMethodGenerator SetSessionKeyWrapperAlgorithm(int wrapAlg) {
 		this.wrapAlg = wrapAlg;
 		return this;
 	}
 
-	/*
-	 * Return the key wrapping algorithm this PBE key method is associated with.
-	 *
-	 * @param defaultWrapAlg the default wrapping algorithm if none was set.
-	 * @return the PBE method's wrapping algorithm, defaultWrapAlg is setSessionKeyWrapperAlgorithm was not called.
-	 */
+	/// <summary>Return the key wrapping algorithm this PBE key method is associated with.</summary>
+	/// <param name="defaultWrapAlg">the default wrapping algorithm if none was set.</param>
+	/// <returns>
+	/// the PBE method's wrapping algorithm, defaultWrapAlg is setSessionKeyWrapperAlgorithm was not called.
+	/// </returns>
 	public virtual int GetSessionKeyWrapperAlgorithm(int defaultWrapAlg) {
 		if (wrapAlg < 0) {
 			return defaultWrapAlg;
@@ -125,15 +113,16 @@ public abstract partial class PbeKeyEncryptionMethodGenerator : IPgpKeyEncryptio
 		return wrapAlg;
 	}
 
-	/*
-	 * Generate a key for a symmetric encryption algorithm using the PBE configuration in this
-	 * method.
-	 *
-	 * @param encAlgorithm the {@link SymmetricKeyAlgorithmTags encryption algorithm} to generate
-	 *                     the key for.
-	 * @return the bytes of the generated key.
-	 * @throws PGPException if an error occurs performing the string-to-key generation.
-	 */
+	/// <summary>
+	/// Generate a key for a symmetric encryption algorithm using the PBE configuration in this
+	/// method.
+	/// </summary>
+	/// <param name="encAlgorithm">
+	/// the <see cref="ISymmetricKeyAlgorithmTags">encryption algorithm</see> to generate
+	///                     the key for.
+	/// </param>
+	/// <returns>the bytes of the generated key.</returns>
+	/// <exception cref="PgpException">if an error occurs performing the string-to-key generation.</exception>
 	public virtual byte[] GetKey(int encAlgorithm) {
 		if (s2k == null) {
 			byte[] iv = new byte[8];
@@ -146,46 +135,44 @@ public abstract partial class PbeKeyEncryptionMethodGenerator : IPgpKeyEncryptio
 		return PgpUtilities.MakeKeyFromPassPhrase(s2kCalculator, encAlgorithm, s2k, passPhrase);
 	}
 
-	/*
-	 * Generates a version 4 Symmetric-Key-Encrypted-Session-Key (SKESK) packet, encoding the encrypted
-	 * session-key for this method.
-	 * SKESKv4 packets are used by Symmetrically-Encrypted-Integrity-Protected-Data (SEIPD) packets
-	 * of version 1, or by (deprecated) Symmetrically-Encrypted-Data (SED) packets.
-	 * <p/>
-	 * Generates a version 5 Symmetric-Key-Encrypted-Session-Key (SKESK) packet, encoding the encrypted
-	 * session-key for this method.
-	 * SKESKv5 packets are used with {@link org.bouncycastle.bcpg.AEADEncDataPacket OCB-Encrypted Data (OED) packets}
-	 * only.
-	 * AEAD algorithm ID (MUST be {@link org.bouncycastle.bcpg.AEADAlgorithmTags#OCB})
-	 * <p/>
-	 * Generates a version 6 Symmetric-Key-Encrypted-Session-Key (SKESK) packet, encoding the encrypted
-	 * session-key for this method.
-	 * SKESKv6 packets are used with Symmetrically-Encrypted Integrity-Protected Data (SEIPD) packets of
-	 * version 2 only.
-	 * A SKESKv6 packet MUST NOT precede a SEIPDv1, OED or SED packet.
-	 *
-	 * @param sessionKey session data generated by the encrypted data generator.
-	 * @return a packet encoding the provided information and the configuration of this instance.
-	 * @throws PGPException if an error occurs constructing the packet.
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-4-symmetric-key-enc">
-	 * RFC9580 - Symmetric-Key Encrypted Session-Key Packet version 4</a>
-	 * @see <a href="https://www.ietf.org/archive/id/draft-koch-librepgp-02.html#section-5.3-8">
-	 * LibrePGP - Symmetric-Key Encrypted Session-Key Packet version 5</a>
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-6-symmetric-key-enc">
-	 * RFC9580 - Symmetric-Key Encrypted Session-Key Packet version 6</a>
-	 */
+	/// <summary>
+	/// Generates a version 4 Symmetric-Key-Encrypted-Session-Key (SKESK) packet, encoding the encrypted
+	/// session-key for this method.
+	/// SKESKv4 packets are used by Symmetrically-Encrypted-Integrity-Protected-Data (SEIPD) packets
+	/// of version 1, or by (deprecated) Symmetrically-Encrypted-Data (SED) packets.
+	/// </summary>
+	/// <param name="sessionKey">session data generated by the encrypted data generator.</param>
+	/// <returns>a packet encoding the provided information and the configuration of this instance.</returns>
+	/// <exception cref="PgpException">if an error occurs constructing the packet.</exception>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-4-symmetric-key-enc"/>
+	/// <seealso href="https://www.ietf.org/archive/id/draft-koch-librepgp-02.html#section-5.3-8"/>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-6-symmetric-key-enc"/>
+	/// <remarks>
+	/// <para>
+	/// Generates a version 5 Symmetric-Key-Encrypted-Session-Key (SKESK) packet, encoding the encrypted
+	/// session-key for this method.
+	/// SKESKv5 packets are used with <see cref="AeadEncDataPacket">OCB-Encrypted Data (OED) packets</see>
+	/// only.
+	/// AEAD algorithm ID (MUST be <see cref="IAeadAlgorithmTags.Ocb"/>)
+	/// </para><para>
+	/// Generates a version 6 Symmetric-Key-Encrypted-Session-Key (SKESK) packet, encoding the encrypted
+	/// session-key for this method.
+	/// SKESKv6 packets are used with Symmetrically-Encrypted Integrity-Protected Data (SEIPD) packets of
+	/// version 2 only.
+	/// A SKESKv6 packet MUST NOT precede a SEIPDv1, OED or SED packet.</para>
+	/// </remarks>
 	public virtual ContainedPacket Generate(IPgpDataEncryptorBuilder dataEncryptorBuilder, byte[] sessionKey) {
-		int kekAlgorithm = GetSessionKeyWrapperAlgorithm(dataEncryptorBuilder.GetAlgorithm());
-		if (dataEncryptorBuilder.GetAeadAlgorithm() <= 0) {
+		int kekAlgorithm = GetSessionKeyWrapperAlgorithm(dataEncryptorBuilder.Algorithm);
+		if (dataEncryptorBuilder.AeadAlgorithm <= 0) {
 			if (sessionKey == null) {
 				return SymmetricKeyEncSessionPacket.CreateV4Packet((global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag)(kekAlgorithm), s2k, null);
 			}
 			byte[] key = GetKey(kekAlgorithm);
-			return SymmetricKeyEncSessionPacket.CreateV4Packet((global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag)(kekAlgorithm), s2k, EncryptSessionInfo(kekAlgorithm, key, Arrays.Prepend(sessionKey, (byte)dataEncryptorBuilder.GetAlgorithm())));
+			return SymmetricKeyEncSessionPacket.CreateV4Packet((global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag)(kekAlgorithm), s2k, EncryptSessionInfo(kekAlgorithm, key, Arrays.Prepend(sessionKey, (byte)dataEncryptorBuilder.Algorithm)));
 		}
 		else {
-			int aeadAlgorithm = dataEncryptorBuilder.GetAeadAlgorithm();
-			int version = dataEncryptorBuilder.IsV5StyleAEAD() ? SymmetricKeyEncSessionPacket.Version5 : SymmetricKeyEncSessionPacket.Version6;
+			int aeadAlgorithm = dataEncryptorBuilder.AeadAlgorithm;
+			int version = dataEncryptorBuilder.IsV5StyleAEAD ? SymmetricKeyEncSessionPacket.Version5 : SymmetricKeyEncSessionPacket.Version6;
 			byte[] ikm = GetKey(kekAlgorithm);
 			byte[] info = new byte[] { unchecked((byte)(0xC3)), (byte)version, (byte)kekAlgorithm, (byte)aeadAlgorithm };
 			if (version == 6) {

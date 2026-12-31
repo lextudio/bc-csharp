@@ -16,7 +16,7 @@ public partial class X25519KeyPairGenerator : IAsymmetricCipherKeyPairGenerator 
 
 	public virtual void Init(KeyGenerationParameters parameters) {
 		this.random = parameters.Random;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("X25519KeyGen", 128, null, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("X25519KeyGen", 128, null, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {

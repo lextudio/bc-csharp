@@ -49,14 +49,14 @@ public partial class ServiceLocator : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * ServiceLocator ::= SEQUENCE {
-	 *     issuer    Name,
-	 *     locator   AuthorityInfoAccessSyntax OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// ServiceLocator ::= SEQUENCE {
+	///     issuer    Name,
+	///     locator   AuthorityInfoAccessSyntax OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(issuer);

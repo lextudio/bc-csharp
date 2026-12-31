@@ -6,9 +6,7 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>GenMsgContent ::= SEQUENCE OF InfoTypeAndValue</pre>
- */
+/// <summary><code>GenMsgContent ::= SEQUENCE OF InfoTypeAndValue</code></summary>
 public partial class GenMsgContent : Asn1Encodable {
 	private readonly Asn1Sequence content;
 
@@ -42,13 +40,12 @@ public partial class GenMsgContent : Asn1Encodable {
 		return result;
 	}
 
-	/*
-	 * <pre>
-	 * GenMsgContent ::= SEQUENCE OF InfoTypeAndValue
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// GenMsgContent ::= SEQUENCE OF InfoTypeAndValue
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return content;
 	}

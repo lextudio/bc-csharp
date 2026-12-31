@@ -21,6 +21,6 @@ namespace Org.BouncyCastle.Crypto.Signers
         }
 
         /// <summary>Length in bytes of an Ed25519ph signature (64).</summary>
-        public virtual int GetMaxSignatureSize() => Ed25519.SignatureSize;
+        public virtual int MaxSignatureSize => Ed25519.SignatureSize;
     }
 }

@@ -3,9 +3,9 @@ namespace Org.BouncyCastle.Tls.Crypto;
 using Org.BouncyCastle.Sharpen;
 
 public partial class TlsHashOutputStream : OutputStream {
-	protected TlsHash hash;
+	protected ITlsHash hash;
 
-	public TlsHashOutputStream(TlsHash hash) {
+	public TlsHashOutputStream(ITlsHash hash) {
 		this.hash = hash;
 	}
 

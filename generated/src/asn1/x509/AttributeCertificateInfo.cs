@@ -139,46 +139,46 @@ public partial class AttributeCertificateInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return true when the AttCertIssuer carries no identifying information:
-	 * an empty v1 GeneralNames sequence, or a v2 V2Form whose issuerName,
-	 * baseCertificateID and objectDigestInfo are all absent (or whose
-	 * issuerName, when present, is itself empty).
-	 */
+	/// <summary>
+	/// Return true when the AttCertIssuer carries no identifying information:
+	/// an empty v1 GeneralNames sequence, or a v2 V2Form whose issuerName,
+	/// baseCertificateID and objectDigestInfo are all absent (or whose
+	/// issuerName, when present, is itself empty).
+	/// </summary>
 	internal static bool IsEmptyIssuer(AttCertIssuer issuer) {
 		Asn1Encodable inner = issuer.Issuer;
 		if (inner is GeneralNames) {
-			return ((GeneralNames)inner).GetNames().Length == 0;
+			return ((GeneralNames)inner).Names.Length == 0;
 		}
 		if (inner is V2Form) {
 			V2Form v2 = (V2Form)inner;
 			GeneralNames issuerName = v2.IssuerName;
 			if (issuerName != null) {
-				return issuerName.GetNames().Length == 0;
+				return issuerName.Names.Length == 0;
 			}
 			return v2.BaseCertificateID == null && v2.ObjectDigestInfo == null;
 		}
 		return false;
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  AttributeCertificateInfo ::= SEQUENCE {
-	 *       version              AttCertVersion -- version is v2,
-	 *       holder               Holder,
-	 *       issuer               AttCertIssuer,
-	 *       signature            AlgorithmIdentifier,
-	 *       serialNumber         CertificateSerialNumber,
-	 *       attrCertValidityPeriod   AttCertValidityPeriod,
-	 *       attributes           SEQUENCE OF Attribute,
-	 *       issuerUniqueID       UniqueIdentifier OPTIONAL,
-	 *       extensions           Extensions OPTIONAL
-	 *  }
-	 *
-	 *  AttCertVersion ::= INTEGER { v2(1) }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  AttributeCertificateInfo ::= SEQUENCE {
+	///       version              AttCertVersion -- version is v2,
+	///       holder               Holder,
+	///       issuer               AttCertIssuer,
+	///       signature            AlgorithmIdentifier,
+	///       serialNumber         CertificateSerialNumber,
+	///       attrCertValidityPeriod   AttCertValidityPeriod,
+	///       attributes           SEQUENCE OF Attribute,
+	///       issuerUniqueID       UniqueIdentifier OPTIONAL,
+	///       extensions           Extensions OPTIONAL
+	///  }
+	///
+	///  AttCertVersion ::= INTEGER { v2(1) }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(9);
 		if (!version.HasValue(0)) {

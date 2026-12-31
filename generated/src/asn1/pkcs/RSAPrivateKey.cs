@@ -92,64 +92,76 @@ public partial class RsaPrivateKey : Asn1Encodable {
 		return publicExponent;
 	}
 
-	public virtual BigInteger GetPrivateExponent() {
-		return privateExponent;
+	public virtual BigInteger PrivateExponent {
+		get {
+			return privateExponent;
+		}
 	}
 
-	public virtual BigInteger GetPrime1() {
-		return prime1;
+	public virtual BigInteger Prime1 {
+		get {
+			return prime1;
+		}
 	}
 
-	public virtual BigInteger GetPrime2() {
-		return prime2;
+	public virtual BigInteger Prime2 {
+		get {
+			return prime2;
+		}
 	}
 
-	public virtual BigInteger GetExponent1() {
-		return exponent1;
+	public virtual BigInteger Exponent1 {
+		get {
+			return exponent1;
+		}
 	}
 
-	public virtual BigInteger GetExponent2() {
-		return exponent2;
+	public virtual BigInteger Exponent2 {
+		get {
+			return exponent2;
+		}
 	}
 
-	public virtual BigInteger GetCoefficient() {
-		return coefficient;
+	public virtual BigInteger Coefficient {
+		get {
+			return coefficient;
+		}
 	}
 
-	/*
-	 * This outputs the key in PKCS1v2 format.
-	 * <pre>
-	 *      RSAPrivateKey ::= SEQUENCE {
-	 *                          version Version,
-	 *                          modulus INTEGER, -- n
-	 *                          publicExponent INTEGER, -- e
-	 *                          privateExponent INTEGER, -- d
-	 *                          prime1 INTEGER, -- p
-	 *                          prime2 INTEGER, -- q
-	 *                          exponent1 INTEGER, -- d mod (p-1)
-	 *                          exponent2 INTEGER, -- d mod (q-1)
-	 *                          coefficient INTEGER, -- (inverse of q) mod p
-	 *                          otherPrimeInfos OtherPrimeInfos OPTIONAL
-	 *                      }
-	 *
-	 *      Version ::= INTEGER { two-prime(0), multi(1) }
-	 *        (CONSTRAINED BY {-- version must be multi if otherPrimeInfos present --})
-	 * </pre>
-	 * <p>
-	 * This routine is written to output PKCS1 version 2.1, private keys.
-	 */
+	/// <summary>This outputs the key in PKCS1v2 format.</summary>
+	/// <remarks>
+	/// <code>
+	///      RSAPrivateKey ::= SEQUENCE {
+	///                          version Version,
+	///                          modulus INTEGER, -- n
+	///                          publicExponent INTEGER, -- e
+	///                          privateExponent INTEGER, -- d
+	///                          prime1 INTEGER, -- p
+	///                          prime2 INTEGER, -- q
+	///                          exponent1 INTEGER, -- d mod (p-1)
+	///                          exponent2 INTEGER, -- d mod (q-1)
+	///                          coefficient INTEGER, -- (inverse of q) mod p
+	///                          otherPrimeInfos OtherPrimeInfos OPTIONAL
+	///                      }
+	///
+	///      Version ::= INTEGER { two-prime(0), multi(1) }
+	///        (CONSTRAINED BY {-- version must be multi if otherPrimeInfos present --})
+	/// </code>
+	/// <para>
+	/// This routine is written to output PKCS1 version 2.1, private keys.</para>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(10);
 		v.Add(new DerInteger(version));
 		// version
 		v.Add(new DerInteger(GetModulus()));
 		v.Add(new DerInteger(GetPublicExponent()));
-		v.Add(new DerInteger(GetPrivateExponent()));
-		v.Add(new DerInteger(GetPrime1()));
-		v.Add(new DerInteger(GetPrime2()));
-		v.Add(new DerInteger(GetExponent1()));
-		v.Add(new DerInteger(GetExponent2()));
-		v.Add(new DerInteger(GetCoefficient()));
+		v.Add(new DerInteger(PrivateExponent));
+		v.Add(new DerInteger(Prime1));
+		v.Add(new DerInteger(Prime2));
+		v.Add(new DerInteger(Exponent1));
+		v.Add(new DerInteger(Exponent2));
+		v.Add(new DerInteger(Coefficient));
 		if (otherPrimeInfos != null) {
 			v.Add(otherPrimeInfos);
 		}

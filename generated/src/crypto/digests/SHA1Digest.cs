@@ -1,22 +1,23 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
 using Org.BouncyCastle.Sharpen;
+using BitsOfSecurityConstraint = Org.BouncyCastle.Crypto.Constraints.BitsOfSecurityConstraint;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServiceProperties;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * implementation of SHA-1 as outlined in "Handbook of Applied Cryptography", pages 346 - 349.
- *
- * It is interesting to ponder why the, apart from the extra IV, the other difference here from MD5
- * is the "endianness" of the word processing!
- * <p>
- * Note: SHA-1 is deprecated for all uses (NIST IR 8547, Table 8, footnote 4) and a
- * {@link org.bouncycastle.crypto.constraints.BitsOfSecurityConstraint} of 128 refuses it.
- * </p>
- */
+/// <summary>
+/// implementation of SHA-1 as outlined in "Handbook of Applied Cryptography", pages 346 - 349.
+///
+/// It is interesting to ponder why the, apart from the extra IV, the other difference here from MD5
+/// is the "endianness" of the word processing!
+/// </summary>
+/// <remarks>
+/// Note: SHA-1 is deprecated for all uses (NIST IR 8547, Table 8, footnote 4) and a
+/// <see cref="BitsOfSecurityConstraint"/> of 128 refuses it.
+/// </remarks>
 public partial class Sha1Digest : GeneralDigest, IEncodableDigest {
 	private const int DIGEST_LENGTH = 20;
 
@@ -34,34 +35,27 @@ public partial class Sha1Digest : GeneralDigest, IEncodableDigest {
 
 	private int xOff;
 
-	/*
-	 * Standard constructor
-	 */
-	public Sha1Digest() : this(CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	public Sha1Digest() : this(CryptoServicePurpose.Any) {
 	}
 
-	/*
-	 * Standard constructor, with Purpose
-	 */
+	/// <summary>Standard constructor, with Purpose</summary>
 	public Sha1Digest(CryptoServicePurpose purpose) : base(purpose) {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 		Reset();
 	}
 
-	/*
-	 * Copy constructor.  This will copy the state of the provided
-	 * message digest.
-	 */
+	/// <summary>
+	/// Copy constructor.  This will copy the state of the provided
+	/// message digest.
+	/// </summary>
 	public Sha1Digest(Sha1Digest t) : base(t) {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 		CopyIn(t);
 	}
 
-	/*
-	 * State constructor - create a digest initialised with the state of a previous one.
-	 *
-	 * @param encodedState the encoded state from the originating digest.
-	 */
+	/// <summary>State constructor - create a digest initialised with the state of a previous one.</summary>
+	/// <param name="encodedState">the encoded state from the originating digest.</param>
 	public Sha1Digest(byte[] encodedState) : base(encodedState) {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 		H1 = Pack.BigEndianToInt(encodedState, 16);
@@ -121,9 +115,7 @@ public partial class Sha1Digest : GeneralDigest, IEncodableDigest {
 		return DIGEST_LENGTH;
 	}
 
-	/*
-	 * reset the chaining variables
-	 */
+	/// <summary>reset the chaining variables</summary>
 	public override void Reset() {
 		base.Reset();
 		H1 = 0x67452301;
@@ -269,20 +261,22 @@ public partial class Sha1Digest : GeneralDigest, IEncodableDigest {
 		CopyIn(d);
 	}
 
-	public virtual byte[] GetEncodedState() {
-		byte[] state = new byte[40 + xOff * 4 + 1];
-		base.PopulateState(state);
-		Pack.IntToBigEndian(H1, state, 16);
-		Pack.IntToBigEndian(H2, state, 20);
-		Pack.IntToBigEndian(H3, state, 24);
-		Pack.IntToBigEndian(H4, state, 28);
-		Pack.IntToBigEndian(H5, state, 32);
-		Pack.IntToBigEndian(xOff, state, 36);
-		for (int i = 0; i != xOff; i++) {
-			Pack.IntToBigEndian(X[i], state, 40 + (i * 4));
+	public virtual byte[] EncodedState {
+		get {
+			byte[] state = new byte[40 + xOff * 4 + 1];
+			base.PopulateState(state);
+			Pack.IntToBigEndian(H1, state, 16);
+			Pack.IntToBigEndian(H2, state, 20);
+			Pack.IntToBigEndian(H3, state, 24);
+			Pack.IntToBigEndian(H4, state, 28);
+			Pack.IntToBigEndian(H5, state, 32);
+			Pack.IntToBigEndian(xOff, state, 36);
+			for (int i = 0; i != xOff; i++) {
+				Pack.IntToBigEndian(X[i], state, 40 + (i * 4));
+			}
+			state[state.Length - 1] = (byte)purpose.Code;
+			return state;
 		}
-		state[state.Length - 1] = (byte)purpose.GetCode();
-		return state;
 	}
 
 	protected override ICryptoServiceProperties CryptoServiceProperties() {

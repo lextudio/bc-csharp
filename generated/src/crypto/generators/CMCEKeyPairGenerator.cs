@@ -11,9 +11,7 @@ using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCip
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * @deprecated Now believed unsafe to use - will be removed in a future release.
- */
+/// <remarks>Deprecated. Now believed unsafe to use - will be removed in a future release.</remarks>
 public partial class CmceKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private CmceParameters cmceParams;
 
@@ -26,8 +24,8 @@ public partial class CmceKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	private AsymmetricCipherKeyPair GenKeyPair() {
 		CmceEngine engine = CmceEngine.GetInstance(cmceParams);
-		byte[] sk = new byte[engine.GetPrivateKeySize()];
-		byte[] pk = new byte[engine.GetPublicKeySize()];
+		byte[] sk = new byte[engine.PrivateKeySize];
+		byte[] pk = new byte[engine.PublicKeySize];
 		engine.Kem_keypair(pk, sk, random);
 		CmcePublicKeyParameters pubKey = new CmcePublicKeyParameters(cmceParams, pk);
 		CmcePrivateKeyParameters privKey = new CmcePrivateKeyParameters(cmceParams, sk);

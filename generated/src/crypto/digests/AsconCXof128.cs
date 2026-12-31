@@ -4,17 +4,15 @@ using Org.BouncyCastle.Sharpen;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Ascon-CXOF128 was introduced in NIST Special Publication (SP) 800-232
- * <p>
- * Additional details and the specification can be found in:
- * <a href="https://csrc.nist.gov/pubs/sp/800/232/final">NIST SP 800-232
- * Ascon-Based Lightweight Cryptography Standards for Constrained Devices</a>.
- * For reference source code and implementation details, please see:
- * <a href="https://github.com/ascon/ascon-c">Reference, highly optimized, masked C and
- * ASM implementations of Ascon (NIST SP 800-232)</a>.
- * </p>
- */
+/// <summary>Ascon-CXOF128 was introduced in NIST Special Publication (SP) 800-232</summary>
+/// <remarks>
+/// Additional details and the specification can be found in:
+/// <see href="https://csrc.nist.gov/pubs/sp/800/232/final">NIST SP 800-232
+/// Ascon-Based Lightweight Cryptography Standards for Constrained Devices</see>.
+/// For reference source code and implementation details, please see:
+/// <see href="https://github.com/ascon/ascon-c">Reference, highly optimized, masked C and
+/// ASM implementations of Ascon (NIST SP 800-232)</see>.
+/// </remarks>
 public partial class AsconCXof128 : AsconXofBase {
 	private readonly long z0;
 

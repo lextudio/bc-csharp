@@ -29,25 +29,33 @@ public partial class CertificateHolderReference {
 		}
 	}
 
-	public virtual string GetCountryCode() {
-		return countryCode;
-	}
-
-	public virtual string GetHolderMnemonic() {
-		return holderMnemonic;
-	}
-
-	public virtual string GetSequenceNumber() {
-		return sequenceNumber;
-	}
-
-	public virtual byte[] GetEncoded() {
-		string @ref = countryCode + holderMnemonic + sequenceNumber;
-		try {
-			return @ref.GetBytes(ReferenceEncoding);
+	public virtual string CountryCode {
+		get {
+			return countryCode;
 		}
-		catch (UnsupportedEncodingException e) {
-			throw new System.InvalidOperationException(Strings.Of(e));
+	}
+
+	public virtual string HolderMnemonic {
+		get {
+			return holderMnemonic;
+		}
+	}
+
+	public virtual string SequenceNumber {
+		get {
+			return sequenceNumber;
+		}
+	}
+
+	public virtual byte[] Encoded {
+		get {
+			string @ref = countryCode + holderMnemonic + sequenceNumber;
+			try {
+				return @ref.GetBytes(ReferenceEncoding);
+			}
+			catch (UnsupportedEncodingException e) {
+				throw new System.InvalidOperationException(Strings.Of(e));
+			}
 		}
 	}
 }

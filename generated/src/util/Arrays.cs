@@ -3,24 +3,20 @@ namespace Org.BouncyCastle.Utilities;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * General array utilities.
- */
+/// <summary>General array utilities.</summary>
 public sealed partial class Arrays {
 	private Arrays() {
 		// static class, hide constructor
 	}
 
-	/*
-	 * Sort an array using the given comparator, delegating to {@code java.util.Arrays.sort}.
-	 * <p>
-	 * Wrapped here for the same reason as the other BC platform wrappers: it gives the legacy
-	 * distributions one place to substitute an implementation if their runtime lacks it. The sort
-	 * is stable, so elements that compare equal keep their relative order.
-	 *
-	 * @param a the array to sort, in place.
-	 * @param c the comparator determining the order.
-	 */
+	/// <summary>Sort an array using the given comparator, delegating to <c>java.util.Arrays.sort</c>.</summary>
+	/// <param name="a">the array to sort, in place.</param>
+	/// <param name="c">the comparator determining the order.</param>
+	/// <remarks>
+	/// Wrapped here for the same reason as the other BC platform wrappers: it gives the legacy
+	/// distributions one place to substitute an implementation if their runtime lacks it. The sort
+	/// is stable, so elements that compare equal keep their relative order.
+	/// </remarks>
 	public static void Sort(object[] a, Comparator<object> c) {
 		global::Org.BouncyCastle.Sharpen.Arrays.Sort<object>(a, c);
 	}
@@ -75,15 +71,14 @@ public sealed partial class Arrays {
 		return global::Org.BouncyCastle.Sharpen.Arrays.Equals(a, b);
 	}
 
-	/*
-	 * A constant time equals comparison - does not terminate early if
-	 * test will fail. For best results always pass the expected value
-	 * as the first parameter.
-	 *
-	 * @param expected first array
-	 * @param supplied second array
-	 * @return true if arrays equal, false otherwise.
-	 */
+	/// <summary>
+	/// A constant time equals comparison - does not terminate early if
+	/// test will fail. For best results always pass the expected value
+	/// as the first parameter.
+	/// </summary>
+	/// <param name="expected">first array</param>
+	/// <param name="supplied">second array</param>
+	/// <returns>true if arrays equal, false otherwise.</returns>
 	public static bool ConstantTimeAreEqual(byte[] expected, byte[] supplied) {
 		if (expected == null || supplied == null) {
 			return false;
@@ -148,15 +143,14 @@ public sealed partial class Arrays {
 		return 0L == d;
 	}
 
-	/*
-	 * A constant time equals comparison - does not terminate early if
-	 * comparison fails. For best results always pass the expected value
-	 * as the first parameter.
-	 *
-	 * @param expected first array
-	 * @param supplied second array
-	 * @return true if arrays equal, false otherwise.
-	 */
+	/// <summary>
+	/// A constant time equals comparison - does not terminate early if
+	/// comparison fails. For best results always pass the expected value
+	/// as the first parameter.
+	/// </summary>
+	/// <param name="expected">first array</param>
+	/// <param name="supplied">second array</param>
+	/// <returns>true if arrays equal, false otherwise.</returns>
 	public static bool ConstantTimeAreEqual(char[] expected, char[] supplied) {
 		if (expected == null || supplied == null) {
 			return false;
@@ -607,19 +601,14 @@ public sealed partial class Arrays {
 		return copy;
 	}
 
-	/*
-	 * Make a copy of a range of bytes from the passed in array. The range can extend beyond the end
-	 * of the input array, in which case the returned array will be padded with zeroes.
-	 *
-	 * @param original
-	 *            the array from which the data is to be copied.
-	 * @param from
-	 *            the start index at which the copying should take place.
-	 * @param to
-	 *            the final index of the range (exclusive).
-	 *
-	 * @return a new byte array containing the range given.
-	 */
+	/// <summary>
+	/// Make a copy of a range of bytes from the passed in array. The range can extend beyond the end
+	/// of the input array, in which case the returned array will be padded with zeroes.
+	/// </summary>
+	/// <param name="original">the array from which the data is to be copied.</param>
+	/// <param name="from">the start index at which the copying should take place.</param>
+	/// <param name="to">the final index of the range (exclusive).</param>
+	/// <returns>a new byte array containing the range given.</returns>
 	public static byte[] CopyOfRange(byte[] original, int from, int to) {
 		int newLength = GetLength(from, to);
 		byte[] copy = new byte[newLength];
@@ -942,22 +931,15 @@ public sealed partial class Arrays {
 		return a;
 	}
 
-	/*
-	 * Iterator backed by a specific array.
-	 */
+	/// <summary>Iterator backed by a specific array.</summary>
 	public partial class Iterator<T> : global::Org.BouncyCastle.Sharpen.Iterator<T> {
 		internal readonly T[] dataArray;
 
 		internal int position = 0;
 
-		/*
-		 * Base constructor.
-		 * <p>
-		 * Note: the array is not cloned, changes to it will affect the values returned by next().
-		 * </p>
-		 *
-		 * @param dataArray array backing the iterator.
-		 */
+		/// <summary>Base constructor.</summary>
+		/// <param name="dataArray">array backing the iterator.</param>
+		/// <remarks>Note: the array is not cloned, changes to it will affect the values returned by next().</remarks>
 		public Iterator(T[] dataArray) {
 			this.dataArray = dataArray;
 		}
@@ -978,11 +960,8 @@ public sealed partial class Arrays {
 		}
 	}
 
-	/*
-	 * Fill input array by zeros
-	 *
-	 * @param data input array
-	 */
+	/// <summary>Fill input array by zeros</summary>
+	/// <param name="data">input array</param>
 	public static void Clear(byte[] data) {
 		if (null != data) {
 			global::Org.BouncyCastle.Sharpen.Arrays.Fill(data, unchecked((byte)(0x00)));
@@ -1001,11 +980,8 @@ public sealed partial class Arrays {
 		}
 	}
 
-	/*
-	 * Fill input array by zeros
-	 *
-	 * @param data input array
-	 */
+	/// <summary>Fill input array by zeros</summary>
+	/// <param name="data">input array</param>
 	public static void Clear(char[] data) {
 		if (null != data) {
 			global::Org.BouncyCastle.Sharpen.Arrays.Fill(data, unchecked((char)(0x00)));

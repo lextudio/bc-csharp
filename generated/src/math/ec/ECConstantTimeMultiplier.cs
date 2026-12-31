@@ -3,73 +3,77 @@ namespace Org.BouncyCastle.Math.EC;
 using Org.BouncyCastle.Sharpen;
 using AbstractECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.AbstractECMultiplier;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
+using FixedPointCombMultiplier = Org.BouncyCastle.Math.EC.Multiplier.FixedPointCombMultiplier;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
+using WNafL2RMultiplier = Org.BouncyCastle.Math.EC.Multiplier.WNafL2RMultiplier;
+using WNafUtilities = Org.BouncyCastle.Math.EC.Multiplier.WNafUtilities;
 
-/*
- * Scalar multiplication of a variable point by a secret scalar, without leaking the scalar
- * through control flow or memory-access pattern.
- * <p>
- * {@link WNafL2RMultiplier} - the default multiplier for most curves - is not suitable for a
- * secret scalar: it selects between two precomputed tables on the sign of a wNAF digit, indexes
- * those tables directly with the digit's magnitude, and performs a run of doublings whose length
- * is the number of zeros in the recoding. All three depend on the scalar.
- * {@link FixedPointCombMultiplier} is constant-time but fixed-base only, and its precomputation
- * is far too expensive to pay per call on the varying point of a key agreement.
- * <p>
- * This multiplier uses a fixed window instead:
- * <ul>
- * <li>the scalar is forced odd (by adding the group order, which is odd, under a mask) and
- *     recoded into a fixed number of <em>odd</em> signed digits, so no digit is zero, and both
- *     the iteration count and the number of doublings are independent of the scalar;</li>
- * <li>the precomputed table holds the odd multiples and their negations, so a digit's sign is
- *     folded into its table index and no conditional point negation is needed;</li>
- * <li>table entries are fetched with {@link ECLookupTable#lookup(int)}, which
- *     {@link ECCurve#createCacheSafeLookupTable(ECPoint[], int, int)} implements as a masked scan
- *     over the whole table, so the index does not steer a memory access.</li>
- * </ul>
- * The result is identical to the other multipliers; only the timing profile differs. Expect it to
- * be somewhat slower, and markedly slower on a curve with a GLV endomorphism (secp256k1), whose
- * speedup is deliberately given up here - splitting the scalar for GLV is itself a
- * {@link BigInteger} computation on the secret.
- * <p>
- * The point must lie in the subgroup of the given order: forcing the scalar odd computes
- * <code>(k + n)P</code> in place of an even <code>kP</code>, and the two agree exactly when the
- * order of <code>P</code> divides <code>n</code>. Points validated against domain parameters
- * satisfy this ({@link ECPoint#isValid()} includes the order check); a point decoded straight off
- * the wire on a cofactor curve need not, and for such a point the result differs from
- * {@link ECPoint#multiply(BigInteger)} by <code>nP</code> on even scalars. For the same reason the
- * order must be odd - true of every standard EC group order, and enforced here, since an even one
- * would break the recoding silently.
- * <p>
- * NOTE: every step below is written to avoid branching on, or indexing with, the scalar. Do not
- * "simplify" the masked selections into conditionals. This class addresses the point arithmetic
- * only; a caller whose scalar arrives as a {@link BigInteger} still exposes that value's
- * magnitude through the length of its internal representation, and reduction of the scalar
- * before it reaches here (for example a cofactor adjustment) is outside the guarantee. The
- * guarantee also stops at the field layer: on the custom curves the field arithmetic is
- * fixed-length limb arithmetic, but on a generic {@link ECCurve.Fp} or F2m curve - brainpool,
- * the GOST curves, or a caller-built curve - the field operations under the point arithmetic
- * are {@link BigInteger}-based and their timing can vary with operand values.
- *
- * @see ECAlgorithms#multiplySecret(ECPoint, BigInteger)
- */
+/// <summary>
+/// Scalar multiplication of a variable point by a secret scalar, without leaking the scalar
+/// through control flow or memory-access pattern.
+/// </summary>
+/// <seealso cref="ECAlgorithms.MultiplySecret"/>
+/// <remarks>
+/// <para>
+/// <see cref="WNafL2RMultiplier"/> - the default multiplier for most curves - is not suitable for a
+/// secret scalar: it selects between two precomputed tables on the sign of a wNAF digit, indexes
+/// those tables directly with the digit's magnitude, and performs a run of doublings whose length
+/// is the number of zeros in the recoding. All three depend on the scalar.
+/// <see cref="FixedPointCombMultiplier"/> is constant-time but fixed-base only, and its precomputation
+/// is far too expensive to pay per call on the varying point of a key agreement.
+/// </para><para>
+/// This multiplier uses a fixed window instead:
+/// </para><list type="bullet">
+/// <item><description>the scalar is forced odd (by adding the group order, which is odd, under a mask) and
+///     recoded into a fixed number of odd signed digits, so no digit is zero, and both
+///     the iteration count and the number of doublings are independent of the scalar;</description></item>
+/// <item><description>the precomputed table holds the odd multiples and their negations, so a digit's sign is
+///     folded into its table index and no conditional point negation is needed;</description></item>
+/// <item><description>table entries are fetched with <see cref="IECLookupTable.Lookup"/>, which
+///     <see cref="ECCurve.CreateCacheSafeLookupTable"/> implements as a masked scan
+///     over the whole table, so the index does not steer a memory access.</description></item>
+/// </list>
+/// The result is identical to the other multipliers; only the timing profile differs. Expect it to
+/// be somewhat slower, and markedly slower on a curve with a GLV endomorphism (secp256k1), whose
+/// speedup is deliberately given up here - splitting the scalar for GLV is itself a
+/// <c>BigInteger</c> computation on the secret.
+/// <para>
+/// The point must lie in the subgroup of the given order: forcing the scalar odd computes
+/// <c>(k + n)P</c> in place of an even <c>kP</c>, and the two agree exactly when the
+/// order of <c>P</c> divides <c>n</c>. Points validated against domain parameters
+/// satisfy this (<see cref="ECPoint.IsValid"/> includes the order check); a point decoded straight off
+/// the wire on a cofactor curve need not, and for such a point the result differs from
+/// <see cref="ECPoint.Multiply"/> by <c>nP</c> on even scalars. For the same reason the
+/// order must be odd - true of every standard EC group order, and enforced here, since an even one
+/// would break the recoding silently.
+/// </para><para>
+/// NOTE: every step below is written to avoid branching on, or indexing with, the scalar. Do not
+/// "simplify" the masked selections into conditionals. This class addresses the point arithmetic
+/// only; a caller whose scalar arrives as a <c>BigInteger</c> still exposes that value's
+/// magnitude through the length of its internal representation, and reduction of the scalar
+/// before it reaches here (for example a cofactor adjustment) is outside the guarantee. The
+/// guarantee also stops at the field layer: on the custom curves the field arithmetic is
+/// fixed-length limb arithmetic, but on a generic <see cref="FpCurve"/> or F2m curve - brainpool,
+/// the GOST curves, or a caller-built curve - the field operations under the point arithmetic
+/// are <c>BigInteger</c>-based and their timing can vary with operand values.</para>
+/// </remarks>
 public partial class ECConstantTimeMultiplier : AbstractECMultiplier {
 	private readonly BigInteger order;
 
-	/*
-	 * Take the group order from the curve. Every curve in {@code ECNamedCurveTable} and
-	 * {@code CustomNamedCurves} carries one, but a caller-built {@link ECCurve} need not - see
-	 * {@link #ECConstantTimeMultiplier(BigInteger)}.
-	 */
+	/// <summary>
+	/// Take the group order from the curve. Every curve in <c>ECNamedCurveTable</c> and
+	/// <c>CustomNamedCurves</c> carries one, but a caller-built <see cref="ECCurve"/> need not - see
+	/// <see cref="ECConstantTimeMultiplier"/>.
+	/// </summary>
 	public ECConstantTimeMultiplier() : this(null) {
 	}
 
-	/*
-	 * @param order the group order, or null to take it from the curve; must be odd. The recoding
-	 *              needs the order to force the scalar odd, and {@link ECCurve#getOrder()} is null
-	 *              for a curve built without one - domain parameters always carry it separately,
-	 *              so a caller that has {@code ECDomainParameters} should pass its {@code getN()}.
-	 */
+	/// <param name="order">
+	/// the group order, or null to take it from the curve; must be odd. The recoding
+	///              needs the order to force the scalar odd, and <see cref="ECCurve.Order"/> is null
+	///              for a curve built without one - domain parameters always carry it separately,
+	///              so a caller that has <c>ECDomainParameters</c> should pass its <c>getN()</c>.
+	/// </param>
 	public ECConstantTimeMultiplier(BigInteger order) {
 		this.order = order;
 	}
@@ -134,7 +138,7 @@ public partial class ECConstantTimeMultiplier : AbstractECMultiplier {
 		for (int i = 0; i < half; ++i) {
 			table[half + i] = table[i].Negate();
 		}
-		ECLookupTable lookupTable = c.CreateCacheSafeLookupTable(table, 0, table.Length);
+		IECLookupTable lookupTable = c.CreateCacheSafeLookupTable(table, 0, table.Length);
 		ECPoint R = lookupTable.Lookup(LookupIndex(digits[d - 1], width));
 		for (int i = d - 2; i >= 0; --i) {
 			R = R.TimesPow2(width);
@@ -143,10 +147,10 @@ public partial class ECConstantTimeMultiplier : AbstractECMultiplier {
 		return R;
 	}
 
-	/*
-	 * Table index for a signed odd digit: the magnitude selects among the odd multiples and the
-	 * sign selects the negated half, so no conditional negation is needed.
-	 */
+	/// <summary>
+	/// Table index for a signed odd digit: the magnitude selects among the odd multiples and the
+	/// sign selects the negated half, so no conditional negation is needed.
+	/// </summary>
 	private static int LookupIndex(int digit, int width) {
 		int sign = digit >> 31;
 		// 0 or -1
@@ -154,10 +158,10 @@ public partial class ECConstantTimeMultiplier : AbstractECMultiplier {
 		return (abs >>> 1) | ((sign & 1) << (width - 1));
 	}
 
-	/*
-	 * z += v, where v is a signed 32-bit value sign-extended across z. Used to clear the low
-	 * digit before shifting; the caller guarantees the result stays non-negative.
-	 */
+	/// <summary>
+	/// z += v, where v is a signed 32-bit value sign-extended across z. Used to clear the low
+	/// digit before shifting; the caller guarantees the result stays non-negative.
+	/// </summary>
 	private static void AddSigned(int len, int[] z, int v) {
 		long ext = (v >> 31) & 0xFFFFFFFFL;
 		long cc = (z[0] & 0xFFFFFFFFL) + (v & 0xFFFFFFFFL);
@@ -170,11 +174,11 @@ public partial class ECConstantTimeMultiplier : AbstractECMultiplier {
 		}
 	}
 
-	/*
-	 * Window width. The table costs 2^(width-1) point additions to build and the main loop runs
-	 * ceil(size / width) iterations, so the useful range is narrow; these follow the same shape
-	 * as the widths {@link WNafUtil} picks for comparable scalar sizes.
-	 */
+	/// <summary>
+	/// Window width. The table costs 2^(width-1) point additions to build and the main loop runs
+	/// ceil(size / width) iterations, so the useful range is narrow; these follow the same shape
+	/// as the widths <see cref="WNafUtilities"/> picks for comparable scalar sizes.
+	/// </summary>
 	protected virtual int GetWidth(int size) {
 		if (size >= 384) {
 			return 6;

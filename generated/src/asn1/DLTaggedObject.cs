@@ -2,11 +2,11 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Definite Length TaggedObject - in ASN.1 notation this is any object preceded by
- * a [n] where n is some number - these are assumed to follow the construction
- * rules (as with sequences).
- */
+/// <summary>
+/// Definite Length TaggedObject - in ASN.1 notation this is any object preceded by
+/// a [n] where n is some number - these are assumed to follow the construction
+/// rules (as with sequences).
+/// </summary>
 public partial class DLTaggedObject : DerTaggedObject {
 	internal override Asn1Object ToDERObject() => MakeDer();
 
@@ -16,11 +16,9 @@ public partial class DLTaggedObject : DerTaggedObject {
 	public DLTaggedObject(int tagClass, int tagNo, Asn1Encodable encodable) : base(true, tagClass, tagNo, encodable) {
 	}
 
-	/*
-	 * @param explicit true if an explicitly tagged object.
-	 * @param tagNo the tag number for this object.
-	 * @param obj the tagged object.
-	 */
+	/// <param name="explicit">true if an explicitly tagged object.</param>
+	/// <param name="tagNo">the tag number for this object.</param>
+	/// <param name="obj">the tagged object.</param>
 	public DLTaggedObject(bool @explicit, int tagNo, Asn1Encodable obj) : base(@explicit, tagNo, obj) {
 	}
 
@@ -31,12 +29,12 @@ public partial class DLTaggedObject : DerTaggedObject {
 	}
 
 	internal override bool EncodeConstructed() {
-		return IsExplicit() || obj.ToAsn1Object().ToDLObject().EncodeConstructed();
+		return this.IsExplicit || obj.ToAsn1Object().ToDLObject().EncodeConstructed();
 	}
 
 	internal override int EncodedLength(bool withTag) {
 		Asn1Object primitive = obj.ToAsn1Object().ToDLObject();
-		bool @explicit = IsExplicit();
+		bool @explicit = this.IsExplicit;
 		int length = primitive.EncodedLength(@explicit);
 		if (@explicit) {
 			length += Asn1OutputStream.GetLengthOfDL(length);
@@ -48,11 +46,11 @@ public partial class DLTaggedObject : DerTaggedObject {
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
 		//        assert out.getClass().isAssignableFrom(DLOutputStream.class);
 		Asn1Object primitive = obj.ToAsn1Object().ToDLObject();
-		bool @explicit = IsExplicit();
+		bool @explicit = this.IsExplicit;
 		if (withTag) {
 			int flags = tagClass;
 			if (@explicit || primitive.EncodeConstructed()) {
-				flags |= IBerTags.CONSTRUCTED;
+				flags |= IBerTags.Constructed;
 			}
 			@out.WriteIdentifier(true, flags, tagNo);
 		}

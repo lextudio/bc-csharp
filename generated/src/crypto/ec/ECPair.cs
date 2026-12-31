@@ -13,16 +13,20 @@ public partial class ECPair {
 		this.y = y;
 	}
 
-	public virtual ECPoint GetX() {
-		return x;
+	public virtual ECPoint X {
+		get {
+			return x;
+		}
 	}
 
-	public virtual ECPoint GetY() {
-		return y;
+	public virtual ECPoint Y {
+		get {
+			return y;
+		}
 	}
 
 	public virtual bool Equals(ECPair other) {
-		return other.GetX().Equals(GetX()) && other.GetY().Equals(GetY());
+		return other.X.Equals(X) && other.Y.Equals(Y);
 	}
 
 	public override bool Equals(object other) {

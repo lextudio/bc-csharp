@@ -19,7 +19,7 @@ public partial class ElGamalParameter : Asn1Encodable {
 	}
 
 	private ElGamalParameter(Asn1Sequence seq) {
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		p = (DerInteger)e.NextElement();
 		g = (DerInteger)e.NextElement();
 	}
@@ -34,8 +34,10 @@ public partial class ElGamalParameter : Asn1Encodable {
 		return null;
 	}
 
-	public virtual BigInteger GetP() {
-		return p.PositiveValue;
+	public virtual BigInteger P {
+		get {
+			return p.PositiveValue;
+		}
 	}
 
 	public virtual BigInteger GetG() {

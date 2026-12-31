@@ -58,8 +58,10 @@ public partial class SecP224K1FieldElement : global::Org.BouncyCastle.Math.EC.Ab
 		}
 	}
 
-	public override int GetEncodedLength() {
-		return 28;
+	public override int EncodedLength {
+		get {
+			return 28;
+		}
 	}
 
 	public override string FieldName {
@@ -126,10 +128,10 @@ public partial class SecP224K1FieldElement : global::Org.BouncyCastle.Math.EC.Ab
 	}
 
 	// D.1.4 91
-	/*
-	 * return a sqrt root - the routine verifies that the calculation returns the right value - if
-	 * none exists it returns null.
-	 */
+	/// <summary>
+	/// return a sqrt root - the routine verifies that the calculation returns the right value - if
+	/// none exists it returns null.
+	/// </summary>
 	public override ECFieldElement Sqrt() {
 		/*
 		 * Q == 8m + 5, so we use Pocklington's method for this case.

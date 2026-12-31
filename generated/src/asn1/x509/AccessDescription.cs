@@ -7,14 +7,14 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The AccessDescription object.
- * <pre>
- * AccessDescription  ::=  SEQUENCE {
- *       accessMethod          OBJECT IDENTIFIER,
- *       accessLocation        GeneralName  }
- * </pre>
- */
+/// <summary>The AccessDescription object.</summary>
+/// <remarks>
+/// <code>
+/// AccessDescription  ::=  SEQUENCE {
+///       accessMethod          OBJECT IDENTIFIER,
+///       accessLocation        GeneralName  }
+/// </code>
+/// </remarks>
 public partial class AccessDescription : Asn1Encodable {
 	public static readonly DerObjectIdentifier IdADCAIssuers = new DerObjectIdentifier("1.3.6.1.5.5.7.48.2");
 
@@ -42,28 +42,20 @@ public partial class AccessDescription : Asn1Encodable {
 		accessLocation = GeneralName.GetInstance(seq.GetObjectAt(1));
 	}
 
-	/*
-	 * create an AccessDescription with the oid and location provided.
-	 */
+	/// <summary>create an AccessDescription with the oid and location provided.</summary>
 	public AccessDescription(DerObjectIdentifier oid, GeneralName location) {
 		accessMethod = oid;
 		accessLocation = location;
 	}
 
-	/*
-	 *
-	 * @return the access method.
-	 */
+	/// <returns>the access method.</returns>
 	public virtual DerObjectIdentifier AccessMethod {
 		get {
 			return accessMethod;
 		}
 	}
 
-	/*
-	 *
-	 * @return the access location
-	 */
+	/// <returns>the access location</returns>
 	public virtual GeneralName AccessLocation {
 		get {
 			return accessLocation;

@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Utilities.Encoders;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A streaming Hex encoder.
- */
+/// <summary>A streaming Hex encoder.</summary>
 public partial class HexEncoder : IEncoder {
 	protected readonly byte[] encodingTable = new byte[] { unchecked((byte)('0')), unchecked((byte)('1')), unchecked((byte)('2')), unchecked((byte)('3')), unchecked((byte)('4')), unchecked((byte)('5')), unchecked((byte)('6')), unchecked((byte)('7')), unchecked((byte)('8')), unchecked((byte)('9')), unchecked((byte)('a')), unchecked((byte)('b')), unchecked((byte)('c')), unchecked((byte)('d')), unchecked((byte)('e')), unchecked((byte)('f')) };
 
@@ -52,11 +50,8 @@ public partial class HexEncoder : IEncoder {
 		return inputLength / 2;
 	}
 
-	/*
-	 * encode the input data producing a Hex output stream.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>encode the input data producing a Hex output stream.</summary>
+	/// <returns>the number of bytes produced.</returns>
 	public virtual int Encode(byte[] buf, int off, int len, System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		if (len < 0) {
@@ -78,12 +73,11 @@ public partial class HexEncoder : IEncoder {
 		return c == '\n' || c == '\r' || c == '\t' || c == ' ';
 	}
 
-	/*
-	 * decode the Hex encoded byte data writing it to the given output stream,
-	 * whitespace characters will be ignored.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>
+	/// decode the Hex encoded byte data writing it to the given output stream,
+	/// whitespace characters will be ignored.
+	/// </summary>
+	/// <returns>the number of bytes produced.</returns>
 	public virtual int Decode(byte[] data, int off, int length, System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		byte b1;
@@ -124,12 +118,11 @@ public partial class HexEncoder : IEncoder {
 		return outLen;
 	}
 
-	/*
-	 * decode the Hex encoded String data writing it to the given output stream,
-	 * whitespace characters will be ignored.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>
+	/// decode the Hex encoded String data writing it to the given output stream,
+	/// whitespace characters will be ignored.
+	/// </summary>
+	/// <returns>the number of bytes produced.</returns>
 	public virtual int Decode(string data, OutputStream @out) {
 		byte b1;
 		byte b2;

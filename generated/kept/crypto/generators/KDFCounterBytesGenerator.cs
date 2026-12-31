@@ -10,7 +10,7 @@ namespace Org.BouncyCastle.Crypto.Generators
     {
 
         /// <inheritdoc/>
-        public IDigest Digest => (prf as HMac)?.GetUnderlyingDigest();
+        public IDigest Digest => (prf as HMac)?.UnderlyingDigest;
 
         /// <inheritdoc/>
         public int GenerateBytes(Span<byte> output)

@@ -12,7 +12,9 @@ public partial class Sphincs256KeyGenerationParameters : KeyGenerationParameters
 		this.treeDigest = treeDigest;
 	}
 
-	public virtual IDigest GetTreeDigest() {
-		return treeDigest;
+	public virtual IDigest TreeDigest {
+		get {
+			return treeDigest;
+		}
 	}
 }

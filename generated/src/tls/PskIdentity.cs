@@ -22,8 +22,10 @@ public partial class PskIdentity {
 		this.obfuscatedTicketAge = obfuscatedTicketAge;
 	}
 
-	public virtual int GetEncodedLength() {
-		return 6 + identity.Length;
+	public virtual int EncodedLength {
+		get {
+			return 6 + identity.Length;
+		}
 	}
 
 	public virtual byte[] Identity {

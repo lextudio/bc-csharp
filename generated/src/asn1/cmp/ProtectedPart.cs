@@ -6,14 +6,14 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * ProtectedPart ::= SEQUENCE {
- *          header    PKIHeader,
- *          body      PKIBody
- *      }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// ProtectedPart ::= SEQUENCE {
+///          header    PKIHeader,
+///          body      PKIBody
+///      }
+/// </code>
+/// </summary>
 public partial class ProtectedPart : Asn1Encodable {
 	private readonly PkiHeader header;
 
@@ -54,16 +54,15 @@ public partial class ProtectedPart : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * ProtectedPart ::= SEQUENCE {
-	 *                    header    PKIHeader,
-	 *                    body      PKIBody
-	 * }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// ProtectedPart ::= SEQUENCE {
+	///                    header    PKIHeader,
+	///                    body      PKIBody
+	/// }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(header, body);
 	}

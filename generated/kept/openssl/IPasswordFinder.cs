@@ -6,7 +6,7 @@ namespace Org.BouncyCastle.OpenSsl
     public interface IPasswordFinder
     {
         /// <summary>Return the password to use.</summary>
-        /// <returns>The password, or null if none is available.</returns>
-        char[] GetPassword();
+        /// <value>The password, or null if none is available.</value>
+        char[] Password { get; }
     }
 }

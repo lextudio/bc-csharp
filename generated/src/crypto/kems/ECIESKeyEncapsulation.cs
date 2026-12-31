@@ -16,10 +16,8 @@ using ISecretWithEncapsulation = Org.BouncyCastle.Crypto.ISecretWithEncapsulatio
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * The ECIES Key Encapsulation Mechanism (ECIES-KEM) from ISO 18033-2.
- * @deprecated use ECIESKEMGenerator, ECIESKEMExtractor
- */
+/// <summary>The ECIES Key Encapsulation Mechanism (ECIES-KEM) from ISO 18033-2.</summary>
+/// <remarks>Deprecated. use ECIESKEMGenerator, ECIESKEMExtractor</remarks>
 public partial class EciesKeyEncapsulation : IKeyEncapsulation {
 	private IDerivationFunction kdf;
 
@@ -33,12 +31,9 @@ public partial class EciesKeyEncapsulation : IKeyEncapsulation {
 
 	private bool SingleHashMode;
 
-	/*
-	 * Set up the ECIES-KEM.
-	 *
-	 * @param kdf the key derivation function to be used.
-	 * @param rnd the random source for the session key.
-	 */
+	/// <summary>Set up the ECIES-KEM.</summary>
+	/// <param name="kdf">the key derivation function to be used.</param>
+	/// <param name="rnd">the random source for the session key.</param>
 	public EciesKeyEncapsulation(IDerivationFunction kdf, SecureRandom rnd) {
 		this.kdf = kdf;
 		this.rnd = rnd;
@@ -47,15 +42,12 @@ public partial class EciesKeyEncapsulation : IKeyEncapsulation {
 		this.SingleHashMode = false;
 	}
 
-	/*
-	 * Set up the ECIES-KEM.
-	 *
-	 * @param kdf             the key derivation function to be used.
-	 * @param rnd             the random source for the session key.
-	 * @param cofactorMode    if true use the new cofactor ECDH.
-	 * @param oldCofactorMode if true use the old cofactor ECDH.
-	 * @param singleHashMode  if true use single hash mode.
-	 */
+	/// <summary>Set up the ECIES-KEM.</summary>
+	/// <param name="kdf">the key derivation function to be used.</param>
+	/// <param name="rnd">the random source for the session key.</param>
+	/// <param name="cofactorMode">if true use the new cofactor ECDH.</param>
+	/// <param name="oldCofactorMode">if true use the old cofactor ECDH.</param>
+	/// <param name="singleHashMode">if true use single hash mode.</param>
 	public EciesKeyEncapsulation(IDerivationFunction kdf, SecureRandom rnd, bool cofactorMode, bool oldCofactorMode, bool singleHashMode) {
 		this.kdf = kdf;
 		this.rnd = rnd;
@@ -72,11 +64,8 @@ public partial class EciesKeyEncapsulation : IKeyEncapsulation {
 		this.SingleHashMode = singleHashMode;
 	}
 
-	/*
-	 * Initialise the ECIES-KEM.
-	 *
-	 * @param key the recipient's public (for encryption) or private (for decryption) key.
-	 */
+	/// <summary>Initialise the ECIES-KEM.</summary>
+	/// <param name="key">the recipient's public (for encryption) or private (for decryption) key.</param>
 	public virtual void Init(ICipherParameters key) {
 		if (!(key is ECKeyParameters)) {
 			throw new System.ArgumentException("EC key required");
@@ -84,51 +73,42 @@ public partial class EciesKeyEncapsulation : IKeyEncapsulation {
 		else {
 			this.key = (ECKeyParameters)key;
 		}
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ECIESKem", ConstraintUtils.BitsOfSecurityFor(this.key.Parameters.Curve), key, CryptoServicePurpose.ANY));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ECIESKem", ConstraintUtils.BitsOfSecurityFor(this.key.Parameters.Curve), key, CryptoServicePurpose.Any));
 	}
 
-	/*
-	 * Generate and encapsulate a random session key.
-	 *
-	 * @param out    the output buffer for the encapsulated key.
-	 * @param outOff the offset for the output buffer.
-	 * @param keyLen the length of the session key.
-	 * @return the random session key.
-	 * @deprecated use ECIESKEMGenerator
-	 */
+	/// <summary>Generate and encapsulate a random session key.</summary>
+	/// <param name="out">the output buffer for the encapsulated key.</param>
+	/// <param name="outOff">the offset for the output buffer.</param>
+	/// <param name="keyLen">the length of the session key.</param>
+	/// <returns>the random session key.</returns>
+	/// <remarks>Deprecated. use ECIESKEMGenerator</remarks>
 	public virtual ICipherParameters Encrypt(byte[] @out, int outOff, int keyLen) {
 		if (!(key is ECPublicKeyParameters)) {
 			throw new System.ArgumentException("Public key required for encryption");
 		}
 		EcieskemGenerator kemGen = new EcieskemGenerator(keyLen, kdf, rnd, CofactorMode, OldCofactorMode, SingleHashMode);
 		ISecretWithEncapsulation secEnc = kemGen.GenerateEncapsulated(key);
-		byte[] encLen = secEnc.GetEncapsulation();
+		byte[] encLen = secEnc.Encapsulation;
 		JavaSystem.Arraycopy(encLen, 0, @out, outOff, encLen.Length);
-		return new KeyParameter(secEnc.GetSecret());
+		return new KeyParameter(secEnc.Secret);
 	}
 
-	/*
-	 * Generate and encapsulate a random session key.
-	 *
-	 * @param out    the output buffer for the encapsulated key.
-	 * @param keyLen the length of the session key.
-	 * @return the random session key.
-	 * @deprecated use ECIESKEMGenerator
-	 */
+	/// <summary>Generate and encapsulate a random session key.</summary>
+	/// <param name="out">the output buffer for the encapsulated key.</param>
+	/// <param name="keyLen">the length of the session key.</param>
+	/// <returns>the random session key.</returns>
+	/// <remarks>Deprecated. use ECIESKEMGenerator</remarks>
 	public virtual ICipherParameters Encrypt(byte[] @out, int keyLen) {
 		return Encrypt(@out, 0, keyLen);
 	}
 
-	/*
-	 * Decrypt an encapsulated session key.
-	 *
-	 * @param in     the input buffer for the encapsulated key.
-	 * @param inOff  the offset for the input buffer.
-	 * @param inLen  the length of the encapsulated key.
-	 * @param keyLen the length of the session key.
-	 * @return the session key.
-	 * @deprecated use ECIESKEMExtractor
-	 */
+	/// <summary>Decrypt an encapsulated session key.</summary>
+	/// <param name="in">the input buffer for the encapsulated key.</param>
+	/// <param name="inOff">the offset for the input buffer.</param>
+	/// <param name="inLen">the length of the encapsulated key.</param>
+	/// <param name="keyLen">the length of the session key.</param>
+	/// <returns>the session key.</returns>
+	/// <remarks>Deprecated. use ECIESKEMExtractor</remarks>
 	public virtual ICipherParameters Decrypt(byte[] @in, int inOff, int inLen, int keyLen) {
 		if (!(key is ECPrivateKeyParameters)) {
 			throw new System.ArgumentException("Private key required for encryption");
@@ -139,14 +119,11 @@ public partial class EciesKeyEncapsulation : IKeyEncapsulation {
 		return new KeyParameter(secret);
 	}
 
-	/*
-	 * Decrypt an encapsulated session key.
-	 *
-	 * @param in     the input buffer for the encapsulated key.
-	 * @param keyLen the length of the session key.
-	 * @return the session key.
-	 * @deprecated use ECIESKEMExtractor
-	 */
+	/// <summary>Decrypt an encapsulated session key.</summary>
+	/// <param name="in">the input buffer for the encapsulated key.</param>
+	/// <param name="keyLen">the length of the session key.</param>
+	/// <returns>the session key.</returns>
+	/// <remarks>Deprecated. use ECIESKEMExtractor</remarks>
 	public virtual ICipherParameters Decrypt(byte[] @in, int keyLen) {
 		return Decrypt(@in, 0, @in.Length, keyLen);
 	}

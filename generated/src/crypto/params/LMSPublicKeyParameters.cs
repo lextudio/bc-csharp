@@ -15,9 +15,7 @@ public partial class LmsPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 	public LmsPublicKeyParameters(LMSigParameters parameterSet, LMOtsParameters lmOtsType, byte[] T1, byte[] I) : this(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters.Create(parameterSet, lmOtsType), Arrays.Clone(T1), Arrays.Clone(I)) {
 	}
 
-	/*
-	 * Takes ownership of T1 and I: the caller must not modify them afterwards.
-	 */
+	/// <summary>Takes ownership of T1 and I: the caller must not modify them afterwards.</summary>
 	internal LmsPublicKeyParameters(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters, byte[] T1, byte[] I) : base(false) {
 		this.lmsParameters = lmsParameters;
 		this.T1 = T1;
@@ -77,13 +75,13 @@ public partial class LmsPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 
 	public virtual LMSigParameters SigParameters {
 		get {
-			return lmsParameters.GetLMSigParam();
+			return lmsParameters.LMSigParam;
 		}
 	}
 
 	public virtual LMOtsParameters OtsParameters {
 		get {
-			return lmsParameters.GetLMOTSParam();
+			return lmsParameters.LMOTSParam;
 		}
 	}
 
@@ -129,9 +127,7 @@ public partial class LmsPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 		return result;
 	}
 
-	/*
-	 * The RFC 8554 sec. 5.3 encoding: u32str(type) || u32str(otstype) || I || T[1].
-	 */
+	/// <summary>The RFC 8554 sec. 5.3 encoding: u32str(type) || u32str(otstype) || I || T[1].</summary>
 	internal virtual byte[] ToByteArray() {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		LmsKeyParameters.U32str(SigParameters.GetType(), bOut);
@@ -141,12 +137,11 @@ public partial class LmsPublicKeyParameters : LmsKeyParameters, ILmsContextBased
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * The context a message is absorbed into before verifying an encoded LMS signature against this
-	 * key. Consumed by {@link #verify(LMSContext)}.
-	 *
-	 * @throws IllegalStateException if the signature does not decode.
-	 */
+	/// <summary>
+	/// The context a message is absorbed into before verifying an encoded LMS signature against this
+	/// key. Consumed by <see cref="LmsPublicKeyParameters.Verify"/>.
+	/// </summary>
+	/// <remarks>Throws <c>IllegalStateException</c> if the signature does not decode.</remarks>
 	public virtual LmsContext GenerateLmsContext(byte[] signature) {
 		try {
 			return LmsEngine.GenerateVerifyContext(this, LmsSignature.GetInstance(signature));

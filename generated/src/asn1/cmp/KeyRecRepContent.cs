@@ -9,16 +9,16 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * KeyRecRepContent ::= SEQUENCE {
- *          status                  PKIStatusInfo,
- *          newSigCert          [0] CMPCertificate OPTIONAL,
- *          caCerts             [1] SEQUENCE SIZE (1..MAX) OF
- *                                              CMPCertificate OPTIONAL,
- *          keyPairHist         [2] SEQUENCE SIZE (1..MAX) OF
- *                                              CertifiedKeyPair OPTIONAL
- *      }
- */
+/// <summary>
+/// KeyRecRepContent ::= SEQUENCE {
+///          status                  PKIStatusInfo,
+///          newSigCert          [0] CMPCertificate OPTIONAL,
+///          caCerts             [1] SEQUENCE SIZE (1..MAX) OF
+///                                              CMPCertificate OPTIONAL,
+///          keyPairHist         [2] SEQUENCE SIZE (1..MAX) OF
+///                                              CertifiedKeyPair OPTIONAL
+///      }
+/// </summary>
 public partial class KeyRecRepContent : Asn1Encodable {
 	private readonly PkiStatusInfo status;
 
@@ -29,7 +29,7 @@ public partial class KeyRecRepContent : Asn1Encodable {
 	private Asn1Sequence keyPairHist;
 
 	private KeyRecRepContent(Asn1Sequence seq) {
-		Enumeration<object> en = seq.GetObjects();
+		Enumeration<object> en = seq.Objects;
 		status = PkiStatusInfo.GetInstance(en.NextElement());
 		int lastTagNo = -1;
 		while (en.HasMoreElements()) {
@@ -40,13 +40,13 @@ public partial class KeyRecRepContent : Asn1Encodable {
 			lastTagNo = tObj.TagNo;
 			switch (tObj.TagNo) {
 			case 0:
-				newSigCert = CmpCertificate.GetInstance(tObj.GetExplicitBaseObject());
+				newSigCert = CmpCertificate.GetInstance(tObj.ExplicitBaseObject);
 				break;
 			case 1:
-				caCerts = Asn1Sequence.GetInstance(tObj.GetExplicitBaseObject());
+				caCerts = Asn1Sequence.GetInstance(tObj.ExplicitBaseObject);
 				break;
 			case 2:
-				keyPairHist = Asn1Sequence.GetInstance(tObj.GetExplicitBaseObject());
+				keyPairHist = Asn1Sequence.GetInstance(tObj.ExplicitBaseObject);
 				break;
 			default:
 				throw new System.ArgumentException("unknown tag number: " + tObj.TagNo);
@@ -76,42 +76,45 @@ public partial class KeyRecRepContent : Asn1Encodable {
 		}
 	}
 
-	public virtual CmpCertificate[] GetCACerts() {
-		if (caCerts == null) {
-			return null;
+	public virtual CmpCertificate[] CACerts {
+		get {
+			if (caCerts == null) {
+				return null;
+			}
+			CmpCertificate[] results = new CmpCertificate[caCerts.Count];
+			for (int i = 0; i != results.Length; i++) {
+				results[i] = CmpCertificate.GetInstance(caCerts.GetObjectAt(i));
+			}
+			return results;
 		}
-		CmpCertificate[] results = new CmpCertificate[caCerts.Count];
-		for (int i = 0; i != results.Length; i++) {
-			results[i] = CmpCertificate.GetInstance(caCerts.GetObjectAt(i));
-		}
-		return results;
 	}
 
-	public virtual CertifiedKeyPair[] GetKeyPairHist() {
-		if (keyPairHist == null) {
-			return null;
+	public virtual CertifiedKeyPair[] KeyPairHist {
+		get {
+			if (keyPairHist == null) {
+				return null;
+			}
+			CertifiedKeyPair[] results = new CertifiedKeyPair[keyPairHist.Count];
+			for (int i = 0; i != results.Length; i++) {
+				results[i] = CertifiedKeyPair.GetInstance(keyPairHist.GetObjectAt(i));
+			}
+			return results;
 		}
-		CertifiedKeyPair[] results = new CertifiedKeyPair[keyPairHist.Count];
-		for (int i = 0; i != results.Length; i++) {
-			results[i] = CertifiedKeyPair.GetInstance(keyPairHist.GetObjectAt(i));
-		}
-		return results;
 	}
 
-	/*
-	 * <pre>
-	 * KeyRecRepContent ::= SEQUENCE {
-	 *                         status                  PKIStatusInfo,
-	 *                         newSigCert          [0] CMPCertificate OPTIONAL,
-	 *                         caCerts             [1] SEQUENCE SIZE (1..MAX) OF
-	 *                                                           CMPCertificate OPTIONAL,
-	 *                         keyPairHist         [2] SEQUENCE SIZE (1..MAX) OF
-	 *                                                           CertifiedKeyPair OPTIONAL
-	 *              }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// KeyRecRepContent ::= SEQUENCE {
+	///                         status                  PKIStatusInfo,
+	///                         newSigCert          [0] CMPCertificate OPTIONAL,
+	///                         caCerts             [1] SEQUENCE SIZE (1..MAX) OF
+	///                                                           CMPCertificate OPTIONAL,
+	///                         keyPairHist         [2] SEQUENCE SIZE (1..MAX) OF
+	///                                                           CertifiedKeyPair OPTIONAL
+	///              }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
 		v.Add(status);

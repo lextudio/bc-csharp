@@ -14,9 +14,7 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using ParametersWithUkm = Org.BouncyCastle.Crypto.Parameters.ParametersWithUkm;
 
-/*
- * GOST VKO key agreement class - RFC 7836 Section 4.3
- */
+/// <summary>GOST VKO key agreement class - RFC 7836 Section 4.3</summary>
 public partial class ECVkoAgreement {
 	private readonly IDigest digest;
 
@@ -35,7 +33,7 @@ public partial class ECVkoAgreement {
 			kParam = ((ParametersWithRandom)kParam).Parameters;
 		}
 		this.key = Org.BouncyCastle.Sharpen.NetTypes.WithoutRandom<ECPrivateKeyParameters>(kParam);
-		this.ukm = new BigInteger(1, Arrays.Reverse(p.GetUkm()));
+		this.ukm = new BigInteger(1, Arrays.Reverse(p.Ukm));
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECVKO", this.key));
 	}
 
@@ -45,11 +43,11 @@ public partial class ECVkoAgreement {
 		}
 	}
 
-	/*
-	 * @deprecated Will be removed
-	 */
-	public virtual int GetFieldSize() {
-		return key.Parameters.Curve.FieldElementEncodingLength;
+	/// <remarks>Deprecated. Will be removed</remarks>
+	public virtual int FieldSize {
+		get {
+			return key.Parameters.Curve.FieldElementEncodingLength;
+		}
 	}
 
 	public virtual byte[] CalculateAgreement(ICipherParameters pubKey) {

@@ -82,10 +82,10 @@ public sealed partial class X448PrivateKeyParameters : AsymmetricKeyParameter, D
 		}
 	}
 
-	/*
-	 * Zeroize the private key. The public key is derived first, so {@link #generatePublicKey()} keeps
-	 * working afterwards; the methods using the private key throw {@link IllegalStateException}.
-	 */
+	/// <summary>
+	/// Zeroize the private key. The public key is derived first, so <see cref="X448PrivateKeyParameters.GeneratePublicKey"/> keeps
+	/// working afterwards; the methods using the private key throw <c>IllegalStateException</c>.
+	/// </summary>
 	public void Destroy() {
 		lock (data) {
 			if (!destroyed) {

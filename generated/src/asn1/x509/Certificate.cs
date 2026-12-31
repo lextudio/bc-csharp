@@ -11,16 +11,16 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * an X509Certificate structure.
- * <pre>
- *  Certificate ::= SEQUENCE {
- *      tbsCertificate          TBSCertificate,
- *      signatureAlgorithm      AlgorithmIdentifier,
- *      signature               BIT STRING
- *  }
- * </pre>
- */
+/// <summary>an X509Certificate structure.</summary>
+/// <remarks>
+/// <code>
+///  Certificate ::= SEQUENCE {
+///      tbsCertificate          TBSCertificate,
+///      signatureAlgorithm      AlgorithmIdentifier,
+///      signature               BIT STRING
+///  }
+/// </code>
+/// </remarks>
 public partial class X509CertificateStructure : Asn1Encodable {
 	internal Asn1Sequence seq;
 

@@ -48,26 +48,21 @@ using Strings = Org.BouncyCastle.Utilities.Strings;
 using X962Parameters = Org.BouncyCastle.Asn1.X9.X962Parameters;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 
-/*
- * A collection of utility methods for parsing OpenSSH private keys.
- */
+/// <summary>A collection of utility methods for parsing OpenSSH private keys.</summary>
 public partial class OpenSshPrivateKeyUtilities {
 	private OpenSshPrivateKeyUtilities() {
 	}
 
-	/*
-	 * Magic value for proprietary OpenSSH private key.
-	 **/
+	/// <summary>Magic value for proprietary OpenSSH private key.</summary>
 	private static readonly byte[] AUTH_MAGIC = Strings.ToByteArray("openssh-key-v1\u0000");
 
 	// C string so null terminated
-	/*
-	 * Encode a cipher parameters into an OpenSSH private key.
-	 * This does not add headers like ----BEGIN RSA PRIVATE KEY----
-	 *
-	 * @param params the cipher parameters.
-	 * @return a byte array
-	 */
+	/// <summary>
+	/// Encode a cipher parameters into an OpenSSH private key.
+	/// This does not add headers like ----BEGIN RSA PRIVATE KEY----
+	/// </summary>
+	/// <param name="params">the cipher parameters.</param>
+	/// <returns>a byte array</returns>
 	public static byte[] EncodePrivateKey(AsymmetricKeyParameter @params) {
 		if (@params == null) {
 			throw new System.ArgumentException("param is null");
@@ -100,7 +95,7 @@ public partial class OpenSshPrivateKeyUtilities {
 			byte[] pkEncoded = OpenSshPublicKeyUtilities.EncodePublicKey(publicKey);
 			builder.WriteBlock(pkEncoded);
 			SshBuilder pkBuild = new SshBuilder();
-			int checkint = CryptoServicesRegistrar.GetSecureRandom().NextInt();
+			int checkint = CryptoServicesRegistrar.SecureRandom.NextInt();
 			pkBuild.U32(unchecked((uint)(checkint)));
 			pkBuild.U32(unchecked((uint)(checkint)));
 			pkBuild.WriteString("ecdsa-sha2-" + curveName);
@@ -150,7 +145,7 @@ public partial class OpenSshPrivateKeyUtilities {
 			}
 			{
 				SshBuilder pkBuild = new SshBuilder();
-				int checkint = CryptoServicesRegistrar.GetSecureRandom().NextInt();
+				int checkint = CryptoServicesRegistrar.SecureRandom.NextInt();
 				pkBuild.U32(unchecked((uint)(checkint)));
 				pkBuild.U32(unchecked((uint)(checkint)));
 				pkBuild.WriteString("ssh-ed25519");
@@ -168,39 +163,40 @@ public partial class OpenSshPrivateKeyUtilities {
 		throw new System.ArgumentException("unable to convert " + @params.GetType().GetName() + " to openssh private key");
 	}
 
-	/*
-	 * Parse a private key.
-	 * <p>
-	 * This method accepts the body of the OpenSSH private key.
-	 * The easiest way to extract the body is to use PemReader, for example:
-	 * <p>
-	 * byte[] blob = new PemReader([reader]).readPemObject().getContent();
-	 * CipherParameters params = parsePrivateKeyBlob(blob);
-	 *
-	 * @param blob The key.
-	 * @return A cipher parameters instance.
-	 */
+	/// <summary>Parse a private key.</summary>
+	/// <param name="blob">The key.</param>
+	/// <returns>A cipher parameters instance.</returns>
+	/// <remarks>
+	/// <para>
+	/// This method accepts the body of the OpenSSH private key.
+	/// The easiest way to extract the body is to use PemReader, for example:
+	/// </para><para>
+	/// byte[] blob = new PemReader([reader]).readPemObject().getContent();
+	/// CipherParameters params = parsePrivateKeyBlob(blob);</para>
+	/// </remarks>
 	public static AsymmetricKeyParameter ParsePrivateKeyBlob(byte[] blob) {
 		return ParsePrivateKeyBlob(blob, null);
 	}
 
-	/*
-	 * Parse a private key, decrypting it with the supplied passphrase if it is a
-	 * passphrase-protected {@code openssh-key-v1} key.
-	 * <p>
-	 * This method accepts the body of the OpenSSH private key (see
-	 * {@link #parsePrivateKeyBlob(byte[])} for how to extract it from PEM). For an
-	 * unencrypted key {@code passphrase} is ignored and may be {@code null}; for an
-	 * encrypted key it must carry the passphrase bytes (the OpenSSH client uses the raw
-	 * UTF-8 bytes). The {@code bcrypt} KDF and the OpenSSH cipher suite
-	 * (aes128/192/256-ctr, aes128/192/256-cbc, 3des-cbc, aes128/256-gcm@openssh.com and
-	 * chacha20-poly1305@openssh.com) are supported.
-	 *
-	 * @param blob       The key.
-	 * @param passphrase The passphrase bytes, or {@code null} for an unencrypted key. The
-	 *                   array is not modified; the caller is responsible for clearing it.
-	 * @return A cipher parameters instance.
-	 */
+	/// <summary>
+	/// Parse a private key, decrypting it with the supplied passphrase if it is a
+	/// passphrase-protected <c>openssh-key-v1</c> key.
+	/// </summary>
+	/// <param name="blob">The key.</param>
+	/// <param name="passphrase">
+	/// The passphrase bytes, or <c>null</c> for an unencrypted key. The
+	///                   array is not modified; the caller is responsible for clearing it.
+	/// </param>
+	/// <returns>A cipher parameters instance.</returns>
+	/// <remarks>
+	/// This method accepts the body of the OpenSSH private key (see
+	/// <see cref="OpenSshPrivateKeyUtilities.ParsePrivateKeyBlob"/> for how to extract it from PEM). For an
+	/// unencrypted key <c>passphrase</c> is ignored and may be <c>null</c>; for an
+	/// encrypted key it must carry the passphrase bytes (the OpenSSH client uses the raw
+	/// UTF-8 bytes). The <c>bcrypt</c> KDF and the OpenSSH cipher suite
+	/// (aes128/192/256-ctr, aes128/192/256-cbc, 3des-cbc, aes128/256-gcm@openssh.com and
+	/// chacha20-poly1305@openssh.com) are supported.
+	/// </remarks>
 	public static AsymmetricKeyParameter ParsePrivateKeyBlob(byte[] blob, byte[] passphrase) {
 		// The first byte selects the format (0x30 => legacy ASN.1, otherwise the openssh-key-v1 magic),
 		// so guard against an empty/null blob rather than letting blob[0] throw a raw
@@ -221,13 +217,13 @@ public partial class OpenSshPrivateKeyUtilities {
 				if (AllIntegers(sequence) && DerInteger.GetInstance(sequence.GetObjectAt(0)).PositiveValue.Equals(BigIntegers.Zero)) {
 					// length of 8 and all Integers -- RSA
 					RsaPrivateKey rsaPrivateKey = RsaPrivateKey.GetInstance(sequence);
-					result = new RsaPrivateCrtKeyParameters(rsaPrivateKey.GetModulus(), rsaPrivateKey.GetPublicExponent(), rsaPrivateKey.GetPrivateExponent(), rsaPrivateKey.GetPrime1(), rsaPrivateKey.GetPrime2(), rsaPrivateKey.GetExponent1(), rsaPrivateKey.GetExponent2(), rsaPrivateKey.GetCoefficient());
+					result = new RsaPrivateCrtKeyParameters(rsaPrivateKey.GetModulus(), rsaPrivateKey.GetPublicExponent(), rsaPrivateKey.PrivateExponent, rsaPrivateKey.Prime1, rsaPrivateKey.Prime2, rsaPrivateKey.Exponent1, rsaPrivateKey.Exponent2, rsaPrivateKey.Coefficient);
 				}
 			}
 			else if (sequence.Count == 4) {
 				if (sequence.GetObjectAt(3) is Asn1TaggedObject && sequence.GetObjectAt(2) is Asn1TaggedObject) {
 					ECPrivateKey ecPrivateKey = ECPrivateKey.GetInstance(sequence);
-					X962Parameters parameters = X962Parameters.GetInstance(ecPrivateKey.GetParametersObject().ToAsn1Object());
+					X962Parameters parameters = X962Parameters.GetInstance(ecPrivateKey.ParametersObject.ToAsn1Object());
 					ECDomainParameters domainParams;
 					if (parameters.IsNamedCurve) {
 						DerObjectIdentifier oid = DerObjectIdentifier.GetInstance(parameters.Parameters);
@@ -237,7 +233,7 @@ public partial class OpenSshPrivateKeyUtilities {
 						X9ECParameters x9 = X9ECParameters.GetInstance(parameters.Parameters);
 						domainParams = new ECDomainParameters(x9);
 					}
-					BigInteger d = ecPrivateKey.GetKey();
+					BigInteger d = ecPrivateKey.Key;
 					result = new ECPrivateKeyParameters(d, domainParams);
 				}
 			}
@@ -330,9 +326,7 @@ public partial class OpenSshPrivateKeyUtilities {
 		return result;
 	}
 
-	/*
-	 * allIntegers returns true if the sequence holds only ASN1Integer types.
-	 **/
+	/// <summary>allIntegers returns true if the sequence holds only ASN1Integer types.</summary>
 	private static bool AllIntegers(Asn1Sequence sequence) {
 		for (int t = 0; t < sequence.Count; t++) {
 			if (!(sequence.GetObjectAt(t) is DerInteger)) {
@@ -342,12 +336,12 @@ public partial class OpenSshPrivateKeyUtilities {
 		return true;
 	}
 
-	/*
-	 * Decrypt the encrypted private-key section of an {@code openssh-key-v1} key. The key and IV
-	 * are derived from the passphrase with the bcrypt_pbkdf KDF (the only KDF OpenSSH defines for
-	 * this format); the cipher is one of the OpenSSH cipher suite. Returns the decrypted, still
-	 * block-padded private section.
-	 */
+	/// <summary>
+	/// Decrypt the encrypted private-key section of an <c>openssh-key-v1</c> key. The key and IV
+	/// are derived from the passphrase with the bcrypt_pbkdf KDF (the only KDF OpenSSH defines for
+	/// this format); the cipher is one of the OpenSSH cipher suite. Returns the decrypted, still
+	/// block-padded private section.
+	/// </summary>
 	private static byte[] DecryptOpenSSHV1(string cipherName, string kdfName, byte[] kdfOptions, byte[] passphrase, SshBuffer kIn) {
 		if (!"bcrypt".Equals(kdfName)) {
 			throw new System.InvalidOperationException("unknown KDF for encrypted OpenSSH private key: " + kdfName);
@@ -364,7 +358,7 @@ public partial class OpenSshPrivateKeyUtilities {
 		// The round count comes from the key's own kdfoptions and drives the KDF before anything
 		// about the key has been verified, so bound it: a round costs several milliseconds, and
 		// the wire format allows up to 2^31-1 of them from a file of a few hundred bytes.
-		int maxRounds = Properties.AsInteger(Properties.OPENSSH_MAX_ROUNDS, 1 << 20);
+		int maxRounds = Properties.AsInteger(Properties.OpensshMaxRounds, 1 << 20);
 		if (rounds > maxRounds) {
 			throw new System.ArgumentException("bcrypt rounds (" + rounds + ") greater than " + maxRounds);
 		}

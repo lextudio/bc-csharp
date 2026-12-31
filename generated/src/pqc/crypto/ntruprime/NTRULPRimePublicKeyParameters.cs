@@ -9,7 +9,7 @@ public partial class NtruLPRimePublicKeyParameters : NtruLPRimeKeyParameters {
 	private readonly byte[] roundEncA;
 
 	public NtruLPRimePublicKeyParameters(NtruLPRimeParameters @params, byte[] encoding) : base(false, @params) {
-		if (encoding.Length != @params.GetPublicKeyBytes()) {
+		if (encoding.Length != @params.PublicKeyBytes) {
 			throw new System.ArgumentException("'encoding' has invalid length");
 		}
 		this.seed = Arrays.CopyOfRange(encoding, 0, 32);
@@ -30,7 +30,7 @@ public partial class NtruLPRimePublicKeyParameters : NtruLPRimeKeyParameters {
 	}
 
 	public virtual byte[] GetEncoded() {
-		byte[] key = new byte[Parameters.GetPublicKeyBytes()];
+		byte[] key = new byte[Parameters.PublicKeyBytes];
 		JavaSystem.Arraycopy(seed, 0, key, 0, seed.Length);
 		JavaSystem.Arraycopy(roundEncA, 0, key, seed.Length, roundEncA.Length);
 		return key;

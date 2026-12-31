@@ -116,7 +116,7 @@ namespace Org.BouncyCastle.Asn1.X509
         public AuthorityKeyIdentifier(SubjectPublicKeyInfo spki, GeneralNames name, BigInteger serialNumber)
             : this(
                 // TODO[api] This ASN.1 class is the wrong place for this calculation
-                DigestUtilities.CalculateDigest(OiwObjectIdentifiers.IdSha1, spki.PublicKey.GetBytes()),
+                DigestUtilities.CalculateDigest(IOiwObjectIdentifiers.IdSha1, spki.PublicKey.Bytes),
                 name,
                 serialNumber)
         {

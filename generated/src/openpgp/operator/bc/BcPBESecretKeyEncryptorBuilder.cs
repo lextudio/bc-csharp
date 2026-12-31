@@ -20,33 +20,28 @@ public partial class BcPbeSecretKeyEncryptorBuilder {
 	public BcPbeSecretKeyEncryptorBuilder(int encAlgorithm) : this(encAlgorithm, new Sha1pgpDigestCalculator()) {
 	}
 
-	/*
-	 * Create an SecretKeyEncryptorBuilder with the S2K count different to the default of 0x60.
-	 *
-	 * @param encAlgorithm encryption algorithm to use.
-	 * @param s2kCount iteration count to use for S2K function.
-	 */
+	/// <summary>Create an SecretKeyEncryptorBuilder with the S2K count different to the default of 0x60.</summary>
+	/// <param name="encAlgorithm">encryption algorithm to use.</param>
+	/// <param name="s2kCount">iteration count to use for S2K function.</param>
 	public BcPbeSecretKeyEncryptorBuilder(int encAlgorithm, int s2kCount) : this(encAlgorithm, new Sha1pgpDigestCalculator(), s2kCount) {
 	}
 
-	/*
-	 * Create a builder which will make encryptors using the passed in digest calculator. If a MD5 calculator is
-	 * passed in the builder will assume the encryptors are for use with version 3 keys.
-	 *
-	 * @param encAlgorithm  encryption algorithm to use.
-	 * @param s2kDigestCalculator digest calculator to use.
-	 */
+	/// <summary>
+	/// Create a builder which will make encryptors using the passed in digest calculator. If a MD5 calculator is
+	/// passed in the builder will assume the encryptors are for use with version 3 keys.
+	/// </summary>
+	/// <param name="encAlgorithm">encryption algorithm to use.</param>
+	/// <param name="s2kDigestCalculator">digest calculator to use.</param>
 	public BcPbeSecretKeyEncryptorBuilder(int encAlgorithm, IPgpDigestCalculator s2kDigestCalculator) : this(encAlgorithm, s2kDigestCalculator, 0x60) {
 	}
 
-	/*
-	 * Create an SecretKeyEncryptorBuilder with the S2k count different to the default of 0x60, and the S2K digest
-	 * different from SHA-1.
-	 *
-	 * @param encAlgorithm encryption algorithm to use.
-	 * @param s2kDigestCalculator digest calculator to use.
-	 * @param s2kCount iteration count to use for S2K function.
-	 */
+	/// <summary>
+	/// Create an SecretKeyEncryptorBuilder with the S2k count different to the default of 0x60, and the S2K digest
+	/// different from SHA-1.
+	/// </summary>
+	/// <param name="encAlgorithm">encryption algorithm to use.</param>
+	/// <param name="s2kDigestCalculator">digest calculator to use.</param>
+	/// <param name="s2kCount">iteration count to use for S2K function.</param>
 	public BcPbeSecretKeyEncryptorBuilder(int encAlgorithm, IPgpDigestCalculator s2kDigestCalculator, int s2kCount) {
 		this.encAlgorithm = encAlgorithm;
 		this.s2kDigestCalculator = s2kDigestCalculator;
@@ -56,12 +51,9 @@ public partial class BcPbeSecretKeyEncryptorBuilder {
 		this.s2kCount = s2kCount;
 	}
 
-	/*
-	 * Provide a user defined source of randomness.
-	 *
-	 * @param random  the secure random to be used.
-	 * @return  the current builder.
-	 */
+	/// <summary>Provide a user defined source of randomness.</summary>
+	/// <param name="random">the secure random to be used.</param>
+	/// <returns>the current builder.</returns>
 	public virtual BcPbeSecretKeyEncryptorBuilder SetSecureRandom(SecureRandom random) {
 		this.random = random;
 		return this;
@@ -99,8 +91,10 @@ public partial class BcPbeSecretKeyEncryptorBuilder {
 			}
 		}
 
-		public override byte[] GetCipherIV() {
-			return iv;
+		public override byte[] CipherIV {
+			get {
+				return iv;
+			}
 		}
 
 		internal readonly BcPbeSecretKeyEncryptorBuilder outer_;

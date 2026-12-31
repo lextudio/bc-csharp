@@ -76,7 +76,7 @@ namespace Org.BouncyCastle.Asn1.Esf
         }
 
         /// <summary>Return the other cert i ds.</summary>
-        public OtherCertID[] GetOtherCertIDs() => m_otherCertIDs.MapElements(OtherCertID.GetInstance);
+        public OtherCertID[] OtherCertIDs => m_otherCertIDs.MapElements(OtherCertID.GetInstance);
 
         /// <inheritdoc/>
         public override Asn1Object ToAsn1Object() => m_otherCertIDs;

@@ -44,7 +44,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                 byte[] encoding = Composer.Compose().U32Str(1).Bytes(lmsPrivateKeyParameters).Build();
                 byte[] pubEncoding = Composer.Compose().U32Str(1).Bytes(lmsPrivateKeyParameters.GetPublicKey()).Build();
 
-                AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdAlgHssLmsHashsig);
+                AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdAlgHssLmsHashsig);
                 return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes, pubEncoding);
             }
             if (privateKey is HssPrivateKeyParameters hssPrivateKeyParameters)
@@ -53,7 +53,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                 byte[] encoding = Composer.Compose().U32Str(L).Bytes(hssPrivateKeyParameters).Build();
                 byte[] pubEncoding = Composer.Compose().U32Str(L).Bytes(hssPrivateKeyParameters.GetPublicKey().LmsPublicKey).Build();
 
-                AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdAlgHssLmsHashsig);
+                AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdAlgHssLmsHashsig);
                 return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes, pubEncoding);
             }
             if (privateKey is SphincsPlusPrivateKeyParameters sphincsPlusPrivateKeyParameters)
@@ -105,9 +105,9 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             {
                 Asn1EncodableVector v = new Asn1EncodableVector(4);
                 v.Add(DerInteger.One);
-                v.Add(new DerOctetString(falconPrivateKeyParameters.GetSpolyLittleF()));
+                v.Add(new DerOctetString(falconPrivateKeyParameters.SpolyLittleF));
                 v.Add(new DerOctetString(falconPrivateKeyParameters.GetG()));
-                v.Add(new DerOctetString(falconPrivateKeyParameters.GetSpolyBigF()));
+                v.Add(new DerOctetString(falconPrivateKeyParameters.SpolyBigF));
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.FalconOidLookup(falconPrivateKeyParameters.Parameters));

@@ -9,9 +9,7 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Implementation of DSTU7564 MAC mode
- */
+/// <summary>Implementation of DSTU7564 MAC mode</summary>
 public partial class Dstu7564Mac : IMac {
 	private const int BITS_IN_BYTE = 8;
 
@@ -37,7 +35,7 @@ public partial class Dstu7564Mac : IMac {
 		paddedKey = null;
 		Reset();
 		if (@params is KeyParameter) {
-			byte[] key = ((KeyParameter)@params).GetKey();
+			byte[] key = ((KeyParameter)@params).Key;
 			invertedKey = new byte[key.Length];
 			paddedKey = PadKey(key);
 			for (int byteIndex = 0; byteIndex < invertedKey.Length; byteIndex++) {
@@ -100,9 +98,9 @@ public partial class Dstu7564Mac : IMac {
 	}
 
 	private void Pad() {
-		int extra = engine.GetByteLength() - (int)(inputLength % engine.GetByteLength());
+		int extra = engine.ByteLength - (int)(inputLength % engine.ByteLength);
 		if (extra < 13) {
-			extra += engine.GetByteLength();
+			extra += engine.ByteLength;
 		}
 		byte[] padded = new byte[extra];
 		padded[0] = unchecked((byte)(0x80));
@@ -113,10 +111,10 @@ public partial class Dstu7564Mac : IMac {
 	}
 
 	private byte[] PadKey(byte[] @in) {
-		int paddedLen = ((@in.Length + engine.GetByteLength() - 1) / engine.GetByteLength()) * engine.GetByteLength();
+		int paddedLen = ((@in.Length + engine.ByteLength - 1) / engine.ByteLength) * engine.ByteLength;
 		int extra = paddedLen - @in.Length;
 		if (extra < 13) {
-			paddedLen += engine.GetByteLength();
+			paddedLen += engine.ByteLength;
 		}
 		byte[] padded = new byte[paddedLen];
 		JavaSystem.Arraycopy(@in, 0, padded, 0, @in.Length);

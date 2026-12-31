@@ -11,29 +11,31 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerPrintableString = Org.BouncyCastle.Asn1.DerPrintableString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * Monetary limit for transactions. The QcEuMonetaryLimit QC statement MUST be
- * used in new certificates in place of the extension/attribute MonetaryLimit
- * since January 1, 2004. For the sake of backward compatibility with
- * certificates already in use, components SHOULD support MonetaryLimit (as well
- * as QcEuLimitValue).
- * <p>
- * Indicates a monetary limit within which the certificate holder is authorized
- * to act. (This value DOES NOT express a limit on the liability of the
- * certification authority).
- * <pre>
- *    MonetaryLimitSyntax ::= SEQUENCE
- *    {
- *      currency PrintableString (SIZE(3)),
- *      amount INTEGER,
- *      exponent INTEGER
- *    }
- * </pre>
- * <p>
- * currency must be the ISO code.
- * <p>
- * value = amount�10*exponent
- */
+/// <summary>
+/// Monetary limit for transactions. The QcEuMonetaryLimit QC statement MUST be
+/// used in new certificates in place of the extension/attribute MonetaryLimit
+/// since January 1, 2004. For the sake of backward compatibility with
+/// certificates already in use, components SHOULD support MonetaryLimit (as well
+/// as QcEuLimitValue).
+/// </summary>
+/// <remarks>
+/// <para>
+/// Indicates a monetary limit within which the certificate holder is authorized
+/// to act. (This value DOES NOT express a limit on the liability of the
+/// certification authority).
+/// <code>
+///    MonetaryLimitSyntax ::= SEQUENCE
+///    {
+///      currency PrintableString (SIZE(3)),
+///      amount INTEGER,
+///      exponent INTEGER
+///    }
+/// </code>
+/// </para><para>
+/// currency must be the ISO code.
+/// </para><para>
+/// value = amount�10*exponent</para>
+/// </remarks>
 public partial class MonetaryLimit : Asn1Encodable {
 	internal Asn1PrintableString currency;
 
@@ -55,21 +57,17 @@ public partial class MonetaryLimit : Asn1Encodable {
 		if (seq.Count != 3) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		currency = Asn1PrintableString.GetInstance(e.NextElement());
 		amount = DerInteger.GetInstance(e.NextElement());
 		exponent = DerInteger.GetInstance(e.NextElement());
 	}
 
-	/*
-	 * Constructor from a given details.
-	 * <p>
-	 * value = amount�10^exponent
-	 *
-	 * @param currency The currency. Must be the ISO code.
-	 * @param amount   The amount
-	 * @param exponent The exponent
-	 */
+	/// <summary>Constructor from a given details.</summary>
+	/// <param name="currency">The currency. Must be the ISO code.</param>
+	/// <param name="amount">The amount</param>
+	/// <param name="exponent">The exponent</param>
+	/// <remarks>value = amount�10^exponent</remarks>
 	public MonetaryLimit(string currency, int amount, int exponent) {
 		this.currency = new DerPrintableString(currency, true);
 		this.amount = DerInteger.ValueOf(amount);
@@ -78,7 +76,7 @@ public partial class MonetaryLimit : Asn1Encodable {
 
 	public virtual string Currency {
 		get {
-			return currency.GetString();
+			return currency.String;
 		}
 	}
 
@@ -94,21 +92,19 @@ public partial class MonetaryLimit : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * Returns:
-	 * <pre>
-	 *    MonetaryLimitSyntax ::= SEQUENCE
-	 *    {
-	 *      currency PrintableString (SIZE(3)),
-	 *      amount INTEGER,
-	 *      exponent INTEGER
-	 *    }
-	 * </pre>
-	 *
-	 * @return a DERObject
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <returns>a DERObject</returns>
+	/// <remarks>
+	/// Returns:
+	/// <code>
+	///    MonetaryLimitSyntax ::= SEQUENCE
+	///    {
+	///      currency PrintableString (SIZE(3)),
+	///      amount INTEGER,
+	///      exponent INTEGER
+	///    }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector seq = new Asn1EncodableVector(3);
 		seq.Add(currency);

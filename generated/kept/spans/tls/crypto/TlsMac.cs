@@ -1,6 +1,6 @@
 using System;
 namespace Org.BouncyCastle.Tls.Crypto {
-partial interface TlsMac {
+partial interface ITlsMac {
 	void SetKey(ReadOnlySpan<byte> key) {
 		var key_ = key.ToArray();
 		SetKey(key_, 0, key.Length);

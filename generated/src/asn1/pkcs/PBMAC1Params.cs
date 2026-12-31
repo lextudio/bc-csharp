@@ -7,16 +7,15 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * From https://datatracker.ietf.org/doc/html/rfc8018
- *
- * <pre>
- * PBMAC1-params ::= SEQUENCE {
- *     keyDerivationFunc AlgorithmIdentifier {{PBMAC1-KDFs}},
- *     messageAuthScheme AlgorithmIdentifier {{PBMAC1-MACs}} }
- * </pre>
- */
-public partial class Pbmac1Params : Asn1Encodable, PkcsObjectIdentifiers {
+/// <summary>From https://datatracker.ietf.org/doc/html/rfc8018</summary>
+/// <remarks>
+/// <code>
+/// PBMAC1-params ::= SEQUENCE {
+///     keyDerivationFunc AlgorithmIdentifier {{PBMAC1-KDFs}},
+///     messageAuthScheme AlgorithmIdentifier {{PBMAC1-MACs}} }
+/// </code>
+/// </remarks>
+public partial class Pbmac1Params : Asn1Encodable, IPkcsObjectIdentifiers {
 	private AlgorithmIdentifier func;
 
 	private AlgorithmIdentifier scheme;
@@ -41,8 +40,8 @@ public partial class Pbmac1Params : Asn1Encodable, PkcsObjectIdentifiers {
 			throw new System.ArgumentException("Bad sequence size: " + obj.Count);
 		}
 		Asn1Sequence funcSeq = Asn1Sequence.GetInstance(obj.GetObjectAt(0).ToAsn1Object());
-		if (funcSeq.GetObjectAt(0).Equals(PkcsObjectIdentifiers.IdPbkdf2)) {
-			func = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdPbkdf2, Pbkdf2Params.GetInstance(funcSeq.GetObjectAt(1)));
+		if (funcSeq.GetObjectAt(0).Equals(IPkcsObjectIdentifiers.IdPbkdf2)) {
+			func = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdPbkdf2, Pbkdf2Params.GetInstance(funcSeq.GetObjectAt(1)));
 		}
 		else {
 			func = AlgorithmIdentifier.GetInstance(funcSeq);

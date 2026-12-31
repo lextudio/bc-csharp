@@ -8,12 +8,12 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * PollRepContent ::= SEQUENCE OF SEQUENCE {
- * certReqId    INTEGER,
- * checkAfter   INTEGER,  -- time in seconds
- * reason       PKIFreeText OPTIONAL }
- */
+/// <summary>
+/// PollRepContent ::= SEQUENCE OF SEQUENCE {
+/// certReqId    INTEGER,
+/// checkAfter   INTEGER,  -- time in seconds
+/// reason       PKIFreeText OPTIONAL }
+/// </summary>
 public partial class PollRepContent : Asn1Encodable {
 	private readonly DerInteger[] certReqId;
 
@@ -78,17 +78,16 @@ public partial class PollRepContent : Asn1Encodable {
 		return reason[index];
 	}
 
-	/*
-	 * <pre>
-	 * PollRepContent ::= SEQUENCE OF SEQUENCE {
-	 *         certReqId              INTEGER,
-	 *         checkAfter             INTEGER,  -- time in seconds
-	 *         reason                 PKIFreeText OPTIONAL
-	 *     }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// PollRepContent ::= SEQUENCE OF SEQUENCE {
+	///         certReqId              INTEGER,
+	///         checkAfter             INTEGER,  -- time in seconds
+	///         reason                 PKIFreeText OPTIONAL
+	///     }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector outer = new Asn1EncodableVector(certReqId.Length);
 		for (int i = 0; i != certReqId.Length; i++) {

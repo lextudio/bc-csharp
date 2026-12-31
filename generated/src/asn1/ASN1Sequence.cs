@@ -4,55 +4,55 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 
-/*
- * ASN.1 <code>SEQUENCE</code> and <code>SEQUENCE OF</code> constructs.
- * <p>
- * DER form is always definite form length fields, while
- * BER support uses indefinite form.
- * <hr>
- * <p><b>X.690</b></p>
- * <p><b>8: Basic encoding rules</b></p>
- * <p><b>8.9 Encoding of a sequence value </b></p>
- * 8.9.1 The encoding of a sequence value shall be constructed.
- * <p>
- * <b>8.9.2</b> The contents octets shall consist of the complete
- * encoding of one data value from each of the types listed in
- * the ASN.1 definition of the sequence type, in the order of
- * their appearance in the definition, unless the type was referenced
- * with the keyword <b>OPTIONAL</b> or the keyword <b>DEFAULT</b>.
- * </p><p>
- * <b>8.9.3</b> The encoding of a data value may, but need not,
- * be present for a type which was referenced with the keyword
- * <b>OPTIONAL</b> or the keyword <b>DEFAULT</b>.
- * If present, it shall appear in the encoding at the point
- * corresponding to the appearance of the type in the ASN.1 definition.
- * </p><p>
- * <b>8.10 Encoding of a sequence-of value </b>
- * </p><p>
- * <b>8.10.1</b> The encoding of a sequence-of value shall be constructed.
- * <p>
- * <b>8.10.2</b> The contents octets shall consist of zero,
- * one or more complete encodings of data values from the type listed in
- * the ASN.1 definition.
- * <p>
- * <b>8.10.3</b> The order of the encodings of the data values shall be
- * the same as the order of the data values in the sequence-of value to
- * be encoded.
- * </p>
- * <p><b>9: Canonical encoding rules</b></p>
- * <p><b>9.1 Length forms</b></p>
- * If the encoding is constructed, it shall employ the indefinite-length form.
- * If the encoding is primitive, it shall include the fewest length octets necessary.
- * [Contrast with 8.1.3.2 b).]
- *
- * <p><b>11: Restrictions on BER employed by both CER and DER</b></p>
- * <p><b>11.5 Set and sequence components with default value</b></p>
- * <p>
- * The encoding of a set value or sequence value shall not include
- * an encoding for any component value which is equal to
- * its default value.
- * </p>
- */
+/// <summary>ASN.1 <c>SEQUENCE</c> and <c>SEQUENCE OF</c> constructs.</summary>
+/// <remarks>
+/// <para>
+/// DER form is always definite form length fields, while
+/// BER support uses indefinite form.
+///
+/// </para><para>X.690</para>
+/// <para>8: Basic encoding rules</para>
+/// <para>8.9 Encoding of a sequence value </para>
+/// 8.9.1 The encoding of a sequence value shall be constructed.
+/// <para>
+/// 8.9.2 The contents octets shall consist of the complete
+/// encoding of one data value from each of the types listed in
+/// the ASN.1 definition of the sequence type, in the order of
+/// their appearance in the definition, unless the type was referenced
+/// with the keyword OPTIONAL or the keyword DEFAULT.
+/// </para><para>
+/// 8.9.3 The encoding of a data value may, but need not,
+/// be present for a type which was referenced with the keyword
+/// OPTIONAL or the keyword DEFAULT.
+/// If present, it shall appear in the encoding at the point
+/// corresponding to the appearance of the type in the ASN.1 definition.
+/// </para><para>
+/// 8.10 Encoding of a sequence-of value
+/// </para><para>
+/// 8.10.1 The encoding of a sequence-of value shall be constructed.
+/// </para><para>
+/// 8.10.2 The contents octets shall consist of zero,
+/// one or more complete encodings of data values from the type listed in
+/// the ASN.1 definition.
+/// </para><para>
+/// 8.10.3 The order of the encodings of the data values shall be
+/// the same as the order of the data values in the sequence-of value to
+/// be encoded.
+/// </para>
+/// <para>9: Canonical encoding rules</para>
+/// <para>9.1 Length forms</para>
+/// If the encoding is constructed, it shall employ the indefinite-length form.
+/// If the encoding is primitive, it shall include the fewest length octets necessary.
+/// [Contrast with 8.1.3.2 b).]
+///
+/// <para>11: Restrictions on BER employed by both CER and DER</para>
+/// <para>11.5 Set and sequence components with default value</para>
+/// <para>
+/// The encoding of a set value or sequence value shall not include
+/// an encoding for any component value which is equal to
+/// its default value.
+/// </para>
+/// </remarks>
 public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastle.Utilities.IIterable<Asn1Encodable> {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -63,15 +63,12 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1Sequence), IBerTags.SEQUENCE);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1Sequence), IBerTags.Sequence);
 
-	/*
-	 * Return an ASN1Sequence from the given object.
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1Sequence instance, or null.
-	 */
+	/// <summary>Return an ASN1Sequence from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <returns>an ASN1Sequence instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1Sequence GetInstance(object obj) {
 		if (obj == null || obj is Asn1Sequence) {
 			return (Asn1Sequence)obj;
@@ -93,23 +90,26 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		throw new System.ArgumentException("unknown object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return an ASN1 SEQUENCE from a tagged object. There is a special
-	 * case here, if an object appears to have been explicitly tagged on
-	 * reading but we were expecting it to be implicitly tagged in the
-	 * normal course of events it indicates that we lost the surrounding
-	 * sequence - so we need to add it back (this will happen if the tagged
-	 * object is a sequence that contains other sequences). If you are
-	 * dealing with implicitly tagged sequences you really <b>should</b>
-	 * be using this method.
-	 *
-	 * @param taggedObject the tagged object.
-	 * @param declaredExplicit true if the object is meant to be explicitly tagged,
-	 *          false otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot
-	 *          be converted.
-	 * @return an ASN1Sequence instance.
-	 */
+	/// <summary>
+	/// Return an ASN1 SEQUENCE from a tagged object. There is a special
+	/// case here, if an object appears to have been explicitly tagged on
+	/// reading but we were expecting it to be implicitly tagged in the
+	/// normal course of events it indicates that we lost the surrounding
+	/// sequence - so we need to add it back (this will happen if the tagged
+	/// object is a sequence that contains other sequences). If you are
+	/// dealing with implicitly tagged sequences you really should
+	/// be using this method.
+	/// </summary>
+	/// <param name="taggedObject">the tagged object.</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly tagged,
+	///          false otherwise.
+	/// </param>
+	/// <returns>an ASN1Sequence instance.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the tagged object cannot
+	///          be converted.
+	/// </remarks>
 	public static Asn1Sequence GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1Sequence)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -121,17 +121,13 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 	// NOTE: Only non-final to support LazyEncodedSequence
 	internal Asn1Encodable[] elements;
 
-	/*
-	 * Create an empty SEQUENCE
-	 */
+	/// <summary>Create an empty SEQUENCE</summary>
 	protected Asn1Sequence() {
 		this.elements = Asn1EncodableVector.EMPTY_ELEMENTS;
 	}
 
-	/*
-	 * Create a SEQUENCE containing one object.
-	 * @param element the object to be put in the SEQUENCE.
-	 */
+	/// <summary>Create a SEQUENCE containing one object.</summary>
+	/// <param name="element">the object to be put in the SEQUENCE.</param>
 	protected Asn1Sequence(Asn1Encodable element) {
 		if (null == element) {
 			throw new System.ArgumentNullException(null, "'element' cannot be null");
@@ -139,11 +135,9 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		this.elements = new Asn1Encodable[] { element };
 	}
 
-	/*
-	 * Create a SEQUENCE containing two objects.
-	 * @param element1 the first object to be put in the SEQUENCE.
-	 * @param element2 the second object to be put in the SEQUENCE.
-	 */
+	/// <summary>Create a SEQUENCE containing two objects.</summary>
+	/// <param name="element1">the first object to be put in the SEQUENCE.</param>
+	/// <param name="element2">the second object to be put in the SEQUENCE.</param>
 	protected Asn1Sequence(Asn1Encodable element1, Asn1Encodable element2) {
 		if (null == element1) {
 			throw new System.ArgumentNullException(null, "'element1' cannot be null");
@@ -154,10 +148,8 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		this.elements = new Asn1Encodable[] { element1, element2 };
 	}
 
-	/*
-	 * Create a SEQUENCE containing a vector of objects.
-	 * @param elementVector the vector of objects to be put in the SEQUENCE.
-	 */
+	/// <summary>Create a SEQUENCE containing a vector of objects.</summary>
+	/// <param name="elementVector">the vector of objects to be put in the SEQUENCE.</param>
 	protected Asn1Sequence(Asn1EncodableVector elementVector) {
 		if (null == elementVector) {
 			throw new System.ArgumentNullException(null, "'elementVector' cannot be null");
@@ -165,10 +157,8 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		this.elements = elementVector.TakeElements();
 	}
 
-	/*
-	 * Create a SEQUENCE containing an array of objects.
-	 * @param elements the array of objects to be put in the SEQUENCE.
-	 */
+	/// <summary>Create a SEQUENCE containing an array of objects.</summary>
+	/// <param name="elements">the array of objects to be put in the SEQUENCE.</param>
 	protected Asn1Sequence(Asn1Encodable[] elements) {
 		if (Arrays.IsNullOrContainsNull(elements)) {
 			throw new System.ArgumentNullException(null, "'elements' cannot be null, or contain null");
@@ -209,11 +199,13 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		internal readonly Asn1Sequence outer_;
 	}
 
-	public virtual Enumeration<object> GetObjects() {
-		return new Enumeration_2(this);
+	public virtual Enumeration<object> Objects {
+		get {
+			return new Enumeration_2(this);
+		}
 	}
 
-	internal sealed class Asn1SequenceParser_3 : Asn1SequenceParser {
+	internal sealed class Asn1SequenceParser_3 : IAsn1SequenceParser {
 		internal Asn1SequenceParser_3(Asn1Sequence outer_, int val_count) {
 			this.outer_ = outer_;
 			this.val_count = val_count;
@@ -248,7 +240,7 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		internal readonly Asn1Sequence outer_;
 	}
 
-	public virtual Asn1SequenceParser Parser {
+	public virtual IAsn1SequenceParser Parser {
 		get {
 			// NOTE: Call size() here to 'force' a LazyEncodedSequence
 			int count = Count;
@@ -256,21 +248,15 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		}
 	}
 
-	/*
-	 * Return the object at the sequence position indicated by index.
-	 *
-	 * @param index the sequence number (starting at zero) of the object
-	 * @return the object at the sequence position indicated by index.
-	 */
+	/// <summary>Return the object at the sequence position indicated by index.</summary>
+	/// <param name="index">the sequence number (starting at zero) of the object</param>
+	/// <returns>the object at the sequence position indicated by index.</returns>
 	public virtual Asn1Encodable GetObjectAt(int index) {
 		return elements[index];
 	}
 
-	/*
-	 * Return the number of objects in this sequence.
-	 *
-	 * @return the number of objects in this sequence.
-	 */
+	/// <summary>Return the number of objects in this sequence.</summary>
+	/// <returns>the number of objects in this sequence.</returns>
 	public virtual int Count {
 		get {
 			return elements.Length;
@@ -308,20 +294,20 @@ public abstract partial class Asn1Sequence : Asn1Object, global::Org.BouncyCastl
 		return true;
 	}
 
-	/*
-	 * Change current SEQUENCE object to be encoded as {@link DERSequence}.
-	 * This is part of Distinguished Encoding Rules form serialization.
-	 */
+	/// <summary>
+	/// Change current SEQUENCE object to be encoded as <see cref="DerSequence"/>.
+	/// This is part of Distinguished Encoding Rules form serialization.
+	/// </summary>
 	internal override Asn1Object ToDERObject() => MakeDer();
 
 	internal Asn1Object MakeDer() {
 		return new DerSequence(elements, false);
 	}
 
-	/*
-	 * Change current SEQUENCE object to be encoded as {@link DLSequence}.
-	 * This is part of Direct Length form serialization.
-	 */
+	/// <summary>
+	/// Change current SEQUENCE object to be encoded as <see cref="DLSequence"/>.
+	/// This is part of Direct Length form serialization.
+	/// </summary>
 	internal override Asn1Object ToDLObject() => MakeDL();
 
 	internal Asn1Object MakeDL() {

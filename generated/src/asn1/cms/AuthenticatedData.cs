@@ -16,29 +16,31 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-9.1">RFC 5652</a> section 9.1:
- * The AuthenticatedData carries AuthAttributes and other data
- * which define what really is being signed.
- * <pre>
- * AuthenticatedData ::= SEQUENCE {
- *       version CMSVersion,
- *       originatorInfo [0] IMPLICIT OriginatorInfo OPTIONAL,
- *       recipientInfos RecipientInfos,
- *       macAlgorithm MessageAuthenticationCodeAlgorithm,
- *       digestAlgorithm [1] DigestAlgorithmIdentifier OPTIONAL,
- *       encapContentInfo EncapsulatedContentInfo,
- *       authAttrs [2] IMPLICIT AuthAttributes OPTIONAL,
- *       mac MessageAuthenticationCode,
- *       unauthAttrs [3] IMPLICIT UnauthAttributes OPTIONAL }
- *
- * AuthAttributes ::= SET SIZE (1..MAX) OF Attribute
- *
- * UnauthAttributes ::= SET SIZE (1..MAX) OF Attribute
- *
- * MessageAuthenticationCode ::= OCTET STRING
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-9.1">RFC 5652</see> section 9.1:
+/// The AuthenticatedData carries AuthAttributes and other data
+/// which define what really is being signed.
+/// </summary>
+/// <remarks>
+/// <code>
+/// AuthenticatedData ::= SEQUENCE {
+///       version CMSVersion,
+///       originatorInfo [0] IMPLICIT OriginatorInfo OPTIONAL,
+///       recipientInfos RecipientInfos,
+///       macAlgorithm MessageAuthenticationCodeAlgorithm,
+///       digestAlgorithm [1] DigestAlgorithmIdentifier OPTIONAL,
+///       encapContentInfo EncapsulatedContentInfo,
+///       authAttrs [2] IMPLICIT AuthAttributes OPTIONAL,
+///       mac MessageAuthenticationCode,
+///       unauthAttrs [3] IMPLICIT UnauthAttributes OPTIONAL }
+///
+/// AuthAttributes ::= SET SIZE (1..MAX) OF Attribute
+///
+/// UnauthAttributes ::= SET SIZE (1..MAX) OF Attribute
+///
+/// MessageAuthenticationCode ::= OCTET STRING
+/// </code>
+/// </remarks>
 public partial class AuthenticatedData : Asn1Encodable {
 	private DerInteger version;
 
@@ -83,14 +85,14 @@ public partial class AuthenticatedData : Asn1Encodable {
 		version = DerInteger.GetInstance(seq.GetObjectAt(index++));
 		object tmp = seq.GetObjectAt(index++);
 		if (tmp is Asn1TaggedObject) {
-			originatorInfo = global::Org.BouncyCastle.Asn1.Cms.OriginatorInfo.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.CONTEXT_SPECIFIC, 0), false);
+			originatorInfo = global::Org.BouncyCastle.Asn1.Cms.OriginatorInfo.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.ContextSpecific, 0), false);
 			tmp = seq.GetObjectAt(index++);
 		}
 		recipientInfos = Asn1Set.GetInstance(tmp);
 		macAlgorithm = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(index++));
 		tmp = seq.GetObjectAt(index++);
 		if (tmp is Asn1TaggedObject) {
-			digestAlgorithm = AlgorithmIdentifier.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.CONTEXT_SPECIFIC, 1), false);
+			digestAlgorithm = AlgorithmIdentifier.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.ContextSpecific, 1), false);
 			if (seq.Count <= index) {
 				throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 			}
@@ -102,7 +104,7 @@ public partial class AuthenticatedData : Asn1Encodable {
 		}
 		tmp = seq.GetObjectAt(index++);
 		if (tmp is Asn1TaggedObject) {
-			authAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.CONTEXT_SPECIFIC, 2), false);
+			authAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.ContextSpecific, 2), false);
 			if (seq.Count <= index) {
 				throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 			}
@@ -110,7 +112,7 @@ public partial class AuthenticatedData : Asn1Encodable {
 		}
 		mac = Asn1OctetString.GetInstance(tmp);
 		if (seq.Count > index) {
-			unauthAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.CONTEXT_SPECIFIC, 3), false);
+			unauthAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.ContextSpecific, 3), false);
 		}
 		if (index != seq.Count) {
 			throw new System.ArgumentException("unexpected element at position " + index);
@@ -120,34 +122,33 @@ public partial class AuthenticatedData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return an AuthenticatedData object from a tagged object.
-	 *
-	 * @param obj      the tagged object holding the object we want.
-	 * @param explicit true if the object is meant to be explicitly
-	 *                 tagged false otherwise.
-	 * @return a reference that can be assigned to AuthenticatedData (may be null)
-	 * @throws IllegalArgumentException if the object held by the
-	 *                                  tagged object cannot be converted.
-	 */
+	/// <summary>Return an AuthenticatedData object from a tagged object.</summary>
+	/// <param name="obj">the tagged object holding the object we want.</param>
+	/// <param name="explicit">
+	/// true if the object is meant to be explicitly
+	///                 tagged false otherwise.
+	/// </param>
+	/// <returns>a reference that can be assigned to AuthenticatedData (may be null)</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the object held by the
+	///                                  tagged object cannot be converted.
+	/// </remarks>
 	public static AuthenticatedData GetInstance(Asn1TaggedObject obj, bool @explicit) {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Return an AuthenticatedData object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link AuthenticatedData} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with AuthenticatedData structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @return a reference that can be assigned to AuthenticatedData (may be null)
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an AuthenticatedData object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <returns>a reference that can be assigned to AuthenticatedData (may be null)</returns>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="AuthenticatedData"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with AuthenticatedData structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static AuthenticatedData GetInstance(object obj) {
 		if (obj is AuthenticatedData) {
 			return (AuthenticatedData)obj;
@@ -212,9 +213,7 @@ public partial class AuthenticatedData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(9);
 		v.Add(version);
@@ -234,7 +233,7 @@ public partial class AuthenticatedData : Asn1Encodable {
 		if (unauthAttrs != null) {
 			v.Add(new DerTaggedObject(false, 3, unauthAttrs));
 		}
-		if (!encapsulatedContentInfo.IsDefiniteLength() || recipientInfos is BerSet || unauthAttrs is BerSet) {
+		if (!encapsulatedContentInfo.IsDefiniteLength || recipientInfos is BerSet || unauthAttrs is BerSet) {
 			return new BerSequence(v);
 		}
 		else {

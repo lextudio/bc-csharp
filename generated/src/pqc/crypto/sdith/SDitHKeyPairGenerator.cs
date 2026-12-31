@@ -20,14 +20,14 @@ public partial class SDitHKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
 		SDitHEngine engine = new SDitHEngine(parameters, random);
-		byte[][] kp = parameters.GetVariant() == SDitHParameters.VARIANT_THRESHOLD ? engine.GenerateKeyPairThreshold() : engine.GenerateKeyPair();
+		byte[][] kp = parameters.Variant == SDitHParameters.VariantThreshold ? engine.GenerateKeyPairThreshold() : engine.GenerateKeyPair();
 		byte[] pkBytes = kp[0];
 		byte[] skBytes = kp[1];
 		byte[] mSeed = kp[2];
-		int seedSize = parameters.GetSeedSize();
-		int ySize = parameters.GetYSize();
-		int k = parameters.GetK();
-		int qp = parameters.GetD() * parameters.GetWd();
+		int seedSize = parameters.SeedSize;
+		int ySize = parameters.YSize;
+		int k = parameters.K;
+		int qp = parameters.D * parameters.Wd;
 		byte[] hASeed = Arrays.CopyOfRange(skBytes, 0, seedSize);
 		byte[] y = Arrays.CopyOfRange(skBytes, seedSize, seedSize + ySize);
 		byte[] sA = Arrays.CopyOfRange(skBytes, seedSize + ySize, seedSize + ySize + k);

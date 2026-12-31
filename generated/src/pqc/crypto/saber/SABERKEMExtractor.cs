@@ -14,21 +14,21 @@ public partial class SaberKemExtractor : IEncapsulatedSecretExtractor {
 	}
 
 	private void InitCipher(SaberParameters param) {
-		engine = param.GetEngine();
+		engine = param.Engine;
 	}
 
 	public virtual byte[] ExtractSecret(byte[] encapsulation) {
 		if (encapsulation.Length != EncapsulationLength) {
 			throw new System.ArgumentException("encapsulation wrong length");
 		}
-		byte[] session_key = new byte[engine.GetSessionKeySize()];
+		byte[] session_key = new byte[engine.SessionKeySize];
 		engine.crypto_kem_dec(session_key, encapsulation, ((SaberPrivateKeyParameters)key).GetPrivateKey());
 		return session_key;
 	}
 
 	public virtual int EncapsulationLength {
 		get {
-			return engine.GetCipherTextSize();
+			return engine.CipherTextSize;
 		}
 	}
 }

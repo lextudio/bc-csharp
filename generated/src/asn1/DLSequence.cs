@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The DLSequence encodes a SEQUENCE using definite length form.
- */
+/// <summary>The DLSequence encodes a SEQUENCE using definite length form.</summary>
 public partial class DLSequence : DerSequence {
 	internal override Asn1Object ToDERObject() => MakeDer();
 
@@ -23,38 +21,28 @@ public partial class DLSequence : DerSequence {
 
 	private int contentsLength = -1;
 
-	/*
-	 * Create an empty sequence.
-	 */
+	/// <summary>Create an empty sequence.</summary>
 	public DLSequence() {
 	}
 
-	/*
-	 * Create a sequence containing one object.
-	 * @param element the object to go in the sequence.
-	 */
+	/// <summary>Create a sequence containing one object.</summary>
+	/// <param name="element">the object to go in the sequence.</param>
 	public DLSequence(Asn1Encodable element) : base(element) {
 	}
 
-	/*
-	 * Create a sequence containing two objects.
-	 * @param element1 the first object to go in the sequence.
-	 * @param element2 the second object to go in the sequence.
-	 */
+	/// <summary>Create a sequence containing two objects.</summary>
+	/// <param name="element1">the first object to go in the sequence.</param>
+	/// <param name="element2">the second object to go in the sequence.</param>
 	public DLSequence(Asn1Encodable element1, Asn1Encodable element2) : base(element1, element2) {
 	}
 
-	/*
-	 * create a sequence containing a vector of objects.
-	 * @param elementVector the vector of objects to make up the sequence.
-	 */
+	/// <summary>create a sequence containing a vector of objects.</summary>
+	/// <param name="elementVector">the vector of objects to make up the sequence.</param>
 	public DLSequence(Asn1EncodableVector elementVector) : base(elementVector) {
 	}
 
-	/*
-	 * create a sequence containing an array of objects.
-	 * @param elements the array of objects to make up the sequence.
-	 */
+	/// <summary>create a sequence containing an array of objects.</summary>
+	/// <param name="elements">the array of objects to make up the sequence.</param>
 	public DLSequence(params Asn1Encodable[] elements) : base(elements) {
 	}
 
@@ -78,16 +66,15 @@ public partial class DLSequence : DerSequence {
 		return Asn1OutputStream.GetLengthOfEncodingDL(withTag, GetContentsLength());
 	}
 
-	/*
-	 * A note on the implementation:
-	 * <p>
-	 * As DL requires the constructed, definite-length model to
-	 * be used for structured types, this varies slightly from the
-	 * ASN.1 descriptions given. Rather than just outputting SEQUENCE,
-	 * we also have to specify CONSTRUCTED, and the objects length.
-	 */
+	/// <summary>A note on the implementation:</summary>
+	/// <remarks>
+	/// As DL requires the constructed, definite-length model to
+	/// be used for structured types, this varies slightly from the
+	/// ASN.1 descriptions given. Rather than just outputting SEQUENCE,
+	/// we also have to specify CONSTRUCTED, and the objects length.
+	/// </remarks>
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteIdentifier(withTag, IBerTags.CONSTRUCTED | IBerTags.SEQUENCE);
+		@out.WriteIdentifier(withTag, IBerTags.Constructed | IBerTags.Sequence);
 		Asn1OutputStream dlOut = @out.GetDLSubStream();
 		int count = elements.Length;
 		if (contentsLength >= 0 || count > 16) {

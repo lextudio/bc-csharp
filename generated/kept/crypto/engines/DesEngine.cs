@@ -10,9 +10,10 @@ namespace Org.BouncyCastle.Crypto.Engines
     {
 
         /// <summary>Return the working key.</summary>
-        public virtual int[] GetWorkingKey()
-        {
-            return workingKey;
+        public virtual int[] WorkingKey {
+        	get {
+	            return workingKey;
+	        }
         }
     }
 }

@@ -2,14 +2,12 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Callback interface for generators that produce a stream to be informed when the stream has been
- * closed by the client.
- */
+/// <summary>
+/// Callback interface for generators that produce a stream to be informed when the stream has been
+/// closed by the client.
+/// </summary>
 public partial interface IStreamGenerator {
-	/*
-	 * Signal that the stream has been closed.
-	 */
+	/// <summary>Signal that the stream has been closed.</summary>
 	void Close();
 }
 

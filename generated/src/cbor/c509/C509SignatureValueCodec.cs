@@ -16,34 +16,35 @@ using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using IssuerAndSerialNumber = Org.BouncyCastle.Asn1.Cms.IssuerAndSerialNumber;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * The C509 encoding of signature values (Sections 3.1.12, 3.2.2 and 4.2 of
- * draft-ietf-cose-cbor-encoded-cert-21). ECDSA style signatures (the ECDSA and SM2
- * registry entries) are converted from the DER SEQUENCE of two INTEGERs to the fixed
- * width r || s byte string of Section 2.1 of RFC 9053. The RFC 6955 proof-of-possession
- * algorithms (registry values 14 to 16) carry a DhSigStatic rather than a signature:
- * <pre>
- * DhSigStatic = MessageDigest / DhSigStaticType
- * MessageDigest = bytes
- * DhSigStaticType = [
- *   issuer: Name,
- *   certificateSerialNumber: CertificateSerialNumber,
- *   hashValue: MessageDigest,
- * ]
- * </pre>
- * the bare byte string standing for a DER DhSigStatic without the optional
- * issuerAndSerial and the array for one with it. All other signature values carry the
- * BIT STRING value field as a byte string.
- */
+/// <summary>
+/// The C509 encoding of signature values (Sections 3.1.12, 3.2.2 and 4.2 of
+/// draft-ietf-cose-cbor-encoded-cert-21). ECDSA style signatures (the ECDSA and SM2
+/// registry entries) are converted from the DER SEQUENCE of two INTEGERs to the fixed
+/// width r || s byte string of Section 2.1 of RFC 9053. The RFC 6955 proof-of-possession
+/// algorithms (registry values 14 to 16) carry a DhSigStatic rather than a signature:
+/// </summary>
+/// <remarks>
+/// <code>
+/// DhSigStatic = MessageDigest / DhSigStaticType
+/// MessageDigest = bytes
+/// DhSigStaticType = [
+///   issuer: Name,
+///   certificateSerialNumber: CertificateSerialNumber,
+///   hashValue: MessageDigest,
+/// ]
+/// </code>
+/// the bare byte string standing for a DER DhSigStatic without the optional
+/// issuerAndSerial and the array for one with it. All other signature values carry the
+/// BIT STRING value field as a byte string.
+/// </remarks>
 internal partial class C509SignatureValueCodec {
-	/*
-	 * Encode a signature value item.
-	 *
-	 * @param signatureBytes the BIT STRING value field of the X.509 signature.
-	 * @param ecdsaWidth the field width in octets for an ECDSA style signature, or 0
-	 *        to derive it from the component lengths (rounded up to the nearest of
-	 *        the widths of the common curves).
-	 */
+	/// <summary>Encode a signature value item.</summary>
+	/// <param name="signatureBytes">the BIT STRING value field of the X.509 signature.</param>
+	/// <param name="ecdsaWidth">
+	/// the field width in octets for an ECDSA style signature, or 0
+	///        to derive it from the component lengths (rounded up to the nearest of
+	///        the widths of the common curves).
+	/// </param>
 	internal static byte[] EncodeSignatureValue(bool nativeForm, C509AlgorithmIdentifier signatureAlgorithm, byte[] signatureBytes, int ecdsaWidth) {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		CborEncoder @out = new CborEncoder(bOut);
@@ -90,7 +91,7 @@ internal partial class C509SignatureValueCodec {
 			catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
 				throw Exceptions.IoException("malformed DhSigStatic signature value", e);
 			}
-			IssuerAndSerialNumber issuerAndSerial = dhSig.GetIssuerAndSerial();
+			IssuerAndSerialNumber issuerAndSerial = dhSig.IssuerAndSerial;
 			if (issuerAndSerial == null) {
 				@out.WriteByteString(dhSig.GetHashValue());
 				return bOut.ToByteArray();
@@ -114,13 +115,13 @@ internal partial class C509SignatureValueCodec {
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Round a component length up to the width of the nearest common curve (P-256 and
-	 * friends at 32, P-384 at 48, brainpoolP512r1 at 64, P-521 at 66). The choice
-	 * only affects which of several equivalent C509 representations is produced -
-	 * reconstruction of the DER signature strips the padding again - so an unusual
-	 * curve size simply keeps its exact component length.
-	 */
+	/// <summary>
+	/// Round a component length up to the width of the nearest common curve (P-256 and
+	/// friends at 32, P-384 at 48, brainpoolP512r1 at 64, P-521 at 66). The choice
+	/// only affects which of several equivalent C509 representations is produced -
+	/// reconstruction of the DER signature strips the padding again - so an unusual
+	/// curve size simply keeps its exact component length.
+	/// </summary>
 	private static int DeriveWidth(int componentLength) {
 		if (componentLength <= 32) {
 			return 32;
@@ -134,13 +135,13 @@ internal partial class C509SignatureValueCodec {
 		return JavaMath.Max(componentLength, 66);
 	}
 
-	/*
-	 * Decode a signature value item back to the BIT STRING value field of the X.509
-	 * signature.
-	 */
+	/// <summary>
+	/// Decode a signature value item back to the BIT STRING value field of the X.509
+	/// signature.
+	/// </summary>
 	internal static byte[] DecodeSignatureValue(bool nativeForm, C509AlgorithmIdentifier signatureAlgorithm, CborDecoder @in) {
 		if (IsDhSigStaticFormat(signatureAlgorithm)) {
-			if (@in.PeekMajorType() == CborType.BYTE_STRING) {
+			if (@in.PeekMajorType() == CborType.ByteString) {
 				return C509ExtensionValueCodec.DerEncode(new DhSigStatic(@in.ReadByteString()));
 			}
 			if (@in.ReadArrayHeader() != 3) {
@@ -169,12 +170,12 @@ internal partial class C509SignatureValueCodec {
 	}
 
 	private static bool IsEcdsaFormat(C509AlgorithmIdentifier signatureAlgorithm) {
-		int? registryValue = signatureAlgorithm.GetRegistryValue();
+		int? registryValue = signatureAlgorithm.RegistryValue;
 		return registryValue != null && C509SignatureAlgorithm.IsEcdsaFormat(registryValue.IntValue());
 	}
 
 	private static bool IsDhSigStaticFormat(C509AlgorithmIdentifier signatureAlgorithm) {
-		int? registryValue = signatureAlgorithm.GetRegistryValue();
+		int? registryValue = signatureAlgorithm.RegistryValue;
 		return registryValue != null && C509SignatureAlgorithm.IsDhSigStaticFormat(registryValue.IntValue());
 	}
 

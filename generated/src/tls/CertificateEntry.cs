@@ -1,14 +1,14 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
+using ITlsCertificate = Org.BouncyCastle.Tls.Crypto.ITlsCertificate;
 
 public partial class CertificateEntry {
-	protected readonly TlsCertificate certificate;
+	protected readonly ITlsCertificate certificate;
 
 	protected readonly Hashtable<object, object> extensions;
 
-	public CertificateEntry(TlsCertificate certificate, System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
+	public CertificateEntry(ITlsCertificate certificate, System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
 		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		if (null == certificate) {
 			throw new System.ArgumentNullException(null, "'certificate' cannot be null");
@@ -17,7 +17,7 @@ public partial class CertificateEntry {
 		this.extensions = extensions_;
 	}
 
-	public virtual TlsCertificate Certificate {
+	public virtual ITlsCertificate Certificate {
 		get {
 			return certificate;
 		}

@@ -117,7 +117,7 @@ namespace Org.BouncyCastle.Crypto.Parameters
 
         /// <summary>Derive the matching composite public key.</summary>
         public CompositeMLDsaPublicKeyParameters GetPublicKey() =>
-            new CompositeMLDsaPublicKeyParameters(Parameters, m_mlDsaPrivateKey.GetPublicKey(),
+            new CompositeMLDsaPublicKeyParameters(Parameters, m_mlDsaPrivateKey.PublicKey,
                 GetTraditionalPublicKey());
 
         private AsymmetricKeyParameter GetTraditionalPublicKey()
@@ -172,7 +172,7 @@ namespace Org.BouncyCastle.Crypto.Parameters
 
                 // RFC 5915 fixes the private key octets at the byte length of the curve order.
                 int privateKeyLength = (domainParameters.N.BitLength + 7) / 8;
-                if (ecPrivateKey.PrivateKey.GetOctetsLength() != privateKeyLength)
+                if (ecPrivateKey.PrivateKey.OctetsLength != privateKeyLength)
                     throw new ArgumentException("malformed composite private key: ECPrivateKey private key is not "
                         + privateKeyLength + " bytes", nameof(encoding));
 

@@ -28,7 +28,7 @@ namespace Org.BouncyCastle.Asn1.X509.Qualified
 
             DerPrintableString alphabetic = DerPrintableString.GetOptional(element);
             if (alphabetic != null)
-                return new Iso4217CurrencyCode(alphabetic.GetString());
+                return new Iso4217CurrencyCode(alphabetic.String);
 
             DerInteger numeric = DerInteger.GetOptional(element);
             if (numeric != null)

@@ -3,17 +3,17 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Sharpen;
 
 public partial interface IPgpContentSigner {
-	OutputStream GetOutputStream();
+	OutputStream OutputStream { get; }
 
-	byte[] GetSignature();
+	byte[] Signature { get; }
 
-	byte[] GetDigest();
+	byte[] Digest { get; }
 
 	int GetType();
 
-	int GetHashAlgorithm();
+	int HashAlgorithm { get; }
 
-	int GetKeyAlgorithm();
+	int KeyAlgorithm { get; }
 
-	long GetKeyID();
+	long KeyID { get; }
 }

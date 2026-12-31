@@ -3,15 +3,15 @@ namespace Org.BouncyCastle.Gpg.Keybox;
 using Org.BouncyCastle.Sharpen;
 
 public partial class BlobType : Org.BouncyCastle.Sharpen.Enum {
-	public static readonly BlobType EMPTY_BLOB = (BlobType)new BlobType(0).Init("EMPTY_BLOB", 0);
+	public static readonly BlobType EmptyBlob = (BlobType)new BlobType(0).Init("EMPTY_BLOB", 0);
 
-	public static readonly BlobType FIRST_BLOB = (BlobType)new BlobType(1).Init("FIRST_BLOB", 1);
+	public static readonly BlobType FirstBlob = (BlobType)new BlobType(1).Init("FIRST_BLOB", 1);
 
-	public static readonly BlobType OPEN_PGP_BLOB = (BlobType)new BlobType(2).Init("OPEN_PGP_BLOB", 2);
+	public static readonly BlobType OpenPgpBlob = (BlobType)new BlobType(2).Init("OPEN_PGP_BLOB", 2);
 
-	public static readonly BlobType X509_BLOB = (BlobType)new BlobType(3).Init("X509_BLOB", 3);
+	public static readonly BlobType X509Blob = (BlobType)new BlobType(3).Init("X509_BLOB", 3);
 
-	private static readonly BlobType[] values_ = { EMPTY_BLOB, FIRST_BLOB, OPEN_PGP_BLOB, X509_BLOB };
+	private static readonly BlobType[] values_ = { EmptyBlob, BlobType.FirstBlob, OpenPgpBlob, X509Blob };
 
 	public static BlobType[] Values() {
 		return (BlobType[])values_.Clone();
@@ -36,7 +36,9 @@ public partial class BlobType : Org.BouncyCastle.Sharpen.Enum {
 		throw new System.ArgumentException("Unknown blob type " + Integer.ToHexString(byteVal));
 	}
 
-	public virtual int GetByteValue() {
-		return byteValue;
+	public virtual int ByteValue {
+		get {
+			return byteValue;
+		}
 	}
 }

@@ -5,24 +5,24 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * ISAP AEAD v2, https://isap.iaik.tugraz.at/
- * https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/isap-spec-final.pdf
- * <p>
- * ISAP AEAD v2 with reference to C Reference Impl from: https://github.com/isap-lwc/isap-code-package
- * </p>
- */
+/// <summary>
+/// ISAP AEAD v2, https://isap.iaik.tugraz.at/
+/// https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/isap-spec-final.pdf
+/// </summary>
+/// <remarks>
+/// ISAP AEAD v2 with reference to C Reference Impl from: https://github.com/isap-lwc/isap-code-package
+/// </remarks>
 public partial class IsapEngine : AeadBaseEngine {
 	public partial class IsapType : Org.BouncyCastle.Sharpen.Enum {
-		public static readonly IsapType ISAP_A_128A = (IsapType)new IsapType().Init("ISAP_A_128A", 0);
+		public static readonly IsapType IsapA128a = (IsapType)new IsapType().Init("ISAP_A_128A", 0);
 
-		public static readonly IsapType ISAP_K_128A = (IsapType)new IsapType().Init("ISAP_K_128A", 1);
+		public static readonly IsapType IsapK128a = (IsapType)new IsapType().Init("ISAP_K_128A", 1);
 
-		public static readonly IsapType ISAP_A_128 = (IsapType)new IsapType().Init("ISAP_A_128", 2);
+		public static readonly IsapType IsapA128 = (IsapType)new IsapType().Init("ISAP_A_128", 2);
 
-		public static readonly IsapType ISAP_K_128 = (IsapType)new IsapType().Init("ISAP_K_128", 3);
+		public static readonly IsapType IsapK128 = (IsapType)new IsapType().Init("ISAP_K_128", 3);
 
-		private static readonly IsapType[] values_ = { ISAP_A_128A, ISAP_K_128A, ISAP_A_128, ISAP_K_128 };
+		private static readonly IsapType[] values_ = { IsapA128a, IsapK128a, IsapA128, IsapK128 };
 
 		public static IsapType[] Values() {
 			return (IsapType[])values_.Clone();

@@ -60,35 +60,31 @@ internal partial class HaetaeEngine {
 
 	internal HaetaeEngine(HaetaeParameters @params) {
 		this.@params = @params;
-		this.H_CUT = ((@params.GetM_h() - 1) >> 1);
+		this.H_CUT = ((@params.M_h - 1) >> 1);
 	}
 
-	/*
-	 * Expands matrix A of size K x M using seed rho.
-	 * matA[i][j] is a polynomial (int array of length N).
-	 *
-	 * @param matA output array: [K][M][N]
-	 * @param rho  seed of length SEED_BYTES
-	 */
+	/// <summary>
+	/// Expands matrix A of size K x M using seed rho.
+	/// matA[i][j] is a polynomial (int array of length N).
+	/// </summary>
+	/// <param name="matA">output array: [K][M][N]</param>
+	/// <param name="rho">seed of length SEED_BYTES</param>
 	public virtual void Polymatkm_expand_matA(int[][][] matA, byte[] rho) {
-		for (int i = 0; i < @params.GetK(); i++) {
-			for (int j = 0; j < @params.GetM(); j++) {
+		for (int i = 0; i < @params.K; i++) {
+			for (int j = 0; j < @params.M; j++) {
 				Poly_uniform(matA[i][j], rho, (short)((i << 8) + j));
 			}
 		}
 	}
 
-	/*
-	 * Fills polynomial a with coefficients uniformly in [0, Q-1].
-	 *
-	 * @param a     output polynomial (length N)
-	 * @param seed  seed of length SEED_BYTES
-	 * @param nonce 16-bit domain separator
-	 */
+	/// <summary>Fills polynomial a with coefficients uniformly in [0, Q-1].</summary>
+	/// <param name="a">output polynomial (length N)</param>
+	/// <param name="seed">seed of length SEED_BYTES</param>
+	/// <param name="nonce">16-bit domain separator</param>
 	public virtual void Poly_uniform(int[] a, byte[] seed, short nonce) {
 		// Initialize SHAKE-128 with seed and nonce
 		ShakeDigest shake = new ShakeDigest(128);
-		shake.BlockUpdate(seed, 0, HaetaeParameters.SEED_BYTES);
+		shake.BlockUpdate(seed, 0, HaetaeParameters.SeedBytes);
 		// nonce as 2 bytes little-endian
 		shake.Update((byte)(nonce & 0xFF));
 		shake.Update((byte)((nonce >> 8) & 0xFF));
@@ -118,10 +114,10 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Rejection sampling helper (used internally).
-	 * Returns number of accepted coefficients.
-	 */
+	/// <summary>
+	/// Rejection sampling helper (used internally).
+	/// Returns number of accepted coefficients.
+	/// </summary>
 	private int Rej_uniform(int[] a, int start, int len, byte[] buf, int buflen) {
 		int ctr = 0;
 		int pos = 0;
@@ -135,34 +131,28 @@ internal partial class HaetaeEngine {
 		return ctr;
 	}
 
-	/*
-	 * Expands secret vectors u (size M) and v (size K) using SHAKE-256.
-	 *
-	 * @param u     output vector u: [M][N]
-	 * @param v     output vector v: [K][N]
-	 * @param seed  seed of length CRH_BYTES (64 bytes)
-	 * @param nonce starting nonce (incremented for each polynomial)
-	 */
+	/// <summary>Expands secret vectors u (size M) and v (size K) using SHAKE-256.</summary>
+	/// <param name="u">output vector u: [M][N]</param>
+	/// <param name="v">output vector v: [K][N]</param>
+	/// <param name="seed">seed of length CRH_BYTES (64 bytes)</param>
+	/// <param name="nonce">starting nonce (incremented for each polynomial)</param>
 	public virtual void Polyvecmk_expand_S(int[][] u, int[][] v, byte[] seed, short nonce) {
 		int n = nonce & 0xFFFF;
-		for (int i = 0; i < @params.GetM(); i++) {
+		for (int i = 0; i < @params.M; i++) {
 			Poly_uniform_eta(u[i], seed, (short)(n++));
 		}
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			Poly_uniform_eta(v[i], seed, (short)(n++));
 		}
 	}
 
-	/*
-	 * Fills polynomial a with coefficients in {-1, 0, 1} using rejection sampling.
-	 *
-	 * @param a     output polynomial (length N)
-	 * @param seed  seed of length CRH_BYTES
-	 * @param nonce 16-bit domain separator
-	 */
+	/// <summary>Fills polynomial a with coefficients in {-1, 0, 1} using rejection sampling.</summary>
+	/// <param name="a">output polynomial (length N)</param>
+	/// <param name="seed">seed of length CRH_BYTES</param>
+	/// <param name="nonce">16-bit domain separator</param>
 	public virtual void Poly_uniform_eta(int[] a, byte[] seed, short nonce) {
 		ShakeDigest shake = new ShakeDigest(256);
-		shake.BlockUpdate(seed, 0, HaetaeParameters.CRH_BYTES);
+		shake.BlockUpdate(seed, 0, HaetaeParameters.CrhBytes);
 		shake.Update((byte)(nonce & 0xFF));
 		shake.Update((byte)((nonce >> 8) & 0xFF));
 		// Buffer large enough for one block plus leftover bytes
@@ -217,10 +207,10 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Reduce an unsigned byte modulo 3 (value may be up to 255).
-	 * Returns a value in {0, 1, 2}.
-	 */
+	/// <summary>
+	/// Reduce an unsigned byte modulo 3 (value may be up to 255).
+	/// Returns a value in {0, 1, 2}.
+	/// </summary>
 	private static int Mod3(int t) {
 		int r = (t >>> 4) + (t & 0xF);
 		r = (r >>> 2) + (r & 3);
@@ -229,9 +219,7 @@ internal partial class HaetaeEngine {
 		return r - 3 * (r >>> 1);
 	}
 
-	/*
-	 * Reduce a value t ≤ 26 modulo 3.
-	 */
+	/// <summary>Reduce a value t ≤ 26 modulo 3.</summary>
 	private static int Mod3_leq26(int t) {
 		int r = (t >>> 4) + (t & 0xF);
 		r = (r >>> 2) + (r & 3);
@@ -239,25 +227,20 @@ internal partial class HaetaeEngine {
 		return r - 3 * (r >>> 1);
 	}
 
-	/*
-	 * Reduce a value t ≤ 8 modulo 3.
-	 */
+	/// <summary>Reduce a value t ≤ 8 modulo 3.</summary>
 	private static int Mod3_leq8(int t) {
 		int r = (t >>> 2) + (t & 3);
 		r = (r >>> 2) + (r & 3);
 		return r - 3 * (r >>> 1);
 	}
 
-	/*
-	 * Montgomery reduction: maps a 64‑bit value to [0, Q-1].
-	 * <p>
-	 * Computes (a * QINV) mod 2^32, multiplies by Q, subtracts from a,
-	 * and takes the upper 32 bits.
-	 * </p>
-	 *
-	 * @param a 64‑bit signed integer (product of two ints)
-	 * @return reduced value modulo Q in [0, Q-1]
-	 */
+	/// <summary>Montgomery reduction: maps a 64‑bit value to [0, Q-1].</summary>
+	/// <param name="a">64‑bit signed integer (product of two ints)</param>
+	/// <returns>reduced value modulo Q in [0, Q-1]</returns>
+	/// <remarks>
+	/// Computes (a * QINV) mod 2^32, multiplies by Q, subtracts from a,
+	/// and takes the upper 32 bits.
+	/// </remarks>
 	private static int MontgomeryReduce(long a) {
 		int t = (int)a * QINV;
 		// low 32 bits of a * QINV
@@ -265,11 +248,8 @@ internal partial class HaetaeEngine {
 		return (int)(tt >> 32);
 	}
 
-	/*
-	 * In‑place forward NTT on an array of length N = 256.
-	 *
-	 * @param a input/output array (modified in place)
-	 */
+	/// <summary>In‑place forward NTT on an array of length N = 256.</summary>
+	/// <param name="a">input/output array (modified in place)</param>
 	private void Ntt(int[] a) {
 		int k = 0;
 		int j;
@@ -285,73 +265,59 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Applies NTT to a single polynomial.
-	 *
-	 * @param a polynomial (int array of length N)
-	 */
+	/// <summary>Applies NTT to a single polynomial.</summary>
+	/// <param name="a">polynomial (int array of length N)</param>
 	public virtual void PolyNtt(int[] a) {
 		Ntt(a);
 	}
 
-	/*
-	 * Applies NTT to a polynomial vector of length M.
-	 *
-	 * @param x vector of M polynomials (2D int array: [M][N])
-	 */
+	/// <summary>Applies NTT to a polynomial vector of length M.</summary>
+	/// <param name="x">vector of M polynomials (2D int array: [M][N])</param>
 	public virtual void PolyvecmNtt(int[][] x) {
-		for (int i = 0; i < @params.GetM(); i++) {
+		for (int i = 0; i < @params.M; i++) {
 			PolyNtt(x[i]);
 		}
 	}
 
-	/*
-	 * Applies NTT to a polynomial vector of length K.
-	 *
-	 * @param x vector of K polynomials (2D int array: [K][N])
-	 */
+	/// <summary>Applies NTT to a polynomial vector of length K.</summary>
+	/// <param name="x">vector of K polynomials (2D int array: [K][N])</param>
 	public virtual void PolyveckNtt(int[][] x) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyNtt(x[i]);
 		}
 	}
 
-	/*
-	 * Computes t = mat * v  (matrix-vector product in NTT domain).
-	 *
-	 * @param t   output vector of length K (each polynomial of length N)
-	 * @param mat matrix of size K x M (each entry is a polynomial)
-	 * @param v   input vector of length M
-	 */
+	/// <summary>Computes t = mat * v  (matrix-vector product in NTT domain).</summary>
+	/// <param name="t">output vector of length K (each polynomial of length N)</param>
+	/// <param name="mat">matrix of size K x M (each entry is a polynomial)</param>
+	/// <param name="v">input vector of length M</param>
 	public virtual void PolymatkmPointwiseMontgomery(int[][] t, int[][][] mat, int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyvecmPointwiseAccMontgomery(t[i], mat[i], v);
 		}
 	}
 
-	/*
-	 * Accumulates pointwise products of two polynomial vectors u and v into w.
-	 * w = sum_{j=0}^{M-1} (u_j ∘ v_j)   (pointwise multiplication)
-	 *
-	 * @param w output polynomial (length N)
-	 * @param u first vector (M polynomials)
-	 * @param v second vector (M polynomials)
-	 */
+	/// <summary>
+	/// Accumulates pointwise products of two polynomial vectors u and v into w.
+	/// w = sum_{j=0}^{M-1} (u_j ∘ v_j)   (pointwise multiplication)
+	/// </summary>
+	/// <param name="w">output polynomial (length N)</param>
+	/// <param name="u">first vector (M polynomials)</param>
+	/// <param name="v">second vector (M polynomials)</param>
 	private void PolyvecmPointwiseAccMontgomery(int[] w, int[][] u, int[][] v) {
 		PolyPointwiseMontgomery(w, u[0], v[0]);
-		for (int j = 1; j < @params.GetM(); j++) {
+		for (int j = 1; j < @params.M; j++) {
 			PolyAccPointwiseMontgomery(w, u[j], v[j]);
 		}
 	}
 
-	/*
-	 * Pointwise multiplication of two polynomials: c[i] = a[i] * b[i] mod Q.
-	 * Coefficients are assumed to be in Montgomery domain.
-	 *
-	 * @param c output polynomial (length N)
-	 * @param a first input polynomial
-	 * @param b second input polynomial
-	 */
+	/// <summary>
+	/// Pointwise multiplication of two polynomials: c[i] = a[i] * b[i] mod Q.
+	/// Coefficients are assumed to be in Montgomery domain.
+	/// </summary>
+	/// <param name="c">output polynomial (length N)</param>
+	/// <param name="a">first input polynomial</param>
+	/// <param name="b">second input polynomial</param>
 	private void PolyPointwiseMontgomery(int[] c, int[] a, int[] b) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			c[i] = MontgomeryReduce((long)a[i] * b[i]);
@@ -364,27 +330,25 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Adds two polynomials: c = a + b.
-	 * No modular reduction is performed; coefficients may exceed Q.
-	 * (Used internally in accumulation.)
-	 *
-	 * @param c result polynomial (may alias a or b)
-	 * @param a first polynomial
-	 * @param b second polynomial
-	 */
+	/// <summary>
+	/// Adds two polynomials: c = a + b.
+	/// No modular reduction is performed; coefficients may exceed Q.
+	/// (Used internally in accumulation.)
+	/// </summary>
+	/// <param name="c">result polynomial (may alias a or b)</param>
+	/// <param name="a">first polynomial</param>
+	/// <param name="b">second polynomial</param>
 	private void PolyAdd(int[] c, int[] a, int[] b) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			c[i] = a[i] + b[i];
 		}
 	}
 
-	/*
-	 * Inverse NTT and multiplication by Montgomery factor 2^32.
-	 * In-place. Input coefficients are expected to be small enough.
-	 *
-	 * @param a polynomial coefficients (length N)
-	 */
+	/// <summary>
+	/// Inverse NTT and multiplication by Montgomery factor 2^32.
+	/// In-place. Input coefficients are expected to be small enough.
+	/// </summary>
+	/// <param name="a">polynomial coefficients (length N)</param>
 	private void InvnttTomont(int[] a) {
 		int k = 256;
 		int j;
@@ -405,104 +369,81 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Applies inverse NTT + Montgomery factor to a single polynomial.
-	 *
-	 * @param a polynomial (length N)
-	 */
+	/// <summary>Applies inverse NTT + Montgomery factor to a single polynomial.</summary>
+	/// <param name="a">polynomial (length N)</param>
 	public virtual void PolyInvnttTomont(int[] a) {
 		InvnttTomont(a);
 	}
 
-	/*
-	 * Applies inverse NTT + Montgomery factor to a polynomial vector of length K.
-	 *
-	 * @param x vector of K polynomials (K x N)
-	 */
+	/// <summary>Applies inverse NTT + Montgomery factor to a polynomial vector of length K.</summary>
+	/// <param name="x">vector of K polynomials (K x N)</param>
 	public virtual void PolyveckInvnttTomont(int[][] x) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyInvnttTomont(x[i]);
 		}
 	}
 
-	/*
-	 * Vector addition: w = u + v (element-wise, no reduction).
-	 *
-	 * @param w result vector (may alias u or v)
-	 * @param u first operand
-	 * @param v second operand
-	 */
+	/// <summary>Vector addition: w = u + v (element-wise, no reduction).</summary>
+	/// <param name="w">result vector (may alias u or v)</param>
+	/// <param name="u">first operand</param>
+	/// <param name="v">second operand</param>
 	public virtual void PolyveckAdd(int[][] w, int[][] u, int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyAdd(w[i], u[i], v[i]);
 		}
 	}
 
-	/*
-	 * Freezes a polynomial vector: reduces each coefficient to [0, Q-1].
-	 *
-	 * @param v vector of K polynomials
-	 */
+	/// <summary>Freezes a polynomial vector: reduces each coefficient to [0, Q-1].</summary>
+	/// <param name="v">vector of K polynomials</param>
 	public virtual void PolyveckFreeze(int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyFreeze(v[i]);
 		}
 	}
 
-	/*
-	 * Freezes a polynomial: reduces each coefficient to [0, Q-1].
-	 *
-	 * @param a polynomial (length N)
-	 */
+	/// <summary>Freezes a polynomial: reduces each coefficient to [0, Q-1].</summary>
+	/// <param name="a">polynomial (length N)</param>
 	public virtual void PolyFreeze(int[] a) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			a[i] = Freeze(a[i]);
 		}
 	}
 
-	/*
-	 * Standard representative r = a mod^+ Q.
-	 * Assumes input is in range [-2Q, 2Q] (or similar).
-	 *
-	 * @param a finite field element
-	 * @return r in [0, Q-1]
-	 */
+	/// <summary>
+	/// Standard representative r = a mod^+ Q.
+	/// Assumes input is in range [-2Q, 2Q] (or similar).
+	/// </summary>
+	/// <param name="a">finite field element</param>
+	/// <returns>r in [0, Q-1]</returns>
 	private int Freeze(int a) {
 		// t = (a * QREC) >> 32  (approximate division by Q)
 		long t = ((long)a * QREC) >> 32;
 		long r = a - t * HaetaeParameters.Q;
 		// -2Q < r < 2Q
-		r += (r >> 31) & HaetaeParameters.DQ;
+		r += (r >> 31) & HaetaeParameters.Dq;
 		// 0 <= r < 2Q
 		r -= ~((r - HaetaeParameters.Q) >> 31) & HaetaeParameters.Q;
 		// 0 <= r < Q
 		return (int)r;
 	}
 
-	/*
-	 * Decomposes a coefficient into high and low parts.
-	 * <p>
-	 * The low part is in {-1, 0, 1} and satisfies: {@code a = 2 * high + low}.
-	 * Returned packed as {@code ((high & 0xFFFFFFFFL) << 32) | (low & 0xFFFFFFFFL)}.
-	 * </p>
-	 */
+	/// <summary>Decomposes a coefficient into high and low parts.</summary>
+	/// <remarks>
+	/// The low part is in {-1, 0, 1} and satisfies: <c>a = 2 * high + low</c>.
+	/// Returned packed as <c>((high &amp; 0xFFFFFFFFL) &lt;&lt; 32) | (low &amp; 0xFFFFFFFFL)</c>.
+	/// </remarks>
 	private static long DecomposeVkPacked(int a) {
 		int low = a & 1;
 		low -= (((a >> 1) & low) << 1);
 		return (((long)((a - low) >> 1)) << 32) | (low & 0xFFFFFFFFL);
 	}
 
-	/*
-	 * Decomposes a polynomial vector v into high and low parts.
-	 * <p>
-	 * On return, {@code v} contains the high parts and {@code v0} contains the low parts.
-	 * </p>
-	 *
-	 * @param v0 output vector for low parts (modified in place)
-	 * @param v  input/output vector for high parts (modified in place)
-	 */
+	/// <summary>Decomposes a polynomial vector v into high and low parts.</summary>
+	/// <param name="v0">output vector for low parts (modified in place)</param>
+	/// <param name="v">input/output vector for high parts (modified in place)</param>
+	/// <remarks>On return, <c>v</c> contains the high parts and <c>v0</c> contains the low parts.</remarks>
 	public virtual void PolyveckDecomposeVk(int[][] v0, int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			int[] vi = v[i];
 			int[] v0i = v0[i];
 			for (int j = 0; j < HaetaeParameters.N; j++) {
@@ -513,78 +454,63 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Vector subtraction: w = u - v (element-wise, no modular reduction).
-	 *
-	 * @param w result vector (may alias u or v)
-	 * @param u first operand
-	 * @param v second operand
-	 */
+	/// <summary>Vector subtraction: w = u - v (element-wise, no modular reduction).</summary>
+	/// <param name="w">result vector (may alias u or v)</param>
+	/// <param name="u">first operand</param>
+	/// <param name="v">second operand</param>
 	public virtual void PolyveckSub(int[][] w, int[][] u, int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolySub(w[i], u[i], v[i]);
 		}
 	}
 
-	/*
-	 * Polynomial subtraction: c = a - b (element-wise, no reduction).
-	 *
-	 * @param c result polynomial
-	 * @param a first operand
-	 * @param b second operand
-	 */
+	/// <summary>Polynomial subtraction: c = a - b (element-wise, no reduction).</summary>
+	/// <param name="c">result polynomial</param>
+	/// <param name="a">first operand</param>
+	/// <param name="b">second operand</param>
 	private void PolySub(int[] c, int[] a, int[] b) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			c[i] = a[i] - b[i];
 		}
 	}
 
-	/*
-	 * Multiply two fixed‑point numbers and round to 16 fractional bits.
-	 * Equivalent to: (x * y + (1 << 15)) >> 16
-	 */
+	/// <summary>
+	/// Multiply two fixed‑point numbers and round to 16 fractional bits.
+	/// Equivalent to: (x * y + (1 &lt;&lt; 15)) &gt;&gt; 16
+	/// </summary>
 	private static int Mulrnd16(int x, int y) {
 		long r = ((long)x * (long)y) + (1L << 15);
 		return (int)(r >> 16);
 	}
 
-	/*
-	 * Real part of complex multiplication: a.real * b.real - a.imag * b.imag
-	 */
+	/// <summary>Real part of complex multiplication: a.real * b.real - a.imag * b.imag</summary>
 	private static int ComplexMulReal(HaetaeEngine.ComplexFp32_16 a, HaetaeEngine.ComplexFp32_16 b) {
 		return Mulrnd16(a.real, b.real) - Mulrnd16(a.imag, b.imag);
 	}
 
-	/*
-	 * Imaginary part of complex multiplication: a.real * b.imag + a.imag * b.real
-	 */
+	/// <summary>Imaginary part of complex multiplication: a.real * b.imag + a.imag * b.real</summary>
 	private static int ComplexMulImag(HaetaeEngine.ComplexFp32_16 a, HaetaeEngine.ComplexFp32_16 b) {
 		return Mulrnd16(a.real, b.imag) + Mulrnd16(a.imag, b.real);
 	}
 
-	/*
-	 * Multiply two complex numbers, store result in r.
-	 */
+	/// <summary>Multiply two complex numbers, store result in r.</summary>
 	private static void ComplexMul(HaetaeEngine.ComplexFp32_16 r, HaetaeEngine.ComplexFp32_16 x, HaetaeEngine.ComplexFp32_16 y) {
 		r.real = ComplexMulReal(x, y);
 		r.imag = ComplexMulImag(x, y);
 	}
 
-	/*
-	 * Squared absolute value of a complex number (real² + imag²).
-	 */
+	/// <summary>Squared absolute value of a complex number (real² + imag²).</summary>
 	private static int ComplexFpSqabs(HaetaeEngine.ComplexFp32_16 x) {
 		return Mulrnd16(x.real, x.real) + Mulrnd16(x.imag, x.imag);
 	}
 
 	// ---------- FFT ----------
-	/*
-	 * Initializes FFT input array with polynomial coefficients multiplied by twiddle factors.
-	 * Performs bit‑reversal permutation.
-	 *
-	 * @param r output complex array (size FFT_N)
-	 * @param x input polynomial (length N = 256)
-	 */
+	/// <summary>
+	/// Initializes FFT input array with polynomial coefficients multiplied by twiddle factors.
+	/// Performs bit‑reversal permutation.
+	/// </summary>
+	/// <param name="r">output complex array (size FFT_N)</param>
+	/// <param name="x">input polynomial (length N = 256)</param>
 	private void FftInitAndBitrev(HaetaeEngine.ComplexFp32_16[] r, int[] x) {
 		for (int i = 0; i < FFT_N; i++) {
 			int invI = brv8[i];
@@ -596,11 +522,8 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * In‑place decimation‑in‑time FFT.
-	 *
-	 * @param data input/output array (size FFT_N)
-	 */
+	/// <summary>In‑place decimation‑in‑time FFT.</summary>
+	/// <param name="data">input/output array (size FFT_N)</param>
 	private void Fft(HaetaeEngine.ComplexFp32_16[] data) {
 		for (int r = 1; r <= FFT_LOGN; r++) {
 			int m = 1 << r;
@@ -627,10 +550,10 @@ internal partial class HaetaeEngine {
 	}
 
 	// ---------- Branchless min/max swap (djbsort) ----------
-	/*
-	 * Branchless min/max swap (djbsort). Returns packed
-	 * {@code (max << 32) | (min & 0xFFFFFFFFL)}.
-	 */
+	/// <summary>
+	/// Branchless min/max swap (djbsort). Returns packed
+	/// <c>(max &lt;&lt; 32) | (min &amp; 0xFFFFFFFFL)</c>.
+	/// </summary>
 	private static long MinmaxPacked(int a, int b) {
 		int ab = b ^ a;
 		int c = b - a;
@@ -641,25 +564,24 @@ internal partial class HaetaeEngine {
 	}
 
 	// ---------- Singular Value Computation ----------
-	/*
-	 * Computes the singular value of the secret key (s1, s2).
-	 * Used during key generation to reject weak keys.
-	 *
-	 * @param s1 secret vector of length M (M x N)
-	 * @param s2 secret vector of length K (K x N)
-	 * @return the squared singular value metric
-	 */
+	/// <summary>
+	/// Computes the singular value of the secret key (s1, s2).
+	/// Used during key generation to reject weak keys.
+	/// </summary>
+	/// <param name="s1">secret vector of length M (M x N)</param>
+	/// <param name="s2">secret vector of length K (K x N)</param>
+	/// <returns>the squared singular value metric</returns>
 	public virtual long PolyvecmkSkSingularValue(int[][] s1, int[][] s2) {
 		HaetaeEngine.ComplexFp32_16[] input = new HaetaeEngine.ComplexFp32_16[FFT_N];
 		for (int i = 0; i < FFT_N; i++) {
 			input[i] = new HaetaeEngine.ComplexFp32_16();
 		}
 		int[] sum = new int[HaetaeParameters.N];
-		int tau = @params.GetTau();
+		int tau = @params.Tau;
 		int bestmSize = HaetaeParameters.N / tau + 1;
 		int[] bestm = new int[bestmSize];
 		// Process s1 (M polynomials)
-		for (int i = 0; i < @params.GetM(); i++) {
+		for (int i = 0; i < @params.M; i++) {
 			FftInitAndBitrev(input, s1[i]);
 			Fft(input);
 			for (int j = 0; j < HaetaeParameters.N; j++) {
@@ -667,7 +589,7 @@ internal partial class HaetaeEngine {
 			}
 		}
 		// Process s2 (K polynomials)
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			FftInitAndBitrev(input, s2[i]);
 			Fft(input);
 			for (int j = 0; j < HaetaeParameters.N; j++) {
@@ -709,25 +631,20 @@ internal partial class HaetaeEngine {
 		// final rounding
 	}
 
-	/*
-	 * Packs a public key: [seed (32 bytes) | b (K * polyq_packed_bytes)].
-	 *
-	 * @param vk   output byte array of length CRYPTO_PUBLICKEYBYTES
-	 * @param b    vector b (K polynomials)
-	 * @param seed 32-byte seed
-	 */
+	/// <summary>Packs a public key: [seed (32 bytes) | b (K * polyq_packed_bytes)].</summary>
+	/// <param name="vk">output byte array of length CRYPTO_PUBLICKEYBYTES</param>
+	/// <param name="b">vector b (K polynomials)</param>
+	/// <param name="seed">32-byte seed</param>
 	public virtual void PackVk(byte[] vk, int[][] b, byte[] seed) {
-		JavaSystem.Arraycopy(seed, 0, vk, 0, HaetaeParameters.SEED_BYTES);
-		int offset = HaetaeParameters.SEED_BYTES;
-		int polyqPackedBytes = @params.GetPolyqPackedBytes();
-		for (int i = 0; i < @params.GetK(); i++) {
+		JavaSystem.Arraycopy(seed, 0, vk, 0, HaetaeParameters.SeedBytes);
+		int offset = HaetaeParameters.SeedBytes;
+		int polyqPackedBytes = @params.PolyqPackedBytes;
+		for (int i = 0; i < @params.K; i++) {
 			PackPolyQ(vk, offset + i * polyqPackedBytes, b[i]);
 		}
 	}
 
-	/*
-	 * Packs a polynomial with coefficients modulo Q.
-	 */
+	/// <summary>Packs a polynomial with coefficients modulo Q.</summary>
 	private void PackPolyQ(byte[] r, int offset, int[] a) {
 		if (@params == HaetaeParameters.haetae5) {
 			// Mode 5: simple 2 bytes per coefficient (16 bits)
@@ -769,66 +686,64 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Packs a secret key: [vk | s0 | s1 | key].
-	 */
+	/// <summary>Packs a secret key: [vk | s0 | s1 | key].</summary>
 	public virtual void PackSk(byte[] sk, byte[] vk, int[][] s0, int[][] s1, byte[] key) {
 		// Copy public key first
-		JavaSystem.Arraycopy(vk, 0, sk, 0, @params.GetPublicKeyBytes());
-		int offset = @params.GetPublicKeyBytes();
+		JavaSystem.Arraycopy(vk, 0, sk, 0, @params.PublicKeyBytes);
+		int offset = @params.PublicKeyBytes;
 		// Pack s0 (M polynomials) with eta packing
-		int polyEtaPackedBytes = HaetaeParameters.POLYETA_PACKED_BYTES;
-		for (int i = 0; i < @params.GetM(); i++) {
+		int polyEtaPackedBytes = HaetaeParameters.PolyetaPackedBytes;
+		for (int i = 0; i < @params.M; i++) {
 			PackPolyEta(sk, offset + i * polyEtaPackedBytes, s0[i]);
 		}
-		offset += @params.GetM() * polyEtaPackedBytes;
+		offset += @params.M * polyEtaPackedBytes;
 		// Pack s1 (K polynomials) with eta or 2*eta packing
 		if (@params == HaetaeParameters.haetae2 || @params == HaetaeParameters.haetae3) {
-			int poly2EtaPackedBytes = @params.GetPoly2etaPackedBytes();
-			for (int i = 0; i < @params.GetK(); i++) {
+			int poly2EtaPackedBytes = @params.Poly2etaPackedBytes;
+			for (int i = 0; i < @params.K; i++) {
 				PackPoly2Eta(sk, offset + i * poly2EtaPackedBytes, s1[i]);
 			}
-			offset += @params.GetK() * poly2EtaPackedBytes;
+			offset += @params.K * poly2EtaPackedBytes;
 		}
 		else {
 			// haetae5
-			for (int i = 0; i < @params.GetK(); i++) {
+			for (int i = 0; i < @params.K; i++) {
 				PackPolyEta(sk, offset + i * polyEtaPackedBytes, s1[i]);
 			}
-			offset += @params.GetK() * polyEtaPackedBytes;
+			offset += @params.K * polyEtaPackedBytes;
 		}
 		// Copy the key seed
-		JavaSystem.Arraycopy(key, 0, sk, offset, HaetaeParameters.SEED_BYTES);
+		JavaSystem.Arraycopy(key, 0, sk, offset, HaetaeParameters.SeedBytes);
 	}
 
-	/*
-	 * Packs a polynomial with coefficients in {-1,0,1}.
-	 * Each coefficient is mapped to 2 bits: (eta - coeff) -> {0,1,2}.
-	 */
+	/// <summary>
+	/// Packs a polynomial with coefficients in {-1,0,1}.
+	/// Each coefficient is mapped to 2 bits: (eta - coeff) -&gt; {0,1,2}.
+	/// </summary>
 	private void PackPolyEta(byte[] r, int offset, int[] a) {
 		for (int i = 0; i < HaetaeParameters.N / 4; i++) {
-			int t0 = HaetaeParameters.ETA - a[4 * i];
-			int t1 = HaetaeParameters.ETA - a[4 * i + 1];
-			int t2 = HaetaeParameters.ETA - a[4 * i + 2];
-			int t3 = HaetaeParameters.ETA - a[4 * i + 3];
+			int t0 = HaetaeParameters.Eta - a[4 * i];
+			int t1 = HaetaeParameters.Eta - a[4 * i + 1];
+			int t2 = HaetaeParameters.Eta - a[4 * i + 2];
+			int t3 = HaetaeParameters.Eta - a[4 * i + 3];
 			r[offset + i] = (byte)(t0 | (t1 << 2) | (t2 << 4) | (t3 << 6));
 		}
 	}
 
-	/*
-	 * Packs a polynomial with coefficients in {-2,-1,0,1,2} (for mode 2 & 3).
-	 * Each coefficient is mapped to 3 bits: (2*eta - coeff) -> {0,1,2,3,4}.
-	 */
+	/// <summary>
+	/// Packs a polynomial with coefficients in {-2,-1,0,1,2} (for mode 2 &amp; 3).
+	/// Each coefficient is mapped to 3 bits: (2*eta - coeff) -&gt; {0,1,2,3,4}.
+	/// </summary>
 	private void PackPoly2Eta(byte[] r, int offset, int[] a) {
 		for (int i = 0; i < HaetaeParameters.N / 8; i++) {
-			int t0 = 2 * HaetaeParameters.ETA - a[8 * i];
-			int t1 = 2 * HaetaeParameters.ETA - a[8 * i + 1];
-			int t2 = 2 * HaetaeParameters.ETA - a[8 * i + 2];
-			int t3 = 2 * HaetaeParameters.ETA - a[8 * i + 3];
-			int t4 = 2 * HaetaeParameters.ETA - a[8 * i + 4];
-			int t5 = 2 * HaetaeParameters.ETA - a[8 * i + 5];
-			int t6 = 2 * HaetaeParameters.ETA - a[8 * i + 6];
-			int t7 = 2 * HaetaeParameters.ETA - a[8 * i + 7];
+			int t0 = 2 * HaetaeParameters.Eta - a[8 * i];
+			int t1 = 2 * HaetaeParameters.Eta - a[8 * i + 1];
+			int t2 = 2 * HaetaeParameters.Eta - a[8 * i + 2];
+			int t3 = 2 * HaetaeParameters.Eta - a[8 * i + 3];
+			int t4 = 2 * HaetaeParameters.Eta - a[8 * i + 4];
+			int t5 = 2 * HaetaeParameters.Eta - a[8 * i + 5];
+			int t6 = 2 * HaetaeParameters.Eta - a[8 * i + 6];
+			int t7 = 2 * HaetaeParameters.Eta - a[8 * i + 7];
 			int idx = offset + 3 * i;
 			r[idx] = (byte)(t0 | (t1 << 3) | (t2 << 6));
 			r[idx + 1] = (byte)((t2 >> 2) | (t3 << 1) | (t4 << 4) | (t5 << 7));
@@ -836,49 +751,46 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Internal key pair generation.
-	 *
-	 * @param vk   output public key byte array (length = CRYPTO_PUBLICKEYBYTES)
-	 * @param sk   output secret key byte array (length = CRYPTO_SECRETKEYBYTES)
-	 * @param seed input 32-byte seed (can be randomly generated)
-	 * @return 0 on success
-	 */
+	/// <summary>Internal key pair generation.</summary>
+	/// <param name="vk">output public key byte array (length = CRYPTO_PUBLICKEYBYTES)</param>
+	/// <param name="sk">output secret key byte array (length = CRYPTO_SECRETKEYBYTES)</param>
+	/// <param name="seed">input 32-byte seed (can be randomly generated)</param>
+	/// <returns>0 on success</returns>
 	public virtual int CryptoSignKeypairInternal(byte[] vk, byte[] sk, byte[] seed) {
 		// Buffers for derived seeds
-		byte[] seedbuf = new byte[2 * HaetaeParameters.SEED_BYTES + HaetaeParameters.CRH_BYTES];
+		byte[] seedbuf = new byte[2 * HaetaeParameters.SeedBytes + HaetaeParameters.CrhBytes];
 		short counter = 0;
 		// Copy initial seed to seedbuf
-		JavaSystem.Arraycopy(seed, 0, seedbuf, 0, HaetaeParameters.SEED_BYTES);
+		JavaSystem.Arraycopy(seed, 0, seedbuf, 0, HaetaeParameters.SeedBytes);
 		// Sample seeds using SHAKE-256 (absorb once, then squeeze)
 		ShakeDigest shake256 = new ShakeDigest(256);
-		shake256.BlockUpdate(seedbuf, 0, HaetaeParameters.SEED_BYTES);
+		shake256.BlockUpdate(seedbuf, 0, HaetaeParameters.SeedBytes);
 		// Finalize and squeeze
 		shake256.OutputFinal(seedbuf, 0, seedbuf.Length);
 		// Actually, we need to call doOutput properly. Let's implement xof256_absorb_once.
 		// For simplicity, we'll use a helper method.
-		byte[] rhoprime = new byte[HaetaeParameters.SEED_BYTES];
-		byte[] sigma = new byte[HaetaeParameters.CRH_BYTES];
-		byte[] key = new byte[HaetaeParameters.SEED_BYTES];
-		JavaSystem.Arraycopy(seedbuf, 0, rhoprime, 0, HaetaeParameters.SEED_BYTES);
-		JavaSystem.Arraycopy(seedbuf, HaetaeParameters.SEED_BYTES, sigma, 0, HaetaeParameters.CRH_BYTES);
-		JavaSystem.Arraycopy(seedbuf, HaetaeParameters.SEED_BYTES + HaetaeParameters.CRH_BYTES, key, 0, HaetaeParameters.SEED_BYTES);
+		byte[] rhoprime = new byte[HaetaeParameters.SeedBytes];
+		byte[] sigma = new byte[HaetaeParameters.CrhBytes];
+		byte[] key = new byte[HaetaeParameters.SeedBytes];
+		JavaSystem.Arraycopy(seedbuf, 0, rhoprime, 0, HaetaeParameters.SeedBytes);
+		JavaSystem.Arraycopy(seedbuf, HaetaeParameters.SeedBytes, sigma, 0, HaetaeParameters.CrhBytes);
+		JavaSystem.Arraycopy(seedbuf, HaetaeParameters.SeedBytes + HaetaeParameters.CrhBytes, key, 0, HaetaeParameters.SeedBytes);
 		// Expand matrix A (K x M) from rhoprime
-		int[][][] A = Arrays.New<int>(@params.GetK(), @params.GetM(), HaetaeParameters.N);
+		int[][][] A = Arrays.New<int>(@params.K, @params.M, HaetaeParameters.N);
 		Polymatkm_expand_matA(A, rhoprime);
 		// Secret vectors
-		int[][] s1 = Arrays.New<int>(@params.GetM(), HaetaeParameters.N);
-		int[][] s2 = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
-		int[][] b = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
+		int[][] s1 = Arrays.New<int>(@params.M, HaetaeParameters.N);
+		int[][] s2 = Arrays.New<int>(@params.K, HaetaeParameters.N);
+		int[][] b = Arrays.New<int>(@params.K, HaetaeParameters.N);
 		if (@params == HaetaeParameters.haetae2 || @params == HaetaeParameters.haetae3) {
 			// For modes 2 and 3, expand additional vector a
-			int[][] a = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
+			int[][] a = Arrays.New<int>(@params.K, HaetaeParameters.N);
 			PolyveckExpandVecA(a, rhoprime);
 			long squaredSingularValue;
 			do {
 				// Sample secret vectors s1 and s2
 				Polyvecmk_expand_S(s1, s2, sigma, counter);
-				counter += (short)(@params.GetM() + @params.GetK());
+				counter += (short)(@params.M + @params.K);
 				// s1hat = NTT(s1)
 				int[][] s1hat = DeepCopy(s1);
 				PolyvecmNtt(s1hat);
@@ -893,23 +805,23 @@ internal partial class HaetaeEngine {
 				// Freeze (reduce mod Q)
 				PolyveckFreeze(b);
 				// Decompose: b0 = low bits, b = high bits
-				int[][] b0 = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
+				int[][] b0 = Arrays.New<int>(@params.K, HaetaeParameters.N);
 				PolyveckDecomposeVk(b0, b);
 				// s2 = s2 - b0
 				PolyveckSub(s2, s2, b0);
 				// Compute singular value and check
 				squaredSingularValue = PolyvecmkSkSingularValue(s1, s2);
 				//System.out.println("counter: " + counter + " b[0][0]: " + b[0][0] + " " + squaredSingularValue);
-			} while (squaredSingularValue > @params.GetGamma() * @params.GetGamma() * HaetaeParameters.N);
+			} while (squaredSingularValue > @params.Gamma * @params.Gamma * HaetaeParameters.N);
 		}
 		else {
 			// haetae5
 			long squaredSingularValue;
 			do {
 				Polyvecmk_expand_S(s1, s2, sigma, counter);
-				counter = unchecked((short)(counter + (@params.GetM() + @params.GetK())));
+				counter = unchecked((short)(counter + (@params.M + @params.K)));
 				squaredSingularValue = PolyvecmkSkSingularValue(s1, s2);
-			} while (squaredSingularValue > @params.GetGamma() * @params.GetGamma() * HaetaeParameters.N);
+			} while (squaredSingularValue > @params.Gamma * @params.Gamma * HaetaeParameters.N);
 			// b = A * NTT(s1) + NTT(s2)   (in Montgomery domain)
 			// deep-copy: cloning the outer array would alias each row's int[]
 			// with s1/s2, and the NTT below would corrupt the secret key.
@@ -932,9 +844,7 @@ internal partial class HaetaeEngine {
 		return 0;
 	}
 
-	/*
-	 * Deep copy of a 2D int array.
-	 */
+	/// <summary>Deep copy of a 2D int array.</summary>
 	private int[][] DeepCopy(int[][] src) {
 		int[][] dst = new int[src.Length][];
 		for (int i = 0; i < src.Length; i++) {
@@ -943,77 +853,68 @@ internal partial class HaetaeEngine {
 		return dst;
 	}
 
-	/*
-	 * Expands a polynomial vector v of length K from seed.
-	 * Nonce starts at (K << 8) + M.
-	 *
-	 * @param v    output vector (K x N)
-	 * @param seed 32‑byte seed
-	 */
+	/// <summary>
+	/// Expands a polynomial vector v of length K from seed.
+	/// Nonce starts at (K &lt;&lt; 8) + M.
+	/// </summary>
+	/// <param name="v">output vector (K x N)</param>
+	/// <param name="seed">32‑byte seed</param>
 	public virtual void PolyveckExpandVecA(int[][] v, byte[] seed) {
-		short nonce = (short)((@params.GetK() << 8) + @params.GetM());
-		for (int i = 0; i < @params.GetK(); i++) {
+		short nonce = (short)((@params.K << 8) + @params.M);
+		for (int i = 0; i < @params.K; i++) {
 			Poly_uniform(v[i], seed, (short)(nonce + i));
 		}
 	}
 
-	/*
-	 * Converts a polynomial vector from Montgomery domain to normal representation.
-	 * Each coefficient is multiplied by MONTSQ and reduced.
-	 *
-	 * @param v vector in Montgomery domain (modified in place)
-	 */
+	/// <summary>
+	/// Converts a polynomial vector from Montgomery domain to normal representation.
+	/// Each coefficient is multiplied by MONTSQ and reduced.
+	/// </summary>
+	/// <param name="v">vector in Montgomery domain (modified in place)</param>
 	public virtual void PolyveckFromMontgomery(int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				v[i][j] = MontgomeryReduce((long)v[i][j] * MONTSQ);
 			}
 		}
 	}
 
-	/*
-	 * Multiplies each coefficient by -2 * MONT and reduces.
-	 * This is used in Mode 5 to compute -2b in the NTT domain.
-	 *
-	 * @param v vector (modified in place)
-	 */
+	/// <summary>
+	/// Multiplies each coefficient by -2 * MONT and reduces.
+	/// This is used in Mode 5 to compute -2b in the NTT domain.
+	/// </summary>
+	/// <param name="v">vector (modified in place)</param>
 	public virtual void PolyveckDoubleNegate(int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				v[i][j] = MontgomeryReduce((long)v[i][j] * MONT * -2);
 			}
 		}
 	}
 
-	/*
-	 * Conditionally adds Q to each coefficient to ensure it is in [0, Q-1].
-	 * Assumes input is in range (-Q, Q) or similar.
-	 *
-	 * @param v vector (modified in place)
-	 */
+	/// <summary>
+	/// Conditionally adds Q to each coefficient to ensure it is in [0, Q-1].
+	/// Assumes input is in range (-Q, Q) or similar.
+	/// </summary>
+	/// <param name="v">vector (modified in place)</param>
 	public virtual void PolyveckCaddQ(int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				v[i][j] = Caddq(v[i][j]);
 			}
 		}
 	}
 
-	/*
-	 * If a is negative, add Q; otherwise keep a.
-	 */
+	/// <summary>If a is negative, add Q; otherwise keep a.</summary>
 	private static int Caddq(int a) {
 		a += (a >> 31) & HaetaeParameters.Q;
 		return a;
 	}
 
-	/*
-	 * Unpacks a polynomial with coefficients modulo Q.
-	 *
-	 * @param r      output polynomial (length N)
-	 * @param a      input byte array (packed format)
-	 * @param offset starting offset in a
-	 */
+	/// <summary>Unpacks a polynomial with coefficients modulo Q.</summary>
+	/// <param name="r">output polynomial (length N)</param>
+	/// <param name="a">input byte array (packed format)</param>
+	/// <param name="offset">starting offset in a</param>
 	public virtual void UnpackPolyQ(int[] r, byte[] a, int offset) {
 		if (@params == HaetaeParameters.haetae5) {
 			// Mode 5: 2 bytes per coefficient
@@ -1040,21 +941,20 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Expands matrix A of size K x L (where first column is b, others from seed).
-	 * This matrix is used in signing (A = [b | 2*A']).
-	 *
-	 * @param A  output matrix: K x L polynomials (2D array [K][L][N])
-	 * @param vk public key byte array
-	 */
+	/// <summary>
+	/// Expands matrix A of size K x L (where first column is b, others from seed).
+	/// This matrix is used in signing (A = [b | 2*A']).
+	/// </summary>
+	/// <param name="A">output matrix: K x L polynomials (2D array [K][L][N])</param>
+	/// <param name="vk">public key byte array</param>
 	public virtual void UnpackVk(int[][][] A, byte[] vk) {
 		// Extract seed and packed b from vk
-		byte[] seed = new byte[HaetaeParameters.SEED_BYTES];
-		JavaSystem.Arraycopy(vk, 0, seed, 0, HaetaeParameters.SEED_BYTES);
-		int[][] b = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
-		int offset = HaetaeParameters.SEED_BYTES;
-		int polyqPackedBytes = @params.GetPolyqPackedBytes();
-		for (int i = 0; i < @params.GetK(); i++) {
+		byte[] seed = new byte[HaetaeParameters.SeedBytes];
+		JavaSystem.Arraycopy(vk, 0, seed, 0, HaetaeParameters.SeedBytes);
+		int[][] b = Arrays.New<int>(@params.K, HaetaeParameters.N);
+		int offset = HaetaeParameters.SeedBytes;
+		int polyqPackedBytes = @params.PolyqPackedBytes;
+		for (int i = 0; i < @params.K; i++) {
 			UnpackPolyQ(b[i], vk, offset + i * polyqPackedBytes);
 		}
 		// Expand A' = PRG(seed) for columns 1..L-1
@@ -1064,7 +964,7 @@ internal partial class HaetaeEngine {
 		// Adjust first column b based on mode
 		if (@params == HaetaeParameters.haetae2 || @params == HaetaeParameters.haetae3) {
 			// a = expand vector a (size K)
-			int[][] a = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
+			int[][] a = Arrays.New<int>(@params.K, HaetaeParameters.N);
 			PolyveckExpandVecA(a, seed);
 			// b = a - 2*b  (since b was doubled first)
 			PolyveckDouble(b);
@@ -1073,21 +973,20 @@ internal partial class HaetaeEngine {
 			PolyveckNtt(b);
 		}
 		// Set first column of A to b
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			A[i][0] = b[i];
 		}
 	}
 
-	/*
-	 * Expands the matrix A' of size K x M (M = L-1) from seed.
-	 * Places result into columns 1..L-1 of A.
-	 *
-	 * @param A    matrix to fill (K x L)
-	 * @param seed 32-byte seed
-	 */
+	/// <summary>
+	/// Expands the matrix A' of size K x M (M = L-1) from seed.
+	/// Places result into columns 1..L-1 of A.
+	/// </summary>
+	/// <param name="A">matrix to fill (K x L)</param>
+	/// <param name="seed">32-byte seed</param>
 	private void PolymatklExpandMatA(int[][][] A, byte[] seed) {
-		for (int i = 0; i < @params.GetK(); i++) {
-			for (int j = 0; j < @params.GetM(); j++) {
+		for (int i = 0; i < @params.K; i++) {
+			for (int j = 0; j < @params.M; j++) {
 				// nonce = (i << 8) + j
 				short nonce = (short)((i << 8) + j);
 				Poly_uniform(A[i][j + 1], seed, nonce);
@@ -1095,12 +994,10 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Multiplies every polynomial in columns 1..L-1 by 2.
-	 */
+	/// <summary>Multiplies every polynomial in columns 1..L-1 by 2.</summary>
 	private void PolymatklDouble(int[][][] A) {
-		for (int i = 0; i < @params.GetK(); i++) {
-			for (int j = 1; j < @params.GetL(); j++) {
+		for (int i = 0; i < @params.K; i++) {
+			for (int j = 1; j < @params.L; j++) {
 				int[] poly = A[i][j];
 				for (int k = 0; k < HaetaeParameters.N; k++) {
 					poly[k] *= 2;
@@ -1109,28 +1006,26 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Multiplies every coefficient in the polynomial vector by 2.
-	 * No modular reduction is performed.
-	 *
-	 * @param v vector of K polynomials (modified in place)
-	 */
+	/// <summary>
+	/// Multiplies every coefficient in the polynomial vector by 2.
+	/// No modular reduction is performed.
+	/// </summary>
+	/// <param name="v">vector of K polynomials (modified in place)</param>
 	public virtual void PolyveckDouble(int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				v[i][j] *= 2;
 			}
 		}
 	}
 
-	/*
-	 * Unpacks a polynomial with coefficients in {-1,0,1} (η = 1).
-	 * Each byte contains four 2‑bit values.
-	 *
-	 * @param r      output polynomial (length N)
-	 * @param a      input byte array (packed format)
-	 * @param offset starting offset in a
-	 */
+	/// <summary>
+	/// Unpacks a polynomial with coefficients in {-1,0,1} (η = 1).
+	/// Each byte contains four 2‑bit values.
+	/// </summary>
+	/// <param name="r">output polynomial (length N)</param>
+	/// <param name="a">input byte array (packed format)</param>
+	/// <param name="offset">starting offset in a</param>
 	public virtual void UnpackPolyEta(int[] r, byte[] a, int offset) {
 		for (int i = 0; i < HaetaeParameters.N / 4; i++) {
 			int b = a[offset + i] & 0xFF;
@@ -1138,21 +1033,20 @@ internal partial class HaetaeEngine {
 			int t1 = (b >> 2) & 0x3;
 			int t2 = (b >> 4) & 0x3;
 			int t3 = (b >> 6) & 0x3;
-			r[4 * i] = HaetaeParameters.ETA - t0;
-			r[4 * i + 1] = HaetaeParameters.ETA - t1;
-			r[4 * i + 2] = HaetaeParameters.ETA - t2;
-			r[4 * i + 3] = HaetaeParameters.ETA - t3;
+			r[4 * i] = HaetaeParameters.Eta - t0;
+			r[4 * i + 1] = HaetaeParameters.Eta - t1;
+			r[4 * i + 2] = HaetaeParameters.Eta - t2;
+			r[4 * i + 3] = HaetaeParameters.Eta - t3;
 		}
 	}
 
-	/*
-	 * Unpacks a polynomial with coefficients in {-2,-1,0,1,2} (for modes 2 & 3).
-	 * 8 coefficients are stored in 3 bytes (24 bits = 8 * 3 bits).
-	 *
-	 * @param r      output polynomial (length N)
-	 * @param a      input byte array (packed format)
-	 * @param offset starting offset in a
-	 */
+	/// <summary>
+	/// Unpacks a polynomial with coefficients in {-2,-1,0,1,2} (for modes 2 &amp; 3).
+	/// 8 coefficients are stored in 3 bytes (24 bits = 8 * 3 bits).
+	/// </summary>
+	/// <param name="r">output polynomial (length N)</param>
+	/// <param name="a">input byte array (packed format)</param>
+	/// <param name="offset">starting offset in a</param>
 	public virtual void UnpackPoly2Eta(int[] r, byte[] a, int offset) {
 		for (int i = 0; i < HaetaeParameters.N / 8; i++) {
 			int idx = offset + 3 * i;
@@ -1167,66 +1061,61 @@ internal partial class HaetaeEngine {
 			int t5 = ((b1 >> 7) | (b2 << 1)) & 0x7;
 			int t6 = (b2 >> 2) & 0x7;
 			int t7 = (b2 >> 5) & 0x7;
-			r[8 * i] = 2 * HaetaeParameters.ETA - t0;
-			r[8 * i + 1] = 2 * HaetaeParameters.ETA - t1;
-			r[8 * i + 2] = 2 * HaetaeParameters.ETA - t2;
-			r[8 * i + 3] = 2 * HaetaeParameters.ETA - t3;
-			r[8 * i + 4] = 2 * HaetaeParameters.ETA - t4;
-			r[8 * i + 5] = 2 * HaetaeParameters.ETA - t5;
-			r[8 * i + 6] = 2 * HaetaeParameters.ETA - t6;
-			r[8 * i + 7] = 2 * HaetaeParameters.ETA - t7;
+			r[8 * i] = 2 * HaetaeParameters.Eta - t0;
+			r[8 * i + 1] = 2 * HaetaeParameters.Eta - t1;
+			r[8 * i + 2] = 2 * HaetaeParameters.Eta - t2;
+			r[8 * i + 3] = 2 * HaetaeParameters.Eta - t3;
+			r[8 * i + 4] = 2 * HaetaeParameters.Eta - t4;
+			r[8 * i + 5] = 2 * HaetaeParameters.Eta - t5;
+			r[8 * i + 6] = 2 * HaetaeParameters.Eta - t6;
+			r[8 * i + 7] = 2 * HaetaeParameters.Eta - t7;
 		}
 	}
 
-	/*
-	 * Unpacks a full secret key into the expanded matrix A, secret vectors s0, s1, and the key seed.
-	 *
-	 * @param A   output expanded matrix of size K x L (from public part)
-	 * @param s0  output secret vector s0 (length M)
-	 * @param s1  output secret vector s1 (length K)
-	 * @param key output key seed (32 bytes)
-	 * @param sk  input secret key byte array
-	 */
+	/// <summary>
+	/// Unpacks a full secret key into the expanded matrix A, secret vectors s0, s1, and the key seed.
+	/// </summary>
+	/// <param name="A">output expanded matrix of size K x L (from public part)</param>
+	/// <param name="s0">output secret vector s0 (length M)</param>
+	/// <param name="s1">output secret vector s1 (length K)</param>
+	/// <param name="key">output key seed (32 bytes)</param>
+	/// <param name="sk">input secret key byte array</param>
 	public virtual void UnpackSk(int[][][] A, int[][] s0, int[][] s1, byte[] key, byte[] sk) {
 		// Unpack public key part (fills A)
 		UnpackVk(A, sk);
-		int offset = @params.GetPublicKeyBytes();
+		int offset = @params.PublicKeyBytes;
 		// Unpack s0 (M polynomials, eta‑packed)
-		int polyEtaPackedBytes = HaetaeParameters.POLYETA_PACKED_BYTES;
-		for (int i = 0; i < @params.GetM(); i++) {
+		int polyEtaPackedBytes = HaetaeParameters.PolyetaPackedBytes;
+		for (int i = 0; i < @params.M; i++) {
 			UnpackPolyEta(s0[i], sk, offset + i * polyEtaPackedBytes);
 		}
-		offset += @params.GetM() * polyEtaPackedBytes;
+		offset += @params.M * polyEtaPackedBytes;
 		// Unpack s1 (K polynomials, 2*eta‑packed for modes 2/3, eta‑packed for mode 5)
 		if (@params == HaetaeParameters.haetae2 || @params == HaetaeParameters.haetae3) {
-			int poly2EtaPackedBytes = @params.GetPoly2etaPackedBytes();
-			for (int i = 0; i < @params.GetK(); i++) {
+			int poly2EtaPackedBytes = @params.Poly2etaPackedBytes;
+			for (int i = 0; i < @params.K; i++) {
 				UnpackPoly2Eta(s1[i], sk, offset + i * poly2EtaPackedBytes);
 			}
-			offset += @params.GetK() * poly2EtaPackedBytes;
+			offset += @params.K * poly2EtaPackedBytes;
 		}
 		else {
 			// haetae5
-			for (int i = 0; i < @params.GetK(); i++) {
+			for (int i = 0; i < @params.K; i++) {
 				UnpackPolyEta(s1[i], sk, offset + i * polyEtaPackedBytes);
 			}
-			offset += @params.GetK() * polyEtaPackedBytes;
+			offset += @params.K * polyEtaPackedBytes;
 		}
 		// Copy the remaining 32‑byte key seed
-		JavaSystem.Arraycopy(sk, offset, key, 0, HaetaeParameters.SEED_BYTES);
+		JavaSystem.Arraycopy(sk, offset, key, 0, HaetaeParameters.SeedBytes);
 	}
 
-	/*
-	 * Renormalizes a fp96_76 number: carries from low limb to high limb.
-	 */
+	/// <summary>Renormalizes a fp96_76 number: carries from low limb to high limb.</summary>
 	private static void Renormalize(long[] x) {
 		x[1] += (x[0] >>> 48);
 		x[0] &= (1L << 48) - 1;
 	}
 
-	/*
-	 * 64‑bit multiplication returning 128‑bit result in r[0] (low) and r[1] (high).
-	 */
+	/// <summary>64‑bit multiplication returning 128‑bit result in r[0] (low) and r[1] (high).</summary>
 	private static void Sq64(long[] r, long a) {
 		long al = a & 0xFFFFFFFFL;
 		// low 32 bits
@@ -1246,9 +1135,7 @@ internal partial class HaetaeEngine {
 		r[1] = high;
 	}
 
-	/*
-	 * Multiply two 64‑bit values, 128‑bit result.
-	 */
+	/// <summary>Multiply two 64‑bit values, 128‑bit result.</summary>
 	private static void Mul64(long[] r, long b, long a) {
 		long al = a & 0xFFFFFFFFL;
 		// low 32 bits of a
@@ -1269,9 +1156,7 @@ internal partial class HaetaeEngine {
 		r[1] = (cross >>> 32) + (ah * bh);
 	}
 
-	/*
-	 * Multiply two 48‑bit values, produce 96‑bit result with 48‑bit limbs.
-	 */
+	/// <summary>Multiply two 48‑bit values, produce 96‑bit result with 48‑bit limbs.</summary>
 	private static void Mul48(long[] r, long b, long a) {
 		Mul64(r, b, a);
 		r[1] <<= 16;
@@ -1279,9 +1164,7 @@ internal partial class HaetaeEngine {
 		r[0] &= 0xFFFFFFFFFFFFL;
 	}
 
-	/*
-	 * Signed multiply high: (a * b + 2^47) >> 48, with rounding.
-	 */
+	/// <summary>Signed multiply high: (a * b + 2^47) &gt;&gt; 48, with rounding.</summary>
 	private static long Smulh48(long a, long b) {
 		// Use 128-bit multiplication emulation
 		long a_high = a >> 24;
@@ -1295,9 +1178,7 @@ internal partial class HaetaeEngine {
 		return res + a_high * b_high;
 	}
 
-	/*
-	 * Approximate exp(x) for fixed‑point input x.
-	 */
+	/// <summary>Approximate exp(x) for fixed‑point input x.</summary>
 	private static long ApproxExp(long x) {
 		long result = unchecked((long)0xFFFFFFFFFFF5A74AUL);
 		// -0x0000B6C6340925AELL as signed
@@ -1311,9 +1192,7 @@ internal partial class HaetaeEngine {
 		return result;
 	}
 
-	/*
-	 * Sample from a discrete Gaussian using CDT.
-	 */
+	/// <summary>Sample from a discrete Gaussian using CDT.</summary>
 	private static long SampleGauss16(long rand16) {
 		long r = 0;
 		for (int i = 0; i < CDTLEN; i++) {
@@ -1322,14 +1201,11 @@ internal partial class HaetaeEngine {
 		return r;
 	}
 
-	/*
-	 * Samples a Gaussian value and returns a rejection bit.
-	 *
-	 * @param r    output sampled value (modified via 1‑element array)
-	 * @param sqr  output squared value (fp96_76)
-	 * @param rand 17‑byte random array
-	 * @return 1 if accepted, 0 if rejected
-	 */
+	/// <summary>Samples a Gaussian value and returns a rejection bit.</summary>
+	/// <param name="r">output sampled value (modified via 1‑element array)</param>
+	/// <param name="sqr">output squared value (fp96_76)</param>
+	/// <param name="rand">17‑byte random array</param>
+	/// <returns>1 if accepted, 0 if rejected</returns>
 	public static long SampleGaussSigma76(long[] r, long[] sqr, byte[] rand, int pos) {
 		// Extract random bits
 		long rand_gauss16 = (rand[pos + 0] & 0xFFL) | ((rand[pos + 1] & 0xFFL) << 8);
@@ -1388,20 +1264,17 @@ internal partial class HaetaeEngine {
 		return len;
 	}
 
-	/*
-	 * Samples a full polynomial of Gaussian values (length N).
-	 *
-	 * @param r     output array of sampled values (length N)
-	 * @param signs output sign bytes (length N/8) – each bit indicates sign of corresponding coefficient
-	 * @param sqsum output accumulated squared sum (fp96_76)
-	 * @param seed  64‑byte seed (CRH_BYTES)
-	 * @param nonce 16‑bit nonce
-	 * @param len   number of coefficients to sample (usually N)
-	 */
+	/// <summary>Samples a full polynomial of Gaussian values (length N).</summary>
+	/// <param name="r">output array of sampled values (length N)</param>
+	/// <param name="signs">output sign bytes (length N/8) – each bit indicates sign of corresponding coefficient</param>
+	/// <param name="sqsum">output accumulated squared sum (fp96_76)</param>
+	/// <param name="seed">64‑byte seed (CRH_BYTES)</param>
+	/// <param name="nonce">16‑bit nonce</param>
+	/// <param name="len">number of coefficients to sample (usually N)</param>
 	public static void SampleGaussN(long[] r, int rOff, byte[] signs, int signsOff, long[] sqsum, byte[] seed, short nonce, int len) {
 		// Initialize SHAKE‑256 stream
 		ShakeDigest shake = new ShakeDigest(256);
-		shake.BlockUpdate(seed, 0, HaetaeParameters.CRH_BYTES);
+		shake.BlockUpdate(seed, 0, HaetaeParameters.CrhBytes);
 		shake.Update((byte)(nonce & 0xFF));
 		shake.Update((byte)((nonce >> 8) & 0xFF));
 		byte[] buf = new byte[POLY_HYPERBALL_NBLOCKS * SHAKE256_RATE];
@@ -1427,9 +1300,7 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Multiply‑accumulate: r += a * b (with 48‑bit limbs).
-	 */
+	/// <summary>Multiply‑accumulate: r += a * b (with 48‑bit limbs).</summary>
 	internal static void Mulacc48(long[] r, long a, long b) {
 		long[] tmp = new long[2];
 		Mul48(tmp, a, b);
@@ -1437,9 +1308,7 @@ internal partial class HaetaeEngine {
 		r[1] += tmp[1];
 	}
 
-	/*
-	 * Square a 48‑bit value, produce 96‑bit result with 48‑bit limbs.
-	 */
+	/// <summary>Square a 48‑bit value, produce 96‑bit result with 48‑bit limbs.</summary>
 	internal static void Sq48(long[] r, long a) {
 		Sq64(r, a);
 		r[1] <<= 16;
@@ -1447,9 +1316,7 @@ internal partial class HaetaeEngine {
 		r[0] &= MASK48;
 	}
 
-	/*
-	 * Fixed‑point square: sqx = x * x.
-	 */
+	/// <summary>Fixed‑point square: sqx = x * x.</summary>
 	public static void FixpointSquare(long[] sqx, long[] x) {
 		long[] tmp = new long[2];
 		Sq48(sqx, x[0]);
@@ -1469,9 +1336,7 @@ internal partial class HaetaeEngine {
 		Renormalize(sqx);
 	}
 
-	/*
-	 * Fixed‑point multiplication: xy = x * y.
-	 */
+	/// <summary>Fixed‑point multiplication: xy = x * y.</summary>
 	public static void FixpointMul(long[] xy, long[] x, long[] y) {
 		long[] tmp = new long[2];
 		Mul48(xy, x[0], y[0]);
@@ -1492,26 +1357,20 @@ internal partial class HaetaeEngine {
 		Renormalize(xy);
 	}
 
-	/*
-	 * Fixed‑point addition: xy = x + y.
-	 */
+	/// <summary>Fixed‑point addition: xy = x + y.</summary>
 	public static void FixpointAdd(long[] xy, long[] x, long[] y) {
 		xy[0] = x[0] + y[0];
 		xy[1] = x[1] + y[1];
 	}
 
-	/*
-	 * Fixed‑point subtraction: xminy = x - y.
-	 */
+	/// <summary>Fixed‑point subtraction: xminy = x - y.</summary>
 	public static void FixpointSub(long[] xminy, long[] x, long[] y) {
 		long[] yneg = new long[2];
 		CopyCneg(yneg, y, 1);
 		FixpointAdd(xminy, x, yneg);
 	}
 
-	/*
-	 * Copy with conditional negation: y = (sign ? -x : x).
-	 */
+	/// <summary>Copy with conditional negation: y = (sign ? -x : x).</summary>
 	private static void CopyCneg(long[] y, long[] x, int sign) {
 		long mask = -(long)sign;
 		y[0] = (mask & MASK48) ^ x[0];
@@ -1520,9 +1379,7 @@ internal partial class HaetaeEngine {
 		Renormalize(y);
 	}
 
-	/*
-	 * In‑place conditional negation: x = (sign ? -x : x).
-	 */
+	/// <summary>In‑place conditional negation: x = (sign ? -x : x).</summary>
 	private static void Cneg(long[] x, int sign) {
 		long mask = -(long)sign;
 		x[0] ^= mask & MASK48;
@@ -1531,9 +1388,7 @@ internal partial class HaetaeEngine {
 		Renormalize(x);
 	}
 
-	/*
-	 * In‑place: x = 3/2 - x.
-	 */
+	/// <summary>In‑place: x = 3/2 - x.</summary>
 	private static void FixpointSubFromThreeHalves(long[] x) {
 		Cneg(x, 1);
 		x[1] += 3L << 27;
@@ -1541,10 +1396,10 @@ internal partial class HaetaeEngine {
 		Renormalize(x);
 	}
 
-	/*
-	 * Multiply xy (signed) by y (unsigned) with conditional sign of y.
-	 * xy = xy * y   where y may be negative (interpreted as signed).
-	 */
+	/// <summary>
+	/// Multiply xy (signed) by y (unsigned) with conditional sign of y.
+	/// xy = xy * y   where y may be negative (interpreted as signed).
+	/// </summary>
 	private static void FixpointUnsignedSignedMul(long[] xy, long[] y) {
 		long[] x = new long[2];
 		long[] z = new long[2];
@@ -1554,18 +1409,15 @@ internal partial class HaetaeEngine {
 		CopyCneg(xy, z, sign);
 	}
 
-	/*
-	 * Newton's method to compute 1/sqrt(xhalf).
-	 *
-	 * @param invsqrtx output: 1/sqrt(xhalf)
-	 * @param xhalf    input: x/2 (positive)
-	 */
+	/// <summary>Newton's method to compute 1/sqrt(xhalf).</summary>
+	/// <param name="invsqrtx">output: 1/sqrt(xhalf)</param>
+	/// <param name="xhalf">input: x/2 (positive)</param>
 	public virtual void FixpointNewtonInvSqrt(long[] invsqrtx, long[] xhalf) {
 		long[] tmp = new long[2];
 		long[] tmp2 = new long[2];
 		// First iteration: start_times_threehalves - start_cube * xhalf
-		FixpointMul(tmp, xhalf, @params.GetStartCube());
-		FixpointSub(invsqrtx, @params.GetStartTimesThreehalves(), tmp);
+		FixpointMul(tmp, xhalf, @params.StartCube);
+		FixpointSub(invsqrtx, @params.StartTimesThreehalves, tmp);
 		for (int i = 0; i < 6; i++) {
 			FixpointSquare(tmp, invsqrtx);
 			// tmp = y^2
@@ -1578,125 +1430,101 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Rounds a fixed‑point number: (num + LN/2) >> LN_BITS.
-	 */
+	/// <summary>Rounds a fixed‑point number: (num + LN/2) &gt;&gt; LN_BITS.</summary>
 	private int FixRound(int num) {
-		return (num + @params.GetLnHalf()) >> @params.GetLnBits();
+		return (num + @params.LnHalf) >> @params.LnBits;
 	}
 
-	/*
-	 * Converts a polynomial in fixed‑point representation to a standard polynomial.
-	 *
-	 * @param a output polynomial (length N)
-	 * @param b input fixed‑point polynomial (length N)
-	 */
+	/// <summary>Converts a polynomial in fixed‑point representation to a standard polynomial.</summary>
+	/// <param name="a">output polynomial (length N)</param>
+	/// <param name="b">input fixed‑point polynomial (length N)</param>
 	public virtual void PolyfixRound(int[] a, int[] b) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			a[i] = FixRound(b[i]);
 		}
 	}
 
-	/*
-	 * Converts a vector of length L from fixed‑point to standard representation.
-	 *
-	 * @param a output vector (L x N)
-	 * @param b input fixed‑point vector (L x N)
-	 */
+	/// <summary>Converts a vector of length L from fixed‑point to standard representation.</summary>
+	/// <param name="a">output vector (L x N)</param>
+	/// <param name="b">input fixed‑point vector (L x N)</param>
 	public virtual void PolyfixveclRound(int[][] a, int[][] b) {
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			PolyfixRound(a[i], b[i]);
 		}
 	}
 
-	/*
-	 * Converts a vector of length K from fixed‑point to standard representation.
-	 *
-	 * @param a output vector (K x N)
-	 * @param b input fixed‑point vector (K x N)
-	 */
+	/// <summary>Converts a vector of length K from fixed‑point to standard representation.</summary>
+	/// <param name="a">output vector (K x N)</param>
+	/// <param name="b">input fixed‑point vector (K x N)</param>
 	public virtual void PolyfixveckRound(int[][] a, int[][] b) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyfixRound(a[i], b[i]);
 		}
 	}
 
-	/*
-	 * Applies forward NTT to a polynomial vector of length L.
-	 *
-	 * @param x vector of L polynomials (L x N)
-	 */
+	/// <summary>Applies forward NTT to a polynomial vector of length L.</summary>
+	/// <param name="x">vector of L polynomials (L x N)</param>
 	public virtual void PolyveclNtt(int[][] x) {
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			PolyNtt(x[i]);
 		}
 	}
 
-	/*
-	 * Pointwise multiplication and accumulation for two vectors of length L.
-	 * w = sum_{j=0}^{L-1} (u_j ∘ v_j)   (pointwise multiplication)
-	 *
-	 * @param w output polynomial (length N)
-	 * @param u first vector (L x N)
-	 * @param v second vector (L x N)
-	 */
+	/// <summary>
+	/// Pointwise multiplication and accumulation for two vectors of length L.
+	/// w = sum_{j=0}^{L-1} (u_j ∘ v_j)   (pointwise multiplication)
+	/// </summary>
+	/// <param name="w">output polynomial (length N)</param>
+	/// <param name="u">first vector (L x N)</param>
+	/// <param name="v">second vector (L x N)</param>
 	private void PolyveclPointwiseAccMontgomery(int[] w, int[][] u, int[][] v) {
 		PolyPointwiseMontgomery(w, u[0], v[0]);
-		for (int j = 1; j < @params.GetL(); j++) {
+		for (int j = 1; j < @params.L; j++) {
 			PolyAccPointwiseMontgomery(w, u[j], v[j]);
 		}
 	}
 
-	/*
-	 * Matrix‑vector multiplication: t = mat * v  where mat is K x L, v is length L.
-	 *
-	 * @param t   output vector of length K (each polynomial of length N)
-	 * @param mat matrix of size K x L (each entry is a polynomial)
-	 * @param v   input vector of length L
-	 */
+	/// <summary>Matrix‑vector multiplication: t = mat * v  where mat is K x L, v is length L.</summary>
+	/// <param name="t">output vector of length K (each polynomial of length N)</param>
+	/// <param name="mat">matrix of size K x L (each entry is a polynomial)</param>
+	/// <param name="v">input vector of length L</param>
 	public virtual void PolymatklPointwiseMontgomery(int[][] t, int[][][] mat, int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyveclPointwiseAccMontgomery(t[i], mat[i], v);
 		}
 	}
 
-	/*
-	 * Standard representative modulo 2Q: returns a value in [0, 2Q-1].
-	 */
+	/// <summary>Standard representative modulo 2Q: returns a value in [0, 2Q-1].</summary>
 	public virtual int Freeze2q(int a) {
 		long t = ((long)a * DQREC) >> 32;
-		long r = a - t * HaetaeParameters.DQ;
+		long r = a - t * HaetaeParameters.Dq;
 		// -4Q < r < 4Q
-		r += (r >> 31) & (HaetaeParameters.DQ * 2);
+		r += (r >> 31) & (HaetaeParameters.Dq * 2);
 		// 0 <= r < 4Q
-		r -= ~((r - HaetaeParameters.DQ) >> 31) & HaetaeParameters.DQ;
+		r -= ~((r - HaetaeParameters.Dq) >> 31) & HaetaeParameters.Dq;
 		// 0 <= r < 2Q
 		return (int)r;
 	}
 
-	/*
-	 * Applies freeze2q to a polynomial.
-	 */
+	/// <summary>Applies freeze2q to a polynomial.</summary>
 	public virtual void PolyFreeze2q(int[] a) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			a[i] = Freeze2q(a[i]);
 		}
 	}
 
-	/*
-	 * Applies freeze2q to a vector of length K.
-	 */
+	/// <summary>Applies freeze2q to a vector of length K.</summary>
 	public virtual void PolyveckFreeze2q(int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyFreeze2q(v[i]);
 		}
 	}
 
 	// ---------- CRT Reconstruction ----------
-	/*
-	 * Reconstructs a coefficient from modulo Q and modulo 2 representations.
-	 * w = u + Q if (u XOR v) is odd; else w = u.
-	 */
+	/// <summary>
+	/// Reconstructs a coefficient from modulo Q and modulo 2 representations.
+	/// w = u + Q if (u XOR v) is odd; else w = u.
+	/// </summary>
 	private void PolyFromcrt(int[] w, int[] u, int[] v) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			int xq = u[i];
@@ -1705,10 +1533,10 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Reconstructs from modulo Q only (assuming the modulo 2 part is zero).
-	 * w = u + Q if u is odd; else w = u.
-	 */
+	/// <summary>
+	/// Reconstructs from modulo Q only (assuming the modulo 2 part is zero).
+	/// w = u + Q if u is odd; else w = u.
+	/// </summary>
 	private void PolyFromcrt0(int[] w, int[] u) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			int xq = u[i];
@@ -1716,35 +1544,33 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Vector version: first polynomial uses polyFromcrt with v,
-	 * the remaining use polyFromcrt0.
-	 */
+	/// <summary>
+	/// Vector version: first polynomial uses polyFromcrt with v,
+	/// the remaining use polyFromcrt0.
+	/// </summary>
 	public virtual void PolyveckPolyFromcrt(int[][] w, int[][] u, int[] v) {
 		PolyFromcrt(w[0], u[0], v);
-		for (int i = 1; i < @params.GetK(); i++) {
+		for (int i = 1; i < @params.K; i++) {
 			PolyFromcrt0(w[i], u[i]);
 		}
 	}
 
 	// ---------- Hint Decomposition ----------
-	/*
-	 * Decomposes a coefficient r into its high bits (hint).
-	 * highbits = (r + half_alpha) >> log_alpha, capped at max value.
-	 */
+	/// <summary>
+	/// Decomposes a coefficient r into its high bits (hint).
+	/// highbits = (r + half_alpha) &gt;&gt; log_alpha, capped at max value.
+	/// </summary>
 	private int DecomposeHint(int r) {
-		int hb = (r + @params.GetHalfAlphaHint()) >> @params.GetLogAlphaHint();
-		int maxHint = (HaetaeParameters.DQ - 2) / @params.GetAlphaHint();
+		int hb = (r + @params.HalfAlphaHint) >> @params.LogAlphaHint;
+		int maxHint = (HaetaeParameters.Dq - 2) / @params.AlphaHint;
 		int edgecase = (maxHint - (hb + 1)) >> 31;
 		hb -= maxHint & edgecase;
 		return hb;
 	}
 
-	/*
-	 * Computes hint high bits for a whole vector of length K.
-	 */
+	/// <summary>Computes hint high bits for a whole vector of length K.</summary>
 	public virtual void PolyveckHighbitsHint(int[][] w, int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			int[] wi = w[i];
 			int[] vi = v[i];
 			for (int j = 0; j < HaetaeParameters.N; j++) {
@@ -1754,9 +1580,7 @@ internal partial class HaetaeEngine {
 	}
 
 	// ---------- LSB Extraction ----------
-	/*
-	 * Extracts the least significant bit of each coefficient.
-	 */
+	/// <summary>Extracts the least significant bit of each coefficient.</summary>
 	public virtual void PolyLsb(int[] a0, int[] a) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			a0[i] = a[i] & 1;
@@ -1764,21 +1588,21 @@ internal partial class HaetaeEngine {
 	}
 
 	// ---------- Packing High Bits ----------
-	/*
-	 * Packs the high bits of a polynomial vector into bytes.
-	 * Assumes high bits are in [0, 2^9-1] (for modes 2/3) or [0, 2^8-1] (for mode 5).
-	 */
+	/// <summary>
+	/// Packs the high bits of a polynomial vector into bytes.
+	/// Assumes high bits are in [0, 2^9-1] (for modes 2/3) or [0, 2^8-1] (for mode 5).
+	/// </summary>
 	public virtual void PackVecHighbits(byte[] buf, int offset, int[][] v) {
-		int packedBytesPerPoly = HaetaeParameters.POLY_HIGHBITS_PACKED_BYTES;
-		for (int i = 0; i < @params.GetK(); i++) {
+		int packedBytesPerPoly = HaetaeParameters.PolyHighbitsPackedBytes;
+		for (int i = 0; i < @params.K; i++) {
 			PackPolyHighbits(buf, offset + i * packedBytesPerPoly, v[i]);
 		}
 	}
 
-	/*
-	 * Packs the high bits of a single polynomial.
-	 * Each coefficient is 9 bits (modes 2/3) or 8 bits (mode 5), packed tightly.
-	 */
+	/// <summary>
+	/// Packs the high bits of a single polynomial.
+	/// Each coefficient is 9 bits (modes 2/3) or 8 bits (mode 5), packed tightly.
+	/// </summary>
 	private void PackPolyHighbits(byte[] buf, int offset, int[] a) {
 		if (@params != HaetaeParameters.haetae5) {
 			// Mode 5: 8 bits per coefficient -> simple
@@ -1813,9 +1637,7 @@ internal partial class HaetaeEngine {
 	}
 
 	// ---------- Packing LSBs ----------
-	/*
-	 * Packs the LSB of each coefficient into bytes (1 bit per coefficient).
-	 */
+	/// <summary>Packs the LSB of each coefficient into bytes (1 bit per coefficient).</summary>
 	public virtual void PackPolyLsb(byte[] buf, int offset, int[] a) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			if ((i % 8) == 0) {
@@ -1825,10 +1647,10 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Complex number with 32‑bit fixed‑point real and imaginary parts
-	 * (16 fractional bits).
-	 */
+	/// <summary>
+	/// Complex number with 32‑bit fixed‑point real and imaginary parts
+	/// (16 fractional bits).
+	/// </summary>
 	public partial class ComplexFp32_16 {
 		public int real;
 
@@ -1846,19 +1668,16 @@ internal partial class HaetaeEngine {
 	}
 
 	// ---------- Challenge Generation ----------
-	/*
-	 * Generates the challenge polynomial c from the high bits and LSB of w1, and message mu.
-	 *
-	 * @param c           output challenge polynomial (length N)
-	 * @param highbitsLsb packed high bits and LSB (length = POLYVECK_HIGHBITS_PACKEDBYTES + POLYC_PACKEDBYTES)
-	 * @param mu          message hash (SEED_BYTES)
-	 */
+	/// <summary>Generates the challenge polynomial c from the high bits and LSB of w1, and message mu.</summary>
+	/// <param name="c">output challenge polynomial (length N)</param>
+	/// <param name="highbitsLsb">packed high bits and LSB (length = POLYVECK_HIGHBITS_PACKEDBYTES + POLYC_PACKEDBYTES)</param>
+	/// <param name="mu">message hash (SEED_BYTES)</param>
 	public virtual void PolyChallenge(int[] c, byte[] highbitsLsb, byte[] mu) {
 		if (@params == HaetaeParameters.haetae2 || @params == HaetaeParameters.haetae3) {
 			// Modes 2 & 3: generate a sparse polynomial with exactly TAU ones
 			ShakeDigest shake = new ShakeDigest(256);
 			shake.BlockUpdate(highbitsLsb, 0, highbitsLsb.Length);
-			shake.BlockUpdate(mu, 0, HaetaeParameters.SEED_BYTES);
+			shake.BlockUpdate(mu, 0, HaetaeParameters.SeedBytes);
 			byte[] buf = new byte[SHAKE256_RATE];
 			shake.Output(buf, 0, SHAKE256_RATE);
 			int pos = 0;
@@ -1866,7 +1685,7 @@ internal partial class HaetaeEngine {
 			for (int i = 0; i < HaetaeParameters.N; i++) {
 				c[i] = 0;
 			}
-			for (int i = HaetaeParameters.N - @params.GetTau(); i < HaetaeParameters.N; i++) {
+			for (int i = HaetaeParameters.N - @params.Tau; i < HaetaeParameters.N; i++) {
 				int b;
 				do {
 					if (pos >= SHAKE256_RATE) {
@@ -1884,7 +1703,7 @@ internal partial class HaetaeEngine {
 			// Mode 5: generate a 256-bit string with exactly TAU ones (TAU = 128)
 			ShakeDigest shake = new ShakeDigest(256);
 			shake.BlockUpdate(highbitsLsb, 0, highbitsLsb.Length);
-			shake.BlockUpdate(mu, 0, HaetaeParameters.SEED_BYTES);
+			shake.BlockUpdate(mu, 0, HaetaeParameters.SeedBytes);
 			byte[] buf = new byte[32];
 			shake.OutputFinal(buf, 0, 32);
 			int hwt = 0;
@@ -1915,9 +1734,7 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Hamming weight (population count) of an 8‑bit integer.
-	 */
+	/// <summary>Hamming weight (population count) of an 8‑bit integer.</summary>
 	private static int HammingWeight8(int x) {
 		x = (x & 0x55) + ((x >> 1) & 0x55);
 		x = (x & 0x33) + ((x >> 2) & 0x33);
@@ -1926,86 +1743,78 @@ internal partial class HaetaeEngine {
 	}
 
 	// ---------- Vector Pointwise Multiplication with a Single Polynomial ----------
-	/*
-	 * Pointwise multiplication of each polynomial in vector u (length K) by polynomial v.
-	 * Result stored in w.
-	 */
+	/// <summary>
+	/// Pointwise multiplication of each polynomial in vector u (length K) by polynomial v.
+	/// Result stored in w.
+	/// </summary>
 	public virtual void PolyveckPolyPointwiseMontgomery(int[][] w, int[][] u, int[] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyPointwiseMontgomery(w[i], u[i], v);
 		}
 	}
 
-	/*
-	 * Conditionally negates a vector of length L.
-	 * If b == 0, coefficients unchanged; if b == 1, coefficients are negated.
-	 *
-	 * @param v vector to modify (L x N)
-	 * @param b condition byte (0 or 1)
-	 */
+	/// <summary>
+	/// Conditionally negates a vector of length L.
+	/// If b == 0, coefficients unchanged; if b == 1, coefficients are negated.
+	/// </summary>
+	/// <param name="v">vector to modify (L x N)</param>
+	/// <param name="b">condition byte (0 or 1)</param>
 	public virtual void PolyveclCneg(int[][] v, int b) {
 		int factor = 1 - 2 * b;
 		// 1 if b==0, -1 if b==1
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				v[i][j] *= factor;
 			}
 		}
 	}
 
-	/*
-	 * Conditionally negates a vector of length K.
-	 */
+	/// <summary>Conditionally negates a vector of length K.</summary>
 	public virtual void PolyveckCneg(int[][] v, int b) {
 		int factor = 1 - 2 * b;
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				v[i][j] *= factor;
 			}
 		}
 	}
 
-	/*
-	 * Adds a regular polynomial (scaled by LN) to a fixed‑point polynomial.
-	 * c[i] = a[i] + LN * b[i]
-	 *
-	 * @param c output fixed‑point polynomial
-	 * @param a input fixed‑point polynomial
-	 * @param b input regular polynomial
-	 */
+	/// <summary>
+	/// Adds a regular polynomial (scaled by LN) to a fixed‑point polynomial.
+	/// c[i] = a[i] + LN * b[i]
+	/// </summary>
+	/// <param name="c">output fixed‑point polynomial</param>
+	/// <param name="a">input fixed‑point polynomial</param>
+	/// <param name="b">input regular polynomial</param>
 	private void PolyfixAdd(int[] c, int[] a, int[] b) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
-			c[i] = a[i] + @params.GetLn() * b[i];
+			c[i] = a[i] + @params.Ln * b[i];
 		}
 	}
 
-	/*
-	 * Vector version for length L.
-	 */
+	/// <summary>Vector version for length L.</summary>
 	public virtual void PolyfixveclAdd(int[][] w, int[][] u, int[][] v) {
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			PolyfixAdd(w[i], u[i], v[i]);
 		}
 	}
 
-	/*
-	 * Vector version for length K.
-	 */
+	/// <summary>Vector version for length K.</summary>
 	public virtual void PolyfixveckAdd(int[][] w, int[][] u, int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyfixAdd(w[i], u[i], v[i]);
 		}
 	}
 
 	public virtual long PolyfixveclkSqnorm2(int[][] a, int[][] b) {
 		long ret = 0;
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				long coeff = a[i][j];
 				ret += coeff * coeff;
 			}
 		}
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				long coeff = b[i][j];
 				ret += coeff * coeff;
@@ -2014,64 +1823,56 @@ internal partial class HaetaeEngine {
 		return ret;
 	}
 
-	/*
-	 * Doubles each element of a fixed‑point vector of length L.
-	 * b = 2 * a
-	 */
+	/// <summary>
+	/// Doubles each element of a fixed‑point vector of length L.
+	/// b = 2 * a
+	/// </summary>
 	public virtual void PolyfixveclDouble(int[][] b, int[][] a) {
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				b[i][j] = 2 * a[i][j];
 			}
 		}
 	}
 
-	/*
-	 * Doubles each element of a fixed‑point vector of length K.
-	 */
+	/// <summary>Doubles each element of a fixed‑point vector of length K.</summary>
 	public virtual void PolyfixveckDouble(int[][] b, int[][] a) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				b[i][j] = 2 * a[i][j];
 			}
 		}
 	}
 
-	/*
-	 * Subtracts two fixed‑point polynomials: c = a - b.
-	 */
+	/// <summary>Subtracts two fixed‑point polynomials: c = a - b.</summary>
 	private void PolyfixfixSub(int[] c, int[] a, int[] b) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			c[i] = a[i] - b[i];
 		}
 	}
 
-	/*
-	 * Subtracts two fixed‑point vectors of length L: w = u - v.
-	 */
+	/// <summary>Subtracts two fixed‑point vectors of length L: w = u - v.</summary>
 	public virtual void PolyfixfixveclSub(int[][] w, int[][] u, int[][] v) {
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			PolyfixfixSub(w[i], u[i], v[i]);
 		}
 	}
 
-	/*
-	 * Subtracts two fixed‑point vectors of length K: w = u - v.
-	 */
+	/// <summary>Subtracts two fixed‑point vectors of length K: w = u - v.</summary>
 	public virtual void PolyfixfixveckSub(int[][] w, int[][] u, int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyfixfixSub(w[i], u[i], v[i]);
 		}
 	}
 
-	/*
-	 * Conditionally adds the maximum hint value to negative coefficients.
-	 * This ensures that high‑bits are non‑negative.
-	 * h.coeffs += (h.coeffs < 0) ? ((DQ-2)/ALPHA_HINT) : 0
-	 */
+	/// <summary>
+	/// Conditionally adds the maximum hint value to negative coefficients.
+	/// This ensures that high‑bits are non‑negative.
+	/// h.coeffs += (h.coeffs &lt; 0) ? ((DQ-2)/ALPHA_HINT) : 0
+	/// </summary>
 	public virtual void PolyveckCaddDQ2ALPHA(int[][] h) {
-		int maxHint = (HaetaeParameters.DQ - 2) / @params.GetAlphaHint();
-		for (int i = 0; i < @params.GetK(); i++) {
+		int maxHint = (HaetaeParameters.Dq - 2) / @params.AlphaHint;
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				int coeff = h[i][j];
 				// (coeff >> 31) is -1 if negative, 0 otherwise
@@ -2083,9 +1884,7 @@ internal partial class HaetaeEngine {
 	// ---------- Decomposition for z1 ----------
 	// z1 decompose uses alpha=256: lowbits = r mod 256 centred to [-128, 127];
 	// highbits = round(r/256). Inlined into polyLowbits / polyHighbits.
-	/*
-	 * Extracts the low bits of a polynomial (z1 part).
-	 */
+	/// <summary>Extracts the low bits of a polynomial (z1 part).</summary>
 	public virtual void PolyLowbits(int[] a1, int[] a) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			int lb = a[i] & 0xFF;
@@ -2094,44 +1893,35 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Extracts the low bits of a vector of length L.
-	 */
+	/// <summary>Extracts the low bits of a vector of length L.</summary>
 	public virtual void PolyveclLowbits(int[][] v1, int[][] v) {
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			PolyLowbits(v1[i], v[i]);
 		}
 	}
 
-	/*
-	 * Extracts the high bits of a polynomial (z1 part).
-	 */
+	/// <summary>Extracts the high bits of a polynomial (z1 part).</summary>
 	public virtual void PolyHighbits(int[] a2, int[] a) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			a2[i] = (a[i] + 128) >> 8;
 		}
 	}
 
-	/*
-	 * Extracts the high bits of a vector of length L.
-	 */
+	/// <summary>Extracts the high bits of a vector of length L.</summary>
 	public virtual void PolyveclHighbits(int[][] v2, int[][] v) {
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			PolyHighbits(v2[i], v[i]);
 		}
 	}
 
 	// ---------- Signature Packing ----------
-	/*
-	 * Packs the signature into the output byte array.
-	 *
-	 * @param sig        output signature (length CRYPTO_BYTES)
-	 * @param c          challenge polynomial (coefficients in {0,1})
-	 * @param lowbitsZ1  low bits of z1 (L x N)
-	 * @param highbitsZ1 high bits of z1 (L x N)
-	 * @param h          hint vector (K x N)
-	 * @return 0 on success, 1 if encoding fails
-	 */
+	/// <summary>Packs the signature into the output byte array.</summary>
+	/// <param name="sig">output signature (length CRYPTO_BYTES)</param>
+	/// <param name="c">challenge polynomial (coefficients in {0,1})</param>
+	/// <param name="lowbitsZ1">low bits of z1 (L x N)</param>
+	/// <param name="highbitsZ1">high bits of z1 (L x N)</param>
+	/// <param name="h">hint vector (K x N)</param>
+	/// <returns>0 on success, 1 if encoding fails</returns>
 	public virtual int PackSig(byte[] sig, int[] c, int[][] lowbitsZ1, int[][] highbitsZ1, int[][] h) {
 		int offset = 0;
 		// 1. Pack challenge c (N bits -> N/8 bytes). Branchless: c[i] in {-1, 0, +1},
@@ -2143,14 +1933,14 @@ internal partial class HaetaeEngine {
 		}
 		offset += HaetaeParameters.N / 8;
 		// 2. Pack lowbits of z1 (L * N bytes) – each coefficient is exactly one byte (since lowbits in [-128,127] fits in signed byte)
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			PolyDecomposedPack(sig, offset + HaetaeParameters.N * i, lowbitsZ1[i]);
 		}
-		offset += @params.GetL() * HaetaeParameters.N;
+		offset += @params.L * HaetaeParameters.N;
 		// 3. Encode highbits_z1 and h using custom compression
-		byte[] encodedHbZ1 = new byte[HaetaeParameters.N * @params.GetL()];
+		byte[] encodedHbZ1 = new byte[HaetaeParameters.N * @params.L];
 		// max possible size
-		byte[] encodedH = new byte[HaetaeParameters.N * @params.GetK()];
+		byte[] encodedH = new byte[HaetaeParameters.N * @params.K];
 		int sizeEncHbZ1 = EncodeHbZ1(encodedHbZ1, highbitsZ1);
 		int sizeEncH = EncodeH(encodedH, h);
 		if (sizeEncH == 0 || sizeEncHbZ1 == 0) {
@@ -2158,13 +1948,13 @@ internal partial class HaetaeEngine {
 			// encoding failed
 		}
 		// Check that size offsets are within one byte
-		if (sizeEncH < @params.GetBaseEncH() || sizeEncHbZ1 < @params.GetBaseEncHbZ1() || sizeEncH > @params.GetBaseEncH() + 255 || sizeEncHbZ1 > @params.GetBaseEncHbZ1() + 255) {
+		if (sizeEncH < @params.BaseEncH || sizeEncHbZ1 < @params.BaseEncHbZ1 || sizeEncH > @params.BaseEncH + 255 || sizeEncHbZ1 > @params.BaseEncHbZ1 + 255) {
 			return 1;
 		}
-		int offsetEncHbZ1 = sizeEncHbZ1 - @params.GetBaseEncHbZ1();
-		int offsetEncH = sizeEncH - @params.GetBaseEncH();
+		int offsetEncHbZ1 = sizeEncHbZ1 - @params.BaseEncHbZ1;
+		int offsetEncH = sizeEncH - @params.BaseEncH;
 		// Check total size
-		if (HaetaeParameters.SEED_BYTES + @params.GetL() * HaetaeParameters.N + 2 + sizeEncHbZ1 + sizeEncH > @params.GetCryptoBytes()) {
+		if (HaetaeParameters.SeedBytes + @params.L * HaetaeParameters.N + 2 + sizeEncHbZ1 + sizeEncH > @params.CryptoBytes) {
 			return 1;
 		}
 		sig[offset] = (byte)offsetEncHbZ1;
@@ -2176,30 +1966,25 @@ internal partial class HaetaeEngine {
 		return 0;
 	}
 
-	/*
-	 * Packs a polynomial of decomposed low bits (each coefficient fits in a byte).
-	 * Assumes coefficients are already in the range [-128, 127] and just casts to byte.
-	 */
+	/// <summary>
+	/// Packs a polynomial of decomposed low bits (each coefficient fits in a byte).
+	/// Assumes coefficients are already in the range [-128, 127] and just casts to byte.
+	/// </summary>
 	private void PolyDecomposedPack(byte[] @out, int outOff, int[] a) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			@out[outOff + i] = (byte)a[i];
 		}
 	}
 
-	/*
-	 * Initializes the rANS state.
-	 */
+	/// <summary>Initializes the rANS state.</summary>
 	private static int RansEncInit() {
 		return RANS_BYTE_L;
 	}
 
-	/*
-	 * Encodes a single symbol.
-	 *
-	 * @param r   current rANS state (modified in place via array)
-	 * @param ptr pointer to current output position (wrapped in an array of byte[])
-	 * @param sym symbol descriptor
-	 */
+	/// <summary>Encodes a single symbol.</summary>
+	/// <param name="r">current rANS state (modified in place via array)</param>
+	/// <param name="ptr">pointer to current output position (wrapped in an array of byte[])</param>
+	/// <param name="sym">symbol descriptor</param>
 	private static int RansEncPutSymbol(int[] r, byte[] ptr, int ptrOff, RansEncSymbol sym) {
 		int x = r[0];
 		int x_max = sym.x_max;
@@ -2216,9 +2001,7 @@ internal partial class HaetaeEngine {
 		return ptrOff;
 	}
 
-	/*
-	 * Flushes the remaining rANS state to output (4 bytes, little‑endian).
-	 */
+	/// <summary>Flushes the remaining rANS state to output (4 bytes, little‑endian).</summary>
 	private static int RansEncFlush(int[] state, byte[] ptr, int ptrOff) {
 		int x = state[0];
 		ptrOff -= 4;
@@ -2229,25 +2012,24 @@ internal partial class HaetaeEngine {
 		return ptrOff;
 	}
 
-	/*
-	 * Instance version using HAETAEParameters.
-	 * <p>
-	 * <b>Constant-time note (matches reference C, not regressed):</b> the rANS
-	 * encoder is inherently variable-time — {@code ransEncPutSymbol}'s
-	 * normalisation do-while loop iterates a data-dependent number of times,
-	 * and the symbol-table lookup {@code params.getEsyms_h()[s]} indexes by a
-	 * secret-derived hint coefficient (L3 leak via cache-line side channel).
-	 * The early-return at the out-of-range check is a validity check that
-	 * triggers a rejection-sampling retry; it leaks "this attempt failed",
-	 * which is also leaked by the surrounding loop iteration count. The hint
-	 * coefficients themselves are fully recoverable from a released signature,
-	 * so the cache-timing leak is information-equivalent to the signature.
-	 * Making this routine fully L3 would require constant-time table read
-	 * (mask-and-fold over all 256 entries) and an unconditional full traversal
-	 * — both substantial perf costs not in the reference C either.
-	 */
+	/// <summary>Instance version using HAETAEParameters.</summary>
+	/// <remarks>
+	/// Constant-time note (matches reference C, not regressed): the rANS
+	/// encoder is inherently variable-time — <c>ransEncPutSymbol</c>'s
+	/// normalisation do-while loop iterates a data-dependent number of times,
+	/// and the symbol-table lookup <c>params.getEsyms_h()[s]</c> indexes by a
+	/// secret-derived hint coefficient (L3 leak via cache-line side channel).
+	/// The early-return at the out-of-range check is a validity check that
+	/// triggers a rejection-sampling retry; it leaks "this attempt failed",
+	/// which is also leaked by the surrounding loop iteration count. The hint
+	/// coefficients themselves are fully recoverable from a released signature,
+	/// so the cache-timing leak is information-equivalent to the signature.
+	/// Making this routine fully L3 would require constant-time table read
+	/// (mask-and-fold over all 256 entries) and an unconditional full traversal
+	/// — both substantial perf costs not in the reference C either.
+	/// </remarks>
 	public virtual int EncodeH(byte[] buf, int[][] h) {
-		int sizeH = HaetaeParameters.N * @params.GetK();
+		int sizeH = HaetaeParameters.N * @params.K;
 		byte[] encoding = new byte[sizeH];
 		// upper bound
 		int[] state = new int[1];
@@ -2259,17 +2041,17 @@ internal partial class HaetaeEngine {
 			int coeffIdx = idx % HaetaeParameters.N;
 			int tmp = h[polyIdx][coeffIdx];
 			// Check for out‑of‑range values
-			if (H_CUT < tmp && tmp <= H_CUT + @params.GetOffset_h()) {
+			if (H_CUT < tmp && tmp <= H_CUT + @params.Offset_h) {
 				return 0;
 			}
 			// Map to dense symbol index (branchless: subtract offset iff tmp > H_CUT+offset_h)
 			// diff = (H_CUT + offset_h) - tmp;  sign bit set (-1) iff tmp > H_CUT+offset_h.
-			int diff = (H_CUT + @params.GetOffset_h()) - tmp;
+			int diff = (H_CUT + @params.Offset_h) - tmp;
 			int over = diff >> 31;
-			tmp -= over & @params.GetOffset_h();
+			tmp -= over & @params.Offset_h;
 			int s = tmp;
 			// s is in 0..255 for valid inputs
-			ptr = RansEncPutSymbol(state, encoding, ptr, @params.GetEsyms_h()[s]);
+			ptr = RansEncPutSymbol(state, encoding, ptr, @params.Esyms_h[s]);
 			if (ptr < 4) {
 				return 0;
 				// safety
@@ -2281,18 +2063,17 @@ internal partial class HaetaeEngine {
 		return sizeEncoded;
 	}
 
-	/*
-	 * Encodes the high‑bits of z1 (size L×N).
-	 * <p>
-	 * <b>Constant-time note:</b> same caveats as {@link #encodeH} — the rANS
-	 * encoder and {@code getEsyms_hb_z1()[s]} table lookup are inherently
-	 * variable-time / L3-leaking, matching the reference C implementation. The
-	 * encoded hbZ1 coefficients are fully recoverable from a released
-	 * signature, so the cache-timing leak is information-equivalent to the
-	 * eventual signature output.
-	 */
+	/// <summary>Encodes the high‑bits of z1 (size L×N).</summary>
+	/// <remarks>
+	/// Constant-time note: same caveats as <see cref="HaetaeEngine.EncodeH"/> — the rANS
+	/// encoder and <c>getEsyms_hb_z1()[s]</c> table lookup are inherently
+	/// variable-time / L3-leaking, matching the reference C implementation. The
+	/// encoded hbZ1 coefficients are fully recoverable from a released
+	/// signature, so the cache-timing leak is information-equivalent to the
+	/// eventual signature output.
+	/// </remarks>
 	public virtual int EncodeHbZ1(byte[] buf, int[][] hbZ1) {
-		int sizeHbZ1 = HaetaeParameters.N * @params.GetL();
+		int sizeHbZ1 = HaetaeParameters.N * @params.L;
 		byte[] encoding = new byte[sizeHbZ1];
 		int[] state = new int[1];
 		int ptr = encoding.Length;
@@ -2301,12 +2082,12 @@ internal partial class HaetaeEngine {
 			int idx = i - 1;
 			int polyIdx = idx / HaetaeParameters.N;
 			int coeffIdx = idx % HaetaeParameters.N;
-			int tmp = hbZ1[polyIdx][coeffIdx] + @params.GetOffset_hb_z1();
-			if (tmp < 0 || @params.GetM_hb_z1() <= tmp) {
+			int tmp = hbZ1[polyIdx][coeffIdx] + @params.Offset_hb_z1;
+			if (tmp < 0 || @params.M_hb_z1 <= tmp) {
 				return 0;
 			}
 			int s = tmp;
-			ptr = RansEncPutSymbol(state, encoding, ptr, @params.GetEsyms_hb_z1()[s]);
+			ptr = RansEncPutSymbol(state, encoding, ptr, @params.Esyms_hb_z1[s]);
 			if (ptr < 4) {
 				return 0;
 			}
@@ -2317,9 +2098,7 @@ internal partial class HaetaeEngine {
 		return sizeEncoded;
 	}
 
-	/*
-	 * Multiplies an fp96_76 by a uint64_t scalar and stores the high part (shifted right by 28).
-	 */
+	/// <summary>Multiplies an fp96_76 by a uint64_t scalar and stores the high part (shifted right by 28).</summary>
 	private void FixpointMulHigh(long[] xy, long[] x, long y) {
 		long[] tmp = new long[2];
 		Mul48(xy, x[0], y);
@@ -2334,10 +2113,10 @@ internal partial class HaetaeEngine {
 		Renormalize(xy);
 	}
 
-	/*
-	 * Computes (sample * sqsum + 2^12) >> 13, with sign applied.
-	 * This matches the C function fixpoint_mul_rnd13.
-	 */
+	/// <summary>
+	/// Computes (sample * sqsum + 2^12) &gt;&gt; 13, with sign applied.
+	/// This matches the C function fixpoint_mul_rnd13.
+	/// </summary>
 	public static int FixpointMulRnd13(long x, long[] y, int sign) {
 		// Convert x to fp96_76 format: effectively x * 2^16
 		long[] xx = new long[2];
@@ -2355,12 +2134,12 @@ internal partial class HaetaeEngine {
 
 	public virtual short PolyfixveclkSampleHyperball(int[][] y1, int[][] y2, byte[] b, byte[] seed, short nonce) {
 		short ni = nonce;
-		int totalPolys = @params.GetL() + @params.GetK();
+		int totalPolys = @params.L + @params.K;
 		long[] samples = new long[HaetaeParameters.N * totalPolys];
 		byte[] signs = new byte[(HaetaeParameters.N * totalPolys) / 8];
 		long[] sqsum = new long[2];
 		long[] invsqrt = new long[2];
-		long b0SqLn2 = ((long)(@params.GetB0() * @params.GetB0())) * @params.GetLn() * @params.GetLn();
+		long b0SqLn2 = ((long)(@params.B0 * @params.B0)) * @params.Ln * @params.Ln;
 		do {
 			// Reset squared sum
 			sqsum[0] = 0;
@@ -2382,11 +2161,11 @@ internal partial class HaetaeEngine {
 			// invsqrt = 1 / sqrt(sqsum)
 			FixpointNewtonInvSqrt(invsqrt, sqsum);
 			// sqsum = invsqrt * scale   (scale = (B0 * LN + SQNM/2) << (28-13))
-			long scaleRaw = (long)(@params.GetB0() * @params.GetLn() + @params.GetSqnm() / 2.0);
-			long scale = scaleRaw << (28 - @params.GetLnBits());
+			long scaleRaw = (long)(@params.B0 * @params.Ln + @params.Sqnm / 2.0);
+			long scale = scaleRaw << (28 - @params.LnBits);
 			FixpointMulHigh(sqsum, invsqrt, scale);
 			// Fill y1 (L polynomials)
-			for (int i = 0; i < @params.GetL(); i++) {
+			for (int i = 0; i < @params.L; i++) {
 				for (int j = 0; j < HaetaeParameters.N; j++) {
 					int idx = i * HaetaeParameters.N + j;
 					long sample = samples[idx];
@@ -2395,9 +2174,9 @@ internal partial class HaetaeEngine {
 				}
 			}
 			// Fill y2 (K polynomials)
-			for (int i = 0; i < @params.GetK(); i++) {
+			for (int i = 0; i < @params.K; i++) {
 				for (int j = 0; j < HaetaeParameters.N; j++) {
-					int idx = (@params.GetL() + i) * HaetaeParameters.N + j;
+					int idx = (@params.L + i) * HaetaeParameters.N + j;
 					long sample = samples[idx];
 					int signBit = ((sbyte)signs[idx / 8] >> (idx % 8)) & 1;
 					y2[i][j] = FixpointMulRnd13(sample, sqsum, signBit);
@@ -2406,7 +2185,7 @@ internal partial class HaetaeEngine {
 		} while (PolyfixveclkSqnorm2(y1, y2) > b0SqLn2);
 		// Generate the extra byte b using SHAKE‑256
 		ShakeDigest shake = new ShakeDigest(256);
-		shake.BlockUpdate(seed, 0, HaetaeParameters.CRH_BYTES);
+		shake.BlockUpdate(seed, 0, HaetaeParameters.CrhBytes);
 		shake.Update((byte)(ni & 0xFF));
 		shake.Update((byte)((ni >> 8) & 0xFF));
 		byte[] @out = new byte[1];
@@ -2415,68 +2194,65 @@ internal partial class HaetaeEngine {
 		return ni;
 	}
 
-	/*
-	 * Generates a HAETAE signature.
-	 *
-	 * @param sig output signature byte array (length at least CRYPTO_BYTES)
-	 * @param m   message to sign
-	 * @param pre pre‑hash context (can be empty)
-	 * @param rnd random seed (SEED_BYTES)
-	 * @param sk  secret key (CRYPTO_SECRETKEYBYTES)
-	 * @return the signature length (CRYPTO_BYTES) on success, 0 on failure
-	 */
+	/// <summary>Generates a HAETAE signature.</summary>
+	/// <param name="sig">output signature byte array (length at least CRYPTO_BYTES)</param>
+	/// <param name="m">message to sign</param>
+	/// <param name="pre">pre‑hash context (can be empty)</param>
+	/// <param name="rnd">random seed (SEED_BYTES)</param>
+	/// <param name="sk">secret key (CRYPTO_SECRETKEYBYTES)</param>
+	/// <returns>the signature length (CRYPTO_BYTES) on success, 0 on failure</returns>
 	public virtual int CryptoSignSignatureInternal(byte[] sig, byte[] m, byte[] pre, byte[] rnd, byte[] sk) {
 		// Buffers
-		byte[] buf = new byte[@params.GetPolyveckHighbitsPackedBytes() + HaetaeParameters.POLYC_PACKED_BYTES];
-		byte[] seedbuf = new byte[HaetaeParameters.CRH_BYTES];
-		byte[] key = new byte[HaetaeParameters.SEED_BYTES];
-		byte[] mu = new byte[HaetaeParameters.CRH_BYTES];
+		byte[] buf = new byte[@params.PolyveckHighbitsPackedBytes + HaetaeParameters.PolycPackedBytes];
+		byte[] seedbuf = new byte[HaetaeParameters.CrhBytes];
+		byte[] key = new byte[HaetaeParameters.SeedBytes];
+		byte[] mu = new byte[HaetaeParameters.CrhBytes];
 		byte[] b = new byte[1];
 		short counter = 0;
 		// Secret vectors
-		int[][][] A1 = Arrays.New<int>(@params.GetK(), @params.GetL(), HaetaeParameters.N);
-		int[][] s1 = Arrays.New<int>(@params.GetM(), HaetaeParameters.N);
-		int[][] s2 = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
+		int[][][] A1 = Arrays.New<int>(@params.K, @params.L, HaetaeParameters.N);
+		int[][] s1 = Arrays.New<int>(@params.M, HaetaeParameters.N);
+		int[][] s2 = Arrays.New<int>(@params.K, HaetaeParameters.N);
 		// Unpack secret key
 		UnpackSk(A1, s1, s2, key, sk);
 		// Compute mu = H(pk, pre, m)
 		ShakeDigest shake = new ShakeDigest(256);
-		shake.BlockUpdate(sk, 0, @params.GetPublicKeyBytes());
+		shake.BlockUpdate(sk, 0, @params.PublicKeyBytes);
 		if (pre != null) {
 			shake.BlockUpdate(pre, 0, pre.Length);
 		}
 		shake.BlockUpdate(m, 0, m.Length);
-		shake.OutputFinal(mu, 0, HaetaeParameters.CRH_BYTES);
+		shake.OutputFinal(mu, 0, HaetaeParameters.CrhBytes);
 		// seedbuf = H(key, rnd, mu)
 		shake.Reset();
-		shake.BlockUpdate(key, 0, HaetaeParameters.SEED_BYTES);
-		shake.BlockUpdate(rnd, 0, HaetaeParameters.SEED_BYTES);
-		shake.BlockUpdate(mu, 0, HaetaeParameters.CRH_BYTES);
-		shake.OutputFinal(seedbuf, 0, HaetaeParameters.CRH_BYTES);
+		shake.BlockUpdate(key, 0, HaetaeParameters.SeedBytes);
+		shake.BlockUpdate(rnd, 0, HaetaeParameters.SeedBytes);
+		shake.BlockUpdate(mu, 0, HaetaeParameters.CrhBytes);
+		shake.OutputFinal(seedbuf, 0, HaetaeParameters.CrhBytes);
 		// NTT of secret vectors
 		PolyvecmNtt(s1);
 		PolyveckNtt(s2);
 		// Temporary arrays for the rejection loop
-		int[][] y1 = Arrays.New<int>(@params.GetL(), HaetaeParameters.N);
-		int[][] y2 = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
-		int[][] z1 = Arrays.New<int>(@params.GetL(), HaetaeParameters.N);
-		int[][] z2 = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
-		int[][] z1rnd = Arrays.New<int>(@params.GetL(), HaetaeParameters.N);
-		int[][] z2rnd = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
-		int[][] Ay = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
-		int[][] highbits = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
+		int[][] y1 = Arrays.New<int>(@params.L, HaetaeParameters.N);
+		int[][] y2 = Arrays.New<int>(@params.K, HaetaeParameters.N);
+		int[][] z1 = Arrays.New<int>(@params.L, HaetaeParameters.N);
+		int[][] z2 = Arrays.New<int>(@params.K, HaetaeParameters.N);
+		int[][] z1rnd = Arrays.New<int>(@params.L, HaetaeParameters.N);
+		int[][] z2rnd = Arrays.New<int>(@params.K, HaetaeParameters.N);
+		int[][] Ay = Arrays.New<int>(@params.K, HaetaeParameters.N);
+		int[][] highbits = Arrays.New<int>(@params.K, HaetaeParameters.N);
 		int[] lsb = new int[HaetaeParameters.N];
 		int[] c = new int[HaetaeParameters.N];
 		int[] chat = new int[HaetaeParameters.N];
-		int[][] cs1 = Arrays.New<int>(@params.GetL(), HaetaeParameters.N);
-		int[][] cs2 = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
-		int[][] h = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
-		int[][] lb_z1 = Arrays.New<int>(@params.GetL(), HaetaeParameters.N);
-		int[][] hb_z1 = Arrays.New<int>(@params.GetL(), HaetaeParameters.N);
+		int[][] cs1 = Arrays.New<int>(@params.L, HaetaeParameters.N);
+		int[][] cs2 = Arrays.New<int>(@params.K, HaetaeParameters.N);
+		int[][] h = Arrays.New<int>(@params.K, HaetaeParameters.N);
+		int[][] lb_z1 = Arrays.New<int>(@params.L, HaetaeParameters.N);
+		int[][] hb_z1 = Arrays.New<int>(@params.L, HaetaeParameters.N);
 		long reject1;
 		long reject2;
-		long b0SqLn2 = ((long)(@params.GetB0() * @params.GetB0())) * @params.GetLn() * @params.GetLn();
-		long b1SqLn2 = ((long)(@params.GetB1() * @params.GetB1())) * @params.GetLn() * @params.GetLn();
+		long b0SqLn2 = ((long)(@params.B0 * @params.B0)) * @params.Ln * @params.Ln;
+		long b1SqLn2 = ((long)(@params.B1 * @params.B1)) * @params.Ln * @params.Ln;
 		while (true) {
 			// 1. Sample y1, y2 and b from hyperball
 			counter = PolyfixveclkSampleHyperball(y1, y2, b, seedbuf, counter);
@@ -2499,14 +2275,14 @@ internal partial class HaetaeEngine {
 			PolyLsb(lsb, z1rnd0);
 			// 7. Pack highbits and LSB
 			PackVecHighbits(buf, 0, highbits);
-			PackPolyLsb(buf, @params.GetPolyveckHighbitsPackedBytes(), lsb);
+			PackPolyLsb(buf, @params.PolyveckHighbitsPackedBytes, lsb);
 			// 8. Generate challenge c
 			PolyChallenge(c, buf, mu);
 			// 9. Compute cs = c * s
 			cs1[0] = (int[])((int[])c.Clone());
 			chat = (int[])((int[])c.Clone());
 			PolyNtt(chat);
-			for (int i = 1; i < @params.GetL(); i++) {
+			for (int i = 1; i < @params.L; i++) {
 				PolyPointwiseMontgomery(cs1[i], chat, s1[i - 1]);
 				PolyInvnttTomont(cs1[i]);
 			}
@@ -2521,8 +2297,8 @@ internal partial class HaetaeEngine {
 			long normZ = PolyfixveclkSqnorm2(z1, z2);
 			reject1 = (b1SqLn2 - normZ) >>> 63;
 			reject1 &= 1;
-			int[][] z1tmp = Arrays.New<int>(@params.GetL(), HaetaeParameters.N);
-			int[][] z2tmp = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
+			int[][] z1tmp = Arrays.New<int>(@params.L, HaetaeParameters.N);
+			int[][] z2tmp = Arrays.New<int>(@params.K, HaetaeParameters.N);
 			PolyfixveclDouble(z1tmp, z1);
 			PolyfixveckDouble(z2tmp, z2);
 			PolyfixfixveclSub(z1tmp, z1tmp, y1);
@@ -2538,7 +2314,7 @@ internal partial class HaetaeEngine {
 			PolyfixveclRound(z1rnd, z1);
 			PolyfixveckRound(z2rnd, z2);
 			PolyveckDouble(z2rnd);
-			int[][] htmp = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
+			int[][] htmp = Arrays.New<int>(@params.K, HaetaeParameters.N);
 			PolyveckSub(htmp, Ay, z2rnd);
 			PolyveckFreeze2q(htmp);
 			PolyveckHighbitsHint(htmp, htmp);
@@ -2551,20 +2327,19 @@ internal partial class HaetaeEngine {
 			// challenge bits and the previous attempt's bytes would linger).
 			Arrays.Fill(sig, unchecked((byte)(0)));
 			if (PackSig(sig, c, lb_z1, hb_z1, h) == 0) {
-				return @params.GetCryptoBytes();
+				return @params.CryptoBytes;
 			}
 			// Packing failed (signature too big); retry with new sample.
 		}
 	}
 
-	/*
-	 * Unpacks a decomposed polynomial from a byte array.
-	 * Each coefficient is stored as a single signed byte.
-	 *
-	 * @param a   output polynomial (length N)
-	 * @param buf input byte array
-	 * @param off offset in buf where the polynomial begins
-	 */
+	/// <summary>
+	/// Unpacks a decomposed polynomial from a byte array.
+	/// Each coefficient is stored as a single signed byte.
+	/// </summary>
+	/// <param name="a">output polynomial (length N)</param>
+	/// <param name="buf">input byte array</param>
+	/// <param name="off">offset in buf where the polynomial begins</param>
 	public virtual void PolyDecomposedUnpack(int[] a, byte[] buf, int off) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			a[i] = (sbyte)buf[off + i];
@@ -2572,14 +2347,11 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Initializes the rANS decoder by reading the first 4 bytes of the input.
-	 *
-	 * @param state output state (element 0 set to the read value)
-	 * @param ptr   pointer to input position (wrapped in 1‑element array)
-	 * @param buf   input byte array
-	 * @return 0 on success, 1 if initial state is out of range
-	 */
+	/// <summary>Initializes the rANS decoder by reading the first 4 bytes of the input.</summary>
+	/// <param name="state">output state (element 0 set to the read value)</param>
+	/// <param name="ptr">pointer to input position (wrapped in 1‑element array)</param>
+	/// <param name="buf">input byte array</param>
+	/// <returns>0 on success, 1 if initial state is out of range</returns>
 	private static int RansDecInit(int[] state, int[] ptr, byte[] buf) {
 		int p = ptr[0];
 		if (p + 4 > buf.Length) {
@@ -2597,24 +2369,19 @@ internal partial class HaetaeEngine {
 		return 0;
 	}
 
-	/*
-	 * Returns the current symbol bucket (lower scale_bits of state).
-	 */
+	/// <summary>Returns the current symbol bucket (lower scale_bits of state).</summary>
 	private static int RansDecGet(int state, int scaleBits) {
 		return state & ((1 << scaleBits) - 1);
 	}
 
-	/*
-	 * Advances the rANS state by one symbol.
-	 *
-	 * @param state     current state (modified in place via array)
-	 * @param ptr       pointer to input position (modified)
-	 * @param buf       input byte array
-	 * @param endIdx    index after the last valid byte (exclusive)
-	 * @param start     start of symbol range
-	 * @param freq      symbol frequency
-	 * @param scaleBits scale bits (usually 10)
-	 */
+	/// <summary>Advances the rANS state by one symbol.</summary>
+	/// <param name="state">current state (modified in place via array)</param>
+	/// <param name="ptr">pointer to input position (modified)</param>
+	/// <param name="buf">input byte array</param>
+	/// <param name="endIdx">index after the last valid byte (exclusive)</param>
+	/// <param name="start">start of symbol range</param>
+	/// <param name="freq">symbol frequency</param>
+	/// <param name="scaleBits">scale bits (usually 10)</param>
 	private static void RansDecAdvance(int[] state, int[] ptr, byte[] buf, int endIdx, int start, int freq, int scaleBits) {
 		int mask = (1 << scaleBits) - 1;
 		int x = state[0];
@@ -2630,32 +2397,24 @@ internal partial class HaetaeEngine {
 		state[0] = x;
 	}
 
-	/*
-	 * Advances the state using a precomputed decoder symbol.
-	 */
+	/// <summary>Advances the state using a precomputed decoder symbol.</summary>
 	private static void RansDecAdvanceSymbol(int[] state, int[] ptr, byte[] buf, int endIdx, RansDecSymbol sym, int scaleBits) {
 		RansDecAdvance(state, ptr, buf, endIdx, sym.start, sym.freq, scaleBits);
 	}
 
-	/*
-	 * Verifies that the final state equals RANS_BYTE_L.
-	 *
-	 * @return 0 on success, 1 on failure
-	 */
+	/// <summary>Verifies that the final state equals RANS_BYTE_L.</summary>
+	/// <returns>0 on success, 1 on failure</returns>
 	private static int RansDecVerify(int state) {
 		return (state == RANS_BYTE_L) ? 0 : 1;
 	}
 
-	/*
-	 * Decodes the high‑bits of z1 (size L×N) from the compressed input.
-	 *
-	 * @param hbZ1   output array (flattened: L×N coefficients)
-	 * @param buf    input byte array containing compressed data
-	 * @param sizeIn number of bytes in the compressed block
-	 * @return 0 on success, 1 on error
-	 */
+	/// <summary>Decodes the high‑bits of z1 (size L×N) from the compressed input.</summary>
+	/// <param name="hbZ1">output array (flattened: L×N coefficients)</param>
+	/// <param name="buf">input byte array containing compressed data</param>
+	/// <param name="sizeIn">number of bytes in the compressed block</param>
+	/// <returns>0 on success, 1 on error</returns>
 	public virtual int DecodeHbZ1(int[] hbZ1, byte[] buf, int sizeIn) {
-		int sizeHbZ1 = HaetaeParameters.N * @params.GetL();
+		int sizeHbZ1 = HaetaeParameters.N * @params.L;
 		int[] state = new int[1];
 		int[] ptr = new int[1];
 		ptr[0] = 0;
@@ -2665,12 +2424,12 @@ internal partial class HaetaeEngine {
 		}
 		for (int i = 0; i < sizeHbZ1; i++) {
 			int bucket = RansDecGet(state[0], SCALE_BITS);
-			int s = @params.GetSymbolH_z1()[bucket];
-			if (s >= @params.GetM_hb_z1()) {
+			int s = @params.SymbolH_z1[bucket];
+			if (s >= @params.M_hb_z1) {
 				return 1;
 			}
-			hbZ1[i] = s - @params.GetOffset_hb_z1();
-			RansDecAdvanceSymbol(state, ptr, buf, endIdx, @params.GetDsyms_hb_z1()[s], SCALE_BITS);
+			hbZ1[i] = s - @params.Offset_hb_z1;
+			RansDecAdvanceSymbol(state, ptr, buf, endIdx, @params.Dsyms_hb_z1[s], SCALE_BITS);
 		}
 		if (RansDecVerify(state[0]) != 0) {
 			return 1;
@@ -2681,16 +2440,13 @@ internal partial class HaetaeEngine {
 		return 0;
 	}
 
-	/*
-	 * Decodes the hint vector h (size K×N) from the compressed input.
-	 *
-	 * @param h      output array (flattened: K×N coefficients)
-	 * @param buf    input byte array
-	 * @param sizeIn number of bytes in the compressed block
-	 * @return 0 on success, 1 on error
-	 */
+	/// <summary>Decodes the hint vector h (size K×N) from the compressed input.</summary>
+	/// <param name="h">output array (flattened: K×N coefficients)</param>
+	/// <param name="buf">input byte array</param>
+	/// <param name="sizeIn">number of bytes in the compressed block</param>
+	/// <returns>0 on success, 1 on error</returns>
 	public virtual int DecodeH(int[] h, byte[] buf, int sizeIn) {
-		int sizeH = HaetaeParameters.N * @params.GetK();
+		int sizeH = HaetaeParameters.N * @params.K;
 		int[] state = new int[1];
 		int[] ptr = new int[1];
 		ptr[0] = 0;
@@ -2698,16 +2454,16 @@ internal partial class HaetaeEngine {
 		if (RansDecInit(state, ptr, buf) != 0) {
 			return 1;
 		}
-		short[] symbolH = @params.GetSymbolH();
+		short[] symbolH = @params.SymbolH;
 		// Need to add this getter to HAETAEParameters
-		RansDecSymbol[] dsyms = @params.GetDsyms_h();
+		RansDecSymbol[] dsyms = @params.Dsyms_h;
 		for (int i = 0; i < sizeH; i++) {
 			int bucket = RansDecGet(state[0], SCALE_BITS);
 			int s = symbolH[bucket];
-			if (s >= @params.GetM_h()) {
+			if (s >= @params.M_h) {
 				return 1;
 			}
-			int tmp = (H_CUT < s) ? (s + @params.GetOffset_h()) : s;
+			int tmp = (H_CUT < s) ? (s + @params.Offset_h) : s;
 			h[i] = tmp;
 			RansDecAdvanceSymbol(state, ptr, buf, endIdx, dsyms[s], SCALE_BITS);
 		}
@@ -2720,16 +2476,13 @@ internal partial class HaetaeEngine {
 		return 0;
 	}
 
-	/*
-	 * Unpacks a HAETAE signature into its components.
-	 *
-	 * @param c          output challenge polynomial (length N, coefficients 0/1)
-	 * @param lowbitsZ1  output low bits of z1 (L × N)
-	 * @param highbitsZ1 output high bits of z1 (L × N)
-	 * @param h          output hint vector (K × N)
-	 * @param sig        input signature byte array (length CRYPTO_BYTES)
-	 * @return 0 on success, 1 if the signature is malformed
-	 */
+	/// <summary>Unpacks a HAETAE signature into its components.</summary>
+	/// <param name="c">output challenge polynomial (length N, coefficients 0/1)</param>
+	/// <param name="lowbitsZ1">output low bits of z1 (L × N)</param>
+	/// <param name="highbitsZ1">output high bits of z1 (L × N)</param>
+	/// <param name="h">output hint vector (K × N)</param>
+	/// <param name="sig">input signature byte array (length CRYPTO_BYTES)</param>
+	/// <returns>0 on success, 1 if the signature is malformed</returns>
 	public virtual int UnpackSig(int[] c, int[][] lowbitsZ1, int[][] highbitsZ1, int[][] h, byte[] sig) {
 		int offset = 0;
 		// 1. Unpack challenge c (N bits → N/8 bytes)
@@ -2738,44 +2491,44 @@ internal partial class HaetaeEngine {
 		}
 		offset += HaetaeParameters.N / 8;
 		// 2. Unpack low bits of z1 (L polynomials, each N signed bytes)
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			PolyDecomposedUnpack(lowbitsZ1[i], sig, offset + HaetaeParameters.N * i);
 		}
-		offset += @params.GetL() * HaetaeParameters.N;
+		offset += @params.L * HaetaeParameters.N;
 		// 3. Read compressed sizes (1 byte offset each)
-		int sizeEncHbZ1 = (sig[offset] & 0xFF) + @params.GetBaseEncHbZ1();
-		int sizeEncH = (sig[offset + 1] & 0xFF) + @params.GetBaseEncH();
+		int sizeEncHbZ1 = (sig[offset] & 0xFF) + @params.BaseEncHbZ1;
+		int sizeEncH = (sig[offset + 1] & 0xFF) + @params.BaseEncH;
 		offset += 2;
 		// Check overall size
-		int minTotal = 2 + @params.GetL() * HaetaeParameters.N + HaetaeParameters.SEED_BYTES + sizeEncH + sizeEncHbZ1;
-		if (@params.GetCryptoBytes() < minTotal) {
+		int minTotal = 2 + @params.L * HaetaeParameters.N + HaetaeParameters.SeedBytes + sizeEncH + sizeEncHbZ1;
+		if (@params.CryptoBytes < minTotal) {
 			return 1;
 		}
 		// 4. Decode highbits of z1
-		int[] flatHbZ1 = new int[HaetaeParameters.N * @params.GetL()];
+		int[] flatHbZ1 = new int[HaetaeParameters.N * @params.L];
 		byte[] encHbZ1 = new byte[sizeEncHbZ1];
 		JavaSystem.Arraycopy(sig, offset, encHbZ1, 0, sizeEncHbZ1);
 		if (DecodeHbZ1(flatHbZ1, encHbZ1, sizeEncHbZ1) != 0) {
 			return 1;
 		}
 		// Reshape into 2D array
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			JavaSystem.Arraycopy(flatHbZ1, i * HaetaeParameters.N, highbitsZ1[i], 0, HaetaeParameters.N);
 		}
 		offset += sizeEncHbZ1;
 		// 5. Decode hint h
-		int[] flatH = new int[HaetaeParameters.N * @params.GetK()];
+		int[] flatH = new int[HaetaeParameters.N * @params.K];
 		byte[] encH = new byte[sizeEncH];
 		JavaSystem.Arraycopy(sig, offset, encH, 0, sizeEncH);
 		if (DecodeH(flatH, encH, sizeEncH) != 0) {
 			return 1;
 		}
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			JavaSystem.Arraycopy(flatH, i * HaetaeParameters.N, h[i], 0, HaetaeParameters.N);
 		}
 		offset += sizeEncH;
 		// 6. Verify zero padding
-		for (int i = offset; i < @params.GetCryptoBytes(); i++) {
+		for (int i = offset; i < @params.CryptoBytes; i++) {
 			if (sig[i] != 0) {
 				return 1;
 			}
@@ -2784,10 +2537,10 @@ internal partial class HaetaeEngine {
 	}
 
 	// ---------- Polynomial Composition ----------
-	/*
-	 * Composes a polynomial from its high and low parts.
-	 * a = 256 * ha + la
-	 */
+	/// <summary>
+	/// Composes a polynomial from its high and low parts.
+	/// a = 256 * ha + la
+	/// </summary>
 	public virtual void PolyCompose(int[] a, int[] ha, int[] la) {
 		for (int i = 0; i < HaetaeParameters.N; i++) {
 			a[i] = ha[i] * 256 + la[i];
@@ -2795,12 +2548,10 @@ internal partial class HaetaeEngine {
 	}
 
 	// ---------- Squared Norms ----------
-	/*
-	 * Computes the squared ℓ₂‑norm of a vector of length L.
-	 */
+	/// <summary>Computes the squared ℓ₂‑norm of a vector of length L.</summary>
 	public virtual long PolyveclSqnorm2(int[][] a) {
 		long ret = 0;
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				long coeff = a[i][j];
 				ret += coeff * coeff;
@@ -2809,12 +2560,10 @@ internal partial class HaetaeEngine {
 		return ret;
 	}
 
-	/*
-	 * Computes the squared ℓ₂‑norm of a vector of length K.
-	 */
+	/// <summary>Computes the squared ℓ₂‑norm of a vector of length K.</summary>
 	public virtual long PolyveckSqnorm2(int[][] b) {
 		long ret = 0;
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				long coeff = b[i][j];
 				ret += coeff * coeff;
@@ -2824,13 +2573,13 @@ internal partial class HaetaeEngine {
 	}
 
 	// ---------- Vector Operations for Verification ----------
-	/*
-	 * Conditional subtraction: v -= maxHint if v >= maxHint.
-	 * maxHint = (DQ - 2) / ALPHA_HINT
-	 */
+	/// <summary>
+	/// Conditional subtraction: v -= maxHint if v &gt;= maxHint.
+	/// maxHint = (DQ - 2) / ALPHA_HINT
+	/// </summary>
 	public virtual void PolyveckCsubDQ2ALPHA(int[][] v) {
-		int maxHint = (HaetaeParameters.DQ - 2) / @params.GetAlphaHint();
-		for (int i = 0; i < @params.GetK(); i++) {
+		int maxHint = (HaetaeParameters.Dq - 2) / @params.AlphaHint;
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				int coeff = v[i][j];
 				// if coeff >= maxHint, subtract maxHint
@@ -2840,23 +2589,19 @@ internal partial class HaetaeEngine {
 		}
 	}
 
-	/*
-	 * Multiplies each coefficient by ALPHA_HINT.
-	 */
+	/// <summary>Multiplies each coefficient by ALPHA_HINT.</summary>
 	public virtual void PolyveckMulAlpha(int[][] v, int[][] u) {
-		int alpha = @params.GetAlphaHint();
-		for (int i = 0; i < @params.GetK(); i++) {
+		int alpha = @params.AlphaHint;
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				v[i][j] = u[i][j] * alpha;
 			}
 		}
 	}
 
-	/*
-	 * Reduces each coefficient to the centered representation modulo 2Q.
-	 */
+	/// <summary>Reduces each coefficient to the centered representation modulo 2Q.</summary>
 	public virtual void PolyveckReduce2q(int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			PolyReduce2q(v[i]);
 		}
 	}
@@ -2870,59 +2615,54 @@ internal partial class HaetaeEngine {
 	private int Reduce32_2q(int a) {
 		// Use DQREC (precomputed reciprocal for 2Q)
 		long t = ((long)a * DQREC) >> 32;
-		long r = a - t * HaetaeParameters.DQ;
+		long r = a - t * HaetaeParameters.Dq;
 		// -4Q < r < 4Q
-		r += (r >> 31) & (HaetaeParameters.DQ * 2);
+		r += (r >> 31) & (HaetaeParameters.Dq * 2);
 		// 0 <= r < 4Q
-		r -= ~((r - HaetaeParameters.DQ) >> 31) & HaetaeParameters.DQ;
+		r -= ~((r - HaetaeParameters.Dq) >> 31) & HaetaeParameters.Dq;
 		// 0 <= r < 2Q
 		// Centered representation: if r >= Q, subtract 2Q (i.e., r - 2Q)
-		r -= ~((r - HaetaeParameters.Q) >> 31) & HaetaeParameters.DQ;
+		r -= ~((r - HaetaeParameters.Q) >> 31) & HaetaeParameters.Dq;
 		return (int)r;
 	}
 
-	/*
-	 * Divides each coefficient by 2 (arithmetic right shift).
-	 */
+	/// <summary>Divides each coefficient by 2 (arithmetic right shift).</summary>
 	public virtual void PolyveckDiv2(int[][] v) {
-		for (int i = 0; i < @params.GetK(); i++) {
+		for (int i = 0; i < @params.K; i++) {
 			for (int j = 0; j < HaetaeParameters.N; j++) {
 				v[i][j] >>= 1;
 			}
 		}
 	}
 
-	/*
-	 * Verifies a HAETAE signature.
-	 *
-	 * @param sig signature byte array (length CRYPTO_BYTES)
-	 * @param m   message to verify
-	 * @param pre pre‑hash context (can be empty)
-	 * @param vk  public key byte array (CRYPTO_PUBLICKEYBYTES)
-	 * @return 0 if signature is valid, -1 otherwise
-	 */
+	/// <summary>Verifies a HAETAE signature.</summary>
+	/// <param name="sig">signature byte array (length CRYPTO_BYTES)</param>
+	/// <param name="m">message to verify</param>
+	/// <param name="pre">pre‑hash context (can be empty)</param>
+	/// <param name="vk">public key byte array (CRYPTO_PUBLICKEYBYTES)</param>
+	/// <returns>0 if signature is valid, -1 otherwise</returns>
 	public virtual bool CryptoSignVerifyInternal(byte[] sig, byte[] m, byte[] pre, byte[] vk) {
 		// 1. Check signature length
-		if (sig.Length != @params.GetCryptoBytes()) {
+		if (sig.Length != @params.CryptoBytes) {
 			return false;
 		}
 		// Buffers
-		byte[] buf = new byte[@params.GetPolyveckHighbitsPackedBytes() + HaetaeParameters.POLYC_PACKED_BYTES];
-		byte[] mu = new byte[HaetaeParameters.SEED_BYTES];
+		byte[] buf = new byte[@params.PolyveckHighbitsPackedBytes + HaetaeParameters.PolycPackedBytes];
+		byte[] mu = new byte[HaetaeParameters.SeedBytes];
 		// Matrix A1 (K × L)
-		int[][][] A1 = Arrays.New<int>(@params.GetK(), @params.GetL(), HaetaeParameters.N);
+		int[][][] A1 = Arrays.New<int>(@params.K, @params.L, HaetaeParameters.N);
 		// Vectors and polynomials
-		int[][] highz = Arrays.New<int>(@params.GetL(), HaetaeParameters.N);
+		int[][] highz = Arrays.New<int>(@params.L, HaetaeParameters.N);
 		// high bits of z1
-		int[][] lowz = Arrays.New<int>(@params.GetL(), HaetaeParameters.N);
+		int[][] lowz = Arrays.New<int>(@params.L, HaetaeParameters.N);
 		// low bits of z1
-		int[][] z1 = Arrays.New<int>(@params.GetL(), HaetaeParameters.N);
+		int[][] z1 = Arrays.New<int>(@params.L, HaetaeParameters.N);
 		// reconstructed z1
-		int[][] h = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
+		int[][] h = Arrays.New<int>(@params.K, HaetaeParameters.N);
 		// hint vector
-		int[][] highbits = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
-		int[][] w = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
-		int[][] z2 = Arrays.New<int>(@params.GetK(), HaetaeParameters.N);
+		int[][] highbits = Arrays.New<int>(@params.K, HaetaeParameters.N);
+		int[][] w = Arrays.New<int>(@params.K, HaetaeParameters.N);
+		int[][] z2 = Arrays.New<int>(@params.K, HaetaeParameters.N);
 		int[] c = new int[HaetaeParameters.N];
 		int[] cprime = new int[HaetaeParameters.N];
 		int[] wprime = new int[HaetaeParameters.N];
@@ -2933,7 +2673,7 @@ internal partial class HaetaeEngine {
 			return false;
 		}
 		// 4. Compose z1 = 256 * highz + lowz
-		for (int i = 0; i < @params.GetL(); i++) {
+		for (int i = 0; i < @params.L; i++) {
 			PolyCompose(z1[i], highz[i], lowz[i]);
 		}
 		// 5. Compute squared norm of z1 and w' = LSB(z1[0] - c)
@@ -2964,20 +2704,20 @@ internal partial class HaetaeEngine {
 		PolyveckReduce2q(z2);
 		PolyveckDiv2(z2);
 		// 10. Check final norm
-		if (sqnorm2 + PolyveckSqnorm2(z2) > @params.GetB2Sq()) {
+		if (sqnorm2 + PolyveckSqnorm2(z2) > @params.B2Sq) {
 			return false;
 		}
 		// 11. Compute challenge c' and compare
 		PackVecHighbits(buf, 0, w);
-		PackPolyLsb(buf, @params.GetPolyveckHighbitsPackedBytes(), wprime);
+		PackPolyLsb(buf, @params.PolyveckHighbitsPackedBytes, wprime);
 		// mu = H(pk, pre, m)
 		ShakeDigest shake = new ShakeDigest(256);
-		shake.BlockUpdate(vk, 0, @params.GetPublicKeyBytes());
+		shake.BlockUpdate(vk, 0, @params.PublicKeyBytes);
 		if (pre != null) {
 			shake.BlockUpdate(pre, 0, pre.Length);
 		}
 		shake.BlockUpdate(m, 0, m.Length);
-		shake.OutputFinal(mu, 0, HaetaeParameters.SEED_BYTES);
+		shake.OutputFinal(mu, 0, HaetaeParameters.SeedBytes);
 		PolyChallenge(cprime, buf, mu);
 		// Compare c and c'
 		return global::Org.BouncyCastle.Utilities.Arrays.AreEqual(c, cprime);

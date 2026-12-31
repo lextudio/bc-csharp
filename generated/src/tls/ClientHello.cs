@@ -42,11 +42,11 @@ public partial class ClientHello {
 		}
 	}
 
-	/*
-	 * @deprecated Use {@link #getVersion()} instead.
-	 */
-	public virtual ProtocolVersion GetClientVersion() {
-		return version;
+	/// <remarks>Deprecated. Use <see cref="ClientHello.Version"/> instead.</remarks>
+	public virtual ProtocolVersion ClientVersion {
+		get {
+			return version;
+		}
 	}
 
 	public virtual byte[] Cookie {
@@ -79,14 +79,10 @@ public partial class ClientHello {
 		}
 	}
 
-	/*
-	 * Encode this {@link ClientHello} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
-	public virtual void Encode(TlsContext context, System.IO.Stream output) {
+	/// <summary>Encode this <see cref="ClientHello"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public virtual void Encode(ITlsContext context, System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (bindersSize < 0) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
@@ -102,17 +98,14 @@ public partial class ClientHello {
 		TlsProtocol.WriteExtensions(output_, extensions, bindersSize);
 	}
 
-	/*
-	 * Parse a {@link ClientHello} from a {@link ByteArrayInputStream}.
-	 *
-	 * @param messageInput
-	 *            the {@link ByteArrayInputStream} to parse from.
-	 * @param dtlsOutput
-	 *            for DTLS this should be non-null; the input is copied to this
-	 *            {@link OutputStream}, minus the cookie field.
-	 * @return a {@link ClientHello} object.
-	 * @throws TlsFatalAlert
-	 */
+	/// <summary>Parse a <see cref="ClientHello"/> from a <c>ByteArrayInputStream</c>.</summary>
+	/// <param name="messageInput">the <c>ByteArrayInputStream</c> to parse from.</param>
+	/// <param name="dtlsOutput">
+	/// for DTLS this should be non-null; the input is copied to this
+	///            <c>OutputStream</c>, minus the cookie field.
+	/// </param>
+	/// <returns>a <see cref="ClientHello"/> object.</returns>
+	/// <exception cref="TlsFatalAlert"></exception>
 	public static ClientHello Parse(ByteArrayInputStream messageInput, OutputStream dtlsOutput) {
 		try {
 			return ImplParse(messageInput, dtlsOutput);

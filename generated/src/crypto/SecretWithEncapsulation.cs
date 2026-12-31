@@ -2,21 +2,13 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Interface describing secret with encapsulation details.
- */
+/// <summary>Interface describing secret with encapsulation details.</summary>
 public partial interface ISecretWithEncapsulation : Destroyable {
-	/*
-	 * Return the secret associated with the encapsulation.
-	 *
-	 * @return the secret the encapsulation is for.
-	 */
-	byte[] GetSecret();
+	/// <summary>Return the secret associated with the encapsulation.</summary>
+	/// <value>the secret the encapsulation is for.</value>
+	byte[] Secret { get; }
 
-	/*
-	 * Return the data that carries the secret in its encapsulated form.
-	 *
-	 * @return the encapsulation of the secret.
-	 */
-	byte[] GetEncapsulation();
+	/// <summary>Return the data that carries the secret in its encapsulated form.</summary>
+	/// <value>the encapsulation of the secret.</value>
+	byte[] Encapsulation { get; }
 }

@@ -9,25 +9,28 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
+using Sm9Signer = Org.BouncyCastle.Crypto.Signers.Sm9Signer;
 
-/*
- * The SM9 signature data structure of GM/T 0080-2020 (the (h, S) values are
- * defined by the signature algorithm in GM/T 0044.2).
- * <pre>
- * SM9Signature ::= SEQUENCE {
- *     h  OCTET STRING,   -- the integer h, 32 bytes big-endian
- *     S  BIT STRING      -- the point S of G1, uncompressed (0x04 || x || y)
- * }
- * </pre>
- * The h OCTET STRING / S BIT STRING encoding has been cross-checked against the
- * GmSSL and gmsm (emmansun) reference implementations of GM/T 0080-2020. This is
- * the structure the JCA {@code SM9} signature produces and consumes; the
- * lightweight {@link org.bouncycastle.crypto.signers.SM9Signer} works with the raw
- * h || S components, which this type wraps.
- * <p>
- * Both components have a fixed size, h 32 bytes and S 65, and both constructors hold them
- * to it.
- */
+/// <summary>
+/// The SM9 signature data structure of GM/T 0080-2020 (the (h, S) values are
+/// defined by the signature algorithm in GM/T 0044.2).
+/// </summary>
+/// <remarks>
+/// <code>
+/// SM9Signature ::= SEQUENCE {
+///     h  OCTET STRING,   -- the integer h, 32 bytes big-endian
+///     S  BIT STRING      -- the point S of G1, uncompressed (0x04 || x || y)
+/// }
+/// </code>
+/// The h OCTET STRING / S BIT STRING encoding has been cross-checked against the
+/// GmSSL and gmsm (emmansun) reference implementations of GM/T 0080-2020. This is
+/// the structure the JCA <c>SM9</c> signature produces and consumes; the
+/// lightweight <see cref="Sm9Signer"/> works with the raw
+/// h || S components, which this type wraps.
+/// <para>
+/// Both components have a fixed size, h 32 bytes and S 65, and both constructors hold them
+/// to it.</para>
+/// </remarks>
 public partial class Sm9Signature : Asn1Encodable {
 	private readonly byte[] h;
 
@@ -53,12 +56,12 @@ public partial class Sm9Signature : Asn1Encodable {
 		CheckLengths(h, s);
 	}
 
-	/*
-	 * The signer reads h || S at fixed offsets, so with the sizes unchecked two encodings that
-	 * divide the same 97 bytes differently between the fields - an h of 31 bytes and an S of 66,
-	 * say - decoded to different components that concatenate to the identical h || S, and one
-	 * signature had several encodings.
-	 */
+	/// <summary>
+	/// The signer reads h || S at fixed offsets, so with the sizes unchecked two encodings that
+	/// divide the same 97 bytes differently between the fields - an h of 31 bytes and an S of 66,
+	/// say - decoded to different components that concatenate to the identical h || S, and one
+	/// signature had several encodings.
+	/// </summary>
 	private static void CheckLengths(byte[] h, byte[] s) {
 		if (h.Length != 32) {
 			throw new System.ArgumentException("SM9 signature h must be 32 bytes");
@@ -72,7 +75,7 @@ public partial class Sm9Signature : Asn1Encodable {
 		if (bitString.PadBits != 0) {
 			throw new System.ArgumentException("SM9 signature S must be an octet-aligned BIT STRING");
 		}
-		return bitString.GetOctets();
+		return bitString.Octets;
 	}
 
 	public static Sm9Signature GetInstance(object o) {
@@ -85,12 +88,16 @@ public partial class Sm9Signature : Asn1Encodable {
 		return null;
 	}
 
-	public virtual byte[] GetH() {
-		return Arrays.Clone(h);
+	public virtual byte[] H {
+		get {
+			return Arrays.Clone(h);
+		}
 	}
 
-	public virtual byte[] GetS() {
-		return Arrays.Clone(s);
+	public virtual byte[] S {
+		get {
+			return Arrays.Clone(s);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

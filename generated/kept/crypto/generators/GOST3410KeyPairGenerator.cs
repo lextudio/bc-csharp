@@ -30,7 +30,7 @@ namespace Org.BouncyCastle.Crypto.Generators
             {
                 Gost3410KeyGenerationParameters kgp = new Gost3410KeyGenerationParameters(
                     parameters.Random,
-                    CryptoProObjectIdentifiers.GostR3410x94CryptoProA);
+                    ICryptoProObjectIdentifiers.GostR3410x94CryptoProA);
 
                 if (parameters.Strength != kgp.Parameters.P.BitLength - 1)
                 {

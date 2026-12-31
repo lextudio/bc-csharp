@@ -21,7 +21,9 @@ public partial class PgpTrust {
 		}
 	}
 
-	public virtual byte[] GetLevelAndTrust() {
-		return Arrays.Clone(packet.GetLevelAndTrustAmount());
+	public virtual byte[] LevelAndTrust {
+		get {
+			return Arrays.Clone(packet.LevelAndTrustAmount);
+		}
 	}
 }

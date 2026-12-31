@@ -16,13 +16,11 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Optimal Asymmetric Encryption Padding (OAEP) - see PKCS 1 V 2.
- */
+/// <summary>Optimal Asymmetric Encryption Padding (OAEP) - see PKCS 1 V 2.</summary>
 public partial class OaepEncoding : IAsymmetricBlockCipher {
 	private static int GetMGF1NoMemoLimit(IDigest d) {
 		if (d is IMemoable && d is IExtendedDigest) {
-			return ((IExtendedDigest)d).GetByteLength() - 1;
+			return ((IExtendedDigest)d).ByteLength - 1;
 		}
 		return Integer.MAX_VALUE;
 	}
@@ -77,23 +75,27 @@ public partial class OaepEncoding : IAsymmetricBlockCipher {
 		engine.Init(forEncryption, param);
 	}
 
-	public virtual int GetInputBlockSize() {
-		int baseBlockSize = engine.GetInputBlockSize();
-		if (forEncryption) {
-			return baseBlockSize - 1 - 2 * defHash.Length;
-		}
-		else {
-			return baseBlockSize;
+	public virtual int InputBlockSize {
+		get {
+			int baseBlockSize = engine.InputBlockSize;
+			if (forEncryption) {
+				return baseBlockSize - 1 - 2 * defHash.Length;
+			}
+			else {
+				return baseBlockSize;
+			}
 		}
 	}
 
-	public virtual int GetOutputBlockSize() {
-		int baseBlockSize = engine.GetOutputBlockSize();
-		if (forEncryption) {
-			return baseBlockSize;
-		}
-		else {
-			return baseBlockSize - 1 - 2 * defHash.Length;
+	public virtual int OutputBlockSize {
+		get {
+			int baseBlockSize = engine.OutputBlockSize;
+			if (forEncryption) {
+				return baseBlockSize;
+			}
+			else {
+				return baseBlockSize - 1 - 2 * defHash.Length;
+			}
 		}
 	}
 
@@ -107,7 +109,7 @@ public partial class OaepEncoding : IAsymmetricBlockCipher {
 	}
 
 	public virtual byte[] EncodeBlock(byte[] @in, int inOff, int inLen) {
-		int inputBlockSize = GetInputBlockSize();
+		int inputBlockSize = InputBlockSize;
 		if (inLen > inputBlockSize) {
 			throw new DataLengthException("input data too long");
 		}
@@ -145,19 +147,19 @@ public partial class OaepEncoding : IAsymmetricBlockCipher {
 		return engine.ProcessBlock(block, 0, block.Length);
 	}
 
-	/*
-	 * @throws InvalidCipherTextException if the decrypted block turns out to
-	 * be badly formatted.
-	 */
+	/// <exception cref="InvalidCipherTextException">
+	/// if the decrypted block turns out to
+	/// be badly formatted.
+	/// </exception>
 	public virtual byte[] DecodeBlock(byte[] @in, int inOff, int inLen) {
 		// i.e. wrong when block.length < (2 * defHash.length) + 1
-		int wrongMask = GetOutputBlockSize() >> 31;
+		int wrongMask = OutputBlockSize >> 31;
 		//
 		// as we may have zeros in our leading bytes for the block we produced
 		// on encryption, we need to make sure our decrypted block comes back
 		// the same size.
 		//
-		byte[] block = new byte[engine.GetOutputBlockSize()];
+		byte[] block = new byte[engine.OutputBlockSize];
 		{
 			byte[] data = engine.ProcessBlock(@in, inOff, inLen);
 			wrongMask |= (block.Length - data.Length) >> 31;
@@ -208,9 +210,7 @@ public partial class OaepEncoding : IAsymmetricBlockCipher {
 		return output;
 	}
 
-	/*
-	 * mask generator function, as described in PKCS1v2.
-	 */
+	/// <summary>mask generator function, as described in PKCS1v2.</summary>
 	private void MaskGeneratorFunction1(byte[] z, int zOff, int zLen, byte[] mask, int maskOff, int maskLen) {
 		int digestSize = mgf1Hash.GetDigestSize();
 		byte[] hash = new byte[digestSize];

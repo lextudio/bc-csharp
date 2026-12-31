@@ -14,17 +14,17 @@ using GeneralNames = Org.BouncyCastle.Asn1.X509.GeneralNames;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * Extension to tie an alternate certificate to the containing certificate.
- * <pre>
- *     LinkedCertificate := SEQUENCE {
- *         digest        DigestInfo,                   -- digest of PQC certificate
- *         certLocation  GeneralName,                  -- location of PQC certificate
- *         certIssuer    [0] Name OPTIONAL,            -- issuer of PQC cert (if different from current certificate)
- *         cACerts       [1] GeneralNames OPTIONAL,    -- CA certificates for PQC cert (one of more locations)
- * }
- * </pre>
- */
+/// <summary>Extension to tie an alternate certificate to the containing certificate.</summary>
+/// <remarks>
+/// <code>
+///     LinkedCertificate := SEQUENCE {
+///         digest        DigestInfo,                   -- digest of PQC certificate
+///         certLocation  GeneralName,                  -- location of PQC certificate
+///         certIssuer    [0] Name OPTIONAL,            -- issuer of PQC cert (if different from current certificate)
+///         cACerts       [1] GeneralNames OPTIONAL,    -- CA certificates for PQC cert (one of more locations)
+/// }
+/// </code>
+/// </remarks>
 public partial class LinkedCertificate : Asn1Encodable {
 	private readonly DigestInfo digest;
 
@@ -51,7 +51,7 @@ public partial class LinkedCertificate : Asn1Encodable {
 		if (seq.Count > 2) {
 			int lastTagNo = -1;
 			for (int i = 2; i != seq.Count; i++) {
-				Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+				Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 				if (tagged.TagNo <= lastTagNo) {
 					throw new System.ArgumentException("tag [" + tagged.TagNo + "] repeated or out of order");
 				}

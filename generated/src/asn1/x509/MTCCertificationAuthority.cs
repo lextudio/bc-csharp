@@ -11,44 +11,45 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * ASN.1 structure for the {@code id-pe-mtcCertificationAuthority-SHA256}
- * extension defined in Section 5.5 of draft-ietf-plants-merkle-tree-certs:
- *
- * <pre>
- * -- This is 2^48, the minimum possible serial number in this protocol.
- * mtcMinSerial INTEGER ::= 281474976710656
- *
- * -- This is 2^64-1, the maximum possible serial number in this protocol.
- * mtcMaxSerial INTEGER ::= 18446744073709551615
- *
- * MTCCertificationAuthority ::= SEQUENCE {
- *     sigAlg    AlgorithmIdentifier{SIGNATURE-ALGORITHM, {...}},
- *     minSerial INTEGER (mtcMinSerial..mtcMaxSerial),
- *     maxSerial INTEGER (mtcMinSerial..mtcMaxSerial)
- * }
- * </pre>
- *
- * <p>{@code sigAlg} is the CA cosigner's signature algorithm. {@code minSerial}
- * and {@code maxSerial} are the inclusive bounds of the cert serial range this
- * CA is authorized for; per Section 6.2 of the draft a serial encodes the log
- * number in its upper 16 bits and the entry index in the lower 48 bits (a
- * 64-bit value), so the range can constrain either. The hash function used by
- * the CA's issuance logs is not a field of the structure: it is identified by
- * the extension type, {@code id-pe-mtcCertificationAuthority-SHA256} for
- * SHA-256 (draft-06 moved it out of the structure and into the OID).</p>
- */
+/// <summary>
+/// ASN.1 structure for the <c>id-pe-mtcCertificationAuthority-SHA256</c>
+/// extension defined in Section 5.5 of draft-ietf-plants-merkle-tree-certs:
+/// </summary>
+/// <remarks>
+/// <code>
+/// -- This is 2^48, the minimum possible serial number in this protocol.
+/// mtcMinSerial INTEGER ::= 281474976710656
+///
+/// -- This is 2^64-1, the maximum possible serial number in this protocol.
+/// mtcMaxSerial INTEGER ::= 18446744073709551615
+///
+/// MTCCertificationAuthority ::= SEQUENCE {
+///     sigAlg    AlgorithmIdentifier{SIGNATURE-ALGORITHM, {...}},
+///     minSerial INTEGER (mtcMinSerial..mtcMaxSerial),
+///     maxSerial INTEGER (mtcMinSerial..mtcMaxSerial)
+/// }
+/// </code>
+///
+/// <para><c>sigAlg</c> is the CA cosigner's signature algorithm. <c>minSerial</c>
+/// and <c>maxSerial</c> are the inclusive bounds of the cert serial range this
+/// CA is authorized for; per Section 6.2 of the draft a serial encodes the log
+/// number in its upper 16 bits and the entry index in the lower 48 bits (a
+/// 64-bit value), so the range can constrain either. The hash function used by
+/// the CA's issuance logs is not a field of the structure: it is identified by
+/// the extension type, <c>id-pe-mtcCertificationAuthority-SHA256</c> for
+/// SHA-256 (draft-06 moved it out of the structure and into the OID).</para>
+/// </remarks>
 public partial class MtcCertificationAuthority : Asn1Encodable {
-	/*
-	 * {@code mtcMinSerial} - the smallest legal serial, 2^48, which is entry 0 of
-	 * log 1 (log number 0 is not used).
-	 */
+	/// <summary>
+	/// <c>mtcMinSerial</c> - the smallest legal serial, 2^48, which is entry 0 of
+	/// log 1 (log number 0 is not used).
+	/// </summary>
 	public static readonly BigInteger MIN_SERIAL = BigIntegers.One.ShiftLeft(48);
 
-	/*
-	 * {@code mtcMaxSerial} - the largest legal serial, 2^64 - 1 (a serial is the
-	 * 64-bit composition of a 16-bit log number and a 48-bit entry index).
-	 */
+	/// <summary>
+	/// <c>mtcMaxSerial</c> - the largest legal serial, 2^64 - 1 (a serial is the
+	/// 64-bit composition of a 16-bit log number and a 48-bit entry index).
+	/// </summary>
 	public static readonly BigInteger MAX_SERIAL = BigIntegers.One.ShiftLeft(64).Subtract(BigIntegers.One);
 
 	private readonly AlgorithmIdentifier sigAlg;
@@ -67,12 +68,12 @@ public partial class MtcCertificationAuthority : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Convenience constructor that wraps the algorithm OID in a parameterless
-	 * {@link AlgorithmIdentifier}. Equivalent to
-	 * {@link #MTCCertificationAuthority(AlgorithmIdentifier, BigInteger, BigInteger)}
-	 * with {@code new AlgorithmIdentifier(sigAlgOid)}.
-	 */
+	/// <summary>
+	/// Convenience constructor that wraps the algorithm OID in a parameterless
+	/// <see cref="AlgorithmIdentifier"/>. Equivalent to
+	/// <see cref="MtcCertificationAuthority"/>
+	/// with <c>new AlgorithmIdentifier(sigAlgOid)</c>.
+	/// </summary>
 	public MtcCertificationAuthority(DerObjectIdentifier sigAlgOid, BigInteger minSerial, BigInteger maxSerial) : this(sigAlgOid != null ? new AlgorithmIdentifier(sigAlgOid) : null, minSerial, maxSerial) {
 	}
 
@@ -114,16 +115,22 @@ public partial class MtcCertificationAuthority : Asn1Encodable {
 		}
 	}
 
-	public virtual AlgorithmIdentifier GetSigAlg() {
-		return sigAlg;
+	public virtual AlgorithmIdentifier SigAlg {
+		get {
+			return sigAlg;
+		}
 	}
 
-	public virtual BigInteger GetMinSerial() {
-		return minSerial;
+	public virtual BigInteger MinSerial {
+		get {
+			return minSerial;
+		}
 	}
 
-	public virtual BigInteger GetMaxSerial() {
-		return maxSerial;
+	public virtual BigInteger MaxSerial {
+		get {
+			return maxSerial;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

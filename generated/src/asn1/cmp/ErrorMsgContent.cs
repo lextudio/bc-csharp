@@ -8,17 +8,17 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *      ErrorMsgContent ::= SEQUENCE {
- *          pKIStatusInfo          PKIStatusInfo,
- *          errorCode              INTEGER           OPTIONAL,
- *          -- implementation-specific error codes
- *          errorDetails           PKIFreeText       OPTIONAL
- *          -- implementation-specific error details
- *      }
- * </pre>
- */
+/// <summary>
+/// <code>
+///      ErrorMsgContent ::= SEQUENCE {
+///          pKIStatusInfo          PKIStatusInfo,
+///          errorCode              INTEGER           OPTIONAL,
+///          -- implementation-specific error codes
+///          errorDetails           PKIFreeText       OPTIONAL
+///          -- implementation-specific error details
+///      }
+/// </code>
+/// </summary>
 public partial class ErrorMsgContent : Asn1Encodable {
 	private readonly global::Org.BouncyCastle.Asn1.Cmp.PkiStatusInfo pkiStatusInfo;
 
@@ -27,7 +27,7 @@ public partial class ErrorMsgContent : Asn1Encodable {
 	private PkiFreeText errorDetails;
 
 	private ErrorMsgContent(Asn1Sequence seq) {
-		Enumeration<object> en = seq.GetObjects();
+		Enumeration<object> en = seq.Objects;
 		pkiStatusInfo = global::Org.BouncyCastle.Asn1.Cmp.PkiStatusInfo.GetInstance(en.NextElement());
 		// errorCode INTEGER OPTIONAL, then errorDetails PKIFreeText OPTIONAL
 		object o = en.HasMoreElements() ? en.NextElement() : null;
@@ -83,19 +83,18 @@ public partial class ErrorMsgContent : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * ErrorMsgContent ::= SEQUENCE {
-	 *                        pKIStatusInfo          PKIStatusInfo,
-	 *                        errorCode              INTEGER           OPTIONAL,
-	 *                        -- implementation-specific error codes
-	 *                        errorDetails           PKIFreeText       OPTIONAL
-	 *                        -- implementation-specific error details
-	 * }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// ErrorMsgContent ::= SEQUENCE {
+	///                        pKIStatusInfo          PKIStatusInfo,
+	///                        errorCode              INTEGER           OPTIONAL,
+	///                        -- implementation-specific error codes
+	///                        errorDetails           PKIFreeText       OPTIONAL
+	///                        -- implementation-specific error details
+	/// }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(pkiStatusInfo);

@@ -47,33 +47,45 @@ public partial class BcPgpContentSignerBuilder : IPgpContentSignerBuilder {
 			return val_signatureType;
 		}
 
-		public int GetHashAlgorithm() {
-			return outer_.hashAlgorithm;
-		}
-
-		public int GetKeyAlgorithm() {
-			return outer_.keyAlgorithm;
-		}
-
-		public long GetKeyID() {
-			return val_privateKey.KeyId;
-		}
-
-		public OutputStream GetOutputStream() {
-			return new TeeOutputStream(new SignerOutputStream(val_signer), val_digestCalculator.GetOutputStream());
-		}
-
-		public byte[] GetSignature() {
-			try {
-				return val_signer.GenerateSignature();
-			}
-			catch (CryptoException e) {
-				throw new PgpRuntimeOperationException("Unable to create signature: " + e.Message, e);
+		public int HashAlgorithm {
+			get {
+				return outer_.hashAlgorithm;
 			}
 		}
 
-		public byte[] GetDigest() {
-			return val_digestCalculator.GetDigest();
+		public int KeyAlgorithm {
+			get {
+				return outer_.keyAlgorithm;
+			}
+		}
+
+		public long KeyID {
+			get {
+				return val_privateKey.KeyId;
+			}
+		}
+
+		public OutputStream OutputStream {
+			get {
+				return new TeeOutputStream(new SignerOutputStream(val_signer), val_digestCalculator.OutputStream);
+			}
+		}
+
+		public byte[] Signature {
+			get {
+				try {
+					return val_signer.GenerateSignature();
+				}
+				catch (CryptoException e) {
+					throw new PgpRuntimeOperationException("Unable to create signature: " + e.Message, e);
+				}
+			}
+		}
+
+		public byte[] Digest {
+			get {
+				return val_digestCalculator.Digest;
+			}
 		}
 
 		internal readonly int val_signatureType;

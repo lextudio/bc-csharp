@@ -2,8 +2,6 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * all parameter classes implement this.
- */
+/// <summary>all parameter classes implement this.</summary>
 public partial interface ICipherParameters {
 }

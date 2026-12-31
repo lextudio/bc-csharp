@@ -34,7 +34,7 @@ public partial class Tables1kGcmExponentiator : IGcmExponentiator {
 		if (last < bit) {
 			long[] prev = (long[])lookupPowX2.Get(last);
 			do {
-				long[] next = new long[GcmUtilities.SIZE_LONGS];
+				long[] next = new long[GcmUtilities.SizeLongs];
 				GcmUtilities.Square(prev, next);
 				lookupPowX2.Add(next);
 				prev = next;

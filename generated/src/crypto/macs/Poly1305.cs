@@ -8,19 +8,19 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
+using Poly1305KeyGenerator = Org.BouncyCastle.Crypto.Generators.Poly1305KeyGenerator;
 
-/*
- * Poly1305 message authentication code, designed by D. J. Bernstein.
- * <p>
- * Poly1305 computes a 128-bit (16 bytes) authenticator, using a 128 bit nonce and a 256 bit key
- * consisting of a 128 bit key applied to an underlying cipher, and a 128 bit key (with 106
- * effective key bits) used in the authenticator.
- * <p>
- * The polynomial calculation in this implementation is adapted from the public domain <a
- * href="https://github.com/floodyberry/poly1305-donna">poly1305-donna-unrolled</a> C implementation
- * by Andrew M (@floodyberry).
- * @see Poly1305KeyGenerator
- */
+/// <summary>Poly1305 message authentication code, designed by D. J. Bernstein.</summary>
+/// <seealso cref="Poly1305KeyGenerator"/>
+/// <remarks>
+/// <para>
+/// Poly1305 computes a 128-bit (16 bytes) authenticator, using a 128 bit nonce and a 256 bit key
+/// consisting of a 128 bit key applied to an underlying cipher, and a 128 bit key (with 106
+/// effective key bits) used in the authenticator.
+/// </para><para>
+/// The polynomial calculation in this implementation is adapted from the public domain <see href="https://github.com/floodyberry/poly1305-donna">poly1305-donna-unrolled</see> C implementation
+/// by Andrew M (@floodyberry).</para>
+/// </remarks>
 public partial class Poly1305 : IMac {
 	private const int BLOCK_SIZE = 16;
 
@@ -29,7 +29,7 @@ public partial class Poly1305 : IMac {
 	private readonly byte[] singleByte = new byte[1];
 
 	// Initialised state
-	/* Polynomial key */
+	/// <summary>Polynomial key</summary>
 	private int r0;
 
 	private int r1;
@@ -40,7 +40,7 @@ public partial class Poly1305 : IMac {
 
 	private int r4;
 
-	/* Precomputed 5 * r[1..4] */
+	/// <summary>Precomputed 5 * r[1..4]</summary>
 	private int s1;
 
 	private int s2;
@@ -49,7 +49,7 @@ public partial class Poly1305 : IMac {
 
 	private int s4;
 
-	/* Encrypted nonce */
+	/// <summary>Encrypted nonce</summary>
 	private int k0;
 
 	private int k1;
@@ -59,13 +59,13 @@ public partial class Poly1305 : IMac {
 	private int k3;
 
 	// Accumulating state
-	/* Current block of buffered input */
+	/// <summary>Current block of buffered input</summary>
 	private readonly byte[] currentBlock = new byte[BLOCK_SIZE];
 
-	/* Current offset in input buffer */
+	/// <summary>Current offset in input buffer</summary>
 	private int currentBlockOffset = 0;
 
-	/* Polynomial accumulator */
+	/// <summary>Polynomial accumulator</summary>
 	private int h0;
 
 	private int h1;
@@ -76,16 +76,12 @@ public partial class Poly1305 : IMac {
 
 	private int h4;
 
-	/*
-	 * Constructs a Poly1305 MAC, where the key passed to init() will be used directly.
-	 */
+	/// <summary>Constructs a Poly1305 MAC, where the key passed to init() will be used directly.</summary>
 	public Poly1305() {
 		this.cipher = null;
 	}
 
-	/*
-	 * Constructs a Poly1305 MAC, using a 128 bit block cipher.
-	 */
+	/// <summary>Constructs a Poly1305 MAC, using a 128 bit block cipher.</summary>
 	public Poly1305(IBlockCipher cipher) {
 		if (cipher.GetBlockSize() != BLOCK_SIZE) {
 			throw new System.ArgumentException("Poly1305 requires a 128 bit block cipher.");
@@ -93,14 +89,13 @@ public partial class Poly1305 : IMac {
 		this.cipher = cipher;
 	}
 
-	/*
-	 * Initialises the Poly1305 MAC.
-	 *
-	 * @param params if used with a block cipher, then a {@link ParametersWithIV} containing a 128 bit
-	 *        nonce and a {@link KeyParameter} with a 256 bit key complying to the
-	 *        {@link Poly1305KeyGenerator Poly1305 key format}, otherwise just the
-	 *        {@link KeyParameter}.
-	 */
+	/// <summary>Initialises the Poly1305 MAC.</summary>
+	/// <param name="params">
+	/// if used with a block cipher, then a <see cref="ParametersWithIV"/> containing a 128 bit
+	///        nonce and a <see cref="KeyParameter"/> with a 256 bit key complying to the
+	///        <see cref="Poly1305KeyGenerator">Poly1305 key format</see>, otherwise just the
+	///        <see cref="KeyParameter"/>.
+	/// </param>
 	public virtual void Init(ICipherParameters @params) {
 		byte[] nonce = null;
 		if (cipher != null) {
@@ -108,14 +103,14 @@ public partial class Poly1305 : IMac {
 				throw new System.ArgumentException("Poly1305 requires an IV when used with a block cipher.");
 			}
 			ParametersWithIV ivParams = (ParametersWithIV)@params;
-			nonce = ivParams.GetIV();
+			nonce = ivParams.IV;
 			@params = ivParams.Parameters;
 		}
 		if (!(@params is KeyParameter)) {
 			throw new System.ArgumentException("Poly1305 requires a key.");
 		}
 		KeyParameter keyParams = (KeyParameter)@params;
-		SetKey(keyParams.GetKey(), nonce);
+		SetKey(keyParams.Key, nonce);
 		Reset();
 	}
 
@@ -209,14 +204,13 @@ public partial class Poly1305 : IMac {
 		ProcessBlocks(currentBlock, 0, 1, currentBlockOffset == BLOCK_SIZE ? 1 << 24 : 0);
 	}
 
-	/*
-	 * Absorb whole 16-byte blocks into the accumulator, the accumulator and key in local variables throughout.
-	 *
-	 * @param in     the blocks
-	 * @param inOff  the offset of the first block
-	 * @param blocks the number of blocks
-	 * @param hibit  1 &lt;&lt; 24, the 2^128 bit in limb 4, for full message blocks; 0 for the padded final block
-	 */
+	/// <summary>
+	/// Absorb whole 16-byte blocks into the accumulator, the accumulator and key in local variables throughout.
+	/// </summary>
+	/// <param name="in">the blocks</param>
+	/// <param name="inOff">the offset of the first block</param>
+	/// <param name="blocks">the number of blocks</param>
+	/// <param name="hibit">1 &lt;&lt; 24, the 2^128 bit in limb 4, for full message blocks; 0 for the padded final block</param>
 	private void ProcessBlocks(byte[] @in, int inOff, int blocks, int hibit) {
 		int r0 = this.r0;
 		int r1 = this.r1;

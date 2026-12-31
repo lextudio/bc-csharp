@@ -9,11 +9,8 @@ internal partial class PolyVecMatrix {
 
 	private readonly PolyVecL[] mat;
 
-	/*
-	 * PolyVecL Matrix of size K
-	 *
-	 * @param engine source engine for the matrix to be used by.
-	 */
+	/// <summary>PolyVecL Matrix of size K</summary>
+	/// <param name="engine">source engine for the matrix to be used by.</param>
 	public PolyVecMatrix(DilithiumEngine engine) {
 		this.dilithiumK = engine.GetDilithiumK();
 		this.dilithiumL = engine.GetDilithiumL();

@@ -10,16 +10,17 @@ using DerPrintableString = Org.BouncyCastle.Asn1.DerPrintableString;
 using DerSet = Org.BouncyCastle.Asn1.DerSet;
 using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;
 
-/*
- * Common base for the three EST CSR-challenge attribute value types defined by
- * <a href="https://tools.ietf.org/html/rfc7894">RFC 7894</a>: {@link OtpChallenge},
- * {@link RevocationChallenge} and {@link EstIdentityLinking}.
- * <p>
- * Each is a {@code DirectoryString (SIZE (1..255))}. RFC 7894 §3 says values SHOULD
- * use the PrintableString encoding where possible and the UTF8String encoding
- * otherwise; this base class picks PrintableString when {@link String}-input is in
- * the printable subset and falls back to UTF8String otherwise.
- */
+/// <summary>
+/// Common base for the three EST CSR-challenge attribute value types defined by
+/// <see href="https://tools.ietf.org/html/rfc7894">RFC 7894</see>: <see cref="OtpChallenge"/>,
+/// <see cref="RevocationChallenge"/> and <see cref="EstIdentityLinking"/>.
+/// </summary>
+/// <remarks>
+/// Each is a <c>DirectoryString (SIZE (1..255))</c>. RFC 7894 §3 says values SHOULD
+/// use the PrintableString encoding where possible and the UTF8String encoding
+/// otherwise; this base class picks PrintableString when <c>String</c>-input is in
+/// the printable subset and falls back to UTF8String otherwise.
+/// </remarks>
 public abstract partial class CsrChallengeAttribute : Asn1Encodable {
 	private const int MAX_LENGTH = 255;
 
@@ -37,7 +38,7 @@ public abstract partial class CsrChallengeAttribute : Asn1Encodable {
 		if (value == null) {
 			throw new System.ArgumentNullException(null, "value cannot be null");
 		}
-		CheckLength(value.GetString().Length);
+		CheckLength(value.String.Length);
 		this.value = value;
 	}
 
@@ -54,46 +55,44 @@ public abstract partial class CsrChallengeAttribute : Asn1Encodable {
 		return new DirectoryString(s);
 	}
 
-	/*
-	 * Return the value as a {@link DirectoryString}.
-	 */
+	/// <summary>Return the value as a <see cref="DirectoryString"/>.</summary>
 	public virtual DirectoryString GetValue() {
 		return value;
 	}
 
-	/*
-	 * Return the value as a Java {@link String}, decoded from whichever
-	 * underlying {@code DirectoryString} encoding was used.
-	 */
+	/// <summary>
+	/// Return the value as a Java <c>String</c>, decoded from whichever
+	/// underlying <c>DirectoryString</c> encoding was used.
+	/// </summary>
 	public virtual string GetString() {
-		return value.GetString();
+		return value.String;
 	}
 
-	/*
-	 * The attribute-type OID for this RFC 7894 attribute. Used by
-	 * {@link #toAttribute()} to wrap the value in a PKCS#9 {@link Attribute}.
-	 */
+	/// <summary>
+	/// The attribute-type OID for this RFC 7894 attribute. Used by
+	/// <see cref="CsrChallengeAttribute.ToAttribute"/> to wrap the value in a PKCS#9 <see cref="Attribute"/>.
+	/// </summary>
 	protected abstract DerObjectIdentifier GetAttrType();
 
-	/*
-	 * Wrap this value in a PKCS#9 {@link Attribute} carrying the RFC 7894 OID,
-	 * ready for inclusion in a {@code CertificationRequest}'s
-	 * {@code attributes} set (or in a CSR-Attributes response).
-	 *
-	 * @return an {@code Attribute} of the form {@code (oid, {value})}.
-	 */
+	/// <summary>
+	/// Wrap this value in a PKCS#9 <see cref="Attribute"/> carrying the RFC 7894 OID,
+	/// ready for inclusion in a <c>CertificationRequest</c>'s
+	/// <c>attributes</c> set (or in a CSR-Attributes response).
+	/// </summary>
+	/// <returns>an <c>Attribute</c> of the form <c>(oid, {value})</c>.</returns>
 	public virtual Attribute ToAttribute() {
 		return new Attribute(GetAttrType(), new DerSet(value));
 	}
 
-	/*
-	 * Helper for parsing: given an {@link Attribute} whose {@code attrType}
-	 * matches the supplied OID, return its single value as an
-	 * {@link ASN1Encodable} suitable for {@code getInstance}.
-	 *
-	 * @throws IllegalArgumentException if the attribute type does not match
-	 *         the expected OID, or the attribute does not carry exactly one value.
-	 */
+	/// <summary>
+	/// Helper for parsing: given an <see cref="Attribute"/> whose <c>attrType</c>
+	/// matches the supplied OID, return its single value as an
+	/// <see cref="Asn1Encodable"/> suitable for <c>getInstance</c>.
+	/// </summary>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the attribute type does not match
+	///         the expected OID, or the attribute does not carry exactly one value.
+	/// </remarks>
 	internal static Asn1Encodable ExtractValue(Attribute attribute, DerObjectIdentifier expected) {
 		if (!expected.Equals(attribute.GetAttrType())) {
 			throw new System.ArgumentException("attribute is not " + expected + ", got " + attribute.GetAttrType());

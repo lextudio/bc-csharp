@@ -50,14 +50,14 @@ public partial class AttributeTypeAndValue : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * AttributeTypeAndValue ::= SEQUENCE {
-	 *           type         OBJECT IDENTIFIER,
-	 *           value        ANY DEFINED BY type }
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// AttributeTypeAndValue ::= SEQUENCE {
+	///           type         OBJECT IDENTIFIER,
+	///           value        ANY DEFINED BY type }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(type, value);
 	}

@@ -1,34 +1,32 @@
 namespace Org.BouncyCastle.Math.EC.Multiplier;
 
 using Org.BouncyCastle.Sharpen;
-using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
+using IECLookupTable = Org.BouncyCastle.Math.EC.IECLookupTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * Class holding precomputation data for fixed-point multiplications.
- */
-public partial class FixedPointPreCompInfo : PreCompInfo {
+/// <summary>Class holding precomputation data for fixed-point multiplications.</summary>
+public partial class FixedPointPreCompInfo : IPreCompInfo {
 	protected ECPoint m_offset = null;
 
-	/*
-	 * Lookup table for the precomputed {@link ECPoint}s used for a fixed point multiplication.
-	 */
-	protected ECLookupTable m_lookupTable = null;
+	/// <summary>
+	/// Lookup table for the precomputed <see cref="ECPoint"/>s used for a fixed point multiplication.
+	/// </summary>
+	protected IECLookupTable m_lookupTable = null;
 
-	/*
-	 * The width used for the precomputation. If a larger width precomputation
-	 * is already available this may be larger than was requested, so calling
-	 * code should refer to the actual width.
-	 */
+	/// <summary>
+	/// The width used for the precomputation. If a larger width precomputation
+	/// is already available this may be larger than was requested, so calling
+	/// code should refer to the actual width.
+	/// </summary>
 	protected int m_width = -1;
 
-	public virtual ECLookupTable LookupTable {
+	public virtual IECLookupTable LookupTable {
 		get {
 			return m_lookupTable;
 		}
 	}
 
-	public virtual void SetLookupTable(ECLookupTable lookupTable) {
+	public virtual void SetLookupTable(IECLookupTable lookupTable) {
 		this.m_lookupTable = lookupTable;
 	}
 

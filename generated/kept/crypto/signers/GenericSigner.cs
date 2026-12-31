@@ -15,6 +15,6 @@ namespace Org.BouncyCastle.Crypto.Signers
         public virtual void BlockUpdate(ReadOnlySpan<byte> input) => digest.BlockUpdate(input);
 
         /// <inheritdoc/>
-        public virtual int GetMaxSignatureSize() => engine.GetOutputBlockSize();
+        public virtual int MaxSignatureSize => engine.OutputBlockSize;
     }
 }

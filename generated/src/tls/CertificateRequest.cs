@@ -6,33 +6,32 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
 using X500Name = Org.BouncyCastle.Asn1.X509.X509Name;
 
-/*
- * Parsing and encoding of a <i>CertificateRequest</i> struct from RFC 4346:
- * <pre>
- * struct {
- *     ClientCertificateType certificate_types&lt;1..2^8-1&gt;;
- *     DistinguishedName certificate_authorities&lt;3..2^16-1&gt;;
- * } CertificateRequest;
- * </pre>
- * Updated for RFC 5246:
- * <pre>
- * struct {
- *     ClientCertificateType certificate_types&lt;1..2^8-1&gt;;
- *     SignatureAndHashAlgorithm supported_signature_algorithms&lt;2^16-1&gt;;
- *     DistinguishedName certificate_authorities&lt;0..2^16-1&gt;;
- * } CertificateRequest;
- * </pre>
- * Revised for RFC 8446:
- * <pre>
- * struct {
- *     opaque certificate_request_context&lt;0..2^8-1&gt;;
- *     Extension extensions&lt;2..2^16-1&gt;;
- * } CertificateRequest;
- * </pre>
- *
- * @see ClientCertificateType
- * @see X500Name
- */
+/// <summary>Parsing and encoding of a CertificateRequest struct from RFC 4346:</summary>
+/// <seealso cref="ClientCertificateType"/>
+/// <seealso cref="X500Name"/>
+/// <remarks>
+/// <code>
+/// struct {
+///     ClientCertificateType certificate_types&lt;1..2^8-1&gt;;
+///     DistinguishedName certificate_authorities&lt;3..2^16-1&gt;;
+/// } CertificateRequest;
+/// </code>
+/// Updated for RFC 5246:
+/// <code>
+/// struct {
+///     ClientCertificateType certificate_types&lt;1..2^8-1&gt;;
+///     SignatureAndHashAlgorithm supported_signature_algorithms&lt;2^16-1&gt;;
+///     DistinguishedName certificate_authorities&lt;0..2^16-1&gt;;
+/// } CertificateRequest;
+/// </code>
+/// Revised for RFC 8446:
+/// <code>
+/// struct {
+///     opaque certificate_request_context&lt;0..2^8-1&gt;;
+///     Extension extensions&lt;2..2^16-1&gt;;
+/// } CertificateRequest;
+/// </code>
+/// </remarks>
 public partial class CertificateRequest {
 	private static Vector<object> CheckSupportedSignatureAlgorithms(Vector<object> supportedSignatureAlgorithms, short alertDescription) {
 		if (null == supportedSignatureAlgorithms) {
@@ -51,10 +50,8 @@ public partial class CertificateRequest {
 
 	protected readonly Vector<object> certificateAuthorities;
 
-	/*
-	 * @param certificateTypes       see {@link ClientCertificateType} for valid constants.
-	 * @param certificateAuthorities a {@link Vector} of {@link X500Name}.
-	 */
+	/// <param name="certificateTypes">see <see cref="ClientCertificateType"/> for valid constants.</param>
+	/// <param name="certificateAuthorities">a <c>Vector</c> of <see cref="X500Name"/>.</param>
 	public CertificateRequest(short[] certificateTypes, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> supportedSignatureAlgorithms, System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.X509Name> certificateAuthorities) : this(null, certificateTypes, Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null), null, Org.BouncyCastle.Sharpen.NetCollections.From(certificateAuthorities, (Vector<object>)null)) {
 		Vector<object> supportedSignatureAlgorithms_ = Org.BouncyCastle.Sharpen.NetCollections.From(supportedSignatureAlgorithms, (Vector<object>)null);
 		Vector<object> certificateAuthorities_ = Org.BouncyCastle.Sharpen.NetCollections.From(certificateAuthorities, (Vector<object>)null);
@@ -86,42 +83,38 @@ public partial class CertificateRequest {
 		this.certificateAuthorities = certificateAuthorities;
 	}
 
-	public virtual byte[] GetCertificateRequestContext() {
-		return TlsUtilities.Clone(certificateRequestContext);
+	public virtual byte[] CertificateRequestContext {
+		get {
+			return TlsUtilities.Clone(certificateRequestContext);
+		}
 	}
 
-	/*
-	 * @return an array of certificate types
-	 * @see ClientCertificateType
-	 */
+	/// <returns>an array of certificate types</returns>
+	/// <seealso cref="ClientCertificateType"/>
 	public virtual short[] CertificateTypes {
 		get {
 			return certificateTypes;
 		}
 	}
 
-	/*
-	 * @return a {@link Vector} of {@link SignatureAndHashAlgorithm} (or null before TLS 1.2).
-	 */
+	/// <returns>a <c>Vector</c> of <see cref="SignatureAndHashAlgorithm"/> (or null before TLS 1.2).</returns>
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> SupportedSignatureAlgorithms {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms);
 		}
 	}
 
-	/*
-	 * @return an optional {@link Vector} of {@link SignatureAndHashAlgorithm}. May be non-null from
-	 *         TLS 1.3 onwards.
-	 */
+	/// <returns>
+	/// an optional <c>Vector</c> of <see cref="SignatureAndHashAlgorithm"/>. May be non-null from
+	///         TLS 1.3 onwards.
+	/// </returns>
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm> SupportedSignatureAlgorithmsCert {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithmsCert);
 		}
 	}
 
-	/*
-	 * @return a {@link Vector} of {@link X500Name}
-	 */
+	/// <returns>a <c>Vector</c> of <see cref="X500Name"/></returns>
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.X509.X509Name> CertificateAuthorities {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.X509.X509Name>(certificateAuthorities);
@@ -132,15 +125,11 @@ public partial class CertificateRequest {
 		return Arrays.AreEqual(this.certificateRequestContext, certificateRequestContext);
 	}
 
-	/*
-	 * Encode this {@link CertificateRequest} to an {@link OutputStream}.
-	 *
-	 * @param context
-	 *            the {@link TlsContext} of the current connection.
-	 * @param output the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
-	public virtual void Encode(TlsContext context, System.IO.Stream output) {
+	/// <summary>Encode this <see cref="CertificateRequest"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="context">the <see cref="ITlsContext"/> of the current connection.</param>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public virtual void Encode(ITlsContext context, System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		ProtocolVersion negotiatedVersion = context.ServerVersion;
 		bool isTLSv12 = TlsUtilities.IsTlsV12(negotiatedVersion);
@@ -166,7 +155,7 @@ public partial class CertificateRequest {
 			int totalLength = 0;
 			for (int i = 0; i < certificateAuthorities.Size(); ++i) {
 				X500Name certificateAuthority = (X500Name)certificateAuthorities.ElementAt(i);
-				byte[] derEncoding = certificateAuthority.GetEncoded(IAsn1Encoding.DER);
+				byte[] derEncoding = certificateAuthority.GetEncoded(IAsn1Encoding.Der);
 				derEncodings.AddElement(derEncoding);
 				totalLength += derEncoding.Length + 2;
 			}
@@ -179,10 +168,10 @@ public partial class CertificateRequest {
 		}
 	}
 
-	/*
-	 * The extensions of this (TLS 1.3) CertificateRequest, as {@link #encode(TlsContext, OutputStream)}
-	 * sends them.
-	 */
+	/// <summary>
+	/// The extensions of this (TLS 1.3) CertificateRequest, as <see cref="CertificateRequest.Encode"/>
+	/// sends them.
+	/// </summary>
 	internal virtual Hashtable<object, object> CreateExtensions13() {
 		Hashtable<object, object> extensions = new Hashtable<object, object>();
 		TlsExtensionsUtilities.AddSignatureAlgorithmsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions), Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SignatureAndHashAlgorithm>(supportedSignatureAlgorithms));
@@ -195,17 +184,12 @@ public partial class CertificateRequest {
 		return extensions;
 	}
 
-	/*
-	 * Parse a {@link CertificateRequest} from an {@link InputStream}.
-	 *
-	 * @param context
-	 *            the {@link TlsContext} of the current connection.
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link CertificateRequest} object.
-	 * @throws IOException
-	 */
-	public static CertificateRequest Parse(TlsContext context, System.IO.Stream input) {
+	/// <summary>Parse a <see cref="CertificateRequest"/> from an <c>InputStream</c>.</summary>
+	/// <param name="context">the <see cref="ITlsContext"/> of the current connection.</param>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="CertificateRequest"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public static CertificateRequest Parse(ITlsContext context, System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		ProtocolVersion negotiatedVersion = context.ServerVersion;
 		bool isTLSv13 = TlsUtilities.IsTlsV13(negotiatedVersion);

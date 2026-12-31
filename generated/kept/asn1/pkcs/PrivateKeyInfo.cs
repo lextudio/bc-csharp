@@ -203,7 +203,7 @@ namespace Org.BouncyCastle.Asn1.Pkcs
         public virtual Asn1OctetString PrivateKeyData => m_privateKey;
 
         /// <summary>Gets the private key length.</summary>
-        public virtual int PrivateKeyLength => m_privateKey.GetOctetsLength();
+        public virtual int PrivateKeyLength => m_privateKey.OctetsLength;
 
         /// <summary>Parse the encoded private key.</summary>
         /// <returns>The ASN.1 object that the private key decodes to.</returns>

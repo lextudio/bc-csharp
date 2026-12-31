@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Basic type for a user attribute sub-packet.
- */
+/// <summary>Basic type for a user attribute sub-packet.</summary>
 public partial class UserAttributeSubpacket {
 	internal int type;
 
@@ -29,11 +27,11 @@ public partial class UserAttributeSubpacket {
 		return type;
 	}
 
-	/*
-	 * return the generic data making up the packet.
-	 */
-	public virtual byte[] GetData() {
-		return data;
+	/// <summary>return the generic data making up the packet.</summary>
+	public virtual byte[] Data {
+		get {
+			return data;
+		}
 	}
 
 	public virtual void Encode(System.IO.Stream @out) {

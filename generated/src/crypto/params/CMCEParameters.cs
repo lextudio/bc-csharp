@@ -5,18 +5,19 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CmceEngine = Org.BouncyCastle.Crypto.Kems.Cmce.CmceEngine;
 using IKemParameters = Org.BouncyCastle.Crypto.IKemParameters;
 
-/*
- * Parameter sets for the Classic McEliece KEM as standardised in ISO/IEC 18033-2:2006/Amd 2:2026,
- * Clause 13.
- * <p>
- * Four parameter sets are provided for each of the four standardised code sizes (460896, 6688128,
- * 6960119 and 8192128): a base set, a semi-systematic key-generation variant ("f"), a
- * plaintext-confirmation variant ("pc"), and a combined variant ("pcf"). All sixteen sets use
- * GF(2^13) and produce a 256-bit (32-byte) session key. The non-standardised mceliece348864 size is
- * not provided; the deprecated NIST round 3 implementation that carried it, formerly under
- * {@code org.bouncycastle.pqc.crypto.cmce}, has been removed.
- * @deprecated Now believed unsafe to use - will be removed in a future release.
- */
+/// <summary>
+/// Parameter sets for the Classic McEliece KEM as standardised in ISO/IEC 18033-2:2006/Amd 2:2026,
+/// Clause 13.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Four parameter sets are provided for each of the four standardised code sizes (460896, 6688128,
+/// 6960119 and 8192128): a base set, a semi-systematic key-generation variant ("f"), a
+/// plaintext-confirmation variant ("pc"), and a combined variant ("pcf"). All sixteen sets use
+/// GF(2^13) and produce a 256-bit (32-byte) session key. The non-standardised mceliece348864 size is
+/// not provided; the deprecated NIST round 3 implementation that carried it, formerly under
+/// <c>org.bouncycastle.pqc.crypto.cmce</c>, has been removed.</para><para>Deprecated. Now believed unsafe to use - will be removed in a future release.</para>
+/// </remarks>
 public partial class CmceParameters : IKemParameters {
 	private static readonly int[] poly4608 = new int[] { 10, 9, 6, 0 };
 
@@ -85,39 +86,57 @@ public partial class CmceParameters : IKemParameters {
 		this.defaultKeySize = defaultKeySize;
 	}
 
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
-	public virtual int GetM() {
-		return m;
+	public virtual int M {
+		get {
+			return m;
+		}
 	}
 
-	public virtual int GetN() {
-		return n;
+	public virtual int N {
+		get {
+			return n;
+		}
 	}
 
-	public virtual int GetT() {
-		return t;
+	public virtual int T {
+		get {
+			return t;
+		}
 	}
 
-	public virtual int[] GetPoly() {
-		return Arrays.Clone(poly);
+	public virtual int[] Poly {
+		get {
+			return Arrays.Clone(poly);
+		}
 	}
 
-	public virtual bool IsUsePivots() {
-		return usePivots;
+	public virtual bool IsUsePivots {
+		get {
+			return usePivots;
+		}
 	}
 
-	public virtual bool IsPc() {
-		return pc;
+	public virtual bool IsPc {
+		get {
+			return pc;
+		}
 	}
 
-	public virtual int GetSessionKeySize() {
-		return defaultKeySize;
+	public virtual int SessionKeySize {
+		get {
+			return defaultKeySize;
+		}
 	}
 
-	public virtual int GetEncapsulationLength() {
-		return CmceEngine.GetInstance(this).GetCipherTextSize();
+	public virtual int EncapsulationLength {
+		get {
+			return CmceEngine.GetInstance(this).CipherTextSize;
+		}
 	}
 }

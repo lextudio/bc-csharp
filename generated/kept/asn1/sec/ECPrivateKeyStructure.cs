@@ -53,7 +53,7 @@ namespace Org.BouncyCastle.Asn1.Sec
             m_version = Asn1Utilities.Read(seq, ref pos, DerInteger.GetInstance);
             m_privateKey = Asn1Utilities.Read(seq, ref pos, Asn1OctetString.GetInstance);
             m_parameters = Asn1Utilities.ReadOptionalContextTagged(seq, ref pos, 0, true,
-                (t, e) => t.GetExplicitBaseObject());
+                (t, e) => t.ExplicitBaseObject);
             m_publicKey = Asn1Utilities.ReadOptionalContextTagged(seq, ref pos, 1, true, DerBitString.GetTagged);
 
             if (pos != count)

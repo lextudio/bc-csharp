@@ -11,7 +11,7 @@ public partial class DtlsReliableHandshake {
 
 	private const int MAX_RECEIVE_AHEAD = 16;
 
-	/* RFC 9147 5.8.2: the retransmit timer doubles "up to no less than 60 seconds". */
+	/// <summary>RFC 9147 5.8.2: the retransmit timer doubles "up to no less than 60 seconds".</summary>
 	internal const int MAX_RESEND_MILLIS = 60000;
 
 	internal static ByteArrayInputStream ReceiveClientHelloMessage(byte[] msg, int msgOff, int msgLen) {
@@ -44,7 +44,7 @@ public partial class DtlsReliableHandshake {
 		return new ByteArrayInputStream(msg, msgOff + MessageHeaderLength, length);
 	}
 
-	internal static void SendHelloVerifyRequest(DatagramSender sender, long recordSeq, byte[] cookie) {
+	internal static void SendHelloVerifyRequest(IDatagramSender sender, long recordSeq, byte[] cookie) {
 		TlsUtilities.CheckUint8(cookie.Length);
 		int length = 3 + cookie.Length;
 		byte[] message = new byte[MessageHeaderLength + length];
@@ -62,13 +62,13 @@ public partial class DtlsReliableHandshake {
 	/*
 	 * No 'final' modifiers so that it works in earlier JDKs
 	 */
-	private TlsContext context;
+	private ITlsContext context;
 
 	private DtlsRecordLayer m_recordLayer;
 
 	private Timeout m_handshakeTimeout;
 
-	private TlsHandshakeHash m_handshakeHash;
+	private ITlsHandshakeHash m_handshakeHash;
 
 	/*
 	 * RFC 9147 5.2. "In DTLS 1.3, the message transcript is computed over the original TLS 1.3-style
@@ -119,7 +119,7 @@ public partial class DtlsReliableHandshake {
 
 	private int m_maxHandshakeMessageSize;
 
-	internal DtlsReliableHandshake(TlsContext context, DtlsRecordLayer transport, int timeoutMillis, int initialResendMillis, DtlsRequest request, int maxHandshakeMessageSize) {
+	internal DtlsReliableHandshake(ITlsContext context, DtlsRecordLayer transport, int timeoutMillis, int initialResendMillis, DtlsRequest request, int maxHandshakeMessageSize) {
 		long currentTimeMillis = JavaSystem.CurrentTimeMillis();
 		this.context = context;
 		this.m_recordLayer = transport;
@@ -166,7 +166,7 @@ public partial class DtlsReliableHandshake {
 		m_handshakeHash.Reset();
 	}
 
-	internal virtual TlsHandshakeHash HandshakeHash {
+	internal virtual ITlsHandshakeHash HandshakeHash {
 		get {
 			// NOTE: Nothing may read the transcript while any message is still held undecided
 			CheckTranscriptDecided();
@@ -225,13 +225,13 @@ public partial class DtlsReliableHandshake {
 		return message.Body;
 	}
 
-	/*
-	 * Receive the next message without digesting it, leaving that to a later call to
-	 * {@link #updateHandshakeMessagesDigest(Message)}. For a message whose type is not known in advance but
-	 * which may need something else hashed ahead of it: RFC 8446 4.4.1's synthetic "message_hash" message
-	 * replaces the first ClientHello in the transcript before a HelloRetryRequest is hashed after it, and a
-	 * HelloRetryRequest is only recognisable once its body has been read.
-	 */
+	/// <summary>
+	/// Receive the next message without digesting it, leaving that to a later call to
+	/// <c>updateHandshakeMessagesDigest(Message)</c>. For a message whose type is not known in advance but
+	/// which may need something else hashed ahead of it: RFC 8446 4.4.1's synthetic "message_hash" message
+	/// replaces the first ClientHello in the transcript before a HelloRetryRequest is hashed after it, and a
+	/// HelloRetryRequest is only recognisable once its body has been read.
+	/// </summary>
 	internal virtual DtlsReliableHandshake.Message ReceiveMessageDelayedDigest() {
 		return ImplReceiveMessage();
 	}
@@ -264,17 +264,17 @@ public partial class DtlsReliableHandshake {
 		WriteTranscriptMessage(message);
 	}
 
-	/*
-	 * Encode the pending messages as soon as the negotiated version says which header form the transcript
-	 * uses. Until then nothing has been written to the digest, and a caller that reads the transcript before
-	 * that point would see an empty one; every caller goes through {@link #getHandshakeHash()}, which calls
-	 * this first, and on both sides the version is known before the transcript is ever read.
-	 */
+	/// <summary>
+	/// Encode the pending messages as soon as the negotiated version says which header form the transcript
+	/// uses. Until then nothing has been written to the digest, and a caller that reads the transcript before
+	/// that point would see an empty one; every caller goes through <c>getHandshakeHash()</c>, which calls
+	/// this first, and on both sides the version is known before the transcript is ever read.
+	/// </summary>
 	private void CheckTranscriptDecided() {
 		if (transcriptDecided) {
 			return;
 		}
-		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = context.SecurityParametersHandshake;
 		if (null == securityParameters) {
 			return;
 		}
@@ -468,11 +468,11 @@ public partial class DtlsReliableHandshake {
 		return JavaMath.Min(timeoutMillis * 2, MAX_RESEND_MILLIS);
 	}
 
-	/*
-	 * The message_seq, msg_type and length of each complete message of a flight, which is all that is needed
-	 * to recognise a retransmission of it. The reassemblers themselves are deliberately not retained: their
-	 * bodies are the largest thing the handshake holds, and this summary outlives the handshake.
-	 */
+	/// <summary>
+	/// The message_seq, msg_type and length of each complete message of a flight, which is all that is needed
+	/// to recognise a retransmission of it. The reassemblers themselves are deliberately not retained: their
+	/// bodies are the largest thing the handshake holds, and this summary outlives the handshake.
+	/// </summary>
 	internal static Hashtable<object, object> SummarizeFlight(Hashtable<object, object> inboundFlight) {
 		Hashtable<object, object> summary = new Hashtable<object, object>();
 		Enumeration<object> e = inboundFlight.Keys();
@@ -487,18 +487,18 @@ public partial class DtlsReliableHandshake {
 		return summary;
 	}
 
-	/*
-	 * RFC 9147 5.8.1. Whether a handshake record that arrived after the handshake completed plausibly carries
-	 * a retransmission of the flight summarized by {@link #summarizeFlight(Hashtable)}, which is the only
-	 * thing a retransmitted ACK answers.
-	 * <p>
-	 * The framing checks are those {@link #processRecord(int, int, byte[], int, int)} makes, which is the
-	 * model for how much gating is enough: the epoch must be the one that flight was protected under, and
-	 * every fragment in the record must belong to a message that flight was made of. Without this, any record
-	 * whose decoded content type is handshake would draw an ACK, including an unauthenticated one on the side
-	 * that retains epoch 0 for reading.
-	 * </p>
-	 */
+	/// <summary>
+	/// RFC 9147 5.8.1. Whether a handshake record that arrived after the handshake completed plausibly carries
+	/// a retransmission of the flight summarized by <c>summarizeFlight(Hashtable)</c>, which is the only
+	/// thing a retransmitted ACK answers.
+	/// </summary>
+	/// <remarks>
+	/// The framing checks are those <c>processRecord(int, int, byte[], int, int)</c> makes, which is the
+	/// model for how much gating is enough: the epoch must be the one that flight was protected under, and
+	/// every fragment in the record must belong to a message that flight was made of. Without this, any record
+	/// whose decoded content type is handshake would draw an ACK, including an unauthenticated one on the side
+	/// that retains epoch 0 for reading.
+	/// </remarks>
 	internal static bool MatchesFlight(Hashtable<object, object> flight, int flightEpoch, int epoch, byte[] buf, int off, int len) {
 		/*
 		 * RFC 9147 6.1. The flight this answers is the peer's final flight, and 'flightEpoch' is the epoch it
@@ -530,9 +530,7 @@ public partial class DtlsReliableHandshake {
 		return true;
 	}
 
-	/*
-	 * Check that there are no "extra" messages left in the current inbound flight
-	 */
+	/// <summary>Check that there are no "extra" messages left in the current inbound flight</summary>
 	private void CheckInboundFlight() {
 		Enumeration<object> e = m_currentInboundFlight.Keys();
 		while (e.HasMoreElements()) {
@@ -585,7 +583,7 @@ public partial class DtlsReliableHandshake {
 			if (waitMillis < 1) {
 				waitMillis = 1;
 			}
-			int receiveLimit = m_recordLayer.GetReceiveLimit();
+			int receiveLimit = m_recordLayer.ReceiveLimit;
 			if (buf == null || buf.Length < receiveLimit) {
 				buf = new byte[receiveLimit];
 			}
@@ -630,19 +628,19 @@ public partial class DtlsReliableHandshake {
 		m_currentInboundFlight = nextFlight;
 	}
 
-	/*
-	 * @return true only if the record carried at least one handshake fragment and every fragment it carried
-	 *         was processed or buffered, which is the RFC 9147 7.1 condition for including the record's
-	 *         number in an ACK. A record too short to hold a fragment header carried nothing and is not
-	 *         acknowledged (the record layer has already dropped an empty one), and a record with a fragment
-	 *         cut short, or with trailing bytes too few to be a fragment header, is malformed (RFC 9147 4.5.2)
-	 *         and is not acknowledged either, though what it did carry intact stays. A fragment discarded because
-	 *         a previous copy had been received still counts as processed, and RFC 9147 7.1 says so
-	 *         explicitly; a fragment that was rejected does not, and acknowledging its record would tell the
-	 *         peer not to retransmit something we dropped. Nor does a fragment of the previous flight: ACKs
-	 *         cover only the current flight (RFC 9147 7), and a retransmitted previous flight is answered by
-	 *         retransmitting our own.
-	 */
+	/// <returns>
+	/// true only if the record carried at least one handshake fragment and every fragment it carried
+	///         was processed or buffered, which is the RFC 9147 7.1 condition for including the record's
+	///         number in an ACK. A record too short to hold a fragment header carried nothing and is not
+	///         acknowledged (the record layer has already dropped an empty one), and a record with a fragment
+	///         cut short, or with trailing bytes too few to be a fragment header, is malformed (RFC 9147 4.5.2)
+	///         and is not acknowledged either, though what it did carry intact stays. A fragment discarded because
+	///         a previous copy had been received still counts as processed, and RFC 9147 7.1 says so
+	///         explicitly; a fragment that was rejected does not, and acknowledging its record would tell the
+	///         peer not to retransmit something we dropped. Nor does a fragment of the previous flight: ACKs
+	///         cover only the current flight (RFC 9147 7), and a retransmitted previous flight is answered by
+	///         retransmitting our own.
+	/// </returns>
 	private bool ProcessRecord(int windowSize, int epoch, byte[] buf, int off, int len) {
 		bool accepted = false;
 		bool dropped = false;
@@ -799,24 +797,24 @@ public partial class DtlsReliableHandshake {
 		return accepted && !dropped;
 	}
 
-	/*
-	 * RFC 9147 7.1: "The ACK message ... SHOULD include as many received records as fit into the ACK
-	 * record", and when there is not room for all of them "the implementation SHOULD favor including
-	 * records which have not yet been acknowledged".
-	 * <p>
-	 * So the bound on an ACK is what a datagram will carry, not a fixed count: any count large enough to
-	 * be useful puts the body over a typical path MTU, and an ACK that is itself fragmented or dropped
-	 * cannot do the one thing it is for, which is to stop the peer retransmitting. The record layer's send
-	 * limit is the plaintext body it can carry, so the ACK's own uint16 length prefix comes off it and what
-	 * is left divides by the 16 bytes of one RecordNumber. It is computed per ACK rather than cached,
-	 * because the send limit moves with the write epoch's cipher overhead and with the path MTU. The floor
-	 * is zero, not one: on an implausibly small send limit an empty ACK is still legal (RFC 9147 7.1) and
-	 * still shortcuts the peer's retransmit timer, whereas one record number would not fit and the record
-	 * would exceed the limit.
-	 * </p>
-	 */
+	/// <summary>
+	/// RFC 9147 7.1: "The ACK message ... SHOULD include as many received records as fit into the ACK
+	/// record", and when there is not room for all of them "the implementation SHOULD favor including
+	/// records which have not yet been acknowledged".
+	/// </summary>
+	/// <remarks>
+	/// So the bound on an ACK is what a datagram will carry, not a fixed count: any count large enough to
+	/// be useful puts the body over a typical path MTU, and an ACK that is itself fragmented or dropped
+	/// cannot do the one thing it is for, which is to stop the peer retransmitting. The record layer's send
+	/// limit is the plaintext body it can carry, so the ACK's own uint16 length prefix comes off it and what
+	/// is left divides by the 16 bytes of one RecordNumber. It is computed per ACK rather than cached,
+	/// because the send limit moves with the write epoch's cipher overhead and with the path MTU. The floor
+	/// is zero, not one: on an implausibly small send limit an empty ACK is still legal (RFC 9147 7.1) and
+	/// still shortcuts the peer's retransmit timer, whereas one record number would not fit and the record
+	/// would exceed the limit.
+	/// </remarks>
 	private int MaxAckRecordNumbers() {
-		return JavaMath.Max(0, (m_recordLayer.GetSendLimit() - 2) / DtlsAck.RECORD_NUMBER_LENGTH);
+		return JavaMath.Max(0, (m_recordLayer.SendLimit - 2) / DtlsAck.RECORD_NUMBER_LENGTH);
 	}
 
 	private void SendPendingAck() {
@@ -912,28 +910,28 @@ public partial class DtlsReliableHandshake {
 		}
 	}
 
-	/* For the reliable-handshake tests: close the current outbound flight. */
+	/// <summary>For the reliable-handshake tests: close the current outbound flight.</summary>
 	internal virtual void EndFlightForTest() {
 		EndOutboundFlight();
 	}
 
-	/* For the reliable-handshake tests: deliver an ACK as the record layer's listener would. */
+	/// <summary>For the reliable-handshake tests: deliver an ACK as the record layer's listener would.</summary>
 	internal virtual void AcknowledgeForTest(Vector<object> recordNumbers) {
 		flightTracker.Acknowledge(recordNumbers);
 	}
 
-	/* For the reliable-handshake tests: position the send counter, e.g. at the uint16 limit. */
+	/// <summary>For the reliable-handshake tests: position the send counter, e.g. at the uint16 limit.</summary>
 	internal virtual void SetNextSendSeqForTest(int nextSendSeq) {
 		m_next_send_seq = nextSendSeq;
 	}
 
-	/* For the reliable-handshake tests: drive the retransmission path directly. */
+	/// <summary>For the reliable-handshake tests: drive the retransmission path directly.</summary>
 	internal virtual void ResendOutboundFlightForTest() {
 		ResendOutboundFlight();
 	}
 
 	private void WriteMessage(DtlsReliableHandshake.Message message) {
-		int sendLimit = m_recordLayer.GetSendLimit();
+		int sendLimit = m_recordLayer.SendLimit;
 		int fragmentLimit = sendLimit - MessageHeaderLength;
 		// TODO Support a higher minimum fragment size?
 		if (fragmentLimit < 1) {
@@ -968,9 +966,7 @@ public partial class DtlsReliableHandshake {
 		ImplWriteHandshakeFragment(message, fragment_offset, fragment_length, epoch);
 	}
 
-	/*
-	 * @param epoch the epoch to send at, or a negative value to use the record layer's current write epoch.
-	 */
+	/// <param name="epoch">the epoch to send at, or a negative value to use the record layer's current write epoch.</param>
 	private void ImplWriteHandshakeFragment(DtlsReliableHandshake.Message message, int fragment_offset, int fragment_length, int epoch) {
 		byte[] fragment = EncodeFragment(message, fragment_offset, fragment_length);
 		DtlsRecordNumber recordNumber = epoch < 0 ? m_recordLayer.SendReturningRecordNumber(fragment, 0, fragment.Length) : m_recordLayer.SendHandshakeRecordAtEpoch(epoch, fragment, 0, fragment.Length);
@@ -989,11 +985,11 @@ public partial class DtlsReliableHandshake {
 		}
 	}
 
-	/*
-	 * RFC 9147 5.2. One fragment of a handshake message as it goes on the wire: the 12-byte DTLS handshake
-	 * header followed by that slice of the body. Shared with {@link DTLS13FinalFlight}, which retransmits
-	 * fragments of the final flight after this class has finished with them.
-	 */
+	/// <summary>
+	/// RFC 9147 5.2. One fragment of a handshake message as it goes on the wire: the 12-byte DTLS handshake
+	/// header followed by that slice of the body. Shared with <see cref="Dtls13FinalFlight"/>, which retransmits
+	/// fragments of the final flight after this class has finished with them.
+	/// </summary>
 	internal static byte[] EncodeFragment(DtlsReliableHandshake.Message message, int fragment_offset, int fragment_length) {
 		byte[] body = message.Body;
 		byte[] fragment = new byte[MessageHeaderLength + fragment_length];

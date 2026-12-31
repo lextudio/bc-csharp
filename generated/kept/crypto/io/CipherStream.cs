@@ -349,7 +349,7 @@ namespace Org.BouncyCastle.Crypto.IO
 
         private byte[] ReadAndProcessBlock()
         {
-            int blockSize = m_readCipher.GetBlockSize();
+            int blockSize = m_readCipher.BlockSize;
             int readSize = blockSize == 0 ? 256 : blockSize;
 
             byte[] block = new byte[readSize];

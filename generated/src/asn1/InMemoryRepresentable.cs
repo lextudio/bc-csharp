@@ -2,15 +2,11 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Interface implemented by objects that can be converted from streaming to in-memory objects.
- */
+/// <summary>Interface implemented by objects that can be converted from streaming to in-memory objects.</summary>
 public partial interface IInMemoryRepresentable {
-	/*
-	 * Get the in-memory representation of the ASN.1 object.
-	 * @return an ASN1Primitive representing the loaded object.
-	 * @throws IOException for bad input data.
-	 */
+	/// <summary>Get the in-memory representation of the ASN.1 object.</summary>
+	/// <returns>an ASN1Primitive representing the loaded object.</returns>
+	/// <remarks>Throws <c>IOException</c> for bad input data.</remarks>
 	Asn1Object GetLoadedObject();
 }
 

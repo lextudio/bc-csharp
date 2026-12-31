@@ -9,7 +9,7 @@ namespace Org.BouncyCastle.Cms
 {
     /// <summary>
     /// Represents a CMS EnvelopedData message. Parse an encoded message, obtain recipients from
-    /// <see cref="GetRecipientInfos"/>, match one with <see cref="RecipientID"/>, then decrypt via
+    /// <see cref="RecipientInfos"/>, match one with <see cref="RecipientID"/>, then decrypt via
     /// <see cref="RecipientInformation"/>.
     /// </summary>
     public class CmsEnvelopedData
@@ -54,7 +54,7 @@ namespace Org.BouncyCastle.Cms
             //
             var encryptedContentInfo = m_envelopedData.EncryptedContentInfo;
 
-            CmsReadable readable = CmsUtilities.ProcessEncryptedContent(encryptedContentInfo);
+            ICmsReadable readable = CmsUtilities.ProcessEncryptedContent(encryptedContentInfo);
             CmsSecureReadable secureReadable = new CmsEnvelopedHelper.CmsEnvelopedSecureReadable(
                 encryptedContentInfo.ContentEncryptionAlgorithm, encryptedContentInfo.ContentType, readable);
 
@@ -76,7 +76,7 @@ namespace Org.BouncyCastle.Cms
         public string EncryptionAlgOid => EncryptionAlgorithmID.Algorithm.GetID();
 
         /// <summary>Returns a store of the intended recipients for this message.</summary>
-        public RecipientInformationStore GetRecipientInfos() => m_recipientInfoStore;
+        public RecipientInformationStore RecipientInfos => m_recipientInfoStore;
 
         /// <summary>Gets the CMS ContentInfo wrapper for this message.</summary>
         public ContentInfo ContentInfo => m_contentInfo;
@@ -85,9 +85,9 @@ namespace Org.BouncyCastle.Cms
         public EnvelopedData EnvelopedData => m_envelopedData;
 
         /// <summary>Returns a table of unprotected attributes indexed by attribute OID, or null if absent.</summary>
-        public Asn1.Cms.AttributeTable GetUnprotectedAttributes() => EnvelopedData.UnprotectedAttrs?.ToAttributeTable();
+        public Asn1.Cms.AttributeTable UnprotectedAttributes => EnvelopedData.UnprotectedAttrs?.ToAttributeTable();
 
         /// <summary>Returns the DER encoding of this message.</summary>
-        public byte[] GetEncoded() => m_contentInfo.GetEncoded();
+        public byte[] Encoded => m_contentInfo.GetEncoded();
     }
 }

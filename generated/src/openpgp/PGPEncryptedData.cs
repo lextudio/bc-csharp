@@ -9,13 +9,11 @@ using InputStreamPacket = Org.BouncyCastle.Bcpg.InputStreamPacket;
 using SymmetricEncIntegrityPacket = Org.BouncyCastle.Bcpg.SymmetricEncIntegrityPacket;
 using TeeInputStream = Org.BouncyCastle.Utilities.IO.TeeInputStream;
 
-/*
- * A PGP encrypted data object.
- * <p>
- * Encrypted data packets are decrypted using a {@link PGPDataDecryptor} obtained from a
- * {@link PGPDataDecryptorFactory}.
- * </p>
- */
+/// <summary>A PGP encrypted data object.</summary>
+/// <remarks>
+/// Encrypted data packets are decrypted using a <see cref="IPgpDataDecryptor"/> obtained from a
+/// <see cref="IPgpDataDecryptorFactory"/>.
+/// </remarks>
 public abstract partial class PgpEncryptedData : ISymmetricKeyAlgorithmTags, IAeadAlgorithmTags {
 	protected internal partial class TruncatedStream : InputStream {
 		internal int[] m_lookAhead = new int[22];
@@ -110,65 +108,66 @@ public abstract partial class PgpEncryptedData : ISymmetricKeyAlgorithmTags, IAe
 		this.encData = encData;
 	}
 
-	/*
-	 * Return the raw input stream for the data stream.
-	 * <p>
-	 * Note this stream is shared with all other encryption methods in the same
-	 * {@link PGPEncryptedDataList} and with any decryption methods in sub-classes, so consuming
-	 * this stream will affect decryption.
-	 * </p>
-	 *
-	 * @return the encrypted data in this packet.
-	 */
+	/// <summary>Return the raw input stream for the data stream.</summary>
+	/// <returns>the encrypted data in this packet.</returns>
+	/// <remarks>
+	/// Note this stream is shared with all other encryption methods in the same
+	/// <see cref="PgpEncryptedDataList"/> and with any decryption methods in sub-classes, so consuming
+	/// this stream will affect decryption.
+	/// </remarks>
 	public virtual System.IO.Stream GetInputStream() {
-		return encData.GetInputStream();
+		return encData.InputStream;
 	}
 
-	/*
-	 * Checks whether the packet is integrity protected using a modification detection code package.
-	 *
-	 * @return <code>true</code> if there is a modification detection code package associated with
-	 * this stream
-	 */
-	public virtual bool IsIntegrityProtected() {
-		return (encData is SymmetricEncIntegrityPacket);
-	}
-
-	public virtual InputStreamPacket GetEncData() {
-		return encData;
-	}
-
-	/*
-	 * Checks whether the packet is protected using an AEAD algorithm.
-	 *
-	 * @return <code>true</code> if there is a modification detection code package associated with
-	 * this stream
-	 */
-	public virtual bool IsAEAD() {
-		if (encData is AeadEncDataPacket) {
-			return true;
-		}
-		if (encData is SymmetricEncIntegrityPacket) {
-			return ((SymmetricEncIntegrityPacket)encData).Version == SymmetricEncIntegrityPacket.Version2;
-		}
-		else {
-			return false;
+	/// <summary>
+	/// Checks whether the packet is integrity protected using a modification detection code package.
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if there is a modification detection code package associated with
+	/// this stream
+	/// </value>
+	public virtual bool IsIntegrityProtected {
+		get {
+			return (encData is SymmetricEncIntegrityPacket);
 		}
 	}
 
-	/*
-	 * Verifies the integrity of the packet against the modification detection code associated with
-	 * it in the stream.
-	 * <p>
-	 * Note: This can only be called after the message has been read.
-	 * </p>
-	 *
-	 * @return <code>true</code> if the message verifies, <code>false</code> otherwise.
-	 * @throws PGPException if the message is not {@link #isIntegrityProtected() integrity
-	 *                      protected}.
-	 */
+	public virtual InputStreamPacket EncData {
+		get {
+			return encData;
+		}
+	}
+
+	/// <summary>Checks whether the packet is protected using an AEAD algorithm.</summary>
+	/// <value>
+	/// <c>true</c> if there is a modification detection code package associated with
+	/// this stream
+	/// </value>
+	public virtual bool IsAEAD {
+		get {
+			if (encData is AeadEncDataPacket) {
+				return true;
+			}
+			if (encData is SymmetricEncIntegrityPacket) {
+				return ((SymmetricEncIntegrityPacket)encData).Version == SymmetricEncIntegrityPacket.Version2;
+			}
+			else {
+				return false;
+			}
+		}
+	}
+
+	/// <summary>
+	/// Verifies the integrity of the packet against the modification detection code associated with
+	/// it in the stream.
+	/// </summary>
+	/// <returns><c>true</c> if the message verifies, <c>false</c> otherwise.</returns>
+	/// <exception cref="PgpException">
+	/// if the message is not <see cref="PgpEncryptedData.IsIntegrityProtected">integrity protected</see>.
+	/// </exception>
+	/// <remarks>Note: This can only be called after the message has been read.</remarks>
 	public virtual bool Verify() {
-		if (!this.IsIntegrityProtected()) {
+		if (!this.IsIntegrityProtected) {
 			throw new PgpException("data not integrity protected.");
 		}
 		//
@@ -177,7 +176,7 @@ public abstract partial class PgpEncryptedData : ISymmetricKeyAlgorithmTags, IAe
 		while (encStream.Read() >= 0) {
 			// do nothing
 		}
-		if (IsAEAD()) {
+		if (this.IsAEAD) {
 			// AEAD data needs no manual verification, as decryption detects errors automatically
 			return true;
 		}
@@ -185,10 +184,10 @@ public abstract partial class PgpEncryptedData : ISymmetricKeyAlgorithmTags, IAe
 		// process the MDC packet
 		//
 		int[] lookAhead = truncStream.GetLookAhead();
-		OutputStream dOut = integrityCalculator.GetOutputStream();
+		OutputStream dOut = integrityCalculator.OutputStream;
 		dOut.Write((sbyte)((byte)lookAhead[0]));
 		dOut.Write((sbyte)((byte)lookAhead[1]));
-		byte[] digest = integrityCalculator.GetDigest();
+		byte[] digest = integrityCalculator.Digest;
 		byte[] streamDigest = new byte[digest.Length];
 		for (int i = 0; i != streamDigest.Length; i++) {
 			streamDigest[i] = (byte)lookAhead[i + 2];
@@ -196,22 +195,16 @@ public abstract partial class PgpEncryptedData : ISymmetricKeyAlgorithmTags, IAe
 		return Arrays.ConstantTimeAreEqual(digest, streamDigest);
 	}
 
-	/*
-	 * Return the version number of the Encrypted Session Key Packet.
-	 *
-	 * @return version
-	 */
+	/// <summary>Return the version number of the Encrypted Session Key Packet.</summary>
+	/// <returns>version</returns>
 	public virtual int Version {
 		get {
 			throw new System.NotSupportedException("not supported - override required");
 		}
 	}
 
-	/*
-	 * Return the symmetric encryption algorithm that is used by the packet.
-	 *
-	 * @return algorithm
-	 */
+	/// <summary>Return the symmetric encryption algorithm that is used by the packet.</summary>
+	/// <returns>algorithm</returns>
 	public virtual global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag Algorithm {
 		get {
 			throw new System.NotSupportedException("not supported - override required");
@@ -222,10 +215,10 @@ public abstract partial class PgpEncryptedData : ISymmetricKeyAlgorithmTags, IAe
 		encStream = dataDecryptor.GetInputStream(encIn);
 		if (withIntegrityPacket) {
 			truncStream = new PgpEncryptedData.TruncatedStream(encStream);
-			integrityCalculator = dataDecryptor.GetIntegrityCalculator();
-			encStream = new TeeInputStream(truncStream, integrityCalculator.GetOutputStream());
+			integrityCalculator = dataDecryptor.IntegrityCalculator;
+			encStream = new TeeInputStream(truncStream, integrityCalculator.OutputStream);
 		}
-		byte[] iv = new byte[dataDecryptor.GetBlockSize()];
+		byte[] iv = new byte[dataDecryptor.BlockSize];
 		for (int i = 0; i != iv.Length; i++) {
 			int ch = encStream.Read();
 			if (ch < 0) {

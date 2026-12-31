@@ -15,10 +15,7 @@ public partial class AttributeCertificate : Asn1Encodable {
 
 	internal DerBitString signatureValue;
 
-	/*
-	 * @param obj
-	 * @return an AttributeCertificate object
-	 */
+	/// <returns>an AttributeCertificate object</returns>
 	public static AttributeCertificate GetInstance(object obj) {
 		if (obj is AttributeCertificate) {
 			return (AttributeCertificate)obj;
@@ -65,16 +62,16 @@ public partial class AttributeCertificate : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  AttributeCertificate ::= SEQUENCE {
-	 *       acinfo               AttributeCertificateInfo,
-	 *       signatureAlgorithm   AlgorithmIdentifier,
-	 *       signatureValue       BIT STRING
-	 *  }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  AttributeCertificate ::= SEQUENCE {
+	///       acinfo               AttributeCertificateInfo,
+	///       signatureAlgorithm   AlgorithmIdentifier,
+	///       signatureValue       BIT STRING
+	///  }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(acinfo);

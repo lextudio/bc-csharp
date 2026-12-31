@@ -24,9 +24,9 @@ namespace Org.BouncyCastle.Asn1.Cmp
                 return new OobCert(x509v3PKCert);
 
             Asn1TaggedObject taggedObject = Asn1TaggedObject.GetOptional(element);
-            if (taggedObject != null && taggedObject.HasContextTag() && taggedObject.IsExplicit())
+            if (taggedObject != null && taggedObject.HasContextTag() && taggedObject.IsExplicit)
             {
-                return new OobCert(taggedObject.TagNo, taggedObject.GetBaseObject());
+                return new OobCert(taggedObject.TagNo, taggedObject.BaseObject);
             }
 
             return null;

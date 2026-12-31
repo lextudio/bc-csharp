@@ -1,12 +1,10 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
+using ITlsHash = Org.BouncyCastle.Tls.Crypto.ITlsHash;
 
-/*
- * Base interface for an object that can calculate a handshake hash.
- */
-public partial interface TlsHandshakeHash : TlsHash {
+/// <summary>Base interface for an object that can calculate a handshake hash.</summary>
+public partial interface ITlsHandshakeHash : ITlsHash {
 	void CopyBufferTo(System.IO.Stream output);
 
 	void ForceBuffering();
@@ -19,7 +17,7 @@ public partial interface TlsHandshakeHash : TlsHash {
 
 	void StopTracking();
 
-	TlsHash ForkPrfHash();
+	ITlsHash ForkPrfHash();
 
 	byte[] GetFinalHash(int cryptoHashAlgorithm);
 }

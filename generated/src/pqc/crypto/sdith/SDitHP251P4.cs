@@ -2,17 +2,17 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sdith;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * GF(p251^4) arithmetic for SDitH p251 variants, port of the reference p251p4.c.
- * <p>
- * Tower-field construction (matching IRRED_CST_P251P2 = 2 and
- * IRRED_CST_P251P4 = 0x101 = X + 1):
- * <ul>
- *   <li>GF(p251^2) = GF(p251)[X] / (X^2 - 2), generator 0x2984.</li>
- *   <li>GF(p251^4) = GF(p251^2)[Y] / (Y^2 - (X + 1)), generator 0x703d9e62.</li>
- * </ul>
- * Log/exp tables are built lazily.
- */
+/// <summary>GF(p251^4) arithmetic for SDitH p251 variants, port of the reference p251p4.c.</summary>
+/// <remarks>
+/// <para>
+/// Tower-field construction (matching IRRED_CST_P251P2 = 2 and
+/// IRRED_CST_P251P4 = 0x101 = X + 1):
+/// </para><list type="bullet">
+///   <item><description>GF(p251^2) = GF(p251)[X] / (X^2 - 2), generator 0x2984.</description></item>
+///   <item><description>GF(p251^4) = GF(p251^2)[Y] / (Y^2 - (X + 1)), generator 0x703d9e62.</description></item>
+/// </list>
+/// Log/exp tables are built lazily.
+/// </remarks>
 internal sealed partial class SDitHp251p4 {
 	internal const int IRRED_CST_P251P2 = 2;
 
@@ -57,19 +57,19 @@ internal sealed partial class SDitHp251p4 {
 		return SDitHp251.Reduce16(z0) | (SDitHp251.Reduce16(z1) << 8);
 	}
 
-	/*
-	 * Flattened GF(251^4) multiplication, port of the optimized reference's
-	 * gf251to4.c (Optimized_Implementation, threshold tree). Same tower as the
-	 * nested form this replaces — X^2 = 2, Y^2 = X + 1 — but the two levels of
-	 * Karatsuba are expanded into a single formula: 9 widening base-field
-	 * multiplications with reduction deferred to 4 final reduce32 calls,
-	 * instead of 16 base multiplications with reductions at every tower level.
-	 * Byte-identical output; constant-time (no tables, no branches). The
-	 * inline bound comments track the unreduced magnitudes for canonical
-	 * lanes (p = 251, p^2 = 63001); the maximum, 36 p^2 = 2268036, stays far
-	 * below 2^31 even when lanes run to 255 (a further ~3.3% headroom). The
-	 * added multiples of p^2 keep intermediates non-negative and vanish mod p.
-	 */
+	/// <summary>
+	/// Flattened GF(251^4) multiplication, port of the optimized reference's
+	/// gf251to4.c (Optimized_Implementation, threshold tree). Same tower as the
+	/// nested form this replaces — X^2 = 2, Y^2 = X + 1 — but the two levels of
+	/// Karatsuba are expanded into a single formula: 9 widening base-field
+	/// multiplications with reduction deferred to 4 final reduce32 calls,
+	/// instead of 16 base multiplications with reductions at every tower level.
+	/// Byte-identical output; constant-time (no tables, no branches). The
+	/// inline bound comments track the unreduced magnitudes for canonical
+	/// lanes (p = 251, p^2 = 63001); the maximum, 36 p^2 = 2268036, stays far
+	/// below 2^31 even when lanes run to 255 (a further ~3.3% headroom). The
+	/// added multiples of p^2 keep intermediates non-negative and vanish mod p.
+	/// </summary>
 	internal static int MulNaive(int x, int y) {
 		int p = 251;
 		int p2 = p * p;

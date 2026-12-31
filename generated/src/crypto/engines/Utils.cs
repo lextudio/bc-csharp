@@ -5,6 +5,6 @@ using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 
 internal partial class Utils {
 	internal static CryptoServicePurpose GetPurpose(bool forEncryption) {
-		return forEncryption ? CryptoServicePurpose.ENCRYPTION : CryptoServicePurpose.DECRYPTION;
+		return forEncryption ? CryptoServicePurpose.Encryption : CryptoServicePurpose.Decryption;
 	}
 }

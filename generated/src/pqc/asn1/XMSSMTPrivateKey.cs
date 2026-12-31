@@ -13,28 +13,28 @@ using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * XMMSMTPrivateKey
- * <pre>
- *     XMMSMTPrivateKey ::= SEQUENCE {
- *         version INTEGER -- 0, or 1 if maxIndex is present
- *         keyData SEQUENCE {
- *            index         INTEGER
- *            secretKeySeed OCTET STRING
- *            secretKeyPRF  OCTET STRING
- *            publicSeed    OCTET STRING
- *            root          OCTET STRING
- *            maxIndex      [0] INTEGER OPTIONAL
- *         }
- *         bdsState CHOICE {
- *             legacyBdsState [0] OCTET STRING,
- *             binaryBdsState [1] OCTET STRING
- *         } OPTIONAL
- *             -- opaque, implementation-specific traversal state. [0] carries the
- *             -- legacy Java serialization, [1] the versioned binary BDS state map.
- *    }
- * </pre>
- */
+/// <summary>XMMSMTPrivateKey</summary>
+/// <remarks>
+/// <code>
+///     XMMSMTPrivateKey ::= SEQUENCE {
+///         version INTEGER -- 0, or 1 if maxIndex is present
+///         keyData SEQUENCE {
+///            index         INTEGER
+///            secretKeySeed OCTET STRING
+///            secretKeyPRF  OCTET STRING
+///            publicSeed    OCTET STRING
+///            root          OCTET STRING
+///            maxIndex      [0] INTEGER OPTIONAL
+///         }
+///         bdsState CHOICE {
+///             legacyBdsState [0] OCTET STRING,
+///             binaryBdsState [1] OCTET STRING
+///         } OPTIONAL
+///             -- opaque, implementation-specific traversal state. [0] carries the
+///             -- legacy Java serialization, [1] the versioned binary BDS state map.
+///    }
+/// </code>
+/// </remarks>
 public partial class XmssmtPrivateKey : Asn1Encodable {
 	internal const int LEGACY_BDS_STATE = 0;
 
@@ -58,10 +58,10 @@ public partial class XmssmtPrivateKey : Asn1Encodable {
 
 	private readonly int bdsStateTag;
 
-	/*
-	 * Base constructor. bdsState is written in the binary [1] alternative; the legacy Java
-	 * serialization is accepted on parsing but is no longer generated.
-	 */
+	/// <summary>
+	/// Base constructor. bdsState is written in the binary [1] alternative; the legacy Java
+	/// serialization is accepted on parsing but is no longer generated.
+	/// </summary>
 	public XmssmtPrivateKey(long index, byte[] secretKeySeed, byte[] secretKeyPRF, byte[] publicSeed, byte[] root, byte[] bdsState) {
 		this.version = 0;
 		this.bdsStateTag = BINARY_BDS_STATE;
@@ -74,10 +74,10 @@ public partial class XmssmtPrivateKey : Asn1Encodable {
 		this.maxIndex = -1;
 	}
 
-	/*
-	 * Base constructor for a key carrying maxIndex. bdsState is written in the binary [1]
-	 * alternative; the legacy Java serialization is accepted on parsing but is no longer generated.
-	 */
+	/// <summary>
+	/// Base constructor for a key carrying maxIndex. bdsState is written in the binary [1]
+	/// alternative; the legacy Java serialization is accepted on parsing but is no longer generated.
+	/// </summary>
 	public XmssmtPrivateKey(long index, byte[] secretKeySeed, byte[] secretKeyPRF, byte[] publicSeed, byte[] root, byte[] bdsState, long maxIndex) {
 		this.version = 1;
 		this.bdsStateTag = BINARY_BDS_STATE;
@@ -174,10 +174,10 @@ public partial class XmssmtPrivateKey : Asn1Encodable {
 		return Arrays.Clone(bdsState);
 	}
 
-	/*
-	 * Return true if bdsState was carried in the versioned binary BDS state alternative ([1]),
-	 * false if it was carried in the legacy Java serialization alternative ([0]).
-	 */
+	/// <summary>
+	/// Return true if bdsState was carried in the versioned binary BDS state alternative ([1]),
+	/// false if it was carried in the legacy Java serialization alternative ([0]).
+	/// </summary>
 	public virtual bool HasBinaryBdsState() {
 		return bdsStateTag == BINARY_BDS_STATE;
 	}

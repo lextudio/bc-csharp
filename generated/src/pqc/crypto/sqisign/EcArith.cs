@@ -4,32 +4,34 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 
-/*
- * x-only arithmetic on Montgomery curves over the field of one parameter set: port of {@code src/ec/ref/lvlx/ec.c}.
- * <p>
- * Each method follows its C function step for step. That matters beyond the values: the projective coordinates a
- * method returns feed square roots and normalisations further on, so the representative, not only the point, has
- * to agree with C. Outputs may alias inputs exactly where the C function allows it.
- * </p>
- * <p>
- * The C predicates return masks; the ones here return {@code boolean}, because every caller tests them as booleans
- * ({@code ec_is_equal} even returns 1 rather than a mask when both points are finite and equal). They combine the
- * masks as C does, without short-circuiting, and test the result once.
- * </p>
- * <p>
- * As in C, the arithmetic runs in time independent of secret values: the scalars of {@link #mul},
- * {@link #biscalarMul} and {@link #ladder3pt} are read as limb arrays over a number of bits fixed by the caller, and
- * every choice that depends on their bits is a masked selection or swap. The branches that remain test what C treats
- * as public: whether a curve is normalised or has A = 0, and whether the input points let the formulas apply. The
- * exception is the conversion of the {@link BigInteger} scalars of {@link #mul} and {@link #biscalarMul} to limb
- * arrays, which C's callers do before the call and which takes time that depends on their size.
- * {@link #biscalarMulVerif} is variable time, as in C, and only takes public input.
- * </p>
- */
+/// <summary>
+/// x-only arithmetic on Montgomery curves over the field of one parameter set: port of <c>src/ec/ref/lvlx/ec.c</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Each method follows its C function step for step. That matters beyond the values: the projective coordinates a
+/// method returns feed square roots and normalisations further on, so the representative, not only the point, has
+/// to agree with C. Outputs may alias inputs exactly where the C function allows it.
+/// </para>
+/// <para>
+/// The C predicates return masks; the ones here return <c>boolean</c>, because every caller tests them as booleans
+/// (<c>ec_is_equal</c> even returns 1 rather than a mask when both points are finite and equal). They combine the
+/// masks as C does, without short-circuiting, and test the result once.
+/// </para>
+/// <para>
+/// As in C, the arithmetic runs in time independent of secret values: the scalars of <c>mul</c>,
+/// <c>biscalarMul</c> and <c>ladder3pt</c> are read as limb arrays over a number of bits fixed by the caller, and
+/// every choice that depends on their bits is a masked selection or swap. The branches that remain test what C treats
+/// as public: whether a curve is normalised or has A = 0, and whether the input points let the formulas apply. The
+/// exception is the conversion of the <c>BigInteger</c> scalars of <c>mul</c> and <c>biscalarMul</c> to limb
+/// arrays, which C's callers do before the call and which takes time that depends on their size.
+/// <c>biscalarMulVerif</c> is variable time, as in C, and only takes public input.
+/// </para>
+/// </remarks>
 internal sealed partial class EcArith {
 	private readonly Fp2Field gf;
 
-	/* {@code NWORDS_ORDER * RADIX}: the bits {@link #ladder3pt} runs over, as C's 64-bit build does. */
+	/// <summary><c>NWORDS_ORDER * RADIX</c>: the bits <c>ladder3pt</c> runs over, as C's 64-bit build does.</summary>
 	private readonly int orderBits;
 
 	internal EcArith(Fp2Field gf, int orderBits) {
@@ -37,11 +39,11 @@ internal sealed partial class EcArith {
 		this.orderBits = orderBits;
 	}
 
-	/*
-	 * The low {@code bits} bits of k, the two's complement ones for a negative k, as little-endian 32-bit limbs: what
-	 * the C callers pass after {@code ibz_to_digit_array}. Like that conversion this is not constant time; the ladders
-	 * that read the limbs are.
-	 */
+	/// <summary>
+	/// The low <c>bits</c> bits of k, the two's complement ones for a negative k, as little-endian 32-bit limbs: what
+	/// the C callers pass after <c>ibz_to_digit_array</c>. Like that conversion this is not constant time; the ladders
+	/// that read the limbs are.
+	/// </summary>
 	internal static int[] ScalarLimbs(BigInteger k, int bits) {
 		int[] s = new int[(bits + 31) >>> 5];
 		BigInteger t = LowBits(k, bits);
@@ -52,12 +54,12 @@ internal sealed partial class EcArith {
 		return s;
 	}
 
-	/* Bit i of the limbs s. */
+	/// <summary>Bit i of the limbs s.</summary>
 	private static int Bit(int[] s, int i) {
 		return (s[i >>> 5] >>> (i & 31)) & 1;
 	}
 
-	/* a and b swapped when mask is all ones. */
+	/// <summary>a and b swapped when mask is all ones.</summary>
 	private static void CswapLimbs(int[] a, int[] b, int mask) {
 		for (int i = 0; i < a.Length; i++) {
 			int t = mask & (a[i] ^ b[i]);
@@ -66,7 +68,7 @@ internal sealed partial class EcArith {
 		}
 	}
 
-	/* s >> 1, in place. */
+	/// <summary>s &gt;&gt; 1, in place.</summary>
 	private static void ShiftRightOne(int[] s) {
 		for (int i = 0; i < s.Length - 1; i++) {
 			s[i] = (s[i] >>> 1) | (s[i + 1] << 31);
@@ -74,7 +76,7 @@ internal sealed partial class EcArith {
 		s[s.Length - 1] >>>= 1;
 	}
 
-	/* (s - 1) mod 2^bits. */
+	/// <summary>(s - 1) mod 2^bits.</summary>
 	private static int[] MinusOne(int[] s, int bits) {
 		int[] r = new int[s.Length];
 		long borrow = -1;
@@ -89,7 +91,7 @@ internal sealed partial class EcArith {
 		return r;
 	}
 
-	/* select_point: Q = P1 if option == 0, Q = P2 if option is all ones. */
+	/// <summary>select_point: Q = P1 if option == 0, Q = P2 if option is all ones.</summary>
 	private void SelectPoint(EcPoint Q, EcPoint P1, EcPoint P2, int option) {
 		gf.Fp2Select(Q.x, P1.x, P2.x, option);
 		gf.Fp2Select(Q.z, P1.z, P2.z, option);
@@ -101,27 +103,29 @@ internal sealed partial class EcArith {
 		EcPoint.Copy(Q, temp);
 	}
 
-	/* cswap_points: swaps P and Q if option is all ones. */
+	/// <summary>cswap_points: swaps P and Q if option is all ones.</summary>
 	private void CswapPoints(EcPoint P, EcPoint Q, int option) {
 		gf.Fp2Cswap(P.x, Q.x, option);
 		gf.Fp2Cswap(P.z, Q.z, option);
 	}
 
-	/* {@code ec_normalize_point}: (X : Z) -> (X/Z : 1). */
+	/// <summary><c>ec_normalize_point</c>: (X : Z) -&gt; (X/Z : 1).</summary>
 	internal void NormalizePoint(EcPoint P) {
 		gf.Fp2Inv(P.z);
 		gf.Fp2Mul(P.x, P.x, P.z);
 		gf.Fp2SetOne(P.z);
 	}
 
-	/* {@code ec_normalize_curve}: (A : C) -> (A/C : 1). */
+	/// <summary><c>ec_normalize_curve</c>: (A : C) -&gt; (A/C : 1).</summary>
 	internal void NormalizeCurve(EcCurve E) {
 		gf.Fp2Inv(E.C);
 		gf.Fp2Mul(E.A, E.A, E.C);
 		gf.Fp2SetOne(E.C);
 	}
 
-	/* {@code ec_curve_normalize_A24}: computes A24 = ((A + 2C) / 4C : 1) unless it is already there. */
+	/// <summary>
+	/// <c>ec_curve_normalize_A24</c>: computes A24 = ((A + 2C) / 4C : 1) unless it is already there.
+	/// </summary>
 	internal void CurveNormalizeA24(EcCurve E) {
 		if (!E.isA24ComputedAndNormalized) {
 			// A24 = (A + 2C : 4C)
@@ -133,7 +137,9 @@ internal sealed partial class EcArith {
 		}
 	}
 
-	/* {@code ec_normalize_curve_and_A24}: (A : C) -> (A/C : 1), then A24 = ((A + 2) / 4 : 1) unless already there. */
+	/// <summary>
+	/// <c>ec_normalize_curve_and_A24</c>: (A : C) -&gt; (A/C : 1), then A24 = ((A + 2) / 4 : 1) unless already there.
+	/// </summary>
 	internal void NormalizeCurveAndA24(EcCurve E) {
 		if (gf.Fp2IsOne(E.C) == 0) {
 			NormalizeCurve(E);
@@ -149,17 +155,17 @@ internal sealed partial class EcArith {
 		}
 	}
 
-	/* {@code ec_is_zero}: whether P is the point at infinity. */
+	/// <summary><c>ec_is_zero</c>: whether P is the point at infinity.</summary>
 	internal bool IsZero(EcPoint P) {
 		return gf.Fp2IsZero(P.z) != 0;
 	}
 
-	/* {@code ec_has_zero_coordinate}. */
+	/// <summary><c>ec_has_zero_coordinate</c>.</summary>
 	internal bool HasZeroCoordinate(EcPoint P) {
 		return (gf.Fp2IsZero(P.x) | gf.Fp2IsZero(P.z)) != 0;
 	}
 
-	/* {@code ec_is_equal}: equality of points in (X : Z) coordinates. */
+	/// <summary><c>ec_is_equal</c>: equality of points in (X : Z) coordinates.</summary>
 	internal bool IsEqual(EcPoint P, EcPoint Q) {
 		int lZero = gf.Fp2IsZero(P.z);
 		int rZero = gf.Fp2IsZero(Q.z);
@@ -171,7 +177,7 @@ internal sealed partial class EcArith {
 		return ((lZero & rZero) | (~lZero & ~rZero & lrEqual)) != 0;
 	}
 
-	/* {@code ec_is_two_torsion}: whether P is a point of order exactly 2. */
+	/// <summary><c>ec_is_two_torsion</c>: whether P is a point of order exactly 2.</summary>
 	internal bool IsTwoTorsion(EcPoint P, EcCurve E) {
 		if (IsZero(P)) {
 			return false;
@@ -194,14 +200,16 @@ internal sealed partial class EcArith {
 		return (gf.Fp2IsZero(P.x) | gf.Fp2IsZero(t0)) != 0;
 	}
 
-	/* {@code ec_is_four_torsion}: whether [2]P has order exactly 2, using the A24 held by E. */
+	/// <summary><c>ec_is_four_torsion</c>: whether [2]P has order exactly 2, using the A24 held by E.</summary>
 	internal bool IsFourTorsion(EcPoint P, EcCurve E) {
 		EcPoint test = new EcPoint(gf);
 		XDBL_A24(test, P, E.A24, E.isA24ComputedAndNormalized);
 		return IsTwoTorsion(test, E);
 	}
 
-	/* {@code ec_curve_verify_A}: whether A != 2 and A != -2, so that y^2 = x^3 + Ax^2 + x is not singular. */
+	/// <summary>
+	/// <c>ec_curve_verify_A</c>: whether A != 2 and A != -2, so that y^2 = x^3 + Ax^2 + x is not singular.
+	/// </summary>
 	internal bool CurveVerifyA(Fp2 A) {
 		Fp2 t = new Fp2();
 		gf.Fp2SetOne(t);
@@ -215,14 +223,16 @@ internal sealed partial class EcArith {
 		return gf.Fp2IsEqual(A, t) == 0;
 	}
 
-	/* {@code ec_curve_init_from_A}: E = (A : 1) with A24 not computed; returns {@link #curveVerifyA(Fp2)}. */
+	/// <summary>
+	/// <c>ec_curve_init_from_A</c>: E = (A : 1) with A24 not computed; returns <c>curveVerifyA(Fp2)</c>.
+	/// </summary>
 	internal bool CurveInitFromA(EcCurve E, Fp2 A) {
 		EcCurve.Copy(E, new EcCurve(gf));
 		gf.Fp2Copy(E.A, A);
 		return CurveVerifyA(A);
 	}
 
-	/* {@code ec_xDBL_E0}: Q = [2]P on E0 : y^2 = x^3 + x. */
+	/// <summary><c>ec_xDBL_E0</c>: Q = [2]P on E0 : y^2 = x^3 + x.</summary>
 	internal void XDBL_E0(EcPoint Q, EcPoint P) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -238,10 +248,10 @@ internal sealed partial class EcArith {
 		gf.Fp2Mul(Q.z, Q.z, t2);
 	}
 
-	/*
-	 * {@code ec_xDBL}: Q = [2]P on the curve (A : C), given here as {@code a} and {@code c} (C passes the curve
-	 * itself cast to a point, so that AC.x = A and AC.z = C).
-	 */
+	/// <summary>
+	/// <c>ec_xDBL</c>: Q = [2]P on the curve (A : C), given here as <c>a</c> and <c>c</c> (C passes the curve
+	/// itself cast to a point, so that AC.x = A and AC.z = C).
+	/// </summary>
 	internal void XDBL(EcPoint Q, EcPoint P, Fp2 a, Fp2 c) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -262,10 +272,10 @@ internal sealed partial class EcArith {
 		gf.Fp2Mul(Q.z, t0, t2);
 	}
 
-	/*
-	 * {@code ec_xDBL_A24}: Q = [2]P given A24 = (A + 2C : 4C), or ((A + 2C) / 4C : 1) when {@code a24Normalized}
-	 * (then A24.z is not read).
-	 */
+	/// <summary>
+	/// <c>ec_xDBL_A24</c>: Q = [2]P given A24 = (A + 2C : 4C), or ((A + 2C) / 4C : 1) when <c>a24Normalized</c>
+	/// (then A24.z is not read).
+	/// </summary>
 	internal void XDBL_A24(EcPoint Q, EcPoint P, EcPoint A24, bool a24Normalized) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -284,7 +294,7 @@ internal sealed partial class EcArith {
 		gf.Fp2Mul(Q.z, t0, t2);
 	}
 
-	/* {@code ec_xADD}: R = P + Q given PQ = P - Q. */
+	/// <summary><c>ec_xADD</c>: R = P + Q given PQ = P - Q.</summary>
 	internal void XADD(EcPoint R, EcPoint P, EcPoint Q, EcPoint PQ) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -305,10 +315,10 @@ internal sealed partial class EcArith {
 		gf.Fp2Copy(R.x, t2);
 	}
 
-	/*
-	 * {@code ec_xDBLADD}: R = [2]P and S = P + Q given PQ = P - Q. Only A24.x is read: A24 is meant to be
-	 * ((A + 2C) / 4C : 1).
-	 */
+	/// <summary>
+	/// <c>ec_xDBLADD</c>: R = [2]P and S = P + Q given PQ = P - Q. Only A24.x is read: A24 is meant to be
+	/// ((A + 2C) / 4C : 1).
+	/// </summary>
 	internal void XDBLADD(EcPoint R, EcPoint S, EcPoint P, EcPoint Q, EcPoint PQ, EcPoint A24) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -334,11 +344,11 @@ internal sealed partial class EcArith {
 		gf.Fp2Mul(S.x, S.x, PQ.z);
 	}
 
-	/*
-	 * xMUL, the Montgomery ladder: Q = [k]P over the low {@code kbits} bits of k. As in C, when the curve's A24 is
-	 * not normalised the ladder uses A24 = (A + 2C : 4C) and {@link #xDBLADD} reads only its x-coordinate; every
-	 * caller normalises the curve first.
-	 */
+	/// <summary>
+	/// xMUL, the Montgomery ladder: Q = [k]P over the low <c>kbits</c> bits of k. As in C, when the curve's A24 is
+	/// not normalised the ladder uses A24 = (A + 2C : 4C) and <c>xDBLADD</c> reads only its x-coordinate; every
+	/// caller normalises the curve first.
+	/// </summary>
 	private void XMUL(EcPoint Q, EcPoint P, int[] k, int kbits, EcCurve curve) {
 		EcPoint R0 = new EcPoint(gf);
 		EcPoint R1 = new EcPoint(gf);
@@ -369,10 +379,10 @@ internal sealed partial class EcArith {
 		gf.Fp2Copy(Q.z, R0.z);
 	}
 
-	/*
-	 * xDBLMUL, the Montgomery bi-ladder: S = [k]P + [l]Q given PQ = P - Q, for k, l below 2^kbits. Returns false,
-	 * leaving S unchanged, where the differential addition formulas do not apply.
-	 */
+	/// <summary>
+	/// xDBLMUL, the Montgomery bi-ladder: S = [k]P + [l]Q given PQ = P - Q, for k, l below 2^kbits. Returns false,
+	/// leaving S unchanged, where the differential addition formulas do not apply.
+	/// </summary>
 	private bool XDBLMUL(EcPoint S, EcPoint P, int[] k, EcPoint Q, int[] l, EcPoint PQ, int kbits, EcCurve curve) {
 		// differential additions formulas are invalid in this case; C makes this validity bit public
 		int invalidInput = gf.Fp2IsZero(P.x) | gf.Fp2IsZero(P.z) | gf.Fp2IsZero(Q.x) | gf.Fp2IsZero(Q.z) | gf.Fp2IsZero(PQ.x) | gf.Fp2IsZero(PQ.z);
@@ -485,11 +495,11 @@ internal sealed partial class EcArith {
 		return true;
 	}
 
-	/*
-	 * {@code ec_ladder3pt}: R = P + [m]Q given PQ = P - Q, with the curve's A24 normalised, for 0 &lt;= m &lt;
-	 * 2^{@code orderBits}. As in C it runs over every bit of its {@code NWORDS_ORDER}-word scalar. Returns false,
-	 * leaving R unchanged, if A24 is not normalised or PQ has a zero coordinate.
-	 */
+	/// <summary>
+	/// <c>ec_ladder3pt</c>: R = P + [m]Q given PQ = P - Q, with the curve's A24 normalised, for 0 &lt;= m &lt;
+	/// 2^<c>orderBits</c>. As in C it runs over every bit of its <c>NWORDS_ORDER</c>-word scalar. Returns false,
+	/// leaving R unchanged, if A24 is not normalised or PQ has a zero coordinate.
+	/// </summary>
 	internal bool Ladder3pt(EcPoint R, BigInteger m, EcPoint P, EcPoint Q, EcPoint PQ, EcCurve E) {
 		if (gf.Fp2IsOne(E.A24.z) == 0) {
 			return false;
@@ -512,7 +522,7 @@ internal sealed partial class EcArith {
 		return true;
 	}
 
-	/* {@code ec_dbl}: res = [2]P. */
+	/// <summary><c>ec_dbl</c>: res = [2]P.</summary>
 	internal void Dbl(EcPoint res, EcPoint P, EcCurve curve) {
 		// If A24 = ((A+2)/4 : 1) we save multiplications
 		if (curve.isA24ComputedAndNormalized) {
@@ -524,7 +534,7 @@ internal sealed partial class EcArith {
 		}
 	}
 
-	/* {@code ec_dbl_iter}: res = [2^n]P; normalises the curve's A24 first when n > 50. */
+	/// <summary><c>ec_dbl_iter</c>: res = [2^n]P; normalises the curve's A24 first when n &gt; 50.</summary>
 	internal void DblIter(EcPoint res, int n, EcPoint P, EcCurve curve) {
 		if (n == 0) {
 			EcPoint.Copy(res, P);
@@ -550,14 +560,16 @@ internal sealed partial class EcArith {
 		}
 	}
 
-	/* {@code ec_dbl_iter_basis}: doubles P, Q and P - Q of B n times each. */
+	/// <summary><c>ec_dbl_iter_basis</c>: doubles P, Q and P - Q of B n times each.</summary>
 	internal void DblIterBasis(EcBasis res, int n, EcBasis B, EcCurve curve) {
 		DblIter(res.P, n, B.P, curve);
 		DblIter(res.Q, n, B.Q, curve);
 		DblIter(res.PmQ, n, B.PmQ, curve);
 	}
 
-	/* {@code ec_mul}: res = [scalar]P over the low kbits bits of scalar; normalises A24 first when kbits > 50. */
+	/// <summary>
+	/// <c>ec_mul</c>: res = [scalar]P over the low kbits bits of scalar; normalises A24 first when kbits &gt; 50.
+	/// </summary>
 	internal void Mul(EcPoint res, BigInteger scalar, int kbits, EcPoint P, EcCurve curve) {
 		// For large scalars it's worth normalising anyway
 		if (kbits > 50) {
@@ -566,10 +578,10 @@ internal sealed partial class EcArith {
 		XMUL(res, P, ScalarLimbs(scalar, kbits), kbits, curve);
 	}
 
-	/*
-	 * {@code ec_biscalar_mul}: res = [scalarP]P + [scalarQ]Q for the basis PQ, over the low kbits bits of the
-	 * scalars. Returns false, leaving res unchanged, if P - Q is the point at infinity or the formulas do not apply.
-	 */
+	/// <summary>
+	/// <c>ec_biscalar_mul</c>: res = [scalarP]P + [scalarQ]Q for the basis PQ, over the low kbits bits of the
+	/// scalars. Returns false, leaving res unchanged, if P - Q is the point at infinity or the formulas do not apply.
+	/// </summary>
 	internal bool BiscalarMul(EcPoint res, BigInteger scalarP, BigInteger scalarQ, int kbits, EcBasis PQ, EcCurve curve) {
 		if (gf.Fp2IsZero(PQ.PmQ.z) != 0) {
 			return false;
@@ -605,12 +617,12 @@ internal sealed partial class EcArith {
 		}
 	}
 
-	/*
-	 * {@code ec_biscalar_mul_verif}: res = [scalarP]P + [scalarQ]Q for the basis PQ, over the low kbits bits of the
-	 * scalars, adapted from Algorithm 9 (EUCLID2D) of eprint 2017/212 - faster than {@link #biscalarMul} and variable
-	 * time, for verification. Returns false, leaving res unchanged, if both scalars are zero or the differential
-	 * addition formulas meet a zero coordinate. Normalises the curve's A24 when A != 0.
-	 */
+	/// <summary>
+	/// <c>ec_biscalar_mul_verif</c>: res = [scalarP]P + [scalarQ]Q for the basis PQ, over the low kbits bits of the
+	/// scalars, adapted from Algorithm 9 (EUCLID2D) of eprint 2017/212 - faster than <c>biscalarMul</c> and variable
+	/// time, for verification. Returns false, leaving res unchanged, if both scalars are zero or the differential
+	/// addition formulas meet a zero coordinate. Normalises the curve's A24 when A != 0.
+	/// </summary>
 	internal bool BiscalarMulVerif(EcPoint res, BigInteger scalarP, BigInteger scalarQ, int kbits, EcBasis PQ, EcCurve curve) {
 		// Differential addition formulas are invalid when P, Q or P-Q have zero coordinates.
 		if (HasZeroCoordinate(PQ.P) || HasZeroCoordinate(PQ.Q) || HasZeroCoordinate(PQ.PmQ)) {
@@ -691,10 +703,10 @@ internal sealed partial class EcArith {
 		return true;
 	}
 
-	/*
-	 * {@code ec_points_to_bary_coordinates}: given P, Q and P - Q, returns (u, v, w) with P + Q = (u - v : w) and
-	 * P - Q = (u + v : w).
-	 */
+	/// <summary>
+	/// <c>ec_points_to_bary_coordinates</c>: given P, Q and P - Q, returns (u, v, w) with P + Q = (u - v : w) and
+	/// P - Q = (u + v : w).
+	/// </summary>
 	internal void PointsToBaryCoordinates(EcBaryCoordinates uvw, EcPoint P, EcPoint Q, EcPoint PmQ) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -736,7 +748,9 @@ internal sealed partial class EcArith {
 		// w = 2(mu^2 * z_{PmQ} * x_{PmQ})
 	}
 
-	/* {@code ibz_copy_bits}: the low {@code bits} bits of x, the two's complement ones for a negative x. */
+	/// <summary>
+	/// <c>ibz_copy_bits</c>: the low <c>bits</c> bits of x, the two's complement ones for a negative x.
+	/// </summary>
 	internal static BigInteger LowBits(BigInteger x, int bits) {
 		return x.And(BigIntegers.One.ShiftLeft(bits).Subtract(BigIntegers.One));
 	}

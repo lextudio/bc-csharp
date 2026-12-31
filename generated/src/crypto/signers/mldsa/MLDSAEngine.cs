@@ -7,45 +7,45 @@ using MLDsaParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Lightweight ML-DSA (FIPS 204) engine — key generation, signing and verification.
- * <p>
- * <b>Constant-time note.</b> ML-DSA is designed to admit a constant-time implementation,
- * and this engine keeps the secret-sensitive arithmetic branchless and free of
- * secret-indexed memory access: the NTT ({@link MergedLayerNtt}), the Montgomery/Barrett reductions
- * and {@code conditionalAddQ} ({@link Reduce}), {@link Rounding#decompose} and
- * {@code power2RoundAll} all operate over public loop bounds with mask-select rather than
- * data-dependent branches, and ML-DSA uses no secret-indexed table lookups.
- * <p>
- * The following operations are deliberately <i>variable-time</i>. Each matches the
- * FIPS 204 / pq-crystals reference and its accepted side-channel model — do not "simplify"
- * them into a shape that leaks more:
- * <ul>
- * <li><b>Rejection sampling of {@code s1}/{@code s2}</b> ({@link Poly#uniformEta}): the number
- * of SHAKE bytes consumed depends on the secret seed, but only the reject <i>count</i> between
- * accepted coefficients leaks — never an accepted coefficient value. Whether a candidate is accepted
- * is added to the count rather than branched on; only the checks of the count against the slots left
- * depend on it. Matches reference {@code rej_eta}.</li>
- * <li><b>The Fiat-Shamir-with-aborts loop</b> ({@link #generateSignature}): the iteration count
- * and which {@code checkNorm}/{@code makeHint} bound triggered the restart leak through timing.
- * A rejected attempt discards {@code y} and resamples, so this reveals nothing about the long-term key.</li>
- * <li><b>{@link Poly#checkNorm}</b> early-returns on the first out-of-bound coefficient. The absolute
- * value is computed <i>branchlessly first</i> so a secret coefficient's sign never leaks — only the
- * rejection event does, exactly as the reference {@code poly_chknorm} intends.</li>
- * <li><b>{@link Rounding#makeHint}</b> branches on its inputs, but the result is the hint bit that
- * ships in the signature — information-equivalent to public output.</li>
- * <li><b>{@link Poly#challenge} (SampleInBall)</b> has a data-dependent rejection loop and {@code c[b]}
- * access, but {@code b} derives from the public commitment hash c~ (part of the signature / recomputed
- * by the verifier), so no secret is involved.</li>
- * </ul>
- * The performance refactor of this package (in-place NTT, fused pointwise-accumulate, direct
- * coefficient access, packed {@code decompose}) preserves all of the above: it adds no
- * secret-dependent branch, memory index, or variable-latency operation.
- */
+/// <summary>Lightweight ML-DSA (FIPS 204) engine — key generation, signing and verification.</summary>
+/// <remarks>
+/// <para>
+/// Constant-time note. ML-DSA is designed to admit a constant-time implementation,
+/// and this engine keeps the secret-sensitive arithmetic branchless and free of
+/// secret-indexed memory access: the NTT (<see cref="MergedLayerNtt"/>), the Montgomery/Barrett reductions
+/// and <c>conditionalAddQ</c> (<see cref="Reduce"/>), <see cref="Rounding.Decompose"/> and
+/// <c>power2RoundAll</c> all operate over public loop bounds with mask-select rather than
+/// data-dependent branches, and ML-DSA uses no secret-indexed table lookups.
+/// </para><para>
+/// The following operations are deliberately variable-time. Each matches the
+/// FIPS 204 / pq-crystals reference and its accepted side-channel model — do not "simplify"
+/// them into a shape that leaks more:
+/// </para><list type="bullet">
+/// <item><description>Rejection sampling of <c>s1</c>/<c>s2</c> (<see cref="Poly.UniformEta"/>): the number
+/// of SHAKE bytes consumed depends on the secret seed, but only the reject count between
+/// accepted coefficients leaks — never an accepted coefficient value. Whether a candidate is accepted
+/// is added to the count rather than branched on; only the checks of the count against the slots left
+/// depend on it. Matches reference <c>rej_eta</c>.</description></item>
+/// <item><description>The Fiat-Shamir-with-aborts loop (<see cref="MLDsaEngine.GenerateSignature"/>): the iteration count
+/// and which <c>checkNorm</c>/<c>makeHint</c> bound triggered the restart leak through timing.
+/// A rejected attempt discards <c>y</c> and resamples, so this reveals nothing about the long-term key.</description></item>
+/// <item><description><see cref="Poly.CheckNorm"/> early-returns on the first out-of-bound coefficient. The absolute
+/// value is computed branchlessly first so a secret coefficient's sign never leaks — only the
+/// rejection event does, exactly as the reference <c>poly_chknorm</c> intends.</description></item>
+/// <item><description><see cref="Rounding.MakeHint"/> branches on its inputs, but the result is the hint bit that
+/// ships in the signature — information-equivalent to public output.</description></item>
+/// <item><description><see cref="Poly.Challenge"/> (SampleInBall) has a data-dependent rejection loop and <c>c[b]</c>
+/// access, but <c>b</c> derives from the public commitment hash c~ (part of the signature / recomputed
+/// by the verifier), so no secret is involved.</description></item>
+/// </list>
+/// The performance refactor of this package (in-place NTT, fused pointwise-accumulate, direct
+/// coefficient access, packed <c>decompose</c>) preserves all of the above: it adds no
+/// secret-dependent branch, memory index, or variable-latency operation.
+/// </remarks>
 public partial class MLDsaEngine {
 	private readonly SecureRandom random;
 
-	internal readonly ShakeDigest shake256Digest = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+	internal readonly ShakeDigest shake256Digest = new ShakeDigest(256, CryptoServicePurpose.Internal);
 
 	public const int DilithiumN = 256;
 
@@ -169,7 +169,7 @@ public partial class MLDsaEngine {
 	}
 
 	public static MLDsaEngine GetInstance(MLDsaParameters mldsaParameters, SecureRandom random) {
-		return new MLDsaEngine(mldsaParameters.GetK(), random);
+		return new MLDsaEngine(mldsaParameters.K, random);
 	}
 
 	private MLDsaEngine(int mode, SecureRandom random) {
@@ -338,8 +338,10 @@ public partial class MLDsaEngine {
 		return tr;
 	}
 
-	public virtual ShakeDigest GetShake256Digest() {
-		return new ShakeDigest(shake256Digest);
+	public virtual ShakeDigest Shake256Digest {
+		get {
+			return new ShakeDigest(shake256Digest);
+		}
 	}
 
 	public virtual void InitSign(byte[] tr, bool isPreHash, byte[] ctx) {
@@ -376,12 +378,11 @@ public partial class MLDsaEngine {
 		return mu;
 	}
 
-	/*
-	 * Sign mu, with at most 1000 attempts.
-	 *
-	 * @return the signature, or null if none of the 1000 attempts passed the checks. This should not happen
-	 * with a valid key; {@code MLDSASigner} and {@code HashMLDSASigner} throw a CryptoException instead.
-	 */
+	/// <summary>Sign mu, with at most 1000 attempts.</summary>
+	/// <returns>
+	/// the signature, or null if none of the 1000 attempts passed the checks. This should not happen
+	/// with a valid key; <c>MLDSASigner</c> and <c>HashMLDSASigner</c> throw a CryptoException instead.
+	/// </returns>
 	public virtual byte[] GenerateSignature(byte[] mu, ShakeDigest shake256Digest, byte[] rho, byte[] key, byte[] t0Enc, byte[] s1Enc, byte[] s2Enc, byte[] rnd) {
 		byte[] outSig = new byte[CryptoBytes];
 		byte[] rhoPrime = new byte[CrhBytes];

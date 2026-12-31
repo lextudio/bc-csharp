@@ -3,19 +3,20 @@ namespace Org.BouncyCastle.Pqc.Crypto.Mqom;
 using Org.BouncyCastle.Sharpen;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * BLC (Batched Line Commitment) for MQOM v2.1: Commit / Open / Eval.
- * Generic across all supported (base, ext) field combinations.
- *
- * <p>raw_i layout per leaf: <code>lseed[i] || PRG-bytes</code>, length
- * <code>byteSizeFieldBase(mqN) + byteSizeFieldExt(eta)</code>. The
- * Gray-code folding accumulator and the per-level folding planes operate on
- * the packed wire form of these bytes (addition over GF(p^k) is byte-wise
- * XOR irrespective of packing density).
- *
- * <p>Instances are not thread-safe — they share scratch buffers with their
- * owning {@link MQOMEngine}.
- */
+/// <summary>
+/// BLC (Batched Line Commitment) for MQOM v2.1: Commit / Open / Eval.
+/// Generic across all supported (base, ext) field combinations.
+/// </summary>
+/// <remarks>
+/// <para>raw_i layout per leaf: <c>lseed[i] || PRG-bytes</c>, length
+/// <c>byteSizeFieldBase(mqN) + byteSizeFieldExt(eta)</c>. The
+/// Gray-code folding accumulator and the per-level folding planes operate on
+/// the packed wire form of these bytes (addition over GF(p^k) is byte-wise
+/// XOR irrespective of packing density).
+///
+/// </para><para>Instances are not thread-safe — they share scratch buffers with their
+/// owning <see cref="MqomEngine"/>.</para>
+/// </remarks>
 internal sealed partial class Mqomblc {
 	private readonly MqomParameters @params;
 
@@ -43,22 +44,24 @@ internal sealed partial class Mqomblc {
 
 	private readonly int extLog2;
 
-	/* raw_i length in bytes (= byteSizeBase(n) + byteSizeExt(eta)). */
+	/// <summary>raw_i length in bytes (= byteSizeBase(n) + byteSizeExt(eta)).</summary>
 	private readonly int rawLen;
 
-	/* Bytes from PRG per leaf = rawLen - seedSize. */
+	/// <summary>Bytes from PRG per leaf = rawLen - seedSize.</summary>
 	private readonly int prgPerLeaf;
 
-	/* Bytes carrying x part inside rawLen. */
+	/// <summary>Bytes carrying x part inside rawLen.</summary>
 	private readonly int xBytes;
 
-	/* Partial-delta-x length = byteSizeBase(n) - seedSize. */
+	/// <summary>Partial-delta-x length = byteSizeBase(n) - seedSize.</summary>
 	private readonly int partialDeltaXLen;
 
-	/* Length of one extension-field vector of mqN elements (mqN for K=GF(256), 2*mqN for K=GF(256^2)). */
+	/// <summary>
+	/// Length of one extension-field vector of mqN elements (mqN for K=GF(256), 2*mqN for K=GF(256^2)).
+	/// </summary>
 	private readonly int nExtBytes;
 
-	/* Length of one extension-field vector of eta elements. */
+	/// <summary>Length of one extension-field vector of eta elements.</summary>
 	private readonly int etaExtBytes;
 
 	internal sealed partial class Key {
@@ -101,18 +104,18 @@ internal sealed partial class Mqomblc {
 		this.@params = sym.GetParameters();
 		this.sym = sym;
 		this.trees = new MqomTrees(sym);
-		this.tau = @params.GetTau();
-		this.seedSize = @params.GetSeedSize();
-		this.saltSize = @params.GetSaltSize();
-		this.digestSize = @params.GetDigestSize();
-		this.nbEvals = @params.GetNbEvals();
-		this.nbEvalsLog = @params.GetNbEvalsLog();
-		this.mqN = @params.GetMqN();
-		this.eta = @params.GetEta();
-		this.baseLog2 = @params.GetBaseFieldLog2();
-		this.extLog2 = @params.GetExtFieldLog2();
+		this.tau = @params.Tau;
+		this.seedSize = @params.SeedSize;
+		this.saltSize = @params.SaltSize;
+		this.digestSize = @params.DigestSize;
+		this.nbEvals = @params.NbEvals;
+		this.nbEvalsLog = @params.NbEvalsLog;
+		this.mqN = @params.MqN;
+		this.eta = @params.Eta;
+		this.baseLog2 = @params.BaseFieldLog2;
+		this.extLog2 = @params.ExtFieldLog2;
 		this.xBytes = @params.GetByteSizeFieldBase(mqN);
-		int uBytes = @params.GetByteSizeFieldBase(eta * @params.GetMu());
+		int uBytes = @params.GetByteSizeFieldBase(eta * @params.Mu);
 		// = byteSizeExt(eta)
 		this.rawLen = xBytes + uBytes;
 		this.prgPerLeaf = rawLen - seedSize;
@@ -130,7 +133,7 @@ internal sealed partial class Mqomblc {
 	}
 
 	internal void Commit(byte[] mseed, byte[] salt, byte[] xPacked, byte[] com1, Mqomblc.Key key, byte[][] x0Ext, byte[][] u0Ext, byte[][] u1Ext) {
-		int fullTreeSize = @params.GetFullTreeSize();
+		int fullTreeSize = @params.FullTreeSize;
 		// Sensitive scratch — per-call so witness-derived material does not
 		// outlive this commit() invocation.
 		byte[] rseedBuf = new byte[tau * seedSize];
@@ -331,7 +334,7 @@ internal sealed partial class Mqomblc {
 		}
 	}
 
-	/* target ^= coef * lift(packedBase[off..]); writes through the caller-owned {@code tmp}. */
+	/// <summary>target ^= coef * lift(packedBase[off..]); writes through the caller-owned <c>tmp</c>.</summary>
 	private void AddBaseScaledIntoExt(int coef, byte[] packed, int off, byte[] target, byte[] tmp) {
 		if (extLog2 == 8) {
 			MqomField.ExtBaseConstantVectMult_gf256(baseLog2, coef, packed, off, tmp, 0, mqN);
@@ -344,7 +347,9 @@ internal sealed partial class Mqomblc {
 		}
 	}
 
-	/* target ^= coef * (extPacked from off, eta K-elements); writes through the caller-owned {@code tmp}. */
+	/// <summary>
+	/// target ^= coef * (extPacked from off, eta K-elements); writes through the caller-owned <c>tmp</c>.
+	/// </summary>
 	private void AddExtScaledIntoExt(int coef, byte[] extPacked, int off, byte[] target, byte[] tmp) {
 		if (extLog2 == 8) {
 			MqomField.Gf256ConstantVectMult(coef, extPacked, off, tmp, 0, eta);

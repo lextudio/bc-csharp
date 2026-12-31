@@ -1,48 +1,44 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
 
-/*
- * Base class for a TLS client or server.
- */
-public abstract partial class AbstractTlsPeer : TlsPeer {
-	private readonly TlsCrypto crypto;
+/// <summary>Base class for a TLS client or server.</summary>
+public abstract partial class AbstractTlsPeer : ITlsPeer {
+	private readonly ITlsCrypto crypto;
 
-	private volatile TlsCloseable closeHandle;
+	private volatile ITlsCloseable closeHandle;
 
-	protected AbstractTlsPeer(TlsCrypto crypto) {
+	protected AbstractTlsPeer(ITlsCrypto crypto) {
 		this.crypto = crypto;
 	}
 
-	/*
-	 * Get the {@link ProtocolVersion} values that are supported by this peer.
-	 * <p/>
-	 * WARNING: Mixing DTLS and TLS versions in the returned array is currently NOT supported. Use a
-	 * separate (sub-)class for each case.
-	 *
-	 * @return an array of supported {@link ProtocolVersion} values.
-	 */
+	/// <summary>Get the <see cref="ProtocolVersion"/> values that are supported by this peer.</summary>
+	/// <returns>an array of supported <see cref="ProtocolVersion"/> values.</returns>
+	/// <remarks>
+	/// WARNING: Mixing DTLS and TLS versions in the returned array is currently NOT supported. Use a
+	/// separate (sub-)class for each case.
+	/// </remarks>
 	protected virtual ProtocolVersion[] GetSupportedVersions() {
 		return ProtocolVersion.TLSv13.DownTo(ProtocolVersion.TLSv12);
 	}
 
-	protected abstract int[] GetSupportedCipherSuites();
+	protected abstract int[] SupportedCipherSuites { get; }
 
 	public virtual void Cancel() {
-		TlsCloseable closeHandle = this.closeHandle;
+		ITlsCloseable closeHandle = this.closeHandle;
 		if (null != closeHandle) {
 			closeHandle.Close();
 		}
 	}
 
-	public virtual TlsCrypto Crypto {
+	public virtual ITlsCrypto Crypto {
 		get {
 			return crypto;
 		}
 	}
 
-	public virtual void NotifyCloseHandle(TlsCloseable closeHandle) {
+	public virtual void NotifyCloseHandle(ITlsCloseable closeHandle) {
 		this.closeHandle = closeHandle;
 	}
 
@@ -65,16 +61,22 @@ public abstract partial class AbstractTlsPeer : TlsPeer {
 		return false;
 	}
 
-	public virtual int GetMaxCertificateChainLength() {
-		return 10;
+	public virtual int MaxCertificateChainLength {
+		get {
+			return 10;
+		}
 	}
 
-	public virtual int GetMaxHandshakeMessageSize() {
-		return 32768;
+	public virtual int MaxHandshakeMessageSize {
+		get {
+			return 32768;
+		}
 	}
 
-	public virtual short[] GetPskKeyExchangeModes() {
-		return new short[] { PskKeyExchangeMode.psk_dhe_ke };
+	public virtual short[] PskKeyExchangeModes {
+		get {
+			return new short[] { PskKeyExchangeMode.psk_dhe_ke };
+		}
 	}
 
 	public virtual bool RequiresCloseNotify() {
@@ -113,8 +115,10 @@ public abstract partial class AbstractTlsPeer : TlsPeer {
 		}
 	}
 
-	public virtual TlsKeyExchangeFactory GetKeyExchangeFactory() {
-		return new DefaultTlsKeyExchangeFactory();
+	public virtual ITlsKeyExchangeFactory KeyExchangeFactory {
+		get {
+			return new DefaultTlsKeyExchangeFactory();
+		}
 	}
 
 	public virtual void NotifyAlertRaised(short alertLevel, short alertDescription, string message, System.Exception cause) {
@@ -129,19 +133,25 @@ public abstract partial class AbstractTlsPeer : TlsPeer {
 	public virtual void NotifyHandshakeComplete() {
 	}
 
-	public virtual TlsHeartbeat GetHeartbeat() {
-		return null;
+	public virtual ITlsHeartbeat Heartbeat {
+		get {
+			return null;
+		}
 	}
 
-	public virtual short GetHeartbeatPolicy() {
-		return HeartbeatMode.peer_not_allowed_to_send;
+	public virtual short HeartbeatPolicy {
+		get {
+			return HeartbeatMode.peer_not_allowed_to_send;
+		}
 	}
 
-	public virtual int GetRenegotiationPolicy() {
-		return RenegotiationPolicy.DENY;
+	public virtual int RenegotiationPolicy {
+		get {
+			return global::Org.BouncyCastle.Tls.RenegotiationPolicy.Deny;
+		}
 	}
 
-	public abstract int[] GetCipherSuites();
+	public abstract int[] CipherSuites { get; }
 
-	public abstract ProtocolVersion[] GetProtocolVersions();
+	public abstract ProtocolVersion[] ProtocolVersions { get; }
 }

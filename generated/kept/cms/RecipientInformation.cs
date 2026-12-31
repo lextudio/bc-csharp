@@ -51,11 +51,11 @@ namespace Org.BouncyCastle.Cms
 
         internal CmsTypedStream GetContentFromSessionKey(KeyParameter sKey)
         {
-            CmsReadable readable = secureReadable.GetReadable(sKey);
+            ICmsReadable readable = secureReadable.GetReadable(sKey);
 
             try
             {
-                return new CmsTypedStream(readable.GetInputStream());
+                return new CmsTypedStream(readable.InputStream);
             }
             catch (IOException e)
             {
@@ -82,18 +82,19 @@ namespace Org.BouncyCastle.Cms
         /// Return the MAC calculated for the content stream. Note: this call is only meaningful once all the content
         /// has been read.
         /// </summary>
-        public byte[] GetMac()
-        {
-            if (resultMac == null)
-            {
-                object cryptoObject = secureReadable.CryptoObject;
-                if (cryptoObject is IMac mac)
-                {
-                    resultMac = MacUtilities.DoFinal(mac);
-                }
-            }
+        public byte[] Mac {
+        	get {
+	            if (resultMac == null)
+	            {
+	                object cryptoObject = secureReadable.CryptoObject;
+	                if (cryptoObject is IMac mac)
+	                {
+	                    resultMac = MacUtilities.DoFinal(mac);
+	                }
+	            }
 
-            return Arrays.Clone(resultMac);
+	            return Arrays.Clone(resultMac);
+	        }
         }
 
         /// <summary>Returns a stream that exposes the recovered content.</summary>

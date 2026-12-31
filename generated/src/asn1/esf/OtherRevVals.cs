@@ -8,16 +8,16 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
 
-/*
- * <pre>
- * OtherRevVals ::= SEQUENCE {
- *    otherRevValType OtherRevValType,
- *    otherRevVals ANY DEFINED BY OtherRevValType
- * }
- *
- * OtherRevValType ::= OBJECT IDENTIFIER
- * </pre>
- */
+/// <summary>
+/// <code>
+/// OtherRevVals ::= SEQUENCE {
+///    otherRevValType OtherRevValType,
+///    otherRevVals ANY DEFINED BY OtherRevValType
+/// }
+///
+/// OtherRevValType ::= OBJECT IDENTIFIER
+/// </code>
+/// </summary>
 public partial class OtherRevVals : Asn1Encodable {
 	private DerObjectIdentifier otherRevValType;
 
@@ -39,7 +39,7 @@ public partial class OtherRevVals : Asn1Encodable {
 		}
 		this.otherRevValType = (DerObjectIdentifier)seq.GetObjectAt(0);
 		try {
-			this.otherRevVals = Asn1Object.FromByteArray(seq.GetObjectAt(1).ToAsn1Object().GetEncoded(IAsn1Encoding.DER));
+			this.otherRevVals = Asn1Object.FromByteArray(seq.GetObjectAt(1).ToAsn1Object().GetEncoded(IAsn1Encoding.Der));
 		}
 		catch (System.IO.IOException e) {
 			throw new System.InvalidOperationException();

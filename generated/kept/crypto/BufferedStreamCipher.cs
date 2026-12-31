@@ -25,7 +25,7 @@ namespace Org.BouncyCastle.Crypto
             m_cipher.Init(forEncryption, ParameterUtilities.IgnoreRandom(parameters));
 
         /// <inheritdoc/>
-        public override int GetBlockSize() => 0;
+        public override int BlockSize => 0;
 
         /// <inheritdoc/>
         public override int GetOutputSize(int inputLen) => inputLen;

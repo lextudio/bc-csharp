@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Tape structure for MPC party's state in AIMER
- */
+/// <summary>Tape structure for MPC party's state in AIMER</summary>
 internal partial class Tape {
 	internal readonly long[] ptShare;
 
@@ -23,9 +21,9 @@ internal partial class Tape {
 	internal int aim2NumWordsField;
 
 	public Tape(AIMerParameters @params) {
-		aim2NumWordsField = @params.GetAim2NumWordsField();
+		aim2NumWordsField = @params.Aim2NumWordsField;
 		this.ptShare = new long[aim2NumWordsField];
-		this.tShares = Arrays.New<long>(@params.GetAimerL(), aim2NumWordsField);
+		this.tShares = Arrays.New<long>(@params.AimerL, aim2NumWordsField);
 		this.aShare = new long[aim2NumWordsField];
 		this.cShare = new long[aim2NumWordsField];
 	}

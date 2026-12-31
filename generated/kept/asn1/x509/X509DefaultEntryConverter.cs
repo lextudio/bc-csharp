@@ -34,7 +34,7 @@ namespace Org.BouncyCastle.Asn1.X509
                 value = value.Substring(1);
             }
 
-            if (oid.Equals(X509Name.EmailAddress) || oid.Equals(X509Name.DC))
+            if (oid.Equals(X509Name.EmailAddress) || oid.Equals(X509Name.Dc))
             {
                 return new DerIA5String(value);
             }
@@ -67,7 +67,7 @@ namespace Org.BouncyCastle.Asn1.X509
                 return new DerPrintableString(value);
             }
 
-            if (oid.Equals(X509Name.CN) && value.Length > 64)
+            if (oid.Equals(X509Name.Cn) && value.Length > 64)
             {
                 // RFC 5280 sec. A.1 / X.520: commonName is DirectoryString { ub-common-name } with ub-common-name = 64.
                 // OpenSSL and most validators reject longer values, so reject at build time rather than emit a cert

@@ -23,14 +23,7 @@ public partial class SingleResponse : Asn1Encodable {
 
 	private Extensions singleExtensions;
 
-	/*
-	 * @deprecated use method taking ASN1GeneralizedTime and Extensions
-	 * @param certID
-	 * @param certStatus
-	 * @param thisUpdate
-	 * @param nextUpdate
-	 * @param singleExtensions
-	 */
+	/// <remarks>Deprecated. use method taking ASN1GeneralizedTime and Extensions</remarks>
 	public SingleResponse(CertID certID, global::Org.BouncyCastle.Asn1.Ocsp.CertStatus certStatus, Asn1GeneralizedTime thisUpdate, Asn1GeneralizedTime nextUpdate, X509Extensions singleExtensions) : this(certID, certStatus, thisUpdate, nextUpdate, Extensions.GetInstance(singleExtensions)) {
 	}
 
@@ -114,17 +107,17 @@ public partial class SingleResponse : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  SingleResponse ::= SEQUENCE {
-	 *          certID                       CertID,
-	 *          certStatus                   CertStatus,
-	 *          thisUpdate                   GeneralizedTime,
-	 *          nextUpdate         [0]       EXPLICIT GeneralizedTime OPTIONAL,
-	 *          singleExtensions   [1]       EXPLICIT Extensions OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  SingleResponse ::= SEQUENCE {
+	///          certID                       CertID,
+	///          certStatus                   CertStatus,
+	///          thisUpdate                   GeneralizedTime,
+	///          nextUpdate         [0]       EXPLICIT GeneralizedTime OPTIONAL,
+	///          singleExtensions   [1]       EXPLICIT Extensions OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(5);
 		v.Add(certID);

@@ -173,10 +173,10 @@ namespace Org.BouncyCastle.Tls
         /// <returns>The list.</returns>
         public static IList<T> ListOfOne<T>(T obj) => new List<T>{ obj };
 
-        internal static byte[] GetCurrentPrfHash(TlsHandshakeHash handshakeHash) =>
+        internal static byte[] GetCurrentPrfHash(ITlsHandshakeHash handshakeHash) =>
             handshakeHash.ForkPrfHash().CalculateHash();
 
-        internal static void CheckTlsFeatures(TlsClientContext clientContext, TlsServerCertificate serverCertificate,
+        internal static void CheckTlsFeatures(ITlsClientContext clientContext, ITlsServerCertificate serverCertificate,
             IDictionary<int, byte[]> clientExtensions, IDictionary<int, byte[]> serverExtensions)
         {
             /*
@@ -191,7 +191,7 @@ namespace Org.BouncyCastle.Tls
 
             CertificateEntry eeEntry = certificate.GetCertificateEntryAt(0);
 
-            byte[] tlsFeatures = eeEntry.Certificate.GetExtension(TlsObjectIdentifiers.id_pe_tlsfeature);
+            byte[] tlsFeatures = eeEntry.Certificate.GetExtension(ITlsObjectIdentifiers.id_pe_tlsfeature);
             if (tlsFeatures == null)
                 return;
 
@@ -291,7 +291,7 @@ namespace Org.BouncyCastle.Tls
         public static bool IsTimeout(SocketException e) => SocketError.TimedOut == e.SocketErrorCode;
 
         // TODO[api] Not needed once GetHandshakeResendTimeMillis() has been added to TlsPeer
-        internal static int GetHandshakeResendTimeMillis(TlsPeer tlsPeer)
+        internal static int GetHandshakeResendTimeMillis(ITlsPeer tlsPeer)
         {
             if (tlsPeer is AbstractTlsPeer abstractTlsPeer)
                 return abstractTlsPeer.GetHandshakeResendTimeMillis();
@@ -304,7 +304,7 @@ namespace Org.BouncyCastle.Tls
         /// <param name="index">The index in the chain.</param>
         /// <returns>The status, or null if there is none.</returns>
         // TODO[api] Not needed once GetCertificateStatusAt() has been added to TlsServerCertificate
-        public static CertificateStatus GetCertificateStatusAt(TlsServerCertificate tlsServerCertificate, int index)
+        public static CertificateStatus GetCertificateStatusAt(ITlsServerCertificate tlsServerCertificate, int index)
         {
             if (tlsServerCertificate is TlsServerCertificateImpl tlsServerCertificateImpl)
                 return tlsServerCertificateImpl.GetCertificateStatusAt(index);

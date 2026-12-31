@@ -104,7 +104,7 @@ public partial class SecT163R1Point : global::Org.BouncyCastle.Math.EC.AbstractF
 			}
 			ECFieldElement Y3 = L.Multiply(X1.Add(X3)).Add(X3).Add(Y1);
 			L3 = Y3.Divide(X3).Add(X3);
-			Z3 = curve.FromBigInteger(IECConstants.ONE);
+			Z3 = curve.FromBigInteger(IECConstants.One);
 		}
 		else {
 			B = B.Square();

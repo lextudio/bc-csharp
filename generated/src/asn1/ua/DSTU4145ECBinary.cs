@@ -38,7 +38,7 @@ public partial class Dstu4145ECBinary : Asn1Encodable {
 		}
 		// We always use big-endian in parameter encoding
 		IPolynomialExtensionField @field = (IPolynomialExtensionField)curve.Field;
-		int[] exponents = @field.MinimalPolynomial.GetExponentsPresent();
+		int[] exponents = @field.MinimalPolynomial.ExponentsPresent;
 		if (exponents.Length == 3) {
 			f = new Dstu4145BinaryField(exponents[2], exponents[1]);
 		}
@@ -49,7 +49,7 @@ public partial class Dstu4145ECBinary : Asn1Encodable {
 			throw new System.ArgumentException("curve must have a trinomial or pentanomial basis");
 		}
 		a = new DerInteger(curve.A.ToBigInteger());
-		b = new DerOctetString(curve.B.GetEncoded());
+		b = new DerOctetString(curve.B.Encoded);
 		n = new DerInteger(@params.N);
 		bp = new DerOctetString(Dstu4145PointEncoder.EncodePoint(@params.G));
 	}
@@ -58,7 +58,7 @@ public partial class Dstu4145ECBinary : Asn1Encodable {
 		int index = 0;
 		if (seq.GetObjectAt(index) is Asn1TaggedObject) {
 			Asn1TaggedObject taggedVersion = (Asn1TaggedObject)seq.GetObjectAt(index);
-			if (taggedVersion.IsExplicit() && 0 == taggedVersion.TagNo) {
+			if (taggedVersion.IsExplicit && 0 == taggedVersion.TagNo) {
 				version = DerInteger.GetInstance(taggedVersion.GetLoadedObject()).Value;
 				index++;
 			}
@@ -115,19 +115,21 @@ public partial class Dstu4145ECBinary : Asn1Encodable {
 		}
 	}
 
-	public virtual byte[] GetG() {
-		return Arrays.Clone(bp.GetOctets());
+	public virtual byte[] G {
+		get {
+			return Arrays.Clone(bp.GetOctets());
+		}
 	}
 
-	/*
-	 * ECBinary  ::= SEQUENCE {
-	 * version          [0] EXPLICIT INTEGER    DEFAULT 0,
-	 * f     BinaryField,
-	 * a    INTEGER (0..1),
-	 * b    OCTET STRING,
-	 * n    INTEGER,
-	 * bp    OCTET STRING}
-	 */
+	/// <summary>
+	/// ECBinary  ::= SEQUENCE {
+	/// version          [0] EXPLICIT INTEGER    DEFAULT 0,
+	/// f     BinaryField,
+	/// a    INTEGER (0..1),
+	/// b    OCTET STRING,
+	/// n    INTEGER,
+	/// bp    OCTET STRING}
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(6);
 		if (0 != version.CompareTo(BigInteger.ValueOf(0))) {

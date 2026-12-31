@@ -15,7 +15,7 @@ public partial class Tables4kGcmMultiplier : IGcmMultiplier {
 		else if (0 != GcmUtilities.AreEqual(this.H, H)) {
 			return;
 		}
-		this.H = new byte[GcmUtilities.SIZE_BYTES];
+		this.H = new byte[GcmUtilities.SizeBytes];
 		GcmUtilities.Copy(H, this.H);
 		// T[0] = 0
 		// T[1] = H.p^7

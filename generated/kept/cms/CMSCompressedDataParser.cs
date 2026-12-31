@@ -11,7 +11,7 @@ namespace Org.BouncyCastle.Cms
     /// </summary>
     /// <remarks>
     /// The constructor reads only the outer CMS ContentInfo header from the supplied stream. Compressed content is
-    /// drained lazily via <see cref="GetContent()"/> and reading from the returned <see cref="CmsTypedStream"/>.
+    /// drained lazily via <see cref="Content"/> and reading from the returned <see cref="CmsTypedStream"/>.
     /// <para>The supplied stream is not closed automatically. Dispose this parser to close the underlying stream,
     /// or close it yourself.</para>
     /// <para>This class does not introduce buffering. For large inputs, pass a buffered stream with a suitably
@@ -43,25 +43,26 @@ namespace Org.BouncyCastle.Cms
         }
 
         /// <summary>Returns a typed stream over the decompressed content.</summary>
-        /// <returns>A stream over the uncompressed content.</returns>
+        /// <value>A stream over the uncompressed content.</value>
         /// <exception cref="CmsException">Thrown if the compressed content cannot be read.</exception>
-        public CmsTypedStream GetContent()
-        {
-            try
-            {
-                CompressedDataParser comData = new CompressedDataParser(
-                    (Asn1SequenceParser)this.contentInfo.GetContent(Asn1Tags.Sequence));
-                ContentInfoParser content = comData.GetEncapContentInfo();
+        public CmsTypedStream Content {
+        	get {
+	            try
+	            {
+	                CompressedDataParser comData = new CompressedDataParser(
+	                    (IAsn1SequenceParser)this.contentInfo.GetContent(Asn1Tags.Sequence));
+	                ContentInfoParser content = comData.EncapContentInfo;
 
-                Asn1OctetStringParser bytes = (Asn1OctetStringParser)content.GetContent(Asn1Tags.OctetString);
-                Stream zIn = ZLib.DecompressInput(bytes.GetOctetStream());
+	                IAsn1OctetStringParser bytes = (IAsn1OctetStringParser)content.GetContent(Asn1Tags.OctetString);
+	                Stream zIn = ZLib.DecompressInput(bytes.OctetStream);
 
-                return new CmsTypedStream(content.ContentType, zIn);
-            }
-            catch (IOException e)
-            {
-                throw new CmsException("IOException reading compressed content.", e);
-            }
+	                return new CmsTypedStream(content.ContentType, zIn);
+	            }
+	            catch (IOException e)
+	            {
+	                throw new CmsException("IOException reading compressed content.", e);
+	            }
+	        }
         }
     }
 }

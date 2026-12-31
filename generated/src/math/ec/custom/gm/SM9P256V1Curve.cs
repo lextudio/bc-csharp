@@ -5,32 +5,32 @@ using AbstractECLookupTable = Org.BouncyCastle.Math.EC.AbstractECLookupTable;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
-using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
+using IECLookupTable = Org.BouncyCastle.Math.EC.IECLookupTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using IECConstants = Org.BouncyCastle.Math.EC.IECConstants;
 using Nat256 = Org.BouncyCastle.Math.Raw.Nat256;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * The SM9 G1 curve E: y^2 = x^3 + 5 (a = 0) over the 256-bit Barreto-Naehrig base
- * field F_q (GM/T 0044.5-2016), backed by the constant-time Montgomery field
- * {@link SM9P256V1Field}. This is the same custom-curve pattern as
- * {@link SM2P256V1Curve} but for a general (non-Solinas) prime; it is used only as
- * the G1 of the SM9 identity-based schemes and supports uncompressed points only.
- */
+/// <summary>
+/// The SM9 G1 curve E: y^2 = x^3 + 5 (a = 0) over the 256-bit Barreto-Naehrig base
+/// field F_q (GM/T 0044.5-2016), backed by the constant-time Montgomery field
+/// <see cref="Sm9p256v1Field"/>. This is the same custom-curve pattern as
+/// <see cref="SM2P256V1Curve"/> but for a general (non-Solinas) prime; it is used only as
+/// the G1 of the SM9 identity-based schemes and supports uncompressed points only.
+/// </summary>
 public partial class Sm9p256v1Curve : global::Org.BouncyCastle.Math.EC.AbstractFpCurve {
 	public static readonly BigInteger q = Sm9p256v1FieldElement.Q;
 
-	private const int SM9P256V1_DEFAULT_COORDS = ECCurve.COORD_JACOBIAN;
+	private const int SM9P256V1_DEFAULT_COORDS = ECCurve.CoordJacobian;
 
-	private static readonly ECFieldElement[] SM9P256V1_AFFINE_ZS = new ECFieldElement[] { new Sm9p256v1FieldElement(IECConstants.ONE) };
+	private static readonly ECFieldElement[] SM9P256V1_AFFINE_ZS = new ECFieldElement[] { new Sm9p256v1FieldElement(IECConstants.One) };
 
 	protected Sm9p256v1Point infinity;
 
 	public Sm9p256v1Curve() : base(q) {
 		this.infinity = new Sm9p256v1Point(this, null, null);
-		this.m_a = FromBigInteger(IECConstants.ZERO);
+		this.m_a = FromBigInteger(IECConstants.Zero);
 		this.m_b = FromBigInteger(BigInteger.ValueOf(5));
 		this.m_order = new BigInteger(1, Hex.DecodeStrict("B640000002A3A6F1D603AB4FF58EC74449F2934B18EA8BEEE56EE19CD69ECF25"));
 		this.m_cofactor = BigInteger.ValueOf(1);
@@ -43,7 +43,7 @@ public partial class Sm9p256v1Curve : global::Org.BouncyCastle.Math.EC.AbstractF
 
 	public override bool SupportsCoordinateSystem(int coord) {
 		switch (coord) {
-		case ECCurve.COORD_JACOBIAN:
+		case ECCurve.CoordJacobian:
 			return true;
 		default:
 			return false;
@@ -133,7 +133,7 @@ public partial class Sm9p256v1Curve : global::Org.BouncyCastle.Math.EC.AbstractF
 		internal readonly Sm9p256v1Curve outer_;
 	}
 
-	public override ECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
+	public override IECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
 		int FE_INTS = 8;
 		int[] table = new int[len * FE_INTS * 2];
 		{

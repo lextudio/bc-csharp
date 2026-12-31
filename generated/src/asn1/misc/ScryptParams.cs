@@ -12,19 +12,18 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * RFC 7914 scrypt parameters.
- *
- * <pre>
- * scrypt-params ::= SEQUENCE {
- *      salt OCTET STRING,
- *      costParameter INTEGER (1..MAX),
- *      blockSize INTEGER (1..MAX),
- *      parallelizationParameter INTEGER (1..MAX),
- *      keyLength INTEGER (1..MAX) OPTIONAL
- * }
- * </pre>
- */
+/// <summary>RFC 7914 scrypt parameters.</summary>
+/// <remarks>
+/// <code>
+/// scrypt-params ::= SEQUENCE {
+///      salt OCTET STRING,
+///      costParameter INTEGER (1..MAX),
+///      blockSize INTEGER (1..MAX),
+///      parallelizationParameter INTEGER (1..MAX),
+///      keyLength INTEGER (1..MAX) OPTIONAL
+/// }
+/// </code>
+/// </remarks>
 public partial class ScryptParams : Asn1Encodable {
 	private readonly byte[] salt;
 
@@ -42,15 +41,12 @@ public partial class ScryptParams : Asn1Encodable {
 	public ScryptParams(byte[] salt, int costParameter, int blockSize, int parallelizationParameter, int keyLength) : this(Org.BouncyCastle.Sharpen.NetTypes.ToOctets(salt), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(costParameter)), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(blockSize)), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(parallelizationParameter)), Org.BouncyCastle.Sharpen.NetTypes.ToInteger(BigInteger.ValueOf(keyLength))) {
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param salt salt value
-	 * @param costParameter specifies the CPU/Memory cost parameter N
-	 * @param blockSize block size parameter r
-	 * @param parallelizationParameter parallelization parameter
-	 * @param keyLength length of key to be derived (in octects)
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="salt">salt value</param>
+	/// <param name="costParameter">specifies the CPU/Memory cost parameter N</param>
+	/// <param name="blockSize">block size parameter r</param>
+	/// <param name="parallelizationParameter">parallelization parameter</param>
+	/// <param name="keyLength">length of key to be derived (in octects)</param>
 	public ScryptParams(global::Org.BouncyCastle.Asn1.Asn1OctetString salt, global::Org.BouncyCastle.Asn1.DerInteger costParameter, global::Org.BouncyCastle.Asn1.DerInteger blockSize, global::Org.BouncyCastle.Asn1.DerInteger parallelizationParameter, global::Org.BouncyCastle.Asn1.DerInteger keyLength) {
 		byte[] salt_ = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(salt);
 		BigInteger costParameter_ = Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(costParameter);
@@ -114,11 +110,8 @@ public partial class ScryptParams : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return the length in octets for the derived key.
-	 *
-	 * @return length for key to be derived (in octets)
-	 */
+	/// <summary>Return the length in octets for the derived key.</summary>
+	/// <returns>length for key to be derived (in octets)</returns>
 	public virtual global::Org.BouncyCastle.Asn1.DerInteger KeyLength {
 		get {
 			return Org.BouncyCastle.Sharpen.NetTypes.ToInteger(keyLength);

@@ -2,14 +2,12 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 9147 7. Receives ACK records from the record layer. ACK is a content type rather than a handshake
- * message, so it does not reach the handshake through the normal message path.
- */
+/// <summary>
+/// RFC 9147 7. Receives ACK records from the record layer. ACK is a content type rather than a handshake
+/// message, so it does not reach the handshake through the normal message path.
+/// </summary>
 internal partial interface IDtlsAckListener {
-	/*
-	 * @param recordNumbers the acknowledged {@link DTLSRecordNumber}s, in the order they appeared.
-	 */
+	/// <param name="recordNumbers">the acknowledged <see cref="DtlsRecordNumber"/>s, in the order they appeared.</param>
 	void ReceivedAck(Vector<object> recordNumbers);
 }
 

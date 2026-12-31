@@ -3,31 +3,31 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * GF(2^192) arithmetic for FAEST v2.0.
- * <p>
- * Reduction polynomial: x^192 + x^7 + x^2 + x + 1 (modulus low-word 0x87, same
- * shape as GF(2^128) but the high-bit overflow lives at bit 192). Elements are
- * stored as three 64-bit limbs little-endian: {@code limbs[off]} is bits 0..63,
- * {@code limbs[off+2]} is bits 128..191.
- * <p>
- * faest-ref source of truth: {@code fields.c} (bf192_*).
- */
+/// <summary>GF(2^192) arithmetic for FAEST v2.0.</summary>
+/// <remarks>
+/// <para>
+/// Reduction polynomial: x^192 + x^7 + x^2 + x + 1 (modulus low-word 0x87, same
+/// shape as GF(2^128) but the high-bit overflow lives at bit 192). Elements are
+/// stored as three 64-bit limbs little-endian: <c>limbs[off]</c> is bits 0..63,
+/// <c>limbs[off+2]</c> is bits 128..191.
+/// </para><para>
+/// faest-ref source of truth: <c>fields.c</c> (bf192_*).</para>
+/// </remarks>
 internal sealed partial class Bf192 {
-	/* Reduction-polynomial low word. faest-ref: fields.c:19. */
+	/// <summary>Reduction-polynomial low word. faest-ref: fields.c:19.</summary>
 	internal const long MODULUS = (1L << 7) | (1L << 2) | (1L << 1) | 1L;
 
 	internal const int LIMBS = 3;
 
 	internal const int BYTES = 24;
 
-	/* Precomputed alpha^1..alpha^7 for GF(2^8) embedded in GF(2^192). faest-ref: bf192_alpha. */
+	/// <summary>Precomputed alpha^1..alpha^7 for GF(2^8) embedded in GF(2^192). faest-ref: bf192_alpha.</summary>
 	internal static readonly long[][] ALPHA = new long[][] { new long[] { unchecked((long)0xccc8a3d56f389763UL), unchecked((long)0xe665d76c966ebdeaUL), 0x310bc8140e6b3662L }, new long[] { unchecked((long)0xb233619e7cf450bbUL), 0x7bf61f19d5633f26L, unchecked((long)0xda933726d491db34UL) }, new long[] { unchecked((long)0x9c6d2c13f5398a0dUL), unchecked((long)0x8232e37706328d19UL), 0x0c3b0d703c754ef6L }, new long[] { unchecked((long)0xdd20747cbd2bf75dUL), 0x7a5542ab0058d22eL, 0x45ec519c94bc1251L }, new long[] { unchecked((long)0xd8d50ce28ace2bf8UL), 0x08168cb767debe84L, unchecked((long)0xd67d146a4ba67045UL) }, new long[] { unchecked((long)0x970f9c76eed5e1baUL), unchecked((long)0xf3eaf7ae5fd72048UL), 0x29a6bd5f696cea43L }, new long[] { unchecked((long)0xf5945dc265068571UL), 0x6019fd623906e9d3L, unchecked((long)0xc77c56540f87c4b0UL) } };
 
 	private Bf192() {
 	}
 
-	/* Write {@code ALPHA[idx]} into {@code dst[dOff..dOff+LIMBS]}. */
+	/// <summary>Write <c>ALPHA[idx]</c> into <c>dst[dOff..dOff+LIMBS]</c>.</summary>
 	internal static void GetAlpha(long[] dst, int dOff, int idx) {
 		dst[dOff] = ALPHA[idx][0];
 		dst[dOff + 1] = ALPHA[idx][1];
@@ -47,7 +47,7 @@ internal sealed partial class Bf192 {
 		dst[dOff + 2] = a[aOff + 2] & mask;
 	}
 
-	/* Bit-vector squaring of 8 GF(2^192) elements; same coefficient pattern as {@link BF8#bits_sq}. */
+	/// <summary>Bit-vector squaring of 8 GF(2^192) elements; same coefficient pattern as <c>BF8.bits_sq</c>.</summary>
 	internal static void SqBit(long[] @out, int outOff, long[] @in, int inOff) {
 		long i00 = @in[inOff];
 		long i01 = @in[inOff + 1];
@@ -182,8 +182,10 @@ internal sealed partial class Bf192 {
 		acc[accOff + 2] ^= x[xOff + 2];
 	}
 
-	/* {@code dst := a * x} — multiplication by the field generator. faest-ref:
-	 *  {@code bf192_dbl}, fields.c:455. */
+	/// <summary>
+	/// <c>dst := a * x</c> — multiplication by the field generator. faest-ref:
+	///  <c>bf192_dbl</c>, fields.c:455.
+	/// </summary>
 	internal static void Dbl(long[] dst, int dOff, long[] a, int aOff) {
 		long a0 = a[aOff];
 		long a1 = a[aOff + 1];
@@ -194,7 +196,7 @@ internal sealed partial class Bf192 {
 		dst[dOff + 2] = (a2 << 1) | (a1 >>> 63);
 	}
 
-	/* {@code sumPoly(xs)} per faest-ref {@code bf192_sum_poly}, fields.c:464. */
+	/// <summary><c>sumPoly(xs)</c> per faest-ref <c>bf192_sum_poly</c>, fields.c:464.</summary>
 	internal static void SumPoly(long[] dst, int dOff, long[] xs, int xsOff) {
 		long[] ret = new long[LIMBS];
 		JavaSystem.Arraycopy(xs, xsOff + (192 - 1) * LIMBS, ret, 0, LIMBS);
@@ -210,10 +212,10 @@ internal sealed partial class Bf192 {
 		dst[dOff + 2] = ret[2];
 	}
 
-	/*
-	 * {@code dst := a * b} in GF(2^192). Bit-serial shift-and-reduce. faest-ref:
-	 * {@code bf192_mul}, fields.c:425.
-	 */
+	/// <summary>
+	/// <c>dst := a * b</c> in GF(2^192). Bit-serial shift-and-reduce. faest-ref:
+	/// <c>bf192_mul</c>, fields.c:425.
+	/// </summary>
 	internal static void Mul(long[] dst, int dOff, long[] a, int aOff, long[] b, int bOff) {
 		long a0 = a[aOff];
 		long a1 = a[aOff + 1];
@@ -250,10 +252,10 @@ internal sealed partial class Bf192 {
 		dst[dOff + 2] = r2;
 	}
 
-	/*
-	 * {@code dst := a * b} for {@code b} in GF(2^64). 64-iteration variant of
-	 * {@link #mul}. faest-ref: {@code bf192_mul_64}, fields.c:437.
-	 */
+	/// <summary>
+	/// <c>dst := a * b</c> for <c>b</c> in GF(2^64). 64-iteration variant of
+	/// <c>mul</c>. faest-ref: <c>bf192_mul_64</c>, fields.c:437.
+	/// </summary>
 	internal static void Mul64(long[] dst, int dOff, long[] a, int aOff, long b) {
 		long a0 = a[aOff];
 		long a1 = a[aOff + 1];

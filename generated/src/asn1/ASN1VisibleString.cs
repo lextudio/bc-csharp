@@ -3,12 +3,8 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * ASN.1 VisibleString object encoding ISO 646 (ASCII) character code points 32 to 126.
- * <p>
- * Explicit character set escape sequences are not allowed.
- * </p>
- */
+/// <summary>ASN.1 VisibleString object encoding ISO 646 (ASCII) character code points 32 to 126.</summary>
+/// <remarks>Explicit character set escape sequences are not allowed.</remarks>
 public abstract partial class Asn1VisibleString : DerStringBase, IAsn1String {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -19,15 +15,12 @@ public abstract partial class Asn1VisibleString : DerStringBase, IAsn1String {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1VisibleString), IBerTags.VISIBLE_STRING);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1VisibleString), IBerTags.VisibleString);
 
-	/*
-	 * Return a Visible String from the passed in object.
-	 *
-	 * @param obj an ASN1VisibleString or an object that can be converted into one.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1VisibleString instance, or null
-	 */
+	/// <summary>Return a Visible String from the passed in object.</summary>
+	/// <param name="obj">an ASN1VisibleString or an object that can be converted into one.</param>
+	/// <returns>an ASN1VisibleString instance, or null</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1VisibleString GetInstance(object obj) {
 		if (obj == null || obj is Asn1VisibleString) {
 			return (Asn1VisibleString)obj;
@@ -49,16 +42,17 @@ public abstract partial class Asn1VisibleString : DerStringBase, IAsn1String {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return a Visible String from a tagged object.
-	 *
-	 * @param taggedObject the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly
-	 *              tagged false otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot
-	 *               be converted.
-	 * @return an ASN1VisibleString instance, or null
-	 */
+	/// <summary>Return a Visible String from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly
+	///              tagged false otherwise.
+	/// </param>
+	/// <returns>an ASN1VisibleString instance, or null</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the tagged object cannot
+	///               be converted.
+	/// </remarks>
 	public static Asn1VisibleString GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1VisibleString)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -77,12 +71,14 @@ public abstract partial class Asn1VisibleString : DerStringBase, IAsn1String {
 		this.contents = clone ? Arrays.Clone(contents) : contents;
 	}
 
-	public override string GetString() {
-		return global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
+	public override string String {
+		get {
+			return global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
+		}
 	}
 
 	public override string ToString() {
-		return GetString();
+		return String;
 	}
 
 	public byte[] GetOctets() {
@@ -98,7 +94,7 @@ public abstract partial class Asn1VisibleString : DerStringBase, IAsn1String {
 	}
 
 	internal sealed override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.VISIBLE_STRING, contents);
+		@out.WriteEncodingDL(withTag, IBerTags.VisibleString, contents);
 	}
 
 	public sealed override bool Asn1Equals(Asn1Object other) {

@@ -2,27 +2,22 @@ namespace Org.BouncyCastle.Crypto.Signers.Xmss;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The XMSS parameter sets, keyed by the parameters that pick one: RFC 8391 sec. 5.3 and NIST
- * SP 800-208 sec. 5.
- */
+/// <summary>
+/// The XMSS parameter sets, keyed by the parameters that pick one: RFC 8391 sec. 5.3 and NIST
+/// SP 800-208 sec. 5.
+/// </summary>
 internal sealed partial class DefaultXmssOid : XmssOid {
-	/*
-	 * XMSS OID lookup table.
-	 */
+	/// <summary>XMSS OID lookup table.</summary>
 	private static readonly Map<string, DefaultXmssOid> oidLookupTable;
 
 	private DefaultXmssOid(int oid, string stringRepresentation) : base(oid, stringRepresentation) {
 	}
 
-	/*
-	 * Lookup OID.
-	 *
-	 * @param algorithmName       Algorithm name.
-	 * @param winternitzParameter Winternitz parameter.
-	 * @param height              Binary tree height.
-	 * @return XMSS OID if parameters were found, null else.
-	 */
+	/// <summary>Lookup OID.</summary>
+	/// <param name="algorithmName">Algorithm name.</param>
+	/// <param name="winternitzParameter">Winternitz parameter.</param>
+	/// <param name="height">Binary tree height.</param>
+	/// <returns>XMSS OID if parameters were found, null else.</returns>
 	public static DefaultXmssOid Lookup(string algorithmName, int digestSize, int winternitzParameter, int len, int height) {
 		if (algorithmName == null) {
 			throw new System.ArgumentNullException(null, "algorithmName == null");

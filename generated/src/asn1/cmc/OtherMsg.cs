@@ -9,14 +9,14 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * OtherMsg ::= SEQUENCE {
- *     bodyPartID        BodyPartID,
- *     otherMsgType      OBJECT IDENTIFIER,
- *     otherMsgValue     ANY DEFINED BY otherMsgType }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// OtherMsg ::= SEQUENCE {
+///     bodyPartID        BodyPartID,
+///     otherMsgType      OBJECT IDENTIFIER,
+///     otherMsgValue     ANY DEFINED BY otherMsgType }
+/// </code>
+/// </summary>
 public partial class OtherMsg : Asn1Encodable {
 	private readonly BodyPartID bodyPartID;
 
@@ -65,11 +65,15 @@ public partial class OtherMsg : Asn1Encodable {
 		return bodyPartID;
 	}
 
-	public virtual DerObjectIdentifier GetOtherMsgType() {
-		return otherMsgType;
+	public virtual DerObjectIdentifier OtherMsgType {
+		get {
+			return otherMsgType;
+		}
 	}
 
-	public virtual Asn1Encodable GetOtherMsgValue() {
-		return otherMsgValue;
+	public virtual Asn1Encodable OtherMsgValue {
+		get {
+			return otherMsgValue;
+		}
 	}
 }

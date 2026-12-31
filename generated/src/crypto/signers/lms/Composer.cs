@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 using Org.BouncyCastle.Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 
-/*
- * Type to assist in build LMS messages.
- */
+/// <summary>Type to assist in build LMS messages.</summary>
 public partial class Composer {
 	private readonly ByteArrayOutputStream bos = new ByteArrayOutputStream();
 

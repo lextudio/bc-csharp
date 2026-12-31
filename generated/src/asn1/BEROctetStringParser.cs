@@ -3,40 +3,31 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-/*
- * A parser for indefinite-length OCTET STRINGs.
- */
-public partial class BerOctetStringParser : Asn1OctetStringParser {
+/// <summary>A parser for indefinite-length OCTET STRINGs.</summary>
+public partial class BerOctetStringParser : IAsn1OctetStringParser {
 	private Asn1StreamParser _parser;
 
 	internal BerOctetStringParser(Asn1StreamParser parser) {
 		_parser = parser;
 	}
 
-	/*
-	 * Return an InputStream representing the contents of the OCTET STRING.
-	 *
-	 * @return an InputStream with its source as the OCTET STRING content.
-	 */
-	public virtual System.IO.Stream GetOctetStream() {
-		return new ConstructedOctetStream(_parser);
+	/// <summary>Return an InputStream representing the contents of the OCTET STRING.</summary>
+	/// <value>an InputStream with its source as the OCTET STRING content.</value>
+	public virtual System.IO.Stream OctetStream {
+		get {
+			return new ConstructedOctetStream(_parser);
+		}
 	}
 
-	/*
-	 * Return an in-memory, encodable, representation of the OCTET STRING.
-	 *
-	 * @return a BEROctetString.
-	 * @throws IOException if there is an issue loading the data.
-	 */
+	/// <summary>Return an in-memory, encodable, representation of the OCTET STRING.</summary>
+	/// <returns>a BEROctetString.</returns>
+	/// <remarks>Throws <c>IOException</c> if there is an issue loading the data.</remarks>
 	public virtual Asn1Object GetLoadedObject() {
 		return Parse(_parser);
 	}
 
-	/*
-	 * Return an BEROctetString representing this parser and its contents.
-	 *
-	 * @return an BEROctetString
-	 */
+	/// <summary>Return an BEROctetString representing this parser and its contents.</summary>
+	/// <returns>an BEROctetString</returns>
 	public virtual Asn1Object ToAsn1Object() {
 		try {
 			return GetLoadedObject();

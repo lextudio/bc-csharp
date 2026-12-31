@@ -10,39 +10,39 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * The Holder object.
- * <p>
- * For an v2 attribute certificate this is:
- *
- * <pre>
- *            Holder ::= SEQUENCE {
- *                  baseCertificateID   [0] IssuerSerial OPTIONAL,
- *                           -- the issuer and serial number of
- *                           -- the holder's Public Key Certificate
- *                  entityName          [1] GeneralNames OPTIONAL,
- *                           -- the name of the claimant or role
- *                  objectDigestInfo    [2] ObjectDigestInfo OPTIONAL
- *                           -- used to directly authenticate the holder,
- *                           -- for example, an executable
- *            }
- * </pre>
- *
- * <p>
- * For an v1 attribute certificate this is:
- *
- * <pre>
- *         subject CHOICE {
- *          baseCertificateID [0] EXPLICIT IssuerSerial,
- *          -- associated with a Public Key Certificate
- *          subjectName [1] EXPLICIT GeneralNames },
- *          -- associated with a name
- * </pre>
- */
+/// <summary>The Holder object.</summary>
+/// <remarks>
+/// <para>
+/// For an v2 attribute certificate this is:
+///
+/// <code>
+///            Holder ::= SEQUENCE {
+///                  baseCertificateID   [0] IssuerSerial OPTIONAL,
+///                           -- the issuer and serial number of
+///                           -- the holder's Public Key Certificate
+///                  entityName          [1] GeneralNames OPTIONAL,
+///                           -- the name of the claimant or role
+///                  objectDigestInfo    [2] ObjectDigestInfo OPTIONAL
+///                           -- used to directly authenticate the holder,
+///                           -- for example, an executable
+///            }
+/// </code>
+///
+/// </para><para>
+/// For an v1 attribute certificate this is:
+///
+/// <code>
+///         subject CHOICE {
+///          baseCertificateID [0] EXPLICIT IssuerSerial,
+///          -- associated with a Public Key Certificate
+///          subjectName [1] EXPLICIT GeneralNames },
+///          -- associated with a name
+/// </code></para>
+/// </remarks>
 public partial class Holder : Asn1Encodable {
-	public const int V1_CERTIFICATE_HOLDER = 0;
+	public const int V1CertificateHolder = 0;
 
-	public const int V2_CERTIFICATE_HOLDER = 1;
+	public const int V2CertificateHolder = 1;
 
 	internal IssuerSerial baseCertificateID;
 
@@ -50,7 +50,7 @@ public partial class Holder : Asn1Encodable {
 
 	internal global::Org.BouncyCastle.Asn1.X509.ObjectDigestInfo objectDigestInfo;
 
-	private int version = V2_CERTIFICATE_HOLDER;
+	private int version = V2CertificateHolder;
 
 	public static Holder GetInstance(object obj) {
 		if (obj is Holder) {
@@ -65,11 +65,8 @@ public partial class Holder : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Constructor for a holder for an V1 attribute certificate.
-	 *
-	 * @param tagObj The ASN.1 tagged holder object.
-	 */
+	/// <summary>Constructor for a holder for an V1 attribute certificate.</summary>
+	/// <param name="tagObj">The ASN.1 tagged holder object.</param>
 	private Holder(Asn1TaggedObject tagObj) {
 		switch (tagObj.TagNo) {
 		case 0:
@@ -81,21 +78,18 @@ public partial class Holder : Asn1Encodable {
 		default:
 			throw new System.ArgumentException("unknown tag");
 		}
-		version = V1_CERTIFICATE_HOLDER;
+		version = V1CertificateHolder;
 	}
 
-	/*
-	 * Constructor for a holder for an V2 attribute certificate.
-	 *
-	 * @param seq The ASN.1 sequence.
-	 */
+	/// <summary>Constructor for a holder for an V2 attribute certificate.</summary>
+	/// <param name="seq">The ASN.1 sequence.</param>
 	private Holder(Asn1Sequence seq) {
 		if (seq.Count > 3) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		int lastTagNo = -1;
 		for (int i = 0; i != seq.Count; i++) {
-			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 			if (tObj.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tObj.TagNo + "] repeated or out of order");
 			}
@@ -114,57 +108,50 @@ public partial class Holder : Asn1Encodable {
 				throw new System.ArgumentException("unknown tag");
 			}
 		}
-		version = V2_CERTIFICATE_HOLDER;
+		version = V2CertificateHolder;
 	}
 
-	public Holder(IssuerSerial baseCertificateID) : this(baseCertificateID, V2_CERTIFICATE_HOLDER) {
+	public Holder(IssuerSerial baseCertificateID) : this(baseCertificateID, V2CertificateHolder) {
 	}
 
-	/*
-	 * Constructs a holder from a IssuerSerial for a V1 or V2 certificate.
-	 * .
-	 * @param baseCertificateID The IssuerSerial.
-	 * @param version The version of the attribute certificate.
-	 */
+	/// <summary>
+	/// Constructs a holder from a IssuerSerial for a V1 or V2 certificate.
+	/// .
+	/// </summary>
+	/// <param name="baseCertificateID">The IssuerSerial.</param>
+	/// <param name="version">The version of the attribute certificate.</param>
 	public Holder(IssuerSerial baseCertificateID, int version) {
 		this.baseCertificateID = baseCertificateID;
 		this.version = version;
 	}
 
-	/*
-	 * Constructs a holder with an entityName for V2 attribute certificates.
-	 *
-	 * @param entityName The entity or subject name.
-	 */
-	public Holder(GeneralNames entityName) : this(entityName, V2_CERTIFICATE_HOLDER) {
+	/// <summary>Constructs a holder with an entityName for V2 attribute certificates.</summary>
+	/// <param name="entityName">The entity or subject name.</param>
+	public Holder(GeneralNames entityName) : this(entityName, V2CertificateHolder) {
 	}
 
-	/*
-	 * Constructs a holder with an entityName for V2 attribute certificates or
-	 * with a subjectName for V1 attribute certificates.
-	 *
-	 * @param entityName The entity or subject name.
-	 * @param version The version of the attribute certificate.
-	 */
+	/// <summary>
+	/// Constructs a holder with an entityName for V2 attribute certificates or
+	/// with a subjectName for V1 attribute certificates.
+	/// </summary>
+	/// <param name="entityName">The entity or subject name.</param>
+	/// <param name="version">The version of the attribute certificate.</param>
 	public Holder(GeneralNames entityName, int version) {
 		this.entityName = entityName;
 		this.version = version;
 	}
 
-	/*
-	 * Constructs a holder from an object digest info.
-	 *
-	 * @param objectDigestInfo The object digest info object.
-	 */
+	/// <summary>Constructs a holder from an object digest info.</summary>
+	/// <param name="objectDigestInfo">The object digest info object.</param>
 	public Holder(global::Org.BouncyCastle.Asn1.X509.ObjectDigestInfo objectDigestInfo) {
 		this.objectDigestInfo = objectDigestInfo;
 	}
 
-	/*
-	 * Returns 1 for V2 attribute certificates or 0 for V1 attribute
-	 * certificates.
-	 * @return The version of the attribute certificate.
-	 */
+	/// <summary>
+	/// Returns 1 for V2 attribute certificates or 0 for V1 attribute
+	/// certificates.
+	/// </summary>
+	/// <returns>The version of the attribute certificate.</returns>
 	public virtual int Version {
 		get {
 			return version;
@@ -177,12 +164,11 @@ public partial class Holder : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Returns the entityName for an V2 attribute certificate or the subjectName
-	 * for an V1 attribute certificate.
-	 *
-	 * @return The entityname or subjectname.
-	 */
+	/// <summary>
+	/// Returns the entityName for an V2 attribute certificate or the subjectName
+	/// for an V1 attribute certificate.
+	/// </summary>
+	/// <returns>The entityname or subjectname.</returns>
 	public virtual GeneralNames EntityName {
 		get {
 			return entityName;
@@ -196,7 +182,7 @@ public partial class Holder : Asn1Encodable {
 	}
 
 	public override Asn1Object ToAsn1Object() {
-		if (version == V2_CERTIFICATE_HOLDER) {
+		if (version == V2CertificateHolder) {
 			Asn1EncodableVector v = new Asn1EncodableVector(3);
 			if (baseCertificateID != null) {
 				v.Add(new DerTaggedObject(false, 0, baseCertificateID));

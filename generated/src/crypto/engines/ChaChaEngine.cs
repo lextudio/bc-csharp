@@ -4,20 +4,14 @@ using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Implementation of Daniel J. Bernstein's ChaCha stream cipher.
- */
+/// <summary>Implementation of Daniel J. Bernstein's ChaCha stream cipher.</summary>
 public partial class ChaChaEngine : Salsa20Engine {
-	/*
-	 * Creates a 20 rounds ChaCha engine.
-	 */
+	/// <summary>Creates a 20 rounds ChaCha engine.</summary>
 	public ChaChaEngine() {
 	}
 
-	/*
-	 * Creates a ChaCha engine with a specific number of rounds.
-	 * @param rounds the number of rounds (must be an even number).
-	 */
+	/// <summary>Creates a ChaCha engine with a specific number of rounds.</summary>
+	/// <param name="rounds">the number of rounds (must be an even number).</param>
 	public ChaChaEngine(int rounds) : base(rounds) {
 	}
 
@@ -81,8 +75,10 @@ public partial class ChaChaEngine : Salsa20Engine {
 		}
 	}
 
-	protected override long GetCounter() {
-		return ((long)engineState[13] << 32) | (engineState[12] & 0xffffffffL);
+	protected override long Counter {
+		get {
+			return ((long)engineState[13] << 32) | (engineState[12] & 0xffffffffL);
+		}
 	}
 
 	protected override void ResetCounter() {
@@ -108,11 +104,8 @@ public partial class ChaChaEngine : Salsa20Engine {
 		Pack.IntToLittleEndian(x, output, 0);
 	}
 
-	/*
-	 * ChaCha function
-	 *
-	 * @param   input   input data
-	 */
+	/// <summary>ChaCha function</summary>
+	/// <param name="input">input data</param>
 	public static void ChachaCore(int rounds, int[] input, int[] x) {
 		if (input.Length != 16) {
 			throw new System.ArgumentException();

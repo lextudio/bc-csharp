@@ -5,17 +5,17 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 
-/*
- * The LMS and HSS operations of RFC 8554 that the key parameter classes in
- * {@link org.bouncycastle.crypto.params} and the key pair generators in
- * {@link org.bouncycastle.crypto.generators} call into. This is the whole public surface of the
- * engine: the value classes for one-time keys and signatures, the seed derivation and the
- * encoding helpers are package-private and no compatibility is promised for them. Applications
- * sign and verify through {@link org.bouncycastle.crypto.signers.LMSSigner} /
- * {@link org.bouncycastle.crypto.signers.HSSSigner}, or the
- * {@link org.bouncycastle.crypto.signers.LMSContextBasedSigner} /
- * {@link org.bouncycastle.crypto.signers.LMSContextBasedVerifier} the key classes implement.
- */
+/// <summary>
+/// The LMS and HSS operations of RFC 8554 that the key parameter classes in
+/// <c>org.bouncycastle.crypto.params</c> and the key pair generators in
+/// <c>org.bouncycastle.crypto.generators</c> call into. This is the whole public surface of the
+/// engine: the value classes for one-time keys and signatures, the seed derivation and the
+/// encoding helpers are package-private and no compatibility is promised for them. Applications
+/// sign and verify through <see cref="LmsSigner"/> /
+/// <see cref="HssSigner"/>, or the
+/// <see cref="ILmsContextBasedSigner"/> /
+/// <see cref="ILmsContextBasedVerifier"/> the key classes implement.
+/// </summary>
 public sealed partial class LmsEngine {
 	private const short D_LEAF = unchecked((short)(0x8282));
 
@@ -27,19 +27,16 @@ public sealed partial class LmsEngine {
 	//
 	// Merkle tree construction (RFC 8554 sec. 5.3, Algorithm 5 / 6).
 	//
-	/*
-	 * The digest an LMS tree over the given parameters is built with.
-	 */
+	/// <summary>The digest an LMS tree over the given parameters is built with.</summary>
 	public static IDigest CreateDigest(LMSigParameters sigParameters) {
 		return DigestUtil.GetDigest(sigParameters);
 	}
 
-	/*
-	 * Leaf node r of the tree: H(I || u32str(r) || u16str(D_LEAF) || OTS_PUB_HASH[q]), where the
-	 * one-time public key for leaf q is derived from the master secret.
-	 *
-	 * @param H the tree digest, from {@link #createDigest(LMSigParameters)}; reset on return.
-	 */
+	/// <summary>
+	/// Leaf node r of the tree: H(I || u32str(r) || u16str(D_LEAF) || OTS_PUB_HASH[q]), where the
+	/// one-time public key for leaf q is derived from the master secret.
+	/// </summary>
+	/// <param name="H">the tree digest, from <see cref="LmsEngine.CreateDigest"/>; reset on return.</param>
 	public static byte[] ComputeLeaf(IDigest H, LMOtsParameters otsParameters, byte[] I, int r, int q, byte[] masterSecret) {
 		byte[] K = LMOts.LmsOtsGeneratePublicKey(otsParameters, I, q, masterSecret);
 		LmsUtilities.ByteArray(I, H);
@@ -51,11 +48,8 @@ public sealed partial class LmsEngine {
 		return T;
 	}
 
-	/*
-	 * Interior node r of the tree: H(I || u32str(r) || u16str(D_INTR) || T[2r] || T[2r+1]).
-	 *
-	 * @param H the tree digest, from {@link #createDigest(LMSigParameters)}; reset on return.
-	 */
+	/// <summary>Interior node r of the tree: H(I || u32str(r) || u16str(D_INTR) || T[2r] || T[2r+1]).</summary>
+	/// <param name="H">the tree digest, from <see cref="LmsEngine.CreateDigest"/>; reset on return.</param>
 	public static byte[] ComputeNode(IDigest H, byte[] I, int r, byte[] left, byte[] right) {
 		LmsUtilities.ByteArray(I, H);
 		LmsUtilities.U32Str(r, H);
@@ -70,23 +64,24 @@ public sealed partial class LmsEngine {
 	//
 	// Signing.
 	//
-	/*
-	 * The context a message is absorbed into before signing with one-time key q of an LMS tree
-	 * (RFC 8554 sec. 5.4.1): the randomiser C is derived and the I || q || D_MESG || C prefix is
-	 * already absorbed. Consumed by {@link #generateSign(LMSContext)}.
-	 */
+	/// <summary>
+	/// The context a message is absorbed into before signing with one-time key q of an LMS tree
+	/// (RFC 8554 sec. 5.4.1): the randomiser C is derived and the I || q || D_MESG || C prefix is
+	/// already absorbed. Consumed by <see cref="LmsEngine.GenerateSign"/>.
+	/// </summary>
 	public static LmsContext GenerateSignContext(LMSigParameters sigParameters, LMOtsParameters otsParameters, byte[] I, int q, byte[] masterSecret, byte[][] path) {
 		return (new LMOtsPrivateKey(otsParameters, I, q, masterSecret)).GetSignatureContext(sigParameters, path);
 	}
 
-	/*
-	 * Attach the signed public key chain of an HSS signature (RFC 8554 sec. 6.1) to the context
-	 * for its leaf tree, so that {@link #generateHSSSignature(int, LMSContext)} can emit it.
-	 *
-	 * @param signatures the L - 1 chaining signatures, signatures[i] made by tree i over the
-	 *                   public key of tree i + 1.
-	 * @param publicKeys the public keys of trees 1 .. L - 1.
-	 */
+	/// <summary>
+	/// Attach the signed public key chain of an HSS signature (RFC 8554 sec. 6.1) to the context
+	/// for its leaf tree, so that <see cref="LmsEngine.GenerateHssSignature"/> can emit it.
+	/// </summary>
+	/// <param name="signatures">
+	/// the L - 1 chaining signatures, signatures[i] made by tree i over the
+	///                   public key of tree i + 1.
+	/// </param>
+	/// <param name="publicKeys">the public keys of trees 1 .. L - 1.</param>
 	public static LmsContext WithSignedPublicKeys(LmsContext context, LmsSignature[] signatures, LmsPublicKeyParameters[] publicKeys) {
 		LmsSignedPubKey[] signedPubKeys = new LmsSignedPubKey[signatures.Length];
 		for (int i = 0; i != signedPubKeys.Length; i++) {
@@ -95,20 +90,19 @@ public sealed partial class LmsEngine {
 		return context.WithSignedPublicKeys(signedPubKeys);
 	}
 
-	/*
-	 * Complete an LMS signature over the message absorbed into a context from
-	 * {@link #generateSignContext}.
-	 */
+	/// <summary>
+	/// Complete an LMS signature over the message absorbed into a context from
+	/// <see cref="LmsEngine.GenerateSignContext"/>.
+	/// </summary>
 	public static LmsSignature GenerateSign(LmsContext context) {
 		return context.GenerateSignature();
 	}
 
-	/*
-	 * Complete and encode an HSS signature over the message absorbed into a context from
-	 * {@link #generateSignContext} that has had its chain attached with {@link #withSignedPublicKeys}.
-	 *
-	 * @param L the number of levels in the HSS key.
-	 */
+	/// <summary>
+	/// Complete and encode an HSS signature over the message absorbed into a context from
+	/// <see cref="LmsEngine.GenerateSignContext"/> that has had its chain attached with <see cref="LmsEngine.WithSignedPublicKeys"/>.
+	/// </summary>
+	/// <param name="L">the number of levels in the HSS key.</param>
 	public static byte[] GenerateHssSignature(int L, LmsContext context) {
 		try {
 			return (new HssSignature(L - 1, context.GetSignedPubKeys(), GenerateSign(context))).GetEncoded();
@@ -121,30 +115,28 @@ public sealed partial class LmsEngine {
 	//
 	// Verification.
 	//
-	/*
-	 * @deprecated use {@link LMSPublicKeyParameters#generateLMSContext(byte[])} instead.
-	 */
+	/// <remarks>Deprecated. use <see cref="LmsPublicKeyParameters.GenerateLmsContext"/> instead.</remarks>
 	public static LmsContext GenerateVerifyContext(LmsPublicKeyParameters publicKey, byte[] signature) {
 		return publicKey.GenerateLmsContext(signature);
 	}
 
-	/*
-	 * The context a message is absorbed into before verifying a decoded LMS signature against a
-	 * public key: the LM-OTS verification context of the leaf the signature names. Public only
-	 * because {@link LMSPublicKeyParameters#generateLMSContext(byte[])} lives in another package;
-	 * callers holding an encoded signature use that.
-	 * <p>
-	 * The typecode and leaf-number checks RFC 8554 sec. 5.4.2 requires before a signature is
-	 * processed happen here: step 2g refuses a signature whose LMS typecode is not the one from the
-	 * public key, and step 2i refuses a leaf number q outside the tree. Without the first, the path
-	 * computation took its height and tree digest from the parameter set the signature named rather
-	 * than the key's, so a signature claiming h25 drove a 25-level computation against an h5 key;
-	 * without the second, an out-of-range q flowed into the node arithmetic and was left to be caught
-	 * by the candidate-root comparison. Neither was a forgery under a secure hash - the domain
-	 * separation and the final comparison saw to that - but both are work the specification says to
-	 * refuse up front.
-	 * </p>
-	 */
+	/// <summary>
+	/// The context a message is absorbed into before verifying a decoded LMS signature against a
+	/// public key: the LM-OTS verification context of the leaf the signature names. Public only
+	/// because <see cref="LmsPublicKeyParameters.GenerateLmsContext"/> lives in another package;
+	/// callers holding an encoded signature use that.
+	/// </summary>
+	/// <remarks>
+	/// The typecode and leaf-number checks RFC 8554 sec. 5.4.2 requires before a signature is
+	/// processed happen here: step 2g refuses a signature whose LMS typecode is not the one from the
+	/// public key, and step 2i refuses a leaf number q outside the tree. Without the first, the path
+	/// computation took its height and tree digest from the parameter set the signature named rather
+	/// than the key's, so a signature claiming h25 drove a 25-level computation against an h5 key;
+	/// without the second, an out-of-range q flowed into the node arithmetic and was left to be caught
+	/// by the candidate-root comparison. Neither was a forgery under a secure hash - the domain
+	/// separation and the final comparison saw to that - but both are work the specification says to
+	/// refuse up front.
+	/// </remarks>
 	public static LmsContext GenerateVerifyContext(LmsPublicKeyParameters publicKey, LmsSignature signature) {
 		LMSigParameters sigParameters = publicKey.SigParameters;
 		if (signature.GetParameter().GetType() != sigParameters.GetType()) {
@@ -163,10 +155,10 @@ public sealed partial class LmsEngine {
 		return otsPublicKey.CreateOtsContext(signature);
 	}
 
-	/*
-	 * Verify the LMS signature a context from {@link LMSPublicKeyParameters#generateLMSContext(byte[])}
-	 * carries over the message absorbed into it (RFC 8554 sec. 5.4.2, Algorithm 6).
-	 */
+	/// <summary>
+	/// Verify the LMS signature a context from <see cref="LmsPublicKeyParameters.GenerateLmsContext"/>
+	/// carries over the message absorbed into it (RFC 8554 sec. 5.4.2, Algorithm 6).
+	/// </summary>
 	public static bool VerifySignature(LmsPublicKeyParameters publicKey, LmsContext context) {
 		object contextSignature = context.Signature;
 		// Guaranteed by every route the library has to a verification context, all of which reach
@@ -221,14 +213,15 @@ public sealed partial class LmsEngine {
 		return VerifySignature(publicKey, context);
 	}
 
-	/*
-	 * The context a message is absorbed into before verifying an encoded HSS signature against a
-	 * public key: the signature's signed public key chain is decoded and attached, and the context
-	 * is for its leaf tree. Consumed by {@link #verifyHSSSignature(HSSPublicKeyParameters, LMSContext)}.
-	 *
-	 * @throws IllegalStateException if the signature does not decode or its level count does not
-	 *                               match the key's.
-	 */
+	/// <summary>
+	/// The context a message is absorbed into before verifying an encoded HSS signature against a
+	/// public key: the signature's signed public key chain is decoded and attached, and the context
+	/// is for its leaf tree. Consumed by <see cref="LmsEngine.VerifyHssSignature"/>.
+	/// </summary>
+	/// <remarks>
+	/// Throws <c>IllegalStateException</c> if the signature does not decode or its level count does not
+	///                               match the key's.
+	/// </remarks>
 	public static LmsContext GenerateHSSVerifyContext(HssPublicKeyParameters publicKey, byte[] signature) {
 		HssSignature hssSignature;
 		try {
@@ -237,7 +230,7 @@ public sealed partial class LmsEngine {
 		catch (System.IO.IOException e) {
 			throw Exceptions.IllegalStateException("cannot parse signature", e);
 		}
-		LmsSignedPubKey[] signedPubKeys = hssSignature.GetSignedPubKey();
+		LmsSignedPubKey[] signedPubKeys = hssSignature.SignedPubKey;
 		LmsPublicKeyParameters key;
 		if (signedPubKeys.Length != 0) {
 			key = signedPubKeys[signedPubKeys.Length - 1].PublicKey;
@@ -248,11 +241,11 @@ public sealed partial class LmsEngine {
 		return GenerateVerifyContext(key, hssSignature.Signature).WithSignedPublicKeys(signedPubKeys);
 	}
 
-	/*
-	 * Verify the HSS signature a context from {@link #generateHSSVerifyContext} carries over the
-	 * message absorbed into it (RFC 8554 sec. 6.3): each chaining signature over the next tree's
-	 * public key, then the leaf tree's signature over the message.
-	 */
+	/// <summary>
+	/// Verify the HSS signature a context from <see cref="LmsEngine.GenerateHSSVerifyContext"/> carries over the
+	/// message absorbed into it (RFC 8554 sec. 6.3): each chaining signature over the next tree's
+	/// public key, then the leaf tree's signature over the message.
+	/// </summary>
 	public static bool VerifyHssSignature(HssPublicKeyParameters publicKey, LmsContext context) {
 		bool passed = true;
 		LmsSignedPubKey[] sigKeys = context.GetSignedPubKeys();
@@ -272,9 +265,7 @@ public sealed partial class LmsEngine {
 	//
 	// HSS key management (RFC 8554 sec. 6.1).
 	//
-	/*
-	 * @deprecated Use {@link HSSPrivateKeyParameters#generate(HSSKeyGenerationParameters)}.
-	 */
+	/// <remarks>Deprecated. Use <see cref="HssPrivateKeyParameters.Generate"/>.</remarks>
 	public static HssPrivateKeyParameters GenerateHSSKeyPair(HssKeyGenerationParameters parameters) {
 		return HssPrivateKeyParameters.Generate(parameters);
 	}
@@ -288,12 +279,11 @@ public sealed partial class LmsEngine {
 		}
 	}
 
-	/*
-	 * Derive the identifier and master seed of the tree below one-time key q of an LMS tree
-	 * (the child of leaf q in an HSS hierarchy).
-	 *
-	 * @return { I of the child tree (16 bytes), master seed of the child tree (n bytes) }.
-	 */
+	/// <summary>
+	/// Derive the identifier and master seed of the tree below one-time key q of an LMS tree
+	/// (the child of leaf q in an HSS hierarchy).
+	/// </summary>
+	/// <returns>{ I of the child tree (16 bytes), master seed of the child tree (n bytes) }.</returns>
 	public static byte[][] DeriveChildKey(LMOtsParameters otsParameters, byte[] I, byte[] masterSecret, int q) {
 		int n = otsParameters.N;
 		SeedDerive derive = new SeedDerive(I, masterSecret, DigestUtil.GetDigest(otsParameters));

@@ -2,16 +2,18 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A left ideal of the maximal order O0 in inert form: {@code quat_ideal_t}, the triple (x, y, N) of an ideal of norm N
- * whose basis over the denominator 2 is
- * <pre>
- * 2N  0   2x       2(N - y) - 1
- * 0   2N  2y + 1   2x
- * 0   0   1        0
- * 0   0   0        1
- * </pre>
- */
+/// <summary>
+/// A left ideal of the maximal order O0 in inert form: <c>quat_ideal_t</c>, the triple (x, y, N) of an ideal of norm N
+/// whose basis over the denominator 2 is
+/// </summary>
+/// <remarks>
+/// <code>
+/// 2N  0   2x       2(N - y) - 1
+/// 0   2N  2y + 1   2x
+/// 0   0   1        0
+/// 0   0   0        1
+/// </code>
+/// </remarks>
 internal sealed partial class QuatIdeal {
 	internal readonly Ibz x;
 
@@ -19,7 +21,7 @@ internal sealed partial class QuatIdeal {
 
 	internal readonly Ibz norm;
 
-	/* {@code quat_ideal_init}. */
+	/// <summary><c>quat_ideal_init</c>.</summary>
 	internal QuatIdeal() {
 		this.x = new Ibz();
 		this.y = new Ibz();

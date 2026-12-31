@@ -3,46 +3,46 @@ namespace Org.BouncyCastle.Pqc.Crypto.Mayo;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * A MAYO private key: the private seed seed_sk, csk_bytes long, held with its public key when that
- * is known.
- */
+/// <summary>
+/// A MAYO private key: the private seed seed_sk, csk_bytes long, held with its public key when that
+/// is known.
+/// </summary>
 public partial class MayoPrivateKeyParameters : MayoKeyParameters {
 	private readonly byte[] seed_sk;
 
 	// the public key, as given or once derived from the seed
 	private MayoPublicKeyParameters publicKey;
 
-	/*
-	 * Base constructor, for a private key whose public key is derived from its seed when it is asked
-	 * for.
-	 *
-	 * @param params the parameter set of the key.
-	 * @param seed_sk the private seed.
-	 */
+	/// <summary>
+	/// Base constructor, for a private key whose public key is derived from its seed when it is asked
+	/// for.
+	/// </summary>
+	/// <param name="params">the parameter set of the key.</param>
+	/// <param name="seed_sk">the private seed.</param>
 	public MayoPrivateKeyParameters(MayoParameters @params, byte[] seed_sk) : this(@params, seed_sk, null, false) {
 	}
 
-	/*
-	 * Constructor for a private key with its public key.
-	 *
-	 * @param params the parameter set of the key.
-	 * @param seed_sk the private seed.
-	 * @param publicKey the public key of the private key, or null to derive it from the seed when it
-	 * is asked for.
-	 * @throws IllegalArgumentException if the public key is of another parameter set, or is not the
-	 * public key the seed gives. Checking the last takes as long as deriving the public key, about as
-	 * long as generating a key pair.
-	 */
+	/// <summary>Constructor for a private key with its public key.</summary>
+	/// <param name="params">the parameter set of the key.</param>
+	/// <param name="seed_sk">the private seed.</param>
+	/// <param name="publicKey">
+	/// the public key of the private key, or null to derive it from the seed when it
+	/// is asked for.
+	/// </param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the public key is of another parameter set, or is not the
+	/// public key the seed gives. Checking the last takes as long as deriving the public key, about as
+	/// long as generating a key pair.
+	/// </remarks>
 	public MayoPrivateKeyParameters(MayoParameters @params, byte[] seed_sk, MayoPublicKeyParameters publicKey) : this(@params, seed_sk, publicKey, true) {
 	}
 
-	/*
-	 * Key generation derives the public key it gives with the private key from the seed, so it
-	 * leaves out the check of one against the other.
-	 */
+	/// <summary>
+	/// Key generation derives the public key it gives with the private key from the seed, so it
+	/// leaves out the check of one against the other.
+	/// </summary>
 	internal MayoPrivateKeyParameters(MayoParameters @params, byte[] seed_sk, MayoPublicKeyParameters publicKey, bool checkPublicKey) : base(true, @params) {
-		if (seed_sk.Length != @params.GetCskBytes()) {
+		if (seed_sk.Length != @params.CskBytes) {
 			throw new System.ArgumentException("'seed_sk' has invalid length");
 		}
 		if (publicKey != null && checkPublicKey) {
@@ -61,19 +61,16 @@ public partial class MayoPrivateKeyParameters : MayoKeyParameters {
 		return Arrays.Clone(seed_sk);
 	}
 
-	/*
-	 * The private key's seed, the same bytes as {@link #getEncoded()}.
-	 */
+	/// <summary>The private key's seed, the same bytes as <see cref="MayoPrivateKeyParameters.GetEncoded"/>.</summary>
 	public virtual byte[] GetSeedSk() {
 		return GetEncoded();
 	}
 
-	/*
-	 * Return the public key of this private key: the one it was constructed with, or else the one
-	 * its seed gives, which takes about as long to derive as a key pair takes to generate.
-	 *
-	 * @return the public key of this private key.
-	 */
+	/// <summary>
+	/// Return the public key of this private key: the one it was constructed with, or else the one
+	/// its seed gives, which takes about as long to derive as a key pair takes to generate.
+	/// </summary>
+	/// <returns>the public key of this private key.</returns>
 	public virtual MayoPublicKeyParameters GetPublicKeyParameters() {
 		lock (this) {
 			if (publicKey == null) {

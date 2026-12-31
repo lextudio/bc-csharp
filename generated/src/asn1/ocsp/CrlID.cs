@@ -22,10 +22,10 @@ public partial class CrlID : Asn1Encodable {
 	private Asn1GeneralizedTime crlTime;
 
 	private CrlID(Asn1Sequence seq) {
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		int lastTagNo = -1;
 		while (e.HasMoreElements()) {
-			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(e.NextElement(), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(e.NextElement(), IBerTags.ContextSpecific);
 			if (o.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + o.TagNo + "] repeated or out of order");
 			}
@@ -56,17 +56,17 @@ public partial class CrlID : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * @deprecated Use {@link #getCrlUrlIA5()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="CrlID.CrlUrlIA5"/> instead.</remarks>
 	public virtual DerIA5String CrlUrl {
 		get {
-			return null == crlUrl || crlUrl is DerIA5String ? (DerIA5String)crlUrl : new DerIA5String(crlUrl.GetString(), false);
+			return null == crlUrl || crlUrl is DerIA5String ? (DerIA5String)crlUrl : new DerIA5String(crlUrl.String, false);
 		}
 	}
 
-	public virtual Asn1ia5String GetCrlUrlIA5() {
-		return crlUrl;
+	public virtual Asn1ia5String CrlUrlIA5 {
+		get {
+			return crlUrl;
+		}
 	}
 
 	public virtual DerInteger CrlNum {
@@ -81,15 +81,15 @@ public partial class CrlID : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * CrlID ::= SEQUENCE {
-	 *     crlUrl               [0]     EXPLICIT IA5String OPTIONAL,
-	 *     crlNum               [1]     EXPLICIT INTEGER OPTIONAL,
-	 *     crlTime              [2]     EXPLICIT GeneralizedTime OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// CrlID ::= SEQUENCE {
+	///     crlUrl               [0]     EXPLICIT IA5String OPTIONAL,
+	///     crlNum               [1]     EXPLICIT INTEGER OPTIONAL,
+	///     crlTime              [2]     EXPLICIT GeneralizedTime OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		if (crlUrl != null) {

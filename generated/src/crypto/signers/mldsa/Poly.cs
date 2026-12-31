@@ -166,12 +166,12 @@ internal partial class Poly {
 		}
 	}
 
-	/*
-	 * this = (u . v) * 2^-32 mod q, coefficient by coefficient in the NTT domain. The products are
-	 * summed exactly and each coefficient is reduced once: u is a row of A (0 &lt;= u &lt; q) and v the
-	 * NTT of a short vector (|v| &lt; 9q), so a sum over L &lt;= 7 terms is below 63 * q^2 &lt; 4.5 * 10^15
-	 * in absolute value, inside the 2^31 * q (about 1.8 * 10^16) that montgomeryReduce maps into (-q, q).
-	 */
+	/// <summary>
+	/// this = (u . v) * 2^-32 mod q, coefficient by coefficient in the NTT domain. The products are
+	/// summed exactly and each coefficient is reduced once: u is a row of A (0 &lt;= u &lt; q) and v the
+	/// NTT of a short vector (|v| &lt; 9q), so a sum over L &lt;= 7 terms is below 63 * q^2 &lt; 4.5 * 10^15
+	/// in absolute value, inside the 2^31 * q (about 1.8 * 10^16) that montgomeryReduce maps into (-q, q).
+	/// </summary>
 	public virtual void PointwiseAccountMontgomery(PolyVec u, PolyVec v) {
 		int L = m_engine.GetDilithiumL();
 		long[] acc = new long[DilithiumN];
@@ -204,10 +204,10 @@ internal partial class Poly {
 		}
 	}
 
-	/*
-	 * The inverse NTT, to the Montgomery domain. Every coefficient must be within 2^23 of 0 (see
-	 * {@link MergedLayerNtt#invNttToMont(int[])}).
-	 */
+	/// <summary>
+	/// The inverse NTT, to the Montgomery domain. Every coefficient must be within 2^23 of 0 (see
+	/// <c>MergedLayerNtt.invNttToMont(int[])</c>).
+	/// </summary>
 	public virtual void InvNttToMont() {
 		MergedLayerNtt.InvNttToMont(this.m_coeffs);
 	}
@@ -448,7 +448,7 @@ internal partial class Poly {
 		int pos;
 		long signs;
 		byte[] buf = new byte[m_symmetric.stream256BlockBytes];
-		ShakeDigest shake256Digest = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+		ShakeDigest shake256Digest = new ShakeDigest(256, CryptoServicePurpose.Internal);
 		shake256Digest.BlockUpdate(seed, seedOff, seedLen);
 		shake256Digest.Output(buf, 0, m_symmetric.stream256BlockBytes);
 		signs = 0L;

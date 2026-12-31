@@ -10,8 +10,8 @@ namespace Org.BouncyCastle.Cms
     public class CmsAuthenticatedGenerator
         : CmsEnvelopedGenerator
     {
-        internal CmsAttributeTableGenerator m_authAttrGen = null;
-        internal CmsAttributeTableGenerator m_unauthAttrGen = null;
+        internal ICmsAttributeTableGenerator m_authAttrGen = null;
+        internal ICmsAttributeTableGenerator m_unauthAttrGen = null;
 
         /// <summary>Create a generator using the default source of randomness.</summary>
         public CmsAuthenticatedGenerator()
@@ -26,14 +26,14 @@ namespace Org.BouncyCastle.Cms
         }
 
         /// <summary>Gets or sets the generator for the authenticated attributes.</summary>
-        public CmsAttributeTableGenerator AuthenticatedAttributeGenerator
+        public ICmsAttributeTableGenerator AuthenticatedAttributeGenerator
         {
             get { return m_authAttrGen; }
             set { m_authAttrGen = value; }
         }
 
         /// <summary>Gets or sets the generator for the unauthenticated attributes.</summary>
-        public CmsAttributeTableGenerator UnauthenticatedAttributeGenerator
+        public ICmsAttributeTableGenerator UnauthenticatedAttributeGenerator
         {
             get { return m_unauthAttrGen; }
             set { m_unauthAttrGen = value; }

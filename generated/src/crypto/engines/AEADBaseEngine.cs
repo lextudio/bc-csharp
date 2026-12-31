@@ -3,6 +3,7 @@ namespace Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Sharpen;
 using AeadParameters = Org.BouncyCastle.Crypto.Parameters.AeadParameters;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
+using AsconAead128 = Org.BouncyCastle.Crypto.Modes.AsconAead128;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using DefaultServiceProperties = Org.BouncyCastle.Crypto.Constraints.DefaultServiceProperties;
@@ -13,40 +14,42 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * Common base for the NIST Lightweight-Cryptography AEAD engines (AsconAEAD128, Sparkle, Xoodyak,
- * Romulus, GIFT-COFB, PhotonBeetle, Elephant, ISAP, Grain-128AEAD).
- * <p>
- * The AEAD usage rules below, from
- * <a href="https://www.rfc-editor.org/rfc/rfc9771.html">RFC 9771 (Properties of AEAD Algorithms)</a>
- * and
- * <a href="https://datatracker.ietf.org/doc/draft-irtf-cfrg-aead-limits/">draft-irtf-cfrg-aead-limits
- * (Usage Limits on AEAD Algorithms)</a>, are <b>not</b> all enforced by this base; the gaps below are
- * intentionally left to the caller (or to a future enhancement) and are flagged with TODO:
- * </p>
- * <ul>
- * <li><b>Nonce uniqueness</b> (RFC 9771 sec. 3, MUST): a nonce MUST never repeat under a given key.
- *     None of these modes is nonce-misuse resistant (none is an SIV mode), so reuse breaks both
- *     confidentiality and integrity. This base neither tracks nor can detect a repeated nonce.
- *     TODO: nonce uniqueness is the calling application's responsibility; not enforced here.</li>
- * <li><b>Per-key usage limits</b> (aead-limits sec. 5/6): both the confidentiality limit (q &mdash;
- *     bytes/messages protected) and the integrity limit (v &mdash; failed decryptions / forgery
- *     attempts, which scales <i>down</i> with the authentication-tag length) are bounded per key, and
- *     a key SHOULD be retired (rekeyed) before either limit is reached. Only {@link AsconAEAD128}
- *     enforces these (mandated by NIST SP 800-232, via {@link DataLimitCounter} and
- *     {@link DecryptionFailureCounter}). TODO: the other subclasses do not bound per-key usage or
- *     count forgery attempts; their specifications do not mandate it, so today an application that
- *     needs these limits must track them externally.</li>
- * <li><b>Release of unverified plaintext</b> (RUP, RFC 9771 sec. 4.3.10): streaming decryption returns
- *     plaintext from {@link #processBytes} <em>before</em> {@link #doFinal} verifies the tag. These
- *     modes do not provide RUP integrity, so a caller MUST treat decrypted output as unverified until
- *     {@code doFinal} returns without throwing. TODO: not documented on the individual engines.</li>
- * <li><b>Optional properties not provided</b> (RFC 9771 sec. 4.3): these modes are not key- or
- *     context-committing (sec. 4.3.2 / 4.3.3); apart from ISAP's leakage resistance they carry no
- *     additional RFC 9771 property. An application requiring commitment or nonce-misuse resistance must
- *     select a suitable construction itself. TODO: no committing-AEAD wrapper is offered.</li>
- * </ul>
- */
+/// <summary>
+/// Common base for the NIST Lightweight-Cryptography AEAD engines (AsconAEAD128, Sparkle, Xoodyak,
+/// Romulus, GIFT-COFB, PhotonBeetle, Elephant, ISAP, Grain-128AEAD).
+/// </summary>
+/// <remarks>
+/// <para>
+/// The AEAD usage rules below, from
+/// <see href="https://www.rfc-editor.org/rfc/rfc9771.html">RFC 9771 (Properties of AEAD Algorithms)</see>
+/// and
+/// <see href="https://datatracker.ietf.org/doc/draft-irtf-cfrg-aead-limits/">draft-irtf-cfrg-aead-limits
+/// (Usage Limits on AEAD Algorithms)</see>, are not all enforced by this base; the gaps below are
+/// intentionally left to the caller (or to a future enhancement) and are flagged with TODO:
+/// </para>
+/// <list type="bullet">
+/// <item><description>Nonce uniqueness (RFC 9771 sec. 3, MUST): a nonce MUST never repeat under a given key.
+///     None of these modes is nonce-misuse resistant (none is an SIV mode), so reuse breaks both
+///     confidentiality and integrity. This base neither tracks nor can detect a repeated nonce.
+///     TODO: nonce uniqueness is the calling application's responsibility; not enforced here.</description></item>
+/// <item><description>Per-key usage limits (aead-limits sec. 5/6): both the confidentiality limit (q —
+///     bytes/messages protected) and the integrity limit (v — failed decryptions / forgery
+///     attempts, which scales down with the authentication-tag length) are bounded per key, and
+///     a key SHOULD be retired (rekeyed) before either limit is reached. Only <see cref="AsconAead128"/>
+///     enforces these (mandated by NIST SP 800-232, via <see cref="AeadBaseEngine.DataLimitCounter"/> and
+///     <see cref="AeadBaseEngine.DecryptionFailureCounter"/>). TODO: the other subclasses do not bound per-key usage or
+///     count forgery attempts; their specifications do not mandate it, so today an application that
+///     needs these limits must track them externally.</description></item>
+/// <item><description>Release of unverified plaintext (RUP, RFC 9771 sec. 4.3.10): streaming decryption returns
+///     plaintext from <see cref="AeadBaseEngine.ProcessBytes"/> before <see cref="AeadBaseEngine.DoFinal"/> verifies the tag. These
+///     modes do not provide RUP integrity, so a caller MUST treat decrypted output as unverified until
+///     <c>doFinal</c> returns without throwing. TODO: not documented on the individual engines.</description></item>
+/// <item><description>Optional properties not provided (RFC 9771 sec. 4.3): these modes are not key- or
+///     context-committing (sec. 4.3.2 / 4.3.3); apart from ISAP's leakage resistance they carry no
+///     additional RFC 9771 property. An application requiring commitment or nonce-misuse resistance must
+///     select a suitable construction itself. TODO: no committing-AEAD wrapper is offered.</description></item>
+/// </list>
+/// </remarks>
 public abstract partial class AeadBaseEngine : IAeadCipher {
 	protected internal partial class ProcessingBufferType {
 		public const int BUFFERED = 0;
@@ -219,16 +222,22 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 		}
 	}
 
-	public virtual int GetKeyBytesSize() {
-		return KEY_SIZE;
+	public virtual int KeyBytesSize {
+		get {
+			return KEY_SIZE;
+		}
 	}
 
-	public virtual int GetIVBytesSize() {
-		return IV_SIZE;
+	public virtual int IVBytesSize {
+		get {
+			return IV_SIZE;
+		}
 	}
 
-	public virtual byte[] GetMac() {
-		return mac;
+	public virtual byte[] Mac {
+		get {
+			return mac;
+		}
 	}
 
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
@@ -239,8 +248,8 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 		if (@params is AeadParameters) {
 			AeadParameters aeadParameters = (AeadParameters)@params;
 			key = aeadParameters.Key;
-			npub = aeadParameters.GetNonce();
-			initialAssociatedText = aeadParameters.GetAssociatedText();
+			npub = aeadParameters.Nonce;
+			initialAssociatedText = aeadParameters.AssociatedText;
 			int macSizeBits = aeadParameters.MacSize;
 			if (macSizeLowerBound == 0) {
 				if (macSizeBits != (MAC_SIZE << 3)) {
@@ -258,7 +267,7 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 		else if (@params is ParametersWithIV) {
 			ParametersWithIV withIV = (ParametersWithIV)@params;
 			key = (KeyParameter)withIV.Parameters;
-			npub = withIV.GetIV();
+			npub = withIV.IV;
 			initialAssociatedText = null;
 		}
 		else {
@@ -270,7 +279,7 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 		if (npub == null || npub.Length != IV_SIZE) {
 			throw new System.ArgumentException(algorithmName + " requires exactly " + IV_SIZE + " bytes of IV");
 		}
-		k = key.GetKey();
+		k = key.Key;
 		if (k.Length != KEY_SIZE) {
 			throw new System.ArgumentException(algorithmName + " key must be " + KEY_SIZE * 8 + " bits long");
 		}
@@ -478,7 +487,7 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 
 		void Reset();
 
-		int GetLen();
+		int Len { get; }
 	}
 
 	internal partial class DefaultAadOperator : AeadBaseEngine.IAadOperator {
@@ -493,8 +502,10 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 		public virtual void Reset() {
 		}
 
-		public virtual int GetLen() {
-			return outer_.m_aadPos;
+		public virtual int Len {
+			get {
+				return outer_.m_aadPos;
+			}
 		}
 
 		public DefaultAadOperator(AeadBaseEngine outer_) {
@@ -517,8 +528,10 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 			outer_.ProcessAadBuffer(input, inOff, len);
 		}
 
-		public virtual int GetLen() {
-			return aadLen;
+		public virtual int Len {
+			get {
+				return aadLen;
+			}
 		}
 
 		public virtual void Reset() {
@@ -543,16 +556,20 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 			stream.Write(input, inOff, len);
 		}
 
-		public virtual byte[] GetBytes() {
-			return stream.GetBuf();
+		public virtual byte[] Bytes {
+			get {
+				return stream.Buf;
+			}
 		}
 
 		public virtual void Reset() {
 			stream.Reset();
 		}
 
-		public virtual int GetLen() {
-			return stream.Size();
+		public virtual int Len {
+			get {
+				return stream.Size();
+			}
 		}
 	}
 
@@ -570,8 +587,10 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 		public virtual void Reset() {
 		}
 
-		public virtual int GetLen() {
-			return outer_.m_aadPos;
+		public virtual int Len {
+			get {
+				return outer_.m_aadPos;
+			}
 		}
 
 		public DataLimitAadOperator(AeadBaseEngine outer_) {
@@ -586,7 +605,7 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 
 		int ProcessBytes(byte[] input, int inOff, int len, byte[] output, int outOff);
 
-		int GetLen();
+		int Len { get; }
 
 		void Reset();
 	}
@@ -600,8 +619,10 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 			return outer_.ProcessEncDecBytes(input, inOff, len, output, outOff);
 		}
 
-		public virtual int GetLen() {
-			return outer_.m_bufPos;
+		public virtual int Len {
+			get {
+				return outer_.m_bufPos;
+			}
 		}
 
 		public virtual void Reset() {
@@ -627,8 +648,10 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 			return outer_.ProcessEncDecBytes(input, inOff, len, output, outOff);
 		}
 
-		public virtual int GetLen() {
-			return messegeLen;
+		public virtual int Len {
+			get {
+				return messegeLen;
+			}
 		}
 
 		public virtual void Reset() {
@@ -661,12 +684,16 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 			return 0;
 		}
 
-		public virtual byte[] GetBytes() {
-			return stream.GetBuf();
+		public virtual byte[] Bytes {
+			get {
+				return stream.Buf;
+			}
 		}
 
-		public virtual int GetLen() {
-			return stream.Size();
+		public virtual int Len {
+			get {
+				return stream.Size();
+			}
 		}
 
 		public virtual void Reset() {
@@ -755,8 +782,10 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 			}
 		}
 
-		public virtual int GetLen() {
-			return len;
+		public virtual int Len {
+			get {
+				return len;
+			}
 		}
 
 		public virtual void Reset() {
@@ -780,8 +809,10 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 			return outer_.ProcessEncDecBytes(input, inOff, len, output, outOff);
 		}
 
-		public virtual int GetLen() {
-			return outer_.m_bufPos;
+		public virtual int Len {
+			get {
+				return outer_.m_bufPos;
+			}
 		}
 
 		public virtual void Reset() {
@@ -794,13 +825,13 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 		internal readonly AeadBaseEngine outer_;
 	}
 
-	/*
-	 * Enforces the AEAD integrity limit (v) of draft-irtf-cfrg-aead-limits sec. 5/6: it bounds the
-	 * number of failed decryptions (forgery attempts) permitted under one key, with the bound derived
-	 * from the authentication-tag length (a shorter tag lowers the limit). Reset only on key change.
-	 * TODO: currently wired only by {@link AsconAEAD128} (NIST SP 800-232); the other AEADBaseEngine
-	 * subclasses neither count nor bound forgery attempts.
-	 */
+	/// <summary>
+	/// Enforces the AEAD integrity limit (v) of draft-irtf-cfrg-aead-limits sec. 5/6: it bounds the
+	/// number of failed decryptions (forgery attempts) permitted under one key, with the bound derived
+	/// from the authentication-tag length (a shorter tag lowers the limit). Reset only on key change.
+	/// TODO: currently wired only by <see cref="AsconAead128"/> (NIST SP 800-232); the other AEADBaseEngine
+	/// subclasses neither count nor bound forgery attempts.
+	/// </summary>
 	protected internal partial class DecryptionFailureCounter {
 		internal int n;
 
@@ -877,13 +908,13 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 		}
 	}
 
-	/*
-	 * Enforces the AEAD confidentiality / data limit (q) of draft-irtf-cfrg-aead-limits sec. 5/6: it
-	 * bounds the total bytes processed under one key (nonce + AAD + message), throwing once 2^n is
-	 * exceeded. Reset only on key change.
-	 * TODO: currently wired only by {@link AsconAEAD128} (NIST SP 800-232); the other AEADBaseEngine
-	 * subclasses do not bound per-key data volume.
-	 */
+	/// <summary>
+	/// Enforces the AEAD confidentiality / data limit (q) of draft-irtf-cfrg-aead-limits sec. 5/6: it
+	/// bounds the total bytes processed under one key (nonce + AAD + message), throwing once 2^n is
+	/// exceeded. Reset only on key change.
+	/// TODO: currently wired only by <see cref="AsconAead128"/> (NIST SP 800-232); the other AEADBaseEngine
+	/// subclasses do not bound per-key data volume.
+	/// </summary>
 	protected internal partial class DataLimitCounter {
 		//if the maximum exceed Long.MAX_VALUE, Improve DecryptionFailureCounter and use it instead
 		internal long count;
@@ -1226,7 +1257,7 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 		switch (m_state.ord) {
 		case AeadBaseEngine.State.DEC_INIT:
 		case AeadBaseEngine.State.DEC_AAD:
-			if (!isDoFinal && dataOperator.GetLen() <= MAC_SIZE) {
+			if (!isDoFinal && dataOperator.Len <= MAC_SIZE) {
 				return;
 			}
 			goto case AeadBaseEngine.State.ENC_INIT;
@@ -1257,8 +1288,10 @@ public abstract partial class AeadBaseEngine : IAeadCipher {
 		public ErasableOutputStream() {
 		}
 
-		public byte[] GetBuf() {
-			return buf;
+		public byte[] Buf {
+			get {
+				return buf;
+			}
 		}
 	}
 }

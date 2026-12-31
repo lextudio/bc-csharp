@@ -128,32 +128,32 @@ namespace Org.BouncyCastle.Asn1.X509
         /**
          * Authority Info Access
          */
-        public static readonly DerObjectIdentifier AuthorityInfoAccess = X509ObjectIdentifiers.IdPE.Branch("1");
+        public static readonly DerObjectIdentifier AuthorityInfoAccess = IX509ObjectIdentifiers.IdPE.Branch("1");
 
         /**
          * BiometricInfo
          */
-        public static readonly DerObjectIdentifier BiometricInfo = X509ObjectIdentifiers.IdPE.Branch("2");
+        public static readonly DerObjectIdentifier BiometricInfo = IX509ObjectIdentifiers.IdPE.Branch("2");
 
         /**
          * QCStatements
          */
-        public static readonly DerObjectIdentifier QCStatements = X509ObjectIdentifiers.IdPE.Branch("3");
+        public static readonly DerObjectIdentifier QCStatements = IX509ObjectIdentifiers.IdPE.Branch("3");
 
         /**
          * Audit identity extension in attribute certificates.
          */
-        public static readonly DerObjectIdentifier AuditIdentity = X509ObjectIdentifiers.IdPE.Branch("4");
+        public static readonly DerObjectIdentifier AuditIdentity = IX509ObjectIdentifiers.IdPE.Branch("4");
 
         /**
          * Subject Info Access
          */
-        public static readonly DerObjectIdentifier SubjectInfoAccess = X509ObjectIdentifiers.IdPE.Branch("11");
+        public static readonly DerObjectIdentifier SubjectInfoAccess = IX509ObjectIdentifiers.IdPE.Branch("11");
 
         /**
          * Logo Type
          */
-        public static readonly DerObjectIdentifier LogoType = X509ObjectIdentifiers.IdPE.Branch("12");
+        public static readonly DerObjectIdentifier LogoType = IX509ObjectIdentifiers.IdPE.Branch("12");
 
         /**
          * NoRevAvail extension in attribute certificates.
@@ -170,7 +170,7 @@ namespace Org.BouncyCastle.Asn1.X509
          * to the same subject.
          * </p>
          */
-        public static readonly DerObjectIdentifier RelatedCertificate = X509ObjectIdentifiers.id_pe_relatedCert;
+        public static readonly DerObjectIdentifier RelatedCertificate = IX509ObjectIdentifiers.id_pe_relatedCert;
 
         /**
          * TargetInformation extension in attribute certificates.
@@ -248,7 +248,7 @@ namespace Org.BouncyCastle.Asn1.X509
 
             // TODO[api] Rename this class to just Extensions and drop support for this
             if (obj is Asn1TaggedObject taggedObject)
-                return GetInstance(Asn1Utilities.CheckContextTagClass(taggedObject).GetBaseObject().ToAsn1Object());
+                return GetInstance(Asn1Utilities.CheckContextTagClass(taggedObject).BaseObject.ToAsn1Object());
 
             throw new ArgumentException("unknown object in factory: " + Platform.GetTypeName(obj), nameof(obj));
         }
@@ -394,7 +394,7 @@ namespace Org.BouncyCastle.Asn1.X509
          *
          * @return the parsed value of the extension if it's present, null otherwise.
          */
-        public Asn1Object GetExtensionParsedValue(DerObjectIdentifier oid) => GetExtension(oid)?.GetParsedValue();
+        public Asn1Object GetExtensionParsedValue(DerObjectIdentifier oid) => GetExtension(oid)?.ParsedValue;
 
         /// <summary>Get the value octets of an extension.</summary>
         /// <param name="oid">The extension type.</param>

@@ -2,19 +2,17 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 using TeeInputStream = Org.BouncyCastle.Utilities.IO.TeeInputStream;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
-using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
+using ITlsCertificate = Org.BouncyCastle.Tls.Crypto.ITlsCertificate;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * (D)TLS ECDHE key exchange (see RFC 4492).
- */
+/// <summary>(D)TLS ECDHE key exchange (see RFC 4492).</summary>
 public partial class TlsECDheKeyExchange : AbstractTlsKeyExchange {
 	private static int CheckKeyExchange(int keyExchange) {
 		switch (keyExchange) {
-		case KeyExchangeAlgorithm.ECDHE_ECDSA:
-		case KeyExchangeAlgorithm.ECDHE_RSA:
+		case KeyExchangeAlgorithm.EcdheEcdsa:
+		case KeyExchangeAlgorithm.EcdheRsa:
 			return keyExchange;
 		default:
 			throw new System.ArgumentException("unsupported key exchange algorithm");
@@ -23,11 +21,11 @@ public partial class TlsECDheKeyExchange : AbstractTlsKeyExchange {
 
 	protected TlsECConfig m_ecConfig;
 
-	protected TlsCredentialedSigner m_serverCredentials = null;
+	protected ITlsCredentialedSigner m_serverCredentials = null;
 
-	protected TlsCertificate m_serverCertificate = null;
+	protected ITlsCertificate m_serverCertificate = null;
 
-	protected TlsAgreement m_agreement;
+	protected ITlsAgreement m_agreement;
 
 	public TlsECDheKeyExchange(int keyExchange) : this(keyExchange, null) {
 	}
@@ -40,7 +38,7 @@ public partial class TlsECDheKeyExchange : AbstractTlsKeyExchange {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public override void ProcessServerCredentials(TlsCredentials serverCredentials) {
+	public override void ProcessServerCredentials(ITlsCredentials serverCredentials) {
 		this.m_serverCredentials = TlsUtilities.RequireSignerCredentials(serverCredentials);
 	}
 
@@ -74,17 +72,19 @@ public partial class TlsECDheKeyExchange : AbstractTlsKeyExchange {
 		ProcessEphemeral(point);
 	}
 
-	public override short[] GetClientCertificateTypes() {
-		/*
-		 * RFC 4492 3. [...] The ECDSA_fixed_ECDH and RSA_fixed_ECDH mechanisms are usable with
-		 * ECDH_ECDSA and ECDH_RSA. Their use with ECDHE_ECDSA and ECDHE_RSA is prohibited because
-		 * the use of a long-term ECDH client key would jeopardize the forward secrecy property of
-		 * these algorithms.
-		 */
-		return new short[] { ClientCertificateType.dss_sign, ClientCertificateType.ecdsa_sign, ClientCertificateType.rsa_sign };
+	public override short[] ClientCertificateTypes {
+		get {
+			/*
+			 * RFC 4492 3. [...] The ECDSA_fixed_ECDH and RSA_fixed_ECDH mechanisms are usable with
+			 * ECDH_ECDSA and ECDH_RSA. Their use with ECDHE_ECDSA and ECDHE_RSA is prohibited because
+			 * the use of a long-term ECDH client key would jeopardize the forward secrecy property of
+			 * these algorithms.
+			 */
+			return new short[] { ClientCertificateType.dss_sign, ClientCertificateType.ecdsa_sign, ClientCertificateType.rsa_sign };
+		}
 	}
 
-	public override void ProcessClientCredentials(TlsCredentials clientCredentials) {
+	public override void ProcessClientCredentials(ITlsCredentials clientCredentials) {
 		TlsUtilities.RequireSignerCredentials(clientCredentials);
 	}
 
@@ -99,7 +99,7 @@ public partial class TlsECDheKeyExchange : AbstractTlsKeyExchange {
 		ProcessEphemeral(point);
 	}
 
-	public override TlsSecret GeneratePreMasterSecret() {
+	public override ITlsSecret GeneratePreMasterSecret() {
 		return m_agreement.CalculateSecret();
 	}
 

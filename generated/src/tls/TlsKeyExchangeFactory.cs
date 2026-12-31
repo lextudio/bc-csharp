@@ -4,37 +4,35 @@ using Org.BouncyCastle.Sharpen;
 using TlsDHConfig = Org.BouncyCastle.Tls.Crypto.TlsDHConfig;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
 
-/*
- * Interface for a key exchange factory offering a variety of specific algorithms.
- */
-public partial interface TlsKeyExchangeFactory {
-	TlsKeyExchange CreateDHKeyExchange(int keyExchange);
+/// <summary>Interface for a key exchange factory offering a variety of specific algorithms.</summary>
+public partial interface ITlsKeyExchangeFactory {
+	ITlsKeyExchange CreateDHKeyExchange(int keyExchange);
 
-	TlsKeyExchange CreateDHanonKeyExchangeClient(int keyExchange, TlsDHGroupVerifier dhGroupVerifier);
+	ITlsKeyExchange CreateDHanonKeyExchangeClient(int keyExchange, ITlsDHGroupVerifier dhGroupVerifier);
 
-	TlsKeyExchange CreateDHanonKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig);
+	ITlsKeyExchange CreateDHanonKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig);
 
-	TlsKeyExchange CreateDheKeyExchangeClient(int keyExchange, TlsDHGroupVerifier dhGroupVerifier);
+	ITlsKeyExchange CreateDheKeyExchangeClient(int keyExchange, ITlsDHGroupVerifier dhGroupVerifier);
 
-	TlsKeyExchange CreateDheKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig);
+	ITlsKeyExchange CreateDheKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig);
 
-	TlsKeyExchange CreateECDHKeyExchange(int keyExchange);
+	ITlsKeyExchange CreateECDHKeyExchange(int keyExchange);
 
-	TlsKeyExchange CreateECDHanonKeyExchangeClient(int keyExchange);
+	ITlsKeyExchange CreateECDHanonKeyExchangeClient(int keyExchange);
 
-	TlsKeyExchange CreateECDHanonKeyExchangeServer(int keyExchange, TlsECConfig ecConfig);
+	ITlsKeyExchange CreateECDHanonKeyExchangeServer(int keyExchange, TlsECConfig ecConfig);
 
-	TlsKeyExchange CreateECDheKeyExchangeClient(int keyExchange);
+	ITlsKeyExchange CreateECDheKeyExchangeClient(int keyExchange);
 
-	TlsKeyExchange CreateECDheKeyExchangeServer(int keyExchange, TlsECConfig ecConfig);
+	ITlsKeyExchange CreateECDheKeyExchangeServer(int keyExchange, TlsECConfig ecConfig);
 
-	TlsKeyExchange CreatePskKeyExchangeClient(int keyExchange, TlsPskIdentity pskIdentity, TlsDHGroupVerifier dhGroupVerifier);
+	ITlsKeyExchange CreatePskKeyExchangeClient(int keyExchange, ITlsPskIdentity pskIdentity, ITlsDHGroupVerifier dhGroupVerifier);
 
-	TlsKeyExchange CreatePskKeyExchangeServer(int keyExchange, TlsPskIdentityManager pskIdentityManager, TlsDHConfig dhConfig, TlsECConfig ecConfig);
+	ITlsKeyExchange CreatePskKeyExchangeServer(int keyExchange, ITlsPskIdentityManager pskIdentityManager, TlsDHConfig dhConfig, TlsECConfig ecConfig);
 
-	TlsKeyExchange CreateRsaKeyExchange(int keyExchange);
+	ITlsKeyExchange CreateRsaKeyExchange(int keyExchange);
 
-	TlsKeyExchange CreateSrpKeyExchangeClient(int keyExchange, TlsSrpIdentity srpIdentity, TlsSrpConfigVerifier srpConfigVerifier);
+	ITlsKeyExchange CreateSrpKeyExchangeClient(int keyExchange, ITlsSrpIdentity srpIdentity, ITlsSrpConfigVerifier srpConfigVerifier);
 
-	TlsKeyExchange CreateSrpKeyExchangeServer(int keyExchange, TlsSrpLoginParameters loginParameters);
+	ITlsKeyExchange CreateSrpKeyExchangeServer(int keyExchange, TlsSrpLoginParameters loginParameters);
 }

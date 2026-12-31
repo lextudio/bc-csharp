@@ -8,14 +8,14 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using ContentInfo = Org.BouncyCastle.Asn1.Cms.ContentInfo;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * TaggedContentInfo ::= SEQUENCE {
- *       bodyPartID              BodyPartID,
- *       contentInfo             ContentInfo
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// TaggedContentInfo ::= SEQUENCE {
+///       bodyPartID              BodyPartID,
+///       contentInfo             ContentInfo
+/// }
+/// </code>
+/// </summary>
 public partial class TaggedContentInfo : Asn1Encodable {
 	private readonly BodyPartID bodyPartID;
 
@@ -56,7 +56,9 @@ public partial class TaggedContentInfo : Asn1Encodable {
 		return bodyPartID;
 	}
 
-	public virtual ContentInfo GetContentInfo() {
-		return contentInfo;
+	public virtual ContentInfo ContentInfo {
+		get {
+			return contentInfo;
+		}
 	}
 }

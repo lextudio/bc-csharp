@@ -6,7 +6,7 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
-using BCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.BCObjectIdentifiers;
+using IBCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.IBCObjectIdentifiers;
 using CmceParameters = Org.BouncyCastle.Crypto.Parameters.CmceParameters;
 using DerNull = Org.BouncyCastle.Asn1.DerNull;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
@@ -17,7 +17,7 @@ using IIsoiecObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Iso.IIsoiecObjec
 using IOiwObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Oiw.IOiwObjectIdentifiers;
 using MLDsaParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaParameters;
 using MLKemParameters = Org.BouncyCastle.Crypto.Parameters.MLKemParameters;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
 using NtruPlusParameters = Org.BouncyCastle.Pqc.Crypto.Ntruplus.NtruPlusParameters;
 using Sha256Digest = Org.BouncyCastle.Crypto.Digests.Sha256Digest;
 using Sha512Digest = Org.BouncyCastle.Crypto.Digests.Sha512Digest;
@@ -100,16 +100,16 @@ internal partial class Utils {
 	}
 
 	internal static IDigest GetDigest(DerObjectIdentifier oid) {
-		if (oid.Equals(NistObjectIdentifiers.IdSha256)) {
+		if (oid.Equals(INistObjectIdentifiers.IdSha256)) {
 			return new Sha256Digest();
 		}
-		if (oid.Equals(NistObjectIdentifiers.IdSha512)) {
+		if (oid.Equals(INistObjectIdentifiers.IdSha512)) {
 			return new Sha512Digest();
 		}
-		if (oid.Equals(NistObjectIdentifiers.IdShake128)) {
+		if (oid.Equals(INistObjectIdentifiers.IdShake128)) {
 			return new ShakeDigest(128);
 		}
-		if (oid.Equals(NistObjectIdentifiers.IdShake256)) {
+		if (oid.Equals(INistObjectIdentifiers.IdShake256)) {
 			return new ShakeDigest(256);
 		}
 		throw new System.ArgumentException("unrecognized digest OID: " + oid);
@@ -120,16 +120,16 @@ internal partial class Utils {
 			return new AlgorithmIdentifier(IOiwObjectIdentifiers.idSHA1, DerNull.Instance);
 		}
 		if (digestName.Equals("SHA-224")) {
-			return new AlgorithmIdentifier(NistObjectIdentifiers.IdSha224);
+			return new AlgorithmIdentifier(INistObjectIdentifiers.IdSha224);
 		}
 		if (digestName.Equals("SHA-256")) {
-			return new AlgorithmIdentifier(NistObjectIdentifiers.IdSha256);
+			return new AlgorithmIdentifier(INistObjectIdentifiers.IdSha256);
 		}
 		if (digestName.Equals("SHA-384")) {
-			return new AlgorithmIdentifier(NistObjectIdentifiers.IdSha384);
+			return new AlgorithmIdentifier(INistObjectIdentifiers.IdSha384);
 		}
 		if (digestName.Equals("SHA-512")) {
-			return new AlgorithmIdentifier(NistObjectIdentifiers.IdSha512);
+			return new AlgorithmIdentifier(INistObjectIdentifiers.IdSha512);
 		}
 		throw new System.ArgumentException("unrecognised digest algorithm: " + digestName);
 	}
@@ -138,16 +138,16 @@ internal partial class Utils {
 		if (digestOid.Equals(IOiwObjectIdentifiers.idSHA1)) {
 			return "SHA-1";
 		}
-		if (digestOid.Equals(NistObjectIdentifiers.IdSha224)) {
+		if (digestOid.Equals(INistObjectIdentifiers.IdSha224)) {
 			return "SHA-224";
 		}
-		if (digestOid.Equals(NistObjectIdentifiers.IdSha256)) {
+		if (digestOid.Equals(INistObjectIdentifiers.IdSha256)) {
 			return "SHA-256";
 		}
-		if (digestOid.Equals(NistObjectIdentifiers.IdSha384)) {
+		if (digestOid.Equals(INistObjectIdentifiers.IdSha384)) {
 			return "SHA-384";
 		}
-		if (digestOid.Equals(NistObjectIdentifiers.IdSha512)) {
+		if (digestOid.Equals(INistObjectIdentifiers.IdSha512)) {
 			return "SHA-512";
 		}
 		throw new System.ArgumentException("unrecognised digest algorithm: " + digestOid);
@@ -215,7 +215,7 @@ internal partial class Utils {
 	internal static Asn1OctetString ParseOctetData(byte[] data) {
 		// check well-formed first
 		if (!IsRaw(data)) {
-			if (data[0] == IBerTags.OCTET_STRING) {
+			if (data[0] == IBerTags.OctetString) {
 				return Asn1OctetString.GetInstance(data);
 			}
 		}
@@ -242,22 +242,20 @@ internal partial class Utils {
 	internal static Asn1Object ParseData(byte[] data) {
 		// check well-formed first
 		if (!IsRaw(data)) {
-			if (data[0] == (IBerTags.SEQUENCE | IBerTags.CONSTRUCTED)) {
+			if (data[0] == (IBerTags.Sequence | IBerTags.Constructed)) {
 				return Asn1Sequence.GetInstance(data);
 			}
-			if (data[0] == IBerTags.OCTET_STRING) {
+			if (data[0] == IBerTags.OctetString) {
 				return Asn1OctetString.GetInstance(data);
 			}
-			if ((data[0] & 0xff) == IBerTags.TAGGED) {
+			if ((data[0] & 0xff) == IBerTags.Tagged) {
 				return Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(data), false);
 			}
 		}
 		return null;
 	}
 
-	/*
-	 * ASN.1 length reader.
-	 */
+	/// <summary>ASN.1 length reader.</summary>
 	internal static int ReadLen(ByteArrayInputStream bIn) {
 		int length = bIn.Read();
 		if (length < 0) {
@@ -274,8 +272,8 @@ internal partial class Utils {
 	}
 
 	static Utils() {
-		SPHINCS_SHA3_256 = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha3_256);
-		SPHINCS_SHA512_256 = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha512_256);
+		SPHINCS_SHA3_256 = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha3_256);
+		SPHINCS_SHA512_256 = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha512_256);
 		saberOids = new HashMap<object, object>();
 		saberParams = new HashMap<object, object>();
 		sphincsPlusOids = new HashMap<object, object>();
@@ -339,12 +337,12 @@ internal partial class Utils {
 			cmceParams.Put(IIsoiecObjectIdentifiers.mceliece8192128f, CmceParameters.mceliece8192128f);
 			cmceParams.Put(IIsoiecObjectIdentifiers.mceliece8192128pc, CmceParameters.mceliece8192128pc);
 			cmceParams.Put(IIsoiecObjectIdentifiers.mceliece8192128pcf, CmceParameters.mceliece8192128pcf);
-			mlkemOids.Put(MLKemParameters.ml_kem_512, NistObjectIdentifiers.id_alg_ml_kem_512);
-			mlkemOids.Put(MLKemParameters.ml_kem_768, NistObjectIdentifiers.id_alg_ml_kem_768);
-			mlkemOids.Put(MLKemParameters.ml_kem_1024, NistObjectIdentifiers.id_alg_ml_kem_1024);
-			mlkemParams.Put(NistObjectIdentifiers.id_alg_ml_kem_512, MLKemParameters.ml_kem_512);
-			mlkemParams.Put(NistObjectIdentifiers.id_alg_ml_kem_768, MLKemParameters.ml_kem_768);
-			mlkemParams.Put(NistObjectIdentifiers.id_alg_ml_kem_1024, MLKemParameters.ml_kem_1024);
+			mlkemOids.Put(MLKemParameters.ml_kem_512, INistObjectIdentifiers.id_alg_ml_kem_512);
+			mlkemOids.Put(MLKemParameters.ml_kem_768, INistObjectIdentifiers.id_alg_ml_kem_768);
+			mlkemOids.Put(MLKemParameters.ml_kem_1024, INistObjectIdentifiers.id_alg_ml_kem_1024);
+			mlkemParams.Put(INistObjectIdentifiers.id_alg_ml_kem_512, MLKemParameters.ml_kem_512);
+			mlkemParams.Put(INistObjectIdentifiers.id_alg_ml_kem_768, MLKemParameters.ml_kem_768);
+			mlkemParams.Put(INistObjectIdentifiers.id_alg_ml_kem_1024, MLKemParameters.ml_kem_1024);
 			frodoKemOids.Put(FrodoKemParameters.frodokem976shake, IIsoiecObjectIdentifiers.frodokem976_shake);
 			frodoKemOids.Put(FrodoKemParameters.frodokem1344shake, IIsoiecObjectIdentifiers.frodokem1344_shake);
 			frodoKemOids.Put(FrodoKemParameters.efrodokem976shake, IIsoiecObjectIdentifiers.efrodokem976_shake);
@@ -361,108 +359,108 @@ internal partial class Utils {
 			frodoKemParams.Put(IIsoiecObjectIdentifiers.frodokem1344_aes, FrodoKemParameters.frodokem1344aes);
 			frodoKemParams.Put(IIsoiecObjectIdentifiers.efrodokem976_aes, FrodoKemParameters.efrodokem976aes);
 			frodoKemParams.Put(IIsoiecObjectIdentifiers.efrodokem1344_aes, FrodoKemParameters.efrodokem1344aes);
-			mldsaOids.Put(MLDsaParameters.ml_dsa_44, NistObjectIdentifiers.id_ml_dsa_44);
-			mldsaOids.Put(MLDsaParameters.ml_dsa_65, NistObjectIdentifiers.id_ml_dsa_65);
-			mldsaOids.Put(MLDsaParameters.ml_dsa_87, NistObjectIdentifiers.id_ml_dsa_87);
-			mldsaOids.Put(MLDsaParameters.ml_dsa_44_with_sha512, NistObjectIdentifiers.id_hash_ml_dsa_44_with_sha512);
-			mldsaOids.Put(MLDsaParameters.ml_dsa_65_with_sha512, NistObjectIdentifiers.id_hash_ml_dsa_65_with_sha512);
-			mldsaOids.Put(MLDsaParameters.ml_dsa_87_with_sha512, NistObjectIdentifiers.id_hash_ml_dsa_87_with_sha512);
-			mldsaParams.Put(NistObjectIdentifiers.id_ml_dsa_44, MLDsaParameters.ml_dsa_44);
-			mldsaParams.Put(NistObjectIdentifiers.id_ml_dsa_65, MLDsaParameters.ml_dsa_65);
-			mldsaParams.Put(NistObjectIdentifiers.id_ml_dsa_87, MLDsaParameters.ml_dsa_87);
-			mldsaParams.Put(NistObjectIdentifiers.id_hash_ml_dsa_44_with_sha512, MLDsaParameters.ml_dsa_44_with_sha512);
-			mldsaParams.Put(NistObjectIdentifiers.id_hash_ml_dsa_65_with_sha512, MLDsaParameters.ml_dsa_65_with_sha512);
-			mldsaParams.Put(NistObjectIdentifiers.id_hash_ml_dsa_87_with_sha512, MLDsaParameters.ml_dsa_87_with_sha512);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_128s, NistObjectIdentifiers.id_slh_dsa_sha2_128s);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_128f, NistObjectIdentifiers.id_slh_dsa_sha2_128f);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_192s, NistObjectIdentifiers.id_slh_dsa_sha2_192s);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_192f, NistObjectIdentifiers.id_slh_dsa_sha2_192f);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_256s, NistObjectIdentifiers.id_slh_dsa_sha2_256s);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_256f, NistObjectIdentifiers.id_slh_dsa_sha2_256f);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_128s, NistObjectIdentifiers.id_slh_dsa_shake_128s);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_128f, NistObjectIdentifiers.id_slh_dsa_shake_128f);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_192s, NistObjectIdentifiers.id_slh_dsa_shake_192s);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_192f, NistObjectIdentifiers.id_slh_dsa_shake_192f);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_256s, NistObjectIdentifiers.id_slh_dsa_shake_256s);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_256f, NistObjectIdentifiers.id_slh_dsa_shake_256f);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_128s_with_sha256, NistObjectIdentifiers.id_hash_slh_dsa_sha2_128s_with_sha256);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_128f_with_sha256, NistObjectIdentifiers.id_hash_slh_dsa_sha2_128f_with_sha256);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_192s_with_sha512, NistObjectIdentifiers.id_hash_slh_dsa_sha2_192s_with_sha512);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_192f_with_sha512, NistObjectIdentifiers.id_hash_slh_dsa_sha2_192f_with_sha512);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_256s_with_sha512, NistObjectIdentifiers.id_hash_slh_dsa_sha2_256s_with_sha512);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_256f_with_sha512, NistObjectIdentifiers.id_hash_slh_dsa_sha2_256f_with_sha512);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_128s_with_shake128, NistObjectIdentifiers.id_hash_slh_dsa_shake_128s_with_shake128);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_128f_with_shake128, NistObjectIdentifiers.id_hash_slh_dsa_shake_128f_with_shake128);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_192s_with_shake256, NistObjectIdentifiers.id_hash_slh_dsa_shake_192s_with_shake256);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_192f_with_shake256, NistObjectIdentifiers.id_hash_slh_dsa_shake_192f_with_shake256);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_256s_with_shake256, NistObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256);
-			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_256f_with_shake256, NistObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_sha2_128s, SlhDsaParameters.slh_dsa_sha2_128s);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_sha2_128f, SlhDsaParameters.slh_dsa_sha2_128f);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_sha2_192s, SlhDsaParameters.slh_dsa_sha2_192s);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_sha2_192f, SlhDsaParameters.slh_dsa_sha2_192f);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_sha2_256s, SlhDsaParameters.slh_dsa_sha2_256s);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_sha2_256f, SlhDsaParameters.slh_dsa_sha2_256f);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_shake_128s, SlhDsaParameters.slh_dsa_shake_128s);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_shake_128f, SlhDsaParameters.slh_dsa_shake_128f);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_shake_192s, SlhDsaParameters.slh_dsa_shake_192s);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_shake_192f, SlhDsaParameters.slh_dsa_shake_192f);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_shake_256s, SlhDsaParameters.slh_dsa_shake_256s);
-			slhdsaParams.Put(NistObjectIdentifiers.id_slh_dsa_shake_256f, SlhDsaParameters.slh_dsa_shake_256f);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_128s_with_sha256, SlhDsaParameters.slh_dsa_sha2_128s_with_sha256);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_128f_with_sha256, SlhDsaParameters.slh_dsa_sha2_128f_with_sha256);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_192s_with_sha512, SlhDsaParameters.slh_dsa_sha2_192s_with_sha512);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_192f_with_sha512, SlhDsaParameters.slh_dsa_sha2_192f_with_sha512);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_256s_with_sha512, SlhDsaParameters.slh_dsa_sha2_256s_with_sha512);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_256f_with_sha512, SlhDsaParameters.slh_dsa_sha2_256f_with_sha512);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_128s_with_shake128, SlhDsaParameters.slh_dsa_shake_128s_with_shake128);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_128f_with_shake128, SlhDsaParameters.slh_dsa_shake_128f_with_shake128);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_192s_with_shake256, SlhDsaParameters.slh_dsa_shake_192s_with_shake256);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_192f_with_shake256, SlhDsaParameters.slh_dsa_shake_192f_with_shake256);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256, SlhDsaParameters.slh_dsa_shake_256s_with_shake256);
-			slhdsaParams.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256, SlhDsaParameters.slh_dsa_shake_256f_with_shake256);
-			snovaOids.Put(SnovaParameters.SNOVA_I_K, BCObjectIdentifiers.snova_I_K);
-			snovaOids.Put(SnovaParameters.SNOVA_I_B, BCObjectIdentifiers.snova_I_B);
-			snovaOids.Put(SnovaParameters.SNOVA_I_S, BCObjectIdentifiers.snova_I_S);
-			snovaOids.Put(SnovaParameters.SNOVA_III_K, BCObjectIdentifiers.snova_III_K);
-			snovaOids.Put(SnovaParameters.SNOVA_III_B, BCObjectIdentifiers.snova_III_B);
-			snovaOids.Put(SnovaParameters.SNOVA_III_S, BCObjectIdentifiers.snova_III_S);
-			snovaOids.Put(SnovaParameters.SNOVA_V_K, BCObjectIdentifiers.snova_V_K);
-			snovaOids.Put(SnovaParameters.SNOVA_V_B, BCObjectIdentifiers.snova_V_B);
-			snovaOids.Put(SnovaParameters.SNOVA_V_S, BCObjectIdentifiers.snova_V_S);
-			snovaOids.Put(SnovaParameters.SNOVA_I_K_AES, BCObjectIdentifiers.snova_I_K_aes);
-			snovaOids.Put(SnovaParameters.SNOVA_I_B_AES, BCObjectIdentifiers.snova_I_B_aes);
-			snovaOids.Put(SnovaParameters.SNOVA_I_S_AES, BCObjectIdentifiers.snova_I_S_aes);
-			snovaOids.Put(SnovaParameters.SNOVA_III_K_AES, BCObjectIdentifiers.snova_III_K_aes);
-			snovaOids.Put(SnovaParameters.SNOVA_III_B_AES, BCObjectIdentifiers.snova_III_B_aes);
-			snovaOids.Put(SnovaParameters.SNOVA_III_S_AES, BCObjectIdentifiers.snova_III_S_aes);
-			snovaOids.Put(SnovaParameters.SNOVA_V_K_AES, BCObjectIdentifiers.snova_V_K_aes);
-			snovaOids.Put(SnovaParameters.SNOVA_V_B_AES, BCObjectIdentifiers.snova_V_B_aes);
-			snovaOids.Put(SnovaParameters.SNOVA_V_S_AES, BCObjectIdentifiers.snova_V_S_aes);
-			snovaParams.Put(BCObjectIdentifiers.snova_I_K, SnovaParameters.SNOVA_I_K);
-			snovaParams.Put(BCObjectIdentifiers.snova_I_B, SnovaParameters.SNOVA_I_B);
-			snovaParams.Put(BCObjectIdentifiers.snova_I_S, SnovaParameters.SNOVA_I_S);
-			snovaParams.Put(BCObjectIdentifiers.snova_III_K, SnovaParameters.SNOVA_III_K);
-			snovaParams.Put(BCObjectIdentifiers.snova_III_B, SnovaParameters.SNOVA_III_B);
-			snovaParams.Put(BCObjectIdentifiers.snova_III_S, SnovaParameters.SNOVA_III_S);
-			snovaParams.Put(BCObjectIdentifiers.snova_V_K, SnovaParameters.SNOVA_V_K);
-			snovaParams.Put(BCObjectIdentifiers.snova_V_B, SnovaParameters.SNOVA_V_B);
-			snovaParams.Put(BCObjectIdentifiers.snova_V_S, SnovaParameters.SNOVA_V_S);
-			snovaParams.Put(BCObjectIdentifiers.snova_I_K_aes, SnovaParameters.SNOVA_I_K_AES);
-			snovaParams.Put(BCObjectIdentifiers.snova_I_B_aes, SnovaParameters.SNOVA_I_B_AES);
-			snovaParams.Put(BCObjectIdentifiers.snova_I_S_aes, SnovaParameters.SNOVA_I_S_AES);
-			snovaParams.Put(BCObjectIdentifiers.snova_III_K_aes, SnovaParameters.SNOVA_III_K_AES);
-			snovaParams.Put(BCObjectIdentifiers.snova_III_B_aes, SnovaParameters.SNOVA_III_B_AES);
-			snovaParams.Put(BCObjectIdentifiers.snova_III_S_aes, SnovaParameters.SNOVA_III_S_AES);
-			snovaParams.Put(BCObjectIdentifiers.snova_V_K_aes, SnovaParameters.SNOVA_V_K_AES);
-			snovaParams.Put(BCObjectIdentifiers.snova_V_B_aes, SnovaParameters.SNOVA_V_B_AES);
-			snovaParams.Put(BCObjectIdentifiers.snova_V_S_aes, SnovaParameters.SNOVA_V_S_AES);
-			ntruPlusParams.Put(BCObjectIdentifiers.ntruplus768, NtruPlusParameters.ntruplus_kem_768);
-			ntruPlusParams.Put(BCObjectIdentifiers.ntruplus864, NtruPlusParameters.ntruplus_kem_864);
-			ntruPlusParams.Put(BCObjectIdentifiers.ntruplus1152, NtruPlusParameters.ntruplus_kem_1152);
-			ntruPlusOids.Put(NtruPlusParameters.ntruplus_kem_768, BCObjectIdentifiers.ntruplus768);
-			ntruPlusOids.Put(NtruPlusParameters.ntruplus_kem_864, BCObjectIdentifiers.ntruplus864);
-			ntruPlusOids.Put(NtruPlusParameters.ntruplus_kem_1152, BCObjectIdentifiers.ntruplus1152);
+			mldsaOids.Put(MLDsaParameters.ml_dsa_44, INistObjectIdentifiers.id_ml_dsa_44);
+			mldsaOids.Put(MLDsaParameters.ml_dsa_65, INistObjectIdentifiers.id_ml_dsa_65);
+			mldsaOids.Put(MLDsaParameters.ml_dsa_87, INistObjectIdentifiers.id_ml_dsa_87);
+			mldsaOids.Put(MLDsaParameters.ml_dsa_44_with_sha512, INistObjectIdentifiers.id_hash_ml_dsa_44_with_sha512);
+			mldsaOids.Put(MLDsaParameters.ml_dsa_65_with_sha512, INistObjectIdentifiers.id_hash_ml_dsa_65_with_sha512);
+			mldsaOids.Put(MLDsaParameters.ml_dsa_87_with_sha512, INistObjectIdentifiers.id_hash_ml_dsa_87_with_sha512);
+			mldsaParams.Put(INistObjectIdentifiers.id_ml_dsa_44, MLDsaParameters.ml_dsa_44);
+			mldsaParams.Put(INistObjectIdentifiers.id_ml_dsa_65, MLDsaParameters.ml_dsa_65);
+			mldsaParams.Put(INistObjectIdentifiers.id_ml_dsa_87, MLDsaParameters.ml_dsa_87);
+			mldsaParams.Put(INistObjectIdentifiers.id_hash_ml_dsa_44_with_sha512, MLDsaParameters.ml_dsa_44_with_sha512);
+			mldsaParams.Put(INistObjectIdentifiers.id_hash_ml_dsa_65_with_sha512, MLDsaParameters.ml_dsa_65_with_sha512);
+			mldsaParams.Put(INistObjectIdentifiers.id_hash_ml_dsa_87_with_sha512, MLDsaParameters.ml_dsa_87_with_sha512);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_128s, INistObjectIdentifiers.id_slh_dsa_sha2_128s);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_128f, INistObjectIdentifiers.id_slh_dsa_sha2_128f);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_192s, INistObjectIdentifiers.id_slh_dsa_sha2_192s);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_192f, INistObjectIdentifiers.id_slh_dsa_sha2_192f);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_256s, INistObjectIdentifiers.id_slh_dsa_sha2_256s);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_256f, INistObjectIdentifiers.id_slh_dsa_sha2_256f);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_128s, INistObjectIdentifiers.id_slh_dsa_shake_128s);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_128f, INistObjectIdentifiers.id_slh_dsa_shake_128f);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_192s, INistObjectIdentifiers.id_slh_dsa_shake_192s);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_192f, INistObjectIdentifiers.id_slh_dsa_shake_192f);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_256s, INistObjectIdentifiers.id_slh_dsa_shake_256s);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_256f, INistObjectIdentifiers.id_slh_dsa_shake_256f);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_128s_with_sha256, INistObjectIdentifiers.id_hash_slh_dsa_sha2_128s_with_sha256);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_128f_with_sha256, INistObjectIdentifiers.id_hash_slh_dsa_sha2_128f_with_sha256);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_192s_with_sha512, INistObjectIdentifiers.id_hash_slh_dsa_sha2_192s_with_sha512);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_192f_with_sha512, INistObjectIdentifiers.id_hash_slh_dsa_sha2_192f_with_sha512);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_256s_with_sha512, INistObjectIdentifiers.id_hash_slh_dsa_sha2_256s_with_sha512);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_sha2_256f_with_sha512, INistObjectIdentifiers.id_hash_slh_dsa_sha2_256f_with_sha512);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_128s_with_shake128, INistObjectIdentifiers.id_hash_slh_dsa_shake_128s_with_shake128);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_128f_with_shake128, INistObjectIdentifiers.id_hash_slh_dsa_shake_128f_with_shake128);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_192s_with_shake256, INistObjectIdentifiers.id_hash_slh_dsa_shake_192s_with_shake256);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_192f_with_shake256, INistObjectIdentifiers.id_hash_slh_dsa_shake_192f_with_shake256);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_256s_with_shake256, INistObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256);
+			slhdsaOids.Put(SlhDsaParameters.slh_dsa_shake_256f_with_shake256, INistObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_sha2_128s, SlhDsaParameters.slh_dsa_sha2_128s);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_sha2_128f, SlhDsaParameters.slh_dsa_sha2_128f);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_sha2_192s, SlhDsaParameters.slh_dsa_sha2_192s);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_sha2_192f, SlhDsaParameters.slh_dsa_sha2_192f);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_sha2_256s, SlhDsaParameters.slh_dsa_sha2_256s);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_sha2_256f, SlhDsaParameters.slh_dsa_sha2_256f);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_shake_128s, SlhDsaParameters.slh_dsa_shake_128s);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_shake_128f, SlhDsaParameters.slh_dsa_shake_128f);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_shake_192s, SlhDsaParameters.slh_dsa_shake_192s);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_shake_192f, SlhDsaParameters.slh_dsa_shake_192f);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_shake_256s, SlhDsaParameters.slh_dsa_shake_256s);
+			slhdsaParams.Put(INistObjectIdentifiers.id_slh_dsa_shake_256f, SlhDsaParameters.slh_dsa_shake_256f);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_128s_with_sha256, SlhDsaParameters.slh_dsa_sha2_128s_with_sha256);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_128f_with_sha256, SlhDsaParameters.slh_dsa_sha2_128f_with_sha256);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_192s_with_sha512, SlhDsaParameters.slh_dsa_sha2_192s_with_sha512);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_192f_with_sha512, SlhDsaParameters.slh_dsa_sha2_192f_with_sha512);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_256s_with_sha512, SlhDsaParameters.slh_dsa_sha2_256s_with_sha512);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_256f_with_sha512, SlhDsaParameters.slh_dsa_sha2_256f_with_sha512);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_128s_with_shake128, SlhDsaParameters.slh_dsa_shake_128s_with_shake128);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_128f_with_shake128, SlhDsaParameters.slh_dsa_shake_128f_with_shake128);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_192s_with_shake256, SlhDsaParameters.slh_dsa_shake_192s_with_shake256);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_192f_with_shake256, SlhDsaParameters.slh_dsa_shake_192f_with_shake256);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256, SlhDsaParameters.slh_dsa_shake_256s_with_shake256);
+			slhdsaParams.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256, SlhDsaParameters.slh_dsa_shake_256f_with_shake256);
+			snovaOids.Put(SnovaParameters.SnovaIK, IBCObjectIdentifiers.snova_I_K);
+			snovaOids.Put(SnovaParameters.SnovaIB, IBCObjectIdentifiers.snova_I_B);
+			snovaOids.Put(SnovaParameters.SnovaIS, IBCObjectIdentifiers.snova_I_S);
+			snovaOids.Put(SnovaParameters.SnovaIiiK, IBCObjectIdentifiers.snova_III_K);
+			snovaOids.Put(SnovaParameters.SnovaIiiB, IBCObjectIdentifiers.snova_III_B);
+			snovaOids.Put(SnovaParameters.SnovaIiiS, IBCObjectIdentifiers.snova_III_S);
+			snovaOids.Put(SnovaParameters.SnovaVK, IBCObjectIdentifiers.snova_V_K);
+			snovaOids.Put(SnovaParameters.SnovaVB, IBCObjectIdentifiers.snova_V_B);
+			snovaOids.Put(SnovaParameters.SnovaVS, IBCObjectIdentifiers.snova_V_S);
+			snovaOids.Put(SnovaParameters.SnovaIKAes, IBCObjectIdentifiers.snova_I_K_aes);
+			snovaOids.Put(SnovaParameters.SnovaIBAes, IBCObjectIdentifiers.snova_I_B_aes);
+			snovaOids.Put(SnovaParameters.SnovaISAes, IBCObjectIdentifiers.snova_I_S_aes);
+			snovaOids.Put(SnovaParameters.SnovaIiiKAes, IBCObjectIdentifiers.snova_III_K_aes);
+			snovaOids.Put(SnovaParameters.SnovaIiiBAes, IBCObjectIdentifiers.snova_III_B_aes);
+			snovaOids.Put(SnovaParameters.SnovaIiiSAes, IBCObjectIdentifiers.snova_III_S_aes);
+			snovaOids.Put(SnovaParameters.SnovaVKAes, IBCObjectIdentifiers.snova_V_K_aes);
+			snovaOids.Put(SnovaParameters.SnovaVBAes, IBCObjectIdentifiers.snova_V_B_aes);
+			snovaOids.Put(SnovaParameters.SnovaVSAes, IBCObjectIdentifiers.snova_V_S_aes);
+			snovaParams.Put(IBCObjectIdentifiers.snova_I_K, SnovaParameters.SnovaIK);
+			snovaParams.Put(IBCObjectIdentifiers.snova_I_B, SnovaParameters.SnovaIB);
+			snovaParams.Put(IBCObjectIdentifiers.snova_I_S, SnovaParameters.SnovaIS);
+			snovaParams.Put(IBCObjectIdentifiers.snova_III_K, SnovaParameters.SnovaIiiK);
+			snovaParams.Put(IBCObjectIdentifiers.snova_III_B, SnovaParameters.SnovaIiiB);
+			snovaParams.Put(IBCObjectIdentifiers.snova_III_S, SnovaParameters.SnovaIiiS);
+			snovaParams.Put(IBCObjectIdentifiers.snova_V_K, SnovaParameters.SnovaVK);
+			snovaParams.Put(IBCObjectIdentifiers.snova_V_B, SnovaParameters.SnovaVB);
+			snovaParams.Put(IBCObjectIdentifiers.snova_V_S, SnovaParameters.SnovaVS);
+			snovaParams.Put(IBCObjectIdentifiers.snova_I_K_aes, SnovaParameters.SnovaIKAes);
+			snovaParams.Put(IBCObjectIdentifiers.snova_I_B_aes, SnovaParameters.SnovaIBAes);
+			snovaParams.Put(IBCObjectIdentifiers.snova_I_S_aes, SnovaParameters.SnovaISAes);
+			snovaParams.Put(IBCObjectIdentifiers.snova_III_K_aes, SnovaParameters.SnovaIiiKAes);
+			snovaParams.Put(IBCObjectIdentifiers.snova_III_B_aes, SnovaParameters.SnovaIiiBAes);
+			snovaParams.Put(IBCObjectIdentifiers.snova_III_S_aes, SnovaParameters.SnovaIiiSAes);
+			snovaParams.Put(IBCObjectIdentifiers.snova_V_K_aes, SnovaParameters.SnovaVKAes);
+			snovaParams.Put(IBCObjectIdentifiers.snova_V_B_aes, SnovaParameters.SnovaVBAes);
+			snovaParams.Put(IBCObjectIdentifiers.snova_V_S_aes, SnovaParameters.SnovaVSAes);
+			ntruPlusParams.Put(IBCObjectIdentifiers.ntruplus768, NtruPlusParameters.ntruplus_kem_768);
+			ntruPlusParams.Put(IBCObjectIdentifiers.ntruplus864, NtruPlusParameters.ntruplus_kem_864);
+			ntruPlusParams.Put(IBCObjectIdentifiers.ntruplus1152, NtruPlusParameters.ntruplus_kem_1152);
+			ntruPlusOids.Put(NtruPlusParameters.ntruplus_kem_768, IBCObjectIdentifiers.ntruplus768);
+			ntruPlusOids.Put(NtruPlusParameters.ntruplus_kem_864, IBCObjectIdentifiers.ntruplus864);
+			ntruPlusOids.Put(NtruPlusParameters.ntruplus_kem_1152, IBCObjectIdentifiers.ntruplus1152);
 		}
 	}
 }

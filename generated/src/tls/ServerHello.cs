@@ -16,19 +16,19 @@ public partial class ServerHello {
 
 	private readonly Hashtable<object, object> extensions;
 
-	/*
-	 * A TLS 1.3 HelloRetryRequest, i.e. the 4-argument constructor with the 0x0303 'legacy_version' RFC 8446
-	 * 4.1.3 gives it.
-	 */
+	/// <summary>
+	/// A TLS 1.3 HelloRetryRequest, i.e. the 4-argument constructor with the 0x0303 'legacy_version' RFC 8446
+	/// 4.1.3 gives it.
+	/// </summary>
 	public ServerHello(byte[] sessionID, int cipherSuite, System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) : this(ProtocolVersion.TLSv12, sessionID, cipherSuite, Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null)) {
 		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 	}
 
-	/*
-	 * RFC 8446 4.1.3 and 4.1.4. A HelloRetryRequest, which is a ServerHello whose 'random' is the special
-	 * value {@link #isHelloRetryRequest()} recognises, carrying the caller's 'legacy_version': 0x0303 for
-	 * TLS 1.3 and 0xFEFD for DTLS 1.3 (RFC 9147 5.3).
-	 */
+	/// <summary>
+	/// RFC 8446 4.1.3 and 4.1.4. A HelloRetryRequest, which is a ServerHello whose 'random' is the special
+	/// value <see cref="ServerHello.IsHelloRetryRequest"/> recognises, carrying the caller's 'legacy_version': 0x0303 for
+	/// TLS 1.3 and 0xFEFD for DTLS 1.3 (RFC 9147 5.3).
+	/// </summary>
 	public ServerHello(ProtocolVersion version, byte[] sessionID, int cipherSuite, Hashtable<object, object> extensions) : this(version, Arrays.Clone(HELLO_RETRY_REQUEST_MAGIC), sessionID, cipherSuite, Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions)) {
 	}
 
@@ -71,20 +71,17 @@ public partial class ServerHello {
 		}
 	}
 
-	public virtual bool IsHelloRetryRequest() {
-		return Arrays.AreEqual(HELLO_RETRY_REQUEST_MAGIC, random);
+	public virtual bool IsHelloRetryRequest {
+		get {
+			return Arrays.AreEqual(HELLO_RETRY_REQUEST_MAGIC, random);
+		}
 	}
 
-	/*
-	 * Encode this {@link ServerHello} to an {@link OutputStream}.
-	 *
-	 * @param context
-	 *            the {@link TlsContext} of the current connection.
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
-	public virtual void Encode(TlsContext context, System.IO.Stream output) {
+	/// <summary>Encode this <see cref="ServerHello"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="context">the <see cref="ITlsContext"/> of the current connection.</param>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public virtual void Encode(ITlsContext context, System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteVersion(version, output_);
 		output_.Write(random);
@@ -94,14 +91,10 @@ public partial class ServerHello {
 		TlsProtocol.WriteExtensions(output_, extensions);
 	}
 
-	/*
-	 * Parse a {@link ServerHello} from a {@link ByteArrayInputStream}.
-	 *
-	 * @param input
-	 *            the {@link ByteArrayInputStream} to parse from.
-	 * @return a {@link ServerHello} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse a <see cref="ServerHello"/> from a <c>ByteArrayInputStream</c>.</summary>
+	/// <param name="input">the <c>ByteArrayInputStream</c> to parse from.</param>
+	/// <returns>a <see cref="ServerHello"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static ServerHello Parse(ByteArrayInputStream input) {
 		ProtocolVersion version = TlsUtilities.ReadVersion(input);
 		byte[] random = TlsUtilities.ReadFully(32, input);

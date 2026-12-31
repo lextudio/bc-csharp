@@ -8,13 +8,13 @@ using IXof = Org.BouncyCastle.Crypto.IXof;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * TupleHash - a hash designed  to  simply  hash  a  tuple  of  input  strings,  any  or  all  of  which  may  be  empty  strings,
- *  in  an  unambiguous way with an optional XOF mode.
- * <p>
- * From NIST Special Publication 800-185 - SHA-3 Derived Functions:cSHAKE, KMAC, TupleHash and ParallelHash
- * </p>
- */
+/// <summary>
+/// TupleHash - a hash designed  to  simply  hash  a  tuple  of  input  strings,  any  or  all  of  which  may  be  empty  strings,
+///  in  an  unambiguous way with an optional XOF mode.
+/// </summary>
+/// <remarks>
+/// From NIST Special Publication 800-185 - SHA-3 Derived Functions:cSHAKE, KMAC, TupleHash and ParallelHash
+/// </remarks>
 public partial class TupleHash : IXof, ISavableDigest {
 	private static readonly byte[] N_TUPLE_HASH = Strings.ToByteArray("TupleHash");
 
@@ -26,12 +26,9 @@ public partial class TupleHash : IXof, ISavableDigest {
 
 	private bool firstOutput;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param bitLength bit length of the underlying SHAKE function, 128 or 256.
-	 * @param S         the customization string - available for local use.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="bitLength">bit length of the underlying SHAKE function, 128 or 256.</param>
+	/// <param name="S">the customization string - available for local use.</param>
 	public TupleHash(int bitLength, byte[] S) : this(bitLength, S, bitLength * 2) {
 	}
 
@@ -69,8 +66,10 @@ public partial class TupleHash : IXof, ISavableDigest {
 		}
 	}
 
-	public virtual int GetByteLength() {
-		return cshake.GetByteLength();
+	public virtual int ByteLength {
+		get {
+			return cshake.ByteLength;
+		}
 	}
 
 	public virtual int GetDigestSize() {
@@ -102,21 +101,18 @@ public partial class TupleHash : IXof, ISavableDigest {
 		return rv;
 	}
 
-	/*
-	 * Output the results of the final calculation for this digest to outLen number of bytes.
-	 * <p>
-	 * The requested output length is the L parameter bound into the calculation, so the result is
-	 * TupleHash(X, outLen * 8, S) as defined in NIST SP 800-185 section 5.3, rather than the first
-	 * outLen bytes of the digest produced at this object's configured output size. Section 5.1
-	 * requires this: "Changing any input to the function, including the requested output length,
-	 * will almost certainly change the final output."
-	 * </p>
-	 *
-	 * @param out output array to write the output bytes to.
-	 * @param outOff offset to start writing the bytes at.
-	 * @param outLen the number of output bytes requested.
-	 * @return the number of bytes written
-	 */
+	/// <summary>Output the results of the final calculation for this digest to outLen number of bytes.</summary>
+	/// <param name="out">output array to write the output bytes to.</param>
+	/// <param name="outOff">offset to start writing the bytes at.</param>
+	/// <param name="outLen">the number of output bytes requested.</param>
+	/// <returns>the number of bytes written</returns>
+	/// <remarks>
+	/// The requested output length is the L parameter bound into the calculation, so the result is
+	/// TupleHash(X, outLen * 8, S) as defined in NIST SP 800-185 section 5.3, rather than the first
+	/// outLen bytes of the digest produced at this object's configured output size. Section 5.1
+	/// requires this: "Changing any input to the function, including the requested output length,
+	/// will almost certainly change the final output."
+	/// </remarks>
 	public virtual int OutputFinal(byte[] @out, int outOff, int outLen) {
 		if (firstOutput) {
 			WrapUp(outLen);
@@ -138,13 +134,15 @@ public partial class TupleHash : IXof, ISavableDigest {
 		firstOutput = true;
 	}
 
-	public virtual byte[] GetEncodedState() {
-		byte[] cshakeState = this.cshake.GetEncodedState();
-		byte[] extraState = new byte[4 + 4 + 1];
-		Pack.IntToBigEndian(this.bitLength, extraState, 0);
-		Pack.IntToBigEndian(this.outputLength, extraState, 4);
-		extraState[8] = this.firstOutput ? unchecked((byte)(1)) : unchecked((byte)(0));
-		return Arrays.Concatenate(cshakeState, extraState);
+	public virtual byte[] EncodedState {
+		get {
+			byte[] cshakeState = this.cshake.EncodedState;
+			byte[] extraState = new byte[4 + 4 + 1];
+			Pack.IntToBigEndian(this.bitLength, extraState, 0);
+			Pack.IntToBigEndian(this.outputLength, extraState, 4);
+			extraState[8] = this.firstOutput ? unchecked((byte)(1)) : unchecked((byte)(0));
+			return Arrays.Concatenate(cshakeState, extraState);
+		}
 	}
 
 	public virtual IMemoable Copy() {

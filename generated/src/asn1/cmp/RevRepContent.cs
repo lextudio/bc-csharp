@@ -12,20 +12,20 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <pre>
- * RevRepContent ::= SEQUENCE {
- *          status       SEQUENCE SIZE (1..MAX) OF PKIStatusInfo,
- *          -- in same order as was sent in RevReqContent
- *          revCerts [0] SEQUENCE SIZE (1..MAX) OF CertId
- *                                              OPTIONAL,
- *          -- IDs for which revocation was requested
- *          -- (same order as status)
- *          crls     [1] SEQUENCE SIZE (1..MAX) OF CertificateList OPTIONAL
- *          -- the resulting CRLs (there may be more than one)
- *      }
- *</pre>
- */
+/// <summary>
+/// <code>
+/// RevRepContent ::= SEQUENCE {
+///          status       SEQUENCE SIZE (1..MAX) OF PKIStatusInfo,
+///          -- in same order as was sent in RevReqContent
+///          revCerts [0] SEQUENCE SIZE (1..MAX) OF CertId
+///                                              OPTIONAL,
+///          -- IDs for which revocation was requested
+///          -- (same order as status)
+///          crls     [1] SEQUENCE SIZE (1..MAX) OF CertificateList OPTIONAL
+///          -- the resulting CRLs (there may be more than one)
+///      }
+/// </code>
+/// </summary>
 public partial class RevRepContent : Asn1Encodable {
 	private readonly Asn1Sequence status;
 
@@ -34,11 +34,11 @@ public partial class RevRepContent : Asn1Encodable {
 	private Asn1Sequence crls;
 
 	private RevRepContent(Asn1Sequence seq) {
-		Enumeration<object> en = seq.GetObjects();
+		Enumeration<object> en = seq.Objects;
 		status = Asn1Sequence.GetInstance(en.NextElement());
 		int lastTagNo = -1;
 		while (en.HasMoreElements()) {
-			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.ContextSpecific);
 			if (tObj.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tObj.TagNo + "] repeated or out of order");
 			}
@@ -65,51 +65,56 @@ public partial class RevRepContent : Asn1Encodable {
 		return null;
 	}
 
-	public virtual PkiStatusInfo[] GetStatus() {
-		PkiStatusInfo[] results = new PkiStatusInfo[status.Count];
-		for (int i = 0; i != results.Length; i++) {
-			results[i] = PkiStatusInfo.GetInstance(status.GetObjectAt(i));
+	public virtual PkiStatusInfo[] Status {
+		get {
+			PkiStatusInfo[] results = new PkiStatusInfo[status.Count];
+			for (int i = 0; i != results.Length; i++) {
+				results[i] = PkiStatusInfo.GetInstance(status.GetObjectAt(i));
+			}
+			return results;
 		}
-		return results;
 	}
 
-	public virtual CertId[] GetRevCerts() {
-		if (revCerts == null) {
-			return null;
+	public virtual CertId[] RevCerts {
+		get {
+			if (revCerts == null) {
+				return null;
+			}
+			CertId[] results = new CertId[revCerts.Count];
+			for (int i = 0; i != results.Length; i++) {
+				results[i] = CertId.GetInstance(revCerts.GetObjectAt(i));
+			}
+			return results;
 		}
-		CertId[] results = new CertId[revCerts.Count];
-		for (int i = 0; i != results.Length; i++) {
-			results[i] = CertId.GetInstance(revCerts.GetObjectAt(i));
-		}
-		return results;
 	}
 
-	public virtual CertificateList[] GetCrls() {
-		if (crls == null) {
-			return null;
+	public virtual CertificateList[] Crls {
+		get {
+			if (crls == null) {
+				return null;
+			}
+			CertificateList[] results = new CertificateList[crls.Count];
+			for (int i = 0; i != results.Length; i++) {
+				results[i] = CertificateList.GetInstance(crls.GetObjectAt(i));
+			}
+			return results;
 		}
-		CertificateList[] results = new CertificateList[crls.Count];
-		for (int i = 0; i != results.Length; i++) {
-			results[i] = CertificateList.GetInstance(crls.GetObjectAt(i));
-		}
-		return results;
 	}
 
-	/*
-	 * <pre>
-	 * RevRepContent ::= SEQUENCE {
-	 *        status       SEQUENCE SIZE (1..MAX) OF PKIStatusInfo,
-	 *        -- in same order as was sent in RevReqContent
-	 *        revCerts [0] SEQUENCE SIZE (1..MAX) OF CertId OPTIONAL,
-	 *        -- IDs for which revocation was requested
-	 *        -- (same order as status)
-	 *        crls     [1] SEQUENCE SIZE (1..MAX) OF CertificateList OPTIONAL
-	 *        -- the resulting CRLs (there may be more than one)
-	 *   }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// RevRepContent ::= SEQUENCE {
+	///        status       SEQUENCE SIZE (1..MAX) OF PKIStatusInfo,
+	///        -- in same order as was sent in RevReqContent
+	///        revCerts [0] SEQUENCE SIZE (1..MAX) OF CertId OPTIONAL,
+	///        -- IDs for which revocation was requested
+	///        -- (same order as status)
+	///        crls     [1] SEQUENCE SIZE (1..MAX) OF CertificateList OPTIONAL
+	///        -- the resulting CRLs (there may be more than one)
+	///   }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(status);

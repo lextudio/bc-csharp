@@ -55,8 +55,10 @@ public partial class SecP160R2FieldElement : global::Org.BouncyCastle.Math.EC.Ab
 		}
 	}
 
-	public override int GetEncodedLength() {
-		return 20;
+	public override int EncodedLength {
+		get {
+			return 20;
+		}
 	}
 
 	public override string FieldName {
@@ -123,10 +125,10 @@ public partial class SecP160R2FieldElement : global::Org.BouncyCastle.Math.EC.Ab
 	}
 
 	// D.1.4 91
-	/*
-	 * return a sqrt root - the routine verifies that the calculation returns the right value - if
-	 * none exists it returns null.
-	 */
+	/// <summary>
+	/// return a sqrt root - the routine verifies that the calculation returns the right value - if
+	/// none exists it returns null.
+	/// </summary>
 	public override ECFieldElement Sqrt() {
 		/*
 		 * Raise this element to the exponent 2^158 - 2^30 - 2^12 - 2^10 - 2^7 - 2^6 - 2^5 - 2^1 - 2^0

@@ -8,16 +8,16 @@ using Asn1Set = Org.BouncyCastle.Asn1.Asn1Set;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * TaggedAttribute from RFC5272
- * <pre>
- * TaggedAttribute ::= SEQUENCE {
- * bodyPartID         BodyPartID,
- * attrType           OBJECT IDENTIFIER,
- * attrValues         SET OF AttributeValue
- * }
- * </pre>
- */
+/// <summary>TaggedAttribute from RFC5272</summary>
+/// <remarks>
+/// <code>
+/// TaggedAttribute ::= SEQUENCE {
+/// bodyPartID         BodyPartID,
+/// attrType           OBJECT IDENTIFIER,
+/// attrValues         SET OF AttributeValue
+/// }
+/// </code>
+/// </remarks>
 public partial class TaggedAttribute : Asn1Encodable {
 	private readonly BodyPartID bodyPartID;
 
@@ -54,12 +54,16 @@ public partial class TaggedAttribute : Asn1Encodable {
 		return bodyPartID;
 	}
 
-	public virtual DerObjectIdentifier GetAttrType() {
-		return attrType;
+	public virtual DerObjectIdentifier AttrType {
+		get {
+			return attrType;
+		}
 	}
 
-	public virtual Asn1Set GetAttrValues() {
-		return attrValues;
+	public virtual Asn1Set AttrValues {
+		get {
+			return attrValues;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

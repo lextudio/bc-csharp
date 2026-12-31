@@ -2,10 +2,8 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Parser for a DL encoded BIT STRING.
- */
-public partial class DLBitStringParser : Asn1BitStringParser {
+/// <summary>Parser for a DL encoded BIT STRING.</summary>
+public partial class DLBitStringParser : IAsn1BitStringParser {
 	private readonly DefiniteLengthInputStream m_stream;
 
 	private int m_padBits = 0;

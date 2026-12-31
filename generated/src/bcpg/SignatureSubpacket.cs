@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Basic type for a PGP Signature sub-packet.
- */
+/// <summary>Basic type for a PGP Signature sub-packet.</summary>
 public partial class SignatureSubpacket {
 	internal int type;
 
@@ -27,17 +25,19 @@ public partial class SignatureSubpacket {
 		return type;
 	}
 
-	public virtual bool IsCritical() {
-		return critical;
+	public virtual bool IsCritical {
+		get {
+			return critical;
+		}
 	}
 
-	public virtual bool IsLongLength() {
-		return isLongLength;
+	public virtual bool IsLongLength {
+		get {
+			return isLongLength;
+		}
 	}
 
-	/*
-	 * return the generic data making up the packet.
-	 */
+	/// <summary>return the generic data making up the packet.</summary>
 	public virtual byte[] GetData() {
 		return data;
 	}

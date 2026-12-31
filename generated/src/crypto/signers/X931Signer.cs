@@ -10,42 +10,41 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using ISigner = Org.BouncyCastle.Crypto.ISigner;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 
-/*
- * X9.31-1998 - signing using a hash.
- * <p>
- * The message digest hash, H, is encapsulated to form a byte string as follows
- * <pre>
- * EB = 06 || PS || 0xBA || H || TRAILER
- * </pre>
- * where PS is a string of bytes all of value 0xBB of length such that |EB|=|n|, and TRAILER is the ISO/IEC 10118 part number† for the digest. The byte string, EB, is converted to an integer value, the message representative, f.
- */
+/// <summary>X9.31-1998 - signing using a hash.</summary>
+/// <remarks>
+/// The message digest hash, H, is encapsulated to form a byte string as follows
+/// <code>
+/// EB = 06 || PS || 0xBA || H || TRAILER
+/// </code>
+/// where PS is a string of bytes all of value 0xBB of length such that |EB|=|n|, and TRAILER is the ISO/IEC 10118 part number† for the digest. The byte string, EB, is converted to an integer value, the message representative, f.
+/// </remarks>
 public partial class X931Signer : ISigner {
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_IMPLICIT = 0xBC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_RIPEMD160 = 0x31CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_RIPEMD128 = 0x32CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_SHA1 = 0x33CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_SHA256 = 0x34CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_SHA512 = 0x35CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_SHA384 = 0x36CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_WHIRLPOOL = 0x37CC;
 
-	/* @deprecated use ISOTrailers */
-	public const int TRAILER_SHA224 = 0x38CC;
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
+	public const int TrailerSha224 = 0x38CC;
 
 	private IDigest digest;
 
@@ -59,18 +58,15 @@ public partial class X931Signer : ISigner {
 
 	private byte[] block;
 
-	/*
-	 * Generate a signer with either implicit or explicit trailers for X9.31
-	 *
-	 * @param cipher base cipher to use for signature creation/verification
-	 * @param digest digest to use.
-	 * @param implicit whether or not the trailer is implicit or gives the hash.
-	 */
+	/// <summary>Generate a signer with either implicit or explicit trailers for X9.31</summary>
+	/// <param name="cipher">base cipher to use for signature creation/verification</param>
+	/// <param name="digest">digest to use.</param>
+	/// <param name="implicit">whether or not the trailer is implicit or gives the hash.</param>
 	public X931Signer(IAsymmetricBlockCipher cipher, IDigest digest, bool @implicit) {
 		this.cipher = cipher;
 		this.digest = digest;
 		if (@implicit) {
-			trailer = IsoTrailers.TRAILER_IMPLICIT;
+			trailer = IsoTrailers.TrailerImplicit;
 		}
 		else {
 			int? trailerObj = IsoTrailers.GetTrailer(digest);
@@ -83,12 +79,9 @@ public partial class X931Signer : ISigner {
 		}
 	}
 
-	/*
-	 * Constructor for a signer with an explicit digest trailer.
-	 *
-	 * @param cipher cipher to use.
-	 * @param digest digest to sign with.
-	 */
+	/// <summary>Constructor for a signer with an explicit digest trailer.</summary>
+	/// <param name="cipher">cipher to use.</param>
+	/// <param name="digest">digest to sign with.</param>
 	public X931Signer(IAsymmetricBlockCipher cipher, IDigest digest) : this(cipher, digest, false) {
 	}
 
@@ -100,40 +93,32 @@ public partial class X931Signer : ISigner {
 		Reset();
 	}
 
-	/*
-	 * clear possible sensitive data
-	 */
+	/// <summary>clear possible sensitive data</summary>
 	private void ClearBlock(byte[] block) {
 		for (int i = 0; i != block.Length; i++) {
 			block[i] = 0;
 		}
 	}
 
-	/*
-	 * update the internal digest with the byte b
-	 */
+	/// <summary>update the internal digest with the byte b</summary>
 	public virtual void Update(byte b) {
 		digest.Update(b);
 	}
 
-	/*
-	 * update the internal digest with the byte array in
-	 */
+	/// <summary>update the internal digest with the byte array in</summary>
 	public virtual void BlockUpdate(byte[] @in, int off, int len) {
 		digest.BlockUpdate(@in, off, len);
 	}
 
-	/*
-	 * reset the internal state
-	 */
+	/// <summary>reset the internal state</summary>
 	public virtual void Reset() {
 		digest.Reset();
 	}
 
-	/*
-	 * generate a signature for the loaded message using the key we were
-	 * initialised with.
-	 */
+	/// <summary>
+	/// generate a signature for the loaded message using the key we were
+	/// initialised with.
+	/// </summary>
 	public virtual byte[] GenerateSignature() {
 		CreateSignatureBlock(trailer);
 		BigInteger t = new BigInteger(1, cipher.ProcessBlock(block, 0, block.Length));
@@ -146,10 +131,10 @@ public partial class X931Signer : ISigner {
 	private void CreateSignatureBlock(int trailer) {
 		int digSize = digest.GetDigestSize();
 		int delta;
-		if (trailer == IsoTrailers.TRAILER_IMPLICIT) {
+		if (trailer == IsoTrailers.TrailerImplicit) {
 			delta = block.Length - digSize - 1;
 			digest.DoFinal(block, delta);
-			block[block.Length - 1] = unchecked((byte)IsoTrailers.TRAILER_IMPLICIT);
+			block[block.Length - 1] = unchecked((byte)IsoTrailers.TrailerImplicit);
 		}
 		else {
 			delta = block.Length - digSize - 2;
@@ -164,10 +149,10 @@ public partial class X931Signer : ISigner {
 		block[delta - 1] = unchecked((byte)(0xba));
 	}
 
-	/*
-	 * return true if the signature represents a X9.31 signature
-	 * for the passed in message.
-	 */
+	/// <summary>
+	/// return true if the signature represents a X9.31 signature
+	/// for the passed in message.
+	/// </summary>
 	public virtual bool VerifySignature(byte[] signature) {
 		try {
 			block = cipher.ProcessBlock(signature, 0, signature.Length);
@@ -195,7 +180,7 @@ public partial class X931Signer : ISigner {
 		byte[] fBlock = BigIntegers.AsUnsignedByteArray(block.Length, f);
 		bool rv = Arrays.ConstantTimeAreEqual(block, fBlock);
 		// check for old NIST tool value
-		if (trailer == IsoTrailers.TRAILER_SHA512_256 && !rv) {
+		if (trailer == IsoTrailers.TrailerSha512_256 && !rv) {
 			block[block.Length - 2] = unchecked((byte)(0x40));
 			// old NIST CAVP tool value
 			rv = Arrays.ConstantTimeAreEqual(block, fBlock);

@@ -6,12 +6,12 @@ using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using MLKemPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPrivateKeyParameters;
 
-/*
- * Private (decapsulation) key of one of the ML-KEM / NIST curve hybrid KEMs of
- * draft-irtf-cfrg-concrete-hybrid-kems used with HPKE ({@link HPKE#kem_MLKEM768_P256},
- * {@link HPKE#kem_MLKEM1024_P384}). The key is a 32-byte seed, which is also its
- * serialized form; the ML-KEM and curve components are expanded from it.
- */
+/// <summary>
+/// Private (decapsulation) key of one of the ML-KEM / NIST curve hybrid KEMs of
+/// draft-irtf-cfrg-concrete-hybrid-kems used with HPKE (<see cref="Hpke.kem_MLKEM768_P256"/>,
+/// <see cref="Hpke.kem_MLKEM1024_P384"/>). The key is a 32-byte seed, which is also its
+/// serialized form; the ML-KEM and curve components are expanded from it.
+/// </summary>
 public partial class HybridKemPrivateKeyParameters : AsymmetricKeyParameter {
 	private readonly short kemId;
 
@@ -31,23 +31,27 @@ public partial class HybridKemPrivateKeyParameters : AsymmetricKeyParameter {
 		this.publicKey = publicKey;
 	}
 
-	public virtual short GetKemId() {
-		return kemId;
+	public virtual short KemId {
+		get {
+			return kemId;
+		}
 	}
 
-	/*
-	 * Return the 32-byte seed the key pair is derived from, which is the key's serialized form.
-	 */
-	public virtual byte[] GetSeed() {
-		return Arrays.Clone(seed);
+	/// <summary>Return the 32-byte seed the key pair is derived from, which is the key's serialized form.</summary>
+	public virtual byte[] Seed {
+		get {
+			return Arrays.Clone(seed);
+		}
 	}
 
 	public virtual byte[] GetEncoded() {
-		return GetSeed();
+		return Seed;
 	}
 
-	public virtual HybridKemPublicKeyParameters GetPublicKeyParameters() {
-		return publicKey;
+	public virtual HybridKemPublicKeyParameters PublicKeyParameters {
+		get {
+			return publicKey;
+		}
 	}
 
 	internal virtual MLKemPrivateKeyParameters GetPQKey() {

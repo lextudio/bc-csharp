@@ -9,17 +9,18 @@ using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRa
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Lightweight Hawk signer / verifier. Implements
- * {@link MessageSigner}: initialise with a {@link HawkPrivateKeyParameters}
- * (optionally wrapped in {@link ParametersWithRandom}) for signing, or with a
- * {@link HawkPublicKeyParameters} for verification, then call
- * {@link #generateSignature(byte[])} / {@link #verifySignature(byte[], byte[])}.
- *
- * <p>{@link #generateSignature(byte[])} returns the signature bytes only; the
- * NIST {@code crypto_sign} "signed message" form ({@code msg || sig}) is
- * reconstructed by callers when needed.</p>
- */
+/// <summary>
+/// Lightweight Hawk signer / verifier. Implements
+/// <see cref="IMessageSigner"/>: initialise with a <see cref="HawkPrivateKeyParameters"/>
+/// (optionally wrapped in <see cref="ParametersWithRandom"/>) for signing, or with a
+/// <see cref="HawkPublicKeyParameters"/> for verification, then call
+/// <see cref="HawkSigner.GenerateSignature"/> / <see cref="HawkSigner.VerifySignature"/>.
+/// </summary>
+/// <remarks>
+/// <see cref="HawkSigner.GenerateSignature"/> returns the signature bytes only; the
+/// NIST <c>crypto_sign</c> "signed message" form (<c>msg || sig</c>) is
+/// reconstructed by callers when needed.
+/// </remarks>
 public partial class HawkSigner : IMessageSigner {
 	private SecureRandom random;
 
@@ -53,31 +54,31 @@ public partial class HawkSigner : IMessageSigner {
 	 * a low part ("lo") of 63 bits.
 	 */
 	// Hawk-256 (logn = 8, n = 256)
-	public static readonly short[] SIG_GAUSS_HI_HAWK_256 = new short[] { unchecked((short)(0x4D70)), unchecked((short)(0x268B)), unchecked((short)(0x0F80)), unchecked((short)(0x04FA)), unchecked((short)(0x0144)), unchecked((short)(0x0041)), unchecked((short)(0x000A)), unchecked((short)(0x0001)) };
+	public static readonly short[] SigGaussHiHawk256 = new short[] { unchecked((short)(0x4D70)), unchecked((short)(0x268B)), unchecked((short)(0x0F80)), unchecked((short)(0x04FA)), unchecked((short)(0x0144)), unchecked((short)(0x0041)), unchecked((short)(0x000A)), unchecked((short)(0x0001)) };
 
-	public static readonly int SG_MAX_HI_HAWK_256 = SIG_GAUSS_HI_HAWK_256.Length;
+	public static readonly int SgMaxHiHawk256 = SigGaussHiHawk256.Length;
 
-	public static readonly long[] SIG_GAUSS_LO_HAWK_256 = new long[] { 0x71FBD58485D45050L, 0x1408A4B181C718B1L, 0x54114F1DC2FA7AC9L, 0x614569CC54722DC9L, 0x42F74ADDA0B5AE61L, 0x151C5CDCBAFF49A3L, 0x252E2152AB5D758BL, 0x23460C30AC398322L, 0x0FDE62196C1718FCL, 0x01355A8330C44097L, 0x00127325DDF8CEBAL, 0x0000DC8DE401FD12L, 0x000008100822C548L, 0x0000003B0FFB28F0L, 0x0000000152A6E9AEL, 0x0000000005EFCD99L, 0x000000000014DA4AL, 0x0000000000003953L, 0x000000000000007BL, 0x0000000000000000L };
+	public static readonly long[] SigGaussLoHawk256 = new long[] { 0x71FBD58485D45050L, 0x1408A4B181C718B1L, 0x54114F1DC2FA7AC9L, 0x614569CC54722DC9L, 0x42F74ADDA0B5AE61L, 0x151C5CDCBAFF49A3L, 0x252E2152AB5D758BL, 0x23460C30AC398322L, 0x0FDE62196C1718FCL, 0x01355A8330C44097L, 0x00127325DDF8CEBAL, 0x0000DC8DE401FD12L, 0x000008100822C548L, 0x0000003B0FFB28F0L, 0x0000000152A6E9AEL, 0x0000000005EFCD99L, 0x000000000014DA4AL, 0x0000000000003953L, 0x000000000000007BL, 0x0000000000000000L };
 
-	public static readonly int SG_MAX_LO_HAWK_256 = SIG_GAUSS_LO_HAWK_256.Length;
+	public static readonly int SgMaxLoHawk256 = SigGaussLoHawk256.Length;
 
 	// Hawk-512 (logn = 9, n = 512)
-	public static readonly short[] SIG_GAUSS_HI_HAWK_512 = new short[] { unchecked((short)(0x580B)), unchecked((short)(0x35F9)), unchecked((short)(0x1D34)), unchecked((short)(0x0DD7)), unchecked((short)(0x05B7)), unchecked((short)(0x020C)), unchecked((short)(0x00A2)), unchecked((short)(0x002B)), unchecked((short)(0x000A)), unchecked((short)(0x0001)) };
+	public static readonly short[] SigGaussHiHawk512 = new short[] { unchecked((short)(0x580B)), unchecked((short)(0x35F9)), unchecked((short)(0x1D34)), unchecked((short)(0x0DD7)), unchecked((short)(0x05B7)), unchecked((short)(0x020C)), unchecked((short)(0x00A2)), unchecked((short)(0x002B)), unchecked((short)(0x000A)), unchecked((short)(0x0001)) };
 
-	public static readonly int SG_MAX_HI_HAWK_512 = SIG_GAUSS_HI_HAWK_512.Length;
+	public static readonly int SgMaxHiHawk512 = SigGaussHiHawk512.Length;
 
-	public static readonly long[] SIG_GAUSS_LO_HAWK_512 = new long[] { 0x0C27920A04F8F267L, 0x3C689D9213449DC9L, 0x1C4FF17C204AA058L, 0x7B908C81FCE3524FL, 0x5E63263BE0098FFDL, 0x4EBEFD8FF4F07378L, 0x56AEDFB0876A3BD8L, 0x4628BC6B23887196L, 0x061E21D588CC61CCL, 0x7F769211F07B326FL, 0x2BA568D92EEC18E7L, 0x0668F461693DFF8FL, 0x00CF0F8687D3B009L, 0x001670DB65964485L, 0x000216A0C344EB45L, 0x00002AB6E11C2552L, 0x000002EDF0B98A84L, 0x0000002C253C7E81L, 0x000000023AF3B2E7L, 0x0000000018C14ABFL, 0x0000000000EBCC6AL, 0x000000000007876EL, 0x00000000000034CFL, 0x000000000000013DL, 0x0000000000000006L, 0x0000000000000000L };
+	public static readonly long[] SigGaussLoHawk512 = new long[] { 0x0C27920A04F8F267L, 0x3C689D9213449DC9L, 0x1C4FF17C204AA058L, 0x7B908C81FCE3524FL, 0x5E63263BE0098FFDL, 0x4EBEFD8FF4F07378L, 0x56AEDFB0876A3BD8L, 0x4628BC6B23887196L, 0x061E21D588CC61CCL, 0x7F769211F07B326FL, 0x2BA568D92EEC18E7L, 0x0668F461693DFF8FL, 0x00CF0F8687D3B009L, 0x001670DB65964485L, 0x000216A0C344EB45L, 0x00002AB6E11C2552L, 0x000002EDF0B98A84L, 0x0000002C253C7E81L, 0x000000023AF3B2E7L, 0x0000000018C14ABFL, 0x0000000000EBCC6AL, 0x000000000007876EL, 0x00000000000034CFL, 0x000000000000013DL, 0x0000000000000006L, 0x0000000000000000L };
 
-	public static readonly int SG_MAX_LO_HAWK_512 = SIG_GAUSS_LO_HAWK_512.Length;
+	public static readonly int SgMaxLoHawk512 = SigGaussLoHawk512.Length;
 
 	// Hawk-1024 (logn = 10, n = 1024)
-	public static readonly short[] SIG_GAUSS_HI_HAWK_1024 = new short[] { unchecked((short)(0x58B0)), unchecked((short)(0x36FE)), unchecked((short)(0x1E3A)), unchecked((short)(0x0EA0)), unchecked((short)(0x0632)), unchecked((short)(0x024A)), unchecked((short)(0x00BC)), unchecked((short)(0x0034)), unchecked((short)(0x000C)), unchecked((short)(0x0002)) };
+	public static readonly short[] SigGaussHiHawk1024 = new short[] { unchecked((short)(0x58B0)), unchecked((short)(0x36FE)), unchecked((short)(0x1E3A)), unchecked((short)(0x0EA0)), unchecked((short)(0x0632)), unchecked((short)(0x024A)), unchecked((short)(0x00BC)), unchecked((short)(0x0034)), unchecked((short)(0x000C)), unchecked((short)(0x0002)) };
 
-	public static readonly int SG_MAX_HI_HAWK_1024 = SIG_GAUSS_HI_HAWK_1024.Length;
+	public static readonly int SgMaxHiHawk1024 = SigGaussHiHawk1024.Length;
 
-	public static readonly long[] SIG_GAUSS_LO_HAWK_1024 = new long[] { 0x3AAA2EB76504E560L, 0x01AE2B17728DF2DEL, 0x70E1C03E49BB683EL, 0x6A00B82C69624C93L, 0x55CDA662EF2D1C48L, 0x2685DB30348656A4L, 0x31E874B355421BB7L, 0x430192770E205503L, 0x57C0676C029895A7L, 0x5353BD4091AA96DBL, 0x3D4D67696E51F820L, 0x09915A53D8667BEEL, 0x014A1A8A93F20738L, 0x0026670030160D5FL, 0x0003DAF47E8DFB21L, 0x0000557CD1C5F797L, 0x000006634617B3FFL, 0x0000006965E15B13L, 0x00000005DBEFB646L, 0x0000000047E9AB38L, 0x0000000002F93038L, 0x00000000001B2445L, 0x000000000000D5A7L, 0x00000000000005AAL, 0x0000000000000021L, 0x0000000000000000L };
+	public static readonly long[] SigGaussLoHawk1024 = new long[] { 0x3AAA2EB76504E560L, 0x01AE2B17728DF2DEL, 0x70E1C03E49BB683EL, 0x6A00B82C69624C93L, 0x55CDA662EF2D1C48L, 0x2685DB30348656A4L, 0x31E874B355421BB7L, 0x430192770E205503L, 0x57C0676C029895A7L, 0x5353BD4091AA96DBL, 0x3D4D67696E51F820L, 0x09915A53D8667BEEL, 0x014A1A8A93F20738L, 0x0026670030160D5FL, 0x0003DAF47E8DFB21L, 0x0000557CD1C5F797L, 0x000006634617B3FFL, 0x0000006965E15B13L, 0x00000005DBEFB646L, 0x0000000047E9AB38L, 0x0000000002F93038L, 0x00000000001B2445L, 0x000000000000D5A7L, 0x00000000000005AAL, 0x0000000000000021L, 0x0000000000000000L };
 
-	public static readonly int SG_MAX_LO_HAWK_1024 = SIG_GAUSS_LO_HAWK_1024.Length;
+	public static readonly int SgMaxLoHawk1024 = SigGaussLoHawk1024.Length;
 
 	private HawkEngine engine;
 
@@ -97,7 +98,7 @@ public partial class HawkSigner : IMessageSigner {
 			}
 			else {
 				privKey = (HawkPrivateKeyParameters)param;
-				random = CryptoServicesRegistrar.GetSecureRandom();
+				random = CryptoServicesRegistrar.SecureRandom;
 			}
 			@params = privKey.GetParameters();
 		}
@@ -221,39 +222,39 @@ public partial class HawkSigner : IMessageSigner {
 
 	// Binary polynomial multiplication and accumulation
 	// Constants for sizes
-	public const int SIZE_64 = 64;
+	public const int Size64 = 64;
 
-	public const int SIZE_128 = 128;
+	public const int Size128 = 128;
 
-	public const int SIZE_256 = 256;
+	public const int Size256 = 256;
 
-	public const int SIZE_512 = 512;
+	public const int Size512 = 512;
 
 	// Precomputed byte lengths
-	private const int BYTES_64 = SIZE_64 / 8;
+	private const int BYTES_64 = Size64 / 8;
 
-	private const int BYTES_128 = SIZE_128 / 8;
+	private const int BYTES_128 = Size128 / 8;
 
-	private const int BYTES_256 = SIZE_256 / 8;
+	private const int BYTES_256 = Size256 / 8;
 
-	private const int BYTES_512 = SIZE_512 / 8;
+	private const int BYTES_512 = Size512 / 8;
 
-	/*
-	 * Binary polynomial multiplication using Karatsuba algorithm
-	 * d += a * b (polynomial multiplication in GF(2))
-	 */
+	/// <summary>
+	/// Binary polynomial multiplication using Karatsuba algorithm
+	/// d += a * b (polynomial multiplication in GF(2))
+	/// </summary>
 	public static void BpMuladd(int size, byte[] d, int dOffset, byte[] a, int aOffset, byte[] b, int bOffset, byte[] tmp, int tmpOffset) {
 		switch (size) {
-		case SIZE_64:
+		case Size64:
 			BpMuladd64(d, dOffset, a, aOffset, b, bOffset, tmp, tmpOffset);
 			break;
-		case SIZE_128:
+		case Size128:
 			BpMuladd128(d, dOffset, a, aOffset, b, bOffset, tmp, tmpOffset);
 			break;
-		case SIZE_256:
+		case Size256:
 			BpMuladd256(d, dOffset, a, aOffset, b, bOffset, tmp, tmpOffset);
 			break;
-		case SIZE_512:
+		case Size512:
 			BpMuladd512(d, dOffset, a, aOffset, b, bOffset, tmp, tmpOffset);
 			break;
 		default:
@@ -304,16 +305,16 @@ public partial class HawkSigner : IMessageSigner {
 	// Utility methods for size calculations
 	public static int GetTmpSize(int polynomialSize) {
 		switch (polynomialSize) {
-		case SIZE_64:
+		case Size64:
 			return BYTES_64 * 4;
 		// t1(8) + t2(8) + t3(8) + extra
-		case SIZE_128:
+		case Size128:
 			return BYTES_128 * 3;
 		// t1(16) + t2(16) + t3(16)
-		case SIZE_256:
+		case Size256:
 			return BYTES_256 * 3;
 		// t1(32) + t2(32) + t3(32)
-		case SIZE_512:
+		case Size512:
 			return BYTES_512 * 3;
 		// t1(64) + t2(64) + t3(64)
 		default:
@@ -347,13 +348,14 @@ public partial class HawkSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Binary polynomial multiplication and accumulation for 64-bit polynomials
-	 * d += a * b (polynomial multiplication in GF(2))
-	 * <p>
-	 * This is a direct translation of the C function that uses 32-bit halves
-	 * for efficient polynomial multiplication in GF(2)
-	 */
+	/// <summary>
+	/// Binary polynomial multiplication and accumulation for 64-bit polynomials
+	/// d += a * b (polynomial multiplication in GF(2))
+	/// </summary>
+	/// <remarks>
+	/// This is a direct translation of the C function that uses 32-bit halves
+	/// for efficient polynomial multiplication in GF(2)
+	/// </remarks>
 	public static void BpMuladd64(byte[] d, int dOffset, byte[] a, int aOffset, byte[] b, int bOffset, byte[] tmp, int tmpOffset) {
 		// tmp parameter is unused in this implementation, following the C code
 		// Decode 32-bit halves from little-endian bytes
@@ -382,21 +384,22 @@ public partial class HawkSigner : IMessageSigner {
 		Enc64le(d, dOffset + 8, upperResult);
 	}
 
-	/*
-	 * Decode 32-bit little-endian value from byte array
-	 * This is a direct translation of the C dec32le function
-	 */
+	/// <summary>
+	/// Decode 32-bit little-endian value from byte array
+	/// This is a direct translation of the C dec32le function
+	/// </summary>
 	public static int Dec32le(byte[] src, int srcOffset) {
 		return (src[srcOffset] & 0xFF) | ((src[srcOffset + 1] & 0xFF) << 8) | ((src[srcOffset + 2] & 0xFF) << 16) | ((src[srcOffset + 3] & 0xFF) << 24);
 	}
 
-	/*
-	 * Optimized binary polynomial multiplication of two 32-bit values in GF(2)
-	 * Returns 64-bit product (carry-less multiplication)
-	 * <p>
-	 * This implements the same "classic technique" as the C code using
-	 * the 4-way decomposition with masks
-	 */
+	/// <summary>
+	/// Optimized binary polynomial multiplication of two 32-bit values in GF(2)
+	/// Returns 64-bit product (carry-less multiplication)
+	/// </summary>
+	/// <remarks>
+	/// This implements the same "classic technique" as the C code using
+	/// the 4-way decomposition with masks
+	/// </remarks>
 	public static long BpMul32(int x, int y) {
 		// Extract bits with specific masks to create "holes" for carries
 		int x0 = x & 0x11111111;
@@ -430,10 +433,10 @@ public partial class HawkSigner : IMessageSigner {
 		return (a & 0xFFFFFFFFL) * (b & 0xFFFFFFFFL);
 	}
 
-	/*
-	 * Encode 64-bit value as little-endian bytes
-	 * This is a direct translation of the C enc64le function
-	 */
+	/// <summary>
+	/// Encode 64-bit value as little-endian bytes
+	/// This is a direct translation of the C enc64le function
+	/// </summary>
 	public static void Enc64le(byte[] dst, int dstOffset, long x) {
 		dst[dstOffset] = (byte)(x & 0xFF);
 		dst[dstOffset + 1] = (byte)((x >>> 8) & 0xFF);
@@ -445,10 +448,10 @@ public partial class HawkSigner : IMessageSigner {
 		dst[dstOffset + 7] = (byte)((x >>> 56) & 0xFF);
 	}
 
-	/*
-	 * Binary polynomial multiplication and accumulation for 256-bit polynomials
-	 * Uses Karatsuba algorithm with 128-bit halves
-	 */
+	/// <summary>
+	/// Binary polynomial multiplication and accumulation for 256-bit polynomials
+	/// Uses Karatsuba algorithm with 128-bit halves
+	/// </summary>
 	public static void BpMuladd256(byte[] d, int dOffset, byte[] a, int aOffset, byte[] b, int bOffset, byte[] tmp, int tmpOffset) {
 		int n = 256;
 		int hn = 128;
@@ -477,10 +480,10 @@ public partial class HawkSigner : IMessageSigner {
 		BpXor256(d, dOffset + halfByteLen, d, dOffset + halfByteLen, tmp, t1Offset);
 	}
 
-	/*
-	 * Binary polynomial multiplication and accumulation for 512-bit polynomials
-	 * Uses Karatsuba algorithm with 256-bit halves
-	 */
+	/// <summary>
+	/// Binary polynomial multiplication and accumulation for 512-bit polynomials
+	/// Uses Karatsuba algorithm with 256-bit halves
+	/// </summary>
 	public static void BpMuladd512(byte[] d, int dOffset, byte[] a, int aOffset, byte[] b, int bOffset, byte[] tmp, int tmpOffset) {
 		int n = 512;
 		int hn = 256;
@@ -542,14 +545,13 @@ public partial class HawkSigner : IMessageSigner {
 		return (src[srcOffset] & 0xFF) | ((src[srcOffset + 1] & 0xFF) << 8);
 	}
 
-	/*
-	 * Generate x with the right Gaussian, for the specified parity bits.
-	 * x is formally generated with center t/2 and standard deviation sigma_sign
-	 * (with sigma_sign = 1.010, 1.278 or 1.299, depending on degree); this
-	 * function generates 2*x.
-	 * <p>
-	 * Returned value is the squared norm of x.
-	 */
+	/// <summary>
+	/// Generate x with the right Gaussian, for the specified parity bits.
+	/// x is formally generated with center t/2 and standard deviation sigma_sign
+	/// (with sigma_sign = 1.010, 1.278 or 1.299, depending on degree); this
+	/// function generates 2*x.
+	/// </summary>
+	/// <remarks>Returned value is the squared norm of x.</remarks>
 	public virtual int SigGauss(int logn, ShakeDigest scExtra, byte[] x, int xOffset, byte[] t, int tOffset) {
 		// Select tables based on security level
 		short[] tabHi;
@@ -558,22 +560,22 @@ public partial class HawkSigner : IMessageSigner {
 		int loLen;
 		switch (logn) {
 		case 8:
-			tabHi = SIG_GAUSS_HI_HAWK_256;
-			tabLo = SIG_GAUSS_LO_HAWK_256;
-			hiLen = SG_MAX_HI_HAWK_256;
-			loLen = SG_MAX_LO_HAWK_256;
+			tabHi = SigGaussHiHawk256;
+			tabLo = SigGaussLoHawk256;
+			hiLen = SgMaxHiHawk256;
+			loLen = SgMaxLoHawk256;
 			break;
 		case 9:
-			tabHi = SIG_GAUSS_HI_HAWK_512;
-			tabLo = SIG_GAUSS_LO_HAWK_512;
-			hiLen = SG_MAX_HI_HAWK_512;
-			loLen = SG_MAX_LO_HAWK_512;
+			tabHi = SigGaussHiHawk512;
+			tabLo = SigGaussLoHawk512;
+			hiLen = SgMaxHiHawk512;
+			loLen = SgMaxLoHawk512;
 			break;
 		case 10:
-			tabHi = SIG_GAUSS_HI_HAWK_1024;
-			tabLo = SIG_GAUSS_LO_HAWK_1024;
-			hiLen = SG_MAX_HI_HAWK_1024;
-			loLen = SG_MAX_LO_HAWK_1024;
+			tabHi = SigGaussHiHawk1024;
+			tabLo = SigGaussLoHawk1024;
+			hiLen = SgMaxHiHawk1024;
+			loLen = SgMaxLoHawk1024;
 			break;
 		default:
 			throw new System.ArgumentException("Unsupported logn: " + logn);
@@ -680,23 +682,22 @@ public partial class HawkSigner : IMessageSigner {
 	public static HawkSigner.GaussianTable GetGaussianTable(int logn) {
 		switch (logn) {
 		case 8:
-			return new HawkSigner.GaussianTable(SIG_GAUSS_HI_HAWK_256, SIG_GAUSS_LO_HAWK_256);
+			return new HawkSigner.GaussianTable(SigGaussHiHawk256, SigGaussLoHawk256);
 		case 9:
-			return new HawkSigner.GaussianTable(SIG_GAUSS_HI_HAWK_512, SIG_GAUSS_LO_HAWK_512);
+			return new HawkSigner.GaussianTable(SigGaussHiHawk512, SigGaussLoHawk512);
 		case 10:
-			return new HawkSigner.GaussianTable(SIG_GAUSS_HI_HAWK_1024, SIG_GAUSS_LO_HAWK_1024);
+			return new HawkSigner.GaussianTable(SigGaussHiHawk1024, SigGaussLoHawk1024);
 		default:
 			throw new System.ArgumentException("Unsupported logn: " + logn + ". Supported values are 8, 9, 10.");
 		}
 	}
 
-	/*
-	 * Alternate function for sampling x; the same mechanism is used, but the
-	 * provided RNG is used directly instead of instantiating four SHAKE
-	 * instances in parallel.
-	 * <p>
-	 * Returned value is the squared norm of x.
-	 */
+	/// <summary>
+	/// Alternate function for sampling x; the same mechanism is used, but the
+	/// provided RNG is used directly instead of instantiating four SHAKE
+	/// instances in parallel.
+	/// </summary>
+	/// <remarks>Returned value is the squared norm of x.</remarks>
 	public virtual int SigGaussAlt(int logn, byte[] x, int xOffset, byte[] t, int tOffset) {
 		// Get the appropriate Gaussian tables
 		HawkSigner.GaussianTable table = GetGaussianTable(logn);
@@ -776,10 +777,10 @@ public partial class HawkSigner : IMessageSigner {
 		return sn;
 	}
 
-	/*
-	 * Convert a small polynomial (signed 8-bit coefficients) to mod q representation.
-	 * This is the equivalent of Zq(poly_set_small)
-	 */
+	/// <summary>
+	/// Convert a small polynomial (signed 8-bit coefficients) to mod q representation.
+	/// This is the equivalent of Zq(poly_set_small)
+	/// </summary>
 	public virtual void Mq18433PolySetSmall(int logn, short[] d, int dOffset, byte[] a, int aOffset) {
 		int n = 1 << logn;
 		for (int u = 0; u < n; u++) {
@@ -787,13 +788,14 @@ public partial class HawkSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Convert a small polynomial in-place from packed bytes to mod q representation.
-	 * This is the equivalent of Zq(poly_set_small_inplace_low)
-	 * <p>
-	 * The input is stored as packed bytes in the first n/2 elements of d,
-	 * and the output is written as mod q values in all n elements of d.
-	 */
+	/// <summary>
+	/// Convert a small polynomial in-place from packed bytes to mod q representation.
+	/// This is the equivalent of Zq(poly_set_small_inplace_low)
+	/// </summary>
+	/// <remarks>
+	/// The input is stored as packed bytes in the first n/2 elements of d,
+	/// and the output is written as mod q values in all n elements of d.
+	/// </remarks>
 	public virtual void Mq18433PolySetSmallInplaceLow(int logn, short[] d, int dOffset) {
 		int n = 1 << logn;
 		int u = n;
@@ -812,10 +814,10 @@ public partial class HawkSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Convert a signed byte to a mod q value in the range [0, q-1]
-	 * This is the equivalent of Zq(set_small)
-	 */
+	/// <summary>
+	/// Convert a signed byte to a mod q value in the range [0, q-1]
+	/// This is the equivalent of Zq(set_small)
+	/// </summary>
 	public virtual short Mq18433SetSmall(byte x) {
 		// C formula: uint32_t y = (uint32_t)-x; y += Q & (y >> 16); return Q - y;
 		// This returns values in [1..Q] where Q represents 0 mod Q.
@@ -828,9 +830,7 @@ public partial class HawkSigner : IMessageSigner {
 		return (short)(Q - y);
 	}
 
-	/*
-	 * Alternative implementation with bounds checking
-	 */
+	/// <summary>Alternative implementation with bounds checking</summary>
 	public virtual short Mq18433SetSmallSafe(byte x) {
 		int value = (sbyte)x;
 		// For negative values, add q to get into positive range
@@ -840,29 +840,25 @@ public partial class HawkSigner : IMessageSigner {
 		return (short)value;
 	}
 
-	/*
-	 * Batch conversion for multiple polynomials
-	 */
+	/// <summary>Batch conversion for multiple polynomials</summary>
 	public virtual void Mq18433PolySetSmallBatch(int logn, short[][] dArray, int[] dOffsets, byte[][] aArray, int[] aOffsets) {
 		for (int i = 0; i < dArray.Length; i++) {
 			Mq18433PolySetSmall(logn, dArray[i], dOffsets[i], aArray[i], aOffsets[i]);
 		}
 	}
 
-	/*
-	 * In-place conversion for multiple polynomials
-	 */
+	/// <summary>In-place conversion for multiple polynomials</summary>
 	public virtual void Mq18433PolySetSmallInplaceLowBatch(int logn, short[][] dArray, int[] dOffsets) {
 		for (int i = 0; i < dArray.Length; i++) {
 			Mq18433PolySetSmallInplaceLow(logn, dArray[i], dOffsets[i]);
 		}
 	}
 
-	/*
-	 * Convert a small polynomial (signed 8-bit coefficients) to a mod q
-	 * representation that _ends_ at the same address (i.e. the n last
-	 * bytes of d are read, and 2*n bytes are written into d).
-	 */
+	/// <summary>
+	/// Convert a small polynomial (signed 8-bit coefficients) to a mod q
+	/// representation that _ends_ at the same address (i.e. the n last
+	/// bytes of d are read, and 2*n bytes are written into d).
+	/// </summary>
 	public virtual void Mq18433PolySetSmallInplaceHigh(int logn, short[] d, int dOffset) {
 		int n = 1 << logn;
 		int hn = n >> 1;
@@ -880,9 +876,7 @@ public partial class HawkSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Number Theoretic Transform (NTT) for modulus 18433
-	 */
+	/// <summary>Number Theoretic Transform (NTT) for modulus 18433</summary>
 	public virtual void Mq18433NTT(int logn, short[] a, int aOffset) {
 		if (logn == 0) {
 			return;
@@ -912,9 +906,7 @@ public partial class HawkSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Alternative NTT implementation with explicit bounds checking
-	 */
+	/// <summary>Alternative NTT implementation with explicit bounds checking</summary>
 	public virtual void Mq18433NTTSafe(int logn, short[] a, int aOffset) {
 		if (logn == 0) {
 			return;
@@ -948,20 +940,18 @@ public partial class HawkSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Montgomery multiplication: returns (x * y) mod Q in Montgomery form
-	 */
+	/// <summary>Montgomery multiplication: returns (x * y) mod Q in Montgomery form</summary>
 	public virtual int Mq18433MontyMul(int x, int y) {
 		return Mq18433MontyRed(x * y);
 	}
 
-	/*
-	 * Montgomery reduction. The Hawk protocol never feeds x == 0 here (NTT/INTT
-	 * butterfly products in [1..Q] representation, where Q itself represents 0),
-	 * but the original short-circuit `if (x == 0) return 0;` is a data-dependent
-	 * branch on a secret-derived intermediate — replaced with a branchless mask
-	 * to preserve byte-identity while removing the L1 timing channel.
-	 */
+	/// <summary>
+	/// Montgomery reduction. The Hawk protocol never feeds x == 0 here (NTT/INTT
+	/// butterfly products in [1..Q] representation, where Q itself represents 0),
+	/// but the original short-circuit `if (x == 0) return 0;` is a data-dependent
+	/// branch on a secret-derived intermediate — replaced with a branchless mask
+	/// to preserve byte-identity while removing the L1 timing channel.
+	/// </summary>
 	public virtual int Mq18433MontyRed(int x) {
 		int step1 = (int)((long)x * Q0I);
 		int step2 = (step1 >>> 16) * Q;
@@ -971,30 +961,30 @@ public partial class HawkSigner : IMessageSigner {
 		return result & nonzero;
 	}
 
-	/*
-	 * Modular addition: (x + y) mod Q, result in [1..Q] where Q represents 0 mod Q.
-	 * Matches the C formula: {@code d = Q-(x+y); d += Q & (d>>16); return Q-d;}
-	 */
+	/// <summary>
+	/// Modular addition: (x + y) mod Q, result in [1..Q] where Q represents 0 mod Q.
+	/// Matches the C formula: <c>d = Q-(x+y); d += Q &amp; (d&gt;&gt;16); return Q-d;</c>
+	/// </summary>
 	public virtual int Mq18433Add(int x, int y) {
 		int d = Q - (x + y);
 		d += Q & (d >> 16);
 		return Q - d;
 	}
 
-	/*
-	 * Modular subtraction: (x - y) mod Q, result in [1..Q] where Q represents 0 mod Q.
-	 * Matches the C formula: {@code d = y-x; d += Q & (d>>16); return Q-d;}
-	 */
+	/// <summary>
+	/// Modular subtraction: (x - y) mod Q, result in [1..Q] where Q represents 0 mod Q.
+	/// Matches the C formula: <c>d = y-x; d += Q &amp; (d&gt;&gt;16); return Q-d;</c>
+	/// </summary>
 	public virtual int Mq18433Sub(int x, int y) {
 		int d = y - x;
 		d += Q & (d >> 16);
 		return Q - d;
 	}
 
-	/*
-	 * Compute Q0I constant for Montgomery reduction
-	 * Q0I = -Q^{-1} mod 2^16
-	 */
+	/// <summary>
+	/// Compute Q0I constant for Montgomery reduction
+	/// Q0I = -Q^{-1} mod 2^16
+	/// </summary>
 	private int ComputeQ0I() {
 		// Extended Euclidean algorithm to find modular inverse
 		int r0 = Q;
@@ -1017,10 +1007,10 @@ public partial class HawkSigner : IMessageSigner {
 		return (-t0) & 0xFFFF;
 	}
 
-	/*
-	 * Inverse NTT matching C mq18433_iNTT exactly.
-	 * 1/n normalization is embedded in the iGM twiddle factors.
-	 */
+	/// <summary>
+	/// Inverse NTT matching C mq18433_iNTT exactly.
+	/// 1/n normalization is embedded in the iGM twiddle factors.
+	/// </summary>
 	public virtual void Mq18433INTT(int logn, short[] a, int aOffset) {
 		if (logn == 0) {
 			return;
@@ -1046,9 +1036,7 @@ public partial class HawkSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Modular inverse using extended Euclidean algorithm
-	 */
+	/// <summary>Modular inverse using extended Euclidean algorithm</summary>
 	private static int ModInverse(int a, int mod) {
 		int t = 0;
 		int newT = 1;
@@ -1072,43 +1060,35 @@ public partial class HawkSigner : IMessageSigner {
 		return t;
 	}
 
-	/*
-	 * Convert a number to Montgomery form
-	 */
+	/// <summary>Convert a number to Montgomery form</summary>
 	public virtual int Mq18433ToMonty(int x) {
 		return Mq18433MontyRed(x * R2);
 	}
 
-	/*
-	 * Alias for mq18433INTT kept for compatibility.
-	 */
+	/// <summary>Alias for mq18433INTT kept for compatibility.</summary>
 	public virtual void Mq18433INTTWithScaling(int logn, short[] a, int aOffset) {
 		Mq18433INTT(logn, a, aOffset);
 	}
 
-	/*
-	 * Compute half: x/2 mod Q. Constant-time: x is a secret-derived INTT
-	 * butterfly intermediate (each butterfly calls this O(n log n) per signing
-	 * INTT), so the "is x odd" branch must not be data-dependent. Same pattern
-	 * as HawkEngine.mpHalf — fold the conditional `+ Q` (only applied when x is
-	 * odd, to keep the result an integer) into a branchless mask.
-	 */
+	/// <summary>
+	/// Compute half: x/2 mod Q. Constant-time: x is a secret-derived INTT
+	/// butterfly intermediate (each butterfly calls this O(n log n) per signing
+	/// INTT), so the "is x odd" branch must not be data-dependent. Same pattern
+	/// as HawkEngine.mpHalf — fold the conditional `+ Q` (only applied when x is
+	/// odd, to keep the result an integer) into a branchless mask.
+	/// </summary>
 	public virtual int Mq18433Half(int x) {
 		return (x + (Q & -(x & 1))) >> 1;
 	}
 
-	/*
-	 * Alternative half implementation using modular inverse of 2
-	 */
+	/// <summary>Alternative half implementation using modular inverse of 2</summary>
 	public virtual int Mq18433HalfMonty(int x) {
 		// 2^{-1} mod Q = (Q + 1) / 2 since Q is prime and odd
 		int inv2 = (Q + 1) >> 1;
 		return Mq18433MontyMul(x, inv2);
 	}
 
-	/*
-	 * Compute R2 = (2^16)^2 mod Q for Montgomery conversion
-	 */
+	/// <summary>Compute R2 = (2^16)^2 mod Q for Montgomery conversion</summary>
 	private int ComputeR2() {
 		long r = 1L << 16;
 		// 2^16
@@ -1117,9 +1097,7 @@ public partial class HawkSigner : IMessageSigner {
 		return (int)(r2 % Q);
 	}
 
-	/*
-	 * Apply signed normalization to polynomial coefficients
-	 */
+	/// <summary>Apply signed normalization to polynomial coefficients</summary>
 	public static void Mq18433PolySnorm(int logn, short[] d, int dOffset) {
 		int n = 1 << logn;
 		for (int u = 0; u < n; u++) {
@@ -1127,23 +1105,21 @@ public partial class HawkSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Signed normalization: convert to range [-floor((Q-1)/2), floor((Q-1)/2)].
-	 * Constant-time: x is a secret-derived NTT coefficient (signing computes
-	 * f*x1 - g*x0 over secret f, g and sampled x), so the "is x > Q/2" branch
-	 * must not be data-dependent. We compute a -1/0 mask from the sign of
-	 * (Q/2 - x) and apply it; byte-identical to the original on all inputs in
-	 * the polynomial's range.
-	 */
+	/// <summary>
+	/// Signed normalization: convert to range [-floor((Q-1)/2), floor((Q-1)/2)].
+	/// Constant-time: x is a secret-derived NTT coefficient (signing computes
+	/// f*x1 - g*x0 over secret f, g and sampled x), so the "is x &gt; Q/2" branch
+	/// must not be data-dependent. We compute a -1/0 mask from the sign of
+	/// (Q/2 - x) and apply it; byte-identical to the original on all inputs in
+	/// the polynomial's range.
+	/// </summary>
 	public static int Mq18433Snorm(int x) {
 		int mask = ((Q >> 1) - x) >> 31;
 		// -1 if x > Q/2, 0 otherwise
 		return x - (Q & mask);
 	}
 
-	/*
-	 * Alternative signed normalization with proper bounds
-	 */
+	/// <summary>Alternative signed normalization with proper bounds</summary>
 	public static int Mq18433SnormSafe(int x) {
 		x %= Q;
 		if (x > Q / 2) {
@@ -1157,12 +1133,12 @@ public partial class HawkSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Returned value:
-	 * 1   first non-zero coefficient of s is positive
-	 * -1   first non-zero coefficient of s is negative
-	 * 0   s is entirely zero
-	 */
+	/// <summary>
+	/// Returned value:
+	/// 1   first non-zero coefficient of s is positive
+	/// -1   first non-zero coefficient of s is negative
+	/// 0   s is entirely zero
+	/// </summary>
 	public static int PolySymBreak(int logn, short[] s, int sOffset) {
 		// Matches C's poly_symbreak exactly:
 		//   returns 0 if polynomial is all-zero
@@ -1190,9 +1166,7 @@ public partial class HawkSigner : IMessageSigner {
 		return r;
 	}
 
-	/*
-	 * Alternative implementation with explicit sign detection
-	 */
+	/// <summary>Alternative implementation with explicit sign detection</summary>
 	public static int PolySymBreakExplicit(int logn, short[] s, int sOffset) {
 		int n = 1 << logn;
 		for (int u = 0; u < n; u++) {
@@ -1204,12 +1178,12 @@ public partial class HawkSigner : IMessageSigner {
 		return 0;
 	}
 
-	/*
-	 * Encode the signature, with output length exactly sigLen bytes.
-	 * Padding is applied if necessary. Returned value is 1 on success, 0
-	 * on error; an error is reported if the signature does not fit in the
-	 * provided buffer.
-	 */
+	/// <summary>
+	/// Encode the signature, with output length exactly sigLen bytes.
+	/// Padding is applied if necessary. Returned value is 1 on success, 0
+	/// on error; an error is reported if the signature does not fit in the
+	/// provided buffer.
+	/// </summary>
 	public static bool EncodeSig(int logn, byte[] sig, int sigOffset, int sigLen, byte[] salt, int saltOffset, int saltLen, short[] s1, int s1Offset) {
 		int n = 1 << logn;
 		int low = (logn == 10) ? 6 : 5;
@@ -1546,9 +1520,7 @@ public partial class HawkSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Main signing function compatible with the crypto_sign API
-	 */
+	/// <summary>Main signing function compatible with the crypto_sign API</summary>
 	public virtual int CryptoSign(byte[] sm, long[] smlen, byte[] m, long mlen, byte[] sk, int logn) {
 		// Calculate temporary buffer size
 		int tmpSize = HawkTmpSizeSign(logn);
@@ -1575,9 +1547,7 @@ public partial class HawkSigner : IMessageSigner {
 		return 0;
 	}
 
-	/*
-	 * Alternative signature with simpler Java-style API
-	 */
+	/// <summary>Alternative signature with simpler Java-style API</summary>
 	public virtual byte[] Sign(byte[] message, byte[] privateKey, int logn) {
 		long mlen = message.Length;
 		long[] smlen = new long[1];
@@ -1592,9 +1562,7 @@ public partial class HawkSigner : IMessageSigner {
 		return sm;
 	}
 
-	/*
-	 * Start the signing process - initialize SHAKE context
-	 */
+	/// <summary>Start the signing process - initialize SHAKE context</summary>
 	public static void HawkSignStart(ShakeDigest sc) {
 		// Reset the SHAKE context for a new signing operation
 		sc.Reset();

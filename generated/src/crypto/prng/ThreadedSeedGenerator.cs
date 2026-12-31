@@ -2,12 +2,8 @@ namespace Org.BouncyCastle.Crypto.Prng;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A thread based seed generator - one source of randomness.
- * <p>
- * Based on an idea from Marcus Lippert.
- * </p>
- */
+/// <summary>A thread based seed generator - one source of randomness.</summary>
+/// <remarks>Based on an idea from Marcus Lippert.</remarks>
 public partial class ThreadedSeedGenerator {
 	internal partial class SeedGenerator : Runnable {
 		internal volatile int counter = 0;
@@ -57,17 +53,15 @@ public partial class ThreadedSeedGenerator {
 		}
 	}
 
-	/*
-	 * Generate seed bytes. Set fast to false for best quality.
-	 * <p>
-	 * If fast is set to true, the code should be round about 8 times faster when
-	 * generating a long sequence of random bytes. 20 bytes of random values using
-	 * the fast mode take less than half a second on a Nokia e70. If fast is set to false,
-	 * it takes round about 2500 ms.
-	 * </p>
-	 * @param numBytes the number of bytes to generate
-	 * @param fast true if fast mode should be used
-	 */
+	/// <summary>Generate seed bytes. Set fast to false for best quality.</summary>
+	/// <param name="numBytes">the number of bytes to generate</param>
+	/// <param name="fast">true if fast mode should be used</param>
+	/// <remarks>
+	/// If fast is set to true, the code should be round about 8 times faster when
+	/// generating a long sequence of random bytes. 20 bytes of random values using
+	/// the fast mode take less than half a second on a Nokia e70. If fast is set to false,
+	/// it takes round about 2500 ms.
+	/// </remarks>
 	public virtual byte[] GenerateSeed(int numBytes, bool fast) {
 		ThreadedSeedGenerator.SeedGenerator gen = new ThreadedSeedGenerator.SeedGenerator();
 		return gen.GenerateSeed(numBytes, fast);

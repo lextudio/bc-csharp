@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Crypto.Kems.Cmce;
 using Org.BouncyCastle.Sharpen;
 using Interleave = Org.BouncyCastle.Math.Raw.Interleave;
 
-/*
- * @deprecated Now believed unsafe to use - will be removed in a future release.
- */
+/// <remarks>Deprecated. Now believed unsafe to use - will be removed in a future release.</remarks>
 internal sealed partial class GF12 : GF {
 	internal GF12() {
 	}

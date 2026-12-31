@@ -2,10 +2,8 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Base interface for a carrier object for a TLS session.
- */
-public partial interface TlsSession {
+/// <summary>Base interface for a carrier object for a TLS session.</summary>
+public partial interface ITlsSession {
 	SessionParameters ExportSessionParameters();
 
 	byte[] SessionID { get; }

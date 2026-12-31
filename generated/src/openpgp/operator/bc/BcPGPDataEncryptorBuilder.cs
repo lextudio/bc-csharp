@@ -19,10 +19,10 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using SymmetricEncIntegrityPacket = Org.BouncyCastle.Bcpg.SymmetricEncIntegrityPacket;
 using SymmetricKeyUtilities = Org.BouncyCastle.Bcpg.SymmetricKeyUtilities;
 
-/*
- * {@link PGPDataEncryptorBuilder} implementation that uses the Bouncy Castle lightweight API to
- * implement cryptographic primitives.
- */
+/// <summary>
+/// <see cref="IPgpDataEncryptorBuilder"/> implementation that uses the Bouncy Castle lightweight API to
+/// implement cryptographic primitives.
+/// </summary>
 public partial class BcPgpDataEncryptorBuilder : IPgpDataEncryptorBuilder {
 	private SecureRandom random;
 
@@ -37,12 +37,10 @@ public partial class BcPgpDataEncryptorBuilder : IPgpDataEncryptorBuilder {
 
 	private int chunkSize;
 
-	/*
-	 * Constructs a new data encryptor builder for a specified cipher type.
-	 *
-	 * @param encAlgorithm one of the {@link SymmetricKeyAlgorithmTags supported symmetric cipher
-	 *                     algorithms}. May not be {@link SymmetricKeyAlgorithmTags#NULL}.
-	 */
+	/// <summary>Constructs a new data encryptor builder for a specified cipher type.</summary>
+	/// <param name="encAlgorithm">
+	/// one of the <see cref="ISymmetricKeyAlgorithmTags">supported symmetric cipher algorithms</see>. May not be <see cref="ISymmetricKeyAlgorithmTags.Null"/>.
+	/// </param>
 	public BcPgpDataEncryptorBuilder(int encAlgorithm) {
 		this.encAlgorithm = encAlgorithm;
 		if (encAlgorithm == 0) {
@@ -50,12 +48,9 @@ public partial class BcPgpDataEncryptorBuilder : IPgpDataEncryptorBuilder {
 		}
 	}
 
-	/*
-	 * Sets whether the resulting encrypted data will be protected using an integrity packet.
-	 *
-	 * @param withIntegrityPacket true if an integrity packet is to be included, false otherwise.
-	 * @return the current builder.
-	 */
+	/// <summary>Sets whether the resulting encrypted data will be protected using an integrity packet.</summary>
+	/// <param name="withIntegrityPacket">true if an integrity packet is to be included, false otherwise.</param>
+	/// <returns>the current builder.</returns>
 	public virtual BcPgpDataEncryptorBuilder SetWithIntegrityPacket(bool withIntegrityPacket) {
 		this.withIntegrityPacket = withIntegrityPacket;
 		return this;
@@ -71,18 +66,16 @@ public partial class BcPgpDataEncryptorBuilder : IPgpDataEncryptorBuilder {
 		return this;
 	}
 
-	/*
-	 * Sets whether the resulting encrypted data will be protected using an AEAD mode.
-	 * <p>
-	 * The chunkSize is used as a power of two, result in blocks (1 &lt;&lt; chunkSize) containing data
-	 * with an extra 16 bytes for the tag. The minimum chunkSize is 6.
-	 *
-	 * @param aeadAlgorithm the AEAD mode to use.
-	 * @param chunkSize     the size of the chunks to be processed with each nonce.
-	 * @return builder
-	 */
+	/// <summary>Sets whether the resulting encrypted data will be protected using an AEAD mode.</summary>
+	/// <param name="aeadAlgorithm">the AEAD mode to use.</param>
+	/// <param name="chunkSize">the size of the chunks to be processed with each nonce.</param>
+	/// <returns>builder</returns>
+	/// <remarks>
+	/// The chunkSize is used as a power of two, result in blocks (1 &lt;&lt; chunkSize) containing data
+	/// with an extra 16 bytes for the tag. The minimum chunkSize is 6.
+	/// </remarks>
 	public virtual BcPgpDataEncryptorBuilder SetWithAEAD(int aeadAlgorithm, int chunkSize) {
-		if (encAlgorithm != ISymmetricKeyAlgorithmTags.AES_128 && encAlgorithm != ISymmetricKeyAlgorithmTags.AES_192 && encAlgorithm != ISymmetricKeyAlgorithmTags.AES_256 && encAlgorithm != ISymmetricKeyAlgorithmTags.CAMELLIA_128 && encAlgorithm != ISymmetricKeyAlgorithmTags.CAMELLIA_192 && encAlgorithm != ISymmetricKeyAlgorithmTags.CAMELLIA_256) {
+		if (encAlgorithm != ISymmetricKeyAlgorithmTags.Aes128 && encAlgorithm != ISymmetricKeyAlgorithmTags.Aes192 && encAlgorithm != ISymmetricKeyAlgorithmTags.Aes256 && encAlgorithm != ISymmetricKeyAlgorithmTags.Camellia128 && encAlgorithm != ISymmetricKeyAlgorithmTags.Camellia192 && encAlgorithm != ISymmetricKeyAlgorithmTags.Camellia256) {
 			throw new System.InvalidOperationException("AEAD algorithms can only be used with AES and Camellia");
 		}
 		if (chunkSize < 6) {
@@ -93,41 +86,46 @@ public partial class BcPgpDataEncryptorBuilder : IPgpDataEncryptorBuilder {
 		return this;
 	}
 
-	/*
-	 * Provide a user defined source of randomness.
-	 * <p>
-	 * If no SecureRandom is configured, a default SecureRandom will be used.
-	 * </p>
-	 *
-	 * @param random the secure random to be used.
-	 * @return the current builder.
-	 */
+	/// <summary>Provide a user defined source of randomness.</summary>
+	/// <param name="random">the secure random to be used.</param>
+	/// <returns>the current builder.</returns>
+	/// <remarks>If no SecureRandom is configured, a default SecureRandom will be used.</remarks>
 	public virtual BcPgpDataEncryptorBuilder SetSecureRandom(SecureRandom random) {
 		this.random = random;
 		return this;
 	}
 
-	public virtual int GetAlgorithm() {
-		return encAlgorithm;
-	}
-
-	public virtual int GetAeadAlgorithm() {
-		return aeadAlgorithm;
-	}
-
-	public virtual int GetChunkSize() {
-		return chunkSize;
-	}
-
-	public virtual bool IsV5StyleAEAD() {
-		return isV5StyleAEAD;
-	}
-
-	public virtual SecureRandom GetSecureRandom() {
-		if (random == null) {
-			random = new SecureRandom();
+	public virtual int Algorithm {
+		get {
+			return encAlgorithm;
 		}
-		return random;
+	}
+
+	public virtual int AeadAlgorithm {
+		get {
+			return aeadAlgorithm;
+		}
+	}
+
+	public virtual int ChunkSize {
+		get {
+			return chunkSize;
+		}
+	}
+
+	public virtual bool IsV5StyleAEAD {
+		get {
+			return isV5StyleAEAD;
+		}
+	}
+
+	public virtual SecureRandom SecureRandom {
+		get {
+			if (random == null) {
+				random = new SecureRandom();
+			}
+			return random;
+		}
 	}
 
 	public virtual IPgpDataEncryptor Build(byte[] keyBytes) {
@@ -166,15 +164,19 @@ public partial class BcPgpDataEncryptorBuilder : IPgpDataEncryptorBuilder {
 			return new CipherOutputStream(@out, c);
 		}
 
-		public virtual IPgpDigestCalculator GetIntegrityCalculator() {
-			if (outer_.withIntegrityPacket) {
-				return new Sha1pgpDigestCalculator();
+		public virtual IPgpDigestCalculator IntegrityCalculator {
+			get {
+				if (outer_.withIntegrityPacket) {
+					return new Sha1pgpDigestCalculator();
+				}
+				return null;
 			}
-			return null;
 		}
 
-		public virtual int GetBlockSize() {
-			return c.GetBlockSize();
+		public virtual int BlockSize {
+			get {
+				return c.BlockSize;
+			}
 		}
 
 		internal readonly BcPgpDataEncryptorBuilder outer_;
@@ -189,15 +191,14 @@ public partial class BcPgpDataEncryptorBuilder : IPgpDataEncryptorBuilder {
 
 		internal readonly byte[] iv;
 
-		/*
-		 * Create a new data decryptor using AEAD.
-		 * If the OpenPGP v5 style AEAD is used, keyBytes contains the key. The IV is randomly generated.
-		 * If however OpenPGP v6 style AEAD is used, keyBytes contains M+N-8 bytes.
-		 * The first M bytes contain the key, the remaining N-8 bytes contain the IV.
-		 *
-		 * @param keyBytes key or key and iv
-		 * @throws PGPException
-		 */
+		/// <summary>
+		/// Create a new data decryptor using AEAD.
+		/// If the OpenPGP v5 style AEAD is used, keyBytes contains the key. The IV is randomly generated.
+		/// If however OpenPGP v6 style AEAD is used, keyBytes contains M+N-8 bytes.
+		/// The first M bytes contain the key, the remaining N-8 bytes contain the IV.
+		/// </summary>
+		/// <param name="keyBytes">key or key and iv</param>
+		/// <exception cref="PgpException"></exception>
 		internal MyAeadDataEncryptor(BcPgpDataEncryptorBuilder outer_, byte[] keyBytes) {
 			this.outer_ = outer_;
 			this.isV5StyleAEAD = keyBytes.Length == SymmetricKeyUtilities.GetKeyLengthInOctets((global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag)(outer_.encAlgorithm));
@@ -205,7 +206,7 @@ public partial class BcPgpDataEncryptorBuilder : IPgpDataEncryptorBuilder {
 				this.keyBytes = keyBytes;
 				// V5 has a random IV
 				this.iv = new byte[AeadUtilities.GetIVLength((global::Org.BouncyCastle.Bcpg.AeadAlgorithmTag)((sbyte)((byte)outer_.aeadAlgorithm)))];
-				outer_.GetSecureRandom().NextBytes(iv);
+				outer_.SecureRandom.NextBytes(iv);
 			}
 			else {
 				// V6 has the IV appended to the message key, so we need to split it.
@@ -225,24 +226,34 @@ public partial class BcPgpDataEncryptorBuilder : IPgpDataEncryptorBuilder {
 			}
 		}
 
-		public virtual IPgpDigestCalculator GetIntegrityCalculator() {
-			return null;
+		public virtual IPgpDigestCalculator IntegrityCalculator {
+			get {
+				return null;
+			}
 		}
 
-		public virtual int GetBlockSize() {
-			return c.UnderlyingCipher.GetBlockSize();
+		public virtual int BlockSize {
+			get {
+				return c.UnderlyingCipher.GetBlockSize();
+			}
 		}
 
-		public virtual int GetAEADAlgorithm() {
-			return outer_.aeadAlgorithm;
+		public virtual int AEADAlgorithm {
+			get {
+				return outer_.aeadAlgorithm;
+			}
 		}
 
-		public virtual int GetChunkSize() {
-			return outer_.chunkSize;
+		public virtual int ChunkSize {
+			get {
+				return outer_.chunkSize;
+			}
 		}
 
-		public virtual byte[] GetIV() {
-			return Arrays.Clone(iv);
+		public virtual byte[] IV {
+			get {
+				return Arrays.Clone(iv);
+			}
 		}
 
 		internal readonly BcPgpDataEncryptorBuilder outer_;

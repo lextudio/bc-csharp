@@ -15,23 +15,21 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <p>
- * Defined in <a href="https://datatracker.ietf.org/doc/rfc9629/">RFC 9629</a>.
- * </p>
- * <pre>
- *   KEMRecipientInfo ::= SEQUENCE {
- *     version CMSVersion,  -- always set to 0
- *     rid RecipientIdentifier,
- *     kem KEMAlgorithmIdentifier,
- *     kemct OCTET STRING,
- *     kdf KeyDerivationAlgorithmIdentifier,
- *     kekLength INTEGER (1..65535),
- *     ukm [0] EXPLICIT UserKeyingMaterial OPTIONAL,
- *     wrap KeyEncryptionAlgorithmIdentifier,
- *     encryptedKey EncryptedKey }
- * </pre>
- */
+/// <summary>Defined in <see href="https://datatracker.ietf.org/doc/rfc9629/">RFC 9629</see>.</summary>
+/// <remarks>
+/// <code>
+///   KEMRecipientInfo ::= SEQUENCE {
+///     version CMSVersion,  -- always set to 0
+///     rid RecipientIdentifier,
+///     kem KEMAlgorithmIdentifier,
+///     kemct OCTET STRING,
+///     kdf KeyDerivationAlgorithmIdentifier,
+///     kekLength INTEGER (1..65535),
+///     ukm [0] EXPLICIT UserKeyingMaterial OPTIONAL,
+///     wrap KeyEncryptionAlgorithmIdentifier,
+///     encryptedKey EncryptedKey }
+/// </code>
+/// </remarks>
 public partial class KemRecipientInfo : Asn1Encodable {
 	private static readonly BigInteger MAX_KEK_LENGTH = BigInteger.ValueOf(65535);
 
@@ -91,7 +89,7 @@ public partial class KemRecipientInfo : Asn1Encodable {
 			if (seq.Count != 9) {
 				throw new System.ArgumentException("bad sequence size: " + seq.Count);
 			}
-			ukm = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(elt++), IBerTags.CONTEXT_SPECIFIC, 0), true);
+			ukm = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(elt++), IBerTags.ContextSpecific, 0), true);
 		}
 		else {
 			if (seq.Count != 8) {
@@ -113,12 +111,12 @@ public partial class KemRecipientInfo : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Check the kekLength is in the ASN.1 range (1..65535). The comparison is made on the
-	 * BigInteger value - an out of range value may be too large for an int, and calling
-	 * ASN1Integer.intValueExact() on one of those throws ArithmeticException before the
-	 * range check that is meant to reject it can be applied.
-	 */
+	/// <summary>
+	/// Check the kekLength is in the ASN.1 range (1..65535). The comparison is made on the
+	/// BigInteger value - an out of range value may be too large for an int, and calling
+	/// ASN1Integer.intValueExact() on one of those throws ArithmeticException before the
+	/// range check that is meant to reject it can be applied.
+	/// </summary>
 	private static void CheckKekLength(DerInteger kekLength) {
 		BigInteger value = kekLength.Value;
 		if (value.CompareTo(MAX_KEK_LENGTH) > 0) {
@@ -153,14 +151,15 @@ public partial class KemRecipientInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return the size of the key-encryption key, in octets. RFC 9629 requires this to be
-	 * consistent with the algorithm named in the wrap field.
-	 *
-	 * @return the kekLength field, always in the range 1..65535.
-	 */
-	public virtual int GetKekLength() {
-		return kekLength.IntValueExact;
+	/// <summary>
+	/// Return the size of the key-encryption key, in octets. RFC 9629 requires this to be
+	/// consistent with the algorithm named in the wrap field.
+	/// </summary>
+	/// <value>the kekLength field, always in the range 1..65535.</value>
+	public virtual int KekLength {
+		get {
+			return kekLength.IntValueExact;
+		}
 	}
 
 	public virtual AlgorithmIdentifier Wrap {

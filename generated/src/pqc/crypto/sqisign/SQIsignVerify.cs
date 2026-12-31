@@ -5,22 +5,24 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * SQIsign verification: port of {@code src/verification/ref/lvlx/verify.c} and of {@code hash_to_challenge} in
- * {@code common.c}, which signing uses too (Algorithm 3.24 of the specification).
- * <p>
- * From the public key and the challenge the verifier recomputes the challenge curve E_chl, the codomain of a
- * 2^lambda-isogeny from E_pk; it rebuilds the canonical bases of E_chl and of the auxiliary curve E_aux from the
- * hints, moves the first by the signature's matrix, and takes the pair as the kernel of a chain of RESPONSE_BITS
- * (2, 2)-isogenies from E_chl x E_aux. The chain must split, and the challenge must be the hash of the public key,
- * the first codomain curve E_com and the message. Every check of the C code is made, in its order, and the decoders
- * reject a coordinate of p or more (see {@link SQIsignEncode}).
- * </p>
- * <p>
- * Like the C code, this accepts more than one encoding of a signature: A(E_aux) need not be in normal form, and
- * the top two bits of the matrix entries are only partly determined by the chain (see {@link SQIsignSigner}).
- * </p>
- */
+/// <summary>
+/// SQIsign verification: port of <c>src/verification/ref/lvlx/verify.c</c> and of <c>hash_to_challenge</c> in
+/// <c>common.c</c>, which signing uses too (Algorithm 3.24 of the specification).
+/// </summary>
+/// <remarks>
+/// <para>
+/// From the public key and the challenge the verifier recomputes the challenge curve E_chl, the codomain of a
+/// 2^lambda-isogeny from E_pk; it rebuilds the canonical bases of E_chl and of the auxiliary curve E_aux from the
+/// hints, moves the first by the signature's matrix, and takes the pair as the kernel of a chain of RESPONSE_BITS
+/// (2, 2)-isogenies from E_chl x E_aux. The chain must split, and the challenge must be the hash of the public key,
+/// the first codomain curve E_com and the message. Every check of the C code is made, in its order, and the decoders
+/// reject a coordinate of p or more (see <see cref="SQIsignEncode"/>).
+/// </para>
+/// <para>
+/// Like the C code, this accepts more than one encoding of a signature: A(E_aux) need not be in normal form, and
+/// the top two bits of the matrix entries are only partly determined by the chain (see <see cref="SQIsignSigner"/>).
+/// </para>
+/// </remarks>
 internal sealed partial class SQIsignVerify {
 	private static readonly byte[] DOMAIN = new byte[] { unchecked((byte)('S')), unchecked((byte)('Q')), unchecked((byte)('I')) };
 
@@ -36,11 +38,11 @@ internal sealed partial class SQIsignVerify {
 		this.ec = engine.ec;
 	}
 
-	/*
-	 * {@code hash_to_challenge}: SHAKE256("SQI" || pk || A(E_com) || message), the first CHALLENGE_BYTES bytes read as
-	 * a little-endian integer. E_com must have C = 1, as the chains leave their codomains: like C, this encodes A
-	 * without dividing by C.
-	 */
+	/// <summary>
+	/// <c>hash_to_challenge</c>: SHAKE256("SQI" || pk || A(E_com) || message), the first CHALLENGE_BYTES bytes read as
+	/// a little-endian integer. E_com must have C = 1, as the chains leave their codomains: like C, this encodes A
+	/// without dividing by C.
+	/// </summary>
 	internal BigInteger HashToChallenge(SQIsignPublicKeyData pk, EcCurve comCurve, byte[] message) {
 		// First we encode the public key to bytes and append the Montgomery A-invariant of the commitment curve.
 		byte[] buf = new byte[engine.publicKeyBytes + engine.fp2EncodedBytes];
@@ -55,12 +57,12 @@ internal sealed partial class SQIsignVerify {
 		return SQIsignEncode.DecodeDigits(scalar, 0, scalar.Length);
 	}
 
-	/*
-	 * {@code check_canonical_basis_change_matrix}: whether the matrix entries are canonical representatives modulo
-	 * 2^(RESPONSE_BITS + 2), and the matrix is normalized: the first entry, in the order m00, m01, m10, m11, that is
-	 * neither 0 nor 2^(RESPONSE_BITS + 1), if any, is below 2^(RESPONSE_BITS + 1). Of a matrix and its negative, which
-	 * give the same points up to sign, exactly one is normalized (both if every entry is 0 or 2^(RESPONSE_BITS + 1)).
-	 */
+	/// <summary>
+	/// <c>check_canonical_basis_change_matrix</c>: whether the matrix entries are canonical representatives modulo
+	/// 2^(RESPONSE_BITS + 2), and the matrix is normalized: the first entry, in the order m00, m01, m10, m11, that is
+	/// neither 0 nor 2^(RESPONSE_BITS + 1), if any, is below 2^(RESPONSE_BITS + 1). Of a matrix and its negative, which
+	/// give the same points up to sign, exactly one is normalized (both if every entry is 0 or 2^(RESPONSE_BITS + 1)).
+	/// </summary>
 	internal bool CheckCanonicalBasisChangeMatrix(SQIsignSignature sig) {
 		BigInteger mid = BigIntegers.One.ShiftLeft(engine.responseBits + SQIsignEngine.HD_EXTRA_TORSION - 1);
 		BigInteger bound = mid.ShiftLeft(1);
@@ -85,10 +87,10 @@ internal sealed partial class SQIsignVerify {
 		return true;
 	}
 
-	/*
-	 * {@code compute_challenge_verify}: E_chall = the codomain, in normal form, of the 2^lambda-isogeny from E_pk
-	 * with kernel generated by [4](P + [chl]Q), for (P, Q) the canonical basis of E_pk[2^(lambda + 2)] from the hint.
-	 */
+	/// <summary>
+	/// <c>compute_challenge_verify</c>: E_chall = the codomain, in normal form, of the 2^lambda-isogeny from E_pk
+	/// with kernel generated by [4](P + [chl]Q), for (P, Q) the canonical basis of E_pk[2^(lambda + 2)] from the hint.
+	/// </summary>
 	private bool ComputeChallengeVerify(EcCurve eChall, SQIsignSignature sig, EcCurve ePk, int hintPk) {
 		// Set domain and length of 2^n isogeny
 		EcCurve phiChallCurve = EcCurve.CopyOf(ePk);
@@ -107,12 +109,12 @@ internal sealed partial class SQIsignVerify {
 		return engine.ecIsog.Isogeny2Chain(eChall, phiChallCurve, kernel, length);
 	}
 
-	/*
-	 * {@code matrix_scalar_application_even_basis}: for the matrix [[a, c], [b, d]], replaces (P, Q) of bas by
-	 * ([a]P + [b]Q, [c]P + [d]Q), with the variable-time multiplication over the low f bits of the entries, which
-	 * {@link #checkCanonicalBasisChangeMatrix} has made the whole entries. P - Q is left as it was: the verifier only
-	 * needs the two points.
-	 */
+	/// <summary>
+	/// <c>matrix_scalar_application_even_basis</c>: for the matrix [[a, c], [b, d]], replaces (P, Q) of bas by
+	/// ([a]P + [b]Q, [c]P + [d]Q), with the variable-time multiplication over the low f bits of the entries, which
+	/// <c>checkCanonicalBasisChangeMatrix</c> has made the whole entries. P - Q is left as it was: the verifier only
+	/// needs the two points.
+	/// </summary>
 	private bool MatrixScalarApplicationEvenBasis(EcBasis bas, EcCurve E, BigInteger[][] mat, int f) {
 		EcBasis tmpBas = EcBasis.CopyOf(bas);
 		// For a matrix [[a, c], [b, d]] we compute:
@@ -125,10 +127,10 @@ internal sealed partial class SQIsignVerify {
 		return ec.BiscalarMulVerif(bas.Q, mat[0][1], mat[1][1], f, tmpBas, E);
 	}
 
-	/*
-	 * {@code challenge_and_aux_basis_verify}: the canonical bases of E_chall and E_aux of order 2^(RESPONSE_BITS + 2)
-	 * from the signature's hints, the first moved by the signature's matrix.
-	 */
+	/// <summary>
+	/// <c>challenge_and_aux_basis_verify</c>: the canonical bases of E_chall and E_aux of order 2^(RESPONSE_BITS + 2)
+	/// from the signature's hints, the first moved by the signature's matrix.
+	/// </summary>
 	private bool ChallengeAndAuxBasisVerify(EcBasis bChallCan, EcBasis bAuxCan, EcCurve eChall, EcCurve eAux, SQIsignSignature sig) {
 		int e = engine.responseBits + SQIsignEngine.HD_EXTRA_TORSION;
 		if (!engine.ecBasis.ToBasis2fFromHint(bChallCan, eChall, e, sig.hintChall)) {
@@ -141,11 +143,11 @@ internal sealed partial class SQIsignVerify {
 		return MatrixScalarApplicationEvenBasis(bChallCan, eChall, sig.matBchallCanToBChall, e);
 	}
 
-	/*
-	 * {@code compute_commitment_curve_verify}: E_com = the first codomain curve of the chain of RESPONSE_BITS
-	 * (2, 2)-isogenies from E_chall x E_aux whose kernel the two bases give, in verification mode. Returns false,
-	 * leaving E_com as it was, if the codomain does not split.
-	 */
+	/// <summary>
+	/// <c>compute_commitment_curve_verify</c>: E_com = the first codomain curve of the chain of RESPONSE_BITS
+	/// (2, 2)-isogenies from E_chall x E_aux whose kernel the two bases give, in verification mode. Returns false,
+	/// leaving E_com as it was, if the codomain does not split.
+	/// </summary>
 	private bool ComputeCommitmentCurveVerify(EcCurve eCom, EcBasis bChallCan, EcBasis bAuxCan, EcCurve eChall, EcCurve eAux) {
 		// now compute the dim2 isogeny from Echall x E_aux -> E_com x E_aux' of kernel B_chall_can x B_aux_can
 		// first we set-up the kernel
@@ -165,7 +167,7 @@ internal sealed partial class SQIsignVerify {
 		return codomainSplits;
 	}
 
-	/* {@code protocols_verify}: whether sig is a valid signature of message m under pk. */
+	/// <summary><c>protocols_verify</c>: whether sig is a valid signature of message m under pk.</summary>
 	internal bool ProtocolsVerify(SQIsignSignature sig, SQIsignPublicKeyData pk, byte[] m) {
 		if (!CheckCanonicalBasisChangeMatrix(sig)) {
 			return false;
@@ -204,10 +206,10 @@ internal sealed partial class SQIsignVerify {
 		return chkChall.Equals(sig.challCoeff);
 	}
 
-	/*
-	 * {@code sqisign_verify}: whether signature is a valid signature of message under the encoded public key pk.
-	 * Returns false for a signature or key of the wrong length, and for an encoding that is not canonical.
-	 */
+	/// <summary>
+	/// <c>sqisign_verify</c>: whether signature is a valid signature of message under the encoded public key pk.
+	/// Returns false for a signature or key of the wrong length, and for an encoding that is not canonical.
+	/// </summary>
 	internal bool VerifySignature(byte[] pk, byte[] message, byte[] signature) {
 		if (signature.Length != engine.signatureBytes || pk.Length != engine.publicKeyBytes) {
 			return false;

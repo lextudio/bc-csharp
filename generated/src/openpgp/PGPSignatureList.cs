@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * A list of PGP signatures - normally in the signature block after literal data.
- */
+/// <summary>A list of PGP signatures - normally in the signature block after literal data.</summary>
 public partial class PgpSignatureList : global::Org.BouncyCastle.Utilities.IIterable<PgpSignature> {
 	internal PgpSignature[] sigs;
 
@@ -35,9 +33,7 @@ public partial class PgpSignatureList : global::Org.BouncyCastle.Utilities.IIter
 		}
 	}
 
-	/*
-	 * Support method for Iterable where available.
-	 */
+	/// <summary>Support method for Iterable where available.</summary>
 	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpSignature> Iterator() {
 		return new Arrays.Iterator<PgpSignature>(sigs);
 	}

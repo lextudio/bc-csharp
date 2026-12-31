@@ -27,11 +27,6 @@ public partial class X931Rng {
 
 	private long mReseedCounter = 1;
 
-	/*
-	 *
-	 * @param engine
-	 * @param entropySource
-	 */
 	public X931Rng(IBlockCipher engine, byte[] dateTimeVector, IEntropySource entropySource) {
 		this.mEngine = engine;
 		this.mEntropySource = entropySource;
@@ -41,14 +36,10 @@ public partial class X931Rng {
 		this.mR = new byte[engine.GetBlockSize()];
 	}
 
-	/*
-	 * Populate a passed in array with random data.
-	 *
-	 * @param output output array for generated bits.
-	 * @param predictionResistant true if a reseed should be forced, false otherwise.
-	 *
-	 * @return number of bits generated, -1 if a reseed required.
-	 */
+	/// <summary>Populate a passed in array with random data.</summary>
+	/// <param name="output">output array for generated bits.</param>
+	/// <param name="predictionResistant">true if a reseed should be forced, false otherwise.</param>
+	/// <returns>number of bits generated, -1 if a reseed required.</returns>
 	internal virtual int Generate(byte[] output, bool predictionResistant) {
 		System.ArgumentNullException.ThrowIfNull(output);
 		if (mR.Length == 8) {
@@ -93,9 +84,7 @@ public partial class X931Rng {
 		return output.Length * 8;
 	}
 
-	/*
-	 * Reseed the RNG.
-	 */
+	/// <summary>Reseed the RNG.</summary>
 	internal virtual void Reseed() {
 		mV = mEntropySource.GetEntropy();
 		if (mV.Length != mEngine.GetBlockSize()) {

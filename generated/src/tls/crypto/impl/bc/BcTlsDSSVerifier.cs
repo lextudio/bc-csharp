@@ -9,9 +9,9 @@ using ISigner = Org.BouncyCastle.Crypto.ISigner;
 using NullDigest = Org.BouncyCastle.Crypto.Digests.NullDigest;
 using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm;
 
-/*
- * BC light-weight base class for the verifiers supporting the two DSA style algorithms from FIPS PUB 186-4: DSA and ECDSA.
- */
+/// <summary>
+/// BC light-weight base class for the verifiers supporting the two DSA style algorithms from FIPS PUB 186-4: DSA and ECDSA.
+/// </summary>
 public abstract partial class BcTlsDssVerifier : BcTlsVerifier {
 	protected BcTlsDssVerifier(BcTlsCrypto crypto, AsymmetricKeyParameter publicKey) : base(crypto, publicKey) {
 	}

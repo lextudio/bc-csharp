@@ -3,7 +3,7 @@ namespace Org.BouncyCastle.Asn1.Isara;
 using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
-public partial interface IsaraObjectIdentifiers {
+public partial interface IIsaraObjectIdentifiers {
 	/*
 	id-alg-xmss  OBJECT IDENTIFIER ::= { itu-t(0)
 	identified-organization(4) etsi(0) reserved(127)

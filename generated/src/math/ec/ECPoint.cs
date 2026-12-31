@@ -4,34 +4,32 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using IPreCompCallback = Org.BouncyCastle.Math.EC.Multiplier.IPreCompCallback;
-using PreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.PreCompInfo;
+using IPreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.IPreCompInfo;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * base class for points on elliptic curves.
- */
+/// <summary>base class for points on elliptic curves.</summary>
 public abstract partial class ECPoint {
-	protected static readonly ECFieldElement[] EMPTY_ZS = new ECFieldElement[0];
+	protected static readonly ECFieldElement[] EmptyZs = new ECFieldElement[0];
 
 	protected static ECFieldElement[] GetInitialZCoords(ECCurve curve) {
 		// Cope with null curve, most commonly used by implicitlyCa
-		int coord = null == curve ? ECCurve.COORD_AFFINE : curve.CoordinateSystem;
+		int coord = null == curve ? ECCurve.CoordAffine : curve.CoordinateSystem;
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
-		case ECCurve.COORD_LAMBDA_AFFINE:
-			return EMPTY_ZS;
+		case ECCurve.CoordAffine:
+		case ECCurve.CoordLambdaAffine:
+			return EmptyZs;
 		default:
 			break;
 		}
-		ECFieldElement one = curve.FromBigInteger(IECConstants.ONE);
+		ECFieldElement one = curve.FromBigInteger(IECConstants.One);
 		switch (coord) {
-		case ECCurve.COORD_HOMOGENEOUS:
-		case ECCurve.COORD_JACOBIAN:
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordHomogeneous:
+		case ECCurve.CoordJacobian:
+		case ECCurve.CoordLambdaProjective:
 			return new ECFieldElement[] { one };
-		case ECCurve.COORD_JACOBIAN_CHUDNOVSKY:
+		case ECCurve.CoordJacobianChudnovsky:
 			return new ECFieldElement[] { one, one, one };
-		case ECCurve.COORD_JACOBIAN_MODIFIED:
+		case ECCurve.CoordJacobianModified:
 			return new ECFieldElement[] { one, curve.A };
 		default:
 			throw new System.ArgumentException("unknown coordinate system");
@@ -62,7 +60,7 @@ public abstract partial class ECPoint {
 	protected abstract bool SatisfiesCurveEquation();
 
 	protected virtual bool SatisfiesOrder() {
-		if (IECConstants.ONE.Equals(m_curve.Cofactor)) {
+		if (IECConstants.One.Equals(m_curve.Cofactor)) {
 			return true;
 		}
 		BigInteger n = m_curve.Order;
@@ -70,8 +68,10 @@ public abstract partial class ECPoint {
 		return n == null || ECAlgorithms.ReferenceMultiply(this, n).IsInfinity;
 	}
 
-	public ECPoint GetDetachedPoint() {
-		return Normalize().Detach();
+	public ECPoint DetachedPoint {
+		get {
+			return Normalize().Detach();
+		}
 	}
 
 	public virtual ECCurve Curve {
@@ -85,16 +85,13 @@ public abstract partial class ECPoint {
 	protected virtual int CurveCoordinateSystem {
 		get {
 			// Cope with null curve, most commonly used by implicitlyCa
-			return null == m_curve ? ECCurve.COORD_AFFINE : m_curve.CoordinateSystem;
+			return null == m_curve ? ECCurve.CoordAffine : m_curve.CoordinateSystem;
 		}
 	}
 
-	/*
-	 * Returns the affine x-coordinate after checking that this point is normalized.
-	 *
-	 * @return The affine x-coordinate of this point
-	 * @throws IllegalStateException if the point is not normalized
-	 */
+	/// <summary>Returns the affine x-coordinate after checking that this point is normalized.</summary>
+	/// <returns>The affine x-coordinate of this point</returns>
+	/// <remarks>Throws <c>IllegalStateException</c> if the point is not normalized</remarks>
 	public virtual ECFieldElement AffineXCoord {
 		get {
 			CheckNormalized();
@@ -102,12 +99,9 @@ public abstract partial class ECPoint {
 		}
 	}
 
-	/*
-	 * Returns the affine y-coordinate after checking that this point is normalized
-	 *
-	 * @return The affine y-coordinate of this point
-	 * @throws IllegalStateException if the point is not normalized
-	 */
+	/// <summary>Returns the affine y-coordinate after checking that this point is normalized</summary>
+	/// <returns>The affine y-coordinate of this point</returns>
+	/// <remarks>Throws <c>IllegalStateException</c> if the point is not normalized</remarks>
 	public virtual ECFieldElement AffineYCoord {
 		get {
 			CheckNormalized();
@@ -115,32 +109,30 @@ public abstract partial class ECPoint {
 		}
 	}
 
-	/*
-	 * Returns the x-coordinate.
-	 *
-	 * Caution: depending on the curve's coordinate system, this may not be the same value as in an
-	 * affine coordinate system; use normalize() to get a point where the coordinates have their
-	 * affine values, or use getAffineXCoord() if you expect the point to already have been
-	 * normalized.
-	 *
-	 * @return the x-coordinate of this point
-	 */
+	/// <summary>
+	/// Returns the x-coordinate.
+	///
+	/// Caution: depending on the curve's coordinate system, this may not be the same value as in an
+	/// affine coordinate system; use normalize() to get a point where the coordinates have their
+	/// affine values, or use getAffineXCoord() if you expect the point to already have been
+	/// normalized.
+	/// </summary>
+	/// <returns>the x-coordinate of this point</returns>
 	public virtual ECFieldElement XCoord {
 		get {
 			return m_x;
 		}
 	}
 
-	/*
-	 * Returns the y-coordinate.
-	 *
-	 * Caution: depending on the curve's coordinate system, this may not be the same value as in an
-	 * affine coordinate system; use normalize() to get a point where the coordinates have their
-	 * affine values, or use getAffineYCoord() if you expect the point to already have been
-	 * normalized.
-	 *
-	 * @return the y-coordinate of this point
-	 */
+	/// <summary>
+	/// Returns the y-coordinate.
+	///
+	/// Caution: depending on the curve's coordinate system, this may not be the same value as in an
+	/// affine coordinate system; use normalize() to get a point where the coordinates have their
+	/// affine values, or use getAffineYCoord() if you expect the point to already have been
+	/// normalized.
+	/// </summary>
+	/// <returns>the y-coordinate of this point</returns>
 	public virtual ECFieldElement YCoord {
 		get {
 			return m_y;
@@ -151,14 +143,16 @@ public abstract partial class ECPoint {
 		return (index < 0 || index >= m_zs.Length) ? null : m_zs[index];
 	}
 
-	public virtual ECFieldElement[] GetZCoords() {
-		int zsLen = m_zs.Length;
-		if (zsLen == 0) {
-			return EMPTY_ZS;
+	public virtual ECFieldElement[] ZCoords {
+		get {
+			int zsLen = m_zs.Length;
+			if (zsLen == 0) {
+				return EmptyZs;
+			}
+			ECFieldElement[] copy = new ECFieldElement[zsLen];
+			JavaSystem.Arraycopy(m_zs, 0, copy, 0, zsLen);
+			return copy;
 		}
-		ECFieldElement[] copy = new ECFieldElement[zsLen];
-		JavaSystem.Arraycopy(m_zs, 0, copy, 0, zsLen);
-		return copy;
 	}
 
 	public ECFieldElement RawXCoord {
@@ -180,29 +174,30 @@ public abstract partial class ECPoint {
 	}
 
 	protected virtual void CheckNormalized() {
-		if (!IsNormalized()) {
+		if (!this.IsNormalized) {
 			throw new System.InvalidOperationException("point not in normal form");
 		}
 	}
 
-	public virtual bool IsNormalized() {
-		int coord = this.CurveCoordinateSystem;
-		return coord == ECCurve.COORD_AFFINE || coord == ECCurve.COORD_LAMBDA_AFFINE || IsInfinity || m_zs[0].IsOne;
+	public virtual bool IsNormalized {
+		get {
+			int coord = this.CurveCoordinateSystem;
+			return coord == ECCurve.CoordAffine || coord == ECCurve.CoordLambdaAffine || IsInfinity || m_zs[0].IsOne;
+		}
 	}
 
-	/*
-	 * Normalization ensures that any projective coordinate is 1, and therefore that the x, y
-	 * coordinates reflect those of the equivalent point in an affine coordinate system.
-	 *
-	 * @return a new ECPoint instance representing the same point, but with normalized coordinates
-	 */
+	/// <summary>
+	/// Normalization ensures that any projective coordinate is 1, and therefore that the x, y
+	/// coordinates reflect those of the equivalent point in an affine coordinate system.
+	/// </summary>
+	/// <returns>a new ECPoint instance representing the same point, but with normalized coordinates</returns>
 	public virtual ECPoint Normalize() {
 		if (this.IsInfinity) {
 			return this;
 		}
 		switch (this.CurveCoordinateSystem) {
-		case ECCurve.COORD_AFFINE:
-		case ECCurve.COORD_LAMBDA_AFFINE:
+		case ECCurve.CoordAffine:
+		case ECCurve.CoordLambdaAffine:
 			{
 				return this;
 			}
@@ -225,7 +220,7 @@ public abstract partial class ECPoint {
 				 * Any side-channel in the implementation of 'inverse' now only leaks information about
 				 * the value (z * b), and no longer reveals information about 'z' itself.
 				 */
-				SecureRandom r = CryptoServicesRegistrar.GetSecureRandom();
+				SecureRandom r = CryptoServicesRegistrar.SecureRandom;
 				ECFieldElement b = m_curve.RandomFieldElementMult(r);
 				ECFieldElement zInv = z.Multiply(b).Invert().Multiply(b);
 				return Normalize(zInv);
@@ -235,14 +230,14 @@ public abstract partial class ECPoint {
 
 	internal virtual ECPoint Normalize(ECFieldElement zInv) {
 		switch (this.CurveCoordinateSystem) {
-		case ECCurve.COORD_HOMOGENEOUS:
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordHomogeneous:
+		case ECCurve.CoordLambdaProjective:
 			{
 				return CreateScaledPoint(zInv, zInv);
 			}
-		case ECCurve.COORD_JACOBIAN:
-		case ECCurve.COORD_JACOBIAN_CHUDNOVSKY:
-		case ECCurve.COORD_JACOBIAN_MODIFIED:
+		case ECCurve.CoordJacobian:
+		case ECCurve.CoordJacobianChudnovsky:
+		case ECCurve.CoordJacobianModified:
 			{
 				ECFieldElement zInv2 = zInv.Square();
 				ECFieldElement zInv3 = zInv2.Multiply(zInv);
@@ -265,8 +260,10 @@ public abstract partial class ECPoint {
 		}
 	}
 
-	public virtual bool IsValid() {
-		return ImplIsValid(false, true);
+	public virtual bool IsValid {
+		get {
+			return ImplIsValid(false, true);
+		}
 	}
 
 	internal virtual bool IsValidPartial() {
@@ -280,7 +277,7 @@ public abstract partial class ECPoint {
 			this.val_checkOrder = val_checkOrder;
 		}
 
-		public PreCompInfo Precompute(PreCompInfo existing) {
+		public IPreCompInfo Precompute(IPreCompInfo existing) {
 			ValidityPrecompInfo info = (existing is ValidityPrecompInfo) ? (ValidityPrecompInfo)existing : null;
 			if (info == null) {
 				info = new ValidityPrecompInfo();
@@ -414,12 +411,9 @@ public abstract partial class ECPoint {
 		return sb.ToString();
 	}
 
-	/*
-	 * Get an encoding of the point value, optionally in compressed format.
-	 *
-	 * @param compressed whether to generate a compressed point encoding.
-	 * @return the point encoding
-	 */
+	/// <summary>Get an encoding of the point value, optionally in compressed format.</summary>
+	/// <param name="compressed">whether to generate a compressed point encoding.</param>
+	/// <returns>the point encoding</returns>
 	public virtual byte[] GetEncoded(bool compressed) {
 		if (IsInfinity) {
 			return new byte[1];
@@ -435,9 +429,9 @@ public abstract partial class ECPoint {
 			return 1;
 		}
 		if (compressed) {
-			return 1 + XCoord.GetEncodedLength();
+			return 1 + XCoord.EncodedLength;
 		}
-		return 1 + XCoord.GetEncodedLength() + YCoord.GetEncodedLength();
+		return 1 + XCoord.EncodedLength + YCoord.EncodedLength;
 	}
 
 	public virtual void EncodeTo(bool compressed, byte[] buf, int off) {
@@ -455,7 +449,7 @@ public abstract partial class ECPoint {
 		}
 		buf[off] = 0x04;
 		X.EncodeTo(buf, off + 1);
-		Y.EncodeTo(buf, off + 1 + X.GetEncodedLength());
+		Y.EncodeTo(buf, off + 1 + X.EncodedLength);
 	}
 
 	protected internal abstract bool CompressionYTilde { get; }
@@ -487,13 +481,11 @@ public abstract partial class ECPoint {
 		return TwicePlus(this);
 	}
 
-	/*
-	 * Multiplies this <code>ECPoint</code> by the given number.
-	 * @param k The multiplicator.
-	 * @return <code>k * this</code>.
-	 */
+	/// <summary>Multiplies this <c>ECPoint</c> by the given number.</summary>
+	/// <param name="k">The multiplicator.</param>
+	/// <returns><c>k * this</c>.</returns>
 	public virtual ECPoint Multiply(BigInteger k) {
-		return this.Curve.GetMultiplier().Multiply(this, k);
+		return this.Curve.Multiplier.Multiply(this, k);
 	}
 }
 
@@ -517,9 +509,9 @@ public abstract partial class AbstractFpPoint : ECPoint {
 		ECFieldElement B = m_curve.B;
 		ECFieldElement lhs = Y.Square();
 		switch (this.CurveCoordinateSystem) {
-		case ECCurve.COORD_AFFINE:
+		case ECCurve.CoordAffine:
 			break;
-		case ECCurve.COORD_HOMOGENEOUS:
+		case ECCurve.CoordHomogeneous:
 			{
 				ECFieldElement Z = this.m_zs[0];
 				if (!Z.IsOne) {
@@ -531,9 +523,9 @@ public abstract partial class AbstractFpPoint : ECPoint {
 				}
 				break;
 			}
-		case ECCurve.COORD_JACOBIAN:
-		case ECCurve.COORD_JACOBIAN_CHUDNOVSKY:
-		case ECCurve.COORD_JACOBIAN_MODIFIED:
+		case ECCurve.CoordJacobian:
+		case ECCurve.CoordJacobianChudnovsky:
+		case ECCurve.CoordJacobianModified:
 			{
 				ECFieldElement Z = this.m_zs[0];
 				if (!Z.IsOne) {
@@ -561,9 +553,7 @@ public abstract partial class AbstractFpPoint : ECPoint {
 	}
 }
 
-/*
- * Elliptic curve points over Fp
- */
+/// <summary>Elliptic curve points over Fp</summary>
 public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint {
 	internal FpPoint(ECCurve curve, ECFieldElement x, ECFieldElement y) : base(curve, x, y) {
 	}
@@ -576,7 +566,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 	}
 
 	public override ECFieldElement GetZCoord(int index) {
-		if (index == 1 && ECCurve.COORD_JACOBIAN_MODIFIED == this.CurveCoordinateSystem) {
+		if (index == 1 && ECCurve.CoordJacobianModified == this.CurveCoordinateSystem) {
 			return GetJacobianModifiedW();
 		}
 		return base.GetZCoord(index);
@@ -600,7 +590,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 		ECFieldElement X2 = b.m_x;
 		ECFieldElement Y2 = b.m_y;
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
+		case ECCurve.CoordAffine:
 			{
 				ECFieldElement dx = X2.Subtract(X1);
 				ECFieldElement dy = Y2.Subtract(Y1);
@@ -617,7 +607,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 				ECFieldElement Y3 = gamma.Multiply(X1.Subtract(X3)).Subtract(Y1);
 				return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X3, Y3);
 			}
-		case ECCurve.COORD_HOMOGENEOUS:
+		case ECCurve.CoordHomogeneous:
 			{
 				ECFieldElement Z1 = this.m_zs[0];
 				ECFieldElement Z2 = b.m_zs[0];
@@ -649,8 +639,8 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 				ECFieldElement Z3 = vCubed.Multiply(w);
 				return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X3, Y3, new ECFieldElement[] { Z3 });
 			}
-		case ECCurve.COORD_JACOBIAN:
-		case ECCurve.COORD_JACOBIAN_MODIFIED:
+		case ECCurve.CoordJacobian:
+		case ECCurve.CoordJacobianModified:
 			{
 				ECFieldElement Z1 = this.m_zs[0];
 				ECFieldElement Z2 = b.m_zs[0];
@@ -740,7 +730,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 					}
 				}
 				ECFieldElement[] zs;
-				if (coord == ECCurve.COORD_JACOBIAN_MODIFIED) {
+				if (coord == ECCurve.CoordJacobianModified) {
 					// TODO If the result will only be used in a subsequent addition, we don't need W3
 					ECFieldElement W3 = CalculateJacobianModifiedW(Z3, Z3Squared);
 					zs = new ECFieldElement[] { Z3, W3 };
@@ -770,7 +760,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 		int coord = curve.CoordinateSystem;
 		ECFieldElement X1 = this.m_x;
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
+		case ECCurve.CoordAffine:
 			{
 				ECFieldElement X1Squared = X1.Square();
 				ECFieldElement gamma = Three(X1Squared).Add(this.Curve.A).Divide(Two(Y1));
@@ -778,7 +768,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 				ECFieldElement Y3 = gamma.Multiply(X1.Subtract(X3)).Subtract(Y1);
 				return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X3, Y3);
 			}
-		case ECCurve.COORD_HOMOGENEOUS:
+		case ECCurve.CoordHomogeneous:
 			{
 				ECFieldElement Z1 = this.m_zs[0];
 				bool Z1IsOne = Z1.IsOne;
@@ -801,7 +791,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 				ECFieldElement Z3 = Two(_4sSquared).Multiply(s);
 				return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X3, Y3, new ECFieldElement[] { Z3 });
 			}
-		case ECCurve.COORD_JACOBIAN:
+		case ECCurve.CoordJacobian:
 			{
 				ECFieldElement Z1 = this.m_zs[0];
 				bool Z1IsOne = Z1.IsOne;
@@ -845,7 +835,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 				//                ECFieldElement Z3 = doubleProductFromSquares(Y1, Z1, Y1Squared, Z1Squared);
 				return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X3, Y3, new ECFieldElement[] { Z3 });
 			}
-		case ECCurve.COORD_JACOBIAN_MODIFIED:
+		case ECCurve.CoordJacobianModified:
 			{
 				return TwiceJacobianModified(true);
 			}
@@ -873,7 +863,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 		ECCurve curve = this.Curve;
 		int coord = curve.CoordinateSystem;
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
+		case ECCurve.CoordAffine:
 			{
 				ECFieldElement X1 = this.m_x;
 				ECFieldElement X2 = b.m_x;
@@ -906,7 +896,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 				ECFieldElement Y4 = (X1.Subtract(X4)).Multiply(L2).Subtract(Y1);
 				return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X4, Y4);
 			}
-		case ECCurve.COORD_JACOBIAN_MODIFIED:
+		case ECCurve.CoordJacobianModified:
 			{
 				return TwiceJacobianModified(false).Add(b);
 			}
@@ -928,7 +918,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 		ECCurve curve = this.Curve;
 		int coord = curve.CoordinateSystem;
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
+		case ECCurve.CoordAffine:
 			{
 				ECFieldElement X1 = this.m_x;
 				ECFieldElement _2Y1 = Two(Y1);
@@ -947,7 +937,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 				ECFieldElement Y4 = (X1.Subtract(X4)).Multiply(L2).Subtract(Y1);
 				return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X4, Y4);
 			}
-		case ECCurve.COORD_JACOBIAN_MODIFIED:
+		case ECCurve.CoordJacobianModified:
 			{
 				return TwiceJacobianModified(false).Add(this);
 			}
@@ -977,21 +967,21 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 		int coord = curve.CoordinateSystem;
 		ECFieldElement W1 = curve.A;
 		ECFieldElement X1 = this.m_x;
-		ECFieldElement Z1 = this.m_zs.Length < 1 ? curve.FromBigInteger(IECConstants.ONE) : this.m_zs[0];
+		ECFieldElement Z1 = this.m_zs.Length < 1 ? curve.FromBigInteger(IECConstants.One) : this.m_zs[0];
 		if (!Z1.IsOne) {
 			switch (coord) {
-			case ECCurve.COORD_AFFINE:
+			case ECCurve.CoordAffine:
 				break;
-			case ECCurve.COORD_HOMOGENEOUS:
+			case ECCurve.CoordHomogeneous:
 				ECFieldElement Z1Sq = Z1.Square();
 				X1 = X1.Multiply(Z1);
 				Y1 = Y1.Multiply(Z1Sq);
 				W1 = CalculateJacobianModifiedW(Z1, Z1Sq);
 				break;
-			case ECCurve.COORD_JACOBIAN:
+			case ECCurve.CoordJacobian:
 				W1 = CalculateJacobianModifiedW(Z1, null);
 				break;
-			case ECCurve.COORD_JACOBIAN_MODIFIED:
+			case ECCurve.CoordJacobianModified:
 				W1 = GetJacobianModifiedW();
 				break;
 			default:
@@ -1018,18 +1008,18 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 			Z1 = Z1.IsOne ? _2Y1 : _2Y1.Multiply(Z1);
 		}
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
+		case ECCurve.CoordAffine:
 			ECFieldElement zInv = Z1.Invert();
 			ECFieldElement zInv2 = zInv.Square();
 			ECFieldElement zInv3 = zInv2.Multiply(zInv);
 			return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X1.Multiply(zInv2), Y1.Multiply(zInv3));
-		case ECCurve.COORD_HOMOGENEOUS:
+		case ECCurve.CoordHomogeneous:
 			X1 = X1.Multiply(Z1);
 			Z1 = Z1.Multiply(Z1.Square());
 			return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X1, Y1, new ECFieldElement[] { Z1 });
-		case ECCurve.COORD_JACOBIAN:
+		case ECCurve.CoordJacobian:
 			return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X1, Y1, new ECFieldElement[] { Z1 });
-		case ECCurve.COORD_JACOBIAN_MODIFIED:
+		case ECCurve.CoordJacobianModified:
 			return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, X1, Y1, new ECFieldElement[] { Z1, W1 });
 		default:
 			throw new System.InvalidOperationException("unsupported coordinate system");
@@ -1066,7 +1056,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 		}
 		ECCurve curve = this.Curve;
 		int coord = curve.CoordinateSystem;
-		if (ECCurve.COORD_AFFINE != coord) {
+		if (ECCurve.CoordAffine != coord) {
 			return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, this.m_x, this.m_y.Negate(), this.m_zs);
 		}
 		return new global::Org.BouncyCastle.Math.EC.FpPoint(curve, this.m_x, this.m_y.Negate());
@@ -1133,7 +1123,7 @@ public abstract partial class AbstractF2mPoint : ECPoint {
 		ECFieldElement A = curve.A;
 		ECFieldElement B = curve.B;
 		int coord = curve.CoordinateSystem;
-		if (coord == ECCurve.COORD_LAMBDA_PROJECTIVE) {
+		if (coord == ECCurve.CoordLambdaProjective) {
 			ECFieldElement Z = this.m_zs[0];
 			bool ZIsOne = Z.IsOne;
 			if (X.IsZero) {
@@ -1167,9 +1157,9 @@ public abstract partial class AbstractF2mPoint : ECPoint {
 		ECFieldElement Y_1 = this.m_y;
 		ECFieldElement lhs_2 = Y_1.Add(X).Multiply(Y_1);
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
+		case ECCurve.CoordAffine:
 			break;
-		case ECCurve.COORD_HOMOGENEOUS:
+		case ECCurve.CoordHomogeneous:
 			{
 				ECFieldElement Z = this.m_zs[0];
 				if (!Z.IsOne) {
@@ -1190,7 +1180,7 @@ public abstract partial class AbstractF2mPoint : ECPoint {
 
 	protected override bool SatisfiesOrder() {
 		BigInteger cofactor = m_curve.Cofactor;
-		if (IECConstants.TWO.Equals(cofactor)) {
+		if (IECConstants.Two.Equals(cofactor)) {
 			/*
 			 * Check that 0 == Tr(X + A); then there exists a solution to L^2 + L = X + A, and
 			 * so a halving is possible, so this point is the double of another.
@@ -1201,7 +1191,7 @@ public abstract partial class AbstractF2mPoint : ECPoint {
 			ECFieldElement X = N.AffineXCoord;
 			return 0 != ((AbstractF2mFieldElement)X).Trace();
 		}
-		if (IECConstants.FOUR.Equals(cofactor)) {
+		if (IECConstants.Four.Equals(cofactor)) {
 			/*
 			 * Solve L^2 + L = X + A to find the half of this point, if it exists (fail if not).
 			 *
@@ -1238,7 +1228,7 @@ public abstract partial class AbstractF2mPoint : ECPoint {
 		}
 		int coord = this.CurveCoordinateSystem;
 		switch (coord) {
-		case ECCurve.COORD_LAMBDA_AFFINE:
+		case ECCurve.CoordLambdaAffine:
 			{
 				// Y is actually Lambda (X + Y/X) here
 				ECFieldElement X = this.RawXCoord;
@@ -1249,7 +1239,7 @@ public abstract partial class AbstractF2mPoint : ECPoint {
 				return this.Curve.CreateRawPoint(X, L2, this.RawZCoords);
 				// earlier JDK
 			}
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordLambdaProjective:
 			{
 				// Y is actually Lambda (X + Y/X) here
 				ECFieldElement X = this.RawXCoord;
@@ -1280,8 +1270,8 @@ public abstract partial class AbstractF2mPoint : ECPoint {
 		}
 		int coord = this.CurveCoordinateSystem;
 		switch (coord) {
-		case ECCurve.COORD_LAMBDA_AFFINE:
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordLambdaAffine:
+		case ECCurve.CoordLambdaProjective:
 			{
 				ECFieldElement X = this.RawXCoord;
 				ECFieldElement L = this.RawYCoord;
@@ -1318,14 +1308,14 @@ public abstract partial class AbstractF2mPoint : ECPoint {
 		int coord = curve.CoordinateSystem;
 		ECFieldElement X1 = this.m_x;
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
-		case ECCurve.COORD_LAMBDA_AFFINE:
+		case ECCurve.CoordAffine:
+		case ECCurve.CoordLambdaAffine:
 			{
 				ECFieldElement Y1 = this.m_y;
 				return (global::Org.BouncyCastle.Math.EC.AbstractF2mPoint)curve.CreateRawPoint(X1.Square(), Y1.Square());
 			}
-		case ECCurve.COORD_HOMOGENEOUS:
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordHomogeneous:
+		case ECCurve.CoordLambdaProjective:
 			{
 				ECFieldElement Y1 = this.m_y;
 				ECFieldElement Z1 = this.m_zs[0];
@@ -1346,14 +1336,14 @@ public abstract partial class AbstractF2mPoint : ECPoint {
 		int coord = curve.CoordinateSystem;
 		ECFieldElement X1 = this.m_x;
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
-		case ECCurve.COORD_LAMBDA_AFFINE:
+		case ECCurve.CoordAffine:
+		case ECCurve.CoordLambdaAffine:
 			{
 				ECFieldElement Y1 = this.m_y;
 				return (global::Org.BouncyCastle.Math.EC.AbstractF2mPoint)curve.CreateRawPoint(X1.SquarePow(pow), Y1.SquarePow(pow));
 			}
-		case ECCurve.COORD_HOMOGENEOUS:
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordHomogeneous:
+		case ECCurve.CoordLambdaProjective:
 			{
 				ECFieldElement Y1 = this.m_y;
 				ECFieldElement Z1 = this.m_zs[0];
@@ -1367,9 +1357,7 @@ public abstract partial class AbstractF2mPoint : ECPoint {
 	}
 }
 
-/*
- * Elliptic curve points over F2m
- */
+/// <summary>Elliptic curve points over F2m</summary>
 public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoint {
 	internal F2mPoint(ECCurve curve, ECFieldElement x, ECFieldElement y) : base(curve, x, y) {
 		//            checkCurveEquation();
@@ -1388,8 +1376,8 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 		get {
 			int coord = this.CurveCoordinateSystem;
 			switch (coord) {
-			case ECCurve.COORD_LAMBDA_AFFINE:
-			case ECCurve.COORD_LAMBDA_PROJECTIVE:
+			case ECCurve.CoordLambdaAffine:
+			case ECCurve.CoordLambdaProjective:
 				{
 					ECFieldElement X = m_x;
 					ECFieldElement L = m_y;
@@ -1398,7 +1386,7 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 					}
 					// Y is actually Lambda (X + Y/X) here; convert to affine value on the fly
 					ECFieldElement Y = L.Add(X).Multiply(X);
-					if (ECCurve.COORD_LAMBDA_PROJECTIVE == coord) {
+					if (ECCurve.CoordLambdaProjective == coord) {
 						ECFieldElement Z = m_zs[0];
 						if (!Z.IsOne) {
 							Y = Y.Divide(Z);
@@ -1422,8 +1410,8 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 			}
 			ECFieldElement Y = this.RawYCoord;
 			switch (this.CurveCoordinateSystem) {
-			case ECCurve.COORD_LAMBDA_AFFINE:
-			case ECCurve.COORD_LAMBDA_PROJECTIVE:
+			case ECCurve.CoordLambdaAffine:
+			case ECCurve.CoordLambdaProjective:
 				{
 					// Y is actually Lambda (X + Y/X) here
 					return Y.TestBitZero() != X.TestBitZero();
@@ -1448,7 +1436,7 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 		ECFieldElement X1 = this.m_x;
 		ECFieldElement X2 = b.m_x;
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
+		case ECCurve.CoordAffine:
 			{
 				ECFieldElement Y1 = this.m_y;
 				ECFieldElement Y2 = b.m_y;
@@ -1465,7 +1453,7 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 				ECFieldElement Y3 = L.Multiply(X1.Add(X3)).Add(X3).Add(Y1);
 				return new global::Org.BouncyCastle.Math.EC.F2mPoint(curve, X3, Y3);
 			}
-		case ECCurve.COORD_HOMOGENEOUS:
+		case ECCurve.CoordHomogeneous:
 			{
 				ECFieldElement Y1 = this.m_y;
 				ECFieldElement Z1 = this.m_zs[0];
@@ -1495,7 +1483,7 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 				ECFieldElement Z3 = VCu.Multiply(W);
 				return new global::Org.BouncyCastle.Math.EC.F2mPoint(curve, X3, Y3, new ECFieldElement[] { Z3 });
 			}
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordLambdaProjective:
 			{
 				if (X1.IsZero) {
 					if (X2.IsZero) {
@@ -1545,7 +1533,7 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 					}
 					ECFieldElement Y3 = L.Multiply(X1.Add(X3)).Add(X3).Add(Y1);
 					L3 = Y3.Divide(X3).Add(X3);
-					Z3 = curve.FromBigInteger(IECConstants.ONE);
+					Z3 = curve.FromBigInteger(IECConstants.One);
 				}
 				else {
 					B = B.Square();
@@ -1586,7 +1574,7 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 		}
 		int coord = curve.CoordinateSystem;
 		switch (coord) {
-		case ECCurve.COORD_AFFINE:
+		case ECCurve.CoordAffine:
 			{
 				ECFieldElement Y1 = this.m_y;
 				ECFieldElement L1 = Y1.Divide(X1).Add(X1);
@@ -1594,7 +1582,7 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 				ECFieldElement Y3 = X1.SquarePlusProduct(X3, L1.AddOne());
 				return new global::Org.BouncyCastle.Math.EC.F2mPoint(curve, X3, Y3);
 			}
-		case ECCurve.COORD_HOMOGENEOUS:
+		case ECCurve.CoordHomogeneous:
 			{
 				ECFieldElement Y1 = this.m_y;
 				ECFieldElement Z1 = this.m_zs[0];
@@ -1612,7 +1600,7 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 				ECFieldElement Z3 = V.Multiply(vSquared);
 				return new global::Org.BouncyCastle.Math.EC.F2mPoint(curve, X3, Y3, new ECFieldElement[] { Z3 });
 			}
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordLambdaProjective:
 			{
 				ECFieldElement L1 = this.m_y;
 				ECFieldElement Z1 = this.m_zs[0];
@@ -1675,7 +1663,7 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 		}
 		int coord = curve.CoordinateSystem;
 		switch (coord) {
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordLambdaProjective:
 			{
 				// NOTE: twicePlus() only optimized for lambda-affine argument
 				ECFieldElement X2 = b.m_x;
@@ -1725,23 +1713,23 @@ public partial class F2mPoint : global::Org.BouncyCastle.Math.EC.AbstractF2mPoin
 			return this;
 		}
 		switch (this.CurveCoordinateSystem) {
-		case ECCurve.COORD_AFFINE:
+		case ECCurve.CoordAffine:
 			{
 				ECFieldElement Y = this.m_y;
 				return new global::Org.BouncyCastle.Math.EC.F2mPoint(m_curve, X, Y.Add(X));
 			}
-		case ECCurve.COORD_HOMOGENEOUS:
+		case ECCurve.CoordHomogeneous:
 			{
 				ECFieldElement Y = this.m_y;
 				ECFieldElement Z = this.m_zs[0];
 				return new global::Org.BouncyCastle.Math.EC.F2mPoint(m_curve, X, Y.Add(X), new ECFieldElement[] { Z });
 			}
-		case ECCurve.COORD_LAMBDA_AFFINE:
+		case ECCurve.CoordLambdaAffine:
 			{
 				ECFieldElement L = this.m_y;
 				return new global::Org.BouncyCastle.Math.EC.F2mPoint(m_curve, X, L.AddOne());
 			}
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordLambdaProjective:
 			{
 				// L is actually Lambda (X + Y/X) here
 				ECFieldElement L = this.m_y;

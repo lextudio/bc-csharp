@@ -45,38 +45,38 @@ namespace Org.BouncyCastle.Security
             Enums.GetArbitraryValue<WrapAlgorithm>().ToString();
 
             Algorithms["AESKW"] = "AESWRAP";
-            Algorithms[NistObjectIdentifiers.IdAes128Wrap.Id] = "AESWRAP";
-            Algorithms[NistObjectIdentifiers.IdAes192Wrap.Id] = "AESWRAP";
-            Algorithms[NistObjectIdentifiers.IdAes256Wrap.Id] = "AESWRAP";
+            Algorithms[INistObjectIdentifiers.IdAes128Wrap.Id] = "AESWRAP";
+            Algorithms[INistObjectIdentifiers.IdAes192Wrap.Id] = "AESWRAP";
+            Algorithms[INistObjectIdentifiers.IdAes256Wrap.Id] = "AESWRAP";
 
             Algorithms["AESKWP"] = "AESWRAPPAD";
-            Algorithms[NistObjectIdentifiers.IdAes128WrapPad.Id] = "AESWRAPPAD";
-            Algorithms[NistObjectIdentifiers.IdAes192WrapPad.Id] = "AESWRAPPAD";
-            Algorithms[NistObjectIdentifiers.IdAes256WrapPad.Id] = "AESWRAPPAD";
+            Algorithms[INistObjectIdentifiers.IdAes128WrapPad.Id] = "AESWRAPPAD";
+            Algorithms[INistObjectIdentifiers.IdAes192WrapPad.Id] = "AESWRAPPAD";
+            Algorithms[INistObjectIdentifiers.IdAes256WrapPad.Id] = "AESWRAPPAD";
             Algorithms["AESRFC5649WRAP"] = "AESWRAPPAD";
 
             Algorithms["ARIAKW"] = "ARIAWRAP";
-            Algorithms[NsriObjectIdentifiers.id_aria128_kw.Id] = "ARIAWRAP";
-            Algorithms[NsriObjectIdentifiers.id_aria192_kw.Id] = "ARIAWRAP";
-            Algorithms[NsriObjectIdentifiers.id_aria256_kw.Id] = "ARIAWRAP";
+            Algorithms[INsriObjectIdentifiers.id_aria128_kw.Id] = "ARIAWRAP";
+            Algorithms[INsriObjectIdentifiers.id_aria192_kw.Id] = "ARIAWRAP";
+            Algorithms[INsriObjectIdentifiers.id_aria256_kw.Id] = "ARIAWRAP";
 
             Algorithms["ARIAKWP"] = "ARIAWRAPPAD";
-            Algorithms[NsriObjectIdentifiers.id_aria128_kwp.Id] = "ARIAWRAPPAD";
-            Algorithms[NsriObjectIdentifiers.id_aria192_kwp.Id] = "ARIAWRAPPAD";
-            Algorithms[NsriObjectIdentifiers.id_aria256_kwp.Id] = "ARIAWRAPPAD";
+            Algorithms[INsriObjectIdentifiers.id_aria128_kwp.Id] = "ARIAWRAPPAD";
+            Algorithms[INsriObjectIdentifiers.id_aria192_kwp.Id] = "ARIAWRAPPAD";
+            Algorithms[INsriObjectIdentifiers.id_aria256_kwp.Id] = "ARIAWRAPPAD";
 
-            Algorithms[NttObjectIdentifiers.IdCamellia128Wrap.Id] = "CAMELLIAWRAP";
-            Algorithms[NttObjectIdentifiers.IdCamellia192Wrap.Id] = "CAMELLIAWRAP";
-            Algorithms[NttObjectIdentifiers.IdCamellia256Wrap.Id] = "CAMELLIAWRAP";
+            Algorithms[INttObjectIdentifiers.IdCamellia128Wrap.Id] = "CAMELLIAWRAP";
+            Algorithms[INttObjectIdentifiers.IdCamellia192Wrap.Id] = "CAMELLIAWRAP";
+            Algorithms[INttObjectIdentifiers.IdCamellia256Wrap.Id] = "CAMELLIAWRAP";
 
             Algorithms["DESEDERFC3217WRAP"] = "DESEDEWRAP";
             Algorithms["TDEAWRAP"] = "DESEDEWRAP";
-            Algorithms[PkcsObjectIdentifiers.IdAlgCms3DesWrap.Id] = "DESEDEWRAP";
+            Algorithms[IPkcsObjectIdentifiers.IdAlgCms3DesWrap.Id] = "DESEDEWRAP";
 
-            Algorithms[PkcsObjectIdentifiers.IdAlgCmsRC2Wrap.Id] = "RC2WRAP";
+            Algorithms[IPkcsObjectIdentifiers.IdAlgCmsRC2Wrap.Id] = "RC2WRAP";
 
             Algorithms["SEEDKW"] = "SEEDWRAP";
-            Algorithms[KisaObjectIdentifiers.IdNpkiAppCmsSeedWrap.Id] = "SEEDWRAP";
+            Algorithms[IKisaObjectIdentifiers.IdNpkiAppCmsSeedWrap.Id] = "SEEDWRAP";
         }
 
         /// <summary>Create the key wrapper for the algorithm with the given object identifier.</summary>

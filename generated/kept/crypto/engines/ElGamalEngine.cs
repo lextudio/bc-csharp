@@ -48,13 +48,14 @@ namespace Org.BouncyCastle.Crypto.Engines
         /// For ElGamal this is always one byte less than the size of P on encryption, and twice the length as the size
         /// of P on decryption.
         /// </remarks>
-        /// <returns>maximum size for an input block.</returns>
-        public virtual int GetInputBlockSize()
-        {
-            if (forEncryption)
-                return (bitSize - 1) / 8;
+        /// <value>maximum size for an input block.</value>
+        public virtual int InputBlockSize {
+        	get {
+	            if (forEncryption)
+	                return (bitSize - 1) / 8;
 
-            return 2 * ((bitSize + 7) / 8);
+	            return 2 * ((bitSize + 7) / 8);
+	        }
         }
 
         /// <summary>Return the maximum size for an output block to this engine.</summary>
@@ -62,13 +63,14 @@ namespace Org.BouncyCastle.Crypto.Engines
         /// For ElGamal this is always one byte less than the size of P on decryption, and twice the length as the size
         /// of P on encryption.
         /// </remarks>
-        /// <returns>maximum size for an output block.</returns>
-        public virtual int GetOutputBlockSize()
-        {
-            if (forEncryption)
-                return 2 * ((bitSize + 7) / 8);
+        /// <value>maximum size for an output block.</value>
+        public virtual int OutputBlockSize {
+        	get {
+	            if (forEncryption)
+	                return 2 * ((bitSize + 7) / 8);
 
-            return (bitSize - 1) / 8;
+	            return (bitSize - 1) / 8;
+	        }
         }
 
         /// <summary>Process a single block using the basic ElGamal algorithm.</summary>
@@ -83,7 +85,7 @@ namespace Org.BouncyCastle.Crypto.Engines
 
             int maxLength = forEncryption
                 ? (bitSize - 1 + 7) / 8
-                : GetInputBlockSize();
+                : InputBlockSize;
 
             BigInteger p = key.Parameters.P;
 

@@ -10,7 +10,7 @@ using ECDHRawAgreement = Org.BouncyCastle.Crypto.Agreement.ECDHRawAgreement;
 using ECKeyGenerationParameters = Org.BouncyCastle.Crypto.Parameters.ECKeyGenerationParameters;
 using ECKeyPairGenerator = Org.BouncyCastle.Crypto.Generators.ECKeyPairGenerator;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
-using EdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.EdECObjectIdentifiers;
+using IEdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.IEdECObjectIdentifiers;
 using IAsymmetricBlockCipher = Org.BouncyCastle.Crypto.IAsymmetricBlockCipher;
 using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCipherKeyPairGenerator;
 using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
@@ -43,9 +43,7 @@ using X448KeyGenerationParameters = Org.BouncyCastle.Crypto.Parameters.X448KeyGe
 using X448KeyPairGenerator = Org.BouncyCastle.Crypto.Generators.X448KeyPairGenerator;
 using X448PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PublicKeyParameters;
 
-/*
- * A method generator for supporting public key based encryption operations.
- */
+/// <summary>A method generator for supporting public key based encryption operations.</summary>
 public partial class BcPublicKeyKeyEncryptionMethodGenerator : PublicKeyKeyEncryptionMethodGenerator {
 	private const byte X_HDR = 0x40;
 
@@ -53,20 +51,16 @@ public partial class BcPublicKeyKeyEncryptionMethodGenerator : PublicKeyKeyEncry
 
 	private BcPgpKeyConverter keyConverter = new BcPgpKeyConverter();
 
-	/*
-	 * Create a public key encryption method generator with the method to be based on the passed in key.
-	 *
-	 * @param key the public key to use for encryption.
-	 */
+	/// <summary>
+	/// Create a public key encryption method generator with the method to be based on the passed in key.
+	/// </summary>
+	/// <param name="key">the public key to use for encryption.</param>
 	public BcPublicKeyKeyEncryptionMethodGenerator(PgpPublicKey key) : base(key) {
 	}
 
-	/*
-	 * Provide a user defined source of randomness.
-	 *
-	 * @param random the secure random to be used.
-	 * @return the current generator.
-	 */
+	/// <summary>Provide a user defined source of randomness.</summary>
+	/// <param name="random">the secure random to be used.</param>
+	/// <returns>the current generator.</returns>
 	public virtual BcPublicKeyKeyEncryptionMethodGenerator SetSecureRandom(SecureRandom random) {
 		this.random = random;
 		return this;
@@ -101,7 +95,7 @@ public partial class BcPublicKeyKeyEncryptionMethodGenerator : PublicKeyKeyEncry
 			AsymmetricKeyParameter cryptoPublicKey = keyConverter.GetPublicKey(pubKey);
 			PublicKeyPacket pubKeyPacket = pubKey.PublicKeyPacket;
 			// ECDH
-			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.ECDH) {
+			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.Ecdh) {
 				ECDHPublicBcpgKey ecPubKey = (ECDHPublicBcpgKey)pubKeyPacket.Key;
 				byte[] sessionInfo = CreateSessionInfo(isV3 ? symAlgId : unchecked((byte)(0)), sessionKey);
 				byte[] userKeyingMaterial = Rfc6637Utilities.CreateUserKeyingMaterial(pubKeyPacket, new BcKeyFingerprintCalculator());
@@ -114,7 +108,7 @@ public partial class BcPublicKeyKeyEncryptionMethodGenerator : PublicKeyKeyEncry
 					((X25519PublicKeyParameters)ephKp.Public).Encode(ephPubEncoding, 1);
 					return EncryptSessionInfoWithECDHKey(sessionInfo, secret, userKeyingMaterial, ephPubEncoding, (sbyte)ecPubKey.HashAlgorithm, (sbyte)ecPubKey.SymmetricKeyAlgorithm);
 				}
-				else if (ecPubKey.CurveOid.Equals(EdECObjectIdentifiers.id_X448)) {
+				else if (ecPubKey.CurveOid.Equals(IEdECObjectIdentifiers.id_X448)) {
 					AsymmetricCipherKeyPair ephKp = GetAsymmetricCipherKeyPair(new X448KeyPairGenerator(), new X448KeyGenerationParameters(random));
 					byte[] secret = BcUtil.GetSecret(new X448Agreement(), ephKp.Private, cryptoPublicKey);
 					byte[] ephPubEncoding = new byte[1 + X448PublicKeyParameters.KeySize];
@@ -130,10 +124,10 @@ public partial class BcPublicKeyKeyEncryptionMethodGenerator : PublicKeyKeyEncry
 				}
 			}
 			else if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.X25519) {
-				return EncryptSessionInfoWithX25519X448Key(pubKeyPacket, sessionKey, IHashAlgorithmTags.SHA256, ISymmetricKeyAlgorithmTags.AES_128, "X25519", new X25519KeyPairGenerator(), new X25519KeyGenerationParameters(random), new X25519Agreement(), cryptoPublicKey, X25519PublicKeyParameters.KeySize, new IEphPubEncodingOperation_1(this), isV3 ? symAlgId : unchecked((byte)(0)));
+				return EncryptSessionInfoWithX25519X448Key(pubKeyPacket, sessionKey, IHashAlgorithmTags.Sha256, ISymmetricKeyAlgorithmTags.Aes128, "X25519", new X25519KeyPairGenerator(), new X25519KeyGenerationParameters(random), new X25519Agreement(), cryptoPublicKey, X25519PublicKeyParameters.KeySize, new IEphPubEncodingOperation_1(this), isV3 ? symAlgId : unchecked((byte)(0)));
 			}
 			else if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.X448) {
-				return EncryptSessionInfoWithX25519X448Key(pubKeyPacket, sessionKey, IHashAlgorithmTags.SHA512, ISymmetricKeyAlgorithmTags.AES_256, "X448", new X448KeyPairGenerator(), new X448KeyGenerationParameters(random), new X448Agreement(), cryptoPublicKey, X448PublicKeyParameters.KeySize, new IEphPubEncodingOperation_2(this), isV3 ? symAlgId : unchecked((byte)(0)));
+				return EncryptSessionInfoWithX25519X448Key(pubKeyPacket, sessionKey, IHashAlgorithmTags.Sha512, ISymmetricKeyAlgorithmTags.Aes256, "X448", new X448KeyPairGenerator(), new X448KeyGenerationParameters(random), new X448Agreement(), cryptoPublicKey, X448PublicKeyParameters.KeySize, new IEphPubEncodingOperation_2(this), isV3 ? symAlgId : unchecked((byte)(0)));
 			}
 			else if (PublicKeyUtils.IsMLKEMCompositeAlgorithm(((int)pubKey.Algorithm))) {
 				return EncryptSessionInfoWithMLKEMCompositeKey(pubKeyPacket, (BcPgpCompositeKeyParameters)cryptoPublicKey, sessionKey, isV3 ? symAlgId : unchecked((byte)(0)), isV3);
@@ -160,21 +154,17 @@ public partial class BcPublicKeyKeyEncryptionMethodGenerator : PublicKeyKeyEncry
 		}
 	}
 
-	/*
-	 * Encrypt the session info.
-	 *
-	 * @param sessionInfo           sym alg ID (if v3 PKESK) + session key + 2 octets checksum
-	 * @param secret                shared secret
-	 * @param userKeyingMaterial    UKM
-	 * @param ephPubEncoding        ephemeral public key encoding
-	 * @param hashAlgorithm         hash algorithm
-	 * @param symmetricKeyAlgorithm symmetric key algorithm
-	 * @return encrypted session key
-	 * @throws IOException
-	 * @throws PGPException
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-ecdh-algorithm">
-	 * Session-Key Encryption using ECDH</a>
-	 */
+	/// <summary>Encrypt the session info.</summary>
+	/// <param name="sessionInfo">sym alg ID (if v3 PKESK) + session key + 2 octets checksum</param>
+	/// <param name="secret">shared secret</param>
+	/// <param name="userKeyingMaterial">UKM</param>
+	/// <param name="ephPubEncoding">ephemeral public key encoding</param>
+	/// <param name="hashAlgorithm">hash algorithm</param>
+	/// <param name="symmetricKeyAlgorithm">symmetric key algorithm</param>
+	/// <returns>encrypted session key</returns>
+	/// <exception cref="PgpException"></exception>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-ecdh-algorithm"/>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	private byte[] EncryptSessionInfoWithECDHKey(byte[] sessionInfo, byte[] secret, byte[] userKeyingMaterial, byte[] ephPubEncoding, int hashAlgorithm, int symmetricKeyAlgorithm) {
 		// Prepare shared-secret public key
 		Rfc6637kdfCalculator rfc6637KDFCalculator = new Rfc6637kdfCalculator((new BcPgpDigestCalculatorProvider()).Get(hashAlgorithm), symmetricKeyAlgorithm);
@@ -195,13 +185,13 @@ public partial class BcPublicKeyKeyEncryptionMethodGenerator : PublicKeyKeyEncry
 		return PublicKeyKeyEncryptionMethodGenerator.GetSessionInfo(ephPubEncoding, optSymAlgId, GetWrapper(symmetricKeyAlgorithm, key, sessionKey));
 	}
 
-	/*
-	 * The encryption procedure of RFC 9980 sec. 4.2.3: X25519/X448-KEM and ML-KEM encapsulate independently,
-	 * the two key shares feed the SHA3-256 key combiner (sec. 4.2.1) that yields the KEK, and the session key
-	 * is wrapped with AES-256 key wrap (RFC 3394). The algorithm-specific PKESK field is
-	 * ecdhCipherText || mlkemCipherText || len || [symAlgId] || C, the symmetric algorithm octet appearing in
-	 * the clear in a v3 packet only (sec. 4.3.1).
-	 */
+	/// <summary>
+	/// The encryption procedure of RFC 9980 sec. 4.2.3: X25519/X448-KEM and ML-KEM encapsulate independently,
+	/// the two key shares feed the SHA3-256 key combiner (sec. 4.2.1) that yields the KEK, and the session key
+	/// is wrapped with AES-256 key wrap (RFC 3394). The algorithm-specific PKESK field is
+	/// ecdhCipherText || mlkemCipherText || len || [symAlgId] || C, the symmetric algorithm octet appearing in
+	/// the clear in a v3 packet only (sec. 4.3.1).
+	/// </summary>
 	private byte[] EncryptSessionInfoWithMLKEMCompositeKey(PublicKeyPacket pubKeyPacket, BcPgpCompositeKeyParameters recipientKey, byte[] sessionKey, byte optSymAlgId, bool isV3) {
 		int algorithm = ((int)pubKeyPacket.Algorithm);
 		MLKemCompositePublicBcpgKey compositeKey = (MLKemCompositePublicBcpgKey)pubKeyPacket.Key;
@@ -212,24 +202,24 @@ public partial class BcPublicKeyKeyEncryptionMethodGenerator : PublicKeyKeyEncry
 		AsymmetricCipherKeyPair ephKp;
 		byte[] ecdhCipherText;
 		byte[] ecdhKeyShare;
-		if (algorithm == IPublicKeyAlgorithmTags.MLKEM768_X25519) {
+		if (algorithm == IPublicKeyAlgorithmTags.Mlkem768X25519) {
 			ephKp = GetAsymmetricCipherKeyPair(new X25519KeyPairGenerator(), new X25519KeyGenerationParameters(random));
 			ecdhCipherText = ((X25519PublicKeyParameters)ephKp.Public).GetEncoded();
-			ecdhKeyShare = BcUtil.GetSecret(new X25519Agreement(), ephKp.Private, recipientKey.GetTraditionalKey());
+			ecdhKeyShare = BcUtil.GetSecret(new X25519Agreement(), ephKp.Private, recipientKey.TraditionalKey);
 		}
 		else {
 			ephKp = GetAsymmetricCipherKeyPair(new X448KeyPairGenerator(), new X448KeyGenerationParameters(random));
 			ecdhCipherText = ((X448PublicKeyParameters)ephKp.Public).GetEncoded();
-			ecdhKeyShare = BcUtil.GetSecret(new X448Agreement(), ephKp.Private, recipientKey.GetTraditionalKey());
+			ecdhKeyShare = BcUtil.GetSecret(new X448Agreement(), ephKp.Private, recipientKey.TraditionalKey);
 		}
 		// ML-KEM.Encaps (sec. 4.1.2)
-		ISecretWithEncapsulation mlkemEnc = (new MLKemGenerator(random)).GenerateEncapsulated(recipientKey.GetPostQuantumKey());
-		byte[] mlkemCipherText = mlkemEnc.GetEncapsulation();
-		byte[] mlkemKeyShare = mlkemEnc.GetSecret();
+		ISecretWithEncapsulation mlkemEnc = (new MLKemGenerator(random)).GenerateEncapsulated(recipientKey.PostQuantumKey);
+		byte[] mlkemCipherText = mlkemEnc.Encapsulation;
+		byte[] mlkemKeyShare = mlkemEnc.Secret;
 		// multiKeyCombine (sec. 4.2.1)
-		byte[] kek = Rfc9980Utils.DeriveKEK((new BcPgpDigestCalculatorProvider()).Get(IHashAlgorithmTags.SHA3_256), mlkemKeyShare, ecdhKeyShare, ecdhCipherText, compositeKey.GetECDHPublicKey(), algorithm);
+		byte[] kek = Rfc9980Utils.DeriveKEK((new BcPgpDigestCalculatorProvider()).Get(IHashAlgorithmTags.Sha3_256), mlkemKeyShare, ecdhKeyShare, ecdhCipherText, compositeKey.ECDHPublicKey, algorithm);
 		// C = AESKeyWrap(KEK, sessionKey) with AES-256
-		byte[] wrapped = GetWrapper(Rfc9980Utils.KEY_WRAP_ALGORITHM, new KeyParameter(kek), sessionKey);
+		byte[] wrapped = GetWrapper(Rfc9980Utils.KeyWrapAlgorithm, new KeyParameter(kek), sessionKey);
 		return PublicKeyKeyEncryptionMethodGenerator.GetSessionInfo(Arrays.Concatenate(ecdhCipherText, mlkemCipherText), optSymAlgId, wrapped);
 	}
 

@@ -60,7 +60,7 @@ namespace Org.BouncyCastle.Crypto.Signers
         public virtual void BlockUpdate(ReadOnlySpan<byte> input) => m_digest.BlockUpdate(input);
 
         /// <inheritdoc/>
-        public virtual int GetMaxSignatureSize() => m_digestSize * 2;
+        public virtual int MaxSignatureSize => m_digestSize * 2;
 
         /// <inheritdoc/>
         public virtual byte[] GenerateSignature()

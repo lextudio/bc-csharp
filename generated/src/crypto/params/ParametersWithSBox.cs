@@ -13,8 +13,10 @@ public partial class ParametersWithSBox : ICipherParameters {
 		this.sBox = sBox;
 	}
 
-	public virtual byte[] GetSBox() {
-		return sBox;
+	public virtual byte[] SBox {
+		get {
+			return sBox;
+		}
 	}
 
 	public virtual ICipherParameters Parameters {

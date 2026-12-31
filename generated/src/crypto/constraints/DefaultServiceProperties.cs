@@ -13,10 +13,10 @@ public partial class DefaultServiceProperties : ICryptoServiceProperties {
 
 	private readonly CryptoServicePurpose purpose;
 
-	public DefaultServiceProperties(string algorithm, int bitsOfSecurity) : this(algorithm, bitsOfSecurity, null, CryptoServicePurpose.ANY) {
+	public DefaultServiceProperties(string algorithm, int bitsOfSecurity) : this(algorithm, bitsOfSecurity, null, CryptoServicePurpose.Any) {
 	}
 
-	public DefaultServiceProperties(string algorithm, int bitsOfSecurity, object @params) : this(algorithm, bitsOfSecurity, @params, CryptoServicePurpose.ANY) {
+	public DefaultServiceProperties(string algorithm, int bitsOfSecurity, object @params) : this(algorithm, bitsOfSecurity, @params, CryptoServicePurpose.Any) {
 	}
 
 	public DefaultServiceProperties(string algorithm, int bitsOfSecurity, object @params, CryptoServicePurpose purpose) {
@@ -33,15 +33,21 @@ public partial class DefaultServiceProperties : ICryptoServiceProperties {
 		return bitsOfSecurity;
 	}
 
-	public virtual string GetServiceName() {
-		return algorithm;
+	public virtual string ServiceName {
+		get {
+			return algorithm;
+		}
 	}
 
-	public virtual CryptoServicePurpose GetPurpose() {
-		return purpose;
+	public virtual CryptoServicePurpose Purpose {
+		get {
+			return purpose;
+		}
 	}
 
-	public virtual object GetParams() {
-		return @params;
+	public virtual object Params {
+		get {
+			return @params;
+		}
 	}
 }

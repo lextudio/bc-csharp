@@ -15,21 +15,21 @@ using GeneralNames = Org.BouncyCastle.Asn1.X509.GeneralNames;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using PolicyInformation = Org.BouncyCastle.Asn1.X509.PolicyInformation;
 
-/*
- * <pre>
- *     DVCSRequestInformation ::= SEQUENCE  {
- *         version                      INTEGER DEFAULT 1 ,
- *         service                      ServiceType,
- *         nonce                        Nonce OPTIONAL,
- *         requestTime                  DVCSTime OPTIONAL,
- *         requester                    [0] GeneralNames OPTIONAL,
- *         requestPolicy                [1] PolicyInformation OPTIONAL,
- *         dvcs                         [2] GeneralNames OPTIONAL,
- *         dataLocations                [3] GeneralNames OPTIONAL,
- *         extensions                   [4] IMPLICIT Extensions OPTIONAL
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     DVCSRequestInformation ::= SEQUENCE  {
+///         version                      INTEGER DEFAULT 1 ,
+///         service                      ServiceType,
+///         nonce                        Nonce OPTIONAL,
+///         requestTime                  DVCSTime OPTIONAL,
+///         requester                    [0] GeneralNames OPTIONAL,
+///         requestPolicy                [1] PolicyInformation OPTIONAL,
+///         dvcs                         [2] GeneralNames OPTIONAL,
+///         dataLocations                [3] GeneralNames OPTIONAL,
+///         extensions                   [4] IMPLICIT Extensions OPTIONAL
+///     }
+/// </code>
+/// </summary>
 public partial class DvcsRequestInformation : Asn1Encodable {
 	private int version = DEFAULT_VERSION;
 
@@ -80,7 +80,7 @@ public partial class DvcsRequestInformation : Asn1Encodable {
 		}
 		int lastTagNo = -1;
 		while (i < seq.Count) {
-			Asn1TaggedObject t = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i++), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject t = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i++), IBerTags.ContextSpecific);
 			int tagNo = t.TagNo;
 			if (tagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tagNo + "] repeated or out of order");
@@ -182,8 +182,10 @@ public partial class DvcsRequestInformation : Asn1Encodable {
 		return version;
 	}
 
-	public virtual ServiceType GetService() {
-		return service;
+	public virtual ServiceType Service {
+		get {
+			return service;
+		}
 	}
 
 	public virtual BigInteger GetNonce() {
@@ -194,20 +196,28 @@ public partial class DvcsRequestInformation : Asn1Encodable {
 		return requestTime;
 	}
 
-	public virtual GeneralNames GetRequester() {
-		return requester;
+	public virtual GeneralNames Requester {
+		get {
+			return requester;
+		}
 	}
 
-	public virtual PolicyInformation GetRequestPolicy() {
-		return requestPolicy;
+	public virtual PolicyInformation RequestPolicy {
+		get {
+			return requestPolicy;
+		}
 	}
 
-	public virtual GeneralNames GetDVCS() {
-		return dvcs;
+	public virtual GeneralNames DVCS {
+		get {
+			return dvcs;
+		}
 	}
 
-	public virtual GeneralNames GetDataLocations() {
-		return dataLocations;
+	public virtual GeneralNames DataLocations {
+		get {
+			return dataLocations;
+		}
 	}
 
 	public virtual Extensions GetExtensions() {

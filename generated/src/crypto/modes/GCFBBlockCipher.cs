@@ -9,9 +9,7 @@ using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRa
 using ParametersWithSBox = Org.BouncyCastle.Crypto.Parameters.ParametersWithSBox;
 using StreamBlockCipher = Org.BouncyCastle.Crypto.StreamBlockCipher;
 
-/*
- * An implementation of the GOST CFB mode with CryptoPro key meshing as described in RFC 4357.
- */
+/// <summary>An implementation of the GOST CFB mode with CryptoPro key meshing as described in RFC 4357.</summary>
 public partial class GcfbBlockCipher : StreamBlockCipher {
 	private static readonly byte[] C = new byte[] { 0x69, 0x00, 0x72, 0x22, 0x64, unchecked((byte)(0xC9)), 0x04, 0x23, unchecked((byte)(0x8D)), 0x3A, unchecked((byte)(0xDB)), unchecked((byte)(0x96)), 0x46, unchecked((byte)(0xE9)), 0x2A, unchecked((byte)(0xC4)), 0x18, unchecked((byte)(0xFE)), unchecked((byte)(0xAC)), unchecked((byte)(0x94)), 0x00, unchecked((byte)(0xED)), 0x07, 0x12, unchecked((byte)(0xC0)), unchecked((byte)(0x86)), unchecked((byte)(0xDC)), unchecked((byte)(0xC2)), unchecked((byte)(0xEF)), 0x4C, unchecked((byte)(0xA9)), 0x2B };
 
@@ -38,7 +36,7 @@ public partial class GcfbBlockCipher : StreamBlockCipher {
 		if (@params is ParametersWithIV) {
 			ParametersWithIV ivParams = (ParametersWithIV)@params;
 			@params = ivParams.Parameters;
-			iv = ivParams.GetIV();
+			iv = ivParams.IV;
 		}
 		if (@params is ParametersWithRandom) {
 			@params = ((ParametersWithRandom)@params).Parameters;
@@ -52,10 +50,10 @@ public partial class GcfbBlockCipher : StreamBlockCipher {
 			key = (KeyParameter)initParams.Parameters;
 		}
 		if (iv == null && initParams != null) {
-			iv = initParams.GetIV();
+			iv = initParams.IV;
 		}
 		else {
-			iv = cfbEngine.GetCurrentIV();
+			iv = cfbEngine.CurrentIV;
 		}
 		/* Save the initParameters */
 		initParams = new ParametersWithIV(key, iv);
@@ -88,7 +86,7 @@ public partial class GcfbBlockCipher : StreamBlockCipher {
 			}
 			key = new KeyParameter(nextKey);
 			@base.Init(true, key);
-			byte[] iv = cfbEngine.GetCurrentIV();
+			byte[] iv = cfbEngine.CurrentIV;
 			@base.ProcessBlock(iv, 0, iv, 0);
 			cfbEngine.Init(forEncryption, new ParametersWithIV(key, iv));
 		}

@@ -1,14 +1,13 @@
 namespace Org.BouncyCastle.Crypto.Modes;
 
 using Org.BouncyCastle.Sharpen;
+using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using StreamBlockCipher = Org.BouncyCastle.Crypto.StreamBlockCipher;
 
-/*
- * implements the GOST 28147 OFB counter mode (GCTR).
- */
+/// <summary>implements the GOST 28147 OFB counter mode (GCTR).</summary>
 public partial class GOfbBlockCipher : StreamBlockCipher {
 	private byte[] IV;
 
@@ -34,12 +33,11 @@ public partial class GOfbBlockCipher : StreamBlockCipher {
 	internal const int C2 = 16843009;
 
 	//00000001000000010000000100000001
-	/*
-	 * Basic constructor.
-	 *
-	 * @param cipher the block cipher to be used as the basis of the
-	 * counter mode (must have a 64 bit block size).
-	 */
+	/// <summary>Basic constructor.</summary>
+	/// <param name="cipher">
+	/// the block cipher to be used as the basis of the
+	/// counter mode (must have a 64 bit block size).
+	/// </param>
 	public GOfbBlockCipher(IBlockCipher cipher) : base(cipher) {
 		this.cipher = cipher;
 		this.blockSize = cipher.GetBlockSize();
@@ -51,24 +49,27 @@ public partial class GOfbBlockCipher : StreamBlockCipher {
 		this.ofbOutV = new byte[cipher.GetBlockSize()];
 	}
 
-	/*
-	 * Initialise the cipher and, possibly, the initialisation vector (IV).
-	 * If an IV isn't passed as part of the parameter, the IV will be all zeros.
-	 * An IV which is too short is handled in FIPS compliant fashion.
-	 *
-	 * @param encrypting if true the cipher is initialised for
-	 *  encryption, if false for decryption.
-	 * @param params the key and other data required by the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>
+	/// Initialise the cipher and, possibly, the initialisation vector (IV).
+	/// If an IV isn't passed as part of the parameter, the IV will be all zeros.
+	/// An IV which is too short is handled in FIPS compliant fashion.
+	/// </summary>
+	/// <param name="encrypting">
+	/// if true the cipher is initialised for
+	///  encryption, if false for decryption.
+	/// </param>
+	/// <param name="params">the key and other data required by the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public override void Init(bool encrypting, ICipherParameters @params) {
 		firstStep = true;
 		N3 = 0;
 		N4 = 0;
 		if (@params is ParametersWithIV) {
 			ParametersWithIV ivParam = (ParametersWithIV)@params;
-			byte[] iv = ivParam.GetIV();
+			byte[] iv = ivParam.IV;
 			if (iv.Length < IV.Length) {
 				// prepend the supplied IV with zeros (per FIPS PUB 81)
 				JavaSystem.Arraycopy(iv, 0, IV, IV.Length - iv.Length, iv.Length);
@@ -94,49 +95,46 @@ public partial class GOfbBlockCipher : StreamBlockCipher {
 		}
 	}
 
-	/*
-	 * return the algorithm name and mode.
-	 *
-	 * @return the name of the underlying algorithm followed by "/GCTR"
-	 * and the block size in bits
-	 */
+	/// <summary>return the algorithm name and mode.</summary>
+	/// <returns>
+	/// the name of the underlying algorithm followed by "/GCTR"
+	/// and the block size in bits
+	/// </returns>
 	public override string AlgorithmName {
 		get {
 			return cipher.AlgorithmName + "/GCTR";
 		}
 	}
 
-	/*
-	 * return the block size we are operating at (in bytes).
-	 *
-	 * @return the block size we are operating at (in bytes).
-	 */
+	/// <summary>return the block size we are operating at (in bytes).</summary>
+	/// <returns>the block size we are operating at (in bytes).</returns>
 	public override int GetBlockSize() {
 		return blockSize;
 	}
 
-	/*
-	 * Process one block of input from the array in and write it to
-	 * the out array.
-	 *
-	 * @param in the array containing the input data.
-	 * @param inOff offset into the in array the data starts at.
-	 * @param out the array the output data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 * @throws DataLengthException if there isn't enough data in in, or
-	 * space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 * @return the number of bytes processed and produced.
-	 */
+	/// <summary>
+	/// Process one block of input from the array in and write it to
+	/// the out array.
+	/// </summary>
+	/// <param name="in">the array containing the input data.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="out">the array the output data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
+	/// <exception cref="DataLengthException">
+	/// if there isn't enough data in in, or
+	/// space in out.
+	/// </exception>
+	/// <returns>the number of bytes processed and produced.</returns>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	public override int ProcessBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		ProcessBytes(@in, inOff, blockSize, @out, outOff);
 		return blockSize;
 	}
 
-	/*
-	 * reset the feedback vector back to the IV and reset the underlying
-	 * cipher.
-	 */
+	/// <summary>
+	/// reset the feedback vector back to the IV and reset the underlying
+	/// cipher.
+	/// </summary>
 	public override void Reset() {
 		firstStep = true;
 		N3 = 0;

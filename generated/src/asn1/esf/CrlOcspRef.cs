@@ -9,15 +9,15 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * <pre>
- * CrlOcspRef ::= SEQUENCE {
- *     crlids [0] CRLListID OPTIONAL,
- *     ocspids [1] OcspListID OPTIONAL,
- *     otherRev [2] OtherRevRefs OPTIONAL
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// CrlOcspRef ::= SEQUENCE {
+///     crlids [0] CRLListID OPTIONAL,
+///     ocspids [1] OcspListID OPTIONAL,
+///     otherRev [2] OtherRevRefs OPTIONAL
+/// }
+/// </code>
+/// </summary>
 public partial class CrlOcspRef : Asn1Encodable {
 	private CrlListID crlids;
 
@@ -36,7 +36,7 @@ public partial class CrlOcspRef : Asn1Encodable {
 	}
 
 	private CrlOcspRef(Asn1Sequence seq) {
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		int lastTagNo = -1;
 		while (e.HasMoreElements()) {
 			Asn1TaggedObject o = Asn1TaggedObject.GetContextInstance(e.NextElement());
@@ -46,13 +46,13 @@ public partial class CrlOcspRef : Asn1Encodable {
 			lastTagNo = o.TagNo;
 			switch (o.TagNo) {
 			case 0:
-				this.crlids = CrlListID.GetInstance(o.GetExplicitBaseObject());
+				this.crlids = CrlListID.GetInstance(o.ExplicitBaseObject);
 				break;
 			case 1:
-				this.ocspids = OcspListID.GetInstance(o.GetExplicitBaseObject());
+				this.ocspids = OcspListID.GetInstance(o.ExplicitBaseObject);
 				break;
 			case 2:
-				this.otherRev = OtherRevRefs.GetInstance(o.GetExplicitBaseObject());
+				this.otherRev = OtherRevRefs.GetInstance(o.ExplicitBaseObject);
 				break;
 			default:
 				throw new System.ArgumentException("illegal tag");

@@ -4,17 +4,12 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using SqrtRatio = Org.BouncyCastle.Crypto.Hash2curve.Impl.SqrtRatio;
 
-/*
- * Interface for a calculator of SqrtRatio
- */
+/// <summary>Interface for a calculator of SqrtRatio</summary>
 public partial interface ISqrtRatioCalculator {
-	/*
-	 * he sqrtRatio subroutine of hash2Curve in the field F
-	 *
-	 * @param u u parameter, element of F
-	 * @param v v parameter, element of F, such that v != 0
-	 * @return SqrtRatio result
-	 */
+	/// <summary>he sqrtRatio subroutine of hash2Curve in the field F</summary>
+	/// <param name="u">u parameter, element of F</param>
+	/// <param name="v">v parameter, element of F, such that v != 0</param>
+	/// <returns>SqrtRatio result</returns>
 	global::Org.BouncyCastle.Crypto.Hash2curve.Impl.SqrtRatio SqrtRatio(BigInteger u, BigInteger v);
 }
 

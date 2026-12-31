@@ -2,12 +2,12 @@ namespace Org.BouncyCastle.Asn1.X500.Style;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * class for breaking up an X500 Name into it's component tokens, ala
- * java.util.StringTokenizer. We need this class as some of the
- * lightweight Java environment don't support classes like
- * StringTokenizer.
- */
+/// <summary>
+/// class for breaking up an X500 Name into it's component tokens, ala
+/// java.util.StringTokenizer. We need this class as some of the
+/// lightweight Java environment don't support classes like
+/// StringTokenizer.
+/// </summary>
 public partial class X500NameTokenizer {
 	private readonly string value;
 

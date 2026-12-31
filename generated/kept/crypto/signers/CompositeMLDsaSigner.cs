@@ -210,8 +210,8 @@ namespace Org.BouncyCastle.Crypto.Signers
         /// the traditional signer's own bound. ECDSA signatures are DER-encoded and so vary in length, which
         /// makes this a bound rather than an exact size.
         /// </summary>
-        public int GetMaxSignatureSize() =>
-            m_parameters.MLDsaSignatureLength + m_traditionalSigner.GetMaxSignatureSize();
+        public int MaxSignatureSize =>
+            m_parameters.MLDsaSignatureLength + m_traditionalSigner.MaxSignatureSize;
 
         /// <inheritdoc/>
         public byte[] GenerateSignature()

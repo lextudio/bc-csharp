@@ -16,17 +16,17 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerUtf8String = Org.BouncyCastle.Asn1.DerUtf8String;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * <pre>
- * RevokeRequest ::= SEQUENCE {
- *     issuerName            Name,
- *     serialNumber          INTEGER,
- *     reason                CRLReason,
- *     invalidityDate         GeneralizedTime OPTIONAL,
- *     passphrase            OCTET STRING OPTIONAL,
- *     comment               UTF8String OPTIONAL }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// RevokeRequest ::= SEQUENCE {
+///     issuerName            Name,
+///     serialNumber          INTEGER,
+///     reason                CRLReason,
+///     invalidityDate         GeneralizedTime OPTIONAL,
+///     passphrase            OCTET STRING OPTIONAL,
+///     comment               UTF8String OPTIONAL }
+/// </code>
+/// </summary>
 public partial class RevokeRequest : Asn1Encodable {
 	private readonly X500Name name;
 
@@ -81,54 +81,62 @@ public partial class RevokeRequest : Asn1Encodable {
 		return null;
 	}
 
-	public virtual X500Name GetName() {
-		return name;
+	public virtual X500Name Name {
+		get {
+			return name;
+		}
 	}
 
 	public virtual BigInteger GetSerialNumber() {
 		return serialNumber.Value;
 	}
 
-	public virtual CrlReason GetReason() {
-		return reason;
+	public virtual CrlReason Reason {
+		get {
+			return reason;
+		}
 	}
 
-	public virtual Asn1GeneralizedTime GetInvalidityDate() {
-		return invalidityDate;
+	public virtual Asn1GeneralizedTime InvalidityDate {
+		get {
+			return invalidityDate;
+		}
+		set {
+			this.invalidityDate = value;
+		}
 	}
 
-	public virtual void SetInvalidityDate(Asn1GeneralizedTime invalidityDate) {
-		this.invalidityDate = invalidityDate;
+	public virtual Asn1OctetString Passphrase {
+		get {
+			return passphrase;
+		}
+		set {
+			this.passphrase = value;
+		}
 	}
 
-	public virtual Asn1OctetString GetPassphrase() {
-		return passphrase;
-	}
-
-	public virtual void SetPassphrase(Asn1OctetString passphrase) {
-		this.passphrase = passphrase;
-	}
-
-	/*
-	 * @deprecated Use {@link #getCommentUTF8()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="RevokeRequest.CommentUTF8"/> instead.</remarks>
 	public virtual DerUtf8String GetComment() {
-		return null == comment || comment is DerUtf8String ? (DerUtf8String)comment : new DerUtf8String(comment.GetString());
+		return null == comment || comment is DerUtf8String ? (DerUtf8String)comment : new DerUtf8String(comment.String);
 	}
 
-	public virtual Asn1utf8String GetCommentUTF8() {
-		return comment;
+	public virtual Asn1utf8String CommentUTF8 {
+		get {
+			return comment;
+		}
 	}
 
 	public virtual void SetComment(Asn1utf8String comment) {
 		this.comment = comment;
 	}
 
-	public virtual byte[] GetPassPhrase() {
-		if (passphrase != null) {
-			return Arrays.Clone(passphrase.GetOctets());
+	public virtual byte[] PassPhrase {
+		get {
+			if (passphrase != null) {
+				return Arrays.Clone(passphrase.GetOctets());
+			}
+			return null;
 		}
-		return null;
 	}
 
 	public override Asn1Object ToAsn1Object() {

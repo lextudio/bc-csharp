@@ -78,7 +78,7 @@ namespace Org.BouncyCastle.Asn1.Esf
         }
 
         /// <summary>Return the certificates.</summary>
-        public X509CertificateStructure[] GetCertificates() =>
+        public X509CertificateStructure[] Certificates =>
             m_certificates.MapElements(X509CertificateStructure.GetInstance);
 
         /// <inheritdoc/>

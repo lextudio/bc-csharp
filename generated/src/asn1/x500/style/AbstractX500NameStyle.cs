@@ -10,18 +10,15 @@ using IX500NameStyle = Org.BouncyCastle.Asn1.X500.IX500NameStyle;
 using Rdn = Org.BouncyCastle.Asn1.X500.Rdn;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * This class provides some default behavior and common implementation for a
- * X500NameStyle. It should be easily extendable to support implementing the
- * desired X500NameStyle.
- */
+/// <summary>
+/// This class provides some default behavior and common implementation for a
+/// X500NameStyle. It should be easily extendable to support implementing the
+/// desired X500NameStyle.
+/// </summary>
 public abstract partial class AbstractX500NameStyle : IX500NameStyle {
-	/*
-	 * Tool function to shallow copy a Hashtable.
-	 *
-	 * @param paramsMap table to copy
-	 * @return the copy of the table
-	 */
+	/// <summary>Tool function to shallow copy a Hashtable.</summary>
+	/// <param name="paramsMap">table to copy</param>
+	/// <returns>the copy of the table</returns>
 	public static Hashtable<object, object> CopyHashTable(Hashtable<object, object> paramsMap) {
 		Hashtable<object, object> newTable = new Hashtable<object, object>();
 		Enumeration<object> keys = paramsMap.Keys();
@@ -39,11 +36,11 @@ public abstract partial class AbstractX500NameStyle : IX500NameStyle {
 
 	public virtual int CalculateHashCode(X500Name name) {
 		int hashCodeValue = 0;
-		Rdn[] rdns = name.GetRDNs();
+		Rdn[] rdns = name.RDNs;
 		// this needs to be order independent, like equals
 		for (int i = 0; i != rdns.Length; i++) {
 			if (rdns[i].IsMultiValued) {
-				AttributeTypeAndValue[] atv = rdns[i].GetTypesAndValues();
+				AttributeTypeAndValue[] atv = rdns[i].TypesAndValues;
 				for (int j = 0; j != atv.Length; j++) {
 					hashCodeValue ^= atv[j].Type.GetHashCode();
 					hashCodeValue ^= CalcHashCode(atv[j].Value);
@@ -53,7 +50,7 @@ public abstract partial class AbstractX500NameStyle : IX500NameStyle {
 				// an RDN decoded from an empty SET has no first element - areEqual below and
 				// IETFUtils.appendRDN both guard for that, this was the one copy of the check
 				// that did not, so hashCode() was the only one of the three that threw
-				AttributeTypeAndValue first = rdns[i].GetFirst();
+				AttributeTypeAndValue first = rdns[i].First;
 				if (first != null) {
 					hashCodeValue ^= first.Type.GetHashCode();
 					hashCodeValue ^= CalcHashCode(first.Value);
@@ -63,20 +60,21 @@ public abstract partial class AbstractX500NameStyle : IX500NameStyle {
 		return hashCodeValue;
 	}
 
-	/*
-	 * For all string values starting with '#' is assumed, that these are
-	 * already valid ASN.1 objects encoded in hex.
-	 * <p>
-	 * All other string values are send to
-	 * {@link AbstractX500NameStyle#encodeStringValue(ASN1ObjectIdentifier, String)}.
-	 * </p>
-	 * Subclasses should overwrite
-	 * {@link AbstractX500NameStyle#encodeStringValue(ASN1ObjectIdentifier, String)}
-	 * to change the encoding of specific types.
-	 *
-	 * @param oid the DN name of the value.
-	 * @param value the String representation of the value.
-	 */
+	/// <summary>
+	/// For all string values starting with '#' is assumed, that these are
+	/// already valid ASN.1 objects encoded in hex.
+	/// </summary>
+	/// <param name="oid">the DN name of the value.</param>
+	/// <param name="value">the String representation of the value.</param>
+	/// <remarks>
+	/// <para>
+	/// All other string values are send to
+	/// <see cref="AbstractX500NameStyle.EncodeStringValue"/>.
+	/// </para>
+	/// Subclasses should overwrite
+	/// <see cref="AbstractX500NameStyle.EncodeStringValue"/>
+	/// to change the encoding of specific types.
+	/// </remarks>
 	public virtual Asn1Encodable StringToValue(DerObjectIdentifier oid, string value) {
 		if (value.Length != 0 && value[0] == '#') {
 			try {
@@ -92,44 +90,41 @@ public abstract partial class AbstractX500NameStyle : IX500NameStyle {
 		return EncodeStringValue(oid, value);
 	}
 
-	/*
-	 * Encoded every value into a UTF8String.
-	 * <p>
-	 * Subclasses should overwrite
-	 * this method to change the encoding of specific types.
-	 * </p>
-	 *
-	 * @param oid the DN oid of the value
-	 * @param value the String representation of the value
-	 * @return a the value encoded into a ASN.1 object. Never returns <code>null</code>.
-	 */
+	/// <summary>Encoded every value into a UTF8String.</summary>
+	/// <param name="oid">the DN oid of the value</param>
+	/// <param name="value">the String representation of the value</param>
+	/// <returns>a the value encoded into a ASN.1 object. Never returns <c>null</c>.</returns>
+	/// <remarks>
+	/// Subclasses should overwrite
+	/// this method to change the encoding of specific types.
+	/// </remarks>
 	protected virtual Asn1Encodable EncodeStringValue(DerObjectIdentifier oid, string value) {
 		return new DerUtf8String(value);
 	}
 
-	/*
-	 * Two names are equal when they carry the same multiset of RDNs, each RDN compared by
-	 * {@link #rdnAreEqual(RDN, RDN)}. The RDNs are first compared position by position, in the
-	 * order they appear or, when the first attribute types differ, in reverse (the usual two
-	 * encodings of one name); only when that fails are the two multisets compared, by sorting
-	 * the canonical form of every RDN once, so a name reached from untrusted data costs
-	 * n log n in its number of RDNs rather than the n squared of a pairwise search. A subclass
-	 * that overrides rdnAreEqual is consulted on the positional pass; the multiset pass compares
-	 * the canonical forms of {@link IETFUtils#canonicalString(ASN1Encodable)}.
-	 */
+	/// <summary>
+	/// Two names are equal when they carry the same multiset of RDNs, each RDN compared by
+	/// <see cref="AbstractX500NameStyle.RdnAreEqual"/>. The RDNs are first compared position by position, in the
+	/// order they appear or, when the first attribute types differ, in reverse (the usual two
+	/// encodings of one name); only when that fails are the two multisets compared, by sorting
+	/// the canonical form of every RDN once, so a name reached from untrusted data costs
+	/// n log n in its number of RDNs rather than the n squared of a pairwise search. A subclass
+	/// that overrides rdnAreEqual is consulted on the positional pass; the multiset pass compares
+	/// the canonical forms of <see cref="IetfUtilities.CanonicalString"/>.
+	/// </summary>
 	public virtual bool AreEqual(X500Name name1, X500Name name2) {
 		if (name1.Size() != name2.Size()) {
 			return false;
 		}
-		Rdn[] rdns1 = name1.GetRDNs();
-		Rdn[] rdns2 = name2.GetRDNs();
+		Rdn[] rdns1 = name1.RDNs;
+		Rdn[] rdns2 = name2.RDNs;
 		int count = rdns1.Length;
 		if (count == 0) {
 			return true;
 		}
 		bool reverse = false;
-		AttributeTypeAndValue first1 = rdns1[0].GetFirst();
-		AttributeTypeAndValue first2 = rdns2[0].GetFirst();
+		AttributeTypeAndValue first1 = rdns1[0].First;
+		AttributeTypeAndValue first2 = rdns2[0].First;
 		if (first1 != null && first2 != null) {
 			reverse = !first1.Type.Equals(first2.Type);
 			// guess forward
@@ -162,18 +157,18 @@ public abstract partial class AbstractX500NameStyle : IX500NameStyle {
 		return keys;
 	}
 
-	/*
-	 * The canonical form of one RDN: its attribute types and canonical values in order, the
-	 * relation IETFUtils.rDNAreEqual applies, held as separate strings so no delimiter can be
-	 * confused with value content.
-	 */
+	/// <summary>
+	/// The canonical form of one RDN: its attribute types and canonical values in order, the
+	/// relation IETFUtils.rDNAreEqual applies, held as separate strings so no delimiter can be
+	/// confused with value content.
+	/// </summary>
 	internal sealed partial class RdnKey : Comparable<object> {
 		internal readonly string[] types;
 
 		internal readonly string[] values;
 
 		internal RdnKey(Rdn rdn) {
-			AttributeTypeAndValue[] atvs = rdn.GetTypesAndValues();
+			AttributeTypeAndValue[] atvs = rdn.TypesAndValues;
 			types = new string[atvs.Length];
 			values = new string[atvs.Length];
 			for (int i = 0; i != atvs.Length; i++) {

@@ -324,7 +324,7 @@ namespace Org.BouncyCastle.X509
                 if (deltaExtension != null)
                 {
                     var descriptor = DeltaCertificateTool.TrimDeltaCertificateDescriptor(
-                        DeltaCertificateDescriptor.GetInstance(deltaExtension.GetParsedValue()),
+                        DeltaCertificateDescriptor.GetInstance(deltaExtension.ParsedValue),
                         m_tbsGen.GenerateTbsCertificate(),
                         m_extGenerator.Generate());
 
@@ -371,7 +371,7 @@ namespace Org.BouncyCastle.X509
                 tmpExtGenerator.AddExtension(X509Extensions.AltSignatureValue, false, DerNull.Instance);
 
                 var descriptor = DeltaCertificateTool.TrimDeltaCertificateDescriptor(
-                    DeltaCertificateDescriptor.GetInstance(deltaExtension.GetParsedValue()),
+                    DeltaCertificateDescriptor.GetInstance(deltaExtension.ParsedValue),
                     m_tbsGen.GenerateTbsCertificate(),
                     tmpExtGenerator.Generate());
 
@@ -401,7 +401,7 @@ namespace Org.BouncyCastle.X509
         /// <returns>The unsigned certificate.</returns>
         public X509Certificate GenerateUnsigned()
         {
-            var sigAlgID = new AlgorithmIdentifier(X509ObjectIdentifiers.id_alg_unsigned);
+            var sigAlgID = new AlgorithmIdentifier(IX509ObjectIdentifiers.id_alg_unsigned);
 
             m_tbsGen.SetSignature(sigAlgID);
 
@@ -411,7 +411,7 @@ namespace Org.BouncyCastle.X509
                 if (deltaExtension != null)
                 {
                     var descriptor = DeltaCertificateTool.TrimDeltaCertificateDescriptor(
-                        DeltaCertificateDescriptor.GetInstance(deltaExtension.GetParsedValue()),
+                        DeltaCertificateDescriptor.GetInstance(deltaExtension.ParsedValue),
                         m_tbsGen.GenerateTbsCertificate(),
                         m_extGenerator.Generate());
 

@@ -43,10 +43,10 @@ namespace Org.BouncyCastle.Tsp
             new Dictionary<DerObjectIdentifier, IStore<Asn1Encodable>>();
         private SignerInfoGenerator m_signerInfoGenerator;
 
-        private Resolution resolution = Resolution.R_SECONDS;
+        private Resolution resolution = Resolution.RSeconds;
 
         /// <summary>Gets or sets the resolution to which the generation time is rounded down.</summary>
-        /// <remarks>The default is <see cref="Tsp.Resolution.R_SECONDS"/>.</remarks>
+        /// <remarks>The default is <see cref="Tsp.Resolution.RSeconds"/>.</remarks>
         public Resolution Resolution
         {
             get { return resolution; }
@@ -114,8 +114,8 @@ namespace Org.BouncyCastle.Tsp
 
                 var issuerSerial = isIssuerSerialIncluded ? X509.X509Utilities.CreateIssuerSerial(assocCert) : null;
 
-                CmsAttributeTableGenerator signedGen;
-                if (OiwObjectIdentifiers.IdSha1.Equals(digestAlgOid))
+                ICmsAttributeTableGenerator signedGen;
+                if (IOiwObjectIdentifiers.IdSha1.Equals(digestAlgOid))
                 {
                     signedGen = new TableGen(signerInfoGen, new EssCertID(certHash, issuerSerial));
                 }
@@ -151,7 +151,7 @@ namespace Org.BouncyCastle.Tsp
             string tsaPolicyOID, AttributeTable signedAttr, AttributeTable unsignedAttr)
             : this(
                 MakeInfoGenerator(key, cert, new DerObjectIdentifier(digestOID), signedAttr, unsignedAttr),
-                Asn1DigestFactory.Get(OiwObjectIdentifiers.IdSha1),
+                Asn1DigestFactory.Get(IOiwObjectIdentifiers.IdSha1),
                 tsaPolicyOID != null ? new DerObjectIdentifier(tsaPolicyOID) : null,
                 false)
         {
@@ -360,7 +360,7 @@ namespace Org.BouncyCastle.Tsp
 
                 byte[] derEncodedTstInfo = tstInfo.GetEncoded(Asn1Encodable.Der);
 
-                var content = new CmsProcessableByteArray(PkcsObjectIdentifiers.IdCTTstInfo, derEncodedTstInfo);
+                var content = new CmsProcessableByteArray(IPkcsObjectIdentifiers.IdCTTstInfo, derEncodedTstInfo);
 
                 var signedData = signedDataGenerator.Generate(content, encapsulate: true);
 
@@ -388,7 +388,7 @@ namespace Org.BouncyCastle.Tsp
         }
 
         private class SigningTimeGen
-            : CmsAttributeTableGenerator
+            : ICmsAttributeTableGenerator
         {
             private readonly SignerInfoGenerator m_signerInfoGen;
             private readonly DateTime m_genTime;
@@ -403,17 +403,17 @@ namespace Org.BouncyCastle.Tsp
             {
                 AttributeTable table = m_signerInfoGen.SignedAttributeTableGenerator.GetAttributes(parameters);
 
-                if (table[CmsAttributes.SigningTime] == null)
+                if (table[ICmsAttributes.SigningTime] == null)
                     return table;
 
                 Time signingTime = new Time(m_genTime);
 
-                return table.Remove(CmsAttributes.SigningTime).Add(CmsAttributes.SigningTime, signingTime);
+                return table.Remove(ICmsAttributes.SigningTime).Add(ICmsAttributes.SigningTime, signingTime);
             }
         }
 
         private class TableGen
-            : CmsAttributeTableGenerator
+            : ICmsAttributeTableGenerator
         {
             private readonly SignerInfoGenerator infoGen;
             private readonly EssCertID essCertID;
@@ -427,15 +427,15 @@ namespace Org.BouncyCastle.Tsp
             public AttributeTable GetAttributes(IDictionary<CmsAttributeTableParameter, object> parameters)
             {
                 AttributeTable tab = infoGen.SignedAttributeTableGenerator.GetAttributes(parameters);
-                if (tab.HasAny(PkcsObjectIdentifiers.IdAASigningCertificate))
+                if (tab.HasAny(IPkcsObjectIdentifiers.IdAASigningCertificate))
                     return tab;
 
-                return tab.Add(PkcsObjectIdentifiers.IdAASigningCertificate, new SigningCertificate(essCertID));
+                return tab.Add(IPkcsObjectIdentifiers.IdAASigningCertificate, new SigningCertificate(essCertID));
             }
         }
 
         private class TableGen2
-            : CmsAttributeTableGenerator
+            : ICmsAttributeTableGenerator
         {
             private readonly SignerInfoGenerator infoGen;
             private readonly EssCertIDv2 essCertIDv2;
@@ -449,10 +449,10 @@ namespace Org.BouncyCastle.Tsp
             public AttributeTable GetAttributes(IDictionary<CmsAttributeTableParameter, object> parameters)
             {
                 AttributeTable tab = infoGen.SignedAttributeTableGenerator.GetAttributes(parameters);
-                if (tab.HasAny(PkcsObjectIdentifiers.IdAASigningCertificateV2))
+                if (tab.HasAny(IPkcsObjectIdentifiers.IdAASigningCertificateV2))
                     return tab;
 
-                return tab.Add(PkcsObjectIdentifiers.IdAASigningCertificateV2, new SigningCertificateV2(essCertIDv2));
+                return tab.Add(IPkcsObjectIdentifiers.IdAASigningCertificateV2, new SigningCertificateV2(essCertIDv2));
             }
         }
     }

@@ -2,8 +2,6 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Marker interface to distinguish a TLS client context.
- */
-public partial interface TlsClientContext : TlsContext {
+/// <summary>Marker interface to distinguish a TLS client context.</summary>
+public partial interface ITlsClientContext : ITlsContext {
 }

@@ -12,17 +12,13 @@ using XmssEngine = Org.BouncyCastle.Crypto.Signers.Xmss.XmssEngine;
 using XmssmtKeyGenerationParameters = Org.BouncyCastle.Crypto.Parameters.XmssmtKeyGenerationParameters;
 using XmssmtParameters = Org.BouncyCastle.Crypto.Parameters.XmssmtParameters;
 
-/*
- * Key pair generator for XMSS^MT keys.
- */
+/// <summary>Key pair generator for XMSS^MT keys.</summary>
 public sealed partial class XmssmtKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private XmssmtParameters @params;
 
 	private SecureRandom prng;
 
-	/*
-	 * Base constructor...
-	 */
+	/// <summary>Base constructor...</summary>
 	public XmssmtKeyPairGenerator() {
 	}
 
@@ -30,12 +26,10 @@ public sealed partial class XmssmtKeyPairGenerator : IAsymmetricCipherKeyPairGen
 		XmssmtKeyGenerationParameters parameters = (XmssmtKeyGenerationParameters)param;
 		this.prng = parameters.Random;
 		this.@params = parameters.GetParameters();
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("XMSSMTKeyGen", @params.GetClassicalSecurityStrength(), @params, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("XMSSMTKeyGen", @params.ClassicalSecurityStrength, @params, CryptoServicePurpose.Keygen));
 	}
 
-	/*
-	 * Generate a new XMSSMT private key / public key pair.
-	 */
+	/// <summary>Generate a new XMSSMT private key / public key pair.</summary>
 	public AsymmetricCipherKeyPair GenerateKeyPair() {
 		return XmssEngine.GenerateMTKeyPair(@params, prng);
 	}

@@ -11,20 +11,22 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * ASN.1 Encoding for a
- * FALCON private key for fully populated:
- * <pre>
- * FALCONPrivateKey ::= SEQUENCE {
- *     version     INTEGER {v2(1)}    -- syntax version 2 (round 3)
- *     f           OCTET STRING,      -- short integer polynomial f
- *     g           OCTET STRING,      -- short integer polynomial g
- *     f           OCTET STRING,      -- short integer polynomial F
- *     publicKey   [0] IMPLICIT FALCONPublicKey  OPTIONAL
- *                                    -- see next section
- *     }
- * </pre>
- */
+/// <summary>
+/// ASN.1 Encoding for a
+/// FALCON private key for fully populated:
+/// </summary>
+/// <remarks>
+/// <code>
+/// FALCONPrivateKey ::= SEQUENCE {
+///     version     INTEGER {v2(1)}    -- syntax version 2 (round 3)
+///     f           OCTET STRING,      -- short integer polynomial f
+///     g           OCTET STRING,      -- short integer polynomial g
+///     f           OCTET STRING,      -- short integer polynomial F
+///     publicKey   [0] IMPLICIT FALCONPublicKey  OPTIONAL
+///                                    -- see next section
+///     }
+/// </code>
+/// </remarks>
 public partial class FalconPrivateKey : Asn1Encodable {
 	private int version;
 

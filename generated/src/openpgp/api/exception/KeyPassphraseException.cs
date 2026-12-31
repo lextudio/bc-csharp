@@ -15,11 +15,11 @@ public partial class KeyPassphraseException : OpenPgpKeyException, Org.BouncyCas
 	}
 
 	private static string ComponentKeyErrorMessage(OpenPgpCertificate.OpenPgpComponentKey key, System.Exception cause) {
-		if (key.GetKeyIdentifier().Equals(key.GetCertificate().GetKeyIdentifier())) {
-			return "Cannot unlock primary key " + key.GetKeyIdentifier() + ": " + cause.Message;
+		if (key.KeyIdentifier.Equals(key.Certificate.KeyIdentifier)) {
+			return "Cannot unlock primary key " + key.KeyIdentifier + ": " + cause.Message;
 		}
 		else {
-			return "Cannot unlock subkey " + key.GetKeyIdentifier() + " from key " + key.GetCertificate().GetKeyIdentifier() + ": " + cause.Message;
+			return "Cannot unlock subkey " + key.KeyIdentifier + " from key " + key.Certificate.KeyIdentifier + ": " + cause.Message;
 		}
 	}
 

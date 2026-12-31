@@ -30,10 +30,6 @@ public partial class AttCertValidityPeriod : Asn1Encodable {
 		notAfterTime = Asn1GeneralizedTime.GetInstance(seq.GetObjectAt(1));
 	}
 
-	/*
-	 * @param notBeforeTime
-	 * @param notAfterTime
-	 */
 	public AttCertValidityPeriod(Asn1GeneralizedTime notBeforeTime, Asn1GeneralizedTime notAfterTime) {
 		this.notBeforeTime = notBeforeTime;
 		this.notAfterTime = notAfterTime;
@@ -51,15 +47,15 @@ public partial class AttCertValidityPeriod : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  AttCertValidityPeriod  ::= SEQUENCE {
-	 *       notBeforeTime  GeneralizedTime,
-	 *       notAfterTime   GeneralizedTime
-	 *  }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  AttCertValidityPeriod  ::= SEQUENCE {
+	///       notBeforeTime  GeneralizedTime,
+	///       notAfterTime   GeneralizedTime
+	///  }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(notBeforeTime, notAfterTime);
 	}

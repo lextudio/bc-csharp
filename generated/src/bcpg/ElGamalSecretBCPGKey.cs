@@ -3,34 +3,21 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * base class for an ElGamal Secret Key.
- */
+/// <summary>base class for an ElGamal Secret Key.</summary>
 public partial class ElGamalSecretBcpgKey : BcpgObject, IBcpgKey {
 	internal MPInteger x;
 
-	/*
-	 *
-	 * @param in
-	 * @throws IOException
-	 */
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public ElGamalSecretBcpgKey(BcpgInputStream @in) {
 		this.x = new MPInteger(@in);
 	}
 
-	/*
-	 *
-	 * @param x
-	 */
 	public ElGamalSecretBcpgKey(BigInteger x) {
 		this.x = new MPInteger(x);
 	}
 
-	/*
-	 *  return "PGP"
-	 *
-	 * @see org.bouncycastle.bcpg.BCPGKey#getFormat()
-	 */
+	/// <summary>return "PGP"</summary>
+	/// <seealso cref="IBcpgKey.Format"/>
 	public virtual string Format {
 		get {
 			return "PGP";
@@ -43,11 +30,8 @@ public partial class ElGamalSecretBcpgKey : BcpgObject, IBcpgKey {
 		}
 	}
 
-	/*
-	 * return the standard PGP encoding of the key.
-	 *
-	 * @see org.bouncycastle.bcpg.BCPGKey#getEncoded()
-	 */
+	/// <summary>return the standard PGP encoding of the key.</summary>
+	/// <seealso cref="IBcpgKey.GetEncoded"/>
 	public override byte[] GetEncoded() {
 		return BcpgOutputStream.GetEncodedOrNull(this);
 	}

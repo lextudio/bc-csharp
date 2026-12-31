@@ -91,7 +91,7 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <inheritdoc/>
-        public override string GetString() => Strings.FromUtf8ByteArray(contents);
+        public override string String => Strings.FromUtf8ByteArray(contents);
 
         internal static DerUtf8String CreatePrimitive(byte[] contents) => new DerUtf8String(contents, false);
     }

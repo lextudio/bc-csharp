@@ -9,42 +9,38 @@ using PreferredAlgorithms = Org.BouncyCastle.Bcpg.Sig.PreferredAlgorithms;
 using PublicKeyUtils = Org.BouncyCastle.Bcpg.PublicKeyUtils;
 
 public abstract partial class OpenPgpEncryptionNegotiator {
-	/*
-	 * Negotiate encryption mode and algorithms.
-	 *
-	 * @param configuration message generator configuration
-	 * @return negotiated encryption mode and algorithms
-	 */
+	/// <summary>Negotiate encryption mode and algorithms.</summary>
+	/// <param name="configuration">message generator configuration</param>
+	/// <returns>negotiated encryption mode and algorithms</returns>
 	public abstract MessageEncryptionMechanism NegotiateEncryption(OpenPgpMessageGenerator configuration);
 
 	internal static PreferredAeadCiphersuites NegotiateAEADCiphersuite(List<OpenPgpCertificate> certificates, IOpenPgpPolicy policy) {
 		return new PreferredAeadCiphersuites(false, new PreferredAeadCiphersuites.Combination[] { BestAEADCiphersuiteByWeight(certificates, policy) });
 	}
 
-	/*
-	 * Return true, if all recipient {@link OpenPGPCertificate certificates} contain at least one subkey that supports
-	 * {@link Features#FEATURE_SEIPD_V2}.
-	 *
-	 * @param certificates certificates
-	 * @return true if all certificates support the feature, false otherwise
-	 */
+	/// <summary>
+	/// Return true, if all recipient <see cref="OpenPgpCertificate">certificates</see> contain at least one subkey that supports
+	/// <see cref="Features.FeatureSeipdV2"/>.
+	/// </summary>
+	/// <param name="certificates">certificates</param>
+	/// <returns>true if all certificates support the feature, false otherwise</returns>
 	internal static bool AllRecipientsSupportSeipd2(List<OpenPgpCertificate> certificates) {
-		return AllRecipientsSupportEncryptionFeature(certificates, Features.FEATURE_SEIPD_V2);
+		return AllRecipientsSupportEncryptionFeature(certificates, Features.FeatureSeipdV2);
 	}
 
 	internal static bool AllRecipientsSupportLibrePGPOED(List<OpenPgpCertificate> certificates) {
-		return AllRecipientsSupportEncryptionFeature(certificates, Features.FEATURE_AEAD_ENCRYPTED_DATA);
+		return AllRecipientsSupportEncryptionFeature(certificates, Features.FeatureAeadEncryptedData);
 	}
 
 	internal static bool AllRecipientsSupportEncryptionFeature(List<OpenPgpCertificate> certificates, byte feature) {
 		for (Iterator<object> it = certificates.Iterator(); it.HasNext(); ) {
-			List<OpenPgpCertificate.OpenPgpComponentKey> encryptionKeys = ((OpenPgpCertificate)it.Next()).GetEncryptionKeys();
+			List<OpenPgpCertificate.OpenPgpComponentKey> encryptionKeys = ((OpenPgpCertificate)it.Next()).EncryptionKeys;
 			if (encryptionKeys.IsEmpty()) {
 				continue;
 			}
 			bool recipientHasSupport = false;
 			for (Iterator<object> ckIt = encryptionKeys.Iterator(); ckIt.HasNext(); ) {
-				Features features = ((OpenPgpCertificate.OpenPgpComponentKey)ckIt.Next()).GetFeatures();
+				Features features = ((OpenPgpCertificate.OpenPgpComponentKey)ckIt.Next()).Features;
 				if (features != null && features.SupportsFeature(feature)) {
 					recipientHasSupport = true;
 					break;
@@ -62,9 +58,9 @@ public abstract partial class OpenPgpEncryptionNegotiator {
 		}
 
 		public bool ProcessKey(OpenPgpCertificate.OpenPgpComponentKey key, Map<OpenPgpCertificate.OpenPgpComponentKey, PreferredAeadCiphersuites> capableKeys) {
-			Features features = key.GetFeatures();
+			Features features = key.Features;
 			if (features != null && features.SupportsSeipdV2()) {
-				PreferredAeadCiphersuites prefs = key.GetAEADCipherSuitePreferences();
+				PreferredAeadCiphersuites prefs = key.AEADCipherSuitePreferences;
 				if (prefs != null) {
 					capableKeys.Put(key, prefs);
 					return true;
@@ -80,23 +76,23 @@ public abstract partial class OpenPgpEncryptionNegotiator {
 			//  prevent a certificate with many capable subkeys from outvoting other certificates
 			List<PreferredAeadCiphersuites.Combination> result = new ArrayList<PreferredAeadCiphersuites.Combination>();
 			bool hasAES256OCB = false;
-			foreach (PreferredAeadCiphersuites.Combination c in prefs.GetAlgorithms()) {
-				if (c.GetSymmetricAlgorithm() != ISymmetricKeyAlgorithmTags.NULL && policy.IsAcceptableSymmetricKeyAlgorithm(c.GetSymmetricAlgorithm())) {
+			foreach (PreferredAeadCiphersuites.Combination c in prefs.Algorithms) {
+				if (c.SymmetricAlgorithm != ISymmetricKeyAlgorithmTags.Null && policy.IsAcceptableSymmetricKeyAlgorithm(c.SymmetricAlgorithm)) {
 					result.Add(c);
-					hasAES256OCB |= c.GetSymmetricAlgorithm() == ISymmetricKeyAlgorithmTags.AES_256 && c.GetAeadAlgorithm() == IAeadAlgorithmTags.OCB;
+					hasAES256OCB |= c.SymmetricAlgorithm == ISymmetricKeyAlgorithmTags.Aes256 && c.AeadAlgorithm == IAeadAlgorithmTags.Ocb;
 				}
 			}
-			if (certificateHasPQCKey && !hasAES256OCB && policy.IsAcceptableSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.AES_256)) {
+			if (certificateHasPQCKey && !hasAES256OCB && policy.IsAcceptableSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.Aes256)) {
 				// RFC 9980 sec. 7.1: AES-256 with OCB is implicitly at the end of the list of a
 				// certificate that contains a PQ(/T) key
-				result.Add(new PreferredAeadCiphersuites.Combination(ISymmetricKeyAlgorithmTags.AES_256, IAeadAlgorithmTags.OCB));
+				result.Add(new PreferredAeadCiphersuites.Combination(ISymmetricKeyAlgorithmTags.Aes256, IAeadAlgorithmTags.Ocb));
 			}
 			return result;
 		}
 	}
 
 	public static PreferredAeadCiphersuites.Combination BestAEADCiphersuiteByWeight(Collection<OpenPgpCertificate> certificates, IOpenPgpPolicy policy) {
-		return ProcessCertificates<PreferredAeadCiphersuites, PreferredAeadCiphersuites.Combination>(certificates, policy, new IKeyProcessor_1(), PreferredAeadCiphersuites.DEFAULT().GetAlgorithms()[0]);
+		return ProcessCertificates<PreferredAeadCiphersuites, PreferredAeadCiphersuites.Combination>(certificates, policy, new IKeyProcessor_1(), PreferredAeadCiphersuites.DEFAULT().Algorithms[0]);
 	}
 
 	internal sealed class IKeyProcessor_2 : OpenPgpEncryptionNegotiator.IKeyProcessor<PreferredAlgorithms, int?> {
@@ -104,9 +100,9 @@ public abstract partial class OpenPgpEncryptionNegotiator {
 		}
 
 		public bool ProcessKey(OpenPgpCertificate.OpenPgpComponentKey key, Map<OpenPgpCertificate.OpenPgpComponentKey, PreferredAlgorithms> capableKeys) {
-			Features features = key.GetFeatures();
+			Features features = key.Features;
 			if (features != null && features.SupportsModificationDetection) {
-				PreferredAlgorithms prefs = key.GetSymmetricCipherPreferences();
+				PreferredAlgorithms prefs = key.SymmetricCipherPreferences;
 				if (prefs != null) {
 					capableKeys.Put(key, prefs);
 					return true;
@@ -121,24 +117,24 @@ public abstract partial class OpenPgpEncryptionNegotiator {
 			// Additionally, we divide this weight by the number of capable subkeys per cert in order to
 			//  prevent a certificate with many capable subkeys from outvoting other certificates
 			List<int?> result = new ArrayList<int?>();
-			int[] prefs = preferences.GetPreferences();
+			int[] prefs = preferences.Preferences;
 			for (int i = 0; i < prefs.Length; i++) {
 				int alg = prefs[i];
-				if (alg != ISymmetricKeyAlgorithmTags.NULL && policy.IsAcceptableSymmetricKeyAlgorithm(alg)) {
+				if (alg != ISymmetricKeyAlgorithmTags.Null && policy.IsAcceptableSymmetricKeyAlgorithm(alg)) {
 					result.Add(alg);
 				}
 			}
-			if (certificateHasPQCKey && !result.Contains(ISymmetricKeyAlgorithmTags.AES_256) && policy.IsAcceptableSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.AES_256)) {
+			if (certificateHasPQCKey && !result.Contains(ISymmetricKeyAlgorithmTags.Aes256) && policy.IsAcceptableSymmetricKeyAlgorithm(ISymmetricKeyAlgorithmTags.Aes256)) {
 				// RFC 9980 sec. 7.1: AES-256 is implicitly at the end of the list of a certificate
 				// that contains a PQ(/T) key
-				result.Add(ISymmetricKeyAlgorithmTags.AES_256);
+				result.Add(ISymmetricKeyAlgorithmTags.Aes256);
 			}
 			return result;
 		}
 	}
 
 	internal static int BestSymmetricKeyAlgorithmByWeight(Collection<OpenPgpCertificate> certificates, IOpenPgpPolicy policy) {
-		return ProcessCertificates<PreferredAlgorithms, int?>(certificates, policy, new IKeyProcessor_2(), ISymmetricKeyAlgorithmTags.AES_128).Value;
+		return ProcessCertificates<PreferredAlgorithms, int?>(certificates, policy, new IKeyProcessor_2(), ISymmetricKeyAlgorithmTags.Aes128).Value;
 	}
 
 	internal sealed class IKeyProcessor_3 : OpenPgpEncryptionNegotiator.IKeyProcessor<PreferredAlgorithms, int?> {
@@ -147,9 +143,9 @@ public abstract partial class OpenPgpEncryptionNegotiator {
 
 		public bool ProcessKey(OpenPgpCertificate.OpenPgpComponentKey key, Map<OpenPgpCertificate.OpenPgpComponentKey, PreferredAlgorithms> capableKeys) {
 			// Only consider encryption keys capable of OED
-			Features features = key.GetFeatures();
-			if (features != null && features.SupportsFeature(Features.FEATURE_AEAD_ENCRYPTED_DATA)) {
-				PreferredAlgorithms prefs = key.GetSymmetricCipherPreferences();
+			Features features = key.Features;
+			if (features != null && features.SupportsFeature(Features.FeatureAeadEncryptedData)) {
+				PreferredAlgorithms prefs = key.SymmetricCipherPreferences;
 				if (prefs != null) {
 					capableKeys.Put(key, prefs);
 					return true;
@@ -161,7 +157,7 @@ public abstract partial class OpenPgpEncryptionNegotiator {
 		public List<int?> GetAlgorithms(PreferredAlgorithms preferences, IOpenPgpPolicy policy, bool certificateHasPQCKey) {
 			// Count the keys symmetric key preferences (that can be used with OED) and update the weight map
 			List<int?> result = new ArrayList<int?>();
-			int[] prefs = preferences.GetPreferences();
+			int[] prefs = preferences.Preferences;
 			for (int i = 0; i < prefs.Length; i++) {
 				int alg = prefs[i];
 				if (IsOEDCompatible(alg) && policy.IsAcceptableSymmetricKeyAlgorithm(alg)) {
@@ -173,12 +169,12 @@ public abstract partial class OpenPgpEncryptionNegotiator {
 
 		internal bool IsOEDCompatible(int alg) {
 			switch (alg) {
-			case ISymmetricKeyAlgorithmTags.AES_128:
-			case ISymmetricKeyAlgorithmTags.AES_192:
-			case ISymmetricKeyAlgorithmTags.AES_256:
-			case ISymmetricKeyAlgorithmTags.CAMELLIA_128:
-			case ISymmetricKeyAlgorithmTags.CAMELLIA_192:
-			case ISymmetricKeyAlgorithmTags.CAMELLIA_256:
+			case ISymmetricKeyAlgorithmTags.Aes128:
+			case ISymmetricKeyAlgorithmTags.Aes192:
+			case ISymmetricKeyAlgorithmTags.Aes256:
+			case ISymmetricKeyAlgorithmTags.Camellia128:
+			case ISymmetricKeyAlgorithmTags.Camellia192:
+			case ISymmetricKeyAlgorithmTags.Camellia256:
 				return true;
 			default:
 				return false;
@@ -187,29 +183,25 @@ public abstract partial class OpenPgpEncryptionNegotiator {
 	}
 
 	internal static int BestOEDEncryptionModeByWeight(Collection<OpenPgpCertificate> certificates, IOpenPgpPolicy policy) {
-		return ProcessCertificates<PreferredAlgorithms, int?>(certificates, policy, new IKeyProcessor_3(), ISymmetricKeyAlgorithmTags.AES_128).Value;
+		return ProcessCertificates<PreferredAlgorithms, int?>(certificates, policy, new IKeyProcessor_3(), ISymmetricKeyAlgorithmTags.Aes128).Value;
 	}
 
 	internal partial interface IKeyProcessor<T, R> {
-		/*
-		 * Process a certificate's encryption key and return true to include it
-		 */
+		/// <summary>Process a certificate's encryption key and return true to include it</summary>
 		bool ProcessKey(OpenPgpCertificate.OpenPgpComponentKey key, Map<OpenPgpCertificate.OpenPgpComponentKey, T> capableKeys);
 
-		/*
-		 * Process preferences and return algorithms to consider. certificateHasPQCKey is true if the
-		 * certificate the preferences belong to contains an RFC 9980 PQ(/T) key, which makes AES-256 an
-		 * implicit preference (RFC 9980 sec. 7.1).
-		 */
+		/// <summary>
+		/// Process preferences and return algorithms to consider. certificateHasPQCKey is true if the
+		/// certificate the preferences belong to contains an RFC 9980 PQ(/T) key, which makes AES-256 an
+		/// implicit preference (RFC 9980 sec. 7.1).
+		/// </summary>
 		List<R> GetAlgorithms(T preferences, IOpenPgpPolicy policy, bool certificateHasPQCKey);
 	}
 
-	/*
-	 * Return true if the certificate contains a key using one of the RFC 9980 PQ(/T) algorithms.
-	 */
+	/// <summary>Return true if the certificate contains a key using one of the RFC 9980 PQ(/T) algorithms.</summary>
 	internal static bool ContainsPQCKey(OpenPgpCertificate certificate) {
-		for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = certificate.GetKeys().Iterator(); it.HasNext(); ) {
-			if (PublicKeyUtils.IsPQCAlgorithm(it.Next().GetAlgorithm())) {
+		for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = certificate.Keys.Iterator(); it.HasNext(); ) {
+			if (PublicKeyUtils.IsPQCAlgorithm(it.Next().Algorithm)) {
 				return true;
 			}
 		}
@@ -221,7 +213,7 @@ public abstract partial class OpenPgpEncryptionNegotiator {
 		// Go through all certificate's capable subkeys
 		for (Iterator<OpenPgpCertificate> it = certificates.Iterator(); it.HasNext(); ) {
 			OpenPgpCertificate certificate = it.Next();
-			List<OpenPgpCertificate.OpenPgpComponentKey> encryptionKeys = certificate.GetEncryptionKeys();
+			List<OpenPgpCertificate.OpenPgpComponentKey> encryptionKeys = certificate.EncryptionKeys;
 			if (encryptionKeys.IsEmpty()) {
 				continue;
 			}

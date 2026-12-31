@@ -26,7 +26,7 @@ public partial class OcspRequest : Asn1Encodable {
 		}
 		tbsRequest = global::Org.BouncyCastle.Asn1.Ocsp.TbsRequest.GetInstance(seq.GetObjectAt(0));
 		if (seq.Count == 2) {
-			optionalSignature = Signature.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0), true);
+			optionalSignature = Signature.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), true);
 		}
 	}
 
@@ -56,14 +56,14 @@ public partial class OcspRequest : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * OCSPRequest     ::=     SEQUENCE {
-	 *     tbsRequest                  TBSRequest,
-	 *     optionalSignature   [0]     EXPLICIT Signature OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// OCSPRequest     ::=     SEQUENCE {
+	///     tbsRequest                  TBSRequest,
+	///     optionalSignature   [0]     EXPLICIT Signature OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(tbsRequest);

@@ -4,16 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using IUserAttributeSubpacketTags = Org.BouncyCastle.Bcpg.IUserAttributeSubpacketTags;
 using UserAttributeSubpacket = Org.BouncyCastle.Bcpg.UserAttributeSubpacket;
 
-/*
- * User-Attribute Subpacket used to encode an image, e.g. the user's avatar.
- *
- * @see <a href="https://datatracker.ietf.org/doc/html/rfc4880#section-5.12.1">
- *     RFC4880 - Image Attribute Subpacket</a>
- * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-the-image-attribute-subpack">
- *     RFC9580 - Image Attribute Subpacket</a>
- */
+/// <summary>User-Attribute Subpacket used to encode an image, e.g. the user's avatar.</summary>
+/// <seealso href="https://datatracker.ietf.org/doc/html/rfc4880#section-5.12.1"/>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-the-image-attribute-subpack"/>
 public partial class ImageAttribute : UserAttributeSubpacket {
-	public const int JPEG = 1;
+	public const int Jpeg = 1;
 
 	private static readonly byte[] ZEROES = new byte[12];
 
@@ -28,7 +23,7 @@ public partial class ImageAttribute : UserAttributeSubpacket {
 	public ImageAttribute(byte[] data) : this(false, data) {
 	}
 
-	public ImageAttribute(bool forceLongLength, byte[] data) : base((global::Org.BouncyCastle.Bcpg.UserAttributeSubpacketTag)(IUserAttributeSubpacketTags.IMAGE_ATTRIBUTE), forceLongLength, data) {
+	public ImageAttribute(bool forceLongLength, byte[] data) : base((global::Org.BouncyCastle.Bcpg.UserAttributeSubpacketTag)(IUserAttributeSubpacketTags.ImageAttribute), forceLongLength, data) {
 		if (data.Length < 4) {
 			throw new System.ArgumentException("Malformed ImageAttribute. Data length too short: " + data.Length);
 		}
@@ -65,8 +60,10 @@ public partial class ImageAttribute : UserAttributeSubpacket {
 		return version;
 	}
 
-	public virtual int GetEncoding() {
-		return encoding;
+	public virtual int Encoding {
+		get {
+			return encoding;
+		}
 	}
 
 	public virtual byte[] GetImageData() {

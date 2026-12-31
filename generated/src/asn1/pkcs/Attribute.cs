@@ -13,12 +13,9 @@ public partial class Attribute : Asn1Encodable {
 
 	private Asn1Set attrValues;
 
-	/*
-	 * return an Attribute object from the given object.
-	 *
-	 * @param o the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>return an Attribute object from the given object.</summary>
+	/// <param name="o">the object we want converted.</param>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Attribute GetInstance(object o) {
 		if (o == null || o is Attribute) {
 			return (Attribute)o;
@@ -57,15 +54,15 @@ public partial class Attribute : Asn1Encodable {
 		return attrValues.ToArray();
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * Attribute ::= SEQUENCE {
-	 *     attrType OBJECT IDENTIFIER,
-	 *     attrValues SET OF AttributeValue
-	 * }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// Attribute ::= SEQUENCE {
+	///     attrType OBJECT IDENTIFIER,
+	///     attrValues SET OF AttributeValue
+	/// }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(attrType, attrValues);
 	}

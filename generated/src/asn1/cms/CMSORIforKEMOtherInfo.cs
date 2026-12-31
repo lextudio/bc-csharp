@@ -10,17 +10,17 @@ using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * <pre>
- *  CMSORIforKEMOtherInfo ::= SEQUENCE {
- *     wrap KeyEncryptionAlgorithmIdentifier,
- *     kekLength INTEGER (1..65535),
- *     ukm [0] EXPLICIT UserKeyingMaterial OPTIONAL
- *   }
- *
- *   UserKeyingMaterial ::= OCTET STRING
- * </pre>
- */
+/// <summary>
+/// <code>
+///  CMSORIforKEMOtherInfo ::= SEQUENCE {
+///     wrap KeyEncryptionAlgorithmIdentifier,
+///     kekLength INTEGER (1..65535),
+///     ukm [0] EXPLICIT UserKeyingMaterial OPTIONAL
+///   }
+///
+///   UserKeyingMaterial ::= OCTET STRING
+/// </code>
+/// </summary>
 public partial class CmsorIforKemOtherInfo : Asn1Encodable {
 	private readonly AlgorithmIdentifier wrap;
 

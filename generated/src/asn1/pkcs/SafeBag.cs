@@ -36,7 +36,7 @@ public partial class SafeBag : Asn1Encodable {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		this.bagId = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
-		this.bagValue = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0).GetExplicitBaseObject();
+		this.bagValue = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0).ExplicitBaseObject;
 		if (seq.Count == 3) {
 			this.bagAttributes = Asn1Set.GetInstance(seq.GetObjectAt(2));
 		}

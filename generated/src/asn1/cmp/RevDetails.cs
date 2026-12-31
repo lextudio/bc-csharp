@@ -10,18 +10,18 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using Extensions = Org.BouncyCastle.Asn1.X509.Extensions;
 using X509Extensions = Org.BouncyCastle.Asn1.X509.X509Extensions;
 
-/*
- * <pre>
- * RevDetails ::= SEQUENCE {
- *          certDetails         CertTemplate,
- *          -- allows requester to specify as much as they can about
- *          -- the cert. for which revocation is requested
- *          -- (e.g., for cases in which serialNumber is not available)
- *          crlEntryDetails     Extensions       OPTIONAL
- *          -- requested crlEntryExtensions
- *      }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// RevDetails ::= SEQUENCE {
+///          certDetails         CertTemplate,
+///          -- allows requester to specify as much as they can about
+///          -- the cert. for which revocation is requested
+///          -- (e.g., for cases in which serialNumber is not available)
+///          crlEntryDetails     Extensions       OPTIONAL
+///          -- requested crlEntryExtensions
+///      }
+/// </code>
+/// </summary>
 public partial class RevDetails : Asn1Encodable {
 	private readonly CertTemplate certDetails;
 
@@ -41,11 +41,7 @@ public partial class RevDetails : Asn1Encodable {
 		this.certDetails = certDetails;
 	}
 
-	/*
-	 * @param certDetails
-	 * @param crlEntryDetails
-	 * @deprecated use method taking Extensions
-	 */
+	/// <remarks>Deprecated. use method taking Extensions</remarks>
 	public RevDetails(CertTemplate certDetails, X509Extensions crlEntryDetails) {
 		this.certDetails = certDetails;
 		this.crlEntryDetails = Extensions.GetInstance(crlEntryDetails.ToAsn1Object());

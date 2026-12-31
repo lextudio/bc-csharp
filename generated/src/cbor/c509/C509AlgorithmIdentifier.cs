@@ -12,18 +12,20 @@ using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
-/*
- * A C509 AlgorithmIdentifier, either a registered CBOR int or an unwrapped CBOR OID
- * (RFC 9090) optionally followed by the DER-encoded parameters as a CBOR byte string
- * (Sections 3.1.3 and 3.1.7 of draft-ietf-cose-cbor-encoded-cert-21):
- * <pre>
- * AlgorithmIdentifier = int / ~oid / [ algorithm: ~oid, parameters: bytes ]
- * </pre>
- * The meaning of a registered int depends on which registry the field draws from
- * (signature algorithms, Section 8.14, or public key algorithms, Section 8.15), so
- * instances are created through the registry-specific factory methods, and every
- * instance carries its resolved X.509 {@link AlgorithmIdentifier}.
- */
+/// <summary>
+/// A C509 AlgorithmIdentifier, either a registered CBOR int or an unwrapped CBOR OID
+/// (RFC 9090) optionally followed by the DER-encoded parameters as a CBOR byte string
+/// (Sections 3.1.3 and 3.1.7 of draft-ietf-cose-cbor-encoded-cert-21):
+/// </summary>
+/// <remarks>
+/// <code>
+/// AlgorithmIdentifier = int / ~oid / [ algorithm: ~oid, parameters: bytes ]
+/// </code>
+/// The meaning of a registered int depends on which registry the field draws from
+/// (signature algorithms, Section 8.14, or public key algorithms, Section 8.15), so
+/// instances are created through the registry-specific factory methods, and every
+/// instance carries its resolved X.509 <see cref="AlgorithmIdentifier"/>.
+/// </remarks>
 public partial class C509AlgorithmIdentifier {
 	private readonly int? value;
 
@@ -43,20 +45,20 @@ public partial class C509AlgorithmIdentifier {
 		this.registryValue = registryValue;
 	}
 
-	/*
-	 * Build the C509 form of a signature AlgorithmIdentifier, using the registered int
-	 * where the C509 Signature Algorithms Registry (Section 8.14) has an entry for it,
-	 * and the unwrapped CBOR OID form otherwise.
-	 */
+	/// <summary>
+	/// Build the C509 form of a signature AlgorithmIdentifier, using the registered int
+	/// where the C509 Signature Algorithms Registry (Section 8.14) has an entry for it,
+	/// and the unwrapped CBOR OID form otherwise.
+	/// </summary>
 	public static C509AlgorithmIdentifier ForSignatureAlgorithm(AlgorithmIdentifier algorithm) {
 		return ForAlgorithm(algorithm, C509SignatureAlgorithm.GetValue(algorithm));
 	}
 
-	/*
-	 * Build the C509 form of a subject public key AlgorithmIdentifier, using the
-	 * registered int where the C509 Public Key Algorithms Registry (Section 8.15) has
-	 * an entry for it, and the unwrapped CBOR OID form otherwise.
-	 */
+	/// <summary>
+	/// Build the C509 form of a subject public key AlgorithmIdentifier, using the
+	/// registered int where the C509 Public Key Algorithms Registry (Section 8.15) has
+	/// an entry for it, and the unwrapped CBOR OID form otherwise.
+	/// </summary>
 	public static C509AlgorithmIdentifier ForPublicKeyAlgorithm(AlgorithmIdentifier algorithm) {
 		return ForAlgorithm(algorithm, C509PublicKeyAlgorithm.GetValue(algorithm));
 	}
@@ -68,7 +70,7 @@ public partial class C509AlgorithmIdentifier {
 		byte[] @params = null;
 		if (algorithm.Parameters != null) {
 			try {
-				@params = algorithm.Parameters.ToAsn1Object().GetEncoded(IAsn1Encoding.DER);
+				@params = algorithm.Parameters.ToAsn1Object().GetEncoded(IAsn1Encoding.Der);
 			}
 			catch (System.IO.IOException e) {
 				throw Exceptions.IllegalArgumentException("unable to encode algorithm parameters", e);
@@ -77,25 +79,25 @@ public partial class C509AlgorithmIdentifier {
 		return new C509AlgorithmIdentifier(null, algorithm.Algorithm, @params, algorithm, null);
 	}
 
-	/*
-	 * Parse a signature AlgorithmIdentifier, resolving registered ints against the
-	 * C509 Signature Algorithms Registry (Section 8.14).
-	 */
+	/// <summary>
+	/// Parse a signature AlgorithmIdentifier, resolving registered ints against the
+	/// C509 Signature Algorithms Registry (Section 8.14).
+	/// </summary>
 	internal static C509AlgorithmIdentifier ParseSignatureAlgorithm(CborDecoder @in) {
 		return Parse(@in, true);
 	}
 
-	/*
-	 * Parse a subject public key AlgorithmIdentifier, resolving registered ints
-	 * against the C509 Public Key Algorithms Registry (Section 8.15).
-	 */
+	/// <summary>
+	/// Parse a subject public key AlgorithmIdentifier, resolving registered ints
+	/// against the C509 Public Key Algorithms Registry (Section 8.15).
+	/// </summary>
 	internal static C509AlgorithmIdentifier ParsePublicKeyAlgorithm(CborDecoder @in) {
 		return Parse(@in, false);
 	}
 
 	private static C509AlgorithmIdentifier Parse(CborDecoder @in, bool signatureRegistry) {
 		int major = @in.PeekMajorType();
-		if (major == CborType.UNSIGNED_INTEGER || major == CborType.NEGATIVE_INTEGER) {
+		if (major == CborType.UnsignedInteger || major == CborType.NegativeInteger) {
 			int value = @in.ReadInt();
 			AlgorithmIdentifier algId = signatureRegistry ? C509SignatureAlgorithm.GetAlgorithmIdentifier(value) : C509PublicKeyAlgorithm.GetAlgorithmIdentifier(value);
 			if (algId == null) {
@@ -106,7 +108,7 @@ public partial class C509AlgorithmIdentifier {
 		}
 		DerObjectIdentifier oid;
 		byte[] @params = null;
-		if (major == CborType.ARRAY) {
+		if (major == CborType.Array) {
 			int count = @in.ReadArrayHeader();
 			if (count != 2) {
 				throw new System.IO.IOException("C509 AlgorithmIdentifier array must have 2 elements");
@@ -117,7 +119,7 @@ public partial class C509AlgorithmIdentifier {
 				throw new System.IO.IOException("C509 AlgorithmIdentifier parameters cannot be empty");
 			}
 		}
-		else if (major == CborType.BYTE_STRING) {
+		else if (major == CborType.ByteString) {
 			oid = C509Oids.FromContents(@in.ReadByteString());
 		}
 		else {
@@ -148,25 +150,25 @@ public partial class C509AlgorithmIdentifier {
 		}
 	}
 
-	/*
-	 * Return true if this identifier is carried as a registered CBOR int on the wire.
-	 */
-	public virtual bool IsRegisteredValue() {
-		return value != null;
+	/// <summary>Return true if this identifier is carried as a registered CBOR int on the wire.</summary>
+	public virtual bool IsRegisteredValue {
+		get {
+			return value != null;
+		}
 	}
 
-	/*
-	 * Return the registry value for the algorithm this identifier resolves to, whether
-	 * it is carried as an int or as an OID whose AlgorithmIdentifier matches a registry
-	 * entry, or null when the algorithm is not registered.
-	 */
-	public virtual int? GetRegistryValue() {
-		return registryValue;
+	/// <summary>
+	/// Return the registry value for the algorithm this identifier resolves to, whether
+	/// it is carried as an int or as an OID whose AlgorithmIdentifier matches a registry
+	/// entry, or null when the algorithm is not registered.
+	/// </summary>
+	public virtual int? RegistryValue {
+		get {
+			return registryValue;
+		}
 	}
 
-	/*
-	 * Return the X.509 AlgorithmIdentifier this identifier stands for.
-	 */
+	/// <summary>Return the X.509 AlgorithmIdentifier this identifier stands for.</summary>
 	public virtual AlgorithmIdentifier ToX509AlgorithmIdentifier() {
 		return x509AlgorithmIdentifier;
 	}

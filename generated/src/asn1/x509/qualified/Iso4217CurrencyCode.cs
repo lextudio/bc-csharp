@@ -8,16 +8,16 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerPrintableString = Org.BouncyCastle.Asn1.DerPrintableString;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * The Iso4217CurrencyCode object.
- * <pre>
- * Iso4217CurrencyCode  ::=  CHOICE {
- *       alphabetic              PrintableString (SIZE 3), --Recommended
- *       numeric              INTEGER (1..999) }
- * -- Alphabetic or numeric currency code as defined in ISO 4217
- * -- It is recommended that the Alphabetic form is used
- * </pre>
- */
+/// <summary>The Iso4217CurrencyCode object.</summary>
+/// <remarks>
+/// <code>
+/// Iso4217CurrencyCode  ::=  CHOICE {
+///       alphabetic              PrintableString (SIZE 3), --Recommended
+///       numeric              INTEGER (1..999) }
+/// -- Alphabetic or numeric currency code as defined in ISO 4217
+/// -- It is recommended that the Alphabetic form is used
+/// </code>
+/// </remarks>
 public partial class Iso4217CurrencyCode : Asn1Encodable, IAsn1Choice {
 	internal readonly int ALPHABETIC_MAXSIZE = 3;
 
@@ -40,7 +40,7 @@ public partial class Iso4217CurrencyCode : Asn1Encodable, IAsn1Choice {
 		}
 		else if (obj is Asn1PrintableString) {
 			Asn1PrintableString alphabetic = Asn1PrintableString.GetInstance(obj);
-			return new Iso4217CurrencyCode(alphabetic.GetString());
+			return new Iso4217CurrencyCode(alphabetic.String);
 		}
 		throw new System.ArgumentException("unknown object in getInstance");
 	}
@@ -67,7 +67,7 @@ public partial class Iso4217CurrencyCode : Asn1Encodable, IAsn1Choice {
 
 	public virtual string Alphabetic {
 		get {
-			return ((Asn1PrintableString)obj).GetString();
+			return ((Asn1PrintableString)obj).String;
 		}
 	}
 

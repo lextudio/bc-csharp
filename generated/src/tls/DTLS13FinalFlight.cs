@@ -3,62 +3,70 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using Longs = Org.BouncyCastle.Utilities.Longs;
 
-/*
- * RFC 9147 5.8.1. The WAITING state of the side that sent the final flight of the handshake, kept running
- * after that side has otherwise completed.
- * <p>
- * Every other flight is implicitly acknowledged by the flight that answers it, but nothing answers the last
- * one except an ACK (RFC 9147 5.7 and 7.1: "the client's final flight ... must be acknowledged with an ACK
- * message"), so its sender has to keep its retransmit timer running until that ACK arrives. Of the four exits
- * from WAITING in section 5.8.1, three apply here. The timer expires, and what is still outstanding of the
- * flight is retransmitted. An ACK arrives, which retires the records it names and, once nothing is
- * outstanding, cancels all retransmission (section 7.2); as during the handshake, a partial ACK retires what
- * it covers and leaves the timer to resend the rest. Or the peer's own final flight is read again, which
- * "suggests that part of one's previous flight was lost" and is answered with an immediate retransmission.
- * </p>
- * <p>
- * That third exit is what makes this state machine necessary rather than merely conforming. Once the peer
- * has been acknowledged for part of its flight it retransmits only the rest (section 7.2), so a sender that
- * waited to see the peer's whole flight again before answering - the DTLS 1.2 rule, and the only safe one
- * while the record carrying the flight may be unauthenticated plaintext - would wait forever, with the peer
- * retransmitting into silence until its handshake timed out. Here a record counts only when it was protected
- * at the handshake epoch, which the peer's keys authenticate; the peer's ServerHello sits at the
- * unauthenticated epoch 0 and is not a trigger, and the timer covers it.
- * </p>
- * <p>
- * Retransmission stops, without an error, once the record layer no longer holds the epoch the flight was
- * sent at: the handshake epoch is retained for twice the MSL (RFC 9147 5.8.1), which bounds this state
- * machine exactly as it bounds the peer's duty to answer a retransmission. A peer that has not acknowledged
- * the flight by then has long since timed out its own handshake, and there is no one left to tell.
- * </p>
- * <p>
- * Thread safety: reached from the record layer's receive path, through {@link DTLS13PostHandshake} for the
- * timer and the ACKs and through the RFC 9147 5.8.1 retransmit hook for the peer's flight, so every method
- * is synchronized on this object. LOCK ORDER: this monitor is taken after the post-handshake owner's (when
- * that is the caller) and before the record layer's write lock, which the retransmission takes.
- * </p>
- */
+/// <summary>
+/// RFC 9147 5.8.1. The WAITING state of the side that sent the final flight of the handshake, kept running
+/// after that side has otherwise completed.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Every other flight is implicitly acknowledged by the flight that answers it, but nothing answers the last
+/// one except an ACK (RFC 9147 5.7 and 7.1: "the client's final flight ... must be acknowledged with an ACK
+/// message"), so its sender has to keep its retransmit timer running until that ACK arrives. Of the four exits
+/// from WAITING in section 5.8.1, three apply here. The timer expires, and what is still outstanding of the
+/// flight is retransmitted. An ACK arrives, which retires the records it names and, once nothing is
+/// outstanding, cancels all retransmission (section 7.2); as during the handshake, a partial ACK retires what
+/// it covers and leaves the timer to resend the rest. Or the peer's own final flight is read again, which
+/// "suggests that part of one's previous flight was lost" and is answered with an immediate retransmission.
+/// </para>
+/// <para>
+/// That third exit is what makes this state machine necessary rather than merely conforming. Once the peer
+/// has been acknowledged for part of its flight it retransmits only the rest (section 7.2), so a sender that
+/// waited to see the peer's whole flight again before answering - the DTLS 1.2 rule, and the only safe one
+/// while the record carrying the flight may be unauthenticated plaintext - would wait forever, with the peer
+/// retransmitting into silence until its handshake timed out. Here a record counts only when it was protected
+/// at the handshake epoch, which the peer's keys authenticate; the peer's ServerHello sits at the
+/// unauthenticated epoch 0 and is not a trigger, and the timer covers it.
+/// </para>
+/// <para>
+/// Retransmission stops, without an error, once the record layer no longer holds the epoch the flight was
+/// sent at: the handshake epoch is retained for twice the MSL (RFC 9147 5.8.1), which bounds this state
+/// machine exactly as it bounds the peer's duty to answer a retransmission. A peer that has not acknowledged
+/// the flight by then has long since timed out its own handshake, and there is no one left to tell.
+/// </para>
+/// <para>
+/// Thread safety: reached from the record layer's receive path, through <see cref="Dtls13PostHandshake"/> for the
+/// timer and the ACKs and through the RFC 9147 5.8.1 retransmit hook for the peer's flight, so every method
+/// is synchronized on this object. LOCK ORDER: this monitor is taken after the post-handshake owner's (when
+/// that is the caller) and before the record layer's write lock, which the retransmission takes.
+/// </para>
+/// </remarks>
 internal partial class Dtls13FinalFlight {
 	private readonly DtlsRecordLayer recordLayer;
 
-	/* The messages of the flight (DTLSReliableHandshake.Message), the source of every retransmitted byte. */
+	/// <summary>
+	/// The messages of the flight (DTLSReliableHandshake.Message), the source of every retransmitted byte.
+	/// </summary>
 	private readonly Vector<object> messages;
 
-	/* RFC 9147 7.2. Which records carried which fragments, and which of those have been acknowledged. */
+	/// <summary>
+	/// RFC 9147 7.2. Which records carried which fragments, and which of those have been acknowledged.
+	/// </summary>
 	private readonly Dtls13FlightTracker flightTracker;
 
-	/* The peer's final flight, as {@link DTLSReliableHandshake#summarizeFlight(Hashtable)} describes it. */
+	/// <summary>
+	/// The peer's final flight, as <c>DTLSReliableHandshake.summarizeFlight(Hashtable)</c> describes it.
+	/// </summary>
 	private readonly Hashtable<object, object> peerFlight;
 
-	/* The handshake epoch the peer's final flight was protected under, or -1 if none was retired. */
+	/// <summary>The handshake epoch the peer's final flight was protected under, or -1 if none was retired.</summary>
 	private readonly int peerFlightEpoch;
 
-	/*
-	 * RFC 9147 5.8.1. The fragments of the peer's flight read again since this flight was last resent in
-	 * answer to one, each (message_seq, fragment_offset, fragment_length) packed into a Long mapped to
-	 * itself. A retransmitted flight is answered once, not once per record it arrives in; see
-	 * {@link #receivedHandshakeRecord(int, byte[], int, int)}.
-	 */
+	/// <summary>
+	/// RFC 9147 5.8.1. The fragments of the peer's flight read again since this flight was last resent in
+	/// answer to one, each (message_seq, fragment_offset, fragment_length) packed into a Long mapped to
+	/// itself. A retransmitted flight is answered once, not once per record it arrives in; see
+	/// <c>receivedHandshakeRecord(int, byte[], int, int)</c>.
+	/// </summary>
 	private readonly Hashtable<object, object> peerFragmentsSeen = new Hashtable<object, object>();
 
 	private int resendMillis;
@@ -77,24 +85,24 @@ internal partial class Dtls13FinalFlight {
 		this.resendTimeout = new Timeout(resendMillis);
 	}
 
-	/* @return true until the flight has been acknowledged in full or retransmission has been given up. */
+	/// <returns>true until the flight has been acknowledged in full or retransmission has been given up.</returns>
 	internal virtual bool IsOutstanding() {
 		lock (this) {
 			return outstanding;
 		}
 	}
 
-	/* Bound a wait by the retransmit timer, which is null once nothing is outstanding. */
+	/// <summary>Bound a wait by the retransmit timer, which is null once nothing is outstanding.</summary>
 	internal virtual int ConstrainWaitMillis(int waitMillis, long currentTimeMillis) {
 		lock (this) {
 			return Timeout.ConstrainWaitMillis(waitMillis, resendTimeout, currentTimeMillis);
 		}
 	}
 
-	/*
-	 * RFC 9147 5.8.1 (exit 2) and 7.2. An ACK retires the fragments it names; once every fragment of the
-	 * flight has been acknowledged, all retransmission of it is cancelled.
-	 */
+	/// <summary>
+	/// RFC 9147 5.8.1 (exit 2) and 7.2. An ACK retires the fragments it names; once every fragment of the
+	/// flight has been acknowledged, all retransmission of it is cancelled.
+	/// </summary>
 	internal virtual void ReceivedAck(Vector<object> recordNumbers) {
 		lock (this) {
 			if (!outstanding) {
@@ -107,10 +115,10 @@ internal partial class Dtls13FinalFlight {
 		}
 	}
 
-	/*
-	 * RFC 9147 5.8.1 (exit 1). Driven from the record layer's receive loop: when the timer has expired, what
-	 * is still outstanding of the flight is retransmitted and the timer is backed off and re-armed.
-	 */
+	/// <summary>
+	/// RFC 9147 5.8.1 (exit 1). Driven from the record layer's receive loop: when the timer has expired, what
+	/// is still outstanding of the flight is retransmitted and the timer is backed off and re-armed.
+	/// </summary>
 	internal virtual void CheckTimeouts(long currentTimeMillis) {
 		lock (this) {
 			if (outstanding && Timeout.HasExpired(resendTimeout, currentTimeMillis)) {
@@ -119,24 +127,24 @@ internal partial class Dtls13FinalFlight {
 		}
 	}
 
-	/*
-	 * RFC 9147 5.8.1 (exit 3). A handshake record read after the handshake completed is a retransmission of
-	 * the peer's final flight if it arrived at the epoch that flight was protected under and every fragment
-	 * in it belongs to a message of that flight - the test
-	 * {@link DTLSReliableHandshake#matchesFlight(Hashtable, int, int, byte[], int, int)} makes, and the same
-	 * one the other side applies before answering with an ACK. The peer only retransmits because it has not
-	 * received our flight, or not all of it, so what is outstanding of ours goes back out at once.
-	 * <p>
-	 * What is answered is the retransmitted flight, not each record of it. The peer's flight is several
-	 * records, and at a small MTU several datagrams, and a resend for every one of them would send that many
-	 * copies of ours. The fragments each record carries are remembered instead: the first record after an
-	 * answered retransmission is a new one and is answered, as is a record repeating a fragment already
-	 * remembered, which can only be the peer's next retransmission (RFC 9147 7.2, it resends the same
-	 * outstanding fragments until something of ours arrives); a record bringing only fragments not yet seen
-	 * is the rest of a retransmission already answered. The timer's own resends leave the memory alone, so a
-	 * retransmission that straddles a timer expiry is still answered once.
-	 * </p>
-	 */
+	/// <summary>
+	/// RFC 9147 5.8.1 (exit 3). A handshake record read after the handshake completed is a retransmission of
+	/// the peer's final flight if it arrived at the epoch that flight was protected under and every fragment
+	/// in it belongs to a message of that flight - the test
+	/// <c>DTLSReliableHandshake.matchesFlight(Hashtable, int, int, byte[], int, int)</c> makes, and the same
+	/// one the other side applies before answering with an ACK. The peer only retransmits because it has not
+	/// received our flight, or not all of it, so what is outstanding of ours goes back out at once.
+	/// </summary>
+	/// <remarks>
+	/// What is answered is the retransmitted flight, not each record of it. The peer's flight is several
+	/// records, and at a small MTU several datagrams, and a resend for every one of them would send that many
+	/// copies of ours. The fragments each record carries are remembered instead: the first record after an
+	/// answered retransmission is a new one and is answered, as is a record repeating a fragment already
+	/// remembered, which can only be the peer's next retransmission (RFC 9147 7.2, it resends the same
+	/// outstanding fragments until something of ours arrives); a record bringing only fragments not yet seen
+	/// is the rest of a retransmission already answered. The timer's own resends leave the memory alone, so a
+	/// retransmission that straddles a timer expiry is still answered once.
+	/// </remarks>
 	internal virtual void ReceivedHandshakeRecord(int epoch, byte[] buf, int off, int len) {
 		lock (this) {
 			if (!outstanding || !DtlsReliableHandshake.MatchesFlight(peerFlight, peerFlightEpoch, epoch, buf, off, len)) {

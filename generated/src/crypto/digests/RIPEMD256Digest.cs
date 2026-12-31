@@ -7,11 +7,8 @@ using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServicePropertie
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * implementation of RIPEMD256.
- * <p>
- * <b>note:</b> this algorithm offers the same level of security as RIPEMD128.
- */
+/// <summary>implementation of RIPEMD256.</summary>
+/// <remarks>note: this algorithm offers the same level of security as RIPEMD128.</remarks>
 public partial class RipeMD256Digest : GeneralDigest {
 	private const int DIGEST_LENGTH = 32;
 
@@ -36,10 +33,8 @@ public partial class RipeMD256Digest : GeneralDigest {
 
 	private int xOff;
 
-	/*
-	 * Standard constructor
-	 */
-	public RipeMD256Digest() : this(CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	public RipeMD256Digest() : this(CryptoServicePurpose.Any) {
 	}
 
 	public RipeMD256Digest(CryptoServicePurpose purpose) : base(purpose) {
@@ -47,10 +42,10 @@ public partial class RipeMD256Digest : GeneralDigest {
 		Reset();
 	}
 
-	/*
-	 * Copy constructor.  This will copy the state of the provided
-	 * message digest.
-	 */
+	/// <summary>
+	/// Copy constructor.  This will copy the state of the provided
+	/// message digest.
+	/// </summary>
 	public RipeMD256Digest(RipeMD256Digest t) : base(t.purpose) {
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties(this, 128, purpose));
 		CopyIn(t);
@@ -109,9 +104,7 @@ public partial class RipeMD256Digest : GeneralDigest {
 		return DIGEST_LENGTH;
 	}
 
-	/*
-	 * reset the chaining variables to the IV values.
-	 */
+	/// <summary>reset the chaining variables to the IV values.</summary>
 	public override void Reset() {
 		base.Reset();
 		H0 = 0x67452301;

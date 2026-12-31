@@ -27,8 +27,8 @@ public partial class PicnicSigner : IMessageSigner {
 		PicnicEngine engine = privKey.Parameters.GetEngine();
 		byte[] sig = new byte[engine.GetSignatureSize(message.Length)];
 		engine.crypto_sign(sig, message, privKey.GetEncoded());
-		byte[] signature = new byte[engine.GetTrueSignatureSize()];
-		JavaSystem.Arraycopy(sig, message.Length + 4, signature, 0, engine.GetTrueSignatureSize());
+		byte[] signature = new byte[engine.TrueSignatureSize];
+		JavaSystem.Arraycopy(sig, message.Length + 4, signature, 0, engine.TrueSignatureSize);
 		return signature;
 	}
 

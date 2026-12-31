@@ -5,103 +5,104 @@ using BCStyle = Org.BouncyCastle.Asn1.X500.Style.BCStyle;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using Longs = Org.BouncyCastle.Utilities.Longs;
 
-/*
- * The C509 RDN Attributes Registry, Section 8.6 of draft-ietf-cose-cbor-encoded-cert-21.
- * Registered values are integers in the range 0 to 2^63 - 1.
- * <p>
- * In an int-coded RDN attribute the absolute value of the int is the registered
- * attribute value and the sign carries the DER string type: positive for utf8String,
- * negative for printableString. Attributes whose ASN.1 type is always IA5String
- * (emailAddress and domainComponent) are represented with a non-negative int
- * (Section 3.1.4).
- */
+/// <summary>
+/// The C509 RDN Attributes Registry, Section 8.6 of draft-ietf-cose-cbor-encoded-cert-21.
+/// Registered values are integers in the range 0 to 2^63 - 1.
+/// </summary>
+/// <remarks>
+/// In an int-coded RDN attribute the absolute value of the int is the registered
+/// attribute value and the sign carries the DER string type: positive for utf8String,
+/// negative for printableString. Attributes whose ASN.1 type is always IA5String
+/// (emailAddress and domainComponent) are represented with a non-negative int
+/// (Section 3.1.4).
+/// </remarks>
 public sealed partial class C509AttributeType {
-	/* Email Address (1.2.840.113549.1.9.1), always IA5String. */
-	public const int EMAIL_ADDRESS = 0;
+	/// <summary>Email Address (1.2.840.113549.1.9.1), always IA5String.</summary>
+	public const int EmailAddress = 0;
 
-	/* Common Name (2.5.4.3). */
-	public const int COMMON_NAME = 1;
+	/// <summary>Common Name (2.5.4.3).</summary>
+	public const int CommonName = 1;
 
-	/* Surname (2.5.4.4). */
-	public const int SURNAME = 2;
+	/// <summary>Surname (2.5.4.4).</summary>
+	public const int Surname = 2;
 
-	/* Serial Number (2.5.4.5). */
-	public const int SERIAL_NUMBER = 3;
+	/// <summary>Serial Number (2.5.4.5).</summary>
+	public const int SerialNumber = 3;
 
-	/* Country (2.5.4.6). */
-	public const int COUNTRY = 4;
+	/// <summary>Country (2.5.4.6).</summary>
+	public const int Country = 4;
 
-	/* Locality (2.5.4.7). */
-	public const int LOCALITY = 5;
+	/// <summary>Locality (2.5.4.7).</summary>
+	public const int Locality = 5;
 
-	/* State or Province (2.5.4.8). */
-	public const int STATE_OR_PROVINCE = 6;
+	/// <summary>State or Province (2.5.4.8).</summary>
+	public const int StateOrProvince = 6;
 
-	/* Street Address (2.5.4.9). */
-	public const int STREET_ADDRESS = 7;
+	/// <summary>Street Address (2.5.4.9).</summary>
+	public const int StreetAddress = 7;
 
-	/* Organization (2.5.4.10). */
-	public const int ORGANIZATION = 8;
+	/// <summary>Organization (2.5.4.10).</summary>
+	public const int Organization = 8;
 
-	/* Organizational Unit (2.5.4.11). */
-	public const int ORGANIZATIONAL_UNIT = 9;
+	/// <summary>Organizational Unit (2.5.4.11).</summary>
+	public const int OrganizationalUnit = 9;
 
-	/* Title (2.5.4.12). */
-	public const int TITLE = 10;
+	/// <summary>Title (2.5.4.12).</summary>
+	public const int Title = 10;
 
-	/* Business Category (2.5.4.15). */
-	public const int BUSINESS_CATEGORY = 11;
+	/// <summary>Business Category (2.5.4.15).</summary>
+	public const int BusinessCategory = 11;
 
-	/* Postal Code (2.5.4.17). */
-	public const int POSTAL_CODE = 12;
+	/// <summary>Postal Code (2.5.4.17).</summary>
+	public const int PostalCode = 12;
 
-	/* Given Name (2.5.4.42). */
-	public const int GIVEN_NAME = 13;
+	/// <summary>Given Name (2.5.4.42).</summary>
+	public const int GivenName = 13;
 
-	/* Initials (2.5.4.43). */
-	public const int INITIALS = 14;
+	/// <summary>Initials (2.5.4.43).</summary>
+	public const int Initials = 14;
 
-	/* Generation Qualifier (2.5.4.44). */
-	public const int GENERATION_QUALIFIER = 15;
+	/// <summary>Generation Qualifier (2.5.4.44).</summary>
+	public const int GenerationQualifier = 15;
 
-	/* DN Qualifier (2.5.4.46). */
-	public const int DN_QUALIFIER = 16;
+	/// <summary>DN Qualifier (2.5.4.46).</summary>
+	public const int DnQualifier = 16;
 
-	/* Pseudonym (2.5.4.65). */
-	public const int PSEUDONYM = 17;
+	/// <summary>Pseudonym (2.5.4.65).</summary>
+	public const int Pseudonym = 17;
 
-	/* Organization Identifier (2.5.4.97). */
-	public const int ORGANIZATION_IDENTIFIER = 18;
+	/// <summary>Organization Identifier (2.5.4.97).</summary>
+	public const int OrganizationIdentifier = 18;
 
-	/* Jurisdiction Locality Name (1.3.6.1.4.1.311.60.2.1.1). */
-	public const int JURISDICTION_LOCALITY_NAME = 19;
+	/// <summary>Jurisdiction Locality Name (1.3.6.1.4.1.311.60.2.1.1).</summary>
+	public const int JurisdictionLocalityName = 19;
 
-	/* Jurisdiction State or Province (1.3.6.1.4.1.311.60.2.1.2). */
-	public const int JURISDICTION_STATE_OR_PROVINCE = 20;
+	/// <summary>Jurisdiction State or Province (1.3.6.1.4.1.311.60.2.1.2).</summary>
+	public const int JurisdictionStateOrProvince = 20;
 
-	/* Jurisdiction Country Name (1.3.6.1.4.1.311.60.2.1.3). */
-	public const int JURISDICTION_COUNTRY_NAME = 21;
+	/// <summary>Jurisdiction Country Name (1.3.6.1.4.1.311.60.2.1.3).</summary>
+	public const int JurisdictionCountryName = 21;
 
-	/* Domain Component (0.9.2342.19200300.100.1.25), always IA5String. */
-	public const int DOMAIN_COMPONENT = 22;
+	/// <summary>Domain Component (0.9.2342.19200300.100.1.25), always IA5String.</summary>
+	public const int DomainComponent = 22;
 
-	/* Name (2.5.4.41). */
-	public const int NAME = 25;
+	/// <summary>Name (2.5.4.41).</summary>
+	public const int Name = 25;
 
-	/* Telephone Number (2.5.4.20). */
-	public const int TELEPHONE_NUMBER = 26;
+	/// <summary>Telephone Number (2.5.4.20).</summary>
+	public const int TelephoneNumber = 26;
 
-	/* Directory Management Domain Name (2.5.4.54). */
-	public const int DMD_NAME = 27;
+	/// <summary>Directory Management Domain Name (2.5.4.54).</summary>
+	public const int DmdName = 27;
 
-	/* userid (0.9.2342.19200300.100.1.1). */
-	public const int UID = 28;
+	/// <summary>userid (0.9.2342.19200300.100.1.1).</summary>
+	public const int Uid = 28;
 
-	/* Unstructured Name (1.2.840.113549.1.9.2). */
-	public const int UNSTRUCTURED_NAME = 29;
+	/// <summary>Unstructured Name (1.2.840.113549.1.9.2).</summary>
+	public const int UnstructuredName = 29;
 
-	/* Unstructured Address (1.2.840.113549.1.9.8). */
-	public const int UNSTRUCTURED_ADDRESS = 30;
+	/// <summary>Unstructured Address (1.2.840.113549.1.9.8).</summary>
+	public const int UnstructuredAddress = 30;
 
 	private static readonly Map<long?, DerObjectIdentifier> codeToOid;
 
@@ -114,29 +115,29 @@ public sealed partial class C509AttributeType {
 		}
 	}
 
-	/*
-	 * Return the attribute type object identifier a registered value stands for, or
-	 * null if the value is not registered.
-	 */
+	/// <summary>
+	/// Return the attribute type object identifier a registered value stands for, or
+	/// null if the value is not registered.
+	/// </summary>
 	public static DerObjectIdentifier GetOID(long value) {
 		return codeToOid.Get(Longs.ValueOf(value));
 	}
 
-	/*
-	 * Return the registered value for an attribute type object identifier, or null if
-	 * it is not registered.
-	 */
+	/// <summary>
+	/// Return the registered value for an attribute type object identifier, or null if
+	/// it is not registered.
+	/// </summary>
 	public static long? GetValue(DerObjectIdentifier oid) {
 		return oidToCode.Get(oid);
 	}
 
-	/*
-	 * Return true if the registered value is one whose attribute is always of type
-	 * IA5String (emailAddress, domainComponent), unambiguously represented using a
-	 * non-negative int per Section 3.1.4.
-	 */
+	/// <summary>
+	/// Return true if the registered value is one whose attribute is always of type
+	/// IA5String (emailAddress, domainComponent), unambiguously represented using a
+	/// non-negative int per Section 3.1.4.
+	/// </summary>
 	public static bool IsAlwaysIA5String(long value) {
-		return value == EMAIL_ADDRESS || value == DOMAIN_COMPONENT;
+		return value == EmailAddress || value == DomainComponent;
 	}
 
 	private C509AttributeType() {
@@ -146,35 +147,35 @@ public sealed partial class C509AttributeType {
 		codeToOid = new HashMap<long?, DerObjectIdentifier>();
 		oidToCode = new HashMap<DerObjectIdentifier, long?>();
 		{
-			Register(EMAIL_ADDRESS, BCStyle.EmailAddress);
-			Register(COMMON_NAME, BCStyle.CN);
-			Register(SURNAME, BCStyle.SURNAME);
-			Register(SERIAL_NUMBER, BCStyle.SERIALNUMBER);
-			Register(COUNTRY, BCStyle.C);
-			Register(LOCALITY, BCStyle.L);
-			Register(STATE_OR_PROVINCE, BCStyle.ST);
-			Register(STREET_ADDRESS, BCStyle.STREET);
-			Register(ORGANIZATION, BCStyle.O);
-			Register(ORGANIZATIONAL_UNIT, BCStyle.OU);
-			Register(TITLE, BCStyle.T);
-			Register(BUSINESS_CATEGORY, BCStyle.BUSINESS_CATEGORY);
-			Register(POSTAL_CODE, BCStyle.POSTAL_CODE);
-			Register(GIVEN_NAME, BCStyle.GIVENNAME);
-			Register(INITIALS, BCStyle.INITIALS);
-			Register(GENERATION_QUALIFIER, BCStyle.GENERATION);
-			Register(DN_QUALIFIER, BCStyle.DN_QUALIFIER);
-			Register(PSEUDONYM, BCStyle.PSEUDONYM);
-			Register(ORGANIZATION_IDENTIFIER, BCStyle.ORGANIZATION_IDENTIFIER);
-			Register(JURISDICTION_LOCALITY_NAME, BCStyle.JURISDICTION_L);
-			Register(JURISDICTION_STATE_OR_PROVINCE, BCStyle.JURISDICTION_ST);
-			Register(JURISDICTION_COUNTRY_NAME, BCStyle.JURISDICTION_C);
-			Register(DOMAIN_COMPONENT, BCStyle.DC);
-			Register(NAME, BCStyle.NAME);
-			Register(TELEPHONE_NUMBER, BCStyle.TELEPHONE_NUMBER);
-			Register(DMD_NAME, BCStyle.DMD_NAME);
-			Register(UID, BCStyle.UID);
-			Register(UNSTRUCTURED_NAME, BCStyle.UnstructuredName);
-			Register(UNSTRUCTURED_ADDRESS, BCStyle.UnstructuredAddress);
+			Register(EmailAddress, BCStyle.EmailAddress);
+			Register(CommonName, BCStyle.Cn);
+			Register(Surname, BCStyle.Surname);
+			Register(SerialNumber, BCStyle.Serialnumber);
+			Register(Country, BCStyle.C);
+			Register(Locality, BCStyle.L);
+			Register(StateOrProvince, BCStyle.St);
+			Register(StreetAddress, BCStyle.Street);
+			Register(Organization, BCStyle.O);
+			Register(OrganizationalUnit, BCStyle.Ou);
+			Register(Title, BCStyle.T);
+			Register(BusinessCategory, BCStyle.BusinessCategory);
+			Register(PostalCode, BCStyle.PostalCode);
+			Register(GivenName, BCStyle.Givenname);
+			Register(Initials, BCStyle.Initials);
+			Register(GenerationQualifier, BCStyle.Generation);
+			Register(DnQualifier, BCStyle.DnQualifier);
+			Register(Pseudonym, BCStyle.Pseudonym);
+			Register(OrganizationIdentifier, BCStyle.OrganizationIdentifier);
+			Register(JurisdictionLocalityName, BCStyle.JurisdictionL);
+			Register(JurisdictionStateOrProvince, BCStyle.JurisdictionSt);
+			Register(JurisdictionCountryName, BCStyle.JurisdictionC);
+			Register(DomainComponent, BCStyle.Dc);
+			Register(Name, BCStyle.Name);
+			Register(TelephoneNumber, BCStyle.TelephoneNumber);
+			Register(DmdName, BCStyle.DmdName);
+			Register(Uid, BCStyle.Uid);
+			Register(UnstructuredName, BCStyle.UnstructuredName);
+			Register(UnstructuredAddress, BCStyle.UnstructuredAddress);
 		}
 	}
 }

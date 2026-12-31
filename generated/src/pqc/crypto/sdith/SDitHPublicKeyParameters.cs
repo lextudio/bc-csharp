@@ -15,10 +15,10 @@ public partial class SDitHPublicKeyParameters : AsymmetricKeyParameter {
 		if (hASeed == null || y == null) {
 			throw new System.ArgumentNullException(null, "hASeed and y must not be null");
 		}
-		if (hASeed.Length != parameters.GetSeedSize()) {
+		if (hASeed.Length != parameters.SeedSize) {
 			throw new System.ArgumentException("hASeed length mismatch");
 		}
-		if (y.Length != parameters.GetYSize()) {
+		if (y.Length != parameters.YSize) {
 			throw new System.ArgumentException("y length mismatch");
 		}
 		this.parameters = parameters;
@@ -27,8 +27,8 @@ public partial class SDitHPublicKeyParameters : AsymmetricKeyParameter {
 	}
 
 	public SDitHPublicKeyParameters(SDitHParameters parameters, byte[] encoded) : base(false) {
-		int seedSize = parameters.GetSeedSize();
-		int ySize = parameters.GetYSize();
+		int seedSize = parameters.SeedSize;
+		int ySize = parameters.YSize;
 		if (encoded.Length != seedSize + ySize) {
 			throw new System.ArgumentException("encoded length mismatch");
 		}

@@ -10,16 +10,16 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * OCSP RFC 2560, RFC 6960
- * <pre>
- * OCSPResponse ::= SEQUENCE {
- *     responseStatus         OCSPResponseStatus,
- *     responseBytes          [0] EXPLICIT ResponseBytes OPTIONAL }
- * </pre>
- * @see OCSPResponseStatus
- * @see ResponseBytes
- */
+/// <summary>OCSP RFC 2560, RFC 6960</summary>
+/// <seealso cref="OcspResponseStatus"/>
+/// <seealso cref="ResponseBytes"/>
+/// <remarks>
+/// <code>
+/// OCSPResponse ::= SEQUENCE {
+///     responseStatus         OCSPResponseStatus,
+///     responseBytes          [0] EXPLICIT ResponseBytes OPTIONAL }
+/// </code>
+/// </remarks>
 public partial class OcspResponse : Asn1Encodable {
 	internal OcspResponseStatus responseStatus;
 
@@ -36,7 +36,7 @@ public partial class OcspResponse : Asn1Encodable {
 		}
 		responseStatus = OcspResponseStatus.GetInstance(seq.GetObjectAt(0));
 		if (seq.Count == 2) {
-			responseBytes = global::Org.BouncyCastle.Asn1.Ocsp.ResponseBytes.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0), true);
+			responseBytes = global::Org.BouncyCastle.Asn1.Ocsp.ResponseBytes.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), true);
 		}
 	}
 
@@ -66,14 +66,14 @@ public partial class OcspResponse : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * OCSPResponse ::= SEQUENCE {
-	 *     responseStatus         OCSPResponseStatus,
-	 *     responseBytes          [0] EXPLICIT ResponseBytes OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// OCSPResponse ::= SEQUENCE {
+	///     responseStatus         OCSPResponseStatus,
+	///     responseBytes          [0] EXPLICIT ResponseBytes OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(responseStatus);

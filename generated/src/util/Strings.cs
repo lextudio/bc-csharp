@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Utilities;
 using Org.BouncyCastle.Sharpen;
 using Utf8 = Org.BouncyCastle.Utilities.Encoders.Utf8;
 
-/*
- * String utilities.
- */
+/// <summary>String utilities.</summary>
 public sealed partial class Strings {
 	private static string LINE_SEPARATOR;
 
@@ -22,30 +20,28 @@ public sealed partial class Strings {
 		return global::Org.BouncyCastle.Sharpen.Strings.New(chars, 0, len);
 	}
 
-	/*
-	 * Decode a UTF-8 encoding, optionally replacing malformed input rather than failing.
-	 *
-	 * @param bytes   the UTF-8 encoding.
-	 * @param lenient true to decode each maximal subpart of an ill-formed sequence as U+FFFD, false to
-	 *                throw an IllegalArgumentException as {@link #fromUTF8ByteArray(byte[])} does.
-	 * @return the decoded string.
-	 * @see UTF8#transcodeToUTF16(byte[], int, int, char[], boolean)
-	 */
+	/// <summary>Decode a UTF-8 encoding, optionally replacing malformed input rather than failing.</summary>
+	/// <param name="bytes">the UTF-8 encoding.</param>
+	/// <param name="lenient">
+	/// true to decode each maximal subpart of an ill-formed sequence as U+FFFD, false to
+	///                throw an IllegalArgumentException as <see cref="Strings.FromUtf8ByteArray"/> does.
+	/// </param>
+	/// <returns>the decoded string.</returns>
+	/// <seealso cref="Utf8.TranscodeToUTF16"/>
 	public static string FromUtf8ByteArray(byte[] bytes, bool lenient) {
 		return FromUtf8ByteArray(bytes, 0, bytes.Length, lenient);
 	}
 
-	/*
-	 * Decode part of a UTF-8 encoding, optionally replacing malformed input rather than failing.
-	 *
-	 * @param bytes   the array holding the UTF-8 encoding.
-	 * @param off     the offset of the encoding in bytes.
-	 * @param length  the length of the encoding.
-	 * @param lenient true to decode each maximal subpart of an ill-formed sequence as U+FFFD, false to
-	 *                throw an IllegalArgumentException as {@link #fromUTF8ByteArray(byte[], int, int)} does.
-	 * @return the decoded string.
-	 * @see UTF8#transcodeToUTF16(byte[], int, int, char[], boolean)
-	 */
+	/// <summary>Decode part of a UTF-8 encoding, optionally replacing malformed input rather than failing.</summary>
+	/// <param name="bytes">the array holding the UTF-8 encoding.</param>
+	/// <param name="off">the offset of the encoding in bytes.</param>
+	/// <param name="length">the length of the encoding.</param>
+	/// <param name="lenient">
+	/// true to decode each maximal subpart of an ill-formed sequence as U+FFFD, false to
+	///                throw an IllegalArgumentException as <see cref="Strings.FromUtf8ByteArray"/> does.
+	/// </param>
+	/// <returns>the decoded string.</returns>
+	/// <seealso cref="Utf8.TranscodeToUTF16"/>
 	public static string FromUtf8ByteArray(byte[] bytes, int off, int length, bool lenient) {
 		char[] chars = new char[length];
 		int len = Utf8.TranscodeToUTF16(bytes, off, length, chars, lenient);
@@ -131,12 +127,9 @@ public sealed partial class Strings {
 		}
 	}
 
-	/*
-	 * A locale independent version of toUpperCase.
-	 *
-	 * @param string input to be converted
-	 * @return a US Ascii uppercase version
-	 */
+	/// <summary>A locale independent version of toUpperCase.</summary>
+	/// <param name="string">input to be converted</param>
+	/// <returns>a US Ascii uppercase version</returns>
 	public static string ToUpperCase(string @string) {
 		bool changed = false;
 		char[] chars = @string.ToCharArray();
@@ -153,12 +146,9 @@ public sealed partial class Strings {
 		return @string;
 	}
 
-	/*
-	 * A locale independent version of toLowerCase.
-	 *
-	 * @param string input to be converted
-	 * @return a US ASCII lowercase version
-	 */
+	/// <summary>A locale independent version of toLowerCase.</summary>
+	/// <param name="string">input to be converted</param>
+	/// <returns>a US ASCII lowercase version</returns>
 	public static string ToLowerCase(string @string) {
 		bool changed = false;
 		char[] chars = @string.ToCharArray();
@@ -201,14 +191,10 @@ public sealed partial class Strings {
 		return count;
 	}
 
-	/*
-	 * Constant time string comparison.
-	 *
-	 * @param a a string.
-	 * @param b another string to compare to a.
-	 *
-	 * @return true if a and b represent the same string, false otherwise.
-	 */
+	/// <summary>Constant time string comparison.</summary>
+	/// <param name="a">a string.</param>
+	/// <param name="b">another string to compare to a.</param>
+	/// <returns>true if a and b represent the same string, false otherwise.</returns>
 	public static bool ConstantTimeAreEqual(string a, string b) {
 		bool isEqual = a.Length == b.Length;
 		int len = a.Length;
@@ -225,22 +211,16 @@ public sealed partial class Strings {
 		return isEqual;
 	}
 
-	/*
-	 * Convert an array of 8 bit characters into a string.
-	 *
-	 * @param bytes 8 bit characters.
-	 * @return resulting String.
-	 */
+	/// <summary>Convert an array of 8 bit characters into a string.</summary>
+	/// <param name="bytes">8 bit characters.</param>
+	/// <returns>resulting String.</returns>
 	public static string FromByteArray(byte[] bytes) {
 		return global::Org.BouncyCastle.Sharpen.Strings.New(AsCharArray(bytes));
 	}
 
-	/*
-	 * Do a simple conversion of an array of 8 bit characters into a string.
-	 *
-	 * @param bytes 8 bit characters.
-	 * @return resulting String.
-	 */
+	/// <summary>Do a simple conversion of an array of 8 bit characters into a string.</summary>
+	/// <param name="bytes">8 bit characters.</param>
+	/// <returns>resulting String.</returns>
 	public static char[] AsCharArray(byte[] bytes) {
 		char[] chars = new char[bytes.Length];
 		for (int i = 0; i != chars.Length; i++) {

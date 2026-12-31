@@ -15,27 +15,28 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5083">RFC 5083</a>:
- *
- * CMS AuthEnveloped Data object.
- * <p>
- * ASN.1:
- * <pre>
- * id-ct-authEnvelopedData OBJECT IDENTIFIER ::= { iso(1)
- *       member-body(2) us(840) rsadsi(113549) pkcs(1) pkcs-9(9)
- *       smime(16) ct(1) 23 }
- *
- * AuthEnvelopedData ::= SEQUENCE {
- *       version CMSVersion,
- *       originatorInfo [0] IMPLICIT OriginatorInfo OPTIONAL,
- *       recipientInfos RecipientInfos,
- *       authEncryptedContentInfo EncryptedContentInfo,
- *       authAttrs [1] IMPLICIT AuthAttributes OPTIONAL,
- *       mac MessageAuthenticationCode,
- *       unauthAttrs [2] IMPLICIT UnauthAttributes OPTIONAL }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5083">RFC 5083</see>:
+///
+/// CMS AuthEnveloped Data object.
+/// </summary>
+/// <remarks>
+/// ASN.1:
+/// <code>
+/// id-ct-authEnvelopedData OBJECT IDENTIFIER ::= { iso(1)
+///       member-body(2) us(840) rsadsi(113549) pkcs(1) pkcs-9(9)
+///       smime(16) ct(1) 23 }
+///
+/// AuthEnvelopedData ::= SEQUENCE {
+///       version CMSVersion,
+///       originatorInfo [0] IMPLICIT OriginatorInfo OPTIONAL,
+///       recipientInfos RecipientInfos,
+///       authEncryptedContentInfo EncryptedContentInfo,
+///       authAttrs [1] IMPLICIT AuthAttributes OPTIONAL,
+///       mac MessageAuthenticationCode,
+///       unauthAttrs [2] IMPLICIT UnauthAttributes OPTIONAL }
+/// </code>
+/// </remarks>
 public partial class AuthEnvelopedData : Asn1Encodable {
 	private DerInteger version;
 
@@ -64,7 +65,7 @@ public partial class AuthEnvelopedData : Asn1Encodable {
 		// "The authAttrs MUST be present if the content type carried in
 		// EncryptedContentInfo is not id-data."
 		this.authAttrs = authAttrs;
-		if (!authEncryptedContentInfo.ContentType.Equals(CmsObjectIdentifiers.Data)) {
+		if (!authEncryptedContentInfo.ContentType.Equals(ICmsObjectIdentifiers.Data)) {
 			if (authAttrs == null || authAttrs.Count == 0) {
 				throw new System.ArgumentException("authAttrs must be present with non-data content");
 			}
@@ -73,11 +74,8 @@ public partial class AuthEnvelopedData : Asn1Encodable {
 		this.unauthAttrs = unauthAttrs;
 	}
 
-	/*
-	 * Constructs AuthEnvelopedData by parsing supplied ASN1Sequence
-	 * <p>
-	 * @param seq An ASN1Sequence with AuthEnvelopedData
-	 */
+	/// <summary>Constructs AuthEnvelopedData by parsing supplied ASN1Sequence</summary>
+	/// <param name="seq">An ASN1Sequence with AuthEnvelopedData</param>
 	private AuthEnvelopedData(Asn1Sequence seq) {
 		if (seq.Count < 4) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
@@ -91,7 +89,7 @@ public partial class AuthEnvelopedData : Asn1Encodable {
 		}
 		tmp = seq.GetObjectAt(index++).ToAsn1Object();
 		if (tmp is Asn1TaggedObject) {
-			originatorInfo = global::Org.BouncyCastle.Asn1.Cms.OriginatorInfo.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.CONTEXT_SPECIFIC, 0), false);
+			originatorInfo = global::Org.BouncyCastle.Asn1.Cms.OriginatorInfo.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.ContextSpecific, 0), false);
 			tmp = seq.GetObjectAt(index++).ToAsn1Object();
 		}
 		// "There MUST be at least one element in the collection."
@@ -106,7 +104,7 @@ public partial class AuthEnvelopedData : Asn1Encodable {
 		}
 		tmp = seq.GetObjectAt(index++).ToAsn1Object();
 		if (tmp is Asn1TaggedObject) {
-			authAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.CONTEXT_SPECIFIC, 1), false);
+			authAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.ContextSpecific, 1), false);
 			if (seq.Count <= index) {
 				throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 			}
@@ -115,7 +113,7 @@ public partial class AuthEnvelopedData : Asn1Encodable {
 		else {
 			// "The authAttrs MUST be present if the content type carried in
 			// EncryptedContentInfo is not id-data."
-			if (!authEncryptedContentInfo.ContentType.Equals(CmsObjectIdentifiers.Data)) {
+			if (!authEncryptedContentInfo.ContentType.Equals(ICmsObjectIdentifiers.Data)) {
 				if (authAttrs == null || authAttrs.Count == 0) {
 					throw new System.ArgumentException("authAttrs must be present with non-data content");
 				}
@@ -124,47 +122,44 @@ public partial class AuthEnvelopedData : Asn1Encodable {
 		mac = Asn1OctetString.GetInstance(tmp);
 		if (seq.Count > index) {
 			tmp = seq.GetObjectAt(index++).ToAsn1Object();
-			unauthAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.CONTEXT_SPECIFIC, 2), false);
+			unauthAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.ContextSpecific, 2), false);
 		}
 		if (index != seq.Count) {
 			throw new System.ArgumentException("unexpected element at position " + index);
 		}
 	}
 
-	/*
-	 * Return an AuthEnvelopedData object from a tagged object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats
-	 * </ul>
-	 *
-
-	 * @param obj      the tagged object holding the object we want.
-	 * @param explicit true if the object is meant to be explicitly
-	 *                 tagged false otherwise.
-	 * @return a reference that can be assigned to AuthEnvelopedData (may be null)
-	 * @throws IllegalArgumentException if the object held by the
-	 *                                  tagged object cannot be converted.
-	 */
+	/// <summary>Return an AuthEnvelopedData object from a tagged object.</summary>
+	/// <param name="obj">the tagged object holding the object we want.</param>
+	/// <param name="explicit">
+	/// true if the object is meant to be explicitly
+	///                 tagged false otherwise.
+	/// </param>
+	/// <returns>a reference that can be assigned to AuthEnvelopedData (may be null)</returns>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object held by the
+	///                                  tagged object cannot be converted.</para>
+	/// </remarks>
 	public static AuthEnvelopedData GetInstance(Asn1TaggedObject obj, bool @explicit) {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Return an AuthEnvelopedData object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link AuthEnvelopedData} object
-	 * <li> {@link ASN1Sequence org.bouncycastle.asn1.ASN1Sequence} input formats with AuthEnvelopedData structure inside
-	 * </ul>
-	 *
-	 * @param obj The object we want converted.
-	 * @return a reference that can be assigned to AuthEnvelopedData (may be null)
-	 * @throws IllegalArgumentException if the object cannot be converted, or was null.
-	 */
+	/// <summary>Return an AuthEnvelopedData object from the given object.</summary>
+	/// <param name="obj">The object we want converted.</param>
+	/// <returns>a reference that can be assigned to AuthEnvelopedData (may be null)</returns>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="AuthEnvelopedData"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence">org.bouncycastle.asn1.ASN1Sequence</see> input formats with AuthEnvelopedData structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted, or was null.</para>
+	/// </remarks>
 	public static AuthEnvelopedData GetInstance(object obj) {
 		if (obj is AuthEnvelopedData) {
 			return (AuthEnvelopedData)obj;
@@ -217,13 +212,12 @@ public partial class AuthEnvelopedData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * The encoding follows the components, as for {@link SignedData}: if the
-	 * encrypted content info or any of the sets carries the indefinite-length
-	 * (BER) form the sequence is BER, otherwise it is definite-length.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// The encoding follows the components, as for <see cref="SignedData"/>: if the
+	/// encrypted content info or any of the sets carries the indefinite-length
+	/// (BER) form the sequence is BER, otherwise it is definite-length.
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(7);
 		v.Add(version);

@@ -39,13 +39,12 @@ public partial class GenRepContent : Asn1Encodable {
 		return result;
 	}
 
-	/*
-	 * <pre>
-	 * GenRepContent ::= SEQUENCE OF InfoTypeAndValue
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// GenRepContent ::= SEQUENCE OF InfoTypeAndValue
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return content;
 	}

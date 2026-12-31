@@ -32,8 +32,8 @@ namespace Org.BouncyCastle.Crmf
         /// <summary>
         /// Return the type of this control.
         /// </summary>
-        /// <returns><see cref="CrmfObjectIdentifiers.id_regCtrl_pkiArchiveOptions"/>.</returns>
-        public DerObjectIdentifier Type => CrmfObjectIdentifiers.id_regCtrl_pkiArchiveOptions;
+        /// <returns><see cref="ICrmfObjectIdentifiers.id_regCtrl_pkiArchiveOptions"/>.</returns>
+        public DerObjectIdentifier Type => ICrmfObjectIdentifiers.id_regCtrl_pkiArchiveOptions;
 
         /// <summary>
         /// Return the underlying ASN.1 object.
@@ -52,20 +52,21 @@ namespace Org.BouncyCastle.Crmf
         /// </summary>
         /// <returns>true if the control contains enveloped data, false otherwise.</returns>
         [Obsolete("Use 'IsEnvelopedData' instead")]
-        public bool EnvelopedData => IsEnvelopedData();
+        public bool EnvelopedData => this.IsEnvelopedData;
 
         /// <summary>
         /// Return whether this control contains enveloped data. Only an encryptedPrivKey control can, and only when its
         /// EncryptedKey is the envelopedData choice rather than the deprecated encryptedValue.
         /// </summary>
-        /// <returns>true if the control contains enveloped data, false otherwise.</returns>
-        public bool IsEnvelopedData()
-        {
-            if (m_pkiArchiveOptions.Type != PkiArchiveOptions.encryptedPrivKey)
-                return false;
+        /// <value>true if the control contains enveloped data, false otherwise.</value>
+        public bool IsEnvelopedData {
+        	get {
+	            if (m_pkiArchiveOptions.Type != PkiArchiveOptions.encryptedPrivKey)
+	                return false;
 
-            EncryptedKey encKey = EncryptedKey.GetInstance(m_pkiArchiveOptions.Value);
-            return !encKey.IsEncryptedValue;
+	            EncryptedKey encKey = EncryptedKey.GetInstance(m_pkiArchiveOptions.Value);
+	            return !encKey.IsEncryptedValue;
+	        }
         }
 
         /// <summary>
@@ -78,7 +79,7 @@ namespace Org.BouncyCastle.Crmf
         /// </exception>
         public CmsEnvelopedData GetEnvelopedData()
         {
-            if (!IsEnvelopedData())
+            if (!this.IsEnvelopedData)
                 throw new CrmfException("archive control does not contain enveloped data");
 
             try
@@ -86,7 +87,7 @@ namespace Org.BouncyCastle.Crmf
                 EncryptedKey encKey = EncryptedKey.GetInstance(m_pkiArchiveOptions.Value);
                 EnvelopedData data = Asn1.Cms.EnvelopedData.GetInstance(encKey.Value);
 
-                return new CmsEnvelopedData(new ContentInfo(CmsObjectIdentifiers.EnvelopedData, data));
+                return new CmsEnvelopedData(new ContentInfo(ICmsObjectIdentifiers.EnvelopedData, data));
             }
             catch (CmsException e)
             {

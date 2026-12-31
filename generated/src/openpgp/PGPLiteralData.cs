@@ -6,60 +6,47 @@ using IPacketTags = Org.BouncyCastle.Bcpg.IPacketTags;
 using LiteralDataPacket = Org.BouncyCastle.Bcpg.LiteralDataPacket;
 using Packet = Org.BouncyCastle.Bcpg.Packet;
 
-/*
- * A single literal data packet in a PGP object stream.
- */
+/// <summary>A single literal data packet in a PGP object stream.</summary>
 public partial class PgpLiteralData {
-	/* Format tag for binary literal data */
+	/// <summary>Format tag for binary literal data</summary>
 	public const char Binary = 'b';
 
-	/* Format tag for textual literal data */
+	/// <summary>Format tag for textual literal data</summary>
 	public const char Text = 't';
 
-	/* Format tag for UTF-8 encoded textual literal data */
+	/// <summary>Format tag for UTF-8 encoded textual literal data</summary>
 	public const char Utf8 = 'u';
 
-	/* Format tag for MIME message bodies */
+	/// <summary>Format tag for MIME message bodies</summary>
 	public const char Mime = 'm';
 
-	/*
-	 * The special name indicating a "for your eyes only" packet.
-	 */
+	/// <summary>The special name indicating a "for your eyes only" packet.</summary>
 	public const string Console = "_CONSOLE";
 
-	/*
-	 * The special time for a modification time of "now" or
-	 * the present time.
-	 */
+	/// <summary>
+	/// The special time for a modification time of "now" or
+	/// the present time.
+	/// </summary>
 	public static readonly Date NowDate = new Date(0L);
 
 	internal LiteralDataPacket data;
 
-	/*
-	 * Construct a PGP LiteralData carrier from the passed in byte array.
-	 *
-	 * @param encData an encoding of PGP literal data.
-	 * @throws IOException if an error occurs reading from the PGP input.
-	 */
-	public PgpLiteralData(byte[] encData) : this(Utilities.CreateBcpgInputStream(new ByteArrayInputStream(encData), (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.LITERAL_DATA))) {
+	/// <summary>Construct a PGP LiteralData carrier from the passed in byte array.</summary>
+	/// <param name="encData">an encoding of PGP literal data.</param>
+	/// <remarks>Throws <c>IOException</c> if an error occurs reading from the PGP input.</remarks>
+	public PgpLiteralData(byte[] encData) : this(Utilities.CreateBcpgInputStream(new ByteArrayInputStream(encData), (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.LiteralData))) {
 	}
 
-	/*
-	 * Construct a PGP LiteralData carrier from the passed in input stream.
-	 *
-	 * @param inStream an input stream containing an encoding of PGP literal data.
-	 * @throws IOException if an error occurs reading from the PGP input.
-	 */
-	public PgpLiteralData(System.IO.Stream inStream) : this(Utilities.CreateBcpgInputStream(Org.BouncyCastle.Sharpen.InputStream.From(inStream), (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.LITERAL_DATA))) {
+	/// <summary>Construct a PGP LiteralData carrier from the passed in input stream.</summary>
+	/// <param name="inStream">an input stream containing an encoding of PGP literal data.</param>
+	/// <remarks>Throws <c>IOException</c> if an error occurs reading from the PGP input.</remarks>
+	public PgpLiteralData(System.IO.Stream inStream) : this(Utilities.CreateBcpgInputStream(Org.BouncyCastle.Sharpen.InputStream.From(inStream), (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.LiteralData))) {
 		InputStream inStream_ = Org.BouncyCastle.Sharpen.InputStream.From(inStream);
 	}
 
-	/*
-	 * Construct a PGP LiteralData carrier from the passed in BCPG input stream.
-	 *
-	 * @param pIn a BCPG input stream containing an encoded PGP literal data structure.
-	 * @throws IOException if an error occurs reading from the PGP input.
-	 */
+	/// <summary>Construct a PGP LiteralData carrier from the passed in BCPG input stream.</summary>
+	/// <param name="pIn">a BCPG input stream containing an encoded PGP literal data structure.</param>
+	/// <remarks>Throws <c>IOException</c> if an error occurs reading from the PGP input.</remarks>
 	public PgpLiteralData(BcpgInputStream pIn) {
 		Packet packet = pIn.ReadPacket();
 		if (!(packet is LiteralDataPacket)) {
@@ -68,53 +55,49 @@ public partial class PgpLiteralData {
 		data = (LiteralDataPacket)packet;
 	}
 
-	/*
-	 * Return the format of the data packet. One of {@link #BINARY}, {@link #TEXT}, {@link #MIME} or {@link #UTF8}
-	 */
+	/// <summary>
+	/// Return the format of the data packet. One of <see cref="PgpLiteralData.Binary"/>, <see cref="PgpLiteralData.Text"/>, <see cref="PgpLiteralData.Mime"/> or <see cref="PgpLiteralData.Utf8"/>
+	/// </summary>
 	public virtual int Format {
 		get {
 			return data.Format;
 		}
 	}
 
-	/*
-	 * Return the file name associated with the data packet, decoded as UTF-8. A file name that is not valid
-	 * UTF-8 has each malformed sequence decoded as U+FFFD rather than causing an exception; use
-	 * {@link #getRawFileName()} for the exact bytes.
-	 */
+	/// <summary>
+	/// Return the file name associated with the data packet, decoded as UTF-8. A file name that is not valid
+	/// UTF-8 has each malformed sequence decoded as U+FFFD rather than causing an exception; use
+	/// <see cref="PgpLiteralData.RawFileName"/> for the exact bytes.
+	/// </summary>
 	public virtual string FileName {
 		get {
 			return data.FileName;
 		}
 	}
 
-	/*
-	 * Return the file name as an uninterpreted (UTF-8 encoded) byte array.
-	 */
-	public virtual byte[] GetRawFileName() {
-		return data.GetRawFileName();
+	/// <summary>Return the file name as an uninterpreted (UTF-8 encoded) byte array.</summary>
+	public virtual byte[] RawFileName {
+		get {
+			return data.RawFileName;
+		}
 	}
 
-	/*
-	 * Return the modification time for the file (at second level precision).
-	 */
+	/// <summary>Return the modification time for the file (at second level precision).</summary>
 	public virtual System.DateTime ModificationTime {
 		get {
 			return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(data.ModificationTime));
 		}
 	}
 
-	/*
-	 * Return the raw input stream for the data packet.
-	 */
+	/// <summary>Return the raw input stream for the data packet.</summary>
 	public virtual System.IO.Stream GetInputStream() {
-		return data.GetInputStream();
+		return data.InputStream;
 	}
 
-	/*
-	 * Return the input stream representing the data stream.
-	 * Equivalent to {@link #getInputStream()}.
-	 */
+	/// <summary>
+	/// Return the input stream representing the data stream.
+	/// Equivalent to <see cref="PgpLiteralData.GetInputStream"/>.
+	/// </summary>
 	public virtual System.IO.Stream GetDataStream() {
 		return Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream());
 	}

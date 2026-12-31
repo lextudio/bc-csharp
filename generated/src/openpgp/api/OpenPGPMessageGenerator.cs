@@ -9,6 +9,7 @@ using IPgpDataEncryptorBuilder = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDataEncryptor
 using ISymmetricKeyAlgorithmTags = Org.BouncyCastle.Bcpg.ISymmetricKeyAlgorithmTags;
 using InvalidEncryptionKeyException = Org.BouncyCastle.Bcpg.OpenPgp.Api.Exception.InvalidEncryptionKeyException;
 using KeyIdentifier = Org.BouncyCastle.Bcpg.KeyIdentifier;
+using LiteralDataPacket = Org.BouncyCastle.Bcpg.LiteralDataPacket;
 using PbeKeyEncryptionMethodGenerator = Org.BouncyCastle.Bcpg.OpenPgp.PbeKeyEncryptionMethodGenerator;
 using PgpCompressedDataGenerator = Org.BouncyCastle.Bcpg.OpenPgp.PgpCompressedDataGenerator;
 using PgpEncryptedDataGenerator = Org.BouncyCastle.Bcpg.OpenPgp.PgpEncryptedDataGenerator;
@@ -22,23 +23,23 @@ using PreferredAeadCiphersuites = Org.BouncyCastle.Bcpg.Sig.PreferredAeadCiphers
 using PublicKeyKeyEncryptionMethodGenerator = Org.BouncyCastle.Bcpg.OpenPgp.PublicKeyKeyEncryptionMethodGenerator;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 
-/*
- * Generator for OpenPGP messages.
- * This class can generate armored/unarmored, encrypted and/or signed OpenPGP message artifacts.
- * By default, the generator will merely pack plaintext into an armored
- * {@link org.bouncycastle.bcpg.LiteralDataPacket}.
- * If however, the user provides one or more recipient certificates/keys
- * ({@link #addEncryptionCertificate(OpenPGPCertificate)} /
- * {@link #addEncryptionCertificate(OpenPGPCertificate.OpenPGPComponentKey)})
- * or message passphrases {@link #addEncryptionPassphrase(char[])}, the message will be encrypted.
- * The encryption mechanism is automatically decided, based on the provided recipient certificates, aiming to maximize
- * interoperability.
- * If the user provides one or more signing keys by calling {@link #addSigningKey(OpenPGPKey)} or
- * {@link #addSigningKey(OpenPGPKey.OpenPGPSecretKey, KeyPassphraseProvider, SignatureParameters.Callback)},
- * the message will be signed.
- */
+/// <summary>
+/// Generator for OpenPGP messages.
+/// This class can generate armored/unarmored, encrypted and/or signed OpenPGP message artifacts.
+/// By default, the generator will merely pack plaintext into an armored
+/// <see cref="LiteralDataPacket"/>.
+/// If however, the user provides one or more recipient certificates/keys
+/// (<see cref="OpenPgpMessageGenerator.AddEncryptionCertificate"/> /
+/// <see cref="OpenPgpMessageGenerator.AddEncryptionCertificate"/>)
+/// or message passphrases <see cref="OpenPgpMessageGenerator.AddEncryptionPassphrase"/>, the message will be encrypted.
+/// The encryption mechanism is automatically decided, based on the provided recipient certificates, aiming to maximize
+/// interoperability.
+/// If the user provides one or more signing keys by calling <see cref="AbstractOpenPgpDocumentSignatureGenerator{T}.AddSigningKey"/> or
+/// <see cref="AbstractOpenPgpDocumentSignatureGenerator{T}.AddSigningKey"/>,
+/// the message will be signed.
+/// </summary>
 public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureGenerator<OpenPgpMessageGenerator> {
-	public const int BUFFER_SIZE = 1024;
+	public const int BufferSize = 1024;
 
 	private bool isArmored = true;
 
@@ -59,7 +60,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 
 	private PgpEncryptedDataGenerator.ISessionKeyExtractionCallback sessionKeyExtractionCallback;
 
-	public OpenPgpMessageGenerator() : this(OpenPgpImplementation.GetInstance()) {
+	public OpenPgpMessageGenerator() : this(OpenPgpImplementation.Instance) {
 	}
 
 	public OpenPgpMessageGenerator(OpenPgpImplementation implementation) : this(implementation, implementation.Policy()) {
@@ -69,60 +70,56 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		Init_();
 	}
 
-	/*
-	 * Add a recipients certificate to the set of encryption keys.
-	 * Subkeys will be selected using the default {@link SubkeySelector}, which can be replaced by calling
-	 * {@link #setEncryptionKeySelector(SubkeySelector)}.
-	 * The recipient will be able to decrypt the message using their corresponding secret key.
-	 *
-	 * @param recipientCertificate recipient certificate (public key)
-	 * @return this
-	 */
+	/// <summary>
+	/// Add a recipients certificate to the set of encryption keys.
+	/// Subkeys will be selected using the default <see cref="ISubkeySelector"/>, which can be replaced by calling
+	/// <see cref="OpenPgpMessageGenerator.SetEncryptionKeySelector"/>.
+	/// The recipient will be able to decrypt the message using their corresponding secret key.
+	/// </summary>
+	/// <param name="recipientCertificate">recipient certificate (public key)</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator AddEncryptionCertificate(OpenPgpCertificate recipientCertificate) {
 		return AddEncryptionCertificate(recipientCertificate, false);
 	}
 
-	/*
-	 * Add a recipients certificate to the set of encryption keys.
-	 * Subkeys will be selected using the default {@link SubkeySelector}, which can be replaced by calling
-	 * {@link #setEncryptionKeySelector(SubkeySelector)}.
-	 * The recipient will be able to decrypt the message using their corresponding secret key.
-	 * If anonymousRecipient is true, the recipients key-identifier will be obfuscated via a wildcard key-identifier.
-	 *
-	 * @param recipientCertificate recipient certificate (public key)
-	 * @param anonymousRecipient whether to obfuscate the recipients identity within the message
-	 * @return this
-	 */
+	/// <summary>
+	/// Add a recipients certificate to the set of encryption keys.
+	/// Subkeys will be selected using the default <see cref="ISubkeySelector"/>, which can be replaced by calling
+	/// <see cref="OpenPgpMessageGenerator.SetEncryptionKeySelector"/>.
+	/// The recipient will be able to decrypt the message using their corresponding secret key.
+	/// If anonymousRecipient is true, the recipients key-identifier will be obfuscated via a wildcard key-identifier.
+	/// </summary>
+	/// <param name="recipientCertificate">recipient certificate (public key)</param>
+	/// <param name="anonymousRecipient">whether to obfuscate the recipients identity within the message</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator AddEncryptionCertificate(OpenPgpCertificate recipientCertificate, bool anonymousRecipient) {
 		return AddEncryptionCertificate(recipientCertificate, encryptionKeySelector, anonymousRecipient);
 	}
 
-	/*
-	 * Add a recipients certificate to the set of encryption keys.
-	 * Subkeys will be selected using the provided {@link SubkeySelector}.
-	 * The recipient will be able to decrypt the message using their corresponding secret key.
-	 *
-	 * @param recipientCertificate recipient certificate (public key)
-	 * @param subkeySelector       selector for encryption subkeys
-	 * @return this
-	 * @throws InvalidEncryptionKeyException if the certificate is not capable of encryption
-	 */
+	/// <summary>
+	/// Add a recipients certificate to the set of encryption keys.
+	/// Subkeys will be selected using the provided <see cref="ISubkeySelector"/>.
+	/// The recipient will be able to decrypt the message using their corresponding secret key.
+	/// </summary>
+	/// <param name="recipientCertificate">recipient certificate (public key)</param>
+	/// <param name="subkeySelector">selector for encryption subkeys</param>
+	/// <returns>this</returns>
+	/// <exception cref="InvalidEncryptionKeyException">if the certificate is not capable of encryption</exception>
 	public virtual OpenPgpMessageGenerator AddEncryptionCertificate(OpenPgpCertificate recipientCertificate, ISubkeySelector subkeySelector) {
 		return AddEncryptionCertificate(recipientCertificate, subkeySelector, false);
 	}
 
-	/*
-	 * Add a recipients certificate to the set of encryption keys.
-	 * Subkeys will be selected using the provided {@link SubkeySelector}.
-	 * The recipient will be able to decrypt the message using their corresponding secret key.
-	 * If anonymous recipient is true, the identity of the recipient will be obfuscated via a wildcard key-identifier.
-	 *
-	 * @param recipientCertificate recipient certificate (public key)
-	 * @param subkeySelector       selector for encryption subkeys
-	 * @param anonymousRecipient   whether to obfuscate the recipients identity within the message
-	 * @return this
-	 * @throws InvalidEncryptionKeyException if the certificate is not capable of encryption
-	 */
+	/// <summary>
+	/// Add a recipients certificate to the set of encryption keys.
+	/// Subkeys will be selected using the provided <see cref="ISubkeySelector"/>.
+	/// The recipient will be able to decrypt the message using their corresponding secret key.
+	/// If anonymous recipient is true, the identity of the recipient will be obfuscated via a wildcard key-identifier.
+	/// </summary>
+	/// <param name="recipientCertificate">recipient certificate (public key)</param>
+	/// <param name="subkeySelector">selector for encryption subkeys</param>
+	/// <param name="anonymousRecipient">whether to obfuscate the recipients identity within the message</param>
+	/// <returns>this</returns>
+	/// <exception cref="InvalidEncryptionKeyException">if the certificate is not capable of encryption</exception>
 	public virtual OpenPgpMessageGenerator AddEncryptionCertificate(OpenPgpCertificate recipientCertificate, ISubkeySelector subkeySelector, bool anonymousRecipient) {
 		List<OpenPgpCertificate.OpenPgpComponentKey> subkeys = subkeySelector.Select(recipientCertificate, policy);
 		if (subkeys.IsEmpty()) {
@@ -134,57 +131,51 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		return this;
 	}
 
-	/*
-	 * Add a (sub-)key to the set of recipient encryption keys.
-	 * The recipient will be able to decrypt the message using their corresponding secret key.
-	 *
-	 * @param encryptionKey encryption capable subkey
-	 * @return this
-	 * @throws InvalidEncryptionKeyException if the key is not capable of encryption
-	 */
+	/// <summary>
+	/// Add a (sub-)key to the set of recipient encryption keys.
+	/// The recipient will be able to decrypt the message using their corresponding secret key.
+	/// </summary>
+	/// <param name="encryptionKey">encryption capable subkey</param>
+	/// <returns>this</returns>
+	/// <exception cref="InvalidEncryptionKeyException">if the key is not capable of encryption</exception>
 	public virtual OpenPgpMessageGenerator AddEncryptionCertificate(OpenPgpCertificate.OpenPgpComponentKey encryptionKey) {
 		return AddEncryptionCertificate(encryptionKey, false);
 	}
 
-	/*
-	 * Add a (sub-)key to the set of recipient encryption keys.
-	 * The recipient will be able to decrypt the message using their corresponding secret key.
-	 * If anonymous recipient is true, the identity of the recipient will be obfuscated via a wildcard key-identifier.
-	 *
-	 * @param encryptionKey encryption capable subkey
-	 * @param anonymousRecipient whether to obfuscate the recipients identity within the message
-	 * @return this
-	 * @throws InvalidEncryptionKeyException if the key is not capable of encryption
-	 */
+	/// <summary>
+	/// Add a (sub-)key to the set of recipient encryption keys.
+	/// The recipient will be able to decrypt the message using their corresponding secret key.
+	/// If anonymous recipient is true, the identity of the recipient will be obfuscated via a wildcard key-identifier.
+	/// </summary>
+	/// <param name="encryptionKey">encryption capable subkey</param>
+	/// <param name="anonymousRecipient">whether to obfuscate the recipients identity within the message</param>
+	/// <returns>this</returns>
+	/// <exception cref="InvalidEncryptionKeyException">if the key is not capable of encryption</exception>
 	public virtual OpenPgpMessageGenerator AddEncryptionCertificate(OpenPgpCertificate.OpenPgpComponentKey encryptionKey, bool anonymousRecipient) {
 		if (!encryptionKey.IsEncryptionKey()) {
 			throw new InvalidEncryptionKeyException(encryptionKey);
 		}
 		encryptionKeys.Add(encryptionKey);
 		if (anonymousRecipient) {
-			anonymousRecipients.Add(encryptionKey.GetKeyIdentifier());
+			anonymousRecipients.Add(encryptionKey.KeyIdentifier);
 		}
 		return this;
 	}
 
-	/*
-	 * Add a message passphrase.
-	 * In addition to optional public key encryption, the message will be decryptable using the given passphrase.
-	 *
-	 * @param passphrase passphrase
-	 * @return this
-	 */
+	/// <summary>
+	/// Add a message passphrase.
+	/// In addition to optional public key encryption, the message will be decryptable using the given passphrase.
+	/// </summary>
+	/// <param name="passphrase">passphrase</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator AddEncryptionPassphrase(char[] passphrase) {
 		messagePassphrases.Add(passphrase);
 		return this;
 	}
 
-	/*
-	 * Specify, whether the output OpenPGP message will be ASCII armored or not.
-	 *
-	 * @param armored boolean
-	 * @return this
-	 */
+	/// <summary>Specify, whether the output OpenPGP message will be ASCII armored or not.</summary>
+	/// <param name="armored">boolean</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator SetArmored(bool armored) {
 		this.isArmored = armored;
 		return this;
@@ -195,12 +186,9 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		return this;
 	}
 
-	/*
-	 * Set metadata (filename, modification date, binary format) from a file.
-	 *
-	 * @param file file
-	 * @return this
-	 */
+	/// <summary>Set metadata (filename, modification date, binary format) from a file.</summary>
+	/// <param name="file">file</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator SetFileMetadata(File file) {
 		this.filename = file.GetName();
 		this.fileModificationDate = new Date(file.LastModified());
@@ -208,25 +196,21 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		return this;
 	}
 
-	/*
-	 * Set a callback which fires once the session key for message encryption is known.
-	 * This callback can be used to extract the session key, e.g. to emit it to the user (in case of SOP).
-	 *
-	 * @param callback callback
-	 * @return this
-	 */
+	/// <summary>
+	/// Set a callback which fires once the session key for message encryption is known.
+	/// This callback can be used to extract the session key, e.g. to emit it to the user (in case of SOP).
+	/// </summary>
+	/// <param name="callback">callback</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator SetSessionKeyExtractionCallback(PgpEncryptedDataGenerator.ISessionKeyExtractionCallback callback) {
 		this.sessionKeyExtractionCallback = callback;
 		return this;
 	}
 
-	/*
-	 * Open an {@link OpenPGPMessageOutputStream} over the given output stream.
-	 *
-	 * @param out output stream
-	 * @return OpenPGP message output stream
-	 * @throws PGPException if the output stream cannot be created
-	 */
+	/// <summary>Open an <see cref="OpenPgpMessageOutputStream"/> over the given output stream.</summary>
+	/// <param name="out">output stream</param>
+	/// <returns>OpenPGP message output stream</returns>
+	/// <exception cref="PgpException">if the output stream cannot be created</exception>
 	public virtual OpenPgpMessageOutputStream Open(OutputStream @out) {
 		OpenPgpMessageOutputStream.Builder streamBuilder = OpenPgpMessageOutputStream.DoBuilder();
 		ApplyOptionalAsciiArmor(streamBuilder);
@@ -237,15 +221,14 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		return streamBuilder.Build(@out);
 	}
 
-	/*
-	 * Apply ASCII armor if necessary.
-	 * The output will only be wrapped in ASCII armor, if {@link #setArmored(boolean)} is set
-	 * to true (is true by default).
-	 * The {@link ArmoredOutputStream} will be instantiated using the {@link ArmoredOutputStreamFactory}
-	 * which can be replaced using {@link #setArmorStreamFactory(ArmoredOutputStreamFactory)}.
-	 *
-	 * @param builder OpenPGP message output stream builder
-	 */
+	/// <summary>
+	/// Apply ASCII armor if necessary.
+	/// The output will only be wrapped in ASCII armor, if <see cref="OpenPgpMessageGenerator.SetArmored"/> is set
+	/// to true (is true by default).
+	/// The <see cref="ArmoredOutputStream"/> will be instantiated using the <see cref="OpenPgpMessageGenerator.IArmoredOutputStreamFactory"/>
+	/// which can be replaced using <see cref="OpenPgpMessageGenerator.SetArmorStreamFactory"/>.
+	/// </summary>
+	/// <param name="builder">OpenPGP message output stream builder</param>
 	private void ApplyOptionalAsciiArmor(OpenPgpMessageOutputStream.Builder builder) {
 		if (isArmored) {
 			builder.Armor(armorStreamFactory);
@@ -260,7 +243,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 
 		public OutputStream Get(OutputStream o) {
 			try {
-				return Org.BouncyCastle.Sharpen.OutputStream.From(val_encGen.Open(o, new byte[BUFFER_SIZE]));
+				return Org.BouncyCastle.Sharpen.OutputStream.From(val_encGen.Open(o, new byte[BufferSize]));
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("Could not open encryptor OutputStream", e);
@@ -296,33 +279,32 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		internal readonly OpenPgpMessageGenerator outer_;
 	}
 
-	/*
-	 * Optionally apply message encryption.
-	 * If no recipient certificates and no encryption passphrases were supplied, no encryption
-	 * will be applied.
-	 * Otherwise, encryption mode and algorithms will be negotiated and message encryption will be applied.
-	 *
-	 * @param builder                      OpenPGP message output stream builder
-	 * @param sessionKeyExtractionCallback callback to extract the session key (nullable)
-	 */
+	/// <summary>
+	/// Optionally apply message encryption.
+	/// If no recipient certificates and no encryption passphrases were supplied, no encryption
+	/// will be applied.
+	/// Otherwise, encryption mode and algorithms will be negotiated and message encryption will be applied.
+	/// </summary>
+	/// <param name="builder">OpenPGP message output stream builder</param>
+	/// <param name="sessionKeyExtractionCallback">callback to extract the session key (nullable)</param>
 	private void ApplyOptionalEncryption(OpenPgpMessageOutputStream.Builder builder, PgpEncryptedDataGenerator.ISessionKeyExtractionCallback sessionKeyExtractionCallback) {
 		MessageEncryptionMechanism encryption = encryptionNegotiator.NegotiateEncryption(this);
-		if (!encryption.IsEncrypted()) {
+		if (!encryption.IsEncrypted) {
 			return;
 			// No encryption
 		}
-		IPgpDataEncryptorBuilder encBuilder = implementation.PgpDataEncryptorBuilder(encryption.GetSymmetricKeyAlgorithm());
+		IPgpDataEncryptorBuilder encBuilder = implementation.PgpDataEncryptorBuilder(encryption.SymmetricKeyAlgorithm);
 		// Specify container type for the plaintext
-		switch (encryption.GetMode().Ordinal()) {
+		switch (encryption.Mode.Ordinal()) {
 		case 1 /* SEIPDv1 */:
 			encBuilder.SetWithIntegrityPacket(true);
 			break;
 		case 2 /* SEIPDv2 */:
-			encBuilder.SetWithAEAD(encryption.GetAeadAlgorithm(), 6);
+			encBuilder.SetWithAEAD(encryption.AeadAlgorithm, 6);
 			encBuilder.SetUseV6AEAD();
 			break;
 		case 3 /* LIBREPGP_OED */:
-			encBuilder.SetWithAEAD(encryption.GetAeadAlgorithm(), 6);
+			encBuilder.SetWithAEAD(encryption.AeadAlgorithm, 6);
 			encBuilder.SetUseV5AEAD();
 			break;
 		}
@@ -333,15 +315,15 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		encGen.SetSessionKeyExtractionCallback(sessionKeyExtractionCallback);
 		// Setup asymmetric message encryption
 		foreach (OpenPgpCertificate.OpenPgpComponentKey encryptionSubkey in encryptionKeys) {
-			PublicKeyKeyEncryptionMethodGenerator method = implementation.PublicKeyKeyEncryptionMethodGenerator(encryptionSubkey.GetPGPPublicKey());
+			PublicKeyKeyEncryptionMethodGenerator method = implementation.PublicKeyKeyEncryptionMethodGenerator(encryptionSubkey.PGPPublicKey);
 			// optionally mark recipient as anonymous
-			method.SetUseWildcardRecipient(anonymousRecipients.Contains(encryptionSubkey.GetKeyIdentifier()));
+			method.SetUseWildcardRecipient(anonymousRecipients.Contains(encryptionSubkey.KeyIdentifier));
 			encGen.AddMethod(method);
 		}
 		// Setup symmetric (password-based) message encryption
 		foreach (char[] passphrase in messagePassphrases) {
 			PbeKeyEncryptionMethodGenerator skeskGen;
-			switch (encryption.GetMode().Ordinal()) {
+			switch (encryption.Mode.Ordinal()) {
 			case 1 /* SEIPDv1 */:
 			case 3 /* LIBREPGP_OED */:
 				// "v4" and LibrePGP use symmetric-key encrypted session key packets version 4 (SKESKv4)
@@ -354,14 +336,14 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 			default:
 				continue;
 			}
-			skeskGen.SetSecureRandom(CryptoServicesRegistrar.GetSecureRandom());
+			skeskGen.SetSecureRandom(CryptoServicesRegistrar.SecureRandom);
 			// Prevent NPE
 			encGen.AddMethod(skeskGen);
 		}
 		// Finally apply encryption
 		builder.Encrypt(new IOutputStreamFactory_1(this, encGen));
 		// Optionally, append a padding packet as the last packet inside the SEIPDv2 packet.
-		if (encryption.GetMode() == EncryptedDataPacketType.SEIPDv2 && isAllowPadding) {
+		if (encryption.Mode == EncryptedDataPacketType.SEIPDv2 && isAllowPadding) {
 			builder.Padding(new IOutputStreamFactory_2(this));
 		}
 	}
@@ -386,11 +368,8 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		internal readonly OpenPgpMessageGenerator outer_;
 	}
 
-	/*
-	 * Apply OpenPGP inline-signatures.
-	 *
-	 * @param builder OpenPGP message output stream builder
-	 */
+	/// <summary>Apply OpenPGP inline-signatures.</summary>
+	/// <param name="builder">OpenPGP message output stream builder</param>
 	private void ApplySignatures(OpenPgpMessageOutputStream.Builder builder) {
 		builder.Sign(new IOutputStreamFactory_4(this));
 	}
@@ -403,7 +382,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 
 		public OutputStream Get(OutputStream o) {
 			try {
-				return Org.BouncyCastle.Sharpen.OutputStream.From(val_compGen.Open(o, new byte[BUFFER_SIZE]));
+				return Org.BouncyCastle.Sharpen.OutputStream.From(val_compGen.Open(o, new byte[BufferSize]));
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("Could not apply compression", e);
@@ -417,7 +396,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 
 	private void ApplyOptionalCompression(OpenPgpMessageOutputStream.Builder builder) {
 		int compressionAlgorithm = compressionNegotiator.NegotiateCompression(this, policy);
-		if (compressionAlgorithm == ICompressionAlgorithmTags.UNCOMPRESSED) {
+		if (compressionAlgorithm == ICompressionAlgorithmTags.Uncompressed) {
 			return;
 			// Uncompressed
 		}
@@ -433,7 +412,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 
 		public OutputStream Get(OutputStream o) {
 			try {
-				return Org.BouncyCastle.Sharpen.OutputStream.From(val_litGen.Open(o, outer_.format, outer_.filename != null ? outer_.filename : "", Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(outer_.fileModificationDate != null ? outer_.fileModificationDate : PgpLiteralData.NowDate), new byte[BUFFER_SIZE]));
+				return Org.BouncyCastle.Sharpen.OutputStream.From(val_litGen.Open(o, outer_.format, outer_.filename != null ? outer_.filename : "", Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(outer_.fileModificationDate != null ? outer_.fileModificationDate : PgpLiteralData.NowDate), new byte[BufferSize]));
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("Could not apply literal data wrapping", e);
@@ -445,11 +424,8 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		internal readonly OpenPgpMessageGenerator outer_;
 	}
 
-	/*
-	 * Setup wrapping of the message plaintext in a literal data packet.
-	 *
-	 * @param builder OpenPGP message output stream
-	 */
+	/// <summary>Setup wrapping of the message plaintext in a literal data packet.</summary>
+	/// <param name="builder">OpenPGP message output stream</param>
 	private void ApplyLiteralDataWrap(OpenPgpMessageOutputStream.Builder builder) {
 		PgpLiteralDataGenerator litGen = new PgpLiteralDataGenerator();
 		builder.LiteralData(new IOutputStreamFactory_6(this, litGen));
@@ -481,9 +457,9 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 
 		public List<OpenPgpCertificate.OpenPgpComponentKey> Select(OpenPgpCertificate certificate, IOpenPgpPolicy policy) {
 			List<OpenPgpCertificate.OpenPgpComponentKey> result = new ArrayList<OpenPgpCertificate.OpenPgpComponentKey>();
-			for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = certificate.GetEncryptionKeys().Iterator(); it.HasNext(); ) {
+			for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = certificate.EncryptionKeys.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpComponentKey key = it.Next();
-				if (policy.IsAcceptablePublicKey(key.GetPGPPublicKey())) {
+				if (policy.IsAcceptablePublicKey(key.PGPPublicKey)) {
 					result.Add(key);
 				}
 			}
@@ -501,7 +477,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		}
 
 		public override MessageEncryptionMechanism NegotiateEncryption(OpenPgpMessageGenerator configuration) {
-			return MessageEncryptionMechanism.Aead(ISymmetricKeyAlgorithmTags.AES_256, IAeadAlgorithmTags.OCB);
+			return MessageEncryptionMechanism.Aead(ISymmetricKeyAlgorithmTags.Aes256, IAeadAlgorithmTags.Ocb);
 		}
 
 		internal readonly OpenPgpMessageGenerator outer_;
@@ -524,7 +500,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 			Set<OpenPgpCertificate> uniqueCertificates = new HashSet<OpenPgpCertificate>();
 			// For distinctness
 			for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = outer_.encryptionKeys.Iterator(); it.HasNext(); ) {
-				OpenPgpCertificate cert = it.Next().GetCertificate();
+				OpenPgpCertificate cert = it.Next().Certificate;
 				if (uniqueCertificates.Add(cert)) {
 					// `Set.add()` returns true if the element was new
 					certificates.Add(cert);
@@ -533,7 +509,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 			// Decide, if SEIPDv2 (OpenPGP v6-style AEAD) is supported by all recipients.
 			if (OpenPgpEncryptionNegotiator.AllRecipientsSupportSeipd2(certificates)) {
 				PreferredAeadCiphersuites commonDenominator = OpenPgpEncryptionNegotiator.NegotiateAEADCiphersuite(certificates, outer_.policy);
-				return MessageEncryptionMechanism.Aead(commonDenominator.GetAlgorithms()[0]);
+				return MessageEncryptionMechanism.Aead(commonDenominator.Algorithms[0]);
 			}
 			else if (OpenPgpEncryptionNegotiator.AllRecipientsSupportLibrePGPOED(certificates)) {
 				return MessageEncryptionMechanism.LibrePgp(OpenPgpEncryptionNegotiator.BestOEDEncryptionModeByWeight(certificates, outer_.policy));
@@ -581,7 +557,7 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		}
 
 		public int NegotiateCompression(OpenPgpMessageGenerator configuration, IOpenPgpPolicy policy) {
-			return ICompressionAlgorithmTags.UNCOMPRESSED;
+			return ICompressionAlgorithmTags.Uncompressed;
 		}
 
 		internal readonly OpenPgpMessageGenerator outer_;
@@ -590,13 +566,12 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 	// TODO: Implement properly, taking encryption into account (sign-only should not compress)
 	private OpenPgpMessageGenerator.ICompressionNegotiator compressionNegotiator;
 
-	/*
-	 * Replace the default {@link OpenPGPEncryptionNegotiator} that gets to decide, which
-	 * {@link MessageEncryptionMechanism} mode to use if only password-based encryption is used.
-	 *
-	 * @param pbeNegotiator custom PBE negotiator.
-	 * @return this
-	 */
+	/// <summary>
+	/// Replace the default <see cref="OpenPgpEncryptionNegotiator"/> that gets to decide, which
+	/// <see cref="MessageEncryptionMechanism"/> mode to use if only password-based encryption is used.
+	/// </summary>
+	/// <param name="pbeNegotiator">custom PBE negotiator.</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator SetPasswordBasedEncryptionNegotiator(OpenPgpEncryptionNegotiator pbeNegotiator) {
 		if (pbeNegotiator == null) {
 			throw new System.ArgumentNullException();
@@ -605,13 +580,12 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		return this;
 	}
 
-	/*
-	 * Replace the default {@link OpenPGPEncryptionNegotiator} that decides, which
-	 * {@link MessageEncryptionMechanism} mode to use if public-key encryption is used.
-	 *
-	 * @param pkbeNegotiator custom encryption negotiator that gets to decide if PK-based encryption is used
-	 * @return this
-	 */
+	/// <summary>
+	/// Replace the default <see cref="OpenPgpEncryptionNegotiator"/> that decides, which
+	/// <see cref="MessageEncryptionMechanism"/> mode to use if public-key encryption is used.
+	/// </summary>
+	/// <param name="pkbeNegotiator">custom encryption negotiator that gets to decide if PK-based encryption is used</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator SetPublicKeyBasedEncryptionNegotiator(OpenPgpEncryptionNegotiator pkbeNegotiator) {
 		if (pkbeNegotiator == null) {
 			throw new System.ArgumentNullException();
@@ -620,14 +594,13 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		return this;
 	}
 
-	/*
-	 * Replace the default encryption key selector with a custom implementation.
-	 * The encryption key selector is responsible for selecting one or more encryption subkeys from a
-	 * recipient certificate.
-	 *
-	 * @param encryptionKeySelector selector for encryption (sub-)keys
-	 * @return this
-	 */
+	/// <summary>
+	/// Replace the default encryption key selector with a custom implementation.
+	/// The encryption key selector is responsible for selecting one or more encryption subkeys from a
+	/// recipient certificate.
+	/// </summary>
+	/// <param name="encryptionKeySelector">selector for encryption (sub-)keys</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator SetEncryptionKeySelector(ISubkeySelector encryptionKeySelector) {
 		if (encryptionKeySelector == null) {
 			throw new System.ArgumentNullException();
@@ -636,13 +609,12 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		return this;
 	}
 
-	/*
-	 * Replace the default {@link CompressionNegotiator} with a custom implementation.
-	 * The {@link CompressionNegotiator} is used to negotiate, whether and how to compress the literal data packet.
-	 *
-	 * @param compressionNegotiator negotiator
-	 * @return this
-	 */
+	/// <summary>
+	/// Replace the default <see cref="OpenPgpMessageGenerator.ICompressionNegotiator"/> with a custom implementation.
+	/// The <see cref="OpenPgpMessageGenerator.ICompressionNegotiator"/> is used to negotiate, whether and how to compress the literal data packet.
+	/// </summary>
+	/// <param name="compressionNegotiator">negotiator</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator SetCompressionNegotiator(OpenPgpMessageGenerator.ICompressionNegotiator compressionNegotiator) {
 		if (compressionNegotiator == null) {
 			throw new System.ArgumentNullException();
@@ -651,12 +623,11 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 		return this;
 	}
 
-	/*
-	 * Replace the {@link ArmoredOutputStreamFactory} with a custom implementation.
-	 *
-	 * @param factory factory for {@link ArmoredOutputStream} instances
-	 * @return this
-	 */
+	/// <summary>
+	/// Replace the <see cref="OpenPgpMessageGenerator.IArmoredOutputStreamFactory"/> with a custom implementation.
+	/// </summary>
+	/// <param name="factory">factory for <see cref="ArmoredOutputStream"/> instances</param>
+	/// <returns>this</returns>
 	public virtual OpenPgpMessageGenerator SetArmorStreamFactory(OpenPgpMessageGenerator.IArmoredOutputStreamFactory factory) {
 		if (factory == null) {
 			throw new System.ArgumentNullException();
@@ -680,13 +651,12 @@ public partial class OpenPgpMessageGenerator : AbstractOpenPgpDocumentSignatureG
 	}
 
 	public partial interface ICompressionNegotiator {
-		/*
-		 * Negotiate a compression algorithm.
-		 * Returning {@link org.bouncycastle.bcpg.CompressionAlgorithmTags#UNCOMPRESSED} will result in no compression.
-		 *
-		 * @param messageGenerator message generator
-		 * @return negotiated compression algorithm ID
-		 */
+		/// <summary>
+		/// Negotiate a compression algorithm.
+		/// Returning <see cref="ICompressionAlgorithmTags.Uncompressed"/> will result in no compression.
+		/// </summary>
+		/// <param name="messageGenerator">message generator</param>
+		/// <returns>negotiated compression algorithm ID</returns>
 		int NegotiateCompression(OpenPgpMessageGenerator messageGenerator, IOpenPgpPolicy policy);
 	}
 

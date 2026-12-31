@@ -16,32 +16,32 @@ using EnvelopedData = Org.BouncyCastle.Asn1.Cms.EnvelopedData;
 using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <pre>
- * Challenge ::= SEQUENCE {
- *          owf                 AlgorithmIdentifier  OPTIONAL,
- *
- *          -- MUST be present in the first Challenge; MAY be omitted in
- *          -- any subsequent Challenge in POPODecKeyChallContent (if
- *          -- omitted, then the owf used in the immediately preceding
- *          -- Challenge is to be used).
- *
- *          witness             OCTET STRING,
- *          -- the result of applying the one-way function (owf) to a
- *          -- randomly-generated INTEGER, A.  [Note that a different
- *          -- INTEGER MUST be used for each Challenge.]
- *          challenge           OCTET STRING   -- deprecated
- *          -- the encryption (under the public key for which the cert.
- *          -- request is being made) of Rand
- *          encryptedRand [0] EnvelopedData OPTIONAL
- *     }
- *
- *     Rand ::= SEQUENCE {
- *           int      INTEGER, -- the randomly-generated INTEGER A (above)
- *           sender   GeneralName -- the sender's name (as included in PKIHeader)
- *      }
- *      </pre>
- */
+/// <summary>
+/// <code>
+/// Challenge ::= SEQUENCE {
+///          owf                 AlgorithmIdentifier  OPTIONAL,
+///
+///          -- MUST be present in the first Challenge; MAY be omitted in
+///          -- any subsequent Challenge in POPODecKeyChallContent (if
+///          -- omitted, then the owf used in the immediately preceding
+///          -- Challenge is to be used).
+///
+///          witness             OCTET STRING,
+///          -- the result of applying the one-way function (owf) to a
+///          -- randomly-generated INTEGER, A.  [Note that a different
+///          -- INTEGER MUST be used for each Challenge.]
+///          challenge           OCTET STRING   -- deprecated
+///          -- the encryption (under the public key for which the cert.
+///          -- request is being made) of Rand
+///          encryptedRand [0] EnvelopedData OPTIONAL
+///     }
+///
+///     Rand ::= SEQUENCE {
+///           int      INTEGER, -- the randomly-generated INTEGER A (above)
+///           sender   GeneralName -- the sender's name (as included in PKIHeader)
+///      }
+/// </code>
+/// </summary>
 public partial class Challenge : Asn1Encodable {
 	private readonly AlgorithmIdentifier owf;
 
@@ -65,7 +65,7 @@ public partial class Challenge : Asn1Encodable {
 			if (challenge.GetOctets().Length != 0) {
 				throw new System.ArgumentException("ambigous challenge");
 			}
-			encryptedRand = EnvelopedData.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.CONTEXT_SPECIFIC, 0), true);
+			encryptedRand = EnvelopedData.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.ContextSpecific, 0), true);
 		}
 		else {
 			encryptedRand = null;
@@ -117,46 +117,49 @@ public partial class Challenge : Asn1Encodable {
 		}
 	}
 
-	public virtual bool IsEncryptedRand() {
-		return encryptedRand != null;
+	public virtual bool IsEncryptedRand {
+		get {
+			return encryptedRand != null;
+		}
 	}
 
 	public virtual byte[] GetChallenge() {
 		return challenge.GetOctets();
 	}
 
-	public virtual EnvelopedData GetEncryptedRand() {
-		return encryptedRand;
+	public virtual EnvelopedData EncryptedRand {
+		get {
+			return encryptedRand;
+		}
 	}
 
-	/*
-	 * <pre>
-	 * Challenge ::= SEQUENCE {
-	 *          owf                 AlgorithmIdentifier  OPTIONAL,
-	 *
-	 *          -- MUST be present in the first Challenge; MAY be omitted in
-	 *          -- any subsequent Challenge in POPODecKeyChallContent (if
-	 *          -- omitted, then the owf used in the immediately preceding
-	 *          -- Challenge is to be used).
-	 *
-	 *          witness             OCTET STRING,
-	 *          -- the result of applying the one-way function (owf) to a
-	 *          -- randomly-generated INTEGER, A.  [Note that a different
-	 *          -- INTEGER MUST be used for each Challenge.]
-	 *          challenge           OCTET STRING   -- deprecated
-	 *          -- the encryption (under the public key for which the cert.
-	 *          -- request is being made) of Rand
-	 *          encryptedRand [0] EnvelopedData OPTIONAL
-	 *     }
-	 *
-	 *     Rand ::= SEQUENCE {
-	 *           int      INTEGER, -- the randomly-generated INTEGER A (above)
-	 *           sender   GeneralName -- the sender's name (as included in PKIHeader)
-	 *      }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// Challenge ::= SEQUENCE {
+	///          owf                 AlgorithmIdentifier  OPTIONAL,
+	///
+	///          -- MUST be present in the first Challenge; MAY be omitted in
+	///          -- any subsequent Challenge in POPODecKeyChallContent (if
+	///          -- omitted, then the owf used in the immediately preceding
+	///          -- Challenge is to be used).
+	///
+	///          witness             OCTET STRING,
+	///          -- the result of applying the one-way function (owf) to a
+	///          -- randomly-generated INTEGER, A.  [Note that a different
+	///          -- INTEGER MUST be used for each Challenge.]
+	///          challenge           OCTET STRING   -- deprecated
+	///          -- the encryption (under the public key for which the cert.
+	///          -- request is being made) of Rand
+	///          encryptedRand [0] EnvelopedData OPTIONAL
+	///     }
+	///
+	///     Rand ::= SEQUENCE {
+	///           int      INTEGER, -- the randomly-generated INTEGER A (above)
+	///           sender   GeneralName -- the sender's name (as included in PKIHeader)
+	///      }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.AddOptional(owf);
@@ -168,9 +171,7 @@ public partial class Challenge : Asn1Encodable {
 		return new DerSequence(v);
 	}
 
-	/*
-	 * Rand is the inner type
-	 */
+	/// <summary>Rand is the inner type</summary>
 	public partial class Rand : Asn1Encodable {
 		internal readonly DerInteger integer;
 
@@ -202,8 +203,10 @@ public partial class Challenge : Asn1Encodable {
 			return null;
 		}
 
-		public virtual DerInteger GetInt() {
-			return integer;
+		public virtual DerInteger Int {
+			get {
+				return integer;
+			}
 		}
 
 		public virtual GeneralName Sender {

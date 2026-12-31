@@ -17,24 +17,24 @@ public partial class QruovKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
-		int seedLen = @params.GetSeedLen();
+		int seedLen = @params.SeedLen;
 		byte[] seedSk = new byte[seedLen];
 		byte[] seedPk = new byte[seedLen];
 		random.NextBytes(seedSk);
 		random.NextBytes(seedPk);
 		QruovEngine engine = new QruovEngine(@params);
 		int m = @params.GetM();
-		int M = @params.GetBigM();
+		int M = @params.BigM;
 		int L = @params.GetL();
 		byte[][][][] P3 = Arrays.New<byte>(m, M, L, M);
 		engine.KeyGen(seedSk, seedPk, P3);
 		// sk = seed_sk || seed_pk
-		byte[] sk = new byte[@params.GetPrivateKeyBytes()];
+		byte[] sk = new byte[@params.PrivateKeyBytes];
 		long[] pb = new long[] { 0L };
 		engine.StoreSeed(seedSk, sk, pb);
 		engine.StoreSeed(seedPk, sk, pb);
 		// pk = seed_pk || pack(P3)
-		byte[] pk = new byte[@params.GetPublicKeyBytes()];
+		byte[] pk = new byte[@params.PublicKeyBytes];
 		pb[0] = 0L;
 		engine.StoreSeed(seedPk, pk, pb);
 		engine.StoreP3(P3, pk, pb);

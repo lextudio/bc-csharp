@@ -2,32 +2,25 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Base interface for mapping from an alphabet to a set of indexes
- * suitable for use with FPE.
- */
+/// <summary>
+/// Base interface for mapping from an alphabet to a set of indexes
+/// suitable for use with FPE.
+/// </summary>
 public partial interface IAlphabetMapper {
-	/*
-	 * Return the number of characters in the alphabet.
-	 *
-	 * @return the radix for the alphabet.
-	 */
+	/// <summary>Return the number of characters in the alphabet.</summary>
+	/// <returns>the radix for the alphabet.</returns>
 	int Radix { get; }
 
-	/*
-	 * Return the passed in char[] as a byte array of indexes (indexes
-	 * can be more than 1 byte)
-	 *
-	 * @param input characters to be mapped.
-	 * @return an index array.
-	 */
+	/// <summary>
+	/// Return the passed in char[] as a byte array of indexes (indexes
+	/// can be more than 1 byte)
+	/// </summary>
+	/// <param name="input">characters to be mapped.</param>
+	/// <returns>an index array.</returns>
 	byte[] ConvertToIndexes(char[] input);
 
-	/*
-	 * Return a char[] for this alphabet based on the indexes passed.
-	 *
-	 * @param input input array of indexes.
-	 * @return an array of char corresponding to the index values.
-	 */
+	/// <summary>Return a char[] for this alphabet based on the indexes passed.</summary>
+	/// <param name="input">input array of indexes.</param>
+	/// <returns>an array of char corresponding to the index values.</returns>
 	char[] ConvertToChars(byte[] input);
 }

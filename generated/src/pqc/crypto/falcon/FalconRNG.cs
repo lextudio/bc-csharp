@@ -175,7 +175,7 @@ internal partial class FalconRng {
 	//            {
 	//                clen = len;
 	//            }
-	////            memcpy(buf, p->buf.d, clen);
+	/// <summary>/            memcpy(buf, p-&gt;buf.d, clen)</summary>
 	//            System.arraycopy(bd, 0, srcdst, buf, clen);
 	//            buf += clen;
 	//            len -= clen;

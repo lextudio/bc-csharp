@@ -34,7 +34,7 @@ public partial class CertTemplateBuilder {
 
 	private Extensions extensions;
 
-	/* Sets the X.509 version. Note: for X509v3, use 2 here. */
+	/// <summary>Sets the X.509 version. Note: for X509v3, use 2 here.</summary>
 	public virtual CertTemplateBuilder SetVersion(int ver) {
 		version = DerInteger.ValueOf(ver);
 		return this;
@@ -72,21 +72,19 @@ public partial class CertTemplateBuilder {
 		return this;
 	}
 
-	/* Sets the issuer unique ID (deprecated in X.509v3) */
+	/// <summary>Sets the issuer unique ID (deprecated in X.509v3)</summary>
 	public virtual CertTemplateBuilder SetIssuerUID(DerBitString uid) {
 		issuerUID = uid;
 		return this;
 	}
 
-	/* Sets the subject unique ID (deprecated in X.509v3) */
+	/// <summary>Sets the subject unique ID (deprecated in X.509v3)</summary>
 	public virtual CertTemplateBuilder SetSubjectUID(DerBitString uid) {
 		subjectUID = uid;
 		return this;
 	}
 
-	/*
-	 * @deprecated use method taking Extensions
-	 */
+	/// <remarks>Deprecated. use method taking Extensions</remarks>
 	public virtual CertTemplateBuilder SetExtensions(X509Extensions extens) {
 		return SetExtensions(Extensions.GetInstance(extens));
 	}
@@ -96,22 +94,22 @@ public partial class CertTemplateBuilder {
 		return this;
 	}
 
-	/*
-	 * <pre>
-	 *  CertTemplate ::= SEQUENCE {
-	 *      version      [0] Version               OPTIONAL,
-	 *      serialNumber [1] INTEGER               OPTIONAL,
-	 *      signingAlg   [2] AlgorithmIdentifier   OPTIONAL,
-	 *      issuer       [3] Name                  OPTIONAL,
-	 *      validity     [4] OptionalValidity      OPTIONAL,
-	 *      subject      [5] Name                  OPTIONAL,
-	 *      publicKey    [6] SubjectPublicKeyInfo  OPTIONAL,
-	 *      issuerUID    [7] UniqueIdentifier      OPTIONAL,
-	 *      subjectUID   [8] UniqueIdentifier      OPTIONAL,
-	 *      extensions   [9] Extensions            OPTIONAL }
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	///  CertTemplate ::= SEQUENCE {
+	///      version      [0] Version               OPTIONAL,
+	///      serialNumber [1] INTEGER               OPTIONAL,
+	///      signingAlg   [2] AlgorithmIdentifier   OPTIONAL,
+	///      issuer       [3] Name                  OPTIONAL,
+	///      validity     [4] OptionalValidity      OPTIONAL,
+	///      subject      [5] Name                  OPTIONAL,
+	///      publicKey    [6] SubjectPublicKeyInfo  OPTIONAL,
+	///      issuerUID    [7] UniqueIdentifier      OPTIONAL,
+	///      subjectUID   [8] UniqueIdentifier      OPTIONAL,
+	///      extensions   [9] Extensions            OPTIONAL }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public virtual CertTemplate Build() {
 		Asn1EncodableVector v = new Asn1EncodableVector(10);
 		AddOptional(v, 0, false, version);

@@ -11,7 +11,9 @@ public partial class OpenPgpSignatureException : PgpSignatureException {
 		this.signature = signature;
 	}
 
-	public virtual OpenPgpSignature GetSignature() {
-		return signature;
+	public virtual OpenPgpSignature Signature {
+		get {
+			return signature;
+		}
 	}
 }

@@ -5,10 +5,7 @@ using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using IMultiBlockCipher = Org.BouncyCastle.Crypto.IMultiBlockCipher;
 
 public partial interface ICbcModeCipher : IMultiBlockCipher {
-	/*
-	 * return the underlying block cipher that we are wrapping.
-	 *
-	 * @return the underlying block cipher that we are wrapping.
-	 */
+	/// <summary>return the underlying block cipher that we are wrapping.</summary>
+	/// <returns>the underlying block cipher that we are wrapping.</returns>
 	IBlockCipher UnderlyingCipher { get; }
 }

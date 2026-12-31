@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Aimer;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * AIMER signature structure
- */
+/// <summary>AIMER signature structure</summary>
 internal partial class AIMerSignature {
 	internal readonly byte[] salt;
 
@@ -20,13 +18,13 @@ internal partial class AIMerSignature {
 
 	// AIMER_T proofs
 	public AIMerSignature(byte[] sig, AIMerParameters @params) {
-		this.salt = Arrays.CopyOf(sig, @params.GetAimerSaltSize());
+		this.salt = Arrays.CopyOf(sig, @params.AimerSaltSize);
 		int sigOff = salt.Length;
-		this.h_1 = Arrays.CopyOfRange(sig, sigOff, sigOff + @params.GetAimerCommitSize());
+		this.h_1 = Arrays.CopyOfRange(sig, sigOff, sigOff + @params.AimerCommitSize);
 		sigOff += this.h_1.Length;
-		this.h_2 = Arrays.CopyOfRange(sig, sigOff, sigOff + @params.GetAimerCommitSize());
+		this.h_2 = Arrays.CopyOfRange(sig, sigOff, sigOff + @params.AimerCommitSize);
 		sigOff += this.h_1.Length;
-		this.proofs = new Proof[@params.GetAimerT()];
+		this.proofs = new Proof[@params.AimerT];
 		int proofSize = Proof.GetByteSize(@params);
 		for (int i = 0; i < proofs.Length; i++) {
 			this.proofs[i] = new Proof(@params, sig, sigOff);
@@ -36,10 +34,10 @@ internal partial class AIMerSignature {
 	}
 
 	public AIMerSignature(AIMerParameters @params) {
-		this.salt = new byte[@params.GetAimerSaltSize()];
-		this.h_1 = new byte[@params.GetAimerCommitSize()];
-		this.h_2 = new byte[@params.GetAimerCommitSize()];
-		this.proofs = new Proof[@params.GetAimerT()];
+		this.salt = new byte[@params.AimerSaltSize];
+		this.h_1 = new byte[@params.AimerCommitSize];
+		this.h_2 = new byte[@params.AimerCommitSize];
+		this.proofs = new Proof[@params.AimerT];
 		for (int i = 0; i < proofs.Length; i++) {
 			this.proofs[i] = new Proof(@params);
 		}

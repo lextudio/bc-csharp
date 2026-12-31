@@ -6,6 +6,6 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerSet = Org.BouncyCastle.Asn1.DerSet;
 
 public partial class SmimeCapabilitiesAttribute : Attribute {
-	public SmimeCapabilitiesAttribute(SmimeCapabilityVector capabilities) : base(SmimeAttributes.SmimeCapabilities, new DerSet(new DerSequence(capabilities.ToAsn1EncodableVector()))) {
+	public SmimeCapabilitiesAttribute(SmimeCapabilityVector capabilities) : base(ISmimeAttributes.SmimeCapabilities, new DerSet(new DerSequence(capabilities.ToAsn1EncodableVector()))) {
 	}
 }

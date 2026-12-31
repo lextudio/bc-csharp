@@ -12,10 +12,10 @@ using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * an implementation of the RFC 3211 Key Wrap
- * Specification.
- */
+/// <summary>
+/// an implementation of the RFC 3211 Key Wrap
+/// Specification.
+/// </summary>
 public partial class Rfc3211WrapEngine : IWrapper {
 	private CbcBlockCipher engine;
 
@@ -41,7 +41,7 @@ public partial class Rfc3211WrapEngine : IWrapper {
 		}
 		else {
 			if (forWrapping) {
-				rand = CryptoServicesRegistrar.GetSecureRandom();
+				rand = CryptoServicesRegistrar.SecureRandom;
 			}
 			if (!(param is ParametersWithIV)) {
 				throw new System.ArgumentException("RFC3211Wrap requires an IV");

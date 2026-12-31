@@ -2,27 +2,29 @@ namespace Org.BouncyCastle.Crypto.Kems.MLKem;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The ML-KEM NTT and inverse NTT with Plantard multiplication (see {@link Reduce#plantardMul(int, int)})
- * and the twiddles of {@link PlantardNtt}, with one loop per layer.
- * <p>
- * The forward NTT takes the layers with len = 128, 64, ..., 2 in that order, len being the distance
- * between the two coefficients of a butterfly, and the inverse NTT takes them in the opposite order.
- * A layer goes through its 128 / len blocks of 2 * len coefficients, one twiddle per block, and
- * through the len butterflies of each block; the layers with len = 2 and len = 4 have so few of them
- * that they are written out. Block b of the layer uses ZETAS[128 / len + b] in the forward NTT and
- * ZETAS_INV[128 - 256 / len + b] in the inverse, which ends with a scaling by INV_F.
- * <p>
- * The inverse NTT reduces lazily: the sum arm is Barrett-reduced only at len = 16, 128 reductions in
- * place of 896. It needs inputs in [-(q + 1) / 2, q / 2], and its outputs lie in the same range. In
- * absolute value, the values it stores and the differences it takes are at most 8q = 26,632, and the
- * sum that the Barrett reduction at len = 16 takes, which is not stored, is at most 16 * (q + 1) / 2 =
- * 26,640. Both fit a short, and inputs that are all -(q + 1) / 2 reach the second bound. Inputs in
- * [0, q] would make that sum 16q = 53,264, which overflows. Its one caller,
- * {@link Poly#polyInverseNtt()}, takes its inputs straight from {@link PolyVec#pointwiseAccumulate},
- * whose {@link Reduce#plantardReduce} returns a value in [-(q + 1) / 2, q / 2] for every int: the
- * condition holds whatever the accumulated sums are.
- */
+/// <summary>
+/// The ML-KEM NTT and inverse NTT with Plantard multiplication (see <c>Reduce.plantardMul(int, int)</c>)
+/// and the twiddles of <see cref="PlantardNtt"/>, with one loop per layer.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The forward NTT takes the layers with len = 128, 64, ..., 2 in that order, len being the distance
+/// between the two coefficients of a butterfly, and the inverse NTT takes them in the opposite order.
+/// A layer goes through its 128 / len blocks of 2 * len coefficients, one twiddle per block, and
+/// through the len butterflies of each block; the layers with len = 2 and len = 4 have so few of them
+/// that they are written out. Block b of the layer uses ZETAS[128 / len + b] in the forward NTT and
+/// ZETAS_INV[128 - 256 / len + b] in the inverse, which ends with a scaling by INV_F.
+/// </para><para>
+/// The inverse NTT reduces lazily: the sum arm is Barrett-reduced only at len = 16, 128 reductions in
+/// place of 896. It needs inputs in [-(q + 1) / 2, q / 2], and its outputs lie in the same range. In
+/// absolute value, the values it stores and the differences it takes are at most 8q = 26,632, and the
+/// sum that the Barrett reduction at len = 16 takes, which is not stored, is at most 16 * (q + 1) / 2 =
+/// 26,640. Both fit a short, and inputs that are all -(q + 1) / 2 reach the second bound. Inputs in
+/// [0, q] would make that sum 16q = 53,264, which overflows. Its one caller,
+/// <c>Poly.polyInverseNtt()</c>, takes its inputs straight from <c>PolyVec.pointwiseAccumulate</c>,
+/// whose <c>Reduce.plantardReduce</c> returns a value in [-(q + 1) / 2, q / 2] for every int: the
+/// condition holds whatever the accumulated sums are.</para>
+/// </remarks>
 internal partial class PlantardTransform {
 	internal static void Ntt(short[] r) {
 		int zeta128 = PlantardNtt.ZETAS[1];

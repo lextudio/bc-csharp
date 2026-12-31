@@ -49,8 +49,10 @@ public partial class Adrs {
 		Pack.IntToBigEndian(layer_, m_value, OffsetLayer);
 	}
 
-	public virtual int GetLayerAddress() {
-		return Pack.BigEndianToInt(m_value, OffsetLayer);
+	public virtual int LayerAddress {
+		get {
+			return Pack.BigEndianToInt(m_value, OffsetLayer);
+		}
 	}
 
 	public virtual void SetTreeAddress(ulong tree) {
@@ -59,8 +61,10 @@ public partial class Adrs {
 		Pack.LongToBigEndian(tree_, m_value, OffsetTree + 4);
 	}
 
-	public virtual long GetTreeAddress() {
-		return Pack.BigEndianToLong(m_value, OffsetTree + 4);
+	public virtual long TreeAddress {
+		get {
+			return Pack.BigEndianToLong(m_value, OffsetTree + 4);
+		}
 	}
 
 	public virtual void SetTreeHeight(uint height) {
@@ -68,13 +72,14 @@ public partial class Adrs {
 		Pack.IntToBigEndian(height_, m_value, OffsetTreeHgt);
 	}
 
-	public virtual void SetTreeIndex(uint index) {
-		int index_ = unchecked((int)(index));
-		Pack.IntToBigEndian(index_, m_value, OffsetTreeIndex);
-	}
-
-	public virtual uint GetTreeIndex() {
-		return unchecked((uint)(Pack.BigEndianToInt(m_value, OffsetTreeIndex)));
+	public virtual uint TreeIndex {
+		get {
+			return unchecked((uint)(Pack.BigEndianToInt(m_value, OffsetTreeIndex)));
+		}
+		set {
+			int index_ = unchecked((int)(value));
+			Pack.IntToBigEndian(index_, m_value, OffsetTreeIndex);
+		}
 	}
 
 	// resets part of value to zero in line with 2.7.3
@@ -88,13 +93,14 @@ public partial class Adrs {
 		Pack.IntToBigEndian(type, m_value, OffsetType);
 	}
 
-	public virtual void SetKeyPairAddress(uint keyPairAddr) {
-		int keyPairAddr_ = unchecked((int)(keyPairAddr));
-		Pack.IntToBigEndian(keyPairAddr_, m_value, OffsetKPAddr);
-	}
-
-	public virtual uint GetKeyPairAddress() {
-		return unchecked((uint)(Pack.BigEndianToInt(m_value, OffsetKPAddr)));
+	public virtual uint KeyPairAddress {
+		get {
+			return unchecked((uint)(Pack.BigEndianToInt(m_value, OffsetKPAddr)));
+		}
+		set {
+			int keyPairAddr_ = unchecked((int)(value));
+			Pack.IntToBigEndian(keyPairAddr_, m_value, OffsetKPAddr);
+		}
 	}
 
 	public virtual void SetHashAddress(uint hashAddr) {

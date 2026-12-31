@@ -12,18 +12,18 @@ using X448PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PrivateK
 
 internal partial class Utils {
 	internal static ICryptoServiceProperties GetDefaultProperties(string algorithm, ECKeyParameters k) {
-		return new DefaultServiceProperties(algorithm, ConstraintUtils.BitsOfSecurityFor(k.Parameters.Curve), k, CryptoServicePurpose.AGREEMENT);
+		return new DefaultServiceProperties(algorithm, ConstraintUtils.BitsOfSecurityFor(k.Parameters.Curve), k, CryptoServicePurpose.Agreement);
 	}
 
 	internal static ICryptoServiceProperties GetDefaultProperties(string algorithm, DHKeyParameters k) {
-		return new DefaultServiceProperties(algorithm, ConstraintUtils.BitsOfSecurityFor(k.Parameters.P), k, CryptoServicePurpose.AGREEMENT);
+		return new DefaultServiceProperties(algorithm, ConstraintUtils.BitsOfSecurityFor(k.Parameters.P), k, CryptoServicePurpose.Agreement);
 	}
 
 	internal static ICryptoServiceProperties GetDefaultProperties(string algorithm, X448PrivateKeyParameters k) {
-		return new DefaultServiceProperties(algorithm, 224, k, CryptoServicePurpose.AGREEMENT);
+		return new DefaultServiceProperties(algorithm, 224, k, CryptoServicePurpose.Agreement);
 	}
 
 	internal static ICryptoServiceProperties GetDefaultProperties(string algorithm, X25519PrivateKeyParameters k) {
-		return new DefaultServiceProperties(algorithm, 128, k, CryptoServicePurpose.AGREEMENT);
+		return new DefaultServiceProperties(algorithm, 128, k, CryptoServicePurpose.Agreement);
 	}
 }

@@ -7,7 +7,7 @@ public partial class SaberPrivateKeyParameters : SaberKeyParameters {
 	private byte[] privateKey;
 
 	public SaberPrivateKeyParameters(SaberParameters @params, byte[] privateKey) : base(true, @params) {
-		if (privateKey.Length != @params.GetEngine().GetPrivateKeySize()) {
+		if (privateKey.Length != @params.Engine.PrivateKeySize) {
 			throw new System.ArgumentException("'privateKey' has invalid length");
 		}
 		this.privateKey = Arrays.Clone(privateKey);

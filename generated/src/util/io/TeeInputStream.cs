@@ -2,20 +2,15 @@ namespace Org.BouncyCastle.Utilities.IO;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * An input stream which copies anything read through it to another stream.
- */
+/// <summary>An input stream which copies anything read through it to another stream.</summary>
 public partial class TeeInputStream : InputStream {
 	private readonly InputStream input;
 
 	private readonly OutputStream output;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param input input stream to be wrapped.
-	 * @param output output stream to copy any input read to.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="input">input stream to be wrapped.</param>
+	/// <param name="output">output stream to copy any input read to.</param>
 	public TeeInputStream(System.IO.Stream input, System.IO.Stream output) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
@@ -52,7 +47,9 @@ public partial class TeeInputStream : InputStream {
 		this.output.Close();
 	}
 
-	public virtual OutputStream GetOutputStream() {
-		return output;
+	public virtual OutputStream OutputStream {
+		get {
+			return output;
+		}
 	}
 }

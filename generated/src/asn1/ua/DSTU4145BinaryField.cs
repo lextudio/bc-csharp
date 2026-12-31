@@ -65,28 +65,34 @@ public partial class Dstu4145BinaryField : Asn1Encodable {
 		}
 	}
 
-	public virtual int GetK1() {
-		return k;
+	public virtual int K1 {
+		get {
+			return k;
+		}
 	}
 
-	public virtual int GetK2() {
-		return j;
+	public virtual int K2 {
+		get {
+			return j;
+		}
 	}
 
-	public virtual int GetK3() {
-		return l;
+	public virtual int K3 {
+		get {
+			return l;
+		}
 	}
 
-	/*
-	 * BinaryField ::= SEQUENCE {
-	 * M INTEGER,
-	 * CHOICE {Trinomial,    Pentanomial}
-	 * Trinomial::= INTEGER
-	 * Pentanomial::= SEQUENCE {
-	 * k INTEGER,
-	 * j INTEGER,
-	 * l INTEGER}
-	 */
+	/// <summary>
+	/// BinaryField ::= SEQUENCE {
+	/// M INTEGER,
+	/// CHOICE {Trinomial,    Pentanomial}
+	/// Trinomial::= INTEGER
+	/// Pentanomial::= SEQUENCE {
+	/// k INTEGER,
+	/// j INTEGER,
+	/// l INTEGER}
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(DerInteger.ValueOf(m));

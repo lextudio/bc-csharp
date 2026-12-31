@@ -18,14 +18,14 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		Init_();
 	}
 
-	/*
-	 * Return the first of the key's hash algorithm preferences the policy accepts for a certification made now,
-	 * or the policy's default if the key states none that is acceptable.
-	 */
+	/// <summary>
+	/// Return the first of the key's hash algorithm preferences the policy accepts for a certification made now,
+	/// or the policy's default if the key states none that is acceptable.
+	/// </summary>
 	protected override int GetPreferredHashAlgorithm(OpenPgpCertificate.OpenPgpComponentKey key) {
-		PreferredAlgorithms hashPreferences = key.GetHashAlgorithmPreferences();
+		PreferredAlgorithms hashPreferences = key.HashAlgorithmPreferences;
 		if (hashPreferences != null) {
-			int[] prefs = hashPreferences.GetPreferences();
+			int[] prefs = hashPreferences.Preferences;
 			Date now = new Date();
 			for (int i = 0; i < prefs.Length; i++) {
 				if (policy.IsAcceptableCertificationSignatureHashAlgorithm(prefs[i], now)) {
@@ -33,15 +33,15 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 				}
 			}
 		}
-		return policy.GetDefaultCertificationSignatureHashAlgorithm();
+		return policy.DefaultCertificationSignatureHashAlgorithm;
 	}
 
-	/*
-	 * Add a custom {@link PGPContentSignerBuilderProviderFactory} for external key signing.
-	 * This is useful to allow e.g. signing with keys stored on hardware tokens or smart cards.
-	 * @param factory custom factory
-	 * @return this
-	 */
+	/// <summary>
+	/// Add a custom <see cref="IPgpContentSignerBuilderProviderFactory"/> for external key signing.
+	/// This is useful to allow e.g. signing with keys stored on hardware tokens or smart cards.
+	/// </summary>
+	/// <param name="factory">custom factory</param>
+	/// <returns>this</returns>
 	public virtual T AddCustomPGPContentSignerBuilderProviderFactory(IPgpContentSignerBuilderProviderFactory factory) {
 		DoAddCustomPGPContentSignerBuilderProviderFactory(factory);
 		return (T)(object)this;
@@ -53,18 +53,18 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		}
 
 		public PgpSignatureSubpacketGenerator Apply(PgpSignatureSubpacketGenerator subpackets) {
-			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.PREFERRED_AEAD_ALGORITHMS);
-			subpackets.SetPreferredAEADCiphersuites(PreferredAeadCiphersuites.DoBuilder(false).AddCombination(ISymmetricKeyAlgorithmTags.AES_256, IAeadAlgorithmTags.OCB).AddCombination(ISymmetricKeyAlgorithmTags.AES_192, IAeadAlgorithmTags.OCB).AddCombination(ISymmetricKeyAlgorithmTags.AES_128, IAeadAlgorithmTags.OCB));
+			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.PreferredAeadAlgorithms);
+			subpackets.SetPreferredAEADCiphersuites(PreferredAeadCiphersuites.DoBuilder(false).AddCombination(ISymmetricKeyAlgorithmTags.Aes256, IAeadAlgorithmTags.Ocb).AddCombination(ISymmetricKeyAlgorithmTags.Aes192, IAeadAlgorithmTags.Ocb).AddCombination(ISymmetricKeyAlgorithmTags.Aes128, IAeadAlgorithmTags.Ocb));
 			return subpackets;
 		}
 
 		internal readonly AbstractOpenPgpKeySignatureGenerator<T> outer_;
 	}
 
-	/*
-	 * Standard AEAD encryption preferences (SEIPDv2).
-	 * By default, only announce support for OCB + AES.
-	 */
+	/// <summary>
+	/// Standard AEAD encryption preferences (SEIPDv2).
+	/// By default, only announce support for OCB + AES.
+	/// </summary>
 	protected ISignatureSubpacketsFunction defaultAeadAlgorithmPreferences;
 
 	internal sealed class ISignatureSubpacketsFunction_2 : ISignatureSubpacketsFunction {
@@ -73,18 +73,18 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		}
 
 		public PgpSignatureSubpacketGenerator Apply(PgpSignatureSubpacketGenerator subpackets) {
-			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.PREFERRED_SYM_ALGS);
-			subpackets.SetPreferredSymmetricAlgorithms(false, new int[] { ISymmetricKeyAlgorithmTags.AES_256, ISymmetricKeyAlgorithmTags.AES_192, ISymmetricKeyAlgorithmTags.AES_128 });
+			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.PreferredSymAlgs);
+			subpackets.SetPreferredSymmetricAlgorithms(false, new int[] { ISymmetricKeyAlgorithmTags.Aes256, ISymmetricKeyAlgorithmTags.Aes192, ISymmetricKeyAlgorithmTags.Aes128 });
 			return subpackets;
 		}
 
 		internal readonly AbstractOpenPgpKeySignatureGenerator<T> outer_;
 	}
 
-	/*
-	 * Standard symmetric-key encryption preferences (SEIPDv1).
-	 * By default, announce support for AES.
-	 */
+	/// <summary>
+	/// Standard symmetric-key encryption preferences (SEIPDv1).
+	/// By default, announce support for AES.
+	/// </summary>
 	protected ISignatureSubpacketsFunction defaultSymmetricKeyPreferences;
 
 	internal sealed class ISignatureSubpacketsFunction_3 : ISignatureSubpacketsFunction {
@@ -93,18 +93,18 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		}
 
 		public PgpSignatureSubpacketGenerator Apply(PgpSignatureSubpacketGenerator subpackets) {
-			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.PREFERRED_HASH_ALGS);
-			subpackets.SetPreferredHashAlgorithms(false, new int[] { IHashAlgorithmTags.SHA3_512, IHashAlgorithmTags.SHA3_256, IHashAlgorithmTags.SHA512, IHashAlgorithmTags.SHA384, IHashAlgorithmTags.SHA256 });
+			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.PreferredHashAlgs);
+			subpackets.SetPreferredHashAlgorithms(false, new int[] { IHashAlgorithmTags.Sha3_512, IHashAlgorithmTags.Sha3_256, IHashAlgorithmTags.Sha512, IHashAlgorithmTags.Sha384, IHashAlgorithmTags.Sha256 });
 			return subpackets;
 		}
 
 		internal readonly AbstractOpenPgpKeySignatureGenerator<T> outer_;
 	}
 
-	/*
-	 * Standard signature hash algorithm preferences.
-	 * By default, only announce SHA3 and SHA2 algorithms.
-	 */
+	/// <summary>
+	/// Standard signature hash algorithm preferences.
+	/// By default, only announce SHA3 and SHA2 algorithms.
+	/// </summary>
 	protected ISignatureSubpacketsFunction defaultHashAlgorithmPreferences;
 
 	internal sealed class ISignatureSubpacketsFunction_4 : ISignatureSubpacketsFunction {
@@ -113,18 +113,18 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		}
 
 		public PgpSignatureSubpacketGenerator Apply(PgpSignatureSubpacketGenerator subpackets) {
-			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.PREFERRED_COMP_ALGS);
-			subpackets.SetPreferredCompressionAlgorithms(false, new int[] { ICompressionAlgorithmTags.UNCOMPRESSED, ICompressionAlgorithmTags.ZIP, ICompressionAlgorithmTags.ZLIB, ICompressionAlgorithmTags.BZIP2 });
+			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.PreferredCompAlgs);
+			subpackets.SetPreferredCompressionAlgorithms(false, new int[] { ICompressionAlgorithmTags.Uncompressed, ICompressionAlgorithmTags.Zip, ICompressionAlgorithmTags.Zlib, ICompressionAlgorithmTags.Bzip2 });
 			return subpackets;
 		}
 
 		internal readonly AbstractOpenPgpKeySignatureGenerator<T> outer_;
 	}
 
-	/*
-	 * Standard compression algorithm preferences.
-	 * By default, announce support for all known algorithms.
-	 */
+	/// <summary>
+	/// Standard compression algorithm preferences.
+	/// By default, announce support for all known algorithms.
+	/// </summary>
 	protected ISignatureSubpacketsFunction defaultCompressionAlgorithmPreferences;
 
 	internal sealed class ISignatureSubpacketsFunction_5 : ISignatureSubpacketsFunction {
@@ -133,18 +133,18 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		}
 
 		public PgpSignatureSubpacketGenerator Apply(PgpSignatureSubpacketGenerator subpackets) {
-			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.FEATURES);
-			subpackets.SetFeature(false, unchecked((byte)((sbyte)Features.FEATURE_MODIFICATION_DETECTION | (sbyte)Features.FEATURE_SEIPD_V2)));
+			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.Features);
+			subpackets.SetFeature(false, unchecked((byte)((sbyte)Features.FeatureModificationDetection | (sbyte)Features.FeatureSeipdV2)));
 			return subpackets;
 		}
 
 		internal readonly AbstractOpenPgpKeySignatureGenerator<T> outer_;
 	}
 
-	/*
-	 * Standard features to announce.
-	 * By default, announce SEIPDv1 (modification detection) and SEIPDv2.
-	 */
+	/// <summary>
+	/// Standard features to announce.
+	/// By default, announce SEIPDv1 (modification detection) and SEIPDv2.
+	/// </summary>
 	protected ISignatureSubpacketsFunction defaultFeatures;
 
 	internal sealed class ISignatureSubpacketsFunction_6 : ISignatureSubpacketsFunction {
@@ -153,7 +153,7 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		}
 
 		public PgpSignatureSubpacketGenerator Apply(PgpSignatureSubpacketGenerator subpackets) {
-			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.KEY_FLAGS);
+			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.KeyFlags);
 			subpackets.SetKeyFlags(true, KeyFlags.SignData);
 			return subpackets;
 		}
@@ -161,10 +161,10 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		internal readonly AbstractOpenPgpKeySignatureGenerator<T> outer_;
 	}
 
-	/*
-	 * Standard signature subpackets for signing subkey's binding signatures.
-	 * Sets the keyflag subpacket to SIGN_DATA.
-	 */
+	/// <summary>
+	/// Standard signature subpackets for signing subkey's binding signatures.
+	/// Sets the keyflag subpacket to SIGN_DATA.
+	/// </summary>
 	protected ISignatureSubpacketsFunction signingSubkeySubpackets;
 
 	internal sealed class ISignatureSubpacketsFunction_7 : ISignatureSubpacketsFunction {
@@ -173,7 +173,7 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		}
 
 		public PgpSignatureSubpacketGenerator Apply(PgpSignatureSubpacketGenerator subpackets) {
-			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.KEY_FLAGS);
+			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.KeyFlags);
 			subpackets.SetKeyFlags(true, KeyFlags.EncryptStorage | KeyFlags.EncryptComms);
 			return subpackets;
 		}
@@ -181,10 +181,10 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		internal readonly AbstractOpenPgpKeySignatureGenerator<T> outer_;
 	}
 
-	/*
-	 * Standard signature subpackets for encryption subkey's binding signatures.
-	 * Sets the keyflag subpacket to ENCRYPT_STORAGE|ENCRYPT_COMMS.
-	 */
+	/// <summary>
+	/// Standard signature subpackets for encryption subkey's binding signatures.
+	/// Sets the keyflag subpacket to ENCRYPT_STORAGE|ENCRYPT_COMMS.
+	/// </summary>
 	protected ISignatureSubpacketsFunction encryptionSubkeySubpackets;
 
 	internal sealed class ISignatureSubpacketsFunction_8 : ISignatureSubpacketsFunction {
@@ -204,10 +204,10 @@ public abstract partial class AbstractOpenPgpKeySignatureGenerator<T> : Abstract
 		internal readonly AbstractOpenPgpKeySignatureGenerator<T> outer_;
 	}
 
-	/*
-	 * Standard signature subpackets for the direct-key signature.
-	 * Sets default features, hash-, compression-, symmetric-key-, and AEAD algorithm preferences.
-	 */
+	/// <summary>
+	/// Standard signature subpackets for the direct-key signature.
+	/// Sets default features, hash-, compression-, symmetric-key-, and AEAD algorithm preferences.
+	/// </summary>
 	protected ISignatureSubpacketsFunction directKeySignatureSubpackets;
 
 	public virtual void SetDefaultAeadAlgorithmPreferences(ISignatureSubpacketsFunction aeadAlgorithmPreferences) {

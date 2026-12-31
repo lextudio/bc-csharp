@@ -114,8 +114,8 @@ namespace Org.BouncyCastle.Asn1.X509
         }
 
         /// <summary>Determine whether the subject is a CA.</summary>
-        /// <returns>true if the subject is a CA, false otherwise.</returns>
-        public bool IsCA() => m_cA.IsTrue;
+        /// <value>true if the subject is a CA, false otherwise.</value>
+        public bool IsCA => m_cA.IsTrue;
 
         /// <summary>Gets the path len constraint.</summary>
         public BigInteger PathLenConstraint => m_pathLenConstraint?.Value;
@@ -146,9 +146,9 @@ namespace Org.BouncyCastle.Asn1.X509
         public override string ToString()
         {
             if (m_pathLenConstraint == null)
-                return "BasicConstraints: isCa(" + IsCA() + ")";
+                return "BasicConstraints: isCa(" + this.IsCA + ")";
 
-            return "BasicConstraints: isCa(" + IsCA() + "), pathLenConstraint = " + m_pathLenConstraint.Value;
+            return "BasicConstraints: isCa(" + this.IsCA + "), pathLenConstraint = " + m_pathLenConstraint.Value;
         }
     }
 }

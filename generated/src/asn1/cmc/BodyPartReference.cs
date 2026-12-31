@@ -7,14 +7,14 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <pre>
- * BodyPartReference ::= CHOICE {
- *    bodyPartID           BodyPartID,
- *    bodyPartPath         BodyPartPath
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// BodyPartReference ::= CHOICE {
+///    bodyPartID           BodyPartID,
+///    bodyPartPath         BodyPartPath
+/// }
+/// </code>
+/// </summary>
 public partial class BodyPartReference : Asn1Encodable, IAsn1Choice {
 	private readonly BodyPartID bodyPartID;
 
@@ -57,16 +57,22 @@ public partial class BodyPartReference : Asn1Encodable, IAsn1Choice {
 		return null;
 	}
 
-	public virtual bool IsBodyPartID() {
-		return bodyPartID != null;
+	public virtual bool IsBodyPartID {
+		get {
+			return bodyPartID != null;
+		}
 	}
 
-	public virtual BodyPartID GetBodyPartID() {
-		return bodyPartID;
+	public virtual BodyPartID BodyPartID {
+		get {
+			return bodyPartID;
+		}
 	}
 
-	public virtual BodyPartPath GetBodyPartPath() {
-		return bodyPartPath;
+	public virtual BodyPartPath BodyPartPath {
+		get {
+			return bodyPartPath;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

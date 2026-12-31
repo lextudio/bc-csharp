@@ -46,32 +46,46 @@ public partial class NtruPlusParameters {
 	}
 
 	// Getters for all parameters
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
-	public virtual int GetN() {
-		return n;
+	public virtual int N {
+		get {
+			return n;
+		}
 	}
 
-	public virtual int GetSsBytes() {
-		return 32;
+	public virtual int SsBytes {
+		get {
+			return 32;
+		}
 	}
 
-	public virtual int GetPublicKeyBytes() {
-		return publicKeyBytes;
+	public virtual int PublicKeyBytes {
+		get {
+			return publicKeyBytes;
+		}
 	}
 
-	public virtual int GetSecretKeyBytes() {
-		return secretKeyBytes;
+	public virtual int SecretKeyBytes {
+		get {
+			return secretKeyBytes;
+		}
 	}
 
-	public virtual int GetCiphertextBytes() {
-		return publicKeyBytes;
+	public virtual int CiphertextBytes {
+		get {
+			return publicKeyBytes;
+		}
 	}
 
-	public virtual short[] GetZetas() {
-		return zetas;
+	public virtual short[] Zetas {
+		get {
+			return zetas;
+		}
 	}
 
 	internal virtual int GetBaseStep() {

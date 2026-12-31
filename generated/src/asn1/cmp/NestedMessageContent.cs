@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Asn1.Cmp;
 using Org.BouncyCastle.Sharpen;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 
-/*
- * NestedMessageContent ::= PKIMessages
- */
+/// <summary>NestedMessageContent ::= PKIMessages</summary>
 public partial class NestedMessageContent : PkiMessages {
 	public NestedMessageContent(PkiMessage msg) : base(msg) {
 	}

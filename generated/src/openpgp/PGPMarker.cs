@@ -11,19 +11,15 @@ using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using MarkerPacket = Org.BouncyCastle.Bcpg.MarkerPacket;
 using Packet = Org.BouncyCastle.Bcpg.Packet;
 
-/*
- * a PGP marker packet - in general these should be ignored other than where
- * the idea is to preserve the original input stream.
- */
+/// <summary>
+/// a PGP marker packet - in general these should be ignored other than where
+/// the idea is to preserve the original input stream.
+/// </summary>
 public partial class PgpMarker {
 	private MarkerPacket p;
 
-	/*
-	 * Default constructor.
-	 *
-	 * @param in
-	 * @throws IOException
-	 */
+	/// <summary>Default constructor.</summary>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public PgpMarker(BcpgInputStream @in) {
 		Packet packet = @in.ReadPacket();
 		if (!(packet is MarkerPacket)) {

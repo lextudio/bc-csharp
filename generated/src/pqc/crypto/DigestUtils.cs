@@ -2,14 +2,14 @@ namespace Org.BouncyCastle.Pqc.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
-using X509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.X509ObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
+using IX509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.IX509ObjectIdentifiers;
 
 public partial class DigestUtils {
-	/*
-	 * Retrieve oid of hash/XOF function used to calculate pre-hash signatures
-	 * for pre-hash versions of slh-dsa and ml-dsa
-	 */
+	/// <summary>
+	/// Retrieve oid of hash/XOF function used to calculate pre-hash signatures
+	/// for pre-hash versions of slh-dsa and ml-dsa
+	/// </summary>
 	internal static readonly Map<string, DerObjectIdentifier> digestOids;
 
 	public static DerObjectIdentifier GetDigestOid(string digestName) {
@@ -22,19 +22,19 @@ public partial class DigestUtils {
 	static DigestUtils() {
 		digestOids = new HashMap<string, DerObjectIdentifier>();
 		{
-			digestOids.Put("SHA-1", X509ObjectIdentifiers.IdSha1);
-			digestOids.Put("SHA-224", NistObjectIdentifiers.IdSha224);
-			digestOids.Put("SHA-256", NistObjectIdentifiers.IdSha256);
-			digestOids.Put("SHA-384", NistObjectIdentifiers.IdSha384);
-			digestOids.Put("SHA-512", NistObjectIdentifiers.IdSha512);
-			digestOids.Put("SHA-512/224", NistObjectIdentifiers.IdSha512_224);
-			digestOids.Put("SHA-512/256", NistObjectIdentifiers.IdSha512_256);
-			digestOids.Put("SHA3-224", NistObjectIdentifiers.IdSha3_224);
-			digestOids.Put("SHA3-256", NistObjectIdentifiers.IdSha3_256);
-			digestOids.Put("SHA3-384", NistObjectIdentifiers.IdSha3_384);
-			digestOids.Put("SHA3-512", NistObjectIdentifiers.IdSha3_512);
-			digestOids.Put("SHAKE128", NistObjectIdentifiers.IdShake128);
-			digestOids.Put("SHAKE256", NistObjectIdentifiers.IdShake256);
+			digestOids.Put("SHA-1", IX509ObjectIdentifiers.IdSha1);
+			digestOids.Put("SHA-224", INistObjectIdentifiers.IdSha224);
+			digestOids.Put("SHA-256", INistObjectIdentifiers.IdSha256);
+			digestOids.Put("SHA-384", INistObjectIdentifiers.IdSha384);
+			digestOids.Put("SHA-512", INistObjectIdentifiers.IdSha512);
+			digestOids.Put("SHA-512/224", INistObjectIdentifiers.IdSha512_224);
+			digestOids.Put("SHA-512/256", INistObjectIdentifiers.IdSha512_256);
+			digestOids.Put("SHA3-224", INistObjectIdentifiers.IdSha3_224);
+			digestOids.Put("SHA3-256", INistObjectIdentifiers.IdSha3_256);
+			digestOids.Put("SHA3-384", INistObjectIdentifiers.IdSha3_384);
+			digestOids.Put("SHA3-512", INistObjectIdentifiers.IdSha3_512);
+			digestOids.Put("SHAKE128", INistObjectIdentifiers.IdShake128);
+			digestOids.Put("SHAKE256", INistObjectIdentifiers.IdShake256);
 		}
 	}
 }

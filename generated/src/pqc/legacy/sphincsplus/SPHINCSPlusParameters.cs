@@ -56,10 +56,7 @@ public partial class SphincsPlusParameters {
 	public static readonly SphincsPlusParameters shake_256s;
 
 	// Haraka.
-	/*
-	 * @deprecated
-	 * obsolete to be removed
-	 */
+	/// <remarks>Deprecated. obsolete to be removed</remarks>
 	public static readonly SphincsPlusParameters haraka_128f;
 
 	public static readonly SphincsPlusParameters haraka_128s;
@@ -118,29 +115,25 @@ public partial class SphincsPlusParameters {
 		return engineProvider.Get();
 	}
 
-	/*
-	 * Return the SPHINCS+ parameters that map to the passed in parameter ID.
-	 *
-	 * @param id the oid of interest.
-	 * @return the parameter set.
-	 */
+	/// <summary>Return the SPHINCS+ parameters that map to the passed in parameter ID.</summary>
+	/// <param name="id">the oid of interest.</param>
+	/// <returns>the parameter set.</returns>
 	public static SphincsPlusParameters GetParams(int? id) {
 		return (SphincsPlusParameters)ID_TO_PARAMS.Get(id);
 	}
 
-	/*
-	 * Return the OID that maps to the passed in SPHINCS+ parameters.
-	 *
-	 * @param params the parameters of interest.
-	 * @return the OID for the parameter set.
-	 * @deprecated Use {@link #getID()} instead
-	 */
+	/// <summary>Return the OID that maps to the passed in SPHINCS+ parameters.</summary>
+	/// <param name="params">the parameters of interest.</param>
+	/// <returns>the OID for the parameter set.</returns>
+	/// <remarks>Deprecated. Use <see cref="SphincsPlusParameters.ID"/> instead</remarks>
 	public static int? GetID(SphincsPlusParameters @params) {
 		return @params.ID;
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Pack.IntToBigEndian(ID.IntValue());
+	public virtual byte[] Encoded {
+		get {
+			return Pack.IntToBigEndian(ID.IntValue());
+		}
 	}
 
 	internal partial class Sha2EngineProvider : ISphincsPlusEngineProvider {

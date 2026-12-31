@@ -11,13 +11,13 @@ using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- *  PKIStatusInfo ::= SEQUENCE {
- *          status        PKIStatus,
- *          statusString  PKIFreeText     OPTIONAL,
- *          failInfo      PKIFailureInfo  OPTIONAL
- *      }
- */
+/// <summary>
+/// PKIStatusInfo ::= SEQUENCE {
+///          status        PKIStatus,
+///          statusString  PKIFreeText     OPTIONAL,
+///          failInfo      PKIFailureInfo  OPTIONAL
+///      }
+/// </summary>
 public partial class PkiStatusInfo : Asn1Encodable {
 	internal DerInteger status;
 
@@ -47,17 +47,10 @@ public partial class PkiStatusInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @param status
-	 */
 	public PkiStatusInfo(PkiStatusEncodable status) {
 		this.status = DerInteger.GetInstance(status.ToAsn1Object());
 	}
 
-	/*
-	 * @param status
-	 * @param statusString
-	 */
 	public PkiStatusInfo(PkiStatusEncodable status, PkiFreeText statusString) {
 		this.status = DerInteger.GetInstance(status.ToAsn1Object());
 		this.statusString = statusString;

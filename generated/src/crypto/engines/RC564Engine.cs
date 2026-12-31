@@ -7,13 +7,12 @@ using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using RC5Parameters = Org.BouncyCastle.Crypto.Parameters.RC5Parameters;
 
-/*
- * The specification for RC5 came from the <code>RC5 Encryption Algorithm</code>
- * publication in RSA CryptoBytes, Spring of 1995.
- * <em>https://www.rsasecurity.com/rsalabs/cryptobytes</em>.
- * <p>
- * This implementation is set to work with a 64 bit word size.
- */
+/// <summary>
+/// The specification for RC5 came from the <c>RC5 Encryption Algorithm</c>
+/// publication in RSA CryptoBytes, Spring of 1995.
+/// https://www.rsasecurity.com/rsalabs/cryptobytes.
+/// </summary>
+/// <remarks>This implementation is set to work with a 64 bit word size.</remarks>
 public partial class RC564Engine : IBlockCipher {
 	private const int wordSize = 64;
 
@@ -44,10 +43,10 @@ public partial class RC564Engine : IBlockCipher {
 
 	private bool forEncryption;
 
-	/*
-	 * Create an instance of the RC5 encryption algorithm
-	 * and set some defaults
-	 */
+	/// <summary>
+	/// Create an instance of the RC5 encryption algorithm
+	/// and set some defaults
+	/// </summary>
 	public RC564Engine() {
 		_noRounds = 12;
 		_S = null;
@@ -63,14 +62,13 @@ public partial class RC564Engine : IBlockCipher {
 		return 2 * bytesPerWord;
 	}
 
-	/*
-	 * initialise a RC5-64 cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a RC5-64 cipher.</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (!(@params is RC5Parameters)) {
 			throw new System.ArgumentException("invalid parameter passed to RC564 init - " + @params.GetType().GetName());
@@ -78,7 +76,7 @@ public partial class RC564Engine : IBlockCipher {
 		RC5Parameters p = (RC5Parameters)@params;
 		this.forEncryption = forEncryption;
 		_noRounds = p.Rounds;
-		byte[] key = p.GetKey();
+		byte[] key = p.Key;
 		SetKey(key);
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, key.Length * 8, @params, Utils.GetPurpose(forEncryption)));
 	}
@@ -90,11 +88,8 @@ public partial class RC564Engine : IBlockCipher {
 	public virtual void Reset() {
 	}
 
-	/*
-	 * Re-key the cipher.
-	 * <p>
-	 * @param  key  the key to be used
-	 */
+	/// <summary>Re-key the cipher.</summary>
+	/// <param name="key">the key to be used</param>
 	private void SetKey(byte[] key) {
 		//
 		// KEY EXPANSION:
@@ -147,15 +142,14 @@ public partial class RC564Engine : IBlockCipher {
 		}
 	}
 
-	/*
-	 * Encrypt the given block starting at the given offset and place
-	 * the result in the provided buffer starting at the given offset.
-	 * <p>
-	 * @param  in      in byte buffer containing data to encrypt
-	 * @param  inOff   offset into src buffer
-	 * @param  out     out buffer where encrypted data is written
-	 * @param  outOff  offset into out buffer
-	 */
+	/// <summary>
+	/// Encrypt the given block starting at the given offset and place
+	/// the result in the provided buffer starting at the given offset.
+	/// </summary>
+	/// <param name="in">in byte buffer containing data to encrypt</param>
+	/// <param name="inOff">offset into src buffer</param>
+	/// <param name="out">out buffer where encrypted data is written</param>
+	/// <param name="outOff">offset into out buffer</param>
 	private int EncryptBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		long A = BytesToWord(@in, inOff) + _S[0];
 		long B = BytesToWord(@in, inOff + bytesPerWord) + _S[1];
@@ -185,30 +179,28 @@ public partial class RC564Engine : IBlockCipher {
 	// PRIVATE Helper Methods
 	//
 	//////////////////////////////////////////////////////////////
-	/*
-	 * Perform a left "spin" of the word. The rotation of the given
-	 * word <em>x</em> is rotated left by <em>y</em> bits.
-	 * Only the <em>lg(wordSize)</em> low-order bits of <em>y</em>
-	 * are used to determine the rotation amount. Here it is
-	 * assumed that the wordsize used is a power of 2.
-	 * <p>
-	 * @param  x  word to rotate
-	 * @param  y    number of bits to rotate % wordSize
-	 */
+	/// <summary>
+	/// Perform a left "spin" of the word. The rotation of the given
+	/// word x is rotated left by y bits.
+	/// Only the lg(wordSize) low-order bits of y
+	/// are used to determine the rotation amount. Here it is
+	/// assumed that the wordsize used is a power of 2.
+	/// </summary>
+	/// <param name="x">word to rotate</param>
+	/// <param name="y">number of bits to rotate % wordSize</param>
 	private long RotateLeft(long x, long y) {
 		return ((x << (int)((y & (wordSize - 1)))) | (x >>> (int)((wordSize - (y & (wordSize - 1))))));
 	}
 
-	/*
-	 * Perform a right "spin" of the word. The rotation of the given
-	 * word <em>x</em> is rotated left by <em>y</em> bits.
-	 * Only the <em>lg(wordSize)</em> low-order bits of <em>y</em>
-	 * are used to determine the rotation amount. Here it is
-	 * assumed that the wordsize used is a power of 2.
-	 * <p>
-	 * @param  x  word to rotate
-	 * @param  y    number of bits to rotate % wordSize
-	 */
+	/// <summary>
+	/// Perform a right "spin" of the word. The rotation of the given
+	/// word x is rotated left by y bits.
+	/// Only the lg(wordSize) low-order bits of y
+	/// are used to determine the rotation amount. Here it is
+	/// assumed that the wordsize used is a power of 2.
+	/// </summary>
+	/// <param name="x">word to rotate</param>
+	/// <param name="y">number of bits to rotate % wordSize</param>
 	private long RotateRight(long x, long y) {
 		return ((x >>> (int)((y & (wordSize - 1)))) | (x << (int)((wordSize - (y & (wordSize - 1))))));
 	}

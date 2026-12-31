@@ -10,17 +10,17 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * A class that provides CAST key encryption operations,
- * such as encoding data and generating keys.
- *
- * All the algorithms herein are from the Internet RFC's
- *
- * RFC2144 - CAST5 (64bit block, 40-128bit key)
- * RFC2612 - CAST6 (128bit block, 128-256bit key)
- *
- * and implement a simplified cryptography interface.
- */
+/// <summary>
+/// A class that provides CAST key encryption operations,
+/// such as encoding data and generating keys.
+///
+/// All the algorithms herein are from the Internet RFC's
+///
+/// RFC2144 - CAST5 (64bit block, 40-128bit key)
+/// RFC2612 - CAST6 (128bit block, 128-256bit key)
+///
+/// and implement a simplified cryptography interface.
+/// </summary>
 public partial class Cast5Engine : IBlockCipher {
 	private static readonly int[] S1 = new int[] { 0x30fb40d4, unchecked((int)0x9fa0ff0b), 0x6beccd2f, 0x3f258c7a, 0x1e213f2f, unchecked((int)0x9c004dd3), 0x6003e540, unchecked((int)0xcf9fc949), unchecked((int)0xbfd4af27), unchecked((int)0x88bbbdb5), unchecked((int)0xe2034090), unchecked((int)0x98d09675), 0x6e63a0e0, 0x15c361d2, unchecked((int)0xc2e7661d), 0x22d4ff8e, 0x28683b6f, unchecked((int)0xc07fd059), unchecked((int)0xff2379c8), 0x775f50e2, 0x43c340d3, unchecked((int)0xdf2f8656), unchecked((int)0x887ca41a), unchecked((int)0xa2d2bd2d), unchecked((int)0xa1c9e0d6), 0x346c4819, 0x61b76d87, 0x22540f2f, 0x2abe32e1, unchecked((int)0xaa54166b), 0x22568e3a, unchecked((int)0xa2d341d0), 0x66db40c8, unchecked((int)0xa784392f), 0x004dff2f, 0x2db9d2de, unchecked((int)0x97943fac), 0x4a97c1d8, 0x527644b7, unchecked((int)0xb5f437a7), unchecked((int)0xb82cbaef), unchecked((int)0xd751d159), 0x6ff7f0ed, 0x5a097a1f, unchecked((int)0x827b68d0), unchecked((int)0x90ecf52e), 0x22b0c054, unchecked((int)0xbc8e5935), 0x4b6d2f7f, 0x50bb64a2, unchecked((int)0xd2664910), unchecked((int)0xbee5812d), unchecked((int)0xb7332290), unchecked((int)0xe93b159f), unchecked((int)0xb48ee411), 0x4bff345d, unchecked((int)0xfd45c240), unchecked((int)0xad31973f), unchecked((int)0xc4f6d02e), 0x55fc8165, unchecked((int)0xd5b1caad), unchecked((int)0xa1ac2dae), unchecked((int)0xa2d4b76d), unchecked((int)0xc19b0c50), unchecked((int)0x882240f2), 0x0c6e4f38, unchecked((int)0xa4e4bfd7), 0x4f5ba272, 0x564c1d2f, unchecked((int)0xc59c5319), unchecked((int)0xb949e354), unchecked((int)0xb04669fe), unchecked((int)0xb1b6ab8a), unchecked((int)0xc71358dd), 0x6385c545, 0x110f935d, 0x57538ad5, 0x6a390493, unchecked((int)0xe63d37e0), 0x2a54f6b3, 0x3a787d5f, 0x6276a0b5, 0x19a6fcdf, 0x7a42206a, 0x29f9d4d5, unchecked((int)0xf61b1891), unchecked((int)0xbb72275e), unchecked((int)0xaa508167), 0x38901091, unchecked((int)0xc6b505eb), unchecked((int)0x84c7cb8c), 0x2ad75a0f, unchecked((int)0x874a1427), unchecked((int)0xa2d1936b), 0x2ad286af, unchecked((int)0xaa56d291), unchecked((int)0xd7894360), 0x425c750d, unchecked((int)0x93b39e26), 0x187184c9, 0x6c00b32d, 0x73e2bb14, unchecked((int)0xa0bebc3c), 0x54623779, 0x64459eab, 0x3f328b82, 0x7718cf82, 0x59a2cea6, 0x04ee002e, unchecked((int)0x89fe78e6), 0x3fab0950, 0x325ff6c2, unchecked((int)0x81383f05), 0x6963c5c8, 0x76cb5ad6, unchecked((int)0xd49974c9), unchecked((int)0xca180dcf), 0x380782d5, unchecked((int)0xc7fa5cf6), unchecked((int)0x8ac31511), 0x35e79e13, 0x47da91d0, unchecked((int)0xf40f9086), unchecked((int)0xa7e2419e), 0x31366241, 0x051ef495, unchecked((int)0xaa573b04), 0x4a805d8d, 0x548300d0, 0x00322a3c, unchecked((int)0xbf64cddf), unchecked((int)0xba57a68e), 0x75c6372b, 0x50afd341, unchecked((int)0xa7c13275), unchecked((int)0x915a0bf5), 0x6b54bfab, 0x2b0b1426, unchecked((int)0xab4cc9d7), 0x449ccd82, unchecked((int)0xf7fbf265), unchecked((int)0xab85c5f3), 0x1b55db94, unchecked((int)0xaad4e324), unchecked((int)0xcfa4bd3f), 0x2deaa3e2, unchecked((int)0x9e204d02), unchecked((int)0xc8bd25ac), unchecked((int)0xeadf55b3), unchecked((int)0xd5bd9e98), unchecked((int)0xe31231b2), 0x2ad5ad6c, unchecked((int)0x954329de), unchecked((int)0xadbe4528), unchecked((int)0xd8710f69), unchecked((int)0xaa51c90f), unchecked((int)0xaa786bf6), 0x22513f1e, unchecked((int)0xaa51a79b), 0x2ad344cc, 0x7b5a41f0, unchecked((int)0xd37cfbad), 0x1b069505, 0x41ece491, unchecked((int)0xb4c332e6), 0x032268d4, unchecked((int)0xc9600acc), unchecked((int)0xce387e6d), unchecked((int)0xbf6bb16c), 0x6a70fb78, 0x0d03d9c9, unchecked((int)0xd4df39de), unchecked((int)0xe01063da), 0x4736f464, 0x5ad328d8, unchecked((int)0xb347cc96), 0x75bb0fc3, unchecked((int)0x98511bfb), 0x4ffbcc35, unchecked((int)0xb58bcf6a), unchecked((int)0xe11f0abc), unchecked((int)0xbfc5fe4a), unchecked((int)0xa70aec10), unchecked((int)0xac39570a), 0x3f04442f, 0x6188b153, unchecked((int)0xe0397a2e), 0x5727cb79, unchecked((int)0x9ceb418f), 0x1cacd68d, 0x2ad37c96, 0x0175cb9d, unchecked((int)0xc69dff09), unchecked((int)0xc75b65f0), unchecked((int)0xd9db40d8), unchecked((int)0xec0e7779), 0x4744ead4, unchecked((int)0xb11c3274), unchecked((int)0xdd24cb9e), 0x7e1c54bd, unchecked((int)0xf01144f9), unchecked((int)0xd2240eb1), unchecked((int)0x9675b3fd), unchecked((int)0xa3ac3755), unchecked((int)0xd47c27af), 0x51c85f4d, 0x56907596, unchecked((int)0xa5bb15e6), 0x580304f0, unchecked((int)0xca042cf1), 0x011a37ea, unchecked((int)0x8dbfaadb), 0x35ba3e4a, 0x3526ffa0, unchecked((int)0xc37b4d09), unchecked((int)0xbc306ed9), unchecked((int)0x98a52666), 0x5648f725, unchecked((int)0xff5e569d), 0x0ced63d0, 0x7c63b2cf, 0x700b45e1, unchecked((int)0xd5ea50f1), unchecked((int)0x85a92872), unchecked((int)0xaf1fbda7), unchecked((int)0xd4234870), unchecked((int)0xa7870bf3), 0x2d3b4d79, 0x42e04198, 0x0cd0ede7, 0x26470db8, unchecked((int)0xf881814c), 0x474d6ad7, 0x7c0c5e5c, unchecked((int)0xd1231959), 0x381b7298, unchecked((int)0xf5d2f4db), unchecked((int)0xab838653), 0x6e2f1e23, unchecked((int)0x83719c9e), unchecked((int)0xbd91e046), unchecked((int)0x9a56456e), unchecked((int)0xdc39200c), 0x20c8c571, unchecked((int)0x962bda1c), unchecked((int)0xe1e696ff), unchecked((int)0xb141ab08), 0x7cca89b9, 0x1a69e783, 0x02cc4843, unchecked((int)0xa2f7c579), 0x429ef47d, 0x427b169c, 0x5ac9f049, unchecked((int)0xdd8f0f00), 0x5c8165bf };
 
@@ -41,11 +41,11 @@ public partial class Cast5Engine : IBlockCipher {
 	//====================================
 	// Useful constants
 	//====================================
-	protected const int MAX_ROUNDS = 16;
+	protected const int MaxRounds = 16;
 
-	protected const int RED_ROUNDS = 12;
+	protected const int RedRounds = 12;
 
-	protected const int BLOCK_SIZE = 8;
+	protected const int BlockSize = 8;
 
 	// bytes = 64 bits
 	protected int[] _Kr = new int[17];
@@ -58,24 +58,23 @@ public partial class Cast5Engine : IBlockCipher {
 
 	private byte[] _workingKey = null;
 
-	private int _rounds = MAX_ROUNDS;
+	private int _rounds = MaxRounds;
 
 	public Cast5Engine() {
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, 128));
 	}
 
-	/*
-	 * initialise a CAST cipher.
-	 *
-	 * @param encrypting whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a CAST cipher.</summary>
+	/// <param name="encrypting">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool encrypting, ICipherParameters @params) {
 		if (@params is KeyParameter) {
 			_encrypting = encrypting;
-			_workingKey = ((KeyParameter)@params).GetKey();
+			_workingKey = ((KeyParameter)@params).Key;
 			SetKey(_workingKey);
 			CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, BitsOfSecurity(), @params, GetPurpose()));
 			return;
@@ -112,7 +111,7 @@ public partial class Cast5Engine : IBlockCipher {
 	}
 
 	public virtual int GetBlockSize() {
-		return BLOCK_SIZE;
+		return BlockSize;
 	}
 
 	//==================================
@@ -134,7 +133,7 @@ public partial class Cast5Engine : IBlockCipher {
 		 * Typical key sizes => 40, 64, 80, 128
 		 */
 		if (key.Length < 11) {
-			_rounds = RED_ROUNDS;
+			_rounds = RedRounds;
 		}
 		int[] z = new int[16];
 		int[] x = new int[16];
@@ -285,15 +284,14 @@ public partial class Cast5Engine : IBlockCipher {
 		_Kr[16] = (S5[x[0xE]] ^ S6[x[0xF]] ^ S7[x[0x1]] ^ S8[x[0x0]] ^ S8[x[0xD]]) & 0x1f;
 	}
 
-	/*
-	 * Encrypt the given input starting at the given offset and place
-	 * the result in the provided buffer starting at the given offset.
-	 *
-	 * @param src        The plaintext buffer
-	 * @param srcIndex    An offset into src
-	 * @param dst        The ciphertext buffer
-	 * @param dstIndex    An offset into dst
-	 */
+	/// <summary>
+	/// Encrypt the given input starting at the given offset and place
+	/// the result in the provided buffer starting at the given offset.
+	/// </summary>
+	/// <param name="src">The plaintext buffer</param>
+	/// <param name="srcIndex">An offset into src</param>
+	/// <param name="dst">The ciphertext buffer</param>
+	/// <param name="dstIndex">An offset into dst</param>
 	protected virtual int EncryptBlock(byte[] src, int srcIndex, byte[] dst, int dstIndex) {
 		int[] result = new int[2];
 		// process the input block
@@ -305,18 +303,17 @@ public partial class Cast5Engine : IBlockCipher {
 		// now stuff them into the destination block
 		Bits32ToBytes(result[0], dst, dstIndex);
 		Bits32ToBytes(result[1], dst, dstIndex + 4);
-		return BLOCK_SIZE;
+		return BlockSize;
 	}
 
-	/*
-	 * Decrypt the given input starting at the given offset and place
-	 * the result in the provided buffer starting at the given offset.
-	 *
-	 * @param src        The plaintext buffer
-	 * @param srcIndex    An offset into src
-	 * @param dst        The ciphertext buffer
-	 * @param dstIndex    An offset into dst
-	 */
+	/// <summary>
+	/// Decrypt the given input starting at the given offset and place
+	/// the result in the provided buffer starting at the given offset.
+	/// </summary>
+	/// <param name="src">The plaintext buffer</param>
+	/// <param name="srcIndex">An offset into src</param>
+	/// <param name="dst">The ciphertext buffer</param>
+	/// <param name="dstIndex">An offset into dst</param>
 	protected virtual int DecryptBlock(byte[] src, int srcIndex, byte[] dst, int dstIndex) {
 		int[] result = new int[2];
 		// process the input block
@@ -328,60 +325,51 @@ public partial class Cast5Engine : IBlockCipher {
 		// now stuff them into the destination block
 		Bits32ToBytes(result[0], dst, dstIndex);
 		Bits32ToBytes(result[1], dst, dstIndex + 4);
-		return BLOCK_SIZE;
+		return BlockSize;
 	}
 
-	/*
-	 * The first of the three processing functions for the
-	 * encryption and decryption.
-	 *
-	 * @param D            the input to be processed
-	 * @param Kmi        the mask to be used from Km[n]
-	 * @param Kri        the rotation value to be used
-	 *
-	 */
+	/// <summary>
+	/// The first of the three processing functions for the
+	/// encryption and decryption.
+	/// </summary>
+	/// <param name="D">the input to be processed</param>
+	/// <param name="Kmi">the mask to be used from Km[n]</param>
+	/// <param name="Kri">the rotation value to be used</param>
 	protected int F1(int D, int Kmi, int Kri) {
 		int I = Kmi + D;
 		I = I << Kri | I >>> (32 - Kri);
 		return ((S1[(I >>> 24) & 0xff] ^ S2[(I >>> 16) & 0xff]) - S3[(I >>> 8) & 0xff]) + S4[I & 0xff];
 	}
 
-	/*
-	 * The second of the three processing functions for the
-	 * encryption and decryption.
-	 *
-	 * @param D            the input to be processed
-	 * @param Kmi        the mask to be used from Km[n]
-	 * @param Kri        the rotation value to be used
-	 *
-	 */
+	/// <summary>
+	/// The second of the three processing functions for the
+	/// encryption and decryption.
+	/// </summary>
+	/// <param name="D">the input to be processed</param>
+	/// <param name="Kmi">the mask to be used from Km[n]</param>
+	/// <param name="Kri">the rotation value to be used</param>
 	protected int F2(int D, int Kmi, int Kri) {
 		int I = Kmi ^ D;
 		I = I << Kri | I >>> (32 - Kri);
 		return ((S1[(I >>> 24) & 0xff] - S2[(I >>> 16) & 0xff]) + S3[(I >>> 8) & 0xff]) ^ S4[I & 0xff];
 	}
 
-	/*
-	 * The third of the three processing functions for the
-	 * encryption and decryption.
-	 *
-	 * @param D            the input to be processed
-	 * @param Kmi        the mask to be used from Km[n]
-	 * @param Kri        the rotation value to be used
-	 *
-	 */
+	/// <summary>
+	/// The third of the three processing functions for the
+	/// encryption and decryption.
+	/// </summary>
+	/// <param name="D">the input to be processed</param>
+	/// <param name="Kmi">the mask to be used from Km[n]</param>
+	/// <param name="Kri">the rotation value to be used</param>
 	protected int F3(int D, int Kmi, int Kri) {
 		int I = Kmi - D;
 		I = I << Kri | I >>> (32 - Kri);
 		return ((S1[(I >>> 24) & 0xff] + S2[(I >>> 16) & 0xff]) ^ S3[(I >>> 8) & 0xff]) - S4[I & 0xff];
 	}
 
-	/*
-	 * Does the 16 rounds to encrypt the block.
-	 *
-	 * @param L0    the LH-32bits of the plaintext block
-	 * @param R0    the RH-32bits of the plaintext block
-	 */
+	/// <summary>Does the 16 rounds to encrypt the block.</summary>
+	/// <param name="L0">the LH-32bits of the plaintext block</param>
+	/// <param name="R0">the RH-32bits of the plaintext block</param>
 	protected void CAST_Encipher(int L0, int R0, int[] result) {
 		int Lp = L0;
 		// the previous value, equiv to L[i-1]
@@ -503,8 +491,8 @@ public partial class Cast5Engine : IBlockCipher {
 
 	private CryptoServicePurpose GetPurpose() {
 		if (_workingKey == null) {
-			return CryptoServicePurpose.ANY;
+			return CryptoServicePurpose.Any;
 		}
-		return _encrypting ? CryptoServicePurpose.ENCRYPTION : CryptoServicePurpose.DECRYPTION;
+		return _encrypting ? CryptoServicePurpose.Encryption : CryptoServicePurpose.Decryption;
 	}
 }

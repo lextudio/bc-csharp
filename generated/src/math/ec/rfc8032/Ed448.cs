@@ -10,47 +10,49 @@ using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 using X448 = Org.BouncyCastle.Math.EC.Rfc7748.X448;
 using X448Field = Org.BouncyCastle.Math.EC.Rfc7748.X448Field;
 
-/*
- * A low-level implementation of the Ed448 and Ed448ph instantiations of the Edwards-Curve Digital Signature
- * Algorithm specified in <a href="https://www.rfc-editor.org/rfc/rfc8032">RFC 8032</a>.
- * <p>
- * The implementation uses the "signed mult-comb" algorithm (for scalar multiplication by a fixed point) from
- * <a href="https://ia.cr/2012/309">Mike Hamburg, "Fast and compact elliptic-curve cryptography"</a>. Standard
- * <a href="https://hyperelliptic.org/EFD/g1p/auto-edwards-projective.html">projective coordinates</a> are
- * used for most point arithmetic.
- * <p>
- * <b>Algorithm map.</b>
- * <ul>
- *   <li>Key generation &mdash; {@code generatePrivateKey} returns a 57-byte seed;
- *       {@code generatePublicKey} (via {@code scalarMultBaseEncoded}) computes
- *       {@code A = s * B} where {@code s} is the SHAKE-256-expanded clamped secret scalar
- *       (RFC 8032 sec. 5.2.5), using the constant-time signed multi-comb {@code scalarMultBase}.</li>
- *   <li>Signing &mdash; {@code sign} computes {@code R = r * B} (signed multi-comb) where
- *       {@code r = SHAKE-256(dom4(F, C) || prefix || M, 912 bits) mod L}, then
- *       {@code S = (r + k * s) mod L} (RFC 8032 sec. 5.2.6). Reduction modulo {@code L} uses
- *       {@code Scalar448.reduce912} (Barrett-style, straight-line). No variable-base scalar
- *       multiplication is performed.</li>
- *   <li>Verification &mdash; {@code verify} uses the basis reduction algorithm of
- *       <a href="https://ia.cr/2020/454">Pornin</a> via {@code Scalar448.reduceBasisVar} then evaluates the
- *       combined relation with Strauss-Shamir's trick in {@code scalarMultStraus225Var}. Both routines are
- *       deliberately variable-time and operate only on public material (signature, message, public key).</li>
- *   <li>Coordinates &mdash; the precomputed base-point comb table lives in
- *       <a href="https://hyperelliptic.org/EFD/g1p/auto-edwards-projective.html">affine</a> form
- *       (matching {@code PointAffine} in {@code pointLookup}); the signing-side accumulator is
- *       projective (X : Y : Z). Verification uses projective coordinates throughout.</li>
- * </ul>
- * <p>
- * <b>Side-channel scope.</b> The signing path (which operates on the secret seed, the derived secret
- * scalar, and the secret per-message nonce) is written to be constant-time at the Java level: the comb
- * {@code scalarMultBase} walks all precomputed entries via mask-based {@code cmov} rather than a
- * secret-indexed array load, conditional sign application uses XOR-with-mask {@code cnegate}, scalar
- * recoding via {@code toSignedDigits} uses mask-driven {@code caddTo}, and {@code Scalar448.reduce912}
- * is fully unrolled straight-line arithmetic. This is sufficient against a remote network timing attacker
- * but is not a substitute for a constant-time native implementation against a co-located
- * cache-line-resolution adversary &mdash; JVM-level timing variance from JIT, GC and cache eviction is not
- * addressable in pure Java. Verification routines (those suffixed {@code Var}) are deliberately
- * variable-time and operate only on public material.
- */
+/// <summary>
+/// A low-level implementation of the Ed448 and Ed448ph instantiations of the Edwards-Curve Digital Signature
+/// Algorithm specified in <see href="https://www.rfc-editor.org/rfc/rfc8032">RFC 8032</see>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The implementation uses the "signed mult-comb" algorithm (for scalar multiplication by a fixed point) from
+/// <see href="https://ia.cr/2012/309">Mike Hamburg, "Fast and compact elliptic-curve cryptography"</see>. Standard
+/// <see href="https://hyperelliptic.org/EFD/g1p/auto-edwards-projective.html">projective coordinates</see> are
+/// used for most point arithmetic.
+/// </para><para>
+/// Algorithm map.
+/// </para><list type="bullet">
+///   <item><description>Key generation — <c>generatePrivateKey</c> returns a 57-byte seed;
+///       <c>generatePublicKey</c> (via <c>scalarMultBaseEncoded</c>) computes
+///       <c>A = s * B</c> where <c>s</c> is the SHAKE-256-expanded clamped secret scalar
+///       (RFC 8032 sec. 5.2.5), using the constant-time signed multi-comb <c>scalarMultBase</c>.</description></item>
+///   <item><description>Signing — <c>sign</c> computes <c>R = r * B</c> (signed multi-comb) where
+///       <c>r = SHAKE-256(dom4(F, C) || prefix || M, 912 bits) mod L</c>, then
+///       <c>S = (r + k * s) mod L</c> (RFC 8032 sec. 5.2.6). Reduction modulo <c>L</c> uses
+///       <c>Scalar448.reduce912</c> (Barrett-style, straight-line). No variable-base scalar
+///       multiplication is performed.</description></item>
+///   <item><description>Verification — <c>verify</c> uses the basis reduction algorithm of
+///       <see href="https://ia.cr/2020/454">Pornin</see> via <c>Scalar448.reduceBasisVar</c> then evaluates the
+///       combined relation with Strauss-Shamir's trick in <c>scalarMultStraus225Var</c>. Both routines are
+///       deliberately variable-time and operate only on public material (signature, message, public key).</description></item>
+///   <item><description>Coordinates — the precomputed base-point comb table lives in
+///       <see href="https://hyperelliptic.org/EFD/g1p/auto-edwards-projective.html">affine</see> form
+///       (matching <c>PointAffine</c> in <c>pointLookup</c>); the signing-side accumulator is
+///       projective (X : Y : Z). Verification uses projective coordinates throughout.</description></item>
+/// </list>
+/// <para>
+/// Side-channel scope. The signing path (which operates on the secret seed, the derived secret
+/// scalar, and the secret per-message nonce) is written to be constant-time at the Java level: the comb
+/// <c>scalarMultBase</c> walks all precomputed entries via mask-based <c>cmov</c> rather than a
+/// secret-indexed array load, conditional sign application uses XOR-with-mask <c>cnegate</c>, scalar
+/// recoding via <c>toSignedDigits</c> uses mask-driven <c>caddTo</c>, and <c>Scalar448.reduce912</c>
+/// is fully unrolled straight-line arithmetic. This is sufficient against a remote network timing attacker
+/// but is not a substitute for a constant-time native implementation against a co-located
+/// cache-line-resolution adversary — JVM-level timing variance from JIT, GC and cache eviction is not
+/// addressable in pure Java. Verification routines (those suffixed <c>Var</c>) are deliberately
+/// variable-time and operate only on public material.</para>
+/// </remarks>
 public abstract partial class Ed448 {
 	// x^2 + y^2 == 1 - 39081 * x^2 * y^2
 	public sealed partial class Variant {
@@ -59,14 +61,14 @@ public abstract partial class Ed448 {
 		public const int Ed448ph = 1;
 	}
 
-	/*
-	 * A public key held as a decoded point, which allows repeated verification without decoding the key again.
-	 * <p>
-	 * More generally this is an opaque point, which need not be a public key. The "Public" in the name contrasts it
-	 * with the point representations that are internal to this class. It does not mean that the point is not secret,
-	 * nor that operations taking one are variable time (as verification happens to be).
-	 * </p>
-	 */
+	/// <summary>
+	/// A public key held as a decoded point, which allows repeated verification without decoding the key again.
+	/// </summary>
+	/// <remarks>
+	/// More generally this is an opaque point, which need not be a public key. The "Public" in the name contrasts it
+	/// with the point representations that are internal to this class. It does not mean that the point is not secret,
+	/// nor that operations taking one are variable time (as verification happens to be).
+	/// </remarks>
 	public sealed partial class PublicPoint {
 		internal readonly int[] data;
 
@@ -1037,9 +1039,7 @@ public abstract partial class Ed448 {
 		}
 	}
 
-	/*
-	 * NOTE: Only for use by X448
-	 */
+	/// <summary>NOTE: Only for use by X448</summary>
 	public static void ScalarMultBaseXY(X448.Friend friend, byte[] k, int kOff, int[] x, int[] y) {
 		if (null == friend) {
 			throw new System.ArgumentNullException(null, "This method is only for use by X448");
@@ -1272,31 +1272,30 @@ public abstract partial class Ed448 {
 		return ImplVerify(sig, sigOff, publicPoint, ctx, phflag, m, 0, m.Length);
 	}
 
-	/*
-	 * The Elligator 2 map to this curve, as specified in
-	 * <a href="https://www.rfc-editor.org/rfc/rfc9380">RFC 9380</a> (section 6.8.2, with Z == -1).
-	 * <p>
-	 * A field element is given as 56 bytes and decoded as an X448 u-coordinate is
-	 * (<a href="https://www.rfc-editor.org/rfc/rfc7748">RFC 7748</a>): little-endian, accepting values that are not
-	 * fully reduced, so that every input is valid. Points are output in the same encoding as public keys. The
-	 * calculations are constant time.
-	 * </p>
-	 */
+	/// <summary>
+	/// The Elligator 2 map to this curve, as specified in
+	/// <see href="https://www.rfc-editor.org/rfc/rfc9380">RFC 9380</see> (section 6.8.2, with Z == -1).
+	/// </summary>
+	/// <remarks>
+	/// A field element is given as 56 bytes and decoded as an X448 u-coordinate is
+	/// (<see href="https://www.rfc-editor.org/rfc/rfc7748">RFC 7748</see>): little-endian, accepting values that are not
+	/// fully reduced, so that every input is valid. Points are output in the same encoding as public keys. The
+	/// calculations are constant time.
+	/// </remarks>
 	public abstract partial class Elligator2 {
 		// The Montgomery curve (curve448) is v^2 == u^3 + A * u^2 + u
 		internal const int C_A = 156326;
 
 		internal const int FIELD_BYTES = 56;
 
-		/*
-		 * Map two field elements to a point in the prime-order subgroup: the sum of their Elligator 2 maps,
-		 * followed by multiplication by the cofactor.
-		 *
-		 * @param fes    the two field elements, one after the other (112 bytes).
-		 * @param fesOff the offset into {@code fes} at which the first one starts.
-		 * @param p      the buffer to receive the encoded point ({@link Ed448#PUBLIC_KEY_SIZE} bytes).
-		 * @param pOff   the offset into {@code p} at which to start writing.
-		 */
+		/// <summary>
+		/// Map two field elements to a point in the prime-order subgroup: the sum of their Elligator 2 maps,
+		/// followed by multiplication by the cofactor.
+		/// </summary>
+		/// <param name="fes">the two field elements, one after the other (112 bytes).</param>
+		/// <param name="fesOff">the offset into <c>fes</c> at which the first one starts.</param>
+		/// <param name="p">the buffer to receive the encoded point (<see cref="Ed448.PublicKeySize"/> bytes).</param>
+		/// <param name="pOff">the offset into <c>p</c> at which to start writing.</param>
 		public static void MapSumToSubgroup(byte[] fes, int fesOff, byte[] p, int pOff) {
 			Arrays.ValidateSegment(fes, fesOff, FIELD_BYTES * 2);
 			Arrays.ValidateSegment(p, pOff, POINT_BYTES);
@@ -1313,15 +1312,14 @@ public abstract partial class Ed448 {
 			}
 		}
 
-		/*
-		 * Map a field element to a point in the prime-order subgroup: the Elligator 2 map followed by
-		 * multiplication by the cofactor.
-		 *
-		 * @param fe    the field element (56 bytes).
-		 * @param feOff the offset into {@code fe} at which it starts.
-		 * @param p     the buffer to receive the encoded point ({@link Ed448#PUBLIC_KEY_SIZE} bytes).
-		 * @param pOff  the offset into {@code p} at which to start writing.
-		 */
+		/// <summary>
+		/// Map a field element to a point in the prime-order subgroup: the Elligator 2 map followed by
+		/// multiplication by the cofactor.
+		/// </summary>
+		/// <param name="fe">the field element (56 bytes).</param>
+		/// <param name="feOff">the offset into <c>fe</c> at which it starts.</param>
+		/// <param name="p">the buffer to receive the encoded point (<see cref="Ed448.PublicKeySize"/> bytes).</param>
+		/// <param name="pOff">the offset into <c>p</c> at which to start writing.</param>
 		public static void MapToSubgroup(byte[] fe, int feOff, byte[] p, int pOff) {
 			Arrays.ValidateSegment(fe, feOff, FIELD_BYTES);
 			Arrays.ValidateSegment(p, pOff, POINT_BYTES);
@@ -1335,14 +1333,12 @@ public abstract partial class Ed448 {
 			}
 		}
 
-		/*
-		 * NOTE: Only for use by X448
-		 * <p>
-		 * The sum of the maps of two field elements, WITHOUT multiplication by the cofactor, as projective
-		 * coordinates (x, y). The field elements are decoded ones (as from
-		 * {@link X448Field#decode448(byte[], int[])}).
-		 * </p>
-		 */
+		/// <summary>NOTE: Only for use by X448</summary>
+		/// <remarks>
+		/// The sum of the maps of two field elements, WITHOUT multiplication by the cofactor, as projective
+		/// coordinates (x, y). The field elements are decoded ones (as from
+		/// <see cref="X448Field.Decode448"/>).
+		/// </remarks>
 		public static void MapSumToCurveXY(X448.Friend friend, int[] u0, int[] u1, int[] x, int[] y) {
 			if (null == friend) {
 				throw new System.ArgumentNullException(null, "This method is only for use by X448");
@@ -1353,13 +1349,11 @@ public abstract partial class Ed448 {
 			CopyResultXY(r, x, y);
 		}
 
-		/*
-		 * NOTE: Only for use by X448
-		 * <p>
-		 * The map of a field element, WITHOUT multiplication by the cofactor, as projective coordinates (x, y). The
-		 * field element is a decoded one (as from {@link X448Field#decode448(byte[], int[])}).
-		 * </p>
-		 */
+		/// <summary>NOTE: Only for use by X448</summary>
+		/// <remarks>
+		/// The map of a field element, WITHOUT multiplication by the cofactor, as projective coordinates (x, y). The
+		/// field element is a decoded one (as from <see cref="X448Field.Decode448"/>).
+		/// </remarks>
 		public static void MapToCurveXY(X448.Friend friend, int[] u, int[] x, int[] y) {
 			if (null == friend) {
 				throw new System.ArgumentNullException(null, "This method is only for use by X448");

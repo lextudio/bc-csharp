@@ -11,18 +11,20 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-6.2.1">RFC 5652</a>:
- * Content encryption key delivery mechanisms.
- * <pre>
- * KeyTransRecipientInfo ::= SEQUENCE {
- *     version CMSVersion,  -- always set to 0 or 2
- *     rid RecipientIdentifier,
- *     keyEncryptionAlgorithm KeyEncryptionAlgorithmIdentifier,
- *     encryptedKey EncryptedKey
- * }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-6.2.1">RFC 5652</see>:
+/// Content encryption key delivery mechanisms.
+/// </summary>
+/// <remarks>
+/// <code>
+/// KeyTransRecipientInfo ::= SEQUENCE {
+///     version CMSVersion,  -- always set to 0 or 2
+///     rid RecipientIdentifier,
+///     keyEncryptionAlgorithm KeyEncryptionAlgorithmIdentifier,
+///     encryptedKey EncryptedKey
+/// }
+/// </code>
+/// </remarks>
 public partial class KeyTransRecipientInfo : Asn1Encodable {
 	private DerInteger version;
 
@@ -54,19 +56,17 @@ public partial class KeyTransRecipientInfo : Asn1Encodable {
 		this.encryptedKey = (Asn1OctetString)seq.GetObjectAt(3);
 	}
 
-	/*
-	 * Return a KeyTransRecipientInfo object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link KeyTransRecipientInfo} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with KeyTransRecipientInfo structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a KeyTransRecipientInfo object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="KeyTransRecipientInfo"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with KeyTransRecipientInfo structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static KeyTransRecipientInfo GetInstance(object obj) {
 		if (obj is KeyTransRecipientInfo) {
 			return (KeyTransRecipientInfo)obj;
@@ -101,9 +101,7 @@ public partial class KeyTransRecipientInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
 		v.Add(version);

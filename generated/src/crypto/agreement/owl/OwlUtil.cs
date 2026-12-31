@@ -15,42 +15,37 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Internal primitives needed for an Owl exchange.
- * <p>
- * These operations are package-private implementation details of
- * {@link OwlClient} / {@link OwlServer} (and the registration drivers
- * {@link OwlClientRegistration} / {@link OwlServerRegistration}). They are not
- * part of the public Owl API and may change without notice; callers should drive
- * exchanges through those classes rather than against these primitives directly.
- */
+/// <summary>Internal primitives needed for an Owl exchange.</summary>
+/// <remarks>
+/// These operations are package-private implementation details of
+/// <see cref="OwlClient"/> / <see cref="OwlServer"/> (and the registration drivers
+/// <see cref="OwlClientRegistration"/> / <see cref="OwlServerRegistration"/>). They are not
+/// part of the public Owl API and may change without notice; callers should drive
+/// exchanges through those classes rather than against these primitives directly.
+/// </remarks>
 internal partial class OwlUtil {
 	internal static readonly BigInteger ZERO = BigInteger.ValueOf(0);
 
 	internal static readonly BigInteger ONE = BigInteger.ValueOf(1);
 
-	/*
-	 * Return a value that can be used as x1, x2, x3 or x4 during round 1.
-	 * <p>
-	 * The returned value is a random value in the range <code>[1, n-1]</code>.
-	 * @param n The order of the base point
-	 * @param random SecureRandom
-	 * @return A random value within [1, n-1]
-	 */
+	/// <summary>Return a value that can be used as x1, x2, x3 or x4 during round 1.</summary>
+	/// <param name="n">The order of the base point</param>
+	/// <param name="random">SecureRandom</param>
+	/// <returns>A random value within [1, n-1]</returns>
+	/// <remarks>The returned value is a random value in the range <c>[1, n-1]</c>.</remarks>
 	internal static BigInteger GenerateX1(BigInteger n, SecureRandom random) {
 		BigInteger min = ONE;
 		BigInteger max = n.Subtract(ONE);
 		return BigIntegers.CreateRandomInRange(min, max, random);
 	}
 
-	/*
-	 * Calculate X = [G] * x as done in round 1.
-	 * Also used to calculate T = [G] * t as seen in the initial user registration
-	 *
-	 * @param g Base point G
-	 * @param x Scalar x
-	 * @return [G] * x
-	 */
+	/// <summary>
+	/// Calculate X = [G] * x as done in round 1.
+	/// Also used to calculate T = [G] * t as seen in the initial user registration
+	/// </summary>
+	/// <param name="g">Base point G</param>
+	/// <param name="x">Scalar x</param>
+	/// <returns>[G] * x</returns>
 	internal static ECPoint CalculateGx(ECPoint g, BigInteger x) {
 		// x is a private value - a round 1 secret, or at registration t = H(username||password):
 		// constant-time, not the curve's default wNAF multiplier (the curve carries its order -
@@ -58,15 +53,12 @@ internal partial class OwlUtil {
 		return ECAlgorithms.MultiplySecret(g, x);
 	}
 
-	/*
-	 * Calculate the combined public key GA = X1 * X3 * X4 from three public keys X1, X3 and X4.
-	 *
-	 * @param gx1 Public key X1
-	 * @param gx3 Public key X3
-	 * @param gx4 Public key X4
-	 * @return The combined public key
-	 * @throws CryptoException  if any of the parameters are the infinity point on the elliptic curve.
-	 */
+	/// <summary>Calculate the combined public key GA = X1 * X3 * X4 from three public keys X1, X3 and X4.</summary>
+	/// <param name="gx1">Public key X1</param>
+	/// <param name="gx3">Public key X3</param>
+	/// <param name="gx4">Public key X4</param>
+	/// <returns>The combined public key</returns>
+	/// <exception cref="CryptoException">if any of the parameters are the infinity point on the elliptic curve.</exception>
 	internal static ECPoint CalculateGA(ECPoint gx1, ECPoint gx3, ECPoint gx4) {
 		if (gx1.IsInfinity) {
 			throw new CryptoException("Public key X1 cannot be infinity");
@@ -84,40 +76,36 @@ internal partial class OwlUtil {
 		return Gx;
 	}
 
-	/*
-	 * Calculate x2 * pi mod n as done in second pass of Owl.
-	 *
-	 * @param n The order of the base point
-	 * @param x2 The private key x2
-	 * @param pi pi = H(t) mod n
-	 * @return x2 * pi mod n
-	 */
+	/// <summary>Calculate x2 * pi mod n as done in second pass of Owl.</summary>
+	/// <param name="n">The order of the base point</param>
+	/// <param name="x2">The private key x2</param>
+	/// <param name="pi">pi = H(t) mod n</param>
+	/// <returns>x2 * pi mod n</returns>
 	internal static BigInteger CalculateX2s(BigInteger n, BigInteger x2, BigInteger pi) {
 		return x2.Multiply(pi).Mod(n);
 	}
 
-	/*
-	 * Calculate the public key from a base point and a scalar - alpha or beta as done in the second pass.
-	 * @param gA Base point
-	 * @param x2pi Scalar
-	 * @return [gA] * x2pi
-	 */
+	/// <summary>
+	/// Calculate the public key from a base point and a scalar - alpha or beta as done in the second pass.
+	/// </summary>
+	/// <param name="gA">Base point</param>
+	/// <param name="x2pi">Scalar</param>
+	/// <returns>[gA] * x2pi</returns>
 	internal static ECPoint CalculateA(ECPoint gA, BigInteger x2pi) {
 		// alpha = Galpha^(x*pi); x2pi combines a private value with the password-derived pi:
 		// constant-time
 		return ECAlgorithms.MultiplySecret(gA, x2pi);
 	}
 
-	/*
-	 * Calculate t for the user's initial registration onto the server.
-	 * t is calculated by H(username||password) mod n
-	 *
-	 * @param n The order of the base point
-	 * @param string xxx
-	 * @param digest Instance of Digest
-	 * @return t = H(username||password) mod n
-	 * @throws CryptoException if t = 0 mod n
-	 */
+	/// <summary>
+	/// Calculate t for the user's initial registration onto the server.
+	/// t is calculated by H(username||password) mod n
+	/// </summary>
+	/// <param name="n">The order of the base point</param>
+	/// <param name="string">xxx</param>
+	/// <param name="digest">Instance of Digest</param>
+	/// <returns>t = H(username||password) mod n</returns>
+	/// <exception cref="CryptoException">if t = 0 mod n</exception>
 	internal static BigInteger CalculateT(BigInteger n, string @string, IDigest digest) {
 		BigInteger t = CalculateHash(@string, digest).Mod(n);
 		if (t.Signum() == 0) {
@@ -126,15 +114,12 @@ internal partial class OwlUtil {
 		return t;
 	}
 
-	/*
-	 *  Calculate pi = H(t) mod(n) for initial registration.
-	 *
-	 * @param n The order of the base point
-	 * @param t t = H(username||password) mod n
-	 * @param digest Instance of a one-way hash
-	 * @return pi
-	 * @throws CryptoException When pi = 0 mod n
-	 */
+	/// <summary>Calculate pi = H(t) mod(n) for initial registration.</summary>
+	/// <param name="n">The order of the base point</param>
+	/// <param name="t">t = H(username||password) mod n</param>
+	/// <param name="digest">Instance of a one-way hash</param>
+	/// <returns>pi</returns>
+	/// <exception cref="CryptoException">When pi = 0 mod n</exception>
 	internal static BigInteger CalculatePi(BigInteger n, BigInteger t, IDigest digest) {
 		BigInteger pi = CalculateHash(t, digest).Mod(n);
 		if (pi.CompareTo(BigInteger.ZERO) == 0) {
@@ -143,19 +128,18 @@ internal partial class OwlUtil {
 		return pi;
 	}
 
-	/*
-	 * Calculate a zero-knowledge proof of x using Schnorr's signature.
-	 * The returned object has two fields {V = [G] * v, r = v-x*h} for x.
-	 *
-	 * @param generator The base point on the curve
-	 * @param n The order of the base point
-	 * @param x The private key
-	 * @param X The public key
-	 * @param digest Instance of a one-way hash
-	 * @param userID The identity of the prover
-	 * @param random Instance of a secure random number generator
-	 * @return {@link ECSchnorrZKP}
-	 */
+	/// <summary>
+	/// Calculate a zero-knowledge proof of x using Schnorr's signature.
+	/// The returned object has two fields {V = [G] * v, r = v-x*h} for x.
+	/// </summary>
+	/// <param name="generator">The base point on the curve</param>
+	/// <param name="n">The order of the base point</param>
+	/// <param name="x">The private key</param>
+	/// <param name="X">The public key</param>
+	/// <param name="digest">Instance of a one-way hash</param>
+	/// <param name="userID">The identity of the prover</param>
+	/// <param name="random">Instance of a secure random number generator</param>
+	/// <returns><see cref="ECSchnorrZkp"/></returns>
 	internal static ECSchnorrZkp CalculateZeroknowledgeProof(ECPoint generator, BigInteger n, BigInteger x, ECPoint X, IDigest digest, string userID, SecureRandom random) {
 		/* Generate a random v from [1, n-1], and compute V = G*v */
 		BigInteger v = BigIntegers.CreateRandomInRange(BigInteger.ONE, n.Subtract(BigInteger.ONE), random);
@@ -219,22 +203,21 @@ internal partial class OwlUtil {
 		Arrays.Fill(byteArray, unchecked((byte)(0)));
 	}
 
-	/*
-	 * Validates the zero-knowledge proof (generated by
-	 * {@link #calculateZeroknowledgeProof(ECPoint, BigInteger, BigInteger, ECPoint, Digest, String, SecureRandom)})
-	 * is correct.
-	 *
-	 * @param generator The base point on the curve
-	 * @param X The public key
-	 * @param zkp The zero-knowledge proof {@link ECSchnorrZKP}
-	 * @param q The prime modulus for the coordinates
-	 * @param n The oder of the base point
-	 * @param curve The elliptic curve
-	 * @param coFactor The co-factor
-	 * @param userID The identity of the prover
-	 * @param digest Instance of a one-way hash
-	 * @throws CryptoException If the zero-knowledge proof is not correct
-	 */
+	/// <summary>
+	/// Validates the zero-knowledge proof (generated by
+	/// <c>calculateZeroknowledgeProof(ECPoint, BigInteger, BigInteger, ECPoint, Digest, String, SecureRandom)</c>)
+	/// is correct.
+	/// </summary>
+	/// <param name="generator">The base point on the curve</param>
+	/// <param name="X">The public key</param>
+	/// <param name="zkp">The zero-knowledge proof <see cref="ECSchnorrZkp"/></param>
+	/// <param name="q">The prime modulus for the coordinates</param>
+	/// <param name="n">The oder of the base point</param>
+	/// <param name="curve">The elliptic curve</param>
+	/// <param name="coFactor">The co-factor</param>
+	/// <param name="userID">The identity of the prover</param>
+	/// <param name="digest">Instance of a one-way hash</param>
+	/// <exception cref="CryptoException">If the zero-knowledge proof is not correct</exception>
 	internal static void ValidateZeroknowledgeProof(ECPoint generator, ECPoint X, ECSchnorrZkp zkp, BigInteger q, BigInteger n, ECCurve curve, BigInteger coFactor, string userID, IDigest digest) {
 		ECPoint V = zkp.GetV();
 		BigInteger r = zkp.Getr();
@@ -249,96 +232,90 @@ internal partial class OwlUtil {
 		}
 	}
 
-	/*
-	 * Validates that the given participant ids are not equal.
-	 * (For the Owl exchange, each participant must use a unique id.)
-	 *
-	 * @param participantId1 The identity of the first participant
-	 * @param participantId2 The identity of the second participate
-	 * @throws CryptoException if the participantId strings are equal.
-	 */
+	/// <summary>
+	/// Validates that the given participant ids are not equal.
+	/// (For the Owl exchange, each participant must use a unique id.)
+	/// </summary>
+	/// <param name="participantId1">The identity of the first participant</param>
+	/// <param name="participantId2">The identity of the second participate</param>
+	/// <exception cref="CryptoException">if the participantId strings are equal.</exception>
 	internal static void ValidateParticipantIdsDiffer(string participantId1, string participantId2) {
 		if (participantId1.Equals(participantId2)) {
 			throw new CryptoException("Both participants are using the same participantId (" + participantId1 + "). This is not allowed. " + "Each participant must use a unique participantId.");
 		}
 	}
 
-	/*
-	 * Validates that the given participant ids are equal.
-	 * This is used to ensure that the payloads received from
-	 * each round all come from the same participant (client/server).
-	 *
-	 * @param expectedParticipantId The expected participant's identity
-	 * @param actualParticipantId The actual participate's identity
-
-	 * @throws CryptoException if the participantId strings are equal.
-	 */
+	/// <summary>
+	/// Validates that the given participant ids are equal.
+	/// This is used to ensure that the payloads received from
+	/// each round all come from the same participant (client/server).
+	/// </summary>
+	/// <param name="expectedParticipantId">The expected participant's identity</param>
+	/// <param name="actualParticipantId">The actual participate's identity</param>
+	/// <exception cref="CryptoException">if the participantId strings are equal.</exception>
 	internal static void ValidateParticipantIdsEqual(string expectedParticipantId, string actualParticipantId) {
 		if (!expectedParticipantId.Equals(actualParticipantId)) {
 			throw new CryptoException("Received payload from incorrect partner (" + actualParticipantId + "). Expected to receive payload from " + expectedParticipantId + ".");
 		}
 	}
 
-	/*
-	 * Validates that the given object is not null.
-	 *
-	 * @param object      object in question
-	 * @param description name of the object (to be used in exception message)
-	 * @throws NullPointerException if the object is null.
-	 */
+	/// <summary>Validates that the given object is not null.</summary>
+	/// <param name="object">object in question</param>
+	/// <param name="description">name of the object (to be used in exception message)</param>
+	/// <remarks>Throws <c>NullPointerException</c> if the object is null.</remarks>
 	internal static void ValidateNotNull(object @object, string description) {
 		if (@object == null) {
 			throw new System.ArgumentNullException(null, description + " must not be null");
 		}
 	}
 
-	/*
-	 * Calculates the keying material, which can be done after {@link OwlClient#authenticationFinish(OwlAuthenticationServerResponse)} has completed
-	 * for client and when {@link OwlServer#authenticationServerEnd(OwlAuthenticationFinish)} has completed for server.
-	 * A session key must be derived from this key material using a secure key derivation function (KDF).
-	 * The KDF used to derive the key is handled externally (i.e. not by {@link OwlServer} or {@link OwlClient}).
-	 * <pre>
-	 * KeyingMaterial = [Beta - [X4] * x2pi] * x2
-	 * </pre>
-	 *
-	 * @param gx4 Public key X4 = x4 * [G]
-	 * @param x2 Private key x2
-	 * @param x2pi Private key x2*pi
-	 * @param B The public key Beta
-	 * @return Raw key material K = [Beta - [X4] * x2pi] * x2)
-	 */
+	/// <summary>
+	/// Calculates the keying material, which can be done after <see cref="OwlClient.AuthenticationFinish"/> has completed
+	/// for client and when <see cref="OwlServer.AuthenticationServerEnd"/> has completed for server.
+	/// A session key must be derived from this key material using a secure key derivation function (KDF).
+	/// The KDF used to derive the key is handled externally (i.e. not by <see cref="OwlServer"/> or <see cref="OwlClient"/>).
+	/// </summary>
+	/// <param name="gx4">Public key X4 = x4 * [G]</param>
+	/// <param name="x2">Private key x2</param>
+	/// <param name="x2pi">Private key x2*pi</param>
+	/// <param name="B">The public key Beta</param>
+	/// <returns>Raw key material K = [Beta - [X4] * x2pi] * x2)</returns>
+	/// <remarks>
+	/// <code>
+	/// KeyingMaterial = [Beta - [X4] * x2pi] * x2
+	/// </code>
+	/// </remarks>
 	internal static ECPoint CalculateKeyingMaterial(ECPoint gx4, BigInteger x2, BigInteger x2pi, ECPoint B) {
 		// both scalars are secret - x2pi combines a private value with the password-derived pi,
 		// and x2 is private - so both multiplications are constant-time
 		return ECAlgorithms.MultiplySecret(B.Subtract(ECAlgorithms.MultiplySecret(gx4, x2pi)), x2);
 	}
 
-	/*
-	 * Calculates the 'transcript' which is, in order, everything communicated between the two parties
-	 * in the login authentication protocol used to compute a common session key.
-	 * Transcript is required for the calculation of r, as a compiler is used
-	 * to prove the knowledge of t in an asymmetric setting.
-	 * For more information: <a href= "https://eprint.iacr.org/2023/768.pdf"> Owl: An Augmented Password-Authenticated
-	 * Key Exchange Scheme </a>
-	 *
-	 * @param rawKey Raw key material
-	 * @param clientId Client identity
-	 * @param gx1 Public key X1
-	 * @param gx2 Public key X2
-	 * @param knowledgeProofX1 Zero-knowledge proof for X1
-	 * @param knowledgeProofX2 Zero-knowledge proof for X2
-	 * @param serverId Server identity
-	 * @param gx3 Public key X3
-	 * @param gx4 Public key X4
-	 * @param knowledgeProofX3 Zero-knowledge proof for X3
-	 * @param knowledgeProofX4 Zero-knowledege proof for X4
-	 * @param beta Public key Beta
-	 * @param knowledgeProofBeta Zero-knowledge proof for Beta
-	 * @param alpha Public key Alpha
-	 * @param knowledgeProofAlpha Zero-knowledge proof for Alpha
-	 * @param digest Instance of MAC
-	 * @return Transcript
-	 */
+	/// <summary>
+	/// Calculates the 'transcript' which is, in order, everything communicated between the two parties
+	/// in the login authentication protocol used to compute a common session key.
+	/// Transcript is required for the calculation of r, as a compiler is used
+	/// to prove the knowledge of t in an asymmetric setting.
+	/// For more information: <see href="https://eprint.iacr.org/2023/768.pdf"> Owl: An Augmented Password-Authenticated
+	/// Key Exchange Scheme </see>
+	/// </summary>
+	/// <param name="rawKey">Raw key material</param>
+	/// <param name="clientId">Client identity</param>
+	/// <param name="gx1">Public key X1</param>
+	/// <param name="gx2">Public key X2</param>
+	/// <param name="knowledgeProofX1">Zero-knowledge proof for X1</param>
+	/// <param name="knowledgeProofX2">Zero-knowledge proof for X2</param>
+	/// <param name="serverId">Server identity</param>
+	/// <param name="gx3">Public key X3</param>
+	/// <param name="gx4">Public key X4</param>
+	/// <param name="knowledgeProofX3">Zero-knowledge proof for X3</param>
+	/// <param name="knowledgeProofX4">Zero-knowledege proof for X4</param>
+	/// <param name="beta">Public key Beta</param>
+	/// <param name="knowledgeProofBeta">Zero-knowledge proof for Beta</param>
+	/// <param name="alpha">Public key Alpha</param>
+	/// <param name="knowledgeProofAlpha">Zero-knowledge proof for Alpha</param>
+	/// <param name="digest">Instance of MAC</param>
+	/// <returns>Transcript</returns>
 	internal static BigInteger CalculateTranscript(ECPoint rawKey, string clientId, ECPoint gx1, ECPoint gx2, ECSchnorrZkp knowledgeProofX1, ECSchnorrZkp knowledgeProofX2, string serverId, ECPoint gx3, ECPoint gx4, ECSchnorrZkp knowledgeProofX3, ECSchnorrZkp knowledgeProofX4, ECPoint beta, ECSchnorrZkp knowledgeProofBeta, ECPoint alpha, ECSchnorrZkp knowledgeProofAlpha, IDigest digest) {
 		digest.Reset();
 		UpdateDigestIncludingSize(digest, rawKey);
@@ -367,45 +344,36 @@ internal partial class OwlUtil {
 		return new BigInteger(output);
 	}
 
-	/*
-	 * Calculates r = x1 - t * h mod n, where h is the hashed key+transcript.
-	 *
-	 * @param x1 Private key x1
-	 * @param t t = H(username||password) mod n
-	 * @param hTranscript Transcript
-	 * @param n Order of the base point
-	 * @return r
-	 */
+	/// <summary>Calculates r = x1 - t * h mod n, where h is the hashed key+transcript.</summary>
+	/// <param name="x1">Private key x1</param>
+	/// <param name="t">t = H(username||password) mod n</param>
+	/// <param name="hTranscript">Transcript</param>
+	/// <param name="n">Order of the base point</param>
+	/// <returns>r</returns>
 	internal static BigInteger CalculateR(BigInteger x1, BigInteger t, BigInteger hTranscript, BigInteger n) {
 		return x1.Subtract(t.Multiply(hTranscript)).Mod(n);
 	}
 
-	/*
-	 * Validates r by checking [g] * r + [T] * h equals X1
-	 *
-	 * @param r The client response r
-	 * @param gx1 Public key X1
-	 * @param h Transcript
-	 * @param gt Password verifier T
-	 * @param g Base point
-	 * @param n order of the base point
-	 * @throws CryptoException  if the validation fails i.e the values do not equal.
-	 */
+	/// <summary>Validates r by checking [g] * r + [T] * h equals X1</summary>
+	/// <param name="r">The client response r</param>
+	/// <param name="gx1">Public key X1</param>
+	/// <param name="h">Transcript</param>
+	/// <param name="gt">Password verifier T</param>
+	/// <param name="g">Base point</param>
+	/// <param name="n">order of the base point</param>
+	/// <exception cref="CryptoException">if the validation fails i.e the values do not equal.</exception>
 	internal static void ValidateR(BigInteger r, ECPoint gx1, BigInteger h, ECPoint gt, ECPoint g, BigInteger n) {
 		if (!g.Multiply(r).Add(gt.Multiply(h.Mod(n))).Equals(gx1)) {
 			throw new CryptoException("Verification for r failed, g^r . T^h = X1 must be true");
 		}
 	}
 
-	/*
-	 * Validates that an EC point X is a valid public key on the designated elliptic curve.
-	 *
-	 * @param X Public key
-	 * @param curve Elliptic curve
-	 * @param q Prime field for the coordinates
-	 * @param coFactor Co-factor
-	 * @throws CryptoException if the public key validation fails
-	 */
+	/// <summary>Validates that an EC point X is a valid public key on the designated elliptic curve.</summary>
+	/// <param name="X">Public key</param>
+	/// <param name="curve">Elliptic curve</param>
+	/// <param name="q">Prime field for the coordinates</param>
+	/// <param name="coFactor">Co-factor</param>
+	/// <exception cref="CryptoException">if the public key validation fails</exception>
 	internal static void ValidatePublicKey(ECPoint X, ECCurve curve, BigInteger q, BigInteger coFactor) {
 		/* Public key validation based on the following paper (Sec 3)
 		 * Antipa, A., Brown, D., Menezes, A., Struik, R. and Vanstone, S.,
@@ -435,36 +403,37 @@ internal partial class OwlUtil {
 		}
 	}
 
-	/*
-	 * Calculates the MacTag (to be used for key confirmation), as defined by
-	 * <a href= "https://csrc.nist.gov/pubs/sp/800/56/a/r3/final">NIST SP 800-56A Revision 3</a>,
-	 * Section 5.9.1 Unilateral Key Confirmation for Key Agreement Schemes.
-	 * <pre>
-	 * MacTag = HMAC(MacKey, MacLen, MacData)
-	 *
-	 * MacKey = H(K || "Owl_KC")
-	 *
-	 * MacData = "KC_1_U" || participantId || partnerParticipantId || gx1 || gx2 || gx3 || gx4
-	 *
-	 * Note that both participants use "KC_1_U" because the sender of the key confirmation message
-	 * is always the initiator for key confirmation.
-	 *
-	 * HMAC = {@link HMac} used with the given {@link Digest}
-	 * H = The given {@link Digest}
-	 * MacOutputBits = MacTagBits, hence truncation function omitted.
-	 * MacLen = length of MacTag
-	 * </pre>
-	 *
-	 * @param participantId Participant's identity
-	 * @param partnerParticipantId The other participant's identity
-	 * @param gx1 Public key X1
-	 * @param gx2 Public key X2
-	 * @param gx3 Public key X3
-	 * @param gx4 Public key X4
-	 * @param keyingMaterial Keying material
-	 * @param digest Instance of a one-way hash
-	 * @return MacTag for key confirmation
-	 */
+	/// <summary>
+	/// Calculates the MacTag (to be used for key confirmation), as defined by
+	/// <see href="https://csrc.nist.gov/pubs/sp/800/56/a/r3/final">NIST SP 800-56A Revision 3</see>,
+	/// Section 5.9.1 Unilateral Key Confirmation for Key Agreement Schemes.
+	/// </summary>
+	/// <param name="participantId">Participant's identity</param>
+	/// <param name="partnerParticipantId">The other participant's identity</param>
+	/// <param name="gx1">Public key X1</param>
+	/// <param name="gx2">Public key X2</param>
+	/// <param name="gx3">Public key X3</param>
+	/// <param name="gx4">Public key X4</param>
+	/// <param name="keyingMaterial">Keying material</param>
+	/// <param name="digest">Instance of a one-way hash</param>
+	/// <returns>MacTag for key confirmation</returns>
+	/// <remarks>
+	/// <code>
+	/// MacTag = HMAC(MacKey, MacLen, MacData)
+	///
+	/// MacKey = H(K || "Owl_KC")
+	///
+	/// MacData = "KC_1_U" || participantId || partnerParticipantId || gx1 || gx2 || gx3 || gx4
+	///
+	/// Note that both participants use "KC_1_U" because the sender of the key confirmation message
+	/// is always the initiator for key confirmation.
+	///
+	/// HMAC = HMac used with the given Digest
+	/// H = The given Digest
+	/// MacOutputBits = MacTagBits, hence truncation function omitted.
+	/// MacLen = length of MacTag
+	/// </code>
+	/// </remarks>
 	internal static BigInteger CalculateMacTag(string participantId, string partnerParticipantId, ECPoint gx1, ECPoint gx2, ECPoint gx3, ECPoint gx4, BigInteger keyingMaterial, IDigest digest) {
 		byte[] macKey = CalculateMacKey(keyingMaterial, digest);
 		HMac mac = new HMac(digest);
@@ -485,16 +454,17 @@ internal partial class OwlUtil {
 		return new BigInteger(macOutput);
 	}
 
-	/*
-	 * Calculates the MacKey (i.e. the key to use when calculating the MagTag for key confirmation).
-	 * <pre>
-	 * MacKey = H(K || "Owl_KC")
-	 * </pre>
-	 *
-	 * @param keyingMaterial Keying material K
-	 * @param digest Instance of a one-way hash
-	 * @return H(K || "Owl_KC")
-	 */
+	/// <summary>
+	/// Calculates the MacKey (i.e. the key to use when calculating the MagTag for key confirmation).
+	/// </summary>
+	/// <param name="keyingMaterial">Keying material K</param>
+	/// <param name="digest">Instance of a one-way hash</param>
+	/// <returns>H(K || "Owl_KC")</returns>
+	/// <remarks>
+	/// <code>
+	/// MacKey = H(K || "Owl_KC")
+	/// </code>
+	/// </remarks>
 	private static byte[] CalculateMacKey(BigInteger keyingMaterial, IDigest digest) {
 		digest.Reset();
 		UpdateDigest(digest, keyingMaterial);
@@ -507,20 +477,17 @@ internal partial class OwlUtil {
 		return output;
 	}
 
-	/*
-	 * Validates the MacTag received from the partner participant.
-	 *
-	 * @param participantId The participant's identity
-	 * @param partnerParticipantId The other participant's identity
-	 * @param gx1 Public key X1
-	 * @param gx2 Public key X2
-	 * @param gx3 Public key X3
-	 * @param gx4 Public key X4
-	 * @param keyingMaterial Keying material
-	 * @param digest Instance of a one-way hash
-	 * @param partnerMacTag The MacTag received from the partner.
-	 * @throws CryptoException if the participantId strings are equal
-	 */
+	/// <summary>Validates the MacTag received from the partner participant.</summary>
+	/// <param name="participantId">The participant's identity</param>
+	/// <param name="partnerParticipantId">The other participant's identity</param>
+	/// <param name="gx1">Public key X1</param>
+	/// <param name="gx2">Public key X2</param>
+	/// <param name="gx3">Public key X3</param>
+	/// <param name="gx4">Public key X4</param>
+	/// <param name="keyingMaterial">Keying material</param>
+	/// <param name="digest">Instance of a one-way hash</param>
+	/// <param name="partnerMacTag">The MacTag received from the partner.</param>
+	/// <exception cref="CryptoException">if the participantId strings are equal</exception>
 	internal static void ValidateMacTag(string participantId, string partnerParticipantId, ECPoint gx1, ECPoint gx2, ECPoint gx3, ECPoint gx4, BigInteger keyingMaterial, IDigest digest, BigInteger partnerMacTag) {
 		/*
 		 * Calculate the expected MacTag using the parameters as the partner

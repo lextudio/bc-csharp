@@ -74,16 +74,17 @@ public partial class TlsExtensionsUtilities {
 		return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(extensions_ == null ? new Hashtable<object, object>() : extensions_);
 	}
 
-	/*
-	 * Drop the "status_request" / "status_request_v2" echoes a stored session may be carrying, for a
-	 * server about to replay that session's extensions on an abbreviated handshake.
-	 * <p/>
-	 * The echo announces a CertificateStatus message to follow, and an abbreviated handshake sends
-	 * neither a Certificate nor a CertificateStatus - so replaying it leaves the client with an
-	 * extension that answers nothing, and one the resuming ClientHello may not even have offered.
-	 * RFC 5246 sec. 7.4.1.4 has a client abort with unsupported_extension over an extension it did
-	 * not request, so this is not something to leave to the client's forbearance.
-	 */
+	/// <summary>
+	/// Drop the "status_request" / "status_request_v2" echoes a stored session may be carrying, for a
+	/// server about to replay that session's extensions on an abbreviated handshake.
+	/// </summary>
+	/// <remarks>
+	/// The echo announces a CertificateStatus message to follow, and an abbreviated handshake sends
+	/// neither a Certificate nor a CertificateStatus - so replaying it leaves the client with an
+	/// extension that answers nothing, and one the resuming ClientHello may not even have offered.
+	/// RFC 5246 sec. 7.4.1.4 has a client abort with unsupported_extension over an extension it did
+	/// not request, so this is not something to leave to the client's forbearance.
+	/// </remarks>
 	internal static void RemoveStatusRequestExtensions(Hashtable<object, object> extensions) {
 		if (extensions != null) {
 			extensions.Remove(EXT_status_request);
@@ -91,9 +92,7 @@ public partial class TlsExtensionsUtilities {
 		}
 	}
 
-	/*
-	 * @param protocolNameList a {@link Vector} of {@link ProtocolName}
-	 */
+	/// <param name="protocolNameList">a <c>Vector</c> of <see cref="ProtocolName"/></param>
 	public static void AddAlpnExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ProtocolName> protocolNameList) {
 		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		Vector<object> protocolNameList_ = Org.BouncyCastle.Sharpen.NetCollections.From(protocolNameList, (Vector<object>)null);
@@ -313,9 +312,7 @@ public partial class TlsExtensionsUtilities {
 		extensions_.Put(EXT_trusted_ca_keys, CreateTrustedCAKeysExtensionServer());
 	}
 
-	/*
-	 * @return a {@link Vector} of {@link ProtocolName}
-	 */
+	/// <returns>a <c>Vector</c> of <see cref="ProtocolName"/></returns>
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ProtocolName> GetAlpnExtensionClient(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions) {
 		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_application_layer_protocol_negotiation);
@@ -346,9 +343,7 @@ public partial class TlsExtensionsUtilities {
 		return extensionData == null ? (short)unchecked((short)(-1)) : ReadCertificateTypeExtensionServer(extensionData);
 	}
 
-	/*
-	 * @deprecated Use version without defaultValue instead
-	 */
+	/// <remarks>Deprecated. Use version without defaultValue instead</remarks>
 	public static short GetClientCertificateTypeExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short defaultValue) {
 		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_client_certificate_type);
@@ -457,9 +452,7 @@ public partial class TlsExtensionsUtilities {
 		return extensionData == null ? (short)unchecked((short)(-1)) : ReadCertificateTypeExtensionServer(extensionData);
 	}
 
-	/*
-	 * @deprecated Use version without defaultValue instead
-	 */
+	/// <remarks>Deprecated. Use version without defaultValue instead</remarks>
 	public static short GetServerCertificateTypeExtensionServer(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> extensions, short defaultValue) {
 		Hashtable<object, object> extensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(extensions, (Hashtable<object, object>)null);
 		byte[] extensionData = TlsUtilities.GetExtensionData(extensions_, EXT_server_certificate_type);
@@ -574,9 +567,7 @@ public partial class TlsExtensionsUtilities {
 		return extensionData == null ? false : ReadTrustedCAKeysExtensionServer(extensionData);
 	}
 
-	/*
-	 * @param protocolNameList a {@link Vector} of {@link ProtocolName}
-	 */
+	/// <param name="protocolNameList">a <c>Vector</c> of <see cref="ProtocolName"/></param>
 	public static byte[] CreateAlpnExtensionClient(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ProtocolName> protocolNameList) {
 		Vector<object> protocolNameList_ = Org.BouncyCastle.Sharpen.NetCollections.From(protocolNameList, (Vector<object>)null);
 		if (protocolNameList_ == null || protocolNameList_.Size() < 1) {
@@ -608,7 +599,7 @@ public partial class TlsExtensionsUtilities {
 		TlsUtilities.WriteUint16(0, buf);
 		for (int i = 0; i < authorities_.Size(); ++i) {
 			X500Name authority = (X500Name)authorities_.ElementAt(i);
-			byte[] derEncoding = authority.GetEncoded(IAsn1Encoding.DER);
+			byte[] derEncoding = authority.GetEncoded(IAsn1Encoding.Der);
 			TlsUtilities.WriteOpaque16(derEncoding, buf);
 		}
 		return PatchOpaque16(buf);
@@ -724,7 +715,7 @@ public partial class TlsExtensionsUtilities {
 				if (null == certificateExtensionOID || null == certificateExtensionValues) {
 					throw new TlsFatalAlert(AlertDescription.internal_error);
 				}
-				byte[] derEncoding = certificateExtensionOID.GetEncoded(IAsn1Encoding.DER);
+				byte[] derEncoding = certificateExtensionOID.GetEncoded(IAsn1Encoding.Der);
 				TlsUtilities.WriteOpaque8(derEncoding, buf);
 				TlsUtilities.WriteOpaque16(certificateExtensionValues, buf);
 			}
@@ -803,17 +794,18 @@ public partial class TlsExtensionsUtilities {
 		return buf.ToByteArray();
 	}
 
-	/*
-	 * The "status_request" extension a server puts on a TLS 1.3 CertificateEntry. RFC 8446
-	 * sec. 4.4.2.1: "In TLS 1.3, the server's OCSP information is carried in an extension in the
-	 * CertificateEntry containing the associated certificate", and "the body of the "status_request"
-	 * extension from the server MUST be a CertificateStatus structure as defined in [RFC6066]" - so
-	 * unlike the TLS 1.2 ServerHello echo, which is empty, this one carries the response itself.
-	 *
-	 * @param certificateStatus the status to carry, which must be of type
-	 *                          {@link CertificateStatusType#ocsp} - the ocsp_multi form belongs to
-	 *                          the status_request_v2 extension RFC 8446 deprecated.
-	 */
+	/// <summary>
+	/// The "status_request" extension a server puts on a TLS 1.3 CertificateEntry. RFC 8446
+	/// sec. 4.4.2.1: "In TLS 1.3, the server's OCSP information is carried in an extension in the
+	/// CertificateEntry containing the associated certificate", and "the body of the "status_request"
+	/// extension from the server MUST be a CertificateStatus structure as defined in [RFC6066]" - so
+	/// unlike the TLS 1.2 ServerHello echo, which is empty, this one carries the response itself.
+	/// </summary>
+	/// <param name="certificateStatus">
+	/// the status to carry, which must be of type
+	///                          <see cref="CertificateStatusType.ocsp"/> - the ocsp_multi form belongs to
+	///                          the status_request_v2 extension RFC 8446 deprecated.
+	/// </param>
 	public static byte[] CreateStatusRequestExtension13(CertificateStatus certificateStatus) {
 		if (certificateStatus == null) {
 			throw new System.ArgumentException("'certificateStatus' cannot be null");
@@ -922,9 +914,7 @@ public partial class TlsExtensionsUtilities {
 		return true;
 	}
 
-	/*
-	 * @return a {@link Vector} of {@link ProtocolName}
-	 */
+	/// <returns>a <c>Vector</c> of <see cref="ProtocolName"/></returns>
 	public static System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.ProtocolName> ReadAlpnExtensionClient(byte[] extensionData) {
 		if (extensionData == null) {
 			throw new System.ArgumentException("'extensionData' cannot be null");
@@ -1185,15 +1175,16 @@ public partial class TlsExtensionsUtilities {
 		return statusRequest;
 	}
 
-	/*
-	 * The counterpart of {@link #createStatusRequestExtension13(CertificateStatus)}: the
-	 * CertificateStatus a server put on a TLS 1.3 CertificateEntry.
-	 * <p/>
-	 * RFC 8446 sec. 4.4.2.1 admits only the {@link CertificateStatusType#ocsp} form here, so
-	 * anything else - like the ocsp_multi of the deprecated status_request_v2 - is a decode_error
-	 * rather than something to pass on.
-	 */
-	public static CertificateStatus ReadStatusRequestExtension13(TlsContext context, byte[] extensionData) {
+	/// <summary>
+	/// The counterpart of <see cref="TlsExtensionsUtilities.CreateStatusRequestExtension13"/>: the
+	/// CertificateStatus a server put on a TLS 1.3 CertificateEntry.
+	/// </summary>
+	/// <remarks>
+	/// RFC 8446 sec. 4.4.2.1 admits only the <see cref="CertificateStatusType.ocsp"/> form here, so
+	/// anything else - like the ocsp_multi of the deprecated status_request_v2 - is a decode_error
+	/// rather than something to pass on.
+	/// </remarks>
+	public static CertificateStatus ReadStatusRequestExtension13(ITlsContext context, byte[] extensionData) {
 		if (extensionData == null) {
 			throw new System.ArgumentException("'extensionData' cannot be null");
 		}

@@ -5,11 +5,11 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
 public partial class ShamirSecretSplitter : ISecretSplitter {
 	public partial class Algorithm : Org.BouncyCastle.Sharpen.Enum {
-		public static readonly Algorithm AES = (Algorithm)new Algorithm().Init("AES", 0);
+		public static readonly Algorithm Aes = (Algorithm)new Algorithm().Init("AES", 0);
 
-		public static readonly Algorithm RSA = (Algorithm)new Algorithm().Init("RSA", 1);
+		public static readonly Algorithm Rsa = (Algorithm)new Algorithm().Init("RSA", 1);
 
-		private static readonly Algorithm[] values_ = { AES, RSA };
+		private static readonly Algorithm[] values_ = { Aes, Rsa };
 
 		public static Algorithm[] Values() {
 			return (Algorithm[])values_.Clone();
@@ -20,14 +20,13 @@ public partial class ShamirSecretSplitter : ISecretSplitter {
 		}
 	}
 
-	/*
-	 * The GF(256) arithmetic to use.
-	 *
-	 * @deprecated no longer selects anything. Mode.Table indexed log/exp tables with the secret being
-	 * split and with the share bytes, so which cache line it touched revealed them; both values now
-	 * use the same constant-time arithmetic. Use {@link #getInstance(Algorithm, int, SecureRandom)},
-	 * which takes no mode.
-	 */
+	/// <summary>The GF(256) arithmetic to use.</summary>
+	/// <remarks>
+	/// Deprecated. no longer selects anything. Mode.Table indexed log/exp tables with the secret being
+	/// split and with the share bytes, so which cache line it touched revealed them; both values now
+	/// use the same constant-time arithmetic. Use <see cref="ShamirSecretSplitter.GetInstance"/>,
+	/// which takes no mode.
+	/// </remarks>
 	public partial class Mode : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly Mode Native = (Mode)new Mode().Init("Native", 0);
 
@@ -46,28 +45,23 @@ public partial class ShamirSecretSplitter : ISecretSplitter {
 
 	private readonly Polynomial poly;
 
-	/*
-	 * Length of the secret
-	 */
+	/// <summary>Length of the secret</summary>
 	protected int l;
 
 	protected SecureRandom random;
 
-	/*
-	 * Create a splitter using constant-time GF(256) arithmetic.
-	 *
-	 * @param algorithm the reduction polynomial to work over.
-	 * @param l length in bytes of the secret to be split.
-	 * @param random source of randomness for the polynomial coefficients.
-	 */
+	/// <summary>Create a splitter using constant-time GF(256) arithmetic.</summary>
+	/// <param name="algorithm">the reduction polynomial to work over.</param>
+	/// <param name="l">length in bytes of the secret to be split.</param>
+	/// <param name="random">source of randomness for the polynomial coefficients.</param>
 	public static ShamirSecretSplitter GetInstance(ShamirSecretSplitter.Algorithm algorithm, int l, SecureRandom random) {
 		return new ShamirSecretSplitter(algorithm, l, random);
 	}
 
-	/*
-	 * @deprecated the mode is ignored - see {@link Mode}. Use
-	 * {@link #getInstance(Algorithm, int, SecureRandom)}.
-	 */
+	/// <remarks>
+	/// Deprecated. the mode is ignored - see <see cref="ShamirSecretSplitter.Mode"/>. Use
+	/// <see cref="ShamirSecretSplitter.GetInstance"/>.
+	/// </remarks>
 	public ShamirSecretSplitter(ShamirSecretSplitter.Algorithm algorithm, ShamirSecretSplitter.Mode mode, int l, SecureRandom random) : this(algorithm, l, random) {
 	}
 

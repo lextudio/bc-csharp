@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * An OutputStream for a TLS connection.
- */
+/// <summary>An OutputStream for a TLS connection.</summary>
 internal partial class TlsOutputStream : OutputStream {
 	private readonly TlsProtocol handler;
 

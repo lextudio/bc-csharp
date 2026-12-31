@@ -42,12 +42,12 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Generate an enveloped object that contains an CMS Enveloped Data object.</summary>
         [Obsolete("Use 'Generate(CmsTypedData, DerObjectIdentifier)' instead")]
-        public CmsEnvelopedData Generate(CmsProcessable content, string encryptionOid) =>
+        public CmsEnvelopedData Generate(ICmsProcessable content, string encryptionOid) =>
             Generate(CmsUtilities.GetTypedData(content), new DerObjectIdentifier(encryptionOid));
 
         /// <summary>Generate an enveloped object that contains an CMS Enveloped Data object.</summary>
         [Obsolete("Use 'Generate(CmsTypedData, DerObjectIdentifier, int)' instead")]
-        public CmsEnvelopedData Generate(CmsProcessable content, string encryptionOid, int keySize) =>
+        public CmsEnvelopedData Generate(ICmsProcessable content, string encryptionOid, int keySize) =>
             Generate(CmsUtilities.GetTypedData(content), new DerObjectIdentifier(encryptionOid), keySize);
 
         /// <summary>Generate an enveloped object that contains a CMS Enveloped Data object.</summary>
@@ -55,19 +55,19 @@ namespace Org.BouncyCastle.Cms
         /// <param name="cipherBuilder">The cipher builder supplying the content encryption key and algorithm.</param>
         /// <returns>The enveloped data.</returns>
         [Obsolete("Use 'Generate(CmsTypedData, ICipherBuilderWithKey)' instead")]
-        public CmsEnvelopedData Generate(CmsProcessable content, ICipherBuilderWithKey cipherBuilder) =>
+        public CmsEnvelopedData Generate(ICmsProcessable content, ICipherBuilderWithKey cipherBuilder) =>
             Generate(CmsUtilities.GetTypedData(content), cipherBuilder);
 
         /// <summary>Generate an enveloped object that contains an CMS Enveloped Data object.</summary>
-        public CmsEnvelopedData Generate(CmsTypedData content, DerObjectIdentifier encryptionOid) =>
+        public CmsEnvelopedData Generate(ICmsTypedData content, DerObjectIdentifier encryptionOid) =>
             Generate(content, encryptionOid, keySize: -1);
 
         /// <summary>Generate an enveloped object that contains an CMS Enveloped Data object.</summary>
-        public CmsEnvelopedData Generate(CmsTypedData content, DerObjectIdentifier encryptionOid, int keySize) =>
+        public CmsEnvelopedData Generate(ICmsTypedData content, DerObjectIdentifier encryptionOid, int keySize) =>
             Generate(content, new CmsContentEncryptorBuilder(m_random, encryptionOid, keySize).Build());
 
         /// <seealso cref="CmsContentEncryptorBuilder"/>
-        public CmsEnvelopedData Generate(CmsTypedData content, ICipherBuilderWithKey cipherBuilder)
+        public CmsEnvelopedData Generate(ICmsTypedData content, ICipherBuilderWithKey cipherBuilder)
         {
             KeyParameter contentEncryptionKey;
             EncryptedContentInfo encryptedContentInfo;
@@ -138,7 +138,7 @@ namespace Org.BouncyCastle.Cms
             var envelopedData = new EnvelopedData(originatorInfo, recipientInfos, encryptedContentInfo,
                 unprotectedAttrs);
 
-            var contentInfo = new ContentInfo(CmsObjectIdentifiers.EnvelopedData, envelopedData);
+            var contentInfo = new ContentInfo(ICmsObjectIdentifiers.EnvelopedData, envelopedData);
 
             return new CmsEnvelopedData(contentInfo);
         }

@@ -12,256 +12,158 @@ using Integers = Org.BouncyCastle.Utilities.Integers;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Blake3 implementation.
- */
+/// <summary>Blake3 implementation.</summary>
 public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
-	/*
-	 * Already outputting error.
-	 */
+	/// <summary>Already outputting error.</summary>
 	private const string ERR_OUTPUTTING = "Already outputting";
 
-	/*
-	 * Number of Words.
-	 */
+	/// <summary>Number of Words.</summary>
 	private const int NUMWORDS = 8;
 
-	/*
-	 * Number of Rounds.
-	 */
+	/// <summary>Number of Rounds.</summary>
 	private const int ROUNDS = 7;
 
-	/*
-	 * Buffer length.
-	 */
-	private const int BLOCKLEN = NUMWORDS * Integers.BYTES * 2;
+	/// <summary>Buffer length.</summary>
+	private const int BLOCKLEN = NUMWORDS * Integers.Bytes * 2;
 
-	/*
-	 * Chunk length.
-	 */
+	/// <summary>Chunk length.</summary>
 	private const int CHUNKLEN = 1024;
 
-	/*
-	 * ChunkStart Flag.
-	 */
+	/// <summary>ChunkStart Flag.</summary>
 	private const int CHUNKSTART = 1;
 
-	/*
-	 * ChunkEnd Flag.
-	 */
+	/// <summary>ChunkEnd Flag.</summary>
 	private const int CHUNKEND = 2;
 
-	/*
-	 * Parent Flag.
-	 */
+	/// <summary>Parent Flag.</summary>
 	private const int PARENT = 4;
 
-	/*
-	 * Root Flag.
-	 */
+	/// <summary>Root Flag.</summary>
 	private const int ROOT = 8;
 
-	/*
-	 * KeyedHash Flag.
-	 */
+	/// <summary>KeyedHash Flag.</summary>
 	private const int KEYEDHASH = 16;
 
-	/*
-	 * DeriveContext Flag.
-	 */
+	/// <summary>DeriveContext Flag.</summary>
 	private const int DERIVECONTEXT = 32;
 
-	/*
-	 * DeriveKey Flag.
-	 */
+	/// <summary>DeriveKey Flag.</summary>
 	private const int DERIVEKEY = 64;
 
-	/*
-	 * Chaining0 State Locations.
-	 */
+	/// <summary>Chaining0 State Locations.</summary>
 	private const int CHAINING0 = 0;
 
-	/*
-	 * Chaining1 State Location.
-	 */
+	/// <summary>Chaining1 State Location.</summary>
 	private const int CHAINING1 = 1;
 
-	/*
-	 * Chaining2 State Location.
-	 */
+	/// <summary>Chaining2 State Location.</summary>
 	private const int CHAINING2 = 2;
 
-	/*
-	 * Chaining3 State Location.
-	 */
+	/// <summary>Chaining3 State Location.</summary>
 	private const int CHAINING3 = 3;
 
-	/*
-	 * Chaining4 State Location.
-	 */
+	/// <summary>Chaining4 State Location.</summary>
 	private const int CHAINING4 = 4;
 
-	/*
-	 * Chaining5 State Location.
-	 */
+	/// <summary>Chaining5 State Location.</summary>
 	private const int CHAINING5 = 5;
 
-	/*
-	 * Chaining6 State Location.
-	 */
+	/// <summary>Chaining6 State Location.</summary>
 	private const int CHAINING6 = 6;
 
-	/*
-	 * Chaining7 State Location.
-	 */
+	/// <summary>Chaining7 State Location.</summary>
 	private const int CHAINING7 = 7;
 
-	/*
-	 * IV0 State Locations.
-	 */
+	/// <summary>IV0 State Locations.</summary>
 	private const int IV0 = 8;
 
-	/*
-	 * IV1 State Location.
-	 */
+	/// <summary>IV1 State Location.</summary>
 	private const int IV1 = 9;
 
-	/*
-	 * IV2 State Location.
-	 */
+	/// <summary>IV2 State Location.</summary>
 	private const int IV2 = 10;
 
-	/*
-	 * IV3 State Location.
-	 */
+	/// <summary>IV3 State Location.</summary>
 	private const int IV3 = 11;
 
-	/*
-	 * Count0 State Location.
-	 */
+	/// <summary>Count0 State Location.</summary>
 	private const int COUNT0 = 12;
 
-	/*
-	 * Count1 State Location.
-	 */
+	/// <summary>Count1 State Location.</summary>
 	private const int COUNT1 = 13;
 
-	/*
-	 * DataLen State Location.
-	 */
+	/// <summary>DataLen State Location.</summary>
 	private const int DATALEN = 14;
 
-	/*
-	 * Flags State Location.
-	 */
+	/// <summary>Flags State Location.</summary>
 	private const int FLAGS = 15;
 
-	/*
-	 * Blake3 Initialization Vector.
-	 */
+	/// <summary>Blake3 Initialization Vector.</summary>
 	private static readonly int[] IV = new int[] { 0x6a09e667, unchecked((int)0xbb67ae85), 0x3c6ef372, unchecked((int)0xa54ff53a), 0x510e527f, unchecked((int)0x9b05688c), 0x1f83d9ab, 0x5be0cd19 };
 
-	/*
-	 * The byte input/output buffer.
-	 */
+	/// <summary>The byte input/output buffer.</summary>
 	private readonly byte[] theBuffer = new byte[BLOCKLEN];
 
-	/*
-	 * The key.
-	 */
+	/// <summary>The key.</summary>
 	private readonly int[] theK = new int[NUMWORDS];
 
-	/*
-	 * The chaining value.
-	 */
+	/// <summary>The chaining value.</summary>
 	private readonly int[] theChaining = new int[NUMWORDS];
 
-	/*
-	 * The state.
-	 */
+	/// <summary>The state.</summary>
 	private readonly int[] theV = new int[NUMWORDS << 1];
 
-	/*
-	 * The message Buffer.
-	 */
+	/// <summary>The message Buffer.</summary>
 	private readonly int[] theM = new int[NUMWORDS << 1];
 
-	/*
-	 * The chainingStack.
-	 */
+	/// <summary>The chainingStack.</summary>
 	private readonly Stack<object> theStack = new Stack<object>();
 
-	/*
-	 * The default digestLength.
-	 */
+	/// <summary>The default digestLength.</summary>
 	private readonly int theDigestLen;
 
-	/*
-	 * Are we outputting?
-	 */
+	/// <summary>Are we outputting?</summary>
 	private bool outputting;
 
-	/*
-	 * How many more bytes can we output?
-	 */
+	/// <summary>How many more bytes can we output?</summary>
 	private long outputAvailable;
 
-	/*
-	 * The current mode.
-	 */
+	/// <summary>The current mode.</summary>
 	private int theMode;
 
-	/*
-	 * The output mode.
-	 */
+	/// <summary>The output mode.</summary>
 	private int theOutputMode;
 
-	/*
-	 * The output dataLen.
-	 */
+	/// <summary>The output dataLen.</summary>
 	private int theOutputDataLen;
 
-	/*
-	 * The block counter.
-	 */
+	/// <summary>The block counter.</summary>
 	private long theCounter;
 
-	/*
-	 * The # of bytes in the current block.
-	 */
+	/// <summary>The # of bytes in the current block.</summary>
 	private int theCurrBytes;
 
-	/*
-	 * The position of the next byte in the buffer.
-	 */
+	/// <summary>The position of the next byte in the buffer.</summary>
 	private int thePos;
 
 	// digest purpose
 	private readonly CryptoServicePurpose purpose;
 
-	/*
-	 * Constructor.
-	 */
+	/// <summary>Constructor.</summary>
 	public Blake3Digest() : this((BLOCKLEN >> 1) * 8) {
 	}
 
-	/*
-	 * Constructor.
-	 *
-	 * @param pDigestSize the default digest size (in bits)
-	 */
-	public Blake3Digest(int pDigestSize) : this(pDigestSize > 100 ? pDigestSize : pDigestSize * 8, CryptoServicePurpose.ANY) {
+	/// <summary>Constructor.</summary>
+	/// <param name="pDigestSize">the default digest size (in bits)</param>
+	public Blake3Digest(int pDigestSize) : this(pDigestSize > 100 ? pDigestSize : pDigestSize * 8, CryptoServicePurpose.Any) {
 		// In aid of less confusion -this is to deal with the fact the
 		// original checkin for this has the digest length in bytes
 		// and every other digest we have doesn't....
 	}
 
-	/*
-	 * Base constructor with purpose.
-	 *
-	 * @param pDigestSize size of digest (in bits)
-	 * @param purpose usage purpose.
-	 */
+	/// <summary>Base constructor with purpose.</summary>
+	/// <param name="pDigestSize">size of digest (in bits)</param>
+	/// <param name="purpose">usage purpose.</param>
 	public Blake3Digest(int pDigestSize, CryptoServicePurpose purpose) {
 		this.purpose = purpose;
 		theDigestLen = pDigestSize / 8;
@@ -269,11 +171,8 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		Init(null);
 	}
 
-	/*
-	 * Constructor.
-	 *
-	 * @param pSource the source digest.
-	 */
+	/// <summary>Constructor.</summary>
+	/// <param name="pSource">the source digest.</param>
 	public Blake3Digest(Blake3Digest pSource) {
 		/* Copy default digest length */
 		theDigestLen = pSource.theDigestLen;
@@ -282,8 +181,10 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		Reset(pSource);
 	}
 
-	public virtual int GetByteLength() {
-		return BLOCKLEN;
+	public virtual int ByteLength {
+		get {
+			return BLOCKLEN;
+		}
 	}
 
 	public virtual string AlgorithmName {
@@ -296,11 +197,8 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		return theDigestLen;
 	}
 
-	/*
-	 * Initialise.
-	 *
-	 * @param pParams the parameters.
-	 */
+	/// <summary>Initialise.</summary>
+	/// <param name="pParams">the parameters.</param>
 	public virtual void Init(Blake3Parameters pParams) {
 		/* Access key/context */
 		byte[] myKey = pParams == null ? null : pParams.GetKey();
@@ -486,12 +384,9 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		return new Blake3Digest(this);
 	}
 
-	/*
-	 * Compress next block of the message.
-	 *
-	 * @param pMessage the message buffer
-	 * @param pMsgPos  the position within the message buffer
-	 */
+	/// <summary>Compress next block of the message.</summary>
+	/// <param name="pMessage">the message buffer</param>
+	/// <param name="pMsgPos">the position within the message buffer</param>
 	private void CompressBlock(byte[] pMessage, int pMsgPos) {
 		/* Initialise state and compress message */
 		InitChunkBlock(BLOCKLEN, false);
@@ -503,9 +398,7 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		}
 	}
 
-	/*
-	 * Adjust the stack.
-	 */
+	/// <summary>Adjust the stack.</summary>
 	private void AdjustStack() {
 		/* Loop to combine blocks */
 		long myCount = theCounter;
@@ -528,11 +421,8 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		theStack.Push(Arrays.CopyOf(theChaining, NUMWORDS));
 	}
 
-	/*
-	 * Compress final block.
-	 *
-	 * @param pDataLen the data length
-	 */
+	/// <summary>Compress final block.</summary>
+	/// <param name="pDataLen">the data length</param>
 	private void CompressFinalBlock(int pDataLen) {
 		/* Initialise state and compress message */
 		InitChunkBlock(pDataLen, true);
@@ -542,9 +432,7 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		ProcessStack();
 	}
 
-	/*
-	 * Process the stack.
-	 */
+	/// <summary>Process the stack.</summary>
 	private void ProcessStack() {
 		/* Finalise stack */
 		while (!theStack.IsEmpty()) {
@@ -561,15 +449,15 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		}
 	}
 
-	/*
-	 * Perform compression: the seven rounds of the BLAKE3 compression function over theV, with the message words in
-	 * theM, followed by the output transformation.
-	 * <p>
-	 * The state and message are worked on in local variables, with the fixed message permutation applied to them
-	 * between rounds, so that the JIT can keep them in registers; theV receives the final state and theM is left
-	 * unchanged.
-	 * </p>
-	 */
+	/// <summary>
+	/// Perform compression: the seven rounds of the BLAKE3 compression function over theV, with the message words in
+	/// theM, followed by the output transformation.
+	/// </summary>
+	/// <remarks>
+	/// The state and message are worked on in local variables, with the fixed message permutation applied to them
+	/// between rounds, so that the JIT can keep them in registers; theV receives the final state and theM is left
+	/// unchanged.
+	/// </remarks>
 	private void Compress() {
 		int[] v = theV;
 		int[] m = theM;
@@ -728,20 +616,15 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		AdjustChaining();
 	}
 
-	/*
-	 * Initialise M from message.
-	 *
-	 * @param pMessage the source message
-	 * @param pMsgPos  the message position
-	 */
+	/// <summary>Initialise M from message.</summary>
+	/// <param name="pMessage">the source message</param>
+	/// <param name="pMsgPos">the message position</param>
 	private void InitM(byte[] pMessage, int pMsgPos) {
 		/* Copy message bytes into word array */
 		Pack.LittleEndianToInt(pMessage, pMsgPos, theM);
 	}
 
-	/*
-	 * Adjust Chaining after compression.
-	 */
+	/// <summary>Adjust Chaining after compression.</summary>
 	private void AdjustChaining() {
 		/* If we are outputting */
 		if (outputting) {
@@ -763,44 +646,34 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		}
 	}
 
-	/*
-	 * Initialise null key.
-	 */
+	/// <summary>Initialise null key.</summary>
 	private void InitNullKey() {
 		JavaSystem.Arraycopy(IV, 0, theK, 0, NUMWORDS);
 	}
 
-	/*
-	 * Initialise key.
-	 *
-	 * @param pKey the keyBytes
-	 */
+	/// <summary>Initialise key.</summary>
+	/// <param name="pKey">the keyBytes</param>
 	private void InitKey(byte[] pKey) {
 		/* Copy message bytes into word array */
 		Pack.LittleEndianToInt(pKey, 0, theK);
 		theMode = KEYEDHASH;
 	}
 
-	/*
-	 * Initialise key from context.
-	 */
+	/// <summary>Initialise key from context.</summary>
 	private void InitKeyFromContext() {
 		JavaSystem.Arraycopy(theV, 0, theK, 0, NUMWORDS);
 		theMode = DERIVEKEY;
 	}
 
-	/*
-	 * Initialise chunk block.
-	 *
-	 * @param pDataLen the dataLength
-	 * @param pFinal   is this the final chunk?
-	 */
+	/// <summary>Initialise chunk block.</summary>
+	/// <param name="pDataLen">the dataLength</param>
+	/// <param name="pFinal">is this the final chunk?</param>
 	private void InitChunkBlock(int pDataLen, bool pFinal) {
 		/* Initialise the block */
 		JavaSystem.Arraycopy(theCurrBytes == 0 ? theK : theChaining, 0, theV, 0, NUMWORDS);
 		JavaSystem.Arraycopy(IV, 0, theV, NUMWORDS, NUMWORDS >> 1);
 		theV[COUNT0] = (int)theCounter;
-		theV[COUNT1] = (int)(theCounter >> Integers.SIZE);
+		theV[COUNT1] = (int)(theCounter >> Integers.Size);
 		theV[DATALEN] = pDataLen;
 		theV[FLAGS] = theMode + (theCurrBytes == 0 ? CHUNKSTART : 0) + (pFinal ? CHUNKEND : 0);
 		/* * Adjust block count */
@@ -815,9 +688,7 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		}
 	}
 
-	/*
-	 * Initialise parent block.
-	 */
+	/// <summary>Initialise parent block.</summary>
 	private void InitParentBlock() {
 		/* Initialise the block */
 		JavaSystem.Arraycopy(theK, 0, theV, 0, NUMWORDS);
@@ -828,9 +699,7 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		theV[FLAGS] = theMode | PARENT;
 	}
 
-	/*
-	 * Initialise output block.
-	 */
+	/// <summary>Initialise output block.</summary>
 	private void NextOutputBlock() {
 		/* Increment the counter */
 		theCounter++;
@@ -838,32 +707,26 @@ public partial class Blake3Digest : IExtendedDigest, IMemoable, IXof {
 		JavaSystem.Arraycopy(theChaining, 0, theV, 0, NUMWORDS);
 		JavaSystem.Arraycopy(IV, 0, theV, NUMWORDS, NUMWORDS >> 1);
 		theV[COUNT0] = (int)theCounter;
-		theV[COUNT1] = (int)(theCounter >> Integers.SIZE);
+		theV[COUNT1] = (int)(theCounter >> Integers.Size);
 		theV[DATALEN] = theOutputDataLen;
 		theV[FLAGS] = theOutputMode;
 		/* Generate output */
 		Compress();
 	}
 
-	/*
-	 * IncrementBlockCount.
-	 */
+	/// <summary>IncrementBlockCount.</summary>
 	private void IncrementBlockCount() {
 		theCounter++;
 		theCurrBytes = 0;
 	}
 
-	/*
-	 * ResetBlockCount.
-	 */
+	/// <summary>ResetBlockCount.</summary>
 	private void ResetBlockCount() {
 		theCounter = 0;
 		theCurrBytes = 0;
 	}
 
-	/*
-	 * Set root indication.
-	 */
+	/// <summary>Set root indication.</summary>
 	private void SetRoot() {
 		theV[FLAGS] |= ROOT;
 		theOutputMode = theV[FLAGS];

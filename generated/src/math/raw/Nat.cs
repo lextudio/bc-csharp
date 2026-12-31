@@ -649,7 +649,7 @@ public abstract partial class Nat {
 		for (int i = len - 1; i >= 0; --i) {
 			int x_i = x[i];
 			if (x_i != 0) {
-				return i * Integers.SIZE + Integers.BitLength(x_i);
+				return i * Integers.Size + Integers.BitLength(x_i);
 			}
 		}
 		return 0;
@@ -660,7 +660,7 @@ public abstract partial class Nat {
 		for (int i = len - 1; i >= 0; --i) {
 			int x_i = x_[xOff + i];
 			if (x_i != 0) {
-				return i * Integers.SIZE + Integers.BitLength(x_i);
+				return i * Integers.Size + Integers.BitLength(x_i);
 			}
 		}
 		return 0;

@@ -3,18 +3,18 @@ namespace Org.BouncyCastle.Math.EC.Multiplier;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
-using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
+using IECLookupTable = Org.BouncyCastle.Math.EC.IECLookupTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
 public partial class FixedPointUtilities {
-	public static readonly string PRECOMP_NAME = "bc_fixed_point";
+	public static readonly string PrecompName = "bc_fixed_point";
 
 	public static int GetCombSize(ECCurve c) {
 		BigInteger order = c.Order;
 		return order == null ? c.FieldSize + 1 : order.BitLength();
 	}
 
-	public static FixedPointPreCompInfo GetFixedPointPreCompInfo(PreCompInfo preCompInfo) {
+	public static FixedPointPreCompInfo GetFixedPointPreCompInfo(IPreCompInfo preCompInfo) {
 		return (preCompInfo is FixedPointPreCompInfo) ? (FixedPointPreCompInfo)preCompInfo : null;
 	}
 
@@ -24,7 +24,7 @@ public partial class FixedPointUtilities {
 			this.val_p = val_p;
 		}
 
-		public PreCompInfo Precompute(PreCompInfo existing) {
+		public IPreCompInfo Precompute(IPreCompInfo existing) {
 			FixedPointPreCompInfo existingFP = (existing is FixedPointPreCompInfo) ? (FixedPointPreCompInfo)existing : null;
 			int bits = FixedPointUtilities.GetCombSize(val_c);
 			int minWidth = bits > 250 ? 6 : 5;
@@ -62,7 +62,7 @@ public partial class FixedPointUtilities {
 			return existingFP != null && CheckTable(existingFP.LookupTable, n);
 		}
 
-		internal bool CheckTable(ECLookupTable table, int n) {
+		internal bool CheckTable(IECLookupTable table, int n) {
 			return table != null && table.Size >= n;
 		}
 
@@ -73,6 +73,6 @@ public partial class FixedPointUtilities {
 
 	public static FixedPointPreCompInfo Precompute(ECPoint p) {
 		ECCurve c = p.Curve;
-		return (FixedPointPreCompInfo)c.Precompute(p, PRECOMP_NAME, new IPreCompCallback_1(c, p));
+		return (FixedPointPreCompInfo)c.Precompute(p, PrecompName, new IPreCompCallback_1(c, p));
 	}
 }

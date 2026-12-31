@@ -4,11 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using IKemParameters = Org.BouncyCastle.Pqc.Crypto.IKemParameters;
 using IPqcParameters = Org.BouncyCastle.Crypto.Parameters.IPqcParameters;
 
-/*
- * Parameter sets of the HQC specification of 2026-10-12 (Tables 6, 8 and 9): n, n1, n2, k, delta, the
- * weights omega and omega_r (= omega_e), the FFT exponent, the Barrett multiplier for n, the size of
- * ekKEM and the Reed-Solomon generator polynomial over GF(2^8) = GF(2)[X]/(X^8 + X^4 + X^3 + X + 1).
- */
+/// <summary>
+/// Parameter sets of the HQC specification of 2026-10-12 (Tables 6, 8 and 9): n, n1, n2, k, delta, the
+/// weights omega and omega_r (= omega_e), the FFT exponent, the Barrett multiplier for n, the size of
+/// ekKEM and the Reed-Solomon generator polynomial over GF(2^8) = GF(2)[X]/(X^8 + X^4 + X^3 + X + 1).
+/// </summary>
 public partial class HqcParameters : IKemParameters, IPqcParameters {
 	// 128 bits security
 	public static readonly HqcParameters hqc128 = new HqcParameters("hqc-128", 1, 17669, 46, 384, 16, 15, 67, 76, 4, 243079, 2241, new int[] { 74, 81, 224, 114, 221, 115, 110, 88, 91, 151, 139, 151, 84, 184, 21, 242, 97, 199, 87, 113, 104, 184, 197, 111, 89, 81, 156, 71, 128, 217, 1 });
@@ -85,26 +85,28 @@ public partial class HqcParameters : IKemParameters, IPqcParameters {
 		}
 	}
 
-	/*
-	 * Return the NIST security category of this parameter set: 1 for HQC-128, 3 for HQC-192 and
-	 * 5 for HQC-256 (the categories of the October 2026 specification; the HQC FIPS is still in
-	 * development).
-	 */
-	public virtual int GetSecurityCategory() {
-		return securityCategory;
+	/// <summary>
+	/// Return the NIST security category of this parameter set: 1 for HQC-128, 3 for HQC-192 and
+	/// 5 for HQC-256 (the categories of the October 2026 specification; the HQC FIPS is still in
+	/// development).
+	/// </summary>
+	public virtual int SecurityCategory {
+		get {
+			return securityCategory;
+		}
 	}
 
-	/*
-	 * Return the classical security strength of this parameter set: 128, 192 or 256 bits.
-	 */
-	public virtual int GetClassicalSecurityStrength() {
-		switch (securityCategory) {
-		case 1:
-			return 128;
-		case 3:
-			return 192;
-		default:
-			return 256;
+	/// <summary>Return the classical security strength of this parameter set: 128, 192 or 256 bits.</summary>
+	public virtual int ClassicalSecurityStrength {
+		get {
+			switch (securityCategory) {
+			case 1:
+				return 128;
+			case 3:
+				return 192;
+			default:
+				return 256;
+			}
 		}
 	}
 
@@ -114,12 +116,11 @@ public partial class HqcParameters : IKemParameters, IPqcParameters {
 		}
 	}
 
-	/*
-	 * Return the size of the decapsulation key encoding: the 32-byte seedKEM from which the whole key
-	 * pair is derived, which is the only dkKEM format of the HQC specification of 2026-10-12.
-	 *
-	 * @return 32.
-	 */
+	/// <summary>
+	/// Return the size of the decapsulation key encoding: the 32-byte seedKEM from which the whole key
+	/// pair is derived, which is the only dkKEM format of the HQC specification of 2026-10-12.
+	/// </summary>
+	/// <returns>32.</returns>
 	public virtual int SecretKeyBytes {
 		get {
 			return HqcEngine.SeedBytes;

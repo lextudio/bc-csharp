@@ -110,12 +110,12 @@ namespace Org.BouncyCastle.Pkcs
 
             Asn1Encodable pbeParameters = PbeUtilities.GenerateAlgorithmParameters(cipherAlgorithm, prfAlgorithm, salt,
                 iterationCount, random);
-            ICipherParameters cipherParameters = PbeUtilities.GenerateCipherParameters(PkcsObjectIdentifiers.IdPbeS2,
+            ICipherParameters cipherParameters = PbeUtilities.GenerateCipherParameters(IPkcsObjectIdentifiers.IdPbeS2,
                 passPhrase, pbeParameters);
             cipher.Init(true, cipherParameters);
             byte[] encoding = cipher.DoFinal(keyInfo.GetEncoded());
 
-            var encryptionAlgorithm = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdPbeS2, pbeParameters);
+            var encryptionAlgorithm = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdPbeS2, pbeParameters);
             var encryptedData = DerOctetString.WithContents(encoding);
             return new EncryptedPrivateKeyInfo(encryptionAlgorithm, encryptedData);
         }

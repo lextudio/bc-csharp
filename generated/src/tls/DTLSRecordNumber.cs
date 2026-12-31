@@ -2,16 +2,18 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 9147 4. An unpacked record number: the epoch and sequence number of a single DTLS record.
- * <pre>
- * struct {
- *     uint64 epoch;
- *     uint64 sequence_number;
- * } RecordNumber;
- * </pre>
- * Used in the ACK message (RFC 9147 7) and to track which record carried which handshake fragment.
- */
+/// <summary>
+/// RFC 9147 4. An unpacked record number: the epoch and sequence number of a single DTLS record.
+/// </summary>
+/// <remarks>
+/// <code>
+/// struct {
+///     uint64 epoch;
+///     uint64 sequence_number;
+/// } RecordNumber;
+/// </code>
+/// Used in the ACK message (RFC 9147 7) and to track which record carried which handshake fragment.
+/// </remarks>
 internal sealed partial class DtlsRecordNumber {
 	private readonly long epoch;
 

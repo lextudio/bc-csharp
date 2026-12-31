@@ -10,9 +10,7 @@ using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 using WNafUtilities = Org.BouncyCastle.Math.EC.Multiplier.WNafUtilities;
 
-/*
- * Table of the current named curves defined in X.962 EC-DSA.
- */
+/// <summary>Table of the current named curves defined in X.962 EC-DSA.</summary>
 public partial class X962NamedCurves {
 	private static X9ECPoint ConfigureBasepoint(ECCurve curve, string encoding) {
 		X9ECPoint G = new X9ECPoint(curve, Hex.DecodeStrict(encoding));
@@ -513,12 +511,11 @@ public partial class X962NamedCurves {
 		return oid == null ? null : GetByOidLazy(oid);
 	}
 
-	/*
-	 * return the X9ECParameters object for the named curve represented by
-	 * the passed in object identifier. Null if the curve isn't present.
-	 *
-	 * @param oid an object identifier representing a named curve, if present.
-	 */
+	/// <summary>
+	/// return the X9ECParameters object for the named curve represented by
+	/// the passed in object identifier. Null if the curve isn't present.
+	/// </summary>
+	/// <param name="oid">an object identifier representing a named curve, if present.</param>
 	public static X9ECParameters GetByOid(DerObjectIdentifier oid) {
 		X9ECParametersHolder holder = GetByOidLazy(oid);
 		return holder == null ? null : holder.Parameters;
@@ -528,27 +525,24 @@ public partial class X962NamedCurves {
 		return (X9ECParametersHolder)curves.Get(oid);
 	}
 
-	/*
-	 * return the object identifier signified by the passed in name. Null
-	 * if there is no object identifier associated with name.
-	 *
-	 * @return the object identifier associated with name, if present.
-	 */
+	/// <summary>
+	/// return the object identifier signified by the passed in name. Null
+	/// if there is no object identifier associated with name.
+	/// </summary>
+	/// <returns>the object identifier associated with name, if present.</returns>
 	public static DerObjectIdentifier GetOid(string name) {
 		return (DerObjectIdentifier)objIds.Get(Strings.ToLowerCase(name));
 	}
 
-	/*
-	 * return the named curve name represented by the given object identifier.
-	 */
+	/// <summary>return the named curve name represented by the given object identifier.</summary>
 	public static string GetName(DerObjectIdentifier oid) {
 		return (string)names.Get(oid);
 	}
 
-	/*
-	 * returns an enumeration containing the name strings for curves
-	 * contained in this structure.
-	 */
+	/// <summary>
+	/// returns an enumeration containing the name strings for curves
+	/// contained in this structure.
+	/// </summary>
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(objIds.Keys());
@@ -583,29 +577,29 @@ public partial class X962NamedCurves {
 		curves = new Hashtable<object, object>();
 		names = new Hashtable<object, object>();
 		{
-			DefineCurve("prime192v1", X9ObjectIdentifiers.Prime192v1, prime192v1);
-			DefineCurve("prime192v2", X9ObjectIdentifiers.Prime192v2, prime192v2);
-			DefineCurve("prime192v3", X9ObjectIdentifiers.Prime192v3, prime192v3);
-			DefineCurve("prime239v1", X9ObjectIdentifiers.Prime239v1, prime239v1);
-			DefineCurve("prime239v2", X9ObjectIdentifiers.Prime239v2, prime239v2);
-			DefineCurve("prime239v3", X9ObjectIdentifiers.Prime239v3, prime239v3);
-			DefineCurve("prime256v1", X9ObjectIdentifiers.Prime256v1, prime256v1);
-			DefineCurve("c2pnb163v1", X9ObjectIdentifiers.C2Pnb163v1, c2pnb163v1);
-			DefineCurve("c2pnb163v2", X9ObjectIdentifiers.C2Pnb163v2, c2pnb163v2);
-			DefineCurve("c2pnb163v3", X9ObjectIdentifiers.C2Pnb163v3, c2pnb163v3);
-			DefineCurve("c2pnb176w1", X9ObjectIdentifiers.C2Pnb176w1, c2pnb176w1);
-			DefineCurve("c2tnb191v1", X9ObjectIdentifiers.C2Tnb191v1, c2tnb191v1);
-			DefineCurve("c2tnb191v2", X9ObjectIdentifiers.C2Tnb191v2, c2tnb191v2);
-			DefineCurve("c2tnb191v3", X9ObjectIdentifiers.C2Tnb191v3, c2tnb191v3);
-			DefineCurve("c2pnb208w1", X9ObjectIdentifiers.C2Pnb208w1, c2pnb208w1);
-			DefineCurve("c2tnb239v1", X9ObjectIdentifiers.C2Tnb239v1, c2tnb239v1);
-			DefineCurve("c2tnb239v2", X9ObjectIdentifiers.C2Tnb239v2, c2tnb239v2);
-			DefineCurve("c2tnb239v3", X9ObjectIdentifiers.C2Tnb239v3, c2tnb239v3);
-			DefineCurve("c2pnb272w1", X9ObjectIdentifiers.C2Pnb272w1, c2pnb272w1);
-			DefineCurve("c2pnb304w1", X9ObjectIdentifiers.C2Pnb304w1, c2pnb304w1);
-			DefineCurve("c2tnb359v1", X9ObjectIdentifiers.C2Tnb359v1, c2tnb359v1);
-			DefineCurve("c2pnb368w1", X9ObjectIdentifiers.C2Pnb368w1, c2pnb368w1);
-			DefineCurve("c2tnb431r1", X9ObjectIdentifiers.C2Tnb431r1, c2tnb431r1);
+			DefineCurve("prime192v1", IX9ObjectIdentifiers.Prime192v1, prime192v1);
+			DefineCurve("prime192v2", IX9ObjectIdentifiers.Prime192v2, prime192v2);
+			DefineCurve("prime192v3", IX9ObjectIdentifiers.Prime192v3, prime192v3);
+			DefineCurve("prime239v1", IX9ObjectIdentifiers.Prime239v1, prime239v1);
+			DefineCurve("prime239v2", IX9ObjectIdentifiers.Prime239v2, prime239v2);
+			DefineCurve("prime239v3", IX9ObjectIdentifiers.Prime239v3, prime239v3);
+			DefineCurve("prime256v1", IX9ObjectIdentifiers.Prime256v1, prime256v1);
+			DefineCurve("c2pnb163v1", IX9ObjectIdentifiers.C2Pnb163v1, c2pnb163v1);
+			DefineCurve("c2pnb163v2", IX9ObjectIdentifiers.C2Pnb163v2, c2pnb163v2);
+			DefineCurve("c2pnb163v3", IX9ObjectIdentifiers.C2Pnb163v3, c2pnb163v3);
+			DefineCurve("c2pnb176w1", IX9ObjectIdentifiers.C2Pnb176w1, c2pnb176w1);
+			DefineCurve("c2tnb191v1", IX9ObjectIdentifiers.C2Tnb191v1, c2tnb191v1);
+			DefineCurve("c2tnb191v2", IX9ObjectIdentifiers.C2Tnb191v2, c2tnb191v2);
+			DefineCurve("c2tnb191v3", IX9ObjectIdentifiers.C2Tnb191v3, c2tnb191v3);
+			DefineCurve("c2pnb208w1", IX9ObjectIdentifiers.C2Pnb208w1, c2pnb208w1);
+			DefineCurve("c2tnb239v1", IX9ObjectIdentifiers.C2Tnb239v1, c2tnb239v1);
+			DefineCurve("c2tnb239v2", IX9ObjectIdentifiers.C2Tnb239v2, c2tnb239v2);
+			DefineCurve("c2tnb239v3", IX9ObjectIdentifiers.C2Tnb239v3, c2tnb239v3);
+			DefineCurve("c2pnb272w1", IX9ObjectIdentifiers.C2Pnb272w1, c2pnb272w1);
+			DefineCurve("c2pnb304w1", IX9ObjectIdentifiers.C2Pnb304w1, c2pnb304w1);
+			DefineCurve("c2tnb359v1", IX9ObjectIdentifiers.C2Tnb359v1, c2tnb359v1);
+			DefineCurve("c2pnb368w1", IX9ObjectIdentifiers.C2Pnb368w1, c2pnb368w1);
+			DefineCurve("c2tnb431r1", IX9ObjectIdentifiers.C2Tnb431r1, c2tnb431r1);
 		}
 	}
 }

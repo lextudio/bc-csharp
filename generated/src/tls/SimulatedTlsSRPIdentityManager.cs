@@ -4,42 +4,41 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Srp6Group = Org.BouncyCastle.Tls.Crypto.Srp6Group;
 using Strings = Org.BouncyCastle.Utilities.Strings;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
-using TlsMac = Org.BouncyCastle.Tls.Crypto.TlsMac;
-using TlsSrp6VerifierGenerator = Org.BouncyCastle.Tls.Crypto.TlsSrp6VerifierGenerator;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
+using ITlsMac = Org.BouncyCastle.Tls.Crypto.ITlsMac;
+using ITlsSrp6VerifierGenerator = Org.BouncyCastle.Tls.Crypto.ITlsSrp6VerifierGenerator;
 using TlsSrpConfig = Org.BouncyCastle.Tls.Crypto.TlsSrpConfig;
 
-/*
- * An implementation of {@link TlsSRPIdentityManager} that simulates the existence of "unknown" identities
- * to obscure the fact that there is no verifier for them.
- */
-public partial class SimulatedTlsSrpIdentityManager : TlsSrpIdentityManager {
+/// <summary>
+/// An implementation of <see cref="ITlsSrpIdentityManager"/> that simulates the existence of "unknown" identities
+/// to obscure the fact that there is no verifier for them.
+/// </summary>
+public partial class SimulatedTlsSrpIdentityManager : ITlsSrpIdentityManager {
 	private static readonly byte[] PREFIX_PASSWORD = Strings.ToByteArray("password");
 
 	private static readonly byte[] PREFIX_SALT = Strings.ToByteArray("salt");
 
-	/*
-	 * Create a {@link SimulatedTlsSRPIdentityManager} that implements the algorithm from RFC 5054 2.5.1.3
-	 *
-	 * @param group the {@link SRP6Group} defining the group that SRP is operating in
-	 * @param seedKey the secret "seed key" referred to in RFC 5054 2.5.1.3
-	 * @return an instance of {@link SimulatedTlsSRPIdentityManager}
-	 */
-	public static SimulatedTlsSrpIdentityManager GetRfc5054Default(TlsCrypto crypto, Srp6Group group, byte[] seedKey) {
-		TlsMac mac = crypto.CreateHmac(MacAlgorithm.hmac_sha1);
+	/// <summary>
+	/// Create a <see cref="SimulatedTlsSrpIdentityManager"/> that implements the algorithm from RFC 5054 2.5.1.3
+	/// </summary>
+	/// <param name="group">the <see cref="Srp6Group"/> defining the group that SRP is operating in</param>
+	/// <param name="seedKey">the secret "seed key" referred to in RFC 5054 2.5.1.3</param>
+	/// <returns>an instance of <see cref="SimulatedTlsSrpIdentityManager"/></returns>
+	public static SimulatedTlsSrpIdentityManager GetRfc5054Default(ITlsCrypto crypto, Srp6Group group, byte[] seedKey) {
+		ITlsMac mac = crypto.CreateHmac(MacAlgorithm.hmac_sha1);
 		mac.SetKey(seedKey, 0, seedKey.Length);
 		TlsSrpConfig srpConfig = new TlsSrpConfig();
-		srpConfig.SetExplicitNG(new BigInteger[] { group.N, group.G });
+		srpConfig.ExplicitNG = new BigInteger[] { group.N, group.G };
 		return new SimulatedTlsSrpIdentityManager(group, crypto.CreateSrp6VerifierGenerator(srpConfig), mac);
 	}
 
 	protected Srp6Group m_group;
 
-	protected TlsSrp6VerifierGenerator m_verifierGenerator;
+	protected ITlsSrp6VerifierGenerator m_verifierGenerator;
 
-	protected TlsMac m_mac;
+	protected ITlsMac m_mac;
 
-	public SimulatedTlsSrpIdentityManager(Srp6Group group, TlsSrp6VerifierGenerator verifierGenerator, TlsMac mac) {
+	public SimulatedTlsSrpIdentityManager(Srp6Group group, ITlsSrp6VerifierGenerator verifierGenerator, ITlsMac mac) {
 		this.m_group = group;
 		this.m_verifierGenerator = verifierGenerator;
 		this.m_mac = mac;
@@ -54,7 +53,7 @@ public partial class SimulatedTlsSrpIdentityManager : TlsSrpIdentityManager {
 		byte[] password = m_mac.CalculateMac();
 		BigInteger verifier = m_verifierGenerator.GenerateVerifier(salt, identity, password);
 		TlsSrpConfig srpConfig = new TlsSrpConfig();
-		srpConfig.SetExplicitNG(new BigInteger[] { m_group.N, m_group.G });
+		srpConfig.ExplicitNG = new BigInteger[] { m_group.N, m_group.G };
 		return new TlsSrpLoginParameters(identity, srpConfig, verifier, salt);
 	}
 }

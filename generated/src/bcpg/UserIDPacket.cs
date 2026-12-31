@@ -4,24 +4,22 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Basic type for a user ID packet.
- */
+/// <summary>Basic type for a user ID packet.</summary>
 public partial class UserIdPacket : ContainedPacket, IUserDataPacket {
 	private byte[] idData;
 
 	public UserIdPacket(BcpgInputStream @in) : this(@in, false) {
 	}
 
-	public UserIdPacket(BcpgInputStream @in, bool newPacketFormat) : base(IPacketTags.USER_ID, newPacketFormat) {
+	public UserIdPacket(BcpgInputStream @in, bool newPacketFormat) : base(IPacketTags.UserId, newPacketFormat) {
 		this.idData = @in.ReadAll();
 	}
 
-	public UserIdPacket(string id) : base(IPacketTags.USER_ID) {
+	public UserIdPacket(string id) : base(IPacketTags.UserId) {
 		this.idData = Strings.ToUtf8ByteArray(id);
 	}
 
-	public UserIdPacket(byte[] rawID) : base(IPacketTags.USER_ID) {
+	public UserIdPacket(byte[] rawID) : base(IPacketTags.UserId) {
 		this.idData = Arrays.Clone(rawID);
 	}
 
@@ -29,8 +27,10 @@ public partial class UserIdPacket : ContainedPacket, IUserDataPacket {
 		return Strings.FromUtf8ByteArray(idData);
 	}
 
-	public virtual byte[] GetRawId() {
-		return Arrays.Clone(idData);
+	public virtual byte[] RawId {
+		get {
+			return Arrays.Clone(idData);
+		}
 	}
 
 	public override bool Equals(object o) {
@@ -45,6 +45,6 @@ public partial class UserIdPacket : ContainedPacket, IUserDataPacket {
 	}
 
 	public override void Encode(BcpgOutputStream @out) {
-		@out.WritePacket(HasNewPacketFormat, IPacketTags.USER_ID, idData);
+		@out.WritePacket(HasNewPacketFormat, IPacketTags.UserId, idData);
 	}
 }

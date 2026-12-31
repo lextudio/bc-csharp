@@ -2,20 +2,20 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Arithmetic on quaternions, integer vectors and matrices, and Gaussian integers: port of
- * {@code src/quaternion/ref/lvlx/algebra.c}, {@code dim2.c}, {@code dim4.c}, {@code integers.c} and of
- * {@code quat_lattice_contains} from {@code lattice.c}, as far as the protocol uses them.
- * <p>
- * The algebra is B(-1, -p) with i^2 = -1, j^2 = -p, k = ij. Vectors are {@code Ibz[]} and matrices {@code Ibz[][]}
- * (row-major); every function goes through {@link Mp} in the C order of operations, so the bounds of the results are
- * those of the C code. Outputs may alias inputs wherever the C code allows it.
- * </p>
- */
+/// <summary>
+/// Arithmetic on quaternions, integer vectors and matrices, and Gaussian integers: port of
+/// <c>src/quaternion/ref/lvlx/algebra.c</c>, <c>dim2.c</c>, <c>dim4.c</c>, <c>integers.c</c> and of
+/// <c>quat_lattice_contains</c> from <c>lattice.c</c>, as far as the protocol uses them.
+/// </summary>
+/// <remarks>
+/// The algebra is B(-1, -p) with i^2 = -1, j^2 = -p, k = ij. Vectors are <c>Ibz[]</c> and matrices <c>Ibz[][]</c>
+/// (row-major); every function goes through <see cref="Mp"/> in the C order of operations, so the bounds of the results are
+/// those of the C code. Outputs may alias inputs wherever the C code allows it.
+/// </remarks>
 internal sealed partial class QuatArith {
 	private readonly Mp mp;
 
-	/* {@code QUATALG_PINFTY.p}. */
+	/// <summary><c>QUATALG_PINFTY.p</c>.</summary>
 	private readonly Ibz p;
 
 	private readonly LllDim2 lllDim2;
@@ -27,7 +27,7 @@ internal sealed partial class QuatArith {
 	}
 
 	// ---- algebra.c ---------------------------------------------------------------------------------------------
-	/* {@code quat_alg_coord_mul}: the product of two coordinate vectors in the algebra. */
+	/// <summary><c>quat_alg_coord_mul</c>: the product of two coordinate vectors in the algebra.</summary>
 	internal void CoordMul(Ibz[] res, Ibz[] a, Ibz[] b) {
 		Ibz prod = new Ibz();
 		Ibz[] sum = Ibz.Vec(4);
@@ -78,7 +78,7 @@ internal sealed partial class QuatArith {
 		}
 	}
 
-	/* {@code quat_alg_equal_denom}: res_a = a and res_b = b over their common denominator. */
+	/// <summary><c>quat_alg_equal_denom</c>: res_a = a and res_b = b over their common denominator.</summary>
 	internal void EqualDenom(QuatAlgElem resA, QuatAlgElem resB, QuatAlgElem a, QuatAlgElem b) {
 		Ibz gcd = new Ibz();
 		Ibz r = new Ibz();
@@ -94,7 +94,7 @@ internal sealed partial class QuatArith {
 		mp.Mul(resA.denom, resA.denom, gcd);
 	}
 
-	/* {@code quat_alg_add}. */
+	/// <summary><c>quat_alg_add</c>.</summary>
 	internal void Add(QuatAlgElem res, QuatAlgElem a, QuatAlgElem b) {
 		QuatAlgElem resA = new QuatAlgElem();
 		QuatAlgElem resB = new QuatAlgElem();
@@ -103,13 +103,15 @@ internal sealed partial class QuatArith {
 		Vec4Add(res.coord, resA.coord, resB.coord);
 	}
 
-	/* {@code quat_alg_mul}: res = a b. */
+	/// <summary><c>quat_alg_mul</c>: res = a b.</summary>
 	internal void Mul(QuatAlgElem res, QuatAlgElem a, QuatAlgElem b) {
 		mp.Mul(res.denom, a.denom, b.denom);
 		CoordMul(res.coord, a.coord, b.coord);
 	}
 
-	/* {@code quat_alg_norm}: the reduced norm of a as a reduced fraction num / denom, both non-negative. */
+	/// <summary>
+	/// <c>quat_alg_norm</c>: the reduced norm of a as a reduced fraction num / denom, both non-negative.
+	/// </summary>
 	internal void Norm(Ibz resNum, Ibz resDenom, QuatAlgElem a) {
 		Ibz r = new Ibz();
 		Ibz g = new Ibz();
@@ -131,7 +133,7 @@ internal sealed partial class QuatArith {
 		mp.Abs(resNum, resNum);
 	}
 
-	/* {@code quat_alg_conj}: the standard involution. */
+	/// <summary><c>quat_alg_conj</c>: the standard involution.</summary>
 	internal void Conj(QuatAlgElem conj, QuatAlgElem x) {
 		mp.Copy(conj.denom, x.denom);
 		mp.Copy(conj.coord[0], x.coord[0]);
@@ -140,10 +142,10 @@ internal sealed partial class QuatArith {
 		mp.Neg(conj.coord[3], x.coord[3]);
 	}
 
-	/*
-	 * {@code quat_alg_make_primitive}: x = content * (primitiveX in the basis of order); order must have a triangular
-	 * basis containing x.
-	 */
+	/// <summary>
+	/// <c>quat_alg_make_primitive</c>: x = content * (primitiveX in the basis of order); order must have a triangular
+	/// basis containing x.
+	/// </summary>
 	internal void MakePrimitive(Ibz[] primitiveX, Ibz content, QuatAlgElem x, QuatLattice order) {
 		LatticeContains(primitiveX, order, x);
 		Vec4Content(content, primitiveX);
@@ -155,7 +157,7 @@ internal sealed partial class QuatArith {
 		}
 	}
 
-	/* {@code quat_alg_normalize}: divide out the content and make the denominator positive. */
+	/// <summary><c>quat_alg_normalize</c>: divide out the content and make the denominator positive.</summary>
 	internal void Normalize(QuatAlgElem x) {
 		Ibz gcd = new Ibz();
 		Ibz sign = new Ibz();
@@ -169,7 +171,7 @@ internal sealed partial class QuatArith {
 		mp.Mul(x.denom, sign, x.denom);
 	}
 
-	/* {@code quat_alg_elem_set}. */
+	/// <summary><c>quat_alg_elem_set</c>.</summary>
 	internal void ElemSet(QuatAlgElem elem, int denom, int c0, int c1, int c2, int c3) {
 		mp.Set(elem.coord[0], c0, 32);
 		mp.Set(elem.coord[1], c1, 32);
@@ -178,7 +180,7 @@ internal sealed partial class QuatArith {
 		mp.Set(elem.denom, denom, 32);
 	}
 
-	/* {@code quat_alg_elem_copy}. */
+	/// <summary><c>quat_alg_elem_copy</c>.</summary>
 	internal void ElemCopy(QuatAlgElem copy, QuatAlgElem copied) {
 		mp.Copy(copy.denom, copied.denom);
 		for (int i = 0; i < 4; i++) {
@@ -186,12 +188,12 @@ internal sealed partial class QuatArith {
 		}
 	}
 
-	/* {@code quat_alg_elem_is_zero}. */
+	/// <summary><c>quat_alg_elem_is_zero</c>.</summary>
 	internal static bool ElemIsZero(QuatAlgElem x) {
 		return Vec4IsZero(x.coord);
 	}
 
-	/* {@code quat_alg_elem_scalar_mul}: prod = scalar * elem, without normalising. */
+	/// <summary><c>quat_alg_elem_scalar_mul</c>: prod = scalar * elem, without normalising.</summary>
 	internal void ElemScalarMul(QuatAlgElem prod, Ibz scalar, QuatAlgElem elem) {
 		for (int i = 0; i < 4; i++) {
 			mp.Mul(prod.coord[i], elem.coord[i], scalar);
@@ -200,13 +202,13 @@ internal sealed partial class QuatArith {
 	}
 
 	// ---- dim2.c ------------------------------------------------------------------------------------------------
-	/* {@code ibz_vec_2_set}. */
+	/// <summary><c>ibz_vec_2_set</c>.</summary>
 	internal void Vec2Set(Ibz[] vec, int a0, int a1) {
 		mp.Set(vec[0], a0, 32);
 		mp.Set(vec[1], a1, 32);
 	}
 
-	/* {@code ibz_mat_2x2_copy}. */
+	/// <summary><c>ibz_mat_2x2_copy</c>.</summary>
 	internal void Mat2x2Copy(Ibz[][] copy, Ibz[][] copied) {
 		mp.Copy(copy[0][0], copied[0][0]);
 		mp.Copy(copy[0][1], copied[0][1]);
@@ -214,7 +216,7 @@ internal sealed partial class QuatArith {
 		mp.Copy(copy[1][1], copied[1][1]);
 	}
 
-	/* {@code ibz_mat_2x2_eval}: res = mat * vec. */
+	/// <summary><c>ibz_mat_2x2_eval</c>: res = mat * vec.</summary>
 	internal void Mat2x2Eval(Ibz[] res, Ibz[][] mat, Ibz[] vec) {
 		Ibz prod = new Ibz();
 		Ibz[] matvec = Ibz.Vec(2);
@@ -230,7 +232,7 @@ internal sealed partial class QuatArith {
 		mp.Copy(res[1], matvec[1]);
 	}
 
-	/* {@code ibz_mat_2x2_mul}: prod = a * b. */
+	/// <summary><c>ibz_mat_2x2_mul</c>: prod = a * b.</summary>
 	internal void Mat2x2Mul(Ibz[][] prod, Ibz[][] a, Ibz[][] b) {
 		Ibz mul = new Ibz();
 		Ibz[][] sums = Ibz.Mat(2, 2);
@@ -254,10 +256,10 @@ internal sealed partial class QuatArith {
 		}
 	}
 
-	/*
-	 * {@code ibz_mat_2x2_inv_with_det_as_denom}: inv = the adjugate of mat (when the determinant is not zero) and det;
-	 * either output may be null.
-	 */
+	/// <summary>
+	/// <c>ibz_mat_2x2_inv_with_det_as_denom</c>: inv = the adjugate of mat (when the determinant is not zero) and det;
+	/// either output may be null.
+	/// </summary>
 	internal bool Mat2x2InvWithDetAsDenom(Ibz[][] inv, Ibz det, Ibz[][] mat) {
 		Ibz deti = new Ibz();
 		Ibz prod = new Ibz();
@@ -278,7 +280,7 @@ internal sealed partial class QuatArith {
 		return res;
 	}
 
-	/* {@code ibz_mat_2x2_inv_mod}: inv = mat^-1 mod m, the zero matrix when it does not exist. */
+	/// <summary><c>ibz_mat_2x2_inv_mod</c>: inv = mat^-1 mod m, the zero matrix when it does not exist.</summary>
 	internal bool Mat2x2InvMod(Ibz[][] inv, Ibz[][] mat, Ibz m) {
 		Ibz det = new Ibz();
 		Ibz prod = new Ibz();
@@ -304,11 +306,11 @@ internal sealed partial class QuatArith {
 		return res;
 	}
 
-	/*
-	 * {@code ibz_mat_2x2_normalize} (NormalizeMatrix): for entries in [0, 2^e), negate the matrix modulo 2^e when its
-	 * first entry that is neither 0 nor 2^(e-1) is above 2^(e-1). As in C, the negation is 2^e - m without a
-	 * reduction, so a zero entry becomes 2^e.
-	 */
+	/// <summary>
+	/// <c>ibz_mat_2x2_normalize</c> (NormalizeMatrix): for entries in [0, 2^e), negate the matrix modulo 2^e when its
+	/// first entry that is neither 0 nor 2^(e-1) is above 2^(e-1). As in C, the negation is 2^e - m without a
+	/// reduction, so a zero entry becomes 2^e.
+	/// </summary>
 	internal void Mat2x2Normalize(Ibz[][] mat, int e) {
 		Ibz tmp = new Ibz();
 		mp.Mul2exp(tmp, Mp.CONST_ONE, e - 1);
@@ -334,24 +336,24 @@ internal sealed partial class QuatArith {
 		}
 	}
 
-	/* {@code ibz_vec_2_sub}. */
+	/// <summary><c>ibz_vec_2_sub</c>.</summary>
 	internal void Vec2Sub(Ibz[] diff, Ibz[] a, Ibz[] b) {
 		mp.Sub(diff[0], a[0], b[0]);
 		mp.Sub(diff[1], a[1], b[1]);
 	}
 
-	/* {@code ibz_vec_2_copy}. */
+	/// <summary><c>ibz_vec_2_copy</c>.</summary>
 	internal void Vec2Copy(Ibz[] copy, Ibz[] copied) {
 		mp.Copy(copy[0], copied[0]);
 		mp.Copy(copy[1], copied[1]);
 	}
 
-	/* {@code ibz_vec_2_is_zero}. */
+	/// <summary><c>ibz_vec_2_is_zero</c>.</summary>
 	internal static bool Vec2IsZero(Ibz[] x) {
 		return Mp.IsZero(x[0]) && Mp.IsZero(x[1]);
 	}
 
-	/* {@code ibz_vec_2_gaussian_mul}: prod = a b in Z[i], with Gauss's three products. */
+	/// <summary><c>ibz_vec_2_gaussian_mul</c>: prod = a b in Z[i], with Gauss's three products.</summary>
 	internal void GaussianMul(Ibz[] prod, Ibz[] a, Ibz[] b) {
 		Ibz r = new Ibz();
 		Ibz s = new Ibz();
@@ -366,10 +368,10 @@ internal sealed partial class QuatArith {
 		mp.Add(prod[1], t, s);
 	}
 
-	/*
-	 * {@code ibz_vec_2_gaussian_euclidean_division}: a = q b + r in Z[i] with q = round(a conj(b) / N(b))
-	 * coordinatewise (halves rounded towards zero); q or r may be null.
-	 */
+	/// <summary>
+	/// <c>ibz_vec_2_gaussian_euclidean_division</c>: a = q b + r in Z[i] with q = round(a conj(b) / N(b))
+	/// coordinatewise (halves rounded towards zero); q or r may be null.
+	/// </summary>
 	internal void GaussianEuclideanDivision(Ibz[] q, Ibz[] r, Ibz[] a, Ibz[] b) {
 		Ibz n = new Ibz();
 		Ibz[] tmpQ = Ibz.Vec(2);
@@ -399,7 +401,9 @@ internal sealed partial class QuatArith {
 		}
 	}
 
-	/* {@code ibz_vec_2_gaussian_gcd}: a gcd of a and b in Z[i] by Euclid's algorithm; not both may be 0. */
+	/// <summary>
+	/// <c>ibz_vec_2_gaussian_gcd</c>: a gcd of a and b in Z[i] by Euclid's algorithm; not both may be 0.
+	/// </summary>
 	internal void GaussianGcd(Ibz[] gcd, Ibz[] a, Ibz[] b) {
 		Ibz[] q = Ibz.Vec(2);
 		Ibz[] r = Ibz.Vec(2);
@@ -418,7 +422,7 @@ internal sealed partial class QuatArith {
 	}
 
 	// ---- dim4.c ------------------------------------------------------------------------------------------------
-	/* {@code ibz_vec_4_set}. */
+	/// <summary><c>ibz_vec_4_set</c>.</summary>
 	internal void Vec4Set(Ibz[] vec, int c0, int c1, int c2, int c3) {
 		mp.Set(vec[0], c0, 32);
 		mp.Set(vec[1], c1, 32);
@@ -426,14 +430,14 @@ internal sealed partial class QuatArith {
 		mp.Set(vec[3], c3, 32);
 	}
 
-	/* {@code ibz_vec_4_copy}. */
+	/// <summary><c>ibz_vec_4_copy</c>.</summary>
 	internal void Vec4Copy(Ibz[] copy, Ibz[] copied) {
 		for (int i = 0; i < 4; i++) {
 			mp.Copy(copy[i], copied[i]);
 		}
 	}
 
-	/* {@code ibz_vec_4_copy_ibz}. */
+	/// <summary><c>ibz_vec_4_copy_ibz</c>.</summary>
 	internal void Vec4CopyIbz(Ibz[] res, Ibz c0, Ibz c1, Ibz c2, Ibz c3) {
 		mp.Copy(res[0], c0);
 		mp.Copy(res[1], c1);
@@ -441,28 +445,28 @@ internal sealed partial class QuatArith {
 		mp.Copy(res[3], c3);
 	}
 
-	/* {@code ibz_vec_4_content}: the gcd of the entries. */
+	/// <summary><c>ibz_vec_4_content</c>: the gcd of the entries.</summary>
 	internal void Vec4Content(Ibz content, Ibz[] v) {
 		mp.Gcd(content, v[0], v[1]);
 		mp.Gcd(content, v[2], content);
 		mp.Gcd(content, v[3], content);
 	}
 
-	/* {@code ibz_vec_4_add}. */
+	/// <summary><c>ibz_vec_4_add</c>.</summary>
 	internal void Vec4Add(Ibz[] res, Ibz[] a, Ibz[] b) {
 		for (int i = 0; i < 4; i++) {
 			mp.Add(res[i], a[i], b[i]);
 		}
 	}
 
-	/* {@code ibz_vec_4_sub}. */
+	/// <summary><c>ibz_vec_4_sub</c>.</summary>
 	internal void Vec4Sub(Ibz[] res, Ibz[] a, Ibz[] b) {
 		for (int i = 0; i < 4; i++) {
 			mp.Sub(res[i], a[i], b[i]);
 		}
 	}
 
-	/* {@code ibz_vec_4_is_zero}. */
+	/// <summary><c>ibz_vec_4_is_zero</c>.</summary>
 	internal static bool Vec4IsZero(Ibz[] x) {
 		for (int i = 0; i < 4; i++) {
 			if (!Mp.IsZero(x[i])) {
@@ -472,14 +476,16 @@ internal sealed partial class QuatArith {
 		return true;
 	}
 
-	/* {@code ibz_vec_4_scalar_mul}. */
+	/// <summary><c>ibz_vec_4_scalar_mul</c>.</summary>
 	internal void Vec4ScalarMul(Ibz[] prod, Ibz scalar, Ibz[] vec) {
 		for (int i = 0; i < 4; i++) {
 			mp.Mul(prod[i], vec[i], scalar);
 		}
 	}
 
-	/* {@code ibz_vec_4_scalar_div}: quot = vec / scalar (towards zero); returns whether every division was exact. */
+	/// <summary>
+	/// <c>ibz_vec_4_scalar_div</c>: quot = vec / scalar (towards zero); returns whether every division was exact.
+	/// </summary>
 	internal bool Vec4ScalarDiv(Ibz[] quot, Ibz scalar, Ibz[] vec) {
 		bool res = true;
 		Ibz r = new Ibz();
@@ -490,7 +496,7 @@ internal sealed partial class QuatArith {
 		return res;
 	}
 
-	/* {@code ibz_mat_4x4_copy}. */
+	/// <summary><c>ibz_mat_4x4_copy</c>.</summary>
 	internal void Mat4x4Copy(Ibz[][] copy, Ibz[][] copied) {
 		for (int i = 0; i < 4; i++) {
 			for (int j = 0; j < 4; j++) {
@@ -499,7 +505,7 @@ internal sealed partial class QuatArith {
 		}
 	}
 
-	/* {@code ibz_mat_4x4_zero}. */
+	/// <summary><c>ibz_mat_4x4_zero</c>.</summary>
 	internal void Mat4x4Zero(Ibz[][] zero) {
 		for (int i = 0; i < 4; i++) {
 			for (int j = 0; j < 4; j++) {
@@ -508,7 +514,7 @@ internal sealed partial class QuatArith {
 		}
 	}
 
-	/* {@code ibz_mat_4x4_identity}. */
+	/// <summary><c>ibz_mat_4x4_identity</c>.</summary>
 	internal void Mat4x4Identity(Ibz[][] id) {
 		for (int i = 0; i < 4; i++) {
 			for (int j = 0; j < 4; j++) {
@@ -518,7 +524,7 @@ internal sealed partial class QuatArith {
 		}
 	}
 
-	/* {@code ibz_mat_4x4_scalar_mul}. */
+	/// <summary><c>ibz_mat_4x4_scalar_mul</c>.</summary>
 	internal void Mat4x4ScalarMul(Ibz[][] prod, Ibz scalar, Ibz[][] mat) {
 		for (int i = 0; i < 4; i++) {
 			for (int j = 0; j < 4; j++) {
@@ -527,7 +533,7 @@ internal sealed partial class QuatArith {
 		}
 	}
 
-	/* {@code ibz_mat_4x4_eval}: res = mat * vec. */
+	/// <summary><c>ibz_mat_4x4_eval</c>: res = mat * vec.</summary>
 	internal void Mat4x4Eval(Ibz[] res, Ibz[][] mat, Ibz[] vec) {
 		Ibz[] sum = Ibz.Vec(4);
 		Ibz prod = new Ibz();
@@ -543,7 +549,7 @@ internal sealed partial class QuatArith {
 		Vec4Copy(res, sum);
 	}
 
-	/* {@code ibz_mat_4x4_eval_t}: res = vec * mat. */
+	/// <summary><c>ibz_mat_4x4_eval_t</c>: res = vec * mat.</summary>
 	internal void Mat4x4EvalT(Ibz[] res, Ibz[] vec, Ibz[][] mat) {
 		Ibz[] sum = Ibz.Vec(4);
 		Ibz prod = new Ibz();
@@ -559,7 +565,7 @@ internal sealed partial class QuatArith {
 		Vec4Copy(res, sum);
 	}
 
-	/* {@code quat_qf_eval}: res = coord^T qf coord. */
+	/// <summary><c>quat_qf_eval</c>: res = coord^T qf coord.</summary>
 	internal void QfEval(Ibz res, Ibz[][] qf, Ibz[] coord) {
 		Ibz[] sum = Ibz.Vec(4);
 		Ibz prod = new Ibz();
@@ -577,10 +583,10 @@ internal sealed partial class QuatArith {
 	}
 
 	// ---- lattice.c: membership ----------------------------------------------------------------------------------
-	/*
-	 * {@code quat_lattice_contains}: whether x lies in lat (whose basis must be upper triangular and of full rank),
-	 * with its coordinates in coords when not null (computed even when x is not in lat, as in C).
-	 */
+	/// <summary>
+	/// <c>quat_lattice_contains</c>: whether x lies in lat (whose basis must be upper triangular and of full rank),
+	/// with its coordinates in coords when not null (computed even when x is not in lat, as in C).
+	/// </summary>
 	internal bool LatticeContains(Ibz[] coords, QuatLattice lat, QuatAlgElem elem) {
 		bool res = true;
 		Ibz r = new Ibz();
@@ -604,7 +610,7 @@ internal sealed partial class QuatArith {
 	}
 
 	// ---- integers.c --------------------------------------------------------------------------------------------
-	/* {@code ibz_sum_two_squares}: sum = a^2 + b^2. */
+	/// <summary><c>ibz_sum_two_squares</c>: sum = a^2 + b^2.</summary>
 	internal void SumTwoSquares(Ibz sum, Ibz a, Ibz b) {
 		Ibz prod = new Ibz();
 		mp.Mul(prod, b, b);
@@ -612,7 +618,7 @@ internal sealed partial class QuatArith {
 		mp.Add(sum, sum, prod);
 	}
 
-	/* {@code ibz_rounded_div}: q = a / b rounded to the nearest integer, halves towards zero. */
+	/// <summary><c>ibz_rounded_div</c>: q = a / b rounded to the nearest integer, halves towards zero.</summary>
 	internal void RoundedDiv(Ibz q, Ibz a, Ibz b) {
 		Ibz r = new Ibz();
 		Ibz signQ = new Ibz();
@@ -628,10 +634,10 @@ internal sealed partial class QuatArith {
 		mp.Add(q, q, signQ);
 	}
 
-	/*
-	 * {@code ibz_cornacchia_prime}: x^2 + y^2 = p with 0 &lt;= x &lt;= y for a prime p (also p = 1, 2), from a verified
-	 * square root of -1 mod p and a rank-2 lattice reduction; returns whether the decomposition was found.
-	 */
+	/// <summary>
+	/// <c>ibz_cornacchia_prime</c>: x^2 + y^2 = p with 0 &lt;= x &lt;= y for a prime p (also p = 1, 2), from a verified
+	/// square root of -1 mod p and a rank-2 lattice reduction; returns whether the decomposition was found.
+	/// </summary>
 	internal bool CornacchiaPrime(Ibz x, Ibz y, Ibz p) {
 		Ibz x2 = new Ibz();
 		Ibz y2 = new Ibz();

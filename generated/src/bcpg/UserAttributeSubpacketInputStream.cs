@@ -3,21 +3,19 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using ImageAttribute = Org.BouncyCastle.Bcpg.Attr.ImageAttribute;
 
-/*
- * reader for user attribute sub-packets
- */
+/// <summary>reader for user attribute sub-packets</summary>
 public partial class UserAttributeSubpacketInputStream : InputStream, IUserAttributeSubpacketTags {
-	/*
-	 * Hard upper bound on a single user-attribute subpacket body. This is an absolute cap applied
-	 * independently of {@link StreamUtil#findLimit(InputStream)}, which for the non-seekable
-	 * streams used during packet parsing returns close to the JVM heap size and so does not bound
-	 * the per-packet allocation. Without it a crafted 4-octet length header could force a
-	 * multi-gigabyte {@code new byte[]} before any body bytes are read. 2 MiB matches the ceiling
-	 * used for signature subpackets ({@link SignaturePacket#MAX_SUBPACKET_LEN}) and public-key
-	 * packets ({@link PublicKeyPacket#MAX_LEN}); user-attribute (image) subpackets are not
-	 * expected to approach it.
-	 */
-	public const int MAX_SUBPACKET_LEN = 2 * 1024 * 1024;
+	/// <summary>
+	/// Hard upper bound on a single user-attribute subpacket body. This is an absolute cap applied
+	/// independently of <c>StreamUtil.findLimit(InputStream)</c>, which for the non-seekable
+	/// streams used during packet parsing returns close to the JVM heap size and so does not bound
+	/// the per-packet allocation. Without it a crafted 4-octet length header could force a
+	/// multi-gigabyte <c>new byte[]</c> before any body bytes are read. 2 MiB matches the ceiling
+	/// used for signature subpackets (<see cref="SignaturePacket.MaxSubpacketLen"/>) and public-key
+	/// packets (<see cref="PublicKeyPacket.MaxLen"/>); user-attribute (image) subpackets are not
+	/// expected to approach it.
+	/// </summary>
+	public const int MaxSubpacketLen = 2 * 1024 * 1024;
 
 	internal InputStream @in;
 
@@ -76,8 +74,8 @@ public partial class UserAttributeSubpacketInputStream : InputStream, IUserAttri
 		}
 		// Absolute cap, independent of the findLimit() hint above (which is ~heap-sized for the
 		// BCPGInputStream used during parsing), so a crafted length cannot drive a huge allocation.
-		if (bodyLen > MAX_SUBPACKET_LEN) {
-			throw new MalformedPacketException("Body length octet (" + bodyLen + ") exceeds max user attribute subpacket length (" + MAX_SUBPACKET_LEN + ").");
+		if (bodyLen > MaxSubpacketLen) {
+			throw new MalformedPacketException("Body length octet (" + bodyLen + ") exceeds max user attribute subpacket length (" + MaxSubpacketLen + ").");
 		}
 		bool longLength = flags[StreamUtilities.flag_isLongLength];
 		int tag = @in.Read();
@@ -89,7 +87,7 @@ public partial class UserAttributeSubpacketInputStream : InputStream, IUserAttri
 		int type = tag;
 		try {
 			switch (type) {
-			case IUserAttributeSubpacketTags.IMAGE_ATTRIBUTE:
+			case IUserAttributeSubpacketTags.ImageAttribute:
 				return new ImageAttribute(longLength, data);
 			}
 		}

@@ -15,19 +15,18 @@ using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServicePropertie
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 
 internal partial class Utils {
-	/*
-	 * Return the DER encoding of the OID of a HashML-DSA / HashSLH-DSA pre-hash function (FIPS 204
-	 * Algorithm 4, FIPS 205 Algorithm 23).
-	 *
-	 * @throws IllegalArgumentException if the digest is SHA-1 or has no known OID.
-	 */
+	/// <summary>
+	/// Return the DER encoding of the OID of a HashML-DSA / HashSLH-DSA pre-hash function (FIPS 204
+	/// Algorithm 4, FIPS 205 Algorithm 23).
+	/// </summary>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the digest is SHA-1 or has no known OID.</remarks>
 	internal static byte[] GetPreHashOIDEncoding(IDigest digest) {
 		string name = digest.AlgorithmName;
 		if ("SHA-1".Equals(name)) {
 			throw new System.ArgumentException("unsupported pre-hash digest: " + name);
 		}
 		try {
-			return DigestUtils.GetDigestOid(name).GetEncoded(IAsn1Encoding.DER);
+			return DigestUtils.GetDigestOid(name).GetEncoded(IAsn1Encoding.Der);
 		}
 		catch (System.IO.IOException e) {
 			throw Exceptions.IllegalStateException("oid encoding failed", e);
@@ -51,6 +50,6 @@ internal partial class Utils {
 	}
 
 	internal static CryptoServicePurpose GetPurpose(bool forSigning) {
-		return forSigning ? CryptoServicePurpose.SIGNING : CryptoServicePurpose.VERIFYING;
+		return forSigning ? CryptoServicePurpose.Signing : CryptoServicePurpose.Verifying;
 	}
 }

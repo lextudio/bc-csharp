@@ -43,9 +43,10 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <inheritdoc/>
-        public override Stream GetRawOutputStream()
-        {
-            return _bOut;
+        public override Stream RawOutputStream {
+        	get {
+	            return _bOut;
+	        }
         }
     }
 }

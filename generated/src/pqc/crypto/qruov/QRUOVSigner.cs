@@ -7,13 +7,13 @@ using IMessageSigner = Org.BouncyCastle.Pqc.Crypto.IMessageSigner;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * QR-UOV signature implementation. Signing outputs the bare signature,
- * {@link QRUOVParameters#getSignatureBytes()} of them, and verification
- * requires exactly that. The reference NIST KAT files record the
- * {@code signature || message} "sm" envelope instead; that is a property of
- * the KAT harness rather than of the signature, and the test rebuilds it.
- */
+/// <summary>
+/// QR-UOV signature implementation. Signing outputs the bare signature,
+/// <see cref="QruovParameters.SignatureBytes"/> of them, and verification
+/// requires exactly that. The reference NIST KAT files record the
+/// <c>signature || message</c> "sm" envelope instead; that is a property of
+/// the KAT harness rather than of the signature, and the test rebuilds it.
+/// </summary>
 public partial class QruovSigner : IMessageSigner {
 	private SecureRandom random;
 
@@ -33,7 +33,7 @@ public partial class QruovSigner : IMessageSigner {
 			}
 			else {
 				privKey = (QruovPrivateKeyParameters)param;
-				random = CryptoServicesRegistrar.GetSecureRandom();
+				random = CryptoServicesRegistrar.SecureRandom;
 			}
 			@params = privKey.GetParameters();
 		}
@@ -46,10 +46,10 @@ public partial class QruovSigner : IMessageSigner {
 	}
 
 	public virtual byte[] GenerateSignature(byte[] message) {
-		int seedLen = @params.GetSeedLen();
-		int saltLen = @params.GetSaltLen();
+		int seedLen = @params.SeedLen;
+		int saltLen = @params.SaltLen;
 		int L = @params.GetL();
-		int N = @params.GetBigN();
+		int N = @params.BigN;
 		QruovEngine engine = new QruovEngine(@params);
 		byte[] sk = privKey.GetEncoded();
 		long[] pb = new long[] { 0L };
@@ -66,7 +66,7 @@ public partial class QruovSigner : IMessageSigner {
 		byte[] sigR = new byte[saltLen];
 		byte[][] sigS = Arrays.New<byte>(N, L);
 		engine.Sign(seedSk, seedPk, seedY, seedR, seedSol, message, sigR, sigS);
-		byte[] sigBytes = new byte[@params.GetSignatureBytes()];
+		byte[] sigBytes = new byte[@params.SignatureBytes];
 		engine.StoreSignature(sigR, sigS, sigBytes);
 		return sigBytes;
 	}
@@ -76,15 +76,15 @@ public partial class QruovSigner : IMessageSigner {
 		// that: a shorter buffer would be indexed past its end, and accepting a
 		// longer one would make the encoding non-unique - trailing bytes could
 		// be added to a valid signature and it would still verify.
-		if (signature.Length != @params.GetSignatureBytes()) {
+		if (signature.Length != @params.SignatureBytes) {
 			return false;
 		}
-		int seedLen = @params.GetSeedLen();
-		int saltLen = @params.GetSaltLen();
+		int seedLen = @params.SeedLen;
+		int saltLen = @params.SaltLen;
 		int L = @params.GetL();
-		int N = @params.GetBigN();
+		int N = @params.BigN;
 		int m = @params.GetM();
-		int M = @params.GetBigM();
+		int M = @params.BigM;
 		QruovEngine engine = new QruovEngine(@params);
 		byte[] pkBytes = pubKey.GetEncoded();
 		long[] pb = new long[] { 0L };

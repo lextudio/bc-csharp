@@ -6,9 +6,9 @@ using EcdhuPrivateParameters = Org.BouncyCastle.Crypto.Parameters.EcdhuPrivatePa
 using EcdhuPublicParameters = Org.BouncyCastle.Crypto.Parameters.EcdhuPublicParameters;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * EC Unified static/ephemeral agreement as described in NIST SP 800-56A using EC co-factor Diffie-Hellman.
- */
+/// <summary>
+/// EC Unified static/ephemeral agreement as described in NIST SP 800-56A using EC co-factor Diffie-Hellman.
+/// </summary>
 public partial class ECDHCUnifiedAgreement {
 	private EcdhuPrivateParameters privParams;
 
@@ -17,14 +17,16 @@ public partial class ECDHCUnifiedAgreement {
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECCDHU", this.privParams.GetStaticPrivateKey()));
 	}
 
-	public virtual int GetFieldSize() {
-		return privParams.GetStaticPrivateKey().Parameters.Curve.FieldElementEncodingLength;
+	public virtual int FieldSize {
+		get {
+			return privParams.GetStaticPrivateKey().Parameters.Curve.FieldElementEncodingLength;
+		}
 	}
 
 	public virtual byte[] CalculateAgreement(ICipherParameters pubKey) {
 		EcdhuPublicParameters pubParams = (EcdhuPublicParameters)pubKey;
 		ECDhcRawAgreement ecDHC = new ECDhcRawAgreement();
-		int fieldSize = GetFieldSize();
+		int fieldSize = FieldSize;
 		byte[] result = new byte[fieldSize * 2];
 		ecDHC.Init(privParams.GetStaticPrivateKey());
 		ecDHC.CalculateAgreement(pubParams.GetStaticPublicKey(), result, fieldSize);

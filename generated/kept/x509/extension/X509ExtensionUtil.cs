@@ -27,17 +27,17 @@ namespace Org.BouncyCastle.X509.Extension
         {
             var publicKey = spki.PublicKey;
 
-            if (publicKey.IsOctetAligned())
+            if (publicKey.IsOctetAligned)
                 return CalculateSha1(publicKey.GetOctetsSpan());
 
-            return CalculateSha1(publicKey.GetBytes());
+            return CalculateSha1(publicKey.Bytes);
         }
 
         private static byte[] CalculateSha1(byte[] data) =>
-            DigestUtilities.CalculateDigest(OiwObjectIdentifiers.IdSha1, data);
+            DigestUtilities.CalculateDigest(IOiwObjectIdentifiers.IdSha1, data);
 
         private static byte[] CalculateSha1(ReadOnlySpan<byte> data) =>
-            DigestUtilities.CalculateDigest(OiwObjectIdentifiers.IdSha1, data);
+            DigestUtilities.CalculateDigest(IOiwObjectIdentifiers.IdSha1, data);
 
         /// <summary>Create an authority key identifier from the SHA-1 hash of the issuer's public key.</summary>
         /// <param name="publicKey">The issuer's public key.</param>
@@ -59,7 +59,7 @@ namespace Org.BouncyCastle.X509.Extension
         /// <summary>Create an authority key identifier from the issuer's subject key identifier.</summary>
         /// <param name="ski">The issuer's subject key identifier.</param>
         public static AuthorityKeyIdentifier CreateAuthorityKeyIdentifier(SubjectKeyIdentifier ski) =>
-            new AuthorityKeyIdentifier(DerOctetString.WithContents(ski.GetKeyIdentifier()));
+            new AuthorityKeyIdentifier(DerOctetString.WithContents(ski.KeyIdentifier));
 
         /// <summary>Create an authority key identifier from the SHA-1 hash of the issuer's public key.</summary>
         /// <param name="spki">The issuer's public key info.</param>
@@ -121,7 +121,7 @@ namespace Org.BouncyCastle.X509.Extension
         {
             var subjectKeyIdentifier = GetSubjectKeyIdentifier(authorityCert);
             if (subjectKeyIdentifier != null)
-                return DerOctetString.WithContents(subjectKeyIdentifier.GetKeyIdentifier());
+                return DerOctetString.WithContents(subjectKeyIdentifier.KeyIdentifier);
 
             return CalculateKeyIdentifier(authorityCert);
         }

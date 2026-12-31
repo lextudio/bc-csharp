@@ -12,17 +12,18 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * AEAD wrapper backing {@link HPKEContext#seal}/{@link HPKEContext#open}.
- * Holds the key and base nonce derived during context setup and applies the
- * RFC 9180 &sect;5.2 nonce-XOR-counter construction per call. Supports the four
- * AEAD suite IDs registered by RFC 9180 (AES-128-GCM, AES-256-GCM,
- * ChaCha20-Poly1305, and the export-only sentinel 0xFFFF).
- * <p>
- * Typical callers don't construct {@code AEAD} directly &mdash; obtain a context
- * via {@link HPKE#setupBaseS}/etc. and use the seal/open methods on the
- * returned {@link HPKEContext}.
- */
+/// <summary>
+/// AEAD wrapper backing <see cref="HpkeContext.Seal"/>/<see cref="HpkeContext.Open"/>.
+/// Holds the key and base nonce derived during context setup and applies the
+/// RFC 9180 &amp;sect;5.2 nonce-XOR-counter construction per call. Supports the four
+/// AEAD suite IDs registered by RFC 9180 (AES-128-GCM, AES-256-GCM,
+/// ChaCha20-Poly1305, and the export-only sentinel 0xFFFF).
+/// </summary>
+/// <remarks>
+/// Typical callers don't construct <c>AEAD</c> directly — obtain a context
+/// via <see cref="Hpke.SetupBaseS"/>/etc. and use the seal/open methods on the
+/// returned <see cref="HpkeContext"/>.
+/// </remarks>
 public partial class Aead {
 	private readonly short aeadId;
 
@@ -81,11 +82,11 @@ public partial class Aead {
 		return nonce;
 	}
 
-	/*
-	 * RFC 9180 sec. 5.2 IncrementSeq. The counter is folded into the nonce as 64 bits, so -1 is
-	 * the last usable value; wrapping past it would repeat a nonce under the same key, and the
-	 * RFC requires the message limit be reported instead.
-	 */
+	/// <summary>
+	/// RFC 9180 sec. 5.2 IncrementSeq. The counter is folded into the nonce as 64 bits, so -1 is
+	/// the last usable value; wrapping past it would repeat a nonce under the same key, and the
+	/// RFC requires the message limit be reported instead.
+	/// </summary>
 	private void IncrementSeq() {
 		if (seq == -1L) {
 			throw new System.InvalidOperationException("HPKE message limit reached");

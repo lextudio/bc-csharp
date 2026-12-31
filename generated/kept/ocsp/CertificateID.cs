@@ -25,7 +25,7 @@ namespace Org.BouncyCastle.Ocsp
 
         /// <summary>The SHA-1 digest algorithm identifier, the default hash for CertID.</summary>
         public static readonly AlgorithmIdentifier DigestSha1 = new AlgorithmIdentifier(
-            OiwObjectIdentifiers.IdSha1, DerNull.Instance);
+            IOiwObjectIdentifiers.IdSha1, DerNull.Instance);
 
         private readonly CertID m_id;
 
@@ -73,10 +73,10 @@ namespace Org.BouncyCastle.Ocsp
         public string HashAlgOid => m_id.HashAlgorithm.Algorithm.Id;
 
         /// <summary>Return the hash of the issuer's distinguished name.</summary>
-        public byte[] GetIssuerNameHash() => m_id.IssuerNameHash.GetOctets();
+        public byte[] IssuerNameHash => m_id.IssuerNameHash.GetOctets();
 
         /// <summary>Return the hash of the issuer's public key.</summary>
-        public byte[] GetIssuerKeyHash() => m_id.IssuerKeyHash.GetOctets();
+        public byte[] IssuerKeyHash => m_id.IssuerKeyHash.GetOctets();
 
         /// <summary>Return the serial number for the certificate associated with this request.</summary>
         public BigInteger SerialNumber => m_id.SerialNumber.Value;
@@ -143,7 +143,7 @@ namespace Org.BouncyCastle.Ocsp
                 X509Name issuerName = issuerCert.SubjectDN;
                 byte[] issuerNameHash = X509Utilities.CalculateDigest(digestAlgorithm, issuerName);
 
-                byte[] issuerKey = issuerCert.SubjectPublicKeyInfo.PublicKey.GetBytes();
+                byte[] issuerKey = issuerCert.SubjectPublicKeyInfo.PublicKey.Bytes;
                 byte[] issuerKeyHash = DigestUtilities.CalculateDigest(digestAlgorithm.Algorithm, issuerKey);
 
                 return new CertID(digestAlgorithm, new DerOctetString(issuerNameHash),
@@ -163,7 +163,7 @@ namespace Org.BouncyCastle.Ocsp
                 X509Name issuerName = issuerCert.SubjectDN;
                 byte[] issuerNameHash = X509Utilities.CalculateDigest(digestFactory, issuerName);
 
-                byte[] issuerKey = issuerCert.SubjectPublicKeyInfo.PublicKey.GetBytes();
+                byte[] issuerKey = issuerCert.SubjectPublicKeyInfo.PublicKey.Bytes;
                 byte[] issuerKeyHash = X509Utilities.CalculateDigest(digestFactory, issuerKey, 0, issuerKey.Length);
 
                 return new CertID((AlgorithmIdentifier)digestFactory.AlgorithmDetails,

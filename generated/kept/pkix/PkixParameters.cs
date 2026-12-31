@@ -68,7 +68,7 @@ namespace Org.BouncyCastle.Pkix
         public PkixParameters(ISet<TrustAnchor> trustAnchors)
             : this()
         {
-            SetTrustAnchors(trustAnchors);
+            TrustAnchors = trustAnchors;
         }
 
         /// <summary>Creates an instance of PkixParameters with a single most-trusted CA.</summary>
@@ -188,33 +188,27 @@ namespace Org.BouncyCastle.Pkix
         }
 
         /// <summary>Returns a copy of the set of most-trusted CAs.</summary>
-        public virtual ISet<TrustAnchor> GetTrustAnchors()
-        {
-            return new HashSet<TrustAnchor>(this.trustAnchors);
-        }
+        public virtual ISet<TrustAnchor> TrustAnchors {
+        	get {
+	            return new HashSet<TrustAnchor>(this.trustAnchors);
+	        }
+        	set {
+	            if (value == null)
+	                throw new ArgumentNullException(nameof(value));
 
-        /// <summary>Sets the set of most-trusted CAs.</summary>
-        /// <remarks>The set is copied to protect against subsequent modifications.</remarks>
-        /// <param name="tas">A set of <see cref="TrustAnchor"/>s.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="tas"/> is null.</exception>
-        /// <exception cref="ArgumentException"><paramref name="tas"/> contains no trust anchors.</exception>
-        public virtual void SetTrustAnchors(ISet<TrustAnchor> tas)
-        {
-            if (tas == null)
-                throw new ArgumentNullException(nameof(tas));
+	            // Explicit copy to enforce type-safety
+	            this.trustAnchors = new HashSet<TrustAnchor>();
+	            foreach (TrustAnchor ta in value)
+	            {
+	                if (ta != null)
+	                {
+	                    trustAnchors.Add(ta);
+	                }
+	            }
 
-            // Explicit copy to enforce type-safety
-            this.trustAnchors = new HashSet<TrustAnchor>();
-            foreach (TrustAnchor ta in tas)
-            {
-                if (ta != null)
-                {
-                    trustAnchors.Add(ta);
-                }
-            }
-
-            if (trustAnchors.Count < 1)
-                throw new ArgumentException("non-empty set required", nameof(tas));
+	            if (trustAnchors.Count < 1)
+	                throw new ArgumentException("non-empty set required", nameof(value));
+	        }
         }
 
         /// <summary>Sets a single most-trusted CA, replacing any existing trust anchors.</summary>
@@ -230,40 +224,27 @@ namespace Org.BouncyCastle.Pkix
 
         /// <summary>Returns the required constraints on the target attribute certificate, or null if none.</summary>
         /// <remarks>The selector returned is cloned to protect against subsequent modifications.</remarks>
-        /// <returns>A selector specifying the constraints on the target attribute certificate (or null).</returns>
-        public virtual ISelector<X509V2AttributeCertificate> GetTargetConstraintsAttrCert()
-        {
-            return (ISelector<X509V2AttributeCertificate>)m_targetConstraintsAttrCert?.Clone();
-        }
-
-        /// <summary>Sets the required constraints on the target attribute certificate.</summary>
-        /// <remarks>The selector specified is cloned to protect against subsequent modifications.</remarks>
-        /// <param name="targetConstraintsAttrCert">
-        /// A selector specifying the constraints on the target attribute certificate (or null for none).
-        /// </param>
-        public virtual void SetTargetConstraintsAttrCert(
-            ISelector<X509V2AttributeCertificate> targetConstraintsAttrCert)
-        {
-            this.m_targetConstraintsAttrCert = (ISelector<X509V2AttributeCertificate>)
-                targetConstraintsAttrCert?.Clone();
+        /// <value>A selector specifying the constraints on the target attribute certificate (or null).</value>
+        public virtual ISelector<X509V2AttributeCertificate> TargetConstraintsAttrCert {
+        	get {
+	            return (ISelector<X509V2AttributeCertificate>)m_targetConstraintsAttrCert?.Clone();
+	        }
+        	set {
+	            this.m_targetConstraintsAttrCert = (ISelector<X509V2AttributeCertificate>)
+	                value?.Clone();
+	        }
         }
 
         /// <summary>Returns the required constraints on the target certificate, or null if none.</summary>
         /// <remarks>The selector returned is cloned to protect against subsequent modifications.</remarks>
-        /// <returns>A selector specifying the constraints on the target certificate (or null).</returns>
-        public virtual ISelector<X509Certificate> GetTargetConstraintsCert()
-        {
-            return (ISelector<X509Certificate>)m_targetConstraintsCert?.Clone();
-        }
-
-        /// <summary>Sets the required constraints on the target certificate.</summary>
-        /// <remarks>The selector specified is cloned to protect against subsequent modifications.</remarks>
-        /// <param name="targetConstraintsCert">
-        /// A selector specifying the constraints on the target certificate (or null for none).
-        /// </param>
-        public virtual void SetTargetConstraintsCert(ISelector<X509Certificate> targetConstraintsCert)
-        {
-            m_targetConstraintsCert = (ISelector<X509Certificate>)targetConstraintsCert?.Clone();
+        /// <value>A selector specifying the constraints on the target certificate (or null).</value>
+        public virtual ISelector<X509Certificate> TargetConstraintsCert {
+        	get {
+	            return (ISelector<X509Certificate>)m_targetConstraintsCert?.Clone();
+	        }
+        	set {
+	            m_targetConstraintsCert = (ISelector<X509Certificate>)value?.Clone();
+	        }
         }
 
         /// <summary>Returns a copy of the set of initial policy identifiers (OID strings).</summary>
@@ -272,85 +253,58 @@ namespace Org.BouncyCastle.Pkix
         /// path processing. The default is an empty set, which is interpreted as meaning that any policy would be
         /// acceptable.
         /// </remarks>
-        /// <returns>The initial policy OIDs, or an empty set (implying any policy is acceptable). Never null.</returns>
-        public virtual ISet<string> GetInitialPolicies()
-        {
-            // TODO Can it really be null?
-            if (initialPolicies == null)
-                return new HashSet<string>();
+        /// <value>The initial policy OIDs, or an empty set (implying any policy is acceptable). Never null.</value>
+        public virtual ISet<string> InitialPolicies {
+        	get {
+	            // TODO Can it really be null?
+	            if (initialPolicies == null)
+	                return new HashSet<string>();
 
-            return new HashSet<string>(initialPolicies);
-        }
-
-        /// <summary>Sets the set of initial policy identifiers (OID strings).</summary>
-        /// <remarks>
-        /// Any one of these policies would be acceptable to the certificate user for the purposes of certification
-        /// path processing. By default any policy is acceptable, so there is no need to call this method to allow any
-        /// policy; it may also be called with an empty set (or null). The set is copied to protect against subsequent
-        /// modifications.
-        /// </remarks>
-        /// <param name="initialPolicies">A set of initial policy OIDs in string form (or null).</param>
-        public virtual void SetInitialPolicies(ISet<string> initialPolicies)
-        {
-            this.initialPolicies = new HashSet<string>();
-            if (initialPolicies != null)
-            {
-                foreach (string obj in initialPolicies)
-                {
-                    if (obj != null)
-                    {
-                        this.initialPolicies.Add(obj);
-                    }
-                }
-            }
-        }
-
-        /// <summary>Sets the list of additional certification path checkers.</summary>
-        /// <remarks>
-        /// Each <see cref="PkixCertPathChecker"/> implements additional checks on a certificate. Typically these are
-        /// checks to process and verify private extensions contained in certificates. Each checker should be
-        /// instantiated with any initialization parameters needed to execute the check.
-        /// <para>
-        /// This allows sophisticated applications to extend the PKIX validator or builder: each of the checkers will be
-        /// called, in turn, for each certificate processed or validated. Regardless of whether additional checkers are
-        /// set, the validator or builder must perform all of the required PKIX checks on each certificate, unless
-        /// <see cref="IsRevocationEnabled"/> is false.
-        /// </para>
-        /// <para>
-        /// The list supplied is copied and each checker in it is cloned to protect against subsequent modifications.
-        /// </para>
-        /// </remarks>
-        /// <param name="checkers">A list of checkers, or null, in which case no additional checkers will be used.
-        /// </param>
-        public virtual void SetCertPathCheckers(IList<PkixCertPathChecker> checkers)
-        {
-            m_checkers = new List<PkixCertPathChecker>();
-
-            if (checkers != null)
-            {
-                foreach (var checker in checkers)
-                {
-                    m_checkers.Add((PkixCertPathChecker)checker.Clone());
-                }
-            }
+	            return new HashSet<string>(initialPolicies);
+	        }
+        	set {
+	            this.initialPolicies = new HashSet<string>();
+	            if (value != null)
+	            {
+	                foreach (string obj in value)
+	                {
+	                    if (obj != null)
+	                    {
+	                        this.initialPolicies.Add(obj);
+	                    }
+	                }
+	            }
+	        }
         }
 
         /// <summary>Returns the list of certification path checkers.</summary>
         /// <remarks>Each checker in the returned list is cloned to protect against subsequent modifications.</remarks>
-        /// <returns>A list of checkers (may be empty, but never null).</returns>
-        public virtual IList<PkixCertPathChecker> GetCertPathCheckers()
-        {
-            var result = new List<PkixCertPathChecker>(m_checkers.Count);
-            foreach (var checker in m_checkers)
-            {
-                result.Add((PkixCertPathChecker)checker.Clone());
-            }
-            return result;
+        /// <value>A list of checkers (may be empty, but never null).</value>
+        public virtual IList<PkixCertPathChecker> CertPathCheckers {
+        	get {
+	            var result = new List<PkixCertPathChecker>(m_checkers.Count);
+	            foreach (var checker in m_checkers)
+	            {
+	                result.Add((PkixCertPathChecker)checker.Clone());
+	            }
+	            return result;
+	        }
+        	set {
+	            m_checkers = new List<PkixCertPathChecker>();
+
+	            if (value != null)
+	            {
+	                foreach (var checker in value)
+	                {
+	                    m_checkers.Add((PkixCertPathChecker)checker.Clone());
+	                }
+	            }
+	        }
         }
 
         /// <summary>Adds a checker to the list of certification path checkers.</summary>
         /// <remarks>
-        /// See <see cref="SetCertPathCheckers"/> for more details. The checker is cloned to protect against subsequent
+        /// See <see cref="CertPathCheckers"/> for more details. The checker is cloned to protect against subsequent
         /// modifications.
         /// </remarks>
         /// <param name="checker">The checker to add. If null, it is ignored.</param>
@@ -367,7 +321,7 @@ namespace Org.BouncyCastle.Pkix
         {
             // FIXME Check this whole method against the Java implementation!
 
-            PkixParameters parameters = new PkixParameters(GetTrustAnchors());
+            PkixParameters parameters = new PkixParameters(TrustAnchors);
             parameters.SetParams(this);
             return parameters;
 
@@ -402,21 +356,21 @@ namespace Org.BouncyCastle.Pkix
         protected virtual void SetParams(PkixParameters parameters)
         {
             Date = parameters.Date;
-            SetCertPathCheckers(parameters.GetCertPathCheckers());
+            CertPathCheckers = parameters.CertPathCheckers;
             IsAnyPolicyInhibited = parameters.IsAnyPolicyInhibited;
             IsExplicitPolicyRequired = parameters.IsExplicitPolicyRequired;
             IsPolicyMappingInhibited = parameters.IsPolicyMappingInhibited;
             IsRevocationEnabled = parameters.IsRevocationEnabled;
-            SetInitialPolicies(parameters.GetInitialPolicies());
+            InitialPolicies = parameters.InitialPolicies;
             IsPolicyQualifiersRejected = parameters.IsPolicyQualifiersRejected;
-            SetTrustAnchors(parameters.GetTrustAnchors());
+            TrustAnchors = parameters.TrustAnchors;
 
             m_storesAttrCert = new List<IStore<X509V2AttributeCertificate>>(parameters.m_storesAttrCert);
             m_storesCert = new List<IStore<X509Certificate>>(parameters.m_storesCert);
             m_storesCrl = new List<IStore<X509Crl>>(parameters.m_storesCrl);
 
-            SetTargetConstraintsAttrCert(parameters.GetTargetConstraintsAttrCert());
-            SetTargetConstraintsCert(parameters.GetTargetConstraintsCert());
+            TargetConstraintsAttrCert = parameters.TargetConstraintsAttrCert;
+            TargetConstraintsCert = parameters.TargetConstraintsCert;
 
             validityModel = parameters.validityModel;
             useDeltas = parameters.useDeltas;
@@ -444,21 +398,54 @@ namespace Org.BouncyCastle.Pkix
         }
 
         /// <summary>Returns a copy of the list of stores of attribute certificates.</summary>
-        public virtual IList<IStore<X509V2AttributeCertificate>> GetStoresAttrCert()
-        {
-            return new List<IStore<X509V2AttributeCertificate>>(m_storesAttrCert);
+        public virtual IList<IStore<X509V2AttributeCertificate>> StoresAttrCert {
+        	get {
+	            return new List<IStore<X509V2AttributeCertificate>>(m_storesAttrCert);
+	        }
+        	set {
+	            if (value == null)
+	            {
+	                m_storesAttrCert = new List<IStore<X509V2AttributeCertificate>>();
+	            }
+	            else
+	            {
+	                m_storesAttrCert = new List<IStore<X509V2AttributeCertificate>>(value);
+	            }
+	        }
         }
 
         /// <summary>Returns a copy of the list of stores of certificates.</summary>
-        public virtual IList<IStore<X509Certificate>> GetStoresCert()
-        {
-            return new List<IStore<X509Certificate>>(m_storesCert);
+        public virtual IList<IStore<X509Certificate>> StoresCert {
+        	get {
+	            return new List<IStore<X509Certificate>>(m_storesCert);
+	        }
+        	set {
+	            if (value == null)
+	            {
+	                m_storesCert = new List<IStore<X509Certificate>>();
+	            }
+	            else
+	            {
+	                m_storesCert = new List<IStore<X509Certificate>>(value);
+	            }
+	        }
         }
 
         /// <summary>Returns a copy of the list of stores of CRLs.</summary>
-        public virtual IList<IStore<X509Crl>> GetStoresCrl()
-        {
-            return new List<IStore<X509Crl>>(m_storesCrl);
+        public virtual IList<IStore<X509Crl>> StoresCrl {
+        	get {
+	            return new List<IStore<X509Crl>>(m_storesCrl);
+	        }
+        	set {
+	            if (value == null)
+	            {
+	                m_storesCrl = new List<IStore<X509Crl>>();
+	            }
+	            else
+	            {
+	                m_storesCrl = new List<IStore<X509Crl>>(value);
+	            }
+	        }
         }
 
         /// <summary>Set the attr stores cert.</summary>
@@ -466,46 +453,7 @@ namespace Org.BouncyCastle.Pkix
         [Obsolete("Use 'SetStoresAttrCert' instead")]
         public virtual void SetAttrStoresCert(IList<IStore<X509V2AttributeCertificate>> storesAttrCert)
         {
-            SetStoresAttrCert(storesAttrCert);
-        }
-
-        /// <summary>Sets the stores of attribute certificates; the list is copied, and null clears it.</summary>
-        public virtual void SetStoresAttrCert(IList<IStore<X509V2AttributeCertificate>> storesAttrCert)
-        {
-            if (storesAttrCert == null)
-            {
-                m_storesAttrCert = new List<IStore<X509V2AttributeCertificate>>();
-            }
-            else
-            {
-                m_storesAttrCert = new List<IStore<X509V2AttributeCertificate>>(storesAttrCert);
-            }
-        }
-
-        /// <summary>Sets the stores of certificates; the list is copied, and null clears it.</summary>
-        public virtual void SetStoresCert(IList<IStore<X509Certificate>> storesCert)
-        {
-            if (storesCert == null)
-            {
-                m_storesCert = new List<IStore<X509Certificate>>();
-            }
-            else
-            {
-                m_storesCert = new List<IStore<X509Certificate>>(storesCert);
-            }
-        }
-
-        /// <summary>Sets the stores of CRLs; the list is copied, and null clears it.</summary>
-        public virtual void SetStoresCrl(IList<IStore<X509Crl>> storesCrl)
-        {
-            if (storesCrl == null)
-            {
-                m_storesCrl = new List<IStore<X509Crl>>();
-            }
-            else
-            {
-                m_storesCrl = new List<IStore<X509Crl>>(storesCrl);
-            }
+            StoresAttrCert = storesAttrCert;
         }
 
         /// <summary>Adds a store of attribute certificates; null is ignored.</summary>
@@ -554,97 +502,77 @@ namespace Org.BouncyCastle.Pkix
 
         /// <summary>Returns a copy of the trusted attribute certificate issuers.</summary>
         /// <remarks>If attribute certificates are verified, the trusted AC issuers must be set.</remarks>
-        /// <returns>A set of <see cref="TrustAnchor"/>s. Never null.</returns>
-        public virtual ISet<TrustAnchor> GetTrustedACIssuers()
-        {
-            return new HashSet<TrustAnchor>(trustedACIssuers);
-        }
-
-        /// <summary>Sets the trusted attribute certificate issuers.</summary>
-        /// <remarks>
-        /// If attribute certificates are verified, the trusted AC issuers must be set. The given set is copied.
-        /// </remarks>
-        /// <param name="trustedACIssuers">A set of <see cref="TrustAnchor"/>s; null clears the set.</param>
-        public virtual void SetTrustedACIssuers(ISet<TrustAnchor> trustedACIssuers)
-        {
-            if (trustedACIssuers == null)
-            {
-                this.trustedACIssuers = new HashSet<TrustAnchor>();
-            }
-            else
-            {
-                this.trustedACIssuers = new HashSet<TrustAnchor>(trustedACIssuers);
-            }
+        /// <value>A set of <see cref="TrustAnchor"/>s. Never null.</value>
+        public virtual ISet<TrustAnchor> TrustedACIssuers {
+        	get {
+	            return new HashSet<TrustAnchor>(trustedACIssuers);
+	        }
+        	set {
+	            if (value == null)
+	            {
+	                this.trustedACIssuers = new HashSet<TrustAnchor>();
+	            }
+	            else
+	            {
+	                this.trustedACIssuers = new HashSet<TrustAnchor>(value);
+	            }
+	        }
         }
 
         /// <summary>Returns a copy of the set of attributes which must be contained in an attribute certificate.
         /// </summary>
-        /// <returns>The OIDs, in string form, of the necessary attributes. Never null.</returns>
-        public virtual ISet<string> GetNecessaryACAttributes()
-        {
-            return new HashSet<string>(necessaryACAttributes);
-        }
-
-        /// <summary>Sets the attributes which must be contained in an attribute certificate.</summary>
-        /// <remarks>The given set is copied.</remarks>
-        /// <param name="necessaryACAttributes">The OIDs, in string form, of the attributes; null clears the set.
-        /// </param>
-        public virtual void SetNecessaryACAttributes(ISet<string> necessaryACAttributes)
-        {
-            if (necessaryACAttributes == null)
-            {
-                this.necessaryACAttributes = new HashSet<string>();
-            }
-            else
-            {
-                this.necessaryACAttributes = new HashSet<string>(necessaryACAttributes);
-            }
+        /// <value>The OIDs, in string form, of the necessary attributes. Never null.</value>
+        public virtual ISet<string> NecessaryACAttributes {
+        	get {
+	            return new HashSet<string>(necessaryACAttributes);
+	        }
+        	set {
+	            if (value == null)
+	            {
+	                this.necessaryACAttributes = new HashSet<string>();
+	            }
+	            else
+	            {
+	                this.necessaryACAttributes = new HashSet<string>(value);
+	            }
+	        }
         }
 
         /// <summary>Returns a copy of the set of attributes which are not allowed in an attribute certificate.
         /// </summary>
-        /// <returns>The OIDs, in string form, of the prohibited attributes. Never null.</returns>
-        public virtual ISet<string> GetProhibitedACAttributes()
-        {
-            return new HashSet<string>(prohibitedACAttributes);
-        }
-
-        /// <summary>Sets the attributes which are not allowed in an attribute certificate.</summary>
-        /// <remarks>The given set is copied.</remarks>
-        /// <param name="prohibitedACAttributes">The OIDs, in string form, of the attributes; null clears the set.
-        /// </param>
-        public virtual void SetProhibitedACAttributes(ISet<string> prohibitedACAttributes)
-        {
-            if (prohibitedACAttributes == null)
-            {
-                this.prohibitedACAttributes = new HashSet<string>();
-            }
-            else
-            {
-                this.prohibitedACAttributes = new HashSet<string>(prohibitedACAttributes);
-            }
+        /// <value>The OIDs, in string form, of the prohibited attributes. Never null.</value>
+        public virtual ISet<string> ProhibitedACAttributes {
+        	get {
+	            return new HashSet<string>(prohibitedACAttributes);
+	        }
+        	set {
+	            if (value == null)
+	            {
+	                this.prohibitedACAttributes = new HashSet<string>();
+	            }
+	            else
+	            {
+	                this.prohibitedACAttributes = new HashSet<string>(value);
+	            }
+	        }
         }
 
         /// <summary>Returns a copy of the set of attribute certificate checkers.</summary>
-        /// <returns>A set of <see cref="PkixAttrCertChecker"/>s. Never null.</returns>
-        public virtual ISet<PkixAttrCertChecker> GetAttrCertCheckers()
-        {
-            return new HashSet<PkixAttrCertChecker>(attrCertCheckers);
-        }
-
-        /// <summary>Sets the attribute certificate checkers.</summary>
-        /// <remarks>The given set is copied.</remarks>
-        /// <param name="attrCertCheckers">A set of <see cref="PkixAttrCertChecker"/>s; null clears the set.</param>
-        public virtual void SetAttrCertCheckers(ISet<PkixAttrCertChecker> attrCertCheckers)
-        {
-            if (attrCertCheckers == null)
-            {
-                this.attrCertCheckers = new HashSet<PkixAttrCertChecker>();
-            }
-            else
-            {
-                this.attrCertCheckers = new HashSet<PkixAttrCertChecker>(attrCertCheckers);
-            }
+        /// <value>A set of <see cref="PkixAttrCertChecker"/>s. Never null.</value>
+        public virtual ISet<PkixAttrCertChecker> AttrCertCheckers {
+        	get {
+	            return new HashSet<PkixAttrCertChecker>(attrCertCheckers);
+	        }
+        	set {
+	            if (value == null)
+	            {
+	                this.attrCertCheckers = new HashSet<PkixAttrCertChecker>();
+	            }
+	            else
+	            {
+	                this.attrCertCheckers = new HashSet<PkixAttrCertChecker>(value);
+	            }
+	        }
         }
     }
 }

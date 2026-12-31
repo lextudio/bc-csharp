@@ -13,13 +13,13 @@ using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCip
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Generates a BLS signature scheme keypair. The secret key is derived from
- * {@link SecureRandom} input keying material via the
- * draft-irtf-cfrg-bls-signature sec. 2.3 {@code KeyGen} procedure
- * (HKDF-SHA256 with the spec's salt rotation), so a given random source
- * produces a uniform secret in {@code [1, r - 1]}.
- */
+/// <summary>
+/// Generates a BLS signature scheme keypair. The secret key is derived from
+/// <c>SecureRandom</c> input keying material via the
+/// draft-irtf-cfrg-bls-signature sec. 2.3 <c>KeyGen</c> procedure
+/// (HKDF-SHA256 with the spec's salt rotation), so a given random source
+/// produces a uniform secret in <c>[1, r - 1]</c>.
+/// </summary>
 public partial class BlsKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private BlsParameters parameters;
 
@@ -29,7 +29,7 @@ public partial class BlsKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 		if (!(param is BlsKeyGenerationParameters)) {
 			throw new System.ArgumentException("param must be a BLSKeyGenerationParameters");
 		}
-		this.parameters = ((BlsKeyGenerationParameters)param).GetParameters();
+		this.parameters = ((BlsKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
 	}
 
@@ -38,7 +38,7 @@ public partial class BlsKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 			throw new System.InvalidOperationException("generator not initialised");
 		}
 		if (parameters != BlsParameters.bls12_381) {
-			throw new System.InvalidOperationException("unsupported BLS family: " + parameters.GetName());
+			throw new System.InvalidOperationException("unsupported BLS family: " + parameters.Name);
 		}
 		// Draw 32 bytes of IKM from the SecureRandom (the spec's minimum).
 		// Feeding this through KeyGen / HKDF gives a uniform secret in

@@ -15,7 +15,7 @@ namespace Org.BouncyCastle.Pkcs
     /// <remarks>
     /// This is an extension of <see cref="Pkcs10CertificationRequest"/>, useful for situations where the private key
     /// is in another environment and not directly accessible (for example an HSM). The first step creates the
-    /// request, then <see cref="GetDataToSign"/> provides the data to be signed outside this object, and finally the
+    /// request, then <see cref="DataToSign"/> provides the data to be signed outside this object, and finally the
     /// signature is passed to <c>SignRequest</c> to complete the request. The ASN.1 structure is described in
     /// RFC 2986 and <see href="http://www.rsasecurity.com/rsalabs/node.asp?id=2132"/>:
     /// <code>
@@ -102,7 +102,7 @@ namespace Org.BouncyCastle.Pkcs
         /// <param name="publicKey">Public key to be included in cert request.</param>
         /// <param name="attributes">Asn1Set of Attributes.</param>
         /// <remarks>
-        /// After the object is constructed use the <see cref="GetDataToSign"/> and finally the
+        /// After the object is constructed use the <see cref="DataToSign"/> and finally the
         /// SignRequest methods to finalize the request.
         /// </remarks>
         public Pkcs10CertificationRequestDelaySigned(string signatureAlgorithm, X509Name subject,
@@ -119,7 +119,7 @@ namespace Org.BouncyCastle.Pkcs
         /// <param name="pubInfo">SubjectPublicKeyInfo to be included in cert request.</param>
         /// <param name="attributes">Asn1Set of Attributes.</param>
         /// <remarks>
-        /// After the object is constructed use the <see cref="GetDataToSign"/> and finally the
+        /// After the object is constructed use the <see cref="DataToSign"/> and finally the
         /// SignRequest methods to finalize the request.
         /// </remarks>
         public Pkcs10CertificationRequestDelaySigned(string signatureAlgorithm, X509Name subject,
@@ -155,12 +155,13 @@ namespace Org.BouncyCastle.Pkcs
         }
 
         /// <summary>Return the DER encoding of the data that has to be signed to complete the request.</summary>
-        public byte[] GetDataToSign()
-        {
-            return reqInfo.GetDerEncoded();
+        public byte[] DataToSign {
+        	get {
+	            return reqInfo.DerEncoded;
+	        }
         }
 
-        /// <summary>Complete the request with a signature calculated over <see cref="GetDataToSign"/>.</summary>
+        /// <summary>Complete the request with a signature calculated over <see cref="DataToSign"/>.</summary>
         /// <param name="signedData">The signature value.</param>
         public void SignRequest(byte[] signedData)
         {
@@ -168,7 +169,7 @@ namespace Org.BouncyCastle.Pkcs
             sigBits = new DerBitString(signedData);
         }
 
-        /// <summary>Complete the request with a signature calculated over <see cref="GetDataToSign"/>.</summary>
+        /// <summary>Complete the request with a signature calculated over <see cref="DataToSign"/>.</summary>
         /// <param name="signedData">The signature value.</param>
         public void SignRequest(DerBitString signedData)
         {

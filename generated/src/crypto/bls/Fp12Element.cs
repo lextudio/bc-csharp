@@ -4,30 +4,31 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using WNafUtilities = Org.BouncyCastle.Math.EC.Multiplier.WNafUtilities;
 
-/*
- * Immutable element of {@code Fp^12 = Fp^6[w] / (w^2 - v)}, the outer level
- * of the BLS12-381 pairing field tower.
- * <p>
- * An element is represented as {@code c0 + c1*w} where each c_i is an Fp^6
- * element. The relation {@code w^2 = v} (the polynomial generator of Fp^6)
- * gives a clean Karatsuba-style multiplication.
- */
+/// <summary>
+/// Immutable element of <c>Fp^12 = Fp^6[w] / (w^2 - v)</c>, the outer level
+/// of the BLS12-381 pairing field tower.
+/// </summary>
+/// <remarks>
+/// An element is represented as <c>c0 + c1*w</c> where each c_i is an Fp^6
+/// element. The relation <c>w^2 = v</c> (the polynomial generator of Fp^6)
+/// gives a clean Karatsuba-style multiplication.
+/// </remarks>
 public sealed partial class Fp12Element {
-	public static readonly Fp12Element ZERO;
+	public static readonly Fp12Element Zero;
 
-	public static readonly Fp12Element ONE;
+	public static readonly Fp12Element One;
 
-	/*
-	 * Frobenius<sup>2</sup> coefficient for the {@code w} basis:
-	 * {@code (1 + I)^((p^2 - 1) / 6)} in Fp&sup2;. Used in
-	 * {@link #frobeniusSquared()}.
-	 */
+	/// <summary>
+	/// Frobenius2 coefficient for the <c>w</c> basis:
+	/// <c>(1 + I)^((p^2 - 1) / 6)</c> in Fp&amp;sup2;. Used in
+	/// <see cref="Fp12Element.FrobeniusSquared"/>.
+	/// </summary>
 	private static readonly Fp2Element FROB_SQ_W;
 
-	/*
-	 * Frobenius coefficient for the {@code w} basis: {@code (1 + I)^((p - 1) / 6)}
-	 * in Fp&sup2;.
-	 */
+	/// <summary>
+	/// Frobenius coefficient for the <c>w</c> basis: <c>(1 + I)^((p - 1) / 6)</c>
+	/// in Fp&amp;sup2;.
+	/// </summary>
 	private static readonly Fp2Element FROB_W;
 
 	private readonly Fp6Element c0;
@@ -44,7 +45,7 @@ public sealed partial class Fp12Element {
 	}
 
 	public static Fp12Element FromFp6(Fp6Element c0) {
-		return new Fp12Element(c0, Fp6Element.ZERO);
+		return new Fp12Element(c0, Fp6Element.Zero);
 	}
 
 	public Fp6Element C0() {
@@ -55,8 +56,10 @@ public sealed partial class Fp12Element {
 		return c1;
 	}
 
-	public bool IsZero() {
-		return c0.IsZero() && c1.IsZero();
+	public bool IsZero {
+		get {
+			return c0.IsZero && c1.IsZero;
+		}
 	}
 
 	public Fp12Element Add(Fp12Element other) {
@@ -71,12 +74,12 @@ public sealed partial class Fp12Element {
 		return new Fp12Element(c0.Neg(), c1.Neg());
 	}
 
-	/*
-	 * Karatsuba multiplication using {@code w^2 = v}:
-	 * <pre>
-	 *   (a0 + a1*w)(b0 + b1*w) = (a0*b0 + a1*b1*v) + ((a0+a1)(b0+b1) - a0*b0 - a1*b1) * w
-	 * </pre>
-	 */
+	/// <summary>Karatsuba multiplication using <c>w^2 = v</c>:</summary>
+	/// <remarks>
+	/// <code>
+	///   (a0 + a1*w)(b0 + b1*w) = (a0*b0 + a1*b1*v) + ((a0+a1)(b0+b1) - a0*b0 - a1*b1) * w
+	/// </code>
+	/// </remarks>
 	public Fp12Element Mul(Fp12Element other) {
 		// Lazy reduction: the three Fp^6 products stay unreduced and the six
 		// output Fp^2 coefficients are reduced once each (12 Fp reductions
@@ -88,13 +91,13 @@ public sealed partial class Fp12Element {
 		return new Fp12Element(Fp6Element.Reduce(new0), Fp6Element.Reduce(t));
 	}
 
-	/*
-	 * Multiplies by the sparse element {@code (l0 + l1*v) + (l4*v)*w}, the shape
-	 * of a Miller-loop line evaluation (its non-zero coefficients sit at
-	 * positions 0, 1 and 4 of the Fp^2 basis {@code 1, v, v^2, w, vw, v^2w}).
-	 * Thirteen Fp^2 multiplications instead of eighteen, reduced lazily: one
-	 * reduction per output Fp coefficient.
-	 */
+	/// <summary>
+	/// Multiplies by the sparse element <c>(l0 + l1*v) + (l4*v)*w</c>, the shape
+	/// of a Miller-loop line evaluation (its non-zero coefficients sit at
+	/// positions 0, 1 and 4 of the Fp^2 basis <c>1, v, v^2, w, vw, v^2w</c>).
+	/// Thirteen Fp^2 multiplications instead of eighteen, reduced lazily: one
+	/// reduction per output Fp coefficient.
+	/// </summary>
 	internal Fp12Element MulBy014(Fp2Element l0, Fp2Element l1, Fp2Element l4) {
 		Fp2Wide[] t0 = c0.MulBy01Wide(l0, l1);
 		Fp2Wide[] t1 = c1.MulBy1Wide(l4);
@@ -102,14 +105,14 @@ public sealed partial class Fp12Element {
 		return new Fp12Element(Fp6Element.Reduce(Fp6Element.Add(t0, Fp6Element.MulByV(t1))), Fp6Element.Reduce(t));
 	}
 
-	/*
-	 * Squaring for elements of the cyclotomic subgroup {@code G_Phi6(p^2)}
-	 * (where every value of the final exponentiation's hard part lives), by
-	 * Granger and Scott, "Faster Squaring in the Cyclotomic Subgroup of Sixth
-	 * Degree Extensions" (PKC 2010): viewing the element as three Fp^4 values,
-	 * nine Fp^2 squarings instead of the eighteen Fp^2 multiplications of
-	 * {@link #square()}. The result is wrong for elements outside that subgroup.
-	 */
+	/// <summary>
+	/// Squaring for elements of the cyclotomic subgroup <c>G_Phi6(p^2)</c>
+	/// (where every value of the final exponentiation's hard part lives), by
+	/// Granger and Scott, "Faster Squaring in the Cyclotomic Subgroup of Sixth
+	/// Degree Extensions" (PKC 2010): viewing the element as three Fp^4 values,
+	/// nine Fp^2 squarings instead of the eighteen Fp^2 multiplications of
+	/// <see cref="Fp12Element.Square"/>. The result is wrong for elements outside that subgroup.
+	/// </summary>
 	internal Fp12Element CyclotomicSquare() {
 		Fp2Element z0 = c0.C0();
 		Fp2Element z4 = c0.C1();
@@ -130,16 +133,16 @@ public sealed partial class Fp12Element {
 		return new Fp12Element(Fp6Element.Of(z0, z4, z3), Fp6Element.Of(z2, z1, z5));
 	}
 
-	/* {@code 3t + 2z}. */
+	/// <summary><c>3t + 2z</c>.</summary>
 	private static Fp2Element TriplePlusTwice(Fp2Element t, Fp2Element z) {
 		Fp2Element s = t.Add(z);
 		return s.Add(s).Add(t);
 	}
 
-	/*
-	 * Squares {@code a + b*s} in {@code Fp^4 = Fp^2[s] / (s^2 - xi)}, xi = 1 + I:
-	 * {@code (a^2 + xi*b^2) + ((a + b)^2 - a^2 - b^2) * s}, three Fp^2 squarings.
-	 */
+	/// <summary>
+	/// Squares <c>a + b*s</c> in <c>Fp^4 = Fp^2[s] / (s^2 - xi)</c>, xi = 1 + I:
+	/// <c>(a^2 + xi*b^2) + ((a + b)^2 - a^2 - b^2) * s</c>, three Fp^2 squarings.
+	/// </summary>
 	private static Fp2Element[] Fp4Square(Fp2Element a, Fp2Element b) {
 		Fp2Wide t0 = Fp2Wide.Square(a);
 		Fp2Wide t1 = Fp2Wide.Square(b);
@@ -148,21 +151,21 @@ public sealed partial class Fp12Element {
 		return new Fp2Element[] { c0, c1 };
 	}
 
-	/*
-	 * {@code this^e} for {@code this} in the cyclotomic subgroup and
-	 * {@code e >= 0}, left to right with {@link #cyclotomicSquare()} over the
-	 * width-4 NAF of {@code e}: its digits are 0 or odd in {@code [-7, 7]},
-	 * with at most one non-zero digit in any four consecutive ones. A
-	 * negative digit multiplies by the conjugate of the precomputed odd power,
-	 * which in the cyclotomic subgroup is its inverse. For the hard part's
-	 * 63-bit {@code (|x| + 1) / 3} (28 set bits, the alternating pattern of
-	 * {@code 0x5555} that a plain NAF cannot thin) this takes 16 Fp^12
-	 * multiplications, precomputation included, instead of 27.
-	 */
+	/// <summary>
+	/// <c>this^e</c> for <c>this</c> in the cyclotomic subgroup and
+	/// <c>e &gt;= 0</c>, left to right with <c>cyclotomicSquare()</c> over the
+	/// width-4 NAF of <c>e</c>: its digits are 0 or odd in <c>[-7, 7]</c>,
+	/// with at most one non-zero digit in any four consecutive ones. A
+	/// negative digit multiplies by the conjugate of the precomputed odd power,
+	/// which in the cyclotomic subgroup is its inverse. For the hard part's
+	/// 63-bit <c>(|x| + 1) / 3</c> (28 set bits, the alternating pattern of
+	/// <c>0x5555</c> that a plain NAF cannot thin) this takes 16 Fp^12
+	/// multiplications, precomputation included, instead of 27.
+	/// </summary>
 	internal Fp12Element CyclotomicPow(BigInteger e) {
 		byte[] digits = WNafUtilities.GenerateWindowNaf(4, e);
 		if (digits.Length == 0) {
-			return ONE;
+			return One;
 		}
 		int maxDigit = 0;
 		for (int i = 0; i < digits.Length; ++i) {
@@ -193,27 +196,29 @@ public sealed partial class Fp12Element {
 		return result;
 	}
 
-	/*
-	 * {@code this^e} for {@code this} in the cyclotomic subgroup and
-	 * {@code e >= 0}, by Karabina's compressed squaring ("Squaring in
-	 * cyclotomic subgroups", Math. Comp. 82, 2013; formulas as in Aranha,
-	 * Karabina, Longa, Gebotys and L&oacute;pez, "Faster explicit formulas for
-	 * computing pairings over ordinary curves", Eurocrypt 2011, sec. 5.2).
-	 * <p>
-	 * An element of the subgroup is determined by four of its six Fp^2
-	 * coefficients, {@code g2, g3, g4, g5} in the numbering of
-	 * {@link #cyclotomicSquare()}, and those four square among themselves in
-	 * six Fp^2 squarings instead of nine. This squares the compressed form
-	 * {@code bitLength(e) - 1} times, keeps {@code this^(2^i)} for each set
-	 * bit i of e, decompresses them together (one Fp^2 inversion for all of
-	 * them, by Montgomery's trick) and multiplies them. Decompression costs
-	 * about as much as a few squarings, so this pays for sparse exponents
-	 * such as |x| (six set bits in 64), not dense ones.
-	 * <p>
-	 * Decompression divides by {@code g2}; if any kept power has
-	 * {@code g2 = 0} (the identity does, any other element with probability
-	 * about {@code p^-2}) this falls back to {@link #cyclotomicPow}.
-	 */
+	/// <summary>
+	/// <c>this^e</c> for <c>this</c> in the cyclotomic subgroup and
+	/// <c>e &gt;= 0</c>, by Karabina's compressed squaring ("Squaring in
+	/// cyclotomic subgroups", Math. Comp. 82, 2013; formulas as in Aranha,
+	/// Karabina, Longa, Gebotys and L&amp;oacute;pez, "Faster explicit formulas for
+	/// computing pairings over ordinary curves", Eurocrypt 2011, sec. 5.2).
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// An element of the subgroup is determined by four of its six Fp^2
+	/// coefficients, <c>g2, g3, g4, g5</c> in the numbering of
+	/// <c>cyclotomicSquare()</c>, and those four square among themselves in
+	/// six Fp^2 squarings instead of nine. This squares the compressed form
+	/// <c>bitLength(e) - 1</c> times, keeps <c>this^(2^i)</c> for each set
+	/// bit i of e, decompresses them together (one Fp^2 inversion for all of
+	/// them, by Montgomery's trick) and multiplies them. Decompression costs
+	/// about as much as a few squarings, so this pays for sparse exponents
+	/// such as |x| (six set bits in 64), not dense ones.
+	/// </para><para>
+	/// Decompression divides by <c>g2</c>; if any kept power has
+	/// <c>g2 = 0</c> (the identity does, any other element with probability
+	/// about <c>p^-2</c>) this falls back to <c>cyclotomicPow</c>.</para>
+	/// </remarks>
 	internal Fp12Element CyclotomicPowCompressed(BigInteger e) {
 		int n = e.BitCount();
 		Fp2Element[][] kept = new Fp2Element[n][];
@@ -229,10 +234,10 @@ public sealed partial class Fp12Element {
 		}
 		// Batch inversion of the denominators 4 * g2 (Montgomery's trick).
 		Fp2Element[] prefix = new Fp2Element[n];
-		Fp2Element acc = Fp2Element.ONE;
+		Fp2Element acc = Fp2Element.One;
 		for (int j = 0; j < n; ++j) {
 			Fp2Element g2 = kept[j][0];
-			if (g2.IsZero()) {
+			if (g2.IsZero) {
 				return CyclotomicPow(e);
 			}
 			Fp2Element d = g2.Add(g2);
@@ -240,7 +245,7 @@ public sealed partial class Fp12Element {
 			prefix[j] = acc;
 		}
 		Fp2Element inv = acc.Inverse();
-		Fp12Element result = ONE;
+		Fp12Element result = One;
 		for (int j = n - 1; j >= 0; --j) {
 			Fp2Element g2 = kept[j][0];
 			Fp2Element dInv = j == 0 ? inv : inv.Mul(prefix[j - 1]);
@@ -254,15 +259,15 @@ public sealed partial class Fp12Element {
 		return result;
 	}
 
-	/*
-	 * Karabina's squaring of a compressed element {@code [g2, g3, g4, g5]}:
-	 * <pre>
-	 *   h2 = 2 g2 + 3 xi (2 g4 g5)        h3 = 3 (g4^2 + xi g5^2) - 2 g3
-	 *   h4 = 3 (g2^2 + xi g3^2) - 2 g4    h5 = 2 g5 + 3 (2 g2 g3)
-	 * </pre>
-	 * with {@code 2 gi gj = (gi + gj)^2 - gi^2 - gj^2}: six Fp^2 squarings,
-	 * reduced once per output coefficient.
-	 */
+	/// <summary>Karabina's squaring of a compressed element <c>[g2, g3, g4, g5]</c>:</summary>
+	/// <remarks>
+	/// <code>
+	///   h2 = 2 g2 + 3 xi (2 g4 g5)        h3 = 3 (g4^2 + xi g5^2) - 2 g3
+	///   h4 = 3 (g2^2 + xi g3^2) - 2 g4    h5 = 2 g5 + 3 (2 g2 g3)
+	/// </code>
+	/// with <c>2 gi gj = (gi + gj)^2 - gi^2 - gj^2</c>: six Fp^2 squarings,
+	/// reduced once per output coefficient.
+	/// </remarks>
 	private static Fp2Element[] CompressedSquare(Fp2Element[] g) {
 		Fp2Element g2 = g[0];
 		Fp2Element g3 = g[1];
@@ -279,14 +284,16 @@ public sealed partial class Fp12Element {
 		return new Fp2Element[] { TriplePlusTwice(m45.MulByNonResidue(), g2), TriplePlusTwice(t45, g3.Neg()), TriplePlusTwice(t23, g4.Neg()), TriplePlusTwice(m23, g5) };
 	}
 
-	/*
-	 * Recovers the full element from {@code [g2, g3, g4, g5]} given
-	 * {@code dInv = (4 g2)^-1}:
-	 * <pre>
-	 *   g1 = (xi g5^2 + 3 g4^2 - 2 g3) / (4 g2)
-	 *   g0 = xi (2 g1^2 + g2 g5 - 3 g3 g4) + 1
-	 * </pre>
-	 */
+	/// <summary>
+	/// Recovers the full element from <c>[g2, g3, g4, g5]</c> given
+	/// <c>dInv = (4 g2)^-1</c>:
+	/// </summary>
+	/// <remarks>
+	/// <code>
+	///   g1 = (xi g5^2 + 3 g4^2 - 2 g3) / (4 g2)
+	///   g0 = xi (2 g1^2 + g2 g5 - 3 g3 g4) + 1
+	/// </code>
+	/// </remarks>
 	private static Fp12Element Decompress(Fp2Element[] g, Fp2Element dInv) {
 		Fp2Element g2 = g[0];
 		Fp2Element g3 = g[1];
@@ -297,14 +304,14 @@ public sealed partial class Fp12Element {
 		Fp2Element g1 = num.Reduce().Sub(g3.Add(g3)).Mul(dInv);
 		Fp2Wide s1 = Fp2Wide.Square(g1);
 		Fp2Wide p34 = Fp2Wide.Mul(g3, g4);
-		Fp2Element g0 = s1.Add(s1).Add(Fp2Wide.Mul(g2, g5)).Sub(p34.Add(p34).Add(p34)).MulByNonResidue().Reduce().Add(Fp2Element.ONE);
+		Fp2Element g0 = s1.Add(s1).Add(Fp2Wide.Mul(g2, g5)).Sub(p34.Add(p34).Add(p34)).MulByNonResidue().Reduce().Add(Fp2Element.One);
 		return new Fp12Element(Fp6Element.Of(g0, g4, g3), Fp6Element.Of(g2, g1, g5));
 	}
 
-	/*
-	 * Squaring via complex-style: (a0 + a1*w)^2 = (a0+a1)(a0+a1*v) - a0*a1 - a0*a1*v + 2*a0*a1*w.
-	 * Three Fp^6 multiplications versus four for the Karatsuba product.
-	 */
+	/// <summary>
+	/// Squaring via complex-style: (a0 + a1*w)^2 = (a0+a1)(a0+a1*v) - a0*a1 - a0*a1*v + 2*a0*a1*w.
+	/// Three Fp^6 multiplications versus four for the Karatsuba product.
+	/// </summary>
 	public Fp12Element Square() {
 		Fp6Element ab = c0.Mul(c1);
 		Fp6Element c0PlusC1 = c0.Add(c1);
@@ -314,43 +321,43 @@ public sealed partial class Fp12Element {
 		return new Fp12Element(new0, new1);
 	}
 
-	/*
-	 * Frobenius&sup2;: raise to the {@code p^2} power. Combines
-	 * {@link Fp6Element#frobeniusSquared()} on each Fp&sup6; component
-	 * with a multiplication by the precomputed Fp&sup2; coefficient
-	 * for the {@code w} basis on the c1 component.
-	 */
+	/// <summary>
+	/// Frobenius&amp;sup2;: raise to the <c>p^2</c> power. Combines
+	/// <see cref="Fp6Element.FrobeniusSquared"/> on each Fp&amp;sup6; component
+	/// with a multiplication by the precomputed Fp&amp;sup2; coefficient
+	/// for the <c>w</c> basis on the c1 component.
+	/// </summary>
 	public Fp12Element FrobeniusSquared() {
 		return new Fp12Element(c0.FrobeniusSquared(), c1.FrobeniusSquared().MulFp2(FROB_SQ_W));
 	}
 
-	/*
-	 * Frobenius: raise to the {@code p} power. Combines
-	 * {@link Fp6Element#frobenius()} on each Fp&sup6; component with a
-	 * multiplication by the precomputed Fp&sup2; coefficient for the
-	 * {@code w} basis on the c1 component.
-	 */
+	/// <summary>
+	/// Frobenius: raise to the <c>p</c> power. Combines
+	/// <see cref="Fp6Element.Frobenius"/> on each Fp&amp;sup6; component with a
+	/// multiplication by the precomputed Fp&amp;sup2; coefficient for the
+	/// <c>w</c> basis on the c1 component.
+	/// </summary>
 	public Fp12Element Frobenius() {
 		return new Fp12Element(c0.Frobenius(), c1.Frobenius().MulFp2(FROB_W));
 	}
 
-	/*
-	 * Conjugate: (c0 + c1*w) → (c0 - c1*w). For BLS12-381 this equals the
-	 * Fp^12 Frobenius applied 6 times (i.e. raising to the p^6 power), since
-	 * the cyclotomic structure makes p^6-Frobenius act as conjugation.
-	 */
+	/// <summary>
+	/// Conjugate: (c0 + c1*w) → (c0 - c1*w). For BLS12-381 this equals the
+	/// Fp^12 Frobenius applied 6 times (i.e. raising to the p^6 power), since
+	/// the cyclotomic structure makes p^6-Frobenius act as conjugation.
+	/// </summary>
 	public Fp12Element Conjugate() {
 		return new Fp12Element(c0, c1.Neg());
 	}
 
-	/*
-	 * Modular inverse:
-	 * <pre>
-	 *   (c0 + c1*w)^-1 = (c0 - c1*w) / (c0^2 - c1^2 * v)
-	 * </pre>
-	 */
+	/// <summary>Modular inverse:</summary>
+	/// <remarks>
+	/// <code>
+	///   (c0 + c1*w)^-1 = (c0 - c1*w) / (c0^2 - c1^2 * v)
+	/// </code>
+	/// </remarks>
 	public Fp12Element Inverse() {
-		if (IsZero()) {
+		if (this.IsZero) {
 			throw new System.ArithmeticException("Fp12Element zero is not invertible");
 		}
 		Fp6Element norm = c0.Square().Sub(c1.Square().MulByV());
@@ -358,17 +365,17 @@ public sealed partial class Fp12Element {
 		return new Fp12Element(c0.Mul(normInv), c1.Neg().Mul(normInv));
 	}
 
-	/*
-	 * Modular exponentiation by an integer exponent. Uses right-to-left
-	 * square-and-multiply on the bit representation of {@code exponent};
-	 * a negative exponent is handled by inverting and recursing on the
-	 * absolute value.
-	 */
+	/// <summary>
+	/// Modular exponentiation by an integer exponent. Uses right-to-left
+	/// square-and-multiply on the bit representation of <c>exponent</c>;
+	/// a negative exponent is handled by inverting and recursing on the
+	/// absolute value.
+	/// </summary>
 	public Fp12Element ModPow(BigInteger exponent) {
 		if (exponent.Signum() < 0) {
 			return Inverse().ModPow(exponent.Negate());
 		}
-		Fp12Element result = ONE;
+		Fp12Element result = One;
 		Fp12Element @base = this;
 		for (int i = 0; i < exponent.BitLength(); ++i) {
 			if (exponent.TestBit(i)) {
@@ -396,8 +403,8 @@ public sealed partial class Fp12Element {
 	}
 
 	static Fp12Element() {
-		ZERO = new Fp12Element(Fp6Element.ZERO, Fp6Element.ZERO);
-		ONE = new Fp12Element(Fp6Element.ONE, Fp6Element.ZERO);
+		Zero = new Fp12Element(Fp6Element.Zero, Fp6Element.Zero);
+		One = new Fp12Element(Fp6Element.One, Fp6Element.Zero);
 		{
 			BigInteger pSqMinus1Over6 = Fp2Element.P.Pow(2).Subtract(BigInteger.ONE).Divide(BigInteger.ValueOf(6));
 			FROB_SQ_W = Fp6Element.NON_RESIDUE.ModPow(pSqMinus1Over6);

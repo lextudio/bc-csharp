@@ -11,21 +11,21 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * A class that provides Twofish encryption operations.
- *
- * This Java implementation is based on the Java reference
- * implementation provided by Bruce Schneier and developed
- * by Raif S. Naffah.
- */
+/// <summary>
+/// A class that provides Twofish encryption operations.
+///
+/// This Java implementation is based on the Java reference
+/// implementation provided by Bruce Schneier and developed
+/// by Raif S. Naffah.
+/// </summary>
 public sealed partial class TwofishEngine : IBlockCipher {
 	private static readonly byte[][] P = new byte[][] { new byte[] { unchecked((byte)(0xA9)), unchecked((byte)(0x67)), unchecked((byte)(0xB3)), unchecked((byte)(0xE8)), unchecked((byte)(0x04)), unchecked((byte)(0xFD)), unchecked((byte)(0xA3)), unchecked((byte)(0x76)), unchecked((byte)(0x9A)), unchecked((byte)(0x92)), unchecked((byte)(0x80)), unchecked((byte)(0x78)), unchecked((byte)(0xE4)), unchecked((byte)(0xDD)), unchecked((byte)(0xD1)), unchecked((byte)(0x38)), unchecked((byte)(0x0D)), unchecked((byte)(0xC6)), unchecked((byte)(0x35)), unchecked((byte)(0x98)), unchecked((byte)(0x18)), unchecked((byte)(0xF7)), unchecked((byte)(0xEC)), unchecked((byte)(0x6C)), unchecked((byte)(0x43)), unchecked((byte)(0x75)), unchecked((byte)(0x37)), unchecked((byte)(0x26)), unchecked((byte)(0xFA)), unchecked((byte)(0x13)), unchecked((byte)(0x94)), unchecked((byte)(0x48)), unchecked((byte)(0xF2)), unchecked((byte)(0xD0)), unchecked((byte)(0x8B)), unchecked((byte)(0x30)), unchecked((byte)(0x84)), unchecked((byte)(0x54)), unchecked((byte)(0xDF)), unchecked((byte)(0x23)), unchecked((byte)(0x19)), unchecked((byte)(0x5B)), unchecked((byte)(0x3D)), unchecked((byte)(0x59)), unchecked((byte)(0xF3)), unchecked((byte)(0xAE)), unchecked((byte)(0xA2)), unchecked((byte)(0x82)), unchecked((byte)(0x63)), unchecked((byte)(0x01)), unchecked((byte)(0x83)), unchecked((byte)(0x2E)), unchecked((byte)(0xD9)), unchecked((byte)(0x51)), unchecked((byte)(0x9B)), unchecked((byte)(0x7C)), unchecked((byte)(0xA6)), unchecked((byte)(0xEB)), unchecked((byte)(0xA5)), unchecked((byte)(0xBE)), unchecked((byte)(0x16)), unchecked((byte)(0x0C)), unchecked((byte)(0xE3)), unchecked((byte)(0x61)), unchecked((byte)(0xC0)), unchecked((byte)(0x8C)), unchecked((byte)(0x3A)), unchecked((byte)(0xF5)), unchecked((byte)(0x73)), unchecked((byte)(0x2C)), unchecked((byte)(0x25)), unchecked((byte)(0x0B)), unchecked((byte)(0xBB)), unchecked((byte)(0x4E)), unchecked((byte)(0x89)), unchecked((byte)(0x6B)), unchecked((byte)(0x53)), unchecked((byte)(0x6A)), unchecked((byte)(0xB4)), unchecked((byte)(0xF1)), unchecked((byte)(0xE1)), unchecked((byte)(0xE6)), unchecked((byte)(0xBD)), unchecked((byte)(0x45)), unchecked((byte)(0xE2)), unchecked((byte)(0xF4)), unchecked((byte)(0xB6)), unchecked((byte)(0x66)), unchecked((byte)(0xCC)), unchecked((byte)(0x95)), unchecked((byte)(0x03)), unchecked((byte)(0x56)), unchecked((byte)(0xD4)), unchecked((byte)(0x1C)), unchecked((byte)(0x1E)), unchecked((byte)(0xD7)), unchecked((byte)(0xFB)), unchecked((byte)(0xC3)), unchecked((byte)(0x8E)), unchecked((byte)(0xB5)), unchecked((byte)(0xE9)), unchecked((byte)(0xCF)), unchecked((byte)(0xBF)), unchecked((byte)(0xBA)), unchecked((byte)(0xEA)), unchecked((byte)(0x77)), unchecked((byte)(0x39)), unchecked((byte)(0xAF)), unchecked((byte)(0x33)), unchecked((byte)(0xC9)), unchecked((byte)(0x62)), unchecked((byte)(0x71)), unchecked((byte)(0x81)), unchecked((byte)(0x79)), unchecked((byte)(0x09)), unchecked((byte)(0xAD)), unchecked((byte)(0x24)), unchecked((byte)(0xCD)), unchecked((byte)(0xF9)), unchecked((byte)(0xD8)), unchecked((byte)(0xE5)), unchecked((byte)(0xC5)), unchecked((byte)(0xB9)), unchecked((byte)(0x4D)), unchecked((byte)(0x44)), unchecked((byte)(0x08)), unchecked((byte)(0x86)), unchecked((byte)(0xE7)), unchecked((byte)(0xA1)), unchecked((byte)(0x1D)), unchecked((byte)(0xAA)), unchecked((byte)(0xED)), unchecked((byte)(0x06)), unchecked((byte)(0x70)), unchecked((byte)(0xB2)), unchecked((byte)(0xD2)), unchecked((byte)(0x41)), unchecked((byte)(0x7B)), unchecked((byte)(0xA0)), unchecked((byte)(0x11)), unchecked((byte)(0x31)), unchecked((byte)(0xC2)), unchecked((byte)(0x27)), unchecked((byte)(0x90)), unchecked((byte)(0x20)), unchecked((byte)(0xF6)), unchecked((byte)(0x60)), unchecked((byte)(0xFF)), unchecked((byte)(0x96)), unchecked((byte)(0x5C)), unchecked((byte)(0xB1)), unchecked((byte)(0xAB)), unchecked((byte)(0x9E)), unchecked((byte)(0x9C)), unchecked((byte)(0x52)), unchecked((byte)(0x1B)), unchecked((byte)(0x5F)), unchecked((byte)(0x93)), unchecked((byte)(0x0A)), unchecked((byte)(0xEF)), unchecked((byte)(0x91)), unchecked((byte)(0x85)), unchecked((byte)(0x49)), unchecked((byte)(0xEE)), unchecked((byte)(0x2D)), unchecked((byte)(0x4F)), unchecked((byte)(0x8F)), unchecked((byte)(0x3B)), unchecked((byte)(0x47)), unchecked((byte)(0x87)), unchecked((byte)(0x6D)), unchecked((byte)(0x46)), unchecked((byte)(0xD6)), unchecked((byte)(0x3E)), unchecked((byte)(0x69)), unchecked((byte)(0x64)), unchecked((byte)(0x2A)), unchecked((byte)(0xCE)), unchecked((byte)(0xCB)), unchecked((byte)(0x2F)), unchecked((byte)(0xFC)), unchecked((byte)(0x97)), unchecked((byte)(0x05)), unchecked((byte)(0x7A)), unchecked((byte)(0xAC)), unchecked((byte)(0x7F)), unchecked((byte)(0xD5)), unchecked((byte)(0x1A)), unchecked((byte)(0x4B)), unchecked((byte)(0x0E)), unchecked((byte)(0xA7)), unchecked((byte)(0x5A)), unchecked((byte)(0x28)), unchecked((byte)(0x14)), unchecked((byte)(0x3F)), unchecked((byte)(0x29)), unchecked((byte)(0x88)), unchecked((byte)(0x3C)), unchecked((byte)(0x4C)), unchecked((byte)(0x02)), unchecked((byte)(0xB8)), unchecked((byte)(0xDA)), unchecked((byte)(0xB0)), unchecked((byte)(0x17)), unchecked((byte)(0x55)), unchecked((byte)(0x1F)), unchecked((byte)(0x8A)), unchecked((byte)(0x7D)), unchecked((byte)(0x57)), unchecked((byte)(0xC7)), unchecked((byte)(0x8D)), unchecked((byte)(0x74)), unchecked((byte)(0xB7)), unchecked((byte)(0xC4)), unchecked((byte)(0x9F)), unchecked((byte)(0x72)), unchecked((byte)(0x7E)), unchecked((byte)(0x15)), unchecked((byte)(0x22)), unchecked((byte)(0x12)), unchecked((byte)(0x58)), unchecked((byte)(0x07)), unchecked((byte)(0x99)), unchecked((byte)(0x34)), unchecked((byte)(0x6E)), unchecked((byte)(0x50)), unchecked((byte)(0xDE)), unchecked((byte)(0x68)), unchecked((byte)(0x65)), unchecked((byte)(0xBC)), unchecked((byte)(0xDB)), unchecked((byte)(0xF8)), unchecked((byte)(0xC8)), unchecked((byte)(0xA8)), unchecked((byte)(0x2B)), unchecked((byte)(0x40)), unchecked((byte)(0xDC)), unchecked((byte)(0xFE)), unchecked((byte)(0x32)), unchecked((byte)(0xA4)), unchecked((byte)(0xCA)), unchecked((byte)(0x10)), unchecked((byte)(0x21)), unchecked((byte)(0xF0)), unchecked((byte)(0xD3)), unchecked((byte)(0x5D)), unchecked((byte)(0x0F)), unchecked((byte)(0x00)), unchecked((byte)(0x6F)), unchecked((byte)(0x9D)), unchecked((byte)(0x36)), unchecked((byte)(0x42)), unchecked((byte)(0x4A)), unchecked((byte)(0x5E)), unchecked((byte)(0xC1)), unchecked((byte)(0xE0)) }, new byte[] { unchecked((byte)(0x75)), unchecked((byte)(0xF3)), unchecked((byte)(0xC6)), unchecked((byte)(0xF4)), unchecked((byte)(0xDB)), unchecked((byte)(0x7B)), unchecked((byte)(0xFB)), unchecked((byte)(0xC8)), unchecked((byte)(0x4A)), unchecked((byte)(0xD3)), unchecked((byte)(0xE6)), unchecked((byte)(0x6B)), unchecked((byte)(0x45)), unchecked((byte)(0x7D)), unchecked((byte)(0xE8)), unchecked((byte)(0x4B)), unchecked((byte)(0xD6)), unchecked((byte)(0x32)), unchecked((byte)(0xD8)), unchecked((byte)(0xFD)), unchecked((byte)(0x37)), unchecked((byte)(0x71)), unchecked((byte)(0xF1)), unchecked((byte)(0xE1)), unchecked((byte)(0x30)), unchecked((byte)(0x0F)), unchecked((byte)(0xF8)), unchecked((byte)(0x1B)), unchecked((byte)(0x87)), unchecked((byte)(0xFA)), unchecked((byte)(0x06)), unchecked((byte)(0x3F)), unchecked((byte)(0x5E)), unchecked((byte)(0xBA)), unchecked((byte)(0xAE)), unchecked((byte)(0x5B)), unchecked((byte)(0x8A)), unchecked((byte)(0x00)), unchecked((byte)(0xBC)), unchecked((byte)(0x9D)), unchecked((byte)(0x6D)), unchecked((byte)(0xC1)), unchecked((byte)(0xB1)), unchecked((byte)(0x0E)), unchecked((byte)(0x80)), unchecked((byte)(0x5D)), unchecked((byte)(0xD2)), unchecked((byte)(0xD5)), unchecked((byte)(0xA0)), unchecked((byte)(0x84)), unchecked((byte)(0x07)), unchecked((byte)(0x14)), unchecked((byte)(0xB5)), unchecked((byte)(0x90)), unchecked((byte)(0x2C)), unchecked((byte)(0xA3)), unchecked((byte)(0xB2)), unchecked((byte)(0x73)), unchecked((byte)(0x4C)), unchecked((byte)(0x54)), unchecked((byte)(0x92)), unchecked((byte)(0x74)), unchecked((byte)(0x36)), unchecked((byte)(0x51)), unchecked((byte)(0x38)), unchecked((byte)(0xB0)), unchecked((byte)(0xBD)), unchecked((byte)(0x5A)), unchecked((byte)(0xFC)), unchecked((byte)(0x60)), unchecked((byte)(0x62)), unchecked((byte)(0x96)), unchecked((byte)(0x6C)), unchecked((byte)(0x42)), unchecked((byte)(0xF7)), unchecked((byte)(0x10)), unchecked((byte)(0x7C)), unchecked((byte)(0x28)), unchecked((byte)(0x27)), unchecked((byte)(0x8C)), unchecked((byte)(0x13)), unchecked((byte)(0x95)), unchecked((byte)(0x9C)), unchecked((byte)(0xC7)), unchecked((byte)(0x24)), unchecked((byte)(0x46)), unchecked((byte)(0x3B)), unchecked((byte)(0x70)), unchecked((byte)(0xCA)), unchecked((byte)(0xE3)), unchecked((byte)(0x85)), unchecked((byte)(0xCB)), unchecked((byte)(0x11)), unchecked((byte)(0xD0)), unchecked((byte)(0x93)), unchecked((byte)(0xB8)), unchecked((byte)(0xA6)), unchecked((byte)(0x83)), unchecked((byte)(0x20)), unchecked((byte)(0xFF)), unchecked((byte)(0x9F)), unchecked((byte)(0x77)), unchecked((byte)(0xC3)), unchecked((byte)(0xCC)), unchecked((byte)(0x03)), unchecked((byte)(0x6F)), unchecked((byte)(0x08)), unchecked((byte)(0xBF)), unchecked((byte)(0x40)), unchecked((byte)(0xE7)), unchecked((byte)(0x2B)), unchecked((byte)(0xE2)), unchecked((byte)(0x79)), unchecked((byte)(0x0C)), unchecked((byte)(0xAA)), unchecked((byte)(0x82)), unchecked((byte)(0x41)), unchecked((byte)(0x3A)), unchecked((byte)(0xEA)), unchecked((byte)(0xB9)), unchecked((byte)(0xE4)), unchecked((byte)(0x9A)), unchecked((byte)(0xA4)), unchecked((byte)(0x97)), unchecked((byte)(0x7E)), unchecked((byte)(0xDA)), unchecked((byte)(0x7A)), unchecked((byte)(0x17)), unchecked((byte)(0x66)), unchecked((byte)(0x94)), unchecked((byte)(0xA1)), unchecked((byte)(0x1D)), unchecked((byte)(0x3D)), unchecked((byte)(0xF0)), unchecked((byte)(0xDE)), unchecked((byte)(0xB3)), unchecked((byte)(0x0B)), unchecked((byte)(0x72)), unchecked((byte)(0xA7)), unchecked((byte)(0x1C)), unchecked((byte)(0xEF)), unchecked((byte)(0xD1)), unchecked((byte)(0x53)), unchecked((byte)(0x3E)), unchecked((byte)(0x8F)), unchecked((byte)(0x33)), unchecked((byte)(0x26)), unchecked((byte)(0x5F)), unchecked((byte)(0xEC)), unchecked((byte)(0x76)), unchecked((byte)(0x2A)), unchecked((byte)(0x49)), unchecked((byte)(0x81)), unchecked((byte)(0x88)), unchecked((byte)(0xEE)), unchecked((byte)(0x21)), unchecked((byte)(0xC4)), unchecked((byte)(0x1A)), unchecked((byte)(0xEB)), unchecked((byte)(0xD9)), unchecked((byte)(0xC5)), unchecked((byte)(0x39)), unchecked((byte)(0x99)), unchecked((byte)(0xCD)), unchecked((byte)(0xAD)), unchecked((byte)(0x31)), unchecked((byte)(0x8B)), unchecked((byte)(0x01)), unchecked((byte)(0x18)), unchecked((byte)(0x23)), unchecked((byte)(0xDD)), unchecked((byte)(0x1F)), unchecked((byte)(0x4E)), unchecked((byte)(0x2D)), unchecked((byte)(0xF9)), unchecked((byte)(0x48)), unchecked((byte)(0x4F)), unchecked((byte)(0xF2)), unchecked((byte)(0x65)), unchecked((byte)(0x8E)), unchecked((byte)(0x78)), unchecked((byte)(0x5C)), unchecked((byte)(0x58)), unchecked((byte)(0x19)), unchecked((byte)(0x8D)), unchecked((byte)(0xE5)), unchecked((byte)(0x98)), unchecked((byte)(0x57)), unchecked((byte)(0x67)), unchecked((byte)(0x7F)), unchecked((byte)(0x05)), unchecked((byte)(0x64)), unchecked((byte)(0xAF)), unchecked((byte)(0x63)), unchecked((byte)(0xB6)), unchecked((byte)(0xFE)), unchecked((byte)(0xF5)), unchecked((byte)(0xB7)), unchecked((byte)(0x3C)), unchecked((byte)(0xA5)), unchecked((byte)(0xCE)), unchecked((byte)(0xE9)), unchecked((byte)(0x68)), unchecked((byte)(0x44)), unchecked((byte)(0xE0)), unchecked((byte)(0x4D)), unchecked((byte)(0x43)), unchecked((byte)(0x69)), unchecked((byte)(0x29)), unchecked((byte)(0x2E)), unchecked((byte)(0xAC)), unchecked((byte)(0x15)), unchecked((byte)(0x59)), unchecked((byte)(0xA8)), unchecked((byte)(0x0A)), unchecked((byte)(0x9E)), unchecked((byte)(0x6E)), unchecked((byte)(0x47)), unchecked((byte)(0xDF)), unchecked((byte)(0x34)), unchecked((byte)(0x35)), unchecked((byte)(0x6A)), unchecked((byte)(0xCF)), unchecked((byte)(0xDC)), unchecked((byte)(0x22)), unchecked((byte)(0xC9)), unchecked((byte)(0xC0)), unchecked((byte)(0x9B)), unchecked((byte)(0x89)), unchecked((byte)(0xD4)), unchecked((byte)(0xED)), unchecked((byte)(0xAB)), unchecked((byte)(0x12)), unchecked((byte)(0xA2)), unchecked((byte)(0x0D)), unchecked((byte)(0x52)), unchecked((byte)(0xBB)), unchecked((byte)(0x02)), unchecked((byte)(0x2F)), unchecked((byte)(0xA9)), unchecked((byte)(0xD7)), unchecked((byte)(0x61)), unchecked((byte)(0x1E)), unchecked((byte)(0xB4)), unchecked((byte)(0x50)), unchecked((byte)(0x04)), unchecked((byte)(0xF6)), unchecked((byte)(0xC2)), unchecked((byte)(0x16)), unchecked((byte)(0x25)), unchecked((byte)(0x86)), unchecked((byte)(0x56)), unchecked((byte)(0x55)), unchecked((byte)(0x09)), unchecked((byte)(0xBE)), unchecked((byte)(0x91)) } };
 
-	/*
-	 * Define the fixed p0/p1 permutations used in keyed S-box lookup.
-	 * By changing the following constant definitions, the S-boxes will
-	 * automatically get changed in the Twofish engine.
-	 */
+	/// <summary>
+	/// Define the fixed p0/p1 permutations used in keyed S-box lookup.
+	/// By changing the following constant definitions, the S-boxes will
+	/// automatically get changed in the Twofish engine.
+	/// </summary>
 	private const int P_00 = 1;
 
 	private const int P_01 = 0;
@@ -116,10 +116,10 @@ public sealed partial class TwofishEngine : IBlockCipher {
 
 	private int[] gMDS3 = new int[MAX_KEY_BITS];
 
-	/*
-	 * gSubKeys[] and gSBox[] are eventually used in the
-	 * encryption and decryption methods.
-	 */
+	/// <summary>
+	/// gSubKeys[] and gSBox[] are eventually used in the
+	/// encryption and decryption methods.
+	/// </summary>
 	private int[] gSubKeys;
 
 	private int[] gSBox;
@@ -151,18 +151,17 @@ public sealed partial class TwofishEngine : IBlockCipher {
 		}
 	}
 
-	/*
-	 * initialise a Twofish cipher.
-	 *
-	 * @param encrypting whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a Twofish cipher.</summary>
+	/// <param name="encrypting">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public void Init(bool encrypting, ICipherParameters @params) {
 		if (@params is KeyParameter) {
 			this.encrypting = encrypting;
-			this.workingKey = ((KeyParameter)@params).GetKey();
+			this.workingKey = ((KeyParameter)@params).Key;
 			int keyBits = this.workingKey.Length * 8;
 			switch (keyBits) {
 			case 128:
@@ -301,14 +300,14 @@ public sealed partial class TwofishEngine : IBlockCipher {
 		 */
 	}
 
-	/*
-	 * Encrypt the given input starting at the given offset and place
-	 * the result in the provided buffer starting at the given offset.
-	 * The input will be an exact multiple of our blocksize.
-	 *
-	 * encryptBlock uses the pre-calculated gSBox[] and subKey[]
-	 * arrays.
-	 */
+	/// <summary>
+	/// Encrypt the given input starting at the given offset and place
+	/// the result in the provided buffer starting at the given offset.
+	/// The input will be an exact multiple of our blocksize.
+	///
+	/// encryptBlock uses the pre-calculated gSBox[] and subKey[]
+	/// arrays.
+	/// </summary>
 	private void EncryptBlock(byte[] src, int srcIndex, byte[] dst, int dstIndex) {
 		int x0 = Pack.LittleEndianToInt(src, srcIndex) ^ gSubKeys[INPUT_WHITEN];
 		int x1 = Pack.LittleEndianToInt(src, srcIndex + 4) ^ gSubKeys[INPUT_WHITEN + 1];
@@ -335,11 +334,11 @@ public sealed partial class TwofishEngine : IBlockCipher {
 		Pack.IntToLittleEndian(x1 ^ gSubKeys[OUTPUT_WHITEN + 3], dst, dstIndex + 12);
 	}
 
-	/*
-	 * Decrypt the given input starting at the given offset and place
-	 * the result in the provided buffer starting at the given offset.
-	 * The input will be an exact multiple of our blocksize.
-	 */
+	/// <summary>
+	/// Decrypt the given input starting at the given offset and place
+	/// the result in the provided buffer starting at the given offset.
+	/// The input will be an exact multiple of our blocksize.
+	/// </summary>
 	private void DecryptBlock(byte[] src, int srcIndex, byte[] dst, int dstIndex) {
 		int x2 = Pack.LittleEndianToInt(src, srcIndex) ^ gSubKeys[OUTPUT_WHITEN];
 		int x3 = Pack.LittleEndianToInt(src, srcIndex + 4) ^ gSubKeys[OUTPUT_WHITEN + 1];
@@ -405,15 +404,14 @@ public sealed partial class TwofishEngine : IBlockCipher {
 		return result;
 	}
 
-	/*
-	 * Use (12, 8) Reed-Solomon code over GF(256) to produce
-	 * a key S-box 32-bit entity from 2 key material 32-bit
-	 * entities.
-	 *
-	 * @param    k0 first 32-bit entity
-	 * @param    k1 second 32-bit entity
-	 * @return     Remainder polynomial generated using RS code
-	 */
+	/// <summary>
+	/// Use (12, 8) Reed-Solomon code over GF(256) to produce
+	/// a key S-box 32-bit entity from 2 key material 32-bit
+	/// entities.
+	/// </summary>
+	/// <param name="k0">first 32-bit entity</param>
+	/// <param name="k1">second 32-bit entity</param>
+	/// <returns>Remainder polynomial generated using RS code</returns>
 	private int RS_MDS_Encode(int k0, int k1) {
 		int r = k1;
 		for (int i = 0; i < 4; i++) {
@@ -426,13 +424,13 @@ public sealed partial class TwofishEngine : IBlockCipher {
 		return r;
 	}
 
-	/*
-	 * Reed-Solomon code parameters: (12,8) reversible code:<p>
-	 * <pre>
-	 * g(x) = x^4 + (a+1/a)x^3 + ax^2 + (a+1/a)x + 1
-	 * </pre>
-	 * where a = primitive root of field generator 0x14D
-	 */
+	/// <summary>Reed-Solomon code parameters: (12,8) reversible code:</summary>
+	/// <remarks>
+	/// <code>
+	/// g(x) = x^4 + (a+1/a)x^3 + ax^2 + (a+1/a)x + 1
+	/// </code>
+	/// where a = primitive root of field generator 0x14D
+	/// </remarks>
 	private int RS_rem(int x) {
 		int b = (x >>> 24) & 0xff;
 		int g2 = ((b << 1) ^ ((b & 0x80) != 0 ? RS_GF_FDBK : 0)) & 0xff;

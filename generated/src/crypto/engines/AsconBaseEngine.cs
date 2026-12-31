@@ -95,5 +95,5 @@ public abstract partial class AsconBaseEngine : AeadBaseEngine {
 		Ascon_aeadinit();
 	}
 
-	public abstract string GetAlgorithmVersion();
+	public abstract string AlgorithmVersion { get; }
 }

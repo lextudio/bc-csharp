@@ -3,19 +3,19 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * GF(2^576) arithmetic for FAEST v2.0 universal-hashing accumulators.
- * <p>
- * Reduction polynomial: x^576 + x^13 + x^4 + x^3 + 1 (modulus low-word 0x2019).
- * Elements are stored as nine 64-bit limbs little-endian.
- * <p>
- * Asymmetric multiplication: BF576 &times; BF192 &rarr; BF576. Mirrors
- * {@code bf576_mul_192} in {@code faest-ref/fields.c:806}.
- * <p>
- * faest-ref source of truth: {@code fields.c} (bf576_*).
- */
+/// <summary>GF(2^576) arithmetic for FAEST v2.0 universal-hashing accumulators.</summary>
+/// <remarks>
+/// <para>
+/// Reduction polynomial: x^576 + x^13 + x^4 + x^3 + 1 (modulus low-word 0x2019).
+/// Elements are stored as nine 64-bit limbs little-endian.
+/// </para><para>
+/// Asymmetric multiplication: BF576 &amp;times; BF192 → BF576. Mirrors
+/// <c>bf576_mul_192</c> in <c>faest-ref/fields.c:806</c>.
+/// </para><para>
+/// faest-ref source of truth: <c>fields.c</c> (bf576_*).</para>
+/// </remarks>
 internal sealed partial class Bf576 {
-	/* Reduction-polynomial low word. faest-ref: fields.c:25. */
+	/// <summary>Reduction-polynomial low word. faest-ref: fields.c:25.</summary>
 	internal const long MODULUS = (1L << 13) | (1L << 4) | (1L << 3) | 1L;
 
 	internal const int LIMBS = 9;
@@ -59,12 +59,12 @@ internal sealed partial class Bf576 {
 		}
 	}
 
-	/*
-	 * {@code dst := a * b} where {@code a} lives in GF(2^576) and {@code b}
-	 * lives in GF(2^192). Bit-serial over the 192 bits of {@code b}; the lhs
-	 * is shifted left by one bit per iteration with reduction against the
-	 * BF576 modulus. faest-ref: {@code bf576_mul_192}, fields.c:806.
-	 */
+	/// <summary>
+	/// <c>dst := a * b</c> where <c>a</c> lives in GF(2^576) and <c>b</c>
+	/// lives in GF(2^192). Bit-serial over the 192 bits of <c>b</c>; the lhs
+	/// is shifted left by one bit per iteration with reduction against the
+	/// BF576 modulus. faest-ref: <c>bf576_mul_192</c>, fields.c:806.
+	/// </summary>
 	internal static void Mul192(long[] dst, int dOff, long[] a, int aOff, long[] b, int bOff) {
 		long a0 = a[aOff];
 		long a1 = a[aOff + 1];

@@ -29,25 +29,27 @@ public partial class MqvBasicAgreement : IBasicAgreement {
 		}
 		else {
 			this.privParams = (DhmqvPrivateParameters)key;
-			this.random = CryptoServicesRegistrar.GetSecureRandom();
+			this.random = CryptoServicesRegistrar.SecureRandom;
 		}
-		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("MQV", this.privParams.GetStaticPrivateKey()));
+		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("MQV", this.privParams.StaticPrivateKey));
 	}
 
-	public virtual int GetFieldSize() {
-		return (privParams.GetStaticPrivateKey().Parameters.P.BitLength() + 7) / 8;
+	public virtual int FieldSize {
+		get {
+			return (privParams.StaticPrivateKey.Parameters.P.BitLength() + 7) / 8;
+		}
 	}
 
 	public virtual BigInteger CalculateAgreement(ICipherParameters pubKey) {
 		DhmqvPublicParameters pubParams = (DhmqvPublicParameters)pubKey;
-		DHPrivateKeyParameters staticPrivateKey = privParams.GetStaticPrivateKey();
-		if (!privParams.GetStaticPrivateKey().Parameters.Equals(pubParams.GetStaticPublicKey().Parameters)) {
+		DHPrivateKeyParameters staticPrivateKey = privParams.StaticPrivateKey;
+		if (!privParams.StaticPrivateKey.Parameters.Equals(pubParams.StaticPublicKey.Parameters)) {
 			throw new System.InvalidOperationException("MQV public key components have wrong domain parameters");
 		}
-		if (privParams.GetStaticPrivateKey().Parameters.Q == null) {
+		if (privParams.StaticPrivateKey.Parameters.Q == null) {
 			throw new System.InvalidOperationException("MQV key domain parameters do not have Q set");
 		}
-		BigInteger agreement = CalculateDHMQVAgreement(staticPrivateKey.Parameters, staticPrivateKey, pubParams.GetStaticPublicKey(), privParams.GetEphemeralPrivateKey(), privParams.GetEphemeralPublicKey(), pubParams.GetEphemeralPublicKey());
+		BigInteger agreement = CalculateDHMQVAgreement(staticPrivateKey.Parameters, staticPrivateKey, pubParams.StaticPublicKey, privParams.EphemeralPrivateKey, privParams.EphemeralPublicKey, pubParams.GetEphemeralPublicKey());
 		if (agreement.Equals(ONE)) {
 			throw new System.InvalidOperationException("1 is not a valid agreement value for MQV");
 		}

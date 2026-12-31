@@ -7,7 +7,7 @@ public abstract partial class Asn1UniversalType : Asn1Type {
 	internal readonly Asn1Tag m_tag;
 
 	internal Asn1UniversalType(System.Type javaClass, int tagNumber) : base(javaClass) {
-		this.m_tag = Asn1Tag.Create(IBerTags.UNIVERSAL, tagNumber);
+		this.m_tag = Asn1Tag.Create(IBerTags.Universal, tagNumber);
 	}
 
 	internal Asn1Object CheckedCast(Asn1Object primitive) {

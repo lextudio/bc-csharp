@@ -9,33 +9,34 @@ using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using IMessageExpansion = Org.BouncyCastle.Crypto.Hash2curve.IMessageExpansion;
 
-/*
- * XmdMessageExpansion is an implementation of the MessageExpansion interface, used to expand a
- * given message to a specified length in bytes while following cryptographic domain separation
- * principles. The implementation uses a selected hash function to achieve the expansion.
- */
+/// <summary>
+/// XmdMessageExpansion is an implementation of the MessageExpansion interface, used to expand a
+/// given message to a specified length in bytes while following cryptographic domain separation
+/// principles. The implementation uses a selected hash function to achieve the expansion.
+/// </summary>
 public partial class XmdMessageExpansion : IMessageExpansion {
-	/* The Digest function for this instance */
+	/// <summary>The Digest function for this instance</summary>
 	private readonly IDigest digest;
 
-	/* The input block size of the selected hash algorithm */
+	/// <summary>The input block size of the selected hash algorithm</summary>
 	private readonly int s;
 
-	/* The size in bytes of hash outputs */
+	/// <summary>The size in bytes of hash outputs</summary>
 	private readonly int hashOutputBytes;
 
-	/*
-	 * Constructs an XmdMessageExpansion instance capable of performing cryptographic message expansion
-	 * using the specified digest algorithm, security parameter, and custom input block size parameter.
-	 * The security of the curve's operations is validated against the output size of the digest
-	 * algorithm.
-	 *
-	 * @param digest the cryptographic digest algorithm to be used
-	 * @param k the security parameter defining the required minimum security strength, in bits
-	 * @param s the input block size parameter for the cryptographic digest algorithm
-	 * @throws IllegalArgumentException if the hash output size is too small for the specified security
-	 * level, or the digest is neither Memoable nor one DigestFactory can clone
-	 */
+	/// <summary>
+	/// Constructs an XmdMessageExpansion instance capable of performing cryptographic message expansion
+	/// using the specified digest algorithm, security parameter, and custom input block size parameter.
+	/// The security of the curve's operations is validated against the output size of the digest
+	/// algorithm.
+	/// </summary>
+	/// <param name="digest">the cryptographic digest algorithm to be used</param>
+	/// <param name="k">the security parameter defining the required minimum security strength, in bits</param>
+	/// <param name="s">the input block size parameter for the cryptographic digest algorithm</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the hash output size is too small for the specified security
+	/// level, or the digest is neither Memoable nor one DigestFactory can clone
+	/// </remarks>
 	public XmdMessageExpansion(IDigest digest, int k, int s) {
 		// fails here, rather than on first use, for a digest that cannot be copied
 		CopyOf(digest);
@@ -47,41 +48,40 @@ public partial class XmdMessageExpansion : IMessageExpansion {
 		}
 	}
 
-	/*
-	 * Constructs an XmdMessageExpansion instance with the given digest algorithm and security
-	 * parameter.
-	 *
-	 * @param digest the cryptographic digest algorithm to be used
-	 * @param k the security parameter defining the required minimum security strength
-	 */
+	/// <summary>
+	/// Constructs an XmdMessageExpansion instance with the given digest algorithm and security
+	/// parameter.
+	/// </summary>
+	/// <param name="digest">the cryptographic digest algorithm to be used</param>
+	/// <param name="k">the security parameter defining the required minimum security strength</param>
 	public XmdMessageExpansion(IExtendedDigest digest, int k) : this(digest, k, GetInputBlockSize(digest)) {
 	}
 
-	/*
-	 * Determines the input block size for a given cryptographic digest algorithm.
-	 *
-	 * @param digest the cryptographic digest algorithm whose input block size is to be determined
-	 * @return the input block size in bits for the provided digest algorithm
-	 * @throws IllegalArgumentException if the provided digest algorithm is not supported or has an
-	 * illegal configuration
-	 */
+	/// <summary>Determines the input block size for a given cryptographic digest algorithm.</summary>
+	/// <param name="digest">the cryptographic digest algorithm whose input block size is to be determined</param>
+	/// <returns>the input block size in bits for the provided digest algorithm</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the provided digest algorithm is not supported or has an
+	/// illegal configuration
+	/// </remarks>
 	private static int GetInputBlockSize(IExtendedDigest digest) {
-		return digest.GetByteLength() * 8;
+		return digest.ByteLength * 8;
 	}
 
-	/*
-	 * Expands a given input message to a fixed-length output, using a cryptographic digest and
-	 * additional parameters such as domain separation tag (DST) and desired output length. This method
-	 * is compliant with hash-to-curve message expansion defined in certain cryptographic algorithms and
-	 * standards.
-	 *
-	 * @param msg the input message to be expanded
-	 * @param dst the domain separation tag used to isolate cryptographic domains
-	 * @param lenInBytes the desired byte-length of the output message
-	 * @return the byte array resulting from the message expansion process
-	 * @throws IllegalArgumentException if ell exceeds 255, lenInBytes exceeds 65535, or dst length is
-	 * greater than 255
-	 */
+	/// <summary>
+	/// Expands a given input message to a fixed-length output, using a cryptographic digest and
+	/// additional parameters such as domain separation tag (DST) and desired output length. This method
+	/// is compliant with hash-to-curve message expansion defined in certain cryptographic algorithms and
+	/// standards.
+	/// </summary>
+	/// <param name="msg">the input message to be expanded</param>
+	/// <param name="dst">the domain separation tag used to isolate cryptographic domains</param>
+	/// <param name="lenInBytes">the desired byte-length of the output message</param>
+	/// <returns>the byte array resulting from the message expansion process</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if ell exceeds 255, lenInBytes exceeds 65535, or dst length is
+	/// greater than 255
+	/// </remarks>
 	public virtual byte[] ExpandMessage(byte[] msg, byte[] dst, int lenInBytes) {
 		int ell = (int)JavaMath.Ceil((double)lenInBytes / this.hashOutputBytes);
 		if (ell > 255) {
@@ -108,14 +108,13 @@ public partial class XmdMessageExpansion : IMessageExpansion {
 		return Arrays.CopyOfRange(uniformBytes, 0, lenInBytes);
 	}
 
-	/*
-	 * Returns an independent copy of a digest, so that concurrent calls do not share state.
-	 *
-	 * @param digest the digest to copy
-	 * @return the copy
-	 * @throws IllegalArgumentException if the digest is neither Memoable nor one DigestFactory can
-	 * clone
-	 */
+	/// <summary>Returns an independent copy of a digest, so that concurrent calls do not share state.</summary>
+	/// <param name="digest">the digest to copy</param>
+	/// <returns>the copy</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the digest is neither Memoable nor one DigestFactory can
+	/// clone
+	/// </remarks>
 	private static IDigest CopyOf(IDigest digest) {
 		if (digest is IMemoable) {
 			return (IDigest)((IMemoable)digest).Copy();
@@ -123,12 +122,9 @@ public partial class XmdMessageExpansion : IMessageExpansion {
 		return DigestFactory.CloneDigest(digest);
 	}
 
-	/*
-	 * Calculates a hash over a message
-	 *
-	 * @param message message
-	 * @return hash value
-	 */
+	/// <summary>Calculates a hash over a message</summary>
+	/// <param name="message">message</param>
+	/// <returns>hash value</returns>
 	private byte[] Hash(byte[] message) {
 		IDigest digestInstance = CopyOf(this.digest);
 		digestInstance.BlockUpdate(message, 0, message.Length);

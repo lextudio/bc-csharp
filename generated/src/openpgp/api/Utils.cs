@@ -64,8 +64,8 @@ internal partial class Utils {
 	}
 
 	internal static PgpSignatureGenerator GetPgpSignatureGenerator(OpenPgpImplementation implementationProvider, PgpPublicKey publicKey, PgpPrivateKey privateKey, SignatureParameters parameters, Date date, Utils.IHashedSubpacketsOperation operation) {
-		PgpSignatureGenerator sigGen = new PgpSignatureGenerator(implementationProvider.PgpContentSignerBuilder(((int)publicKey.Algorithm), parameters.GetSignatureHashAlgorithmId()), publicKey);
-		sigGen.Init(parameters.GetSignatureType(), privateKey);
+		PgpSignatureGenerator sigGen = new PgpSignatureGenerator(implementationProvider.PgpContentSignerBuilder(((int)publicKey.Algorithm), parameters.SignatureHashAlgorithmId), publicKey);
+		sigGen.Init(parameters.SignatureType, privateKey);
 		return ApplyDefaultSubpackets(publicKey, parameters, date, operation, sigGen);
 	}
 

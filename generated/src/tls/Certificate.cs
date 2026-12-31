@@ -1,23 +1,23 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
+using ITlsCertificate = Org.BouncyCastle.Tls.Crypto.ITlsCertificate;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
+using X509CertificateStructure = Org.BouncyCastle.Asn1.X509.X509CertificateStructure;
 
-/*
- * Parsing and encoding of a <i>Certificate</i> struct from RFC 4346.
- * <pre>
- * opaque ASN.1Cert&lt;2^24-1&gt;;
- *
- * struct {
- *     ASN.1Cert certificate_list&lt;0..2^24-1&gt;;
- * } Certificate;
- * </pre>
- *
- * @see org.bouncycastle.asn1.x509.Certificate
- */
+/// <summary>Parsing and encoding of a Certificate struct from RFC 4346.</summary>
+/// <seealso cref="X509CertificateStructure"/>
+/// <remarks>
+/// <code>
+/// opaque ASN.1Cert&lt;2^24-1&gt;;
+///
+/// struct {
+///     ASN.1Cert certificate_list&lt;0..2^24-1&gt;;
+/// } Certificate;
+/// </code>
+/// </remarks>
 public partial class Certificate {
-	private static readonly TlsCertificate[] EMPTY_CERTS = new TlsCertificate[0];
+	private static readonly ITlsCertificate[] EMPTY_CERTS = new ITlsCertificate[0];
 
 	private static readonly CertificateEntry[] EMPTY_CERT_ENTRIES = new CertificateEntry[0];
 
@@ -47,16 +47,16 @@ public partial class Certificate {
 			}
 		}
 
-		/*
-		 * Set the {@link CertificateType} according to the IANA TLS Certificate Types registry
-		 */
+		/// <summary>
+		/// Set the <see cref="global::Org.BouncyCastle.Tls.CertificateType"/> according to the IANA TLS Certificate Types registry
+		/// </summary>
 		public virtual Certificate.ParseOptions SetCertificateType(short certificateType) {
 			this.certificateType = certificateType;
 			return this;
 		}
 	}
 
-	private static CertificateEntry[] Convert(TlsCertificate[] certificateList) {
+	private static CertificateEntry[] Convert(ITlsCertificate[] certificateList) {
 		if (TlsUtilities.IsNullOrContainsNull(certificateList)) {
 			throw new System.ArgumentNullException(null, "'certificateList' cannot be null or contain any nulls");
 		}
@@ -74,10 +74,10 @@ public partial class Certificate {
 
 	protected readonly short certificateType;
 
-	public Certificate(TlsCertificate[] certificateList) : this(global::Org.BouncyCastle.Tls.CertificateType.X509, certificateList) {
+	public Certificate(ITlsCertificate[] certificateList) : this(global::Org.BouncyCastle.Tls.CertificateType.X509, certificateList) {
 	}
 
-	public Certificate(short certificateType, TlsCertificate[] certificateList) : this(certificateType, null, Convert(certificateList)) {
+	public Certificate(short certificateType, ITlsCertificate[] certificateList) : this(certificateType, null, Convert(certificateList)) {
 	}
 
 	public Certificate(byte[] certificateRequestContext, CertificateEntry[] certificateEntryList) : this(global::Org.BouncyCastle.Tls.CertificateType.X509, certificateRequestContext, certificateEntryList) {
@@ -96,19 +96,23 @@ public partial class Certificate {
 		this.certificateType = certificateType;
 	}
 
-	public virtual byte[] GetCertificateRequestContext() {
-		return TlsUtilities.Clone(certificateRequestContext);
+	public virtual byte[] CertificateRequestContext {
+		get {
+			return TlsUtilities.Clone(certificateRequestContext);
+		}
 	}
 
-	/*
-	 * @return an array of {@link org.bouncycastle.asn1.x509.Certificate} representing a certificate
-	 *         chain.
-	 */
-	public virtual TlsCertificate[] GetCertificateList() {
-		return CloneCertificateList();
+	/// <value>
+	/// an array of <see cref="X509CertificateStructure"/> representing a certificate
+	///         chain.
+	/// </value>
+	public virtual ITlsCertificate[] CertificateList {
+		get {
+			return CloneCertificateList();
+		}
 	}
 
-	public virtual TlsCertificate GetCertificateAt(int index) {
+	public virtual ITlsCertificate GetCertificateAt(int index) {
 		return certificateEntryList[index].Certificate;
 	}
 
@@ -116,8 +120,10 @@ public partial class Certificate {
 		return certificateEntryList[index];
 	}
 
-	public virtual CertificateEntry[] GetCertificateEntryList() {
-		return CloneCertificateEntryList();
+	public virtual CertificateEntry[] CertificateEntryList {
+		get {
+			return CloneCertificateEntryList();
+		}
 	}
 
 	public virtual short CertificateType {
@@ -132,25 +138,24 @@ public partial class Certificate {
 		}
 	}
 
-	/*
-	 * @return <code>true</code> if this certificate chain contains no certificates, or
-	 *         <code>false</code> otherwise.
-	 */
+	/// <returns>
+	/// <c>true</c> if this certificate chain contains no certificates, or
+	///         <c>false</c> otherwise.
+	/// </returns>
 	public virtual bool IsEmpty {
 		get {
 			return certificateEntryList.Length == 0;
 		}
 	}
 
-	/*
-	 * Encode this {@link Certificate} to an {@link OutputStream}, and optionally calculate the
-	 * "end point hash" (per RFC 5929's tls-server-end-point binding).
-	 *
-	 * @param messageOutput the {@link OutputStream} to encode to.
-	 * @param endPointHashOutput the {@link OutputStream} to write the "end point hash" (or null).
-	 * @throws IOException
-	 */
-	public virtual void Encode(TlsContext context, System.IO.Stream messageOutput, System.IO.Stream endPointHashOutput) {
+	/// <summary>
+	/// Encode this <see cref="Certificate"/> to an <c>OutputStream</c>, and optionally calculate the
+	/// "end point hash" (per RFC 5929's tls-server-end-point binding).
+	/// </summary>
+	/// <param name="messageOutput">the <c>OutputStream</c> to encode to.</param>
+	/// <param name="endPointHashOutput">the <c>OutputStream</c> to write the "end point hash" (or null).</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public virtual void Encode(ITlsContext context, System.IO.Stream messageOutput, System.IO.Stream endPointHashOutput) {
 		OutputStream messageOutput_ = Org.BouncyCastle.Sharpen.OutputStream.From(messageOutput);
 		OutputStream endPointHashOutput_ = Org.BouncyCastle.Sharpen.OutputStream.From(endPointHashOutput);
 		bool isTLSv13 = TlsUtilities.IsTlsV13(context);
@@ -166,8 +171,8 @@ public partial class Certificate {
 		long totalLength = 0;
 		for (int i = 0; i < count; ++i) {
 			CertificateEntry entry = certificateEntryList[i];
-			TlsCertificate cert = entry.Certificate;
-			byte[] derEncoding = cert.GetEncoded();
+			ITlsCertificate cert = entry.Certificate;
+			byte[] derEncoding = cert.Encoded;
 			if (i == 0 && endPointHashOutput_ != null) {
 				CalculateEndPointHash(context, cert, derEncoding, endPointHashOutput_);
 			}
@@ -198,36 +203,26 @@ public partial class Certificate {
 		}
 	}
 
-	/*
-	 * Parse a {@link Certificate} from an {@link InputStream}.
-	 *
-	 * @param context
-	 *            the {@link TlsContext} of the current connection.
-	 * @param messageInput
-	 *            the {@link InputStream} to parse from.
-	 * @param endPointHashOutput the {@link OutputStream} to write the "end point hash" (or null).
-	 * @return a {@link Certificate} object.
-	 * @throws IOException
-	 * @deprecated Use version taking a {@link ParseOptions} argument instead.
-	 */
-	public static Certificate Parse(TlsContext context, InputStream messageInput, OutputStream endPointHashOutput) {
+	/// <summary>Parse a <see cref="Certificate"/> from an <c>InputStream</c>.</summary>
+	/// <param name="context">the <see cref="ITlsContext"/> of the current connection.</param>
+	/// <param name="messageInput">the <c>InputStream</c> to parse from.</param>
+	/// <param name="endPointHashOutput">the <c>OutputStream</c> to write the "end point hash" (or null).</param>
+	/// <returns>a <see cref="Certificate"/> object.</returns>
+	/// <remarks>
+	/// <para>Throws <c>IOException</c> </para><para>Deprecated. Use version taking a <see cref="Certificate.ParseOptions"/> argument instead.</para>
+	/// </remarks>
+	public static Certificate Parse(ITlsContext context, InputStream messageInput, OutputStream endPointHashOutput) {
 		return Parse(new Certificate.ParseOptions(), context, messageInput, endPointHashOutput);
 	}
 
-	/*
-	 * Parse a {@link Certificate} from an {@link InputStream}.
-	 *
-	 * @param options
-	 *            the {@link ParseOptions} to apply during parsing.
-	 * @param context
-	 *            the {@link TlsContext} of the current connection.
-	 * @param messageInput
-	 *            the {@link InputStream} to parse from.
-	 * @param endPointHashOutput the {@link OutputStream} to write the "end point hash" (or null).
-	 * @return a {@link Certificate} object.
-	 * @throws IOException
-	 */
-	public static Certificate Parse(Certificate.ParseOptions options, TlsContext context, System.IO.Stream messageInput, System.IO.Stream endPointHashOutput) {
+	/// <summary>Parse a <see cref="Certificate"/> from an <c>InputStream</c>.</summary>
+	/// <param name="options">the <see cref="Certificate.ParseOptions"/> to apply during parsing.</param>
+	/// <param name="context">the <see cref="ITlsContext"/> of the current connection.</param>
+	/// <param name="messageInput">the <c>InputStream</c> to parse from.</param>
+	/// <param name="endPointHashOutput">the <c>OutputStream</c> to write the "end point hash" (or null).</param>
+	/// <returns>a <see cref="Certificate"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public static Certificate Parse(Certificate.ParseOptions options, ITlsContext context, System.IO.Stream messageInput, System.IO.Stream endPointHashOutput) {
 		InputStream messageInput_ = Org.BouncyCastle.Sharpen.InputStream.From(messageInput);
 		OutputStream endPointHashOutput_ = Org.BouncyCastle.Sharpen.OutputStream.From(endPointHashOutput);
 		SecurityParameters securityParameters = context.SecurityParameters;
@@ -243,7 +238,7 @@ public partial class Certificate {
 		}
 		byte[] certListData = TlsUtilities.ReadFully(totalLength, messageInput_);
 		ByteArrayInputStream buf = new ByteArrayInputStream(certListData);
-		TlsCrypto crypto = context.Crypto;
+		ITlsCrypto crypto = context.Crypto;
 		int maxChainLength = JavaMath.Max(1, options.MaxChainLength);
 		Vector<object> certificate_list = new Vector<object>();
 		while (buf.Available() > 0) {
@@ -260,7 +255,7 @@ public partial class Certificate {
 				derEncoding = certListData;
 				buf.Skip(totalLength);
 			}
-			TlsCertificate cert = crypto.CreateCertificate(certType, derEncoding);
+			ITlsCertificate cert = crypto.CreateCertificate(certType, derEncoding);
 			if (certificate_list.IsEmpty() && endPointHashOutput_ != null) {
 				CalculateEndPointHash(context, cert, derEncoding, endPointHashOutput_);
 			}
@@ -278,19 +273,19 @@ public partial class Certificate {
 		return new Certificate(certType, certificateRequestContext, certificateList);
 	}
 
-	protected static void CalculateEndPointHash(TlsContext context, TlsCertificate cert, byte[] encoding, OutputStream output) {
+	protected static void CalculateEndPointHash(ITlsContext context, ITlsCertificate cert, byte[] encoding, OutputStream output) {
 		byte[] endPointHash = TlsUtilities.CalculateEndPointHash(context, cert, encoding);
 		if (endPointHash != null && endPointHash.Length > 0) {
 			output.Write(endPointHash);
 		}
 	}
 
-	protected virtual TlsCertificate[] CloneCertificateList() {
+	protected virtual ITlsCertificate[] CloneCertificateList() {
 		int count = certificateEntryList.Length;
 		if (0 == count) {
 			return EMPTY_CERTS;
 		}
-		TlsCertificate[] result = new TlsCertificate[count];
+		ITlsCertificate[] result = new ITlsCertificate[count];
 		for (int i = 0; i < count; ++i) {
 			result[i] = certificateEntryList[i].Certificate;
 		}

@@ -14,9 +14,9 @@ using SignatureAlgorithm = Org.BouncyCastle.Tls.SignatureAlgorithm;
 using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-/*
- * Operator supporting the verification of RSASSA-PKCS1-v1_5 signatures using the BC light-weight API.
- */
+/// <summary>
+/// Operator supporting the verification of RSASSA-PKCS1-v1_5 signatures using the BC light-weight API.
+/// </summary>
 public partial class BcTlsRsaVerifier : BcTlsVerifier {
 	public BcTlsRsaVerifier(BcTlsCrypto crypto, RsaKeyParameters publicKey) : base(crypto, publicKey) {
 	}

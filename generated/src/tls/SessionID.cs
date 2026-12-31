@@ -23,8 +23,10 @@ public sealed partial class SessionID : Comparable<object> {
 		return Arrays.AreEqual(id, other.id);
 	}
 
-	public byte[] GetBytes() {
-		return Arrays.Clone(id);
+	public byte[] Bytes {
+		get {
+			return Arrays.Clone(id);
+		}
 	}
 
 	public override int GetHashCode() {

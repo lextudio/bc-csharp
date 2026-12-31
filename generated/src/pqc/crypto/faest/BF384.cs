@@ -3,21 +3,21 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * GF(2^384) arithmetic for FAEST v2.0 universal-hashing accumulators.
- * <p>
- * Reduction polynomial: x^384 + x^12 + x^3 + x^2 + 1 (modulus low-word 0x100D).
- * Elements are stored as six 64-bit limbs little-endian.
- * <p>
- * The only multiplication exposed is <em>asymmetric</em>: a BF384 element times
- * a BF128 element, returning a BF384 element. This mirrors {@code bf384_mul_128}
- * in {@code faest-ref/fields.c:727} &mdash; universal hashing never multiplies
- * two BF384 elements together.
- * <p>
- * faest-ref source of truth: {@code fields.c} (bf384_*).
- */
+/// <summary>GF(2^384) arithmetic for FAEST v2.0 universal-hashing accumulators.</summary>
+/// <remarks>
+/// <para>
+/// Reduction polynomial: x^384 + x^12 + x^3 + x^2 + 1 (modulus low-word 0x100D).
+/// Elements are stored as six 64-bit limbs little-endian.
+/// </para><para>
+/// The only multiplication exposed is asymmetric: a BF384 element times
+/// a BF128 element, returning a BF384 element. This mirrors <c>bf384_mul_128</c>
+/// in <c>faest-ref/fields.c:727</c> — universal hashing never multiplies
+/// two BF384 elements together.
+/// </para><para>
+/// faest-ref source of truth: <c>fields.c</c> (bf384_*).</para>
+/// </remarks>
 internal sealed partial class Bf384 {
-	/* Reduction-polynomial low word. faest-ref: fields.c:23. */
+	/// <summary>Reduction-polynomial low word. faest-ref: fields.c:23.</summary>
 	internal const long MODULUS = (1L << 12) | (1L << 3) | (1L << 2) | 1L;
 
 	internal const int LIMBS = 6;
@@ -61,13 +61,13 @@ internal sealed partial class Bf384 {
 		}
 	}
 
-	/*
-	 * {@code dst := a * b} where {@code a} lives in GF(2^384) and {@code b}
-	 * lives in GF(2^128). The multiplication is bit-serial over the 128 bits
-	 * of {@code b}; at each step {@code a} is shifted left by one with
-	 * reduction against the BF384 modulus. faest-ref: {@code bf384_mul_128},
-	 * fields.c:727.
-	 */
+	/// <summary>
+	/// <c>dst := a * b</c> where <c>a</c> lives in GF(2^384) and <c>b</c>
+	/// lives in GF(2^128). The multiplication is bit-serial over the 128 bits
+	/// of <c>b</c>; at each step <c>a</c> is shifted left by one with
+	/// reduction against the BF384 modulus. faest-ref: <c>bf384_mul_128</c>,
+	/// fields.c:727.
+	/// </summary>
 	internal static void Mul128(long[] dst, int dOff, long[] a, int aOff, long[] b, int bOff) {
 		long a0 = a[aOff];
 		long a1 = a[aOff + 1];

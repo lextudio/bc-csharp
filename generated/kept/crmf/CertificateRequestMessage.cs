@@ -12,13 +12,13 @@ namespace Org.BouncyCastle.Crmf
     public class CertificateRequestMessage
     {
         /// <summary>Proof-of-possession type: the RA has already verified possession.</summary>
-        public static readonly int popRaVerified = Asn1.Crmf.ProofOfPossession.TYPE_RA_VERIFIED;
+        public static readonly int popRaVerified = Asn1.Crmf.ProofOfPossession.TypeRaVerified;
         /// <summary>Proof-of-possession type: a signature made with the private key.</summary>
-        public static readonly int popSigningKey = Asn1.Crmf.ProofOfPossession.TYPE_SIGNING_KEY;
+        public static readonly int popSigningKey = Asn1.Crmf.ProofOfPossession.TypeSigningKey;
         /// <summary>Proof-of-possession type: demonstrated by key encipherment.</summary>
-        public static readonly int popKeyEncipherment = Asn1.Crmf.ProofOfPossession.TYPE_KEY_ENCIPHERMENT;
+        public static readonly int popKeyEncipherment = Asn1.Crmf.ProofOfPossession.TypeKeyEncipherment;
         /// <summary>Proof-of-possession type: demonstrated by key agreement.</summary>
-        public static readonly int popKeyAgreement = Asn1.Crmf.ProofOfPossession.TYPE_KEY_AGREEMENT;
+        public static readonly int popKeyAgreement = Asn1.Crmf.ProofOfPossession.TypeKeyAgreement;
 
         private readonly CertReqMsg m_certReqMsg;
         private readonly Controls m_controls;
@@ -51,14 +51,14 @@ namespace Org.BouncyCastle.Crmf
         /// <summary>
         /// Return the certificate request ID for this message.
         /// </summary>
-        /// <returns>the certificate request ID.</returns>
-        public DerInteger GetCertReqID() => m_certReqMsg.CertReq.CertReqID;
+        /// <value>the certificate request ID.</value>
+        public DerInteger CertReqID => m_certReqMsg.CertReq.CertReqID;
 
         /// <summary>
         /// Return the certificate template contained in this message.
         /// </summary>
-        /// <returns>a CertTemplate structure.</returns>
-        public CertTemplate GetCertTemplate() => m_certReqMsg.CertReq.CertTemplate;
+        /// <value>a CertTemplate structure.</value>
+        public CertTemplate CertTemplate => m_certReqMsg.CertReq.CertTemplate;
 
         /// <summary>
         /// Return whether or not this request has control values associated with it.
@@ -85,22 +85,22 @@ namespace Org.BouncyCastle.Crmf
             {
                 var oid = found.Type;
 
-                if (CrmfObjectIdentifiers.id_regCtrl_pkiArchiveOptions.Equals(oid))
+                if (ICrmfObjectIdentifiers.id_regCtrl_pkiArchiveOptions.Equals(oid))
                     return new PkiArchiveControl(PkiArchiveOptions.GetInstance(found.Value));
 
-                if (CrmfObjectIdentifiers.id_regCtrl_regToken.Equals(oid))
+                if (ICrmfObjectIdentifiers.id_regCtrl_regToken.Equals(oid))
                     return new RegTokenControl(DerUtf8String.GetInstance(found.Value));
 
-                if (CrmfObjectIdentifiers.id_regCtrl_authenticator.Equals(oid))
+                if (ICrmfObjectIdentifiers.id_regCtrl_authenticator.Equals(oid))
                     return new AuthenticatorControl(DerUtf8String.GetInstance(found.Value));
 
-                if (CrmfObjectIdentifiers.id_regCtrl_protocolEncrKey.Equals(oid))
+                if (ICrmfObjectIdentifiers.id_regCtrl_protocolEncrKey.Equals(oid))
                     return new ProtocolEncrKeyControl(SubjectPublicKeyInfo.GetInstance(found.Value));
 
-                if (CrmfObjectIdentifiers.id_regCtrl_pkiPublicationInfo.Equals(oid))
+                if (ICrmfObjectIdentifiers.id_regCtrl_pkiPublicationInfo.Equals(oid))
                     return new PkiPublicationInfoControl(PkiPublicationInfo.GetInstance(found.Value));
 
-                if (CrmfObjectIdentifiers.id_regCtrl_oldCertID.Equals(oid))
+                if (ICrmfObjectIdentifiers.id_regCtrl_oldCertID.Equals(oid))
                     return new OldCertIDControl(CertId.GetInstance(found.Value));
             }
             return null;
@@ -242,7 +242,7 @@ namespace Org.BouncyCastle.Crmf
             PKMacValue mac = popoSign.PoposkInput.PublicKeyMac;
             PKMacValueVerifier macVerifier = new PKMacValueVerifier(macBuilder);
 
-            return macVerifier.IsValid(mac, password, GetCertTemplate().PublicKey)
+            return macVerifier.IsValid(mac, password, this.CertTemplate.PublicKey)
                 && VerifySignature(verifierProvider, popoSign);
         }
 
@@ -262,7 +262,7 @@ namespace Org.BouncyCastle.Crmf
         /// <summary>
         /// Return the ASN.1 encoding of the certReqMsg we wrap.
         /// </summary>
-        /// <returns>a byte array containing the binary encoding of the certReqMsg.</returns>
-        public byte[] GetEncoded() => m_certReqMsg.GetEncoded();
+        /// <value>a byte array containing the binary encoding of the certReqMsg.</value>
+        public byte[] Encoded => m_certReqMsg.GetEncoded();
     }
 }

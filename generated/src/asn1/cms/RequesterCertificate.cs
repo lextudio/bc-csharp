@@ -9,37 +9,40 @@ using Asn1ia5String = Org.BouncyCastle.Asn1.Asn1ia5String;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerIA5String = Org.BouncyCastle.Asn1.DerIA5String;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 
-/*
- * RFC 9763 sec. 4 {@code RequesterCertificate} CSR attribute value carrying
- * the {@code id-aa-relatedCertRequest} request.
- * <pre>
- * RequesterCertificate ::= SEQUENCE {
- *     certID        IssuerAndSerialNumber,
- *     requestTime   BinaryTime,
- *     locationInfo  UniformResourceIdentifiers,
- *     signature     BIT STRING }
- *
- * UniformResourceIdentifiers ::= SEQUENCE SIZE (1..MAX) OF URI
- * URI ::= IA5String
- * </pre>
- * The {@code signature} field carries a digital signature, computed with the
- * private key associated with the certificate identified by {@code certID},
- * over the concatenation of the DER-encoded {@code certID} and the DER-encoded
- * {@code requestTime} (RFC 9763 sec. 4.1, "<em>concatenation of DER-encoded
- * IssuerAndSerialNumber and BinaryTime</em>" — NOT a SEQUENCE wrapper). The
- * locations in {@code locationInfo} are HTTP(S) URIs or {@code data:} URIs
- * (RFC 2397) from which the CA can retrieve the related certificate.
- * <p>
- * No AlgorithmIdentifier field accompanies the signature; the verifier must
- * derive the signature algorithm from the related certificate itself (its
- * SubjectPublicKeyInfo plus any policy the CA applies).
- * <p>
- * Identified by
- * {@link PKCSObjectIdentifiers#id_aa_relatedCertRequest}
- * (OID 1.2.840.113549.1.9.16.2.60); it is the value of that PKCS#9 attribute
- * in a {@code CertificationRequestInfo}.
- */
+/// <summary>
+/// RFC 9763 sec. 4 <c>RequesterCertificate</c> CSR attribute value carrying
+/// the <c>id-aa-relatedCertRequest</c> request.
+/// </summary>
+/// <remarks>
+/// <code>
+/// RequesterCertificate ::= SEQUENCE {
+///     certID        IssuerAndSerialNumber,
+///     requestTime   BinaryTime,
+///     locationInfo  UniformResourceIdentifiers,
+///     signature     BIT STRING }
+///
+/// UniformResourceIdentifiers ::= SEQUENCE SIZE (1..MAX) OF URI
+/// URI ::= IA5String
+/// </code>
+/// The <c>signature</c> field carries a digital signature, computed with the
+/// private key associated with the certificate identified by <c>certID</c>,
+/// over the concatenation of the DER-encoded <c>certID</c> and the DER-encoded
+/// <c>requestTime</c> (RFC 9763 sec. 4.1, "concatenation of DER-encoded
+/// IssuerAndSerialNumber and BinaryTime" — NOT a SEQUENCE wrapper). The
+/// locations in <c>locationInfo</c> are HTTP(S) URIs or <c>data:</c> URIs
+/// (RFC 2397) from which the CA can retrieve the related certificate.
+/// <para>
+/// No AlgorithmIdentifier field accompanies the signature; the verifier must
+/// derive the signature algorithm from the related certificate itself (its
+/// SubjectPublicKeyInfo plus any policy the CA applies).
+/// </para><para>
+/// Identified by
+/// <see cref="IPkcsObjectIdentifiers.IdAARelatedCertRequest"/>
+/// (OID 1.2.840.113549.1.9.16.2.60); it is the value of that PKCS#9 attribute
+/// in a <c>CertificationRequestInfo</c>.</para>
+/// </remarks>
 public partial class RequesterCertificate : Asn1Encodable {
 	private readonly IssuerAndSerialNumber certID;
 
@@ -101,25 +104,31 @@ public partial class RequesterCertificate : Asn1Encodable {
 		}
 	}
 
-	public virtual IssuerAndSerialNumber GetCertID() {
-		return certID;
-	}
-
-	public virtual BinaryTime GetRequestTime() {
-		return requestTime;
-	}
-
-	/*
-	 * @return the URIs from which the related certificate can be retrieved,
-	 *         in the encoded order. Per RFC 9763 sec. 4 these are typically
-	 *         HTTP/HTTPS URLs or {@code data:} URIs (RFC 2397).
-	 */
-	public virtual string[] GetLocationInfo() {
-		string[] uris = new string[locationInfo.Count];
-		for (int i = 0; i < uris.Length; i++) {
-			uris[i] = Asn1ia5String.GetInstance(locationInfo.GetObjectAt(i)).GetString();
+	public virtual IssuerAndSerialNumber CertID {
+		get {
+			return certID;
 		}
-		return uris;
+	}
+
+	public virtual BinaryTime RequestTime {
+		get {
+			return requestTime;
+		}
+	}
+
+	/// <value>
+	/// the URIs from which the related certificate can be retrieved,
+	///         in the encoded order. Per RFC 9763 sec. 4 these are typically
+	///         HTTP/HTTPS URLs or <c>data:</c> URIs (RFC 2397).
+	/// </value>
+	public virtual string[] LocationInfo {
+		get {
+			string[] uris = new string[locationInfo.Count];
+			for (int i = 0; i < uris.Length; i++) {
+				uris[i] = Asn1ia5String.GetInstance(locationInfo.GetObjectAt(i)).String;
+			}
+			return uris;
+		}
 	}
 
 	public virtual DerBitString GetSignature() {

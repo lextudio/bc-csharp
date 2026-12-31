@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Ntru;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * NTRU public key parameter class.
- */
+/// <summary>NTRU public key parameter class.</summary>
 public partial class NtruPublicKeyParameters : NtruKeyParameters {
 	internal readonly byte[] publicKey;
 
@@ -16,22 +14,16 @@ public partial class NtruPublicKeyParameters : NtruKeyParameters {
 		this.publicKey = Arrays.Clone(key);
 	}
 
-	/*
-	 * Get public key.
-	 *
-	 * @return a byte array containing public key
-	 */
+	/// <summary>Get public key.</summary>
+	/// <returns>a byte array containing public key</returns>
 	public virtual byte[] PublicKey {
 		get {
 			return Arrays.Clone(this.publicKey);
 		}
 	}
 
-	/*
-	 * Get the encoding of public key.
-	 *
-	 * @return a byte array containing public key encoding
-	 */
+	/// <summary>Get the encoding of public key.</summary>
+	/// <returns>a byte array containing public key encoding</returns>
 	public virtual byte[] GetEncoded() {
 		return PublicKey;
 	}

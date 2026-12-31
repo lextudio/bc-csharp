@@ -22,14 +22,14 @@ namespace Org.BouncyCastle.Cms
 {
     /// <summary>
     /// Represents an expanded CMS <c>SignerInfo</c> from a signed-data message. Obtain instances from
-    /// <see cref="CmsSignedData.GetSignerInfos"/>, match signers with <see cref="SignerID"/>, then call
+    /// <see cref="CmsSignedData.SignerInfos"/>, match signers with <see cref="SignerID"/>, then call
     /// <see cref="Verify(AsymmetricKeyParameter)"/> or <see cref="Verify(X509Certificate)"/>.
     /// </summary>
     public class SignerInformation
     {
         private SignerID sid;
 
-        private CmsProcessable content;
+        private ICmsProcessable content;
         private byte[] signature;
         private DerObjectIdentifier contentType;
         private byte[] calculatedDigest;
@@ -53,7 +53,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>The unsigned attributes, or null if there are none.</summary>
         protected readonly Asn1Set unsignedAttributeSet;
 
-        internal SignerInformation(SignerInfo info, DerObjectIdentifier contentType, CmsProcessable content,
+        internal SignerInformation(SignerInfo info, DerObjectIdentifier contentType, ICmsProcessable content,
             byte[] calculatedDigest)
         {
             this.info = info;
@@ -144,14 +144,15 @@ namespace Org.BouncyCastle.Cms
         public Asn1Object DigestAlgParams => digestAlgorithm.Parameters?.ToAsn1Object();
 
         /// <summary>Returns the content digest calculated during the most recent successful verification.</summary>
-        /// <returns>A copy of the calculated digest.</returns>
+        /// <value>A copy of the calculated digest.</value>
         /// <exception cref="InvalidOperationException">Verification has not been performed yet.</exception>
-        public byte[] GetContentDigest()
-        {
-            if (resultDigest == null)
-                throw new InvalidOperationException("method can only be called after verify.");
+        public byte[] ContentDigest {
+        	get {
+	            if (resultDigest == null)
+	                throw new InvalidOperationException("method can only be called after verify.");
 
-            return (byte[])resultDigest.Clone();
+	            return (byte[])resultDigest.Clone();
+	        }
         }
 
         /// <summary>Gets the signature algorithm identifier. Use <see cref="SignatureAlgorithm"/> instead.</summary>
@@ -206,75 +207,76 @@ namespace Org.BouncyCastle.Cms
         }
 
         /// <summary>Returns a copy of the encoded signature value.</summary>
-        public byte[] GetSignature() => Arrays.Clone(signature);
+        public byte[] Signature => Arrays.Clone(signature);
 
         /// <summary>
         /// Returns counter signatures attached to this signer as unsigned attributes, or an empty store if none are
         /// present.
         /// </summary>
-        public SignerInformationStore GetCounterSignatures()
-        {
-            // TODO There are several checks implied by the RFC3852 comments that are missing
+        public SignerInformationStore CounterSignatures {
+        	get {
+	            // TODO There are several checks implied by the RFC3852 comments that are missing
 
-            /*
-             * The countersignature attribute MUST be an unsigned attribute; it MUST
-             * NOT be a signed attribute, an authenticated attribute, an
-             * unauthenticated attribute, or an unprotected attribute.
-             */
-            Asn1.Cms.AttributeTable unsignedAttributes = UnsignedAttributes;
-            if (unsignedAttributes == null)
-                return new SignerInformationStore(new List<SignerInformation>(0));
+	            /*
+	             * The countersignature attribute MUST be an unsigned attribute; it MUST
+	             * NOT be a signed attribute, an authenticated attribute, an
+	             * unauthenticated attribute, or an unprotected attribute.
+	             */
+	            Asn1.Cms.AttributeTable unsignedAttributes = UnsignedAttributes;
+	            if (unsignedAttributes == null)
+	                return new SignerInformationStore(new List<SignerInformation>(0));
 
-            var counterSignatures = new List<SignerInformation>();
+	            var counterSignatures = new List<SignerInformation>();
 
-            /*
-             * The UnsignedAttributes syntax is defined as a SET OF Attributes.  The
-             * UnsignedAttributes in a signerInfo may include multiple instances of
-             * the countersignature attribute.
-             */
-            Asn1EncodableVector allCSAttrs = unsignedAttributes.GetAll(CmsAttributes.CounterSignature);
+	            /*
+	             * The UnsignedAttributes syntax is defined as a SET OF Attributes.  The
+	             * UnsignedAttributes in a signerInfo may include multiple instances of
+	             * the countersignature attribute.
+	             */
+	            Asn1EncodableVector allCSAttrs = unsignedAttributes.GetAll(ICmsAttributes.CounterSignature);
 
-            foreach (Asn1.Cms.Attribute counterSignatureAttribute in allCSAttrs)
-            {
-                /*
-                 * A countersignature attribute can have multiple attribute values.  The
-                 * syntax is defined as a SET OF AttributeValue, and there MUST be one
-                 * or more instances of AttributeValue present.
-                 */
-                Asn1Set values = counterSignatureAttribute.AttrValues;
-                if (values.Count < 1)
-                {
-                    // TODO Throw an appropriate exception?
-                }
+	            foreach (Asn1.Cms.Attribute counterSignatureAttribute in allCSAttrs)
+	            {
+	                /*
+	                 * A countersignature attribute can have multiple attribute values.  The
+	                 * syntax is defined as a SET OF AttributeValue, and there MUST be one
+	                 * or more instances of AttributeValue present.
+	                 */
+	                Asn1Set values = counterSignatureAttribute.AttrValues;
+	                if (values.Count < 1)
+	                {
+	                    // TODO Throw an appropriate exception?
+	                }
 
-                foreach (var signerInfo in CollectionUtilities.Select(values, SignerInfo.GetInstance))
-                {
-                    /*
-                     * Countersignature values have the same meaning as SignerInfo values
-                     * for ordinary signatures, except that:
-                     *
-                     *   1. The signedAttributes field MUST NOT contain a content-type
-                     *      attribute; there is no content type for countersignatures.
-                     *
-                     *   2. The signedAttributes field MUST contain a message-digest
-                     *      attribute if it contains any other attributes.
-                     *
-                     *   3. The input to the message-digesting process is the contents
-                     *      octets of the DER encoding of the signatureValue field of the
-                     *      SignerInfo value with which the attribute is associated.
-                     */
-                    byte[] hash = DigestUtilities.CalculateDigest(signerInfo.DigestAlgorithm.Algorithm, signature);
+	                foreach (var signerInfo in CollectionUtilities.Select(values, SignerInfo.GetInstance))
+	                {
+	                    /*
+	                     * Countersignature values have the same meaning as SignerInfo values
+	                     * for ordinary signatures, except that:
+	                     *
+	                     *   1. The signedAttributes field MUST NOT contain a content-type
+	                     *      attribute; there is no content type for countersignatures.
+	                     *
+	                     *   2. The signedAttributes field MUST contain a message-digest
+	                     *      attribute if it contains any other attributes.
+	                     *
+	                     *   3. The input to the message-digesting process is the contents
+	                     *      octets of the DER encoding of the signatureValue field of the
+	                     *      SignerInfo value with which the attribute is associated.
+	                     */
+	                    byte[] hash = DigestUtilities.CalculateDigest(signerInfo.DigestAlgorithm.Algorithm, signature);
 
-                    counterSignatures.Add(new SignerInformation(signerInfo, null, null, hash));
-                }
-            }
+	                    counterSignatures.Add(new SignerInformation(signerInfo, null, null, hash));
+	                }
+	            }
 
-            return new SignerInformationStore(counterSignatures);
+	            return new SignerInformationStore(counterSignatures);
+	        }
         }
 
         /// <summary>Returns the DER encoding of the signed attributes, or null if none are present.</summary>
         /// <exception cref="IOException">An encoding error occurs.</exception>
-        public virtual byte[] GetEncodedSignedAttributes() => signedAttributeSet?.GetEncoded(Asn1Encodable.Der);
+        public virtual byte[] EncodedSignedAttributes => signedAttributeSet?.GetEncoded(Asn1Encodable.Der);
 
         private bool DoVerify(AsymmetricKeyParameter publicKey)
         {
@@ -289,7 +291,7 @@ namespace Org.BouncyCastle.Cms
             string digestName;
             ISigner sig;
 
-            if (EdECObjectIdentifiers.id_Ed25519.Equals(sigAlgOid))
+            if (IEdECObjectIdentifiers.id_Ed25519.Equals(sigAlgOid))
             {
                 if (sigAlgParams != null)
                     throw new CmsException("Ed25519 signature cannot specify algorithm parameters");
@@ -300,7 +302,7 @@ namespace Org.BouncyCastle.Cms
                 }
                 else
                 {
-                    if (!NistObjectIdentifiers.IdSha512.Equals(digAlgOid) || digAlgParams != null)
+                    if (!INistObjectIdentifiers.IdSha512.Equals(digAlgOid) || digAlgParams != null)
                         throw new CmsException("Ed25519 signature used with unsupported digest algorithm");
 
                     digestName = CmsSignedHelper.GetDigestAlgName(digAlgOid);
@@ -355,8 +357,8 @@ namespace Org.BouncyCastle.Cms
                      * parameters field MUST be omitted.
                      */
                     // TODO[cms] Add mechanism for checking whether dig. alg. is usable for given pure-mode sig. alg.
-                    if (!NistObjectIdentifiers.IdSha512.Equals(digAlgOid) &&
-                        !NistObjectIdentifiers.IdShake256.Equals(digAlgOid))
+                    if (!INistObjectIdentifiers.IdSha512.Equals(digAlgOid) &&
+                        !INistObjectIdentifiers.IdShake256.Equals(digAlgOid))
                     {
                         throw new CmsException($"{mlDsaParameters} signature used with unsupported digest algorithm");
                     }
@@ -414,7 +416,7 @@ namespace Org.BouncyCastle.Cms
 
                 sig = SignerUtilities.GetSigner(sigAlgOid);
             }
-            else if (Asn1.Pkcs.PkcsObjectIdentifiers.IdRsassaPss.Equals(sigAlgOid))
+            else if (Asn1.Pkcs.IPkcsObjectIdentifiers.IdRsassaPss.Equals(sigAlgOid))
             {
                 // RFC 4056 2.2
                 // When the id-RSASSA-PSS algorithm identifier is used for a signature,
@@ -431,7 +433,7 @@ namespace Org.BouncyCastle.Cms
 
                     if (!pss.HashAlgorithm.Algorithm.Equals(digAlgOid))
                         throw new CmsException("RSASSA-PSS signature parameters specified incorrect hash algorithm");
-                    if (!pss.MaskGenAlgorithm.Algorithm.Equals(Asn1.Pkcs.PkcsObjectIdentifiers.IdMgf1))
+                    if (!pss.MaskGenAlgorithm.Algorithm.Equals(Asn1.Pkcs.IPkcsObjectIdentifiers.IdMgf1))
                         throw new CmsException("RSASSA-PSS signature parameters specified unknown MGF");
 
                     IDigest pssDigest = DigestUtilities.GetDigest(digAlgOid);
@@ -537,7 +539,7 @@ namespace Org.BouncyCastle.Cms
             try
             {
                 if (signedAttributeSet != null)
-                    return VerifySignature(sig, publicKey, GetEncodedSignedAttributes(), signature);
+                    return VerifySignature(sig, publicKey, EncodedSignedAttributes, signature);
 
                 // sig was created as a raw id-RSASSA-PSS signer above
                 if (sig is PssSigner)
@@ -576,7 +578,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>RFC 3852 11.1 Check the content-type attribute is correct.</summary>
         private void VerifyContentTypeAttributeValue()
         {
-            Asn1Encodable validContentType = GetSingleValuedSignedAttribute(CmsAttributes.ContentType, "content-type");
+            Asn1Encodable validContentType = GetSingleValuedSignedAttribute(ICmsAttributes.ContentType, "content-type");
             if (validContentType == null)
             {
                 if (!isCounterSignature && signedAttributeSet != null)
@@ -598,7 +600,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>RFC 3852 11.2 Check the message-digest attribute is correct.</summary>
         private void VerifyMessageDigestAttribute()
         {
-            Asn1Encodable validMessageDigest = GetSingleValuedSignedAttribute(CmsAttributes.MessageDigest,
+            Asn1Encodable validMessageDigest = GetSingleValuedSignedAttribute(ICmsAttributes.MessageDigest,
                 "message-digest");
             if (validMessageDigest == null)
             {
@@ -618,7 +620,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>RFC 6211 Validate Algorithm Protection attribute if present.</summary>
         private void VerifyAlgorithmProtectionAttribute()
         {
-            Asn1Encodable validAlgorithmProtection = GetSingleValuedSignedAttribute(CmsAttributes.CmsAlgorithmProtect,
+            Asn1Encodable validAlgorithmProtection = GetSingleValuedSignedAttribute(ICmsAttributes.CmsAlgorithmProtect,
                 "cmsAlgorithmProtect");
             if (validAlgorithmProtection != null)
             {
@@ -635,13 +637,13 @@ namespace Org.BouncyCastle.Cms
         private void VerifyCounterSignatureAttribute()
         {
             Asn1.Cms.AttributeTable signedAttributes = SignedAttributes;
-            if (signedAttributes != null && signedAttributes.HasAny(CmsAttributes.CounterSignature))
+            if (signedAttributes != null && signedAttributes.HasAny(ICmsAttributes.CounterSignature))
                 throw new CmsException("A countersignature attribute MUST NOT be a signed attribute");
 
             Asn1.Cms.AttributeTable unsignedAttributes = UnsignedAttributes;
             if (unsignedAttributes != null)
             {
-                foreach (Asn1.Cms.Attribute csAttr in unsignedAttributes.GetAll(CmsAttributes.CounterSignature))
+                foreach (Asn1.Cms.Attribute csAttr in unsignedAttributes.GetAll(ICmsAttributes.CounterSignature))
                 {
                     if (csAttr.AttrValues.Count < 1)
                         throw new CmsException("A countersignature attribute MUST contain at least one AttributeValue");
@@ -723,7 +725,7 @@ namespace Org.BouncyCastle.Cms
                     throw new CmsVerifierCertificateNotValidException("verifier not valid at signingTime");
             }
 
-            return DoVerify(cert.GetPublicKey());
+            return DoVerify(cert.PublicKey);
         }
 
         private Asn1Encodable GetSingleValuedSignedAttribute(DerObjectIdentifier attrOid, string printableName)
@@ -759,7 +761,7 @@ namespace Org.BouncyCastle.Cms
 
         private Asn1.Cms.Time GetSigningTime()
         {
-            Asn1Encodable validSigningTime = GetSingleValuedSignedAttribute(CmsAttributes.SigningTime, "signing-time");
+            Asn1Encodable validSigningTime = GetSingleValuedSignedAttribute(ICmsAttributes.SigningTime, "signing-time");
             if (validSigningTime == null)
                 return null;
 
@@ -809,7 +811,7 @@ namespace Org.BouncyCastle.Cms
             var attrValues = DerSet.Map(counterSigners.SignersInternal, sigInf => sigInf.SignerInfo);
 
             var unsignedAttributes = (signerInformation.UnsignedAttributes ?? DerSet.Empty.ToAttributeTable())
-                .Add(new Asn1.Cms.Attribute(CmsAttributes.CounterSignature, attrValues));
+                .Add(new Asn1.Cms.Attribute(ICmsAttributes.CounterSignature, attrValues));
 
             var oldInfo = signerInformation.SignerInfo;
 

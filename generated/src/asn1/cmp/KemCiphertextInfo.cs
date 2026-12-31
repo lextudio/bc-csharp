@@ -8,14 +8,14 @@ using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *    KemCiphertextInfo ::= SEQUENCE {
- *      kem              AlgorithmIdentifier{KEM-ALGORITHM, {...}},
- *      ct               OCTET STRING
- *    }
- * </pre>
- */
+/// <summary>
+/// <code>
+///    KemCiphertextInfo ::= SEQUENCE {
+///      kem              AlgorithmIdentifier{KEM-ALGORITHM, {...}},
+///      ct               OCTET STRING
+///    }
+/// </code>
+/// </summary>
 public partial class KemCiphertextInfo : Asn1Encodable {
 	private readonly AlgorithmIdentifier kem;
 
@@ -56,16 +56,15 @@ public partial class KemCiphertextInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 *    KemCiphertextInfo ::= SEQUENCE {
-	 *      kem              AlgorithmIdentifier{KEM-ALGORITHM, {...}},
-	 *      ct               OCTET STRING
-	 *    }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	///    KemCiphertextInfo ::= SEQUENCE {
+	///      kem              AlgorithmIdentifier{KEM-ALGORITHM, {...}},
+	///      ct               OCTET STRING
+	///    }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(kem, ct);
 	}

@@ -2,19 +2,20 @@ namespace Org.BouncyCastle.Pqc.Crypto.Mqom;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * GGM-tree helpers for MQOM v2.1. Trees are represented as a flat node array
- * of size <code>FULL_TREE_SIZE + 1</code>; index 0 is unused (the "skipped root"),
- * the level-1 children are at positions 2 and 3 (with
- * <code>node[3] = node[2] XOR delta</code>) and leaves are
- * <code>node[N..2N-1]</code>.
- *
- * <p>The PartiallyExpand variant — used by the verifier — re-derives all leaves
- * except <code>lseed[i_star]</code> (which is returned as zero) from the
- * sibling path.
- *
- * <p>Instances are not thread-safe — scratch buffers are reused across calls.
- */
+/// <summary>
+/// GGM-tree helpers for MQOM v2.1. Trees are represented as a flat node array
+/// of size <c>FULL_TREE_SIZE + 1</c>; index 0 is unused (the "skipped root"),
+/// the level-1 children are at positions 2 and 3 (with
+/// <c>node[3] = node[2] XOR delta</c>) and leaves are
+/// <c>node[N..2N-1]</c>.
+/// </summary>
+/// <remarks>
+/// <para>The PartiallyExpand variant — used by the verifier — re-derives all leaves
+/// except <c>lseed[i_star]</c> (which is returned as zero) from the
+/// sibling path.
+///
+/// </para><para>Instances are not thread-safe — scratch buffers are reused across calls.</para>
+/// </remarks>
 internal sealed partial class MqomTrees {
 	private readonly MqomSymmetric sym;
 
@@ -40,20 +41,20 @@ internal sealed partial class MqomTrees {
 		this.sym = sym;
 		this.seedSize = sym.GetSeedSize();
 		this.saltSize = sym.GetSaltSize();
-		this.nbEvalsLog = sym.GetParameters().GetNbEvalsLog();
-		this.nbEvals = sym.GetParameters().GetNbEvals();
+		this.nbEvalsLog = sym.GetParameters().NbEvalsLog;
+		this.nbEvals = sym.GetParameters().NbEvals;
 		this.scratchTweakedSalt = new byte[saltSize];
-		int fullTreeSize = sym.GetParameters().GetFullTreeSize();
+		int fullTreeSize = sym.GetParameters().FullTreeSize;
 		this.scratchPartialNode = Arrays.New<byte>(fullTreeSize + 1, seedSize);
 		this.scratchPartialMap = new bool[fullTreeSize + 1];
 	}
 
-	/*
-	 * Expand the GGM tree for execution e, given salt, root seed and offset delta.
-	 * <code>node</code> is a 2D buffer of shape [FULL_TREE_SIZE + 1][seedSize].
-	 * <code>lseed</code> is a 2D buffer of shape [nbEvals][seedSize] receiving
-	 * the leaves.
-	 */
+	/// <summary>
+	/// Expand the GGM tree for execution e, given salt, root seed and offset delta.
+	/// <c>node</c> is a 2D buffer of shape [FULL_TREE_SIZE + 1][seedSize].
+	/// <c>lseed</c> is a 2D buffer of shape [nbEvals][seedSize] receiving
+	/// the leaves.
+	/// </summary>
 	internal void Expand(byte[] salt, byte[] rseed, int rseedOff, byte[] delta, int deltaOff, int e, byte[][] node, byte[][] lseed) {
 		JavaSystem.Arraycopy(rseed, rseedOff, node[2], 0, seedSize);
 		for (int i = 0; i < seedSize; i++) {
@@ -77,10 +78,10 @@ internal sealed partial class MqomTrees {
 		}
 	}
 
-	/*
-	 * Extract the sibling path for the hidden leaf index <code>iStar</code> from
-	 * a fully-expanded tree.
-	 */
+	/// <summary>
+	/// Extract the sibling path for the hidden leaf index <c>iStar</c> from
+	/// a fully-expanded tree.
+	/// </summary>
 	internal void Open(byte[][] node, int iStar, byte[][] path) {
 		int idx = nbEvals + iStar;
 		for (int j = 0; j < nbEvalsLog; j++) {
@@ -89,10 +90,10 @@ internal sealed partial class MqomTrees {
 		}
 	}
 
-	/*
-	 * Re-derive all leaves except <code>lseed[iStar]</code> from the sibling
-	 * path. <code>lseed[iStar]</code> is set to zero on return.
-	 */
+	/// <summary>
+	/// Re-derive all leaves except <c>lseed[iStar]</c> from the sibling
+	/// path. <c>lseed[iStar]</c> is set to zero on return.
+	/// </summary>
 	internal void PartiallyExpand(byte[] salt, byte[][] path, int e, int iStar, byte[][] lseed) {
 		byte[][] node = scratchPartialNode;
 		bool[] nodeMap = scratchPartialMap;

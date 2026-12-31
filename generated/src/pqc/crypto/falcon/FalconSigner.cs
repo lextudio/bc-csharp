@@ -27,7 +27,7 @@ public partial class FalconSigner : IMessageSigner {
 			else {
 				FalconPrivateKeyParameters skparam = (FalconPrivateKeyParameters)param;
 				encodedkey = ((FalconPrivateKeyParameters)param).GetEncoded();
-				nist = new FalconNist(skparam.Parameters.LogN, skparam.Parameters.NonceLength, CryptoServicesRegistrar.GetSecureRandom());
+				nist = new FalconNist(skparam.Parameters.LogN, skparam.Parameters.NonceLength, CryptoServicesRegistrar.SecureRandom);
 				falconParams = skparam.Parameters;
 				key = skparam;
 			}
@@ -35,11 +35,11 @@ public partial class FalconSigner : IMessageSigner {
 		else {
 			FalconPublicKeyParameters pkparam = (FalconPublicKeyParameters)param;
 			encodedkey = pkparam.GetH();
-			nist = new FalconNist(pkparam.Parameters.LogN, pkparam.Parameters.NonceLength, CryptoServicesRegistrar.GetSecureRandom());
+			nist = new FalconNist(pkparam.Parameters.LogN, pkparam.Parameters.NonceLength, CryptoServicesRegistrar.SecureRandom);
 			falconParams = pkparam.Parameters;
 			key = pkparam;
 		}
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("Falcon", falconParams.GetClassicalSecurityStrength(), key, forSigning ? CryptoServicePurpose.SIGNING : CryptoServicePurpose.VERIFYING));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("Falcon", falconParams.ClassicalSecurityStrength, key, forSigning ? CryptoServicePurpose.Signing : CryptoServicePurpose.Verifying));
 	}
 
 	public virtual byte[] GenerateSignature(byte[] message) {

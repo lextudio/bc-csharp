@@ -2,19 +2,19 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Isogenies of degree 4 and their chains, and the Montgomery normal form of a curve: port of
- * {@code src/ec/ref/lvlx/isog.c} and {@code src/ec/ref/lvlx/normalize.c}.
- * <p>
- * The normal form is how v3 names a curve canonically. A point of order 4 of a curve, not above (0, 0), read as a
- * level-2 theta null point (x : z), gives three Montgomery coefficients A1, A2, A3 of curves isomorphic to it; with
- * their negatives they are the six Montgomery coefficients of the isomorphism class, and the normal form takes the
- * largest of the six under {@link Fp2Field#fp2LessThan} (the first one on a tie). The public key, the signature's
- * auxiliary curve and the commitment curve that is hashed all come out in this form. For a chain of 2-isogenies
- * this is what {@code EC_EXTRA_TORSION} = 2 is for: the kernel generator of an isogeny of degree 2^n has order
- * 2^(n + 2), and its image, of order 4, fixes the normal form of the codomain.
- * </p>
- */
+/// <summary>
+/// Isogenies of degree 4 and their chains, and the Montgomery normal form of a curve: port of
+/// <c>src/ec/ref/lvlx/isog.c</c> and <c>src/ec/ref/lvlx/normalize.c</c>.
+/// </summary>
+/// <remarks>
+/// The normal form is how v3 names a curve canonically. A point of order 4 of a curve, not above (0, 0), read as a
+/// level-2 theta null point (x : z), gives three Montgomery coefficients A1, A2, A3 of curves isomorphic to it; with
+/// their negatives they are the six Montgomery coefficients of the isomorphism class, and the normal form takes the
+/// largest of the six under <c>Fp2Field.fp2LessThan</c> (the first one on a tie). The public key, the signature's
+/// auxiliary curve and the commitment curve that is hashed all come out in this form. For a chain of 2-isogenies
+/// this is what <c>EC_EXTRA_TORSION</c> = 2 is for: the kernel generator of an isogeny of degree 2^n has order
+/// 2^(n + 2), and its image, of order 4, fixes the normal form of the codomain.
+/// </remarks>
 internal sealed partial class EcIsogeny {
 	private readonly Fp2Field gf;
 
@@ -26,7 +26,7 @@ internal sealed partial class EcIsogeny {
 	}
 
 	// ---- normalize.c -------------------------------------------------------------------------------------------
-	/* {@code ec_apply_isomorphism}: P = (aX + bZ : cX + dZ) for M = [a, b; c, d]. */
+	/// <summary><c>ec_apply_isomorphism</c>: P = (aX + bZ : cX + dZ) for M = [a, b; c, d].</summary>
 	internal void ApplyIsomorphism(EcPoint P, EcChangeMatrix M) {
 		Fp2 x = new Fp2();
 		Fp2 z = new Fp2();
@@ -40,7 +40,9 @@ internal sealed partial class EcIsogeny {
 		gf.Fp2Add(P.z, u, v);
 	}
 
-	/* {@code ec_compute_montgomery_coefficient}: mont = (2(x^4 + z^4) : x^4 - z^4) for th = (x : z). */
+	/// <summary>
+	/// <c>ec_compute_montgomery_coefficient</c>: mont = (2(x^4 + z^4) : x^4 - z^4) for th = (x : z).
+	/// </summary>
 	private void ComputeMontgomeryCoefficient(EcPoint mont, EcPoint th) {
 		Fp2 xx = new Fp2();
 		Fp2 zz = new Fp2();
@@ -53,7 +55,9 @@ internal sealed partial class EcIsogeny {
 		gf.Fp2Add(mont.x, mont.x, mont.x);
 	}
 
-	/* {@code ec_find_max_coefficient_in_list}: max = the largest of list[0..len), returning its first index. */
+	/// <summary>
+	/// <c>ec_find_max_coefficient_in_list</c>: max = the largest of list[0..len), returning its first index.
+	/// </summary>
 	private int FindMaxCoefficientInList(Fp2 max, Fp2[] list, int len) {
 		int maxIndex = 0;
 		gf.Fp2Copy(max, list[0]);
@@ -65,11 +69,11 @@ internal sealed partial class EcIsogeny {
 		return maxIndex;
 	}
 
-	/*
-	 * {@code ec_theta_to_montgomery}: E = the curve of the theta null point th, in normal form, with A24 normalised,
-	 * and, when M is not null, the change of x-coordinates from the curve th lies on to E. Returns false when th is
-	 * not a valid theta null point (a Montgomery coefficient has a zero denominator).
-	 */
+	/// <summary>
+	/// <c>ec_theta_to_montgomery</c>: E = the curve of the theta null point th, in normal form, with A24 normalised,
+	/// and, when M is not null, the change of x-coordinates from the curve th lies on to E. Returns false when th is
+	/// not a valid theta null point (a Montgomery coefficient has a zero denominator).
+	/// </summary>
 	internal bool ThetaToMontgomery(EcCurve E, EcChangeMatrix M, EcPoint th) {
 		EcPoint mont1 = new EcPoint(gf);
 		EcPoint mont2 = new EcPoint(gf);
@@ -140,11 +144,11 @@ internal sealed partial class EcIsogeny {
 		return true;
 	}
 
-	/*
-	 * {@code ec_normalize_montgomery}: replaces E by the isomorphic curve in normal form, taking fourTorsion, a point
-	 * of order 4 of E not above (0, 0), as the theta null point, and maps B, when not null, to it. Returns false if
-	 * fourTorsion is not valid.
-	 */
+	/// <summary>
+	/// <c>ec_normalize_montgomery</c>: replaces E by the isomorphic curve in normal form, taking fourTorsion, a point
+	/// of order 4 of E not above (0, 0), as the theta null point, and maps B, when not null, to it. Returns false if
+	/// fourTorsion is not valid.
+	/// </summary>
 	internal bool NormalizeMontgomery(EcCurve E, EcPoint fourTorsion, EcBasis B) {
 		EcChangeMatrix M = new EcChangeMatrix();
 		if (!ThetaToMontgomery(E, M, fourTorsion)) {
@@ -159,10 +163,10 @@ internal sealed partial class EcIsogeny {
 	}
 
 	// ---- isog.c ------------------------------------------------------------------------------------------------
-	/*
-	 * {@code iso_xisog_4}: the isogeny of degree 4 with kernel generated by P, [2]P != (0, 0). Sets B to the codomain
-	 * as A24 = (A + 2C : 4C) and K[0..2] to the constants {@link #xeval4} needs.
-	 */
+	/// <summary>
+	/// <c>iso_xisog_4</c>: the isogeny of degree 4 with kernel generated by P, [2]P != (0, 0). Sets B to the codomain
+	/// as A24 = (A + 2C : 4C) and K[0..2] to the constants <c>xeval4</c> needs.
+	/// </summary>
 	internal void Xisog4(Fp2[] K, EcPoint B, EcPoint P) {
 		Fp2 t1 = new Fp2();
 		Fp2 t2 = new Fp2();
@@ -184,7 +188,9 @@ internal sealed partial class EcIsogeny {
 		gf.Fp2Add(K[0], t2, t2);
 	}
 
-	/* {@code iso_xeval_4}: R[i] = the image of Q[i] under the isogeny of {@link #xisog4}, for i below lenQ. */
+	/// <summary>
+	/// <c>iso_xeval_4</c>: R[i] = the image of Q[i] under the isogeny of <c>xisog4</c>, for i below lenQ.
+	/// </summary>
 	internal void Xeval4(EcPoint[] R, EcPoint[] Q, int lenQ, Fp2[] K) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -206,15 +212,15 @@ internal sealed partial class EcIsogeny {
 		}
 	}
 
-	/*
-	 * {@code iso_isogeny_2chain}: image = the codomain, in normal form, of the isogeny of degree 2^(length - 2) from
-	 * {@code domain} with kernel generated by [4]{@code kernel}, for {@code kernel} of order 2^length; length must
-	 * be even and at least 2. The isogeny is computed as length/2 - 1 isogenies of degree 4 by the usual strategy of
-	 * saving split points; the image of {@code kernel}, of order 4, then fixes the normal form. Returns false if
-	 * the kernel is above (0, 0) or is not of the right order, as far as C checks it: for length > 2,
-	 * [2^(length - 2)]kernel must have order 4 and [2^(length - 1)]kernel must not be (0, 0). The domain is not
-	 * modified.
-	 */
+	/// <summary>
+	/// <c>iso_isogeny_2chain</c>: image = the codomain, in normal form, of the isogeny of degree 2^(length - 2) from
+	/// <c>domain</c> with kernel generated by [4]<c>kernel</c>, for <c>kernel</c> of order 2^length; length must
+	/// be even and at least 2. The isogeny is computed as length/2 - 1 isogenies of degree 4 by the usual strategy of
+	/// saving split points; the image of <c>kernel</c>, of order 4, then fixes the normal form. Returns false if
+	/// the kernel is above (0, 0) or is not of the right order, as far as C checks it: for length &gt; 2,
+	/// [2^(length - 2)]kernel must have order 4 and [2^(length - 1)]kernel must not be (0, 0). The domain is not
+	/// modified.
+	/// </summary>
 	internal bool Isogeny2Chain(EcCurve image, EcCurve domain, EcPoint kernel, int length) {
 		EcCurve.Copy(image, domain);
 		return Isogeny2ChainWithStrategy(image, kernel, length);
@@ -275,7 +281,9 @@ internal sealed partial class EcIsogeny {
 		return NormalizeMontgomery(curve, splits[current], null);
 	}
 
-	/* 0xFFFFFFFF when a == b, else 0, without branching (the index of the normal form depends on the curve). */
+	/// <summary>
+	/// 0xFFFFFFFF when a == b, else 0, without branching (the index of the normal form depends on the curve).
+	/// </summary>
 	private static int Eq(int a, int b) {
 		int d = a ^ b;
 		return ((d | -d) >> 31) ^ -1;

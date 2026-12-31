@@ -5,8 +5,8 @@ using AbstractECLookupTable = Org.BouncyCastle.Math.EC.AbstractECLookupTable;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
-using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECLookupTable = Org.BouncyCastle.Math.EC.IECLookupTable;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using IECConstants = Org.BouncyCastle.Math.EC.IECConstants;
@@ -14,9 +14,9 @@ using Nat576 = Org.BouncyCastle.Math.Raw.Nat576;
 using WTauNafMultiplier = Org.BouncyCastle.Math.EC.Multiplier.WTauNafMultiplier;
 
 public partial class SecT571K1Curve : global::Org.BouncyCastle.Math.EC.AbstractF2mCurve {
-	private const int SECT571K1_DEFAULT_COORDS = ECCurve.COORD_LAMBDA_PROJECTIVE;
+	private const int SECT571K1_DEFAULT_COORDS = ECCurve.CoordLambdaProjective;
 
-	private static readonly ECFieldElement[] SECT571K1_AFFINE_ZS = new ECFieldElement[] { new SecT571FieldElement(IECConstants.ONE) };
+	private static readonly ECFieldElement[] SECT571K1_AFFINE_ZS = new ECFieldElement[] { new SecT571FieldElement(IECConstants.One) };
 
 	protected SecT571K1Point m_infinity;
 
@@ -35,14 +35,14 @@ public partial class SecT571K1Curve : global::Org.BouncyCastle.Math.EC.AbstractF
 
 	public override bool SupportsCoordinateSystem(int coord) {
 		switch (coord) {
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordLambdaProjective:
 			return true;
 		default:
 			return false;
 		}
 	}
 
-	protected override ECMultiplier CreateDefaultMultiplier() {
+	protected override IECMultiplier CreateDefaultMultiplier() {
 		return new WTauNafMultiplier();
 	}
 
@@ -159,7 +159,7 @@ public partial class SecT571K1Curve : global::Org.BouncyCastle.Math.EC.AbstractF
 		internal readonly SecT571K1Curve outer_;
 	}
 
-	public override ECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
+	public override IECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
 		int FE_LONGS = 9;
 		long[] table = new long[len * FE_LONGS * 2];
 		{

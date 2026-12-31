@@ -23,7 +23,7 @@ namespace Org.BouncyCastle.Cms
     /// Generator for CMS SignedData (PKCS#7 signed-data) messages. Configure signers with
     /// <see cref="AddSigner(AsymmetricKeyParameter, X509Certificate, string)"/> (and overloads), add
     /// certificates and CRLs via the base <see cref="CmsSignedGenerator"/> methods, then call
-    /// <see cref="Generate(CmsTypedData, bool)"/> to obtain a <see cref="CmsSignedData"/> instance.
+    /// <see cref="Generate(ICmsTypedData, bool)"/> to obtain a <see cref="CmsSignedData"/> instance.
     /// </summary>
     public class CmsSignedDataGenerator
         : CmsSignedGenerator
@@ -40,8 +40,8 @@ namespace Org.BouncyCastle.Cms
             private readonly SignerIdentifier m_signerID;
             private readonly AlgorithmIdentifier m_digAlgID;
             private readonly DerObjectIdentifier m_sigAlgOid;
-            private readonly CmsAttributeTableGenerator m_sAttrGen;
-            private readonly CmsAttributeTableGenerator m_unsAttrGen;
+            private readonly ICmsAttributeTableGenerator m_sAttrGen;
+            private readonly ICmsAttributeTableGenerator m_unsAttrGen;
             private readonly Asn1.Cms.AttributeTable m_baseSignedTable;
 
             internal SignerInf(
@@ -51,14 +51,14 @@ namespace Org.BouncyCastle.Cms
                 SignerIdentifier signerID,
                 DerObjectIdentifier digAlgOid,
                 DerObjectIdentifier sigAlgOid,
-                CmsAttributeTableGenerator sAttrGen,
-                CmsAttributeTableGenerator unsAttrGen,
+                ICmsAttributeTableGenerator sAttrGen,
+                ICmsAttributeTableGenerator unsAttrGen,
                 Asn1.Cms.AttributeTable baseSignedTable)
             {
                 ISignatureFactory signatureFactory;
-                if (EdECObjectIdentifiers.id_Ed25519.Equals(sigAlgOid))
+                if (IEdECObjectIdentifiers.id_Ed25519.Equals(sigAlgOid))
                 {
-                    if (!NistObjectIdentifiers.IdSha512.Equals(digAlgOid))
+                    if (!INistObjectIdentifiers.IdSha512.Equals(digAlgOid))
                         throw new CmsException("Ed25519 signature used with unsupported digest algorithm");
 
                     var sigAlgID = new AlgorithmIdentifier(sigAlgOid);
@@ -89,8 +89,8 @@ namespace Org.BouncyCastle.Cms
                         throw new CmsException($"{mlDsaParameters} prehash signature is not supported");
 
                     // TODO[cms] Add mechanism for checking whether dig. alg. is usable for given pure-mode sig. alg.
-                    if (!NistObjectIdentifiers.IdSha512.Equals(digAlgOid) &&
-                        !NistObjectIdentifiers.IdShake256.Equals(digAlgOid))
+                    if (!INistObjectIdentifiers.IdSha512.Equals(digAlgOid) &&
+                        !INistObjectIdentifiers.IdShake256.Equals(digAlgOid))
                     {
                         throw new CmsException($"{mlDsaParameters} signature used with unsupported digest algorithm");
                     }
@@ -136,8 +136,8 @@ namespace Org.BouncyCastle.Cms
                 CmsSignedGenerator outer,
                 ISignatureFactory signatureFactory,
                 SignerIdentifier signerID,
-                CmsAttributeTableGenerator sAttrGen,
-                CmsAttributeTableGenerator unsAttrGen,
+                ICmsAttributeTableGenerator sAttrGen,
+                ICmsAttributeTableGenerator unsAttrGen,
                 Asn1.Cms.AttributeTable baseSignedTable)
             {
                 var sigAlgID = (AlgorithmIdentifier)signatureFactory.AlgorithmDetails;
@@ -145,12 +145,12 @@ namespace Org.BouncyCastle.Cms
                 var sigAlgParams = sigAlgID.Parameters;
 
                 AlgorithmIdentifier digAlgID;
-                if (EdECObjectIdentifiers.id_Ed25519.Equals(sigAlgOid))
+                if (IEdECObjectIdentifiers.id_Ed25519.Equals(sigAlgOid))
                 {
                     if (sigAlgParams != null)
                         throw new CmsException("Ed25519 signature cannot specify algorithm parameters");
 
-                    digAlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha512);
+                    digAlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha512);
                 }
                 //else if (EdECObjectIdentifiers.id_Ed448.Equals(sigAlgOid))
                 //{
@@ -175,7 +175,7 @@ namespace Org.BouncyCastle.Cms
                         throw new CmsException($"{mlDsaParameters} signature cannot specify algorithm parameters");
 
                     // TODO[cms] Allow SignerInfoGenerator customization of dig. alg. to use with pure-mode sig. alg.
-                    digAlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha512);
+                    digAlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha512);
                 }
                 else if (SlhDsaParameters.ByOid.TryGetValue(sigAlgOid, out SlhDsaParameters slhDsaParameters))
                 {
@@ -204,7 +204,7 @@ namespace Org.BouncyCastle.Cms
                 m_baseSignedTable = baseSignedTable;
             }
 
-            internal SignerInfo ToSignerInfo(DerObjectIdentifier contentType, CmsProcessable content)
+            internal SignerInfo ToSignerInfo(DerObjectIdentifier contentType, ICmsProcessable content)
             {
                 AlgorithmIdentifier digAlgID = m_digAlgID;
                 DerObjectIdentifier digAlgOid = digAlgID.Algorithm;
@@ -224,7 +224,7 @@ namespace Org.BouncyCastle.Cms
                 }
 
                 AlgorithmIdentifier sigAlgID;
-                if (EdECObjectIdentifiers.id_Ed25519.Equals(m_sigAlgOid))
+                if (IEdECObjectIdentifiers.id_Ed25519.Equals(m_sigAlgOid))
                 {
                     sigAlgID = new AlgorithmIdentifier(m_sigAlgOid);
                 }
@@ -266,7 +266,7 @@ namespace Org.BouncyCastle.Cms
 
                         if (contentType == null) //counter signature
                         {
-                            signed = signed?.Remove(CmsAttributes.ContentType);
+                            signed = signed?.Remove(ICmsAttributes.ContentType);
                         }
 
                         // TODO Validate proposed signed attributes
@@ -442,7 +442,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="signedAttrGen">Generator for signed attributes.</param>
         /// <param name="unsignedAttrGen">Generator for unsigned attributes.</param>
         public void AddSigner(AsymmetricKeyParameter privateKey, X509Certificate cert, string digestOID,
-            CmsAttributeTableGenerator signedAttrGen, CmsAttributeTableGenerator unsignedAttrGen)
+            ICmsAttributeTableGenerator signedAttrGen, ICmsAttributeTableGenerator unsignedAttrGen)
         {
             AddSigner(privateKey, cert, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.GetID(), digestOID,
                 signedAttrGen, unsignedAttrGen);
@@ -458,7 +458,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="signedAttrGen">Generator for signed attributes.</param>
         /// <param name="unsignedAttrGen">Generator for unsigned attributes.</param>
         public void AddSigner(AsymmetricKeyParameter privateKey, X509Certificate cert, string encryptionOID,
-            string digestOID, CmsAttributeTableGenerator signedAttrGen, CmsAttributeTableGenerator unsignedAttrGen)
+            string digestOID, ICmsAttributeTableGenerator signedAttrGen, ICmsAttributeTableGenerator unsignedAttrGen)
         {
             DoAddSigner(privateKey, GetSignerIdentifier(cert), new DerObjectIdentifier(encryptionOID),
                 new DerObjectIdentifier(digestOID), signedAttrGen, unsignedAttrGen, null);
@@ -473,7 +473,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="signedAttrGen">Generator for signed attributes.</param>
         /// <param name="unsignedAttrGen">Generator for unsigned attributes.</param>
         public void AddSigner(AsymmetricKeyParameter privateKey, byte[] subjectKeyID, string digestOID,
-            CmsAttributeTableGenerator signedAttrGen, CmsAttributeTableGenerator unsignedAttrGen)
+            ICmsAttributeTableGenerator signedAttrGen, ICmsAttributeTableGenerator unsignedAttrGen)
         {
             AddSigner(privateKey, subjectKeyID, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.GetID(), digestOID,
                 signedAttrGen, unsignedAttrGen);
@@ -489,7 +489,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="signedAttrGen">Generator for signed attributes.</param>
         /// <param name="unsignedAttrGen">Generator for unsigned attributes.</param>
         public void AddSigner(AsymmetricKeyParameter privateKey, byte[] subjectKeyID, string encryptionOID,
-            string digestOID, CmsAttributeTableGenerator signedAttrGen, CmsAttributeTableGenerator unsignedAttrGen)
+            string digestOID, ICmsAttributeTableGenerator signedAttrGen, ICmsAttributeTableGenerator unsignedAttrGen)
         {
             DoAddSigner(privateKey, GetSignerIdentifier(subjectKeyID), new DerObjectIdentifier(encryptionOID),
                 new DerObjectIdentifier(digestOID), signedAttrGen, unsignedAttrGen, null);
@@ -508,8 +508,8 @@ namespace Org.BouncyCastle.Cms
         }
 
         private void DoAddSigner(AsymmetricKeyParameter privateKey, SignerIdentifier signerIdentifier,
-            DerObjectIdentifier encryptionOid, DerObjectIdentifier digestOid, CmsAttributeTableGenerator signedAttrGen,
-            CmsAttributeTableGenerator unsignedAttrGen, Asn1.Cms.AttributeTable baseSignedTable)
+            DerObjectIdentifier encryptionOid, DerObjectIdentifier digestOid, ICmsAttributeTableGenerator signedAttrGen,
+            ICmsAttributeTableGenerator unsignedAttrGen, Asn1.Cms.AttributeTable baseSignedTable)
         {
             signerInfs.Add(new SignerInf(this, privateKey, m_random, signerIdentifier, digestOid, encryptionOid,
                 signedAttrGen, unsignedAttrGen, baseSignedTable));
@@ -524,7 +524,7 @@ namespace Org.BouncyCastle.Cms
         /// An error occurred while building signer information or encapsulating content.
         /// </exception>
         [Obsolete("Use 'Generate(CmsTypedData)' instead")]
-        public CmsSignedData Generate(CmsProcessable content) => Generate(content, encapsulate: false);
+        public CmsSignedData Generate(ICmsProcessable content) => Generate(content, encapsulate: false);
 
         /// <summary>
         /// Generates a CMS SignedData object, optionally encapsulating a copy of the content with type <c>data</c>.
@@ -536,7 +536,7 @@ namespace Org.BouncyCastle.Cms
         /// An error occurred while building signer information or encapsulating content.
         /// </exception>
         [Obsolete("Use 'Generate(CmsTypedData, bool)' instead")]
-        public CmsSignedData Generate(CmsProcessable content, bool encapsulate) =>
+        public CmsSignedData Generate(ICmsProcessable content, bool encapsulate) =>
             Generate(CmsUtilities.GetTypedData(content), encapsulate);
 
         /// <summary>
@@ -550,7 +550,7 @@ namespace Org.BouncyCastle.Cms
         /// An error occurred while building signer information or encapsulating content.
         /// </exception>
         [Obsolete("Use 'Generate(CmsTypedData, bool)' instead")]
-        public CmsSignedData Generate(string signedContentType, CmsProcessable content, bool encapsulate) =>
+        public CmsSignedData Generate(string signedContentType, ICmsProcessable content, bool encapsulate) =>
             Generate(CmsUtilities.BindTypedData(new DerObjectIdentifier(signedContentType), content), encapsulate);
 
         /// <summary>
@@ -562,7 +562,7 @@ namespace Org.BouncyCastle.Cms
         /// <exception cref="CmsException">
         /// An error occurred while building signer information or encapsulating content.
         /// </exception>
-        public CmsSignedData Generate(CmsTypedData content) => Generate(content, encapsulate: false);
+        public CmsSignedData Generate(ICmsTypedData content) => Generate(content, encapsulate: false);
 
         /// <summary>
         /// Generate a CMS SignedData object for <paramref name="content"/>, which can be carrying a detached CMS
@@ -579,7 +579,7 @@ namespace Org.BouncyCastle.Cms
         /// </exception>
         public CmsSignedData Generate(
             // FIXME Avoid accessing more than once to support CmsProcessableInputStream
-            CmsTypedData content,
+            ICmsTypedData content,
             bool encapsulate)
         {
             if (content == null)
@@ -674,7 +674,7 @@ namespace Org.BouncyCastle.Cms
                 crls,
                 signerInfos.ToAsn1Set(useDer: false, useDL: UseDefiniteLength));
 
-            var contentInfo = new ContentInfo(CmsObjectIdentifiers.SignedData, signedData);
+            var contentInfo = new ContentInfo(ICmsObjectIdentifiers.SignedData, signedData);
 
             return new CmsSignedData(content, contentInfo);
         }
@@ -691,7 +691,7 @@ namespace Org.BouncyCastle.Cms
 
             DerObjectIdentifier contentType = null;
 
-            CmsTypedData content = new CmsProcessableByteArray(contentType, signer.GetSignature());
+            ICmsTypedData content = new CmsProcessableByteArray(contentType, signer.Signature);
 
             var signerInformations = new List<SignerInformation>();
 

@@ -13,16 +13,14 @@ using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
 using NamedGroup = Org.BouncyCastle.Tls.NamedGroup;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
-using TlsECDomain = Org.BouncyCastle.Tls.Crypto.TlsECDomain;
+using ITlsECDomain = Org.BouncyCastle.Tls.Crypto.ITlsECDomain;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 
-/*
- * EC domain class for generating key pairs and performing key agreement.
- */
-public partial class BcTlsECDomain : TlsECDomain {
+/// <summary>EC domain class for generating key pairs and performing key agreement.</summary>
+public partial class BcTlsECDomain : ITlsECDomain {
 	public static BcTlsSecret CalculateECDHAgreement(BcTlsCrypto crypto, ECPrivateKeyParameters privateKey, ECPublicKeyParameters publicKey) {
 		/*
 		 * RFC 4492 5.10. Note that this octet string (Z in IEEE 1363 terminology) as output by
@@ -74,7 +72,7 @@ public partial class BcTlsECDomain : TlsECDomain {
 		return CalculateECDHAgreement(m_crypto, privateKey, publicKey);
 	}
 
-	public virtual TlsAgreement CreateECDH() {
+	public virtual ITlsAgreement CreateECDH() {
 		return new BcTlsECDH(this);
 	}
 

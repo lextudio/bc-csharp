@@ -8,11 +8,12 @@ using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServicePropertie
 using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * implementation of Keccak based on following KeccakNISTInterface.c from https://keccak.noekeon.org/
- * <p>
- * Following the naming conventions used in the C source code to enable easy review of the implementation.
- */
+/// <summary>
+/// implementation of Keccak based on following KeccakNISTInterface.c from https://keccak.noekeon.org/
+/// </summary>
+/// <remarks>
+/// Following the naming conventions used in the C source code to enable easy review of the implementation.
+/// </remarks>
 public partial class KeccakDigest : IExtendedDigest {
 	private static long[] KeccakRoundConstants = new long[] { 0x0000000000000001L, 0x0000000000008082L, unchecked((long)0x800000000000808aUL), unchecked((long)0x8000000080008000UL), 0x000000000000808bL, 0x0000000080000001L, unchecked((long)0x8000000080008081UL), unchecked((long)0x8000000000008009UL), 0x000000000000008aL, 0x0000000000000088L, 0x0000000080008009L, 0x000000008000000aL, 0x000000008000808bL, unchecked((long)0x800000000000008bUL), unchecked((long)0x8000000000008089UL), unchecked((long)0x8000000000008003UL), unchecked((long)0x8000000000008002UL), unchecked((long)0x8000000000000080UL), 0x000000000000800aL, unchecked((long)0x800000008000000aUL), unchecked((long)0x8000000080008081UL), unchecked((long)0x8000000000008080UL), 0x0000000080000001L, unchecked((long)0x8000000080008008UL) };
 
@@ -37,13 +38,13 @@ public partial class KeccakDigest : IExtendedDigest {
 	// small cSHAKE/KMAC outputs) avoid packing the discarded tail of the block.
 	private int queuePacked;
 
-	public KeccakDigest() : this(288, CryptoServicePurpose.ANY) {
+	public KeccakDigest() : this(288, CryptoServicePurpose.Any) {
 	}
 
 	public KeccakDigest(CryptoServicePurpose purpose) : this(288, purpose) {
 	}
 
-	public KeccakDigest(int bitLength) : this(bitLength, CryptoServicePurpose.ANY) {
+	public KeccakDigest(int bitLength) : this(bitLength, CryptoServicePurpose.Any) {
 	}
 
 	public KeccakDigest(int bitLength, CryptoServicePurpose purpose) {
@@ -147,13 +148,12 @@ public partial class KeccakDigest : IExtendedDigest {
 		Init(fixedOutputLength);
 	}
 
-	/*
-	 * Return the size of block that the compression function is applied to in bytes.
-	 *
-	 * @return internal byte length of a block.
-	 */
-	public virtual int GetByteLength() {
-		return rate / 8;
+	/// <summary>Return the size of block that the compression function is applied to in bytes.</summary>
+	/// <value>internal byte length of a block.</value>
+	public virtual int ByteLength {
+		get {
+			return rate / 8;
+		}
 	}
 
 	private void Init(int bitLength) {
@@ -291,13 +291,13 @@ public partial class KeccakDigest : IExtendedDigest {
 		}
 	}
 
-	/*
-	 * Materialise (little-endian) the state lanes covering the first {@code needBytes} bytes of
-	 * the current squeeze block into dataQueue, picking up where a previous call left off. Always
-	 * packs whole lanes, so consumers reading less than a full rate block skip packing the
-	 * discarded tail. Reads the (squeeze-stable) state, so the produced bytes are identical to
-	 * eagerly packing the whole block.
-	 */
+	/// <summary>
+	/// Materialise (little-endian) the state lanes covering the first <c>needBytes</c> bytes of
+	/// the current squeeze block into dataQueue, picking up where a previous call left off. Always
+	/// packs whole lanes, so consumers reading less than a full rate block skip packing the
+	/// discarded tail. Reads the (squeeze-stable) state, so the produced bytes are identical to
+	/// eagerly packing the whole block.
+	/// </summary>
 	private void EnsureQueuePacked(int needBytes) {
 		if (queuePacked < needBytes) {
 			int startLong = queuePacked >>> 3;
@@ -491,7 +491,7 @@ public partial class KeccakDigest : IExtendedDigest {
 		if (squeezing) {
 			EnsureQueuePacked(rate >>> 3);
 		}
-		encState[0] = (byte)purpose.GetCode();
+		encState[0] = (byte)purpose.Code;
 		int sOff = 1;
 		for (int i = 0; i != state.Length; i++) {
 			Pack.LongToBigEndian(state[i], encState, sOff);

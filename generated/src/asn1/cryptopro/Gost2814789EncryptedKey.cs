@@ -13,16 +13,16 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <pre>
- * Gost28147-89-EncryptedKey ::=   SEQUENCE {
- *       encryptedKey         Gost28147-89-Key,
- *       maskKey              [0] IMPLICIT Gost28147-89-Key
- *                                 OPTIONAL,
- *       macKey               Gost28147-89-MAC
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// Gost28147-89-EncryptedKey ::=   SEQUENCE {
+///       encryptedKey         Gost28147-89-Key,
+///       maskKey              [0] IMPLICIT Gost28147-89-Key
+///                                 OPTIONAL,
+///       macKey               Gost28147-89-MAC
+/// }
+/// </code>
+/// </summary>
 public partial class Gost2814789EncryptedKey : Asn1Encodable {
 	private readonly byte[] encryptedKey;
 
@@ -38,7 +38,7 @@ public partial class Gost2814789EncryptedKey : Asn1Encodable {
 		}
 		else if (seq.Count == 3) {
 			encryptedKey = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
-			maskKey = Arrays.Clone(Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0), false).GetOctets());
+			maskKey = Arrays.Clone(Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), false).GetOctets());
 			macKey = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets());
 		}
 		else {
@@ -65,16 +65,22 @@ public partial class Gost2814789EncryptedKey : Asn1Encodable {
 		return null;
 	}
 
-	public virtual byte[] GetEncryptedKey() {
-		return Arrays.Clone(encryptedKey);
+	public virtual byte[] EncryptedKey {
+		get {
+			return Arrays.Clone(encryptedKey);
+		}
 	}
 
-	public virtual byte[] GetMaskKey() {
-		return Arrays.Clone(maskKey);
+	public virtual byte[] MaskKey {
+		get {
+			return Arrays.Clone(maskKey);
+		}
 	}
 
-	public virtual byte[] GetMacKey() {
-		return Arrays.Clone(macKey);
+	public virtual byte[] MacKey {
+		get {
+			return Arrays.Clone(macKey);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

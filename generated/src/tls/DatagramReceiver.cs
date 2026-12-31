@@ -2,11 +2,9 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-public partial interface DatagramReceiver {
-	int GetReceiveLimit();
+public partial interface IDatagramReceiver {
+	int ReceiveLimit { get; }
 
-	/*
-	 * A waitMillis of zero is interpreted as an infinite timeout.
-	 */
+	/// <summary>A waitMillis of zero is interpreted as an infinite timeout.</summary>
 	int Receive(byte[] buf, int off, int len, int waitMillis);
 }

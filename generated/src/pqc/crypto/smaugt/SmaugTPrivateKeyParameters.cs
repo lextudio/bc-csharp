@@ -3,11 +3,11 @@ namespace Org.BouncyCastle.Pqc.Crypto.Smaugt;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Lightweight private key parameters for SMAUG-T. Wraps the raw encoded
- * private key bytes produced by {@link SmaugTKeyPairGenerator} for the
- * parameter set carried on the superclass.
- */
+/// <summary>
+/// Lightweight private key parameters for SMAUG-T. Wraps the raw encoded
+/// private key bytes produced by <see cref="SmaugTKeyPairGenerator"/> for the
+/// parameter set carried on the superclass.
+/// </summary>
 public partial class SmaugTPrivateKeyParameters : SmaugTKeyParameters {
 	private readonly byte[] privateKey;
 

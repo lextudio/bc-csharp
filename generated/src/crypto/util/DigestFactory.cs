@@ -13,9 +13,7 @@ using Sha512Digest = Org.BouncyCastle.Crypto.Digests.Sha512Digest;
 using Sha512tDigest = Org.BouncyCastle.Crypto.Digests.Sha512tDigest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Basic factory class for message digests.
- */
+/// <summary>Basic factory class for message digests.</summary>
 public sealed partial class DigestFactory {
 	private static readonly Map<object, object> cloneMap;
 
@@ -168,7 +166,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA1PRF() {
-		return new Sha1Digest(CryptoServicePurpose.PRF);
+		return new Sha1Digest(CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHA224() {
@@ -176,7 +174,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA224PRF() {
-		return new Sha224Digest(CryptoServicePurpose.PRF);
+		return new Sha224Digest(CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHA256() {
@@ -184,7 +182,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA256PRF() {
-		return new Sha256Digest(CryptoServicePurpose.PRF);
+		return new Sha256Digest(CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHA384() {
@@ -192,7 +190,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA384PRF() {
-		return new Sha384Digest(CryptoServicePurpose.PRF);
+		return new Sha384Digest(CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHA512() {
@@ -200,7 +198,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA512PRF() {
-		return new Sha512Digest(CryptoServicePurpose.PRF);
+		return new Sha512Digest(CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHA512_224() {
@@ -208,7 +206,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA512_224PRF() {
-		return new Sha512tDigest(224, CryptoServicePurpose.PRF);
+		return new Sha512tDigest(224, CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHA512_256() {
@@ -216,7 +214,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA512_256PRF() {
-		return new Sha512tDigest(256, CryptoServicePurpose.PRF);
+		return new Sha512tDigest(256, CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHA3_224() {
@@ -224,7 +222,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA3_224PRF() {
-		return new Sha3Digest(224, CryptoServicePurpose.PRF);
+		return new Sha3Digest(224, CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHA3_256() {
@@ -232,7 +230,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA3_256PRF() {
-		return new Sha3Digest(256, CryptoServicePurpose.PRF);
+		return new Sha3Digest(256, CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHA3_384() {
@@ -240,7 +238,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA3_384PRF() {
-		return new Sha3Digest(384, CryptoServicePurpose.PRF);
+		return new Sha3Digest(384, CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHA3_512() {
@@ -248,7 +246,7 @@ public sealed partial class DigestFactory {
 	}
 
 	public static IDigest CreateSHA3_512PRF() {
-		return new Sha3Digest(512, CryptoServicePurpose.PRF);
+		return new Sha3Digest(512, CryptoServicePurpose.Prf);
 	}
 
 	public static IDigest CreateSHAKE128() {
@@ -259,13 +257,12 @@ public sealed partial class DigestFactory {
 		return new ShakeDigest(256);
 	}
 
-	/*
-	 * Return a copy of the passed in digest, including its current state.
-	 *
-	 * @param hashAlg the digest to copy.
-	 * @return an independent copy of hashAlg.
-	 * @throws IllegalArgumentException if hashAlg is not one of the digests this factory creates.
-	 */
+	/// <summary>Return a copy of the passed in digest, including its current state.</summary>
+	/// <param name="hashAlg">the digest to copy.</param>
+	/// <returns>an independent copy of hashAlg.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if hashAlg is not one of the digests this factory creates.
+	/// </remarks>
 	public static IDigest CloneDigest(IDigest hashAlg) {
 		DigestFactory.ICloner cloner = (DigestFactory.ICloner)cloneMap.Get(hashAlg.AlgorithmName);
 		if (cloner == null) {

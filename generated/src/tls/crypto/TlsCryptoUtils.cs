@@ -3,17 +3,17 @@ namespace Org.BouncyCastle.Tls.Crypto;
 using Org.BouncyCastle.Sharpen;
 using AlertDescription = Org.BouncyCastle.Tls.AlertDescription;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
-using GMObjectIdentifiers = Org.BouncyCastle.Asn1.GM.GMObjectIdentifiers;
+using IGMObjectIdentifiers = Org.BouncyCastle.Asn1.GM.IGMObjectIdentifiers;
 using HashAlgorithm = Org.BouncyCastle.Tls.HashAlgorithm;
 using MacAlgorithm = Org.BouncyCastle.Tls.MacAlgorithm;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 using PrfAlgorithm = Org.BouncyCastle.Tls.PrfAlgorithm;
-using RosstandartObjectIdentifiers = Org.BouncyCastle.Asn1.Rosstandart.RosstandartObjectIdentifiers;
+using IRosstandartObjectIdentifiers = Org.BouncyCastle.Asn1.Rosstandart.IRosstandartObjectIdentifiers;
 using SignatureAlgorithm = Org.BouncyCastle.Tls.SignatureAlgorithm;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
-using X509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.X509ObjectIdentifiers;
+using IX509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.IX509ObjectIdentifiers;
 
 public abstract partial class TlsCryptoUtilities {
 	// "tls13 "
@@ -119,21 +119,21 @@ public abstract partial class TlsCryptoUtilities {
 	public static DerObjectIdentifier GetOidForHash(int cryptoHashAlgorithm) {
 		switch (cryptoHashAlgorithm) {
 		case CryptoHashAlgorithm.md5:
-			return PkcsObjectIdentifiers.MD5;
+			return IPkcsObjectIdentifiers.Md5;
 		case CryptoHashAlgorithm.sha1:
-			return X509ObjectIdentifiers.IdSha1;
+			return IX509ObjectIdentifiers.IdSha1;
 		case CryptoHashAlgorithm.sha224:
-			return NistObjectIdentifiers.IdSha224;
+			return INistObjectIdentifiers.IdSha224;
 		case CryptoHashAlgorithm.sha256:
-			return NistObjectIdentifiers.IdSha256;
+			return INistObjectIdentifiers.IdSha256;
 		case CryptoHashAlgorithm.sha384:
-			return NistObjectIdentifiers.IdSha384;
+			return INistObjectIdentifiers.IdSha384;
 		case CryptoHashAlgorithm.sha512:
-			return NistObjectIdentifiers.IdSha512;
+			return INistObjectIdentifiers.IdSha512;
 		case CryptoHashAlgorithm.sm3:
-			return GMObjectIdentifiers.sm3;
+			return IGMObjectIdentifiers.sm3;
 		case CryptoHashAlgorithm.gostr3411_2012_256:
-			return RosstandartObjectIdentifiers.id_tc26_gost_3411_12_256;
+			return IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_256;
 		default:
 			throw new System.ArgumentException();
 		}
@@ -178,22 +178,21 @@ public abstract partial class TlsCryptoUtilities {
 		}
 	}
 
-	/*
-	 * HKDF-Expand-Label as defined in RFC 8446 7.1, with the "tls13 " label prefix. This is the TLS 1.3 form; for
-	 * DTLS 1.3 use {@link #hkdfExpandLabel(TlsSecret, int, String, byte[], int, boolean)}, since RFC 9147 5.9
-	 * requires the "dtls13" prefix there.
-	 */
-	public static TlsSecret HkdfExpandLabel(TlsSecret secret, int cryptoHashAlgorithm, string label, byte[] context, int length) {
+	/// <summary>
+	/// HKDF-Expand-Label as defined in RFC 8446 7.1, with the "tls13 " label prefix. This is the TLS 1.3 form; for
+	/// DTLS 1.3 use <see cref="TlsCryptoUtilities.HkdfExpandLabel"/>, since RFC 9147 5.9
+	/// requires the "dtls13" prefix there.
+	/// </summary>
+	public static ITlsSecret HkdfExpandLabel(ITlsSecret secret, int cryptoHashAlgorithm, string label, byte[] context, int length) {
 		return HkdfExpandLabel(secret, cryptoHashAlgorithm, label, context, length, false);
 	}
 
-	/*
-	 * HKDF-Expand-Label as defined in RFC 8446 7.1, with the label prefix selected by the protocol: "tls13 " for
-	 * TLS 1.3, or "dtls13" for DTLS 1.3 (RFC 9147 5.9, which requires this for key separation between the two).
-	 *
-	 * @param isDTLS true to use the DTLS 1.3 label prefix, false for the TLS 1.3 one.
-	 */
-	public static TlsSecret HkdfExpandLabel(TlsSecret secret, int cryptoHashAlgorithm, string label, byte[] context, int length, bool isDTLS) {
+	/// <summary>
+	/// HKDF-Expand-Label as defined in RFC 8446 7.1, with the label prefix selected by the protocol: "tls13 " for
+	/// TLS 1.3, or "dtls13" for DTLS 1.3 (RFC 9147 5.9, which requires this for key separation between the two).
+	/// </summary>
+	/// <param name="isDTLS">true to use the DTLS 1.3 label prefix, false for the TLS 1.3 one.</param>
+	public static ITlsSecret HkdfExpandLabel(ITlsSecret secret, int cryptoHashAlgorithm, string label, byte[] context, int length, bool isDTLS) {
 		int labelLength = label.Length;
 		if (labelLength < 1) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);

@@ -6,6 +6,7 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using IPgpDataDecryptor = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDataDecryptor;
 using IPgpDigestCalculatorProvider = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDigestCalculatorProvider;
+using ISymmetricKeyAlgorithmTags = Org.BouncyCastle.Bcpg.ISymmetricKeyAlgorithmTags;
 using PbeDataDecryptorFactory = Org.BouncyCastle.Bcpg.OpenPgp.PbeDataDecryptorFactory;
 using PgpException = Org.BouncyCastle.Bcpg.OpenPgp.PgpException;
 using PgpSessionKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpSessionKey;
@@ -14,30 +15,28 @@ using SymmetricKeyEncSessionPacket = Org.BouncyCastle.Bcpg.SymmetricKeyEncSessio
 using SymmetricKeyUtilities = Org.BouncyCastle.Bcpg.SymmetricKeyUtilities;
 using UnsupportedPacketVersionException = Org.BouncyCastle.Bcpg.UnsupportedPacketVersionException;
 
-/*
- * A {@link PBEDataDecryptorFactory} for handling PBE decryption operations using the Bouncy Castle
- * lightweight API to implement cryptographic primitives.
- */
+/// <summary>
+/// A <see cref="PbeDataDecryptorFactory"/> for handling PBE decryption operations using the Bouncy Castle
+/// lightweight API to implement cryptographic primitives.
+/// </summary>
 public partial class BcPbeDataDecryptorFactory : PbeDataDecryptorFactory {
-	/*
-	 * Base constructor.
-	 *
-	 * @param pass               the passphrase to use as the primary source of key material.
-	 * @param calculatorProvider a digest calculator provider to provide calculators to support the key generation calculation required.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="pass">the passphrase to use as the primary source of key material.</param>
+	/// <param name="calculatorProvider">
+	/// a digest calculator provider to provide calculators to support the key generation calculation required.
+	/// </param>
 	public BcPbeDataDecryptorFactory(char[] pass, IPgpDigestCalculatorProvider calculatorProvider) : base(pass, calculatorProvider, new BcPgps2kCalculator()) {
 	}
 
-	/*
-	 * Recover the session key from a version 4 SKESK packet used in OpenPGP v4.
-	 *
-	 * @param keyAlgorithm the {@link SymmetricKeyAlgorithmTags encryption algorithm} used to
-	 *                     encrypt the session data.
-	 * @param key          the key bytes for the encryption algorithm.
-	 * @param secKeyData   the encrypted session data to decrypt.
-	 * @return session key
-	 * @throws PGPException
-	 */
+	/// <summary>Recover the session key from a version 4 SKESK packet used in OpenPGP v4.</summary>
+	/// <param name="keyAlgorithm">
+	/// the <see cref="ISymmetricKeyAlgorithmTags">encryption algorithm</see> used to
+	///                     encrypt the session data.
+	/// </param>
+	/// <param name="key">the key bytes for the encryption algorithm.</param>
+	/// <param name="secKeyData">the encrypted session data to decrypt.</param>
+	/// <returns>session key</returns>
+	/// <exception cref="PgpException"></exception>
 	public override byte[] RecoverSessionData(int keyAlgorithm, byte[] key, byte[] secKeyData) {
 		try {
 			if (secKeyData != null && secKeyData.Length > 0) {
@@ -77,7 +76,7 @@ public partial class BcPbeDataDecryptorFactory : PbeDataDecryptorFactory {
 		}
 		// AEAD
 		// sessionData := AEAD(secretKey).decrypt(encSessionKey || authTag)
-		byte[] data = Arrays.Concatenate(keyData.GetSecKeyData(), keyData.GetAuthTag());
+		byte[] data = Arrays.Concatenate(keyData.SecKeyData, keyData.AuthTag);
 		return BcAeadUtil.ProcessAEADData(false, ((int)keyData.EncAlgorithm), ((int)keyData.AeadAlgorithm), kek, keyData.GetIV(), keyData.GetAAData(), data, 0, data.Length, BcAeadUtil.RecoverAEADEncryptedSessionDataErrorMessage);
 	}
 

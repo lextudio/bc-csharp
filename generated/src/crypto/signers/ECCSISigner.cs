@@ -4,7 +4,9 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
+using CryptoException = Org.BouncyCastle.Crypto.CryptoException;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
+using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using EccsiPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.EccsiPrivateKeyParameters;
@@ -16,13 +18,11 @@ using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRa
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 
-/*
- * Implementation of Elliptic Curve-based Certificateless Signatures for Identity-Based Encryption (ECCSI)
- * as defined in RFC 6507.
- *
- * @see <a href="https://datatracker.ietf.org/doc/html/rfc6507">RFC 6507:  Elliptic Curve-Based Certificateless
- * Signatures for Identity-Based Encryption (ECCSI)</a>
- */
+/// <summary>
+/// Implementation of Elliptic Curve-based Certificateless Signatures for Identity-Based Encryption (ECCSI)
+/// as defined in RFC 6507.
+/// </summary>
+/// <seealso href="https://datatracker.ietf.org/doc/html/rfc6507"/>
 public partial class EccsiSigner : ISigner {
 	private readonly BigInteger q;
 
@@ -50,12 +50,9 @@ public partial class EccsiSigner : ISigner {
 
 	private readonly int N;
 
-	/*
-	 * Constructs an ECCSI signer/verifier with KMS Public Authentication Key and user identity.
-	 *
-	 * @param kpak KMS Public Authentication Key (KPAK) from RFC 6507 Section 2
-	 * @param id   User identity byte array formatted
-	 */
+	/// <summary>Constructs an ECCSI signer/verifier with KMS Public Authentication Key and user identity.</summary>
+	/// <param name="kpak">KMS Public Authentication Key (KPAK) from RFC 6507 Section 2</param>
+	/// <param name="id">User identity byte array formatted</param>
 	public EccsiSigner(ECPoint kpak, X9ECParameters @params, IDigest digest, byte[] id) {
 		this.kpak = kpak;
 		this.id = id;
@@ -70,16 +67,15 @@ public partial class EccsiSigner : ISigner {
 		this.N = (JavaMath.Max(@params.Curve.FieldSize, q.BitLength()) + 7) >> 3;
 	}
 
-	/*
-	 * Initializes the signer for either signature generation or verification.
-	 *
-	 * @param forSigning true for signing, false for verification
-	 * @param param      Key parameters:
-	 *                   - For signing: {@code ParametersWithRandom} containing {@code ECCSIPrivateKeyParameters},
-	 *                     or bare {@code ECCSIPrivateKeyParameters} to draw from the default SecureRandom
-	 *                   - For verification: {@code ECCSIPublicKeyParameters}
-	 * @throws IllegalArgumentException if invalid parameters are provided
-	 */
+	/// <summary>Initializes the signer for either signature generation or verification.</summary>
+	/// <param name="forSigning">true for signing, false for verification</param>
+	/// <param name="param">
+	/// Key parameters:
+	///                   - For signing: <c>ParametersWithRandom</c> containing <c>ECCSIPrivateKeyParameters</c>,
+	///                     or bare <c>ECCSIPrivateKeyParameters</c> to draw from the default SecureRandom
+	///                   - For verification: <c>ECCSIPublicKeyParameters</c>
+	/// </param>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if invalid parameters are provided</remarks>
 	public virtual void Init(bool forSigning, ICipherParameters param) {
 		this.forSigning = forSigning;
 		this.param = param;
@@ -110,17 +106,16 @@ public partial class EccsiSigner : ISigner {
 		}
 	}
 
-	/*
-	 * Generates an ECCSI signature according to RFC 6507 Section 5.2.1.
-	 *
-	 * @return Signature structure containing:
-	 *         - r (N bytes)
-	 *         - s (N bytes)
-	 *         - PVT (Public Validation Token)
-	 * @throws CryptoException       if cryptographic operations fail
-	 * @throws DataLengthException   if input data is invalid
-	 * @throws IllegalArgumentException if invalid SSK or j parameter is detected
-	 */
+	/// <summary>Generates an ECCSI signature according to RFC 6507 Section 5.2.1.</summary>
+	/// <returns>
+	/// Signature structure containing:
+	///         - r (N bytes)
+	///         - s (N bytes)
+	///         - PVT (Public Validation Token)
+	/// </returns>
+	/// <exception cref="CryptoException">if cryptographic operations fail</exception>
+	/// <exception cref="DataLengthException">if input data is invalid</exception>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if invalid SSK or j parameter is detected</remarks>
 	public virtual byte[] GenerateSignature() {
 		if (stale) {
 			// a signature has already been formed with the current j and r; RFC 6507 sec. 5.2.1
@@ -139,7 +134,7 @@ public partial class EccsiSigner : ISigner {
 			keyParam = ((ParametersWithRandom)keyParam).Parameters;
 		}
 		EccsiPrivateKeyParameters @params = (EccsiPrivateKeyParameters)keyParam;
-		BigInteger ssk = @params.GetSSK();
+		BigInteger ssk = @params.SSK;
 		// HE is a hash over public values and r is the unreduced Jx carried in the signature, so
 		// reducing either with BigInteger reveals nothing; reset() has pinned ssk and j to
 		// [1, q-1]. Every remaining step is then constant time: modMult for the products, modAdd
@@ -158,16 +153,13 @@ public partial class EccsiSigner : ISigner {
 		// both forms of the inverse throw ArithmeticException for a non-invertible value, which the
 		// zero check above has already ruled out for a prime q
 		BigInteger sPrime = BigIntegers.ModMult(q, BigIntegers.ModOddInverse(q, denominator), j);
-		return Arrays.Concatenate(BigIntegers.AsUnsignedByteArray(this.N, r), BigIntegers.AsUnsignedByteArray(this.N, sPrime), @params.GetPublicKeyParameters().GetPVT().GetEncoded(false));
+		return Arrays.Concatenate(BigIntegers.AsUnsignedByteArray(this.N, r), BigIntegers.AsUnsignedByteArray(this.N, sPrime), @params.GetPublicKeyParameters().PVT.GetEncoded(false));
 	}
 
-	/*
-	 * Verifies an ECCSI signature according to RFC 6507 Section 5.2.2.
-	 *
-	 * @param signature Signature to verify (r || s || PVT)
-	 * @return true if signature is valid, false otherwise
-	 * @throws IllegalArgumentException if signature format is invalid
-	 */
+	/// <summary>Verifies an ECCSI signature according to RFC 6507 Section 5.2.2.</summary>
+	/// <param name="signature">Signature to verify (r || s || PVT)</param>
+	/// <returns>true if signature is valid, false otherwise</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if signature format is invalid</remarks>
 	public virtual bool VerifySignature(byte[] signature) {
 		byte[] bytes = Arrays.CopyOf(signature, this.N);
 		BigInteger s = new BigInteger(1, Arrays.CopyOfRange(signature, this.N, this.N << 1));
@@ -187,13 +179,13 @@ public partial class EccsiSigner : ISigner {
 		return rComputed.Mod(q).Equals(r.Mod(q));
 	}
 
-	/*
-	 * Resets the signer/verifier state and performs initial computations:
-	 * - For signing: Validates KPAK consistency (RFC 6507 Section 5.1.2)
-	 * - For verification: Computes Y = HS·PVT + KPAK
-	 *
-	 * Also computes HS = hash(G || KPAK || ID || PVT) as per RFC 6507 Section 5.1.1
-	 */
+	/// <summary>
+	/// Resets the signer/verifier state and performs initial computations:
+	/// - For signing: Validates KPAK consistency (RFC 6507 Section 5.1.2)
+	/// - For verification: Computes Y = HS·PVT + KPAK
+	///
+	/// Also computes HS = hash(G || KPAK || ID || PVT) as per RFC 6507 Section 5.1.1
+	/// </summary>
 	public virtual void Reset() {
 		digest.Reset();
 		ICipherParameters param = this.param;
@@ -206,8 +198,8 @@ public partial class EccsiSigner : ISigner {
 		ECPoint pvt;
 		if (forSigning) {
 			EccsiPrivateKeyParameters parameters = (EccsiPrivateKeyParameters)param;
-			pvt = parameters.GetPublicKeyParameters().GetPVT();
-			if (parameters.GetSSK().Signum() <= 0 || parameters.GetSSK().CompareTo(q) >= 0) {
+			pvt = parameters.GetPublicKeyParameters().PVT;
+			if (parameters.SSK.Signum() <= 0 || parameters.SSK.CompareTo(q) >= 0) {
 				// RFC 6507 sec. 5.1.2 derives the SSK modulo q, so a value outside [1, q-1] is a
 				// malformed key. Checked here because generateSignature multiplies it in a form
 				// that requires it reduced, and because a wrong answer later is worse than this.
@@ -216,7 +208,7 @@ public partial class EccsiSigner : ISigner {
 				throw new System.ArgumentException("SSK must be in [1, q-1]");
 			}
 			if (random == null) {
-				random = CryptoServicesRegistrar.GetSecureRandom();
+				random = CryptoServicesRegistrar.SecureRandom;
 			}
 			// RFC 6507 sec. 5.2.1 asks for a random non-zero element of F_q, but a draw over q's
 			// bit length can land on zero or above q; reject those. An in-range draw consumes the
@@ -232,11 +224,11 @@ public partial class EccsiSigner : ISigner {
 			// the verifier check Jx = r modulo p, so a reduced r would fail a conforming external
 			// verifier whenever Jx lands in [q, p)
 			r = J.AffineXCoord.ToBigInteger();
-			kpak_computed = ECAlgorithms.MultiplySecret(G, parameters.GetSSK(), q);
+			kpak_computed = ECAlgorithms.MultiplySecret(G, parameters.SSK, q);
 		}
 		else {
 			EccsiPublicKeyParameters parameters = (EccsiPublicKeyParameters)param;
-			pvt = parameters.GetPVT();
+			pvt = parameters.PVT;
 			stream = new ByteArrayOutputStream();
 		}
 		// compute HS

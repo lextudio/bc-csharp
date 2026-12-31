@@ -2,11 +2,11 @@ namespace Org.BouncyCastle.Pqc.Legacy.Hawk;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Parameter set for the Hawk PQC signature scheme. The three NIST submission
- * variants are exposed as the {@link #Hawk_256}, {@link #Hawk_512} and
- * {@link #Hawk_1024} constants.
- */
+/// <summary>
+/// Parameter set for the Hawk PQC signature scheme. The three NIST submission
+/// variants are exposed as the <see cref="HawkParameters.Hawk_256"/>, <see cref="HawkParameters.Hawk_512"/> and
+/// <see cref="HawkParameters.Hawk_1024"/> constants.
+/// </summary>
 public partial class HawkParameters {
 	private readonly string name;
 
@@ -46,8 +46,10 @@ public partial class HawkParameters {
 		this.minSaveFg = minSaveFg;
 	}
 
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
 	// Hawk-256 parameters
@@ -97,11 +99,15 @@ public partial class HawkParameters {
 	 *       512           184           1024           555
 	 *      1024           360           2440          1221
 	 */
-	public virtual int GetPrivateKeySize() {
-		return 8 + (11 << (logn - 5));
+	public virtual int PrivateKeySize {
+		get {
+			return 8 + (11 << (logn - 5));
+		}
 	}
 
-	public virtual int GetPublicKeySize() {
-		return 450 + 574 * (2 >> (10 - logn)) + 842 * (1 >> (10 - logn));
+	public virtual int PublicKeySize {
+		get {
+			return 450 + 574 * (2 >> (10 - logn)) + 842 * (1 >> (10 - logn));
+		}
 	}
 }

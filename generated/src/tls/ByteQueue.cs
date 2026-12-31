@@ -2,13 +2,9 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A queue for bytes. This file could be more optimized.
- */
+/// <summary>A queue for bytes. This file could be more optimized.</summary>
 public partial class ByteQueue {
-	/*
-	 * @return The smallest number which can be written as 2^x which is bigger than i.
-	 */
+	/// <returns>The smallest number which can be written as 2^x which is bigger than i.</returns>
 	public static int NextTwoPow(int i) {
 		/*
 		 * This code is based of a lot of code I found on the Internet which mostly
@@ -22,19 +18,13 @@ public partial class ByteQueue {
 		return i + 1;
 	}
 
-	/*
-	 * The buffer where we store our data.
-	 */
+	/// <summary>The buffer where we store our data.</summary>
 	private byte[] databuf;
 
-	/*
-	 * How many bytes at the beginning of the buffer are skipped.
-	 */
+	/// <summary>How many bytes at the beginning of the buffer are skipped.</summary>
 	private int skipped = 0;
 
-	/*
-	 * How many bytes in the buffer are valid data.
-	 */
+	/// <summary>How many bytes in the buffer are valid data.</summary>
 	private int available = 0;
 
 	private bool readOnlyBuf = false;
@@ -53,13 +43,10 @@ public partial class ByteQueue {
 		this.readOnlyBuf = true;
 	}
 
-	/*
-	 * Add some data to our buffer.
-	 *
-	 * @param buf A byte-array to read data from.
-	 * @param off How many bytes to skip at the beginning of the array.
-	 * @param len How many bytes to read from the array.
-	 */
+	/// <summary>Add some data to our buffer.</summary>
+	/// <param name="buf">A byte-array to read data from.</param>
+	/// <param name="off">How many bytes to skip at the beginning of the array.</param>
+	/// <param name="len">How many bytes to read from the array.</param>
 	public virtual void AddData(byte[] buf, int off, int len) {
 		if (readOnlyBuf) {
 			throw new System.InvalidOperationException("Cannot add data to read-only buffer");
@@ -87,21 +74,16 @@ public partial class ByteQueue {
 		available += len;
 	}
 
-	/*
-	 * @return The number of bytes which are available in this buffer.
-	 */
+	/// <returns>The number of bytes which are available in this buffer.</returns>
 	public virtual int Available {
 		get {
 			return available;
 		}
 	}
 
-	/*
-	 * Copy some bytes from the beginning of the data to the provided {@link OutputStream}.
-	 *
-	 * @param output The {@link OutputStream} to copy the bytes to.
-	 * @param length How many bytes to copy.
-	 */
+	/// <summary>Copy some bytes from the beginning of the data to the provided <c>OutputStream</c>.</summary>
+	/// <param name="output">The <c>OutputStream</c> to copy the bytes to.</param>
+	/// <param name="length">How many bytes to copy.</param>
 	public virtual void CopyTo(System.IO.Stream output, int length) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (length > available) {
@@ -110,14 +92,11 @@ public partial class ByteQueue {
 		output_.Write(databuf, skipped, length);
 	}
 
-	/*
-	 * Read data from the buffer.
-	 *
-	 * @param buf    The buffer where the read data will be copied to.
-	 * @param offset How many bytes to skip at the beginning of buf.
-	 * @param len    How many bytes to read at all.
-	 * @param skip   How many bytes from our data to skip.
-	 */
+	/// <summary>Read data from the buffer.</summary>
+	/// <param name="buf">The buffer where the read data will be copied to.</param>
+	/// <param name="offset">How many bytes to skip at the beginning of buf.</param>
+	/// <param name="len">How many bytes to read at all.</param>
+	/// <param name="skip">How many bytes from our data to skip.</param>
 	public virtual void Read(byte[] buf, int offset, int len, int skip) {
 		if ((buf.Length - offset) < len) {
 			throw new System.ArgumentException("Buffer size of " + buf.Length + " is too small for a read of " + len + " bytes");
@@ -128,13 +107,10 @@ public partial class ByteQueue {
 		JavaSystem.Arraycopy(databuf, skipped + skip, buf, offset, len);
 	}
 
-	/*
-	 * Read data from the buffer.
-	 *
-	 * @param buf    The {@link ByteBuffer} where the read data will be copied to.
-	 * @param len    How many bytes to read at all.
-	 * @param skip   How many bytes from our data to skip.
-	 */
+	/// <summary>Read data from the buffer.</summary>
+	/// <param name="buf">The <c>ByteBuffer</c> where the read data will be copied to.</param>
+	/// <param name="len">How many bytes to read at all.</param>
+	/// <param name="skip">How many bytes from our data to skip.</param>
 	public virtual void Read(ByteBuffer buf, int len, int skip) {
 		int remaining = buf.Remaining();
 		if (remaining < len) {
@@ -146,13 +122,9 @@ public partial class ByteQueue {
 		buf.Put(databuf, skipped + skip, len);
 	}
 
-	/*
-	 * Return a {@link HandshakeMessageInput} over some bytes at the beginning of the data.
-	 *
-	 * @param length
-	 *            How many bytes will be readable.
-	 * @return A {@link HandshakeMessageInput} over the data.
-	 */
+	/// <summary>Return a <see cref="HandshakeMessageInput"/> over some bytes at the beginning of the data.</summary>
+	/// <param name="length">How many bytes will be readable.</param>
+	/// <returns>A <see cref="HandshakeMessageInput"/> over the data.</returns>
 	internal virtual HandshakeMessageInput ReadHandshakeMessage(int length) {
 		if (length > available) {
 			throw new System.InvalidOperationException("Cannot read " + length + " bytes, only got " + available);
@@ -184,11 +156,8 @@ public partial class ByteQueue {
 		return TlsUtilities.ReadUint16(databuf, skipped + skip);
 	}
 
-	/*
-	 * Remove some bytes from our data from the beginning.
-	 *
-	 * @param i How many bytes to remove.
-	 */
+	/// <summary>Remove some bytes from our data from the beginning.</summary>
+	/// <param name="i">How many bytes to remove.</param>
 	public virtual void RemoveData(int i) {
 		if (i > available) {
 			throw new System.InvalidOperationException("Cannot remove " + i + " bytes, only got " + available);
@@ -200,26 +169,20 @@ public partial class ByteQueue {
 		skipped += i;
 	}
 
-	/*
-	 * Remove data from the buffer.
-	 *
-	 * @param buf The buffer where the removed data will be copied to.
-	 * @param off How many bytes to skip at the beginning of buf.
-	 * @param len How many bytes to read at all.
-	 * @param skip How many bytes from our data to skip.
-	 */
+	/// <summary>Remove data from the buffer.</summary>
+	/// <param name="buf">The buffer where the removed data will be copied to.</param>
+	/// <param name="off">How many bytes to skip at the beginning of buf.</param>
+	/// <param name="len">How many bytes to read at all.</param>
+	/// <param name="skip">How many bytes from our data to skip.</param>
 	public virtual void RemoveData(byte[] buf, int off, int len, int skip) {
 		Read(buf, off, len, skip);
 		RemoveData(skip + len);
 	}
 
-	/*
-	 * Remove data from the buffer.
-	 *
-	 * @param buf The {@link ByteBuffer} where the removed data will be copied to.
-	 * @param len How many bytes to read at all.
-	 * @param skip How many bytes from our data to skip.
-	 */
+	/// <summary>Remove data from the buffer.</summary>
+	/// <param name="buf">The <c>ByteBuffer</c> where the removed data will be copied to.</param>
+	/// <param name="len">How many bytes to read at all.</param>
+	/// <param name="skip">How many bytes from our data to skip.</param>
 	public virtual void RemoveData(ByteBuffer buf, int len, int skip) {
 		Read(buf, len, skip);
 		RemoveData(skip + len);

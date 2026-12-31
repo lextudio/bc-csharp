@@ -8,18 +8,17 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Sha3Digest = Org.BouncyCastle.Crypto.Digests.Sha3Digest;
 
-/*
- * HQC-PKE and HQC-KEM of the HQC specification of 2026-10-12 (Sections 3.6 and 3.7).
- * <p>
- * The decapsulation key dkKEM is the 32-byte seedKEM alone. Everything decapsulation needs is
- * re-derived from it - ctxKEM = XOF.Init(seedKEM || k), seedPKE = GetBytes(32), sigma = GetBytes(k),
- * (ekPKE, dkPKE) = HQC-PKE.Keygen(seedPKE) - and that derivation costs a key generation, so
- * {@link #expandSecretKey} performs it once into the "expanded key" ekPKE || seedPKE.dk || sigma,
- * which {@link HQCPrivateKeyParameters} caches and {@link #decaps} consumes. The reference
- * implementation absorbs seedKEM followed by k as a single byte when it initialises ctxKEM, so a
- * seed reused across parameter sets yields unrelated keys; the specification text writes
- * XOF.Init(seedKEM) without the byte, and the known-answer tests follow the code.
- */
+/// <summary>HQC-PKE and HQC-KEM of the HQC specification of 2026-10-12 (Sections 3.6 and 3.7).</summary>
+/// <remarks>
+/// The decapsulation key dkKEM is the 32-byte seedKEM alone. Everything decapsulation needs is
+/// re-derived from it - ctxKEM = XOF.Init(seedKEM || k), seedPKE = GetBytes(32), sigma = GetBytes(k),
+/// (ekPKE, dkPKE) = HQC-PKE.Keygen(seedPKE) - and that derivation costs a key generation, so
+/// <c>expandSecretKey</c> performs it once into the "expanded key" ekPKE || seedPKE.dk || sigma,
+/// which <see cref="HqcPrivateKeyParameters"/> caches and <c>decaps</c> consumes. The reference
+/// implementation absorbs seedKEM followed by k as a single byte when it initialises ctxKEM, so a
+/// seed reused across parameter sets yields unrelated keys; the specification text writes
+/// XOF.Init(seedKEM) without the byte, and the known-answer tests follow the code.
+/// </remarks>
 internal partial class HqcEngine {
 	internal const int SharedSecretBytes = 32;
 
@@ -87,22 +86,17 @@ internal partial class HqcEngine {
 		}
 	}
 
-	/*
-	 * Size of the expanded decapsulation key ekPKE || seedPKE.dk || sigma.
-	 */
+	/// <summary>Size of the expanded decapsulation key ekPKE || seedPKE.dk || sigma.</summary>
 	internal virtual int ExpandedKeyBytes {
 		get {
 			return m_pkSize + SeedBytes + m_k;
 		}
 	}
 
-	/*
-	 * HQC-KEM.Keygen: sample seedKEM, which is the decapsulation key, and expand it.
-	 *
-	 * @param pk      output ekKEM = ekPKE = (seedPKE.ek || s)
-	 * @param seedKem output dkKEM = seedKEM
-	 * @return the expanded key ekPKE || seedPKE.dk || sigma, for {@link #decaps}
-	 */
+	/// <summary>HQC-KEM.Keygen: sample seedKEM, which is the decapsulation key, and expand it.</summary>
+	/// <param name="pk">output ekKEM = ekPKE = (seedPKE.ek || s)</param>
+	/// <param name="seedKem">output dkKEM = seedKEM</param>
+	/// <returns>the expanded key ekPKE || seedPKE.dk || sigma, for <c>decaps</c></returns>
 	internal virtual byte[] GenKeyPair(byte[] pk, byte[] seedKem, SecureRandom secureRandom) {
 		secureRandom.NextBytes(seedKem);
 		byte[] expanded = ExpandSecretKey(seedKem);
@@ -110,15 +104,14 @@ internal partial class HqcEngine {
 		return expanded;
 	}
 
-	/*
-	 * Derive from dkKEM = seedKEM everything HQC-KEM.Decaps needs: seedPKE and sigma from
-	 * ctxKEM = XOF.Init(seedKEM || k), then (ekPKE, dkPKE) = HQC-PKE.Keygen(seedPKE) with
-	 * dkPKE = seedPKE.dk, (seedPKE.dk, seedPKE.ek) = I(seedPKE), y then x sampled from
-	 * XOF(seedPKE.dk) by SampleFixedWeightVect$, h from XOF(seedPKE.ek) and s = x + h.y.
-	 *
-	 * @param seedKem the 32-byte seedKEM
-	 * @return ekPKE || seedPKE.dk || sigma
-	 */
+	/// <summary>
+	/// Derive from dkKEM = seedKEM everything HQC-KEM.Decaps needs: seedPKE and sigma from
+	/// ctxKEM = XOF.Init(seedKEM || k), then (ekPKE, dkPKE) = HQC-PKE.Keygen(seedPKE) with
+	/// dkPKE = seedPKE.dk, (seedPKE.dk, seedPKE.ek) = I(seedPKE), y then x sampled from
+	/// XOF(seedPKE.dk) by SampleFixedWeightVect$, h from XOF(seedPKE.ek) and s = x + h.y.
+	/// </summary>
+	/// <param name="seedKem">the 32-byte seedKEM</param>
+	/// <returns>ekPKE || seedPKE.dk || sigma</returns>
 	internal virtual byte[] ExpandSecretKey(byte[] seedKem) {
 		byte[] expanded = new byte[ExpandedKeyBytes];
 		byte[] seedPke = new byte[SeedBytes];
@@ -158,14 +151,11 @@ internal partial class HqcEngine {
 		return expanded;
 	}
 
-	/*
-	 * HQC Encapsulation - Input: pk, seed - Output: c = (u,v,d), K
-	 *
-	 * @param u u
-	 * @param v v
-	 * @param kTheta session key
-	 * @param pk public key
-	 **/
+	/// <summary>HQC Encapsulation - Input: pk, seed - Output: c = (u,v,d), K</summary>
+	/// <param name="u">u</param>
+	/// <param name="v">v</param>
+	/// <param name="kTheta">session key</param>
+	/// <param name="pk">public key</param>
 	internal virtual void Encaps(byte[] u, byte[] v, byte[] kTheta, byte[] pk, byte[] salt, SecureRandom secureRandom) {
 		// 1. Randomly generate m
 		byte[] m = new byte[m_k];
@@ -185,14 +175,11 @@ internal partial class HqcEngine {
 		Arrays.Clear(hashEkKem);
 	}
 
-	/*
-	 * HQC Decapsulation - Input: ct, expanded sk - Output: ss
-	 *
-	 * @param ss session key
-	 * @param ct ciphertext
-	 * @param sk the expanded decapsulation key ekPKE || seedPKE.dk || sigma from {@link #expandSecretKey}
-	 * @return 0 if decapsulation is successful, -1 otherwise
-	 **/
+	/// <summary>HQC Decapsulation - Input: ct, expanded sk - Output: ss</summary>
+	/// <param name="ss">session key</param>
+	/// <param name="ct">ciphertext</param>
+	/// <param name="sk">the expanded decapsulation key ekPKE || seedPKE.dk || sigma from <c>expandSecretKey</c></param>
+	/// <returns>0 if decapsulation is successful, -1 otherwise</returns>
 	internal virtual int Decaps(byte[] ss, byte[] ct, byte[] sk) {
 		// Recompute y from seedPKE.dk; ekPKE and sigma are read from sk in place
 		long[] u64 = m_gf2x.Create();
@@ -289,25 +276,27 @@ internal partial class HqcEngine {
 		return r + ((r >> 31) & m_n);
 	}
 
-	/*
-	 * SampleSupport1: rejection-sample {@code weight} distinct positions in [0, n) into
-	 * {@code support}, squeezing one 3-byte little-endian candidate at a time from the XOF and
-	 * keeping it when it lies below rejection_threshold_n (so that reduction modulo n is unbiased)
-	 * and is not already in the support.
-	 * <p>
-	 * NOTE: this runs on secret data at both of its call sites - it samples the secret key
-	 * supports y and x in {@link #expandSecretKey}, which also happens on every decapsulation of a
-	 * key whose expansion is not cached, where the same seed produces the same draw sequence every
-	 * time and so any timing variation is a fixed, repeatedly measurable function of the private
-	 * key. The work done on each candidate is therefore branch-free and fixed-count: the duplicate
-	 * scan visits every slot with no early exit, and an accepted candidate is written by masking
-	 * across all slots rather than by indexing with the secret running count. Do not "optimise"
-	 * any of that back into a break, a continue, or a {@code support[count]} store.
-	 * <p>
-	 * The number of candidates drawn before {@code weight} are accepted is data-dependent, which
-	 * is inherent to the specified sampler (the reference implementation's loop is the same shape)
-	 * and cannot be removed without changing the bytes consumed from the XOF, and therefore the key.
-	 */
+	/// <summary>
+	/// SampleSupport1: rejection-sample <c>weight</c> distinct positions in [0, n) into
+	/// <c>support</c>, squeezing one 3-byte little-endian candidate at a time from the XOF and
+	/// keeping it when it lies below rejection_threshold_n (so that reduction modulo n is unbiased)
+	/// and is not already in the support.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// NOTE: this runs on secret data at both of its call sites - it samples the secret key
+	/// supports y and x in <c>expandSecretKey</c>, which also happens on every decapsulation of a
+	/// key whose expansion is not cached, where the same seed produces the same draw sequence every
+	/// time and so any timing variation is a fixed, repeatedly measurable function of the private
+	/// key. The work done on each candidate is therefore branch-free and fixed-count: the duplicate
+	/// scan visits every slot with no early exit, and an accepted candidate is written by masking
+	/// across all slots rather than by indexing with the secret running count. Do not "optimise"
+	/// any of that back into a break, a continue, or a <c>support[count]</c> store.
+	/// </para><para>
+	/// The number of candidates drawn before <c>weight</c> are accepted is data-dependent, which
+	/// is inherent to the specified sampler (the reference implementation's loop is the same shape)
+	/// and cannot be removed without changing the bytes consumed from the XOF, and therefore the key.</para>
+	/// </remarks>
 	private void GenerateRandomSupport(int[] support, int weight, Shake256RandomGenerator random) {
 		byte[] randBytes = new byte[3];
 		int count = 0;
@@ -334,11 +323,11 @@ internal partial class HqcEngine {
 		Arrays.Clear(randBytes);
 	}
 
-	/*
-	 * Constant-time materialisation of a fixed-weight sparse vector (given as its support
-	 * indices) into a freshly-zeroed dense long[] target. Branchless mask-OR over every
-	 * (i, j) pair, so neither timing nor cache-access patterns leak the secret support.
-	 */
+	/// <summary>
+	/// Constant-time materialisation of a fixed-weight sparse vector (given as its support
+	/// indices) into a freshly-zeroed dense long[] target. Branchless mask-OR over every
+	/// (i, j) pair, so neither timing nor cache-access patterns leak the secret support.
+	/// </summary>
 	private void WriteSupportToVector(long[] v, int[] support, int weight) {
 		int[] indexTab = new int[m_wr];
 		long[] bitTab = new long[m_wr];
@@ -356,13 +345,13 @@ internal partial class HqcEngine {
 		}
 	}
 
-	/*
-	 * Constant-time XOR of a fixed-weight sparse vector (given as its support indices) into a
-	 * dense long[] target. Equivalent to materialising the sparse vector to a dense long[] and
-	 * then XORing it into {@code out}, but in a single pass without the dense intermediate.
-	 * The (i, j) iteration pattern matches {@link #writeSupportToVector}'s constant-time
-	 * branchless mask-OR, so timing and cache-access do not leak the secret support indices.
-	 */
+	/// <summary>
+	/// Constant-time XOR of a fixed-weight sparse vector (given as its support indices) into a
+	/// dense long[] target. Equivalent to materialising the sparse vector to a dense long[] and
+	/// then XORing it into <c>out</c>, but in a single pass without the dense intermediate.
+	/// The (i, j) iteration pattern matches <c>writeSupportToVector</c>'s constant-time
+	/// branchless mask-OR, so timing and cache-access do not leak the secret support indices.
+	/// </summary>
 	private void AddSupportTo(long[] @out, int[] support, int weight) {
 		int[] indexTab = new int[m_wr];
 		long[] bitTab = new long[m_wr];
@@ -412,7 +401,7 @@ internal partial class HqcEngine {
 	}
 
 	private static void HashGJ(byte[] output, int bitLength, byte[] hashEkKem, byte[] mOrSigma, int mOrSigmaOff, int mOrSigmaLen, byte[] saltOrCt, int saltOrCtOff, int saltOrCtOffLen, byte domain) {
-		Sha3Digest digest = new Sha3Digest(bitLength, CryptoServicePurpose.INTERNAL);
+		Sha3Digest digest = new Sha3Digest(bitLength, CryptoServicePurpose.Internal);
 		digest.BlockUpdate(hashEkKem, 0, hashEkKem.Length);
 		digest.BlockUpdate(mOrSigma, mOrSigmaOff, mOrSigmaLen);
 		digest.BlockUpdate(saltOrCt, saltOrCtOff, saltOrCtOffLen);
@@ -421,7 +410,7 @@ internal partial class HqcEngine {
 	}
 
 	private static void HashHI(byte[] output, int bitLength, byte[] @in, int inLen, byte domain) {
-		Sha3Digest digest = new Sha3Digest(bitLength, CryptoServicePurpose.INTERNAL);
+		Sha3Digest digest = new Sha3Digest(bitLength, CryptoServicePurpose.Internal);
 		digest.BlockUpdate(@in, 0, inLen);
 		digest.Update(domain);
 		digest.DoFinal(output, 0);

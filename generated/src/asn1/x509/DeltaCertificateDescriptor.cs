@@ -13,20 +13,20 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * <pre>
- * DeltaCertificateDescriptor ::= SEQUENCE {
- *   serialNumber          CertificateSerialNumber,
- *   signature             [0] EXPLICIT AlgorithmIdentifier {SIGNATURE_ALGORITHM, {...}} OPTIONAL,
- *   issuer                [1] EXPLICIT Name OPTIONAL,
- *   validity              [2] EXPLICIT Validity OPTIONAL,
- *   subject               [3] EXPLICIT Name OPTIONAL,
- *   subjectPublicKeyInfo  SubjectPublicKeyInfo,
- *   extensions            [4] EXPLICIT Extensions{CertExtensions} OPTIONAL,
- *   signatureValue        BIT STRING
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// DeltaCertificateDescriptor ::= SEQUENCE {
+///   serialNumber          CertificateSerialNumber,
+///   signature             [0] EXPLICIT AlgorithmIdentifier {SIGNATURE_ALGORITHM, {...}} OPTIONAL,
+///   issuer                [1] EXPLICIT Name OPTIONAL,
+///   validity              [2] EXPLICIT Validity OPTIONAL,
+///   subject               [3] EXPLICIT Name OPTIONAL,
+///   subjectPublicKeyInfo  SubjectPublicKeyInfo,
+///   extensions            [4] EXPLICIT Extensions{CertExtensions} OPTIONAL,
+///   signatureValue        BIT STRING
+/// }
+/// </code>
+/// </summary>
 public partial class DeltaCertificateDescriptor : Asn1Encodable {
 	private readonly DerInteger serialNumber;
 
@@ -54,12 +54,9 @@ public partial class DeltaCertificateDescriptor : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Retrieve a DeltaCertificateDescriptor for a passed in Extensions object, if present.
-	 *
-	 * @param extensions the extensions object to be examined.
-	 * @return  the DeltaCertificateDescriptor, null if the extension is not present.
-	 */
+	/// <summary>Retrieve a DeltaCertificateDescriptor for a passed in Extensions object, if present.</summary>
+	/// <param name="extensions">the extensions object to be examined.</param>
+	/// <returns>the DeltaCertificateDescriptor, null if the extension is not present.</returns>
 	public static DeltaCertificateDescriptor FromExtensions(global::Org.BouncyCastle.Asn1.X509.X509Extensions extensions) {
 		global::Org.BouncyCastle.Asn1.X509.Extensions extensions_ = global::Org.BouncyCastle.Asn1.X509.Extensions.GetInstance(extensions);
 		return GetInstance(global::Org.BouncyCastle.Asn1.X509.Extensions.GetExtensionParsedValue(extensions_, Extension.deltaCertificateDescriptor));
@@ -172,15 +169,17 @@ public partial class DeltaCertificateDescriptor : Asn1Encodable {
 		}
 	}
 
-	/* @deprecated Use getValidityObject instead. */
+	/// <remarks>Deprecated. Use getValidityObject instead.</remarks>
 	public virtual Asn1Sequence Validity {
 		get {
 			return (Asn1Sequence)validity.ToAsn1Object();
 		}
 	}
 
-	public virtual global::Org.BouncyCastle.Asn1.X509.Validity GetValidityObject() {
-		return validity;
+	public virtual global::Org.BouncyCastle.Asn1.X509.Validity ValidityObject {
+		get {
+			return validity;
+		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.X509.X509Name Subject {
@@ -207,7 +206,7 @@ public partial class DeltaCertificateDescriptor : Asn1Encodable {
 		}
 	}
 
-	/* @deprecated Use DeltaCertificateTool#trimDeltaCertificateDescriptor instead. */
+	/// <remarks>Deprecated. Use DeltaCertificateTool#trimDeltaCertificateDescriptor instead.</remarks>
 	public virtual DeltaCertificateDescriptor TrimTo(TbsCertificateStructure baseTbsCertificate, global::Org.BouncyCastle.Asn1.X509.Extensions tbsExtensions) {
 		return TrimDeltaCertificateDescriptor(this, baseTbsCertificate, tbsExtensions);
 	}
@@ -223,7 +222,7 @@ public partial class DeltaCertificateDescriptor : Asn1Encodable {
 		if (issuer != null && issuer.Equals(X500Name.GetInstance(tbsCertificate.Issuer))) {
 			issuer = null;
 		}
-		global::Org.BouncyCastle.Asn1.X509.Validity validity = descriptor.GetValidityObject();
+		global::Org.BouncyCastle.Asn1.X509.Validity validity = descriptor.ValidityObject;
 		if (validity != null && validity.Equals(tbsCertificate.Validity)) {
 			validity = null;
 		}
@@ -256,7 +255,7 @@ public partial class DeltaCertificateDescriptor : Asn1Encodable {
 					generator.AddExtension(deltaExtension);
 				}
 			}
-			extensions = generator.IsEmpty() ? null : generator.Generate();
+			extensions = generator.IsEmpty ? null : generator.Generate();
 		}
 		DerBitString signatureValue = descriptor.SignatureValue;
 		return new DeltaCertificateDescriptor(serialNumber, signature, global::Org.BouncyCastle.Asn1.X509.X509Name.GetInstance(issuer), validity, global::Org.BouncyCastle.Asn1.X509.X509Name.GetInstance(subject), subjectPublicKeyInfo, global::Org.BouncyCastle.Asn1.X509.X509Extensions.GetInstance(extensions), signatureValue);

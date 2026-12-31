@@ -28,7 +28,7 @@ public partial class Request : Asn1Encodable {
 		}
 		reqCert = CertID.GetInstance(seq.GetObjectAt(0));
 		if (seq.Count == 2) {
-			singleRequestExtensions = Extensions.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0), true);
+			singleRequestExtensions = Extensions.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), true);
 		}
 	}
 
@@ -58,14 +58,14 @@ public partial class Request : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * Request         ::=     SEQUENCE {
-	 *     reqCert                     CertID,
-	 *     singleRequestExtensions     [0] EXPLICIT Extensions OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// Request         ::=     SEQUENCE {
+	///     reqCert                     CertID,
+	///     singleRequestExtensions     [0] EXPLICIT Extensions OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(reqCert);

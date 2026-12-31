@@ -11,17 +11,17 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Sm9Curve = Org.BouncyCastle.Math.EC.Sm9.Sm9Curve;
 using Sm9SigMasterPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.Sm9SigMasterPrivateKeyParameters;
 
-/*
- * Generates an SM9 signature master key pair (ks, P_pub-s = [ks]P2), where the
- * master private key ks is chosen uniformly from [1, N-1] (GM/T 0044.2-2016, 5.3).
- */
+/// <summary>
+/// Generates an SM9 signature master key pair (ks, P_pub-s = [ks]P2), where the
+/// master private key ks is chosen uniformly from [1, N-1] (GM/T 0044.2-2016, 5.3).
+/// </summary>
 public partial class Sm9SigMasterKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
-	/*
-	 * Draws of ks allowed for one key pair. A draw is discarded when it falls outside [1, N-1],
-	 * which a draw of N's bit length does with probability under 0.29, so needing this many in a
-	 * row has a probability below 2^-220: reaching it means the random source is not producing
-	 * usable values rather than that the draws were unlucky.
-	 */
+	/// <summary>
+	/// Draws of ks allowed for one key pair. A draw is discarded when it falls outside [1, N-1],
+	/// which a draw of N's bit length does with probability under 0.29, so needing this many in a
+	/// row has a probability below 2^-220: reaching it means the random source is not producing
+	/// usable values rather than that the draws were unlucky.
+	/// </summary>
 	private const int MAX_REDRAWS = 128;
 
 	private SecureRandom random;

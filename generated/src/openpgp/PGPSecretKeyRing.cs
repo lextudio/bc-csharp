@@ -13,12 +13,11 @@ using SecretKeyPacket = Org.BouncyCastle.Bcpg.SecretKeyPacket;
 using SecretSubkeyPacket = Org.BouncyCastle.Bcpg.SecretSubkeyPacket;
 using TrustPacket = Org.BouncyCastle.Bcpg.TrustPacket;
 
-/*
- * Class to hold a single master secret key and its subkeys.
- * <p>
- * Often PGP keyring files consist of multiple master keys, if you are trying to process
- * or construct one of these you should use the {@link PGPSecretKeyRingCollection} class.
- */
+/// <summary>Class to hold a single master secret key and its subkeys.</summary>
+/// <remarks>
+/// Often PGP keyring files consist of multiple master keys, if you are trying to process
+/// or construct one of these you should use the <see cref="PgpSecretKeyRingCollection"/> class.
+/// </remarks>
 public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Utilities.IIterable<PgpSecretKey> {
 	private static readonly Logger LOG = Logger.GetLogger((typeof(PgpSecretKeyRing)).GetName());
 
@@ -45,12 +44,11 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return rv;
 	}
 
-	/*
-	 * Base constructor from a list of keys representing a secret key ring (a master key and its
-	 * associated sub-keys).
-	 *
-	 * @param secKeys the list of keys making up the ring.
-	 */
+	/// <summary>
+	/// Base constructor from a list of keys representing a secret key ring (a master key and its
+	/// associated sub-keys).
+	/// </summary>
+	/// <param name="secKeys">the list of keys making up the ring.</param>
 	public PgpSecretKeyRing(List<PgpSecretKey> secKeys) : this(CheckKeys(secKeys), new ArrayList<PgpPublicKey>()) {
 	}
 
@@ -67,14 +65,14 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		this.extraPubKeys = new ArrayList<PgpPublicKey>();
 		BcpgInputStream pIn = BcpgInputStream.Wrap(@in);
 		int initialTag = pIn.SkipMarkerAndPaddingPackets();
-		if (initialTag != IPacketTags.SECRET_KEY && initialTag != IPacketTags.SECRET_SUBKEY) {
+		if (initialTag != IPacketTags.SecretKey && initialTag != IPacketTags.SecretSubkey) {
 			throw new System.IO.IOException("secret key ring doesn't start with secret key tag: " + "tag 0x" + Integer.ToHexString(initialTag));
 		}
 		SecretKeyPacket secret = (SecretKeyPacket)pIn.ReadPacket();
 		//
 		// ignore GPG comment packets if found.
 		//
-		while (((int)pIn.NextPacketTag()) == IPacketTags.EXPERIMENTAL_2) {
+		while (((int)pIn.NextPacketTag()) == IPacketTags.Experimental2) {
 			pIn.ReadPacket();
 		}
 		TrustPacket trust = PgpKeyRing.ReadOptionalTrustPacket(pIn);
@@ -86,14 +84,14 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		PgpKeyRing.ReadUserIDs(pIn, ids, idTrusts, idSigs);
 		keys.Add(new PgpSecretKey(secret, new PgpPublicKey(secret.PublicKeyPacket, trust, keySigs, ids, idTrusts, idSigs, fingerPrintCalculator)));
 		// Read subkeys
-		while (((int)pIn.NextPacketTag()) == IPacketTags.SECRET_SUBKEY || ((int)pIn.NextPacketTag()) == IPacketTags.PUBLIC_SUBKEY) {
+		while (((int)pIn.NextPacketTag()) == IPacketTags.SecretSubkey || ((int)pIn.NextPacketTag()) == IPacketTags.PublicSubkey) {
 			try {
-				if (((int)pIn.NextPacketTag()) == IPacketTags.SECRET_SUBKEY) {
+				if (((int)pIn.NextPacketTag()) == IPacketTags.SecretSubkey) {
 					SecretSubkeyPacket sub = (SecretSubkeyPacket)pIn.ReadPacket();
 					//
 					// ignore GPG comment packets if found.
 					//
-					while (((int)pIn.NextPacketTag()) == IPacketTags.EXPERIMENTAL_2) {
+					while (((int)pIn.NextPacketTag()) == IPacketTags.Experimental2) {
 						pIn.ReadPacket();
 					}
 					TrustPacket subTrust = PgpKeyRing.ReadOptionalTrustPacket(pIn);
@@ -122,22 +120,20 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		}
 	}
 
-	/*
-	 * Return the public key for the master key.
-	 *
-	 * @return PGPPublicKey
-	 */
-	public override PgpPublicKey GetPublicKey() {
-		return ((PgpSecretKey)keys.Get(0)).PublicKey;
+	/// <summary>Return the public key for the master key.</summary>
+	/// <value>PGPPublicKey</value>
+	public override PgpPublicKey PublicKey {
+		get {
+			return ((PgpSecretKey)keys.Get(0)).PublicKey;
+		}
 	}
 
-	/*
-	 * Return the public key referred to by the passed in keyID if it
-	 * is present.
-	 *
-	 * @param keyID the full keyID of the key of interest.
-	 * @return PGPPublicKey with matching keyID, null if it is not present.
-	 */
+	/// <summary>
+	/// Return the public key referred to by the passed in keyID if it
+	/// is present.
+	/// </summary>
+	/// <param name="keyID">the full keyID of the key of interest.</param>
+	/// <returns>PGPPublicKey with matching keyID, null if it is not present.</returns>
 	public override PgpPublicKey GetPublicKey(long keyID) {
 		PgpSecretKey key = GetSecretKey(keyID);
 		if (key != null) {
@@ -152,13 +148,12 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return null;
 	}
 
-	/*
-	 * Return the public key with the passed in fingerprint if it
-	 * is present.
-	 *
-	 * @param fingerprint the full fingerprint of the key of interest.
-	 * @return PGPPublicKey with the matching fingerprint, null if it is not present.
-	 */
+	/// <summary>
+	/// Return the public key with the passed in fingerprint if it
+	/// is present.
+	/// </summary>
+	/// <param name="fingerprint">the full fingerprint of the key of interest.</param>
+	/// <returns>PGPPublicKey with the matching fingerprint, null if it is not present.</returns>
 	public override PgpPublicKey GetPublicKey(byte[] fingerprint) {
 		PgpSecretKey key = GetSecretKey(fingerprint);
 		if (key != null) {
@@ -227,15 +222,12 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return matches.Iterator();
 	}
 
-	/*
-	 * Return any keys carrying a signature issued by the key represented by keyID.
-	 *
-	 * @param keyID the key id to be matched against.
-	 * @return an iterator (possibly empty) of PGPPublicKey objects carrying signatures from keyID.
-	 */
+	/// <summary>Return any keys carrying a signature issued by the key represented by keyID.</summary>
+	/// <param name="keyID">the key id to be matched against.</param>
+	/// <returns>an iterator (possibly empty) of PGPPublicKey objects carrying signatures from keyID.</returns>
 	public override System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> GetKeysWithSignaturesBy(long keyID) {
 		List<PgpPublicKey> keysWithSigs = new ArrayList<PgpPublicKey>();
-		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> keyIt = Org.BouncyCastle.Sharpen.NetCollections.From(GetPublicKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null); keyIt.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> keyIt = Org.BouncyCastle.Sharpen.NetCollections.From(PublicKeys, (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null); keyIt.HasNext(); ) {
 			PgpPublicKey k = (PgpPublicKey)keyIt.Next();
 			global::Org.BouncyCastle.Sharpen.Iterator<PgpSignature> sigIt = Org.BouncyCastle.Sharpen.NetCollections.From(k.GetSignaturesForKeyID(keyID), (global::Org.BouncyCastle.Sharpen.Iterator<PgpSignature>)null);
 			if (sigIt.HasNext()) {
@@ -267,46 +259,42 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return keysWithSigs.Iterator();
 	}
 
-	/*
-	 * Return an iterator containing all the public keys.
-	 *
-	 * @return Iterator
-	 */
-	public override System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> GetPublicKeys() {
-		List<PgpPublicKey> pubKeys = new ArrayList<PgpPublicKey>();
-		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(GetSecretKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null); it.HasNext(); ) {
-			PgpPublicKey key = ((PgpSecretKey)it.Next()).PublicKey;
-			pubKeys.Add(key);
+	/// <summary>Return an iterator containing all the public keys.</summary>
+	/// <value>Iterator</value>
+	public override System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> PublicKeys {
+		get {
+			List<PgpPublicKey> pubKeys = new ArrayList<PgpPublicKey>();
+			for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(SecretKeys, (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null); it.HasNext(); ) {
+				PgpPublicKey key = ((PgpSecretKey)it.Next()).PublicKey;
+				pubKeys.Add(key);
+			}
+			pubKeys.AddAll(extraPubKeys);
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(Collections.UnmodifiableList(pubKeys).Iterator());
 		}
-		pubKeys.AddAll(extraPubKeys);
-		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(Collections.UnmodifiableList(pubKeys).Iterator());
 	}
 
-	/*
-	 * Return the master private key.
-	 *
-	 * @return PGPSecretKey
-	 */
-	public virtual PgpSecretKey GetSecretKey() {
-		return (PgpSecretKey)keys.Get(0);
+	/// <summary>Return the master private key.</summary>
+	/// <value>PGPSecretKey</value>
+	public virtual PgpSecretKey SecretKey {
+		get {
+			return (PgpSecretKey)keys.Get(0);
+		}
 	}
 
-	/*
-	 * Return an iterator containing all the secret keys.
-	 *
-	 * @return Iterator
-	 */
-	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSecretKey> GetSecretKeys() {
-		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSecretKey, PgpSecretKey>(Collections.UnmodifiableList(keys).Iterator());
+	/// <summary>Return an iterator containing all the secret keys.</summary>
+	/// <value>Iterator</value>
+	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSecretKey> SecretKeys {
+		get {
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSecretKey, PgpSecretKey>(Collections.UnmodifiableList(keys).Iterator());
+		}
 	}
 
-	/*
-	 * Return the secret key referred to by the passed in keyID if it
-	 * is present.
-	 *
-	 * @param keyID the full keyID of the key of interest.
-	 * @return PGPSecretKey with matching keyID, null if it is not present.
-	 */
+	/// <summary>
+	/// Return the secret key referred to by the passed in keyID if it
+	/// is present.
+	/// </summary>
+	/// <param name="keyID">the full keyID of the key of interest.</param>
+	/// <returns>PGPSecretKey with matching keyID, null if it is not present.</returns>
 	public virtual PgpSecretKey GetSecretKey(long keyID) {
 		for (int i = 0; i != keys.Size(); i++) {
 			PgpSecretKey k = (PgpSecretKey)keys.Get(i);
@@ -317,13 +305,12 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return null;
 	}
 
-	/*
-	 * Return the secret key associated with the passed in fingerprint if it
-	 * is present.
-	 *
-	 * @param fingerprint the full fingerprint of the key of interest.
-	 * @return PGPSecretKey with the matching fingerprint, null if it is not present.
-	 */
+	/// <summary>
+	/// Return the secret key associated with the passed in fingerprint if it
+	/// is present.
+	/// </summary>
+	/// <param name="fingerprint">the full fingerprint of the key of interest.</param>
+	/// <returns>PGPSecretKey with the matching fingerprint, null if it is not present.</returns>
 	public virtual PgpSecretKey GetSecretKey(byte[] fingerprint) {
 		for (int i = 0; i != keys.Size(); i++) {
 			PgpSecretKey k = (PgpSecretKey)keys.Get(i);
@@ -334,36 +321,31 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return null;
 	}
 
-	/*
-	 * Return an iterator of the public keys in the secret key ring that
-	 * have no matching private key. At the moment only personal certificate data
-	 * appears in this fashion.
-	 *
-	 * @return iterator of unattached, or extra, public keys.
-	 */
-	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> GetExtraPublicKeys() {
-		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(Collections.UnmodifiableList(extraPubKeys).Iterator());
+	/// <summary>
+	/// Return an iterator of the public keys in the secret key ring that
+	/// have no matching private key. At the moment only personal certificate data
+	/// appears in this fashion.
+	/// </summary>
+	/// <value>iterator of unattached, or extra, public keys.</value>
+	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> ExtraPublicKeys {
+		get {
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(Collections.UnmodifiableList(extraPubKeys).Iterator());
+		}
 	}
 
-	/*
-	 * Return the number of keys in the key ring.
-	 *
-	 * @return number of keys (master key + subkey).
-	 */
+	/// <summary>Return the number of keys in the key ring.</summary>
+	/// <returns>number of keys (master key + subkey).</returns>
 	public override int Count {
 		get {
 			return keys.Size();
 		}
 	}
 
-	/*
-	 * Return the OpenPGP certificate (Transferable Public Key) of this key.
-	 *
-	 * @return certificate
-	 */
+	/// <summary>Return the OpenPGP certificate (Transferable Public Key) of this key.</summary>
+	/// <returns>certificate</returns>
 	public virtual PgpPublicKeyRing ToCertificate() {
 		List<PgpPublicKey> pubKeys = new ArrayList<PgpPublicKey>();
-		global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(GetPublicKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null);
+		global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(PublicKeys, (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null);
 		while (it.HasNext()) {
 			pubKeys.Add(it.Next());
 		}
@@ -394,19 +376,16 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		}
 	}
 
-	/*
-	 * Support method for Iterable where available.
-	 */
+	/// <summary>Support method for Iterable where available.</summary>
 	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> Iterator() {
-		return Org.BouncyCastle.Sharpen.NetCollections.From(GetSecretKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null);
+		return Org.BouncyCastle.Sharpen.NetCollections.From(SecretKeys, (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null);
 	}
 
-	/*
-	 * Replace the public key set on the secret ring with the corresponding key off the public ring.
-	 *
-	 * @param secretRing secret ring to be changed.
-	 * @param publicRing public ring containing the new public key set.
-	 */
+	/// <summary>
+	/// Replace the public key set on the secret ring with the corresponding key off the public ring.
+	/// </summary>
+	/// <param name="secretRing">secret ring to be changed.</param>
+	/// <param name="publicRing">public ring containing the new public key set.</param>
 	public static PgpSecretKeyRing ReplacePublicKeys(PgpSecretKeyRing secretRing, PgpPublicKeyRing publicRing) {
 		List<PgpSecretKey> newList = new ArrayList<PgpSecretKey>(secretRing.keys.Size());
 		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> it = secretRing.keys.Iterator(); it.HasNext(); ) {
@@ -423,20 +402,19 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return new PgpSecretKeyRing(newList, extras);
 	}
 
-	/*
-	 * Either replace the public key on the corresponding secret key in the key ring if present,
-	 * or insert the public key as an extra public key in case that the secret ring does not
-	 * contain the corresponding secret key.
-	 *
-	 * @param secretRing secret key ring
-	 * @param publicKey  public key to insert or replace
-	 * @return secret key ring
-	 */
+	/// <summary>
+	/// Either replace the public key on the corresponding secret key in the key ring if present,
+	/// or insert the public key as an extra public key in case that the secret ring does not
+	/// contain the corresponding secret key.
+	/// </summary>
+	/// <param name="secretRing">secret key ring</param>
+	/// <param name="publicKey">public key to insert or replace</param>
+	/// <returns>secret key ring</returns>
 	public static PgpSecretKeyRing InsertOrReplacePublicKey(PgpSecretKeyRing secretRing, PgpPublicKey publicKey) {
 		PgpSecretKey secretKey = secretRing.GetSecretKey(publicKey.KeyId);
 		if (secretKey != null) {
 			List<PgpSecretKey> newList = new ArrayList<PgpSecretKey>(secretRing.keys.Size());
-			for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(secretRing.GetSecretKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(secretRing.SecretKeys, (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null); it.HasNext(); ) {
 				PgpSecretKey sk = (PgpSecretKey)it.Next();
 				if (sk.KeyId == publicKey.KeyId) {
 					sk = PgpSecretKey.ReplacePublicKey(secretKey, publicKey);
@@ -448,7 +426,7 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		else {
 			List<PgpPublicKey> extras = new ArrayList<PgpPublicKey>(secretRing.extraPubKeys.Size());
 			bool found = false;
-			for (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(secretRing.GetExtraPublicKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null); it.HasNext(); ) {
+			for (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(secretRing.ExtraPublicKeys, (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null); it.HasNext(); ) {
 				PgpPublicKey pk = (PgpPublicKey)it.Next();
 				if (pk.KeyId == publicKey.KeyId) {
 					extras.Add(publicKey);
@@ -465,18 +443,17 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		}
 	}
 
-	/*
-	 * Return a copy of the passed in secret key ring, with the private keys (where present) associated with the master key and sub keys
-	 * are encrypted using a new password and the passed in algorithm.
-	 *
-	 * @param ring            the PGPSecretKeyRing to be copied.
-	 * @param oldKeyDecryptor the current decryptor based on the current password for key.
-	 * @param newKeyEncryptor a new encryptor based on a new password for encrypting the secret key material.
-	 * @return the updated key ring.
-	 */
+	/// <summary>
+	/// Return a copy of the passed in secret key ring, with the private keys (where present) associated with the master key and sub keys
+	/// are encrypted using a new password and the passed in algorithm.
+	/// </summary>
+	/// <param name="ring">the PGPSecretKeyRing to be copied.</param>
+	/// <param name="oldKeyDecryptor">the current decryptor based on the current password for key.</param>
+	/// <param name="newKeyEncryptor">a new encryptor based on a new password for encrypting the secret key material.</param>
+	/// <returns>the updated key ring.</returns>
 	public static PgpSecretKeyRing CopyWithNewPassword(PgpSecretKeyRing ring, PbeSecretKeyDecryptor oldKeyDecryptor, PbeSecretKeyEncryptor newKeyEncryptor) {
 		List<PgpSecretKey> newKeys = new ArrayList<PgpSecretKey>(ring.keys.Size());
-		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> keys = Org.BouncyCastle.Sharpen.NetCollections.From(ring.GetSecretKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null); keys.HasNext(); ) {
+		for (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey> keys = Org.BouncyCastle.Sharpen.NetCollections.From(ring.SecretKeys, (global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKey>)null); keys.HasNext(); ) {
 			PgpSecretKey key = (PgpSecretKey)keys.Next();
 			if (key.IsPrivateKeyEmpty) {
 				newKeys.Add(key);
@@ -488,14 +465,13 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return new PgpSecretKeyRing(newKeys, ring.extraPubKeys);
 	}
 
-	/*
-	 * Returns a new key ring with the secret key passed in either added or
-	 * replacing an existing one with the same key ID.
-	 *
-	 * @param secRing the secret key ring to be modified.
-	 * @param secKey  the secret key to be added.
-	 * @return a new secret key ring.
-	 */
+	/// <summary>
+	/// Returns a new key ring with the secret key passed in either added or
+	/// replacing an existing one with the same key ID.
+	/// </summary>
+	/// <param name="secRing">the secret key ring to be modified.</param>
+	/// <param name="secKey">the secret key to be added.</param>
+	/// <returns>a new secret key ring.</returns>
 	public static PgpSecretKeyRing InsertSecretKey(PgpSecretKeyRing secRing, PgpSecretKey secKey) {
 		List<PgpSecretKey> keys = new ArrayList<PgpSecretKey>(secRing.keys);
 		bool found = false;
@@ -524,14 +500,13 @@ public partial class PgpSecretKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return new PgpSecretKeyRing(keys, secRing.extraPubKeys);
 	}
 
-	/*
-	 * Returns a new key ring with the secret key passed in removed from the
-	 * key ring.
-	 *
-	 * @param secRing the secret key ring to be modified.
-	 * @param secKey  the secret key to be removed.
-	 * @return a new secret key ring, or null if secKey is not found.
-	 */
+	/// <summary>
+	/// Returns a new key ring with the secret key passed in removed from the
+	/// key ring.
+	/// </summary>
+	/// <param name="secRing">the secret key ring to be modified.</param>
+	/// <param name="secKey">the secret key to be removed.</param>
+	/// <returns>a new secret key ring, or null if secKey is not found.</returns>
 	public static PgpSecretKeyRing RemoveSecretKey(PgpSecretKeyRing secRing, PgpSecretKey secKey) {
 		int count = secRing.keys.Size();
 		long keyID = secKey.KeyId;

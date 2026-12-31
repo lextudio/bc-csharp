@@ -5,26 +5,26 @@ using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 
-/*
- * <pre>
- * CMCFailInfo ::= INTEGER {
- *     badAlg          (0),
- *     badMessageCheck (1),
- *     badRequest      (2),
- *     badTime         (3),
- *     badCertId       (4),
- *     unsupportedExt  (5),
- *     mustArchiveKeys (6),
- *     badIdentity     (7),
- *     popRequired     (8),
- *     popFailed       (9),
- *     noKeyReuse      (10),
- *     internalCAError (11),
- *     tryLater        (12),
- *     authDataFail    (13)
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// CMCFailInfo ::= INTEGER {
+///     badAlg          (0),
+///     badMessageCheck (1),
+///     badRequest      (2),
+///     badTime         (3),
+///     badCertId       (4),
+///     unsupportedExt  (5),
+///     mustArchiveKeys (6),
+///     badIdentity     (7),
+///     popRequired     (8),
+///     popFailed       (9),
+///     noKeyReuse      (10),
+///     internalCAError (11),
+///     tryLater        (12),
+///     authDataFail    (13)
+/// }
+/// </code>
+/// </summary>
 public partial class CmcFailInfo : Asn1Encodable {
 	public static readonly CmcFailInfo badAlg;
 

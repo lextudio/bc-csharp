@@ -3,15 +3,13 @@ namespace Org.BouncyCastle.Crypto.Digests;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * ASCON v1.2 Digest, <a href="https://ascon.iaik.tugraz.at/">...</a> .
- * <p>
- * <a href="https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/ascon-spec-final.pdf">...</a>
- * <p>
- * ASCON v1.2 Digest with reference to C Reference Impl from: <a href="https://github.com/ascon/ascon-c">...</a> .
- *
- * @deprecated use Ascon Hash 256 Digest
- */
+/// <summary>ASCON v1.2 Digest, <see href="https://ascon.iaik.tugraz.at/">...</see> .</summary>
+/// <remarks>
+/// <para>
+/// <see href="https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/ascon-spec-final.pdf">...</see>
+/// </para><para>
+/// ASCON v1.2 Digest with reference to C Reference Impl from: <see href="https://github.com/ascon/ascon-c">...</see> .</para><para>Deprecated. use Ascon Hash 256 Digest</para>
+/// </remarks>
 public partial class AsconDigest : AsconBaseDigest {
 	public partial class AsconParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly AsconParameters AsconHash = (AsconParameters)new AsconParameters().Init("AsconHash", 0);

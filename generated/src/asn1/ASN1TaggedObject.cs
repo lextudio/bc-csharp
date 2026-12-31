@@ -5,12 +5,12 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using Objects = Org.BouncyCastle.Utilities.Objects;
 
-/*
- * ASN.1 TaggedObject - in ASN.1 notation this is any object preceded by
- * a [n] where n is some number - these are assumed to follow the construction
- * rules (as with sequences).
- */
-public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectParser {
+/// <summary>
+/// ASN.1 TaggedObject - in ASN.1 notation this is any object preceded by
+/// a [n] where n is some number - these are assumed to follow the construction
+/// rules (as with sequences).
+/// </summary>
+public abstract partial class Asn1TaggedObject : Asn1Object, IAsn1TaggedObjectParser {
 	private const int DECLARED_EXPLICIT = 1;
 
 	private const int DECLARED_IMPLICIT = 2;
@@ -136,17 +136,15 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 
 	internal readonly Asn1Encodable obj;
 
-	/*
-	 * Create a tagged object with the style given by the value of explicit.
-	 * <p>
-	 * If the object implements ASN1Choice the tag style will always be changed
-	 * to explicit in accordance with the ASN.1 encoding rules.
-	 * </p>
-	 * @param explicit true if the object is explicitly tagged.
-	 * @param tagNo the tag number for this object.
-	 * @param obj the tagged object.
-	 */
-	protected Asn1TaggedObject(bool @explicit, int tagNo, Asn1Encodable obj) : this(@explicit, IBerTags.CONTEXT_SPECIFIC, tagNo, obj) {
+	/// <summary>Create a tagged object with the style given by the value of explicit.</summary>
+	/// <param name="explicit">true if the object is explicitly tagged.</param>
+	/// <param name="tagNo">the tag number for this object.</param>
+	/// <param name="obj">the tagged object.</param>
+	/// <remarks>
+	/// If the object implements ASN1Choice the tag style will always be changed
+	/// to explicit in accordance with the ASN.1 encoding rules.
+	/// </remarks>
+	protected Asn1TaggedObject(bool @explicit, int tagNo, Asn1Encodable obj) : this(@explicit, IBerTags.ContextSpecific, tagNo, obj) {
 	}
 
 	protected Asn1TaggedObject(bool @explicit, int tagClass, int tagNo, Asn1Encodable obj) : this(@explicit ? DECLARED_EXPLICIT : DECLARED_IMPLICIT, tagClass, tagNo, obj) {
@@ -156,7 +154,7 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 		if (null == obj) {
 			throw new System.ArgumentNullException(null, "'obj' cannot be null");
 		}
-		if (tagClass == IBerTags.UNIVERSAL || (tagClass & IBerTags.PRIVATE) != tagClass) {
+		if (tagClass == IBerTags.Universal || (tagClass & IBerTags.Private) != tagClass) {
 			throw new System.ArgumentException("invalid tag class: " + tagClass);
 		}
 		this.explicitness = (obj is IAsn1Choice) ? DECLARED_EXPLICIT : explicitness;
@@ -178,7 +176,7 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 			 * TODO This seems incorrect for some cases of implicit tags e.g. if one is a
 			 * declared-implicit SET and the other a parsed object.
 			 */
-			if (this.IsExplicit() != that.IsExplicit()) {
+			if (this.IsExplicit != that.IsExplicit) {
 				return false;
 			}
 		}
@@ -187,7 +185,7 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 		if (p1 == p2) {
 			return true;
 		}
-		if (!this.IsExplicit()) {
+		if (!this.IsExplicit) {
 			try {
 				byte[] d1 = this.GetEncoded();
 				byte[] d2 = that.GetEncoded();
@@ -201,7 +199,7 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 	}
 
 	public override int GetHashCode() {
-		return (tagClass * 7919) ^ tagNo ^ (IsExplicit() ? 0x0F : 0xF0) ^ obj.ToAsn1Object().GetHashCode();
+		return (tagClass * 7919) ^ tagNo ^ (this.IsExplicit ? 0x0F : 0xF0) ^ obj.ToAsn1Object().GetHashCode();
 	}
 
 	public virtual int TagClass {
@@ -210,11 +208,8 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 		}
 	}
 
-	/*
-	 * Return the tag number associated with this object.
-	 *
-	 * @return the tag number.
-	 */
+	/// <summary>Return the tag number associated with this object.</summary>
+	/// <returns>the tag number.</returns>
 	public virtual int TagNo {
 		get {
 			return tagNo;
@@ -222,11 +217,11 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 	}
 
 	public virtual bool HasContextTag() {
-		return this.tagClass == IBerTags.CONTEXT_SPECIFIC;
+		return this.tagClass == IBerTags.ContextSpecific;
 	}
 
 	public virtual bool HasContextTag(int tagNo) {
-		return this.tagClass == IBerTags.CONTEXT_SPECIFIC && this.tagNo == tagNo;
+		return this.tagClass == IBerTags.ContextSpecific && this.tagNo == tagNo;
 	}
 
 	public virtual bool HasTag(int tagClass, int tagNo) {
@@ -237,23 +232,24 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 		return this.tagClass == tagClass;
 	}
 
-	/*
-	 * return whether or not the object may be explicitly tagged.
-	 * <p>
-	 * Note: if the object has been read from an input stream, the only
-	 * time you can be sure if isExplicit is returning the true state of
-	 * affairs is if it returns false. An implicitly tagged object may appear
-	 * to be explicitly tagged, so you need to understand the context under
-	 * which the reading was done as well, see getObject below.
-	 */
-	public virtual bool IsExplicit() {
-		// TODO New methods like 'isKnownExplicit' etc. to distinguish uncertain cases?
-		switch (explicitness) {
-		case DECLARED_EXPLICIT:
-		case PARSED_EXPLICIT:
-			return true;
-		default:
-			return false;
+	/// <summary>return whether or not the object may be explicitly tagged.</summary>
+	/// <remarks>
+	/// Note: if the object has been read from an input stream, the only
+	/// time you can be sure if isExplicit is returning the true state of
+	/// affairs is if it returns false. An implicitly tagged object may appear
+	/// to be explicitly tagged, so you need to understand the context under
+	/// which the reading was done as well, see getObject below.
+	/// </remarks>
+	public virtual bool IsExplicit {
+		get {
+			// TODO New methods like 'isKnownExplicit' etc. to distinguish uncertain cases?
+			switch (explicitness) {
+			case DECLARED_EXPLICIT:
+			case PARSED_EXPLICIT:
+				return true;
+			default:
+				return false;
+			}
 		}
 	}
 
@@ -267,38 +263,44 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 		}
 	}
 
-	/*
-	 * Needed for open types, until we have better type-guided parsing support. Use sparingly for other
-	 * purposes, and prefer {@link #getExplicitBaseTagged()}, {@link #getImplicitBaseTagged(int, int)} or
-	 * {@link #getBaseUniversal(boolean, int)} where possible. Before using, check for matching tag
-	 * {@link #getTagClass() class} and {@link #getTagNo() number}.
-	 */
-	public virtual Asn1Encodable GetBaseObject() {
-		return obj is Asn1Encodable ? (Asn1Encodable)obj : obj.ToAsn1Object();
+	/// <summary>
+	/// Needed for open types, until we have better type-guided parsing support. Use sparingly for other
+	/// purposes, and prefer <see cref="Asn1TaggedObject.ExplicitBaseTagged"/>, <see cref="Asn1TaggedObject.GetImplicitBaseTagged"/> or
+	/// <see cref="Asn1TaggedObject.GetBaseUniversal"/> where possible. Before using, check for matching tag
+	/// <see cref="Asn1TaggedObject.TagClass">class</see> and <see cref="Asn1TaggedObject.TagNo">number</see>.
+	/// </summary>
+	public virtual Asn1Encodable BaseObject {
+		get {
+			return obj is Asn1Encodable ? (Asn1Encodable)obj : obj.ToAsn1Object();
+		}
 	}
 
-	/*
-	 * Needed for open types, until we have better type-guided parsing support. Use
-	 * sparingly for other purposes, and prefer {@link #getExplicitBaseTagged()} or
-	 * {@link #getBaseUniversal(boolean, int)} where possible. Before using, check
-	 * for matching tag {@link #getTagClass() class} and {@link #getTagNo() number}.
-	 */
-	public virtual Asn1Encodable GetExplicitBaseObject() {
-		if (!IsExplicit()) {
-			throw new System.InvalidOperationException("object implicit - explicit expected.");
+	/// <summary>
+	/// Needed for open types, until we have better type-guided parsing support. Use
+	/// sparingly for other purposes, and prefer <see cref="Asn1TaggedObject.ExplicitBaseTagged"/> or
+	/// <see cref="Asn1TaggedObject.GetBaseUniversal"/> where possible. Before using, check
+	/// for matching tag <see cref="Asn1TaggedObject.TagClass">class</see> and <see cref="Asn1TaggedObject.TagNo">number</see>.
+	/// </summary>
+	public virtual Asn1Encodable ExplicitBaseObject {
+		get {
+			if (!this.IsExplicit) {
+				throw new System.InvalidOperationException("object implicit - explicit expected.");
+			}
+			return obj is Asn1Encodable ? (Asn1Encodable)obj : obj.ToAsn1Object();
 		}
-		return obj is Asn1Encodable ? (Asn1Encodable)obj : obj.ToAsn1Object();
 	}
 
-	public virtual Asn1TaggedObject GetExplicitBaseTagged() {
-		if (!IsExplicit()) {
-			throw new System.InvalidOperationException("object implicit - explicit expected.");
+	public virtual Asn1TaggedObject ExplicitBaseTagged {
+		get {
+			if (!this.IsExplicit) {
+				throw new System.InvalidOperationException("object implicit - explicit expected.");
+			}
+			return FromExplicit(obj.ToAsn1Object());
 		}
-		return FromExplicit(obj.ToAsn1Object());
 	}
 
 	public virtual Asn1TaggedObject GetImplicitBaseTagged(int baseTagClass, int baseTagNo) {
-		if (baseTagClass == IBerTags.UNIVERSAL || (baseTagClass & IBerTags.PRIVATE) != baseTagClass) {
+		if (baseTagClass == IBerTags.Universal || (baseTagClass & IBerTags.Private) != baseTagClass) {
 			throw new System.ArgumentException("invalid base tag class: " + baseTagClass);
 		}
 		switch (explicitness) {
@@ -315,17 +317,20 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 		}
 	}
 
-	/*
-	 * Note: tagged objects are generally context dependent. Before trying to
-	 * extract a tagged object this way, make sure you have checked that both the
-	 * {@link #getTagClass() tag class} and {@link #getTagNo() tag number} match
-	 * what you are looking for.
-	 *
-	 * @param declaredExplicit Whether the tagged type for this object was declared
-	 *                         EXPLICIT.
-	 * @param tagNo            The universal {@link BERTags tag number} of the
-	 *                         expected base object.
-	 */
+	/// <summary>
+	/// Note: tagged objects are generally context dependent. Before trying to
+	/// extract a tagged object this way, make sure you have checked that both the
+	/// <see cref="Asn1TaggedObject.TagClass">tag class</see> and <see cref="Asn1TaggedObject.TagNo">tag number</see> match
+	/// what you are looking for.
+	/// </summary>
+	/// <param name="declaredExplicit">
+	/// Whether the tagged type for this object was declared
+	///                         EXPLICIT.
+	/// </param>
+	/// <param name="tagNo">
+	/// The universal <see cref="IBerTags">tag number</see> of the
+	///                         expected base object.
+	/// </param>
 	public virtual Asn1Object GetBaseUniversal(bool declaredExplicit, int tagNo) {
 		Asn1UniversalType universalType = Asn1UniversalTypes.Get(tagNo);
 		if (null == universalType) {
@@ -336,7 +341,7 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 
 	public virtual Asn1Object GetBaseUniversal(bool declaredExplicit, Asn1UniversalType universalType) {
 		if (declaredExplicit) {
-			if (!IsExplicit()) {
+			if (!this.IsExplicit) {
 				throw new System.InvalidOperationException("object implicit - explicit expected.");
 			}
 			return universalType.FromExplicit(obj.ToAsn1Object());
@@ -363,27 +368,27 @@ public abstract partial class Asn1TaggedObject : Asn1Object, Asn1TaggedObjectPar
 	public virtual IAsn1Convertible ParseBaseUniversal(bool declaredExplicit, int baseTagNo) {
 		Asn1Object primitive = GetBaseUniversal(declaredExplicit, baseTagNo);
 		switch (baseTagNo) {
-		case IBerTags.BIT_STRING:
+		case IBerTags.BitString:
 			return ((DerBitString)primitive).Parser();
-		case IBerTags.OCTET_STRING:
+		case IBerTags.OctetString:
 			return ((Asn1OctetString)primitive).Parser;
-		case IBerTags.SEQUENCE:
+		case IBerTags.Sequence:
 			return ((Asn1Sequence)primitive).Parser;
-		case IBerTags.SET:
+		case IBerTags.Set:
 			return ((Asn1Set)primitive).Parser;
 		}
 		return primitive;
 	}
 
 	public virtual IAsn1Convertible ParseExplicitBaseObject() {
-		return GetExplicitBaseObject();
+		return ExplicitBaseObject;
 	}
 
-	public virtual Asn1TaggedObjectParser ParseExplicitBaseTagged() {
-		return GetExplicitBaseTagged();
+	public virtual IAsn1TaggedObjectParser ParseExplicitBaseTagged() {
+		return ExplicitBaseTagged;
 	}
 
-	public virtual Asn1TaggedObjectParser ParseImplicitBaseTagged(int baseTagClass, int baseTagNo) {
+	public virtual IAsn1TaggedObjectParser ParseImplicitBaseTagged(int baseTagClass, int baseTagNo) {
 		return GetImplicitBaseTagged(baseTagClass, baseTagNo);
 	}
 

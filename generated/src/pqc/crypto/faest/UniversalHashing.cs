@@ -2,31 +2,31 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Universal hashing for FAEST v2.0.
- * <p>
- * Three families of hash, all parameterised by &lambda; &isin; {128, 192, 256}:
- * <ul>
- *   <li><b>vole_hash</b> &mdash; a polynomial universal hash over the witness
- *       used for VOLE-in-the-Head consistency checks. Output: &lambda;-bit
- *       digest plus a {@link FaestParameters#UNIVERSAL_HASH_B}-byte tail.</li>
- *   <li><b>zk_hash</b> &mdash; a streaming polynomial accumulator used inside
- *       the zero-knowledge proof. Init / Update / Finalize state machine.</li>
- *   <li><b>leaf_hash</b> &mdash; a single-input hash over the BAVC leaves,
- *       using the extended GF(2<sup>3&lambda;</sup>) field.</li>
- * </ul>
- * <p>
- * Source of truth: {@code universal_hashing.c}.
- */
+/// <summary>Universal hashing for FAEST v2.0.</summary>
+/// <remarks>
+/// <para>
+/// Three families of hash, all parameterised by &amp;lambda; &amp;isin; {128, 192, 256}:
+/// </para><list type="bullet">
+///   <item><description>vole_hash — a polynomial universal hash over the witness
+///       used for VOLE-in-the-Head consistency checks. Output: &amp;lambda;-bit
+///       digest plus a <see cref="FaestParameters.UniversalHashB"/>-byte tail.</description></item>
+///   <item><description>zk_hash — a streaming polynomial accumulator used inside
+///       the zero-knowledge proof. Init / Update / Finalize state machine.</description></item>
+///   <item><description>leaf_hash — a single-input hash over the BAVC leaves,
+///       using the extended GF(23&amp;lambda;) field.</description></item>
+/// </list>
+/// <para>
+/// Source of truth: <c>universal_hashing.c</c>.</para>
+/// </remarks>
 internal sealed partial class UniversalHashing {
 	private UniversalHashing() {
 	}
 
 	// ===== vole_hash =====
-	/*
-	 * Lambda-dispatched vole_hash. Writes (&lambda;/8 + {@link FaestParameters#UNIVERSAL_HASH_B})
-	 * bytes into {@code h}. faest-ref: {@code vole_hash}, universal_hashing.c:145.
-	 */
+	/// <summary>
+	/// Lambda-dispatched vole_hash. Writes (&amp;lambda;/8 + <see cref="FaestParameters.UniversalHashB"/>)
+	/// bytes into <c>h</c>. faest-ref: <c>vole_hash</c>, universal_hashing.c:145.
+	/// </summary>
 	internal static void VoleHash(byte[] h, int hOff, byte[] sd, int sdOff, byte[] x, int xOff, int ell, int lambda) {
 		switch (lambda) {
 		case 256:
@@ -41,7 +41,7 @@ internal sealed partial class UniversalHashing {
 		}
 	}
 
-	/* faest-ref: {@code vole_hash_128}, universal_hashing.c:40. */
+	/// <summary>faest-ref: <c>vole_hash_128</c>, universal_hashing.c:40.</summary>
 	internal static void VoleHash128(byte[] h, int hOff, byte[] sd, int sdOff, byte[] x, int xOff, int ell) {
 		int bytes = Bf128.BYTES;
 		// sd layout: r0||r1||r2||r3||s||t
@@ -89,11 +89,11 @@ internal sealed partial class UniversalHashing {
 		Bf128.AddInPlace(h3, 0, tmpMul, 0);
 		Bf128.Store(h, hOff, h2, 0);
 		Bf128.Store(tmp, 0, h3, 0);
-		JavaSystem.Arraycopy(tmp, 0, h, hOff + bytes, FaestParameters.UNIVERSAL_HASH_B);
-		XorInto(h, hOff, x, x1Off, bytes + FaestParameters.UNIVERSAL_HASH_B);
+		JavaSystem.Arraycopy(tmp, 0, h, hOff + bytes, FaestParameters.UniversalHashB);
+		XorInto(h, hOff, x, x1Off, bytes + FaestParameters.UniversalHashB);
 	}
 
-	/* faest-ref: {@code vole_hash_192}, universal_hashing.c:75. */
+	/// <summary>faest-ref: <c>vole_hash_192</c>, universal_hashing.c:75.</summary>
 	internal static void VoleHash192(byte[] h, int hOff, byte[] sd, int sdOff, byte[] x, int xOff, int ell) {
 		int bytes = Bf192.BYTES;
 		long[] r0 = new long[Bf192.LIMBS];
@@ -136,11 +136,11 @@ internal sealed partial class UniversalHashing {
 		Bf192.AddInPlace(h3, 0, tmpMul, 0);
 		Bf192.Store(h, hOff, h2, 0);
 		Bf192.Store(tmp, 0, h3, 0);
-		JavaSystem.Arraycopy(tmp, 0, h, hOff + bytes, FaestParameters.UNIVERSAL_HASH_B);
-		XorInto(h, hOff, x, x1Off, bytes + FaestParameters.UNIVERSAL_HASH_B);
+		JavaSystem.Arraycopy(tmp, 0, h, hOff + bytes, FaestParameters.UniversalHashB);
+		XorInto(h, hOff, x, x1Off, bytes + FaestParameters.UniversalHashB);
 	}
 
-	/* faest-ref: {@code vole_hash_256}, universal_hashing.c:110. */
+	/// <summary>faest-ref: <c>vole_hash_256</c>, universal_hashing.c:110.</summary>
 	internal static void VoleHash256(byte[] h, int hOff, byte[] sd, int sdOff, byte[] x, int xOff, int ell) {
 		int bytes = Bf256.BYTES;
 		long[] r0 = new long[Bf256.LIMBS];
@@ -183,19 +183,19 @@ internal sealed partial class UniversalHashing {
 		Bf256.AddInPlace(h3, 0, tmpMul, 0);
 		Bf256.Store(h, hOff, h2, 0);
 		Bf256.Store(tmp, 0, h3, 0);
-		JavaSystem.Arraycopy(tmp, 0, h, hOff + bytes, FaestParameters.UNIVERSAL_HASH_B);
-		XorInto(h, hOff, x, x1Off, bytes + FaestParameters.UNIVERSAL_HASH_B);
+		JavaSystem.Arraycopy(tmp, 0, h, hOff + bytes, FaestParameters.UniversalHashB);
+		XorInto(h, hOff, x, x1Off, bytes + FaestParameters.UniversalHashB);
 	}
 
-	/*
-	 * Polynomial-in-t hash of the witness as a sequence of 64-bit blocks,
-	 * walking the witness in reverse and zero-padding the final partial block.
-	 * faest-ref: {@code compute_h1}, universal_hashing.c:16.
-	 */
+	/// <summary>
+	/// Polynomial-in-t hash of the witness as a sequence of 64-bit blocks,
+	/// walking the witness in reverse and zero-padding the final partial block.
+	/// faest-ref: <c>compute_h1</c>, universal_hashing.c:16.
+	/// </summary>
 	private static long ComputeH1(long t, byte[] x, int xOff, int lambdaBits, int ell) {
 		int lambdaBytes = lambdaBits / 8;
 		int lengthLambda = (ell + 3 * lambdaBits - 1) / lambdaBits;
-		byte[] tmp = new byte[FaestParameters.MAX_LAMBDA / 8];
+		byte[] tmp = new byte[FaestParameters.MaxLambda / 8];
 		int tailLen = (ell + lambdaBits) % lambdaBits == 0 ? lambdaBytes : ((ell + lambdaBits) % lambdaBits) / 8;
 		JavaSystem.Arraycopy(x, xOff + (lengthLambda - 1) * lambdaBytes, tmp, 0, tailLen);
 		long h1 = 0L;
@@ -218,17 +218,18 @@ internal sealed partial class UniversalHashing {
 	}
 
 	// ===== zk_hash =====
-	/*
-	 * Streaming polynomial accumulator over GF(2<sup>&lambda;</sup>) for FAEST's
-	 * zero-knowledge proof. State: {@code (h0, h1)} BF&lambda; accumulators
-	 * driven by multipliers {@code s} (BF&lambda;) and {@code t} (bf64); the
-	 * seed {@code sd} provides {@code r0, r1} at finalization.
-	 * <p>
-	 * faest-ref: {@code zk_hash_128_ctx} / {@code zk_hash_128_init} / update /
-	 * finalize, universal_hashing.c:159-182. The 192/256 variants are inlined
-	 * subclasses that override only the limb count and the field statics they
-	 * dispatch to.
-	 */
+	/// <summary>
+	/// Streaming polynomial accumulator over GF(2&amp;lambda;) for FAEST's
+	/// zero-knowledge proof. State: <c>(h0, h1)</c> BF&amp;lambda; accumulators
+	/// driven by multipliers <c>s</c> (BF&amp;lambda;) and <c>t</c> (bf64); the
+	/// seed <c>sd</c> provides <c>r0, r1</c> at finalization.
+	/// </summary>
+	/// <remarks>
+	/// faest-ref: <c>zk_hash_128_ctx</c> / <c>zk_hash_128_init</c> / update /
+	/// finalize, universal_hashing.c:159-182. The 192/256 variants are inlined
+	/// subclasses that override only the limb count and the field statics they
+	/// dispatch to.
+	/// </remarks>
 	internal sealed partial class ZkHash128 {
 		internal readonly long[] h0 = new long[Bf128.LIMBS];
 
@@ -255,7 +256,7 @@ internal sealed partial class UniversalHashing {
 			this.t = Bf64.Load(sd, sdOff + 3 * Bf128.BYTES);
 		}
 
-		/* Absorb one element {@code v}: h0 := h0*s + v; h1 := h1*t + v. */
+		/// <summary>Absorb one element <c>v</c>: h0 := h0*s + v; h1 := h1*t + v.</summary>
 		internal void Update(long[] v, int vOff) {
 			Bf128.Mul(tmp, 0, h0, 0, s, 0);
 			Bf128.Add(h0, 0, tmp, 0, v, vOff);
@@ -263,7 +264,7 @@ internal sealed partial class UniversalHashing {
 			Bf128.Add(h1, 0, tmp, 0, v, vOff);
 		}
 
-		/* Squeeze: h = r0*h0 + r1*h1 + x1. */
+		/// <summary>Squeeze: h = r0*h0 + r1*h1 + x1.</summary>
 		internal void Finalize(byte[] h, int hOff, long[] x1, int x1Off) {
 			long[] r0 = new long[Bf128.LIMBS];
 			Bf128.Load(r0, 0, sd, sdOff);
@@ -372,10 +373,10 @@ internal sealed partial class UniversalHashing {
 	}
 
 	// ===== leaf_hash =====
-	/*
-	 * Lambda-dispatched leaf_hash. faest-ref: {@code leaf_hash},
-	 * universal_hashing.c:299.
-	 */
+	/// <summary>
+	/// Lambda-dispatched leaf_hash. faest-ref: <c>leaf_hash</c>,
+	/// universal_hashing.c:299.
+	/// </summary>
 	internal static void LeafHash(byte[] h, int hOff, byte[] sd, int sdOff, byte[] x, int xOff, int lambda) {
 		switch (lambda) {
 		case 256:
@@ -390,7 +391,7 @@ internal sealed partial class UniversalHashing {
 		}
 	}
 
-	/* faest-ref: {@code leaf_hash_128}, universal_hashing.c:263. */
+	/// <summary>faest-ref: <c>leaf_hash_128</c>, universal_hashing.c:263.</summary>
 	internal static void LeafHash128(byte[] h, int hOff, byte[] sd, int sdOff, byte[] x, int xOff) {
 		long[] u = new long[Bf384.LIMBS];
 		Bf384.Load(u, 0, sd, sdOff);
@@ -404,7 +405,7 @@ internal sealed partial class UniversalHashing {
 		Bf384.Store(h, hOff, @out, 0);
 	}
 
-	/* faest-ref: {@code leaf_hash_192}, universal_hashing.c:275. */
+	/// <summary>faest-ref: <c>leaf_hash_192</c>, universal_hashing.c:275.</summary>
 	internal static void LeafHash192(byte[] h, int hOff, byte[] sd, int sdOff, byte[] x, int xOff) {
 		long[] u = new long[Bf576.LIMBS];
 		Bf576.Load(u, 0, sd, sdOff);
@@ -418,7 +419,7 @@ internal sealed partial class UniversalHashing {
 		Bf576.Store(h, hOff, @out, 0);
 	}
 
-	/* faest-ref: {@code leaf_hash_256}, universal_hashing.c:287. */
+	/// <summary>faest-ref: <c>leaf_hash_256</c>, universal_hashing.c:287.</summary>
 	internal static void LeafHash256(byte[] h, int hOff, byte[] sd, int sdOff, byte[] x, int xOff) {
 		long[] u = new long[Bf768.LIMBS];
 		Bf768.Load(u, 0, sd, sdOff);
@@ -433,7 +434,7 @@ internal sealed partial class UniversalHashing {
 	}
 
 	// ===== helpers =====
-	/* {@code dst[off..off+len] ^= src[srcOff..srcOff+len]}. */
+	/// <summary><c>dst[off..off+len] ^= src[srcOff..srcOff+len]</c>.</summary>
 	private static void XorInto(byte[] dst, int off, byte[] src, int srcOff, int len) {
 		for (int i = 0; i < len; i++) {
 			dst[off + i] ^= src[srcOff + i];

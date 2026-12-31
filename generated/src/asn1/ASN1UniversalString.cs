@@ -3,10 +3,10 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * ASN.1 UniversalString object - encodes UNICODE (ISO 10646) characters using 32-bit format. In Java we
- * have no way of representing this directly so we rely on byte arrays to carry these.
- */
+/// <summary>
+/// ASN.1 UniversalString object - encodes UNICODE (ISO 10646) characters using 32-bit format. In Java we
+/// have no way of representing this directly so we rely on byte arrays to carry these.
+/// </summary>
 public abstract partial class Asn1UniversalString : DerStringBase, IAsn1String {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -17,18 +17,17 @@ public abstract partial class Asn1UniversalString : DerStringBase, IAsn1String {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1UniversalString), IBerTags.UNIVERSAL_STRING);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1UniversalString), IBerTags.UniversalString);
 
 	private static readonly char[] table = new char[] { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
 
-	/*
-	 * Return a Universal String from the passed in object.
-	 *
-	 * @param obj an ASN1UniversalString or an object that can be converted into
-	 *            one.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1UniversalString instance, or null
-	 */
+	/// <summary>Return a Universal String from the passed in object.</summary>
+	/// <param name="obj">
+	/// an ASN1UniversalString or an object that can be converted into
+	///            one.
+	/// </param>
+	/// <returns>an ASN1UniversalString instance, or null</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1UniversalString GetInstance(object obj) {
 		if (obj == null || obj is Asn1UniversalString) {
 			return (Asn1UniversalString)obj;
@@ -50,15 +49,14 @@ public abstract partial class Asn1UniversalString : DerStringBase, IAsn1String {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return a Universal String from a tagged object.
-	 *
-	 * @param taggedObject      the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly tagged false
-	 *                 otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot be converted.
-	 * @return a ASN1UniversalString instance, or null
-	 */
+	/// <summary>Return a Universal String from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly tagged false
+	///                 otherwise.
+	/// </param>
+	/// <returns>a ASN1UniversalString instance, or null</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the tagged object cannot be converted.</remarks>
 	public static Asn1UniversalString GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1UniversalString)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -73,19 +71,21 @@ public abstract partial class Asn1UniversalString : DerStringBase, IAsn1String {
 		this.contents = clone ? Arrays.Clone(contents) : contents;
 	}
 
-	public override string GetString() {
-		int dl = contents.Length;
-		StringBuilder buf = new StringBuilder(3 + 2 * (Asn1OutputStream.GetLengthOfDL(dl) + dl));
-		buf.Append("#1C");
-		EncodeHexDL(buf, dl);
-		for (int i = 0; i < dl; ++i) {
-			EncodeHexByte(buf, (sbyte)contents[i]);
+	public override string String {
+		get {
+			int dl = contents.Length;
+			StringBuilder buf = new StringBuilder(3 + 2 * (Asn1OutputStream.GetLengthOfDL(dl) + dl));
+			buf.Append("#1C");
+			EncodeHexDL(buf, dl);
+			for (int i = 0; i < dl; ++i) {
+				EncodeHexByte(buf, (sbyte)contents[i]);
+			}
+			return buf.ToString();
 		}
-		return buf.ToString();
 	}
 
 	public override string ToString() {
-		return GetString();
+		return String;
 	}
 
 	public byte[] GetOctets() {
@@ -101,7 +101,7 @@ public abstract partial class Asn1UniversalString : DerStringBase, IAsn1String {
 	}
 
 	internal sealed override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.UNIVERSAL_STRING, contents);
+		@out.WriteEncodingDL(withTag, IBerTags.UniversalString, contents);
 	}
 
 	public sealed override bool Asn1Equals(Asn1Object other) {

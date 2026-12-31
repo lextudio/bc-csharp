@@ -9,11 +9,8 @@ public partial class FastCrc24 : Crc24 {
 
 	private static readonly int[] TABLE16;
 
-	/*
-	 * Fast CRC-24 implementation using a lookup table to handle multiple bits at a time.
-	 * <p>
-	 * Compare: Sarwate, Dilip V. "Computation of cyclic redundancy checks via table look-up."
-	 */
+	/// <summary>Fast CRC-24 implementation using a lookup table to handle multiple bits at a time.</summary>
+	/// <remarks>Compare: Sarwate, Dilip V. "Computation of cyclic redundancy checks via table look-up."</remarks>
 	public FastCrc24() {
 	}
 
@@ -33,7 +30,7 @@ public partial class FastCrc24 : Crc24 {
 			int[] table16 = new int[256];
 			int crc = 0x800000;
 			for (int i = 1; i < 256; i <<= 1) {
-				int carry = ((crc << 8) >> 31) & Crc24.CRC24_POLY;
+				int carry = ((crc << 8) >> 31) & Crc24.Crc24Poly;
 				crc = (crc << 1) ^ carry;
 				for (int j = 0; j < i; ++j) {
 					table0[i + j] = crc ^ table0[j];

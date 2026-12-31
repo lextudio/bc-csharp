@@ -4,62 +4,63 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * Fast subgroup-membership tests for BLS12-381 G1 and G2, replacing the
- * naive {@code [r] * P == 0} scalar multiplication (255-bit).
- * <p>
- * For G1: the GLV endomorphism &sigma;(x, y) = (&beta;&middot;x, y), where
- * &beta; is the primitive cube root of unity in Fp for which &sigma; has
- * eigenvalue -x&sup2; on G1. The test {@code σ(P) == [-x²] P} holds if and
- * only if P has order r (M. Scott, "A note on group membership tests for G1,
- * G2 and GT on BLS pairing-friendly curves", IACR ePrint 2021/1130), and
- * {@code [x²] P} is two multiplications by the 64-bit |x|, which has only six
- * bits set.
- * <p>
- * For G2: the untwist-Frobenius-twist endomorphism &psi; has eigenvalue
- * x (the BLS parameter) on G2. The test {@code ψ(P) == [x] P} reduces
- * the scalar to ~64 bits, and &psi; itself is essentially free
- * (one Fp&sup2; conjugation + one Fp&sup2; multiplication per coordinate).
- * <p>
- * Both checks assume the input is already on the corresponding curve;
- * verifying the curve equation is the caller's responsibility (and is done
- * implicitly by {@link BLS12_381G2Point#of} for G2 and by
- * {@link BLS12_381BasicScheme#keyValidate} for G1).
- */
+/// <summary>
+/// Fast subgroup-membership tests for BLS12-381 G1 and G2, replacing the
+/// naive <c>[r] * P == 0</c> scalar multiplication (255-bit).
+/// </summary>
+/// <remarks>
+/// <para>
+/// For G1: the GLV endomorphism &amp;sigma;(x, y) = (&amp;beta;&amp;middot;x, y), where
+/// &amp;beta; is the primitive cube root of unity in Fp for which &amp;sigma; has
+/// eigenvalue -x&amp;sup2; on G1. The test <c>σ(P) == [-x²] P</c> holds if and
+/// only if P has order r (M. Scott, "A note on group membership tests for G1,
+/// G2 and GT on BLS pairing-friendly curves", IACR ePrint 2021/1130), and
+/// <c>[x²] P</c> is two multiplications by the 64-bit |x|, which has only six
+/// bits set.
+/// </para><para>
+/// For G2: the untwist-Frobenius-twist endomorphism &amp;psi; has eigenvalue
+/// x (the BLS parameter) on G2. The test <c>ψ(P) == [x] P</c> reduces
+/// the scalar to ~64 bits, and &amp;psi; itself is essentially free
+/// (one Fp&amp;sup2; conjugation + one Fp&amp;sup2; multiplication per coordinate).
+/// </para><para>
+/// Both checks assume the input is already on the corresponding curve;
+/// verifying the curve equation is the caller's responsibility (and is done
+/// implicitly by <see cref="Bls12_381G2Point.Of"/> for G2 and by
+/// <see cref="Bls12_381BasicScheme.KeyValidate"/> for G1).</para>
+/// </remarks>
 public partial class Bls12_381SubgroupCheck {
-	/* BLS12-381 trace parameter x: -0xd201000000010000. */
+	/// <summary>BLS12-381 trace parameter x: -0xd201000000010000.</summary>
 	private static readonly BigInteger X;
 
-	/* |x|, the absolute value of the trace parameter. */
+	/// <summary>|x|, the absolute value of the trace parameter.</summary>
 	private static readonly BigInteger ABS_X;
 
-	/*
-	 * Primitive cube root of unity in Fp: &beta; satisfies
-	 * &beta;&sup2; + &beta; + 1 &equiv; 0 (mod p). Of the two roots,
-	 * {@code (-1 ± sqrt(-3))/2}, the static initialiser takes the one for
-	 * which &sigma; acts as {@code [-x²]} on the generator, the direction
-	 * the G1 test needs, and sanity-checks &beta;&sup2; + &beta; + 1 &equiv; 0.
-	 */
+	/// <summary>
+	/// Primitive cube root of unity in Fp: &amp;beta; satisfies
+	/// &amp;beta;&amp;sup2; + &amp;beta; + 1 &amp;equiv; 0 (mod p). Of the two roots,
+	/// <c>(-1 ± sqrt(-3))/2</c>, the static initialiser takes the one for
+	/// which &amp;sigma; acts as <c>[-x²]</c> on the generator, the direction
+	/// the G1 test needs, and sanity-checks &amp;beta;&amp;sup2; + &amp;beta; + 1 &amp;equiv; 0.
+	/// </summary>
 	private static readonly BigInteger BETA;
 
-	/* &psi; coefficient for G2 x-coordinate: 1 / ((1 + I)^((p - 1) / 3)) in Fp&sup2;. */
+	/// <summary>&amp;psi; coefficient for G2 x-coordinate: 1 / ((1 + I)^((p - 1) / 3)) in Fp&amp;sup2;.</summary>
 	private static readonly Fp2Element PSI_X;
 
-	/* &psi; coefficient for G2 y-coordinate: 1 / ((1 + I)^((p - 1) / 2)) in Fp&sup2;. */
+	/// <summary>&amp;psi; coefficient for G2 y-coordinate: 1 / ((1 + I)^((p - 1) / 2)) in Fp&amp;sup2;.</summary>
 	private static readonly Fp2Element PSI_Y;
 
 	private Bls12_381SubgroupCheck() {
 	}
 
-	/*
-	 * The GLV endomorphism on G1: &sigma;(x, y) = (&beta;&middot;x, y).
-	 * <p>
-	 * Exposed for cross-package layered testing (the test classes live in
-	 * {@code org.bouncycastle.crypto.hash2curve.test} and need direct access
-	 * to the endomorphism for verification against the naive
-	 * {@code [r] * P == 0} check). Not part of the intended public API of
-	 * this class — production callers should use {@link #isInG1Subgroup}.
-	 */
+	/// <summary>The GLV endomorphism on G1: &amp;sigma;(x, y) = (&amp;beta;&amp;middot;x, y).</summary>
+	/// <remarks>
+	/// Exposed for cross-package layered testing (the test classes live in
+	/// <c>org.bouncycastle.crypto.hash2curve.test</c> and need direct access
+	/// to the endomorphism for verification against the naive
+	/// <c>[r] * P == 0</c> check). Not part of the intended public API of
+	/// this class — production callers should use <see cref="Bls12_381SubgroupCheck.IsInG1Subgroup"/>.
+	/// </remarks>
 	public static ECPoint SigmaG1(ECPoint p) {
 		if (p.IsInfinity) {
 			return p;
@@ -71,27 +72,27 @@ public partial class Bls12_381SubgroupCheck {
 		return normalised.Curve.CreatePoint(xBeta, y);
 	}
 
-	/*
-	 * The untwist-Frobenius-twist endomorphism on G2:
-	 * {@code (x, y) -> (conjugate(x) * PSI_X, conjugate(y) * PSI_Y)}.
-	 * <p>
-	 * Exposed for cross-package layered testing (see {@link #sigmaG1} for
-	 * the rationale). Not part of the intended public API of this class —
-	 * production callers should use {@link #isInG2Subgroup}.
-	 */
+	/// <summary>
+	/// The untwist-Frobenius-twist endomorphism on G2:
+	/// <c>(x, y) -&gt; (conjugate(x) * PSI_X, conjugate(y) * PSI_Y)</c>.
+	/// </summary>
+	/// <remarks>
+	/// Exposed for cross-package layered testing (see <see cref="Bls12_381SubgroupCheck.SigmaG1"/> for
+	/// the rationale). Not part of the intended public API of this class —
+	/// production callers should use <see cref="Bls12_381SubgroupCheck.IsInG2Subgroup"/>.
+	/// </remarks>
 	public static Bls12_381G2Point PsiG2(Bls12_381G2Point p) {
-		if (p.IsInfinity()) {
+		if (p.IsInfinity) {
 			return p;
 		}
 		return Bls12_381G2Point.OfUnchecked(p.X().Frobenius().Mul(PSI_X), p.Y().Frobenius().Mul(PSI_Y));
 	}
 
-	/*
-	 * Test G1 prime-order subgroup membership.
-	 * <p>
-	 * Returns {@code true} iff {@code σ(P) == [-x²] P}, which is
-	 * equivalent to {@code [r] P == 0} for any P on E(Fp).
-	 */
+	/// <summary>Test G1 prime-order subgroup membership.</summary>
+	/// <remarks>
+	/// Returns <c>true</c> iff <c>σ(P) == [-x²] P</c>, which is
+	/// equivalent to <c>[r] P == 0</c> for any P on E(Fp).
+	/// </remarks>
 	public static bool IsInG1Subgroup(ECPoint p) {
 		if (p == null) {
 			return false;
@@ -103,13 +104,13 @@ public partial class Bls12_381SubgroupCheck {
 		return SigmaIsMinusXSquared(normalised.AffineXCoord.ToBigInteger(), normalised.AffineYCoord.ToBigInteger(), BETA);
 	}
 
-	/*
-	 * {@code (beta * x, y) == -[x²](x, y)} for an affine point (x, y) on E(Fp),
-	 * with {@code [x²]} computed as two multiplications by |x| in Jacobian
-	 * coordinates and compared without an inversion: {@code (X, Y, Z)}
-	 * equals {@code (beta * x, -y)} iff {@code X == beta * x * Z²} and
-	 * {@code Y == -y * Z³}. The left side is never the point at infinity.
-	 */
+	/// <summary>
+	/// <c>(beta * x, y) == -[x²](x, y)</c> for an affine point (x, y) on E(Fp),
+	/// with <c>[x²]</c> computed as two multiplications by |x| in Jacobian
+	/// coordinates and compared without an inversion: <c>(X, Y, Z)</c>
+	/// equals <c>(beta * x, -y)</c> iff <c>X == beta * x * Z²</c> and
+	/// <c>Y == -y * Z³</c>. The left side is never the point at infinity.
+	/// </summary>
 	private static bool SigmaIsMinusXSquared(BigInteger x, BigInteger y, BigInteger beta) {
 		int[] xe = Fp(x);
 		int[] ye = Fp(y);
@@ -157,7 +158,7 @@ public partial class Bls12_381SubgroupCheck {
 		return z;
 	}
 
-	/* {@code [|x|] P} by left-to-right double-and-add: 63 doublings, 5 additions. */
+	/// <summary><c>[|x|] P</c> by left-to-right double-and-add: 63 doublings, 5 additions.</summary>
 	private static int[][] JacobianMulAbsX(int[][] p) {
 		int[][] r = p;
 		for (int i = ABS_X.BitLength() - 2; i >= 0; --i) {
@@ -169,7 +170,7 @@ public partial class Bls12_381SubgroupCheck {
 		return r;
 	}
 
-	/* dbl-2009-l (Explicit-Formulas Database) for a = 0: 2M + 5S. Infinity doubles to infinity. */
+	/// <summary>dbl-2009-l (Explicit-Formulas Database) for a = 0: 2M + 5S. Infinity doubles to infinity.</summary>
 	private static int[][] JacobianDouble(int[][] p) {
 		int[] x1 = p[0];
 		int[] y1 = p[1];
@@ -189,11 +190,11 @@ public partial class Bls12_381SubgroupCheck {
 		return new int[][] { x3, y3, Add(yz, yz) };
 	}
 
-	/*
-	 * add-2007-bl (Explicit-Formulas Database): 11M + 5S. Handles either
-	 * input at infinity and the doubling and inverse cases, which the
-	 * formula does not. Those branches depend on the point, which is public.
-	 */
+	/// <summary>
+	/// add-2007-bl (Explicit-Formulas Database): 11M + 5S. Handles either
+	/// input at infinity and the doubling and inverse cases, which the
+	/// formula does not. Those branches depend on the point, which is public.
+	/// </summary>
 	private static int[][] JacobianAdd(int[][] p, int[][] q) {
 		int[] x1 = p[0];
 		int[] y1 = p[1];
@@ -232,17 +233,16 @@ public partial class Bls12_381SubgroupCheck {
 		return new int[][] { x3, y3, z3 };
 	}
 
-	/*
-	 * Test G2 prime-order subgroup membership.
-	 * <p>
-	 * Returns {@code true} iff {@code ψ(P) == [x] P}, which is
-	 * equivalent to {@code [r] P == 0} for any P on E'(Fp&sup2;).
-	 */
+	/// <summary>Test G2 prime-order subgroup membership.</summary>
+	/// <remarks>
+	/// Returns <c>true</c> iff <c>ψ(P) == [x] P</c>, which is
+	/// equivalent to <c>[r] P == 0</c> for any P on E'(Fp&amp;sup2;).
+	/// </remarks>
 	public static bool IsInG2Subgroup(Bls12_381G2Point p) {
 		if (p == null) {
 			return false;
 		}
-		if (p.IsInfinity()) {
+		if (p.IsInfinity) {
 			return true;
 		}
 		return PsiG2(p).Equals(p.Multiply(X));

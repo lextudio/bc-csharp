@@ -5,33 +5,35 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using SM3Digest = Org.BouncyCastle.Crypto.Digests.SM3Digest;
 
-/*
- * The record, kept in memory by this copy of the library, of which of the SM9 KEM and SM9 public-key
- * decryption each SM9 encryption user key has been used for - see
- * {@link SM9EncPrivateKeyParameters#recordUsage(int)}. The record is static state of this class, so
- * each class loader that loads its own copy of the library keeps a record of its own.
- * <p>
- * A key is recognised by its value rather than by its object, so the same key rebuilt as a new
- * object finds the record its earlier objects made. The value itself is not kept: a record is
- * found by an SM3 digest of the key's point and identity, which the point cannot be recovered from.
- * Taking the digest draws on no random source.
- * <p>
- * A record lives as long as any key object that has been checked against it and not destroyed since,
- * and the {@value #RECENT} records most recently checked are held besides, so that a key rebuilt for
- * each use is still recognised between its uses. Nothing else is held, however many keys pass through.
- */
+/// <summary>
+/// The record, kept in memory by this copy of the library, of which of the SM9 KEM and SM9 public-key
+/// decryption each SM9 encryption user key has been used for - see
+/// <see cref="Sm9EncPrivateKeyParameters.RecordUsage"/>. The record is static state of this class, so
+/// each class loader that loads its own copy of the library keeps a record of its own.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A key is recognised by its value rather than by its object, so the same key rebuilt as a new
+/// object finds the record its earlier objects made. The value itself is not kept: a record is
+/// found by an SM3 digest of the key's point and identity, which the point cannot be recovered from.
+/// Taking the digest draws on no random source.
+/// </para><para>
+/// A record lives as long as any key object that has been checked against it and not destroyed since,
+/// and the <c>#RECENT</c> records most recently checked are held besides, so that a key rebuilt for
+/// each use is still recognised between its uses. Nothing else is held, however many keys pass through.</para>
+/// </remarks>
 internal sealed partial class Sm9KeyUsageGuard {
-	/*
-	 * Whether a key may serve both functions when {@link Properties#SM9_ALLOW_MULTI_USE} is not
-	 * set - the default the property overrides either way.
-	 */
+	/// <summary>
+	/// Whether a key may serve both functions when <see cref="Properties.Sm9AllowMultiUse"/> is not
+	/// set - the default the property overrides either way.
+	/// </summary>
 	private const bool ALLOW_MULTI_USE_DEFAULT = false;
 
-	/*
-	 * How many of the most recently checked records are held beyond the key objects that hold them.
-	 * The javadoc of {@link SM9EncPrivateKeyParameters#recordUsage(int)} and the release notes give
-	 * this number.
-	 */
+	/// <summary>
+	/// How many of the most recently checked records are held beyond the key objects that hold them.
+	/// The javadoc of <see cref="Sm9EncPrivateKeyParameters.RecordUsage"/> and the release notes give
+	/// this number.
+	/// </summary>
 	internal const int RECENT = 1024;
 
 	// record -> WeakReference(record): each record is filed under itself, so its entry lasts exactly
@@ -48,17 +50,15 @@ internal sealed partial class Sm9KeyUsageGuard {
 	private Sm9KeyUsageGuard() {
 	}
 
-	/*
-	 * Whether the check applies to the calling thread now: it does unless
-	 * {@link Properties#SM9_ALLOW_MULTI_USE} is set.
-	 */
+	/// <summary>
+	/// Whether the check applies to the calling thread now: it does unless
+	/// <see cref="Properties.Sm9AllowMultiUse"/> is set.
+	/// </summary>
 	internal static bool IsOn() {
-		return !Properties.IsOverrideSet(Properties.SM9_ALLOW_MULTI_USE, ALLOW_MULTI_USE_DEFAULT);
+		return !Properties.IsOverrideSet(Properties.Sm9AllowMultiUse, ALLOW_MULTI_USE_DEFAULT);
 	}
 
-	/*
-	 * The record of the key with this point encoding and identity, made if there is none.
-	 */
+	/// <summary>The record of the key with this point encoding and identity, made if there is none.</summary>
 	internal static Sm9KeyUsageGuard.Record RecordFor(byte[] point, byte[] identity) {
 		Sm9KeyUsageGuard.Record made = new Sm9KeyUsageGuard.Record(Fingerprint(point, identity));
 		lock (typeof(Sm9KeyUsageGuard)) {
@@ -74,18 +74,17 @@ internal sealed partial class Sm9KeyUsageGuard {
 		}
 	}
 
-	/*
-	 * Hold the key the record is for to usage - {@link SM9EncPrivateKeyParameters#USAGE_KEM} or
-	 * {@link SM9EncPrivateKeyParameters#USAGE_DECRYPTION} - unless it is held to another already. The
-	 * one caller, {@link SM9EncPrivateKeyParameters#recordUsage(int)}, refuses any other usage first:
-	 * USAGE_UNSPECIFIED marks a record held to neither, so it is never claimed.
-	 *
-	 * @return the usage the key is held to after the call: usage, or the one it was held to before.
-	 */
+	/// <summary>
+	/// Hold the key the record is for to usage - <see cref="Sm9EncPrivateKeyParameters.UsageKem"/> or
+	/// <see cref="Sm9EncPrivateKeyParameters.UsageDecryption"/> - unless it is held to another already. The
+	/// one caller, <see cref="Sm9EncPrivateKeyParameters.RecordUsage"/>, refuses any other usage first:
+	/// USAGE_UNSPECIFIED marks a record held to neither, so it is never claimed.
+	/// </summary>
+	/// <returns>the usage the key is held to after the call: usage, or the one it was held to before.</returns>
 	internal static int Claim(Sm9KeyUsageGuard.Record record, int usage) {
 		lock (typeof(Sm9KeyUsageGuard)) {
 			Touch(record);
-			if (record.usage == Sm9EncPrivateKeyParameters.USAGE_UNSPECIFIED) {
+			if (record.usage == Sm9EncPrivateKeyParameters.UsageUnspecified) {
 				record.usage = usage;
 			}
 			return record.usage;
@@ -127,17 +126,17 @@ internal sealed partial class Sm9KeyUsageGuard {
 		return @out;
 	}
 
-	/*
-	 * What one key value has been used for, found by its fingerprint. The usage and the ring links are
-	 * read and written under the class lock.
-	 */
+	/// <summary>
+	/// What one key value has been used for, found by its fingerprint. The usage and the ring links are
+	/// read and written under the class lock.
+	/// </summary>
 	internal sealed partial class Record {
 		internal readonly byte[] fingerprint;
 
 		internal readonly int hash;
 
 		// USAGE_UNSPECIFIED until the key is first held to one of the two
-		internal int usage = Sm9EncPrivateKeyParameters.USAGE_UNSPECIFIED;
+		internal int usage = Sm9EncPrivateKeyParameters.UsageUnspecified;
 
 		// the neighbours in the ring of recent records, both null while the record is not in it
 		internal Sm9KeyUsageGuard.Record next;

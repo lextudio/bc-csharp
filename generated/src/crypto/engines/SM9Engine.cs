@@ -23,58 +23,61 @@ using Sm9EncPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.Sm9EncPriv
 using Sm9EncPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.Sm9EncPublicKeyParameters;
 using Sm9Pairing = Org.BouncyCastle.Math.EC.Sm9.Sm9Pairing;
 using Sm9Sm3 = Org.BouncyCastle.Crypto.Generators.Sm9Sm3;
+using Sm9kemExtractor = Org.BouncyCastle.Crypto.Kems.Sm9kemExtractor;
 
-/*
- * The SM9 public key encryption algorithm (GM/T 0044.4-2016, clause 7). Two
- * data-encapsulation methods are supported: a KDF-based stream cipher
- * ({@link Mode#STREAM}) and SM4 in ECB mode with PKCS#7 padding
- * ({@link Mode#SM4}). The ciphertext is C = C1 || C3 || C2, where C1 is the
- * G1 point [r]Q_B encoded as x||y, C3 = MAC(K2, C2), and C2 is the encapsulated
- * message.
- * <p>
- * Usage follows the {@link SM2Engine} pattern: construct with the desired mode,
- * {@code init(true, new ParametersWithRandom(recipientKey, random))} to encrypt or
- * {@code init(false, userKey)} to decrypt, then {@link #processBlock(byte[], int, int)}.
- * <p>
- * The mode is the caller's to keep: C1 || C3 || C2 does not record which method produced it, so a
- * ciphertext has to be decrypted by an engine constructed for the mode it was encrypted in. Neither
- * mode produces or accepts a 16-byte C2: the stream mode refuses a 16-byte message, the SM4 mode a
- * message of fewer than 16 bytes, which pads to one block, and both refuse a 16-byte C2 on
- * decryption. A message of fewer than 16 bytes has to be sent in stream mode, and one of exactly
- * 16 bytes in SM4 mode.
- * <p>
- * <b>Usage warning:</b> an identity's encryption key should be used for this algorithm
- * or for the KEM ({@link org.bouncycastle.crypto.kems.SM9KEMExtractor}), but not for
- * both. A deployment needing both has its KGC publish a separate hid for each function,
- * as it already does for the key exchange, so that the two keys are distinct. {@link #init} also
- * refuses for decryption a key declared for the KEM, and one that has been used
- * for it - see {@link SM9EncPrivateKeyParameters#recordUsage(int)}.
- */
+/// <summary>
+/// The SM9 public key encryption algorithm (GM/T 0044.4-2016, clause 7). Two
+/// data-encapsulation methods are supported: a KDF-based stream cipher
+/// (<see cref="Sm9Engine.Mode.Stream"/>) and SM4 in ECB mode with PKCS#7 padding
+/// (<see cref="Sm9Engine.Mode.Sm4"/>). The ciphertext is C = C1 || C3 || C2, where C1 is the
+/// G1 point [r]Q_B encoded as x||y, C3 = MAC(K2, C2), and C2 is the encapsulated
+/// message.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Usage follows the <see cref="SM2Engine"/> pattern: construct with the desired mode,
+/// <c>init(true, new ParametersWithRandom(recipientKey, random))</c> to encrypt or
+/// <c>init(false, userKey)</c> to decrypt, then <see cref="Sm9Engine.ProcessBlock"/>.
+/// </para><para>
+/// The mode is the caller's to keep: C1 || C3 || C2 does not record which method produced it, so a
+/// ciphertext has to be decrypted by an engine constructed for the mode it was encrypted in. Neither
+/// mode produces or accepts a 16-byte C2: the stream mode refuses a 16-byte message, the SM4 mode a
+/// message of fewer than 16 bytes, which pads to one block, and both refuse a 16-byte C2 on
+/// decryption. A message of fewer than 16 bytes has to be sent in stream mode, and one of exactly
+/// 16 bytes in SM4 mode.
+/// </para><para>
+/// Usage warning: an identity's encryption key should be used for this algorithm
+/// or for the KEM (<see cref="Sm9kemExtractor"/>), but not for
+/// both. A deployment needing both has its KGC publish a separate hid for each function,
+/// as it already does for the key exchange, so that the two keys are distinct. <see cref="Sm9Engine.Init"/> also
+/// refuses for decryption a key declared for the KEM, and one that has been used
+/// for it - see <see cref="Sm9EncPrivateKeyParameters.RecordUsage"/>.</para>
+/// </remarks>
 public partial class Sm9Engine {
-	/*
-	 * The GM/T 0044.4-2016 data-encapsulation method. (A constants class rather than
-	 * an enum so the single source also compiles for the legacy pre-Java-5
-	 * distributions.)
-	 */
+	/// <summary>
+	/// The GM/T 0044.4-2016 data-encapsulation method. (A constants class rather than
+	/// an enum so the single source also compiles for the legacy pre-Java-5
+	/// distributions.)
+	/// </summary>
 	public sealed partial class Mode {
-		/* KDF-based stream cipher (XOR) encapsulation (method a). */
-		public static readonly Sm9Engine.Mode STREAM = new Sm9Engine.Mode();
+		/// <summary>KDF-based stream cipher (XOR) encapsulation (method a).</summary>
+		public static readonly Sm9Engine.Mode Stream = new Sm9Engine.Mode();
 
-		/*
-		 * SM4/ECB/PKCS#7 block cipher encapsulation (method b), with no IV.
-		 * <p>
-		 * The three texts of the standard do not agree on what this method puts on the wire, and
-		 * the choice here is the one the Chinese edition's own worked example makes. GM/T 0044.4-2016
-		 * (Chinese) says only C2 = Enc(K1, M), naming no mode, IV or padding, and its companion
-		 * example, GM/T 0044.5-2016 Annex D.1, is SM4-ECB with PKCS#5 padding and no IV. The
-		 * official English translation adds a zero IV that is not transmitted and PKCS#7 padding,
-		 * and its Annex D.1 example is SM4-CBC. GB/T 38635.2-2020 9.2 places a 16-byte IV at the
-		 * front of C2 and allows any GB/T 17964 mode, and its example is CBC with a zero IV.
-		 * <p>
-		 * A peer built from the English edition or from GB/T 38635.2 therefore does not
-		 * interoperate with this mode. Agree the edition out of band.
-		 */
-		public static readonly Sm9Engine.Mode SM4 = new Sm9Engine.Mode();
+		/// <summary>SM4/ECB/PKCS#7 block cipher encapsulation (method b), with no IV.</summary>
+		/// <remarks>
+		/// <para>
+		/// The three texts of the standard do not agree on what this method puts on the wire, and
+		/// the choice here is the one the Chinese edition's own worked example makes. GM/T 0044.4-2016
+		/// (Chinese) says only C2 = Enc(K1, M), naming no mode, IV or padding, and its companion
+		/// example, GM/T 0044.5-2016 Annex D.1, is SM4-ECB with PKCS#5 padding and no IV. The
+		/// official English translation adds a zero IV that is not transmitted and PKCS#7 padding,
+		/// and its Annex D.1 example is SM4-CBC. GB/T 38635.2-2020 9.2 places a 16-byte IV at the
+		/// front of C2 and allows any GB/T 17964 mode, and its example is CBC with a zero IV.
+		/// </para><para>
+		/// A peer built from the English edition or from GB/T 38635.2 therefore does not
+		/// interoperate with this mode. Agree the edition out of band.</para>
+		/// </remarks>
+		public static readonly Sm9Engine.Mode Sm4 = new Sm9Engine.Mode();
 
 		internal Mode() {
 		}
@@ -83,30 +86,30 @@ public partial class Sm9Engine {
 	private const int K2_LEN = 32;
 
 	// K2_len = 256 bits
-	/*
-	 * Draws of r allowed for one encryption. A draw is discarded when it falls outside [1, N-1],
-	 * which a draw of N's bit length does with probability under 0.29, or when the derived K1 comes
-	 * out all zero, the standard's own retry, with probability 2^-(8 * K1_len). Needing this many
-	 * draws in a row has a probability below 2^-220, so reaching it means the random source is not
-	 * producing usable values rather than that the draws were unlucky.
-	 */
+	/// <summary>
+	/// Draws of r allowed for one encryption. A draw is discarded when it falls outside [1, N-1],
+	/// which a draw of N's bit length does with probability under 0.29, or when the derived K1 comes
+	/// out all zero, the standard's own retry, with probability 2^-(8 * K1_len). Needing this many
+	/// draws in a row has a probability below 2^-220, so reaching it means the random source is not
+	/// producing usable values rather than that the draws were unlucky.
+	/// </summary>
 	private const int MAX_REDRAWS = 128;
 
-	/*
-	 * Largest K1 length the KDF can be asked for. In stream mode K1 is as long as the message, so
-	 * the KDF length (K1_len + K2_len) * 8 is driven by a caller- or wire-supplied size; past this
-	 * it overflows int and {@link SM9Sm3#kdf} sizes its output buffer from a negative length,
-	 * raising NegativeArraySizeException rather than the InvalidCipherTextException this engine
-	 * declares. The SM4 mode is unaffected - its K1 is a fixed 16 bytes.
-	 */
+	/// <summary>
+	/// Largest K1 length the KDF can be asked for. In stream mode K1 is as long as the message, so
+	/// the KDF length (K1_len + K2_len) * 8 is driven by a caller- or wire-supplied size; past this
+	/// it overflows int and <see cref="Sm9Sm3.Kdf"/> sizes its output buffer from a negative length,
+	/// raising NegativeArraySizeException rather than the InvalidCipherTextException this engine
+	/// declares. The SM4 mode is unaffected - its K1 is a fixed 16 bytes.
+	/// </summary>
 	private const int MAX_K1_LEN = (Integer.MAX_VALUE / 8) - K2_LEN;
 
-	/*
-	 * K1_len for the SM4 method: the SM4 key, 128 bits. It is also the one C2 length neither mode
-	 * produces or accepts: the stream mode refuses a 16-byte message and the SM4 mode a message of
-	 * fewer than 16 bytes, which pads to one block, and both refuse a 16-byte C2 on decryption. The
-	 * restriction covers both modes in both directions, and SM9EngineTest holds the engine to it.
-	 */
+	/// <summary>
+	/// K1_len for the SM4 method: the SM4 key, 128 bits. It is also the one C2 length neither mode
+	/// produces or accepts: the stream mode refuses a 16-byte message and the SM4 mode a message of
+	/// fewer than 16 bytes, which pads to one block, and both refuse a 16-byte C2 on decryption. The
+	/// restriction covers both modes in both directions, and SM9EngineTest holds the engine to it.
+	/// </summary>
 	private const int SM4_K1_LEN = 16;
 
 	private readonly Sm9Engine.Mode mode;
@@ -119,10 +122,8 @@ public partial class Sm9Engine {
 
 	private SecureRandom random;
 
-	/*
-	 * Base constructor: SM4 data encapsulation ({@link Mode#SM4}).
-	 */
-	public Sm9Engine() : this(Sm9Engine.Mode.SM4) {
+	/// <summary>Base constructor: SM4 data encapsulation (<see cref="Sm9Engine.Mode.Sm4"/>).</summary>
+	public Sm9Engine() : this(Sm9Engine.Mode.Sm4) {
 	}
 
 	public Sm9Engine(Sm9Engine.Mode mode) {
@@ -132,14 +133,14 @@ public partial class Sm9Engine {
 		this.mode = mode;
 	}
 
-	/*
-	 * Initialise the engine. For encryption pass the recipient's
-	 * {@link SM9EncPublicKeyParameters}, optionally wrapped in a
-	 * {@link ParametersWithRandom}; for decryption pass the user's
-	 * {@link SM9EncPrivateKeyParameters}. A recipient key formed under
-	 * {@link SM9EncMasterPrivateKeyParameters#HID_EXCHANGE}, or a key-exchange user key, is
-	 * refused: both belong to the key exchange, not to encryption.
-	 */
+	/// <summary>
+	/// Initialise the engine. For encryption pass the recipient's
+	/// <see cref="Sm9EncPublicKeyParameters"/>, optionally wrapped in a
+	/// <see cref="ParametersWithRandom"/>; for decryption pass the user's
+	/// <see cref="Sm9EncPrivateKeyParameters"/>. A recipient key formed under
+	/// <see cref="Sm9EncMasterPrivateKeyParameters.HidExchange"/>, or a key-exchange user key, is
+	/// refused: both belong to the key exchange, not to encryption.
+	/// </summary>
 	public virtual void Init(bool forEncryption, ICipherParameters param) {
 		// the previous key is dropped before the new parameters are examined, so that an init this
 		// goes on to refuse leaves the engine uninitialised - processBlock then says so - rather than
@@ -160,7 +161,7 @@ public partial class Sm9Engine {
 				throw new System.ArgumentException("SM9 encryption requires an SM9EncPublicKeyParameters recipient key");
 			}
 			Sm9EncPublicKeyParameters recipientKey = (Sm9EncPublicKeyParameters)key;
-			if (recipientKey.GetHid() == Sm9EncMasterPrivateKeyParameters.HID_EXCHANGE) {
+			if (recipientKey.GetHid() == Sm9EncMasterPrivateKeyParameters.HidExchange) {
 				// the decryption side's refusal of a key-exchange key, made where the sender can see
 				// it: no decryption key can be derived under the exchange's hid, so a ciphertext to
 				// a recipient key formed under it could never be opened, and the mistake only
@@ -177,25 +178,25 @@ public partial class Sm9Engine {
 				throw new System.ArgumentException("SM9 decryption requires an SM9EncPrivateKeyParameters user key");
 			}
 			Sm9EncPrivateKeyParameters userKey = (Sm9EncPrivateKeyParameters)param;
-			if (userKey.IsExchangeKey()) {
+			if (userKey.IsExchangeKey) {
 				// keep the exchange and decryption usages on separate keys - a shared
 				// key would give any exchange peer a pairing oracle on de
 				throw new System.ArgumentException("SM9 decryption requires an encryption user key, not a key-exchange key");
 			}
 			// a key is held to the first of the KEM and decryption it is used for
-			userKey.RecordUsage(Sm9EncPrivateKeyParameters.USAGE_DECRYPTION);
+			userKey.RecordUsage(Sm9EncPrivateKeyParameters.UsageDecryption);
 			this.userKey = userKey;
 			this.recipient = null;
 			this.random = null;
 		}
 	}
 
-	/*
-	 * Return an upper bound for the output produced by {@link #processBlock} on
-	 * {@code inputLen} input bytes (exact for encryption and stream-mode decryption,
-	 * an upper bound for SM4-mode decryption, whose padding length is unknown until
-	 * removed).
-	 */
+	/// <summary>
+	/// Return an upper bound for the output produced by <see cref="Sm9Engine.ProcessBlock"/> on
+	/// <c>inputLen</c> input bytes (exact for encryption and stream-mode decryption,
+	/// an upper bound for SM4-mode decryption, whose padding length is unknown until
+	/// removed).
+	/// </summary>
 	public virtual int GetOutputSize(int inputLen) {
 		if (recipient == null && userKey == null) {
 			// which direction the size is for depends on init, and forEncryption defaults to false,
@@ -208,7 +209,7 @@ public partial class Sm9Engine {
 		if (forEncryption) {
 			// in long arithmetic: the SM4 rounding and the 96-byte C1 || C3 overflow int near
 			// Integer.MAX_VALUE, where the int form went negative
-			long size = 96L + ((mode == Sm9Engine.Mode.SM4) ? ((((long)inputLen >> 4) + 1) << 4) : inputLen);
+			long size = 96L + ((mode == Sm9Engine.Mode.Sm4) ? ((((long)inputLen >> 4) + 1) << 4) : inputLen);
 			if (size > Integer.MAX_VALUE) {
 				throw new System.ArgumentException("SM9 output for " + inputLen + " bytes does not fit an array");
 			}
@@ -245,7 +246,7 @@ public partial class Sm9Engine {
 	}
 
 	private byte[] Encrypt(byte[] message) {
-		if (mode == Sm9Engine.Mode.STREAM && message.Length == 0) {
+		if (mode == Sm9Engine.Mode.Stream && message.Length == 0) {
 			// K1_len is the message length, so an empty message has no K1 to test
 			// against zero and the retry loop would never terminate; the SM4 mode
 			// refuses it too, as it does every message of fewer than 16 bytes - see below.
@@ -255,19 +256,19 @@ public partial class Sm9Engine {
 		byte[] identity = recipient.GetIdentity();
 		Fp12 g = master.PairingWithP2();
 		BigInteger n = Sm9Curve.N;
-		int k1Len = (mode == Sm9Engine.Mode.SM4) ? SM4_K1_LEN : message.Length;
+		int k1Len = (mode == Sm9Engine.Mode.Sm4) ? SM4_K1_LEN : message.Length;
 		if (k1Len > MAX_K1_LEN) {
 			throw new InvalidCipherTextException("SM9 message too long for the stream mode KDF");
 		}
-		if (mode == Sm9Engine.Mode.STREAM && k1Len == SM4_K1_LEN) {
+		if (mode == Sm9Engine.Mode.Stream && k1Len == SM4_K1_LEN) {
 			// neither mode produces a 16-byte C2 - see SM4_K1_LEN
 			throw new InvalidCipherTextException("SM9 stream mode cannot encrypt a 16-byte message");
 		}
-		if (mode == Sm9Engine.Mode.SM4 && message.Length < SM4_K1_LEN) {
+		if (mode == Sm9Engine.Mode.Sm4 && message.Length < SM4_K1_LEN) {
 			// fewer than 16 bytes pad to a single SM4 block, a 16-byte C2 - see SM4_K1_LEN
 			throw new InvalidCipherTextException("SM9 SM4 mode cannot encrypt a message shorter than 16 bytes");
 		}
-		if (mode == Sm9Engine.Mode.SM4 && 96L + ((((long)message.Length >> 4) + 1) << 4) > Integer.MAX_VALUE) {
+		if (mode == Sm9Engine.Mode.Sm4 && 96L + ((((long)message.Length >> 4) + 1) << 4) > Integer.MAX_VALUE) {
 			// MAX_K1_LEN bounds the stream mode, whose K1 is as long as the message; the SM4 mode's
 			// bound is the ciphertext's array, the test getOutputSize makes, where the padding's
 			// length had overflowed int in the block cipher's output size
@@ -308,7 +309,7 @@ public partial class Sm9Engine {
 				if (Arrays.AreAllZeroes(k1, 0, k1Len)) {
 					continue;
 				}
-				byte[] c2 = (mode == Sm9Engine.Mode.SM4) ? Sm4(true, k1, message) : Xor(message, k1);
+				byte[] c2 = (mode == Sm9Engine.Mode.Sm4) ? Sm4(true, k1, message) : Xor(message, k1);
 				byte[] c3 = Mac(k2, c2);
 				return Arrays.Concatenate(c1b, c3, c2);
 			}
@@ -326,10 +327,10 @@ public partial class Sm9Engine {
 		if (ciphertext.Length < 64 + 32) {
 			throw new InvalidCipherTextException("SM9 ciphertext too short");
 		}
-		if (mode == Sm9Engine.Mode.STREAM && ciphertext.Length == 64 + 32) {
+		if (mode == Sm9Engine.Mode.Stream && ciphertext.Length == 64 + 32) {
 			throw new InvalidCipherTextException("SM9 stream-mode ciphertext has an empty C2");
 		}
-		if (mode == Sm9Engine.Mode.SM4 && (ciphertext.Length == 64 + 32 || (ciphertext.Length - (64 + 32)) % 16 != 0)) {
+		if (mode == Sm9Engine.Mode.Sm4 && (ciphertext.Length == 64 + 32 || (ciphertext.Length - (64 + 32)) % 16 != 0)) {
 			// SM4/ECB/PKCS#7 output is never empty and always whole blocks. Anything else would reach the
 			// block cipher once the MAC checked - which the sender, knowing K2, can arrange - and fail there
 			// with an unchecked DataLengthException; checked here it also costs no pairing.
@@ -343,27 +344,27 @@ public partial class Sm9Engine {
 			// a coordinate at or above q is not a field element
 			throw new InvalidCipherTextException("invalid SM9 ciphertext point C1", e);
 		}
-		if (c1.IsInfinity || !c1.IsValid()) {
+		if (c1.IsInfinity || !c1.IsValid) {
 			throw new InvalidCipherTextException("invalid SM9 ciphertext point C1");
 		}
 		byte[] c1b = Sm9Curve.G1ToBytes(c1);
 		byte[] c3 = Arrays.CopyOfRange(ciphertext, 64, 96);
 		byte[] c2 = Arrays.CopyOfRange(ciphertext, 96, ciphertext.Length);
-		int k1Len = (mode == Sm9Engine.Mode.SM4) ? SM4_K1_LEN : c2.Length;
+		int k1Len = (mode == Sm9Engine.Mode.Sm4) ? SM4_K1_LEN : c2.Length;
 		if (k1Len > MAX_K1_LEN) {
 			// checked before the pairing so an over-long ciphertext is rejected without paying for one
 			throw new InvalidCipherTextException("SM9 ciphertext too long for the stream mode KDF");
 		}
-		if (mode == Sm9Engine.Mode.STREAM && k1Len == SM4_K1_LEN) {
+		if (mode == Sm9Engine.Mode.Stream && k1Len == SM4_K1_LEN) {
 			// neither mode accepts a 16-byte C2 - see SM4_K1_LEN; refused before the pairing
 			throw new InvalidCipherTextException("SM9 stream-mode ciphertext has a 16-byte C2");
 		}
-		if (mode == Sm9Engine.Mode.SM4 && c2.Length == SM4_K1_LEN) {
+		if (mode == Sm9Engine.Mode.Sm4 && c2.Length == SM4_K1_LEN) {
 			// likewise in this mode, which no longer produces one - see SM4_K1_LEN
 			throw new InvalidCipherTextException("SM9 SM4-mode ciphertext has a 16-byte C2");
 		}
-		Fp12 w = Sm9Pairing.Pairing(c1, userKey.GetPrivatePoint());
-		byte[] k = Kdf(c1b, w, userKey.GetIdentity(), (k1Len + K2_LEN) * 8);
+		Fp12 w = Sm9Pairing.Pairing(c1, userKey.PrivatePoint);
+		byte[] k = Kdf(c1b, w, userKey.Identity, (k1Len + K2_LEN) * 8);
 		byte[] k1 = Arrays.CopyOfRange(k, 0, k1Len);
 		byte[] k2 = Arrays.CopyOfRange(k, k1Len, k1Len + K2_LEN);
 		try {
@@ -379,7 +380,7 @@ public partial class Sm9Engine {
 			if (k1Zero | macFailed) {
 				throw new InvalidCipherTextException("SM9 MAC check failed");
 			}
-			return (mode == Sm9Engine.Mode.SM4) ? Sm4(false, k1, c2) : Xor(c2, k1);
+			return (mode == Sm9Engine.Mode.Sm4) ? Sm4(false, k1, c2) : Xor(c2, k1);
 		}
 		finally {
 			// however the decryption ends, the derived keys are not needed past it - and on the
@@ -390,11 +391,11 @@ public partial class Sm9Engine {
 		}
 	}
 
-	/*
-	 * Run the KDF for one encryption or decryption. w is the secret K is derived from, so the array
-	 * it is serialised into and the KDF input built from it are erased once the KDF has read them,
-	 * as K, K1 and K2 are erased once they have been used.
-	 */
+	/// <summary>
+	/// Run the KDF for one encryption or decryption. w is the secret K is derived from, so the array
+	/// it is serialised into and the KDF input built from it are erased once the KDF has read them,
+	/// as K, K1 and K2 are erased once they have been used.
+	/// </summary>
 	private static byte[] Kdf(byte[] c1b, Fp12 w, byte[] identity, int klenBits) {
 		byte[] wb = Sm9Pairing.ToBytes(w);
 		byte[] z = Arrays.Concatenate(c1b, wb, identity);
@@ -432,7 +433,7 @@ public partial class Sm9Engine {
 			// KeyParameter holds its own copy of K1, which erasing K1 does not reach. out is returned
 			// as it is when nothing was stripped; otherwise - on decryption, or if the operation
 			// failed - it is a working buffer holding the plaintext with its padding, and is erased
-			Arrays.Clear(keyParam.GetKey());
+			Arrays.Clear(keyParam.Key);
 			if (@out != result) {
 				Arrays.Clear(@out);
 			}

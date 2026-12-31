@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 
-/*
- * base class for an RSA Secret (or Private) Key.
- */
+/// <summary>base class for an RSA Secret (or Private) Key.</summary>
 public partial class RsaSecretBcpgKey : BcpgObject, IBcpgKey {
 	internal MPInteger d;
 
@@ -22,11 +20,7 @@ public partial class RsaSecretBcpgKey : BcpgObject, IBcpgKey {
 
 	internal BigInteger crt;
 
-	/*
-	 *
-	 * @param in
-	 * @throws IOException
-	 */
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public RsaSecretBcpgKey(BcpgInputStream @in) {
 		this.d = new MPInteger(@in);
 		this.p = new MPInteger(@in);
@@ -37,12 +31,6 @@ public partial class RsaSecretBcpgKey : BcpgObject, IBcpgKey {
 		crt = BigIntegers.ModOddInverse(p.Value, q.Value);
 	}
 
-	/*
-	 *
-	 * @param d
-	 * @param p
-	 * @param q
-	 */
 	public RsaSecretBcpgKey(BigInteger d, BigInteger p, BigInteger q) {
 		//
 		// pgp requires (p < q)
@@ -65,89 +53,67 @@ public partial class RsaSecretBcpgKey : BcpgObject, IBcpgKey {
 		crt = BigIntegers.ModOddInverse(p, q);
 	}
 
-	/*
-	 * return the modulus for this key.
-	 *
-	 * @return BigInteger
-	 */
+	/// <summary>return the modulus for this key.</summary>
+	/// <returns>BigInteger</returns>
 	public virtual BigInteger Modulus {
 		get {
 			return p.Value.Multiply(q.Value);
 		}
 	}
 
-	/*
-	 * return the private exponent for this key.
-	 *
-	 * @return BigInteger
-	 */
+	/// <summary>return the private exponent for this key.</summary>
+	/// <returns>BigInteger</returns>
 	public virtual BigInteger PrivateExponent {
 		get {
 			return d.Value;
 		}
 	}
 
-	/*
-	 * return the prime P
-	 */
+	/// <summary>return the prime P</summary>
 	public virtual BigInteger PrimeP {
 		get {
 			return p.Value;
 		}
 	}
 
-	/*
-	 * return the prime Q
-	 */
+	/// <summary>return the prime Q</summary>
 	public virtual BigInteger PrimeQ {
 		get {
 			return q.Value;
 		}
 	}
 
-	/*
-	 * return the prime exponent of p
-	 */
+	/// <summary>return the prime exponent of p</summary>
 	public virtual BigInteger PrimeExponentP {
 		get {
 			return expP;
 		}
 	}
 
-	/*
-	 * return the prime exponent of q
-	 */
+	/// <summary>return the prime exponent of q</summary>
 	public virtual BigInteger PrimeExponentQ {
 		get {
 			return expQ;
 		}
 	}
 
-	/*
-	 * return the crt coefficient
-	 */
+	/// <summary>return the crt coefficient</summary>
 	public virtual BigInteger CrtCoefficient {
 		get {
 			return crt;
 		}
 	}
 
-	/*
-	 *  return "PGP"
-	 *
-	 * @see org.bouncycastle.bcpg.BCPGKey#getFormat()
-	 */
+	/// <summary>return "PGP"</summary>
+	/// <seealso cref="IBcpgKey.Format"/>
 	public virtual string Format {
 		get {
 			return "PGP";
 		}
 	}
 
-	/*
-	 * return the standard PGP encoding of the key.
-	 *
-	 * @see org.bouncycastle.bcpg.BCPGKey#getEncoded()
-	 */
+	/// <summary>return the standard PGP encoding of the key.</summary>
+	/// <seealso cref="IBcpgKey.GetEncoded"/>
 	public override byte[] GetEncoded() {
 		return BcpgOutputStream.GetEncodedOrNull(this);
 	}

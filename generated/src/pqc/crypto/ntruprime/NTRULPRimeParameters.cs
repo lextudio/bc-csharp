@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.NtruPrime;
 using Org.BouncyCastle.Sharpen;
 using IKemParameters = Org.BouncyCastle.Pqc.Crypto.IKemParameters;
 
-/*
- * NTRU LPRime Parameter Specs
- */
+/// <summary>NTRU LPRime Parameter Specs</summary>
 public partial class NtruLPRimeParameters : IKemParameters {
 	public static readonly NtruLPRimeParameters ntrulpr653 = new NtruLPRimeParameters("ntrulpr653", 653, 4621, 252, 289, 2175, 113, 2031, 290, 865, 897, 1125, 32);
 
@@ -45,22 +43,19 @@ public partial class NtruLPRimeParameters : IKemParameters {
 
 	private readonly int sharedKeyBytes;
 
-	/*
-	 * Construct Parameter set and initialize engine
-	 *
-	 * @param name                   name of parameter spec
-	 * @param p                      p is prime and degree of ring polynomial
-	 * @param q                      q is prime and used for irreducible ring polynomial
-	 * @param w                      w is a positive integer less than p
-	 * @param delta                  delta
-	 * @param tau0                   tau0
-	 * @param tau1                   tau1
-	 * @param tau2                   tau2
-	 * @param tau3                   tau3
-	 * @param roundedPolynomialBytes roundedPolynomialBytes is bytes taken to represent rounded polynomial
-	 * @param publicKeyBytes         Public Key byte length
-	 * @param privateKeyBytes        Private Key byte length
-	 */
+	/// <summary>Construct Parameter set and initialize engine</summary>
+	/// <param name="name">name of parameter spec</param>
+	/// <param name="p">p is prime and degree of ring polynomial</param>
+	/// <param name="q">q is prime and used for irreducible ring polynomial</param>
+	/// <param name="w">w is a positive integer less than p</param>
+	/// <param name="delta">delta</param>
+	/// <param name="tau0">tau0</param>
+	/// <param name="tau1">tau1</param>
+	/// <param name="tau2">tau2</param>
+	/// <param name="tau3">tau3</param>
+	/// <param name="roundedPolynomialBytes">roundedPolynomialBytes is bytes taken to represent rounded polynomial</param>
+	/// <param name="publicKeyBytes">Public Key byte length</param>
+	/// <param name="privateKeyBytes">Private Key byte length</param>
 	private NtruLPRimeParameters(string name, int p, int q, int w, int delta, int tau0, int tau1, int tau2, int tau3, int roundedPolynomialBytes, int publicKeyBytes, int privateKeyBytes, int sharedKeyBytes) {
 		this.name = name;
 		this.p = p;
@@ -93,40 +88,58 @@ public partial class NtruLPRimeParameters : IKemParameters {
 		}
 	}
 
-	public virtual int GetW() {
-		return w;
+	public virtual int W {
+		get {
+			return w;
+		}
 	}
 
-	public virtual int GetDelta() {
-		return delta;
+	public virtual int Delta {
+		get {
+			return delta;
+		}
 	}
 
-	public virtual int GetTau0() {
-		return tau0;
+	public virtual int Tau0 {
+		get {
+			return tau0;
+		}
 	}
 
-	public virtual int GetTau1() {
-		return tau1;
+	public virtual int Tau1 {
+		get {
+			return tau1;
+		}
 	}
 
-	public virtual int GetTau2() {
-		return tau2;
+	public virtual int Tau2 {
+		get {
+			return tau2;
+		}
 	}
 
-	public virtual int GetTau3() {
-		return tau3;
+	public virtual int Tau3 {
+		get {
+			return tau3;
+		}
 	}
 
-	public virtual int GetPublicKeyBytes() {
-		return publicKeyBytes;
+	public virtual int PublicKeyBytes {
+		get {
+			return publicKeyBytes;
+		}
 	}
 
-	public virtual int GetPrivateKeyBytes() {
-		return privateKeyBytes;
+	public virtual int PrivateKeyBytes {
+		get {
+			return privateKeyBytes;
+		}
 	}
 
-	public virtual int GetRoundedPolynomialBytes() {
-		return roundedPolynomialBytes;
+	public virtual int RoundedPolynomialBytes {
+		get {
+			return roundedPolynomialBytes;
+		}
 	}
 
 	public virtual int DefaultKeySize {
@@ -135,11 +148,11 @@ public partial class NtruLPRimeParameters : IKemParameters {
 		}
 	}
 
-	/*
-	 * Return the size in bytes of an encapsulation produced for this parameter set. Kept here so
-	 * that a caller holding only a public key - the encapsulating side - derives it from the same
-	 * expression NTRULPRimeKEMExtractor uses, rather than repeating it.
-	 */
+	/// <summary>
+	/// Return the size in bytes of an encapsulation produced for this parameter set. Kept here so
+	/// that a caller holding only a public key - the encapsulating side - derives it from the same
+	/// expression NTRULPRimeKEMExtractor uses, rather than repeating it.
+	/// </summary>
 	public virtual int GetEncapsulationLength() {
 		return roundedPolynomialBytes + 128 + 32;
 	}

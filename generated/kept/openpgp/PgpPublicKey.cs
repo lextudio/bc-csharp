@@ -32,7 +32,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
 
                 try
                 {
-                    digest = PgpUtilities.CreateDigest(HashAlgorithmTag.MD5);
+                    digest = PgpUtilities.CreateDigest(HashAlgorithmTag.Md5);
 
                     UpdateDigest(digest, rK.Modulus);
                     UpdateDigest(digest, rK.PublicExponent);
@@ -46,7 +46,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
             {
                 try
                 {
-                    byte[] kBytes = publicPk.GetEncodedContents();
+                    byte[] kBytes = publicPk.EncodedContents;
 
                     digest = PgpUtilities.CreateDigest(HashAlgorithmTag.Sha1);
 
@@ -64,7 +64,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
             {
                 try
                 {
-                    byte[] kBytes = publicPk.GetEncodedContents();
+                    byte[] kBytes = publicPk.EncodedContents;
 
                     digest = PgpUtilities.CreateDigest(HashAlgorithmTag.Sha256);
 
@@ -110,7 +110,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
         /// <paramref name="masterKey"/>.
         /// </summary>
         /// <remarks>
-        /// Prefer this overload over <see cref="GetValidSeconds()"/> when the expiry of a subkey is used
+        /// Prefer this overload over <see cref="ValidSeconds"/> when the expiry of a subkey is used
         /// for a security decision: any binding signature packet that does not verify against the primary
         /// key is ignored, so an appended forged binding packet cannot influence the reported expiry.
         /// For a (v4+) master key the expiry still comes from its own self-signatures and
@@ -174,8 +174,8 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
                 {
                     lastDate = thisDate;
 
-                    PgpSignatureSubpacketVector hashed = sig.GetHashedSubPackets();
-                    expiryTime = hashed == null ? 0L : hashed.GetKeyExpirationTime();
+                    PgpSignatureSubpacketVector hashed = sig.HashedSubPackets;
+                    expiryTime = hashed == null ? 0L : hashed.KeyExpirationTime;
                 }
             }
 

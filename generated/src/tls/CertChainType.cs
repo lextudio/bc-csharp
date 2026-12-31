@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Implementation of the RFC 3546 3.3. CertChainType.
- */
+/// <summary>Implementation of the RFC 3546 3.3. CertChainType.</summary>
 public partial class CertChainType {
 	public const short individual_certs = 0;
 

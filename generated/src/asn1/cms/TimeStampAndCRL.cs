@@ -8,16 +8,18 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using CertificateList = Org.BouncyCastle.Asn1.X509.CertificateList;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5544">RFC 5544</a>
- * Binding Documents with Time-Stamps; TimeStampAndCRL object.
- * <pre>
- * TimeStampAndCRL ::= SEQUENCE {
- *     timeStamp   TimeStampToken,          -- according to RFC 3161
- *     crl         CertificateList OPTIONAL -- according to RFC 5280
- *  }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5544">RFC 5544</see>
+/// Binding Documents with Time-Stamps; TimeStampAndCRL object.
+/// </summary>
+/// <remarks>
+/// <code>
+/// TimeStampAndCRL ::= SEQUENCE {
+///     timeStamp   TimeStampToken,          -- according to RFC 3161
+///     crl         CertificateList OPTIONAL -- according to RFC 5280
+///  }
+/// </code>
+/// </remarks>
 public partial class TimeStampAndCrl : Asn1Encodable {
 	private ContentInfo timeStamp;
 
@@ -38,19 +40,17 @@ public partial class TimeStampAndCrl : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return a TimeStampAndCRL object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link TimeStampAndCRL} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with TimeStampAndCRL structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a TimeStampAndCRL object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="TimeStampAndCrl"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with TimeStampAndCRL structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static TimeStampAndCrl GetInstance(object obj) {
 		if (obj is TimeStampAndCrl) {
 			return (TimeStampAndCrl)obj;
@@ -67,9 +67,11 @@ public partial class TimeStampAndCrl : Asn1Encodable {
 		}
 	}
 
-	/* @deprecated use getCRL() */
-	public virtual CertificateList GetCertificateList() {
-		return this.crl;
+	/// <remarks>Deprecated. use getCRL()</remarks>
+	public virtual CertificateList CertificateList {
+		get {
+			return this.crl;
+		}
 	}
 
 	public virtual CertificateList Crl {

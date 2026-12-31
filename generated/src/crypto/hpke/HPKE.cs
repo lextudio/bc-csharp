@@ -7,29 +7,31 @@ using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Hybrid Public Key Encryption (HPKE) per
- * <a href="https://www.rfc-editor.org/rfc/rfc9180.html">RFC 9180</a>.
- * <p>
- * Top-level facade. A single instance pins a (mode, KEM, KDF, AEAD) suite via
- * the constructor and exposes:
- * <ul>
- *   <li>{@code setupBaseS} / {@code setupBaseR} / {@code SetupPSKS} /
- *       {@code setupPSKR} / {@code setupAuthS} / {@code setupAuthR} /
- *       {@code setupAuthPSKS} / {@code setupAuthPSKR} — return a stateful
- *       {@link HPKEContext} (recipient) or {@link HPKEContextWithEncapsulation}
- *       (sender, also carries the {@code enc} octet string).</li>
- *   <li>{@link #seal seal(pkR, info, aad, pt)} / {@link #open open(enc, skR, info, aad, ct)} —
- *       single-message conveniences that do setup + seal/open in one call.</li>
- *   <li>{@link #sendExport sendExport} / {@link #receiveExport receiveExport} —
- *       export-only operation (no AEAD seal); pair with the
- *       {@link #aead_EXPORT_ONLY} sentinel suite when seal/open aren't needed.</li>
- *   <li>{@link #serializePublicKey} / {@link #deserializePublicKey} /
- *       {@link #serializePrivateKey} — KEM-aware key encoding helpers.</li>
- * </ul>
- * The package <a href="package-summary.html">package overview</a> covers the
- * typical sender/receiver caller flow and the supported algorithm matrix.
- */
+/// <summary>
+/// Hybrid Public Key Encryption (HPKE) per
+/// <see href="https://www.rfc-editor.org/rfc/rfc9180.html">RFC 9180</see>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Top-level facade. A single instance pins a (mode, KEM, KDF, AEAD) suite via
+/// the constructor and exposes:
+/// </para><list type="bullet">
+///   <item><description><c>setupBaseS</c> / <c>setupBaseR</c> / <c>SetupPSKS</c> /
+///       <c>setupPSKR</c> / <c>setupAuthS</c> / <c>setupAuthR</c> /
+///       <c>setupAuthPSKS</c> / <c>setupAuthPSKR</c> — return a stateful
+///       <see cref="HpkeContext"/> (recipient) or <see cref="HpkeContextWithEncapsulation"/>
+///       (sender, also carries the <c>enc</c> octet string).</description></item>
+///   <item><description><see cref="Hpke.Seal">seal(pkR, info, aad, pt)</see> / <see cref="Hpke.Open">open(enc, skR, info, aad, ct)</see> —
+///       single-message conveniences that do setup + seal/open in one call.</description></item>
+///   <item><description><see cref="Hpke.SendExport">sendExport</see> / <see cref="Hpke.ReceiveExport">receiveExport</see> —
+///       export-only operation (no AEAD seal); pair with the
+///       <see cref="Hpke.aead_EXPORT_ONLY"/> sentinel suite when seal/open aren't needed.</description></item>
+///   <item><description><see cref="Hpke.SerializePublicKey"/> / <see cref="Hpke.DeserializePublicKey"/> /
+///       <see cref="Hpke.SerializePrivateKey"/> — KEM-aware key encoding helpers.</description></item>
+/// </list>
+/// The package package overview covers the
+/// typical sender/receiver caller flow and the supported algorithm matrix.
+/// </remarks>
 public partial class Hpke {
 	// modes
 	public const byte mode_base = 0x00;
@@ -43,9 +45,7 @@ public partial class Hpke {
 	// kems
 	public const short kem_P256_SHA256 = 16;
 
-	/*
-	 * @deprecated use kem_P384_SHA384
-	 */
+	/// <remarks>Deprecated. use kem_P384_SHA384</remarks>
 	public const short kem_P384_SHA348 = 17;
 
 	public const short kem_P384_SHA384 = 17;
@@ -108,12 +108,8 @@ public partial class Hpke {
 
 	internal short Nk;
 
-	/*
-	 * Hybrid Public Key Encryption as described in RFC9180.
-	 *
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9180.html">
-	 * RFC9180 An implementation of the Hybrid Public Key Encryption.</a>
-	 */
+	/// <summary>Hybrid Public Key Encryption as described in RFC9180.</summary>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9180.html"/>
 	public Hpke(byte mode, short kemId, short kdfId, short aeadId) {
 		this.mode = mode;
 		this.kemId = kemId;
@@ -162,24 +158,34 @@ public partial class Hpke {
 		}
 	}
 
-	public virtual int GetEncSize() {
-		return encSize;
+	public virtual int EncSize {
+		get {
+			return encSize;
+		}
 	}
 
-	public virtual byte GetMode() {
-		return mode;
+	public virtual byte Mode {
+		get {
+			return mode;
+		}
 	}
 
-	public virtual short GetKemId() {
-		return kemId;
+	public virtual short KemId {
+		get {
+			return kemId;
+		}
 	}
 
-	public virtual short GetKdfId() {
-		return kdfId;
+	public virtual short KdfId {
+		get {
+			return kdfId;
+		}
 	}
 
-	public virtual short GetAeadId() {
-		return aeadId;
+	public virtual short AeadId {
+		get {
+			return aeadId;
+		}
 	}
 
 	private void VerifyPSKInputs(byte mode, byte[] psk, byte[] pskid) {
@@ -304,7 +310,7 @@ public partial class Hpke {
 			throw new System.InvalidOperationException("Unknown mode");
 		}
 		output[0] = ctx.Seal(aad, pt);
-		output[1] = ctx.GetEncapsulation();
+		output[1] = ctx.Encapsulation;
 		return output;
 	}
 

@@ -8,9 +8,7 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IDigestDerivationFunction = Org.BouncyCastle.Crypto.IDigestDerivationFunction;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * BSI Key Derivation Function for Session Keys (see BSI-TR-03111 Section 4.3.3)
- */
+/// <summary>BSI Key Derivation Function for Session Keys (see BSI-TR-03111 Section 4.3.3)</summary>
 public partial class GskkfdGenerator : IDigestDerivationFunction {
 	private readonly IDigest digest;
 
@@ -35,9 +33,9 @@ public partial class GskkfdGenerator : IDigestDerivationFunction {
 
 	public virtual void Init(IDerivationParameters param) {
 		if (param is GskkdfParameters) {
-			this.z = ((GskkdfParameters)param).GetZ();
-			this.counter = ((GskkdfParameters)param).GetStartCounter();
-			this.r = ((GskkdfParameters)param).GetNonce();
+			this.z = ((GskkdfParameters)param).Z;
+			this.counter = ((GskkdfParameters)param).StartCounter;
+			this.r = ((GskkdfParameters)param).Nonce;
 		}
 		else {
 			throw new System.ArgumentException("unkown parameters type");

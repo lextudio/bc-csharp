@@ -24,21 +24,22 @@ namespace Org.BouncyCastle.Ocsp
         public CertificateID GetCertID() => new CertificateID(m_resp.CertId);
 
         /// <summary>Return the status object for the response - null indicates good.</summary>
-        /// <returns>
+        /// <value>
         /// null if the certificate is good, a <see cref="RevokedStatus"/> if it has been revoked, otherwise an
         /// <see cref="UnknownStatus"/>.
-        /// </returns>
-        public object GetCertStatus()
-        {
-            CertStatus s = m_resp.CertStatus;
+        /// </value>
+        public object CertStatus {
+        	get {
+	            CertStatus s = m_resp.CertStatus;
 
-            if (s.TagNo == 0)
-                return null; // good
+	            if (s.TagNo == 0)
+	                return null; // good
 
-            if (s.TagNo == 1)
-                return new RevokedStatus(RevokedInfo.GetInstance(s.Status));
+	            if (s.TagNo == 1)
+	                return new RevokedStatus(RevokedInfo.GetInstance(s.Status));
 
-            return new UnknownStatus();
+	            return new UnknownStatus();
+	        }
         }
 
         /// <summary>Gets the time at which the status being indicated is known to be correct.</summary>
@@ -54,6 +55,6 @@ namespace Org.BouncyCastle.Ocsp
         public X509Extensions SingleExtensions => m_resp.SingleExtensions;
 
         /// <inheritdoc/>
-        protected override X509Extensions GetX509Extensions() => SingleExtensions;
+        protected override X509Extensions X509Extensions => SingleExtensions;
     }
 }

@@ -38,7 +38,7 @@ namespace Org.BouncyCastle.Crypto
         }
 
         /// <inheritdoc/>
-        public override int GetBlockSize() => 0;
+        public override int BlockSize => 0;
 
         /// <inheritdoc/>
         public override int GetOutputSize(int inputLen)

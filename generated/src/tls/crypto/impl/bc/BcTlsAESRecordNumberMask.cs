@@ -7,9 +7,7 @@ using ITlsRecordNumberMask = Org.BouncyCastle.Tls.Crypto.Impl.ITlsRecordNumberMa
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 
-/*
- * RFC 9147 4.2.3: Mask = AES-ECB(sn_key, Ciphertext[0..15]).
- */
+/// <summary>RFC 9147 4.2.3: Mask = AES-ECB(sn_key, Ciphertext[0..15]).</summary>
 public partial class BcTlsAesRecordNumberMask : ITlsRecordNumberMask {
 	private readonly IBlockCipher cipher;
 

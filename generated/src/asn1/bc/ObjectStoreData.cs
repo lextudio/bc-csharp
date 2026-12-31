@@ -14,19 +14,19 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerUtf8String = Org.BouncyCastle.Asn1.DerUtf8String;
 
-/*
- * <pre>
- * ObjectStoreData ::= SEQUENCE {
- *     version INTEGER.
- *     dataSalt OCTET STRING,
- *     integrityAlgorithm AlgorithmIdentifier,
- *     creationDate GeneralizedTime,
- *     lastModifiedDate GeneralizedTime,
- *     objectDataSequence ObjectDataSequence,
- *     comment UTF8String OPTIONAL
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// ObjectStoreData ::= SEQUENCE {
+///     version INTEGER.
+///     dataSalt OCTET STRING,
+///     integrityAlgorithm AlgorithmIdentifier,
+///     creationDate GeneralizedTime,
+///     lastModifiedDate GeneralizedTime,
+///     objectDataSequence ObjectDataSequence,
+///     comment UTF8String OPTIONAL
+/// }
+/// </code>
+/// </summary>
 public partial class ObjectStoreData : Asn1Encodable {
 	private readonly BigInteger version;
 
@@ -55,7 +55,7 @@ public partial class ObjectStoreData : Asn1Encodable {
 		this.creationDate = Asn1GeneralizedTime.GetInstance(seq.GetObjectAt(2));
 		this.lastModifiedDate = Asn1GeneralizedTime.GetInstance(seq.GetObjectAt(3));
 		this.objectDataSequence = ObjectDataSequence.GetInstance(seq.GetObjectAt(4));
-		this.comment = (seq.Count == 6) ? Asn1utf8String.GetInstance(seq.GetObjectAt(5)).GetString() : null;
+		this.comment = (seq.Count == 6) ? Asn1utf8String.GetInstance(seq.GetObjectAt(5)).String : null;
 	}
 
 	public static ObjectStoreData GetInstance(object o) {
@@ -76,20 +76,26 @@ public partial class ObjectStoreData : Asn1Encodable {
 		return creationDate;
 	}
 
-	public virtual AlgorithmIdentifier GetIntegrityAlgorithm() {
-		return integrityAlgorithm;
+	public virtual AlgorithmIdentifier IntegrityAlgorithm {
+		get {
+			return integrityAlgorithm;
+		}
 	}
 
 	public virtual Asn1GeneralizedTime GetLastModifiedDate() {
 		return lastModifiedDate;
 	}
 
-	public virtual ObjectDataSequence GetObjectDataSequence() {
-		return objectDataSequence;
+	public virtual ObjectDataSequence ObjectDataSequence {
+		get {
+			return objectDataSequence;
+		}
 	}
 
-	public virtual BigInteger GetVersion() {
-		return version;
+	public virtual BigInteger Version {
+		get {
+			return version;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

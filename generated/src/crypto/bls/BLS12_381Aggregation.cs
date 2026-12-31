@@ -4,34 +4,30 @@ using Org.BouncyCastle.Sharpen;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * Helper for aggregating BLS12-381 signatures and verifying aggregates.
- * <p>
- * Aggregation itself is suite-independent — it is just point addition in
- * G2. The aggregate-verify equation
- * {@code e(G1_gen, sig_agg) == prod_i e(pk_i, H(msg_i))}
- * collapses to a single multi-pairing check
- * {@code multiPair([(-G1_gen, sig_agg), (RK_1, H_1), ...]) == 1},
- * where each {@code H_i} is a distinct hashed-message G2 point and
- * {@code RK_i} is the sum of all public keys that signed the corresponding
- * message — the "QK_set" aggregation from
- * draft-irtf-cfrg-bls-signature sec. 2.9. Each suite computes its own list
- * of hashed-message G2 points (BasicScheme: H(msg) with NUL DST;
- * MessageAugmentation: H(pk || msg) with AUG DST; ProofOfPossession:
- * H(msg) with POP DST) and then defers to {@link #aggregateVerifyHashed},
- * which performs the message-grouping plus a single final exponentiation
- * regardless of how many signers participated.
- */
+/// <summary>Helper for aggregating BLS12-381 signatures and verifying aggregates.</summary>
+/// <remarks>
+/// Aggregation itself is suite-independent — it is just point addition in
+/// G2. The aggregate-verify equation
+/// <c>e(G1_gen, sig_agg) == prod_i e(pk_i, H(msg_i))</c>
+/// collapses to a single multi-pairing check
+/// <c>multiPair([(-G1_gen, sig_agg), (RK_1, H_1), ...]) == 1</c>,
+/// where each <c>H_i</c> is a distinct hashed-message G2 point and
+/// <c>RK_i</c> is the sum of all public keys that signed the corresponding
+/// message — the "QK_set" aggregation from
+/// draft-irtf-cfrg-bls-signature sec. 2.9. Each suite computes its own list
+/// of hashed-message G2 points (BasicScheme: H(msg) with NUL DST;
+/// MessageAugmentation: H(pk || msg) with AUG DST; ProofOfPossession:
+/// H(msg) with POP DST) and then defers to <c>aggregateVerifyHashed</c>,
+/// which performs the message-grouping plus a single final exponentiation
+/// regardless of how many signers participated.
+/// </remarks>
 public partial class Bls12_381Aggregation {
 	private Bls12_381Aggregation() {
 	}
 
-	/*
-	 * Aggregate a list of BLS signatures by summing them in G2.
-	 *
-	 * @param signatures one or more BLS signatures (G2 points). Must be non-empty.
-	 * @return {@code sig_1 + sig_2 + ... + sig_n}.
-	 */
+	/// <summary>Aggregate a list of BLS signatures by summing them in G2.</summary>
+	/// <param name="signatures">one or more BLS signatures (G2 points). Must be non-empty.</param>
+	/// <returns><c>sig_1 + sig_2 + ... + sig_n</c>.</returns>
 	public static Bls12_381G2Point Aggregate(Bls12_381G2Point[] signatures) {
 		if (signatures == null || signatures.Length == 0) {
 			throw new System.ArgumentException("signatures must be non-empty");
@@ -48,33 +44,36 @@ public partial class Bls12_381Aggregation {
 		return agg;
 	}
 
-	/*
-	 * Aggregate-verify with already-computed hashed-message G2 points. Each
-	 * BLS signature suite preprocesses its messages differently
-	 * (BasicScheme: just msg; MessageAugmentation: pk||msg; ProofOfPossession:
-	 * just msg with POP DST) and supplies the resulting hashes here.
-	 * <p>
-	 * Implements draft-irtf-cfrg-bls-signature sec. 2.9 (CoreAggregateVerify),
-	 * which requires inputs sharing an effective message to have their PKs
-	 * aggregated into a single {@code RK_i} before pairing, and the aggregate
-	 * to be {@link BLS12_381BasicScheme#keyValidate validated} (lines 12-13)
-	 * when more than one PK contributed. See
-	 * {@link #groupAndCheckIdentity} for the rationale.
-	 * <p>
-	 * Verifies {@code multiPair([(-G1_gen, sig_agg), (RK_1, H_1), ...,
-	 * (RK_l, H_l)]) == 1} where {@code H_i} ranges over the distinct
-	 * hashed-message G2 points.
-	 *
-	 * @param pks the signer public keys; assumed already validated by the
-	 *            caller (per-input {@code KeyValidate} per spec lines 7-9).
-	 *            This method handles the additional spec line 13 check on
-	 *            the aggregate {@code RK_i}.
-	 * @param hashedMsgs the H(msg_i) G2 points, one per signer.
-	 * @param sigAgg the aggregate signature.
-	 * @return {@code true} iff the aggregate verifies.
-	 */
+	/// <summary>
+	/// Aggregate-verify with already-computed hashed-message G2 points. Each
+	/// BLS signature suite preprocesses its messages differently
+	/// (BasicScheme: just msg; MessageAugmentation: pk||msg; ProofOfPossession:
+	/// just msg with POP DST) and supplies the resulting hashes here.
+	/// </summary>
+	/// <param name="pks">
+	/// the signer public keys; assumed already validated by the
+	///            caller (per-input <c>KeyValidate</c> per spec lines 7-9).
+	///            This method handles the additional spec line 13 check on
+	///            the aggregate <c>RK_i</c>.
+	/// </param>
+	/// <param name="hashedMsgs">the H(msg_i) G2 points, one per signer.</param>
+	/// <param name="sigAgg">the aggregate signature.</param>
+	/// <returns><c>true</c> iff the aggregate verifies.</returns>
+	/// <remarks>
+	/// <para>
+	/// Implements draft-irtf-cfrg-bls-signature sec. 2.9 (CoreAggregateVerify),
+	/// which requires inputs sharing an effective message to have their PKs
+	/// aggregated into a single <c>RK_i</c> before pairing, and the aggregate
+	/// to be <see cref="Bls12_381BasicScheme.KeyValidate">validated</see> (lines 12-13)
+	/// when more than one PK contributed. See
+	/// <c>groupAndCheckIdentity</c> for the rationale.
+	/// </para><para>
+	/// Verifies <c>multiPair([(-G1_gen, sig_agg), (RK_1, H_1), ...,
+	/// (RK_l, H_l)]) == 1</c> where <c>H_i</c> ranges over the distinct
+	/// hashed-message G2 points.</para>
+	/// </remarks>
 	internal static bool AggregateVerifyHashed(ECPoint[] pks, Bls12_381G2Point[] hashedMsgs, Bls12_381G2Point sigAgg) {
-		if (sigAgg == null || sigAgg.IsInfinity()) {
+		if (sigAgg == null || sigAgg.IsInfinity) {
 			return false;
 		}
 		if (!Bls12_381SubgroupCheck.IsInG2Subgroup(sigAgg)) {
@@ -102,49 +101,52 @@ public partial class Bls12_381Aggregation {
 			g1[i + 1] = groupedPks[i];
 			g2[i + 1] = groupedHashes[i];
 		}
-		return Fp12Element.ONE.Equals(Bls12_381Pairing.MultiPair(g1, g2));
+		return Fp12Element.One.Equals(Bls12_381Pairing.MultiPair(g1, g2));
 	}
 
-	/*
-	 * Group {@code (pks, hashedMsgs)} pairs by hashed-message and apply the
-	 * draft-irtf-cfrg-bls-signature sec. 2.9 line 13 check.
-	 * <p>
-	 * Two messages are equal iff their hash-to-curve outputs are equal
-	 * (hash-to-curve is deterministic with a fixed DST), so grouping by
-	 * {@link BLS12_381G2Point#equals(Object) hashedMsg} is equivalent to
-	 * the spec's grouping by raw message {@code m_i}.
-	 * <p>
-	 * <b>Why this exists.</b> Skipping the grouping would let an attacker
-	 * who controls a key pair {@code (sk_a, sk_b)} with {@code sk_b = r -
-	 * sk_a} (so {@code pk_b = -pk_a}) register both with valid
-	 * {@link BLS12_381ProofOfPossession#popVerify PoP proofs} — each
-	 * popVerify checks the individual key, which is sound. The attacker
-	 * then submits an aggregate over messages {@code (m, m, m_v)} from
-	 * {@code (pk_a, pk_b, pk_v)}: in a flat multi-pairing the {@code m}-row
-	 * contributions {@code e(pk_a, H(m)) * e(pk_b, H(m)) = e(pk_a + pk_b,
-	 * H(m)) = e(O, H(m)) = 1} cancel, and the equation reduces to a plain
-	 * single-signer check of {@code pk_v} over {@code m_v} — which
-	 * verifies, even though the aggregate isn't faithfully attributable to
-	 * {@code pk_a, pk_b} for message {@code m}. The spec's grouping +
-	 * non-identity check on {@code RK_i = pk_a + pk_b} catches this.
-	 * <p>
-	 * For BasicScheme this is structurally moot: that suite's
-	 * {@code aggregateVerify} rejects repeated messages upstream, so each
-	 * group has size 1 here. For MessageAugmentation, the augmented
-	 * messages {@code pk_i || msg_i} differ whenever the {@code pk_i}
-	 * differ, so size-{@literal >}1 groups only arise from duplicate
-	 * {@code (pk, msg)} rows where the aggregate {@code k * pk} is
-	 * non-identity for any valid {@code pk}. The check is load-bearing
-	 * for ProofOfPossession's {@code aggregateVerify} specifically.
-	 * <p>
-	 * KeyValidate on an aggregate of subgroup elements reduces to a
-	 * non-identity check: subgroup membership is preserved by addition,
-	 * and each input PK has already been validated by the calling scheme.
-	 *
-	 * @return a length-2 array {@code [ECPoint[] groupedPks,
-	 *         BLS12_381G2Point[] groupedHashes]} on success; {@code null}
-	 *         if any size-{@literal >}1 group aggregates to the identity.
-	 */
+	/// <summary>
+	/// Group <c>(pks, hashedMsgs)</c> pairs by hashed-message and apply the
+	/// draft-irtf-cfrg-bls-signature sec. 2.9 line 13 check.
+	/// </summary>
+	/// <returns>
+	/// a length-2 array <c>[ECPoint[] groupedPks,
+	///         BLS12_381G2Point[] groupedHashes]</c> on success; <c>null</c>
+	///         if any size-&gt;1 group aggregates to the identity.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// Two messages are equal iff their hash-to-curve outputs are equal
+	/// (hash-to-curve is deterministic with a fixed DST), so grouping by
+	/// <see cref="Bls12_381G2Point.Equals">hashedMsg</see> is equivalent to
+	/// the spec's grouping by raw message <c>m_i</c>.
+	/// </para><para>
+	/// Why this exists. Skipping the grouping would let an attacker
+	/// who controls a key pair <c>(sk_a, sk_b)</c> with <c>sk_b = r -
+	/// sk_a</c> (so <c>pk_b = -pk_a</c>) register both with valid
+	/// <see cref="Bls12_381ProofOfPossession.PopVerify">PoP proofs</see> — each
+	/// popVerify checks the individual key, which is sound. The attacker
+	/// then submits an aggregate over messages <c>(m, m, m_v)</c> from
+	/// <c>(pk_a, pk_b, pk_v)</c>: in a flat multi-pairing the <c>m</c>-row
+	/// contributions <c>e(pk_a, H(m)) * e(pk_b, H(m)) = e(pk_a + pk_b,
+	/// H(m)) = e(O, H(m)) = 1</c> cancel, and the equation reduces to a plain
+	/// single-signer check of <c>pk_v</c> over <c>m_v</c> — which
+	/// verifies, even though the aggregate isn't faithfully attributable to
+	/// <c>pk_a, pk_b</c> for message <c>m</c>. The spec's grouping +
+	/// non-identity check on <c>RK_i = pk_a + pk_b</c> catches this.
+	/// </para><para>
+	/// For BasicScheme this is structurally moot: that suite's
+	/// <c>aggregateVerify</c> rejects repeated messages upstream, so each
+	/// group has size 1 here. For MessageAugmentation, the augmented
+	/// messages <c>pk_i || msg_i</c> differ whenever the <c>pk_i</c>
+	/// differ, so size-&gt;1 groups only arise from duplicate
+	/// <c>(pk, msg)</c> rows where the aggregate <c>k * pk</c> is
+	/// non-identity for any valid <c>pk</c>. The check is load-bearing
+	/// for ProofOfPossession's <c>aggregateVerify</c> specifically.
+	/// </para><para>
+	/// KeyValidate on an aggregate of subgroup elements reduces to a
+	/// non-identity check: subgroup membership is preserved by addition,
+	/// and each input PK has already been validated by the calling scheme.</para>
+	/// </remarks>
 	private static object[] GroupAndCheckIdentity(ECPoint[] pks, Bls12_381G2Point[] hashedMsgs) {
 		int n = pks.Length;
 		Bls12_381G2Point[] groupHashes = new Bls12_381G2Point[n];

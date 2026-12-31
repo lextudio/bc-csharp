@@ -32,20 +32,22 @@ public partial class Dstu4145NamedCurves {
 		return G;
 	}
 
-	/*
-	 * All named curves have the following oid format: 1.2.804.2.1.1.1.1.3.1.1.2.X
-	 * where X is the curve number 0-9
-	 */
-	public static DerObjectIdentifier[] GetOids() {
-		DerObjectIdentifier[] result = new DerObjectIdentifier[OIDS.Length];
-		JavaSystem.Arraycopy(OIDS, 0, result, 0, OIDS.Length);
-		return result;
+	/// <summary>
+	/// All named curves have the following oid format: 1.2.804.2.1.1.1.1.3.1.1.2.X
+	/// where X is the curve number 0-9
+	/// </summary>
+	public static DerObjectIdentifier[] Oids {
+		get {
+			DerObjectIdentifier[] result = new DerObjectIdentifier[OIDS.Length];
+			JavaSystem.Arraycopy(OIDS, 0, result, 0, OIDS.Length);
+			return result;
+		}
 	}
 
-	/*
-	 * All named curves have the following oid format: 1.2.804.2.1.1.1.1.3.1.1.2.X
-	 * where X is the curve number 0-9
-	 */
+	/// <summary>
+	/// All named curves have the following oid format: 1.2.804.2.1.1.1.1.3.1.1.2.X
+	/// where X is the curve number 0-9
+	/// </summary>
 	public static ECDomainParameters GetByOid(DerObjectIdentifier oid) {
 		if (oid.On(OID_BASE)) {
 			for (int i = 0; i < 10; ++i) {
@@ -64,7 +66,7 @@ public partial class Dstu4145NamedCurves {
 		FOUR = BigInteger.ValueOf(4);
 		DOMAIN_PARAMETERS = new ECDomainParameters[10];
 		OIDS = new DerObjectIdentifier[10];
-		OID_BASE = UAObjectIdentifiers.dstu4145le.Branch("2");
+		OID_BASE = IUAObjectIdentifiers.dstu4145le.Branch("2");
 		{
 			BigInteger[] n_s = new BigInteger[10];
 			n_s[0] = new BigInteger("400000000000000000002BEC12BE2262D39BCF14D", 16);

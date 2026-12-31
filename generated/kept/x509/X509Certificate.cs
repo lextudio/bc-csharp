@@ -96,7 +96,7 @@ namespace Org.BouncyCastle.X509
 
             try
             {
-                basicConstraints = this.GetExtension(X509Extensions.BasicConstraints, BasicConstraints.GetInstance);
+                basicConstraints = this.GetExtension(X509Extensions.BasicConstraints, global::Org.BouncyCastle.Asn1.X509.BasicConstraints.GetInstance);
             }
             catch (Exception e)
             {
@@ -108,7 +108,7 @@ namespace Org.BouncyCastle.X509
                 DerBitString bits = this.GetExtension(X509Extensions.KeyUsage, DerBitString.GetInstance);
                 if (bits != null)
                 {
-                    byte[] bytes = bits.GetBytes();
+                    byte[] bytes = bits.Bytes;
                     int length = (bytes.Length * 8) - bits.PadBits;
 
                     keyUsage = new bool[(length < 9) ? 9 : length];
@@ -213,7 +213,7 @@ namespace Org.BouncyCastle.X509
         /// To Get the whole certificate call the GetEncoded() member.
         /// </summary>
         /// <returns>A byte array containing the Der encoded Certificate component.</returns>
-        public virtual byte[] GetTbsCertificate() => c.TbsCertificate.GetDerEncoded();
+        public virtual byte[] GetTbsCertificate() => c.TbsCertificate.DerEncoded;
 
         /// <summary>
         /// The signature.
@@ -237,10 +237,10 @@ namespace Org.BouncyCastle.X509
         /// <summary>
         /// Get the signature algorithms parameters. (EG DSA Parameters)
         /// </summary>
-        /// <returns>
+        /// <value>
         /// A byte array containing the Der encoded version of the parameters or null if there are none.
-        /// </returns>
-        public virtual byte[] GetSigAlgParams() => Arrays.Clone(sigAlgParams);
+        /// </value>
+        public virtual byte[] SigAlgParams => Arrays.Clone(sigAlgParams);
 
         /// <summary>The signature algorithm.</summary>
         public virtual AlgorithmIdentifier SignatureAlgorithm => c.SignatureAlgorithm;
@@ -260,56 +260,57 @@ namespace Org.BouncyCastle.X509
         /// <summary>
         /// Get a key usage guidlines.
         /// </summary>
-        public virtual bool[] GetKeyUsage() => Arrays.Clone(keyUsage);
+        public virtual bool[] KeyUsage => Arrays.Clone(keyUsage);
 
         /// <summary>Return the purposes listed in the extended key usage extension.</summary>
-        /// <returns>The purposes, or null if the extension is not present.</returns>
+        /// <value>The purposes, or null if the extension is not present.</value>
         /// <exception cref="CertificateParsingException">The extension could not be processed.</exception>
-        public virtual IList<DerObjectIdentifier> GetExtendedKeyUsage()
-        {
-            try
-            {
-                // TODO Use ExtendedKeyUsage type?
-                Asn1Sequence seq = this.GetExtension(X509Extensions.ExtendedKeyUsage, Asn1Sequence.GetInstance);
-                if (seq == null)
-                    return null;
+        public virtual IList<DerObjectIdentifier> ExtendedKeyUsage {
+        	get {
+	            try
+	            {
+	                // TODO Use ExtendedKeyUsage type?
+	                Asn1Sequence seq = this.GetExtension(X509Extensions.ExtendedKeyUsage, Asn1Sequence.GetInstance);
+	                if (seq == null)
+	                    return null;
 
-                var result = new List<DerObjectIdentifier>();
-                foreach (var element in seq)
-                {
-                    result.Add(DerObjectIdentifier.GetInstance(element));
-                }
-                return result;
-            }
-            catch (Exception e)
-            {
-                throw new CertificateParsingException("error processing extended key usage extension", e);
-            }
+	                var result = new List<DerObjectIdentifier>();
+	                foreach (var element in seq)
+	                {
+	                    result.Add(DerObjectIdentifier.GetInstance(element));
+	                }
+	                return result;
+	            }
+	            catch (Exception e)
+	            {
+	                throw new CertificateParsingException("error processing extended key usage extension", e);
+	            }
+	        }
         }
 
         /// <summary>Return the maximum path length from the basic constraints extension.</summary>
-        /// <returns>
+        /// <value>
         /// -1 if the certificate is not a CA certificate, <see cref="int.MaxValue"/> if it is a CA certificate with no
         /// path length limit (or a limit too large for an int), otherwise the limit.
-        /// </returns>
-        public virtual int GetBasicConstraints() => ExtensionUtilities.GetPathLenConstraint(basicConstraints);
+        /// </value>
+        public virtual int BasicConstraints => ExtensionUtilities.GetPathLenConstraint(basicConstraints);
 
         /// <summary>Return the issuer alternative names extension, or null if not present.</summary>
-        public virtual GeneralNames GetIssuerAlternativeNameExtension() =>
+        public virtual GeneralNames IssuerAlternativeNameExtension =>
             GetAlternativeNameExtension(X509Extensions.IssuerAlternativeName);
 
         /// <summary>Return the subject alternative names extension, or null if not present.</summary>
-        public virtual GeneralNames GetSubjectAlternativeNameExtension() =>
+        public virtual GeneralNames SubjectAlternativeNameExtension =>
             GetAlternativeNameExtension(X509Extensions.SubjectAlternativeName);
 
         /// <summary>Return the issuer alternative names as a list of (tag number, name) pairs.</summary>
-        /// <returns>The names, or null if the extension is not present.</returns>
-        public virtual IList<IList<object>> GetIssuerAlternativeNames() =>
+        /// <value>The names, or null if the extension is not present.</value>
+        public virtual IList<IList<object>> IssuerAlternativeNames =>
             GetAlternativeNames(X509Extensions.IssuerAlternativeName);
 
         /// <summary>Return the subject alternative names as a list of (tag number, name) pairs.</summary>
-        /// <returns>The names, or null if the extension is not present.</returns>
-        public virtual IList<IList<object>> GetSubjectAlternativeNames() =>
+        /// <value>The names, or null if the extension is not present.</value>
+        public virtual IList<IList<object>> SubjectAlternativeNames =>
             GetAlternativeNames(X509Extensions.SubjectAlternativeName);
 
         /// <summary>Return the alternative names extension with the given object identifier.</summary>
@@ -328,7 +329,7 @@ namespace Org.BouncyCastle.X509
             if (generalNames == null)
                 return null;
 
-            var gns = generalNames.GetNames();
+            var gns = generalNames.Names;
 
             var result = new List<IList<object>>(gns.Length);
             foreach (GeneralName gn in gns)
@@ -351,7 +352,7 @@ namespace Org.BouncyCastle.X509
                 case GeneralName.DnsName:
                 case GeneralName.Rfc822Name:
                 case GeneralName.UniformResourceIdentifier:
-                    entry.Add(((IAsn1String)gn.Name).GetString());
+                    entry.Add(((IAsn1String)gn.Name).String);
                     break;
                 case GeneralName.RegisteredID:
                     entry.Add(DerObjectIdentifier.GetInstance(gn.Name).Id);
@@ -371,7 +372,7 @@ namespace Org.BouncyCastle.X509
         }
 
         /// <summary>Returns the extensions of the certificate, or null for a certificate before version 3.</summary>
-        protected override X509Extensions GetX509Extensions() => c.Version >= 3 ? c.Extensions : null;
+        protected override X509Extensions X509Extensions => c.Version >= 3 ? c.Extensions : null;
 
         /// <summary>
         /// Return the plain SubjectPublicKeyInfo that holds the encoded public key.
@@ -381,11 +382,12 @@ namespace Org.BouncyCastle.X509
         /// <summary>
         /// Get the public key of the subject of the certificate.
         /// </summary>
-        /// <returns>The public key parameters.</returns>
-        public virtual AsymmetricKeyParameter GetPublicKey()
-        {
-            // Cache the public key to support repeated-use optimizations
-            return Objects.EnsureSingletonInitialized(ref publicKeyValue, c, CreatePublicKey);
+        /// <value>The public key parameters.</value>
+        public virtual AsymmetricKeyParameter PublicKey {
+        	get {
+	            // Cache the public key to support repeated-use optimizations
+	            return Objects.EnsureSingletonInitialized(ref publicKeyValue, c, CreatePublicKey);
+	        }
         }
 
         /// <summary>
@@ -453,10 +455,10 @@ namespace Org.BouncyCastle.X509
             buf.Append("           Start Date: ").Append(NotBefore).AppendLine();
             buf.Append("           Final Date: ").Append(NotAfter).AppendLine();
             buf.Append("            SubjectDN: ").Append(SubjectDN).AppendLine();
-            buf.Append("           Public Key: ").Append(GetPublicKey()).AppendLine();
+            buf.Append("           Public Key: ").Append(PublicKey).AppendLine();
             buf.Append("  Signature Algorithm: ").Append(SigAlgName).AppendLine();
 
-            byte[] sig = c.Signature.GetBytes();
+            byte[] sig = c.Signature.Bytes;
             int sigPos = System.Math.Min(20, sig.Length);
 
             buf.Append("            Signature: ").AppendLine(Hex.ToHexString(sig, 0, sigPos));
@@ -493,11 +495,11 @@ namespace Org.BouncyCastle.X509
                         {
                             if (oid.Equals(X509Extensions.BasicConstraints))
                             {
-                                buf.Append(BasicConstraints.GetInstance(obj));
+                                buf.Append(global::Org.BouncyCastle.Asn1.X509.BasicConstraints.GetInstance(obj));
                             }
                             else if (oid.Equals(X509Extensions.KeyUsage))
                             {
-                                buf.Append(KeyUsage.GetInstance(obj));
+                                buf.Append(global::Org.BouncyCastle.Asn1.X509.KeyUsage.GetInstance(obj));
                             }
                             else if (oid.Equals(MiscObjectIdentifiers.NetscapeCertType))
                             {

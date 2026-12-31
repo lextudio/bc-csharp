@@ -2,14 +2,12 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 2246
- * <p>
- * Note that the values here are implementation-specific and arbitrary. It is recommended not to
- * depend on the particular values (e.g. serialization).
- *
- * @deprecated Will be removed.
- */
+/// <summary>RFC 2246</summary>
+/// <remarks>
+/// <para>
+/// Note that the values here are implementation-specific and arbitrary. It is recommended not to
+/// depend on the particular values (e.g. serialization).</para><para>Deprecated. Will be removed.</para>
+/// </remarks>
 public partial class BulkCipherAlgorithm {
 	public const int _null = 0;
 

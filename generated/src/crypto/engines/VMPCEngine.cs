@@ -31,16 +31,10 @@ public partial class VmpcEngine : IStreamCipher {
 		}
 	}
 
-	/*
-	 * initialise a VMPC cipher.
-	 *
-	 * @param forEncryption
-	 *    whether or not we are for encryption.
-	 * @param params
-	 *    the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException
-	 *    if the params argument is inappropriate.
-	 */
+	/// <summary>initialise a VMPC cipher.</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the params argument is inappropriate.</remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (!(@params is ParametersWithIV)) {
 			throw new System.ArgumentException("VMPC init parameters must include an IV");
@@ -50,11 +44,11 @@ public partial class VmpcEngine : IStreamCipher {
 			throw new System.ArgumentException("VMPC init parameters must include a key");
 		}
 		KeyParameter key = (KeyParameter)ivParams.Parameters;
-		this.workingIV = ivParams.GetIV();
+		this.workingIV = ivParams.IV;
 		if (workingIV == null || workingIV.Length < 1 || workingIV.Length > 768) {
 			throw new System.ArgumentException("VMPC requires 1 to 768 bytes of IV");
 		}
-		this.workingKey = key.GetKey();
+		this.workingKey = key.Key;
 		InitKey(this.workingKey, this.workingIV);
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, (workingKey.Length >= 32) ? 256 : workingKey.Length * 8, @params, Utils.GetPurpose(forEncryption)));
 	}

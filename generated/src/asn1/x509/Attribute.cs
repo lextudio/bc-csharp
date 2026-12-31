@@ -13,12 +13,9 @@ public partial class AttributeX509 : Asn1Encodable {
 
 	private Asn1Set attrValues;
 
-	/*
-	 * return an Attribute object from the given object.
-	 *
-	 * @param o the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>return an Attribute object from the given object.</summary>
+	/// <param name="o">the object we want converted.</param>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static AttributeX509 GetInstance(object o) {
 		if (o is AttributeX509) {
 			return (AttributeX509)o;
@@ -58,15 +55,15 @@ public partial class AttributeX509 : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * Attribute ::= SEQUENCE {
-	 *     attrType OBJECT IDENTIFIER,
-	 *     attrValues SET OF AttributeValue
-	 * }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// Attribute ::= SEQUENCE {
+	///     attrType OBJECT IDENTIFIER,
+	///     attrValues SET OF AttributeValue
+	/// }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(attrType, attrValues);
 	}

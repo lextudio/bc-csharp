@@ -9,18 +9,18 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * Block cipher Shacal2, designed by Helena Handschuh and David Naccache,
- * based on hash function SHA-256,
- * using SHA-256-Initialization-Values as data and SHA-256-Data as key.
- * <p>
- * A description of Shacal can be found at:
- *    https://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.3.4066
- * Best known cryptanalytic (Wikipedia 11.2013):
- *    Related-key rectangle attack on 44-rounds (Jiqiang Lu, Jongsung Kim).
- * Comments are related to SHA-256-Naming as described in FIPS PUB 180-2
- * </p>
- */
+/// <summary>
+/// Block cipher Shacal2, designed by Helena Handschuh and David Naccache,
+/// based on hash function SHA-256,
+/// using SHA-256-Initialization-Values as data and SHA-256-Data as key.
+/// </summary>
+/// <remarks>
+/// A description of Shacal can be found at:
+///    https://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.3.4066
+/// Best known cryptanalytic (Wikipedia 11.2013):
+///    Related-key rectangle attack on 44-rounds (Jiqiang Lu, Jongsung Kim).
+/// Comments are related to SHA-256-Naming as described in FIPS PUB 180-2
+/// </remarks>
 public partial class Shacal2Engine : IBlockCipher {
 	private static readonly int[] K = new int[] { 0x428a2f98, 0x71374491, unchecked((int)0xb5c0fbcf), unchecked((int)0xe9b5dba5), 0x3956c25b, 0x59f111f1, unchecked((int)0x923f82a4), unchecked((int)0xab1c5ed5), unchecked((int)0xd807aa98), 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, unchecked((int)0x80deb1fe), unchecked((int)0x9bdc06a7), unchecked((int)0xc19bf174), unchecked((int)0xe49b69c1), unchecked((int)0xefbe4786), 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, unchecked((int)0x983e5152), unchecked((int)0xa831c66d), unchecked((int)0xb00327c8), unchecked((int)0xbf597fc7), unchecked((int)0xc6e00bf3), unchecked((int)0xd5a79147), 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, unchecked((int)0x81c2c92e), unchecked((int)0x92722c85), unchecked((int)0xa2bfe8a1), unchecked((int)0xa81a664b), unchecked((int)0xc24b8b70), unchecked((int)0xc76c51a3), unchecked((int)0xd192e819), unchecked((int)0xd6990624), unchecked((int)0xf40e3585), 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, unchecked((int)0x84c87814), unchecked((int)0x8cc70208), unchecked((int)0x90befffa), unchecked((int)0xa4506ceb), unchecked((int)0xbef9a3f7), unchecked((int)0xc67178f2) };
 
@@ -55,7 +55,7 @@ public partial class Shacal2Engine : IBlockCipher {
 		}
 		this.forEncryption = _forEncryption;
 		workingKey = new int[64];
-		byte[] key = ((KeyParameter)@params).GetKey();
+		byte[] key = ((KeyParameter)@params).Key;
 		SetKey(key);
 		int keyBits = key.Length * 8;
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(this.AlgorithmName, keyBits < 256 ? keyBits : 256, @params, Utils.GetPurpose(forEncryption)));

@@ -7,9 +7,7 @@ using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServicePropertie
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * implementation of MD5 as outlined in "Handbook of Applied Cryptography", pages 346 - 347.
- */
+/// <summary>implementation of MD5 as outlined in "Handbook of Applied Cryptography", pages 346 - 347.</summary>
 public partial class MD5Digest : GeneralDigest, IEncodableDigest {
 	private const int DIGEST_LENGTH = 16;
 
@@ -26,10 +24,8 @@ public partial class MD5Digest : GeneralDigest, IEncodableDigest {
 
 	private int xOff;
 
-	/*
-	 * Standard constructor
-	 */
-	public MD5Digest() : this(CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	public MD5Digest() : this(CryptoServicePurpose.Any) {
 	}
 
 	public MD5Digest(CryptoServicePurpose purpose) : base(purpose) {
@@ -48,10 +44,10 @@ public partial class MD5Digest : GeneralDigest, IEncodableDigest {
 		}
 	}
 
-	/*
-	 * Copy constructor.  This will copy the state of the provided
-	 * message digest.
-	 */
+	/// <summary>
+	/// Copy constructor.  This will copy the state of the provided
+	/// message digest.
+	/// </summary>
 	public MD5Digest(MD5Digest t) : base(t) {
 		CopyIn(t);
 	}
@@ -101,9 +97,7 @@ public partial class MD5Digest : GeneralDigest, IEncodableDigest {
 		return DIGEST_LENGTH;
 	}
 
-	/*
-	 * reset the chaining variables to the IV values.
-	 */
+	/// <summary>reset the chaining variables to the IV values.</summary>
 	public override void Reset() {
 		base.Reset();
 		H1 = 0x67452301;
@@ -289,19 +283,21 @@ public partial class MD5Digest : GeneralDigest, IEncodableDigest {
 		CopyIn(d);
 	}
 
-	public virtual byte[] GetEncodedState() {
-		byte[] state = new byte[36 + xOff * 4 + 1];
-		base.PopulateState(state);
-		Pack.IntToBigEndian(H1, state, 16);
-		Pack.IntToBigEndian(H2, state, 20);
-		Pack.IntToBigEndian(H3, state, 24);
-		Pack.IntToBigEndian(H4, state, 28);
-		Pack.IntToBigEndian(xOff, state, 32);
-		for (int i = 0; i != xOff; i++) {
-			Pack.IntToBigEndian(X[i], state, 36 + (i * 4));
+	public virtual byte[] EncodedState {
+		get {
+			byte[] state = new byte[36 + xOff * 4 + 1];
+			base.PopulateState(state);
+			Pack.IntToBigEndian(H1, state, 16);
+			Pack.IntToBigEndian(H2, state, 20);
+			Pack.IntToBigEndian(H3, state, 24);
+			Pack.IntToBigEndian(H4, state, 28);
+			Pack.IntToBigEndian(xOff, state, 32);
+			for (int i = 0; i != xOff; i++) {
+				Pack.IntToBigEndian(X[i], state, 36 + (i * 4));
+			}
+			state[state.Length - 1] = (byte)purpose.Code;
+			return state;
 		}
-		state[state.Length - 1] = (byte)purpose.GetCode();
-		return state;
 	}
 
 	protected override ICryptoServiceProperties CryptoServiceProperties() {

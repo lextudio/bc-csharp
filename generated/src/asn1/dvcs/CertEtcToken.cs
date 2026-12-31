@@ -18,40 +18,40 @@ using PkiStatusInfo = Org.BouncyCastle.Asn1.Cmp.PkiStatusInfo;
 using SmimeCapabilities = Org.BouncyCastle.Asn1.Smime.SmimeCapabilities;
 using X509CertificateStructure = Org.BouncyCastle.Asn1.X509.X509CertificateStructure;
 
-/*
- * <pre>
- * CertEtcToken ::= CHOICE {
- *         certificate                  [0] IMPLICIT Certificate ,
- *         esscertid                    [1] ESSCertId ,
- *         pkistatus                    [2] IMPLICIT PKIStatusInfo ,
- *         assertion                    [3] ContentInfo ,
- *         crl                          [4] IMPLICIT CertificateList,
- *         ocspcertstatus               [5] CertStatus,
- *         oscpcertid                   [6] IMPLICIT CertId ,
- *         oscpresponse                 [7] IMPLICIT OCSPResponse,
- *         capabilities                 [8] SMIMECapabilities,
- *         extension                    Extension
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// CertEtcToken ::= CHOICE {
+///         certificate                  [0] IMPLICIT Certificate ,
+///         esscertid                    [1] ESSCertId ,
+///         pkistatus                    [2] IMPLICIT PKIStatusInfo ,
+///         assertion                    [3] ContentInfo ,
+///         crl                          [4] IMPLICIT CertificateList,
+///         ocspcertstatus               [5] CertStatus,
+///         oscpcertid                   [6] IMPLICIT CertId ,
+///         oscpresponse                 [7] IMPLICIT OCSPResponse,
+///         capabilities                 [8] SMIMECapabilities,
+///         extension                    Extension
+/// }
+/// </code>
+/// </summary>
 public partial class CertEtcToken : Asn1Encodable, IAsn1Choice {
-	public const int TAG_CERTIFICATE = 0;
+	public const int TagCertificate = 0;
 
-	public const int TAG_ESSCERTID = 1;
+	public const int TagEsscertid = 1;
 
-	public const int TAG_PKISTATUS = 2;
+	public const int TagPkistatus = 2;
 
-	public const int TAG_ASSERTION = 3;
+	public const int TagAssertion = 3;
 
-	public const int TAG_CRL = 4;
+	public const int TagCrl = 4;
 
-	public const int TAG_OCSPCERTSTATUS = 5;
+	public const int TagOcspcertstatus = 5;
 
-	public const int TAG_OCSPCERTID = 6;
+	public const int TagOcspcertid = 6;
 
-	public const int TAG_OCSPRESPONSE = 7;
+	public const int TagOcspresponse = 7;
 
-	public const int TAG_CAPABILITIES = 8;
+	public const int TagCapabilities = 8;
 
 	private static readonly bool[] @explicit = new bool[] { false, true, false, true, false, true, false, false, true };
 
@@ -74,32 +74,32 @@ public partial class CertEtcToken : Asn1Encodable, IAsn1Choice {
 	private CertEtcToken(Asn1TaggedObject choice) {
 		this.tagNo = choice.TagNo;
 		switch (tagNo) {
-		case TAG_CERTIFICATE:
+		case TagCertificate:
 			value = X509CertificateStructure.GetInstance(choice, false);
 			break;
-		case TAG_ESSCERTID:
-			value = EssCertID.GetInstance(choice.GetExplicitBaseObject());
+		case TagEsscertid:
+			value = EssCertID.GetInstance(choice.ExplicitBaseObject);
 			break;
-		case TAG_PKISTATUS:
+		case TagPkistatus:
 			value = PkiStatusInfo.GetInstance(choice, false);
 			break;
-		case TAG_ASSERTION:
-			value = ContentInfo.GetInstance(choice.GetExplicitBaseObject());
+		case TagAssertion:
+			value = ContentInfo.GetInstance(choice.ExplicitBaseObject);
 			break;
-		case TAG_CRL:
+		case TagCrl:
 			value = CertificateList.GetInstance(choice, false);
 			break;
-		case TAG_OCSPCERTSTATUS:
-			value = CertStatus.GetInstance(choice.GetExplicitBaseObject());
+		case TagOcspcertstatus:
+			value = CertStatus.GetInstance(choice.ExplicitBaseObject);
 			break;
-		case TAG_OCSPCERTID:
+		case TagOcspcertid:
 			value = CertID.GetInstance(choice, false);
 			break;
-		case TAG_OCSPRESPONSE:
+		case TagOcspresponse:
 			value = OcspResponse.GetInstance(choice, false);
 			break;
-		case TAG_CAPABILITIES:
-			value = SmimeCapabilities.GetInstance(choice.GetExplicitBaseObject());
+		case TagCapabilities:
+			value = SmimeCapabilities.GetInstance(choice.ExplicitBaseObject);
 			break;
 		default:
 			throw new System.ArgumentException("Unknown tag: " + tagNo);
@@ -136,8 +136,10 @@ public partial class CertEtcToken : Asn1Encodable, IAsn1Choice {
 		return value;
 	}
 
-	public virtual Extension GetExtension() {
-		return extension;
+	public virtual Extension Extension {
+		get {
+			return extension;
+		}
 	}
 
 	public override string ToString() {

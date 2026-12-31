@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Crypto.Kems.Cmce;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * @deprecated Now believed unsafe to use - will be removed in a future release.
- */
+/// <remarks>Deprecated. Now believed unsafe to use - will be removed in a future release.</remarks>
 internal partial class Benes12 : Benes {
 	public Benes12(int n, int t, int m) : base(n, t, m) {
 	}

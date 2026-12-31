@@ -20,11 +20,11 @@ namespace Org.BouncyCastle.Cms
         }
 
         /// <summary>Return the certificates stored in the underlying OriginatorInfo object.</summary>
-        public virtual IStore<X509Certificate> GetCertificates() =>
+        public virtual IStore<X509Certificate> Certificates =>
             CmsSignedHelper.GetCertificates(m_originatorInfo.Certificates);
 
         /// <summary>Return the CRLs stored in the underlying OriginatorInfo object.</summary>
-        public virtual IStore<X509Crl> GetCrls() => CmsSignedHelper.GetCrls(m_originatorInfo.Crls);
+        public virtual IStore<X509Crl> Crls => CmsSignedHelper.GetCrls(m_originatorInfo.Crls);
 
         /// <summary>Return the underlying ASN.1 object defining this OriginatorInformation object.</summary>
         public virtual OriginatorInfo ToAsn1Structure() => m_originatorInfo;

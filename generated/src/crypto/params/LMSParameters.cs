@@ -2,19 +2,16 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * An LMS parameter set: the LMS tree parameters paired with the LM-OTS parameters of its one-time keys.
- * Obtain instances via {@link #create(LMSigParameters, LMOtsParameters)}.
- */
+/// <summary>
+/// An LMS parameter set: the LMS tree parameters paired with the LM-OTS parameters of its one-time keys.
+/// Obtain instances via <see cref="LmsParameters.Create"/>.
+/// </summary>
 public partial class LmsParameters {
-	/*
-	 * Pair LMS tree parameters with the LM-OTS parameters of its one-time keys.
-	 *
-	 * @param sigParameters the LMS tree parameters.
-	 * @param otsParameters the LM-OTS one-time signature parameters.
-	 * @return the parameter set.
-	 * @throws NullPointerException if either argument is null.
-	 */
+	/// <summary>Pair LMS tree parameters with the LM-OTS parameters of its one-time keys.</summary>
+	/// <param name="sigParameters">the LMS tree parameters.</param>
+	/// <param name="otsParameters">the LM-OTS one-time signature parameters.</param>
+	/// <returns>the parameter set.</returns>
+	/// <remarks>Throws <c>NullPointerException</c> if either argument is null.</remarks>
 	public static LmsParameters Create(LMSigParameters sigParameters, LMOtsParameters otsParameters) {
 		return new LmsParameters(sigParameters, otsParameters);
 	}
@@ -23,10 +20,10 @@ public partial class LmsParameters {
 
 	private readonly LMOtsParameters lmOTSParam;
 
-	/*
-	 * @deprecated Use {@link #create(LMSigParameters, LMOtsParameters)}; this class is not intended to be subclassed
-	 * and this constructor will be made private.
-	 */
+	/// <remarks>
+	/// Deprecated. Use <see cref="LmsParameters.Create"/>; this class is not intended to be subclassed
+	/// and this constructor will be made private.
+	/// </remarks>
 	public LmsParameters(LMSigParameters lmSigParam, LMOtsParameters lmOTSParam) {
 		if (lmSigParam == null) {
 			throw new System.ArgumentNullException("lmSigParameters");
@@ -53,23 +50,27 @@ public partial class LmsParameters {
 		return lmSigParam.GetHashCode() * 31 + lmOTSParam.GetHashCode();
 	}
 
-	public virtual LMSigParameters GetLMSigParam() {
-		return lmSigParam;
+	public virtual LMSigParameters LMSigParam {
+		get {
+			return lmSigParam;
+		}
 	}
 
-	public virtual LMOtsParameters GetLMOTSParam() {
-		return lmOTSParam;
+	public virtual LMOtsParameters LMOTSParam {
+		get {
+			return lmOTSParam;
+		}
 	}
 
-	/*
-	 * The strength a key generator reports for this parameter set: the total number of
-	 * message bytes' worth of one-time keys the tree carries (2^h keys of m bytes).
-	 */
+	/// <summary>
+	/// The strength a key generator reports for this parameter set: the total number of
+	/// message bytes' worth of one-time keys the tree carries (2^h keys of m bytes).
+	/// </summary>
 	internal static int CalculateStrength(LmsParameters lmsParameters) {
 		if (lmsParameters == null) {
 			throw new System.ArgumentNullException(null, "lmsParameters cannot be null");
 		}
-		LMSigParameters sigParameters = lmsParameters.GetLMSigParam();
+		LMSigParameters sigParameters = lmsParameters.LMSigParam;
 		return (1 << sigParameters.H) * sigParameters.M;
 	}
 }

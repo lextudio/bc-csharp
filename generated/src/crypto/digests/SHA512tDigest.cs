@@ -1,6 +1,7 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
 using Org.BouncyCastle.Sharpen;
+using BitsOfSecurityConstraint = Org.BouncyCastle.Crypto.Constraints.BitsOfSecurityConstraint;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServiceProperties;
@@ -8,14 +9,12 @@ using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using MemoableResetException = Org.BouncyCastle.Utilities.MemoableResetException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * FIPS 180-4 implementation of SHA-512/t
- * <p>
- * Note: SHA-512/224 provides 112 bits of security (NIST IR 8547, Table 8) and is disallowed
- * under SP 800-131A after 2030. A
- * {@link org.bouncycastle.crypto.constraints.BitsOfSecurityConstraint} of 128 refuses it.
- * </p>
- */
+/// <summary>FIPS 180-4 implementation of SHA-512/t</summary>
+/// <remarks>
+/// Note: SHA-512/224 provides 112 bits of security (NIST IR 8547, Table 8) and is disallowed
+/// under SP 800-131A after 2030. A
+/// <see cref="BitsOfSecurityConstraint"/> of 128 refuses it.
+/// </remarks>
 public partial class Sha512tDigest : LongDigest {
 	private int digestLength;
 
@@ -36,10 +35,8 @@ public partial class Sha512tDigest : LongDigest {
 
 	private long H8t;
 
-	/*
-	 * Standard constructor
-	 */
-	public Sha512tDigest(int bitLength) : this(bitLength, CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	public Sha512tDigest(int bitLength) : this(bitLength, CryptoServicePurpose.Any) {
 	}
 
 	public Sha512tDigest(int bitLength, CryptoServicePurpose purpose) {
@@ -58,10 +55,10 @@ public partial class Sha512tDigest : LongDigest {
 		Reset();
 	}
 
-	/*
-	 * Copy constructor.  This will copy the state of the provided
-	 * message digest.
-	 */
+	/// <summary>
+	/// Copy constructor.  This will copy the state of the provided
+	/// message digest.
+	/// </summary>
 	public Sha512tDigest(Sha512tDigest t) : base(t) {
 		this.digestLength = t.digestLength;
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
@@ -101,9 +98,7 @@ public partial class Sha512tDigest : LongDigest {
 		return digestLength;
 	}
 
-	/*
-	 * reset the chaining variables
-	 */
+	/// <summary>reset the chaining variables</summary>
 	public override void Reset() {
 		base.Reset();
 		/*
@@ -199,13 +194,15 @@ public partial class Sha512tDigest : LongDigest {
 		this.H8t = t.H8t;
 	}
 
-	public override byte[] GetEncodedState() {
-		int baseSize = GetEncodedStateSize();
-		byte[] encoded = new byte[baseSize + 4 + 1];
-		PopulateState(encoded);
-		Pack.IntToBigEndian(digestLength * 8, encoded, baseSize);
-		encoded[encoded.Length - 1] = (byte)purpose.GetCode();
-		return encoded;
+	public override byte[] EncodedState {
+		get {
+			int baseSize = EncodedStateSize;
+			byte[] encoded = new byte[baseSize + 4 + 1];
+			PopulateState(encoded);
+			Pack.IntToBigEndian(digestLength * 8, encoded, baseSize);
+			encoded[encoded.Length - 1] = (byte)purpose.Code;
+			return encoded;
+		}
 	}
 
 	protected override ICryptoServiceProperties CryptoServiceProperties() {

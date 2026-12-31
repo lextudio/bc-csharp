@@ -2,26 +2,20 @@ namespace Org.BouncyCastle.Bcpg;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Basic tags for compression algorithms.
- *
- * @see <a href="https://www.rfc-editor.org/rfc/rfc4880.html#section-9.3">
- *     RFC4880 - Compression Algorithms</a>
- * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-compression-algorithms">
- *     RFC9580 - Compression Algorithms</a>
- * @see <a href="https://www.ietf.org/archive/id/draft-koch-librepgp-00.html#name-compression-algorithms">
- *     LibrePGP - Compression Algorithms</a>
- */
+/// <summary>Basic tags for compression algorithms.</summary>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc4880.html#section-9.3"/>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-compression-algorithms"/>
+/// <seealso href="https://www.ietf.org/archive/id/draft-koch-librepgp-00.html#name-compression-algorithms"/>
 public partial interface ICompressionAlgorithmTags {
-	/* No compression. */
-	public const int UNCOMPRESSED = 0;
+	/// <summary>No compression.</summary>
+	public const int Uncompressed = 0;
 
-	/* ZIP (RFC 1951) compression. Unwrapped DEFLATE. */
-	public const int ZIP = 1;
+	/// <summary>ZIP (RFC 1951) compression. Unwrapped DEFLATE.</summary>
+	public const int Zip = 1;
 
-	/* ZLIB (RFC 1950) compression. DEFLATE with a wrapper for better error detection. */
-	public const int ZLIB = 2;
+	/// <summary>ZLIB (RFC 1950) compression. DEFLATE with a wrapper for better error detection.</summary>
+	public const int Zlib = 2;
 
-	/* BZIP2 compression. Better compression than ZIP but much slower to compress and decompress. */
-	public const int BZIP2 = 3;
+	/// <summary>BZIP2 compression. Better compression than ZIP but much slower to compress and decompress.</summary>
+	public const int Bzip2 = 3;
 }

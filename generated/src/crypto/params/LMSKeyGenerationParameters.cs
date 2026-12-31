@@ -7,12 +7,9 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 public partial class LmsKeyGenerationParameters : KeyGenerationParameters {
 	private readonly LmsParameters lmsParameters;
 
-	/*
-	 * Base constructor - parameters and a source of randomness.
-	 *
-	 * @param lmsParameters LMS parameter set to use.
-	 * @param random   the random byte source.
-	 */
+	/// <summary>Base constructor - parameters and a source of randomness.</summary>
+	/// <param name="lmsParameters">LMS parameter set to use.</param>
+	/// <param name="random">the random byte source.</param>
 	public LmsKeyGenerationParameters(LmsParameters lmsParameters, SecureRandom random) : base(random, LmsParameters.CalculateStrength(lmsParameters)) {
 		// TODO: need something for "strength"
 		if (!lmsParameters.UsesOneHashFunction()) {

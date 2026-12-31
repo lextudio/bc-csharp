@@ -4,13 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
 using Sha256Digest = Org.BouncyCastle.Crypto.Digests.Sha256Digest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * LMS digest utils provides oid mapping to provider digest name.
- */
+/// <summary>LMS digest utils provides oid mapping to provider digest name.</summary>
 internal partial class DigestUtil {
 	public static IDigest GetDigest(LMOtsParameters otsParameters) {
 		return CreateDigest(otsParameters.DigestOid, otsParameters.N);
@@ -22,18 +20,18 @@ internal partial class DigestUtil {
 
 	private static IDigest CreateDigest(DerObjectIdentifier oid, int length) {
 		IDigest digest = CreateDigest(oid);
-		if (NistObjectIdentifiers.IdShake256Len.Equals(oid) || digest.GetDigestSize() != length) {
+		if (INistObjectIdentifiers.IdShake256Len.Equals(oid) || digest.GetDigestSize() != length) {
 			return new DigestUtil.WrapperDigest(digest, length);
 		}
 		return digest;
 	}
 
 	private static IDigest CreateDigest(DerObjectIdentifier oid) {
-		if (oid.Equals(NistObjectIdentifiers.IdSha256)) {
-			return new Sha256Digest(CryptoServicePurpose.INTERNAL);
+		if (oid.Equals(INistObjectIdentifiers.IdSha256)) {
+			return new Sha256Digest(CryptoServicePurpose.Internal);
 		}
-		if (oid.Equals(NistObjectIdentifiers.IdShake256Len)) {
-			return new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+		if (oid.Equals(INistObjectIdentifiers.IdShake256Len)) {
+			return new ShakeDigest(256, CryptoServicePurpose.Internal);
 		}
 		throw new System.ArgumentException("unrecognized digest OID: " + oid);
 	}

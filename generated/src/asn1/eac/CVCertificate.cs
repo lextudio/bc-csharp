@@ -13,15 +13,15 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * an iso7816Certificate structure.
- * <pre>
- *  Certificate ::= SEQUENCE {
- *      CertificateBody         Iso7816CertificateBody,
- *      signature               DER Application specific
- *  }
- * </pre>
- */
+/// <summary>an iso7816Certificate structure.</summary>
+/// <remarks>
+/// <code>
+///  Certificate ::= SEQUENCE {
+///      CertificateBody         Iso7816CertificateBody,
+///      signature               DER Application specific
+///  }
+/// </code>
+/// </remarks>
 public partial class CVCertificate : Asn1Encodable {
 	private CertificateBody certificateBody;
 
@@ -33,34 +33,31 @@ public partial class CVCertificate : Asn1Encodable {
 
 	private static int signValid = 0x02;
 
-	/*
-	 * Sets the values of the certificate (body and signature).
-	 *
-	 * @param appSpe is a ASN1TaggedObject object containing body and signature.
-	 * @throws IOException if tags or value are incorrect.
-	 */
+	/// <summary>Sets the values of the certificate (body and signature).</summary>
+	/// <param name="appSpe">is a ASN1TaggedObject object containing body and signature.</param>
+	/// <remarks>Throws <c>IOException</c> if tags or value are incorrect.</remarks>
 	private void SetPrivateData(Asn1TaggedObject appSpe) {
 		valid = 0;
-		if (appSpe.HasTag(IBerTags.APPLICATION, EacTags.CARDHOLDER_CERTIFICATE)) {
-			Asn1Sequence content = Asn1Sequence.GetInstance(appSpe.GetBaseUniversal(false, IBerTags.SEQUENCE));
-			Enumeration<object> en = content.GetObjects();
+		if (appSpe.HasTag(IBerTags.Application, EacTags.CardholderCertificate)) {
+			Asn1Sequence content = Asn1Sequence.GetInstance(appSpe.GetBaseUniversal(false, IBerTags.Sequence));
+			Enumeration<object> en = content.Objects;
 			while (en.HasMoreElements()) {
 				object obj = en.NextElement();
 				if (obj is Asn1TaggedObject) {
-					Asn1TaggedObject aSpe = Asn1TaggedObject.GetInstance(obj, IBerTags.APPLICATION);
+					Asn1TaggedObject aSpe = Asn1TaggedObject.GetInstance(obj, IBerTags.Application);
 					switch (aSpe.TagNo) {
-					case EacTags.CERTIFICATE_CONTENT_TEMPLATE:
+					case EacTags.CertificateContentTemplate:
 						if (valid != 0) {
 							throw new System.IO.IOException("certificate body repeated or out of order");
 						}
 						certificateBody = CertificateBody.GetInstance(aSpe);
 						valid |= bodyValid;
 						break;
-					case EacTags.STATIC_INTERNAL_AUTHENTIFICATION_ONE_STEP:
+					case EacTags.StaticInternalAuthentificationOneStep:
 						if (valid != bodyValid) {
 							throw new System.IO.IOException("signature repeated or out of order");
 						}
-						signature = Asn1OctetString.GetInstance(aSpe.GetBaseUniversal(false, IBerTags.OCTET_STRING)).GetOctets();
+						signature = Asn1OctetString.GetInstance(aSpe.GetBaseUniversal(false, IBerTags.OctetString)).GetOctets();
 						valid |= signValid;
 						break;
 					default:
@@ -80,34 +77,24 @@ public partial class CVCertificate : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Create an iso7816Certificate structure from an ASN1InputStream.
-	 *
-	 * @param aIS the byte stream to parse.
-	 * @throws IOException if there is a problem parsing the data.
-	 */
+	/// <summary>Create an iso7816Certificate structure from an ASN1InputStream.</summary>
+	/// <param name="aIS">the byte stream to parse.</param>
+	/// <remarks>Throws <c>IOException</c> if there is a problem parsing the data.</remarks>
 	public CVCertificate(Asn1InputStream aIS) {
 		InitFrom(aIS);
 	}
 
-	/*
-	 * Create an iso7816Certificate structure from a ASN1TaggedObject.
-	 *
-	 * @param appSpe the ASN1TaggedObject object.
-	 * @return the Iso7816CertificateStructure represented by the ASN1TaggedObject object.
-	 * @throws IOException if there is a problem parsing the data.
-	 */
+	/// <summary>Create an iso7816Certificate structure from a ASN1TaggedObject.</summary>
+	/// <param name="appSpe">the ASN1TaggedObject object.</param>
+	/// <remarks>Throws <c>IOException</c> if there is a problem parsing the data.</remarks>
 	private CVCertificate(Asn1TaggedObject appSpe) {
 		SetPrivateData(appSpe);
 	}
 
-	/*
-	 * Create an iso7816Certificate structure from a body and its signature.
-	 *
-	 * @param body the Iso7816CertificateBody object containing the body.
-	 * @param signature   the byte array containing the signature
-	 * @throws IOException if there is a problem parsing the data.
-	 */
+	/// <summary>Create an iso7816Certificate structure from a body and its signature.</summary>
+	/// <param name="body">the Iso7816CertificateBody object containing the body.</param>
+	/// <param name="signature">the byte array containing the signature</param>
+	/// <remarks>Throws <c>IOException</c> if there is a problem parsing the data.</remarks>
 	public CVCertificate(CertificateBody body, byte[] signature) {
 		certificateBody = body;
 		this.signature = Arrays.Clone(signature);
@@ -128,19 +115,16 @@ public partial class CVCertificate : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Create an iso7816Certificate structure from an object.
-	 *
-	 * @param obj the Object to extract the certificate from.
-	 * @return the Iso7816CertificateStructure represented by the byte stream.
-	 */
+	/// <summary>Create an iso7816Certificate structure from an object.</summary>
+	/// <param name="obj">the Object to extract the certificate from.</param>
+	/// <returns>the Iso7816CertificateStructure represented by the byte stream.</returns>
 	public static CVCertificate GetInstance(object obj) {
 		if (obj is CVCertificate) {
 			return (CVCertificate)obj;
 		}
 		else if (obj != null) {
 			try {
-				return new CVCertificate(Asn1TaggedObject.GetInstance(obj, IBerTags.APPLICATION));
+				return new CVCertificate(Asn1TaggedObject.GetInstance(obj, IBerTags.Application));
 			}
 			catch (System.IO.IOException e) {
 				throw new Asn1ParsingException("unable to parse data: " + e.Message, e);
@@ -149,110 +133,113 @@ public partial class CVCertificate : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Gives the signature of the whole body. Type of signature is given in
-	 * the Iso7816CertificateBody.Iso7816PublicKey.ASN1ObjectIdentifier
-	 *
-	 * @return the signature of the body.
-	 */
+	/// <summary>
+	/// Gives the signature of the whole body. Type of signature is given in
+	/// the Iso7816CertificateBody.Iso7816PublicKey.ASN1ObjectIdentifier
+	/// </summary>
+	/// <returns>the signature of the body.</returns>
 	public virtual byte[] GetSignature() {
 		return Arrays.Clone(signature);
 	}
 
-	/*
-	 * Gives the body of the certificate.
-	 *
-	 * @return the body.
-	 */
-	public virtual CertificateBody GetBody() {
-		return certificateBody;
+	/// <summary>Gives the body of the certificate.</summary>
+	/// <value>the body.</value>
+	public virtual CertificateBody Body {
+		get {
+			return certificateBody;
+		}
 	}
 
-	/*
-	 * @see org.bouncycastle.asn1.ASN1Object#toASN1Primitive()
-	 */
+	/// <seealso cref="Asn1Encodable.ToAsn1Object"/>
 	public override Asn1Object ToAsn1Object() {
-		DerSequence seq = new DerSequence(certificateBody, EacTagged.Create(EacTags.STATIC_INTERNAL_AUTHENTIFICATION_ONE_STEP, signature));
-		return EacTagged.Create(EacTags.CARDHOLDER_CERTIFICATE, seq);
+		DerSequence seq = new DerSequence(certificateBody, EacTagged.Create(EacTags.StaticInternalAuthentificationOneStep, signature));
+		return EacTagged.Create(EacTags.CardholderCertificate, seq);
 	}
 
-	/*
-	 * @return the Holder authorization and role (CVCA, DV, IS).
-	 */
-	public virtual DerObjectIdentifier GetHolderAuthorization() {
-		CertificateHolderAuthorization cha = certificateBody.GetCertificateHolderAuthorization();
-		return cha.GetOid();
+	/// <value>the Holder authorization and role (CVCA, DV, IS).</value>
+	public virtual DerObjectIdentifier HolderAuthorization {
+		get {
+			CertificateHolderAuthorization cha = certificateBody.CertificateHolderAuthorization;
+			return cha.Oid;
+		}
 	}
 
-	/*
-	 * @return the date of the certificate generation
-	 */
-	public virtual PackedDate GetEffectiveDate() {
-		return certificateBody.GetCertificateEffectiveDate();
+	/// <value>the date of the certificate generation</value>
+	public virtual PackedDate EffectiveDate {
+		get {
+			return certificateBody.CertificateEffectiveDate;
+		}
 	}
 
-	/*
-	 * @return the type of certificate (request or profile)
-	 *         value is either Iso7816CertificateBody.profileType
-	 *         or Iso7816CertificateBody.requestType. Any other value
-	 *         is not valid.
-	 */
-	public virtual int GetCertificateType() {
-		return this.certificateBody.GetCertificateType();
+	/// <value>
+	/// the type of certificate (request or profile)
+	///         value is either Iso7816CertificateBody.profileType
+	///         or Iso7816CertificateBody.requestType. Any other value
+	///         is not valid.
+	/// </value>
+	public virtual int CertificateType {
+		get {
+			return this.certificateBody.GetCertificateType();
+		}
 	}
 
-	/*
-	 * @return the date of the certificate generation
-	 */
-	public virtual PackedDate GetExpirationDate() {
-		return certificateBody.GetCertificateExpirationDate();
+	/// <value>the date of the certificate generation</value>
+	public virtual PackedDate ExpirationDate {
+		get {
+			return certificateBody.CertificateExpirationDate;
+		}
 	}
 
-	/*
-	 * return a bits field coded on one byte. For signification of the
-	 * several bit see Iso7816CertificateHolderAuthorization
-	 *
-	 * @return role and access rigth
-	 * @throws IOException
-	 * @see CertificateHolderAuthorization
-	 */
-	public virtual int GetRole() {
-		CertificateHolderAuthorization cha = certificateBody.GetCertificateHolderAuthorization();
-		return cha.GetAccessRights();
+	/// <summary>
+	/// return a bits field coded on one byte. For signification of the
+	/// several bit see Iso7816CertificateHolderAuthorization
+	/// </summary>
+	/// <value>role and access rigth</value>
+	/// <seealso cref="CertificateHolderAuthorization"/>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public virtual int Role {
+		get {
+			CertificateHolderAuthorization cha = certificateBody.CertificateHolderAuthorization;
+			return cha.AccessRights;
+		}
 	}
 
-	/*
-	 * @return the Authority Reference field of the certificate
-	 * @throws IOException
-	 */
-	public virtual CertificationAuthorityReference GetAuthorityReference() {
-		return certificateBody.GetCertificationAuthorityReference();
+	/// <value>the Authority Reference field of the certificate</value>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public virtual CertificationAuthorityReference AuthorityReference {
+		get {
+			return certificateBody.CertificationAuthorityReference;
+		}
 	}
 
-	/*
-	 * @return the Holder Reference Field of the certificate
-	 * @throws IOException
-	 */
-	public virtual CertificateHolderReference GetHolderReference() {
-		return certificateBody.GetCertificateHolderReference();
+	/// <value>the Holder Reference Field of the certificate</value>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public virtual CertificateHolderReference HolderReference {
+		get {
+			return certificateBody.CertificateHolderReference;
+		}
 	}
 
-	/*
-	 * @return the bits corresponding to the role intented for the certificate
-	 *         See Iso7816CertificateHolderAuthorization static int for values
-	 * @throws IOException
-	 */
-	public virtual int GetHolderAuthorizationRole() {
-		int rights = certificateBody.GetCertificateHolderAuthorization().GetAccessRights();
-		return rights & 0xC0;
+	/// <value>
+	/// the bits corresponding to the role intented for the certificate
+	///         See Iso7816CertificateHolderAuthorization static int for values
+	/// </value>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public virtual int HolderAuthorizationRole {
+		get {
+			int rights = certificateBody.CertificateHolderAuthorization.AccessRights;
+			return rights & 0xC0;
+		}
 	}
 
-	/*
-	 * @return the bits corresponding the authorizations contained in the certificate
-	 *         See Iso7816CertificateHolderAuthorization static int for values
-	 * @throws IOException
-	 */
-	public virtual Flags GetHolderAuthorizationRights() {
-		return new Flags(certificateBody.GetCertificateHolderAuthorization().GetAccessRights() & 0x1F);
+	/// <value>
+	/// the bits corresponding the authorizations contained in the certificate
+	///         See Iso7816CertificateHolderAuthorization static int for values
+	/// </value>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public virtual Flags HolderAuthorizationRights {
+		get {
+			return new Flags(certificateBody.CertificateHolderAuthorization.AccessRights & 0x1F);
+		}
 	}
 }

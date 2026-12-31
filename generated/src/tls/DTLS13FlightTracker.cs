@@ -2,16 +2,16 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 9147 7.2. Tracks which record carried which handshake fragment of the current outbound flight, so
- * that an ACK retires exactly the fragments it covers and a retransmission resends only what is left.
- * <p>
- * A fragment may be registered more than once, under a different record number each time it is sent. It
- * is acknowledged as soon as any one of those records is acknowledged.
- * </p>
- */
+/// <summary>
+/// RFC 9147 7.2. Tracks which record carried which handshake fragment of the current outbound flight, so
+/// that an ACK retires exactly the fragments it covers and a retransmission resends only what is left.
+/// </summary>
+/// <remarks>
+/// A fragment may be registered more than once, under a different record number each time it is sent. It
+/// is acknowledged as soon as any one of those records is acknowledged.
+/// </remarks>
 internal partial class Dtls13FlightTracker {
-	/* One handshake fragment of the current outbound flight. */
+	/// <summary>One handshake fragment of the current outbound flight.</summary>
 	internal sealed partial class Fragment {
 		internal readonly int messageSeq;
 
@@ -101,10 +101,10 @@ internal partial class Dtls13FlightTracker {
 		return order.IsEmpty();
 	}
 
-	/*
-	 * @return true if any registered fragment has not been acknowledged; false when every one has been, and
-	 *         so also when nothing was registered.
-	 */
+	/// <returns>
+	/// true if any registered fragment has not been acknowledged; false when every one has been, and
+	///         so also when nothing was registered.
+	/// </returns>
 	internal virtual bool HasOutstanding() {
 		Enumeration<object> e = order.Elements();
 		while (e.HasMoreElements()) {
@@ -115,9 +115,7 @@ internal partial class Dtls13FlightTracker {
 		return false;
 	}
 
-	/*
-	 * @return the fragments not yet acknowledged, in the order they were first registered.
-	 */
+	/// <returns>the fragments not yet acknowledged, in the order they were first registered.</returns>
 	internal virtual Vector<object> GetOutstanding() {
 		Vector<object> outstanding = new Vector<object>();
 		Enumeration<object> e = order.Elements();

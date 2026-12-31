@@ -4,47 +4,50 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using SM3Digest = Org.BouncyCastle.Crypto.Digests.SM3Digest;
+using Sm9Signer = Org.BouncyCastle.Crypto.Signers.Sm9Signer;
 
-/*
- * The shared SM3-based auxiliary functions of SM9 (GM/T 0044-2016): the
- * cryptographic functions H1 and H2 that map a byte string to an integer in
- * [1, n-1] (GM/T 0044.2, 5.4), and the key derivation function KDF
- * (GM/T 0044.3/0044.4). H_v is SM3 (256-bit output).
- */
+/// <summary>
+/// The shared SM3-based auxiliary functions of SM9 (GM/T 0044-2016): the
+/// cryptographic functions H1 and H2 that map a byte string to an integer in
+/// [1, n-1] (GM/T 0044.2, 5.4), and the key derivation function KDF
+/// (GM/T 0044.3/0044.4). H_v is SM3 (256-bit output).
+/// </summary>
 public partial class Sm9Sm3 {
-	/*
-	 * H1(Z, n): hash-to-range with the 0x01 domain prefix (GM/T 0044.2 5.4.2.2).
-	 * The result is in [1, n-1], so n must be at least 2.
-	 */
+	/// <summary>
+	/// H1(Z, n): hash-to-range with the 0x01 domain prefix (GM/T 0044.2 5.4.2.2).
+	/// The result is in [1, n-1], so n must be at least 2.
+	/// </summary>
 	public static BigInteger H1(byte[] z, BigInteger n) {
 		return Hash(unchecked((byte)(0x01)), z, n);
 	}
 
-	/*
-	 * H2(Z, n): hash-to-range with the 0x02 domain prefix (GM/T 0044.2 5.4.2.3).
-	 * The result is in [1, n-1], so n must be at least 2.
-	 *
-	 * @deprecated H2 is used only in signing and verification, which
-	 * {@link org.bouncycastle.crypto.signers.SM9Signer} now does without this method, hashing the
-	 * message as it is given rather than taking M || w in one array.
-	 */
+	/// <summary>
+	/// H2(Z, n): hash-to-range with the 0x02 domain prefix (GM/T 0044.2 5.4.2.3).
+	/// The result is in [1, n-1], so n must be at least 2.
+	/// </summary>
+	/// <remarks>
+	/// Deprecated. H2 is used only in signing and verification, which
+	/// <see cref="Sm9Signer"/> now does without this method, hashing the
+	/// message as it is given rather than taking M || w in one array.
+	/// </remarks>
 	public static BigInteger H2(byte[] z, BigInteger n) {
 		return Hash(unchecked((byte)(0x02)), z, n);
 	}
 
-	/*
-	 * The SM9 key derivation function KDF(Z, klen) (GM/T 0044.3/0044.4), a
-	 * counter-mode construction over SM3 with a 32-bit big-endian counter
-	 * starting at 1. {@code klenBits} is the requested output length in bits, and must be a
-	 * positive whole number of bytes.
-	 * <p>
-	 * The standard defines the function for any klen, but the output here is a byte array, so a
-	 * request that is not a whole number of bytes could only be answered by rounding - and
-	 * rounding up hands back more bits than were asked for while rounding down hands back fewer,
-	 * silently. A non-positive length has no output at all and used to raise
-	 * NegativeArraySizeException from the buffer sizing for some negative values. Every in-tree
-	 * caller passes a positive whole number of bytes.
-	 */
+	/// <summary>
+	/// The SM9 key derivation function KDF(Z, klen) (GM/T 0044.3/0044.4), a
+	/// counter-mode construction over SM3 with a 32-bit big-endian counter
+	/// starting at 1. <c>klenBits</c> is the requested output length in bits, and must be a
+	/// positive whole number of bytes.
+	/// </summary>
+	/// <remarks>
+	/// The standard defines the function for any klen, but the output here is a byte array, so a
+	/// request that is not a whole number of bytes could only be answered by rounding - and
+	/// rounding up hands back more bits than were asked for while rounding down hands back fewer,
+	/// silently. A non-positive length has no output at all and used to raise
+	/// NegativeArraySizeException from the buffer sizing for some negative values. Every in-tree
+	/// caller passes a positive whole number of bytes.
+	/// </remarks>
 	public static byte[] Kdf(byte[] z, int klenBits) {
 		if (klenBits <= 0 || (klenBits % 8) != 0) {
 			throw new System.ArgumentException("klenBits must be a positive whole number of bytes");
@@ -79,16 +82,17 @@ public partial class Sm9Sm3 {
 		return h.Mod(n.Subtract(BigInteger.ONE)).Add(BigInteger.ONE);
 	}
 
-	/*
-	 * Fill out with the first out.length bytes of SM3(X || 1) || SM3(X || 2) || ..., the counter
-	 * 32 bits big-endian, where X is what sm3 has been given so far. An out that ends part way
-	 * through an output takes that output's leftmost bytes, as the KDF and H1/H2 take the
-	 * leftmost bits of their last output.
-	 * <p>
-	 * X is the same for every counter, so rather than hash it again for each output, every
-	 * counter starts from a copy of the state X leaves: an X of many blocks then costs one or two
-	 * compressions per output instead of one per block of X.
-	 */
+	/// <summary>
+	/// Fill out with the first out.length bytes of SM3(X || 1) || SM3(X || 2) || ..., the counter
+	/// 32 bits big-endian, where X is what sm3 has been given so far. An out that ends part way
+	/// through an output takes that output's leftmost bytes, as the KDF and H1/H2 take the
+	/// leftmost bits of their last output.
+	/// </summary>
+	/// <remarks>
+	/// X is the same for every counter, so rather than hash it again for each output, every
+	/// counter starts from a copy of the state X leaves: an X of many blocks then costs one or two
+	/// compressions per output instead of one per block of X.
+	/// </remarks>
 	private static void CounterHash(SM3Digest sm3, byte[] @out) {
 		SM3Digest afterX = new SM3Digest(sm3);
 		int ct = 1;

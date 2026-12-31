@@ -2,13 +2,8 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Thrown if the key checksum is invalid.
- */
+/// <summary>Thrown if the key checksum is invalid.</summary>
 public partial class PgpKeyValidationException : PgpException {
-	/*
-	 * @param message
-	 */
 	public PgpKeyValidationException(string message) : base(message) {
 	}
 }

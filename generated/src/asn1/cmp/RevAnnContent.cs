@@ -10,18 +10,18 @@ using CertId = Org.BouncyCastle.Asn1.Crmf.CertId;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using Extensions = Org.BouncyCastle.Asn1.X509.Extensions;
 
-/*
- * <pre>
- *      RevAnnContent ::= SEQUENCE {
- *          status              PKIStatus,
- *          certId              CertId,
- *          willBeRevokedAt     GeneralizedTime,
- *          badSinceDate        GeneralizedTime,
- *          crlDetails          Extensions  OPTIONAL
- *          -- extra CRL details (e.g., crl number, reason, location, etc.)
- *      }
- * </pre>
- */
+/// <summary>
+/// <code>
+///      RevAnnContent ::= SEQUENCE {
+///          status              PKIStatus,
+///          certId              CertId,
+///          willBeRevokedAt     GeneralizedTime,
+///          badSinceDate        GeneralizedTime,
+///          crlDetails          Extensions  OPTIONAL
+///          -- extra CRL details (e.g., crl number, reason, location, etc.)
+///      }
+/// </code>
+/// </summary>
 public partial class RevAnnContent : Asn1Encodable {
 	private readonly PkiStatusEncodable status;
 
@@ -98,20 +98,19 @@ public partial class RevAnnContent : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * RevAnnContent ::= SEQUENCE {
-	 *       status              PKIStatus,
-	 *       certId              CertId,
-	 *       willBeRevokedAt     GeneralizedTime,
-	 *       badSinceDate        GeneralizedTime,
-	 *       crlDetails          Extensions  OPTIONAL
-	 *        -- extra CRL details (e.g., crl number, reason, location, etc.)
-	 * }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// RevAnnContent ::= SEQUENCE {
+	///       status              PKIStatus,
+	///       certId              CertId,
+	///       willBeRevokedAt     GeneralizedTime,
+	///       badSinceDate        GeneralizedTime,
+	///       crlDetails          Extensions  OPTIONAL
+	///        -- extra CRL details (e.g., crl number, reason, location, etc.)
+	/// }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(5);
 		v.Add(status);

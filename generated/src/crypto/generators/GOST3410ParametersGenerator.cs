@@ -7,9 +7,7 @@ using Gost3410Parameters = Org.BouncyCastle.Crypto.Parameters.Gost3410Parameters
 using Gost3410ValidationParameters = Org.BouncyCastle.Crypto.Parameters.Gost3410ValidationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * generate suitable parameters for GOST3410.
- */
+/// <summary>generate suitable parameters for GOST3410.</summary>
 public partial class Gost3410ParametersGenerator {
 	private int size;
 
@@ -21,13 +19,10 @@ public partial class Gost3410ParametersGenerator {
 
 	private static readonly BigInteger TWO = BigInteger.ValueOf(2);
 
-	/*
-	 * initialise the key generator.
-	 *
-	 * @param size size of the key
-	 * @param typeproc type procedure A,B = 1;  A',B' - else
-	 * @param random random byte source.
-	 */
+	/// <summary>initialise the key generator.</summary>
+	/// <param name="size">size of the key</param>
+	/// <param name="typeproc">type procedure A,B = 1;  A',B' - else</param>
+	/// <param name="random">random byte source.</param>
 	public virtual void Init(int size, int typeproc, SecureRandom random) {
 		this.size = size;
 		this.typeproc = typeproc;
@@ -379,12 +374,11 @@ public partial class Gost3410ParametersGenerator {
 		}
 	}
 
-	/*
-	 * which generates the p , q and a values from the given parameters,
-	 * returning the GOST3410Parameters object.
-	 *
-	 * @return a generated GOST3410 parameters object.
-	 */
+	/// <summary>
+	/// which generates the p , q and a values from the given parameters,
+	/// returning the GOST3410Parameters object.
+	/// </summary>
+	/// <returns>a generated GOST3410 parameters object.</returns>
 	public virtual Gost3410Parameters GenerateParameters() {
 		BigInteger[] pq = new BigInteger[2];
 		BigInteger q = null;

@@ -2,10 +2,10 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A parent class for block cipher modes that do not require block aligned data to be processed, but can function in
- * a streaming mode.
- */
+/// <summary>
+/// A parent class for block cipher modes that do not require block aligned data to be processed, but can function in
+/// a streaming mode.
+/// </summary>
 public abstract partial class StreamBlockCipher : DefaultMultiBlockCipher, IStreamCipher {
 	private readonly IBlockCipher cipher;
 
@@ -13,11 +13,8 @@ public abstract partial class StreamBlockCipher : DefaultMultiBlockCipher, IStre
 		this.cipher = cipher;
 	}
 
-	/*
-	 * return the underlying block cipher that we are wrapping.
-	 *
-	 * @return the underlying block cipher that we are wrapping.
-	 */
+	/// <summary>return the underlying block cipher that we are wrapping.</summary>
+	/// <returns>the underlying block cipher that we are wrapping.</returns>
 	public virtual IBlockCipher GetUnderlyingCipher() {
 		return cipher;
 	}

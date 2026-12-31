@@ -17,9 +17,7 @@ internal partial class Utils {
 		return ((int?)maxSecurityStrengths.Get(name.SubstringTo(0, name.IndexOfOrdinal("/")))).IntValue();
 	}
 
-	/*
-	 * Used by both Dual EC and Hash.
-	 */
+	/// <summary>Used by both Dual EC and Hash.</summary>
 	internal static byte[] Hash_df(IDigest digest, byte[] seedMaterial, int seedLength) {
 		// 1. temp = the Null string.
 		// 2. .

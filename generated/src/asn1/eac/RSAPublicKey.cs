@@ -8,17 +8,17 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * an Iso7816RSAPublicKeyStructure structure.
- * <pre>
- *  Certificate Holder Authorization ::= SEQUENCE {
- *      // modulus should be at least 1024bit and a multiple of 512.
- *      DERTaggedObject        modulus,
- *      // access rights    exponent
- *      DERTaggedObject    accessRights,
- *  }
- * </pre>
- */
+/// <summary>an Iso7816RSAPublicKeyStructure structure.</summary>
+/// <remarks>
+/// <code>
+///  Certificate Holder Authorization ::= SEQUENCE {
+///      // modulus should be at least 1024bit and a multiple of 512.
+///      DERTaggedObject        modulus,
+///      // access rights    exponent
+///      DERTaggedObject    accessRights,
+///  }
+/// </code>
+/// </remarks>
 public partial class RsaPublicKey : PublicKeyDataObject {
 	private DerObjectIdentifier usage;
 
@@ -33,7 +33,7 @@ public partial class RsaPublicKey : PublicKeyDataObject {
 	private static int exponentValid = 0x02;
 
 	internal RsaPublicKey(Asn1Sequence seq) {
-		Enumeration<object> en = seq.GetObjects();
+		Enumeration<object> en = seq.Objects;
 		this.usage = DerObjectIdentifier.GetInstance(en.NextElement());
 		int lastTagNo = 0;
 		while (en.HasMoreElements()) {
@@ -64,16 +64,22 @@ public partial class RsaPublicKey : PublicKeyDataObject {
 		this.exponent = exponent;
 	}
 
-	public override DerObjectIdentifier GetUsage() {
-		return usage;
+	public override DerObjectIdentifier Usage {
+		get {
+			return usage;
+		}
 	}
 
-	public virtual BigInteger GetModulus() {
-		return modulus;
+	public virtual BigInteger Modulus {
+		get {
+			return modulus;
+		}
 	}
 
-	public virtual BigInteger GetPublicExponent() {
-		return exponent;
+	public virtual BigInteger PublicExponent {
+		get {
+			return exponent;
+		}
 	}
 
 	private void SetModulus(UnsignedInteger modulus) {
@@ -99,8 +105,8 @@ public partial class RsaPublicKey : PublicKeyDataObject {
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(usage);
-		v.Add(new UnsignedInteger(0x01, GetModulus()));
-		v.Add(new UnsignedInteger(0x02, GetPublicExponent()));
+		v.Add(new UnsignedInteger(0x01, Modulus));
+		v.Add(new UnsignedInteger(0x02, PublicExponent));
 		return new DerSequence(v);
 	}
 }

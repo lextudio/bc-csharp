@@ -33,16 +33,15 @@ public partial class AttCertIssuer : Asn1Encodable, IAsn1Choice {
 	}
 
 	public static AttCertIssuer GetInstance(Asn1TaggedObject obj, bool @explicit) {
-		return GetInstance(obj.GetExplicitBaseObject());
+		return GetInstance(obj.ExplicitBaseObject);
 		// must be explicitly tagged
 	}
 
-	/*
-	 * Don't use this one if you are trying to be RFC 3281 compliant.
-	 * Use it for v1 attribute certificates only.
-	 *
-	 * @param names our GeneralNames structure
-	 */
+	/// <summary>
+	/// Don't use this one if you are trying to be RFC 3281 compliant.
+	/// Use it for v1 attribute certificates only.
+	/// </summary>
+	/// <param name="names">our GeneralNames structure</param>
 	public AttCertIssuer(GeneralNames names) {
 		obj = names;
 		choiceObj = obj.ToAsn1Object();
@@ -59,16 +58,16 @@ public partial class AttCertIssuer : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  AttCertIssuer ::= CHOICE {
-	 *       v1Form   GeneralNames,  -- MUST NOT be used in this
-	 *                               -- profile
-	 *       v2Form   [0] V2Form     -- v2 only
-	 *  }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  AttCertIssuer ::= CHOICE {
+	///       v1Form   GeneralNames,  -- MUST NOT be used in this
+	///                               -- profile
+	///       v2Form   [0] V2Form     -- v2 only
+	///  }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return choiceObj;
 	}

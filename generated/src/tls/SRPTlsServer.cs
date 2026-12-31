@@ -1,26 +1,26 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
 
 public partial class SrpTlsServer : AbstractTlsServer {
-	private static readonly int[] DEFAULT_CIPHER_SUITES = new int[] { CipherSuite.TLS_SRP_SHA_DSS_WITH_AES_256_CBC_SHA, CipherSuite.TLS_SRP_SHA_DSS_WITH_AES_128_CBC_SHA, CipherSuite.TLS_SRP_SHA_RSA_WITH_AES_256_CBC_SHA, CipherSuite.TLS_SRP_SHA_RSA_WITH_AES_128_CBC_SHA, CipherSuite.TLS_SRP_SHA_WITH_AES_256_CBC_SHA, CipherSuite.TLS_SRP_SHA_WITH_AES_128_CBC_SHA };
+	private static readonly int[] DEFAULT_CIPHER_SUITES = new int[] { CipherSuite.TlsSrpShaDssWithAes256CbcSha, CipherSuite.TlsSrpShaDssWithAes128CbcSha, CipherSuite.TlsSrpShaRsaWithAes256CbcSha, CipherSuite.TlsSrpShaRsaWithAes128CbcSha, CipherSuite.TlsSrpShaWithAes256CbcSha, CipherSuite.TlsSrpShaWithAes128CbcSha };
 
-	protected TlsSrpIdentityManager m_srpIdentityManager;
+	protected ITlsSrpIdentityManager m_srpIdentityManager;
 
 	protected byte[] m_srpIdentity = null;
 
 	protected TlsSrpLoginParameters m_srpLoginParameters = null;
 
-	public SrpTlsServer(TlsCrypto crypto, TlsSrpIdentityManager srpIdentityManager) : base(crypto) {
+	public SrpTlsServer(ITlsCrypto crypto, ITlsSrpIdentityManager srpIdentityManager) : base(crypto) {
 		this.m_srpIdentityManager = srpIdentityManager;
 	}
 
-	protected virtual TlsCredentialedSigner GetDsaSignerCredentials() {
+	protected virtual ITlsCredentialedSigner GetDsaSignerCredentials() {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	protected virtual TlsCredentialedSigner GetRsaSignerCredentials() {
+	protected virtual ITlsCredentialedSigner GetRsaSignerCredentials() {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
@@ -28,8 +28,10 @@ public partial class SrpTlsServer : AbstractTlsServer {
 		return ProtocolVersion.TLSv12.Only();
 	}
 
-	protected override int[] GetSupportedCipherSuites() {
-		return TlsUtilities.GetSupportedCipherSuites(Crypto, DEFAULT_CIPHER_SUITES);
+	protected override int[] SupportedCipherSuites {
+		get {
+			return TlsUtilities.GetSupportedCipherSuites(Crypto, DEFAULT_CIPHER_SUITES);
+		}
 	}
 
 	public override void ProcessClientExtensions(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> clientExtensions) {
@@ -38,35 +40,41 @@ public partial class SrpTlsServer : AbstractTlsServer {
 		this.m_srpIdentity = TlsSrpUtilities.GetSrpExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientExtensions_));
 	}
 
-	public override int GetSelectedCipherSuite() {
-		int cipherSuite = base.GetSelectedCipherSuite();
-		if (TlsSrpUtilities.IsSrpCipherSuite(cipherSuite)) {
-			if (m_srpIdentity != null) {
-				this.m_srpLoginParameters = m_srpIdentityManager.GetLoginParameters(m_srpIdentity);
+	public override int SelectedCipherSuite {
+		get {
+			int cipherSuite = base.SelectedCipherSuite;
+			if (TlsSrpUtilities.IsSrpCipherSuite(cipherSuite)) {
+				if (m_srpIdentity != null) {
+					this.m_srpLoginParameters = m_srpIdentityManager.GetLoginParameters(m_srpIdentity);
+				}
+				if (m_srpLoginParameters == null) {
+					throw new TlsFatalAlert(AlertDescription.unknown_psk_identity);
+				}
 			}
-			if (m_srpLoginParameters == null) {
-				throw new TlsFatalAlert(AlertDescription.unknown_psk_identity);
-			}
-		}
-		return cipherSuite;
-	}
-
-	public override TlsCredentials GetCredentials() {
-		int keyExchangeAlgorithm = m_context.GetSecurityParametersHandshake().KeyExchangeAlgorithm;
-		switch (keyExchangeAlgorithm) {
-		case KeyExchangeAlgorithm.SRP:
-			return null;
-		case KeyExchangeAlgorithm.SRP_DSS:
-			return GetDsaSignerCredentials();
-		case KeyExchangeAlgorithm.SRP_RSA:
-			return GetRsaSignerCredentials();
-		default:
-			/* Note: internal error here; selected a key exchange we don't implement! */
-			throw new TlsFatalAlert(AlertDescription.internal_error);
+			return cipherSuite;
 		}
 	}
 
-	public override TlsSrpLoginParameters GetSrpLoginParameters() {
-		return m_srpLoginParameters;
+	public override ITlsCredentials Credentials {
+		get {
+			int keyExchangeAlgorithm = m_context.SecurityParametersHandshake.KeyExchangeAlgorithm;
+			switch (keyExchangeAlgorithm) {
+			case KeyExchangeAlgorithm.Srp:
+				return null;
+			case KeyExchangeAlgorithm.SrpDss:
+				return GetDsaSignerCredentials();
+			case KeyExchangeAlgorithm.SrpRsa:
+				return GetRsaSignerCredentials();
+			default:
+				/* Note: internal error here; selected a key exchange we don't implement! */
+				throw new TlsFatalAlert(AlertDescription.internal_error);
+			}
+		}
+	}
+
+	public override TlsSrpLoginParameters SrpLoginParameters {
+		get {
+			return m_srpLoginParameters;
+		}
 	}
 }

@@ -6,49 +6,46 @@ using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using SkeinParameters = Org.BouncyCastle.Crypto.Parameters.SkeinParameters;
+using ThreefishEngine = Org.BouncyCastle.Crypto.Engines.ThreefishEngine;
 
-/*
- * Implementation of the Skein parameterised hash function in 256, 512 and 1024 bit block sizes,
- * based on the {@link ThreefishEngine Threefish} tweakable block cipher.
- * <p>
- * This is the 1.3 version of Skein defined in the Skein hash function submission to the NIST SHA-3
- * competition in October 2010.
- * <p>
- * Skein was designed by Niels Ferguson - Stefan Lucks - Bruce Schneier - Doug Whiting - Mihir
- * Bellare - Tadayoshi Kohno - Jon Callas - Jesse Walker.
- *
- * @see SkeinEngine
- * @see SkeinParameters
- */
+/// <summary>
+/// Implementation of the Skein parameterised hash function in 256, 512 and 1024 bit block sizes,
+/// based on the <see cref="ThreefishEngine">Threefish</see> tweakable block cipher.
+/// </summary>
+/// <seealso cref="SkeinEngine"/>
+/// <seealso cref="SkeinParameters"/>
+/// <remarks>
+/// <para>
+/// This is the 1.3 version of Skein defined in the Skein hash function submission to the NIST SHA-3
+/// competition in October 2010.
+/// </para><para>
+/// Skein was designed by Niels Ferguson - Stefan Lucks - Bruce Schneier - Doug Whiting - Mihir
+/// Bellare - Tadayoshi Kohno - Jon Callas - Jesse Walker.</para>
+/// </remarks>
 public partial class SkeinDigest : IExtendedDigest, IMemoable {
-	/*
-	 * 256 bit block size - Skein-256
-	 */
-	public const int SKEIN_256 = SkeinEngine.SKEIN_256;
+	/// <summary>256 bit block size - Skein-256</summary>
+	public const int Skein256 = SkeinEngine.SKEIN_256;
 
-	/*
-	 * 512 bit block size - Skein-512
-	 */
-	public const int SKEIN_512 = SkeinEngine.SKEIN_512;
+	/// <summary>512 bit block size - Skein-512</summary>
+	public const int Skein512 = SkeinEngine.SKEIN_512;
 
-	/*
-	 * 1024 bit block size - Skein-1024
-	 */
-	public const int SKEIN_1024 = SkeinEngine.SKEIN_1024;
+	/// <summary>1024 bit block size - Skein-1024</summary>
+	public const int Skein1024 = SkeinEngine.SKEIN_1024;
 
 	private readonly CryptoServicePurpose purpose;
 
 	private SkeinEngine engine;
 
-	/*
-	 * Constructs a Skein digest with an internal state size and output size.
-	 *
-	 * @param stateSizeBits  the internal state size in bits - one of {@link #SKEIN_256}, {@link #SKEIN_512} or
-	 *                       {@link #SKEIN_1024}.
-	 * @param digestSizeBits the output/digest size to produce in bits, which must be an integral number of
-	 *                       bytes.
-	 */
-	public SkeinDigest(int stateSizeBits, int digestSizeBits) : this(stateSizeBits, digestSizeBits, CryptoServicePurpose.ANY) {
+	/// <summary>Constructs a Skein digest with an internal state size and output size.</summary>
+	/// <param name="stateSizeBits">
+	/// the internal state size in bits - one of <see cref="SkeinDigest.Skein256"/>, <see cref="SkeinDigest.Skein512"/> or
+	///                       <see cref="SkeinDigest.Skein1024"/>.
+	/// </param>
+	/// <param name="digestSizeBits">
+	/// the output/digest size to produce in bits, which must be an integral number of
+	///                       bytes.
+	/// </param>
+	public SkeinDigest(int stateSizeBits, int digestSizeBits) : this(stateSizeBits, digestSizeBits, CryptoServicePurpose.Any) {
 	}
 
 	public SkeinDigest(int stateSizeBits, int digestSizeBits, CryptoServicePurpose purpose) {
@@ -83,16 +80,17 @@ public partial class SkeinDigest : IExtendedDigest, IMemoable {
 		return engine.OutputSize;
 	}
 
-	public virtual int GetByteLength() {
-		return engine.BlockSize;
+	public virtual int ByteLength {
+		get {
+			return engine.BlockSize;
+		}
 	}
 
-	/*
-	 * Optionally initialises the Skein digest with the provided parameters.<br>
-	 * See {@link SkeinParameters} for details on the parameterisation of the Skein hash function.
-	 *
-	 * @param params the parameters to apply to this engine, or <code>null</code> to use no parameters.
-	 */
+	/// <summary>
+	/// Optionally initialises the Skein digest with the provided parameters.
+	/// See <see cref="SkeinParameters"/> for details on the parameterisation of the Skein hash function.
+	/// </summary>
+	/// <param name="params">the parameters to apply to this engine, or <c>null</c> to use no parameters.</param>
 	public virtual void Init(SkeinParameters @params) {
 		engine.Init(@params);
 	}

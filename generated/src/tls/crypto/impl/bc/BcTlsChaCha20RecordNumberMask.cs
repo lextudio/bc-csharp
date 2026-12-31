@@ -9,11 +9,11 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 
-/*
- * RFC 9147 4.2.3: Mask = ChaCha20(sn_key, Ciphertext[0..3], Ciphertext[4..15]), i.e. the ChaCha20 block
- * selected by the 32-bit little-endian counter in the first 4 ciphertext bytes and the 96-bit nonce in the
- * following 12 bytes.
- */
+/// <summary>
+/// RFC 9147 4.2.3: Mask = ChaCha20(sn_key, Ciphertext[0..3], Ciphertext[4..15]), i.e. the ChaCha20 block
+/// selected by the 32-bit little-endian counter in the first 4 ciphertext bytes and the 96-bit nonce in the
+/// following 12 bytes.
+/// </summary>
 public partial class BcTlsChaCha20RecordNumberMask : ITlsRecordNumberMask {
 	private static readonly byte[] ZEROES = new byte[16];
 

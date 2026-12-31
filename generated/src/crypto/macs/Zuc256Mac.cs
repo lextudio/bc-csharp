@@ -6,51 +6,34 @@ using IMac = Org.BouncyCastle.Crypto.IMac;
 using Zuc128CoreEngine = Org.BouncyCastle.Crypto.Engines.Zuc128CoreEngine;
 using Zuc256CoreEngine = Org.BouncyCastle.Crypto.Engines.Zuc256CoreEngine;
 
-/*
- * Zuc256 Mac implementation.
- * Based on https://www.is.cas.cn/ztzl2016/zouchongzhi/201801/W020180126529970733243.pdf
- */
+/// <summary>
+/// Zuc256 Mac implementation.
+/// Based on https://www.is.cas.cn/ztzl2016/zouchongzhi/201801/W020180126529970733243.pdf
+/// </summary>
 public sealed partial class Zuc256Mac : IMac {
-	/*
-	 * The Zuc256 Engine.
-	 */
+	/// <summary>The Zuc256 Engine.</summary>
 	private readonly Zuc256Mac.InternalZuc256Engine theEngine;
 
-	/*
-	 * The mac length.
-	 */
+	/// <summary>The mac length.</summary>
 	private readonly int theMacLength;
 
-	/*
-	 * The calculated Mac in words.
-	 */
+	/// <summary>The calculated Mac in words.</summary>
 	private readonly int[] theMac;
 
-	/*
-	 * The active keyStream.
-	 */
+	/// <summary>The active keyStream.</summary>
 	private readonly int[] theKeyStream;
 
-	/*
-	 * The initialised state.
-	 */
+	/// <summary>The initialised state.</summary>
 	private Zuc256CoreEngine theState;
 
-	/*
-	 * The current word index.
-	 */
+	/// <summary>The current word index.</summary>
 	private int theWordIndex;
 
-	/*
-	 * The current byte index.
-	 */
+	/// <summary>The current byte index.</summary>
 	private int theByteIndex;
 
-	/*
-	 * Constructor.
-	 *
-	 * @param pLength the bit length of the Mac
-	 */
+	/// <summary>Constructor.</summary>
+	/// <param name="pLength">the bit length of the Mac</param>
 	public Zuc256Mac(int pLength) {
 		theEngine = new Zuc256Mac.InternalZuc256Engine(pLength);
 		theMacLength = pLength;
@@ -60,32 +43,23 @@ public sealed partial class Zuc256Mac : IMac {
 		theKeyStream = new int[numWords + 1];
 	}
 
-	/*
-	 * Obtain Algorithm Name.
-	 *
-	 * @return the name
-	 */
+	/// <summary>Obtain Algorithm Name.</summary>
+	/// <returns>the name</returns>
 	public string AlgorithmName {
 		get {
 			return "Zuc256Mac-" + theMacLength;
 		}
 	}
 
-	/*
-	 * Obtain Mac Size.
-	 *
-	 * @return the size in Bytes
-	 */
+	/// <summary>Obtain Mac Size.</summary>
+	/// <returns>the size in Bytes</returns>
 	public int GetMacSize() {
 		return theMacLength / 8;
 		//Byte.SIZE
 	}
 
-	/*
-	 * Initialise the Mac.
-	 *
-	 * @param pParams the parameters
-	 */
+	/// <summary>Initialise the Mac.</summary>
+	/// <param name="pParams">the parameters</param>
 	public void Init(ICipherParameters pParams) {
 		/* Initialise the engine */
 		theEngine.Init(true, pParams);
@@ -93,9 +67,7 @@ public sealed partial class Zuc256Mac : IMac {
 		InitKeyStream();
 	}
 
-	/*
-	 * Initialise the keyStream.
-	 */
+	/// <summary>Initialise the keyStream.</summary>
 	private void InitKeyStream() {
 		/* Initialise the Mac */
 		for (int i = 0; i < theMac.Length; i++) {
@@ -110,11 +82,8 @@ public sealed partial class Zuc256Mac : IMac {
 		// Integer.SIZE
 	}
 
-	/*
-	 * Update the mac with a single byte.
-	 *
-	 * @param in the byte to update with
-	 */
+	/// <summary>Update the mac with a single byte.</summary>
+	/// <param name="in">the byte to update with</param>
 	public void Update(byte @in) {
 		/* shift for next byte */
 		Shift4NextByte();
@@ -135,9 +104,7 @@ public sealed partial class Zuc256Mac : IMac {
 		}
 	}
 
-	/*
-	 * Shift for next byte.
-	 */
+	/// <summary>Shift for next byte.</summary>
 	private void Shift4NextByte() {
 		/* Adjust the byte index */
 		theByteIndex = (theByteIndex + 1) % 4;
@@ -149,9 +116,7 @@ public sealed partial class Zuc256Mac : IMac {
 		}
 	}
 
-	/*
-	 * Shift for final update.
-	 */
+	/// <summary>Shift for final update.</summary>
 	private void Shift4Final() {
 		/* Adjust the byte index */
 		theByteIndex = (theByteIndex + 1) % 4;
@@ -162,11 +127,8 @@ public sealed partial class Zuc256Mac : IMac {
 		}
 	}
 
-	/*
-	 * Update the Mac.
-	 *
-	 * @param bitNo the bit number
-	 */
+	/// <summary>Update the Mac.</summary>
+	/// <param name="bitNo">the bit number</param>
 	private void UpdateMac(int bitNo) {
 		/* Loop through the Mac */
 		for (int wordNo = 0; wordNo < theMac.Length; wordNo++) {
@@ -174,13 +136,10 @@ public sealed partial class Zuc256Mac : IMac {
 		}
 	}
 
-	/*
-	 * Obtain the keyStreamWord.
-	 *
-	 * @param wordNo the wordNumber
-	 * @param bitNo  the bitNumber
-	 * @return the word
-	 */
+	/// <summary>Obtain the keyStreamWord.</summary>
+	/// <param name="wordNo">the wordNumber</param>
+	/// <param name="bitNo">the bitNumber</param>
+	/// <returns>the word</returns>
 	private int GetKeyStreamWord(int wordNo, int bitNo) {
 		/* Access the first word and return it if this is bit 0 */
 		int myFirst = theKeyStream[(theWordIndex + wordNo) % theKeyStream.Length];
@@ -193,26 +152,20 @@ public sealed partial class Zuc256Mac : IMac {
 		//Integer.SIZE - bitNo
 	}
 
-	/*
-	 * Update the mac.
-	 *
-	 * @param in    the input buffer
-	 * @param inOff the starting offset in the input buffer
-	 * @param len   the length of data to process
-	 */
+	/// <summary>Update the mac.</summary>
+	/// <param name="in">the input buffer</param>
+	/// <param name="inOff">the starting offset in the input buffer</param>
+	/// <param name="len">the length of data to process</param>
 	public void BlockUpdate(byte[] @in, int inOff, int len) {
 		for (int byteNo = 0; byteNo < len; byteNo++) {
 			Update(@in[inOff + byteNo]);
 		}
 	}
 
-	/*
-	 * Finalize the mac.
-	 *
-	 * @param out    the output buffer
-	 * @param outOff the starting offset in the output buffer
-	 * @return the size of the mac
-	 */
+	/// <summary>Finalize the mac.</summary>
+	/// <param name="out">the output buffer</param>
+	/// <param name="outOff">the starting offset in the output buffer</param>
+	/// <returns>the size of the mac</returns>
 	public int DoFinal(byte[] @out, int outOff) {
 		/* shift for final update */
 		Shift4Final();
@@ -228,9 +181,7 @@ public sealed partial class Zuc256Mac : IMac {
 		return GetMacSize();
 	}
 
-	/*
-	 * Reset the Mac.
-	 */
+	/// <summary>Reset the Mac.</summary>
 	public void Reset() {
 		if (theState != null) {
 			theEngine.Reset(theState);

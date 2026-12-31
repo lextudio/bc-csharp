@@ -11,17 +11,17 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *      id-cmc-decryptedPOP OBJECT IDENTIFIER ::= {id-cmc 10}
- *
- *       DecryptedPOP ::= SEQUENCE {
- *            bodyPartID      BodyPartID,
- *            thePOPAlgID     AlgorithmIdentifier,
- *            thePOP          OCTET STRING
- *       }
- * </pre>
- */
+/// <summary>
+/// <code>
+///      id-cmc-decryptedPOP OBJECT IDENTIFIER ::= {id-cmc 10}
+///
+///       DecryptedPOP ::= SEQUENCE {
+///            bodyPartID      BodyPartID,
+///            thePOPAlgID     AlgorithmIdentifier,
+///            thePOP          OCTET STRING
+///       }
+/// </code>
+/// </summary>
 public partial class DecryptedPop : Asn1Encodable {
 	private readonly BodyPartID bodyPartID;
 
@@ -58,12 +58,16 @@ public partial class DecryptedPop : Asn1Encodable {
 		return bodyPartID;
 	}
 
-	public virtual AlgorithmIdentifier GetThePOPAlgID() {
-		return thePOPAlgID;
+	public virtual AlgorithmIdentifier ThePOPAlgID {
+		get {
+			return thePOPAlgID;
+		}
 	}
 
-	public virtual byte[] GetThePOP() {
-		return Arrays.Clone(thePOP);
+	public virtual byte[] ThePOP {
+		get {
+			return Arrays.Clone(thePOP);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

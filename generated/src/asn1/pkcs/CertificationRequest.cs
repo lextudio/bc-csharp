@@ -9,16 +9,16 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * PKCS10 Certification request object.
- * <pre>
- * CertificationRequest ::= SEQUENCE {
- *   certificationRequestInfo  CertificationRequestInfo,
- *   signatureAlgorithm        AlgorithmIdentifier{{ SignatureAlgorithms }},
- *   signature                 BIT STRING
- * }
- * </pre>
- */
+/// <summary>PKCS10 Certification request object.</summary>
+/// <remarks>
+/// <code>
+/// CertificationRequest ::= SEQUENCE {
+///   certificationRequestInfo  CertificationRequestInfo,
+///   signatureAlgorithm        AlgorithmIdentifier{{ SignatureAlgorithms }},
+///   signature                 BIT STRING
+/// }
+/// </code>
+/// </remarks>
 public partial class CertificationRequest : Asn1Encodable {
 	protected CertificationRequestInfo reqInfo = null;
 
@@ -45,9 +45,7 @@ public partial class CertificationRequest : Asn1Encodable {
 		this.sigBits = signature;
 	}
 
-	/*
-	 * @deprecated use getInstance()
-	 */
+	/// <remarks>Deprecated. use getInstance()</remarks>
 	public CertificationRequest(Asn1Sequence seq) {
 		if (seq.Count != 3) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
@@ -60,8 +58,10 @@ public partial class CertificationRequest : Asn1Encodable {
 		}
 	}
 
-	public virtual CertificationRequestInfo GetCertificationRequestInfo() {
-		return reqInfo;
+	public virtual CertificationRequestInfo CertificationRequestInfo {
+		get {
+			return reqInfo;
+		}
 	}
 
 	public virtual AlgorithmIdentifier SignatureAlgorithm {

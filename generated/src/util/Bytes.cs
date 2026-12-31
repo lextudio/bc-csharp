@@ -3,13 +3,11 @@ namespace Org.BouncyCastle.Utilities;
 using Org.BouncyCastle.Sharpen;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 
-/*
- * Utility methods and constants for bytes.
- */
+/// <summary>Utility methods and constants for bytes.</summary>
 public partial class Bytes {
 	public const int BYTES = 1;
 
-	public const int SIZE = Byte.SIZE;
+	public const int Size = Byte.SIZE;
 
 	public static void CMov(int len, int cond, byte[] x, byte[] z) {
 		int m0 = unchecked((int)(Nat.CZero(unchecked((uint)(cond)))));

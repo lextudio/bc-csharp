@@ -9,42 +9,42 @@ using CertReqMsg = Org.BouncyCastle.Asn1.Crmf.CertReqMsg;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <pre>
- *       TaggedRequest ::= CHOICE {
- *             tcr               [0] TaggedCertificationRequest,
- *             crm               [1] CertReqMsg,
- *             orm               [2] SEQUENCE {
- *             bodyPartID            BodyPartID,
- *             requestMessageType    OBJECT IDENTIFIER,
- *             requestMessageValue   ANY DEFINED BY requestMessageType
- *      }
- *  }
- * </pre>
- */
+/// <summary>
+/// <code>
+///       TaggedRequest ::= CHOICE {
+///             tcr               [0] TaggedCertificationRequest,
+///             crm               [1] CertReqMsg,
+///             orm               [2] SEQUENCE {
+///             bodyPartID            BodyPartID,
+///             requestMessageType    OBJECT IDENTIFIER,
+///             requestMessageValue   ANY DEFINED BY requestMessageType
+///      }
+///  }
+/// </code>
+/// </summary>
 public partial class TaggedRequest : Asn1Encodable, IAsn1Choice {
-	public const int TCR = 0;
+	public const int Tcr = 0;
 
-	public const int CRM = 1;
+	public const int Crm = 1;
 
-	public const int ORM = 2;
+	public const int Orm = 2;
 
 	private readonly int tagNo;
 
 	private readonly Asn1Encodable value;
 
 	public TaggedRequest(TaggedCertificationRequest tcr) {
-		this.tagNo = TCR;
+		this.tagNo = Tcr;
 		this.value = tcr;
 	}
 
 	public TaggedRequest(CertReqMsg crm) {
-		this.tagNo = CRM;
+		this.tagNo = Crm;
 		this.value = crm;
 	}
 
 	private TaggedRequest(Asn1Sequence orm) {
-		this.tagNo = ORM;
+		this.tagNo = Orm;
 		this.value = orm;
 	}
 
@@ -79,12 +79,16 @@ public partial class TaggedRequest : Asn1Encodable, IAsn1Choice {
 		return null;
 	}
 
-	public virtual int GetTagNo() {
-		return tagNo;
+	public virtual int TagNo {
+		get {
+			return tagNo;
+		}
 	}
 
-	public virtual Asn1Encodable GetValue() {
-		return value;
+	public virtual Asn1Encodable Value {
+		get {
+			return value;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

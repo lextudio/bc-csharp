@@ -5,9 +5,7 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * A Buffer for dealing with SSH key products.
- */
+/// <summary>A Buffer for dealing with SSH key products.</summary>
 public partial class SshBuffer {
 	private readonly byte[] buffer;
 
@@ -124,11 +122,11 @@ public partial class SshBuffer {
 		return pos < buffer.Length;
 	}
 
-	/*
-	 * Validate that any bytes remaining in the buffer form the OpenSSH key padding sequence
-	 * (1, 2, 3, ...). Used after decrypting an {@code openssh-key-v1} private block, whose
-	 * plaintext is padded to the cipher block size before encryption.
-	 */
+	/// <summary>
+	/// Validate that any bytes remaining in the buffer form the OpenSSH key padding sequence
+	/// (1, 2, 3, ...). Used after decrypting an <c>openssh-key-v1</c> private block, whose
+	/// plaintext is padded to the cipher block size before encryption.
+	/// </summary>
 	internal virtual void CheckTrailingPadding() {
 		for (int n = 1; pos < buffer.Length; ++n, ++pos) {
 			if ((buffer[pos] & 0xFF) != n) {

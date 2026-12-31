@@ -23,7 +23,7 @@ namespace Org.BouncyCastle.Asn1.CryptoPro
         : Asn1Encodable
     {
         public static readonly DerObjectIdentifier DefaultEncryptionParamSet =
-            CryptoProObjectIdentifiers.ID_Gost28147_89_CryptoPro_A_ParamSet;
+            ICryptoProObjectIdentifiers.ID_Gost28147_89_CryptoPro_A_ParamSet;
 
         public static GostR3410x2001PublicKeyParameters GetInstance(object obj)
         {

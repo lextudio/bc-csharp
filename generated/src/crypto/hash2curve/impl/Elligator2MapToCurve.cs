@@ -7,20 +7,20 @@ using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using H2cUtils = Org.BouncyCastle.Crypto.Hash2curve.H2cUtils;
 using IMapToCurve = Org.BouncyCastle.Crypto.Hash2curve.IMapToCurve;
 
-/*
- * Implements the Elligator 2 Map to curve according to section 6.7.1 of RFC 9380 This is the
- * straight-line implementation optimized for Montgomery curves as defined in section F.3.
- */
+/// <summary>
+/// Implements the Elligator 2 Map to curve according to section 6.7.1 of RFC 9380 This is the
+/// straight-line implementation optimized for Montgomery curves as defined in section F.3.
+/// </summary>
 public partial class Elligator2MapToCurve : IMapToCurve {
-	/* The elliptic curve for the instance */
+	/// <summary>The elliptic curve for the instance</summary>
 	private readonly ECCurve curve;
 
-	/* A non-square element of F */
+	/// <summary>A non-square element of F</summary>
 	private readonly BigInteger z;
 
 	/* Montgomery equation A constant */
 	//    private final BigInteger J;
-	/* Montgomery equation B constant */
+	/// <summary>Montgomery equation B constant</summary>
 	private readonly BigInteger K;
 
 	private readonly BigInteger c1;
@@ -29,18 +29,17 @@ public partial class Elligator2MapToCurve : IMapToCurve {
 	private readonly BigInteger c2;
 
 	// 1 / K^2
-	/* Curve field characteristic */
+	/// <summary>Curve field characteristic</summary>
 	private readonly BigInteger p;
 
-	/*
-	 * Constructs an Elligator2MapToCurve instance using the provided elliptic curve parameters and
-	 * constants.
-	 *
-	 * @param curve the elliptic curve (ECCurve) to which the input values will be mapped
-	 * @param z a non-square element of the elliptic curve field
-	 * @param J the Montgomery curve equation A value (Named J in RFC 9380)
-	 * @param K the Montgomery curve equation B value (Named K in RFC 9380)
-	 */
+	/// <summary>
+	/// Constructs an Elligator2MapToCurve instance using the provided elliptic curve parameters and
+	/// constants.
+	/// </summary>
+	/// <param name="curve">the elliptic curve (ECCurve) to which the input values will be mapped</param>
+	/// <param name="z">a non-square element of the elliptic curve field</param>
+	/// <param name="J">the Montgomery curve equation A value (Named J in RFC 9380)</param>
+	/// <param name="K">the Montgomery curve equation B value (Named K in RFC 9380)</param>
 	public Elligator2MapToCurve(ECCurve curve, BigInteger z, BigInteger J, BigInteger K) {
 		this.curve = curve;
 		this.z = z;
@@ -55,14 +54,13 @@ public partial class Elligator2MapToCurve : IMapToCurve {
 		this.c2 = K2inv;
 	}
 
-	/*
-	 * Processes the given input value to map it to an elliptic curve point using the Elligator 2
-	 * algorithm, optimized for Montgomery curves. This implementation adheres to the specifications
-	 * outlined in RFC 9380, section 6.7.1, and section F.3 for efficient computation.
-	 *
-	 * @param u the input value to be mapped to a point on the elliptic curve
-	 * @return the computed point on the elliptic curve represented as an ECPoint
-	 */
+	/// <summary>
+	/// Processes the given input value to map it to an elliptic curve point using the Elligator 2
+	/// algorithm, optimized for Montgomery curves. This implementation adheres to the specifications
+	/// outlined in RFC 9380, section 6.7.1, and section F.3 for efficient computation.
+	/// </summary>
+	/// <param name="u">the input value to be mapped to a point on the elliptic curve</param>
+	/// <returns>the computed point on the elliptic curve represented as an ECPoint</returns>
 	public virtual ECPoint Process(BigInteger u) {
 		// map_to_curve_elligator2(u)
 		BigInteger tv1 = u.Multiply(u).Mod(p);

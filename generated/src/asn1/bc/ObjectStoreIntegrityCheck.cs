@@ -8,18 +8,18 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <pre>
- * ObjectStoreIntegrityCheck ::= CHOICE {
- *     PbkdMacIntegrityCheck
- *     [0] EXPLICIT SignatureCheck
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// ObjectStoreIntegrityCheck ::= CHOICE {
+///     PbkdMacIntegrityCheck
+///     [0] EXPLICIT SignatureCheck
+/// }
+/// </code>
+/// </summary>
 public partial class ObjectStoreIntegrityCheck : Asn1Encodable, IAsn1Choice {
-	public const int PBKD_MAC_CHECK = 0;
+	public const int PbkdMacCheck = 0;
 
-	public const int SIG_CHECK = 1;
+	public const int SigCheck = 1;
 
 	private readonly int type;
 
@@ -33,12 +33,12 @@ public partial class ObjectStoreIntegrityCheck : Asn1Encodable, IAsn1Choice {
 
 	private ObjectStoreIntegrityCheck(Asn1Encodable obj) {
 		if (obj is Asn1Sequence || obj is PbkdMacIntegrityCheck) {
-			this.type = PBKD_MAC_CHECK;
+			this.type = PbkdMacCheck;
 			this.integrityCheck = PbkdMacIntegrityCheck.GetInstance(obj);
 		}
 		else if (obj is Asn1TaggedObject) {
-			this.type = SIG_CHECK;
-			this.integrityCheck = SignatureCheck.GetInstance(((Asn1TaggedObject)obj).GetExplicitBaseObject());
+			this.type = SigCheck;
+			this.integrityCheck = SignatureCheck.GetInstance(((Asn1TaggedObject)obj).ExplicitBaseObject);
 		}
 		else {
 			throw new System.ArgumentException("Unknown check object in integrity check.");

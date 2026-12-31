@@ -13,17 +13,13 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * EncryptedValue
- *
- * Please see reference to pending deprecation in favour of EnvelopedData.
- *
- * Abstract of:
- * @link https://datatracker.ietf.org/doc/html/draft-ietf-lamps-cmp-updates
- *
- * Point 9 of,
- * @Link https://datatracker.ietf.org/doc/html/rfc4211#section-2.1
- */
+/// <summary>
+/// EncryptedValue
+///
+/// Please see reference to pending deprecation in favour of EnvelopedData.
+///
+/// Abstract of:
+/// </summary>
 public partial class EncryptedValue : Asn1Encodable {
 	private AlgorithmIdentifier intendedAlg;
 
@@ -41,7 +37,7 @@ public partial class EncryptedValue : Asn1Encodable {
 		int index = 0;
 		int lastTagNo = -1;
 		while (index < seq.Count && seq.GetObjectAt(index) is Asn1TaggedObject) {
-			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(seq.GetObjectAt(index), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(seq.GetObjectAt(index), IBerTags.ContextSpecific);
 			if (tObj.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tObj.TagNo + "] repeated or out of order");
 			}
@@ -131,28 +127,28 @@ public partial class EncryptedValue : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * (IMPLICIT TAGS)
-	 * EncryptedValue ::= SEQUENCE {
-	 *                     intendedAlg   [0] AlgorithmIdentifier  OPTIONAL,
-	 *                     -- the intended algorithm for which the value will be used
-	 *                     symmAlg       [1] AlgorithmIdentifier  OPTIONAL,
-	 *                     -- the symmetric algorithm used to encrypt the value
-	 *                     encSymmKey    [2] BIT STRING           OPTIONAL,
-	 *                     -- the (encrypted) symmetric key used to encrypt the value
-	 *                     keyAlg        [3] AlgorithmIdentifier  OPTIONAL,
-	 *                     -- algorithm used to encrypt the symmetric key
-	 *                     valueHint     [4] OCTET STRING         OPTIONAL,
-	 *                     -- a brief description or identifier of the encValue content
-	 *                     -- (may be meaningful only to the sending entity, and used only
-	 *                     -- if EncryptedValue might be re-examined by the sending entity
-	 *                     -- in the future)
-	 *                     encValue       BIT STRING }
-	 *                     -- the encrypted value itself
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// (IMPLICIT TAGS)
+	/// EncryptedValue ::= SEQUENCE {
+	///                     intendedAlg   [0] AlgorithmIdentifier  OPTIONAL,
+	///                     -- the intended algorithm for which the value will be used
+	///                     symmAlg       [1] AlgorithmIdentifier  OPTIONAL,
+	///                     -- the symmetric algorithm used to encrypt the value
+	///                     encSymmKey    [2] BIT STRING           OPTIONAL,
+	///                     -- the (encrypted) symmetric key used to encrypt the value
+	///                     keyAlg        [3] AlgorithmIdentifier  OPTIONAL,
+	///                     -- algorithm used to encrypt the symmetric key
+	///                     valueHint     [4] OCTET STRING         OPTIONAL,
+	///                     -- a brief description or identifier of the encValue content
+	///                     -- (may be meaningful only to the sending entity, and used only
+	///                     -- if EncryptedValue might be re-examined by the sending entity
+	///                     -- in the future)
+	///                     encValue       BIT STRING }
+	///                     -- the encrypted value itself
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(6);
 		AddOptional(v, 0, intendedAlg);

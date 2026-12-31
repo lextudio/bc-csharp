@@ -108,11 +108,11 @@ internal partial class Fors {
 		return engine.T_l(pkSeed, forspkADRS, Arrays.Concatenate(root));
 	}
 
-	/*
-	 * Interprets m as SPX_FORS_HEIGHT-bit unsigned integers.
-	 * Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
-	 * Assumes indices has space for SPX_FORS_TREES integers.
-	 */
+	/// <summary>
+	/// Interprets m as SPX_FORS_HEIGHT-bit unsigned integers.
+	/// Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
+	/// Assumes indices has space for SPX_FORS_TREES integers.
+	/// </summary>
 	internal static int[] Message_to_idxs(byte[] msg, int fors_trees, int fors_height) {
 		int offset = 0;
 		int[] idxs = new int[fors_trees];

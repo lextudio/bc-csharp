@@ -6,9 +6,7 @@ using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using XmssmtParameters = Org.BouncyCastle.Crypto.Parameters.XmssmtParameters;
 
-/*
- * XMSS^MT Signature.
- */
+/// <summary>XMSS^MT Signature.</summary>
 internal sealed partial class XmssmtSignature : IEncodable {
 	private readonly XmssmtParameters @params;
 
@@ -18,25 +16,25 @@ internal sealed partial class XmssmtSignature : IEncodable {
 
 	private readonly List<XmssReducedSignature> reducedSignatures;
 
-	/*
-	 * The width of the index field: the fewest whole bytes that hold a leaf index of a hypertree
-	 * of this height. The private key encoding measures its own index field the same way, in
-	 * XMSSPrivateKeyCodec, which is in another package and so cannot share this one.
-	 */
+	/// <summary>
+	/// The width of the index field: the fewest whole bytes that hold a leaf index of a hypertree
+	/// of this height. The private key encoding measures its own index field the same way, in
+	/// XMSSPrivateKeyCodec, which is in another package and so cannot share this one.
+	/// </summary>
 	internal static int IndexSizeOf(XmssmtParameters @params) {
 		return (int)JavaMath.Ceil(@params.GetHeight() / 8.0);
 	}
 
-	/*
-	 * The size of the encoding {@link #toByteArray()} produces for a parameter set: the index and
-	 * the n-byte randomizer in front of one reduced signature per layer. Read as well as written
-	 * through here, so the constructor takes an encoding apart on the layout toByteArray() lays
-	 * down rather than on a second copy of it, and the per-layer size both of them step by is the
-	 * one XMSSReducedSignature itself measures - of the parameters of a single layer's tree, which
-	 * is what {@code getXMSSParameters()} carries.
-	 */
+	/// <summary>
+	/// The size of the encoding <see cref="XmssmtSignature.ToByteArray"/> produces for a parameter set: the index and
+	/// the n-byte randomizer in front of one reduced signature per layer. Read as well as written
+	/// through here, so the constructor takes an encoding apart on the layout toByteArray() lays
+	/// down rather than on a second copy of it, and the per-layer size both of them step by is the
+	/// one XMSSReducedSignature itself measures - of the parameters of a single layer's tree, which
+	/// is what <c>getXMSSParameters()</c> carries.
+	/// </summary>
 	internal static int EncodedSizeOf(XmssmtParameters @params) {
-		return IndexSizeOf(@params) + @params.GetTreeDigestSize() + XmssReducedSignature.SizeOf(@params.GetXMSSParameters()) * @params.GetLayers();
+		return IndexSizeOf(@params) + @params.GetTreeDigestSize() + XmssReducedSignature.SizeOf(@params.XMSSParameters) * @params.Layers;
 	}
 
 	private XmssmtSignature(XmssmtSignature.Builder builder) {
@@ -46,7 +44,7 @@ internal sealed partial class XmssmtSignature : IEncodable {
 		if (signature != null) {
 			/* import */
 			int indexSize = IndexSizeOf(@params);
-			int reducedSignatureSizeSingle = XmssReducedSignature.SizeOf(@params.GetXMSSParameters());
+			int reducedSignatureSizeSingle = XmssReducedSignature.SizeOf(@params.XMSSParameters);
 			if (signature.Length != EncodedSizeOf(@params)) {
 				throw new System.ArgumentException("signature has wrong size");
 			}
@@ -60,7 +58,7 @@ internal sealed partial class XmssmtSignature : IEncodable {
 			position += n;
 			reducedSignatures = new ArrayList<XmssReducedSignature>();
 			while (position < signature.Length) {
-				XmssReducedSignature xmssSig = (new XmssReducedSignature.Builder(@params.GetXMSSParameters())).WithReducedSignature(signature, position).Build();
+				XmssReducedSignature xmssSig = (new XmssReducedSignature.Builder(@params.XMSSParameters)).WithReducedSignature(signature, position).Build();
 				reducedSignatures.Add(xmssSig);
 				position += reducedSignatureSizeSingle;
 			}
@@ -116,7 +114,7 @@ internal sealed partial class XmssmtSignature : IEncodable {
 		/* index || random || reduced signatures */
 		int n = @params.GetTreeDigestSize();
 		int indexSize = IndexSizeOf(@params);
-		int reducedSignatureSizeSingle = XmssReducedSignature.SizeOf(@params.GetXMSSParameters());
+		int reducedSignatureSizeSingle = XmssReducedSignature.SizeOf(@params.XMSSParameters);
 		byte[] @out = new byte[EncodedSizeOf(@params)];
 		int position = 0;
 		/* copy index - indexSize is 1..8 for every height the parameters admit (2..62) */
@@ -137,12 +135,12 @@ internal sealed partial class XmssmtSignature : IEncodable {
 		return index;
 	}
 
-	/*
-	 * This signature's randomizer r, by reference. XMSSEngine is the only caller and copies it
-	 * straight into the H_msg key it builds, so the clone this used to return protected nothing:
-	 * the class is package-private, the field is written once at construction and never after, and
-	 * the one caller only reads it. A new caller must not write to what it gets back.
-	 */
+	/// <summary>
+	/// This signature's randomizer r, by reference. XMSSEngine is the only caller and copies it
+	/// straight into the H_msg key it builds, so the clone this used to return protected nothing:
+	/// the class is package-private, the field is written once at construction and never after, and
+	/// the one caller only reads it. A new caller must not write to what it gets back.
+	/// </summary>
 	internal byte[] GetRandom() {
 		return random;
 	}

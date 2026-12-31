@@ -5,9 +5,9 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
 public partial class SaberEngine {
 	// constant parameters
-	public const int SABER_EP = 10;
+	public const int SaberEp = 10;
 
-	public const int SABER_N = 256;
+	public const int SaberN = 256;
 
 	private const int SABER_SEEDBYTES = 32;
 
@@ -60,11 +60,11 @@ public partial class SaberEngine {
 	private readonly Poly poly;
 
 	public virtual int GetSABER_N() {
-		return SABER_N;
+		return SaberN;
 	}
 
 	public virtual int GetSABER_EP() {
-		return SABER_EP;
+		return SaberEp;
 	}
 
 	public virtual int GetSABER_KEYBYTES() {
@@ -103,24 +103,34 @@ public partial class SaberEngine {
 		return SABER_MU;
 	}
 
-	public virtual Utils GetUtils() {
-		return utils;
+	public virtual Utils Utils {
+		get {
+			return utils;
+		}
 	}
 
-	public virtual int GetSessionKeySize() {
-		return defaultKeySize / 8;
+	public virtual int SessionKeySize {
+		get {
+			return defaultKeySize / 8;
+		}
 	}
 
-	public virtual int GetCipherTextSize() {
-		return SABER_BYTES_CCA_DEC;
+	public virtual int CipherTextSize {
+		get {
+			return SABER_BYTES_CCA_DEC;
+		}
 	}
 
-	public virtual int GetPublicKeySize() {
-		return SABER_PUBLICKEYBYTES;
+	public virtual int PublicKeySize {
+		get {
+			return SABER_PUBLICKEYBYTES;
+		}
 	}
 
-	public virtual int GetPrivateKeySize() {
-		return SABER_SECRETKEYBYTES;
+	public virtual int PrivateKeySize {
+		get {
+			return SABER_SECRETKEYBYTES;
+		}
 	}
 
 	private readonly bool usingAes;
@@ -154,32 +164,32 @@ public partial class SaberEngine {
 		}
 		if (usingEffectiveMasking) {
 			this.SABER_EQ = 12;
-			this.SABER_POLYCOINBYTES = (2 * SABER_N / 8);
+			this.SABER_POLYCOINBYTES = (2 * SaberN / 8);
 		}
 		else {
 			this.SABER_EQ = 13;
-			this.SABER_POLYCOINBYTES = (SABER_MU * SABER_N / 8);
+			this.SABER_POLYCOINBYTES = (SABER_MU * SaberN / 8);
 		}
-		this.SABER_POLYBYTES = (SABER_EQ * SABER_N / 8);
+		this.SABER_POLYBYTES = (SABER_EQ * SaberN / 8);
 		this.SABER_POLYVECBYTES = (SABER_L * SABER_POLYBYTES);
-		this.SABER_POLYCOMPRESSEDBYTES = (SABER_EP * SABER_N / 8);
+		this.SABER_POLYCOMPRESSEDBYTES = (SaberEp * SaberN / 8);
 		this.SABER_POLYVECCOMPRESSEDBYTES = (SABER_L * SABER_POLYCOMPRESSEDBYTES);
-		this.SABER_SCALEBYTES_KEM = (SABER_ET * SABER_N / 8);
+		this.SABER_SCALEBYTES_KEM = (SABER_ET * SaberN / 8);
 		this.SABER_INDCPA_PUBLICKEYBYTES = (SABER_POLYVECCOMPRESSEDBYTES + SABER_SEEDBYTES);
 		this.SABER_INDCPA_SECRETKEYBYTES = (SABER_POLYVECBYTES);
 		this.SABER_PUBLICKEYBYTES = (SABER_INDCPA_PUBLICKEYBYTES);
 		this.SABER_SECRETKEYBYTES = (SABER_INDCPA_SECRETKEYBYTES + SABER_INDCPA_PUBLICKEYBYTES + SABER_HASHBYTES + SABER_KEYBYTES);
 		this.SABER_BYTES_CCA_DEC = (SABER_POLYVECCOMPRESSEDBYTES + SABER_SCALEBYTES_KEM);
-		this.h1 = (1 << (SABER_EQ - SABER_EP - 1));
-		this.h2 = ((1 << (SABER_EP - 2)) - (1 << (SABER_EP - SABER_ET - 1)) + (1 << (SABER_EQ - SABER_EP - 1)));
+		this.h1 = (1 << (SABER_EQ - SaberEp - 1));
+		this.h2 = ((1 << (SaberEp - 2)) - (1 << (SaberEp - SABER_ET - 1)) + (1 << (SABER_EQ - SaberEp - 1)));
 		utils = new Utils(this);
 		poly = new Poly(this);
 	}
 
 	private void indcpa_kem_keypair(byte[] pk, byte[] sk, SecureRandom random) {
-		short[][][] A = Arrays.New<short>(SABER_L, SABER_L, SABER_N);
-		short[][] s = Arrays.New<short>(SABER_L, SABER_N);
-		short[][] b = Arrays.New<short>(SABER_L, SABER_N);
+		short[][][] A = Arrays.New<short>(SABER_L, SABER_L, SaberN);
+		short[][] s = Arrays.New<short>(SABER_L, SaberN);
+		short[][] b = Arrays.New<short>(SABER_L, SaberN);
 		byte[] seed_A = new byte[SABER_SEEDBYTES];
 		byte[] seed_s = new byte[SABER_NOISE_SEEDBYTES];
 		int i;
@@ -191,8 +201,8 @@ public partial class SaberEngine {
 		poly.GenSecret(s, seed_s);
 		poly.MatrixVectorMul(A, s, b, 1);
 		for (i = 0; i < SABER_L; i++) {
-			for (j = 0; j < SABER_N; j++) {
-				b[i][j] = (short)(((b[i][j] + h1) & 0xffff) >>> (SABER_EQ - SABER_EP));
+			for (j = 0; j < SaberN; j++) {
+				b[i][j] = (short)(((b[i][j] + h1) & 0xffff) >>> (SABER_EQ - SaberEp));
 			}
 		}
 		utils.POLVECq2BS(sk, s);
@@ -219,12 +229,12 @@ public partial class SaberEngine {
 	}
 
 	private void indcpa_kem_enc(byte[] m, byte[] seed_sp, byte[] pk, byte[] ciphertext) {
-		short[][][] A = Arrays.New<short>(SABER_L, SABER_L, SABER_N);
-		short[][] sp = Arrays.New<short>(SABER_L, SABER_N);
-		short[][] bp = Arrays.New<short>(SABER_L, SABER_N);
-		short[][] b = Arrays.New<short>(SABER_L, SABER_N);
-		short[] mp = new short[SABER_N];
-		short[] vp = new short[SABER_N];
+		short[][][] A = Arrays.New<short>(SABER_L, SABER_L, SaberN);
+		short[][] sp = Arrays.New<short>(SABER_L, SaberN);
+		short[][] bp = Arrays.New<short>(SABER_L, SaberN);
+		short[][] b = Arrays.New<short>(SABER_L, SaberN);
+		short[] mp = new short[SaberN];
+		short[] vp = new short[SaberN];
 		int i;
 		int j;
 		byte[] seed_A = global::Org.BouncyCastle.Utilities.Arrays.CopyOfRange(pk, SABER_POLYVECCOMPRESSEDBYTES, pk.Length);
@@ -232,16 +242,16 @@ public partial class SaberEngine {
 		poly.GenSecret(sp, seed_sp);
 		poly.MatrixVectorMul(A, sp, bp, 0);
 		for (i = 0; i < SABER_L; i++) {
-			for (j = 0; j < SABER_N; j++) {
-				bp[i][j] = (short)(((bp[i][j] + h1) & 0xffff) >>> (SABER_EQ - SABER_EP));
+			for (j = 0; j < SaberN; j++) {
+				bp[i][j] = (short)(((bp[i][j] + h1) & 0xffff) >>> (SABER_EQ - SaberEp));
 			}
 		}
 		utils.POLVECp2BS(ciphertext, bp);
 		utils.BS2POLVECp(pk, b);
 		poly.InnerProd(b, sp, vp);
 		utils.BS2POLmsg(m, mp);
-		for (j = 0; j < SABER_N; j++) {
-			vp[j] = (short)(((vp[j] - (mp[j] << (SABER_EP - 1)) + h1) & 0xffff) >>> (SABER_EP - SABER_ET));
+		for (j = 0; j < SaberN; j++) {
+			vp[j] = (short)(((vp[j] - (mp[j] << (SaberEp - 1)) + h1) & 0xffff) >>> (SaberEp - SABER_ET));
 		}
 		utils.POLT2BS(ciphertext, SABER_POLYVECCOMPRESSEDBYTES, vp);
 	}
@@ -273,17 +283,17 @@ public partial class SaberEngine {
 	}
 
 	private void indcpa_kem_dec(byte[] sk, byte[] ciphertext, byte[] m) {
-		short[][] s = Arrays.New<short>(SABER_L, SABER_N);
-		short[][] b = Arrays.New<short>(SABER_L, SABER_N);
-		short[] v = new short[SABER_N];
-		short[] cm = new short[SABER_N];
+		short[][] s = Arrays.New<short>(SABER_L, SaberN);
+		short[][] b = Arrays.New<short>(SABER_L, SaberN);
+		short[] v = new short[SaberN];
+		short[] cm = new short[SaberN];
 		int i;
 		utils.BS2POLVECq(sk, 0, s);
 		utils.BS2POLVECp(ciphertext, b);
 		poly.InnerProd(b, s, v);
 		utils.BS2POLT(ciphertext, SABER_POLYVECCOMPRESSEDBYTES, cm);
-		for (i = 0; i < SABER_N; i++) {
-			v[i] = (short)(((v[i] + h2 - (cm[i] << (SABER_EP - SABER_ET))) & 0xffff) >> (SABER_EP - 1));
+		for (i = 0; i < SaberN; i++) {
+			v[i] = (short)(((v[i] + h2 - (cm[i] << (SaberEp - SABER_ET))) & 0xffff) >> (SaberEp - 1));
 		}
 		utils.POLmsg2BS(m, v);
 	}

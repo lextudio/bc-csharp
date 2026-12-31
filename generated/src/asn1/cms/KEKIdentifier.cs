@@ -11,18 +11,19 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-6.2.3">RFC 5652</a>:
- * Content encryption key delivery mechanisms.
- * <p>
- * <pre>
- * KEKIdentifier ::= SEQUENCE {
- *     keyIdentifier OCTET STRING,
- *     date GeneralizedTime OPTIONAL,
- *     other OtherKeyAttribute OPTIONAL
- * }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-6.2.3">RFC 5652</see>:
+/// Content encryption key delivery mechanisms.
+/// </summary>
+/// <remarks>
+/// <code>
+/// KEKIdentifier ::= SEQUENCE {
+///     keyIdentifier OCTET STRING,
+///     date GeneralizedTime OPTIONAL,
+///     other OtherKeyAttribute OPTIONAL
+/// }
+/// </code>
+/// </remarks>
 public partial class KekIdentifier : Asn1Encodable {
 	private Asn1OctetString keyIdentifier;
 
@@ -58,32 +59,31 @@ public partial class KekIdentifier : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return a KEKIdentifier object from a tagged object.
-	 *
-	 * @param obj the tagged object holding the object we want.
-	 * @param explicit true if the object is meant to be explicitly
-	 *              tagged false otherwise.
-	 * @throws IllegalArgumentException if the object held by the
-	 *          tagged object cannot be converted.
-	 */
+	/// <summary>Return a KEKIdentifier object from a tagged object.</summary>
+	/// <param name="obj">the tagged object holding the object we want.</param>
+	/// <param name="explicit">
+	/// true if the object is meant to be explicitly
+	///              tagged false otherwise.
+	/// </param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the object held by the
+	///          tagged object cannot be converted.
+	/// </remarks>
 	public static KekIdentifier GetInstance(Asn1TaggedObject obj, bool @explicit) {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Return a KEKIdentifier object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link KEKIdentifier} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with KEKIdentifier structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a KEKIdentifier object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="KekIdentifier"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with KEKIdentifier structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static KekIdentifier GetInstance(object obj) {
 		if (obj == null || obj is KekIdentifier) {
 			return (KekIdentifier)obj;
@@ -112,9 +112,7 @@ public partial class KekIdentifier : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(keyIdentifier);

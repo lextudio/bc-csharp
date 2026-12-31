@@ -7,10 +7,10 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using StreamBlockCipher = Org.BouncyCastle.Crypto.StreamBlockCipher;
 
-/*
- * An implementation of the OFB mode for GOST 3412 2015 cipher.
- * See  <a href="https://www.tc26.ru/standard/gost/GOST_R_3413-2015.pdf">GOST R 3413 2015</a>
- */
+/// <summary>
+/// An implementation of the OFB mode for GOST 3412 2015 cipher.
+/// See  <see href="https://www.tc26.ru/standard/gost/GOST_R_3413-2015.pdf">GOST R 3413 2015</see>
+/// </summary>
 public partial class G3413ofbBlockCipher : StreamBlockCipher {
 	//    private int s;
 	private int m;
@@ -29,9 +29,7 @@ public partial class G3413ofbBlockCipher : StreamBlockCipher {
 
 	private bool initialized = false;
 
-	/*
-	 * @param cipher base cipher
-	 */
+	/// <param name="cipher">base cipher</param>
 	public G3413ofbBlockCipher(IBlockCipher cipher) : base(cipher) {
 		this.blockSize = cipher.GetBlockSize();
 		this.cipher = cipher;
@@ -41,7 +39,7 @@ public partial class G3413ofbBlockCipher : StreamBlockCipher {
 	public override void Init(bool forEncryption, ICipherParameters @params) {
 		if (@params is ParametersWithIV) {
 			ParametersWithIV ivParam = (ParametersWithIV)@params;
-			byte[] iv = ivParam.GetIV();
+			byte[] iv = ivParam.IV;
 			if (iv.Length < blockSize) {
 				throw new System.ArgumentException("Parameter m must blockSize <= m");
 			}
@@ -66,19 +64,17 @@ public partial class G3413ofbBlockCipher : StreamBlockCipher {
 		initialized = true;
 	}
 
-	/*
-	 * allocate memory for R and R_init arrays
-	 */
+	/// <summary>allocate memory for R and R_init arrays</summary>
 	private void InitArrays() {
 		R = new byte[m];
 		R_init = new byte[m];
 	}
 
-	/*
-	 * this method sets default values to <b>s</b> and <b>m</b> parameters:<br>
-	 * s = <b>blockSize</b>; <br>
-	 * m = <b>2 * blockSize</b>
-	 */
+	/// <summary>
+	/// this method sets default values to s and m parameters:
+	/// s = blockSize;
+	/// m = 2 * blockSize
+	/// </summary>
 	private void SetupDefaultParams() {
 		this.m = 2 * blockSize;
 	}
@@ -111,17 +107,13 @@ public partial class G3413ofbBlockCipher : StreamBlockCipher {
 		return rv;
 	}
 
-	/*
-	 * generate new Y value
-	 */
+	/// <summary>generate new Y value</summary>
 	private void GenerateY() {
 		byte[] msb = Gost3413CipherUtil.MSB(R, blockSize);
 		cipher.ProcessBlock(msb, 0, Y, 0);
 	}
 
-	/*
-	 * generate new R value
-	 */
+	/// <summary>generate new R value</summary>
 	private void GenerateR() {
 		byte[] buf = Gost3413CipherUtil.LSB(R, m - blockSize);
 		JavaSystem.Arraycopy(buf, 0, R, 0, buf.Length);

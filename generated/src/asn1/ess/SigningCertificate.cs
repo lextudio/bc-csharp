@@ -65,14 +65,14 @@ public partial class SigningCertificate : Asn1Encodable {
 		return ps;
 	}
 
-	/*
-	 * <pre>
-	 * SigningCertificate ::=  SEQUENCE {
-	 *      certs        SEQUENCE OF ESSCertID,
-	 *      policies     SEQUENCE OF PolicyInformation OPTIONAL
-	 * }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// SigningCertificate ::=  SEQUENCE {
+	///      certs        SEQUENCE OF ESSCertID,
+	///      policies     SEQUENCE OF PolicyInformation OPTIONAL
+	/// }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		return policies == null ? new DerSequence(certs) : new DerSequence(certs, policies);
 	}

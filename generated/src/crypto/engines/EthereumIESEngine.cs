@@ -6,6 +6,7 @@ using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using BufferedBlockCipher = Org.BouncyCastle.Crypto.BufferedBlockCipher;
+using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using EphemeralKeyPair = Org.BouncyCastle.Crypto.EphemeralKeyPair;
 using EphemeralKeyPairGenerator = Org.BouncyCastle.Crypto.Generators.EphemeralKeyPairGenerator;
 using IBasicAgreement = Org.BouncyCastle.Crypto.IBasicAgreement;
@@ -27,12 +28,11 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using Sha256Digest = Org.BouncyCastle.Crypto.Digests.Sha256Digest;
 
-/*
- * Support class for constructing integrated encryption ciphers for doing basic message exchanges on top of key
- * agreement ciphers. Follows the description given in IEEE Std 1363a.
- * <p>
- * Some tweaks added to IESEngine to conform to the Ethereum encryption approach.
- */
+/// <summary>
+/// Support class for constructing integrated encryption ciphers for doing basic message exchanges on top of key
+/// agreement ciphers. Follows the description given in IEEE Std 1363a.
+/// </summary>
+/// <remarks>Some tweaks added to IESEngine to conform to the Ethereum encryption approach.</remarks>
 public partial class EthereumIesEngine {
 	internal IBasicAgreement agree;
 
@@ -63,24 +63,23 @@ public partial class EthereumIesEngine {
 
 	private byte[] IV;
 
-	/*
-	 * Set up for use with stream mode, where the key derivation function is used to provide a stream of bytes to xor with
-	 * the message.
-	 * <p>
-	 * <b>Security note:</b> when this engine is initialised with static keys on both sides (the
-	 * {@link #init(boolean, CipherParameters, CipherParameters, CipherParameters)} entry point, which
-	 * supplies no ephemeral component) the key-derivation input is the same for every message, so the
-	 * stream-mode keystream is identical from message to message - encrypting more than one message
-	 * under a given key pair is a many-time pad and leaks plaintext relationships. Use the ephemeral
-	 * sender-key initialisation (the standard ECIES mode) for messages that must remain confidential;
-	 * the static-static mode is effectively deterministic encryption.
-	 * </p>
-	 *
-	 * @param agree     the key agreement used as the basis for the encryption
-	 * @param kdf       the key derivation function used for byte generation
-	 * @param mac       the message authentication code generator for the message
-	 * @param commonMac the common MAC bytes to append to the mac
-	 */
+	/// <summary>
+	/// Set up for use with stream mode, where the key derivation function is used to provide a stream of bytes to xor with
+	/// the message.
+	/// </summary>
+	/// <param name="agree">the key agreement used as the basis for the encryption</param>
+	/// <param name="kdf">the key derivation function used for byte generation</param>
+	/// <param name="mac">the message authentication code generator for the message</param>
+	/// <param name="commonMac">the common MAC bytes to append to the mac</param>
+	/// <remarks>
+	/// Security note: when this engine is initialised with static keys on both sides (the
+	/// <see cref="EthereumIesEngine.Init"/> entry point, which
+	/// supplies no ephemeral component) the key-derivation input is the same for every message, so the
+	/// stream-mode keystream is identical from message to message - encrypting more than one message
+	/// under a given key pair is a many-time pad and leaks plaintext relationships. Use the ephemeral
+	/// sender-key initialisation (the standard ECIES mode) for messages that must remain confidential;
+	/// the static-static mode is effectively deterministic encryption.
+	/// </remarks>
 	public EthereumIesEngine(IBasicAgreement agree, IDerivationFunction kdf, IMac mac, byte[] commonMac) {
 		this.agree = agree;
 		this.kdf = kdf;
@@ -90,16 +89,15 @@ public partial class EthereumIesEngine {
 		this.cipher = null;
 	}
 
-	/*
-	 * Set up for use in conjunction with a block cipher to handle the message. It is <b>strongly</b> recommended that the
-	 * cipher is not in ECB mode.
-	 *
-	 * @param agree     the key agreement used as the basis for the encryption
-	 * @param kdf       the key derivation function used for byte generation
-	 * @param mac       the message authentication code generator for the message
-	 * @param commonMac the common MAC bytes to append to the mac
-	 * @param cipher    the cipher to used for encrypting the message
-	 */
+	/// <summary>
+	/// Set up for use in conjunction with a block cipher to handle the message. It is strongly recommended that the
+	/// cipher is not in ECB mode.
+	/// </summary>
+	/// <param name="agree">the key agreement used as the basis for the encryption</param>
+	/// <param name="kdf">the key derivation function used for byte generation</param>
+	/// <param name="mac">the message authentication code generator for the message</param>
+	/// <param name="commonMac">the common MAC bytes to append to the mac</param>
+	/// <param name="cipher">the cipher to used for encrypting the message</param>
 	public EthereumIesEngine(IBasicAgreement agree, IDerivationFunction kdf, IMac mac, byte[] commonMac, BufferedBlockCipher cipher) {
 		this.agree = agree;
 		this.kdf = kdf;
@@ -109,14 +107,13 @@ public partial class EthereumIesEngine {
 		this.cipher = cipher;
 	}
 
-	/*
-	 * Initialise the encryptor.
-	 *
-	 * @param forEncryption whether or not this is encryption/decryption.
-	 * @param privParam     our private key parameters
-	 * @param pubParam      the recipient's/sender's public key parameters
-	 * @param params        encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
-	 */
+	/// <summary>Initialise the encryptor.</summary>
+	/// <param name="forEncryption">whether or not this is encryption/decryption.</param>
+	/// <param name="privParam">our private key parameters</param>
+	/// <param name="pubParam">the recipient's/sender's public key parameters</param>
+	/// <param name="params">
+	/// encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
+	/// </param>
 	public virtual void Init(bool forEncryption, ICipherParameters privParam, ICipherParameters pubParam, ICipherParameters @params) {
 		this.forEncryption = forEncryption;
 		this.privParam = privParam;
@@ -125,13 +122,12 @@ public partial class EthereumIesEngine {
 		ExtractParams(@params);
 	}
 
-	/*
-	 * Initialise the decryptor.
-	 *
-	 * @param publicKey                 the recipient's/sender's public key parameters
-	 * @param params                    encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
-	 * @param ephemeralKeyPairGenerator the ephemeral key pair generator to use.
-	 */
+	/// <summary>Initialise the decryptor.</summary>
+	/// <param name="publicKey">the recipient's/sender's public key parameters</param>
+	/// <param name="params">
+	/// encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
+	/// </param>
+	/// <param name="ephemeralKeyPairGenerator">the ephemeral key pair generator to use.</param>
 	public virtual void Init(AsymmetricKeyParameter publicKey, ICipherParameters @params, EphemeralKeyPairGenerator ephemeralKeyPairGenerator) {
 		this.forEncryption = true;
 		this.pubParam = publicKey;
@@ -139,13 +135,12 @@ public partial class EthereumIesEngine {
 		ExtractParams(@params);
 	}
 
-	/*
-	 * Initialise the encryptor.
-	 *
-	 * @param privateKey      the recipient's private key.
-	 * @param params          encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
-	 * @param publicKeyParser the parser for reading the ephemeral public key.
-	 */
+	/// <summary>Initialise the encryptor.</summary>
+	/// <param name="privateKey">the recipient's private key.</param>
+	/// <param name="params">
+	/// encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
+	/// </param>
+	/// <param name="publicKeyParser">the parser for reading the ephemeral public key.</param>
 	public virtual void Init(AsymmetricKeyParameter privateKey, ICipherParameters @params, IKeyParser publicKeyParser) {
 		this.forEncryption = false;
 		this.privParam = privateKey;
@@ -155,7 +150,7 @@ public partial class EthereumIesEngine {
 
 	private void ExtractParams(ICipherParameters @params) {
 		if (@params is ParametersWithIV) {
-			this.IV = ((ParametersWithIV)@params).GetIV();
+			this.IV = ((ParametersWithIV)@params).IV;
 			this.param = (IesParameters)((ParametersWithIV)@params).Parameters;
 		}
 		else {
@@ -164,12 +159,16 @@ public partial class EthereumIesEngine {
 		}
 	}
 
-	public virtual BufferedBlockCipher GetCipher() {
-		return cipher;
+	public virtual BufferedBlockCipher Cipher {
+		get {
+			return cipher;
+		}
 	}
 
-	public virtual IMac GetMac() {
-		return mac;
+	public virtual IMac Mac {
+		get {
+			return mac;
+		}
 	}
 
 	private byte[] EncryptBlock(byte[] @in, int inOff, int inLen) {
@@ -218,7 +217,7 @@ public partial class EthereumIesEngine {
 			len += cipher.DoFinal(C, len);
 		}
 		// Convert the length of the encoding vector into a byte array.
-		byte[] P2 = param.GetEncodingV();
+		byte[] P2 = param.EncodingV;
 		byte[] L2 = null;
 		if (V.Length != 0) {
 			L2 = GetLengthTag(P2);
@@ -300,7 +299,7 @@ public partial class EthereumIesEngine {
 			len = cipher.ProcessBytes(in_enc, inOff + V.Length, inLen - V.Length - mac.GetMacSize(), M, 0);
 		}
 		// Convert the length of the encoding vector into a byte array.
-		byte[] P2 = param.GetEncodingV();
+		byte[] P2 = param.EncodingV;
 		byte[] L2 = null;
 		if (V.Length != 0) {
 			L2 = GetLengthTag(P2);
@@ -347,8 +346,8 @@ public partial class EthereumIesEngine {
 		if (forEncryption) {
 			if (keyPairGenerator != null) {
 				EphemeralKeyPair ephKeyPair = keyPairGenerator.Generate();
-				this.privParam = ephKeyPair.GetKeyPair().Private;
-				this.V = ephKeyPair.GetEncodedPublicKey();
+				this.privParam = ephKeyPair.KeyPair.Private;
+				this.V = ephKeyPair.EncodedPublicKey;
 			}
 		}
 		else {
@@ -370,7 +369,7 @@ public partial class EthereumIesEngine {
 		// Compute the common value and convert to byte array.
 		agree.Init(privParam);
 		BigInteger z = agree.CalculateAgreement(pubParam);
-		byte[] Z = BigIntegers.AsUnsignedByteArray(agree.GetFieldSize(), z);
+		byte[] Z = BigIntegers.AsUnsignedByteArray(agree.FieldSize, z);
 		// Create input to KDF.
 		if (V.Length != 0) {
 			byte[] VZ = Arrays.Concatenate(V, Z);
@@ -379,7 +378,7 @@ public partial class EthereumIesEngine {
 		}
 		try {
 			// Initialise the KDF.
-			KdfParameters kdfParam = new KdfParameters(Z, param.GetDerivationV());
+			KdfParameters kdfParam = new KdfParameters(Z, param.DerivationV);
 			kdf.Init(kdfParam);
 			return forEncryption ? EncryptBlock(@in, inOff, inLen) : DecryptBlock(@in, inOff, inLen);
 		}
@@ -397,13 +396,14 @@ public partial class EthereumIesEngine {
 		return L2;
 	}
 
-	/*
-	 * Basic KDF generator for derived keys and ivs as defined by IEEE P1363a/ISO 18033 <br>
-	 * This implementation is based on ISO 18033/P1363a.
-	 * <p>
-	 * This class has been adapted from the <tt>BaseKDFBytesGenerator</tt> implementation of Bouncy Castle. Only one
-	 * change is present specifically for Ethereum.
-	 */
+	/// <summary>
+	/// Basic KDF generator for derived keys and ivs as defined by IEEE P1363a/ISO 18033
+	/// This implementation is based on ISO 18033/P1363a.
+	/// </summary>
+	/// <remarks>
+	/// This class has been adapted from the <c>BaseKDFBytesGenerator</c> implementation of Bouncy Castle. Only one
+	/// change is present specifically for Ethereum.
+	/// </remarks>
 	public partial class HandshakeKdfFunction : IDigestDerivationFunction {
 		internal int counterStart;
 
@@ -413,13 +413,9 @@ public partial class EthereumIesEngine {
 
 		internal byte[] iv;
 
-		/*
-		 * Construct a KDF Parameters generator.
-		 * <p>
-		 *
-		 * @param counterStart value of counter.
-		 * @param digest       the digest to be used as the source of derived keys.
-		 */
+		/// <summary>Construct a KDF Parameters generator.</summary>
+		/// <param name="counterStart">value of counter.</param>
+		/// <param name="digest">the digest to be used as the source of derived keys.</param>
 		public HandshakeKdfFunction(int counterStart, IDigest digest) {
 			this.counterStart = counterStart;
 			this.digest = digest;
@@ -428,12 +424,12 @@ public partial class EthereumIesEngine {
 		public virtual void Init(IDerivationParameters param) {
 			if (param is KdfParameters) {
 				KdfParameters p = (KdfParameters)param;
-				shared = p.GetSharedSecret();
-				iv = p.GetIV();
+				shared = p.SharedSecret;
+				iv = p.IV;
 			}
 			else if (param is Iso18033KdfParameters) {
 				Iso18033KdfParameters p = (Iso18033KdfParameters)param;
-				shared = p.GetSeed();
+				shared = p.Seed;
 				iv = null;
 			}
 			else {
@@ -441,21 +437,16 @@ public partial class EthereumIesEngine {
 			}
 		}
 
-		/*
-		 * return the underlying digest.
-		 */
+		/// <summary>return the underlying digest.</summary>
 		public virtual IDigest Digest {
 			get {
 				return digest;
 			}
 		}
 
-		/*
-		 * fill len bytes of the output buffer with bytes generated from the derivation function.
-		 *
-		 * @throws IllegalArgumentException if the size of the request will cause an overflow.
-		 * @throws DataLengthException if the out buffer is too small.
-		 */
+		/// <summary>fill len bytes of the output buffer with bytes generated from the derivation function.</summary>
+		/// <exception cref="DataLengthException">if the out buffer is too small.</exception>
+		/// <remarks>Throws <c>IllegalArgumentException</c> if the size of the request will cause an overflow.</remarks>
 		public virtual int GenerateBytes(byte[] @out, int outOff, int len) {
 			if ((@out.Length - len) < outOff) {
 				throw new OutputLengthException("output buffer too small");

@@ -10,21 +10,20 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 
-/*
- * An Admissions structure.
- * <pre>
- *            Admissions ::= SEQUENCE
- *            {
- *              admissionAuthority [0] EXPLICIT GeneralName OPTIONAL
- *              namingAuthority [1] EXPLICIT NamingAuthority OPTIONAL
- *              professionInfos SEQUENCE OF ProfessionInfo
- *            }
- * </pre>
- *
- * @see org.bouncycastle.asn1.isismtt.x509.AdmissionSyntax
- * @see org.bouncycastle.asn1.isismtt.x509.ProfessionInfo
- * @see org.bouncycastle.asn1.isismtt.x509.NamingAuthority
- */
+/// <summary>An Admissions structure.</summary>
+/// <seealso cref="AdmissionSyntax"/>
+/// <seealso cref="ProfessionInfo"/>
+/// <seealso cref="NamingAuthority"/>
+/// <remarks>
+/// <code>
+///            Admissions ::= SEQUENCE
+///            {
+///              admissionAuthority [0] EXPLICIT GeneralName OPTIONAL
+///              namingAuthority [1] EXPLICIT NamingAuthority OPTIONAL
+///              professionInfos SEQUENCE OF ProfessionInfo
+///            }
+/// </code>
+/// </remarks>
 public partial class Admissions : Asn1Encodable {
 	private GeneralName admissionAuthority;
 
@@ -42,26 +41,24 @@ public partial class Admissions : Asn1Encodable {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Constructor from ASN1Sequence.
-	 * <p>
-	 * The sequence is of type ProcurationSyntax:
-	 * <pre>
-	 *            Admissions ::= SEQUENCE
-	 *            {
-	 *              admissionAuthority [0] EXPLICIT GeneralName OPTIONAL
-	 *              namingAuthority [1] EXPLICIT NamingAuthority OPTIONAL
-	 *              professionInfos SEQUENCE OF ProfessionInfo
-	 *            }
-	 * </pre>
-	 * </p>
-	 * @param seq The ASN.1 sequence.
-	 */
+	/// <summary>Constructor from ASN1Sequence.</summary>
+	/// <param name="seq">The ASN.1 sequence.</param>
+	/// <remarks>
+	/// The sequence is of type ProcurationSyntax:
+	/// <code>
+	///            Admissions ::= SEQUENCE
+	///            {
+	///              admissionAuthority [0] EXPLICIT GeneralName OPTIONAL
+	///              namingAuthority [1] EXPLICIT NamingAuthority OPTIONAL
+	///              professionInfos SEQUENCE OF ProfessionInfo
+	///            }
+	/// </code>
+	/// </remarks>
 	private Admissions(Asn1Sequence seq) {
 		if (seq.Count > 3) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		Asn1Encodable o = (Asn1Encodable)e.NextElement();
 		if (o is Asn1TaggedObject) {
 			switch (((Asn1TaggedObject)o).TagNo) {
@@ -92,15 +89,11 @@ public partial class Admissions : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Constructor from a given details.
-	 * <p>
-	 * Parameter <code>professionInfos</code> is mandatory.
-	 *
-	 * @param admissionAuthority The admission authority.
-	 * @param namingAuthority    The naming authority.
-	 * @param professionInfos    The profession infos.
-	 */
+	/// <summary>Constructor from a given details.</summary>
+	/// <param name="admissionAuthority">The admission authority.</param>
+	/// <param name="namingAuthority">The naming authority.</param>
+	/// <param name="professionInfos">The profession infos.</param>
+	/// <remarks>Parameter <c>professionInfos</c> is mandatory.</remarks>
 	public Admissions(GeneralName admissionAuthority, global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority namingAuthority, ProfessionInfo[] professionInfos) {
 		this.admissionAuthority = admissionAuthority;
 		this.namingAuthority = namingAuthority;
@@ -119,30 +112,30 @@ public partial class Admissions : Asn1Encodable {
 		}
 	}
 
-	public virtual ProfessionInfo[] GetProfessionInfos() {
-		ProfessionInfo[] infos = new ProfessionInfo[professionInfos.Count];
-		int count = 0;
-		for (Enumeration<object> e = professionInfos.GetObjects(); e.HasMoreElements(); ) {
-			infos[count++] = ProfessionInfo.GetInstance(e.NextElement());
+	public virtual ProfessionInfo[] ProfessionInfos {
+		get {
+			ProfessionInfo[] infos = new ProfessionInfo[professionInfos.Count];
+			int count = 0;
+			for (Enumeration<object> e = professionInfos.Objects; e.HasMoreElements(); ) {
+				infos[count++] = ProfessionInfo.GetInstance(e.NextElement());
+			}
+			return infos;
 		}
-		return infos;
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * Returns:
-	 * <pre>
-	 *       Admissions ::= SEQUENCE
-	 *       {
-	 *         admissionAuthority [0] EXPLICIT GeneralName OPTIONAL
-	 *         namingAuthority [1] EXPLICIT NamingAuthority OPTIONAL
-	 *         professionInfos SEQUENCE OF ProfessionInfo
-	 *       }
-	 * </pre>
-	 *
-	 * @return an ASN1Primitive
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <returns>an ASN1Primitive</returns>
+	/// <remarks>
+	/// Returns:
+	/// <code>
+	///       Admissions ::= SEQUENCE
+	///       {
+	///         admissionAuthority [0] EXPLICIT GeneralName OPTIONAL
+	///         namingAuthority [1] EXPLICIT NamingAuthority OPTIONAL
+	///         professionInfos SEQUENCE OF ProfessionInfo
+	///       }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector vec = new Asn1EncodableVector(3);
 		if (admissionAuthority != null) {

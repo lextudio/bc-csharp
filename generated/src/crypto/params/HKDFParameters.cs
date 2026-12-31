@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IDerivationParameters = Org.BouncyCastle.Crypto.IDerivationParameters;
 
-/*
- * Parameter class for the HKDFBytesGenerator class.
- */
+/// <summary>Parameter class for the HKDFBytesGenerator class.</summary>
 public partial class HkdfParameters : IDerivationParameters {
 	private readonly byte[] ikm;
 
@@ -36,26 +34,26 @@ public partial class HkdfParameters : IDerivationParameters {
 		}
 	}
 
-	/*
-	 * Generates parameters for HKDF, specifying both the optional salt and
-	 * optional info. Step 1: Extract won't be skipped.
-	 *
-	 * @param ikm  the input keying material or seed
-	 * @param salt the salt to use, may be null for a salt for hashLen zeros
-	 * @param info the info to use, may be null for an info field of zero bytes
-	 */
+	/// <summary>
+	/// Generates parameters for HKDF, specifying both the optional salt and
+	/// optional info. Step 1: Extract won't be skipped.
+	/// </summary>
+	/// <param name="ikm">the input keying material or seed</param>
+	/// <param name="salt">the salt to use, may be null for a salt for hashLen zeros</param>
+	/// <param name="info">the info to use, may be null for an info field of zero bytes</param>
 	public HkdfParameters(byte[] ikm, byte[] salt, byte[] info) : this(ikm, false, salt, info) {
 	}
 
-	/*
-	 * Factory method that makes the HKDF skip the extract part of the key
-	 * derivation function.
-	 *
-	 * @param ikm  the input keying material or seed, directly used for step 2:
-	 *             Expand
-	 * @param info the info to use, may be null for an info field of zero bytes
-	 * @return HKDFParameters that makes the implementation skip step 1
-	 */
+	/// <summary>
+	/// Factory method that makes the HKDF skip the extract part of the key
+	/// derivation function.
+	/// </summary>
+	/// <param name="ikm">
+	/// the input keying material or seed, directly used for step 2:
+	///             Expand
+	/// </param>
+	/// <param name="info">the info to use, may be null for an info field of zero bytes</param>
+	/// <returns>HKDFParameters that makes the implementation skip step 1</returns>
 	public static HkdfParameters SkipExtractParameters(byte[] ikm, byte[] info) {
 		return new HkdfParameters(ikm, true, null, info);
 	}
@@ -64,42 +62,38 @@ public partial class HkdfParameters : IDerivationParameters {
 		return new HkdfParameters(ikm, false, null, null);
 	}
 
-	/*
-	 * Returns the input keying material or seed.
-	 *
-	 * @return the keying material
-	 */
-	public virtual byte[] GetIkm() {
-		return Arrays.Clone(ikm);
+	/// <summary>Returns the input keying material or seed.</summary>
+	/// <value>the keying material</value>
+	public virtual byte[] Ikm {
+		get {
+			return Arrays.Clone(ikm);
+		}
 	}
 
-	/*
-	 * Returns if step 1: expand has to be skipped or not
-	 *
-	 * @return true for skipping, false for no skipping of step 1
-	 */
+	/// <summary>Returns if step 1: expand has to be skipped or not</summary>
+	/// <returns>true for skipping, false for no skipping of step 1</returns>
 	public virtual bool SkipExtract {
 		get {
 			return skipExtract;
 		}
 	}
 
-	/*
-	 * Returns the salt, or null if the salt should be generated as a byte array
-	 * of HashLen zeros.
-	 *
-	 * @return the salt, or null
-	 */
-	public virtual byte[] GetSalt() {
-		return Arrays.Clone(salt);
+	/// <summary>
+	/// Returns the salt, or null if the salt should be generated as a byte array
+	/// of HashLen zeros.
+	/// </summary>
+	/// <value>the salt, or null</value>
+	public virtual byte[] Salt {
+		get {
+			return Arrays.Clone(salt);
+		}
 	}
 
-	/*
-	 * Returns the info field, which may be empty (null is converted to empty).
-	 *
-	 * @return the info field, never null
-	 */
-	public virtual byte[] GetInfo() {
-		return Arrays.Clone(info);
+	/// <summary>Returns the info field, which may be empty (null is converted to empty).</summary>
+	/// <value>the info field, never null</value>
+	public virtual byte[] Info {
+		get {
+			return Arrays.Clone(info);
+		}
 	}
 }

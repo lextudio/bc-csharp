@@ -3,26 +3,26 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * The integer operations of the constant-time lattice reductions on {@link IbzCt}: port of the {@code ibz_*} functions
- * of {@code src/mp/ref/lvlx/mp.c} that {@code src/quaternion/ref/lvlx/lll/} calls, and of the machine-word helpers of
- * {@code src/mp/ref/include/mp_ct.h}.
- * <p>
- * As in C, each operation works on a number of limbs fixed by the bounds of its operands, which the reductions keep
- * public, and computes on the values without branching on them: carries and comparisons are formed by bit
- * arithmetic, selections and swaps by masks, and a secret shift goes through the staged, masked shifts of
- * {@code mp_shift_ct} / {@code mp_shl_ct}. Limbs are 64-bit, as in the C build whose bounds the reductions use, so
- * every truncation and wrap-around falls where it does in C. Branches test only bounds, limb indices and other
- * public values.
- * </p>
- */
+/// <summary>
+/// The integer operations of the constant-time lattice reductions on <see cref="IbzCt"/>: port of the <c>ibz_*</c> functions
+/// of <c>src/mp/ref/lvlx/mp.c</c> that <c>src/quaternion/ref/lvlx/lll/</c> calls, and of the machine-word helpers of
+/// <c>src/mp/ref/include/mp_ct.h</c>.
+/// </summary>
+/// <remarks>
+/// As in C, each operation works on a number of limbs fixed by the bounds of its operands, which the reductions keep
+/// public, and computes on the values without branching on them: carries and comparisons are formed by bit
+/// arithmetic, selections and swaps by masks, and a secret shift goes through the staged, masked shifts of
+/// <c>mp_shift_ct</c> / <c>mp_shl_ct</c>. Limbs are 64-bit, as in the C build whose bounds the reductions use, so
+/// every truncation and wrap-around falls where it does in C. Branches test only bounds, limb indices and other
+/// public values.
+/// </remarks>
 internal sealed partial class MpCt {
 	private const long M32 = 0xFFFFFFFFL;
 
-	/* {@code IBZ_NLIMBS}. */
+	/// <summary><c>IBZ_NLIMBS</c>.</summary>
 	internal readonly int nlimbs;
 
-	/* {@code IBZ_MAX_BITS}. */
+	/// <summary><c>IBZ_MAX_BITS</c>.</summary>
 	internal readonly int maxBits;
 
 	internal MpCt(int maxBits) {
@@ -42,17 +42,19 @@ internal sealed partial class MpCt {
 		return r;
 	}
 
-	/*
-	 * Starts recording the cells {@link #newIbz} makes on this thread, which hold lattice values derived from the
-	 * secret ideal while a reduction runs; returns the enclosing arena, to be passed to {@link #closeArena}.
-	 */
+	/// <summary>
+	/// Starts recording the cells <c>newIbz</c> makes on this thread, which hold lattice values derived from the
+	/// secret ideal while a reduction runs; returns the enclosing arena, to be passed to <c>closeArena</c>.
+	/// </summary>
 	internal static object OpenArena() {
 		object enclosing = ARENA.Get();
 		ARENA.Set(new ArrayList<object>());
 		return enclosing;
 	}
 
-	/* Zeroes every cell recorded since the matching {@link #openArena} and restores the enclosing arena. */
+	/// <summary>
+	/// Zeroes every cell recorded since the matching <c>openArena</c> and restores the enclosing arena.
+	/// </summary>
 	internal static void CloseArena(object enclosing) {
 		List<object> arena = (List<object>)(object)ARENA.Get();
 		if (arena != null) {
@@ -79,72 +81,74 @@ internal sealed partial class MpCt {
 		return r;
 	}
 
-	/* {@code NUM_LIMBS(bits)}. */
+	/// <summary><c>NUM_LIMBS(bits)</c>.</summary>
 	internal static int NumLimbs(int bits) {
 		return (bits + 63) >>> 6;
 	}
 
 	// ---- machine words (mp_ct.h) ------------------------------------------------------------------------------------
-	/* 1 if x != 0, else 0. */
+	/// <summary>1 if x != 0, else 0.</summary>
 	internal static long NonZero64(long x) {
 		return (x | -x) >>> 63;
 	}
 
-	/* {@code ct_is_digit_lessthan} / {@code ct_is_u64_lessthan}: 1 if x &lt; y as unsigned 64-bit words, else 0. */
+	/// <summary>
+	/// <c>ct_is_digit_lessthan</c> / <c>ct_is_u64_lessthan</c>: 1 if x &lt; y as unsigned 64-bit words, else 0.
+	/// </summary>
 	internal static long LtU64(long x, long y) {
 		return (x ^ ((x ^ y) | ((x - y) ^ y))) >>> 63;
 	}
 
-	/* 1 if a &lt; b as signed 32-bit integers, else 0. */
+	/// <summary>1 if a &lt; b as signed 32-bit integers, else 0.</summary>
 	internal static int LtI32(int a, int b) {
 		return (int)(((long)a - (long)b) >>> 63);
 	}
 
-	/* {@code ct_mask}: all ones if c != 0, else 0. */
+	/// <summary><c>ct_mask</c>: all ones if c != 0, else 0.</summary>
 	internal static long Mask64(long c) {
 		return -NonZero64(c);
 	}
 
-	/* {@code ct_select32}: a if cond is 1, b if cond is 0. */
+	/// <summary><c>ct_select32</c>: a if cond is 1, b if cond is 0.</summary>
 	internal static int Select32(int cond, int a, int b) {
 		int m = -cond;
 		return (a & m) | (b & ~m);
 	}
 
-	/* {@code ct_select_u64}: a if cond is 1, b if cond is 0. */
+	/// <summary><c>ct_select_u64</c>: a if cond is 1, b if cond is 0.</summary>
 	internal static long Select64(long cond, long a, long b) {
 		long m = -cond;
 		return (a & m) | (b & ~m);
 	}
 
-	/* {@code ct_max}. */
+	/// <summary><c>ct_max</c>.</summary>
 	internal static int Max32(int a, int b) {
 		return Select32(LtI32(b, a), a, b);
 	}
 
-	/* {@code ct_min}. */
+	/// <summary><c>ct_min</c>.</summary>
 	internal static int Min32(int a, int b) {
 		return Select32(LtI32(a, b), a, b);
 	}
 
-	/* {@code ct_max0}: max(e, 0). */
+	/// <summary><c>ct_max0</c>: max(e, 0).</summary>
 	internal static int Max0(int e) {
 		return e & ~(e >> 31);
 	}
 
-	/* {@code ct_abs64}. */
+	/// <summary><c>ct_abs64</c>.</summary>
 	internal static long Abs64(long x) {
 		long m = x >> 63;
 		return (x ^ m) - m;
 	}
 
-	/* {@code ct_shr_sat64}: x >>> s, 0 for s >= 64 (s read as unsigned). */
+	/// <summary><c>ct_shr_sat64</c>: x &gt;&gt;&gt; s, 0 for s &gt;= 64 (s read as unsigned).</summary>
 	internal static long ShrSat64(long x, int s) {
 		long inRange = -LtU64(s & M32, 64);
 		return (x >>> (s & 63)) & inRange;
 	}
 
-	/* The number of leading zero bits of x, 64 for 0, by a fixed sequence of masked steps. */
+	/// <summary>The number of leading zero bits of x, 64 for 0, by a fixed sequence of masked steps.</summary>
 	internal static int Clz64(long x) {
 		int n = 0;
 		for (int s = 32; s > 0; s >>= 1) {
@@ -156,12 +160,12 @@ internal sealed partial class MpCt {
 		return n + (int)((x >>> 63) ^ 1);
 	}
 
-	/* {@code __builtin_clrsbll}: the number of bits after the sign bit equal to it. */
+	/// <summary><c>__builtin_clrsbll</c>: the number of bits after the sign bit equal to it.</summary>
 	internal static int Clrsb64(long x) {
 		return Clz64(x ^ (x >> 63)) - 1;
 	}
 
-	/* The high 64 bits of the unsigned 128-bit product a * b. */
+	/// <summary>The high 64 bits of the unsigned 128-bit product a * b.</summary>
 	internal static long MulHighU(long a, long b) {
 		long al = a & M32;
 		long ah = a >>> 32;
@@ -175,7 +179,7 @@ internal sealed partial class MpCt {
 		return p11 + (p01 >>> 32) + (p10 >>> 32) + (mid >>> 32);
 	}
 
-	/* {@code ct_mul_high}: the high 64 bits of the signed 128-bit product a * b. */
+	/// <summary><c>ct_mul_high</c>: the high 64 bits of the signed 128-bit product a * b.</summary>
 	internal static long MulHigh(long a, long b) {
 		long hi = MulHighU(a, b);
 		hi -= (a >> 63) & b;
@@ -183,12 +187,14 @@ internal sealed partial class MpCt {
 		return hi;
 	}
 
-	/* {@code ct_sqr_high}: the high 64 bits of a^2. */
+	/// <summary><c>ct_sqr_high</c>: the high 64 bits of a^2.</summary>
 	internal static long SqrHigh(long a) {
 		return MulHigh(a, a);
 	}
 
-	/* {@code ct_isqrt_32}: floor(sqrt(n)) for an unsigned 32-bit n, by a fixed masked binary search. */
+	/// <summary>
+	/// <c>ct_isqrt_32</c>: floor(sqrt(n)) for an unsigned 32-bit n, by a fixed masked binary search.
+	/// </summary>
 	internal static long Isqrt32(int n) {
 		long nn = n & M32;
 		long res = 0;
@@ -202,7 +208,7 @@ internal sealed partial class MpCt {
 		return res;
 	}
 
-	/* {@code ct_div_unsigned_nonzero}: floor(x / y) for y != 0, by restoring division. */
+	/// <summary><c>ct_div_unsigned_nonzero</c>: floor(x / y) for y != 0, by restoring division.</summary>
 	internal static long DivUnsignedNonzero(long x, long y) {
 		long q = 0;
 		long r = 0;
@@ -217,7 +223,7 @@ internal sealed partial class MpCt {
 		return q;
 	}
 
-	/* {@code ct_div128_by64}: floor((xhi:xlo) / y) for xhi &lt; y, y != 0. */
+	/// <summary><c>ct_div128_by64</c>: floor((xhi:xlo) / y) for xhi &lt; y, y != 0.</summary>
 	private static long Div128By64(long xhi, long xlo, long y) {
 		long rlo = xhi;
 		long q = 0;
@@ -232,7 +238,7 @@ internal sealed partial class MpCt {
 	}
 
 	// ---- limb arithmetic --------------------------------------------------------------------------------------------
-	/* z = x + y + c over 64 bits for c in {0, 1}; returns the carry out. */
+	/// <summary>z = x + y + c over 64 bits for c in {0, 1}; returns the carry out.</summary>
 	private static long AddCarry(long x, long y, long c, long[] z, int zOff) {
 		long s = x + y;
 		long c1 = ((x & y) | ((x | y) & ~s)) >>> 63;
@@ -242,7 +248,7 @@ internal sealed partial class MpCt {
 		return c1 | c2;
 	}
 
-	/* z = x - y - b over 64 bits for b in {0, 1}; returns the borrow out. */
+	/// <summary>z = x - y - b over 64 bits for b in {0, 1}; returns the borrow out.</summary>
 	private static long SubBorrow(long x, long y, long b, long[] z, int zOff) {
 		long d = x - y;
 		long b1 = ((~x & y) | ((~x | y) & d)) >>> 63;
@@ -253,7 +259,9 @@ internal sealed partial class MpCt {
 	}
 
 	// ---- ibz_t ------------------------------------------------------------------------------------------------------
-	/* {@code ibz_set}: a = x truncated to bitlen bits as a signed integer, bitlen in [0, 32], 0 meaning 1. */
+	/// <summary>
+	/// <c>ibz_set</c>: a = x truncated to bitlen bits as a signed integer, bitlen in [0, 32], 0 meaning 1.
+	/// </summary>
 	internal void Set(IbzCt a, int x, int bitlen) {
 		bitlen += (bitlen == 0) ? 1 : 0;
 		a.bitlen = bitlen <= 32 ? bitlen : 32;
@@ -264,13 +272,13 @@ internal sealed partial class MpCt {
 		a.limbs[0] = (v & (top - 1)) - (v & top);
 	}
 
-	/* {@code ibz_copy}. */
+	/// <summary><c>ibz_copy</c>.</summary>
 	internal static void Copy(IbzCt target, IbzCt source) {
 		JavaSystem.Arraycopy(source.limbs, 0, target.limbs, 0, NumLimbs(source.bitlen));
 		target.bitlen = source.bitlen;
 	}
 
-	/* {@code ibz_cswap}: swaps a and b, bounds included, when mask is all ones. */
+	/// <summary><c>ibz_cswap</c>: swaps a and b, bounds included, when mask is all ones.</summary>
 	internal void Cswap(IbzCt a, IbzCt b, long mask) {
 		for (int i = 0; i < nlimbs; i++) {
 			long t = mask & (a.limbs[i] ^ b.limbs[i]);
@@ -282,15 +290,15 @@ internal sealed partial class MpCt {
 		b.bitlen ^= t1;
 	}
 
-	/* {@code ibz_is_positive}: all ones if a >= 0, else 0. */
+	/// <summary><c>ibz_is_positive</c>: all ones if a &gt;= 0, else 0.</summary>
 	internal static long IsPositive(IbzCt a) {
 		return (a.limbs[NumLimbs(a.bitlen) - 1] >>> 63) - 1;
 	}
 
-	/*
-	 * {@code ibz_set_bound_ct}: a larger bound sign-extends the value, a smaller one truncates it to that many bits as
-	 * a signed integer; 0 means 1. The bound is public, the value not.
-	 */
+	/// <summary>
+	/// <c>ibz_set_bound_ct</c>: a larger bound sign-extends the value, a smaller one truncates it to that many bits as
+	/// a signed integer; 0 means 1. The bound is public, the value not.
+	/// </summary>
 	internal void SetBoundCt(IbzCt a, int bitlen) {
 		bitlen = bitlen < 0 ? 0 : bitlen;
 		bitlen = bitlen > maxBits ? maxBits : bitlen;
@@ -313,7 +321,7 @@ internal sealed partial class MpCt {
 		}
 	}
 
-	/* {@code ibz_add}: the sum over the limbs of the bound max + 1, capped at {@code IBZ_MAX_BITS}. */
+	/// <summary><c>ibz_add</c>: the sum over the limbs of the bound max + 1, capped at <c>IBZ_MAX_BITS</c>.</summary>
 	internal void Add(IbzCt sum, IbzCt a, IbzCt b) {
 		int la = NumLimbs(a.bitlen);
 		int lb = NumLimbs(b.bitlen);
@@ -329,7 +337,7 @@ internal sealed partial class MpCt {
 		}
 	}
 
-	/* {@code ibz_sub}. */
+	/// <summary><c>ibz_sub</c>.</summary>
 	internal void Sub(IbzCt diff, IbzCt a, IbzCt b) {
 		int la = NumLimbs(a.bitlen);
 		int lb = NumLimbs(b.bitlen);
@@ -345,12 +353,14 @@ internal sealed partial class MpCt {
 		}
 	}
 
-	/* {@code ibz_neg}. */
+	/// <summary><c>ibz_neg</c>.</summary>
 	internal static void Neg(IbzCt neg, IbzCt a) {
 		Cneg(neg, a, -1L);
 	}
 
-	/* {@code ibz_cneg}: out = -a when mask is all ones, a when it is 0, over the limbs of a's bound. */
+	/// <summary>
+	/// <c>ibz_cneg</c>: out = -a when mask is all ones, a when it is 0, over the limbs of a's bound.
+	/// </summary>
 	internal static void Cneg(IbzCt @out, IbzCt a, long mask) {
 		int n = NumLimbs(a.bitlen);
 		long carry = mask & 1;
@@ -363,12 +373,14 @@ internal sealed partial class MpCt {
 		@out.bitlen = a.bitlen;
 	}
 
-	/* {@code ibz_abs}. */
+	/// <summary><c>ibz_abs</c>.</summary>
 	internal static void Abs(IbzCt abs, IbzCt a) {
 		Cneg(abs, a, ~IsPositive(a));
 	}
 
-	/* {@code ibz_mul}: the product over the limbs of the bound a + b - 1, capped at {@code IBZ_MAX_BITS}. */
+	/// <summary>
+	/// <c>ibz_mul</c>: the product over the limbs of the bound a + b - 1, capped at <c>IBZ_MAX_BITS</c>.
+	/// </summary>
 	internal void Mul(IbzCt prod, IbzCt a, IbzCt b) {
 		long m1Neg = ~IsPositive(a);
 		long m2Neg = ~IsPositive(b);
@@ -393,7 +405,7 @@ internal sealed partial class MpCt {
 		Cneg(prod, res, m1Neg ^ m2Neg);
 	}
 
-	/* z[off] = low(x * y + z[off] + carry); returns the high word. */
+	/// <summary>z[off] = low(x * y + z[off] + carry); returns the high word.</summary>
 	private static long MulAcc(long x, long y, long[] z, int off, long carry) {
 		long lo = x * y;
 		long hi = MulHighU(x, y);
@@ -406,7 +418,7 @@ internal sealed partial class MpCt {
 		return hi;
 	}
 
-	/* {@code ibz_bitsize_ct}: the bit length of |a|, found without branching on the limbs. */
+	/// <summary><c>ibz_bitsize_ct</c>: the bit length of |a|, found without branching on the limbs.</summary>
 	internal static int BitsizeCt(IbzCt a) {
 		int nwords = NumLimbs(a.bitlen);
 		IbzCt absA = new IbzCt(a.limbs.Length);
@@ -425,7 +437,7 @@ internal sealed partial class MpCt {
 		return (int)topIdx * 64 + (64 - Clz64(topWord));
 	}
 
-	/* {@code ibz_mul_2exp}: a * 2^exp for a public exp, the bound growing by exp. */
+	/// <summary><c>ibz_mul_2exp</c>: a * 2^exp for a public exp, the bound growing by exp.</summary>
 	internal void Mul2exp(IbzCt product, IbzCt a, int exp) {
 		Copy(product, a);
 		if (exp == 0) {
@@ -436,7 +448,7 @@ internal sealed partial class MpCt {
 		ShiftLeftPublic(product.limbs, exp, NumLimbs(bitlenOut));
 	}
 
-	/* x = x &lt;&lt; shift over nwords limbs, for a public shift (multiple_mp_shiftl). */
+	/// <summary>x = x &lt;&lt; shift over nwords limbs, for a public shift (multiple_mp_shiftl).</summary>
 	private static void ShiftLeftPublic(long[] x, int shift, int nwords) {
 		int ws = shift >>> 6;
 		int bs = shift & 63;
@@ -448,7 +460,7 @@ internal sealed partial class MpCt {
 		}
 	}
 
-	/* {@code ibz_mul_by_int_and_set_bound}: a * b truncated to result_bound bits. */
+	/// <summary><c>ibz_mul_by_int_and_set_bound</c>: a * b truncated to result_bound bits.</summary>
 	internal void MulByIntAndSetBound(IbzCt prod, IbzCt a, int b, int resultBound) {
 		long xs = -(long)(b >>> 31);
 		long xmag = ((long)b ^ xs) - xs;
@@ -471,16 +483,16 @@ internal sealed partial class MpCt {
 		SetBoundCt(prod, resultBound);
 	}
 
-	/* {@code ibz_add_and_set_bound}. */
+	/// <summary><c>ibz_add_and_set_bound</c>.</summary>
 	internal void AddAndSetBound(IbzCt sum, IbzCt a, IbzCt b, int resultBound) {
 		Add(sum, a, b);
 		SetBoundCt(sum, resultBound);
 	}
 
-	/*
-	 * {@code ibz_extract_u64}: bits [offset, offset + 64) of |a|, read without branching on offset; offset may be
-	 * negative, the bits below 0 reading as 0.
-	 */
+	/// <summary>
+	/// <c>ibz_extract_u64</c>: bits [offset, offset + 64) of |a|, read without branching on offset; offset may be
+	/// negative, the bits below 0 reading as 0.
+	/// </summary>
 	internal static long ExtractU64(IbzCt a, int offset) {
 		IbzCt absA = new IbzCt(a.limbs.Length);
 		Cneg(absA, a, ~IsPositive(a));
@@ -498,20 +510,20 @@ internal sealed partial class MpCt {
 		return (w0 >>> bitOff) | ((w1 << 1) << (63 - bitOff));
 	}
 
-	/* {@code ibz_extract_i64}: the low 63 bits of {@link #extractU64}, with the sign of a. */
+	/// <summary><c>ibz_extract_i64</c>: the low 63 bits of <c>extractU64</c>, with the sign of a.</summary>
 	internal static long ExtractI64(IbzCt a, int offset) {
 		long u = ExtractU64(a, offset) & 0x7FFFFFFFFFFFFFFFL;
 		long s = 1 - 2 * (IsPositive(a) + 1);
 		return s * u;
 	}
 
-	/* {@code ibz_get}: the low 32 bits of the value, as a signed integer. */
+	/// <summary><c>ibz_get</c>: the low 32 bits of the value, as a signed integer.</summary>
 	internal static int Get(IbzCt a) {
 		return (int)a.limbs[0];
 	}
 
 	// ---- secret shifts (mp_shl_ct, mp_shift_ct) ---------------------------------------------------------------------
-	/* {@code mp_shift_word_stages}: how many word stages cover any |shift| &lt;= max_shift. Public. */
+	/// <summary><c>mp_shift_word_stages</c>: how many word stages cover any |shift| &lt;= max_shift. Public.</summary>
 	private static int WordStages(int maxShift) {
 		int maxWs = maxShift >> 6;
 		int nw = 0;
@@ -521,7 +533,9 @@ internal sealed partial class MpCt {
 		return nw;
 	}
 
-	/* {@code mp_shl_ct}: t &lt;&lt;= shift over nwords limbs, for a secret shift &gt;= 0 and a public max_shift. */
+	/// <summary>
+	/// <c>mp_shl_ct</c>: t &lt;&lt;= shift over nwords limbs, for a secret shift &gt;= 0 and a public max_shift.
+	/// </summary>
 	private static void ShlCt(long[] t, int nwords, int shift, int maxShift) {
 		int nw = WordStages(maxShift);
 		int ws = shift >> 6;
@@ -542,10 +556,10 @@ internal sealed partial class MpCt {
 		}
 	}
 
-	/*
-	 * {@code mp_shift_ct}: t = t &lt;&lt; shift for shift &gt;= 0, the arithmetic right shift of t by -shift otherwise,
-	 * over nwords limbs; shift, its sign included, is secret, max_shift public.
-	 */
+	/// <summary>
+	/// <c>mp_shift_ct</c>: t = t &lt;&lt; shift for shift &gt;= 0, the arithmetic right shift of t by -shift otherwise,
+	/// over nwords limbs; shift, its sign included, is secret, max_shift public.
+	/// </summary>
 	private static void ShiftCt(long[] t, int nwords, int shift, int maxShift) {
 		int nw = WordStages(maxShift);
 		int sgn = shift >> 31;
@@ -584,7 +598,9 @@ internal sealed partial class MpCt {
 		}
 	}
 
-	/* {@code ibz_ct_shift}: a * 2^shift, or floor(a / 2^-shift) for shift &lt; 0, truncated to out_bitlen bits. */
+	/// <summary>
+	/// <c>ibz_ct_shift</c>: a * 2^shift, or floor(a / 2^-shift) for shift &lt; 0, truncated to out_bitlen bits.
+	/// </summary>
 	internal void CtShift(IbzCt res, IbzCt a, int shift, int maxShift, int outBitlen) {
 		int workBitlen = a.bitlen > outBitlen ? a.bitlen : outBitlen;
 		int nwords = NumLimbs(workBitlen);
@@ -597,7 +613,7 @@ internal sealed partial class MpCt {
 		Copy(res, t);
 	}
 
-	/* {@code ibz_ct_shl}: a * 2^shift for a secret shift >= 0, truncated to out_bitlen bits. */
+	/// <summary><c>ibz_ct_shl</c>: a * 2^shift for a secret shift &gt;= 0, truncated to out_bitlen bits.</summary>
 	internal void CtShl(IbzCt res, IbzCt a, int shift, int maxShift, int outBitlen) {
 		int workBitlen = a.bitlen > outBitlen ? a.bitlen : outBitlen;
 		int nwords = NumLimbs(workBitlen);
@@ -609,10 +625,10 @@ internal sealed partial class MpCt {
 	}
 
 	// ---- wide products ----------------------------------------------------------------------------------------------
-	/*
-	 * {@code mp_wide_signed_mul}: out = a * b, with sign +1 when a or b is zero, over na + nb + 1 words, returned.
-	 * Wider than {@code IBZ_MAX_BITS} allows, as in C.
-	 */
+	/// <summary>
+	/// <c>mp_wide_signed_mul</c>: out = a * b, with sign +1 when a or b is zero, over na + nb + 1 words, returned.
+	/// Wider than <c>IBZ_MAX_BITS</c> allows, as in C.
+	/// </summary>
 	private static int WideSignedMul(long[] @out, IbzCt a, IbzCt b) {
 		long signA = ~IsPositive(a);
 		long signB = ~IsPositive(b);
@@ -636,7 +652,9 @@ internal sealed partial class MpCt {
 		return nwords;
 	}
 
-	/* {@code mp_signed_finish}: out = -mag when sign is all ones, mag when it is 0, over nwords words. */
+	/// <summary>
+	/// <c>mp_signed_finish</c>: out = -mag when sign is all ones, mag when it is 0, over nwords words.
+	/// </summary>
 	private static void SignedFinishMasked(long[] @out, long[] mag, int nwords, long sign) {
 		long carry = 1;
 		for (int i = 0; i < nwords; i++) {
@@ -647,7 +665,7 @@ internal sealed partial class MpCt {
 		}
 	}
 
-	/* {@code mp_ashr_bits}: out = x >> k, arithmetic, over nwords words, for a public k. */
+	/// <summary><c>mp_ashr_bits</c>: out = x &gt;&gt; k, arithmetic, over nwords words, for a public k.</summary>
 	private static void AshrBits(long[] @out, long[] x, int nwords, int k) {
 		long sign = -(x[nwords - 1] >>> 63);
 		int wordShift = k >>> 6;
@@ -660,7 +678,7 @@ internal sealed partial class MpCt {
 		}
 	}
 
-	/* {@code mp_wide_to_ibz_bound}: res = the low words of buf, bounded to out_bitlen. */
+	/// <summary><c>mp_wide_to_ibz_bound</c>: res = the low words of buf, bounded to out_bitlen.</summary>
 	private void WideToIbzBound(IbzCt res, long[] buf, int outBitlen) {
 		int nout = NumLimbs(outBitlen);
 		IbzCt @out = NewIbz();
@@ -670,7 +688,7 @@ internal sealed partial class MpCt {
 		Copy(res, @out);
 	}
 
-	/* {@code ibz_ct_highmul_p}: floor(a * b / 2^P) truncated to out_bitlen, for a public P. */
+	/// <summary><c>ibz_ct_highmul_p</c>: floor(a * b / 2^P) truncated to out_bitlen, for a public P.</summary>
 	internal void CtHighmulP(IbzCt res, IbzCt a, IbzCt b, int P, int outBitlen) {
 		long[] signed = new long[2 * nlimbs + 1];
 		int nwords = WideSignedMul(signed, a, b);
@@ -679,7 +697,9 @@ internal sealed partial class MpCt {
 		WideToIbzBound(res, shifted, outBitlen);
 	}
 
-	/* {@code ibz_ct_highmul_s}: a * b shifted by a secret shift as in {@link #ctShift}, truncated to out_bitlen. */
+	/// <summary>
+	/// <c>ibz_ct_highmul_s</c>: a * b shifted by a secret shift as in <c>ctShift</c>, truncated to out_bitlen.
+	/// </summary>
 	internal void CtHighmulS(IbzCt res, IbzCt a, IbzCt b, int shift, int maxShift, int outBitlen) {
 		long[] t = new long[2 * nlimbs + 1];
 		int nwords = WideSignedMul(t, a, b);
@@ -688,7 +708,7 @@ internal sealed partial class MpCt {
 	}
 
 	// ---- masks ------------------------------------------------------------------------------------------------------
-	/* {@code ibz_ct_lt_mask}: all ones if a &lt; b, else 0. */
+	/// <summary><c>ibz_ct_lt_mask</c>: all ones if a &lt; b, else 0.</summary>
 	internal static long CtLtMask(IbzCt a, IbzCt b) {
 		int la = NumLimbs(a.bitlen);
 		int lb = NumLimbs(b.bitlen);
@@ -705,7 +725,7 @@ internal sealed partial class MpCt {
 		return -(top[0] >>> 63);
 	}
 
-	/* {@code ibz_ct_nonzero_mask}: all ones if a != 0, else 0. */
+	/// <summary><c>ibz_ct_nonzero_mask</c>: all ones if a != 0, else 0.</summary>
 	internal static long CtNonzeroMask(IbzCt a) {
 		long acc = 0;
 		for (int i = 0; i < NumLimbs(a.bitlen); i++) {
@@ -715,10 +735,10 @@ internal sealed partial class MpCt {
 	}
 
 	// ---- fixed point ------------------------------------------------------------------------------------------------
-	/*
-	 * {@code ibz_ct_fp_recip}: W ~ 2^(P + s) / D for s = bitsize(D), returned, by nrounds Newton steps from a 64-bit
-	 * seed, at scale 2^P and width P + 4. D > 0 and P > 63.
-	 */
+	/// <summary>
+	/// <c>ibz_ct_fp_recip</c>: W ~ 2^(P + s) / D for s = bitsize(D), returned, by nrounds Newton steps from a 64-bit
+	/// seed, at scale 2^P and width P + 4. D &gt; 0 and P &gt; 63.
+	/// </summary>
 	internal int CtFpRecip(IbzCt W, IbzCt D, int P, int nrounds) {
 		int s = BitsizeCt(D);
 		int shift = P - s;
@@ -751,7 +771,9 @@ internal sealed partial class MpCt {
 		return s;
 	}
 
-	/* {@code ibz_ct_round_shift_limb}: round(x / 2^P), ties up, for P and out_bitlen multiples of 64. */
+	/// <summary>
+	/// <c>ibz_ct_round_shift_limb</c>: round(x / 2^P), ties up, for P and out_bitlen multiples of 64.
+	/// </summary>
 	internal void CtRoundShiftLimb(IbzCt q, IbzCt x, int P, int outBitlen) {
 		int pLimb = P / 64;
 		int nq = outBitlen / 64;

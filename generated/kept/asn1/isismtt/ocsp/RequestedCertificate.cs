@@ -176,24 +176,25 @@ namespace Org.BouncyCastle.Asn1.IsisMtt.Ocsp
         }
 
         /// <summary>Return the certificate bytes.</summary>
-        public byte[] GetCertificateBytes()
-        {
-            if (m_cert != null)
-            {
-                try
-                {
-                    return m_cert.GetEncoded();
-                }
-                catch (IOException e)
-                {
-                    throw new InvalidOperationException("can't decode certificate: " + e);
-                }
-            }
+        public byte[] CertificateBytes {
+        	get {
+	            if (m_cert != null)
+	            {
+	                try
+	                {
+	                    return m_cert.GetEncoded();
+	                }
+	                catch (IOException e)
+	                {
+	                    throw new InvalidOperationException("can't decode certificate: " + e);
+	                }
+	            }
 
-            if (m_publicKeyCert != null)
-                return m_publicKeyCert.GetOctets();
+	            if (m_publicKeyCert != null)
+	                return m_publicKeyCert.GetOctets();
 
-            return m_attributeCert.GetOctets();
+	            return m_attributeCert.GetOctets();
+	        }
         }
 
         /**

@@ -19,7 +19,7 @@ public partial class Curve25519Point : global::Org.BouncyCastle.Math.EC.Abstract
 
 	public override ECFieldElement GetZCoord(int index) {
 		if (index == 1) {
-			return GetJacobianModifiedW();
+			return JacobianModifiedW;
 		}
 		return base.GetZCoord(index);
 	}
@@ -182,20 +182,22 @@ public partial class Curve25519Point : global::Org.BouncyCastle.Math.EC.Abstract
 		return W;
 	}
 
-	protected virtual Curve25519FieldElement GetJacobianModifiedW() {
-		Curve25519FieldElement W = (Curve25519FieldElement)this.m_zs[1];
-		if (W == null) {
-			// NOTE: Rarely, twicePlus will result in the need for a lazy W1 calculation here
-			this.m_zs[1] = W = CalculateJacobianModifiedW((Curve25519FieldElement)this.m_zs[0], null);
+	protected virtual Curve25519FieldElement JacobianModifiedW {
+		get {
+			Curve25519FieldElement W = (Curve25519FieldElement)this.m_zs[1];
+			if (W == null) {
+				// NOTE: Rarely, twicePlus will result in the need for a lazy W1 calculation here
+				this.m_zs[1] = W = CalculateJacobianModifiedW((Curve25519FieldElement)this.m_zs[0], null);
+			}
+			return W;
 		}
-		return W;
 	}
 
 	protected virtual Curve25519Point TwiceJacobianModified(bool calculateW) {
 		Curve25519FieldElement X1 = (Curve25519FieldElement)this.m_x;
 		Curve25519FieldElement Y1 = (Curve25519FieldElement)this.m_y;
 		Curve25519FieldElement Z1 = (Curve25519FieldElement)this.m_zs[0];
-		Curve25519FieldElement W1 = GetJacobianModifiedW();
+		Curve25519FieldElement W1 = JacobianModifiedW;
 		int c;
 		int[] M = ((int[])(object)Nat256.Create());
 		Curve25519Field.Square(X1.x, M);

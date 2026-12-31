@@ -7,12 +7,12 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * ExtendedFailInfo ::= SEQUENCE {
- * failInfoOID            OBJECT IDENTIFIER,
- * failInfoValue          ANY DEFINED BY failInfoOID
- * }
- */
+/// <summary>
+/// ExtendedFailInfo ::= SEQUENCE {
+/// failInfoOID            OBJECT IDENTIFIER,
+/// failInfoValue          ANY DEFINED BY failInfoOID
+/// }
+/// </summary>
 public partial class ExtendedFailInfo : Asn1Encodable {
 	private readonly DerObjectIdentifier failInfoOID;
 
@@ -51,11 +51,15 @@ public partial class ExtendedFailInfo : Asn1Encodable {
 		return new DerSequence(failInfoOID, failInfoValue);
 	}
 
-	public virtual DerObjectIdentifier GetFailInfoOID() {
-		return failInfoOID;
+	public virtual DerObjectIdentifier FailInfoOID {
+		get {
+			return failInfoOID;
+		}
 	}
 
-	public virtual Asn1Encodable GetFailInfoValue() {
-		return failInfoValue;
+	public virtual Asn1Encodable FailInfoValue {
+		get {
+			return failInfoValue;
+		}
 	}
 }

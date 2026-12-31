@@ -12,16 +12,16 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using DigestInfo = Org.BouncyCastle.Asn1.X509.DigestInfo;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <pre>
- * Data ::= CHOICE {
- *   message           OCTET STRING ,
- *   messageImprint    DigestInfo,
- *   certs             [0] SEQUENCE SIZE (1..MAX) OF
- *                         TargetEtcChain
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// Data ::= CHOICE {
+///   message           OCTET STRING ,
+///   messageImprint    DigestInfo,
+///   certs             [0] SEQUENCE SIZE (1..MAX) OF
+///                         TargetEtcChain
+/// }
+/// </code>
+/// </summary>
 public partial class Data : Asn1Encodable, IAsn1Choice {
 	private Asn1OctetString message;
 
@@ -70,7 +70,7 @@ public partial class Data : Asn1Encodable, IAsn1Choice {
 	}
 
 	public static Data GetInstance(Asn1TaggedObject obj, bool @explicit) {
-		return GetInstance(obj.GetExplicitBaseObject());
+		return GetInstance(obj.ExplicitBaseObject);
 	}
 
 	public override Asn1Object ToAsn1Object() {
@@ -97,22 +97,28 @@ public partial class Data : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	public virtual Asn1OctetString GetMessage() {
-		return message;
+	public virtual Asn1OctetString Message {
+		get {
+			return message;
+		}
 	}
 
-	public virtual DigestInfo GetMessageImprint() {
-		return messageImprint;
+	public virtual DigestInfo MessageImprint {
+		get {
+			return messageImprint;
+		}
 	}
 
-	public virtual TargetEtcChain[] GetCerts() {
-		if (certs == null) {
-			return null;
+	public virtual TargetEtcChain[] Certs {
+		get {
+			if (certs == null) {
+				return null;
+			}
+			TargetEtcChain[] tmp = new TargetEtcChain[certs.Count];
+			for (int i = 0; i != tmp.Length; i++) {
+				tmp[i] = TargetEtcChain.GetInstance(certs.GetObjectAt(i));
+			}
+			return tmp;
 		}
-		TargetEtcChain[] tmp = new TargetEtcChain[certs.Count];
-		for (int i = 0; i != tmp.Length; i++) {
-			tmp[i] = TargetEtcChain.GetInstance(certs.GetObjectAt(i));
-		}
-		return tmp;
 	}
 }

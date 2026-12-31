@@ -1,21 +1,24 @@
 namespace Org.BouncyCastle.Crypto.Digests;
 
 using Org.BouncyCastle.Sharpen;
+using BitsOfSecurityConstraint = Org.BouncyCastle.Crypto.Constraints.BitsOfSecurityConstraint;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using ISavableDigest = Org.BouncyCastle.Crypto.ISavableDigest;
 
-/*
- * implementation of SHA-3 based on following KeccakNISTInterface.c from https://keccak.noekeon.org/
- * <p>
- * Following the naming conventions used in the C source code to enable easy review of the implementation.
- * </p>
- * <p>
- * Note: the 224-bit variant provides 112 bits of security (NIST IR 8547, Table 8) and is
- * disallowed under SP 800-131A after 2030. A
- * {@link org.bouncycastle.crypto.constraints.BitsOfSecurityConstraint} of 128 refuses it.
- * </p>
- */
+/// <summary>
+/// implementation of SHA-3 based on following KeccakNISTInterface.c from https://keccak.noekeon.org/
+/// </summary>
+/// <remarks>
+/// <para>
+/// Following the naming conventions used in the C source code to enable easy review of the implementation.
+/// </para>
+/// <para>
+/// Note: the 224-bit variant provides 112 bits of security (NIST IR 8547, Table 8) and is
+/// disallowed under SP 800-131A after 2030. A
+/// <see cref="BitsOfSecurityConstraint"/> of 128 refuses it.
+/// </para>
+/// </remarks>
 public partial class Sha3Digest : KeccakDigest, ISavableDigest {
 	private static int CheckBitLength(int bitLength) {
 		switch (bitLength) {
@@ -29,13 +32,13 @@ public partial class Sha3Digest : KeccakDigest, ISavableDigest {
 		}
 	}
 
-	public Sha3Digest() : this(256, CryptoServicePurpose.ANY) {
+	public Sha3Digest() : this(256, CryptoServicePurpose.Any) {
 	}
 
 	public Sha3Digest(CryptoServicePurpose purpose) : this(256, purpose) {
 	}
 
-	public Sha3Digest(int bitLength) : base(CheckBitLength(bitLength), CryptoServicePurpose.ANY) {
+	public Sha3Digest(int bitLength) : base(CheckBitLength(bitLength), CryptoServicePurpose.Any) {
 	}
 
 	public Sha3Digest(int bitLength, CryptoServicePurpose purpose) : base(CheckBitLength(bitLength), purpose) {
@@ -75,10 +78,12 @@ public partial class Sha3Digest : KeccakDigest, ISavableDigest {
 		return base.DoFinal(@out, outOff, (byte)finalInput, finalBits);
 	}
 
-	public virtual byte[] GetEncodedState() {
-		byte[] encState = new byte[state.Length * 8 + dataQueue.Length + 12 + 2];
-		base.GetEncodedState(encState);
-		return encState;
+	public virtual byte[] EncodedState {
+		get {
+			byte[] encState = new byte[state.Length * 8 + dataQueue.Length + 12 + 2];
+			base.GetEncodedState(encState);
+			return encState;
+		}
 	}
 
 	public virtual IMemoable Copy() {

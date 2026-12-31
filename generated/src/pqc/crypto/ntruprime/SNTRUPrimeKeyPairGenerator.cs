@@ -13,24 +13,18 @@ public partial class SNtruPrimeKeyPairGenerator : IAsymmetricCipherKeyPairGenera
 		return @params;
 	}
 
-	/*
-	 * Initialize the Key Pair Generator.
-	 *
-	 * @param param the parameters the key pair is to be initialised with.
-	 */
+	/// <summary>Initialize the Key Pair Generator.</summary>
+	/// <param name="param">the parameters the key pair is to be initialised with.</param>
 	public virtual void Init(KeyGenerationParameters param) {
 		this.@params = (SNtruPrimeKeyGenerationParameters)param;
 	}
 
-	/*
-	 * return an AsymmetricCipherKeyPair containing the generated keys.
-	 *
-	 * @return an AsymmetricCipherKeyPair containing the generated keys.
-	 */
+	/// <summary>return an AsymmetricCipherKeyPair containing the generated keys.</summary>
+	/// <returns>an AsymmetricCipherKeyPair containing the generated keys.</returns>
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
-		int p = @params.GetSntrupParams().P;
-		int q = @params.GetSntrupParams().Q;
-		int w = @params.GetSntrupParams().GetW();
+		int p = @params.SntrupParams.P;
+		int q = @params.SntrupParams.Q;
+		int w = @params.SntrupParams.GetW();
 		/*
 		 * Generate Random Small Polynomial g from R/3 until it is invertible in R/3
 		 * Generate Inverse of Random Small Polynomial (1/g) in R/3
@@ -56,9 +50,9 @@ public partial class SNtruPrimeKeyPairGenerator : IAsymmetricCipherKeyPairGenera
 		/*
 		 * Public Key = Encode(h)
 		 */
-		byte[] pk = new byte[@params.GetSntrupParams().GetPublicKeyBytes()];
+		byte[] pk = new byte[@params.SntrupParams.GetPublicKeyBytes()];
 		Utils.GetEncodedPolynomial(pk, h, p, q);
-		SNtruPrimePublicKeyParameters publicKey = new SNtruPrimePublicKeyParameters(@params.GetSntrupParams(), pk);
+		SNtruPrimePublicKeyParameters publicKey = new SNtruPrimePublicKeyParameters(@params.SntrupParams, pk);
 		/*
 		 * Private Key = Encode(f) | Encode(1/g) | pk | Random rho | SHA-512(4|pk)
 		 */
@@ -70,7 +64,7 @@ public partial class SNtruPrimeKeyPairGenerator : IAsymmetricCipherKeyPairGenera
 		@params.Random.NextBytes(rho);
 		byte[] prefix = new byte[] { 4 };
 		byte[] hash = Utils.GetHashWithPrefix(prefix, pk);
-		SNtruPrimePrivateKeyParameters privateKey = new SNtruPrimePrivateKeyParameters(@params.GetSntrupParams(), encF, encGinv, pk, rho, Arrays.CopyOfRange(hash, 0, hash.Length / 2));
+		SNtruPrimePrivateKeyParameters privateKey = new SNtruPrimePrivateKeyParameters(@params.SntrupParams, encF, encGinv, pk, rho, Arrays.CopyOfRange(hash, 0, hash.Length / 2));
 		return new AsymmetricCipherKeyPair(publicKey, privateKey);
 	}
 }

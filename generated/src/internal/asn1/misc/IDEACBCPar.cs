@@ -45,14 +45,14 @@ public partial class IdeaCbcPar : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * IDEA-CBCPar ::= SEQUENCE {
-	 *                      iv    OCTET STRING OPTIONAL -- exactly 8 octets
-	 *                  }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// IDEA-CBCPar ::= SEQUENCE {
+	///                      iv    OCTET STRING OPTIONAL -- exactly 8 octets
+	///                  }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(1);
 		if (iv != null) {

@@ -31,7 +31,7 @@ public partial class Gost28147WrapEngine : IWrapper {
 			kParam = ((ParametersWithRandom)kParam).Parameters;
 		}
 		cipher.Init(forWrapping, kParam);
-		mac.Init(new ParametersWithIV(kParam, pU.GetUkm()));
+		mac.Init(new ParametersWithIV(kParam, pU.Ukm));
 	}
 
 	public virtual string AlgorithmName {

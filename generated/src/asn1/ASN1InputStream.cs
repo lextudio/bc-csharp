@@ -3,12 +3,12 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-/*
- * A general purpose ASN.1 decoder - note: this class differs from the
- * others in that it returns null after it has read the last object in
- * the stream. If an ASN.1 NULL is encountered a DER/BER Null object is
- * returned.
- */
+/// <summary>
+/// A general purpose ASN.1 decoder - note: this class differs from the
+/// others in that it returns null after it has read the last object in
+/// the stream. If an ASN.1 NULL is encountered a DER/BER Null object is
+/// returned.
+/// </summary>
 public partial class Asn1InputStream : FilterInputStream, IBerTags {
 	private readonly int depth;
 
@@ -22,64 +22,55 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 		InputStream is_ = Org.BouncyCastle.Sharpen.InputStream.From(@is);
 	}
 
-	/*
-	 * Create an ASN1InputStream based on the input byte array. The length of DER objects in
-	 * the stream is automatically limited to the length of the input array.
-	 *
-	 * @param input array containing ASN.1 encoded data.
-	 */
+	/// <summary>
+	/// Create an ASN1InputStream based on the input byte array. The length of DER objects in
+	/// the stream is automatically limited to the length of the input array.
+	/// </summary>
+	/// <param name="input">array containing ASN.1 encoded data.</param>
 	public Asn1InputStream(byte[] input) : this(new ByteArrayInputStream(input), input.Length) {
 	}
 
-	/*
-	 * Create an ASN1InputStream based on the input byte array. The length of DER objects in
-	 * the stream is automatically limited to the length of the input array.
-	 *
-	 * @param input array containing ASN.1 encoded data.
-	 * @param lazyEvaluate true if parsing inside constructed objects can be delayed.
-	 */
+	/// <summary>
+	/// Create an ASN1InputStream based on the input byte array. The length of DER objects in
+	/// the stream is automatically limited to the length of the input array.
+	/// </summary>
+	/// <param name="input">array containing ASN.1 encoded data.</param>
+	/// <param name="lazyEvaluate">true if parsing inside constructed objects can be delayed.</param>
 	public Asn1InputStream(byte[] input, bool lazyEvaluate) : this(new ByteArrayInputStream(input), StreamUtil.FindDepth(), input.Length, lazyEvaluate, new byte[16]) {
 	}
 
-	/*
-	 * Continue a lazily-deferred parse at a specific remaining nesting depth, so that forcing a
-	 * LazyEncodedSequence keeps decrementing the nested-construction guard instead of resetting it
-	 * to the configured maximum. Without this a deeply nested SEQUENCE captured lazily would parse
-	 * one level per force() with the depth reset each time, defeating the StreamUtil depth limit
-	 * and allowing a StackOverflowError on a whole-tree walk of crafted input.
-	 */
+	/// <summary>
+	/// Continue a lazily-deferred parse at a specific remaining nesting depth, so that forcing a
+	/// LazyEncodedSequence keeps decrementing the nested-construction guard instead of resetting it
+	/// to the configured maximum. Without this a deeply nested SEQUENCE captured lazily would parse
+	/// one level per force() with the depth reset each time, defeating the StreamUtil depth limit
+	/// and allowing a StackOverflowError on a whole-tree walk of crafted input.
+	/// </summary>
 	internal Asn1InputStream(byte[] input, bool lazyEvaluate, int depth) : this(new ByteArrayInputStream(input), depth, input.Length, lazyEvaluate, new byte[16]) {
 	}
 
-	/*
-	 * Create an ASN1InputStream where no DER object will be longer than limit.
-	 *
-	 * @param input stream containing ASN.1 encoded data.
-	 * @param limit maximum size of a DER encoded object.
-	 */
+	/// <summary>Create an ASN1InputStream where no DER object will be longer than limit.</summary>
+	/// <param name="input">stream containing ASN.1 encoded data.</param>
+	/// <param name="limit">maximum size of a DER encoded object.</param>
 	public Asn1InputStream(System.IO.Stream input, int limit) : this(Org.BouncyCastle.Sharpen.InputStream.From(input), limit, false) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 	}
 
-	/*
-	 * Create an ASN1InputStream where no DER object will be longer than limit, and constructed
-	 * objects such as sequences will be parsed lazily.
-	 *
-	 * @param input stream containing ASN.1 encoded data.
-	 * @param lazyEvaluate true if parsing inside constructed objects can be delayed.
-	 */
+	/// <summary>
+	/// Create an ASN1InputStream where no DER object will be longer than limit, and constructed
+	/// objects such as sequences will be parsed lazily.
+	/// </summary>
+	/// <param name="input">stream containing ASN.1 encoded data.</param>
 	public Asn1InputStream(System.IO.Stream input, bool leaveOpen) : this(Org.BouncyCastle.Sharpen.InputStream.From(input), StreamUtil.FindLimit(Org.BouncyCastle.Sharpen.InputStream.From(input)), leaveOpen) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 	}
 
-	/*
-	 * Create an ASN1InputStream where no DER object will be longer than limit, and constructed
-	 * objects such as sequences will be parsed lazily.
-	 *
-	 * @param input stream containing ASN.1 encoded data.
-	 * @param limit maximum size of a DER encoded object.
-	 * @param lazyEvaluate true if parsing inside constructed objects can be delayed.
-	 */
+	/// <summary>
+	/// Create an ASN1InputStream where no DER object will be longer than limit, and constructed
+	/// objects such as sequences will be parsed lazily.
+	/// </summary>
+	/// <param name="input">stream containing ASN.1 encoded data.</param>
+	/// <param name="limit">maximum size of a DER encoded object.</param>
 	public Asn1InputStream(System.IO.Stream input, int limit, bool leaveOpen) : this(Org.BouncyCastle.Sharpen.InputStream.From(input), StreamUtil.FindDepth(), limit, false, new byte[16]) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		this.leaveOpen = leaveOpen;
@@ -110,9 +101,7 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 		}
 	}
 
-	/*
-	 * @deprecated No longer used; will be removed
-	 */
+	/// <remarks>Deprecated. No longer used; will be removed</remarks>
 	protected virtual int ReadLength() {
 		int length = ReadLength(this);
 		if (length > 0) {
@@ -121,49 +110,44 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 		return length;
 	}
 
-	/*
-	 * @deprecated No longer used; will be removed
-	 */
+	/// <remarks>Deprecated. No longer used; will be removed</remarks>
 	protected virtual void ReadFully(byte[] bytes) {
 		if (Streams.ReadFully(this, bytes, 0, bytes.Length) != bytes.Length) {
 			throw new System.IO.EndOfStreamException("EOF encountered in middle of object");
 		}
 	}
 
-	/*
-	 * build an object given its tag and the number of bytes to construct it from.
-	 *
-	 * @param tag the full tag details.
-	 * @param tagNo the tagNo defined.
-	 * @param length the length of the object.
-	 * @return the resulting primitive.
-	 * @throws java.io.IOException on processing exception.
-	 */
+	/// <summary>build an object given its tag and the number of bytes to construct it from.</summary>
+	/// <param name="tag">the full tag details.</param>
+	/// <param name="tagNo">the tagNo defined.</param>
+	/// <param name="length">the length of the object.</param>
+	/// <returns>the resulting primitive.</returns>
+	/// <remarks>Throws <c>java.io.IOException</c> on processing exception.</remarks>
 	protected virtual Asn1Object BuildObject(int tag, int tagNo, int length) {
 		// TODO[asn1] Special-case zero length first?
 		StreamUtil.CheckLength(length, limit);
 		DefiniteLengthInputStream defIn = new DefiniteLengthInputStream(this, length, length);
-		if (0 == (tag & IBerTags.FLAGS)) {
+		if (0 == (tag & IBerTags.Flags)) {
 			return CreatePrimitiveDERObject(tagNo, defIn, tmp);
 		}
-		int tagClass = tag & IBerTags.PRIVATE;
+		int tagClass = tag & IBerTags.Private;
 		if (0 != tagClass) {
-			bool isConstructed = (tag & IBerTags.CONSTRUCTED) != 0;
+			bool isConstructed = (tag & IBerTags.Constructed) != 0;
 			return ReadTaggedObjectDL(tagClass, tagNo, isConstructed, defIn);
 		}
 		switch (tagNo) {
-		case IBerTags.BIT_STRING:
+		case IBerTags.BitString:
 			{
 				return BuildConstructedBitString(ReadVector(defIn));
 			}
-		case IBerTags.OCTET_STRING:
+		case IBerTags.OctetString:
 			{
 				//
 				// yes, people actually do this...
 				//
 				return BuildConstructedOctetString(ReadVector(defIn));
 			}
-		case IBerTags.SEQUENCE:
+		case IBerTags.Sequence:
 			{
 				if (defIn.Remaining < 1) {
 					return DLFactory.EMPTY_SEQUENCE;
@@ -179,9 +163,9 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 					return DLFactory.CreateSequence(ReadVector(defIn));
 				}
 			}
-		case IBerTags.SET:
+		case IBerTags.Set:
 			return DLFactory.CreateSet(ReadVector(defIn));
-		case IBerTags.EXTERNAL:
+		case IBerTags.External:
 			return DLFactory.CreateSequence(ReadVector(defIn)).ToASN1External();
 		default:
 			throw new System.IO.IOException("unknown tag " + tagNo + " encountered");
@@ -214,26 +198,26 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 	}
 
 	private Asn1Object BuildIndefiniteLengthObject(int tag, int tagNo) {
-		if (0 == (tag & IBerTags.CONSTRUCTED)) {
+		if (0 == (tag & IBerTags.Constructed)) {
 			throw new System.IO.IOException("indefinite-length primitive encoding encountered");
 		}
 		IndefiniteLengthInputStream indIn = new IndefiniteLengthInputStream(this, limit);
 		Asn1StreamParser sp = Asn1StreamParser.CreateSubParser(indIn, depth, limit, tmp);
-		int tagClass = tag & IBerTags.PRIVATE;
+		int tagClass = tag & IBerTags.Private;
 		if (0 != tagClass) {
 			return sp.LoadTaggedIL(tagClass, tagNo);
 		}
 		switch (tagNo) {
-		case IBerTags.BIT_STRING:
+		case IBerTags.BitString:
 			return BerBitStringParser.Parse(sp);
-		case IBerTags.OCTET_STRING:
+		case IBerTags.OctetString:
 			return BerOctetStringParser.Parse(sp);
-		case IBerTags.EXTERNAL:
+		case IBerTags.External:
 			// TODO[asn1] BERExternalParser
 			return DerExternalParser.Parse(sp);
-		case IBerTags.SEQUENCE:
+		case IBerTags.Sequence:
 			return BerSequenceParser.Parse(sp);
-		case IBerTags.SET:
+		case IBerTags.Set:
 			return BerSetParser.Parse(sp);
 		default:
 			throw new System.IO.IOException("unknown BER object encountered");
@@ -333,12 +317,12 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 		return tagNo;
 	}
 
-	/*
-	 * Long-capable variant of {@link #readLength(InputStream)} for the
-	 * streaming parser, where definite lengths are traversed or drained
-	 * rather than materialized and so may exceed the size of a Java array.
-	 * The in-memory paths deliberately keep the 31-bit-bounded variant.
-	 */
+	/// <summary>
+	/// Long-capable variant of <c>readLength(InputStream)</c> for the
+	/// streaming parser, where definite lengths are traversed or drained
+	/// rather than materialized and so may exceed the size of a Java array.
+	/// The in-memory paths deliberately keep the 31-bit-bounded variant.
+	/// </summary>
 	internal static long ReadLongLength(InputStream s) {
 		int length = s.Read();
 		if (0 == (length >>> 7)) {
@@ -409,57 +393,57 @@ public partial class Asn1InputStream : FilterInputStream, IBerTags {
 		 */
 		try {
 			switch (tagNo) {
-			case IBerTags.BIT_STRING:
+			case IBerTags.BitString:
 				return DerBitString.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.BMP_STRING:
+			case IBerTags.BmpString:
 				return Asn1bmpString.CreatePrimitive(defIn);
-			case IBerTags.BOOLEAN:
+			case IBerTags.Boolean:
 				return DerBoolean.CreatePrimitive(defIn);
-			case IBerTags.ENUMERATED:
+			case IBerTags.Enumerated:
 				return DerEnumerated.CreatePrimitive(defIn);
-			case IBerTags.GENERAL_STRING:
+			case IBerTags.GeneralString:
 				return Asn1GeneralString.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.GENERALIZED_TIME:
+			case IBerTags.GeneralizedTime:
 				return Asn1GeneralizedTime.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.GRAPHIC_STRING:
+			case IBerTags.GraphicString:
 				return Asn1GraphicString.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.IA5_STRING:
+			case IBerTags.Ia5String:
 				return Asn1ia5String.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.INTEGER:
+			case IBerTags.Integer:
 				return DerInteger.CreatePrimitive(defIn);
 			case IBerTags.NULL:
 				return Asn1Null.CreatePrimitive(defIn);
-			case IBerTags.NUMERIC_STRING:
+			case IBerTags.NumericString:
 				return Asn1NumericString.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.OBJECT_DESCRIPTOR:
+			case IBerTags.ObjectDescriptor:
 				return Asn1ObjectDescriptor.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.OBJECT_IDENTIFIER:
+			case IBerTags.ObjectIdentifier:
 				return DerObjectIdentifier.CreatePrimitive(defIn, tmp);
-			case IBerTags.OCTET_STRING:
+			case IBerTags.OctetString:
 				return Asn1OctetString.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.PRINTABLE_STRING:
+			case IBerTags.PrintableString:
 				return Asn1PrintableString.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.RELATIVE_OID:
+			case IBerTags.RelativeOid:
 				return Asn1RelativeOid.CreatePrimitive(defIn, tmp);
-			case IBerTags.T61_STRING:
+			case IBerTags.T61String:
 				return Asn1t61String.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.UNIVERSAL_STRING:
+			case IBerTags.UniversalString:
 				return Asn1UniversalString.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.UTC_TIME:
+			case IBerTags.UtcTime:
 				return Asn1UtcTime.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.UTF8_STRING:
+			case IBerTags.Utf8String:
 				return Asn1utf8String.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.VIDEOTEX_STRING:
+			case IBerTags.VideotexString:
 				return Asn1VideotexString.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.VISIBLE_STRING:
+			case IBerTags.VisibleString:
 				return Asn1VisibleString.CreatePrimitive(defIn.ToByteArray());
-			case IBerTags.TIME:
-			case IBerTags.DATE:
-			case IBerTags.TIME_OF_DAY:
-			case IBerTags.DATE_TIME:
-			case IBerTags.DURATION:
-			case IBerTags.OBJECT_IDENTIFIER_IRI:
-			case IBerTags.RELATIVE_OID_IRI:
+			case IBerTags.Time:
+			case IBerTags.Date:
+			case IBerTags.TimeOfDay:
+			case IBerTags.DateTime:
+			case IBerTags.Duration:
+			case IBerTags.ObjectIdentifierIri:
+			case IBerTags.RelativeOidIri:
 				throw new System.IO.IOException("unsupported tag " + tagNo + " encountered");
 			default:
 				throw new System.IO.IOException("unknown tag " + tagNo + " encountered");

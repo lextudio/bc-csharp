@@ -4,13 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * Support class for ephemeral Elliptic Curve Diffie-Hellman using the BC light-weight library.
- */
-public partial class BcTlsECDH : TlsAgreement {
+/// <summary>Support class for ephemeral Elliptic Curve Diffie-Hellman using the BC light-weight library.</summary>
+public partial class BcTlsECDH : ITlsAgreement {
 	protected readonly BcTlsECDomain m_domain;
 
 	protected AsymmetricCipherKeyPair m_localKeyPair;
@@ -30,7 +28,7 @@ public partial class BcTlsECDH : TlsAgreement {
 		this.m_peerPublicKey = m_domain.DecodePublicKey(peerValue);
 	}
 
-	public virtual TlsSecret CalculateSecret() {
+	public virtual ITlsSecret CalculateSecret() {
 		return m_domain.CalculateECDHAgreement((ECPrivateKeyParameters)m_localKeyPair.Private, m_peerPublicKey);
 	}
 }

@@ -13,28 +13,28 @@ using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * XMMSPrivateKey
- * <pre>
- *     XMMSPrivateKey ::= SEQUENCE {
- *         version INTEGER -- 0, or 1 if maxIndex is present
- *         keyData SEQUENCE {
- *            index         INTEGER
- *            secretKeySeed OCTET STRING
- *            secretKeyPRF  OCTET STRING
- *            publicSeed    OCTET STRING
- *            root          OCTET STRING
- *            maxIndex      [0] INTEGER OPTIONAL
- *         }
- *         bdsState CHOICE {
- *             legacyBdsState [0] OCTET STRING,
- *             binaryBdsState [1] OCTET STRING
- *         } OPTIONAL
- *             -- opaque, implementation-specific traversal state. [0] carries the
- *             -- legacy Java serialization, [1] the versioned binary BDS state.
- *    }
- * </pre>
- */
+/// <summary>XMMSPrivateKey</summary>
+/// <remarks>
+/// <code>
+///     XMMSPrivateKey ::= SEQUENCE {
+///         version INTEGER -- 0, or 1 if maxIndex is present
+///         keyData SEQUENCE {
+///            index         INTEGER
+///            secretKeySeed OCTET STRING
+///            secretKeyPRF  OCTET STRING
+///            publicSeed    OCTET STRING
+///            root          OCTET STRING
+///            maxIndex      [0] INTEGER OPTIONAL
+///         }
+///         bdsState CHOICE {
+///             legacyBdsState [0] OCTET STRING,
+///             binaryBdsState [1] OCTET STRING
+///         } OPTIONAL
+///             -- opaque, implementation-specific traversal state. [0] carries the
+///             -- legacy Java serialization, [1] the versioned binary BDS state.
+///    }
+/// </code>
+/// </remarks>
 public partial class XmssPrivateKey : Asn1Encodable {
 	internal const int LEGACY_BDS_STATE = 0;
 
@@ -58,10 +58,10 @@ public partial class XmssPrivateKey : Asn1Encodable {
 
 	private readonly int bdsStateTag;
 
-	/*
-	 * Base constructor. bdsState is written in the binary [1] alternative; the legacy Java
-	 * serialization is accepted on parsing but is no longer generated.
-	 */
+	/// <summary>
+	/// Base constructor. bdsState is written in the binary [1] alternative; the legacy Java
+	/// serialization is accepted on parsing but is no longer generated.
+	/// </summary>
 	public XmssPrivateKey(int index, byte[] secretKeySeed, byte[] secretKeyPRF, byte[] publicSeed, byte[] root, byte[] bdsState) {
 		this.version = 0;
 		this.bdsStateTag = BINARY_BDS_STATE;
@@ -74,10 +74,10 @@ public partial class XmssPrivateKey : Asn1Encodable {
 		this.maxIndex = -1;
 	}
 
-	/*
-	 * Base constructor for a key carrying maxIndex. bdsState is written in the binary [1]
-	 * alternative; the legacy Java serialization is accepted on parsing but is no longer generated.
-	 */
+	/// <summary>
+	/// Base constructor for a key carrying maxIndex. bdsState is written in the binary [1]
+	/// alternative; the legacy Java serialization is accepted on parsing but is no longer generated.
+	/// </summary>
 	public XmssPrivateKey(int index, byte[] secretKeySeed, byte[] secretKeyPRF, byte[] publicSeed, byte[] root, byte[] bdsState, int maxIndex) {
 		this.version = 1;
 		this.bdsStateTag = BINARY_BDS_STATE;
@@ -150,8 +150,10 @@ public partial class XmssPrivateKey : Asn1Encodable {
 		return index;
 	}
 
-	public virtual int GetMaxIndex() {
-		return maxIndex;
+	public virtual int MaxIndex {
+		get {
+			return maxIndex;
+		}
 	}
 
 	public virtual byte[] GetSecretKeySeed() {
@@ -162,22 +164,28 @@ public partial class XmssPrivateKey : Asn1Encodable {
 		return Arrays.Clone(secretKeyPRF);
 	}
 
-	public virtual byte[] GetPublicSeed() {
-		return Arrays.Clone(publicSeed);
+	public virtual byte[] PublicSeed {
+		get {
+			return Arrays.Clone(publicSeed);
+		}
 	}
 
-	public virtual byte[] GetRoot() {
-		return Arrays.Clone(root);
+	public virtual byte[] Root {
+		get {
+			return Arrays.Clone(root);
+		}
 	}
 
-	public virtual byte[] GetBdsState() {
-		return Arrays.Clone(bdsState);
+	public virtual byte[] BdsState {
+		get {
+			return Arrays.Clone(bdsState);
+		}
 	}
 
-	/*
-	 * Return true if bdsState was carried in the versioned binary BDS state alternative ([1]),
-	 * false if it was carried in the legacy Java serialization alternative ([0]).
-	 */
+	/// <summary>
+	/// Return true if bdsState was carried in the versioned binary BDS state alternative ([1]),
+	/// false if it was carried in the legacy Java serialization alternative ([0]).
+	/// </summary>
 	public virtual bool HasBinaryBdsState() {
 		return bdsStateTag == BINARY_BDS_STATE;
 	}

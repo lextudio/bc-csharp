@@ -2,55 +2,51 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
 public partial class TlsServerProtocol : TlsProtocol {
-	protected TlsServer m_tlsServer = null;
+	protected ITlsServer m_tlsServer = null;
 
 	internal TlsServerContextImpl tlsServerContext = null;
 
 	protected int[] m_offeredCipherSuites = null;
 
-	protected TlsKeyExchange m_keyExchange = null;
+	protected ITlsKeyExchange m_keyExchange = null;
 
 	protected CertificateRequest m_certificateRequest = null;
 
-	/*
-	 * Constructor for non-blocking mode.<br>
-	 * <br>
-	 * When data is received, use {@link #offerInput(byte[])} to provide the received ciphertext,
-	 * then use {@link #readInput(byte[], int, int)} to read the corresponding cleartext.<br>
-	 * <br>
-	 * Similarly, when data needs to be sent, use {@link #writeApplicationData(byte[], int, int)} to
-	 * provide the cleartext, then use {@link #readOutput(byte[], int, int)} to get the
-	 * corresponding ciphertext.
-	 */
+	/// <summary>
+	/// Constructor for non-blocking mode.
+	///
+	/// When data is received, use <see cref="TlsProtocol.OfferInput"/> to provide the received ciphertext,
+	/// then use <see cref="TlsProtocol.ReadInput"/> to read the corresponding cleartext.
+	///
+	/// Similarly, when data needs to be sent, use <see cref="TlsProtocol.WriteApplicationData"/> to
+	/// provide the cleartext, then use <see cref="TlsProtocol.ReadOutput"/> to get the
+	/// corresponding ciphertext.
+	/// </summary>
 	public TlsServerProtocol() {
 	}
 
-	/*
-	 * Constructor for blocking mode.
-	 * @param input The stream of data from the client
-	 * @param output The stream of data to the client
-	 */
+	/// <summary>Constructor for blocking mode.</summary>
+	/// <param name="input">The stream of data from the client</param>
+	/// <param name="output">The stream of data to the client</param>
 	public TlsServerProtocol(System.IO.Stream input, System.IO.Stream output) : base(Org.BouncyCastle.Sharpen.InputStream.From(input), Org.BouncyCastle.Sharpen.OutputStream.From(output)) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 	}
 
-	/*
-	 * Receives a TLS handshake in the role of server.<br>
-	 * <br>
-	 * In blocking mode, this will not return until the handshake is complete.
-	 * In non-blocking mode, use {@link TlsPeer#notifyHandshakeComplete()} to
-	 * receive a callback when the handshake is complete.
-	 *
-	 * @param tlsServer
-	 * @throws IOException If in blocking mode and handshake was not successful.
-	 */
-	public virtual void Accept(TlsServer tlsServer) {
+	/// <summary>
+	/// Receives a TLS handshake in the role of server.
+	///
+	/// In blocking mode, this will not return until the handshake is complete.
+	/// In non-blocking mode, use <see cref="ITlsPeer.NotifyHandshakeComplete"/> to
+	/// receive a callback when the handshake is complete.
+	/// </summary>
+	/// <remarks>Throws <c>IOException</c> If in blocking mode and handshake was not successful.</remarks>
+	public virtual void Accept(ITlsServer tlsServer) {
 		if (tlsServer == null) {
 			throw new System.ArgumentException("'tlsServer' cannot be null");
 		}
@@ -87,7 +83,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 		if (null == m_certificateRequest) {
 			return false;
 		}
-		Certificate clientCertificate = tlsServerContext.GetSecurityParametersHandshake().PeerCertificate;
+		Certificate clientCertificate = tlsServerContext.SecurityParametersHandshake.PeerCertificate;
 		return null != clientCertificate && !clientCertificate.IsEmpty && (null == m_keyExchange || m_keyExchange.RequiresCertificateVerify);
 	}
 
@@ -96,7 +92,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 		if (m_retryGroup < 0) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
-		SecurityParameters securityParameters = tlsServerContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = tlsServerContext.SecurityParametersHandshake;
 		ProtocolVersion serverVersion = securityParameters.NegotiatedVersion;
 		Hashtable<object, object> serverHelloExtensions = new Hashtable<object, object>();
 		TlsExtensionsUtilities.AddSupportedVersionsExtensionServer(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), serverVersion);
@@ -111,8 +107,8 @@ public partial class TlsServerProtocol : TlsProtocol {
 	}
 
 	protected virtual ServerHello Generate13ServerHello(ClientHello clientHello, HandshakeMessageInput clientHelloMessage, bool afterHelloRetryRequest) {
-		SecurityParameters securityParameters = tlsServerContext.GetSecurityParametersHandshake();
-		if (securityParameters.IsRenegotiating()) {
+		SecurityParameters securityParameters = tlsServerContext.SecurityParametersHandshake;
+		if (securityParameters.IsRenegotiating) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 		byte[] legacy_session_id = clientHello.SessionID;
@@ -121,7 +117,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			throw new TlsFatalAlert(AlertDescription.missing_extension);
 		}
 		ProtocolVersion serverVersion = securityParameters.NegotiatedVersion;
-		TlsCrypto crypto = tlsServerContext.Crypto;
+		ITlsCrypto crypto = tlsServerContext.Crypto;
 		// NOTE: Will only select for psk_dhe_ke
 		OfferedPsks.SelectedConfig selectedPSK = TlsUtilities.SelectPreSharedKey(tlsServerContext, m_tlsServer, clientHelloExtensions, clientHelloMessage, handshakeHash, afterHelloRetryRequest);
 		Vector<object> clientShares = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.GetKeyShareClientHello(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(clientHelloExtensions)), (Vector<object>)null);
@@ -142,7 +138,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			}
 			else {
 				// TODO[tls13] Maybe filter the offered PSKs by PRF algorithm before server selection instead
-				if (selectedPSK.m_psk.PrfAlgorithm != securityParameters.GetPRFAlgorithm()) {
+				if (selectedPSK.m_psk.PrfAlgorithm != securityParameters.PRFAlgorithm) {
 					throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 				}
 			}
@@ -167,7 +163,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 		else {
 			{
 				securityParameters.serverRandom = TlsProtocol.CreateRandomBlock(false, tlsServerContext);
-				if (!serverVersion.Equals(ProtocolVersion.GetLatestTls(m_tlsServer.GetProtocolVersions()))) {
+				if (!serverVersion.Equals(ProtocolVersion.GetLatestTls(m_tlsServer.ProtocolVersions))) {
 					TlsUtilities.WriteDowngradeMarker(serverVersion, securityParameters.ServerRandom);
 				}
 			}
@@ -204,7 +200,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			TlsUtilities.NegotiatedVersionTLSServer(tlsServerContext);
 			{
 				// TODO[tls13] Constrain selection when PSK selected
-				int cipherSuite = m_tlsServer.GetSelectedCipherSuite();
+				int cipherSuite = m_tlsServer.SelectedCipherSuite;
 				if (!TlsUtilities.IsValidCipherSuiteSelection(m_offeredCipherSuites, cipherSuite) || !TlsUtilities.IsValidVersionForCipherSuite(cipherSuite, serverVersion)) {
 					throw new TlsFatalAlert(AlertDescription.internal_error);
 				}
@@ -226,7 +222,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			}
 		}
 		Hashtable<object, object> serverHelloExtensions = new Hashtable<object, object>();
-		Hashtable<object, object> serverEncryptedExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Org.BouncyCastle.Sharpen.NetCollections.From(m_tlsServer.GetServerExtensions(), (Hashtable<object, object>)null))), (Hashtable<object, object>)null);
+		Hashtable<object, object> serverEncryptedExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Org.BouncyCastle.Sharpen.NetCollections.From(m_tlsServer.ServerExtensions, (Hashtable<object, object>)null))), (Hashtable<object, object>)null);
 		m_tlsServer.GetServerExtensionsForConnection(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverEncryptedExtensions));
 		/*
 		 * RFC 8446 4.2.7. As of TLS 1.3, servers are permitted to send the "supported_groups" extension to
@@ -274,19 +270,19 @@ public partial class TlsServerProtocol : TlsProtocol {
 		 */
 		securityParameters.statusRequestVersion = clientHelloExtensions.ContainsKey(TlsExtensionsUtilities.EXT_status_request) ? 1 : 0;
 		this.m_expectSessionTicket = false;
-		TlsSecret pskEarlySecret = null;
+		ITlsSecret pskEarlySecret = null;
 		if (null != selectedPSK) {
 			pskEarlySecret = selectedPSK.m_earlySecret;
 			this.selectedPSK13 = true;
 			TlsExtensionsUtilities.AddPreSharedKeyServerHello(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverHelloExtensions), selectedPSK.m_index);
 		}
-		TlsSecret sharedSecret;
+		ITlsSecret sharedSecret;
 		{
 			int negotiatedGroup = securityParameters.NegotiatedGroup;
 			if (clientShare.NamedGroup != negotiatedGroup) {
 				throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 			}
-			TlsAgreement agreement = TlsUtilities.CreateKeyShare(crypto, negotiatedGroup, true);
+			ITlsAgreement agreement = TlsUtilities.CreateKeyShare(crypto, negotiatedGroup, true);
 			if (agreement == null) {
 				throw new TlsFatalAlert(AlertDescription.internal_error);
 			}
@@ -309,7 +305,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 		}
 		this.m_offeredCipherSuites = clientHello.CipherSuites;
-		SecurityParameters securityParameters = tlsServerContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = tlsServerContext.SecurityParametersHandshake;
 		tlsServerContext.SetClientSupportedVersions(TlsExtensionsUtilities.GetSupportedVersionsExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Org.BouncyCastle.Sharpen.NetCollections.From(clientHello.Extensions, (Hashtable<object, object>)null))));
 		ProtocolVersion clientVersion = clientLegacyVersion;
 		if (null == tlsServerContext.ClientSupportedVersions) {
@@ -326,7 +322,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 		if (!ProtocolVersion.SERVER_EARLIEST_SUPPORTED_TLS.IsEqualOrEarlierVersionOf(clientVersion)) {
 			throw new TlsFatalAlert(AlertDescription.protocol_version);
 		}
-		if (securityParameters.IsRenegotiating()) {
+		if (securityParameters.IsRenegotiating) {
 			// Check that this is either the originally offered version or the negotiated version
 			if (!clientVersion.Equals(tlsServerContext.ClientVersion) && !clientVersion.Equals(tlsServerContext.ServerVersion)) {
 				throw new TlsFatalAlert(AlertDescription.illegal_parameter);
@@ -337,23 +333,23 @@ public partial class TlsServerProtocol : TlsProtocol {
 		}
 		m_tlsServer.NotifyClientVersion(tlsServerContext.ClientVersion);
 		securityParameters.clientRandom = clientHello.Random;
-		m_tlsServer.NotifyFallback(Arrays.Contains(m_offeredCipherSuites, CipherSuite.TLS_FALLBACK_SCSV));
+		m_tlsServer.NotifyFallback(Arrays.Contains(m_offeredCipherSuites, CipherSuite.TlsFallbackScsv));
 		m_tlsServer.NotifyOfferedCipherSuites(m_offeredCipherSuites);
 		// TODO[tls13] Negotiate cipher suite first?
 		ProtocolVersion serverVersion;
-		if (securityParameters.IsRenegotiating()) {
+		if (securityParameters.IsRenegotiating) {
 			// Always select the negotiated version from the initial handshake
 			serverVersion = tlsServerContext.ServerVersion;
 		}
 		else {
-			serverVersion = m_tlsServer.GetServerVersion();
+			serverVersion = m_tlsServer.ServerVersion;
 			if (!ProtocolVersion.Contains(tlsServerContext.ClientSupportedVersions, serverVersion)) {
 				throw new TlsFatalAlert(AlertDescription.internal_error);
 			}
 			securityParameters.m_negotiatedVersion = serverVersion;
 		}
 		securityParameters.clientSupportedGroups = TlsExtensionsUtilities.GetSupportedGroupsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(Org.BouncyCastle.Sharpen.NetCollections.From(clientHello.Extensions, (Hashtable<object, object>)null)));
-		securityParameters.serverSupportedGroups = m_tlsServer.GetSupportedGroups();
+		securityParameters.serverSupportedGroups = m_tlsServer.SupportedGroups;
 		if (ProtocolVersion.TLSv13.IsEqualOrEarlierVersionOf(serverVersion)) {
 			// See RFC 8446 D.4.
 			recordStream.SetIgnoreChangeCipherSpec(true);
@@ -364,13 +360,13 @@ public partial class TlsServerProtocol : TlsProtocol {
 		{
 			bool useGMTUnixTime = m_tlsServer.ShouldUseGmtUnixTime();
 			securityParameters.serverRandom = TlsProtocol.CreateRandomBlock(useGMTUnixTime, tlsServerContext);
-			if (!serverVersion.Equals(ProtocolVersion.GetLatestTls(m_tlsServer.GetProtocolVersions()))) {
+			if (!serverVersion.Equals(ProtocolVersion.GetLatestTls(m_tlsServer.ProtocolVersions))) {
 				TlsUtilities.WriteDowngradeMarker(serverVersion, securityParameters.ServerRandom);
 			}
 		}
 		this.m_clientExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(clientHello.Extensions, (Hashtable<object, object>)null);
 		byte[] clientRenegExtData = TlsUtilities.GetExtensionData(m_clientExtensions, TlsProtocol.EXT_RenegotiationInfo);
-		if (securityParameters.IsRenegotiating()) {
+		if (securityParameters.IsRenegotiating) {
 			/*
 			 * RFC 5746 3.7. Server Behavior: Secure Renegotiation
 			 *
@@ -384,7 +380,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			 * TLS_EMPTY_RENEGOTIATION_INFO_SCSV SCSV. If the SCSV is present, the server MUST abort
 			 * the handshake.
 			 */
-			if (Arrays.Contains(m_offeredCipherSuites, CipherSuite.TLS_EMPTY_RENEGOTIATION_INFO_SCSV)) {
+			if (Arrays.Contains(m_offeredCipherSuites, CipherSuite.TlsEmptyRenegotiationInfoScsv)) {
 				throw new TlsFatalAlert(AlertDescription.handshake_failure);
 			}
 			/*
@@ -399,7 +395,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			 * to the saved client_verify_data value; if it is not, the server MUST abort the
 			 * handshake.
 			 */
-			SecurityParameters saved = tlsServerContext.GetSecurityParametersConnection();
+			SecurityParameters saved = tlsServerContext.SecurityParametersConnection;
 			byte[] reneg_conn_info = saved.PeerVerifyData;
 			if (!Arrays.ConstantTimeAreEqual(clientRenegExtData, TlsProtocol.CreateRenegotiationInfo(reneg_conn_info))) {
 				throw new TlsFatalAlert(AlertDescription.handshake_failure);
@@ -419,7 +415,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			 * TLS_EMPTY_RENEGOTIATION_INFO_SCSV SCSV. If it does, set the secure_renegotiation flag
 			 * to TRUE.
 			 */
-			if (Arrays.Contains(m_offeredCipherSuites, CipherSuite.TLS_EMPTY_RENEGOTIATION_INFO_SCSV)) {
+			if (Arrays.Contains(m_offeredCipherSuites, CipherSuite.TlsEmptyRenegotiationInfoScsv)) {
 				securityParameters.secureRenegotiation = true;
 			}
 			/*
@@ -453,7 +449,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			securityParameters.clientSupportedGroups = TlsExtensionsUtilities.GetSupportedGroupsExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_clientExtensions));
 			m_tlsServer.ProcessClientExtensions(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_clientExtensions));
 		}
-		TlsSession sessionToResume = m_tlsServer.GetSessionToResume(clientHello.SessionID);
+		ITlsSession sessionToResume = m_tlsServer.GetSessionToResume(clientHello.SessionID);
 		bool resumedSession = EstablishSession(sessionToResume);
 		if (resumedSession && !serverVersion.Equals(m_sessionParameters.NegotiatedVersion)) {
 			resumedSession = false;
@@ -486,7 +482,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 		}
 		if (!resumedSession) {
 			CancelSession();
-			byte[] newSessionID = m_tlsServer.GetNewSessionID();
+			byte[] newSessionID = m_tlsServer.NewSessionID;
 			if (null == newSessionID) {
 				newSessionID = TlsUtilities.EmptyBytes;
 			}
@@ -497,7 +493,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 		m_tlsServer.NotifySession(m_tlsSession);
 		TlsUtilities.NegotiatedVersionTLSServer(tlsServerContext);
 		{
-			int cipherSuite = resumedSession ? m_sessionParameters.CipherSuite : m_tlsServer.GetSelectedCipherSuite();
+			int cipherSuite = resumedSession ? m_sessionParameters.CipherSuite : m_tlsServer.SelectedCipherSuite;
 			if (!TlsUtilities.IsValidCipherSuiteSelection(m_offeredCipherSuites, cipherSuite) || !TlsUtilities.IsValidVersionForCipherSuite(cipherSuite, serverVersion)) {
 				throw new TlsFatalAlert(AlertDescription.internal_error);
 			}
@@ -505,14 +501,14 @@ public partial class TlsServerProtocol : TlsProtocol {
 		}
 		tlsServerContext.SetRsaPreMasterSecretVersion(clientLegacyVersion);
 		{
-			Hashtable<object, object> sessionServerExtensions = resumedSession ? Org.BouncyCastle.Sharpen.NetCollections.From(m_sessionParameters.ReadServerExtensions(), (Hashtable<object, object>)null) : Org.BouncyCastle.Sharpen.NetCollections.From(m_tlsServer.GetServerExtensions(), (Hashtable<object, object>)null);
+			Hashtable<object, object> sessionServerExtensions = resumedSession ? Org.BouncyCastle.Sharpen.NetCollections.From(m_sessionParameters.ReadServerExtensions(), (Hashtable<object, object>)null) : Org.BouncyCastle.Sharpen.NetCollections.From(m_tlsServer.ServerExtensions, (Hashtable<object, object>)null);
 			this.m_serverExtensions = Org.BouncyCastle.Sharpen.NetCollections.From(TlsExtensionsUtilities.EnsureExtensionsInitialised(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(sessionServerExtensions)), (Hashtable<object, object>)null);
 			if (resumedSession) {
 				TlsExtensionsUtilities.RemoveStatusRequestExtensions(this.m_serverExtensions);
 			}
 		}
 		m_tlsServer.GetServerExtensionsForConnection(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions));
-		if (securityParameters.IsRenegotiating()) {
+		if (securityParameters.IsRenegotiating) {
 			/*
 			 * The server MUST include a "renegotiation_info" extension containing the saved
 			 * client_verify_data and server_verify_data in the ServerHello.
@@ -520,7 +516,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			if (!securityParameters.IsSecureRenegotiation) {
 				throw new TlsFatalAlert(AlertDescription.internal_error);
 			}
-			SecurityParameters saved = tlsServerContext.GetSecurityParametersConnection();
+			SecurityParameters saved = tlsServerContext.SecurityParametersConnection;
 			byte[] reneg_conn_info = TlsUtilities.Concat(saved.PeerVerifyData, saved.LocalVerifyData);
 			this.m_serverExtensions.Put(TlsProtocol.EXT_RenegotiationInfo, TlsProtocol.CreateRenegotiationInfo(reneg_conn_info));
 		}
@@ -565,7 +561,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 				else if (TlsUtilities.HasExpectedEmptyExtensionData(m_serverExtensions, TlsExtensionsUtilities.EXT_status_request, AlertDescription.internal_error)) {
 					securityParameters.statusRequestVersion = 1;
 				}
-				TlsCrypto crypto = tlsServerContext.Crypto;
+				ITlsCrypto crypto = tlsServerContext.Crypto;
 				securityParameters.clientCertificateType = TlsUtilities.ProcessClientCertificateTypeExtension(crypto, m_clientExtensions, m_serverExtensions, AlertDescription.internal_error);
 				securityParameters.serverCertificateType = TlsUtilities.ProcessServerCertificateTypeExtension(crypto, m_clientExtensions, m_serverExtensions, AlertDescription.internal_error);
 				this.m_expectSessionTicket = TlsUtilities.HasExpectedEmptyExtensionData(m_serverExtensions, TlsProtocol.EXT_SessionTicket, AlertDescription.internal_error);
@@ -575,7 +571,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 		return new ServerHello(serverVersion, securityParameters.ServerRandom, securityParameters.SessionID, securityParameters.CipherSuite, Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions));
 	}
 
-	protected override TlsContext Context {
+	protected override ITlsContext Context {
 		get {
 			return tlsServerContext;
 		}
@@ -585,14 +581,14 @@ public partial class TlsServerProtocol : TlsProtocol {
 		return tlsServerContext;
 	}
 
-	protected override TlsPeer Peer {
+	protected override ITlsPeer Peer {
 		get {
 			return m_tlsServer;
 		}
 	}
 
 	protected virtual void Handle13HandshakeMessage(short type, HandshakeMessageInput buf) {
-		if (!IsTlsV13ConnectionState()) {
+		if (!this.IsTlsV13ConnectionState) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 		/*
@@ -605,10 +601,10 @@ public partial class TlsServerProtocol : TlsProtocol {
 		case HandshakeType.certificate:
 			{
 				switch (this.connection_state) {
-				case TlsProtocol.CS_SERVER_FINISHED:
+				case TlsProtocol.CsServerFinished:
 					{
 						Receive13ClientCertificate(buf);
-						this.connection_state = TlsProtocol.CS_CLIENT_CERTIFICATE;
+						this.connection_state = TlsProtocol.CsClientCertificate;
 						break;
 					}
 				default:
@@ -619,11 +615,11 @@ public partial class TlsServerProtocol : TlsProtocol {
 		case HandshakeType.certificate_verify:
 			{
 				switch (this.connection_state) {
-				case TlsProtocol.CS_CLIENT_CERTIFICATE:
+				case TlsProtocol.CsClientCertificate:
 					{
 						Receive13ClientCertificateVerify(buf);
 						buf.UpdateHash(handshakeHash);
-						this.connection_state = TlsProtocol.CS_CLIENT_CERTIFICATE_VERIFY;
+						this.connection_state = TlsProtocol.CsClientCertificateVerify;
 						break;
 					}
 				default:
@@ -634,18 +630,18 @@ public partial class TlsServerProtocol : TlsProtocol {
 		case HandshakeType.client_hello:
 			{
 				switch (this.connection_state) {
-				case TlsProtocol.CS_START:
+				case TlsProtocol.CsStart:
 					{
 						// NOTE: Legacy handler should be dispatching initial ClientHello.
 						throw new TlsFatalAlert(AlertDescription.internal_error);
 					}
-				case TlsProtocol.CS_SERVER_HELLO_RETRY_REQUEST:
+				case TlsProtocol.CsServerHelloRetryRequest:
 					{
 						ClientHello clientHelloRetry = ReceiveClientHelloMessage(buf);
-						this.connection_state = TlsProtocol.CS_CLIENT_HELLO_RETRY;
+						this.connection_state = TlsProtocol.CsClientHelloRetry;
 						ServerHello serverHello = Generate13ServerHello(clientHelloRetry, buf, true);
 						SendServerHelloMessage(serverHello);
-						this.connection_state = TlsProtocol.CS_SERVER_HELLO;
+						this.connection_state = TlsProtocol.CsServerHello;
 						Send13ServerHelloCoda(serverHello, true);
 						break;
 					}
@@ -657,22 +653,22 @@ public partial class TlsServerProtocol : TlsProtocol {
 		case HandshakeType.finished:
 			{
 				switch (this.connection_state) {
-				case TlsProtocol.CS_SERVER_FINISHED:
+				case TlsProtocol.CsServerFinished:
 					{
 						Skip13ClientCertificate();
 						// NB: Fall through to next case label
 					}
-					goto case TlsProtocol.CS_CLIENT_CERTIFICATE;
-				case TlsProtocol.CS_CLIENT_CERTIFICATE:
+					goto case TlsProtocol.CsClientCertificate;
+				case TlsProtocol.CsClientCertificate:
 					{
 						Skip13ClientCertificateVerify();
 						// NB: Fall through to next case label
 					}
-					goto case TlsProtocol.CS_CLIENT_CERTIFICATE_VERIFY;
-				case TlsProtocol.CS_CLIENT_CERTIFICATE_VERIFY:
+					goto case TlsProtocol.CsClientCertificateVerify;
+				case TlsProtocol.CsClientCertificateVerify:
 					{
 						Receive13ClientFinished(buf);
-						this.connection_state = TlsProtocol.CS_CLIENT_FINISHED;
+						this.connection_state = TlsProtocol.CsClientFinished;
 						// See RFC 8446 D.4.
 						recordStream.SetIgnoreChangeCipherSpec(false);
 						// NOTE: Completes the switch to application-data phase (server entered after CS_SERVER_FINISHED).
@@ -712,22 +708,22 @@ public partial class TlsServerProtocol : TlsProtocol {
 
 	protected override void HandleHandshakeMessage(short type, HandshakeMessageInput buf) {
 		SecurityParameters securityParameters = tlsServerContext.SecurityParameters;
-		if (connection_state > TlsProtocol.CS_CLIENT_HELLO && TlsUtilities.IsTlsV13(securityParameters.NegotiatedVersion)) {
+		if (connection_state > TlsProtocol.CsClientHello && TlsUtilities.IsTlsV13(securityParameters.NegotiatedVersion)) {
 			if (securityParameters.IsResumedSession) {
 				throw new TlsFatalAlert(AlertDescription.internal_error);
 			}
 			Handle13HandshakeMessage(type, buf);
 			return;
 		}
-		if (!IsLegacyConnectionState()) {
+		if (!this.IsLegacyConnectionState) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 		if (securityParameters.IsResumedSession && type != HandshakeType.client_hello) {
-			if (type != HandshakeType.finished || this.connection_state != TlsProtocol.CS_SERVER_FINISHED) {
+			if (type != HandshakeType.finished || this.connection_state != TlsProtocol.CsServerFinished) {
 				throw new TlsFatalAlert(AlertDescription.unexpected_message);
 			}
 			ProcessFinishedMessage(buf);
-			this.connection_state = TlsProtocol.CS_CLIENT_FINISHED;
+			this.connection_state = TlsProtocol.CsClientFinished;
 			CompleteHandshake();
 			return;
 		}
@@ -738,31 +734,31 @@ public partial class TlsServerProtocol : TlsProtocol {
 					if (!HandleRenegotiation()) {
 						break;
 					}
-					this.connection_state = TlsProtocol.CS_START;
+					this.connection_state = TlsProtocol.CsStart;
 				}
 				switch (this.connection_state) {
-				case TlsProtocol.CS_END:
+				case TlsProtocol.CsEnd:
 					{
 						throw new TlsFatalAlert(AlertDescription.internal_error);
 					}
-				case TlsProtocol.CS_START:
+				case TlsProtocol.CsStart:
 					{
 						ClientHello clientHello = ReceiveClientHelloMessage(buf);
-						this.connection_state = TlsProtocol.CS_CLIENT_HELLO;
+						this.connection_state = TlsProtocol.CsClientHello;
 						ServerHello serverHello = GenerateServerHello(clientHello, buf);
 						handshakeHash.NotifyPrfDetermined();
 						if (TlsUtilities.IsTlsV13(securityParameters.NegotiatedVersion)) {
 							handshakeHash.SealHashAlgorithms();
-							if (serverHello.IsHelloRetryRequest()) {
+							if (serverHello.IsHelloRetryRequest) {
 								TlsUtilities.AdjustTranscriptForRetry(handshakeHash);
 								SendServerHelloMessage(serverHello);
-								this.connection_state = TlsProtocol.CS_SERVER_HELLO_RETRY_REQUEST;
+								this.connection_state = TlsProtocol.CsServerHelloRetryRequest;
 								// See RFC 8446 D.4.
 								SendChangeCipherSpecMessage();
 							}
 							else {
 								SendServerHelloMessage(serverHello);
-								this.connection_state = TlsProtocol.CS_SERVER_HELLO;
+								this.connection_state = TlsProtocol.CsServerHello;
 								// See RFC 8446 D.4.
 								SendChangeCipherSpecMessage();
 								Send13ServerHelloCoda(serverHello, false);
@@ -772,22 +768,22 @@ public partial class TlsServerProtocol : TlsProtocol {
 						// For TLS 1.3+, this was already done by generateServerHello
 						buf.UpdateHash(handshakeHash);
 						SendServerHelloMessage(serverHello);
-						this.connection_state = TlsProtocol.CS_SERVER_HELLO;
+						this.connection_state = TlsProtocol.CsServerHello;
 						if (securityParameters.IsResumedSession) {
 							securityParameters.masterSecret = m_sessionMasterSecret;
 							recordStream.SetPendingCipher(TlsUtilities.InitCipher(tlsServerContext));
 							SendChangeCipherSpec();
 							SendFinishedMessage();
-							this.connection_state = TlsProtocol.CS_SERVER_FINISHED;
+							this.connection_state = TlsProtocol.CsServerFinished;
 							break;
 						}
-						Vector<object> serverSupplementalData = Org.BouncyCastle.Sharpen.NetCollections.From(m_tlsServer.GetServerSupplementalData(), (Vector<object>)null);
+						Vector<object> serverSupplementalData = Org.BouncyCastle.Sharpen.NetCollections.From(m_tlsServer.ServerSupplementalData, (Vector<object>)null);
 						if (serverSupplementalData != null) {
 							SendSupplementalDataMessage(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SupplementalDataEntry>(serverSupplementalData));
-							this.connection_state = TlsProtocol.CS_SERVER_SUPPLEMENTAL_DATA;
+							this.connection_state = TlsProtocol.CsServerSupplementalData;
 						}
 						this.m_keyExchange = TlsUtilities.InitKeyExchangeServer(tlsServerContext, m_tlsServer);
-						TlsCredentials serverCredentials = null;
+						ITlsCredentials serverCredentials = null;
 						if (!KeyExchangeAlgorithm.IsAnonymous(securityParameters.KeyExchangeAlgorithm)) {
 							serverCredentials = TlsUtilities.EstablishServerCredentials(m_tlsServer);
 						}
@@ -802,7 +798,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 								m_keyExchange.ProcessServerCredentials(serverCredentials);
 								serverCertificate = serverCredentials.Certificate;
 								SendCertificateMessage(serverCertificate, endPointHash);
-								this.connection_state = TlsProtocol.CS_SERVER_CERTIFICATE;
+								this.connection_state = TlsProtocol.CsServerCertificate;
 							}
 							securityParameters.tlsServerEndPoint = endPointHash.ToByteArray();
 							// TODO[RFC 3546] Check whether empty certificates is possible, allowed, or excludes CertificateStatus
@@ -811,19 +807,19 @@ public partial class TlsServerProtocol : TlsProtocol {
 							}
 						}
 						if (securityParameters.StatusRequestVersion > 0) {
-							CertificateStatus certificateStatus = m_tlsServer.GetCertificateStatus();
+							CertificateStatus certificateStatus = m_tlsServer.CertificateStatus;
 							if (certificateStatus != null) {
 								SendCertificateStatusMessage(certificateStatus);
-								this.connection_state = TlsProtocol.CS_SERVER_CERTIFICATE_STATUS;
+								this.connection_state = TlsProtocol.CsServerCertificateStatus;
 							}
 						}
 						byte[] serverKeyExchange = m_keyExchange.GenerateServerKeyExchange();
 						if (serverKeyExchange != null) {
 							SendServerKeyExchangeMessage(serverKeyExchange);
-							this.connection_state = TlsProtocol.CS_SERVER_KEY_EXCHANGE;
+							this.connection_state = TlsProtocol.CsServerKeyExchange;
 						}
 						if (null != serverCredentials) {
-							this.m_certificateRequest = m_tlsServer.GetCertificateRequest();
+							this.m_certificateRequest = m_tlsServer.CertificateRequest;
 							if (null == this.m_certificateRequest) {
 								/*
 								 * For static agreement key exchanges, CertificateRequest is required since
@@ -856,10 +852,10 @@ public partial class TlsServerProtocol : TlsProtocol {
 						handshakeHash.SealHashAlgorithms();
 						if (null != m_certificateRequest) {
 							SendCertificateRequestMessage(m_certificateRequest);
-							this.connection_state = TlsProtocol.CS_SERVER_CERTIFICATE_REQUEST;
+							this.connection_state = TlsProtocol.CsServerCertificateRequest;
 						}
 						SendServerHelloDoneMessage();
-						this.connection_state = TlsProtocol.CS_SERVER_HELLO_DONE;
+						this.connection_state = TlsProtocol.CsServerHelloDone;
 						break;
 					}
 				default:
@@ -870,10 +866,10 @@ public partial class TlsServerProtocol : TlsProtocol {
 		case HandshakeType.supplemental_data:
 			{
 				switch (this.connection_state) {
-				case TlsProtocol.CS_SERVER_HELLO_DONE:
+				case TlsProtocol.CsServerHelloDone:
 					{
 						m_tlsServer.ProcessClientSupplementalData(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.SupplementalDataEntry>(TlsProtocol.ReadSupplementalDataMessage(buf)));
-						this.connection_state = TlsProtocol.CS_CLIENT_SUPPLEMENTAL_DATA;
+						this.connection_state = TlsProtocol.CsClientSupplementalData;
 						break;
 					}
 				default:
@@ -884,16 +880,16 @@ public partial class TlsServerProtocol : TlsProtocol {
 		case HandshakeType.certificate:
 			{
 				switch (this.connection_state) {
-				case TlsProtocol.CS_SERVER_HELLO_DONE:
+				case TlsProtocol.CsServerHelloDone:
 					{
 						m_tlsServer.ProcessClientSupplementalData(null);
 						// NB: Fall through to next case label
 					}
-					goto case TlsProtocol.CS_CLIENT_SUPPLEMENTAL_DATA;
-				case TlsProtocol.CS_CLIENT_SUPPLEMENTAL_DATA:
+					goto case TlsProtocol.CsClientSupplementalData;
+				case TlsProtocol.CsClientSupplementalData:
 					{
 						ReceiveCertificateMessage(buf);
-						this.connection_state = TlsProtocol.CS_CLIENT_CERTIFICATE;
+						this.connection_state = TlsProtocol.CsClientCertificate;
 						break;
 					}
 				default:
@@ -904,13 +900,13 @@ public partial class TlsServerProtocol : TlsProtocol {
 		case HandshakeType.client_key_exchange:
 			{
 				switch (this.connection_state) {
-				case TlsProtocol.CS_SERVER_HELLO_DONE:
+				case TlsProtocol.CsServerHelloDone:
 					{
 						m_tlsServer.ProcessClientSupplementalData(null);
 						// NB: Fall through to next case label
 					}
-					goto case TlsProtocol.CS_CLIENT_SUPPLEMENTAL_DATA;
-				case TlsProtocol.CS_CLIENT_SUPPLEMENTAL_DATA:
+					goto case TlsProtocol.CsClientSupplementalData;
+				case TlsProtocol.CsClientSupplementalData:
 					{
 						if (null == m_certificateRequest) {
 							m_keyExchange.SkipClientCredentials();
@@ -936,11 +932,11 @@ public partial class TlsServerProtocol : TlsProtocol {
 						}
 						// NB: Fall through to next case label
 					}
-					goto case TlsProtocol.CS_CLIENT_CERTIFICATE;
-				case TlsProtocol.CS_CLIENT_CERTIFICATE:
+					goto case TlsProtocol.CsClientCertificate;
+				case TlsProtocol.CsClientCertificate:
 					{
 						ReceiveClientKeyExchangeMessage(buf);
-						this.connection_state = TlsProtocol.CS_CLIENT_KEY_EXCHANGE;
+						this.connection_state = TlsProtocol.CsClientKeyExchange;
 						break;
 					}
 				default:
@@ -951,7 +947,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 		case HandshakeType.certificate_verify:
 			{
 				switch (this.connection_state) {
-				case TlsProtocol.CS_CLIENT_KEY_EXCHANGE:
+				case TlsProtocol.CsClientKeyExchange:
 					{
 						/*
 						 * RFC 5246 7.4.8 This message is only sent following a client certificate that has
@@ -963,7 +959,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 						}
 						ReceiveCertificateVerifyMessage(buf);
 						buf.UpdateHash(handshakeHash);
-						this.connection_state = TlsProtocol.CS_CLIENT_CERTIFICATE_VERIFY;
+						this.connection_state = TlsProtocol.CsClientCertificateVerify;
 						break;
 					}
 				default:
@@ -974,31 +970,31 @@ public partial class TlsServerProtocol : TlsProtocol {
 		case HandshakeType.finished:
 			{
 				switch (this.connection_state) {
-				case TlsProtocol.CS_CLIENT_KEY_EXCHANGE:
+				case TlsProtocol.CsClientKeyExchange:
 					{
 						if (ExpectCertificateVerifyMessage()) {
 							throw new TlsFatalAlert(AlertDescription.unexpected_message);
 						}
 						// NB: Fall through to next case label
 					}
-					goto case TlsProtocol.CS_CLIENT_CERTIFICATE_VERIFY;
-				case TlsProtocol.CS_CLIENT_CERTIFICATE_VERIFY:
+					goto case TlsProtocol.CsClientCertificateVerify;
+				case TlsProtocol.CsClientCertificateVerify:
 					{
 						ProcessFinishedMessage(buf);
 						buf.UpdateHash(handshakeHash);
-						this.connection_state = TlsProtocol.CS_CLIENT_FINISHED;
+						this.connection_state = TlsProtocol.CsClientFinished;
 						if (this.m_expectSessionTicket) {
 							/*
 							 * TODO[new_session_ticket] Check the server-side rules regarding the session ID, since
 							 * the client is going to ignore any session ID it received once it sees the
 							 * new_session_ticket message.
 							 */
-							SendNewSessionTicketMessage(m_tlsServer.GetNewSessionTicket());
-							this.connection_state = TlsProtocol.CS_SERVER_SESSION_TICKET;
+							SendNewSessionTicketMessage(m_tlsServer.NewSessionTicket);
+							this.connection_state = TlsProtocol.CsServerSessionTicket;
 						}
 						SendChangeCipherSpec();
 						SendFinishedMessage();
-						this.connection_state = TlsProtocol.CS_SERVER_FINISHED;
+						this.connection_state = TlsProtocol.CsServerFinished;
 						CompleteHandshake();
 						break;
 					}
@@ -1033,16 +1029,16 @@ public partial class TlsServerProtocol : TlsProtocol {
 		 */
 		if (AlertDescription.no_certificate == alertDescription && null != m_certificateRequest && TlsUtilities.IsSsl(tlsServerContext)) {
 			switch (this.connection_state) {
-			case TlsProtocol.CS_SERVER_HELLO_DONE:
+			case TlsProtocol.CsServerHelloDone:
 				{
 					m_tlsServer.ProcessClientSupplementalData(null);
 					// NB: Fall through to next case label
 				}
-				goto case TlsProtocol.CS_CLIENT_SUPPLEMENTAL_DATA;
-			case TlsProtocol.CS_CLIENT_SUPPLEMENTAL_DATA:
+				goto case TlsProtocol.CsClientSupplementalData;
+			case TlsProtocol.CsClientSupplementalData:
 				{
 					NotifyClientCertificate(Certificate.EmptyChain);
-					this.connection_state = TlsProtocol.CS_CLIENT_CERTIFICATE;
+					this.connection_state = TlsProtocol.CsClientCertificate;
 					return;
 				}
 			}
@@ -1059,14 +1055,14 @@ public partial class TlsServerProtocol : TlsProtocol {
 		if (null == m_certificateRequest) {
 			throw new TlsFatalAlert(AlertDescription.unexpected_message);
 		}
-		Certificate.ParseOptions options = (new Certificate.ParseOptions()).SetCertificateType(tlsServerContext.GetSecurityParametersHandshake().ClientCertificateType).SetMaxChainLength(m_tlsServer.GetMaxCertificateChainLength());
+		Certificate.ParseOptions options = (new Certificate.ParseOptions()).SetCertificateType(tlsServerContext.SecurityParametersHandshake.ClientCertificateType).SetMaxChainLength(m_tlsServer.MaxCertificateChainLength);
 		Certificate clientCertificate = Certificate.Parse(options, tlsServerContext, buf, (System.IO.Stream)null);
 		TlsProtocol.AssertEmpty(buf);
 		/*
 		 * RFC 8446 4.4.2. If this message is in response to a CertificateRequest, the value of
 		 * certificate_request_context in that message.
 		 */
-		if (!m_certificateRequest.HasCertificateRequestContext(clientCertificate.GetCertificateRequestContext())) {
+		if (!m_certificateRequest.HasCertificateRequestContext(clientCertificate.CertificateRequestContext)) {
 			throw new TlsFatalAlert(AlertDescription.illegal_parameter);
 		}
 		TlsUtilities.Check13CertificateEntryExtensions(clientCertificate, m_certificateRequest.CreateExtensions13());
@@ -1074,7 +1070,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 	}
 
 	protected virtual void Receive13ClientCertificateVerify(ByteArrayInputStream buf) {
-		Certificate clientCertificate = tlsServerContext.GetSecurityParametersHandshake().PeerCertificate;
+		Certificate clientCertificate = tlsServerContext.SecurityParametersHandshake.PeerCertificate;
 		if (null == clientCertificate || clientCertificate.IsEmpty) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -1091,7 +1087,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 		if (null == m_certificateRequest) {
 			throw new TlsFatalAlert(AlertDescription.unexpected_message);
 		}
-		Certificate.ParseOptions options = (new Certificate.ParseOptions()).SetCertificateType(tlsServerContext.GetSecurityParametersHandshake().ClientCertificateType).SetMaxChainLength(m_tlsServer.GetMaxCertificateChainLength());
+		Certificate.ParseOptions options = (new Certificate.ParseOptions()).SetCertificateType(tlsServerContext.SecurityParametersHandshake.ClientCertificateType).SetMaxChainLength(m_tlsServer.MaxCertificateChainLength);
 		Certificate clientCertificate = Certificate.Parse(options, tlsServerContext, buf, (System.IO.Stream)null);
 		TlsProtocol.AssertEmpty(buf);
 		NotifyClientCertificate(clientCertificate);
@@ -1116,7 +1112,7 @@ public partial class TlsServerProtocol : TlsProtocol {
 			// NOTE: For SSLv3 (only), master_secret needed to calculate session hash
 			TlsProtocol.EstablishMasterSecret(tlsServerContext, m_keyExchange);
 		}
-		tlsServerContext.GetSecurityParametersHandshake().sessionHash = TlsUtilities.GetCurrentPRFHash(handshakeHash);
+		tlsServerContext.SecurityParametersHandshake.sessionHash = TlsUtilities.GetCurrentPRFHash(handshakeHash);
 		if (!isSSL) {
 			// NOTE: For (D)TLS, session hash potentially needed for extended_master_secret
 			TlsProtocol.EstablishMasterSecret(tlsServerContext, m_keyExchange);
@@ -1138,13 +1134,13 @@ public partial class TlsServerProtocol : TlsProtocol {
 	}
 
 	protected virtual void Send13ServerHelloCoda(ServerHello serverHello, bool afterHelloRetryRequest) {
-		SecurityParameters securityParameters = tlsServerContext.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = tlsServerContext.SecurityParametersHandshake;
 		byte[] serverHelloTranscriptHash = TlsUtilities.GetCurrentPRFHash(handshakeHash);
 		TlsUtilities.Establish13PhaseHandshake(tlsServerContext, serverHelloTranscriptHash, recordStream);
 		recordStream.EnablePendingCipherWrite();
 		recordStream.EnablePendingCipherRead(true);
 		Send13EncryptedExtensionsMessage(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_serverExtensions));
-		this.connection_state = TlsProtocol.CS_SERVER_ENCRYPTED_EXTENSIONS;
+		this.connection_state = TlsProtocol.CsServerEncryptedExtensions;
 		if (selectedPSK13) {
 			/*
 			 * For PSK-only key exchange, there's no CertificateRequest, Certificate, CertificateVerify.
@@ -1153,17 +1149,17 @@ public partial class TlsServerProtocol : TlsProtocol {
 		else {
 			// CertificateRequest
 			{
-				this.m_certificateRequest = m_tlsServer.GetCertificateRequest();
+				this.m_certificateRequest = m_tlsServer.CertificateRequest;
 				if (null != m_certificateRequest) {
 					if (!m_certificateRequest.HasCertificateRequestContext(TlsUtilities.EmptyBytes)) {
 						throw new TlsFatalAlert(AlertDescription.internal_error);
 					}
 					TlsUtilities.EstablishServerSigAlgs(securityParameters, m_certificateRequest);
 					SendCertificateRequestMessage(m_certificateRequest);
-					this.connection_state = TlsProtocol.CS_SERVER_CERTIFICATE_REQUEST;
+					this.connection_state = TlsProtocol.CsServerCertificateRequest;
 				}
 			}
-			TlsCredentialedSigner serverCredentials = TlsUtilities.Establish13ServerCredentials(m_tlsServer);
+			ITlsCredentialedSigner serverCredentials = TlsUtilities.Establish13ServerCredentials(m_tlsServer);
 			if (null == serverCredentials) {
 				throw new TlsFatalAlert(AlertDescription.internal_error);
 			}
@@ -1180,23 +1176,23 @@ public partial class TlsServerProtocol : TlsProtocol {
 				 */
 				Certificate serverCertificate = serverCredentials.Certificate;
 				if (securityParameters.StatusRequestVersion > 0) {
-					serverCertificate = TlsUtilities.Add13CertificateStatus(serverCertificate, m_tlsServer.GetCertificateStatus());
+					serverCertificate = TlsUtilities.Add13CertificateStatus(serverCertificate, m_tlsServer.CertificateStatus);
 				}
 				Send13CertificateMessage(serverCertificate);
 				securityParameters.tlsServerEndPoint = null;
-				this.connection_state = TlsProtocol.CS_SERVER_CERTIFICATE;
+				this.connection_state = TlsProtocol.CsServerCertificate;
 			}
 			// CertificateVerify
 			{
 				DigitallySigned certificateVerify = TlsUtilities.Generate13CertificateVerify(tlsServerContext, serverCredentials, handshakeHash);
 				Send13CertificateVerifyMessage(certificateVerify);
-				this.connection_state = TlsProtocol.CS_CLIENT_CERTIFICATE_VERIFY;
+				this.connection_state = TlsProtocol.CsClientCertificateVerify;
 			}
 		}
 		// Finished
 		{
 			Send13FinishedMessage();
-			this.connection_state = TlsProtocol.CS_SERVER_FINISHED;
+			this.connection_state = TlsProtocol.CsServerFinished;
 		}
 		byte[] serverFinishedTranscriptHash = TlsUtilities.GetCurrentPRFHash(handshakeHash);
 		TlsUtilities.Establish13PhaseApplication(tlsServerContext, serverFinishedTranscriptHash, recordStream);

@@ -12,7 +12,7 @@ using X448PublicBcpgKey = Org.BouncyCastle.Bcpg.X448PublicBcpgKey;
 
 public abstract partial class AbstractPublicKeyDataDecryptorFactory : IPublicKeyDataDecryptorFactory {
 	public byte[] RecoverSessionData(PublicKeyEncSessionPacket pkesk, InputStreamPacket encData) {
-		byte[] sessionData = RecoverSessionData(((int)pkesk.Algorithm), pkesk.GetEncSessionKey(), pkesk.Version);
+		byte[] sessionData = RecoverSessionData(((int)pkesk.Algorithm), pkesk.EncSessionKey, pkesk.Version);
 		return PrependSKAlgorithmToSessionData(pkesk, encData, sessionData);
 	}
 
@@ -27,20 +27,20 @@ public abstract partial class AbstractPublicKeyDataDecryptorFactory : IPublicKey
 				throw new PgpException("v6 PKESK packet MUST precede v2 SEIPD packet");
 			}
 			SymmetricEncIntegrityPacket seipd2 = (SymmetricEncIntegrityPacket)encData;
-			return Arrays.Prepend(decryptedSessionData, (byte)(seipd2.GetCipherAlgorithm() & 0xff));
+			return Arrays.Prepend(decryptedSessionData, (byte)(seipd2.CipherAlgorithm & 0xff));
 		}
 		else {
 			switch (((int)pkesk.Algorithm)) {
 			case IPublicKeyAlgorithmTags.X25519:
 				// X25519 does not encrypt SK algorithm
-				return Arrays.Prepend(decryptedSessionData, pkesk.GetEncSessionKey()[0][X25519PublicBcpgKey.Length + 1]);
+				return Arrays.Prepend(decryptedSessionData, pkesk.EncSessionKey[0][X25519PublicBcpgKey.Length + 1]);
 			case IPublicKeyAlgorithmTags.X448:
 				// X448 does not encrypt SK algorithm
-				return Arrays.Prepend(decryptedSessionData, pkesk.GetEncSessionKey()[0][X448PublicBcpgKey.Length + 1]);
-			case IPublicKeyAlgorithmTags.MLKEM768_X25519:
-			case IPublicKeyAlgorithmTags.MLKEM1024_X448:
+				return Arrays.Prepend(decryptedSessionData, pkesk.EncSessionKey[0][X448PublicBcpgKey.Length + 1]);
+			case IPublicKeyAlgorithmTags.Mlkem768X25519:
+			case IPublicKeyAlgorithmTags.Mlkem1024X448:
 				// the ML-KEM composites (RFC 9980 sec. 4.3.1) do not encrypt the SK algorithm either
-				return Arrays.Prepend(decryptedSessionData, pkesk.GetEncSessionKey()[0][Rfc9980Utils.GetV3SymmetricAlgorithmOffset(((int)pkesk.Algorithm))]);
+				return Arrays.Prepend(decryptedSessionData, pkesk.EncSessionKey[0][Rfc9980Utils.GetV3SymmetricAlgorithmOffset(((int)pkesk.Algorithm))]);
 			default:
 				// others already prepended session key algorithm to session key
 				return decryptedSessionData;
@@ -58,17 +58,16 @@ public abstract partial class AbstractPublicKeyDataDecryptorFactory : IPublicKey
 		}
 	}
 
-	/*
-	 * Parse the algorithm-specific encrypted-session-key field of an X25519 or X448 PKESK packet
-	 * into the sender's ephemeral public key and the wrapped session key, applying all length
-	 * checks. Shared so every decryptor factory applies exactly the same checks.
-	 *
-	 * @param enc the PKESK's encrypted session key data
-	 * @param pLen length in octets of the ephemeral public key (32 for X25519, 56 for X448)
-	 * @param containsSKAlg whether the packet version carries the symmetric-key algorithm octet (v3)
-	 * @return a two-element array of the ephemeral public key and the wrapped session key
-	 * @throws PGPException if the data is shorter than its declared lengths require
-	 */
+	/// <summary>
+	/// Parse the algorithm-specific encrypted-session-key field of an X25519 or X448 PKESK packet
+	/// into the sender's ephemeral public key and the wrapped session key, applying all length
+	/// checks. Shared so every decryptor factory applies exactly the same checks.
+	/// </summary>
+	/// <param name="enc">the PKESK's encrypted session key data</param>
+	/// <param name="pLen">length in octets of the ephemeral public key (32 for X25519, 56 for X448)</param>
+	/// <param name="containsSKAlg">whether the packet version carries the symmetric-key algorithm octet (v3)</param>
+	/// <returns>a two-element array of the ephemeral public key and the wrapped session key</returns>
+	/// <exception cref="PgpException">if the data is shorter than its declared lengths require</exception>
 	protected static byte[][] ParseXDHEncSessionKey(byte[] enc, int pLen, bool containsSKAlg) {
 		// ephemeral key (32 / 56 octets)
 		byte[] ephemeralKey = Arrays.CopyOf(enc, pLen);
@@ -87,15 +86,14 @@ public abstract partial class AbstractPublicKeyDataDecryptorFactory : IPublicKey
 		return new byte[][] { ephemeralKey, Arrays.CopyOfRange(enc, sesKeyOff, sesKeyOff + sesKeyLen) };
 	}
 
-	/*
-	 * Parse the encrypted-session-key field of an ECDH (RFC 6637) PKESK packet into the sender's
-	 * MPI-encoded ephemeral point and the wrapped session key, applying all length checks. Shared
-	 * so every decryptor factory applies exactly the same checks.
-	 *
-	 * @param enc the PKESK's encrypted session key data
-	 * @return a two-element array of the encoded ephemeral point and the wrapped session key
-	 * @throws PGPException if the data is shorter than its declared lengths require
-	 */
+	/// <summary>
+	/// Parse the encrypted-session-key field of an ECDH (RFC 6637) PKESK packet into the sender's
+	/// MPI-encoded ephemeral point and the wrapped session key, applying all length checks. Shared
+	/// so every decryptor factory applies exactly the same checks.
+	/// </summary>
+	/// <param name="enc">the PKESK's encrypted session key data</param>
+	/// <returns>a two-element array of the encoded ephemeral point and the wrapped session key</returns>
+	/// <exception cref="PgpException">if the data is shorter than its declared lengths require</exception>
 	protected static byte[][] ParseECDHEncSessionKey(byte[] enc) {
 		// the two length octets themselves
 		CheckRange(2, enc);

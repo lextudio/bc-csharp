@@ -20,31 +20,29 @@ using PublicKeyPacket = Org.BouncyCastle.Bcpg.PublicKeyPacket;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 using SecretKeyPacket = Org.BouncyCastle.Bcpg.SecretKeyPacket;
 
-/*
- * An {@link OpenPGPKey} (TSK - transferable secret key) is the pendant to an {@link OpenPGPCertificate},
- * but containing the secret key material in addition to the public components.
- * It consists of one or multiple {@link OpenPGPSecretKey} objects.
- */
+/// <summary>
+/// An <see cref="OpenPgpKey"/> (TSK - transferable secret key) is the pendant to an <see cref="OpenPgpCertificate"/>,
+/// but containing the secret key material in addition to the public components.
+/// It consists of one or multiple <see cref="OpenPgpKey.OpenPgpSecretKey"/> objects.
+/// </summary>
 public partial class OpenPgpKey : OpenPgpCertificate {
 	// This class extends OpenPGPCertificate, but also holds secret key components in a dedicated map.
 	private readonly Map<KeyIdentifier, OpenPgpKey.OpenPgpSecretKey> secretKeys;
 
-	/*
-	 * Create an {@link OpenPGPKey} instance based on a {@link PGPSecretKeyRing}.
-	 * The {@link OpenPGPImplementation} will be acquired by invoking {@link OpenPGPImplementation#getInstance()}.
-	 *
-	 * @param keyRing secret key ring
-	 */
-	public OpenPgpKey(PgpSecretKeyRing keyRing) : this(keyRing, OpenPgpImplementation.GetInstance()) {
+	/// <summary>
+	/// Create an <see cref="OpenPgpKey"/> instance based on a <see cref="PgpSecretKeyRing"/>.
+	/// The <see cref="OpenPgpImplementation"/> will be acquired by invoking <see cref="OpenPgpImplementation.Instance"/>.
+	/// </summary>
+	/// <param name="keyRing">secret key ring</param>
+	public OpenPgpKey(PgpSecretKeyRing keyRing) : this(keyRing, OpenPgpImplementation.Instance) {
 	}
 
-	/*
-	 * Create an {@link OpenPGPKey} instance based on a {@link PGPSecretKeyRing},
-	 * a provided {@link OpenPGPImplementation} and its {@link OpenPGPPolicy}.
-	 *
-	 * @param keyRing        secret key ring
-	 * @param implementation OpenPGP implementation
-	 */
+	/// <summary>
+	/// Create an <see cref="OpenPgpKey"/> instance based on a <see cref="PgpSecretKeyRing"/>,
+	/// a provided <see cref="OpenPgpImplementation"/> and its <see cref="IOpenPgpPolicy"/>.
+	/// </summary>
+	/// <param name="keyRing">secret key ring</param>
+	/// <param name="implementation">OpenPGP implementation</param>
 	public OpenPgpKey(PgpSecretKeyRing keyRing, OpenPgpImplementation implementation) : this(keyRing, implementation, implementation.Policy()) {
 	}
 
@@ -54,20 +52,19 @@ public partial class OpenPgpKey : OpenPgpCertificate {
 	public OpenPgpKey(Collection<OpenPgpKey.OpenPgpSecretKey> secretKeys, OpenPgpImplementation implementation, IOpenPgpPolicy policy) : this(FromSecretKeys(secretKeys), implementation, policy) {
 	}
 
-	/*
-	 * Create an {@link OpenPGPKey} instance based on a {@link PGPSecretKeyRing},
-	 * a provided {@link OpenPGPImplementation} and {@link OpenPGPPolicy}.
-	 *
-	 * @param keyRing        secret key ring
-	 * @param implementation OpenPGP implementation
-	 * @param policy         OpenPGP policy
-	 */
+	/// <summary>
+	/// Create an <see cref="OpenPgpKey"/> instance based on a <see cref="PgpSecretKeyRing"/>,
+	/// a provided <see cref="OpenPgpImplementation"/> and <see cref="IOpenPgpPolicy"/>.
+	/// </summary>
+	/// <param name="keyRing">secret key ring</param>
+	/// <param name="implementation">OpenPGP implementation</param>
+	/// <param name="policy">OpenPGP policy</param>
 	public OpenPgpKey(PgpSecretKeyRing keyRing, OpenPgpImplementation implementation, IOpenPgpPolicy policy) : base(keyRing, implementation, policy) {
 		// Process and map secret keys
 		this.secretKeys = new LinkedHashMap<KeyIdentifier, OpenPgpKey.OpenPgpSecretKey>();
-		for (Iterator<object> it = GetKeys().Iterator(); it.HasNext(); ) {
+		for (Iterator<object> it = Keys.Iterator(); it.HasNext(); ) {
 			OpenPgpCertificate.OpenPgpComponentKey key = (OpenPgpCertificate.OpenPgpComponentKey)it.Next();
-			KeyIdentifier identifier = key.GetKeyIdentifier();
+			KeyIdentifier identifier = key.KeyIdentifier;
 			PgpSecretKey secretKey = keyRing.GetSecretKey(identifier);
 			if (secretKey == null) {
 				continue;
@@ -80,116 +77,113 @@ public partial class OpenPgpKey : OpenPgpCertificate {
 		List<PgpSecretKey> pgpSecretKeys = new ArrayList<PgpSecretKey>();
 		for (Iterator<object> it = secretKeys.Iterator(); it.HasNext(); ) {
 			OpenPgpKey.OpenPgpSecretKey secretKey = (OpenPgpKey.OpenPgpSecretKey)it.Next();
-			pgpSecretKeys.Add(secretKey.GetPGPSecretKey());
+			pgpSecretKeys.Add(secretKey.PGPSecretKey);
 		}
 		return new PgpSecretKeyRing(pgpSecretKeys);
 	}
 
-	public override bool IsSecretKey() {
-		return true;
+	public override bool IsSecretKey {
+		get {
+			return true;
+		}
 	}
 
-	/*
-	 * Return the {@link OpenPGPCertificate} of this {@link OpenPGPKey}.
-	 *
-	 * @return certificate
-	 */
+	/// <summary>Return the <see cref="OpenPgpCertificate"/> of this <see cref="OpenPgpKey"/>.</summary>
+	/// <returns>certificate</returns>
 	public virtual OpenPgpCertificate ToCertificate() {
-		return new OpenPgpCertificate(GetPGPPublicKeyRing(), implementation, policy);
+		return new OpenPgpCertificate(PGPPublicKeyRing, implementation, policy);
 	}
 
-	public override List<OpenPgpCertificate.OpenPgpCertificateComponent> GetComponents() {
-		// We go through the list of components returned by OpenPGPCertificate and replace those components
-		//  where we have the secret key available
-		// contains only public components
-		List<OpenPgpCertificate.OpenPgpCertificateComponent> components = base.GetComponents();
-		for (int i = components.Size() - 1; i >= 0; i--) {
-			OpenPgpCertificate.OpenPgpCertificateComponent component = (OpenPgpCertificate.OpenPgpCertificateComponent)components.Get(i);
-			if (component is OpenPgpCertificate.OpenPgpComponentKey) {
-				OpenPgpKey.OpenPgpSecretKey secretKey = GetSecretKey((OpenPgpCertificate.OpenPgpComponentKey)component);
-				if (secretKey != null) {
-					// swap in secret component
-					components.Remove(i);
-					components.Add(i, secretKey);
+	public override List<OpenPgpCertificate.OpenPgpCertificateComponent> Components {
+		get {
+			// We go through the list of components returned by OpenPGPCertificate and replace those components
+			//  where we have the secret key available
+			// contains only public components
+			List<OpenPgpCertificate.OpenPgpCertificateComponent> components = base.Components;
+			for (int i = components.Size() - 1; i >= 0; i--) {
+				OpenPgpCertificate.OpenPgpCertificateComponent component = (OpenPgpCertificate.OpenPgpCertificateComponent)components.Get(i);
+				if (component is OpenPgpCertificate.OpenPgpComponentKey) {
+					OpenPgpKey.OpenPgpSecretKey secretKey = GetSecretKey((OpenPgpCertificate.OpenPgpComponentKey)component);
+					if (secretKey != null) {
+						// swap in secret component
+						components.Remove(i);
+						components.Add(i, secretKey);
+					}
 				}
 			}
+			return components;
 		}
-		return components;
 	}
 
-	/*
-	 * Return the {@link OpenPGPSecretKey} of this key's primary key.
-	 *
-	 * @return primary secret key
-	 */
-	public virtual OpenPgpKey.OpenPgpSecretKey GetPrimarySecretKey() {
-		return GetSecretKey(GetPrimaryKey());
+	/// <summary>Return the <see cref="OpenPgpKey.OpenPgpSecretKey"/> of this key's primary key.</summary>
+	/// <value>primary secret key</value>
+	public virtual OpenPgpKey.OpenPgpSecretKey PrimarySecretKey {
+		get {
+			return GetSecretKey(PrimaryKey);
+		}
 	}
 
-	/*
-	 * Return a {@link Map} containing all {@link OpenPGPSecretKey} components (secret subkeys) of the key.
-	 *
-	 * @return secret key components
-	 */
-	public virtual Map<KeyIdentifier, OpenPgpKey.OpenPgpSecretKey> GetSecretKeys() {
-		return new LinkedHashMap<KeyIdentifier, OpenPgpKey.OpenPgpSecretKey>(secretKeys);
+	/// <summary>
+	/// Return a <c>Map</c> containing all <see cref="OpenPgpKey.OpenPgpSecretKey"/> components (secret subkeys) of the key.
+	/// </summary>
+	/// <value>secret key components</value>
+	public virtual Map<KeyIdentifier, OpenPgpKey.OpenPgpSecretKey> SecretKeys {
+		get {
+			return new LinkedHashMap<KeyIdentifier, OpenPgpKey.OpenPgpSecretKey>(secretKeys);
+		}
 	}
 
-	/*
-	 * Return the {@link OpenPGPSecretKey} identified by the passed {@link KeyIdentifier}.
-	 *
-	 * @param identifier key identifier
-	 * @return corresponding secret key or null
-	 */
+	/// <summary>
+	/// Return the <see cref="OpenPgpKey.OpenPgpSecretKey"/> identified by the passed <see cref="KeyIdentifier"/>.
+	/// </summary>
+	/// <param name="identifier">key identifier</param>
+	/// <returns>corresponding secret key or null</returns>
 	public virtual OpenPgpKey.OpenPgpSecretKey GetSecretKey(KeyIdentifier identifier) {
 		return secretKeys.Get(identifier);
 	}
 
-	/*
-	 * Return the {@link OpenPGPSecretKey} that corresponds to the passed {@link OpenPGPComponentKey}.
-	 *
-	 * @param key component key
-	 * @return corresponding secret key or null
-	 */
+	/// <summary>
+	/// Return the <see cref="OpenPgpKey.OpenPgpSecretKey"/> that corresponds to the passed <see cref="OpenPgpCertificate.OpenPgpComponentKey"/>.
+	/// </summary>
+	/// <param name="key">component key</param>
+	/// <returns>corresponding secret key or null</returns>
 	public virtual OpenPgpKey.OpenPgpSecretKey GetSecretKey(OpenPgpCertificate.OpenPgpComponentKey key) {
-		return GetSecretKey(key.GetKeyIdentifier());
+		return GetSecretKey(key.KeyIdentifier);
 	}
 
-	/*
-	 * Replace the given secret key component.
-	 *
-	 * @param secretKey secret key
-	 */
+	/// <summary>Replace the given secret key component.</summary>
+	/// <param name="secretKey">secret key</param>
 	internal virtual void ReplaceSecretKey(OpenPgpKey.OpenPgpSecretKey secretKey) {
 		keyRing = PgpSecretKeyRing.InsertSecretKey((PgpSecretKeyRing)keyRing, secretKey.rawSecKey);
-		secretKeys.Put(secretKey.GetKeyIdentifier(), secretKey);
+		secretKeys.Put(secretKey.KeyIdentifier, secretKey);
 	}
 
-	public override PgpSecretKeyRing GetPGPKeyRing() {
-		return GetPGPSecretKeyRing();
+	public override PgpSecretKeyRing PGPKeyRing {
+		get {
+			return PGPSecretKeyRing;
+		}
 	}
 
-	/*
-	 * Return the underlying {@link PGPSecretKeyRing}.
-	 *
-	 * @return secret key ring
-	 */
-	public virtual PgpSecretKeyRing GetPGPSecretKeyRing() {
-		return (PgpSecretKeyRing)base.GetPGPKeyRing();
+	/// <summary>Return the underlying <see cref="PgpSecretKeyRing"/>.</summary>
+	/// <value>secret key ring</value>
+	public virtual PgpSecretKeyRing PGPSecretKeyRing {
+		get {
+			return (PgpSecretKeyRing)base.PGPKeyRing;
+		}
 	}
 
 	public override byte[] GetEncoded(PacketFormat packetFormat) {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		BcpgOutputStream pOut = new BcpgOutputStream(bOut, packetFormat);
-		GetPGPSecretKeyRing().Encode(pOut);
+		PGPSecretKeyRing.Encode(pOut);
 		pOut.Close();
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Secret key component of a {@link org.bouncycastle.openpgp.api.OpenPGPCertificate.OpenPGPPrimaryKey} or
-	 * {@link org.bouncycastle.openpgp.api.OpenPGPCertificate.OpenPGPSubkey}.
-	 */
+	/// <summary>
+	/// Secret key component of a <see cref="OpenPgpCertificate.OpenPgpPrimaryKey"/> or
+	/// <see cref="OpenPgpCertificate.OpenPgpSubkey"/>.
+	/// </summary>
 	public partial class OpenPgpSecretKey : OpenPgpCertificate.OpenPgpComponentKey {
 		internal readonly PgpSecretKey rawSecKey;
 
@@ -197,106 +191,102 @@ public partial class OpenPgpKey : OpenPgpCertificate {
 
 		internal readonly IPbeSecretKeyDecryptorBuilderProvider decryptorBuilderProvider;
 
-		/*
-		 * Constructor.
-		 *
-		 * @param pubKey                   corresponding public key component
-		 * @param secKey                   secret key
-		 * @param decryptorBuilderProvider for unlocking private keys
-		 */
-		public OpenPgpSecretKey(OpenPgpCertificate.OpenPgpComponentKey pubKey, PgpSecretKey secKey, IPbeSecretKeyDecryptorBuilderProvider decryptorBuilderProvider) : base(pubKey.GetPGPPublicKey(), pubKey.GetCertificate()) {
+		/// <summary>Constructor.</summary>
+		/// <param name="pubKey">corresponding public key component</param>
+		/// <param name="secKey">secret key</param>
+		/// <param name="decryptorBuilderProvider">for unlocking private keys</param>
+		public OpenPgpSecretKey(OpenPgpCertificate.OpenPgpComponentKey pubKey, PgpSecretKey secKey, IPbeSecretKeyDecryptorBuilderProvider decryptorBuilderProvider) : base(pubKey.PGPPublicKey, pubKey.Certificate) {
 			this.decryptorBuilderProvider = decryptorBuilderProvider;
 			this.rawSecKey = secKey;
 			this.pubKey = pubKey;
 		}
 
-		protected internal override OpenPgpCertificate.OpenPgpCertificateComponent GetPublicComponent() {
-			// return the public key component to properly map this secret key to its public key component when
-			//  the public key component is used as key in a map.
-			return pubKey;
+		protected internal override OpenPgpCertificate.OpenPgpCertificateComponent PublicComponent {
+			get {
+				// return the public key component to properly map this secret key to its public key component when
+				//  the public key component is used as key in a map.
+				return pubKey;
+			}
 		}
 
-		public override bool IsPrimaryKey() {
-			return GetPublicKey().IsPrimaryKey();
+		public override bool IsPrimaryKey {
+			get {
+				return PublicKey.IsPrimaryKey;
+			}
 		}
 
 		public override OpenPgpCertificate.OpenPgpComponentSignature GetLatestSelfSignature(Date evaluationTime) {
-			return GetPublicKey().GetLatestSelfSignature(evaluationTime);
+			return PublicKey.GetLatestSelfSignature(evaluationTime);
 		}
 
-		/*
-		 * Return the {@link OpenPGPKey} which this {@link OpenPGPSecretKey} belongs to.
-		 *
-		 * @return OpenPGPKey
-		 */
-		public virtual OpenPgpKey GetOpenPGPKey() {
-			return (OpenPgpKey)GetCertificate();
+		/// <summary>
+		/// Return the <see cref="OpenPgpKey"/> which this <see cref="OpenPgpKey.OpenPgpSecretKey"/> belongs to.
+		/// </summary>
+		/// <value>OpenPGPKey</value>
+		public virtual OpenPgpKey OpenPGPKey {
+			get {
+				return (OpenPgpKey)Certificate;
+			}
 		}
 
 		public override string ToDetailString() {
 			return "Private" + pubKey.ToDetailString();
 		}
 
-		/*
-		 * Return the underlying {@link PGPSecretKey}.
-		 *
-		 * @return secret key
-		 */
-		public virtual PgpSecretKey GetPGPSecretKey() {
-			return rawSecKey;
+		/// <summary>Return the underlying <see cref="PgpSecretKey"/>.</summary>
+		/// <value>secret key</value>
+		public virtual PgpSecretKey PGPSecretKey {
+			get {
+				return rawSecKey;
+			}
 		}
 
-		/*
-		 * Return the public {@link OpenPGPComponentKey} corresponding to this {@link OpenPGPSecretKey}.
-		 *
-		 * @return public component key
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentKey GetPublicKey() {
-			return pubKey;
+		/// <summary>
+		/// Return the public <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> corresponding to this <see cref="OpenPgpKey.OpenPgpSecretKey"/>.
+		/// </summary>
+		/// <value>public component key</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentKey PublicKey {
+			get {
+				return pubKey;
+			}
 		}
 
-		/*
-		 * If true, the secret key is not available in plain and likely needs to be decrypted by providing
-		 * a key passphrase.
-		 *
-		 * @return true if the key is locked
-		 */
-		public virtual bool IsLocked() {
-			return GetPGPSecretKey().S2kUsage != SecretKeyPacket.UsageNone;
+		/// <summary>
+		/// If true, the secret key is not available in plain and likely needs to be decrypted by providing
+		/// a key passphrase.
+		/// </summary>
+		/// <value>true if the key is locked</value>
+		public virtual bool IsLocked {
+			get {
+				return PGPSecretKey.S2kUsage != SecretKeyPacket.UsageNone;
+			}
 		}
 
-		/*
-		 * Unlock an unprotected {@link OpenPGPSecretKey}.
-		 *
-		 * @return unlocked private key
-		 * @throws PGPException if the key cannot be unlocked
-		 */
+		/// <summary>Unlock an unprotected <see cref="OpenPgpKey.OpenPgpSecretKey"/>.</summary>
+		/// <returns>unlocked private key</returns>
+		/// <exception cref="PgpException">if the key cannot be unlocked</exception>
 		public virtual OpenPgpKey.OpenPgpPrivateKey Unlock() {
 			return Unlock((char[])(null));
 		}
 
-		/*
-		 * Unlock a protected {@link OpenPGPSecretKey}.
-		 *
-		 * @param passphraseProvider provider for key passphrases
-		 * @return unlocked private key
-		 * @throws PGPException if the key cannot be unlocked
-		 */
+		/// <summary>Unlock a protected <see cref="OpenPgpKey.OpenPgpSecretKey"/>.</summary>
+		/// <param name="passphraseProvider">provider for key passphrases</param>
+		/// <returns>unlocked private key</returns>
+		/// <exception cref="PgpException">if the key cannot be unlocked</exception>
 		public virtual OpenPgpKey.OpenPgpPrivateKey Unlock(IKeyPassphraseProvider passphraseProvider) {
-			if (!IsLocked()) {
+			if (!this.IsLocked) {
 				return Unlock((char[])(null));
 			}
 			return Unlock(passphraseProvider.GetKeyPassword(this));
 		}
 
-		/*
-		 * Access the {@link PGPKeyPair} by unlocking the potentially locked secret key using the provided
-		 * passphrase. Note: If the key is not locked, it is sufficient to pass null as passphrase.
-		 *
-		 * @param passphrase passphrase or null
-		 * @return keypair containing unlocked private key
-		 * @throws PGPException if the key cannot be unlocked
-		 */
+		/// <summary>
+		/// Access the <see cref="PgpKeyPair"/> by unlocking the potentially locked secret key using the provided
+		/// passphrase. Note: If the key is not locked, it is sufficient to pass null as passphrase.
+		/// </summary>
+		/// <param name="passphrase">passphrase or null</param>
+		/// <returns>keypair containing unlocked private key</returns>
+		/// <exception cref="PgpException">if the key cannot be unlocked</exception>
 		public virtual OpenPgpKey.OpenPgpPrivateKey Unlock(char[] passphrase) {
 			SanitizeProtectionMode();
 			PbeSecretKeyDecryptor decryptor = null;
@@ -304,11 +294,11 @@ public partial class OpenPgpKey : OpenPgpCertificate {
 				if (passphrase != null) {
 					decryptor = decryptorBuilderProvider.Provide().Build(passphrase);
 				}
-				PgpPrivateKey privateKey = GetPGPSecretKey().ExtractPrivateKeyWith(decryptor);
+				PgpPrivateKey privateKey = PGPSecretKey.ExtractPrivateKeyWith(decryptor);
 				if (privateKey == null) {
 					return null;
 				}
-				PgpKeyPair unlockedKey = new PgpKeyPair(GetPGPSecretKey().PublicKey, privateKey);
+				PgpKeyPair unlockedKey = new PgpKeyPair(PGPSecretKey.PublicKey, privateKey);
 				return new OpenPgpKey.OpenPgpPrivateKey(this, unlockedKey);
 			}
 			catch (PgpException e) {
@@ -317,10 +307,10 @@ public partial class OpenPgpKey : OpenPgpCertificate {
 		}
 
 		internal void SanitizeProtectionMode() {
-			if (!IsLocked() || GetPGPSecretKey().IsExternalKey()) {
+			if (!this.IsLocked || PGPSecretKey.IsExternalKey) {
 				return;
 			}
-			PgpSecretKey secretKey = GetPGPSecretKey();
+			PgpSecretKey secretKey = PGPSecretKey;
 			S2k s2k = secretKey.S2k;
 			if (s2k == null) {
 				throw new PgpKeyValidationException("Legacy CFB using MD5 is not allowed.");
@@ -328,7 +318,7 @@ public partial class OpenPgpKey : OpenPgpCertificate {
 			if (s2k.Type == S2k.Argon2 && secretKey.S2kUsage != SecretKeyPacket.UsageAead) {
 				throw new PgpKeyValidationException("Argon2 without AEAD is not allowed.");
 			}
-			if (GetVersion() == PublicKeyPacket.Version6) {
+			if (Version == PublicKeyPacket.Version6) {
 				if (secretKey.S2kUsage == SecretKeyPacket.UsageChecksum) {
 					throw new PgpKeyValidationException("Version 6 keys MUST NOT use malleable CFB.");
 				}
@@ -338,15 +328,14 @@ public partial class OpenPgpKey : OpenPgpCertificate {
 			}
 		}
 
-		/*
-		 * Return true if the provided passphrase is correct.
-		 * Note: This method will always return false for stripped secret keys.
-		 *
-		 * @param passphrase passphrase
-		 * @return true if the passphrase is correct
-		 */
+		/// <summary>
+		/// Return true if the provided passphrase is correct.
+		/// Note: This method will always return false for stripped secret keys.
+		/// </summary>
+		/// <param name="passphrase">passphrase</param>
+		/// <returns>true if the passphrase is correct</returns>
 		public virtual bool IsPassphraseCorrect(char[] passphrase) {
-			if (passphrase != null && !IsLocked()) {
+			if (passphrase != null && !this.IsLocked) {
 				return false;
 			}
 			try {
@@ -359,9 +348,7 @@ public partial class OpenPgpKey : OpenPgpCertificate {
 		}
 	}
 
-	/*
-	 * Unlocked {@link OpenPGPSecretKey}.
-	 */
+	/// <summary>Unlocked <see cref="OpenPgpKey.OpenPgpSecretKey"/>.</summary>
 	public partial class OpenPgpPrivateKey {
 		internal readonly OpenPgpKey.OpenPgpSecretKey secretKey;
 
@@ -372,108 +359,101 @@ public partial class OpenPgpKey : OpenPgpCertificate {
 			this.unlockedKey = unlockedKey;
 		}
 
-		/*
-		 * Return the public {@link OpenPGPComponentKey} of this {@link OpenPGPPrivateKey}.
-		 *
-		 * @return public component key
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentKey GetPublicKey() {
-			return secretKey.GetPublicKey();
+		/// <summary>
+		/// Return the public <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> of this <see cref="OpenPgpKey.OpenPgpPrivateKey"/>.
+		/// </summary>
+		/// <value>public component key</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentKey PublicKey {
+			get {
+				return secretKey.PublicKey;
+			}
 		}
 
-		/*
-		 * Return the {@link OpenPGPSecretKey} in its potentially locked form.
-		 *
-		 * @return secret key
-		 */
-		public virtual OpenPgpKey.OpenPgpSecretKey GetSecretKey() {
-			return secretKey;
+		/// <summary>Return the <see cref="OpenPgpKey.OpenPgpSecretKey"/> in its potentially locked form.</summary>
+		/// <value>secret key</value>
+		public virtual OpenPgpKey.OpenPgpSecretKey SecretKey {
+			get {
+				return secretKey;
+			}
 		}
 
-		/*
-		 * Return the unlocked {@link PGPKeyPair} containing the decrypted {@link PGPPrivateKey}.
-		 *
-		 * @return unlocked private key
-		 */
-		public virtual PgpKeyPair GetKeyPair() {
-			return unlockedKey;
+		/// <summary>
+		/// Return the unlocked <see cref="PgpKeyPair"/> containing the decrypted <see cref="PgpPrivateKey"/>.
+		/// </summary>
+		/// <value>unlocked private key</value>
+		public virtual PgpKeyPair KeyPair {
+			get {
+				return unlockedKey;
+			}
 		}
 
-		/*
-		 * Return the used {@link OpenPGPImplementation}.
-		 *
-		 * @return implementation
-		 */
+		/// <summary>Return the used <see cref="OpenPgpImplementation"/>.</summary>
+		/// <returns>implementation</returns>
 		internal OpenPgpImplementation GetImplementation() {
-			return GetSecretKey().GetOpenPGPKey().implementation;
+			return SecretKey.OpenPGPKey.implementation;
 		}
 
-		/*
-		 * Return a NEW instance of the {@link OpenPGPSecretKey} locked with the new passphrase.
-		 * If the key was unprotected before, or if it was protected using AEAD, the new instance will be
-		 * protected using AEAD as well.
-		 *
-		 * @param newPassphrase new passphrase
-		 * @return new instance of the key, locked with the new passphrase
-		 * @throws PGPException if the key cannot be locked
-		 */
+		/// <summary>
+		/// Return a NEW instance of the <see cref="OpenPgpKey.OpenPgpSecretKey"/> locked with the new passphrase.
+		/// If the key was unprotected before, or if it was protected using AEAD, the new instance will be
+		/// protected using AEAD as well.
+		/// </summary>
+		/// <param name="newPassphrase">new passphrase</param>
+		/// <returns>new instance of the key, locked with the new passphrase</returns>
+		/// <exception cref="PgpException">if the key cannot be locked</exception>
 		public virtual OpenPgpKey.OpenPgpSecretKey ChangePassphrase(char[] newPassphrase) {
-			bool useAead = !secretKey.IsLocked() || secretKey.GetPGPSecretKey().S2kUsage == SecretKeyPacket.UsageAead;
+			bool useAead = !secretKey.IsLocked || secretKey.PGPSecretKey.S2kUsage == SecretKeyPacket.UsageAead;
 			return ChangePassphrase(newPassphrase, GetImplementation(), useAead);
 		}
 
-		/*
-		 * Return a NEW instance of the {@link OpenPGPSecretKey} locked with the new passphrase.
-		 *
-		 * @param newPassphrase  new passphrase
-		 * @param implementation OpenPGP implementation
-		 * @param useAEAD        whether to protect the key using AEAD
-		 * @return new instance of the key, locked with the new passphrase
-		 * @throws PGPException if the key cannot be locked
-		 */
+		/// <summary>
+		/// Return a NEW instance of the <see cref="OpenPgpKey.OpenPgpSecretKey"/> locked with the new passphrase.
+		/// </summary>
+		/// <param name="newPassphrase">new passphrase</param>
+		/// <param name="implementation">OpenPGP implementation</param>
+		/// <param name="useAEAD">whether to protect the key using AEAD</param>
+		/// <returns>new instance of the key, locked with the new passphrase</returns>
+		/// <exception cref="PgpException">if the key cannot be locked</exception>
 		public virtual OpenPgpKey.OpenPgpSecretKey ChangePassphrase(char[] newPassphrase, OpenPgpImplementation implementation, bool useAEAD) {
 			return ChangePassphrase(newPassphrase, implementation.PbeSecretKeyEncryptorFactory(useAEAD));
 		}
 
-		/*
-		 * Return a NEW instance of the {@link OpenPGPSecretKey} locked with the new passphrase.
-		 *
-		 * @param newPassphrase       new passphrase
-		 * @param keyEncryptorFactory factory for {@link PBESecretKeyEncryptor} instances
-		 * @return new instance of the key, locked with the new passphrase
-		 * @throws PGPException if the key cannot be locked
-		 */
+		/// <summary>
+		/// Return a NEW instance of the <see cref="OpenPgpKey.OpenPgpSecretKey"/> locked with the new passphrase.
+		/// </summary>
+		/// <param name="newPassphrase">new passphrase</param>
+		/// <param name="keyEncryptorFactory">factory for <see cref="PbeSecretKeyEncryptor"/> instances</param>
+		/// <returns>new instance of the key, locked with the new passphrase</returns>
+		/// <exception cref="PgpException">if the key cannot be locked</exception>
 		public virtual OpenPgpKey.OpenPgpSecretKey ChangePassphrase(char[] newPassphrase, IPbeSecretKeyEncryptorFactory keyEncryptorFactory) {
 			PbeSecretKeyEncryptor keyEncryptor;
 			if (newPassphrase == null || newPassphrase.Length == 0) {
 				keyEncryptor = null;
 			}
 			else {
-				keyEncryptor = keyEncryptorFactory.Build(newPassphrase, GetKeyPair().PublicKey.PublicKeyPacket);
+				keyEncryptor = keyEncryptorFactory.Build(newPassphrase, KeyPair.PublicKey.PublicKeyPacket);
 			}
 			return ChangePassphrase(keyEncryptor);
 		}
 
-		/*
-		 * Return a NEW instance of the {@link OpenPGPSecretKey} locked using the given {@link PBESecretKeyEncryptor}.
-		 *
-		 * @param keyEncryptor encryptor
-		 * @return new instance of the key, locked with the key encryptor
-		 * @throws PGPException if the key cannot be locked
-		 */
+		/// <summary>
+		/// Return a NEW instance of the <see cref="OpenPgpKey.OpenPgpSecretKey"/> locked using the given <see cref="PbeSecretKeyEncryptor"/>.
+		/// </summary>
+		/// <param name="keyEncryptor">encryptor</param>
+		/// <returns>new instance of the key, locked with the key encryptor</returns>
+		/// <exception cref="PgpException">if the key cannot be locked</exception>
 		public virtual OpenPgpKey.OpenPgpSecretKey ChangePassphrase(PbeSecretKeyEncryptor keyEncryptor) {
-			PgpSecretKey encrypted = new PgpSecretKey(GetKeyPair().PrivateKey, GetKeyPair().PublicKey, GetImplementation().PgpDigestCalculatorProvider().Get(IHashAlgorithmTags.SHA1), GetSecretKey().IsPrimaryKey(), keyEncryptor);
-			OpenPgpKey.OpenPgpSecretKey sk = new OpenPgpKey.OpenPgpSecretKey(GetSecretKey().GetPublicKey(), encrypted, GetImplementation().PbeSecretKeyDecryptorBuilderProvider());
+			PgpSecretKey encrypted = new PgpSecretKey(KeyPair.PrivateKey, KeyPair.PublicKey, GetImplementation().PgpDigestCalculatorProvider().Get(IHashAlgorithmTags.Sha1), SecretKey.IsPrimaryKey, keyEncryptor);
+			OpenPgpKey.OpenPgpSecretKey sk = new OpenPgpKey.OpenPgpSecretKey(SecretKey.PublicKey, encrypted, GetImplementation().PbeSecretKeyDecryptorBuilderProvider());
 			sk.SanitizeProtectionMode();
 			return sk;
 		}
 
-		/*
-		 * Return a NEW instance of the {@link OpenPGPSecretKey} with removed passphrase protection.
-		 *
-		 * @return unlocked new instance of the key
-		 * @throws PGPException if the key cannot be unlocked
-		 */
+		/// <summary>
+		/// Return a NEW instance of the <see cref="OpenPgpKey.OpenPgpSecretKey"/> with removed passphrase protection.
+		/// </summary>
+		/// <returns>unlocked new instance of the key</returns>
+		/// <exception cref="PgpException">if the key cannot be unlocked</exception>
 		public virtual OpenPgpKey.OpenPgpSecretKey RemovePassphrase() {
 			return ChangePassphrase((PbeSecretKeyEncryptor)(null));
 		}

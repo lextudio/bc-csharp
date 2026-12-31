@@ -71,7 +71,9 @@ public partial class SaberParameters : IKemParameters {
 		return defaultKeySize;
 	}
 
-	public virtual SaberEngine GetEngine() {
-		return engine;
+	public virtual SaberEngine Engine {
+		get {
+			return engine;
+		}
 	}
 }

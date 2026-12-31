@@ -15,25 +15,25 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * Represents the ASN.1 structure TBSCertificateLogEntry.
- * <p>
- * TBSCertificateLogEntry ::= SEQUENCE {
- * version               [0] EXPLICIT Version DEFAULT v1,
- * issuer                    Name,
- * validity                  Validity,
- * subject                   Name,
- * subjectPublicKeyAlgorithm AlgorithmIdentifier,
- * subjectPublicKeyInfoHash  OCTET STRING,
- * issuerUniqueID        [1] IMPLICIT UniqueIdentifier OPTIONAL,
- * subjectUniqueID       [2] IMPLICIT UniqueIdentifier OPTIONAL,
- * extensions            [3] EXPLICIT Extensions OPTIONAL
- * }
- * <p>
- * This structure is similar to the TBSCertificate defined in
- * {@link org.bouncycastle.asn1.x509.TBSCertificate}, but replaces the
- * SubjectPublicKeyInfo with a hash of the SubjectPublicKeyInfo.
- */
+/// <summary>Represents the ASN.1 structure TBSCertificateLogEntry.</summary>
+/// <remarks>
+/// <para>
+/// TBSCertificateLogEntry ::= SEQUENCE {
+/// version               [0] EXPLICIT Version DEFAULT v1,
+/// issuer                    Name,
+/// validity                  Validity,
+/// subject                   Name,
+/// subjectPublicKeyAlgorithm AlgorithmIdentifier,
+/// subjectPublicKeyInfoHash  OCTET STRING,
+/// issuerUniqueID        [1] IMPLICIT UniqueIdentifier OPTIONAL,
+/// subjectUniqueID       [2] IMPLICIT UniqueIdentifier OPTIONAL,
+/// extensions            [3] EXPLICIT Extensions OPTIONAL
+/// }
+/// </para><para>
+/// This structure is similar to the TBSCertificate defined in
+/// <see cref="TbsCertificateStructure"/>, but replaces the
+/// SubjectPublicKeyInfo with a hash of the SubjectPublicKeyInfo.</para>
+/// </remarks>
 public partial class TbsCertificateLogEntry : Asn1Encodable {
 	private DerInteger version;
 
@@ -84,7 +84,7 @@ public partial class TbsCertificateLogEntry : Asn1Encodable {
 		subjectPublicKeyInfoHash = Asn1OctetString.GetInstance(seq.GetObjectAt(index++));
 		int lastTagNo = 0;
 		while (index < seq.Count) {
-			Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.ContextSpecific);
 			if (tagged.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tagged.TagNo + "] repeated or out of order");
 			}
@@ -105,17 +105,16 @@ public partial class TbsCertificateLogEntry : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Convenience constructor that mirrors the per-entry fields of an existing
-	 * {@link TBSCertificate}, substituting the SubjectPublicKeyInfo with the
-	 * supplied hash. Version, issuer, validity, subject, the public-key
-	 * algorithm, unique IDs and extensions are copied from {@code tbsCert};
-	 * the serial number and outer signature algorithm carried by the
-	 * TBSCertificate are intentionally not represented here.
-	 *
-	 * @param tbsCert TBSCertificate to copy the shared fields from.
-	 * @param subjectPublicKeyInfoHash hash of the encoded SubjectPublicKeyInfo.
-	 */
+	/// <summary>
+	/// Convenience constructor that mirrors the per-entry fields of an existing
+	/// <see cref="TbsCertificateStructure"/>, substituting the SubjectPublicKeyInfo with the
+	/// supplied hash. Version, issuer, validity, subject, the public-key
+	/// algorithm, unique IDs and extensions are copied from <c>tbsCert</c>;
+	/// the serial number and outer signature algorithm carried by the
+	/// TBSCertificate are intentionally not represented here.
+	/// </summary>
+	/// <param name="tbsCert">TBSCertificate to copy the shared fields from.</param>
+	/// <param name="subjectPublicKeyInfoHash">hash of the encoded SubjectPublicKeyInfo.</param>
 	public TbsCertificateLogEntry(TbsCertificateStructure tbsCert, byte[] subjectPublicKeyInfoHash) : this(tbsCert.VersionNumber, X500Name.GetInstance(tbsCert.Issuer), tbsCert.Validity, X500Name.GetInstance(tbsCert.Subject), tbsCert.SubjectPublicKeyInfo.Algorithm, new DerOctetString(subjectPublicKeyInfoHash), tbsCert.IssuerUniqueID, tbsCert.SubjectUniqueID, Extensions.GetInstance(tbsCert.Extensions)) {
 	}
 
@@ -135,12 +134,16 @@ public partial class TbsCertificateLogEntry : Asn1Encodable {
 		return version;
 	}
 
-	public virtual X500Name GetIssuer() {
-		return issuer;
+	public virtual X500Name Issuer {
+		get {
+			return issuer;
+		}
 	}
 
-	public virtual Validity GetValidity() {
-		return validity;
+	public virtual Validity Validity {
+		get {
+			return validity;
+		}
 	}
 
 	public virtual X500Name GetSubject() {
@@ -151,16 +154,22 @@ public partial class TbsCertificateLogEntry : Asn1Encodable {
 		return subjectPublicKeyAlgorithm;
 	}
 
-	public virtual Asn1OctetString GetSubjectPublicKeyInfoHash() {
-		return subjectPublicKeyInfoHash;
+	public virtual Asn1OctetString SubjectPublicKeyInfoHash {
+		get {
+			return subjectPublicKeyInfoHash;
+		}
 	}
 
-	public virtual DerBitString GetIssuerUniqueID() {
-		return issuerUniqueID;
+	public virtual DerBitString IssuerUniqueID {
+		get {
+			return issuerUniqueID;
+		}
 	}
 
-	public virtual DerBitString GetSubjectUniqueID() {
-		return subjectUniqueID;
+	public virtual DerBitString SubjectUniqueID {
+		get {
+			return subjectUniqueID;
+		}
 	}
 
 	public virtual Extensions GetExtensions() {

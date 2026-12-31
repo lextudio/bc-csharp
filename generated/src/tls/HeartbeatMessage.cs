@@ -5,11 +5,11 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 public partial class HeartbeatMessage {
-	public static HeartbeatMessage Create(TlsContext context, short type, byte[] payload) {
+	public static HeartbeatMessage Create(ITlsContext context, short type, byte[] payload) {
 		return Create(context, type, payload, 16);
 	}
 
-	public static HeartbeatMessage Create(TlsContext context, short type, byte[] payload, int paddingLength) {
+	public static HeartbeatMessage Create(ITlsContext context, short type, byte[] payload, int paddingLength) {
 		byte[] padding = context.NonceGenerator.GenerateNonce(paddingLength);
 		return new HeartbeatMessage(type, payload, padding);
 	}
@@ -56,13 +56,9 @@ public partial class HeartbeatMessage {
 		}
 	}
 
-	/*
-	 * Encode this {@link HeartbeatMessage} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="HeartbeatMessage"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(type, output_);
@@ -72,14 +68,10 @@ public partial class HeartbeatMessage {
 		output_.Write(padding);
 	}
 
-	/*
-	 * Parse a {@link HeartbeatMessage} from an {@link InputStream}.
-	 *
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link HeartbeatMessage} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse a <see cref="HeartbeatMessage"/> from an <c>InputStream</c>.</summary>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="HeartbeatMessage"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static HeartbeatMessage Parse(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short type = TlsUtilities.ReadUint8(input_);

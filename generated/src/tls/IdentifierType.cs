@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 6066
- */
+/// <summary>RFC 6066</summary>
 public partial class IdentifierType {
 	public const short pre_agreed = 0;
 

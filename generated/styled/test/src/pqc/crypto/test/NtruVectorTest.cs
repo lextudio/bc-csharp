@@ -1,0 +1,115 @@
+using System.Collections.Generic;
+
+using NUnit.Framework;
+
+using Org.BouncyCastle.Asn1.Oiw;
+using Org.BouncyCastle.Asn1.X509;
+using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Crypto.Utilities;
+using Org.BouncyCastle.Pqc.Crypto.Ntru;
+using Org.BouncyCastle.Pqc.Crypto.Utilities;
+using Org.BouncyCastle.Security;
+using Org.BouncyCastle.Utilities;
+using Org.BouncyCastle.Utilities.Encoders;
+
+namespace Org.BouncyCastle.Pqc.Crypto.Tests
+{
+    [TestFixture]
+    public class NtruVectorTest
+    {
+        private static readonly Dictionary<string, NtruParameters> Parameters = new Dictionary<string, NtruParameters>()
+        {
+            { "ntruhps2048509/PQCkemKAT_935.rsp", NtruParameters.NtruHps2048509 },
+            { "ntruhps2048677/PQCkemKAT_1234.rsp", NtruParameters.NtruHps2048677 },
+            { "ntruhps4096821/PQCkemKAT_1590.rsp", NtruParameters.NtruHps4096821 },
+            { "ntruhps40961229/PQCkemKAT_2366.rsp", NtruParameters.NtruHps40961229 },
+            { "ntruhrss701/PQCkemKAT_1450.rsp", NtruParameters.NtruHrss701 },
+            { "ntruhrss1373/PQCkemKAT_2983.rsp", NtruParameters.NtruHrss1373 },
+        };
+        
+        [Test]
+        public void TestParameters()
+        {
+            Assert.AreEqual(256, NtruParameters.NtruHps2048509.DefaultKeySize);
+            Assert.AreEqual(256, NtruParameters.NtruHps2048677.DefaultKeySize);
+            Assert.AreEqual(256, NtruParameters.NtruHps4096821.DefaultKeySize);
+            Assert.AreEqual(256, NtruParameters.NtruHps40961229.DefaultKeySize);
+            Assert.AreEqual(256, NtruParameters.NtruHrss701.DefaultKeySize);
+            Assert.AreEqual(256, NtruParameters.NtruHrss1373.DefaultKeySize);
+        }
+
+        private static readonly IEnumerable<string> TestVectorFiles = Parameters.Keys;
+
+        [Test]
+        public void TestPrivInfoGeneration()
+        {
+            SecureRandom random = new SecureRandom();
+            PqcOtherInfoGenerator.PartyU partyU = new PqcOtherInfoGenerator.PartyU(NtruParameters.NtruHrss701,
+                new AlgorithmIdentifier(IOiwObjectIdentifiers.IdSha1), Hex.Decode("beef"), Hex.Decode("cafe"), random);
+            byte[] partA = partyU.SuppPrivInfoPartA;
+            PqcOtherInfoGenerator.PartyV partyV = new PqcOtherInfoGenerator.PartyV(NtruParameters.NtruHrss701,
+                new AlgorithmIdentifier(IOiwObjectIdentifiers.IdSha1), Hex.Decode("beef"), Hex.Decode("cafe"), random);
+            byte[] partB = partyV.GetSuppPrivInfoPartB(partA);
+            DerOtherInfo otherInfoU = partyU.Generate(partB);
+            DerOtherInfo otherInfoV = partyV.Generate();
+            Assert.True(Arrays.AreEqual(otherInfoU.Encoded, otherInfoV.Encoded));
+        }
+
+        [TestCaseSource(nameof(TestVectorFiles))]
+        [Parallelizable(ParallelScope.All)]
+        public void TV(string testVectorPath) =>
+            PqcTestUtilities.RunTestVectors("pqc/crypto/ntru", testVectorPath, sampleOnly: true, RunTestVector);
+
+        private static void RunTestVector(string path, Dictionary<string, string> data)
+        {
+            string count = data["count"];
+            byte[] seed = Hex.Decode(data["seed"]);
+            byte[] pk = Hex.Decode(data["pk"]);
+            byte[] ct = Hex.Decode(data["ct"]);
+            byte[] sk = Hex.Decode(data["sk"]);
+            byte[] ss = Hex.Decode(data["ss"]);
+
+            NistSecureRandom random = new NistSecureRandom(seed, null);
+            NtruParameters ntruParameters = Parameters[path];
+
+            // Test keygen
+            NtruKeyGenerationParameters keygenParameters =
+                new NtruKeyGenerationParameters(random, ntruParameters);
+
+            NtruKeyPairGenerator keygen = new NtruKeyPairGenerator();
+            keygen.Init(keygenParameters);
+            AsymmetricCipherKeyPair keyPair = keygen.GenerateKeyPair();
+
+            NtruPublicKeyParameters pubParams = (NtruPublicKeyParameters)keyPair.Public;
+            NtruPrivateKeyParameters privParams = (NtruPrivateKeyParameters)keyPair.Private;
+
+            Assert.True(Arrays.AreEqual(pk, pubParams.GetEncoded()), $"{path} {count} : public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.GetEncoded()), $"{path} {count} : private key");
+
+            var publicKeyRT = (NtruPublicKeyParameters)PqcPublicKeyFactory.CreateKey(
+                PqcSubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(pubParams));
+            var privateKeyRT = (NtruPrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(
+                PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo(privParams));
+
+            Assert.True(Arrays.AreEqual(pk, publicKeyRT.GetEncoded()), $"{path} {count} : public key (round-trip)");
+            Assert.True(Arrays.AreEqual(sk, privateKeyRT.GetEncoded()), $"{path} {count} : private key (round-trip)");
+
+            // Test encapsulate
+            NtruKemGenerator encapsulator = new NtruKemGenerator(random);
+            ISecretWithEncapsulation encapsulation = encapsulator.GenerateEncapsulated(
+                NtruPublicKeyParameters.FromEncoding(ntruParameters, pk));
+            byte[] generatedSecret = encapsulation.Secret;
+            byte[] generatedCiphertext = encapsulation.Encapsulation;
+
+            Assert.AreEqual(generatedSecret.Length, ntruParameters.DefaultKeySize / 8);
+            Assert.True(Arrays.AreEqual(ss, generatedSecret), $"{path} {count} : generated secret");
+            Assert.True(Arrays.AreEqual(ct, generatedCiphertext), $"{path} {count} : ciphertext");
+
+            // Test decapsulate
+            NtruKemExtractor decapsulator = new NtruKemExtractor(
+                NtruPrivateKeyParameters.FromEncoding(ntruParameters, sk));
+            byte[] extractedSecret = decapsulator.ExtractSecret(ct);
+            Assert.True(Arrays.AreEqual(ss, extractedSecret), $"{path} {count} : extracted secret");
+        }
+    }
+}

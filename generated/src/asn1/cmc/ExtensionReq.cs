@@ -8,11 +8,11 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using Extension = Org.BouncyCastle.Asn1.X509.Extension;
 
-/*
- * <pre>
- *   ExtensionReq ::= SEQUENCE SIZE (1..MAX) OF Extension
- * </pre>
- */
+/// <summary>
+/// <code>
+///   ExtensionReq ::= SEQUENCE SIZE (1..MAX) OF Extension
+/// </code>
+/// </summary>
 public partial class ExtensionReq : Asn1Encodable {
 	private readonly Extension[] extensions;
 
@@ -30,11 +30,8 @@ public partial class ExtensionReq : Asn1Encodable {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Construct a ExtensionReq object containing one Extension.
-	 *
-	 * @param Extension the Extension to be contained.
-	 */
+	/// <summary>Construct a ExtensionReq object containing one Extension.</summary>
+	/// <param name="Extension">the Extension to be contained.</param>
 	public ExtensionReq(Extension Extension) {
 		this.extensions = new Extension[] { Extension };
 	}

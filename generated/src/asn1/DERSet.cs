@@ -2,16 +2,16 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A DER encoded SET object
- * <p>
- * For X.690 syntax rules, see {@link ASN1Set}.
- * </p><p>
- * For short: Constructing this form does sort the supplied elements,
- * and the sorting happens also before serialization (if necesssary).
- * This is different from the way {@link BERSet},{@link DLSet} does things.
- * </p>
- */
+/// <summary>A DER encoded SET object</summary>
+/// <remarks>
+/// <para>
+/// For X.690 syntax rules, see <see cref="Asn1Set"/>.
+/// </para><para>
+/// For short: Constructing this form does sort the supplied elements,
+/// and the sorting happens also before serialization (if necesssary).
+/// This is different from the way <see cref="BerSet"/>,<see cref="DLSet"/> does things.
+/// </para>
+/// </remarks>
 public partial class DerSet : Asn1Set {
 	internal DerSet(Asn1EncodableVector elementVector, bool doSort) : base(elementVector, doSort) {
 	}
@@ -28,30 +28,22 @@ public partial class DerSet : Asn1Set {
 
 	private int contentsLength = -1;
 
-	/*
-	 * create an empty set
-	 */
+	/// <summary>create an empty set</summary>
 	public DerSet() {
 	}
 
-	/*
-	 * create a set containing one object
-	 * @param element the object to go in the set
-	 */
+	/// <summary>create a set containing one object</summary>
+	/// <param name="element">the object to go in the set</param>
 	public DerSet(Asn1Encodable element) : base(element) {
 	}
 
-	/*
-	 * create a set containing a vector of objects.
-	 * @param elementVector the vector of objects to make up the set.
-	 */
+	/// <summary>create a set containing a vector of objects.</summary>
+	/// <param name="elementVector">the vector of objects to make up the set.</param>
 	public DerSet(Asn1EncodableVector elementVector) : base(elementVector, true) {
 	}
 
-	/*
-	 * create a set containing an array of objects.
-	 * @param elements the array of objects to make up the set.
-	 */
+	/// <summary>create a set containing an array of objects.</summary>
+	/// <param name="elements">the array of objects to make up the set.</param>
 	public DerSet(params Asn1Encodable[] elements) : base(elements, true) {
 	}
 
@@ -84,7 +76,7 @@ public partial class DerSet : Asn1Set {
 	 * we also have to specify CONSTRUCTED, and the objects length.
 	 */
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteIdentifier(withTag, IBerTags.CONSTRUCTED | IBerTags.SET);
+		@out.WriteIdentifier(withTag, IBerTags.Constructed | IBerTags.Set);
 		DerOutputStream derOut = @out.GetDERSubStream();
 		int count = elements.Length;
 		if (contentsLength >= 0 || count > 16) {

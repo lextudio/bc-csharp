@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Internal.Asn1.Iso;
 using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
-/*
- * OIDS from  ISO/IEC 10118-3:2004 and ISO/IEC 18033-2:2006/Amd 2:2026
- */
+/// <summary>OIDS from  ISO/IEC 10118-3:2004 and ISO/IEC 18033-2:2006/Amd 2:2026</summary>
 public partial interface IIsoiecObjectIdentifiers {
 	public static readonly DerObjectIdentifier iso_encryption_algorithms = new DerObjectIdentifier("1.0.10118");
 
@@ -17,20 +15,20 @@ public partial interface IIsoiecObjectIdentifiers {
 
 	public static readonly DerObjectIdentifier whirlpool = IIsoiecObjectIdentifiers.hash_algorithms.Branch("55");
 
-	/*
-	 *   -- ISO/IEC 18033-2 arc
-
-	is18033-2 OID ::= { iso(1) standard(0) is18033(18033) part2(2) }
-	 */
+	/// <summary>
+	/// -- ISO/IEC 18033-2 arc
+	///
+	///         is18033-2 OID ::= { iso(1) standard(0) is18033(18033) part2(2) }
+	/// </summary>
 	public static readonly DerObjectIdentifier is18033_2 = new DerObjectIdentifier("1.0.18033.2");
 
 	public static readonly DerObjectIdentifier id_ac_generic_hybrid = IIsoiecObjectIdentifiers.is18033_2.Branch("1.2");
 
-	/*
-	 *   id-kem OID ::= { is18033-2 key-encapsulation-mechanism(2) }
-	 *
-	 *   The other KEMs registered under the id-kem arc by ISO/IEC 18033-2 Annex A
-	 */
+	/// <summary>
+	/// id-kem OID ::= { is18033-2 key-encapsulation-mechanism(2) }
+	///
+	///   The other KEMs registered under the id-kem arc by ISO/IEC 18033-2 Annex A
+	/// </summary>
 	public static readonly DerObjectIdentifier id_kem = IIsoiecObjectIdentifiers.is18033_2.Branch("2");
 
 	public static readonly DerObjectIdentifier id_kem_ecies = IIsoiecObjectIdentifiers.id_kem.Branch("1");
@@ -43,10 +41,10 @@ public partial interface IIsoiecObjectIdentifiers {
 
 	public static readonly DerObjectIdentifier id_kem_face = IIsoiecObjectIdentifiers.id_kem.Branch("5");
 
-	/*
-	 *   -- Classic McEliece (ISO/IEC 18033-2:2006/Amd 2:2026, Clause 13)
-	 *   id-kem-cm OID ::= { id-kem cm(6) }
-	 */
+	/// <summary>
+	/// -- Classic McEliece (ISO/IEC 18033-2:2006/Amd 2:2026, Clause 13)
+	///   id-kem-cm OID ::= { id-kem cm(6) }
+	/// </summary>
 	public static readonly DerObjectIdentifier id_kem_cm = IIsoiecObjectIdentifiers.id_kem.Branch("6");
 
 	public static readonly DerObjectIdentifier mceliece460896 = IIsoiecObjectIdentifiers.id_kem_cm.Branch("1");
@@ -81,10 +79,10 @@ public partial interface IIsoiecObjectIdentifiers {
 
 	public static readonly DerObjectIdentifier mceliece8192128pcf = IIsoiecObjectIdentifiers.id_kem_cm.Branch("16");
 
-	/*
-	 *   -- FrodoKEM (ISO/IEC 18033-2:2006/Amd 2:2026, Clause 14)
-	 *   id-kem-frodokem OID ::= { id-kem frodokem(7) }
-	 */
+	/// <summary>
+	/// -- FrodoKEM (ISO/IEC 18033-2:2006/Amd 2:2026, Clause 14)
+	///   id-kem-frodokem OID ::= { id-kem frodokem(7) }
+	/// </summary>
 	public static readonly DerObjectIdentifier id_kem_frodokem = IIsoiecObjectIdentifiers.id_kem.Branch("7");
 
 	public static readonly DerObjectIdentifier frodokem976_shake = IIsoiecObjectIdentifiers.id_kem_frodokem.Branch("1");

@@ -7,11 +7,11 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * ObjectDataSequence ::= SEQUENCE OF ObjectData
- * </pre>
- */
+/// <summary>
+/// <code>
+/// ObjectDataSequence ::= SEQUENCE OF ObjectData
+/// </code>
+/// </summary>
 public partial class ObjectDataSequence : Asn1Encodable, global::Org.BouncyCastle.Utilities.IIterable<Asn1Encodable> {
 	private readonly Asn1Encodable[] dataSequence;
 

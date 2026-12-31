@@ -11,7 +11,7 @@ internal partial class ConstructedBitStream : InputStream {
 
 	private int m_padBits = 0;
 
-	private Asn1BitStringParser m_currentParser;
+	private IAsn1BitStringParser m_currentParser;
 
 	private InputStream m_currentStream;
 
@@ -86,7 +86,7 @@ internal partial class ConstructedBitStream : InputStream {
 		}
 	}
 
-	private Asn1BitStringParser GetNextParser() {
+	private IAsn1BitStringParser GetNextParser() {
 		IAsn1Convertible asn1Obj = m_parser.ReadObject();
 		if (asn1Obj == null) {
 			if (m_octetAligned && m_padBits != 0) {
@@ -94,11 +94,11 @@ internal partial class ConstructedBitStream : InputStream {
 			}
 			return null;
 		}
-		if (asn1Obj is Asn1BitStringParser) {
+		if (asn1Obj is IAsn1BitStringParser) {
 			if (m_padBits != 0) {
 				throw new System.IO.IOException("only the last nested bitstring can have padding");
 			}
-			return (Asn1BitStringParser)asn1Obj;
+			return (IAsn1BitStringParser)asn1Obj;
 		}
 		throw new System.IO.IOException("unknown object encountered: " + asn1Obj.GetType());
 	}

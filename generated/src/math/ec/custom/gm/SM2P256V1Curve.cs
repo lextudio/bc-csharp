@@ -5,7 +5,7 @@ using AbstractECLookupTable = Org.BouncyCastle.Math.EC.AbstractECLookupTable;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
-using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
+using IECLookupTable = Org.BouncyCastle.Math.EC.IECLookupTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using IECConstants = Org.BouncyCastle.Math.EC.IECConstants;
@@ -15,9 +15,9 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 public partial class SM2P256V1Curve : global::Org.BouncyCastle.Math.EC.AbstractFpCurve {
 	public static readonly BigInteger q = SM2P256V1FieldElement.Q;
 
-	private const int SM2P256V1_DEFAULT_COORDS = ECCurve.COORD_JACOBIAN;
+	private const int SM2P256V1_DEFAULT_COORDS = ECCurve.CoordJacobian;
 
-	private static readonly ECFieldElement[] SM2P256V1_AFFINE_ZS = new ECFieldElement[] { new SM2P256V1FieldElement(IECConstants.ONE) };
+	private static readonly ECFieldElement[] SM2P256V1_AFFINE_ZS = new ECFieldElement[] { new SM2P256V1FieldElement(IECConstants.One) };
 
 	protected SM2P256V1Point m_infinity;
 
@@ -36,7 +36,7 @@ public partial class SM2P256V1Curve : global::Org.BouncyCastle.Math.EC.AbstractF
 
 	public override bool SupportsCoordinateSystem(int coord) {
 		switch (coord) {
-		case ECCurve.COORD_JACOBIAN:
+		case ECCurve.CoordJacobian:
 			return true;
 		default:
 			return false;
@@ -126,7 +126,7 @@ public partial class SM2P256V1Curve : global::Org.BouncyCastle.Math.EC.AbstractF
 		internal readonly SM2P256V1Curve outer_;
 	}
 
-	public override ECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
+	public override IECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
 		int FE_INTS = 8;
 		int[] table = new int[len * FE_INTS * 2];
 		{

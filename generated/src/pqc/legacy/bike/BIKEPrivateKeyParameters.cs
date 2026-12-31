@@ -13,29 +13,32 @@ public partial class BikePrivateKeyParameters : BikeKeyParameters {
 	// sigma
 	private byte[] sigma;
 
-	/*
-	 * Constructor.
-	 *
-	 * @param h0    h0
-	 * @param h1    h1
-	 * @param sigma random bytes sigma
-	 */
+	/// <summary>Constructor.</summary>
+	/// <param name="h0">h0</param>
+	/// <param name="h1">h1</param>
+	/// <param name="sigma">random bytes sigma</param>
 	public BikePrivateKeyParameters(BikeParameters bikeParameters, byte[] h0, byte[] h1, byte[] sigma) : base(true, bikeParameters) {
 		this.h0 = Arrays.Clone(h0);
 		this.h1 = Arrays.Clone(h1);
 		this.sigma = Arrays.Clone(sigma);
 	}
 
-	public virtual byte[] GetH0() {
-		return h0;
+	public virtual byte[] H0 {
+		get {
+			return h0;
+		}
 	}
 
-	public virtual byte[] GetH1() {
-		return h1;
+	public virtual byte[] H1 {
+		get {
+			return h1;
+		}
 	}
 
-	public virtual byte[] GetSigma() {
-		return sigma;
+	public virtual byte[] Sigma {
+		get {
+			return sigma;
+		}
 	}
 
 	public virtual byte[] GetEncoded() {

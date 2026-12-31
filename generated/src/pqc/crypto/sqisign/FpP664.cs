@@ -2,34 +2,36 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The GF(p) kernels of {@link Fp2Field} for the SQIsign v3 parameter set p664_17, p = 17 * 2^664 - 1 (NIST
- * security level V): Montgomery multiplication, addition and subtraction.
- * <p>
- * Representation: radix 2^28, 24 int limbs, R = 2^672. A cell holds a representative v of x R mod p with
- * 0 &lt;= v &lt; 2p; limbs 0 to 22 lie in [0, 2^28) and limb 23 holds v &gt;&gt; 644, which is below 0x2200000, so
- * every v has one limb form. Every method reads and writes limbs 0 to 23 only, takes its inputs in this form
- * and returns its output in it; the output array may be either input array, or both.
- * </p>
- * <p>
- * {@link #mul} scans the product column by column with Montgomery-friendly reduction: p = -1 mod 2^28, so the
- * quotient digit of column j is its own low 28 bits, and since p + 1 = 0x1100000 * 2^644, the digit times 0x1100000 is
- * added at column j + 23. The result is (a b + V p) / R &lt; 4p^2 / R + p &lt; 2p, because R &gt; 4p (R / 4p
- * is about 2^1.9). Every column sum, carry included, is below 2^61, so the long accumulator cannot overflow.
- * {@link #add} computes a + b - 2p and {@link #sub} a - b, each then adding 2p back when the result is
- * negative; their intermediate values stay below 2^31 in absolute value.
- * </p>
- * <p>
- * The branches are the loop bounds, which depend only on p, so the time taken does not depend on the values.
- * Generated code, do not edit by hand: the bodies are the frozen int.e multiplication and int.add.l / int.sub.l
- * kernels against which this representation was measured, each renamed.
- * </p>
- */
+/// <summary>
+/// The GF(p) kernels of <see cref="Fp2Field"/> for the SQIsign v3 parameter set p664_17, p = 17 * 2^664 - 1 (NIST
+/// security level V): Montgomery multiplication, addition and subtraction.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Representation: radix 2^28, 24 int limbs, R = 2^672. A cell holds a representative v of x R mod p with
+/// 0 &lt;= v &lt; 2p; limbs 0 to 22 lie in [0, 2^28) and limb 23 holds v &gt;&gt; 644, which is below 0x2200000, so
+/// every v has one limb form. Every method reads and writes limbs 0 to 23 only, takes its inputs in this form
+/// and returns its output in it; the output array may be either input array, or both.
+/// </para>
+/// <para>
+/// <c>mul</c> scans the product column by column with Montgomery-friendly reduction: p = -1 mod 2^28, so the
+/// quotient digit of column j is its own low 28 bits, and since p + 1 = 0x1100000 * 2^644, the digit times 0x1100000 is
+/// added at column j + 23. The result is (a b + V p) / R &lt; 4p^2 / R + p &lt; 2p, because R &gt; 4p (R / 4p
+/// is about 2^1.9). Every column sum, carry included, is below 2^61, so the long accumulator cannot overflow.
+/// <c>add</c> computes a + b - 2p and <c>sub</c> a - b, each then adding 2p back when the result is
+/// negative; their intermediate values stay below 2^31 in absolute value.
+/// </para>
+/// <para>
+/// The branches are the loop bounds, which depend only on p, so the time taken does not depend on the values.
+/// Generated code, do not edit by hand: the bodies are the frozen int.e multiplication and int.add.l / int.sub.l
+/// kernels against which this representation was measured, each renamed.
+/// </para>
+/// </remarks>
 internal sealed partial class FpP664 {
 	private FpP664() {
 	}
 
-	/* z = a b / R mod p. */
+	/// <summary>z = a b / R mod p.</summary>
 	internal static void Mul(int[] a, int[] b, int[] z) {
 		long a0 = a[0];
 		long b0 = b[0];
@@ -250,7 +252,7 @@ internal sealed partial class FpP664 {
 		z[23] = (int)t;
 	}
 
-	/* z = a + b mod p. */
+	/// <summary>z = a + b mod p.</summary>
 	internal static void Add(int[] a, int[] b, int[] z) {
 		int M = 0xfffffff;
 		long t = 2;
@@ -272,7 +274,7 @@ internal sealed partial class FpP664 {
 		z[23] = (int)u;
 	}
 
-	/* z = a - b mod p. */
+	/// <summary>z = a - b mod p.</summary>
 	internal static void Sub(int[] a, int[] b, int[] z) {
 		int M = 0xfffffff;
 		long t = 0;

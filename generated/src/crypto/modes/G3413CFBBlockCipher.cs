@@ -7,10 +7,10 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using StreamBlockCipher = Org.BouncyCastle.Crypto.StreamBlockCipher;
 
-/*
- * An implementation of the CFB mode for GOST 3412 2015 cipher.
- * See  <a href="https://www.tc26.ru/standard/gost/GOST_R_3413-2015.pdf">GOST R 3413 2015</a>
- */
+/// <summary>
+/// An implementation of the CFB mode for GOST 3412 2015 cipher.
+/// See  <see href="https://www.tc26.ru/standard/gost/GOST_R_3413-2015.pdf">GOST R 3413 2015</see>
+/// </summary>
 public partial class G3413cfbBlockCipher : StreamBlockCipher {
 	private readonly int s;
 
@@ -34,20 +34,14 @@ public partial class G3413cfbBlockCipher : StreamBlockCipher {
 
 	private int byteCount;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param cipher base cipher
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="cipher">base cipher</param>
 	public G3413cfbBlockCipher(IBlockCipher cipher) : this(cipher, cipher.GetBlockSize() * 8) {
 	}
 
-	/*
-	 * Base constructor with specific block size.
-	 *
-	 * @param cipher base cipher
-	 * @param bitBlockSize basic unit (defined as s)
-	 */
+	/// <summary>Base constructor with specific block size.</summary>
+	/// <param name="cipher">base cipher</param>
+	/// <param name="bitBlockSize">basic unit (defined as s)</param>
 	public G3413cfbBlockCipher(IBlockCipher cipher, int bitBlockSize) : base(cipher) {
 		if (bitBlockSize < 0 || bitBlockSize > cipher.GetBlockSize() * 8) {
 			throw new System.ArgumentException("Parameter bitBlockSize must be in range 0 < bitBlockSize <= " + cipher.GetBlockSize() * 8);
@@ -58,21 +52,20 @@ public partial class G3413cfbBlockCipher : StreamBlockCipher {
 		inBuf = new byte[GetBlockSize()];
 	}
 
-	/*
-	 * Initialise the cipher and initialisation vector R.
-	 * If an IV isn't passed as part of the parameter, the IV will be all zeros.
-	 * An IV which is too short is handled in FIPS compliant fashion.
-	 * R_init = IV, and R1 = R_init
-	 *
-	 * @param forEncryption ignored because encryption and decryption are same
-	 * @param params        the key and other data required by the cipher.
-	 * @throws IllegalArgumentException
-	 */
+	/// <summary>
+	/// Initialise the cipher and initialisation vector R.
+	/// If an IV isn't passed as part of the parameter, the IV will be all zeros.
+	/// An IV which is too short is handled in FIPS compliant fashion.
+	/// R_init = IV, and R1 = R_init
+	/// </summary>
+	/// <param name="forEncryption">ignored because encryption and decryption are same</param>
+	/// <param name="params">the key and other data required by the cipher.</param>
+	/// <remarks>Throws <c>IllegalArgumentException</c></remarks>
 	public override void Init(bool forEncryption, ICipherParameters @params) {
 		this.forEncryption = forEncryption;
 		if (@params is ParametersWithIV) {
 			ParametersWithIV ivParam = (ParametersWithIV)@params;
-			byte[] iv = ivParam.GetIV();
+			byte[] iv = ivParam.IV;
 			if (iv.Length < blockSize) {
 				throw new System.ArgumentException("Parameter m must blockSize <= m");
 			}
@@ -97,19 +90,17 @@ public partial class G3413cfbBlockCipher : StreamBlockCipher {
 		initialized = true;
 	}
 
-	/*
-	 * allocate memory for R and R_init arrays
-	 */
+	/// <summary>allocate memory for R and R_init arrays</summary>
 	private void InitArrays() {
 		R = new byte[m];
 		R_init = new byte[m];
 	}
 
-	/*
-	 * this method sets default values to <b>s</b> and <b>m</b> parameters:<br>
-	 * s = <b>blockSize</b>; <br>
-	 * m = <b>2 * blockSize</b>
-	 */
+	/// <summary>
+	/// this method sets default values to s and m parameters:
+	/// s = blockSize;
+	/// m = 2 * blockSize
+	/// </summary>
 	private void SetupDefaultParams() {
 		this.m = 2 * blockSize;
 	}
@@ -142,11 +133,8 @@ public partial class G3413cfbBlockCipher : StreamBlockCipher {
 		return rv;
 	}
 
-	/*
-	 * creating gamma value
-	 *
-	 * @return gamma
-	 */
+	/// <summary>creating gamma value</summary>
+	/// <returns>gamma</returns>
 	internal virtual byte[] CreateGamma() {
 		byte[] msb = Gost3413CipherUtil.MSB(R, blockSize);
 		byte[] encryptedMsb = new byte[msb.Length];
@@ -154,21 +142,18 @@ public partial class G3413cfbBlockCipher : StreamBlockCipher {
 		return Gost3413CipherUtil.MSB(encryptedMsb, s);
 	}
 
-	/*
-	 * generate new R value
-	 *
-	 * @param C processed block
-	 */
+	/// <summary>generate new R value</summary>
+	/// <param name="C">processed block</param>
 	internal virtual void GenerateR(byte[] C) {
 		byte[] buf = Gost3413CipherUtil.LSB(R, m - s);
 		JavaSystem.Arraycopy(buf, 0, R, 0, buf.Length);
 		JavaSystem.Arraycopy(C, 0, R, buf.Length, m - buf.Length);
 	}
 
-	/*
-	 * copy R_init into R and reset the underlying
-	 * cipher.
-	 */
+	/// <summary>
+	/// copy R_init into R and reset the underlying
+	/// cipher.
+	/// </summary>
 	public override void Reset() {
 		byteCount = 0;
 		Arrays.Clear(inBuf);

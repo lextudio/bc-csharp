@@ -14,7 +14,7 @@ namespace Org.BouncyCastle.Asn1.X509
     public sealed class KeyPurposeID
         : DerObjectIdentifier
     {
-        private static readonly string id_kp = X509ObjectIdentifiers.IdPkix.Branch("3").GetID();
+        private static readonly string id_kp = IX509ObjectIdentifiers.IdPkix.Branch("3").GetID();
 
         internal DerObjectIdentifier ToOID() => this;
 
@@ -152,7 +152,7 @@ namespace Org.BouncyCastle.Asn1.X509
         // kerberos PKINIT key purpose ids
         //
 
-        private static readonly string id_pkinit = IanaObjectIdentifiers.id_pkinit.GetID();
+        private static readonly string id_pkinit = IIanaObjectIdentifiers.id_pkinit.GetID();
 
         /// <summary>A Kerberos PKINIT key purpose identifier.</summary>
         public static readonly KeyPurposeID scSysNodeNumber = new KeyPurposeID(id_pkinit + ".0");

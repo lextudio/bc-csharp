@@ -62,70 +62,70 @@ namespace Org.BouncyCastle.Cms
     public abstract class CmsSignedGenerator
     {
         /// <summary>Default type for the signed data.</summary>
-        public static readonly string Data = CmsObjectIdentifiers.Data.Id;
+        public static readonly string Data = ICmsObjectIdentifiers.Data.Id;
 
         /// <summary>The object identifier (as a string) of the SHA-1 digest algorithm.</summary>
-        public static readonly string DigestSha1 = OiwObjectIdentifiers.IdSha1.Id;
+        public static readonly string DigestSha1 = IOiwObjectIdentifiers.IdSha1.Id;
         /// <summary>The object identifier (as a string) of the SHA-224 digest algorithm.</summary>
-        public static readonly string DigestSha224 = NistObjectIdentifiers.IdSha224.Id;
+        public static readonly string DigestSha224 = INistObjectIdentifiers.IdSha224.Id;
         /// <summary>The object identifier (as a string) of the SHA-256 digest algorithm.</summary>
-        public static readonly string DigestSha256 = NistObjectIdentifiers.IdSha256.Id;
+        public static readonly string DigestSha256 = INistObjectIdentifiers.IdSha256.Id;
         /// <summary>The object identifier (as a string) of the SHA-384 digest algorithm.</summary>
-        public static readonly string DigestSha384 = NistObjectIdentifiers.IdSha384.Id;
+        public static readonly string DigestSha384 = INistObjectIdentifiers.IdSha384.Id;
         /// <summary>The object identifier (as a string) of the SHA-512 digest algorithm.</summary>
-        public static readonly string DigestSha512 = NistObjectIdentifiers.IdSha512.Id;
+        public static readonly string DigestSha512 = INistObjectIdentifiers.IdSha512.Id;
         /// <summary>The object identifier (as a string) of the SHA-512/224 digest algorithm.</summary>
-        public static readonly string DigestSha512_224 = NistObjectIdentifiers.IdSha512_224.Id;
+        public static readonly string DigestSha512_224 = INistObjectIdentifiers.IdSha512_224.Id;
         /// <summary>The object identifier (as a string) of the SHA-512/256 digest algorithm.</summary>
-        public static readonly string DigestSha512_256 = NistObjectIdentifiers.IdSha512_256.Id;
+        public static readonly string DigestSha512_256 = INistObjectIdentifiers.IdSha512_256.Id;
 
         /// <summary>The object identifier (as a string) of the SHA3-224 digest algorithm.</summary>
-        public static readonly string DigestSha3_224 = NistObjectIdentifiers.IdSha3_224.Id;
+        public static readonly string DigestSha3_224 = INistObjectIdentifiers.IdSha3_224.Id;
         /// <summary>The object identifier (as a string) of the SHA3-256 digest algorithm.</summary>
-        public static readonly string DigestSha3_256 = NistObjectIdentifiers.IdSha3_256.Id;
+        public static readonly string DigestSha3_256 = INistObjectIdentifiers.IdSha3_256.Id;
         /// <summary>The object identifier (as a string) of the SHA3-384 digest algorithm.</summary>
-        public static readonly string DigestSha3_384 = NistObjectIdentifiers.IdSha3_384.Id;
+        public static readonly string DigestSha3_384 = INistObjectIdentifiers.IdSha3_384.Id;
         /// <summary>The object identifier (as a string) of the SHA3-512 digest algorithm.</summary>
-        public static readonly string DigestSha3_512 = NistObjectIdentifiers.IdSha3_512.Id;
+        public static readonly string DigestSha3_512 = INistObjectIdentifiers.IdSha3_512.Id;
 
         /// <summary>The object identifier (as a string) of the SHAKE128 digest algorithm.</summary>
-        public static readonly string DigestShake128 = NistObjectIdentifiers.IdShake128.Id;
+        public static readonly string DigestShake128 = INistObjectIdentifiers.IdShake128.Id;
         /// <summary>The object identifier (as a string) of the SHAKE256 digest algorithm.</summary>
-        public static readonly string DigestShake256 = NistObjectIdentifiers.IdShake256.Id;
+        public static readonly string DigestShake256 = INistObjectIdentifiers.IdShake256.Id;
 
         /// <summary>The object identifier (as a string) of the MD5 digest algorithm.</summary>
-        public static readonly string DigestMD5 = PkcsObjectIdentifiers.MD5.Id;
+        public static readonly string DigestMD5 = IPkcsObjectIdentifiers.Md5.Id;
         /// <summary>The object identifier (as a string) of the GOST R 34.11-94 digest algorithm.</summary>
-        public static readonly string DigestGost3411 = CryptoProObjectIdentifiers.GostR3411.Id;
+        public static readonly string DigestGost3411 = ICryptoProObjectIdentifiers.GostR3411.Id;
         /// <summary>The object identifier (as a string) of the RIPEMD-128 digest algorithm.</summary>
-        public static readonly string DigestRipeMD128 = TeleTrusTObjectIdentifiers.RipeMD128.Id;
+        public static readonly string DigestRipeMD128 = ITeleTrusTObjectIdentifiers.RipeMD128.Id;
         /// <summary>The object identifier (as a string) of the RIPEMD-160 digest algorithm.</summary>
-        public static readonly string DigestRipeMD160 = TeleTrusTObjectIdentifiers.RipeMD160.Id;
+        public static readonly string DigestRipeMD160 = ITeleTrusTObjectIdentifiers.RipeMD160.Id;
         /// <summary>The object identifier (as a string) of the RIPEMD-256 digest algorithm.</summary>
-        public static readonly string DigestRipeMD256 = TeleTrusTObjectIdentifiers.RipeMD256.Id;
+        public static readonly string DigestRipeMD256 = ITeleTrusTObjectIdentifiers.RipeMD256.Id;
         /// <summary>The object identifier (as a string) of the SM3 digest algorithm.</summary>
-        public static readonly string DigestSM3 = GMObjectIdentifiers.sm3.Id;
+        public static readonly string DigestSM3 = IGMObjectIdentifiers.sm3.Id;
 
         /// <summary>The object identifier (as a string) of the RSA signature algorithm.</summary>
-        public static readonly string EncryptionRsa = PkcsObjectIdentifiers.RsaEncryption.Id;
+        public static readonly string EncryptionRsa = IPkcsObjectIdentifiers.RsaEncryption.Id;
         /// <summary>The object identifier (as a string) of the DSA signature algorithm.</summary>
-        public static readonly string EncryptionDsa = X9ObjectIdentifiers.IdDsaWithSha1.Id;
+        public static readonly string EncryptionDsa = IX9ObjectIdentifiers.IdDsaWithSha1.Id;
         /// <summary>The object identifier (as a string) of the ECDSA signature algorithm.</summary>
-        public static readonly string EncryptionECDsa = X9ObjectIdentifiers.ECDsaWithSha1.Id;
+        public static readonly string EncryptionECDsa = IX9ObjectIdentifiers.ECDsaWithSha1.Id;
         /// <summary>The object identifier (as a string) of the RSASSA-PSS signature algorithm.</summary>
-        public static readonly string EncryptionRsaPss = PkcsObjectIdentifiers.IdRsassaPss.Id;
+        public static readonly string EncryptionRsaPss = IPkcsObjectIdentifiers.IdRsassaPss.Id;
         /// <summary>The object identifier (as a string) of the GOST R 34.10-94 signature algorithm.</summary>
-        public static readonly string EncryptionGost3410 = CryptoProObjectIdentifiers.GostR3410x94.Id;
+        public static readonly string EncryptionGost3410 = ICryptoProObjectIdentifiers.GostR3410x94.Id;
         /// <summary>The object identifier (as a string) of the GOST R 34.10-2001 signature algorithm.</summary>
-        public static readonly string EncryptionECGost3410 = CryptoProObjectIdentifiers.GostR3410x2001.Id;
+        public static readonly string EncryptionECGost3410 = ICryptoProObjectIdentifiers.GostR3410x2001.Id;
         /// <summary>
         /// The object identifier (as a string) of the GOST R 34.10-2012 (256-bit) signature algorithm.
         /// </summary>
-        public static readonly string EncryptionECGost3410_2012_256 = RosstandartObjectIdentifiers.id_tc26_gost_3410_12_256.Id;
+        public static readonly string EncryptionECGost3410_2012_256 = IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256.Id;
         /// <summary>
         /// The object identifier (as a string) of the GOST R 34.10-2012 (512-bit) signature algorithm.
         /// </summary>
-        public static readonly string EncryptionECGost3410_2012_512 = RosstandartObjectIdentifiers.id_tc26_gost_3410_12_512.Id;
+        public static readonly string EncryptionECGost3410_2012_512 = IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_512.Id;
 
         internal List<Asn1Encodable> _certs = new List<Asn1Encodable>();
         internal List<Asn1Encodable> _crls = new List<Asn1Encodable>();
@@ -142,7 +142,7 @@ namespace Org.BouncyCastle.Cms
         // TODO[api] Restrict to internal
         /// <summary>Create a generator using the default source of randomness.</summary>
         protected CmsSignedGenerator()
-            : this(CryptoServicesRegistrar.GetSecureRandom())
+            : this(CryptoServicesRegistrar.SecureRandom)
         {
         }
 
@@ -277,16 +277,17 @@ namespace Org.BouncyCastle.Cms
         /// Return a map of oids and byte arrays representing the digests calculated on the content during the last
         /// generate.
         /// </summary>
-        /// <returns>a map of oids (as string objects) and byte[] representing digests.</returns>
+        /// <value>a map of oids (as string objects) and byte[] representing digests.</value>
         // TODO[api] Prefer to return just a copy of m_digests (i.e. keyed by DerObjectIdentifier)?
-        public IDictionary<string, byte[]> GetGeneratedDigests()
-        {
-            var result = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
-            foreach (var entry in m_digests)
-            {
-                result.Add(entry.Key.GetID(), entry.Value);
-            }
-            return result;
+        public IDictionary<string, byte[]> GeneratedDigests {
+        	get {
+	            var result = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+	            foreach (var entry in m_digests)
+	            {
+	                result.Add(entry.Key.GetID(), entry.Value);
+	            }
+	            return result;
+	        }
         }
 
         /// <summary>Gets or sets whether the certificates are DER encoded.</summary>

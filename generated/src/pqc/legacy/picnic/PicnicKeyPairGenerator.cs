@@ -18,8 +18,8 @@ public partial class PicnicKeyPairGenerator : IAsymmetricCipherKeyPairGenerator 
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
 		PicnicEngine engine = parameters.GetEngine();
-		byte[] sk = new byte[engine.GetSecretKeySize()];
-		byte[] pk = new byte[engine.GetPublicKeySize()];
+		byte[] sk = new byte[engine.SecretKeySize];
+		byte[] pk = new byte[engine.PublicKeySize];
 		engine.crypto_sign_keypair(pk, sk, random);
 		PicnicPublicKeyParameters pubKey = new PicnicPublicKeyParameters(parameters, pk);
 		PicnicPrivateKeyParameters privKey = new PicnicPrivateKeyParameters(parameters, sk);

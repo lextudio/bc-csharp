@@ -3,15 +3,13 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Packet representing non-standard, LibrePGP OCB (AEAD) encrypted data. At the moment this appears to exist in the following
- * expired draft only, but it's appearing despite this.
- * For standardized, interoperable OpenPGP AEAD encrypted data, see {@link SymmetricEncIntegrityPacket} of version
- * {@link SymmetricEncIntegrityPacket#VERSION_2}.
- *
- * @see  <a href="https://www.ietf.org/archive/id/draft-koch-librepgp-00.html#name-ocb-encrypted-data-packet-t">
- *     LibrePGP - OCB Encrypted Data Packet</a>
- */
+/// <summary>
+/// Packet representing non-standard, LibrePGP OCB (AEAD) encrypted data. At the moment this appears to exist in the following
+/// expired draft only, but it's appearing despite this.
+/// For standardized, interoperable OpenPGP AEAD encrypted data, see <see cref="SymmetricEncIntegrityPacket"/> of version
+/// <see cref="SymmetricEncIntegrityPacket.Version2"/>.
+/// </summary>
+/// <seealso href="https://www.ietf.org/archive/id/draft-koch-librepgp-00.html#name-ocb-encrypted-data-packet-t"/>
 public partial class AeadEncDataPacket : InputStreamPacket, IAeadAlgorithmTags, IBcpgHeaderObject {
 	public const int Version1 = 1;
 
@@ -28,7 +26,7 @@ public partial class AeadEncDataPacket : InputStreamPacket, IAeadAlgorithmTags, 
 	public AeadEncDataPacket(BcpgInputStream @in) : this(@in, false) {
 	}
 
-	public AeadEncDataPacket(BcpgInputStream @in, bool newPacketFormat) : base(@in, IPacketTags.AEAD_ENC_DATA, newPacketFormat) {
+	public AeadEncDataPacket(BcpgInputStream @in, bool newPacketFormat) : base(@in, IPacketTags.AeadEncData, newPacketFormat) {
 		version = (byte)@in.Read();
 		if (version != Version1) {
 			throw new UnsupportedPacketVersionException("Unknown AEAD packet version: " + (sbyte)version);
@@ -50,7 +48,7 @@ public partial class AeadEncDataPacket : InputStreamPacket, IAeadAlgorithmTags, 
 		@in.ReadFully(iv);
 	}
 
-	public AeadEncDataPacket(global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag algorithm, global::Org.BouncyCastle.Bcpg.AeadAlgorithmTag aeadAlgorithm, int chunkSize, byte[] iv) : base(null, IPacketTags.AEAD_ENC_DATA) {
+	public AeadEncDataPacket(global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag algorithm, global::Org.BouncyCastle.Bcpg.AeadAlgorithmTag aeadAlgorithm, int chunkSize, byte[] iv) : base(null, IPacketTags.AeadEncData) {
 		int algorithm_ = ((int)algorithm);
 		int aeadAlgorithm_ = ((int)aeadAlgorithm);
 		// RFC 9580 - 5.13.2
@@ -70,10 +68,8 @@ public partial class AeadEncDataPacket : InputStreamPacket, IAeadAlgorithmTags, 
 		}
 	}
 
-	/*
-	 * Return the algorithm-id of the symmetric encryption algorithm used to encrypt the data.
-	 * @return symmetric encryption algorithm
-	 */
+	/// <summary>Return the algorithm-id of the symmetric encryption algorithm used to encrypt the data.</summary>
+	/// <returns>symmetric encryption algorithm</returns>
 	public virtual SymmetricKeyAlgorithmTag Algorithm {
 		get {
 			return (SymmetricKeyAlgorithmTag)(algorithm);
@@ -92,17 +88,21 @@ public partial class AeadEncDataPacket : InputStreamPacket, IAeadAlgorithmTags, 
 		}
 	}
 
-	public virtual byte[] GetIV() {
-		return iv;
+	public virtual byte[] IV {
+		get {
+			return iv;
+		}
 	}
 
-	public virtual byte[] GetAAData() {
-		return CreateAAData((sbyte)Version, (sbyte)Algorithm, (sbyte)AeadAlgorithm, ChunkSize);
+	public virtual byte[] AAData {
+		get {
+			return CreateAAData((sbyte)Version, (sbyte)Algorithm, (sbyte)AeadAlgorithm, ChunkSize);
+		}
 	}
 
 	public static byte[] CreateAAData(int version, int symAlgorithm, int aeadAlgorithm, int chunkSize) {
 		byte[] aaData = new byte[5];
-		aaData[0] = unchecked((byte)(0xC0 | IPacketTags.AEAD_ENC_DATA));
+		aaData[0] = unchecked((byte)(0xC0 | IPacketTags.AeadEncData));
 		aaData[1] = (byte)(version & 0xff);
 		aaData[2] = (byte)(symAlgorithm & 0xff);
 		aaData[3] = (byte)(aeadAlgorithm & 0xff);
@@ -111,7 +111,7 @@ public partial class AeadEncDataPacket : InputStreamPacket, IAeadAlgorithmTags, 
 	}
 
 	public virtual int GetType() {
-		return IPacketTags.AEAD_ENC_DATA;
+		return IPacketTags.AeadEncData;
 	}
 
 	public virtual void Encode(BcpgOutputStream pgOut) {
@@ -123,9 +123,7 @@ public partial class AeadEncDataPacket : InputStreamPacket, IAeadAlgorithmTags, 
 		pgOut.Write(iv);
 	}
 
-	/*
-	 * @deprecated use AEADUtils.getIVLength()
-	 */
+	/// <remarks>Deprecated. use AEADUtils.getIVLength()</remarks>
 	public static int GetIVLength(byte aeadAlgorithm) {
 		return AeadUtilities.GetIVLength((global::Org.BouncyCastle.Bcpg.AeadAlgorithmTag)((sbyte)aeadAlgorithm));
 	}

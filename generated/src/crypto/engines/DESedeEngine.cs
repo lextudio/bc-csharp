@@ -2,6 +2,7 @@ namespace Org.BouncyCastle.Crypto.Engines;
 
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
+using BitsOfSecurityConstraint = Org.BouncyCastle.Crypto.Constraints.BitsOfSecurityConstraint;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using DefaultServiceProperties = Org.BouncyCastle.Crypto.Constraints.DefaultServiceProperties;
@@ -10,15 +11,13 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * a class that provides a basic DESede (or Triple DES) engine.
- * <p>
- * Note: two-key Triple DES (a 16 byte key) provides 112 bits of security at most and is
- * disallowed under SP 800-131A after 2030, and NIST IR 8547, Table 6, lists three-key TDEA as
- * deprecated. A {@link org.bouncycastle.crypto.constraints.BitsOfSecurityConstraint} of 128
- * refuses both.
- * </p>
- */
+/// <summary>a class that provides a basic DESede (or Triple DES) engine.</summary>
+/// <remarks>
+/// Note: two-key Triple DES (a 16 byte key) provides 112 bits of security at most and is
+/// disallowed under SP 800-131A after 2030, and NIST IR 8547, Table 6, lists three-key TDEA as
+/// deprecated. A <see cref="BitsOfSecurityConstraint"/> of 128
+/// refuses both.
+/// </remarks>
 public partial class DesEdeEngine : DesBase, IBlockCipher {
 	protected const int BLOCK_SIZE = 8;
 
@@ -30,26 +29,23 @@ public partial class DesEdeEngine : DesBase, IBlockCipher {
 
 	private bool forEncryption;
 
-	/*
-	 * standard constructor.
-	 */
+	/// <summary>standard constructor.</summary>
 	public DesEdeEngine() {
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, BitsOfSecurity()));
 	}
 
-	/*
-	 * initialise a DESede cipher.
-	 *
-	 * @param encrypting whether or not we are for encryption.
-	 * @param params     the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 *                                  inappropriate.
-	 */
+	/// <summary>initialise a DESede cipher.</summary>
+	/// <param name="encrypting">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	///                                  inappropriate.
+	/// </remarks>
 	public virtual void Init(bool encrypting, ICipherParameters @params) {
 		if (!(@params is KeyParameter)) {
 			throw new System.ArgumentException("invalid parameter passed to DESede init - " + @params.GetType().GetName());
 		}
-		byte[] keyMaster = ((KeyParameter)@params).GetKey();
+		byte[] keyMaster = ((KeyParameter)@params).Key;
 		if (keyMaster.Length != 24 && keyMaster.Length != 16) {
 			throw new System.ArgumentException("key size must be 16 or 24 bytes.");
 		}

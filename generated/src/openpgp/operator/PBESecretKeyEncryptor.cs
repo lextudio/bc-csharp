@@ -2,54 +2,47 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
 using Org.BouncyCastle.Sharpen;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
+using SecretKeyPacket = Org.BouncyCastle.Bcpg.SecretKeyPacket;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Class responsible for encrypting secret key material or data packets using a passphrase.
- * <p>
- * RFC9580 recommends the following S2K specifiers + usages:
- * <table border="1">
- * <tr>
- *     <th>S2K Specifier</th>
- *     <th>S2K Usage</th>
- *     <th>Note</th>
- * </tr>
- * <tr>
- *     <td>{@link S2K#ARGON_2}</td>
- *     <td>{@link org.bouncycastle.bcpg.SecretKeyPacket#USAGE_AEAD}</td>
- *     <td>RECOMMENDED; Argon2 MUST be used with AEAD</td>
- * </tr>
- * <tr>
- *     <td>{@link S2K#SALTED_AND_ITERATED}</td>
- *     <td>{@link org.bouncycastle.bcpg.SecretKeyPacket#USAGE_SHA1}</td>
- *     <td>MAY be used if Argon2 is not available; Take care to use high octet count + strong passphrase</td>
- * </tr>
- * <tr>
- *     <td>none</td>
- *     <td>{@link org.bouncycastle.bcpg.SecretKeyPacket#USAGE_NONE}</td>
- *     <td>Unprotected</td>
- * </tr>
- * </table>
- * <p>
- * Additionally, implementations MAY use the following combinations with caution:
- * <table>
- * <tr>
- *     <th>S2K Specifier</th>
- *     <th>S2K Usage</th>
- *     <th>Note</th>
- * </tr>
- * <tr>
- *     <td>{@link S2K#SALTED_AND_ITERATED}</td>
- *     <td>{@link org.bouncycastle.bcpg.SecretKeyPacket#USAGE_AEAD}</td>
- *     <td>Does not provide memory hardness</td>
- * </tr>
- * <tr>
- *     <td>{@link S2K#SIMPLE}</td>
- *     <td>{@link org.bouncycastle.bcpg.SecretKeyPacket#USAGE_SHA1}</td>
- *     <td>Only for reading secret keys in backwards compatibility mode</td>
- * </tr>
- * </table>
- */
+/// <summary>Class responsible for encrypting secret key material or data packets using a passphrase.</summary>
+/// <remarks>
+/// <para>
+/// RFC9580 recommends the following S2K specifiers + usages:
+///
+///     S2K Specifier
+///     S2K Usage
+///     Note
+///
+///     <see cref="S2k.Argon2"/>
+///     <see cref="SecretKeyPacket.UsageAead"/>
+///     RECOMMENDED; Argon2 MUST be used with AEAD
+///
+///     <see cref="S2k.SaltedAndIterated"/>
+///     <see cref="SecretKeyPacket.UsageSha1"/>
+///     MAY be used if Argon2 is not available; Take care to use high octet count + strong passphrase
+///
+///     none
+///     <see cref="SecretKeyPacket.UsageNone"/>
+///     Unprotected
+///
+/// </para><para>
+/// Additionally, implementations MAY use the following combinations with caution:
+///
+///     S2K Specifier
+///     S2K Usage
+///     Note
+///
+///     <see cref="S2k.SaltedAndIterated"/>
+///     <see cref="SecretKeyPacket.UsageAead"/>
+///     Does not provide memory hardness
+///
+///     <see cref="S2k.Simple"/>
+///     <see cref="SecretKeyPacket.UsageSha1"/>
+///     Only for reading secret keys in backwards compatibility mode
+///
+/// </para>
+/// </remarks>
 public abstract partial class PbeSecretKeyEncryptor {
 	protected int encAlgorithm;
 
@@ -91,58 +84,61 @@ public abstract partial class PbeSecretKeyEncryptor {
 		this.s2kCount = s2kCount;
 	}
 
-	public virtual int GetAlgorithm() {
-		return encAlgorithm;
-	}
-
-	public virtual int GetAeadAlgorithm() {
-		return aeadAlgorithm;
-	}
-
-	public virtual int GetHashAlgorithm() {
-		if (s2kCalculator is PgpUtilities.HashBasedS2kCalculator) {
-			return s2kCalculator.GetType();
+	public virtual int Algorithm {
+		get {
+			return encAlgorithm;
 		}
-		return -1;
 	}
 
-	public virtual byte[] GetKey() {
-		return PgpUtilities.MakeKeyFromPassPhrase(s2kCalculator, encAlgorithm, s2k, passPhrase);
+	public virtual int AeadAlgorithm {
+		get {
+			return aeadAlgorithm;
+		}
 	}
 
-	public virtual S2k GetS2K() {
-		return s2k;
+	public virtual int HashAlgorithm {
+		get {
+			if (s2kCalculator is PgpUtilities.HashBasedS2kCalculator) {
+				return s2kCalculator.GetType();
+			}
+			return -1;
+		}
 	}
 
-	/*
-	 * Key encryption method invoked for V4 keys and greater.
-	 *
-	 * @param keyData raw key data
-	 * @param keyOff  offset into raw key data
-	 * @param keyLen  length of key data to use.
-	 * @return an encryption of the passed in keyData.
-	 * @throws PGPException on error in the underlying encryption process.
-	 */
+	public virtual byte[] Key {
+		get {
+			return PgpUtilities.MakeKeyFromPassPhrase(s2kCalculator, encAlgorithm, s2k, passPhrase);
+		}
+	}
+
+	public virtual S2k S2K {
+		get {
+			return s2k;
+		}
+	}
+
+	/// <summary>Key encryption method invoked for V4 keys and greater.</summary>
+	/// <param name="keyData">raw key data</param>
+	/// <param name="keyOff">offset into raw key data</param>
+	/// <param name="keyLen">length of key data to use.</param>
+	/// <returns>an encryption of the passed in keyData.</returns>
+	/// <exception cref="PgpException">on error in the underlying encryption process.</exception>
 	public virtual byte[] EncryptKeyData(byte[] keyData, int keyOff, int keyLen) {
 		if (s2k == null) {
 			byte[] iv = new byte[8];
 			random.NextBytes(iv);
 			s2k = new S2k((global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(s2kCalculator.GetType()), iv, s2kCount);
 		}
-		return EncryptKeyData(GetKey(), keyData, keyOff, keyLen);
+		return EncryptKeyData(this.Key, keyData, keyOff, keyLen);
 	}
 
 	public abstract byte[] EncryptKeyData(byte[] key, byte[] keyData, int keyOff, int keyLen);
 
-	/*
-	 * Encrypt the passed in keyData using the key and the iv provided.
-	 * <p>
-	 * This method is only used for processing version 3 keys.
-	 * </p>
-	 */
+	/// <summary>Encrypt the passed in keyData using the key and the iv provided.</summary>
+	/// <remarks>This method is only used for processing version 3 keys.</remarks>
 	public virtual byte[] EncryptKeyData(byte[] key, byte[] iv, byte[] keyData, int keyOff, int keyLen) {
 		throw new PgpException("encryption of version 3 keys not supported.");
 	}
 
-	public abstract byte[] GetCipherIV();
+	public abstract byte[] CipherIV { get; }
 }

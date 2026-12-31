@@ -5,9 +5,7 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Class, holding Cramer Shoup ciphertexts (u1, u2, e, v)
- */
+/// <summary>Class, holding Cramer Shoup ciphertexts (u1, u2, e, v)</summary>
 public partial class CramerShoupCiphertext {
 	internal BigInteger u1;
 
@@ -53,36 +51,40 @@ public partial class CramerShoupCiphertext {
 		v = new BigInteger(tmp);
 	}
 
-	public virtual BigInteger GetU1() {
-		return u1;
+	public virtual BigInteger U1 {
+		get {
+			return u1;
+		}
+		set {
+			this.u1 = value;
+		}
 	}
 
-	public virtual void SetU1(BigInteger u1) {
-		this.u1 = u1;
+	public virtual BigInteger U2 {
+		get {
+			return u2;
+		}
+		set {
+			this.u2 = value;
+		}
 	}
 
-	public virtual BigInteger GetU2() {
-		return u2;
+	public virtual BigInteger E {
+		get {
+			return e;
+		}
+		set {
+			this.e = value;
+		}
 	}
 
-	public virtual void SetU2(BigInteger u2) {
-		this.u2 = u2;
-	}
-
-	public virtual BigInteger GetE() {
-		return e;
-	}
-
-	public virtual void SetE(BigInteger e) {
-		this.e = e;
-	}
-
-	public virtual BigInteger GetV() {
-		return v;
-	}
-
-	public virtual void SetV(BigInteger v) {
-		this.v = v;
+	public virtual BigInteger V {
+		get {
+			return v;
+		}
+		set {
+			this.v = value;
+		}
 	}
 
 	public override string ToString() {
@@ -94,12 +96,11 @@ public partial class CramerShoupCiphertext {
 		return result.ToString();
 	}
 
-	/*
-	 * convert the cipher-text in a byte array,
-	 * prepending them with 4 Bytes for their length
-	 *
-	 * @return a byte array of the cipher text.
-	 */
+	/// <summary>
+	/// convert the cipher-text in a byte array,
+	/// prepending them with 4 Bytes for their length
+	/// </summary>
+	/// <returns>a byte array of the cipher text.</returns>
 	public virtual byte[] ToByteArray() {
 		byte[] u1Bytes = u1.ToByteArray();
 		int u1Length = u1Bytes.Length;

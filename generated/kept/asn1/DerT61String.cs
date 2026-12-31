@@ -89,9 +89,10 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <inheritdoc/>
-        public override string GetString()
-        {
-            return Strings.FromByteArray(contents);
+        public override string String {
+        	get {
+	            return Strings.FromByteArray(contents);
+	        }
         }
 
         internal static DerT61String CreatePrimitive(byte[] contents)

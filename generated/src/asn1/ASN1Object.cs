@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 
-/*
- * Base class for defining an ASN.1 object.
- */
+/// <summary>Base class for defining an ASN.1 object.</summary>
 public abstract partial class Asn1Encodable : IAsn1Convertible, IEncodable {
 	public virtual void EncodeTo(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
@@ -17,25 +15,19 @@ public abstract partial class Asn1Encodable : IAsn1Convertible, IEncodable {
 		ToAsn1Object().EncodeTo(output_, encoding);
 	}
 
-	/*
-	 * Return the default BER or DER encoding for this object.
-	 *
-	 * @return BER/DER byte encoded object.
-	 * @throws java.io.IOException on encoding error.
-	 */
+	/// <summary>Return the default BER or DER encoding for this object.</summary>
+	/// <returns>BER/DER byte encoded object.</returns>
+	/// <remarks>Throws <c>java.io.IOException</c> on encoding error.</remarks>
 	public virtual byte[] GetEncoded() {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		ToAsn1Object().EncodeTo(bOut);
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Return either the default for "BER" or a DER encoding if "DER" is specified.
-	 *
-	 * @param encoding name of encoding to use.
-	 * @return byte encoded object.
-	 * @throws IOException on encoding error.
-	 */
+	/// <summary>Return either the default for "BER" or a DER encoding if "DER" is specified.</summary>
+	/// <param name="encoding">name of encoding to use.</param>
+	/// <returns>byte encoded object.</returns>
+	/// <remarks>Throws <c>IOException</c> on encoding error.</remarks>
 	public virtual byte[] GetEncoded(string encoding) {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		ToAsn1Object().EncodeTo(bOut, encoding);
@@ -57,20 +49,15 @@ public abstract partial class Asn1Encodable : IAsn1Convertible, IEncodable {
 		return this.ToAsn1Object().Equals(other.ToAsn1Object());
 	}
 
-	/*
-	 * Return true if obj is a byte array and represents an object with the given tag value.
-	 *
-	 * @param obj object of interest.
-	 * @param tagValue tag value to check for.
-	 * @return  true if obj is a byte encoding starting with the given tag value, false otherwise.
-	 */
+	/// <summary>Return true if obj is a byte array and represents an object with the given tag value.</summary>
+	/// <param name="obj">object of interest.</param>
+	/// <param name="tagValue">tag value to check for.</param>
+	/// <returns>true if obj is a byte encoding starting with the given tag value, false otherwise.</returns>
 	protected static bool HasEncodedTagValue(object obj, int tagValue) {
 		return (obj is byte[]) && (sbyte)((byte[])obj)[0] == tagValue;
 	}
 
-	/*
-	 * Method providing a primitive representation of this object suitable for encoding.
-	 * @return a primitive representation of this object.
-	 */
+	/// <summary>Method providing a primitive representation of this object suitable for encoding.</summary>
+	/// <returns>a primitive representation of this object.</returns>
 	public abstract Asn1Object ToAsn1Object();
 }

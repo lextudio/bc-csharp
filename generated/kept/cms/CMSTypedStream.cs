@@ -17,7 +17,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>Create a stream of content of type <c>data</c>.</summary>
         /// <param name="inStream">The stream.</param>
         public CmsTypedStream(Stream inStream)
-            : this(PkcsObjectIdentifiers.Data, inStream)
+            : this(IPkcsObjectIdentifiers.Data, inStream)
         {
         }
 

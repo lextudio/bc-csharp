@@ -42,7 +42,7 @@ namespace Org.BouncyCastle.Pkix
         {
             var pkixParams = paramsPkix;
 
-            if (pkixParams.GetTrustAnchors() == null)
+            if (pkixParams.TrustAnchors == null)
             {
                 throw new ArgumentException(
                     "trustAnchors is null, this is not allowed for certification path validation.",
@@ -71,12 +71,12 @@ namespace Org.BouncyCastle.Pkix
             //
             // (c)
             //
-            var userInitialPolicySet = pkixParams.GetInitialPolicies();
+            var userInitialPolicySet = pkixParams.InitialPolicies;
 
             //
             // (d)
             //
-            var trustAnchors = pkixParams.GetTrustAnchors();
+            var trustAnchors = pkixParams.TrustAnchors;
             int trustAnchorCount = trustAnchors.Count;
 
             TrustAnchor trust;
@@ -131,7 +131,7 @@ namespace Org.BouncyCastle.Pkix
              * - validate here that no more than one revocation checker is installed.
              * - add default revocation checker only when none already added.
              */
-            var certPathCheckers = pkixParams.GetCertPathCheckers();
+            var certPathCheckers = pkixParams.CertPathCheckers;
             foreach (var certPathChecker in certPathCheckers)
             {
                 certPathChecker.Init(false);
@@ -225,7 +225,7 @@ namespace Org.BouncyCastle.Pkix
                 if (sign != null)
                 {
                     workingIssuerName = sign.SubjectDN;
-                    workingPublicKey = sign.GetPublicKey();
+                    workingPublicKey = sign.PublicKey;
                 }
                 else
                 {
@@ -261,7 +261,7 @@ namespace Org.BouncyCastle.Pkix
             // 6.1.3
             //
 
-            var targetConstraints = pkixParams.GetTargetConstraintsCert();
+            var targetConstraints = pkixParams.TargetConstraintsCert;
             if (targetConstraints != null && !targetConstraints.Match(certs[0]))
             {
                 throw new PkixCertPathValidatorException(
@@ -357,7 +357,7 @@ namespace Org.BouncyCastle.Pkix
                     // (n)
                     Rfc3280CertPathUtilities.PrepareNextCertN(certPath, index);
 
-                    var criticalExtensions1 = cert.GetCriticalExtensionOids();
+                    var criticalExtensions1 = cert.CriticalExtensionOids;
 
                     if (criticalExtensions1 != null)
                     {
@@ -420,7 +420,7 @@ namespace Org.BouncyCastle.Pkix
             //
             // (f)
             //
-            var criticalExtensions = cert.GetCriticalExtensionOids();
+            var criticalExtensions = cert.CriticalExtensionOids;
 
             if (criticalExtensions != null)
             {
@@ -452,7 +452,7 @@ namespace Org.BouncyCastle.Pkix
                 userInitialPolicySet, index + 1, policyNodes, validPolicyTree, acceptablePolicies);
 
             if ((explicitPolicy > 0) || (intersection != null))
-                return new PkixCertPathValidatorResult(trust, intersection, cert.GetPublicKey());
+                return new PkixCertPathValidatorResult(trust, intersection, cert.PublicKey);
 
             throw new PkixCertPathValidatorException("Path processing failed on policy.", null, index,
                 PkixCertPathValidatorReason.InvalidPolicy);

@@ -2,26 +2,21 @@ namespace Org.BouncyCastle.Crypto.Signers.Xmss;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The WOTS+ parameter sets, keyed by the parameters that pick one: RFC 8391 sec. 5.2 and NIST
- * SP 800-208 sec. 5.
- */
+/// <summary>
+/// The WOTS+ parameter sets, keyed by the parameters that pick one: RFC 8391 sec. 5.2 and NIST
+/// SP 800-208 sec. 5.
+/// </summary>
 internal sealed partial class WotsPlusOid : XmssOid {
-	/*
-	 * WOTS+ OID lookup table.
-	 */
+	/// <summary>WOTS+ OID lookup table.</summary>
 	private static readonly Map<string, WotsPlusOid> oidLookupTable;
 
 	private WotsPlusOid(int oid, string stringRepresentation) : base(oid, stringRepresentation) {
 	}
 
-	/*
-	 * Lookup OID.
-	 *
-	 * @param algorithmName       Algorithm name.
-	 * @param winternitzParameter Winternitz parameter.
-	 * @return WOTS+ OID if parameters were found, null else.
-	 */
+	/// <summary>Lookup OID.</summary>
+	/// <param name="algorithmName">Algorithm name.</param>
+	/// <param name="winternitzParameter">Winternitz parameter.</param>
+	/// <returns>WOTS+ OID if parameters were found, null else.</returns>
 	public static WotsPlusOid Lookup(string algorithmName, int digestSize, int winternitzParameter, int len) {
 		if (algorithmName == null) {
 			throw new System.ArgumentNullException(null, "algorithmName == null");

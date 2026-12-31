@@ -43,7 +43,7 @@ public partial class Accuracy : Asn1Encodable {
 
 	private readonly DerInteger micros;
 
-	/* @deprecated Will be removed */
+	/// <remarks>Deprecated. Will be removed</remarks>
 	protected Accuracy() {
 		seconds = null;
 		millis = null;
@@ -117,15 +117,15 @@ public partial class Accuracy : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * Accuracy ::= SEQUENCE {
-	 *             seconds        INTEGER              OPTIONAL,
-	 *             millis     [0] INTEGER  (1..999)    OPTIONAL,
-	 *             micros     [1] INTEGER  (1..999)    OPTIONAL
-	 *             }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// Accuracy ::= SEQUENCE {
+	///             seconds        INTEGER              OPTIONAL,
+	///             millis     [0] INTEGER  (1..999)    OPTIONAL,
+	///             micros     [1] INTEGER  (1..999)    OPTIONAL
+	///             }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		if (seconds != null) {

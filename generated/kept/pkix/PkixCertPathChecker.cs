@@ -38,8 +38,8 @@ namespace Org.BouncyCastle.Pkix
         /// Forward checking refers to the ability of the checker to perform its checks when certificates are presented
         /// to <see cref="Check"/> in the forward direction (from target to most-trusted CA).
         /// </remarks>
-        /// <returns>true if forward checking is supported, false otherwise.</returns>
-        public abstract bool IsForwardCheckingSupported();
+        /// <value>true if forward checking is supported, false otherwise.</value>
+        public abstract bool IsForwardCheckingSupported { get; }
 
         /// <summary>
         /// Returns the X.509 certificate extensions that this checker supports (i.e. recognizes and is able to
@@ -49,8 +49,8 @@ namespace Org.BouncyCastle.Pkix
         /// Each element of the set is a string holding the object identifier of a supported extension, in
         /// dotted-decimal form. All extensions that the checker might possibly be able to process should be included.
         /// </remarks>
-        /// <returns>The supported extension OIDs, or null if no extensions are supported.</returns>
-        public abstract ISet<string> GetSupportedExtensions();
+        /// <value>The supported extension OIDs, or null if no extensions are supported.</value>
+        public abstract ISet<string> SupportedExtensions { get; }
 
         /// <summary>
         /// Performs the check(s) on the specified certificate using its internal state and removes any critical

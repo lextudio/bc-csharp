@@ -25,9 +25,9 @@ public partial class AbstractOpenPgpDocumentSignatureGenerator<T> : AbstractOpen
 
 		public List<OpenPgpCertificate.OpenPgpComponentKey> Select(OpenPgpCertificate certificate, IOpenPgpPolicy policy) {
 			List<OpenPgpCertificate.OpenPgpComponentKey> result = new ArrayList<OpenPgpCertificate.OpenPgpComponentKey>();
-			for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = certificate.GetSigningKeys().Iterator(); it.HasNext(); ) {
+			for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = certificate.SigningKeys.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpComponentKey key = it.Next();
-				if (policy.IsAcceptablePublicKey(key.GetPGPPublicKey())) {
+				if (policy.IsAcceptablePublicKey(key.PGPPublicKey)) {
 					result.Add(key);
 				}
 			}
@@ -43,13 +43,12 @@ public partial class AbstractOpenPgpDocumentSignatureGenerator<T> : AbstractOpen
 		Init_();
 	}
 
-	/*
-	 * Replace the default signing key selector with a custom implementation.
-	 * The signing key selector is responsible for selecting one or more signing subkeys from a signing key.
-	 *
-	 * @param signingKeySelector selector for signing (sub-)keys
-	 * @return this
-	 */
+	/// <summary>
+	/// Replace the default signing key selector with a custom implementation.
+	/// The signing key selector is responsible for selecting one or more signing subkeys from a signing key.
+	/// </summary>
+	/// <param name="signingKeySelector">selector for signing (sub-)keys</param>
+	/// <returns>this</returns>
 	public virtual T SetSigningKeySelector(ISubkeySelector signingKeySelector) {
 		if (signingKeySelector == null) {
 			throw new System.ArgumentNullException();
@@ -58,88 +57,81 @@ public partial class AbstractOpenPgpDocumentSignatureGenerator<T> : AbstractOpen
 		return (T)(object)this;
 	}
 
-	/*
-	 * Add a passphrase for unlocking signing keys to the set of available passphrases.
-	 *
-	 * @param passphrase passphrase
-	 * @return this
-	 */
+	/// <summary>Add a passphrase for unlocking signing keys to the set of available passphrases.</summary>
+	/// <param name="passphrase">passphrase</param>
+	/// <returns>this</returns>
 	public virtual T AddKeyPassphrase(char[] passphrase) {
 		defaultKeyPassphraseProvider.AddPassphrase(passphrase);
 		return (T)(object)this;
 	}
 
-	/*
-	 * Add a custom {@link PGPContentSignerBuilderProviderFactory} for external key signing.
-	 * This is useful to allow e.g. signing with keys stored on hardware tokens or smart cards.
-	 * @param factory custom factory
-	 * @return this
-	 */
+	/// <summary>
+	/// Add a custom <see cref="IPgpContentSignerBuilderProviderFactory"/> for external key signing.
+	/// This is useful to allow e.g. signing with keys stored on hardware tokens or smart cards.
+	/// </summary>
+	/// <param name="factory">custom factory</param>
+	/// <returns>this</returns>
 	public virtual T AddCustomPGPContentSignerBuilderProviderFactory(IPgpContentSignerBuilderProviderFactory factory) {
 		DoAddCustomPGPContentSignerBuilderProviderFactory(factory);
 		return (T)(object)this;
 	}
 
-	/*
-	 * Add an {@link OpenPGPKey} for message signing.
-	 * The {@link #signingKeySelector} is responsible for selecting one or more subkeys of the key to sign with.
-	 * If no (sub-)key in the signing key is capable of creating signatures, or if the key is expired or revoked,
-	 * this method will throw an {@link InvalidSigningKeyException}.
-	 *
-	 * @param key OpenPGP key
-	 * @return this
-	 * @throws InvalidSigningKeyException if the key is not capable of signing
-	 */
+	/// <summary>
+	/// Add an <see cref="OpenPgpKey"/> for message signing.
+	/// The <see cref="AbstractOpenPgpDocumentSignatureGenerator{T}.signingKeySelector"/> is responsible for selecting one or more subkeys of the key to sign with.
+	/// If no (sub-)key in the signing key is capable of creating signatures, or if the key is expired or revoked,
+	/// this method will throw an <see cref="InvalidSigningKeyException"/>.
+	/// </summary>
+	/// <param name="key">OpenPGP key</param>
+	/// <returns>this</returns>
+	/// <exception cref="InvalidSigningKeyException">if the key is not capable of signing</exception>
 	public virtual T AddSigningKey(OpenPgpKey key) {
 		return AddSigningKey(key, defaultKeyPassphraseProvider);
 	}
 
-	/*
-	 * Add an {@link OpenPGPKey} for message signing, using the provided {@link KeyPassphraseProvider} to
-	 * unlock protected subkeys.
-	 * The {@link #signingKeySelector} is responsible for selecting one or more subkeys of the key to sign with.
-	 * If no (sub-)key in the signing key is capable of creating signatures, or if the key is expired or revoked,
-	 * this method will throw an {@link InvalidSigningKeyException}.
-	 *
-	 * @param key                OpenPGP key
-	 * @param passphraseProvider provides the passphrase to unlock the signing key
-	 * @return this
-	 * @throws InvalidSigningKeyException if the OpenPGP key does not contain a usable signing subkey
-	 */
+	/// <summary>
+	/// Add an <see cref="OpenPgpKey"/> for message signing, using the provided <see cref="IKeyPassphraseProvider"/> to
+	/// unlock protected subkeys.
+	/// The <see cref="AbstractOpenPgpDocumentSignatureGenerator{T}.signingKeySelector"/> is responsible for selecting one or more subkeys of the key to sign with.
+	/// If no (sub-)key in the signing key is capable of creating signatures, or if the key is expired or revoked,
+	/// this method will throw an <see cref="InvalidSigningKeyException"/>.
+	/// </summary>
+	/// <param name="key">OpenPGP key</param>
+	/// <param name="passphraseProvider">provides the passphrase to unlock the signing key</param>
+	/// <returns>this</returns>
+	/// <exception cref="InvalidSigningKeyException">if the OpenPGP key does not contain a usable signing subkey</exception>
 	public virtual T AddSigningKey(OpenPgpKey key, IKeyPassphraseProvider passphraseProvider) {
 		return AddSigningKey(key, passphraseProvider, null);
 	}
 
-	/*
-	 * Add an {@link OpenPGPKey} for message signing, using the {@link SignatureParameters.Callback} to
-	 * allow modification of the signature contents.
-	 * The {@link #signingKeySelector} is responsible for selecting one or more subkeys of the key to sign with.
-	 * If no (sub-)key in the signing key is capable of creating signatures, or if the key is expired or revoked,
-	 * this method will throw an {@link InvalidSigningKeyException}.
-	 *
-	 * @param key               OpenPGP key
-	 * @param signatureCallback optional callback to modify the signature contents with
-	 * @return this
-	 * @throws InvalidSigningKeyException if the OpenPGP key does not contain a usable signing subkey
-	 */
+	/// <summary>
+	/// Add an <see cref="OpenPgpKey"/> for message signing, using the <see cref="SignatureParameters.ICallback"/> to
+	/// allow modification of the signature contents.
+	/// The <see cref="AbstractOpenPgpDocumentSignatureGenerator{T}.signingKeySelector"/> is responsible for selecting one or more subkeys of the key to sign with.
+	/// If no (sub-)key in the signing key is capable of creating signatures, or if the key is expired or revoked,
+	/// this method will throw an <see cref="InvalidSigningKeyException"/>.
+	/// </summary>
+	/// <param name="key">OpenPGP key</param>
+	/// <param name="signatureCallback">optional callback to modify the signature contents with</param>
+	/// <returns>this</returns>
+	/// <exception cref="InvalidSigningKeyException">if the OpenPGP key does not contain a usable signing subkey</exception>
 	public virtual T AddSigningKey(OpenPgpKey key, SignatureParameters.ICallback signatureCallback) {
 		return AddSigningKey(key, defaultKeyPassphraseProvider, signatureCallback);
 	}
 
-	/*
-	 * Add an {@link OpenPGPKey} for message signing, using the given {@link KeyPassphraseProvider}
-	 * for unlocking protected subkeys and using the {@link SignatureParameters.Callback} to allow
-	 * modification of the signature contents.
-	 * The {@link #signingKeySelector} is responsible for selecting one or more subkeys of the key to sign with.
-	 * If no (sub-)key in the signing key is capable of creating signatures, or if the key is expired or revoked,
-	 * this method will throw an {@link InvalidSigningKeyException}.
-	 *
-	 * @param key                OpenPGP key
-	 * @param passphraseProvider key passphrase provider
-	 * @param signatureCallback  optional callback to modify the signature contents with
-	 * @return this
-	 * @throws InvalidSigningKeyException if the OpenPGP key does not contain a usable signing subkey
-	 */
+	/// <summary>
+	/// Add an <see cref="OpenPgpKey"/> for message signing, using the given <see cref="IKeyPassphraseProvider"/>
+	/// for unlocking protected subkeys and using the <see cref="SignatureParameters.ICallback"/> to allow
+	/// modification of the signature contents.
+	/// The <see cref="AbstractOpenPgpDocumentSignatureGenerator{T}.signingKeySelector"/> is responsible for selecting one or more subkeys of the key to sign with.
+	/// If no (sub-)key in the signing key is capable of creating signatures, or if the key is expired or revoked,
+	/// this method will throw an <see cref="InvalidSigningKeyException"/>.
+	/// </summary>
+	/// <param name="key">OpenPGP key</param>
+	/// <param name="passphraseProvider">key passphrase provider</param>
+	/// <param name="signatureCallback">optional callback to modify the signature contents with</param>
+	/// <returns>this</returns>
+	/// <exception cref="InvalidSigningKeyException">if the OpenPGP key does not contain a usable signing subkey</exception>
 	public virtual T AddSigningKey(OpenPgpKey key, IKeyPassphraseProvider passphraseProvider, SignatureParameters.ICallback signatureCallback) {
 		List<OpenPgpCertificate.OpenPgpComponentKey> signingSubkeys = signingKeySelector.Select(key, policy);
 		if (signingSubkeys.IsEmpty()) {
@@ -152,32 +144,30 @@ public partial class AbstractOpenPgpDocumentSignatureGenerator<T> : AbstractOpen
 		return (T)(object)this;
 	}
 
-	/*
-	 * Add the given signing (sub-)key for message signing, using the optional passphrase to unlock the
-	 * key in case its locked, and using the given {@link SignatureParameters.Callback} to allow
-	 * modification of the signature contents.
-	 *
-	 * @param signingKey        signing (sub-)key
-	 * @param passphrase        optional subkey passphrase
-	 * @param signatureCallback optional callback to modify the signature contents
-	 * @return this
-	 * @throws InvalidSigningKeyException if the subkey is not signing-capable
-	 */
+	/// <summary>
+	/// Add the given signing (sub-)key for message signing, using the optional passphrase to unlock the
+	/// key in case its locked, and using the given <see cref="SignatureParameters.ICallback"/> to allow
+	/// modification of the signature contents.
+	/// </summary>
+	/// <param name="signingKey">signing (sub-)key</param>
+	/// <param name="passphrase">optional subkey passphrase</param>
+	/// <param name="signatureCallback">optional callback to modify the signature contents</param>
+	/// <returns>this</returns>
+	/// <exception cref="InvalidSigningKeyException">if the subkey is not signing-capable</exception>
 	public virtual T AddSigningKey(OpenPgpKey.OpenPgpSecretKey signingKey, char[] passphrase, SignatureParameters.ICallback signatureCallback) {
 		return AddSigningKey(signingKey, defaultKeyPassphraseProvider.AddPassphrase(signingKey, passphrase), signatureCallback);
 	}
 
-	/*
-	 * Add the given signing (sub-)key for message signing, using the passphrase provider to unlock the
-	 * key in case its locked, and using the given {@link SignatureParameters.Callback} to allow
-	 * modification of the signature contents.
-	 *
-	 * @param signingKey         signing (sub-)key
-	 * @param passphraseProvider passphrase provider for unlocking the subkey
-	 * @param signatureCallback  optional callback to modify the signature contents
-	 * @return this
-	 * @throws InvalidSigningKeyException if the subkey is not signing-capable
-	 */
+	/// <summary>
+	/// Add the given signing (sub-)key for message signing, using the passphrase provider to unlock the
+	/// key in case its locked, and using the given <see cref="SignatureParameters.ICallback"/> to allow
+	/// modification of the signature contents.
+	/// </summary>
+	/// <param name="signingKey">signing (sub-)key</param>
+	/// <param name="passphraseProvider">passphrase provider for unlocking the subkey</param>
+	/// <param name="signatureCallback">optional callback to modify the signature contents</param>
+	/// <returns>this</returns>
+	/// <exception cref="InvalidSigningKeyException">if the subkey is not signing-capable</exception>
 	public virtual T AddSigningKey(OpenPgpKey.OpenPgpSecretKey signingKey, IKeyPassphraseProvider passphraseProvider, SignatureParameters.ICallback signatureCallback) {
 		if (!signingKey.IsSigningKey()) {
 			throw new InvalidSigningKeyException(signingKey);
@@ -192,7 +182,7 @@ public partial class AbstractOpenPgpDocumentSignatureGenerator<T> : AbstractOpen
 		if (parameters == null) {
 			throw new System.InvalidOperationException("SignatureParameters Callback MUST NOT return null.");
 		}
-		if (!signingKey.IsSigningKey(parameters.GetSignatureCreationTime())) {
+		if (!signingKey.IsSigningKey(parameters.SignatureCreationTime)) {
 			throw new InvalidSigningKeyException(signingKey);
 		}
 		return base.InitSignatureGenerator(parameters, signingKey, passphraseProvider);
@@ -201,9 +191,9 @@ public partial class AbstractOpenPgpDocumentSignatureGenerator<T> : AbstractOpen
 	protected override int GetPreferredHashAlgorithm(OpenPgpCertificate.OpenPgpComponentKey key) {
 		// Determine the Hash Algorithm to use by inspecting the signing key's hash algorithm preferences
 		// TODO: Instead inspect the hash algorithm preferences of recipient certificates?
-		PreferredAlgorithms hashPreferences = key.GetHashAlgorithmPreferences();
+		PreferredAlgorithms hashPreferences = key.HashAlgorithmPreferences;
 		if (hashPreferences != null) {
-			int[] prefs = hashPreferences.GetPreferences();
+			int[] prefs = hashPreferences.Preferences;
 			List<int?> acceptablePrefs = new ArrayList<int?>();
 			for (int i = 0; i < prefs.Length; i++) {
 				int algo = prefs[i];
@@ -215,7 +205,7 @@ public partial class AbstractOpenPgpDocumentSignatureGenerator<T> : AbstractOpen
 				return acceptablePrefs.Get(0).Value;
 			}
 		}
-		return policy.GetDefaultDocumentSignatureHashAlgorithm();
+		return policy.DefaultDocumentSignatureHashAlgorithm;
 		//        PreferredAlgorithms hashPreferences = key.getHashAlgorithmPreferences();
 		//        if (hashPreferences != null)
 		//        {
@@ -237,13 +227,12 @@ public partial class AbstractOpenPgpDocumentSignatureGenerator<T> : AbstractOpen
 		//        return policy.getDefaultDocumentSignatureHashAlgorithm();
 	}
 
-	/*
-	 * Set a callback that will be fired, if a passphrase for a protected signing key is missing.
-	 * This can be used for example to implement interactive on-demand passphrase prompting.
-	 *
-	 * @param callback passphrase provider
-	 * @return builder
-	 */
+	/// <summary>
+	/// Set a callback that will be fired, if a passphrase for a protected signing key is missing.
+	/// This can be used for example to implement interactive on-demand passphrase prompting.
+	/// </summary>
+	/// <param name="callback">passphrase provider</param>
+	/// <returns>builder</returns>
 	public virtual T SetMissingKeyPassphraseCallback(IKeyPassphraseProvider callback) {
 		defaultKeyPassphraseProvider.SetMissingPassphraseCallback(callback);
 		return (T)(object)this;

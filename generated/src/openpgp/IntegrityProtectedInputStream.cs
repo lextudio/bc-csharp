@@ -4,9 +4,9 @@ using Org.BouncyCastle.Sharpen;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using SymmetricEncIntegrityPacket = Org.BouncyCastle.Bcpg.SymmetricEncIntegrityPacket;
 
-/*
- * {@link InputStream} that performs verification of integrity protection upon {@link #close()}.
- */
+/// <summary>
+/// <c>InputStream</c> that performs verification of integrity protection upon <see cref="IntegrityProtectedInputStream.Close"/>.
+/// </summary>
 public partial class IntegrityProtectedInputStream : FilterInputStream {
 	private readonly PgpEncryptedData esk;
 
@@ -47,8 +47,8 @@ public partial class IntegrityProtectedInputStream : FilterInputStream {
 		}
 		closed = true;
 		base.Close();
-		if (esk.GetEncData() is SymmetricEncIntegrityPacket) {
-			SymmetricEncIntegrityPacket seipd = (SymmetricEncIntegrityPacket)esk.GetEncData();
+		if (esk.EncData is SymmetricEncIntegrityPacket) {
+			SymmetricEncIntegrityPacket seipd = (SymmetricEncIntegrityPacket)esk.EncData;
 			if (seipd.Version == SymmetricEncIntegrityPacket.Version1) {
 				try {
 					if (!esk.Verify()) {

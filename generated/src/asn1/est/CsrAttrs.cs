@@ -7,11 +7,11 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *      CsrAttrs ::= SEQUENCE SIZE (0..MAX) OF AttrOrOID
- * </pre>
- */
+/// <summary>
+/// <code>
+///      CsrAttrs ::= SEQUENCE SIZE (0..MAX) OF AttrOrOID
+/// </code>
+/// </summary>
 public partial class CsrAttrs : Asn1Encodable {
 	private readonly AttrOrOid[] attrOrOIDs;
 
@@ -29,11 +29,8 @@ public partial class CsrAttrs : Asn1Encodable {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Construct a CsrAttrs object containing one AttrOrOID.
-	 *
-	 * @param attrOrOID the AttrOrOID to be contained.
-	 */
+	/// <summary>Construct a CsrAttrs object containing one AttrOrOID.</summary>
+	/// <param name="attrOrOID">the AttrOrOID to be contained.</param>
 	public CsrAttrs(AttrOrOid attrOrOID) {
 		this.attrOrOIDs = new AttrOrOid[] { attrOrOID };
 	}
@@ -49,8 +46,10 @@ public partial class CsrAttrs : Asn1Encodable {
 		}
 	}
 
-	public virtual AttrOrOid[] GetAttrOrOIDs() {
-		return Utils.Clone(attrOrOIDs);
+	public virtual AttrOrOid[] AttrOrOIDs {
+		get {
+			return Utils.Clone(attrOrOIDs);
+		}
 	}
 
 	public virtual int Size() {

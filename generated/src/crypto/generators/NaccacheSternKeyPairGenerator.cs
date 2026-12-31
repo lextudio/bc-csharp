@@ -15,11 +15,11 @@ using NaccacheSternKeyParameters = Org.BouncyCastle.Crypto.Parameters.NaccacheSt
 using NaccacheSternPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.NaccacheSternPrivateKeyParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Key generation parameters for NaccacheStern cipher. For details on this cipher, please see
- *
- * https://www.gemplus.com/smart/rd/publications/pdf/NS98pkcs.pdf
- */
+/// <summary>
+/// Key generation parameters for NaccacheStern cipher. For details on this cipher, please see
+///
+/// https://www.gemplus.com/smart/rd/publications/pdf/NS98pkcs.pdf
+/// </summary>
 public partial class NaccacheSternKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	// No 2: p - 1 and q - 1 are both even, so g^(phi(n) / 2) = 1 for every g, and the search for g
 	// below would never end (decryption could not recover the plaintext modulo 2 either)
@@ -37,7 +37,7 @@ public partial class NaccacheSternKeyPairGenerator : IAsymmetricCipherKeyPairGen
 	 */
 	public virtual void Init(KeyGenerationParameters param) {
 		this.param = (NaccacheSternKeyGenerationParameters)param;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("NaccacheStern KeyGen", ConstraintUtils.BitsOfSecurityForFF(param.Strength), param, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("NaccacheStern KeyGen", ConstraintUtils.BitsOfSecurityForFF(param.Strength), param, CryptoServicePurpose.Keygen));
 	}
 
 	/*
@@ -49,12 +49,12 @@ public partial class NaccacheSternKeyPairGenerator : IAsymmetricCipherKeyPairGen
 		int strength = param.Strength;
 		SecureRandom rand = param.Random;
 		int certainty = param.Certainty;
-		bool debug = param.IsDebug();
+		bool debug = param.IsDebug;
 		if (debug) {
 			// -DM System.out.println
-			JavaSystem.@out.Println("Fetching first " + param.GetCntSmallPrimes() + " primes.");
+			JavaSystem.@out.Println("Fetching first " + param.CntSmallPrimes + " primes.");
 		}
-		Vector<object> smallPrimes = FindFirstPrimes(param.GetCntSmallPrimes());
+		Vector<object> smallPrimes = FindFirstPrimes(param.CntSmallPrimes);
 		smallPrimes = PermuteList(smallPrimes, rand);
 		BigInteger u = ONE;
 		BigInteger v = ONE;
@@ -229,16 +229,13 @@ public partial class NaccacheSternKeyPairGenerator : IAsymmetricCipherKeyPairGen
 		return p_;
 	}
 
-	/*
-	 * Generates a permuted ArrayList from the original one. The original List
-	 * is not modified
-	 *
-	 * @param arr
-	 *            the ArrayList to be permuted
-	 * @param rand
-	 *            the source of Randomness for permutation
-	 * @return a new ArrayList with the permuted elements.
-	 */
+	/// <summary>
+	/// Generates a permuted ArrayList from the original one. The original List
+	/// is not modified
+	/// </summary>
+	/// <param name="arr">the ArrayList to be permuted</param>
+	/// <param name="rand">the source of Randomness for permutation</param>
+	/// <returns>a new ArrayList with the permuted elements.</returns>
 	private static Vector<object> PermuteList(Vector<object> arr, SecureRandom rand) {
 		Vector<object> retval = new Vector<object>();
 		Vector<object> tmp = new Vector<object>();
@@ -267,13 +264,9 @@ public partial class NaccacheSternKeyPairGenerator : IAsymmetricCipherKeyPairGen
 		return val;
 	}
 
-	/*
-	 * Finds the first 'count' primes starting with 3
-	 *
-	 * @param count
-	 *            the number of primes to find
-	 * @return a vector containing the found primes as Integer
-	 */
+	/// <summary>Finds the first 'count' primes starting with 3</summary>
+	/// <param name="count">the number of primes to find</param>
+	/// <returns>a vector containing the found primes as Integer</returns>
 	private static Vector<object> FindFirstPrimes(int count) {
 		Vector<object> primes = new Vector<object>(count);
 		for (int i = 0; i != count; i++) {

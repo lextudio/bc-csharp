@@ -15,9 +15,7 @@ public sealed partial class DigitallySigned {
 		this.signature = signature;
 	}
 
-	/*
-	 * @return a {@link SignatureAndHashAlgorithm} (or null before TLS 1.2).
-	 */
+	/// <returns>a <see cref="SignatureAndHashAlgorithm"/> (or null before TLS 1.2).</returns>
 	public SignatureAndHashAlgorithm Algorithm {
 		get {
 			return algorithm;
@@ -30,13 +28,9 @@ public sealed partial class DigitallySigned {
 		}
 	}
 
-	/*
-	 * Encode this {@link DigitallySigned} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="DigitallySigned"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (algorithm != null) {
@@ -45,17 +39,12 @@ public sealed partial class DigitallySigned {
 		TlsUtilities.WriteOpaque16(signature, output_);
 	}
 
-	/*
-	 * Parse a {@link DigitallySigned} from an {@link InputStream}.
-	 *
-	 * @param context
-	 *            the {@link TlsContext} of the current connection.
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link DigitallySigned} object.
-	 * @throws IOException
-	 */
-	public static DigitallySigned Parse(TlsContext context, System.IO.Stream input) {
+	/// <summary>Parse a <see cref="DigitallySigned"/> from an <c>InputStream</c>.</summary>
+	/// <param name="context">the <see cref="ITlsContext"/> of the current connection.</param>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="DigitallySigned"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public static DigitallySigned Parse(ITlsContext context, System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		SignatureAndHashAlgorithm algorithm = null;
 		if (TlsUtilities.IsTlsV12(context)) {

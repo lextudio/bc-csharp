@@ -22,6 +22,6 @@ namespace Org.BouncyCastle.Asn1.Pkcs
             new CertificationRequest(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
 
         /// <summary>Return the signature octets.</summary>
-        public byte[] GetSignatureOctets() => sigBits.GetOctets();
+        public byte[] GetSignatureOctets() => sigBits.Octets;
     }
 }

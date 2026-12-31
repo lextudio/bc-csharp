@@ -31,7 +31,7 @@ public partial class PkiArchiveOptions : Asn1Encodable, IAsn1Choice {
 	private PkiArchiveOptions(Asn1TaggedObject tagged) {
 		switch (tagged.TagNo) {
 		case encryptedPrivKey:
-			value = EncryptedKey.GetInstance(tagged.GetExplicitBaseObject());
+			value = EncryptedKey.GetInstance(tagged.ExplicitBaseObject);
 			break;
 		case keyGenParameters:
 			value = Asn1OctetString.GetInstance(tagged, false);
@@ -74,19 +74,19 @@ public partial class PkiArchiveOptions : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * <pre>
-	 *  PKIArchiveOptions ::= CHOICE {
-	 *      encryptedPrivKey     [0] EncryptedKey,
-	 *      -- the actual value of the private key
-	 *      keyGenParameters     [1] KeyGenParameters,
-	 *      -- parameters which allow the private key to be re-generated
-	 *      archiveRemGenPrivKey [2] BOOLEAN }
-	 *      -- set to TRUE if sender wishes receiver to archive the private
-	 *      -- key of a key pair that the receiver generates in response to
-	 *      -- this request; set to FALSE if no archival is desired.
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	///  PKIArchiveOptions ::= CHOICE {
+	///      encryptedPrivKey     [0] EncryptedKey,
+	///      -- the actual value of the private key
+	///      keyGenParameters     [1] KeyGenParameters,
+	///      -- parameters which allow the private key to be re-generated
+	///      archiveRemGenPrivKey [2] BOOLEAN }
+	///      -- set to TRUE if sender wishes receiver to archive the private
+	///      -- key of a key pair that the receiver generates in response to
+	///      -- this request; set to FALSE if no archival is desired.
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		if (value is EncryptedKey) {
 			return new DerTaggedObject(true, encryptedPrivKey, value);

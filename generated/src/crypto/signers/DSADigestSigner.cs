@@ -51,24 +51,20 @@ public partial class DsaDigestSigner : ISigner {
 		dsa.Init(forSigning, parameters);
 	}
 
-	/*
-	 * update the internal digest with the byte b
-	 */
+	/// <summary>update the internal digest with the byte b</summary>
 	public virtual void Update(byte input) {
 		digest.Update(input);
 	}
 
-	/*
-	 * update the internal digest with the byte array in
-	 */
+	/// <summary>update the internal digest with the byte array in</summary>
 	public virtual void BlockUpdate(byte[] input, int inOff, int length) {
 		digest.BlockUpdate(input, inOff, length);
 	}
 
-	/*
-	 * Generate a signature for the message we've been loaded with using
-	 * the key we were initialised with.
-	 */
+	/// <summary>
+	/// Generate a signature for the message we've been loaded with using
+	/// the key we were initialised with.
+	/// </summary>
 	public virtual byte[] GenerateSignature() {
 		if (!forSigning) {
 			throw new System.InvalidOperationException("DSADigestSigner not initialised for signature generation.");
@@ -77,7 +73,7 @@ public partial class DsaDigestSigner : ISigner {
 		digest.DoFinal(hash, 0);
 		BigInteger[] sig = dsa.GenerateSignature(hash);
 		try {
-			return encoding.Encode(GetOrder(), sig[0], sig[1]);
+			return encoding.Encode(Order, sig[0], sig[1]);
 		}
 		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			throw Exceptions.IllegalStateException("unable to encode signature", e);
@@ -91,7 +87,7 @@ public partial class DsaDigestSigner : ISigner {
 		byte[] hash = new byte[digest.GetDigestSize()];
 		digest.DoFinal(hash, 0);
 		try {
-			BigInteger[] sig = encoding.Decode(GetOrder(), signature);
+			BigInteger[] sig = encoding.Decode(Order, signature);
 			return dsa.VerifySignature(hash, sig[0], sig[1]);
 		}
 		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
@@ -103,7 +99,9 @@ public partial class DsaDigestSigner : ISigner {
 		digest.Reset();
 	}
 
-	protected virtual BigInteger GetOrder() {
-		return dsa is IDsaExt ? ((IDsaExt)dsa).Order : null;
+	protected virtual BigInteger Order {
+		get {
+			return dsa is IDsaExt ? ((IDsaExt)dsa).Order : null;
+		}
 	}
 }

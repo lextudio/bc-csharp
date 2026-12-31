@@ -41,15 +41,15 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Generate an authenticated object that contains an CMS Authenticated Data object.</summary>
         [Obsolete("Use 'Generate(CmsTypedData, DerObjectIdentifier)' instead")]
-        public CmsAuthenticatedData Generate(CmsProcessable content, string encryptionOid) =>
+        public CmsAuthenticatedData Generate(ICmsProcessable content, string encryptionOid) =>
             Generate(CmsUtilities.GetTypedData(content), new DerObjectIdentifier(encryptionOid));
 
         /// <summary>Generate an authenticated object that contains an CMS Authenticated Data object.</summary>
-        public CmsAuthenticatedData Generate(CmsTypedData content, DerObjectIdentifier macOid) =>
+        public CmsAuthenticatedData Generate(ICmsTypedData content, DerObjectIdentifier macOid) =>
             Generate(content, macOid, digestOid: null);
 
         // TODO[cms] Make public once the authenticated attributes path works
-        internal CmsAuthenticatedData Generate(CmsTypedData content, DerObjectIdentifier macOid,
+        internal CmsAuthenticatedData Generate(ICmsTypedData content, DerObjectIdentifier macOid,
             DerObjectIdentifier digestOid)
         {
             try
@@ -71,7 +71,7 @@ namespace Org.BouncyCastle.Cms
          * generate an enveloped object that contains an CMS Enveloped Data
          * object using the given provider and the passed in key generator.
          */
-        private CmsAuthenticatedData Generate(CmsTypedData content, DerObjectIdentifier macOid,
+        private CmsAuthenticatedData Generate(ICmsTypedData content, DerObjectIdentifier macOid,
             DerObjectIdentifier digestOid, CipherKeyGenerator keyGen)
         {
             // TODO[cms] Review exception handling
@@ -148,7 +148,7 @@ namespace Org.BouncyCastle.Cms
             var authenticatedData = new AuthenticatedData(originatorInfo, recipientInfos, macAlgID, digestAlgID, eci,
                 authAttrs, macResult, unauthedAttrs);
 
-            var contentInfo = new ContentInfo(CmsObjectIdentifiers.AuthenticatedData, authenticatedData);
+            var contentInfo = new ContentInfo(ICmsObjectIdentifiers.AuthenticatedData, authenticatedData);
 
             return new CmsAuthenticatedData(contentInfo);
         }

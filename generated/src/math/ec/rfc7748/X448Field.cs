@@ -137,15 +137,14 @@ public abstract partial class X448Field {
 		z_[15] = z15;
 	}
 
-	/*
-	 * Conditionally copy a value: copy x to z if the condition is -1 (all bits set), leave z unchanged if 0.
-	 *
-	 * @param cond -1 (all bits set) to copy, or 0 to leave z unchanged. No other value is valid.
-	 * @param x    the source.
-	 * @param xOff the offset into the source.
-	 * @param z    the destination.
-	 * @param zOff the offset into the destination.
-	 */
+	/// <summary>
+	/// Conditionally copy a value: copy x to z if the condition is -1 (all bits set), leave z unchanged if 0.
+	/// </summary>
+	/// <param name="cond">-1 (all bits set) to copy, or 0 to leave z unchanged. No other value is valid.</param>
+	/// <param name="x">the source.</param>
+	/// <param name="xOff">the offset into the source.</param>
+	/// <param name="z">the destination.</param>
+	/// <param name="zOff">the offset into the destination.</param>
 	public static void CMov(int cond, uint[] x, int xOff, uint[] z, int zOff) {
 		int[] x_ = ((int[])(object)x);
 		int[] z_ = ((int[])(object)z);
@@ -158,12 +157,9 @@ public abstract partial class X448Field {
 		}
 	}
 
-	/*
-	 * Conditionally negate a value, in place.
-	 *
-	 * @param negate 1 to negate the value, or 0 to leave it unchanged. No other value is valid.
-	 * @param z      the value, which is updated.
-	 */
+	/// <summary>Conditionally negate a value, in place.</summary>
+	/// <param name="negate">1 to negate the value, or 0 to leave it unchanged. No other value is valid.</param>
+	/// <param name="z">the value, which is updated.</param>
 	public static void CNegate(int negate, uint[] z) {
 		int[] z_ = ((int[])(object)z);
 		//        assert negate >>> 1 == 0;
@@ -188,13 +184,10 @@ public abstract partial class X448Field {
 		return (uint[])(object)(new int[Size * n]);
 	}
 
-	/*
-	 * Conditionally swap two values.
-	 *
-	 * @param swap 1 to swap the values, or 0 to leave them unchanged. No other value is valid.
-	 * @param a    the first value.
-	 * @param b    the second value.
-	 */
+	/// <summary>Conditionally swap two values.</summary>
+	/// <param name="swap">1 to swap the values, or 0 to leave them unchanged. No other value is valid.</param>
+	/// <param name="a">the first value.</param>
+	/// <param name="b">the second value.</param>
 	public static void CSwap(int swap, uint[] a, uint[] b) {
 		int[] a_ = ((int[])(object)a);
 		int[] b_ = ((int[])(object)b);
@@ -210,25 +203,25 @@ public abstract partial class X448Field {
 		}
 	}
 
-	/* @deprecated Use {@link #decode448(byte[], int[])} instead. */
+	/// <remarks>Deprecated. Use <see cref="X448Field.Decode448"/> instead.</remarks>
 	public static void Decode(byte[] x, uint[] z) {
 		int[] z_ = ((int[])(object)z);
 		Decode448(x, 0, (uint[])(object)(z_), 0);
 	}
 
-	/* @deprecated Use {@link #decode448(byte[], int, int[], int)} instead. */
+	/// <remarks>Deprecated. Use <see cref="X448Field.Decode448"/> instead.</remarks>
 	public static void Decode(byte[] x, int xOff, uint[] z) {
 		int[] z_ = ((int[])(object)z);
 		Decode448(x, xOff, (uint[])(object)(z_), 0);
 	}
 
-	/* @deprecated Use {@link #decode448(byte[], int, int[], int)} instead. */
+	/// <remarks>Deprecated. Use <see cref="X448Field.Decode448"/> instead.</remarks>
 	public static void Decode(byte[] x, int xOff, uint[] z, int zOff) {
 		int[] z_ = ((int[])(object)z);
 		Decode448(x, xOff, (uint[])(object)(z_), zOff);
 	}
 
-	/* @deprecated Use {@link #decode448(int[], int, int[], int)} instead. */
+	/// <remarks>Deprecated. Use <see cref="X448Field.Decode448"/> instead.</remarks>
 	public static void Decode(uint[] x, int xOff, uint[] z) {
 		int[] x_ = ((int[])(object)x);
 		int[] z_ = ((int[])(object)z);
@@ -1015,17 +1008,14 @@ public abstract partial class X448Field {
 		}
 	}
 
-	/*
-	 * Calculate a square root of u/v if one exists, otherwise a square root of -u/v, in constant time.
-	 * <p>
-	 * If v is zero the result is zero, and u/v is reported as a square only if u is also zero.
-	 * </p>
-	 *
-	 * @param u the numerator.
-	 * @param v the denominator.
-	 * @param z the result.
-	 * @return non-zero (all bits set) if u/v is a square, zero otherwise.
-	 */
+	/// <summary>
+	/// Calculate a square root of u/v if one exists, otherwise a square root of -u/v, in constant time.
+	/// </summary>
+	/// <param name="u">the numerator.</param>
+	/// <param name="v">the denominator.</param>
+	/// <param name="z">the result.</param>
+	/// <returns>non-zero (all bits set) if u/v is a square, zero otherwise.</returns>
+	/// <remarks>If v is zero the result is zero, and u/v is reported as a square only if u is also zero.</remarks>
 	public static int SqrtRatio(uint[] u, uint[] v, uint[] z) {
 		int[] u_ = ((int[])(object)u);
 		int[] v_ = ((int[])(object)v);

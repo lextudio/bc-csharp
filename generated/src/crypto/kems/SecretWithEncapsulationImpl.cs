@@ -16,16 +16,20 @@ internal partial class SecretWithEncapsulationImpl : ISecretWithEncapsulation {
 		this.cipher_text = cipher_text;
 	}
 
-	public virtual byte[] GetSecret() {
-		byte[] clone = Arrays.Clone(sessionKey);
-		CheckDestroyed();
-		return clone;
+	public virtual byte[] Secret {
+		get {
+			byte[] clone = Arrays.Clone(sessionKey);
+			CheckDestroyed();
+			return clone;
+		}
 	}
 
-	public virtual byte[] GetEncapsulation() {
-		byte[] clone = Arrays.Clone(cipher_text);
-		CheckDestroyed();
-		return clone;
+	public virtual byte[] Encapsulation {
+		get {
+			byte[] clone = Arrays.Clone(cipher_text);
+			CheckDestroyed();
+			return clone;
+		}
 	}
 
 	public virtual void Destroy() {

@@ -19,7 +19,7 @@ namespace Org.BouncyCastle.Cms
     /// <see cref="CmsEnvelopedGenerator.AddKekRecipient(string, KeyParameter, byte[])"/> and related overloads.
     /// </summary>
     internal class KekRecipientInfoGenerator
-        : RecipientInfoGenerator
+        : IRecipientInfoGenerator
     {
         private KeyParameter keyEncryptionKey;
         // TODO Can get this from keyEncryptionKey?
@@ -62,7 +62,7 @@ namespace Org.BouncyCastle.Cms
         /// <returns>A CMS RecipientInfo for KEK transport.</returns>
         public RecipientInfo Generate(KeyParameter contentEncryptionKey, SecureRandom random)
         {
-            byte[] keyBytes = contentEncryptionKey.GetKey();
+            byte[] keyBytes = contentEncryptionKey.Key;
 
             IWrapper wrapper = WrapperUtilities.GetWrapper(keyEncryptionAlgorithm.Algorithm);
             wrapper.Init(forWrapping: true, new ParametersWithRandom(keyEncryptionKey, random));
@@ -79,13 +79,13 @@ namespace Org.BouncyCastle.Cms
             if (Platform.StartsWith(algorithm, "DES"))
             {
                 return new AlgorithmIdentifier(
-                    PkcsObjectIdentifiers.IdAlgCms3DesWrap,
+                    IPkcsObjectIdentifiers.IdAlgCms3DesWrap,
                     DerNull.Instance);
             }
             else if (Platform.StartsWith(algorithm, "RC2"))
             {
                 return new AlgorithmIdentifier(
-                    PkcsObjectIdentifiers.IdAlgCmsRC2Wrap,
+                    IPkcsObjectIdentifiers.IdAlgCmsRC2Wrap,
                     DerInteger.ValueOf(58));
             }
             else if (Platform.StartsWith(algorithm, "AES"))
@@ -95,15 +95,15 @@ namespace Org.BouncyCastle.Cms
 
                 if (length == 128)
                 {
-                    wrapOid = NistObjectIdentifiers.IdAes128Wrap;
+                    wrapOid = INistObjectIdentifiers.IdAes128Wrap;
                 }
                 else if (length == 192)
                 {
-                    wrapOid = NistObjectIdentifiers.IdAes192Wrap;
+                    wrapOid = INistObjectIdentifiers.IdAes192Wrap;
                 }
                 else if (length == 256)
                 {
-                    wrapOid = NistObjectIdentifiers.IdAes256Wrap;
+                    wrapOid = INistObjectIdentifiers.IdAes256Wrap;
                 }
                 else
                 {
@@ -115,7 +115,7 @@ namespace Org.BouncyCastle.Cms
             else if (Platform.StartsWith(algorithm, "SEED"))
             {
                 // parameters absent
-                return new AlgorithmIdentifier(KisaObjectIdentifiers.IdNpkiAppCmsSeedWrap);
+                return new AlgorithmIdentifier(IKisaObjectIdentifiers.IdNpkiAppCmsSeedWrap);
             }
             else if (Platform.StartsWith(algorithm, "CAMELLIA"))
             {
@@ -124,15 +124,15 @@ namespace Org.BouncyCastle.Cms
 
                 if (length == 128)
                 {
-                    wrapOid = NttObjectIdentifiers.IdCamellia128Wrap;
+                    wrapOid = INttObjectIdentifiers.IdCamellia128Wrap;
                 }
                 else if (length == 192)
                 {
-                    wrapOid = NttObjectIdentifiers.IdCamellia192Wrap;
+                    wrapOid = INttObjectIdentifiers.IdCamellia192Wrap;
                 }
                 else if (length == 256)
                 {
-                    wrapOid = NttObjectIdentifiers.IdCamellia256Wrap;
+                    wrapOid = INttObjectIdentifiers.IdCamellia256Wrap;
                 }
                 else
                 {

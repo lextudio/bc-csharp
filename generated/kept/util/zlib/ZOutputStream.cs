@@ -60,7 +60,7 @@ namespace Org.BouncyCastle.Utilities.Zlib
         /// <summary>The zlib stream state.</summary>
         protected ZStream z;
         /// <summary>The flush level.</summary>
-        protected int flushLevel = JZlib.Z_NO_FLUSH;
+        protected int flushLevel = JZlib.ZNoFlush;
         /// <summary>The buffer for data to be written to the underlying stream.</summary>
         // TODO Allow custom buf
         protected byte[] buf = new byte[BufferSize];
@@ -213,10 +213,10 @@ namespace Org.BouncyCastle.Utilities.Zlib
                 z.avail_out = buf.Length;
 
                 int err = compress
-                    ? z.deflate(JZlib.Z_FINISH)
-                    : z.inflate(JZlib.Z_FINISH);
+                    ? z.deflate(JZlib.ZFinish)
+                    : z.inflate(JZlib.ZFinish);
 
-                if (err != JZlib.Z_STREAM_END && err != JZlib.Z_OK)
+                if (err != JZlib.ZStreamEnd && err != JZlib.ZOk)
                     // TODO
                     //throw new ZStreamException((compress?"de":"in")+"flating: "+z.msg);
                     throw new IOException((compress ? "de" : "in") + "flating: " + z.msg);
@@ -279,7 +279,7 @@ namespace Org.BouncyCastle.Utilities.Zlib
                     ? z.deflate(flushLevel)
                     : z.inflate(flushLevel);
 
-                if (err != JZlib.Z_OK)
+                if (err != JZlib.ZOk)
                     // TODO
                     //throw new ZStreamException((compress ? "de" : "in") + "flating: " + z.msg);
                     throw new IOException((compress ? "de" : "in") + "flating: " + z.msg);

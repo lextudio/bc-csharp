@@ -6,19 +6,15 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsconBaseEngine = Org.BouncyCastle.Crypto.Engines.AsconBaseEngine;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Ascon-AEAD128 was introduced in NIST Special Publication (SP) 800-232
- * <p>
- * Additional details and the specification can be found in:
- * <a href="https://csrc.nist.gov/pubs/sp/800/232/final">NIST SP 800-232
- * Ascon-Based Lightweight Cryptography Standards for Constrained Devices</a>.
- * For reference source code and implementation details, please see:
- * <a href="https://github.com/ascon/ascon-c">Reference, highly optimized, masked C and
- * ASM implementations of Ascon (NIST SP 800-232)</a>.
- * </p>
- *
- * @version 1.3
- */
+/// <summary>Ascon-AEAD128 was introduced in NIST Special Publication (SP) 800-232</summary>
+/// <remarks>
+/// Additional details and the specification can be found in:
+/// <see href="https://csrc.nist.gov/pubs/sp/800/232/final">NIST SP 800-232
+/// Ascon-Based Lightweight Cryptography Standards for Constrained Devices</see>.
+/// For reference source code and implementation details, please see:
+/// <see href="https://github.com/ascon/ascon-c">Reference, highly optimized, masked C and
+/// ASM implementations of Ascon (NIST SP 800-232)</see>.
+/// </remarks>
 public partial class AsconAead128 : AsconBaseEngine {
 	public AsconAead128() {
 		KEY_SIZE = IV_SIZE = MAC_SIZE = AADBufferSize = BlockSize = 16;
@@ -141,7 +137,9 @@ public partial class AsconAead128 : AsconBaseEngine {
 		N1 = Pack.LittleEndianToLong(iv, 8);
 	}
 
-	public override string GetAlgorithmVersion() {
-		return "v1.3";
+	public override string AlgorithmVersion {
+		get {
+			return "v1.3";
+		}
 	}
 }

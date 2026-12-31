@@ -33,45 +33,45 @@ namespace Org.BouncyCastle.Cms
             FixedKeySizes.Add(MiscObjectIdentifiers.cast5CBC, 128);
             FixedKeySizes.Add(MiscObjectIdentifiers.as_sys_sec_alg_ideaCBC, 128);
 
-            FixedKeySizes.Add(PkcsObjectIdentifiers.DesEde3Cbc, 192);
-            FixedKeySizes.Add(PkcsObjectIdentifiers.IdAlgCms3DesWrap, 192);
+            FixedKeySizes.Add(IPkcsObjectIdentifiers.DesEde3Cbc, 192);
+            FixedKeySizes.Add(IPkcsObjectIdentifiers.IdAlgCms3DesWrap, 192);
 
-            FixedKeySizes.Add(PkcsObjectIdentifiers.PbeWithSha1AndDesCbc, 64);
-            FixedKeySizes.Add(PkcsObjectIdentifiers.PbeWithMD5AndDesCbc, 64);
+            FixedKeySizes.Add(IPkcsObjectIdentifiers.PbeWithSha1AndDesCbc, 64);
+            FixedKeySizes.Add(IPkcsObjectIdentifiers.PbeWithMD5AndDesCbc, 64);
 
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes128Cbc, 128);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes192Cbc, 192);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes256Cbc, 256);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes128Gcm, 128);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes192Gcm, 192);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes256Gcm, 256);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes128Ccm, 128);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes192Ccm, 192);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes256Ccm, 256);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes128GMac, 128);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes192GMac, 192);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes256GMac, 256);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes128Wrap, 128);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes192Wrap, 192);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes256Wrap, 256);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes128WrapPad, 128);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes192WrapPad, 192);
-            FixedKeySizes.Add(NistObjectIdentifiers.IdAes256WrapPad, 256);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes128Cbc, 128);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes192Cbc, 192);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes256Cbc, 256);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes128Gcm, 128);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes192Gcm, 192);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes256Gcm, 256);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes128Ccm, 128);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes192Ccm, 192);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes256Ccm, 256);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes128GMac, 128);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes192GMac, 192);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes256GMac, 256);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes128Wrap, 128);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes192Wrap, 192);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes256Wrap, 256);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes128WrapPad, 128);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes192WrapPad, 192);
+            FixedKeySizes.Add(INistObjectIdentifiers.IdAes256WrapPad, 256);
 
-            FixedKeySizes.Add(NttObjectIdentifiers.IdCamellia128Cbc, 128);
-            FixedKeySizes.Add(NttObjectIdentifiers.IdCamellia192Cbc, 192);
-            FixedKeySizes.Add(NttObjectIdentifiers.IdCamellia256Cbc, 256);
-            FixedKeySizes.Add(NttObjectIdentifiers.IdCamellia128Wrap, 128);
-            FixedKeySizes.Add(NttObjectIdentifiers.IdCamellia192Wrap, 192);
-            FixedKeySizes.Add(NttObjectIdentifiers.IdCamellia256Wrap, 256);
+            FixedKeySizes.Add(INttObjectIdentifiers.IdCamellia128Cbc, 128);
+            FixedKeySizes.Add(INttObjectIdentifiers.IdCamellia192Cbc, 192);
+            FixedKeySizes.Add(INttObjectIdentifiers.IdCamellia256Cbc, 256);
+            FixedKeySizes.Add(INttObjectIdentifiers.IdCamellia128Wrap, 128);
+            FixedKeySizes.Add(INttObjectIdentifiers.IdCamellia192Wrap, 192);
+            FixedKeySizes.Add(INttObjectIdentifiers.IdCamellia256Wrap, 256);
 
-            FixedKeySizes.Add(KisaObjectIdentifiers.IdSeedCbc, 128);
+            FixedKeySizes.Add(IKisaObjectIdentifiers.IdSeedCbc, 128);
 
-            FixedKeySizes.Add(OiwObjectIdentifiers.DesCbc, 64);
+            FixedKeySizes.Add(IOiwObjectIdentifiers.DesCbc, 64);
 
-            FixedKeySizes.Add(CryptoProObjectIdentifiers.GostR28147Gcfb, 256);
+            FixedKeySizes.Add(ICryptoProObjectIdentifiers.GostR28147Gcfb, 256);
 
-            FixedKeySizes.Add(GMObjectIdentifiers.sms4_cbc, 128);
+            FixedKeySizes.Add(IGMObjectIdentifiers.sms4_cbc, 128);
 
             Rfc3211WrapperNames.Add(CmsEnvelopedGenerator.Aes128Cbc, "AESRFC3211WRAP");
             Rfc3211WrapperNames.Add(CmsEnvelopedGenerator.Aes192Cbc, "AESRFC3211WRAP");
@@ -140,7 +140,7 @@ namespace Org.BouncyCastle.Cms
             }
             else if (recipInfo is OtherRecipientInfo otherRecipientInfo)
             {
-                if (CmsObjectIdentifiers.id_ori_kem.Equals(otherRecipientInfo.OriType))
+                if (ICmsObjectIdentifiers.id_ori_kem.Equals(otherRecipientInfo.OriType))
                 {
                     //var kemRecipientInfo =
                     KemRecipientInfo.GetInstance(otherRecipientInfo.OriValue);
@@ -155,10 +155,10 @@ namespace Org.BouncyCastle.Cms
             : CmsSecureReadable
         {
             protected readonly DerObjectIdentifier m_contentType;
-            protected readonly CmsReadable m_readable;
+            protected readonly ICmsReadable m_readable;
             protected Asn1Set m_authAttrSet;
 
-            protected CmsDefaultSecureReadable(DerObjectIdentifier contentType, CmsReadable readable)
+            protected CmsDefaultSecureReadable(DerObjectIdentifier contentType, ICmsReadable readable)
             {
                 m_contentType = contentType ?? throw new ArgumentNullException(nameof(contentType));
                 m_readable = readable ?? throw new ArgumentNullException(nameof(readable));
@@ -176,7 +176,7 @@ namespace Org.BouncyCastle.Cms
 
 		    public abstract object CryptoObject { get; }
 
-            public abstract CmsReadable GetReadable(KeyParameter key);
+            public abstract ICmsReadable GetReadable(KeyParameter key);
         }
 
         internal class CmsAuthenticatedSecureReadable
@@ -186,7 +186,7 @@ namespace Org.BouncyCastle.Cms
             private IMac m_mac;
 
             internal CmsAuthenticatedSecureReadable(AlgorithmIdentifier algorithm, DerObjectIdentifier contentType,
-                CmsReadable readable)
+                ICmsReadable readable)
                 : base(contentType, readable)
             {
                 m_algorithm = algorithm ?? throw new ArgumentNullException(nameof(algorithm));
@@ -196,7 +196,7 @@ namespace Org.BouncyCastle.Cms
 
             public override object CryptoObject => m_mac;
 
-            public override CmsReadable GetReadable(KeyParameter sKey)
+            public override ICmsReadable GetReadable(KeyParameter sKey)
             {
                 string macAlg = m_algorithm.Algorithm.Id;
                 //Asn1Object sParams = this.algorithm.Parameters.ToAsn1Object();
@@ -259,7 +259,7 @@ namespace Org.BouncyCastle.Cms
                 {
                     return new CmsProcessableInputStream(
                         new TeeInputStream(
-                            m_readable.GetInputStream(),
+                            m_readable.InputStream,
                             new MacSink(m_mac)));
                 }
                 catch (IOException e)
@@ -276,7 +276,7 @@ namespace Org.BouncyCastle.Cms
             private readonly IDigest m_digest;
 
             internal CmsDigestAuthenticatedSecureReadable(AlgorithmIdentifier digestAlgorithm,
-                DerObjectIdentifier contentType, CmsReadable readable)
+                DerObjectIdentifier contentType, ICmsReadable readable)
                 : base(contentType, readable)
             {
                 m_digestAlgorithm = digestAlgorithm ?? throw new ArgumentNullException(nameof(digestAlgorithm));
@@ -287,7 +287,7 @@ namespace Org.BouncyCastle.Cms
 
             public override object CryptoObject => m_digest;
 
-            public override CmsReadable GetReadable(KeyParameter sKey)
+            public override ICmsReadable GetReadable(KeyParameter sKey)
             {
                 throw new NotImplementedException();
             }
@@ -301,7 +301,7 @@ namespace Org.BouncyCastle.Cms
             private IBufferedCipher m_cipher;
 
             internal CmsEnvelopedSecureReadable(AlgorithmIdentifier algorithm, DerObjectIdentifier contentType,
-                CmsReadable readable)
+                ICmsReadable readable)
                 : base(contentType, readable)
             {
                 m_algorithm = algorithm ?? throw new ArgumentNullException(nameof(algorithm));
@@ -311,7 +311,7 @@ namespace Org.BouncyCastle.Cms
 
             public override object CryptoObject => m_cipher;
 
-            public override CmsReadable GetReadable(KeyParameter sKey)
+            public override ICmsReadable GetReadable(KeyParameter sKey)
             {
                 try
                 {
@@ -325,7 +325,7 @@ namespace Org.BouncyCastle.Cms
                     {
                         var algOid = m_algorithm.Algorithm;
 
-                        if (PkcsObjectIdentifiers.DesEde3Cbc.Equals(algOid) ||
+                        if (IPkcsObjectIdentifiers.DesEde3Cbc.Equals(algOid) ||
                             MiscObjectIdentifiers.as_sys_sec_alg_ideaCBC.Equals(algOid) ||
                             MiscObjectIdentifiers.cast5CBC.Equals(algOid))
                         {
@@ -357,7 +357,7 @@ namespace Org.BouncyCastle.Cms
                 try
                 {
                     return new CmsProcessableInputStream(
-                        new CipherStream(m_readable.GetInputStream(), m_cipher, null));
+                        new CipherStream(m_readable.InputStream, m_cipher, null));
                 }
                 catch (IOException e)
                 {

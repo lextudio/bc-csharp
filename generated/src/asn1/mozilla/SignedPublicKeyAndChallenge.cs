@@ -7,16 +7,15 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 
-/*
- * <pre>
- *  SignedPublicKeyAndChallenge ::= SEQUENCE {
- *    publicKeyAndChallenge PublicKeyAndChallenge,
- *    signatureAlgorithm AlgorithmIdentifier,
- *    signature BIT STRING
- *  }
- *
- *  </pre>
- */
+/// <summary>
+/// <code>
+///  SignedPublicKeyAndChallenge ::= SEQUENCE {
+///    publicKeyAndChallenge PublicKeyAndChallenge,
+///    signatureAlgorithm AlgorithmIdentifier,
+///    signature BIT STRING
+///  }
+/// </code>
+/// </summary>
 public partial class SignedPublicKeyAndChallenge : Asn1Encodable {
 	private readonly global::Org.BouncyCastle.Asn1.Mozilla.PublicKeyAndChallenge pubKeyAndChal;
 

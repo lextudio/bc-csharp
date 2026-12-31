@@ -25,9 +25,7 @@ public partial class ContentHints : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * constructor
-	 */
+	/// <summary>constructor</summary>
 	private ContentHints(Asn1Sequence seq) {
 		Asn1Encodable @field = seq.GetObjectAt(0);
 		int expected;
@@ -61,26 +59,26 @@ public partial class ContentHints : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @deprecated Use {@link #getContentDescriptionUTF8()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="ContentHints.ContentDescriptionUTF8"/> instead.</remarks>
 	public virtual DerUtf8String ContentDescription {
 		get {
-			return null == contentDescription || contentDescription is DerUtf8String ? (DerUtf8String)contentDescription : new DerUtf8String(contentDescription.GetString());
+			return null == contentDescription || contentDescription is DerUtf8String ? (DerUtf8String)contentDescription : new DerUtf8String(contentDescription.String);
 		}
 	}
 
-	public virtual Asn1utf8String GetContentDescriptionUTF8() {
-		return contentDescription;
+	public virtual Asn1utf8String ContentDescriptionUTF8 {
+		get {
+			return contentDescription;
+		}
 	}
 
-	/*
-	 * <pre>
-	 * ContentHints ::= SEQUENCE {
-	 *   contentDescription UTF8String (SIZE (1..MAX)) OPTIONAL,
-	 *   contentType ContentType }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// ContentHints ::= SEQUENCE {
+	///   contentDescription UTF8String (SIZE (1..MAX)) OPTIONAL,
+	///   contentType ContentType }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		if (contentDescription != null) {

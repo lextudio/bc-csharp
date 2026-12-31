@@ -21,7 +21,7 @@ namespace Org.BouncyCastle.Pkix
             // AA Controls
             // Attribute encryption
             // Proxy
-            var critExtOids = attrCert.GetCriticalExtensionOids();
+            var critExtOids = attrCert.CriticalExtensionOids;
 
             // 7.1
             // process extensions
@@ -39,7 +39,7 @@ namespace Org.BouncyCastle.Pkix
                 }
             }
             critExtOids.Remove(X509Extensions.TargetInformation.Id);
-            foreach (PkixAttrCertChecker checker in pkixParams.GetAttrCertCheckers())
+            foreach (PkixAttrCertChecker checker in pkixParams.AttrCertCheckers)
             {
                 checker.Check(attrCert, certPath, holderCertPath, critExtOids);
             }
@@ -117,7 +117,7 @@ namespace Org.BouncyCastle.Pkix
                 DistributionPoint[] dps;
                 try
                 {
-                    dps = crlDP.GetDistributionPoints();
+                    dps = crlDP.DistributionPoints;
                 }
                 catch (Exception e)
                 {
@@ -199,7 +199,7 @@ namespace Org.BouncyCastle.Pkix
         internal static void AdditionalChecks(X509V2AttributeCertificate attrCert, PkixParameters pkixParams)
         {
             // 1
-            foreach (string oid in pkixParams.GetProhibitedACAttributes())
+            foreach (string oid in pkixParams.ProhibitedACAttributes)
             {
                 if (attrCert.GetAttributes(oid) != null)
                 {
@@ -207,7 +207,7 @@ namespace Org.BouncyCastle.Pkix
                         "Attribute certificate contains prohibited attribute: " + oid + ".");
                 }
             }
-            foreach (string oid in pkixParams.GetNecessaryACAttributes())
+            foreach (string oid in pkixParams.NecessaryACAttributes)
             {
                 if (attrCert.GetAttributes(oid) == null)
                 {
@@ -235,7 +235,7 @@ namespace Org.BouncyCastle.Pkix
 
         internal static void ProcessAttrCert4(X509Certificate acIssuerCert, PkixParameters pkixParams)
         {
-            foreach (var anchor in pkixParams.GetTrustedACIssuers())
+            foreach (var anchor in pkixParams.TrustedACIssuers)
             {
                 if (acIssuerCert.SubjectDN.Equivalent(anchor.CA, inOrder: true) ||
                     acIssuerCert.Equals(anchor.TrustedCert))
@@ -250,14 +250,14 @@ namespace Org.BouncyCastle.Pkix
 
         internal static void ProcessAttrCert3(X509Certificate acIssuerCert, PkixParameters pkixParams)
         {
-            if (acIssuerCert.GetKeyUsage() != null &&
-                !acIssuerCert.GetKeyUsage()[0] &&
-                !acIssuerCert.GetKeyUsage()[1])
+            if (acIssuerCert.KeyUsage != null &&
+                !acIssuerCert.KeyUsage[0] &&
+                !acIssuerCert.KeyUsage[1])
             {
                 throw new PkixCertPathValidatorException(
                     "Attribute certificate issuer public key cannot be used to validate digital signatures.");
             }
-            if (acIssuerCert.GetBasicConstraints() != -1)
+            if (acIssuerCert.BasicConstraints != -1)
             {
                 throw new PkixCertPathValidatorException(
                     "Attribute certificate issuer is also a public key certificate issuer.");
@@ -286,7 +286,7 @@ namespace Org.BouncyCastle.Pkix
             Exception innerException = null;
             try
             {
-                if (attrCert.IsSignatureValid(issuerCert.GetPublicKey()))
+                if (attrCert.IsSignatureValid(issuerCert.PublicKey))
                     return;
             }
             catch (Exception e)
@@ -319,11 +319,11 @@ namespace Org.BouncyCastle.Pkix
             PkixCertPathBuilderResult result = null;
             // find holder PKCs
             var holderPKCs = new HashSet<X509Certificate>();
-            if (attrCert.Holder.GetIssuer() != null)
+            if (attrCert.Holder.Issuer != null)
             {
                 X509CertStoreSelector selector = new X509CertStoreSelector();
                 selector.SerialNumber = attrCert.Holder.SerialNumber;
-                X509Name[] principals = attrCert.Holder.GetIssuer();
+                X509Name[] principals = attrCert.Holder.Issuer;
                 for (int i = 0; i < principals.Length; i++)
                 {
                     // TODO Replace loop with a single multiprincipal selector (or don't even use selector)
@@ -331,7 +331,7 @@ namespace Org.BouncyCastle.Pkix
                     {
                         selector.Issuer = principals[i];
 
-                        CollectionUtilities.CollectMatches(holderPKCs, selector, pkixParams.GetStoresCert());
+                        CollectionUtilities.CollectMatches(holderPKCs, selector, pkixParams.StoresCert);
                     }
                     catch (Exception e) when (!(e is PkixCertPathValidatorException))
                     {
@@ -346,10 +346,10 @@ namespace Org.BouncyCastle.Pkix
                         "Public key certificate specified in base certificate ID for attribute certificate cannot be found.");
                 }
             }
-            if (attrCert.Holder.GetEntityNames() != null)
+            if (attrCert.Holder.EntityNames != null)
             {
                 X509CertStoreSelector selector = new X509CertStoreSelector();
-                X509Name[] principals = attrCert.Holder.GetEntityNames();
+                X509Name[] principals = attrCert.Holder.EntityNames;
                 for (int i = 0; i < principals.Length; i++)
                 {
                     // TODO Replace loop with a single multiprincipal selector (or don't even use selector)
@@ -357,7 +357,7 @@ namespace Org.BouncyCastle.Pkix
                     {
                         selector.Issuer = principals[i];
 
-                        CollectionUtilities.CollectMatches(holderPKCs, selector, pkixParams.GetStoresCert());
+                        CollectionUtilities.CollectMatches(holderPKCs, selector, pkixParams.StoresCert);
                     }
                     catch (Exception e) when (!(e is PkixCertPathValidatorException))
                     {
@@ -382,7 +382,7 @@ namespace Org.BouncyCastle.Pkix
                 X509CertStoreSelector certSelector = new X509CertStoreSelector();
                 certSelector.Certificate = cert;
 
-                parameters.SetTargetConstraintsCert(certSelector);
+                parameters.TargetConstraintsCert = certSelector;
 
                 PkixCertPathBuilder builder = new PkixCertPathBuilder();
 

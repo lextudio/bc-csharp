@@ -3,94 +3,83 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Generator for producing filtered literal data packets which are automatically canonicalized.
- * <p>
- * For the text formats each LF not preceded by a CR is written as CR LF; every other byte,
- * a CR not followed by a LF included, is written unaltered, which is the canonical text form
- * text signatures (type 0x01) are calculated over. Releases before 1.87 also converted a bare
- * CR to CR LF; a caller that needs that output can convert each bare CR to CR LF before writing
- * to this generator, and must then pass the same converted data to the signature generator, or
- * the signature will not verify over the literal data written.
- * </p><p>
- * PGPCanonicalizedDataGenerator is used by invoking one of the open functions to create an OutputStream that raw
- * data can be supplied to for encoding:  </p>
- * <ul>
- * <li>If the length of the originating data to be written is known in advance, use
- * {@link #open(OutputStream, char, String, Date)} to create a packet containing a single
- * literal data object.</li>
- * <li>If the length of the data is unknown, use
- * {@link #open(OutputStream, char, String, Date, byte[])} to create a packet consisting of a series
- * of literal data objects (partials).</li>
- * </ul>
- * <p>
- * A PGPCanonicalizedDataGenerator is usually used to wrap the OutputStream
- * {@link PGPEncryptedDataGenerator#open(OutputStream, byte[]) obtained} from a
- * {@link PGPEncryptedDataGenerator} or a {@link PGPCompressedDataGenerator}.
- * </p><p>
- * Once literal data has been written to the constructed OutputStream, writing of the object stream
- * is completed by closing the OutputStream obtained from the <code>open()</code> method, or
- * equivalently invoking {@link #close()} on this generator.
- * </p>
- */
+/// <summary>Generator for producing filtered literal data packets which are automatically canonicalized.</summary>
+/// <remarks>
+/// <para>
+/// For the text formats each LF not preceded by a CR is written as CR LF; every other byte,
+/// a CR not followed by a LF included, is written unaltered, which is the canonical text form
+/// text signatures (type 0x01) are calculated over. Releases before 1.87 also converted a bare
+/// CR to CR LF; a caller that needs that output can convert each bare CR to CR LF before writing
+/// to this generator, and must then pass the same converted data to the signature generator, or
+/// the signature will not verify over the literal data written.
+/// </para><para>
+/// PGPCanonicalizedDataGenerator is used by invoking one of the open functions to create an OutputStream that raw
+/// data can be supplied to for encoding:  </para>
+/// <list type="bullet">
+/// <item><description>If the length of the originating data to be written is known in advance, use
+/// <see cref="PgpCanonicalizedDataGenerator.Open"/> to create a packet containing a single
+/// literal data object.</description></item>
+/// <item><description>If the length of the data is unknown, use
+/// <see cref="PgpCanonicalizedDataGenerator.Open"/> to create a packet consisting of a series
+/// of literal data objects (partials).</description></item>
+/// </list>
+/// <para>
+/// A PGPCanonicalizedDataGenerator is usually used to wrap the OutputStream
+/// <see cref="PgpEncryptedDataGenerator.Open">obtained</see> from a
+/// <see cref="PgpEncryptedDataGenerator"/> or a <see cref="PgpCompressedDataGenerator"/>.
+/// </para><para>
+/// Once literal data has been written to the constructed OutputStream, writing of the object stream
+/// is completed by closing the OutputStream obtained from the <c>open()</c> method, or
+/// equivalently invoking <see cref="PgpCanonicalizedDataGenerator.Close"/> on this generator.
+/// </para>
+/// </remarks>
 public partial class PgpCanonicalizedDataGenerator : IStreamGenerator {
-	/*
-	 * Format tag for textual literal data
-	 */
-	public const char TEXT = PgpLiteralData.Text;
+	/// <summary>Format tag for textual literal data</summary>
+	public const char Text = PgpLiteralData.Text;
 
-	/*
-	 * Format tag for UTF-8 encoded textual literal data
-	 */
-	public const char UTF8 = PgpLiteralData.Utf8;
+	/// <summary>Format tag for UTF-8 encoded textual literal data</summary>
+	public const char Utf8 = PgpLiteralData.Utf8;
 
-	/*
-	 * The special name indicating a "for your eyes only" packet.
-	 */
+	/// <summary>The special name indicating a "for your eyes only" packet.</summary>
 	// TODO: Not used?
-	public const string CONSOLE = "_CONSOLE";
+	public const string Console = "_CONSOLE";
 
-	/*
-	 * The special time for a modification time of "now" or
-	 * the present time.
-	 */
+	/// <summary>
+	/// The special time for a modification time of "now" or
+	/// the present time.
+	/// </summary>
 	public static readonly Date NOW = PgpLiteralData.NowDate;
 
 	private PgpLiteralDataGenerator lGen;
 
 	private bool oldFormat = false;
 
-	/*
-	 * Constructs a generator for literal data objects.
-	 */
+	/// <summary>Constructs a generator for literal data objects.</summary>
 	public PgpCanonicalizedDataGenerator() {
 	}
 
-	/*
-	 * Constructs a generator for literal data objects, specifying to use new or old (PGP 2.6.x
-	 * compatible) format.
-	 * <p>
-	 * This can be used for compatibility with PGP 2.6.x.
-	 * </p>
-	 *
-	 * @param oldFormat <code>true</code> to use PGP 2.6.x compatible format.
-	 */
+	/// <summary>
+	/// Constructs a generator for literal data objects, specifying to use new or old (PGP 2.6.x
+	/// compatible) format.
+	/// </summary>
+	/// <param name="oldFormat"><c>true</c> to use PGP 2.6.x compatible format.</param>
+	/// <remarks>This can be used for compatibility with PGP 2.6.x.</remarks>
 	public PgpCanonicalizedDataGenerator(bool oldFormat) {
 		this.oldFormat = oldFormat;
 	}
 
-	/*
-	 * Open a literal data packet, returning a stream to store the data inside the packet.
-	 * <p>
-	 * The stream created can be closed off by either calling close() on the stream or close() on
-	 * the generator. Closing the returned stream does not close off the OutputStream parameter out.
-	 *
-	 * @param out              the underlying output stream to write the literal data packet to.
-	 * @param format           the format of the literal data that will be written to the output stream (one
-	 *                         of {@link #TEXT} or {@link #UTF8}).
-	 * @param name             the name of the "file" to encode in the literal data object.
-	 * @param modificationTime the time of last modification we want stored.
-	 */
+	/// <summary>Open a literal data packet, returning a stream to store the data inside the packet.</summary>
+	/// <param name="out">the underlying output stream to write the literal data packet to.</param>
+	/// <param name="format">
+	/// the format of the literal data that will be written to the output stream (one
+	///                         of <see cref="PgpCanonicalizedDataGenerator.Text"/> or <see cref="PgpCanonicalizedDataGenerator.Utf8"/>).
+	/// </param>
+	/// <param name="name">the name of the "file" to encode in the literal data object.</param>
+	/// <param name="modificationTime">the time of last modification we want stored.</param>
+	/// <remarks>
+	/// The stream created can be closed off by either calling close() on the stream or close() on
+	/// the generator. Closing the returned stream does not close off the OutputStream parameter out.
+	/// </remarks>
 	public virtual OutputStream Open(OutputStream @out, char format, string name, Date modificationTime) {
 		if (lGen != null) {
 			throw new System.InvalidOperationException("generator already in open state");
@@ -99,18 +88,18 @@ public partial class PgpCanonicalizedDataGenerator : IStreamGenerator {
 		return new PgpCanonicalizedDataGenerator.ArrayCrlfGeneratorStream(@out, lGen, format, name, new Date(modificationTime.GetTime()));
 	}
 
-	/*
-	 * Open a literal data packet, returning a stream to store the data inside the packet.
-	 * <p>
-	 * The stream created can be closed off by either calling close() on the stream or close() on
-	 * the generator. Closing the returned stream does not close off the OutputStream parameter out.
-	 *
-	 * @param out              the underlying output stream to write the literal data packet to.
-	 * @param format           the format of the literal data that will be written to the output stream (one
-	 *                         of {@link #TEXT} or {@link #UTF8}).
-	 * @param name             the name of the "file" to encode in the literal data object.
-	 * @param modificationTime the time of last modification we want stored.
-	 */
+	/// <summary>Open a literal data packet, returning a stream to store the data inside the packet.</summary>
+	/// <param name="out">the underlying output stream to write the literal data packet to.</param>
+	/// <param name="format">
+	/// the format of the literal data that will be written to the output stream (one
+	///                         of <see cref="PgpCanonicalizedDataGenerator.Text"/> or <see cref="PgpCanonicalizedDataGenerator.Utf8"/>).
+	/// </param>
+	/// <param name="name">the name of the "file" to encode in the literal data object.</param>
+	/// <param name="modificationTime">the time of last modification we want stored.</param>
+	/// <remarks>
+	/// The stream created can be closed off by either calling close() on the stream or close() on
+	/// the generator. Closing the returned stream does not close off the OutputStream parameter out.
+	/// </remarks>
 	public virtual OutputStream Open(OutputStream @out, char format, string name, Date modificationTime, File backingFile) {
 		if (lGen != null) {
 			throw new System.InvalidOperationException("generator already in open state");
@@ -119,31 +108,36 @@ public partial class PgpCanonicalizedDataGenerator : IStreamGenerator {
 		return new PgpCanonicalizedDataGenerator.FileCrlfGeneratorStream(@out, lGen, format, name, new Date(modificationTime.GetTime()), backingFile);
 	}
 
-	/*
-	 * Open a literal data packet, returning a stream to store the data inside the packet as an
-	 * indefinite-length stream. The stream is written out as a series of partial packets with a
-	 * chunk size determined by the size of the passed in buffer.
-	 * <p>
-	 * The stream created can be closed off by either calling close() on the stream or close() on
-	 * the generator. Closing the returned stream does not close off the OutputStream parameter out.
-	 *
-	 * <p>
-	 * <b>Note</b>: if the buffer is not a power of 2 in length only the largest power of 2 bytes
-	 * worth of the buffer will be used.
-	 *
-	 * @param out              the underlying output stream to write the literal data packet to.
-	 * @param format           the format of the literal data that will be written to the output stream (one
-	 *                         of {@link #TEXT} or {@link #UTF8}).
-	 * @param name             the name of the "file" to encode in the literal data object.
-	 * @param modificationTime the time of last modification we want stored (will be stored to
-	 *                         second level precision).
-	 * @param buffer           a buffer to use to buffer and write partial packets. The returned stream takes
-	 *                         ownership of the buffer.
-	 * @return the output stream to write data to.
-	 * @throws IOException           if an error occurs writing stream header information to the provider
-	 *                               output stream.
-	 * @throws IllegalStateException if this generator already has an open OutputStream.
-	 */
+	/// <summary>
+	/// Open a literal data packet, returning a stream to store the data inside the packet as an
+	/// indefinite-length stream. The stream is written out as a series of partial packets with a
+	/// chunk size determined by the size of the passed in buffer.
+	/// </summary>
+	/// <param name="out">the underlying output stream to write the literal data packet to.</param>
+	/// <param name="format">
+	/// the format of the literal data that will be written to the output stream (one
+	///                         of <see cref="PgpCanonicalizedDataGenerator.Text"/> or <see cref="PgpCanonicalizedDataGenerator.Utf8"/>).
+	/// </param>
+	/// <param name="name">the name of the "file" to encode in the literal data object.</param>
+	/// <param name="modificationTime">
+	/// the time of last modification we want stored (will be stored to
+	///                         second level precision).
+	/// </param>
+	/// <param name="buffer">
+	/// a buffer to use to buffer and write partial packets. The returned stream takes
+	///                         ownership of the buffer.
+	/// </param>
+	/// <returns>the output stream to write data to.</returns>
+	/// <remarks>
+	/// <para>
+	/// The stream created can be closed off by either calling close() on the stream or close() on
+	/// the generator. Closing the returned stream does not close off the OutputStream parameter out.
+	///
+	/// </para><para>
+	/// Note: if the buffer is not a power of 2 in length only the largest power of 2 bytes
+	/// worth of the buffer will be used.</para><para>Throws <c>IOException</c> if an error occurs writing stream header information to the provider
+	///                               output stream.</para><para>Throws <c>IllegalStateException</c> if this generator already has an open OutputStream.</para>
+	/// </remarks>
 	public virtual OutputStream Open(OutputStream @out, char format, string name, Date modificationTime, byte[] buffer) {
 		if (lGen != null) {
 			throw new System.InvalidOperationException("generator already in open state");
@@ -152,37 +146,37 @@ public partial class PgpCanonicalizedDataGenerator : IStreamGenerator {
 		return new PgpCanonicalizedDataGenerator.IndefiniteCrlfGeneratorStream(@out, lGen, format, name, new Date(modificationTime.GetTime()), buffer);
 	}
 
-	/*
-	 * Open a literal data packet for the passed in File object, returning an output stream for
-	 * saving the file contents.
-	 * <p>
-	 * This method configures the generator to store the file contents in a single literal data
-	 * packet, taking the filename and modification time from the file, but does not store the
-	 * actual file data.
-	 * </p><p>
-	 * The stream created can be closed off by either calling close() on the stream or close() on
-	 * the generator. Closing the returned stream does not close off the OutputStream parameter out.
-	 * </p>
-	 *
-	 * @param out    the underlying output stream to write the literal data packet to.
-	 * @param format the format of the literal data that will be written to the output stream (one
-	 *               of {@link #TEXT} or {@link #UTF8}).
-	 * @param file   the file to determine the filename from.
-	 * @return the output stream to write data to.
-	 * @throws IOException           if an error occurs writing stream header information to the provider
-	 *                               output stream.
-	 * @throws IllegalStateException if this generator already has an open OutputStream.
-	 */
+	/// <summary>
+	/// Open a literal data packet for the passed in File object, returning an output stream for
+	/// saving the file contents.
+	/// </summary>
+	/// <param name="out">the underlying output stream to write the literal data packet to.</param>
+	/// <param name="format">
+	/// the format of the literal data that will be written to the output stream (one
+	///               of <see cref="PgpCanonicalizedDataGenerator.Text"/> or <see cref="PgpCanonicalizedDataGenerator.Utf8"/>).
+	/// </param>
+	/// <param name="file">the file to determine the filename from.</param>
+	/// <returns>the output stream to write data to.</returns>
+	/// <remarks>
+	/// <para>
+	/// This method configures the generator to store the file contents in a single literal data
+	/// packet, taking the filename and modification time from the file, but does not store the
+	/// actual file data.
+	/// </para><para>
+	/// The stream created can be closed off by either calling close() on the stream or close() on
+	/// the generator. Closing the returned stream does not close off the OutputStream parameter out.
+	/// </para><para>Throws <c>IOException</c> if an error occurs writing stream header information to the provider
+	///                               output stream.</para><para>Throws <c>IllegalStateException</c> if this generator already has an open OutputStream.</para>
+	/// </remarks>
 	public virtual OutputStream Open(OutputStream @out, char format, File file) {
 		return Open(@out, format, file.GetName(), new Date(file.LastModified()));
 	}
 
-	/*
-	 * Close the literal data packet - this is equivalent to calling close on the stream
-	 * returned by the open() method.
-	 *
-	 * @throws IOException
-	 */
+	/// <summary>
+	/// Close the literal data packet - this is equivalent to calling close on the stream
+	/// returned by the open() method.
+	/// </summary>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Close() {
 		if (lGen != null) {
 			lGen.Close();

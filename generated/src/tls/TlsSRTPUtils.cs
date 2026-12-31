@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
-/*
- * RFC 5764 DTLS Extension to Establish Keys for SRTP.
- */
+/// <summary>RFC 5764 DTLS Extension to Establish Keys for SRTP.</summary>
 public partial class TlsSrtpUtilities {
 	public static readonly int? EXT_use_srtp = Integers.ValueOf(ExtensionType.use_srtp);
 

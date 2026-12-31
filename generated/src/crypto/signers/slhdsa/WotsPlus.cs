@@ -21,19 +21,19 @@ internal partial class WotsPlus {
 		for (int i = 0; i < m_engine.WotsLen; i++) {
 			Adrs adrs = new Adrs(paramAdrs);
 			adrs.SetTypeAndClear(unchecked((uint)(Adrs.WotsPrf)));
-			adrs.SetKeyPairAddress(unchecked((uint)(unchecked((int)(paramAdrs.GetKeyPairAddress())))));
+			adrs.KeyPairAddress = unchecked((uint)(unchecked((int)(paramAdrs.KeyPairAddress))));
 			adrs.SetChainAddress(unchecked((uint)(i)));
 			adrs.SetHashAddress(unchecked((uint)(0)));
 			byte[] sk = m_engine.Prf(pkSeed, skSeed, adrs);
 			adrs.SetTypeAndClear(unchecked((uint)(Adrs.WotsHash)));
-			adrs.SetKeyPairAddress(unchecked((uint)(unchecked((int)(paramAdrs.GetKeyPairAddress())))));
+			adrs.KeyPairAddress = unchecked((uint)(unchecked((int)(paramAdrs.KeyPairAddress))));
 			adrs.SetChainAddress(unchecked((uint)(i)));
 			adrs.SetHashAddress(unchecked((uint)(0)));
 			tmp[i] = Chain(sk, 0, w - 1, pkSeed, adrs);
 			Arrays.Clear(sk);
 		}
 		wotspkADRS.SetTypeAndClear(unchecked((uint)(Adrs.WotsPK)));
-		wotspkADRS.SetKeyPairAddress(unchecked((uint)(unchecked((int)(paramAdrs.GetKeyPairAddress())))));
+		wotspkADRS.KeyPairAddress = unchecked((uint)(unchecked((int)(paramAdrs.KeyPairAddress))));
 		return m_engine.T_l(pkSeed, wotspkADRS, Arrays.Concatenate(tmp));
 	}
 
@@ -67,12 +67,12 @@ internal partial class WotsPlus {
 		byte[][] sig = new byte[m_engine.WotsLen][];
 		for (int i = 0; i < m_engine.WotsLen; i++) {
 			adrs.SetTypeAndClear(unchecked((uint)(Adrs.WotsPrf)));
-			adrs.SetKeyPairAddress(unchecked((uint)(unchecked((int)(paramAdrs.GetKeyPairAddress())))));
+			adrs.KeyPairAddress = unchecked((uint)(unchecked((int)(paramAdrs.KeyPairAddress))));
 			adrs.SetChainAddress(unchecked((uint)(i)));
 			adrs.SetHashAddress(unchecked((uint)(0)));
 			byte[] sk = m_engine.Prf(pkSeed, skSeed, adrs);
 			adrs.SetTypeAndClear(unchecked((uint)(Adrs.WotsHash)));
-			adrs.SetKeyPairAddress(unchecked((uint)(unchecked((int)(paramAdrs.GetKeyPairAddress())))));
+			adrs.KeyPairAddress = unchecked((uint)(unchecked((int)(paramAdrs.KeyPairAddress))));
 			adrs.SetChainAddress(unchecked((uint)(i)));
 			adrs.SetHashAddress(unchecked((uint)(0)));
 			sig[i] = Chain(sk, 0, msg[i], pkSeed, adrs);
@@ -81,10 +81,10 @@ internal partial class WotsPlus {
 		return Arrays.Concatenate(sig);
 	}
 
-	/*
-	 * The chain lengths for message M: M in base w followed by its checksum in base w (FIPS 205 Algorithms 7
-	 * and 8, which must agree on these).
-	 */
+	/// <summary>
+	/// The chain lengths for message M: M in base w followed by its checksum in base w (FIPS 205 Algorithms 7
+	/// and 8, which must agree on these).
+	/// </summary>
 	internal virtual int[] ChainLengths(byte[] M) {
 		int[] msg = new int[m_engine.WotsLen];
 		Base_w(M, 0, w, msg, 0, m_engine.WotsLen1);
@@ -102,10 +102,10 @@ internal partial class WotsPlus {
 		return msg;
 	}
 
-	/*
-	 * base_2^b (FIPS 205 Algorithm 4): the first outLen lg_w-bit digits of X, most significant first. Bytes are
-	 * read as they are needed, so lg_w need not divide 8.
-	 */
+	/// <summary>
+	/// base_2^b (FIPS 205 Algorithm 4): the first outLen lg_w-bit digits of X, most significant first. Bytes are
+	/// read as they are needed, so lg_w need not divide 8.
+	/// </summary>
 	internal virtual void Base_w(byte[] X, int XOff, int w, int[] output, int outOff, int outLen) {
 		int total = 0;
 		int bits = 0;
@@ -130,7 +130,7 @@ internal partial class WotsPlus {
 			tmp[i] = Chain(sigI, msg[i], w - 1 - msg[i], pkSeed, adrs);
 		}
 		wotspkADRS.SetTypeAndClear(unchecked((uint)(Adrs.WotsPK)));
-		wotspkADRS.SetKeyPairAddress(unchecked((uint)(unchecked((int)(adrs.GetKeyPairAddress())))));
+		wotspkADRS.KeyPairAddress = unchecked((uint)(unchecked((int)(adrs.KeyPairAddress))));
 		return m_engine.T_l(pkSeed, wotspkADRS, Arrays.Concatenate(tmp));
 	}
 }

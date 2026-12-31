@@ -11,14 +11,14 @@ namespace Org.BouncyCastle.X509
         /// <summary>
         /// Get all critical extension values, by oid
         /// </summary>
-        /// <returns>IDictionary with string (OID) keys and Asn1OctetString values</returns>
-        ISet<string> GetCriticalExtensionOids();
+        /// <value>IDictionary with string (OID) keys and Asn1OctetString values</value>
+        ISet<string> CriticalExtensionOids { get; }
 
         /// <summary>
         /// Get all non-critical extension values, by oid
         /// </summary>
-        /// <returns>IDictionary with string (OID) keys and Asn1OctetString values</returns>
-        ISet<string> GetNonCriticalExtensionOids();
+        /// <value>IDictionary with string (OID) keys and Asn1OctetString values</value>
+        ISet<string> NonCriticalExtensionOids { get; }
 
         /// <summary>Get the value of an extension.</summary>
         /// <param name="oid">The object identifier of the extension.</param>

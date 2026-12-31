@@ -45,36 +45,36 @@ using Srp6VerifierGenerator = Org.BouncyCastle.Crypto.Agreement.Srp.Srp6Verifier
 using Tls13NullCipher = Org.BouncyCastle.Tls.Crypto.Impl.Tls13NullCipher;
 using TlsAeadCipher = Org.BouncyCastle.Tls.Crypto.Impl.TlsAeadCipher;
 using TlsBlockCipher = Org.BouncyCastle.Tls.Crypto.Impl.TlsBlockCipher;
-using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
-using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
+using ITlsCertificate = Org.BouncyCastle.Tls.Crypto.ITlsCertificate;
+using ITlsCipher = Org.BouncyCastle.Tls.Crypto.ITlsCipher;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
 using TlsDHConfig = Org.BouncyCastle.Tls.Crypto.TlsDHConfig;
-using TlsDHDomain = Org.BouncyCastle.Tls.Crypto.TlsDHDomain;
+using ITlsDHDomain = Org.BouncyCastle.Tls.Crypto.ITlsDHDomain;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
-using TlsECDomain = Org.BouncyCastle.Tls.Crypto.TlsECDomain;
+using ITlsECDomain = Org.BouncyCastle.Tls.Crypto.ITlsECDomain;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
-using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
-using TlsHmac = Org.BouncyCastle.Tls.Crypto.TlsHmac;
+using ITlsHash = Org.BouncyCastle.Tls.Crypto.ITlsHash;
+using ITlsHmac = Org.BouncyCastle.Tls.Crypto.ITlsHmac;
 using TlsImplUtilities = Org.BouncyCastle.Tls.Crypto.Impl.TlsImplUtilities;
 using TlsKemConfig = Org.BouncyCastle.Tls.Crypto.TlsKemConfig;
-using TlsKemDomain = Org.BouncyCastle.Tls.Crypto.TlsKemDomain;
-using TlsNonceGenerator = Org.BouncyCastle.Tls.Crypto.TlsNonceGenerator;
+using ITlsKemDomain = Org.BouncyCastle.Tls.Crypto.ITlsKemDomain;
+using ITlsNonceGenerator = Org.BouncyCastle.Tls.Crypto.ITlsNonceGenerator;
 using TlsNullCipher = Org.BouncyCastle.Tls.Crypto.Impl.TlsNullCipher;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
-using TlsSrp6Client = Org.BouncyCastle.Tls.Crypto.TlsSrp6Client;
-using TlsSrp6Server = Org.BouncyCastle.Tls.Crypto.TlsSrp6Server;
-using TlsSrp6VerifierGenerator = Org.BouncyCastle.Tls.Crypto.TlsSrp6VerifierGenerator;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
+using ITlsSrp6Client = Org.BouncyCastle.Tls.Crypto.ITlsSrp6Client;
+using ITlsSrp6Server = Org.BouncyCastle.Tls.Crypto.ITlsSrp6Server;
+using ITlsSrp6VerifierGenerator = Org.BouncyCastle.Tls.Crypto.ITlsSrp6VerifierGenerator;
 using TlsSrpConfig = Org.BouncyCastle.Tls.Crypto.TlsSrpConfig;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-/*
- * Class for providing cryptographic services for TLS based on implementations in the BC light-weight API.
- * <p>
- *     This class provides default implementations for everything. If you need to customise it, extend the class
- *     and override the appropriate methods.
- * </p>
- */
+/// <summary>
+/// Class for providing cryptographic services for TLS based on implementations in the BC light-weight API.
+/// </summary>
+/// <remarks>
+/// This class provides default implementations for everything. If you need to customise it, extend the class
+///     and override the appropriate methods.
+/// </remarks>
 public partial class BcTlsCrypto : AbstractTlsCrypto {
 	private readonly global::Org.BouncyCastle.Security.SecureRandom entropySource;
 
@@ -96,11 +96,11 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		}
 	}
 
-	public override TlsCertificate CreateCertificate(byte[] encoding) {
+	public override ITlsCertificate CreateCertificate(byte[] encoding) {
 		return CreateCertificate(CertificateType.X509, encoding);
 	}
 
-	public override TlsCertificate CreateCertificate(short type, byte[] encoding) {
+	public override ITlsCertificate CreateCertificate(short type, byte[] encoding) {
 		switch (type) {
 		case CertificateType.X509:
 			return new BcTlsCertificate(this, encoding);
@@ -111,86 +111,86 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		}
 	}
 
-	public override TlsCipher CreateCipher(TlsCryptoParameters cryptoParams, int encryptionAlgorithm, int macAlgorithm) {
+	public override ITlsCipher CreateCipher(TlsCryptoParameters cryptoParams, int encryptionAlgorithm, int macAlgorithm) {
 		switch (encryptionAlgorithm) {
-		case EncryptionAlgorithm.AES_128_CBC:
-		case EncryptionAlgorithm.ARIA_128_CBC:
-		case EncryptionAlgorithm.CAMELLIA_128_CBC:
-		case EncryptionAlgorithm.SEED_CBC:
-		case EncryptionAlgorithm.SM4_CBC:
+		case EncryptionAlgorithm.Aes128Cbc:
+		case EncryptionAlgorithm.Aria128Cbc:
+		case EncryptionAlgorithm.Camellia128Cbc:
+		case EncryptionAlgorithm.SeedCbc:
+		case EncryptionAlgorithm.Sm4Cbc:
 			return CreateCipher_Cbc(cryptoParams, encryptionAlgorithm, 16, macAlgorithm);
 		case EncryptionAlgorithm._3DES_EDE_CBC:
 			return CreateCipher_Cbc(cryptoParams, encryptionAlgorithm, 24, macAlgorithm);
-		case EncryptionAlgorithm.AES_256_CBC:
-		case EncryptionAlgorithm.ARIA_256_CBC:
-		case EncryptionAlgorithm.CAMELLIA_256_CBC:
+		case EncryptionAlgorithm.Aes256Cbc:
+		case EncryptionAlgorithm.Aria256Cbc:
+		case EncryptionAlgorithm.Camellia256Cbc:
 			return CreateCipher_Cbc(cryptoParams, encryptionAlgorithm, 32, macAlgorithm);
-		case EncryptionAlgorithm.AES_128_CCM:
+		case EncryptionAlgorithm.Aes128Ccm:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_Aes_Ccm(cryptoParams, 16, 16);
-		case EncryptionAlgorithm.AES_128_CCM_8:
+		case EncryptionAlgorithm.Aes128Ccm8:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_Aes_Ccm(cryptoParams, 16, 8);
-		case EncryptionAlgorithm.AES_128_GCM:
+		case EncryptionAlgorithm.Aes128Gcm:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_Aes_Gcm(cryptoParams, 16, 16);
-		case EncryptionAlgorithm.AES_256_CCM:
+		case EncryptionAlgorithm.Aes256Ccm:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_Aes_Ccm(cryptoParams, 32, 16);
-		case EncryptionAlgorithm.AES_256_CCM_8:
+		case EncryptionAlgorithm.Aes256Ccm8:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_Aes_Ccm(cryptoParams, 32, 8);
-		case EncryptionAlgorithm.AES_256_GCM:
+		case EncryptionAlgorithm.Aes256Gcm:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_Aes_Gcm(cryptoParams, 32, 16);
-		case EncryptionAlgorithm.ARIA_128_GCM:
+		case EncryptionAlgorithm.Aria128Gcm:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_Aria_Gcm(cryptoParams, 16, 16);
-		case EncryptionAlgorithm.ARIA_256_GCM:
+		case EncryptionAlgorithm.Aria256Gcm:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_Aria_Gcm(cryptoParams, 32, 16);
-		case EncryptionAlgorithm.CAMELLIA_128_GCM:
+		case EncryptionAlgorithm.Camellia128Gcm:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_Camellia_Gcm(cryptoParams, 16, 16);
-		case EncryptionAlgorithm.CAMELLIA_256_GCM:
+		case EncryptionAlgorithm.Camellia256Gcm:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_Camellia_Gcm(cryptoParams, 32, 16);
-		case EncryptionAlgorithm.CHACHA20_POLY1305:
+		case EncryptionAlgorithm.Chacha20Poly1305:
 			// NOTE: Ignores macAlgorithm
 			return CreateChaCha20Poly1305(cryptoParams);
-		case EncryptionAlgorithm.NULL:
+		case EncryptionAlgorithm.Null:
 			return CreateNullCipher(cryptoParams, macAlgorithm);
-		case EncryptionAlgorithm.NULL_HMAC_SHA256:
+		case EncryptionAlgorithm.NullHmacSha256:
 			// NOTE: Ignores macAlgorithm
 			return Create13NullCipher(cryptoParams, MacAlgorithm.hmac_sha256);
-		case EncryptionAlgorithm.NULL_HMAC_SHA384:
+		case EncryptionAlgorithm.NullHmacSha384:
 			// NOTE: Ignores macAlgorithm
 			return Create13NullCipher(cryptoParams, MacAlgorithm.hmac_sha384);
-		case EncryptionAlgorithm.SM4_CCM:
+		case EncryptionAlgorithm.Sm4Ccm:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_SM4_Ccm(cryptoParams);
-		case EncryptionAlgorithm.SM4_GCM:
+		case EncryptionAlgorithm.Sm4Gcm:
 			// NOTE: Ignores macAlgorithm
 			return CreateCipher_SM4_Gcm(cryptoParams);
 		case EncryptionAlgorithm._28147_CNT_IMIT:
-		case EncryptionAlgorithm.DES40_CBC:
-		case EncryptionAlgorithm.DES_CBC:
-		case EncryptionAlgorithm.IDEA_CBC:
-		case EncryptionAlgorithm.KUZNYECHIK_CTR_OMAC:
-		case EncryptionAlgorithm.MAGMA_CTR_OMAC:
-		case EncryptionAlgorithm.RC2_CBC_40:
-		case EncryptionAlgorithm.RC4_128:
-		case EncryptionAlgorithm.RC4_40:
+		case EncryptionAlgorithm.Des40Cbc:
+		case EncryptionAlgorithm.DesCbc:
+		case EncryptionAlgorithm.IdeaCbc:
+		case EncryptionAlgorithm.KuznyechikCtrOmac:
+		case EncryptionAlgorithm.MagmaCtrOmac:
+		case EncryptionAlgorithm.Rc2Cbc40:
+		case EncryptionAlgorithm.Rc4_128:
+		case EncryptionAlgorithm.Rc4_40:
 		default:
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 	}
 
-	public override TlsDHDomain CreateDHDomain(TlsDHConfig dhConfig) {
+	public override ITlsDHDomain CreateDHDomain(TlsDHConfig dhConfig) {
 		return new BcTlsDHDomain(this, dhConfig);
 	}
 
-	public override TlsECDomain CreateECDomain(TlsECConfig ecConfig) {
+	public override ITlsECDomain CreateECDomain(TlsECConfig ecConfig) {
 		switch (ecConfig.NamedGroup) {
 		case NamedGroup.x25519:
 			return new BcX25519Domain(this);
@@ -201,11 +201,11 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		}
 	}
 
-	public override TlsKemDomain CreateKemDomain(TlsKemConfig kemConfig) {
+	public override ITlsKemDomain CreateKemDomain(TlsKemConfig kemConfig) {
 		return new BcTlsMLKemDomain(this, kemConfig);
 	}
 
-	public override TlsNonceGenerator CreateNonceGenerator(byte[] additionalSeedMaterial) {
+	public override ITlsNonceGenerator CreateNonceGenerator(byte[] additionalSeedMaterial) {
 		int cryptoHashAlgorithm = CryptoHashAlgorithm.sha256;
 		IDigest digest = CreateDigest(cryptoHashAlgorithm);
 		byte[] seed = new byte[TlsCryptoUtilities.GetHashOutputSize(cryptoHashAlgorithm)];
@@ -284,42 +284,42 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 	public override bool HasEncryptionAlgorithm(int encryptionAlgorithm) {
 		switch (encryptionAlgorithm) {
 		case EncryptionAlgorithm._3DES_EDE_CBC:
-		case EncryptionAlgorithm.AES_128_CBC:
-		case EncryptionAlgorithm.AES_128_CCM:
-		case EncryptionAlgorithm.AES_128_CCM_8:
-		case EncryptionAlgorithm.AES_128_GCM:
-		case EncryptionAlgorithm.AES_256_CBC:
-		case EncryptionAlgorithm.AES_256_CCM:
-		case EncryptionAlgorithm.AES_256_CCM_8:
-		case EncryptionAlgorithm.AES_256_GCM:
-		case EncryptionAlgorithm.ARIA_128_CBC:
-		case EncryptionAlgorithm.ARIA_128_GCM:
-		case EncryptionAlgorithm.ARIA_256_CBC:
-		case EncryptionAlgorithm.ARIA_256_GCM:
-		case EncryptionAlgorithm.CAMELLIA_128_CBC:
-		case EncryptionAlgorithm.CAMELLIA_128_GCM:
-		case EncryptionAlgorithm.CAMELLIA_256_CBC:
-		case EncryptionAlgorithm.CAMELLIA_256_GCM:
-		case EncryptionAlgorithm.CHACHA20_POLY1305:
-		case EncryptionAlgorithm.NULL:
-		case EncryptionAlgorithm.SEED_CBC:
-		case EncryptionAlgorithm.SM4_CBC:
-		case EncryptionAlgorithm.SM4_CCM:
-		case EncryptionAlgorithm.SM4_GCM:
+		case EncryptionAlgorithm.Aes128Cbc:
+		case EncryptionAlgorithm.Aes128Ccm:
+		case EncryptionAlgorithm.Aes128Ccm8:
+		case EncryptionAlgorithm.Aes128Gcm:
+		case EncryptionAlgorithm.Aes256Cbc:
+		case EncryptionAlgorithm.Aes256Ccm:
+		case EncryptionAlgorithm.Aes256Ccm8:
+		case EncryptionAlgorithm.Aes256Gcm:
+		case EncryptionAlgorithm.Aria128Cbc:
+		case EncryptionAlgorithm.Aria128Gcm:
+		case EncryptionAlgorithm.Aria256Cbc:
+		case EncryptionAlgorithm.Aria256Gcm:
+		case EncryptionAlgorithm.Camellia128Cbc:
+		case EncryptionAlgorithm.Camellia128Gcm:
+		case EncryptionAlgorithm.Camellia256Cbc:
+		case EncryptionAlgorithm.Camellia256Gcm:
+		case EncryptionAlgorithm.Chacha20Poly1305:
+		case EncryptionAlgorithm.Null:
+		case EncryptionAlgorithm.SeedCbc:
+		case EncryptionAlgorithm.Sm4Cbc:
+		case EncryptionAlgorithm.Sm4Ccm:
+		case EncryptionAlgorithm.Sm4Gcm:
 			return true;
-		case EncryptionAlgorithm.NULL_HMAC_SHA256:
+		case EncryptionAlgorithm.NullHmacSha256:
 			return HasMacAlgorithm(MacAlgorithm.hmac_sha256);
-		case EncryptionAlgorithm.NULL_HMAC_SHA384:
+		case EncryptionAlgorithm.NullHmacSha384:
 			return HasMacAlgorithm(MacAlgorithm.hmac_sha384);
 		case EncryptionAlgorithm._28147_CNT_IMIT:
-		case EncryptionAlgorithm.DES_CBC:
-		case EncryptionAlgorithm.DES40_CBC:
-		case EncryptionAlgorithm.IDEA_CBC:
-		case EncryptionAlgorithm.KUZNYECHIK_CTR_OMAC:
-		case EncryptionAlgorithm.MAGMA_CTR_OMAC:
-		case EncryptionAlgorithm.RC2_CBC_40:
-		case EncryptionAlgorithm.RC4_128:
-		case EncryptionAlgorithm.RC4_40:
+		case EncryptionAlgorithm.DesCbc:
+		case EncryptionAlgorithm.Des40Cbc:
+		case EncryptionAlgorithm.IdeaCbc:
+		case EncryptionAlgorithm.KuznyechikCtrOmac:
+		case EncryptionAlgorithm.MagmaCtrOmac:
+		case EncryptionAlgorithm.Rc2Cbc40:
+		case EncryptionAlgorithm.Rc4_128:
+		case EncryptionAlgorithm.Rc4_40:
 		default:
 			return false;
 		}
@@ -438,11 +438,11 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		return true;
 	}
 
-	public override TlsSecret CreateHybridSecret(TlsSecret s1, TlsSecret s2) {
+	public override ITlsSecret CreateHybridSecret(ITlsSecret s1, ITlsSecret s2) {
 		return AdoptLocalSecret(Arrays.Concatenate(s1.Extract(), s2.Extract()));
 	}
 
-	public override TlsSecret CreateSecret(byte[] data) {
+	public override ITlsSecret CreateSecret(byte[] data) {
 		try {
 			return AdoptLocalSecret(Arrays.Clone(data));
 		}
@@ -455,7 +455,7 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		}
 	}
 
-	public override TlsSecret GenerateRsaPreMasterSecret(ProtocolVersion version) {
+	public override ITlsSecret GenerateRsaPreMasterSecret(ProtocolVersion version) {
 		byte[] data = new byte[48];
 		SecureRandom.NextBytes(data);
 		TlsUtilities.WriteVersion(version, data, 0);
@@ -508,7 +508,7 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		}
 	}
 
-	public override TlsHash CreateHash(int cryptoHashAlgorithm) {
+	public override ITlsHash CreateHash(int cryptoHashAlgorithm) {
 		return new BcTlsHash(this, cryptoHashAlgorithm);
 	}
 
@@ -516,18 +516,18 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		switch (encryptionAlgorithm) {
 		case EncryptionAlgorithm._3DES_EDE_CBC:
 			return CreateDesEdeEngine();
-		case EncryptionAlgorithm.AES_128_CBC:
-		case EncryptionAlgorithm.AES_256_CBC:
+		case EncryptionAlgorithm.Aes128Cbc:
+		case EncryptionAlgorithm.Aes256Cbc:
 			return CreateAesEngine();
-		case EncryptionAlgorithm.ARIA_128_CBC:
-		case EncryptionAlgorithm.ARIA_256_CBC:
+		case EncryptionAlgorithm.Aria128Cbc:
+		case EncryptionAlgorithm.Aria256Cbc:
 			return CreateAriaEngine();
-		case EncryptionAlgorithm.CAMELLIA_128_CBC:
-		case EncryptionAlgorithm.CAMELLIA_256_CBC:
+		case EncryptionAlgorithm.Camellia128Cbc:
+		case EncryptionAlgorithm.Camellia256Cbc:
 			return CreateCamelliaEngine();
-		case EncryptionAlgorithm.SEED_CBC:
+		case EncryptionAlgorithm.SeedCbc:
 			return CreateSeedEngine();
-		case EncryptionAlgorithm.SM4_CBC:
+		case EncryptionAlgorithm.Sm4Cbc:
 			return CreateSM4Engine();
 		default:
 			throw new TlsFatalAlert(AlertDescription.internal_error);
@@ -542,39 +542,39 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		return CreateCbcBlockCipher(CreateBlockCipher(encryptionAlgorithm));
 	}
 
-	protected virtual TlsCipher CreateChaCha20Poly1305(TlsCryptoParameters cryptoParams) {
-		return new TlsAeadCipher(cryptoParams, new BcChaCha20Poly1305(true), new BcChaCha20Poly1305(false), 32, 16, TlsAeadCipher.AEAD_CHACHA20_POLY1305, null, new BcTlsChaCha20RecordNumberMask(), new BcTlsChaCha20RecordNumberMask());
+	protected virtual ITlsCipher CreateChaCha20Poly1305(TlsCryptoParameters cryptoParams) {
+		return new TlsAeadCipher(cryptoParams, new BcChaCha20Poly1305(true), new BcChaCha20Poly1305(false), 32, 16, TlsAeadCipher.AeadChacha20Poly1305, null, new BcTlsChaCha20RecordNumberMask(), new BcTlsChaCha20RecordNumberMask());
 	}
 
 	protected virtual TlsAeadCipher CreateCipher_Aes_Ccm(TlsCryptoParameters cryptoParams, int cipherKeySize, int macSize) {
 		BcTlsAeadCipherImpl encrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_AES_CCM(), true);
 		BcTlsAeadCipherImpl decrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_AES_CCM(), false);
-		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, cipherKeySize, macSize, TlsAeadCipher.AEAD_CCM, null, new BcTlsAesRecordNumberMask(CreateAesEngine()), new BcTlsAesRecordNumberMask(CreateAesEngine()));
+		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, cipherKeySize, macSize, TlsAeadCipher.AeadCcm, null, new BcTlsAesRecordNumberMask(CreateAesEngine()), new BcTlsAesRecordNumberMask(CreateAesEngine()));
 	}
 
 	protected virtual TlsAeadCipher CreateCipher_Aes_Gcm(TlsCryptoParameters cryptoParams, int cipherKeySize, int macSize) {
 		BcTlsAeadCipherImpl encrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_AES_GCM(), true);
 		BcTlsAeadCipherImpl decrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_AES_GCM(), false);
-		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, cipherKeySize, macSize, TlsAeadCipher.AEAD_GCM, null, new BcTlsAesRecordNumberMask(CreateAesEngine()), new BcTlsAesRecordNumberMask(CreateAesEngine()));
+		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, cipherKeySize, macSize, TlsAeadCipher.AeadGcm, null, new BcTlsAesRecordNumberMask(CreateAesEngine()), new BcTlsAesRecordNumberMask(CreateAesEngine()));
 	}
 
 	protected virtual TlsAeadCipher CreateCipher_Aria_Gcm(TlsCryptoParameters cryptoParams, int cipherKeySize, int macSize) {
 		BcTlsAeadCipherImpl encrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_ARIA_GCM(), true);
 		BcTlsAeadCipherImpl decrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_ARIA_GCM(), false);
-		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, cipherKeySize, macSize, TlsAeadCipher.AEAD_GCM, null);
+		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, cipherKeySize, macSize, TlsAeadCipher.AeadGcm, null);
 	}
 
 	protected virtual TlsAeadCipher CreateCipher_Camellia_Gcm(TlsCryptoParameters cryptoParams, int cipherKeySize, int macSize) {
 		BcTlsAeadCipherImpl encrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_Camellia_GCM(), true);
 		BcTlsAeadCipherImpl decrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_Camellia_GCM(), false);
-		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, cipherKeySize, macSize, TlsAeadCipher.AEAD_GCM, null);
+		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, cipherKeySize, macSize, TlsAeadCipher.AeadGcm, null);
 	}
 
-	protected virtual TlsCipher CreateCipher_Cbc(TlsCryptoParameters cryptoParams, int encryptionAlgorithm, int cipherKeySize, int macAlgorithm) {
+	protected virtual ITlsCipher CreateCipher_Cbc(TlsCryptoParameters cryptoParams, int encryptionAlgorithm, int cipherKeySize, int macAlgorithm) {
 		BcTlsBlockCipherImpl encrypt = new BcTlsBlockCipherImpl(CreateCbcBlockCipher(encryptionAlgorithm), true);
 		BcTlsBlockCipherImpl decrypt = new BcTlsBlockCipherImpl(CreateCbcBlockCipher(encryptionAlgorithm), false);
-		TlsHmac clientMAC = CreateMac(cryptoParams, macAlgorithm);
-		TlsHmac serverMAC = CreateMac(cryptoParams, macAlgorithm);
+		ITlsHmac clientMAC = CreateMac(cryptoParams, macAlgorithm);
+		ITlsHmac serverMAC = CreateMac(cryptoParams, macAlgorithm);
 		return new TlsBlockCipher(cryptoParams, encrypt, decrypt, clientMAC, serverMAC, cipherKeySize);
 	}
 
@@ -583,7 +583,7 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 	protected virtual TlsAeadCipher CreateCipher_SM4_Ccm(TlsCryptoParameters cryptoParams) {
 		BcTlsAeadCipherImpl encrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_SM4_CCM(), true);
 		BcTlsAeadCipherImpl decrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_SM4_CCM(), false);
-		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, 16, 16, TlsAeadCipher.AEAD_CCM, null);
+		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, 16, 16, TlsAeadCipher.AeadCcm, null);
 	}
 
 	// TODO[dtls13] RFC 9147 defines no record number mask for SM4, so these suites must be excluded
@@ -591,7 +591,7 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 	protected virtual TlsAeadCipher CreateCipher_SM4_Gcm(TlsCryptoParameters cryptoParams) {
 		BcTlsAeadCipherImpl encrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_SM4_GCM(), true);
 		BcTlsAeadCipherImpl decrypt = new BcTlsAeadCipherImpl(CreateAEADBlockCipher_SM4_GCM(), false);
-		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, 16, 16, TlsAeadCipher.AEAD_GCM, null);
+		return new TlsAeadCipher(cryptoParams, encrypt, decrypt, 16, 16, TlsAeadCipher.AeadGcm, null);
 	}
 
 	protected virtual Tls13NullCipher Create13NullCipher(TlsCryptoParameters cryptoParams, int macAlgorithm) {
@@ -659,7 +659,7 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		return CreateGcmMode(CreateSM4Engine());
 	}
 
-	public override TlsHmac CreateHmac(int macAlgorithm) {
+	public override ITlsHmac CreateHmac(int macAlgorithm) {
 		switch (macAlgorithm) {
 		case MacAlgorithm.hmac_md5:
 		case MacAlgorithm.hmac_sha1:
@@ -672,11 +672,11 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		}
 	}
 
-	public override TlsHmac CreateHmacForHash(int cryptoHashAlgorithm) {
+	public override ITlsHmac CreateHmacForHash(int cryptoHashAlgorithm) {
 		return new BcTlsHmac(new HMac(CreateDigest(cryptoHashAlgorithm)));
 	}
 
-	protected virtual TlsHmac CreateHmac_Ssl(int macAlgorithm) {
+	protected virtual ITlsHmac CreateHmac_Ssl(int macAlgorithm) {
 		switch (macAlgorithm) {
 		case MacAlgorithm.hmac_md5:
 			return new BcSsl3Hmac(CreateDigest(CryptoHashAlgorithm.md5));
@@ -693,7 +693,7 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		}
 	}
 
-	protected virtual TlsHmac CreateMac(TlsCryptoParameters cryptoParams, int macAlgorithm) {
+	protected virtual ITlsHmac CreateMac(TlsCryptoParameters cryptoParams, int macAlgorithm) {
 		if (TlsImplUtilities.IsSsl(cryptoParams)) {
 			return CreateHmac_Ssl(macAlgorithm);
 		}
@@ -702,30 +702,30 @@ public partial class BcTlsCrypto : AbstractTlsCrypto {
 		}
 	}
 
-	public override TlsSrp6Client CreateSrp6Client(TlsSrpConfig srpConfig) {
-		BigInteger[] ng = srpConfig.GetExplicitNG();
+	public override ITlsSrp6Client CreateSrp6Client(TlsSrpConfig srpConfig) {
+		BigInteger[] ng = srpConfig.ExplicitNG;
 		Srp6GroupParameters srpGroup = new Srp6GroupParameters(ng[0], ng[1]);
 		Srp6Client srp6Client = new Srp6Client();
 		srp6Client.Init(srpGroup, CreateDigest(CryptoHashAlgorithm.sha1), SecureRandom);
 		return new BcTlsSrp6Client(srp6Client);
 	}
 
-	public override TlsSrp6Server CreateSrp6Server(TlsSrpConfig srpConfig, BigInteger srpVerifier) {
-		BigInteger[] ng = srpConfig.GetExplicitNG();
+	public override ITlsSrp6Server CreateSrp6Server(TlsSrpConfig srpConfig, BigInteger srpVerifier) {
+		BigInteger[] ng = srpConfig.ExplicitNG;
 		Srp6GroupParameters srpGroup = new Srp6GroupParameters(ng[0], ng[1]);
 		Srp6Server srp6Server = new Srp6Server();
 		srp6Server.Init(srpGroup, srpVerifier, CreateDigest(CryptoHashAlgorithm.sha1), SecureRandom);
 		return new BcTlsSrp6Server(srp6Server);
 	}
 
-	public override TlsSrp6VerifierGenerator CreateSrp6VerifierGenerator(TlsSrpConfig srpConfig) {
-		BigInteger[] ng = srpConfig.GetExplicitNG();
+	public override ITlsSrp6VerifierGenerator CreateSrp6VerifierGenerator(TlsSrpConfig srpConfig) {
+		BigInteger[] ng = srpConfig.ExplicitNG;
 		Srp6VerifierGenerator srp6VerifierGenerator = new Srp6VerifierGenerator();
 		srp6VerifierGenerator.Init(ng[0], ng[1], CreateDigest(CryptoHashAlgorithm.sha1));
 		return new BcTlsSrp6VerifierGenerator(srp6VerifierGenerator);
 	}
 
-	public override TlsSecret HkdfInit(int cryptoHashAlgorithm) {
+	public override ITlsSecret HkdfInit(int cryptoHashAlgorithm) {
 		return AdoptLocalSecret(new byte[TlsCryptoUtilities.GetHashOutputSize(cryptoHashAlgorithm)]);
 	}
 }

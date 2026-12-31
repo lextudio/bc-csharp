@@ -9,16 +9,16 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *  ParSet              ::= SEQUENCE {
- *      T               INTEGER
- *      h               SEQUENCE OF INTEGER
- *      w               SEQUENCE OF INTEGER
- *      K               SEQUENCE OF INTEGER
- *  }
- * </pre>
- */
+/// <summary>
+/// <code>
+///  ParSet              ::= SEQUENCE {
+///      T               INTEGER
+///      h               SEQUENCE OF INTEGER
+///      w               SEQUENCE OF INTEGER
+///      K               SEQUENCE OF INTEGER
+///  }
+/// </code>
+/// </summary>
 public partial class ParSet : Asn1Encodable {
 	private int t;
 
@@ -75,20 +75,26 @@ public partial class ParSet : Asn1Encodable {
 		return null;
 	}
 
-	public virtual int GetT() {
-		return t;
+	public virtual int T {
+		get {
+			return t;
+		}
 	}
 
 	public virtual int[] GetH() {
 		return Arrays.Clone(h);
 	}
 
-	public virtual int[] GetW() {
-		return Arrays.Clone(w);
+	public virtual int[] W {
+		get {
+			return Arrays.Clone(w);
+		}
 	}
 
-	public virtual int[] GetK() {
-		return Arrays.Clone(k);
+	public virtual int[] K {
+		get {
+			return Arrays.Clone(k);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

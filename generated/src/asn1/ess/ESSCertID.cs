@@ -25,9 +25,7 @@ public partial class EssCertID : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * constructor
-	 */
+	/// <summary>constructor</summary>
 	private EssCertID(Asn1Sequence seq) {
 		if (seq.Count < 1 || seq.Count > 2) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
@@ -55,8 +53,10 @@ public partial class EssCertID : Asn1Encodable {
 		this.issuerSerial = issuerSerial;
 	}
 
-	public virtual Asn1OctetString GetCertHashObject() {
-		return certHash;
+	public virtual Asn1OctetString CertHashObject {
+		get {
+			return certHash;
+		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString CertHash {
@@ -71,13 +71,13 @@ public partial class EssCertID : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * ESSCertID ::= SEQUENCE {
-	 *     certHash Hash,
-	 *     issuerSerial IssuerSerial OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// ESSCertID ::= SEQUENCE {
+	///     certHash Hash,
+	///     issuerSerial IssuerSerial OPTIONAL }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(certHash);

@@ -30,12 +30,12 @@ internal partial class Poly {
 		Reduce();
 	}
 
-	/*
-	 * The inverse NTT, which also removes the factor of -2^-32 that {@link PolyVec#pointwiseAccumulate}
-	 * leaves. Every coefficient must lie in [-(q + 1) / 2, q / 2], the range pointwiseAccumulate returns,
-	 * and this is not checked: for coefficients in [0, q], the range {@link #reduce()} returns, a sum in
-	 * {@link PlantardTransform} overflows its short and the result is wrong.
-	 */
+	/// <summary>
+	/// The inverse NTT, which also removes the factor of -2^-32 that <c>PolyVec.pointwiseAccumulate</c>
+	/// leaves. Every coefficient must lie in [-(q + 1) / 2, q / 2], the range pointwiseAccumulate returns,
+	/// and this is not checked: for coefficients in [0, q], the range <c>reduce()</c> returns, a sum in
+	/// <see cref="PlantardTransform"/> overflows its short and the result is wrong.
+	/// </summary>
 	internal virtual void PolyInverseNtt() {
 		PlantardTransform.InvNtt(m_coeffs);
 	}
@@ -46,10 +46,10 @@ internal partial class Poly {
 		}
 	}
 
-	/*
-	 * Fill cache[p] with b1 * zeta mod q for the p-th coefficient pair (b0, b1) of this polynomial,
-	 * zeta being that pair's twiddle in the base multiplication.
-	 */
+	/// <summary>
+	/// Fill cache[p] with b1 * zeta mod q for the p-th coefficient pair (b0, b1) of this polynomial,
+	/// zeta being that pair's twiddle in the base multiplication.
+	/// </summary>
 	internal virtual void MulCache(short[] cache) {
 		for (int i = 0; i < MLKemEngine.N / 4; i++) {
 			int zeta = PlantardNtt.ZETAS[64 + i];
@@ -67,19 +67,17 @@ internal partial class Poly {
 		}
 	}
 
-	/*
-	 * Remove the factor of -2^-32 that {@link PolyVec#pointwiseAccumulate} leaves.
-	 */
+	/// <summary>Remove the factor of -2^-32 that <c>PolyVec.pointwiseAccumulate</c> leaves.</summary>
 	internal virtual void RemovePlantardFactor() {
 		for (int i = 0; i < MLKemEngine.N; i++) {
 			this.SetCoeffIndex(i, global::Org.BouncyCastle.Crypto.Kems.MLKem.Reduce.PlantardMul(this.GetCoeffIndex(i), PlantardNtt.CONV_F));
 		}
 	}
 
-	/*
-	 * Compress to 4 bits. Every coefficient must lie in [-1667, 3331]; the result is then the same as for
-	 * the coefficient mod q (CompressTest).
-	 */
+	/// <summary>
+	/// Compress to 4 bits. Every coefficient must lie in [-1667, 3331]; the result is then the same as for
+	/// the coefficient mod q (CompressTest).
+	/// </summary>
 	internal virtual byte[] CompressPoly128() {
 		byte[] t = new byte[8];
 		byte[] r = new byte[128];
@@ -111,10 +109,10 @@ internal partial class Poly {
 		return r;
 	}
 
-	/*
-	 * Compress to 5 bits. Every coefficient must lie in [-1667, 3331]; the result is then the same as for
-	 * the coefficient mod q (CompressTest).
-	 */
+	/// <summary>
+	/// Compress to 5 bits. Every coefficient must lie in [-1667, 3331]; the result is then the same as for
+	/// the coefficient mod q (CompressTest).
+	/// </summary>
 	internal virtual byte[] CompressPoly160() {
 		byte[] t = new byte[8];
 		byte[] r = new byte[160];
@@ -198,10 +196,10 @@ internal partial class Poly {
 		}
 	}
 
-	/*
-	 * Every coefficient must lie in [0, q], the range of {@link #reduce()}; the result is then the same as
-	 * for the coefficient mod q (CompressTest).
-	 */
+	/// <summary>
+	/// Every coefficient must lie in [0, q], the range of <c>reduce()</c>; the result is then the same as
+	/// for the coefficient mod q (CompressTest).
+	/// </summary>
 	internal virtual void ToMsg(byte[] msg) {
 		int LOWER = MLKemEngine.Q >>> 2;
 		int UPPER = MLKemEngine.Q - LOWER;

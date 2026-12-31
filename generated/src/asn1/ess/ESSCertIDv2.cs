@@ -10,15 +10,15 @@ using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
-using OiwObjectIdentifiers = Org.BouncyCastle.Asn1.Oiw.OiwObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
+using IOiwObjectIdentifiers = Org.BouncyCastle.Asn1.Oiw.IOiwObjectIdentifiers;
 
 public partial class EssCertIDv2 : Asn1Encodable {
-	private static readonly AlgorithmIdentifier DEFAULT_HASH_ALGORITHM = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha256);
+	private static readonly AlgorithmIdentifier DEFAULT_HASH_ALGORITHM = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha256);
 
 	public static EssCertIDv2 From(EssCertID essCertID) {
-		AlgorithmIdentifier hashAlgorithm = new AlgorithmIdentifier(OiwObjectIdentifiers.IdSha1);
-		return new EssCertIDv2(hashAlgorithm, essCertID.GetCertHashObject(), essCertID.IssuerSerial);
+		AlgorithmIdentifier hashAlgorithm = new AlgorithmIdentifier(IOiwObjectIdentifiers.IdSha1);
+		return new EssCertIDv2(hashAlgorithm, essCertID.CertHashObject, essCertID.IssuerSerial);
 	}
 
 	private AlgorithmIdentifier hashAlgorithm;
@@ -110,23 +110,23 @@ public partial class EssCertIDv2 : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * ESSCertIDv2 ::=  SEQUENCE {
-	 *     hashAlgorithm     AlgorithmIdentifier
-	 *              DEFAULT {algorithm id-sha256},
-	 *     certHash          Hash,
-	 *     issuerSerial      IssuerSerial OPTIONAL
-	 * }
-	 *
-	 * Hash ::= OCTET STRING
-	 *
-	 * IssuerSerial ::= SEQUENCE {
-	 *     issuer         GeneralNames,
-	 *     serialNumber   CertificateSerialNumber
-	 * }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// ESSCertIDv2 ::=  SEQUENCE {
+	///     hashAlgorithm     AlgorithmIdentifier
+	///              DEFAULT {algorithm id-sha256},
+	///     certHash          Hash,
+	///     issuerSerial      IssuerSerial OPTIONAL
+	/// }
+	///
+	/// Hash ::= OCTET STRING
+	///
+	/// IssuerSerial ::= SEQUENCE {
+	///     issuer         GeneralNames,
+	///     serialNumber   CertificateSerialNumber
+	/// }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		if (!DEFAULT_HASH_ALGORITHM.Equals(hashAlgorithm)) {

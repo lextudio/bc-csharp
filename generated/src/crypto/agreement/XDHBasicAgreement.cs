@@ -9,10 +9,10 @@ using IRawAgreement = Org.BouncyCastle.Crypto.IRawAgreement;
 using X25519PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.X25519PrivateKeyParameters;
 using X448PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PrivateKeyParameters;
 
-/*
- * Key agreement using X25519 or X448. Same as Weierstrauss curve based ECDH,
- * except this uses the U-coordinate while ECDH uses the X-coordinate.
- */
+/// <summary>
+/// Key agreement using X25519 or X448. Same as Weierstrauss curve based ECDH,
+/// except this uses the U-coordinate while ECDH uses the X-coordinate.
+/// </summary>
 public partial class XdhBasicAgreement : IBasicAgreement {
 	private AsymmetricKeyParameter key;
 
@@ -39,8 +39,10 @@ public partial class XdhBasicAgreement : IBasicAgreement {
 		agreement.Init(key);
 	}
 
-	public virtual int GetFieldSize() {
-		return fieldSize;
+	public virtual int FieldSize {
+		get {
+			return fieldSize;
+		}
 	}
 
 	public virtual BigInteger CalculateAgreement(ICipherParameters pubKey) {

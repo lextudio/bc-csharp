@@ -11,16 +11,16 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * XMSSPublicKey
- * <pre>
- *     XMSSPublicKey ::= SEQUENCE {
- *         version       INTEGER -- 0
- *         publicSeed    OCTET STRING
- *         root          OCTET STRING
- *    }
- * </pre>
- */
+/// <summary>XMSSPublicKey</summary>
+/// <remarks>
+/// <code>
+///     XMSSPublicKey ::= SEQUENCE {
+///         version       INTEGER -- 0
+///         publicSeed    OCTET STRING
+///         root          OCTET STRING
+///    }
+/// </code>
+/// </remarks>
 public partial class XmssPublicKey : Asn1Encodable {
 	private readonly byte[] publicSeed;
 

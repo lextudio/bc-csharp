@@ -40,19 +40,21 @@ public partial class SignaturePolicyIdentifier : Asn1Encodable {
 		}
 	}
 
-	public virtual bool IsSignaturePolicyImplied() {
-		return isSignaturePolicyImplied;
+	public virtual bool IsSignaturePolicyImplied {
+		get {
+			return isSignaturePolicyImplied;
+		}
 	}
 
-	/*
-	 * <pre>
-	 * SignaturePolicyIdentifier ::= CHOICE{
-	 *     SignaturePolicyId         SignaturePolicyId,
-	 *     SignaturePolicyImplied    SignaturePolicyImplied }
-	 *
-	 * SignaturePolicyImplied ::= NULL
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// SignaturePolicyIdentifier ::= CHOICE{
+	///     SignaturePolicyId         SignaturePolicyId,
+	///     SignaturePolicyImplied    SignaturePolicyImplied }
+	///
+	/// SignaturePolicyImplied ::= NULL
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		if (isSignaturePolicyImplied) {
 			return DerNull.Instance;

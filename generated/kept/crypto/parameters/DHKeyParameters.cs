@@ -19,7 +19,7 @@ namespace Org.BouncyCastle.Crypto.Parameters
         protected DHKeyParameters(
             bool isPrivate,
             DHParameters parameters)
-            : this(isPrivate, parameters, PkcsObjectIdentifiers.DhKeyAgreement)
+            : this(isPrivate, parameters, IPkcsObjectIdentifiers.DhKeyAgreement)
         {
         }
 

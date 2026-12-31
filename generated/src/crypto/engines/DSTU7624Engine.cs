@@ -49,7 +49,7 @@ public partial class Dstu7624Engine : IBlockCipher {
 			throw new System.ArgumentException("Invalid parameter passed to DSTU7624Engine init");
 		}
 		this.forEncryption = forEncryption;
-		byte[] keyBytes = ((KeyParameter)@params).GetKey();
+		byte[] keyBytes = ((KeyParameter)@params).Key;
 		int keyBitLength = keyBytes.Length << 3;
 		int blockBitLength = wordsInBlock << 6;
 		if (keyBitLength != 128 && keyBitLength != 256 && keyBitLength != 512) {

@@ -5,9 +5,9 @@ using ECDsaSigner = Org.BouncyCastle.Crypto.Signers.ECDsaSigner;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
 using IDsa = Org.BouncyCastle.Crypto.IDsa;
 
-/*
- * Implementation class for the verification of the raw ECDSA signature type using the BC light-weight API.
- */
+/// <summary>
+/// Implementation class for the verification of the raw ECDSA signature type using the BC light-weight API.
+/// </summary>
 public partial class BcTlsECDsaVerifier : BcTlsDssVerifier {
 	public BcTlsECDsaVerifier(BcTlsCrypto crypto, ECPublicKeyParameters publicKey) : base(crypto, publicKey) {
 	}

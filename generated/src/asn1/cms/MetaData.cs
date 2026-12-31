@@ -12,19 +12,20 @@ using DerIA5String = Org.BouncyCastle.Asn1.DerIA5String;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerUtf8String = Org.BouncyCastle.Asn1.DerUtf8String;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5544">RFC 5544</a>:
- * Binding Documents with Time-Stamps; MetaData object.
- * <p>
- * <pre>
- * MetaData ::= SEQUENCE {
- *   hashProtected        BOOLEAN,
- *   fileName             UTF8String OPTIONAL,
- *   mediaType            IA5String OPTIONAL,
- *   otherMetaData        Attributes OPTIONAL
- * }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5544">RFC 5544</see>:
+/// Binding Documents with Time-Stamps; MetaData object.
+/// </summary>
+/// <remarks>
+/// <code>
+/// MetaData ::= SEQUENCE {
+///   hashProtected        BOOLEAN,
+///   fileName             UTF8String OPTIONAL,
+///   mediaType            IA5String OPTIONAL,
+///   otherMetaData        Attributes OPTIONAL
+/// }
+/// </code>
+/// </remarks>
 public partial class MetaData : Asn1Encodable {
 	private DerBoolean hashProtected;
 
@@ -62,19 +63,17 @@ public partial class MetaData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return a MetaData object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link MetaData} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with MetaData structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a MetaData object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="MetaData"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with MetaData structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static MetaData GetInstance(object obj) {
 		if (obj is MetaData) {
 			return (MetaData)obj;
@@ -106,30 +105,30 @@ public partial class MetaData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @deprecated Use {@link #getFileNameUTF8()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="MetaData.FileNameUTF8"/> instead.</remarks>
 	public virtual DerUtf8String FileName {
 		get {
-			return null == fileName || fileName is DerUtf8String ? (DerUtf8String)fileName : new DerUtf8String(fileName.GetString());
+			return null == fileName || fileName is DerUtf8String ? (DerUtf8String)fileName : new DerUtf8String(fileName.String);
 		}
 	}
 
-	public virtual Asn1utf8String GetFileNameUTF8() {
-		return this.fileName;
+	public virtual Asn1utf8String FileNameUTF8 {
+		get {
+			return this.fileName;
+		}
 	}
 
-	/*
-	 * @deprecated Use {@link #getMediaTypeIA5()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="MetaData.MediaTypeIA5"/> instead.</remarks>
 	public virtual DerIA5String MediaType {
 		get {
-			return null == mediaType || mediaType is DerIA5String ? (DerIA5String)mediaType : new DerIA5String(mediaType.GetString(), false);
+			return null == mediaType || mediaType is DerIA5String ? (DerIA5String)mediaType : new DerIA5String(mediaType.String, false);
 		}
 	}
 
-	public virtual Asn1ia5String GetMediaTypeIA5() {
-		return this.mediaType;
+	public virtual Asn1ia5String MediaTypeIA5 {
+		get {
+			return this.mediaType;
+		}
 	}
 
 	public virtual Attributes OtherMetaData {

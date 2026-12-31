@@ -14,7 +14,7 @@ namespace Org.BouncyCastle.Cms
     /// counterpart is <see cref="KeyTransRecipientInformation"/>.
     /// </summary>
     public class KeyTransRecipientInfoGenerator
-        : RecipientInfoGenerator
+        : IRecipientInfoGenerator
     {
         private readonly IKeyWrapper m_keyWrapper;
 
@@ -78,6 +78,6 @@ namespace Org.BouncyCastle.Cms
         /// <param name="contentEncryptionKey">The content-encryption key to wrap.</param>
         /// <returns>The wrapped key bytes.</returns>
         protected virtual byte[] GenerateWrappedKey(KeyParameter contentEncryptionKey) =>
-            m_keyWrapper.Wrap(contentEncryptionKey.GetKey()).Collect();
+            m_keyWrapper.Wrap(contentEncryptionKey.Key).Collect();
     }
 }

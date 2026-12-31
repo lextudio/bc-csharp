@@ -9,9 +9,7 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * @deprecated use org.bouncycastle.asn1.pkcs.RSAPublicKey
- */
+/// <remarks>Deprecated. use org.bouncycastle.asn1.pkcs.RSAPublicKey</remarks>
 public partial class RsaPublicKeyStructure : Asn1Encodable {
 	private BigInteger modulus;
 
@@ -37,7 +35,7 @@ public partial class RsaPublicKeyStructure : Asn1Encodable {
 		if (seq.Count != 2) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		modulus = DerInteger.GetInstance(e.NextElement()).PositiveValue;
 		publicExponent = DerInteger.GetInstance(e.NextElement()).PositiveValue;
 	}
@@ -54,16 +52,16 @@ public partial class RsaPublicKeyStructure : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * This outputs the key in PKCS1v2 format.
-	 * <pre>
-	 *      RSAPublicKey ::= SEQUENCE {
-	 *                          modulus INTEGER, -- n
-	 *                          publicExponent INTEGER, -- e
-	 *                      }
-	 * </pre>
-	 * <p>
-	 */
+	/// <summary>This outputs the key in PKCS1v2 format.</summary>
+	/// <remarks>
+	/// <code>
+	///      RSAPublicKey ::= SEQUENCE {
+	///                          modulus INTEGER, -- n
+	///                          publicExponent INTEGER, -- e
+	///                      }
+	/// </code>
+	/// <para></para>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(new DerInteger(Modulus), new DerInteger(PublicExponent));
 	}

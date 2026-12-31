@@ -4,13 +4,14 @@ using Org.BouncyCastle.Sharpen;
 using GnuExtendedS2k = Org.BouncyCastle.Bcpg.GnuExtendedS2k;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 
-/*
- * Secret key encryptor that allows to represent a secret key embedded
- * on a smartcard, using GNU S2K extensions.
- * <p>
- * This extension is documented on GnuPG documentation DETAILS file,
- * section "GNU extensions to the S2K algorithm".
- */
+/// <summary>
+/// Secret key encryptor that allows to represent a secret key embedded
+/// on a smartcard, using GNU S2K extensions.
+/// </summary>
+/// <remarks>
+/// This extension is documented on GnuPG documentation DETAILS file,
+/// section "GNU extensions to the S2K algorithm".
+/// </remarks>
 public partial class GnuDivertToCardSecretKeyEncryptor : PbeSecretKeyEncryptor {
 	private byte[] serial;
 
@@ -30,11 +31,15 @@ public partial class GnuDivertToCardSecretKeyEncryptor : PbeSecretKeyEncryptor {
 		return serial;
 	}
 
-	public override byte[] GetKey() {
-		return null;
+	public override byte[] Key {
+		get {
+			return null;
+		}
 	}
 
-	public override byte[] GetCipherIV() {
-		return new byte[0];
+	public override byte[] CipherIV {
+		get {
+			return new byte[0];
+		}
 	}
 }

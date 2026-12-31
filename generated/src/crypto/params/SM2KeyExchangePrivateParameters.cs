@@ -1,14 +1,14 @@
 namespace Org.BouncyCastle.Crypto.Parameters;
 
 using Org.BouncyCastle.Sharpen;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using FixedPointCombMultiplier = Org.BouncyCastle.Math.EC.Multiplier.FixedPointCombMultiplier;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * Private parameters for an SM2 key exchange. The ephemeralPrivateKey is used to calculate the random point used in the algorithm.
- */
+/// <summary>
+/// Private parameters for an SM2 key exchange. The ephemeralPrivateKey is used to calculate the random point used in the algorithm.
+/// </summary>
 public partial class SM2KeyExchangePrivateParameters : ICipherParameters {
 	private readonly bool initiator;
 
@@ -31,7 +31,7 @@ public partial class SM2KeyExchangePrivateParameters : ICipherParameters {
 		if (!parameters.Equals(ephemeralPrivateKey.Parameters)) {
 			throw new System.ArgumentException("Static and ephemeral private keys have different domain parameters");
 		}
-		ECMultiplier m = new FixedPointCombMultiplier();
+		IECMultiplier m = new FixedPointCombMultiplier();
 		this.initiator = initiator;
 		this.staticPrivateKey = staticPrivateKey;
 		this.staticPublicPoint = m.Multiply(parameters.G, staticPrivateKey.D).Normalize();

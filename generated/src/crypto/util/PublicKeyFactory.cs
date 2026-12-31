@@ -9,11 +9,11 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
-using BCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.BCObjectIdentifiers;
+using IBCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.IBCObjectIdentifiers;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CmceParameters = Org.BouncyCastle.Crypto.Parameters.CmceParameters;
 using CmcePublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.CmcePublicKeyParameters;
-using CryptoProObjectIdentifiers = Org.BouncyCastle.Asn1.CryptoPro.CryptoProObjectIdentifiers;
+using ICryptoProObjectIdentifiers = Org.BouncyCastle.Asn1.CryptoPro.ICryptoProObjectIdentifiers;
 using DHParameter = Org.BouncyCastle.Asn1.Pkcs.DHParameter;
 using DHParameters = Org.BouncyCastle.Crypto.Parameters.DHParameters;
 using DHPublicKey = Org.BouncyCastle.Asn1.X9.DHPublicKey;
@@ -53,45 +53,42 @@ using IIsaraObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Isara.IIsaraObjec
 using IIsoiecObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Iso.IIsoiecObjectIdentifiers;
 using IOiwObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Oiw.IOiwObjectIdentifiers;
 using IRosstandartObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Rosstandart.IRosstandartObjectIdentifiers;
-using IanaObjectIdentifiers = Org.BouncyCastle.Asn1.Iana.IanaObjectIdentifiers;
+using IIanaObjectIdentifiers = Org.BouncyCastle.Asn1.Iana.IIanaObjectIdentifiers;
 using MLDsaParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaParameters;
 using MLDsaPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaPublicKeyParameters;
 using MLKemParameters = Org.BouncyCastle.Crypto.Parameters.MLKemParameters;
 using MLKemPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPublicKeyParameters;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
-using PqcObjectIdentifiers = Org.BouncyCastle.Pqc.Asn1.PqcObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
+using IPqcObjectIdentifiers = Org.BouncyCastle.Pqc.Asn1.IPqcObjectIdentifiers;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using RsaPublicKey = Org.BouncyCastle.Asn1.Pkcs.RsaPublicKey;
 using SlhDsaParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaParameters;
 using SlhDsaPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaPublicKeyParameters;
 using SubjectPublicKeyInfo = Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo;
-using UAObjectIdentifiers = Org.BouncyCastle.Asn1.UA.UAObjectIdentifiers;
+using IUAObjectIdentifiers = Org.BouncyCastle.Asn1.UA.IUAObjectIdentifiers;
 using ValidationParams = Org.BouncyCastle.Asn1.X9.ValidationParams;
 using X25519PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.X25519PublicKeyParameters;
 using X448PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PublicKeyParameters;
-using X509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.X509ObjectIdentifiers;
+using IX509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.IX509ObjectIdentifiers;
 using X962Parameters = Org.BouncyCastle.Asn1.X9.X962Parameters;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 using X9ECPoint = Org.BouncyCastle.Asn1.X9.X9ECPoint;
 using X9IntegerConverter = Org.BouncyCastle.Asn1.X9.X9IntegerConverter;
-using X9ObjectIdentifiers = Org.BouncyCastle.Asn1.X9.X9ObjectIdentifiers;
+using IX9ObjectIdentifiers = Org.BouncyCastle.Asn1.X9.IX9ObjectIdentifiers;
 using XWingPublicKeyParameters = Org.BouncyCastle.Pqc.Crypto.Xwing.XWingPublicKeyParameters;
 
-/*
- * Factory to create asymmetric public key parameters for asymmetric ciphers from range of
- * ASN.1 encoded SubjectPublicKeyInfo objects.
- */
+/// <summary>
+/// Factory to create asymmetric public key parameters for asymmetric ciphers from range of
+/// ASN.1 encoded SubjectPublicKeyInfo objects.
+/// </summary>
 public partial class PublicKeyReader {
 	private static Map<object, object> converters;
 
-	/*
-	 * Create a public key from a SubjectPublicKeyInfo encoding
-	 *
-	 * @param keyInfoData the SubjectPublicKeyInfo encoding
-	 * @return the appropriate key parameter
-	 * @throws IOException on an error decoding the key
-	 */
+	/// <summary>Create a public key from a SubjectPublicKeyInfo encoding</summary>
+	/// <param name="keyInfoData">the SubjectPublicKeyInfo encoding</param>
+	/// <returns>the appropriate key parameter</returns>
+	/// <remarks>Throws <c>IOException</c> on an error decoding the key</remarks>
 	public static AsymmetricKeyParameter CreateKey(byte[] keyInfoData) {
 		if (keyInfoData == null) {
 			throw new System.ArgumentException("keyInfoData array null");
@@ -102,24 +99,18 @@ public partial class PublicKeyReader {
 		return CreateKey(SubjectPublicKeyInfo.GetInstance(Asn1Object.FromByteArray(keyInfoData)));
 	}
 
-	/*
-	 * Create a public key from a SubjectPublicKeyInfo encoding read from a stream
-	 *
-	 * @param inStr the stream to read the SubjectPublicKeyInfo encoding from
-	 * @return the appropriate key parameter
-	 * @throws IOException on an error decoding the key
-	 */
+	/// <summary>Create a public key from a SubjectPublicKeyInfo encoding read from a stream</summary>
+	/// <param name="inStr">the stream to read the SubjectPublicKeyInfo encoding from</param>
+	/// <returns>the appropriate key parameter</returns>
+	/// <remarks>Throws <c>IOException</c> on an error decoding the key</remarks>
 	public static AsymmetricKeyParameter CreateKey(InputStream inStr) {
 		return CreateKey(SubjectPublicKeyInfo.GetInstance((new Asn1InputStream(inStr)).ReadObject()));
 	}
 
-	/*
-	 * Create a public key from the passed in SubjectPublicKeyInfo
-	 *
-	 * @param keyInfo the SubjectPublicKeyInfo containing the key data
-	 * @return the appropriate key parameter
-	 * @throws IOException on an error decoding the key
-	 */
+	/// <summary>Create a public key from the passed in SubjectPublicKeyInfo</summary>
+	/// <param name="keyInfo">the SubjectPublicKeyInfo containing the key data</param>
+	/// <returns>the appropriate key parameter</returns>
+	/// <remarks>Throws <c>IOException</c> on an error decoding the key</remarks>
 	public static AsymmetricKeyParameter CreateKey(SubjectPublicKeyInfo keyInfo) {
 		if (keyInfo == null) {
 			throw new System.ArgumentException("keyInfo argument null");
@@ -127,14 +118,11 @@ public partial class PublicKeyReader {
 		return CreateKey(keyInfo, null);
 	}
 
-	/*
-	 * Create a public key from the passed in SubjectPublicKeyInfo
-	 *
-	 * @param keyInfo       the SubjectPublicKeyInfo containing the key data
-	 * @param defaultParams default parameters that might be needed.
-	 * @return the appropriate key parameter
-	 * @throws IOException on an error decoding the key
-	 */
+	/// <summary>Create a public key from the passed in SubjectPublicKeyInfo</summary>
+	/// <param name="keyInfo">the SubjectPublicKeyInfo containing the key data</param>
+	/// <param name="defaultParams">default parameters that might be needed.</param>
+	/// <returns>the appropriate key parameter</returns>
+	/// <remarks>Throws <c>IOException</c> on an error decoding the key</remarks>
 	public static AsymmetricKeyParameter CreateKey(SubjectPublicKeyInfo keyInfo, object defaultParams) {
 		if (keyInfo == null) {
 			throw new System.ArgumentException("keyInfo argument null");
@@ -200,7 +188,7 @@ public partial class PublicKeyReader {
 			DHValidationParameters validation = null;
 			ValidationParams validationParams = dhParams.ValidationParams;
 			if (validationParams != null) {
-				validation = new DHValidationParameters(Org.BouncyCastle.Sharpen.NetTypes.ToBytes(validationParams.Seed), validationParams.GetPgenCounterObject().IntPositiveValueExact);
+				validation = new DHValidationParameters(Org.BouncyCastle.Sharpen.NetTypes.ToBytes(validationParams.Seed), validationParams.PgenCounterObject.IntPositiveValueExact);
 			}
 			return new DHPublicKeyParameters(y, new DHParameters(p, g, q, j, validation));
 		}
@@ -221,7 +209,7 @@ public partial class PublicKeyReader {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
 			ElGamalParameter @params = ElGamalParameter.GetInstance(PublicKeyReader.RequiredParameters(keyInfo, "ElGamal"));
 			DerInteger derY = DerInteger.GetInstance(keyInfo.ParsePublicKey());
-			return new ElGamalPublicKeyParameters(derY.Value, new ElGamalParameters(@params.GetP(), @params.GetG()));
+			return new ElGamalPublicKeyParameters(derY.Value, new ElGamalParameters(@params.P, @params.GetG()));
 		}
 	}
 
@@ -254,7 +242,7 @@ public partial class PublicKeyReader {
 				dParams = new ECDomainParameters(x9);
 			}
 			DerBitString bits = keyInfo.PublicKey;
-			byte[] data = bits.GetBytes();
+			byte[] data = bits.Bytes;
 			Asn1OctetString key = new DerOctetString(data);
 			//
 			// extra octet string - the old extra embedded octet string
@@ -356,7 +344,7 @@ public partial class PublicKeyReader {
 				throw new System.ArgumentException("error recovering DSTU public key");
 			}
 			byte[] keyEnc = Arrays.Clone(key.GetOctets());
-			if (algOid.Equals(UAObjectIdentifiers.dstu4145le)) {
+			if (algOid.Equals(IUAObjectIdentifiers.dstu4145le)) {
 				ReverseBytes(keyEnc);
 			}
 			ECDomainParameters ecDomain;
@@ -366,14 +354,14 @@ public partial class PublicKeyReader {
 			else {
 				Dstu4145ECBinary binary = dstuParams.ECBinary;
 				byte[] b_bytes = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(binary.B);
-				if (algOid.Equals(UAObjectIdentifiers.dstu4145le)) {
+				if (algOid.Equals(IUAObjectIdentifiers.dstu4145le)) {
 					ReverseBytes(b_bytes);
 				}
 				BigInteger b = new BigInteger(1, b_bytes);
 				Dstu4145BinaryField @field = binary.Field;
-				ECCurve curve = new F2mCurve(@field.M, @field.GetK1(), @field.GetK2(), @field.GetK3(), Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(binary.A), b, null, null);
-				byte[] g_bytes = binary.GetG();
-				if (algOid.Equals(UAObjectIdentifiers.dstu4145le)) {
+				ECCurve curve = new F2mCurve(@field.M, @field.K1, @field.K2, @field.K3, Org.BouncyCastle.Sharpen.NetTypes.ToBigInteger(binary.A), b, null, null);
+				byte[] g_bytes = binary.G;
+				if (algOid.Equals(IUAObjectIdentifiers.dstu4145le)) {
 					ReverseBytes(g_bytes);
 				}
 				ECPoint g = Dstu4145PointEncoder.DecodePoint(curve, g_bytes);
@@ -425,7 +413,7 @@ public partial class PublicKeyReader {
 
 		internal static MLDsaPublicKeyParameters GetPublicKeyParams(MLDsaParameters mlDsaParams, DerBitString publicKeyData) {
 			try {
-				Asn1Object obj = Asn1Object.FromByteArray(publicKeyData.GetOctets());
+				Asn1Object obj = Asn1Object.FromByteArray(publicKeyData.Octets);
 				if (obj is Asn1Sequence) {
 					Asn1Sequence keySeq = Asn1Sequence.GetInstance(obj);
 					return new MLDsaPublicKeyParameters(mlDsaParams, Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).GetOctets(), Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).GetOctets());
@@ -437,7 +425,7 @@ public partial class PublicKeyReader {
 			}
 			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				// we're a raw encoding
-				return new MLDsaPublicKeyParameters(mlDsaParams, publicKeyData.GetOctets());
+				return new MLDsaPublicKeyParameters(mlDsaParams, publicKeyData.Octets);
 			}
 		}
 	}
@@ -446,7 +434,7 @@ public partial class PublicKeyReader {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
 			CmceParameters parameters = Utils.CmceParamsLookup(keyInfo.Algorithm.Algorithm);
 			// we're a raw encoding
-			return new CmcePublicKeyParameters(parameters, keyInfo.PublicKey.GetOctets());
+			return new CmcePublicKeyParameters(parameters, keyInfo.PublicKey.Octets);
 		}
 	}
 
@@ -454,12 +442,12 @@ public partial class PublicKeyReader {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
 			MLKemParameters parameters = Utils.MlkemParamsLookup(keyInfo.Algorithm.Algorithm);
 			// we're a raw encoding
-			return new MLKemPublicKeyParameters(parameters, keyInfo.PublicKey.GetOctets());
+			return new MLKemPublicKeyParameters(parameters, keyInfo.PublicKey.Octets);
 		}
 
 		internal static MLKemPublicKeyParameters GetPublicKeyParams(MLKemParameters parameters, DerBitString publicKeyData) {
 			try {
-				Asn1Object obj = Asn1Object.FromByteArray(publicKeyData.GetOctets());
+				Asn1Object obj = Asn1Object.FromByteArray(publicKeyData.Octets);
 				if (obj is Asn1Sequence) {
 					Asn1Sequence keySeq = Asn1Sequence.GetInstance(obj);
 					return new MLKemPublicKeyParameters(parameters, Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).GetOctets(), Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).GetOctets());
@@ -471,7 +459,7 @@ public partial class PublicKeyReader {
 			}
 			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				// we're a raw encoding
-				return new MLKemPublicKeyParameters(parameters, publicKeyData.GetOctets());
+				return new MLKemPublicKeyParameters(parameters, publicKeyData.Octets);
 			}
 		}
 	}
@@ -480,16 +468,16 @@ public partial class PublicKeyReader {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
 			FrodoKemParameters parameters = Utils.FrodoKemParamsLookup(keyInfo.Algorithm.Algorithm);
 			// we're a raw encoding
-			return new FrodoKemPublicKeyParameters(parameters, keyInfo.PublicKey.GetOctets());
+			return new FrodoKemPublicKeyParameters(parameters, keyInfo.PublicKey.Octets);
 		}
 	}
 
-	/*
-	 * draft-connolly-cfrg-xwing-kem 5.8.1: the subjectPublicKey holds the raw encapsulation key, parameters absent.
-	 */
+	/// <summary>
+	/// draft-connolly-cfrg-xwing-kem 5.8.1: the subjectPublicKey holds the raw encapsulation key, parameters absent.
+	/// </summary>
 	internal partial class XWingConverter : PublicKeyReader.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			return new XWingPublicKeyParameters(keyInfo.PublicKey.GetOctets());
+			return new XWingPublicKeyParameters(keyInfo.PublicKey.Octets);
 		}
 	}
 
@@ -501,7 +489,7 @@ public partial class PublicKeyReader {
 				return new SlhDsaPublicKeyParameters(spParams, Arrays.CopyOfRange(keyEnc, 4, keyEnc.Length));
 			}
 			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
-				byte[] keyEnc = keyInfo.PublicKey.GetOctets();
+				byte[] keyEnc = keyInfo.PublicKey.Octets;
 				SlhDsaParameters spParams = Utils.SlhdsaParamsLookup(keyInfo.Algorithm.Algorithm);
 				return new SlhDsaPublicKeyParameters(spParams, keyEnc);
 			}
@@ -514,43 +502,43 @@ public partial class PublicKeyReader {
 		 * - Require defaultParams == null?
 		 * - Require keyInfo.getAlgorithm().getParameters() == null?
 		 */
-		return keyInfo.PublicKey.GetOctets();
+		return keyInfo.PublicKey.Octets;
 	}
 
 	static PublicKeyReader() {
 		converters = new HashMap<object, object>();
 		{
-			converters.Put(PkcsObjectIdentifiers.RsaEncryption, new PublicKeyReader.RsaConverter());
-			converters.Put(PkcsObjectIdentifiers.IdRsassaPss, new PublicKeyReader.RsaConverter());
-			converters.Put(X509ObjectIdentifiers.IdEARsa, new PublicKeyReader.RsaConverter());
-			converters.Put(X9ObjectIdentifiers.DHPublicNumber, new PublicKeyReader.DHPublicNumberConverter());
-			converters.Put(PkcsObjectIdentifiers.DhKeyAgreement, new PublicKeyReader.DHAgreementConverter());
-			converters.Put(X9ObjectIdentifiers.IdDsa, new PublicKeyReader.DsaConverter());
+			converters.Put(IPkcsObjectIdentifiers.RsaEncryption, new PublicKeyReader.RsaConverter());
+			converters.Put(IPkcsObjectIdentifiers.IdRsassaPss, new PublicKeyReader.RsaConverter());
+			converters.Put(IX509ObjectIdentifiers.IdEARsa, new PublicKeyReader.RsaConverter());
+			converters.Put(IX9ObjectIdentifiers.DHPublicNumber, new PublicKeyReader.DHPublicNumberConverter());
+			converters.Put(IPkcsObjectIdentifiers.DhKeyAgreement, new PublicKeyReader.DHAgreementConverter());
+			converters.Put(IX9ObjectIdentifiers.IdDsa, new PublicKeyReader.DsaConverter());
 			converters.Put(IOiwObjectIdentifiers.dsaWithSHA1, new PublicKeyReader.DsaConverter());
 			converters.Put(IOiwObjectIdentifiers.elGamalAlgorithm, new PublicKeyReader.ElGamalConverter());
 			/*
 			 * TODO id-ecDH (SECObjectIdentifiers.ecdh) and/or id-ecMQV (SECObjectIdentifiers.ecmqv) could be supported if
 			 * we could properly restrict usage of the resulting key.
 			 */
-			converters.Put(X9ObjectIdentifiers.IdECPublicKey, new PublicKeyReader.ECConverter());
-			converters.Put(CryptoProObjectIdentifiers.GostR3410x2001, new PublicKeyReader.Gost3410_2001Converter());
+			converters.Put(IX9ObjectIdentifiers.IdECPublicKey, new PublicKeyReader.ECConverter());
+			converters.Put(ICryptoProObjectIdentifiers.GostR3410x2001, new PublicKeyReader.Gost3410_2001Converter());
 			converters.Put(IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256, new PublicKeyReader.Gost3410_2012Converter());
 			converters.Put(IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_512, new PublicKeyReader.Gost3410_2012Converter());
-			converters.Put(UAObjectIdentifiers.dstu4145be, new PublicKeyReader.DstuConverter());
-			converters.Put(UAObjectIdentifiers.dstu4145le, new PublicKeyReader.DstuConverter());
+			converters.Put(IUAObjectIdentifiers.dstu4145be, new PublicKeyReader.DstuConverter());
+			converters.Put(IUAObjectIdentifiers.dstu4145le, new PublicKeyReader.DstuConverter());
 			converters.Put(IEdECObjectIdentifiers.id_X25519, new PublicKeyReader.X25519Converter());
 			converters.Put(IEdECObjectIdentifiers.id_X448, new PublicKeyReader.X448Converter());
 			converters.Put(IEdECObjectIdentifiers.id_Ed25519, new PublicKeyReader.Ed25519Converter());
 			converters.Put(IEdECObjectIdentifiers.id_Ed448, new PublicKeyReader.Ed448Converter());
-			converters.Put(NistObjectIdentifiers.id_ml_dsa_44, new PublicKeyReader.MLDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_ml_dsa_65, new PublicKeyReader.MLDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_ml_dsa_87, new PublicKeyReader.MLDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_ml_dsa_44_with_sha512, new PublicKeyReader.MLDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_ml_dsa_65_with_sha512, new PublicKeyReader.MLDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_ml_dsa_87_with_sha512, new PublicKeyReader.MLDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_alg_ml_kem_512, new PublicKeyReader.MLKemConverter());
-			converters.Put(NistObjectIdentifiers.id_alg_ml_kem_768, new PublicKeyReader.MLKemConverter());
-			converters.Put(NistObjectIdentifiers.id_alg_ml_kem_1024, new PublicKeyReader.MLKemConverter());
+			converters.Put(INistObjectIdentifiers.id_ml_dsa_44, new PublicKeyReader.MLDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_ml_dsa_65, new PublicKeyReader.MLDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_ml_dsa_87, new PublicKeyReader.MLDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_ml_dsa_44_with_sha512, new PublicKeyReader.MLDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_ml_dsa_65_with_sha512, new PublicKeyReader.MLDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_ml_dsa_87_with_sha512, new PublicKeyReader.MLDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_alg_ml_kem_512, new PublicKeyReader.MLKemConverter());
+			converters.Put(INistObjectIdentifiers.id_alg_ml_kem_768, new PublicKeyReader.MLKemConverter());
+			converters.Put(INistObjectIdentifiers.id_alg_ml_kem_1024, new PublicKeyReader.MLKemConverter());
 			converters.Put(IIsoiecObjectIdentifiers.frodokem976_shake, new PublicKeyReader.FrodoKemConverter());
 			converters.Put(IIsoiecObjectIdentifiers.frodokem1344_shake, new PublicKeyReader.FrodoKemConverter());
 			converters.Put(IIsoiecObjectIdentifiers.efrodokem976_shake, new PublicKeyReader.FrodoKemConverter());
@@ -559,38 +547,38 @@ public partial class PublicKeyReader {
 			converters.Put(IIsoiecObjectIdentifiers.frodokem1344_aes, new PublicKeyReader.FrodoKemConverter());
 			converters.Put(IIsoiecObjectIdentifiers.efrodokem976_aes, new PublicKeyReader.FrodoKemConverter());
 			converters.Put(IIsoiecObjectIdentifiers.efrodokem1344_aes, new PublicKeyReader.FrodoKemConverter());
-			converters.Put(BCObjectIdentifiers.xwing, new PublicKeyReader.XWingConverter());
-			converters.Put(PkcsObjectIdentifiers.IdAlgHssLmsHashsig, new PublicKeyReader.LmsConverter());
-			converters.Put(PqcObjectIdentifiers.xmss, new PublicKeyReader.XmssConverter());
-			converters.Put(PqcObjectIdentifiers.xmss_mt, new PublicKeyReader.XmssConverter());
+			converters.Put(IBCObjectIdentifiers.xwing, new PublicKeyReader.XWingConverter());
+			converters.Put(IPkcsObjectIdentifiers.IdAlgHssLmsHashsig, new PublicKeyReader.LmsConverter());
+			converters.Put(IPqcObjectIdentifiers.xmss, new PublicKeyReader.XmssConverter());
+			converters.Put(IPqcObjectIdentifiers.xmss_mt, new PublicKeyReader.XmssConverter());
 			converters.Put(IIsaraObjectIdentifiers.id_alg_xmss, new PublicKeyReader.XmssConverter());
 			converters.Put(IIsaraObjectIdentifiers.id_alg_xmssmt, new PublicKeyReader.XmssConverter());
-			converters.Put(IanaObjectIdentifiers.id_alg_xmss_hashsig, new PublicKeyReader.XmssConverter());
-			converters.Put(IanaObjectIdentifiers.id_alg_xmssmt_hashsig, new PublicKeyReader.XmssConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_sha2_128s, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_sha2_128f, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_sha2_192s, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_sha2_192f, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_sha2_256s, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_sha2_256f, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_shake_128s, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_shake_128f, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_shake_192s, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_shake_192f, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_shake_256s, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_slh_dsa_shake_256f, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_128s_with_sha256, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_128f_with_sha256, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_192s_with_sha512, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_192f_with_sha512, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_256s_with_sha512, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_sha2_256f_with_sha512, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_128s_with_shake128, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_128f_with_shake128, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_192s_with_shake256, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_192f_with_shake256, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256, new PublicKeyReader.SlhDsaConverter());
-			converters.Put(NistObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(IIanaObjectIdentifiers.id_alg_xmss_hashsig, new PublicKeyReader.XmssConverter());
+			converters.Put(IIanaObjectIdentifiers.id_alg_xmssmt_hashsig, new PublicKeyReader.XmssConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_sha2_128s, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_sha2_128f, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_sha2_192s, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_sha2_192f, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_sha2_256s, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_sha2_256f, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_shake_128s, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_shake_128f, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_shake_192s, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_shake_192f, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_shake_256s, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_slh_dsa_shake_256f, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_128s_with_sha256, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_128f_with_sha256, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_192s_with_sha512, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_192f_with_sha512, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_256s_with_sha512, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_sha2_256f_with_sha512, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_128s_with_shake128, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_128f_with_shake128, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_192s_with_shake256, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_192f_with_shake256, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_256s_with_shake256, new PublicKeyReader.SlhDsaConverter());
+			converters.Put(INistObjectIdentifiers.id_hash_slh_dsa_shake_256f_with_shake256, new PublicKeyReader.SlhDsaConverter());
 			converters.Put(IIsoiecObjectIdentifiers.mceliece460896, new PublicKeyReader.CmceConverter());
 			converters.Put(IIsoiecObjectIdentifiers.mceliece460896f, new PublicKeyReader.CmceConverter());
 			converters.Put(IIsoiecObjectIdentifiers.mceliece460896pc, new PublicKeyReader.CmceConverter());

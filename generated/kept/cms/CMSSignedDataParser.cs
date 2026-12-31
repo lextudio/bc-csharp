@@ -19,8 +19,8 @@ namespace Org.BouncyCastle.Cms
     /// </summary>
     /// <remarks>
     /// The constructor reads only enough of the supplied stream to expose digest algorithms and signed-content
-    /// metadata. Encapsulated content must be drained (for example via <see cref="GetSignedContent()"/> and
-    /// <see cref="CmsTypedStream.Drain"/>) before calling <see cref="GetSignerInfos"/> so running digests can be
+    /// metadata. Encapsulated content must be drained (for example via <see cref="SignedContent"/> and
+    /// <see cref="CmsTypedStream.Drain"/>) before calling <see cref="SignerInfos"/> so running digests can be
     /// finalized.
     /// <para>The supplied stream is not closed automatically. Dispose this parser to close the underlying stream,
     /// or close it yourself.</para>
@@ -90,7 +90,7 @@ namespace Org.BouncyCastle.Cms
                 this._signedContent = signedContent;
                 this._signedData = SignedDataParser.GetInstance(this.contentInfo.GetContent(Asn1Tags.Sequence));
 
-                Asn1SetParser digAlgs = _signedData.GetDigestAlgorithms();
+                IAsn1SetParser digAlgs = _signedData.GetDigestAlgorithms();
                 IAsn1Convertible o;
 
                 while ((o = digAlgs.ReadObject()) != null)
@@ -116,11 +116,11 @@ namespace Org.BouncyCastle.Cms
                 // If the message is simply a certificate chain message GetContent() may return null.
                 //
                 ContentInfoParser cont = _signedData.GetEncapContentInfo();
-                Asn1OctetStringParser octs = (Asn1OctetStringParser)cont.GetContent(Asn1Tags.OctetString);
+                IAsn1OctetStringParser octs = (IAsn1OctetStringParser)cont.GetContent(Asn1Tags.OctetString);
 
                 if (octs != null)
                 {
-                    CmsTypedStream ctStr = new CmsTypedStream(cont.ContentType, octs.GetOctetStream());
+                    CmsTypedStream ctStr = new CmsTypedStream(cont.ContentType, octs.OctetStream);
 
                     if (_signedContent == null)
                     {
@@ -164,52 +164,54 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Returns a store of signers associated with the message signatures.</summary>
         /// <exception cref="CmsException">The signer information cannot be parsed.</exception>
-        public SignerInformationStore GetSignerInfos()
-        {
-            if (_signerInfoStore == null)
-            {
-                PopulateCertCrlSets();
+        public SignerInformationStore SignerInfos {
+        	get {
+	            if (_signerInfoStore == null)
+	            {
+	                PopulateCertCrlSets();
 
-                var signerInfos = new List<SignerInformation>();
-                var hashes = new Dictionary<DerObjectIdentifier, byte[]>();
+	                var signerInfos = new List<SignerInformation>();
+	                var hashes = new Dictionary<DerObjectIdentifier, byte[]>();
 
-                foreach (var digest in m_digests)
-                {
-                    hashes[digest.Key] = DigestUtilities.DoFinal(digest.Value);
-                }
+	                foreach (var digest in m_digests)
+	                {
+	                    hashes[digest.Key] = DigestUtilities.DoFinal(digest.Value);
+	                }
 
-                try
-                {
-                    Asn1SetParser s = _signedData.GetSignerInfos();
-                    IAsn1Convertible o;
+	                try
+	                {
+	                    IAsn1SetParser s = _signedData.GetSignerInfos();
+	                    IAsn1Convertible o;
 
-                    while ((o = s.ReadObject()) != null)
-                    {
-                        SignerInfo info = SignerInfo.GetInstance(o);
+	                    while ((o = s.ReadObject()) != null)
+	                    {
+	                        SignerInfo info = SignerInfo.GetInstance(o);
 
-                        byte[] hash = hashes[info.DigestAlgorithm.Algorithm];
+	                        byte[] hash = hashes[info.DigestAlgorithm.Algorithm];
 
-                        signerInfos.Add(new SignerInformation(info, _signedContentType, null, hash));
-                    }
-                }
-                catch (IOException e)
-                {
-                    throw new CmsException("io exception: " + e.Message, e);
-                }
+	                        signerInfos.Add(new SignerInformation(info, _signedContentType, null, hash));
+	                    }
+	                }
+	                catch (IOException e)
+	                {
+	                    throw new CmsException("io exception: " + e.Message, e);
+	                }
 
-                _signerInfoStore = new SignerInformationStore(signerInfos);
-            }
+	                _signerInfoStore = new SignerInformationStore(signerInfos);
+	            }
 
-            return _signerInfoStore;
+	            return _signerInfoStore;
+	        }
         }
 
         /// <summary>Returns a store of attribute certificates carried in the message, if any.</summary>
         /// <exception cref="CmsException">The certificate set cannot be parsed.</exception>
-        public IStore<X509V2AttributeCertificate> GetAttributeCertificates()
-        {
-            PopulateCertCrlSets();
+        public IStore<X509V2AttributeCertificate> AttributeCertificates {
+        	get {
+	            PopulateCertCrlSets();
 
-            return CmsSignedHelper.GetAttributeCertificates(_certSet);
+	            return CmsSignedHelper.GetAttributeCertificates(_certSet);
+	        }
         }
 
         /// <summary>Returns a store of public-key certificates carried in the message, if any.</summary>
@@ -223,11 +225,12 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Returns a store of CRLs carried in the message, if any.</summary>
         /// <exception cref="CmsException">The CRL set cannot be parsed.</exception>
-        public IStore<X509Crl> GetCrls()
-        {
-            PopulateCertCrlSets();
+        public IStore<X509Crl> Crls {
+        	get {
+	            PopulateCertCrlSets();
 
-            return CmsSignedHelper.GetCrls(_crlSet);
+	            return CmsSignedHelper.GetCrls(_crlSet);
+	        }
         }
 
         /// <summary>Returns a store of other revocation information entries of the given format, if any.</summary>
@@ -247,20 +250,21 @@ namespace Org.BouncyCastle.Cms
         /// Returns a stream over the signed content with digest calculators attached, or null if no content is
         /// present.
         /// </summary>
-        /// <returns>A typed stream over the signed content, or null.</returns>
-        public CmsTypedStream GetSignedContent()
-        {
-            if (_signedContent == null)
-                return null;
+        /// <value>A typed stream over the signed content, or null.</value>
+        public CmsTypedStream SignedContent {
+        	get {
+	            if (_signedContent == null)
+	                return null;
 
-            Stream digStream = _signedContent.ContentStream;
+	            Stream digStream = _signedContent.ContentStream;
 
-            foreach (var digest in m_digests.Values)
-            {
-                digStream = new DigestStream(digStream, digest, null);
-            }
+	            foreach (var digest in m_digests.Values)
+	            {
+	                digStream = new DigestStream(digStream, digest, null);
+	            }
 
-            return new CmsTypedStream(_signedContent.ContentTypeOid, digStream);
+	            return new CmsTypedStream(_signedContent.ContentTypeOid, digStream);
+	        }
         }
 
         /// <summary>
@@ -281,7 +285,7 @@ namespace Org.BouncyCastle.Cms
             //gen.AddDigests(parser.DigestOids);
             gen.AddSigners(signerInformationStore);
 
-            CmsTypedStream signedContent = parser.GetSignedContent();
+            CmsTypedStream signedContent = parser.SignedContent;
             bool encapsulate = (signedContent != null);
             Stream contentOut = gen.Open(outStr, parser.SignedContentType, encapsulate);
             if (encapsulate)
@@ -289,9 +293,9 @@ namespace Org.BouncyCastle.Cms
                 Streams.PipeAll(signedContent.ContentStream, contentOut);
             }
 
-            gen.AddAttributeCertificates(parser.GetAttributeCertificates());
+            gen.AddAttributeCertificates(parser.AttributeCertificates);
             gen.AddCertificates(parser.GetCertificates());
-            gen.AddCrls(parser.GetCrls());
+            gen.AddCrls(parser.Crls);
 
             //gen.AddSigners(parser.GetSignerInfos());
 
@@ -320,7 +324,7 @@ namespace Org.BouncyCastle.Cms
 
             gen.AddDigests(parser.DigestOids);
 
-            CmsTypedStream signedContent = parser.GetSignedContent();
+            CmsTypedStream signedContent = parser.SignedContent;
             bool encapsulate = (signedContent != null);
             Stream contentOut = gen.Open(outStr, parser.SignedContentType, encapsulate);
             if (encapsulate)
@@ -341,7 +345,7 @@ namespace Org.BouncyCastle.Cms
                 gen.AddCrls(x509Crls);
             }
 
-            gen.AddSigners(parser.GetSignerInfos());
+            gen.AddSigners(parser.SignerInfos);
 
             contentOut.Dispose();
 
@@ -367,7 +371,7 @@ namespace Org.BouncyCastle.Cms
             }
         }
 
-        private static Asn1Set GetAsn1Set(Asn1SetParser asn1SetParser)
+        private static Asn1Set GetAsn1Set(IAsn1SetParser asn1SetParser)
         {
             return asn1SetParser == null ? null : Asn1Set.GetInstance(asn1SetParser);
         }

@@ -8,17 +8,17 @@ namespace Org.BouncyCastle.Tls.Crypto
     public class TlsMacSink
         : BaseOutputStream
     {
-        private readonly TlsMac m_mac;
+        private readonly ITlsMac m_mac;
 
         /// <summary>Create a new <see cref="TlsMacSink"/>.</summary>
         /// <param name="mac">The MAC.</param>
-        public TlsMacSink(TlsMac mac)
+        public TlsMacSink(ITlsMac mac)
         {
             this.m_mac = mac;
         }
 
         /// <summary>Gets the mac.</summary>
-        public virtual TlsMac Mac
+        public virtual ITlsMac Mac
         {
             get { return m_mac; }
         }

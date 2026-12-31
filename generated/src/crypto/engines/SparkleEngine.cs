@@ -6,22 +6,22 @@ using Integers = Org.BouncyCastle.Utilities.Integers;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SparkleDigest = Org.BouncyCastle.Crypto.Digests.SparkleDigest;
 
-/*
- * Sparkle v1.2, based on the current round 3 submission, https://sparkle-lwc.github.io/
- * Reference C implementation: https://github.com/cryptolu/sparkle
- * Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/sparkle-spec-final.pdf
- */
+/// <summary>
+/// Sparkle v1.2, based on the current round 3 submission, https://sparkle-lwc.github.io/
+/// Reference C implementation: https://github.com/cryptolu/sparkle
+/// Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/sparkle-spec-final.pdf
+/// </summary>
 public partial class SparkleEngine : AeadBaseEngine {
 	public partial class SparkleParameters : Org.BouncyCastle.Sharpen.Enum {
-		public static readonly SparkleParameters SCHWAEMM128_128 = (SparkleParameters)new SparkleParameters().Init("SCHWAEMM128_128", 0);
+		public static readonly SparkleParameters Schwaemm128_128 = (SparkleParameters)new SparkleParameters().Init("SCHWAEMM128_128", 0);
 
-		public static readonly SparkleParameters SCHWAEMM256_128 = (SparkleParameters)new SparkleParameters().Init("SCHWAEMM256_128", 1);
+		public static readonly SparkleParameters Schwaemm256_128 = (SparkleParameters)new SparkleParameters().Init("SCHWAEMM256_128", 1);
 
-		public static readonly SparkleParameters SCHWAEMM192_192 = (SparkleParameters)new SparkleParameters().Init("SCHWAEMM192_192", 2);
+		public static readonly SparkleParameters Schwaemm192_192 = (SparkleParameters)new SparkleParameters().Init("SCHWAEMM192_192", 2);
 
-		public static readonly SparkleParameters SCHWAEMM256_256 = (SparkleParameters)new SparkleParameters().Init("SCHWAEMM256_256", 3);
+		public static readonly SparkleParameters Schwaemm256_256 = (SparkleParameters)new SparkleParameters().Init("SCHWAEMM256_256", 3);
 
-		private static readonly SparkleParameters[] values_ = { SCHWAEMM128_128, SCHWAEMM256_128, SCHWAEMM192_192, SCHWAEMM256_256 };
+		private static readonly SparkleParameters[] values_ = { Schwaemm128_128, Schwaemm256_128, Schwaemm192_192, Schwaemm256_256 };
 
 		public static SparkleParameters[] Values() {
 			return (SparkleParameters[])values_.Clone();

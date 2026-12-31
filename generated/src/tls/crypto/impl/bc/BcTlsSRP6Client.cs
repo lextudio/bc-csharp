@@ -6,9 +6,9 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoException = Org.BouncyCastle.Crypto.CryptoException;
 using Srp6Client = Org.BouncyCastle.Crypto.Agreement.Srp.Srp6Client;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
-using TlsSrp6Client = Org.BouncyCastle.Tls.Crypto.TlsSrp6Client;
+using ITlsSrp6Client = Org.BouncyCastle.Tls.Crypto.ITlsSrp6Client;
 
-internal sealed partial class BcTlsSrp6Client : TlsSrp6Client {
+internal sealed partial class BcTlsSrp6Client : ITlsSrp6Client {
 	private readonly Srp6Client m_srp6Client;
 
 	internal BcTlsSrp6Client(Srp6Client srpClient) {

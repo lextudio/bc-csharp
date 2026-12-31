@@ -12,15 +12,15 @@ using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using KeyDerivationFunc = Org.BouncyCastle.Asn1.Pkcs.KeyDerivationFunc;
 
-/*
- * <pre>
- * PbkdMacIntegrityCheck ::= SEQUENCE {
- *     macAlgorithm AlgorithmIdentifier,
- *     pbkdAlgorithm KeyDerivationFunc,
- *     mac OCTET STRING
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// PbkdMacIntegrityCheck ::= SEQUENCE {
+///     macAlgorithm AlgorithmIdentifier,
+///     pbkdAlgorithm KeyDerivationFunc,
+///     mac OCTET STRING
+/// }
+/// </code>
+/// </summary>
 public partial class PbkdMacIntegrityCheck : Asn1Encodable {
 	private readonly AlgorithmIdentifier macAlgorithm;
 
@@ -53,16 +53,22 @@ public partial class PbkdMacIntegrityCheck : Asn1Encodable {
 		return null;
 	}
 
-	public virtual AlgorithmIdentifier GetMacAlgorithm() {
-		return macAlgorithm;
+	public virtual AlgorithmIdentifier MacAlgorithm {
+		get {
+			return macAlgorithm;
+		}
 	}
 
-	public virtual KeyDerivationFunc GetPbkdAlgorithm() {
-		return pbkdAlgorithm;
+	public virtual KeyDerivationFunc PbkdAlgorithm {
+		get {
+			return pbkdAlgorithm;
+		}
 	}
 
-	public virtual byte[] GetMac() {
-		return Arrays.Clone(mac.GetOctets());
+	public virtual byte[] Mac {
+		get {
+			return Arrays.Clone(mac.GetOctets());
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

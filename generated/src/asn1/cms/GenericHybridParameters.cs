@@ -7,18 +7,18 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * RFC 5990 GenericHybridParameters class.
- * <pre>
- * GenericHybridParameters ::= SEQUENCE {
- *    kem  KeyEncapsulationMechanism,
- *    dem  DataEncapsulationMechanism
- * }
- *
- * KeyEncapsulationMechanism ::= AlgorithmIdentifier {{KEMAlgorithms}}
- * DataEncapsulationMechanism ::= AlgorithmIdentifier {{DEMAlgorithms}}
- * </pre>
- */
+/// <summary>RFC 5990 GenericHybridParameters class.</summary>
+/// <remarks>
+/// <code>
+/// GenericHybridParameters ::= SEQUENCE {
+///    kem  KeyEncapsulationMechanism,
+///    dem  DataEncapsulationMechanism
+/// }
+///
+/// KeyEncapsulationMechanism ::= AlgorithmIdentifier {{KEMAlgorithms}}
+/// DataEncapsulationMechanism ::= AlgorithmIdentifier {{DEMAlgorithms}}
+/// </code>
+/// </remarks>
 public partial class GenericHybridParameters : Asn1Encodable {
 	private readonly AlgorithmIdentifier kem;
 
@@ -47,12 +47,16 @@ public partial class GenericHybridParameters : Asn1Encodable {
 		return null;
 	}
 
-	public virtual AlgorithmIdentifier GetDem() {
-		return dem;
+	public virtual AlgorithmIdentifier Dem {
+		get {
+			return dem;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetKem() {
-		return kem;
+	public virtual AlgorithmIdentifier Kem {
+		get {
+			return kem;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

@@ -22,7 +22,7 @@ public partial class MLKemKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private void Initialize(KeyGenerationParameters param) {
 		this.mlkemParams = ((MLKemKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ML-KEMKeyGen", mlkemParams.GetClassicalSecurityStrength(), mlkemParams, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ML-KEMKeyGen", mlkemParams.ClassicalSecurityStrength, mlkemParams, CryptoServicePurpose.Keygen));
 	}
 
 	private AsymmetricCipherKeyPair GenKeyPair() {

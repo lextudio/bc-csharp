@@ -10,14 +10,14 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 using PkiStatusInfo = Org.BouncyCastle.Asn1.Cmp.PkiStatusInfo;
 
-/*
- * <pre>
- *     DVCSErrorNotice ::= SEQUENCE {
- *         transactionStatus           PKIStatusInfo ,
- *         transactionIdentifier       GeneralName OPTIONAL
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     DVCSErrorNotice ::= SEQUENCE {
+///         transactionStatus           PKIStatusInfo ,
+///         transactionIdentifier       GeneralName OPTIONAL
+///     }
+/// </code>
+/// </summary>
 public partial class DvcsErrorNotice : Asn1Encodable {
 	private PkiStatusInfo transactionStatus;
 
@@ -68,11 +68,15 @@ public partial class DvcsErrorNotice : Asn1Encodable {
 		return "DVCSErrorNotice {\n" + "transactionStatus: " + transactionStatus + "\n" + (transactionIdentifier != null ? "transactionIdentifier: " + transactionIdentifier + "\n" : "") + "}\n";
 	}
 
-	public virtual PkiStatusInfo GetTransactionStatus() {
-		return transactionStatus;
+	public virtual PkiStatusInfo TransactionStatus {
+		get {
+			return transactionStatus;
+		}
 	}
 
-	public virtual GeneralName GetTransactionIdentifier() {
-		return transactionIdentifier;
+	public virtual GeneralName TransactionIdentifier {
+		get {
+			return transactionIdentifier;
+		}
 	}
 }

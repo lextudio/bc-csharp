@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Class representing the DER-type External
- */
+/// <summary>Class representing the DER-type External</summary>
 public partial class DerExternal : Asn1External {
 	public static DerExternal FromSequence(Asn1Sequence seq) {
 		return new DerExternal(seq);
@@ -14,75 +12,67 @@ public partial class DerExternal : Asn1External {
 		return FromSequence(DerFactory.CreateSequence(vector));
 	}
 
-	/*
-	 * Construct a DER EXTERNAL object, the input encoding vector must have exactly two elements on it.
-	 * <p>
-	 * Acceptable input formats are:
-	 * <ul>
-	 * <li> {@link ASN1ObjectIdentifier} + data {@link DERTaggedObject} (direct reference form)</li>
-	 * <li> {@link ASN1Integer} + data {@link DERTaggedObject} (indirect reference form)</li>
-	 * <li> Anything but {@link DERTaggedObject} + data {@link DERTaggedObject} (data value form)</li>
-	 * </ul>
-	 *
-	 * @throws IllegalArgumentException if input size is wrong, or input is not an acceptable format
-	 *
-	 * @deprecated Use {@link #fromVector(ASN1EncodableVector)} instead.
-	 */
+	/// <summary>
+	/// Construct a DER EXTERNAL object, the input encoding vector must have exactly two elements on it.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Acceptable input formats are:
+	/// </para><list type="bullet">
+	/// <item><description> <see cref="DerObjectIdentifier"/> + data <see cref="DerTaggedObject"/> (direct reference form)</description></item>
+	/// <item><description> <see cref="DerInteger"/> + data <see cref="DerTaggedObject"/> (indirect reference form)</description></item>
+	/// <item><description> Anything but <see cref="DerTaggedObject"/> + data <see cref="DerTaggedObject"/> (data value form)</description></item>
+	/// </list><para>Throws <c>IllegalArgumentException</c> if input size is wrong, or input is not an acceptable format</para><para>Deprecated. Use <see cref="DerExternal.FromVector"/> instead.</para>
+	/// </remarks>
 	public DerExternal(Asn1EncodableVector vector) : this((Asn1Sequence)DerFactory.CreateSequence(vector)) {
 	}
 
-	/*
-	 * Construct a DER EXTERNAL object, the input sequence must have exactly two elements on it.
-	 * <p>
-	 * Acceptable input formats are:
-	 * <ul>
-	 * <li> {@link ASN1ObjectIdentifier} + data {@link DERTaggedObject} (direct reference form)</li>
-	 * <li> {@link ASN1Integer} + data {@link DERTaggedObject} (indirect reference form)</li>
-	 * <li> Anything but {@link DERTaggedObject} + data {@link DERTaggedObject} (data value form)</li>
-	 * </ul>
-	 *
-	 * @throws IllegalArgumentException if input size is wrong, or input is not an acceptable format
-	 *
-	 * @deprecated Use {@link #fromSequence(ASN1Sequence)} instead.
-	 */
+	/// <summary>Construct a DER EXTERNAL object, the input sequence must have exactly two elements on it.</summary>
+	/// <remarks>
+	/// <para>
+	/// Acceptable input formats are:
+	/// </para><list type="bullet">
+	/// <item><description> <see cref="DerObjectIdentifier"/> + data <see cref="DerTaggedObject"/> (direct reference form)</description></item>
+	/// <item><description> <see cref="DerInteger"/> + data <see cref="DerTaggedObject"/> (indirect reference form)</description></item>
+	/// <item><description> Anything but <see cref="DerTaggedObject"/> + data <see cref="DerTaggedObject"/> (data value form)</description></item>
+	/// </list><para>Throws <c>IllegalArgumentException</c> if input size is wrong, or input is not an acceptable format</para><para>Deprecated. Use <see cref="DerExternal.FromSequence"/> instead.</para>
+	/// </remarks>
 	public DerExternal(DerSequence sequence) : base(sequence) {
 	}
 
-	/*
-	 * Construct a DER EXTERNAL object, the input sequence must have exactly two elements on it.
-	 * <p>
-	 * Acceptable input formats are:
-	 * <ul>
-	 * <li> {@link ASN1ObjectIdentifier} + data {@link DERTaggedObject} (direct reference form)</li>
-	 * <li> {@link ASN1Integer} + data {@link DERTaggedObject} (indirect reference form)</li>
-	 * <li> Anything but {@link DERTaggedObject} + data {@link DERTaggedObject} (data value form)</li>
-	 * </ul>
-	 *
-	 * @throws IllegalArgumentException if input size is wrong, or input is not an acceptable format
-	 */
+	/// <summary>Construct a DER EXTERNAL object, the input sequence must have exactly two elements on it.</summary>
+	/// <remarks>
+	/// <para>
+	/// Acceptable input formats are:
+	/// </para><list type="bullet">
+	/// <item><description> <see cref="DerObjectIdentifier"/> + data <see cref="DerTaggedObject"/> (direct reference form)</description></item>
+	/// <item><description> <see cref="DerInteger"/> + data <see cref="DerTaggedObject"/> (indirect reference form)</description></item>
+	/// <item><description> Anything but <see cref="DerTaggedObject"/> + data <see cref="DerTaggedObject"/> (data value form)</description></item>
+	/// </list><para>Throws <c>IllegalArgumentException</c> if input size is wrong, or input is not an acceptable format</para>
+	/// </remarks>
 	public DerExternal(Asn1Sequence sequence) : base(sequence) {
 	}
 
-	/*
-	 * Creates a new instance of DERExternal
-	 * See X.690 for more informations about the meaning of these parameters
-	 * @param directReference The direct reference or <code>null</code> if not set.
-	 * @param indirectReference The indirect reference or <code>null</code> if not set.
-	 * @param dataValueDescriptor The data value descriptor or <code>null</code> if not set.
-	 * @param externalData The external data in its encoded form.
-	 */
+	/// <summary>
+	/// Creates a new instance of DERExternal
+	/// See X.690 for more informations about the meaning of these parameters
+	/// </summary>
+	/// <param name="directReference">The direct reference or <c>null</c> if not set.</param>
+	/// <param name="indirectReference">The indirect reference or <c>null</c> if not set.</param>
+	/// <param name="dataValueDescriptor">The data value descriptor or <c>null</c> if not set.</param>
+	/// <param name="externalData">The external data in its encoded form.</param>
 	public DerExternal(DerObjectIdentifier directReference, DerInteger indirectReference, Asn1Object dataValueDescriptor, DerTaggedObject externalData) : base(directReference, indirectReference, dataValueDescriptor, externalData) {
 	}
 
-	/*
-	 * Creates a new instance of DERExternal.
-	 * See X.690 for more informations about the meaning of these parameters
-	 * @param directReference The direct reference or <code>null</code> if not set.
-	 * @param indirectReference The indirect reference or <code>null</code> if not set.
-	 * @param dataValueDescriptor The data value descriptor or <code>null</code> if not set.
-	 * @param encoding The encoding to be used for the external data
-	 * @param externalData The external data
-	 */
+	/// <summary>
+	/// Creates a new instance of DERExternal.
+	/// See X.690 for more informations about the meaning of these parameters
+	/// </summary>
+	/// <param name="directReference">The direct reference or <c>null</c> if not set.</param>
+	/// <param name="indirectReference">The indirect reference or <c>null</c> if not set.</param>
+	/// <param name="dataValueDescriptor">The data value descriptor or <c>null</c> if not set.</param>
+	/// <param name="encoding">The encoding to be used for the external data</param>
+	/// <param name="externalData">The external data</param>
 	public DerExternal(DerObjectIdentifier directReference, DerInteger indirectReference, Asn1Object dataValueDescriptor, int encoding, Asn1Object externalData) : base(directReference, indirectReference, dataValueDescriptor, encoding, externalData) {
 	}
 

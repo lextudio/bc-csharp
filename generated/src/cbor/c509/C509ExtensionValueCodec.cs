@@ -45,19 +45,20 @@ using PolicyQualifierInfo = Org.BouncyCastle.Asn1.X509.PolicyQualifierInfo;
 using ReasonFlags = Org.BouncyCastle.Asn1.X509.ReasonFlags;
 using UserNotice = Org.BouncyCastle.Asn1.X509.UserNotice;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
-using X509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.X509ObjectIdentifiers;
+using IX509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.IX509ObjectIdentifiers;
 
-/*
- * The CBOR encodings of the registered extension values, Section 3.3 of
- * draft-ietf-cose-cbor-encoded-cert-21.
- * <p>
- * The two directions have deliberately different failure behaviour. Encoding
- * (DER to CBOR) returns null whenever the specific encoding cannot faithfully
- * represent the DER value - the caller then falls back to the generic
- * (extensionID: ~oid, extensionValue: bytes) form, which can carry anything.
- * Decoding (CBOR to DER) throws an IOException on anything malformed, since there
- * is nothing to fall back to.
- */
+/// <summary>
+/// The CBOR encodings of the registered extension values, Section 3.3 of
+/// draft-ietf-cose-cbor-encoded-cert-21.
+/// </summary>
+/// <remarks>
+/// The two directions have deliberately different failure behaviour. Encoding
+/// (DER to CBOR) returns null whenever the specific encoding cannot faithfully
+/// represent the DER value - the caller then falls back to the generic
+/// (extensionID: ~oid, extensionValue: bytes) form, which can carry anything.
+/// Decoding (CBOR to DER) throws an IOException on anything malformed, since there
+/// is nothing to fall back to.
+/// </remarks>
 internal partial class C509ExtensionValueCodec {
 	/*
 	 * C509 General Names Registry, Section 8.13.
@@ -122,11 +123,11 @@ internal partial class C509ExtensionValueCodec {
 		RegisterTable(byCode, byOid, code, new DerObjectIdentifier(oid));
 	}
 
-	/*
-	 * Encode a DER extension value in the specific CBOR encoding registered for the
-	 * extension, returning the encoded CBOR item, or null when the value cannot be
-	 * faithfully represented (the caller then uses the generic ~oid form).
-	 */
+	/// <summary>
+	/// Encode a DER extension value in the specific CBOR encoding registered for the
+	/// extension, returning the encoded CBOR item, or null when the value cannot be
+	/// faithfully represented (the caller then uses the generic ~oid form).
+	/// </summary>
 	internal static byte[] EncodeValue(bool nativeForm, int extensionType, byte[] extnValue) {
 		try {
 			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
@@ -148,25 +149,25 @@ internal partial class C509ExtensionValueCodec {
 
 	private static bool EncodeValue(bool nativeForm, int extensionType, byte[] extnValue, CborEncoder @out) {
 		switch (extensionType) {
-		case C509ExtensionType.SUBJECT_KEY_IDENTIFIER:
+		case C509ExtensionType.SubjectKeyIdentifier:
 			{
 				Asn1OctetString keyId = Asn1OctetString.GetInstance(Asn1Object.FromByteArray(extnValue));
 				@out.WriteByteString(keyId.GetOctets());
 				return true;
 			}
-		case C509ExtensionType.KEY_USAGE:
+		case C509ExtensionType.KeyUsage:
 			{
 				DerBitString bits = DerBitString.GetInstance(Asn1Object.FromByteArray(extnValue));
 				@out.WriteUnsignedInteger(NamedBitsToUint(bits));
 				return true;
 			}
-		case C509ExtensionType.SUBJECT_ALT_NAME:
-		case C509ExtensionType.ISSUER_ALT_NAME:
+		case C509ExtensionType.SubjectAltName:
+		case C509ExtensionType.IssuerAltName:
 			{
 				GeneralNames names = GeneralNames.GetInstance(Asn1Object.FromByteArray(extnValue));
-				GeneralName[] gns = names.GetNames();
+				GeneralName[] gns = names.Names;
 				if (gns.Length == 1 && gns[0].TagNo == GeneralName.DnsName) {
-					@out.WriteTextString(Asn1ia5String.GetInstance(gns[0].Name).GetString());
+					@out.WriteTextString(Asn1ia5String.GetInstance(gns[0].Name).String);
 					return true;
 				}
 				@out.WriteArrayHeader(2 * gns.Length);
@@ -177,10 +178,10 @@ internal partial class C509ExtensionValueCodec {
 				}
 				return true;
 			}
-		case C509ExtensionType.BASIC_CONSTRAINTS:
+		case C509ExtensionType.BasicConstraints:
 			{
 				BasicConstraints bc = BasicConstraints.GetInstance(Asn1Object.FromByteArray(extnValue));
-				if (!bc.IsCA()) {
+				if (!bc.IsCA) {
 					// a pathLenConstraint on a non-CA certificate cannot be represented
 					if (bc.PathLenConstraint != null) {
 						return false;
@@ -199,12 +200,12 @@ internal partial class C509ExtensionValueCodec {
 				}
 				return true;
 			}
-		case C509ExtensionType.CRL_DISTRIBUTION_POINTS:
-		case C509ExtensionType.FRESHEST_CRL:
+		case C509ExtensionType.CrlDistributionPoints:
+		case C509ExtensionType.FreshestCrl:
 			return EncodeDistributionPoints(nativeForm, @out, extnValue);
-		case C509ExtensionType.CERTIFICATE_POLICIES:
+		case C509ExtensionType.CertificatePolicies:
 			return EncodeCertificatePolicies(nativeForm, @out, extnValue);
-		case C509ExtensionType.AUTHORITY_KEY_IDENTIFIER:
+		case C509ExtensionType.AuthorityKeyIdentifier:
 			{
 				AuthorityKeyIdentifier aki = AuthorityKeyIdentifier.GetInstance(Asn1Object.FromByteArray(extnValue));
 				byte[] keyId = Org.BouncyCastle.Sharpen.NetTypes.ToBytes(aki.KeyIdentifier);
@@ -217,7 +218,7 @@ internal partial class C509ExtensionValueCodec {
 				if (keyId == null || issuer == null || serial == null) {
 					return false;
 				}
-				GeneralName[] gns = issuer.GetNames();
+				GeneralName[] gns = issuer.Names;
 				@out.WriteArrayHeader(3);
 				@out.WriteByteString(keyId);
 				@out.WriteArrayHeader(2 * gns.Length);
@@ -232,7 +233,7 @@ internal partial class C509ExtensionValueCodec {
 				@out.WriteByteString(BigIntegers.AsUnsignedByteArray(serial));
 				return true;
 			}
-		case C509ExtensionType.EXTENDED_KEY_USAGE:
+		case C509ExtensionType.ExtendedKeyUsage:
 			{
 				Asn1Sequence seq = Asn1Sequence.GetInstance(Asn1Object.FromByteArray(extnValue));
 				int count = seq.Count;
@@ -254,8 +255,8 @@ internal partial class C509ExtensionValueCodec {
 				}
 				return true;
 			}
-		case C509ExtensionType.AUTHORITY_INFO_ACCESS:
-		case C509ExtensionType.SUBJECT_INFO_ACCESS:
+		case C509ExtensionType.AuthorityInfoAccess:
+		case C509ExtensionType.SubjectInfoAccess:
 			{
 				Asn1Sequence seq = Asn1Sequence.GetInstance(Asn1Object.FromByteArray(extnValue));
 				int count = seq.Count;
@@ -280,13 +281,13 @@ internal partial class C509ExtensionValueCodec {
 					else {
 						@out.WriteByteString(C509Oids.ToContents(method));
 					}
-					@out.WriteTextString(Asn1ia5String.GetInstance(location.Name).GetString());
+					@out.WriteTextString(Asn1ia5String.GetInstance(location.Name).String);
 				}
 				return true;
 			}
-		case C509ExtensionType.NAME_CONSTRAINTS:
+		case C509ExtensionType.NameConstraints:
 			return EncodeNameConstraints(nativeForm, @out, extnValue);
-		case C509ExtensionType.POLICY_MAPPINGS:
+		case C509ExtensionType.PolicyMappings:
 			{
 				Asn1Sequence seq = Asn1Sequence.GetInstance(Asn1Object.FromByteArray(extnValue));
 				int count = seq.Count;
@@ -304,15 +305,15 @@ internal partial class C509ExtensionValueCodec {
 				}
 				return true;
 			}
-		case C509ExtensionType.POLICY_CONSTRAINTS:
+		case C509ExtensionType.PolicyConstraints:
 			{
 				PolicyConstraints constraints = PolicyConstraints.GetInstance(Asn1Object.FromByteArray(extnValue));
 				@out.WriteArrayHeader(2);
-				WriteUintOrNull(@out, constraints.GetRequireExplicitPolicyMapping());
-				WriteUintOrNull(@out, constraints.GetInhibitPolicyMapping());
+				WriteUintOrNull(@out, constraints.RequireExplicitPolicyMapping);
+				WriteUintOrNull(@out, constraints.InhibitPolicyMapping);
 				return true;
 			}
-		case C509ExtensionType.INHIBIT_ANY_POLICY:
+		case C509ExtensionType.InhibitAnyPolicy:
 			{
 				BigInteger skip = DerInteger.GetInstance(Asn1Object.FromByteArray(extnValue)).Value;
 				if (skip.Signum() < 0 || skip.BitLength() > 64) {
@@ -321,13 +322,13 @@ internal partial class C509ExtensionValueCodec {
 				@out.WriteInteger(skip);
 				return true;
 			}
-		case C509ExtensionType.IP_ADDR_BLOCKS:
-		case C509ExtensionType.IP_ADDR_BLOCKS_V2:
+		case C509ExtensionType.IpAddrBlocks:
+		case C509ExtensionType.IpAddrBlocksV2:
 			return EncodeIPAddrBlocks(@out, extnValue);
-		case C509ExtensionType.AS_IDENTIFIERS:
-		case C509ExtensionType.AS_IDENTIFIERS_V2:
+		case C509ExtensionType.AsIdentifiers:
+		case C509ExtensionType.AsIdentifiersV2:
 			return EncodeASIdentifiers(@out, extnValue);
-		case C509ExtensionType.OCSP_NO_CHECK:
+		case C509ExtensionType.OcspNoCheck:
 			{
 				if (!(Asn1Object.FromByteArray(extnValue) is Asn1Null)) {
 					return false;
@@ -335,7 +336,7 @@ internal partial class C509ExtensionValueCodec {
 				@out.WriteNull();
 				return true;
 			}
-		case C509ExtensionType.TLS_FEATURES:
+		case C509ExtensionType.TlsFeatures:
 			{
 				Asn1Sequence seq = Asn1Sequence.GetInstance(Asn1Object.FromByteArray(extnValue));
 				@out.WriteArrayHeader(seq.Count);
@@ -355,25 +356,25 @@ internal partial class C509ExtensionValueCodec {
 		}
 	}
 
-	/*
-	 * Decode the specific CBOR encoding of a registered extension value back to the
-	 * DER encoding of the extension value.
-	 */
+	/// <summary>
+	/// Decode the specific CBOR encoding of a registered extension value back to the
+	/// DER encoding of the extension value.
+	/// </summary>
 	internal static byte[] DecodeValue(bool nativeForm, int extensionType, CborDecoder @in) {
 		switch (extensionType) {
-		case C509ExtensionType.SUBJECT_KEY_IDENTIFIER:
+		case C509ExtensionType.SubjectKeyIdentifier:
 			return DerEncode(new DerOctetString(@in.ReadByteString()));
-		case C509ExtensionType.KEY_USAGE:
+		case C509ExtensionType.KeyUsage:
 			return DerEncode(UintToNamedBits(@in.ReadUnsignedInteger()));
-		case C509ExtensionType.SUBJECT_ALT_NAME:
-		case C509ExtensionType.ISSUER_ALT_NAME:
+		case C509ExtensionType.SubjectAltName:
+		case C509ExtensionType.IssuerAltName:
 			{
-				if (@in.PeekMajorType() == CborType.TEXT_STRING) {
+				if (@in.PeekMajorType() == CborType.TextString) {
 					return DerEncode(new GeneralNames(new GeneralName(GeneralName.DnsName, @in.ReadTextString())));
 				}
 				return DerEncode(DecodeGeneralNames(nativeForm, @in, false));
 			}
-		case C509ExtensionType.BASIC_CONSTRAINTS:
+		case C509ExtensionType.BasicConstraints:
 			{
 				BigInteger value = @in.ReadBigInteger();
 				if (value.Signum() >= 0) {
@@ -387,14 +388,14 @@ internal partial class C509ExtensionValueCodec {
 				}
 				throw new System.IO.IOException("malformed C509 BasicConstraints value: " + value);
 			}
-		case C509ExtensionType.CRL_DISTRIBUTION_POINTS:
-		case C509ExtensionType.FRESHEST_CRL:
+		case C509ExtensionType.CrlDistributionPoints:
+		case C509ExtensionType.FreshestCrl:
 			return DecodeDistributionPoints(nativeForm, @in);
-		case C509ExtensionType.CERTIFICATE_POLICIES:
+		case C509ExtensionType.CertificatePolicies:
 			return DecodeCertificatePolicies(nativeForm, @in);
-		case C509ExtensionType.AUTHORITY_KEY_IDENTIFIER:
+		case C509ExtensionType.AuthorityKeyIdentifier:
 			{
-				if (@in.PeekMajorType() == CborType.BYTE_STRING) {
+				if (@in.PeekMajorType() == CborType.ByteString) {
 					return DerEncode(new AuthorityKeyIdentifier(@in.ReadByteString()));
 				}
 				int count = @in.ReadArrayHeader();
@@ -406,10 +407,10 @@ internal partial class C509ExtensionValueCodec {
 				BigInteger serial = ReadBiguint(@in);
 				return DerEncode(new AuthorityKeyIdentifier(keyId, issuer, serial));
 			}
-		case C509ExtensionType.EXTENDED_KEY_USAGE:
+		case C509ExtensionType.ExtendedKeyUsage:
 			{
 				Asn1EncodableVector purposes = new Asn1EncodableVector();
-				if (@in.PeekMajorType() == CborType.ARRAY) {
+				if (@in.PeekMajorType() == CborType.Array) {
 					int count = @in.ReadArrayHeader();
 					if (count < 2) {
 						throw new System.IO.IOException("C509 ExtKeyUsageSyntax array must hold at least 2 purposes");
@@ -423,8 +424,8 @@ internal partial class C509ExtensionValueCodec {
 				}
 				return DerEncode(new DerSequence(purposes));
 			}
-		case C509ExtensionType.AUTHORITY_INFO_ACCESS:
-		case C509ExtensionType.SUBJECT_INFO_ACCESS:
+		case C509ExtensionType.AuthorityInfoAccess:
+		case C509ExtensionType.SubjectInfoAccess:
 			{
 				int count = @in.ReadArrayHeader();
 				if (count < 2 || (count & 1) != 0) {
@@ -433,7 +434,7 @@ internal partial class C509ExtensionValueCodec {
 				Asn1EncodableVector descriptions = new Asn1EncodableVector();
 				for (int i = 0; i != count; i += 2) {
 					DerObjectIdentifier method;
-					if (@in.PeekMajorType() == CborType.BYTE_STRING) {
+					if (@in.PeekMajorType() == CborType.ByteString) {
 						method = C509Oids.FromContents(@in.ReadByteString());
 					}
 					else {
@@ -448,9 +449,9 @@ internal partial class C509ExtensionValueCodec {
 				}
 				return DerEncode(new DerSequence(descriptions));
 			}
-		case C509ExtensionType.NAME_CONSTRAINTS:
+		case C509ExtensionType.NameConstraints:
 			return DecodeNameConstraints(nativeForm, @in);
-		case C509ExtensionType.POLICY_MAPPINGS:
+		case C509ExtensionType.PolicyMappings:
 			{
 				int count = @in.ReadArrayHeader();
 				if (count < 2 || (count & 1) != 0) {
@@ -464,7 +465,7 @@ internal partial class C509ExtensionValueCodec {
 				}
 				return DerEncode(new DerSequence(mappings));
 			}
-		case C509ExtensionType.POLICY_CONSTRAINTS:
+		case C509ExtensionType.PolicyConstraints:
 			{
 				int count = @in.ReadArrayHeader();
 				if (count != 2) {
@@ -474,20 +475,20 @@ internal partial class C509ExtensionValueCodec {
 				BigInteger inhibit = ReadUintOrNull(@in);
 				return DerEncode(new PolicyConstraints(require, inhibit));
 			}
-		case C509ExtensionType.INHIBIT_ANY_POLICY:
+		case C509ExtensionType.InhibitAnyPolicy:
 			return DerEncode(new DerInteger(@in.ReadUnsignedBigInteger()));
-		case C509ExtensionType.IP_ADDR_BLOCKS:
-		case C509ExtensionType.IP_ADDR_BLOCKS_V2:
+		case C509ExtensionType.IpAddrBlocks:
+		case C509ExtensionType.IpAddrBlocksV2:
 			return DecodeIPAddrBlocks(@in);
-		case C509ExtensionType.AS_IDENTIFIERS:
-		case C509ExtensionType.AS_IDENTIFIERS_V2:
+		case C509ExtensionType.AsIdentifiers:
+		case C509ExtensionType.AsIdentifiersV2:
 			return DecodeASIdentifiers(@in);
-		case C509ExtensionType.OCSP_NO_CHECK:
+		case C509ExtensionType.OcspNoCheck:
 			{
 				@in.ReadNull();
 				return DerEncode(DerNull.Instance);
 			}
-		case C509ExtensionType.TLS_FEATURES:
+		case C509ExtensionType.TlsFeatures:
 			{
 				int count = @in.ReadArrayHeader();
 				Asn1EncodableVector features = new Asn1EncodableVector();
@@ -510,7 +511,7 @@ internal partial class C509ExtensionValueCodec {
 	 * 2^0, keyAgreement (4) -> 2^4).
 	 */
 	private static long NamedBitsToUint(DerBitString bits) {
-		byte[] bytes = bits.GetBytes();
+		byte[] bytes = bits.Bytes;
 		int padBits = bits.PadBits;
 		int bitCount = bytes.Length * 8 - padBits;
 		if (bitCount > 63) {
@@ -566,7 +567,7 @@ internal partial class C509ExtensionValueCodec {
 				}
 				if (id_on_SmtpUTF8Mailbox.Equals(typeId)) {
 					@out.WriteInteger(GN_OTHER_NAME_SMTP_UTF8_MAILBOX);
-					@out.WriteTextString(Asn1utf8String.GetInstance(other.Value).GetString());
+					@out.WriteTextString(Asn1utf8String.GetInstance(other.Value).String);
 					return true;
 				}
 				if (id_on_MACAddress.Equals(typeId)) {
@@ -581,16 +582,16 @@ internal partial class C509ExtensionValueCodec {
 				@out.WriteInteger(GN_OTHER_NAME);
 				@out.WriteArrayHeader(2);
 				@out.WriteByteString(C509Oids.ToContents(typeId));
-				@out.WriteByteString(other.Value.ToAsn1Object().GetEncoded(IAsn1Encoding.DER));
+				@out.WriteByteString(other.Value.ToAsn1Object().GetEncoded(IAsn1Encoding.Der));
 				return true;
 			}
 		case GeneralName.Rfc822Name:
 			@out.WriteInteger(GN_RFC822_NAME);
-			@out.WriteTextString(Asn1ia5String.GetInstance(name.Name).GetString());
+			@out.WriteTextString(Asn1ia5String.GetInstance(name.Name).String);
 			return true;
 		case GeneralName.DnsName:
 			@out.WriteInteger(GN_DNS_NAME);
-			@out.WriteTextString(Asn1ia5String.GetInstance(name.Name).GetString());
+			@out.WriteTextString(Asn1ia5String.GetInstance(name.Name).String);
 			return true;
 		case GeneralName.DirectoryName:
 			{
@@ -607,7 +608,7 @@ internal partial class C509ExtensionValueCodec {
 			}
 		case GeneralName.UniformResourceIdentifier:
 			@out.WriteInteger(GN_URI);
-			@out.WriteTextString(Asn1ia5String.GetInstance(name.Name).GetString());
+			@out.WriteTextString(Asn1ia5String.GetInstance(name.Name).String);
 			return true;
 		case GeneralName.IPAddress:
 			{
@@ -711,11 +712,11 @@ internal partial class C509ExtensionValueCodec {
 		return new GeneralNames(names);
 	}
 
-	/*
-	 * Convert an RFC 5280 name constraint address (address followed by a mask of the
-	 * same length) to the RFC 9549 form used by C509 (address followed by a single
-	 * prefix length octet), returning null when the mask is not a contiguous prefix.
-	 */
+	/// <summary>
+	/// Convert an RFC 5280 name constraint address (address followed by a mask of the
+	/// same length) to the RFC 9549 form used by C509 (address followed by a single
+	/// prefix length octet), returning null when the mask is not a contiguous prefix.
+	/// </summary>
 	private static byte[] MaskToPrefixLength(byte[] addressAndMask) {
 		if (addressAndMask.Length != 8 && addressAndMask.Length != 32) {
 			return null;
@@ -768,7 +769,7 @@ internal partial class C509ExtensionValueCodec {
 	 */
 	private static bool EncodeDistributionPoints(bool nativeForm, CborEncoder @out, byte[] extnValue) {
 		CrlDistPoint crldp = CrlDistPoint.GetInstance(Asn1Object.FromByteArray(extnValue));
-		DistributionPoint[] points = crldp.GetDistributionPoints();
+		DistributionPoint[] points = crldp.DistributionPoints;
 		if (points.Length == 0) {
 			return false;
 		}
@@ -782,7 +783,7 @@ internal partial class C509ExtensionValueCodec {
 			if (dpn == null || dpn.Type != DistributionPointName.FullName) {
 				return false;
 			}
-			GeneralName[] gns = GeneralNames.GetInstance(dpn.Name).GetNames();
+			GeneralName[] gns = GeneralNames.GetInstance(dpn.Name).Names;
 			if (gns.Length == 0) {
 				return false;
 			}
@@ -791,11 +792,11 @@ internal partial class C509ExtensionValueCodec {
 				if (gns[j].TagNo != GeneralName.UniformResourceIdentifier) {
 					return false;
 				}
-				uris[i][j] = Asn1ia5String.GetInstance(gns[j].Name).GetString();
+				uris[i][j] = Asn1ia5String.GetInstance(gns[j].Name).String;
 			}
 			reasons[i] = dp.Reasons == null ? null : DerBitString.GetInstance(dp.Reasons);
 			if (dp.CrlIssuer != null) {
-				GeneralName[] issuerNames = dp.CrlIssuer.GetNames();
+				GeneralName[] issuerNames = dp.CrlIssuer.Names;
 				if (issuerNames.Length != 1 || issuerNames[0].TagNo != GeneralName.DirectoryName) {
 					return false;
 				}
@@ -840,7 +841,7 @@ internal partial class C509ExtensionValueCodec {
 	}
 
 	private static byte[] DecodeDistributionPoints(bool nativeForm, CborDecoder @in) {
-		if (@in.PeekMajorType() == CborType.TEXT_STRING) {
+		if (@in.PeekMajorType() == CborType.TextString) {
 			return DerEncode(new CrlDistPoint(new DistributionPoint[] { BuildDistributionPoint(new string[] { @in.ReadTextString() }, null, null) }));
 		}
 		int count = @in.ReadArrayHeader();
@@ -854,7 +855,7 @@ internal partial class C509ExtensionValueCodec {
 				throw new System.IO.IOException("malformed C509 DistributionPointName");
 			}
 			string[] uris;
-			if (@in.PeekMajorType() == CborType.ARRAY) {
+			if (@in.PeekMajorType() == CborType.Array) {
 				int uriCount = @in.ReadArrayHeader();
 				if (uriCount < 2) {
 					throw new System.IO.IOException("C509 DistributionPointName fullName array must hold at least 2 names");
@@ -917,7 +918,7 @@ internal partial class C509ExtensionValueCodec {
 	}
 
 	private static DerObjectIdentifier ReadPolicyId(bool nativeForm, CborDecoder @in) {
-		if (@in.PeekMajorType() == CborType.BYTE_STRING) {
+		if (@in.PeekMajorType() == CborType.ByteString) {
 			return ReadOid(nativeForm, @in);
 		}
 		long code = @in.ReadInteger();
@@ -939,11 +940,11 @@ internal partial class C509ExtensionValueCodec {
 		return ekuCodeToOid.ContainsKey(Longs.ValueOf(code));
 	}
 
-	/*
-	 * Return the int code an object identifier is written as: its registry value or,
-	 * in a natively signed structure, the unregistered code it stands in for. Null
-	 * means the ~oid form.
-	 */
+	/// <summary>
+	/// Return the int code an object identifier is written as: its registry value or,
+	/// in a natively signed structure, the unregistered code it stands in for. Null
+	/// means the ~oid form.
+	/// </summary>
 	private static long? CodeFor(bool nativeForm, Map<DerObjectIdentifier, long?> oidToCode, Map<long?, DerObjectIdentifier> codeToOid, DerObjectIdentifier arc, DerObjectIdentifier oid) {
 		long? code = oidToCode.Get(oid);
 		if (code == null && nativeForm) {
@@ -981,7 +982,7 @@ internal partial class C509ExtensionValueCodec {
 				DerObjectIdentifier qualifierId = qualifier.PolicyQualifierId;
 				if (id_qt_cps.Equals(qualifierId)) {
 					tmp.WriteInteger(1);
-					tmp.WriteTextString(Asn1ia5String.GetInstance(qualifier.Qualifier).GetString());
+					tmp.WriteTextString(Asn1ia5String.GetInstance(qualifier.Qualifier).String);
 				}
 				else if (id_qt_unotice.Equals(qualifierId)) {
 					UserNotice notice = UserNotice.GetInstance(qualifier.Qualifier);
@@ -1024,7 +1025,7 @@ internal partial class C509ExtensionValueCodec {
 			}
 			Asn1EncodableVector qualifiers = new Asn1EncodableVector();
 			for (int j = 0; j != qualifierCount; j += 2) {
-				if (@in.PeekMajorType() == CborType.BYTE_STRING) {
+				if (@in.PeekMajorType() == CborType.ByteString) {
 					throw new System.IO.IOException("C509 policy qualifier with OID identifier cannot be reconstructed");
 				}
 				int qualifierId = @in.ReadInt();
@@ -1049,8 +1050,8 @@ internal partial class C509ExtensionValueCodec {
 	 */
 	private static bool EncodeNameConstraints(bool nativeForm, CborEncoder @out, byte[] extnValue) {
 		NameConstraints nc = NameConstraints.GetInstance(Asn1Object.FromByteArray(extnValue));
-		GeneralSubtree[] permitted = nc.GetPermittedSubtreesArray();
-		GeneralSubtree[] excluded = nc.GetExcludedSubtreesArray();
+		GeneralSubtree[] permitted = nc.PermittedSubtreesArray;
+		GeneralSubtree[] excluded = nc.ExcludedSubtreesArray;
 		if (permitted == null && excluded == null) {
 			return false;
 		}
@@ -1226,7 +1227,7 @@ internal partial class C509ExtensionValueCodec {
 	}
 
 	private static byte[] BitStringByteSequence(DerBitString bits) {
-		byte[] value = bits.GetBytes();
+		byte[] value = bits.Bytes;
 		byte[] seq = new byte[value.Length + 1];
 		seq[0] = (byte)bits.PadBits;
 		JavaSystem.Arraycopy(value, 0, seq, 1, value.Length);
@@ -1288,15 +1289,15 @@ internal partial class C509ExtensionValueCodec {
 				BigInteger previous = null;
 				for (int j = 0; j != entryCount; j++) {
 					int major = @in.PeekMajorType();
-					if (major == CborType.BYTE_STRING) {
+					if (major == CborType.ByteString) {
 						entries.Add(ByteSequenceToBitString(@in.ReadByteString()));
 					}
-					else if (major == CborType.ARRAY) {
+					else if (major == CborType.Array) {
 						int pair = @in.ReadArrayHeader();
 						if (pair != 2) {
 							throw new System.IO.IOException("malformed C509 address range");
 						}
-						if (@in.PeekMajorType() == CborType.BYTE_STRING) {
+						if (@in.PeekMajorType() == CborType.ByteString) {
 							DerBitString min = ByteSequenceToBitString(@in.ReadByteString());
 							DerBitString max = ByteSequenceToBitString(@in.ReadByteString());
 							entries.Add(new DerSequence(new Asn1Encodable[] { min, max }));
@@ -1358,7 +1359,7 @@ internal partial class C509ExtensionValueCodec {
 		if (asnum.TagNo != 0) {
 			return false;
 		}
-		Asn1Encodable choice = asnum.GetExplicitBaseObject();
+		Asn1Encodable choice = asnum.ExplicitBaseObject;
 		if (choice is Asn1Null) {
 			@out.WriteNull();
 			return true;
@@ -1415,7 +1416,7 @@ internal partial class C509ExtensionValueCodec {
 			Asn1EncodableVector entries = new Asn1EncodableVector();
 			BigInteger previous = null;
 			for (int i = 0; i != count; i++) {
-				if (@in.PeekMajorType() == CborType.ARRAY) {
+				if (@in.PeekMajorType() == CborType.Array) {
 					int pair = @in.ReadArrayHeader();
 					if (pair != 2) {
 						throw new System.IO.IOException("malformed C509 ASRange");
@@ -1445,7 +1446,7 @@ internal partial class C509ExtensionValueCodec {
 	}
 
 	private static Asn1Encodable ReadEKUPurpose(bool nativeForm, CborDecoder @in) {
-		if (@in.PeekMajorType() == CborType.BYTE_STRING) {
+		if (@in.PeekMajorType() == CborType.ByteString) {
 			return ReadOid(nativeForm, @in);
 		}
 		long code = @in.ReadInteger();
@@ -1488,7 +1489,7 @@ internal partial class C509ExtensionValueCodec {
 	}
 
 	internal static byte[] DerEncode(Asn1Encodable value) {
-		return value.ToAsn1Object().GetEncoded(IAsn1Encoding.DER);
+		return value.ToAsn1Object().GetEncoded(IAsn1Encoding.Der);
 	}
 
 	/*
@@ -1500,14 +1501,14 @@ internal partial class C509ExtensionValueCodec {
 	 * those rules.
 	 */
 	internal static byte[] DerEncode(Asn1Object value) {
-		return value.GetEncoded(IAsn1Encoding.DER);
+		return value.GetEncoded(IAsn1Encoding.Der);
 	}
 
 	private C509ExtensionValueCodec() {
 	}
 
 	static C509ExtensionValueCodec() {
-		id_on = X509ObjectIdentifiers.IdPkix.Branch("8");
+		id_on = IX509ObjectIdentifiers.IdPkix.Branch("8");
 		id_on_hardwareModuleName = id_on.Branch("4");
 		id_on_SmtpUTF8Mailbox = id_on.Branch("9");
 		id_on_MACAddress = id_on.Branch("12");
@@ -1562,13 +1563,13 @@ internal partial class C509ExtensionValueCodec {
 			RegisterTable(policyCodeToOid, policyOidToCode, 37, "2.23.146.1.2.1.7");
 			RegisterTable(policyCodeToOid, policyOidToCode, 38, "2.23.146.1.2.1.0.0.2.1");
 			// Figure 15: C509 Information Accesses
-			RegisterTable(accessCodeToOid, accessOidToCode, 1, X509ObjectIdentifiers.IdADOcsp);
-			RegisterTable(accessCodeToOid, accessOidToCode, 2, X509ObjectIdentifiers.IdADCAIssuers);
-			RegisterTable(accessCodeToOid, accessOidToCode, 3, X509ObjectIdentifiers.IdAD.Branch("3"));
-			RegisterTable(accessCodeToOid, accessOidToCode, 5, X509ObjectIdentifiers.IdAD.Branch("5"));
-			RegisterTable(accessCodeToOid, accessOidToCode, 10, X509ObjectIdentifiers.IdAD.Branch("10"));
-			RegisterTable(accessCodeToOid, accessOidToCode, 11, X509ObjectIdentifiers.IdAD.Branch("11"));
-			RegisterTable(accessCodeToOid, accessOidToCode, 13, X509ObjectIdentifiers.IdAD.Branch("13"));
+			RegisterTable(accessCodeToOid, accessOidToCode, 1, IX509ObjectIdentifiers.IdADOcsp);
+			RegisterTable(accessCodeToOid, accessOidToCode, 2, IX509ObjectIdentifiers.IdADCAIssuers);
+			RegisterTable(accessCodeToOid, accessOidToCode, 3, IX509ObjectIdentifiers.IdAD.Branch("3"));
+			RegisterTable(accessCodeToOid, accessOidToCode, 5, IX509ObjectIdentifiers.IdAD.Branch("5"));
+			RegisterTable(accessCodeToOid, accessOidToCode, 10, IX509ObjectIdentifiers.IdAD.Branch("10"));
+			RegisterTable(accessCodeToOid, accessOidToCode, 11, IX509ObjectIdentifiers.IdAD.Branch("11"));
+			RegisterTable(accessCodeToOid, accessOidToCode, 13, IX509ObjectIdentifiers.IdAD.Branch("13"));
 		}
 	}
 }

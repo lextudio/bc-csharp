@@ -8,13 +8,12 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using PbeParametersGenerator = Org.BouncyCastle.Crypto.PbeParametersGenerator;
 
-/*
- * Generator for PBE derived keys and ivs as defined by PKCS 12 V1.0.
- * <p>
- * The document this implementation is based on can be found at
- * <a href=https://www.rsasecurity.com/rsalabs/pkcs/pkcs-12/index.html>
- * RSA's PKCS12 Page</a>
- */
+/// <summary>Generator for PBE derived keys and ivs as defined by PKCS 12 V1.0.</summary>
+/// <remarks>
+/// The document this implementation is based on can be found at
+///
+/// RSA's PKCS12 Page
+/// </remarks>
 public partial class Pkcs12ParametersGenerator : PbeParametersGenerator {
 	public const int KeyMaterial = 1;
 
@@ -28,29 +27,28 @@ public partial class Pkcs12ParametersGenerator : PbeParametersGenerator {
 
 	private int v;
 
-	/*
-	 * Construct a PKCS 12 Parameters generator. This constructor will
-	 * accept any digest which also implements ExtendedDigest.
-	 *
-	 * @param digest the digest to be used as the source of derived keys.
-	 * @throws IllegalArgumentException if an unknown digest is passed in.
-	 */
+	/// <summary>
+	/// Construct a PKCS 12 Parameters generator. This constructor will
+	/// accept any digest which also implements ExtendedDigest.
+	/// </summary>
+	/// <param name="digest">the digest to be used as the source of derived keys.</param>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if an unknown digest is passed in.</remarks>
 	public Pkcs12ParametersGenerator(IDigest digest) {
 		this.digest = digest;
 		if (digest is IExtendedDigest) {
 			u = digest.GetDigestSize();
-			v = ((IExtendedDigest)digest).GetByteLength();
+			v = ((IExtendedDigest)digest).ByteLength;
 		}
 		else {
 			throw new System.ArgumentException("Digest " + digest.AlgorithmName + " unsupported");
 		}
 	}
 
-	/*
-	 * add a + b + 1, returning the result in a. The a value is treated
-	 * as a BigInteger of length (b.length * 8) bits. The result is
-	 * modulo 2^b.length in case of overflow.
-	 */
+	/// <summary>
+	/// add a + b + 1, returning the result in a. The a value is treated
+	/// as a BigInteger of length (b.length * 8) bits. The result is
+	/// modulo 2^b.length in case of overflow.
+	/// </summary>
 	private void Adjust(byte[] a, int aOff, byte[] b) {
 		int x = (b[b.Length - 1] & 0xff) + (a[aOff + b.Length - 1] & 0xff) + 1;
 		a[aOff + b.Length - 1] = (byte)x;
@@ -62,9 +60,7 @@ public partial class Pkcs12ParametersGenerator : PbeParametersGenerator {
 		}
 	}
 
-	/*
-	 * generation of a derived key ala PKCS12 V1.0.
-	 */
+	/// <summary>generation of a derived key ala PKCS12 V1.0.</summary>
 	private byte[] GenerateDerivedKey(int idByte, int n) {
 		byte[] D = new byte[v];
 		byte[] dKey = new byte[n];
@@ -121,28 +117,26 @@ public partial class Pkcs12ParametersGenerator : PbeParametersGenerator {
 		return dKey;
 	}
 
-	/*
-	 * Generate a key parameter derived from the password, salt, and iteration
-	 * count we are currently initialised with.
-	 *
-	 * @param keySize the size of the key we want (in bits)
-	 * @return a KeyParameter object.
-	 */
+	/// <summary>
+	/// Generate a key parameter derived from the password, salt, and iteration
+	/// count we are currently initialised with.
+	/// </summary>
+	/// <param name="keySize">the size of the key we want (in bits)</param>
+	/// <returns>a KeyParameter object.</returns>
 	public override ICipherParameters GenerateDerivedParameters(int keySize) {
 		keySize = keySize / 8;
 		byte[] dKey = GenerateDerivedKey(KeyMaterial, keySize);
 		return new KeyParameter(dKey, 0, keySize);
 	}
 
-	/*
-	 * Generate a key with initialisation vector parameter derived from
-	 * the password, salt, and iteration count we are currently initialised
-	 * with.
-	 *
-	 * @param keySize the size of the key we want (in bits)
-	 * @param ivSize the size of the iv we want (in bits)
-	 * @return a ParametersWithIV object.
-	 */
+	/// <summary>
+	/// Generate a key with initialisation vector parameter derived from
+	/// the password, salt, and iteration count we are currently initialised
+	/// with.
+	/// </summary>
+	/// <param name="keySize">the size of the key we want (in bits)</param>
+	/// <param name="ivSize">the size of the iv we want (in bits)</param>
+	/// <returns>a ParametersWithIV object.</returns>
 	public override ICipherParameters GenerateDerivedParameters(int keySize, int ivSize) {
 		keySize = keySize / 8;
 		ivSize = ivSize / 8;
@@ -151,13 +145,12 @@ public partial class Pkcs12ParametersGenerator : PbeParametersGenerator {
 		return new ParametersWithIV(new KeyParameter(dKey, 0, keySize), iv, 0, ivSize);
 	}
 
-	/*
-	 * Generate a key parameter for use with a MAC derived from the password,
-	 * salt, and iteration count we are currently initialised with.
-	 *
-	 * @param keySize the size of the key we want (in bits)
-	 * @return a KeyParameter object.
-	 */
+	/// <summary>
+	/// Generate a key parameter for use with a MAC derived from the password,
+	/// salt, and iteration count we are currently initialised with.
+	/// </summary>
+	/// <param name="keySize">the size of the key we want (in bits)</param>
+	/// <returns>a KeyParameter object.</returns>
 	public override ICipherParameters GenerateDerivedMacParameters(int keySize) {
 		keySize = keySize / 8;
 		byte[] dKey = GenerateDerivedKey(MacMaterial, keySize);

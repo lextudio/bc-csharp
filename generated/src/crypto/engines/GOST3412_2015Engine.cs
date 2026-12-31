@@ -8,9 +8,7 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Implementation of GOST 3412 2015 (aka "Kuznyechik") RFC 7801, GOST 3412
- */
+/// <summary>Implementation of GOST 3412 2015 (aka "Kuznyechik") RFC 7801, GOST 3412</summary>
 public partial class Gost3412_2015Engine : IBlockCipher {
 	private static readonly byte[] PI;
 
@@ -110,7 +108,7 @@ public partial class Gost3412_2015Engine : IBlockCipher {
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (@params is KeyParameter) {
 			this.forEncryption = forEncryption;
-			GenerateSubKeys(((KeyParameter)@params).GetKey());
+			GenerateSubKeys(((KeyParameter)@params).Key);
 		}
 		else if (@params != null) {
 			throw new System.ArgumentException("invalid parameter passed to GOST3412_2015 init - " + @params.GetType().GetName());

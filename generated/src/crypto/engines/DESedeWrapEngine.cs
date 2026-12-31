@@ -14,35 +14,37 @@ using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Wrap keys according to
- * <A HREF="https://www.ietf.org/rfc/rfc3217.txt">
- * RFC 3217</A>.
- * <p>
- * Note:
- * <ul>
- * <li>if you are using this to wrap triple-des keys you need to set the
- * parity bits on the key and, if it's a two-key triple-des key, pad it
- * yourself.
- * </ul>
- */
+/// <summary>
+/// Wrap keys according to
+///
+/// RFC 3217.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Note:
+/// </para><list type="bullet">
+/// <item><description>if you are using this to wrap triple-des keys you need to set the
+/// parity bits on the key and, if it's a two-key triple-des key, pad it
+/// yourself.
+/// </description></item></list>
+/// </remarks>
 public partial class DesEdeWrapEngine : IWrapper {
-	/* Field engine */
+	/// <summary>Field engine</summary>
 	private CbcBlockCipher engine;
 
-	/* Field param */
+	/// <summary>Field param</summary>
 	private KeyParameter param;
 
-	/* Field paramPlusIV */
+	/// <summary>Field paramPlusIV</summary>
 	private ParametersWithIV paramPlusIV;
 
-	/* Field iv */
+	/// <summary>Field iv</summary>
 	private byte[] iv;
 
-	/* Field forWrapping */
+	/// <summary>Field forWrapping</summary>
 	private bool forWrapping;
 
-	/* Field IV2           */
+	/// <summary>Field IV2</summary>
 	private static readonly byte[] IV2 = new byte[] { unchecked((byte)(0x4a)), unchecked((byte)(0xdd)), unchecked((byte)(0xa2)), unchecked((byte)(0x2c)), unchecked((byte)(0x79)), unchecked((byte)(0xe8)), unchecked((byte)(0x21)), unchecked((byte)(0x05)) };
 
 	//
@@ -52,12 +54,9 @@ public partial class DesEdeWrapEngine : IWrapper {
 
 	internal byte[] digest = new byte[20];
 
-	/*
-	 * Method init
-	 *
-	 * @param forWrapping true if for wrapping, false otherwise.
-	 * @param param necessary parameters, may include KeyParameter, ParametersWithRandom, and ParametersWithIV
-	 */
+	/// <summary>Method init</summary>
+	/// <param name="forWrapping">true if for wrapping, false otherwise.</param>
+	/// <param name="param">necessary parameters, may include KeyParameter, ParametersWithRandom, and ParametersWithIV</param>
 	public virtual void Init(bool forWrapping, ICipherParameters param) {
 		this.forWrapping = forWrapping;
 		this.engine = new CbcBlockCipher(new DesEdeEngine());
@@ -68,7 +67,7 @@ public partial class DesEdeWrapEngine : IWrapper {
 			sr = pr.Random;
 		}
 		else {
-			sr = CryptoServicesRegistrar.GetSecureRandom();
+			sr = CryptoServicesRegistrar.SecureRandom;
 		}
 		if (param is KeyParameter) {
 			this.param = (KeyParameter)param;
@@ -82,7 +81,7 @@ public partial class DesEdeWrapEngine : IWrapper {
 		}
 		else if (param is ParametersWithIV) {
 			this.paramPlusIV = (ParametersWithIV)param;
-			this.iv = this.paramPlusIV.GetIV();
+			this.iv = this.paramPlusIV.IV;
 			this.param = (KeyParameter)this.paramPlusIV.Parameters;
 			if (this.forWrapping) {
 				if ((this.iv == null) || (this.iv.Length != 8)) {
@@ -95,25 +94,19 @@ public partial class DesEdeWrapEngine : IWrapper {
 		}
 	}
 
-	/*
-	 * Method getAlgorithmName
-	 *
-	 * @return the algorithm name "DESede".
-	 */
+	/// <summary>Method getAlgorithmName</summary>
+	/// <returns>the algorithm name "DESede".</returns>
 	public virtual string AlgorithmName {
 		get {
 			return "DESede";
 		}
 	}
 
-	/*
-	 * Method wrap
-	 *
-	 * @param in byte array containing the encoded key.
-	 * @param inOff off set into in that the data starts at.
-	 * @param inLen  length of the data.
-	 * @return the wrapped bytes.
-	 */
+	/// <summary>Method wrap</summary>
+	/// <param name="in">byte array containing the encoded key.</param>
+	/// <param name="inOff">off set into in that the data starts at.</param>
+	/// <param name="inLen">length of the data.</param>
+	/// <returns>the wrapped bytes.</returns>
 	public virtual byte[] Wrap(byte[] @in, int inOff, int inLen) {
 		if (!forWrapping) {
 			throw new System.InvalidOperationException("Not initialized for wrapping");
@@ -154,15 +147,12 @@ public partial class DesEdeWrapEngine : IWrapper {
 		return TEMP2;
 	}
 
-	/*
-	 * Method unwrap
-	 *
-	 * @param in byte array containing the wrapped key.
-	 * @param inOff off set into in that the data starts at.
-	 * @param inLen  length of the data.
-	 * @return the unwrapped bytes.
-	 * @throws InvalidCipherTextException
-	 */
+	/// <summary>Method unwrap</summary>
+	/// <param name="in">byte array containing the wrapped key.</param>
+	/// <param name="inOff">off set into in that the data starts at.</param>
+	/// <param name="inLen">length of the data.</param>
+	/// <returns>the unwrapped bytes.</returns>
+	/// <exception cref="InvalidCipherTextException"></exception>
 	public virtual byte[] Unwrap(byte[] @in, int inOff, int inLen) {
 		if (forWrapping) {
 			throw new System.InvalidOperationException("Not set for unwrapping");
@@ -230,20 +220,19 @@ public partial class DesEdeWrapEngine : IWrapper {
 		return result;
 	}
 
-	/*
-	 * Some key wrap algorithms make use of the Key Checksum defined
-	 * in CMS [CMS-Algorithms]. This is used to provide an integrity
-	 * check value for the key being wrapped. The algorithm is
-	 *
-	 * - Compute the 20 octet SHA-1 hash on the key being wrapped.
-	 * - Use the first 8 octets of this hash as the checksum value.
-	 *
-	 * For details see https://www.w3.org/TR/xmlenc-core/#sec-CMSKeyChecksum.
-	 *
-	 * @param key the key to check,
-	 * @return the CMS checksum.
-	 * @throws RuntimeException
-	 */
+	/// <summary>
+	/// Some key wrap algorithms make use of the Key Checksum defined
+	/// in CMS [CMS-Algorithms]. This is used to provide an integrity
+	/// check value for the key being wrapped. The algorithm is
+	///
+	/// - Compute the 20 octet SHA-1 hash on the key being wrapped.
+	/// - Use the first 8 octets of this hash as the checksum value.
+	///
+	/// For details see https://www.w3.org/TR/xmlenc-core/#sec-CMSKeyChecksum.
+	/// </summary>
+	/// <param name="key">the key to check,</param>
+	/// <returns>the CMS checksum.</returns>
+	/// <remarks>Throws <c>RuntimeException</c></remarks>
 	private byte[] CalculateCMSKeyChecksum(byte[] key) {
 		byte[] result = new byte[8];
 		sha1.BlockUpdate(key, 0, key.Length);
@@ -252,13 +241,10 @@ public partial class DesEdeWrapEngine : IWrapper {
 		return result;
 	}
 
-	/*
-	 * For details see https://www.w3.org/TR/xmlenc-core/#sec-CMSKeyChecksum
-	 *
-	 * @param key key to be validated.
-	 * @param checksum the checksum.
-	 * @return true if okay, false otherwise.
-	 */
+	/// <summary>For details see https://www.w3.org/TR/xmlenc-core/#sec-CMSKeyChecksum</summary>
+	/// <param name="key">key to be validated.</param>
+	/// <param name="checksum">the checksum.</param>
+	/// <returns>true if okay, false otherwise.</returns>
 	private bool CheckCMSKeyChecksum(byte[] key, byte[] checksum) {
 		return Arrays.ConstantTimeAreEqual(CalculateCMSKeyChecksum(key), checksum);
 	}

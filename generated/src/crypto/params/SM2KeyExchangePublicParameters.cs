@@ -3,9 +3,9 @@ namespace Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Sharpen;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * Public parameters for an SM2 key exchange. In this case the ephemeralPublicKey provides the random point used in the algorithm.
- */
+/// <summary>
+/// Public parameters for an SM2 key exchange. In this case the ephemeralPublicKey provides the random point used in the algorithm.
+/// </summary>
 public partial class SM2KeyExchangePublicParameters : ICipherParameters {
 	private readonly ECPublicKeyParameters staticPublicKey;
 

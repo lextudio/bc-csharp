@@ -9,18 +9,24 @@ using Sha1Digest = Org.BouncyCastle.Crypto.Digests.Sha1Digest;
 internal partial class Sha1pgpDigestCalculator : IPgpDigestCalculator {
 	private IDigest digest = new Sha1Digest();
 
-	public virtual int GetAlgorithm() {
-		return IHashAlgorithmTags.SHA1;
+	public virtual int Algorithm {
+		get {
+			return IHashAlgorithmTags.Sha1;
+		}
 	}
 
-	public virtual OutputStream GetOutputStream() {
-		return new Sha1pgpDigestCalculator.DigestOutputStream(digest);
+	public virtual OutputStream OutputStream {
+		get {
+			return new Sha1pgpDigestCalculator.DigestOutputStream(digest);
+		}
 	}
 
-	public virtual byte[] GetDigest() {
-		byte[] d = new byte[digest.GetDigestSize()];
-		digest.DoFinal(d, 0);
-		return d;
+	public virtual byte[] Digest {
+		get {
+			byte[] d = new byte[digest.GetDigestSize()];
+			digest.DoFinal(d, 0);
+			return d;
+		}
 	}
 
 	public virtual void Reset() {

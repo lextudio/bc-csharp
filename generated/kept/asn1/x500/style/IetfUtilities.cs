@@ -44,7 +44,7 @@ namespace Org.BouncyCastle.Asn1.X500.Style
 
             if (value is IAsn1String str && !(value is DerUniversalString))
             {
-                string v = str.GetString();
+                string v = str.String;
                 if (v.Length > 0 && v[0] == '#')
                 {
                     vBuf.Append('\\');

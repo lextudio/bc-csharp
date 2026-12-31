@@ -6,16 +6,16 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * PKIData ::= SEQUENCE {
- * controlSequence    SEQUENCE SIZE(0..MAX) OF TaggedAttribute,
- * reqSequence        SEQUENCE SIZE(0..MAX) OF TaggedRequest,
- * cmsSequence        SEQUENCE SIZE(0..MAX) OF TaggedContentInfo,
- * otherMsgSequence   SEQUENCE SIZE(0..MAX) OF OtherMsg
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// PKIData ::= SEQUENCE {
+/// controlSequence    SEQUENCE SIZE(0..MAX) OF TaggedAttribute,
+/// reqSequence        SEQUENCE SIZE(0..MAX) OF TaggedRequest,
+/// cmsSequence        SEQUENCE SIZE(0..MAX) OF TaggedContentInfo,
+/// otherMsgSequence   SEQUENCE SIZE(0..MAX) OF OtherMsg
+/// }
+/// </code>
+/// </summary>
 public partial class PkiData : Asn1Encodable {
 	private readonly TaggedAttribute[] controlSequence;
 
@@ -72,8 +72,10 @@ public partial class PkiData : Asn1Encodable {
 		return new DerSequence(new Asn1Encodable[] { new DerSequence(controlSequence), new DerSequence(reqSequence), new DerSequence(cmsSequence), new DerSequence(otherMsgSequence) });
 	}
 
-	public virtual TaggedAttribute[] GetControlSequence() {
-		return Copy(controlSequence);
+	public virtual TaggedAttribute[] ControlSequence {
+		get {
+			return Copy(controlSequence);
+		}
 	}
 
 	private TaggedAttribute[] Copy(TaggedAttribute[] taggedAtts) {
@@ -82,8 +84,10 @@ public partial class PkiData : Asn1Encodable {
 		return tmp;
 	}
 
-	public virtual TaggedRequest[] GetReqSequence() {
-		return Copy(reqSequence);
+	public virtual TaggedRequest[] ReqSequence {
+		get {
+			return Copy(reqSequence);
+		}
 	}
 
 	private TaggedRequest[] Copy(TaggedRequest[] taggedReqs) {
@@ -92,8 +96,10 @@ public partial class PkiData : Asn1Encodable {
 		return tmp;
 	}
 
-	public virtual TaggedContentInfo[] GetCmsSequence() {
-		return Copy(cmsSequence);
+	public virtual TaggedContentInfo[] CmsSequence {
+		get {
+			return Copy(cmsSequence);
+		}
 	}
 
 	private TaggedContentInfo[] Copy(TaggedContentInfo[] taggedConts) {
@@ -102,8 +108,10 @@ public partial class PkiData : Asn1Encodable {
 		return tmp;
 	}
 
-	public virtual OtherMsg[] GetOtherMsgSequence() {
-		return Copy(otherMsgSequence);
+	public virtual OtherMsg[] OtherMsgSequence {
+		get {
+			return Copy(otherMsgSequence);
+		}
 	}
 
 	private OtherMsg[] Copy(OtherMsg[] otherMsgs) {

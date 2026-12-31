@@ -14,10 +14,7 @@ public partial class DilithiumParameters {
 
 	private readonly string name;
 
-	/*
-	 * @deprecated
-	 * obsolete to be removed
-	 */
+	/// <remarks>Deprecated. obsolete to be removed</remarks>
 	private readonly bool usingAES;
 
 	// or shake

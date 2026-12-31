@@ -26,12 +26,13 @@ namespace Org.BouncyCastle.Asn1.Cms
         /// <exception cref="ArithmeticException">
         /// If the seconds-since-epoch value cannot be represented in a <see cref="DateTime"/>.
         /// </exception>
-        public DateTime GetDateTime()
-        {
-            if (TryGetDateTime(out var dateTime))
-                return dateTime;
+        public DateTime DateTime {
+        	get {
+	            if (TryGetDateTime(out var dateTime))
+	                return dateTime;
 
-            throw new ArithmeticException("BinaryTime out of DateTime range");
+	            throw new ArithmeticException("BinaryTime out of DateTime range");
+	        }
         }
 
         /// <summary>Convert the encoded value to a <see cref="DateTime"/>.</summary>

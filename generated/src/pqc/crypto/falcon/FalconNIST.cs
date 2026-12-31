@@ -56,7 +56,7 @@ internal partial class FalconNist {
 		short[] h = new short[N];
 		byte[] seed = new byte[48];
 		//SHAKE256 rng = new SHAKE256();
-		ShakeDigest rng = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+		ShakeDigest rng = new ShakeDigest(256, CryptoServicePurpose.Internal);
 		int u;
 		int v;
 		//        FalconKeyGen keygen = new FalconKeyGen();
@@ -122,7 +122,7 @@ internal partial class FalconNist {
 		short[] hm = new short[N];
 		byte[] seed = new byte[48];
 		byte[] nonce = new byte[NONCELEN];
-		ShakeDigest sc = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+		ShakeDigest sc = new ShakeDigest(256, CryptoServicePurpose.Internal);
 		int u;
 		int v;
 		int sig_len;
@@ -235,7 +235,7 @@ internal partial class FalconNist {
 		short[] hm = new short[N];
 		short[] sig = new short[N];
 		//SHAKE256 sc = new SHAKE256();
-		ShakeDigest sc = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+		ShakeDigest sc = new ShakeDigest(256, CryptoServicePurpose.Internal);
 		int sig_len;
 		int msg_len;
 		//FalconVrfy vrfy = new FalconVrfy();

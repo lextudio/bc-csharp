@@ -6,12 +6,12 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * CRLListID ::= SEQUENCE {
- *     crls SEQUENCE OF CrlValidatedID }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// CRLListID ::= SEQUENCE {
+///     crls SEQUENCE OF CrlValidatedID }
+/// </code>
+/// </summary>
 public partial class CrlListID : Asn1Encodable {
 	private Asn1Sequence crls;
 
@@ -30,7 +30,7 @@ public partial class CrlListID : Asn1Encodable {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		this.crls = Asn1Sequence.GetInstance(seq.GetObjectAt(0));
-		Enumeration<object> e = this.crls.GetObjects();
+		Enumeration<object> e = this.crls.Objects;
 		while (e.HasMoreElements()) {
 			CrlValidatedID.GetInstance(e.NextElement());
 		}

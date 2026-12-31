@@ -13,24 +13,23 @@ using BerTaggedObject = Org.BouncyCastle.Asn1.BerTaggedObject;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
-/*
- * The EncryptedData object.
- * <pre>
- *      EncryptedData ::= SEQUENCE {
- *           version Version,
- *           encryptedContentInfo EncryptedContentInfo
- *      }
- *
- *
- *      EncryptedContentInfo ::= SEQUENCE {
- *          contentType ContentType,
- *          contentEncryptionAlgorithm  ContentEncryptionAlgorithmIdentifier,
- *          encryptedContent [0] IMPLICIT EncryptedContent OPTIONAL
- *    }
- *
- *    EncryptedContent ::= OCTET STRING
- * </pre>
- */
+/// <summary>The EncryptedData object.</summary>
+/// <remarks>
+/// <code>
+///      EncryptedData ::= SEQUENCE {
+///           version Version,
+///           encryptedContentInfo EncryptedContentInfo
+///      }
+///
+///      EncryptedContentInfo ::= SEQUENCE {
+///          contentType ContentType,
+///          contentEncryptionAlgorithm  ContentEncryptionAlgorithmIdentifier,
+///          encryptedContent [0] IMPLICIT EncryptedContent OPTIONAL
+///    }
+///
+///    EncryptedContent ::= OCTET STRING
+/// </code>
+/// </remarks>
 public partial class EncryptedData : Asn1Encodable {
 	internal Asn1Sequence data;
 

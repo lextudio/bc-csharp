@@ -37,10 +37,10 @@ public partial class CertTemplate : Asn1Encodable {
 
 	private CertTemplate(Asn1Sequence seq) {
 		this.seq = seq;
-		Enumeration<object> en = seq.GetObjects();
+		Enumeration<object> en = seq.Objects;
 		int lastTagNo = -1;
 		while (en.HasMoreElements()) {
-			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.ContextSpecific);
 			if (tObj.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tObj.TagNo + "] repeated or out of order");
 			}
@@ -94,11 +94,8 @@ public partial class CertTemplate : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Return Version - -1 if not set.
-	 *
-	 * @return Version value.
-	 */
+	/// <summary>Return Version - -1 if not set.</summary>
+	/// <returns>Version value.</returns>
 	public virtual int Version {
 		get {
 			if (version != null) {
@@ -162,22 +159,22 @@ public partial class CertTemplate : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 *  CertTemplate ::= SEQUENCE {
-	 *      version      [0] Version               OPTIONAL,
-	 *      serialNumber [1] INTEGER               OPTIONAL,
-	 *      signingAlg   [2] AlgorithmIdentifier   OPTIONAL,
-	 *      issuer       [3] Name                  OPTIONAL,
-	 *      validity     [4] OptionalValidity      OPTIONAL,
-	 *      subject      [5] Name                  OPTIONAL,
-	 *      publicKey    [6] SubjectPublicKeyInfo  OPTIONAL,
-	 *      issuerUID    [7] UniqueIdentifier      OPTIONAL,
-	 *      subjectUID   [8] UniqueIdentifier      OPTIONAL,
-	 *      extensions   [9] Extensions            OPTIONAL }
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	///  CertTemplate ::= SEQUENCE {
+	///      version      [0] Version               OPTIONAL,
+	///      serialNumber [1] INTEGER               OPTIONAL,
+	///      signingAlg   [2] AlgorithmIdentifier   OPTIONAL,
+	///      issuer       [3] Name                  OPTIONAL,
+	///      validity     [4] OptionalValidity      OPTIONAL,
+	///      subject      [5] Name                  OPTIONAL,
+	///      publicKey    [6] SubjectPublicKeyInfo  OPTIONAL,
+	///      issuerUID    [7] UniqueIdentifier      OPTIONAL,
+	///      subjectUID   [8] UniqueIdentifier      OPTIONAL,
+	///      extensions   [9] Extensions            OPTIONAL }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return seq;
 	}

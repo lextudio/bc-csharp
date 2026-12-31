@@ -3,68 +3,70 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
-/*
- * RFC 9147 5.8.4 and 7. The owner of everything that happens on a DTLS 1.3 connection after the handshake has
- * completed: the post-handshake handshake messages, their reassembly, and the acknowledgements in both
- * directions.
- * <p>
- * The reliable handshake's own state - its flight tracker, its reassemblers, its ACK list - is scoped to a
- * flight and dies with {@link DTLSReliableHandshake#finish()}, which is why that method used to unregister the
- * record layer's ACK listener outright. This class is what it is handed to instead, and unlike the RFC 9147
- * 5.8.1 final-flight hook it is not bounded by the retransmit timeout: a KeyUpdate may arrive at any point in
- * a connection's life, so the owner lives as long as the connection does.
- * </p>
- * <p>
- * RFC 9147 5.8.4 describes the sending side as "independent state machines", one per message category, each
- * reducing to "waiting for an ACK and retransmitting the original message". The receiving side, implemented
- * here, is common to all of them: reassemble, dispatch by message type, acknowledge the record.
- * </p>
- * <p>
- * Thread safety: a send thread reaches this class through {@code checkKeyUpdateBeforeSend} while a receive
- * thread reaches it through the ACK listener, the record dispatch and the timers, so every non-private method
- * is synchronized on this object. LOCK ORDER: this monitor is taken FIRST and the record layer's write lock
- * second, because the work done here calls back into the record layer. A call into this class from inside a
- * {@code synchronized (writeLock)} block would take the two in the opposite order and can deadlock; see the
- * note on that field.
- * </p>
- */
+/// <summary>
+/// RFC 9147 5.8.4 and 7. The owner of everything that happens on a DTLS 1.3 connection after the handshake has
+/// completed: the post-handshake handshake messages, their reassembly, and the acknowledgements in both
+/// directions.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The reliable handshake's own state - its flight tracker, its reassemblers, its ACK list - is scoped to a
+/// flight and dies with <c>DTLSReliableHandshake.finish()</c>, which is why that method used to unregister the
+/// record layer's ACK listener outright. This class is what it is handed to instead, and unlike the RFC 9147
+/// 5.8.1 final-flight hook it is not bounded by the retransmit timeout: a KeyUpdate may arrive at any point in
+/// a connection's life, so the owner lives as long as the connection does.
+/// </para>
+/// <para>
+/// RFC 9147 5.8.4 describes the sending side as "independent state machines", one per message category, each
+/// reducing to "waiting for an ACK and retransmitting the original message". The receiving side, implemented
+/// here, is common to all of them: reassemble, dispatch by message type, acknowledge the record.
+/// </para>
+/// <para>
+/// Thread safety: a send thread reaches this class through <c>checkKeyUpdateBeforeSend</c> while a receive
+/// thread reaches it through the ACK listener, the record dispatch and the timers, so every non-private method
+/// is synchronized on this object. LOCK ORDER: this monitor is taken FIRST and the record layer's write lock
+/// second, because the work done here calls back into the record layer. A call into this class from inside a
+/// <c>synchronized (writeLock)</c> block would take the two in the opposite order and can deadlock; see the
+/// note on that field.
+/// </para>
+/// </remarks>
 internal partial class Dtls13PostHandshake : IDtlsAckListener {
-	/*
-	 * RFC 9147 6.1. Epoch 0 carries the initial plaintext messages and epoch 2 the rest of the handshake;
-	 * post-handshake messages arrive at epoch 3 and above. A handshake record below that epoch after the
-	 * handshake has completed is a retransmission of the peer's final flight, which belongs to the RFC 9147
-	 * 5.8.1 hook in {@link DTLSReliableHandshake#finish()} and not here.
-	 */
+	/// <summary>
+	/// RFC 9147 6.1. Epoch 0 carries the initial plaintext messages and epoch 2 the rest of the handshake;
+	/// post-handshake messages arrive at epoch 3 and above. A handshake record below that epoch after the
+	/// handshake has completed is a retransmission of the peer's final flight, which belongs to the RFC 9147
+	/// 5.8.1 hook in <c>DTLSReliableHandshake.finish()</c> and not here.
+	/// </summary>
 	internal const int MIN_EPOCH = 3;
 
-	/*
-	 * How far beyond the next expected message_seq a post-handshake message may be buffered. Post-handshake
-	 * messages are single-flight (RFC 9147 5.8.4), so reordering of more than a few is not a real case; the
-	 * bound is what stops a peer opening an unbounded number of reassembly buffers by sending an unbounded
-	 * number of message sequence numbers it never completes.
-	 */
+	/// <summary>
+	/// How far beyond the next expected message_seq a post-handshake message may be buffered. Post-handshake
+	/// messages are single-flight (RFC 9147 5.8.4), so reordering of more than a few is not a real case; the
+	/// bound is what stops a peer opening an unbounded number of reassembly buffers by sending an unbounded
+	/// number of message sequence numbers it never completes.
+	/// </summary>
 	private const int MAX_RECEIVE_AHEAD = 4;
 
 	private readonly DtlsRecordLayer recordLayer;
 
 	private readonly int maxHandshakeMessageSize;
 
-	/*
-	 * RFC 9147 7.2. The record numbers of post-handshake messages we have sent and not yet seen acknowledged.
-	 * Only the KeyUpdate state machine registers into it: post-handshake messages are single-flight (5.8.4),
-	 * so at most one message is ever outstanding and {@code isComplete} is exactly "our KeyUpdate has been
-	 * acknowledged".
-	 */
+	/// <summary>
+	/// RFC 9147 7.2. The record numbers of post-handshake messages we have sent and not yet seen acknowledged.
+	/// Only the KeyUpdate state machine registers into it: post-handshake messages are single-flight (5.8.4),
+	/// so at most one message is ever outstanding and <c>isComplete</c> is exactly "our KeyUpdate has been
+	/// acknowledged".
+	/// </summary>
 	private readonly Dtls13FlightTracker flightTracker = new Dtls13FlightTracker();
 
 	// message_seq -> DTLSReassembler, for messages not yet complete or not yet drained
 	private readonly Hashtable<object, object> currentInboundMessages = new Hashtable<object, object>();
 
-	/*
-	 * The handshake's message_seq space continues across the handshake boundary in both directions, so both
-	 * counters are carried over from the reliable handshake rather than restarted at zero. Two peers built
-	 * from this code would agree with each other either way; only one of the two is right on the wire.
-	 */
+	/// <summary>
+	/// The handshake's message_seq space continues across the handshake boundary in both directions, so both
+	/// counters are carried over from the reliable handshake rather than restarted at zero. Two peers built
+	/// from this code would agree with each other either way; only one of the two is right on the wire.
+	/// </summary>
 	private int next_send_seq;
 
 	private int next_receive_seq;
@@ -73,58 +75,60 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 
 	private int keyUpdateCount = 0;
 
-	/*
-	 * RFC 8446 4.6.3. Set when a received KeyUpdate asked for one in return, and cleared by the sending side
-	 * once it has sent one. The same latch TlsProtocol keeps ('keyUpdatePendingSend'), for the same reason:
-	 * the obligation is to send a KeyUpdate before the next Application Data record, not to send one from
-	 * inside the receive path.
-	 */
+	/// <summary>
+	/// RFC 8446 4.6.3. Set when a received KeyUpdate asked for one in return, and cleared by the sending side
+	/// once it has sent one. The same latch TlsProtocol keeps ('keyUpdatePendingSend'), for the same reason:
+	/// the obligation is to send a KeyUpdate before the next Application Data record, not to send one from
+	/// inside the receive path.
+	/// </summary>
 	private bool keyUpdatePendingSend = false;
 
-	/*
-	 * RFC 9147 5.8.4 and 8. The KeyUpdate we have sent and not yet seen acknowledged, retained so that it can
-	 * be retransmitted byte for byte, and doubling as the latch: section 5.8.4 forbids sending a KeyUpdate
-	 * while an earlier one is unacknowledged, and section 8 forbids sending anything at all under the new
-	 * epoch until then. Null means no key update of ours is in flight.
-	 * <p>
-	 * There is no second copy of this state anywhere. The derived write epoch it is waiting for lives in the
-	 * record layer (see {@code derivePendingWriteEpoch}), and the fragments it is waiting to have
-	 * acknowledged live in {@code flightTracker}; this field is what ties the two together and what says the
-	 * state machine is running.
-	 * </p>
-	 */
+	/// <summary>
+	/// RFC 9147 5.8.4 and 8. The KeyUpdate we have sent and not yet seen acknowledged, retained so that it can
+	/// be retransmitted byte for byte, and doubling as the latch: section 5.8.4 forbids sending a KeyUpdate
+	/// while an earlier one is unacknowledged, and section 8 forbids sending anything at all under the new
+	/// epoch until then. Null means no key update of ours is in flight.
+	/// </summary>
+	/// <remarks>
+	/// There is no second copy of this state anywhere. The derived write epoch it is waiting for lives in the
+	/// record layer (see <c>derivePendingWriteEpoch</c>), and the fragments it is waiting to have
+	/// acknowledged live in <c>flightTracker</c>; this field is what ties the two together and what says the
+	/// state machine is running.
+	/// </remarks>
 	private byte[] keyUpdateMessage = null;
 
-	/*
-	 * RFC 9147 8. The epoch the outstanding KeyUpdate was sent under, which is the epoch it must be
-	 * retransmitted under: it is the only epoch the peer can read until it has processed the KeyUpdate, and
-	 * it is the epoch we are still writing at, since section 8 will not let us move until it is acknowledged.
-	 */
+	/// <summary>
+	/// RFC 9147 8. The epoch the outstanding KeyUpdate was sent under, which is the epoch it must be
+	/// retransmitted under: it is the only epoch the peer can read until it has processed the KeyUpdate, and
+	/// it is the epoch we are still writing at, since section 8 will not let us move until it is acknowledged.
+	/// </summary>
 	private int keyUpdateEpoch = -1;
 
-	/* The message_seq of the outstanding KeyUpdate, for registering each retransmission of it. */
+	/// <summary>The message_seq of the outstanding KeyUpdate, for registering each retransmission of it.</summary>
 	private int keyUpdateMessageSeq = -1;
 
 	private int keyUpdateResendMillis = -1;
 
 	private Timeout keyUpdateResendTimeout = null;
 
-	/*
-	 * The fewest retransmissions a KeyUpdate gets before it can be given up, i.e. three sends in all; see
-	 * {@link #checkTimeouts(long)}. Only an initial resend interval of half the ceiling or more is cut short
-	 * enough for this to matter.
-	 */
+	/// <summary>
+	/// The fewest retransmissions a KeyUpdate gets before it can be given up, i.e. three sends in all; see
+	/// <c>checkTimeouts(long)</c>. Only an initial resend interval of half the ceiling or more is cut short
+	/// enough for this to matter.
+	/// </summary>
 	private const int MIN_KEY_UPDATE_RESENDS = 2;
 
-	/* How many times the outstanding KeyUpdate has been retransmitted; see {@link #checkTimeouts(long)}. */
+	/// <summary>
+	/// How many times the outstanding KeyUpdate has been retransmitted; see <c>checkTimeouts(long)</c>.
+	/// </summary>
 	private int keyUpdateResendCount = 0;
 
-	/*
-	 * RFC 9147 5.8.1. The final flight of the handshake, on the side that sent it, until the peer's ACK has
-	 * covered all of it; null on the other side, and once that has happened. The reliable handshake hands it
-	 * over because the ACK that ends it arrives after the handshake has completed, at this owner, and because
-	 * its retransmit timer has to be driven from the receive loop like the KeyUpdate's.
-	 */
+	/// <summary>
+	/// RFC 9147 5.8.1. The final flight of the handshake, on the side that sent it, until the peer's ACK has
+	/// covered all of it; null on the other side, and once that has happened. The reliable handshake hands it
+	/// over because the ACK that ends it arrives after the handshake has completed, at this owner, and because
+	/// its retransmit timer has to be driven from the receive loop like the KeyUpdate's.
+	/// </summary>
 	private Dtls13FinalFlight finalFlight = null;
 
 	internal Dtls13PostHandshake(DtlsRecordLayer recordLayer, int next_send_seq, int next_receive_seq, int maxHandshakeMessageSize) {
@@ -134,10 +138,10 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 		this.maxHandshakeMessageSize = maxHandshakeMessageSize;
 	}
 
-	/*
-	 * RFC 9147 7.2. An ACK retires the fragments it names; a message all of whose fragments have been
-	 * acknowledged is no longer retransmitted.
-	 */
+	/// <summary>
+	/// RFC 9147 7.2. An ACK retires the fragments it names; a message all of whose fragments have been
+	/// acknowledged is no longer retransmitted.
+	/// </summary>
 	public virtual void ReceivedAck(Vector<object> recordNumbers) {
 		lock (this) {
 			if (null != finalFlight) {
@@ -172,38 +176,40 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 		}
 	}
 
-	/*
-	 * RFC 9147 8 and RFC 8446 4.6.3 and 5.5. Start a key update if one is owed, called from the record
-	 * layer's send path before a record goes out.
-	 * <p>
-	 * Two things can owe one: an obligation recorded by a received {@code update_requested}, and the write
-	 * epoch's sequence number reaching the automatic threshold. Neither is acted on while a KeyUpdate of ours
-	 * is still unacknowledged - section 5.8.4 forbids a second one, and there would be nowhere to put the
-	 * derived epoch in any case.
-	 * </p>
-	 * <p>
-	 * <b>A deliberate deviation from RFC 8446, disclosed here because it is the only one in this
-	 * implementation.</b> Two MUSTs collide in that first case and they cannot both be honoured. RFC 8446
-	 * 4.6.3: a peer that receives {@code update_requested} MUST send a KeyUpdate of its own "prior to sending
-	 * its next Application Data record". RFC 9147 5.8.4: an implementation MUST NOT send a KeyUpdate "if an
-	 * earlier message of the same type has not yet been acknowledged". When an {@code update_requested}
-	 * arrives while our own KeyUpdate is outstanding, honouring 8446 means breaking 9147, and the only way to
-	 * break neither is to stop sending application data until the outstanding update clears. So 9147 is
-	 * followed: the obligation is DEFERRED past application data - the latch above holds it - and discharged
-	 * on the first send after the outstanding KeyUpdate has been acknowledged.
-	 * </p>
-	 * <p>
-	 * 9147 wins on three grounds. It is the DTLS specification constraining a TLS rule it inherits. Its rule
-	 * is load-bearing: only two epoch bits are on the wire (RFC 9147 4.2.2), so a second unacknowledged
-	 * KeyUpdate makes the receiver's epoch reconstruction ambiguous, whereas 8446's rule is timeliness
-	 * hygiene - the answer is late, not absent. And the third option, blocking application data until the
-	 * outstanding update clears, would be a self-inflicted stall on the data path in response to a
-	 * peer-controlled message. The deferral is bounded by our own retransmit state machine (5.8.4), which is
-	 * already driving that KeyUpdate to an acknowledgement.
-	 * </p>
-	 * The record this was called for is unaffected: it still goes out at the current write epoch, because
-	 * section 8 will not let the write epoch move until the KeyUpdate is acknowledged.
-	 */
+	/// <summary>
+	/// RFC 9147 8 and RFC 8446 4.6.3 and 5.5. Start a key update if one is owed, called from the record
+	/// layer's send path before a record goes out.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Two things can owe one: an obligation recorded by a received <c>update_requested</c>, and the write
+	/// epoch's sequence number reaching the automatic threshold. Neither is acted on while a KeyUpdate of ours
+	/// is still unacknowledged - section 5.8.4 forbids a second one, and there would be nowhere to put the
+	/// derived epoch in any case.
+	/// </para>
+	/// <para>
+	/// A deliberate deviation from RFC 8446, disclosed here because it is the only one in this
+	/// implementation. Two MUSTs collide in that first case and they cannot both be honoured. RFC 8446
+	/// 4.6.3: a peer that receives <c>update_requested</c> MUST send a KeyUpdate of its own "prior to sending
+	/// its next Application Data record". RFC 9147 5.8.4: an implementation MUST NOT send a KeyUpdate "if an
+	/// earlier message of the same type has not yet been acknowledged". When an <c>update_requested</c>
+	/// arrives while our own KeyUpdate is outstanding, honouring 8446 means breaking 9147, and the only way to
+	/// break neither is to stop sending application data until the outstanding update clears. So 9147 is
+	/// followed: the obligation is DEFERRED past application data - the latch above holds it - and discharged
+	/// on the first send after the outstanding KeyUpdate has been acknowledged.
+	/// </para>
+	/// <para>
+	/// 9147 wins on three grounds. It is the DTLS specification constraining a TLS rule it inherits. Its rule
+	/// is load-bearing: only two epoch bits are on the wire (RFC 9147 4.2.2), so a second unacknowledged
+	/// KeyUpdate makes the receiver's epoch reconstruction ambiguous, whereas 8446's rule is timeliness
+	/// hygiene - the answer is late, not absent. And the third option, blocking application data until the
+	/// outstanding update clears, would be a self-inflicted stall on the data path in response to a
+	/// peer-controlled message. The deferral is bounded by our own retransmit state machine (5.8.4), which is
+	/// already driving that KeyUpdate to an acknowledgement.
+	/// </para>
+	/// The record this was called for is unaffected: it still goes out at the current write epoch, because
+	/// section 8 will not let the write epoch move until the KeyUpdate is acknowledged.
+	/// </remarks>
 	internal virtual void CheckKeyUpdateBeforeSend() {
 		lock (this) {
 			if (null != keyUpdateMessage) {
@@ -220,23 +226,23 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 		}
 	}
 
-	/*
-	 * RFC 9147 5.8.4 and 8. Send a KeyUpdate and start the state machine that waits for its acknowledgement.
-	 * <p>
-	 * The order of the three steps is fixed. The new write epoch is derived FIRST, because
-	 * {@code update13TrafficSecretLocal} destroys the secret the current write epoch was keyed from, so the
-	 * new epoch can only be built at this moment - and because a derivation that fails must fail before a
-	 * KeyUpdate has been put on the wire announcing an update we then could not perform. The message goes out
-	 * SECOND, at the old epoch, which is the only epoch the peer can read. The state machine is armed LAST,
-	 * and within that the latch - {@code keyUpdateMessage} - is assigned after the flight tracker it speaks
-	 * for, so that nothing is left latched if any earlier step throws and nothing observes the latch set over
-	 * a tracker that does not yet describe this message.
-	 * </p>
-	 *
-	 * @throws IllegalStateException if a KeyUpdate of ours is already awaiting acknowledgement. RFC 9147
-	 *             5.8.4: "implementations MUST NOT send KeyUpdate ... messages if an earlier message of the
-	 *             same type has not yet been acknowledged."
-	 */
+	/// <summary>
+	/// RFC 9147 5.8.4 and 8. Send a KeyUpdate and start the state machine that waits for its acknowledgement.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The order of the three steps is fixed. The new write epoch is derived FIRST, because
+	/// <c>update13TrafficSecretLocal</c> destroys the secret the current write epoch was keyed from, so the
+	/// new epoch can only be built at this moment - and because a derivation that fails must fail before a
+	/// KeyUpdate has been put on the wire announcing an update we then could not perform. The message goes out
+	/// SECOND, at the old epoch, which is the only epoch the peer can read. The state machine is armed LAST,
+	/// and within that the latch - <c>keyUpdateMessage</c> - is assigned after the flight tracker it speaks
+	/// for, so that nothing is left latched if any earlier step throws and nothing observes the latch set over
+	/// a tracker that does not yet describe this message.
+	/// </para><para>Throws <c>IllegalStateException</c> if a KeyUpdate of ours is already awaiting acknowledgement. RFC 9147
+	///             5.8.4: "implementations MUST NOT send KeyUpdate ... messages if an earlier message of the
+	///             same type has not yet been acknowledged."</para>
+	/// </remarks>
 	internal virtual void SendKeyUpdate(short requestUpdate) {
 		lock (this) {
 			if (null != keyUpdateMessage) {
@@ -285,10 +291,10 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 		}
 	}
 
-	/*
-	 * RFC 9147 5.8.4. Drive the sending state machines, which "reduce to waiting for an ACK and
-	 * retransmitting the original message". Called from the record layer's receive loop.
-	 */
+	/// <summary>
+	/// RFC 9147 5.8.4. Drive the sending state machines, which "reduce to waiting for an ACK and
+	/// retransmitting the original message". Called from the record layer's receive loop.
+	/// </summary>
 	internal virtual void CheckTimeouts(long currentTimeMillis) {
 		lock (this) {
 			if (null != finalFlight) {
@@ -336,14 +342,12 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 		}
 	}
 
-	/*
-	 * Bound a wait by the retransmit timers running here: the outstanding KeyUpdate's, and the final flight's
-	 * while it is still awaiting acknowledgement. Called from the record layer's receive loop, which must not
-	 * block past either - a peer waiting for an ACK it will never get because we never woke up to resend is
-	 * the failure this exists to prevent.
-	 *
-	 * @see Timeout#constrainWaitMillis(int, Timeout, long)
-	 */
+	/// <summary>
+	/// Bound a wait by the retransmit timers running here: the outstanding KeyUpdate's, and the final flight's
+	/// while it is still awaiting acknowledgement. Called from the record layer's receive loop, which must not
+	/// block past either - a peer waiting for an ACK it will never get because we never woke up to resend is
+	/// the failure this exists to prevent.
+	/// </summary>
 	internal virtual int ConstrainWaitMillis(int waitMillis, long currentTimeMillis) {
 		lock (this) {
 			waitMillis = Timeout.ConstrainWaitMillis(waitMillis, keyUpdateResendTimeout, currentTimeMillis);
@@ -354,34 +358,34 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 		}
 	}
 
-	/*
-	 * RFC 9147 5.8.1. Install the final flight of the handshake, on the side that sent it, to be retransmitted
-	 * from here until the peer's ACK covers all of it. Called from {@link DTLSReliableHandshake#finish()}.
-	 */
+	/// <summary>
+	/// RFC 9147 5.8.1. Install the final flight of the handshake, on the side that sent it, to be retransmitted
+	/// from here until the peer's ACK covers all of it. Called from <c>DTLSReliableHandshake.finish()</c>.
+	/// </summary>
 	internal virtual void SetFinalFlight(Dtls13FinalFlight finalFlight) {
 		lock (this) {
 			this.finalFlight = finalFlight;
 		}
 	}
 
-	/* @return true while a KeyUpdate of ours is awaiting acknowledgement. */
+	/// <returns>true while a KeyUpdate of ours is awaiting acknowledgement.</returns>
 	internal virtual bool IsKeyUpdateOutstanding() {
 		lock (this) {
 			return null != keyUpdateMessage;
 		}
 	}
 
-	/* @return the epoch the outstanding KeyUpdate was sent at, or -1 when none is outstanding. */
+	/// <returns>the epoch the outstanding KeyUpdate was sent at, or -1 when none is outstanding.</returns>
 	internal virtual int GetKeyUpdateEpoch() {
 		lock (this) {
 			return keyUpdateEpoch;
 		}
 	}
 
-	/*
-	 * Bring the KeyUpdate retransmit timeout forward so that the next receive expires it through its own code
-	 * path, instead of a test having to wait out the peer's configured resend interval.
-	 */
+	/// <summary>
+	/// Bring the KeyUpdate retransmit timeout forward so that the next receive expires it through its own code
+	/// path, instead of a test having to wait out the peer's configured resend interval.
+	/// </summary>
 	internal virtual void ExpireKeyUpdateResendTimeoutForTest() {
 		lock (this) {
 			if (null != keyUpdateResendTimeout) {
@@ -390,11 +394,8 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 		}
 	}
 
-	/*
-	 * Handle one deprotected handshake record received after the handshake completed.
-	 *
-	 * @param epoch the epoch the record was protected under, as resolved by the record layer.
-	 */
+	/// <summary>Handle one deprotected handshake record received after the handshake completed.</summary>
+	/// <param name="epoch">the epoch the record was protected under, as resolved by the record layer.</param>
 	internal virtual void ReceivedHandshakeRecord(int epoch, byte[] buf, int off, int len) {
 		lock (this) {
 			if (epoch < MIN_EPOCH) {
@@ -426,11 +427,11 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 		}
 	}
 
-	/*
-	 * @return true only if every message carried by the record was processed, buffered, or discarded as a
-	 *         duplicate, which is the RFC 9147 7 condition for acknowledging it. A record we dropped is not
-	 *         acknowledged: telling the peer not to retransmit something we discarded would lose it.
-	 */
+	/// <returns>
+	/// true only if every message carried by the record was processed, buffered, or discarded as a
+	///         duplicate, which is the RFC 9147 7 condition for acknowledging it. A record we dropped is not
+	///         acknowledged: telling the peer not to retransmit something we discarded would lose it.
+	/// </returns>
 	private bool ProcessRecord(byte[] buf, int off, int len) {
 		bool accepted = false;
 		while (len >= DtlsReliableHandshake.MessageHeaderLength) {
@@ -494,12 +495,12 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 		return accepted;
 	}
 
-	/*
-	 * RFC 8446 4.6 and RFC 9147 5.8.4. Only the post-handshake message types are legal here. Connection ID
-	 * messages are only legal once connection IDs have been negotiated and post-handshake client
-	 * authentication only once it has been offered; neither is supported, so both are as unexpected as any
-	 * other handshake message would be.
-	 */
+	/// <summary>
+	/// RFC 8446 4.6 and RFC 9147 5.8.4. Only the post-handshake message types are legal here. Connection ID
+	/// messages are only legal once connection IDs have been negotiated and post-handshake client
+	/// authentication only once it has been offered; neither is supported, so both are as unexpected as any
+	/// other handshake message would be.
+	/// </summary>
 	private void CheckPostHandshakeType(short msg_type) {
 		switch (msg_type) {
 		case HandshakeType.new_session_ticket:
@@ -597,52 +598,50 @@ internal partial class Dtls13PostHandshake : IDtlsAckListener {
 		}
 	}
 
-	/*
-	 * RFC 9147 7.2. The outstanding post-handshake messages awaiting acknowledgement.
-	 * <p>
-	 * Synchronized only so the reference is published safely. It confers nothing on the caller, who reads and
-	 * mutates the tracker outside this monitor. Test-only; there is no production caller.
-	 * </p>
-	 */
+	/// <summary>RFC 9147 7.2. The outstanding post-handshake messages awaiting acknowledgement.</summary>
+	/// <remarks>
+	/// Synchronized only so the reference is published safely. It confers nothing on the caller, who reads and
+	/// mutates the tracker outside this monitor. Test-only; there is no production caller.
+	/// </remarks>
 	internal virtual Dtls13FlightTracker GetFlightTracker() {
 		lock (this) {
 			return flightTracker;
 		}
 	}
 
-	/* The message_seq of the next post-handshake message we expect to receive. */
+	/// <summary>The message_seq of the next post-handshake message we expect to receive.</summary>
 	internal virtual int GetNextReceiveSeq() {
 		lock (this) {
 			return next_receive_seq;
 		}
 	}
 
-	/* How many NewSessionTicket messages have been received (and discarded). */
+	/// <summary>How many NewSessionTicket messages have been received (and discarded).</summary>
 	internal virtual int GetNewSessionTicketCount() {
 		lock (this) {
 			return newSessionTicketCount;
 		}
 	}
 
-	/* How many KeyUpdate messages have been received. */
+	/// <summary>How many KeyUpdate messages have been received.</summary>
 	internal virtual int GetKeyUpdateCount() {
 		lock (this) {
 			return keyUpdateCount;
 		}
 	}
 
-	/*
-	 * RFC 8446 4.6.3. Whether a received KeyUpdate asked for one in return and none has been sent since.
-	 * Read by the sending side, which owns the KeyUpdate state machine of RFC 9147 5.8.4 and is also the only
-	 * side that can apply section 8's override of this rule at the epoch limit.
-	 */
+	/// <summary>
+	/// RFC 8446 4.6.3. Whether a received KeyUpdate asked for one in return and none has been sent since.
+	/// Read by the sending side, which owns the KeyUpdate state machine of RFC 9147 5.8.4 and is also the only
+	/// side that can apply section 8's override of this rule at the epoch limit.
+	/// </summary>
 	internal virtual bool IsKeyUpdatePendingSend() {
 		lock (this) {
 			return keyUpdatePendingSend;
 		}
 	}
 
-	/* Clear the RFC 8446 4.6.3 obligation, once the sending side has answered it. */
+	/// <summary>Clear the RFC 8446 4.6.3 obligation, once the sending side has answered it.</summary>
 	internal virtual void ClearKeyUpdatePendingSend() {
 		lock (this) {
 			this.keyUpdatePendingSend = false;

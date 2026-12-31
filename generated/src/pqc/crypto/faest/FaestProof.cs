@@ -2,24 +2,23 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Top-level FAEST AES prover and verifier — the QuickSilver-style proof
- * generator that ties VOLE commitments into the constraint accumulator from
- * {@link FaestAESConstraints}.
- * <p>
- * faest-ref source of truth: {@code faest_aes.c} (lines 4992-5375).
- */
+/// <summary>
+/// Top-level FAEST AES prover and verifier — the QuickSilver-style proof
+/// generator that ties VOLE commitments into the constraint accumulator from
+/// <see cref="FaestAesConstraints"/>.
+/// </summary>
+/// <remarks>faest-ref source of truth: <c>faest_aes.c</c> (lines 4992-5375).</remarks>
 internal sealed partial class FaestProof {
 	private FaestProof() {
 	}
 
-	/*
-	 * Column-to-row-major reshape of the VOLE matrix V (or Q). Each column
-	 * {@code V[col]} is a packed bit array of length {@code (ell + 2*lambda + 7) / 8}
-	 * bytes. The output is an array of {@code ell + 2*lambda} field elements,
-	 * where the i-th element holds bit {@code i} of every column packed across
-	 * its {@code lambda} bits.
-	 */
+	/// <summary>
+	/// Column-to-row-major reshape of the VOLE matrix V (or Q). Each column
+	/// <c>V[col]</c> is a packed bit array of length <c>(ell + 2*lambda + 7) / 8</c>
+	/// bytes. The output is an array of <c>ell + 2*lambda</c> field elements,
+	/// where the i-th element holds bit <c>i</c> of every column packed across
+	/// its <c>lambda</c> bits.
+	/// </summary>
 	internal static void ColumnToRowMajorAndShrinkV128(long[] @out, byte[][] V, int ell) {
 		int rows = ell + 2 * 128;
 		byte[] rowBytes = new byte[Bf128.BYTES];
@@ -66,9 +65,9 @@ internal sealed partial class FaestProof {
 	// collectively prove the AES (or Rijndael, for EM) constraint polynomial.
 	// The challenge {@code chall2} keys the zk_hash universal hash.
 	internal static void AesProver128(byte[] a0Tilde, byte[] a1Tilde, byte[] a2Tilde, byte[] wBits, byte[] uBits, byte[][] V, byte[] owfIn, byte[] owfOut, byte[] chall2, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int c = @params.GetC();
-		int ell = @params.GetEll();
+		int ell = @params.Ell;
 		long[] wTag = new long[(ell + 2 * lambda) * Bf128.LIMBS];
 		ColumnToRowMajorAndShrinkV128(wTag, V, ell);
 		// bf_u_bits[i] = from_bit(u_bits[i]) for i in 0..2*lambda
@@ -104,9 +103,9 @@ internal sealed partial class FaestProof {
 	}
 
 	internal static void AesProver192(byte[] a0Tilde, byte[] a1Tilde, byte[] a2Tilde, byte[] wBits, byte[] uBits, byte[][] V, byte[] owfIn, byte[] owfOut, byte[] chall2, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int c = @params.GetC();
-		int ell = @params.GetEll();
+		int ell = @params.Ell;
 		long[] wTag = new long[(ell + 2 * lambda) * Bf192.LIMBS];
 		ColumnToRowMajorAndShrinkV192(wTag, V, ell);
 		long[] bfUBits = new long[2 * lambda * Bf192.LIMBS];
@@ -141,9 +140,9 @@ internal sealed partial class FaestProof {
 	}
 
 	internal static void AesProver256(byte[] a0Tilde, byte[] a1Tilde, byte[] a2Tilde, byte[] wBits, byte[] uBits, byte[][] V, byte[] owfIn, byte[] owfOut, byte[] chall2, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int c = @params.GetC();
-		int ell = @params.GetEll();
+		int ell = @params.Ell;
 		long[] wTag = new long[(ell + 2 * lambda) * Bf256.LIMBS];
 		ColumnToRowMajorAndShrinkV256(wTag, V, ell);
 		long[] bfUBits = new long[2 * lambda * Bf256.LIMBS];
@@ -185,9 +184,9 @@ internal sealed partial class FaestProof {
 	// from the verifier-side VOLE projection) and the prover's a1_tilde/a2_tilde
 	// adjustments, all evaluated at delta = chall3.
 	internal static void AesVerifier128(byte[] a0TildeOut, byte[] dBits, byte[][] Q, byte[] owfIn, byte[] owfOut, byte[] chall2, byte[] chall3, byte[] a1Tilde, byte[] a2Tilde, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int c = @params.GetC();
-		int ell = @params.GetEll();
+		int ell = @params.Ell;
 		long[] bfDelta = new long[Bf128.LIMBS];
 		Bf128.Load(bfDelta, 0, chall3, 0);
 		long[] bfDeltaSq = new long[Bf128.LIMBS];
@@ -232,9 +231,9 @@ internal sealed partial class FaestProof {
 	}
 
 	internal static void AesVerifier192(byte[] a0TildeOut, byte[] dBits, byte[][] Q, byte[] owfIn, byte[] owfOut, byte[] chall2, byte[] chall3, byte[] a1Tilde, byte[] a2Tilde, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int c = @params.GetC();
-		int ell = @params.GetEll();
+		int ell = @params.Ell;
 		long[] bfDelta = new long[Bf192.LIMBS];
 		Bf192.Load(bfDelta, 0, chall3, 0);
 		long[] bfDeltaSq = new long[Bf192.LIMBS];
@@ -279,9 +278,9 @@ internal sealed partial class FaestProof {
 	}
 
 	internal static void AesVerifier256(byte[] a0TildeOut, byte[] dBits, byte[][] Q, byte[] owfIn, byte[] owfOut, byte[] chall2, byte[] chall3, byte[] a1Tilde, byte[] a2Tilde, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int c = @params.GetC();
-		int ell = @params.GetEll();
+		int ell = @params.Ell;
 		long[] bfDelta = new long[Bf256.LIMBS];
 		Bf256.Load(bfDelta, 0, chall3, 0);
 		long[] bfDeltaSq = new long[Bf256.LIMBS];
@@ -327,9 +326,9 @@ internal sealed partial class FaestProof {
 
 	// ====== dispatchers ======
 	// faest_aes.c:5343 (aes_prove) / 5361 (aes_verify).
-	/* Lambda-dispatching FAEST prover. */
+	/// <summary>Lambda-dispatching FAEST prover.</summary>
 	internal static void AesProve(byte[] a0Tilde, byte[] a1Tilde, byte[] a2Tilde, byte[] wBits, byte[] uBits, byte[][] V, byte[] owfIn, byte[] owfOut, byte[] chall2, FaestParameters @params) {
-		switch (@params.GetLambda()) {
+		switch (@params.Lambda) {
 		case 256:
 			AesProver256(a0Tilde, a1Tilde, a2Tilde, wBits, uBits, V, owfIn, owfOut, chall2, @params);
 			break;
@@ -342,11 +341,13 @@ internal sealed partial class FaestProof {
 		}
 	}
 
-	/* Lambda-dispatching FAEST verifier. Returns the lambda-byte reconstructed
-	 *  {@code a0_tilde}; the caller compares against the prover-supplied value. */
+	/// <summary>
+	/// Lambda-dispatching FAEST verifier. Returns the lambda-byte reconstructed
+	///  <c>a0_tilde</c>; the caller compares against the prover-supplied value.
+	/// </summary>
 	internal static byte[] AesVerify(byte[] dBits, byte[][] Q, byte[] chall2, byte[] chall3, byte[] a1Tilde, byte[] a2Tilde, byte[] owfIn, byte[] owfOut, FaestParameters @params) {
-		byte[] a0 = new byte[@params.GetLambdaBytes()];
-		switch (@params.GetLambda()) {
+		byte[] a0 = new byte[@params.LambdaBytes];
+		switch (@params.Lambda) {
 		case 256:
 			AesVerifier256(a0, dBits, Q, owfIn, owfOut, chall2, chall3, a1Tilde, a2Tilde, @params);
 			break;

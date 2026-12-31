@@ -6,15 +6,16 @@ using IAeadBlockCipher = Org.BouncyCastle.Crypto.Modes.IAeadBlockCipher;
 using IStreamCipher = Org.BouncyCastle.Crypto.IStreamCipher;
 using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextException;
 
-/*
- * A CipherOutputStream is composed of an OutputStream and a cipher so that write() methods process
- * the written data with the cipher, and the output of the cipher is in turn written to the
- * underlying OutputStream. The cipher must be fully initialized before being used by a
- * CipherInputStream.
- * <p>
- * For example, if the cipher is initialized for encryption, the CipherOutputStream will encrypt the
- * data before writing the encrypted data to the underlying stream.
- */
+/// <summary>
+/// A CipherOutputStream is composed of an OutputStream and a cipher so that write() methods process
+/// the written data with the cipher, and the output of the cipher is in turn written to the
+/// underlying OutputStream. The cipher must be fully initialized before being used by a
+/// CipherInputStream.
+/// </summary>
+/// <remarks>
+/// For example, if the cipher is initialized for encryption, the CipherOutputStream will encrypt the
+/// data before writing the encrypted data to the underlying stream.
+/// </remarks>
 public partial class CipherOutputStream : FilterOutputStream {
 	private BufferedBlockCipher bufferedBlockCipher;
 
@@ -28,35 +29,30 @@ public partial class CipherOutputStream : FilterOutputStream {
 
 	private bool closed;
 
-	/*
-	 * Constructs a CipherOutputStream from an OutputStream and a
-	 * BufferedBlockCipher.
-	 */
+	/// <summary>
+	/// Constructs a CipherOutputStream from an OutputStream and a
+	/// BufferedBlockCipher.
+	/// </summary>
 	public CipherOutputStream(OutputStream os, BufferedBlockCipher cipher) : base(os) {
 		this.bufferedBlockCipher = cipher;
 	}
 
-	/*
-	 * Constructs a CipherOutputStream from an OutputStream and a
-	 * BufferedBlockCipher.
-	 */
+	/// <summary>
+	/// Constructs a CipherOutputStream from an OutputStream and a
+	/// BufferedBlockCipher.
+	/// </summary>
 	public CipherOutputStream(OutputStream os, IStreamCipher cipher) : base(os) {
 		this.streamCipher = cipher;
 	}
 
-	/*
-	 * Constructs a CipherOutputStream from an OutputStream and a AEADBlockCipher.
-	 */
+	/// <summary>Constructs a CipherOutputStream from an OutputStream and a AEADBlockCipher.</summary>
 	public CipherOutputStream(OutputStream os, IAeadBlockCipher cipher) : base(os) {
 		this.aeadBlockCipher = cipher;
 	}
 
-	/*
-	 * Writes the specified byte to this output stream.
-	 *
-	 * @param b the <code>byte</code>.
-	 * @throws java.io.IOException if an I/O error occurs.
-	 */
+	/// <summary>Writes the specified byte to this output stream.</summary>
+	/// <param name="b">the <c>byte</c>.</param>
+	/// <remarks>Throws <c>java.io.IOException</c> if an I/O error occurs.</remarks>
 	public override void Write(int b) {
 		oneByte[0] = (byte)b;
 		if (streamCipher != null) {
@@ -67,32 +63,31 @@ public partial class CipherOutputStream : FilterOutputStream {
 		}
 	}
 
-	/*
-	 * Writes <code>b.length</code> bytes from the specified byte array
-	 * to this output stream.
-	 * <p>
-	 * The <code>write</code> method of
-	 * <code>CipherOutputStream</code> calls the <code>write</code>
-	 * method of three arguments with the three arguments
-	 * <code>b</code>, <code>0</code>, and <code>b.length</code>.
-	 *
-	 * @param b the data.
-	 * @throws java.io.IOException if an I/O error occurs.
-	 * @see #write(byte[], int, int)
-	 */
+	/// <summary>
+	/// Writes <c>b.length</c> bytes from the specified byte array
+	/// to this output stream.
+	/// </summary>
+	/// <param name="b">the data.</param>
+	/// <seealso cref="CipherOutputStream.Write"/>
+	/// <remarks>
+	/// <para>
+	/// The <c>write</c> method of
+	/// <c>CipherOutputStream</c> calls the <c>write</c>
+	/// method of three arguments with the three arguments
+	/// <c>b</c>, <c>0</c>, and <c>b.length</c>.</para><para>Throws <c>java.io.IOException</c> if an I/O error occurs.</para>
+	/// </remarks>
 	public override void Write(byte[] b) {
 		Write(b, 0, b.Length);
 	}
 
-	/*
-	 * Writes <code>len</code> bytes from the specified byte array
-	 * starting at offset <code>off</code> to this output stream.
-	 *
-	 * @param b   the data.
-	 * @param off the start offset in the data.
-	 * @param len the number of bytes to write.
-	 * @throws java.io.IOException if an I/O error occurs.
-	 */
+	/// <summary>
+	/// Writes <c>len</c> bytes from the specified byte array
+	/// starting at offset <c>off</c> to this output stream.
+	/// </summary>
+	/// <param name="b">the data.</param>
+	/// <param name="off">the start offset in the data.</param>
+	/// <param name="len">the number of bytes to write.</param>
+	/// <remarks>Throws <c>java.io.IOException</c> if an I/O error occurs.</remarks>
 	public override void Write(byte[] b, int off, int len) {
 		EnsureCapacity(len, false);
 		if (bufferedBlockCipher != null) {
@@ -113,12 +108,9 @@ public partial class CipherOutputStream : FilterOutputStream {
 		}
 	}
 
-	/*
-	 * Ensure the ciphertext buffer has space sufficient to accept an upcoming output.
-	 *
-	 * @param updateSize the size of the pending update.
-	 * @param finalOutput <code>true</code> iff this the cipher is to be finalised.
-	 */
+	/// <summary>Ensure the ciphertext buffer has space sufficient to accept an upcoming output.</summary>
+	/// <param name="updateSize">the size of the pending update.</param>
+	/// <param name="finalOutput"><c>true</c> iff this the cipher is to be finalised.</param>
 	private void EnsureCapacity(int updateSize, bool finalOutput) {
 		int bufLen = updateSize;
 		if (finalOutput) {
@@ -142,42 +134,44 @@ public partial class CipherOutputStream : FilterOutputStream {
 		}
 	}
 
-	/*
-	 * Flushes this output stream by forcing any buffered output bytes
-	 * that have already been processed by the encapsulated cipher object
-	 * to be written out.
-	 * <p>
-	 * Any bytes buffered by the encapsulated cipher
-	 * and waiting to be processed by it will not be written out. For example,
-	 * if the encapsulated cipher is a block cipher, and the total number of
-	 * bytes written using one of the <code>write</code> methods is less than
-	 * the cipher's block size, no bytes will be written out.
-	 *
-	 * @throws java.io.IOException if an I/O error occurs.
-	 */
+	/// <summary>
+	/// Flushes this output stream by forcing any buffered output bytes
+	/// that have already been processed by the encapsulated cipher object
+	/// to be written out.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Any bytes buffered by the encapsulated cipher
+	/// and waiting to be processed by it will not be written out. For example,
+	/// if the encapsulated cipher is a block cipher, and the total number of
+	/// bytes written using one of the <c>write</c> methods is less than
+	/// the cipher's block size, no bytes will be written out.</para><para>Throws <c>java.io.IOException</c> if an I/O error occurs.</para>
+	/// </remarks>
 	public override void Flush() {
 		@out.Flush();
 	}
 
-	/*
-	 * Closes this output stream and releases any system resources
-	 * associated with this stream.
-	 * <p>
-	 * This method invokes the <code>doFinal</code> method of the encapsulated
-	 * cipher object, which causes any bytes buffered by the encapsulated
-	 * cipher to be processed. The result is written out by calling the
-	 * <code>flush</code> method of this output stream.
-	 * <p>
-	 * This method resets the encapsulated cipher object to its initial state
-	 * and calls the <code>close</code> method of the underlying output
-	 * stream.
-	 * <p>
-	 * Calling this method on a stream that is already closed has no effect.
-	 *
-	 * @throws java.io.IOException if an I/O error occurs.
-	 * @throws InvalidCipherTextIOException if the data written to this stream was invalid ciphertext
-	 * (e.g. the cipher is an AEAD cipher and the ciphertext tag check fails).
-	 */
+	/// <summary>
+	/// Closes this output stream and releases any system resources
+	/// associated with this stream.
+	/// </summary>
+	/// <exception cref="InvalidCipherTextIOException">
+	/// if the data written to this stream was invalid ciphertext
+	/// (e.g. the cipher is an AEAD cipher and the ciphertext tag check fails).
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// This method invokes the <c>doFinal</c> method of the encapsulated
+	/// cipher object, which causes any bytes buffered by the encapsulated
+	/// cipher to be processed. The result is written out by calling the
+	/// <c>flush</c> method of this output stream.
+	/// </para><para>
+	/// This method resets the encapsulated cipher object to its initial state
+	/// and calls the <c>close</c> method of the underlying output
+	/// stream.
+	/// </para><para>
+	/// Calling this method on a stream that is already closed has no effect.</para><para>Throws <c>java.io.IOException</c> if an I/O error occurs.</para>
+	/// </remarks>
 	public override void Close() {
 		if (closed) {
 			return;

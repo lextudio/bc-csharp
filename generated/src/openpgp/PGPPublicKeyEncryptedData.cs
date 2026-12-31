@@ -11,9 +11,7 @@ using PublicKeyEncSessionPacket = Org.BouncyCastle.Bcpg.PublicKeyEncSessionPacke
 using SymmetricEncIntegrityPacket = Org.BouncyCastle.Bcpg.SymmetricEncIntegrityPacket;
 using UnsupportedPacketVersionException = Org.BouncyCastle.Bcpg.UnsupportedPacketVersionException;
 
-/*
- * A public key encrypted data object.
- */
+/// <summary>A public key encrypted data object.</summary>
 public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 	internal PublicKeyEncSessionPacket keyData;
 
@@ -29,35 +27,30 @@ public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 		return (sessionInfo[sessionInfo.Length - 2] == (byte)(check >> 8)) && (sessionInfo[sessionInfo.Length - 1] == (byte)check);
 	}
 
-	/*
-	 * Return the keyID for the key used to encrypt the data.
-	 *
-	 * @return long
-	 * @deprecated use {@link #getKeyIdentifier()} instead
-	 */
+	/// <summary>Return the keyID for the key used to encrypt the data.</summary>
+	/// <returns>long</returns>
+	/// <remarks>Deprecated. use <see cref="PgpPublicKeyEncryptedData.KeyIdentifier"/> instead</remarks>
 	public virtual long KeyId {
 		get {
 			return keyData.KeyId;
 		}
 	}
 
-	/*
-	 * Return a {@link KeyIdentifier} for the key used to encrypt the data.
-	 *
-	 * @return key identifier
-	 */
-	public virtual KeyIdentifier GetKeyIdentifier() {
-		return new KeyIdentifier(keyData.GetKeyFingerprint(), keyData.KeyId);
+	/// <summary>Return a <see cref="KeyIdentifier"/> for the key used to encrypt the data.</summary>
+	/// <value>key identifier</value>
+	public virtual KeyIdentifier KeyIdentifier {
+		get {
+			return new KeyIdentifier(keyData.KeyFingerprint, keyData.KeyId);
+		}
 	}
 
-	/*
-	 * Return the symmetric key algorithm required to decrypt the data protected by this object.
-	 *
-	 * @param dataDecryptorFactory decryptor factory to use to recover the session data.
-	 * @return the identifier of the {@link SymmetricKeyAlgorithmTags encryption algorithm} used to
-	 * encrypt this object.
-	 * @throws PGPException if the session data cannot be recovered.
-	 */
+	/// <summary>Return the symmetric key algorithm required to decrypt the data protected by this object.</summary>
+	/// <param name="dataDecryptorFactory">decryptor factory to use to recover the session data.</param>
+	/// <returns>
+	/// the identifier of the <see cref="ISymmetricKeyAlgorithmTags">encryption algorithm</see> used to
+	/// encrypt this object.
+	/// </returns>
+	/// <exception cref="PgpException">if the session data cannot be recovered.</exception>
 	public virtual int GetSymmetricAlgorithm(IPublicKeyDataDecryptorFactory dataDecryptorFactory) {
 		if (keyData.Version == PublicKeyEncSessionPacket.Version3) {
 			byte[] plain = dataDecryptorFactory.RecoverSessionData(keyData, encData);
@@ -66,20 +59,17 @@ public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 		}
 		else if (keyData.Version == PublicKeyEncSessionPacket.Version6) {
 			// PKESK v6 stores the cipher algorithm in the SEIPD v2 packet fields.
-			return ((SymmetricEncIntegrityPacket)encData).GetCipherAlgorithm();
+			return ((SymmetricEncIntegrityPacket)encData).CipherAlgorithm;
 		}
 		else {
 			throw new UnsupportedPacketVersionException("Unsupported packet version: " + keyData.Version);
 		}
 	}
 
-	/*
-	 * Return the symmetric session key required to decrypt the data protected by this object.
-	 *
-	 * @param dataDecryptorFactory decryptor factory to use to recover the session data.
-	 * @return session key used to decrypt the data protected by this object
-	 * @throws PGPException if the session data cannot be recovered.
-	 */
+	/// <summary>Return the symmetric session key required to decrypt the data protected by this object.</summary>
+	/// <param name="dataDecryptorFactory">decryptor factory to use to recover the session data.</param>
+	/// <returns>session key used to decrypt the data protected by this object</returns>
+	/// <exception cref="PgpException">if the session data cannot be recovered.</exception>
 	public virtual PgpSessionKey GetSessionKey(IPublicKeyDataDecryptorFactory dataDecryptorFactory) {
 		byte[] sessionInfo = dataDecryptorFactory.RecoverSessionData(keyData, encData);
 		// Confirm and discard checksum
@@ -101,7 +91,7 @@ public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 				algorithm = (sbyte)sessionInfo[0];
 			}
 			else if (seipd.Version == SymmetricEncIntegrityPacket.Version2) {
-				algorithm = seipd.GetCipherAlgorithm();
+				algorithm = seipd.CipherAlgorithm;
 			}
 			else {
 				throw new UnsupportedPacketVersionException("Unsupported SEIPD packet version: " + seipd.Version);
@@ -115,37 +105,31 @@ public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 
 	private bool ContainsChecksum(int algorithm) {
 		// X25519, X448 and the RFC 9980 ML-KEM composites wrap the bare session key, without checksum
-		return algorithm != IPublicKeyAlgorithmTags.X25519 && algorithm != IPublicKeyAlgorithmTags.X448 && algorithm != IPublicKeyAlgorithmTags.MLKEM768_X25519 && algorithm != IPublicKeyAlgorithmTags.MLKEM1024_X448;
+		return algorithm != IPublicKeyAlgorithmTags.X25519 && algorithm != IPublicKeyAlgorithmTags.X448 && algorithm != IPublicKeyAlgorithmTags.Mlkem768X25519 && algorithm != IPublicKeyAlgorithmTags.Mlkem1024X448;
 	}
 
-	/*
-	 * Open an input stream which will provide the decrypted data protected by this object.
-	 *
-	 * @param dataDecryptorFactory decryptor factory to use to recover the session data and provide the stream.
-	 * @return the resulting input stream
-	 * @throws PGPException if the session data cannot be recovered or the stream cannot be created.
-	 */
+	/// <summary>Open an input stream which will provide the decrypted data protected by this object.</summary>
+	/// <param name="dataDecryptorFactory">decryptor factory to use to recover the session data and provide the stream.</param>
+	/// <returns>the resulting input stream</returns>
+	/// <exception cref="PgpException">if the session data cannot be recovered or the stream cannot be created.</exception>
 	public virtual InputStream GetDataStream(IPublicKeyDataDecryptorFactory dataDecryptorFactory) {
 		return GetDataStream(dataDecryptorFactory, GetSessionKey(dataDecryptorFactory));
 	}
 
-	/*
-	 * @deprecated will be removed in 1.74, use PGPEncryptedDataList.extractSessionKeyEncryptedData() and then apply the dataDecryptorFactory.
-	 */
+	/// <remarks>
+	/// Deprecated. will be removed in 1.74, use PGPEncryptedDataList.extractSessionKeyEncryptedData() and then apply the dataDecryptorFactory.
+	/// </remarks>
 	public virtual InputStream GetDataStream(ISessionKeyDataDecryptorFactory dataDecryptorFactory) {
-		return GetDataStream(dataDecryptorFactory, dataDecryptorFactory.GetSessionKey());
+		return GetDataStream(dataDecryptorFactory, dataDecryptorFactory.SessionKey);
 	}
 
-	/*
-	 * Open an input stream which will provide the decrypted data protected by this object.
-	 *
-	 * @param dataDecryptorFactory decryptor factory to use to recover the session data and provide the stream.
-	 * @param sessionKey           the session key for the stream.
-	 * @return the resulting input stream
-	 * @throws PGPException if the session data cannot be recovered or the stream cannot be created.
-	 */
+	/// <summary>Open an input stream which will provide the decrypted data protected by this object.</summary>
+	/// <param name="dataDecryptorFactory">decryptor factory to use to recover the session data and provide the stream.</param>
+	/// <param name="sessionKey">the session key for the stream.</param>
+	/// <returns>the resulting input stream</returns>
+	/// <exception cref="PgpException">if the session data cannot be recovered or the stream cannot be created.</exception>
 	private InputStream GetDataStream(IPgpDataDecryptorFactory dataDecryptorFactory, PgpSessionKey sessionKey) {
-		if (sessionKey.GetAlgorithm() == ISymmetricKeyAlgorithmTags.NULL) {
+		if (sessionKey.Algorithm == ISymmetricKeyAlgorithmTags.Null) {
 			return Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream());
 		}
 		try {
@@ -153,7 +137,7 @@ public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 			// OpenPGP V5 style AEAD
 			if (encData is AeadEncDataPacket) {
 				AeadEncDataPacket aeadData = (AeadEncDataPacket)encData;
-				if ((sbyte)aeadData.Algorithm != sessionKey.GetAlgorithm()) {
+				if ((sbyte)aeadData.Algorithm != sessionKey.Algorithm) {
 					throw new PgpException("session key and AEAD algorithm mismatch");
 				}
 				IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(aeadData, sessionKey);
@@ -164,7 +148,7 @@ public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 					SymmetricEncIntegrityPacket seipd = (SymmetricEncIntegrityPacket)encData;
 					// SEIPD v1 (OpenPGP v4)
 					if (seipd.Version == SymmetricEncIntegrityPacket.Version1) {
-						IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(true, sessionKey.GetAlgorithm(), sessionKey.GetKey());
+						IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(true, sessionKey.Algorithm, sessionKey.Key);
 						ProcessSymmetricEncIntegrityPacketDataStream(true, dataDecryptor, encIn, false);
 					}
 					else {
@@ -173,7 +157,7 @@ public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 					}
 				}
 				else {
-					IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(false, sessionKey.GetAlgorithm(), sessionKey.GetKey());
+					IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(false, sessionKey.Algorithm, sessionKey.Key);
 					ProcessSymmetricEncIntegrityPacketDataStream(false, dataDecryptor, encIn, false);
 				}
 				//

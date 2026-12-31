@@ -3,23 +3,19 @@ namespace Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * a class that provides a basic DES engine.
- */
+/// <summary>a class that provides a basic DES engine.</summary>
 public partial class DesBase {
 	protected const int BLOCK_SIZE = 8;
 
-	/*
-	 * standard constructor.
-	 */
+	/// <summary>standard constructor.</summary>
 	public DesBase() {
 	}
 
-	/*
-	 * what follows is mainly taken from "Applied Cryptography", by
-	 * Bruce Schneier, however it also bears great resemblance to Richard
-	 * Outerbridge's D3DES...
-	 */
+	/// <summary>
+	/// what follows is mainly taken from "Applied Cryptography", by
+	/// Bruce Schneier, however it also bears great resemblance to Richard
+	/// Outerbridge's D3DES...
+	/// </summary>
 	//    private static final short[]    Df_Key =
 	//        {
 	//            0x01,0x23,0x45,0x67,0x89,0xab,0xcd,0xef,
@@ -55,13 +51,13 @@ public partial class DesBase {
 
 	private static readonly int[] SP8 = new int[] { 0x10001040, 0x00001000, 0x00040000, 0x10041040, 0x10000000, 0x10001040, 0x00000040, 0x10000000, 0x00040040, 0x10040000, 0x10041040, 0x00041000, 0x10041000, 0x00041040, 0x00001000, 0x00000040, 0x10040000, 0x10000040, 0x10001000, 0x00001040, 0x00041000, 0x00040040, 0x10040040, 0x10041000, 0x00001040, 0x00000000, 0x00000000, 0x10040040, 0x10000040, 0x10001000, 0x00041040, 0x00040000, 0x00041040, 0x00040000, 0x10041000, 0x00001000, 0x00000040, 0x10040040, 0x00001000, 0x00041040, 0x10001000, 0x00000040, 0x10000040, 0x10040000, 0x10040040, 0x10000000, 0x00040000, 0x10001040, 0x00000000, 0x10041040, 0x00040040, 0x10000040, 0x10040000, 0x10001000, 0x10001040, 0x00000000, 0x10041040, 0x00041000, 0x00041000, 0x00001040, 0x00001040, 0x00040040, 0x10000000, 0x10041000 };
 
-	/*
-	 * generate an integer based working key based on our secret key
-	 * and what we processing we are planning to do.
-	 *
-	 * Acknowledgements for this routine go to James Gillogly &amp; Phil Karn.
-	 *         (whoever, and wherever they are!).
-	 */
+	/// <summary>
+	/// generate an integer based working key based on our secret key
+	/// and what we processing we are planning to do.
+	///
+	/// Acknowledgements for this routine go to James Gillogly &amp; Phil Karn.
+	///         (whoever, and wherever they are!).
+	/// </summary>
 	protected virtual int[] GenerateWorkingKey(bool encrypting, byte[] key) {
 		int[] newKey = new int[32];
 		bool[] pc1m = new bool[56];
@@ -123,9 +119,7 @@ public partial class DesBase {
 		return newKey;
 	}
 
-	/*
-	 * the DES engine.
-	 */
+	/// <summary>the DES engine.</summary>
 	protected virtual void DesFunc(int[] wKey, byte[] @in, int inOff, byte[] @out, int outOff) {
 		int work;
 		int right;

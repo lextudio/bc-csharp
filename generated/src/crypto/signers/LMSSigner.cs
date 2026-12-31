@@ -17,17 +17,16 @@ public partial class LmsSigner : ISigner {
 
 	private ILmsContextBasedVerifier pubKey;
 
-	/*
-	 * Initialise for signing or verification. A {@link ParametersWithRandom} wrapper is accepted
-	 * and unwrapped, so a caller that supplies a random - as the operator builders do whenever
-	 * setSecureRandom() has been called - is not refused; the random itself is not used. The
-	 * message randomiser C is derived from the key's seed and the one-time index (RFC 8554
-	 * sec. 4.2, following the reference implementation), so it is deterministic and cannot repeat
-	 * while q does not.
-	 *
-	 * @param forSigning true for signing, false for verification.
-	 * @param param the key, optionally wrapped in {@link ParametersWithRandom}.
-	 */
+	/// <summary>
+	/// Initialise for signing or verification. A <see cref="ParametersWithRandom"/> wrapper is accepted
+	/// and unwrapped, so a caller that supplies a random - as the operator builders do whenever
+	/// setSecureRandom() has been called - is not refused; the random itself is not used. The
+	/// message randomiser C is derived from the key's seed and the one-time index (RFC 8554
+	/// sec. 4.2, following the reference implementation), so it is deterministic and cannot repeat
+	/// while q does not.
+	/// </summary>
+	/// <param name="forSigning">true for signing, false for verification.</param>
+	/// <param name="param">the key, optionally wrapped in <see cref="ParametersWithRandom"/>.</param>
 	public virtual void Init(bool forSigning, ICipherParameters param) {
 		// clear both first: a re-init only assigned the key for the mode being set, so a signer
 		// initialised for verification kept the private key from an earlier signing init and would
@@ -73,13 +72,13 @@ public partial class LmsSigner : ISigner {
 				pubKey = (LmsPublicKeyParameters)param;
 			}
 		}
-		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("LMS", GetSigParameters(param).GetClassicalSecurityStrength(), param, forSigning));
+		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("LMS", GetSigParameters(param).ClassicalSecurityStrength, param, forSigning));
 		Reset();
 	}
 
 	private static LMSigParameters GetSigParameters(ICipherParameters key) {
 		if (key is HssPrivateKeyParameters) {
-			return ((HssPrivateKeyParameters)key).GetLmsParameters()[0].GetLMSigParam();
+			return ((HssPrivateKeyParameters)key).LmsParameters[0].LMSigParam;
 		}
 		if (key is HssPublicKeyParameters) {
 			return ((HssPublicKeyParameters)key).LmsPublicKey.SigParameters;
@@ -90,17 +89,18 @@ public partial class LmsSigner : ISigner {
 		return ((LmsPublicKeyParameters)key).SigParameters;
 	}
 
-	/*
-	 * Sign the passed in message. This is the one-shot form; it must not be mixed with the
-	 * buffered form, so a call made with data already absorbed through {@link #update(byte)} is
-	 * refused rather than silently discarding it - call {@link #reset()} first, or use
-	 * {@link #generateSignature()} to sign what was buffered.
-	 *
-	 * @param message the message to be signed.
-	 * @return the signature.
-	 * @throws IllegalStateException if a buffered message is present, or the signer is not
-	 * initialised for signing.
-	 */
+	/// <summary>
+	/// Sign the passed in message. This is the one-shot form; it must not be mixed with the
+	/// buffered form, so a call made with data already absorbed through <see cref="LmsSigner.Update"/> is
+	/// refused rather than silently discarding it - call <see cref="LmsSigner.Reset"/> first, or use
+	/// <see cref="LmsSigner.GenerateSignature"/> to sign what was buffered.
+	/// </summary>
+	/// <param name="message">the message to be signed.</param>
+	/// <returns>the signature.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalStateException</c> if a buffered message is present, or the signer is not
+	/// initialised for signing.
+	/// </remarks>
 	public virtual byte[] GenerateSignature(byte[] message) {
 		if (buffer.Size() != 0) {
 			throw new System.InvalidOperationException("buffered message present: call reset() or use generateSignature()");
@@ -118,19 +118,20 @@ public partial class LmsSigner : ISigner {
 		return signature;
 	}
 
-	/*
-	 * Verify the passed in signature against the passed in message. This is the one-shot form; it
-	 * must not be mixed with the buffered form, so a call made with data already absorbed through
-	 * {@link #update(byte)} is refused rather than silently discarding it - call
-	 * {@link #reset()} first, or use {@link #verifySignature(byte[])} to verify what was
-	 * buffered.
-	 *
-	 * @param message the message the signature is claimed to be over.
-	 * @param signature the candidate signature.
-	 * @return true if the signature verifies, false otherwise.
-	 * @throws IllegalStateException if a buffered message is present, or the signer is not
-	 * initialised for verification.
-	 */
+	/// <summary>
+	/// Verify the passed in signature against the passed in message. This is the one-shot form; it
+	/// must not be mixed with the buffered form, so a call made with data already absorbed through
+	/// <see cref="LmsSigner.Update"/> is refused rather than silently discarding it - call
+	/// <see cref="LmsSigner.Reset"/> first, or use <see cref="LmsSigner.VerifySignature"/> to verify what was
+	/// buffered.
+	/// </summary>
+	/// <param name="message">the message the signature is claimed to be over.</param>
+	/// <param name="signature">the candidate signature.</param>
+	/// <returns>true if the signature verifies, false otherwise.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalStateException</c> if a buffered message is present, or the signer is not
+	/// initialised for verification.
+	/// </remarks>
 	public virtual bool VerifySignature(byte[] message, byte[] signature) {
 		if (buffer.Size() != 0) {
 			throw new System.InvalidOperationException("buffered message present: call reset() or use verifySignature(byte[])");
@@ -153,10 +154,10 @@ public partial class LmsSigner : ISigner {
 		return pubKey.Verify(context);
 	}
 
-	/*
-	 * Absorb a byte of the message to be signed or verified. The buffered message is consumed by
-	 * {@link #generateSignature()} / {@link #verifySignature(byte[])}, which reset the buffer.
-	 */
+	/// <summary>
+	/// Absorb a byte of the message to be signed or verified. The buffered message is consumed by
+	/// <see cref="LmsSigner.GenerateSignature"/> / <see cref="LmsSigner.VerifySignature"/>, which reset the buffer.
+	/// </summary>
 	public virtual void Update(byte b) {
 		buffer.Write((sbyte)b);
 	}

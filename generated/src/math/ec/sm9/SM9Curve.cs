@@ -13,17 +13,18 @@ using GlvTypeBParameters = Org.BouncyCastle.Math.EC.Endo.GlvTypeBParameters;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ScalarSplitParameters = Org.BouncyCastle.Math.EC.Endo.ScalarSplitParameters;
+using Sm9EncMasterPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.Sm9EncMasterPublicKeyParameters;
 using Sm9p256v1Curve = Org.BouncyCastle.Math.EC.Custom.GM.Sm9p256v1Curve;
+using Sm9p256v1Field = Org.BouncyCastle.Math.EC.Custom.GM.Sm9p256v1Field;
 
-/*
- * Fixed system parameters of the SM9 256-bit BN curve (GM/T 0044.5-2016, clause 1).
- * <p>
- * Curve E: y^2 = x^3 + 5 over F_q. G1 is E(F_q) itself, with generator P1 - the curve has
- * prime order N, so its cofactor is 1 and every point on it other than infinity is in G1; G2
- * is the order-N subgroup of the sextic twist E'(F_p2): y^2 = x^3 + 5u, with generator P2,
- * whose cofactor is not 1 (see {@link SM9G2Point#isInSubgroup()}). The R-ate pairing
- * e: G1 x G2 -&gt; G_T uses loop parameter 6t+2.
- */
+/// <summary>Fixed system parameters of the SM9 256-bit BN curve (GM/T 0044.5-2016, clause 1).</summary>
+/// <remarks>
+/// Curve E: y^2 = x^3 + 5 over F_q. G1 is E(F_q) itself, with generator P1 - the curve has
+/// prime order N, so its cofactor is 1 and every point on it other than infinity is in G1; G2
+/// is the order-N subgroup of the sextic twist E'(F_p2): y^2 = x^3 + 5u, with generator P2,
+/// whose cofactor is not 1 (see <see cref="Sm9g2Point.IsInSubgroup"/>). The R-ate pairing
+/// e: G1 x G2 -&gt; G_T uses loop parameter 6t+2.
+/// </remarks>
 public partial class Sm9Curve {
 	// BN parameter t and the R-ate Miller loop constant 6t+2 (GM/T 0044.5).
 	internal static readonly BigInteger T = new BigInteger("600000000058F98A", 16);
@@ -34,11 +35,11 @@ public partial class Sm9Curve {
 	// curve (fixed-limb Nat256 field) rather than the generic BigInteger ECCurve.Fp.
 	public static readonly ECCurve G1 = new Sm9p256v1Curve();
 
-	/*
-	 * The group order N, shared by G1, G2 and G_T. Taken from the G1 curve, which already carries
-	 * it as its order, rather than transcribed a second time - two hand-copied hex strings had
-	 * nothing to keep them the same.
-	 */
+	/// <summary>
+	/// The group order N, shared by G1, G2 and G_T. Taken from the G1 curve, which already carries
+	/// it as its order, rather than transcribed a second time - two hand-copied hex strings had
+	/// nothing to keep them the same.
+	/// </summary>
 	public static readonly BigInteger N = G1.Order;
 
 	public static readonly ECPoint P1 = G1.CreatePoint(new BigInteger("93DE051D62BF718FF5ED0704487D01D6E1E4086909DC3280E8C4E4817C66DDDD", 16), new BigInteger("21FE8DDA4F21E607631065125C395BBC1C1C00CBFA6024350C464CD70A3EA616", 16));
@@ -47,10 +48,10 @@ public partial class Sm9Curve {
 	// standard prints the u-coefficient (high dim) first.
 	public static readonly Sm9g2Point P2 = new Sm9g2Point(new Fp2(new BigInteger("3722755292130B08D2AAB97FD34EC120EE265948D19C17ABF9B7213BAF82D65B", 16), new BigInteger("85AEF3D078640C98597B6027B441A01FF1DD2C190F5E93C454806C11D8806141", 16)), new Fp2(new BigInteger("A7CF28D519BE3DA65F3170153D278FF247EFBA98A71A08116215BBA5C999A7C7", 16), new BigInteger("17509B092E845C1266BA0D262CBEE6ED0736A96FA347C8BD856DC76B84EBEB96", 16)));
 
-	/*
-	 * The width in bits of every scalar and exponent {@link #blind} returns: its top bit, bit 319,
-	 * is always set.
-	 */
+	/// <summary>
+	/// The width in bits of every scalar and exponent <c>blind</c> returns: its top bit, bit 319,
+	/// is always set.
+	/// </summary>
 	internal const int BLINDED_BITS = 320;
 
 	private const long M = 0xFFFFFFFFL;
@@ -62,26 +63,27 @@ public partial class Sm9Curve {
 	// N as 32-bit words, least significant first, which blind adds r times
 	private static readonly int[] N_WORDS = ((int[])(object)Nat.FromBigInteger(256, N));
 
-	/*
-	 * k + r*N for a fresh random r, as the {@link #BLINDED_BITS} bits of ten 32-bit words, least
-	 * significant first, for the exponentiation and the multiplications that raise to or multiply
-	 * by a secret, {@link Fp12#powSecureFixedBase}, {@link SM9G2Point#multiply},
-	 * {@link #multiplySecure} and {@link #sumOfTwoMultipliesSecure}. Every element they apply it to
-	 * has order dividing N, so the result stands for k. ({@link Fp12#powSecure}, which splits its
-	 * exponent into four through the Frobenius, would split k + r*N as it splits k, and blinds the
-	 * split instead.)
-	 * <p>
-	 * r is drawn from [ceil(2^319 / N), ceil(2^319 / N) + 2^63), which puts k + r*N in
-	 * [2^319, 2^320) for every k below 2^256: N is about 0.71 * 2^256, so the largest r gives less
-	 * than 1.72 * 2^319. The blinded value therefore always has exactly {@link #BLINDED_BITS} bits,
-	 * and each runs over it the same number of steps from the same leading bit whatever k is,
-	 * where a draw that only pinned r's own top bit left the blinded value's leading bit at 318 or
-	 * 319, depending on r. The sum is formed on the fixed-width words, in the same steps whatever k
-	 * is, where BigInteger's addition carried through as many words as the carry reached.
-	 */
+	/// <summary>
+	/// k + r*N for a fresh random r, as the <c>BLINDED_BITS</c> bits of ten 32-bit words, least
+	/// significant first, for the exponentiation and the multiplications that raise to or multiply
+	/// by a secret, <see cref="Fp12.PowSecureFixedBase"/>, <see cref="Sm9g2Point.Multiply"/>,
+	/// <see cref="Sm9Curve.MultiplySecure"/> and <see cref="Sm9Curve.SumOfTwoMultipliesSecure"/>. Every element they apply it to
+	/// has order dividing N, so the result stands for k. (<see cref="Fp12.PowSecure"/>, which splits its
+	/// exponent into four through the Frobenius, would split k + r*N as it splits k, and blinds the
+	/// split instead.)
+	/// </summary>
+	/// <remarks>
+	/// r is drawn from [ceil(2^319 / N), ceil(2^319 / N) + 2^63), which puts k + r*N in
+	/// [2^319, 2^320) for every k below 2^256: N is about 0.71 * 2^256, so the largest r gives less
+	/// than 1.72 * 2^319. The blinded value therefore always has exactly <c>BLINDED_BITS</c> bits,
+	/// and each runs over it the same number of steps from the same leading bit whatever k is,
+	/// where a draw that only pinned r's own top bit left the blinded value's leading bit at 318 or
+	/// 319, depending on r. The sum is formed on the fixed-width words, in the same steps whatever k
+	/// is, where BigInteger's addition carried through as many words as the carry reached.
+	/// </remarks>
 	internal static int[] Blind(BigInteger k) {
 		byte[] sBytes = new byte[8];
-		CryptoServicesRegistrar.GetSecureRandom().NextBytes(sBytes);
+		CryptoServicesRegistrar.SecureRandom.NextBytes(sBytes);
 		sBytes[0] = unchecked((byte)(sBytes[0] & (0x7F)));
 		// r = ceil(2^319 / N) + s for the draw s, in three words, the third 0 or 1
 		long c = (BLIND_BASE[0] & M) + (Pack.BigEndianToInt(sBytes, 4) & M);
@@ -133,22 +135,23 @@ public partial class Sm9Curve {
 		return d;
 	}
 
-	/*
-	 * Encode a G1 point as x || y (32 bytes each, big-endian), the affine-coordinate
-	 * form SM9 concatenates into KDF/MAC inputs and ciphertexts (no 0x04 prefix).
-	 */
+	/// <summary>
+	/// Encode a G1 point as x || y (32 bytes each, big-endian), the affine-coordinate
+	/// form SM9 concatenates into KDF/MAC inputs and ciphertexts (no 0x04 prefix).
+	/// </summary>
 	public static byte[] G1ToBytes(ECPoint p) {
 		ECPoint n = p.Normalize();
 		return Arrays.Concatenate(BigIntegers.AsUnsignedByteArray(32, n.AffineXCoord.ToBigInteger()), BigIntegers.AsUnsignedByteArray(32, n.AffineYCoord.ToBigInteger()));
 	}
 
-	/*
-	 * Reconstruct a G1 point from its 64-byte x || y encoding at {@code off}. The caller is
-	 * responsible for validating the result (e.g. {@link ECPoint#isValid()}).
-	 *
-	 * @throws IllegalArgumentException if fewer than 64 bytes are available at {@code off}, or
-	 * a coordinate is not below q.
-	 */
+	/// <summary>
+	/// Reconstruct a G1 point from its 64-byte x || y encoding at <c>off</c>. The caller is
+	/// responsible for validating the result (e.g. <see cref="ECPoint.IsValid"/>).
+	/// </summary>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if fewer than 64 bytes are available at <c>off</c>, or
+	/// a coordinate is not below q.
+	/// </remarks>
 	public static ECPoint G1FromBytes(byte[] b, int off) {
 		if (off < 0 || b.Length - off < 64) {
 			// Arrays.copyOfRange pads a range running past the end with zeros, so a short input
@@ -171,53 +174,55 @@ public partial class Sm9Curve {
 		return (new BigInteger(1, Arrays.CopyOfRange(b, off, off + 32))).CompareTo(G1.Field.Characteristic) >= 0;
 	}
 
-	/*
-	 * Constant-time G1 scalar multiplication by a <b>secret</b> scalar, for a point that is
-	 * multiplied by many: the generator P1, which the KGC multiplies by the encryption master
-	 * secret and by each signing key's t2, and a user's signing key ds, which each signature
-	 * multiplies by its l. It runs Lim and Lee's comb over a table of thirty-two multiples of the
-	 * point and their doubles, 4 KB, which is made the first time the point is multiplied and kept
-	 * with it, so that later multiplications of the same point skip it. The comb reads the scalar
-	 * blinded with a random multiple of N into 320 bits, carries the entries it reads by a random
-	 * factor drawn for the call, reads each entry by a full scan of the table from an entry drawn at
-	 * random, and takes the running point at infinity or equal to the entry it adds by the same steps
-	 * as any other - the entry itself, or its double, which the table holds beside it - so that
-	 * neither the steps it takes, the memory it reads nor the values it computes on follow the
-	 * scalar's digits from call to call.
-	 * <p>
-	 * NOTE: the multiplication computes in F_q on fixed-width limbs in Montgomery form, as the
-	 * pairing does and as G1's field {@link org.bouncycastle.math.ec.custom.gm.SM9P256V1Field}
-	 * does, in arithmetic that runs the same instructions whatever values it is given - its
-	 * reduction below q included, which BouncyCastle's other custom prime-field curves make by a
-	 * conditional subtraction.
-	 * <p>
-	 * The result is checked to lie on the curve, as BouncyCastle's multipliers check theirs, and one
-	 * that does not - a fault in the table kept with the point, or in the running point - is refused
-	 * with an IllegalStateException rather than returned.
-	 */
+	/// <summary>
+	/// Constant-time G1 scalar multiplication by a secret scalar, for a point that is
+	/// multiplied by many: the generator P1, which the KGC multiplies by the encryption master
+	/// secret and by each signing key's t2, and a user's signing key ds, which each signature
+	/// multiplies by its l. It runs Lim and Lee's comb over a table of thirty-two multiples of the
+	/// point and their doubles, 4 KB, which is made the first time the point is multiplied and kept
+	/// with it, so that later multiplications of the same point skip it. The comb reads the scalar
+	/// blinded with a random multiple of N into 320 bits, carries the entries it reads by a random
+	/// factor drawn for the call, reads each entry by a full scan of the table from an entry drawn at
+	/// random, and takes the running point at infinity or equal to the entry it adds by the same steps
+	/// as any other - the entry itself, or its double, which the table holds beside it - so that
+	/// neither the steps it takes, the memory it reads nor the values it computes on follow the
+	/// scalar's digits from call to call.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// NOTE: the multiplication computes in F_q on fixed-width limbs in Montgomery form, as the
+	/// pairing does and as G1's field <see cref="Sm9p256v1Field"/>
+	/// does, in arithmetic that runs the same instructions whatever values it is given - its
+	/// reduction below q included, which BouncyCastle's other custom prime-field curves make by a
+	/// conditional subtraction.
+	/// </para><para>
+	/// The result is checked to lie on the curve, as BouncyCastle's multipliers check theirs, and one
+	/// that does not - a fault in the table kept with the point, or in the running point - is refused
+	/// with an IllegalStateException rather than returned.</para>
+	/// </remarks>
 	public static ECPoint MultiplySecure(ECPoint p, BigInteger k) {
 		CheckArguments(p, k);
 		return CheckResult(Sm9g1Multiplier.Comb(p, k));
 	}
 
-	/*
-	 * Constant-time [a]p + [b]q in G1 for <b>secret</b> scalars a and b and two points each multiplied
-	 * by many: [r h1]P1 + [r]P_pub-e, which is [r]Q for the recipient's point
-	 * Q = [h1]P1 + P_pub-e that encryption and encapsulation multiply by their ephemeral r, h1 being
-	 * the hash of the recipient's identity, and for the peer's point the key exchange multiplies (see
-	 * {@link org.bouncycastle.crypto.params.SM9EncMasterPublicKeyParameters#multiplyRecipientPoint}).
-	 * It runs {@link #multiplySecure}'s comb over both points' tables at once, each column doubling
-	 * the running point once and adding the entry its bits pick out of each table, so that the two
-	 * multiplications share their doublings and the one inversion that brings the sum to affine
-	 * coordinates, and keeps each point's table with the point, as {@link #multiplySecure} does:
-	 * P1's, which the KGC's multiplications of P1 read as well, and the master public key's, made the
-	 * first time the key is multiplied. Each scalar is blinded with its own random multiple of N, the
-	 * entries of both tables are carried by the one random factor drawn for the call, and each is
-	 * read by a full scan of its table from an entry drawn at random, as the comb reads them for one
-	 * point; the running point at infinity, or equal to the entry it adds, is taken by the same
-	 * steps as any other, whichever table the entry is read from. The result is checked to lie on
-	 * the curve, as {@link #multiplySecure}'s is.
-	 */
+	/// <summary>
+	/// Constant-time [a]p + [b]q in G1 for secret scalars a and b and two points each multiplied
+	/// by many: [r h1]P1 + [r]P_pub-e, which is [r]Q for the recipient's point
+	/// Q = [h1]P1 + P_pub-e that encryption and encapsulation multiply by their ephemeral r, h1 being
+	/// the hash of the recipient's identity, and for the peer's point the key exchange multiplies (see
+	/// <see cref="Sm9EncMasterPublicKeyParameters.MultiplyRecipientPoint"/>).
+	/// It runs <see cref="Sm9Curve.MultiplySecure"/>'s comb over both points' tables at once, each column doubling
+	/// the running point once and adding the entry its bits pick out of each table, so that the two
+	/// multiplications share their doublings and the one inversion that brings the sum to affine
+	/// coordinates, and keeps each point's table with the point, as <see cref="Sm9Curve.MultiplySecure"/> does:
+	/// P1's, which the KGC's multiplications of P1 read as well, and the master public key's, made the
+	/// first time the key is multiplied. Each scalar is blinded with its own random multiple of N, the
+	/// entries of both tables are carried by the one random factor drawn for the call, and each is
+	/// read by a full scan of its table from an entry drawn at random, as the comb reads them for one
+	/// point; the running point at infinity, or equal to the entry it adds, is taken by the same
+	/// steps as any other, whichever table the entry is read from. The result is checked to lie on
+	/// the curve, as <see cref="Sm9Curve.MultiplySecure"/>'s is.
+	/// </summary>
 	public static ECPoint SumOfTwoMultipliesSecure(ECPoint p, BigInteger a, ECPoint q, BigInteger b) {
 		CheckArguments(p, a);
 		CheckArguments(q, b);
@@ -227,7 +232,7 @@ public partial class Sm9Curve {
 	// AbstractECMultiplier's check of its result, which the comb, being no AbstractECMultiplier,
 	// makes here: an off-curve point is refused with the exception and message it gives
 	private static ECPoint CheckResult(ECPoint r) {
-		if (!r.IsValid()) {
+		if (!r.IsValid) {
 			throw new System.InvalidOperationException("Invalid result");
 		}
 		return r;
@@ -267,17 +272,17 @@ public partial class Sm9Curve {
 		return x.Add(y.ShiftRight(1)).Divide(y);
 	}
 
-	/*
-	 * G1 scalar multiplication by a <b>public</b> scalar of a <b>public</b> point: verification's
-	 * [h1]S, h1 the hash of the signer's identity and S the point the signature carries. It runs the
-	 * GLV method over the endomorphism (x, y) -&gt; (beta x, y) of G1, which is the multiplication by a
-	 * cube root of 1 mod N: the scalar is split into two of half its length, and the point and its
-	 * image are multiplied by them together, two interleaved windowed NAFs over some 128 bits, where
-	 * {@link ECPoint#multiply} runs one over all 256. Neither the steps it takes nor the entries it
-	 * reads are independent of the scalar and the point, and it keeps the multiples of the point it
-	 * makes, and the point's image, with the point: never for a private key, nor for any value
-	 * derived from one - {@link #multiplySecure} and {@link #sumOfTwoMultipliesSecure} are for those.
-	 */
+	/// <summary>
+	/// G1 scalar multiplication by a public scalar of a public point: verification's
+	/// [h1]S, h1 the hash of the signer's identity and S the point the signature carries. It runs the
+	/// GLV method over the endomorphism (x, y) -&gt; (beta x, y) of G1, which is the multiplication by a
+	/// cube root of 1 mod N: the scalar is split into two of half its length, and the point and its
+	/// image are multiplied by them together, two interleaved windowed NAFs over some 128 bits, where
+	/// <see cref="ECPoint.Multiply"/> runs one over all 256. Neither the steps it takes nor the entries it
+	/// reads are independent of the scalar and the point, and it keeps the multiples of the point it
+	/// makes, and the point's image, with the point: never for a private key, nor for any value
+	/// derived from one - <see cref="Sm9Curve.MultiplySecure"/> and <see cref="Sm9Curve.SumOfTwoMultipliesSecure"/> are for those.
+	/// </summary>
 	public static ECPoint MultiplyPublic(ECPoint p, BigInteger k) {
 		CheckArguments(p, k);
 		return G1_PUBLIC_MULTIPLIER.Multiply(p, k);
@@ -288,7 +293,7 @@ public partial class Sm9Curve {
 		// point whose order divides N - a point of another curve would come back as a wrong multiple
 		// of it - and the blinding takes a scalar of at most 256 bits; and the GLV multiplier reduces
 		// an over-wide scalar mod N and returns a multiple for it.
-		if (p == null || !G1.Equals(p.Curve) || !p.IsValid()) {
+		if (p == null || !G1.Equals(p.Curve) || !p.IsValid) {
 			throw new System.ArgumentException("base point is not a point of SM9's G1");
 		}
 		if (k == null || k.Signum() < 0 || k.BitLength() > N.BitLength()) {
@@ -296,24 +301,25 @@ public partial class Sm9Curve {
 		}
 	}
 
-	/*
-	 * Decode a G1 point from the 65-byte uncompressed form 0x04 || x || y that SM9 writes,
-	 * or from the one-octet 0x00 that encodes the point at infinity.
-	 * <p>
-	 * {@link ECCurve#decodePoint(byte[])} would also take the hybrid form
-	 * (0x06 / 0x07 || x || y), which carries the same coordinates behind a different prefix
-	 * byte and so gives every G1 key a second accepted encoding - the malleability already
-	 * closed for the signature's S component and for ciphertexts. The compressed form is
-	 * refused as well: GM/T 0044.1 7.1 makes the compressed and hybrid forms optional, and SM9
-	 * writes neither.
-	 * <p>
-	 * Infinity is decoded rather than refused here, so that a caller whose key may not be
-	 * the point at infinity rejects it in its own terms; no SM9 key may be, and each says
-	 * so where it is decoded.
-	 *
-	 * @param enc the encoded point.
-	 * @return the decoded point, which is on the curve.
-	 */
+	/// <summary>
+	/// Decode a G1 point from the 65-byte uncompressed form 0x04 || x || y that SM9 writes,
+	/// or from the one-octet 0x00 that encodes the point at infinity.
+	/// </summary>
+	/// <param name="enc">the encoded point.</param>
+	/// <returns>the decoded point, which is on the curve.</returns>
+	/// <remarks>
+	/// <para>
+	/// <see cref="ECCurve.DecodePoint"/> would also take the hybrid form
+	/// (0x06 / 0x07 || x || y), which carries the same coordinates behind a different prefix
+	/// byte and so gives every G1 key a second accepted encoding - the malleability already
+	/// closed for the signature's S component and for ciphertexts. The compressed form is
+	/// refused as well: GM/T 0044.1 7.1 makes the compressed and hybrid forms optional, and SM9
+	/// writes neither.
+	/// </para><para>
+	/// Infinity is decoded rather than refused here, so that a caller whose key may not be
+	/// the point at infinity rejects it in its own terms; no SM9 key may be, and each says
+	/// so where it is decoded.</para>
+	/// </remarks>
 	public static ECPoint G1FromUncompressed(byte[] enc) {
 		bool infinity = enc.Length == 1 && enc[0] == 0x00;
 		if (!infinity && (enc.Length != 65 || enc[0] != 0x04 || NotBelowQ(enc, 1) || NotBelowQ(enc, 33))) {

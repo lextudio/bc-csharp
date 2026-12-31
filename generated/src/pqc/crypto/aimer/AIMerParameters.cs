@@ -2,13 +2,13 @@ namespace Org.BouncyCastle.Pqc.Crypto.Aimer;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Parameter set for the AIMer PQC signature scheme (KpqC Round 2 submission).
- * The six NIST submission variants are exposed as the {@link #aimer128f},
- * {@link #aimer128s}, {@link #aimer192f}, {@link #aimer192s}, {@link #aimer256f}
- * and {@link #aimer256s} constants, covering NIST security categories 1/3/5 in
- * fast and short trade-off flavours.
- */
+/// <summary>
+/// Parameter set for the AIMer PQC signature scheme (KpqC Round 2 submission).
+/// The six NIST submission variants are exposed as the <see cref="AIMerParameters.aimer128f"/>,
+/// <see cref="AIMerParameters.aimer128s"/>, <see cref="AIMerParameters.aimer192f"/>, <see cref="AIMerParameters.aimer192s"/>, <see cref="AIMerParameters.aimer256f"/>
+/// and <see cref="AIMerParameters.aimer256s"/> constants, covering NIST security categories 1/3/5 in
+/// fast and short trade-off flavours.
+/// </summary>
 public partial class AIMerParameters {
 	private static readonly long[][] aim2_constants_128 = new long[][] { new long[] { 0x13198a2e03707344L, 0x243f6a8885a308d3L }, new long[] { 0x082efa98ec4e6c89L, unchecked((long)0xa4093822299f31d0UL) } };
 
@@ -155,93 +155,135 @@ public partial class AIMerParameters {
 	}
 
 	// Getters for all parameters
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
-	public virtual int GetSecurityBits() {
-		return securityBits;
+	public virtual int SecurityBits {
+		get {
+			return securityBits;
+		}
 	}
 
-	public virtual int GetSecurityBytes() {
-		return securityBytes;
+	public virtual int SecurityBytes {
+		get {
+			return securityBytes;
+		}
 	}
 
 	// AIM2 parameters
-	public virtual int GetAim2NumBitsField() {
-		return aim2NumBitsField;
+	public virtual int Aim2NumBitsField {
+		get {
+			return aim2NumBitsField;
+		}
 	}
 
-	public virtual int GetAim2NumBytesField() {
-		return aim2NumBytesField;
+	public virtual int Aim2NumBytesField {
+		get {
+			return aim2NumBytesField;
+		}
 	}
 
-	public virtual int GetAim2NumWordsField() {
-		return aim2NumWordsField;
+	public virtual int Aim2NumWordsField {
+		get {
+			return aim2NumWordsField;
+		}
 	}
 
-	public virtual int GetAim2NumBitsWord() {
-		return AIM2_NUM_BITS_WORD;
+	public virtual int Aim2NumBitsWord {
+		get {
+			return AIM2_NUM_BITS_WORD;
+		}
 	}
 
-	public virtual int GetAim2IVSize() {
-		return aim2IVSize;
+	public virtual int Aim2IVSize {
+		get {
+			return aim2IVSize;
+		}
 	}
 
-	public virtual int GetAim2NumInputSbox() {
-		return aim2NumInputSbox;
+	public virtual int Aim2NumInputSbox {
+		get {
+			return aim2NumInputSbox;
+		}
 	}
 
 	// AIMER parameters
-	public virtual int GetAimerSaltSize() {
-		return aimerSaltSize;
+	public virtual int AimerSaltSize {
+		get {
+			return aimerSaltSize;
+		}
 	}
 
-	public virtual int GetAimerSeedSize() {
-		return aimerSeedSize;
+	public virtual int AimerSeedSize {
+		get {
+			return aimerSeedSize;
+		}
 	}
 
-	public virtual int GetAimerCommitSize() {
-		return aimerCommitSize;
+	public virtual int AimerCommitSize {
+		get {
+			return aimerCommitSize;
+		}
 	}
 
-	public virtual int GetAimerL() {
-		return aimerL;
+	public virtual int AimerL {
+		get {
+			return aimerL;
+		}
 	}
 
-	public virtual int GetAimerT() {
-		return aimerT;
+	public virtual int AimerT {
+		get {
+			return aimerT;
+		}
 	}
 
-	public virtual int GetAimerN() {
-		return aimerN;
+	public virtual int AimerN {
+		get {
+			return aimerN;
+		}
 	}
 
-	public virtual int GetAimerLogN() {
-		return aimerLogN;
+	public virtual int AimerLogN {
+		get {
+			return aimerLogN;
+		}
 	}
 
 	// Key and signature sizes
-	public virtual int GetSessionKeySize() {
-		return securityBits;
-		// For KEM, session key size = security bits
+	public virtual int SessionKeySize {
+		get {
+			return securityBits;
+			// For KEM, session key size = security bits
+		}
 	}
 
-	public virtual int GetPublicKeyBytes() {
-		return publicKeyBytes;
+	public virtual int PublicKeyBytes {
+		get {
+			return publicKeyBytes;
+		}
 	}
 
-	public virtual int GetSecretKeyBytes() {
-		return secretKeyBytes;
+	public virtual int SecretKeyBytes {
+		get {
+			return secretKeyBytes;
+		}
 	}
 
-	public virtual int GetSignatureBytes() {
-		return signatureBytes;
+	public virtual int SignatureBytes {
+		get {
+			return signatureBytes;
+		}
 	}
 
 	// Helper methods for derived calculations
-	public virtual int GetNumFieldElementsPerMatrix() {
-		// Each matrix in AIMER is N x N over GF(2^securityBits)
-		return aimerN * aimerN;
+	public virtual int NumFieldElementsPerMatrix {
+		get {
+			// Each matrix in AIMER is N x N over GF(2^securityBits)
+			return aimerN * aimerN;
+		}
 	}
 }

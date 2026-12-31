@@ -7,7 +7,7 @@ public partial class Tables8kKgcmMultiplier_256 : IKgcmMultiplier {
 
 	public virtual void Init(long[] H) {
 		if (T == null) {
-			T = Arrays.New<long>(256, KgcmUtil_256.SIZE);
+			T = Arrays.New<long>(256, KgcmUtil_256.Size);
 		}
 		else if (KgcmUtil_256.Equal(H, T[1])) {
 			return;
@@ -24,9 +24,9 @@ public partial class Tables8kKgcmMultiplier_256 : IKgcmMultiplier {
 	}
 
 	public virtual void MultiplyH(long[] z) {
-		long[] r = new long[KgcmUtil_256.SIZE];
-		KgcmUtil_256.Copy(T[(int)(z[KgcmUtil_256.SIZE - 1] >>> 56) & 0xFF], r);
-		for (int i = (KgcmUtil_256.SIZE << 3) - 2; i >= 0; --i) {
+		long[] r = new long[KgcmUtil_256.Size];
+		KgcmUtil_256.Copy(T[(int)(z[KgcmUtil_256.Size - 1] >>> 56) & 0xFF], r);
+		for (int i = (KgcmUtil_256.Size << 3) - 2; i >= 0; --i) {
 			KgcmUtil_256.MultiplyX8(r, r);
 			KgcmUtil_256.Add(T[(int)(z[i >>> 3] >>> ((i & 7) << 3)) & 0xFF], r, r);
 		}

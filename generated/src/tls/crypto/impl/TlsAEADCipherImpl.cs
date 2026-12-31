@@ -2,50 +2,38 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Base interface for services supporting AEAD encryption/decryption.
- */
-public partial interface TlsAeadCipherImpl {
-	/*
-	 * Set the key to be used by the AEAD cipher implementation supporting this service.
-	 *
-	 * @param key array holding the AEAD cipher key.
-	 * @param keyOff offset into the array the key starts at.
-	 * @param keyLen length of the key in the array.
-	 */
+/// <summary>Base interface for services supporting AEAD encryption/decryption.</summary>
+public partial interface ITlsAeadCipherImpl {
+	/// <summary>Set the key to be used by the AEAD cipher implementation supporting this service.</summary>
+	/// <param name="key">array holding the AEAD cipher key.</param>
+	/// <param name="keyOff">offset into the array the key starts at.</param>
+	/// <param name="keyLen">length of the key in the array.</param>
 	void SetKey(byte[] key, int keyOff, int keyLen);
 
-	/*
-	 * Initialise the parameters for the AEAD operator.
-	 *
-	 * @param nonce the nonce.
-	 * @param macSize MAC size in bytes.
-	 * @throws IOException if the parameters are inappropriate.
-	 */
+	/// <summary>Initialise the parameters for the AEAD operator.</summary>
+	/// <param name="nonce">the nonce.</param>
+	/// <param name="macSize">MAC size in bytes.</param>
+	/// <remarks>Throws <c>IOException</c> if the parameters are inappropriate.</remarks>
 	void Init(byte[] nonce, int macSize) {
 	}
 
-	/*
-	 * Return the maximum size of the output for input of inputLength bytes.
-	 *
-	 * @param inputLength the length (in bytes) of the proposed input.
-	 * @return the maximum size of the output.
-	 */
+	/// <summary>Return the maximum size of the output for input of inputLength bytes.</summary>
+	/// <param name="inputLength">the length (in bytes) of the proposed input.</param>
+	/// <returns>the maximum size of the output.</returns>
 	int GetOutputSize(int inputLength);
 
-	/*
-	 * Perform the cipher encryption/decryption returning the output in output.
-	 * <p>
-	 * Note: we have to use doFinal() here as it is the only way to guarantee output from the underlying cipher.
-	 * </p>
-	 * @param additionalData any additional data to be included in the MAC calculation.
-	 * @param input array holding input data to the cipher.
-	 * @param inputOffset offset into input array data starts at.
-	 * @param inputLength length of the input data in the array.
-	 * @param output array to hold the cipher output.
-	 * @param outputOffset offset into output array to start saving output.
-	 * @return the amount of data written to output.
-	 * @throws IOException in case of failure.
-	 */
+	/// <summary>Perform the cipher encryption/decryption returning the output in output.</summary>
+	/// <param name="additionalData">any additional data to be included in the MAC calculation.</param>
+	/// <param name="input">array holding input data to the cipher.</param>
+	/// <param name="inputOffset">offset into input array data starts at.</param>
+	/// <param name="inputLength">length of the input data in the array.</param>
+	/// <param name="output">array to hold the cipher output.</param>
+	/// <param name="outputOffset">offset into output array to start saving output.</param>
+	/// <returns>the amount of data written to output.</returns>
+	/// <remarks>
+	/// <para>
+	/// Note: we have to use doFinal() here as it is the only way to guarantee output from the underlying cipher.
+	/// </para><para>Throws <c>IOException</c> in case of failure.</para>
+	/// </remarks>
 	int DoFinal(byte[] additionalData, byte[] input, int inputOffset, int inputLength, byte[] output, int outputOffset);
 }

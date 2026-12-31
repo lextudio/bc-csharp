@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Sharpen;
 using IDerivationParameters = Org.BouncyCastle.Crypto.IDerivationParameters;
 
-/*
- * parameters for mask derivation functions.
- */
+/// <summary>parameters for mask derivation functions.</summary>
 public partial class MgfParameters : IDerivationParameters {
 	internal byte[] seed;
 

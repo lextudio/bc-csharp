@@ -14,9 +14,7 @@ using Ed25519PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.Ed25519Pub
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 
-/*
- * OpenSSHPublicKeyUtil utility classes for parsing OpenSSH public keys.
- */
+/// <summary>OpenSSHPublicKeyUtil utility classes for parsing OpenSSH public keys.</summary>
 public partial class OpenSshPublicKeyUtilities {
 	private OpenSshPublicKeyUtilities() {
 	}
@@ -33,26 +31,19 @@ public partial class OpenSshPublicKeyUtilities {
 
 	private const string FIDO_ED_25519 = "sk-ssh-ed25519@openssh.com";
 
-	/*
-	 * Parse a public key.
-	 * <p>
-	 * This method accepts the bytes that are Base64 encoded in an OpenSSH public key file.
-	 *
-	 * @param encoded The key.
-	 * @return An AsymmetricKeyParameter instance.
-	 */
+	/// <summary>Parse a public key.</summary>
+	/// <param name="encoded">The key.</param>
+	/// <returns>An AsymmetricKeyParameter instance.</returns>
+	/// <remarks>This method accepts the bytes that are Base64 encoded in an OpenSSH public key file.</remarks>
 	public static AsymmetricKeyParameter ParsePublicKey(byte[] encoded) {
 		SshBuffer buffer = new SshBuffer(encoded);
 		return ParsePublicKey(buffer);
 	}
 
-	/*
-	 * Encode a public key from an AsymmetricKeyParameter instance.
-	 *
-	 * @param cipherParameters The key to encode.
-	 * @return the key OpenSSH encoded.
-	 * @throws IOException
-	 */
+	/// <summary>Encode a public key from an AsymmetricKeyParameter instance.</summary>
+	/// <param name="cipherParameters">The key to encode.</param>
+	/// <returns>the key OpenSSH encoded.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static byte[] EncodePublicKey(AsymmetricKeyParameter cipherParameters) {
 		if (cipherParameters == null) {
 			throw new System.ArgumentException("cipherParameters was null.");
@@ -107,12 +98,9 @@ public partial class OpenSshPublicKeyUtilities {
 		throw new System.ArgumentException("unable to convert " + cipherParameters.GetType().GetName() + " to public key");
 	}
 
-	/*
-	 * Parse a public key from an SSHBuffer instance.
-	 *
-	 * @param buffer containing the SSH public key.
-	 * @return A CipherParameters instance.
-	 */
+	/// <summary>Parse a public key from an SSHBuffer instance.</summary>
+	/// <param name="buffer">containing the SSH public key.</param>
+	/// <returns>A CipherParameters instance.</returns>
 	public static AsymmetricKeyParameter ParsePublicKey(SshBuffer buffer) {
 		AsymmetricKeyParameter result = null;
 		string magic = buffer.ReadString();

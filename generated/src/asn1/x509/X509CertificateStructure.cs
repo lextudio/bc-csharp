@@ -7,21 +7,20 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * an X509Certificate structure.
- * <pre>
- *  Certificate ::= SEQUENCE {
- *      tbsCertificate          TBSCertificate,
- *      signatureAlgorithm      AlgorithmIdentifier,
- *      signature               BIT STRING
- *  }
- * </pre>
- * @deprecated use org.bouncycastle.asn1.x509.Certificate
- */
-public partial class X509CertificateStructure_ : Asn1Encodable, X509ObjectIdentifiers, PkcsObjectIdentifiers {
+/// <summary>an X509Certificate structure.</summary>
+/// <remarks>
+/// <code>
+///  Certificate ::= SEQUENCE {
+///      tbsCertificate          TBSCertificate,
+///      signatureAlgorithm      AlgorithmIdentifier,
+///      signature               BIT STRING
+///  }
+/// </code><para>Deprecated. use org.bouncycastle.asn1.x509.Certificate</para>
+/// </remarks>
+public partial class X509CertificateStructure_ : Asn1Encodable, IX509ObjectIdentifiers, IPkcsObjectIdentifiers {
 	internal Asn1Sequence seq;
 
 	internal TbsCertificateStructure_ tbsCert;
@@ -59,8 +58,10 @@ public partial class X509CertificateStructure_ : Asn1Encodable, X509ObjectIdenti
 		}
 	}
 
-	public virtual TbsCertificateStructure_ GetTBSCertificate() {
-		return tbsCert;
+	public virtual TbsCertificateStructure_ TBSCertificate {
+		get {
+			return tbsCert;
+		}
 	}
 
 	public virtual int GetVersion() {
@@ -80,11 +81,11 @@ public partial class X509CertificateStructure_ : Asn1Encodable, X509ObjectIdenti
 	}
 
 	public virtual Time GetStartDate() {
-		return tbsCert.GetStartDate();
+		return tbsCert.StartDate;
 	}
 
 	public virtual Time GetEndDate() {
-		return tbsCert.GetEndDate();
+		return tbsCert.EndDate;
 	}
 
 	public virtual X500Name GetSubject() {
@@ -92,7 +93,7 @@ public partial class X509CertificateStructure_ : Asn1Encodable, X509ObjectIdenti
 	}
 
 	public virtual SubjectPublicKeyInfo GetSubjectPublicKeyInfo() {
-		return tbsCert.GetSubjectPublicKeyInfo();
+		return tbsCert.SubjectPublicKeyInfo;
 	}
 
 	public virtual AlgorithmIdentifier GetSignatureAlgorithm() {

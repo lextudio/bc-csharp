@@ -2,17 +2,17 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Qlapoty, the norm equation behind the ideal-to-isogeny translation: port of
- * {@code src/quaternion/ref/lvlx/qlapoty.c}.
- * <p>
- * For an ideal I it finds two equivalent ideals whose norms add up to 2^{@code QUAT_qlapoty_used_power_of_two},
- * through the shortest equivalent ideal of I and a two-step search in a rank-2 lattice: the first loop draws a
- * Gaussian integer from the "def" stream (or takes a fixed one when the bounds are tiny), the second walks the odd
- * lambda deterministically until a prime remainder admits a sum of two squares. Every bound truncation of the C code
- * is reproduced, since the second loop's search order depends on them.
- * </p>
- */
+/// <summary>
+/// Qlapoty, the norm equation behind the ideal-to-isogeny translation: port of
+/// <c>src/quaternion/ref/lvlx/qlapoty.c</c>.
+/// </summary>
+/// <remarks>
+/// For an ideal I it finds two equivalent ideals whose norms add up to 2^<c>QUAT_qlapoty_used_power_of_two</c>,
+/// through the shortest equivalent ideal of I and a two-step search in a rank-2 lattice: the first loop draws a
+/// Gaussian integer from the "def" stream (or takes a fixed one when the bounds are tiny), the second walks the odd
+/// lambda deterministically until a prime remainder admits a sum of two squares. Every bound truncation of the C code
+/// is reproduced, since the second loop's search order depends on them.
+/// </remarks>
 internal sealed partial class QuatQlapoty {
 	private readonly Mp mp;
 
@@ -22,13 +22,13 @@ internal sealed partial class QuatQlapoty {
 
 	private readonly LllDim2 lllDim2;
 
-	/* {@code QUATALG_PINFTY.p}. */
+	/// <summary><c>QUATALG_PINFTY.p</c>.</summary>
 	private readonly Ibz p;
 
-	/* {@code QUAT_qlapoty_used_power_of_two}. */
+	/// <summary><c>QUAT_qlapoty_used_power_of_two</c>.</summary>
 	private readonly int usedPowerOfTwo;
 
-	/* {@code QUAT_primality_num_iter}. */
+	/// <summary><c>QUAT_primality_num_iter</c>.</summary>
 	private readonly int primalityNumIter;
 
 	internal QuatQlapoty(Mp mp, QuatArith arith, QuatIdeals ideals, LllDim2 lllDim2, Ibz p, int usedPowerOfTwo, int primalityNumIter) {
@@ -45,7 +45,7 @@ internal sealed partial class QuatQlapoty {
 		return new Ibz[] { q.coord[0], q.coord[1] };
 	}
 
-	/* {@code quat_qlapoty_dim2_reduce_last_step}: size-reduce the second column against the first. */
+	/// <summary><c>quat_qlapoty_dim2_reduce_last_step</c>: size-reduce the second column against the first.</summary>
 	internal void Dim2ReduceLastStep(Ibz[][] red, Ibz[][] ipt) {
 		Ibz[][] mat = Ibz.Mat(2, 2);
 		Ibz n0 = new Ibz();
@@ -65,10 +65,10 @@ internal sealed partial class QuatQlapoty {
 		arith.Mat2x2Copy(red, mat);
 	}
 
-	/*
-	 * {@code quat_qlapoty_gen_to_dim2_lattice}: the rank-2 lattice (columns) of the canonical generator (x + yi + j)/2
-	 * modulo 4N, and the target vector when target is not null.
-	 */
+	/// <summary>
+	/// <c>quat_qlapoty_gen_to_dim2_lattice</c>: the rank-2 lattice (columns) of the canonical generator (x + yi + j)/2
+	/// modulo 4N, and the target vector when target is not null.
+	/// </summary>
 	internal void GenToDim2Lattice(Ibz[][] lat, Ibz[] target, QuatAlgElem gen, Ibz N) {
 		Ibz[] uv = Ibz.Vec(2);
 		Ibz[] ab = Ibz.Vec(2);
@@ -103,7 +103,7 @@ internal sealed partial class QuatQlapoty {
 		}
 	}
 
-	/* {@code quat_qlapoty_dim2_ct_reduce}: swap the columns, then the constant-time reduction. */
+	/// <summary><c>quat_qlapoty_dim2_ct_reduce</c>: swap the columns, then the constant-time reduction.</summary>
 	private void Dim2CtReduce(Ibz[][] li, Ibz N) {
 		Ibz tmp = new Ibz();
 		mp.Copy(tmp, li[0][0]);
@@ -116,7 +116,9 @@ internal sealed partial class QuatQlapoty {
 		lllDim2.ShortBasis(li, li, detBits);
 	}
 
-	/* {@code quat_qlapoty_get_short_basis}: a basis of the lattice of alpha0 whose first column is st. */
+	/// <summary>
+	/// <c>quat_qlapoty_get_short_basis</c>: a basis of the lattice of alpha0 whose first column is st.
+	/// </summary>
 	internal void GetShortBasis(Ibz[][] basis, Ibz[] target, Ibz[] st, QuatAlgElem alpha0, Ibz N) {
 		Ibz gcd = new Ibz();
 		Ibz n4 = new Ibz();
@@ -152,11 +154,11 @@ internal sealed partial class QuatQlapoty {
 		Dim2ReduceLastStep(basis, basis);
 	}
 
-	/*
-	 * {@code quat_qlapoty_initialize_bounds}: the sampling bounds ab of the first loop, the short vector omega, and
-	 * fAndBigInterval = {f, big interval}, removing a power of 5 from omega (and gen) when the interval is small.
-	 * Returns false when the norm is too low.
-	 */
+	/// <summary>
+	/// <c>quat_qlapoty_initialize_bounds</c>: the sampling bounds ab of the first loop, the short vector omega, and
+	/// fAndBigInterval = {f, big interval}, removing a power of 5 from omega (and gen) when the interval is small.
+	/// Returns false when the norm is too low.
+	/// </summary>
 	internal bool InitializeBounds(Ibz[] ab, Ibz[] omega, QuatAlgElem gen, int[] fAndBigInterval, Ibz N, Ibz[][] li, Ibz twoe) {
 		Ibz[] B = Ibz.Vec(2);
 		QuatAlgElem fivevec = new QuatAlgElem();
@@ -241,10 +243,10 @@ internal sealed partial class QuatQlapoty {
 		return true;
 	}
 
-	/*
-	 * {@code quat_qlapoty_loop_one}: alpha0 = k gen for a Gaussian integer k with k^2 + l^2 in the bounds absq and the
-	 * right parity and coprimality, drawn from def (fixed when the bounds are tiny); short_solution = k omega.
-	 */
+	/// <summary>
+	/// <c>quat_qlapoty_loop_one</c>: alpha0 = k gen for a Gaussian integer k with k^2 + l^2 in the bounds absq and the
+	/// right parity and coprimality, drawn from def (fixed when the bounds are tiny); short_solution = k omega.
+	/// </summary>
 	internal void LoopOne(QuatAlgElem alpha0, Ibz[] shortSolution, QuatAlgElem gen, Ibz N, Ibz[] absq, Ibz[] omega, int f, bool bigInterval, SQIsignPrng.Domain def) {
 		Ibz[] k = Ibz.Vec(2);
 		Ibz[] onebounds = Ibz.Vec(2);
@@ -381,17 +383,17 @@ internal sealed partial class QuatQlapoty {
 		arith.Vec2Copy(shortSolution, st);
 	}
 
-	/* With k fixed a retry would repeat the same computation, so stop there. */
+	/// <summary>With k fixed a retry would repeat the same computation, so stop there.</summary>
 	private static void CheckProgress(bool needRandomSampling) {
 		if (!needRandomSampling) {
 			throw new System.InvalidOperationException("SQIsign qlapoty: no solution for the fixed small k");
 		}
 	}
 
-	/*
-	 * {@code quat_qlapoty_loop_two}: the odd lambda, starting at 1, for which the remainder z = 2k - s^2 - t^2 of the
-	 * closest lattice vector (s, t) is a prime 1 mod 4 that is a sum of two squares sc^2 + tc^2.
-	 */
+	/// <summary>
+	/// <c>quat_qlapoty_loop_two</c>: the odd lambda, starting at 1, for which the remainder z = 2k - s^2 - t^2 of the
+	/// closest lattice vector (s, t) is a prime 1 mod 4 that is a sum of two squares sc^2 + tc^2.
+	/// </summary>
 	internal bool LoopTwo(Ibz l, Ibz s, Ibz t, Ibz sc, Ibz tc, QuatAlgElem alpha0, Ibz r, Ibz[] st0, Ibz N, Ibz twoe, SQIsignPrng.Domain def) {
 		bool found = false;
 		Ibz lambda = new Ibz();
@@ -502,10 +504,10 @@ internal sealed partial class QuatQlapoty {
 		return found;
 	}
 
-	/*
-	 * {@code quat_qlapoty_normeq}: mu1, mu2 with norm(mu1) + norm(mu2) = 2^e N for the shortest equivalent of ideal
-	 * (N its norm, smallest the element it comes from), and theta = mu2 conj(mu1) / N.
-	 */
+	/// <summary>
+	/// <c>quat_qlapoty_normeq</c>: mu1, mu2 with norm(mu1) + norm(mu2) = 2^e N for the shortest equivalent of ideal
+	/// (N its norm, smallest the element it comes from), and theta = mu2 conj(mu1) / N.
+	/// </summary>
 	internal bool Normeq(QuatAlgElem mu1, QuatAlgElem mu2, QuatAlgElem theta, QuatAlgElem smallest, QuatIdeal ideal, SQIsignPrng.Domain def) {
 		Ibz s = new Ibz();
 		Ibz t = new Ibz();
@@ -565,11 +567,11 @@ internal sealed partial class QuatQlapoty {
 		return true;
 	}
 
-	/*
-	 * {@code quat_qlapoty}: beta1 in ideal with d1 = norm(beta1) / norm(ideal) and theta = conj(beta2 conj(beta1) /
-	 * norm(ideal)), norm(beta1) + norm(beta2) = norm(ideal) 2^e; false on failure (only for ideals with a very short
-	 * equivalent).
-	 */
+	/// <summary>
+	/// <c>quat_qlapoty</c>: beta1 in ideal with d1 = norm(beta1) / norm(ideal) and theta = conj(beta2 conj(beta1) /
+	/// norm(ideal)), norm(beta1) + norm(beta2) = norm(ideal) 2^e; false on failure (only for ideals with a very short
+	/// equivalent).
+	/// </summary>
 	internal bool Qlapoty(QuatAlgElem beta1, Ibz d1, QuatAlgElem theta, QuatIdeal ideal, SQIsignPrng.Domain def) {
 		QuatAlgElem mu1 = new QuatAlgElem();
 		QuatAlgElem mu2 = new QuatAlgElem();

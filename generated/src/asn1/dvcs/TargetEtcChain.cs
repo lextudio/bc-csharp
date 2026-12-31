@@ -10,16 +10,16 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <pre>
- *     TargetEtcChain ::= SEQUENCE {
- *         target                       CertEtcToken,
- *         chain                        SEQUENCE SIZE (1..MAX) OF
- *                                         CertEtcToken OPTIONAL,
- *         pathProcInput                [0] PathProcInput OPTIONAL
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     TargetEtcChain ::= SEQUENCE {
+///         target                       CertEtcToken,
+///         chain                        SEQUENCE SIZE (1..MAX) OF
+///                                         CertEtcToken OPTIONAL,
+///         pathProcInput                [0] PathProcInput OPTIONAL
+///     }
+/// </code>
+/// </summary>
 public partial class TargetEtcChain : Asn1Encodable {
 	private CertEtcToken target;
 
@@ -70,7 +70,7 @@ public partial class TargetEtcChain : Asn1Encodable {
 	}
 
 	private void ExtractPathProcInput(Asn1Encodable obj) {
-		Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(obj, IBerTags.CONTEXT_SPECIFIC);
+		Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(obj, IBerTags.ContextSpecific);
 		switch (tagged.TagNo) {
 		case 0:
 			this.pathProcInput = PathProcInput.GetInstance(tagged, false);
@@ -120,19 +120,25 @@ public partial class TargetEtcChain : Asn1Encodable {
 		return s.ToString();
 	}
 
-	public virtual CertEtcToken GetTarget() {
-		return target;
-	}
-
-	public virtual CertEtcToken[] GetChain() {
-		if (chain != null) {
-			return CertEtcToken.ArrayFromSequence(chain);
+	public virtual CertEtcToken Target {
+		get {
+			return target;
 		}
-		return null;
 	}
 
-	public virtual PathProcInput GetPathProcInput() {
-		return pathProcInput;
+	public virtual CertEtcToken[] Chain {
+		get {
+			if (chain != null) {
+				return CertEtcToken.ArrayFromSequence(chain);
+			}
+			return null;
+		}
+	}
+
+	public virtual PathProcInput PathProcInput {
+		get {
+			return pathProcInput;
+		}
 	}
 
 	public static TargetEtcChain[] ArrayFromSequence(Asn1Sequence seq) {

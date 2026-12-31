@@ -10,7 +10,7 @@ public partial class SnovaPublicKeyParameters : AsymmetricKeyParameter {
 	private readonly SnovaParameters parameters;
 
 	public SnovaPublicKeyParameters(SnovaParameters parameters, byte[] publicKey) : base(false) {
-		if (publicKey.Length != parameters.GetPublicKeyLength()) {
+		if (publicKey.Length != parameters.PublicKeyLength) {
 			throw new System.ArgumentException("'publicKey' has invalid length");
 		}
 		this.publicKey = Arrays.Clone(publicKey);

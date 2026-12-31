@@ -22,6 +22,6 @@ namespace Org.BouncyCastle.Crypto.Signers
         }
 
         /// <summary>Length in bytes of an Ed448 signature (114).</summary>
-        public virtual int GetMaxSignatureSize() => Ed448.SignatureSize;
+        public virtual int MaxSignatureSize => Ed448.SignatureSize;
     }
 }

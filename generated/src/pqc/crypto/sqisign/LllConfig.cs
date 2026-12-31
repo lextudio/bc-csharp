@@ -2,14 +2,14 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The per-parameter-set integer and precision bounds of the lattice reductions: port of
- * {@code src/quaternion/ref/lvlx/lll/lll_config.h}, with 64-bit limbs ({@code LIMB_ALIGN} rounds up to a multiple
- * of 64). The bounds fix the widths and iteration counts of the reductions; the C code's static asserts on them are
- * checked when an instance is built.
- */
+/// <summary>
+/// The per-parameter-set integer and precision bounds of the lattice reductions: port of
+/// <c>src/quaternion/ref/lvlx/lll/lll_config.h</c>, with 64-bit limbs (<c>LIMB_ALIGN</c> rounds up to a multiple
+/// of 64). The bounds fix the widths and iteration counts of the reductions; the C code's static asserts on them are
+/// checked when an instance is built.
+/// </summary>
 internal sealed partial class LllConfig {
-	/* Bits per limb in {@code LIMB_ALIGN}. */
+	/// <summary>Bits per limb in <c>LIMB_ALIGN</c>.</summary>
 	internal const int LIMB_BITS = 64;
 
 	// lll_config.h constants that do not depend on the parameter set
@@ -83,12 +83,10 @@ internal sealed partial class LllConfig {
 	// dimension 2 over Z[i]
 	internal readonly int quatSqrtPBits;
 
-	/*
-	 * @param lambda        {@code SECURITY_BITS}.
-	 * @param quatPBits     {@code QUAT_P_BITS}, the bit size of p.
-	 * @param quatSqrtPBits {@code QUAT_SQRT_P_BITS}, the bit size of floor(sqrt(p)).
-	 * @param ibzMaxBits    {@code IBZ_MAX_BITS}, the width bound of every integer.
-	 */
+	/// <param name="lambda"><c>SECURITY_BITS</c>.</param>
+	/// <param name="quatPBits"><c>QUAT_P_BITS</c>, the bit size of p.</param>
+	/// <param name="quatSqrtPBits"><c>QUAT_SQRT_P_BITS</c>, the bit size of floor(sqrt(p)).</param>
+	/// <param name="ibzMaxBits"><c>IBZ_MAX_BITS</c>, the width bound of every integer.</param>
 	internal LllConfig(int lambda, int quatPBits, int quatSqrtPBits, int ibzMaxBits) {
 		fpLambda = lambda;
 		fpPrime = quatPBits;
@@ -130,62 +128,62 @@ internal sealed partial class LllConfig {
 		Check(Dim2iOuterIts(quatSqrtPBits + 1) >= 1, "DIM2I_OUTER_ITS must be positive");
 	}
 
-	/*
-	 * {@code lg_outer_its_for_round}: outer passes of block-reduction round {@code round}, a function of the index
-	 * alone.
-	 */
+	/// <summary>
+	/// <c>lg_outer_its_for_round</c>: outer passes of block-reduction round <c>round</c>, a function of the index
+	/// alone.
+	/// </summary>
 	internal int LgOuterItsForRound(int round) {
 		int shift = (round > 1 ? round - 1 : 0) / LG_OUTER_HALVE_ROUNDS;
 		int its = lgOuterIts >> (shift > 24 ? 24 : shift);
 		return its > LG_OUTER_MIN ? its : LG_OUTER_MIN;
 	}
 
-	/* {@code DIM2_OUTER_ITS(in)}. */
+	/// <summary><c>DIM2_OUTER_ITS(in)</c>.</summary>
 	internal static int Dim2OuterIts(int @in) {
 		return @in / (DIM2_THRESHOLD - 1) + 1;
 	}
 
-	/* {@code DIM2_VAL_BITS(in)}. */
+	/// <summary><c>DIM2_VAL_BITS(in)</c>.</summary>
 	internal static int Dim2ValBits(int @in) {
 		return @in + 1;
 	}
 
-	/* {@code DIM2_WORK_BITS(in)}. */
+	/// <summary><c>DIM2_WORK_BITS(in)</c>.</summary>
 	internal static int Dim2WorkBits(int @in) {
 		return Dim2ValBits(@in) + 32;
 	}
 
-	/* {@code DIM2_SHIFT_MAX(in)}. */
+	/// <summary><c>DIM2_SHIFT_MAX(in)</c>.</summary>
 	internal static int Dim2ShiftMax(int @in) {
 		return JavaMath.Max(Dim2ValBits(@in) - DIM2_THRESHOLD, 0);
 	}
 
-	/* {@code DIM2I_REQ_DROP(in)}. */
+	/// <summary><c>DIM2I_REQ_DROP(in)</c>.</summary>
 	internal int Dim2iReqDrop(int @in) {
 		return (JavaMath.Max(@in - quatSqrtPBits, 0) + 1) / 2 + 1;
 	}
 
-	/* {@code DIM2I_OUTER_ITS(in)}. */
+	/// <summary><c>DIM2I_OUTER_ITS(in)</c>.</summary>
 	internal int Dim2iOuterIts(int @in) {
 		return (Dim2iReqDrop(@in) + DIM2I_THRESHOLD - 2) / (DIM2I_THRESHOLD - 1) + 4;
 	}
 
-	/* {@code DIM2I_SHIFT_MAX(in)}. */
+	/// <summary><c>DIM2I_SHIFT_MAX(in)</c>.</summary>
 	internal static int Dim2iShiftMax(int @in) {
 		return JavaMath.Max(Dim2ValBits(@in) - DIM2I_THRESHOLD, 0);
 	}
 
-	/* {@code DIM2I_HERM_BITS(in)}. */
+	/// <summary><c>DIM2I_HERM_BITS(in)</c>.</summary>
 	internal int Dim2iHermBits(int @in) {
 		return 2 * Dim2ValBits(@in) + fpPrime + 3;
 	}
 
-	/* {@code LIMB_ALIGN(bits)}: bits rounded up to a whole 64-bit limb. */
+	/// <summary><c>LIMB_ALIGN(bits)</c>: bits rounded up to a whole 64-bit limb.</summary>
 	internal static int LimbAlign(int bits) {
 		return ((bits + LIMB_BITS - 1) / LIMB_BITS) * LIMB_BITS;
 	}
 
-	/* {@code LOG2(x)}: floor(log2(x)) for x > 0. */
+	/// <summary><c>LOG2(x)</c>: floor(log2(x)) for x &gt; 0.</summary>
 	internal static int Log2(int x) {
 		int r = -1;
 		while (x != 0) {

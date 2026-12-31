@@ -35,8 +35,8 @@ namespace Org.BouncyCastle.Crmf
         }
 
         /// <summary>Return the type of this control.</summary>
-        /// <returns><see cref="CrmfObjectIdentifiers.id_regCtrl_oldCertID"/>.</returns>
-        public DerObjectIdentifier Type => CrmfObjectIdentifiers.id_regCtrl_oldCertID;
+        /// <returns><see cref="ICrmfObjectIdentifiers.id_regCtrl_oldCertID"/>.</returns>
+        public DerObjectIdentifier Type => ICrmfObjectIdentifiers.id_regCtrl_oldCertID;
 
         /// <summary>Return the certificate ID associated with this control.</summary>
         /// <returns>A <see cref="CertId"/> structure.</returns>

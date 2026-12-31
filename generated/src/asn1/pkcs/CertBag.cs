@@ -20,7 +20,7 @@ public partial class CertBag : Asn1Encodable {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		this.certId = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
-		this.certValue = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0).GetExplicitBaseObject();
+		this.certValue = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0).ExplicitBaseObject;
 	}
 
 	public CertBag(DerObjectIdentifier certId, Asn1Encodable certValue) {

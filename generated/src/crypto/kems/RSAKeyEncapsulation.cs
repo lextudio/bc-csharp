@@ -14,10 +14,8 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * The RSA Key Encapsulation Mechanism (RSA-KEM) from ISO 18033-2.
- * @deprecated use RSAKEMGenerator, RSAKEMExtractor
- */
+/// <summary>The RSA Key Encapsulation Mechanism (RSA-KEM) from ISO 18033-2.</summary>
+/// <remarks>Deprecated. use RSAKEMGenerator, RSAKEMExtractor</remarks>
 public partial class RsaKeyEncapsulation : IKeyEncapsulation {
 	private IDerivationFunction kdf;
 
@@ -25,69 +23,54 @@ public partial class RsaKeyEncapsulation : IKeyEncapsulation {
 
 	private RsaKeyParameters key;
 
-	/*
-	 * Set up the RSA-KEM.
-	 *
-	 * @param kdf the key derivation function to be used.
-	 * @param rnd the random source for the session key.
-	 */
+	/// <summary>Set up the RSA-KEM.</summary>
+	/// <param name="kdf">the key derivation function to be used.</param>
+	/// <param name="rnd">the random source for the session key.</param>
 	public RsaKeyEncapsulation(IDerivationFunction kdf, SecureRandom rnd) {
 		this.kdf = kdf;
 		this.rnd = rnd;
 	}
 
-	/*
-	 * Initialise the RSA-KEM.
-	 *
-	 * @param key the recipient's public (for encryption) or private (for decryption) key.
-	 */
+	/// <summary>Initialise the RSA-KEM.</summary>
+	/// <param name="key">the recipient's public (for encryption) or private (for decryption) key.</param>
 	public virtual void Init(ICipherParameters key) {
 		if (!(key is RsaKeyParameters)) {
 			throw new System.ArgumentException("RSA key required");
 		}
 		this.key = (RsaKeyParameters)key;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("RSAKem", ConstraintUtils.BitsOfSecurityFor(this.key.Modulus), key, this.key.IsPrivate ? CryptoServicePurpose.DECRYPTION : CryptoServicePurpose.ENCRYPTION));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("RSAKem", ConstraintUtils.BitsOfSecurityFor(this.key.Modulus), key, this.key.IsPrivate ? CryptoServicePurpose.Decryption : CryptoServicePurpose.Encryption));
 	}
 
-	/*
-	 * Generate and encapsulate a random session key.
-	 *
-	 * @param out    the output buffer for the encapsulated key.
-	 * @param outOff the offset for the output buffer.
-	 * @param keyLen the length of the random session key.
-	 * @return the random session key.
-	 */
+	/// <summary>Generate and encapsulate a random session key.</summary>
+	/// <param name="out">the output buffer for the encapsulated key.</param>
+	/// <param name="outOff">the offset for the output buffer.</param>
+	/// <param name="keyLen">the length of the random session key.</param>
+	/// <returns>the random session key.</returns>
 	public virtual ICipherParameters Encrypt(byte[] @out, int outOff, int keyLen) {
 		if (key.IsPrivate) {
 			throw new System.ArgumentException("Public key required for encryption");
 		}
 		RsakemGenerator kemGen = new RsakemGenerator(keyLen, kdf, rnd);
 		ISecretWithEncapsulation secEnc = kemGen.GenerateEncapsulated(key);
-		byte[] encLen = secEnc.GetEncapsulation();
+		byte[] encLen = secEnc.Encapsulation;
 		JavaSystem.Arraycopy(encLen, 0, @out, outOff, encLen.Length);
-		return new KeyParameter(secEnc.GetSecret());
+		return new KeyParameter(secEnc.Secret);
 	}
 
-	/*
-	 * Generate and encapsulate a random session key.
-	 *
-	 * @param out    the output buffer for the encapsulated key.
-	 * @param keyLen the length of the random session key.
-	 * @return the random session key.
-	 */
+	/// <summary>Generate and encapsulate a random session key.</summary>
+	/// <param name="out">the output buffer for the encapsulated key.</param>
+	/// <param name="keyLen">the length of the random session key.</param>
+	/// <returns>the random session key.</returns>
 	public virtual ICipherParameters Encrypt(byte[] @out, int keyLen) {
 		return Encrypt(@out, 0, keyLen);
 	}
 
-	/*
-	 * Decrypt an encapsulated session key.
-	 *
-	 * @param in     the input buffer for the encapsulated key.
-	 * @param inOff  the offset for the input buffer.
-	 * @param inLen  the length of the encapsulated key.
-	 * @param keyLen the length of the session key.
-	 * @return the session key.
-	 */
+	/// <summary>Decrypt an encapsulated session key.</summary>
+	/// <param name="in">the input buffer for the encapsulated key.</param>
+	/// <param name="inOff">the offset for the input buffer.</param>
+	/// <param name="inLen">the length of the encapsulated key.</param>
+	/// <param name="keyLen">the length of the session key.</param>
+	/// <returns>the session key.</returns>
 	public virtual ICipherParameters Decrypt(byte[] @in, int inOff, int inLen, int keyLen) {
 		if (!key.IsPrivate) {
 			throw new System.ArgumentException("Private key required for decryption");
@@ -97,13 +80,10 @@ public partial class RsaKeyEncapsulation : IKeyEncapsulation {
 		return new KeyParameter(secEnc);
 	}
 
-	/*
-	 * Decrypt an encapsulated session key.
-	 *
-	 * @param in     the input buffer for the encapsulated key.
-	 * @param keyLen the length of the session key.
-	 * @return the session key.
-	 */
+	/// <summary>Decrypt an encapsulated session key.</summary>
+	/// <param name="in">the input buffer for the encapsulated key.</param>
+	/// <param name="keyLen">the length of the session key.</param>
+	/// <returns>the session key.</returns>
 	public virtual ICipherParameters Decrypt(byte[] @in, int keyLen) {
 		return Decrypt(@in, 0, @in.Length, keyLen);
 	}

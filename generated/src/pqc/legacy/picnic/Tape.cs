@@ -36,11 +36,11 @@ public partial class Tape {
 	 * holds on the mask values.
 	 */
 	protected internal virtual void ComputeAuxTape(byte[] inputs) {
-		int[] roundKey = new int[PicnicEngine.LOWMC_MAX_WORDS];
-		int[] x = new int[PicnicEngine.LOWMC_MAX_WORDS];
-		int[] y = new int[PicnicEngine.LOWMC_MAX_WORDS];
-		int[] key = new int[PicnicEngine.LOWMC_MAX_WORDS];
-		int[] key0 = new int[PicnicEngine.LOWMC_MAX_WORDS];
+		int[] roundKey = new int[PicnicEngine.LowmcMaxWords];
+		int[] x = new int[PicnicEngine.LowmcMaxWords];
+		int[] y = new int[PicnicEngine.LowmcMaxWords];
+		int[] key = new int[PicnicEngine.LowmcMaxWords];
+		int[] key0 = new int[PicnicEngine.LowmcMaxWords];
 		key0[engine.stateSizeWords - 1] = 0;
 		TapesToParityBits((uint[])(object)(key0), engine.stateSizeBits);
 		//        System.out.print("key0: ");
@@ -48,7 +48,7 @@ public partial class Tape {
 		//        {System.out.printf("%08x ", key0[i]);}System.out.println();
 		// key = key0 x KMatrix[0]^(-1)
 		KMatricesWithPointer current = engine._lowmcConstants.KMatrixInv(engine);
-		engine.matrix_mul((uint[])(object)(key), (uint[])(object)(key0), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+		engine.matrix_mul((uint[])(object)(key), (uint[])(object)(key0), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 		//        System.out.print("key: ");
 		//        for (int i = 0; i < key0.length; i++)
 		//        {System.out.printf("%08x ", key[i]);}System.out.println();
@@ -57,11 +57,11 @@ public partial class Tape {
 		}
 		for (int r = engine.numRounds; r > 0; r--) {
 			current = engine._lowmcConstants.KMatrix(engine, r);
-			engine.matrix_mul((uint[])(object)(roundKey), (uint[])(object)(key), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+			engine.matrix_mul((uint[])(object)(roundKey), (uint[])(object)(key), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 			// roundKey = key * KMatrix(r)
 			engine.xor_array((uint[])(object)(x), (uint[])(object)(x), (uint[])(object)(roundKey), 0);
 			current = engine._lowmcConstants.LMatrixInv(engine, r - 1);
-			engine.matrix_mul((uint[])(object)(y), (uint[])(object)(x), (uint[])(object)(((int[])(object)current.GetData())), current.GetMatrixPointer());
+			engine.matrix_mul((uint[])(object)(y), (uint[])(object)(x), (uint[])(object)(((int[])(object)current.Data)), current.MatrixPointer);
 			if (r == 1) {
 				// Use key as input
 				JavaSystem.Arraycopy(key0, 0, x, 0, key0.Length);

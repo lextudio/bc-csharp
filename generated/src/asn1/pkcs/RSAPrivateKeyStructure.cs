@@ -10,9 +10,7 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * @deprecated use RSAPrivateKey
- */
+/// <remarks>Deprecated. use RSAPrivateKey</remarks>
 public partial class RsaPrivateKeyStructure : Asn1Encodable {
 	private int version;
 
@@ -132,28 +130,28 @@ public partial class RsaPrivateKeyStructure : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * This outputs the key in PKCS1v2 format.
-	 * <pre>
-	 *      RSAPrivateKey ::= SEQUENCE {
-	 *                          version Version,
-	 *                          modulus INTEGER, -- n
-	 *                          publicExponent INTEGER, -- e
-	 *                          privateExponent INTEGER, -- d
-	 *                          prime1 INTEGER, -- p
-	 *                          prime2 INTEGER, -- q
-	 *                          exponent1 INTEGER, -- d mod (p-1)
-	 *                          exponent2 INTEGER, -- d mod (q-1)
-	 *                          coefficient INTEGER, -- (inverse of q) mod p
-	 *                          otherPrimeInfos OtherPrimeInfos OPTIONAL
-	 *                      }
-	 *
-	 *      Version ::= INTEGER { two-prime(0), multi(1) }
-	 *        (CONSTRAINED BY {-- version must be multi if otherPrimeInfos present --})
-	 * </pre>
-	 * <p>
-	 * This routine is written to output PKCS1 version 2.1, private keys.
-	 */
+	/// <summary>This outputs the key in PKCS1v2 format.</summary>
+	/// <remarks>
+	/// <code>
+	///      RSAPrivateKey ::= SEQUENCE {
+	///                          version Version,
+	///                          modulus INTEGER, -- n
+	///                          publicExponent INTEGER, -- e
+	///                          privateExponent INTEGER, -- d
+	///                          prime1 INTEGER, -- p
+	///                          prime2 INTEGER, -- q
+	///                          exponent1 INTEGER, -- d mod (p-1)
+	///                          exponent2 INTEGER, -- d mod (q-1)
+	///                          coefficient INTEGER, -- (inverse of q) mod p
+	///                          otherPrimeInfos OtherPrimeInfos OPTIONAL
+	///                      }
+	///
+	///      Version ::= INTEGER { two-prime(0), multi(1) }
+	///        (CONSTRAINED BY {-- version must be multi if otherPrimeInfos present --})
+	/// </code>
+	/// <para>
+	/// This routine is written to output PKCS1 version 2.1, private keys.</para>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(10);
 		v.Add(DerInteger.ValueOf(version));

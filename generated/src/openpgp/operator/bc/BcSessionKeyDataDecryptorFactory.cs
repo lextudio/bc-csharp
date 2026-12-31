@@ -8,9 +8,7 @@ using ISessionKeyDataDecryptorFactory = Org.BouncyCastle.Bcpg.OpenPgp.ISessionKe
 using PgpSessionKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpSessionKey;
 using SymmetricEncIntegrityPacket = Org.BouncyCastle.Bcpg.SymmetricEncIntegrityPacket;
 
-/*
- * A decryptor factory for handling PGP session keys.
- */
+/// <summary>A decryptor factory for handling PGP session keys.</summary>
 public partial class BcSessionKeyDataDecryptorFactory : ISessionKeyDataDecryptorFactory {
 	private readonly PgpSessionKey sessionKey;
 
@@ -18,8 +16,10 @@ public partial class BcSessionKeyDataDecryptorFactory : ISessionKeyDataDecryptor
 		this.sessionKey = sessionKey;
 	}
 
-	public virtual PgpSessionKey GetSessionKey() {
-		return sessionKey;
+	public virtual PgpSessionKey SessionKey {
+		get {
+			return sessionKey;
+		}
 	}
 
 	// OpenPGP v4

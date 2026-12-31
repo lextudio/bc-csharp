@@ -4,49 +4,35 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * The payload sent/received during the first round of a J-PAKE exchange.
- * <p>
- * Each {@link JPAKEParticipant} creates and sends an instance
- * of this payload to the other {@link JPAKEParticipant}.
- * The payload to send should be created via
- * {@link JPAKEParticipant#createRound1PayloadToSend()}.
- * <p>
- * Each {@link JPAKEParticipant} must also validate the payload
- * received from the other {@link JPAKEParticipant}.
- * The received payload should be validated via
- * {@link JPAKEParticipant#validateRound1PayloadReceived(JPAKERound1Payload)}.
- */
+/// <summary>The payload sent/received during the first round of a J-PAKE exchange.</summary>
+/// <remarks>
+/// <para>
+/// Each <see cref="JPakeParticipant"/> creates and sends an instance
+/// of this payload to the other <see cref="JPakeParticipant"/>.
+/// The payload to send should be created via
+/// <see cref="JPakeParticipant.CreateRound1PayloadToSend"/>.
+/// </para><para>
+/// Each <see cref="JPakeParticipant"/> must also validate the payload
+/// received from the other <see cref="JPakeParticipant"/>.
+/// The received payload should be validated via
+/// <see cref="JPakeParticipant.ValidateRound1PayloadReceived"/>.</para>
+/// </remarks>
 public partial class JPakeRound1Payload {
-	/*
-	 * The id of the {@link JPAKEParticipant} who created/sent this payload.
-	 */
+	/// <summary>The id of the <see cref="JPakeParticipant"/> who created/sent this payload.</summary>
 	private readonly string participantId;
 
-	/*
-	 * The value of g^x1
-	 */
+	/// <summary>The value of g^x1</summary>
 	private readonly BigInteger gx1;
 
-	/*
-	 * The value of g^x2
-	 */
+	/// <summary>The value of g^x2</summary>
 	private readonly BigInteger gx2;
 
-	/*
-	 * The zero knowledge proof for x1.
-	 * <p>
-	 * This is a two element array, containing {g^v, r} for x1.
-	 * </p>
-	 */
+	/// <summary>The zero knowledge proof for x1.</summary>
+	/// <remarks>This is a two element array, containing {g^v, r} for x1.</remarks>
 	private readonly BigInteger[] knowledgeProofForX1;
 
-	/*
-	 * The zero knowledge proof for x2.
-	 * <p>
-	 * This is a two element array, containing {g^v, r} for x2.
-	 * </p>
-	 */
+	/// <summary>The zero knowledge proof for x2.</summary>
+	/// <remarks>This is a two element array, containing {g^v, r} for x2.</remarks>
 	private readonly BigInteger[] knowledgeProofForX2;
 
 	public JPakeRound1Payload(string participantId, BigInteger gx1, BigInteger gx2, BigInteger[] knowledgeProofForX1, BigInteger[] knowledgeProofForX2) {

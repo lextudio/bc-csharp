@@ -3,29 +3,27 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CryptoHashAlgorithm = Org.BouncyCastle.Tls.Crypto.CryptoHashAlgorithm;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
-using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
+using ITlsHash = Org.BouncyCastle.Tls.Crypto.ITlsHash;
 
-/*
- * A combined hash, which implements md5(m) || sha1(m).
- */
-public partial class CombinedHash : TlsHash {
-	protected TlsContext m_context;
+/// <summary>A combined hash, which implements md5(m) || sha1(m).</summary>
+public partial class CombinedHash : ITlsHash {
+	protected ITlsContext m_context;
 
-	protected TlsCrypto m_crypto;
+	protected ITlsCrypto m_crypto;
 
-	protected TlsHash m_md5;
+	protected ITlsHash m_md5;
 
-	protected TlsHash m_sha1;
+	protected ITlsHash m_sha1;
 
-	internal CombinedHash(TlsContext context, TlsHash md5, TlsHash sha1) {
+	internal CombinedHash(ITlsContext context, ITlsHash md5, ITlsHash sha1) {
 		this.m_context = context;
 		this.m_crypto = context.Crypto;
 		this.m_md5 = md5;
 		this.m_sha1 = sha1;
 	}
 
-	public CombinedHash(TlsCrypto crypto) {
+	public CombinedHash(ITlsCrypto crypto) {
 		this.m_crypto = crypto;
 		this.m_md5 = crypto.CreateHash(CryptoHashAlgorithm.md5);
 		this.m_sha1 = crypto.CreateHash(CryptoHashAlgorithm.sha1);
@@ -50,7 +48,7 @@ public partial class CombinedHash : TlsHash {
 		return Arrays.Concatenate(m_md5.CalculateHash(), m_sha1.CalculateHash());
 	}
 
-	public virtual TlsHash CloneHash() {
+	public virtual ITlsHash CloneHash() {
 		return new CombinedHash(this);
 	}
 

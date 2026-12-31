@@ -22,7 +22,7 @@ namespace Org.BouncyCastle.Cms
     /// <see cref="CmsEnvelopedGenerator"/> when adding key-agreement recipients.
     /// </summary>
     internal class KeyAgreeRecipientInfoGenerator
-        : RecipientInfoGenerator
+        : IRecipientInfoGenerator
     {
         private readonly List<KeyAgreeRecipientIdentifier> m_recipientIDs = new List<KeyAgreeRecipientIdentifier>();
         private readonly List<AsymmetricKeyParameter> m_recipientKeys = new List<AsymmetricKeyParameter>();
@@ -40,7 +40,7 @@ namespace Org.BouncyCastle.Cms
             foreach (var recipientCert in recipientCerts)
             {
                 m_recipientIDs.Add(new KeyAgreeRecipientIdentifier(CmsUtilities.GetIssuerAndSerialNumber(recipientCert)));
-                m_recipientKeys.Add(recipientCert.GetPublicKey());
+                m_recipientKeys.Add(recipientCert.PublicKey);
             }
         }
 
@@ -91,7 +91,7 @@ namespace Org.BouncyCastle.Cms
         {
             random = CryptoServicesRegistrar.GetSecureRandom(random);
 
-            byte[] keyBytes = contentEncryptionKey.GetKey();
+            byte[] keyBytes = contentEncryptionKey.Key;
 
             AsymmetricKeyParameter senderPublicKey = m_senderKeyPair.Public;
             ICipherParameters senderPrivateParams = m_senderKeyPair.Private;
@@ -108,7 +108,7 @@ namespace Org.BouncyCastle.Cms
             }
 
             Asn1Encodable keyEncAlgParams = null;
-            if (CmsUtilities.IsDes(m_keyEncryptionOid) || PkcsObjectIdentifiers.IdAlgCmsRC2Wrap.Equals(m_keyEncryptionOid))
+            if (CmsUtilities.IsDes(m_keyEncryptionOid) || IPkcsObjectIdentifiers.IdAlgCmsRC2Wrap.Equals(m_keyEncryptionOid))
             {
                 keyEncAlgParams = DerNull.Instance;
             }
@@ -125,7 +125,7 @@ namespace Org.BouncyCastle.Cms
             // RFC 3370 sec. 4.1.2 (static-static DH) and RFC 4490 sec. 4.1.1 (GOST): the ukm MUST be present
             // TODO Consider delegating to an OID classifier for static-key agreement schemes
             if (kdfUkm == null &&
-                (PkcsObjectIdentifiers.IdAlgSsdh.Equals(m_keyAgreementOid) || CmsUtilities.IsGost(m_keyAgreementOid)))
+                (IPkcsObjectIdentifiers.IdAlgSsdh.Equals(m_keyAgreementOid) || CmsUtilities.IsGost(m_keyAgreementOid)))
             {
                 throw new CmsException("User keying material must be set for static keys.");
             }

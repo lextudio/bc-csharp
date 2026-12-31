@@ -23,16 +23,18 @@ namespace Org.BouncyCastle.Pqc.Crypto.Hqc
                 m_cipherText = cipherText;
             }
 
-            public byte[] GetSecret()
-            {
-                CheckDestroyed();
-                return Arrays.Clone(m_sessionKey);
+            public byte[] Secret {
+            	get {
+	                CheckDestroyed();
+	                return Arrays.Clone(m_sessionKey);
+	            }
             }
 
-            public byte[] GetEncapsulation()
-            {
-                CheckDestroyed();
-                return Arrays.Clone(m_cipherText);
+            public byte[] Encapsulation {
+            	get {
+	                CheckDestroyed();
+	                return Arrays.Clone(m_cipherText);
+	            }
             }
 
             public void Dispose()

@@ -3,18 +3,13 @@ namespace Org.BouncyCastle.Utilities.IO;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Utility methods to assist with stream processing.
- */
+/// <summary>Utility methods to assist with stream processing.</summary>
 public sealed partial class Streams {
 	private static int BUFFER_SIZE = 4096;
 
-	/*
-	 * Read stream till EOF is encountered.
-	 *
-	 * @param inStr stream to be emptied.
-	 * @throws IOException in case of underlying IOException.
-	 */
+	/// <summary>Read stream till EOF is encountered.</summary>
+	/// <param name="inStr">stream to be emptied.</param>
+	/// <remarks>Throws <c>IOException</c> in case of underlying IOException.</remarks>
 	public static void Drain(System.IO.Stream inStr) {
 		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		byte[] bs = new byte[BUFFER_SIZE];
@@ -22,27 +17,21 @@ public sealed partial class Streams {
 		}
 	}
 
-	/*
-	 * Write the full contents of inStr to the destination stream outStr.
-	 *
-	 * @param inStr source input stream.
-	 * @param outStr destination output stream.
-	 * @throws IOException in case of underlying IOException.
-	 */
+	/// <summary>Write the full contents of inStr to the destination stream outStr.</summary>
+	/// <param name="inStr">source input stream.</param>
+	/// <param name="outStr">destination output stream.</param>
+	/// <remarks>Throws <c>IOException</c> in case of underlying IOException.</remarks>
 	public static void PipeAll(System.IO.Stream inStr, System.IO.Stream outStr) {
 		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		OutputStream outStr_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStr);
 		PipeAll(inStr_, outStr_, BUFFER_SIZE);
 	}
 
-	/*
-	 * Write the full contents of inStr to the destination stream outStr.
-	 *
-	 * @param inStr source input stream.
-	 * @param outStr destination output stream.
-	 * @param bufferSize the size of temporary buffer to use.
-	 * @throws IOException in case of underlying IOException.
-	 */
+	/// <summary>Write the full contents of inStr to the destination stream outStr.</summary>
+	/// <param name="inStr">source input stream.</param>
+	/// <param name="outStr">destination output stream.</param>
+	/// <param name="bufferSize">the size of temporary buffer to use.</param>
+	/// <remarks>Throws <c>IOException</c> in case of underlying IOException.</remarks>
 	public static void PipeAll(System.IO.Stream inStr, System.IO.Stream outStr, int bufferSize) {
 		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		OutputStream outStr_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStr);
@@ -53,14 +42,13 @@ public sealed partial class Streams {
 		}
 	}
 
-	/*
-	 * Write up to limit bytes of data from inStr to the destination stream outStr.
-	 *
-	 * @param inStr source input stream.
-	 * @param limit the maximum number of bytes allowed to be read.
-	 * @param outStr destination output stream.
-	 * @throws IOException in case of underlying IOException, or if limit is reached on inStr still has data in it.
-	 */
+	/// <summary>Write up to limit bytes of data from inStr to the destination stream outStr.</summary>
+	/// <param name="inStr">source input stream.</param>
+	/// <param name="limit">the maximum number of bytes allowed to be read.</param>
+	/// <param name="outStr">destination output stream.</param>
+	/// <remarks>
+	/// Throws <c>IOException</c> in case of underlying IOException, or if limit is reached on inStr still has data in it.
+	/// </remarks>
 	public static long PipeAllLimited(System.IO.Stream inStr, long limit, System.IO.Stream outStr) {
 		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		OutputStream outStr_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStr);
@@ -77,13 +65,10 @@ public sealed partial class Streams {
 		return total;
 	}
 
-	/*
-	 * Read stream fully, returning contents in a byte array.
-	 *
-	 * @param inStr stream to be read.
-	 * @return a byte array representing the contents of inStr.
-	 * @throws IOException in case of underlying IOException.
-	 */
+	/// <summary>Read stream fully, returning contents in a byte array.</summary>
+	/// <param name="inStr">stream to be read.</param>
+	/// <returns>a byte array representing the contents of inStr.</returns>
+	/// <remarks>Throws <c>IOException</c> in case of underlying IOException.</remarks>
 	public static byte[] ReadAll(System.IO.Stream inStr) {
 		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
@@ -91,15 +76,16 @@ public sealed partial class Streams {
 		return buf.ToByteArray();
 	}
 
-	/*
-	 * Read from inStr up to a maximum number of bytes, throwing an exception if more the maximum amount
-	 * of requested data is available.
-	 *
-	 * @param inStr stream to be read.
-	 * @param limit maximum number of bytes that can be read.
-	 * @return a byte array representing the contents of inStr.
-	 * @throws IOException in case of underlying IOException, or if limit is reached on inStr still has data in it.
-	 */
+	/// <summary>
+	/// Read from inStr up to a maximum number of bytes, throwing an exception if more the maximum amount
+	/// of requested data is available.
+	/// </summary>
+	/// <param name="inStr">stream to be read.</param>
+	/// <param name="limit">maximum number of bytes that can be read.</param>
+	/// <returns>a byte array representing the contents of inStr.</returns>
+	/// <remarks>
+	/// Throws <c>IOException</c> in case of underlying IOException, or if limit is reached on inStr still has data in it.
+	/// </remarks>
 	public static byte[] ReadAllLimited(System.IO.Stream inStr, int limit) {
 		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
@@ -107,29 +93,23 @@ public sealed partial class Streams {
 		return buf.ToByteArray();
 	}
 
-	/*
-	 * Fully read in buf's length in data, or up to EOF, whichever occurs first,
-	 *
-	 * @param inStr the stream to be read.
-	 * @param buf the buffer to be read into.
-	 * @return the number of bytes read into the buffer.
-	 * @throws IOException in case of underlying IOException.
-	 */
+	/// <summary>Fully read in buf's length in data, or up to EOF, whichever occurs first,</summary>
+	/// <param name="inStr">the stream to be read.</param>
+	/// <param name="buf">the buffer to be read into.</param>
+	/// <returns>the number of bytes read into the buffer.</returns>
+	/// <remarks>Throws <c>IOException</c> in case of underlying IOException.</remarks>
 	public static int ReadFully(System.IO.Stream inStr, byte[] buf) {
 		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		return ReadFully(inStr_, buf, 0, buf.Length);
 	}
 
-	/*
-	 * Fully read in len's bytes of data into buf, or up to EOF, whichever occurs first,
-	 *
-	 * @param inStr the stream to be read.
-	 * @param buf the buffer to be read into.
-	 * @param off offset into buf to start putting bytes into.
-	 * @param len  the number of bytes to be read.
-	 * @return the number of bytes read into the buffer.
-	 * @throws IOException in case of underlying IOException.
-	 */
+	/// <summary>Fully read in len's bytes of data into buf, or up to EOF, whichever occurs first,</summary>
+	/// <param name="inStr">the stream to be read.</param>
+	/// <param name="buf">the buffer to be read into.</param>
+	/// <param name="off">offset into buf to start putting bytes into.</param>
+	/// <param name="len">the number of bytes to be read.</param>
+	/// <returns>the number of bytes read into the buffer.</returns>
+	/// <remarks>Throws <c>IOException</c> in case of underlying IOException.</remarks>
 	public static int ReadFully(System.IO.Stream inStr, byte[] buf, int off, int len) {
 		InputStream inStr_ = Org.BouncyCastle.Sharpen.InputStream.From(inStr);
 		int totalRead = 0;
@@ -143,45 +123,41 @@ public sealed partial class Streams {
 		return totalRead;
 	}
 
-	/*
-	 * Chunk size for the incremental reader in {@link #readLenBytesFully(InputStream, int)}: 64 KiB, a power
-	 * of two with headroom under every collector's large-object line - G1 treats an object of half a region
-	 * or more as humongous (512 KiB at the 1 MiB minimum region size), ZGC's small pages take objects up to
-	 * 256 KiB, and Shenandoah's smallest region is 256 KiB. A byte[] also carries a header, so a payload of
-	 * exactly one of those sizes would already cross it.
-	 */
+	/// <summary>
+	/// Chunk size for the incremental reader in <see cref="Streams.ReadLenBytesFully"/>: 64 KiB, a power
+	/// of two with headroom under every collector's large-object line - G1 treats an object of half a region
+	/// or more as humongous (512 KiB at the 1 MiB minimum region size), ZGC's small pages take objects up to
+	/// 256 KiB, and Shenandoah's smallest region is 256 KiB. A byte[] also carries a header, so a payload of
+	/// exactly one of those sizes would already cross it.
+	/// </summary>
 	private const int ROPE_CHUNK_SIZE = 1 << 16;
 
-	/*
-	 * Safety fraction for the incremental reader, as a shift: a quarter of the data must arrive before the
-	 * full-length allocation, which bounds the bytes allocated at five times the bytes delivered.
-	 */
+	/// <summary>
+	/// Safety fraction for the incremental reader, as a shift: a quarter of the data must arrive before the
+	/// full-length allocation, which bounds the bytes allocated at five times the bytes delivered.
+	/// </summary>
 	private const int ROPE_SHIFT = 2;
 
-	/*
-	 * Read exactly {@code len} bytes from {@code inStr} and return them as a newly allocated array.
-	 * <p>
-	 * Unlike {@code new byte[len]} followed by {@link #readFully(InputStream, byte[])}, the full-length
-	 * array is not allocated until the stream has actually delivered a quarter of the declared length, so
-	 * a caller passing an untrusted (possibly hostile) length cannot drive a large allocation from a short
-	 * input: a stream that ends before {@code len} bytes have been read fails with an {@link EOFException},
-	 * having caused at most five times the delivered bytes plus 128 KiB to be allocated.
-	 * <p>
-	 * Lengths up to 128 KiB are allocated up front and read directly. Above that, the first quarter of the
-	 * data is read into a rope of 64 KiB chunks, each allocated just ahead of its own fill; the result is
-	 * then allocated once, the chunks copied into it and the remainder read directly into it. The only
-	 * intermediate arrays are the chunks, so a read leaves no large-object garbage behind - a geometrically
-	 * grown single buffer would instead leave one humongous array per doubling on G1 and the other region
-	 * based collectors. The chunks are fresh zeroed arrays that are never reused: the stream is handed a
-	 * reference to each of them, so pooling would not be hygienic.
-	 *
-	 * @param inStr the stream to read from.
-	 * @param len   the exact number of bytes to read.
-	 * @return a {@code byte[len]} containing the bytes read.
-	 * @throws EOFException if the stream ends before {@code len} bytes are available.
-	 * @throws IOException  on an underlying read error.
-	 * @throws IllegalArgumentException if {@code len} is negative.
-	 */
+	/// <summary>Read exactly <c>len</c> bytes from <c>inStr</c> and return them as a newly allocated array.</summary>
+	/// <param name="inStr">the stream to read from.</param>
+	/// <param name="len">the exact number of bytes to read.</param>
+	/// <returns>a <c>byte[len]</c> containing the bytes read.</returns>
+	/// <remarks>
+	/// <para>
+	/// Unlike <c>new byte[len]</c> followed by <see cref="Streams.ReadFully"/>, the full-length
+	/// array is not allocated until the stream has actually delivered a quarter of the declared length, so
+	/// a caller passing an untrusted (possibly hostile) length cannot drive a large allocation from a short
+	/// input: a stream that ends before <c>len</c> bytes have been read fails with an <c>EOFException</c>,
+	/// having caused at most five times the delivered bytes plus 128 KiB to be allocated.
+	/// </para><para>
+	/// Lengths up to 128 KiB are allocated up front and read directly. Above that, the first quarter of the
+	/// data is read into a rope of 64 KiB chunks, each allocated just ahead of its own fill; the result is
+	/// then allocated once, the chunks copied into it and the remainder read directly into it. The only
+	/// intermediate arrays are the chunks, so a read leaves no large-object garbage behind - a geometrically
+	/// grown single buffer would instead leave one humongous array per doubling on G1 and the other region
+	/// based collectors. The chunks are fresh zeroed arrays that are never reused: the stream is handed a
+	/// reference to each of them, so pooling would not be hygienic.</para><para>Throws <c>EOFException</c> if the stream ends before <c>len</c> bytes are available.</para><para>Throws <c>IOException</c> on an underlying read error.</para><para>Throws <c>IllegalArgumentException</c> if <c>len</c> is negative.</para>
+	/// </remarks>
 	public static byte[] ReadLenBytesFully(InputStream inStr, int len) {
 		if (len < 0) {
 			throw new System.ArgumentException("len cannot be negative");

@@ -2,21 +2,14 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * the foundation class for the exceptions thrown by the crypto packages.
- */
+/// <summary>the foundation class for the exceptions thrown by the crypto packages.</summary>
 public partial class RuntimeCryptoException : CryptoException {
-	/*
-	 * base constructor.
-	 */
+	/// <summary>base constructor.</summary>
 	public RuntimeCryptoException() {
 	}
 
-	/*
-	 * create a RuntimeCryptoException with the given message.
-	 *
-	 * @param message the message to be carried with the exception.
-	 */
+	/// <summary>create a RuntimeCryptoException with the given message.</summary>
+	/// <param name="message">the message to be carried with the exception.</param>
 	public RuntimeCryptoException(string message) : base(message) {
 	}
 }

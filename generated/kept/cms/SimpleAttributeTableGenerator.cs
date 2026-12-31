@@ -10,7 +10,7 @@ namespace Org.BouncyCastle.Cms
     /// and other cases where attributes are fully preconfigured.
     /// </summary>
     public class SimpleAttributeTableGenerator
-        : CmsAttributeTableGenerator
+        : ICmsAttributeTableGenerator
     {
         private readonly AttributeTable attributes;
 

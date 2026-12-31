@@ -3,24 +3,24 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * Deterministic bases of the 2^f-torsion of a Montgomery curve and the one-byte hints that let the verifier rebuild
- * them quickly: port of {@code src/ec/ref/lvlx/basis.c}.
- * <p>
- * The basis comes from an "entangled" pair (P, Q'). If A is not a square, P = (nA : 1) for the least n &gt;= 1 that
- * puts P on the curve; if it is, P = (-A : 1 + bi) for the least b &gt;= 1 such that 1 + b^2 is not a square in GF(p)
- * and P is on the curve. Either way x(Q') = -(x(P) + A). The hint is n or b shifted left once, the low bit set when
- * A is a square; 0 in the upper seven bits means the search went past 127 and the verifier redoes it from 128. Once
- * the odd cofactor and the surplus powers of 2 are cleared, the basis is (P, P - Q', Q'), where x(P - Q') is the
- * root B_xz - sqrt(...) of a quadratic; P - Q' is the basis point above (0, 0).
- * </p>
- */
+/// <summary>
+/// Deterministic bases of the 2^f-torsion of a Montgomery curve and the one-byte hints that let the verifier rebuild
+/// them quickly: port of <c>src/ec/ref/lvlx/basis.c</c>.
+/// </summary>
+/// <remarks>
+/// The basis comes from an "entangled" pair (P, Q'). If A is not a square, P = (nA : 1) for the least n &gt;= 1 that
+/// puts P on the curve; if it is, P = (-A : 1 + bi) for the least b &gt;= 1 such that 1 + b^2 is not a square in GF(p)
+/// and P is on the curve. Either way x(Q') = -(x(P) + A). The hint is n or b shifted left once, the low bit set when
+/// A is a square; 0 in the upper seven bits means the search went past 127 and the verifier redoes it from 128. Once
+/// the odd cofactor and the surplus powers of 2 are cleared, the basis is (P, P - Q', Q'), where x(P - Q') is the
+/// root B_xz - sqrt(...) of a quadratic; P - Q' is the basis point above (0, 0).
+/// </remarks>
 internal sealed partial class EcTorsionBasis {
-	/*
-	 * The most candidates a search for a basis point tries, from where it starts, before it gives up. An honest curve
-	 * exhausts it with probability below 2^-100; for some curves, which a signature or public key can name, no
-	 * candidate fits at all.
-	 */
+	/// <summary>
+	/// The most candidates a search for a basis point tries, from where it starts, before it gives up. An honest curve
+	/// exhausts it with probability below 2^-100; for some curves, which a signature or public key can name, no
+	/// candidate fits at all.
+	/// </summary>
 	private const int SEARCH_LIMIT = 256;
 
 	private readonly SQIsignEngine engine;
@@ -41,12 +41,12 @@ internal sealed partial class EcTorsionBasis {
 		this.pCofactorFor2fBits = pCofactorFor2f.BitLength();
 	}
 
-	/*
-	 * difference_point: given P and Q, sets PQ and PmQ to the two candidates for x(P +- Q), Bxz + r and Bxz - r over
-	 * the common denominator Bzz (Proposition 3 of eprint 2017/518); the bases take Bxz - r, unless the correction
-	 * in {@link #toBasis2fToHint} for a smaller order picks the other. The normalisation by C * conj(C) * conj(Bzz)
-	 * makes the denominator a fourth power in GF(p).
-	 */
+	/// <summary>
+	/// difference_point: given P and Q, sets PQ and PmQ to the two candidates for x(P +- Q), Bxz + r and Bxz - r over
+	/// the common denominator Bzz (Proposition 3 of eprint 2017/518); the bases take Bxz - r, unless the correction
+	/// in <c>toBasis2fToHint</c> for a smaller order picks the other. The normalisation by C * conj(C) * conj(Bzz)
+	/// makes the denominator a fourth power in GF(p).
+	/// </summary>
 	private void DifferencePoint(EcPoint PQ, EcPoint PmQ, EcPoint P, EcPoint Q, EcCurve curve) {
 		Fp2 bxx = new Fp2();
 		Fp2 bxz = new Fp2();
@@ -99,7 +99,7 @@ internal sealed partial class EcTorsionBasis {
 		gf.Fp2Copy(PmQ.z, bzz);
 	}
 
-	/* is_on_curve: whether x^3 + Ax^2 + x is a square, for a curve with C = 1. */
+	/// <summary>is_on_curve: whether x^3 + Ax^2 + x is a square, for a curve with C = 1.</summary>
 	private bool IsOnCurve(Fp2 x, EcCurve curve) {
 		Fp2 t0 = new Fp2();
 		gf.Fp2Add(t0, x, curve.A);
@@ -113,7 +113,9 @@ internal sealed partial class EcTorsionBasis {
 		return gf.Fp2IsSquare(t0) != 0;
 	}
 
-	/* clear_cofactor_for_maximal_even_order: P = [cofactor * 2^(TORSION_EVEN_POWER - f)]P, of order 2^f. */
+	/// <summary>
+	/// clear_cofactor_for_maximal_even_order: P = [cofactor * 2^(TORSION_EVEN_POWER - f)]P, of order 2^f.
+	/// </summary>
 	private void ClearCofactorForMaximalEvenOrder(EcPoint P, EcCurve curve, int f) {
 		// clear out the odd cofactor to get a point of order 2^n
 		ec.Mul(P, pCofactorFor2f, pCofactorFor2fBits, P, curve);
@@ -123,11 +125,11 @@ internal sealed partial class EcTorsionBasis {
 		}
 	}
 
-	/*
-	 * find_nqr_factor: P = (-A : 1 + bi) for the first b with 1 + b^2 not a square in GF(p) and the resulting x(P)
-	 * on the curve, counting from {@code start}. Returns b, or 0 if b exceeds 127; -1 when {@link #SEARCH_LIMIT}
-	 * values of b find none.
-	 */
+	/// <summary>
+	/// find_nqr_factor: P = (-A : 1 + bi) for the first b with 1 + b^2 not a square in GF(p) and the resulting x(P)
+	/// on the curve, counting from <c>start</c>. Returns b, or 0 if b exceeds 127; -1 when <c>SEARCH_LIMIT</c>
+	/// values of b find none.
+	/// </summary>
 	private int FindNqrFactor(EcPoint P, EcCurve curve, int start) {
 		// n is a uint16_t in C; b = n - 1
 		int n = start;
@@ -173,7 +175,7 @@ internal sealed partial class EcTorsionBasis {
 		return n <= 128 ? (n - 1) & 0xFF : 0;
 	}
 
-	/* PQ_from_nqr: P from {@link #findNqrFactor} and Q = (-(x(P) + A z(P)) : z(P)). */
+	/// <summary>PQ_from_nqr: P from <c>findNqrFactor</c> and Q = (-(x(P) + A z(P)) : z(P)).</summary>
 	private int PqFromNqr(EcPoint P, EcPoint Q, EcCurve curve, int start) {
 		int hint = FindNqrFactor(P, curve, start);
 		// Q has x-coordinate -(x(P) + A) which we set projectively as Q = (-(xP + A*zP) : zP)
@@ -184,10 +186,10 @@ internal sealed partial class EcTorsionBasis {
 		return hint;
 	}
 
-	/*
-	 * {@code find_nA_x_coord}: x = nA for the first n from {@code start} putting x on the curve. Returns n, or 0 if
-	 * n &gt;= 128; -1 when {@link #SEARCH_LIMIT} values of n find none.
-	 */
+	/// <summary>
+	/// <c>find_nA_x_coord</c>: x = nA for the first n from <c>start</c> putting x on the curve. Returns n, or 0 if
+	/// n &gt;= 128; -1 when <c>SEARCH_LIMIT</c> values of n find none.
+	/// </summary>
 	private int FindNAXCoord(Fp2 x, EcCurve curve, int start) {
 		// n is a uint8_t in C
 		int n = start;
@@ -208,7 +210,7 @@ internal sealed partial class EcTorsionBasis {
 		return n < 128 ? n : 0;
 	}
 
-	/* PQ_from_qr: P = (nA : 1) from {@link #findNAXCoord} and Q = (-(A + x(P)) : 1). */
+	/// <summary>PQ_from_qr: P = (nA : 1) from <c>findNAXCoord</c> and Q = (-(A + x(P)) : 1).</summary>
 	private int PqFromQr(EcPoint P, EcPoint Q, EcCurve curve, int start) {
 		int hint = FindNAXCoord(P.x, curve, start);
 		gf.Fp2SetOne(P.z);
@@ -219,7 +221,9 @@ internal sealed partial class EcTorsionBasis {
 		return hint;
 	}
 
-	/* ec_basis_E0_2f: the precomputed basis of E0 (A = 0, where the entangled basis does not apply), of order 2^f. */
+	/// <summary>
+	/// ec_basis_E0_2f: the precomputed basis of E0 (A = 0, where the entangled basis does not apply), of order 2^f.
+	/// </summary>
 	private void BasisE02f(EcBasis PQ2, EcCurve curve, int f) {
 		EcPoint P = new EcPoint(gf);
 		EcPoint Q = new EcPoint(gf);
@@ -239,14 +243,14 @@ internal sealed partial class EcTorsionBasis {
 		DifferencePoint(P, PQ2.PmQ, PQ2.P, PQ2.Q, curve);
 	}
 
-	/*
-	 * {@code ec_curve_to_basis_2f_to_hint}: PQ2 = the basis (P, Q, P - Q) of E[2^f], Q above (0, 0), returning its
-	 * hint. The curve is normalised to (A : 1) with A24 computed. When e &gt; 0 (and e &lt; f) the choice of x(P - Q)
-	 * is made compatible with the order-2^e basis that {@link #toBasis2fFromHint} rebuilds from the hint: the root is
-	 * taken so that [2^(f - e)](P - Q) is the difference point that call picks. Throws an {@link IllegalStateException}
-	 * if the search for P gives up, which for the curves key generation and signing produce has negligible
-	 * probability.
-	 */
+	/// <summary>
+	/// <c>ec_curve_to_basis_2f_to_hint</c>: PQ2 = the basis (P, Q, P - Q) of E[2^f], Q above (0, 0), returning its
+	/// hint. The curve is normalised to (A : 1) with A24 computed. When e &gt; 0 (and e &lt; f) the choice of x(P - Q)
+	/// is made compatible with the order-2^e basis that <c>toBasis2fFromHint</c> rebuilds from the hint: the root is
+	/// taken so that [2^(f - e)](P - Q) is the difference point that call picks. Throws an <c>IllegalStateException</c>
+	/// if the search for P gives up, which for the curves key generation and signing produce has negligible
+	/// probability.
+	/// </summary>
 	internal int ToBasis2fToHint(EcBasis PQ2, EcCurve curve, int f, int e) {
 		// Normalise (A/C : 1) and ((A + 2)/4 : 1)
 		ec.NormalizeCurveAndA24(curve);
@@ -303,11 +307,11 @@ internal sealed partial class EcTorsionBasis {
 		return ((hint << 1) | (hintA ? 1 : 0)) & 0xFF;
 	}
 
-	/*
-	 * {@code ec_curve_to_basis_2f_from_hint}: PQ2 = the basis of E[2^f] that {@link #toBasis2fToHint} produced along
-	 * with {@code hint}. The curve is normalised to (A : 1) with A24 computed. The hint is not checked here: a bad hint
-	 * shows up later, as a failed verification. Returns false when the search a hint of 0 calls for gives up.
-	 */
+	/// <summary>
+	/// <c>ec_curve_to_basis_2f_from_hint</c>: PQ2 = the basis of E[2^f] that <c>toBasis2fToHint</c> produced along
+	/// with <c>hint</c>. The curve is normalised to (A : 1) with A24 computed. The hint is not checked here: a bad hint
+	/// shows up later, as a failed verification. Returns false when the search a hint of 0 calls for gives up.
+	/// </summary>
 	internal bool ToBasis2fFromHint(EcBasis PQ2, EcCurve curve, int f, int hint) {
 		// Normalise (A/C : 1) and ((A + 2)/4 : 1)
 		ec.NormalizeCurveAndA24(curve);

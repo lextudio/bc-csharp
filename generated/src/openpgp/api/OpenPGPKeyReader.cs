@@ -10,15 +10,15 @@ using PgpUtil = Org.BouncyCastle.Bcpg.OpenPgp.PgpUtil;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Reader for {@link OpenPGPKey OpenPGPKeys} or {@link OpenPGPCertificate OpenPGPCertificates}.
- */
+/// <summary>
+/// Reader for <see cref="OpenPgpKey">OpenPGPKeys</see> or <see cref="OpenPgpCertificate">OpenPGPCertificates</see>.
+/// </summary>
 public partial class OpenPgpKeyReader {
 	private readonly OpenPgpImplementation implementation;
 
 	private readonly IOpenPgpPolicy policy;
 
-	public OpenPgpKeyReader() : this(OpenPgpImplementation.GetInstance()) {
+	public OpenPgpKeyReader() : this(OpenPgpImplementation.Instance) {
 	}
 
 	public OpenPgpKeyReader(OpenPgpImplementation implementation) : this(implementation, implementation.Policy()) {
@@ -29,13 +29,12 @@ public partial class OpenPgpKeyReader {
 		this.policy = policy;
 	}
 
-	/*
-	 * Parse a single {@link OpenPGPCertificate} from an ASCII armored string.
-	 *
-	 * @param armored ASCII armored string
-	 * @return parsed certificate
-	 * @throws IOException if the parsed object is a secret key or if the cert cannot be parsed
-	 */
+	/// <summary>Parse a single <see cref="OpenPgpCertificate"/> from an ASCII armored string.</summary>
+	/// <param name="armored">ASCII armored string</param>
+	/// <returns>parsed certificate</returns>
+	/// <remarks>
+	/// Throws <c>IOException</c> if the parsed object is a secret key or if the cert cannot be parsed
+	/// </remarks>
 	public virtual OpenPgpCertificate ParseCertificate(string armored) {
 		OpenPgpCertificate certificate = ParseKeyOrCertificate(armored);
 		if (certificate is OpenPgpKey) {
@@ -44,13 +43,12 @@ public partial class OpenPgpKeyReader {
 		return certificate;
 	}
 
-	/*
-	 * Parse a single {@link OpenPGPCertificate} from an {@link InputStream}.
-	 *
-	 * @param inputStream ASCII armored or binary input stream
-	 * @return parsed certificate
-	 * @throws IOException if the parsed object is a secret key or if the cert cannot be parsed
-	 */
+	/// <summary>Parse a single <see cref="OpenPgpCertificate"/> from an <c>InputStream</c>.</summary>
+	/// <param name="inputStream">ASCII armored or binary input stream</param>
+	/// <returns>parsed certificate</returns>
+	/// <remarks>
+	/// Throws <c>IOException</c> if the parsed object is a secret key or if the cert cannot be parsed
+	/// </remarks>
 	public virtual OpenPgpCertificate ParseCertificate(InputStream inputStream) {
 		OpenPgpCertificate certificate = ParseKeyOrCertificate(inputStream);
 		if (certificate is OpenPgpKey) {
@@ -59,13 +57,12 @@ public partial class OpenPgpKeyReader {
 		return certificate;
 	}
 
-	/*
-	 * Parse a single {@link OpenPGPCertificate} from bytes.
-	 *
-	 * @param bytes ASCII armored or binary bytes
-	 * @return parsed certificate
-	 * @throws IOException if the parsed object is a secret key or if the cert cannot be parsed
-	 */
+	/// <summary>Parse a single <see cref="OpenPgpCertificate"/> from bytes.</summary>
+	/// <param name="bytes">ASCII armored or binary bytes</param>
+	/// <returns>parsed certificate</returns>
+	/// <remarks>
+	/// Throws <c>IOException</c> if the parsed object is a secret key or if the cert cannot be parsed
+	/// </remarks>
 	public virtual OpenPgpCertificate ParseCertificate(byte[] bytes) {
 		OpenPgpCertificate certificate = ParseKeyOrCertificate(bytes);
 		if (certificate is OpenPgpKey) {
@@ -74,74 +71,64 @@ public partial class OpenPgpKeyReader {
 		return certificate;
 	}
 
-	/*
-	 * Parse a single {@link OpenPGPCertificate} or {@link OpenPGPKey} from an ASCII armored string.
-	 *
-	 * @param armored ASCII armored string
-	 * @return parsed certificate or key
-	 * @throws IOException if the key or certificate cannot be parsed
-	 *
-	 * @deprecated use {@link #parseKeyOrCertificate(String)} instead.
-	 */
+	/// <summary>
+	/// Parse a single <see cref="OpenPgpCertificate"/> or <see cref="OpenPgpKey"/> from an ASCII armored string.
+	/// </summary>
+	/// <param name="armored">ASCII armored string</param>
+	/// <returns>parsed certificate or key</returns>
+	/// <remarks>
+	/// <para>Throws <c>IOException</c> if the key or certificate cannot be parsed</para><para>Deprecated. use <see cref="OpenPgpKeyReader.ParseKeyOrCertificate"/> instead.</para>
+	/// </remarks>
 	public virtual OpenPgpCertificate ParseCertificateOrKey(string armored) {
 		return ParseKeyOrCertificate(armored);
 	}
 
-	/*
-	 * Parse a single {@link OpenPGPCertificate} or {@link OpenPGPKey} from an {@link InputStream}.
-	 *
-	 * @param inputStream input stream containing the ASCII armored or binary key or certificate
-	 * @return parsed certificate or key
-	 * @throws IOException if the key or certificate cannot be parsed
-	 *
-	 * @deprecated use {@link #parseKeyOrCertificate(InputStream)} instead.
-	 */
+	/// <summary>
+	/// Parse a single <see cref="OpenPgpCertificate"/> or <see cref="OpenPgpKey"/> from an <c>InputStream</c>.
+	/// </summary>
+	/// <param name="inputStream">input stream containing the ASCII armored or binary key or certificate</param>
+	/// <returns>parsed certificate or key</returns>
+	/// <remarks>
+	/// <para>Throws <c>IOException</c> if the key or certificate cannot be parsed</para><para>Deprecated. use <see cref="OpenPgpKeyReader.ParseKeyOrCertificate"/> instead.</para>
+	/// </remarks>
 	public virtual OpenPgpCertificate ParseCertificateOrKey(InputStream inputStream) {
 		return ParseKeyOrCertificate(inputStream);
 	}
 
-	/*
-	 * Parse a single {@link OpenPGPCertificate} or {@link OpenPGPKey} from bytes.
-	 *
-	 * @param bytes ASCII armored or binary key or certificate
-	 * @return parsed certificate or key
-	 * @throws IOException if the key or certificate cannot be parsed
-	 *
-	 * @deprecated use {@link #parseKeyOrCertificate(byte[])} instead.
-	 */
+	/// <summary>Parse a single <see cref="OpenPgpCertificate"/> or <see cref="OpenPgpKey"/> from bytes.</summary>
+	/// <param name="bytes">ASCII armored or binary key or certificate</param>
+	/// <returns>parsed certificate or key</returns>
+	/// <remarks>
+	/// <para>Throws <c>IOException</c> if the key or certificate cannot be parsed</para><para>Deprecated. use <see cref="OpenPgpKeyReader.ParseKeyOrCertificate"/> instead.</para>
+	/// </remarks>
 	public virtual OpenPgpCertificate ParseCertificateOrKey(byte[] bytes) {
 		return ParseKeyOrCertificate(bytes);
 	}
 
-	/*
-	 * Parse a single {@link OpenPGPCertificate} or {@link OpenPGPKey} from an ASCII armored string.
-	 *
-	 * @param armored ASCII armored string
-	 * @return parsed certificate or key
-	 * @throws IOException if the key or certificate cannot be parsed
-	 */
+	/// <summary>
+	/// Parse a single <see cref="OpenPgpCertificate"/> or <see cref="OpenPgpKey"/> from an ASCII armored string.
+	/// </summary>
+	/// <param name="armored">ASCII armored string</param>
+	/// <returns>parsed certificate or key</returns>
+	/// <remarks>Throws <c>IOException</c> if the key or certificate cannot be parsed</remarks>
 	public virtual OpenPgpCertificate ParseKeyOrCertificate(string armored) {
 		return ParseKeyOrCertificate(Strings.ToUtf8ByteArray(armored));
 	}
 
-	/*
-	 * Parse a single {@link OpenPGPCertificate} or {@link OpenPGPKey} from an {@link InputStream}.
-	 *
-	 * @param inputStream input stream containing the ASCII armored or binary key or certificate
-	 * @return parsed certificate or key
-	 * @throws IOException if the key or certificate cannot be parsed
-	 */
+	/// <summary>
+	/// Parse a single <see cref="OpenPgpCertificate"/> or <see cref="OpenPgpKey"/> from an <c>InputStream</c>.
+	/// </summary>
+	/// <param name="inputStream">input stream containing the ASCII armored or binary key or certificate</param>
+	/// <returns>parsed certificate or key</returns>
+	/// <remarks>Throws <c>IOException</c> if the key or certificate cannot be parsed</remarks>
 	public virtual OpenPgpCertificate ParseKeyOrCertificate(InputStream inputStream) {
 		return ParseKeyOrCertificate(Streams.ReadAll(inputStream));
 	}
 
-	/*
-	 * Parse a single {@link OpenPGPCertificate} or {@link OpenPGPKey} from bytes.
-	 *
-	 * @param bytes ASCII armored or binary key or certificate
-	 * @return parsed certificate or key
-	 * @throws IOException if the key or certificate cannot be parsed
-	 */
+	/// <summary>Parse a single <see cref="OpenPgpCertificate"/> or <see cref="OpenPgpKey"/> from bytes.</summary>
+	/// <param name="bytes">ASCII armored or binary key or certificate</param>
+	/// <returns>parsed certificate or key</returns>
+	/// <remarks>Throws <c>IOException</c> if the key or certificate cannot be parsed</remarks>
 	public virtual OpenPgpCertificate ParseKeyOrCertificate(byte[] bytes) {
 		ByteArrayInputStream bIn = new ByteArrayInputStream(bytes);
 		InputStream decoderStream = PgpUtil.GetDecoderStream(bIn);
@@ -162,35 +149,26 @@ public partial class OpenPgpKeyReader {
 		}
 	}
 
-	/*
-	 * Parse an {@link OpenPGPKey} from an ASCII armored string.
-	 *
-	 * @param armored ASCII armored string
-	 * @return parsed key
-	 * @throws IOException if the key cannot be parsed.
-	 */
+	/// <summary>Parse an <see cref="OpenPgpKey"/> from an ASCII armored string.</summary>
+	/// <param name="armored">ASCII armored string</param>
+	/// <returns>parsed key</returns>
+	/// <remarks>Throws <c>IOException</c> if the key cannot be parsed.</remarks>
 	public virtual OpenPgpKey ParseKey(string armored) {
 		return ParseKey(Strings.ToUtf8ByteArray(armored));
 	}
 
-	/*
-	 * Parse an {@link OpenPGPKey} from an {@link InputStream}
-	 *
-	 * @param inputStream containing the ASCII armored or binary key
-	 * @return parsed key
-	 * @throws IOException if the key cannot be parsed.
-	 */
+	/// <summary>Parse an <see cref="OpenPgpKey"/> from an <c>InputStream</c></summary>
+	/// <param name="inputStream">containing the ASCII armored or binary key</param>
+	/// <returns>parsed key</returns>
+	/// <remarks>Throws <c>IOException</c> if the key cannot be parsed.</remarks>
 	public virtual OpenPgpKey ParseKey(InputStream inputStream) {
 		return ParseKey(Streams.ReadAll(inputStream));
 	}
 
-	/*
-	 * Parse an {@link OpenPGPKey} from bytes.
-	 *
-	 * @param bytes ASCII armored or binary key
-	 * @return parsed key
-	 * @throws IOException if the key cannot be parsed.
-	 */
+	/// <summary>Parse an <see cref="OpenPgpKey"/> from bytes.</summary>
+	/// <param name="bytes">ASCII armored or binary key</param>
+	/// <returns>parsed key</returns>
+	/// <remarks>Throws <c>IOException</c> if the key cannot be parsed.</remarks>
 	public virtual OpenPgpKey ParseKey(byte[] bytes) {
 		ByteArrayInputStream bIn = new ByteArrayInputStream(bytes);
 		InputStream decoderStream = PgpUtil.GetDecoderStream(bIn);

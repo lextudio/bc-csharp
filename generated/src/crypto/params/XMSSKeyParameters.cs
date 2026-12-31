@@ -4,15 +4,15 @@ using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
 public partial class XmssKeyParameters : AsymmetricKeyParameter {
-	public const string SHA_256 = "SHA-256";
+	public const string Sha256 = "SHA-256";
 
-	public const string SHA_512 = "SHA-512";
+	public const string Sha512 = "SHA-512";
 
-	public const string SHAKE128 = "SHAKE128";
+	public const string Shake128 = "SHAKE128";
 
-	public const string SHAKE256 = "SHAKE256";
+	public const string Shake256 = "SHAKE256";
 
-	public const string SHAKE256_LEN = "SHAKE256-LEN";
+	public const string Shake256Len = "SHAKE256-LEN";
 
 	private readonly string treeDigest;
 
@@ -20,7 +20,9 @@ public partial class XmssKeyParameters : AsymmetricKeyParameter {
 		this.treeDigest = treeDigest;
 	}
 
-	public virtual string GetTreeDigest() {
-		return treeDigest;
+	public virtual string TreeDigest {
+		get {
+			return treeDigest;
+		}
 	}
 }

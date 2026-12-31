@@ -15,7 +15,7 @@ namespace Org.BouncyCastle.Crypto
         void Init(bool forEncryption, ICipherParameters parameters);
 
         /// <summary>Return the block size.</summary>
-        int GetBlockSize();
+        int BlockSize { get; }
 
         /// <summary>
         /// Get the size of the output for a given amount of input, taking buffered data into account.

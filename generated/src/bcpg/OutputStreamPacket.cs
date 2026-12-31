@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Bcpg;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * @deprecated Will be removed
- */
+/// <remarks>Deprecated. Will be removed</remarks>
 public abstract partial class OutputStreamPacket {
 	protected BcpgOutputStream @out;
 

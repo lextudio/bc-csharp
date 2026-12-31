@@ -8,11 +8,8 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using Attribute = Org.BouncyCastle.Asn1.Cms.Attribute;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * Implementation of the CryptoInfos element defined in RFC 4998:
- * <p>
- * CryptoInfos ::= SEQUENCE SIZE (1..MAX) OF Attribute
- */
+/// <summary>Implementation of the CryptoInfos element defined in RFC 4998:</summary>
+/// <remarks>CryptoInfos ::= SEQUENCE SIZE (1..MAX) OF Attribute</remarks>
 public partial class CryptoInfos : Asn1Encodable {
 	private Asn1Sequence attributes;
 

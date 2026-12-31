@@ -3,17 +3,17 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 
-/*
- * Public facade of ASN.1 Boolean data.
- * <p>
- * Use following to place a new instance of ASN.1 Boolean in your data:
- * <ul>
- * <li> ASN1Boolean.TRUE literal</li>
- * <li> ASN1Boolean.FALSE literal</li>
- * <li> {@link ASN1Boolean#getInstance(boolean) ASN1Boolean.getInstance(boolean)}</li>
- * <li> {@link ASN1Boolean#getInstance(int) ASN1Boolean.getInstance(int)}</li>
- * </ul>
- */
+/// <summary>Public facade of ASN.1 Boolean data.</summary>
+/// <remarks>
+/// <para>
+/// Use following to place a new instance of ASN.1 Boolean in your data:
+/// </para><list type="bullet">
+/// <item><description> ASN1Boolean.TRUE literal</description></item>
+/// <item><description> ASN1Boolean.FALSE literal</description></item>
+/// <item><description> <see cref="DerBoolean.GetInstance">ASN1Boolean.getInstance(boolean)</see></description></item>
+/// <item><description> <see cref="DerBoolean.GetInstance">ASN1Boolean.getInstance(int)</see></description></item>
+/// </list>
+/// </remarks>
 public partial class DerBoolean : Asn1Object {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -24,7 +24,7 @@ public partial class DerBoolean : Asn1Object {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(DerBoolean), IBerTags.BOOLEAN);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(DerBoolean), IBerTags.Boolean);
 
 	private const byte FALSE_VALUE = 0x00;
 
@@ -45,13 +45,10 @@ public partial class DerBoolean : Asn1Object {
 		return CreatePrimitive(contents);
 	}
 
-	/*
-	 * Return a boolean from the passed in object.
-	 *
-	 * @param obj an ASN1Boolean or an object that can be converted into one.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1Boolean instance.
-	 */
+	/// <summary>Return a boolean from the passed in object.</summary>
+	/// <param name="obj">an ASN1Boolean or an object that can be converted into one.</param>
+	/// <returns>an ASN1Boolean instance.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static DerBoolean GetInstance(object obj) {
 		if (obj == null || obj is DerBoolean) {
 			return (DerBoolean)obj;
@@ -68,34 +65,31 @@ public partial class DerBoolean : Asn1Object {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return an ASN1Boolean from the passed in boolean.
-	 * @param value true or false depending on the ASN1Boolean wanted.
-	 * @return an ASN1Boolean instance.
-	 */
+	/// <summary>Return an ASN1Boolean from the passed in boolean.</summary>
+	/// <param name="value">true or false depending on the ASN1Boolean wanted.</param>
+	/// <returns>an ASN1Boolean instance.</returns>
 	public static DerBoolean GetInstance(bool value) {
 		return value ? True : False;
 	}
 
-	/*
-	 * Return an ASN1Boolean from the passed in value.
-	 * @param value non-zero (true) or zero (false) depending on the ASN1Boolean wanted.
-	 * @return an ASN1Boolean instance.
-	 */
+	/// <summary>Return an ASN1Boolean from the passed in value.</summary>
+	/// <param name="value">non-zero (true) or zero (false) depending on the ASN1Boolean wanted.</param>
+	/// <returns>an ASN1Boolean instance.</returns>
 	public static DerBoolean GetInstance(int value) {
 		return value != 0 ? True : False;
 	}
 
-	/*
-	 * Return a Boolean from a tagged object.
-	 *
-	 * @param taggedObject the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly
-	 *              tagged false otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot
-	 *               be converted.
-	 * @return an ASN1Boolean instance.
-	 */
+	/// <summary>Return a Boolean from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly
+	///              tagged false otherwise.
+	/// </param>
+	/// <returns>an ASN1Boolean instance.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the tagged object cannot
+	///               be converted.
+	/// </remarks>
 	public static DerBoolean GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (DerBoolean)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -131,7 +125,7 @@ public partial class DerBoolean : Asn1Object {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.BOOLEAN, contents);
+		@out.WriteEncodingDL(withTag, IBerTags.Boolean, contents);
 	}
 
 	public override bool Asn1Equals(Asn1Object other) {

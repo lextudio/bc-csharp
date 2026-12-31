@@ -7,24 +7,24 @@ using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * RFC 9763 sec. 3 {@code RelatedCertificate} certificate extension value.
- * <pre>
- * RelatedCertificate ::= SEQUENCE {
- *     hashAlgorithm DigestAlgorithmIdentifier,
- *     hashValue     OCTET STRING
- * }
- * </pre>
- * The {@code hashValue} is the digest of the DER-encoded {@code Certificate}
- * structure (TBSCertificate + signatureAlgorithm + signatureValue) of the
- * single related end-entity certificate listed in the matching
- * {@code id-aa-relatedCertRequest} attribute of the CSR that produced this
- * certificate (RFC 9763 sec. 3.2).
- * <p>
- * Identified by {@link X509ObjectIdentifiers#id_pe_relatedCert} /
- * {@link Extension#relatedCertificate} (OID 1.3.6.1.5.5.7.1.36). RFC 9763
- * sec. 3.1 says the extension SHOULD NOT be marked critical.
- */
+/// <summary>RFC 9763 sec. 3 <c>RelatedCertificate</c> certificate extension value.</summary>
+/// <remarks>
+/// <code>
+/// RelatedCertificate ::= SEQUENCE {
+///     hashAlgorithm DigestAlgorithmIdentifier,
+///     hashValue     OCTET STRING
+/// }
+/// </code>
+/// The <c>hashValue</c> is the digest of the DER-encoded <c>Certificate</c>
+/// structure (TBSCertificate + signatureAlgorithm + signatureValue) of the
+/// single related end-entity certificate listed in the matching
+/// <c>id-aa-relatedCertRequest</c> attribute of the CSR that produced this
+/// certificate (RFC 9763 sec. 3.2).
+/// <para>
+/// Identified by <see cref="IX509ObjectIdentifiers.id_pe_relatedCert"/> /
+/// <see cref="Extension.relatedCertificate"/> (OID 1.3.6.1.5.5.7.1.36). RFC 9763
+/// sec. 3.1 says the extension SHOULD NOT be marked critical.</para>
+/// </remarks>
 public partial class RelatedCertificate : Asn1Encodable {
 	private readonly AlgorithmIdentifier hashAlgorithm;
 

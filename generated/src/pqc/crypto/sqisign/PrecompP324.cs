@@ -2,28 +2,30 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Precomputed constants of the SQIsign v3.0 parameter set p324_3, p = 3 * 2^324 - 1 (NIST security level I).
- * <p>
- * Generated from the parameter-set headers and the tables in {@code src/precomp/ref/p324_3/} of the reference
- * implementation (the-sqisign, tag {@code nist-v3}, commit {@code 6d017708db}); do not edit by hand. The C tables
- * hold field elements in Montgomery form for several limb layouts; every layout decodes to the same values,
- * which are given here as canonical integers in [0, p), in hexadecimal.
- * </p>
- * <p>
- * Constants the generic code derives instead are not repeated: 2^lambda, 2^(lambda + 2) and 2^f, the curve E0
- * itself (A = 0, C = 1), the maximal order O0 and {@code QUATALG_PINFTY} (which is p); the C tables agreed with
- * each of them when this file was generated. {@link #SEC_DEGREE} is the next prime after p * 2^(2 lambda) and
- * {@link #QUAT_PRIME_COFACTOR} the next prime after a power of two, as the package tests check.
- * </p>
- */
+/// <summary>
+/// Precomputed constants of the SQIsign v3.0 parameter set p324_3, p = 3 * 2^324 - 1 (NIST security level I).
+/// </summary>
+/// <remarks>
+/// <para>
+/// Generated from the parameter-set headers and the tables in <c>src/precomp/ref/p324_3/</c> of the reference
+/// implementation (the-sqisign, tag <c>nist-v3</c>, commit <c>6d017708db</c>); do not edit by hand. The C tables
+/// hold field elements in Montgomery form for several limb layouts; every layout decodes to the same values,
+/// which are given here as canonical integers in [0, p), in hexadecimal.
+/// </para>
+/// <para>
+/// Constants the generic code derives instead are not repeated: 2^lambda, 2^(lambda + 2) and 2^f, the curve E0
+/// itself (A = 0, C = 1), the maximal order O0 and <c>QUATALG_PINFTY</c> (which is p); the C tables agreed with
+/// each of them when this file was generated. <c>SEC_DEGREE</c> is the next prime after p * 2^(2 lambda) and
+/// <c>QUAT_PRIME_COFACTOR</c> the next prime after a power of two, as the package tests check.
+/// </para>
+/// </remarks>
 internal sealed partial class PrecompP324 {
 	private PrecompP324() {
 	}
 
 	internal const string NAME = "p324_3";
 
-	/* The prime p (sqisign_parameters.txt). */
+	/// <summary>The prime p (sqisign_parameters.txt).</summary>
 	internal const string P = "2fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
 
 	// encoded_sizes.h
@@ -43,16 +45,16 @@ internal sealed partial class PrecompP324 {
 
 	internal const int SIGNATURE_BYTES = 200;
 
-	/* Limbs of an {@code ibz_t} with 64-bit limbs; {@code 64 * IBZ_NLIMBS} bits bound every integer. */
+	/// <summary>Limbs of an <c>ibz_t</c> with 64-bit limbs; <c>64 * IBZ_NLIMBS</c> bits bound every integer.</summary>
 	internal const int IBZ_NLIMBS = 30;
 
 	// ec_params.h, ec_params.c, fp_constants.h
 	internal const int TORSION_EVEN_POWER = 324;
 
-	/* (p + 1) / 2^f, {@code p_cofactor_for_2f}. */
+	/// <summary>(p + 1) / 2^f, <c>p_cofactor_for_2f</c>.</summary>
 	internal const int P_COFACTOR_FOR_2F = 3;
 
-	/* Words of a scalar modulo the group order with 64-bit words. */
+	/// <summary>Words of a scalar modulo the group order with 64-bit words.</summary>
 	internal const int NWORDS_ORDER = 6;
 
 	// quaternion_constants.h
@@ -66,14 +68,14 @@ internal sealed partial class PrecompP324 {
 
 	internal const int QUAT_SQRT_P_BITS = 163;
 
-	/* floor(sqrt(p)), {@code QUAT_SQRT_P_HEX}. */
+	/// <summary>floor(sqrt(p)), <c>QUAT_SQRT_P_HEX</c>.</summary>
 	internal const string QUAT_SQRT_P = "6ed9eba16132a9cec95d0b5c1e2e0ee249760d331";
 
 	// torsion_constants.c, quaternion_data.c
-	/* {@code SEC_DEGREE}, also {@code COM_DEGREE}: the next prime after p * 2^256. */
+	/// <summary><c>SEC_DEGREE</c>, also <c>COM_DEGREE</c>: the next prime after p * 2^256.</summary>
 	internal const string SEC_DEGREE = "2fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000009b";
 
-	/* {@code QUAT_prime_cofactor}: the next prime after 2^146, 2^146 + 85. */
+	/// <summary><c>QUAT_prime_cofactor</c>: the next prime after 2^146, 2^146 + 85.</summary>
 	internal const string QUAT_PRIME_COFACTOR = "4000000000000000000000000000000000055";
 
 	// e0_basis.c, endomorphism_action.c: affine x-coordinates (re, im) of the basis of E0[2^f]

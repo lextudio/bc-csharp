@@ -3,10 +3,10 @@ namespace Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Sharpen;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 
-/*
- * Zuc256 implementation.
- * Based on https://www.is.cas.cn/ztzl2016/zouchongzhi/201801/W020180126529970733243.pdf
- */
+/// <summary>
+/// Zuc256 implementation.
+/// Based on https://www.is.cas.cn/ztzl2016/zouchongzhi/201801/W020180126529970733243.pdf
+/// </summary>
 public partial class Zuc256CoreEngine : Zuc128CoreEngine {
 	/* the constants D */
 	private static readonly byte[] EK_d = new byte[] { 0x22, 0x2f, 0x24, 0x2a, 0x6d, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x52, 0x10, 0x30 };
@@ -20,23 +20,16 @@ public partial class Zuc256CoreEngine : Zuc128CoreEngine {
 	/* the constants D for 128 bit Mac */
 	private static readonly byte[] EK_d128 = new byte[] { 0x23, 0x2f, 0x25, 0x2a, 0x6d, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x52, 0x10, 0x30 };
 
-	/*
-	 * The selected D constants.
-	 */
+	/// <summary>The selected D constants.</summary>
 	private byte[] theD;
 
-	/*
-	 * Constructor for streamCipher.
-	 */
+	/// <summary>Constructor for streamCipher.</summary>
 	protected Zuc256CoreEngine() {
 		theD = EK_d;
 	}
 
-	/*
-	 * Constructor for Mac.
-	 *
-	 * @param pLength the Mac length
-	 */
+	/// <summary>Constructor for Mac.</summary>
+	/// <param name="pLength">the Mac length</param>
 	protected Zuc256CoreEngine(int pLength) {
 		switch (pLength) {
 		case 32:
@@ -53,54 +46,41 @@ public partial class Zuc256CoreEngine : Zuc128CoreEngine {
 		}
 	}
 
-	/*
-	 * Constructor for Memoable.
-	 *
-	 * @param pSource the source engine
-	 */
+	/// <summary>Constructor for Memoable.</summary>
+	/// <param name="pSource">the source engine</param>
 	protected Zuc256CoreEngine(Zuc256CoreEngine pSource) : base(pSource) {
 	}
 
-	/*
-	 * Obtain Max iterations.
-	 *
-	 * @return the maximum iterations
-	 */
-	protected override int GetMaxIterations() {
-		return 625;
+	/// <summary>Obtain Max iterations.</summary>
+	/// <value>the maximum iterations</value>
+	protected override int MaxIterations {
+		get {
+			return 625;
+		}
 	}
 
-	/*
-	 * Obtain Algorithm Name.
-	 *
-	 * @return the name
-	 */
+	/// <summary>Obtain Algorithm Name.</summary>
+	/// <returns>the name</returns>
 	public override string AlgorithmName {
 		get {
 			return "Zuc-256";
 		}
 	}
 
-	/*
-	 * Build a 31-bit integer from constituent parts.
-	 *
-	 * @param a part A
-	 * @param b part B
-	 * @param c part C
-	 * @param d part D
-	 * @return the built integer
-	 */
+	/// <summary>Build a 31-bit integer from constituent parts.</summary>
+	/// <param name="a">part A</param>
+	/// <param name="b">part B</param>
+	/// <param name="c">part C</param>
+	/// <param name="d">part D</param>
+	/// <returns>the built integer</returns>
 	private static int MAKEU31(byte a, byte b, byte c, byte d) {
 		return (((a & 0xFF) << 23) | ((b & 0xFF) << 16) | ((c & 0xFF) << 8) | (d & 0xFF));
 	}
 
-	/*
-	 * Process key and IV into LFSR.
-	 *
-	 * @param pLFSR the LFSR
-	 * @param k     the key
-	 * @param iv    the iv
-	 */
+	/// <summary>Process key and IV into LFSR.</summary>
+	/// <param name="pLFSR">the LFSR</param>
+	/// <param name="k">the key</param>
+	/// <param name="iv">the iv</param>
 	protected override void SetKeyAndIV(int[] pLFSR, byte[] k, byte[] iv) {
 		/* Check lengths */
 		if (k == null || k.Length != 32) {
@@ -128,20 +108,14 @@ public partial class Zuc256CoreEngine : Zuc128CoreEngine {
 		pLFSR[15] = MAKEU31(k[15], (byte)((sbyte)theD[15] | (k[31] & 0xF)), k[30], k[29]);
 	}
 
-	/*
-	 * Create a copy of the engine.
-	 *
-	 * @return the copy
-	 */
+	/// <summary>Create a copy of the engine.</summary>
+	/// <returns>the copy</returns>
 	public override IMemoable Copy() {
 		return new Zuc256CoreEngine(this);
 	}
 
-	/*
-	 * Reset from saved engine state.
-	 *
-	 * @param pState the state to restore
-	 */
+	/// <summary>Reset from saved engine state.</summary>
+	/// <param name="pState">the state to restore</param>
 	public override void Reset(IMemoable pState) {
 		Zuc256CoreEngine e = (Zuc256CoreEngine)pState;
 		base.Reset(pState);

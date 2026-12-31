@@ -21,15 +21,17 @@ public partial class SPuri {
 		this.uri = uri;
 	}
 
-	public virtual Asn1ia5String GetUriIA5() {
-		return uri;
+	public virtual Asn1ia5String UriIA5 {
+		get {
+			return uri;
+		}
 	}
 
-	/*
-	 * <pre>
-	 * SPuri ::= IA5String
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// SPuri ::= IA5String
+	/// </code>
+	/// </summary>
 	public virtual Asn1Object ToASN1Primitive() {
 		return uri.ToAsn1Object();
 	}

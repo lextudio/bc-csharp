@@ -15,14 +15,14 @@ public partial class SP80038G {
 
 	internal const string FF1_DISABLED = "org.bouncycastle.fpe.disable_ff1";
 
-	protected const int BLOCK_SIZE = 16;
+	protected const int BlockSize = 16;
 
-	protected static readonly double LOG2 = JavaMath.Log(2.0);
+	protected static readonly double Log2 = JavaMath.Log(2.0);
 
-	protected static readonly double TWO_TO_96 = JavaMath.Pow(2, 96);
+	protected static readonly double TwoTo96 = JavaMath.Pow(2, 96);
 
 	internal static byte[] DecryptFF1(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak, byte[] buf, int off, int len) {
-		CheckArgs(cipher, true, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, true, radixConverter.Radix, buf, off, len);
 		// Algorithm 8
 		int n = len;
 		int u = n / 2;
@@ -34,7 +34,7 @@ public partial class SP80038G {
 	}
 
 	internal static short[] DecryptFF1w(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak, short[] buf, int off, int len) {
-		CheckArgs(cipher, true, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, true, radixConverter.Radix, buf, off, len);
 		// Algorithm 8
 		int n = len;
 		int u = n / 2;
@@ -47,7 +47,7 @@ public partial class SP80038G {
 	}
 
 	internal static short[] DecFF1(IBlockCipher cipher, RadixConverter radixConverter, byte[] T, int n, int u, int v, short[] A, short[] B) {
-		int radix = radixConverter.GetRadix();
+		int radix = radixConverter.Radix;
 		int t = T.Length;
 		int b = CalculateB_FF1(radix, v);
 		int d = (b + 7) & ~3;
@@ -73,7 +73,7 @@ public partial class SP80038G {
 	}
 
 	internal static byte[] DecryptFF3(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak64, byte[] buf, int off, int len) {
-		CheckArgs(cipher, false, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, false, radixConverter.Radix, buf, off, len);
 		if (tweak64.Length != 8) {
 			throw new System.ArgumentException();
 		}
@@ -81,7 +81,7 @@ public partial class SP80038G {
 	}
 
 	internal static byte[] DecryptFF3_1(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak56, byte[] buf, int off, int len) {
-		CheckArgs(cipher, false, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, false, radixConverter.Radix, buf, off, len);
 		if (tweak56.Length != 7) {
 			throw new System.ArgumentException("tweak should be 56 bits");
 		}
@@ -90,7 +90,7 @@ public partial class SP80038G {
 	}
 
 	internal static short[] DecryptFF3_1w(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak56, short[] buf, int off, int len) {
-		CheckArgs(cipher, false, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, false, radixConverter.Radix, buf, off, len);
 		if (tweak56.Length != 7) {
 			throw new System.ArgumentException("tweak should be 56 bits");
 		}
@@ -99,7 +99,7 @@ public partial class SP80038G {
 	}
 
 	internal static byte[] EncryptFF1(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak, byte[] buf, int off, int len) {
-		CheckArgs(cipher, true, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, true, radixConverter.Radix, buf, off, len);
 		// Algorithm 7
 		int n = len;
 		int u = n / 2;
@@ -110,7 +110,7 @@ public partial class SP80038G {
 	}
 
 	internal static short[] EncryptFF1w(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak, short[] buf, int off, int len) {
-		CheckArgs(cipher, true, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, true, radixConverter.Radix, buf, off, len);
 		// Algorithm 7
 		int n = len;
 		int u = n / 2;
@@ -123,7 +123,7 @@ public partial class SP80038G {
 	}
 
 	private static short[] EncFF1(IBlockCipher cipher, RadixConverter radixConverter, byte[] T, int n, int u, int v, short[] A, short[] B) {
-		int radix = radixConverter.GetRadix();
+		int radix = radixConverter.Radix;
 		int t = T.Length;
 		int b = CalculateB_FF1(radix, v);
 		int d = (b + 7) & ~3;
@@ -150,7 +150,7 @@ public partial class SP80038G {
 	}
 
 	internal static byte[] EncryptFF3(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak64, byte[] buf, int off, int len) {
-		CheckArgs(cipher, false, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, false, radixConverter.Radix, buf, off, len);
 		if (tweak64.Length != 8) {
 			throw new System.ArgumentException();
 		}
@@ -158,7 +158,7 @@ public partial class SP80038G {
 	}
 
 	internal static short[] EncryptFF3w(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak64, short[] buf, int off, int len) {
-		CheckArgs(cipher, false, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, false, radixConverter.Radix, buf, off, len);
 		if (tweak64.Length != 8) {
 			throw new System.ArgumentException();
 		}
@@ -166,7 +166,7 @@ public partial class SP80038G {
 	}
 
 	internal static short[] EncryptFF3_1w(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak56, short[] buf, int off, int len) {
-		CheckArgs(cipher, false, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, false, radixConverter.Radix, buf, off, len);
 		if (tweak56.Length != 7) {
 			throw new System.ArgumentException("tweak should be 56 bits");
 		}
@@ -175,7 +175,7 @@ public partial class SP80038G {
 	}
 
 	internal static byte[] EncryptFF3_1(IBlockCipher cipher, RadixConverter radixConverter, byte[] tweak56, byte[] buf, int off, int len) {
-		CheckArgs(cipher, false, radixConverter.GetRadix(), buf, off, len);
+		CheckArgs(cipher, false, radixConverter.Radix, buf, off, len);
 		if (tweak56.Length != 7) {
 			throw new System.ArgumentException("tweak should be 56 bits");
 		}
@@ -208,7 +208,7 @@ public partial class SP80038G {
 	}
 
 	protected static byte[] CalculateP_FF1(int radix, byte uLow, int n, int t) {
-		byte[] P = new byte[BLOCK_SIZE];
+		byte[] P = new byte[BlockSize];
 		P[0] = 1;
 		P[1] = 2;
 		P[2] = 1;
@@ -250,15 +250,15 @@ public partial class SP80038G {
 		byte[] R = Prf(cipher, Arrays.Concatenate(P, Q));
 		// iii.
 		byte[] sBlocks = R;
-		if (d > BLOCK_SIZE) {
-			int sBlocksLen = (d + BLOCK_SIZE - 1) / BLOCK_SIZE;
-			sBlocks = new byte[sBlocksLen * BLOCK_SIZE];
-			int j0 = Pack.BigEndianToInt(R, BLOCK_SIZE - 4);
-			JavaSystem.Arraycopy(R, 0, sBlocks, 0, BLOCK_SIZE);
+		if (d > BlockSize) {
+			int sBlocksLen = (d + BlockSize - 1) / BlockSize;
+			sBlocks = new byte[sBlocksLen * BlockSize];
+			int j0 = Pack.BigEndianToInt(R, BlockSize - 4);
+			JavaSystem.Arraycopy(R, 0, sBlocks, 0, BlockSize);
 			for (int j = 1; j < sBlocksLen; ++j) {
-				int sOff = j * BLOCK_SIZE;
-				JavaSystem.Arraycopy(R, 0, sBlocks, sOff, BLOCK_SIZE - 4);
-				Pack.IntToBigEndian(j0 ^ j, sBlocks, sOff + BLOCK_SIZE - 4);
+				int sOff = j * BlockSize;
+				JavaSystem.Arraycopy(R, 0, sBlocks, sOff, BlockSize - 4);
+				Pack.IntToBigEndian(j0 ^ j, sBlocks, sOff + BlockSize - 4);
 				cipher.ProcessBlock(sBlocks, sOff, sBlocks, sOff);
 			}
 		}
@@ -268,10 +268,10 @@ public partial class SP80038G {
 
 	protected static BigInteger CalculateY_FF3(IBlockCipher cipher, byte[] T, int wOff, int round, short[] AB, RadixConverter radixConverter) {
 		// ii.
-		byte[] P = new byte[BLOCK_SIZE];
+		byte[] P = new byte[BlockSize];
 		Pack.IntToBigEndian(Pack.BigEndianToInt(T, wOff) ^ round, P, 0);
 		BigInteger numAB = radixConverter.FromEncoding(AB);
-		BigIntegers.AsUnsignedByteArray(numAB, P, 4, BLOCK_SIZE - 4);
+		BigIntegers.AsUnsignedByteArray(numAB, P, 4, BlockSize - 4);
 		// iii.
 		Arrays.ReverseInPlace(P);
 		cipher.ProcessBlock(P, 0, P, 0);
@@ -298,7 +298,7 @@ public partial class SP80038G {
 	}
 
 	protected static void CheckCipher(IBlockCipher cipher) {
-		if (BLOCK_SIZE != cipher.GetBlockSize()) {
+		if (BlockSize != cipher.GetBlockSize()) {
 			throw new System.ArgumentException();
 		}
 	}
@@ -328,7 +328,7 @@ public partial class SP80038G {
 			throw new System.ArgumentException("input too short");
 		}
 		if (!isFF1) {
-			int maxLen = 2 * (int)JavaMath.Floor(JavaMath.Log(TWO_TO_96) / JavaMath.Log(radix));
+			int maxLen = 2 * (int)JavaMath.Floor(JavaMath.Log(TwoTo96) / JavaMath.Log(radix));
 			if (len > maxLen) {
 				throw new System.ArgumentException("maximum input length is " + maxLen);
 			}
@@ -361,7 +361,7 @@ public partial class SP80038G {
 	}
 
 	private static short[] DecFF3_1(IBlockCipher cipher, RadixConverter radixConverter, byte[] T, int n, int v, int u, short[] A, short[] B) {
-		BigInteger bigRadix = BigInteger.ValueOf(radixConverter.GetRadix());
+		BigInteger bigRadix = BigInteger.ValueOf(radixConverter.Radix);
 		BigInteger[] modVU = CalculateModUV(bigRadix, v, u);
 		int m = u;
 		// Note we keep A, B in reverse order throughout
@@ -413,7 +413,7 @@ public partial class SP80038G {
 	}
 
 	private static short[] EncFF3_1(IBlockCipher cipher, RadixConverter radixConverter, byte[] t, int n, int v, int u, short[] a, short[] b) {
-		BigInteger bigRadix = BigInteger.ValueOf(radixConverter.GetRadix());
+		BigInteger bigRadix = BigInteger.ValueOf(radixConverter.Radix);
 		BigInteger[] modVU = CalculateModUV(bigRadix, v, u);
 		int m = v;
 		// Note we keep A, B in reverse order throughout
@@ -444,13 +444,13 @@ public partial class SP80038G {
 	}
 
 	protected static byte[] Prf(IBlockCipher c, byte[] x) {
-		if ((x.Length % BLOCK_SIZE) != 0) {
+		if ((x.Length % BlockSize) != 0) {
 			throw new System.ArgumentException();
 		}
-		int m = x.Length / BLOCK_SIZE;
-		byte[] y = new byte[BLOCK_SIZE];
+		int m = x.Length / BlockSize;
+		byte[] y = new byte[BlockSize];
 		for (int i = 0; i < m; ++i) {
-			Bytes.XorTo(BLOCK_SIZE, x, i * BLOCK_SIZE, y, 0);
+			Bytes.XorTo(BlockSize, x, i * BlockSize, y, 0);
 			c.ProcessBlock(y, 0, y, 0);
 		}
 		return y;

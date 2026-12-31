@@ -2,7 +2,7 @@ namespace Org.BouncyCastle.Math.EC;
 
 using Org.BouncyCastle.Sharpen;
 
-public abstract partial class AbstractECLookupTable : ECLookupTable {
+public abstract partial class AbstractECLookupTable : IECLookupTable {
 	public virtual ECPoint LookupVar(int index) {
 		return Lookup(index);
 	}

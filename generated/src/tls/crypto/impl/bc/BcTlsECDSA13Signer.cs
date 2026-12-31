@@ -15,9 +15,9 @@ using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm
 using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 
-/*
- * Implementation class for generation of ECDSA signatures in TLS 1.3+ using the BC light-weight API.
- */
+/// <summary>
+/// Implementation class for generation of ECDSA signatures in TLS 1.3+ using the BC light-weight API.
+/// </summary>
 public partial class BcTlsECDsa13Signer : BcTlsSigner {
 	private readonly int signatureScheme;
 

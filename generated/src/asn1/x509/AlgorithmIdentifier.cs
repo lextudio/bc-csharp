@@ -67,26 +67,27 @@ public partial class AlgorithmIdentifier : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return true if two algorithm identifiers name the same algorithm carrying the same
-	 * parameters, counting an absent parameters field and an explicit {@code NULL} as the same
-	 * thing - both say "this algorithm takes no parameters", they simply say it differently.
-	 * <p>
-	 * The two encodings are both in wide use for the SHA-2 digests, and
-	 * <a href="https://www.rfc-editor.org/rfc/rfc5754#section-2">RFC 5754 sec. 2</a> requires a
-	 * receiver to take either: <em>"Implementations MUST accept SHA2 AlgorithmIdentifiers with
-	 * absent parameters. Implementations MUST accept SHA2 AlgorithmIdentifiers with NULL
-	 * parameters."</em> - while requiring that they be <em>generated</em> with the parameters
-	 * absent. {@link #equals(Object)} compares the encodings and so separates them, which is right
-	 * for a map key but wrong for deciding whether a peer named the algorithm we expected.
-	 * <p>
-	 * Note this only equates absent with {@code NULL}; an identifier carrying an actual parameter
-	 * structure is never equivalent to one carrying none.
-	 *
-	 * @param a an algorithm identifier, may be null.
-	 * @param b an algorithm identifier, may be null.
-	 * @return true if the two name the same algorithm with the same parameters.
-	 */
+	/// <summary>
+	/// Return true if two algorithm identifiers name the same algorithm carrying the same
+	/// parameters, counting an absent parameters field and an explicit <c>NULL</c> as the same
+	/// thing - both say "this algorithm takes no parameters", they simply say it differently.
+	/// </summary>
+	/// <param name="a">an algorithm identifier, may be null.</param>
+	/// <param name="b">an algorithm identifier, may be null.</param>
+	/// <returns>true if the two name the same algorithm with the same parameters.</returns>
+	/// <remarks>
+	/// <para>
+	/// The two encodings are both in wide use for the SHA-2 digests, and
+	/// <see href="https://www.rfc-editor.org/rfc/rfc5754#section-2">RFC 5754 sec. 2</see> requires a
+	/// receiver to take either: "Implementations MUST accept SHA2 AlgorithmIdentifiers with
+	/// absent parameters. Implementations MUST accept SHA2 AlgorithmIdentifiers with NULL
+	/// parameters." - while requiring that they be generated with the parameters
+	/// absent. <see cref="Asn1Encodable.Equals"/> compares the encodings and so separates them, which is right
+	/// for a map key but wrong for deciding whether a peer named the algorithm we expected.
+	/// </para><para>
+	/// Note this only equates absent with <c>NULL</c>; an identifier carrying an actual parameter
+	/// structure is never equivalent to one carrying none.</para>
+	/// </remarks>
 	public static bool AreEquivalent(AlgorithmIdentifier a, AlgorithmIdentifier b) {
 		if (a == b) {
 			return true;
@@ -109,14 +110,14 @@ public partial class AlgorithmIdentifier : Asn1Encodable {
 		return parameters == null || parameters is Asn1Null;
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *      AlgorithmIdentifier ::= SEQUENCE {
-	 *                            algorithm OBJECT IDENTIFIER,
-	 *                            parameters ANY DEFINED BY algorithm OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///      AlgorithmIdentifier ::= SEQUENCE {
+	///                            algorithm OBJECT IDENTIFIER,
+	///                            parameters ANY DEFINED BY algorithm OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(algorithm);

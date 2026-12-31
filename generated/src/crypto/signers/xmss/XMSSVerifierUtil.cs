@@ -4,22 +4,22 @@ using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
 internal partial class XmssVerifierUtil {
-	/*
-	 * Compute a root node from a tree signature.
-	 * <p>
-	 * The length check is the verifying half of the pair described on XMSSEngine.wotsSign: a digest
-	 * of the wrong length is not rejected downstream but silently truncated by convertToBaseW.
-	 * Every messageDigest reaching here is a khf output - HMsg at the two entry points, or a node
-	 * this method itself returned one layer down - so it holds a boundary rather than catching a
-	 * live path.
-	 *
-	 * @param messageDigest Message digest.
-	 * @param signature     XMSS signature.
-	 * @param otsAddress    the 32-byte encoding of the OTS hash address the signing key was at.
-	 *                      The OTS address word of it names the leaf, and is read out before
-	 *                      getPublicKeyFromSignature below writes the three words after it.
-	 * @return Root node calculated from signature.
-	 */
+	/// <summary>Compute a root node from a tree signature.</summary>
+	/// <param name="messageDigest">Message digest.</param>
+	/// <param name="signature">XMSS signature.</param>
+	/// <param name="otsAddress">
+	/// the 32-byte encoding of the OTS hash address the signing key was at.
+	///                      The OTS address word of it names the leaf, and is read out before
+	///                      getPublicKeyFromSignature below writes the three words after it.
+	/// </param>
+	/// <returns>Root node calculated from signature.</returns>
+	/// <remarks>
+	/// The length check is the verifying half of the pair described on XMSSEngine.wotsSign: a digest
+	/// of the wrong length is not rejected downstream but silently truncated by convertToBaseW.
+	/// Every messageDigest reaching here is a khf output - HMsg at the two entry points, or a node
+	/// this method itself returned one layer down - so it holds a boundary rather than catching a
+	/// live path.
+	/// </remarks>
 	internal static XmssNode GetRootNodeFromSignature(WotsPlus wotsPlus, int height, byte[] messageDigest, XmssReducedSignature signature, byte[] otsAddress, int indexLeaf) {
 		if (messageDigest.Length != wotsPlus.GetParams().GetTreeDigestSize()) {
 			throw new System.ArgumentException("size of messageDigest needs to be equal to size of digest");

@@ -39,19 +39,17 @@ using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;
 using SlhDsaPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaPublicKeyParameters;
 using SlhDsaSigner = Org.BouncyCastle.Crypto.Signers.SlhDsaSigner;
 using Strings = Org.BouncyCastle.Utilities.Strings;
-using Tls13Verifier = Org.BouncyCastle.Tls.Crypto.Tls13Verifier;
-using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
+using ITls13Verifier = Org.BouncyCastle.Tls.Crypto.ITls13Verifier;
+using ITlsCertificate = Org.BouncyCastle.Tls.Crypto.ITlsCertificate;
 using TlsCertificateRole = Org.BouncyCastle.Tls.Crypto.TlsCertificateRole;
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
-using TlsEncryptor = Org.BouncyCastle.Tls.Crypto.TlsEncryptor;
+using ITlsEncryptor = Org.BouncyCastle.Tls.Crypto.ITlsEncryptor;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
-using TlsVerifier = Org.BouncyCastle.Tls.Crypto.TlsVerifier;
+using ITlsVerifier = Org.BouncyCastle.Tls.Crypto.ITlsVerifier;
 
-/*
- * Implementation class for a single X.509 certificate based on the BC light-weight API.
- */
-public partial class BcTlsRawKeyCertificate : TlsCertificate {
+/// <summary>Implementation class for a single X.509 certificate based on the BC light-weight API.</summary>
+public partial class BcTlsRawKeyCertificate : ITlsCertificate {
 	protected readonly BcTlsCrypto m_crypto;
 
 	protected readonly global::Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo m_keyInfo;
@@ -80,12 +78,12 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 		}
 	}
 
-	public virtual TlsEncryptor CreateEncryptor(int tlsCertificateRole) {
+	public virtual ITlsEncryptor CreateEncryptor(int tlsCertificateRole) {
 		ValidateKeyUsage(KeyUsage.KeyEncipherment);
 		switch (tlsCertificateRole) {
 		case TlsCertificateRole.RsaEncryption:
 			{
-				this.pubKeyRSA = GetPubKeyRsa();
+				this.pubKeyRSA = PubKeyRsa;
 				return new BcTlsRsaEncryptor(m_crypto, pubKeyRSA);
 			}
 			// TODO[gmssl]
@@ -98,26 +96,26 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsVerifier CreateVerifier(short signatureAlgorithm) {
+	public virtual ITlsVerifier CreateVerifier(short signatureAlgorithm) {
 		switch (signatureAlgorithm) {
 		case SignatureAlgorithm.ed25519:
 		case SignatureAlgorithm.ed448:
 			{
 				int signatureScheme = SignatureScheme.From(HashAlgorithm.Intrinsic, signatureAlgorithm);
-				Tls13Verifier tls13Verifier = CreateVerifier(signatureScheme);
+				ITls13Verifier tls13Verifier = CreateVerifier(signatureScheme);
 				return new LegacyTls13Verifier(signatureScheme, tls13Verifier);
 			}
 		}
 		ValidateKeyUsage(KeyUsage.DigitalSignature);
 		switch (signatureAlgorithm) {
 		case SignatureAlgorithm.dsa:
-			return new BcTlsDsaVerifier(m_crypto, GetPubKeyDss());
+			return new BcTlsDsaVerifier(m_crypto, PubKeyDss);
 		case SignatureAlgorithm.ecdsa:
-			return new BcTlsECDsaVerifier(m_crypto, GetPubKeyEC());
+			return new BcTlsECDsaVerifier(m_crypto, PubKeyEC);
 		case SignatureAlgorithm.rsa:
 			{
 				ValidateRsa_Pkcs1();
-				return new BcTlsRsaVerifier(m_crypto, GetPubKeyRsa());
+				return new BcTlsRsaVerifier(m_crypto, PubKeyRsa);
 			}
 		case SignatureAlgorithm.rsa_pss_pss_sha256:
 		case SignatureAlgorithm.rsa_pss_pss_sha384:
@@ -125,7 +123,7 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 			{
 				ValidateRsa_Pss_Pss(signatureAlgorithm);
 				int signatureScheme = SignatureScheme.From(HashAlgorithm.Intrinsic, signatureAlgorithm);
-				return new BcTlsRsaPssVerifier(m_crypto, GetPubKeyRsa(), signatureScheme);
+				return new BcTlsRsaPssVerifier(m_crypto, PubKeyRsa, signatureScheme);
 			}
 		case SignatureAlgorithm.rsa_pss_rsae_sha256:
 		case SignatureAlgorithm.rsa_pss_rsae_sha384:
@@ -133,7 +131,7 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 			{
 				ValidateRsa_Pss_Rsae();
 				int signatureScheme = SignatureScheme.From(HashAlgorithm.Intrinsic, signatureAlgorithm);
-				return new BcTlsRsaPssVerifier(m_crypto, GetPubKeyRsa(), signatureScheme);
+				return new BcTlsRsaPssVerifier(m_crypto, PubKeyRsa, signatureScheme);
 			}
 		// TODO[RFC 9189]
 		case SignatureAlgorithm.gostr34102012_256:
@@ -143,7 +141,7 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 		}
 	}
 
-	public virtual Tls13Verifier CreateVerifier(int signatureScheme) {
+	public virtual ITls13Verifier CreateVerifier(int signatureScheme) {
 		ValidateKeyUsage(KeyUsage.DigitalSignature);
 		switch (signatureScheme) {
 		case SignatureScheme.ecdsa_brainpoolP256r1tls13_sha256:
@@ -157,19 +155,19 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 				int cryptoHashAlgorithm = SignatureScheme.GetCryptoHashAlgorithm(signatureScheme);
 				IDigest digest = m_crypto.CreateDigest(cryptoHashAlgorithm);
 				ISigner verifier = new DsaDigestSigner(new ECDsaSigner(), digest);
-				verifier.Init(false, GetPubKeyEC());
+				verifier.Init(false, PubKeyEC);
 				return new BcTls13Verifier(verifier);
 			}
 		case SignatureScheme.ed25519:
 			{
 				Ed25519Signer verifier = new Ed25519Signer();
-				verifier.Init(false, GetPubKeyEd25519());
+				verifier.Init(false, PubKeyEd25519);
 				return new BcTls13Verifier(verifier);
 			}
 		case SignatureScheme.ed448:
 			{
 				Ed448Signer verifier = new Ed448Signer(TlsUtilities.EmptyBytes);
-				verifier.Init(false, GetPubKeyEd448());
+				verifier.Init(false, PubKeyEd448);
 				return new BcTls13Verifier(verifier);
 			}
 		case SignatureScheme.rsa_pkcs1_sha1:
@@ -181,7 +179,7 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 				int cryptoHashAlgorithm = SignatureScheme.GetCryptoHashAlgorithm(signatureScheme);
 				IDigest digest = m_crypto.CreateDigest(cryptoHashAlgorithm);
 				RsaDigestSigner verifier = new RsaDigestSigner(digest, TlsCryptoUtilities.GetOidForHash(cryptoHashAlgorithm));
-				verifier.Init(false, GetPubKeyRsa());
+				verifier.Init(false, PubKeyRsa);
 				return new BcTls13Verifier(verifier);
 			}
 		case SignatureScheme.rsa_pss_pss_sha256:
@@ -192,7 +190,7 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 				int cryptoHashAlgorithm = SignatureScheme.GetCryptoHashAlgorithm(signatureScheme);
 				IDigest digest = m_crypto.CreateDigest(cryptoHashAlgorithm);
 				PssSigner verifier = new PssSigner(new RsaEngine(), digest, digest.GetDigestSize());
-				verifier.Init(false, GetPubKeyRsa());
+				verifier.Init(false, PubKeyRsa);
 				return new BcTls13Verifier(verifier);
 			}
 		case SignatureScheme.rsa_pss_rsae_sha256:
@@ -203,14 +201,14 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 				int cryptoHashAlgorithm = SignatureScheme.GetCryptoHashAlgorithm(signatureScheme);
 				IDigest digest = m_crypto.CreateDigest(cryptoHashAlgorithm);
 				PssSigner verifier = new PssSigner(new RsaEngine(), digest, digest.GetDigestSize());
-				verifier.Init(false, GetPubKeyRsa());
+				verifier.Init(false, PubKeyRsa);
 				return new BcTls13Verifier(verifier);
 			}
 		// RFC 8998
 		case SignatureScheme.sm2sig_sm3:
 			{
 				byte[] identifier = Strings.ToByteArray("TLSv1.3+GM+Cipher+Suite");
-				ParametersWithID parametersWithID = new ParametersWithID(GetPubKeyEC(), identifier);
+				ParametersWithID parametersWithID = new ParametersWithID(PubKeyEC, identifier);
 				SM2Signer verifier = new SM2Signer();
 				verifier.Init(false, parametersWithID);
 				return new BcTls13Verifier(verifier);
@@ -221,7 +219,7 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 			{
 				DerObjectIdentifier mlDsaAlgOid = PqcUtilities.GetMLDsaObjectidentifier(signatureScheme);
 				ValidateMLDsa(mlDsaAlgOid);
-				MLDsaPublicKeyParameters publicKey = GetPubKeyMLDsa();
+				MLDsaPublicKeyParameters publicKey = PubKeyMLDsa;
 				MLDsaSigner verifier = new MLDsaSigner();
 				verifier.Init(false, publicKey);
 				return new BcTls13Verifier(verifier);
@@ -241,7 +239,7 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 			{
 				DerObjectIdentifier slhDsaAlgOid = PqcUtilities.GetSlhDsaObjectidentifier(signatureScheme);
 				ValidateSlhDsa(slhDsaAlgOid);
-				SlhDsaPublicKeyParameters publicKey = GetPubKeySlhDsa();
+				SlhDsaPublicKeyParameters publicKey = PubKeySlhDsa;
 				SlhDsaSigner verifier = new SlhDsaSigner();
 				verifier.Init(false, publicKey);
 				return new BcTls13Verifier(new MessageSignerAdapter(verifier));
@@ -251,8 +249,10 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return m_keyInfo.GetEncoded(IAsn1Encoding.DER);
+	public virtual byte[] Encoded {
+		get {
+			return m_keyInfo.GetEncoded(IAsn1Encoding.Der);
+		}
 	}
 
 	public virtual byte[] GetExtension(DerObjectIdentifier extensionOID) {
@@ -271,117 +271,137 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 		}
 	}
 
-	public virtual Asn1Encodable GetSigAlgParams() {
-		return null;
+	public virtual Asn1Encodable SigAlgParams {
+		get {
+			return null;
+		}
 	}
 
-	public virtual short GetLegacySignatureAlgorithm() {
-		AsymmetricKeyParameter publicKey = GetPublicKey();
-		if (publicKey.IsPrivate) {
-			throw new TlsFatalAlert(AlertDescription.internal_error);
-		}
-		if (!SupportsKeyUsage(KeyUsage.DigitalSignature)) {
+	public virtual short LegacySignatureAlgorithm {
+		get {
+			AsymmetricKeyParameter publicKey = PublicKey;
+			if (publicKey.IsPrivate) {
+				throw new TlsFatalAlert(AlertDescription.internal_error);
+			}
+			if (!SupportsKeyUsage(KeyUsage.DigitalSignature)) {
+				return unchecked((short)(-1));
+			}
+			/*
+			 * RFC 5246 7.4.6. Client Certificate
+			 */
+			/*
+			 * RSA public key; the certificate MUST allow the key to be used for signing with the
+			 * signature scheme and hash algorithm that will be employed in the certificate verify
+			 * message.
+			 */
+			if (publicKey is RsaKeyParameters) {
+				return SignatureAlgorithm.rsa;
+			}
+			/*
+			 * DSA public key; the certificate MUST allow the key to be used for signing with the
+			 * hash algorithm that will be employed in the certificate verify message.
+			 */
+			if (publicKey is DsaPublicKeyParameters) {
+				return SignatureAlgorithm.dsa;
+			}
+			/*
+			 * ECDSA-capable public key; the certificate MUST allow the key to be used for signing
+			 * with the hash algorithm that will be employed in the certificate verify message; the
+			 * public key MUST use a curve and point format supported by the server.
+			 */
+			if (publicKey is ECPublicKeyParameters) {
+				// TODO Check the curve and point format
+				return SignatureAlgorithm.ecdsa;
+			}
 			return unchecked((short)(-1));
 		}
-		/*
-		 * RFC 5246 7.4.6. Client Certificate
-		 */
-		/*
-		 * RSA public key; the certificate MUST allow the key to be used for signing with the
-		 * signature scheme and hash algorithm that will be employed in the certificate verify
-		 * message.
-		 */
-		if (publicKey is RsaKeyParameters) {
-			return SignatureAlgorithm.rsa;
-		}
-		/*
-		 * DSA public key; the certificate MUST allow the key to be used for signing with the
-		 * hash algorithm that will be employed in the certificate verify message.
-		 */
-		if (publicKey is DsaPublicKeyParameters) {
-			return SignatureAlgorithm.dsa;
-		}
-		/*
-		 * ECDSA-capable public key; the certificate MUST allow the key to be used for signing
-		 * with the hash algorithm that will be employed in the certificate verify message; the
-		 * public key MUST use a curve and point format supported by the server.
-		 */
-		if (publicKey is ECPublicKeyParameters) {
-			// TODO Check the curve and point format
-			return SignatureAlgorithm.ecdsa;
-		}
-		return unchecked((short)(-1));
 	}
 
-	public virtual DHPublicKeyParameters GetPubKeyDH() {
-		try {
-			return (DHPublicKeyParameters)GetPublicKey();
-		}
-		catch (System.InvalidCastException e) {
-			throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not DH", e);
+	public virtual DHPublicKeyParameters PubKeyDH {
+		get {
+			try {
+				return (DHPublicKeyParameters)PublicKey;
+			}
+			catch (System.InvalidCastException e) {
+				throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not DH", e);
+			}
 		}
 	}
 
-	public virtual DsaPublicKeyParameters GetPubKeyDss() {
-		try {
-			return (DsaPublicKeyParameters)GetPublicKey();
-		}
-		catch (System.InvalidCastException e) {
-			throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not DSS", e);
-		}
-	}
-
-	public virtual ECPublicKeyParameters GetPubKeyEC() {
-		try {
-			return (ECPublicKeyParameters)GetPublicKey();
-		}
-		catch (System.InvalidCastException e) {
-			throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not EC", e);
+	public virtual DsaPublicKeyParameters PubKeyDss {
+		get {
+			try {
+				return (DsaPublicKeyParameters)PublicKey;
+			}
+			catch (System.InvalidCastException e) {
+				throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not DSS", e);
+			}
 		}
 	}
 
-	public virtual Ed25519PublicKeyParameters GetPubKeyEd25519() {
-		try {
-			return (Ed25519PublicKeyParameters)GetPublicKey();
-		}
-		catch (System.InvalidCastException e) {
-			throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not Ed25519", e);
-		}
-	}
-
-	public virtual Ed448PublicKeyParameters GetPubKeyEd448() {
-		try {
-			return (Ed448PublicKeyParameters)GetPublicKey();
-		}
-		catch (System.InvalidCastException e) {
-			throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not Ed448", e);
+	public virtual ECPublicKeyParameters PubKeyEC {
+		get {
+			try {
+				return (ECPublicKeyParameters)PublicKey;
+			}
+			catch (System.InvalidCastException e) {
+				throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not EC", e);
+			}
 		}
 	}
 
-	public virtual MLDsaPublicKeyParameters GetPubKeyMLDsa() {
-		try {
-			return (MLDsaPublicKeyParameters)GetPublicKey();
-		}
-		catch (System.InvalidCastException e) {
-			throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not ML-DSA", e);
-		}
-	}
-
-	public virtual SlhDsaPublicKeyParameters GetPubKeySlhDsa() {
-		try {
-			return (SlhDsaPublicKeyParameters)GetPublicKey();
-		}
-		catch (System.InvalidCastException e) {
-			throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not SLH-DSA", e);
+	public virtual Ed25519PublicKeyParameters PubKeyEd25519 {
+		get {
+			try {
+				return (Ed25519PublicKeyParameters)PublicKey;
+			}
+			catch (System.InvalidCastException e) {
+				throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not Ed25519", e);
+			}
 		}
 	}
 
-	public virtual RsaKeyParameters GetPubKeyRsa() {
-		try {
-			return (RsaKeyParameters)GetPublicKey();
+	public virtual Ed448PublicKeyParameters PubKeyEd448 {
+		get {
+			try {
+				return (Ed448PublicKeyParameters)PublicKey;
+			}
+			catch (System.InvalidCastException e) {
+				throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not Ed448", e);
+			}
 		}
-		catch (System.InvalidCastException e) {
-			throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not RSA", e);
+	}
+
+	public virtual MLDsaPublicKeyParameters PubKeyMLDsa {
+		get {
+			try {
+				return (MLDsaPublicKeyParameters)PublicKey;
+			}
+			catch (System.InvalidCastException e) {
+				throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not ML-DSA", e);
+			}
+		}
+	}
+
+	public virtual SlhDsaPublicKeyParameters PubKeySlhDsa {
+		get {
+			try {
+				return (SlhDsaPublicKeyParameters)PublicKey;
+			}
+			catch (System.InvalidCastException e) {
+				throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not SLH-DSA", e);
+			}
+		}
+	}
+
+	public virtual RsaKeyParameters PubKeyRsa {
+		get {
+			try {
+				return (RsaKeyParameters)PublicKey;
+			}
+			catch (System.InvalidCastException e) {
+				throw new TlsFatalAlert(AlertDescription.certificate_unknown, "Public key not RSA", e);
+			}
 		}
 	}
 
@@ -393,30 +413,32 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 		return SupportsSignatureAlgorithm(signatureAlgorithm, KeyUsage.KeyCertSign);
 	}
 
-	public virtual TlsCertificate CheckUsageInRole(int tlsCertificateRole) {
+	public virtual ITlsCertificate CheckUsageInRole(int tlsCertificateRole) {
 		switch (tlsCertificateRole) {
-		case TlsCertificateRole.DH:
+		case TlsCertificateRole.Dh:
 			{
 				ValidateKeyUsage(KeyUsage.KeyAgreement);
-				this.m_pubKeyDH = GetPubKeyDH();
+				this.m_pubKeyDH = PubKeyDH;
 				return this;
 			}
-		case TlsCertificateRole.ECDH:
+		case TlsCertificateRole.Ecdh:
 			{
 				ValidateKeyUsage(KeyUsage.KeyAgreement);
-				this.m_pubKeyEC = GetPubKeyEC();
+				this.m_pubKeyEC = PubKeyEC;
 				return this;
 			}
 		}
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	protected virtual AsymmetricKeyParameter GetPublicKey() {
-		try {
-			return PublicKeyReader.CreateKey(m_keyInfo);
-		}
-		catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
-			throw new TlsFatalAlert(AlertDescription.unsupported_certificate, e);
+	protected virtual AsymmetricKeyParameter PublicKey {
+		get {
+			try {
+				return PublicKeyReader.CreateKey(m_keyInfo);
+			}
+			catch (System.Exception e) when (Org.BouncyCastle.Sharpen.Throwables.IsRuntime(e)) {
+				throw new TlsFatalAlert(AlertDescription.unsupported_certificate, e);
+			}
 		}
 	}
 
@@ -453,7 +475,7 @@ public partial class BcTlsRawKeyCertificate : TlsCertificate {
 		if (!SupportsKeyUsage(keyUsage)) {
 			return false;
 		}
-		AsymmetricKeyParameter publicKey = GetPublicKey();
+		AsymmetricKeyParameter publicKey = PublicKey;
 		switch (signatureAlgorithm) {
 		case SignatureAlgorithm.rsa:
 			return SupportsRsa_Pkcs1() && publicKey is RsaKeyParameters;

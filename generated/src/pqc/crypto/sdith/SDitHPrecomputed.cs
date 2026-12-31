@@ -2,16 +2,18 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sdith;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Precomputed polynomial tables for SDitH parameter sets. These are taken
- * verbatim from the reference precomputed.c.
- * <ul>
- *   <li>{@code F_POLY_CAT1}: coefficients of the all-factor polynomial
- *       F(X) = prod_{i=0}^{m/d-1} (X - i), little-endian by power. Length m/d + 1.</li>
- *   <li>{@code LEADING_COEFFICIENTS_OF_LJ_FOR_S_CAT1}: leading coefficient of
- *       each Lagrangian polynomial l_j used when reconstructing S. Length m/d.</li>
- * </ul>
- */
+/// <summary>
+/// Precomputed polynomial tables for SDitH parameter sets. These are taken
+/// verbatim from the reference precomputed.c.
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+///   <item><description><c>F_POLY_CAT1</c>: coefficients of the all-factor polynomial
+///       F(X) = prod_{i=0}^{m/d-1} (X - i), little-endian by power. Length m/d + 1.</description></item>
+///   <item><description><c>LEADING_COEFFICIENTS_OF_LJ_FOR_S_CAT1</c>: leading coefficient of
+///       each Lagrangian polynomial l_j used when reconstructing S. Length m/d.</description></item>
+/// </list>
+/// </remarks>
 internal sealed partial class SDitHPrecomputed {
 	internal static readonly byte[] F_POLY_CAT1 = new byte[] { 0, unchecked((byte)(-20)), unchecked((byte)(-18)), 23, unchecked((byte)(-92)), unchecked((byte)(-87)), 114, unchecked((byte)(-100)), unchecked((byte)(-45)), unchecked((byte)(-74)), 70, 113, unchecked((byte)(-128)), unchecked((byte)(-2)), 46, 57, unchecked((byte)(-20)), 121, unchecked((byte)(-7)), unchecked((byte)(-7)), 101, unchecked((byte)(-127)), unchecked((byte)(-72)), 110, unchecked((byte)(-98)), unchecked((byte)(-88)), 119, 107, unchecked((byte)(-89)), unchecked((byte)(-85)), 122, unchecked((byte)(-81)), 35, unchecked((byte)(-47)), unchecked((byte)(-14)), unchecked((byte)(-102)), 83, unchecked((byte)(-67)), 10, unchecked((byte)(-63)), unchecked((byte)(-87)), 30, 84, unchecked((byte)(-102)), unchecked((byte)(-36)), 116, 27, unchecked((byte)(-95)), unchecked((byte)(-90)), 57, 122, unchecked((byte)(-12)), 61, 59, 20, unchecked((byte)(-72)), 0, 91, unchecked((byte)(-16)), unchecked((byte)(-74)), 9, unchecked((byte)(-116)), unchecked((byte)(-116)), 0, unchecked((byte)(-106)), 76, unchecked((byte)(-15)), unchecked((byte)(-61)), 44, 116, unchecked((byte)(-108)), 106, unchecked((byte)(-76)), 31, unchecked((byte)(-51)), 48, unchecked((byte)(-59)), 46, unchecked((byte)(-25)), 74, unchecked((byte)(-48)), unchecked((byte)(-20)), unchecked((byte)(-48)), unchecked((byte)(-104)), unchecked((byte)(-97)), 36, unchecked((byte)(-2)), unchecked((byte)(-101)), unchecked((byte)(-57)), 63, 77, 126, 108, unchecked((byte)(-50)), unchecked((byte)(-50)), 0, 66, 112, unchecked((byte)(-60)), 45, 92, unchecked((byte)(-73)), 43, unchecked((byte)(-17)), unchecked((byte)(-52)), 80, unchecked((byte)(-31)), 4, 119, unchecked((byte)(-113)), unchecked((byte)(-113)), 0, unchecked((byte)(-52)), unchecked((byte)(-51)), unchecked((byte)(-119)), unchecked((byte)(-52)), 38, unchecked((byte)(-31)), unchecked((byte)(-31)), 0, 24, 44, 44, 0, 0, 0, 0, 0, 49, 79, 122, unchecked((byte)(-71)), 125, 43, unchecked((byte)(-117)), 116, unchecked((byte)(-59)), 114, unchecked((byte)(-6)), 112, 118, 65, 54, 68, 96, 118, 86, unchecked((byte)(-31)), unchecked((byte)(-71)), unchecked((byte)(-11)), unchecked((byte)(-47)), unchecked((byte)(-116)), unchecked((byte)(-58)), unchecked((byte)(-83)), unchecked((byte)(-91)), 103, 27, unchecked((byte)(-19)), unchecked((byte)(-19)), 0, unchecked((byte)(-40)), unchecked((byte)(-118)), 2, 10, unchecked((byte)(-71)), 45, unchecked((byte)(-15)), unchecked((byte)(-10)), unchecked((byte)(-64)), unchecked((byte)(-39)), unchecked((byte)(-84)), 19, unchecked((byte)(-80)), unchecked((byte)(-94)), unchecked((byte)(-94)), 0, 115, unchecked((byte)(-38)), 26, unchecked((byte)(-62)), unchecked((byte)(-72)), unchecked((byte)(-43)), unchecked((byte)(-43)), 0, 12, 22, 22, 0, 0, 0, 0, 0, 69, unchecked((byte)(-64)), 114, 103, 0, 73, unchecked((byte)(-58)), 62, 21, 44, 38, 48, unchecked((byte)(-104)), 11, 11, 0, unchecked((byte)(-89)), 100, unchecked((byte)(-120)), 41, 11, unchecked((byte)(-76)), unchecked((byte)(-76)), 0, 120, unchecked((byte)(-100)), unchecked((byte)(-100)), 0, 0, 0, 0, 0, unchecked((byte)(-62)), 98, 11, 39, 34, unchecked((byte)(-127)), unchecked((byte)(-127)), 0, unchecked((byte)(-38)), unchecked((byte)(-89)), unchecked((byte)(-89)), 0, 0, 0, 0, 0, unchecked((byte)(-74)), 1, 1 };
 

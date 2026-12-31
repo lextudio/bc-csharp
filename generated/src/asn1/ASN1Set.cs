@@ -4,93 +4,92 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 
-/*
- * ASN.1 <code>SET</code> and <code>SET OF</code> constructs.
- * <p>
- * Note: This does not know which syntax the set is!
- * (The difference: ordering of SET elements or not ordering.)
- * </p><p>
- * DER form is always definite form length fields, while
- * BER support uses indefinite form.
- * </p><p>
- * The CER form support does not exist.
- * </p><p>
- * <h2>X.690</h2>
- * <h3>8: Basic encoding rules</h3>
- * <h4>8.11 Encoding of a set value </h4>
- * <b>8.11.1</b> The encoding of a set value shall be constructed
- * <p>
- * <b>8.11.2</b> The contents octets shall consist of the complete
- * encoding of a data value from each of the types listed in the
- * ASN.1 definition of the set type, in an order chosen by the sender,
- * unless the type was referenced with the keyword
- * <b>OPTIONAL</b> or the keyword <b>DEFAULT</b>.
- * </p><p>
- * <b>8.11.3</b> The encoding of a data value may, but need not,
- * be present for a type which was referenced with the keyword
- * <b>OPTIONAL</b> or the keyword <b>DEFAULT</b>.
- * <blockquote>
- * NOTE &mdash; The order of data values in a set value is not significant,
- * and places no constraints on the order during transfer
- * </blockquote>
- * <h4>8.12 Encoding of a set-of value</h4>
- * <p>
- * <b>8.12.1</b> The encoding of a set-of value shall be constructed.
- * </p><p>
- * <b>8.12.2</b> The text of 8.10.2 applies:
- * <i>The contents octets shall consist of zero,
- * one or more complete encodings of data values from the type listed in
- * the ASN.1 definition.</i>
- * </p><p>
- * <b>8.12.3</b> The order of data values need not be preserved by
- * the encoding and subsequent decoding.
- *
- * <h3>9: Canonical encoding rules</h3>
- * <h4>9.1 Length forms</h4>
- * If the encoding is constructed, it shall employ the indefinite-length form.
- * If the encoding is primitive, it shall include the fewest length octets necessary.
- * [Contrast with 8.1.3.2 b).]
- * <h4>9.3 Set components</h4>
- * The encodings of the component values of a set value shall
- * appear in an order determined by their tags as specified
- * in 8.6 of ITU-T Rec. X.680 | ISO/IEC 8824-1.
- * Additionally, for the purposes of determining the order in which
- * components are encoded when one or more component is an untagged
- * choice type, each untagged choice type is ordered as though it
- * has a tag equal to that of the smallest tag in that choice type
- * or any untagged choice types nested within.
- *
- * <h3>10: Distinguished encoding rules</h3>
- * <h4>10.1 Length forms</h4>
- * The definite form of length encoding shall be used,
- * encoded in the minimum number of octets.
- * [Contrast with 8.1.3.2 b).]
- * <h4>10.3 Set components</h4>
- * The encodings of the component values of a set value shall appear
- * in an order determined by their tags as specified
- * in 8.6 of ITU-T Rec. X.680 | ISO/IEC 8824-1.
- * <blockquote>
- * NOTE &mdash; Where a component of the set is an untagged choice type,
- * the location of that component in the ordering will depend on
- * the tag of the choice component being encoded.
- * </blockquote>
- *
- * <h3>11: Restrictions on BER employed by both CER and DER</h3>
- * <h4>11.5 Set and sequence components with default value </h4>
- * The encoding of a set value or sequence value shall not include
- * an encoding for any component value which is equal to
- * its default value.
- * <h4>11.6 Set-of components </h4>
- * <p>
- * The encodings of the component values of a set-of value
- * shall appear in ascending order, the encodings being compared
- * as octet strings with the shorter components being padded at
- * their trailing end with 0-octets.
- * <blockquote>
- * NOTE &mdash; The padding octets are for comparison purposes only
- * and do not appear in the encodings.
- * </blockquote>
- */
+/// <summary>ASN.1 <c>SET</c> and <c>SET OF</c> constructs.</summary>
+/// <remarks>
+/// <para>
+/// Note: This does not know which syntax the set is!
+/// (The difference: ordering of SET elements or not ordering.)
+/// </para><para>
+/// DER form is always definite form length fields, while
+/// BER support uses indefinite form.
+/// </para><para>
+/// The CER form support does not exist.
+/// </para><para>
+/// X.690
+/// 8: Basic encoding rules
+/// 8.11 Encoding of a set value
+/// 8.11.1 The encoding of a set value shall be constructed
+/// </para><para>
+/// 8.11.2 The contents octets shall consist of the complete
+/// encoding of a data value from each of the types listed in the
+/// ASN.1 definition of the set type, in an order chosen by the sender,
+/// unless the type was referenced with the keyword
+/// OPTIONAL or the keyword DEFAULT.
+/// </para><para>
+/// 8.11.3 The encoding of a data value may, but need not,
+/// be present for a type which was referenced with the keyword
+/// OPTIONAL or the keyword DEFAULT.
+///
+/// NOTE — The order of data values in a set value is not significant,
+/// and places no constraints on the order during transfer
+///
+/// 8.12 Encoding of a set-of value
+/// </para><para>
+/// 8.12.1 The encoding of a set-of value shall be constructed.
+/// </para><para>
+/// 8.12.2 The text of 8.10.2 applies:
+/// The contents octets shall consist of zero,
+/// one or more complete encodings of data values from the type listed in
+/// the ASN.1 definition.
+/// </para><para>
+/// 8.12.3 The order of data values need not be preserved by
+/// the encoding and subsequent decoding.
+///
+/// 9: Canonical encoding rules
+/// 9.1 Length forms
+/// If the encoding is constructed, it shall employ the indefinite-length form.
+/// If the encoding is primitive, it shall include the fewest length octets necessary.
+/// [Contrast with 8.1.3.2 b).]
+/// 9.3 Set components
+/// The encodings of the component values of a set value shall
+/// appear in an order determined by their tags as specified
+/// in 8.6 of ITU-T Rec. X.680 | ISO/IEC 8824-1.
+/// Additionally, for the purposes of determining the order in which
+/// components are encoded when one or more component is an untagged
+/// choice type, each untagged choice type is ordered as though it
+/// has a tag equal to that of the smallest tag in that choice type
+/// or any untagged choice types nested within.
+///
+/// 10: Distinguished encoding rules
+/// 10.1 Length forms
+/// The definite form of length encoding shall be used,
+/// encoded in the minimum number of octets.
+/// [Contrast with 8.1.3.2 b).]
+/// 10.3 Set components
+/// The encodings of the component values of a set value shall appear
+/// in an order determined by their tags as specified
+/// in 8.6 of ITU-T Rec. X.680 | ISO/IEC 8824-1.
+///
+/// NOTE — Where a component of the set is an untagged choice type,
+/// the location of that component in the ordering will depend on
+/// the tag of the choice component being encoded.
+///
+/// 11: Restrictions on BER employed by both CER and DER
+/// 11.5 Set and sequence components with default value
+/// The encoding of a set value or sequence value shall not include
+/// an encoding for any component value which is equal to
+/// its default value.
+/// 11.6 Set-of components
+/// </para><para>
+/// The encodings of the component values of a set-of value
+/// shall appear in ascending order, the encodings being compared
+/// as octet strings with the shorter components being padded at
+/// their trailing end with 0-octets.
+///
+/// NOTE — The padding octets are for comparison purposes only
+/// and do not appear in the encodings.
+/// </para>
+/// </remarks>
 public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Utilities.IIterable<Asn1Encodable> {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -101,15 +100,12 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1Set), IBerTags.SET);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1Set), IBerTags.Set);
 
-	/*
-	 * return an ASN1Set from the given object.
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1Set instance, or null.
-	 */
+	/// <summary>return an ASN1Set from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <returns>an ASN1Set instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1Set GetInstance(object obj) {
 		if (obj == null || obj is Asn1Set) {
 			return (Asn1Set)obj;
@@ -131,23 +127,26 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		throw new System.ArgumentException("unknown object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return an ASN1 set from a tagged object. There is a special
-	 * case here, if an object appears to have been explicitly tagged on
-	 * reading but we were expecting it to be implicitly tagged in the
-	 * normal course of events it indicates that we lost the surrounding
-	 * set - so we need to add it back (this will happen if the tagged
-	 * object is a sequence that contains other sequences). If you are
-	 * dealing with implicitly tagged sets you really <b>should</b>
-	 * be using this method.
-	 *
-	 * @param taggedObject the tagged object.
-	 * @param declaredExplicit true if the object is meant to be explicitly tagged
-	 *          false otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot
-	 *          be converted.
-	 * @return an ASN1Set instance.
-	 */
+	/// <summary>
+	/// Return an ASN1 set from a tagged object. There is a special
+	/// case here, if an object appears to have been explicitly tagged on
+	/// reading but we were expecting it to be implicitly tagged in the
+	/// normal course of events it indicates that we lost the surrounding
+	/// set - so we need to add it back (this will happen if the tagged
+	/// object is a sequence that contains other sequences). If you are
+	/// dealing with implicitly tagged sets you really should
+	/// be using this method.
+	/// </summary>
+	/// <param name="taggedObject">the tagged object.</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly tagged
+	///          false otherwise.
+	/// </param>
+	/// <returns>an ASN1Set instance.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the tagged object cannot
+	///          be converted.
+	/// </remarks>
 	public static Asn1Set GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1Set)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -165,10 +164,8 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		this.sortedElements = elements;
 	}
 
-	/*
-	 * Create a SET containing one object
-	 * @param element object to be added to the SET.
-	 */
+	/// <summary>Create a SET containing one object</summary>
+	/// <param name="element">object to be added to the SET.</param>
 	protected Asn1Set(Asn1Encodable element) {
 		if (null == element) {
 			throw new System.ArgumentNullException(null, "'element' cannot be null");
@@ -177,11 +174,9 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		this.sortedElements = elements;
 	}
 
-	/*
-	 * Create a SET containing a vector of objects.
-	 * @param elementVector a vector of objects to make up the SET.
-	 * @param doSort true if should be sorted DER style, false otherwise.
-	 */
+	/// <summary>Create a SET containing a vector of objects.</summary>
+	/// <param name="elementVector">a vector of objects to make up the SET.</param>
+	/// <param name="doSort">true if should be sorted DER style, false otherwise.</param>
 	protected Asn1Set(Asn1EncodableVector elementVector, bool doSort) {
 		if (null == elementVector) {
 			throw new System.ArgumentNullException(null, "'elementVector' cannot be null");
@@ -198,11 +193,9 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		this.sortedElements = (doSort || tmp.Length < 2) ? tmp : null;
 	}
 
-	/*
-	 * Create a SET containing an array of objects.
-	 * @param elements an array of objects to make up the SET.
-	 * @param doSort true if should be sorted DER style, false otherwise.
-	 */
+	/// <summary>Create a SET containing an array of objects.</summary>
+	/// <param name="elements">an array of objects to make up the SET.</param>
+	/// <param name="doSort">true if should be sorted DER style, false otherwise.</param>
 	protected Asn1Set(Asn1Encodable[] elements, bool doSort) {
 		if (Arrays.IsNullOrContainsNull(elements)) {
 			throw new System.ArgumentNullException(null, "'elements' cannot be null, or contain null");
@@ -250,21 +243,15 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		return new Enumeration_2(this);
 	}
 
-	/*
-	 * return the object at the set position indicated by index.
-	 *
-	 * @param index the set number (starting at zero) of the object
-	 * @return the object at the set position indicated by index.
-	 */
+	/// <summary>return the object at the set position indicated by index.</summary>
+	/// <param name="index">the set number (starting at zero) of the object</param>
+	/// <returns>the object at the set position indicated by index.</returns>
 	public virtual Asn1Encodable GetObjectAt(int index) {
 		return elements[index];
 	}
 
-	/*
-	 * return the number of objects in this set.
-	 *
-	 * @return the number of objects in this set.
-	 */
+	/// <summary>return the number of objects in this set.</summary>
+	/// <returns>the number of objects in this set.</returns>
 	public virtual int Count {
 		get {
 			return elements.Length;
@@ -275,7 +262,7 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		return Asn1EncodableVector.CloneElements(elements);
 	}
 
-	internal sealed class Asn1SetParser_3 : Asn1SetParser {
+	internal sealed class Asn1SetParser_3 : IAsn1SetParser {
 		internal Asn1SetParser_3(Asn1Set outer_, int val_count) {
 			this.outer_ = outer_;
 			this.val_count = val_count;
@@ -310,7 +297,7 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		internal readonly Asn1Set outer_;
 	}
 
-	public virtual Asn1SetParser Parser {
+	public virtual IAsn1SetParser Parser {
 		get {
 			int count = Count;
 			return new Asn1SetParser_3(this, count);
@@ -328,10 +315,10 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		return hc;
 	}
 
-	/*
-	 * Change current SET object to be encoded as {@link DERSet}.
-	 * This is part of Distinguished Encoding Rules form serialization.
-	 */
+	/// <summary>
+	/// Change current SET object to be encoded as <see cref="DerSet"/>.
+	/// This is part of Distinguished Encoding Rules form serialization.
+	/// </summary>
 	internal override Asn1Object ToDERObject() => MakeDer();
 
 	internal Asn1Object MakeDer() {
@@ -350,10 +337,10 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		return new DerSet(true, sorted);
 	}
 
-	/*
-	 * Change current SET object to be encoded as {@link DLSet}.
-	 * This is part of Direct Length form serialization.
-	 */
+	/// <summary>
+	/// Change current SET object to be encoded as <see cref="DLSet"/>.
+	/// This is part of Direct Length form serialization.
+	/// </summary>
 	internal override Asn1Object ToDLObject() => MakeDL();
 
 	internal Asn1Object MakeDL() {
@@ -409,7 +396,7 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 
 	private static byte[] GetDEREncoded(Asn1Encodable obj) {
 		try {
-			return obj.ToAsn1Object().GetEncoded(IAsn1Encoding.DER);
+			return obj.ToAsn1Object().GetEncoded(IAsn1Encoding.Der);
 		}
 		catch (System.IO.IOException e) {
 			throw new System.ArgumentException("cannot encode object added to SET");
@@ -444,10 +431,10 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		}
 	}
 
-	/*
-	 * An element paired with the DER encoding the sort orders it by, so that the encoding is
-	 * derived once and travels with its element.
-	 */
+	/// <summary>
+	/// An element paired with the DER encoding the sort orders it by, so that the encoding is
+	/// derived once and travels with its element.
+	/// </summary>
 	internal partial class SortedElement {
 		internal sealed class Comparator_4 : Comparator<object> {
 			internal Comparator_4() {
@@ -470,15 +457,16 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		}
 	}
 
-	/*
-	 * Order two DER encodings: negative, zero or positive as the first sorts before, with, or
-	 * after the second.
-	 * <p>
-	 * Comparison stops at the last octet the two encodings have in common, which is what the
-	 * previous implementation did; two encodings equal up to that point order equally and the
-	 * stable sort then leaves them as they were. For definite-length DER sharing a tag the length
-	 * octets differ before the content does, so one encoding cannot be a strict prefix of another.
-	 */
+	/// <summary>
+	/// Order two DER encodings: negative, zero or positive as the first sorts before, with, or
+	/// after the second.
+	/// </summary>
+	/// <remarks>
+	/// Comparison stops at the last octet the two encodings have in common, which is what the
+	/// previous implementation did; two encodings equal up to that point order equally and the
+	/// stable sort then leaves them as they were. For definite-length DER sharing a tag the length
+	/// octets differ before the content does, so one encoding cannot be a strict prefix of another.
+	/// </remarks>
 	private static int CompareEncodings(byte[] a, byte[] b) {
 		//        assert a.length >= 2 && b.length >= 2;
 		/*
@@ -493,8 +481,8 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		 * primitive form accordingly. Failing to ignore the CONSTRUCTED bit could therefore lead to
 		 * ordering inversions.
 		 */
-		int a0 = a[0] & (~IBerTags.CONSTRUCTED & 0xff);
-		int b0 = b[0] & (~IBerTags.CONSTRUCTED & 0xff);
+		int a0 = a[0] & (~IBerTags.Constructed & 0xff);
+		int b0 = b[0] & (~IBerTags.Constructed & 0xff);
 		if (a0 != b0) {
 			return a0 < b0 ? -1 : 1;
 		}

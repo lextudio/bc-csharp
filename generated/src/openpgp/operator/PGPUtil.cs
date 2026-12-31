@@ -7,9 +7,7 @@ using Properties = Org.BouncyCastle.Utilities.Properties;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 using SymmetricKeyUtilities = Org.BouncyCastle.Bcpg.SymmetricKeyUtilities;
 
-/*
- * Basic utility class
- */
+/// <summary>Basic utility class</summary>
 public partial class PgpUtilities : IHashAlgorithmTags {
 	// Property names mirror org.bouncycastle.crypto.params.Argon2Parameters.MAX_MEMORY_EXP / MAX_PASSES /
 	// MAX_PARALLELISM. They are referenced here as plain strings (rather than via the Argon2Parameters
@@ -29,7 +27,7 @@ public partial class PgpUtilities : IHashAlgorithmTags {
 					throw new PgpException("no PGPS2KCalculator configured for Argon2 S2K");
 				}
 				CheckLimits();
-				int memorySizeExponent = s2k.GetMemorySizeExponent();
+				int memorySizeExponent = s2k.MemorySizeExponent;
 				// The passes, parallelism and memory-size fields are one-byte values taken verbatim from
 				// the (unauthenticated) S2K packet, and Argon2 must run before the message can be
 				// authenticated. Clamp all three to conservative, property-overridable maxima so a single
@@ -38,13 +36,13 @@ public partial class PgpUtilities : IHashAlgorithmTags {
 				// RFC 9580 sec. 3.7.1.4 + RFC 9106 sec. 3.1: memory size m = 2^memorySizeExponent
 				// KiB must satisfy m >= 8*p, i.e. memorySizeExponent >= 3 + ceil(log2(p)).
 				// For p >= 1 this is 3 + bitLen(p - 1).
-				if (memorySizeExponent < 3 + Integers.BitLength(s2k.GetParallelism() - 1) || memorySizeExponent > Properties.AsInteger(MAX_MEMORY_EXP, 24)) {
+				if (memorySizeExponent < 3 + Integers.BitLength(s2k.Parallelism - 1) || memorySizeExponent > Properties.AsInteger(MAX_MEMORY_EXP, 24)) {
 					throw new PgpException("memory size exponent out of range");
 				}
-				if (s2k.GetPasses() < 1 || s2k.GetPasses() > Properties.AsInteger(MAX_PASSES, 10)) {
+				if (s2k.Passes < 1 || s2k.Passes > Properties.AsInteger(MAX_PASSES, 10)) {
 					throw new PgpException("passes out of range");
 				}
-				if (s2k.GetParallelism() < 1 || s2k.GetParallelism() > Properties.AsInteger(MAX_PARALLELISM, 16)) {
+				if (s2k.Parallelism < 1 || s2k.Parallelism > Properties.AsInteger(MAX_PARALLELISM, 16)) {
 					throw new PgpException("parallelism out of range");
 				}
 				return s2kCalculator.MakeKey(passPhrase, s2k, (keySize + 7) / 8);
@@ -54,7 +52,7 @@ public partial class PgpUtilities : IHashAlgorithmTags {
 			}
 		}
 		else {
-			if (IHashAlgorithmTags.MD5 != s2kCalculator.GetType()) {
+			if (IHashAlgorithmTags.Md5 != s2kCalculator.GetType()) {
 				throw new PgpException("digestCalculator not for MD5");
 			}
 		}
@@ -81,7 +79,7 @@ public partial class PgpUtilities : IHashAlgorithmTags {
 		}
 
 		public virtual int GetType() {
-			return digCalc.GetAlgorithm();
+			return digCalc.Algorithm;
 		}
 
 		internal byte[] MakeKeyFromCalculator(IPgpDigestCalculator digestCalculator, S2k s2k, char[] passPhrase, int keyLen) {
@@ -89,9 +87,9 @@ public partial class PgpUtilities : IHashAlgorithmTags {
 			byte[] keyBytes = new byte[keyLen];
 			int generatedBytes = 0;
 			int loopCount = 0;
-			OutputStream dOut = digestCalculator.GetOutputStream();
+			OutputStream dOut = digestCalculator.OutputStream;
 			try {
-				byte[] iv = s2k != null ? s2k.GetIV() : null;
+				byte[] iv = s2k != null ? s2k.IV : null;
 				while (generatedBytes < keyBytes.Length) {
 					for (int i = 0; i != loopCount; i++) {
 						dOut.Write(0);
@@ -137,7 +135,7 @@ public partial class PgpUtilities : IHashAlgorithmTags {
 						dOut.Write(pBytes);
 					}
 					dOut.Close();
-					byte[] dig = digestCalculator.GetDigest();
+					byte[] dig = digestCalculator.Digest;
 					int toCopy = JavaMath.Min(dig.Length, keyBytes.Length - generatedBytes);
 					JavaSystem.Arraycopy(dig, 0, keyBytes, generatedBytes, toCopy);
 					generatedBytes += toCopy;

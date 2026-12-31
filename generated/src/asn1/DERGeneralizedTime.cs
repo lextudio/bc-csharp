@@ -4,23 +4,23 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * DER Generalized time object.
- * <h3>11: Restrictions on BER employed by both CER and DER</h3>
- * <h4>11.7 GeneralizedTime </h4>
- * <p>
- * <b>11.7.1</b> The encoding shall terminate with a "Z",
- * as described in the ITU-T Rec. X.680 | ISO/IEC 8824-1 clause on
- * GeneralizedTime.
- * </p><p>
- * <b>11.7.2</b> The seconds element shall always be present.
- * </p>
- * <p>
- * <b>11.7.3</b> The fractional-seconds elements, if present,
- * shall omit all trailing zeros; if the elements correspond to 0,
- * they shall be wholly omitted, and the decimal point element also
- * shall be omitted.
- */
+/// <summary>DER Generalized time object.</summary>
+/// <remarks>
+/// 11: Restrictions on BER employed by both CER and DER
+/// 11.7 GeneralizedTime
+/// <para>
+/// 11.7.1 The encoding shall terminate with a "Z",
+/// as described in the ITU-T Rec. X.680 | ISO/IEC 8824-1 clause on
+/// GeneralizedTime.
+/// </para><para>
+/// 11.7.2 The seconds element shall always be present.
+/// </para>
+/// <para>
+/// 11.7.3 The fractional-seconds elements, if present,
+/// shall omit all trailing zeros; if the elements correspond to 0,
+/// they shall be wholly omitted, and the decimal point element also
+/// shall be omitted.</para>
+/// </remarks>
 public partial class DerGeneralizedTime : Asn1GeneralizedTime {
 	public DerGeneralizedTime(byte[] time) : base(time) {
 	}
@@ -96,7 +96,7 @@ public partial class DerGeneralizedTime : Asn1GeneralizedTime {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.GENERALIZED_TIME, GetDERTime());
+		@out.WriteEncodingDL(withTag, IBerTags.GeneralizedTime, GetDERTime());
 	}
 
 	internal override Asn1Object ToDERObject() {

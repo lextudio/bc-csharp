@@ -2,43 +2,33 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * base interface that a public/private key block cipher needs
- * to conform to.
- */
+/// <summary>
+/// base interface that a public/private key block cipher needs
+/// to conform to.
+/// </summary>
 public partial interface IAsymmetricBlockCipher {
-	/*
-	 * initialise the cipher.
-	 *
-	 * @param forEncryption if true the cipher is initialised for
-	 *  encryption, if false for decryption.
-	 * @param param the key and other data required by the cipher.
-	 */
+	/// <summary>initialise the cipher.</summary>
+	/// <param name="forEncryption">
+	/// if true the cipher is initialised for
+	///  encryption, if false for decryption.
+	/// </param>
+	/// <param name="param">the key and other data required by the cipher.</param>
 	void Init(bool forEncryption, ICipherParameters param);
 
-	/*
-	 * returns the largest size an input block can be.
-	 *
-	 * @return maximum size for an input block.
-	 */
-	int GetInputBlockSize();
+	/// <summary>returns the largest size an input block can be.</summary>
+	/// <value>maximum size for an input block.</value>
+	int InputBlockSize { get; }
 
-	/*
-	 * returns the maximum size of the block produced by this cipher.
-	 *
-	 * @return maximum size of the output block produced by the cipher.
-	 */
-	int GetOutputBlockSize();
+	/// <summary>returns the maximum size of the block produced by this cipher.</summary>
+	/// <value>maximum size of the output block produced by the cipher.</value>
+	int OutputBlockSize { get; }
 
-	/*
-	 * process the block of len bytes stored in in from offset inOff.
-	 *
-	 * @param in the input data
-	 * @param inOff offset into the in array where the data starts
-	 * @param len the length of the block to be processed.
-	 * @return the resulting byte array of the encryption/decryption process.
-	 * @throws InvalidCipherTextException data decrypts improperly.
-	 * @throws DataLengthException the input data is too large for the cipher.
-	 */
+	/// <summary>process the block of len bytes stored in in from offset inOff.</summary>
+	/// <param name="in">the input data</param>
+	/// <param name="inOff">offset into the in array where the data starts</param>
+	/// <param name="len">the length of the block to be processed.</param>
+	/// <returns>the resulting byte array of the encryption/decryption process.</returns>
+	/// <exception cref="InvalidCipherTextException">data decrypts improperly.</exception>
+	/// <exception cref="DataLengthException">the input data is too large for the cipher.</exception>
 	byte[] ProcessBlock(byte[] @in, int inOff, int len);
 }

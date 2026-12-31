@@ -2,18 +2,14 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 5764 4.1.1
- */
+/// <summary>RFC 5764 4.1.1</summary>
 public partial class UseSrtpData {
 	protected int[] protectionProfiles;
 
 	protected byte[] mki;
 
-	/*
-	 * @param protectionProfiles see {@link SRTPProtectionProfile} for valid constants.
-	 * @param mki                valid lengths from 0 to 255.
-	 */
+	/// <param name="protectionProfiles">see <see cref="SrtpProtectionProfile"/> for valid constants.</param>
+	/// <param name="mki">valid lengths from 0 to 255.</param>
 	public UseSrtpData(int[] protectionProfiles, byte[] mki) {
 		if (TlsUtilities.IsNullOrEmpty(protectionProfiles) || protectionProfiles.Length >= (1 << 15)) {
 			throw new System.ArgumentException("'protectionProfiles' must have length from 1 to (2^15 - 1)");
@@ -28,18 +24,14 @@ public partial class UseSrtpData {
 		this.mki = mki;
 	}
 
-	/*
-	 * @return see {@link SRTPProtectionProfile} for valid constants.
-	 */
+	/// <returns>see <see cref="SrtpProtectionProfile"/> for valid constants.</returns>
 	public virtual int[] ProtectionProfiles {
 		get {
 			return protectionProfiles;
 		}
 	}
 
-	/*
-	 * @return valid lengths from 0 to 255.
-	 */
+	/// <returns>valid lengths from 0 to 255.</returns>
 	public virtual byte[] Mki {
 		get {
 			return mki;

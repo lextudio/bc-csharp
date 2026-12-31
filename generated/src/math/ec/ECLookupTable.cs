@@ -2,7 +2,7 @@ namespace Org.BouncyCastle.Math.EC;
 
 using Org.BouncyCastle.Sharpen;
 
-public partial interface ECLookupTable {
+public partial interface IECLookupTable {
 	int Size { get; }
 
 	ECPoint Lookup(int index);

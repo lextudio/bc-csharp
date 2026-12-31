@@ -85,33 +85,24 @@ public partial class DHParameters : ICipherParameters {
 		}
 	}
 
-	/*
-	 * Return the subgroup factor J.
-	 *
-	 * @return subgroup factor
-	 */
+	/// <summary>Return the subgroup factor J.</summary>
+	/// <returns>subgroup factor</returns>
 	public virtual BigInteger J {
 		get {
 			return j;
 		}
 	}
 
-	/*
-	 * Return the minimum length of the private value.
-	 *
-	 * @return the minimum length of the private value in bits.
-	 */
+	/// <summary>Return the minimum length of the private value.</summary>
+	/// <returns>the minimum length of the private value in bits.</returns>
 	public virtual int M {
 		get {
 			return m;
 		}
 	}
 
-	/*
-	 * Return the private value length in bits - if set, zero otherwise
-	 *
-	 * @return the private value length in bits, zero otherwise.
-	 */
+	/// <summary>Return the private value length in bits - if set, zero otherwise</summary>
+	/// <returns>the private value length in bits, zero otherwise.</returns>
 	public virtual int L {
 		get {
 			return l;

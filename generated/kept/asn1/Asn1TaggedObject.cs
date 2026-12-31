@@ -13,7 +13,7 @@ namespace Org.BouncyCastle.Asn1
         /// <param name="declaredExplicit">true if the tagging is explicit, false if implicit.</param>
         /// <returns>The <see cref="Asn1TaggedObject"/>.</returns>
         public static Asn1TaggedObject GetTagged(Asn1TaggedObject taggedObject, bool declaredExplicit) =>
-            CheckInstance(taggedObject, declaredExplicit).GetExplicitBaseTagged();
+            CheckInstance(taggedObject, declaredExplicit).ExplicitBaseTagged;
 
         /// <summary>Determine whether this object has the given tag number.</summary>
         /// <param name="tagNo">The tag number.</param>
@@ -29,11 +29,12 @@ namespace Org.BouncyCastle.Asn1
         /// going via the appropriate GetInstance method.
         /// </remarks>
         [Obsolete("Will be removed")]
-        public Asn1Object GetObject()
-        {
-            Asn1Utilities.CheckContextTagClass(this);
+        public Asn1Object Object {
+        	get {
+	            Asn1Utilities.CheckContextTagClass(this);
 
-            return obj.ToAsn1Object();
+	            return obj.ToAsn1Object();
+	        }
         }
     }
 }

@@ -2,20 +2,15 @@ namespace Org.BouncyCastle.Utilities.IO;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * An output stream which copies anything written into it to another stream.
- */
+/// <summary>An output stream which copies anything written into it to another stream.</summary>
 public partial class TeeOutputStream : OutputStream {
 	private OutputStream output1;
 
 	private OutputStream output2;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param output1 the output stream that is wrapped.
-	 * @param output2 a secondary stream that anything written to output1 is also written to.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="output1">the output stream that is wrapped.</param>
+	/// <param name="output2">a secondary stream that anything written to output1 is also written to.</param>
 	public TeeOutputStream(System.IO.Stream output1, System.IO.Stream output2) {
 		OutputStream output1_ = Org.BouncyCastle.Sharpen.OutputStream.From(output1);
 		OutputStream output2_ = Org.BouncyCastle.Sharpen.OutputStream.From(output2);

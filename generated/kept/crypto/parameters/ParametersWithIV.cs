@@ -96,8 +96,8 @@ namespace Org.BouncyCastle.Crypto.Parameters
         /// <summary>
         /// Return a copy of the IV.
         /// </summary>
-        /// <returns>A new array containing the IV bytes.</returns>
-        public byte[] GetIV() => Arrays.InternalCopyBuffer(m_iv);
+        /// <value>A new array containing the IV bytes.</value>
+        public byte[] IV => Arrays.InternalCopyBuffer(m_iv);
 
         /// <summary>
         /// Allows internal access to the IV as a <see cref="ReadOnlySpan{T}"/>.

@@ -55,78 +55,78 @@ namespace Org.BouncyCastle.Security
         {
             AlgorithmMap["MD2WITHRSA"] = "MD2withRSA";
             AlgorithmMap["MD2WITHRSAENCRYPTION"] = "MD2withRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.MD2WithRsaEncryption] = "MD2withRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.MD2WithRsaEncryption] = "MD2withRSA";
 
             AlgorithmMap["MD4WITHRSA"] = "MD4withRSA";
             AlgorithmMap["MD4WITHRSAENCRYPTION"] = "MD4withRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.MD4WithRsaEncryption] = "MD4withRSA";
-            AlgorithmOidMap[OiwObjectIdentifiers.MD4WithRsa] = "MD4withRSA";
-            AlgorithmOidMap[OiwObjectIdentifiers.MD4WithRsaEncryption] = "MD4withRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.MD4WithRsaEncryption] = "MD4withRSA";
+            AlgorithmOidMap[IOiwObjectIdentifiers.MD4WithRsa] = "MD4withRSA";
+            AlgorithmOidMap[IOiwObjectIdentifiers.MD4WithRsaEncryption] = "MD4withRSA";
 
             AlgorithmMap["MD5WITHRSA"] = "MD5withRSA";
             AlgorithmMap["MD5WITHRSAENCRYPTION"] = "MD5withRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.MD5WithRsaEncryption] = "MD5withRSA";
-            AlgorithmOidMap[OiwObjectIdentifiers.MD5WithRsa] = "MD5withRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.MD5WithRsaEncryption] = "MD5withRSA";
+            AlgorithmOidMap[IOiwObjectIdentifiers.MD5WithRsa] = "MD5withRSA";
 
             AlgorithmMap["SHA1WITHRSA"] = "SHA-1withRSA";
             AlgorithmMap["SHA-1WITHRSA"] = "SHA-1withRSA";
             AlgorithmMap["SHA1WITHRSAENCRYPTION"] = "SHA-1withRSA";
             AlgorithmMap["SHA-1WITHRSAENCRYPTION"] = "SHA-1withRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.Sha1WithRsaEncryption] = "SHA-1withRSA";
-            AlgorithmOidMap[OiwObjectIdentifiers.Sha1WithRsa] = "SHA-1withRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.Sha1WithRsaEncryption] = "SHA-1withRSA";
+            AlgorithmOidMap[IOiwObjectIdentifiers.Sha1WithRsa] = "SHA-1withRSA";
 
             AlgorithmMap["SHA224WITHRSA"] = "SHA-224withRSA";
             AlgorithmMap["SHA-224WITHRSA"] = "SHA-224withRSA";
             AlgorithmMap["SHA224WITHRSAENCRYPTION"] = "SHA-224withRSA";
             AlgorithmMap["SHA-224WITHRSAENCRYPTION"] = "SHA-224withRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.Sha224WithRsaEncryption] = "SHA-224withRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.Sha224WithRsaEncryption] = "SHA-224withRSA";
 
             AlgorithmMap["SHA256WITHRSA"] = "SHA-256withRSA";
             AlgorithmMap["SHA-256WITHRSA"] = "SHA-256withRSA";
             AlgorithmMap["SHA256WITHRSAENCRYPTION"] = "SHA-256withRSA";
             AlgorithmMap["SHA-256WITHRSAENCRYPTION"] = "SHA-256withRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.Sha256WithRsaEncryption] = "SHA-256withRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.Sha256WithRsaEncryption] = "SHA-256withRSA";
 
             AlgorithmMap["SHA384WITHRSA"] = "SHA-384withRSA";
             AlgorithmMap["SHA-384WITHRSA"] = "SHA-384withRSA";
             AlgorithmMap["SHA384WITHRSAENCRYPTION"] = "SHA-384withRSA";
             AlgorithmMap["SHA-384WITHRSAENCRYPTION"] = "SHA-384withRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.Sha384WithRsaEncryption] = "SHA-384withRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.Sha384WithRsaEncryption] = "SHA-384withRSA";
 
             AlgorithmMap["SHA512WITHRSA"] = "SHA-512withRSA";
             AlgorithmMap["SHA-512WITHRSA"] = "SHA-512withRSA";
             AlgorithmMap["SHA512WITHRSAENCRYPTION"] = "SHA-512withRSA";
             AlgorithmMap["SHA-512WITHRSAENCRYPTION"] = "SHA-512withRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.Sha512WithRsaEncryption] = "SHA-512withRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.Sha512WithRsaEncryption] = "SHA-512withRSA";
 
             AlgorithmMap["SHA512(224)WITHRSA"] = "SHA-512(224)withRSA";
             AlgorithmMap["SHA-512(224)WITHRSA"] = "SHA-512(224)withRSA";
             AlgorithmMap["SHA512(224)WITHRSAENCRYPTION"] = "SHA-512(224)withRSA";
             AlgorithmMap["SHA-512(224)WITHRSAENCRYPTION"] = "SHA-512(224)withRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.Sha512_224WithRSAEncryption] = "SHA-512(224)withRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.Sha512_224WithRSAEncryption] = "SHA-512(224)withRSA";
 
             AlgorithmMap["SHA512(256)WITHRSA"] = "SHA-512(256)withRSA";
             AlgorithmMap["SHA-512(256)WITHRSA"] = "SHA-512(256)withRSA";
             AlgorithmMap["SHA512(256)WITHRSAENCRYPTION"] = "SHA-512(256)withRSA";
             AlgorithmMap["SHA-512(256)WITHRSAENCRYPTION"] = "SHA-512(256)withRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.Sha512_256WithRSAEncryption] = "SHA-512(256)withRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.Sha512_256WithRSAEncryption] = "SHA-512(256)withRSA";
 
             AlgorithmMap["SHA3-224WITHRSA"] = "SHA3-224withRSA";
             AlgorithmMap["SHA3-224WITHRSAENCRYPTION"] = "SHA3-224withRSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_224] = "SHA3-224withRSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_224] = "SHA3-224withRSA";
             AlgorithmMap["SHA3-256WITHRSA"] = "SHA3-256withRSA";
             AlgorithmMap["SHA3-256WITHRSAENCRYPTION"] = "SHA3-256withRSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_256] = "SHA3-256withRSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_256] = "SHA3-256withRSA";
             AlgorithmMap["SHA3-384WITHRSA"] = "SHA3-384withRSA";
             AlgorithmMap["SHA3-384WITHRSAENCRYPTION"] = "SHA3-384withRSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_384] = "SHA3-384withRSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_384] = "SHA3-384withRSA";
             AlgorithmMap["SHA3-512WITHRSA"] = "SHA3-512withRSA";
             AlgorithmMap["SHA3-512WITHRSAENCRYPTION"] = "SHA3-512withRSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_512] = "SHA3-512withRSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_512] = "SHA3-512withRSA";
 
             AlgorithmMap["PSSWITHRSA"] = "PSSwithRSA";
             AlgorithmMap["RSASSA-PSS"] = "PSSwithRSA";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdRsassaPss] = "PSSwithRSA";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdRsassaPss] = "PSSwithRSA";
             AlgorithmMap["RSAPSS"] = "PSSwithRSA";
 
             AlgorithmMap["SHA1WITHRSAANDMGF1"] = "SHA-1withRSAandMGF1";
@@ -171,15 +171,15 @@ namespace Org.BouncyCastle.Security
 
             AlgorithmMap["RIPEMD128WITHRSA"] = "RIPEMD128withRSA";
             AlgorithmMap["RIPEMD128WITHRSAENCRYPTION"] = "RIPEMD128withRSA";
-            AlgorithmOidMap[TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD128] = "RIPEMD128withRSA";
+            AlgorithmOidMap[ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD128] = "RIPEMD128withRSA";
 
             AlgorithmMap["RIPEMD160WITHRSA"] = "RIPEMD160withRSA";
             AlgorithmMap["RIPEMD160WITHRSAENCRYPTION"] = "RIPEMD160withRSA";
-            AlgorithmOidMap[TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD160] = "RIPEMD160withRSA";
+            AlgorithmOidMap[ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD160] = "RIPEMD160withRSA";
 
             AlgorithmMap["RIPEMD256WITHRSA"] = "RIPEMD256withRSA";
             AlgorithmMap["RIPEMD256WITHRSAENCRYPTION"] = "RIPEMD256withRSA";
-            AlgorithmOidMap[TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD256] = "RIPEMD256withRSA";
+            AlgorithmOidMap[ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD256] = "RIPEMD256withRSA";
 
             AlgorithmMap["RIPEMD128WITHRSAANDMGF1"] = "RIPEMD128withRSAandMGF1";
             AlgorithmMap["RIPEMD160WITHRSAANDMGF1"] = "RIPEMD160withRSAandMGF1";
@@ -205,8 +205,8 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["SHA-1/DSA"] = "SHA-1withDSA";
             AlgorithmMap["SHA1WITHDSA"] = "SHA-1withDSA";
             AlgorithmMap["SHA-1WITHDSA"] = "SHA-1withDSA";
-            AlgorithmOidMap[X9ObjectIdentifiers.IdDsaWithSha1] = "SHA-1withDSA";
-            AlgorithmOidMap[OiwObjectIdentifiers.DsaWithSha1] = "SHA-1withDSA";
+            AlgorithmOidMap[IX9ObjectIdentifiers.IdDsaWithSha1] = "SHA-1withDSA";
+            AlgorithmOidMap[IOiwObjectIdentifiers.DsaWithSha1] = "SHA-1withDSA";
 
             AlgorithmMap["DSAWITHSHA224"] = "SHA-224withDSA";
             AlgorithmMap["DSAWITHSHA-224"] = "SHA-224withDSA";
@@ -214,7 +214,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["SHA-224/DSA"] = "SHA-224withDSA";
             AlgorithmMap["SHA224WITHDSA"] = "SHA-224withDSA";
             AlgorithmMap["SHA-224WITHDSA"] = "SHA-224withDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.DsaWithSha224] = "SHA-224withDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.DsaWithSha224] = "SHA-224withDSA";
 
             AlgorithmMap["DSAWITHSHA256"] = "SHA-256withDSA";
             AlgorithmMap["DSAWITHSHA-256"] = "SHA-256withDSA";
@@ -222,7 +222,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["SHA-256/DSA"] = "SHA-256withDSA";
             AlgorithmMap["SHA256WITHDSA"] = "SHA-256withDSA";
             AlgorithmMap["SHA-256WITHDSA"] = "SHA-256withDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.DsaWithSha256] = "SHA-256withDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.DsaWithSha256] = "SHA-256withDSA";
 
             AlgorithmMap["DSAWITHSHA384"] = "SHA-384withDSA";
             AlgorithmMap["DSAWITHSHA-384"] = "SHA-384withDSA";
@@ -230,7 +230,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["SHA-384/DSA"] = "SHA-384withDSA";
             AlgorithmMap["SHA384WITHDSA"] = "SHA-384withDSA";
             AlgorithmMap["SHA-384WITHDSA"] = "SHA-384withDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.DsaWithSha384] = "SHA-384withDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.DsaWithSha384] = "SHA-384withDSA";
 
             AlgorithmMap["DSAWITHSHA512"] = "SHA-512withDSA";
             AlgorithmMap["DSAWITHSHA-512"] = "SHA-512withDSA";
@@ -238,27 +238,27 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["SHA-512/DSA"] = "SHA-512withDSA";
             AlgorithmMap["SHA512WITHDSA"] = "SHA-512withDSA";
             AlgorithmMap["SHA-512WITHDSA"] = "SHA-512withDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.DsaWithSha512] = "SHA-512withDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.DsaWithSha512] = "SHA-512withDSA";
 
             AlgorithmMap["DSAWITHSHA3-224"] = "SHA3-224withDSA";
             AlgorithmMap["SHA3-224/DSA"] = "SHA3-224withDSA";
             AlgorithmMap["SHA3-224WITHDSA"] = "SHA3-224withDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdDsaWithSha3_224] = "SHA3-224withDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdDsaWithSha3_224] = "SHA3-224withDSA";
 
             AlgorithmMap["DSAWITHSHA3-256"] = "SHA3-256withDSA";
             AlgorithmMap["SHA3-256/DSA"] = "SHA3-256withDSA";
             AlgorithmMap["SHA3-256WITHDSA"] = "SHA3-256withDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdDsaWithSha3_256] = "SHA3-256withDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdDsaWithSha3_256] = "SHA3-256withDSA";
 
             AlgorithmMap["DSAWITHSHA3-384"] = "SHA3-384withDSA";
             AlgorithmMap["SHA3-384/DSA"] = "SHA3-384withDSA";
             AlgorithmMap["SHA3-384WITHDSA"] = "SHA3-384withDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdDsaWithSha3_384] = "SHA3-384withDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdDsaWithSha3_384] = "SHA3-384withDSA";
 
             AlgorithmMap["DSAWITHSHA3-512"] = "SHA3-512withDSA";
             AlgorithmMap["SHA3-512/DSA"] = "SHA3-512withDSA";
             AlgorithmMap["SHA3-512WITHDSA"] = "SHA3-512withDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdDsaWithSha3_512] = "SHA3-512withDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdDsaWithSha3_512] = "SHA3-512withDSA";
 
             AlgorithmMap["NONEWITHECDSA"] = "NONEwithECDSA";
             AlgorithmMap["ECDSAWITHNONE"] = "NONEwithECDSA";
@@ -270,8 +270,8 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["ECDSAWITHSHA-1"] = "SHA-1withECDSA";
             AlgorithmMap["SHA1WITHECDSA"] = "SHA-1withECDSA";
             AlgorithmMap["SHA-1WITHECDSA"] = "SHA-1withECDSA";
-            AlgorithmOidMap[X9ObjectIdentifiers.ECDsaWithSha1] = "SHA-1withECDSA";
-            AlgorithmOidMap[TeleTrusTObjectIdentifiers.ECSignWithSha1] = "SHA-1withECDSA";
+            AlgorithmOidMap[IX9ObjectIdentifiers.ECDsaWithSha1] = "SHA-1withECDSA";
+            AlgorithmOidMap[ITeleTrusTObjectIdentifiers.ECSignWithSha1] = "SHA-1withECDSA";
 
             AlgorithmMap["SHA224/ECDSA"] = "SHA-224withECDSA";
             AlgorithmMap["SHA-224/ECDSA"] = "SHA-224withECDSA";
@@ -279,7 +279,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["ECDSAWITHSHA-224"] = "SHA-224withECDSA";
             AlgorithmMap["SHA224WITHECDSA"] = "SHA-224withECDSA";
             AlgorithmMap["SHA-224WITHECDSA"] = "SHA-224withECDSA";
-            AlgorithmOidMap[X9ObjectIdentifiers.ECDsaWithSha224] = "SHA-224withECDSA";
+            AlgorithmOidMap[IX9ObjectIdentifiers.ECDsaWithSha224] = "SHA-224withECDSA";
 
             AlgorithmMap["SHA256/ECDSA"] = "SHA-256withECDSA";
             AlgorithmMap["SHA-256/ECDSA"] = "SHA-256withECDSA";
@@ -287,7 +287,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["ECDSAWITHSHA-256"] = "SHA-256withECDSA";
             AlgorithmMap["SHA256WITHECDSA"] = "SHA-256withECDSA";
             AlgorithmMap["SHA-256WITHECDSA"] = "SHA-256withECDSA";
-            AlgorithmOidMap[X9ObjectIdentifiers.ECDsaWithSha256] = "SHA-256withECDSA";
+            AlgorithmOidMap[IX9ObjectIdentifiers.ECDsaWithSha256] = "SHA-256withECDSA";
 
             AlgorithmMap["SHA384/ECDSA"] = "SHA-384withECDSA";
             AlgorithmMap["SHA-384/ECDSA"] = "SHA-384withECDSA";
@@ -295,7 +295,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["ECDSAWITHSHA-384"] = "SHA-384withECDSA";
             AlgorithmMap["SHA384WITHECDSA"] = "SHA-384withECDSA";
             AlgorithmMap["SHA-384WITHECDSA"] = "SHA-384withECDSA";
-            AlgorithmOidMap[X9ObjectIdentifiers.ECDsaWithSha384] = "SHA-384withECDSA";
+            AlgorithmOidMap[IX9ObjectIdentifiers.ECDsaWithSha384] = "SHA-384withECDSA";
 
             AlgorithmMap["SHA512/ECDSA"] = "SHA-512withECDSA";
             AlgorithmMap["SHA-512/ECDSA"] = "SHA-512withECDSA";
@@ -303,32 +303,32 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["ECDSAWITHSHA-512"] = "SHA-512withECDSA";
             AlgorithmMap["SHA512WITHECDSA"] = "SHA-512withECDSA";
             AlgorithmMap["SHA-512WITHECDSA"] = "SHA-512withECDSA";
-            AlgorithmOidMap[X9ObjectIdentifiers.ECDsaWithSha512] = "SHA-512withECDSA";
+            AlgorithmOidMap[IX9ObjectIdentifiers.ECDsaWithSha512] = "SHA-512withECDSA";
 
             AlgorithmMap["RIPEMD160/ECDSA"] = "RIPEMD160withECDSA";
             AlgorithmMap["ECDSAWITHRIPEMD160"] = "RIPEMD160withECDSA";
             AlgorithmMap["RIPEMD160WITHECDSA"] = "RIPEMD160withECDSA";
-            AlgorithmOidMap[TeleTrusTObjectIdentifiers.ECSignWithRipeMD160] = "RIPEMD160withECDSA";
+            AlgorithmOidMap[ITeleTrusTObjectIdentifiers.ECSignWithRipeMD160] = "RIPEMD160withECDSA";
 
             AlgorithmMap["SHA3-224/ECDSA"] = "SHA3-224withECDSA";
             AlgorithmMap["ECDSAWITHSHA3-224"] = "SHA3-224withECDSA";
             AlgorithmMap["SHA3-224WITHECDSA"] = "SHA3-224withECDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdEcdsaWithSha3_224] = "SHA3-224withECDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdEcdsaWithSha3_224] = "SHA3-224withECDSA";
 
             AlgorithmMap["SHA3-256/ECDSA"] = "SHA3-256withECDSA";
             AlgorithmMap["ECDSAWITHSHA3-256"] = "SHA3-256withECDSA";
             AlgorithmMap["SHA3-256WITHECDSA"] = "SHA3-256withECDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdEcdsaWithSha3_256] = "SHA3-256withECDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdEcdsaWithSha3_256] = "SHA3-256withECDSA";
 
             AlgorithmMap["SHA3-384/ECDSA"] = "SHA3-384withECDSA";
             AlgorithmMap["ECDSAWITHSHA3-384"] = "SHA3-384withECDSA";
             AlgorithmMap["SHA3-384WITHECDSA"] = "SHA3-384withECDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdEcdsaWithSha3_384] = "SHA3-384withECDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdEcdsaWithSha3_384] = "SHA3-384withECDSA";
 
             AlgorithmMap["SHA3-512/ECDSA"] = "SHA3-512withECDSA";
             AlgorithmMap["ECDSAWITHSHA3-512"] = "SHA3-512withECDSA";
             AlgorithmMap["SHA3-512WITHECDSA"] = "SHA3-512withECDSA";
-            AlgorithmOidMap[NistObjectIdentifiers.IdEcdsaWithSha3_512] = "SHA3-512withECDSA";
+            AlgorithmOidMap[INistObjectIdentifiers.IdEcdsaWithSha3_512] = "SHA3-512withECDSA";
 
             AlgorithmMap["NONEWITHCVC-ECDSA"] = "NONEwithCVC-ECDSA";
             AlgorithmMap["CVC-ECDSAWITHNONE"] = "NONEwithCVC-ECDSA";
@@ -339,7 +339,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["CVC-ECDSAWITHSHA-1"] = "SHA-1withCVC-ECDSA";
             AlgorithmMap["SHA1WITHCVC-ECDSA"] = "SHA-1withCVC-ECDSA";
             AlgorithmMap["SHA-1WITHCVC-ECDSA"] = "SHA-1withCVC-ECDSA";
-            AlgorithmOidMap[EacObjectIdentifiers.id_TA_ECDSA_SHA_1] = "SHA-1withCVC-ECDSA";
+            AlgorithmOidMap[IEacObjectIdentifiers.id_TA_ECDSA_SHA_1] = "SHA-1withCVC-ECDSA";
 
             AlgorithmMap["SHA224/CVC-ECDSA"] = "SHA-224withCVC-ECDSA";
             AlgorithmMap["SHA-224/CVC-ECDSA"] = "SHA-224withCVC-ECDSA";
@@ -347,7 +347,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["CVC-ECDSAWITHSHA-224"] = "SHA-224withCVC-ECDSA";
             AlgorithmMap["SHA224WITHCVC-ECDSA"] = "SHA-224withCVC-ECDSA";
             AlgorithmMap["SHA-224WITHCVC-ECDSA"] = "SHA-224withCVC-ECDSA";
-            AlgorithmOidMap[EacObjectIdentifiers.id_TA_ECDSA_SHA_224] = "SHA-224withCVC-ECDSA";
+            AlgorithmOidMap[IEacObjectIdentifiers.id_TA_ECDSA_SHA_224] = "SHA-224withCVC-ECDSA";
 
             AlgorithmMap["SHA256/CVC-ECDSA"] = "SHA-256withCVC-ECDSA";
             AlgorithmMap["SHA-256/CVC-ECDSA"] = "SHA-256withCVC-ECDSA";
@@ -355,7 +355,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["CVC-ECDSAWITHSHA-256"] = "SHA-256withCVC-ECDSA";
             AlgorithmMap["SHA256WITHCVC-ECDSA"] = "SHA-256withCVC-ECDSA";
             AlgorithmMap["SHA-256WITHCVC-ECDSA"] = "SHA-256withCVC-ECDSA";
-            AlgorithmOidMap[EacObjectIdentifiers.id_TA_ECDSA_SHA_256] = "SHA-256withCVC-ECDSA";
+            AlgorithmOidMap[IEacObjectIdentifiers.id_TA_ECDSA_SHA_256] = "SHA-256withCVC-ECDSA";
 
             AlgorithmMap["SHA384/CVC-ECDSA"] = "SHA-384withCVC-ECDSA";
             AlgorithmMap["SHA-384/CVC-ECDSA"] = "SHA-384withCVC-ECDSA";
@@ -363,7 +363,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["CVC-ECDSAWITHSHA-384"] = "SHA-384withCVC-ECDSA";
             AlgorithmMap["SHA384WITHCVC-ECDSA"] = "SHA-384withCVC-ECDSA";
             AlgorithmMap["SHA-384WITHCVC-ECDSA"] = "SHA-384withCVC-ECDSA";
-            AlgorithmOidMap[EacObjectIdentifiers.id_TA_ECDSA_SHA_384] = "SHA-384withCVC-ECDSA";
+            AlgorithmOidMap[IEacObjectIdentifiers.id_TA_ECDSA_SHA_384] = "SHA-384withCVC-ECDSA";
 
             AlgorithmMap["SHA512/CVC-ECDSA"] = "SHA-512withCVC-ECDSA";
             AlgorithmMap["SHA-512/CVC-ECDSA"] = "SHA-512withCVC-ECDSA";
@@ -371,7 +371,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["CVC-ECDSAWITHSHA-512"] = "SHA-512withCVC-ECDSA";
             AlgorithmMap["SHA512WITHCVC-ECDSA"] = "SHA-512withCVC-ECDSA";
             AlgorithmMap["SHA-512WITHCVC-ECDSA"] = "SHA-512withCVC-ECDSA";
-            AlgorithmOidMap[EacObjectIdentifiers.id_TA_ECDSA_SHA_512] = "SHA-512withCVC-ECDSA";
+            AlgorithmOidMap[IEacObjectIdentifiers.id_TA_ECDSA_SHA_512] = "SHA-512withCVC-ECDSA";
 
             AlgorithmMap["NONEWITHPLAIN-ECDSA"] = "NONEwithPLAIN-ECDSA";
             AlgorithmMap["PLAIN-ECDSAWITHNONE"] = "NONEwithPLAIN-ECDSA";
@@ -382,7 +382,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["PLAIN-ECDSAWITHSHA-1"] = "SHA-1withPLAIN-ECDSA";
             AlgorithmMap["SHA1WITHPLAIN-ECDSA"] = "SHA-1withPLAIN-ECDSA";
             AlgorithmMap["SHA-1WITHPLAIN-ECDSA"] = "SHA-1withPLAIN-ECDSA";
-            AlgorithmOidMap[BsiObjectIdentifiers.ecdsa_plain_SHA1] = "SHA-1withPLAIN-ECDSA";
+            AlgorithmOidMap[IBsiObjectIdentifiers.ecdsa_plain_SHA1] = "SHA-1withPLAIN-ECDSA";
 
             AlgorithmMap["SHA224/PLAIN-ECDSA"] = "SHA-224withPLAIN-ECDSA";
             AlgorithmMap["SHA-224/PLAIN-ECDSA"] = "SHA-224withPLAIN-ECDSA";
@@ -390,7 +390,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["PLAIN-ECDSAWITHSHA-224"] = "SHA-224withPLAIN-ECDSA";
             AlgorithmMap["SHA224WITHPLAIN-ECDSA"] = "SHA-224withPLAIN-ECDSA";
             AlgorithmMap["SHA-224WITHPLAIN-ECDSA"] = "SHA-224withPLAIN-ECDSA";
-            AlgorithmOidMap[BsiObjectIdentifiers.ecdsa_plain_SHA224] = "SHA-224withPLAIN-ECDSA";
+            AlgorithmOidMap[IBsiObjectIdentifiers.ecdsa_plain_SHA224] = "SHA-224withPLAIN-ECDSA";
 
             AlgorithmMap["SHA256/PLAIN-ECDSA"] = "SHA-256withPLAIN-ECDSA";
             AlgorithmMap["SHA-256/PLAIN-ECDSA"] = "SHA-256withPLAIN-ECDSA";
@@ -398,7 +398,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["PLAIN-ECDSAWITHSHA-256"] = "SHA-256withPLAIN-ECDSA";
             AlgorithmMap["SHA256WITHPLAIN-ECDSA"] = "SHA-256withPLAIN-ECDSA";
             AlgorithmMap["SHA-256WITHPLAIN-ECDSA"] = "SHA-256withPLAIN-ECDSA";
-            AlgorithmOidMap[BsiObjectIdentifiers.ecdsa_plain_SHA256] = "SHA-256withPLAIN-ECDSA";
+            AlgorithmOidMap[IBsiObjectIdentifiers.ecdsa_plain_SHA256] = "SHA-256withPLAIN-ECDSA";
 
             AlgorithmMap["SHA384/PLAIN-ECDSA"] = "SHA-384withPLAIN-ECDSA";
             AlgorithmMap["SHA-384/PLAIN-ECDSA"] = "SHA-384withPLAIN-ECDSA";
@@ -406,7 +406,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["PLAIN-ECDSAWITHSHA-384"] = "SHA-384withPLAIN-ECDSA";
             AlgorithmMap["SHA384WITHPLAIN-ECDSA"] = "SHA-384withPLAIN-ECDSA";
             AlgorithmMap["SHA-384WITHPLAIN-ECDSA"] = "SHA-384withPLAIN-ECDSA";
-            AlgorithmOidMap[BsiObjectIdentifiers.ecdsa_plain_SHA384] = "SHA-384withPLAIN-ECDSA";
+            AlgorithmOidMap[IBsiObjectIdentifiers.ecdsa_plain_SHA384] = "SHA-384withPLAIN-ECDSA";
 
             AlgorithmMap["SHA512/PLAIN-ECDSA"] = "SHA-512withPLAIN-ECDSA";
             AlgorithmMap["SHA-512/PLAIN-ECDSA"] = "SHA-512withPLAIN-ECDSA";
@@ -414,32 +414,32 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["PLAIN-ECDSAWITHSHA-512"] = "SHA-512withPLAIN-ECDSA";
             AlgorithmMap["SHA512WITHPLAIN-ECDSA"] = "SHA-512withPLAIN-ECDSA";
             AlgorithmMap["SHA-512WITHPLAIN-ECDSA"] = "SHA-512withPLAIN-ECDSA";
-            AlgorithmOidMap[BsiObjectIdentifiers.ecdsa_plain_SHA512] = "SHA-512withPLAIN-ECDSA";
+            AlgorithmOidMap[IBsiObjectIdentifiers.ecdsa_plain_SHA512] = "SHA-512withPLAIN-ECDSA";
 
             AlgorithmMap["RIPEMD160/PLAIN-ECDSA"] = "RIPEMD160withPLAIN-ECDSA";
             AlgorithmMap["PLAIN-ECDSAWITHRIPEMD160"] = "RIPEMD160withPLAIN-ECDSA";
             AlgorithmMap["RIPEMD160WITHPLAIN-ECDSA"] = "RIPEMD160withPLAIN-ECDSA";
-            AlgorithmOidMap[BsiObjectIdentifiers.ecdsa_plain_RIPEMD160] = "RIPEMD160withPLAIN-ECDSA";
+            AlgorithmOidMap[IBsiObjectIdentifiers.ecdsa_plain_RIPEMD160] = "RIPEMD160withPLAIN-ECDSA";
 
             AlgorithmMap["SHA3-224/PLAIN-ECDSA"] = "SHA3-224withPLAIN-ECDSA";
             AlgorithmMap["PLAIN-ECDSAWITHSHA3-224"] = "SHA3-224withPLAIN-ECDSA";
             AlgorithmMap["SHA3-224WITHPLAIN-ECDSA"] = "SHA3-224withPLAIN-ECDSA";
-            AlgorithmOidMap[BsiObjectIdentifiers.ecdsa_plain_SHA3_224] = "SHA3-224withPLAIN-ECDSA";
+            AlgorithmOidMap[IBsiObjectIdentifiers.ecdsa_plain_SHA3_224] = "SHA3-224withPLAIN-ECDSA";
 
             AlgorithmMap["SHA3-256/PLAIN-ECDSA"] = "SHA3-256withPLAIN-ECDSA";
             AlgorithmMap["PLAIN-ECDSAWITHSHA3-256"] = "SHA3-256withPLAIN-ECDSA";
             AlgorithmMap["SHA3-256WITHPLAIN-ECDSA"] = "SHA3-256withPLAIN-ECDSA";
-            AlgorithmOidMap[BsiObjectIdentifiers.ecdsa_plain_SHA3_256] = "SHA3-256withPLAIN-ECDSA";
+            AlgorithmOidMap[IBsiObjectIdentifiers.ecdsa_plain_SHA3_256] = "SHA3-256withPLAIN-ECDSA";
 
             AlgorithmMap["SHA3-384/PLAIN-ECDSA"] = "SHA3-384withPLAIN-ECDSA";
             AlgorithmMap["PLAIN-ECDSAWITHSHA3-384"] = "SHA3-384withPLAIN-ECDSA";
             AlgorithmMap["SHA3-384WITHPLAIN-ECDSA"] = "SHA3-384withPLAIN-ECDSA";
-            AlgorithmOidMap[BsiObjectIdentifiers.ecdsa_plain_SHA3_384] = "SHA3-384withPLAIN-ECDSA";
+            AlgorithmOidMap[IBsiObjectIdentifiers.ecdsa_plain_SHA3_384] = "SHA3-384withPLAIN-ECDSA";
 
             AlgorithmMap["SHA3-512/PLAIN-ECDSA"] = "SHA3-512withPLAIN-ECDSA";
             AlgorithmMap["PLAIN-ECDSAWITHSHA3-512"] = "SHA3-512withPLAIN-ECDSA";
             AlgorithmMap["SHA3-512WITHPLAIN-ECDSA"] = "SHA3-512withPLAIN-ECDSA";
-            AlgorithmOidMap[BsiObjectIdentifiers.ecdsa_plain_SHA3_512] = "SHA3-512withPLAIN-ECDSA";
+            AlgorithmOidMap[IBsiObjectIdentifiers.ecdsa_plain_SHA3_512] = "SHA3-512withPLAIN-ECDSA";
 
             AlgorithmMap["SHA1WITHECNR"] = "SHA-1withECNR";
             AlgorithmMap["SHA-1WITHECNR"] = "SHA-1withECNR";
@@ -456,13 +456,13 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["GOST-3410-94"] = "GOST3410";
             AlgorithmMap["GOST3411WITHGOST3410"] = "GOST3410";
             AlgorithmMap["GOST3411/GOST3410"] = "GOST3410";
-            AlgorithmOidMap[CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x94] = "GOST3410";
+            AlgorithmOidMap[ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x94] = "GOST3410";
 
             AlgorithmMap["ECGOST-3410"] = "ECGOST3410";
             AlgorithmMap["GOST-3410-2001"] = "ECGOST3410";
             AlgorithmMap["GOST3411WITHECGOST3410"] = "ECGOST3410";
             AlgorithmMap["GOST3411/ECGOST3410"] = "ECGOST3410";
-            AlgorithmOidMap[CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001] = "ECGOST3410";
+            AlgorithmOidMap[ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001] = "ECGOST3410";
 
             AlgorithmMap["GOST-3410-2012-256"] = "ECGOST3410-2012-256";
             AlgorithmMap["GOST3411WITHECGOST3410-2012-256"] = "ECGOST3410-2012-256";
@@ -470,7 +470,7 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["GOST3411-2012-256WITHECGOST3410-2012-256"] = "ECGOST3410-2012-256";
             AlgorithmMap["GOST3411-2012-256/ECGOST3410"] = "ECGOST3410-2012-256";
             AlgorithmMap["GOST3411-2012-256/ECGOST3410-2012-256"] = "ECGOST3410-2012-256";
-            AlgorithmOidMap[RosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_256] =
+            AlgorithmOidMap[IRosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_256] =
                 "ECGOST3410-2012-256";
 
             AlgorithmMap["GOST-3410-2012-512"] = "ECGOST3410-2012-512";
@@ -479,108 +479,108 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["GOST3411-2012-512WITHECGOST3410-2012-512"] = "ECGOST3410-2012-512";
             AlgorithmMap["GOST3411-2012-512/ECGOST3410"] = "ECGOST3410-2012-512";
             AlgorithmMap["GOST3411-2012-512/ECGOST3410-2012-512"] = "ECGOST3410-2012-512";
-            AlgorithmOidMap[RosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_512] =
+            AlgorithmOidMap[IRosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_512] =
                 "ECGOST3410-2012-512";
 
             AlgorithmMap["SHA256WITHSM2"] = "SHA256withSM2";
-            AlgorithmOidMap[GMObjectIdentifiers.sm2sign_with_sha256] = "SHA256withSM2";
+            AlgorithmOidMap[IGMObjectIdentifiers.sm2sign_with_sha256] = "SHA256withSM2";
             AlgorithmMap["SM3WITHSM2"] = "SM3withSM2";
-            AlgorithmOidMap[GMObjectIdentifiers.sm2sign_with_sm3] = "SM3withSM2";
+            AlgorithmOidMap[IGMObjectIdentifiers.sm2sign_with_sm3] = "SM3withSM2";
 
-            Oids["MD2withRSA"] = PkcsObjectIdentifiers.MD2WithRsaEncryption;
-            Oids["MD4withRSA"] = PkcsObjectIdentifiers.MD4WithRsaEncryption;
-            Oids["MD5withRSA"] = PkcsObjectIdentifiers.MD5WithRsaEncryption;
+            Oids["MD2withRSA"] = IPkcsObjectIdentifiers.MD2WithRsaEncryption;
+            Oids["MD4withRSA"] = IPkcsObjectIdentifiers.MD4WithRsaEncryption;
+            Oids["MD5withRSA"] = IPkcsObjectIdentifiers.MD5WithRsaEncryption;
 
-            Oids["SHA-1withRSA"] = PkcsObjectIdentifiers.Sha1WithRsaEncryption;
-            Oids["SHA-224withRSA"] = PkcsObjectIdentifiers.Sha224WithRsaEncryption;
-            Oids["SHA-256withRSA"] = PkcsObjectIdentifiers.Sha256WithRsaEncryption;
-            Oids["SHA-384withRSA"] = PkcsObjectIdentifiers.Sha384WithRsaEncryption;
-            Oids["SHA-512withRSA"] = PkcsObjectIdentifiers.Sha512WithRsaEncryption;
-            Oids["SHA-512(224)withRSA"] = PkcsObjectIdentifiers.Sha512_224WithRSAEncryption;
-            Oids["SHA-512(256)withRSA"] = PkcsObjectIdentifiers.Sha512_256WithRSAEncryption;
+            Oids["SHA-1withRSA"] = IPkcsObjectIdentifiers.Sha1WithRsaEncryption;
+            Oids["SHA-224withRSA"] = IPkcsObjectIdentifiers.Sha224WithRsaEncryption;
+            Oids["SHA-256withRSA"] = IPkcsObjectIdentifiers.Sha256WithRsaEncryption;
+            Oids["SHA-384withRSA"] = IPkcsObjectIdentifiers.Sha384WithRsaEncryption;
+            Oids["SHA-512withRSA"] = IPkcsObjectIdentifiers.Sha512WithRsaEncryption;
+            Oids["SHA-512(224)withRSA"] = IPkcsObjectIdentifiers.Sha512_224WithRSAEncryption;
+            Oids["SHA-512(256)withRSA"] = IPkcsObjectIdentifiers.Sha512_256WithRSAEncryption;
 
-            Oids["PSSwithRSA"] = PkcsObjectIdentifiers.IdRsassaPss;
-            Oids["SHA-1withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
-            Oids["SHA-224withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
-            Oids["SHA-256withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
-            Oids["SHA-384withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
-            Oids["SHA-512withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
+            Oids["PSSwithRSA"] = IPkcsObjectIdentifiers.IdRsassaPss;
+            Oids["SHA-1withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
+            Oids["SHA-224withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
+            Oids["SHA-256withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
+            Oids["SHA-384withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
+            Oids["SHA-512withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
 
-            Oids["SHA3-224withRSA"] = NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_224;
-            Oids["SHA3-256withRSA"] = NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_256;
-            Oids["SHA3-384withRSA"] = NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_384;
-            Oids["SHA3-512withRSA"] = NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_512;
+            Oids["SHA3-224withRSA"] = INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_224;
+            Oids["SHA3-256withRSA"] = INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_256;
+            Oids["SHA3-384withRSA"] = INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_384;
+            Oids["SHA3-512withRSA"] = INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_512;
 
-            Oids["SHA3-224withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
-            Oids["SHA3-256withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
-            Oids["SHA3-384withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
-            Oids["SHA3-512withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
+            Oids["SHA3-224withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
+            Oids["SHA3-256withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
+            Oids["SHA3-384withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
+            Oids["SHA3-512withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
 
-            Oids["RIPEMD128withRSA"] = TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD128;
-            Oids["RIPEMD160withRSA"] = TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD160;
-            Oids["RIPEMD256withRSA"] = TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD256;
+            Oids["RIPEMD128withRSA"] = ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD128;
+            Oids["RIPEMD160withRSA"] = ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD160;
+            Oids["RIPEMD256withRSA"] = ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD256;
 
-            Oids["RIPEMD128withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
-            Oids["RIPEMD160withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
-            Oids["RIPEMD256withRSAandMGF1"] = PkcsObjectIdentifiers.IdRsassaPss;
+            Oids["RIPEMD128withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
+            Oids["RIPEMD160withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
+            Oids["RIPEMD256withRSAandMGF1"] = IPkcsObjectIdentifiers.IdRsassaPss;
 
-            Oids["SHA-1withDSA"] = X9ObjectIdentifiers.IdDsaWithSha1;
-            Oids["SHA-224withDSA"] = NistObjectIdentifiers.DsaWithSha224;
-            Oids["SHA-256withDSA"] = NistObjectIdentifiers.DsaWithSha256;
-            Oids["SHA-384withDSA"] = NistObjectIdentifiers.DsaWithSha384;
-            Oids["SHA-512withDSA"] = NistObjectIdentifiers.DsaWithSha512;
+            Oids["SHA-1withDSA"] = IX9ObjectIdentifiers.IdDsaWithSha1;
+            Oids["SHA-224withDSA"] = INistObjectIdentifiers.DsaWithSha224;
+            Oids["SHA-256withDSA"] = INistObjectIdentifiers.DsaWithSha256;
+            Oids["SHA-384withDSA"] = INistObjectIdentifiers.DsaWithSha384;
+            Oids["SHA-512withDSA"] = INistObjectIdentifiers.DsaWithSha512;
 
-            Oids["SHA3-224withDSA"] = NistObjectIdentifiers.IdDsaWithSha3_224;
-            Oids["SHA3-256withDSA"] = NistObjectIdentifiers.IdDsaWithSha3_256;
-            Oids["SHA3-384withDSA"] = NistObjectIdentifiers.IdDsaWithSha3_384;
-            Oids["SHA3-512withDSA"] = NistObjectIdentifiers.IdDsaWithSha3_512;
+            Oids["SHA3-224withDSA"] = INistObjectIdentifiers.IdDsaWithSha3_224;
+            Oids["SHA3-256withDSA"] = INistObjectIdentifiers.IdDsaWithSha3_256;
+            Oids["SHA3-384withDSA"] = INistObjectIdentifiers.IdDsaWithSha3_384;
+            Oids["SHA3-512withDSA"] = INistObjectIdentifiers.IdDsaWithSha3_512;
 
-            Oids["SHA-1withECDSA"] = X9ObjectIdentifiers.ECDsaWithSha1;
-            Oids["SHA-224withECDSA"] = X9ObjectIdentifiers.ECDsaWithSha224;
-            Oids["SHA-256withECDSA"] = X9ObjectIdentifiers.ECDsaWithSha256;
-            Oids["SHA-384withECDSA"] = X9ObjectIdentifiers.ECDsaWithSha384;
-            Oids["SHA-512withECDSA"] = X9ObjectIdentifiers.ECDsaWithSha512;
-            Oids["RIPEMD160withECDSA"] = TeleTrusTObjectIdentifiers.ECSignWithRipeMD160;
+            Oids["SHA-1withECDSA"] = IX9ObjectIdentifiers.ECDsaWithSha1;
+            Oids["SHA-224withECDSA"] = IX9ObjectIdentifiers.ECDsaWithSha224;
+            Oids["SHA-256withECDSA"] = IX9ObjectIdentifiers.ECDsaWithSha256;
+            Oids["SHA-384withECDSA"] = IX9ObjectIdentifiers.ECDsaWithSha384;
+            Oids["SHA-512withECDSA"] = IX9ObjectIdentifiers.ECDsaWithSha512;
+            Oids["RIPEMD160withECDSA"] = ITeleTrusTObjectIdentifiers.ECSignWithRipeMD160;
 
-            Oids["SHA3-224withECDSA"] = NistObjectIdentifiers.IdEcdsaWithSha3_224;
-            Oids["SHA3-256withECDSA"] = NistObjectIdentifiers.IdEcdsaWithSha3_256;
-            Oids["SHA3-384withECDSA"] = NistObjectIdentifiers.IdEcdsaWithSha3_384;
-            Oids["SHA3-512withECDSA"] = NistObjectIdentifiers.IdEcdsaWithSha3_512;
+            Oids["SHA3-224withECDSA"] = INistObjectIdentifiers.IdEcdsaWithSha3_224;
+            Oids["SHA3-256withECDSA"] = INistObjectIdentifiers.IdEcdsaWithSha3_256;
+            Oids["SHA3-384withECDSA"] = INistObjectIdentifiers.IdEcdsaWithSha3_384;
+            Oids["SHA3-512withECDSA"] = INistObjectIdentifiers.IdEcdsaWithSha3_512;
 
-            Oids["SHA-1withCVC-ECDSA"] = EacObjectIdentifiers.id_TA_ECDSA_SHA_1;
-            Oids["SHA-224withCVC-ECDSA"] = EacObjectIdentifiers.id_TA_ECDSA_SHA_224;
-            Oids["SHA-256withCVC-ECDSA"] = EacObjectIdentifiers.id_TA_ECDSA_SHA_256;
-            Oids["SHA-384withCVC-ECDSA"] = EacObjectIdentifiers.id_TA_ECDSA_SHA_384;
-            Oids["SHA-512withCVC-ECDSA"] = EacObjectIdentifiers.id_TA_ECDSA_SHA_512;
+            Oids["SHA-1withCVC-ECDSA"] = IEacObjectIdentifiers.id_TA_ECDSA_SHA_1;
+            Oids["SHA-224withCVC-ECDSA"] = IEacObjectIdentifiers.id_TA_ECDSA_SHA_224;
+            Oids["SHA-256withCVC-ECDSA"] = IEacObjectIdentifiers.id_TA_ECDSA_SHA_256;
+            Oids["SHA-384withCVC-ECDSA"] = IEacObjectIdentifiers.id_TA_ECDSA_SHA_384;
+            Oids["SHA-512withCVC-ECDSA"] = IEacObjectIdentifiers.id_TA_ECDSA_SHA_512;
 
-            Oids["SHA-1withPLAIN-ECDSA"] = BsiObjectIdentifiers.ecdsa_plain_SHA1;
-            Oids["SHA-224withPLAIN-ECDSA"] = BsiObjectIdentifiers.ecdsa_plain_SHA224;
-            Oids["SHA-256withPLAIN-ECDSA"] = BsiObjectIdentifiers.ecdsa_plain_SHA256;
-            Oids["SHA-384withPLAIN-ECDSA"] = BsiObjectIdentifiers.ecdsa_plain_SHA384;
-            Oids["SHA-512withPLAIN-ECDSA"] = BsiObjectIdentifiers.ecdsa_plain_SHA512;
-            Oids["RIPEMD160withPLAIN-ECDSA"] = BsiObjectIdentifiers.ecdsa_plain_RIPEMD160;
+            Oids["SHA-1withPLAIN-ECDSA"] = IBsiObjectIdentifiers.ecdsa_plain_SHA1;
+            Oids["SHA-224withPLAIN-ECDSA"] = IBsiObjectIdentifiers.ecdsa_plain_SHA224;
+            Oids["SHA-256withPLAIN-ECDSA"] = IBsiObjectIdentifiers.ecdsa_plain_SHA256;
+            Oids["SHA-384withPLAIN-ECDSA"] = IBsiObjectIdentifiers.ecdsa_plain_SHA384;
+            Oids["SHA-512withPLAIN-ECDSA"] = IBsiObjectIdentifiers.ecdsa_plain_SHA512;
+            Oids["RIPEMD160withPLAIN-ECDSA"] = IBsiObjectIdentifiers.ecdsa_plain_RIPEMD160;
 
-            Oids["SHA3-224withPLAIN-ECDSA"] = BsiObjectIdentifiers.ecdsa_plain_SHA3_224;
-            Oids["SHA3-256withPLAIN-ECDSA"] = BsiObjectIdentifiers.ecdsa_plain_SHA3_256;
-            Oids["SHA3-384withPLAIN-ECDSA"] = BsiObjectIdentifiers.ecdsa_plain_SHA3_384;
-            Oids["SHA3-512withPLAIN-ECDSA"] = BsiObjectIdentifiers.ecdsa_plain_SHA3_512;
+            Oids["SHA3-224withPLAIN-ECDSA"] = IBsiObjectIdentifiers.ecdsa_plain_SHA3_224;
+            Oids["SHA3-256withPLAIN-ECDSA"] = IBsiObjectIdentifiers.ecdsa_plain_SHA3_256;
+            Oids["SHA3-384withPLAIN-ECDSA"] = IBsiObjectIdentifiers.ecdsa_plain_SHA3_384;
+            Oids["SHA3-512withPLAIN-ECDSA"] = IBsiObjectIdentifiers.ecdsa_plain_SHA3_512;
 
-            Oids["GOST3410"] = CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x94;
-            Oids["ECGOST3410"] = CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001;
+            Oids["GOST3410"] = ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x94;
+            Oids["ECGOST3410"] = ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001;
 
-            Oids["ECGOST3410-2012-256"] = RosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_256;
-            Oids["ECGOST3410-2012-512"] = RosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_512;
+            Oids["ECGOST3410-2012-256"] = IRosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_256;
+            Oids["ECGOST3410-2012-512"] = IRosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_512;
 
-            Oids["SHA256withSM2"] = GMObjectIdentifiers.sm2sign_with_sha256;
-            Oids["SM3withSM2"] = GMObjectIdentifiers.sm2sign_with_sm3;
+            Oids["SHA256withSM2"] = IGMObjectIdentifiers.sm2sign_with_sha256;
+            Oids["SM3withSM2"] = IGMObjectIdentifiers.sm2sign_with_sm3;
 
             /*
              * EdDSA
              */
-            AddAlgorithm("Ed25519", EdECObjectIdentifiers.id_Ed25519, isNoRandom: true);
+            AddAlgorithm("Ed25519", IEdECObjectIdentifiers.id_Ed25519, isNoRandom: true);
             AddAlgorithm("Ed25519ctx", oid: null, isNoRandom: true);
             AddAlgorithm("Ed25519ph", oid: null, isNoRandom: true);
-            AddAlgorithm("Ed448", EdECObjectIdentifiers.id_Ed448, isNoRandom: true);
+            AddAlgorithm("Ed448", IEdECObjectIdentifiers.id_Ed448, isNoRandom: true);
             AddAlgorithm("Ed448ph", oid: null, isNoRandom: true);
 
             /*
@@ -726,7 +726,7 @@ namespace Org.BouncyCastle.Security
 
             // TODO Is it possible for the MGF hash alg to be different from the PSS one?
             AlgorithmIdentifier maskGenAlgorithm = new AlgorithmIdentifier(
-                PkcsObjectIdentifiers.IdMgf1, hashAlgorithm);
+                IPkcsObjectIdentifiers.IdMgf1, hashAlgorithm);
 
             int saltLen = DigestUtilities.GetDigest(digestName).GetDigestSize();
             return new RsassaPssParameters(hashAlgorithm, maskGenAlgorithm,

@@ -9,9 +9,7 @@ using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm;
 using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;
 
-/*
- * Operator supporting the verification of RSASSA-PSS signatures using the BC light-weight API.
- */
+/// <summary>Operator supporting the verification of RSASSA-PSS signatures using the BC light-weight API.</summary>
 public partial class BcTlsRsaPssVerifier : BcTlsVerifier {
 	private readonly int signatureScheme;
 

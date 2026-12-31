@@ -14,26 +14,26 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * The TBSCertificate object.
- * <pre>
- * TBSCertificate ::= SEQUENCE {
- *      version          [ 0 ]  Version DEFAULT v1(0),
- *      serialNumber            CertificateSerialNumber,
- *      signature               AlgorithmIdentifier,
- *      issuer                  Name,
- *      validity                Validity,
- *      subject                 Name,
- *      subjectPublicKeyInfo    SubjectPublicKeyInfo,
- *      issuerUniqueID    [ 1 ] IMPLICIT UniqueIdentifier OPTIONAL,
- *      subjectUniqueID   [ 2 ] IMPLICIT UniqueIdentifier OPTIONAL,
- *      extensions        [ 3 ] Extensions OPTIONAL
- *      }
- * </pre>
- * <p>
- * Note: issuerUniqueID and subjectUniqueID are both deprecated by the IETF. This class
- * will parse them, but you really shouldn't be creating new ones.
- */
+/// <summary>The TBSCertificate object.</summary>
+/// <remarks>
+/// <code>
+/// TBSCertificate ::= SEQUENCE {
+///      version          [ 0 ]  Version DEFAULT v1(0),
+///      serialNumber            CertificateSerialNumber,
+///      signature               AlgorithmIdentifier,
+///      issuer                  Name,
+///      validity                Validity,
+///      subject                 Name,
+///      subjectPublicKeyInfo    SubjectPublicKeyInfo,
+///      issuerUniqueID    [ 1 ] IMPLICIT UniqueIdentifier OPTIONAL,
+///      subjectUniqueID   [ 2 ] IMPLICIT UniqueIdentifier OPTIONAL,
+///      extensions        [ 3 ] Extensions OPTIONAL
+///      }
+/// </code>
+/// <para>
+/// Note: issuerUniqueID and subjectUniqueID are both deprecated by the IETF. This class
+/// will parse them, but you really shouldn't be creating new ones.</para>
+/// </remarks>
 public partial class TbsCertificateStructure : Asn1Encodable {
 	internal Asn1Sequence seq;
 
@@ -118,18 +118,19 @@ public partial class TbsCertificateStructure : Asn1Encodable {
 		this.seq = null;
 	}
 
-	/*
-	 * Re-run the parse of a candidate tbsCertificate SEQUENCE collecting every problem the
-	 * strict {@code getInstance(...)} path would have thrown, instead of stopping at the
-	 * first. The strict path and this share one parse method (see {@link #parse}); the only
-	 * difference is the error sink. Intended for diagnostic/reporting tooling
-	 * (e.g. {@code org.bouncycastle.cert.X509CertificateReviewer}, github #1508); it does
-	 * not relax any rule and does not publish a partially-parsed certificate.
-	 *
-	 * @param seq the candidate tbsCertificate SEQUENCE.
-	 * @return the exceptions the strict path would have thrown, one per problem, in parse
-	 *         order (empty if none).
-	 */
+	/// <summary>
+	/// Re-run the parse of a candidate tbsCertificate SEQUENCE collecting every problem the
+	/// strict <c>getInstance(...)</c> path would have thrown, instead of stopping at the
+	/// first. The strict path and this share one parse method (see <c>parse</c>); the only
+	/// difference is the error sink. Intended for diagnostic/reporting tooling
+	/// (e.g. <c>org.bouncycastle.cert.X509CertificateReviewer</c>, github #1508); it does
+	/// not relax any rule and does not publish a partially-parsed certificate.
+	/// </summary>
+	/// <param name="seq">the candidate tbsCertificate SEQUENCE.</param>
+	/// <returns>
+	/// the exceptions the strict path would have thrown, one per problem, in parse
+	///         order (empty if none).
+	/// </returns>
 	public static List<object> ReviewStructure(Asn1Sequence seq) {
 		List<object> errors = new ArrayList<object>();
 		try {
@@ -235,12 +236,12 @@ public partial class TbsCertificateStructure : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Report a parse problem: in strict mode ({@code errors == null}) throw immediately as
-	 * the legacy parse always has; in collect mode record the exception and continue. Because
-	 * the strict sink throws here, no statement after a call site executes in strict mode, so
-	 * strict parsing behaviour and messages are unchanged.
-	 */
+	/// <summary>
+	/// Report a parse problem: in strict mode (<c>errors == null</c>) throw immediately as
+	/// the legacy parse always has; in collect mode record the exception and continue. Because
+	/// the strict sink throws here, no statement after a call site executes in strict mode, so
+	/// strict parsing behaviour and messages are unchanged.
+	/// </summary>
 	private static void ReportProblem(List<object> errors, string message) {
 		System.ArgumentException problem = new System.ArgumentException(message);
 		if (errors == null) {

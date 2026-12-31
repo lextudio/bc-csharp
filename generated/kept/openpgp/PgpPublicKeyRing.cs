@@ -14,7 +14,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
         /// </summary>
         /// <remarks>
         /// For a subkey the expiry is derived only from binding signatures that verify against this ring's
-        /// primary key, so (unlike <see cref="PgpPublicKey.GetValidSeconds()"/>) a forged, unverified
+        /// primary key, so (unlike <see cref="PgpPublicKey.ValidSeconds"/>) a forged, unverified
         /// binding packet cannot alter the result. See <see cref="PgpPublicKey.GetValidSeconds(PgpPublicKey)"/>.
         /// </remarks>
         /// <param name="pubKey">A key from this ring.</param>
@@ -23,7 +23,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
             if (pubKey == null)
                 throw new ArgumentNullException(nameof(pubKey));
 
-            return pubKey.GetValidSeconds(GetPublicKey());
+            return pubKey.GetValidSeconds(PublicKey);
         }
     }
 }

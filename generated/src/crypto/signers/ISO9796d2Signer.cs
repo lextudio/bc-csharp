@@ -9,32 +9,30 @@ using ISignerWithRecovery = Org.BouncyCastle.Crypto.ISignerWithRecovery;
 using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextException;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 
-/*
- * ISO9796-2 - mechanism using a hash function with recovery (scheme 1)
- */
+/// <summary>ISO9796-2 - mechanism using a hash function with recovery (scheme 1)</summary>
 public partial class Iso9796d2Signer : ISignerWithRecovery {
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_IMPLICIT = 0xBC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_RIPEMD160 = 0x31CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_RIPEMD128 = 0x32CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_SHA1 = 0x33CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_SHA256 = 0x34CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_SHA512 = 0x35CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_SHA384 = 0x36CC;
 
-	/* @deprecated use ISOTrailers */
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TRAILER_WHIRLPOOL = 0x37CC;
 
 	private IDigest digest;
@@ -59,18 +57,15 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 
 	private byte[] preBlock;
 
-	/*
-	 * Generate a signer with either implicit or explicit trailers for ISO9796-2.
-	 *
-	 * @param cipher base cipher to use for signature creation/verification
-	 * @param digest digest to use.
-	 * @param implicit whether or not the trailer is implicit or gives the hash.
-	 */
+	/// <summary>Generate a signer with either implicit or explicit trailers for ISO9796-2.</summary>
+	/// <param name="cipher">base cipher to use for signature creation/verification</param>
+	/// <param name="digest">digest to use.</param>
+	/// <param name="implicit">whether or not the trailer is implicit or gives the hash.</param>
 	public Iso9796d2Signer(IAsymmetricBlockCipher cipher, IDigest digest, bool @implicit) {
 		this.cipher = cipher;
 		this.digest = digest;
 		if (@implicit) {
-			trailer = IsoTrailers.TRAILER_IMPLICIT;
+			trailer = IsoTrailers.TrailerImplicit;
 		}
 		else {
 			int? trailerObj = IsoTrailers.GetTrailer(digest);
@@ -83,12 +78,9 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 		}
 	}
 
-	/*
-	 * Constructor for a signer with an explicit digest trailer.
-	 *
-	 * @param cipher cipher to use.
-	 * @param digest digest to sign with.
-	 */
+	/// <summary>Constructor for a signer with an explicit digest trailer.</summary>
+	/// <param name="cipher">cipher to use.</param>
+	/// <param name="digest">digest to sign with.</param>
 	public Iso9796d2Signer(IAsymmetricBlockCipher cipher, IDigest digest) : this(cipher, digest, false) {
 	}
 
@@ -97,7 +89,7 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 		cipher.Init(forSigning, kParam);
 		keyBits = kParam.Modulus.BitLength();
 		block = new byte[(keyBits + 7) / 8];
-		if (trailer == IsoTrailers.TRAILER_IMPLICIT) {
+		if (trailer == IsoTrailers.TrailerImplicit) {
 			mBuf = new byte[block.Length - digest.GetDigestSize() - 2];
 		}
 		else {
@@ -106,9 +98,7 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 		Reset();
 	}
 
-	/*
-	 * compare two byte arrays - constant time
-	 */
+	/// <summary>compare two byte arrays - constant time</summary>
 	private bool IsSameAs(byte[] a, byte[] b) {
 		bool isOkay = true;
 		if (messageLength > mBuf.Length) {
@@ -134,9 +124,7 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 		return isOkay;
 	}
 
-	/*
-	 * clear possible sensitive data
-	 */
+	/// <summary>clear possible sensitive data</summary>
 	private void ClearBlock(byte[] block) {
 		for (int i = 0; i != block.Length; i++) {
 			block[i] = 0;
@@ -165,7 +153,7 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 			if (trailerObj != null) {
 				int trailer = trailerObj.IntValue();
 				if (sigTrail != trailer) {
-					if (!(trailer == IsoTrailers.TRAILER_SHA512_256 && sigTrail == 0x40CC)) {
+					if (!(trailer == IsoTrailers.TrailerSha512_256 && sigTrail == 0x40CC)) {
 						throw new System.InvalidOperationException("signer initialised with wrong digest for trailer " + sigTrail);
 					}
 				}
@@ -212,9 +200,7 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 		JavaSystem.Arraycopy(recoveredMessage, 0, mBuf, 0, recoveredMessage.Length);
 	}
 
-	/*
-	 * update the internal digest with the byte b
-	 */
+	/// <summary>update the internal digest with the byte b</summary>
 	public virtual void Update(byte b) {
 		digest.Update(b);
 		if (messageLength < mBuf.Length) {
@@ -223,9 +209,7 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 		messageLength++;
 	}
 
-	/*
-	 * update the internal digest with the byte array in
-	 */
+	/// <summary>update the internal digest with the byte array in</summary>
 	public virtual void BlockUpdate(byte[] @in, int off, int len) {
 		while (len > 0 && messageLength < mBuf.Length) {
 			this.Update(@in[off]);
@@ -236,9 +220,7 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 		messageLength += len;
 	}
 
-	/*
-	 * reset the internal state
-	 */
+	/// <summary>reset the internal state</summary>
 	public virtual void Reset() {
 		digest.Reset();
 		messageLength = 0;
@@ -255,19 +237,19 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 		}
 	}
 
-	/*
-	 * generate a signature for the loaded message using the key we were
-	 * initialised with.
-	 */
+	/// <summary>
+	/// generate a signature for the loaded message using the key we were
+	/// initialised with.
+	/// </summary>
 	public virtual byte[] GenerateSignature() {
 		int digSize = digest.GetDigestSize();
 		int t = 0;
 		int delta = 0;
-		if (trailer == IsoTrailers.TRAILER_IMPLICIT) {
+		if (trailer == IsoTrailers.TrailerImplicit) {
 			t = 8;
 			delta = block.Length - digSize - 1;
 			digest.DoFinal(block, delta);
-			block[block.Length - 1] = unchecked((byte)IsoTrailers.TRAILER_IMPLICIT);
+			block[block.Length - 1] = unchecked((byte)IsoTrailers.TrailerImplicit);
 		}
 		else {
 			t = 16;
@@ -312,10 +294,10 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 		return b;
 	}
 
-	/*
-	 * return true if the signature represents a ISO9796-2 signature
-	 * for the passed in message.
-	 */
+	/// <summary>
+	/// return true if the signature represents a ISO9796-2 signature
+	/// for the passed in message.
+	/// </summary>
 	public virtual bool VerifySignature(byte[] signature) {
 		byte[] block = null;
 		if (preSig == null) {
@@ -354,7 +336,7 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 			if (trailerObj != null) {
 				int trailer = trailerObj.IntValue();
 				if (sigTrail != trailer) {
-					if (!(trailer == IsoTrailers.TRAILER_SHA512_256 && sigTrail == 0x40CC)) {
+					if (!(trailer == IsoTrailers.TrailerSha512_256 && sigTrail == 0x40CC)) {
 						ReturnFalse(block);
 						throw new System.InvalidOperationException("signer initialised with wrong digest for trailer " + sigTrail);
 					}
@@ -453,24 +435,22 @@ public partial class Iso9796d2Signer : ISignerWithRecovery {
 		return false;
 	}
 
-	/*
-	 * Return true if the full message was recoveredMessage.
-	 *
-	 * @return true on full message recovery, false otherwise.
-	 * @see org.bouncycastle.crypto.SignerWithRecovery#hasFullMessage()
-	 */
+	/// <summary>Return true if the full message was recoveredMessage.</summary>
+	/// <returns>true on full message recovery, false otherwise.</returns>
+	/// <seealso cref="ISignerWithRecovery.HasFullMessage"/>
 	public virtual bool HasFullMessage() {
 		return fullMessage;
 	}
 
-	/*
-	 * Return a reference to the recoveredMessage message, either as it was added
-	 * to a just generated signature, or extracted from a verified one.
-	 *
-	 * @return the full/partial recoveredMessage message.
-	 * @see org.bouncycastle.crypto.SignerWithRecovery#getRecoveredMessage()
-	 */
-	public virtual byte[] GetRecoveredMessage() {
-		return recoveredMessage;
+	/// <summary>
+	/// Return a reference to the recoveredMessage message, either as it was added
+	/// to a just generated signature, or extracted from a verified one.
+	/// </summary>
+	/// <value>the full/partial recoveredMessage message.</value>
+	/// <seealso cref="ISignerWithRecovery.RecoveredMessage"/>
+	public virtual byte[] RecoveredMessage {
+		get {
+			return recoveredMessage;
+		}
 	}
 }

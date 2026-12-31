@@ -1,20 +1,20 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
 using Org.BouncyCastle.Sharpen;
+using PgpException = Org.BouncyCastle.Bcpg.OpenPgp.PgpException;
 using PgpKeyPair = Org.BouncyCastle.Bcpg.OpenPgp.PgpKeyPair;
 using PgpKeyPairGenerator = Org.BouncyCastle.Bcpg.OpenPgp.PgpKeyPairGenerator;
 
-/*
- * Callback to generate a {@link PGPKeyPair} from a {@link PGPKeyPairGenerator} instance.
- */
+/// <summary>
+/// Callback to generate a <see cref="PgpKeyPair"/> from a <see cref="PgpKeyPairGenerator"/> instance.
+/// </summary>
 public partial interface IKeyPairGeneratorCallback {
-	/*
-	 * Generate a {@link PGPKeyPair} by calling a factory method on a given generator instance.
-	 *
-	 * @param generator PGPKeyPairGenerator
-	 * @return generated key pair
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Generate a <see cref="PgpKeyPair"/> by calling a factory method on a given generator instance.
+	/// </summary>
+	/// <param name="generator">PGPKeyPairGenerator</param>
+	/// <returns>generated key pair</returns>
+	/// <exception cref="PgpException"></exception>
 	PgpKeyPair GenerateFrom(PgpKeyPairGenerator generator);
 
 	public partial class Util {

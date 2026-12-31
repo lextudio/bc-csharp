@@ -228,9 +228,9 @@ namespace Org.BouncyCastle.Pkix
 
         /// <summary>Returns the encoded form of this certification path, using the default encoding (PkiPath).
         /// </summary>
-        /// <returns>The encoded bytes.</returns>
+        /// <value>The encoded bytes.</value>
         /// <exception cref="CertificateEncodingException">An encoding error occurs.</exception>
-        public virtual byte[] GetEncoded() => GetEncoded(EncodingNames[0]);
+        public virtual byte[] Encoded => GetEncoded(EncodingNames[0]);
 
         /// <summary>Returns the encoded form of this certification path, using the specified encoding.</summary>
         /// <param name="encoding">The name of the encoding to use: "PkiPath", "PEM" or "PKCS7" (case-insensitive).
@@ -253,7 +253,7 @@ namespace Org.BouncyCastle.Pkix
             }
             else if (Platform.EqualsIgnoreCase(encoding, "PKCS7"))
             {
-                ContentInfo encInfo = new ContentInfo(PkcsObjectIdentifiers.Data, null);
+                ContentInfo encInfo = new ContentInfo(IPkcsObjectIdentifiers.Data, null);
 
                 Asn1EncodableVector v = new Asn1EncodableVector(m_certificates.Count);
                 foreach (var cert in m_certificates)
@@ -269,7 +269,7 @@ namespace Org.BouncyCastle.Pkix
                     null,
                     new DerSet());
 
-                return ToDerEncoded(new ContentInfo(PkcsObjectIdentifiers.SignedData, sd));
+                return ToDerEncoded(new ContentInfo(IPkcsObjectIdentifiers.SignedData, sd));
             }
             else if (Platform.EqualsIgnoreCase(encoding, "PEM"))
             {

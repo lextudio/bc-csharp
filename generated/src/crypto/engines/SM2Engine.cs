@@ -13,7 +13,7 @@ using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECDomainParameters;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
 using ECKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECKeyParameters;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
@@ -27,16 +27,16 @@ using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRa
 using SM3Digest = Org.BouncyCastle.Crypto.Digests.SM3Digest;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * SM2 public key encryption engine - based on https://tools.ietf.org/html/draft-shen-sm2-ecdsa-02.
- */
+/// <summary>
+/// SM2 public key encryption engine - based on https://tools.ietf.org/html/draft-shen-sm2-ecdsa-02.
+/// </summary>
 public partial class SM2Engine {
 	public partial class Mode : Org.BouncyCastle.Sharpen.Enum {
-		public static readonly Mode C1C2C3 = (Mode)new Mode().Init("C1C2C3", 0);
+		public static readonly Mode C1c2c3 = (Mode)new Mode().Init("C1C2C3", 0);
 
-		public static readonly Mode C1C3C2 = (Mode)new Mode().Init("C1C3C2", 1);
+		public static readonly Mode C1c3c2 = (Mode)new Mode().Init("C1C3C2", 1);
 
-		private static readonly Mode[] values_ = { C1C2C3, C1C3C2 };
+		private static readonly Mode[] values_ = { C1c2c3, C1c3c2 };
 
 		public static Mode[] Values() {
 			return (Mode[])values_.Clone();
@@ -67,7 +67,7 @@ public partial class SM2Engine {
 	public SM2Engine(SM2Engine.Mode mode) : this(new SM3Digest(), mode) {
 	}
 
-	public SM2Engine(IDigest digest) : this(digest, SM2Engine.Mode.C1C2C3) {
+	public SM2Engine(IDigest digest) : this(digest, SM2Engine.Mode.C1c2c3) {
 	}
 
 	public SM2Engine(IDigest digest, SM2Engine.Mode mode) {
@@ -118,14 +118,14 @@ public partial class SM2Engine {
 		return (1 + 2 * curveLength) + inputLen + digest.GetDigestSize();
 	}
 
-	protected virtual ECMultiplier CreateBasePointMultiplier() {
+	protected virtual IECMultiplier CreateBasePointMultiplier() {
 		return new FixedPointCombMultiplier();
 	}
 
 	private byte[] Encrypt(byte[] @in, int inOff, int inLen) {
 		byte[] c2 = new byte[inLen];
 		JavaSystem.Arraycopy(@in, inOff, c2, 0, c2.Length);
-		ECMultiplier multiplier = CreateBasePointMultiplier();
+		IECMultiplier multiplier = CreateBasePointMultiplier();
 		BigInteger k;
 		ECPoint kPB;
 		do {
@@ -168,7 +168,7 @@ public partial class SM2Engine {
 		c1P = ECAlgorithms.MultiplySecret(c1P, ((ECPrivateKeyParameters)ecKey).D, ecParams.N).Normalize();
 		int digestSize = this.digest.GetDigestSize();
 		byte[] c2 = new byte[inLen - c1.Length - digestSize];
-		if (mode == SM2Engine.Mode.C1C3C2) {
+		if (mode == SM2Engine.Mode.C1c3c2) {
 			JavaSystem.Arraycopy(@in, inOff + c1.Length + digestSize, c2, 0, c2.Length);
 		}
 		else {
@@ -181,7 +181,7 @@ public partial class SM2Engine {
 		AddFieldElement(digest, c1P.AffineYCoord);
 		digest.DoFinal(c3, 0);
 		int check = 0;
-		if (mode == SM2Engine.Mode.C1C3C2) {
+		if (mode == SM2Engine.Mode.C1c3c2) {
 			for (int i = 0; i != c3.Length; i++) {
 				check |= (sbyte)c3[i] ^ (sbyte)@in[inOff + c1.Length + i];
 			}
@@ -249,7 +249,7 @@ public partial class SM2Engine {
 	}
 
 	private void AddFieldElement(IDigest digest, ECFieldElement v) {
-		byte[] p = v.GetEncoded();
+		byte[] p = v.Encoded;
 		digest.BlockUpdate(p, 0, p.Length);
 	}
 }

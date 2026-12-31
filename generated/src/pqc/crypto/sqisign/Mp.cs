@@ -5,55 +5,59 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 
-/*
- * Integer arithmetic with the reference implementation's bounds: port of {@code src/mp/ref/lvlx/mp.c} and of the
- * probable-prime test in {@code src/mp/ref/include/primality_test.h}.
- * <p>
- * The values are {@link BigInteger}s; what is ported is the {@code bitlen} bound every C operation attaches to its
- * result, and the fixed-width wrap-around where there is one, because the integer sampler draws
- * {@code ceil((bitlen(b) + 64) / 8)} bytes for an upper end b: one bit of bound too many or too few and every later
- * random choice shifts. The rules, each from the C function of the same name:
- * </p>
- * <ul>
- * <li>a sum or difference has bound max + 1, a product the sum of the bounds minus 1, both capped at
- * {@code IBZ_MAX_BITS}, where the value wraps modulo 2^{@code IBZ_MAX_BITS} as the limb array does;</li>
- * <li>a quotient keeps the dividend's bound, a remainder the divisor's, a shift adds or subtracts its amount;</li>
- * <li>{@code ibz_set_bound} and {@code ibz_set_bound_ct} truncate to the new bound as a signed integer,
- * -2^(bitlen - 1) included;</li>
- * <li>results the C code builds directly (a gcd, a modular inverse, a square root) get the bound it gives them.</li>
- * </ul>
- * <p>
- * Where the result is not unique the C algorithm is followed: the Bezout coefficients of {@link #xgcd} are those of
- * the classical extended Euclidean algorithm (the C Lehmer variant takes the same quotients), the square root modulo
- * a prime p = 1 mod 4 is Tonelli-Shanks with a random non-residue from the "def" stream, and the probable-prime test
- * draws its extra Miller-Rabin witnesses from that stream. {@link #div2exp} rounds towards minus infinity, as the
- * documentation of {@code ibz_div_2exp} specifies.
- * </p>
- * <p>
- * This is the arithmetic of the parts that are not constant time. The constant-time functions the lattice reductions
- * use ({@code ibz_*_ct}, the bounded products and sums, the window extraction) are in {@link MpCt}.
- * </p>
- */
+/// <summary>
+/// Integer arithmetic with the reference implementation's bounds: port of <c>src/mp/ref/lvlx/mp.c</c> and of the
+/// probable-prime test in <c>src/mp/ref/include/primality_test.h</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The values are <c>BigInteger</c>s; what is ported is the <c>bitlen</c> bound every C operation attaches to its
+/// result, and the fixed-width wrap-around where there is one, because the integer sampler draws
+/// <c>ceil((bitlen(b) + 64) / 8)</c> bytes for an upper end b: one bit of bound too many or too few and every later
+/// random choice shifts. The rules, each from the C function of the same name:
+/// </para>
+/// <list type="bullet">
+/// <item><description>a sum or difference has bound max + 1, a product the sum of the bounds minus 1, both capped at
+/// <c>IBZ_MAX_BITS</c>, where the value wraps modulo 2^<c>IBZ_MAX_BITS</c> as the limb array does;</description></item>
+/// <item><description>a quotient keeps the dividend's bound, a remainder the divisor's, a shift adds or subtracts its amount;</description></item>
+/// <item><description><c>ibz_set_bound</c> and <c>ibz_set_bound_ct</c> truncate to the new bound as a signed integer,
+/// -2^(bitlen - 1) included;</description></item>
+/// <item><description>results the C code builds directly (a gcd, a modular inverse, a square root) get the bound it gives them.</description></item>
+/// </list>
+/// <para>
+/// Where the result is not unique the C algorithm is followed: the Bezout coefficients of <c>xgcd</c> are those of
+/// the classical extended Euclidean algorithm (the C Lehmer variant takes the same quotients), the square root modulo
+/// a prime p = 1 mod 4 is Tonelli-Shanks with a random non-residue from the "def" stream, and the probable-prime test
+/// draws its extra Miller-Rabin witnesses from that stream. <c>div2exp</c> rounds towards minus infinity, as the
+/// documentation of <c>ibz_div_2exp</c> specifies.
+/// </para>
+/// <para>
+/// This is the arithmetic of the parts that are not constant time. The constant-time functions the lattice reductions
+/// use (<c>ibz_*_ct</c>, the bounded products and sums, the window extraction) are in <see cref="MpCt"/>.
+/// </para>
+/// </remarks>
 internal sealed partial class Mp {
-	/* {@code ibz_const_zero} .. {@code ibz_const_three}: read only. */
+	/// <summary><c>ibz_const_zero</c> .. <c>ibz_const_three</c>: read only.</summary>
 	internal static readonly Ibz CONST_ZERO = new Ibz(BigIntegers.Zero, 1);
 
 	internal static readonly Ibz CONST_ONE = new Ibz(BigIntegers.One, 2);
 
-	internal static readonly Ibz CONST_TWO = new Ibz(BigIntegers.TWO, 3);
+	internal static readonly Ibz CONST_TWO = new Ibz(BigIntegers.Two, 3);
 
 	internal static readonly Ibz CONST_THREE = new Ibz(BigInteger.ValueOf(3), 3);
 
-	/* The odd primes of the small-prime sieve of the probable-prime test, up to its bound. */
+	/// <summary>The odd primes of the small-prime sieve of the probable-prime test, up to its bound.</summary>
 	private static readonly int[] SIEVE_PRIMES = new int[] { 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509 };
 
-	/* The sieve bound: 509 at every level, as {@code MODQBITS} = 64 * {@code IBZ_NLIMBS} - 1 is at least 1800. */
+	/// <summary>
+	/// The sieve bound: 509 at every level, as <c>MODQBITS</c> = 64 * <c>IBZ_NLIMBS</c> - 1 is at least 1800.
+	/// </summary>
 	private const int SIEVE_BOUND = 509;
 
-	/* {@code qlapoty_jacobi_bases}. */
+	/// <summary><c>qlapoty_jacobi_bases</c>.</summary>
 	private static readonly int[] JACOBI_BASES = new int[] { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139 };
 
-	/* {@code IBZ_MAX_BITS}. */
+	/// <summary><c>IBZ_MAX_BITS</c>.</summary>
 	internal readonly int maxBits;
 
 	internal Mp(int maxBits) {
@@ -61,12 +65,12 @@ internal sealed partial class Mp {
 	}
 
 	// ---- helpers ------------------------------------------------------------------------------------------------
-	/* {@code NUM_LIMBS(bitlen) * 64}: the width of the limbs a value of this bound occupies. */
+	/// <summary><c>NUM_LIMBS(bitlen) * 64</c>: the width of the limbs a value of this bound occupies.</summary>
 	internal static int LimbWidth(int bitlen) {
 		return ((bitlen + 63) >>> 6) << 6;
 	}
 
-	/* x reduced to a two's complement integer of the given width. */
+	/// <summary>x reduced to a two's complement integer of the given width.</summary>
 	internal static BigInteger Wrap(BigInteger x, int bits) {
 		if (x.BitLength() < bits) {
 			return x;
@@ -79,20 +83,20 @@ internal sealed partial class Mp {
 	}
 
 	// ---- initialisation and bounds --------------------------------------------------------------------------------
-	/* {@code ibz_set}: a = x truncated to bitlen (at most 32) bits; bitlen 0 means 1. */
+	/// <summary><c>ibz_set</c>: a = x truncated to bitlen (at most 32) bits; bitlen 0 means 1.</summary>
 	internal void Set(Ibz a, int x, int bitlen) {
 		bitlen += (bitlen == 0) ? 1 : 0;
 		a.bitlen = JavaMath.Min(bitlen, 32);
 		a.v = Wrap(BigInteger.ValueOf(x), a.bitlen);
 	}
 
-	/* {@code ibz_copy}. */
+	/// <summary><c>ibz_copy</c>.</summary>
 	internal void Copy(Ibz target, Ibz source) {
 		target.v = source.v;
 		target.bitlen = source.bitlen;
 	}
 
-	/* {@code ibz_swap}. */
+	/// <summary><c>ibz_swap</c>.</summary>
 	internal void Swap(Ibz a, Ibz b) {
 		BigInteger t = a.v;
 		int tb = a.bitlen;
@@ -102,10 +106,10 @@ internal sealed partial class Mp {
 		b.bitlen = tb;
 	}
 
-	/*
-	 * {@code ibz_set_bound}: a larger bound keeps the value, a smaller one truncates it to that many bits as a signed
-	 * integer; a bound of 0 means 1.
-	 */
+	/// <summary>
+	/// <c>ibz_set_bound</c>: a larger bound keeps the value, a smaller one truncates it to that many bits as a signed
+	/// integer; a bound of 0 means 1.
+	/// </summary>
 	internal void SetBound(Ibz a, int bitlen) {
 		bitlen = JavaMath.Min(JavaMath.Max(bitlen, 0), maxBits);
 		if (bitlen == a.bitlen) {
@@ -120,54 +124,54 @@ internal sealed partial class Mp {
 		}
 	}
 
-	/*
-	 * {@code ibz_set_bound_ct}: the same result as {@link #setBound}, and not constant time here; the constant-time
-	 * version is {@link MpCt#setBoundCt}.
-	 */
+	/// <summary>
+	/// <c>ibz_set_bound_ct</c>: the same result as <c>setBound</c>, and not constant time here; the constant-time
+	/// version is <c>MpCt.setBoundCt</c>.
+	/// </summary>
 	internal void SetBoundCt(Ibz a, int bitlen) {
 		SetBound(a, bitlen);
 	}
 
-	/* {@code ibz_copy_bits}: target = the low bits bits of the non-negative x, with bound bits + 1. */
+	/// <summary><c>ibz_copy_bits</c>: target = the low bits bits of the non-negative x, with bound bits + 1.</summary>
 	internal void CopyBits(Ibz target, BigInteger x, int bits) {
 		target.v = x.And(BigIntegers.One.ShiftLeft(bits).Subtract(BigIntegers.One));
 		target.bitlen = bits + 1;
 	}
 
-	/* {@code ibz_get}: the value modulo 2^32, as a signed 32-bit integer. */
+	/// <summary><c>ibz_get</c>: the value modulo 2^32, as a signed 32-bit integer.</summary>
 	internal static int Get(Ibz i) {
 		return i.v.IntValue();
 	}
 
 	// ---- arithmetic -------------------------------------------------------------------------------------------------
-	/* {@code ibz_add}. */
+	/// <summary><c>ibz_add</c>.</summary>
 	internal void Add(Ibz sum, Ibz a, Ibz b) {
 		int n = JavaMath.Min(JavaMath.Max(a.bitlen, b.bitlen) + 1, maxBits);
 		sum.v = Wrap(a.v.Add(b.v), LimbWidth(n));
 		sum.bitlen = n;
 	}
 
-	/* {@code ibz_sub}. */
+	/// <summary><c>ibz_sub</c>.</summary>
 	internal void Sub(Ibz diff, Ibz a, Ibz b) {
 		int n = JavaMath.Min(JavaMath.Max(a.bitlen, b.bitlen) + 1, maxBits);
 		diff.v = Wrap(a.v.Subtract(b.v), LimbWidth(n));
 		diff.bitlen = n;
 	}
 
-	/* {@code ibz_mul}. */
+	/// <summary><c>ibz_mul</c>.</summary>
 	internal void Mul(Ibz prod, Ibz a, Ibz b) {
 		int n = JavaMath.Min(a.bitlen + b.bitlen - 1, maxBits);
 		prod.v = Wrap(a.v.Multiply(b.v), LimbWidth(n));
 		prod.bitlen = n;
 	}
 
-	/* {@code ibz_neg}. */
+	/// <summary><c>ibz_neg</c>.</summary>
 	internal void Neg(Ibz neg, Ibz a) {
 		neg.v = Wrap(a.v.Negate(), LimbWidth(a.bitlen));
 		neg.bitlen = a.bitlen;
 	}
 
-	/* {@code ibz_cneg}: out = -a if cond, else a. */
+	/// <summary><c>ibz_cneg</c>: out = -a if cond, else a.</summary>
 	internal void Cneg(Ibz @out, Ibz a, bool cond) {
 		if (cond) {
 			Neg(@out, a);
@@ -177,15 +181,15 @@ internal sealed partial class Mp {
 		}
 	}
 
-	/* {@code ibz_abs}. */
+	/// <summary><c>ibz_abs</c>.</summary>
 	internal void Abs(Ibz abs, Ibz a) {
 		Cneg(abs, a, a.v.Signum() < 0);
 	}
 
-	/*
-	 * {@code ibz_div}: the quotient rounded towards zero, with the dividend's bound, and the remainder, with the sign
-	 * of the dividend and the divisor's bound. q and r must differ; either may alias an input.
-	 */
+	/// <summary>
+	/// <c>ibz_div</c>: the quotient rounded towards zero, with the dividend's bound, and the remainder, with the sign
+	/// of the dividend and the divisor's bound. q and r must differ; either may alias an input.
+	/// </summary>
 	internal void Div(Ibz q, Ibz r, Ibz a, Ibz b) {
 		BigInteger[] qr = a.v.Abs().DivideAndRemainder(b.v.Abs());
 		bool aNeg = a.v.Signum() < 0;
@@ -200,16 +204,14 @@ internal sealed partial class Mp {
 		r.bitlen = rBits;
 	}
 
-	/*
-	 * {@code ibz_div_2exp}: floor(a / 2^e), bound a's minus e (at least 1).
-	 */
+	/// <summary><c>ibz_div_2exp</c>: floor(a / 2^e), bound a's minus e (at least 1).</summary>
 	internal void Div2exp(Ibz quotient, Ibz a, int e) {
 		int bits = a.bitlen;
 		quotient.v = a.v.ShiftRight(e);
 		quotient.bitlen = (e == 0) ? bits : (e < bits ? bits - e : 1);
 	}
 
-	/* {@code ibz_mul_2exp}: a * 2^e, bound a's plus e (capped, wrapping). */
+	/// <summary><c>ibz_mul_2exp</c>: a * 2^e, bound a's plus e (capped, wrapping).</summary>
 	internal void Mul2exp(Ibz product, Ibz a, int e) {
 		if (e == 0) {
 			Copy(product, a);
@@ -220,16 +222,16 @@ internal sealed partial class Mp {
 		product.bitlen = @out;
 	}
 
-	/* {@code ibz_two_adic}: the index of the lowest set bit, 0 for 0. */
+	/// <summary><c>ibz_two_adic</c>: the index of the lowest set bit, 0 for 0.</summary>
 	internal static int TwoAdic(Ibz pow) {
-		int l = pow.v.GetLowestSetBit();
+		int l = pow.v.LowestSetBit;
 		return l < 0 ? 0 : l;
 	}
 
-	/*
-	 * {@code ibz_mod}: a mod |b| in [0, |b|), bound b's, or b's plus 1 when a is negative and not divisible by b (the
-	 * C code adds |b| to a negative remainder). r may alias a, not b.
-	 */
+	/// <summary>
+	/// <c>ibz_mod</c>: a mod |b| in [0, |b|), bound b's, or b's plus 1 when a is negative and not divisible by b (the
+	/// C code adds |b| to a negative remainder). r may alias a, not b.
+	/// </summary>
 	internal void Mod(Ibz r, Ibz a, Ibz b) {
 		BigInteger rem = a.v.Abs().Mod(b.v.Abs());
 		bool aNeg = a.v.Signum() < 0;
@@ -246,64 +248,64 @@ internal sealed partial class Mp {
 		}
 	}
 
-	/* {@code ibz_mod2exp}: a mod 2^e in [0, 2^e), bound e + 1. */
+	/// <summary><c>ibz_mod2exp</c>: a mod 2^e in [0, 2^e), bound e + 1.</summary>
 	internal void Mod2exp(Ibz r, Ibz a, int e) {
 		r.v = a.v.And(BigIntegers.One.ShiftLeft(e).Subtract(BigIntegers.One));
 		r.bitlen = e + 1;
 	}
 
-	/* {@code ibz_divides}: whether b divides a. */
+	/// <summary><c>ibz_divides</c>: whether b divides a.</summary>
 	internal bool Divides(Ibz a, Ibz b) {
 		return a.v.Mod(b.v.Abs()).Signum() == 0;
 	}
 
 	// ---- comparisons ------------------------------------------------------------------------------------------------
-	/* {@code ibz_cmp}: -1, 0 or 1. */
+	/// <summary><c>ibz_cmp</c>: -1, 0 or 1.</summary>
 	internal static int Cmp(Ibz a, Ibz b) {
 		return a.v.CompareTo(b.v);
 	}
 
-	/* {@code ibz_cmp_int32}. */
+	/// <summary><c>ibz_cmp_int32</c>.</summary>
 	internal static int CmpInt32(Ibz x, int y) {
 		return x.v.CompareTo(BigInteger.ValueOf(y));
 	}
 
-	/* {@code ibz_is_zero}. */
+	/// <summary><c>ibz_is_zero</c>.</summary>
 	internal static bool IsZero(Ibz x) {
 		return x.v.Signum() == 0;
 	}
 
-	/* {@code ibz_is_one}. */
+	/// <summary><c>ibz_is_one</c>.</summary>
 	internal static bool IsOne(Ibz x) {
 		return x.v.Equals(BigIntegers.One);
 	}
 
-	/* {@code ibz_is_positive}: x >= 0. */
+	/// <summary><c>ibz_is_positive</c>: x &gt;= 0.</summary>
 	internal static bool IsPositive(Ibz x) {
 		return x.v.Signum() >= 0;
 	}
 
-	/* {@code ibz_is_even}. */
+	/// <summary><c>ibz_is_even</c>.</summary>
 	internal static bool IsEven(Ibz x) {
 		return !x.v.TestBit(0);
 	}
 
-	/* {@code ibz_is_odd}. */
+	/// <summary><c>ibz_is_odd</c>.</summary>
 	internal static bool IsOdd(Ibz x) {
 		return x.v.TestBit(0);
 	}
 
-	/* {@code ibz_bitsize}: ceil(log2(|a| + 1)). */
+	/// <summary><c>ibz_bitsize</c>: ceil(log2(|a| + 1)).</summary>
 	internal static int Bitsize(Ibz a) {
 		return a.v.Abs().BitLength();
 	}
 
 	// ---- sampling ---------------------------------------------------------------------------------------------------
-	/*
-	 * {@code ibz_rand_interval_with_domain}: a uniform-ish value in [a, b] from the stream, with b's bound. It reads
-	 * ceil((bitlen(b) + 64) / 8) bytes, keeps the low bitlen(b) + 64 bits t of their little-endian value and returns
-	 * a + (t mod (b - a + 1)); the C code draws again in the negligible case that t + b - a + 1 overflows those bits.
-	 */
+	/// <summary>
+	/// <c>ibz_rand_interval_with_domain</c>: a uniform-ish value in [a, b] from the stream, with b's bound. It reads
+	/// ceil((bitlen(b) + 64) / 8) bytes, keeps the low bitlen(b) + 64 bits t of their little-endian value and returns
+	/// a + (t mod (b - a + 1)); the C code draws again in the negligible case that t + b - a + 1 overflows those bits.
+	/// </summary>
 	internal void RandInterval(Ibz rand, Ibz a, Ibz b, SQIsignPrng.Domain domain) {
 		Ibz bma = new Ibz();
 		Sub(bma, b, a);
@@ -325,7 +327,9 @@ internal sealed partial class Mp {
 		SetBound(rand, b.bitlen);
 	}
 
-	/* {@code ibz_rand_interval_minm_m_with_domain}: a value in [-m, m] with bound 32 (13 bytes per draw). */
+	/// <summary>
+	/// <c>ibz_rand_interval_minm_m_with_domain</c>: a value in [-m, m] with bound 32 (13 bytes per draw).
+	/// </summary>
 	internal void RandIntervalMinmM(Ibz rand, int m, SQIsignPrng.Domain domain) {
 		Ibz mm = new Ibz();
 		Set(mm, m, 32);
@@ -337,7 +341,9 @@ internal sealed partial class Mp {
 	}
 
 	// ---- number theory ----------------------------------------------------------------------------------------------
-	/* {@code ibz_gcd}: the non-negative gcd, bound the larger input bound (gcd(0, 0) = 0 with bound 1). */
+	/// <summary>
+	/// <c>ibz_gcd</c>: the non-negative gcd, bound the larger input bound (gcd(0, 0) = 0 with bound 1).
+	/// </summary>
 	internal void Gcd(Ibz gcd, Ibz a, Ibz b) {
 		if (a.v.Signum() == 0 && b.v.Signum() == 0) {
 			Set(gcd, 0, 0);
@@ -348,11 +354,11 @@ internal sealed partial class Mp {
 		gcd.bitlen = n;
 	}
 
-	/*
-	 * {@code ibz_xgcd}: gcd = u a + v b with the coefficients of the classical extended Euclidean algorithm on |a|,
-	 * |b| (the larger first, |a| on a tie), signed by a and b. The gcd has the larger input bound, the coefficients
-	 * the tight bound bitsize + 1. Outputs may alias inputs.
-	 */
+	/// <summary>
+	/// <c>ibz_xgcd</c>: gcd = u a + v b with the coefficients of the classical extended Euclidean algorithm on |a|,
+	/// |b| (the larger first, |a| on a tie), signed by a and b. The gcd has the larger input bound, the coefficients
+	/// the tight bound bitsize + 1. Outputs may alias inputs.
+	/// </summary>
 	internal void Xgcd(Ibz gcd, Ibz u, Ibz v, Ibz a, Ibz b) {
 		int n = JavaMath.Max(a.bitlen, b.bitlen);
 		bool aNeg = a.v.Signum() < 0;
@@ -400,10 +406,10 @@ internal sealed partial class Mp {
 		v.bitlen = cuB.Abs().BitLength() + 1;
 	}
 
-	/*
-	 * {@code ibz_invmod}: inv = the extended-Euclid coefficient of a, reduced into [0, mod) by {@link #mod}; returns
-	 * whether gcd(a, mod) = 1 (when it is not, inv is that coefficient reduced, as in C). inv may alias a.
-	 */
+	/// <summary>
+	/// <c>ibz_invmod</c>: inv = the extended-Euclid coefficient of a, reduced into [0, mod) by <c>mod</c>; returns
+	/// whether gcd(a, mod) = 1 (when it is not, inv is that coefficient reduced, as in C). inv may alias a.
+	/// </summary>
 	internal bool Invmod(Ibz inv, Ibz a, Ibz mod) {
 		bool aNeg = a.v.Signum() < 0;
 		BigInteger absA = a.v.Abs();
@@ -438,7 +444,9 @@ internal sealed partial class Mp {
 		return u.Equals(BigIntegers.One);
 	}
 
-	/* {@code ibz_crt}: x in [0, m1 m2) with x = a1 mod m1, x = a2 mod m2, step by step as in C. x may alias m1. */
+	/// <summary>
+	/// <c>ibz_crt</c>: x in [0, m1 m2) with x = a1 mod m1, x = a2 mod m2, step by step as in C. x may alias m1.
+	/// </summary>
 	internal void Crt(Ibz x, Ibz a1, Ibz a2, Ibz m1, Ibz m2) {
 		Ibz u = new Ibz();
 		Invmod(u, m1, m2);
@@ -455,10 +463,10 @@ internal sealed partial class Mp {
 		Mod(x, x0, prod);
 	}
 
-	/*
-	 * {@code ibz_legendre}: the Jacobi symbol (a/p) for odd p &gt; 0 and 0 &lt;= a, by the binary algorithm of the C
-	 * code. Where the C loop would not end (a common factor), this returns 0.
-	 */
+	/// <summary>
+	/// <c>ibz_legendre</c>: the Jacobi symbol (a/p) for odd p &gt; 0 and 0 &lt;= a, by the binary algorithm of the C
+	/// code. Where the C loop would not end (a common factor), this returns 0.
+	/// </summary>
 	internal static int Legendre(Ibz a, Ibz p) {
 		if (a.v.Signum() == 0) {
 			return 0;
@@ -497,10 +505,10 @@ internal sealed partial class Mp {
 		return sym ? 1 : -1;
 	}
 
-	/*
-	 * {@code ibz_invmat}: the 2x2 matrix [[r1, r2], [s1, s2]] replaced by its inverse modulo 2^e, entries in [0, 2^e)
-	 * with bound e + 1; returns whether the determinant is odd (the entries are computed either way, as in C).
-	 */
+	/// <summary>
+	/// <c>ibz_invmat</c>: the 2x2 matrix [[r1, r2], [s1, s2]] replaced by its inverse modulo 2^e, entries in [0, 2^e)
+	/// with bound e + 1; returns whether the determinant is odd (the entries are computed either way, as in C).
+	/// </summary>
 	internal bool Invmat(Ibz r1, Ibz r2, Ibz s1, Ibz s2, int e) {
 		BigInteger a = r1.v;
 		BigInteger b = r2.v;
@@ -521,7 +529,9 @@ internal sealed partial class Mp {
 		return exists;
 	}
 
-	/* {@code ibz_invmod_2e}: the Newton-Hensel iteration x = x (2 - a x) mod 2^next, run even for even a. */
+	/// <summary>
+	/// <c>ibz_invmod_2e</c>: the Newton-Hensel iteration x = x (2 - a x) mod 2^next, run even for even a.
+	/// </summary>
 	private static BigInteger Invmod2e(BigInteger a, int e) {
 		if (e == 0) {
 			return BigIntegers.Zero;
@@ -530,17 +540,17 @@ internal sealed partial class Mp {
 		int prec = 1;
 		while (prec < e) {
 			int next = JavaMath.Min(2 * prec, e);
-			BigInteger t = BigIntegers.TWO.Subtract(a.Multiply(x));
+			BigInteger t = BigIntegers.Two.Subtract(a.Multiply(x));
 			x = x.Multiply(t).And(BigIntegers.One.ShiftLeft(next).Subtract(BigIntegers.One));
 			prec = next;
 		}
 		return x.And(BigIntegers.One.ShiftLeft(e).Subtract(BigIntegers.One));
 	}
 
-	/*
-	 * {@code ibz_sqrt_floor}: floor(sqrt(a)) for a >= 0, with bound ceil(bitsize(a) / 2) + 1 (1 for a = 0). sqrt may
-	 * alias a.
-	 */
+	/// <summary>
+	/// <c>ibz_sqrt_floor</c>: floor(sqrt(a)) for a &gt;= 0, with bound ceil(bitsize(a) / 2) + 1 (1 for a = 0). sqrt may
+	/// alias a.
+	/// </summary>
 	internal void SqrtFloor(Ibz sqrt, Ibz a) {
 		int b = a.v.BitLength();
 		if (b == 0) {
@@ -551,7 +561,7 @@ internal sealed partial class Mp {
 		sqrt.bitlen = (b + 1) / 2 + 1;
 	}
 
-	/* floor(sqrt(n)) for n > 0 by Newton's iteration from above. */
+	/// <summary>floor(sqrt(n)) for n &gt; 0 by Newton's iteration from above.</summary>
 	internal static BigInteger Isqrt(BigInteger n) {
 		BigInteger x = BigIntegers.One.ShiftLeft((n.BitLength() + 1) / 2);
 		while (true) {
@@ -563,12 +573,12 @@ internal sealed partial class Mp {
 		}
 	}
 
-	/*
-	 * {@code ibz_sqrt_mod_p}: a square root of a modulo the odd prime p, in [0, p), with p's bound; returns whether a
-	 * is a square. For p = 3 mod 4 the root is a^((p+1)/4), written even when a is not a square. For p = 1 mod 4 it is
-	 * Tonelli-Shanks with a non-residue drawn from def, nothing is written on failure, and a = 0 fails, as in C.
-	 * sqrt may alias a.
-	 */
+	/// <summary>
+	/// <c>ibz_sqrt_mod_p</c>: a square root of a modulo the odd prime p, in [0, p), with p's bound; returns whether a
+	/// is a square. For p = 3 mod 4 the root is a^((p+1)/4), written even when a is not a square. For p = 1 mod 4 it is
+	/// Tonelli-Shanks with a non-residue drawn from def, nothing is written on failure, and a = 0 fails, as in C.
+	/// sqrt may alias a.
+	/// </summary>
 	internal bool SqrtModP(Ibz sqrt, Ibz a, Ibz p, SQIsignPrng.Domain def) {
 		int low = Get(p) & 3;
 		int pBits = p.bitlen;
@@ -625,10 +635,10 @@ internal sealed partial class Mp {
 		return true;
 	}
 
-	/*
-	 * {@code ibz_sqrt_m1_mod_verified}: for n = 1 mod 4, res = a^((n-1)/4) mod n with a the first of 34 small bases
-	 * with (n/a) = -1; returns whether res^2 = -1 mod n (res, with n's bound, is written only then).
-	 */
+	/// <summary>
+	/// <c>ibz_sqrt_m1_mod_verified</c>: for n = 1 mod 4, res = a^((n-1)/4) mod n with a the first of 34 small bases
+	/// with (n/a) = -1; returns whether res^2 = -1 mod n (res, with n's bound, is written only then).
+	/// </summary>
 	internal static bool SqrtM1ModVerified(Ibz res, Ibz n) {
 		int a = FindJacobiMinusOne(n.v);
 		if (a == 0) {
@@ -644,7 +654,7 @@ internal sealed partial class Mp {
 		return true;
 	}
 
-	/* {@code qlapoty_find_jacobi_minus_one}: the first base a with (n/a) = -1, or 0. */
+	/// <summary><c>qlapoty_find_jacobi_minus_one</c>: the first base a with (n/a) = -1, or 0.</summary>
 	private static int FindJacobiMinusOne(BigInteger n) {
 		for (int i = 0; i < JACOBI_BASES.Length; i++) {
 			int a = JACOBI_BASES[i];
@@ -663,11 +673,11 @@ internal sealed partial class Mp {
 	}
 
 	// ---- the probable-prime test (primality_test.h) -------------------------------------------------------------
-	/*
-	 * {@code ibz_probab_prime}: sieve, strong Miller-Rabin to base 2, strong Lucas-Selfridge, then max(reps - 24, 0)
-	 * strong Miller-Rabin rounds with witnesses drawn from def in [2, n - 2]. A positive n's bound is first tightened
-	 * to bitsize + 1, which sets the size of those draws.
-	 */
+	/// <summary>
+	/// <c>ibz_probab_prime</c>: sieve, strong Miller-Rabin to base 2, strong Lucas-Selfridge, then max(reps - 24, 0)
+	/// strong Miller-Rabin rounds with witnesses drawn from def in [2, n - 2]. A positive n's bound is first tightened
+	/// to bitsize + 1, which sets the size of those draws.
+	/// </summary>
 	internal bool ProbabPrime(Ibz n, int reps, SQIsignPrng.Domain def) {
 		Ibz arg = n;
 		if (IsPositive(n)) {
@@ -682,7 +692,7 @@ internal sealed partial class Mp {
 
 	private bool Bpsw(Ibz n, int reps, SQIsignPrng.Domain def) {
 		BigInteger N = n.v;
-		if (N.CompareTo(BigIntegers.TWO) < 0) {
+		if (N.CompareTo(BigIntegers.Two) < 0) {
 			return false;
 		}
 		if (N.CompareTo(BigInteger.ValueOf(3)) <= 0) {
@@ -704,7 +714,7 @@ internal sealed partial class Mp {
 		if (small && N.LongValue() <= SIEVE_BOUND) {
 			return true;
 		}
-		if (!MillerRabin(N, BigIntegers.TWO)) {
+		if (!MillerRabin(N, BigIntegers.Two)) {
 			return false;
 		}
 		if (!StrongLucas(N)) {
@@ -726,10 +736,10 @@ internal sealed partial class Mp {
 		return true;
 	}
 
-	/* {@code probprime_mr_round_internal}: one strong Miller-Rabin round to the base x. */
+	/// <summary><c>probprime_mr_round_internal</c>: one strong Miller-Rabin round to the base x.</summary>
 	private static bool MillerRabin(BigInteger n, BigInteger x) {
 		BigInteger nm1 = n.Subtract(BigIntegers.One);
-		int s = nm1.GetLowestSetBit();
+		int s = nm1.LowestSetBit;
 		BigInteger d = nm1.ShiftRight(s);
 		BigInteger y = x.ModPow(d, n);
 		if (y.Equals(BigIntegers.One) || y.Equals(nm1)) {
@@ -747,7 +757,9 @@ internal sealed partial class Mp {
 		return false;
 	}
 
-	/* {@code probprime_strong_lucas_internal}: the strong Lucas-Selfridge test (P = 1, D = 5, -7, 9, ...). */
+	/// <summary>
+	/// <c>probprime_strong_lucas_internal</c>: the strong Lucas-Selfridge test (P = 1, D = 5, -7, 9, ...).
+	/// </summary>
 	private static bool StrongLucas(BigInteger n) {
 		BigInteger root = Isqrt(n);
 		if (root.Multiply(root).Equals(n)) {
@@ -774,7 +786,7 @@ internal sealed partial class Mp {
 			}
 		}
 		BigInteger np1 = n.Add(BigIntegers.One);
-		int s = np1.GetLowestSetBit();
+		int s = np1.LowestSetBit;
 		BigInteger d = np1.ShiftRight(s);
 		BigInteger qMod = BigInteger.ValueOf(Q).Mod(n);
 		BigInteger m2q = BigInteger.ValueOf(-2 * Q).Mod(n);
@@ -807,12 +819,12 @@ internal sealed partial class Mp {
 		return false;
 	}
 
-	/* x / 2 modulo the odd n, for x in [0, n). */
+	/// <summary>x / 2 modulo the odd n, for x in [0, n).</summary>
 	private static BigInteger Half(BigInteger x, BigInteger n) {
 		return (x.TestBit(0) ? x.Add(n) : x).ShiftRight(1);
 	}
 
-	/* {@code probprime_jacobi_u64_internal}: the Jacobi symbol (a/n) for odd n. */
+	/// <summary><c>probprime_jacobi_u64_internal</c>: the Jacobi symbol (a/n) for odd n.</summary>
 	private static int JacobiSmall(long a, long n) {
 		if (n == 0 || (n & 1) == 0) {
 			return 0;

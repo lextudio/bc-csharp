@@ -1,11 +1,10 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using CryptoHashAlgorithm = Org.BouncyCastle.Tls.Crypto.CryptoHashAlgorithm;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * Carrier class for general security parameters.
- */
+/// <summary>Carrier class for general security parameters.</summary>
 public partial class SecurityParameters {
 	internal int entity = -1;
 
@@ -15,7 +14,7 @@ public partial class SecurityParameters {
 
 	internal bool secureRenegotiation = false;
 
-	internal int cipherSuite = global::Org.BouncyCastle.Tls.CipherSuite.TLS_NULL_WITH_NULL_NULL;
+	internal int cipherSuite = global::Org.BouncyCastle.Tls.CipherSuite.TlsNullWithNullNull;
 
 	internal short maxFragmentLength = unchecked((short)(-1));
 
@@ -27,23 +26,23 @@ public partial class SecurityParameters {
 
 	internal int verifyDataLength = -1;
 
-	internal TlsSecret baseKeyClient = null;
+	internal ITlsSecret baseKeyClient = null;
 
-	internal TlsSecret baseKeyServer = null;
+	internal ITlsSecret baseKeyServer = null;
 
-	internal TlsSecret earlyExporterMasterSecret = null;
+	internal ITlsSecret earlyExporterMasterSecret = null;
 
-	internal TlsSecret earlySecret = null;
+	internal ITlsSecret earlySecret = null;
 
-	internal TlsSecret exporterMasterSecret = null;
+	internal ITlsSecret exporterMasterSecret = null;
 
-	internal TlsSecret handshakeSecret = null;
+	internal ITlsSecret handshakeSecret = null;
 
-	internal TlsSecret masterSecret = null;
+	internal ITlsSecret masterSecret = null;
 
-	internal TlsSecret trafficSecretClient = null;
+	internal ITlsSecret trafficSecretClient = null;
 
-	internal TlsSecret trafficSecretServer = null;
+	internal ITlsSecret trafficSecretServer = null;
 
 	internal byte[] clientRandom = null;
 
@@ -110,10 +109,10 @@ public partial class SecurityParameters {
 
 	internal byte[] peerVerifyData = null;
 
-	/* Connection ID we use during communication to the peer. */
+	/// <summary>Connection ID we use during communication to the peer.</summary>
 	internal byte[] connectionIDLocal;
 
-	/* Connection ID our peer uses for communication to us. */
+	/// <summary>Connection ID our peer uses for communication to us.</summary>
 	internal byte[] connectionIDPeer;
 
 	internal virtual void Clear() {
@@ -137,9 +136,7 @@ public partial class SecurityParameters {
 		this.masterSecret = ClearSecret(masterSecret);
 	}
 
-	/*
-	 * @return {@link ConnectionEnd}
-	 */
+	/// <returns><see cref="ConnectionEnd"/></returns>
 	public virtual int Entity {
 		get {
 			return entity;
@@ -152,8 +149,10 @@ public partial class SecurityParameters {
 		}
 	}
 
-	public virtual bool IsRenegotiating() {
-		return renegotiating;
+	public virtual bool IsRenegotiating {
+		get {
+			return renegotiating;
+		}
 	}
 
 	public virtual bool IsSecureRenegotiation {
@@ -162,9 +161,7 @@ public partial class SecurityParameters {
 		}
 	}
 
-	/*
-	 * @return {@link CipherSuite}
-	 */
+	/// <returns><see cref="global::Org.BouncyCastle.Tls.CipherSuite"/></returns>
 	public virtual int CipherSuite {
 		get {
 			return cipherSuite;
@@ -231,41 +228,34 @@ public partial class SecurityParameters {
 		}
 	}
 
-	/*
-	 * @return {@link CompressionMethod}
-	 *
-	 * @deprecated Will be removed. Use constant CompressionMethod._null instead.
-	 */
-	public virtual short GetCompressionAlgorithm() {
-		return CompressionMethod._null;
+	/// <value><see cref="CompressionMethod"/></value>
+	/// <remarks>Deprecated. Will be removed. Use constant CompressionMethod._null instead.</remarks>
+	public virtual short CompressionAlgorithm {
+		get {
+			return CompressionMethod._null;
+		}
 	}
 
-	/*
-	 * @return {@link MaxFragmentLength}, or -1 if none
-	 */
+	/// <returns><see cref="global::Org.BouncyCastle.Tls.MaxFragmentLength"/>, or -1 if none</returns>
 	public virtual short MaxFragmentLength {
 		get {
 			return maxFragmentLength;
 		}
 	}
 
-	/*
-	 * @deprecated Use {@link #getPRFAlgorithm()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="SecurityParameters.PRFAlgorithm"/> instead.</remarks>
 	public virtual int GetPrfAlgorithm() {
 		return prfAlgorithm;
 	}
 
-	/*
-	 * @return {@link PRFAlgorithm}
-	 */
-	public virtual int GetPRFAlgorithm() {
-		return prfAlgorithm;
+	/// <value><see cref="PrfAlgorithm"/></value>
+	public virtual int PRFAlgorithm {
+		get {
+			return prfAlgorithm;
+		}
 	}
 
-	/*
-	 * @return {@link CryptoHashAlgorithm} for the current {@link PRFAlgorithm}
-	 */
+	/// <returns><see cref="CryptoHashAlgorithm"/> for the current <see cref="PrfAlgorithm"/></returns>
 	public virtual int PrfCryptoHashAlgorithm {
 		get {
 			return prfCryptoHashAlgorithm;
@@ -284,55 +274,55 @@ public partial class SecurityParameters {
 		}
 	}
 
-	public virtual TlsSecret BaseKeyClient {
+	public virtual ITlsSecret BaseKeyClient {
 		get {
 			return baseKeyClient;
 		}
 	}
 
-	public virtual TlsSecret BaseKeyServer {
+	public virtual ITlsSecret BaseKeyServer {
 		get {
 			return baseKeyServer;
 		}
 	}
 
-	public virtual TlsSecret EarlyExporterMasterSecret {
+	public virtual ITlsSecret EarlyExporterMasterSecret {
 		get {
 			return earlyExporterMasterSecret;
 		}
 	}
 
-	public virtual TlsSecret EarlySecret {
+	public virtual ITlsSecret EarlySecret {
 		get {
 			return earlySecret;
 		}
 	}
 
-	public virtual TlsSecret ExporterMasterSecret {
+	public virtual ITlsSecret ExporterMasterSecret {
 		get {
 			return exporterMasterSecret;
 		}
 	}
 
-	public virtual TlsSecret HandshakeSecret {
+	public virtual ITlsSecret HandshakeSecret {
 		get {
 			return handshakeSecret;
 		}
 	}
 
-	public virtual TlsSecret MasterSecret {
+	public virtual ITlsSecret MasterSecret {
 		get {
 			return masterSecret;
 		}
 	}
 
-	public virtual TlsSecret TrafficSecretClient {
+	public virtual ITlsSecret TrafficSecretClient {
 		get {
 			return trafficSecretClient;
 		}
 	}
 
-	public virtual TlsSecret TrafficSecretServer {
+	public virtual ITlsSecret TrafficSecretServer {
 		get {
 			return trafficSecretServer;
 		}
@@ -458,12 +448,12 @@ public partial class SecurityParameters {
 		}
 	}
 
-	/*
-	 * The named group selected by the server for key exchange (if any), or -1 when not negotiated.
-	 * <br/>
-	 * See {@link NamedGroup} for group constants. Currently not set (i.e. -1) when pre-1.3 version negotiated. Not all
-	 * TLS 1.3 key exchanges negotiate a group (e.g. PskKeyExchangeMode.psk_ke).
-	 */
+	/// <summary>
+	/// The named group selected by the server for key exchange (if any), or -1 when not negotiated.
+	///
+	/// See <see cref="NamedGroup"/> for group constants. Currently not set (i.e. -1) when pre-1.3 version negotiated. Not all
+	/// TLS 1.3 key exchanges negotiate a group (e.g. PskKeyExchangeMode.psk_ke).
+	/// </summary>
 	public virtual int NegotiatedGroup {
 		get {
 			return negotiatedGroup;
@@ -488,7 +478,7 @@ public partial class SecurityParameters {
 		}
 	}
 
-	private static TlsSecret ClearSecret(TlsSecret secret) {
+	private static ITlsSecret ClearSecret(ITlsSecret secret) {
 		if (null != secret) {
 			secret.Destroy();
 		}

@@ -17,13 +17,11 @@ using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-/*
- * Operator supporting the generation of RSASSA-PKCS1-v1_5 signatures using the BC light-weight API.
- */
+/// <summary>
+/// Operator supporting the generation of RSASSA-PKCS1-v1_5 signatures using the BC light-weight API.
+/// </summary>
 public partial class BcTlsRsaSigner : BcTlsSigner {
-	/*
-	 * @deprecated Use constructor without 'publicKey' parameter.
-	 */
+	/// <remarks>Deprecated. Use constructor without 'publicKey' parameter.</remarks>
 	public BcTlsRsaSigner(BcTlsCrypto crypto, RsaKeyParameters privateKey, RsaKeyParameters publicKey) : this(crypto, privateKey) {
 	}
 

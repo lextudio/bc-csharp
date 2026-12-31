@@ -7,9 +7,9 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using ISigner = Org.BouncyCastle.Crypto.ISigner;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 
-/*
- * Implements the sign and verify functions for a Signature Scheme using a hash function to allow processing of large messages.
- */
+/// <summary>
+/// Implements the sign and verify functions for a Signature Scheme using a hash function to allow processing of large messages.
+/// </summary>
 public partial class DigestingMessageSigner : ISigner {
 	private readonly IDigest messDigest;
 
@@ -41,12 +41,11 @@ public partial class DigestingMessageSigner : ISigner {
 		messSigner.Init(forSigning, param);
 	}
 
-	/*
-	 * This function signs the message that has been updated, making use of the
-	 * private key.
-	 *
-	 * @return the signature of the message.
-	 */
+	/// <summary>
+	/// This function signs the message that has been updated, making use of the
+	/// private key.
+	/// </summary>
+	/// <returns>the signature of the message.</returns>
 	public virtual byte[] GenerateSignature() {
 		if (!forSigning) {
 			throw new System.InvalidOperationException("DigestingMessageSigner not initialised for signature generation.");
@@ -68,13 +67,12 @@ public partial class DigestingMessageSigner : ISigner {
 		messDigest.Reset();
 	}
 
-	/*
-	 * This function verifies the signature of the message that has been
-	 * updated, with the aid of the public key.
-	 *
-	 * @param signature the signature of the message is given as a byte array.
-	 * @return true if the signature has been verified, false otherwise.
-	 */
+	/// <summary>
+	/// This function verifies the signature of the message that has been
+	/// updated, with the aid of the public key.
+	/// </summary>
+	/// <param name="signature">the signature of the message is given as a byte array.</param>
+	/// <returns>true if the signature has been verified, false otherwise.</returns>
 	public virtual bool VerifySignature(byte[] signature) {
 		if (forSigning) {
 			throw new System.InvalidOperationException("DigestingMessageSigner not initialised for verification");

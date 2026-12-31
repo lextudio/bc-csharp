@@ -14,16 +14,18 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 using GeneralNames = Org.BouncyCastle.Asn1.X509.GeneralNames;
 
-/*
- * Based on External Keys And Signatures For Use In Internet PKI
- * draft-ounsworth-pq-external-pubkeys-00
- * <pre>
- *  ExternalValue ::= SEQUENCE {
- *      location GeneralNames,    # MUST refer to a DER encoded SubjectPublicKeyInfo/Signature  (may be Base64)
- *      hashAlg AlgorithmIdentifier,
- *      hashVal OCTET STRING }
- * </pre>
- */
+/// <summary>
+/// Based on External Keys And Signatures For Use In Internet PKI
+/// draft-ounsworth-pq-external-pubkeys-00
+/// </summary>
+/// <remarks>
+/// <code>
+///  ExternalValue ::= SEQUENCE {
+///      location GeneralNames,    # MUST refer to a DER encoded SubjectPublicKeyInfo/Signature  (may be Base64)
+///      hashAlg AlgorithmIdentifier,
+///      hashVal OCTET STRING }
+/// </code>
+/// </remarks>
 public partial class ExternalValue : Asn1Encodable {
 	private readonly GeneralNames location;
 
@@ -42,7 +44,7 @@ public partial class ExternalValue : Asn1Encodable {
 			location = GeneralNames.GetInstance(seq.GetObjectAt(0));
 			hashAlg = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(1));
 			if (seq.GetObjectAt(2) is DerBitString) {
-				hashValue = DerBitString.GetInstance(seq.GetObjectAt(2)).GetOctets();
+				hashValue = DerBitString.GetInstance(seq.GetObjectAt(2)).Octets;
 			}
 			else {
 				hashValue = Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets();
@@ -63,30 +65,37 @@ public partial class ExternalValue : Asn1Encodable {
 		return null;
 	}
 
-	public virtual GeneralName GetLocation() {
-		return location.GetNames()[0];
+	public virtual GeneralName Location {
+		get {
+			return location.Names[0];
+		}
 	}
 
-	public virtual GeneralName[] GetLocations() {
-		return location.GetNames();
+	public virtual GeneralName[] Locations {
+		get {
+			return location.Names;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetHashAlg() {
-		return hashAlg;
+	public virtual AlgorithmIdentifier HashAlg {
+		get {
+			return hashAlg;
+		}
 	}
 
-	public virtual byte[] GetHashValue() {
-		return Arrays.Clone(hashValue);
+	public virtual byte[] HashValue {
+		get {
+			return Arrays.Clone(hashValue);
+		}
 	}
 
-	/*
-	 * Get the hash value as a BIT STRING.
-	 *
-	 * @return the hash value as a BIT STRING
-	 * @deprecated use getHash(), the internal encoding is now an OCTET STRING
-	 */
-	public virtual DerBitString GetHashVal() {
-		return new DerBitString(hashValue);
+	/// <summary>Get the hash value as a BIT STRING.</summary>
+	/// <value>the hash value as a BIT STRING</value>
+	/// <remarks>Deprecated. use getHash(), the internal encoding is now an OCTET STRING</remarks>
+	public virtual DerBitString HashVal {
+		get {
+			return new DerBitString(hashValue);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

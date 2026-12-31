@@ -61,8 +61,10 @@ public partial class LMOtsPublicKey : IEncodable {
 		throw new System.ArgumentException("cannot parse " + src);
 	}
 
-	public virtual LMOtsParameters GetParameter() {
-		return parameter;
+	public virtual LMOtsParameters Parameter {
+		get {
+			return parameter;
+		}
 	}
 
 	public virtual byte[] I {

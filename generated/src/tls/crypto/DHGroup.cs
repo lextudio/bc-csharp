@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Tls.Crypto;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * Carrier class for Diffie-Hellman group parameters.
- */
+/// <summary>Carrier class for Diffie-Hellman group parameters.</summary>
 public partial class DHGroup {
 	private readonly BigInteger g;
 
@@ -15,13 +13,10 @@ public partial class DHGroup {
 
 	private readonly int l;
 
-	/*
-	 * Base constructor with the prime factor of (p - 1).
-	 *
-	 * @param p the prime modulus.
-	 * @param q specifies the prime factor of (p - 1).
-	 * @param g the base generator.
-	 */
+	/// <summary>Base constructor with the prime factor of (p - 1).</summary>
+	/// <param name="p">the prime modulus.</param>
+	/// <param name="q">specifies the prime factor of (p - 1).</param>
+	/// <param name="g">the base generator.</param>
 	public DHGroup(BigInteger p, BigInteger q, BigInteger g, int l) {
 		this.p = p;
 		this.g = g;

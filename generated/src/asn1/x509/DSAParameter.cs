@@ -41,7 +41,7 @@ public partial class DsaParameter : Asn1Encodable {
 		if (seq.Count != 3) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		p = DerInteger.GetInstance(e.NextElement());
 		q = DerInteger.GetInstance(e.NextElement());
 		g = DerInteger.GetInstance(e.NextElement());

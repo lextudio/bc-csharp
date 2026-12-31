@@ -36,7 +36,7 @@ namespace Org.BouncyCastle.Asn1
         public abstract void AddObject(Asn1Object obj);
 
         /// <summary>Return the raw output stream.</summary>
-        public abstract Stream GetRawOutputStream();
+        public abstract Stream RawOutputStream { get; }
 
         
         /// <summary>Release the resources held by this generator.</summary>

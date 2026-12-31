@@ -27,16 +27,18 @@ namespace Org.BouncyCastle.Pqc.Crypto.NtruPrime
             }
 
             /// <inheritdoc/>
-            public byte[] GetSecret()
-            {
-                CheckDestroyed();
-                return Arrays.Clone(sessionKey);
+            public byte[] Secret {
+            	get {
+	                CheckDestroyed();
+	                return Arrays.Clone(sessionKey);
+	            }
             }
 
             /// <inheritdoc/>
-            public byte[] GetEncapsulation()
-            {
-                return Arrays.Clone(cipherText);
+            public byte[] Encapsulation {
+            	get {
+	                return Arrays.Clone(cipherText);
+	            }
             }
 
             /// <summary>Destroy the secret.</summary>

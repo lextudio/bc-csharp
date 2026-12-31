@@ -10,68 +10,80 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * ASN.1 def for Elliptic-Curve Field ID structure. See
- * X9.62, for further details.
- */
-public partial class X9FieldID : Asn1Encodable, X9ObjectIdentifiers {
+/// <summary>
+/// ASN.1 def for Elliptic-Curve Field ID structure. See
+/// X9.62, for further details.
+/// </summary>
+public partial class X9FieldID : Asn1Encodable, IX9ObjectIdentifiers {
 	private DerObjectIdentifier id;
 
 	private Asn1Object parameters;
 
-	/*
-	 * Constructor for elliptic curves over prime fields
-	 * <code>F<sub>2</sub></code>.
-	 * @param primeP The prime <code>p</code> defining the prime field.
-	 */
+	/// <summary>
+	/// Constructor for elliptic curves over prime fields
+	/// <c>F2</c>.
+	/// </summary>
+	/// <param name="primeP">The prime <c>p</c> defining the prime field.</param>
 	public X9FieldID(BigInteger primeP) {
-		this.id = X9ObjectIdentifiers.PrimeField;
+		this.id = IX9ObjectIdentifiers.PrimeField;
 		this.parameters = new DerInteger(primeP);
 	}
 
-	/*
-	 * Constructor for elliptic curves over binary fields
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param m  The exponent <code>m</code> of
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param k1 The integer <code>k1</code> where <code>x<sup>m</sup> +
-	 * x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.
-	 */
+	/// <summary>
+	/// Constructor for elliptic curves over binary fields
+	/// <c>F2m</c>.
+	/// </summary>
+	/// <param name="m">
+	/// The exponent <c>m</c> of
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="k1">
+	/// The integer <c>k1</c> where <c>xm +
+	/// xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </param>
 	public X9FieldID(int m, int k1) : this(m, k1, 0, 0) {
 	}
 
-	/*
-	 * Constructor for elliptic curves over binary fields
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param m  The exponent <code>m</code> of
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param k1 The integer <code>k1</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.
-	 * @param k2 The integer <code>k2</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.
-	 * @param k3 The integer <code>k3</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>..
-	 */
+	/// <summary>
+	/// Constructor for elliptic curves over binary fields
+	/// <c>F2m</c>.
+	/// </summary>
+	/// <param name="m">
+	/// The exponent <c>m</c> of
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="k1">
+	/// The integer <c>k1</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </param>
+	/// <param name="k2">
+	/// The integer <c>k2</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </param>
+	/// <param name="k3">
+	/// The integer <c>k3</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>..
+	/// </param>
 	public X9FieldID(int m, int k1, int k2, int k3) {
-		this.id = X9ObjectIdentifiers.CharacteristicTwoField;
+		this.id = IX9ObjectIdentifiers.CharacteristicTwoField;
 		Asn1EncodableVector fieldIdParams = new Asn1EncodableVector(3);
 		fieldIdParams.Add(DerInteger.ValueOf(m));
 		if (k2 == 0) {
 			if (k3 != 0) {
 				throw new System.ArgumentException("inconsistent k values");
 			}
-			fieldIdParams.Add(X9ObjectIdentifiers.TPBasis);
+			fieldIdParams.Add(IX9ObjectIdentifiers.TPBasis);
 			fieldIdParams.Add(DerInteger.ValueOf(k1));
 		}
 		else {
 			if (k2 <= k1 || k3 <= k2) {
 				throw new System.ArgumentException("inconsistent k values");
 			}
-			fieldIdParams.Add(X9ObjectIdentifiers.PPBasis);
+			fieldIdParams.Add(IX9ObjectIdentifiers.PPBasis);
 			Asn1EncodableVector pentanomialParams = new Asn1EncodableVector(3);
 			pentanomialParams.Add(DerInteger.ValueOf(k1));
 			pentanomialParams.Add(DerInteger.ValueOf(k2));
@@ -111,15 +123,15 @@ public partial class X9FieldID : Asn1Encodable, X9ObjectIdentifiers {
 		}
 	}
 
-	/*
-	 * Produce a DER encoding of the following structure.
-	 * <pre>
-	 *  FieldID ::= SEQUENCE {
-	 *      fieldType       FIELD-ID.&amp;id({IOSet}),
-	 *      parameters      FIELD-ID.&amp;Type({IOSet}{&#64;fieldType})
-	 *  }
-	 * </pre>
-	 */
+	/// <summary>Produce a DER encoding of the following structure.</summary>
+	/// <remarks>
+	/// <code>
+	///  FieldID ::= SEQUENCE {
+	///      fieldType       FIELD-ID.&amp;id({IOSet}),
+	///      parameters      FIELD-ID.&amp;Type({IOSet}{&#64;fieldType})
+	///  }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(id, parameters);
 	}

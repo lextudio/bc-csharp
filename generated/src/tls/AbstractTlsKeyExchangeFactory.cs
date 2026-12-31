@@ -4,67 +4,65 @@ using Org.BouncyCastle.Sharpen;
 using TlsDHConfig = Org.BouncyCastle.Tls.Crypto.TlsDHConfig;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
 
-/*
- * Base class for supporting a TLS key exchange factory implementation.
- */
-public abstract partial class AbstractTlsKeyExchangeFactory : TlsKeyExchangeFactory {
-	public virtual TlsKeyExchange CreateDHKeyExchange(int keyExchange) {
+/// <summary>Base class for supporting a TLS key exchange factory implementation.</summary>
+public abstract partial class AbstractTlsKeyExchangeFactory : ITlsKeyExchangeFactory {
+	public virtual ITlsKeyExchange CreateDHKeyExchange(int keyExchange) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateDHanonKeyExchangeClient(int keyExchange, TlsDHGroupVerifier dhGroupVerifier) {
+	public virtual ITlsKeyExchange CreateDHanonKeyExchangeClient(int keyExchange, ITlsDHGroupVerifier dhGroupVerifier) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateDHanonKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig) {
+	public virtual ITlsKeyExchange CreateDHanonKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateDheKeyExchangeClient(int keyExchange, TlsDHGroupVerifier dhGroupVerifier) {
+	public virtual ITlsKeyExchange CreateDheKeyExchangeClient(int keyExchange, ITlsDHGroupVerifier dhGroupVerifier) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateDheKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig) {
+	public virtual ITlsKeyExchange CreateDheKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateECDHKeyExchange(int keyExchange) {
+	public virtual ITlsKeyExchange CreateECDHKeyExchange(int keyExchange) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateECDHanonKeyExchangeClient(int keyExchange) {
+	public virtual ITlsKeyExchange CreateECDHanonKeyExchangeClient(int keyExchange) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateECDHanonKeyExchangeServer(int keyExchange, TlsECConfig ecConfig) {
+	public virtual ITlsKeyExchange CreateECDHanonKeyExchangeServer(int keyExchange, TlsECConfig ecConfig) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateECDheKeyExchangeClient(int keyExchange) {
+	public virtual ITlsKeyExchange CreateECDheKeyExchangeClient(int keyExchange) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateECDheKeyExchangeServer(int keyExchange, TlsECConfig ecConfig) {
+	public virtual ITlsKeyExchange CreateECDheKeyExchangeServer(int keyExchange, TlsECConfig ecConfig) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreatePskKeyExchangeClient(int keyExchange, TlsPskIdentity pskIdentity, TlsDHGroupVerifier dhGroupVerifier) {
+	public virtual ITlsKeyExchange CreatePskKeyExchangeClient(int keyExchange, ITlsPskIdentity pskIdentity, ITlsDHGroupVerifier dhGroupVerifier) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreatePskKeyExchangeServer(int keyExchange, TlsPskIdentityManager pskIdentityManager, TlsDHConfig dhConfig, TlsECConfig ecConfig) {
+	public virtual ITlsKeyExchange CreatePskKeyExchangeServer(int keyExchange, ITlsPskIdentityManager pskIdentityManager, TlsDHConfig dhConfig, TlsECConfig ecConfig) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateRsaKeyExchange(int keyExchange) {
+	public virtual ITlsKeyExchange CreateRsaKeyExchange(int keyExchange) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateSrpKeyExchangeClient(int keyExchange, TlsSrpIdentity srpIdentity, TlsSrpConfigVerifier srpConfigVerifier) {
+	public virtual ITlsKeyExchange CreateSrpKeyExchangeClient(int keyExchange, ITlsSrpIdentity srpIdentity, ITlsSrpConfigVerifier srpConfigVerifier) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public virtual TlsKeyExchange CreateSrpKeyExchangeServer(int keyExchange, TlsSrpLoginParameters loginParameters) {
+	public virtual ITlsKeyExchange CreateSrpKeyExchangeServer(int keyExchange, TlsSrpLoginParameters loginParameters) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 }

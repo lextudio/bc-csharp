@@ -10,7 +10,7 @@ public partial class SQIsignPublicKeyParameters : AsymmetricKeyParameter {
 	private readonly SQIsignParameters parameters;
 
 	public SQIsignPublicKeyParameters(SQIsignParameters parameters, byte[] publicKey) : base(false) {
-		if (publicKey.Length != parameters.GetPublicKeyLength()) {
+		if (publicKey.Length != parameters.PublicKeyLength) {
 			throw new System.ArgumentException("'publicKey' has invalid length");
 		}
 		this.publicKey = Arrays.Clone(publicKey);

@@ -6,11 +6,11 @@ using Integers = Org.BouncyCastle.Utilities.Integers;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SparkleEngine = Org.BouncyCastle.Crypto.Engines.SparkleEngine;
 
-/*
- * Sparkle v1.2, based on the current round 3 submission, https://sparkle-lwc.github.io/
- * Reference C implementation: https://github.com/cryptolu/sparkle
- * Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/sparkle-spec-final.pdf
- */
+/// <summary>
+/// Sparkle v1.2, based on the current round 3 submission, https://sparkle-lwc.github.io/
+/// Reference C implementation: https://github.com/cryptolu/sparkle
+/// Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/sparkle-spec-final.pdf
+/// </summary>
 public partial class SparkleDigest : BufferBaseDigest {
 	public partial class Friend {
 		internal static readonly SparkleDigest.Friend INSTANCE = new SparkleDigest.Friend();
@@ -20,11 +20,11 @@ public partial class SparkleDigest : BufferBaseDigest {
 	}
 
 	public partial class SparkleParameters : Org.BouncyCastle.Sharpen.Enum {
-		public static readonly SparkleParameters ESCH256 = (SparkleParameters)new SparkleParameters().Init("ESCH256", 0);
+		public static readonly SparkleParameters Esch256 = (SparkleParameters)new SparkleParameters().Init("ESCH256", 0);
 
-		public static readonly SparkleParameters ESCH384 = (SparkleParameters)new SparkleParameters().Init("ESCH384", 1);
+		public static readonly SparkleParameters Esch384 = (SparkleParameters)new SparkleParameters().Init("ESCH384", 1);
 
-		private static readonly SparkleParameters[] values_ = { ESCH256, ESCH384 };
+		private static readonly SparkleParameters[] values_ = { Esch256, Esch384 };
 
 		public static SparkleParameters[] Values() {
 			return (SparkleParameters[])values_.Clone();

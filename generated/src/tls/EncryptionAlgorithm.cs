@@ -2,114 +2,113 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 2246
- * <p>
- * Note that the values here are implementation-specific and arbitrary. It is recommended not to
- * depend on the particular values (e.g. serialization).
- */
+/// <summary>RFC 2246</summary>
+/// <remarks>
+/// Note that the values here are implementation-specific and arbitrary. It is recommended not to
+/// depend on the particular values (e.g. serialization).
+/// </remarks>
 public partial class EncryptionAlgorithm {
-	public const int NULL = 0;
+	public const int Null = 0;
 
-	public const int RC4_40 = 1;
+	public const int Rc4_40 = 1;
 
-	public const int RC4_128 = 2;
+	public const int Rc4_128 = 2;
 
-	public const int RC2_CBC_40 = 3;
+	public const int Rc2Cbc40 = 3;
 
-	public const int IDEA_CBC = 4;
+	public const int IdeaCbc = 4;
 
-	public const int DES40_CBC = 5;
+	public const int Des40Cbc = 5;
 
-	public const int DES_CBC = 6;
+	public const int DesCbc = 6;
 
 	public const int _3DES_EDE_CBC = 7;
 
 	/*
 	 * RFC 3268
 	 */
-	public const int AES_128_CBC = 8;
+	public const int Aes128Cbc = 8;
 
-	public const int AES_256_CBC = 9;
+	public const int Aes256Cbc = 9;
 
 	/*
 	 * RFC 5289
 	 */
-	public const int AES_128_GCM = 10;
+	public const int Aes128Gcm = 10;
 
-	public const int AES_256_GCM = 11;
+	public const int Aes256Gcm = 11;
 
 	/*
 	 * RFC 5932
 	 */
-	public const int CAMELLIA_128_CBC = 12;
+	public const int Camellia128Cbc = 12;
 
-	public const int CAMELLIA_256_CBC = 13;
+	public const int Camellia256Cbc = 13;
 
 	/*
 	 * RFC 4162
 	 */
-	public const int SEED_CBC = 14;
+	public const int SeedCbc = 14;
 
 	/*
 	 * RFC 6655
 	 */
-	public const int AES_128_CCM = 15;
+	public const int Aes128Ccm = 15;
 
-	public const int AES_128_CCM_8 = 16;
+	public const int Aes128Ccm8 = 16;
 
-	public const int AES_256_CCM = 17;
+	public const int Aes256Ccm = 17;
 
-	public const int AES_256_CCM_8 = 18;
+	public const int Aes256Ccm8 = 18;
 
 	/*
 	 * RFC 6367
 	 */
-	public const int CAMELLIA_128_GCM = 19;
+	public const int Camellia128Gcm = 19;
 
-	public const int CAMELLIA_256_GCM = 20;
+	public const int Camellia256Gcm = 20;
 
 	/*
 	 * RFC 7905
 	 */
-	public const int CHACHA20_POLY1305 = 21;
+	public const int Chacha20Poly1305 = 21;
 
 	/*
 	 * RFC 6209
 	 */
-	public const int ARIA_128_CBC = 22;
+	public const int Aria128Cbc = 22;
 
-	public const int ARIA_256_CBC = 23;
+	public const int Aria256Cbc = 23;
 
-	public const int ARIA_128_GCM = 24;
+	public const int Aria128Gcm = 24;
 
-	public const int ARIA_256_GCM = 25;
+	public const int Aria256Gcm = 25;
 
 	/*
 	 * RFC 8998
 	 */
-	public const int SM4_CCM = 26;
+	public const int Sm4Ccm = 26;
 
-	public const int SM4_GCM = 27;
+	public const int Sm4Gcm = 27;
 
 	/*
 	 * GMT 0024-2014
 	 */
-	public const int SM4_CBC = 28;
+	public const int Sm4Cbc = 28;
 
 	/*
 	 * RFC 9189
 	 */
-	public const int KUZNYECHIK_CTR_OMAC = 29;
+	public const int KuznyechikCtrOmac = 29;
 
-	public const int MAGMA_CTR_OMAC = 30;
+	public const int MagmaCtrOmac = 30;
 
 	public const int _28147_CNT_IMIT = 31;
 
 	/*
 	 * RFC 9150
 	 */
-	public const int NULL_HMAC_SHA256 = 32;
+	public const int NullHmacSha256 = 32;
 
-	public const int NULL_HMAC_SHA384 = 33;
+	public const int NullHmacSha384 = 33;
 }

@@ -88,11 +88,11 @@ public partial class VmpcMac : IMac {
 		if (!(ivParams.Parameters is KeyParameter)) {
 			throw new System.ArgumentException("VMPC-MAC Init parameters must include a key");
 		}
-		this.workingIV = ivParams.GetIV();
+		this.workingIV = ivParams.IV;
 		if (workingIV == null || workingIV.Length < 1 || workingIV.Length > 768) {
 			throw new System.ArgumentException("VMPC-MAC requires 1 to 768 bytes of IV");
 		}
-		this.workingKey = key.GetKey();
+		this.workingKey = key.Key;
 		Reset();
 	}
 

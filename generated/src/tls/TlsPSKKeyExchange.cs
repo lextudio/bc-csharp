@@ -2,35 +2,33 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
 using TlsCertificateRole = Org.BouncyCastle.Tls.Crypto.TlsCertificateRole;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
 using TlsDHConfig = Org.BouncyCastle.Tls.Crypto.TlsDHConfig;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
-using TlsEncryptor = Org.BouncyCastle.Tls.Crypto.TlsEncryptor;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsEncryptor = Org.BouncyCastle.Tls.Crypto.ITlsEncryptor;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * (D)TLS PSK key exchange (RFC 4279).
- */
+/// <summary>(D)TLS PSK key exchange (RFC 4279).</summary>
 public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 	private static int CheckKeyExchange(int keyExchange) {
 		switch (keyExchange) {
-		case KeyExchangeAlgorithm.DHE_PSK:
-		case KeyExchangeAlgorithm.ECDHE_PSK:
-		case KeyExchangeAlgorithm.PSK:
-		case KeyExchangeAlgorithm.RSA_PSK:
+		case KeyExchangeAlgorithm.DhePsk:
+		case KeyExchangeAlgorithm.EcdhePsk:
+		case KeyExchangeAlgorithm.Psk:
+		case KeyExchangeAlgorithm.RsaPsk:
 			return keyExchange;
 		default:
 			throw new System.ArgumentException("unsupported key exchange algorithm");
 		}
 	}
 
-	protected TlsPskIdentity m_pskIdentity;
+	protected ITlsPskIdentity m_pskIdentity;
 
-	protected TlsPskIdentityManager m_pskIdentityManager;
+	protected ITlsPskIdentityManager m_pskIdentityManager;
 
-	protected TlsDHGroupVerifier m_dhGroupVerifier;
+	protected ITlsDHGroupVerifier m_dhGroupVerifier;
 
 	protected byte[] m_psk_identity_hint = null;
 
@@ -40,21 +38,21 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 
 	protected TlsECConfig m_ecConfig;
 
-	protected TlsAgreement m_agreement;
+	protected ITlsAgreement m_agreement;
 
-	protected TlsCredentialedDecryptor m_serverCredentials = null;
+	protected ITlsCredentialedDecryptor m_serverCredentials = null;
 
-	protected TlsEncryptor m_serverEncryptor;
+	protected ITlsEncryptor m_serverEncryptor;
 
-	protected TlsSecret m_preMasterSecret;
+	protected ITlsSecret m_preMasterSecret;
 
-	public TlsPskKeyExchange(int keyExchange, TlsPskIdentity pskIdentity, TlsDHGroupVerifier dhGroupVerifier) : this(keyExchange, pskIdentity, null, dhGroupVerifier, null, null) {
+	public TlsPskKeyExchange(int keyExchange, ITlsPskIdentity pskIdentity, ITlsDHGroupVerifier dhGroupVerifier) : this(keyExchange, pskIdentity, null, dhGroupVerifier, null, null) {
 	}
 
-	public TlsPskKeyExchange(int keyExchange, TlsPskIdentityManager pskIdentityManager, TlsDHConfig dhConfig, TlsECConfig ecConfig) : this(keyExchange, null, pskIdentityManager, null, dhConfig, ecConfig) {
+	public TlsPskKeyExchange(int keyExchange, ITlsPskIdentityManager pskIdentityManager, TlsDHConfig dhConfig, TlsECConfig ecConfig) : this(keyExchange, null, pskIdentityManager, null, dhConfig, ecConfig) {
 	}
 
-	private TlsPskKeyExchange(int keyExchange, TlsPskIdentity pskIdentity, TlsPskIdentityManager pskIdentityManager, TlsDHGroupVerifier dhGroupVerifier, TlsDHConfig dhConfig, TlsECConfig ecConfig) : base(CheckKeyExchange(keyExchange)) {
+	private TlsPskKeyExchange(int keyExchange, ITlsPskIdentity pskIdentity, ITlsPskIdentityManager pskIdentityManager, ITlsDHGroupVerifier dhGroupVerifier, TlsDHConfig dhConfig, TlsECConfig ecConfig) : base(CheckKeyExchange(keyExchange)) {
 		this.m_pskIdentity = pskIdentity;
 		this.m_pskIdentityManager = pskIdentityManager;
 		this.m_dhGroupVerifier = dhGroupVerifier;
@@ -63,27 +61,27 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void SkipServerCredentials() {
-		if (m_keyExchange == KeyExchangeAlgorithm.RSA_PSK) {
+		if (m_keyExchange == KeyExchangeAlgorithm.RsaPsk) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 	}
 
-	public override void ProcessServerCredentials(TlsCredentials serverCredentials) {
-		if (m_keyExchange != KeyExchangeAlgorithm.RSA_PSK) {
+	public override void ProcessServerCredentials(ITlsCredentials serverCredentials) {
+		if (m_keyExchange != KeyExchangeAlgorithm.RsaPsk) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 		this.m_serverCredentials = TlsUtilities.RequireDecryptorCredentials(serverCredentials);
 	}
 
 	public override void ProcessServerCertificate(Certificate serverCertificate) {
-		if (m_keyExchange != KeyExchangeAlgorithm.RSA_PSK) {
+		if (m_keyExchange != KeyExchangeAlgorithm.RsaPsk) {
 			throw new TlsFatalAlert(AlertDescription.unexpected_message);
 		}
 		this.m_serverEncryptor = serverCertificate.GetCertificateAt(0).CreateEncryptor(TlsCertificateRole.RsaEncryption);
 	}
 
 	public override byte[] GenerateServerKeyExchange() {
-		this.m_psk_identity_hint = m_pskIdentityManager.GetHint();
+		this.m_psk_identity_hint = m_pskIdentityManager.Hint;
 		if (this.m_psk_identity_hint == null && !RequiresServerKeyExchange) {
 			return null;
 		}
@@ -94,7 +92,7 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 		else {
 			TlsUtilities.WriteOpaque16(this.m_psk_identity_hint, buf);
 		}
-		if (this.m_keyExchange == KeyExchangeAlgorithm.DHE_PSK) {
+		if (this.m_keyExchange == KeyExchangeAlgorithm.DhePsk) {
 			if (this.m_dhConfig == null) {
 				throw new TlsFatalAlert(AlertDescription.internal_error);
 			}
@@ -102,7 +100,7 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 			this.m_agreement = m_context.Crypto.CreateDHDomain(m_dhConfig).CreateDH();
 			GenerateEphemeralDH(buf);
 		}
-		else if (this.m_keyExchange == KeyExchangeAlgorithm.ECDHE_PSK) {
+		else if (this.m_keyExchange == KeyExchangeAlgorithm.EcdhePsk) {
 			if (this.m_ecConfig == null) {
 				throw new TlsFatalAlert(AlertDescription.internal_error);
 			}
@@ -116,8 +114,8 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 	public override bool RequiresServerKeyExchange {
 		get {
 			switch (m_keyExchange) {
-			case KeyExchangeAlgorithm.DHE_PSK:
-			case KeyExchangeAlgorithm.ECDHE_PSK:
+			case KeyExchangeAlgorithm.DhePsk:
+			case KeyExchangeAlgorithm.EcdhePsk:
 				return true;
 			default:
 				return false;
@@ -128,13 +126,13 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 	public override void ProcessServerKeyExchange(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		this.m_psk_identity_hint = TlsUtilities.ReadOpaque16(input_);
-		if (this.m_keyExchange == KeyExchangeAlgorithm.DHE_PSK) {
+		if (this.m_keyExchange == KeyExchangeAlgorithm.DhePsk) {
 			this.m_dhConfig = TlsDHUtilities.ReceiveDHConfig(m_context, m_dhGroupVerifier, input_);
 			byte[] y = TlsUtilities.ReadOpaque16(input_, 1);
 			this.m_agreement = m_context.Crypto.CreateDHDomain(m_dhConfig).CreateDH();
 			ProcessEphemeralDH(y);
 		}
-		else if (this.m_keyExchange == KeyExchangeAlgorithm.ECDHE_PSK) {
+		else if (this.m_keyExchange == KeyExchangeAlgorithm.EcdhePsk) {
 			this.m_ecConfig = TlsEccUtilities.ReceiveECDHConfig(m_context, input_);
 			byte[] point = TlsUtilities.ReadOpaque8(input_, 1);
 			this.m_agreement = m_context.Crypto.CreateECDomain(m_ecConfig).CreateECDH();
@@ -142,7 +140,7 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 		}
 	}
 
-	public override void ProcessClientCredentials(TlsCredentials clientCredentials) {
+	public override void ProcessClientCredentials(ITlsCredentials clientCredentials) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
@@ -154,24 +152,24 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 		else {
 			m_pskIdentity.NotifyIdentityHint(m_psk_identity_hint);
 		}
-		byte[] psk_identity = m_pskIdentity.GetPskIdentity();
+		byte[] psk_identity = m_pskIdentity.PskIdentity;
 		if (psk_identity == null) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 		// a copy, as generatePreMasterSecret() clears it and the identity may have returned its own array
-		this.m_psk = Arrays.Clone(m_pskIdentity.GetPsk());
+		this.m_psk = Arrays.Clone(m_pskIdentity.Psk);
 		if (m_psk == null) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 		TlsUtilities.WriteOpaque16(psk_identity, output_);
-		m_context.GetSecurityParametersHandshake().pskIdentity = Arrays.Clone(psk_identity);
-		if (this.m_keyExchange == KeyExchangeAlgorithm.DHE_PSK) {
+		m_context.SecurityParametersHandshake.pskIdentity = Arrays.Clone(psk_identity);
+		if (this.m_keyExchange == KeyExchangeAlgorithm.DhePsk) {
 			GenerateEphemeralDH(output_);
 		}
-		else if (this.m_keyExchange == KeyExchangeAlgorithm.ECDHE_PSK) {
+		else if (this.m_keyExchange == KeyExchangeAlgorithm.EcdhePsk) {
 			GenerateEphemeralECDH(output_);
 		}
-		else if (this.m_keyExchange == KeyExchangeAlgorithm.RSA_PSK) {
+		else if (this.m_keyExchange == KeyExchangeAlgorithm.RsaPsk) {
 			this.m_preMasterSecret = TlsUtilities.GenerateEncryptedPreMasterSecret(m_context, m_serverEncryptor, output_);
 		}
 	}
@@ -184,22 +182,22 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 		if (m_psk == null) {
 			throw new TlsFatalAlert(AlertDescription.unknown_psk_identity);
 		}
-		m_context.GetSecurityParametersHandshake().pskIdentity = psk_identity;
-		if (this.m_keyExchange == KeyExchangeAlgorithm.DHE_PSK) {
+		m_context.SecurityParametersHandshake.pskIdentity = psk_identity;
+		if (this.m_keyExchange == KeyExchangeAlgorithm.DhePsk) {
 			byte[] y = TlsUtilities.ReadOpaque16(input_, 1);
 			ProcessEphemeralDH(y);
 		}
-		else if (this.m_keyExchange == KeyExchangeAlgorithm.ECDHE_PSK) {
+		else if (this.m_keyExchange == KeyExchangeAlgorithm.EcdhePsk) {
 			byte[] point = TlsUtilities.ReadOpaque8(input_, 1);
 			ProcessEphemeralECDH(point);
 		}
-		else if (this.m_keyExchange == KeyExchangeAlgorithm.RSA_PSK) {
+		else if (this.m_keyExchange == KeyExchangeAlgorithm.RsaPsk) {
 			byte[] encryptedPreMasterSecret = TlsUtilities.ReadEncryptedPMS(m_context, input_);
 			this.m_preMasterSecret = m_serverCredentials.Decrypt(new TlsCryptoParameters(m_context), encryptedPreMasterSecret);
 		}
 	}
 
-	public override TlsSecret GeneratePreMasterSecret() {
+	public override ITlsSecret GeneratePreMasterSecret() {
 		byte[] other_secret = GenerateOtherSecret(m_psk.Length);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream(4 + other_secret.Length + m_psk.Length);
 		TlsUtilities.WriteOpaque16(other_secret, buf);
@@ -222,15 +220,15 @@ public partial class TlsPskKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	protected virtual byte[] GenerateOtherSecret(int pskLength) {
-		if (this.m_keyExchange == KeyExchangeAlgorithm.PSK) {
+		if (this.m_keyExchange == KeyExchangeAlgorithm.Psk) {
 			return new byte[pskLength];
 		}
-		if (this.m_keyExchange == KeyExchangeAlgorithm.DHE_PSK || this.m_keyExchange == KeyExchangeAlgorithm.ECDHE_PSK) {
+		if (this.m_keyExchange == KeyExchangeAlgorithm.DhePsk || this.m_keyExchange == KeyExchangeAlgorithm.EcdhePsk) {
 			if (m_agreement != null) {
 				return m_agreement.CalculateSecret().Extract();
 			}
 		}
-		if (this.m_keyExchange == KeyExchangeAlgorithm.RSA_PSK) {
+		if (this.m_keyExchange == KeyExchangeAlgorithm.RsaPsk) {
 			if (m_preMasterSecret != null) {
 				return this.m_preMasterSecret.Extract();
 			}

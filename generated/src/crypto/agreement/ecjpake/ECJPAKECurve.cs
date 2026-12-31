@@ -6,50 +6,49 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using FpCurve = Org.BouncyCastle.Math.EC.FpCurve;
 
-/*
- * A pre-computed elliptic curve over a prime field, in short-Weierstrass form for use during an EC J-PAKE exchange.
- * <p>
- * In general, J-PAKE can use any elliptic curve or prime order group
- * that is suitable for public key cryptography.
- * <p>
- * See {@link ECJPAKECurves} for convenient standard curves.
- * <p>
- * NIST <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-186.pdf">publishes</a>
- * many curves with different forms and levels of security.
- */
+/// <summary>
+/// A pre-computed elliptic curve over a prime field, in short-Weierstrass form for use during an EC J-PAKE exchange.
+/// </summary>
+/// <remarks>
+/// <para>
+/// In general, J-PAKE can use any elliptic curve or prime order group
+/// that is suitable for public key cryptography.
+/// </para><para>
+/// See <see cref="EcjpakeCurves"/> for convenient standard curves.
+/// </para><para>
+/// NIST <see href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-186.pdf">publishes</see>
+/// many curves with different forms and levels of security.</para>
+/// </remarks>
 public partial class EcjpakeCurve {
 	private readonly AbstractFpCurve curve;
 
 	private readonly ECPoint g;
 
-	/*
-	 * Constructs a new {@link ECJPAKECurve}.
-	 * <p>
-	 * In general, you should use one of the pre-approved curves from
-	 * {@link ECJPAKECurves}, rather than manually constructing one.
-	 * <p>
-	 * The following basic checks are performed:
-	 * <ul>
-	 * <li>q must be prime</li>
-	 * <li>n must be prime</li>
-	 * <li>The curve must not be singular i.e. the discriminant is equal to 0 mod q</li>
-	 * <li>G must lie on the curve</li>
-	 * <li>n*h, the implied order of the curve, must be within the Hasse bound of the field size</li>
-	 * <li>a must be in [0, q-1]</li>
-	 * <li>b must be in [0, q-1]</li>
-	 * </ul>
-	 * <p>
-	 * The prime checks are performed using {@link BigInteger#isProbablePrime(int)},
-	 * and are therefore subject to the same probability guarantees.
-	 * <p>
-	 * These checks prevent trivial mistakes.
-	 * However, due to the small uncertainties if p and q are not prime,
-	 * advanced attacks are not prevented.
-	 * Use it at your own risk.
-	 *
-	 * @throws NullPointerException     if any argument is null
-	 * @throws IllegalArgumentException if any of the above validations fail
-	 */
+	/// <summary>Constructs a new <see cref="EcjpakeCurve"/>.</summary>
+	/// <remarks>
+	/// <para>
+	/// In general, you should use one of the pre-approved curves from
+	/// <see cref="EcjpakeCurves"/>, rather than manually constructing one.
+	/// </para><para>
+	/// The following basic checks are performed:
+	/// </para><list type="bullet">
+	/// <item><description>q must be prime</description></item>
+	/// <item><description>n must be prime</description></item>
+	/// <item><description>The curve must not be singular i.e. the discriminant is equal to 0 mod q</description></item>
+	/// <item><description>G must lie on the curve</description></item>
+	/// <item><description>n*h, the implied order of the curve, must be within the Hasse bound of the field size</description></item>
+	/// <item><description>a must be in [0, q-1]</description></item>
+	/// <item><description>b must be in [0, q-1]</description></item>
+	/// </list>
+	/// <para>
+	/// The prime checks are performed using <c>BigInteger.isProbablePrime(int)</c>,
+	/// and are therefore subject to the same probability guarantees.
+	/// </para><para>
+	/// These checks prevent trivial mistakes.
+	/// However, due to the small uncertainties if p and q are not prime,
+	/// advanced attacks are not prevented.
+	/// Use it at your own risk.</para><para>Throws <c>NullPointerException</c> if any argument is null</para><para>Throws <c>IllegalArgumentException</c> if any of the above validations fail</para>
+	/// </remarks>
 	public EcjpakeCurve(BigInteger q, BigInteger a, BigInteger b, BigInteger n, BigInteger h, BigInteger g_x, BigInteger g_y) {
 		EcjpakeUtil.ValidateNotNull(a, "a");
 		EcjpakeUtil.ValidateNotNull(b, "b");
@@ -94,11 +93,11 @@ public partial class EcjpakeCurve {
 		this.g = curve.ValidatePoint(g_x, g_y);
 	}
 
-	/*
-	 * Internal package-private constructor used by the pre-approved
-	 * groups in {@link ECJPAKECurves}.
-	 * These pre-approved curves can avoid the expensive checks.
-	 */
+	/// <summary>
+	/// Internal package-private constructor used by the pre-approved
+	/// groups in <see cref="EcjpakeCurves"/>.
+	/// These pre-approved curves can avoid the expensive checks.
+	/// </summary>
 	internal EcjpakeCurve(AbstractFpCurve curve, ECPoint g) {
 		EcjpakeUtil.ValidateNotNull(curve, "curve");
 		EcjpakeUtil.ValidateNotNull(g, "g");
@@ -108,32 +107,46 @@ public partial class EcjpakeCurve {
 		this.g = g;
 	}
 
-	public virtual AbstractFpCurve GetCurve() {
-		return curve;
+	public virtual AbstractFpCurve Curve {
+		get {
+			return curve;
+		}
 	}
 
-	public virtual ECPoint GetG() {
-		return g;
+	public virtual ECPoint G {
+		get {
+			return g;
+		}
 	}
 
-	public virtual BigInteger GetA() {
-		return curve.A.ToBigInteger();
+	public virtual BigInteger A {
+		get {
+			return curve.A.ToBigInteger();
+		}
 	}
 
-	public virtual BigInteger GetB() {
-		return curve.B.ToBigInteger();
+	public virtual BigInteger B {
+		get {
+			return curve.B.ToBigInteger();
+		}
 	}
 
-	public virtual BigInteger GetN() {
-		return curve.Order;
+	public virtual BigInteger N {
+		get {
+			return curve.Order;
+		}
 	}
 
-	public virtual BigInteger GetH() {
-		return curve.Cofactor;
+	public virtual BigInteger H {
+		get {
+			return curve.Cofactor;
+		}
 	}
 
-	public virtual BigInteger GetQ() {
-		return curve.Q;
+	public virtual BigInteger Q {
+		get {
+			return curve.Q;
+		}
 	}
 
 	private static BigInteger CalculateDeterminant(BigInteger q, BigInteger a, BigInteger b) {

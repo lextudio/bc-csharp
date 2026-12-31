@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Asn1.Cmc;
 using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
-/*
- * Object Identifiers from RFC 5272
- */
+/// <summary>Object Identifiers from RFC 5272</summary>
 public partial interface ICmcObjectIdentifiers {
 	//   id_pkix OBJECT IDENTIFIER  ::= { iso(1) identified_organization(3)
 	//       dod(6) internet(1) security(5) mechanisms(5) pkix(7) }
@@ -101,24 +99,24 @@ public partial interface ICmcObjectIdentifiers {
 	public static readonly DerObjectIdentifier id_cmc_popLinkWitnessV2 = ICmcObjectIdentifiers.id_cmc.Branch("33");
 
 	// Extended key usage
-	/*
-	 * id-kp-cmcCA OBJECT IDENTIFIER ::= {
-	 *          iso(1) identified-organization(3) dod(6) internet(1)
-	 *          security(5) mechanisms(5) pkix(7) kp(3) 27 }
-	 */
+	/// <summary>
+	/// id-kp-cmcCA OBJECT IDENTIFIER ::= {
+	///          iso(1) identified-organization(3) dod(6) internet(1)
+	///          security(5) mechanisms(5) pkix(7) kp(3) 27 }
+	/// </summary>
 	public static readonly DerObjectIdentifier id_kp_cmcCA = ICmcObjectIdentifiers.id_kp.Branch("27");
 
-	/*
-	 * id-kp-cmcRA OBJECT IDENTIFIER ::= {
-	 *          iso(1) identified-organization(3) dod(6) internet(1)
-	 *          security(5) mechanisms(5) pkix(7) kp(3) 28 }
-	 */
+	/// <summary>
+	/// id-kp-cmcRA OBJECT IDENTIFIER ::= {
+	///          iso(1) identified-organization(3) dod(6) internet(1)
+	///          security(5) mechanisms(5) pkix(7) kp(3) 28 }
+	/// </summary>
 	public static readonly DerObjectIdentifier id_kp_cmcRA = ICmcObjectIdentifiers.id_kp.Branch("28");
 
-	/*
-	 * id-kp-cmKGA OBJECT IDENTIFIER ::= {
-	 *          iso(1) identified-organization(3) dod(6) internet(1)
-	 *          security(5) mechanisms(5) pkix(7) kp(3) 32 }
-	 */
+	/// <summary>
+	/// id-kp-cmKGA OBJECT IDENTIFIER ::= {
+	///          iso(1) identified-organization(3) dod(6) internet(1)
+	///          security(5) mechanisms(5) pkix(7) kp(3) 32 }
+	/// </summary>
 	public static readonly DerObjectIdentifier id_kp_cmKGA = ICmcObjectIdentifiers.id_kp.Branch("32");
 }

@@ -14,7 +14,7 @@ namespace Org.BouncyCastle.Cms
     /// <see cref="CmsEnvelopedGenerator.AddPasswordRecipient(CmsPbeKey, string)"/>.
     /// </summary>
     internal class PasswordRecipientInfoGenerator
-        : RecipientInfoGenerator
+        : IRecipientInfoGenerator
     {
         private AlgorithmIdentifier keyDerivationAlgorithm;
         private KeyParameter keyEncryptionKey;
@@ -50,7 +50,7 @@ namespace Org.BouncyCastle.Cms
         /// <returns>A CMS RecipientInfo for password-based key management.</returns>
         public RecipientInfo Generate(KeyParameter contentEncryptionKey, SecureRandom random)
         {
-            byte[] keyBytes = contentEncryptionKey.GetKey();
+            byte[] keyBytes = contentEncryptionKey.Key;
 
             string rfc3211WrapperName = CmsEnvelopedHelper.GetRfc3211WrapperName(keyEncryptionKeyOID);
             IWrapper wrapper = WrapperUtilities.GetWrapper(rfc3211WrapperName);
@@ -69,7 +69,7 @@ namespace Org.BouncyCastle.Cms
                 new DerOctetString(parametersWithIV.InternalIV)
             );
 
-            var keyEncryptionAlgorithm = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdAlgPwriKek, seq);
+            var keyEncryptionAlgorithm = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdAlgPwriKek, seq);
 
             var passwordRecipientInfo = new PasswordRecipientInfo(keyDerivationAlgorithm, keyEncryptionAlgorithm,
                 encryptedKey);

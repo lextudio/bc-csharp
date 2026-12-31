@@ -14,9 +14,7 @@ using IDsaExt = Org.BouncyCastle.Crypto.IDsaExt;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * GOST R 34.10-94 Signature Algorithm
- */
+/// <summary>GOST R 34.10-94 Signature Algorithm</summary>
 public partial class Gost3410Signer : IDsaExt {
 	internal Gost3410KeyParameters key;
 
@@ -46,13 +44,12 @@ public partial class Gost3410Signer : IDsaExt {
 		}
 	}
 
-	/*
-	 * generate a signature for the given message using the key we were
-	 * initialised with. For conventional GOST3410 the message should be a GOST3411
-	 * hash of the message of interest.
-	 *
-	 * @param message the message that will be verified later.
-	 */
+	/// <summary>
+	/// generate a signature for the given message using the key we were
+	/// initialised with. For conventional GOST3410 the message should be a GOST3411
+	/// hash of the message of interest.
+	/// </summary>
+	/// <param name="message">the message that will be verified later.</param>
 	public virtual BigInteger[] GenerateSignature(byte[] message) {
 		byte[] mRev = Arrays.Reverse(message);
 		// conversion is little-endian
@@ -81,11 +78,11 @@ public partial class Gost3410Signer : IDsaExt {
 		return res;
 	}
 
-	/*
-	 * return true if the value r and s represent a GOST3410 signature for
-	 * the passed in message for standard GOST3410 the message should be a
-	 * GOST3411 hash of the real message to be verified.
-	 */
+	/// <summary>
+	/// return true if the value r and s represent a GOST3410 signature for
+	/// the passed in message for standard GOST3410 the message should be a
+	/// GOST3411 hash of the real message to be verified.
+	/// </summary>
 	public virtual bool VerifySignature(byte[] message, BigInteger r, BigInteger s) {
 		byte[] mRev = Arrays.Reverse(message);
 		// conversion is little-endian

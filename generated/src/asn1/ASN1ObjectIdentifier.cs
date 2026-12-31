@@ -5,9 +5,7 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 
-/*
- * Class representing the ASN.1 OBJECT IDENTIFIER type.
- */
+/// <summary>Class representing the ASN.1 OBJECT IDENTIFIER type.</summary>
 public partial class DerObjectIdentifier : Asn1Object {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -18,16 +16,15 @@ public partial class DerObjectIdentifier : Asn1Object {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(DerObjectIdentifier), IBerTags.OBJECT_IDENTIFIER);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(DerObjectIdentifier), IBerTags.ObjectIdentifier);
 
-	/*
-	 * Implementation limit on the length of the contents octets for an Object Identifier.
-	 * <p/>
-	 * We adopt the same value used by OpenJDK. In theory there is no limit on the length of the contents, or
-	 * the number of subidentifiers, or the length of individual subidentifiers. In practice, supporting
-	 * arbitrary lengths can lead to issues, e.g. denial-of-service attacks when attempting to convert a
-	 * parsed value to its (decimal) string form.
-	 */
+	/// <summary>Implementation limit on the length of the contents octets for an Object Identifier.</summary>
+	/// <remarks>
+	/// We adopt the same value used by OpenJDK. In theory there is no limit on the length of the contents, or
+	/// the number of subidentifiers, or the length of individual subidentifiers. In practice, supporting
+	/// arbitrary lengths can lead to issues, e.g. denial-of-service attacks when attempting to convert a
+	/// parsed value to its (decimal) string form.
+	/// </remarks>
 	private const int MAX_CONTENTS_LENGTH = 4096;
 
 	private const int MAX_IDENTIFIER_LENGTH = MAX_CONTENTS_LENGTH * 4 + 1;
@@ -39,13 +36,10 @@ public partial class DerObjectIdentifier : Asn1Object {
 		return CreatePrimitive(contents, true);
 	}
 
-	/*
-	 * Return an OID from the passed in object
-	 *
-	 * @param obj an ASN1ObjectIdentifier or an object that can be converted into one.
-	 * @return an ASN1ObjectIdentifier instance, or null.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an OID from the passed in object</summary>
+	/// <param name="obj">an ASN1ObjectIdentifier or an object that can be converted into one.</param>
+	/// <returns>an ASN1ObjectIdentifier instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static DerObjectIdentifier GetInstance(object obj) {
 		if (obj == null || obj is DerObjectIdentifier) {
 			return (DerObjectIdentifier)obj;
@@ -67,16 +61,17 @@ public partial class DerObjectIdentifier : Asn1Object {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return an OBJECT IDENTIFIER from a tagged object.
-	 *
-	 * @param taggedObject      the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly
-	 *                 tagged false otherwise.
-	 * @return an ASN1ObjectIdentifier instance, or null.
-	 * @throws IllegalArgumentException if the tagged object cannot
-	 * be converted.
-	 */
+	/// <summary>Return an OBJECT IDENTIFIER from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly
+	///                 tagged false otherwise.
+	/// </param>
+	/// <returns>an ASN1ObjectIdentifier instance, or null.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the tagged object cannot
+	/// be converted.
+	/// </remarks>
 	public static DerObjectIdentifier GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		/*
 		 * TODO[asn1] This block here is for backward compatibility, but should eventually be removed.
@@ -84,7 +79,7 @@ public partial class DerObjectIdentifier : Asn1Object {
 		 * - see https://github.com/bcgit/bc-java/issues/1015
 		 */
 		if (!declaredExplicit && !taggedObject.IsParsed() && taggedObject.HasContextTag()) {
-			Asn1Object @base = taggedObject.GetBaseObject().ToAsn1Object();
+			Asn1Object @base = taggedObject.BaseObject.ToAsn1Object();
 			if (!(@base is DerObjectIdentifier)) {
 				return FromContents(Asn1OctetString.GetInstance(@base).GetOctets());
 			}
@@ -113,11 +108,11 @@ public partial class DerObjectIdentifier : Asn1Object {
 
 	private static readonly ConcurrentMap<DerObjectIdentifier.OidHandle, DerObjectIdentifier> pool = new ConcurrentHashMap<DerObjectIdentifier.OidHandle, DerObjectIdentifier>();
 
-	/*
-	 * The identifier read from empty contents under the "org.bouncycastle.asn1.allow_wrong_oid_enc"
-	 * override. Empty contents are not valid, and no valid contents could stand for them, so they are
-	 * taken as they are: this is the one instance with empty contents, and it lives outside the pool.
-	 */
+	/// <summary>
+	/// The identifier read from empty contents under the "org.bouncycastle.asn1.allow_wrong_oid_enc"
+	/// override. Empty contents are not valid, and no valid contents could stand for them, so they are
+	/// taken as they are: this is the one instance with empty contents, and it lives outside the pool.
+	/// </summary>
 	private static readonly DerObjectIdentifier EMPTY = new DerObjectIdentifier(new byte[0], null, "");
 
 	/*
@@ -134,11 +129,8 @@ public partial class DerObjectIdentifier : Asn1Object {
 
 	private string identifier;
 
-	/*
-	 * Create an OID based on the passed in String.
-	 *
-	 * @param identifier a string representation of an OID.
-	 */
+	/// <summary>Create an OID based on the passed in String.</summary>
+	/// <param name="identifier">a string representation of an OID.</param>
 	public DerObjectIdentifier(string identifier) {
 		CheckIdentifier(identifier);
 		byte[] contents = ParseIdentifier(identifier);
@@ -157,12 +149,9 @@ public partial class DerObjectIdentifier : Asn1Object {
 		this.identifier = identifier;
 	}
 
-	/*
-	 * Return an OID that creates a branch under the current one.
-	 *
-	 * @param branchID node numbers for the new branch.
-	 * @return the OID for the new created branch.
-	 */
+	/// <summary>Return an OID that creates a branch under the current one.</summary>
+	/// <param name="branchID">node numbers for the new branch.</param>
+	/// <returns>the OID for the new created branch.</returns>
 	public virtual DerObjectIdentifier Branch(string branchID) {
 		Asn1RelativeOid.CheckIdentifier(branchID);
 		if (this.contents.Length == 0) {
@@ -188,11 +177,8 @@ public partial class DerObjectIdentifier : Asn1Object {
 		return new DerObjectIdentifier(contents, identifier);
 	}
 
-	/*
-	 * Return the OID as a string.
-	 *
-	 * @return the string representation of the OID carried by this object.
-	 */
+	/// <summary>Return the OID as a string.</summary>
+	/// <returns>the string representation of the OID carried by this object.</returns>
 	public virtual string Id {
 		get {
 			lock (this) {
@@ -204,12 +190,9 @@ public partial class DerObjectIdentifier : Asn1Object {
 		}
 	}
 
-	/*
-	 * Return true if this oid is an extension of the passed in branch - stem.
-	 *
-	 * @param stem the arc or branch that is a possible parent.
-	 * @return true if the branch is on the passed in stem, false otherwise.
-	 */
+	/// <summary>Return true if this oid is an extension of the passed in branch - stem.</summary>
+	/// <param name="stem">the arc or branch that is a possible parent.</param>
+	/// <returns>true if the branch is on the passed in stem, false otherwise.</returns>
 	public virtual bool On(DerObjectIdentifier stem) {
 		byte[] contents = this.contents;
 		byte[] stemContents = stem.contents;
@@ -229,7 +212,7 @@ public partial class DerObjectIdentifier : Asn1Object {
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
 		byte[] encodingContents = malformedContents != null ? malformedContents : contents;
-		@out.WriteEncodingDL(withTag, IBerTags.OBJECT_IDENTIFIER, encodingContents);
+		@out.WriteEncodingDL(withTag, IBerTags.ObjectIdentifier, encodingContents);
 	}
 
 	public override int GetHashCode() {
@@ -417,24 +400,25 @@ public partial class DerObjectIdentifier : Asn1Object {
 		}
 	}
 
-	/*
-	 * Intern will return a reference to a pooled version of this object, unless it
-	 * is not present in which case intern will add it.
-	 * <p>
-	 * The pool is also used by the ASN.1 parsers to limit the number of duplicated OID
-	 * objects in circulation.
-	 * </p>
-	 * <p>
-	 * The pool holds valid encodings only. An identifier parsed from an invalid encoding under the
-	 * "org.bouncycastle.asn1.allow_wrong_oid_enc" override is pooled, and returned, as the identifier it
-	 * was read as: an equal identifier with the valid encoding, and so never this one. The result does not
-	 * carry the encoding as received, so an identifier that is to be re-encoded as it came should not be
-	 * interned. The identifier read from empty contents is a single instance already, and is returned as
-	 * it is.
-	 * </p>
-	 *
-	 * @return a reference to the identifier in the pool.
-	 */
+	/// <summary>
+	/// Intern will return a reference to a pooled version of this object, unless it
+	/// is not present in which case intern will add it.
+	/// </summary>
+	/// <returns>a reference to the identifier in the pool.</returns>
+	/// <remarks>
+	/// <para>
+	/// The pool is also used by the ASN.1 parsers to limit the number of duplicated OID
+	/// objects in circulation.
+	/// </para>
+	/// <para>
+	/// The pool holds valid encodings only. An identifier parsed from an invalid encoding under the
+	/// "org.bouncycastle.asn1.allow_wrong_oid_enc" override is pooled, and returned, as the identifier it
+	/// was read as: an equal identifier with the valid encoding, and so never this one. The result does not
+	/// carry the encoding as received, so an identifier that is to be re-encoded as it came should not be
+	/// interned. The identifier read from empty contents is a single instance already, and is returned as
+	/// it is.
+	/// </para>
+	/// </remarks>
 	public virtual DerObjectIdentifier Intern() {
 		if (contents.Length == 0) {
 			return EMPTY;

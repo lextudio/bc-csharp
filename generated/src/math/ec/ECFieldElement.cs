@@ -84,18 +84,22 @@ public abstract partial class ECFieldElement : IECConstants {
 		return ToBigInteger().ToString(16);
 	}
 
-	public virtual byte[] GetEncoded() {
-		byte[] buf = new byte[GetEncodedLength()];
-		EncodeTo(buf, 0);
-		return buf;
+	public virtual byte[] Encoded {
+		get {
+			byte[] buf = new byte[EncodedLength];
+			EncodeTo(buf, 0);
+			return buf;
+		}
 	}
 
-	public virtual int GetEncodedLength() {
-		return (FieldSize + 7) / 8;
+	public virtual int EncodedLength {
+		get {
+			return (FieldSize + 7) / 8;
+		}
 	}
 
 	public virtual void EncodeTo(byte[] buf, int off) {
-		BigIntegers.AsUnsignedByteArray(ToBigInteger(), buf, off, GetEncodedLength());
+		BigIntegers.AsUnsignedByteArray(ToBigInteger(), buf, off, EncodedLength);
 	}
 }
 
@@ -114,7 +118,7 @@ public partial class FpFieldElement : global::Org.BouncyCastle.Math.EC.AbstractF
 		if (bitLength >= 96) {
 			BigInteger firstWord = p.ShiftRight(bitLength - 64);
 			if (firstWord.LongValue() == -1L) {
-				return IECConstants.ONE.ShiftLeft(bitLength).Subtract(p);
+				return IECConstants.One.ShiftLeft(bitLength).Subtract(p);
 			}
 		}
 		return null;
@@ -130,11 +134,8 @@ public partial class FpFieldElement : global::Org.BouncyCastle.Math.EC.AbstractF
 		return x;
 	}
 
-	/*
-	 * return the field name for this field.
-	 *
-	 * @return the string "Fp".
-	 */
+	/// <summary>return the field name for this field.</summary>
+	/// <returns>the string "Fp".</returns>
 	public override string FieldName {
 		get {
 			return "Fp";
@@ -158,9 +159,9 @@ public partial class FpFieldElement : global::Org.BouncyCastle.Math.EC.AbstractF
 	}
 
 	public override ECFieldElement AddOne() {
-		BigInteger x2 = x.Add(IECConstants.ONE);
+		BigInteger x2 = x.Add(IECConstants.One);
 		if (x2.CompareTo(q) == 0) {
-			x2 = IECConstants.ZERO;
+			x2 = IECConstants.Zero;
 		}
 		return new global::Org.BouncyCastle.Math.EC.FpFieldElement(q, r, x2);
 	}
@@ -229,10 +230,10 @@ public partial class FpFieldElement : global::Org.BouncyCastle.Math.EC.AbstractF
 	}
 
 	// D.1.4 91
-	/*
-	 * return a sqrt root - the routine verifies that the calculation
-	 * returns the right value - if none exists it returns null.
-	 */
+	/// <summary>
+	/// return a sqrt root - the routine verifies that the calculation
+	/// returns the right value - if none exists it returns null.
+	/// </summary>
 	public override ECFieldElement Sqrt() {
 		if (this.IsZero || this.IsOne) {
 			return this;
@@ -243,30 +244,30 @@ public partial class FpFieldElement : global::Org.BouncyCastle.Math.EC.AbstractF
 		// note: even though this class implements ECConstants don't be tempted to
 		// remove the explicit declaration, some J2ME environments don't cope.
 		if (q.TestBit(1)) {
-			BigInteger e = q.ShiftRight(2).Add(IECConstants.ONE);
+			BigInteger e = q.ShiftRight(2).Add(IECConstants.One);
 			return CheckSqrt(new global::Org.BouncyCastle.Math.EC.FpFieldElement(q, r, x.ModPow(e, q)));
 		}
 		if (q.TestBit(2)) {
 			BigInteger t1 = x.ModPow(q.ShiftRight(3), q);
 			BigInteger t2 = ModMult(t1, x);
 			BigInteger t3 = ModMult(t2, t1);
-			if (t3.Equals(IECConstants.ONE)) {
+			if (t3.Equals(IECConstants.One)) {
 				return CheckSqrt(new global::Org.BouncyCastle.Math.EC.FpFieldElement(q, r, t2));
 			}
 			// TODO This is constant and could be precomputed
-			BigInteger t4 = IECConstants.TWO.ModPow(q.ShiftRight(2), q);
+			BigInteger t4 = IECConstants.Two.ModPow(q.ShiftRight(2), q);
 			BigInteger y = ModMult(t2, t4);
 			return CheckSqrt(new global::Org.BouncyCastle.Math.EC.FpFieldElement(q, r, y));
 		}
 		// q == 8m + 1
 		BigInteger legendreExponent = q.ShiftRight(1);
-		if (!(x.ModPow(legendreExponent, q).Equals(IECConstants.ONE))) {
+		if (!(x.ModPow(legendreExponent, q).Equals(IECConstants.One))) {
 			return null;
 		}
 		BigInteger X = this.x;
 		BigInteger fourX = ModDouble(ModDouble(X));
-		BigInteger k = legendreExponent.Add(IECConstants.ONE);
-		BigInteger qMinusOne = q.Subtract(IECConstants.ONE);
+		BigInteger k = legendreExponent.Add(IECConstants.One);
+		BigInteger qMinusOne = q.Subtract(IECConstants.One);
 		BigInteger U;
 		BigInteger V;
 		System.Random rand = new System.Random();
@@ -281,7 +282,7 @@ public partial class FpFieldElement : global::Org.BouncyCastle.Math.EC.AbstractF
 			if (ModMult(V, V).Equals(fourX)) {
 				return new global::Org.BouncyCastle.Math.EC.FpFieldElement(q, r, ModHalfAbs(V));
 			}
-		} while (U.Equals(IECConstants.ONE) || U.Equals(qMinusOne));
+		} while (U.Equals(IECConstants.One) || U.Equals(qMinusOne));
 		return null;
 	}
 
@@ -292,13 +293,13 @@ public partial class FpFieldElement : global::Org.BouncyCastle.Math.EC.AbstractF
 	internal BigInteger[] LucasSequence(BigInteger P, BigInteger Q, BigInteger k) {
 		// TODO Research and apply "common-multiplicand multiplication here"
 		int n = k.BitLength();
-		int s = k.GetLowestSetBit();
+		int s = k.LowestSetBit;
 		// assert k.testBit(s);
-		BigInteger Uh = IECConstants.ONE;
-		BigInteger Vl = IECConstants.TWO;
+		BigInteger Uh = IECConstants.One;
+		BigInteger Vl = IECConstants.Two;
 		BigInteger Vh = P;
-		BigInteger Ql = IECConstants.ONE;
-		BigInteger Qh = IECConstants.ONE;
+		BigInteger Ql = IECConstants.One;
+		BigInteger Qh = IECConstants.One;
 		for (int j = n - 1; j >= s + 1; --j) {
 			Ql = ModMult(Ql, Qh);
 			if (k.TestBit(j)) {
@@ -372,7 +373,7 @@ public partial class FpFieldElement : global::Org.BouncyCastle.Math.EC.AbstractF
 				x = x.Abs();
 			}
 			int qLen = q.BitLength();
-			bool rIsOne = r.Equals(IECConstants.ONE);
+			bool rIsOne = r.Equals(IECConstants.One);
 			while (x.BitLength() > (qLen + 1)) {
 				BigInteger u = x.ShiftRight(qLen);
 				BigInteger v = x.Subtract(u.ShiftLeft(qLen));
@@ -476,47 +477,41 @@ public abstract partial class AbstractF2mFieldElement : ECFieldElement {
 	}
 }
 
-/*
- * Class representing the Elements of the finite field
- * <code>F<sub>2<sup>m</sup></sub></code> in polynomial basis (PB)
- * representation. Both trinomial (TPB) and pentanomial (PPB) polynomial
- * basis representations are supported. Gaussian normal basis (GNB)
- * representation is not supported.
- */
+/// <summary>
+/// Class representing the Elements of the finite field
+/// <c>F2m</c> in polynomial basis (PB)
+/// representation. Both trinomial (TPB) and pentanomial (PPB) polynomial
+/// basis representations are supported. Gaussian normal basis (GNB)
+/// representation is not supported.
+/// </summary>
 public partial class F2mFieldElement : global::Org.BouncyCastle.Math.EC.AbstractF2mFieldElement {
-	/*
-	 * Indicates gaussian normal basis representation (GNB). Number chosen
-	 * according to X9.62. GNB is not implemented at present.
-	 */
+	/// <summary>
+	/// Indicates gaussian normal basis representation (GNB). Number chosen
+	/// according to X9.62. GNB is not implemented at present.
+	/// </summary>
 	public const int Gnb = 1;
 
-	/*
-	 * Indicates trinomial basis representation (TPB). Number chosen
-	 * according to X9.62.
-	 */
+	/// <summary>
+	/// Indicates trinomial basis representation (TPB). Number chosen
+	/// according to X9.62.
+	/// </summary>
 	public const int Tpb = 2;
 
-	/*
-	 * Indicates pentanomial basis representation (PPB). Number chosen
-	 * according to X9.62.
-	 */
+	/// <summary>
+	/// Indicates pentanomial basis representation (PPB). Number chosen
+	/// according to X9.62.
+	/// </summary>
 	public const int Ppb = 3;
 
-	/*
-	 * TPB or PPB.
-	 */
+	/// <summary>TPB or PPB.</summary>
 	internal int representation;
 
-	/*
-	 * The exponent <code>m</code> of <code>F<sub>2<sup>m</sup></sub></code>.
-	 */
+	/// <summary>The exponent <c>m</c> of <c>F2m</c>.</summary>
 	internal int m;
 
 	internal int[] ks;
 
-	/*
-	 * The <code>LongArray</code> holding the bits.
-	 */
+	/// <summary>The <c>LongArray</c> holding the bits.</summary>
 	internal LongArray x;
 
 	internal F2mFieldElement(int m, int[] ks, LongArray x) {
@@ -657,62 +652,62 @@ public partial class F2mFieldElement : global::Org.BouncyCastle.Math.EC.Abstract
 		return (x.IsZero() || x.IsOne()) ? this : SquarePow(m - 1);
 	}
 
-	/*
-	 * @return the representation of the field
-	 * <code>F<sub>2<sup>m</sup></sub></code>, either of
-	 * TPB (trinomial
-	 * basis representation) or
-	 * PPB (pentanomial
-	 * basis representation).
-	 */
+	/// <returns>
+	/// the representation of the field
+	/// <c>F2m</c>, either of
+	/// TPB (trinomial
+	/// basis representation) or
+	/// PPB (pentanomial
+	/// basis representation).
+	/// </returns>
 	public virtual int Representation {
 		get {
 			return this.representation;
 		}
 	}
 
-	/*
-	 * @return the degree <code>m</code> of the reduction polynomial
-	 * <code>f(z)</code>.
-	 */
+	/// <returns>
+	/// the degree <c>m</c> of the reduction polynomial
+	/// <c>f(z)</c>.
+	/// </returns>
 	public virtual int M {
 		get {
 			return this.m;
 		}
 	}
 
-	/*
-	 * @return TPB: The integer <code>k</code> where <code>x<sup>m</sup> +
-	 * x<sup>k</sup> + 1</code> represents the reduction polynomial
-	 * <code>f(z)</code>.<br>
-	 * PPB: The integer <code>k1</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.<br>
-	 */
+	/// <returns>
+	/// TPB: The integer <c>k</c> where <c>xm +
+	/// xk + 1</c> represents the reduction polynomial
+	/// <c>f(z)</c>.
+	/// PPB: The integer <c>k1</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </returns>
 	public virtual int K1 {
 		get {
 			return this.ks[0];
 		}
 	}
 
-	/*
-	 * @return TPB: Always returns <code>0</code><br>
-	 * PPB: The integer <code>k2</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.<br>
-	 */
+	/// <returns>
+	/// TPB: Always returns <c>0</c>
+	/// PPB: The integer <c>k2</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </returns>
 	public virtual int K2 {
 		get {
 			return this.ks.Length >= 2 ? this.ks[1] : 0;
 		}
 	}
 
-	/*
-	 * @return TPB: Always set to <code>0</code><br>
-	 * PPB: The integer <code>k3</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.<br>
-	 */
+	/// <returns>
+	/// TPB: Always set to <c>0</c>
+	/// PPB: The integer <c>k3</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </returns>
 	public virtual int K3 {
 		get {
 			return this.ks.Length >= 3 ? this.ks[2] : 0;

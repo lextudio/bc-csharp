@@ -9,67 +9,69 @@ using IMessageExpansion = Org.BouncyCastle.Crypto.Hash2curve.IMessageExpansion;
 using Sha256Digest = Org.BouncyCastle.Crypto.Digests.Sha256Digest;
 using XmdMessageExpansion = Org.BouncyCastle.Crypto.Hash2curve.Impl.XmdMessageExpansion;
 
-/*
- * Implementation of the BLS12381G2_XMD:SHA-256_SSWU_RO_ hash-to-curve suite
- * (RFC 9380 sec. 8.8.2): a deterministic, uniform map from a byte string and
- * a domain-separation tag to a point in the BLS12-381 G2 prime-order
- * subgroup.
- * <p>
- * Pipeline:
- * <ol>
- *   <li>{@code expand_message_xmd(msg, dst, 256)} produces 256 bytes (count=2,
- *       m=2, L=64).</li>
- *   <li>The bytes are split into two Fp^2 elements u[0], u[1].</li>
- *   <li>Each is run through SSWU on the 3-isogenous helper curve E' (with
- *       A' = 240*I, B' = 1012*(1+I), Z = -(2+I)).</li>
- *   <li>The results are mapped to E by the iso_3 rational map (RFC 9380
- *       App. E.3).</li>
- *   <li>The two G2 points are added, and the cofactor is cleared by
- *       scalar-multiplication by h_eff.</li>
- * </ol>
- */
+/// <summary>
+/// Implementation of the BLS12381G2_XMD:SHA-256_SSWU_RO_ hash-to-curve suite
+/// (RFC 9380 sec. 8.8.2): a deterministic, uniform map from a byte string and
+/// a domain-separation tag to a point in the BLS12-381 G2 prime-order
+/// subgroup.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Pipeline:
+/// </para><list type="number">
+///   <item><description><c>expand_message_xmd(msg, dst, 256)</c> produces 256 bytes (count=2,
+///       m=2, L=64).</description></item>
+///   <item><description>The bytes are split into two Fp^2 elements u[0], u[1].</description></item>
+///   <item><description>Each is run through SSWU on the 3-isogenous helper curve E' (with
+///       A' = 240*I, B' = 1012*(1+I), Z = -(2+I)).</description></item>
+///   <item><description>The results are mapped to E by the iso_3 rational map (RFC 9380
+///       App. E.3).</description></item>
+///   <item><description>The two G2 points are added, and the cofactor is cleared by
+///       scalar-multiplication by h_eff.</description></item>
+/// </list>
+/// </remarks>
 public partial class Bls12_381G2HashToCurve {
 	private const int L = 64;
 
 	private const int K = 128;
 
-	/* A' coefficient of the SSWU helper curve E': 240 * I. */
+	/// <summary>A' coefficient of the SSWU helper curve E': 240 * I.</summary>
 	private static readonly Fp2Element A_PRIME;
 
-	/* B' coefficient of E': 1012 * (1 + I). */
+	/// <summary>B' coefficient of E': 1012 * (1 + I).</summary>
 	private static readonly Fp2Element B_PRIME;
 
-	/* SSWU Z parameter: -(2 + I). */
+	/// <summary>SSWU Z parameter: -(2 + I).</summary>
 	private static readonly Fp2Element Z;
 
-	/* (p + 1) / 4: in Fp, a^((p+1)/4) is a square root of a whenever a is a square (p = 3 mod 4). */
+	/// <summary>(p + 1) / 4: in Fp, a^((p+1)/4) is a square root of a whenever a is a square (p = 3 mod 4).</summary>
 	private static readonly BigInteger SQRT_EXP;
 
-	/* (p - 3) / 4: an inverse square root exponent, up to the quadratic character of the input. */
+	/// <summary>(p - 3) / 4: an inverse square root exponent, up to the quadratic character of the input.</summary>
 	private static readonly BigInteger INV_SQRT_EXP;
 
-	/* 1/2 in Fp. */
+	/// <summary>1/2 in Fp.</summary>
 	private static readonly BigInteger HALF;
 
-	/*
-	 * A square root of -N(Z) = -5 in Fp. Z is not a square in Fp^2, so its norm 5
-	 * is not a square in Fp; neither is -1 (p = 3 mod 4), so -5 is.
-	 */
+	/// <summary>
+	/// A square root of -N(Z) = -5 in Fp. Z is not a square in Fp^2, so its norm 5
+	/// is not a square in Fp; neither is -1 (p = 3 mod 4), so -5 is.
+	/// </summary>
 	private static readonly BigInteger SQRT_MINUS_NORM_Z;
 
-	/* The BLS12-381 parameter x = -0xd201000000010000 (RFC 9380 App. G.3 c1). */
+	/// <summary>The BLS12-381 parameter x = -0xd201000000010000 (RFC 9380 App. G.3 c1).</summary>
 	private static readonly BigInteger X;
 
-	/* iso_3 x_num coefficients k_(1,0..3). */
+	/// <summary>iso_3 x_num coefficients k_(1,0..3).</summary>
 	private static readonly Fp2Element[] K1;
 
-	/* iso_3 x_den coefficients k_(2,0..1) (leading 1 is implicit per RFC 9380). */
+	/// <summary>iso_3 x_den coefficients k_(2,0..1) (leading 1 is implicit per RFC 9380).</summary>
 	private static readonly Fp2Element[] K2;
 
-	/* iso_3 y_num coefficients k_(3,0..3). */
+	/// <summary>iso_3 y_num coefficients k_(3,0..3).</summary>
 	private static readonly Fp2Element[] K3;
 
-	/* iso_3 y_den coefficients k_(4,0..2) (leading 1 is implicit per RFC 9380). */
+	/// <summary>iso_3 y_den coefficients k_(4,0..2) (leading 1 is implicit per RFC 9380).</summary>
 	private static readonly Fp2Element[] K4;
 
 	private readonly byte[] dst;
@@ -89,14 +91,14 @@ public partial class Bls12_381G2HashToCurve {
 		return ClearCofactor(r);
 	}
 
-	/*
-	 * {@code h_eff * P} by the endomorphism method of Budroni and Pintore
-	 * (RFC 9380 App. G.3, {@code clear_cofactor_bls12381_g2}):
-	 * {@code [x^2 - x - 1]P + [x - 1]psi(P) + psi^2(2P)}, using two scalar
-	 * multiplications by the 64-bit x instead of one by the 636-bit
-	 * {@code h_eff}. Package-private so the test tree can check it against
-	 * {@code P.multiply(BLS12_381G2.H_EFF)}.
-	 */
+	/// <summary>
+	/// <c>h_eff * P</c> by the endomorphism method of Budroni and Pintore
+	/// (RFC 9380 App. G.3, <c>clear_cofactor_bls12381_g2</c>):
+	/// <c>[x^2 - x - 1]P + [x - 1]psi(P) + psi^2(2P)</c>, using two scalar
+	/// multiplications by the 64-bit x instead of one by the 636-bit
+	/// <c>h_eff</c>. Package-private so the test tree can check it against
+	/// <c>P.multiply(BLS12_381G2.H_EFF)</c>.
+	/// </summary>
 	internal static Bls12_381G2Point ClearCofactor(Bls12_381G2Point p) {
 		Bls12_381G2Point t1 = p.Multiply(X);
 		Bls12_381G2Point t2 = Bls12_381SubgroupCheck.PsiG2(p);
@@ -107,11 +109,11 @@ public partial class Bls12_381G2HashToCurve {
 		return t3.Add(p.Negate());
 	}
 
-	/*
-	 * Stage 1: expands {@code message} into two Fp&sup2; field elements per
-	 * RFC 9380 sec. 5.3. Exposed for layered testing and for callers that
-	 * want the raw field elements without the curve mapping.
-	 */
+	/// <summary>
+	/// Stage 1: expands <c>message</c> into two Fp&amp;sup2; field elements per
+	/// RFC 9380 sec. 5.3. Exposed for layered testing and for callers that
+	/// want the raw field elements without the curve mapping.
+	/// </summary>
 	public virtual Fp2Element[] HashToField(byte[] message) {
 		byte[] uniformBytes = messageExpansion.ExpandMessage(message, dst, 2 * 2 * L);
 		Fp2Element[] u = new Fp2Element[2];
@@ -123,18 +125,18 @@ public partial class Bls12_381G2HashToCurve {
 		return u;
 	}
 
-	/*
-	 * Stages 2-3: simplified SWU on E' followed by iso_3 to E. Package-private
-	 * so the test tree can check the RFC 9380 Q0 / Q1 intermediate values;
-	 * returns a point on E that has not yet had its cofactor cleared, so it is
-	 * generally not in the prime-order subgroup.
-	 */
+	/// <summary>
+	/// Stages 2-3: simplified SWU on E' followed by iso_3 to E. Package-private
+	/// so the test tree can check the RFC 9380 Q0 / Q1 intermediate values;
+	/// returns a point on E that has not yet had its cofactor cleared, so it is
+	/// generally not in the prime-order subgroup.
+	/// </summary>
 	internal virtual Bls12_381G2Point MapToCurveAndIso3(Fp2Element u) {
 		// Simplified SWU on E' (RFC 9380 sec. F.2 / 6.6.3).
 		Fp2Element tv1 = Z.Mul(u.Square());
 		Fp2Element tv2 = tv1.Square().Add(tv1);
-		Fp2Element tv3 = B_PRIME.Mul(tv2.Add(Fp2Element.ONE));
-		Fp2Element tv4 = A_PRIME.Mul(tv2.IsZero() ? Z : tv2.Neg());
+		Fp2Element tv3 = B_PRIME.Mul(tv2.Add(Fp2Element.One));
+		Fp2Element tv4 = A_PRIME.Mul(tv2.IsZero ? Z : tv2.Neg());
 		Fp2Element gx1Num = tv3.Square().Add(A_PRIME.Mul(tv4.Square())).Mul(tv3).Add(B_PRIME.Mul(tv4.Square().Mul(tv4)));
 		Fp2Element gx1Den = tv4.Square().Mul(tv4);
 		// gx1 = gx1Num / gx1Den = gx1Num * gx1Den / gx1Den^2, so sqrt(gx1) =
@@ -169,23 +171,24 @@ public partial class Bls12_381G2HashToCurve {
 		return Bls12_381G2Point.OfUnchecked(x, y);
 	}
 
-	/*
-	 * Sets {@code root[0]} to a square root of {@code w} and returns true when
-	 * {@code w} is a square in Fp^2; otherwise sets it to a square root of
-	 * {@code Z * w} (a square, as Z is not) and returns false. This is
-	 * RFC 9380's {@code sqrt_ratio(w, 1)} up to the choice of root.
-	 * <p>
-	 * Works in Fp, as p = 3 (mod 4) allows: {@code a + b*I} is a square exactly
-	 * when its norm {@code a^2 + b^2} is a square in Fp, and then, with
-	 * {@code g = sqrt(a^2 + b^2)}, one of {@code (a + g)/2} and {@code (a - g)/2}
-	 * is a square {@code x0^2} and {@code x0 + (b / 2x0)*I} is a root. An
-	 * inverse square root gives both coordinates with one further exponentiation
-	 * and no inversion (see {@link #sqrtOfSquare}). That costs two exponentiations
-	 * in Fp, against the two or three over Fp^2 (one with a 762-bit exponent) of
-	 * {@link Fp2Element#isSquare} and {@link Fp2Element#sqrtOrNull}. Variable time,
-	 * like the rest of this class; the input is derived from the public message.
-	 * Package-private for the test tree.
-	 */
+	/// <summary>
+	/// Sets <c>root[0]</c> to a square root of <c>w</c> and returns true when
+	/// <c>w</c> is a square in Fp^2; otherwise sets it to a square root of
+	/// <c>Z * w</c> (a square, as Z is not) and returns false. This is
+	/// RFC 9380's <c>sqrt_ratio(w, 1)</c> up to the choice of root.
+	/// </summary>
+	/// <remarks>
+	/// Works in Fp, as p = 3 (mod 4) allows: <c>a + b*I</c> is a square exactly
+	/// when its norm <c>a^2 + b^2</c> is a square in Fp, and then, with
+	/// <c>g = sqrt(a^2 + b^2)</c>, one of <c>(a + g)/2</c> and <c>(a - g)/2</c>
+	/// is a square <c>x0^2</c> and <c>x0 + (b / 2x0)*I</c> is a root. An
+	/// inverse square root gives both coordinates with one further exponentiation
+	/// and no inversion (see <c>sqrtOfSquare</c>). That costs two exponentiations
+	/// in Fp, against the two or three over Fp^2 (one with a 762-bit exponent) of
+	/// <see cref="Fp2Element.IsSquare"/> and <see cref="Fp2Element.SqrtOrNull"/>. Variable time,
+	/// like the rest of this class; the input is derived from the public message.
+	/// Package-private for the test tree.
+	/// </remarks>
 	internal static bool SqrtOrSqrtZ(Fp2Element w, Fp2Element[] root) {
 		BigInteger p = Fp2Element.P;
 		BigInteger a = w.C0();
@@ -204,19 +207,18 @@ public partial class Bls12_381G2HashToCurve {
 		return isSquare;
 	}
 
-	/*
-	 * A square root of the square {@code a + b*I}, given a square root {@code g} of its norm.
-	 * <p>
-	 * For {@code b != 0}, {@code delta = (a + g)/2} is nonzero, as
-	 * {@code (a + g)/2 * (a - g)/2 = -b^2/4}. With {@code t = delta^((p-3)/4)},
-	 * {@code epsilon = delta * t^2} is 1 or -1 (Euler's criterion), and
-	 * {@code c = delta * t}, {@code d = b * t/2} satisfy {@code c^2 - d^2 = epsilon * a}
-	 * and {@code 2*c*d = epsilon * b}, so {@code (c + d*I)^2 = epsilon * (a + b*I)}:
-	 * the root is {@code c + d*I} when {@code c^2 = delta} (epsilon = 1) and
-	 * {@code -I * (c + d*I) = d - c*I} otherwise. The method is from Michael Scott,
-	 * "A note on the calculation of some functions in finite fields: Tricks of
-	 * the Trade", IACR ePrint 2020/1497.
-	 */
+	/// <summary>A square root of the square <c>a + b*I</c>, given a square root <c>g</c> of its norm.</summary>
+	/// <remarks>
+	/// For <c>b != 0</c>, <c>delta = (a + g)/2</c> is nonzero, as
+	/// <c>(a + g)/2 * (a - g)/2 = -b^2/4</c>. With <c>t = delta^((p-3)/4)</c>,
+	/// <c>epsilon = delta * t^2</c> is 1 or -1 (Euler's criterion), and
+	/// <c>c = delta * t</c>, <c>d = b * t/2</c> satisfy <c>c^2 - d^2 = epsilon * a</c>
+	/// and <c>2*c*d = epsilon * b</c>, so <c>(c + d*I)^2 = epsilon * (a + b*I)</c>:
+	/// the root is <c>c + d*I</c> when <c>c^2 = delta</c> (epsilon = 1) and
+	/// <c>-I * (c + d*I) = d - c*I</c> otherwise. The method is from Michael Scott,
+	/// "A note on the calculation of some functions in finite fields: Tricks of
+	/// the Trade", IACR ePrint 2020/1497.
+	/// </remarks>
 	private static Fp2Element SqrtOfSquare(BigInteger a, BigInteger b, BigInteger g) {
 		BigInteger p = Fp2Element.P;
 		if (b.Signum() == 0) {
@@ -239,9 +241,7 @@ public partial class Bls12_381G2HashToCurve {
 		return Fp2Element.Of(d, p.Subtract(c));
 	}
 
-	/*
-	 * Horner evaluation of {@code coeffs[n-1]*x^(n-1) + ... + coeffs[1]*x + coeffs[0]}.
-	 */
+	/// <summary>Horner evaluation of <c>coeffs[n-1]*x^(n-1) + ... + coeffs[1]*x + coeffs[0]</c>.</summary>
 	private static Fp2Element Horner(Fp2Element[] coeffs, Fp2Element x) {
 		Fp2Element acc = coeffs[coeffs.Length - 1];
 		for (int i = coeffs.Length - 2; i >= 0; --i) {
@@ -255,7 +255,7 @@ public partial class Bls12_381G2HashToCurve {
 		B_PRIME = Fp2Element.Of(1012, 1012);
 		Z = Fp2Element.Of(-2, -1);
 		SQRT_EXP = Fp2Element.P.Add(BigInteger.ONE).ShiftRight(2);
-		INV_SQRT_EXP = Fp2Element.P.Subtract(BigIntegers.THREE).ShiftRight(2);
+		INV_SQRT_EXP = Fp2Element.P.Subtract(BigIntegers.Three).ShiftRight(2);
 		HALF = BigInteger.ValueOf(2).ModInverse(Fp2Element.P);
 		{
 			BigInteger p = Fp2Element.P;

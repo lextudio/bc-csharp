@@ -12,36 +12,35 @@ using ParametersWithSalt = Org.BouncyCastle.Crypto.Parameters.ParametersWithSalt
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * ISO9796-2 - mechanism using a hash function with recovery (scheme 2 and 3).
- * <p>
- * Note: the usual length for the salt is the length of the hash
- * function used in bytes.
- */
+/// <summary>ISO9796-2 - mechanism using a hash function with recovery (scheme 2 and 3).</summary>
+/// <remarks>
+/// Note: the usual length for the salt is the length of the hash
+/// function used in bytes.
+/// </remarks>
 public partial class Iso9796d2PssSigner : ISignerWithRecovery {
-	/* @deprecated use ISOTrailers */
-	public const int TRAILER_IMPLICIT = 0xBC;
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
+	public const int TrailerImplicit = 0xBC;
 
-	/* @deprecated use ISOTrailers */
-	public const int TRAILER_RIPEMD160 = 0x31CC;
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
+	public const int TrailerRipemd160 = 0x31CC;
 
-	/* @deprecated use ISOTrailers */
-	public const int TRAILER_RIPEMD128 = 0x32CC;
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
+	public const int TrailerRipemd128 = 0x32CC;
 
-	/* @deprecated use ISOTrailers */
-	public const int TRAILER_SHA1 = 0x33CC;
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
+	public const int TrailerSha1 = 0x33CC;
 
-	/* @deprecated use ISOTrailers */
-	public const int TRAILER_SHA256 = 0x34CC;
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
+	public const int TrailerSha256 = 0x34CC;
 
-	/* @deprecated use ISOTrailers */
-	public const int TRAILER_SHA512 = 0x35CC;
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
+	public const int TrailerSha512 = 0x35CC;
 
-	/* @deprecated use ISOTrailers */
-	public const int TRAILER_SHA384 = 0x36CC;
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
+	public const int TrailerSha384 = 0x36CC;
 
-	/* @deprecated use ISOTrailers */
-	public const int TRAILER_WHIRLPOOL = 0x37CC;
+	/// <remarks>Deprecated. use ISOTrailers</remarks>
+	public const int TrailerWhirlpool = 0x37CC;
 
 	private IDigest digest;
 
@@ -77,21 +76,18 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 
 	private int preTLength;
 
-	/*
-	 * Generate a signer with either implicit or explicit trailers for ISO9796-2, scheme 2 or 3.
-	 *
-	 * @param cipher     base cipher to use for signature creation/verification
-	 * @param digest     digest to use.
-	 * @param saltLength length of salt in bytes.
-	 * @param implicit   whether or not the trailer is implicit or gives the hash.
-	 */
+	/// <summary>Generate a signer with either implicit or explicit trailers for ISO9796-2, scheme 2 or 3.</summary>
+	/// <param name="cipher">base cipher to use for signature creation/verification</param>
+	/// <param name="digest">digest to use.</param>
+	/// <param name="saltLength">length of salt in bytes.</param>
+	/// <param name="implicit">whether or not the trailer is implicit or gives the hash.</param>
 	public Iso9796d2PssSigner(IAsymmetricBlockCipher cipher, IDigest digest, int saltLength, bool @implicit) {
 		this.cipher = cipher;
 		this.digest = digest;
 		this.hLen = digest.GetDigestSize();
 		this.saltLength = saltLength;
 		if (@implicit) {
-			trailer = IsoTrailers.TRAILER_IMPLICIT;
+			trailer = IsoTrailers.TrailerImplicit;
 		}
 		else {
 			int? trailerObj = IsoTrailers.GetTrailer(digest);
@@ -104,27 +100,25 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		}
 	}
 
-	/*
-	 * Constructor for a signer with an explicit digest trailer.
-	 *
-	 * @param cipher     cipher to use.
-	 * @param digest     digest to sign with.
-	 * @param saltLength length of salt in bytes.
-	 */
+	/// <summary>Constructor for a signer with an explicit digest trailer.</summary>
+	/// <param name="cipher">cipher to use.</param>
+	/// <param name="digest">digest to sign with.</param>
+	/// <param name="saltLength">length of salt in bytes.</param>
 	public Iso9796d2PssSigner(IAsymmetricBlockCipher cipher, IDigest digest, int saltLength) : this(cipher, digest, saltLength, false) {
 	}
 
-	/*
-	 * Initialise the signer.
-	 *
-	 * @param forSigning true if for signing, false if for verification.
-	 * @param param      parameters for signature generation/verification. If the
-	 *                   parameters are for generation they should be a ParametersWithRandom,
-	 *                   a ParametersWithSalt, or just an RSAKeyParameters object. If RSAKeyParameters
-	 *                   are passed in a SecureRandom will be created.
-	 * @throws IllegalArgumentException if wrong parameter type or a fixed
-	 * salt is passed in which is the wrong length.
-	 */
+	/// <summary>Initialise the signer.</summary>
+	/// <param name="forSigning">true if for signing, false if for verification.</param>
+	/// <param name="param">
+	/// parameters for signature generation/verification. If the
+	///                   parameters are for generation they should be a ParametersWithRandom,
+	///                   a ParametersWithSalt, or just an RSAKeyParameters object. If RSAKeyParameters
+	///                   are passed in a SecureRandom will be created.
+	/// </param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if wrong parameter type or a fixed
+	/// salt is passed in which is the wrong length.
+	/// </remarks>
 	public virtual void Init(bool forSigning, ICipherParameters param) {
 		RsaKeyParameters kParam;
 		int lengthOfSalt = saltLength;
@@ -138,7 +132,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 			ParametersWithSalt p = (ParametersWithSalt)param;
 			kParam = (RsaKeyParameters)p.Parameters;
 			random = null;
-			standardSalt = p.GetSalt();
+			standardSalt = p.Salt;
 			lengthOfSalt = standardSalt.Length;
 			if (standardSalt.Length != saltLength) {
 				throw new System.ArgumentException("Fixed salt is of wrong length");
@@ -146,13 +140,13 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		}
 		else {
 			kParam = (RsaKeyParameters)param;
-			random = forSigning ? CryptoServicesRegistrar.GetSecureRandom() : null;
+			random = forSigning ? CryptoServicesRegistrar.SecureRandom : null;
 			standardSalt = null;
 		}
 		cipher.Init(forSigning, kParam);
 		keyBits = kParam.Modulus.BitLength();
 		block = new byte[(keyBits + 7) / 8];
-		if (trailer == IsoTrailers.TRAILER_IMPLICIT) {
+		if (trailer == IsoTrailers.TrailerImplicit) {
 			mBuf = new byte[block.Length - digest.GetDigestSize() - lengthOfSalt - 1 - 1];
 		}
 		else {
@@ -161,9 +155,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		Reset();
 	}
 
-	/*
-	 * compare two byte arrays - constant time
-	 */
+	/// <summary>compare two byte arrays - constant time</summary>
 	private bool IsSameAs(byte[] a, byte[] b) {
 		bool isOkay = true;
 		if (messageLength != b.Length) {
@@ -177,9 +169,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		return isOkay;
 	}
 
-	/*
-	 * clear possible sensitive data
-	 */
+	/// <summary>clear possible sensitive data</summary>
 	private void ClearBlock(byte[] block) {
 		for (int i = 0; i != block.Length; i++) {
 			block[i] = 0;
@@ -207,7 +197,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 			if (trailerObj != null) {
 				int trailer = trailerObj.IntValue();
 				if (sigTrail != trailer) {
-					if (!(trailer == IsoTrailers.TRAILER_SHA512_256 && sigTrail == 0x40CC)) {
+					if (!(trailer == IsoTrailers.TrailerSha512_256 && sigTrail == 0x40CC)) {
 						throw new System.InvalidOperationException("signer initialised with wrong digest for trailer " + sigTrail);
 					}
 				}
@@ -252,9 +242,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		preTLength = tLength;
 	}
 
-	/*
-	 * update the internal digest with the byte b
-	 */
+	/// <summary>update the internal digest with the byte b</summary>
 	public virtual void Update(byte b) {
 		if (preSig == null && messageLength < mBuf.Length) {
 			mBuf[messageLength++] = b;
@@ -264,9 +252,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		}
 	}
 
-	/*
-	 * update the internal digest with the byte array in
-	 */
+	/// <summary>update the internal digest with the byte array in</summary>
 	public virtual void BlockUpdate(byte[] @in, int off, int len) {
 		if (preSig == null) {
 			while (len > 0 && messageLength < mBuf.Length) {
@@ -280,9 +266,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		}
 	}
 
-	/*
-	 * reset the internal state
-	 */
+	/// <summary>reset the internal state</summary>
 	public virtual void Reset() {
 		digest.Reset();
 		messageLength = 0;
@@ -301,10 +285,10 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		}
 	}
 
-	/*
-	 * generate a signature for the loaded message using the key we were
-	 * initialised with.
-	 */
+	/// <summary>
+	/// generate a signature for the loaded message using the key we were
+	/// initialised with.
+	/// </summary>
 	public virtual byte[] GenerateSignature() {
 		int digSize = digest.GetDigestSize();
 		byte[] m2Hash = new byte[digSize];
@@ -326,7 +310,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		byte[] hash = new byte[digest.GetDigestSize()];
 		digest.DoFinal(hash, 0);
 		int tLength = 2;
-		if (trailer == IsoTrailers.TRAILER_IMPLICIT) {
+		if (trailer == IsoTrailers.TrailerImplicit) {
 			tLength = 1;
 		}
 		int off = block.Length - messageLength - salt.Length - hLen - tLength - 1;
@@ -338,8 +322,8 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 			block[i] ^= dbMask[i];
 		}
 		JavaSystem.Arraycopy(hash, 0, block, block.Length - hLen - tLength, hLen);
-		if (trailer == IsoTrailers.TRAILER_IMPLICIT) {
-			block[block.Length - 1] = unchecked((byte)IsoTrailers.TRAILER_IMPLICIT);
+		if (trailer == IsoTrailers.TrailerImplicit) {
+			block[block.Length - 1] = unchecked((byte)IsoTrailers.TrailerImplicit);
 		}
 		else {
 			block[block.Length - 2] = (byte)(trailer >>> 8);
@@ -356,10 +340,10 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		return b;
 	}
 
-	/*
-	 * return true if the signature represents a ISO9796-2 signature
-	 * for the passed in message.
-	 */
+	/// <summary>
+	/// return true if the signature represents a ISO9796-2 signature
+	/// for the passed in message.
+	/// </summary>
 	public virtual bool VerifySignature(byte[] signature) {
 		//
 		// calculate H(m2)
@@ -439,30 +423,26 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		return true;
 	}
 
-	/*
-	 * Return true if the full message was recoveredMessage.
-	 *
-	 * @return true on full message recovery, false otherwise, or if not sure.
-	 * @see org.bouncycastle.crypto.SignerWithRecovery#hasFullMessage()
-	 */
+	/// <summary>Return true if the full message was recoveredMessage.</summary>
+	/// <returns>true on full message recovery, false otherwise, or if not sure.</returns>
+	/// <seealso cref="ISignerWithRecovery.HasFullMessage"/>
 	public virtual bool HasFullMessage() {
 		return fullMessage;
 	}
 
-	/*
-	 * Return a reference to the recoveredMessage message, either as it was added
-	 * to a just generated signature, or extracted from a verified one.
-	 *
-	 * @return the full/partial recoveredMessage message.
-	 * @see org.bouncycastle.crypto.SignerWithRecovery#getRecoveredMessage()
-	 */
-	public virtual byte[] GetRecoveredMessage() {
-		return recoveredMessage;
+	/// <summary>
+	/// Return a reference to the recoveredMessage message, either as it was added
+	/// to a just generated signature, or extracted from a verified one.
+	/// </summary>
+	/// <value>the full/partial recoveredMessage message.</value>
+	/// <seealso cref="ISignerWithRecovery.RecoveredMessage"/>
+	public virtual byte[] RecoveredMessage {
+		get {
+			return recoveredMessage;
+		}
 	}
 
-	/*
-	 * int to octet string.
-	 */
+	/// <summary>int to octet string.</summary>
 	private void ItoOSP(int i, byte[] sp) {
 		sp[0] = (byte)(i >>> 24);
 		sp[1] = (byte)(i >>> 16);
@@ -470,9 +450,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		sp[3] = (byte)(i >>> 0);
 	}
 
-	/*
-	 * long to octet string.
-	 */
+	/// <summary>long to octet string.</summary>
 	private void LtoOSP(long l, byte[] sp) {
 		sp[0] = (byte)(l >>> 56);
 		sp[1] = (byte)(l >>> 48);
@@ -484,9 +462,7 @@ public partial class Iso9796d2PssSigner : ISignerWithRecovery {
 		sp[7] = (byte)(l >>> 0);
 	}
 
-	/*
-	 * mask generator function, as described in PKCS1v2.
-	 */
+	/// <summary>mask generator function, as described in PKCS1v2.</summary>
 	private byte[] MaskGeneratorFunction1(byte[] Z, int zOff, int zLen, int length) {
 		byte[] mask = new byte[length];
 		byte[] hashBuf = new byte[hLen];

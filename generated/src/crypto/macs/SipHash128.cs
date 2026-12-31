@@ -3,25 +3,19 @@ namespace Org.BouncyCastle.Crypto.Macs;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Implementation of SipHash with 128 bit output.
- * <p>
- * Based on the {@link SipHash} and the C reference implementation
- * https://github.com/veorq/SipHash.
- */
+/// <summary>Implementation of SipHash with 128 bit output.</summary>
+/// <remarks>
+/// Based on the <see cref="SipHash"/> and the C reference implementation
+/// https://github.com/veorq/SipHash.
+/// </remarks>
 public partial class SipHash128 : SipHash {
-	/*
-	 * SipHash128-2-4
-	 */
+	/// <summary>SipHash128-2-4</summary>
 	public SipHash128() {
 	}
 
-	/*
-	 * SipHash128-c-d
-	 *
-	 * @param c the number of compression rounds
-	 * @param d the number of finalization rounds
-	 */
+	/// <summary>SipHash128-c-d</summary>
+	/// <param name="c">the number of compression rounds</param>
+	/// <param name="d">the number of finalization rounds</param>
 	public SipHash128(int c, int d) : base(c, d) {
 	}
 

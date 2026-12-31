@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * Parameters holder for private unified static/ephemeral agreement using Edwards Curves.
- */
+/// <summary>Parameters holder for private unified static/ephemeral agreement using Edwards Curves.</summary>
 public partial class XdhuPrivateParameters : ICipherParameters {
 	private AsymmetricKeyParameter staticPrivateKey;
 

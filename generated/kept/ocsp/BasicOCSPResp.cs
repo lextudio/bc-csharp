@@ -15,7 +15,7 @@ namespace Org.BouncyCastle.Ocsp
     /// <summary>The basic OCSP response (RFC 6960), signed by the responder.</summary>
     /// <remarks>
     /// Instances can be produced by <see cref="BasicOcspRespGenerator"/> or obtained from
-    /// <see cref="OcspResp.GetResponseObject"/>. The ASN.1 structure is:
+    /// <see cref="OcspResp.ResponseObject"/>. The ASN.1 structure is:
     /// <code>
     /// BasicOcspResponse ::= SEQUENCE {
     ///     tbsResponseData     ResponseData,
@@ -40,18 +40,19 @@ namespace Org.BouncyCastle.Ocsp
             this.data = resp.TbsResponseData;
         }
 
-        /// <returns>The DER encoding of the tbsResponseData field.</returns>
+        /// <value>The DER encoding of the tbsResponseData field.</value>
         /// <exception cref="OcspException">In the event of an encoding error.</exception>
-        public byte[] GetTbsResponseData()
-        {
-            try
-            {
-                return data.GetEncoded(Asn1Encodable.Der);
-            }
-            catch (IOException e)
-            {
-                throw new OcspException("problem encoding tbsResponseData", e);
-            }
+        public byte[] TbsResponseData {
+        	get {
+	            try
+	            {
+	                return data.GetEncoded(Asn1Encodable.Der);
+	            }
+	            catch (IOException e)
+	            {
+	                throw new OcspException("problem encoding tbsResponseData", e);
+	            }
+	        }
         }
 
         /// <summary>Gets the version of the response data, as a one-based number (1 for v1).</summary>
@@ -71,7 +72,7 @@ namespace Org.BouncyCastle.Ocsp
         public X509Extensions ResponseExtensions => data.ResponseExtensions;
 
         /// <inheritdoc/>
-        protected override X509Extensions GetX509Extensions() => ResponseExtensions;
+        protected override X509Extensions X509Extensions => ResponseExtensions;
 
         /// <summary>Gets the signature alg name.</summary>
         [Obsolete("Will be removed")]
@@ -85,7 +86,7 @@ namespace Org.BouncyCastle.Ocsp
         public string SignatureAlgOid => resp.SignatureAlgorithm.Algorithm.GetID();
 
         /// <summary>Return the signature octets.</summary>
-        public byte[] GetSignature() => resp.GetSignatureOctets();
+        public byte[] Signature => resp.SignatureOctets;
 
         private List<X509Certificate> GetCertList()
         {
@@ -106,10 +107,10 @@ namespace Org.BouncyCastle.Ocsp
         }
 
         /// <summary>Return the certificates, if any, carried in the response (possibly an empty array).</summary>
-        public X509Certificate[] GetCerts() => GetCertList().ToArray();
+        public X509Certificate[] Certs => GetCertList().ToArray();
 
-        /// <returns>The certificates, if any, associated with the response.</returns>
-        public IStore<X509Certificate> GetCertificates() => CollectionUtilities.CreateStore(GetCertList());
+        /// <value>The certificates, if any, associated with the response.</value>
+        public IStore<X509Certificate> Certificates => CollectionUtilities.CreateStore(GetCertList());
 
         /// <summary>
         /// Verify the signature against the tbsResponseData object we contain.
@@ -131,8 +132,8 @@ namespace Org.BouncyCastle.Ocsp
             }
         }
 
-        /// <returns>The ASN.1 encoded representation of this object.</returns>
-        public byte[] GetEncoded() => resp.GetEncoded();
+        /// <value>The ASN.1 encoded representation of this object.</value>
+        public byte[] Encoded => resp.GetEncoded();
 
         /// <inheritdoc/>
         public override bool Equals(object obj)

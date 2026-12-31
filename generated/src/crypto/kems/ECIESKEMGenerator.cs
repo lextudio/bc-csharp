@@ -12,7 +12,7 @@ using DefaultServiceProperties = Org.BouncyCastle.Crypto.Constraints.DefaultServ
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECDomainParameters;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
 using FixedPointCombMultiplier = Org.BouncyCastle.Math.EC.Multiplier.FixedPointCombMultiplier;
@@ -22,9 +22,7 @@ using ISecretWithEncapsulation = Org.BouncyCastle.Crypto.ISecretWithEncapsulatio
 using KdfParameters = Org.BouncyCastle.Crypto.Parameters.KdfParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * The ECIES Key Encapsulation Mechanism (ECIES-KEM) from ISO 18033-2.
- */
+/// <summary>The ECIES Key Encapsulation Mechanism (ECIES-KEM) from ISO 18033-2.</summary>
 public partial class EcieskemGenerator : IEncapsulatedSecretGenerator {
 	private static readonly BigInteger ONE = BigInteger.ValueOf(1);
 
@@ -40,13 +38,10 @@ public partial class EcieskemGenerator : IEncapsulatedSecretGenerator {
 
 	private bool SingleHashMode;
 
-	/*
-	 * Set up the ECIES-KEM.
-	 *
-	 * @param keySize size of the key to be generated (in bytes).
-	 * @param kdf the key derivation function to be used.
-	 * @param rnd the random source for the session key.
-	 */
+	/// <summary>Set up the ECIES-KEM.</summary>
+	/// <param name="keySize">size of the key to be generated (in bytes).</param>
+	/// <param name="kdf">the key derivation function to be used.</param>
+	/// <param name="rnd">the random source for the session key.</param>
 	public EcieskemGenerator(int keySize, IDerivationFunction kdf, SecureRandom rnd) {
 		this.keySize = keySize;
 		this.kdf = kdf;
@@ -56,15 +51,13 @@ public partial class EcieskemGenerator : IEncapsulatedSecretGenerator {
 		this.SingleHashMode = false;
 	}
 
-	/*
-	 * Set up the ECIES-KEM.
-	 * @param keyLen          length in bytes of key to generate
-	 * @param kdf             the key derivation function to be used.
-	 * @param rnd             the random source for the session key.
-	 * @param cofactorMode    if true use the new cofactor ECDH.
-	 * @param oldCofactorMode if true use the old cofactor ECDH.
-	 * @param singleHashMode  if true use single hash mode.
-	 */
+	/// <summary>Set up the ECIES-KEM.</summary>
+	/// <param name="keyLen">length in bytes of key to generate</param>
+	/// <param name="kdf">the key derivation function to be used.</param>
+	/// <param name="rnd">the random source for the session key.</param>
+	/// <param name="cofactorMode">if true use the new cofactor ECDH.</param>
+	/// <param name="oldCofactorMode">if true use the old cofactor ECDH.</param>
+	/// <param name="singleHashMode">if true use single hash mode.</param>
 	public EcieskemGenerator(int keyLen, IDerivationFunction kdf, SecureRandom rnd, bool cofactorMode, bool oldCofactorMode, bool singleHashMode) {
 		this.kdf = kdf;
 		this.rnd = rnd;
@@ -82,7 +75,7 @@ public partial class EcieskemGenerator : IEncapsulatedSecretGenerator {
 		this.SingleHashMode = singleHashMode;
 	}
 
-	private ECMultiplier CreateBasePointMultiplier() {
+	private IECMultiplier CreateBasePointMultiplier() {
 		return new FixedPointCombMultiplier();
 	}
 
@@ -91,7 +84,7 @@ public partial class EcieskemGenerator : IEncapsulatedSecretGenerator {
 			throw new System.ArgumentException("EC public key required");
 		}
 		ECPublicKeyParameters ecPubKey = (ECPublicKeyParameters)recipientKey;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ECIESKem", ConstraintUtils.BitsOfSecurityFor(ecPubKey.Parameters.Curve), recipientKey, CryptoServicePurpose.ENCRYPTION));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ECIESKem", ConstraintUtils.BitsOfSecurityFor(ecPubKey.Parameters.Curve), recipientKey, CryptoServicePurpose.Encryption));
 		ECDomainParameters ecParams = ecPubKey.Parameters;
 		ECCurve curve = ecParams.Curve;
 		BigInteger n = ecParams.N;
@@ -100,7 +93,7 @@ public partial class EcieskemGenerator : IEncapsulatedSecretGenerator {
 		BigInteger r = BigIntegers.CreateRandomInRange(ONE, n, rnd);
 		// Compute the static-ephemeral key agreement
 		BigInteger rPrime = OldCofactorMode ? r.Multiply(h).Mod(n) : r;
-		ECMultiplier basePointMultiplier = CreateBasePointMultiplier();
+		IECMultiplier basePointMultiplier = CreateBasePointMultiplier();
 		ECPoint[] ghTilde = new ECPoint[] { basePointMultiplier.Multiply(ecParams.G, r), ECAlgorithms.MultiplySecret(ecPubKey.Q, rPrime, n) };
 		// NOTE: More efficient than normalizing each individually
 		curve.NormalizeAll(ghTilde);
@@ -111,7 +104,7 @@ public partial class EcieskemGenerator : IEncapsulatedSecretGenerator {
 		byte[] enc = new byte[C.Length];
 		JavaSystem.Arraycopy(C, 0, enc, 0, C.Length);
 		// Encode the shared secret value
-		byte[] PEH = hTilde.AffineXCoord.GetEncoded();
+		byte[] PEH = hTilde.AffineXCoord.Encoded;
 		return new SecretWithEncapsulationImpl(DeriveKey(SingleHashMode, kdf, this.keySize, C, PEH), enc);
 	}
 

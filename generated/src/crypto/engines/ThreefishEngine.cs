@@ -11,66 +11,50 @@ using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using TweakableBlockCipherParameters = Org.BouncyCastle.Crypto.Parameters.TweakableBlockCipherParameters;
 
-/*
- * Implementation of the Threefish tweakable large block cipher in 256, 512 and 1024 bit block
- * sizes.
- * <p>
- * This is the 1.3 version of Threefish defined in the Skein hash function submission to the NIST
- * SHA-3 competition in October 2010.
- * <p>
- * Threefish was designed by Niels Ferguson - Stefan Lucks - Bruce Schneier - Doug Whiting - Mihir
- * Bellare - Tadayoshi Kohno - Jon Callas - Jesse Walker.
- * <p>
- * This implementation inlines all round functions, unrolls 8 rounds, and uses 1.2k of static tables
- * to speed up key schedule injection. <br>
- * 2 x block size state is retained by each cipher instance.
- */
+/// <summary>
+/// Implementation of the Threefish tweakable large block cipher in 256, 512 and 1024 bit block
+/// sizes.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This is the 1.3 version of Threefish defined in the Skein hash function submission to the NIST
+/// SHA-3 competition in October 2010.
+/// </para><para>
+/// Threefish was designed by Niels Ferguson - Stefan Lucks - Bruce Schneier - Doug Whiting - Mihir
+/// Bellare - Tadayoshi Kohno - Jon Callas - Jesse Walker.
+/// </para><para>
+/// This implementation inlines all round functions, unrolls 8 rounds, and uses 1.2k of static tables
+/// to speed up key schedule injection.
+/// 2 x block size state is retained by each cipher instance.</para>
+/// </remarks>
 public partial class ThreefishEngine : IBlockCipher {
-	/*
-	 * 256 bit block size - Threefish-256
-	 */
-	public const int BLOCKSIZE_256 = 256;
+	/// <summary>256 bit block size - Threefish-256</summary>
+	public const int Blocksize256 = 256;
 
-	/*
-	 * 512 bit block size - Threefish-512
-	 */
-	public const int BLOCKSIZE_512 = 512;
+	/// <summary>512 bit block size - Threefish-512</summary>
+	public const int Blocksize512 = 512;
 
-	/*
-	 * 1024 bit block size - Threefish-1024
-	 */
-	public const int BLOCKSIZE_1024 = 1024;
+	/// <summary>1024 bit block size - Threefish-1024</summary>
+	public const int Blocksize1024 = 1024;
 
-	/*
-	 * Size of the tweak in bytes (always 128 bit/16 bytes)
-	 */
+	/// <summary>Size of the tweak in bytes (always 128 bit/16 bytes)</summary>
 	private const int TWEAK_SIZE_BYTES = 16;
 
 	private const int TWEAK_SIZE_WORDS = TWEAK_SIZE_BYTES / 8;
 
-	/*
-	 * Rounds in Threefish-256
-	 */
+	/// <summary>Rounds in Threefish-256</summary>
 	private const int ROUNDS_256 = 72;
 
-	/*
-	 * Rounds in Threefish-512
-	 */
+	/// <summary>Rounds in Threefish-512</summary>
 	private const int ROUNDS_512 = 72;
 
-	/*
-	 * Rounds in Threefish-1024
-	 */
+	/// <summary>Rounds in Threefish-1024</summary>
 	private const int ROUNDS_1024 = 80;
 
-	/*
-	 * Max rounds of any of the variants
-	 */
+	/// <summary>Max rounds of any of the variants</summary>
 	private const int MAX_ROUNDS = ROUNDS_1024;
 
-	/*
-	 * Key schedule parity constant
-	 */
+	/// <summary>Key schedule parity constant</summary>
 	private const long C_240 = 0x1BD11BDAA9FC1A22L;
 
 	/* Pre-calculated modulo arithmetic tables for key schedule lookups */
@@ -82,44 +66,31 @@ public partial class ThreefishEngine : IBlockCipher {
 
 	private static int[] MOD3;
 
-	/*
-	 * Block size in bytes
-	 */
+	/// <summary>Block size in bytes</summary>
 	private int blocksizeBytes;
 
-	/*
-	 * Block size in 64 bit words
-	 */
+	/// <summary>Block size in 64 bit words</summary>
 	private int blocksizeWords;
 
-	/*
-	 * Buffer for byte oriented processBytes to call internal word API
-	 */
+	/// <summary>Buffer for byte oriented processBytes to call internal word API</summary>
 	private long[] currentBlock;
 
-	/*
-	 * Tweak bytes (2 byte t1,t2, calculated t3 and repeat of t1,t2 for modulo free lookup
-	 */
+	/// <summary>Tweak bytes (2 byte t1,t2, calculated t3 and repeat of t1,t2 for modulo free lookup</summary>
 	private long[] t = new long[5];
 
-	/*
-	 * Key schedule words
-	 */
+	/// <summary>Key schedule words</summary>
 	private long[] kw;
 
-	/*
-	 * The internal cipher implementation (varies by blocksize)
-	 */
+	/// <summary>The internal cipher implementation (varies by blocksize)</summary>
 	private ThreefishEngine.ThreefishCipher cipher;
 
 	private bool forEncryption;
 
-	/*
-	 * Constructs a new Threefish cipher, with a specified block size.
-	 *
-	 * @param blocksizeBits the block size in bits, one of {@link #BLOCKSIZE_256}, {@link #BLOCKSIZE_512},
-	 *                      {@link #BLOCKSIZE_1024}.
-	 */
+	/// <summary>Constructs a new Threefish cipher, with a specified block size.</summary>
+	/// <param name="blocksizeBits">
+	/// the block size in bits, one of <see cref="ThreefishEngine.Blocksize256"/>, <see cref="ThreefishEngine.Blocksize512"/>,
+	///                      <see cref="ThreefishEngine.Blocksize1024"/>.
+	/// </param>
 	public ThreefishEngine(int blocksizeBits) {
 		this.blocksizeBytes = (blocksizeBits / 8);
 		this.blocksizeWords = (this.blocksizeBytes / 8);
@@ -130,13 +101,13 @@ public partial class ThreefishEngine : IBlockCipher {
 		 */
 		this.kw = new long[2 * blocksizeWords + 1];
 		switch (blocksizeBits) {
-		case BLOCKSIZE_256:
+		case Blocksize256:
 			cipher = new ThreefishEngine.Threefish256Cipher((ulong[])(object)(kw), (ulong[])(object)(t));
 			break;
-		case BLOCKSIZE_512:
+		case Blocksize512:
 			cipher = new ThreefishEngine.Threefish512Cipher((ulong[])(object)(kw), (ulong[])(object)(t));
 			break;
-		case BLOCKSIZE_1024:
+		case Blocksize1024:
 			cipher = new ThreefishEngine.Threefish1024Cipher((ulong[])(object)(kw), (ulong[])(object)(t));
 			break;
 		default:
@@ -144,22 +115,21 @@ public partial class ThreefishEngine : IBlockCipher {
 		}
 	}
 
-	/*
-	 * Initialise the engine.
-	 *
-	 * @param params an instance of {@link TweakableBlockCipherParameters}, or {@link KeyParameter} (to
-	 *               use a 0 tweak)
-	 */
+	/// <summary>Initialise the engine.</summary>
+	/// <param name="params">
+	/// an instance of <see cref="TweakableBlockCipherParameters"/>, or <see cref="KeyParameter"/> (to
+	///               use a 0 tweak)
+	/// </param>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		byte[] keyBytes;
 		byte[] tweakBytes;
 		if (@params is TweakableBlockCipherParameters) {
 			TweakableBlockCipherParameters tParams = (TweakableBlockCipherParameters)@params;
-			keyBytes = tParams.Key.GetKey();
+			keyBytes = tParams.Key.Key;
 			tweakBytes = tParams.Tweak;
 		}
 		else if (@params is KeyParameter) {
-			keyBytes = ((KeyParameter)@params).GetKey();
+			keyBytes = ((KeyParameter)@params).Key;
 			tweakBytes = null;
 		}
 		else {
@@ -185,13 +155,10 @@ public partial class ThreefishEngine : IBlockCipher {
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(this.AlgorithmName, 256, @params, Utils.GetPurpose(forEncryption)));
 	}
 
-	/*
-	 * Initialise the engine, specifying the key and tweak directly.
-	 *
-	 * @param forEncryption the cipher mode.
-	 * @param key           the words of the key, or <code>null</code> to use the current key.
-	 * @param tweak         the 2 word (128 bit) tweak, or <code>null</code> to use the current tweak.
-	 */
+	/// <summary>Initialise the engine, specifying the key and tweak directly.</summary>
+	/// <param name="forEncryption">the cipher mode.</param>
+	/// <param name="key">the words of the key, or <c>null</c> to use the current key.</param>
+	/// <param name="tweak">the 2 word (128 bit) tweak, or <c>null</c> to use the current tweak.</param>
 	public virtual void Init(bool forEncryption, long[] key, long[] tweak) {
 		this.forEncryption = forEncryption;
 		if (key != null) {
@@ -262,15 +229,12 @@ public partial class ThreefishEngine : IBlockCipher {
 		return blocksizeBytes;
 	}
 
-	/*
-	 * Process a block of data represented as 64 bit words.
-	 *
-	 * @param in  a block sized buffer of words to process.
-	 * @param out a block sized buffer of words to receive the output of the operation.
-	 * @return the number of 8 byte words processed (which will be the same as the block size).
-	 * @throws DataLengthException if either the input or output is not block sized.
-	 * @throws IllegalStateException if this engine is not initialised.
-	 */
+	/// <summary>Process a block of data represented as 64 bit words.</summary>
+	/// <param name="in">a block sized buffer of words to process.</param>
+	/// <param name="out">a block sized buffer of words to receive the output of the operation.</param>
+	/// <returns>the number of 8 byte words processed (which will be the same as the block size).</returns>
+	/// <exception cref="DataLengthException">if either the input or output is not block sized.</exception>
+	/// <remarks>Throws <c>IllegalStateException</c> if this engine is not initialised.</remarks>
 	public virtual int ProcessBlock(long[] @in, long[] @out) {
 		if (kw[blocksizeWords] == 0) {
 			throw new System.InvalidOperationException("Threefish engine not initialised");
@@ -290,35 +254,25 @@ public partial class ThreefishEngine : IBlockCipher {
 		return blocksizeWords;
 	}
 
-	/*
-	 * Read a single 64 bit word from input in LSB first order.
-	 *
-	 * @deprecated Will be removed
-	 */
+	/// <summary>Read a single 64 bit word from input in LSB first order.</summary>
+	/// <remarks>Deprecated. Will be removed</remarks>
 	public static long BytesToWord(byte[] bytes, int off) {
 		return Pack.LittleEndianToLong(bytes, off);
 	}
 
-	/*
-	 * Write a 64 bit word to output in LSB first order.
-	 *
-	 * @deprecated Will be removed
-	 */
+	/// <summary>Write a 64 bit word to output in LSB first order.</summary>
+	/// <remarks>Deprecated. Will be removed</remarks>
 	public static void WordToBytes(long word, byte[] bytes, int off) {
 		Pack.LongToLittleEndian(word, bytes, off);
 	}
 
-	/*
-	 * Rotate left + xor part of the mix operation.
-	 */
+	/// <summary>Rotate left + xor part of the mix operation.</summary>
 	// Package protected for efficient access from inner class
 	internal static long RotlXor(long x, int n, long xor) {
 		return ((x << n) | (x >>> -n)) ^ xor;
 	}
 
-	/*
-	 * Rotate xor + rotate right part of the unmix operation.
-	 */
+	/// <summary>Rotate xor + rotate right part of the unmix operation.</summary>
 	// Package protected for efficient access from inner class
 	internal static long XorRotr(long x, int n, long xor) {
 		long xored = x ^ xor;
@@ -326,14 +280,10 @@ public partial class ThreefishEngine : IBlockCipher {
 	}
 
 	internal abstract partial class ThreefishCipher {
-		/*
-		 * The extended + repeated tweak words
-		 */
+		/// <summary>The extended + repeated tweak words</summary>
 		protected readonly long[] t;
 
-		/*
-		 * The extended + repeated key words
-		 */
+		/// <summary>The extended + repeated key words</summary>
 		protected readonly long[] kw;
 
 		protected ThreefishCipher(ulong[] kw, ulong[] t) {
@@ -349,9 +299,7 @@ public partial class ThreefishEngine : IBlockCipher {
 	}
 
 	internal sealed partial class Threefish256Cipher : ThreefishEngine.ThreefishCipher {
-		/*
-		 * Mix rotation constants defined in Skein 1.3 specification
-		 */
+		/// <summary>Mix rotation constants defined in Skein 1.3 specification</summary>
 		internal const int ROTATION_0_0 = 14;
 
 		internal const int ROTATION_0_1 = 16;
@@ -563,9 +511,7 @@ public partial class ThreefishEngine : IBlockCipher {
 	}
 
 	internal sealed partial class Threefish512Cipher : ThreefishEngine.ThreefishCipher {
-		/*
-		 * Mix rotation constants defined in Skein 1.3 specification
-		 */
+		/// <summary>Mix rotation constants defined in Skein 1.3 specification</summary>
 		internal const int ROTATION_0_0 = 46;
 
 		internal const int ROTATION_0_1 = 36;
@@ -897,9 +843,7 @@ public partial class ThreefishEngine : IBlockCipher {
 	}
 
 	internal sealed partial class Threefish1024Cipher : ThreefishEngine.ThreefishCipher {
-		/*
-		 * Mix rotation constants defined in Skein 1.3 specification
-		 */
+		/// <summary>Mix rotation constants defined in Skein 1.3 specification</summary>
 		internal const int ROTATION_0_0 = 24;
 
 		internal const int ROTATION_0_1 = 13;

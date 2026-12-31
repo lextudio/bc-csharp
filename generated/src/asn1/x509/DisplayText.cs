@@ -15,63 +15,48 @@ using DerVisibleString = Org.BouncyCastle.Asn1.DerVisibleString;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 using IAsn1String = Org.BouncyCastle.Asn1.IAsn1String;
 
-/*
- * <code>DisplayText</code> class, used in
- * <code>CertificatePolicies</code> X509 V3 extensions (in policy qualifiers).
- *
- * <p>It stores a string in a chosen encoding.
- * <pre>
- * DisplayText ::= CHOICE {
- *      ia5String        IA5String      (SIZE (1..200)),
- *      visibleString    VisibleString  (SIZE (1..200)),
- *      bmpString        BMPString      (SIZE (1..200)),
- *      utf8String       UTF8String     (SIZE (1..200)) }
- * </pre>
- * @see PolicyQualifierInfo
- * @see PolicyInformation
- */
+/// <summary>
+/// <c>DisplayText</c> class, used in
+/// <c>CertificatePolicies</c> X509 V3 extensions (in policy qualifiers).
+/// </summary>
+/// <seealso cref="PolicyQualifierInfo"/>
+/// <seealso cref="PolicyInformation"/>
+/// <remarks>
+/// It stores a string in a chosen encoding.
+/// <code>
+/// DisplayText ::= CHOICE {
+///      ia5String        IA5String      (SIZE (1..200)),
+///      visibleString    VisibleString  (SIZE (1..200)),
+///      bmpString        BMPString      (SIZE (1..200)),
+///      utf8String       UTF8String     (SIZE (1..200)) }
+/// </code>
+/// </remarks>
 public partial class DisplayText : Asn1Encodable, IAsn1Choice {
-	/*
-	 * Constant corresponding to ia5String encoding.
-	 *
-	 */
+	/// <summary>Constant corresponding to ia5String encoding.</summary>
 	public const int ContentTypeIA5String = 0;
 
-	/*
-	 * Constant corresponding to bmpString encoding.
-	 *
-	 */
+	/// <summary>Constant corresponding to bmpString encoding.</summary>
 	public const int ContentTypeBmpString = 1;
 
-	/*
-	 * Constant corresponding to utf8String encoding.
-	 *
-	 */
+	/// <summary>Constant corresponding to utf8String encoding.</summary>
 	public const int ContentTypeUtf8String = 2;
 
-	/*
-	 * Constant corresponding to visibleString encoding.
-	 *
-	 */
+	/// <summary>Constant corresponding to visibleString encoding.</summary>
 	public const int ContentTypeVisibleString = 3;
 
-	/*
-	 * Describe constant <code>DISPLAY_TEXT_MAXIMUM_SIZE</code> here.
-	 *
-	 */
+	/// <summary>Describe constant <c>DISPLAY_TEXT_MAXIMUM_SIZE</c> here.</summary>
 	public const int DisplayTextMaximumSize = 200;
 
 	internal int contentType;
 
 	internal IAsn1String contents;
 
-	/*
-	 * Creates a new <code>DisplayText</code> instance.
-	 *
-	 * @param type the desired encoding type for the text.
-	 * @param text the text to store. Strings longer than 200
-	 * characters are truncated.
-	 */
+	/// <summary>Creates a new <c>DisplayText</c> instance.</summary>
+	/// <param name="type">the desired encoding type for the text.</param>
+	/// <param name="text">
+	/// the text to store. Strings longer than 200
+	/// characters are truncated.
+	/// </param>
 	public DisplayText(int type, string text) {
 		if (text.Length > DisplayTextMaximumSize) {
 			// RFC3280 limits these strings to 200 chars
@@ -98,12 +83,11 @@ public partial class DisplayText : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Creates a new <code>DisplayText</code> instance.
-	 *
-	 * @param text the text to encapsulate. Strings longer than 200
-	 * characters are truncated.
-	 */
+	/// <summary>Creates a new <c>DisplayText</c> instance.</summary>
+	/// <param name="text">
+	/// the text to encapsulate. Strings longer than 200
+	/// characters are truncated.
+	/// </param>
 	public DisplayText(string text) {
 		// by default use UTF8String
 		if (text.Length > DisplayTextMaximumSize) {
@@ -113,13 +97,12 @@ public partial class DisplayText : Asn1Encodable, IAsn1Choice {
 		contents = new DerUtf8String(text);
 	}
 
-	/*
-	 * Creates a new <code>DisplayText</code> instance.
-	 * <p>Useful when reading back a <code>DisplayText</code> class
-	 * from it's ASN1String form.
-	 *
-	 * @param de an <code>ASN1String</code> instance.
-	 */
+	/// <summary>Creates a new <c>DisplayText</c> instance.</summary>
+	/// <param name="de">an <c>ASN1String</c> instance.</param>
+	/// <remarks>
+	/// Useful when reading back a <c>DisplayText</c> class
+	/// from it's ASN1String form.
+	/// </remarks>
 	private DisplayText(IAsn1String de) {
 		contents = de;
 		if (de is Asn1utf8String) {
@@ -153,19 +136,16 @@ public partial class DisplayText : Asn1Encodable, IAsn1Choice {
 		if (!@explicit) {
 			throw new System.ArgumentException("choice item must be explicitly tagged");
 		}
-		return GetInstance(obj.GetExplicitBaseObject());
+		return GetInstance(obj.ExplicitBaseObject);
 	}
 
 	public override Asn1Object ToAsn1Object() {
 		return (Asn1Object)contents;
 	}
 
-	/*
-	 * Returns the stored <code>String</code> object.
-	 *
-	 * @return the stored text as a <code>String</code>.
-	 */
+	/// <summary>Returns the stored <c>String</c> object.</summary>
+	/// <returns>the stored text as a <c>String</c>.</returns>
 	public virtual string GetString() {
-		return contents.GetString();
+		return contents.String;
 	}
 }

@@ -12,17 +12,17 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using PolicyInformation = Org.BouncyCastle.Asn1.X509.PolicyInformation;
 
-/*
- * <pre>
- *     PathProcInput ::= SEQUENCE {
- *         acceptablePolicySet          SEQUENCE SIZE (1..MAX) OF
- *                                         PolicyInformation,
- *         inhibitPolicyMapping         BOOLEAN DEFAULT FALSE,
- *         explicitPolicyReqd           [0] BOOLEAN DEFAULT FALSE ,
- *         inhibitAnyPolicy             [1] BOOLEAN DEFAULT FALSE
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     PathProcInput ::= SEQUENCE {
+///         acceptablePolicySet          SEQUENCE SIZE (1..MAX) OF
+///                                         PolicyInformation,
+///         inhibitPolicyMapping         BOOLEAN DEFAULT FALSE,
+///         explicitPolicyReqd           [0] BOOLEAN DEFAULT FALSE ,
+///         inhibitAnyPolicy             [1] BOOLEAN DEFAULT FALSE
+///     }
+/// </code>
+/// </summary>
 public partial class PathProcInput : Asn1Encodable {
 	private PolicyInformation[] acceptablePolicySet;
 
@@ -66,7 +66,7 @@ public partial class PathProcInput : Asn1Encodable {
 			}
 			int lastTagNo = -1;
 			for (; i < seq.Count; i++) {
-				Asn1TaggedObject t = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+				Asn1TaggedObject t = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 				if (t.TagNo <= lastTagNo) {
 					throw new System.ArgumentException("tag [" + t.TagNo + "] repeated or out of order");
 				}
@@ -119,28 +119,36 @@ public partial class PathProcInput : Asn1Encodable {
 		return "PathProcInput: {\n" + "acceptablePolicySet: " + Arrays.AsList<PolicyInformation>(acceptablePolicySet) + "\n" + "inhibitPolicyMapping: " + Strings.Of(inhibitPolicyMapping) + "\n" + "explicitPolicyReqd: " + Strings.Of(explicitPolicyReqd) + "\n" + "inhibitAnyPolicy: " + Strings.Of(inhibitAnyPolicy) + "\n" + "}\n";
 	}
 
-	public virtual PolicyInformation[] GetAcceptablePolicySet() {
-		return Copy(acceptablePolicySet);
+	public virtual PolicyInformation[] AcceptablePolicySet {
+		get {
+			return Copy(acceptablePolicySet);
+		}
 	}
 
-	public virtual bool IsInhibitPolicyMapping() {
-		return inhibitPolicyMapping;
+	public virtual bool IsInhibitPolicyMapping {
+		get {
+			return inhibitPolicyMapping;
+		}
 	}
 
 	private void SetInhibitPolicyMapping(bool inhibitPolicyMapping) {
 		this.inhibitPolicyMapping = inhibitPolicyMapping;
 	}
 
-	public virtual bool IsExplicitPolicyReqd() {
-		return explicitPolicyReqd;
+	public virtual bool IsExplicitPolicyReqd {
+		get {
+			return explicitPolicyReqd;
+		}
 	}
 
 	private void SetExplicitPolicyReqd(bool explicitPolicyReqd) {
 		this.explicitPolicyReqd = explicitPolicyReqd;
 	}
 
-	public virtual bool IsInhibitAnyPolicy() {
-		return inhibitAnyPolicy;
+	public virtual bool IsInhibitAnyPolicy {
+		get {
+			return inhibitAnyPolicy;
+		}
 	}
 
 	private void SetInhibitAnyPolicy(bool inhibitAnyPolicy) {

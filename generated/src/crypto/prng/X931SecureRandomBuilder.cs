@@ -17,39 +17,37 @@ public partial class X931SecureRandomBuilder {
 
 	private byte[] dateTimeVector;
 
-	/*
-	 * Basic constructor, creates a builder using an EntropySourceProvider based on the default SecureRandom with
-	 * predictionResistant set to false.
-	 * <p>
-	 * Any SecureRandom created from a builder constructed like this will make use of input passed to SecureRandom.setSeed() if
-	 * the default SecureRandom does for its generateSeed() call.
-	 * </p>
-	 */
-	public X931SecureRandomBuilder() : this(CryptoServicesRegistrar.GetSecureRandom(), false) {
+	/// <summary>
+	/// Basic constructor, creates a builder using an EntropySourceProvider based on the default SecureRandom with
+	/// predictionResistant set to false.
+	/// </summary>
+	/// <remarks>
+	/// Any SecureRandom created from a builder constructed like this will make use of input passed to SecureRandom.setSeed() if
+	/// the default SecureRandom does for its generateSeed() call.
+	/// </remarks>
+	public X931SecureRandomBuilder() : this(CryptoServicesRegistrar.SecureRandom, false) {
 	}
 
-	/*
-	 * Construct a builder with an EntropySourceProvider based on the passed in SecureRandom and the passed in value
-	 * for prediction resistance.
-	 * <p>
-	 * Any SecureRandom created from a builder constructed like this will make use of input passed to SecureRandom.setSeed() if
-	 * the passed in SecureRandom does for its generateSeed() call.
-	 * </p>
-	 * @param entropySource
-	 * @param predictionResistant
-	 */
+	/// <summary>
+	/// Construct a builder with an EntropySourceProvider based on the passed in SecureRandom and the passed in value
+	/// for prediction resistance.
+	/// </summary>
+	/// <remarks>
+	/// Any SecureRandom created from a builder constructed like this will make use of input passed to SecureRandom.setSeed() if
+	/// the passed in SecureRandom does for its generateSeed() call.
+	/// </remarks>
 	public X931SecureRandomBuilder(SecureRandom entropySource, bool predictionResistant) {
 		this.random = entropySource;
 		this.entropySourceProvider = new BasicEntropySourceProvider(random, predictionResistant);
 	}
 
-	/*
-	 * Create a builder which makes creates the SecureRandom objects from a specified entropy source provider.
-	 * <p>
-	 * <b>Note:</b> If this constructor is used any calls to setSeed() in the resulting SecureRandom will be ignored.
-	 * </p>
-	 * @param entropySourceProvider a provider of EntropySource objects.
-	 */
+	/// <summary>
+	/// Create a builder which makes creates the SecureRandom objects from a specified entropy source provider.
+	/// </summary>
+	/// <param name="entropySourceProvider">a provider of EntropySource objects.</param>
+	/// <remarks>
+	/// Note: If this constructor is used any calls to setSeed() in the resulting SecureRandom will be ignored.
+	/// </remarks>
 	public X931SecureRandomBuilder(IEntropySourceProvider entropySourceProvider) {
 		this.random = null;
 		this.entropySourceProvider = entropySourceProvider;
@@ -60,15 +58,14 @@ public partial class X931SecureRandomBuilder {
 		return this;
 	}
 
-	/*
-	 * Construct a X9.31 secure random generator using the passed in engine and key. If predictionResistant is true the
-	 * generator will be reseeded on each request.
-	 *
-	 * @param engine a block cipher to use as the operator.
-	 * @param key the block cipher key to initialise engine with.
-	 * @param predictionResistant true if engine to be reseeded on each use, false otherwise.
-	 * @return a SecureRandom.
-	 */
+	/// <summary>
+	/// Construct a X9.31 secure random generator using the passed in engine and key. If predictionResistant is true the
+	/// generator will be reseeded on each request.
+	/// </summary>
+	/// <param name="engine">a block cipher to use as the operator.</param>
+	/// <param name="key">the block cipher key to initialise engine with.</param>
+	/// <param name="predictionResistant">true if engine to be reseeded on each use, false otherwise.</param>
+	/// <returns>a SecureRandom.</returns>
 	public virtual X931SecureRandom Build(IBlockCipher engine, KeyParameter key, bool predictionResistant) {
 		if (dateTimeVector == null) {
 			dateTimeVector = new byte[engine.GetBlockSize()];

@@ -7,13 +7,13 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * CrlValidatedID ::= SEQUENCE {
- *   crlHash OtherHash,
- *   crlIdentifier CrlIdentifier OPTIONAL }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// CrlValidatedID ::= SEQUENCE {
+///   crlHash OtherHash,
+///   crlIdentifier CrlIdentifier OPTIONAL }
+/// </code>
+/// </summary>
 public partial class CrlValidatedID : Asn1Encodable {
 	private OtherHash crlHash;
 

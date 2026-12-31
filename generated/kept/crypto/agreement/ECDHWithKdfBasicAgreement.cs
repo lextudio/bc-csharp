@@ -42,7 +42,7 @@ namespace Org.BouncyCastle.Crypto.Agreement
         {
             BigInteger result = base.CalculateAgreement(pubKey);
 
-            return BasicAgreementWithKdf.CalculateAgreementWithKdf(m_algID, m_kdf, GetFieldSize(), result, m_ukm);
+            return BasicAgreementWithKdf.CalculateAgreementWithKdf(m_algID, m_kdf, FieldSize, result, m_ukm);
         }
     }
 }

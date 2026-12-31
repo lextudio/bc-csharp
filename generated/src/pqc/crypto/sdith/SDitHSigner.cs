@@ -8,15 +8,14 @@ using ParametersWithContext = Org.BouncyCastle.Crypto.Parameters.ParametersWithC
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * SDitH (Syndrome-Decoding-in-the-Head) signer for the Hypercube variant.
- * <p>
- * Implements {@link MessageSigner} (one-shot whole-message signing) — the
- * signature scheme hashes the message inside the protocol so there is no
- * benefit to a streaming {@code Signer} API. Returned signatures are the raw
- * SDitH signature bytes (the reference KAT generator appends the message
- * itself; that concatenation is left to the caller / a JCA wrapper).
- */
+/// <summary>SDitH (Syndrome-Decoding-in-the-Head) signer for the Hypercube variant.</summary>
+/// <remarks>
+/// Implements <see cref="IMessageSigner"/> (one-shot whole-message signing) — the
+/// signature scheme hashes the message inside the protocol so there is no
+/// benefit to a streaming <c>Signer</c> API. Returned signatures are the raw
+/// SDitH signature bytes (the reference KAT generator appends the message
+/// itself; that concatenation is left to the caller / a JCA wrapper).
+/// </remarks>
 public partial class SDitHSigner : IMessageSigner {
 	private SDitHParameters parameters;
 
@@ -45,7 +44,7 @@ public partial class SDitHSigner : IMessageSigner {
 			}
 			else {
 				privKey = (SDitHPrivateKeyParameters)param;
-				random = CryptoServicesRegistrar.GetSecureRandom();
+				random = CryptoServicesRegistrar.SecureRandom;
 			}
 			parameters = privKey.GetParameters();
 		}
@@ -61,13 +60,13 @@ public partial class SDitHSigner : IMessageSigner {
 		if (privKey == null) {
 			throw new System.InvalidOperationException("SDitHSigner not initialised for signing");
 		}
-		if (parameters.GetVariant() == SDitHParameters.VARIANT_THRESHOLD) {
+		if (parameters.Variant == SDitHParameters.VariantThreshold) {
 			SDitHThresholdEngine engine = new SDitHThresholdEngine(parameters, random);
-			SDitHEngine.SDitHPrivateKeyExpanded expanded = engine.ExpandPrivateKey(privKey.GetHASeed(), privKey.GetY(), privKey.GetSA(), privKey.GetQPoly(), privKey.GetPPoly());
+			SDitHEngine.SDitHPrivateKeyExpanded expanded = engine.ExpandPrivateKey(privKey.HASeed, privKey.GetY(), privKey.SA, privKey.QPoly, privKey.PPoly);
 			return engine.Sign(expanded, message, 0, message.Length);
 		}
 		SDitHEngine engine_1 = new SDitHEngine(parameters, random);
-		SDitHEngine.SDitHPrivateKeyExpanded expanded_1 = engine_1.ExpandPrivateKey(privKey.GetHASeed(), privKey.GetY(), privKey.GetSA(), privKey.GetQPoly(), privKey.GetPPoly());
+		SDitHEngine.SDitHPrivateKeyExpanded expanded_1 = engine_1.ExpandPrivateKey(privKey.HASeed, privKey.GetY(), privKey.SA, privKey.QPoly, privKey.PPoly);
 		return engine_1.Sign(expanded_1, message, 0, message.Length);
 	}
 
@@ -75,8 +74,8 @@ public partial class SDitHSigner : IMessageSigner {
 		if (pubKey == null) {
 			throw new System.InvalidOperationException("SDitHSigner not initialised for verification");
 		}
-		SecureRandom rng = random == null ? CryptoServicesRegistrar.GetSecureRandom() : random;
-		if (parameters.GetVariant() == SDitHParameters.VARIANT_THRESHOLD) {
+		SecureRandom rng = random == null ? CryptoServicesRegistrar.SecureRandom : random;
+		if (parameters.Variant == SDitHParameters.VariantThreshold) {
 			SDitHThresholdEngine engine = new SDitHThresholdEngine(parameters, rng);
 			SDitHEngine.SDitHPublicKeyExpanded expanded = engine.ExpandPublicKey(pubKey.GetHASeed(), pubKey.GetY());
 			return engine.Verify(expanded, message, 0, message.Length, signature, 0, signature.Length);

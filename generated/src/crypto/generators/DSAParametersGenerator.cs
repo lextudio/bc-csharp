@@ -13,9 +13,7 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Sha1Digest = Org.BouncyCastle.Crypto.Digests.Sha1Digest;
 
-/*
- * Generate suitable parameters for DSA, in line with FIPS 186-2, or FIPS 186-3.
- */
+/// <summary>Generate suitable parameters for DSA, in line with FIPS 186-2, or FIPS 186-3.</summary>
 public partial class DsaParametersGenerator {
 	private static readonly BigInteger ZERO = BigInteger.ValueOf(0);
 
@@ -46,13 +44,10 @@ public partial class DsaParametersGenerator {
 		this.digest = digest;
 	}
 
-	/*
-	 * initialise the key generator.
-	 *
-	 * @param size size of the key (range 2^512 -&gt; 2^1024 - 64 bit increments)
-	 * @param certainty measure of robustness of prime (for FIPS 186-2 compliance this should be at least 80).
-	 * @param random random byte source.
-	 */
+	/// <summary>initialise the key generator.</summary>
+	/// <param name="size">size of the key (range 2^512 -&gt; 2^1024 - 64 bit increments)</param>
+	/// <param name="certainty">measure of robustness of prime (for FIPS 186-2 compliance this should be at least 80).</param>
+	/// <param name="random">random byte source.</param>
 	public virtual void Init(int size, int certainty, SecureRandom random) {
 		if (size < 512 || size > 1024 || size % 64 != 0) {
 			throw new System.ArgumentException("size must be from 512 - 1024 and a multiple of 64", "size");
@@ -66,14 +61,9 @@ public partial class DsaParametersGenerator {
 		this.usageIndex = -1;
 	}
 
-	/*
-	 * Initialise the key generator for DSA 2.
-	 * <p>
-	 *     Use this init method if you need to generate parameters for DSA 2 keys.
-	 * </p>
-	 *
-	 * @param params  DSA 2 key generation parameters.
-	 */
+	/// <summary>Initialise the key generator for DSA 2.</summary>
+	/// <param name="params">DSA 2 key generation parameters.</param>
+	/// <remarks>Use this init method if you need to generate parameters for DSA 2 keys.</remarks>
 	public virtual void Init(DsaParameterGenerationParameters @params) {
 		int L = @params.L;
 		int N = @params.N;
@@ -101,13 +91,12 @@ public partial class DsaParametersGenerator {
 		this.usageIndex = @params.UsageIndex;
 	}
 
-	/*
-	 * which generates the p and g values from the given parameters,
-	 * returning the DSAParameters object.
-	 * <p>
-	 * Note: can take a while...
-	 * @return a generated DSA parameters object.
-	 */
+	/// <summary>
+	/// which generates the p and g values from the given parameters,
+	/// returning the DSAParameters object.
+	/// </summary>
+	/// <returns>a generated DSA parameters object.</returns>
+	/// <remarks>Note: can take a while...</remarks>
 	public virtual DsaParameters GenerateParameters() {
 		return (use186_3) ? GenerateParameters_FIPS186_3() : GenerateParameters_FIPS186_2();
 	}
@@ -177,10 +166,10 @@ public partial class DsaParametersGenerator {
 		}
 	}
 
-	/*
-	 * generate suitable parameters for DSA, in line with
-	 * <i>FIPS 186-3 A.1 Generation of the FFC Primes p and q</i>.
-	 */
+	/// <summary>
+	/// generate suitable parameters for DSA, in line with
+	/// FIPS 186-3 A.1 Generation of the FFC Primes p and q.
+	/// </summary>
 	private DsaParameters GenerateParameters_FIPS186_3() {
 		// A.1.1.2 Generation of the Probable Primes p and q Using an Approved Hash Function
 		// FIXME This should be configurable (digest size in bits must be >= N)

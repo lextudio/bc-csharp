@@ -17,12 +17,12 @@ using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using WNafUtilities = Org.BouncyCastle.Math.EC.Multiplier.WNafUtilities;
 
-/*
- * a DSA key pair generator.
- *
- * This generates DSA keys in line with the method described
- * in <i>FIPS 186-3 B.1 FFC Key Pair Generation</i>.
- */
+/// <summary>
+/// a DSA key pair generator.
+///
+/// This generates DSA keys in line with the method described
+/// in FIPS 186-3 B.1 FFC Key Pair Generation.
+/// </summary>
 public partial class DsaKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private static readonly BigInteger ONE = BigInteger.ValueOf(1);
 
@@ -30,7 +30,7 @@ public partial class DsaKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	public virtual void Init(KeyGenerationParameters param) {
 		this.param = (DsaKeyGenerationParameters)param;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("DSAKeyGen", ConstraintUtils.BitsOfSecurityFor(this.param.Parameters.P), this.param.Parameters, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("DSAKeyGen", ConstraintUtils.BitsOfSecurityFor(this.param.Parameters.P), this.param.Parameters, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {

@@ -21,14 +21,9 @@ public partial class GenericSigner : ISigner {
 		this.digest = digest;
 	}
 
-	/*
-	 * initialise the signer for signing or verification.
-	 *
-	 * @param forSigning
-	 *            true if for signing, false otherwise
-	 * @param parameters
-	 *            necessary parameters.
-	 */
+	/// <summary>initialise the signer for signing or verification.</summary>
+	/// <param name="forSigning">true if for signing, false otherwise</param>
+	/// <param name="parameters">necessary parameters.</param>
 	public virtual void Init(bool forSigning, ICipherParameters parameters) {
 		this.forSigning = forSigning;
 		AsymmetricKeyParameter k;
@@ -48,24 +43,20 @@ public partial class GenericSigner : ISigner {
 		engine.Init(forSigning, parameters);
 	}
 
-	/*
-	 * update the internal digest with the byte b
-	 */
+	/// <summary>update the internal digest with the byte b</summary>
 	public virtual void Update(byte input) {
 		digest.Update(input);
 	}
 
-	/*
-	 * update the internal digest with the byte array in
-	 */
+	/// <summary>update the internal digest with the byte array in</summary>
 	public virtual void BlockUpdate(byte[] input, int inOff, int length) {
 		digest.BlockUpdate(input, inOff, length);
 	}
 
-	/*
-	 * Generate a signature for the message we've been loaded with using the key
-	 * we were initialised with.
-	 */
+	/// <summary>
+	/// Generate a signature for the message we've been loaded with using the key
+	/// we were initialised with.
+	/// </summary>
 	public virtual byte[] GenerateSignature() {
 		if (!forSigning) {
 			throw new System.InvalidOperationException("GenericSigner not initialised for signature generation.");
@@ -75,10 +66,10 @@ public partial class GenericSigner : ISigner {
 		return engine.ProcessBlock(hash, 0, hash.Length);
 	}
 
-	/*
-	 * return true if the internal state represents the signature described in
-	 * the passed in array.
-	 */
+	/// <summary>
+	/// return true if the internal state represents the signature described in
+	/// the passed in array.
+	/// </summary>
 	public virtual bool VerifySignature(byte[] signature) {
 		if (forSigning) {
 			throw new System.InvalidOperationException("GenericSigner not initialised for verification");

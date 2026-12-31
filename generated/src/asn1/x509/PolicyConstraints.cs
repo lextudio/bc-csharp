@@ -12,18 +12,18 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * PKIX RFC 5280
- * <pre>
- * id-ce-policyConstraints OBJECT IDENTIFIER ::=  { id-ce 36 }
- *
- * PolicyConstraints ::= SEQUENCE {
- *      requireExplicitPolicy           [0] SkipCerts OPTIONAL,
- *      inhibitPolicyMapping            [1] SkipCerts OPTIONAL }
- *
- * SkipCerts ::= INTEGER (0..MAX)
- * </pre>
- */
+/// <summary>PKIX RFC 5280</summary>
+/// <remarks>
+/// <code>
+/// id-ce-policyConstraints OBJECT IDENTIFIER ::=  { id-ce 36 }
+///
+/// PolicyConstraints ::= SEQUENCE {
+///      requireExplicitPolicy           [0] SkipCerts OPTIONAL,
+///      inhibitPolicyMapping            [1] SkipCerts OPTIONAL }
+///
+/// SkipCerts ::= INTEGER (0..MAX)
+/// </code>
+/// </remarks>
 public partial class PolicyConstraints : Asn1Encodable {
 	private BigInteger requireExplicitPolicyMapping;
 
@@ -37,7 +37,7 @@ public partial class PolicyConstraints : Asn1Encodable {
 	private PolicyConstraints(Asn1Sequence seq) {
 		int lastTagNo = -1;
 		for (int i = 0; i != seq.Count; i++) {
-			Asn1TaggedObject to = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject to = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 			if (to.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + to.TagNo + "] repeated or out of order");
 			}
@@ -68,12 +68,16 @@ public partial class PolicyConstraints : Asn1Encodable {
 		return GetInstance(Extensions.GetExtensionParsedValue(extensions, Extension.policyConstraints));
 	}
 
-	public virtual BigInteger GetRequireExplicitPolicyMapping() {
-		return requireExplicitPolicyMapping;
+	public virtual BigInteger RequireExplicitPolicyMapping {
+		get {
+			return requireExplicitPolicyMapping;
+		}
 	}
 
-	public virtual BigInteger GetInhibitPolicyMapping() {
-		return inhibitPolicyMapping;
+	public virtual BigInteger InhibitPolicyMapping {
+		get {
+			return inhibitPolicyMapping;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

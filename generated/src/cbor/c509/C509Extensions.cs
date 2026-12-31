@@ -11,16 +11,16 @@ using Extension = Org.BouncyCastle.Asn1.X509.Extension;
 using Extensions = Org.BouncyCastle.Asn1.X509.Extensions;
 using Longs = Org.BouncyCastle.Utilities.Longs;
 
-/*
- * The C509 extensions field (Section 3.1.10 of draft-ietf-cose-cbor-encoded-cert-21):
- * <pre>
- * Extensions = [ * Extension ] / int
- * </pre>
- * An omitted X.509 extensions field is an empty CBOR array. When the only extension
- * present is an int-coded keyUsage, the array is elided and the field is a single
- * CBOR int whose absolute value is the keyUsage value and whose sign is the
- * criticality.
- */
+/// <summary>The C509 extensions field (Section 3.1.10 of draft-ietf-cose-cbor-encoded-cert-21):</summary>
+/// <remarks>
+/// <code>
+/// Extensions = [ * Extension ] / int
+/// </code>
+/// An omitted X.509 extensions field is an empty CBOR array. When the only extension
+/// present is an int-coded keyUsage, the array is elided and the field is a single
+/// CBOR int whose absolute value is the keyUsage value and whose sign is the
+/// criticality.
+/// </remarks>
 public partial class C509Extensions {
 	private readonly C509Extension[] extensions;
 
@@ -28,13 +28,13 @@ public partial class C509Extensions {
 		this.extensions = extensions;
 	}
 
-	/*
-	 * Build the C509 form of a set of X.509 extensions. Extensions in the C509
-	 * Extensions Registry whose values the specific CBOR encodings of Section 3.3 can
-	 * faithfully represent use the int-coded form; everything else is carried in the
-	 * generic ~oid form. Passing null (an absent X.509 extensions field) yields an
-	 * empty extension list.
-	 */
+	/// <summary>
+	/// Build the C509 form of a set of X.509 extensions. Extensions in the C509
+	/// Extensions Registry whose values the specific CBOR encodings of Section 3.3 can
+	/// faithfully represent use the int-coded form; everything else is carried in the
+	/// generic ~oid form. Passing null (an absent X.509 extensions field) yields an
+	/// empty extension list.
+	/// </summary>
 	public static C509Extensions FromX509Extensions(Extensions x509Extensions) {
 		try {
 			return FromX509Extensions(false, x509Extensions);
@@ -45,13 +45,12 @@ public partial class C509Extensions {
 		}
 	}
 
-	/*
-	 * Build the C509 form of a set of extensions, writing an extension under a
-	 * stand-in object identifier as the unregistered int it represents when the
-	 * extensions are for a natively signed structure (see {@link C509UnregisteredCodes}).
-	 *
-	 * @throws IOException if a stand-in extension is malformed.
-	 */
+	/// <summary>
+	/// Build the C509 form of a set of extensions, writing an extension under a
+	/// stand-in object identifier as the unregistered int it represents when the
+	/// extensions are for a natively signed structure (see <see cref="C509UnregisteredCodes"/>).
+	/// </summary>
+	/// <remarks>Throws <c>IOException</c> if a stand-in extension is malformed.</remarks>
 	internal static C509Extensions FromX509Extensions(bool nativeForm, Extensions x509Extensions) {
 		if (x509Extensions == null) {
 			return new C509Extensions(new C509Extension[0]);
@@ -112,15 +111,14 @@ public partial class C509Extensions {
 		}
 	}
 
-	/*
-	 * Parse the extensions field.
-	 *
-	 * @param nativeForm true if the field is part of a natively signed structure, where
-	 *        an unregistered code is read as its stand-in.
-	 */
+	/// <summary>Parse the extensions field.</summary>
+	/// <param name="nativeForm">
+	/// true if the field is part of a natively signed structure, where
+	///        an unregistered code is read as its stand-in.
+	/// </param>
 	internal static C509Extensions Parse(bool nativeForm, CborDecoder @in) {
 		int major = @in.PeekMajorType();
-		if (major == CborType.UNSIGNED_INTEGER || major == CborType.NEGATIVE_INTEGER) {
+		if (major == CborType.UnsignedInteger || major == CborType.NegativeInteger) {
 			// single keyUsage extension compacted to one int
 			long value = @in.ReadInteger();
 			bool critical = value < 0;
@@ -131,7 +129,7 @@ public partial class C509Extensions {
 			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 			(new CborEncoder(bOut)).WriteUnsignedInteger(keyUsage);
 			byte[] cborValue = bOut.ToByteArray();
-			return new C509Extensions(new C509Extension[] { BuildRegistered(nativeForm, C509ExtensionType.KEY_USAGE, critical, cborValue) });
+			return new C509Extensions(new C509Extension[] { BuildRegistered(nativeForm, C509ExtensionType.KeyUsage, critical, cborValue) });
 		}
 		int count = @in.ReadArrayHeader();
 		if ((count & 1) != 0) {
@@ -141,12 +139,12 @@ public partial class C509Extensions {
 		for (int i = 0; i != extensions.Length; i++) {
 			extensions[i] = ParseExtension(nativeForm, @in);
 		}
-		if (extensions.Length == 1 && extensions[0].GetRegistryValue() != null && extensions[0].GetRegistryValue().LongValue() == C509ExtensionType.KEY_USAGE) {
+		if (extensions.Length == 1 && extensions[0].RegistryValue != null && extensions[0].RegistryValue.LongValue() == C509ExtensionType.KeyUsage) {
 			// re-encoding applies the int compaction of Section 3.1.10, so an
 			// uncompacted single keyUsage would not round-trip; the only shape the
 			// compaction cannot carry is a critical keyUsage of value 0
 			long keyUsage = (new CborDecoder(extensions[0].GetCborValue())).ReadUnsignedInteger();
-			if (keyUsage != 0 || !extensions[0].IsCritical()) {
+			if (keyUsage != 0 || !extensions[0].IsCritical) {
 				throw new System.IO.IOException("single keyUsage extension must use its compacted int encoding");
 			}
 		}
@@ -155,7 +153,7 @@ public partial class C509Extensions {
 
 	private static C509Extension ParseExtension(bool nativeForm, CborDecoder @in) {
 		int major = @in.PeekMajorType();
-		if (major == CborType.UNSIGNED_INTEGER || major == CborType.NEGATIVE_INTEGER) {
+		if (major == CborType.UnsignedInteger || major == CborType.NegativeInteger) {
 			long idValue = @in.ReadInteger();
 			bool critical = idValue < 0;
 			long registryValue = critical ? -idValue : idValue;
@@ -169,12 +167,12 @@ public partial class C509Extensions {
 			byte[] cborValue = @in.ReadEncodedItem();
 			return BuildRegistered(nativeForm, registryValue, critical, cborValue);
 		}
-		if (major == CborType.BYTE_STRING) {
+		if (major == CborType.ByteString) {
 			DerObjectIdentifier oid = C509Oids.FromContents(@in.ReadByteString());
 			C509UnregisteredCodes.CheckNotStandIn(nativeForm, oid);
 			bool critical = false;
 			byte[] extnValue;
-			if (@in.PeekMajorType() == CborType.ARRAY) {
+			if (@in.PeekMajorType() == CborType.Array) {
 				int count = @in.ReadArrayHeader();
 				if (count != 1) {
 					throw new System.IO.IOException("C509 critical extension array must hold exactly one byte string");
@@ -209,56 +207,52 @@ public partial class C509Extensions {
 	internal virtual void EncodeTo(CborEncoder @out) {
 		// single int-coded keyUsage collapses to one int (unless the value is 0 and
 		// the extension critical, where the sign cannot be carried)
-		if (extensions.Length == 1 && extensions[0].GetRegistryValue() != null && extensions[0].GetRegistryValue().LongValue() == C509ExtensionType.KEY_USAGE) {
+		if (extensions.Length == 1 && extensions[0].RegistryValue != null && extensions[0].RegistryValue.LongValue() == C509ExtensionType.KeyUsage) {
 			long keyUsage = (new CborDecoder(extensions[0].GetCborValue())).ReadUnsignedInteger();
-			if (keyUsage != 0 || !extensions[0].IsCritical()) {
-				@out.WriteInteger(extensions[0].IsCritical() ? -keyUsage : keyUsage);
+			if (keyUsage != 0 || !extensions[0].IsCritical) {
+				@out.WriteInteger(extensions[0].IsCritical ? -keyUsage : keyUsage);
 				return;
 			}
 		}
 		@out.WriteArrayHeader(2 * extensions.Length);
 		for (int i = 0; i != extensions.Length; i++) {
 			C509Extension ext = extensions[i];
-			if (ext.GetRegistryValue() != null) {
-				long id = ext.GetRegistryValue().LongValue();
-				@out.WriteInteger(ext.IsCritical() ? -id : id);
+			if (ext.RegistryValue != null) {
+				long id = ext.RegistryValue.LongValue();
+				@out.WriteInteger(ext.IsCritical ? -id : id);
 				@out.WriteEncoded(ext.GetCborValue());
 			}
 			else {
-				@out.WriteByteString(C509Oids.ToContents(ext.GetExtnId()));
-				if (ext.IsCritical()) {
+				@out.WriteByteString(C509Oids.ToContents(ext.ExtnId));
+				if (ext.IsCritical) {
 					@out.WriteArrayHeader(1);
 				}
-				@out.WriteByteString(ext.GetExtnValue());
+				@out.WriteByteString(ext.ExtnValue);
 			}
 		}
 	}
 
-	/*
-	 * Return the number of extensions.
-	 */
+	/// <summary>Return the number of extensions.</summary>
 	public virtual int Size() {
 		return extensions.Length;
 	}
 
-	/*
-	 * Return the extension at the given index, in certificate order.
-	 */
+	/// <summary>Return the extension at the given index, in certificate order.</summary>
 	public virtual C509Extension GetExtension(int index) {
 		return extensions[index];
 	}
 
-	/*
-	 * Return the X.509 view of the extensions, or null when there are none (an
-	 * omitted X.509 extensions field).
-	 */
+	/// <summary>
+	/// Return the X.509 view of the extensions, or null when there are none (an
+	/// omitted X.509 extensions field).
+	/// </summary>
 	public virtual Extensions ToX509Extensions() {
 		if (extensions.Length == 0) {
 			return null;
 		}
 		Extension[] result = new Extension[extensions.Length];
 		for (int i = 0; i != extensions.Length; i++) {
-			result[i] = new Extension(extensions[i].GetExtnId(), extensions[i].IsCritical(), extensions[i].GetExtnValue());
+			result[i] = new Extension(extensions[i].ExtnId, extensions[i].IsCritical, extensions[i].ExtnValue);
 		}
 		return new Extensions(result);
 	}

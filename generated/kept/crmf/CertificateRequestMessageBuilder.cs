@@ -27,7 +27,7 @@ namespace Org.BouncyCastle.Crmf
         private PKMacBuilder m_pkMacBuilder = null;
         private char[] m_password = null;
         private GeneralName m_sender = null;
-        private int m_popoType = ProofOfPossession.TYPE_KEY_ENCIPHERMENT;
+        private int m_popoType = ProofOfPossession.TypeKeyEncipherment;
         private PopoPrivKey m_popoPrivKey = null;
         private Asn1Null m_popRaVerified = null;
         private PKMacValue m_agreeMac = null;
@@ -202,7 +202,7 @@ namespace Org.BouncyCastle.Crmf
             if (m_popoPrivKey != null || m_popRaVerified != null || m_agreeMac != null)
                 throw new InvalidOperationException("only one proof of possession is allowed.");
 
-            m_popoType = ProofOfPossession.TYPE_KEY_ENCIPHERMENT;
+            m_popoType = ProofOfPossession.TypeKeyEncipherment;
             m_popoPrivKey = new PopoPrivKey(msg);
             return this;
         }
@@ -219,7 +219,7 @@ namespace Org.BouncyCastle.Crmf
         {
             if (m_popoPrivKey != null || m_popRaVerified != null || m_agreeMac != null)
                 throw new InvalidOperationException("only one proof of possession is allowed.");
-            if (type != ProofOfPossession.TYPE_KEY_ENCIPHERMENT && type != ProofOfPossession.TYPE_KEY_AGREEMENT)
+            if (type != ProofOfPossession.TypeKeyEncipherment && type != ProofOfPossession.TypeKeyAgreement)
                 throw new ArgumentException("type must be ProofOfPossession.TYPE_KEY_ENCIPHERMENT or ProofOfPossession.TYPE_KEY_AGREEMENT");
 
             m_popoType = type;
@@ -378,7 +378,7 @@ namespace Org.BouncyCastle.Crmf
             }
             else if (m_agreeMac != null)
             {
-                proofOfPossession = new ProofOfPossession(ProofOfPossession.TYPE_KEY_AGREEMENT, new PopoPrivKey(m_agreeMac));
+                proofOfPossession = new ProofOfPossession(ProofOfPossession.TypeKeyAgreement, new PopoPrivKey(m_agreeMac));
             }
             else if (m_popRaVerified != null)
             {

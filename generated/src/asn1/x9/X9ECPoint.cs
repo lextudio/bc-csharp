@@ -9,9 +9,7 @@ using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * Class for describing an ECPoint as a DER object.
- */
+/// <summary>Class for describing an ECPoint as a DER object.</summary>
 public partial class X9ECPoint : Asn1Encodable {
 	private readonly Asn1OctetString encoding;
 
@@ -56,14 +54,14 @@ public partial class X9ECPoint : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  ECPoint ::= OCTET STRING
-	 * </pre>
-	 * <p>
-	 * Octet string produced using ECPoint.getEncoded().
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  ECPoint ::= OCTET STRING
+	/// </code>
+	/// <para>
+	/// Octet string produced using ECPoint.getEncoded().</para>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return encoding;
 	}

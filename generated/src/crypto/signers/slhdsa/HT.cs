@@ -19,12 +19,11 @@ internal partial class HT {
 		this.wots = new WotsPlus(engine);
 	}
 
-	/*
-	 * Compute the hypertree public key (PK.root): the root of the top-layer XMSS tree.
-	 * <p>
-	 * Only key generation needs this. Signing already knows PK.root, so it must not be recomputed there:
-	 * it costs a full XMSS tree build, i.e. about 1/d of the signing work.
-	 */
+	/// <summary>Compute the hypertree public key (PK.root): the root of the top-layer XMSS tree.</summary>
+	/// <remarks>
+	/// Only key generation needs this. Signing already knows PK.root, so it must not be recomputed there:
+	/// it costs a full XMSS tree build, i.e. about 1/d of the signing work.
+	/// </remarks>
 	internal virtual byte[] PKGen() {
 		Adrs adrs = new Adrs();
 		adrs.SetLayerAddress(unchecked((uint)(engine.D - 1)));
@@ -75,22 +74,22 @@ internal partial class HT {
 		Adrs adrs = new Adrs(paramAdrs);
 		// compute WOTS+ pk from WOTS+ sig
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.WotsHash)));
-		adrs.SetKeyPairAddress(unchecked((uint)(idx)));
+		adrs.KeyPairAddress = unchecked((uint)(idx));
 		byte[] sig = sig_xmss.GetWOTSSig();
 		byte[][] AUTH = sig_xmss.GetXMSSAUTH();
 		byte[] node0 = wots.PKFromSig(sig, M, pkSeed, adrs);
 		byte[] node1 = null;
 		// compute root from WOTS+ pk and AUTH
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.Tree)));
-		adrs.SetTreeIndex(unchecked((uint)(idx)));
+		adrs.TreeIndex = unchecked((uint)(idx));
 		for (int k = 0; k < engine.HPrime; k++) {
 			adrs.SetTreeHeight(unchecked((uint)(k + 1)));
 			if ((idx & (1 << k)) == 0) {
-				adrs.SetTreeIndex(unchecked((uint)(unchecked((int)(adrs.GetTreeIndex())) / 2)));
+				adrs.TreeIndex = unchecked((uint)(unchecked((int)(adrs.TreeIndex)) / 2));
 				node1 = engine.DoH(pkSeed, adrs, node0, AUTH[k]);
 			}
 			else {
-				adrs.SetTreeIndex(unchecked((uint)((unchecked((int)(adrs.GetTreeIndex())) - 1) / 2)));
+				adrs.TreeIndex = unchecked((uint)((unchecked((int)(adrs.TreeIndex)) - 1) / 2));
 				node1 = engine.DoH(pkSeed, adrs, AUTH[k], node0);
 			}
 			node0 = node1;
@@ -105,8 +104,8 @@ internal partial class HT {
 		byte[][] AUTH = new byte[engine.HPrime][];
 		Adrs adrs = new Adrs(paramAdrs);
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.Tree)));
-		adrs.SetLayerAddress(unchecked((uint)(paramAdrs.GetLayerAddress())));
-		adrs.SetTreeAddress(unchecked((ulong)(paramAdrs.GetTreeAddress())));
+		adrs.SetLayerAddress(unchecked((uint)(paramAdrs.LayerAddress)));
+		adrs.SetTreeAddress(unchecked((ulong)(paramAdrs.TreeAddress)));
 		// build authentication path
 		for (int j = 0; j < engine.HPrime; j++) {
 			int k = (idx >>> j) ^ 1;
@@ -114,7 +113,7 @@ internal partial class HT {
 		}
 		adrs = new Adrs(paramAdrs);
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.WotsHash)));
-		adrs.SetKeyPairAddress(unchecked((uint)(idx)));
+		adrs.KeyPairAddress = unchecked((uint)(idx));
 		byte[] sig = wots.Sign(M, skSeed, pkSeed, adrs);
 		return new SIG_Xmss(sig, AUTH);
 	}
@@ -129,17 +128,17 @@ internal partial class HT {
 		Adrs adrs = new Adrs(adrsParam);
 		for (int idx = 0; idx < (1 << z); idx++) {
 			adrs.SetTypeAndClear(unchecked((uint)(Adrs.WotsHash)));
-			adrs.SetKeyPairAddress(unchecked((uint)(s + idx)));
+			adrs.KeyPairAddress = unchecked((uint)(s + idx));
 			byte[] node = wots.PKGen(skSeed, pkSeed, adrs);
 			adrs.SetTypeAndClear(unchecked((uint)(Adrs.Tree)));
 			adrs.SetTreeHeight(unchecked((uint)(1)));
-			adrs.SetTreeIndex(unchecked((uint)(s + idx)));
+			adrs.TreeIndex = unchecked((uint)(s + idx));
 			int adrsTreeHeight = 1;
 			int adrsTreeIndex = s + idx;
 			// while ( Top node on Stack has same height as node )
 			while (!stack.IsEmpty() && ((NodeEntry)stack.Get(0)).m_nodeHeight == adrsTreeHeight) {
 				adrsTreeIndex = (adrsTreeIndex - 1) / 2;
-				adrs.SetTreeIndex(unchecked((uint)(adrsTreeIndex)));
+				adrs.TreeIndex = unchecked((uint)(adrsTreeIndex));
 				NodeEntry current = ((NodeEntry)stack.Remove(0));
 				node = engine.DoH(pkSeed, adrs, current.m_nodeValue, node);
 				// topmost node is now one layer higher

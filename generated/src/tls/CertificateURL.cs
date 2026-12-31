@@ -7,12 +7,8 @@ public partial class CertificateUrl {
 
 	protected Vector<object> urlAndHashList;
 
-	/*
-	 * @param type
-	 *            see {@link CertChainType} for valid constants.
-	 * @param urlAndHashList
-	 *            a {@link Vector} of {@link URLAndHash}.
-	 */
+	/// <param name="type">see <see cref="CertChainType"/> for valid constants.</param>
+	/// <param name="urlAndHashList">a <c>Vector</c> of <see cref="UrlAndHash"/>.</param>
 	public CertificateUrl(short type, System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.UrlAndHash> urlAndHashList) {
 		Vector<object> urlAndHashList_ = Org.BouncyCastle.Sharpen.NetCollections.From(urlAndHashList, (Vector<object>)null);
 		if (!CertChainType.IsValid(type)) {
@@ -28,30 +24,23 @@ public partial class CertificateUrl {
 		this.urlAndHashList = urlAndHashList_;
 	}
 
-	/*
-	 * @return {@link CertChainType}
-	 */
+	/// <returns><see cref="CertChainType"/></returns>
 	public virtual short Type {
 		get {
 			return type;
 		}
 	}
 
-	/*
-	 * @return a {@link Vector} of {@link URLAndHash}
-	 */
+	/// <returns>a <c>Vector</c> of <see cref="UrlAndHash"/></returns>
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.UrlAndHash> UrlAndHashList {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.UrlAndHash>(urlAndHashList);
 		}
 	}
 
-	/*
-	 * Encode this {@link CertificateURL} to an {@link OutputStream}.
-	 *
-	 * @param output the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="CertificateUrl"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(this.type, output_);
@@ -63,17 +52,12 @@ public partial class CertificateUrl {
 		buf.EncodeTo(output_);
 	}
 
-	/*
-	 * Parse a {@link CertificateURL} from an {@link InputStream}.
-	 *
-	 * @param context
-	 *            the {@link TlsContext} of the current connection.
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link CertificateURL} object.
-	 * @throws IOException
-	 */
-	public static CertificateUrl Parse(TlsContext context, System.IO.Stream input) {
+	/// <summary>Parse a <see cref="CertificateUrl"/> from an <c>InputStream</c>.</summary>
+	/// <param name="context">the <see cref="ITlsContext"/> of the current connection.</param>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="CertificateUrl"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public static CertificateUrl Parse(ITlsContext context, System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short type = TlsUtilities.ReadUint8(input_);
 		if (!CertChainType.IsValid(type)) {

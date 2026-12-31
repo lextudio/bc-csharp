@@ -28,7 +28,7 @@ namespace Org.BouncyCastle.Crmf
         }
 
         public object AlgorithmDetails =>
-            new AlgorithmIdentifier(CmpObjectIdentifiers.passwordBasedMac, m_parameters);
+            new AlgorithmIdentifier(ICmpObjectIdentifiers.passwordBasedMac, m_parameters);
 
         public IStreamCalculator<IBlockResult> CreateCalculator()
         {
@@ -63,8 +63,8 @@ namespace Org.BouncyCastle.Crmf
         /// </summary>
         /// <param name="provider"></param>
         public PKMacBuilder(IPKMacPrimitivesProvider provider)
-            :   this(new AlgorithmIdentifier(OiwObjectIdentifiers.IdSha1), 1000,
-                    new AlgorithmIdentifier(IanaObjectIdentifiers.HmacSha1, DerNull.Instance), provider)
+            :   this(new AlgorithmIdentifier(IOiwObjectIdentifiers.IdSha1), 1000,
+                    new AlgorithmIdentifier(IIanaObjectIdentifiers.HmacSha1, DerNull.Instance), provider)
         {
         }
 
@@ -175,7 +175,7 @@ namespace Org.BouncyCastle.Crmf
         /// <exception cref="ArgumentException">The algorithm is not password based MAC.</exception>
         public IMacFactory Get(AlgorithmIdentifier algorithm, ReadOnlySpan<char> password)
         {
-            if (!CmpObjectIdentifiers.passwordBasedMac.Equals(algorithm.Algorithm))
+            if (!ICmpObjectIdentifiers.passwordBasedMac.Equals(algorithm.Algorithm))
                 throw new ArgumentException("protection algorithm not mac based", nameof(algorithm));
 
             SetParameters(PbmParameter.GetInstance(algorithm.Parameters));

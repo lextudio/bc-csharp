@@ -3,24 +3,20 @@ namespace Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * The basic interface that basic Diffie-Hellman implementations
- * conforms to.
- */
+/// <summary>
+/// The basic interface that basic Diffie-Hellman implementations
+/// conforms to.
+/// </summary>
 public partial interface IBasicAgreement {
-	/*
-	 * initialise the agreement engine.
-	 */
+	/// <summary>initialise the agreement engine.</summary>
 	void Init(ICipherParameters param);
 
-	/*
-	 * return the field size for the agreement algorithm in bytes.
-	 */
-	int GetFieldSize();
+	/// <summary>return the field size for the agreement algorithm in bytes.</summary>
+	int FieldSize { get; }
 
-	/*
-	 * given a public key from a given party calculate the next
-	 * message in the agreement sequence.
-	 */
+	/// <summary>
+	/// given a public key from a given party calculate the next
+	/// message in the agreement sequence.
+	/// </summary>
 	BigInteger CalculateAgreement(ICipherParameters pubKey);
 }

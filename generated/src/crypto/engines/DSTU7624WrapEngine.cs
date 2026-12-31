@@ -9,9 +9,7 @@ using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextExce
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 
-/*
- * Implementation of DSTU7624 KEY WRAP mode
- */
+/// <summary>Implementation of DSTU7624 KEY WRAP mode</summary>
 public partial class Dstu7624WrapEngine : IWrapper {
 	private const int BYTES_IN_INTEGER = 4;
 

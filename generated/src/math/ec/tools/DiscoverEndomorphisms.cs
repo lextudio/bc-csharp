@@ -57,12 +57,12 @@ public partial class DiscoverEndomorphisms {
 		ECCurve c = x9.Curve;
 		if (ECAlgorithms.IsFpCurve(c)) {
 			BigInteger characteristic = c.Field.Characteristic;
-			if (c.B.IsZero && characteristic.Mod(IECConstants.FOUR).Equals(IECConstants.ONE)) {
+			if (c.B.IsZero && characteristic.Mod(IECConstants.Four).Equals(IECConstants.One)) {
 				// -DM System.out.println
 				JavaSystem.@out.Println("Curve '" + displayName + "' has a 'GLV Type A' endomorphism with these parameters:");
 				PrintGLVTypeAParameters(x9);
 			}
-			if (c.A.IsZero && characteristic.Mod(IECConstants.THREE).Equals(IECConstants.ONE)) {
+			if (c.A.IsZero && characteristic.Mod(IECConstants.Three).Equals(IECConstants.One)) {
 				// -DM System.out.println
 				JavaSystem.@out.Println("Curve '" + displayName + "' has a 'GLV Type B' endomorphism with these parameters:");
 				PrintGLVTypeBParameters(x9);
@@ -72,7 +72,7 @@ public partial class DiscoverEndomorphisms {
 
 	private static void PrintGLVTypeAParameters(X9ECParameters x9) {
 		// x^2 + 1 = 0 mod n
-		BigInteger[] lambdas = SolveQuadraticEquation(x9.N, IECConstants.ONE, IECConstants.ZERO, IECConstants.ONE);
+		BigInteger[] lambdas = SolveQuadraticEquation(x9.N, IECConstants.One, IECConstants.Zero, IECConstants.One);
 		/*
 		 * The 'i' values are field elements of order 4. There are only two such values besides 1
 		 * and -1, each corresponding to one choice for 'lambda'.
@@ -112,7 +112,7 @@ public partial class DiscoverEndomorphisms {
 
 	private static void PrintGLVTypeBParameters(X9ECParameters x9) {
 		// x^2 + x + 1 = 0 mod n
-		BigInteger[] lambdas = SolveQuadraticEquation(x9.N, IECConstants.ONE, IECConstants.ONE, IECConstants.ONE);
+		BigInteger[] lambdas = SolveQuadraticEquation(x9.N, IECConstants.One, IECConstants.One, IECConstants.One);
 		/*
 		 * The 'beta' values are field elements of order 3. There are only two such values besides
 		 * 1, each corresponding to one choice for 'lambda'.
@@ -192,7 +192,7 @@ public partial class DiscoverEndomorphisms {
 					w = w.Negate();
 				}
 				BigInteger check = s.Multiply(v).Subtract(t.Multiply(w));
-				if (!check.Equals(IECConstants.ONE)) {
+				if (!check.Equals(IECConstants.One)) {
 					throw new System.InvalidOperationException();
 				}
 				BigInteger x = w.Multiply(n).Subtract(v.Multiply(lambda));
@@ -202,12 +202,12 @@ public partial class DiscoverEndomorphisms {
 				 * We calculate the range(s) conservatively large to avoid messy rounding issues, so
 				 * there may be spurious candidate generators, but we won't miss any.
 				 */
-				BigInteger sqrtN = Isqrt(n.Subtract(IECConstants.ONE)).Add(IECConstants.ONE);
+				BigInteger sqrtN = Isqrt(n.Subtract(IECConstants.One)).Add(IECConstants.One);
 				BigInteger[] I1 = CalculateRange(base1, sqrtN, t);
 				BigInteger[] I2 = CalculateRange(base2, sqrtN, r);
 				BigInteger[] range = Intersect(I1, I2);
 				if (range != null) {
-					for (BigInteger alpha = range[0]; alpha.CompareTo(range[1]) <= 0; alpha = alpha.Add(IECConstants.ONE)) {
+					for (BigInteger alpha = range[0]; alpha.CompareTo(range[1]) <= 0; alpha = alpha.Add(IECConstants.One)) {
 						BigInteger[] candidate = new BigInteger[] { x.Add(alpha.Multiply(r)), v.Add(alpha.Multiply(t)) };
 						if (IsShorter(candidate, v2)) {
 							v2 = candidate;
@@ -234,7 +234,7 @@ public partial class DiscoverEndomorphisms {
 	}
 
 	private static bool AreRelativelyPrime(BigInteger a, BigInteger b) {
-		return a.Gcd(b).Equals(IECConstants.ONE);
+		return a.Gcd(b).Equals(IECConstants.One);
 	}
 
 	private static BigInteger[] CalculateRange(BigInteger mid, BigInteger off, BigInteger div) {
@@ -258,11 +258,11 @@ public partial class DiscoverEndomorphisms {
 		}
 		BigInteger r0 = ab[0];
 		BigInteger r1 = ab[1];
-		BigInteger s0 = IECConstants.ONE;
-		BigInteger s1 = IECConstants.ZERO;
-		BigInteger t0 = IECConstants.ZERO;
-		BigInteger t1 = IECConstants.ONE;
-		while (r1.CompareTo(IECConstants.ONE) > 0) {
+		BigInteger s0 = IECConstants.One;
+		BigInteger s1 = IECConstants.Zero;
+		BigInteger t0 = IECConstants.Zero;
+		BigInteger t1 = IECConstants.One;
+		while (r1.CompareTo(IECConstants.One) > 0) {
 			BigInteger[] qr = r0.DivideAndRemainder(r1);
 			BigInteger q = qr[0];
 			BigInteger r2 = qr[1];
@@ -292,8 +292,8 @@ public partial class DiscoverEndomorphisms {
 		BigInteger r0 = n;
 		BigInteger r1 = lambda;
 		// BigInteger s0 = ECConstants.ONE, s1 = ECConstants.ZERO;
-		BigInteger t0 = IECConstants.ZERO;
-		BigInteger t1 = IECConstants.ONE;
+		BigInteger t0 = IECConstants.Zero;
+		BigInteger t1 = IECConstants.One;
 		for (; ; ) {
 			BigInteger[] qr = r0.DivideAndRemainder(r1);
 			BigInteger q = qr[0];
@@ -385,20 +385,20 @@ public partial class DiscoverEndomorphisms {
 
 	private static ECFieldElement[] FindNonTrivialOrder3FieldElements(ECCurve c) {
 		BigInteger q = c.Field.Characteristic;
-		BigInteger e = q.Divide(IECConstants.THREE);
+		BigInteger e = q.Divide(IECConstants.Three);
 		// Search for a random value that generates a non-trival cube root of 1
 		SecureRandom random = new SecureRandom();
 		BigInteger b;
 		do {
-			BigInteger r = BigIntegers.CreateRandomInRange(IECConstants.TWO, q.Subtract(IECConstants.TWO), random);
+			BigInteger r = BigIntegers.CreateRandomInRange(IECConstants.Two, q.Subtract(IECConstants.Two), random);
 			b = r.ModPow(e, q);
-		} while (b.Equals(IECConstants.ONE));
+		} while (b.Equals(IECConstants.One));
 		ECFieldElement beta = c.FromBigInteger(b);
 		return new ECFieldElement[] { beta, beta.Square() };
 	}
 
 	private static ECFieldElement[] FindNonTrivialOrder4FieldElements(ECCurve c) {
-		ECFieldElement i = c.FromBigInteger(IECConstants.ONE).Negate().Sqrt();
+		ECFieldElement i = c.FromBigInteger(IECConstants.One).Negate().Sqrt();
 		if (i == null) {
 			throw new System.InvalidOperationException("Calculation of non-trivial order-4  field elements failed unexpectedly");
 		}
@@ -426,18 +426,18 @@ public partial class DiscoverEndomorphisms {
 		if (!p.TestBit(0)) {
 			throw new System.InvalidOperationException();
 		}
-		BigInteger pSub1Halved = p.Subtract(IECConstants.ONE).ShiftRight(1);
+		BigInteger pSub1Halved = p.Subtract(IECConstants.One).ShiftRight(1);
 		BigInteger q = pSub1Halved;
-		if (!x.ModPow(q, p).Equals(IECConstants.ONE)) {
+		if (!x.ModPow(q, p).Equals(IECConstants.One)) {
 			return null;
 		}
 		while (!q.TestBit(0)) {
 			q = q.ShiftRight(1);
-			if (!x.ModPow(q, p).Equals(IECConstants.ONE)) {
+			if (!x.ModPow(q, p).Equals(IECConstants.One)) {
 				return ModSqrtComplex(x, q, p, pSub1Halved);
 			}
 		}
-		q = q.Add(IECConstants.ONE).ShiftRight(1);
+		q = q.Add(IECConstants.One).ShiftRight(1);
 		return x.ModPow(q, p);
 	}
 
@@ -452,7 +452,7 @@ public partial class DiscoverEndomorphisms {
 				t = t.Add(negPow);
 			}
 		}
-		q = q.Subtract(IECConstants.ONE).ShiftRight(1);
+		q = q.Subtract(IECConstants.One).ShiftRight(1);
 		t = t.ShiftRight(1);
 		BigInteger invX = x.ModInverse(p);
 		BigInteger u = invX.ModPow(q, p);
@@ -463,7 +463,7 @@ public partial class DiscoverEndomorphisms {
 	private static BigInteger FirstNonResidue(BigInteger p, BigInteger pSub1Halved) {
 		for (int a = 2; a < 1000; ++a) {
 			BigInteger A = BigInteger.ValueOf(a);
-			if (!A.ModPow(pSub1Halved, p).Equals(IECConstants.ONE)) {
+			if (!A.ModPow(pSub1Halved, p).Equals(IECConstants.One)) {
 				return A;
 			}
 		}

@@ -17,10 +17,10 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using Tables4kGcmMultiplier = Org.BouncyCastle.Crypto.Modes.Gcm.Tables4kGcmMultiplier;
 
-/*
- * Implements the Galois/Counter mode (GCM) detailed in
- * NIST Special Publication 800-38D.
- */
+/// <summary>
+/// Implements the Galois/Counter mode (GCM) detailed in
+/// NIST Special Publication 800-38D.
+/// </summary>
 public partial class GcmBlockCipher : IGcmModeCipher {
 	private const int BLOCK_SIZE = 16;
 
@@ -78,41 +78,29 @@ public partial class GcmBlockCipher : IGcmModeCipher {
 
 	private long atLengthPre;
 
-	/*
-	 * Return a new GCM mode cipher based on the passed in base cipher
-	 *
-	 * @param cipher the base cipher for the GCM mode.
-	 */
+	/// <summary>Return a new GCM mode cipher based on the passed in base cipher</summary>
+	/// <param name="cipher">the base cipher for the GCM mode.</param>
 	public static IGcmModeCipher NewInstance(IBlockCipher cipher) {
 		return new GcmBlockCipher(cipher);
 	}
 
-	/*
-	 * Return a new GCM mode cipher based on the passed in base cipher and multiplier.
-	 *
-	 * @param cipher the base cipher for the GCM mode.
-	 * @param m the GCM multiplier to use.
-	 */
+	/// <summary>Return a new GCM mode cipher based on the passed in base cipher and multiplier.</summary>
+	/// <param name="cipher">the base cipher for the GCM mode.</param>
+	/// <param name="m">the GCM multiplier to use.</param>
 	public static IGcmModeCipher NewInstance(IBlockCipher cipher, IGcmMultiplier m) {
 		return new GcmBlockCipher(cipher, m);
 	}
 
-	/*
-	 * Base constructor - GCM mode over base cipher c.
-	 *
-	 * @param c the base cipher.
-	 * @deprecated use the GCMBlockCipher.newInstance() static method.
-	 */
+	/// <summary>Base constructor - GCM mode over base cipher c.</summary>
+	/// <param name="c">the base cipher.</param>
+	/// <remarks>Deprecated. use the GCMBlockCipher.newInstance() static method.</remarks>
 	public GcmBlockCipher(IBlockCipher c) : this(c, null) {
 	}
 
-	/*
-	 * Base constructor - GCM mode over base cipher c over base multiplier m.
-	 *
-	 * @param c the base cipher.
-	 * @param m the GCM multiplier to use.
-	 * @deprecated use the CBCBlockCipher.newInstance() static method.
-	 */
+	/// <summary>Base constructor - GCM mode over base cipher c over base multiplier m.</summary>
+	/// <param name="c">the base cipher.</param>
+	/// <param name="m">the GCM multiplier to use.</param>
+	/// <remarks>Deprecated. use the CBCBlockCipher.newInstance() static method.</remarks>
 	public GcmBlockCipher(IBlockCipher c, IGcmMultiplier m) {
 		if (c.GetBlockSize() != BLOCK_SIZE) {
 			throw new System.ArgumentException("cipher required with a block size of " + BLOCK_SIZE + ".");
@@ -136,10 +124,10 @@ public partial class GcmBlockCipher : IGcmModeCipher {
 		}
 	}
 
-	/*
-	 * NOTE: MAC sizes from 32 bits to 128 bits (must be a multiple of 8) are supported. The default is 128 bits.
-	 * Sizes less than 96 are not recommended, but are supported for specialized applications.
-	 */
+	/// <summary>
+	/// NOTE: MAC sizes from 32 bits to 128 bits (must be a multiple of 8) are supported. The default is 128 bits.
+	/// Sizes less than 96 are not recommended, but are supported for specialized applications.
+	/// </summary>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		this.forEncryption = forEncryption;
 		this.macBlock = null;
@@ -153,14 +141,14 @@ public partial class GcmBlockCipher : IGcmModeCipher {
 			if (macSizeBits < 32 || macSizeBits > 128 || macSizeBits % 8 != 0) {
 				throw new System.ArgumentException("Invalid value for MAC size: " + macSizeBits);
 			}
-			newNonce = aeadParameters.GetNonce();
-			initialAssociatedText = aeadParameters.GetAssociatedText();
+			newNonce = aeadParameters.Nonce;
+			initialAssociatedText = aeadParameters.AssociatedText;
 			macSize = macSizeBits / 8;
 			keyParameter = aeadParameters.Key;
 		}
 		else if (@params is ParametersWithIV) {
 			ParametersWithIV withIV = (ParametersWithIV)@params;
-			newNonce = withIV.GetIV();
+			newNonce = withIV.IV;
 			initialAssociatedText = null;
 			macSize = 16;
 			ICipherParameters innerParameters = withIV.Parameters;
@@ -184,7 +172,7 @@ public partial class GcmBlockCipher : IGcmModeCipher {
 				if (keyParameter == null) {
 					throw new System.ArgumentException("cannot reuse nonce for GCM encryption");
 				}
-				if (lastKey != null && Arrays.ConstantTimeAreEqual(lastKey, keyParameter.GetKey())) {
+				if (lastKey != null && Arrays.ConstantTimeAreEqual(lastKey, keyParameter.Key)) {
 					throw new System.ArgumentException("cannot reuse nonce for GCM encryption");
 				}
 			}
@@ -206,7 +194,7 @@ public partial class GcmBlockCipher : IGcmModeCipher {
 		// only an init that has succeeded is remembered for the nonce-reuse check
 		nonce = newNonce;
 		if (keyParameter != null) {
-			lastKey = keyParameter.GetKey();
+			lastKey = keyParameter.Key;
 		}
 		this.J0 = new byte[BLOCK_SIZE];
 		if (nonce.Length == 12) {
@@ -237,11 +225,13 @@ public partial class GcmBlockCipher : IGcmModeCipher {
 		}
 	}
 
-	public virtual byte[] GetMac() {
-		if (macBlock == null) {
-			return new byte[macSize];
+	public virtual byte[] Mac {
+		get {
+			if (macBlock == null) {
+				return new byte[macSize];
+			}
+			return Arrays.Clone(macBlock);
 		}
-		return Arrays.Clone(macBlock);
 	}
 
 	public virtual int GetOutputSize(int len) {

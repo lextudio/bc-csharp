@@ -10,34 +10,34 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using Sha256Digest = Org.BouncyCastle.Crypto.Digests.Sha256Digest;
 using XmssParameters = Org.BouncyCastle.Crypto.Parameters.XmssParameters;
 
-/*
- * Codec for the implementation-specific BDS traversal state stored with an XMSS or XMSSMT private key.
- * <p>
- * RFC 8391 Sections 4.1.7 and 4.2.2 leave the private-key representation unspecified, and Section 4.1.9
- * refers to BDS [BDS09] only as one of the authentication-path computation optimizations. Consequently,
- * this versioned encoding is a BC private-key implementation detail, not an RFC-defined interchange format.
- * </p>
- */
+/// <summary>
+/// Codec for the implementation-specific BDS traversal state stored with an XMSS or XMSSMT private key.
+/// </summary>
+/// <remarks>
+/// RFC 8391 Sections 4.1.7 and 4.2.2 leave the private-key representation unspecified, and Section 4.1.9
+/// refers to BDS [BDS09] only as one of the authentication-path computation optimizations. Consequently,
+/// this versioned encoding is a BC private-key implementation detail, not an RFC-defined interchange format.
+/// </remarks>
 internal sealed partial class BdsStateCodec {
 	public const int BDS_STATE_MAGIC = 0x42445300;
 
 	public const int BDS_STATE_MAP_MAGIC = 0x42444d00;
 
-	/*
-	 * The version the state of a key BC 1.87 and earlier generated is written in, and the only one those
-	 * releases write: the layout is the same in both versions, and the version says how the key the
-	 * state belongs to was generated.
-	 */
+	/// <summary>
+	/// The version the state of a key BC 1.87 and earlier generated is written in, and the only one those
+	/// releases write: the layout is the same in both versions, and the version says how the key the
+	/// state belongs to was generated.
+	/// </summary>
 	private const int STATE_VERSION = 1;
 
-	/*
-	 * The version of the state of every key generated since: its WOTS+ private keys derived with
-	 * PRFkeygen as SP 800-208 sec. 6.2 specifies and, at n = 24, its keyed hash functions prefixed
-	 * with the toByte(x, 4) of SP 800-208 sec. 5.2 and 5.4. A key whose state is version 1, or the
-	 * Java serialized form of earlier releases, goes on deriving and hashing the way those releases
-	 * did; see {@link XMSSEngine#isLegacy(BDS)}. A release that knows only version 1 refuses this
-	 * one as unsupported rather than signing with one-time keys the key's tree was not built from.
-	 */
+	/// <summary>
+	/// The version of the state of every key generated since: its WOTS+ private keys derived with
+	/// PRFkeygen as SP 800-208 sec. 6.2 specifies and, at n = 24, its keyed hash functions prefixed
+	/// with the toByte(x, 4) of SP 800-208 sec. 5.2 and 5.4. A key whose state is version 1, or the
+	/// Java serialized form of earlier releases, goes on deriving and hashing the way those releases
+	/// did; see <see cref="XmssEngine.IsLegacy"/>. A release that knows only version 1 refuses this
+	/// one as unsupported rather than signing with one-time keys the key's tree was not built from.
+	/// </summary>
 	private const int SP800208_STATE_VERSION = 2;
 
 	private const int MAX_ENCODED_STATE_SIZE = 4 * 1024 * 1024;
@@ -50,11 +50,11 @@ internal sealed partial class BdsStateCodec {
 
 	private const int CHECKSUM_SIZE = 32;
 
-	/*
-	 * The bytes withChecksum() reserves at the end of the stream before copying the encoding out of
-	 * it, overwritten with the checksum itself the moment it has. Only ever read from, so sharing it
-	 * says nothing about threads.
-	 */
+	/// <summary>
+	/// The bytes withChecksum() reserves at the end of the stream before copying the encoding out of
+	/// it, overwritten with the checksum itself the moment it has. Only ever read from, so sharing it
+	/// says nothing about threads.
+	/// </summary>
 	private static readonly byte[] CHECKSUM_PLACEHOLDER = new byte[CHECKSUM_SIZE];
 
 	private BdsStateCodec() {
@@ -84,7 +84,7 @@ internal sealed partial class BdsStateCodec {
 		bool sp800208 = !stateMap.IsLegacy();
 		dataOut.WriteInt(BDS_STATE_MAP_MAGIC);
 		dataOut.WriteInt(StateVersion(sp800208));
-		dataOut.WriteLong(stateMap.GetMaxIndex());
+		dataOut.WriteLong(stateMap.MaxIndex);
 		Map<int?, Bds> states = stateMap.GetStateMap();
 		if (states.Size() > MAX_STATE_MAP_ENTRIES) {
 			throw new System.IO.IOException("too many BDS states");
@@ -132,11 +132,11 @@ internal sealed partial class BdsStateCodec {
 		return stateMap;
 	}
 
-	/*
-	 * @param sp800208 what the header written ahead of the state says of its key, which a layer of
-	 *                 a state map has to agree with: the version is the map's, and the layers are
-	 *                 read back under it.
-	 */
+	/// <param name="sp800208">
+	/// what the header written ahead of the state says of its key, which a layer of
+	///                 a state map has to agree with: the version is the map's, and the layers are
+	///                 read back under it.
+	/// </param>
 	private static void WriteBDS(DataOutputStream dataOut, Bds state, bool sp800208) {
 		try {
 			state.Validate();
@@ -150,8 +150,8 @@ internal sealed partial class BdsStateCodec {
 		int treeHeight = state.GetTreeHeight();
 		dataOut.WriteInt(treeHeight);
 		dataOut.WriteInt(state.GetK());
-		dataOut.WriteInt(state.GetMaxIndex());
-		dataOut.WriteInt(state.GetIndex());
+		dataOut.WriteInt(state.MaxIndex);
+		dataOut.WriteInt(state.Index);
 		WriteBoolean(dataOut, state.IsUsed());
 		WriteOptionalNode(dataOut, state.GetRoot(), treeHeight);
 		List<XmssNode> authenticationPath = state.GetLiveAuthenticationPath();
@@ -335,31 +335,32 @@ internal sealed partial class BdsStateCodec {
 		return new XmssNode(height, value);
 	}
 
-	/*
-	 * The trailing checksum over the encoded state, with the key's public seed hashed in front of it.
-	 * <p>
-	 * <b>This is an error-detecting code, not integrity protection.</b> Anyone able to rewrite the
-	 * stored private key can recompute it, so it authenticates nothing; what it catches is accidental
-	 * corruption - bit rot, a partial write, a truncated record - of the node values inside the state,
-	 * which cannot be checked any other way. A BDS authentication path, stack, retain or keep node does
-	 * not have its children stored beside it, so recomputing one means rebuilding a subtree, which is
-	 * the work this state exists to avoid. It therefore only establishes that the state is unchanged
-	 * since it was written, never that it was right when written.
-	 * <p>
-	 * The public seed is hashed in because the state's own root and index are inside the encoding and so
-	 * are already covered: binding the seed as well ties the state to the key it belongs to, so a state
-	 * transplanted between two keys of the same parameters fails here even though it is internally
-	 * consistent. The seed is a public value, deliberately - hashing the secret seed or the PRF key
-	 * instead would make the stored checksum a commitment to secret material for no gain in detection,
-	 * and the PRF key does not influence the state at all.
-	 * <p>
-	 * The digest is SHA-256 whatever the parameter set's tree digest is: this is a checksum over an
-	 * implementation-detail encoding, not part of any scheme.
-	 *
-	 * @param publicSeed the key's public seed, or null to bind nothing.
-	 */
+	/// <summary>
+	/// The trailing checksum over the encoded state, with the key's public seed hashed in front of it.
+	/// </summary>
+	/// <param name="publicSeed">the key's public seed, or null to bind nothing.</param>
+	/// <remarks>
+	/// <para>
+	/// This is an error-detecting code, not integrity protection. Anyone able to rewrite the
+	/// stored private key can recompute it, so it authenticates nothing; what it catches is accidental
+	/// corruption - bit rot, a partial write, a truncated record - of the node values inside the state,
+	/// which cannot be checked any other way. A BDS authentication path, stack, retain or keep node does
+	/// not have its children stored beside it, so recomputing one means rebuilding a subtree, which is
+	/// the work this state exists to avoid. It therefore only establishes that the state is unchanged
+	/// since it was written, never that it was right when written.
+	/// </para><para>
+	/// The public seed is hashed in because the state's own root and index are inside the encoding and so
+	/// are already covered: binding the seed as well ties the state to the key it belongs to, so a state
+	/// transplanted between two keys of the same parameters fails here even though it is internally
+	/// consistent. The seed is a public value, deliberately - hashing the secret seed or the PRF key
+	/// instead would make the stored checksum a commitment to secret material for no gain in detection,
+	/// and the PRF key does not influence the state at all.
+	/// </para><para>
+	/// The digest is SHA-256 whatever the parameter set's tree digest is: this is a checksum over an
+	/// implementation-detail encoding, not part of any scheme.</para>
+	/// </remarks>
 	private static void ChecksumTo(byte[] encoding, int length, byte[] publicSeed, byte[] @out, int outOff) {
-		IDigest digest = new Sha256Digest(CryptoServicePurpose.INTERNAL);
+		IDigest digest = new Sha256Digest(CryptoServicePurpose.Internal);
 		if (publicSeed != null) {
 			digest.BlockUpdate(publicSeed, 0, publicSeed.Length);
 		}
@@ -367,15 +368,14 @@ internal sealed partial class BdsStateCodec {
 		digest.DoFinal(@out, outOff);
 	}
 
-	/*
-	 * The encoding held by {@code byteOut}, with its checksum appended.
-	 * <p>
-	 * The stream's own bytes are the body, so the checksum's room is reserved in the stream before
-	 * the one copy that takes the encoding out of it, and the checksum is then written straight into
-	 * the tail of that copy. Appending it afterwards with Arrays.concatenate meant a second copy of
-	 * the whole body - which for a private key encoding is the bulk of it, and the encode path
-	 * copies it once more on the way into the key.
-	 */
+	/// <summary>The encoding held by <c>byteOut</c>, with its checksum appended.</summary>
+	/// <remarks>
+	/// The stream's own bytes are the body, so the checksum's room is reserved in the stream before
+	/// the one copy that takes the encoding out of it, and the checksum is then written straight into
+	/// the tail of that copy. Appending it afterwards with Arrays.concatenate meant a second copy of
+	/// the whole body - which for a private key encoding is the bulk of it, and the encode path
+	/// copies it once more on the way into the key.
+	/// </remarks>
 	private static byte[] WithChecksum(ByteArrayOutputStream byteOut, byte[] publicSeed) {
 		int bodyLength = byteOut.Size();
 		byteOut.Write(CHECKSUM_PLACEHOLDER, 0, CHECKSUM_SIZE);
@@ -384,10 +384,10 @@ internal sealed partial class BdsStateCodec {
 		return encoding;
 	}
 
-	/*
-	 * Verify the trailing checksum and return the length of the body it covers, so the caller can read
-	 * the body in place rather than copying it out.
-	 */
+	/// <summary>
+	/// Verify the trailing checksum and return the length of the body it covers, so the caller can read
+	/// the body in place rather than copying it out.
+	/// </summary>
 	private static int CheckedBodyLength(byte[] encoding, byte[] publicSeed) {
 		if (encoding.Length < CHECKSUM_SIZE + 8) {
 			throw new System.IO.IOException("BDS state encoding size out of bounds");
@@ -407,10 +407,10 @@ internal sealed partial class BdsStateCodec {
 		return sp800208 ? SP800208_STATE_VERSION : STATE_VERSION;
 	}
 
-	/*
-	 * Read the magic and the version, answering with whether the version is that of a key generated
-	 * the SP 800-208 way.
-	 */
+	/// <summary>
+	/// Read the magic and the version, answering with whether the version is that of a key generated
+	/// the SP 800-208 way.
+	/// </summary>
 	private static bool ReadHeader(DataInputStream dataIn, int expectedMagic) {
 		if (dataIn.ReadInt() != expectedMagic) {
 			throw new System.IO.IOException("unexpected BDS state magic");

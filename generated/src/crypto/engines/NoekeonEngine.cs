@@ -11,9 +11,7 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * A Noekeon engine, using direct-key mode.
- */
+/// <summary>A Noekeon engine, using direct-key mode.</summary>
 public partial class NoekeonEngine : IBlockCipher {
 	// Block and key size, as well as the amount of rounds.
 	private const int SIZE = 16;
@@ -27,9 +25,7 @@ public partial class NoekeonEngine : IBlockCipher {
 
 	private bool _forEncryption;
 
-	/*
-	 * Create an instance of the Noekeon encryption algorithm and set some defaults
-	 */
+	/// <summary>Create an instance of the Noekeon encryption algorithm and set some defaults</summary>
 	public NoekeonEngine() {
 		_initialised = false;
 	}
@@ -44,22 +40,16 @@ public partial class NoekeonEngine : IBlockCipher {
 		return SIZE;
 	}
 
-	/*
-	 * initialise
-	 *
-	 * @param forEncryption
-	 *            whether or not we are for encryption.
-	 * @param params
-	 *            the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException
-	 *                if the params argument is inappropriate.
-	 */
+	/// <summary>initialise</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the params argument is inappropriate.</remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (!(@params is KeyParameter)) {
 			throw new System.ArgumentException("invalid parameter passed to Noekeon init - " + @params.GetType().GetName());
 		}
 		KeyParameter p = (KeyParameter)@params;
-		byte[] key = p.GetKey();
+		byte[] key = p.Key;
 		if (key.Length != 16) {
 			throw new System.ArgumentException("Key length not 128 bits.");
 		}

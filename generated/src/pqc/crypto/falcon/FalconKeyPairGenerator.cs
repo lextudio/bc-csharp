@@ -22,7 +22,7 @@ public partial class FalconKeyPairGenerator : IAsymmetricCipherKeyPairGenerator 
 		this.@params = (FalconKeyGenerationParameters)param;
 		SecureRandom random = param.Random;
 		FalconParameters falconParams = this.@params.Parameters;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("FalconKeyGen", falconParams.GetClassicalSecurityStrength(), falconParams, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("FalconKeyGen", falconParams.ClassicalSecurityStrength, falconParams, CryptoServicePurpose.Keygen));
 		int logn = ((FalconKeyGenerationParameters)param).Parameters.LogN;
 		int noncelen = ((FalconKeyGenerationParameters)param).Parameters.NonceLength;
 		this.nist = new FalconNist(logn, noncelen, random);

@@ -16,23 +16,23 @@ using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using PkiStatusInfo = Org.BouncyCastle.Asn1.Cmp.PkiStatusInfo;
 using PolicyInformation = Org.BouncyCastle.Asn1.X509.PolicyInformation;
 
-/*
- * <pre>
- *     DVCSCertInfo::= SEQUENCE  {
- *         version             Integer DEFAULT 1 ,
- *         dvReqInfo           DVCSRequestInformation,
- *         messageImprint      DigestInfo,
- *         serialNumber        Integer,
- *         responseTime        DVCSTime,
- *         dvStatus            [0] PKIStatusInfo OPTIONAL,
- *         policy              [1] PolicyInformation OPTIONAL,
- *         reqSignature        [2] SignerInfos  OPTIONAL,
- *         certs               [3] SEQUENCE SIZE (1..MAX) OF
- *                                 TargetEtcChain OPTIONAL,
- *         extensions          Extensions OPTIONAL
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     DVCSCertInfo::= SEQUENCE  {
+///         version             Integer DEFAULT 1 ,
+///         dvReqInfo           DVCSRequestInformation,
+///         messageImprint      DigestInfo,
+///         serialNumber        Integer,
+///         responseTime        DVCSTime,
+///         dvStatus            [0] PKIStatusInfo OPTIONAL,
+///         policy              [1] PolicyInformation OPTIONAL,
+///         reqSignature        [2] SignerInfos  OPTIONAL,
+///         certs               [3] SEQUENCE SIZE (1..MAX) OF
+///                                 TargetEtcChain OPTIONAL,
+///         extensions          Extensions OPTIONAL
+///     }
+/// </code>
+/// </summary>
 public partial class DvcsCertInfo : Asn1Encodable {
 	private int version = DEFAULT_VERSION;
 
@@ -93,7 +93,7 @@ public partial class DvcsCertInfo : Asn1Encodable {
 		while (i < seq.Count) {
 			x = seq.GetObjectAt(i++);
 			if (x is Asn1TaggedObject) {
-				Asn1TaggedObject t = Asn1TaggedObject.GetInstance(x, IBerTags.CONTEXT_SPECIFIC);
+				Asn1TaggedObject t = Asn1TaggedObject.GetInstance(x, IBerTags.ContextSpecific);
 				int tagNo = t.TagNo;
 				if (tagNo <= lastTagNo) {
 					throw new System.ArgumentException("tag [" + tagNo + "] repeated or out of order");
@@ -202,8 +202,10 @@ public partial class DvcsCertInfo : Asn1Encodable {
 		this.version = version;
 	}
 
-	public virtual DvcsRequestInformation GetDvReqInfo() {
-		return dvReqInfo;
+	public virtual DvcsRequestInformation DvReqInfo {
+		get {
+			return dvReqInfo;
+		}
 	}
 
 	private void SetDvReqInfo(DvcsRequestInformation dvReqInfo) {
@@ -222,20 +224,28 @@ public partial class DvcsCertInfo : Asn1Encodable {
 		return serialNumber;
 	}
 
-	public virtual DvcsTime GetResponseTime() {
-		return responseTime;
+	public virtual DvcsTime ResponseTime {
+		get {
+			return responseTime;
+		}
 	}
 
-	public virtual PkiStatusInfo GetDvStatus() {
-		return dvStatus;
+	public virtual PkiStatusInfo DvStatus {
+		get {
+			return dvStatus;
+		}
 	}
 
-	public virtual PolicyInformation GetPolicy() {
-		return policy;
+	public virtual PolicyInformation Policy {
+		get {
+			return policy;
+		}
 	}
 
-	public virtual Asn1Set GetReqSignature() {
-		return reqSignature;
+	public virtual Asn1Set ReqSignature {
+		get {
+			return reqSignature;
+		}
 	}
 
 	public virtual TargetEtcChain[] GetCerts() {

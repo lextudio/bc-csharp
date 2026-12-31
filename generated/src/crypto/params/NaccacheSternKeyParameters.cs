@@ -4,12 +4,12 @@ using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * Public key parameters for NaccacheStern cipher. For details on this cipher,
- * please see
- *
- * https://www.gemplus.com/smart/rd/publications/pdf/NS98pkcs.pdf
- */
+/// <summary>
+/// Public key parameters for NaccacheStern cipher. For details on this cipher,
+/// please see
+///
+/// https://www.gemplus.com/smart/rd/publications/pdf/NS98pkcs.pdf
+/// </summary>
 public partial class NaccacheSternKeyParameters : AsymmetricKeyParameter {
 	private BigInteger g;
 
@@ -17,36 +17,27 @@ public partial class NaccacheSternKeyParameters : AsymmetricKeyParameter {
 
 	internal int lowerSigmaBound;
 
-	/*
-	 * @param privateKey
-	 */
 	public NaccacheSternKeyParameters(bool privateKey, BigInteger g, BigInteger n, int lowerSigmaBound) : base(privateKey) {
 		this.g = g;
 		this.n = n;
 		this.lowerSigmaBound = lowerSigmaBound;
 	}
 
-	/*
-	 * @return Returns the g.
-	 */
+	/// <returns>Returns the g.</returns>
 	public virtual BigInteger G {
 		get {
 			return g;
 		}
 	}
 
-	/*
-	 * @return Returns the lowerSigmaBound.
-	 */
+	/// <returns>Returns the lowerSigmaBound.</returns>
 	public virtual int LowerSigmaBound {
 		get {
 			return lowerSigmaBound;
 		}
 	}
 
-	/*
-	 * @return Returns the n.
-	 */
+	/// <returns>Returns the n.</returns>
 	public virtual BigInteger Modulus {
 		get {
 			return n;

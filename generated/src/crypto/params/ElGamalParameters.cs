@@ -26,18 +26,14 @@ public partial class ElGamalParameters : ICipherParameters {
 		}
 	}
 
-	/*
-	 * return the generator - g
-	 */
+	/// <summary>return the generator - g</summary>
 	public virtual BigInteger G {
 		get {
 			return g;
 		}
 	}
 
-	/*
-	 * return private value limit - l
-	 */
+	/// <summary>return private value limit - l</summary>
 	public virtual int L {
 		get {
 			return l;

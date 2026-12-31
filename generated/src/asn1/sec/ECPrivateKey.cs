@@ -16,9 +16,7 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * the elliptic curve private key object from SEC 1
- */
+/// <summary>the elliptic curve private key object from SEC 1</summary>
 public partial class ECPrivateKey : Asn1Encodable {
 	public static ECPrivateKey GetInstance(object obj) {
 		if (obj is ECPrivateKey) {
@@ -61,12 +59,9 @@ public partial class ECPrivateKey : Asn1Encodable {
 		this.seq = seq;
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param orderBitLength the bitLength of the order of the curve.
-	 * @param key the private key value.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="orderBitLength">the bitLength of the order of the curve.</param>
+	/// <param name="key">the private key value.</param>
 	public ECPrivateKey(int orderBitLength, BigInteger key) {
 		byte[] bytes = BigIntegers.AsUnsignedByteArray((orderBitLength + 7) / 8, key);
 		seq = new DerSequence(DerInteger.One, new DerOctetString(bytes));
@@ -102,20 +97,26 @@ public partial class ECPrivateKey : Asn1Encodable {
 		seq = new DerSequence(v);
 	}
 
-	public virtual BigInteger GetKey() {
-		return new BigInteger(1, GetPrivateKey().GetOctets());
+	public virtual BigInteger Key {
+		get {
+			return new BigInteger(1, PrivateKey.GetOctets());
+		}
 	}
 
-	public virtual Asn1OctetString GetPrivateKey() {
-		return (Asn1OctetString)seq.GetObjectAt(1);
+	public virtual Asn1OctetString PrivateKey {
+		get {
+			return (Asn1OctetString)seq.GetObjectAt(1);
+		}
 	}
 
 	public virtual DerBitString GetPublicKey() {
-		return (DerBitString)GetObjectInTag(1, IBerTags.BIT_STRING);
+		return (DerBitString)GetObjectInTag(1, IBerTags.BitString);
 	}
 
-	public virtual Asn1Encodable GetParametersObject() {
-		return GetObjectInTag(0, -1);
+	public virtual Asn1Encodable ParametersObject {
+		get {
+			return GetObjectInTag(0, -1);
+		}
 	}
 
 	private Asn1Encodable GetObjectInTag(int tagNo, int baseTagNo) {
@@ -123,19 +124,19 @@ public partial class ECPrivateKey : Asn1Encodable {
 			Asn1Encodable element = seq.GetObjectAt(i);
 			Asn1TaggedObject taggedObject = Asn1TaggedObject.GetContextOptional(element, tagNo);
 			if (taggedObject != null) {
-				return baseTagNo < 0 ? taggedObject.GetExplicitBaseObject().ToAsn1Object() : taggedObject.GetBaseUniversal(true, baseTagNo);
+				return baseTagNo < 0 ? taggedObject.ExplicitBaseObject.ToAsn1Object() : taggedObject.GetBaseUniversal(true, baseTagNo);
 			}
 		}
 		return null;
 	}
 
-	/*
-	 * ECPrivateKey ::= SEQUENCE {
-	 *     version INTEGER { ecPrivkeyVer1(1) } (ecPrivkeyVer1),
-	 *     privateKey OCTET STRING,
-	 *     parameters [0] Parameters OPTIONAL,
-	 *     publicKey [1] BIT STRING OPTIONAL }
-	 */
+	/// <summary>
+	/// ECPrivateKey ::= SEQUENCE {
+	///     version INTEGER { ecPrivkeyVer1(1) } (ecPrivkeyVer1),
+	///     privateKey OCTET STRING,
+	///     parameters [0] Parameters OPTIONAL,
+	///     publicKey [1] BIT STRING OPTIONAL }
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		return seq;
 	}

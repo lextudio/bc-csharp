@@ -18,10 +18,10 @@ public sealed partial class ProtocolVersion {
 
 	public static readonly ProtocolVersion DTLSv12 = new ProtocolVersion(0xFEFD, "DTLS 1.2");
 
-	/*
-	 * DTLS 1.3 (RFC 9147). Offered or accepted only when a DTLS client's or server's supported versions include
-	 * it; nothing lists it by default. See {@link DTLSVerifier} for the one front end it cannot be used behind.
-	 */
+	/// <summary>
+	/// DTLS 1.3 (RFC 9147). Offered or accepted only when a DTLS client's or server's supported versions include
+	/// it; nothing lists it by default. See <see cref="DtlsVerifier"/> for the one front end it cannot be used behind.
+	/// </summary>
 	public static readonly ProtocolVersion DTLSv13 = new ProtocolVersion(0xFEFC, "DTLS 1.3");
 
 	internal static readonly ProtocolVersion CLIENT_EARLIEST_SUPPORTED_DTLS = DTLSv10;
@@ -152,7 +152,7 @@ public sealed partial class ProtocolVersion {
 		result.AddElement(this);
 		ProtocolVersion current = this;
 		while (!current.Equals(min)) {
-			current = current.GetPreviousVersion();
+			current = current.PreviousVersion;
 			result.AddElement(current);
 		}
 		ProtocolVersion[] versions = new ProtocolVersion[result.Size()];
@@ -204,24 +204,26 @@ public sealed partial class ProtocolVersion {
 		}
 	}
 
-	public ProtocolVersion GetEquivalentTlsVersion() {
-		switch (MajorVersion) {
-		case 0x03:
-			return this;
-		case 0xFE:
-			switch (MinorVersion) {
-			case 0xFF:
-				return TLSv11;
-			case 0xFD:
-				return TLSv12;
-			case 0xFC:
-				return TLSv13;
+	public ProtocolVersion EquivalentTlsVersion {
+		get {
+			switch (MajorVersion) {
+			case 0x03:
+				return this;
+			case 0xFE:
+				switch (MinorVersion) {
+				case 0xFF:
+					return TLSv11;
+				case 0xFD:
+					return TLSv12;
+				case 0xFC:
+					return TLSv13;
+				default:
+					return null;
+				}
+				goto default;
 			default:
 				return null;
 			}
-			goto default;
-		default:
-			return null;
 		}
 	}
 
@@ -252,30 +254,32 @@ public sealed partial class ProtocolVersion {
 		}
 	}
 
-	public ProtocolVersion GetPreviousVersion() {
-		int major = MajorVersion;
-		int minor = MinorVersion;
-		switch (major) {
-		case 0x03:
-			switch (minor) {
-			case 0x00:
-				return null;
+	public ProtocolVersion PreviousVersion {
+		get {
+			int major = MajorVersion;
+			int minor = MinorVersion;
+			switch (major) {
+			case 0x03:
+				switch (minor) {
+				case 0x00:
+					return null;
+				default:
+					return Get(major, minor - 1);
+				}
+				goto case 0xFE;
+			case 0xFE:
+				switch (minor) {
+				case 0xFF:
+					return null;
+				case 0xFD:
+					return DTLSv10;
+				default:
+					return Get(major, minor + 1);
+				}
+				goto default;
 			default:
-				return Get(major, minor - 1);
-			}
-			goto case 0xFE;
-		case 0xFE:
-			switch (minor) {
-			case 0xFF:
 				return null;
-			case 0xFD:
-				return DTLSv10;
-			default:
-				return Get(major, minor + 1);
 			}
-			goto default;
-		default:
-			return null;
 		}
 	}
 

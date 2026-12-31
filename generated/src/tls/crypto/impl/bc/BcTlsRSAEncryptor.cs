@@ -7,10 +7,10 @@ using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRa
 using Pkcs1Encoding = Org.BouncyCastle.Crypto.Encodings.Pkcs1Encoding;
 using RsaBlindedEngine = Org.BouncyCastle.Crypto.Engines.RsaBlindedEngine;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
-using TlsEncryptor = Org.BouncyCastle.Tls.Crypto.TlsEncryptor;
+using ITlsEncryptor = Org.BouncyCastle.Tls.Crypto.ITlsEncryptor;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 
-internal sealed partial class BcTlsRsaEncryptor : TlsEncryptor {
+internal sealed partial class BcTlsRsaEncryptor : ITlsEncryptor {
 	private static RsaKeyParameters CheckPublicKey(RsaKeyParameters pubKeyRSA) {
 		if (null == pubKeyRSA || pubKeyRSA.IsPrivate) {
 			throw new System.ArgumentException("No public RSA key provided");

@@ -4,11 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Elephant AEAD v2, based on the current round 3 submission, https://www.esat.kuleuven.be/cosic/elephant/
- * Reference C implementation: https://github.com/TimBeyne/Elephant
- * Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/elephant-spec-final.pdf
- */
+/// <summary>
+/// Elephant AEAD v2, based on the current round 3 submission, https://www.esat.kuleuven.be/cosic/elephant/
+/// Reference C implementation: https://github.com/TimBeyne/Elephant
+/// Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/elephant-spec-final.pdf
+/// </summary>
 public partial class ElephantEngine : AeadBaseEngine {
 	public partial class ElephantParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly ElephantParameters elephant160 = (ElephantParameters)new ElephantParameters().Init("elephant160", 0);
@@ -94,14 +94,14 @@ public partial class ElephantEngine : AeadBaseEngine {
 		void Lfsr_step();
 	}
 
-	/*
-	 * The Spongent spread tables depend only on the variant's (nBits, nSBox) -- not on the key,
-	 * nonce or any per-engine state -- and are 3 * nSBox * 256 longs (about 120KB for Dumbo,
-	 * 135KB for Jumbo). Building them per ElephantEngine instance dominated short-message use
-	 * (a fresh engine per 16-byte message measured 2.2x slower than the pre-table code), so they
-	 * are built once per variant on first use via the initialization-on-demand holder idiom:
-	 * thread-safe without synchronization, and a variant that is never used is never built.
-	 */
+	/// <summary>
+	/// The Spongent spread tables depend only on the variant's (nBits, nSBox) -- not on the key,
+	/// nonce or any per-engine state -- and are 3 * nSBox * 256 longs (about 120KB for Dumbo,
+	/// 135KB for Jumbo). Building them per ElephantEngine instance dominated short-message use
+	/// (a fresh engine per 16-byte message measured 2.2x slower than the pre-table code), so they
+	/// are built once per variant on first use via the initialization-on-demand holder idiom:
+	/// thread-safe without synchronization, and a variant that is never used is never built.
+	/// </summary>
 	internal sealed partial class SpongentTables {
 		internal readonly long[] spreadA;
 
@@ -430,7 +430,7 @@ public partial class ElephantEngine : AeadBaseEngine {
 	}
 
 	protected override void ProcessFinalBlock(byte[] output, int outOff) {
-		int mlen = dataOperator.GetLen() - (forEncryption ? 0 : MAC_SIZE);
+		int mlen = dataOperator.Len - (forEncryption ? 0 : MAC_SIZE);
 		ProcessFinalAAD();
 		int nblocks_c = 1 + mlen / BlockSize;
 		int nblocks_m = (mlen % BlockSize) != 0 ? nblocks_c : nblocks_c - 1;
@@ -492,9 +492,9 @@ public partial class ElephantEngine : AeadBaseEngine {
 
 	protected override void ProcessFinalAAD() {
 		if (adOff == -1) {
-			ad = ((AeadBaseEngine.StreamAadOperator)aadOperator).GetBytes();
+			ad = ((AeadBaseEngine.StreamAadOperator)aadOperator).Bytes;
 			adOff = 0;
-			adlen = aadOperator.GetLen();
+			adlen = aadOperator.Len;
 			aadOperator.Reset();
 		}
 		switch (m_state.ord) {

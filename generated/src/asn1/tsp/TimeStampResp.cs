@@ -25,7 +25,7 @@ public partial class TimeStampResp : Asn1Encodable {
 	}
 
 	private TimeStampResp(Asn1Sequence seq) {
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		if (!e.HasMoreElements()) {
 			throw new System.ArgumentException("sequence too short to be a TimeStampResp");
 		}
@@ -56,13 +56,13 @@ public partial class TimeStampResp : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * TimeStampResp ::= SEQUENCE  {
-	 *   status                  PKIStatusInfo,
-	 *   timeStampToken          TimeStampToken     OPTIONAL  }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// TimeStampResp ::= SEQUENCE  {
+	///   status                  PKIStatusInfo,
+	///   timeStampToken          TimeStampToken     OPTIONAL  }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(pkiStatusInfo);

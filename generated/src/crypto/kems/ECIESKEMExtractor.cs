@@ -14,9 +14,7 @@ using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyPa
 using IDerivationFunction = Org.BouncyCastle.Crypto.IDerivationFunction;
 using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecretExtractor;
 
-/*
- * The ECIES Key Encapsulation Mechanism (ECIES-KEM) from ISO 18033-2.
- */
+/// <summary>The ECIES Key Encapsulation Mechanism (ECIES-KEM) from ISO 18033-2.</summary>
 public partial class EcieskemExtractor : IEncapsulatedSecretExtractor {
 	private readonly ECPrivateKeyParameters decKey;
 
@@ -30,13 +28,10 @@ public partial class EcieskemExtractor : IEncapsulatedSecretExtractor {
 
 	private bool SingleHashMode;
 
-	/*
-	 * Set up the ECIES-KEM.
-	 *
-	 * @param decKey the decryption key.
-	 * @param keyLen length in bytes of key to generate.
-	 * @param kdf the key derivation function to be used.
-	 */
+	/// <summary>Set up the ECIES-KEM.</summary>
+	/// <param name="decKey">the decryption key.</param>
+	/// <param name="keyLen">length in bytes of key to generate.</param>
+	/// <param name="kdf">the key derivation function to be used.</param>
 	public EcieskemExtractor(ECPrivateKeyParameters decKey, int keyLen, IDerivationFunction kdf) {
 		this.decKey = decKey;
 		this.keyLen = keyLen;
@@ -46,16 +41,13 @@ public partial class EcieskemExtractor : IEncapsulatedSecretExtractor {
 		this.SingleHashMode = false;
 	}
 
-	/*
-	 * Set up the ECIES-KEM.
-	 *
-	 * @param decKey          the decryption key.
-	 * @param keyLen          length in bytes of key to generate.
-	 * @param kdf             the key derivation function to be used.
-	 * @param cofactorMode    if true use the new cofactor ECDH.
-	 * @param oldCofactorMode if true use the old cofactor ECDH.
-	 * @param singleHashMode  if true use single hash mode.
-	 */
+	/// <summary>Set up the ECIES-KEM.</summary>
+	/// <param name="decKey">the decryption key.</param>
+	/// <param name="keyLen">length in bytes of key to generate.</param>
+	/// <param name="kdf">the key derivation function to be used.</param>
+	/// <param name="cofactorMode">if true use the new cofactor ECDH.</param>
+	/// <param name="oldCofactorMode">if true use the old cofactor ECDH.</param>
+	/// <param name="singleHashMode">if true use single hash mode.</param>
 	public EcieskemExtractor(ECPrivateKeyParameters decKey, int keyLen, IDerivationFunction kdf, bool cofactorMode, bool oldCofactorMode, bool singleHashMode) {
 		this.decKey = decKey;
 		this.keyLen = keyLen;
@@ -71,7 +63,7 @@ public partial class EcieskemExtractor : IEncapsulatedSecretExtractor {
 			this.OldCofactorMode = oldCofactorMode;
 		}
 		this.SingleHashMode = singleHashMode;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ECIESKem", ConstraintUtils.BitsOfSecurityFor(this.decKey.Parameters.Curve), decKey, CryptoServicePurpose.DECRYPTION));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ECIESKem", ConstraintUtils.BitsOfSecurityFor(this.decKey.Parameters.Curve), decKey, CryptoServicePurpose.Decryption));
 	}
 
 	public virtual byte[] ExtractSecret(byte[] encapsulation) {
@@ -100,7 +92,7 @@ public partial class EcieskemExtractor : IEncapsulatedSecretExtractor {
 			return new byte[keyLen];
 		}
 		// Encode the shared secret value
-		byte[] PEH = hTilde.AffineXCoord.GetEncoded();
+		byte[] PEH = hTilde.AffineXCoord.Encoded;
 		return EcieskemGenerator.DeriveKey(SingleHashMode, kdf, keyLen, encapsulation, PEH);
 	}
 

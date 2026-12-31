@@ -16,16 +16,15 @@ public partial class Asn1RelativeOid : Asn1Object {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1RelativeOid), IBerTags.RELATIVE_OID);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1RelativeOid), IBerTags.RelativeOid);
 
-	/*
-	 * Implementation limit on the length of the contents octets for a Relative OID.
-	 * <p/>
-	 * We adopt the same value used by OpenJDK for Object Identifier. In theory there is no limit on the
-	 * length of the contents, or the number of subidentifiers, or the length of individual subidentifiers. In
-	 * practice, supporting arbitrary lengths can lead to issues, e.g. denial-of-service attacks when
-	 * attempting to convert a parsed value to its (decimal) string form.
-	 */
+	/// <summary>Implementation limit on the length of the contents octets for a Relative OID.</summary>
+	/// <remarks>
+	/// We adopt the same value used by OpenJDK for Object Identifier. In theory there is no limit on the
+	/// length of the contents, or the number of subidentifiers, or the length of individual subidentifiers. In
+	/// practice, supporting arbitrary lengths can lead to issues, e.g. denial-of-service attacks when
+	/// attempting to convert a parsed value to its (decimal) string form.
+	/// </remarks>
 	private const int MAX_CONTENTS_LENGTH = 4096;
 
 	private const int MAX_IDENTIFIER_LENGTH = MAX_CONTENTS_LENGTH * 4 - 1;
@@ -84,11 +83,11 @@ public partial class Asn1RelativeOid : Asn1Object {
 
 	private static readonly ConcurrentMap<DerObjectIdentifier.OidHandle, Asn1RelativeOid> pool = new ConcurrentHashMap<DerObjectIdentifier.OidHandle, Asn1RelativeOid>();
 
-	/*
-	 * The identifier read from empty contents under the "org.bouncycastle.asn1.allow_wrong_oid_enc"
-	 * override. Empty contents are not valid, and no valid contents could stand for them, so they are
-	 * taken as they are: this is the one instance with empty contents, and it lives outside the pool.
-	 */
+	/// <summary>
+	/// The identifier read from empty contents under the "org.bouncycastle.asn1.allow_wrong_oid_enc"
+	/// override. Empty contents are not valid, and no valid contents could stand for them, so they are
+	/// taken as they are: this is the one instance with empty contents, and it lives outside the pool.
+	/// </summary>
 	private static readonly Asn1RelativeOid EMPTY = new Asn1RelativeOid(new byte[0], null, "");
 
 	/*
@@ -184,7 +183,7 @@ public partial class Asn1RelativeOid : Asn1Object {
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
 		byte[] encodingContents = malformedContents != null ? malformedContents : contents;
-		@out.WriteEncodingDL(withTag, IBerTags.RELATIVE_OID, encodingContents);
+		@out.WriteEncodingDL(withTag, IBerTags.RelativeOid, encodingContents);
 	}
 
 	internal override bool EncodeConstructed() {
@@ -248,23 +247,23 @@ public partial class Asn1RelativeOid : Asn1Object {
 		return new Asn1RelativeOid(newContents, null);
 	}
 
-	/*
-	 * Whether contents octets that fail {@link #isValidContents} are to be accepted, read as their
-	 * {@link #correctedContents corrected contents}. Consulted only once the check has failed, so a valid
-	 * encoding never pays for the property lookup.
-	 */
+	/// <summary>
+	/// Whether contents octets that fail <c>isValidContents</c> are to be accepted, read as their
+	/// <c>corrected contents</c>. Consulted only once the check has failed, so a valid
+	/// encoding never pays for the property lookup.
+	/// </summary>
 	internal static bool AllowWrongEncoding() {
 		return Properties.IsOverrideSet("org.bouncycastle.asn1.allow_wrong_oid_enc");
 	}
 
-	/*
-	 * The valid contents octets that non-empty contents failing {@link #isValidContents} are read as: an
-	 * unterminated final subidentifier is taken to end with the contents (the continuation bit of the last
-	 * octet cleared), and each subidentifier's redundant leading 0x80 octets are dropped. Non-empty
-	 * contents fail the check by having a redundant octet or by being unterminated, so the result always
-	 * differs from the input. Empty contents, which no valid contents could stand for, are not corrected:
-	 * the callers read them as their EMPTY instance instead.
-	 */
+	/// <summary>
+	/// The valid contents octets that non-empty contents failing <c>isValidContents</c> are read as: an
+	/// unterminated final subidentifier is taken to end with the contents (the continuation bit of the last
+	/// octet cleared), and each subidentifier's redundant leading 0x80 octets are dropped. Non-empty
+	/// contents fail the check by having a redundant octet or by being unterminated, so the result always
+	/// differs from the input. Empty contents, which no valid contents could stand for, are not corrected:
+	/// the callers read them as their EMPTY instance instead.
+	/// </summary>
 	internal static byte[] CorrectedContents(byte[] contents, int contentsLength) {
 		byte[] corrected = new byte[contentsLength];
 		int count = 0;

@@ -14,9 +14,7 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * a PKCS#7 signer info object.
- */
+/// <summary>a PKCS#7 signer info object.</summary>
 public partial class SignerInfo : Asn1Encodable {
 	private DerInteger version;
 
@@ -56,13 +54,13 @@ public partial class SignerInfo : Asn1Encodable {
 		if (seq.Count < 5 || seq.Count > 7) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		version = DerInteger.GetInstance(e.NextElement());
 		issuerAndSerialNumber = global::Org.BouncyCastle.Asn1.Pkcs.IssuerAndSerialNumber.GetInstance(e.NextElement());
 		digAlgorithm = AlgorithmIdentifier.GetInstance(e.NextElement());
 		object obj = e.NextElement();
 		if (obj is Asn1TaggedObject) {
-			authenticatedAttributes = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(obj, IBerTags.CONTEXT_SPECIFIC, 0), false);
+			authenticatedAttributes = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(obj, IBerTags.ContextSpecific, 0), false);
 			digEncryptionAlgorithm = AlgorithmIdentifier.GetInstance(e.NextElement());
 		}
 		else {
@@ -71,7 +69,7 @@ public partial class SignerInfo : Asn1Encodable {
 		}
 		encryptedDigest = Asn1OctetString.GetInstance(e.NextElement());
 		if (e.HasMoreElements()) {
-			unauthenticatedAttributes = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(e.NextElement(), IBerTags.CONTEXT_SPECIFIC, 1), false);
+			unauthenticatedAttributes = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(e.NextElement(), IBerTags.ContextSpecific, 1), false);
 		}
 		else {
 			unauthenticatedAttributes = null;
@@ -123,26 +121,26 @@ public partial class SignerInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  SignerInfo ::= SEQUENCE {
-	 *      version Version,
-	 *      issuerAndSerialNumber IssuerAndSerialNumber,
-	 *      digestAlgorithm DigestAlgorithmIdentifier,
-	 *      authenticatedAttributes [0] IMPLICIT Attributes OPTIONAL,
-	 *      digestEncryptionAlgorithm DigestEncryptionAlgorithmIdentifier,
-	 *      encryptedDigest EncryptedDigest,
-	 *      unauthenticatedAttributes [1] IMPLICIT Attributes OPTIONAL
-	 *  }
-	 *
-	 *  EncryptedDigest ::= OCTET STRING
-	 *
-	 *  DigestAlgorithmIdentifier ::= AlgorithmIdentifier
-	 *
-	 *  DigestEncryptionAlgorithmIdentifier ::= AlgorithmIdentifier
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  SignerInfo ::= SEQUENCE {
+	///      version Version,
+	///      issuerAndSerialNumber IssuerAndSerialNumber,
+	///      digestAlgorithm DigestAlgorithmIdentifier,
+	///      authenticatedAttributes [0] IMPLICIT Attributes OPTIONAL,
+	///      digestEncryptionAlgorithm DigestEncryptionAlgorithmIdentifier,
+	///      encryptedDigest EncryptedDigest,
+	///      unauthenticatedAttributes [1] IMPLICIT Attributes OPTIONAL
+	///  }
+	///
+	///  EncryptedDigest ::= OCTET STRING
+	///
+	///  DigestAlgorithmIdentifier ::= AlgorithmIdentifier
+	///
+	///  DigestEncryptionAlgorithmIdentifier ::= AlgorithmIdentifier
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(7);
 		v.Add(version);

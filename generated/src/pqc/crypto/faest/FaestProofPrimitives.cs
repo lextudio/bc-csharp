@@ -2,26 +2,26 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Atomic prover/verifier primitives shared by the FAEST AES constraint system.
- * <p>
- * Each primitive comes in three width variants (128 / 192 / 256). The naming
- * tracks faest-ref {@code faest_aes.c} ({@code aes_<lambda>_<name>_{prover,verifier}})
- * so individual functions can be diffed against the reference.
- * <p>
- * Conventions:
- * <ul>
- *   <li>Bit-level state arrays are passed as {@code byte[]}, one bit per entry,
- *       low byte first. Length: {@code Nst * 32}.</li>
- *   <li>Tag / key arrays of {@code n} field elements occupy {@code n *
- *       BF{128,192,256}.LIMBS} consecutive longs in a flat {@code long[]}. The
- *       i-th element lives at offset {@code i * LIMBS}.</li>
- *   <li>{@code Nst} is the number of AES state columns (4, 6, or 8) — i.e.
- *       {@code faest_param.Nst} in upstream.</li>
- * </ul>
- * <p>
- * faest-ref source of truth: {@code faest_aes.c}.
- */
+/// <summary>Atomic prover/verifier primitives shared by the FAEST AES constraint system.</summary>
+/// <remarks>
+/// <para>
+/// Each primitive comes in three width variants (128 / 192 / 256). The naming
+/// tracks faest-ref <c>faest_aes.c</c> (<c>aes_&lt;lambda&gt;_&lt;name&gt;_{prover,verifier}</c>)
+/// so individual functions can be diffed against the reference.
+/// </para><para>
+/// Conventions:
+/// </para><list type="bullet">
+///   <item><description>Bit-level state arrays are passed as <c>byte[]</c>, one bit per entry,
+///       low byte first. Length: <c>Nst * 32</c>.</description></item>
+///   <item><description>Tag / key arrays of <c>n</c> field elements occupy <c>n *
+///       BF{128,192,256}.LIMBS</c> consecutive longs in a flat <c>long[]</c>. The
+///       i-th element lives at offset <c>i * LIMBS</c>.</description></item>
+///   <item><description><c>Nst</c> is the number of AES state columns (4, 6, or 8) — i.e.
+///       <c>faest_param.Nst</c> in upstream.</description></item>
+/// </list>
+/// <para>
+/// faest-ref source of truth: <c>faest_aes.c</c>.</para>
+/// </remarks>
 internal sealed partial class FaestProofPrimitives {
 	private FaestProofPrimitives() {
 	}
@@ -783,13 +783,12 @@ internal sealed partial class FaestProofPrimitives {
 		Bf256.AddInPlace(zDeg2, z2Off, conjTag, 0 * Bf256.LIMBS);
 	}
 
-	/*
-	 * z = y * c[1] * c[4] + c[0] * delta^2.
-	 * <p>
-	 * {@code d2} is the caller's pre-computed {@code delta * delta} — passing it in
-	 * avoids redundantly squaring delta on every inner-loop call. {@code t} is a
-	 * caller-allocated scratch of length {@code BF128.LIMBS}.
-	 */
+	/// <summary>z = y * c[1] * c[4] + c[0] * delta^2.</summary>
+	/// <remarks>
+	/// <c>d2</c> is the caller's pre-computed <c>delta * delta</c> — passing it in
+	/// avoids redundantly squaring delta on every inner-loop call. <c>t</c> is a
+	/// caller-allocated scratch of length <c>BF128.LIMBS</c>.
+	/// </remarks>
 	internal static void InvNormConstraintsVerifier128(long[] zEval, int zEvalOff, long[] conjEval, long[] yEval, long[] d2, long[] t) {
 		Bf128.Mul(t, 0, yEval, 0, conjEval, 1 * Bf128.LIMBS);
 		Bf128.Mul(zEval, zEvalOff, t, 0, conjEval, 4 * Bf128.LIMBS);
@@ -1043,11 +1042,11 @@ internal sealed partial class FaestProofPrimitives {
 		}
 	}
 
-	/*
-	 * MixColumns row {@code rowK} produces output {@code y[i+rowK]} as a linear
-	 * combination of inputs {@code in[i+0..3]} with the row's coefficient pattern
-	 * (one of the four cyclic rotations of {v2, v3, v1, v1}).
-	 */
+	/// <summary>
+	/// MixColumns row <c>rowK</c> produces output <c>y[i+rowK]</c> as a linear
+	/// combination of inputs <c>in[i+0..3]</c> with the row's coefficient pattern
+	/// (one of the four cyclic rotations of {v2, v3, v1, v1}).
+	/// </summary>
 	private static void MixRow128(long[] @out, int outOff, long[] @in, int inOff, long[] cA, long[] cB, long[] cC, long[] cD) {
 		long[] t = new long[Bf128.LIMBS];
 		Bf128.Mul(@out, outOff, @in, inOff, cA, 0);
@@ -1408,7 +1407,7 @@ internal sealed partial class FaestProofPrimitives {
 		}
 	}
 
-	/* out[dstByte][ib] = b[rB0] ^ a[rA1] ^ a[rA2] ^ b[rB1] ^ a[rALast], at bit position ib. */
+	/// <summary>out[dstByte][ib] = b[rB0] ^ a[rA1] ^ a[rA2] ^ b[rB1] ^ a[rALast], at bit position ib.</summary>
 	private static void BitwiseMixRowBit128(byte[] @out, long[] outTag, int dstByte, int ib, byte[] bBits, long[] bTag, byte[] aBits, long[] aTag, int rB0, int rA1, int rA2, int rB1, int rALast) {
 		int outIdx = (dstByte * 8 + ib);
 		@out[outIdx] = (byte)(((sbyte)bBits[rB0 * 8 + ib] ^ (sbyte)aBits[rA1 * 8 + ib] ^ (sbyte)aBits[rA2 * 8 + ib] ^ (sbyte)bBits[rB1 * 8 + ib] ^ (sbyte)aBits[rALast * 8 + ib]) & 1);

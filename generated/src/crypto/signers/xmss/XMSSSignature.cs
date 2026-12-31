@@ -6,9 +6,7 @@ using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using XmssParameters = Org.BouncyCastle.Crypto.Parameters.XmssParameters;
 
-/*
- * XMSS Signature.
- */
+/// <summary>XMSS Signature.</summary>
 internal sealed partial class XmssSignature : XmssReducedSignature, IEncodable {
 	private const int INDEX_SIZE = 4;
 
@@ -16,20 +14,20 @@ internal sealed partial class XmssSignature : XmssReducedSignature, IEncodable {
 
 	private readonly byte[] random;
 
-	/*
-	 * The size of the encoding {@link #getEncoded()} produces for a parameter set: a four byte
-	 * index and the n-byte randomizer in front of what XMSSReducedSignature writes. Read as well
-	 * as written through here, so {@link Builder#withSignature} takes an encoding apart on the
-	 * layout toByteArray() lays down rather than on a second copy of it. Named for the encoding
-	 * rather than called sizeOf, which would hide the superclass method it is built on.
-	 */
+	/// <summary>
+	/// The size of the encoding <see cref="XmssSignature.GetEncoded"/> produces for a parameter set: a four byte
+	/// index and the n-byte randomizer in front of what XMSSReducedSignature writes. Read as well
+	/// as written through here, so <see cref="XmssSignature.Builder.WithSignature"/> takes an encoding apart on the
+	/// layout toByteArray() lays down rather than on a second copy of it. Named for the encoding
+	/// rather than called sizeOf, which would hide the superclass method it is built on.
+	/// </summary>
 	internal static int EncodedSizeOf(XmssParameters @params) {
-		return INDEX_SIZE + @params.GetTreeDigestSize() + XmssReducedSignature.SizeOf(@params);
+		return INDEX_SIZE + @params.TreeDigestSize + XmssReducedSignature.SizeOf(@params);
 	}
 
 	private XmssSignature(XmssSignature.Builder builder) : base(builder) {
 		index = builder.index;
-		int n = GetParams().GetTreeDigestSize();
+		int n = GetParams().TreeDigestSize;
 		random = XmssUtil.ValidateOrAllocate(builder.random, n, "random");
 	}
 
@@ -60,7 +58,7 @@ internal sealed partial class XmssSignature : XmssReducedSignature, IEncodable {
 		}
 
 		public virtual XmssSignature.Builder WithSignature(byte[] val) {
-			int n = @params.GetTreeDigestSize();
+			int n = @params.TreeDigestSize;
 			if (val.Length != XmssSignature.EncodedSizeOf(@params)) {
 				/* an XMSS signature is a fixed-size encoding - anything longer or shorter, in
 				 * particular a valid signature carrying trailing data, is not a signature for
@@ -79,7 +77,7 @@ internal sealed partial class XmssSignature : XmssReducedSignature, IEncodable {
 			 * what changes is where it is decided and what a caller building a signature by hand is
 			 * told. isIndexValid raises rather than returns for the negative case; that is inside
 			 * the same catch. */
-			if (!XmssUtil.IsIndexValid(@params.GetHeight(), index)) {
+			if (!XmssUtil.IsIndexValid(@params.Height, index)) {
 				throw new System.ArgumentException("index out of bounds");
 			}
 			position += INDEX_SIZE;
@@ -95,12 +93,10 @@ internal sealed partial class XmssSignature : XmssReducedSignature, IEncodable {
 		}
 	}
 
-	/*
-	 * @deprecated use getEncoded() this method will become private.
-	 */
+	/// <remarks>Deprecated. use getEncoded() this method will become private.</remarks>
 	public override byte[] ToByteArray() {
 		/* index || random || signature || authentication path */
-		int n = GetParams().GetTreeDigestSize();
+		int n = GetParams().TreeDigestSize;
 		byte[] @out = new byte[EncodedSizeOf(GetParams())];
 		int position = 0;
 		/* copy index */
@@ -118,12 +114,12 @@ internal sealed partial class XmssSignature : XmssReducedSignature, IEncodable {
 		return index;
 	}
 
-	/*
-	 * This signature's randomizer r, by reference. XMSSEngine is the only caller and copies it
-	 * straight into the H_msg key it builds, so the clone this used to return protected nothing:
-	 * the class is package-private, the field is written once at construction and never after, and
-	 * the one caller only reads it. A new caller must not write to what it gets back.
-	 */
+	/// <summary>
+	/// This signature's randomizer r, by reference. XMSSEngine is the only caller and copies it
+	/// straight into the H_msg key it builds, so the clone this used to return protected nothing:
+	/// the class is package-private, the field is written once at construction and never after, and
+	/// the one caller only reads it. A new caller must not write to what it gets back.
+	/// </summary>
 	internal byte[] GetRandom() {
 		return random;
 	}

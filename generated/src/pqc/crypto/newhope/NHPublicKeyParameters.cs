@@ -11,12 +11,11 @@ public partial class NHPublicKeyParameters : AsymmetricKeyParameter {
 		this.pubData = Arrays.Clone(pubData);
 	}
 
-	/*
-	 * Return the public key data.
-	 *
-	 * @return the public key values.
-	 */
-	public virtual byte[] GetPubData() {
-		return Arrays.Clone(pubData);
+	/// <summary>Return the public key data.</summary>
+	/// <value>the public key values.</value>
+	public virtual byte[] PubData {
+		get {
+			return Arrays.Clone(pubData);
+		}
 	}
 }

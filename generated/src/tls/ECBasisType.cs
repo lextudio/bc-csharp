@@ -2,11 +2,8 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 4492 5.4. (Errata ID: 2389)
- *
- * @deprecated Will be removed.
- */
+/// <summary>RFC 4492 5.4. (Errata ID: 2389)</summary>
+/// <remarks>Deprecated. Will be removed.</remarks>
 public partial class ECBasisType {
 	public const short ec_basis_trinomial = 1;
 

@@ -2,15 +2,10 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * DER UTF8String object.
- */
+/// <summary>DER UTF8String object.</summary>
 public partial class DerUtf8String : Asn1utf8String {
-	/*
-	 * Basic constructor
-	 *
-	 * @param string the string to be carried in the UTF8String object,
-	 */
+	/// <summary>Basic constructor</summary>
+	/// <param name="string">the string to be carried in the UTF8String object,</param>
 	public DerUtf8String(string @string) : base(@string) {
 	}
 

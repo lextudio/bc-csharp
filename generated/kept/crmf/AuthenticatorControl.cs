@@ -34,8 +34,8 @@ namespace Org.BouncyCastle.Crmf
         /// <summary>
         /// Return the type of this control.
         /// </summary>
-        /// <returns><see cref="CrmfObjectIdentifiers.id_regCtrl_authenticator"/>.</returns>
-        public DerObjectIdentifier Type => CrmfObjectIdentifiers.id_regCtrl_authenticator;
+        /// <returns><see cref="ICrmfObjectIdentifiers.id_regCtrl_authenticator"/>.</returns>
+        public DerObjectIdentifier Type => ICrmfObjectIdentifiers.id_regCtrl_authenticator;
 
         /// <summary>
         /// Return the token associated with this control (a UTF8String).

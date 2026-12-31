@@ -11,29 +11,29 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * Generator for Version 2 TBSCertList structures.
- * <pre>
- *  TBSCertList  ::=  SEQUENCE  {
- *       version                 Version OPTIONAL,
- *                                    -- if present, shall be v2
- *       signature               AlgorithmIdentifier,
- *       issuer                  Name,
- *       thisUpdate              Time,
- *       nextUpdate              Time OPTIONAL,
- *       revokedCertificates     SEQUENCE OF SEQUENCE  {
- *            userCertificate         CertificateSerialNumber,
- *            revocationDate          Time,
- *            crlEntryExtensions      Extensions OPTIONAL
- *                                          -- if present, shall be v2
- *                                 }  OPTIONAL,
- *       crlExtensions           [0]  EXPLICIT Extensions OPTIONAL
- *                                          -- if present, shall be v2
- *                                 }
- * </pre>
- *
- * <b>Note: This class may be subject to change</b>
- */
+/// <summary>Generator for Version 2 TBSCertList structures.</summary>
+/// <remarks>
+/// <code>
+///  TBSCertList  ::=  SEQUENCE  {
+///       version                 Version OPTIONAL,
+///                                    -- if present, shall be v2
+///       signature               AlgorithmIdentifier,
+///       issuer                  Name,
+///       thisUpdate              Time,
+///       nextUpdate              Time OPTIONAL,
+///       revokedCertificates     SEQUENCE OF SEQUENCE  {
+///            userCertificate         CertificateSerialNumber,
+///            revocationDate          Time,
+///            crlEntryExtensions      Extensions OPTIONAL
+///                                          -- if present, shall be v2
+///                                 }  OPTIONAL,
+///       crlExtensions           [0]  EXPLICIT Extensions OPTIONAL
+///                                          -- if present, shall be v2
+///                                 }
+/// </code>
+///
+/// Note: This class may be subject to change
+/// </remarks>
 public partial class V2TbsCertListGenerator {
 	private DerInteger version = DerInteger.One;
 

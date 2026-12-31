@@ -12,16 +12,16 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * OCSP RFC 2560, RFC 6960
- * <pre>
- * BasicOCSPResponse       ::= SEQUENCE {
- *    tbsResponseData      ResponseData,
- *    signatureAlgorithm   AlgorithmIdentifier,
- *    signature            BIT STRING,
- *    certs                [0] EXPLICIT SEQUENCE OF Certificate OPTIONAL }
- * </pre>
- */
+/// <summary>OCSP RFC 2560, RFC 6960</summary>
+/// <remarks>
+/// <code>
+/// BasicOCSPResponse       ::= SEQUENCE {
+///    tbsResponseData      ResponseData,
+///    signatureAlgorithm   AlgorithmIdentifier,
+///    signature            BIT STRING,
+///    certs                [0] EXPLICIT SEQUENCE OF Certificate OPTIONAL }
+/// </code>
+/// </remarks>
 public partial class BasicOcspResponse : Asn1Encodable {
 	private ResponseData tbsResponseData;
 
@@ -49,7 +49,7 @@ public partial class BasicOcspResponse : Asn1Encodable {
 			throw new System.ArgumentException("signature BIT STRING not octet aligned");
 		}
 		if (seq.Count > 3) {
-			this.certs = Asn1Sequence.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(3), IBerTags.CONTEXT_SPECIFIC, 0), true);
+			this.certs = Asn1Sequence.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(3), IBerTags.ContextSpecific, 0), true);
 		}
 	}
 
@@ -91,16 +91,16 @@ public partial class BasicOcspResponse : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * BasicOCSPResponse       ::= SEQUENCE {
-	 *      tbsResponseData      ResponseData,
-	 *      signatureAlgorithm   AlgorithmIdentifier,
-	 *      signature            BIT STRING,
-	 *      certs                [0] EXPLICIT SEQUENCE OF Certificate OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// BasicOCSPResponse       ::= SEQUENCE {
+	///      tbsResponseData      ResponseData,
+	///      signatureAlgorithm   AlgorithmIdentifier,
+	///      signature            BIT STRING,
+	///      certs                [0] EXPLICIT SEQUENCE OF Certificate OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
 		v.Add(tbsResponseData);

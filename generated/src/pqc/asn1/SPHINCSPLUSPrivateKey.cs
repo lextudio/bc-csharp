@@ -11,19 +11,21 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * See https://datatracker.ietf.org/doc/draft-uni-qsckeys-sphincsplus/00/ for details
- * ASN.1 Encoding for a
- * SphincsPlus private key for fully populated:
- * <pre>
- *   SPHINCSPLUSPrivateKey ::= SEQUENCE {
- *     version          INTEGER {v2(1)}     --syntax version 2 (round 3)
- *     skseed          OCTET STRING,        --n-byte private key seed
- *     skprf           OCTET STRING,        --n-byte private key seed
- *     PublicKey       SPHINCSPLUSPublicKey --public key
- *   }
- * </pre>
- */
+/// <summary>
+/// See https://datatracker.ietf.org/doc/draft-uni-qsckeys-sphincsplus/00/ for details
+/// ASN.1 Encoding for a
+/// SphincsPlus private key for fully populated:
+/// </summary>
+/// <remarks>
+/// <code>
+///   SPHINCSPLUSPrivateKey ::= SEQUENCE {
+///     version          INTEGER {v2(1)}     --syntax version 2 (round 3)
+///     skseed          OCTET STRING,        --n-byte private key seed
+///     skprf           OCTET STRING,        --n-byte private key seed
+///     PublicKey       SPHINCSPLUSPublicKey --public key
+///   }
+/// </code>
+/// </remarks>
 public partial class SphincsPlusPrivateKey : Asn1Encodable {
 	private int version;
 
@@ -39,12 +41,16 @@ public partial class SphincsPlusPrivateKey : Asn1Encodable {
 		}
 	}
 
-	public virtual byte[] GetSkseed() {
-		return Arrays.Clone(skseed);
+	public virtual byte[] Skseed {
+		get {
+			return Arrays.Clone(skseed);
+		}
 	}
 
-	public virtual byte[] GetSkprf() {
-		return Arrays.Clone(skprf);
+	public virtual byte[] Skprf {
+		get {
+			return Arrays.Clone(skprf);
+		}
 	}
 
 	public virtual SphincsPlusPublicKey PublicKey {
@@ -63,9 +69,7 @@ public partial class SphincsPlusPrivateKey : Asn1Encodable {
 		this.publicKey = publicKey;
 	}
 
-	/*
-	 * @deprecated use getInstance()
-	 */
+	/// <remarks>Deprecated. use getInstance()</remarks>
 	public SphincsPlusPrivateKey(Asn1Sequence seq) {
 		version = DerInteger.GetInstance(seq.GetObjectAt(0)).IntValueExact;
 		if (version != 0) {
@@ -85,7 +89,7 @@ public partial class SphincsPlusPrivateKey : Asn1Encodable {
 		v.Add(new DerOctetString(skprf));
 		// todo optional publickey
 		if (publicKey != null) {
-			v.Add(new SphincsPlusPublicKey(publicKey.GetPkseed(), publicKey.GetPkroot()));
+			v.Add(new SphincsPlusPublicKey(publicKey.Pkseed, publicKey.Pkroot));
 		}
 		return new DerSequence(v);
 	}

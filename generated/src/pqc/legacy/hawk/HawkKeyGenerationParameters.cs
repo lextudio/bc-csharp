@@ -4,10 +4,10 @@ using Org.BouncyCastle.Sharpen;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Key generation parameters for Hawk. Carries the source of randomness and the
- * selected {@link HawkParameters} parameter set.
- */
+/// <summary>
+/// Key generation parameters for Hawk. Carries the source of randomness and the
+/// selected <see cref="HawkParameters"/> parameter set.
+/// </summary>
 public partial class HawkKeyGenerationParameters : KeyGenerationParameters {
 	private readonly HawkParameters @params;
 

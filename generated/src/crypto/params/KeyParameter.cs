@@ -25,8 +25,10 @@ public partial class KeyParameter : ICipherParameters {
 		JavaSystem.Arraycopy(key, 0, buf, off, len);
 	}
 
-	public virtual byte[] GetKey() {
-		return key;
+	public virtual byte[] Key {
+		get {
+			return key;
+		}
 	}
 
 	public virtual int KeyLength {

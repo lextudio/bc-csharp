@@ -2,39 +2,25 @@ namespace Org.BouncyCastle.Utilities.Net;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Utility methods for processing String objects containing IP addresses.
- */
+/// <summary>Utility methods for processing String objects containing IP addresses.</summary>
 public partial class IPAddress {
-	/*
-	 * Validate the given IPv4 or IPv6 address.
-	 *
-	 * @param address the IP address as a String.
-	 *
-	 * @return true if a valid address, false otherwise
-	 */
+	/// <summary>Validate the given IPv4 or IPv6 address.</summary>
+	/// <param name="address">the IP address as a String.</param>
+	/// <returns>true if a valid address, false otherwise</returns>
 	public static bool IsValid(string address) {
 		return IsValidIPv4(address) || IsValidIPv6(address);
 	}
 
-	/*
-	 * Validate the given IPv4 or IPv6 address and netmask.
-	 *
-	 * @param address the IP address as a String.
-	 *
-	 * @return true if a valid address with netmask, false otherwise
-	 */
+	/// <summary>Validate the given IPv4 or IPv6 address and netmask.</summary>
+	/// <param name="address">the IP address as a String.</param>
+	/// <returns>true if a valid address with netmask, false otherwise</returns>
 	public static bool IsValidWithNetMask(string address) {
 		return IsValidIPv4WithNetmask(address) || IsValidIPv6WithNetmask(address);
 	}
 
-	/*
-	 * Validate the given IPv4 address.
-	 *
-	 * @param address the IP address as a String.
-	 *
-	 * @return true if a valid IPv4 address, false otherwise
-	 */
+	/// <summary>Validate the given IPv4 address.</summary>
+	/// <param name="address">the IP address as a String.</param>
+	/// <returns>true if a valid IPv4 address, false otherwise</returns>
 	public static bool IsValidIPv4(string address) {
 		int length = address.Length;
 		if (length < 7 || length > 15) {
@@ -61,13 +47,9 @@ public partial class IPAddress {
 		return IsValidIPv4(before) && (IsValidIPv4(after) || IsParseableIPv4Mask(after));
 	}
 
-	/*
-	 * Validate the given IPv6 address.
-	 *
-	 * @param address the IP address as a String.
-	 *
-	 * @return true if a valid IPv6 address, false otherwise
-	 */
+	/// <summary>Validate the given IPv6 address.</summary>
+	/// <param name="address">the IP address as a String.</param>
+	/// <returns>true if a valid IPv6 address, false otherwise</returns>
 	public static bool IsValidIPv6(string address) {
 		if (address.Length == 0) {
 			return false;

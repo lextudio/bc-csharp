@@ -21,11 +21,11 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * Support class for constructing integrated encryption ciphers
- * for doing basic message exchanges on top of key agreement ciphers.
- * Follows the description given in IEEE Std 1363a.
- */
+/// <summary>
+/// Support class for constructing integrated encryption ciphers
+/// for doing basic message exchanges on top of key agreement ciphers.
+/// Follows the description given in IEEE Std 1363a.
+/// </summary>
 public partial class IesEngine {
 	internal IBasicAgreement agree;
 
@@ -53,23 +53,22 @@ public partial class IesEngine {
 
 	private byte[] IV;
 
-	/*
-	 * Set up for use with stream mode, where the key derivation function
-	 * is used to provide a stream of bytes to xor with the message.
-	 * <p>
-	 * <b>Security note:</b> when this engine is initialised with static keys on both sides (the
-	 * {@link #init(boolean, CipherParameters, CipherParameters, CipherParameters)} entry point, which
-	 * supplies no ephemeral component) the key-derivation input is the same for every message, so the
-	 * stream-mode keystream is identical from message to message - encrypting more than one message
-	 * under a given key pair is a many-time pad and leaks plaintext relationships. Use the ephemeral
-	 * sender-key initialisation (the standard ECIES mode) for messages that must remain confidential;
-	 * the static-static mode is effectively deterministic encryption.
-	 * </p>
-	 *
-	 * @param agree the key agreement used as the basis for the encryption
-	 * @param kdf   the key derivation function used for byte generation
-	 * @param mac   the message authentication code generator for the message
-	 */
+	/// <summary>
+	/// Set up for use with stream mode, where the key derivation function
+	/// is used to provide a stream of bytes to xor with the message.
+	/// </summary>
+	/// <param name="agree">the key agreement used as the basis for the encryption</param>
+	/// <param name="kdf">the key derivation function used for byte generation</param>
+	/// <param name="mac">the message authentication code generator for the message</param>
+	/// <remarks>
+	/// Security note: when this engine is initialised with static keys on both sides (the
+	/// <see cref="IesEngine.Init"/> entry point, which
+	/// supplies no ephemeral component) the key-derivation input is the same for every message, so the
+	/// stream-mode keystream is identical from message to message - encrypting more than one message
+	/// under a given key pair is a many-time pad and leaks plaintext relationships. Use the ephemeral
+	/// sender-key initialisation (the standard ECIES mode) for messages that must remain confidential;
+	/// the static-static mode is effectively deterministic encryption.
+	/// </remarks>
 	public IesEngine(IBasicAgreement agree, IDerivationFunction kdf, IMac mac) {
 		this.agree = agree;
 		this.kdf = kdf;
@@ -78,15 +77,14 @@ public partial class IesEngine {
 		this.cipher = null;
 	}
 
-	/*
-	 * Set up for use in conjunction with a block cipher to handle the
-	 * message. It is <b>strongly</b> recommended that the cipher is not in ECB mode.
-	 *
-	 * @param agree  the key agreement used as the basis for the encryption
-	 * @param kdf    the key derivation function used for byte generation
-	 * @param mac    the message authentication code generator for the message
-	 * @param cipher the cipher to used for encrypting the message
-	 */
+	/// <summary>
+	/// Set up for use in conjunction with a block cipher to handle the
+	/// message. It is strongly recommended that the cipher is not in ECB mode.
+	/// </summary>
+	/// <param name="agree">the key agreement used as the basis for the encryption</param>
+	/// <param name="kdf">the key derivation function used for byte generation</param>
+	/// <param name="mac">the message authentication code generator for the message</param>
+	/// <param name="cipher">the cipher to used for encrypting the message</param>
 	public IesEngine(IBasicAgreement agree, IDerivationFunction kdf, IMac mac, BufferedBlockCipher cipher) {
 		this.agree = agree;
 		this.kdf = kdf;
@@ -95,14 +93,13 @@ public partial class IesEngine {
 		this.cipher = cipher;
 	}
 
-	/*
-	 * Initialise the encryptor.
-	 *
-	 * @param forEncryption whether or not this is encryption/decryption.
-	 * @param privParam     our private key parameters
-	 * @param pubParam      the recipient's/sender's public key parameters
-	 * @param params        encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
-	 */
+	/// <summary>Initialise the encryptor.</summary>
+	/// <param name="forEncryption">whether or not this is encryption/decryption.</param>
+	/// <param name="privParam">our private key parameters</param>
+	/// <param name="pubParam">the recipient's/sender's public key parameters</param>
+	/// <param name="params">
+	/// encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
+	/// </param>
 	public virtual void Init(bool forEncryption, ICipherParameters privParam, ICipherParameters pubParam, ICipherParameters @params) {
 		this.forEncryption = forEncryption;
 		this.privParam = privParam;
@@ -111,13 +108,12 @@ public partial class IesEngine {
 		ExtractParams(@params);
 	}
 
-	/*
-	 * Initialise the decryptor.
-	 *
-	 * @param publicKey      the recipient's/sender's public key parameters
-	 * @param params         encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
-	 * @param ephemeralKeyPairGenerator             the ephemeral key pair generator to use.
-	 */
+	/// <summary>Initialise the decryptor.</summary>
+	/// <param name="publicKey">the recipient's/sender's public key parameters</param>
+	/// <param name="params">
+	/// encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
+	/// </param>
+	/// <param name="ephemeralKeyPairGenerator">the ephemeral key pair generator to use.</param>
 	public virtual void Init(AsymmetricKeyParameter publicKey, ICipherParameters @params, EphemeralKeyPairGenerator ephemeralKeyPairGenerator) {
 		this.forEncryption = true;
 		this.pubParam = publicKey;
@@ -125,13 +121,12 @@ public partial class IesEngine {
 		ExtractParams(@params);
 	}
 
-	/*
-	 * Initialise the encryptor.
-	 *
-	 * @param privateKey      the recipient's private key.
-	 * @param params          encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
-	 * @param publicKeyParser the parser for reading the ephemeral public key.
-	 */
+	/// <summary>Initialise the encryptor.</summary>
+	/// <param name="privateKey">the recipient's private key.</param>
+	/// <param name="params">
+	/// encoding and derivation parameters, may be wrapped to include an IV for an underlying block cipher.
+	/// </param>
+	/// <param name="publicKeyParser">the parser for reading the ephemeral public key.</param>
 	public virtual void Init(AsymmetricKeyParameter privateKey, ICipherParameters @params, IKeyParser publicKeyParser) {
 		this.forEncryption = false;
 		this.privParam = privateKey;
@@ -141,7 +136,7 @@ public partial class IesEngine {
 
 	private void ExtractParams(ICipherParameters @params) {
 		if (@params is ParametersWithIV) {
-			this.IV = ((ParametersWithIV)@params).GetIV();
+			this.IV = ((ParametersWithIV)@params).IV;
 			this.param = (IesParameters)((ParametersWithIV)@params).Parameters;
 		}
 		else {
@@ -150,12 +145,16 @@ public partial class IesEngine {
 		}
 	}
 
-	public virtual BufferedBlockCipher GetCipher() {
-		return cipher;
+	public virtual BufferedBlockCipher Cipher {
+		get {
+			return cipher;
+		}
 	}
 
-	public virtual IMac GetMac() {
-		return mac;
+	public virtual IMac Mac {
+		get {
+			return mac;
+		}
 	}
 
 	private byte[] EncryptBlock(byte[] @in, int inOff, int inLen) {
@@ -203,7 +202,7 @@ public partial class IesEngine {
 			len += cipher.DoFinal(C, len);
 		}
 		// Convert the length of the encoding vector into a byte array.
-		byte[] P2 = param.GetEncodingV();
+		byte[] P2 = param.EncodingV;
 		byte[] L2 = null;
 		if (V.Length != 0) {
 			L2 = GetLengthTag(P2);
@@ -272,7 +271,7 @@ public partial class IesEngine {
 			len = cipher.ProcessBytes(in_enc, inOff + V.Length, inLen - V.Length - mac.GetMacSize(), M, 0);
 		}
 		// Convert the length of the encoding vector into a byte array.
-		byte[] P2 = param.GetEncodingV();
+		byte[] P2 = param.EncodingV;
 		byte[] L2 = null;
 		if (V.Length != 0) {
 			L2 = GetLengthTag(P2);
@@ -309,8 +308,8 @@ public partial class IesEngine {
 		if (forEncryption) {
 			if (keyPairGenerator != null) {
 				EphemeralKeyPair ephKeyPair = keyPairGenerator.Generate();
-				this.privParam = ephKeyPair.GetKeyPair().Private;
-				this.V = ephKeyPair.GetEncodedPublicKey();
+				this.privParam = ephKeyPair.KeyPair.Private;
+				this.V = ephKeyPair.EncodedPublicKey;
 			}
 		}
 		else {
@@ -332,7 +331,7 @@ public partial class IesEngine {
 		// Compute the common value and convert to byte array.
 		agree.Init(privParam);
 		BigInteger z = agree.CalculateAgreement(pubParam);
-		byte[] Z = BigIntegers.AsUnsignedByteArray(agree.GetFieldSize(), z);
+		byte[] Z = BigIntegers.AsUnsignedByteArray(agree.FieldSize, z);
 		// Create input to KDF.
 		if (V.Length != 0) {
 			byte[] VZ = Arrays.Concatenate(V, Z);
@@ -341,7 +340,7 @@ public partial class IesEngine {
 		}
 		try {
 			// Initialise the KDF.
-			KdfParameters kdfParam = new KdfParameters(Z, param.GetDerivationV());
+			KdfParameters kdfParam = new KdfParameters(Z, param.DerivationV);
 			kdf.Init(kdfParam);
 			return forEncryption ? EncryptBlock(@in, inOff, inLen) : DecryptBlock(@in, inOff, inLen);
 		}

@@ -26,11 +26,11 @@ public partial class RsassapsSparams : Asn1Encodable {
 
 	public static readonly AlgorithmIdentifier DEFAULT_HASH_ALGORITHM = new AlgorithmIdentifier(IOiwObjectIdentifiers.idSHA1, DerNull.Instance);
 
-	public static readonly AlgorithmIdentifier DEFAULT_MASK_GEN_FUNCTION = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1, DEFAULT_HASH_ALGORITHM);
+	public static readonly AlgorithmIdentifier DEFAULT_MASK_GEN_FUNCTION = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, DEFAULT_HASH_ALGORITHM);
 
-	public static readonly DerInteger DEFAULT_SALT_LENGTH = DerInteger.ValueOf(20);
+	public static readonly DerInteger DefaultSaltLength = DerInteger.ValueOf(20);
 
-	public static readonly DerInteger DEFAULT_TRAILER_FIELD = DerInteger.One;
+	public static readonly DerInteger DefaultTrailerField = DerInteger.One;
 
 	public static RsassapsSparams GetInstance(object obj) {
 		if (obj is RsassapsSparams) {
@@ -42,14 +42,12 @@ public partial class RsassapsSparams : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * The default version
-	 */
+	/// <summary>The default version</summary>
 	public RsassapsSparams() {
 		hashAlgorithm = DEFAULT_HASH_ALGORITHM;
 		maskGenAlgorithm = DEFAULT_MASK_GEN_FUNCTION;
-		saltLength = DEFAULT_SALT_LENGTH;
-		trailerField = DEFAULT_TRAILER_FIELD;
+		saltLength = DefaultSaltLength;
+		trailerField = DefaultTrailerField;
 	}
 
 	public RsassapsSparams(AlgorithmIdentifier hashAlgorithm, AlgorithmIdentifier maskGenAlgorithm, DerInteger saltLength, DerInteger trailerField) {
@@ -62,11 +60,11 @@ public partial class RsassapsSparams : Asn1Encodable {
 	private RsassapsSparams(Asn1Sequence seq) {
 		hashAlgorithm = DEFAULT_HASH_ALGORITHM;
 		maskGenAlgorithm = DEFAULT_MASK_GEN_FUNCTION;
-		saltLength = DEFAULT_SALT_LENGTH;
-		trailerField = DEFAULT_TRAILER_FIELD;
+		saltLength = DefaultSaltLength;
+		trailerField = DefaultTrailerField;
 		int lastTagNo = -1;
 		for (int i = 0; i != seq.Count; i++) {
-			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 			if (o.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + o.TagNo + "] repeated or out of order");
 			}
@@ -98,40 +96,44 @@ public partial class RsassapsSparams : Asn1Encodable {
 		return maskGenAlgorithm;
 	}
 
-	public virtual BigInteger GetSaltLength() {
-		return saltLength.Value;
+	public virtual BigInteger SaltLength {
+		get {
+			return saltLength.Value;
+		}
 	}
 
-	public virtual BigInteger GetTrailerField() {
-		return trailerField.Value;
+	public virtual BigInteger TrailerField {
+		get {
+			return trailerField.Value;
+		}
 	}
 
-	/*
-	 * <pre>
-	 * RSASSA-PSS-params ::= SEQUENCE {
-	 *   hashAlgorithm      [0] OAEP-PSSDigestAlgorithms  DEFAULT sha1,
-	 *    maskGenAlgorithm   [1] PKCS1MGFAlgorithms  DEFAULT mgf1SHA1,
-	 *    saltLength         [2] INTEGER  DEFAULT 20,
-	 *    trailerField       [3] TrailerField  DEFAULT trailerFieldBC
-	 *  }
-	 *
-	 * OAEP-PSSDigestAlgorithms    ALGORITHM-IDENTIFIER ::= {
-	 *    { OID id-sha1 PARAMETERS NULL   }|
-	 *    { OID id-sha256 PARAMETERS NULL }|
-	 *    { OID id-sha384 PARAMETERS NULL }|
-	 *    { OID id-sha512 PARAMETERS NULL },
-	 *    ...  -- Allows for future expansion --
-	 * }
-	 *
-	 * PKCS1MGFAlgorithms    ALGORITHM-IDENTIFIER ::= {
-	 *   { OID id-mgf1 PARAMETERS OAEP-PSSDigestAlgorithms },
-	 *    ...  -- Allows for future expansion --
-	 * }
-	 *
-	 * TrailerField ::= INTEGER { trailerFieldBC(1) }
-	 * </pre>
-	 * @return the asn1 primitive representing the parameters.
-	 */
+	/// <summary>
+	/// <code>
+	/// RSASSA-PSS-params ::= SEQUENCE {
+	///   hashAlgorithm      [0] OAEP-PSSDigestAlgorithms  DEFAULT sha1,
+	///    maskGenAlgorithm   [1] PKCS1MGFAlgorithms  DEFAULT mgf1SHA1,
+	///    saltLength         [2] INTEGER  DEFAULT 20,
+	///    trailerField       [3] TrailerField  DEFAULT trailerFieldBC
+	///  }
+	///
+	/// OAEP-PSSDigestAlgorithms    ALGORITHM-IDENTIFIER ::= {
+	///    { OID id-sha1 PARAMETERS NULL   }|
+	///    { OID id-sha256 PARAMETERS NULL }|
+	///    { OID id-sha384 PARAMETERS NULL }|
+	///    { OID id-sha512 PARAMETERS NULL },
+	///    ...  -- Allows for future expansion --
+	/// }
+	///
+	/// PKCS1MGFAlgorithms    ALGORITHM-IDENTIFIER ::= {
+	///   { OID id-mgf1 PARAMETERS OAEP-PSSDigestAlgorithms },
+	///    ...  -- Allows for future expansion --
+	/// }
+	///
+	/// TrailerField ::= INTEGER { trailerFieldBC(1) }
+	/// </code>
+	/// </summary>
+	/// <returns>the asn1 primitive representing the parameters.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
 		if (!hashAlgorithm.Equals(DEFAULT_HASH_ALGORITHM)) {
@@ -140,10 +142,10 @@ public partial class RsassapsSparams : Asn1Encodable {
 		if (!maskGenAlgorithm.Equals(DEFAULT_MASK_GEN_FUNCTION)) {
 			v.Add(new DerTaggedObject(true, 1, maskGenAlgorithm));
 		}
-		if (!saltLength.Equals(DEFAULT_SALT_LENGTH)) {
+		if (!saltLength.Equals(DefaultSaltLength)) {
 			v.Add(new DerTaggedObject(true, 2, saltLength));
 		}
-		if (!trailerField.Equals(DEFAULT_TRAILER_FIELD)) {
+		if (!trailerField.Equals(DefaultTrailerField)) {
 			v.Add(new DerTaggedObject(true, 3, trailerField));
 		}
 		return new DerSequence(v);

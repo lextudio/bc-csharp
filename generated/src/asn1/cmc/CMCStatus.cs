@@ -5,20 +5,19 @@ using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 
-/*
- * <pre>
- *
- * CMCStatus ::= INTEGER {
- *    success         (0),
- *    failed          (2),
- *    pending         (3),
- *    noSupport       (4),
- *    confirmRequired (5),
- *    popRequired     (6),
- *    partial         (7)
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// CMCStatus ::= INTEGER {
+///    success         (0),
+///    failed          (2),
+///    pending         (3),
+///    noSupport       (4),
+///    confirmRequired (5),
+///    popRequired     (6),
+///    partial         (7)
+/// }
+/// </code>
+/// </summary>
 public partial class CmcStatus : Asn1Encodable {
 	public static readonly CmcStatus success;
 

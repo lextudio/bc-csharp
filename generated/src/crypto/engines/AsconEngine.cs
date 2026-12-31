@@ -1,25 +1,26 @@
 namespace Org.BouncyCastle.Crypto.Engines;
 
 using Org.BouncyCastle.Sharpen;
+using AsconAead128 = Org.BouncyCastle.Crypto.Modes.AsconAead128;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * The {@code AsconEngine} class provides an implementation of ASCON AEAD version 1.2,
- * based on the official specification available at:
- * <a href="https://ascon.iaik.tugraz.at/">https://ascon.iaik.tugraz.at/</a> and the
- * updated specification document from the NIST competition:
- * <a href="https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/ascon-spec-final.pdf">
- * ASCON Specification (Finalist Round)
- * </a>.
- * <p>
- * This version references the C reference implementation provided by NIST, available at:
- * <a href="https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-submissions/ascon.zip">
- * ASCON C Reference Implementation (NIST Round 2)
- * </a>.
- * </p>
- *
- * @deprecated Now superseded. Please refer to {@link AsconAEAD128} (the SP 800-232 version) for future implementations.
- */
+/// <summary>
+/// The <c>AsconEngine</c> class provides an implementation of ASCON AEAD version 1.2,
+/// based on the official specification available at:
+/// <see href="https://ascon.iaik.tugraz.at/">https://ascon.iaik.tugraz.at/</see> and the
+/// updated specification document from the NIST competition:
+/// <see href="https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/ascon-spec-final.pdf">
+/// ASCON Specification (Finalist Round)
+/// </see>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This version references the C reference implementation provided by NIST, available at:
+/// <see href="https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-submissions/ascon.zip">
+/// ASCON C Reference Implementation (NIST Round 2)
+/// </see>.
+/// </para><para>Deprecated. Now superseded. Please refer to <see cref="AsconAead128"/> (the SP 800-232 version) for future implementations.</para>
+/// </remarks>
 public partial class AsconEngine : AsconBaseEngine {
 	public partial class AsconParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly AsconParameters ascon80pq = (AsconParameters)new AsconParameters().Init("ascon80pq", 0);
@@ -204,7 +205,9 @@ public partial class AsconEngine : AsconBaseEngine {
 		}
 	}
 
-	public override string GetAlgorithmVersion() {
-		return "v1.2";
+	public override string AlgorithmVersion {
+		get {
+			return "v1.2";
+		}
 	}
 }

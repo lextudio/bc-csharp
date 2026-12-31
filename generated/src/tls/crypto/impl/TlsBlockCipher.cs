@@ -8,18 +8,16 @@ using Integers = Org.BouncyCastle.Utilities.Integers;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 using SecurityParameters = Org.BouncyCastle.Tls.SecurityParameters;
-using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
+using ITlsCipher = Org.BouncyCastle.Tls.Crypto.ITlsCipher;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
 using TlsDecodeResult = Org.BouncyCastle.Tls.Crypto.TlsDecodeResult;
 using TlsEncodeResult = Org.BouncyCastle.Tls.Crypto.TlsEncodeResult;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
-using TlsHmac = Org.BouncyCastle.Tls.Crypto.TlsHmac;
+using ITlsHmac = Org.BouncyCastle.Tls.Crypto.ITlsHmac;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-/*
- * A generic TLS 1.0-1.2 block cipher. This can be used for AES or 3DES for example.
- */
-public sealed partial class TlsBlockCipher : TlsCipher {
+/// <summary>A generic TLS 1.0-1.2 block cipher. This can be used for AES or 3DES for example.</summary>
+public sealed partial class TlsBlockCipher : ITlsCipher {
 	private readonly TlsCryptoParameters m_cryptoParams;
 
 	private readonly byte[] m_randomData;
@@ -32,13 +30,13 @@ public sealed partial class TlsBlockCipher : TlsCipher {
 
 	private readonly bool m_useExtraPadding;
 
-	private readonly TlsBlockCipherImpl m_decryptCipher;
+	private readonly ITlsBlockCipherImpl m_decryptCipher;
 
-	private readonly TlsBlockCipherImpl m_encryptCipher;
+	private readonly ITlsBlockCipherImpl m_encryptCipher;
 
-	private readonly TlsSuiteMac m_readMac;
+	private readonly ITlsSuiteMac m_readMac;
 
-	private readonly TlsSuiteMac m_writeMac;
+	private readonly ITlsSuiteMac m_writeMac;
 
 	private readonly byte[] m_decryptConnectionID;
 
@@ -48,8 +46,8 @@ public sealed partial class TlsBlockCipher : TlsCipher {
 
 	private readonly bool m_encryptUseInnerPlaintext;
 
-	public TlsBlockCipher(TlsCryptoParameters cryptoParams, TlsBlockCipherImpl encryptCipher, TlsBlockCipherImpl decryptCipher, TlsHmac clientMac, TlsHmac serverMac, int cipherKeySize) {
-		SecurityParameters securityParameters = cryptoParams.GetSecurityParametersHandshake();
+	public TlsBlockCipher(TlsCryptoParameters cryptoParams, ITlsBlockCipherImpl encryptCipher, ITlsBlockCipherImpl decryptCipher, ITlsHmac clientMac, ITlsHmac serverMac, int cipherKeySize) {
+		SecurityParameters securityParameters = cryptoParams.SecurityParametersHandshake;
 		ProtocolVersion negotiatedVersion = securityParameters.NegotiatedVersion;
 		if (TlsImplUtilities.IsTlsV13(negotiatedVersion)) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
@@ -74,8 +72,8 @@ public sealed partial class TlsBlockCipher : TlsCipher {
 		this.m_useExtraPadding = securityParameters.IsExtendedPadding && ProtocolVersion.TLSv10.IsEqualOrEarlierVersionOf(negotiatedVersion) && (encryptThenMAC || !securityParameters.IsTruncatedHmac);
 		this.m_encryptCipher = encryptCipher;
 		this.m_decryptCipher = decryptCipher;
-		TlsBlockCipherImpl clientCipher;
-		TlsBlockCipherImpl serverCipher;
+		ITlsBlockCipherImpl clientCipher;
+		ITlsBlockCipherImpl serverCipher;
 		if (cryptoParams.IsServer) {
 			clientCipher = decryptCipher;
 			serverCipher = encryptCipher;
@@ -87,7 +85,7 @@ public sealed partial class TlsBlockCipher : TlsCipher {
 		int key_block_size = (2 * cipherKeySize) + clientMac.MacLength + serverMac.MacLength;
 		// From TLS 1.1 onwards, block ciphers don't need IVs from the key_block
 		if (!m_useExplicitIV) {
-			key_block_size += clientCipher.GetBlockSize() + serverCipher.GetBlockSize();
+			key_block_size += clientCipher.BlockSize + serverCipher.BlockSize;
 		}
 		byte[] key_block = TlsImplUtilities.CalculateKeyBlock(cryptoParams, key_block_size);
 		int offset = 0;
@@ -99,8 +97,8 @@ public sealed partial class TlsBlockCipher : TlsCipher {
 		offset += cipherKeySize;
 		serverCipher.SetKey(key_block, offset, cipherKeySize);
 		offset += cipherKeySize;
-		int clientIVLength = clientCipher.GetBlockSize();
-		int serverIVLength = serverCipher.GetBlockSize();
+		int clientIVLength = clientCipher.BlockSize;
+		int serverIVLength = serverCipher.BlockSize;
 		if (m_useExplicitIV) {
 			clientCipher.Init(new byte[clientIVLength], 0, clientIVLength);
 			serverCipher.Init(new byte[serverIVLength], 0, serverIVLength);
@@ -125,7 +123,7 @@ public sealed partial class TlsBlockCipher : TlsCipher {
 	}
 
 	public int GetCiphertextDecodeLimit(int plaintextLimit) {
-		int blockSize = m_decryptCipher.GetBlockSize();
+		int blockSize = m_decryptCipher.BlockSize;
 		int macSize = m_readMac.Size;
 		int maxPadding = 256;
 		int innerPlaintextLimit = plaintextLimit + (m_decryptUseInnerPlaintext ? 1 : 0);
@@ -133,7 +131,7 @@ public sealed partial class TlsBlockCipher : TlsCipher {
 	}
 
 	public int GetCiphertextEncodeLimit(int plaintextLimit) {
-		int blockSize = m_encryptCipher.GetBlockSize();
+		int blockSize = m_encryptCipher.BlockSize;
 		int macSize = m_writeMac.Size;
 		int maxPadding = m_useExtraPadding ? 256 : blockSize;
 		int innerPlaintextLimit = plaintextLimit + (m_encryptUseInnerPlaintext ? 1 : 0);
@@ -141,21 +139,21 @@ public sealed partial class TlsBlockCipher : TlsCipher {
 	}
 
 	public int GetPlaintextDecodeLimit(int ciphertextLimit) {
-		int blockSize = m_decryptCipher.GetBlockSize();
+		int blockSize = m_decryptCipher.BlockSize;
 		int macSize = m_readMac.Size;
 		int innerPlaintextLimit = GetPlaintextLength(blockSize, macSize, ciphertextLimit);
 		return innerPlaintextLimit - (m_decryptUseInnerPlaintext ? 1 : 0);
 	}
 
 	public int GetPlaintextEncodeLimit(int ciphertextLimit) {
-		int blockSize = m_encryptCipher.GetBlockSize();
+		int blockSize = m_encryptCipher.BlockSize;
 		int macSize = m_writeMac.Size;
 		int innerPlaintextLimit = GetPlaintextLength(blockSize, macSize, ciphertextLimit);
 		return innerPlaintextLimit - (m_encryptUseInnerPlaintext ? 1 : 0);
 	}
 
 	public TlsEncodeResult EncodePlaintext(long seqNo, short contentType, ProtocolVersion recordVersion, int headerAllocation, byte[] plaintext, int offset, int len) {
-		int blockSize = m_encryptCipher.GetBlockSize();
+		int blockSize = m_encryptCipher.BlockSize;
 		int macSize = m_writeMac.Size;
 		// TODO[cid] If we support adding padding to DTLSInnerPlaintext, this will need review
 		int innerPlaintextLength = len + (m_encryptUseInnerPlaintext ? 1 : 0);
@@ -212,7 +210,7 @@ public sealed partial class TlsBlockCipher : TlsCipher {
 	}
 
 	public TlsDecodeResult DecodeCiphertext(long seqNo, short recordType, ProtocolVersion recordVersion, byte[] ciphertext, int offset, int len) {
-		int blockSize = m_decryptCipher.GetBlockSize();
+		int blockSize = m_decryptCipher.BlockSize;
 		int macSize = m_readMac.Size;
 		int minLen = blockSize;
 		if (encryptThenMAC) {

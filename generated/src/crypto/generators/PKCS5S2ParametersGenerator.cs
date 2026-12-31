@@ -10,22 +10,21 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using PbeParametersGenerator = Org.BouncyCastle.Crypto.PbeParametersGenerator;
 
-/*
- * Generator for PBE derived keys and ivs as defined by PKCS 5 V2.0 Scheme 2.
- * This generator uses a SHA-1 HMac as the calculation function.
- * <p>
- * The document this implementation is based on can be found at
- * <a href=https://www.rsasecurity.com/rsalabs/pkcs/pkcs-5/index.html>
- * RSA's PKCS5 Page</a>
- */
+/// <summary>
+/// Generator for PBE derived keys and ivs as defined by PKCS 5 V2.0 Scheme 2.
+/// This generator uses a SHA-1 HMac as the calculation function.
+/// </summary>
+/// <remarks>
+/// The document this implementation is based on can be found at
+///
+/// RSA's PKCS5 Page
+/// </remarks>
 public partial class Pkcs5S2ParametersGenerator : PbeParametersGenerator {
 	private IMac hMac;
 
 	private byte[] state;
 
-	/*
-	 * construct a PKCS5 Scheme 2 Parameters generator.
-	 */
+	/// <summary>construct a PKCS5 Scheme 2 Parameters generator.</summary>
 	public Pkcs5S2ParametersGenerator() : this(DigestFactory.CreateSHA1()) {
 	}
 
@@ -73,28 +72,26 @@ public partial class Pkcs5S2ParametersGenerator : PbeParametersGenerator {
 		return outBytes;
 	}
 
-	/*
-	 * Generate a key parameter derived from the password, salt, and iteration
-	 * count we are currently initialised with.
-	 *
-	 * @param keySize the size of the key we want (in bits)
-	 * @return a KeyParameter object.
-	 */
+	/// <summary>
+	/// Generate a key parameter derived from the password, salt, and iteration
+	/// count we are currently initialised with.
+	/// </summary>
+	/// <param name="keySize">the size of the key we want (in bits)</param>
+	/// <returns>a KeyParameter object.</returns>
 	public override ICipherParameters GenerateDerivedParameters(int keySize) {
 		keySize = keySize / 8;
 		byte[] dKey = GenerateDerivedKey(keySize);
 		return new KeyParameter(dKey, 0, keySize);
 	}
 
-	/*
-	 * Generate a key with initialisation vector parameter derived from
-	 * the password, salt, and iteration count we are currently initialised
-	 * with.
-	 *
-	 * @param keySize the size of the key we want (in bits)
-	 * @param ivSize the size of the iv we want (in bits)
-	 * @return a ParametersWithIV object.
-	 */
+	/// <summary>
+	/// Generate a key with initialisation vector parameter derived from
+	/// the password, salt, and iteration count we are currently initialised
+	/// with.
+	/// </summary>
+	/// <param name="keySize">the size of the key we want (in bits)</param>
+	/// <param name="ivSize">the size of the iv we want (in bits)</param>
+	/// <returns>a ParametersWithIV object.</returns>
 	public override ICipherParameters GenerateDerivedParameters(int keySize, int ivSize) {
 		keySize = keySize / 8;
 		ivSize = ivSize / 8;
@@ -102,13 +99,12 @@ public partial class Pkcs5S2ParametersGenerator : PbeParametersGenerator {
 		return new ParametersWithIV(new KeyParameter(dKey, 0, keySize), dKey, keySize, ivSize);
 	}
 
-	/*
-	 * Generate a key parameter for use with a MAC derived from the password,
-	 * salt, and iteration count we are currently initialised with.
-	 *
-	 * @param keySize the size of the key we want (in bits)
-	 * @return a KeyParameter object.
-	 */
+	/// <summary>
+	/// Generate a key parameter for use with a MAC derived from the password,
+	/// salt, and iteration count we are currently initialised with.
+	/// </summary>
+	/// <param name="keySize">the size of the key we want (in bits)</param>
+	/// <returns>a KeyParameter object.</returns>
 	public override ICipherParameters GenerateDerivedMacParameters(int keySize) {
 		return GenerateDerivedParameters(keySize);
 	}

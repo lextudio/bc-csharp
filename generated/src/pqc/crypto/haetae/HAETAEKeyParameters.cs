@@ -3,10 +3,10 @@ namespace Org.BouncyCastle.Pqc.Crypto.Haetae;
 using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
-/*
- * Common base for HAETAE public and private key parameter classes; carries
- * the {@link HAETAEParameters} parameter set the key belongs to.
- */
+/// <summary>
+/// Common base for HAETAE public and private key parameter classes; carries
+/// the <see cref="HaetaeParameters"/> parameter set the key belongs to.
+/// </summary>
 public partial class HaetaeKeyParameters : AsymmetricKeyParameter {
 	private readonly HaetaeParameters @params;
 

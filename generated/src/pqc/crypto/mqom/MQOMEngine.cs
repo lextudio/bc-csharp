@@ -3,11 +3,11 @@ namespace Org.BouncyCastle.Pqc.Crypto.Mqom;
 using Org.BouncyCastle.Sharpen;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * MQOM v2.1 top-level engine. Generic across all 48 parameter sets:
- * key generation, signing, and verification. Pick the parameter set via
- * {@link #getInstance(MQOMParameters)}.
- */
+/// <summary>
+/// MQOM v2.1 top-level engine. Generic across all 48 parameter sets:
+/// key generation, signing, and verification. Pick the parameter set via
+/// <see cref="MqomEngine.GetInstance"/>.
+/// </summary>
 internal sealed partial class MqomEngine {
 	private readonly MqomParameters @params;
 
@@ -72,19 +72,19 @@ internal sealed partial class MqomEngine {
 		this.sym = new MqomSymmetric(@params);
 		this.blc = new Mqomblc(sym);
 		this.piop = new MqomPiop(sym);
-		this.seedSize = @params.GetSeedSize();
-		this.saltSize = @params.GetSaltSize();
-		this.digestSize = @params.GetDigestSize();
-		this.tau = @params.GetTau();
-		this.nbEvalsLog = @params.GetNbEvalsLog();
-		this.w = @params.GetW();
-		this.mqN = @params.GetMqN();
-		this.eta = @params.GetEta();
-		this.extLog2 = @params.GetExtFieldLog2();
+		this.seedSize = @params.SeedSize;
+		this.saltSize = @params.SaltSize;
+		this.digestSize = @params.DigestSize;
+		this.tau = @params.Tau;
+		this.nbEvalsLog = @params.NbEvalsLog;
+		this.w = @params.W;
+		this.mqN = @params.MqN;
+		this.eta = @params.Eta;
+		this.extLog2 = @params.ExtFieldLog2;
 		this.extBytesPerElt = extLog2 / 8;
-		this.pkSize = @params.GetPublicKeySize();
-		this.skSize = @params.GetPrivateKeySize();
-		this.sigSize = @params.GetSignatureSize();
+		this.pkSize = @params.PublicKeySize;
+		this.skSize = @params.PrivateKeySize;
+		this.sigSize = @params.SignatureSize;
 		this.scratchMsgHash = new byte[digestSize];
 		this.scratchCom1 = new byte[digestSize];
 		this.scratchCom2 = new byte[digestSize];
@@ -125,7 +125,7 @@ internal sealed partial class MqomEngine {
 		JavaSystem.Arraycopy(combined, 0, xBytes, 0, xBytes.Length);
 		JavaSystem.Arraycopy(combined, xBytes.Length, mseedEq, 0, 2 * seedSize);
 		// Compute y_i = x^T A_i x + b_i^T x (in K) for i = 0..m-1.
-		int m = @params.GetMqM() / @params.GetMu();
+		int m = @params.MqM / @params.Mu;
 		byte[] aHat = new byte[m * mqN * mqN * extBytesPerElt];
 		byte[] bHat = new byte[m * mqN * extBytesPerElt];
 		(new MqomExpand(sym)).Expand(mseedEq, aHat, bHat);
@@ -137,15 +137,15 @@ internal sealed partial class MqomEngine {
 			int bOff = i * mqN * extBytesPerElt;
 			int yi;
 			if (extLog2 == 8) {
-				MqomField.ExtBaseMatMultTriInf_gf256(@params.GetBaseFieldLog2(), aHat, matOff, xBytes, 0, vec, 0, mqN);
-				yi = MqomField.BaseExtVectMult_baseToGf256(@params.GetBaseFieldLog2(), xBytes, 0, vec, 0, mqN);
-				yi ^= MqomField.BaseExtVectMult_baseToGf256(@params.GetBaseFieldLog2(), xBytes, 0, bHat, bOff, mqN);
+				MqomField.ExtBaseMatMultTriInf_gf256(@params.BaseFieldLog2, aHat, matOff, xBytes, 0, vec, 0, mqN);
+				yi = MqomField.BaseExtVectMult_baseToGf256(@params.BaseFieldLog2, xBytes, 0, vec, 0, mqN);
+				yi ^= MqomField.BaseExtVectMult_baseToGf256(@params.BaseFieldLog2, xBytes, 0, bHat, bOff, mqN);
 				y[i] = (byte)(yi & 0xFF);
 			}
 			else {
-				MqomField.ExtBaseMatMultTriInf_gf256to2(@params.GetBaseFieldLog2(), aHat, matOff, xBytes, 0, vec, 0, mqN);
-				yi = MqomField.BaseExtVectMult_baseToGf256to2(@params.GetBaseFieldLog2(), xBytes, 0, vec, 0, mqN);
-				yi ^= MqomField.BaseExtVectMult_baseToGf256to2(@params.GetBaseFieldLog2(), xBytes, 0, bHat, bOff, mqN);
+				MqomField.ExtBaseMatMultTriInf_gf256to2(@params.BaseFieldLog2, aHat, matOff, xBytes, 0, vec, 0, mqN);
+				yi = MqomField.BaseExtVectMult_baseToGf256to2(@params.BaseFieldLog2, xBytes, 0, vec, 0, mqN);
+				yi ^= MqomField.BaseExtVectMult_baseToGf256to2(@params.BaseFieldLog2, xBytes, 0, bHat, bOff, mqN);
 				MqomField.Gf256to2PutElt(y, 0, i, yi);
 			}
 		}
@@ -177,7 +177,7 @@ internal sealed partial class MqomEngine {
 		int com2Off = pos;
 		pos += digestSize;
 		int serializedAlpha1Off = pos;
-		int alpha1Block = @params.GetByteSizeFieldBase(eta * @params.GetMu());
+		int alpha1Block = @params.GetByteSizeFieldBase(eta * @params.Mu);
 		pos += tau * alpha1Block;
 		int openingOff = pos;
 		int nonceOff = sigSize - 4;
@@ -257,7 +257,7 @@ internal sealed partial class MqomEngine {
 		int com1Off = saltOff + saltSize;
 		int com2Off = com1Off + digestSize;
 		int serializedAlpha1Off = com2Off + digestSize;
-		int alpha1Block = @params.GetByteSizeFieldBase(eta * @params.GetMu());
+		int alpha1Block = @params.GetByteSizeFieldBase(eta * @params.Mu);
 		int openingOff = serializedAlpha1Off + tau * alpha1Block;
 		int nonceOff = sigSize - 4;
 		byte[] msgHash = scratchMsgHash;

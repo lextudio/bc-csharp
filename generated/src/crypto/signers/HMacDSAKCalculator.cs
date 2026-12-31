@@ -9,9 +9,7 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * A deterministic K calculator based on the algorithm in section 3.2 of RFC 6979.
- */
+/// <summary>A deterministic K calculator based on the algorithm in section 3.2 of RFC 6979.</summary>
 public partial class HMacDsaKCalculator : IDsaKCalculator {
 	private readonly HMac hMac;
 
@@ -21,11 +19,8 @@ public partial class HMacDsaKCalculator : IDsaKCalculator {
 
 	private BigInteger n;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param digest digest to build the HMAC on.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="digest">digest to build the HMAC on.</param>
 	public HMacDsaKCalculator(IDigest digest) {
 		this.hMac = new HMac(digest);
 		int macSize = hMac.GetMacSize();
@@ -101,30 +96,25 @@ public partial class HMacDsaKCalculator : IDsaKCalculator {
 		}
 	}
 
-	/*
-	 * Supply additional input to HMAC_K(V || 0x00 || int2octets(x) || bits2octets(h1)).
-	 * <p/>
-	 * RFC 6979 3.6. Additional data may be added to the input of HMAC [..]. A use case may be a protocol that
-	 * requires a non-deterministic signature algorithm on a system that does not have access to a
-	 * high-quality random source. It suffices that the additional data [..] is non-repeating (e.g., a
-	 * signature counter or a monotonic clock) to ensure "random-looking" signatures are indistinguishable, in
-	 * a cryptographic way, from plain (EC)DSA signatures.
-	 * <p/>
-	 * By default there is no additional input. Override this method to supply additional input, bearing in
-	 * mind that this calculator may be used for many signatures.
-	 *
-	 * @param hmac0 the {@link HMac} to which the additional input should be added.
-	 */
+	/// <summary>Supply additional input to HMAC_K(V || 0x00 || int2octets(x) || bits2octets(h1)).</summary>
+	/// <param name="hmac0">the <see cref="HMac"/> to which the additional input should be added.</param>
+	/// <remarks>
+	/// <para>
+	/// RFC 6979 3.6. Additional data may be added to the input of HMAC [..]. A use case may be a protocol that
+	/// requires a non-deterministic signature algorithm on a system that does not have access to a
+	/// high-quality random source. It suffices that the additional data [..] is non-repeating (e.g., a
+	/// signature counter or a monotonic clock) to ensure "random-looking" signatures are indistinguishable, in
+	/// a cryptographic way, from plain (EC)DSA signatures.
+	/// </para><para>
+	/// By default there is no additional input. Override this method to supply additional input, bearing in
+	/// mind that this calculator may be used for many signatures.</para>
+	/// </remarks>
 	protected virtual void InitAdditionalInput0(HMac hmac0) {
 	}
 
-	/*
-	 * Supply additional input to HMAC_K(V || 0x01 || int2octets(x) || bits2octets(h1)).
-	 * <p/>
-	 * Refer to comments for {@link #initAdditionalInput0(HMac)}.
-	 *
-	 * @param hmac1 the {@link HMac} to which the additional input should be added.
-	 */
+	/// <summary>Supply additional input to HMAC_K(V || 0x01 || int2octets(x) || bits2octets(h1)).</summary>
+	/// <param name="hmac1">the <see cref="HMac"/> to which the additional input should be added.</param>
+	/// <remarks>Refer to comments for <see cref="HMacDsaKCalculator.InitAdditionalInput0"/>.</remarks>
 	protected virtual void InitAdditionalInput1(HMac hmac1) {
 	}
 

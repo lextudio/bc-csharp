@@ -5,11 +5,9 @@ using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServicePropertie
 using ICryptoServicesConstraints = Org.BouncyCastle.Crypto.ICryptoServicesConstraints;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Base class for a constraint, serves to provide storage for the set of exceptions (if any).
- */
+/// <summary>Base class for a constraint, serves to provide storage for the set of exceptions (if any).</summary>
 public abstract partial class ServicesConstraint : ICryptoServicesConstraints {
-	protected static readonly Logger LOG = Logger.GetLogger((typeof(ServicesConstraint)).GetName());
+	protected static readonly Logger Log = Logger.GetLogger((typeof(ServicesConstraint)).GetName());
 
 	private readonly Set<string> exceptions;
 

@@ -3,31 +3,31 @@ namespace Org.BouncyCastle.Math.EC.Multiplier;
 using Org.BouncyCastle.Sharpen;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * Class holding precomputation data for the WNAF (Window Non-Adjacent Form)
- * algorithm.
- */
-public partial class WNafPreCompInfo : PreCompInfo {
+/// <summary>
+/// Class holding precomputation data for the WNAF (Window Non-Adjacent Form)
+/// algorithm.
+/// </summary>
+public partial class WNafPreCompInfo : IPreCompInfo {
 	internal volatile int promotionCountdown = 4;
 
 	protected int m_confWidth = -1;
 
-	/*
-	 * Array holding the precomputed <code>ECPoint</code>s used for a Window
-	 * NAF multiplication.
-	 */
+	/// <summary>
+	/// Array holding the precomputed <c>ECPoint</c>s used for a Window
+	/// NAF multiplication.
+	/// </summary>
 	protected ECPoint[] m_preComp = null;
 
-	/*
-	 * Array holding the negations of the precomputed <code>ECPoint</code>s used
-	 * for a Window NAF multiplication.
-	 */
+	/// <summary>
+	/// Array holding the negations of the precomputed <c>ECPoint</c>s used
+	/// for a Window NAF multiplication.
+	/// </summary>
 	protected ECPoint[] m_preCompNeg = null;
 
-	/*
-	 * Holds an <code>ECPoint</code> representing twice(this). Used for the
-	 * Window NAF multiplication to create or extend the precomputed values.
-	 */
+	/// <summary>
+	/// Holds an <c>ECPoint</c> representing twice(this). Used for the
+	/// Window NAF multiplication to create or extend the precomputed values.
+	/// </summary>
 	protected ECPoint m_twice = null;
 
 	protected int m_width = -1;

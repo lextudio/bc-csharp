@@ -32,18 +32,18 @@ public partial class CryptoProWrapEngine : Gost28147WrapEngine {
 		KeyParameter kParam;
 		if (inner is ParametersWithSBox) {
 			kParam = (KeyParameter)((ParametersWithSBox)inner).Parameters;
-			sBox = ((ParametersWithSBox)inner).GetSBox();
+			sBox = ((ParametersWithSBox)inner).SBox;
 		}
 		else {
 			kParam = (KeyParameter)inner;
 		}
 		// diversify a copy - getKey() is the caller's own array
-		kParam = new KeyParameter(CryptoProDiversify(Arrays.Clone(kParam.GetKey()), pU.GetUkm(), sBox));
+		kParam = new KeyParameter(CryptoProDiversify(Arrays.Clone(kParam.Key), pU.Ukm, sBox));
 		if (sBox != null) {
-			base.Init(forWrapping, new ParametersWithUkm(new ParametersWithSBox(kParam, sBox), pU.GetUkm()));
+			base.Init(forWrapping, new ParametersWithUkm(new ParametersWithSBox(kParam, sBox), pU.Ukm));
 		}
 		else {
-			base.Init(forWrapping, new ParametersWithUkm(kParam, pU.GetUkm()));
+			base.Init(forWrapping, new ParametersWithUkm(kParam, pU.Ukm));
 		}
 	}
 

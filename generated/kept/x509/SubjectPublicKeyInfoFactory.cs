@@ -53,7 +53,7 @@ namespace Org.BouncyCastle.X509
             {
                 ElGamalParameters kp = elGamalKey.Parameters;
                 var algParams = new ElGamalParameter(kp.P, kp.G);
-                var algID = new AlgorithmIdentifier(OiwObjectIdentifiers.ElGamalAlgorithm, algParams);
+                var algID = new AlgorithmIdentifier(IOiwObjectIdentifiers.ElGamalAlgorithm, algParams);
                 return new SubjectPublicKeyInfo(algID, new DerInteger(elGamalKey.Y));
             }
 
@@ -61,7 +61,7 @@ namespace Org.BouncyCastle.X509
             {
                 DsaParameters kp = dsaKey.Parameters;
                 var algParams = new DsaParameter(kp.P, kp.Q, kp.G);
-                var algID = new AlgorithmIdentifier(X9ObjectIdentifiers.IdDsa, algParams);
+                var algID = new AlgorithmIdentifier(IX9ObjectIdentifiers.IdDsa, algParams);
                 return new SubjectPublicKeyInfo(algID, new DerInteger(dsaKey.Y));
             }
 
@@ -75,7 +75,7 @@ namespace Org.BouncyCastle.X509
 
             if (publicKey is RsaKeyParameters rsaKey)
             {
-                var algID = new AlgorithmIdentifier(PkcsObjectIdentifiers.RsaEncryption, DerNull.Instance);
+                var algID = new AlgorithmIdentifier(IPkcsObjectIdentifiers.RsaEncryption, DerNull.Instance);
                 return new SubjectPublicKeyInfo(algID, new RsaPublicKeyStructure(rsaKey.Modulus, rsaKey.Exponent));
             }
 
@@ -102,7 +102,7 @@ namespace Org.BouncyCastle.X509
                     : new byte[encodedLength];
                 q.EncodeTo(false, pubKey);
 
-                var algID = new AlgorithmIdentifier(X9ObjectIdentifiers.IdECPublicKey, algParams);
+                var algID = new AlgorithmIdentifier(IX9ObjectIdentifiers.IdECPublicKey, algParams);
                 return new SubjectPublicKeyInfo(algID, pubKey);
             }
 
@@ -115,32 +115,32 @@ namespace Org.BouncyCastle.X509
                 byte[] keyEnc = Arrays.ReverseInPlace(gost3410Key.Y.ToByteArrayUnsigned());
 
                 var algParams = new Gost3410PublicKeyAlgParameters(gost3410Key.PublicKeyParamSet,
-                    CryptoProObjectIdentifiers.GostR3411x94CryptoProParamSet);
-                var algID = new AlgorithmIdentifier(CryptoProObjectIdentifiers.GostR3410x94, algParams);
+                    ICryptoProObjectIdentifiers.GostR3411x94CryptoProParamSet);
+                var algID = new AlgorithmIdentifier(ICryptoProObjectIdentifiers.GostR3410x94, algParams);
                 return new SubjectPublicKeyInfo(algID, new DerOctetString(keyEnc));
             }
 
             if (publicKey is X448PublicKeyParameters x448Key)
             {
-                var algID = new AlgorithmIdentifier(EdECObjectIdentifiers.id_X448);
+                var algID = new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X448);
                 return new SubjectPublicKeyInfo(algID, x448Key.DataSpan);
             }
 
             if (publicKey is X25519PublicKeyParameters x25519Key)
             {
-                var algID = new AlgorithmIdentifier(EdECObjectIdentifiers.id_X25519);
+                var algID = new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X25519);
                 return new SubjectPublicKeyInfo(algID, x25519Key.DataSpan);
             }
 
             if (publicKey is Ed448PublicKeyParameters ed448Key)
             {
-                var algID = new AlgorithmIdentifier(EdECObjectIdentifiers.id_Ed448);
+                var algID = new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed448);
                 return new SubjectPublicKeyInfo(algID, ed448Key.GetEncoded());
             }
 
             if (publicKey is Ed25519PublicKeyParameters ed25519Key)
             {
-                var algID = new AlgorithmIdentifier(EdECObjectIdentifiers.id_Ed25519);
+                var algID = new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed25519);
                 return new SubjectPublicKeyInfo(algID, ed25519Key.GetEncoded());
             }
 

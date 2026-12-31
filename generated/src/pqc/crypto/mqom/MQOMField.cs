@@ -4,27 +4,28 @@ using Org.BouncyCastle.Sharpen;
 using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Low-level GF arithmetic for MQOM v2.1. Each field family in MQOM
- * (GF(2), GF(4), GF(16), GF(256), GF(256^2)) has its own packing and
- * multiplication rules; this class is a single place that mirrors the
- * <code>fields_ref.h</code> primitives from the upstream C reference.
- *
- * <p>Element conventions:
- * <ul>
- *  <li>GF(256): single byte, Rijndael polynomial x^8 + x^4 + x^3 + x + 1
- *      (0x11B), primitive element xi = 3.
- *  <li>GF(256^2): two-byte little-endian (a1 high, a0 low) for the element
- *      a0 + a1 * X with reduction polynomial X^2 + X + 32 over GF(256).
- *  <li>GF(16), GF(4), GF(2): right-justified in low bits of a byte, with
- *      packing densities 2, 4, 8 elements/byte respectively.
- * </ul>
- *
- * <p>Vector ops operate on the natural packed wire format. Subfield
- * embeddings (GF(2) -> GF(256), GF(4) -> GF(256), GF(16) -> GF(256), and
- * lifts of those to GF(256^2)) follow the exact polynomial maps in the
- * reference; KAT-level interop with the C code depends on this.
- */
+/// <summary>
+/// Low-level GF arithmetic for MQOM v2.1. Each field family in MQOM
+/// (GF(2), GF(4), GF(16), GF(256), GF(256^2)) has its own packing and
+/// multiplication rules; this class is a single place that mirrors the
+/// <c>fields_ref.h</c> primitives from the upstream C reference.
+/// </summary>
+/// <remarks>
+/// <para>Element conventions:
+/// </para><list type="bullet">
+///  <item><description>GF(256): single byte, Rijndael polynomial x^8 + x^4 + x^3 + x + 1
+///      (0x11B), primitive element xi = 3.
+///  </description></item><item><description>GF(256^2): two-byte little-endian (a1 high, a0 low) for the element
+///      a0 + a1 * X with reduction polynomial X^2 + X + 32 over GF(256).
+///  </description></item><item><description>GF(16), GF(4), GF(2): right-justified in low bits of a byte, with
+///      packing densities 2, 4, 8 elements/byte respectively.
+/// </description></item></list>
+///
+/// <para>Vector ops operate on the natural packed wire format. Subfield
+/// embeddings (GF(2) -&gt; GF(256), GF(4) -&gt; GF(256), GF(16) -&gt; GF(256), and
+/// lifts of those to GF(256^2)) follow the exact polynomial maps in the
+/// reference; KAT-level interop with the C code depends on this.</para>
+/// </remarks>
 internal sealed partial class MqomField {
 	private MqomField() {
 	}
@@ -59,13 +60,14 @@ internal sealed partial class MqomField {
 		return acc & 0xFF;
 	}
 
-	/*
-	 * Y[j] = sum_{k=0..j} A[j][k] * X[k] over GF(256), with the n*n matrix
-	 * stored row-major, lower-triangular.
-	 *
-	 * <p>Output {@code y} must NOT alias input {@code x} — writing y[j]
-	 * would corrupt x[j] before later j iterations read it.
-	 */
+	/// <summary>
+	/// Y[j] = sum_{k=0..j} A[j][k] * X[k] over GF(256), with the n*n matrix
+	/// stored row-major, lower-triangular.
+	/// </summary>
+	/// <remarks>
+	/// Output <c>y</c> must NOT alias input <c>x</c> — writing y[j]
+	/// would corrupt x[j] before later j iterations read it.
+	/// </remarks>
 	internal static void Gf256MatMultTriInf(byte[] a, int aOff, byte[] x, int xOff, byte[] y, int yOff, int n) {
 		for (int j = 0; j < n; j++) {
 			y[yOff + j] = (byte)Gf256VectMult(a, aOff + j * n, x, xOff, j + 1);
@@ -100,7 +102,7 @@ internal sealed partial class MqomField {
 		vec[idx + 1] = (byte)((v >>> 8) & 0xFF);
 	}
 
-	/* XOR two packed GF(256^2) vectors: just byte-wise XOR over 2*len bytes. */
+	/// <summary>XOR two packed GF(256^2) vectors: just byte-wise XOR over 2*len bytes.</summary>
 	internal static void Gf256to2VectAdd(byte[] a, int aOff, byte[] b, int bOff, byte[] c, int cOff, int len) {
 		for (int i = 0; i < 2 * len; i++) {
 			c[cOff + i] = (byte)(((sbyte)a[aOff + i] ^ (sbyte)b[bOff + i]) & 0xFF);
@@ -124,11 +126,11 @@ internal sealed partial class MqomField {
 		return acc & 0xFFFF;
 	}
 
-	/*
-	 * Lower-triangular mat·vec over GF(256^2). Matrix is stored as 2*n*n
-	 * bytes (row-major, each element 2 bytes). Output {@code y} must NOT
-	 * alias input {@code x}.
-	 */
+	/// <summary>
+	/// Lower-triangular mat·vec over GF(256^2). Matrix is stored as 2*n*n
+	/// bytes (row-major, each element 2 bytes). Output <c>y</c> must NOT
+	/// alias input <c>x</c>.
+	/// </summary>
 	internal static void Gf256to2MatMultTriInf(byte[] a, int aOff, byte[] x, int xOff, byte[] y, int yOff, int n) {
 		for (int j = 0; j < n; j++) {
 			int acc = 0;
@@ -145,7 +147,7 @@ internal sealed partial class MqomField {
 	/* ===================================================================
 	 * Subfield embeddings into GF(256) / GF(256^2)
 	 * =================================================================== */
-	/* GF(16) -> GF(256) polynomial embedding (from reference gf16_gf256_mult_ref). */
+	/// <summary>GF(16) -&gt; GF(256) polynomial embedding (from reference gf16_gf256_mult_ref).</summary>
 	internal static int Gf16ToGf256(int a16) {
 		int x = a16 & 0x0F;
 		int acc = (x & 1);
@@ -155,7 +157,7 @@ internal sealed partial class MqomField {
 		return acc & 0xFF;
 	}
 
-	/* GF(4) -> GF(256) embedding: a_gf4 = a1*X + a0, lifted via b * mult_0xBC. */
+	/// <summary>GF(4) -&gt; GF(256) embedding: a_gf4 = a1*X + a0, lifted via b * mult_0xBC.</summary>
 	internal static int Gf4Gf256Mult(int a4, int bGf256) {
 		int b = bGf256 & 0xFF;
 		int x = GF256Aes.Mul(0xBC, b);
@@ -163,13 +165,13 @@ internal sealed partial class MqomField {
 		return t & 0xFF;
 	}
 
-	/* GF(16) * GF(256) multiplication. */
+	/// <summary>GF(16) * GF(256) multiplication.</summary>
 	internal static int Gf16Gf256Mult(int a16, int bGf256) {
 		int lifted = Gf16ToGf256(a16);
 		return GF256Aes.Mul(lifted, bGf256);
 	}
 
-	/* GF(2) * GF(256) multiplication: 0 or b. */
+	/// <summary>GF(2) * GF(256) multiplication: 0 or b.</summary>
 	internal static int Gf2Gf256Mult(int a2, int bGf256) {
 		return (a2 & 1) == 0 ? 0 : (bGf256 & 0xFF);
 	}
@@ -196,7 +198,7 @@ internal sealed partial class MqomField {
 	 * "base_ext_constant_vect_mult" computes c_ext[i] = a_base * b_ext[i].
 	 * The result is always in the extension field K.
 	 * =================================================================== */
-	/* sum_i a_base_packed[i] * b_ext[i] over K = GF(256). */
+	/// <summary>sum_i a_base_packed[i] * b_ext[i] over K = GF(256).</summary>
 	internal static int BaseExtVectMult_baseToGf256(int baseLog2, byte[] aBase, int aBaseOff, byte[] bExt, int bExtOff, int n) {
 		int acc = 0;
 		switch (baseLog2) {
@@ -224,7 +226,7 @@ internal sealed partial class MqomField {
 		}
 	}
 
-	/* sum_i a_base_packed[i] * b_ext[i] over K = GF(256^2). */
+	/// <summary>sum_i a_base_packed[i] * b_ext[i] over K = GF(256^2).</summary>
 	internal static int BaseExtVectMult_baseToGf256to2(int baseLog2, byte[] aBase, int aBaseOff, byte[] bExt, int bExtOff, int n) {
 		int acc = 0;
 		for (int i = 0; i < n; i++) {
@@ -275,10 +277,10 @@ internal sealed partial class MqomField {
 		return acc & 0xFFFF;
 	}
 
-	/*
-	 * extBaseConstantVectMult: c_ext[i] = a_ext * b_base[i] for K = GF(256).
-	 * a is an element of K; b is a packed F-vector; c is a GF(256) vector.
-	 */
+	/// <summary>
+	/// extBaseConstantVectMult: c_ext[i] = a_ext * b_base[i] for K = GF(256).
+	/// a is an element of K; b is a packed F-vector; c is a GF(256) vector.
+	/// </summary>
 	internal static void ExtBaseConstantVectMult_gf256(int baseLog2, int aExt, byte[] bBase, int bBaseOff, byte[] cExt, int cExtOff, int n) {
 		for (int i = 0; i < n; i++) {
 			int bi;
@@ -319,10 +321,10 @@ internal sealed partial class MqomField {
 		}
 	}
 
-	/*
-	 * extBaseConstantVectMult for K = GF(256^2). a is K-element (16 bits),
-	 * b is packed F-vector, c is a GF(256^2) vector (2 bytes per element).
-	 */
+	/// <summary>
+	/// extBaseConstantVectMult for K = GF(256^2). a is K-element (16 bits),
+	/// b is packed F-vector, c is a GF(256^2) vector (2 bytes per element).
+	/// </summary>
 	internal static void ExtBaseConstantVectMult_gf256to2(int baseLog2, int aExt, byte[] bBase, int bBaseOff, byte[] cExt, int cExtOff, int n) {
 		for (int i = 0; i < n; i++) {
 			int bi;
@@ -370,10 +372,10 @@ internal sealed partial class MqomField {
 		}
 	}
 
-	/*
-	 * extBaseMatMultTriInf for K = GF(256): Y[j] = sum_{k=0..j} A[j][k] * X[k]
-	 * where A is in K^{n*n} (lower-triangular) and X is in F^n (packed).
-	 */
+	/// <summary>
+	/// extBaseMatMultTriInf for K = GF(256): Y[j] = sum_{k=0..j} A[j][k] * X[k]
+	/// where A is in K^{n*n} (lower-triangular) and X is in F^n (packed).
+	/// </summary>
 	internal static void ExtBaseMatMultTriInf_gf256(int baseLog2, byte[] a, int aOff, byte[] x, int xOff, byte[] y, int yOff, int n) {
 		for (int j = 0; j < n; j++) {
 			int acc = 0;
@@ -420,7 +422,7 @@ internal sealed partial class MqomField {
 		}
 	}
 
-	/* extBaseMatMultTriInf for K = GF(256^2). */
+	/// <summary>extBaseMatMultTriInf for K = GF(256^2).</summary>
 	internal static void ExtBaseMatMultTriInf_gf256to2(int baseLog2, byte[] a, int aOff, byte[] x, int xOff, byte[] y, int yOff, int n) {
 		for (int j = 0; j < n; j++) {
 			int acc = 0;
@@ -486,7 +488,7 @@ internal sealed partial class MqomField {
 		return idx;
 	}
 
-	/* omega_i in K. The C reference uses w_i = gray(i) cast to field_ext_elt. */
+	/// <summary>omega_i in K. The C reference uses w_i = gray(i) cast to field_ext_elt.</summary>
 	internal static int EvaluationPoint(int i, int extFieldLog2) {
 		int g = i ^ (i >>> 1);
 		return (extFieldLog2 == 8) ? (g & 0xFF) : (g & 0xFFFF);

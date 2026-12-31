@@ -156,8 +156,8 @@ namespace Org.BouncyCastle.Pkix
             if (subtreeRdn.Count != dnsRdn.Count)
                 return false;
 
-            var subtreeFirst = subtreeRdn.GetFirst();
-            var dnsFirst = dnsRdn.GetFirst();
+            var subtreeFirst = subtreeRdn.First;
+            var dnsFirst = dnsRdn.First;
 
             if (!subtreeFirst.Type.Equals(dnsFirst.Type))
                 return false;
@@ -174,7 +174,7 @@ namespace Org.BouncyCastle.Pkix
                 var dnsFirstValue = DerPrintableString.GetOptional(dnsFirst.Value);
 
                 if (dnsFirstValue != null && subtreeFirst.Value.ToAsn1Object() is IAsn1String subtreeFirstValue)
-                    return Platform.StartsWith(dnsFirstValue.GetString(), subtreeFirstValue.GetString());
+                    return Platform.StartsWith(dnsFirstValue.String, subtreeFirstValue.String);
             }
 
             return IetfUtilities.RdnAreEqual(subtreeRdn, dnsRdn);

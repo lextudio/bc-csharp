@@ -8,29 +8,31 @@ using Mod = Org.BouncyCastle.Math.Raw.Mod;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Arithmetic in Fp, the base field of BLS12-381, on which {@link Fp2Element} and so the whole
- * extension tower is built. An element is held as twelve 32-bit limbs, least significant first, at
- * an offset in an int array, in Montgomery form - x R mod p for R = 2^384 - and is always fully
- * reduced, below p, so that each element has exactly one representation.
- * <p>
- * Each operation runs the same instructions whatever values it is given: no branch, early exit or
- * array index depends on them, and a result is brought below p by a subtraction of p that is always
- * made, its difference kept or discarded through a mask. The {@link BigInteger} arithmetic this
- * replaces could not give that - its running time follows the magnitude of the values - and the
- * values include intermediate points of the signing multiplication. The exceptions take public
- * values: {@link #fromBigInteger} and {@link #decode}, for constants and encoded inputs.
- * <p>
- * The products in the extension fields reduce each coefficient of their result once: they form the
- * products in Fp their formulas call for in full, as the wide values of {@link #WIDE}, add and
- * subtract those unreduced, and bring each coefficient to an element by {@link #reduceWide}. This
- * follows the field of the SM9 pairing ({@code org.bouncycastle.math.ec.sm9.Fp}), widened from eight
- * limbs to twelve.
- */
+/// <summary>
+/// Arithmetic in Fp, the base field of BLS12-381, on which <see cref="Fp2Element"/> and so the whole
+/// extension tower is built. An element is held as twelve 32-bit limbs, least significant first, at
+/// an offset in an int array, in Montgomery form - x R mod p for R = 2^384 - and is always fully
+/// reduced, below p, so that each element has exactly one representation.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Each operation runs the same instructions whatever values it is given: no branch, early exit or
+/// array index depends on them, and a result is brought below p by a subtraction of p that is always
+/// made, its difference kept or discarded through a mask. The <c>BigInteger</c> arithmetic this
+/// replaces could not give that - its running time follows the magnitude of the values - and the
+/// values include intermediate points of the signing multiplication. The exceptions take public
+/// values: <c>fromBigInteger</c> and <c>decode</c>, for constants and encoded inputs.
+/// </para><para>
+/// The products in the extension fields reduce each coefficient of their result once: they form the
+/// products in Fp their formulas call for in full, as the wide values of <c>WIDE</c>, add and
+/// subtract those unreduced, and bring each coefficient to an element by <c>reduceWide</c>. This
+/// follows the field of the SM9 pairing (<c>org.bouncycastle.math.ec.sm9.Fp</c>), widened from eight
+/// limbs to twelve.</para>
+/// </remarks>
 internal sealed partial class Fp {
 	internal const int SIZE = 12;
 
-	/* The field characteristic p. */
+	/// <summary>The field characteristic p.</summary>
 	internal static readonly BigInteger Q = Bls12_381G1.Q;
 
 	private const long M = 0xFFFFFFFFL;
@@ -74,19 +76,17 @@ internal sealed partial class Fp {
 
 	private static readonly int[] ZERO = new int[SIZE];
 
-	/*
-	 * 1, in Montgomery form: R mod p.
-	 */
+	/// <summary>1, in Montgomery form: R mod p.</summary>
 	internal static readonly int[] ONE = ((int[])(object)Nat.FromBigInteger(384, BigInteger.ONE.ShiftLeft(384).Mod(Q)));
 
-	/*
-	 * The number of limbs of a wide value: an integer below 2^768 in magnitude, about 97 p^2, as
-	 * twenty-five 32-bit limbs, least significant first, the top one signed and either 0 or -1,
-	 * standing for the element whose form its Montgomery reduction {@link #reduceWide} gives. The
-	 * product {@link #mulWide} forms of the forms of two elements x and y is congruent to x y R^2 mod
-	 * p, and so stands for x y, as does every sum and difference of such products - the coefficients
-	 * of a product or a square in the extension fields are made of a handful of them.
-	 */
+	/// <summary>
+	/// The number of limbs of a wide value: an integer below 2^768 in magnitude, about 97 p^2, as
+	/// twenty-five 32-bit limbs, least significant first, the top one signed and either 0 or -1,
+	/// standing for the element whose form its Montgomery reduction <c>reduceWide</c> gives. The
+	/// product <c>mulWide</c> forms of the forms of two elements x and y is congruent to x y R^2 mod
+	/// p, and so stands for x y, as does every sum and difference of such products - the coefficients
+	/// of a product or a square in the extension fields are made of a handful of them.
+	/// </summary>
 	internal const int WIDE = 2 * SIZE + 1;
 
 	// 16 p, as thirteen limbs, which reduceWide adds to its value before it estimates the quotient,
@@ -240,13 +240,13 @@ internal sealed partial class Fp {
 		Sub(ZERO, 0, x, xOff, z, zOff);
 	}
 
-	/*
-	 * z = x y R^-1 mod p, the Montgomery product, which for x and y in Montgomery form is their
-	 * product in that form. This is Koc, Acar and Kaliski's CIOS method: for each limb x_i of x, a
-	 * running sum takes x_i y, then the multiple of p that makes its low limb 0, and is shifted down a
-	 * limb. The sum stays below 2p, so one subtraction of p leaves the result below p. z may be x or
-	 * y.
-	 */
+	/// <summary>
+	/// z = x y R^-1 mod p, the Montgomery product, which for x and y in Montgomery form is their
+	/// product in that form. This is Koc, Acar and Kaliski's CIOS method: for each limb x_i of x, a
+	/// running sum takes x_i y, then the multiple of p that makes its low limb 0, and is shifted down a
+	/// limb. The sum stays below 2p, so one subtraction of p leaves the result below p. z may be x or
+	/// y.
+	/// </summary>
 	internal static void Mul(int[] x, int xOff, int[] y, int yOff, int[] z, int zOff) {
 		long y0 = y[yOff] & M;
 		long y1 = y[yOff + 1] & M;
@@ -356,20 +356,20 @@ internal sealed partial class Fp {
 		Reduce(t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, z, zOff);
 	}
 
-	/*
-	 * z = x^2 R^-1 mod p, as the reduction of {@link #sqrWide}, whose seventy-eight products of limbs
-	 * make it cheaper than {@link #mul} of x by itself. z may be x.
-	 */
+	/// <summary>
+	/// z = x^2 R^-1 mod p, as the reduction of <c>sqrWide</c>, whose seventy-eight products of limbs
+	/// make it cheaper than <c>mul</c> of x by itself. z may be x.
+	/// </summary>
 	internal static void Sqr(int[] x, int xOff, int[] z, int zOff) {
 		int[] tt = new int[WIDE];
 		SqrWide(x, xOff, tt, 0);
 		ReduceWide(tt, 0, z, zOff);
 	}
 
-	/*
-	 * zz = x y in full, as a wide value - see {@link #WIDE} - below p^2 for two elements: row by row,
-	 * x_i y added into the limbs from i, the limbs of the sum held in locals.
-	 */
+	/// <summary>
+	/// zz = x y in full, as a wide value - see <c>WIDE</c> - below p^2 for two elements: row by row,
+	/// x_i y added into the limbs from i, the limbs of the sum held in locals.
+	/// </summary>
 	internal static void MulWide(int[] x, int xOff, int[] y, int yOff, int[] zz, int zzOff) {
 		long y0 = y[yOff] & M;
 		long y1 = y[yOff + 1] & M;
@@ -866,11 +866,11 @@ internal sealed partial class Fp {
 		zz[zzOff + 24] = 0;
 	}
 
-	/*
-	 * zz = x^2 in full, as a wide value, as {@link #mulWide} forms x x: the products x_i x_j for
-	 * i &lt; j, twice their sum, and the squares x_i^2 - seventy-eight products of limbs where mulWide
-	 * takes a hundred and forty-four.
-	 */
+	/// <summary>
+	/// zz = x^2 in full, as a wide value, as <c>mulWide</c> forms x x: the products x_i x_j for
+	/// i &lt; j, twice their sum, and the squares x_i^2 - seventy-eight products of limbs where mulWide
+	/// takes a hundred and forty-four.
+	/// </summary>
 	internal static void SqrWide(int[] x, int xOff, int[] zz, int zzOff) {
 		long x0 = x[xOff] & M;
 		long x1 = x[xOff + 1] & M;
@@ -1181,10 +1181,10 @@ internal sealed partial class Fp {
 		zz[zzOff + 24] = 0;
 	}
 
-	/*
-	 * z = x + y, for wide values: the limbs added with their carry, the signed top limbs last. z may
-	 * be x or y.
-	 */
+	/// <summary>
+	/// z = x + y, for wide values: the limbs added with their carry, the signed top limbs last. z may
+	/// be x or y.
+	/// </summary>
 	internal static void AddWide(int[] x, int xOff, int[] y, int yOff, int[] zz, int zzOff) {
 		long c = 0;
 		for (int i = 0; i < 2 * SIZE; ++i) {
@@ -1195,10 +1195,10 @@ internal sealed partial class Fp {
 		zz[zzOff + 2 * SIZE] = (int)(c + x[xOff + 2 * SIZE] + y[yOff + 2 * SIZE]);
 	}
 
-	/*
-	 * z = x - y, for wide values, as {@link #addWide} forms a sum, the borrow shifted down
-	 * arithmetically. z may be x or y.
-	 */
+	/// <summary>
+	/// z = x - y, for wide values, as <c>addWide</c> forms a sum, the borrow shifted down
+	/// arithmetically. z may be x or y.
+	/// </summary>
 	internal static void SubWide(int[] x, int xOff, int[] y, int yOff, int[] zz, int zzOff) {
 		long c = 0;
 		for (int i = 0; i < 2 * SIZE; ++i) {
@@ -1209,9 +1209,7 @@ internal sealed partial class Fp {
 		zz[zzOff + 2 * SIZE] = (int)(c + x[xOff + 2 * SIZE] - y[yOff + 2 * SIZE]);
 	}
 
-	/*
-	 * z = x - y - w, for wide values, in one pass. z may be x, y or w.
-	 */
+	/// <summary>z = x - y - w, for wide values, in one pass. z may be x, y or w.</summary>
 	internal static void SubWide2(int[] x, int xOff, int[] y, int yOff, int[] w, int wOff, int[] zz, int zzOff) {
 		long c = 0;
 		for (int i = 0; i < 2 * SIZE; ++i) {
@@ -1222,26 +1220,28 @@ internal sealed partial class Fp {
 		zz[zzOff + 2 * SIZE] = (int)(c + x[xOff + 2 * SIZE] - y[yOff + 2 * SIZE] - w[wOff + 2 * SIZE]);
 	}
 
-	/*
-	 * z = xx R^-1 mod p, below p, for a wide value xx below 2^768 in magnitude: the element xx stands
-	 * for, in the form the other methods compute on. A wide value outside that bound, which no formula
-	 * of the tower forms, is refused with an IllegalStateException rather than reduced wrongly; whether
-	 * it is in bound depends only on how many products a formula adds, never on their values.
-	 * <p>
-	 * Montgomery's reduction takes xx to xx_1 + t, for xx_1 the limbs of xx from twelve, signed, and
-	 * t = (xx_0 + m p) / R, xx_0 being its low twelve limbs and m the integer below R for which
-	 * xx_0 + m p is a multiple of R: t lies in [0, p], and xx_1 + t = (xx + m p) / R, which is
-	 * congruent to xx R^-1 mod p. The rounds that form t are {@link #mul}'s, without its products
-	 * x_i y.
-	 * <p>
-	 * u = xx_1 + t + 16 p, congruent to it, then lies between 6 p and 27 p, as |xx_1| &lt;= 2^384 and
-	 * 2^384 &lt; 9.82 p, and is brought below p through its top sixty-four bits h, below 2^34: for
-	 * p_11 the top limb of p, h floor(2^52 / (p_11 + 1)) / 2^52 is at most u / p, since
-	 * h 2^352 &lt;= u and p &lt; (p_11 + 1) 2^352, and within 2^-17 of it, so that k, its floor, is
-	 * floor(u / p) or one less, and u - k p lies in [0, 2p). u - k p and u - (k + 1) p are formed side
-	 * by side, and one kept under a mask taken from the sign of the second, as the other operations
-	 * keep a sum or its difference less p: the same instructions whatever xx is.
-	 */
+	/// <summary>
+	/// z = xx R^-1 mod p, below p, for a wide value xx below 2^768 in magnitude: the element xx stands
+	/// for, in the form the other methods compute on. A wide value outside that bound, which no formula
+	/// of the tower forms, is refused with an IllegalStateException rather than reduced wrongly; whether
+	/// it is in bound depends only on how many products a formula adds, never on their values.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Montgomery's reduction takes xx to xx_1 + t, for xx_1 the limbs of xx from twelve, signed, and
+	/// t = (xx_0 + m p) / R, xx_0 being its low twelve limbs and m the integer below R for which
+	/// xx_0 + m p is a multiple of R: t lies in [0, p], and xx_1 + t = (xx + m p) / R, which is
+	/// congruent to xx R^-1 mod p. The rounds that form t are <c>mul</c>'s, without its products
+	/// x_i y.
+	/// </para><para>
+	/// u = xx_1 + t + 16 p, congruent to it, then lies between 6 p and 27 p, as |xx_1| &lt;= 2^384 and
+	/// 2^384 &lt; 9.82 p, and is brought below p through its top sixty-four bits h, below 2^34: for
+	/// p_11 the top limb of p, h floor(2^52 / (p_11 + 1)) / 2^52 is at most u / p, since
+	/// h 2^352 &lt;= u and p &lt; (p_11 + 1) 2^352, and within 2^-17 of it, so that k, its floor, is
+	/// floor(u / p) or one less, and u - k p lies in [0, 2p). u - k p and u - (k + 1) p are formed side
+	/// by side, and one kept under a mask taken from the sign of the second, as the other operations
+	/// keep a sum or its difference less p: the same instructions whatever xx is.</para>
+	/// </remarks>
 	internal static void ReduceWide(int[] xx, int xxOff, int[] z, int zOff) {
 		int top = xx[xxOff + 2 * SIZE];
 		if ((top >> 31) != top) {
@@ -1436,11 +1436,11 @@ internal sealed partial class Fp {
 		z[zOff + 11] = (int)((v11 & d) | (d11 & ~d));
 	}
 
-	/*
-	 * z = x^-1, for x other than 0. For x in Montgomery form, x R, BouncyCastle's constant-time
-	 * {@link Mod#checkedModOddInverse} gives the integer (x R)^-1 = x^-1 R^-1 mod p, and its Montgomery
-	 * product with R^3 is x^-1 R. An x of 0 is refused with an ArithmeticException.
-	 */
+	/// <summary>
+	/// z = x^-1, for x other than 0. For x in Montgomery form, x R, BouncyCastle's constant-time
+	/// <see cref="Mod.CheckedModOddInverse"/> gives the integer (x R)^-1 = x^-1 R^-1 mod p, and its Montgomery
+	/// product with R^3 is x^-1 R. An x of 0 is refused with an ArithmeticException.
+	/// </summary>
 	internal static void Inv(int[] x, int xOff, int[] z, int zOff) {
 		int[] t = new int[SIZE];
 		try {
@@ -1461,9 +1461,9 @@ internal sealed partial class Fp {
 		return d == 0;
 	}
 
-	/*
-	 * Whether x and y are the same element: their limbs are the same, as each element has one form.
-	 */
+	/// <summary>
+	/// Whether x and y are the same element: their limbs are the same, as each element has one form.
+	/// </summary>
 	internal static bool Eq(int[] x, int xOff, int[] y, int yOff) {
 		int d = 0;
 		for (int i = 0; i < SIZE; ++i) {
@@ -1472,17 +1472,15 @@ internal sealed partial class Fp {
 		return d == 0;
 	}
 
-	/*
-	 * The value x stands for, out of Montgomery form by its Montgomery product with 1, as twelve
-	 * limbs into z, below p.
-	 */
+	/// <summary>
+	/// The value x stands for, out of Montgomery form by its Montgomery product with 1, as twelve
+	/// limbs into z, below p.
+	/// </summary>
 	internal static void FromMont(int[] x, int xOff, int[] z, int zOff) {
 		Mul(x, xOff, UNIT, 0, z, zOff);
 	}
 
-	/*
-	 * The value x stands for, as 48 big-endian bytes from off.
-	 */
+	/// <summary>The value x stands for, as 48 big-endian bytes from off.</summary>
 	internal static void Encode(int[] x, int xOff, byte[] buf, int off) {
 		int[] t = new int[SIZE];
 		FromMont(x, xOff, t, 0);
@@ -1492,10 +1490,10 @@ internal sealed partial class Fp {
 		Arrays.Clear(t);
 	}
 
-	/*
-	 * The element whose value is the 48 big-endian bytes from off, into z, and whether that value is
-	 * below p; z is not an element of the field when it is not.
-	 */
+	/// <summary>
+	/// The element whose value is the 48 big-endian bytes from off, into z, and whether that value is
+	/// below p; z is not an element of the field when it is not.
+	/// </summary>
 	internal static bool Decode(byte[] buf, int off, int[] z, int zOff) {
 		int[] t = new int[SIZE];
 		for (int i = 0; i < SIZE; ++i) {
@@ -1507,17 +1505,15 @@ internal sealed partial class Fp {
 		return below;
 	}
 
-	/*
-	 * The element x mod p stands for, into z, for x a public value: a constant, or a coordinate of a
-	 * point anyone may see.
-	 */
+	/// <summary>
+	/// The element x mod p stands for, into z, for x a public value: a constant, or a coordinate of a
+	/// point anyone may see.
+	/// </summary>
 	internal static void FromBigInteger(BigInteger x, int[] z, int zOff) {
 		Decode(BigIntegers.AsUnsignedByteArray(48, x.Mod(Q)), 0, z, zOff);
 	}
 
-	/*
-	 * The value x stands for, in [0, p).
-	 */
+	/// <summary>The value x stands for, in [0, p).</summary>
 	internal static BigInteger ToBigInteger(int[] x, int xOff) {
 		byte[] b = new byte[48];
 		Encode(x, xOff, b, 0);

@@ -43,12 +43,12 @@ namespace Org.BouncyCastle.Pkix
         /// <exception cref="PkixCertPathBuilderException"/>
         internal static HashSet<X509Certificate> FindTargets(PkixBuilderParameters pkixParams)
         {
-            var certSelector = pkixParams.GetTargetConstraintsCert();
+            var certSelector = pkixParams.TargetConstraintsCert;
 
             var targets = new HashSet<X509Certificate>();
             try
             {
-                CollectionUtilities.CollectMatches(targets, certSelector, pkixParams.GetStoresCert());
+                CollectionUtilities.CollectMatches(targets, certSelector, pkixParams.StoresCert);
             }
             catch (Exception e)
             {
@@ -120,7 +120,7 @@ namespace Org.BouncyCastle.Pkix
             if (trustedCert == null)
                 return certIssuer.Equivalent(trust.CA, inOrder: true) ? trust.CAPublicKey : null;
 
-            return certIssuer.Equivalent(trustedCert.SubjectDN, inOrder: true) ? trustedCert.GetPublicKey() : null;
+            return certIssuer.Equivalent(trustedCert.SubjectDN, inOrder: true) ? trustedCert.PublicKey : null;
         }
 
         internal static bool IsIssuerTrustAnchor(X509Certificate cert, ISet<TrustAnchor> trustAnchors)
@@ -139,7 +139,7 @@ namespace Org.BouncyCastle.Pkix
         {
             // if in the IssuerAltName extension an URI
             // is given, add an additinal X.509 store
-            var issuerAltNames = cert.GetIssuerAlternativeNames();
+            var issuerAltNames = cert.IssuerAlternativeNames;
             if (issuerAltNames != null)
             {
                 foreach (var list in issuerAltNames)
@@ -171,13 +171,13 @@ namespace Org.BouncyCastle.Pkix
             if (obj is X509Certificate cert)
                 return cert.IssuerDN;
             if (obj is X509V2AttributeCertificate attrCert)
-                return attrCert.Issuer.GetPrincipals()[0];
+                return attrCert.Issuer.Principals[0];
             throw new InvalidOperationException();
         }
 
         internal static X509Name GetIssuerPrincipal(X509V2AttributeCertificate attrCert)
         {
-            return attrCert.Issuer.GetPrincipals()[0];
+            return attrCert.Issuer.Principals[0];
         }
 
         internal static X509Name GetIssuerPrincipal(X509Certificate cert)
@@ -489,7 +489,7 @@ namespace Org.BouncyCastle.Pkix
             if (serialEntry == null || certIssuer.Equivalent(GetEntryIssuer(crl, serialEntry), true))
                 return serialEntry;
 
-            ISet<X509CrlEntry> entries = crl.GetRevokedCertificates();
+            ISet<X509CrlEntry> entries = crl.RevokedCertificates;
             if (entries == null)
                 return null;
 
@@ -506,7 +506,7 @@ namespace Org.BouncyCastle.Pkix
         /// Return the issuer of the certificate an entry of an indirect CRL applies to.
         /// </summary>
         private static X509Name GetEntryIssuer(X509Crl crl, X509CrlEntry entry) =>
-            entry.GetCertificateIssuer() ?? crl.IssuerDN;
+            entry.CertificateIssuer ?? crl.IssuerDN;
 
         /**
          * Return the next working key inheriting DSA parameters if necessary.
@@ -533,7 +533,7 @@ namespace Org.BouncyCastle.Pkix
         {
             X509Certificate cert = certs[index];
 
-            AsymmetricKeyParameter pubKey = cert.GetPublicKey();
+            AsymmetricKeyParameter pubKey = cert.PublicKey;
 
             if (!(pubKey is DsaPublicKeyParameters dsaPubKey))
                 return pubKey;
@@ -544,7 +544,7 @@ namespace Org.BouncyCastle.Pkix
             for (int i = index + 1; i < certs.Count; i++)
             {
                 X509Certificate parentCert = certs[i];
-                pubKey = parentCert.GetPublicKey();
+                pubKey = parentCert.PublicKey;
 
                 if (!(pubKey is DsaPublicKeyParameters prevDsaPubKey))
                 {
@@ -587,7 +587,7 @@ namespace Org.BouncyCastle.Pkix
                 Asn1GeneralizedTime dateOfCertgen;
                 try
                 {
-                    dateOfCertgen = issuedCert.GetExtension(IsisMttObjectIdentifiers.IdIsisMttATDateOfCertGen,
+                    dateOfCertgen = issuedCert.GetExtension(IIsisMttObjectIdentifiers.IdIsisMttATDateOfCertGen,
                         Asn1GeneralizedTime.GetInstance);
                 }
                 catch (ArgumentException e)
@@ -637,7 +637,7 @@ namespace Org.BouncyCastle.Pkix
             // indirect CRL
             if (dp.CrlIssuer != null)
             {
-                GeneralName[] genNames = dp.CrlIssuer.GetNames();
+                GeneralName[] genNames = dp.CrlIssuer.Names;
                 // look for a DN
                 for (int j = 0; j < genNames.Length; j++)
                 {
@@ -888,7 +888,7 @@ namespace Org.BouncyCastle.Pkix
             DistributionPoint[] dps;
             try
             {
-                dps = crldp.GetDistributionPoints();
+                dps = crldp.DistributionPoints;
             }
             catch (Exception e)
             {
@@ -913,7 +913,7 @@ namespace Org.BouncyCastle.Pkix
             {
                 if (name.TagNo == GeneralName.UniformResourceIdentifier)
                 {
-                    string location = DerIA5String.GetInstance(name.Name).GetString();
+                    string location = DerIA5String.GetInstance(name.Name).String;
                     AddAdditionalStoreFromLocation(location, pkixParams);
                 }
             }
@@ -926,7 +926,7 @@ namespace Org.BouncyCastle.Pkix
                 DistributionPointName dpn = dps[i].DistributionPointName;
                 if (dpn != null && dpn.Type == DistributionPointName.FullName)
                 {
-                    GeneralName[] genNames = GeneralNames.GetInstance(dpn.Name).GetNames();
+                    GeneralName[] genNames = GeneralNames.GetInstance(dpn.Name).Names;
                     for (int j = 0; j < genNames.Length; j++)
                         yield return genNames[j];
                 }
@@ -1002,7 +1002,7 @@ namespace Org.BouncyCastle.Pkix
             var certs = new HashSet<X509Certificate>();
             try
             {
-                CollectionUtilities.CollectMatches(certs, certSelector, pkixBuilderParameters.GetStoresCert());
+                CollectionUtilities.CollectMatches(certs, certSelector, pkixBuilderParameters.StoresCert);
             }
             catch (Exception e)
             {

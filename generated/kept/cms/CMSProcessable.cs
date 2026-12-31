@@ -5,7 +5,7 @@ namespace Org.BouncyCastle.Cms
 {
     /// <summary>Content that can be written to a stream for processing, for example for signing or enveloping.
     /// </summary>
-    public interface CmsProcessable
+    public interface ICmsProcessable
     {
         /// <summary>
         /// Generic routine to copy out the data we want processed.

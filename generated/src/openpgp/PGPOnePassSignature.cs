@@ -11,9 +11,7 @@ using Packet = Org.BouncyCastle.Bcpg.Packet;
 using PublicKeyUtils = Org.BouncyCastle.Bcpg.PublicKeyUtils;
 using SignaturePacket = Org.BouncyCastle.Bcpg.SignaturePacket;
 
-/*
- * A one pass signature object.
- */
+/// <summary>A one pass signature object.</summary>
 public partial class PgpOnePassSignature : PgpDefaultSignatureGenerator {
 	private OnePassSignaturePacket sigPack;
 
@@ -37,48 +35,45 @@ public partial class PgpOnePassSignature : PgpDefaultSignatureGenerator {
 		this.sigType = sigPack.SignatureType;
 	}
 
-	/*
-	 * Initialise the signature object for verification.
-	 *
-	 * @param verifierBuilderProvider provider for a content verifier builder for the signature type of interest.
-	 * @param pubKey                  the public key to use for verification
-	 * @throws PGPException if there's an issue with creating the verifier.
-	 */
+	/// <summary>Initialise the signature object for verification.</summary>
+	/// <param name="verifierBuilderProvider">provider for a content verifier builder for the signature type of interest.</param>
+	/// <param name="pubKey">the public key to use for verification</param>
+	/// <exception cref="PgpException">if there's an issue with creating the verifier.</exception>
 	public virtual void Init(IPgpContentVerifierBuilderProvider verifierBuilderProvider, PgpPublicKey pubKey) {
-		if (PublicKeyUtils.IsPQCAlgorithm(((int)sigPack.KeyAlgorithm)) && GetVersion() != SignaturePacket.Version6) {
+		if (PublicKeyUtils.IsPQCAlgorithm(((int)sigPack.KeyAlgorithm)) && Version != SignaturePacket.Version6) {
 			// RFC 9980 sec. 5.3.1 and 6.2.1: the PQ(/T) signature algorithms MUST be used only with v6 signatures
-			throw new PgpException("public key algorithm " + ((int)sigPack.KeyAlgorithm) + " MUST only be used with version 6 signatures (RFC 9980), not version " + GetVersion());
+			throw new PgpException("public key algorithm " + ((int)sigPack.KeyAlgorithm) + " MUST only be used with version 6 signatures (RFC 9980), not version " + Version);
 		}
 		IPgpContentVerifierBuilder verifierBuilder = verifierBuilderProvider.Get(((int)sigPack.KeyAlgorithm), ((int)sigPack.HashAlgorithm));
 		verifier = verifierBuilder.Build(pubKey);
 		ResetTextState();
 		legacyTextVerifier = null;
-		sigOut = verifier.GetOutputStream();
+		sigOut = verifier.OutputStream;
 		CheckSaltSize();
 		UpdateWithSalt(sigOut);
-		if (sigType == PgpSignature.CanonicalTextDocument && PgpDefaultSignatureGenerator.IsLegacyTextFormAllowed()) {
+		if (sigType == PgpSignature.CanonicalTextDocument && PgpDefaultSignatureGenerator.IsLegacyTextFormAllowed) {
 			// a second hash over the pre-1.87 form, consulted only if the data held a bare CR
 			// and the signature does not verify over the current form (github #2553).
 			legacyTextVerifier = verifierBuilder.Build(pubKey);
-			legacyTextSigOut = legacyTextVerifier.GetOutputStream();
+			legacyTextSigOut = legacyTextVerifier.OutputStream;
 			UpdateWithSalt(legacyTextSigOut);
 		}
 	}
 
 	private void CheckSaltSize() {
-		if (GetVersion() != SignaturePacket.Version6) {
+		if (Version != SignaturePacket.Version6) {
 			return;
 		}
 		int expectedSaltSize = HashUtilities.GetV6SignatureSaltSizeInBytes((global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)HashAlgorithm)));
-		if (expectedSaltSize != GetSalt().Length) {
-			throw new PgpException("RFC9580 defines the salt size for " + PgpUtil.GetDigestName(((int)HashAlgorithm)) + " as " + expectedSaltSize + " octets, but signature has " + GetSalt().Length + " octets.");
+		if (expectedSaltSize != Salt.Length) {
+			throw new PgpException("RFC9580 defines the salt size for " + PgpUtil.GetDigestName(((int)HashAlgorithm)) + " as " + expectedSaltSize + " octets, but signature has " + Salt.Length + " octets.");
 		}
 	}
 
 	private void UpdateWithSalt(OutputStream @out) {
 		if (version == SignaturePacket.Version6) {
 			try {
-				@out.Write(GetSalt());
+				@out.Write(Salt);
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("Cannot salt the signature.", e);
@@ -86,16 +81,12 @@ public partial class PgpOnePassSignature : PgpDefaultSignatureGenerator {
 		}
 	}
 
-	/*
-	 * Verify the calculated signature against the passed in PGPSignature.
-	 *
-	 * @param pgpSig
-	 * @return boolean
-	 * @throws PGPException
-	 */
+	/// <summary>Verify the calculated signature against the passed in PGPSignature.</summary>
+	/// <returns>boolean</returns>
+	/// <exception cref="PgpException"></exception>
 	public virtual bool Verify(PgpSignature pgpSig) {
 		CompareSalt(pgpSig);
-		byte[] trailer = pgpSig.GetSignatureTrailer();
+		byte[] trailer = pgpSig.SignatureTrailer;
 		try {
 			sigOut.Write(trailer);
 			sigOut.Close();
@@ -103,67 +94,68 @@ public partial class PgpOnePassSignature : PgpDefaultSignatureGenerator {
 		catch (System.IO.IOException e) {
 			throw new PgpException("unable to add trailer: " + e.Message, e);
 		}
-		if (verifier.Verify(pgpSig.GetSignature())) {
+		if (verifier.Verify(pgpSig.Signature)) {
 			return true;
 		}
-		return VerifyLegacyTextForm(legacyTextVerifier, trailer, pgpSig.GetSignature());
+		return VerifyLegacyTextForm(legacyTextVerifier, trailer, pgpSig.Signature);
 	}
 
 	private void CompareSalt(PgpSignature signature) {
 		if (version != SignaturePacket.Version6) {
 			return;
 		}
-		if (!Arrays.ConstantTimeAreEqual(GetSalt(), signature.GetSalt())) {
+		if (!Arrays.ConstantTimeAreEqual(Salt, signature.GetSalt())) {
 			throw new PgpException("Salt in OnePassSignaturePacket does not match salt in SignaturePacket.");
 		}
 	}
 
-	/*
-	 * Return the packet version.
-	 *
-	 * @return packet version
-	 */
-	public virtual int GetVersion() {
-		return sigPack.GetVersion();
+	/// <summary>Return the packet version.</summary>
+	/// <value>packet version</value>
+	public virtual int Version {
+		get {
+			return sigPack.GetVersion();
+		}
 	}
 
-	/*
-	 * Return the key-ID of the issuer signing key.
-	 * For {@link OnePassSignaturePacket#VERSION_6} packets, the key-ID is derived from the fingerprint.
-	 *
-	 * @return key-ID
-	 */
+	/// <summary>
+	/// Return the key-ID of the issuer signing key.
+	/// For <see cref="OnePassSignaturePacket.Version6"/> packets, the key-ID is derived from the fingerprint.
+	/// </summary>
+	/// <returns>key-ID</returns>
 	public virtual long KeyId {
 		get {
 			return sigPack.KeyId;
 		}
 	}
 
-	/*
-	 * Return the issuer key fingerprint.
-	 * Only for {@link OnePassSignaturePacket#VERSION_6} packets.
-	 * @return fingerprint
-	 */
-	public virtual byte[] GetFingerprint() {
-		return sigPack.GetFingerprint();
+	/// <summary>
+	/// Return the issuer key fingerprint.
+	/// Only for <see cref="OnePassSignaturePacket.Version6"/> packets.
+	/// </summary>
+	/// <value>fingerprint</value>
+	public virtual byte[] Fingerprint {
+		get {
+			return sigPack.Fingerprint;
+		}
 	}
 
-	/*
-	 * Return a {@link KeyIdentifier} identifying this {@link PGPOnePassSignature}.
-	 *
-	 * @return key identifier
-	 */
-	public virtual KeyIdentifier GetKeyIdentifier() {
-		return new KeyIdentifier(GetFingerprint(), KeyId);
+	/// <summary>Return a <see cref="KeyIdentifier"/> identifying this <see cref="PgpOnePassSignature"/>.</summary>
+	/// <value>key identifier</value>
+	public virtual KeyIdentifier KeyIdentifier {
+		get {
+			return new KeyIdentifier(Fingerprint, KeyId);
+		}
 	}
 
-	/*
-	 * Return the salt used in the corresponding signature.
-	 * Only for {@link OnePassSignaturePacket#VERSION_6} packets.
-	 * @return salt
-	 */
-	public virtual byte[] GetSalt() {
-		return sigPack.GetSalt();
+	/// <summary>
+	/// Return the salt used in the corresponding signature.
+	/// Only for <see cref="OnePassSignaturePacket.Version6"/> packets.
+	/// </summary>
+	/// <value>salt</value>
+	public virtual byte[] Salt {
+		get {
+			return sigPack.GetSalt();
+		}
 	}
 
 	public virtual int SignatureType {
@@ -184,21 +176,24 @@ public partial class PgpOnePassSignature : PgpDefaultSignatureGenerator {
 		}
 	}
 
-	/*
-	 * Return true, if the signature contains any signatures that follow.
-	 * A bracketing OPS is followed by additional OPS packets and is calculated over all the data between itself
-	 * and its corresponding signature (it is an attestation for contained signatures).
-	 *
-	 * @return true if containing, false otherwise
-	 */
-	public virtual bool IsContaining() {
-		return sigPack.IsContaining();
+	/// <summary>
+	/// Return true, if the signature contains any signatures that follow.
+	/// A bracketing OPS is followed by additional OPS packets and is calculated over all the data between itself
+	/// and its corresponding signature (it is an attestation for contained signatures).
+	/// </summary>
+	/// <value>true if containing, false otherwise</value>
+	public virtual bool IsContaining {
+		get {
+			return sigPack.IsContaining;
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		this.Encode(bOut);
-		return bOut.ToByteArray();
+	public virtual byte[] Encoded {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			this.Encode(bOut);
+			return bOut.ToByteArray();
+		}
 	}
 
 	public virtual void Encode(System.IO.Stream outStream) {

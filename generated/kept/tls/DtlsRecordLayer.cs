@@ -20,7 +20,7 @@ namespace Org.BouncyCastle.Tls
         /// A <paramref name="waitMillis"/> of zero is interpreted as an infinite timeout.
         /// </remarks>
         /// <exception cref="IOException"/>
-        internal int Receive(Span<byte> buffer, int waitMillis, DtlsRecordCallback recordCallback)
+        internal int Receive(Span<byte> buffer, int waitMillis, IDtlsRecordCallback recordCallback)
         {
             long currentTimeMillis = DateTimeUtilities.CurrentUnixMs();
 
@@ -67,7 +67,7 @@ namespace Org.BouncyCastle.Tls
                     waitMillis = 1;
                 }
 
-                int receiveLimit = m_transport.GetReceiveLimit();
+                int receiveLimit = m_transport.ReceiveLimit;
                 if (null == record || record.Length < receiveLimit)
                 {
                     record = new byte[receiveLimit];
@@ -86,7 +86,7 @@ namespace Org.BouncyCastle.Tls
         }
 
         /// <exception cref="IOException"/>
-        internal int ReceivePending(Span<byte> buffer, DtlsRecordCallback recordCallback)
+        internal int ReceivePending(Span<byte> buffer, IDtlsRecordCallback recordCallback)
         {
             if (m_recordQueue.Available > 0)
             {

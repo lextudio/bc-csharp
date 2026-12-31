@@ -14,9 +14,7 @@ using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 using X9ECParametersHolder = Org.BouncyCastle.Asn1.X9.X9ECParametersHolder;
 using X9ECPoint = Org.BouncyCastle.Asn1.X9.X9ECPoint;
 
-/*
- * table of the available named parameters for GOST 3410-2001 / 2012.
- */
+/// <summary>table of the available named parameters for GOST 3410-2001 / 2012.</summary>
 public partial class ECGost3410NamedCurves {
 	private static X9ECPoint ConfigureBasepoint(ECCurve curve, BigInteger x, BigInteger y) {
 		ECPoint G = curve.CreatePoint(x, y);
@@ -39,13 +37,13 @@ public partial class ECGost3410NamedCurves {
 		protected override ECCurve CreateCurve() {
 			BigInteger mod_p = ECGost3410NamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFD97");
 			BigInteger mod_q = ECGost3410NamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF6C611070995AD10045841B09B761B893");
-			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFD94"), ECGost3410NamedCurves.FromHex("A6"), mod_q, IECConstants.ONE, true));
+			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFD94"), ECGost3410NamedCurves.FromHex("A6"), mod_q, IECConstants.One, true));
 		}
 
 		protected override X9ECParameters CreateParameters() {
 			byte[] S = null;
 			ECCurve curve = Curve;
-			X9ECPoint G = ECGost3410NamedCurves.ConfigureBasepoint(curve, IECConstants.ONE, ECGost3410NamedCurves.FromHex("8D91E471E0989CDA27DF505A453F2B7635294F2DDF23E3B122ACC99C9E9F1E14"));
+			X9ECPoint G = ECGost3410NamedCurves.ConfigureBasepoint(curve, IECConstants.One, ECGost3410NamedCurves.FromHex("8D91E471E0989CDA27DF505A453F2B7635294F2DDF23E3B122ACC99C9E9F1E14"));
 			return new X9ECParameters(curve, G, curve.Order, curve.Cofactor, S);
 		}
 	}
@@ -62,13 +60,13 @@ public partial class ECGost3410NamedCurves {
 		protected override ECCurve CreateCurve() {
 			BigInteger mod_p = ECGost3410NamedCurves.FromHex("8000000000000000000000000000000000000000000000000000000000000C99");
 			BigInteger mod_q = ECGost3410NamedCurves.FromHex("800000000000000000000000000000015F700CFFF1A624E5E497161BCC8A198F");
-			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("8000000000000000000000000000000000000000000000000000000000000C96"), ECGost3410NamedCurves.FromHex("3E1AF419A269A5F866A7D3C25C3DF80AE979259373FF2B182F49D4CE7E1BBC8B"), mod_q, IECConstants.ONE, true));
+			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("8000000000000000000000000000000000000000000000000000000000000C96"), ECGost3410NamedCurves.FromHex("3E1AF419A269A5F866A7D3C25C3DF80AE979259373FF2B182F49D4CE7E1BBC8B"), mod_q, IECConstants.One, true));
 		}
 
 		protected override X9ECParameters CreateParameters() {
 			byte[] S = null;
 			ECCurve curve = Curve;
-			X9ECPoint G = ECGost3410NamedCurves.ConfigureBasepoint(curve, IECConstants.ONE, ECGost3410NamedCurves.FromHex("3FA8124359F96680B83D1C3EB2C070E5C545C9858D03ECFB744BF8D717717EFC"));
+			X9ECPoint G = ECGost3410NamedCurves.ConfigureBasepoint(curve, IECConstants.One, ECGost3410NamedCurves.FromHex("3FA8124359F96680B83D1C3EB2C070E5C545C9858D03ECFB744BF8D717717EFC"));
 			return new X9ECParameters(curve, G, curve.Order, curve.Cofactor, S);
 		}
 	}
@@ -85,13 +83,13 @@ public partial class ECGost3410NamedCurves {
 		protected override ECCurve CreateCurve() {
 			BigInteger mod_p = ECGost3410NamedCurves.FromHex("9B9F605F5A858107AB1EC85E6B41C8AACF846E86789051D37998F7B9022D759B");
 			BigInteger mod_q = ECGost3410NamedCurves.FromHex("9B9F605F5A858107AB1EC85E6B41C8AA582CA3511EDDFB74F02F3A6598980BB9");
-			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("9B9F605F5A858107AB1EC85E6B41C8AACF846E86789051D37998F7B9022D7598"), ECGost3410NamedCurves.FromHex("805A"), mod_q, IECConstants.ONE, true));
+			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("9B9F605F5A858107AB1EC85E6B41C8AACF846E86789051D37998F7B9022D7598"), ECGost3410NamedCurves.FromHex("805A"), mod_q, IECConstants.One, true));
 		}
 
 		protected override X9ECParameters CreateParameters() {
 			byte[] S = null;
 			ECCurve curve = Curve;
-			X9ECPoint G = ECGost3410NamedCurves.ConfigureBasepoint(curve, IECConstants.ZERO, ECGost3410NamedCurves.FromHex("41ECE55743711A8C3CBF3783CD08C0EE4D4DC440D4641A8F366E550DFDB3BB67"));
+			X9ECPoint G = ECGost3410NamedCurves.ConfigureBasepoint(curve, IECConstants.Zero, ECGost3410NamedCurves.FromHex("41ECE55743711A8C3CBF3783CD08C0EE4D4DC440D4641A8F366E550DFDB3BB67"));
 			return new X9ECParameters(curve, G, curve.Order, curve.Cofactor, S);
 		}
 	}
@@ -108,7 +106,7 @@ public partial class ECGost3410NamedCurves {
 		protected override ECCurve CreateCurve() {
 			BigInteger mod_p = ECGost3410NamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFD97");
 			BigInteger mod_q = ECGost3410NamedCurves.FromHex("400000000000000000000000000000000FD8CDDFC87B6635C115AF556C360C67");
-			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("C2173F1513981673AF4892C23035A27CE25E2013BF95AA33B22C656F277E7335"), ECGost3410NamedCurves.FromHex("295F9BAE7428ED9CCC20E7C359A9D41A22FCCD9108E17BF7BA9337A6F8AE9513"), mod_q, IECConstants.FOUR, true));
+			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("C2173F1513981673AF4892C23035A27CE25E2013BF95AA33B22C656F277E7335"), ECGost3410NamedCurves.FromHex("295F9BAE7428ED9CCC20E7C359A9D41A22FCCD9108E17BF7BA9337A6F8AE9513"), mod_q, IECConstants.Four, true));
 		}
 
 		protected override X9ECParameters CreateParameters() {
@@ -131,13 +129,13 @@ public partial class ECGost3410NamedCurves {
 		protected override ECCurve CreateCurve() {
 			BigInteger mod_p = ECGost3410NamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFDC7");
 			BigInteger mod_q = ECGost3410NamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF27E69532F48D89116FF22B8D4E0560609B4B38ABFAD2B85DCACDB1411F10B275");
-			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFDC4"), ECGost3410NamedCurves.FromHex("E8C2505DEDFC86DDC1BD0B2B6667F1DA34B82574761CB0E879BD081CFD0B6265EE3CB090F30D27614CB4574010DA90DD862EF9D4EBEE4761503190785A71C760"), mod_q, IECConstants.ONE, true));
+			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFDC4"), ECGost3410NamedCurves.FromHex("E8C2505DEDFC86DDC1BD0B2B6667F1DA34B82574761CB0E879BD081CFD0B6265EE3CB090F30D27614CB4574010DA90DD862EF9D4EBEE4761503190785A71C760"), mod_q, IECConstants.One, true));
 		}
 
 		protected override X9ECParameters CreateParameters() {
 			byte[] S = null;
 			ECCurve curve = Curve;
-			X9ECPoint G = ECGost3410NamedCurves.ConfigureBasepoint(curve, IECConstants.THREE, ECGost3410NamedCurves.FromHex("7503CFE87A836AE3A61B8816E25450E6CE5E1C93ACF1ABC1778064FDCBEFA921DF1626BE4FD036E93D75E6A50E3A41E98028FE5FC235F5B889A589CB5215F2A4"));
+			X9ECPoint G = ECGost3410NamedCurves.ConfigureBasepoint(curve, IECConstants.Three, ECGost3410NamedCurves.FromHex("7503CFE87A836AE3A61B8816E25450E6CE5E1C93ACF1ABC1778064FDCBEFA921DF1626BE4FD036E93D75E6A50E3A41E98028FE5FC235F5B889A589CB5215F2A4"));
 			return new X9ECParameters(curve, G, curve.Order, curve.Cofactor, S);
 		}
 	}
@@ -154,13 +152,13 @@ public partial class ECGost3410NamedCurves {
 		protected override ECCurve CreateCurve() {
 			BigInteger mod_p = ECGost3410NamedCurves.FromHex("8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006F");
 			BigInteger mod_q = ECGost3410NamedCurves.FromHex("800000000000000000000000000000000000000000000000000000000000000149A1EC142565A545ACFDB77BD9D40CFA8B996712101BEA0EC6346C54374F25BD");
-			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006C"), ECGost3410NamedCurves.FromHex("687D1B459DC841457E3E06CF6F5E2517B97C7D614AF138BCBF85DC806C4B289F3E965D2DB1416D217F8B276FAD1AB69C50F78BEE1FA3106EFB8CCBC7C5140116"), mod_q, IECConstants.ONE, true));
+			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006C"), ECGost3410NamedCurves.FromHex("687D1B459DC841457E3E06CF6F5E2517B97C7D614AF138BCBF85DC806C4B289F3E965D2DB1416D217F8B276FAD1AB69C50F78BEE1FA3106EFB8CCBC7C5140116"), mod_q, IECConstants.One, true));
 		}
 
 		protected override X9ECParameters CreateParameters() {
 			byte[] S = null;
 			ECCurve curve = Curve;
-			X9ECPoint G = ECGost3410NamedCurves.ConfigureBasepoint(curve, IECConstants.TWO, ECGost3410NamedCurves.FromHex("1A8F7EDA389B094C2C071E3647A8940F3C123B697578C213BE6DD9E6C8EC7335DCB228FD1EDF4A39152CBCAAF8C0398828041055F94CEEEC7E21340780FE41BD"));
+			X9ECPoint G = ECGost3410NamedCurves.ConfigureBasepoint(curve, IECConstants.Two, ECGost3410NamedCurves.FromHex("1A8F7EDA389B094C2C071E3647A8940F3C123B697578C213BE6DD9E6C8EC7335DCB228FD1EDF4A39152CBCAAF8C0398828041055F94CEEEC7E21340780FE41BD"));
 			return new X9ECParameters(curve, G, curve.Order, curve.Cofactor, S);
 		}
 	}
@@ -177,7 +175,7 @@ public partial class ECGost3410NamedCurves {
 		protected override ECCurve CreateCurve() {
 			BigInteger mod_p = ECGost3410NamedCurves.FromHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFDC7");
 			BigInteger mod_q = ECGost3410NamedCurves.FromHex("3FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFC98CDBA46506AB004C33A9FF5147502CC8EDA9E7A769A12694623CEF47F023ED");
-			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("DC9203E514A721875485A529D2C722FB187BC8980EB866644DE41C68E143064546E861C0E2C9EDD92ADE71F46FCF50FF2AD97F951FDA9F2A2EB6546F39689BD3"), ECGost3410NamedCurves.FromHex("B4C4EE28CEBC6C2C8AC12952CF37F16AC7EFB6A9F69F4B57FFDA2E4F0DE5ADE038CBC2FFF719D2C18DE0284B8BFEF3B52B8CC7A5F5BF0A3C8D2319A5312557E1"), mod_q, IECConstants.FOUR, true));
+			return ECGost3410NamedCurves.ConfigureCurve(new FpCurve(mod_p, ECGost3410NamedCurves.FromHex("DC9203E514A721875485A529D2C722FB187BC8980EB866644DE41C68E143064546E861C0E2C9EDD92ADE71F46FCF50FF2AD97F951FDA9F2A2EB6546F39689BD3"), ECGost3410NamedCurves.FromHex("B4C4EE28CEBC6C2C8AC12952CF37F16AC7EFB6A9F69F4B57FFDA2E4F0DE5ADE038CBC2FFF719D2C18DE0284B8BFEF3B52B8CC7A5F5BF0A3C8D2319A5312557E1"), mod_q, IECConstants.Four, true));
 		}
 
 		protected override X9ECParameters CreateParameters() {
@@ -228,17 +226,15 @@ public partial class ECGost3410NamedCurves {
 		return (DerObjectIdentifier)objIds.Get(name);
 	}
 
-	/*
-	 * return the named curve name represented by the given object identifier.
-	 */
+	/// <summary>return the named curve name represented by the given object identifier.</summary>
 	public static string GetName(DerObjectIdentifier oid) {
 		return (string)names.Get(oid);
 	}
 
-	/*
-	 * returns an enumeration containing the name strings for parameters
-	 * contained in this structure.
-	 */
+	/// <summary>
+	/// returns an enumeration containing the name strings for parameters
+	/// contained in this structure.
+	/// </summary>
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(names.Elements());
@@ -257,11 +253,11 @@ public partial class ECGost3410NamedCurves {
 		curves = new Hashtable<object, object>();
 		names = new Hashtable<object, object>();
 		{
-			DefineCurve("GostR3410-2001-CryptoPro-A", CryptoProObjectIdentifiers.GostR3410x2001CryptoProA, gostR3410_2001_CryptoPro_A);
-			DefineCurve("GostR3410-2001-CryptoPro-B", CryptoProObjectIdentifiers.GostR3410x2001CryptoProB, gostR3410_2001_CryptoPro_B);
-			DefineCurve("GostR3410-2001-CryptoPro-C", CryptoProObjectIdentifiers.GostR3410x2001CryptoProC, gostR3410_2001_CryptoPro_C);
-			DefineCurve("GostR3410-2001-CryptoPro-XchA", CryptoProObjectIdentifiers.GostR3410x2001CryptoProXchA, gostR3410_2001_CryptoPro_A);
-			DefineCurve("GostR3410-2001-CryptoPro-XchB", CryptoProObjectIdentifiers.GostR3410x2001CryptoProXchB, gostR3410_2001_CryptoPro_C);
+			DefineCurve("GostR3410-2001-CryptoPro-A", ICryptoProObjectIdentifiers.GostR3410x2001CryptoProA, gostR3410_2001_CryptoPro_A);
+			DefineCurve("GostR3410-2001-CryptoPro-B", ICryptoProObjectIdentifiers.GostR3410x2001CryptoProB, gostR3410_2001_CryptoPro_B);
+			DefineCurve("GostR3410-2001-CryptoPro-C", ICryptoProObjectIdentifiers.GostR3410x2001CryptoProC, gostR3410_2001_CryptoPro_C);
+			DefineCurve("GostR3410-2001-CryptoPro-XchA", ICryptoProObjectIdentifiers.GostR3410x2001CryptoProXchA, gostR3410_2001_CryptoPro_A);
+			DefineCurve("GostR3410-2001-CryptoPro-XchB", ICryptoProObjectIdentifiers.GostR3410x2001CryptoProXchB, gostR3410_2001_CryptoPro_C);
 			DefineCurve("Tc26-Gost-3410-12-256-paramSetA", IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256_paramSetA, id_tc26_gost_3410_12_256_paramSetA);
 			DefineCurve("Tc26-Gost-3410-12-256-paramSetB", IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256_paramSetB, gostR3410_2001_CryptoPro_A);
 			DefineCurve("Tc26-Gost-3410-12-256-paramSetC", IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256_paramSetC, gostR3410_2001_CryptoPro_B);

@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 8879
- */
+/// <summary>RFC 8879</summary>
 public partial class CertificateCompressionAlgorithm {
 	public const int zlib = 1;
 

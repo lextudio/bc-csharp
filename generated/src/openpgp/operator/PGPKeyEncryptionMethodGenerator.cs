@@ -3,9 +3,9 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Sharpen;
 using ContainedPacket = Org.BouncyCastle.Bcpg.ContainedPacket;
 
-/*
- * An encryption method that can be applied to encrypt data in a {@link PGPEncryptedDataGenerator}.
- */
+/// <summary>
+/// An encryption method that can be applied to encrypt data in a <see cref="PgpEncryptedDataGenerator"/>.
+/// </summary>
 public partial interface IPgpKeyEncryptionMethodGenerator {
 	ContainedPacket Generate(IPgpDataEncryptorBuilder dataEncryptorBuilder, byte[] sessionKey);
 }

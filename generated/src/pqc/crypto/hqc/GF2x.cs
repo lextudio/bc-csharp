@@ -43,13 +43,12 @@ internal partial class GF2x {
 		return Nat.EqualTo64(m_size, x, y);
 	}
 
-	/*
-	 * Sets {@code z = x * y} in GF(2)[X] / (X^n - 1); {@code z} may be either operand.
-	 * <p>
-	 * The operands are not treated alike: the word multiply builds a table from {@code y} and indexes it with
-	 * {@code x}, so memory access depends on {@code x} but not on {@code y}. A secret operand must be passed as
-	 * {@code y}, with a public one as {@code x}.
-	 */
+	/// <summary>Sets <c>z = x * y</c> in GF(2)[X] / (X^n - 1); <c>z</c> may be either operand.</summary>
+	/// <remarks>
+	/// The operands are not treated alike: the word multiply builds a table from <c>y</c> and indexes it with
+	/// <c>x</c>, so memory access depends on <c>x</c> but not on <c>y</c>. A secret operand must be passed as
+	/// <c>y</c>, with a public one as <c>x</c>.
+	/// </remarks>
 	internal virtual void Mul(long[] x, long[] y, long[] z) {
 		long[] tt = CreateExt();
 		long[] tmp = new long[m_size << 4];
@@ -64,14 +63,15 @@ internal partial class GF2x {
 		z[m_size - 1] &= (1L << (m_bits & 63)) - 1L;
 	}
 
-	/*
-	 * The base multiplication used by {@link #karatsuba(int, long[], int, long[], int, long[], int, long[], int)} once
-	 * the lengths become small.
-	 *
-	 * <p>This method computes {@code zz = x * y}, where {@code x} and {@code y} are
-	 * polynomials over GF(2), each represented as {@code len} 64-bit words. The result
-	 * is stored in {@code zz} as {@code 2 * len} 64-bit words.</p>
-	 */
+	/// <summary>
+	/// The base multiplication used by <c>karatsuba(int, long[], int, long[], int, long[], int, long[], int)</c> once
+	/// the lengths become small.
+	/// </summary>
+	/// <remarks>
+	/// This method computes <c>zz = x * y</c>, where <c>x</c> and <c>y</c> are
+	/// polynomials over GF(2), each represented as <c>len</c> 64-bit words. The result
+	/// is stored in <c>zz</c> as <c>2 * len</c> 64-bit words.
+	/// </remarks>
 	private static void BaseMul(int len, long[] x, int xOff, long[] y, int yOff, long[] zz, int zzOff) {
 		int lenExt = len * 2;
 		Arrays.Fill(zz, zzOff, zzOff + lenExt, 0L);
@@ -100,15 +100,12 @@ internal partial class GF2x {
 		}
 	}
 
-	/*
-	 * Performs Karatsuba multiplication over GF(2) using a caller-supplied temporary buffer.
-	 *
-	 * <p>
-	 * If {@code len < 12}, this method falls back to
-	 * {@link #baseMul(int, long[], int, long[], int, long[], int)}. Otherwise, the operands are split
-	 * (approximately) in half and the algorithm is applied recursively.
-	 * </p>
-	 */
+	/// <summary>Performs Karatsuba multiplication over GF(2) using a caller-supplied temporary buffer.</summary>
+	/// <remarks>
+	/// If <c>len &lt; 12</c>, this method falls back to
+	/// <c>baseMul(int, long[], int, long[], int, long[], int)</c>. Otherwise, the operands are split
+	/// (approximately) in half and the algorithm is applied recursively.
+	/// </remarks>
 	private void Karatsuba(int len, long[] x, int xOff, long[] y, int yOff, long[] zz, int zzOff, long[] tmp, int tmpOff) {
 		int cutoff = 12;
 		if (len < cutoff) {
@@ -145,9 +142,7 @@ internal partial class GF2x {
 		}
 	}
 
-	/*
-	 * Reduces a polynomial modulo {@code X^n - 1}.
-	 */
+	/// <summary>Reduces a polynomial modulo <c>X^n - 1</c>.</summary>
 	private void Reduce(long[] tt, long[] z) {
 		int partialBits = m_bits & 63;
 		int excessBits = 64 - partialBits;
@@ -159,9 +154,9 @@ internal partial class GF2x {
 		z[m_size - 1] &= partialMask;
 	}
 
-	/*
-	 * Carryless multiply of x and y, accumulating the result at z[zOff..zOff + 1], using u as a temporary buffer.
-	 */
+	/// <summary>
+	/// Carryless multiply of x and y, accumulating the result at z[zOff..zOff + 1], using u as a temporary buffer.
+	/// </summary>
 	private static void ImplMulwAcc(long[] u, long x, long y, long[] z, int zOff) {
 		long h = 0;
 		long m = x;

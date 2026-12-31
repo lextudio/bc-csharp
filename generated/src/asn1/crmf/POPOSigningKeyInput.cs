@@ -34,17 +34,13 @@ public partial class PopoSigningKeyInput : Asn1Encodable {
 		publicKey = SubjectPublicKeyInfo.GetInstance(seq.GetObjectAt(1));
 	}
 
-	/*
-	 *  Creates a new POPOSigningKeyInput with sender name as authInfo.
-	 */
+	/// <summary>Creates a new POPOSigningKeyInput with sender name as authInfo.</summary>
 	public PopoSigningKeyInput(GeneralName sender, SubjectPublicKeyInfo spki) {
 		this.sender = sender;
 		this.publicKey = spki;
 	}
 
-	/*
-	 * Creates a new POPOSigningKeyInput using password-based MAC.
-	 */
+	/// <summary>Creates a new POPOSigningKeyInput using password-based MAC.</summary>
 	public PopoSigningKeyInput(PKMacValue pkmac, SubjectPublicKeyInfo spki) {
 		this.publicKeyMAC = pkmac;
 		this.publicKey = spki;
@@ -60,18 +56,14 @@ public partial class PopoSigningKeyInput : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Returns the sender field, or null if authInfo is publicKeyMAC
-	 */
+	/// <summary>Returns the sender field, or null if authInfo is publicKeyMAC</summary>
 	public virtual GeneralName Sender {
 		get {
 			return sender;
 		}
 	}
 
-	/*
-	 * Returns the publicKeyMAC field, or null if authInfo is sender
-	 */
+	/// <summary>Returns the publicKeyMAC field, or null if authInfo is sender</summary>
 	public virtual PKMacValue PublicKeyMac {
 		get {
 			return publicKeyMAC;
@@ -84,22 +76,22 @@ public partial class PopoSigningKeyInput : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * POPOSigningKeyInput ::= SEQUENCE {
-	 *        authInfo             CHOICE {
-	 *                                 sender              [0] GeneralName,
-	 *                                 -- used only if an authenticated identity has been
-	 *                                 -- established for the sender (e.g., a DN from a
-	 *                                 -- previously-issued and currently-valid certificate
-	 *                                 publicKeyMAC        PKMACValue },
-	 *                                 -- used if no authenticated GeneralName currently exists for
-	 *                                 -- the sender; publicKeyMAC contains a password-based MAC
-	 *                                 -- on the DER-encoded value of publicKey
-	 *        publicKey           SubjectPublicKeyInfo }  -- from CertTemplate
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// POPOSigningKeyInput ::= SEQUENCE {
+	///        authInfo             CHOICE {
+	///                                 sender              [0] GeneralName,
+	///                                 -- used only if an authenticated identity has been
+	///                                 -- established for the sender (e.g., a DN from a
+	///                                 -- previously-issued and currently-valid certificate
+	///                                 publicKeyMAC        PKMACValue },
+	///                                 -- used if no authenticated GeneralName currently exists for
+	///                                 -- the sender; publicKeyMAC contains a password-based MAC
+	///                                 -- on the DER-encoded value of publicKey
+	///        publicKey           SubjectPublicKeyInfo }  -- from CertTemplate
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		if (sender != null) {

@@ -39,13 +39,12 @@ public partial class Controls : Asn1Encodable {
 		return result;
 	}
 
-	/*
-	 * <pre>
-	 * Controls  ::= SEQUENCE SIZE(1..MAX) OF AttributeTypeAndValue
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// Controls  ::= SEQUENCE SIZE(1..MAX) OF AttributeTypeAndValue
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return content;
 	}

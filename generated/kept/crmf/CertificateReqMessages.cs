@@ -25,11 +25,11 @@ namespace Org.BouncyCastle.Crmf
         {
             switch (bodyType)
             {
-            case PkiBody.TYPE_INIT_REQ:
-            case PkiBody.TYPE_CERT_REQ:
-            case PkiBody.TYPE_KEY_UPDATE_REQ:
-            case PkiBody.TYPE_KEY_RECOVERY_REQ:
-            case PkiBody.TYPE_CROSS_CERT_REQ:
+            case PkiBody.TypeInitReq:
+            case PkiBody.TypeCertReq:
+            case PkiBody.TypeKeyUpdateReq:
+            case PkiBody.TypeKeyRecoveryReq:
+            case PkiBody.TypeCrossCertReq:
                 return true;
             default:
                 return false;
@@ -46,7 +46,7 @@ namespace Org.BouncyCastle.Crmf
         }
 
         /// <summary>Return the individual request messages.</summary>
-        public virtual CertificateRequestMessage[] GetRequests() =>
+        public virtual CertificateRequestMessage[] Requests =>
             Array.ConvertAll(m_reqs, req => new CertificateRequestMessage(req));
 
         /// <summary>Return the underlying ASN.1 structure.</summary>

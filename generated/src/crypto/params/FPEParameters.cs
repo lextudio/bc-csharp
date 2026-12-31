@@ -35,19 +35,25 @@ public sealed partial class FpeParameters : ICipherParameters {
 
 	public int Radix {
 		get {
-			return radixConverter.GetRadix();
+			return radixConverter.Radix;
 		}
 	}
 
-	public RadixConverter GetRadixConverter() {
-		return radixConverter;
+	public RadixConverter RadixConverter {
+		get {
+			return radixConverter;
+		}
 	}
 
-	public byte[] GetTweak() {
-		return Arrays.Clone(tweak);
+	public byte[] Tweak {
+		get {
+			return Arrays.Clone(tweak);
+		}
 	}
 
-	public bool IsUsingInverseFunction() {
-		return useInverse;
+	public bool IsUsingInverseFunction {
+		get {
+			return useInverse;
+		}
 	}
 }

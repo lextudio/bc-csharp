@@ -3,7 +3,7 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-public partial class DefaultTlsHeartbeat : TlsHeartbeat {
+public partial class DefaultTlsHeartbeat : ITlsHeartbeat {
 	private readonly int idleMillis;
 
 	private readonly int timeoutMillis;

@@ -14,18 +14,20 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-6.1">RFC 5652</a> EnvelopedData object.
- * <pre>
- * EnvelopedData ::= SEQUENCE {
- *     version CMSVersion,
- *     originatorInfo [0] IMPLICIT OriginatorInfo OPTIONAL,
- *     recipientInfos RecipientInfos,
- *     encryptedContentInfo EncryptedContentInfo,
- *     unprotectedAttrs [1] IMPLICIT UnprotectedAttributes OPTIONAL
- * }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-6.1">RFC 5652</see> EnvelopedData object.
+/// </summary>
+/// <remarks>
+/// <code>
+/// EnvelopedData ::= SEQUENCE {
+///     version CMSVersion,
+///     originatorInfo [0] IMPLICIT OriginatorInfo OPTIONAL,
+///     recipientInfos RecipientInfos,
+///     encryptedContentInfo EncryptedContentInfo,
+///     unprotectedAttrs [1] IMPLICIT UnprotectedAttributes OPTIONAL
+/// }
+/// </code>
+/// </remarks>
 public partial class EnvelopedData : Asn1Encodable {
 	private DerInteger version;
 
@@ -61,7 +63,7 @@ public partial class EnvelopedData : Asn1Encodable {
 		version = DerInteger.GetInstance(seq.GetObjectAt(index++));
 		object tmp = seq.GetObjectAt(index++);
 		if (tmp is Asn1TaggedObject) {
-			originatorInfo = global::Org.BouncyCastle.Asn1.Cms.OriginatorInfo.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.CONTEXT_SPECIFIC, 0), false);
+			originatorInfo = global::Org.BouncyCastle.Asn1.Cms.OriginatorInfo.GetInstance(Asn1TaggedObject.GetInstance(tmp, IBerTags.ContextSpecific, 0), false);
 			tmp = seq.GetObjectAt(index++);
 		}
 		recipientInfos = Asn1Set.GetInstance(tmp);
@@ -70,39 +72,38 @@ public partial class EnvelopedData : Asn1Encodable {
 		}
 		encryptedContentInfo = global::Org.BouncyCastle.Asn1.Cms.EncryptedContentInfo.GetInstance(seq.GetObjectAt(index++));
 		if (seq.Count > index) {
-			unprotectedAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.CONTEXT_SPECIFIC, 1), false);
+			unprotectedAttrs = Asn1Set.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.ContextSpecific, 1), false);
 		}
 		if (index != seq.Count) {
 			throw new System.ArgumentException("unexpected element at position " + index);
 		}
 	}
 
-	/*
-	 * Return an EnvelopedData object from a tagged object.
-	 *
-	 * @param obj      the tagged object holding the object we want.
-	 * @param explicit true if the object is meant to be explicitly
-	 *                 tagged false otherwise.
-	 * @throws IllegalArgumentException if the object held by the
-	 *                                  tagged object cannot be converted.
-	 */
+	/// <summary>Return an EnvelopedData object from a tagged object.</summary>
+	/// <param name="obj">the tagged object holding the object we want.</param>
+	/// <param name="explicit">
+	/// true if the object is meant to be explicitly
+	///                 tagged false otherwise.
+	/// </param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the object held by the
+	///                                  tagged object cannot be converted.
+	/// </remarks>
 	public static EnvelopedData GetInstance(Asn1TaggedObject obj, bool @explicit) {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Return an EnvelopedData object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link EnvelopedData} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with EnvelopedData structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an EnvelopedData object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="EnvelopedData"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with EnvelopedData structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static EnvelopedData GetInstance(object obj) {
 		if (obj is EnvelopedData) {
 			return (EnvelopedData)obj;
@@ -143,13 +144,12 @@ public partial class EnvelopedData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * The encoding follows the components, as for {@link SignedData}: if the
-	 * encrypted content info or any of the sets carries the indefinite-length
-	 * (BER) form the sequence is BER, otherwise it is definite-length.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// The encoding follows the components, as for <see cref="SignedData"/>: if the
+	/// encrypted content info or any of the sets carries the indefinite-length
+	/// (BER) form the sequence is BER, otherwise it is definite-length.
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(5);
 		v.Add(version);

@@ -3,10 +3,10 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm;
-using TlsSigner = Org.BouncyCastle.Tls.Crypto.TlsSigner;
-using TlsStreamSigner = Org.BouncyCastle.Tls.Crypto.TlsStreamSigner;
+using ITlsSigner = Org.BouncyCastle.Tls.Crypto.ITlsSigner;
+using ITlsStreamSigner = Org.BouncyCastle.Tls.Crypto.ITlsStreamSigner;
 
-public abstract partial class BcTlsSigner : TlsSigner {
+public abstract partial class BcTlsSigner : ITlsSigner {
 	protected readonly BcTlsCrypto m_crypto;
 
 	protected readonly AsymmetricKeyParameter m_privateKey;
@@ -29,7 +29,7 @@ public abstract partial class BcTlsSigner : TlsSigner {
 		throw new System.NotSupportedException();
 	}
 
-	public virtual TlsStreamSigner GetStreamSigner(SignatureAndHashAlgorithm algorithm) {
+	public virtual ITlsStreamSigner GetStreamSigner(SignatureAndHashAlgorithm algorithm) {
 		return null;
 	}
 }

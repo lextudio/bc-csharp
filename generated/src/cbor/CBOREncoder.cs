@@ -4,24 +4,22 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * An encoder producing Deterministically Encoded CBOR (RFC 8949, Sections 4.2.1 and
- * 4.2.2). Integer arguments, lengths and tag numbers are always emitted in their
- * shortest form, and only definite-length items can be produced, so any output of this
- * class is deterministically encoded by construction.
- * <p>
- * The encoder does not enforce map key ordering itself - callers writing maps are
- * responsible for presenting keys in bytewise lexicographic order of their encodings.
- * The structures defined for C509 (draft-ietf-cose-cbor-encoded-cert-21) use no maps.
- */
+/// <summary>
+/// An encoder producing Deterministically Encoded CBOR (RFC 8949, Sections 4.2.1 and
+/// 4.2.2). Integer arguments, lengths and tag numbers are always emitted in their
+/// shortest form, and only definite-length items can be produced, so any output of this
+/// class is deterministically encoded by construction.
+/// </summary>
+/// <remarks>
+/// The encoder does not enforce map key ordering itself - callers writing maps are
+/// responsible for presenting keys in bytewise lexicographic order of their encodings.
+/// The structures defined for C509 (draft-ietf-cose-cbor-encoded-cert-21) use no maps.
+/// </remarks>
 public partial class CborEncoder {
 	private readonly OutputStream @out;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param out the stream the CBOR encoding is written to.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="out">the stream the CBOR encoding is written to.</param>
 	public CborEncoder(OutputStream @out) {
 		if (@out == null) {
 			throw new System.ArgumentNullException(null, "'out' cannot be null");
@@ -29,41 +27,40 @@ public partial class CborEncoder {
 		this.@out = @out;
 	}
 
-	/*
-	 * Write an unsigned integer (major type 0) in the range 0 to 2^63-1. Use
-	 * {@link #writeInteger(BigInteger)} for the rest of the CBOR range, up to 2^64-1.
-	 *
-	 * @param value the value, which must be non-negative; a negative value is rejected, not
-	 *            reinterpreted as an unsigned one.
-	 */
+	/// <summary>
+	/// Write an unsigned integer (major type 0) in the range 0 to 2^63-1. Use
+	/// <see cref="CborEncoder.WriteInteger"/> for the rest of the CBOR range, up to 2^64-1.
+	/// </summary>
+	/// <param name="value">
+	/// the value, which must be non-negative; a negative value is rejected, not
+	///            reinterpreted as an unsigned one.
+	/// </param>
 	public virtual void WriteUnsignedInteger(long value) {
 		if (value < 0) {
 			throw new System.ArgumentException("'value' cannot be negative");
 		}
-		WriteArgument(CborType.UNSIGNED_INTEGER, value);
+		WriteArgument(CborType.UnsignedInteger, value);
 	}
 
-	/*
-	 * Write an integer (major type 0 or 1 according to sign).
-	 */
+	/// <summary>Write an integer (major type 0 or 1 according to sign).</summary>
 	public virtual void WriteInteger(long value) {
 		if (value < 0) {
-			WriteArgument(CborType.NEGATIVE_INTEGER, ~value);
+			WriteArgument(CborType.NegativeInteger, ~value);
 		}
 		else {
-			WriteArgument(CborType.UNSIGNED_INTEGER, value);
+			WriteArgument(CborType.UnsignedInteger, value);
 		}
 	}
 
-	/*
-	 * Write an integer (major type 0 or 1 according to sign) of any magnitude CBOR
-	 * supports (-2^64 to 2^64-1).
-	 */
+	/// <summary>
+	/// Write an integer (major type 0 or 1 according to sign) of any magnitude CBOR
+	/// supports (-2^64 to 2^64-1).
+	/// </summary>
 	public virtual void WriteInteger(BigInteger value) {
 		BigInteger arg = value;
-		int major = CborType.UNSIGNED_INTEGER;
+		int major = CborType.UnsignedInteger;
 		if (value.Signum() < 0) {
-			major = CborType.NEGATIVE_INTEGER;
+			major = CborType.NegativeInteger;
 			arg = value.Not();
 		}
 		if (arg.BitLength() > 64) {
@@ -72,92 +69,78 @@ public partial class CborEncoder {
 		WriteArgument(major, arg.LongValue());
 	}
 
-	/*
-	 * Write a byte string (major type 2).
-	 */
+	/// <summary>Write a byte string (major type 2).</summary>
 	public virtual void WriteByteString(byte[] bytes) {
 		WriteByteString(bytes, 0, bytes.Length);
 	}
 
-	/*
-	 * Write a byte string (major type 2) from a slice of an array.
-	 */
+	/// <summary>Write a byte string (major type 2) from a slice of an array.</summary>
 	public virtual void WriteByteString(byte[] bytes, int off, int len) {
 		if (off < 0 || len < 0 || off > bytes.Length - len) {
 			throw new System.ArgumentException("invalid offset and/or length specified");
 		}
-		WriteArgument(CborType.BYTE_STRING, len);
+		WriteArgument(CborType.ByteString, len);
 		@out.Write(bytes, off, len);
 	}
 
-	/*
-	 * Write a text string (major type 3), encoded as UTF-8.
-	 */
+	/// <summary>Write a text string (major type 3), encoded as UTF-8.</summary>
 	public virtual void WriteTextString(string text) {
 		byte[] utf8 = Strings.ToUtf8ByteArray(text);
-		WriteArgument(CborType.TEXT_STRING, utf8.Length);
+		WriteArgument(CborType.TextString, utf8.Length);
 		@out.Write(utf8);
 	}
 
-	/*
-	 * Write an array header (major type 4) for an array of the given number of elements.
-	 * The elements themselves are written by the following calls.
-	 */
+	/// <summary>
+	/// Write an array header (major type 4) for an array of the given number of elements.
+	/// The elements themselves are written by the following calls.
+	/// </summary>
 	public virtual void WriteArrayHeader(int count) {
 		if (count < 0) {
 			throw new System.ArgumentException("'count' cannot be negative");
 		}
-		WriteArgument(CborType.ARRAY, count);
+		WriteArgument(CborType.Array, count);
 	}
 
-	/*
-	 * Write a map header (major type 5) for a map of the given number of key/value
-	 * pairs. The keys and values themselves are written by the following calls, and
-	 * must be presented in deterministic key order.
-	 */
+	/// <summary>
+	/// Write a map header (major type 5) for a map of the given number of key/value
+	/// pairs. The keys and values themselves are written by the following calls, and
+	/// must be presented in deterministic key order.
+	/// </summary>
 	public virtual void WriteMapHeader(int count) {
 		if (count < 0) {
 			throw new System.ArgumentException("'count' cannot be negative");
 		}
-		WriteArgument(CborType.MAP, count);
+		WriteArgument(CborType.Map, count);
 	}
 
-	/*
-	 * Write a tag (major type 6). The tag content is written by the following call.
-	 */
+	/// <summary>Write a tag (major type 6). The tag content is written by the following call.</summary>
 	public virtual void WriteTag(long tagNumber) {
 		if (tagNumber < 0) {
 			throw new System.ArgumentException("'tagNumber' cannot be negative");
 		}
-		WriteArgument(CborType.TAG, tagNumber);
+		WriteArgument(CborType.Tag, tagNumber);
 	}
 
-	/*
-	 * Write a boolean simple value (0xf4 or 0xf5).
-	 */
+	/// <summary>Write a boolean simple value (0xf4 or 0xf5).</summary>
 	public virtual void WriteBoolean(bool value) {
 		@out.Write(value ? 0xF5 : 0xF4);
 	}
 
-	/*
-	 * Write the simple value null (0xf6).
-	 */
+	/// <summary>Write the simple value null (0xf6).</summary>
 	public virtual void WriteNull() {
 		@out.Write(0xF6);
 	}
 
-	/*
-	 * Write the simple value undefined (0xf7).
-	 */
+	/// <summary>Write the simple value undefined (0xf7).</summary>
 	public virtual void WriteUndefined() {
 		@out.Write(0xF7);
 	}
 
-	/*
-	 * Write a complete data item that has already been encoded. The caller is
-	 * responsible for the item being deterministically encoded - typically it was
-	 * produced by this class or validated by {@link CBORDecoder#readEncodedItem()}.
-	 */
+	/// <summary>
+	/// Write a complete data item that has already been encoded. The caller is
+	/// responsible for the item being deterministically encoded - typically it was
+	/// produced by this class or validated by <see cref="CborDecoder.ReadEncodedItem"/>.
+	/// </summary>
 	public virtual void WriteEncoded(byte[] encodedItem) {
 		@out.Write(encodedItem);
 	}

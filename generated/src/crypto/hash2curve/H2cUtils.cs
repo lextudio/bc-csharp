@@ -5,59 +5,50 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 
-/*
- * Utility functions for hash 2 curve
- * <p>
- * This implementation follows the straight-line, branch-free algorithmic structure required by RFC
- * 9380, ensuring that all code paths perform the same sequence of mathematical operations
- * regardless of input values. However, it relies on Java's BigInteger arithmetic and standard JVM
- * execution characteristics, neither of which provides strict guarantees of constant-time behavior
- * at the microarchitectural level. Operations such as modular exponentiation, multiplication,
- * inversion, and even conditional value selection (cmov) may execute in variable time depending on
- * internal optimizations, operand size, and JIT behavior.
- * <p>
- * For most applications, this is sufficient to avoid the major side-channel pitfalls associated
- * with probabilistic or data-dependent loops (e.g., try-and-increment). But if your threat model
- * requires strong, formally constant-time guarantees, such as protection against local timing
- * attacks or hostile co-tenant environments, you should consider using a lower-level language with
- * fixed-limb field arithmetic and verifiable constant-time primitives. Java cannot practically
- * provide such guarantees with BigInteger-based implementations.
- */
+/// <summary>Utility functions for hash 2 curve</summary>
+/// <remarks>
+/// <para>
+/// This implementation follows the straight-line, branch-free algorithmic structure required by RFC
+/// 9380, ensuring that all code paths perform the same sequence of mathematical operations
+/// regardless of input values. However, it relies on Java's BigInteger arithmetic and standard JVM
+/// execution characteristics, neither of which provides strict guarantees of constant-time behavior
+/// at the microarchitectural level. Operations such as modular exponentiation, multiplication,
+/// inversion, and even conditional value selection (cmov) may execute in variable time depending on
+/// internal optimizations, operand size, and JIT behavior.
+/// </para><para>
+/// For most applications, this is sufficient to avoid the major side-channel pitfalls associated
+/// with probabilistic or data-dependent loops (e.g., try-and-increment). But if your threat model
+/// requires strong, formally constant-time guarantees, such as protection against local timing
+/// attacks or hostile co-tenant environments, you should consider using a lower-level language with
+/// fixed-limb field arithmetic and verifiable constant-time primitives. Java cannot practically
+/// provide such guarantees with BigInteger-based implementations.</para>
+/// </remarks>
 public partial class H2cUtils {
-	/*
-	 * Constant time implementation of selection of value based on condition
-	 *
-	 * @param a value selected on condition = false
-	 * @param b value selected on condition = true
-	 * @param condition condition
-	 * @return 'a' if condition is false, else 'b'
-	 */
+	/// <summary>Constant time implementation of selection of value based on condition</summary>
+	/// <param name="a">value selected on condition = false</param>
+	/// <param name="b">value selected on condition = true</param>
+	/// <param name="condition">condition</param>
+	/// <returns>'a' if condition is false, else 'b'</returns>
 	public static BigInteger Cmov(BigInteger a, BigInteger b, bool condition) {
 		return condition ? b : a;
 	}
 
-	/*
-	 * Test if a value is square in a prime field order
-	 *
-	 * @param val value to test
-	 * @param order prime field order
-	 * @return true if val is square
-	 */
+	/// <summary>Test if a value is square in a prime field order</summary>
+	/// <param name="val">value to test</param>
+	/// <param name="order">prime field order</param>
+	/// <returns>true if val is square</returns>
 	public static bool IsSquare(BigInteger val, BigInteger order) {
 		BigInteger modPow = val.ModPow(order.Subtract(BigInteger.ONE).Divide(BigInteger.ValueOf(2)), order);
 		return modPow.Equals(BigInteger.ONE) || modPow.Equals(BigInteger.ZERO);
 	}
 
-	/*
-	 * Calculate the square root of val in a prime field order
-	 *
-	 * @param val value
-	 * @param order prime field order
-	 * @return square root of val in field order
-	 */
+	/// <summary>Calculate the square root of val in a prime field order</summary>
+	/// <param name="val">value</param>
+	/// <param name="order">prime field order</param>
+	/// <returns>square root of val in field order</returns>
 	public static BigInteger Sqrt(BigInteger val, BigInteger order) {
 		// Get the largest integer c1 where 2^c1 divides order - 1
-		int c1 = order.Subtract(BigInteger.ONE).GetLowestSetBit();
+		int c1 = order.Subtract(BigInteger.ONE).LowestSetBit;
 		BigInteger c2 = order.Subtract(BigInteger.ONE).Divide(BigInteger.ValueOf(2).Pow(c1));
 		BigInteger c3 = c2.Subtract(BigInteger.ONE).Divide(BigInteger.ValueOf(2));
 		BigInteger c4 = GetFirstNonSquare(order);
@@ -83,14 +74,11 @@ public partial class H2cUtils {
 		return z;
 	}
 
-	/*
-	 * Returns the sign of the BigInteger 'val' using the given ECCurve 'curve'.
-	 *
-	 * @param val the BigInteger value
-	 * @param curve the EC curve specifying the curve field
-	 * @return the sign of 'val'
-	 * @throws IllegalArgumentException if curve.getField().getDimension() != 1
-	 */
+	/// <summary>Returns the sign of the BigInteger 'val' using the given ECCurve 'curve'.</summary>
+	/// <param name="val">the BigInteger value</param>
+	/// <param name="curve">the EC curve specifying the curve field</param>
+	/// <returns>the sign of 'val'</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if curve.getField().getDimension() != 1</remarks>
 	public static int Sgn0(BigInteger val, ECCurve curve) {
 		if (curve.Field.Dimension == 1) {
 			return val.IntValue() & 1;
@@ -98,25 +86,23 @@ public partial class H2cUtils {
 		throw new System.ArgumentException("Extension fields must be 1 for supported elliptic curves");
 	}
 
-	/*
-	 * Calculates the modular inverse of a BigInteger 'val' with respect to a given BigInteger 'order'.
-	 *
-	 * @param val the BigInteger value to calculate the inverse for
-	 * @param order the BigInteger representing the order
-	 * @return the modular inverse of 'val' with respect to 'order'
-	 */
+	/// <summary>
+	/// Calculates the modular inverse of a BigInteger 'val' with respect to a given BigInteger 'order'.
+	/// </summary>
+	/// <param name="val">the BigInteger value to calculate the inverse for</param>
+	/// <param name="order">the BigInteger representing the order</param>
+	/// <returns>the modular inverse of 'val' with respect to 'order'</returns>
 	public static BigInteger Inv0(BigInteger val, BigInteger order) {
 		return val.ModInverse(order);
 	}
 
-	/*
-	 * Convert an integer value to a byte array of a specified length.
-	 *
-	 * @param val the integer value to be converted
-	 * @param len the length of the resulting byte array
-	 * @return the byte array representation of the integer value
-	 * @throws IllegalArgumentException if the value requires more bytes than the assigned length size
-	 */
+	/// <summary>Convert an integer value to a byte array of a specified length.</summary>
+	/// <param name="val">the integer value to be converted</param>
+	/// <param name="len">the length of the resulting byte array</param>
+	/// <returns>the byte array representation of the integer value</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the value requires more bytes than the assigned length size
+	/// </remarks>
 	public static byte[] I2osp(int val, int len) {
 		byte[] lengthVal = (new BigInteger(Strings.ValueOf(val))).ToByteArray();
 		byte[] paddedLengthVal = ((byte[])lengthVal.Clone());
@@ -136,26 +122,21 @@ public partial class H2cUtils {
 		return paddedLengthVal;
 	}
 
-	/*
-	 * Converts a byte array to a BigInteger.
-	 *
-	 * @param val the byte array to convert
-	 * @return the BigInteger representation of the byte array
-	 */
+	/// <summary>Converts a byte array to a BigInteger.</summary>
+	/// <param name="val">the byte array to convert</param>
+	/// <returns>the BigInteger representation of the byte array</returns>
 	public static BigInteger Os2ip(byte[] val) {
 		// Make sure we get a positive value by adding 0x00 as leading byte in the value byte array
 		return new BigInteger(Arrays.Concatenate(new byte[] { 0x00 }, val));
 	}
 
-	/*
-	 * Performs bitwise XOR operation on two byte arrays.
-	 *
-	 * @param arg1 the first byte array
-	 * @param arg2 the second byte array
-	 * @return the result of the XOR operation as a new byte array
-	 * @throws NullPointerException if either arg1 or arg2 is null
-	 * @throws IllegalArgumentException if arg1 and arg2 have different lengths
-	 */
+	/// <summary>Performs bitwise XOR operation on two byte arrays.</summary>
+	/// <param name="arg1">the first byte array</param>
+	/// <param name="arg2">the second byte array</param>
+	/// <returns>the result of the XOR operation as a new byte array</returns>
+	/// <remarks>
+	/// <para>Throws <c>NullPointerException</c> if either arg1 or arg2 is null</para><para>Throws <c>IllegalArgumentException</c> if arg1 and arg2 have different lengths</para>
+	/// </remarks>
 	public static byte[] Xor(byte[] arg1, byte[] arg2) {
 		RequireNonNull(arg1, "XOR argument must not be null");
 		RequireNonNull(arg2, "XOR argument must not be null");
@@ -169,12 +150,9 @@ public partial class H2cUtils {
 		return xorArray;
 	}
 
-	/*
-	 * Get the first non-square member of the curve order
-	 *
-	 * @param order curve order
-	 * @return first non-square member of the curve order
-	 */
+	/// <summary>Get the first non-square member of the curve order</summary>
+	/// <param name="order">curve order</param>
+	/// <returns>first non-square member of the curve order</returns>
 	private static BigInteger GetFirstNonSquare(BigInteger order) {
 		BigInteger maxCount = new BigInteger("1000");
 		BigInteger nonSquare = BigInteger.ONE;

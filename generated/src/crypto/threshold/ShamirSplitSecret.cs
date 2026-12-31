@@ -8,20 +8,17 @@ public partial class ShamirSplitSecret : ISplitSecret {
 
 	private readonly Polynomial poly;
 
-	/*
-	 * Recombine a set of shares using constant-time GF(256) arithmetic.
-	 *
-	 * @param algorithm the reduction polynomial the shares were produced over.
-	 * @param secretShares the shares to recombine.
-	 */
+	/// <summary>Recombine a set of shares using constant-time GF(256) arithmetic.</summary>
+	/// <param name="algorithm">the reduction polynomial the shares were produced over.</param>
+	/// <param name="secretShares">the shares to recombine.</param>
 	public static ShamirSplitSecret GetInstance(ShamirSecretSplitter.Algorithm algorithm, ShamirSplitSecretShare[] secretShares) {
 		return new ShamirSplitSecret(new Polynomial(algorithm), secretShares);
 	}
 
-	/*
-	 * @deprecated the mode is ignored - see {@link ShamirSecretSplitter.Mode}. Use
-	 * {@link #getInstance(ShamirSecretSplitter.Algorithm, ShamirSplitSecretShare[])}.
-	 */
+	/// <remarks>
+	/// Deprecated. the mode is ignored - see <see cref="ShamirSecretSplitter.Mode"/>. Use
+	/// <see cref="ShamirSplitSecret.GetInstance"/>.
+	/// </remarks>
 	public ShamirSplitSecret(ShamirSecretSplitter.Algorithm algorithm, ShamirSecretSplitter.Mode mode, ShamirSplitSecretShare[] secretShares) : this(new Polynomial(algorithm), secretShares) {
 	}
 
@@ -30,8 +27,10 @@ public partial class ShamirSplitSecret : ISplitSecret {
 		this.poly = poly;
 	}
 
-	public virtual ShamirSplitSecretShare[] GetSecretShares() {
-		return secretShares;
+	public virtual ShamirSplitSecretShare[] SecretShares {
+		get {
+			return secretShares;
+		}
 	}
 
 	public virtual ShamirSplitSecret Multiple(int mul) {
@@ -77,40 +76,42 @@ public partial class ShamirSplitSecret : ISplitSecret {
 		return this;
 	}
 
-	public virtual byte[] GetSecret() {
-		int n = secretShares.Length;
-		if (n == 0) {
-			throw new System.ArgumentException("Invalid input: at least one secret share is required.");
-		}
-		byte[] r = new byte[n];
-		byte[][] splits = new byte[n][];
-		try {
-			for (int i = 0; i < n; i++) {
-				splits[i] = secretShares[i].GetEncoded();
-				// the Lagrange coefficient is the product over j != i of x_j / (x_i - x_j): the numerators and
-				// denominators are multiplied up separately and inverted once, as x^254 distributes over a
-				// product, zero factors included.
-				int numerator = 1;
-				int denominator = 1;
-				for (int j = 0; j < n; j++) {
-					if (j != i) {
-						numerator = poly.GfMul(numerator, secretShares[j].r & 0xff) & 0xff;
-						denominator = poly.GfMul(denominator, (secretShares[i].r ^ secretShares[j].r) & 0xff) & 0xff;
-					}
-				}
-				r[i] = poly.GfMul(numerator, poly.GfPow(denominator, unchecked((byte)(254))) & 0xff);
+	public virtual byte[] Secret {
+		get {
+			int n = secretShares.Length;
+			if (n == 0) {
+				throw new System.ArgumentException("Invalid input: at least one secret share is required.");
 			}
-			return poly.GfVecMul(r, splits);
-		}
-		finally {
-			// the copies of the shares taken above
-			for (int i = 0; i < n; i++) {
-				Arrays.Clear(splits[i]);
+			byte[] r = new byte[n];
+			byte[][] splits = new byte[n][];
+			try {
+				for (int i = 0; i < n; i++) {
+					splits[i] = secretShares[i].GetEncoded();
+					// the Lagrange coefficient is the product over j != i of x_j / (x_i - x_j): the numerators and
+					// denominators are multiplied up separately and inverted once, as x^254 distributes over a
+					// product, zero factors included.
+					int numerator = 1;
+					int denominator = 1;
+					for (int j = 0; j < n; j++) {
+						if (j != i) {
+							numerator = poly.GfMul(numerator, secretShares[j].r & 0xff) & 0xff;
+							denominator = poly.GfMul(denominator, (secretShares[i].r ^ secretShares[j].r) & 0xff) & 0xff;
+						}
+					}
+					r[i] = poly.GfMul(numerator, poly.GfPow(denominator, unchecked((byte)(254))) & 0xff);
+				}
+				return poly.GfVecMul(r, splits);
+			}
+			finally {
+				// the copies of the shares taken above
+				for (int i = 0; i < n; i++) {
+					Arrays.Clear(splits[i]);
+				}
 			}
 		}
 	}
 
 	ISecretShare[] ISplitSecret.GetSecretShares() {
-		return GetSecretShares();
+		return SecretShares;
 	}
 }

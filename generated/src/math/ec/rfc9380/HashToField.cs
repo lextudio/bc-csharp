@@ -11,10 +11,10 @@ using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 using X25519Field = Org.BouncyCastle.Math.EC.Rfc7748.X25519Field;
 using X448Field = Org.BouncyCastle.Math.EC.Rfc7748.X448Field;
 
-/*
- * The {@code hash_to_field} function of <a href="https://www.rfc-editor.org/rfc/rfc9380">RFC 9380</a> (section 5),
- * as instantiated by the suites in this package.
- */
+/// <summary>
+/// The <c>hash_to_field</c> function of <see href="https://www.rfc-editor.org/rfc/rfc9380">RFC 9380</see> (section 5),
+/// as instantiated by the suites in this package.
+/// </summary>
 internal abstract partial class HashToField {
 	// The digest size of SHA-512
 	private const int DigestSize = 64;
@@ -40,17 +40,18 @@ internal abstract partial class HashToField {
 	// Z_pad for expand_message_xmd: a (zero) input block of the digest
 	private static readonly byte[] ZPad = new byte[128];
 
-	/*
-	 * Hash a message to elements of GF(2^255 - 19), as for the curve25519 and edwards25519 suites
-	 * ({@code expand_message_xmd} with SHA-512, L == 48).
-	 *
-	 * @param dst   the domain separation tag, which cannot be empty.
-	 * @param m     the message.
-	 * @param mOff  the offset into {@code m} at which the message starts.
-	 * @param mLen  the length of the message.
-	 * @param count the number of field elements.
-	 * @return the field elements, one after the other, each fully reduced and encoded as 32 bytes (little-endian).
-	 */
+	/// <summary>
+	/// Hash a message to elements of GF(2^255 - 19), as for the curve25519 and edwards25519 suites
+	/// (<c>expand_message_xmd</c> with SHA-512, L == 48).
+	/// </summary>
+	/// <param name="dst">the domain separation tag, which cannot be empty.</param>
+	/// <param name="m">the message.</param>
+	/// <param name="mOff">the offset into <c>m</c> at which the message starts.</param>
+	/// <param name="mLen">the length of the message.</param>
+	/// <param name="count">the number of field elements.</param>
+	/// <returns>
+	/// the field elements, one after the other, each fully reduced and encoded as 32 bytes (little-endian).
+	/// </returns>
 	internal static byte[] ForCurve25519(byte[] dst, byte[] m, int mOff, int mLen, int count) {
 		IDigest d = CreateDigest();
 		byte[] dstPrime = CreateDstPrime(d, dst, DigestSize);
@@ -65,17 +66,18 @@ internal abstract partial class HashToField {
 		}
 	}
 
-	/*
-	 * Hash a message to elements of GF(2^448 - 2^224 - 1), as for the curve448 and edwards448 suites
-	 * ({@code expand_message_xof} with SHAKE256, L == 84).
-	 *
-	 * @param dst   the domain separation tag, which cannot be empty.
-	 * @param m     the message.
-	 * @param mOff  the offset into {@code m} at which the message starts.
-	 * @param mLen  the length of the message.
-	 * @param count the number of field elements.
-	 * @return the field elements, one after the other, each fully reduced and encoded as 56 bytes (little-endian).
-	 */
+	/// <summary>
+	/// Hash a message to elements of GF(2^448 - 2^224 - 1), as for the curve448 and edwards448 suites
+	/// (<c>expand_message_xof</c> with SHAKE256, L == 84).
+	/// </summary>
+	/// <param name="dst">the domain separation tag, which cannot be empty.</param>
+	/// <param name="m">the message.</param>
+	/// <param name="mOff">the offset into <c>m</c> at which the message starts.</param>
+	/// <param name="mLen">the length of the message.</param>
+	/// <param name="count">the number of field elements.</param>
+	/// <returns>
+	/// the field elements, one after the other, each fully reduced and encoded as 56 bytes (little-endian).
+	/// </returns>
 	internal static byte[] ForCurve448(byte[] dst, byte[] m, int mOff, int mLen, int count) {
 		IXof d = new ShakeDigest(256);
 		byte[] dstPrime = CreateDstPrime(d, dst, HashedDstSize448);
@@ -91,7 +93,7 @@ internal abstract partial class HashToField {
 
 	private static IDigest CreateDigest() {
 		Sha512Digest d = new Sha512Digest();
-		if (d.GetDigestSize() != DigestSize || d.GetByteLength() != ZPad.Length) {
+		if (d.GetDigestSize() != DigestSize || d.ByteLength != ZPad.Length) {
 			throw new System.InvalidOperationException();
 		}
 		return d;

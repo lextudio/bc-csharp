@@ -25,7 +25,7 @@ public partial class StandardDsaEncoding : IDsaEncoding {
 	}
 
 	public virtual byte[] Encode(BigInteger n, BigInteger r, BigInteger s) {
-		return (new DerSequence(EncodeValue(n, r), EncodeValue(n, s))).GetEncoded(IAsn1Encoding.DER);
+		return (new DerSequence(EncodeValue(n, r), EncodeValue(n, s))).GetEncoded(IAsn1Encoding.Der);
 	}
 
 	protected virtual BigInteger CheckValue(BigInteger n, BigInteger x) {

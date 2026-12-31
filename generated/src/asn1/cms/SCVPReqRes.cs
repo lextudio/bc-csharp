@@ -8,34 +8,33 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5940">RFC 5940</a>:
- * Additional Cryptographic Message Syntax (CMS) Revocation Information Choices.
- * <p>
- * <pre>
- * SCVPReqRes ::= SEQUENCE {
- *     request  [0] EXPLICIT ContentInfo OPTIONAL,
- *     response     ContentInfo }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5940">RFC 5940</see>:
+/// Additional Cryptographic Message Syntax (CMS) Revocation Information Choices.
+/// </summary>
+/// <remarks>
+/// <code>
+/// SCVPReqRes ::= SEQUENCE {
+///     request  [0] EXPLICIT ContentInfo OPTIONAL,
+///     response     ContentInfo }
+/// </code>
+/// </remarks>
 public partial class ScvpReqRes : Asn1Encodable {
 	private readonly ContentInfo request;
 
 	private readonly ContentInfo response;
 
-	/*
-	 * Return a SCVPReqRes object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link SCVPReqRes} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with SCVPReqRes structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a SCVPReqRes object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="ScvpReqRes"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with SCVPReqRes structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static ScvpReqRes GetInstance(object obj) {
 		if (obj is ScvpReqRes) {
 			return (ScvpReqRes)obj;
@@ -99,9 +98,7 @@ public partial class ScvpReqRes : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @return  the ASN.1 primitive representation.
-	 */
+	/// <returns>the ASN.1 primitive representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		if (request == null) {
 			return new DerSequence(response);

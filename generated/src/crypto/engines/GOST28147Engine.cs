@@ -12,9 +12,7 @@ using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using ParametersWithSBox = Org.BouncyCastle.Crypto.Parameters.ParametersWithSBox;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * implementation of GOST 28147-89
- */
+/// <summary>implementation of GOST 28147-89</summary>
 public partial class Gost28147Engine : IBlockCipher {
 	protected const int BLOCK_SIZE = 8;
 
@@ -60,29 +58,26 @@ public partial class Gost28147Engine : IBlockCipher {
 		sBoxes.Put(Strings.ToUpperCase(sBoxName), sBox);
 	}
 
-	/*
-	 * standard constructor.
-	 */
+	/// <summary>standard constructor.</summary>
 	public Gost28147Engine() {
 		// based on 2012 cryptanolysis results.
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, 178));
 	}
 
-	/*
-	 * initialise an GOST28147 cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise an GOST28147 cipher.</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (@params is ParametersWithSBox) {
 			ParametersWithSBox param = (ParametersWithSBox)@params;
 			//
 			// Set the S-Box
 			//
-			byte[] sBox = param.GetSBox();
+			byte[] sBox = param.SBox;
 			if (sBox.Length != Sbox_Default.Length) {
 				throw new System.ArgumentException("invalid S-box passed to GOST28147 init");
 			}
@@ -91,11 +86,11 @@ public partial class Gost28147Engine : IBlockCipher {
 			// set key if there is one
 			//
 			if (param.Parameters != null) {
-				workingKey = GenerateWorkingKey(forEncryption, ((KeyParameter)param.Parameters).GetKey());
+				workingKey = GenerateWorkingKey(forEncryption, ((KeyParameter)param.Parameters).Key);
 			}
 		}
 		else if (@params is KeyParameter) {
-			workingKey = GenerateWorkingKey(forEncryption, ((KeyParameter)@params).GetKey());
+			workingKey = GenerateWorkingKey(forEncryption, ((KeyParameter)@params).Key);
 		}
 		else if (@params != null) {
 			throw new System.ArgumentException("invalid parameter passed to GOST28147 init - " + @params.GetType().GetName());
@@ -220,11 +215,9 @@ public partial class Gost28147Engine : IBlockCipher {
 		@out[outOff] = (byte)num;
 	}
 
-	/*
-	 * Return the S-Box associated with SBoxName
-	 * @param sBoxName name of the S-Box
-	 * @return byte array representing the S-Box
-	 */
+	/// <summary>Return the S-Box associated with SBoxName</summary>
+	/// <param name="sBoxName">name of the S-Box</param>
+	/// <returns>byte array representing the S-Box</returns>
 	public static byte[] GetSBox(string sBoxName) {
 		byte[] sBox = (byte[])sBoxes.Get(Strings.ToUpperCase(sBoxName));
 		if (sBox == null) {

@@ -1,14 +1,14 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
+using ITlsCipher = Org.BouncyCastle.Tls.Crypto.ITlsCipher;
 
 internal partial class DtlsEpoch {
 	private readonly DtlsReplayWindow m_replayWindow = new DtlsReplayWindow();
 
 	private readonly int m_epoch;
 
-	private readonly TlsCipher m_cipher;
+	private readonly ITlsCipher m_cipher;
 
 	private readonly int m_recordHeaderLengthRead;
 
@@ -47,10 +47,10 @@ internal partial class DtlsEpoch {
 
 	private long m_sequenceNumber = 0;
 
-	internal DtlsEpoch(int epoch, TlsCipher cipher, int recordHeaderLengthRead, int recordHeaderLengthWrite) : this(epoch, cipher, recordHeaderLengthRead, recordHeaderLengthWrite, false) {
+	internal DtlsEpoch(int epoch, ITlsCipher cipher, int recordHeaderLengthRead, int recordHeaderLengthWrite) : this(epoch, cipher, recordHeaderLengthRead, recordHeaderLengthWrite, false) {
 	}
 
-	internal DtlsEpoch(int epoch, TlsCipher cipher, int recordHeaderLengthRead, int recordHeaderLengthWrite, bool peerKeyed) {
+	internal DtlsEpoch(int epoch, ITlsCipher cipher, int recordHeaderLengthRead, int recordHeaderLengthWrite, bool peerKeyed) {
 		if (epoch < 0) {
 			throw new System.ArgumentException("'epoch' must be >= 0");
 		}
@@ -64,7 +64,7 @@ internal partial class DtlsEpoch {
 		this.peerKeyed = peerKeyed;
 	}
 
-	/* @return true if this epoch is keyed from the peer's traffic secret and may only be read at. */
+	/// <returns>true if this epoch is keyed from the peer's traffic secret and may only be read at.</returns>
 	internal virtual bool IsPeerKeyed() {
 		return peerKeyed;
 	}
@@ -78,7 +78,7 @@ internal partial class DtlsEpoch {
 		}
 	}
 
-	internal virtual TlsCipher Cipher {
+	internal virtual ITlsCipher Cipher {
 		get {
 			return m_cipher;
 		}

@@ -6,26 +6,23 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * -- Inform follow on servers that one or more controls have already been
- * -- processed
- *
- * id-cmc-controlProcessed OBJECT IDENTIFIER ::= {id-cmc 32}
- *
- * ControlsProcessed ::= SEQUENCE {
- *     bodyList              SEQUENCE SIZE(1..MAX) OF BodyPartReference
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// -- Inform follow on servers that one or more controls have already been
+/// -- processed
+///
+/// id-cmc-controlProcessed OBJECT IDENTIFIER ::= {id-cmc 32}
+///
+/// ControlsProcessed ::= SEQUENCE {
+///     bodyList              SEQUENCE SIZE(1..MAX) OF BodyPartReference
+/// }
+/// </code>
+/// </summary>
 public partial class ControlsProcessed : Asn1Encodable {
 	private readonly Asn1Sequence bodyPartReferences;
 
-	/*
-	 * Construct a ControlsProcessed object containing one BodyPartReference.
-	 *
-	 * @param bodyPartRef the BodyPartReference to be contained.
-	 */
+	/// <summary>Construct a ControlsProcessed object containing one BodyPartReference.</summary>
+	/// <param name="bodyPartRef">the BodyPartReference to be contained.</param>
 	public ControlsProcessed(BodyPartReference bodyPartRef) {
 		this.bodyPartReferences = new DerSequence(bodyPartRef);
 	}

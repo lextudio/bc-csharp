@@ -12,15 +12,14 @@ using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5084">RFC 5084</a>: GCMParameters object.
- * <p>
- * <pre>
-GCMParameters ::= SEQUENCE {
-aes-nonce        OCTET STRING, -- recommended size is 12 octets
-aes-ICVlen       AES-GCM-ICVlen DEFAULT 12 }
- * </pre>
- */
+/// <summary><see href="https://tools.ietf.org/html/rfc5084">RFC 5084</see>: GCMParameters object.</summary>
+/// <remarks>
+/// <code>
+///  GCMParameters ::= SEQUENCE {
+///    aes-nonce        OCTET STRING, -- recommended size is 12 octets
+///    aes-ICVlen       AES-GCM-ICVlen DEFAULT 12 }
+/// </code>
+/// </remarks>
 public partial class GcmParameters : Asn1Encodable {
 	private const int DEFAULT_ICVLEN = 12;
 
@@ -28,19 +27,17 @@ public partial class GcmParameters : Asn1Encodable {
 
 	private int icvLen;
 
-	/*
-	 * Return an GCMParameters object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link org.bouncycastle.asn1.cms.GCMParameters} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(Object) ASN1Sequence} input formats with GCMParameters structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an GCMParameters object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="GcmParameters"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with GCMParameters structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static GcmParameters GetInstance(object obj) {
 		if (obj is GcmParameters) {
 			return (GcmParameters)obj;
@@ -88,7 +85,7 @@ public partial class GcmParameters : Asn1Encodable {
 	// RFC 5084: AES-GCM-ICVlen ::= INTEGER (12 | 13 | 14 | 15 | 16). The lower bound relaxes to the
 	// NIST SP 800-38D minimum of 4 octets (32 bits) when Properties.GCM_ALLOW_SHORT_TAGS is set.
 	private static int ValidateICVLen(int icvLen) {
-		int minLen = Properties.IsOverrideSet(Properties.GCM_ALLOW_SHORT_TAGS) ? 4 : 12;
+		int minLen = Properties.IsOverrideSet(Properties.GcmAllowShortTags) ? 4 : 12;
 		if (icvLen < minLen || icvLen > 16) {
 			throw new System.ArgumentException("Invalid ICV length: " + icvLen);
 		}

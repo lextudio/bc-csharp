@@ -12,16 +12,15 @@ using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using PkiPublicationInfo = Org.BouncyCastle.Asn1.Crmf.PkiPublicationInfo;
 
-/*
- *<pre>
- *      CMCPublicationInfo ::= SEQUENCE {
- *           hashAlg                      AlgorithmIdentifier,
- *           certHashes                   SEQUENCE OF OCTET STRING,
- *           pubInfo                      PKIPublicationInfo
- * }
- *
- *</pre>
- */
+/// <summary>
+/// <code>
+///      CMCPublicationInfo ::= SEQUENCE {
+///           hashAlg                      AlgorithmIdentifier,
+///           certHashes                   SEQUENCE OF OCTET STRING,
+///           pubInfo                      PKIPublicationInfo
+/// }
+/// </code>
+/// </summary>
 public partial class CmcPublicationInfo : Asn1Encodable {
 	private readonly AlgorithmIdentifier hashAlg;
 
@@ -62,16 +61,20 @@ public partial class CmcPublicationInfo : Asn1Encodable {
 		return hashAlg;
 	}
 
-	public virtual byte[][] GetCertHashes() {
-		byte[][] hashes = new byte[certHashes.Count][];
-		for (int i = 0; i != hashes.Length; i++) {
-			hashes[i] = Arrays.Clone(Asn1OctetString.GetInstance(certHashes.GetObjectAt(i)).GetOctets());
+	public virtual byte[][] CertHashes {
+		get {
+			byte[][] hashes = new byte[certHashes.Count][];
+			for (int i = 0; i != hashes.Length; i++) {
+				hashes[i] = Arrays.Clone(Asn1OctetString.GetInstance(certHashes.GetObjectAt(i)).GetOctets());
+			}
+			return hashes;
 		}
-		return hashes;
 	}
 
-	public virtual PkiPublicationInfo GetPubInfo() {
-		return pubInfo;
+	public virtual PkiPublicationInfo PubInfo {
+		get {
+			return pubInfo;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

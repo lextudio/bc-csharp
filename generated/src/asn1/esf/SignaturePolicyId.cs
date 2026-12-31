@@ -45,8 +45,10 @@ public partial class SignaturePolicyId : Asn1Encodable {
 		this.sigPolicyQualifiers = sigPolicyQualifiers;
 	}
 
-	public virtual DerObjectIdentifier GetSigPolicyId() {
-		return new DerObjectIdentifier(sigPolicyId.Id);
+	public virtual DerObjectIdentifier SigPolicyId {
+		get {
+			return new DerObjectIdentifier(sigPolicyId.Id);
+		}
 	}
 
 	public virtual OtherHashAlgAndValue SigPolicyHash {
@@ -55,18 +57,20 @@ public partial class SignaturePolicyId : Asn1Encodable {
 		}
 	}
 
-	public virtual SigPolicyQualifiers GetSigPolicyQualifiers() {
-		return sigPolicyQualifiers;
+	public virtual SigPolicyQualifiers SigPolicyQualifiers {
+		get {
+			return sigPolicyQualifiers;
+		}
 	}
 
-	/*
-	 * <pre>
-	 * SignaturePolicyId ::= SEQUENCE {
-	 *     sigPolicyId SigPolicyId,
-	 *     sigPolicyHash SigPolicyHash,
-	 *     sigPolicyQualifiers SEQUENCE SIZE (1..MAX) OF SigPolicyQualifierInfo OPTIONAL}
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// SignaturePolicyId ::= SEQUENCE {
+	///     sigPolicyId SigPolicyId,
+	///     sigPolicyHash SigPolicyHash,
+	///     sigPolicyQualifiers SEQUENCE SIZE (1..MAX) OF SigPolicyQualifierInfo OPTIONAL}
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(sigPolicyId);

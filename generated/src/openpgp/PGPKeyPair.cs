@@ -4,22 +4,19 @@ using Org.BouncyCastle.Sharpen;
 using KeyIdentifier = Org.BouncyCastle.Bcpg.KeyIdentifier;
 using PublicSubkeyPacket = Org.BouncyCastle.Bcpg.PublicSubkeyPacket;
 
-/*
- * Class to hold an unlocked PGP key pair.
- * Note: the private key might be null, e.g. for PGP keys with external/removed private key material.
- */
+/// <summary>
+/// Class to hold an unlocked PGP key pair.
+/// Note: the private key might be null, e.g. for PGP keys with external/removed private key material.
+/// </summary>
 public partial class PgpKeyPair {
 	protected PgpPublicKey pub;
 
 	protected PgpPrivateKey priv;
 
 	// might be null!
-	/*
-	 * Create a key pair from a PGPPrivateKey and a PGPPublicKey.
-	 *
-	 * @param pub  the public key
-	 * @param priv the private key
-	 */
+	/// <summary>Create a key pair from a PGPPrivateKey and a PGPPublicKey.</summary>
+	/// <param name="pub">the public key</param>
+	/// <param name="priv">the private key</param>
 	public PgpKeyPair(PgpPublicKey pub, PgpPrivateKey priv) {
 		this.pub = pub;
 		this.priv = priv;
@@ -28,24 +25,20 @@ public partial class PgpKeyPair {
 	protected PgpKeyPair() {
 	}
 
-	/*
-	 * Return the keyID associated with this key pair.
-	 *
-	 * @return keyID
-	 */
+	/// <summary>Return the keyID associated with this key pair.</summary>
+	/// <returns>keyID</returns>
 	public virtual long KeyId {
 		get {
 			return pub.KeyId;
 		}
 	}
 
-	/*
-	 * Return the {@link KeyIdentifier} associated with the public key.
-	 *
-	 * @return key identifier
-	 */
-	public virtual KeyIdentifier GetKeyIdentifier() {
-		return PublicKey.GetKeyIdentifier();
+	/// <summary>Return the <see cref="KeyIdentifier"/> associated with the public key.</summary>
+	/// <value>key identifier</value>
+	public virtual KeyIdentifier KeyIdentifier {
+		get {
+			return PublicKey.GetKeyIdentifier();
+		}
 	}
 
 	public virtual PgpPublicKey PublicKey {
@@ -60,14 +53,13 @@ public partial class PgpKeyPair {
 		}
 	}
 
-	/*
-	 * Return this PGP key pair as a subkey pair.
-	 * The public and private key packets get reconstructed into subkey packets.
-	 *
-	 * @param fingerPrintCalculator for fingerprint calculations
-	 * @return subkey pair
-	 * @throws PGPException if a subkey packet cannot be constructed properly
-	 */
+	/// <summary>
+	/// Return this PGP key pair as a subkey pair.
+	/// The public and private key packets get reconstructed into subkey packets.
+	/// </summary>
+	/// <param name="fingerPrintCalculator">for fingerprint calculations</param>
+	/// <returns>subkey pair</returns>
+	/// <exception cref="PgpException">if a subkey packet cannot be constructed properly</exception>
 	public virtual PgpKeyPair AsSubkey(IKeyFingerPrintCalculator fingerPrintCalculator) {
 		if (pub.PublicKeyPacket is PublicSubkeyPacket) {
 			return this;
@@ -78,7 +70,7 @@ public partial class PgpKeyPair {
 		PgpPrivateKey privateKey = null;
 		if (priv != null) {
 			// reconstruct private key using public subkey packet
-			privateKey = new PgpPrivateKey(pub.KeyId, pubSubPkt, priv.GetPrivateKeyDataPacket());
+			privateKey = new PgpPrivateKey(pub.KeyId, pubSubPkt, priv.PrivateKeyDataPacket);
 		}
 		return new PgpKeyPair(new PgpPublicKey(pubSubPkt, fingerPrintCalculator), privateKey);
 	}

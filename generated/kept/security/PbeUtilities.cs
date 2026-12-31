@@ -39,7 +39,7 @@ namespace Org.BouncyCastle.Security
             Algorithms["PKCS5SCHEME1"] = "Pkcs5scheme1";
             Algorithms["PKCS5SCHEME2"] = "Pkcs5scheme2";
             Algorithms["PBKDF2"] = "Pkcs5scheme2";
-            Algorithms[PkcsObjectIdentifiers.IdPbeS2.Id] = "Pkcs5scheme2";
+            Algorithms[IPkcsObjectIdentifiers.IdPbeS2.Id] = "Pkcs5scheme2";
             //algorithms[PkcsObjectIdentifiers.IdPbkdf2.Id] = "Pkcs5scheme2";
 
             // TODO[Pkcs8Generator]
@@ -49,60 +49,60 @@ namespace Org.BouncyCastle.Security
             //algorithms[NistObjectIdentifiers.IdAes256Cbc.Id] = "Pkcs5scheme2";
 
             Algorithms["PBEWITHMD2ANDDES-CBC"] = "PBEwithMD2andDES-CBC";
-            Algorithms[PkcsObjectIdentifiers.PbeWithMD2AndDesCbc.Id] = "PBEwithMD2andDES-CBC";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithMD2AndDesCbc.Id] = "PBEwithMD2andDES-CBC";
             Algorithms["PBEWITHMD2ANDRC2-CBC"] = "PBEwithMD2andRC2-CBC";
-            Algorithms[PkcsObjectIdentifiers.PbeWithMD2AndRC2Cbc.Id] = "PBEwithMD2andRC2-CBC";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithMD2AndRC2Cbc.Id] = "PBEwithMD2andRC2-CBC";
             Algorithms["PBEWITHMD5ANDDES-CBC"] = "PBEwithMD5andDES-CBC";
-            Algorithms[PkcsObjectIdentifiers.PbeWithMD5AndDesCbc.Id] = "PBEwithMD5andDES-CBC";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithMD5AndDesCbc.Id] = "PBEwithMD5andDES-CBC";
             Algorithms["PBEWITHMD5ANDRC2-CBC"] = "PBEwithMD5andRC2-CBC";
-            Algorithms[PkcsObjectIdentifiers.PbeWithMD5AndRC2Cbc.Id] = "PBEwithMD5andRC2-CBC";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithMD5AndRC2Cbc.Id] = "PBEwithMD5andRC2-CBC";
             Algorithms["PBEWITHSHA1ANDDES"] = "PBEwithSHA-1andDES-CBC";
             Algorithms["PBEWITHSHA-1ANDDES"] = "PBEwithSHA-1andDES-CBC";
             Algorithms["PBEWITHSHA1ANDDES-CBC"] = "PBEwithSHA-1andDES-CBC";
             Algorithms["PBEWITHSHA-1ANDDES-CBC"] = "PBEwithSHA-1andDES-CBC";
-            Algorithms[PkcsObjectIdentifiers.PbeWithSha1AndDesCbc.Id] = "PBEwithSHA-1andDES-CBC";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithSha1AndDesCbc.Id] = "PBEwithSHA-1andDES-CBC";
             Algorithms["PBEWITHSHA1ANDRC2"] = "PBEwithSHA-1andRC2-CBC";
             Algorithms["PBEWITHSHA-1ANDRC2"] = "PBEwithSHA-1andRC2-CBC";
             Algorithms["PBEWITHSHA1ANDRC2-CBC"] = "PBEwithSHA-1andRC2-CBC";
             Algorithms["PBEWITHSHA-1ANDRC2-CBC"] = "PBEwithSHA-1andRC2-CBC";
-            Algorithms[PkcsObjectIdentifiers.PbeWithSha1AndRC2Cbc.Id] = "PBEwithSHA-1andRC2-CBC";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithSha1AndRC2Cbc.Id] = "PBEwithSHA-1andRC2-CBC";
             Algorithms["PKCS12"] = "Pkcs12";
-            Algorithms[BCObjectIdentifiers.bc_pbe_sha1_pkcs12_aes128_cbc.Id] = "PBEwithSHA-1and128bitAES-CBC-BC";
-            Algorithms[BCObjectIdentifiers.bc_pbe_sha1_pkcs12_aes192_cbc.Id] = "PBEwithSHA-1and192bitAES-CBC-BC";
-            Algorithms[BCObjectIdentifiers.bc_pbe_sha1_pkcs12_aes256_cbc.Id] = "PBEwithSHA-1and256bitAES-CBC-BC";
-            Algorithms[BCObjectIdentifiers.bc_pbe_sha256_pkcs12_aes128_cbc.Id] = "PBEwithSHA-256and128bitAES-CBC-BC";
-            Algorithms[BCObjectIdentifiers.bc_pbe_sha256_pkcs12_aes192_cbc.Id] = "PBEwithSHA-256and192bitAES-CBC-BC";
-            Algorithms[BCObjectIdentifiers.bc_pbe_sha256_pkcs12_aes256_cbc.Id] = "PBEwithSHA-256and256bitAES-CBC-BC";
+            Algorithms[IBCObjectIdentifiers.bc_pbe_sha1_pkcs12_aes128_cbc.Id] = "PBEwithSHA-1and128bitAES-CBC-BC";
+            Algorithms[IBCObjectIdentifiers.bc_pbe_sha1_pkcs12_aes192_cbc.Id] = "PBEwithSHA-1and192bitAES-CBC-BC";
+            Algorithms[IBCObjectIdentifiers.bc_pbe_sha1_pkcs12_aes256_cbc.Id] = "PBEwithSHA-1and256bitAES-CBC-BC";
+            Algorithms[IBCObjectIdentifiers.bc_pbe_sha256_pkcs12_aes128_cbc.Id] = "PBEwithSHA-256and128bitAES-CBC-BC";
+            Algorithms[IBCObjectIdentifiers.bc_pbe_sha256_pkcs12_aes192_cbc.Id] = "PBEwithSHA-256and192bitAES-CBC-BC";
+            Algorithms[IBCObjectIdentifiers.bc_pbe_sha256_pkcs12_aes256_cbc.Id] = "PBEwithSHA-256and256bitAES-CBC-BC";
             Algorithms["PBEWITHSHAAND128BITRC4"] = "PBEwithSHA-1and128bitRC4";
             Algorithms["PBEWITHSHA1AND128BITRC4"] = "PBEwithSHA-1and128bitRC4";
             Algorithms["PBEWITHSHA-1AND128BITRC4"] = "PBEwithSHA-1and128bitRC4";
-            Algorithms[PkcsObjectIdentifiers.PbeWithShaAnd128BitRC4.Id] = "PBEwithSHA-1and128bitRC4";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithShaAnd128BitRC4.Id] = "PBEwithSHA-1and128bitRC4";
             Algorithms["PBEWITHSHAAND40BITRC4"] = "PBEwithSHA-1and40bitRC4";
             Algorithms["PBEWITHSHA1AND40BITRC4"] = "PBEwithSHA-1and40bitRC4";
             Algorithms["PBEWITHSHA-1AND40BITRC4"] = "PBEwithSHA-1and40bitRC4";
-            Algorithms[PkcsObjectIdentifiers.PbeWithShaAnd40BitRC4.Id] = "PBEwithSHA-1and40bitRC4";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithShaAnd40BitRC4.Id] = "PBEwithSHA-1and40bitRC4";
             Algorithms["PBEWITHSHAAND3-KEYDESEDE-CBC"] = "PBEwithSHA-1and3-keyDESEDE-CBC";
             Algorithms["PBEWITHSHAAND3-KEYTRIPLEDES-CBC"] = "PBEwithSHA-1and3-keyDESEDE-CBC";
             Algorithms["PBEWITHSHA1AND3-KEYDESEDE-CBC"] = "PBEwithSHA-1and3-keyDESEDE-CBC";
             Algorithms["PBEWITHSHA1AND3-KEYTRIPLEDES-CBC"] = "PBEwithSHA-1and3-keyDESEDE-CBC";
             Algorithms["PBEWITHSHA-1AND3-KEYDESEDE-CBC"] = "PBEwithSHA-1and3-keyDESEDE-CBC";
             Algorithms["PBEWITHSHA-1AND3-KEYTRIPLEDES-CBC"] = "PBEwithSHA-1and3-keyDESEDE-CBC";
-            Algorithms[PkcsObjectIdentifiers.PbeWithShaAnd3KeyTripleDesCbc.Id] = "PBEwithSHA-1and3-keyDESEDE-CBC";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithShaAnd3KeyTripleDesCbc.Id] = "PBEwithSHA-1and3-keyDESEDE-CBC";
             Algorithms["PBEWITHSHAAND2-KEYDESEDE-CBC"] = "PBEwithSHA-1and2-keyDESEDE-CBC";
             Algorithms["PBEWITHSHAAND2-KEYTRIPLEDES-CBC"] = "PBEwithSHA-1and2-keyDESEDE-CBC";
             Algorithms["PBEWITHSHA1AND2-KEYDESEDE-CBC"] = "PBEwithSHA-1and2-keyDESEDE-CBC";
             Algorithms["PBEWITHSHA1AND2-KEYTRIPLEDES-CBC"] = "PBEwithSHA-1and2-keyDESEDE-CBC";
             Algorithms["PBEWITHSHA-1AND2-KEYDESEDE-CBC"] = "PBEwithSHA-1and2-keyDESEDE-CBC";
             Algorithms["PBEWITHSHA-1AND2-KEYTRIPLEDES-CBC"] = "PBEwithSHA-1and2-keyDESEDE-CBC";
-            Algorithms[PkcsObjectIdentifiers.PbeWithShaAnd2KeyTripleDesCbc.Id] = "PBEwithSHA-1and2-keyDESEDE-CBC";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithShaAnd2KeyTripleDesCbc.Id] = "PBEwithSHA-1and2-keyDESEDE-CBC";
             Algorithms["PBEWITHSHAAND128BITRC2-CBC"] = "PBEwithSHA-1and128bitRC2-CBC";
             Algorithms["PBEWITHSHA1AND128BITRC2-CBC"] = "PBEwithSHA-1and128bitRC2-CBC";
             Algorithms["PBEWITHSHA-1AND128BITRC2-CBC"] = "PBEwithSHA-1and128bitRC2-CBC";
-            Algorithms[PkcsObjectIdentifiers.PbeWithShaAnd128BitRC2Cbc.Id] = "PBEwithSHA-1and128bitRC2-CBC";
+            Algorithms[IPkcsObjectIdentifiers.PbeWithShaAnd128BitRC2Cbc.Id] = "PBEwithSHA-1and128bitRC2-CBC";
             Algorithms["PBEWITHSHAAND40BITRC2-CBC"] = "PBEwithSHA-1and40bitRC2-CBC";
             Algorithms["PBEWITHSHA1AND40BITRC2-CBC"] = "PBEwithSHA-1and40bitRC2-CBC";
             Algorithms["PBEWITHSHA-1AND40BITRC2-CBC"] = "PBEwithSHA-1and40bitRC2-CBC";
-            Algorithms[PkcsObjectIdentifiers.PbewithShaAnd40BitRC2Cbc.Id] = "PBEwithSHA-1and40bitRC2-CBC";
+            Algorithms[IPkcsObjectIdentifiers.PbewithShaAnd40BitRC2Cbc.Id] = "PBEwithSHA-1and40bitRC2-CBC";
             Algorithms["PBEWITHSHAAND128BITAES-CBC-BC"] = "PBEwithSHA-1and128bitAES-CBC-BC";
             Algorithms["PBEWITHSHA1AND128BITAES-CBC-BC"] = "PBEwithSHA-1and128bitAES-CBC-BC";
             Algorithms["PBEWITHSHA-1AND128BITAES-CBC-BC"] = "PBEwithSHA-1and128bitAES-CBC-BC";
@@ -124,25 +124,25 @@ namespace Org.BouncyCastle.Security
             Algorithms["PBEWITHSHAANDTWOFISH-CBC"] = "PBEwithSHA-1andTWOFISH-CBC";
             Algorithms["PBEWITHHMACSHA1"] = "PBEwithHmacSHA-1";
             Algorithms["PBEWITHHMACSHA-1"] = "PBEwithHmacSHA-1";
-            Algorithms[OiwObjectIdentifiers.IdSha1.Id] = "PBEwithHmacSHA-1";
+            Algorithms[IOiwObjectIdentifiers.IdSha1.Id] = "PBEwithHmacSHA-1";
             Algorithms["PBEWITHHMACSHA224"] = "PBEwithHmacSHA-224";
             Algorithms["PBEWITHHMACSHA-224"] = "PBEwithHmacSHA-224";
-            Algorithms[NistObjectIdentifiers.IdSha224.Id] = "PBEwithHmacSHA-224";
+            Algorithms[INistObjectIdentifiers.IdSha224.Id] = "PBEwithHmacSHA-224";
             Algorithms["PBEWITHHMACSHA256"] = "PBEwithHmacSHA-256";
             Algorithms["PBEWITHHMACSHA-256"] = "PBEwithHmacSHA-256";
-            Algorithms[NistObjectIdentifiers.IdSha256.Id] = "PBEwithHmacSHA-256";
+            Algorithms[INistObjectIdentifiers.IdSha256.Id] = "PBEwithHmacSHA-256";
             Algorithms["PBEWITHHMACSHA384"] = "PBEwithHmacSHA-384";
             Algorithms["PBEWITHHMACSHA-384"] = "PBEwithHmacSHA-384";
-            Algorithms[NistObjectIdentifiers.IdSha384.Id] = "PBEwithHmacSHA-384";
+            Algorithms[INistObjectIdentifiers.IdSha384.Id] = "PBEwithHmacSHA-384";
             Algorithms["PBEWITHHMACSHA512"] = "PBEwithHmacSHA-512";
             Algorithms["PBEWITHHMACSHA-512"] = "PBEwithHmacSHA-512";
-            Algorithms[NistObjectIdentifiers.IdSha512.Id] = "PBEwithHmacSHA-512";
+            Algorithms[INistObjectIdentifiers.IdSha512.Id] = "PBEwithHmacSHA-512";
             Algorithms["PBEWITHHMACRIPEMD128"] = "PBEwithHmacRipeMD128";
-            Algorithms[TeleTrusTObjectIdentifiers.RipeMD128.Id] = "PBEwithHmacRipeMD128";
+            Algorithms[ITeleTrusTObjectIdentifiers.RipeMD128.Id] = "PBEwithHmacRipeMD128";
             Algorithms["PBEWITHHMACRIPEMD160"] = "PBEwithHmacRipeMD160";
-            Algorithms[TeleTrusTObjectIdentifiers.RipeMD160.Id] = "PBEwithHmacRipeMD160";
+            Algorithms[ITeleTrusTObjectIdentifiers.RipeMD160.Id] = "PBEwithHmacRipeMD160";
             Algorithms["PBEWITHHMACRIPEMD256"] = "PBEwithHmacRipeMD256";
-            Algorithms[TeleTrusTObjectIdentifiers.RipeMD256.Id] = "PBEwithHmacRipeMD256";
+            Algorithms[ITeleTrusTObjectIdentifiers.RipeMD256.Id] = "PBEwithHmacRipeMD256";
             Algorithms["PBEWITHHMACTIGER"] = "PBEwithHmacTiger";
 
             Algorithms["PBEWITHMD5AND128BITAES-CBC-OPENSSL"] = "PBEwithMD5and128bitAES-CBC-OpenSSL";
@@ -186,27 +186,27 @@ namespace Org.BouncyCastle.Security
             AlgorithmType["PBEwithMD5and192bitAES-CBC-OpenSSL"] = OpenSsl;
             AlgorithmType["PBEwithMD5and256bitAES-CBC-OpenSSL"] = OpenSsl;
 
-            Oids["PBEwithMD2andDES-CBC"] = PkcsObjectIdentifiers.PbeWithMD2AndDesCbc;
-            Oids["PBEwithMD2andRC2-CBC"] = PkcsObjectIdentifiers.PbeWithMD2AndRC2Cbc;
-            Oids["PBEwithMD5andDES-CBC"] = PkcsObjectIdentifiers.PbeWithMD5AndDesCbc;
-            Oids["PBEwithMD5andRC2-CBC"] = PkcsObjectIdentifiers.PbeWithMD5AndRC2Cbc;
-            Oids["PBEwithSHA-1andDES-CBC"] = PkcsObjectIdentifiers.PbeWithSha1AndDesCbc;
-            Oids["PBEwithSHA-1andRC2-CBC"] = PkcsObjectIdentifiers.PbeWithSha1AndRC2Cbc;
-            Oids["PBEwithSHA-1and128bitRC4"] = PkcsObjectIdentifiers.PbeWithShaAnd128BitRC4;
-            Oids["PBEwithSHA-1and40bitRC4"] = PkcsObjectIdentifiers.PbeWithShaAnd40BitRC4;
-            Oids["PBEwithSHA-1and3-keyDESEDE-CBC"] = PkcsObjectIdentifiers.PbeWithShaAnd3KeyTripleDesCbc;
-            Oids["PBEwithSHA-1and2-keyDESEDE-CBC"] = PkcsObjectIdentifiers.PbeWithShaAnd2KeyTripleDesCbc;
-            Oids["PBEwithSHA-1and128bitRC2-CBC"] = PkcsObjectIdentifiers.PbeWithShaAnd128BitRC2Cbc;
-            Oids["PBEwithSHA-1and40bitRC2-CBC"] = PkcsObjectIdentifiers.PbewithShaAnd40BitRC2Cbc;
-            Oids["PBEwithHmacSHA-1"] = OiwObjectIdentifiers.IdSha1;
-            Oids["PBEwithHmacSHA-224"] = NistObjectIdentifiers.IdSha224;
-            Oids["PBEwithHmacSHA-256"] = NistObjectIdentifiers.IdSha256;
-            Oids["PBEwithHmacSHA-384"] = NistObjectIdentifiers.IdSha384;
-            Oids["PBEwithHmacSHA-512"] = NistObjectIdentifiers.IdSha512;
-            Oids["PBEwithHmacRipeMD128"] = TeleTrusTObjectIdentifiers.RipeMD128;
-            Oids["PBEwithHmacRipeMD160"] = TeleTrusTObjectIdentifiers.RipeMD160;
-            Oids["PBEwithHmacRipeMD256"] = TeleTrusTObjectIdentifiers.RipeMD256;
-            Oids["Pkcs5scheme2"] = PkcsObjectIdentifiers.IdPbeS2;
+            Oids["PBEwithMD2andDES-CBC"] = IPkcsObjectIdentifiers.PbeWithMD2AndDesCbc;
+            Oids["PBEwithMD2andRC2-CBC"] = IPkcsObjectIdentifiers.PbeWithMD2AndRC2Cbc;
+            Oids["PBEwithMD5andDES-CBC"] = IPkcsObjectIdentifiers.PbeWithMD5AndDesCbc;
+            Oids["PBEwithMD5andRC2-CBC"] = IPkcsObjectIdentifiers.PbeWithMD5AndRC2Cbc;
+            Oids["PBEwithSHA-1andDES-CBC"] = IPkcsObjectIdentifiers.PbeWithSha1AndDesCbc;
+            Oids["PBEwithSHA-1andRC2-CBC"] = IPkcsObjectIdentifiers.PbeWithSha1AndRC2Cbc;
+            Oids["PBEwithSHA-1and128bitRC4"] = IPkcsObjectIdentifiers.PbeWithShaAnd128BitRC4;
+            Oids["PBEwithSHA-1and40bitRC4"] = IPkcsObjectIdentifiers.PbeWithShaAnd40BitRC4;
+            Oids["PBEwithSHA-1and3-keyDESEDE-CBC"] = IPkcsObjectIdentifiers.PbeWithShaAnd3KeyTripleDesCbc;
+            Oids["PBEwithSHA-1and2-keyDESEDE-CBC"] = IPkcsObjectIdentifiers.PbeWithShaAnd2KeyTripleDesCbc;
+            Oids["PBEwithSHA-1and128bitRC2-CBC"] = IPkcsObjectIdentifiers.PbeWithShaAnd128BitRC2Cbc;
+            Oids["PBEwithSHA-1and40bitRC2-CBC"] = IPkcsObjectIdentifiers.PbewithShaAnd40BitRC2Cbc;
+            Oids["PBEwithHmacSHA-1"] = IOiwObjectIdentifiers.IdSha1;
+            Oids["PBEwithHmacSHA-224"] = INistObjectIdentifiers.IdSha224;
+            Oids["PBEwithHmacSHA-256"] = INistObjectIdentifiers.IdSha256;
+            Oids["PBEwithHmacSHA-384"] = INistObjectIdentifiers.IdSha384;
+            Oids["PBEwithHmacSHA-512"] = INistObjectIdentifiers.IdSha512;
+            Oids["PBEwithHmacRipeMD128"] = ITeleTrusTObjectIdentifiers.RipeMD128;
+            Oids["PBEwithHmacRipeMD160"] = ITeleTrusTObjectIdentifiers.RipeMD160;
+            Oids["PBEwithHmacRipeMD256"] = ITeleTrusTObjectIdentifiers.RipeMD256;
+            Oids["Pkcs5scheme2"] = IPkcsObjectIdentifiers.IdPbeS2;
         }
 
         internal static PbeParametersGenerator MakePbeGenerator(string type, IDigest digest, byte[] key, byte[] salt,
@@ -322,12 +322,12 @@ namespace Org.BouncyCastle.Security
             DerObjectIdentifier hashAlgorithm, byte[] salt, int iterationCount, SecureRandom secureRandom)
         {
             EncryptionScheme encryptionScheme;
-            if (NistObjectIdentifiers.IdAes128Cbc.Equals(cipherAlgorithm) ||
-                NistObjectIdentifiers.IdAes192Cbc.Equals(cipherAlgorithm) ||
-                NistObjectIdentifiers.IdAes256Cbc.Equals(cipherAlgorithm) ||
-                NistObjectIdentifiers.IdAes128Cfb.Equals(cipherAlgorithm) ||
-                NistObjectIdentifiers.IdAes192Cfb.Equals(cipherAlgorithm) ||
-                NistObjectIdentifiers.IdAes256Cfb.Equals(cipherAlgorithm))
+            if (INistObjectIdentifiers.IdAes128Cbc.Equals(cipherAlgorithm) ||
+                INistObjectIdentifiers.IdAes192Cbc.Equals(cipherAlgorithm) ||
+                INistObjectIdentifiers.IdAes256Cbc.Equals(cipherAlgorithm) ||
+                INistObjectIdentifiers.IdAes128Cfb.Equals(cipherAlgorithm) ||
+                INistObjectIdentifiers.IdAes192Cfb.Equals(cipherAlgorithm) ||
+                INistObjectIdentifiers.IdAes256Cfb.Equals(cipherAlgorithm))
             {
                 byte[] iv = SecureRandom.GetNextBytes(secureRandom, 16);
                 encryptionScheme = new EncryptionScheme(cipherAlgorithm, DerOctetString.WithContents(iv));
@@ -339,7 +339,7 @@ namespace Org.BouncyCastle.Security
 
             var prf = DefaultMacAlgorithmFinder.Instance.Find(hashAlgorithm);
             var pbkdf2Params = new Pbkdf2Params(salt, iterationCount, prf);
-            var keyDerivationFunc = new KeyDerivationFunc(PkcsObjectIdentifiers.IdPbkdf2, pbkdf2Params);
+            var keyDerivationFunc = new KeyDerivationFunc(IPkcsObjectIdentifiers.IdPbkdf2, pbkdf2Params);
 
             return new PbeS2Parameters(keyDerivationFunc, encryptionScheme);
         }
@@ -451,7 +451,7 @@ namespace Org.BouncyCastle.Security
                 Asn1Object encParams = encScheme.Parameters.ToAsn1Object();
 
                 KeyDerivationFunc keyDerivationFunc = s2p.KeyDerivationFunc;
-                if (!PkcsObjectIdentifiers.IdPbkdf2.Equals(keyDerivationFunc.Algorithm))
+                if (!IPkcsObjectIdentifiers.IdPbkdf2.Equals(keyDerivationFunc.Algorithm))
                 {
                     throw new SecurityUtilityException(
                         "PBES2 key derivation function " + keyDerivationFunc.Algorithm + " not supported.");
@@ -461,7 +461,7 @@ namespace Org.BouncyCastle.Security
                 IDigest digest = DigestUtilities.GetDigest(pbeParams.Prf.Algorithm);
 
                 byte[] iv;
-                if (encOid.Equals(PkcsObjectIdentifiers.RC2Cbc)) // PKCS5.B.2.3
+                if (encOid.Equals(IPkcsObjectIdentifiers.RC2Cbc)) // PKCS5.B.2.3
                 {
                     RC2CbcParameter rc2Params = RC2CbcParameter.GetInstance(encParams);
                     iv = rc2Params.GetIV();
@@ -497,7 +497,7 @@ namespace Org.BouncyCastle.Security
             }
             else if (Platform.StartsWith(mechanism, "PBEwithSHA-1"))
             {
-                IDigest sha1 = DigestUtilities.GetDigest(OiwObjectIdentifiers.IdSha1);
+                IDigest sha1 = DigestUtilities.GetDigest(IOiwObjectIdentifiers.IdSha1);
                 PbeParametersGenerator generator = MakePbeGenerator(AlgorithmType[mechanism], sha1, keyBytes, salt,
                     iterationCount);
 
@@ -548,7 +548,7 @@ namespace Org.BouncyCastle.Security
             }
             else if (Platform.StartsWith(mechanism, "PBEwithSHA-256"))
             {
-                IDigest sha256 = DigestUtilities.GetDigest(NistObjectIdentifiers.IdSha256);
+                IDigest sha256 = DigestUtilities.GetDigest(INistObjectIdentifiers.IdSha256);
                 PbeParametersGenerator generator = MakePbeGenerator(AlgorithmType[mechanism], sha256, keyBytes, salt,
                     iterationCount);
 
@@ -567,7 +567,7 @@ namespace Org.BouncyCastle.Security
             }
             else if (Platform.StartsWith(mechanism, "PBEwithMD5"))
             {
-                IDigest md5 = DigestUtilities.GetDigest(PkcsObjectIdentifiers.MD5);
+                IDigest md5 = DigestUtilities.GetDigest(IPkcsObjectIdentifiers.Md5);
                 PbeParametersGenerator generator = MakePbeGenerator(AlgorithmType[mechanism], md5, keyBytes, salt,
                     iterationCount);
 
@@ -594,7 +594,7 @@ namespace Org.BouncyCastle.Security
             }
             else if (Platform.StartsWith(mechanism, "PBEwithMD2"))
             {
-                IDigest md2 = DigestUtilities.GetDigest(PkcsObjectIdentifiers.MD2);
+                IDigest md2 = DigestUtilities.GetDigest(IPkcsObjectIdentifiers.Md2);
                 PbeParametersGenerator generator = MakePbeGenerator(AlgorithmType[mechanism], md2, keyBytes, salt,
                     iterationCount);
                 if (mechanism.Equals("PBEwithMD2andDES-CBC"))
@@ -763,7 +763,7 @@ namespace Org.BouncyCastle.Security
                 return parameters;
 
             if (parameters is ParametersWithIV withIV)
-                return new ParametersWithIV(FixDesParity(withIV.Parameters), withIV.GetIV());
+                return new ParametersWithIV(FixDesParity(withIV.Parameters), withIV.IV);
 
             return FixDesParity(parameters);
         }

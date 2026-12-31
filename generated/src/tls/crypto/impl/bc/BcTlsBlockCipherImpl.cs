@@ -4,9 +4,9 @@ using Org.BouncyCastle.Sharpen;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
-using TlsBlockCipherImpl = Org.BouncyCastle.Tls.Crypto.Impl.TlsBlockCipherImpl;
+using ITlsBlockCipherImpl = Org.BouncyCastle.Tls.Crypto.Impl.ITlsBlockCipherImpl;
 
-internal sealed partial class BcTlsBlockCipherImpl : TlsBlockCipherImpl {
+internal sealed partial class BcTlsBlockCipherImpl : ITlsBlockCipherImpl {
 	private readonly bool m_isEncrypting;
 
 	private readonly IBlockCipher m_cipher;
@@ -34,7 +34,9 @@ internal sealed partial class BcTlsBlockCipherImpl : TlsBlockCipherImpl {
 		return inputLength;
 	}
 
-	public int GetBlockSize() {
-		return m_cipher.GetBlockSize();
+	public int BlockSize {
+		get {
+			return m_cipher.GetBlockSize();
+		}
 	}
 }

@@ -1,36 +1,37 @@
 namespace Org.BouncyCastle.Asn1.Cms;
 
 using Org.BouncyCastle.Sharpen;
-using Asn1SequenceParser = Org.BouncyCastle.Asn1.Asn1SequenceParser;
-using Asn1TaggedObjectParser = Org.BouncyCastle.Asn1.Asn1TaggedObjectParser;
+using IAsn1SequenceParser = Org.BouncyCastle.Asn1.IAsn1SequenceParser;
+using IAsn1TaggedObjectParser = Org.BouncyCastle.Asn1.IAsn1TaggedObjectParser;
 using Asn1Utilities = Org.BouncyCastle.Asn1.Asn1Utilities;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using IAsn1Convertible = Org.BouncyCastle.Asn1.IAsn1Convertible;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-3">RFC 5652</a> {@link ContentInfo} object parser.
- *
- * <pre>
- * ContentInfo ::= SEQUENCE {
- *     contentType ContentType,
- *     content [0] EXPLICIT ANY DEFINED BY contentType OPTIONAL }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-3">RFC 5652</see> <see cref="ContentInfo"/> object parser.
+/// </summary>
+/// <remarks>
+/// <code>
+/// ContentInfo ::= SEQUENCE {
+///     contentType ContentType,
+///     content [0] EXPLICIT ANY DEFINED BY contentType OPTIONAL }
+/// </code>
+/// </remarks>
 public partial class ContentInfoParser {
 	private DerObjectIdentifier contentType;
 
-	private Asn1TaggedObjectParser content;
+	private IAsn1TaggedObjectParser content;
 
-	public ContentInfoParser(Asn1SequenceParser seq) {
+	public ContentInfoParser(IAsn1SequenceParser seq) {
 		contentType = (DerObjectIdentifier)seq.ReadObject();
 		if (contentType == null) {
 			throw new System.IO.IOException("ContentInfo missing contentType");
 		}
 		IAsn1Convertible next = seq.ReadObject();
-		if (next != null && !(next is Asn1TaggedObjectParser)) {
+		if (next != null && !(next is IAsn1TaggedObjectParser)) {
 			throw new System.IO.IOException("ContentInfo has an unexpected element where content [0] is expected");
 		}
-		content = (Asn1TaggedObjectParser)next;
+		content = (IAsn1TaggedObjectParser)next;
 	}
 
 	public virtual DerObjectIdentifier ContentType {

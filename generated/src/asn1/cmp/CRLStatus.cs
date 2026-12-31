@@ -8,11 +8,11 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using Time = Org.BouncyCastle.Asn1.X509.Time;
 
-/*
- * CRLStatus ::= SEQUENCE {
- * source       CRLSource,
- * thisUpdate   Time OPTIONAL }
- */
+/// <summary>
+/// CRLStatus ::= SEQUENCE {
+/// source       CRLSource,
+/// thisUpdate   Time OPTIONAL }
+/// </summary>
 public partial class CrlStatus : Asn1Encodable {
 	private readonly CrlSource source;
 
@@ -60,9 +60,7 @@ public partial class CrlStatus : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @deprecated Use {@link #getThisUpdate()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="CrlStatus.ThisUpdate"/> instead.</remarks>
 	public virtual Time GetTime() {
 		return thisUpdate;
 	}

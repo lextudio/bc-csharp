@@ -55,7 +55,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
                 if (!(obj is PgpSecretKeyRing pgpSecret))
                     throw new PgpException(Platform.GetTypeName(obj) + " found where PgpSecretKeyRing expected");
 
-                long key = pgpSecret.GetPublicKey().KeyId;
+                long key = pgpSecret.PublicKey.KeyId;
                 m_secretRings.Add(key, pgpSecret);
                 m_order.Add(key);
             }
@@ -102,7 +102,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
 
             foreach (PgpSecretKeyRing secRing in KeyRings)
             {
-                foreach (string nextUserID in secRing.GetSecretKey().UserIds)
+                foreach (string nextUserID in secRing.SecretKey.UserIds)
                 {
                     if (matchPartial)
                     {
@@ -158,11 +158,12 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
         }
 
         /// <summary>Return the encoded.</summary>
-        public byte[] GetEncoded()
-        {
-            MemoryStream bOut = new MemoryStream();
-            Encode(bOut);
-            return bOut.ToArray();
+        public byte[] Encoded {
+        	get {
+	            MemoryStream bOut = new MemoryStream();
+	            Encode(bOut);
+	            return bOut.ToArray();
+	        }
         }
 
         /// <summary>Write the encoding of this object.</summary>
@@ -190,7 +191,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
         public static PgpSecretKeyRingBundle AddSecretKeyRing(PgpSecretKeyRingBundle bundle,
             PgpSecretKeyRing secretKeyRing)
         {
-            long key = secretKeyRing.GetPublicKey().KeyId;
+            long key = secretKeyRing.PublicKey.KeyId;
 
             if (bundle.m_secretRings.ContainsKey(key))
                 throw new ArgumentException("Collection already contains a key with a keyId for the passed in ring.");
@@ -215,7 +216,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
         public static PgpSecretKeyRingBundle RemoveSecretKeyRing(PgpSecretKeyRingBundle bundle,
             PgpSecretKeyRing secretKeyRing)
         {
-            long key = secretKeyRing.GetPublicKey().KeyId;
+            long key = secretKeyRing.PublicKey.KeyId;
 
             if (!bundle.m_secretRings.ContainsKey(key))
                 throw new ArgumentException("Collection does not contain a key with a keyId for the passed in ring.");

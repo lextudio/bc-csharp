@@ -3,15 +3,15 @@ namespace Org.BouncyCastle.Crypto.Modes.Kgcm;
 using Org.BouncyCastle.Sharpen;
 using Interleave = Org.BouncyCastle.Math.Raw.Interleave;
 
-/*
- * Utilities for the GF(2^m) field with corresponding extension polynomial:
- * <pre>
- * GF (2^512) -&gt; x^512 + x^8 + x^5 + x^2 + 1
- * </pre>
- * The representation is little-endian arrays of 64-bit words
- */
+/// <summary>Utilities for the GF(2^m) field with corresponding extension polynomial:</summary>
+/// <remarks>
+/// <code>
+/// GF (2^512) -&gt; x^512 + x^8 + x^5 + x^2 + 1
+/// </code>
+/// The representation is little-endian arrays of 64-bit words
+/// </remarks>
 public partial class KgcmUtil_512 {
-	public const int SIZE = 8;
+	public const int Size = 8;
 
 	public static void Add(long[] x, long[] y, long[] z) {
 		z[0] = x[0] ^ y[0];
@@ -174,15 +174,15 @@ public partial class KgcmUtil_512 {
 	}
 
 	public static void Square(long[] x, long[] z) {
-		long[] t = new long[SIZE << 1];
-		for (int i = 0; i < SIZE; ++i) {
+		long[] t = new long[Size << 1];
+		for (int i = 0; i < Size; ++i) {
 			Interleave.Expand64To128(unchecked((ulong)(x[i])), (ulong[])(object)(t), i << 1);
 		}
-		int j = SIZE << 1;
-		while (--j >= SIZE) {
+		int j = Size << 1;
+		while (--j >= Size) {
 			long n = t[j];
-			t[j - SIZE] ^= n ^ (n << 2) ^ (n << 5) ^ (n << 8);
-			t[j - SIZE + 1] ^= (n >>> 62) ^ (n >>> 59) ^ (n >>> 56);
+			t[j - Size] ^= n ^ (n << 2) ^ (n << 5) ^ (n << 8);
+			t[j - Size + 1] ^= (n >>> 62) ^ (n >>> 59) ^ (n >>> 56);
 		}
 		Copy(t, z);
 	}

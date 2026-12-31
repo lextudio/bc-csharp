@@ -6,13 +6,13 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * OcspListID ::=  SEQUENCE {
- *    ocspResponses  SEQUENCE OF OcspResponsesID
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// OcspListID ::=  SEQUENCE {
+///    ocspResponses  SEQUENCE OF OcspResponsesID
+/// }
+/// </code>
+/// </summary>
 public partial class OcspListID : Asn1Encodable {
 	private Asn1Sequence ocspResponses;
 
@@ -31,7 +31,7 @@ public partial class OcspListID : Asn1Encodable {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		this.ocspResponses = (Asn1Sequence)seq.GetObjectAt(0);
-		Enumeration<object> e = this.ocspResponses.GetObjects();
+		Enumeration<object> e = this.ocspResponses.Objects;
 		while (e.HasMoreElements()) {
 			OcspResponsesID.GetInstance(e.NextElement());
 		}
@@ -41,12 +41,14 @@ public partial class OcspListID : Asn1Encodable {
 		this.ocspResponses = new DerSequence(ocspResponses);
 	}
 
-	public virtual OcspResponsesID[] GetOcspResponses() {
-		OcspResponsesID[] result = new OcspResponsesID[this.ocspResponses.Count];
-		for (int idx = 0; idx < result.Length; idx++) {
-			result[idx] = OcspResponsesID.GetInstance(this.ocspResponses.GetObjectAt(idx));
+	public virtual OcspResponsesID[] OcspResponses {
+		get {
+			OcspResponsesID[] result = new OcspResponsesID[this.ocspResponses.Count];
+			for (int idx = 0; idx < result.Length; idx++) {
+				result[idx] = OcspResponsesID.GetInstance(this.ocspResponses.GetObjectAt(idx));
+			}
+			return result;
 		}
-		return result;
 	}
 
 	public override Asn1Object ToAsn1Object() {

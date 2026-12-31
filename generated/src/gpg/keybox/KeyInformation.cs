@@ -45,19 +45,27 @@ public partial class KeyInformation {
 		return new KeyInformation(fingerPrint, offsetToKeyID, keyFlags, filler, keyID);
 	}
 
-	public virtual byte[] GetFingerprint() {
-		return Arrays.Clone(fingerprint);
+	public virtual byte[] Fingerprint {
+		get {
+			return Arrays.Clone(fingerprint);
+		}
 	}
 
-	public virtual int GetKeyFlags() {
-		return keyFlags;
+	public virtual int KeyFlags {
+		get {
+			return keyFlags;
+		}
 	}
 
-	public virtual byte[] GetFiller() {
-		return Arrays.Clone(filler);
+	public virtual byte[] Filler {
+		get {
+			return Arrays.Clone(filler);
+		}
 	}
 
-	public virtual byte[] GetKeyID() {
-		return Arrays.Clone(keyID);
+	public virtual byte[] KeyID {
+		get {
+			return Arrays.Clone(keyID);
+		}
 	}
 }

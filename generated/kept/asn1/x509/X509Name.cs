@@ -42,7 +42,7 @@ namespace Org.BouncyCastle.Asn1.X509
         /**
         * organizational unit name - StringType(SIZE(1..64))
         */
-        public static readonly DerObjectIdentifier OU = new DerObjectIdentifier("2.5.4.11");
+        public static readonly DerObjectIdentifier Ou = new DerObjectIdentifier("2.5.4.11");
 
         /**
         * Title
@@ -52,7 +52,7 @@ namespace Org.BouncyCastle.Asn1.X509
         /**
         * common name - StringType(SIZE(1..64))
         */
-        public static readonly DerObjectIdentifier CN = new DerObjectIdentifier("2.5.4.3");
+        public static readonly DerObjectIdentifier Cn = new DerObjectIdentifier("2.5.4.3");
 
         /**
         * street - StringType(SIZE(1..64))
@@ -72,7 +72,7 @@ namespace Org.BouncyCastle.Asn1.X509
         /**
         * state, or province name - StringType(SIZE(1..64))
         */
-        public static readonly DerObjectIdentifier ST = new DerObjectIdentifier("2.5.4.8");
+        public static readonly DerObjectIdentifier St = new DerObjectIdentifier("2.5.4.8");
 
         /**
         * Naming attributes of type X520name
@@ -116,29 +116,29 @@ namespace Org.BouncyCastle.Asn1.X509
         /**
          * RFC 3039 DateOfBirth - GeneralizedTime - YYYYMMDD000000Z
          */
-        public static readonly DerObjectIdentifier DateOfBirth = X509ObjectIdentifiers.id_pda.Branch("1");
+        public static readonly DerObjectIdentifier DateOfBirth = IX509ObjectIdentifiers.id_pda.Branch("1");
 
         /**
          * RFC 3039 PlaceOfBirth - DirectoryString(SIZE(1..128)
          */
-        public static readonly DerObjectIdentifier PlaceOfBirth = X509ObjectIdentifiers.id_pda.Branch("2");
+        public static readonly DerObjectIdentifier PlaceOfBirth = IX509ObjectIdentifiers.id_pda.Branch("2");
 
         /**
          * RFC 3039 DateOfBirth - PrintableString (SIZE(1)) -- "M", "F", "m" or "f"
          */
-        public static readonly DerObjectIdentifier Gender = X509ObjectIdentifiers.id_pda.Branch("3");
+        public static readonly DerObjectIdentifier Gender = IX509ObjectIdentifiers.id_pda.Branch("3");
 
         /**
          * RFC 3039 CountryOfCitizenship - PrintableString (SIZE (2)) -- ISO 3166
          * codes only
          */
-        public static readonly DerObjectIdentifier CountryOfCitizenship = X509ObjectIdentifiers.id_pda.Branch("4");
+        public static readonly DerObjectIdentifier CountryOfCitizenship = IX509ObjectIdentifiers.id_pda.Branch("4");
 
         /**
          * RFC 3039 CountryOfCitizenship - PrintableString (SIZE (2)) -- ISO 3166
          * codes only
          */
-        public static readonly DerObjectIdentifier CountryOfResidence = X509ObjectIdentifiers.id_pda.Branch("5");
+        public static readonly DerObjectIdentifier CountryOfResidence = IX509ObjectIdentifiers.id_pda.Branch("5");
 
         /**
          * ISIS-MTT NameAtBirth - DirectoryString(SIZE(1..64)
@@ -159,30 +159,30 @@ namespace Org.BouncyCastle.Asn1.X509
         /**
          * id-at-telephoneNumber
          */
-        public static readonly DerObjectIdentifier TelephoneNumber = X509ObjectIdentifiers.id_at_telephoneNumber;
+        public static readonly DerObjectIdentifier TelephoneNumber = IX509ObjectIdentifiers.id_at_telephoneNumber;
 
         /**
          * id-at-organizationIdentifier
          */
-        public static readonly DerObjectIdentifier OrganizationIdentifier = X509ObjectIdentifiers.id_at_organizationIdentifier;
+        public static readonly DerObjectIdentifier OrganizationIdentifier = IX509ObjectIdentifiers.id_at_organizationIdentifier;
 
         /**
          * id-at-name
          */
-        public static readonly DerObjectIdentifier Name = X509ObjectIdentifiers.id_at_name;
+        public static readonly DerObjectIdentifier Name = IX509ObjectIdentifiers.id_at_name;
 
         /**
         * Email address (RSA PKCS#9 extension) - IA5String.
         * <p>Note: if you're trying to be ultra orthodox, don't use this! It shouldn't be in here.</p>
         */
-        public static readonly DerObjectIdentifier EmailAddress = PkcsObjectIdentifiers.Pkcs9AtEmailAddress;
+        public static readonly DerObjectIdentifier EmailAddress = IPkcsObjectIdentifiers.Pkcs9AtEmailAddress;
 
         /**
         * more from PKCS#9
         */
-        public static readonly DerObjectIdentifier UnstructuredName = PkcsObjectIdentifiers.Pkcs9AtUnstructuredName;
+        public static readonly DerObjectIdentifier UnstructuredName = IPkcsObjectIdentifiers.Pkcs9AtUnstructuredName;
         /// <summary>The object identifier <c>1.2.840.113549.1.9.8</c>.</summary>
-        public static readonly DerObjectIdentifier UnstructuredAddress = PkcsObjectIdentifiers.Pkcs9AtUnstructuredAddress;
+        public static readonly DerObjectIdentifier UnstructuredAddress = IPkcsObjectIdentifiers.Pkcs9AtUnstructuredAddress;
 
         /**
         * email address in Verisign certificates
@@ -192,13 +192,13 @@ namespace Org.BouncyCastle.Asn1.X509
         /*
         * others...
         */
-        public static readonly DerObjectIdentifier DC = new DerObjectIdentifier("0.9.2342.19200300.100.1.25");
+        public static readonly DerObjectIdentifier Dc = new DerObjectIdentifier("0.9.2342.19200300.100.1.25");
 
         /**
         * LDAP User id.
         */
         // TODO[api] Change to 'Uid'
-        public static readonly DerObjectIdentifier UID = new DerObjectIdentifier("0.9.2342.19200300.100.1.1");
+        public static readonly DerObjectIdentifier Uid = new DerObjectIdentifier("0.9.2342.19200300.100.1.1");
 
         /**
          * CA/Browser Forum https://cabforum.org/uploads/CA-Browser-Forum-BR-v2.0.0.pdf, Table 78
@@ -273,14 +273,14 @@ namespace Org.BouncyCastle.Asn1.X509
             DefaultSymbolsInternal.Add(C, "C");
             DefaultSymbolsInternal.Add(O, "O");
             DefaultSymbolsInternal.Add(T, "T");
-            DefaultSymbolsInternal.Add(OU, "OU");
-            DefaultSymbolsInternal.Add(CN, "CN");
+            DefaultSymbolsInternal.Add(Ou, "OU");
+            DefaultSymbolsInternal.Add(Cn, "CN");
             DefaultSymbolsInternal.Add(L, "L");
-            DefaultSymbolsInternal.Add(ST, "ST");
+            DefaultSymbolsInternal.Add(St, "ST");
             DefaultSymbolsInternal.Add(SerialNumber, "SERIALNUMBER");
             DefaultSymbolsInternal.Add(EmailAddress, "E");
-            DefaultSymbolsInternal.Add(DC, "DC");
-            DefaultSymbolsInternal.Add(UID, "UID");
+            DefaultSymbolsInternal.Add(Dc, "DC");
+            DefaultSymbolsInternal.Add(Uid, "UID");
             DefaultSymbolsInternal.Add(Street, "STREET");
             DefaultSymbolsInternal.Add(Surname, "SURNAME");
             DefaultSymbolsInternal.Add(GivenName, "GIVENNAME");
@@ -311,39 +311,39 @@ namespace Org.BouncyCastle.Asn1.X509
 
             RFC2253SymbolsInternal.Add(C, "C");
             RFC2253SymbolsInternal.Add(O, "O");
-            RFC2253SymbolsInternal.Add(OU, "OU");
-            RFC2253SymbolsInternal.Add(CN, "CN");
+            RFC2253SymbolsInternal.Add(Ou, "OU");
+            RFC2253SymbolsInternal.Add(Cn, "CN");
             RFC2253SymbolsInternal.Add(L, "L");
-            RFC2253SymbolsInternal.Add(ST, "ST");
+            RFC2253SymbolsInternal.Add(St, "ST");
             RFC2253SymbolsInternal.Add(Street, "STREET");
-            RFC2253SymbolsInternal.Add(DC, "DC");
-            RFC2253SymbolsInternal.Add(UID, "UID");
+            RFC2253SymbolsInternal.Add(Dc, "DC");
+            RFC2253SymbolsInternal.Add(Uid, "UID");
 
             RFC1779SymbolsInternal.Add(C, "C");
             RFC1779SymbolsInternal.Add(O, "O");
-            RFC1779SymbolsInternal.Add(OU, "OU");
-            RFC1779SymbolsInternal.Add(CN, "CN");
+            RFC1779SymbolsInternal.Add(Ou, "OU");
+            RFC1779SymbolsInternal.Add(Cn, "CN");
             RFC1779SymbolsInternal.Add(L, "L");
-            RFC1779SymbolsInternal.Add(ST, "ST");
+            RFC1779SymbolsInternal.Add(St, "ST");
             RFC1779SymbolsInternal.Add(Street, "STREET");
 
             DefaultLookupInternal.Add("c", C);
             DefaultLookupInternal.Add("o", O);
             DefaultLookupInternal.Add("t", T);
-            DefaultLookupInternal.Add("ou", OU);
-            DefaultLookupInternal.Add("cn", CN);
+            DefaultLookupInternal.Add("ou", Ou);
+            DefaultLookupInternal.Add("cn", Cn);
             DefaultLookupInternal.Add("l", L);
-            DefaultLookupInternal.Add("st", ST);
+            DefaultLookupInternal.Add("st", St);
             // Microsoft CertNameToStr emits "S" for stateOrProvinceName (2.5.4.8),
             // differing from the RFC 2253/4514 short form "ST"; accept it on parse.
-            DefaultLookupInternal.Add("s", ST);
+            DefaultLookupInternal.Add("s", St);
             DefaultLookupInternal.Add("sn", Surname);
             DefaultLookupInternal.Add("serialnumber", SerialNumber);
             DefaultLookupInternal.Add("street", Street);
             DefaultLookupInternal.Add("emailaddress", E);
-            DefaultLookupInternal.Add("dc", DC);
+            DefaultLookupInternal.Add("dc", Dc);
             DefaultLookupInternal.Add("e", E);
-            DefaultLookupInternal.Add("uid", UID);
+            DefaultLookupInternal.Add("uid", Uid);
             DefaultLookupInternal.Add("surname", Surname);
             DefaultLookupInternal.Add("givenname", GivenName);
             DefaultLookupInternal.Add("initials", Initials);
@@ -462,7 +462,7 @@ namespace Org.BouncyCastle.Asn1.X509
 
                     if (attrValue is IAsn1String asn1String && !(attrValue is DerUniversalString))
                     {
-                        string v = asn1String.GetString();
+                        string v = asn1String.String;
                         if (v.Length > 0 && v[0] == '#')
                         {
                             v = "\\" + v;
@@ -677,13 +677,13 @@ namespace Org.BouncyCastle.Asn1.X509
         /**
         * return an IList of the oids in the name, in the order they were found.
         */
-        public IList<DerObjectIdentifier> GetOidList() => new List<DerObjectIdentifier>(m_ordering);
+        public IList<DerObjectIdentifier> OidList => new List<DerObjectIdentifier>(m_ordering);
 
         /**
         * return an IList of the values found in the name, in the order they
         * were found.
         */
-        public IList<string> GetValueList() => GetValueList(null);
+        public IList<string> ValueList => GetValueList(null);
 
         /**
          * return an IList of the values found in the name, in the order they
@@ -1039,7 +1039,7 @@ namespace Org.BouncyCastle.Asn1.X509
                 Asn1Object obj = DecodeObject(v);
                 if (obj is IAsn1String str)
                 {
-                    v = str.GetString().ToLowerInvariant().Trim();
+                    v = str.String.ToLowerInvariant().Trim();
                 }
             }
 

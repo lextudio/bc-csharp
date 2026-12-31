@@ -2,8 +2,6 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Parameters for key/byte stream derivation classes
- */
+/// <summary>Parameters for key/byte stream derivation classes</summary>
 public partial interface IDerivationParameters {
 }

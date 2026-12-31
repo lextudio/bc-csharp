@@ -13,13 +13,11 @@ using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * Implementation of Daniel J. Bernstein's Salsa20 stream cipher, Snuffle 2005
- */
+/// <summary>Implementation of Daniel J. Bernstein's Salsa20 stream cipher, Snuffle 2005</summary>
 public partial class Salsa20Engine : ISkippingStreamCipher {
-	public static readonly int DEFAULT_ROUNDS = 20;
+	public static readonly int DefaultRounds = 20;
 
-	/* Constants */
+	/// <summary>Constants</summary>
 	private const int STATE_SIZE = 16;
 
 	// 16, 32 bit ints = 64 bytes
@@ -33,7 +31,7 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 		state[stateOffset + 3] = TAU_SIGMA[tsOff + 3];
 	}
 
-	/* @deprecated */
+	/// <remarks>Deprecated.</remarks>
 	protected static readonly byte[] sigma = global::Org.BouncyCastle.Utilities.Strings.ToByteArray("expand 32-byte k");
 
 	protected static readonly byte[] tau = global::Org.BouncyCastle.Utilities.Strings.ToByteArray("expand 16-byte k");
@@ -66,16 +64,12 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 
 	private int cW2;
 
-	/*
-	 * Creates a 20 round Salsa20 engine.
-	 */
-	public Salsa20Engine() : this(DEFAULT_ROUNDS) {
+	/// <summary>Creates a 20 round Salsa20 engine.</summary>
+	public Salsa20Engine() : this(DefaultRounds) {
 	}
 
-	/*
-	 * Creates a Salsa20 engine with a specific number of rounds.
-	 * @param rounds the number of rounds (must be an even number).
-	 */
+	/// <summary>Creates a Salsa20 engine with a specific number of rounds.</summary>
+	/// <param name="rounds">the number of rounds (must be an even number).</param>
 	public Salsa20Engine(int rounds) {
 		if (rounds <= 0 || (rounds & 1) != 0) {
 			throw new System.ArgumentException("'rounds' must be a positive, even number");
@@ -83,14 +77,13 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 		this.rounds = rounds;
 	}
 
-	/*
-	 * initialise a Salsa20 cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a Salsa20 cipher.</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		/*
 		 * Salsa20 encryption and decryption is completely symmetrical, so the 'forEncryption' is
@@ -100,7 +93,7 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 			throw new System.ArgumentException(AlgorithmName + " Init parameters must include an IV");
 		}
 		ParametersWithIV ivParams = (ParametersWithIV)@params;
-		byte[] iv = ivParams.GetIV();
+		byte[] iv = ivParams.IV;
 		if (iv == null || iv.Length != NonceSize) {
 			throw new System.ArgumentException(AlgorithmName + " requires exactly " + NonceSize + " bytes of IV");
 		}
@@ -112,7 +105,7 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 			SetKey(null, iv);
 		}
 		else if (keyParam is KeyParameter) {
-			byte[] key = ((KeyParameter)keyParam).GetKey();
+			byte[] key = ((KeyParameter)keyParam).Key;
 			SetKey(key, iv);
 			CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(this.AlgorithmName, key.Length * 8, @params, Utils.GetPurpose(forEncryption)));
 		}
@@ -132,7 +125,7 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 	public virtual string AlgorithmName {
 		get {
 			string name = "Salsa20";
-			if (rounds != DEFAULT_ROUNDS) {
+			if (rounds != DefaultRounds) {
 				name += "/" + rounds;
 			}
 			return name;
@@ -302,8 +295,10 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 		return Skip(position);
 	}
 
-	public virtual long GetPosition() {
-		return GetCounter() * 64 + index;
+	public virtual long Position {
+		get {
+			return Counter * 64 + index;
+		}
 	}
 
 	public virtual void Reset() {
@@ -313,8 +308,10 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 		GenerateKeyStream(keyStream);
 	}
 
-	protected virtual long GetCounter() {
-		return ((long)engineState[9] << 32) | (engineState[8] & 0xffffffffL);
+	protected virtual long Counter {
+		get {
+			return ((long)engineState[9] << 32) | (engineState[8] & 0xffffffffL);
+		}
 	}
 
 	protected virtual void ResetCounter() {
@@ -344,11 +341,8 @@ public partial class Salsa20Engine : ISkippingStreamCipher {
 		Pack.IntToLittleEndian(x, output, 0);
 	}
 
-	/*
-	 * Salsa20 function
-	 *
-	 * @param   input   input data
-	 */
+	/// <summary>Salsa20 function</summary>
+	/// <param name="input">input data</param>
 	public static void SalsaCore(int rounds, int[] input, int[] x) {
 		if (input.Length != 16) {
 			throw new System.ArgumentException();

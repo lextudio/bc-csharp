@@ -12,20 +12,18 @@ using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * Implementation of DSTU7624 CCM mode.
- * <p>
- * <b>Partial-block / interop caveat:</b> messages whose length is not a multiple of the
- * underlying block size are handled following the generic CCM construction
- * (NIST SP 800-38C / RFC 3610): the CBC-MAC zero-pads the trailing partial block and the
- * counter (gamma) keystream is truncated for the trailing partial block. DSTU 7624:2014
- * does not publish a partial-block CCM test vector, so this behaviour is verified by
- * round-trip self-consistency only and has <b>not</b> been confirmed against an independent
- * conformant DSTU 7624 implementation. Callers requiring guaranteed interoperability with
- * other DSTU 7624 CCM implementations should restrict input to whole blocks until such a
- * vector is available. See github #287.
- * </p>
- */
+/// <summary>Implementation of DSTU7624 CCM mode.</summary>
+/// <remarks>
+/// Partial-block / interop caveat: messages whose length is not a multiple of the
+/// underlying block size are handled following the generic CCM construction
+/// (NIST SP 800-38C / RFC 3610): the CBC-MAC zero-pads the trailing partial block and the
+/// counter (gamma) keystream is truncated for the trailing partial block. DSTU 7624:2014
+/// does not publish a partial-block CCM test vector, so this behaviour is verified by
+/// round-trip self-consistency only and has not been confirmed against an independent
+/// conformant DSTU 7624 implementation. Callers requiring guaranteed interoperability with
+/// other DSTU 7624 CCM implementations should restrict input to whole blocks until such a
+/// vector is available. See github #287.
+/// </remarks>
 public partial class KCcmBlockCipher : IAeadBlockCipher {
 	private const int BYTES_IN_INT = 4;
 
@@ -74,26 +72,21 @@ public partial class KCcmBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	/*
-	 * Base constructor. Nb value is set to 4.
-	 *
-	 * @param engine base cipher to use under CCM.
-	 */
+	/// <summary>Base constructor. Nb value is set to 4.</summary>
+	/// <param name="engine">base cipher to use under CCM.</param>
 	public KCcmBlockCipher(IBlockCipher engine) : this(engine, 4) {
 	}
 
-	/*
-	 * Constructor allowing Nb configuration.
-	 * <p>
-	 * Nb is a parameter specified in CCM mode of DSTU7624 standard.
-	 * This parameter specifies maximum possible length of input. It should
-	 * be calculated as follows: Nb = 1/8 * (-3 + log[2]Nmax) + 1,
-	 * where Nmax - length of input message in bits. For practical reasons
-	 * Nmax usually less than 4Gb, e.g. for Nmax = 2^32 - 1, Nb = 4.
-	 * </p>
-	 * @param engine base cipher to use under CCM.
-	 * @param nB Nb value to use.
-	 */
+	/// <summary>Constructor allowing Nb configuration.</summary>
+	/// <param name="engine">base cipher to use under CCM.</param>
+	/// <param name="nB">Nb value to use.</param>
+	/// <remarks>
+	/// Nb is a parameter specified in CCM mode of DSTU7624 standard.
+	/// This parameter specifies maximum possible length of input. It should
+	/// be calculated as follows: Nb = 1/8 * (-3 + log[2]Nmax) + 1,
+	/// where Nmax - length of input message in bits. For practical reasons
+	/// Nmax usually less than 4Gb, e.g. for Nmax = 2^32 - 1, Nb = 4.
+	/// </remarks>
 	public KCcmBlockCipher(IBlockCipher engine, int nB) {
 		this.engine = engine;
 		this.macSize = engine.GetBlockSize();
@@ -117,14 +110,14 @@ public partial class KCcmBlockCipher : IAeadBlockCipher {
 			if (!IsValidMacSize(macSizeInBits)) {
 				throw new System.ArgumentException("Invalid mac size specified");
 			}
-			newNonce = aeadParameters.GetNonce();
+			newNonce = aeadParameters.Nonce;
 			macSize = macSizeInBits / BITS_IN_BYTE;
-			initialAssociatedText = aeadParameters.GetAssociatedText();
+			initialAssociatedText = aeadParameters.AssociatedText;
 			keyParameter = aeadParameters.Key;
 		}
 		else if (@params is ParametersWithIV) {
 			ParametersWithIV withIV = (ParametersWithIV)@params;
-			newNonce = withIV.GetIV();
+			newNonce = withIV.IV;
 			macSize = engine.GetBlockSize();
 			// use default blockSize for MAC if it is not specified
 			initialAssociatedText = null;
@@ -159,14 +152,14 @@ public partial class KCcmBlockCipher : IAeadBlockCipher {
 				if (keyParameter == null) {
 					throw new System.ArgumentException("cannot reuse nonce for KCCM encryption");
 				}
-				if (lastKey != null && Arrays.ConstantTimeAreEqual(lastKey, keyParameter.GetKey())) {
+				if (lastKey != null && Arrays.ConstantTimeAreEqual(lastKey, keyParameter.Key)) {
 					throw new System.ArgumentException("cannot reuse nonce for KCCM encryption");
 				}
 			}
 		}
 		nonce = newNonce;
 		if (keyParameter != null) {
-			lastKey = keyParameter.GetKey();
+			lastKey = keyParameter.Key;
 		}
 		this.mac = new byte[macSize];
 		this.forEncryption = forEncryption;
@@ -178,10 +171,10 @@ public partial class KCcmBlockCipher : IAeadBlockCipher {
 		Reset();
 	}
 
-	/*
-	 * The MAC size must be one the flag byte in G1 can encode - 64, 128, 256, 384 or 512 bits - and
-	 * cannot exceed the block size.
-	 */
+	/// <summary>
+	/// The MAC size must be one the flag byte in G1 can encode - 64, 128, 256, 384 or 512 bits - and
+	/// cannot exceed the block size.
+	/// </summary>
 	private bool IsValidMacSize(int macSizeInBits) {
 		if (macSizeInBits > engine.GetBlockSize() * BITS_IN_BYTE) {
 			return false;
@@ -378,13 +371,13 @@ public partial class KCcmBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	/*
-	 * Advance the gamma counter by adding {@code counter} to {@code s} as a little-endian
-	 * multi-byte integer with carry propagation (counter[0] is the least significant byte).
-	 * The carry must propagate across the whole block: without it only s[0] ever changes, so
-	 * the keystream block E(s) repeats every 256 blocks and any message longer than 255 blocks
-	 * is encrypted with a repeating keystream (a two-time pad). See github #287.
-	 */
+	/// <summary>
+	/// Advance the gamma counter by adding <c>counter</c> to <c>s</c> as a little-endian
+	/// multi-byte integer with carry propagation (counter[0] is the least significant byte).
+	/// The carry must propagate across the whole block: without it only s[0] ever changes, so
+	/// the keystream block E(s) repeats every 256 blocks and any message longer than 255 blocks
+	/// is encrypted with a repeating keystream (a two-time pad). See github #287.
+	/// </summary>
 	private void AdvanceGamma() {
 		int carry = 0;
 		for (int byteIndex = 0; byteIndex < counter.Length; byteIndex++) {
@@ -415,8 +408,10 @@ public partial class KCcmBlockCipher : IAeadBlockCipher {
 		return len;
 	}
 
-	public virtual byte[] GetMac() {
-		return Arrays.Clone(mac);
+	public virtual byte[] Mac {
+		get {
+			return Arrays.Clone(mac);
+		}
 	}
 
 	public virtual int GetUpdateOutputSize(int len) {

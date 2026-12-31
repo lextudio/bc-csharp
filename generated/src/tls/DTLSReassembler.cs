@@ -39,32 +39,31 @@ internal partial class DtlsReassembler {
 		return m_missing.IsEmpty() ? m_body : null;
 	}
 
-	/*
-	 * @return the offset of the first byte of this message that has not been received yet, or -1 once the
-	 *         message is complete. Supports the RFC 9147 7.1 out-of-order ACK trigger: a fragment that does
-	 *         not begin here is not the next piece of this message.
-	 */
+	/// <returns>
+	/// the offset of the first byte of this message that has not been received yet, or -1 once the
+	///         message is complete. Supports the RFC 9147 7.1 out-of-order ACK trigger: a fragment that does
+	///         not begin here is not the next piece of this message.
+	/// </returns>
 	internal virtual int GetNextExpectedOffset() {
 		return m_missing.IsEmpty() ? -1 : ((DtlsReassembler.Range)m_missing.FirstElement()).start;
 	}
 
-	/*
-	 * Whether a fragment with these parameters is one this reassembler could hold, which is the difference
-	 * between a fragment that is rejected outright and one that is merely already held. RFC 9147 7.1
-	 * acknowledges a record whose message was discarded because a previous copy had been received, but not
-	 * one whose message was rejected, and only the reassembler knows which of the two happened.
-	 *
-	 * @return true if the fragment belongs to this message.
-	 */
+	/// <summary>
+	/// Whether a fragment with these parameters is one this reassembler could hold, which is the difference
+	/// between a fragment that is rejected outright and one that is merely already held. RFC 9147 7.1
+	/// acknowledges a record whose message was discarded because a previous copy had been received, but not
+	/// one whose message was rejected, and only the reassembler knows which of the two happened.
+	/// </summary>
+	/// <returns>true if the fragment belongs to this message.</returns>
 	internal virtual bool AcceptsFragment(short msg_type, int length, int fragment_offset, int fragment_length) {
 		return this.m_msg_type == msg_type && this.m_body.Length == length && fragment_offset + fragment_length <= length;
 	}
 
-	/*
-	 * @return true if the fragment contributed at least one byte (or completed an empty message), false if
-	 *         it was ignored, whether because it was rejected or because every byte of it was already held.
-	 *         {@link #acceptsFragment(short, int, int, int)} separates those two cases.
-	 */
+	/// <returns>
+	/// true if the fragment contributed at least one byte (or completed an empty message), false if
+	///         it was ignored, whether because it was rejected or because every byte of it was already held.
+	///         <c>acceptsFragment(short, int, int, int)</c> separates those two cases.
+	/// </returns>
 	internal virtual bool ContributeFragment(short msg_type, int length, byte[] buf, int off, int fragment_offset, int fragment_length) {
 		int fragment_end = fragment_offset + fragment_length;
 		if (!AcceptsFragment(msg_type, length, fragment_offset, fragment_length)) {
@@ -115,10 +114,10 @@ internal partial class DtlsReassembler {
 		return contributed;
 	}
 
-	/*
-	 * Find the index of the first range that might overlap a fragment starting at fragment_offset. The ranges are
-	 * sorted and disjoint, so every earlier one ends at or below fragment_offset and could only be skipped over.
-	 */
+	/// <summary>
+	/// Find the index of the first range that might overlap a fragment starting at fragment_offset. The ranges are
+	/// sorted and disjoint, so every earlier one ends at or below fragment_offset and could only be skipped over.
+	/// </summary>
 	private int FindStartIndex(int fragment_offset) {
 		int lo = 0;
 		int hi = m_missing.Size();

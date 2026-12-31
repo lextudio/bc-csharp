@@ -10,14 +10,14 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * EncryptedObjectStoreData ::= SEQUENCE {
- *     encryptionAlgorithm AlgorithmIdentifier
- *     encryptedContent OCTET STRING
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// EncryptedObjectStoreData ::= SEQUENCE {
+///     encryptionAlgorithm AlgorithmIdentifier
+///     encryptedContent OCTET STRING
+/// }
+/// </code>
+/// </summary>
 public partial class EncryptedObjectStoreData : Asn1Encodable {
 	private readonly AlgorithmIdentifier encryptionAlgorithm;
 
@@ -46,12 +46,16 @@ public partial class EncryptedObjectStoreData : Asn1Encodable {
 		return null;
 	}
 
-	public virtual Asn1OctetString GetEncryptedContent() {
-		return encryptedContent;
+	public virtual Asn1OctetString EncryptedContent {
+		get {
+			return encryptedContent;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetEncryptionAlgorithm() {
-		return encryptionAlgorithm;
+	public virtual AlgorithmIdentifier EncryptionAlgorithm {
+		get {
+			return encryptionAlgorithm;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

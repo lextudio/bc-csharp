@@ -13,12 +13,11 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * Implements the Counter with Cipher Block Chaining mode (CCM) detailed in
- * NIST Special Publication 800-38C.
- * <p>
- * <b>Note</b>: this mode is a packet mode - it needs all the data up front.
- */
+/// <summary>
+/// Implements the Counter with Cipher Block Chaining mode (CCM) detailed in
+/// NIST Special Publication 800-38C.
+/// </summary>
+/// <remarks>Note: this mode is a packet mode - it needs all the data up front.</remarks>
 public partial class CcmBlockCipher : ICcmModeCipher {
 	private IBlockCipher cipher;
 
@@ -45,21 +44,15 @@ public partial class CcmBlockCipher : ICcmModeCipher {
 
 	private CcmBlockCipher.ExposedByteArrayOutputStream data = new CcmBlockCipher.ExposedByteArrayOutputStream();
 
-	/*
-	 * Return a new CCM mode cipher based on the passed in base cipher
-	 *
-	 * @param cipher the base cipher for the CCM mode.
-	 */
+	/// <summary>Return a new CCM mode cipher based on the passed in base cipher</summary>
+	/// <param name="cipher">the base cipher for the CCM mode.</param>
 	public static ICcmModeCipher NewInstance(IBlockCipher cipher) {
 		return new CcmBlockCipher(cipher);
 	}
 
-	/*
-	 * Basic constructor.
-	 *
-	 * @param c the block cipher to be used.
-	 * @deprecated use the CCMBlockCipher.newInstance() static method.
-	 */
+	/// <summary>Basic constructor.</summary>
+	/// <param name="c">the block cipher to be used.</param>
+	/// <remarks>Deprecated. use the CCMBlockCipher.newInstance() static method.</remarks>
 	public CcmBlockCipher(IBlockCipher c) {
 		this.cipher = c;
 		this.blockSize = c.GetBlockSize();
@@ -69,11 +62,8 @@ public partial class CcmBlockCipher : ICcmModeCipher {
 		}
 	}
 
-	/*
-	 * return the underlying block cipher that we are wrapping.
-	 *
-	 * @return the underlying block cipher that we are wrapping.
-	 */
+	/// <summary>return the underlying block cipher that we are wrapping.</summary>
+	/// <returns>the underlying block cipher that we are wrapping.</returns>
 	public virtual IBlockCipher UnderlyingCipher {
 		get {
 			return cipher;
@@ -86,14 +76,14 @@ public partial class CcmBlockCipher : ICcmModeCipher {
 		byte[] newNonce;
 		if (@params is AeadParameters) {
 			AeadParameters param = (AeadParameters)@params;
-			newNonce = param.GetNonce();
-			initialAssociatedText = param.GetAssociatedText();
+			newNonce = param.Nonce;
+			initialAssociatedText = param.AssociatedText;
 			macSize = GetMacSize(param.MacSize);
 			cipherParameters = param.Key;
 		}
 		else if (@params is ParametersWithIV) {
 			ParametersWithIV param = (ParametersWithIV)@params;
-			newNonce = param.GetIV();
+			newNonce = param.IV;
 			initialAssociatedText = null;
 			macSize = GetMacSize(64);
 			cipherParameters = param.Parameters;
@@ -112,7 +102,7 @@ public partial class CcmBlockCipher : ICcmModeCipher {
 			if (cipherParameters == null) {
 				throw new System.ArgumentException("cannot reuse nonce for CCM encryption");
 			}
-			if (cipherParameters is KeyParameter && Arrays.AreEqual(lastKey, ((KeyParameter)cipherParameters).GetKey())) {
+			if (cipherParameters is KeyParameter && Arrays.AreEqual(lastKey, ((KeyParameter)cipherParameters).Key)) {
 				throw new System.ArgumentException("cannot reuse nonce for CCM encryption");
 			}
 		}
@@ -121,7 +111,7 @@ public partial class CcmBlockCipher : ICcmModeCipher {
 		if (cipherParameters != null) {
 			keyParam = cipherParameters;
 			if (cipherParameters is KeyParameter) {
-				lastKey = ((KeyParameter)cipherParameters).GetKey();
+				lastKey = ((KeyParameter)cipherParameters).Key;
 			}
 		}
 		if (nonce == null || nonce.Length < 7 || nonce.Length > 13) {
@@ -174,16 +164,17 @@ public partial class CcmBlockCipher : ICcmModeCipher {
 		data.Reset();
 	}
 
-	/*
-	 * Returns a byte array containing the mac calculated as part of the
-	 * last encrypt or decrypt operation.
-	 *
-	 * @return the last mac calculated.
-	 */
-	public virtual byte[] GetMac() {
-		byte[] mac = new byte[macSize];
-		JavaSystem.Arraycopy(macBlock, 0, mac, 0, mac.Length);
-		return mac;
+	/// <summary>
+	/// Returns a byte array containing the mac calculated as part of the
+	/// last encrypt or decrypt operation.
+	/// </summary>
+	/// <value>the last mac calculated.</value>
+	public virtual byte[] Mac {
+		get {
+			byte[] mac = new byte[macSize];
+			JavaSystem.Arraycopy(macBlock, 0, mac, 0, mac.Length);
+			return mac;
+		}
 	}
 
 	public virtual int GetUpdateOutputSize(int len) {
@@ -204,16 +195,13 @@ public partial class CcmBlockCipher : ICcmModeCipher {
 		}
 	}
 
-	/*
-	 * Process a packet of data for either CCM decryption or encryption.
-	 *
-	 * @param in data for processing.
-	 * @param inOff offset at which data starts in the input array.
-	 * @param inLen length of the data in the input array.
-	 * @return a byte array containing the processed input..
-	 * @throws IllegalStateException if the cipher is not appropriately set up.
-	 * @throws InvalidCipherTextException if the input data is truncated or the mac check fails.
-	 */
+	/// <summary>Process a packet of data for either CCM decryption or encryption.</summary>
+	/// <param name="in">data for processing.</param>
+	/// <param name="inOff">offset at which data starts in the input array.</param>
+	/// <param name="inLen">length of the data in the input array.</param>
+	/// <returns>a byte array containing the processed input..</returns>
+	/// <exception cref="InvalidCipherTextException">if the input data is truncated or the mac check fails.</exception>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher is not appropriately set up.</remarks>
 	public virtual byte[] ProcessPacket(byte[] @in, int inOff, int inLen) {
 		byte[] output;
 		if (forEncryption) {
@@ -229,19 +217,16 @@ public partial class CcmBlockCipher : ICcmModeCipher {
 		return output;
 	}
 
-	/*
-	 * Process a packet of data for either CCM decryption or encryption.
-	 *
-	 * @param in data for processing.
-	 * @param inOff offset at which data starts in the input array.
-	 * @param inLen length of the data in the input array.
-	 * @param output output array.
-	 * @param outOff offset into output array to start putting processed bytes.
-	 * @return the number of bytes added to output.
-	 * @throws IllegalStateException if the cipher is not appropriately set up.
-	 * @throws InvalidCipherTextException if the input data is truncated or the mac check fails.
-	 * @throws DataLengthException if output buffer too short.
-	 */
+	/// <summary>Process a packet of data for either CCM decryption or encryption.</summary>
+	/// <param name="in">data for processing.</param>
+	/// <param name="inOff">offset at which data starts in the input array.</param>
+	/// <param name="inLen">length of the data in the input array.</param>
+	/// <param name="output">output array.</param>
+	/// <param name="outOff">offset into output array to start putting processed bytes.</param>
+	/// <returns>the number of bytes added to output.</returns>
+	/// <exception cref="InvalidCipherTextException">if the input data is truncated or the mac check fails.</exception>
+	/// <exception cref="DataLengthException">if output buffer too short.</exception>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher is not appropriately set up.</remarks>
 	public virtual int ProcessPacket(byte[] @in, int inOff, int inLen, byte[] output, int outOff) {
 		// TODO: handle null keyParam (e.g. via RepeatedKeySpec)
 		// Need to keep the CTR and CBC Mac parts around and reset

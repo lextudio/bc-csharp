@@ -11,23 +11,23 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- *  PBMParameter ::= SEQUENCE {
- *          salt                OCTET STRING,
- *          -- note:  implementations MAY wish to limit acceptable sizes
- *          -- of this string to values appropriate for their environment
- *          -- in order to reduce the risk of denial-of-service attacks
- *          owf                 AlgorithmIdentifier,
- *          -- AlgId for a One-Way Function (SHA-1 recommended)
- *          iterationCount      INTEGER,
- *          -- number of times the OWF is applied
- *          -- note:  implementations MAY wish to limit acceptable sizes
- *          -- of this integer to values appropriate for their environment
- *          -- in order to reduce the risk of denial-of-service attacks
- *          mac                 AlgorithmIdentifier
- *          -- the MAC AlgId (e.g., DES-MAC, Triple-DES-MAC [PKCS11],
- *      }   -- or HMAC [RFC2104, RFC2202])
- */
+/// <summary>
+/// PBMParameter ::= SEQUENCE {
+///          salt                OCTET STRING,
+///          -- note:  implementations MAY wish to limit acceptable sizes
+///          -- of this string to values appropriate for their environment
+///          -- in order to reduce the risk of denial-of-service attacks
+///          owf                 AlgorithmIdentifier,
+///          -- AlgId for a One-Way Function (SHA-1 recommended)
+///          iterationCount      INTEGER,
+///          -- number of times the OWF is applied
+///          -- note:  implementations MAY wish to limit acceptable sizes
+///          -- of this integer to values appropriate for their environment
+///          -- in order to reduce the risk of denial-of-service attacks
+///          mac                 AlgorithmIdentifier
+///          -- the MAC AlgId (e.g., DES-MAC, Triple-DES-MAC [PKCS11],
+///      }   -- or HMAC [RFC2104, RFC2202])
+/// </summary>
 public partial class PbmParameter : Asn1Encodable {
 	private readonly Asn1OctetString salt;
 
@@ -91,27 +91,26 @@ public partial class PbmParameter : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 *  PBMParameter ::= SEQUENCE {
-	 *                        salt                OCTET STRING,
-	 *                        -- note:  implementations MAY wish to limit acceptable sizes
-	 *                        -- of this string to values appropriate for their environment
-	 *                        -- in order to reduce the risk of denial-of-service attacks
-	 *                        owf                 AlgorithmIdentifier,
-	 *                        -- AlgId for a One-Way Function (SHA-1 recommended)
-	 *                        iterationCount      INTEGER,
-	 *                        -- number of times the OWF is applied
-	 *                        -- note:  implementations MAY wish to limit acceptable sizes
-	 *                        -- of this integer to values appropriate for their environment
-	 *                        -- in order to reduce the risk of denial-of-service attacks
-	 *                        mac                 AlgorithmIdentifier
-	 *                        -- the MAC AlgId (e.g., DES-MAC, Triple-DES-MAC [PKCS11],
-	 *    }   -- or HMAC [RFC2104, RFC2202])
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	///  PBMParameter ::= SEQUENCE {
+	///                        salt                OCTET STRING,
+	///                        -- note:  implementations MAY wish to limit acceptable sizes
+	///                        -- of this string to values appropriate for their environment
+	///                        -- in order to reduce the risk of denial-of-service attacks
+	///                        owf                 AlgorithmIdentifier,
+	///                        -- AlgId for a One-Way Function (SHA-1 recommended)
+	///                        iterationCount      INTEGER,
+	///                        -- number of times the OWF is applied
+	///                        -- note:  implementations MAY wish to limit acceptable sizes
+	///                        -- of this integer to values appropriate for their environment
+	///                        -- in order to reduce the risk of denial-of-service attacks
+	///                        mac                 AlgorithmIdentifier
+	///                        -- the MAC AlgId (e.g., DES-MAC, Triple-DES-MAC [PKCS11],
+	///    }   -- or HMAC [RFC2104, RFC2202])
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
 		v.Add(salt);

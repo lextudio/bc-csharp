@@ -6,9 +6,7 @@ using SExprParser = Org.BouncyCastle.Gpg.SExprParser;
 using SExpression = Org.BouncyCastle.Gpg.SExpression;
 using SecretKeyPacket = Org.BouncyCastle.Bcpg.SecretKeyPacket;
 
-/*
- * Wraps PGP key headers and pgp key SExpression
- */
+/// <summary>Wraps PGP key headers and pgp key SExpression</summary>
 public partial class OpenedPgpKeyData {
 	private readonly List<PgpExtendedKeyHeader> headerList;
 
@@ -19,31 +17,37 @@ public partial class OpenedPgpKeyData {
 		this.keyExpression = keyExpression;
 	}
 
-	public virtual List<PgpExtendedKeyHeader> GetHeaderList() {
-		return headerList;
+	public virtual List<PgpExtendedKeyHeader> HeaderList {
+		get {
+			return headerList;
+		}
 	}
 
-	public virtual SExpression GetKeyExpression() {
-		return keyExpression;
+	public virtual SExpression KeyExpression {
+		get {
+			return keyExpression;
+		}
 	}
 
 	public static OpenedPgpKeyData.Builder DoBuilder() {
 		return new OpenedPgpKeyData.Builder();
 	}
 
-	public virtual string GetKeyType() {
-		return null;
+	public virtual string KeyType {
+		get {
+			return null;
+		}
 	}
 
 	public virtual ExtendedPgpSecretKey GetKeyData(PgpPublicKey publicKey, IPgpDigestCalculatorProvider digestCalculatorProvider, IPbeProtectionRemoverFactory keyProtectionRemoverFactory, IKeyFingerPrintCalculator fingerPrintCalculator, int maxDepth) {
 		int type = SExprParser.GetProtectionType(keyExpression.GetString(0));
 		ArrayList<PgpExtendedKeyAttribute> attributeList = new ArrayList<PgpExtendedKeyAttribute>();
-		if (type == SExprParser.IProtectionFormatTypeTags.PRIVATE_KEY || type == SExprParser.IProtectionFormatTypeTags.PROTECTED_PRIVATE_KEY || type == SExprParser.IProtectionFormatTypeTags.SHADOWED_PRIVATE_KEY) {
-			SExpression expression = GetKeyExpression().GetExpression(1);
+		if (type == SExprParser.IProtectionFormatTypeTags.PrivateKey || type == SExprParser.IProtectionFormatTypeTags.ProtectedPrivateKey || type == SExprParser.IProtectionFormatTypeTags.ShadowedPrivateKey) {
+			SExpression expression = KeyExpression.GetExpression(1);
 			string keyType = expression.GetString(0);
 			IPublicKeyAlgorithmTags[] secretKey = SExprParser.GetPGPSecretKey(keyProtectionRemoverFactory, fingerPrintCalculator, publicKey, maxDepth, type, expression, keyType, digestCalculatorProvider);
 			if (keyType.Equals("rsa")) {
-				for (Iterator<object> it = expression.FilterOut(new string[] { "rsa", "e", "n", "d", "p", "q", "u", "protected" }).GetValues().Iterator(); it.HasNext(); ) {
+				for (Iterator<object> it = expression.FilterOut(new string[] { "rsa", "e", "n", "d", "p", "q", "u", "protected" }).Values.Iterator(); it.HasNext(); ) {
 					object o = it.Next();
 					if (o is SExpression) {
 						attributeList.Add(((SExpression)o).ToAttribute());

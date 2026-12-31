@@ -8,17 +8,17 @@ using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Sm9Curve = Org.BouncyCastle.Math.EC.Sm9.Sm9Curve;
 
-/*
- * SM9 signature master private key ks (GM/T 0044.2-2016). Held by the Key
- * Generation Center (KGC); derives the master public key P_pub-s = [ks]P2 and
- * users' signature private keys from their identities.
- */
+/// <summary>
+/// SM9 signature master private key ks (GM/T 0044.2-2016). Held by the Key
+/// Generation Center (KGC); derives the master public key P_pub-s = [ks]P2 and
+/// users' signature private keys from their identities.
+/// </summary>
 public partial class Sm9SigMasterPrivateKeyParameters : AsymmetricKeyParameter, Destroyable, ISm9SigUserKeyParametersGenerator {
-	/*
-	 * The signature private-key generation function identifier hid, fixed to 0x01 for the SM9
-	 * signature algorithm by GM/T 0080-2020 8.1 and GB/T 41389-2022 6.3.1; GM/T 0044.2-2016
-	 * leaves it to the KGC and assigns no value.
-	 */
+	/// <summary>
+	/// The signature private-key generation function identifier hid, fixed to 0x01 for the SM9
+	/// signature algorithm by GM/T 0080-2020 8.1 and GB/T 41389-2022 6.3.1; GM/T 0044.2-2016
+	/// leaves it to the KGC and assigns no value.
+	/// </summary>
 	public const byte HID = unchecked((byte)(0x01));
 
 	private BigInteger ks;
@@ -42,9 +42,7 @@ public partial class Sm9SigMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 		return publicParams;
 	}
 
-	/*
-	 * The master private key ks as a 32-byte big-endian scalar.
-	 */
+	/// <summary>The master private key ks as a 32-byte big-endian scalar.</summary>
 	public virtual byte[] GetEncoded() {
 		return BigIntegers.AsUnsignedByteArray(32, CheckedKs());
 	}
@@ -54,16 +52,16 @@ public partial class Sm9SigMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 		return new Sm9SigMasterPrivateKeyParameters(new BigInteger(1, enc));
 	}
 
-	/*
-	 * Rebuild a signature master key and check it against the master public key its KGC
-	 * published. A key decoded from its scalar alone always agrees with the public key it
-	 * derives from that scalar, so a stale or substituted scalar - still 32 bytes, still in
-	 * [1, N-1] - imports as a well-formed key pair that is simply not the KGC's, and every user
-	 * key it then issues is a key of that wrong public key, whose signatures verify under it and
-	 * under no other; comparing against the published one catches the substitution when the
-	 * master key is decoded, rather than when a verifier holding the published key rejects a
-	 * signature.
-	 */
+	/// <summary>
+	/// Rebuild a signature master key and check it against the master public key its KGC
+	/// published. A key decoded from its scalar alone always agrees with the public key it
+	/// derives from that scalar, so a stale or substituted scalar - still 32 bytes, still in
+	/// [1, N-1] - imports as a well-formed key pair that is simply not the KGC's, and every user
+	/// key it then issues is a key of that wrong public key, whose signatures verify under it and
+	/// under no other; comparing against the published one catches the substitution when the
+	/// master key is decoded, rather than when a verifier holding the published key rejects a
+	/// signature.
+	/// </summary>
 	public static Sm9SigMasterPrivateKeyParameters FromEncoded(byte[] enc, Sm9SigMasterPublicKeyParameters publicKey) {
 		if (publicKey == null) {
 			throw new System.ArgumentNullException(null, "publicKey cannot be null");
@@ -76,11 +74,11 @@ public partial class Sm9SigMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 		return key;
 	}
 
-	/*
-	 * Derive the signature private key for the user identified by {@code identity}
-	 * (GM/T 0044.2-2016, 5.3): t1 = H1(identity||hid, N) + ks; if t1 = 0 the master
-	 * key must be regenerated; otherwise t2 = ks*t1^-1 and ds = [t2]P1.
-	 */
+	/// <summary>
+	/// Derive the signature private key for the user identified by <c>identity</c>
+	/// (GM/T 0044.2-2016, 5.3): t1 = H1(identity||hid, N) + ks; if t1 = 0 the master
+	/// key must be regenerated; otherwise t2 = ks*t1^-1 and ds = [t2]P1.
+	/// </summary>
 	public virtual Sm9SigPrivateKeyParameters GenerateUserKey(byte[] identity) {
 		Sm9SigPrivateKeyParameters.CheckContext(publicParams, identity);
 		// t2 = ks * (H1(identity || hid, N) + ks)^-1 mod N, in the constant-time arithmetic the
@@ -90,14 +88,13 @@ public partial class Sm9SigMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 		return new Sm9SigPrivateKeyParameters(ds, publicParams, identity);
 	}
 
-	/*
-	 * Destroy this object, dropping its reference to the master secret ks.
-	 * <p>
-	 * As {@link BigInteger} is immutable the secret value cannot be zeroized in place;
-	 * destruction drops the reference and marks the key destroyed, after which
-	 * {@link #getEncoded()} and {@link #generateUserKey(byte[])} throw
-	 * {@link IllegalStateException}. The public key parameters remain available.
-	 */
+	/// <summary>Destroy this object, dropping its reference to the master secret ks.</summary>
+	/// <remarks>
+	/// As <c>BigInteger</c> is immutable the secret value cannot be zeroized in place;
+	/// destruction drops the reference and marks the key destroyed, after which
+	/// <see cref="Sm9SigMasterPrivateKeyParameters.GetEncoded"/> and <see cref="Sm9SigMasterPrivateKeyParameters.GenerateUserKey"/> throw
+	/// <c>IllegalStateException</c>. The public key parameters remain available.
+	/// </remarks>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {

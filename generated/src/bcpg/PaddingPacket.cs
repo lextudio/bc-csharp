@@ -31,8 +31,10 @@ public partial class PaddingPacket : ContainedPacket {
 		return bytes;
 	}
 
-	public virtual byte[] GetPadding() {
-		return Arrays.Clone(padding);
+	public virtual byte[] Padding {
+		get {
+			return Arrays.Clone(padding);
+		}
 	}
 
 	public override void Encode(BcpgOutputStream pOut) {

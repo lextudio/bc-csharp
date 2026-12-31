@@ -13,26 +13,22 @@ public partial class DHParametersGenerator {
 
 	private SecureRandom random;
 
-	/*
-	 * Initialise the parameters generator.
-	 *
-	 * @param size bit length for the prime p
-	 * @param certainty level of certainty for the prime number tests
-	 * @param random  a source of randomness
-	 */
+	/// <summary>Initialise the parameters generator.</summary>
+	/// <param name="size">bit length for the prime p</param>
+	/// <param name="certainty">level of certainty for the prime number tests</param>
+	/// <param name="random">a source of randomness</param>
 	public virtual void Init(int size, int certainty, SecureRandom random) {
 		this.size = size;
 		this.certainty = certainty;
 		this.random = random;
 	}
 
-	/*
-	 * which generates the p and g values from the given parameters,
-	 * returning the DHParameters object.
-	 * <p>
-	 * Note: can take a while...
-	 * @return a generated Diffie-Hellman parameters object.
-	 */
+	/// <summary>
+	/// which generates the p and g values from the given parameters,
+	/// returning the DHParameters object.
+	/// </summary>
+	/// <returns>a generated Diffie-Hellman parameters object.</returns>
+	/// <remarks>Note: can take a while...</remarks>
 	public virtual DHParameters GenerateParameters() {
 		//
 		// find a safe prime p where p = 2*q + 1, where p and q are prime.
@@ -47,7 +43,7 @@ public partial class DHParametersGenerator {
 		BigInteger p = safePrimes[0];
 		BigInteger q = safePrimes[1];
 		//        assert (p.intValue() & 7) == 7;
-		BigInteger g = BigIntegers.TWO;
-		return new DHParameters(p, g, q, BigIntegers.TWO, null);
+		BigInteger g = BigIntegers.Two;
+		return new DHParameters(p, g, q, BigIntegers.Two, null);
 	}
 }

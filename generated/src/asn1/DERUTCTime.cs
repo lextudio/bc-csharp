@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * DER UTC time object.
- */
+/// <summary>DER UTC time object.</summary>
 public partial class DerUtcTime : Asn1UtcTime {
 	internal DerUtcTime(byte[] bytes) : base(bytes) {
 	}

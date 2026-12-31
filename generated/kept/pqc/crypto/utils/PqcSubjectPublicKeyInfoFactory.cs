@@ -42,7 +42,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             {
                 byte[] encoding = Composer.Compose().U32Str(1).Bytes(lmsPublicKeyParameters).Build();
 
-                AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdAlgHssLmsHashsig);
+                AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdAlgHssLmsHashsig);
                 return new SubjectPublicKeyInfo(algorithmIdentifier, encoding);
             }
             if (publicKey is HssPublicKeyParameters hssPublicKeyParameters)
@@ -50,7 +50,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                 int L = hssPublicKeyParameters.Level;
                 byte[] encoding = Composer.Compose().U32Str(L).Bytes(hssPublicKeyParameters.LmsPublicKey).Build();
 
-                AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdAlgHssLmsHashsig);
+                AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdAlgHssLmsHashsig);
                 return new SubjectPublicKeyInfo(algorithmIdentifier, encoding);
             }
             if (publicKey is SphincsPlusPublicKeyParameters sphincsPlusPublicKeyParameters)

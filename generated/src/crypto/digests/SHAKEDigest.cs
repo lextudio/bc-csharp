@@ -7,11 +7,12 @@ using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using ISavableDigest = Org.BouncyCastle.Crypto.ISavableDigest;
 using IXof = Org.BouncyCastle.Crypto.IXof;
 
-/*
- * implementation of SHAKE based on following KeccakNISTInterface.c from https://keccak.noekeon.org/
- * <p>
- * Following the naming conventions used in the C source code to enable easy review of the implementation.
- */
+/// <summary>
+/// implementation of SHAKE based on following KeccakNISTInterface.c from https://keccak.noekeon.org/
+/// </summary>
+/// <remarks>
+/// Following the naming conventions used in the C source code to enable easy review of the implementation.
+/// </remarks>
 public partial class ShakeDigest : KeccakDigest, IXof, ISavableDigest {
 	private static int CheckBitLength(int bitStrength) {
 		switch (bitStrength) {
@@ -29,28 +30,19 @@ public partial class ShakeDigest : KeccakDigest, IXof, ISavableDigest {
 	public ShakeDigest(CryptoServicePurpose purpose) : this(128, purpose) {
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param bitStrength the security strength in bits of the XOF.
-	 */
-	public ShakeDigest(int bitStrength) : base(CheckBitLength(bitStrength), CryptoServicePurpose.ANY) {
+	/// <summary>Base constructor.</summary>
+	/// <param name="bitStrength">the security strength in bits of the XOF.</param>
+	public ShakeDigest(int bitStrength) : base(CheckBitLength(bitStrength), CryptoServicePurpose.Any) {
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param bitStrength the security strength in bits of the XOF.
-	 * @param purpose the purpose of the digest will be used for.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="bitStrength">the security strength in bits of the XOF.</param>
+	/// <param name="purpose">the purpose of the digest will be used for.</param>
 	public ShakeDigest(int bitStrength, CryptoServicePurpose purpose) : base(CheckBitLength(bitStrength), purpose) {
 	}
 
-	/*
-	 * Clone constructor
-	 *
-	 * @param source the other digest to be copied.
-	 */
+	/// <summary>Clone constructor</summary>
+	/// <param name="source">the other digest to be copied.</param>
 	public ShakeDigest(ShakeDigest source) : base(source) {
 	}
 
@@ -118,10 +110,12 @@ public partial class ShakeDigest : KeccakDigest, IXof, ISavableDigest {
 		return Utils.GetDefaultProperties(this, purpose);
 	}
 
-	public virtual byte[] GetEncodedState() {
-		byte[] encState = new byte[state.Length * 8 + dataQueue.Length + 12 + 2];
-		base.GetEncodedState(encState);
-		return encState;
+	public virtual byte[] EncodedState {
+		get {
+			byte[] encState = new byte[state.Length * 8 + dataQueue.Length + 12 + 2];
+			base.GetEncodedState(encState);
+			return encState;
+		}
 	}
 
 	public virtual IMemoable Copy() {

@@ -33,20 +33,19 @@ public partial class XmssSigner : ISigner {
 	// the rest of the key is already in the caller's hands. Cleared only by init().
 	private bool collectedRemainder;
 
-	/*
-	 * Initialise for signing or verification. A {@link ParametersWithRandom} wrapper is accepted
-	 * and unwrapped before either branch is entered, the way LMSSigner.init accepts it, so a
-	 * caller that wraps its key once and drives both sides is not refused by the verification
-	 * one; the random the wrapper carries is not used. The randomizer r is derived from the key
-	 * itself - r = PRF(SK_PRF, toByte(idx, 32)), RFC 8391 sec. 4.1.9 - so a SecureRandom supplied
-	 * here has nothing to drive and is discarded, the way SPHINCS256Signer discards it. On the
-	 * signing side accepting the wrapper is what BC itself needs:
-	 * XMSSSignatureSpi.engineInitSign(PrivateKey, SecureRandom) wraps the key whenever a random
-	 * is supplied, so initSign(key, random) used to fail on the cast.
-	 *
-	 * @param forSigning true for signing, false for verification.
-	 * @param param the key, optionally wrapped in {@link ParametersWithRandom}.
-	 */
+	/// <summary>
+	/// Initialise for signing or verification. A <see cref="ParametersWithRandom"/> wrapper is accepted
+	/// and unwrapped before either branch is entered, the way LMSSigner.init accepts it, so a
+	/// caller that wraps its key once and drives both sides is not refused by the verification
+	/// one; the random the wrapper carries is not used. The randomizer r is derived from the key
+	/// itself - r = PRF(SK_PRF, toByte(idx, 32)), RFC 8391 sec. 4.1.9 - so a SecureRandom supplied
+	/// here has nothing to drive and is discarded, the way SPHINCS256Signer discards it. On the
+	/// signing side accepting the wrapper is what BC itself needs:
+	/// XMSSSignatureSpi.engineInitSign(PrivateKey, SecureRandom) wraps the key whenever a random
+	/// is supplied, so initSign(key, random) used to fail on the cast.
+	/// </summary>
+	/// <param name="forSigning">true for signing, false for verification.</param>
+	/// <param name="param">the key, optionally wrapped in <see cref="ParametersWithRandom"/>.</param>
 	public virtual void Init(bool forSigning, ICipherParameters param) {
 		if (param is ParametersWithRandom) {
 			param = ((ParametersWithRandom)param).Parameters;
@@ -72,7 +71,7 @@ public partial class XmssSigner : ISigner {
 				publicKey = (XmssPublicKeyParameters)param;
 			}
 			XmssParameters @params = forSigning ? privateKey.GetParameters() : publicKey.GetParameters();
-			CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("XMSS", @params.GetClassicalSecurityStrength(), param, forSigning));
+			CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("XMSS", @params.ClassicalSecurityStrength, param, forSigning));
 			// a message absorbed before this call belongs to the operation that has just ended:
 			// carrying it into the new one would sign or verify bytes the caller never presented
 			// for it, and on the signing side would spend a one-time key doing so. Ed25519Signer,
@@ -103,7 +102,7 @@ public partial class XmssSigner : ISigner {
 				throw new System.InvalidOperationException("signer not initialized for signature generation");
 			}
 			lock (privKey) {
-				if (privKey.GetUsagesRemaining() <= 0) {
+				if (privKey.UsagesRemaining <= 0) {
 					throw new ExhaustedPrivateKeyException("no usages of private key remaining");
 				}
 				if (!XmssEngine.HasTraversalState(privKey)) {
@@ -121,12 +120,12 @@ public partial class XmssSigner : ISigner {
 				// holds the key's monitor across the call, so an index that has moved is one this
 				// signer moved. Once true it stays true until init() clears it - a later refusal
 				// cannot unsay an earlier signature.
-				int indexBefore = privKey.GetIndex();
+				int indexBefore = privKey.Index;
 				try {
 					return XmssEngine.GenerateSignature(privKey, message);
 				}
 				finally {
-					if (privKey.GetIndex() != indexBefore) {
+					if (privKey.Index != indexBefore) {
 						hasGenerated = true;
 						collected = null;
 					}
@@ -135,48 +134,50 @@ public partial class XmssSigner : ISigner {
 		}
 	}
 
-	/*
-	 * Return the number of signatures the key this signer holds can still produce. A signer that
-	 * has never been initialised for signing, or one whose key has already been handed back by
-	 * {@link #getUpdatedPrivateKey()}, holds no key and so reports zero - reading the absent key
-	 * would otherwise raise a NullPointerException.
-	 * <p>
-	 * Initialising for verification is not one of those cases: {@link #init(boolean,
-	 * org.bouncycastle.crypto.CipherParameters)} deliberately leaves the private key in place, so
-	 * that sign then verify then collect stays a legitimate sequence, and a signer that has signed
-	 * and then been re-initialised to verify goes on reporting that key's count. What this answers
-	 * is what the key it holds has left, not whether the signer is currently able to sign.
-	 * </p><p>
-	 * No monitor is taken, the way the legacy signer takes none and the two key parameter classes
-	 * LMS was promoted as leave their own getUsagesRemaining() unsynchronized. What this returns
-	 * is a count and not a reservation: it is out of date the moment any monitor held over it is
-	 * dropped, because the next signature made on that key - by this signer or by another holding
-	 * it - moves it. The field read is of a reference and so cannot tear, and the key's own
-	 * accessor takes the key's monitor for the traversal state the count is derived from.
-	 * </p>
-	 */
-	public virtual long GetUsagesRemaining() {
-		XmssPrivateKeyParameters privKey = privateKey;
-		if (privKey == null) {
-			return 0;
+	/// <summary>
+	/// Return the number of signatures the key this signer holds can still produce. A signer that
+	/// has never been initialised for signing, or one whose key has already been handed back by
+	/// <see cref="XmssSigner.UpdatedPrivateKey"/>, holds no key and so reports zero - reading the absent key
+	/// would otherwise raise a NullPointerException.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Initialising for verification is not one of those cases: <c>init(boolean,
+	/// org.bouncycastle.crypto.CipherParameters)</c> deliberately leaves the private key in place, so
+	/// that sign then verify then collect stays a legitimate sequence, and a signer that has signed
+	/// and then been re-initialised to verify goes on reporting that key's count. What this answers
+	/// is what the key it holds has left, not whether the signer is currently able to sign.
+	/// </para><para>
+	/// No monitor is taken, the way the legacy signer takes none and the two key parameter classes
+	/// LMS was promoted as leave their own getUsagesRemaining() unsynchronized. What this returns
+	/// is a count and not a reservation: it is out of date the moment any monitor held over it is
+	/// dropped, because the next signature made on that key - by this signer or by another holding
+	/// it - moves it. The field read is of a reference and so cannot tear, and the key's own
+	/// accessor takes the key's monitor for the traversal state the count is derived from.
+	/// </para>
+	/// </remarks>
+	public virtual long UsagesRemaining {
+		get {
+			XmssPrivateKeyParameters privKey = privateKey;
+			if (privKey == null) {
+				return 0;
+			}
+			return privKey.UsagesRemaining;
 		}
-		return privKey.GetUsagesRemaining();
 	}
 
-	/*
-	 * Verify the buffered message against the passed in signature.
-	 * <p>
-	 * No monitor is taken here, the way the legacy signer and {@code LMSSigner} take none. This
-	 * reads the public key and the mode flag, spends no one-time key and advances no traversal
-	 * state, so there is nothing for a lock to serialize; and it could not serialize the message
-	 * in any case, since {@link #update(byte)} and {@link #reset()} write the buffer without one,
-	 * so a monitor held over the read alone excludes nothing a caller sharing one signer across
-	 * threads is doing. What the signing side takes this monitor for is the private key field,
-	 * which {@link #getUpdatedPrivateKey()} reassigns; nothing reassigns the public key but
-	 * {@link #init(boolean, CipherParameters)}, and re-initialising a signer under a running
-	 * operation is the caller error it is in every other signer here.
-	 * </p>
-	 */
+	/// <summary>Verify the buffered message against the passed in signature.</summary>
+	/// <remarks>
+	/// No monitor is taken here, the way the legacy signer and <c>LMSSigner</c> take none. This
+	/// reads the public key and the mode flag, spends no one-time key and advances no traversal
+	/// state, so there is nothing for a lock to serialize; and it could not serialize the message
+	/// in any case, since <see cref="XmssSigner.Update"/> and <see cref="XmssSigner.Reset"/> write the buffer without one,
+	/// so a monitor held over the read alone excludes nothing a caller sharing one signer across
+	/// threads is doing. What the signing side takes this monitor for is the private key field,
+	/// which <see cref="XmssSigner.UpdatedPrivateKey"/> reassigns; nothing reassigns the public key but
+	/// <see cref="XmssSigner.Init"/>, and re-initialising a signer under a running
+	/// operation is the caller error it is in every other signer here.
+	/// </remarks>
 	public virtual bool VerifySignature(byte[] signature) {
 		byte[] message = buffer.ToByteArray();
 		// consumed whatever the outcome, so a failed verification cannot poison the next one
@@ -191,10 +192,10 @@ public partial class XmssSigner : ISigner {
 		return XmssEngine.VerifySignature(publicKey, message, signature);
 	}
 
-	/*
-	 * Absorb a byte of the message to be signed or verified. The buffered message is consumed by
-	 * {@link #generateSignature()} / {@link #verifySignature(byte[])}, which reset the buffer.
-	 */
+	/// <summary>
+	/// Absorb a byte of the message to be signed or verified. The buffered message is consumed by
+	/// <see cref="XmssSigner.GenerateSignature"/> / <see cref="XmssSigner.VerifySignature"/>, which reset the buffer.
+	/// </summary>
 	public virtual void Update(byte b) {
 		buffer.Write((sbyte)b);
 	}
@@ -207,58 +208,60 @@ public partial class XmssSigner : ISigner {
 		buffer.Reset();
 	}
 
-	public virtual AsymmetricKeyParameter GetUpdatedPrivateKey() {
-		// if we've generated a signature return the last private key generated
-		// if we've only initialised leave it in place and return the next one instead.
-		//
-		// on this signer's monitor, as generateSignature() is: this call replaces the field, so one
-		// running beside a signature that had already read the old value would leave the key it
-		// hands back for storage sitting on the very index that signature is about to spend.
-		lock (this) {
-			XmssPrivateKeyParameters privKey = privateKey;
-			// nothing to hand back: this signer was never initialised for signing, or a previous
-			// call has already taken the key. Reported as an absent key rather than as the
-			// NullPointerException synchronizing on the field below would raise.
-			if (privKey == null) {
-				return null;
-			}
-			lock (privKey) {
-				if (hasGenerated) {
-					privateKey = null;
-					// the rest of this key is already with the caller: a collection made before
-					// the signature handed back everything but the one usage the signature has
-					// now spent, so what is left here is a spent shard that adds nothing to what
-					// was stored. Reported as an absent key - which is what the signature SPI
-					// turns back into the "signature object not in a signing state" its own
-					// collection raised for this sequence before a shard was handed back at all.
-					// Handing the shard over instead loses state rather than preserving it: a
-					// caller collecting in a finally beside an explicit collection overwrites the
-					// remainder with a key reporting nothing remaining.
-					if (collectedRemainder) {
-						return null;
+	public virtual AsymmetricKeyParameter UpdatedPrivateKey {
+		get {
+			// if we've generated a signature return the last private key generated
+			// if we've only initialised leave it in place and return the next one instead.
+			//
+			// on this signer's monitor, as generateSignature() is: this call replaces the field, so one
+			// running beside a signature that had already read the old value would leave the key it
+			// hands back for storage sitting on the very index that signature is about to spend.
+			lock (this) {
+				XmssPrivateKeyParameters privKey = privateKey;
+				// nothing to hand back: this signer was never initialised for signing, or a previous
+				// call has already taken the key. Reported as an absent key rather than as the
+				// NullPointerException synchronizing on the field below would raise.
+				if (privKey == null) {
+					return null;
+				}
+				lock (privKey) {
+					if (hasGenerated) {
+						privateKey = null;
+						// the rest of this key is already with the caller: a collection made before
+						// the signature handed back everything but the one usage the signature has
+						// now spent, so what is left here is a spent shard that adds nothing to what
+						// was stored. Reported as an absent key - which is what the signature SPI
+						// turns back into the "signature object not in a signing state" its own
+						// collection raised for this sequence before a shard was handed back at all.
+						// Handing the shard over instead loses state rather than preserving it: a
+						// caller collecting in a finally beside an explicit collection overwrites the
+						// remainder with a key reporting nothing remaining.
+						if (collectedRemainder) {
+							return null;
+						}
 					}
+					else if (collected != null) {
+						// asked twice with no signature between. The key handed over the first time is
+						// still the whole of what this signer is not keeping, so hand back that same
+						// object: rolling again would shard the single usage kept for signing, leaving
+						// the caller a key reporting nothing remaining while the usages it was given
+						// the first time live only in a return value it has been given no reason to
+						// think it still needs. A caller that stores the latest collection - a retry
+						// after a failed write, a collection in a finally beside an explicit one -
+						// would persist the empty one and lose the rest.
+						return collected;
+					}
+					else if (privKey.UsagesRemaining > 0) {
+						privateKey = privKey.GetNextKey();
+						collected = privKey;
+						collectedRemainder = true;
+					}
+					// else: a key with nothing left to spend has no next usage to leave behind, and
+					// asking for one reported the shard API's own "usageCount exceeds usages remaining"
+					// to a caller that never asked for a shard. Hand the spent key back so it can still
+					// be stored - and again on a second call, since nothing was consumed handing it over.
+					return privKey;
 				}
-				else if (collected != null) {
-					// asked twice with no signature between. The key handed over the first time is
-					// still the whole of what this signer is not keeping, so hand back that same
-					// object: rolling again would shard the single usage kept for signing, leaving
-					// the caller a key reporting nothing remaining while the usages it was given
-					// the first time live only in a return value it has been given no reason to
-					// think it still needs. A caller that stores the latest collection - a retry
-					// after a failed write, a collection in a finally beside an explicit one -
-					// would persist the empty one and lose the rest.
-					return collected;
-				}
-				else if (privKey.GetUsagesRemaining() > 0) {
-					privateKey = privKey.GetNextKey();
-					collected = privKey;
-					collectedRemainder = true;
-				}
-				// else: a key with nothing left to spend has no next usage to leave behind, and
-				// asking for one reported the shard API's own "usageCount exceeds usages remaining"
-				// to a caller that never asked for a shard. Hand the spent key back so it can still
-				// be stored - and again on a second call, since nothing was consumed handing it over.
-				return privKey;
 			}
 		}
 	}

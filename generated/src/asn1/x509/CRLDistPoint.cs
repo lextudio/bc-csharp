@@ -41,25 +41,24 @@ public partial class CrlDistPoint : Asn1Encodable {
 		seq = new DerSequence(points);
 	}
 
-	/*
-	 * Return the distribution points making up the sequence.
-	 *
-	 * @return DistributionPoint[]
-	 */
-	public virtual DistributionPoint[] GetDistributionPoints() {
-		DistributionPoint[] dp = new DistributionPoint[seq.Count];
-		for (int i = 0; i != seq.Count; i++) {
-			dp[i] = DistributionPoint.GetInstance(seq.GetObjectAt(i));
+	/// <summary>Return the distribution points making up the sequence.</summary>
+	/// <value>DistributionPoint[]</value>
+	public virtual DistributionPoint[] DistributionPoints {
+		get {
+			DistributionPoint[] dp = new DistributionPoint[seq.Count];
+			for (int i = 0; i != seq.Count; i++) {
+				dp[i] = DistributionPoint.GetInstance(seq.GetObjectAt(i));
+			}
+			return dp;
 		}
-		return dp;
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * CRLDistPoint ::= SEQUENCE SIZE {1..MAX} OF DistributionPoint
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// CRLDistPoint ::= SEQUENCE SIZE {1..MAX} OF DistributionPoint
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return seq;
 	}
@@ -69,7 +68,7 @@ public partial class CrlDistPoint : Asn1Encodable {
 		string sep = Strings.LineSeparator();
 		buf.Append("CRLDistPoint:");
 		buf.Append(sep);
-		DistributionPoint[] dp = GetDistributionPoints();
+		DistributionPoint[] dp = DistributionPoints;
 		for (int i = 0; i != dp.Length; i++) {
 			buf.Append("    ");
 			buf.Append(dp[i]);

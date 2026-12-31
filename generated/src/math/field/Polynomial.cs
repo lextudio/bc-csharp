@@ -6,5 +6,5 @@ public partial interface IPolynomial {
 	int Degree { get; }
 
 	//    BigInteger[] getCoefficients();
-	int[] GetExponentsPresent();
+	int[] ExponentsPresent { get; }
 }

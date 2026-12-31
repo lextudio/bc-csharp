@@ -3,33 +3,27 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Sharpen;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Builder for thread-safe verifiers for a range of PGP signature types.
- */
+/// <summary>Builder for thread-safe verifiers for a range of PGP signature types.</summary>
 public partial class PgpSignatureVerifierBuilder {
 	private readonly IPgpContentVerifierBuilderProvider verifierBuilderProvider;
 
 	private readonly PgpPublicKey verificationKey;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param verifierBuilderProvider provider to build verifiers from.
-	 * @param verificationKey the public key which corresponds to the signing key generating the signatures we are looking at.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="verifierBuilderProvider">provider to build verifiers from.</param>
+	/// <param name="verificationKey">
+	/// the public key which corresponds to the signing key generating the signatures we are looking at.
+	/// </param>
 	public PgpSignatureVerifierBuilder(IPgpContentVerifierBuilderProvider verifierBuilderProvider, PgpPublicKey verificationKey) {
 		this.verifierBuilderProvider = verifierBuilderProvider;
 		this.verificationKey = verificationKey;
 	}
 
-	/*
-	 * Instantiate a signature verifier for a {@link PGPSignature#DIRECT_KEY} signature.
-	 *
-	 * @param certification the PGP signature containing the certification.
-	 * @param publicKey public key subject for the direct key signature.
-	 * @return a verifier.
-	 * @throws PGPException if signature type is wrong or there is a problem constructing the verifier.
-	 */
+	/// <summary>Instantiate a signature verifier for a <see cref="PgpSignature.DirectKey"/> signature.</summary>
+	/// <param name="certification">the PGP signature containing the certification.</param>
+	/// <param name="publicKey">public key subject for the direct key signature.</param>
+	/// <returns>a verifier.</returns>
+	/// <exception cref="PgpException">if signature type is wrong or there is a problem constructing the verifier.</exception>
 	public virtual IPgpSignatureVerifier BuildDirectKeyVerifier(PgpSignature certification, PgpPublicKey publicKey) {
 		if (certification.SignatureType != PgpSignature.DirectKey) {
 			throw new PgpException("signature is not a direct key signature");
@@ -37,14 +31,11 @@ public partial class PgpSignatureVerifierBuilder {
 		return DoBuildKeyCertificationVerifier(certification, publicKey);
 	}
 
-	/*
-	 * Instantiate a signature verifier for a {@link PGPSignature#KEY_REVOCATION} signature.
-	 *
-	 * @param certification the PGP signature containing the certification.
-	 * @param publicKey public key subject for key revocation signature.
-	 * @return a verifier.
-	 * @throws PGPException if signature type is wrong or there is a problem constructing the verifier.
-	 */
+	/// <summary>Instantiate a signature verifier for a <see cref="PgpSignature.KeyRevocation"/> signature.</summary>
+	/// <param name="certification">the PGP signature containing the certification.</param>
+	/// <param name="publicKey">public key subject for key revocation signature.</param>
+	/// <returns>a verifier.</returns>
+	/// <exception cref="PgpException">if signature type is wrong or there is a problem constructing the verifier.</exception>
 	public virtual IPgpSignatureVerifier BuildKeyRevocationVerifier(PgpSignature certification, PgpPublicKey publicKey) {
 		if (certification.SignatureType != PgpSignature.KeyRevocation) {
 			throw new PgpException("signature is not a key revocation signature");
@@ -52,15 +43,14 @@ public partial class PgpSignatureVerifierBuilder {
 		return DoBuildKeyCertificationVerifier(certification, publicKey);
 	}
 
-	/*
-	 * Instantiate a signature verifier for a {@link PGPSignature#PRIMARYKEY_BINDING} signature.
-	 *
-	 * @param certification the PGP signature containing the certification.
-	 * @param primaryKey primary key for the primary key binding signature.
-	 * @param subKey sub-key  for the primary key binding signature.
-	 * @return a verifier.
-	 * @throws PGPException if signature type is wrong or there is a problem constructing the verifier.
-	 */
+	/// <summary>
+	/// Instantiate a signature verifier for a <see cref="PgpSignature.PrimaryKeyBinding"/> signature.
+	/// </summary>
+	/// <param name="certification">the PGP signature containing the certification.</param>
+	/// <param name="primaryKey">primary key for the primary key binding signature.</param>
+	/// <param name="subKey">sub-key  for the primary key binding signature.</param>
+	/// <returns>a verifier.</returns>
+	/// <exception cref="PgpException">if signature type is wrong or there is a problem constructing the verifier.</exception>
 	public virtual IPgpSignatureVerifier BuildPrimaryKeyBindingVerifier(PgpSignature certification, PgpPublicKey primaryKey, PgpPublicKey subKey) {
 		if (certification.SignatureType != PgpSignature.PrimaryKeyBinding) {
 			throw new PgpException("signature is not a primary key binding signature");
@@ -68,15 +58,12 @@ public partial class PgpSignatureVerifierBuilder {
 		return DoBuildKeyBindingVerifier(certification, primaryKey, subKey);
 	}
 
-	/*
-	 * Instantiate a signature verifier for a {@link PGPSignature#SUBKEY_BINDING} signature.
-	 *
-	 * @param certification the PGP signature containing the certification.
-	 * @param primaryKey primary key for the sub-key  binding signature.
-	 * @param subKey sub-key  for the sub-key  binding signature.
-	 * @return a verifier.
-	 * @throws PGPException if signature type is wrong or there is a problem constructing the verifier.
-	 */
+	/// <summary>Instantiate a signature verifier for a <see cref="PgpSignature.SubkeyBinding"/> signature.</summary>
+	/// <param name="certification">the PGP signature containing the certification.</param>
+	/// <param name="primaryKey">primary key for the sub-key  binding signature.</param>
+	/// <param name="subKey">sub-key  for the sub-key  binding signature.</param>
+	/// <returns>a verifier.</returns>
+	/// <exception cref="PgpException">if signature type is wrong or there is a problem constructing the verifier.</exception>
 	public virtual IPgpSignatureVerifier BuildSubKeyBindingVerifier(PgpSignature certification, PgpPublicKey primaryKey, PgpPublicKey subKey) {
 		if (certification.SignatureType != PgpSignature.SubkeyBinding) {
 			throw new PgpException("signature is not a subkey binding signature");
@@ -84,15 +71,14 @@ public partial class PgpSignatureVerifierBuilder {
 		return DoBuildKeyBindingVerifier(certification, primaryKey, subKey);
 	}
 
-	/*
-	 * Instantiate a signature verifier for a {@link PGPSignature#SUBKEY_REVOCATION} signature.
-	 *
-	 * @param certification the PGP signature containing the certification.
-	 * @param primaryKey primary key for the sub-key key revocation signature.
-	 * @param subKey sub-key for the sub-key key revocation signature.
-	 * @return a verifier.
-	 * @throws PGPException if signature type is wrong or there is a problem constructing the verifier.
-	 */
+	/// <summary>
+	/// Instantiate a signature verifier for a <see cref="PgpSignature.SubkeyRevocation"/> signature.
+	/// </summary>
+	/// <param name="certification">the PGP signature containing the certification.</param>
+	/// <param name="primaryKey">primary key for the sub-key key revocation signature.</param>
+	/// <param name="subKey">sub-key for the sub-key key revocation signature.</param>
+	/// <returns>a verifier.</returns>
+	/// <exception cref="PgpException">if signature type is wrong or there is a problem constructing the verifier.</exception>
 	public virtual IPgpSignatureVerifier BuildSubKeyRevocationVerifier(PgpSignature certification, PgpPublicKey primaryKey, PgpPublicKey subKey) {
 		if (certification.SignatureType != PgpSignature.SubkeyRevocation) {
 			throw new PgpException("signature is not a primary key binding signature");
@@ -100,28 +86,26 @@ public partial class PgpSignatureVerifierBuilder {
 		return DoBuildKeyBindingVerifier(certification, primaryKey, subKey);
 	}
 
-	/*
-	 * Return a verifier for a signature as certifying the passed in public key as associated
-	 * with the passed in user ID.
-	 *
-	 * @param userID the user ID, will be converted to UTF8.
-	 * @param publicKey the key to be verified.
-	 * @return a verifier.
-	 * @throws PGPException if signature type is wrong or there is a problem constructing the verifier.
-	 */
+	/// <summary>
+	/// Return a verifier for a signature as certifying the passed in public key as associated
+	/// with the passed in user ID.
+	/// </summary>
+	/// <param name="userID">the user ID, will be converted to UTF8.</param>
+	/// <param name="publicKey">the key to be verified.</param>
+	/// <returns>a verifier.</returns>
+	/// <exception cref="PgpException">if signature type is wrong or there is a problem constructing the verifier.</exception>
 	public virtual IPgpSignatureVerifier BuildCertificationVerifier(PgpSignature certification, string userID, PgpPublicKey publicKey) {
 		return BuildCertificationVerifier(certification, Strings.ToUtf8ByteArray(userID), publicKey);
 	}
 
-	/*
-	 * Return a verifier for a signature as certifying the passed in public key as associated
-	 * with the passed in raw user ID.
-	 *
-	 * @param rawUserID raw encoding of the user ID (assumed a UTF8 string, not user attributes)
-	 * @param publicKey the key to be verified.
-	 * @return a verifier.
-	 * @throws PGPException if signature type is wrong or there is a problem constructing the verifier.
-	 */
+	/// <summary>
+	/// Return a verifier for a signature as certifying the passed in public key as associated
+	/// with the passed in raw user ID.
+	/// </summary>
+	/// <param name="rawUserID">raw encoding of the user ID (assumed a UTF8 string, not user attributes)</param>
+	/// <param name="publicKey">the key to be verified.</param>
+	/// <returns>a verifier.</returns>
+	/// <exception cref="PgpException">if signature type is wrong or there is a problem constructing the verifier.</exception>
 	public virtual IPgpSignatureVerifier BuildCertificationVerifier(PgpSignature certification, byte[] rawUserID, PgpPublicKey publicKey) {
 		int signatureType = certification.SignatureType;
 		if (!PgpSignature.IsCertification(signatureType) && PgpSignature.CertificationRevocation != signatureType) {
@@ -130,15 +114,14 @@ public partial class PgpSignatureVerifierBuilder {
 		return DoBuildCertificationVerifier(certification, rawUserID, publicKey);
 	}
 
-	/*
-	 * Return a verifier for a signature as certifying the passed in public key as associated
-	 * with the passed in user attributes.
-	 *
-	 * @param userAttributes user attributes the key was stored under
-	 * @param publicKey the key to be verified.
-	 * @return a verifier.
-	 * @throws PGPException if signature type is wrong or there is a problem constructing the verifier.
-	 */
+	/// <summary>
+	/// Return a verifier for a signature as certifying the passed in public key as associated
+	/// with the passed in user attributes.
+	/// </summary>
+	/// <param name="userAttributes">user attributes the key was stored under</param>
+	/// <param name="publicKey">the key to be verified.</param>
+	/// <returns>a verifier.</returns>
+	/// <exception cref="PgpException">if signature type is wrong or there is a problem constructing the verifier.</exception>
 	public virtual IPgpSignatureVerifier BuildCertificationVerifier(PgpSignature certification, PgpUserAttributeSubpacketVector userAttributes, PgpPublicKey publicKey) {
 		int signatureType = certification.SignatureType;
 		if (!PgpSignature.IsCertification(signatureType) && PgpSignature.CertificationRevocation != signatureType) {
@@ -155,12 +138,16 @@ public partial class PgpSignatureVerifierBuilder {
 			this.val_publicKey = val_publicKey;
 		}
 
-		public int GetSignatureType() {
-			return val_localSig.SignatureType;
+		public int SignatureType {
+			get {
+				return val_localSig.SignatureType;
+			}
 		}
 
-		public bool IsVerified() {
-			return val_localSig.DoVerifyCertification(val_rawUserID, val_publicKey);
+		public bool IsVerified {
+			get {
+				return val_localSig.DoVerifyCertification(val_rawUserID, val_publicKey);
+			}
 		}
 
 		internal readonly PgpSignature val_localSig;
@@ -191,12 +178,16 @@ public partial class PgpSignatureVerifierBuilder {
 			this.val_publicKey = val_publicKey;
 		}
 
-		public int GetSignatureType() {
-			return val_localSig.SignatureType;
+		public int SignatureType {
+			get {
+				return val_localSig.SignatureType;
+			}
 		}
 
-		public bool IsVerified() {
-			return val_localSig.DoVerifyCertification(val_userAttributes, val_publicKey);
+		public bool IsVerified {
+			get {
+				return val_localSig.DoVerifyCertification(val_userAttributes, val_publicKey);
+			}
 		}
 
 		internal readonly PgpSignature val_localSig;
@@ -220,12 +211,16 @@ public partial class PgpSignatureVerifierBuilder {
 			this.val_publicKey = val_publicKey;
 		}
 
-		public int GetSignatureType() {
-			return val_localSig.SignatureType;
+		public int SignatureType {
+			get {
+				return val_localSig.SignatureType;
+			}
 		}
 
-		public bool IsVerified() {
-			return val_localSig.DoVerifyCertification(val_publicKey);
+		public bool IsVerified {
+			get {
+				return val_localSig.DoVerifyCertification(val_publicKey);
+			}
 		}
 
 		internal readonly PgpSignature val_localSig;
@@ -248,12 +243,16 @@ public partial class PgpSignatureVerifierBuilder {
 			this.val_subKey = val_subKey;
 		}
 
-		public int GetSignatureType() {
-			return val_localSig.SignatureType;
+		public int SignatureType {
+			get {
+				return val_localSig.SignatureType;
+			}
 		}
 
-		public bool IsVerified() {
-			return val_localSig.DoVerifyCertification(val_primaryKey, val_subKey);
+		public bool IsVerified {
+			get {
+				return val_localSig.DoVerifyCertification(val_primaryKey, val_subKey);
+			}
 		}
 
 		internal readonly PgpSignature val_localSig;

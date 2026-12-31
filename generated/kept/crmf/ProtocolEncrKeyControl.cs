@@ -24,8 +24,8 @@ namespace Org.BouncyCastle.Crmf
         /// <summary>
         /// Return the type of this control.
         /// </summary>
-        /// <returns><see cref="CrmfObjectIdentifiers.id_regCtrl_protocolEncrKey"/>.</returns>
-        public DerObjectIdentifier Type => CrmfObjectIdentifiers.id_regCtrl_protocolEncrKey;
+        /// <returns><see cref="ICrmfObjectIdentifiers.id_regCtrl_protocolEncrKey"/>.</returns>
+        public DerObjectIdentifier Type => ICrmfObjectIdentifiers.id_regCtrl_protocolEncrKey;
 
         /// <summary>
         /// Return the public key associated with this control.

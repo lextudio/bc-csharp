@@ -9,17 +9,17 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * A class that provides a basic International Data Encryption Algorithm (IDEA) engine.
- * <p>
- * This implementation is based on the "HOWTO: INTERNATIONAL DATA ENCRYPTION ALGORITHM"
- * implementation summary by Fauzan Mirza (F.U.Mirza@sheffield.ac.uk). (barring 1 typo at the
- * end of the mulinv function!).
- * <p>
- * It can be found at ftp://ftp.funet.fi/pub/crypt/cryptography/symmetric/idea/
- * <p>
- * Note: This algorithm was patented in the USA, Japan and Europe. These patents expired in 2011/2012.
- */
+/// <summary>A class that provides a basic International Data Encryption Algorithm (IDEA) engine.</summary>
+/// <remarks>
+/// <para>
+/// This implementation is based on the "HOWTO: INTERNATIONAL DATA ENCRYPTION ALGORITHM"
+/// implementation summary by Fauzan Mirza (F.U.Mirza@sheffield.ac.uk). (barring 1 typo at the
+/// end of the mulinv function!).
+/// </para><para>
+/// It can be found at ftp://ftp.funet.fi/pub/crypt/cryptography/symmetric/idea/
+/// </para><para>
+/// Note: This algorithm was patented in the USA, Japan and Europe. These patents expired in 2011/2012.</para>
+/// </remarks>
 public partial class IdeaEngine : IBlockCipher {
 	protected const int BLOCK_SIZE = 8;
 
@@ -27,24 +27,21 @@ public partial class IdeaEngine : IBlockCipher {
 
 	private bool forEncryption;
 
-	/*
-	 * standard constructor.
-	 */
+	/// <summary>standard constructor.</summary>
 	public IdeaEngine() {
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, 128));
 	}
 
-	/*
-	 * initialise an IDEA cipher.
-	 *
-	 * @param forEncryption whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise an IDEA cipher.</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (@params is KeyParameter) {
-			byte[] key = ((KeyParameter)@params).GetKey();
+			byte[] key = ((KeyParameter)@params).Key;
 			workingKey = GenerateWorkingKey(forEncryption, key);
 			this.forEncryption = forEncryption;
 			CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, key.Length * 8, @params, Utils.GetPurpose(forEncryption)));
@@ -93,15 +90,14 @@ public partial class IdeaEngine : IBlockCipher {
 		@out[outOff + 1] = (byte)word;
 	}
 
-	/*
-	 * return x = x * y where the multiplication is done modulo
-	 * 65537 (0x10001) (as defined in the IDEA specification) and
-	 * a zero input is taken to be 65536 (0x10000).
-	 *
-	 * @param x the x value
-	 * @param y the y value
-	 * @return x = x * y
-	 */
+	/// <summary>
+	/// return x = x * y where the multiplication is done modulo
+	/// 65537 (0x10001) (as defined in the IDEA specification) and
+	/// a zero input is taken to be 65536 (0x10000).
+	/// </summary>
+	/// <param name="x">the x value</param>
+	/// <param name="y">the y value</param>
+	/// <returns>x = x * y</returns>
 	private int Mul(int x, int y) {
 		if (x == 0) {
 			x = (BASE - y);
@@ -159,12 +155,12 @@ public partial class IdeaEngine : IBlockCipher {
 		WordToBytes(Mul(x3, workingKey[keyOff]), @out, outOff + 6);
 	}
 
-	/*
-	 * The following function is used to expand the user key to the encryption
-	 * subkey. The first 16 bytes are the user key, and the rest of the subkey
-	 * is calculated by rotating the previous 16 bytes by 25 bits to the left,
-	 * and so on until the subkey is completed.
-	 */
+	/// <summary>
+	/// The following function is used to expand the user key to the encryption
+	/// subkey. The first 16 bytes are the user key, and the rest of the subkey
+	/// is calculated by rotating the previous 16 bytes by 25 bits to the left,
+	/// and so on until the subkey is completed.
+	/// </summary>
 	private int[] ExpandKey(byte[] uKey) {
 		int[] key = new int[52];
 		if (uKey.Length < 16) {
@@ -189,12 +185,11 @@ public partial class IdeaEngine : IBlockCipher {
 		return key;
 	}
 
-	/*
-	 * This function computes multiplicative inverse using Euclid's Greatest
-	 * Common Divisor algorithm. Zero and one are self inverse.
-	 * <p>
-	 * i.e. x * mulInv(x) == 1 (modulo BASE)
-	 */
+	/// <summary>
+	/// This function computes multiplicative inverse using Euclid's Greatest
+	/// Common Divisor algorithm. Zero and one are self inverse.
+	/// </summary>
+	/// <remarks>i.e. x * mulInv(x) == 1 (modulo BASE)</remarks>
 	private int MulInv(int x) {
 		int t0;
 		int t1;
@@ -220,19 +215,16 @@ public partial class IdeaEngine : IBlockCipher {
 		return (1 - t1) & MASK;
 	}
 
-	/*
-	 * Return the additive inverse of x.
-	 * <p>
-	 * i.e. x + addInv(x) == 0
-	 */
+	/// <summary>Return the additive inverse of x.</summary>
+	/// <remarks>i.e. x + addInv(x) == 0</remarks>
 	internal virtual int AddInv(int x) {
 		return (0 - x) & MASK;
 	}
 
-	/*
-	 * The function to invert the encryption subkey to the decryption subkey.
-	 * It also involves the multiplicative inverse and the additive inverse functions.
-	 */
+	/// <summary>
+	/// The function to invert the encryption subkey to the decryption subkey.
+	/// It also involves the multiplicative inverse and the additive inverse functions.
+	/// </summary>
 	private int[] InvertKey(int[] inKey) {
 		int t1;
 		int t2;

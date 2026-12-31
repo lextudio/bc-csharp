@@ -9,20 +9,20 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 
-/*
- * The SemanticsInformation object.
- * <pre>
- *       SemanticsInformation ::= SEQUENCE {
- *         semanticsIdentifier        OBJECT IDENTIFIER   OPTIONAL,
- *         nameRegistrationAuthorities NameRegistrationAuthorities
- *                                                         OPTIONAL }
- *         (WITH COMPONENTS {..., semanticsIdentifier PRESENT}|
- *          WITH COMPONENTS {..., nameRegistrationAuthorities PRESENT})
- *
- *     NameRegistrationAuthorities ::=  SEQUENCE SIZE (1..MAX) OF
- *         GeneralName
- * </pre>
- */
+/// <summary>The SemanticsInformation object.</summary>
+/// <remarks>
+/// <code>
+///       SemanticsInformation ::= SEQUENCE {
+///         semanticsIdentifier        OBJECT IDENTIFIER   OPTIONAL,
+///         nameRegistrationAuthorities NameRegistrationAuthorities
+///                                                         OPTIONAL }
+///         (WITH COMPONENTS {..., semanticsIdentifier PRESENT}|
+///          WITH COMPONENTS {..., nameRegistrationAuthorities PRESENT})
+///
+///     NameRegistrationAuthorities ::=  SEQUENCE SIZE (1..MAX) OF
+///         GeneralName
+/// </code>
+/// </remarks>
 public partial class SemanticsInformation : Asn1Encodable {
 	private DerObjectIdentifier semanticsIdentifier;
 
@@ -81,8 +81,10 @@ public partial class SemanticsInformation : Asn1Encodable {
 		}
 	}
 
-	public virtual GeneralName[] GetNameRegistrationAuthorities() {
-		return CloneNames(nameRegistrationAuthorities);
+	public virtual GeneralName[] NameRegistrationAuthorities {
+		get {
+			return CloneNames(nameRegistrationAuthorities);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

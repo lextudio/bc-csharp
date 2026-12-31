@@ -12,12 +12,10 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using XofUtilities = Org.BouncyCastle.Crypto.Digests.XofUtilities;
 
-/*
- * KMAC - MAC with optional XOF mode.
- * <p>
- * From NIST Special Publication 800-185 - SHA-3 Derived Functions:cSHAKE, KMAC, TupleHash and ParallelHash
- * </p>
- */
+/// <summary>KMAC - MAC with optional XOF mode.</summary>
+/// <remarks>
+/// From NIST Special Publication 800-185 - SHA-3 Derived Functions:cSHAKE, KMAC, TupleHash and ParallelHash
+/// </remarks>
 public partial class KMac : IMac, IXof, IMemoable, IEncodableDigest {
 	private static readonly byte[] padding = new byte[100];
 
@@ -33,12 +31,9 @@ public partial class KMac : IMac, IXof, IMemoable, IEncodableDigest {
 
 	private bool firstOutput;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param bitLength bit length of the underlying SHAKE function, 128 or 256.
-	 * @param S         the customization string - available for local use.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="bitLength">bit length of the underlying SHAKE function, 128 or 256.</param>
+	/// <param name="S">the customization string - available for local use.</param>
 	public KMac(int bitLength, byte[] S) {
 		this.cshake = new CShakeDigest(bitLength, global::Org.BouncyCastle.Utilities.Strings.ToByteArray("KMAC"), S);
 		this.bitLength = bitLength;
@@ -75,7 +70,7 @@ public partial class KMac : IMac, IXof, IMemoable, IEncodableDigest {
 
 	public virtual void Init(ICipherParameters @params) {
 		KeyParameter kParam = (KeyParameter)@params;
-		this.key = Arrays.Clone(kParam.GetKey());
+		this.key = Arrays.Clone(kParam.Key);
 		if (this.key.Length > 255) {
 			throw new System.ArgumentException("key length must be between 0 and 2040 bits");
 		}
@@ -89,8 +84,10 @@ public partial class KMac : IMac, IXof, IMemoable, IEncodableDigest {
 		}
 	}
 
-	public virtual int GetByteLength() {
-		return cshake.GetByteLength();
+	public virtual int ByteLength {
+		get {
+			return cshake.ByteLength;
+		}
 	}
 
 	public virtual int GetMacSize() {
@@ -185,23 +182,25 @@ public partial class KMac : IMac, IXof, IMemoable, IEncodableDigest {
 		return Arrays.Concatenate(XofUtilities.LeftEncode(X.Length * 8L), X);
 	}
 
-	public virtual byte[] GetEncodedState() {
-		if (!this.initialised) {
-			throw new System.InvalidOperationException("KMAC not initialised");
+	public virtual byte[] EncodedState {
+		get {
+			if (!this.initialised) {
+				throw new System.InvalidOperationException("KMAC not initialised");
+			}
+			byte[] cshakeState = this.cshake.EncodedState;
+			byte[] extraState = new byte[4 + 4 + 2];
+			Pack.IntToBigEndian(this.bitLength, extraState, 0);
+			Pack.IntToBigEndian(this.outputLength, extraState, 4);
+			extraState[8] = this.initialised ? unchecked((byte)(1)) : unchecked((byte)(0));
+			extraState[9] = this.firstOutput ? unchecked((byte)(1)) : unchecked((byte)(0));
+			byte[] enc = new byte[1 + key.Length + cshakeState.Length + extraState.Length];
+			enc[0] = (byte)key.Length;
+			// key capped at 255 bytes.
+			JavaSystem.Arraycopy(key, 0, enc, 1, key.Length);
+			JavaSystem.Arraycopy(cshakeState, 0, enc, 1 + key.Length, cshakeState.Length);
+			JavaSystem.Arraycopy(extraState, 0, enc, 1 + key.Length + cshakeState.Length, extraState.Length);
+			return enc;
 		}
-		byte[] cshakeState = this.cshake.GetEncodedState();
-		byte[] extraState = new byte[4 + 4 + 2];
-		Pack.IntToBigEndian(this.bitLength, extraState, 0);
-		Pack.IntToBigEndian(this.outputLength, extraState, 4);
-		extraState[8] = this.initialised ? unchecked((byte)(1)) : unchecked((byte)(0));
-		extraState[9] = this.firstOutput ? unchecked((byte)(1)) : unchecked((byte)(0));
-		byte[] enc = new byte[1 + key.Length + cshakeState.Length + extraState.Length];
-		enc[0] = (byte)key.Length;
-		// key capped at 255 bytes.
-		JavaSystem.Arraycopy(key, 0, enc, 1, key.Length);
-		JavaSystem.Arraycopy(cshakeState, 0, enc, 1 + key.Length, cshakeState.Length);
-		JavaSystem.Arraycopy(extraState, 0, enc, 1 + key.Length + cshakeState.Length, extraState.Length);
-		return enc;
 	}
 
 	public virtual IMemoable Copy() {

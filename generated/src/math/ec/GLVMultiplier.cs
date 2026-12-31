@@ -6,14 +6,14 @@ using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using EndoUtilities = Org.BouncyCastle.Math.EC.Endo.EndoUtilities;
-using GlvEndomorphism = Org.BouncyCastle.Math.EC.Endo.GlvEndomorphism;
+using IGlvEndomorphism = Org.BouncyCastle.Math.EC.Endo.IGlvEndomorphism;
 
 public partial class GlvMultiplier : AbstractECMultiplier {
 	protected readonly ECCurve curve;
 
-	protected readonly GlvEndomorphism glvEndomorphism;
+	protected readonly IGlvEndomorphism glvEndomorphism;
 
-	public GlvMultiplier(ECCurve curve, GlvEndomorphism glvEndomorphism) {
+	public GlvMultiplier(ECCurve curve, IGlvEndomorphism glvEndomorphism) {
 		if (curve == null || curve.Order == null) {
 			throw new System.ArgumentException("Need curve with known group order");
 		}

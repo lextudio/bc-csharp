@@ -14,16 +14,22 @@ public partial class BcPgpDigestCalculatorProvider : IPgpDigestCalculatorProvide
 			this.val_dig = val_dig;
 		}
 
-		public int GetAlgorithm() {
-			return val_algorithm;
+		public int Algorithm {
+			get {
+				return val_algorithm;
+			}
 		}
 
-		public OutputStream GetOutputStream() {
-			return val_stream;
+		public OutputStream OutputStream {
+			get {
+				return val_stream;
+			}
 		}
 
-		public byte[] GetDigest() {
-			return val_stream.GetDigest();
+		public byte[] Digest {
+			get {
+				return val_stream.GetDigest();
+			}
 		}
 
 		public void Reset() {

@@ -119,19 +119,22 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 		}
 	}
 
-	/* @deprecated Use {@link #withPreferredFormat(int)} instead. */
+	/// <remarks>Deprecated. Use <see cref="MLKemPrivateKeyParameters.WithPreferredFormat"/> instead.</remarks>
 	public virtual MLKemPrivateKeyParameters GetParametersWithFormat(int format) {
 		return WithPreferredFormat((global::Org.BouncyCastle.Crypto.Parameters.MLKemPrivateKeyParameters.Format)(format));
 	}
 
-	/*
-	 * Return a copy of this key with the given preferred encoding format. The copy holds its own copy of the
-	 * key material, so destroying either object leaves the other usable.
-	 *
-	 * @param format the preferred format: {@link #BOTH}, {@link #SEED_ONLY} or {@link #EXPANDED_KEY}.
-	 * @return a new key object with the given preferred format.
-	 * @throws IllegalStateException if this key has been destroyed, or a seed format is asked for and there is no seed.
-	 */
+	/// <summary>
+	/// Return a copy of this key with the given preferred encoding format. The copy holds its own copy of the
+	/// key material, so destroying either object leaves the other usable.
+	/// </summary>
+	/// <param name="format">
+	/// the preferred format: <see cref="MLKemPrivateKeyParameters.BOTH"/>, <see cref="MLKemPrivateKeyParameters.SEED_ONLY"/> or <see cref="MLKemPrivateKeyParameters.EXPANDED_KEY"/>.
+	/// </param>
+	/// <returns>a new key object with the given preferred format.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalStateException</c> if this key has been destroyed, or a seed format is asked for and there is no seed.
+	/// </remarks>
 	public virtual MLKemPrivateKeyParameters WithPreferredFormat(global::Org.BouncyCastle.Crypto.Parameters.MLKemPrivateKeyParameters.Format format) {
 		int format_ = ((int)format);
 		if (destroyed) {
@@ -167,13 +170,14 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 		return CloneWithCheck(Arrays.Concatenate(new byte[][] { s, t, rho, hpk, nonce }));
 	}
 
-	/*
-	 * Compare this key with another, in constant time over the expanded key. A destroyed key is only equal to
-	 * itself, and the preferred format and the presence of a seed are not compared.
-	 *
-	 * @param o the other object.
-	 * @return true if o is an ML-KEM private key with the same parameter set and expanded key, false otherwise.
-	 */
+	/// <summary>
+	/// Compare this key with another, in constant time over the expanded key. A destroyed key is only equal to
+	/// itself, and the preferred format and the presence of a seed are not compared.
+	/// </summary>
+	/// <param name="o">the other object.</param>
+	/// <returns>
+	/// true if o is an ML-KEM private key with the same parameter set and expanded key, false otherwise.
+	/// </returns>
 	public override bool Equals(object o) {
 		if ((object)o == (object)this) {
 			return true;
@@ -189,16 +193,18 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 		return false;
 	}
 
-	/*
-	 * Return a hash code from the public seed rho, matching the hash code of the corresponding public key. It is
-	 * fixed at construction, so it does not change when the key is destroyed.
-	 */
+	/// <summary>
+	/// Return a hash code from the public seed rho, matching the hash code of the corresponding public key. It is
+	/// fixed at construction, so it does not change when the key is destroyed.
+	/// </summary>
 	public override int GetHashCode() {
 		return hashCode;
 	}
 
-	public virtual byte[] GetHPK() {
-		return CloneWithCheck(hpk);
+	public virtual byte[] HPK {
+		get {
+			return CloneWithCheck(hpk);
+		}
 	}
 
 	public virtual byte[] GetNonce() {
@@ -217,8 +223,10 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 		return CloneWithCheck(rho);
 	}
 
-	public virtual byte[] GetS() {
-		return CloneWithCheck(s);
+	public virtual byte[] S {
+		get {
+			return CloneWithCheck(s);
+		}
 	}
 
 	public virtual byte[] GetT() {
@@ -229,10 +237,10 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 		return CloneWithCheck(seed);
 	}
 
-	/*
-	 * Zeroize the secret key material held by this object. Objects derived from this one, for example
-	 * through {@link #withPreferredFormat(int)}, hold their own copies and are not affected.
-	 */
+	/// <summary>
+	/// Zeroize the secret key material held by this object. Objects derived from this one, for example
+	/// through <see cref="MLKemPrivateKeyParameters.WithPreferredFormat"/>, hold their own copies and are not affected.
+	/// </summary>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {

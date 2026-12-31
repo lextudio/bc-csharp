@@ -24,9 +24,9 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 
 	private Set<object> excludedSubtreesDNS = new HashSet<object>();
 
-	/*
-	 * id-on-SmtpUTF8Mailbox (RFC 8398 sec. 3), an internationalized email address carried as an otherName.
-	 */
+	/// <summary>
+	/// id-on-SmtpUTF8Mailbox (RFC 8398 sec. 3), an internationalized email address carried as an otherName.
+	/// </summary>
 	private static readonly DerObjectIdentifier id_on_SmtpUTF8Mailbox = new DerObjectIdentifier("1.3.6.1.5.5.7.8.9");
 
 	private Set<object> excludedSubtreesEmail = new HashSet<object>();
@@ -54,12 +54,9 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 	public NameConstraintChecker() {
 	}
 
-	/*
-	 * Checks if the given GeneralName is in the permitted set.
-	 *
-	 * @param name The GeneralName
-	 * @throws NameConstraintValidatorException If the <code>name</code>
-	 */
+	/// <summary>Checks if the given GeneralName is in the permitted set.</summary>
+	/// <param name="name">The GeneralName</param>
+	/// <exception cref="NameConstraintValidatorException">If the <c>name</c></exception>
 	public virtual void CheckPermitted(GeneralName name) {
 		Asn1Encodable nameValue = name.Name;
 		switch (name.TagNo) {
@@ -93,13 +90,12 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		}
 	}
 
-	/*
-	 * Check if the given GeneralName is contained in the excluded set.
-	 *
-	 * @param name The GeneralName.
-	 * @throws NameConstraintValidatorException If the <code>name</code> is
-	 * excluded.
-	 */
+	/// <summary>Check if the given GeneralName is contained in the excluded set.</summary>
+	/// <param name="name">The GeneralName.</param>
+	/// <exception cref="NameConstraintValidatorException">
+	/// If the <c>name</c> is
+	/// excluded.
+	/// </exception>
 	public virtual void CheckExcluded(GeneralName name) {
 		Asn1Encodable nameValue = name.Name;
 		switch (name.TagNo) {
@@ -137,12 +133,11 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		IntersectPermittedSubtree(new GeneralSubtree[] { permitted });
 	}
 
-	/*
-	 * Updates the permitted set of these name constraints with the intersection
-	 * with the given subtree.
-	 *
-	 * @param permitted The permitted subtrees
-	 */
+	/// <summary>
+	/// Updates the permitted set of these name constraints with the intersection
+	/// with the given subtree.
+	/// </summary>
+	/// <param name="permitted">The permitted subtrees</param>
 	public virtual void IntersectPermittedSubtree(GeneralSubtree[] permitted) {
 		Map<object, object> subtreesMap = new HashMap<object, object>();
 		// group in sets in a map ordered by tag no.
@@ -211,11 +206,8 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		}
 	}
 
-	/*
-	 * Adds a subtree to the excluded set of these name constraints.
-	 *
-	 * @param subtree A subtree with an excluded GeneralName.
-	 */
+	/// <summary>Adds a subtree to the excluded set of these name constraints.</summary>
+	/// <param name="subtree">A subtree with an excluded GeneralName.</param>
 	public virtual void AddExcludedSubtree(GeneralSubtree subtree) {
 		GeneralName subtreeBase = subtree.Base;
 		Asn1Encodable nameValue = subtreeBase.Name;
@@ -304,14 +296,14 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return true;
 	}
 
-	/*
-	 * Relaxed directoryName subtree matching for GSMA SGP.22 v2.5 (sections 4.5.2.1.0.2 and
-	 * 4.5.2.1.0.3), enabled only when {@link Properties#X509_SGP22_NAME_CONSTRAINTS} is set. Each
-	 * RDN of the permitted subtree must be matched by some RDN of the subject DN regardless of
-	 * position; additional subject attributes are permitted, and a serialNumber RDN is matched with
-	 * a startsWith comparison wherever it occurs. This deliberately departs from the contiguous
-	 * prefix matching of RFC 5280 7.1 implemented by {@link #withinDNSubtree(ASN1Sequence, ASN1Sequence)}.
-	 */
+	/// <summary>
+	/// Relaxed directoryName subtree matching for GSMA SGP.22 v2.5 (sections 4.5.2.1.0.2 and
+	/// 4.5.2.1.0.3), enabled only when <see cref="Properties.X509Sgp22NameConstraints"/> is set. Each
+	/// RDN of the permitted subtree must be matched by some RDN of the subject DN regardless of
+	/// position; additional subject attributes are permitted, and a serialNumber RDN is matched with
+	/// a startsWith comparison wherever it occurs. This deliberately departs from the contiguous
+	/// prefix matching of RFC 5280 7.1 implemented by <c>withinDNSubtree(ASN1Sequence, ASN1Sequence)</c>.
+	/// </summary>
 	private static bool WithinDNSubtreeSGP22(Asn1Sequence dns, Asn1Sequence subtree) {
 		int count = dns.Count;
 		Rdn[] dnsRdns = new Rdn[count];
@@ -340,8 +332,8 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		if (subtreeRdn.Count != dnsRdn.Count) {
 			return false;
 		}
-		AttributeTypeAndValue subtreeFirst = subtreeRdn.GetFirst();
-		AttributeTypeAndValue dnsFirst = dnsRdn.GetFirst();
+		AttributeTypeAndValue subtreeFirst = subtreeRdn.First;
+		AttributeTypeAndValue dnsFirst = dnsRdn.First;
 		if (!subtreeFirst.Type.Equals(dnsFirst.Type)) {
 			return false;
 		}
@@ -356,7 +348,7 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 			Asn1Encodable dnsFirstValue = dnsFirst.Value;
 			Asn1Encodable subtreeFirstValue = subtreeFirst.Value;
 			if (dnsFirstValue is Asn1PrintableString && subtreeFirstValue is IAsn1String) {
-				return ((Asn1PrintableString)dnsFirstValue).GetString().StartsWithOrdinal(((IAsn1String)subtreeFirstValue).GetString());
+				return ((Asn1PrintableString)dnsFirstValue).String.StartsWithOrdinal(((IAsn1String)subtreeFirstValue).String);
 			}
 		}
 		return IetfUtilities.RdnAreEqual(subtreeRdn, dnsRdn);
@@ -504,15 +496,16 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return union;
 	}
 
-	/*
-	 * Returns the intersection of the permitted IP ranges in <code>permitted</code> with
-	 * <code>ips</code>.
-	 *
-	 * @param permitted A <code>Set</code> of permitted IP addresses with their subnet mask as byte
-	 * arrays.
-	 * @param ips The IP address with its subnet mask.
-	 * @return The <code>Set</code> of permitted IP ranges intersected with <code>ips</code>.
-	 */
+	/// <summary>
+	/// Returns the intersection of the permitted IP ranges in <c>permitted</c> with
+	/// <c>ips</c>.
+	/// </summary>
+	/// <param name="permitted">
+	/// A <c>Set</c> of permitted IP addresses with their subnet mask as byte
+	/// arrays.
+	/// </param>
+	/// <param name="ips">The IP address with its subnet mask.</param>
+	/// <returns>The <c>Set</c> of permitted IP ranges intersected with <c>ips</c>.</returns>
 	private static Set<object> IntersectIP(Set<object> permitted, Set<object> ips) {
 		// keyed by value: a HashSet of byte[] compares identity, so equal ranges never collapsed and the set grew by
 		// each certificate's subtree count; the cap covers non-contiguous masks, whose intersections can all differ
@@ -547,7 +540,7 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 
 	private static int MaxPermittedIPRanges() {
 		try {
-			int max = Properties.AsInteger(Properties.X509_MAX_NAME_CONSTRAINT_IP_RANGES, DEFAULT_MAX_IP_RANGES);
+			int max = Properties.AsInteger(Properties.X509MaxNameConstraintIpRanges, DEFAULT_MAX_IP_RANGES);
 			return max > 0 ? max : DEFAULT_MAX_IP_RANGES;
 		}
 		catch (NumberFormatException e) {
@@ -555,16 +548,19 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		}
 	}
 
-	/*
-	 * Returns the union of the excluded IP ranges in <code>excluded</code>
-	 * with <code>ip</code>.
-	 *
-	 * @param excluded A <code>Set</code> of excluded IP addresses with their
-	 *                 subnet mask as byte arrays.
-	 * @param ip       The IP address with its subnet mask.
-	 * @return The <code>Set</code> of excluded IP ranges unified with
-	 * <code>ip</code> as byte arrays.
-	 */
+	/// <summary>
+	/// Returns the union of the excluded IP ranges in <c>excluded</c>
+	/// with <c>ip</c>.
+	/// </summary>
+	/// <param name="excluded">
+	/// A <c>Set</c> of excluded IP addresses with their
+	///                 subnet mask as byte arrays.
+	/// </param>
+	/// <param name="ip">The IP address with its subnet mask.</param>
+	/// <returns>
+	/// The <c>Set</c> of excluded IP ranges unified with
+	/// <c>ip</c> as byte arrays.
+	/// </returns>
 	private static Set<object> UnionIP(Set<object> excluded, byte[] ip) {
 		if (excluded.IsEmpty()) {
 			if (ip != null) {
@@ -587,13 +583,10 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		}
 	}
 
-	/*
-	 * Calculates the union if two IP ranges.
-	 *
-	 * @param ipWithSubmask1 The first IP address with its subnet mask.
-	 * @param ipWithSubmask2 The second IP address with its subnet mask.
-	 * @return A <code>Set</code> with the union of both addresses.
-	 */
+	/// <summary>Calculates the union if two IP ranges.</summary>
+	/// <param name="ipWithSubmask1">The first IP address with its subnet mask.</param>
+	/// <param name="ipWithSubmask2">The second IP address with its subnet mask.</param>
+	/// <returns>A <c>Set</c> with the union of both addresses.</returns>
 	private static Set<object> UnionIPRange(byte[] ipWithSubmask1, byte[] ipWithSubmask2) {
 		Set<object> set = new HashSet<object>();
 		// difficult, adding always all IPs is not wrong
@@ -607,13 +600,10 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return set;
 	}
 
-	/*
-	 * Calculates the intersection if two IP ranges.
-	 *
-	 * @param ipWithSubmask1 The first IP address with its subnet mask.
-	 * @param ipWithSubmask2 The second IP address with its subnet mask.
-	 * @return A single IP address with its subnet mask as a byte array, or null.
-	 */
+	/// <summary>Calculates the intersection if two IP ranges.</summary>
+	/// <param name="ipWithSubmask1">The first IP address with its subnet mask.</param>
+	/// <param name="ipWithSubmask2">The second IP address with its subnet mask.</param>
+	/// <returns>A single IP address with its subnet mask as a byte array, or null.</returns>
 	private static byte[] IntersectIPRange(byte[] ipWithSubmask1, byte[] ipWithSubmask2) {
 		// i.e. no intersection between IPv4 and IPv6 ranges
 		if (ipWithSubmask1.Length != ipWithSubmask2.Length) {
@@ -641,25 +631,21 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return IpWithSubnetMask(ip, subnetmask);
 	}
 
-	/*
-	 * Concatenates the IP address with its subnet mask.
-	 *
-	 * @param ip         The IP address.
-	 * @param subnetMask Its subnet mask.
-	 * @return The concatenated IP address with its subnet mask.
-	 */
+	/// <summary>Concatenates the IP address with its subnet mask.</summary>
+	/// <param name="ip">The IP address.</param>
+	/// <param name="subnetMask">Its subnet mask.</param>
+	/// <returns>The concatenated IP address with its subnet mask.</returns>
 	private static byte[] IpWithSubnetMask(byte[] ip, byte[] subnetMask) {
 		return Arrays.Concatenate(ip, subnetMask);
 	}
 
-	/*
-	 * Splits the IP addresses and their subnet mask.
-	 *
-	 * @param ipWithSubmask1 The first IP address with the subnet mask.
-	 * @param ipWithSubmask2 The second IP address with the subnet mask.
-	 * @return An array with two elements. Each element contains the IP address
-	 * and the subnet mask in this order.
-	 */
+	/// <summary>Splits the IP addresses and their subnet mask.</summary>
+	/// <param name="ipWithSubmask1">The first IP address with the subnet mask.</param>
+	/// <param name="ipWithSubmask2">The second IP address with the subnet mask.</param>
+	/// <returns>
+	/// An array with two elements. Each element contains the IP address
+	/// and the subnet mask in this order.
+	/// </returns>
 	private static byte[][] ExtractIPsAndSubnetMasks(byte[] ipWithSubmask1, byte[] ipWithSubmask2) {
 		int ipLength = ipWithSubmask1.Length / 2;
 		byte[] ip1 = new byte[ipLength];
@@ -673,19 +659,20 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return new byte[][] { ip1, subnetmask1, ip2, subnetmask2 };
 	}
 
-	/*
-	 * Based on the two IP addresses and their subnet masks the IP range is
-	 * computed for each IP address - subnet mask pair and returned as the
-	 * minimum IP address and the maximum address of the range.
-	 *
-	 * @param ip1         The first IP address.
-	 * @param subnetmask1 The subnet mask of the first IP address.
-	 * @param ip2         The second IP address.
-	 * @param subnetmask2 The subnet mask of the second IP address.
-	 * @return A array with two elements. The first/second element contains the
-	 * min and max IP address of the first/second IP address and its
-	 * subnet mask.
-	 */
+	/// <summary>
+	/// Based on the two IP addresses and their subnet masks the IP range is
+	/// computed for each IP address - subnet mask pair and returned as the
+	/// minimum IP address and the maximum address of the range.
+	/// </summary>
+	/// <param name="ip1">The first IP address.</param>
+	/// <param name="subnetmask1">The subnet mask of the first IP address.</param>
+	/// <param name="ip2">The second IP address.</param>
+	/// <param name="subnetmask2">The subnet mask of the second IP address.</param>
+	/// <returns>
+	/// A array with two elements. The first/second element contains the
+	/// min and max IP address of the first/second IP address and its
+	/// subnet mask.
+	/// </returns>
 	private static byte[][] MinMaxIPs(byte[] ip1, byte[] subnetmask1, byte[] ip2, byte[] subnetmask2) {
 		int ipLength = ip1.Length;
 		byte[] min1 = new byte[ipLength];
@@ -725,27 +712,27 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		}
 	}
 
-	/*
-	 * A tested rfc822Name must have exactly one '@': a quoted local part may legally contain '@'
-	 * (RFC 5321 sec. 4.1.2), so a value with more than one is ambiguous and could be split into the
-	 * wrong host, evading a constraint. Fail closed rather than guess. This applies to tested names
-	 * only; a constraint is matched by whole-string equality, so its '@' positions are immaterial.
-	 * Skipped when {@link Properties#X509_ALLOW_LENIENT_RFC822_NAME} opts back in to legacy parsing.
-	 */
+	/// <summary>
+	/// A tested rfc822Name must have exactly one '@': a quoted local part may legally contain '@'
+	/// (RFC 5321 sec. 4.1.2), so a value with more than one is ambiguous and could be split into the
+	/// wrong host, evading a constraint. Fail closed rather than guess. This applies to tested names
+	/// only; a constraint is matched by whole-string equality, so its '@' positions are immaterial.
+	/// Skipped when <see cref="Properties.X509AllowLenientRfc822Name"/> opts back in to legacy parsing.
+	/// </summary>
 	private static void CheckEmailNotAmbiguous(string email) {
 		if (email.IndexOfOrdinal('@') != email.LastIndexOfOrdinal('@') && !Properties.IsOverrideSet(Properties.X509AllowLenientRfc822Name)) {
 			throw new NameConstraintValidatorException("Subject email address is ambiguous (multiple '@').");
 		}
 	}
 
-	/*
-	 * A tested rfc822Name must be a Mailbox, "Local-part@Domain", without a phrase before it, a comment
-	 * after it or angle brackets around it (RFC 5280 sec. 4.2.1.6). In "Alice &lt;alice@example.com&gt;"
-	 * the text past the '@' is not the host, so comparing it would let the name evade a constraint on
-	 * example.com. Fail closed: the host may hold only host name characters, or be a bracketed address
-	 * literal, and an unquoted local part none of the characters the other forms need.
-	 * Skipped when {@link Properties#X509_ALLOW_LENIENT_RFC822_NAME} opts back in to legacy parsing.
-	 */
+	/// <summary>
+	/// A tested rfc822Name must be a Mailbox, "Local-part@Domain", without a phrase before it, a comment
+	/// after it or angle brackets around it (RFC 5280 sec. 4.2.1.6). In "Alice &lt;alice@example.com&gt;"
+	/// the text past the '@' is not the host, so comparing it would let the name evade a constraint on
+	/// example.com. Fail closed: the host may hold only host name characters, or be a bracketed address
+	/// literal, and an unquoted local part none of the characters the other forms need.
+	/// Skipped when <see cref="Properties.X509AllowLenientRfc822Name"/> opts back in to legacy parsing.
+	/// </summary>
 	private static void CheckEmailIsMailbox(string email) {
 		if (Properties.IsOverrideSet(Properties.X509AllowLenientRfc822Name)) {
 			return;
@@ -769,10 +756,10 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		}
 	}
 
-	/*
-	 * Return true if every character of host is an ASCII letter or digit, '-', '.' or '_' (not a host name
-	 * character, but in use and harmless to a label by label compare), or a ':' in an address literal.
-	 */
+	/// <summary>
+	/// Return true if every character of host is an ASCII letter or digit, '-', '.' or '_' (not a host name
+	/// character, but in use and harmless to a label by label compare), or a ':' in an address literal.
+	/// </summary>
 	private static bool HasOnlyHostChars(string host, bool isAddressLiteral) {
 		for (int i = 0; i < host.Length; i++) {
 			char c = host[i];
@@ -783,28 +770,28 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return true;
 	}
 
-	/*
-	 * The host of a tested rfc822Name, which is everything past the '@' - or the whole value when
-	 * there is none, the form a bare domain takes. Only meaningful once
-	 * {@link #checkEmailNotAmbiguous} has established there is at most one '@', so that the local
-	 * part cannot be mistaken for the host; the local part is deliberately left out, since a quoted
-	 * one may legally carry the doubled dot {@link #checkNoEmptyLabel} refuses in a host.
-	 */
+	/// <summary>
+	/// The host of a tested rfc822Name, which is everything past the '@' - or the whole value when
+	/// there is none, the form a bare domain takes. Only meaningful once
+	/// <c>checkEmailNotAmbiguous</c> has established there is at most one '@', so that the local
+	/// part cannot be mistaken for the host; the local part is deliberately left out, since a quoted
+	/// one may legally carry the doubled dot <c>checkNoEmptyLabel</c> refuses in a host.
+	/// </summary>
 	private static string EmailHost(string email) {
 		return email.Substring(email.IndexOfOrdinal('@') + 1);
 	}
 
-	/*
-	 * The mailbox of an SmtpUTF8Mailbox, for checking against rfc822Name constraints, which RFC 8398
-	 * sec. 6 extends to cover it. The comparison is on the domain, so a mailbox with a non-ASCII domain
-	 * would need IDNA2008 conversion, which this class does not do: such a mailbox, or one that is not a
-	 * UTF8String of the form local-part@domain, is refused rather than let past the constraints.
-	 */
+	/// <summary>
+	/// The mailbox of an SmtpUTF8Mailbox, for checking against rfc822Name constraints, which RFC 8398
+	/// sec. 6 extends to cover it. The comparison is on the domain, so a mailbox with a non-ASCII domain
+	/// would need IDNA2008 conversion, which this class does not do: such a mailbox, or one that is not a
+	/// UTF8String of the form local-part@domain, is refused rather than let past the constraints.
+	/// </summary>
 	private static string SmtpUTF8MailboxForEmailConstraints(OtherName otherName) {
 		if (!(otherName.Value.ToAsn1Object() is Asn1utf8String)) {
 			throw new NameConstraintValidatorException("Subject SmtpUTF8Mailbox is not a UTF8String.");
 		}
-		string mailbox = ((Asn1utf8String)otherName.Value.ToAsn1Object()).GetString();
+		string mailbox = ((Asn1utf8String)otherName.Value.ToAsn1Object()).String;
 		int atPos = mailbox.IndexOfOrdinal('@');
 		if (atPos <= 0 || atPos == mailbox.Length - 1) {
 			throw new NameConstraintValidatorException("Subject SmtpUTF8Mailbox is not of the form local-part@domain.");
@@ -829,30 +816,32 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		}
 	}
 
-	/*
-	 * Checks if the IP <code>ip</code> is included in the permitted set
-	 * <code>permitted</code>.
-	 *
-	 * @param permitted A <code>Set</code> of permitted IP addresses with
-	 *                  their subnet mask as byte arrays.
-	 * @param ip        The IP address.
-	 * @throws NameConstraintValidatorException if the IP is not permitted.
-	 */
+	/// <summary>
+	/// Checks if the IP <c>ip</c> is included in the permitted set
+	/// <c>permitted</c>.
+	/// </summary>
+	/// <param name="permitted">
+	/// A <c>Set</c> of permitted IP addresses with
+	///                  their subnet mask as byte arrays.
+	/// </param>
+	/// <param name="ip">The IP address.</param>
+	/// <exception cref="NameConstraintValidatorException">if the IP is not permitted.</exception>
 	private static void CheckPermittedIP(Set<object> permitted, byte[] ip) {
 		if (permitted != null && !(ip.Length == 0 && permitted.Size() == 0) && !IsIPConstrained(permitted, ip)) {
 			throw new NameConstraintValidatorException("IP is not from a permitted subtree.");
 		}
 	}
 
-	/*
-	 * Checks if the IP <code>ip</code> is included in the excluded set
-	 * <code>excluded</code>.
-	 *
-	 * @param excluded A <code>Set</code> of excluded IP addresses with their
-	 *                 subnet mask as byte arrays.
-	 * @param ip       The IP address.
-	 * @throws NameConstraintValidatorException if the IP is excluded.
-	 */
+	/// <summary>
+	/// Checks if the IP <c>ip</c> is included in the excluded set
+	/// <c>excluded</c>.
+	/// </summary>
+	/// <param name="excluded">
+	/// A <c>Set</c> of excluded IP addresses with their
+	///                 subnet mask as byte arrays.
+	/// </param>
+	/// <param name="ip">The IP address.</param>
+	/// <exception cref="NameConstraintValidatorException">if the IP is excluded.</exception>
 	private static void CheckExcludedIP(Set<object> excluded, byte[] ip) {
 		if (IsIPConstrained(excluded, ip)) {
 			throw new NameConstraintValidatorException("IP is from an excluded subtree.");
@@ -870,16 +859,19 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return false;
 	}
 
-	/*
-	 * Checks if the IP address <code>ip</code> is constrained by
-	 * <code>constraint</code>.
-	 *
-	 * @param ip         The IP address.
-	 * @param constraint The constraint. This is an IP address concatenated with
-	 *                   its subnetmask.
-	 * @return <code>true</code> if constrained, <code>false</code>
-	 * otherwise.
-	 */
+	/// <summary>
+	/// Checks if the IP address <c>ip</c> is constrained by
+	/// <c>constraint</c>.
+	/// </summary>
+	/// <param name="ip">The IP address.</param>
+	/// <param name="constraint">
+	/// The constraint. This is an IP address concatenated with
+	///                   its subnetmask.
+	/// </param>
+	/// <returns>
+	/// <c>true</c> if constrained, <c>false</c>
+	/// otherwise.
+	/// </returns>
 	private static bool IsIPConstrained(byte[] constraint, byte[] ip) {
 		// Normalise IPv4-mapped IPv6 (::ffff:0:0/96 per RFC 4291 sec. 2.5.5.2)
 		// to IPv4 on BOTH sides before the length-equality pre-filter, so a
@@ -906,12 +898,12 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return Arrays.AreEqual(permittedSubnetAddress, ipSubnetAddress);
 	}
 
-	/*
-	 * If {@code ip} is a 16-byte IPv4-mapped IPv6 address (RFC 4291
-	 * sec. 2.5.5.2: leading 80 bits zero, next 16 bits all-ones, trailing
-	 * 32 bits the IPv4 address), return the 4-byte IPv4 form; otherwise
-	 * return {@code ip} unchanged.
-	 */
+	/// <summary>
+	/// If <c>ip</c> is a 16-byte IPv4-mapped IPv6 address (RFC 4291
+	/// sec. 2.5.5.2: leading 80 bits zero, next 16 bits all-ones, trailing
+	/// 32 bits the IPv4 address), return the 4-byte IPv4 form; otherwise
+	/// return <c>ip</c> unchanged.
+	/// </summary>
 	private static byte[] NormalizeIPv4MappedIPv6Address(byte[] ip) {
 		if (!IsIPv4MappedIPv6Address(ip)) {
 			return ip;
@@ -921,17 +913,17 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return ipv4;
 	}
 
-	/*
-	 * A Name-Constraints iPAddress constraint is encoded as
-	 * {@code IP || subnet-mask}. If both halves are in IPv4-mapped IPv6
-	 * form (the IP half matches the {@code ::ffff:0:0/96} prefix and the
-	 * mask half is all-ones across the first 96 bits), reduce to the
-	 * 8-byte (4-byte IPv4 || 4-byte mask) form. Otherwise return the
-	 * constraint unchanged. The mask check matters: a mask narrower than
-	 * /96 means the constraint is really an IPv6 range that happens to
-	 * start at an IPv4-mapped address, and collapsing it to IPv4 would
-	 * change which addresses match.
-	 */
+	/// <summary>
+	/// A Name-Constraints iPAddress constraint is encoded as
+	/// <c>IP || subnet-mask</c>. If both halves are in IPv4-mapped IPv6
+	/// form (the IP half matches the <c>::ffff:0:0/96</c> prefix and the
+	/// mask half is all-ones across the first 96 bits), reduce to the
+	/// 8-byte (4-byte IPv4 || 4-byte mask) form. Otherwise return the
+	/// constraint unchanged. The mask check matters: a mask narrower than
+	/// /96 means the constraint is really an IPv6 range that happens to
+	/// start at an IPv4-mapped address, and collapsing it to IPv4 would
+	/// change which addresses match.
+	/// </summary>
 	private static byte[] NormalizeIPv4MappedIPv6Constraint(byte[] constraint) {
 		if (constraint.Length != 32) {
 			return constraint;
@@ -1049,14 +1041,14 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		}
 	}
 
-	/*
-	 * A dNSName whose leftmost label carries a wildcard ("*.example.com", or the partial forms
-	 * "b*.example.com", "*r.example.com", "b*r.example.com" that hostname matching also honours)
-	 * stands for every host one label below its base, so it covers an excluded host at that level
-	 * even though the two names have the same number of labels and so neither is within the
-	 * other's domain. Such a name is excluded when an excluded host constraint - not a ".domain"
-	 * subdomains-only constraint - sits exactly one label below the wildcard's base.
-	 */
+	/// <summary>
+	/// A dNSName whose leftmost label carries a wildcard ("*.example.com", or the partial forms
+	/// "b*.example.com", "*r.example.com", "b*r.example.com" that hostname matching also honours)
+	/// stands for every host one label below its base, so it covers an excluded host at that level
+	/// even though the two names have the same number of labels and so neither is within the
+	/// other's domain. Such a name is excluded when an excluded host constraint - not a ".domain"
+	/// subdomains-only constraint - sits exactly one label below the wildcard's base.
+	/// </summary>
 	private static bool IsWildcardExcluded(Set<object> excluded, string dns) {
 		string name = StripTrailingDot(dns);
 		int firstDot = name.IndexOfOrdinal('.');
@@ -1127,38 +1119,36 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return s;
 	}
 
-	/*
-	 * A tested host must carry no empty label. RFC 1034 sec. 3.5 admits none but the root, so the
-	 * single trailing dot of a fully-qualified name is legal - and {@link #stripTrailingDot} removes
-	 * it - while a leading dot, a doubled dot or a second trailing dot is not a name RFC 5280
-	 * sec. 4.2.1.6 admits. Such a value is refused rather than canonicalised: deciding that
-	 * "example.com.." names example.com would be this validator's guess, and a consumer resolving or
-	 * comparing the name does not read it that way, so a name it cannot match is failed closed. This
-	 * applies to tested names only - a constraint may legitimately begin with a dot, which is how
-	 * this implementation spells "subdomains only".
-	 *
-	 * @param host the host part of the tested name.
-	 * @param nameType how to describe the name in the exception message.
-	 * @throws NameConstraintValidatorException if the host carries an empty label.
-	 */
+	/// <summary>
+	/// A tested host must carry no empty label. RFC 1034 sec. 3.5 admits none but the root, so the
+	/// single trailing dot of a fully-qualified name is legal - and <c>stripTrailingDot</c> removes
+	/// it - while a leading dot, a doubled dot or a second trailing dot is not a name RFC 5280
+	/// sec. 4.2.1.6 admits. Such a value is refused rather than canonicalised: deciding that
+	/// "example.com.." names example.com would be this validator's guess, and a consumer resolving or
+	/// comparing the name does not read it that way, so a name it cannot match is failed closed. This
+	/// applies to tested names only - a constraint may legitimately begin with a dot, which is how
+	/// this implementation spells "subdomains only".
+	/// </summary>
+	/// <param name="host">the host part of the tested name.</param>
+	/// <param name="nameType">how to describe the name in the exception message.</param>
+	/// <exception cref="NameConstraintValidatorException">if the host carries an empty label.</exception>
 	private static void CheckNoEmptyLabel(string host, string nameType) {
 		if (host.IndexOfOrdinal("..") >= 0 || (host.Length > 1 && host[0] == '.')) {
 			throw new NameConstraintValidatorException(nameType + " has an empty label.");
 		}
 	}
 
-	/*
-	 * The host of a URI subject to a name constraint must be a fully qualified domain name (RFC 5280
-	 * sec. 4.2.1.10). A wildcard label, as in "https://*.forbidden.example/", or a percent-encoded
-	 * character, as in "https://forbidden%2Eexample/", which RFC 3986 sec. 6.2.2.2 makes the same host,
-	 * would escape an excluded "forbidden.example" subtree in a literal compare. A host holding anything
-	 * but host name characters is therefore refused rather than matched, for excluded and permitted
-	 * subtrees alike, as is a URI with a backslash, which some consumers read as the end of the host.
-	 * Bracketed IP literals are still compared.
-	 *
-	 * @param uri the tested URI.
-	 * @throws NameConstraintValidatorException if the host has an empty label or is not a host name.
-	 */
+	/// <summary>
+	/// The host of a URI subject to a name constraint must be a fully qualified domain name (RFC 5280
+	/// sec. 4.2.1.10). A wildcard label, as in "https://*.forbidden.example/", or a percent-encoded
+	/// character, as in "https://forbidden%2Eexample/", which RFC 3986 sec. 6.2.2.2 makes the same host,
+	/// would escape an excluded "forbidden.example" subtree in a literal compare. A host holding anything
+	/// but host name characters is therefore refused rather than matched, for excluded and permitted
+	/// subtrees alike, as is a URI with a backslash, which some consumers read as the end of the host.
+	/// Bracketed IP literals are still compared.
+	/// </summary>
+	/// <param name="uri">the tested URI.</param>
+	/// <exception cref="NameConstraintValidatorException">if the host has an empty label or is not a host name.</exception>
 	private static void CheckURIHost(string uri) {
 		string host = ExtractHostFromURL(uri);
 		CheckNoEmptyLabel(host, "URI host");
@@ -1167,15 +1157,14 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		}
 	}
 
-	/*
-	 * The common part of <code>email1</code> and <code>email2</code> is
-	 * added to the union <code>union</code>. If <code>email1</code> and
-	 * <code>email2</code> have nothing in common they are added both.
-	 *
-	 * @param email1 Email address constraint 1.
-	 * @param email2 Email address constraint 2.
-	 * @param union  The union.
-	 */
+	/// <summary>
+	/// The common part of <c>email1</c> and <c>email2</c> is
+	/// added to the union <c>union</c>. If <c>email1</c> and
+	/// <c>email2</c> have nothing in common they are added both.
+	/// </summary>
+	/// <param name="email1">Email address constraint 1.</param>
+	/// <param name="email2">Email address constraint 2.</param>
+	/// <param name="union">The union.</param>
 	private static void UnionEmail(string email1, string email2, Set<object> union) {
 		// email1 is a particular address
 		if (email1.IndexOfOrdinal('@') != -1) {
@@ -1421,14 +1410,13 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return union;
 	}
 
-	/*
-	 * The most restricting part from <code>email1</code> and
-	 * <code>email2</code> is added to the intersection <code>intersect</code>.
-	 *
-	 * @param email1    Email address constraint 1.
-	 * @param email2    Email address constraint 2.
-	 * @param intersect The intersection.
-	 */
+	/// <summary>
+	/// The most restricting part from <c>email1</c> and
+	/// <c>email2</c> is added to the intersection <c>intersect</c>.
+	/// </summary>
+	/// <param name="email1">Email address constraint 1.</param>
+	/// <param name="email2">Email address constraint 2.</param>
+	/// <param name="intersect">The intersection.</param>
 	private static void IntersectEmail(string email1, string email2, Set<object> intersect) {
 		// email1 is a particular address
 		if (email1.IndexOfOrdinal('@') != -1) {
@@ -1678,37 +1666,30 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return sub;
 	}
 
-	/*
-	 * Returns the maximum IP address.
-	 *
-	 * @param ip1 The first IP address.
-	 * @param ip2 The second IP address.
-	 * @return The maximum IP address.
-	 */
+	/// <summary>Returns the maximum IP address.</summary>
+	/// <param name="ip1">The first IP address.</param>
+	/// <param name="ip2">The second IP address.</param>
+	/// <returns>The maximum IP address.</returns>
 	private static byte[] Max(byte[] ip1, byte[] ip2) {
 		return CompareTo(ip1, ip2) > 0 ? ip1 : ip2;
 	}
 
-	/*
-	 * Returns the minimum IP address.
-	 *
-	 * @param ip1 The first IP address.
-	 * @param ip2 The second IP address.
-	 * @return The minimum IP address.
-	 */
+	/// <summary>Returns the minimum IP address.</summary>
+	/// <param name="ip1">The first IP address.</param>
+	/// <param name="ip2">The second IP address.</param>
+	/// <returns>The minimum IP address.</returns>
 	private static byte[] Min(byte[] ip1, byte[] ip2) {
 		return CompareTo(ip1, ip2) < 0 ? ip1 : ip2;
 	}
 
-	/*
-	 * Compares IP address <code>ip1</code> with <code>ip2</code>. If ip1
-	 * is equal to ip2 0 is returned. If ip1 is bigger 1 is returned, -1
-	 * otherwise.
-	 *
-	 * @param ip1 The first IP address.
-	 * @param ip2 The second IP address.
-	 * @return 0 if ip1 is equal to ip2, 1 if ip1 is bigger, -1 otherwise.
-	 */
+	/// <summary>
+	/// Compares IP address <c>ip1</c> with <c>ip2</c>. If ip1
+	/// is equal to ip2 0 is returned. If ip1 is bigger 1 is returned, -1
+	/// otherwise.
+	/// </summary>
+	/// <param name="ip1">The first IP address.</param>
+	/// <param name="ip2">The second IP address.</param>
+	/// <returns>0 if ip1 is equal to ip2, 1 if ip1 is bigger, -1 otherwise.</returns>
 	private static int CompareTo(byte[] ip1, byte[] ip2) {
 		for (int i = 0; i < ip1.Length; i++) {
 			int t1 = ip1[i] & 0xFF;
@@ -1723,14 +1704,13 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		return 0;
 	}
 
-	/*
-	 * Returns the logical OR of the IP addresses <code>ip1</code> and
-	 * <code>ip2</code>.
-	 *
-	 * @param ip1 The first IP address.
-	 * @param ip2 The second IP address.
-	 * @return The OR of <code>ip1</code> and <code>ip2</code>.
-	 */
+	/// <summary>
+	/// Returns the logical OR of the IP addresses <c>ip1</c> and
+	/// <c>ip2</c>.
+	/// </summary>
+	/// <param name="ip1">The first IP address.</param>
+	/// <param name="ip2">The second IP address.</param>
+	/// <returns>The OR of <c>ip1</c> and <c>ip2</c>.</returns>
 	private static byte[] Or(byte[] ip1, byte[] ip2) {
 		byte[] temp = new byte[ip1.Length];
 		for (int i = 0; i < ip1.Length; i++) {
@@ -1801,12 +1781,9 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		}
 	}
 
-	/*
-	 * Stringifies an IPv4 or v6 address with subnet mask.
-	 *
-	 * @param ip The IP with subnet mask.
-	 * @return The stringified IP address.
-	 */
+	/// <summary>Stringifies an IPv4 or v6 address with subnet mask.</summary>
+	/// <param name="ip">The IP with subnet mask.</param>
+	/// <returns>The stringified IP address.</returns>
 	private static string StringifyIP(byte[] ip) {
 		StringBuilder temp = new StringBuilder();
 		for (int i = 0; i < ip.Length / 2; i++) {
@@ -1928,6 +1905,6 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 	}
 
 	private static string ExtractNameAsString(Asn1Encodable nameValue) {
-		return Asn1ia5String.GetInstance(nameValue).GetString();
+		return Asn1ia5String.GetInstance(nameValue).String;
 	}
 }

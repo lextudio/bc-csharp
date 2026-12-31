@@ -13,24 +13,25 @@ using Longs = Org.BouncyCastle.Utilities.Longs;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * An implementation of <a href="https://tools.ietf.org/html/rfc7253">RFC 7253 on The OCB
- * Authenticated-Encryption Algorithm</a>. For those still concerned about the original patents
- * around this, please see:
- * <p>
- * https://mailarchive.ietf.org/arch/msg/cfrg/qLTveWOdTJcLn4HP3ev-vrj05Vg/
- * </p>
- * Text reproduced below.
- * <blockquote>
- * Phillip Rogaway &gt;rogaway@cs.ucdavis.edu&lt; Sat, 27 February 2021 02:46 UTCShow header
- *
- * I can confirm that I have abandoned all OCB patents
- * and placed into the public domain all OCB-related IP of mine.
- * While I have been telling people this for quite some time, I don't
- * think I ever made a proper announcement to the CFRG or on the
- * OCB webpage. Consider that done.
- * </blockquote>
- */
+/// <summary>
+/// An implementation of <see href="https://tools.ietf.org/html/rfc7253">RFC 7253 on The OCB
+/// Authenticated-Encryption Algorithm</see>. For those still concerned about the original patents
+/// around this, please see:
+/// </summary>
+/// <remarks>
+/// <para>
+/// https://mailarchive.ietf.org/arch/msg/cfrg/qLTveWOdTJcLn4HP3ev-vrj05Vg/
+/// </para>
+/// Text reproduced below.
+///
+/// Phillip Rogaway &gt;rogaway@cs.ucdavis.edu&lt; Sat, 27 February 2021 02:46 UTCShow header
+///
+/// I can confirm that I have abandoned all OCB patents
+/// and placed into the public domain all OCB-related IP of mine.
+/// While I have been telling people this for quite some time, I don't
+/// think I ever made a proper announcement to the CFRG or on the
+/// OCB webpage. Consider that done.
+/// </remarks>
 public partial class OcbBlockCipher : IAeadBlockCipher {
 	private const int BLOCK_SIZE = 16;
 
@@ -140,8 +141,8 @@ public partial class OcbBlockCipher : IAeadBlockCipher {
 		byte[] N;
 		if (parameters is AeadParameters) {
 			AeadParameters aeadParameters = (AeadParameters)parameters;
-			N = aeadParameters.GetNonce();
-			initialAssociatedText = aeadParameters.GetAssociatedText();
+			N = aeadParameters.Nonce;
+			initialAssociatedText = aeadParameters.AssociatedText;
 			int macSizeBits = aeadParameters.MacSize;
 			if (macSizeBits < 64 || macSizeBits > 128 || macSizeBits % 8 != 0) {
 				throw new System.ArgumentException("Invalid value for MAC size: " + macSizeBits);
@@ -151,7 +152,7 @@ public partial class OcbBlockCipher : IAeadBlockCipher {
 		}
 		else if (parameters is ParametersWithIV) {
 			ParametersWithIV parametersWithIV = (ParametersWithIV)parameters;
-			N = parametersWithIV.GetIV();
+			N = parametersWithIV.IV;
 			initialAssociatedText = null;
 			macSize = 16;
 			keyParameter = (KeyParameter)parametersWithIV.Parameters;
@@ -178,13 +179,13 @@ public partial class OcbBlockCipher : IAeadBlockCipher {
 			if (keyParameter == null) {
 				throw new System.ArgumentException("cannot reuse nonce for OCB encryption");
 			}
-			if (Arrays.AreEqual(lastKey, keyParameter.GetKey())) {
+			if (Arrays.AreEqual(lastKey, keyParameter.Key)) {
 				throw new System.ArgumentException("cannot reuse nonce for OCB encryption");
 			}
 		}
 		lastN = N;
 		if (keyParameter != null) {
-			lastKey = keyParameter.GetKey();
+			lastKey = keyParameter.Key;
 		}
 		/*
 		 * KEY-DEPENDENT INITIALISATION
@@ -255,11 +256,13 @@ public partial class OcbBlockCipher : IAeadBlockCipher {
 		return bottom;
 	}
 
-	public virtual byte[] GetMac() {
-		if (macBlock == null) {
-			return new byte[macSize];
+	public virtual byte[] Mac {
+		get {
+			if (macBlock == null) {
+				return new byte[macSize];
+			}
+			return Arrays.Clone(macBlock);
 		}
-		return Arrays.Clone(macBlock);
 	}
 
 	public virtual int GetOutputSize(int len) {

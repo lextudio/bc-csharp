@@ -58,21 +58,21 @@ public partial class KemOtherInfo : Asn1Encodable {
 		Asn1OctetString recipNonce = null;
 		Asn1TaggedObject tagged = TryGetTagged(seq, ++seqPos);
 		if (tagged != null) {
-			Asn1Object _transactionID = Asn1Utilities.TryGetContextBaseUniversal(tagged, 0, true, IBerTags.OCTET_STRING);
+			Asn1Object _transactionID = Asn1Utilities.TryGetContextBaseUniversal(tagged, 0, true, IBerTags.OctetString);
 			if (_transactionID != null) {
 				transactionID = (Asn1OctetString)_transactionID;
 				tagged = TryGetTagged(seq, ++seqPos);
 			}
 		}
 		if (tagged != null) {
-			Asn1Object _senderNonce = Asn1Utilities.TryGetContextBaseUniversal(tagged, 1, true, IBerTags.OCTET_STRING);
+			Asn1Object _senderNonce = Asn1Utilities.TryGetContextBaseUniversal(tagged, 1, true, IBerTags.OctetString);
 			if (_senderNonce != null) {
 				senderNonce = (Asn1OctetString)_senderNonce;
 				tagged = TryGetTagged(seq, ++seqPos);
 			}
 		}
 		if (tagged != null) {
-			Asn1Object _recipNonce = Asn1Utilities.TryGetContextBaseUniversal(tagged, 2, true, IBerTags.OCTET_STRING);
+			Asn1Object _recipNonce = Asn1Utilities.TryGetContextBaseUniversal(tagged, 2, true, IBerTags.OctetString);
 			if (_recipNonce != null) {
 				recipNonce = (Asn1OctetString)_recipNonce;
 				tagged = TryGetTagged(seq, ++seqPos);
@@ -138,21 +138,20 @@ public partial class KemOtherInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * KemOtherInfo ::= SEQUENCE {
-	 *   staticString      PKIFreeText,   -- MUST be "CMP-KEM"
-	 *   transactionID [0] OCTET STRING     OPTIONAL,
-	 *   senderNonce   [1] OCTET STRING     OPTIONAL,
-	 *   recipNonce    [2] OCTET STRING     OPTIONAL,
-	 *   len               INTEGER (1..MAX),
-	 *   mac               AlgorithmIdentifier{MAC-ALGORITHM, {...}}
-	 *   ct                OCTET STRING
-	 * }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// KemOtherInfo ::= SEQUENCE {
+	///   staticString      PKIFreeText,   -- MUST be "CMP-KEM"
+	///   transactionID [0] OCTET STRING     OPTIONAL,
+	///   senderNonce   [1] OCTET STRING     OPTIONAL,
+	///   recipNonce    [2] OCTET STRING     OPTIONAL,
+	///   len               INTEGER (1..MAX),
+	///   mac               AlgorithmIdentifier{MAC-ALGORITHM, {...}}
+	///   ct                OCTET STRING
+	/// }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(7);
 		v.Add(staticString);

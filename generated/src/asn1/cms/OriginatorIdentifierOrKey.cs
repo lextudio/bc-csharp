@@ -9,19 +9,21 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-6.2.2">RFC 5652</a>:
- * Content encryption key delivery mechanisms.
- * <pre>
- * OriginatorIdentifierOrKey ::= CHOICE {
- *     issuerAndSerialNumber IssuerAndSerialNumber,
- *     subjectKeyIdentifier [0] SubjectKeyIdentifier,
- *     originatorKey [1] OriginatorPublicKey
- * }
- *
- * SubjectKeyIdentifier ::= OCTET STRING
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5652#section-6.2.2">RFC 5652</see>:
+/// Content encryption key delivery mechanisms.
+/// </summary>
+/// <remarks>
+/// <code>
+/// OriginatorIdentifierOrKey ::= CHOICE {
+///     issuerAndSerialNumber IssuerAndSerialNumber,
+///     subjectKeyIdentifier [0] SubjectKeyIdentifier,
+///     originatorKey [1] OriginatorPublicKey
+/// }
+///
+/// SubjectKeyIdentifier ::= OCTET STRING
+/// </code>
+/// </remarks>
 public partial class OriginatorIdentifierOrKey : Asn1Encodable, IAsn1Choice {
 	private Asn1Encodable id;
 
@@ -29,9 +31,7 @@ public partial class OriginatorIdentifierOrKey : Asn1Encodable, IAsn1Choice {
 		this.id = id;
 	}
 
-	/*
-	 * @deprecated use version taking a SubjectKeyIdentifier
-	 */
+	/// <remarks>Deprecated. use version taking a SubjectKeyIdentifier</remarks>
 	public OriginatorIdentifierOrKey(Asn1OctetString id) : this(new global::Org.BouncyCastle.Asn1.X509.SubjectKeyIdentifier(id.GetOctets())) {
 	}
 
@@ -43,43 +43,40 @@ public partial class OriginatorIdentifierOrKey : Asn1Encodable, IAsn1Choice {
 		this.id = new DerTaggedObject(false, 1, id);
 	}
 
-	/*
-	 * @deprecated use more specific version
-	 */
+	/// <remarks>Deprecated. use more specific version</remarks>
 	public OriginatorIdentifierOrKey(Asn1Object id) {
 		this.id = id;
 	}
 
-	/*
-	 * Return an OriginatorIdentifierOrKey object from a tagged object.
-	 *
-	 * @param o the tagged object holding the object we want.
-	 * @param explicit true if the object is meant to be explicitly
-	 *              tagged false otherwise.
-	 * @throws IllegalArgumentException if the object held by the
-	 *          tagged object cannot be converted.
-	 */
+	/// <summary>Return an OriginatorIdentifierOrKey object from a tagged object.</summary>
+	/// <param name="o">the tagged object holding the object we want.</param>
+	/// <param name="explicit">
+	/// true if the object is meant to be explicitly
+	///              tagged false otherwise.
+	/// </param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the object held by the
+	///          tagged object cannot be converted.
+	/// </remarks>
 	public static OriginatorIdentifierOrKey GetInstance(Asn1TaggedObject o, bool @explicit) {
 		if (!@explicit) {
 			throw new System.ArgumentException("Can't implicitly tag OriginatorIdentifierOrKey");
 		}
-		return GetInstance(o.GetExplicitBaseObject());
+		return GetInstance(o.ExplicitBaseObject);
 	}
 
-	/*
-	 * Return an OriginatorIdentifierOrKey object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link OriginatorIdentifierOrKey} object
-	 * <li> {@link IssuerAndSerialNumber} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1TaggedObject#getInstance(java.lang.Object) ASN1TaggedObject} input formats with IssuerAndSerialNumber structure inside
-	 * </ul>
-	 *
-	 * @param o the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an OriginatorIdentifierOrKey object from the given object.</summary>
+	/// <param name="o">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="OriginatorIdentifierOrKey"/> object
+	/// </description></item><item><description> <see cref="global::Org.BouncyCastle.Asn1.Cms.IssuerAndSerialNumber"/> object
+	/// </description></item><item><description> <see cref="Asn1TaggedObject.GetInstance">ASN1TaggedObject</see> input formats with IssuerAndSerialNumber structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static OriginatorIdentifierOrKey GetInstance(object o) {
 		if (o == null || o is OriginatorIdentifierOrKey) {
 			return (OriginatorIdentifierOrKey)o;
@@ -131,9 +128,7 @@ public partial class OriginatorIdentifierOrKey : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		return id.ToAsn1Object();
 	}

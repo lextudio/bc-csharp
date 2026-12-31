@@ -31,23 +31,29 @@ public partial class CramerShoupParameters : ICipherParameters {
 			return false;
 		}
 		CramerShoupParameters pm = (CramerShoupParameters)obj;
-		return (pm.GetP().Equals(p) && pm.GetG1().Equals(g1) && pm.GetG2().Equals(g2));
+		return (pm.P.Equals(p) && pm.G1.Equals(g1) && pm.G2.Equals(g2));
 	}
 
 	public override int GetHashCode() {
-		return GetP().GetHashCode() ^ GetG1().GetHashCode() ^ GetG2().GetHashCode();
+		return P.GetHashCode() ^ G1.GetHashCode() ^ G2.GetHashCode();
 	}
 
-	public virtual BigInteger GetG1() {
-		return g1;
+	public virtual BigInteger G1 {
+		get {
+			return g1;
+		}
 	}
 
-	public virtual BigInteger GetG2() {
-		return g2;
+	public virtual BigInteger G2 {
+		get {
+			return g2;
+		}
 	}
 
-	public virtual BigInteger GetP() {
-		return p;
+	public virtual BigInteger P {
+		get {
+			return p;
+		}
 	}
 
 	public virtual IDigest GetH() {

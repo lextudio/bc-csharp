@@ -13,28 +13,26 @@ using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Wrap keys according to RFC 3217 - RC2 mechanism
- */
+/// <summary>Wrap keys according to RFC 3217 - RC2 mechanism</summary>
 public partial class RC2WrapEngine : IWrapper {
-	/* Field engine */
+	/// <summary>Field engine</summary>
 	private CbcBlockCipher engine;
 
-	/* Field param */
+	/// <summary>Field param</summary>
 	private ICipherParameters param;
 
-	/* Field paramPlusIV */
+	/// <summary>Field paramPlusIV</summary>
 	private ParametersWithIV paramPlusIV;
 
-	/* Field iv */
+	/// <summary>Field iv</summary>
 	private byte[] iv;
 
-	/* Field forWrapping */
+	/// <summary>Field forWrapping</summary>
 	private bool forWrapping;
 
 	private SecureRandom sr;
 
-	/* Field IV2           */
+	/// <summary>Field IV2</summary>
 	private static readonly byte[] IV2 = new byte[] { unchecked((byte)(0x4a)), unchecked((byte)(0xdd)), unchecked((byte)(0xa2)), unchecked((byte)(0x2c)), unchecked((byte)(0x79)), unchecked((byte)(0xe8)), unchecked((byte)(0x21)), unchecked((byte)(0x05)) };
 
 	//
@@ -44,12 +42,9 @@ public partial class RC2WrapEngine : IWrapper {
 
 	internal byte[] digest = new byte[20];
 
-	/*
-	 * Method init
-	 *
-	 * @param forWrapping true if for wrapping, false for unwrap.
-	 * @param param parameters for wrap/unwrapping (iv required for unwrap).
-	 */
+	/// <summary>Method init</summary>
+	/// <param name="forWrapping">true if for wrapping, false for unwrap.</param>
+	/// <param name="param">parameters for wrap/unwrapping (iv required for unwrap).</param>
 	public virtual void Init(bool forWrapping, ICipherParameters param) {
 		this.forWrapping = forWrapping;
 		this.engine = new CbcBlockCipher(new RC2Engine());
@@ -59,11 +54,11 @@ public partial class RC2WrapEngine : IWrapper {
 			param = pWithR.Parameters;
 		}
 		else {
-			sr = CryptoServicesRegistrar.GetSecureRandom();
+			sr = CryptoServicesRegistrar.SecureRandom;
 		}
 		if (param is ParametersWithIV) {
 			this.paramPlusIV = (ParametersWithIV)param;
-			this.iv = this.paramPlusIV.GetIV();
+			this.iv = this.paramPlusIV.IV;
 			this.param = this.paramPlusIV.Parameters;
 			if (this.forWrapping) {
 				if ((this.iv == null) || (this.iv.Length != 8)) {
@@ -86,25 +81,19 @@ public partial class RC2WrapEngine : IWrapper {
 		}
 	}
 
-	/*
-	 * Method getAlgorithmName
-	 *
-	 * @return the algorithm name "RC2".
-	 */
+	/// <summary>Method getAlgorithmName</summary>
+	/// <returns>the algorithm name "RC2".</returns>
 	public virtual string AlgorithmName {
 		get {
 			return "RC2";
 		}
 	}
 
-	/*
-	 * Method wrap
-	 *
-	 * @param in byte array containing the key.
-	 * @param inOff offset into in array that the key data starts at.
-	 * @param inLen length of key data.
-	 * @return the wrapped bytes.
-	 */
+	/// <summary>Method wrap</summary>
+	/// <param name="in">byte array containing the key.</param>
+	/// <param name="inOff">offset into in array that the key data starts at.</param>
+	/// <param name="inLen">length of key data.</param>
+	/// <returns>the wrapped bytes.</returns>
 	public virtual byte[] Wrap(byte[] @in, int inOff, int inLen) {
 		if (!forWrapping) {
 			throw new System.InvalidOperationException("Not initialized for wrapping");
@@ -163,15 +152,12 @@ public partial class RC2WrapEngine : IWrapper {
 		return TEMP3;
 	}
 
-	/*
-	 * Method unwrap
-	 *
-	 * @param in byte array containing the wrapped key.
-	 * @param inOff offset into in array that the wrapped key starts at.
-	 * @param inLen length of wrapped key data.
-	 * @return the unwrapped bytes.
-	 * @throws InvalidCipherTextException
-	 */
+	/// <summary>Method unwrap</summary>
+	/// <param name="in">byte array containing the wrapped key.</param>
+	/// <param name="inOff">offset into in array that the wrapped key starts at.</param>
+	/// <param name="inLen">length of wrapped key data.</param>
+	/// <returns>the unwrapped bytes.</returns>
+	/// <exception cref="InvalidCipherTextException"></exception>
 	public virtual byte[] Unwrap(byte[] @in, int inOff, int inLen) {
 		if (forWrapping) {
 			throw new System.InvalidOperationException("Not set for unwrapping");

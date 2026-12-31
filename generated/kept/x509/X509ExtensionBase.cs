@@ -9,11 +9,11 @@ namespace Org.BouncyCastle.X509
         : IX509Extension
     {
         /// <summary>Return the extensions carried by this object, or null if there are none.</summary>
-        protected abstract X509Extensions GetX509Extensions();
+        protected abstract X509Extensions X509Extensions { get; }
 
         protected virtual ISet<string> GetExtensionOids(bool critical)
         {
-            X509Extensions extensions = GetX509Extensions();
+            X509Extensions extensions = this.X509Extensions;
             if (extensions == null)
                 return null;
 
@@ -32,22 +32,22 @@ namespace Org.BouncyCastle.X509
         /// <summary>
         /// Get non critical extensions.
         /// </summary>
-        /// <returns>A set of non critical extension oids.</returns>
-        public virtual ISet<string> GetNonCriticalExtensionOids() => GetExtensionOids(critical: false);
+        /// <value>A set of non critical extension oids.</value>
+        public virtual ISet<string> NonCriticalExtensionOids => GetExtensionOids(critical: false);
 
         /// <summary>
         /// Get any critical extensions.
         /// </summary>
-        /// <returns>A sorted list of critical entension.</returns>
-        public virtual ISet<string> GetCriticalExtensionOids() => GetExtensionOids(critical: true);
+        /// <value>A sorted list of critical entension.</value>
+        public virtual ISet<string> CriticalExtensionOids => GetExtensionOids(critical: true);
 
         public virtual X509Extension GetExtension(DerObjectIdentifier oid) =>
-            GetX509Extensions()?.GetExtension(oid);
+            this.X509Extensions?.GetExtension(oid);
 
         public virtual Asn1Object GetExtensionParsedValue(DerObjectIdentifier oid) =>
-            GetX509Extensions()?.GetExtensionParsedValue(oid);
+            this.X509Extensions?.GetExtensionParsedValue(oid);
 
         public virtual Asn1OctetString GetExtensionValue(DerObjectIdentifier oid) =>
-            GetX509Extensions()?.GetExtensionValue(oid);
+            this.X509Extensions?.GetExtensionValue(oid);
     }
 }

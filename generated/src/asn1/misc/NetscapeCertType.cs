@@ -3,20 +3,20 @@ namespace Org.BouncyCastle.Asn1.Misc;
 using Org.BouncyCastle.Sharpen;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 
-/*
- * The NetscapeCertType object.
- * <pre>
- *    NetscapeCertType ::= BIT STRING {
- *         SSLClient               (0),
- *         SSLServer               (1),
- *         S/MIME                  (2),
- *         Object Signing          (3),
- *         Reserved                (4),
- *         SSL CA                  (5),
- *         S/MIME CA               (6),
- *         Object Signing CA       (7) }
- * </pre>
- */
+/// <summary>The NetscapeCertType object.</summary>
+/// <remarks>
+/// <code>
+///    NetscapeCertType ::= BIT STRING {
+///         SSLClient               (0),
+///         SSLServer               (1),
+///         S/MIME                  (2),
+///         Object Signing          (3),
+///         Reserved                (4),
+///         SSL CA                  (5),
+///         S/MIME CA               (6),
+///         Object Signing CA       (7) }
+/// </code>
+/// </remarks>
 public partial class NetscapeCertType : DerBitString {
 	public const int SslClient = (1 << 7);
 
@@ -34,17 +34,16 @@ public partial class NetscapeCertType : DerBitString {
 
 	public const int ObjectSigningCA = (1 << 0);
 
-	/*
-	 * Basic constructor.
-	 *
-	 * @param usage - the bitwise OR of the Key Usage flags giving the
-	 * allowed uses for the key.
-	 * e.g. (X509NetscapeCertType.sslCA | X509NetscapeCertType.smimeCA)
-	 */
+	/// <summary>Basic constructor.</summary>
+	/// <param name="usage">
+	/// - the bitwise OR of the Key Usage flags giving the
+	/// allowed uses for the key.
+	/// e.g. (X509NetscapeCertType.sslCA | X509NetscapeCertType.smimeCA)
+	/// </param>
 	public NetscapeCertType(int usage) : base(usage) {
 	}
 
-	public NetscapeCertType(DerBitString usage) : base(usage.GetBytes(), usage.PadBits) {
+	public NetscapeCertType(DerBitString usage) : base(usage.Bytes, usage.PadBits) {
 	}
 
 	public virtual bool HasUsages(int usages) {

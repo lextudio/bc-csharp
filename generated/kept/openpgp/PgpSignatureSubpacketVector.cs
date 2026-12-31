@@ -22,24 +22,26 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp
         public bool HasKeyExpirationTime() => GetSubpacket(SignatureSubpacketTag.KeyExpireTime) != null;
 
         /// <summary>Return the policy url.</summary>
-        public PolicyUrl GetPolicyUrl()
-        {
-            SignatureSubpacket p = GetSubpacket(SignatureSubpacketTag.PolicyUrl);
+        public PolicyUrl PolicyUrl {
+        	get {
+	            SignatureSubpacket p = GetSubpacket(SignatureSubpacketTag.PolicyUrl);
 
-            return p == null ? null : new PolicyUrl(p.IsCritical(), p.IsLongLength(), p.Data);
+	            return p == null ? null : new PolicyUrl(p.IsCritical, p.IsLongLength, p.Data);
+	        }
         }
 
         /// <summary>Return the policy urls.</summary>
-        public PolicyUrl[] GetPolicyUrls()
-        {
-            SignatureSubpacket[] subpackets = GetSubpackets(SignatureSubpacketTag.PolicyUrl);
-            PolicyUrl[] policyUrls = new PolicyUrl[subpackets.Length];
-            for (int i = 0; i < subpackets.Length; i++)
-            {
-                SignatureSubpacket p = subpackets[i];
-                policyUrls[i] = new PolicyUrl(p.IsCritical(), p.IsLongLength(), p.Data);
-            }
-            return policyUrls;
+        public PolicyUrl[] PolicyUrls {
+        	get {
+	            SignatureSubpacket[] subpackets = GetSubpackets(SignatureSubpacketTag.PolicyUrl);
+	            PolicyUrl[] policyUrls = new PolicyUrl[subpackets.Length];
+	            for (int i = 0; i < subpackets.Length; i++)
+	            {
+	                SignatureSubpacket p = subpackets[i];
+	                policyUrls[i] = new PolicyUrl(p.IsCritical, p.IsLongLength, p.Data);
+	            }
+	            return policyUrls;
+	        }
         }
     }
 }

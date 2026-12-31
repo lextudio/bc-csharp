@@ -6,9 +6,7 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using XmssParameters = Org.BouncyCastle.Crypto.Parameters.XmssParameters;
 
-/*
- * BDS.
- */
+/// <summary>BDS.</summary>
 public sealed partial class Bds {
 	private readonly WotsPlus wotsPlus;
 
@@ -34,57 +32,52 @@ public sealed partial class Bds {
 
 	private int maxIndex;
 
-	/*
-	 * Whether the tree this state walks belongs to a key generated the SP 800-208 way rather than
-	 * one BC 1.87 and earlier generated - see {@link XMSSEngine#isLegacy(BDS)}. Set from the parameter
-	 * set a state is built for, carried through every copy, and written to and read from the
-	 * encoding as its version, so a state that reaches a key always says how the key's one-time keys
-	 * are derived and, at n = 24, hashed.
-	 * <p>
-	 * Transient, and so false after Java deserialization, which is right: the Java serialized form is
-	 * only ever read, and every key that carries one was written before BC 1.86, long before a key
-	 * could be generated any other way. Keeping it out of the serialized form also leaves that form
-	 * exactly as those releases wrote it.
-	 * </p>
-	 */
+	/// <summary>
+	/// Whether the tree this state walks belongs to a key generated the SP 800-208 way rather than
+	/// one BC 1.87 and earlier generated - see <see cref="XmssEngine.IsLegacy"/>. Set from the parameter
+	/// set a state is built for, carried through every copy, and written to and read from the
+	/// encoding as its version, so a state that reaches a key always says how the key's one-time keys
+	/// are derived and, at n = 24, hashed.
+	/// </summary>
+	/// <remarks>
+	/// Transient, and so false after Java deserialization, which is right: the Java serialized form is
+	/// only ever read, and every key that carries one was written before BC 1.86, long before a key
+	/// could be generated any other way. Keeping it out of the serialized form also leaves that form
+	/// exactly as those releases wrote it.
+	/// </remarks>
 	private bool sp800208;
 
-	/*
-	 * Place holder BDS for when state is exhausted.
-	 *
-	 * @param params tree parameters
-	 * @param index the index that has been reached.
-	 */
-	public Bds(XmssParameters @params, int maxIndex, int index) : this(XmssEngine.NewWOTSPlus(@params), @params.GetHeight(), @params.GetK(), index) {
+	/// <summary>Place holder BDS for when state is exhausted.</summary>
+	/// <param name="params">tree parameters</param>
+	/// <param name="index">the index that has been reached.</param>
+	public Bds(XmssParameters @params, int maxIndex, int index) : this(XmssEngine.NewWOTSPlus(@params), @params.Height, @params.GetK(), index) {
 		this.maxIndex = maxIndex;
 		this.index = index;
 		this.used = true;
 	}
 
-	/*
-	 * Set up constructor.
-	 *
-	 * @param params tree parameters
-	 * @param publicSeed public seed for tree
-	 * @param secretKeySeed secret seed for tree
-	 * @param otsAddress the 32-byte encoding of the OTS hash address the tree starts at; read
-	 *                   and never written, see {@link #initialize}.
-	 */
-	internal Bds(XmssParameters @params, byte[] publicSeed, byte[] secretKeySeed, byte[] otsAddress) : this(XmssEngine.NewWOTSPlus(@params), @params.GetHeight(), @params.GetK(), ((1 << @params.GetHeight()) - 1)) {
+	/// <summary>Set up constructor.</summary>
+	/// <param name="params">tree parameters</param>
+	/// <param name="publicSeed">public seed for tree</param>
+	/// <param name="secretKeySeed">secret seed for tree</param>
+	/// <param name="otsAddress">
+	/// the 32-byte encoding of the OTS hash address the tree starts at; read
+	///                   and never written, see <c>initialize</c>.
+	/// </param>
+	internal Bds(XmssParameters @params, byte[] publicSeed, byte[] secretKeySeed, byte[] otsAddress) : this(XmssEngine.NewWOTSPlus(@params), @params.Height, @params.GetK(), ((1 << @params.Height) - 1)) {
 		this.Initialize(publicSeed, secretKeySeed, otsAddress);
 	}
 
-	/*
-	 * Set up constructor for a tree where the original BDS state was lost.
-	 *
-	 * @param params tree parameters
-	 * @param publicSeed public seed for tree
-	 * @param secretKeySeed secret seed for tree
-	 * @param otsAddress the 32-byte encoding of the OTS hash address the tree starts at; read
-	 *                   and never written, see {@link #initialize}.
-	 * @param index index counter for the state to be at.
-	 */
-	internal Bds(XmssParameters @params, byte[] publicSeed, byte[] secretKeySeed, byte[] otsAddress, int index) : this(XmssEngine.NewWOTSPlus(@params), @params.GetHeight(), @params.GetK(), ((1 << @params.GetHeight()) - 1)) {
+	/// <summary>Set up constructor for a tree where the original BDS state was lost.</summary>
+	/// <param name="params">tree parameters</param>
+	/// <param name="publicSeed">public seed for tree</param>
+	/// <param name="secretKeySeed">secret seed for tree</param>
+	/// <param name="otsAddress">
+	/// the 32-byte encoding of the OTS hash address the tree starts at; read
+	///                   and never written, see <c>initialize</c>.
+	/// </param>
+	/// <param name="index">index counter for the state to be at.</param>
+	internal Bds(XmssParameters @params, byte[] publicSeed, byte[] secretKeySeed, byte[] otsAddress, int index) : this(XmssEngine.NewWOTSPlus(@params), @params.Height, @params.GetK(), ((1 << @params.Height) - 1)) {
 		this.Initialize(publicSeed, secretKeySeed, otsAddress);
 		while (this.index < index) {
 			this.NextAuthenticationPath(publicSeed, secretKeySeed, otsAddress);
@@ -113,20 +106,20 @@ public sealed partial class Bds {
 		this.used = false;
 	}
 
-	/*
-	 * A state assembled field by field, for a decoder that has just read one.
-	 * <p>
-	 * The five collections are adopted rather than copied, so the caller hands them over and must
-	 * not go on using them. That is what a decoder is holding: {@code BDSStateCodec.readBDS} makes
-	 * each of them a node at a time out of the stream and has the only reference to it, so a copy
-	 * taken here allocated a second whole traversal state - the five containers, the queues inside
-	 * retain and a clone of every tree hash instance - on the path every private key decode takes,
-	 * to protect a caller that had nothing left to protect.
-	 * </p><p>
-	 * The constructors that carry a state on from another one still copy, because there the other
-	 * one goes on being used; see {@link #BDS(BDS)} and the block above the getLive accessors.
-	 * </p>
-	 */
+	/// <summary>A state assembled field by field, for a decoder that has just read one.</summary>
+	/// <remarks>
+	/// <para>
+	/// The five collections are adopted rather than copied, so the caller hands them over and must
+	/// not go on using them. That is what a decoder is holding: <c>BDSStateCodec.readBDS</c> makes
+	/// each of them a node at a time out of the stream and has the only reference to it, so a copy
+	/// taken here allocated a second whole traversal state - the five containers, the queues inside
+	/// retain and a clone of every tree hash instance - on the path every private key decode takes,
+	/// to protect a caller that had nothing left to protect.
+	/// </para><para>
+	/// The constructors that carry a state on from another one still copy, because there the other
+	/// one goes on being used; see <c>BDS(BDS)</c> and the block above the getLive accessors.
+	/// </para>
+	/// </remarks>
 	internal Bds(bool sp800208, int treeHeight, int k, int maxIndex, int index, bool used, XmssNode root, List<XmssNode> authenticationPath, Map<int?, List<XmssNode>> retain, Stack<XmssNode> stack, List<BdsTreeHash> treeHashInstances, Map<int?, XmssNode> keep) {
 		this.wotsPlus = null;
 		this.sp800208 = sp800208;
@@ -144,20 +137,20 @@ public sealed partial class Bds {
 		this.Validate();
 	}
 
-	/*
-	 * The copy the four "carry on from a previous state" constructors below all make, written
-	 * once. Each of them differs from the others only in the WOTS+ instance it ends up with,
-	 * whether it keeps the maximum index and the used mark of the state it copies, and what it
-	 * does after the copy - so those are the arguments, and the rest is this.
-	 * <p>
-	 * They had a copy of the block each, which is how a field added to the traversal state has to
-	 * be threaded through four places by hand: that happened once already, for maxIndex, and
-	 * missing one of the four leaves that constructor quietly building a state whose new field
-	 * never came across. Two of the four end in validate(), which would have caught it, and two -
-	 * the plain copy and the one the signer advances through, both on the per signature path - do
-	 * not, so the way not to have the problem is to have one copy rather than to check four.
-	 * </p>
-	 */
+	/// <summary>
+	/// The copy the four "carry on from a previous state" constructors below all make, written
+	/// once. Each of them differs from the others only in the WOTS+ instance it ends up with,
+	/// whether it keeps the maximum index and the used mark of the state it copies, and what it
+	/// does after the copy - so those are the arguments, and the rest is this.
+	/// </summary>
+	/// <remarks>
+	/// They had a copy of the block each, which is how a field added to the traversal state has to
+	/// be threaded through four places by hand: that happened once already, for maxIndex, and
+	/// missing one of the four leaves that constructor quietly building a state whose new field
+	/// never came across. Two of the four end in validate(), which would have caught it, and two -
+	/// the plain copy and the one the signer advances through, both on the per signature path - do
+	/// not, so the way not to have the problem is to have one copy rather than to check four.
+	/// </remarks>
 	private Bds(Bds last, WotsPlus wotsPlus, int maxIndex, bool used) {
 		this.wotsPlus = wotsPlus;
 		this.sp800208 = last.sp800208;
@@ -174,17 +167,15 @@ public sealed partial class Bds {
 		this.used = used;
 	}
 
-	/*
-	 * A plain copy of a state, its WOTS+ instance included where there is one to copy.
-	 * <p>
-	 * There need not be. The WOTS+ parameters are not part of what a state is serialized as, so a
-	 * state that has just been decoded carries none until {@link #withWOTSDigest} names the digest
-	 * and builds them, and this read them off the state being copied without asking - so copying a
-	 * decoded state was a NullPointerException, and the two operations had to be performed in one
-	 * order. A copy of a state that has not been given its digest yet is a state that has not been
-	 * given its digest yet, and can be given one exactly as the original could.
-	 * </p>
-	 */
+	/// <summary>A plain copy of a state, its WOTS+ instance included where there is one to copy.</summary>
+	/// <remarks>
+	/// There need not be. The WOTS+ parameters are not part of what a state is serialized as, so a
+	/// state that has just been decoded carries none until <see cref="Bds.WithWOTSDigest"/> names the digest
+	/// and builds them, and this read them off the state being copied without asking - so copying a
+	/// decoded state was a NullPointerException, and the two operations had to be performed in one
+	/// order. A copy of a state that has not been given its digest yet is a state that has not been
+	/// given its digest yet, and can be given one exactly as the original could.
+	/// </remarks>
 	internal Bds(Bds last) : this(last, (last.wotsPlus != null) ? new WotsPlus(last.wotsPlus.GetParams()) : null, last.maxIndex, last.used) {
 	}
 
@@ -201,15 +192,15 @@ public sealed partial class Bds {
 		this.Validate();
 	}
 
-	/*
-	 * The WOTS+ instance the two constructors that rebuild a state around a named digest make -
-	 * a decoded state carries no WOTS+ parameters of its own, so they cannot take last's. An
-	 * explicit size is needed for the digests whose output length is not fixed by their name.
-	 * Whether the parameters are legacy ones is what the state records rather than what the caller
-	 * names: a state is only good for the tree it was built over, and
-	 * {@link #validate(XMSSParameters)} is what says whether that is the tree of the key it is being
-	 * put in.
-	 */
+	/// <summary>
+	/// The WOTS+ instance the two constructors that rebuild a state around a named digest make -
+	/// a decoded state carries no WOTS+ parameters of its own, so they cannot take last's. An
+	/// explicit size is needed for the digests whose output length is not fixed by their name.
+	/// Whether the parameters are legacy ones is what the state records rather than what the caller
+	/// names: a state is only good for the tree it was built over, and
+	/// <see cref="Bds.Validate"/> is what says whether that is the tree of the key it is being
+	/// put in.
+	/// </summary>
 	private static WotsPlus NewWOTSPlus(DerObjectIdentifier digest, int digestSize, bool sp800208) {
 		if (digestSize <= 0) {
 			digestSize = DigestUtil.GetDigest(digest).GetDigestSize();
@@ -251,32 +242,33 @@ public sealed partial class Bds {
 		return new Bds(this, publicSeed, secretKeySeed, otsAddress);
 	}
 
-	/*
-	 * Zeroize the secret material this state retains: the WOTS+ secret key its hash-function
-	 * instance imported for the last leaf it processed, which is a future leaf's one-time key
-	 * while the tree is not exhausted. The tree nodes are kept - they are not secret. Called when
-	 * the enclosing private key is destroyed.
-	 * <p>
-	 * The instance can be absent: {@code wotsPlus} is transient, so a state that arrived through
-	 * Java deserialization carries none until it is rebuilt around the digest its key names.
-	 * </p>
-	 */
+	/// <summary>
+	/// Zeroize the secret material this state retains: the WOTS+ secret key its hash-function
+	/// instance imported for the last leaf it processed, which is a future leaf's one-time key
+	/// while the tree is not exhausted. The tree nodes are kept - they are not secret. Called when
+	/// the enclosing private key is destroyed.
+	/// </summary>
+	/// <remarks>
+	/// The instance can be absent: <c>wotsPlus</c> is transient, so a state that arrived through
+	/// Java deserialization carries none until it is rebuilt around the digest its key names.
+	/// </remarks>
 	internal void ClearSecrets() {
 		if (wotsPlus != null) {
 			wotsPlus.ClearSecretKeySeed();
 		}
 	}
 
-	/*
-	 * Walk the whole tree, leaf by leaf, and leave this state holding its root and the
-	 * authentication path of leaf zero (RFC 8391 sec. 4.1.6 algorithm 9).
-	 *
-	 * @param otsAddress the 32-byte encoding of the OTS hash address the tree starts at. Read and
-	 *                   never written: the walk steps a copy of it, because a caller may go on to
-	 *                   use the same starting address - XMSSEngine.generateMTSignature signs with
-	 *                   it right after building this state - and the OTS address word of the copy
-	 *                   ends the walk at the last leaf of the tree.
-	 */
+	/// <summary>
+	/// Walk the whole tree, leaf by leaf, and leave this state holding its root and the
+	/// authentication path of leaf zero (RFC 8391 sec. 4.1.6 algorithm 9).
+	/// </summary>
+	/// <param name="otsAddress">
+	/// the 32-byte encoding of the OTS hash address the tree starts at. Read and
+	///                   never written: the walk steps a copy of it, because a caller may go on to
+	///                   use the same starting address - XMSSEngine.generateMTSignature signs with
+	///                   it right after building this state - and the OTS address word of the copy
+	///                   ends the walk at the last leaf of the tree.
+	/// </param>
 	private void Initialize(byte[] publicSeed, byte[] secretSeed, byte[] otsAddress) {
 		/* prepare addresses - one encoding each for the whole walk, with the words that change
 		 * written into them as it goes. The two below the leaf's are the same tree as it, so they
@@ -349,18 +341,17 @@ public sealed partial class Bds {
 		root = stack.Pop();
 	}
 
-	/*
-	 * Advance this state one leaf (RFC 8391 sec. 4.1.6 algorithm 11).
-	 *
-	 * @param otsAddress the 32-byte encoding of the OTS hash address the tree starts at. Read and
-	 *                   never written, as in {@link #initialize}: the leaf branch below and the
-	 *                   tree hash updates that close the method both step a copy of it. Here that
-	 *                   is the contract rather than a live hazard - nothing reached today reads
-	 *                   the OTS address word of what it passed afterwards, and dropping the copy
-	 *                   leaves the compatibility oracle and this package's own tests green - but
-	 *                   the same starting address is handed in once per leaf a state is walked
-	 *                   forward over, and the copy is what keeps those calls independent.
-	 */
+	/// <summary>Advance this state one leaf (RFC 8391 sec. 4.1.6 algorithm 11).</summary>
+	/// <param name="otsAddress">
+	/// the 32-byte encoding of the OTS hash address the tree starts at. Read and
+	///                   never written, as in <c>initialize</c>: the leaf branch below and the
+	///                   tree hash updates that close the method both step a copy of it. Here that
+	///                   is the contract rather than a live hazard - nothing reached today reads
+	///                   the OTS address word of what it passed afterwards, and dropping the copy
+	///                   leaves the compatibility oracle and this package's own tests green - but
+	///                   the same starting address is handed in once per leaf a state is walked
+	///                   forward over, and the copy is what keeps those calls independent.
+	/// </param>
 	private void NextAuthenticationPath(byte[] publicSeed, byte[] secretSeed, byte[] otsAddress) {
 		if (used) {
 			throw new System.InvalidOperationException("index already used");
@@ -536,10 +527,10 @@ public sealed partial class Bds {
 		// keys were derived, or hashed, the other way has the right heights and sizes throughout,
 		// and every authentication path it hands out is for a tree that is not the key's - each
 		// signature would fail to verify and spend a one-time key doing so
-		if (treeHeight != @params.GetHeight() || k != @params.GetK() || sp800208 == @params.HasLegacyKeyDerivation()) {
+		if (treeHeight != @params.Height || k != @params.GetK() || sp800208 == @params.HasLegacyKeyDerivation()) {
 			throw new System.InvalidOperationException("BDS state does not match XMSS parameters");
 		}
-		int digestSize = @params.GetTreeDigestSize();
+		int digestSize = @params.TreeDigestSize;
 		ValidateNode(root, digestSize, treeHeight, treeHeight);
 		for (int i = 0; i < authenticationPath.Size(); i++) {
 			ValidateRequiredNode(authenticationPath.Get(i), digestSize, i, i);
@@ -573,18 +564,18 @@ public sealed partial class Bds {
 		}
 	}
 
-	/*
-	 * Confirm the root this state carries is the one the enclosing private key declares. The two are
-	 * independent copies of the same value in one encoding and always agree on a genuine key, so a
-	 * disagreement means the stored key has been corrupted. Left unchecked, a corrupted root is
-	 * accepted and then poisons every signature the key makes - the root is hashed into the message
-	 * digest, so the signature simply does not verify, with nothing to say why (github #2414).
-	 * <p>
-	 * A null root on either side is not compared: BDS.validate tolerates an absent root node, and a
-	 * key built without one carries zeros.
-	 *
-	 * @param expectedRoot the root the private key declares.
-	 */
+	/// <summary>
+	/// Confirm the root this state carries is the one the enclosing private key declares. The two are
+	/// independent copies of the same value in one encoding and always agree on a genuine key, so a
+	/// disagreement means the stored key has been corrupted. Left unchecked, a corrupted root is
+	/// accepted and then poisons every signature the key makes - the root is hashed into the message
+	/// digest, so the signature simply does not verify, with nothing to say why (github #2414).
+	/// </summary>
+	/// <param name="expectedRoot">the root the private key declares.</param>
+	/// <remarks>
+	/// A null root on either side is not compared: BDS.validate tolerates an absent root node, and a
+	/// key built without one carries zeros.
+	/// </remarks>
 	public void ValidateRoot(byte[] expectedRoot) {
 		if (root == null || expectedRoot == null) {
 			return;
@@ -632,40 +623,44 @@ public sealed partial class Bds {
 		return root;
 	}
 
-	/*
-	 * The authentication path, as a copy: the one accessor here that still makes one, because
-	 * what XMSSEngine does with it is put it in a signature that outlives the call. The five
-	 * below hand out the state's own collections, and say there why that is enough for the one
-	 * caller they have.
-	 */
+	/// <summary>
+	/// The authentication path, as a copy: the one accessor here that still makes one, because
+	/// what XMSSEngine does with it is put it in a signature that outlives the call. The five
+	/// below hand out the state's own collections, and say there why that is enough for the one
+	/// caller they have.
+	/// </summary>
 	internal List<XmssNode> GetAuthenticationPath() {
 		List<XmssNode> authenticationPath = new ArrayList<XmssNode>();
 		authenticationPath.AddAll(this.authenticationPath);
 		return authenticationPath;
 	}
 
-	/*
-	 * Whether this state has an authentication path yet, which is what says whether the key
-	 * holding it can sign: a key decoded from an encoding that carried no traversal state has
-	 * none. The XMSS^MT side asks the same question of a whole BDSStateMap, which answers it with
-	 * its own isEmpty().
-	 * <p>
-	 * Here rather than {@code getAuthenticationPath().isEmpty()} at the call sites, which built a
-	 * copy of the path in order to ask its size - once per signature and once per
-	 * hasTraversalState(). Handing out no path, this needs none of the copying that accessor
-	 * exists for, so it is a predicate rather than a second way to reach the list.
-	 * </p>
-	 */
+	/// <summary>
+	/// Whether this state has an authentication path yet, which is what says whether the key
+	/// holding it can sign: a key decoded from an encoding that carried no traversal state has
+	/// none. The XMSS^MT side asks the same question of a whole BDSStateMap, which answers it with
+	/// its own isEmpty().
+	/// </summary>
+	/// <remarks>
+	/// Here rather than <c>getAuthenticationPath().isEmpty()</c> at the call sites, which built a
+	/// copy of the path in order to ask its size - once per signature and once per
+	/// hasTraversalState(). Handing out no path, this needs none of the copying that accessor
+	/// exists for, so it is a predicate rather than a second way to reach the list.
+	/// </remarks>
 	internal bool IsAuthenticationPathEmpty() {
 		return authenticationPath.IsEmpty();
 	}
 
-	public int GetIndex() {
-		return index;
+	public int Index {
+		get {
+			return index;
+		}
 	}
 
-	public int GetMaxIndex() {
-		return maxIndex;
+	public int MaxIndex {
+		get {
+			return maxIndex;
+		}
 	}
 
 	internal int GetK() {

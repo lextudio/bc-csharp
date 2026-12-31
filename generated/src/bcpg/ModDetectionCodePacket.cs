@@ -2,32 +2,32 @@ namespace Org.BouncyCastle.Bcpg;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * basic packet for a modification detection code packet.
- */
+/// <summary>basic packet for a modification detection code packet.</summary>
 public partial class ModDetectionCodePacket : ContainedPacket {
 	private byte[] digest;
 
 	internal ModDetectionCodePacket(BcpgInputStream @in) : this(@in, false) {
 	}
 
-	internal ModDetectionCodePacket(BcpgInputStream @in, bool newPacketFormat) : base(IPacketTags.MOD_DETECTION_CODE, newPacketFormat) {
+	internal ModDetectionCodePacket(BcpgInputStream @in, bool newPacketFormat) : base(IPacketTags.ModDetectionCode, newPacketFormat) {
 		this.digest = new byte[20];
 		@in.ReadFully(this.digest);
 	}
 
-	public ModDetectionCodePacket(byte[] digest) : base(IPacketTags.MOD_DETECTION_CODE) {
+	public ModDetectionCodePacket(byte[] digest) : base(IPacketTags.ModDetectionCode) {
 		this.digest = new byte[digest.Length];
 		JavaSystem.Arraycopy(digest, 0, this.digest, 0, this.digest.Length);
 	}
 
-	public virtual byte[] GetDigest() {
-		byte[] tmp = new byte[digest.Length];
-		JavaSystem.Arraycopy(digest, 0, tmp, 0, tmp.Length);
-		return tmp;
+	public virtual byte[] Digest {
+		get {
+			byte[] tmp = new byte[digest.Length];
+			JavaSystem.Arraycopy(digest, 0, tmp, 0, tmp.Length);
+			return tmp;
+		}
 	}
 
 	public override void Encode(BcpgOutputStream @out) {
-		@out.WritePacket(HasNewPacketFormat, IPacketTags.MOD_DETECTION_CODE, digest);
+		@out.WritePacket(HasNewPacketFormat, IPacketTags.ModDetectionCode, digest);
 	}
 }

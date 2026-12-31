@@ -8,17 +8,17 @@ namespace Org.BouncyCastle.Tls.Crypto
     public class TlsHashSink
         : BaseOutputStream
     {
-        private readonly TlsHash m_hash;
+        private readonly ITlsHash m_hash;
 
         /// <summary>Create a new <see cref="TlsHashSink"/>.</summary>
         /// <param name="hash">The hash.</param>
-        public TlsHashSink(TlsHash hash)
+        public TlsHashSink(ITlsHash hash)
         {
             this.m_hash = hash;
         }
 
         /// <summary>Gets the hash.</summary>
-        public virtual TlsHash Hash
+        public virtual ITlsHash Hash
         {
             get { return m_hash; }
         }

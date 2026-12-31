@@ -3,13 +3,13 @@ namespace Org.BouncyCastle.Math.EC.Endo;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
-using ECPointMap = Org.BouncyCastle.Math.EC.ECPointMap;
+using IECPointMap = Org.BouncyCastle.Math.EC.IECPointMap;
 using ScaleXPointMap = Org.BouncyCastle.Math.EC.ScaleXPointMap;
 
-public partial class GlvTypeBEndomorphism : GlvEndomorphism {
+public partial class GlvTypeBEndomorphism : IGlvEndomorphism {
 	protected readonly GlvTypeBParameters m_parameters;
 
-	protected readonly ECPointMap m_pointMap;
+	protected readonly IECPointMap m_pointMap;
 
 	public GlvTypeBEndomorphism(ECCurve curve, GlvTypeBParameters parameters) {
 		/*
@@ -25,7 +25,7 @@ public partial class GlvTypeBEndomorphism : GlvEndomorphism {
 		return EndoUtilities.DecomposeScalar(m_parameters.SplitParams, k);
 	}
 
-	public virtual ECPointMap PointMap {
+	public virtual IECPointMap PointMap {
 		get {
 			return m_pointMap;
 		}

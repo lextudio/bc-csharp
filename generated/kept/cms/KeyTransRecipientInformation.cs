@@ -57,11 +57,11 @@ namespace Org.BouncyCastle.Cms
         {
             var algOid = algID.Algorithm;
 
-            if (Asn1.Pkcs.PkcsObjectIdentifiers.RsaEncryption.Equals(algOid))
+            if (Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.Equals(algOid))
             {
                 return "RSA//PKCS1Padding";
             }
-            else if (Asn1.Pkcs.PkcsObjectIdentifiers.IdRsaesOaep.Equals(algOid))
+            else if (Asn1.Pkcs.IPkcsObjectIdentifiers.IdRsaesOaep.Equals(algOid))
             {
                 var rsaesOaepParameters = Asn1.Pkcs.RsaesOaepParameters.GetInstance(algID.Parameters);
                 var digestName = DigestUtilities.GetAlgorithmName(rsaesOaepParameters.HashAlgorithm.Algorithm);
@@ -79,7 +79,7 @@ namespace Org.BouncyCastle.Cms
             {
                 string contentAlgorithmName = GetContentAlgorithmName();
 
-                if (Asn1.Pkcs.PkcsObjectIdentifiers.RsaEncryption.Equals(keyEncAlg.Algorithm))
+                if (Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.Equals(keyEncAlg.Algorithm))
                 {
                     if (GeneratorUtilities.TryGetFixedKeySize(contentAlgorithmName, out int fixedKeySizeBits) &&
                         (fixedKeySizeBits & 7) == 0)
@@ -106,7 +106,7 @@ namespace Org.BouncyCastle.Cms
                     throw new CmsException("no fixed size for content-encryption key; constant-time RSA unwrap unavailable.");
                 }
 
-                if (Asn1.Pkcs.PkcsObjectIdentifiers.IdRsaesOaep.Equals(keyEncAlg.Algorithm))
+                if (Asn1.Pkcs.IPkcsObjectIdentifiers.IdRsaesOaep.Equals(keyEncAlg.Algorithm))
                 {
                     IKeyUnwrapper keyUnwrapper = new Asn1KeyUnwrapper(keyEncAlg.Algorithm, keyEncAlg.Parameters, key);
                     byte[] keyBytes = keyUnwrapper.Unwrap(encryptedKey, 0, encryptedKey.Length).Collect();

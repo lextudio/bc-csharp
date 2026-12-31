@@ -6,18 +6,16 @@ using ExporterLabel = Org.BouncyCastle.Tls.ExporterLabel;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 using SecurityParameters = Org.BouncyCastle.Tls.SecurityParameters;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * Useful utility methods.
- */
+/// <summary>Useful utility methods.</summary>
 public partial class TlsImplUtilities {
 	public static bool IsSsl(TlsCryptoParameters cryptoParams) {
 		return cryptoParams.ServerVersion.IsSsl;
 	}
 
 	public static bool IsTlsV10(ProtocolVersion version) {
-		return ProtocolVersion.TLSv10.IsEqualOrEarlierVersionOf(version.GetEquivalentTlsVersion());
+		return ProtocolVersion.TLSv10.IsEqualOrEarlierVersionOf(version.EquivalentTlsVersion);
 	}
 
 	public static bool IsTlsV10(TlsCryptoParameters cryptoParams) {
@@ -25,7 +23,7 @@ public partial class TlsImplUtilities {
 	}
 
 	public static bool IsTlsV11(ProtocolVersion version) {
-		return ProtocolVersion.TLSv11.IsEqualOrEarlierVersionOf(version.GetEquivalentTlsVersion());
+		return ProtocolVersion.TLSv11.IsEqualOrEarlierVersionOf(version.EquivalentTlsVersion);
 	}
 
 	public static bool IsTlsV11(TlsCryptoParameters cryptoParams) {
@@ -33,7 +31,7 @@ public partial class TlsImplUtilities {
 	}
 
 	public static bool IsTlsV12(ProtocolVersion version) {
-		return ProtocolVersion.TLSv12.IsEqualOrEarlierVersionOf(version.GetEquivalentTlsVersion());
+		return ProtocolVersion.TLSv12.IsEqualOrEarlierVersionOf(version.EquivalentTlsVersion);
 	}
 
 	public static bool IsTlsV12(TlsCryptoParameters cryptoParams) {
@@ -41,7 +39,7 @@ public partial class TlsImplUtilities {
 	}
 
 	public static bool IsTlsV13(ProtocolVersion version) {
-		return ProtocolVersion.TLSv13.IsEqualOrEarlierVersionOf(version.GetEquivalentTlsVersion());
+		return ProtocolVersion.TLSv13.IsEqualOrEarlierVersionOf(version.EquivalentTlsVersion);
 	}
 
 	public static bool IsTlsV13(TlsCryptoParameters cryptoParams) {
@@ -49,9 +47,9 @@ public partial class TlsImplUtilities {
 	}
 
 	public static byte[] CalculateKeyBlock(TlsCryptoParameters cryptoParams, int length) {
-		SecurityParameters securityParameters = cryptoParams.GetSecurityParametersHandshake();
-		TlsSecret master_secret = securityParameters.MasterSecret;
-		int prfAlgorithm = securityParameters.GetPRFAlgorithm();
+		SecurityParameters securityParameters = cryptoParams.SecurityParametersHandshake;
+		ITlsSecret master_secret = securityParameters.MasterSecret;
+		int prfAlgorithm = securityParameters.PRFAlgorithm;
 		byte[] seed = Arrays.Concatenate(securityParameters.ServerRandom, securityParameters.ClientRandom);
 		return master_secret.DeriveUsingPrf(prfAlgorithm, ExporterLabel.key_expansion, seed, length).Extract();
 	}

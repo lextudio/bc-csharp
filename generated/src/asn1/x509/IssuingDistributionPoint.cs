@@ -13,17 +13,17 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * <pre>
- * IssuingDistributionPoint ::= SEQUENCE {
- *   distributionPoint          [0] DistributionPointName OPTIONAL,
- *   onlyContainsUserCerts      [1] BOOLEAN DEFAULT FALSE,
- *   onlyContainsCACerts        [2] BOOLEAN DEFAULT FALSE,
- *   onlySomeReasons            [3] ReasonFlags OPTIONAL,
- *   indirectCRL                [4] BOOLEAN DEFAULT FALSE,
- *   onlyContainsAttributeCerts [5] BOOLEAN DEFAULT FALSE }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// IssuingDistributionPoint ::= SEQUENCE {
+///   distributionPoint          [0] DistributionPointName OPTIONAL,
+///   onlyContainsUserCerts      [1] BOOLEAN DEFAULT FALSE,
+///   onlyContainsCACerts        [2] BOOLEAN DEFAULT FALSE,
+///   onlySomeReasons            [3] ReasonFlags OPTIONAL,
+///   indirectCRL                [4] BOOLEAN DEFAULT FALSE,
+///   onlyContainsAttributeCerts [5] BOOLEAN DEFAULT FALSE }
+/// </code>
+/// </summary>
 public partial class IssuingDistributionPoint : Asn1Encodable {
 	private DistributionPointName distributionPoint;
 
@@ -53,21 +53,16 @@ public partial class IssuingDistributionPoint : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Constructor from given details.
-	 *
-	 * @param distributionPoint
-	 *            May contain an URI as pointer to most current CRL.
-	 * @param onlyContainsUserCerts Covers revocation information for end certificates.
-	 * @param onlyContainsCACerts Covers revocation information for CA certificates.
-	 *
-	 * @param onlySomeReasons
-	 *            Which revocation reasons does this point cover.
-	 * @param indirectCRL
-	 *            If <code>true</code> then the CRL contains revocation
-	 *            information about certificates issued by other CAs.
-	 * @param onlyContainsAttributeCerts Covers revocation information for attribute certificates.
-	 */
+	/// <summary>Constructor from given details.</summary>
+	/// <param name="distributionPoint">May contain an URI as pointer to most current CRL.</param>
+	/// <param name="onlyContainsUserCerts">Covers revocation information for end certificates.</param>
+	/// <param name="onlyContainsCACerts">Covers revocation information for CA certificates.</param>
+	/// <param name="onlySomeReasons">Which revocation reasons does this point cover.</param>
+	/// <param name="indirectCRL">
+	/// If <c>true</c> then the CRL contains revocation
+	///            information about certificates issued by other CAs.
+	/// </param>
+	/// <param name="onlyContainsAttributeCerts">Covers revocation information for attribute certificates.</param>
 	public IssuingDistributionPoint(DistributionPointName distributionPoint, bool onlyContainsUserCerts, bool onlyContainsCACerts, ReasonFlags onlySomeReasons, bool indirectCRL, bool onlyContainsAttributeCerts) {
 		if ((onlyContainsCACerts && (onlyContainsUserCerts || onlyContainsAttributeCerts)) || (onlyContainsUserCerts && onlyContainsAttributeCerts)) {
 			throw new System.ArgumentException("only one of onlyContainsCACerts, onlyContainsUserCerts, or onlyContainsAttributeCerts can be true");
@@ -101,27 +96,22 @@ public partial class IssuingDistributionPoint : Asn1Encodable {
 		seq = new DerSequence(vec);
 	}
 
-	/*
-	 * Shorthand Constructor from given details.
-	 *
-	 * @param distributionPoint
-	 *            May contain an URI as pointer to most current CRL.
-	 * @param indirectCRL
-	 *            If <code>true</code> then the CRL contains revocation
-	 *            information about certificates issued by other CAs.
-	 * @param onlyContainsAttributeCerts Covers revocation information for attribute certificates.
-	 */
+	/// <summary>Shorthand Constructor from given details.</summary>
+	/// <param name="distributionPoint">May contain an URI as pointer to most current CRL.</param>
+	/// <param name="indirectCRL">
+	/// If <c>true</c> then the CRL contains revocation
+	///            information about certificates issued by other CAs.
+	/// </param>
+	/// <param name="onlyContainsAttributeCerts">Covers revocation information for attribute certificates.</param>
 	public IssuingDistributionPoint(DistributionPointName distributionPoint, bool indirectCRL, bool onlyContainsAttributeCerts) : this(distributionPoint, false, false, null, indirectCRL, onlyContainsAttributeCerts) {
 	}
 
-	/*
-	 * Constructor from ASN1Sequence
-	 */
+	/// <summary>Constructor from ASN1Sequence</summary>
 	private IssuingDistributionPoint(Asn1Sequence seq) {
 		this.seq = seq;
 		int lastTagNo = -1;
 		for (int i = 0; i != seq.Count; i++) {
-			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 			if (o.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + o.TagNo + "] repeated or out of order");
 			}
@@ -176,18 +166,14 @@ public partial class IssuingDistributionPoint : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @return Returns the distributionPoint.
-	 */
+	/// <returns>Returns the distributionPoint.</returns>
 	public virtual DistributionPointName DistributionPoint {
 		get {
 			return distributionPoint;
 		}
 	}
 
-	/*
-	 * @return Returns the onlySomeReasons.
-	 */
+	/// <returns>Returns the onlySomeReasons.</returns>
 	public virtual ReasonFlags OnlySomeReasons {
 		get {
 			return onlySomeReasons;

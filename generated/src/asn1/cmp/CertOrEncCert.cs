@@ -10,12 +10,12 @@ using EncryptedKey = Org.BouncyCastle.Asn1.Crmf.EncryptedKey;
 using EncryptedValue = Org.BouncyCastle.Asn1.Crmf.EncryptedValue;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * CertOrEncCert ::= CHOICE {
- * certificate     [0] CMPCertificate,
- * encryptedCert   [1] EncryptedKey
- * }
- */
+/// <summary>
+/// CertOrEncCert ::= CHOICE {
+/// certificate     [0] CMPCertificate,
+/// encryptedCert   [1] EncryptedKey
+/// }
+/// </summary>
 public partial class CertOrEncCert : Asn1Encodable, IAsn1Choice {
 	private CmpCertificate certificate;
 
@@ -23,10 +23,10 @@ public partial class CertOrEncCert : Asn1Encodable, IAsn1Choice {
 
 	private CertOrEncCert(Asn1TaggedObject tagged) {
 		if (tagged.HasContextTag(0)) {
-			certificate = CmpCertificate.GetInstance(tagged.GetExplicitBaseObject());
+			certificate = CmpCertificate.GetInstance(tagged.ExplicitBaseObject);
 		}
 		else if (tagged.HasContextTag(1)) {
-			encryptedCert = EncryptedKey.GetInstance(tagged.GetExplicitBaseObject());
+			encryptedCert = EncryptedKey.GetInstance(tagged.ExplicitBaseObject);
 		}
 		else {
 			throw new System.ArgumentException("unknown tag: " + Asn1Utilities.GetTagText(tagged));
@@ -82,16 +82,15 @@ public partial class CertOrEncCert : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * CertOrEncCert ::= CHOICE {
-	 *                      certificate     [0] CMPCertificate,
-	 *                      encryptedCert   [1] EncryptedKey
-	 *           }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// CertOrEncCert ::= CHOICE {
+	///                      certificate     [0] CMPCertificate,
+	///                      encryptedCert   [1] EncryptedKey
+	///           }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		if (certificate != null) {
 			return new DerTaggedObject(true, 0, certificate);

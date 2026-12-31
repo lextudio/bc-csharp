@@ -4,61 +4,42 @@ using Org.BouncyCastle.Sharpen;
 using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
+using SignatureAlgorithm = Org.BouncyCastle.Tls.SignatureAlgorithm;
+using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;
 
-/*
- * Interface providing the functional representation of a single X.509 certificate.
- */
-public partial interface TlsCertificate {
-	/*
-	 * Return an encryptor based on the public key in this certificate.
-	 *
-	 * @param tlsCertificateRole
-	 *            {@link TlsCertificateRole}
-	 * @return a TlsEncryptor based on this certificate's public key.
-	 */
-	TlsEncryptor CreateEncryptor(int tlsCertificateRole);
+/// <summary>Interface providing the functional representation of a single X.509 certificate.</summary>
+public partial interface ITlsCertificate {
+	/// <summary>Return an encryptor based on the public key in this certificate.</summary>
+	/// <param name="tlsCertificateRole"><see cref="TlsCertificateRole"/></param>
+	/// <returns>a TlsEncryptor based on this certificate's public key.</returns>
+	ITlsEncryptor CreateEncryptor(int tlsCertificateRole);
 
-	/*
-	 * @param signatureAlgorithm
-	 *            {@link SignatureAlgorithm}
-	 */
-	TlsVerifier CreateVerifier(short signatureAlgorithm);
+	/// <param name="signatureAlgorithm"><see cref="SignatureAlgorithm"/></param>
+	ITlsVerifier CreateVerifier(short signatureAlgorithm);
 
-	/*
-	 * @param signatureScheme
-	 *            {@link SignatureScheme}
-	 */
-	Tls13Verifier CreateVerifier(int signatureScheme);
+	/// <param name="signatureScheme"><see cref="SignatureScheme"/></param>
+	ITls13Verifier CreateVerifier(int signatureScheme);
 
-	byte[] GetEncoded();
+	byte[] Encoded { get; }
 
 	byte[] GetExtension(DerObjectIdentifier extensionOID);
 
 	BigInteger SerialNumber { get; }
 
-	/*
-	 * @return the OID of this certificate's 'signatureAlgorithm', as a String.
-	 */
+	/// <returns>the OID of this certificate's 'signatureAlgorithm', as a String.</returns>
 	string SigAlgOid { get; }
 
-	Asn1Encodable GetSigAlgParams();
+	Asn1Encodable SigAlgParams { get; }
 
-	/*
-	 * @return {@link SignatureAlgorithm}
-	 */
-	short GetLegacySignatureAlgorithm();
+	/// <value><see cref="SignatureAlgorithm"/></value>
+	short LegacySignatureAlgorithm { get; }
 
-	/*
-	 * @param signatureAlgorithm {@link SignatureAlgorithm}
-	 * @return true if (and only if) this certificate can be used to verify the given signature algorithm.
-	 */
+	/// <param name="signatureAlgorithm"><see cref="SignatureAlgorithm"/></param>
+	/// <returns>true if (and only if) this certificate can be used to verify the given signature algorithm.</returns>
 	bool SupportsSignatureAlgorithm(short signatureAlgorithm);
 
 	bool SupportsSignatureAlgorithmCA(short signatureAlgorithm);
 
-	/*
-	 * @param tlsCertificateRole
-	 *            {@link TlsCertificateRole}
-	 */
-	TlsCertificate CheckUsageInRole(int tlsCertificateRole);
+	/// <param name="tlsCertificateRole"><see cref="TlsCertificateRole"/></param>
+	ITlsCertificate CheckUsageInRole(int tlsCertificateRole);
 }

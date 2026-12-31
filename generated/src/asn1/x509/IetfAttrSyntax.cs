@@ -14,9 +14,7 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * Implementation of <code>IetfAttrSyntax</code> as specified by RFC3281.
- */
+/// <summary>Implementation of <c>IetfAttrSyntax</c> as specified by RFC3281.</summary>
 public partial class IetfAttrSyntax : Asn1Encodable {
 	public const int ValueOctets = 1;
 
@@ -40,16 +38,13 @@ public partial class IetfAttrSyntax : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 *
-	 */
 	private IetfAttrSyntax(Asn1Sequence seq) {
 		if (seq.Count < 1) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		int i = 0;
 		if (seq.GetObjectAt(0) is Asn1TaggedObject) {
-			policyAuthority = GeneralNames.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(0), IBerTags.CONTEXT_SPECIFIC, 0), false);
+			policyAuthority = GeneralNames.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(0), IBerTags.ContextSpecific, 0), false);
 			i++;
 		}
 		else if (seq.Count == 2) {
@@ -64,7 +59,7 @@ public partial class IetfAttrSyntax : Asn1Encodable {
 			throw new System.ArgumentException("unexpected element at position " + (i + 1));
 		}
 		seq = (Asn1Sequence)seq.GetObjectAt(i);
-		for (Enumeration<object> e = seq.GetObjects(); e.HasMoreElements(); ) {
+		for (Enumeration<object> e = seq.Objects; e.HasMoreElements(); ) {
 			Asn1Object obj = (Asn1Object)e.NextElement();
 			int type;
 			if (obj is DerObjectIdentifier) {
@@ -125,21 +120,18 @@ public partial class IetfAttrSyntax : Asn1Encodable {
 		}
 	}
 
-	/*
-	 *
-	 * <pre>
-	 *
-	 *  IetfAttrSyntax ::= SEQUENCE {
-	 *    policyAuthority [0] GeneralNames OPTIONAL,
-	 *    values SEQUENCE OF CHOICE {
-	 *      octets OCTET STRING,
-	 *      oid OBJECT IDENTIFIER,
-	 *      string UTF8String
-	 *    }
-	 *  }
-	 *
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	///  IetfAttrSyntax ::= SEQUENCE {
+	///    policyAuthority [0] GeneralNames OPTIONAL,
+	///    values SEQUENCE OF CHOICE {
+	///      octets OCTET STRING,
+	///      oid OBJECT IDENTIFIER,
+	///      string UTF8String
+	///    }
+	///  }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		if (policyAuthority != null) {

@@ -85,7 +85,7 @@ namespace Org.BouncyCastle.Asn1.Utilities
 
                 buf.Append(Asn1Utilities.GetTagText(taggedObject));
 
-                if (!taggedObject.IsExplicit())
+                if (!taggedObject.IsExplicit)
                 {
                     buf.Append(" IMPLICIT");
                 }
@@ -94,7 +94,7 @@ namespace Org.BouncyCastle.Asn1.Utilities
 
                 string baseIndent = indent + Tab;
 
-                AsString(baseIndent, verbose, taggedObject.GetBaseObject().ToAsn1Object(), buf);
+                AsString(baseIndent, verbose, taggedObject.BaseObject.ToAsn1Object(), buf);
             }
             else if (obj is DerObjectIdentifier oid)
             {
@@ -102,7 +102,7 @@ namespace Org.BouncyCastle.Asn1.Utilities
             }
             else if (obj is Asn1RelativeOid relativeOid)
             {
-                buf.AppendLine("RelativeOID(" + relativeOid.GetID() + ")");
+                buf.AppendLine("RelativeOID(" + relativeOid.ID + ")");
             }
             else if (obj is DerBoolean derBoolean)
             {
@@ -123,7 +123,7 @@ namespace Org.BouncyCastle.Asn1.Utilities
                     buf.Append("DER Octet String[");
                 }
 
-                buf.AppendLine(oct.GetOctetsLength() + "]");
+                buf.AppendLine(oct.OctetsLength + "]");
 
                 if (verbose)
                 {
@@ -145,44 +145,44 @@ namespace Org.BouncyCastle.Asn1.Utilities
                     buf.Append("DER Bit String[");
                 }
 
-                buf.AppendLine(bitString.GetBytesLength() + ", " + bitString.PadBits + "]");
+                buf.AppendLine(bitString.BytesLength + ", " + bitString.PadBits + "]");
 
                 if (verbose)
                 {
-                    DumpBinaryDataAsString(buf, indent, bitString.GetBytes());
+                    DumpBinaryDataAsString(buf, indent, bitString.Bytes);
                 }
             }
             else if (obj is DerIA5String ia5String)
             {
-                buf.AppendLine("IA5String(" + ia5String.GetString() + ")");
+                buf.AppendLine("IA5String(" + ia5String.String + ")");
             }
             else if (obj is DerUtf8String utf8String)
             {
-                buf.AppendLine("UTF8String(" + utf8String.GetString() + ")");
+                buf.AppendLine("UTF8String(" + utf8String.String + ")");
             }
             else if (obj is DerPrintableString printableString)
             {
-                buf.AppendLine("PrintableString(" + printableString.GetString() + ")");
+                buf.AppendLine("PrintableString(" + printableString.String + ")");
             }
             else if (obj is DerVisibleString visibleString)
             {
-                buf.AppendLine("VisibleString(" + visibleString.GetString() + ")");
+                buf.AppendLine("VisibleString(" + visibleString.String + ")");
             }
             else if (obj is DerBmpString bmpString)
             {
-                buf.AppendLine("BMPString(" + bmpString.GetString() + ")");
+                buf.AppendLine("BMPString(" + bmpString.String + ")");
             }
             else if (obj is DerT61String t61String)
             {
-                buf.AppendLine("T61String(" + t61String.GetString() + ")");
+                buf.AppendLine("T61String(" + t61String.String + ")");
             }
             else if (obj is DerGraphicString graphicString)
             {
-                buf.AppendLine("GraphicString(" + graphicString.GetString() + ")");
+                buf.AppendLine("GraphicString(" + graphicString.String + ")");
             }
             else if (obj is DerVideotexString videotexString)
             {
-                buf.AppendLine("VideotexString(" + videotexString.GetString() + ")");
+                buf.AppendLine("VideotexString(" + videotexString.String + ")");
             }
             else if (obj is Asn1UtcTime utcTime)
             {

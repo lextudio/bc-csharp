@@ -20,7 +20,7 @@ public partial class HqcKemGenerator : IEncapsulatedSecretGenerator {
 
 	public virtual ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey) {
 		HqcPublicKeyParameters key = (HqcPublicKeyParameters)recipientKey;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("HQC", key.Parameters.GetClassicalSecurityStrength(), key, CryptoServicePurpose.ENCRYPTION));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("HQC", key.Parameters.ClassicalSecurityStrength, key, CryptoServicePurpose.Encryption));
 		HqcEngine engine = key.Parameters.GetEngine();
 		byte[] K = new byte[key.Parameters.GetSHA512_BYTES()];
 		byte[] u = new byte[key.Parameters.GetN_BYTES()];

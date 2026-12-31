@@ -7,11 +7,11 @@ using IMessageSigner = Org.BouncyCastle.Pqc.Crypto.IMessageSigner;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Unbalanced Oil and Vinegar (UOV) signer, classic variant. One-shot
- * MessageSigner: the message is absorbed in full inside generateSignature /
- * verifySignature, matching the reference pqov implementation.
- */
+/// <summary>
+/// Unbalanced Oil and Vinegar (UOV) signer, classic variant. One-shot
+/// MessageSigner: the message is absorbed in full inside generateSignature /
+/// verifySignature, matching the reference pqov implementation.
+/// </summary>
 public partial class UovSigner : IMessageSigner {
 	private UovPrivateKeyParameters privKey;
 
@@ -31,7 +31,7 @@ public partial class UovSigner : IMessageSigner {
 			}
 			else {
 				privKey = (UovPrivateKeyParameters)param;
-				random = CryptoServicesRegistrar.GetSecureRandom();
+				random = CryptoServicesRegistrar.SecureRandom;
 			}
 			engine = new UovEngine(privKey.GetParameters());
 		}

@@ -9,37 +9,37 @@ using Asn1utf8String = Org.BouncyCastle.Asn1.Asn1utf8String;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerUtf8String = Org.BouncyCastle.Asn1.DerUtf8String;
 
-/*
- * <pre>
- * --  Replaces CMC Status Info
- * --
- *
- * id-cmc-statusInfoV2 OBJECT IDENTIFIER ::= {id-cmc 25}
- *
- * CMCStatusInfoV2 ::= SEQUENCE {
- *  cMCStatus             CMCStatus,
- *  bodyList              SEQUENCE SIZE (1..MAX) OF BodyPartReference,
- *  statusString          UTF8String OPTIONAL,
- *  otherStatusInfo             OtherStatusInfo OPTIONAL
- * }
- *
- * OtherStatusInfo ::= CHOICE {
- *  failInfo              CMCFailInfo,
- *  pendInfo              PendInfo,
- *  extendedFailInfo      ExtendedFailInfo
- * }
- *
- * PendInfo ::= SEQUENCE {
- * pendToken           OCTET STRING,
- * pendTime            GeneralizedTime
- * }
- *
- * ExtendedFailInfo ::= SEQUENCE {
- * failInfoOID            OBJECT IDENTIFIER,
- * failInfoValue          ANY DEFINED BY failInfoOID
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// --  Replaces CMC Status Info
+/// --
+///
+/// id-cmc-statusInfoV2 OBJECT IDENTIFIER ::= {id-cmc 25}
+///
+/// CMCStatusInfoV2 ::= SEQUENCE {
+///  cMCStatus             CMCStatus,
+///  bodyList              SEQUENCE SIZE (1..MAX) OF BodyPartReference,
+///  statusString          UTF8String OPTIONAL,
+///  otherStatusInfo             OtherStatusInfo OPTIONAL
+/// }
+///
+/// OtherStatusInfo ::= CHOICE {
+///  failInfo              CMCFailInfo,
+///  pendInfo              PendInfo,
+///  extendedFailInfo      ExtendedFailInfo
+/// }
+///
+/// PendInfo ::= SEQUENCE {
+/// pendToken           OCTET STRING,
+/// pendTime            GeneralizedTime
+/// }
+///
+/// ExtendedFailInfo ::= SEQUENCE {
+/// failInfoOID            OBJECT IDENTIFIER,
+/// failInfoValue          ANY DEFINED BY failInfoOID
+/// }
+/// </code>
+/// </summary>
 public partial class CmcStatusInfoV2 : Asn1Encodable {
 	private readonly CmcStatus cMCStatus;
 
@@ -86,9 +86,7 @@ public partial class CmcStatusInfoV2 : Asn1Encodable {
 		return cMCStatus;
 	}
 
-	/*
-	 * @deprecated use  getCMCStatus();
-	 */
+	/// <remarks>Deprecated. use  getCMCStatus();</remarks>
 	public virtual CmcStatus GetcMCStatus() {
 		return cMCStatus;
 	}
@@ -97,19 +95,19 @@ public partial class CmcStatusInfoV2 : Asn1Encodable {
 		return Utils.ToBodyPartIDArray(bodyList);
 	}
 
-	/*
-	 * @deprecated Use {@link #getStatusStringUTF8()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="CmcStatusInfoV2.GetStatusStringUTF8"/> instead.</remarks>
 	public virtual DerUtf8String GetStatusString() {
-		return null == statusString || statusString is DerUtf8String ? (DerUtf8String)statusString : new DerUtf8String(statusString.GetString());
+		return null == statusString || statusString is DerUtf8String ? (DerUtf8String)statusString : new DerUtf8String(statusString.String);
 	}
 
 	public virtual Asn1utf8String GetStatusStringUTF8() {
 		return statusString;
 	}
 
-	public virtual OtherStatusInfo GetOtherStatusInfo() {
-		return otherStatusInfo;
+	public virtual OtherStatusInfo OtherStatusInfo {
+		get {
+			return otherStatusInfo;
+		}
 	}
 
 	public virtual bool HasOtherInfo() {

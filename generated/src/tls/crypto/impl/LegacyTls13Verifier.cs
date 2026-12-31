@@ -4,17 +4,17 @@ using Org.BouncyCastle.Sharpen;
 using DigitallySigned = Org.BouncyCastle.Tls.DigitallySigned;
 using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm;
 using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;
-using Tls13Verifier = Org.BouncyCastle.Tls.Crypto.Tls13Verifier;
-using TlsStreamVerifier = Org.BouncyCastle.Tls.Crypto.TlsStreamVerifier;
+using ITls13Verifier = Org.BouncyCastle.Tls.Crypto.ITls13Verifier;
+using ITlsStreamVerifier = Org.BouncyCastle.Tls.Crypto.ITlsStreamVerifier;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
-using TlsVerifier = Org.BouncyCastle.Tls.Crypto.TlsVerifier;
+using ITlsVerifier = Org.BouncyCastle.Tls.Crypto.ITlsVerifier;
 
-public sealed partial class LegacyTls13Verifier : TlsVerifier {
+public sealed partial class LegacyTls13Verifier : ITlsVerifier {
 	private readonly int signatureScheme;
 
-	private readonly Tls13Verifier tls13Verifier;
+	private readonly ITls13Verifier tls13Verifier;
 
-	public LegacyTls13Verifier(int signatureScheme, Tls13Verifier tls13Verifier) {
+	public LegacyTls13Verifier(int signatureScheme, ITls13Verifier tls13Verifier) {
 		if (!TlsUtilities.IsValidUint16(signatureScheme)) {
 			throw new System.ArgumentException("'signatureScheme'");
 		}
@@ -25,18 +25,22 @@ public sealed partial class LegacyTls13Verifier : TlsVerifier {
 		this.tls13Verifier = tls13Verifier;
 	}
 
-	internal sealed class TlsStreamVerifier_1 : TlsStreamVerifier {
+	internal sealed class TlsStreamVerifier_1 : ITlsStreamVerifier {
 		internal TlsStreamVerifier_1(LegacyTls13Verifier outer_, byte[] val_signature) {
 			this.outer_ = outer_;
 			this.val_signature = val_signature;
 		}
 
-		public OutputStream GetOutputStream() {
-			return outer_.tls13Verifier.GetOutputStream();
+		public OutputStream OutputStream {
+			get {
+				return outer_.tls13Verifier.OutputStream;
+			}
 		}
 
-		public bool IsVerified() {
-			return outer_.tls13Verifier.VerifySignature(val_signature);
+		public bool IsVerified {
+			get {
+				return outer_.tls13Verifier.VerifySignature(val_signature);
+			}
 		}
 
 		internal readonly byte[] val_signature;
@@ -44,7 +48,7 @@ public sealed partial class LegacyTls13Verifier : TlsVerifier {
 		internal readonly LegacyTls13Verifier outer_;
 	}
 
-	public TlsStreamVerifier GetStreamVerifier(DigitallySigned digitallySigned) {
+	public ITlsStreamVerifier GetStreamVerifier(DigitallySigned digitallySigned) {
 		SignatureAndHashAlgorithm algorithm = digitallySigned.Algorithm;
 		if (algorithm == null || SignatureScheme.From(algorithm) != signatureScheme) {
 			throw new System.InvalidOperationException("Invalid algorithm: " + algorithm);

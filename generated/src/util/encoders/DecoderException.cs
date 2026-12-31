@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Utilities.Encoders;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Exception thrown if an attempt is made to decode invalid data, or some other failure occurs.
- */
+/// <summary>Exception thrown if an attempt is made to decode invalid data, or some other failure occurs.</summary>
 public partial class DecoderException : System.FormatException, Org.BouncyCastle.Sharpen.HasCause {
 	private System.Exception cause;
 

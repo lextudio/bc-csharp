@@ -57,7 +57,7 @@ namespace Org.BouncyCastle.Cms
         {
             this._attrNotRead = true;
             this.envelopedData = new EnvelopedDataParser(
-                (Asn1SequenceParser)this.contentInfo.GetContent(Asn1Tags.Sequence));
+                (IAsn1SequenceParser)this.contentInfo.GetContent(Asn1Tags.Sequence));
 
             // TODO Validate version?
             //DerInteger version = this.envelopedData.Version;
@@ -75,8 +75,8 @@ namespace Org.BouncyCastle.Cms
             //
             EncryptedContentInfoParser encInfo = this.envelopedData.GetEncryptedContentInfo();
             this._encAlg = encInfo.ContentEncryptionAlgorithm;
-            CmsReadable readable = new CmsProcessableInputStream(
-                ((Asn1OctetStringParser)encInfo.GetEncryptedContent(Asn1Tags.OctetString)).GetOctetStream());
+            ICmsReadable readable = new CmsProcessableInputStream(
+                ((IAsn1OctetStringParser)encInfo.GetEncryptedContent(Asn1Tags.OctetString)).OctetStream);
             CmsSecureReadable secureReadable = new CmsEnvelopedHelper.CmsEnvelopedSecureReadable(
                 this._encAlg, encInfo.ContentType, readable);
 
@@ -105,21 +105,22 @@ namespace Org.BouncyCastle.Cms
         public RecipientInformationStore GetRecipientInfos() => this.recipientInfoStore;
 
         /// <summary>Returns a table of unprotected attributes indexed by attribute OID, or null if absent.</summary>
-        public Asn1.Cms.AttributeTable GetUnprotectedAttributes()
-        {
-            if (_unprotectedAttributes == null && _attrNotRead)
-            {
-                Asn1SetParser asn1Set = this.envelopedData.GetUnprotectedAttrs();
+        public Asn1.Cms.AttributeTable UnprotectedAttributes {
+        	get {
+	            if (_unprotectedAttributes == null && _attrNotRead)
+	            {
+	                IAsn1SetParser asn1Set = this.envelopedData.GetUnprotectedAttrs();
 
-                _attrNotRead = false;
+	                _attrNotRead = false;
 
-                if (asn1Set != null)
-                {
-                    _unprotectedAttributes = CmsUtilities.ParseAttributeTable(asn1Set);
-                }
-            }
+	                if (asn1Set != null)
+	                {
+	                    _unprotectedAttributes = CmsUtilities.ParseAttributeTable(asn1Set);
+	                }
+	            }
 
-            return _unprotectedAttributes;
+	            return _unprotectedAttributes;
+	        }
         }
     }
 }

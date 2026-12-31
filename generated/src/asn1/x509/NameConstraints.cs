@@ -26,10 +26,10 @@ public partial class NameConstraints : Asn1Encodable {
 	}
 
 	private NameConstraints(Asn1Sequence seq) {
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		int lastTagNo = -1;
 		while (e.HasMoreElements()) {
-			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(e.NextElement(), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(e.NextElement(), IBerTags.ContextSpecific);
 			if (o.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + o.TagNo + "] repeated or out of order");
 			}
@@ -47,17 +47,10 @@ public partial class NameConstraints : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Constructor from a given details.
-	 *
-	 * <p>
-	 * permitted and excluded are arrays of GeneralSubtree objects.
-	 *
-	 * @param permitted
-	 *            Permitted subtrees
-	 * @param excluded
-	 *            Excludes subtrees
-	 */
+	/// <summary>Constructor from a given details.</summary>
+	/// <param name="permitted">Permitted subtrees</param>
+	/// <param name="excluded">Excludes subtrees</param>
+	/// <remarks>permitted and excluded are arrays of GeneralSubtree objects.</remarks>
 	public NameConstraints(GeneralSubtree[] permitted, GeneralSubtree[] excluded) {
 		this.permitted = CloneSubtree(permitted);
 		this.excluded = CloneSubtree(excluded);
@@ -81,8 +74,10 @@ public partial class NameConstraints : Asn1Encodable {
 		}
 	}
 
-	public virtual GeneralSubtree[] GetPermittedSubtreesArray() {
-		return CloneSubtree(permitted);
+	public virtual GeneralSubtree[] PermittedSubtreesArray {
+		get {
+			return CloneSubtree(permitted);
+		}
 	}
 
 	public virtual Asn1Sequence ExcludedSubtrees {
@@ -91,8 +86,10 @@ public partial class NameConstraints : Asn1Encodable {
 		}
 	}
 
-	public virtual GeneralSubtree[] GetExcludedSubtreesArray() {
-		return CloneSubtree(excluded);
+	public virtual GeneralSubtree[] ExcludedSubtreesArray {
+		get {
+			return CloneSubtree(excluded);
+		}
 	}
 
 	/*

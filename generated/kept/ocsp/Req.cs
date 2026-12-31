@@ -21,12 +21,12 @@ namespace Org.BouncyCastle.Ocsp
         }
 
         /// <summary>Return the identifier of the certificate this request is about.</summary>
-        public CertificateID GetCertID() => new CertificateID(m_req.ReqCert);
+        public CertificateID CertID => new CertificateID(m_req.ReqCert);
 
         /// <summary>Gets the extensions specific to this request, or null if there are none.</summary>
         public X509Extensions SingleRequestExtensions => m_req.SingleRequestExtensions;
 
         /// <inheritdoc/>
-        protected override X509Extensions GetX509Extensions() => SingleRequestExtensions;
+        protected override X509Extensions X509Extensions => SingleRequestExtensions;
     }
 }

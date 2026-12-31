@@ -5,17 +5,17 @@ using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using ISecretWithEncapsulation = Org.BouncyCastle.Crypto.ISecretWithEncapsulation;
 using MLKemPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPrivateKeyParameters;
 using MLKemPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPublicKeyParameters;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-public partial class BcTlsMLKem : TlsAgreement {
+public partial class BcTlsMLKem : ITlsAgreement {
 	protected readonly BcTlsMLKemDomain m_domain;
 
 	protected MLKemPrivateKeyParameters m_privateKey;
 
 	protected MLKemPublicKeyParameters m_publicKey;
 
-	protected TlsSecret m_secret;
+	protected ITlsSecret m_secret;
 
 	public BcTlsMLKem(BcTlsMLKemDomain domain) {
 		this.m_domain = domain;
@@ -25,8 +25,8 @@ public partial class BcTlsMLKem : TlsAgreement {
 		if (m_domain.IsServer) {
 			ISecretWithEncapsulation encap = m_domain.Encapsulate(m_publicKey);
 			this.m_publicKey = null;
-			this.m_secret = m_domain.AdoptLocalSecret(encap.GetSecret());
-			return encap.GetEncapsulation();
+			this.m_secret = m_domain.AdoptLocalSecret(encap.Secret);
+			return encap.Encapsulation;
 		}
 		else {
 			AsymmetricCipherKeyPair kp = m_domain.GenerateKeyPair();
@@ -45,8 +45,8 @@ public partial class BcTlsMLKem : TlsAgreement {
 		}
 	}
 
-	public virtual TlsSecret CalculateSecret() {
-		TlsSecret secret = this.m_secret;
+	public virtual ITlsSecret CalculateSecret() {
+		ITlsSecret secret = this.m_secret;
 		this.m_secret = null;
 		return secret;
 	}

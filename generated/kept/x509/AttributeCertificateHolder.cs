@@ -121,8 +121,8 @@ namespace Org.BouncyCastle.X509
         public string DigestAlgorithm => m_holder.ObjectDigestInfo?.DigestAlgorithm.Algorithm.Id;
 
         /// <summary>Returns the hash if an object digest info is used.</summary>
-        /// <returns>The hash or <c>null</c> if no object digest info is set.</returns>
-        public byte[] GetObjectDigest() => m_holder.ObjectDigestInfo?.ObjectDigest.GetBytes();
+        /// <value>The hash or <c>null</c> if no object digest info is set.</value>
+        public byte[] ObjectDigest => m_holder.ObjectDigestInfo?.ObjectDigest.Bytes;
 
         /// <summary>Returns the other object type ID if an object digest info is used.</summary>
         /// <returns>The other object type ID or <c>null</c> if no object digest info is set.</returns>
@@ -130,7 +130,7 @@ namespace Org.BouncyCastle.X509
 
         private bool MatchesDN(X509Name subject, GeneralNames targets)
         {
-            foreach (var gn in targets.GetNames())
+            foreach (var gn in targets.Names)
             {
                 if (gn.TagNo == GeneralName.DirectoryName)
                 {
@@ -150,7 +150,7 @@ namespace Org.BouncyCastle.X509
 
         private X509Name[] GetPrincipals(GeneralNames generalNames)
         {
-            var names = generalNames.GetNames();
+            var names = generalNames.Names;
             var result = new List<X509Name>(names.Length);
             foreach (var name in names)
             {
@@ -163,19 +163,21 @@ namespace Org.BouncyCastle.X509
         }
 
         /// <summary>Return the names inside the attribute certificate holder entity names field.</summary>
-        /// <returns>An array of names, or null if no entity names field is set.</returns>
-        public X509Name[] GetEntityNames()
-        {
-            var entityName = m_holder.EntityName;
-            return entityName == null ? null : GetPrincipals(entityName);
+        /// <value>An array of names, or null if no entity names field is set.</value>
+        public X509Name[] EntityNames {
+        	get {
+	            var entityName = m_holder.EntityName;
+	            return entityName == null ? null : GetPrincipals(entityName);
+	        }
         }
 
         /// <summary>Return the names of the issuer attached to this holder.</summary>
-        /// <returns>An array of names, or null if no BaseCertificateID is set.</returns>
-        public X509Name[] GetIssuer()
-        {
-            var baseCertificateID = m_holder.BaseCertificateID;
-            return baseCertificateID == null ? null : GetPrincipals(baseCertificateID.Issuer);
+        /// <value>An array of names, or null if no BaseCertificateID is set.</value>
+        public X509Name[] Issuer {
+        	get {
+	            var baseCertificateID = m_holder.BaseCertificateID;
+	            return baseCertificateID == null ? null : GetPrincipals(baseCertificateID.Issuer);
+	        }
         }
 
         /// <summary>Return the serial number associated with the issuer attached to this holder.</summary>
@@ -236,7 +238,7 @@ namespace Org.BouncyCastle.X509
                     // TODO Default handler?
                     }
 
-                    if (Arrays.AreEqual(GetObjectDigest(), DigestUtilities.DoFinal(md)))
+                    if (Arrays.AreEqual(ObjectDigest, DigestUtilities.DoFinal(md)))
                         return true;
                 }
             }

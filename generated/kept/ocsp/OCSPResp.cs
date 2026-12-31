@@ -9,7 +9,7 @@ namespace Org.BouncyCastle.Ocsp
     /// <summary>An OCSP response (RFC 6960): a status, plus response bytes when the status is successful.</summary>
     /// <remarks>
     /// Instances can be parsed from an encoding or produced by <see cref="OCSPRespGenerator"/>. Use
-    /// <see cref="Status"/> to check the outcome and <see cref="GetResponseObject"/> to obtain the
+    /// <see cref="Status"/> to check the outcome and <see cref="ResponseObject"/> to obtain the
     /// <see cref="BasicOcspResp"/> carrying the certificate statuses.
     /// </remarks>
     public class OcspResp
@@ -67,36 +67,37 @@ namespace Org.BouncyCastle.Ocsp
         public int Status => m_ocspResponse.ResponseStatus.IntValueExact;
 
         /// <summary>Return the response carried by this object.</summary>
-        /// <returns>
+        /// <value>
         /// A <see cref="BasicOcspResp"/> for basic responses, an <see cref="Asn1OctetString"/> holding the encoded
         /// response for other response types, or null if the response has no response bytes (typically because
         /// <see cref="Status"/> is not successful).
-        /// </returns>
+        /// </value>
         /// <exception cref="OcspException">A basic response could not be decoded.</exception>
-        public object GetResponseObject()
-        {
-            ResponseBytes rb = m_ocspResponse.ResponseBytes;
+        public object ResponseObject {
+        	get {
+	            ResponseBytes rb = m_ocspResponse.ResponseBytes;
 
-            if (rb == null)
-                return null;
+	            if (rb == null)
+	                return null;
 
-            if (OcspObjectIdentifiers.PkixOcspBasic.Equals(rb.ResponseType))
-            {
-                try
-                {
-                    return new BasicOcspResp(BasicOcspResponse.GetInstance(rb.Response.GetOctets()));
-                }
-                catch (Exception e)
-                {
-                    throw new OcspException("problem decoding object: " + e, e);
-                }
-            }
+	            if (OcspObjectIdentifiers.PkixOcspBasic.Equals(rb.ResponseType))
+	            {
+	                try
+	                {
+	                    return new BasicOcspResp(BasicOcspResponse.GetInstance(rb.Response.GetOctets()));
+	                }
+	                catch (Exception e)
+	                {
+	                    throw new OcspException("problem decoding object: " + e, e);
+	                }
+	            }
 
-            return rb.Response;
+	            return rb.Response;
+	        }
         }
 
         /// <summary>Return the ASN.1 encoded representation of this object.</summary>
-        public byte[] GetEncoded() => m_ocspResponse.GetEncoded();
+        public byte[] Encoded => m_ocspResponse.GetEncoded();
 
         /// <inheritdoc/>
         public override bool Equals(object obj)

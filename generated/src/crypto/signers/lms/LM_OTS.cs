@@ -38,10 +38,10 @@ public partial class LMOts {
 		return sum << parameters.Ls;
 	}
 
-	/*
-	 * Append the checksum of the first n bytes of Q to them, as the two bytes the chains after the
-	 * message digest carry (RFC 8554 sec. 4.5).
-	 */
+	/// <summary>
+	/// Append the checksum of the first n bytes of Q to them, as the two bytes the chains after the
+	/// message digest carry (RFC 8554 sec. 4.5).
+	/// </summary>
 	private static void AppendCksm(byte[] Q, int n, LMOtsParameters parameters) {
 		int cs = Cksm(Q, n, parameters);
 		Pack.ShortToBigEndian((short)cs, Q, n);
@@ -125,7 +125,7 @@ public partial class LMOts {
 		if (prehashed) {
 			throw new System.ArgumentException("pre-hashed verification must use an LMSContext");
 		}
-		if (!signature.GetType().Equals(publicKey.GetParameter())) {
+		if (!signature.GetType().Equals(publicKey.Parameter)) {
 			throw new LmsException("public key and signature ots types do not match");
 		}
 		return Arrays.AreEqual(LMOtsValidateSignatureCalculate(publicKey, signature, message), publicKey.K);
@@ -138,7 +138,7 @@ public partial class LMOts {
 	}
 
 	internal static byte[] CalculateKc(LMOtsPublicKey publicKey, LMOtsSignature signature, byte[] Q) {
-		LMOtsParameters parameter = publicKey.GetParameter();
+		LMOtsParameters parameter = publicKey.Parameter;
 		int n = parameter.N;
 		int w = parameter.W;
 		int p = parameter.P;

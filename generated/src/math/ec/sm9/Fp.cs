@@ -11,26 +11,28 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Sm9p256v1Curve = Org.BouncyCastle.Math.EC.Custom.GM.Sm9p256v1Curve;
 
-/*
- * Arithmetic in F_q, the base field of the SM9 256-bit BN curve (GM/T 0044.5-2016), on which
- * {@link Fp2}, {@link Fp4} and {@link Fp12} are built. An element is held as eight 32-bit limbs,
- * least significant first, at an offset in an int array, in Montgomery form - x R mod q for
- * R = 2^256 - and is always fully reduced, below q.
- * <p>
- * Each operation runs the same instructions whatever values it is given: no branch, early exit or
- * array index depends on them, and a result is brought below q by a subtraction of q that is always
- * made, its difference kept or discarded through a mask. The BigInteger arithmetic the tower used
- * before could not give that - its running time follows the magnitude of the values - and the
- * values here include the users' private keys. The exceptions take public or random values:
- * {@link #fromBigInteger}, for constants and public inputs, and the random draws, which draw again
- * when a draw is not below q.
- * <p>
- * The products and squares of {@link Fp2}, {@link Fp4} and {@link Fp12} reduce each coefficient of
- * their result once: they form the products in F_q their formulas call for in full, as the wide
- * values of {@link #WIDE}, add and subtract those into each coefficient unreduced, and bring each
- * coefficient to an element by {@link #reduceWide} - twelve reductions for a product in F_p12, where
- * reducing each of its fifty-four products in F_q as {@link #mul} does would take fifty-four.
- */
+/// <summary>
+/// Arithmetic in F_q, the base field of the SM9 256-bit BN curve (GM/T 0044.5-2016), on which
+/// <see cref="Fp2"/>, <see cref="Fp4"/> and <see cref="Fp12"/> are built. An element is held as eight 32-bit limbs,
+/// least significant first, at an offset in an int array, in Montgomery form - x R mod q for
+/// R = 2^256 - and is always fully reduced, below q.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Each operation runs the same instructions whatever values it is given: no branch, early exit or
+/// array index depends on them, and a result is brought below q by a subtraction of q that is always
+/// made, its difference kept or discarded through a mask. The BigInteger arithmetic the tower used
+/// before could not give that - its running time follows the magnitude of the values - and the
+/// values here include the users' private keys. The exceptions take public or random values:
+/// <c>fromBigInteger</c>, for constants and public inputs, and the random draws, which draw again
+/// when a draw is not below q.
+/// </para><para>
+/// The products and squares of <see cref="Fp2"/>, <see cref="Fp4"/> and <see cref="Fp12"/> reduce each coefficient of
+/// their result once: they form the products in F_q their formulas call for in full, as the wide
+/// values of <c>WIDE</c>, add and subtract those into each coefficient unreduced, and bring each
+/// coefficient to an element by <c>reduceWide</c> - twelve reductions for a product in F_p12, where
+/// reducing each of its fifty-four products in F_q as <c>mul</c> does would take fifty-four.</para>
+/// </remarks>
 internal sealed partial class Fp {
 	internal const int SIZE = 8;
 
@@ -69,19 +71,17 @@ internal sealed partial class Fp {
 
 	private static readonly int[] ZERO = new int[SIZE];
 
-	/*
-	 * 1, in Montgomery form: R mod q.
-	 */
+	/// <summary>1, in Montgomery form: R mod q.</summary>
 	internal static readonly int[] ONE = Nat256.FromBigInteger(BigInteger.ONE.ShiftLeft(256).Mod(Q));
 
-	/*
-	 * The number of limbs of a wide value: an integer below 2^543 in magnitude, as seventeen 32-bit
-	 * limbs, least significant first, the top one signed, standing for the element whose form its
-	 * Montgomery reduction {@link #reduceWide} gives. The product {@link #mulWide} forms of the forms
-	 * of two elements x and y is congruent to x y R^2 mod q, and so stands for x y, as does every sum
-	 * of such products, times small integers, that {@link #combine} forms - the sums and differences
-	 * each coefficient of a product or a square in the extension fields is made of.
-	 */
+	/// <summary>
+	/// The number of limbs of a wide value: an integer below 2^543 in magnitude, as seventeen 32-bit
+	/// limbs, least significant first, the top one signed, standing for the element whose form its
+	/// Montgomery reduction <c>reduceWide</c> gives. The product <c>mulWide</c> forms of the forms
+	/// of two elements x and y is congruent to x y R^2 mod q, and so stands for x y, as does every sum
+	/// of such products, times small integers, that <c>combine</c> forms - the sums and differences
+	/// each coefficient of a product or a square in the extension fields is made of.
+	/// </summary>
 	internal const int WIDE = 2 * SIZE + 1;
 
 	// 512 q, as nine limbs, which reduceWide adds to its value before it estimates the quotient, and
@@ -191,13 +191,13 @@ internal sealed partial class Fp {
 		Sub(ZERO, 0, x, xOff, z, zOff);
 	}
 
-	/*
-	 * z = x y R^-1 mod q, the Montgomery product, which for x and y in Montgomery form is their
-	 * product in that form. This is Koc, Acar and Kaliski's CIOS method: for each limb x_i of x, a
-	 * running sum takes x_i y, then the multiple of q that makes its low limb 0, and is shifted down a
-	 * limb. The sum stays below 2q, so one subtraction of q leaves the result below q. z may be x or
-	 * y.
-	 */
+	/// <summary>
+	/// z = x y R^-1 mod q, the Montgomery product, which for x and y in Montgomery form is their
+	/// product in that form. This is Koc, Acar and Kaliski's CIOS method: for each limb x_i of x, a
+	/// running sum takes x_i y, then the multiple of q that makes its low limb 0, and is shifted down a
+	/// limb. The sum stays below 2q, so one subtraction of q leaves the result below q. z may be x or
+	/// y.
+	/// </summary>
 	internal static void Mul(int[] x, int xOff, int[] y, int yOff, int[] z, int zOff) {
 		long y0 = y[yOff] & M;
 		long y1 = y[yOff + 1] & M;
@@ -279,10 +279,10 @@ internal sealed partial class Fp {
 		Mul(x, xOff, x, xOff, z, zOff);
 	}
 
-	/*
-	 * zz = x y in full, as a wide value - see {@link #WIDE} - below q^2 for two elements: row by row,
-	 * x_i y added into the limbs from i, the limbs of the sum held in locals.
-	 */
+	/// <summary>
+	/// zz = x y in full, as a wide value - see <c>WIDE</c> - below q^2 for two elements: row by row,
+	/// x_i y added into the limbs from i, the limbs of the sum held in locals.
+	/// </summary>
 	internal static void MulWide(int[] x, int xOff, int[] y, int yOff, int[] zz, int zzOff) {
 		long y0 = y[yOff] & M;
 		long y1 = y[yOff + 1] & M;
@@ -519,11 +519,11 @@ internal sealed partial class Fp {
 		zz[zzOff + 16] = 0;
 	}
 
-	/*
-	 * zz = x^2 in full, as a wide value, as {@link #mulWide} forms x x: the products x_i x_j for
-	 * i &lt; j, twice their sum, and the squares x_i^2 - thirty-six products of limbs where mulWide
-	 * takes sixty-four.
-	 */
+	/// <summary>
+	/// zz = x^2 in full, as a wide value, as <c>mulWide</c> forms x x: the products x_i x_j for
+	/// i &lt; j, twice their sum, and the squares x_i^2 - thirty-six products of limbs where mulWide
+	/// takes sixty-four.
+	/// </summary>
 	internal static void SqrWide(int[] x, int xOff, int[] zz, int zzOff) {
 		long x0 = x[xOff] & M;
 		long x1 = x[xOff + 1] & M;
@@ -684,22 +684,22 @@ internal sealed partial class Fp {
 		zz[zzOff + 16] = 0;
 	}
 
-	/*
-	 * zz = x R, the wide value that stands for the element x: its limbs from eight x's, and the rest
-	 * 0. It is added into a sum of products where the formula adds an element itself.
-	 */
+	/// <summary>
+	/// zz = x R, the wide value that stands for the element x: its limbs from eight x's, and the rest
+	/// 0. It is added into a sum of products where the formula adds an element itself.
+	/// </summary>
 	internal static void ToWide(int[] x, int xOff, int[] zz, int zzOff) {
 		Nat.Zero(SIZE, (uint[])(object)(zz), zzOff);
 		JavaSystem.Arraycopy(x, xOff, zz, zzOff + SIZE, SIZE);
 		zz[zzOff + 2 * SIZE] = 0;
 	}
 
-	/*
-	 * zz = a x + b y, for wide values x and y in t and small integers a and b: the terms' limbs, times
-	 * their coefficients, added into a running sum a limb at a time, whose carry, which can be
-	 * negative, is shifted down arithmetically, and the signed top limbs added in last. zz may be x
-	 * or y.
-	 */
+	/// <summary>
+	/// zz = a x + b y, for wide values x and y in t and small integers a and b: the terms' limbs, times
+	/// their coefficients, added into a running sum a limb at a time, whose carry, which can be
+	/// negative, is shifted down arithmetically, and the signed top limbs added in last. zz may be x
+	/// or y.
+	/// </summary>
 	internal static void Combine(int[] t, int xOff, long a, int yOff, long b, int[] zz, int zzOff) {
 		long c = 0;
 		for (int i = 0; i < 2 * SIZE; ++i) {
@@ -710,10 +710,10 @@ internal sealed partial class Fp {
 		zz[zzOff + 2 * SIZE] = (int)(c + a * t[xOff + 2 * SIZE] + b * t[yOff + 2 * SIZE]);
 	}
 
-	/*
-	 * zz = a x, for a wide value x in t and a small integer a, as the two-term {@link #combine} forms
-	 * its sum. zz may be x.
-	 */
+	/// <summary>
+	/// zz = a x, for a wide value x in t and a small integer a, as the two-term <c>combine</c> forms
+	/// its sum. zz may be x.
+	/// </summary>
 	internal static void Combine(int[] t, int xOff, long a, int[] zz, int zzOff) {
 		long c = 0;
 		for (int i = 0; i < 2 * SIZE; ++i) {
@@ -724,10 +724,10 @@ internal sealed partial class Fp {
 		zz[zzOff + 2 * SIZE] = (int)(c + a * t[xOff + 2 * SIZE]);
 	}
 
-	/*
-	 * zz = a x + b y + c w, for wide values x, y and w in t, as the two-term {@link #combine} forms its
-	 * sum.
-	 */
+	/// <summary>
+	/// zz = a x + b y + c w, for wide values x, y and w in t, as the two-term <c>combine</c> forms its
+	/// sum.
+	/// </summary>
 	internal static void Combine(int[] t, int xOff, long a, int yOff, long b, int wOff, long c, int[] zz, int zzOff) {
 		long s = 0;
 		for (int i = 0; i < 2 * SIZE; ++i) {
@@ -738,10 +738,10 @@ internal sealed partial class Fp {
 		zz[zzOff + 2 * SIZE] = (int)(s + a * t[xOff + 2 * SIZE] + b * t[yOff + 2 * SIZE] + c * t[wOff + 2 * SIZE]);
 	}
 
-	/*
-	 * zz = a x + b y + c w + d v, for wide values x, y, w and v in t, as the two-term {@link #combine}
-	 * forms its sum.
-	 */
+	/// <summary>
+	/// zz = a x + b y + c w + d v, for wide values x, y, w and v in t, as the two-term <c>combine</c>
+	/// forms its sum.
+	/// </summary>
 	internal static void Combine(int[] t, int xOff, long a, int yOff, long b, int wOff, long c, int vOff, long d, int[] zz, int zzOff) {
 		long s = 0;
 		for (int i = 0; i < 2 * SIZE; ++i) {
@@ -752,10 +752,10 @@ internal sealed partial class Fp {
 		zz[zzOff + 2 * SIZE] = (int)(s + a * t[xOff + 2 * SIZE] + b * t[yOff + 2 * SIZE] + c * t[wOff + 2 * SIZE] + d * t[vOff + 2 * SIZE]);
 	}
 
-	/*
-	 * zz = a x + b y + c w + d v + e u, for wide values x, y, w, v and u in t, as the two-term
-	 * {@link #combine} forms its sum.
-	 */
+	/// <summary>
+	/// zz = a x + b y + c w + d v + e u, for wide values x, y, w, v and u in t, as the two-term
+	/// <c>combine</c> forms its sum.
+	/// </summary>
 	internal static void Combine(int[] t, int xOff, long a, int yOff, long b, int wOff, long c, int vOff, long d, int uOff, long e, int[] zz, int zzOff) {
 		long s = 0;
 		for (int i = 0; i < 2 * SIZE; ++i) {
@@ -766,24 +766,26 @@ internal sealed partial class Fp {
 		zz[zzOff + 2 * SIZE] = (int)(s + a * t[xOff + 2 * SIZE] + b * t[yOff + 2 * SIZE] + c * t[wOff + 2 * SIZE] + d * t[vOff + 2 * SIZE] + e * t[uOff + 2 * SIZE]);
 	}
 
-	/*
-	 * z = xx R^-1 mod q, below q, for a wide value xx below 2^520 in magnitude: the element xx stands
-	 * for, in the form the other methods compute on.
-	 * <p>
-	 * Montgomery's reduction takes xx to xx_1 + t, for xx_1 the limbs of xx from eight, signed, and
-	 * t = (xx_0 + m q) / R, xx_0 being its low eight limbs and m the integer below R for which
-	 * xx_0 + m q is a multiple of R: t lies in [0, q], and xx_1 + t = (xx + m q) / R, which is
-	 * congruent to xx R^-1 mod q. The rounds that form t are {@link #mul}'s, without its products
-	 * x_i y.
-	 * <p>
-	 * u = xx_1 + t + 512 q, congruent to it, then lies between 108 2^256 and 622 2^256, and so above 0,
-	 * and is brought below q through its top sixty-four bits h, below 2^42: for q_7 the top limb of
-	 * q, h floor(2^52 / (q_7 + 1)) / 2^52 is at most u / q, since h 2^224 &lt;= u and
-	 * q &lt; (q_7 + 1) 2^224, and within 2^-10 of it, so that k, its floor, is floor(u / q) or one less,
-	 * and u - k q lies in [0, 2q). u - k q and u - (k + 1) q are formed side by side, and one kept under
-	 * a mask taken from the sign of the second, as the other operations keep a sum or its difference
-	 * less q: the same instructions whatever xx is.
-	 */
+	/// <summary>
+	/// z = xx R^-1 mod q, below q, for a wide value xx below 2^520 in magnitude: the element xx stands
+	/// for, in the form the other methods compute on.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Montgomery's reduction takes xx to xx_1 + t, for xx_1 the limbs of xx from eight, signed, and
+	/// t = (xx_0 + m q) / R, xx_0 being its low eight limbs and m the integer below R for which
+	/// xx_0 + m q is a multiple of R: t lies in [0, q], and xx_1 + t = (xx + m q) / R, which is
+	/// congruent to xx R^-1 mod q. The rounds that form t are <c>mul</c>'s, without its products
+	/// x_i y.
+	/// </para><para>
+	/// u = xx_1 + t + 512 q, congruent to it, then lies between 108 2^256 and 622 2^256, and so above 0,
+	/// and is brought below q through its top sixty-four bits h, below 2^42: for q_7 the top limb of
+	/// q, h floor(2^52 / (q_7 + 1)) / 2^52 is at most u / q, since h 2^224 &lt;= u and
+	/// q &lt; (q_7 + 1) 2^224, and within 2^-10 of it, so that k, its floor, is floor(u / q) or one less,
+	/// and u - k q lies in [0, 2q). u - k q and u - (k + 1) q are formed side by side, and one kept under
+	/// a mask taken from the sign of the second, as the other operations keep a sum or its difference
+	/// less q: the same instructions whatever xx is.</para>
+	/// </remarks>
 	internal static void ReduceWide(int[] xx, int xxOff, int[] z, int zOff) {
 		long t0 = xx[xxOff] & M;
 		long t1 = xx[xxOff + 1] & M;
@@ -914,12 +916,12 @@ internal sealed partial class Fp {
 		z[zOff + 7] = (int)((v7 & d) | (d7 & ~d));
 	}
 
-	/*
-	 * z = x^-1, for x other than 0. For x in Montgomery form, x R, BouncyCastle's constant-time
-	 * {@link Mod#checkedModOddInverse} gives the integer (x R)^-1 = x^-1 R^-1 mod q, and its Montgomery
-	 * product with R^3 is x^-1 R. An x of 0 is refused with an ArithmeticException, as
-	 * SM9P256V1Field's inversion refuses it, rather than answered with 0.
-	 */
+	/// <summary>
+	/// z = x^-1, for x other than 0. For x in Montgomery form, x R, BouncyCastle's constant-time
+	/// <see cref="Mod.CheckedModOddInverse"/> gives the integer (x R)^-1 = x^-1 R^-1 mod q, and its Montgomery
+	/// product with R^3 is x^-1 R. An x of 0 is refused with an ArithmeticException, as
+	/// SM9P256V1Field's inversion refuses it, rather than answered with 0.
+	/// </summary>
 	internal static void Inv(int[] x, int xOff, int[] z, int zOff) {
 		int[] t = new int[SIZE];
 		try {
@@ -932,11 +934,11 @@ internal sealed partial class Fp {
 		}
 	}
 
-	/*
-	 * Exchanges the limbs of x and y, which are the same length, when swap is 1 and leaves them when
-	 * it is 0, reading and writing both whichever it is: the conditional exchange a ladder makes on
-	 * each bit of a secret, without a branch on the bit.
-	 */
+	/// <summary>
+	/// Exchanges the limbs of x and y, which are the same length, when swap is 1 and leaves them when
+	/// it is 0, reading and writing both whichever it is: the conditional exchange a ladder makes on
+	/// each bit of a secret, without a branch on the bit.
+	/// </summary>
 	internal static void Cswap(int swap, int[] x, int[] y) {
 		int mask = -swap;
 		for (int i = 0; i < x.Length; ++i) {
@@ -954,10 +956,10 @@ internal sealed partial class Fp {
 		return d == 0;
 	}
 
-	/*
-	 * The value x stands for, out of Montgomery form by its Montgomery product with 1, as 32
-	 * big-endian bytes from off.
-	 */
+	/// <summary>
+	/// The value x stands for, out of Montgomery form by its Montgomery product with 1, as 32
+	/// big-endian bytes from off.
+	/// </summary>
 	internal static void Encode(int[] x, int xOff, byte[] buf, int off) {
 		int[] t = new int[SIZE];
 		Mul(x, xOff, UNIT, 0, t, 0);
@@ -967,10 +969,10 @@ internal sealed partial class Fp {
 		Arrays.Clear(t);
 	}
 
-	/*
-	 * The element whose value is the 32 big-endian bytes from off, into z, and whether that value is
-	 * below q; z is not an element of the field when it is not.
-	 */
+	/// <summary>
+	/// The element whose value is the 32 big-endian bytes from off, into z, and whether that value is
+	/// below q; z is not an element of the field when it is not.
+	/// </summary>
 	internal static bool Decode(byte[] buf, int off, int[] z, int zOff) {
 		int[] t = new int[SIZE];
 		for (int i = 0; i < SIZE; ++i) {
@@ -982,10 +984,10 @@ internal sealed partial class Fp {
 		return below;
 	}
 
-	/*
-	 * The element x mod q stands for, into z, for x a public value: a constant, or a coordinate of a
-	 * point anyone may see.
-	 */
+	/// <summary>
+	/// The element x mod q stands for, into z, for x a public value: a constant, or a coordinate of a
+	/// point anyone may see.
+	/// </summary>
 	internal static void FromBigInteger(BigInteger x, int[] z, int zOff) {
 		Decode(BigIntegers.AsUnsignedByteArray(32, x.Mod(Q)), 0, z, zOff);
 	}
@@ -997,12 +999,12 @@ internal sealed partial class Fp {
 	// and so undo the randomisation it is drawn for without a sign of it
 	private const int MAX_DRAWS = 1000;
 
-	/*
-	 * A uniformly random element, into z: eight limbs drawn until they are below q, and taken as the
-	 * Montgomery form of an element - a bijection on [0, q), so a uniform draw is a uniform element.
-	 * q is a little over 2^255.5, so that takes under 1.5 draws on average; if none of
-	 * {@link #MAX_DRAWS} draws is below q, it throws IllegalStateException.
-	 */
+	/// <summary>
+	/// A uniformly random element, into z: eight limbs drawn until they are below q, and taken as the
+	/// Montgomery form of an element - a bijection on [0, q), so a uniform draw is a uniform element.
+	/// q is a little over 2^255.5, so that takes under 1.5 draws on average; if none of
+	/// <c>MAX_DRAWS</c> draws is below q, it throws IllegalStateException.
+	/// </summary>
 	internal static void Random(SecureRandom random, int[] z, int zOff) {
 		byte[] b = new byte[4 * SIZE];
 		for (int i = 0; i < MAX_DRAWS; ++i) {
@@ -1017,10 +1019,10 @@ internal sealed partial class Fp {
 		throw new System.InvalidOperationException("SM9 arithmetic could not draw a usable random element");
 	}
 
-	/*
-	 * A uniformly random element other than 0, as {@link #random} draws them; if none of
-	 * {@link #MAX_DRAWS} of them is other than 0, it throws IllegalStateException.
-	 */
+	/// <summary>
+	/// A uniformly random element other than 0, as <c>random</c> draws them; if none of
+	/// <c>MAX_DRAWS</c> of them is other than 0, it throws IllegalStateException.
+	/// </summary>
 	internal static void RandomNonZero(SecureRandom random, int[] z, int zOff) {
 		for (int i = 0; i < MAX_DRAWS; ++i) {
 			Random(random, z, zOff);

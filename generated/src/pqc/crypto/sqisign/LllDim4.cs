@@ -2,45 +2,49 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The reduction of the 4-dimensional lattices the response is sampled from: port of
- * {@code src/quaternion/ref/lvlx/lll/lll_dim4.c} and {@code lll/lll_lg2.c}.
- * <p>
- * The input is the inert-HNF basis of a product of two O0-ideals. Its dual has a closed-form LDL decomposition, which
- * is reduced in fixed point (scale 2^{@code FP_P_BITS}) by {@code CT_LLL_TOURS} odd-even tours of BKZ-2 over the three
- * adjacent pairs, each pair reduced by a Lehmer-style Lagrange-Gauss on its 2x2 Gram matrix; then an exact Minkowski
- * selection sorts 27 candidate vectors by norm (a bitonic network, ties included) and keeps the first four independent
- * ones. The result, the transform and the approximate dual Gram diagonal fix the box the response is sampled from,
- * so all of this is ported operation by operation, every truncation to a bound included.
- * </p>
- * <p>
- * As in C the reduction runs in constant time: the integers are {@link IbzCt} cells under {@link MpCt}, whose sizes
- * are fixed by public bounds; shifts and window offsets derived from secret bit sizes go through the masked shifts and
- * extraction of {@link MpCt}; the decisions on secret words in the Lagrange-Gauss kernel, the compare-exchanges of the
- * sorting network, the selection of independent candidates and the sign canonicalisation are masks, not branches.
- * The entry point converts from and to {@link Ibz}, which is not constant time: the conversion takes time that
- * depends on the size of the values.
- * </p>
- */
+/// <summary>
+/// The reduction of the 4-dimensional lattices the response is sampled from: port of
+/// <c>src/quaternion/ref/lvlx/lll/lll_dim4.c</c> and <c>lll/lll_lg2.c</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The input is the inert-HNF basis of a product of two O0-ideals. Its dual has a closed-form LDL decomposition, which
+/// is reduced in fixed point (scale 2^<c>FP_P_BITS</c>) by <c>CT_LLL_TOURS</c> odd-even tours of BKZ-2 over the three
+/// adjacent pairs, each pair reduced by a Lehmer-style Lagrange-Gauss on its 2x2 Gram matrix; then an exact Minkowski
+/// selection sorts 27 candidate vectors by norm (a bitonic network, ties included) and keeps the first four independent
+/// ones. The result, the transform and the approximate dual Gram diagonal fix the box the response is sampled from,
+/// so all of this is ported operation by operation, every truncation to a bound included.
+/// </para>
+/// <para>
+/// As in C the reduction runs in constant time: the integers are <see cref="IbzCt"/> cells under <see cref="MpCt"/>, whose sizes
+/// are fixed by public bounds; shifts and window offsets derived from secret bit sizes go through the masked shifts and
+/// extraction of <see cref="MpCt"/>; the decisions on secret words in the Lagrange-Gauss kernel, the compare-exchanges of the
+/// sorting network, the selection of independent candidates and the sign canonicalisation are masks, not branches.
+/// The entry point converts from and to <see cref="Ibz"/>, which is not constant time: the conversion takes time that
+/// depends on the size of the values.
+/// </para>
+/// </remarks>
 internal sealed partial class LllDim4 {
-	/* lll_lg2.c's {@code THRESHOLD_PARAM} and {@code EXTRACT_W_PARAM}. */
+	/// <summary>lll_lg2.c's <c>THRESHOLD_PARAM</c> and <c>EXTRACT_W_PARAM</c>.</summary>
 	private const int THRESHOLD_PARAM = 29;
 
 	private const int EXTRACT_W_PARAM = 2 * THRESHOLD_PARAM + 3;
 
 	private const int MK_N_TOTAL = 32;
 
-	/* {@code MK_T_SUB}: one representative of each +-pair of the 26 non-zero points of {-1, 0, 1}^3. */
+	/// <summary>
+	/// <c>MK_T_SUB</c>: one representative of each +-pair of the 26 non-zero points of {-1, 0, 1}^3.
+	/// </summary>
 	private static readonly int[][] MK_T_SUB = new int[][] { new int[] { 0, 0, 1 }, new int[] { 0, 1, -1 }, new int[] { 0, 1, 0 }, new int[] { 0, 1, 1 }, new int[] { 1, -1, -1 }, new int[] { 1, -1, 0 }, new int[] { 1, -1, 1 }, new int[] { 1, 0, -1 }, new int[] { 1, 0, 0 }, new int[] { 1, 0, 1 }, new int[] { 1, 1, -1 }, new int[] { 1, 1, 0 }, new int[] { 1, 1, 1 } };
 
-	/* {@code QUAT_SIGMA}: the pair swap applied to the output transform. */
+	/// <summary><c>QUAT_SIGMA</c>: the pair swap applied to the output transform.</summary>
 	private static readonly int[] QUAT_SIGMA = new int[] { 2, 3, 0, 1 };
 
 	private readonly MpCt ct;
 
 	private readonly LllConfig cfg;
 
-	/* {@code ibz_const_zero}. */
+	/// <summary><c>ibz_const_zero</c>.</summary>
 	private readonly IbzCt zero;
 
 	private readonly int lgLdlWbits;
@@ -70,7 +74,9 @@ internal sealed partial class LllDim4 {
 		this.mkAtotalBits = cfg.quatAinvBits;
 	}
 
-	/* {@code fp_ldl_t}: the dual LDL state, D raw, L at scale 2^P, Ainv the exact inverse transform. */
+	/// <summary>
+	/// <c>fp_ldl_t</c>: the dual LDL state, D raw, L at scale 2^P, Ainv the exact inverse transform.
+	/// </summary>
 	internal sealed partial class Ldl {
 		internal readonly IbzCt[] D;
 
@@ -85,9 +91,9 @@ internal sealed partial class LllDim4 {
 		}
 	}
 
-	/*
-	 * {@code quat_lll_gram2_t}, without the scale exponent e, which nothing reads: the binary form [[a, b], [b, c]].
-	 */
+	/// <summary>
+	/// <c>quat_lll_gram2_t</c>, without the scale exponent e, which nothing reads: the binary form [[a, b], [b, c]].
+	/// </summary>
 	internal sealed partial class Gram2 {
 		internal readonly IbzCt a;
 
@@ -103,16 +109,16 @@ internal sealed partial class LllDim4 {
 	}
 
 	// ---- machine-word helpers ------------------------------------------------------------------------------------
-	/* 1 if x == 0, else 0. */
+	/// <summary>1 if x == 0, else 0.</summary>
 	private static long IsZero(long x) {
 		return MpCt.NonZero64(x) ^ 1;
 	}
 
 	// ---- lll_lg2.c: the block Gram matrix -------------------------------------------------------------------------
-	/*
-	 * {@code quat_lll_materialise_block}: (a, b, c) = (D_k, mu D_k, D_{k+1} + mu^2 D_k), shifted right by the e that
-	 * makes them fit {@code GRAM_TOT_BITS}.
-	 */
+	/// <summary>
+	/// <c>quat_lll_materialise_block</c>: (a, b, c) = (D_k, mu D_k, D_{k+1} + mu^2 D_k), shifted right by the e that
+	/// makes them fit <c>GRAM_TOT_BITS</c>.
+	/// </summary>
 	private void MaterialiseBlock(LllDim4.Gram2 @out, IbzCt Dk, IbzCt Dkp1, IbzCt mu, int P) {
 		IbzCt bFull = ct.NewIbz();
 		ct.CtHighmulP(bFull, mu, Dk, P, lgLdlWbits);
@@ -130,7 +136,7 @@ internal sealed partial class LllDim4 {
 		ct.CtShift(@out.c, cFull, -e, maxE, cfg.gramTotBits);
 	}
 
-	/* {@code fast_log2_ratio}: k with |a/b - 2^k| roughly minimal. */
+	/// <summary><c>fast_log2_ratio</c>: k with |a/b - 2^k| roughly minimal.</summary>
 	private static int FastLog2Ratio(long a, long b, int clzB) {
 		int clzA = MpCt.Clz64(a | 1);
 		long normA = (a << clzA) >>> 2;
@@ -141,7 +147,9 @@ internal sealed partial class LllDim4 {
 		return (clzB - clzA) + inc - dec;
 	}
 
-	/* {@code partial_gram_msb}: Lagrange-Gauss steps on the leading words of [[a, b], [b, c]], into M. */
+	/// <summary>
+	/// <c>partial_gram_msb</c>: Lagrange-Gauss steps on the leading words of [[a, b], [b, c]], into M.
+	/// </summary>
 	private static void PartialGramMsb(long a, long b, long c, int[] M, long swap) {
 		int u00 = 1;
 		int u01 = 0;
@@ -194,7 +202,9 @@ internal sealed partial class LllDim4 {
 		M[3] = u11;
 	}
 
-	/* {@code apply_matrix_2x2_shift}: the form under the transform M, with the extra shift on the off terms. */
+	/// <summary>
+	/// <c>apply_matrix_2x2_shift</c>: the form under the transform M, with the extra shift on the off terms.
+	/// </summary>
 	private void ApplyMatrix2x2Shift(IbzCt a, IbzCt b, IbzCt c, int[] M, int extraShift, int wbits) {
 		int m00 = M[0];
 		int m01 = M[1];
@@ -238,7 +248,7 @@ internal sealed partial class LllDim4 {
 		MpCt.Copy(c, nc);
 	}
 
-	/* {@code apply_matrix_to_U_shift}: U = U * M, with the extra shift on the second column. */
+	/// <summary><c>apply_matrix_to_U_shift</c>: U = U * M, with the extra shift on the second column.</summary>
 	private void ApplyMatrixToUShift(IbzCt[][] U, int[] M, int extraShift) {
 		int ub = cfg.fpUBits;
 		IbzCt nu00 = ct.NewIbz();
@@ -267,7 +277,9 @@ internal sealed partial class LllDim4 {
 		MpCt.Copy(U[1][1], nu11);
 	}
 
-	/* {@code quat_lll_gram_lehmer}: Lagrange-Gauss reduce the form g in place, U the transform (column convention). */
+	/// <summary>
+	/// <c>quat_lll_gram_lehmer</c>: Lagrange-Gauss reduce the form g in place, U the transform (column convention).
+	/// </summary>
 	private void GramLehmer(LllDim4.Gram2 g, IbzCt[][] U, int outerIters) {
 		int[] M = new int[4];
 		ct.Set(U[0][0], 1, 2);
@@ -315,7 +327,7 @@ internal sealed partial class LllDim4 {
 	}
 
 	// ---- lll_dim4.c part 1: the LDL state -------------------------------------------------------------------------
-	/* {@code set_neg_ratio}: out = -X / (2N) at scale 2^P, through the reciprocal R of 2N. */
+	/// <summary><c>set_neg_ratio</c>: out = -X / (2N) at scale 2^P, through the reciprocal R of 2N.</summary>
 	private void SetNegRatio(IbzCt @out, IbzCt X, IbzCt R, int s2N, int maxShift) {
 		IbzCt ratio = ct.NewIbz();
 		IbzCt neg = ct.NewIbz();
@@ -325,7 +337,9 @@ internal sealed partial class LllDim4 {
 		MpCt.Copy(@out, neg);
 	}
 
-	/* {@code fp_ldl_init_dual}: the closed-form dual LDL of the HNF (2N, B, C, Dq, E, p), size-reduced. */
+	/// <summary>
+	/// <c>fp_ldl_init_dual</c>: the closed-form dual LDL of the HNF (2N, B, C, Dq, E, p), size-reduced.
+	/// </summary>
 	private void LdlInitDual(LllDim4.Ldl st, IbzCt twoN, IbzCt B, IbzCt C, IbzCt Dq, IbzCt E, IbzCt p, int P) {
 		for (int i = 0; i < 4; i++) {
 			for (int j = 0; j < 4; j++) {
@@ -364,7 +378,9 @@ internal sealed partial class LllDim4 {
 		SizeReduceFrom(st, 0, P);
 	}
 
-	/* {@code fp_update_block}: apply the 2x2 transform U to the block (k, k + 1), updating D, L and Ainv. */
+	/// <summary>
+	/// <c>fp_update_block</c>: apply the 2x2 transform U to the block (k, k + 1), updating D, L and Ainv.
+	/// </summary>
 	private void UpdateBlock(LllDim4.Ldl st, int k, IbzCt[][] U, int P) {
 		int kp1 = k + 1;
 		int lb = cfg.fpLBits;
@@ -561,7 +577,9 @@ internal sealed partial class LllDim4 {
 		}
 	}
 
-	/* {@code fp_size_reduce_from}: |L[r][j]| &lt;= 2^(P-1) for rows r &gt;= k, mirrored on the columns of Ainv. */
+	/// <summary>
+	/// <c>fp_size_reduce_from</c>: |L[r][j]| &lt;= 2^(P-1) for rows r &gt;= k, mirrored on the columns of Ainv.
+	/// </summary>
 	private void SizeReduceFrom(LllDim4.Ldl st, int k, int P) {
 		int lb = cfg.fpLBits;
 		for (int r = k; r < 4; r++) {
@@ -601,7 +619,7 @@ internal sealed partial class LllDim4 {
 	}
 
 	// ---- lll_dim4.c part 2: the LLL tours -------------------------------------------------------------------------
-	/* {@code ct_reduce_block}. */
+	/// <summary><c>ct_reduce_block</c>.</summary>
 	private void ReduceBlock(LllDim4.Ldl st, int k, int P, int round) {
 		LllDim4.Gram2 g = new LllDim4.Gram2(ct);
 		MaterialiseBlock(g, st.D[k], st.D[k + 1], st.L[k + 1][k], P);
@@ -611,7 +629,7 @@ internal sealed partial class LllDim4 {
 		SizeReduceFrom(st, k, P);
 	}
 
-	/* {@code ct_lll_tour4}: CT_LLL_TOURS tours over the blocks 1, 0, 2. */
+	/// <summary><c>ct_lll_tour4</c>: CT_LLL_TOURS tours over the blocks 1, 0, 2.</summary>
 	private void LllTour4(LllDim4.Ldl st, int P) {
 		for (int t = 0; t < cfg.ctLllTours; t++) {
 			ReduceBlock(st, 1, P, 3 * t);
@@ -621,7 +639,7 @@ internal sealed partial class LllDim4 {
 	}
 
 	// ---- lll_dim4.c part 3: the Minkowski selection -----------------------------------------------------------------
-	/* {@code ct_mk_build_gram}: G[i][j] = sum_k D_k L[i][k] L[j][k], lower triangle. */
+	/// <summary><c>ct_mk_build_gram</c>: G[i][j] = sum_k D_k L[i][k] L[j][k], lower triangle.</summary>
 	private void MkBuildGram(IbzCt[][] G, LllDim4.Ldl st, int P) {
 		IbzCt[][] DL = ct.Mat(4, 4);
 		for (int i = 0; i < 4; i++) {
@@ -647,7 +665,7 @@ internal sealed partial class LllDim4 {
 		}
 	}
 
-	/* {@code ct_mk_eval_norm}: t^T G t from the lower triangle. */
+	/// <summary><c>ct_mk_eval_norm</c>: t^T G t from the lower triangle.</summary>
 	private void MkEvalNorm(IbzCt norm, IbzCt[][] G, int[] t) {
 		IbzCt total = ct.NewIbz();
 		ct.Set(total, 0, 2);
@@ -664,7 +682,7 @@ internal sealed partial class LllDim4 {
 		MpCt.Copy(norm, total);
 	}
 
-	/* {@code ct_mk_eval_inner}: t^T G u from the lower triangle. */
+	/// <summary><c>ct_mk_eval_inner</c>: t^T G u from the lower triangle.</summary>
 	private void MkEvalInner(IbzCt ip, IbzCt[][] G, int[] t, int[] u) {
 		IbzCt total = ct.NewIbz();
 		ct.Set(total, 0, 2);
@@ -681,7 +699,7 @@ internal sealed partial class LllDim4 {
 		MpCt.Copy(ip, total);
 	}
 
-	/* {@code ct_mk_t0_floor}: floor(-(t1 L[1][0] + t2 L[2][0] + t3 L[3][0]) / 2^P). */
+	/// <summary><c>ct_mk_t0_floor</c>: floor(-(t1 L[1][0] + t2 L[2][0] + t3 L[3][0]) / 2^P).</summary>
 	private int MkT0Floor(LllDim4.Ldl st, int[] t123, int P) {
 		IbzCt shift = ct.NewIbz();
 		ct.Set(shift, 0, 2);
@@ -700,7 +718,9 @@ internal sealed partial class LllDim4 {
 		return MpCt.Get(t0f);
 	}
 
-	/* {@code gen_candidates}: the 27 candidates (b_1 and floor/ceil size-reductions) plus 5 sentinels. */
+	/// <summary>
+	/// <c>gen_candidates</c>: the 27 candidates (b_1 and floor/ceil size-reductions) plus 5 sentinels.
+	/// </summary>
 	private void GenCandidates(IbzCt[] key, int[][] tv, IbzCt[][] G, LllDim4.Ldl st, int P) {
 		int idx = 0;
 		MkBuildGram(G, st, P);
@@ -733,10 +753,10 @@ internal sealed partial class LllDim4 {
 		}
 	}
 
-	/*
-	 * {@code cex}: compare-exchange of the bitonic network (a tie swaps in a descending stage). The direction of a
-	 * stage is public; the comparison and the exchange are masks.
-	 */
+	/// <summary>
+	/// <c>cex</c>: compare-exchange of the bitonic network (a tie swaps in a descending stage). The direction of a
+	/// stage is public; the comparison and the exchange are masks.
+	/// </summary>
 	private void Cex(IbzCt[] key, int[][] tv, int i, int l, bool ascending) {
 		long lt = MpCt.CtLtMask(key[l], key[i]);
 		long swap = ascending ? lt : ~lt;
@@ -749,7 +769,7 @@ internal sealed partial class LllDim4 {
 		}
 	}
 
-	/* {@code bitonic_sort32}: ascending by key, carrying the t-vectors. */
+	/// <summary><c>bitonic_sort32</c>: ascending by key, carrying the t-vectors.</summary>
 	private void BitonicSort32(IbzCt[] key, int[][] tv) {
 		for (int idx = 0; idx < MK_N_TOTAL; idx++) {
 			ct.SetBoundCt(key[idx], mkKeyBits);
@@ -766,10 +786,10 @@ internal sealed partial class LllDim4 {
 		}
 	}
 
-	/*
-	 * {@code select_basis}: the first four sorted candidates that are independent of the ones before. Which test
-	 * applies, whether a candidate is taken and where it goes are masks on the number of slots filled so far.
-	 */
+	/// <summary>
+	/// <c>select_basis</c>: the first four sorted candidates that are independent of the ones before. Which test
+	/// applies, whether a candidate is taken and where it goes are masks on the number of slots filled so far.
+	/// </summary>
 	private static void SelectBasis(int[][] tOut, int[][] sortedT) {
 		for (int i = 0; i < 4; i++) {
 			for (int c = 0; c < 4; c++) {
@@ -835,12 +855,12 @@ internal sealed partial class LllDim4 {
 		}
 	}
 
-	/* 1 if a == b, else 0. */
+	/// <summary>1 if a == b, else 0.</summary>
 	private static int Eq(int a, int b) {
 		return (int)(MpCt.NonZero64(a ^ b) ^ 1);
 	}
 
-	/* {@code ct_mk_invert_transpose_int}: V = (T^-1)^T for the small unimodular T. */
+	/// <summary><c>ct_mk_invert_transpose_int</c>: V = (T^-1)^T for the small unimodular T.</summary>
 	private static void MkInvertTransposeInt(long[][] V, int[][] T) {
 		long[][] U = Arrays.New<long>(4, 4);
 		for (int i = 0; i < 4; i++) {
@@ -888,7 +908,9 @@ internal sealed partial class LllDim4 {
 		}
 	}
 
-	/* {@code ct_mk_canonicalize_T}: make &lt;T[0], T[i]&gt; >= 0 for i = 1, 2, 3, negating T[i] by a mask. */
+	/// <summary>
+	/// <c>ct_mk_canonicalize_T</c>: make &lt;T[0], T[i]&gt; &gt;= 0 for i = 1, 2, 3, negating T[i] by a mask.
+	/// </summary>
 	private void MkCanonicalizeT(int[][] T, IbzCt[][] G) {
 		for (int i = 1; i < 4; i++) {
 			IbzCt ip = ct.NewIbz();
@@ -900,7 +922,9 @@ internal sealed partial class LllDim4 {
 		}
 	}
 
-	/* {@code ct_minkowski_reduce}: the candidates sorted and selected, and Ainv_total = Ainv * T^-1. */
+	/// <summary>
+	/// <c>ct_minkowski_reduce</c>: the candidates sorted and selected, and Ainv_total = Ainv * T^-1.
+	/// </summary>
 	private void MinkowskiReduce(int[][] T, IbzCt[][] ainvTotal, IbzCt[][] G, LllDim4.Ldl st, int P) {
 		IbzCt[] key = ct.Vec(MK_N_TOTAL);
 		int[][] tv = Arrays.New<int>(MK_N_TOTAL, 4);
@@ -927,11 +951,11 @@ internal sealed partial class LllDim4 {
 	}
 
 	// ---- lll_dim4.c part 5: the entry point -------------------------------------------------------------------------
-	/*
-	 * {@code quat_lll_dual_reduce_ideal}: for a product of O0-ideals in inert HNF (not an O0-ideal itself), a basis
-	 * whose reversed dual is Minkowski-reduced (reduced = hnf * Ainv, det Ainv = +-1) and the approximate dual Gram
-	 * diagonal in the same reversed order, scaled by (2N)^2 p.
-	 */
+	/// <summary>
+	/// <c>quat_lll_dual_reduce_ideal</c>: for a product of O0-ideals in inert HNF (not an O0-ideal itself), a basis
+	/// whose reversed dual is Minkowski-reduced (reduced = hnf * Ainv, det Ainv = +-1) and the approximate dual Gram
+	/// diagonal in the same reversed order, scaled by (2N)^2 p.
+	/// </summary>
 	internal void DualReduceIdeal(QuatLattice reduced, Ibz[] gramDiag, Ibz[][] Ainv, QuatLattice hnf, Ibz algP) {
 		object enclosing = MpCt.OpenArena();
 		try {

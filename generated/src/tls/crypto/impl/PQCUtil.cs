@@ -4,7 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using MLDsaParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaParameters;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
 using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;
 using SlhDsaParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaParameters;
 
@@ -12,11 +12,11 @@ public partial class PqcUtilities {
 	public static DerObjectIdentifier GetMLDsaObjectidentifier(int signatureScheme) {
 		switch (signatureScheme) {
 		case SignatureScheme.mldsa44:
-			return NistObjectIdentifiers.id_ml_dsa_44;
+			return INistObjectIdentifiers.id_ml_dsa_44;
 		case SignatureScheme.mldsa65:
-			return NistObjectIdentifiers.id_ml_dsa_65;
+			return INistObjectIdentifiers.id_ml_dsa_65;
 		case SignatureScheme.mldsa87:
-			return NistObjectIdentifiers.id_ml_dsa_87;
+			return INistObjectIdentifiers.id_ml_dsa_87;
 		default:
 			throw new System.ArgumentException();
 		}
@@ -38,29 +38,29 @@ public partial class PqcUtilities {
 	public static DerObjectIdentifier GetSlhDsaObjectidentifier(int signatureScheme) {
 		switch (signatureScheme) {
 		case SignatureScheme.DRAFT_slhdsa_sha2_128s:
-			return NistObjectIdentifiers.id_slh_dsa_sha2_128s;
+			return INistObjectIdentifiers.id_slh_dsa_sha2_128s;
 		case SignatureScheme.DRAFT_slhdsa_sha2_128f:
-			return NistObjectIdentifiers.id_slh_dsa_sha2_128f;
+			return INistObjectIdentifiers.id_slh_dsa_sha2_128f;
 		case SignatureScheme.DRAFT_slhdsa_sha2_192s:
-			return NistObjectIdentifiers.id_slh_dsa_sha2_192s;
+			return INistObjectIdentifiers.id_slh_dsa_sha2_192s;
 		case SignatureScheme.DRAFT_slhdsa_sha2_192f:
-			return NistObjectIdentifiers.id_slh_dsa_sha2_192f;
+			return INistObjectIdentifiers.id_slh_dsa_sha2_192f;
 		case SignatureScheme.DRAFT_slhdsa_sha2_256s:
-			return NistObjectIdentifiers.id_slh_dsa_sha2_256s;
+			return INistObjectIdentifiers.id_slh_dsa_sha2_256s;
 		case SignatureScheme.DRAFT_slhdsa_sha2_256f:
-			return NistObjectIdentifiers.id_slh_dsa_sha2_256f;
+			return INistObjectIdentifiers.id_slh_dsa_sha2_256f;
 		case SignatureScheme.DRAFT_slhdsa_shake_128s:
-			return NistObjectIdentifiers.id_slh_dsa_shake_128s;
+			return INistObjectIdentifiers.id_slh_dsa_shake_128s;
 		case SignatureScheme.DRAFT_slhdsa_shake_128f:
-			return NistObjectIdentifiers.id_slh_dsa_shake_128f;
+			return INistObjectIdentifiers.id_slh_dsa_shake_128f;
 		case SignatureScheme.DRAFT_slhdsa_shake_192s:
-			return NistObjectIdentifiers.id_slh_dsa_shake_192s;
+			return INistObjectIdentifiers.id_slh_dsa_shake_192s;
 		case SignatureScheme.DRAFT_slhdsa_shake_192f:
-			return NistObjectIdentifiers.id_slh_dsa_shake_192f;
+			return INistObjectIdentifiers.id_slh_dsa_shake_192f;
 		case SignatureScheme.DRAFT_slhdsa_shake_256s:
-			return NistObjectIdentifiers.id_slh_dsa_shake_256s;
+			return INistObjectIdentifiers.id_slh_dsa_shake_256s;
 		case SignatureScheme.DRAFT_slhdsa_shake_256f:
-			return NistObjectIdentifiers.id_slh_dsa_shake_256f;
+			return INistObjectIdentifiers.id_slh_dsa_shake_256f;
 		default:
 			throw new System.ArgumentException();
 		}

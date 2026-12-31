@@ -3,19 +3,18 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Sharpen;
 using PublicKeyPacket = Org.BouncyCastle.Bcpg.PublicKeyPacket;
 
-/*
- * Factory class for password-based secret key encryptors.
- * A concrete implementation of this class can not only choose the cryptographic backend (e.g. BC, JCA/JCE),
- * but also, whether to use AEAD (RFC9580) or classic CFB (RFC4880).
- */
+/// <summary>
+/// Factory class for password-based secret key encryptors.
+/// A concrete implementation of this class can not only choose the cryptographic backend (e.g. BC, JCA/JCE),
+/// but also, whether to use AEAD (RFC9580) or classic CFB (RFC4880).
+/// </summary>
 public partial interface IPbeSecretKeyEncryptorFactory {
-	/*
-	 * Build a new {@link PBESecretKeyEncryptor} instance from the given passphrase and public key packet.
-	 *
-	 * @param passphrase   passphrase
-	 * @param pubKeyPacket public-key packet of the key to protect (needed for AEAD)
-	 * @return key encryptor
-	 */
+	/// <summary>
+	/// Build a new <see cref="PbeSecretKeyEncryptor"/> instance from the given passphrase and public key packet.
+	/// </summary>
+	/// <param name="passphrase">passphrase</param>
+	/// <param name="pubKeyPacket">public-key packet of the key to protect (needed for AEAD)</param>
+	/// <returns>key encryptor</returns>
 	PbeSecretKeyEncryptor Build(char[] passphrase, PublicKeyPacket pubKeyPacket);
 }
 

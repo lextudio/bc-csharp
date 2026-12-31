@@ -27,7 +27,7 @@ namespace Org.BouncyCastle.Pkix
 
             // search target certificates
 
-            if (!(pkixParams.GetTargetConstraintsAttrCert() is X509AttrCertStoreSelector attrCertSelector))
+            if (!(pkixParams.TargetConstraintsAttrCert is X509AttrCertStoreSelector attrCertSelector))
             {
                 throw new PkixCertPathBuilderException(
                     "TargetConstraints must be an instance of "
@@ -39,7 +39,7 @@ namespace Org.BouncyCastle.Pkix
             HashSet<X509V2AttributeCertificate> targets;
             try
             {
-                targets = FindAttributeCertificates(attrCertSelector, pkixParams.GetStoresAttrCert());
+                targets = FindAttributeCertificates(attrCertSelector, pkixParams.StoresAttrCert);
             }
             catch (Exception e)
             {
@@ -53,7 +53,7 @@ namespace Org.BouncyCastle.Pkix
             foreach (var target in targets)
             {
                 X509CertStoreSelector certSelector = new X509CertStoreSelector();
-                X509Name[] principals = target.Issuer.GetPrincipals();
+                X509Name[] principals = target.Issuer.Principals;
                 var issuers = new HashSet<X509Certificate>();
                 for (int i = 0; i < principals.Length; i++)
                 {
@@ -62,7 +62,7 @@ namespace Org.BouncyCastle.Pkix
                     {
                         certSelector.Subject = principals[i];
 
-                        CollectionUtilities.CollectMatches(issuers, certSelector, pkixParams.GetStoresCert());
+                        CollectionUtilities.CollectMatches(issuers, certSelector, pkixParams.StoresCert);
                     }
                     catch (Exception e)
                     {
@@ -116,7 +116,7 @@ namespace Org.BouncyCastle.Pkix
             try
             {
                 // check whether the issuer of <tbvCert> is a TrustAnchor
-                if (PkixCertPathValidatorUtilities.IsIssuerTrustAnchor(tbvCert, pkixParams.GetTrustAnchors()))
+                if (PkixCertPathValidatorUtilities.IsIssuerTrustAnchor(tbvCert, pkixParams.TrustAnchors))
                 {
                     PkixCertPath certPath = new PkixCertPath(tbvPath);
 

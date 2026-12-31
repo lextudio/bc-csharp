@@ -5,13 +5,13 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using PhotonBeetleEngine = Org.BouncyCastle.Crypto.Engines.PhotonBeetleEngine;
 
-/*
- * Photon-Beetle, https://www.isical.ac.in/~lightweight/beetle/
- * https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/photon-beetle-spec-final.pdf
- * <p>
- * Photon-Beetle with reference to C Reference Impl from: https://github.com/PHOTON-Beetle/Software
- * </p>
- */
+/// <summary>
+/// Photon-Beetle, https://www.isical.ac.in/~lightweight/beetle/
+/// https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/photon-beetle-spec-final.pdf
+/// </summary>
+/// <remarks>
+/// Photon-Beetle with reference to C Reference Impl from: https://github.com/PHOTON-Beetle/Software
+/// </remarks>
 public partial class PhotonBeetleDigest : BufferBaseDigest {
 	public partial class Friend {
 		internal static readonly PhotonBeetleDigest.Friend INSTANCE = new PhotonBeetleDigest.Friend();

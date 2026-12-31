@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 
-/*
- * A selection of standard groups for SRP-6.
- */
+/// <summary>A selection of standard groups for SRP-6.</summary>
 public partial class Srp6StandardGroups {
 	private static BigInteger FromHex(string hex) {
 		return new BigInteger(1, Hex.DecodeStrict(hex));

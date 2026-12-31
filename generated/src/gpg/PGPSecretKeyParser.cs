@@ -6,13 +6,8 @@ using PgpExtendedKeyHeader = Org.BouncyCastle.Bcpg.OpenPgp.PgpExtendedKeyHeader;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
 public partial class PgpSecretKeyParser {
-	/*
-	 * Test if the stream supports extended
-	 *
-	 * @param inputStream
-	 * @return
-	 * @throws IOException
-	 */
+	/// <summary>Test if the stream supports extended</summary>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static bool IsExtendedSExpression(InputStream inputStream) {
 		if (!inputStream.MarkSupported()) {
 			throw new System.IO.IOException("input stream must support mark");
@@ -38,12 +33,12 @@ public partial class PgpSecretKeyParser {
 		return -1;
 	}
 
-	/*
-	 * @return true if the delimiter was found, false if the stream ended first. The caller has to
-	 *         be able to tell the two apart: the header loop in {@link #parse} exits only on a
-	 *         "Key" header, so on a truncated stream it would otherwise spin forever accumulating
-	 *         nothing.
-	 */
+	/// <returns>
+	/// true if the delimiter was found, false if the stream ended first. The caller has to
+	///         be able to tell the two apart: the header loop in <see cref="PgpSecretKeyParser.Parse"/> exits only on a
+	///         "Key" header, so on a truncated stream it would otherwise spin forever accumulating
+	///         nothing.
+	/// </returns>
 	private static bool ConsumeUntil(InputStream src, char item, ByteArrayOutputStream accumulator) {
 		accumulator.Reset();
 		int c;

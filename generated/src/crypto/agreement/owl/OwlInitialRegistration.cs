@@ -4,44 +4,36 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * The payload sent by {@link OwlClientRegistration}, during the user registration phase of an Owl exchange.
- * <p>
- * The {@link OwlClientRegistration} creates and sends an instance
- * of this payload to the {@link OwlServerRegistration}.
- * The payload to send should be created via
- * {@link OwlClientRegistration#initiateUserRegistration()}.
- * <p>
- * Each {@link OwlServerRegistration} must also validate the payload
- * received from the {@link OwlClientRegistration}.
- * The received payload should be validated via
- * {@link OwlServerRegistration#registerUseronServer(OwlInitialRegistration)}.
- */
+/// <summary>
+/// The payload sent by <see cref="OwlClientRegistration"/>, during the user registration phase of an Owl exchange.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The <see cref="OwlClientRegistration"/> creates and sends an instance
+/// of this payload to the <see cref="OwlServerRegistration"/>.
+/// The payload to send should be created via
+/// <see cref="OwlClientRegistration.InitiateUserRegistration"/>.
+/// </para><para>
+/// Each <see cref="OwlServerRegistration"/> must also validate the payload
+/// received from the <see cref="OwlClientRegistration"/>.
+/// The received payload should be validated via
+/// <see cref="OwlServerRegistration.RegisterUseronServer"/>.</para>
+/// </remarks>
 public partial class OwlInitialRegistration {
-	/*
-	 * Unique identifier for the client (same as username).
-	 * <p>
-	 * Must not be the same as the unique identifier for the server.
-	 * </p>
-	 */
+	/// <summary>Unique identifier for the client (same as username).</summary>
+	/// <remarks>Must not be the same as the unique identifier for the server.</remarks>
 	private readonly string clientId;
 
-	/*
-	 * The value of pi = H(t), where t = H(Username||password) mod n
-	 */
+	/// <summary>The value of pi = H(t), where t = H(Username||password) mod n</summary>
 	private readonly BigInteger pi;
 
-	/*
-	 * The value of T = t * [G]
-	 */
+	/// <summary>The value of T = t * [G]</summary>
 	private readonly ECPoint gt;
 
-	/*
-	 * Constructor of OwlInitialRegistration
-	 * @param clientId Client identity (or username)
-	 * @param pi pi = H(t), where t = H(Username||password) mod(n)
-	 * @param gt T = t * [G]
-	 */
+	/// <summary>Constructor of OwlInitialRegistration</summary>
+	/// <param name="clientId">Client identity (or username)</param>
+	/// <param name="pi">pi = H(t), where t = H(Username||password) mod(n)</param>
+	/// <param name="gt">T = t * [G]</param>
 	public OwlInitialRegistration(string clientId, BigInteger pi, ECPoint gt) {
 		OwlUtil.ValidateNotNull(clientId, "clientId");
 		OwlUtil.ValidateNotNull(pi, "pi");
@@ -51,27 +43,27 @@ public partial class OwlInitialRegistration {
 		this.gt = gt;
 	}
 
-	/*
-	 * Get the client identity (or username)
-	 * @return The client identity
-	 */
-	public virtual string GetClientId() {
-		return clientId;
+	/// <summary>Get the client identity (or username)</summary>
+	/// <value>The client identity</value>
+	public virtual string ClientId {
+		get {
+			return clientId;
+		}
 	}
 
-	/*
-	 * Get pi = H(t), where t = H(Username||password) mod(n)
-	 * @return pi
-	 */
-	public virtual BigInteger GetPi() {
-		return pi;
+	/// <summary>Get pi = H(t), where t = H(Username||password) mod(n)</summary>
+	/// <value>pi</value>
+	public virtual BigInteger Pi {
+		get {
+			return pi;
+		}
 	}
 
-	/*
-	 * Get T = t * [G]
-	 * @return T
-	 */
-	public virtual ECPoint GetGt() {
-		return gt;
+	/// <summary>Get T = t * [G]</summary>
+	/// <value>T</value>
+	public virtual ECPoint Gt {
+		get {
+			return gt;
+		}
 	}
 }

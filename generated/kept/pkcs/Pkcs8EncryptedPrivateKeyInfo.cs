@@ -58,14 +58,14 @@ namespace Org.BouncyCastle.Pkcs
         /// <summary>
         /// Returns a copy of the encrypted data in this structure.
         /// </summary>
-        /// <returns>Return a copy of the encrypted data in this object.</returns>
-        public byte[] GetEncryptedData() => m_encryptedPrivateKeyInfo.GetEncryptedData();
+        /// <value>Return a copy of the encrypted data in this object.</value>
+        public byte[] EncryptedData => m_encryptedPrivateKeyInfo.GetEncryptedData();
 
         /// <summary>
         /// Return a binary ASN.1 encoding of the EncryptedPrivateKeyInfo structure in this object.
         /// </summary>
-        /// <returns>A byte array containing the encoded object.</returns>
-        public byte[] GetEncoded() => m_encryptedPrivateKeyInfo.GetEncoded();
+        /// <value>A byte array containing the encoded object.</value>
+        public byte[] Encoded => m_encryptedPrivateKeyInfo.GetEncoded();
 
         /// <summary>
         /// Get a decryptor from the passed in provider and decrypt the encrypted private key info, returning the result.

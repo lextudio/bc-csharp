@@ -7,11 +7,8 @@ using IMultiBlockCipher = Org.BouncyCastle.Crypto.IMultiBlockCipher;
 using ISkippingStreamCipher = Org.BouncyCastle.Crypto.ISkippingStreamCipher;
 
 public partial interface ICtrModeCipher : IMultiBlockCipher, ISkippingStreamCipher {
-	/*
-	 * return the underlying block cipher that we are wrapping.
-	 *
-	 * @return the underlying block cipher that we are wrapping.
-	 */
+	/// <summary>return the underlying block cipher that we are wrapping.</summary>
+	/// <returns>the underlying block cipher that we are wrapping.</returns>
 	IBlockCipher GetUnderlyingCipher();
 
 	new string AlgorithmName { get; }

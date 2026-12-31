@@ -11,12 +11,12 @@ using DerNull = Org.BouncyCastle.Asn1.DerNull;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 using RsassapsSparams = Org.BouncyCastle.Asn1.Pkcs.RsassapsSparams;
 using SignatureAlgorithm = Org.BouncyCastle.Tls.SignatureAlgorithm;
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
-using X509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.X509ObjectIdentifiers;
+using IX509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.IX509ObjectIdentifiers;
 
 public partial class RsaUtilities {
 	private static readonly byte[] RSAPSSParams_256_A;
@@ -33,12 +33,12 @@ public partial class RsaUtilities {
 
 	public static bool SupportsPkcs1(AlgorithmIdentifier pubKeyAlgID) {
 		DerObjectIdentifier oid = pubKeyAlgID.Algorithm;
-		return PkcsObjectIdentifiers.RsaEncryption.Equals(oid) || X509ObjectIdentifiers.IdEARsa.Equals(oid);
+		return IPkcsObjectIdentifiers.RsaEncryption.Equals(oid) || IX509ObjectIdentifiers.IdEARsa.Equals(oid);
 	}
 
 	public static bool SupportsPss_Pss(short signatureAlgorithm, AlgorithmIdentifier pubKeyAlgID) {
 		DerObjectIdentifier oid = pubKeyAlgID.Algorithm;
-		if (!PkcsObjectIdentifiers.IdRsassaPss.Equals(oid)) {
+		if (!IPkcsObjectIdentifiers.IdRsassaPss.Equals(oid)) {
 			return false;
 		}
 		/*
@@ -60,7 +60,7 @@ public partial class RsaUtilities {
 		}
 		byte[] encoded;
 		try {
-			encoded = pssParams.ToAsn1Object().GetEncoded(IAsn1Encoding.DER);
+			encoded = pssParams.ToAsn1Object().GetEncoded(IAsn1Encoding.Der);
 		}
 		catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 			return false;
@@ -88,7 +88,7 @@ public partial class RsaUtilities {
 
 	public static bool SupportsPss_Rsae(AlgorithmIdentifier pubKeyAlgID) {
 		DerObjectIdentifier oid = pubKeyAlgID.Algorithm;
-		return PkcsObjectIdentifiers.RsaEncryption.Equals(oid);
+		return IPkcsObjectIdentifiers.RsaEncryption.Equals(oid);
 	}
 
 	static RsaUtilities() {
@@ -96,29 +96,29 @@ public partial class RsaUtilities {
 			/*
 			 * RFC 4055
 			 */
-			AlgorithmIdentifier sha256Identifier_A = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha256);
-			AlgorithmIdentifier sha384Identifier_A = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha384);
-			AlgorithmIdentifier sha512Identifier_A = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha512);
-			AlgorithmIdentifier sha256Identifier_B = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha256, DerNull.Instance);
-			AlgorithmIdentifier sha384Identifier_B = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha384, DerNull.Instance);
-			AlgorithmIdentifier sha512Identifier_B = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha512, DerNull.Instance);
-			AlgorithmIdentifier mgf1SHA256Identifier_A = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1, sha256Identifier_A);
-			AlgorithmIdentifier mgf1SHA384Identifier_A = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1, sha384Identifier_A);
-			AlgorithmIdentifier mgf1SHA512Identifier_A = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1, sha512Identifier_A);
-			AlgorithmIdentifier mgf1SHA256Identifier_B = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1, sha256Identifier_B);
-			AlgorithmIdentifier mgf1SHA384Identifier_B = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1, sha384Identifier_B);
-			AlgorithmIdentifier mgf1SHA512Identifier_B = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1, sha512Identifier_B);
+			AlgorithmIdentifier sha256Identifier_A = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha256);
+			AlgorithmIdentifier sha384Identifier_A = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha384);
+			AlgorithmIdentifier sha512Identifier_A = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha512);
+			AlgorithmIdentifier sha256Identifier_B = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha256, DerNull.Instance);
+			AlgorithmIdentifier sha384Identifier_B = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha384, DerNull.Instance);
+			AlgorithmIdentifier sha512Identifier_B = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha512, DerNull.Instance);
+			AlgorithmIdentifier mgf1SHA256Identifier_A = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, sha256Identifier_A);
+			AlgorithmIdentifier mgf1SHA384Identifier_A = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, sha384Identifier_A);
+			AlgorithmIdentifier mgf1SHA512Identifier_A = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, sha512Identifier_A);
+			AlgorithmIdentifier mgf1SHA256Identifier_B = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, sha256Identifier_B);
+			AlgorithmIdentifier mgf1SHA384Identifier_B = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, sha384Identifier_B);
+			AlgorithmIdentifier mgf1SHA512Identifier_B = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, sha512Identifier_B);
 			DerInteger sha256Size = DerInteger.ValueOf(TlsCryptoUtilities.GetHashOutputSize(CryptoHashAlgorithm.sha256));
 			DerInteger sha384Size = DerInteger.ValueOf(TlsCryptoUtilities.GetHashOutputSize(CryptoHashAlgorithm.sha384));
 			DerInteger sha512Size = DerInteger.ValueOf(TlsCryptoUtilities.GetHashOutputSize(CryptoHashAlgorithm.sha512));
-			DerInteger trailerField = RsassapsSparams.DEFAULT_TRAILER_FIELD;
+			DerInteger trailerField = RsassapsSparams.DefaultTrailerField;
 			try {
-				RSAPSSParams_256_A = (new RsassapsSparams(sha256Identifier_A, mgf1SHA256Identifier_A, sha256Size, trailerField)).GetEncoded(IAsn1Encoding.DER);
-				RSAPSSParams_384_A = (new RsassapsSparams(sha384Identifier_A, mgf1SHA384Identifier_A, sha384Size, trailerField)).GetEncoded(IAsn1Encoding.DER);
-				RSAPSSParams_512_A = (new RsassapsSparams(sha512Identifier_A, mgf1SHA512Identifier_A, sha512Size, trailerField)).GetEncoded(IAsn1Encoding.DER);
-				RSAPSSParams_256_B = (new RsassapsSparams(sha256Identifier_B, mgf1SHA256Identifier_B, sha256Size, trailerField)).GetEncoded(IAsn1Encoding.DER);
-				RSAPSSParams_384_B = (new RsassapsSparams(sha384Identifier_B, mgf1SHA384Identifier_B, sha384Size, trailerField)).GetEncoded(IAsn1Encoding.DER);
-				RSAPSSParams_512_B = (new RsassapsSparams(sha512Identifier_B, mgf1SHA512Identifier_B, sha512Size, trailerField)).GetEncoded(IAsn1Encoding.DER);
+				RSAPSSParams_256_A = (new RsassapsSparams(sha256Identifier_A, mgf1SHA256Identifier_A, sha256Size, trailerField)).GetEncoded(IAsn1Encoding.Der);
+				RSAPSSParams_384_A = (new RsassapsSparams(sha384Identifier_A, mgf1SHA384Identifier_A, sha384Size, trailerField)).GetEncoded(IAsn1Encoding.Der);
+				RSAPSSParams_512_A = (new RsassapsSparams(sha512Identifier_A, mgf1SHA512Identifier_A, sha512Size, trailerField)).GetEncoded(IAsn1Encoding.Der);
+				RSAPSSParams_256_B = (new RsassapsSparams(sha256Identifier_B, mgf1SHA256Identifier_B, sha256Size, trailerField)).GetEncoded(IAsn1Encoding.Der);
+				RSAPSSParams_384_B = (new RsassapsSparams(sha384Identifier_B, mgf1SHA384Identifier_B, sha384Size, trailerField)).GetEncoded(IAsn1Encoding.Der);
+				RSAPSSParams_512_B = (new RsassapsSparams(sha512Identifier_B, mgf1SHA512Identifier_B, sha512Size, trailerField)).GetEncoded(IAsn1Encoding.Der);
 			}
 			catch (System.IO.IOException e) {
 				throw Exceptions.IllegalStateException(e.Message, e);

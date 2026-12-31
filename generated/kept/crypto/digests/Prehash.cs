@@ -8,7 +8,7 @@ namespace Org.BouncyCastle.Crypto.Digests
     {
 
         /// <inheritdoc/>
-        public int GetByteLength() => throw new NotSupportedException();
+        public int ByteLength => throw new NotSupportedException();
 
         /// <inheritdoc/>
         public void BlockUpdate(ReadOnlySpan<byte> input) => buf.Write(input);

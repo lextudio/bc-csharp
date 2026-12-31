@@ -26,7 +26,9 @@ public partial class DigestInputStream : FilterInputStream {
 		return n;
 	}
 
-	public virtual IDigest GetDigest() {
-		return digest;
+	public virtual IDigest Digest {
+		get {
+			return digest;
+		}
 	}
 }

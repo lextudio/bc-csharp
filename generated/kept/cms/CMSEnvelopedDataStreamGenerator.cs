@@ -87,7 +87,7 @@ namespace Org.BouncyCastle.Cms
             // TODO[cms] Do these later when we can write each one out immediately?
             Asn1EncodableVector recipientInfos = new Asn1EncodableVector(recipientInfoGenerators.Count);
 
-            foreach (RecipientInfoGenerator rig in recipientInfoGenerators)
+            foreach (IRecipientInfoGenerator rig in recipientInfoGenerators)
             {
                 try
                 {
@@ -104,7 +104,7 @@ namespace Org.BouncyCastle.Cms
             }
 
             // TODO[cms] Add 'Open' variant(s) with 'dataType' parameter
-            return Open(CmsObjectIdentifiers.Data, outStream, encAlgID, cipherParameters, recipientInfos);
+            return Open(ICmsObjectIdentifiers.Data, outStream, encAlgID, cipherParameters, recipientInfos);
         }
 
         private Stream Open(DerObjectIdentifier dataType, Stream outStream, AlgorithmIdentifier encAlgID,
@@ -114,23 +114,23 @@ namespace Org.BouncyCastle.Cms
             {
                 // ContentInfo
                 BerSequenceGenerator cGen = new BerSequenceGenerator(outStream);
-                cGen.AddObject(CmsObjectIdentifiers.EnvelopedData);
+                cGen.AddObject(ICmsObjectIdentifiers.EnvelopedData);
 
                 var originatorInfo = m_originatorInformation?.ToAsn1Structure();
 
                 // EnvelopedData
-                BerSequenceGenerator envGen = new BerSequenceGenerator(cGen.GetRawOutputStream(), 0, true);
+                BerSequenceGenerator envGen = new BerSequenceGenerator(cGen.RawOutputStream, 0, true);
                 envGen.AddObject(GetVersion(originatorInfo, recipientInfos));
                 CmsUtilities.AddOriginatorInfoToGenerator(envGen, originatorInfo);
                 CmsUtilities.AddRecipientInfosToGenerator(envGen, recipientInfos, m_berEncodeRecipientSet);
 
                 // EncryptedContentInfo
-                BerSequenceGenerator eciGen = new BerSequenceGenerator(envGen.GetRawOutputStream());
+                BerSequenceGenerator eciGen = new BerSequenceGenerator(envGen.RawOutputStream);
                 eciGen.AddObject(dataType);
                 eciGen.AddObject(encAlgID);
 
                 // encryptedContent [0] IMPLICIT EncryptedContent OPTIONAL (EncryptedContent ::= OCTET STRING)
-                BerOctetStringGenerator ecGen = new BerOctetStringGenerator(eciGen.GetRawOutputStream(), 0, false);
+                BerOctetStringGenerator ecGen = new BerOctetStringGenerator(eciGen.RawOutputStream, 0, false);
                 Stream ecStream = ecGen.GetOctetOutputStream(m_bufferSize);
 
                 IBufferedCipher cipher = CipherUtilities.GetCipher(encAlgID.Algorithm);

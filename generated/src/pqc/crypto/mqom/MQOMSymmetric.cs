@@ -7,32 +7,33 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using RijndaelEngine = Org.BouncyCastle.Crypto.Engines.RijndaelEngine;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Symmetric primitives for MQOM v2.1: block-cipher Enc, XOF, TweakSalt,
- * LinOrtho, SeedDerive, SeedCommit and PRG. Selects the right pair of
- * primitives for the security level:
- *
- * <pre>
- *   lambda  Enc                         XOF
- *   128     AES-128                     SHAKE-128
- *   192     Rijndael-256-256 truncated  SHAKE-256
- *   256     Rijndael-256-256            SHAKE-256
- * </pre>
- *
- * <p>For lambda = 192 the Enc primitive is defined as
- * <code>Truncate_192(Enc_256(key || 0^64, ptx || 0^64))</code> -- the input
- * key and plaintext are zero-padded to 32 bytes, the ciphertext is
- * truncated back to 24 bytes.
- *
- * <p>Cipher contexts (key-scheduled engines) are returned as opaque
- * {@code Object}s; pass them back through {@link #encEncrypt} /
- * {@link #seedDerive} / {@link #seedCommit} unchanged.
- *
- * <p>Instances are NOT thread-safe — scratch buffers are reused across the
- * symmetric subroutines. {@link MQOMEngine} owns one symmetric instance per
- * engine, and engines are not shared across threads (each
- * {@code MQOMEngine.getInstance} call constructs a fresh one).
- */
+/// <summary>
+/// Symmetric primitives for MQOM v2.1: block-cipher Enc, XOF, TweakSalt,
+/// LinOrtho, SeedDerive, SeedCommit and PRG. Selects the right pair of
+/// primitives for the security level:
+/// </summary>
+/// <remarks>
+/// <code>
+///   lambda  Enc                         XOF
+///   128     AES-128                     SHAKE-128
+///   192     Rijndael-256-256 truncated  SHAKE-256
+///   256     Rijndael-256-256            SHAKE-256
+/// </code>
+///
+/// <para>For lambda = 192 the Enc primitive is defined as
+/// <c>Truncate_192(Enc_256(key || 0^64, ptx || 0^64))</c> -- the input
+/// key and plaintext are zero-padded to 32 bytes, the ciphertext is
+/// truncated back to 24 bytes.
+///
+/// </para><para>Cipher contexts (key-scheduled engines) are returned as opaque
+/// <c>Object</c>s; pass them back through <c>encEncrypt</c> /
+/// <c>seedDerive</c> / <c>seedCommit</c> unchanged.
+///
+/// </para><para>Instances are NOT thread-safe — scratch buffers are reused across the
+/// symmetric subroutines. <see cref="MqomEngine"/> owns one symmetric instance per
+/// engine, and engines are not shared across threads (each
+/// <c>MQOMEngine.getInstance</c> call constructs a fresh one).</para>
+/// </remarks>
 internal sealed partial class MqomSymmetric {
 	private readonly MqomParameters @params;
 
@@ -57,10 +58,10 @@ internal sealed partial class MqomSymmetric {
 
 	internal MqomSymmetric(MqomParameters @params) {
 		this.@params = @params;
-		this.seedSize = @params.GetSeedSize();
-		this.saltSize = @params.GetSaltSize();
-		this.digestSize = @params.GetDigestSize();
-		this.securityBits = @params.GetSecurityBits();
+		this.seedSize = @params.SeedSize;
+		this.saltSize = @params.SaltSize;
+		this.digestSize = @params.DigestSize;
+		this.securityBits = @params.SecurityBits;
 		int blockBytes = (securityBits == 128) ? 16 : 32;
 		this.scratchKey = new byte[blockBytes];
 		this.scratchTweakedSalt = new byte[saltSize];
@@ -115,12 +116,12 @@ internal sealed partial class MqomSymmetric {
 	}
 
 	/* ============================ Enc ================================ */
-	/*
-	 * Schedule a fresh cipher context from the given seedSize-byte key.
-	 * The key bytes are read into a reusable scratch buffer; BC's AES /
-	 * Rijndael engines copy the key into their internal round-key tables on
-	 * {@code init()}, so the scratch buffer is safe to reuse on the next call.
-	 */
+	/// <summary>
+	/// Schedule a fresh cipher context from the given seedSize-byte key.
+	/// The key bytes are read into a reusable scratch buffer; BC's AES /
+	/// Rijndael engines copy the key into their internal round-key tables on
+	/// <c>init()</c>, so the scratch buffer is safe to reuse on the next call.
+	/// </summary>
 	internal object EncKeySched(byte[] key, int keyOff) {
 		JavaSystem.Arraycopy(key, keyOff, scratchKey, 0, seedSize);
 		if (securityBits != 128 && seedSize < scratchKey.Length) {
@@ -134,11 +135,11 @@ internal sealed partial class MqomSymmetric {
 		return engine;
 	}
 
-	/*
-	 * Encrypt one seedSize-byte block under the keyed context. For lambda = 192
-	 * the input is zero-padded to 32 bytes, encrypted with Rijndael-256-256,
-	 * and the output is truncated to 24 bytes (reusing instance scratch).
-	 */
+	/// <summary>
+	/// Encrypt one seedSize-byte block under the keyed context. For lambda = 192
+	/// the input is zero-padded to 32 bytes, encrypted with Rijndael-256-256,
+	/// and the output is truncated to 24 bytes (reusing instance scratch).
+	/// </summary>
 	internal void EncEncrypt(object ctx, byte[] pt, int ptOff, byte[] ct, int ctOff) {
 		if (securityBits != 192) {
 			((IBlockCipher)ctx).ProcessBlock(pt, ptOff, ct, ctOff);

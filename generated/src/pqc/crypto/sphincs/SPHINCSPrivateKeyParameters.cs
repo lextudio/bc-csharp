@@ -20,7 +20,9 @@ public partial class SphincsPrivateKeyParameters : SphincsKeyParameters {
 		this.keyData = Arrays.Clone(keyData);
 	}
 
-	public virtual byte[] GetKeyData() {
-		return Arrays.Clone(keyData);
+	public virtual byte[] KeyData {
+		get {
+			return Arrays.Clone(keyData);
+		}
 	}
 }

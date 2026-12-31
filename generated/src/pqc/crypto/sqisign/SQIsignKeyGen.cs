@@ -2,17 +2,15 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Key generation: port of {@code src/signature/ref/lvlx/keygen.c}.
- * <p>
- * The secret is a random O0-ideal of the prime norm {@code SEC_DEGREE}, drawn from the "key" stream and replaced by
- * a short equivalent ideal of prime norm. The public key is the codomain E_pk of its isogeny (in Montgomery normal
- * form, from the splitting of the chain) with the hint of the canonical basis of E_pk[2^(lambda + 2)]; the secret key
- * keeps the ideal and the change of basis between that canonical basis and the image of the basis of E0. When the
- * short equivalent is not found or the chain does not split, the loop starts over with a new ideal from the same
- * stream, as C's does.
- * </p>
- */
+/// <summary>Key generation: port of <c>src/signature/ref/lvlx/keygen.c</c>.</summary>
+/// <remarks>
+/// The secret is a random O0-ideal of the prime norm <c>SEC_DEGREE</c>, drawn from the "key" stream and replaced by
+/// a short equivalent ideal of prime norm. The public key is the codomain E_pk of its isogeny (in Montgomery normal
+/// form, from the splitting of the chain) with the hint of the canonical basis of E_pk[2^(lambda + 2)]; the secret key
+/// keeps the ideal and the change of basis between that canonical basis and the image of the basis of E0. When the
+/// short equivalent is not found or the chain does not split, the loop starts over with a new ideal from the same
+/// stream, as C's does.
+/// </remarks>
 internal sealed partial class SQIsignKeyGen {
 	private readonly SQIsignEngine engine;
 
@@ -23,10 +21,10 @@ internal sealed partial class SQIsignKeyGen {
 		this.mp = engine.mp;
 	}
 
-	/*
-	 * {@code protocols_keygen}, the 48-byte seed standing for its {@code prng_seed}: fills pk and sk. The randomness
-	 * derived from the seed is cleared before this returns; the caller clears the seed.
-	 */
+	/// <summary>
+	/// <c>protocols_keygen</c>, the 48-byte seed standing for its <c>prng_seed</c>: fills pk and sk. The randomness
+	/// derived from the seed is cleared before this returns; the caller clears the seed.
+	/// </summary>
 	internal void Keygen(SQIsignPublicKeyData pk, SQIsignSecretKeyData sk, byte[] seed) {
 		SQIsignPrng prng = new SQIsignPrng(seed);
 		// the image of the E0 basis under the secret isogeny

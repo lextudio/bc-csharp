@@ -17,14 +17,11 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * A key pair generator for the ECCSI scheme (Elliptic Curve-based Certificateless Signatures
- * for Identity-based Encryption) as defined in RFC 6507.
- *
- * @see <a href="https://datatracker.ietf.org/doc/html/rfc6507">
- *      RFC 6507: Elliptic Curve-Based Certificateless Signatures for Identity-based Encryption (ECCSI)
- *      </a>
- */
+/// <summary>
+/// A key pair generator for the ECCSI scheme (Elliptic Curve-based Certificateless Signatures
+/// for Identity-based Encryption) as defined in RFC 6507.
+/// </summary>
+/// <seealso href="https://datatracker.ietf.org/doc/html/rfc6507"/>
 public partial class EccsiKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private BigInteger q;
 
@@ -34,25 +31,24 @@ public partial class EccsiKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	private EccsiKeyGenerationParameters parameters;
 
-	/*
-	 * Initializes the key pair generator with the specified parameters.
-	 *
-	 * @param parameters an instance of {@link ECCSIKeyGenerationParameters} which encapsulates the elliptic
-	 *                   curve domain parameters, the digest algorithm, and an associated identifier.
-	 */
+	/// <summary>Initializes the key pair generator with the specified parameters.</summary>
+	/// <param name="parameters">
+	/// an instance of <see cref="EccsiKeyGenerationParameters"/> which encapsulates the elliptic
+	///                   curve domain parameters, the digest algorithm, and an associated identifier.
+	/// </param>
 	public virtual void Init(KeyGenerationParameters parameters) {
 		this.parameters = (EccsiKeyGenerationParameters)parameters;
-		this.q = this.parameters.GetQ();
+		this.q = this.parameters.Q;
 		this.G = this.parameters.GetG();
-		this.digest = this.parameters.GetDigest();
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ECCSI", this.parameters.GetN(), null, CryptoServicePurpose.KEYGEN));
+		this.digest = this.parameters.Digest;
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ECCSI", this.parameters.N, null, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
 		SecureRandom random = parameters.Random;
 		this.digest.Reset();
-		byte[] id = parameters.GetId();
-		ECPoint kpak = parameters.GetKPAK();
+		byte[] id = parameters.Id;
+		ECPoint kpak = parameters.KPAK;
 		// 1) Choose v, a random (ephemeral) non-zero element of F_q - over all of [1, q-1], whatever the order's size
 		BigInteger v = BigIntegers.CreateRandomInRange(BigIntegers.One, q.Subtract(BigIntegers.One), random);
 		// 2) Compute PVT = [v]G; v is secret (the SSK derives from it), so use the

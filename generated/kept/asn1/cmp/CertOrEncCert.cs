@@ -32,10 +32,10 @@ namespace Org.BouncyCastle.Asn1.Cmp
             if (taggedObject != null)
             {
                 if (taggedObject.HasContextTag(0))
-                    return new CertOrEncCert(CmpCertificate.GetInstance(taggedObject.GetExplicitBaseObject()));
+                    return new CertOrEncCert(CmpCertificate.GetInstance(taggedObject.ExplicitBaseObject));
 
                 if (taggedObject.HasContextTag(1))
-                    return new CertOrEncCert(EncryptedKey.GetInstance(taggedObject.GetExplicitBaseObject()));
+                    return new CertOrEncCert(EncryptedKey.GetInstance(taggedObject.ExplicitBaseObject));
             }
 
             return null;

@@ -100,7 +100,7 @@ namespace Org.BouncyCastle.Asn1.Esf
 
         /// <summary>Gets the hash algorithm.</summary>
         public AlgorithmIdentifier HashAlgorithm =>
-            m_otherHash?.HashAlgorithm ?? new AlgorithmIdentifier(OiwObjectIdentifiers.IdSha1);
+            m_otherHash?.HashAlgorithm ?? new AlgorithmIdentifier(IOiwObjectIdentifiers.IdSha1);
 
         /// <summary>Return the hash value.</summary>
         public byte[] GetHashValue() => m_otherHash?.GetHashValue() ?? m_sha1Hash.GetOctets();

@@ -4,17 +4,14 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * Interface for Map to Curve
- */
+/// <summary>Interface for Map to Curve</summary>
 public partial interface IMapToCurve {
-	/*
-	 * Processes the given BigInteger element and maps it to a point on the elliptic curve, as defined
-	 * by the hash 2 curve specification
-	 *
-	 * @param element the input BigInteger element to be mapped to a point on the curve
-	 * @return the elliptic curve point corresponding to the input element
-	 */
+	/// <summary>
+	/// Processes the given BigInteger element and maps it to a point on the elliptic curve, as defined
+	/// by the hash 2 curve specification
+	/// </summary>
+	/// <param name="element">the input BigInteger element to be mapped to a point on the curve</param>
+	/// <returns>the elliptic curve point corresponding to the input element</returns>
 	ECPoint Process(BigInteger element);
 }
 

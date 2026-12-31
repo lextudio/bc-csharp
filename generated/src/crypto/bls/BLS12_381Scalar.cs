@@ -6,35 +6,34 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 
-/*
- * Fixed-width handling of secret scalars for the BLS12-381 constant-time
- * multiplications: a scalar as eight 32-bit limbs, least significant first,
- * its reduction mod r, and its four GLS digits in base |x|, each by the same
- * instructions whatever its value.
- * <p>
- * A scalar given as a {@link BigInteger} brings the variable-time
- * representation of that class with it; one given as bytes, as a private key
- * is held by {@code BLSPrivateKeyParameters}, is converted to limbs by the same
- * instructions whatever its value. Only the choice of path for a
- * {@link BigInteger} of more than 256 bits, which no private key is, looks at
- * the value beyond its conversion.
- */
+/// <summary>
+/// Fixed-width handling of secret scalars for the BLS12-381 constant-time
+/// multiplications: a scalar as eight 32-bit limbs, least significant first,
+/// its reduction mod r, and its four GLS digits in base |x|, each by the same
+/// instructions whatever its value.
+/// </summary>
+/// <remarks>
+/// A scalar given as a <c>BigInteger</c> brings the variable-time
+/// representation of that class with it; one given as bytes, as a private key
+/// is held by <c>BLSPrivateKeyParameters</c>, is converted to limbs by the same
+/// instructions whatever its value. Only the choice of path for a
+/// <c>BigInteger</c> of more than 256 bits, which no private key is, looks at
+/// the value beyond its conversion.
+/// </remarks>
 internal sealed partial class Bls12_381Scalar {
 	internal const int SIZE = 8;
 
 	private const long M = 0xFFFFFFFFL;
 
-	/* r, the order of G1 and G2. */
-	private static readonly int[] R = ((int[])(object)Nat.FromBigInteger(256, Bls12_381G1.ORDER));
+	/// <summary>r, the order of G1 and G2.</summary>
+	private static readonly int[] R = ((int[])(object)Nat.FromBigInteger(256, Bls12_381G1.Order));
 
 	private static readonly BigInteger MASK_256 = BigIntegers.One.ShiftLeft(256).Subtract(BigIntegers.One);
 
-	/* |x| for the BLS parameter x = -0xd201000000010000. */
+	/// <summary>|x| for the BLS parameter x = -0xd201000000010000.</summary>
 	internal const long ABS_X = unchecked((long)0xd201000000010000UL);
 
-	/*
-	 * The low 256 bits of the non-negative k, as limbs.
-	 */
+	/// <summary>The low 256 bits of the non-negative k, as limbs.</summary>
 	internal static int[] Low256(BigInteger k) {
 		if (k.BitLength() > 256) {
 			k = k.And(MASK_256);
@@ -42,9 +41,7 @@ internal sealed partial class Bls12_381Scalar {
 		return ((int[])(object)Nat.FromBigInteger(256, k));
 	}
 
-	/*
-	 * The unsigned big-endian value of b, at most 32 bytes, as limbs.
-	 */
+	/// <summary>The unsigned big-endian value of b, at most 32 bytes, as limbs.</summary>
 	internal static int[] FromBytes(byte[] b) {
 		if (b == null || b.Length > 32) {
 			throw new System.ArgumentException("scalar must be at most 32 bytes");
@@ -57,9 +54,7 @@ internal sealed partial class Bls12_381Scalar {
 		return z;
 	}
 
-	/*
-	 * k, as 32 big-endian bytes.
-	 */
+	/// <summary>k, as 32 big-endian bytes.</summary>
 	internal static byte[] ToBytes(int[] k) {
 		byte[] b = new byte[32];
 		for (int i = 0; i < 32; ++i) {
@@ -69,10 +64,10 @@ internal sealed partial class Bls12_381Scalar {
 		return b;
 	}
 
-	/*
-	 * Whether k is a valid secret key, in [1, r - 1], the limbs examined
-	 * without an early exit.
-	 */
+	/// <summary>
+	/// Whether k is a valid secret key, in [1, r - 1], the limbs examined
+	/// without an early exit.
+	/// </summary>
 	internal static bool IsValidSecret(int[] k) {
 		int d = 0;
 		for (int i = 0; i < SIZE; ++i) {
@@ -82,12 +77,11 @@ internal sealed partial class Bls12_381Scalar {
 		return (Nat.LessThan(SIZE, (uint[])(object)(k), (uint[])(object)(R)) & ((d | -d) >> 31)) != 0;
 	}
 
-	/*
-	 * The secret key encoded as sk, the 32 big-endian bytes of
-	 * draft-irtf-cfrg-bls-signature, as limbs.
-	 *
-	 * @throws IllegalArgumentException if sk is not 32 bytes or not in [1, r - 1].
-	 */
+	/// <summary>
+	/// The secret key encoded as sk, the 32 big-endian bytes of
+	/// draft-irtf-cfrg-bls-signature, as limbs.
+	/// </summary>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if sk is not 32 bytes or not in [1, r - 1].</remarks>
 	internal static int[] SecretFromBytes(byte[] sk) {
 		if (sk == null || sk.Length != 32) {
 			throw new System.ArgumentException("invalid secret key");
@@ -100,12 +94,12 @@ internal sealed partial class Bls12_381Scalar {
 		return k;
 	}
 
-	/*
-	 * The unsigned big-endian value of buf[off..off + len) mod r, as limbs,
-	 * bit by bit from the top: the remainder, below r &lt; 2^255, is doubled
-	 * and takes the next bit, staying below 2r &lt; 2^256, and r is subtracted
-	 * from it under a mask.
-	 */
+	/// <summary>
+	/// The unsigned big-endian value of buf[off..off + len) mod r, as limbs,
+	/// bit by bit from the top: the remainder, below r &lt; 2^255, is doubled
+	/// and takes the next bit, staying below 2r &lt; 2^256, and r is subtracted
+	/// from it under a mask.
+	/// </summary>
 	internal static int[] Reduce(byte[] buf, int off, int len) {
 		int[] z = new int[SIZE];
 		int[] t = new int[SIZE];
@@ -119,20 +113,18 @@ internal sealed partial class Bls12_381Scalar {
 		return z;
 	}
 
-	/*
-	 * k mod r for the non-negative k, as limbs.
-	 */
+	/// <summary>k mod r for the non-negative k, as limbs.</summary>
 	internal static int[] ModOrder(BigInteger k) {
 		if (k.BitLength() > 256) {
-			k = k.Mod(Bls12_381G1.ORDER);
+			k = k.Mod(Bls12_381G1.Order);
 		}
 		return ModOrder(((int[])(object)Nat.FromBigInteger(256, k)));
 	}
 
-	/*
-	 * k mod r for k given as limbs, below 2^256, which is below 3r: two
-	 * subtractions of r, each kept or discarded under a mask. k is not changed.
-	 */
+	/// <summary>
+	/// k mod r for k given as limbs, below 2^256, which is below 3r: two
+	/// subtractions of r, each kept or discarded under a mask. k is not changed.
+	/// </summary>
 	internal static int[] ModOrder(int[] k) {
 		int[] z = Arrays.Clone(k);
 		int[] t = new int[SIZE];
@@ -145,18 +137,19 @@ internal sealed partial class Bls12_381Scalar {
 		return z;
 	}
 
-	/*
-	 * The four base-|x| digits of k, given as limbs below r, least significant
-	 * first, each below |x|; as r &lt; |x|^4 the quotient left after three
-	 * divisions is the fourth.
-	 * <p>
-	 * Each division by |x| is restoring binary long division over all 256 bits:
-	 * the remainder, below |x| &lt; 2^64, takes the next bit of the dividend,
-	 * and |x| is subtracted from it, the difference kept under a mask taken
-	 * from the borrow of the subtraction and the bit shifted out of the top of
-	 * the remainder, which together say whether the 65-bit value was at least
-	 * |x|.
-	 */
+	/// <summary>
+	/// The four base-|x| digits of k, given as limbs below r, least significant
+	/// first, each below |x|; as r &lt; |x|^4 the quotient left after three
+	/// divisions is the fourth.
+	/// </summary>
+	/// <remarks>
+	/// Each division by |x| is restoring binary long division over all 256 bits:
+	/// the remainder, below |x| &lt; 2^64, takes the next bit of the dividend,
+	/// and |x| is subtracted from it, the difference kept under a mask taken
+	/// from the borrow of the subtraction and the bit shifted out of the top of
+	/// the remainder, which together say whether the 65-bit value was at least
+	/// |x|.
+	/// </remarks>
 	internal static long[] GlsDigits(int[] k) {
 		long[] d = new long[4];
 		int[] q = Arrays.Clone(k);

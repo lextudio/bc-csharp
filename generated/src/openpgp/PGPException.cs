@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * generic exception class for PGP encoding/decoding problems
- */
+/// <summary>generic exception class for PGP encoding/decoding problems</summary>
 public partial class PgpException : System.Exception, Org.BouncyCastle.Sharpen.HasCause {
 	internal System.Exception underlying;
 
@@ -15,8 +13,10 @@ public partial class PgpException : System.Exception, Org.BouncyCastle.Sharpen.H
 		this.underlying = underlying;
 	}
 
-	public virtual System.Exception GetUnderlyingException() {
-		return underlying;
+	public virtual System.Exception UnderlyingException {
+		get {
+			return underlying;
+		}
 	}
 
 	public virtual System.Exception GetCause() {

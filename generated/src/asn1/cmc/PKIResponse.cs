@@ -8,24 +8,24 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *    --  This defines the response message in the protocol
- *  id-cct-PKIResponse OBJECT IDENTIFIER ::= { id-cct 3 }
- *
- * ResponseBody ::= PKIResponse
- *
- * PKIResponse ::= SEQUENCE {
- *     controlSequence   SEQUENCE SIZE(0..MAX) OF TaggedAttribute,
- *     cmsSequence       SEQUENCE SIZE(0..MAX) OF TaggedContentInfo,
- *     otherMsgSequence  SEQUENCE SIZE(0..MAX) OF OtherMsg
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+///    --  This defines the response message in the protocol
+///  id-cct-PKIResponse OBJECT IDENTIFIER ::= { id-cct 3 }
+///
+/// ResponseBody ::= PKIResponse
+///
+/// PKIResponse ::= SEQUENCE {
+///     controlSequence   SEQUENCE SIZE(0..MAX) OF TaggedAttribute,
+///     cmsSequence       SEQUENCE SIZE(0..MAX) OF TaggedContentInfo,
+///     otherMsgSequence  SEQUENCE SIZE(0..MAX) OF OtherMsg
+/// }
+/// </code>
+/// </summary>
 public partial class PkiResponse : Asn1Encodable {
-	public static readonly TaggedContentInfo[] EMPTY_CMS_SEQUENCE = new TaggedContentInfo[0];
+	public static readonly TaggedContentInfo[] EmptyCmsSequence = new TaggedContentInfo[0];
 
-	public static readonly OtherMsg[] EMPTY_OTHER_MSG = new OtherMsg[0];
+	public static readonly OtherMsg[] EmptyOtherMsg = new OtherMsg[0];
 
 	private readonly Asn1Sequence controlSequence;
 

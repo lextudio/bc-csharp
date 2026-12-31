@@ -31,207 +31,207 @@ namespace Org.BouncyCastle.Crypto.Operators
 
         static X509Utilities()
         {
-            Algorithms.Add("MD2WITHRSAENCRYPTION", PkcsObjectIdentifiers.MD2WithRsaEncryption);
-            Algorithms.Add("MD2WITHRSA", PkcsObjectIdentifiers.MD2WithRsaEncryption);
-            Algorithms.Add("MD5WITHRSAENCRYPTION", PkcsObjectIdentifiers.MD5WithRsaEncryption);
-            Algorithms.Add("MD5WITHRSA", PkcsObjectIdentifiers.MD5WithRsaEncryption);
-            Algorithms.Add("SHA1WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha1WithRsaEncryption);
-            Algorithms.Add("SHA-1WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha1WithRsaEncryption);
-            Algorithms.Add("SHA1WITHRSA", PkcsObjectIdentifiers.Sha1WithRsaEncryption);
-            Algorithms.Add("SHA-1WITHRSA", PkcsObjectIdentifiers.Sha1WithRsaEncryption);
-            Algorithms.Add("SHA224WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha224WithRsaEncryption);
-            Algorithms.Add("SHA-224WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha224WithRsaEncryption);
-            Algorithms.Add("SHA224WITHRSA", PkcsObjectIdentifiers.Sha224WithRsaEncryption);
-            Algorithms.Add("SHA-224WITHRSA", PkcsObjectIdentifiers.Sha224WithRsaEncryption);
-            Algorithms.Add("SHA256WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha256WithRsaEncryption);
-            Algorithms.Add("SHA-256WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha256WithRsaEncryption);
-            Algorithms.Add("SHA256WITHRSA", PkcsObjectIdentifiers.Sha256WithRsaEncryption);
-            Algorithms.Add("SHA-256WITHRSA", PkcsObjectIdentifiers.Sha256WithRsaEncryption);
-            Algorithms.Add("SHA384WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha384WithRsaEncryption);
-            Algorithms.Add("SHA-384WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha384WithRsaEncryption);
-            Algorithms.Add("SHA384WITHRSA", PkcsObjectIdentifiers.Sha384WithRsaEncryption);
-            Algorithms.Add("SHA-384WITHRSA", PkcsObjectIdentifiers.Sha384WithRsaEncryption);
-            Algorithms.Add("SHA512WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha512WithRsaEncryption);
-            Algorithms.Add("SHA-512WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha512WithRsaEncryption);
-            Algorithms.Add("SHA512WITHRSA", PkcsObjectIdentifiers.Sha512WithRsaEncryption);
-            Algorithms.Add("SHA-512WITHRSA", PkcsObjectIdentifiers.Sha512WithRsaEncryption);
-            Algorithms.Add("SHA512(224)WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha512_224WithRSAEncryption);
-            Algorithms.Add("SHA-512(224)WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha512_224WithRSAEncryption);
-            Algorithms.Add("SHA512(224)WITHRSA", PkcsObjectIdentifiers.Sha512_224WithRSAEncryption);
-            Algorithms.Add("SHA-512(224)WITHRSA", PkcsObjectIdentifiers.Sha512_224WithRSAEncryption);
-            Algorithms.Add("SHA512(256)WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha512_256WithRSAEncryption);
-            Algorithms.Add("SHA-512(256)WITHRSAENCRYPTION", PkcsObjectIdentifiers.Sha512_256WithRSAEncryption);
-            Algorithms.Add("SHA512(256)WITHRSA", PkcsObjectIdentifiers.Sha512_256WithRSAEncryption);
-            Algorithms.Add("SHA-512(256)WITHRSA", PkcsObjectIdentifiers.Sha512_256WithRSAEncryption);
-            Algorithms.Add("SHA3-224WITHRSAENCRYPTION", NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_224);
-            Algorithms.Add("SHA3-256WITHRSAENCRYPTION", NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_256);
-            Algorithms.Add("SHA3-384WITHRSAENCRYPTION", NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_384);
-            Algorithms.Add("SHA3-512WITHRSAENCRYPTION", NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_512);
-            Algorithms.Add("SHA3-224WITHRSA", NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_224);
-            Algorithms.Add("SHA3-256WITHRSA", NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_256);
-            Algorithms.Add("SHA3-384WITHRSA", NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_384);
-            Algorithms.Add("SHA3-512WITHRSA", NistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_512);
-            Algorithms.Add("RIPEMD128WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("RIPEMD160WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("RIPEMD256WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("SHA1WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("SHA224WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("SHA256WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("SHA384WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("SHA512WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("SHA3-224WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("SHA3-256WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("SHA3-384WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("SHA3-512WITHRSAANDMGF1", PkcsObjectIdentifiers.IdRsassaPss);
-            Algorithms.Add("RIPEMD160WITHRSAENCRYPTION", TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD160);
-            Algorithms.Add("RIPEMD160WITHRSA", TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD160);
-            Algorithms.Add("RIPEMD128WITHRSAENCRYPTION", TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD128);
-            Algorithms.Add("RIPEMD128WITHRSA", TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD128);
-            Algorithms.Add("RIPEMD256WITHRSAENCRYPTION", TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD256);
-            Algorithms.Add("RIPEMD256WITHRSA", TeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD256);
-            Algorithms.Add("SHA1WITHDSA", X9ObjectIdentifiers.IdDsaWithSha1);
-            Algorithms.Add("DSAWITHSHA1", X9ObjectIdentifiers.IdDsaWithSha1);
-            Algorithms.Add("SHA224WITHDSA", NistObjectIdentifiers.DsaWithSha224);
-            Algorithms.Add("SHA256WITHDSA", NistObjectIdentifiers.DsaWithSha256);
-            Algorithms.Add("SHA384WITHDSA", NistObjectIdentifiers.DsaWithSha384);
-            Algorithms.Add("SHA512WITHDSA", NistObjectIdentifiers.DsaWithSha512);
-            Algorithms.Add("SHA1WITHECDSA", X9ObjectIdentifiers.ECDsaWithSha1);
-            Algorithms.Add("ECDSAWITHSHA1", X9ObjectIdentifiers.ECDsaWithSha1);
-            Algorithms.Add("SHA224WITHECDSA", X9ObjectIdentifiers.ECDsaWithSha224);
-            Algorithms.Add("SHA256WITHECDSA", X9ObjectIdentifiers.ECDsaWithSha256);
-            Algorithms.Add("SHA384WITHECDSA", X9ObjectIdentifiers.ECDsaWithSha384);
-            Algorithms.Add("SHA512WITHECDSA", X9ObjectIdentifiers.ECDsaWithSha512);
-            Algorithms.Add("SHA1withPLAIN-ECDSA", BsiObjectIdentifiers.ecdsa_plain_SHA1);
-            Algorithms.Add("SHA224withPLAIN-ECDSA", BsiObjectIdentifiers.ecdsa_plain_SHA224);
-            Algorithms.Add("SHA256withPLAIN-ECDSA", BsiObjectIdentifiers.ecdsa_plain_SHA256);
-            Algorithms.Add("SHA384withPLAIN-ECDSA", BsiObjectIdentifiers.ecdsa_plain_SHA384);
-            Algorithms.Add("SHA512withPLAIN-ECDSA", BsiObjectIdentifiers.ecdsa_plain_SHA512);
-            Algorithms.Add("RIPEMD160withPLAIN-ECDSA", BsiObjectIdentifiers.ecdsa_plain_RIPEMD160);
-            Algorithms.Add("GOST3411WITHGOST3410", CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x94);
-            Algorithms.Add("GOST3411WITHGOST3410-94", CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x94);
-            Algorithms.Add("GOST3411WITHECGOST3410", CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001);
-            Algorithms.Add("GOST3411WITHECGOST3410-2001", CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001);
-            Algorithms.Add("GOST3411WITHGOST3410-2001", CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001);
-            Algorithms.Add("GOST3411-2012-256WITHECGOST3410", RosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_256);
-            Algorithms.Add("GOST3411-2012-256WITHECGOST3410-2012-256", RosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_256);
-            Algorithms.Add("GOST3411-2012-512WITHECGOST3410", RosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_512);
-            Algorithms.Add("GOST3411-2012-512WITHECGOST3410-2012-512", RosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_512);
+            Algorithms.Add("MD2WITHRSAENCRYPTION", IPkcsObjectIdentifiers.MD2WithRsaEncryption);
+            Algorithms.Add("MD2WITHRSA", IPkcsObjectIdentifiers.MD2WithRsaEncryption);
+            Algorithms.Add("MD5WITHRSAENCRYPTION", IPkcsObjectIdentifiers.MD5WithRsaEncryption);
+            Algorithms.Add("MD5WITHRSA", IPkcsObjectIdentifiers.MD5WithRsaEncryption);
+            Algorithms.Add("SHA1WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha1WithRsaEncryption);
+            Algorithms.Add("SHA-1WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha1WithRsaEncryption);
+            Algorithms.Add("SHA1WITHRSA", IPkcsObjectIdentifiers.Sha1WithRsaEncryption);
+            Algorithms.Add("SHA-1WITHRSA", IPkcsObjectIdentifiers.Sha1WithRsaEncryption);
+            Algorithms.Add("SHA224WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha224WithRsaEncryption);
+            Algorithms.Add("SHA-224WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha224WithRsaEncryption);
+            Algorithms.Add("SHA224WITHRSA", IPkcsObjectIdentifiers.Sha224WithRsaEncryption);
+            Algorithms.Add("SHA-224WITHRSA", IPkcsObjectIdentifiers.Sha224WithRsaEncryption);
+            Algorithms.Add("SHA256WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha256WithRsaEncryption);
+            Algorithms.Add("SHA-256WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha256WithRsaEncryption);
+            Algorithms.Add("SHA256WITHRSA", IPkcsObjectIdentifiers.Sha256WithRsaEncryption);
+            Algorithms.Add("SHA-256WITHRSA", IPkcsObjectIdentifiers.Sha256WithRsaEncryption);
+            Algorithms.Add("SHA384WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha384WithRsaEncryption);
+            Algorithms.Add("SHA-384WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha384WithRsaEncryption);
+            Algorithms.Add("SHA384WITHRSA", IPkcsObjectIdentifiers.Sha384WithRsaEncryption);
+            Algorithms.Add("SHA-384WITHRSA", IPkcsObjectIdentifiers.Sha384WithRsaEncryption);
+            Algorithms.Add("SHA512WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha512WithRsaEncryption);
+            Algorithms.Add("SHA-512WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha512WithRsaEncryption);
+            Algorithms.Add("SHA512WITHRSA", IPkcsObjectIdentifiers.Sha512WithRsaEncryption);
+            Algorithms.Add("SHA-512WITHRSA", IPkcsObjectIdentifiers.Sha512WithRsaEncryption);
+            Algorithms.Add("SHA512(224)WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha512_224WithRSAEncryption);
+            Algorithms.Add("SHA-512(224)WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha512_224WithRSAEncryption);
+            Algorithms.Add("SHA512(224)WITHRSA", IPkcsObjectIdentifiers.Sha512_224WithRSAEncryption);
+            Algorithms.Add("SHA-512(224)WITHRSA", IPkcsObjectIdentifiers.Sha512_224WithRSAEncryption);
+            Algorithms.Add("SHA512(256)WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha512_256WithRSAEncryption);
+            Algorithms.Add("SHA-512(256)WITHRSAENCRYPTION", IPkcsObjectIdentifiers.Sha512_256WithRSAEncryption);
+            Algorithms.Add("SHA512(256)WITHRSA", IPkcsObjectIdentifiers.Sha512_256WithRSAEncryption);
+            Algorithms.Add("SHA-512(256)WITHRSA", IPkcsObjectIdentifiers.Sha512_256WithRSAEncryption);
+            Algorithms.Add("SHA3-224WITHRSAENCRYPTION", INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_224);
+            Algorithms.Add("SHA3-256WITHRSAENCRYPTION", INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_256);
+            Algorithms.Add("SHA3-384WITHRSAENCRYPTION", INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_384);
+            Algorithms.Add("SHA3-512WITHRSAENCRYPTION", INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_512);
+            Algorithms.Add("SHA3-224WITHRSA", INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_224);
+            Algorithms.Add("SHA3-256WITHRSA", INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_256);
+            Algorithms.Add("SHA3-384WITHRSA", INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_384);
+            Algorithms.Add("SHA3-512WITHRSA", INistObjectIdentifiers.IdRsassaPkcs1V15WithSha3_512);
+            Algorithms.Add("RIPEMD128WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("RIPEMD160WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("RIPEMD256WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("SHA1WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("SHA224WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("SHA256WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("SHA384WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("SHA512WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("SHA3-224WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("SHA3-256WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("SHA3-384WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("SHA3-512WITHRSAANDMGF1", IPkcsObjectIdentifiers.IdRsassaPss);
+            Algorithms.Add("RIPEMD160WITHRSAENCRYPTION", ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD160);
+            Algorithms.Add("RIPEMD160WITHRSA", ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD160);
+            Algorithms.Add("RIPEMD128WITHRSAENCRYPTION", ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD128);
+            Algorithms.Add("RIPEMD128WITHRSA", ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD128);
+            Algorithms.Add("RIPEMD256WITHRSAENCRYPTION", ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD256);
+            Algorithms.Add("RIPEMD256WITHRSA", ITeleTrusTObjectIdentifiers.RsaSignatureWithRipeMD256);
+            Algorithms.Add("SHA1WITHDSA", IX9ObjectIdentifiers.IdDsaWithSha1);
+            Algorithms.Add("DSAWITHSHA1", IX9ObjectIdentifiers.IdDsaWithSha1);
+            Algorithms.Add("SHA224WITHDSA", INistObjectIdentifiers.DsaWithSha224);
+            Algorithms.Add("SHA256WITHDSA", INistObjectIdentifiers.DsaWithSha256);
+            Algorithms.Add("SHA384WITHDSA", INistObjectIdentifiers.DsaWithSha384);
+            Algorithms.Add("SHA512WITHDSA", INistObjectIdentifiers.DsaWithSha512);
+            Algorithms.Add("SHA1WITHECDSA", IX9ObjectIdentifiers.ECDsaWithSha1);
+            Algorithms.Add("ECDSAWITHSHA1", IX9ObjectIdentifiers.ECDsaWithSha1);
+            Algorithms.Add("SHA224WITHECDSA", IX9ObjectIdentifiers.ECDsaWithSha224);
+            Algorithms.Add("SHA256WITHECDSA", IX9ObjectIdentifiers.ECDsaWithSha256);
+            Algorithms.Add("SHA384WITHECDSA", IX9ObjectIdentifiers.ECDsaWithSha384);
+            Algorithms.Add("SHA512WITHECDSA", IX9ObjectIdentifiers.ECDsaWithSha512);
+            Algorithms.Add("SHA1withPLAIN-ECDSA", IBsiObjectIdentifiers.ecdsa_plain_SHA1);
+            Algorithms.Add("SHA224withPLAIN-ECDSA", IBsiObjectIdentifiers.ecdsa_plain_SHA224);
+            Algorithms.Add("SHA256withPLAIN-ECDSA", IBsiObjectIdentifiers.ecdsa_plain_SHA256);
+            Algorithms.Add("SHA384withPLAIN-ECDSA", IBsiObjectIdentifiers.ecdsa_plain_SHA384);
+            Algorithms.Add("SHA512withPLAIN-ECDSA", IBsiObjectIdentifiers.ecdsa_plain_SHA512);
+            Algorithms.Add("RIPEMD160withPLAIN-ECDSA", IBsiObjectIdentifiers.ecdsa_plain_RIPEMD160);
+            Algorithms.Add("GOST3411WITHGOST3410", ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x94);
+            Algorithms.Add("GOST3411WITHGOST3410-94", ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x94);
+            Algorithms.Add("GOST3411WITHECGOST3410", ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001);
+            Algorithms.Add("GOST3411WITHECGOST3410-2001", ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001);
+            Algorithms.Add("GOST3411WITHGOST3410-2001", ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001);
+            Algorithms.Add("GOST3411-2012-256WITHECGOST3410", IRosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_256);
+            Algorithms.Add("GOST3411-2012-256WITHECGOST3410-2012-256", IRosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_256);
+            Algorithms.Add("GOST3411-2012-512WITHECGOST3410", IRosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_512);
+            Algorithms.Add("GOST3411-2012-512WITHECGOST3410-2012-512", IRosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_512);
 
-            Algorithms.Add("SHAKE128WITHRSAPSS", X509ObjectIdentifiers.id_RSASSA_PSS_SHAKE128);
-            Algorithms.Add("SHAKE256WITHRSAPSS", X509ObjectIdentifiers.id_RSASSA_PSS_SHAKE256);
-            Algorithms.Add("SHAKE128WITHRSASSA-PSS", X509ObjectIdentifiers.id_RSASSA_PSS_SHAKE128);
-            Algorithms.Add("SHAKE256WITHRSASSA-PSS", X509ObjectIdentifiers.id_RSASSA_PSS_SHAKE256);
-            Algorithms.Add("SHAKE128WITHECDSA", X509ObjectIdentifiers.id_ecdsa_with_shake128);
-            Algorithms.Add("SHAKE256WITHECDSA", X509ObjectIdentifiers.id_ecdsa_with_shake256);
+            Algorithms.Add("SHAKE128WITHRSAPSS", IX509ObjectIdentifiers.id_RSASSA_PSS_SHAKE128);
+            Algorithms.Add("SHAKE256WITHRSAPSS", IX509ObjectIdentifiers.id_RSASSA_PSS_SHAKE256);
+            Algorithms.Add("SHAKE128WITHRSASSA-PSS", IX509ObjectIdentifiers.id_RSASSA_PSS_SHAKE128);
+            Algorithms.Add("SHAKE256WITHRSASSA-PSS", IX509ObjectIdentifiers.id_RSASSA_PSS_SHAKE256);
+            Algorithms.Add("SHAKE128WITHECDSA", IX509ObjectIdentifiers.id_ecdsa_with_shake128);
+            Algorithms.Add("SHAKE256WITHECDSA", IX509ObjectIdentifiers.id_ecdsa_with_shake256);
 
             //
             // According to RFC 3279, the ASN.1 encoding SHALL (id-dsa-with-sha1) or MUST (ecdsa-with-SHA*) omit the parameters field.
             // The parameters field SHALL be NULL for RSA based signature algorithms.
             //
 
-            AddNoParams(X9ObjectIdentifiers.IdDsaWithSha1);
-            AddNoParams(OiwObjectIdentifiers.DsaWithSha1);
-            AddNoParams(NistObjectIdentifiers.DsaWithSha224);
-            AddNoParams(NistObjectIdentifiers.DsaWithSha256);
-            AddNoParams(NistObjectIdentifiers.DsaWithSha384);
-            AddNoParams(NistObjectIdentifiers.DsaWithSha512);
+            AddNoParams(IX9ObjectIdentifiers.IdDsaWithSha1);
+            AddNoParams(IOiwObjectIdentifiers.DsaWithSha1);
+            AddNoParams(INistObjectIdentifiers.DsaWithSha224);
+            AddNoParams(INistObjectIdentifiers.DsaWithSha256);
+            AddNoParams(INistObjectIdentifiers.DsaWithSha384);
+            AddNoParams(INistObjectIdentifiers.DsaWithSha512);
 
-            AddNoParams(X9ObjectIdentifiers.ECDsaWithSha1);
-            AddNoParams(X9ObjectIdentifiers.ECDsaWithSha224);
-            AddNoParams(X9ObjectIdentifiers.ECDsaWithSha256);
-            AddNoParams(X9ObjectIdentifiers.ECDsaWithSha384);
-            AddNoParams(X9ObjectIdentifiers.ECDsaWithSha512);
+            AddNoParams(IX9ObjectIdentifiers.ECDsaWithSha1);
+            AddNoParams(IX9ObjectIdentifiers.ECDsaWithSha224);
+            AddNoParams(IX9ObjectIdentifiers.ECDsaWithSha256);
+            AddNoParams(IX9ObjectIdentifiers.ECDsaWithSha384);
+            AddNoParams(IX9ObjectIdentifiers.ECDsaWithSha512);
 
-            AddNoParams(BsiObjectIdentifiers.ecdsa_plain_SHA1);
-            AddNoParams(BsiObjectIdentifiers.ecdsa_plain_SHA224);
-            AddNoParams(BsiObjectIdentifiers.ecdsa_plain_SHA256);
-            AddNoParams(BsiObjectIdentifiers.ecdsa_plain_SHA384);
-            AddNoParams(BsiObjectIdentifiers.ecdsa_plain_SHA512);
+            AddNoParams(IBsiObjectIdentifiers.ecdsa_plain_SHA1);
+            AddNoParams(IBsiObjectIdentifiers.ecdsa_plain_SHA224);
+            AddNoParams(IBsiObjectIdentifiers.ecdsa_plain_SHA256);
+            AddNoParams(IBsiObjectIdentifiers.ecdsa_plain_SHA384);
+            AddNoParams(IBsiObjectIdentifiers.ecdsa_plain_SHA512);
 
             //
             // RFC 4491
             //
-            AddNoParams(CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x94);
-            AddNoParams(CryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001);
-            AddNoParams(RosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_256);
-            AddNoParams(RosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_512);
+            AddNoParams(ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x94);
+            AddNoParams(ICryptoProObjectIdentifiers.GostR3411x94WithGostR3410x2001);
+            AddNoParams(IRosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_256);
+            AddNoParams(IRosstandartObjectIdentifiers.id_tc26_signwithdigest_gost_3410_12_512);
 
-            AddNoParams(X509ObjectIdentifiers.id_RSASSA_PSS_SHAKE128);
-            AddNoParams(X509ObjectIdentifiers.id_RSASSA_PSS_SHAKE256);
-            AddNoParams(X509ObjectIdentifiers.id_ecdsa_with_shake128);
-            AddNoParams(X509ObjectIdentifiers.id_ecdsa_with_shake256);
+            AddNoParams(IX509ObjectIdentifiers.id_RSASSA_PSS_SHAKE128);
+            AddNoParams(IX509ObjectIdentifiers.id_RSASSA_PSS_SHAKE256);
+            AddNoParams(IX509ObjectIdentifiers.id_ecdsa_with_shake128);
+            AddNoParams(IX509ObjectIdentifiers.id_ecdsa_with_shake256);
 
             //
             // explicit params
             //
-            var ripeMD128AlgID = new AlgorithmIdentifier(TeleTrusTObjectIdentifiers.RipeMD128, DerNull.Instance);
+            var ripeMD128AlgID = new AlgorithmIdentifier(ITeleTrusTObjectIdentifiers.RipeMD128, DerNull.Instance);
             ExParams.Add("RIPEMD128WITHRSAANDMGF1", CreatePssParams(ripeMD128AlgID, 16));
 
-            var ripeMD160AlgID = new AlgorithmIdentifier(TeleTrusTObjectIdentifiers.RipeMD160, DerNull.Instance);
+            var ripeMD160AlgID = new AlgorithmIdentifier(ITeleTrusTObjectIdentifiers.RipeMD160, DerNull.Instance);
             ExParams.Add("RIPEMD160WITHRSAANDMGF1", CreatePssParams(ripeMD160AlgID, 20));
 
-            var ripeMD256AlgID = new AlgorithmIdentifier(TeleTrusTObjectIdentifiers.RipeMD256, DerNull.Instance);
+            var ripeMD256AlgID = new AlgorithmIdentifier(ITeleTrusTObjectIdentifiers.RipeMD256, DerNull.Instance);
             ExParams.Add("RIPEMD256WITHRSAANDMGF1", CreatePssParams(ripeMD256AlgID, 32));
 
-            var sha1AlgID = new AlgorithmIdentifier(OiwObjectIdentifiers.IdSha1, DerNull.Instance);
+            var sha1AlgID = new AlgorithmIdentifier(IOiwObjectIdentifiers.IdSha1, DerNull.Instance);
             ExParams.Add("SHA1WITHRSAANDMGF1", CreatePssParams(sha1AlgID, 20));
 
-            var sha224AlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha224, DerNull.Instance);
+            var sha224AlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha224, DerNull.Instance);
             ExParams.Add("SHA224WITHRSAANDMGF1", CreatePssParams(sha224AlgID, 28));
 
-            var sha256AlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha256, DerNull.Instance);
+            var sha256AlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha256, DerNull.Instance);
             ExParams.Add("SHA256WITHRSAANDMGF1", CreatePssParams(sha256AlgID, 32));
 
-            var sha384AlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha384, DerNull.Instance);
+            var sha384AlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha384, DerNull.Instance);
             ExParams.Add("SHA384WITHRSAANDMGF1", CreatePssParams(sha384AlgID, 48));
 
-            var sha512AlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha512, DerNull.Instance);
+            var sha512AlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha512, DerNull.Instance);
             ExParams.Add("SHA512WITHRSAANDMGF1", CreatePssParams(sha512AlgID, 64));
 
-            var sha3_224AlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha3_224, DerNull.Instance);
+            var sha3_224AlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha3_224, DerNull.Instance);
             ExParams.Add("SHA3-224WITHRSAANDMGF1", CreatePssParams(sha3_224AlgID, 28));
 
-            var sha3_256AlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha3_256, DerNull.Instance);
+            var sha3_256AlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha3_256, DerNull.Instance);
             ExParams.Add("SHA3-256WITHRSAANDMGF1", CreatePssParams(sha3_256AlgID, 32));
 
-            var sha3_384AlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha3_384, DerNull.Instance);
+            var sha3_384AlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha3_384, DerNull.Instance);
             ExParams.Add("SHA3-384WITHRSAANDMGF1", CreatePssParams(sha3_384AlgID, 48));
 
-            var sha3_512AlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdSha3_512, DerNull.Instance);
+            var sha3_512AlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha3_512, DerNull.Instance);
             ExParams.Add("SHA3-512WITHRSAANDMGF1", CreatePssParams(sha3_512AlgID, 64));
 
             /*
              * DSA with SHA3
              */
-            AddAlgorithm("SHA3-224WITHDSA", NistObjectIdentifiers.IdDsaWithSha3_224, isNoParams: true);
-            AddAlgorithm("SHA3-256WITHDSA", NistObjectIdentifiers.IdDsaWithSha3_256, isNoParams: true);
-            AddAlgorithm("SHA3-384WITHDSA", NistObjectIdentifiers.IdDsaWithSha3_384, isNoParams: true);
-            AddAlgorithm("SHA3-512WITHDSA", NistObjectIdentifiers.IdDsaWithSha3_512, isNoParams: true);
+            AddAlgorithm("SHA3-224WITHDSA", INistObjectIdentifiers.IdDsaWithSha3_224, isNoParams: true);
+            AddAlgorithm("SHA3-256WITHDSA", INistObjectIdentifiers.IdDsaWithSha3_256, isNoParams: true);
+            AddAlgorithm("SHA3-384WITHDSA", INistObjectIdentifiers.IdDsaWithSha3_384, isNoParams: true);
+            AddAlgorithm("SHA3-512WITHDSA", INistObjectIdentifiers.IdDsaWithSha3_512, isNoParams: true);
 
             /*
              * ECDSA with SHA3
              */
-            AddAlgorithm("SHA3-224WITHECDSA", NistObjectIdentifiers.IdEcdsaWithSha3_224, isNoParams: true);
-            AddAlgorithm("SHA3-256WITHECDSA", NistObjectIdentifiers.IdEcdsaWithSha3_256, isNoParams: true);
-            AddAlgorithm("SHA3-384WITHECDSA", NistObjectIdentifiers.IdEcdsaWithSha3_384, isNoParams: true);
-            AddAlgorithm("SHA3-512WITHECDSA", NistObjectIdentifiers.IdEcdsaWithSha3_512, isNoParams: true);
+            AddAlgorithm("SHA3-224WITHECDSA", INistObjectIdentifiers.IdEcdsaWithSha3_224, isNoParams: true);
+            AddAlgorithm("SHA3-256WITHECDSA", INistObjectIdentifiers.IdEcdsaWithSha3_256, isNoParams: true);
+            AddAlgorithm("SHA3-384WITHECDSA", INistObjectIdentifiers.IdEcdsaWithSha3_384, isNoParams: true);
+            AddAlgorithm("SHA3-512WITHECDSA", INistObjectIdentifiers.IdEcdsaWithSha3_512, isNoParams: true);
 
-            AddAlgorithm("SHA3-224WITHPLAIN-ECDSA", BsiObjectIdentifiers.ecdsa_plain_SHA3_224, isNoParams: true);
-            AddAlgorithm("SHA3-256WITHPLAIN-ECDSA", BsiObjectIdentifiers.ecdsa_plain_SHA3_256, isNoParams: true);
-            AddAlgorithm("SHA3-384WITHPLAIN-ECDSA", BsiObjectIdentifiers.ecdsa_plain_SHA3_384, isNoParams: true);
-            AddAlgorithm("SHA3-512WITHPLAIN-ECDSA", BsiObjectIdentifiers.ecdsa_plain_SHA3_512, isNoParams: true);
+            AddAlgorithm("SHA3-224WITHPLAIN-ECDSA", IBsiObjectIdentifiers.ecdsa_plain_SHA3_224, isNoParams: true);
+            AddAlgorithm("SHA3-256WITHPLAIN-ECDSA", IBsiObjectIdentifiers.ecdsa_plain_SHA3_256, isNoParams: true);
+            AddAlgorithm("SHA3-384WITHPLAIN-ECDSA", IBsiObjectIdentifiers.ecdsa_plain_SHA3_384, isNoParams: true);
+            AddAlgorithm("SHA3-512WITHPLAIN-ECDSA", IBsiObjectIdentifiers.ecdsa_plain_SHA3_512, isNoParams: true);
 
             /*
              * SM2
              */
-            AddAlgorithm("SHA256WITHSM2", GMObjectIdentifiers.sm2sign_with_sha256, isNoParams: true);
-            AddAlgorithm("SM3WITHSM2", GMObjectIdentifiers.sm2sign_with_sm3, isNoParams: true);
+            AddAlgorithm("SHA256WITHSM2", IGMObjectIdentifiers.sm2sign_with_sha256, isNoParams: true);
+            AddAlgorithm("SM3WITHSM2", IGMObjectIdentifiers.sm2sign_with_sm3, isNoParams: true);
 
             /*
              * EdDSA
              */
-            AddAlgorithm("Ed25519", EdECObjectIdentifiers.id_Ed25519, isNoParams: true);
-            AddAlgorithm("Ed448", EdECObjectIdentifiers.id_Ed448, isNoParams: true);
+            AddAlgorithm("Ed25519", IEdECObjectIdentifiers.id_Ed25519, isNoParams: true);
+            AddAlgorithm("Ed448", IEdECObjectIdentifiers.id_Ed448, isNoParams: true);
 
             /*
              * ML-DSA
@@ -281,7 +281,7 @@ namespace Org.BouncyCastle.Crypto.Operators
         {
             return new RsassaPssParameters(
                 digAlgID,
-                new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1, digAlgID),
+                new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, digAlgID),
                 DerInteger.ValueOf(saltSize),
                 RsassaPssParameters.DefaultTrailerField);
         }

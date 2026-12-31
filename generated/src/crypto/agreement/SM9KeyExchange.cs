@@ -15,24 +15,23 @@ using Sm9Pairing = Org.BouncyCastle.Math.EC.Sm9.Sm9Pairing;
 using Sm9Sm3 = Org.BouncyCastle.Crypto.Generators.Sm9Sm3;
 using Sm9g2Point = Org.BouncyCastle.Math.EC.Sm9.Sm9g2Point;
 
-/*
- * The SM9 key exchange protocol (GM/T 0044.3-2016).
- * <p>
- * Usage per party: construct with your own key-exchange private key (derived under
- * the KGC's published hid), the peer's identity, and whether you are the initiator (user A) or
- * responder (user B). Call {@link #generateEphemeral} to produce your R value,
- * exchange R values, then call {@link #calculateKey} with the peer's R to obtain
- * the shared key. The optional key-confirmation tags are then available via
- * {@link #getResponderConfirmation()} (S_B) and {@link #getInitiatorConfirmation()}
- * (S_A), until a further {@link #generateEphemeral} begins another exchange.
- */
+/// <summary>The SM9 key exchange protocol (GM/T 0044.3-2016).</summary>
+/// <remarks>
+/// Usage per party: construct with your own key-exchange private key (derived under
+/// the KGC's published hid), the peer's identity, and whether you are the initiator (user A) or
+/// responder (user B). Call <see cref="Sm9KeyExchange.GenerateEphemeral"/> to produce your R value,
+/// exchange R values, then call <see cref="Sm9KeyExchange.CalculateKey"/> with the peer's R to obtain
+/// the shared key. The optional key-confirmation tags are then available via
+/// <see cref="Sm9KeyExchange.ResponderConfirmation"/> (S_B) and <see cref="Sm9KeyExchange.InitiatorConfirmation"/>
+/// (S_A), until a further <see cref="Sm9KeyExchange.GenerateEphemeral"/> begins another exchange.
+/// </remarks>
 public partial class Sm9KeyExchange {
-	/*
-	 * Draws of the ephemeral r allowed for one exchange. A draw is discarded when it falls outside
-	 * [1, N-1], which a draw of N's bit length does with probability under 0.29, so needing this many
-	 * in a row has a probability below 2^-220: reaching it means the random source is not producing
-	 * usable values rather than that the draws were unlucky.
-	 */
+	/// <summary>
+	/// Draws of the ephemeral r allowed for one exchange. A draw is discarded when it falls outside
+	/// [1, N-1], which a draw of N's bit length does with probability under 0.29, so needing this many
+	/// in a row has a probability below 2^-220: reaching it means the random source is not producing
+	/// usable values rather than that the draws were unlucky.
+	/// </summary>
 	private const int MAX_REDRAWS = 128;
 
 	private readonly Sm9EncPrivateKeyParameters key;
@@ -61,7 +60,7 @@ public partial class Sm9KeyExchange {
 	private byte[] rbBytes;
 
 	public Sm9KeyExchange(Sm9EncPrivateKeyParameters key, byte[] peerIdentity, bool initiator) {
-		if (!key.IsExchangeKey()) {
+		if (!key.IsExchangeKey) {
 			// the exchange pairs de with a peer-supplied point; a key that also
 			// decapsulates would hand the peer a pairing oracle on de
 			throw new System.ArgumentException("SM9 key exchange requires a key-exchange user key from generateExchangeKey");
@@ -80,12 +79,12 @@ public partial class Sm9KeyExchange {
 		this.initiator = initiator;
 	}
 
-	/*
-	 * Generate this party's ephemeral value R = [r]Q_peer (a G1 point) and retain
-	 * the ephemeral scalar r. Q_peer = [H1(peerIdentity||hid, N)]P1 + P_pub-e, using the
-	 * hid this party's own key was derived under - both parties' keys come from
-	 * the same KGC, which publishes the hid it chose.
-	 */
+	/// <summary>
+	/// Generate this party's ephemeral value R = [r]Q_peer (a G1 point) and retain
+	/// the ephemeral scalar r. Q_peer = [H1(peerIdentity||hid, N)]P1 + P_pub-e, using the
+	/// hid this party's own key was derived under - both parties' keys come from
+	/// the same KGC, which publishes the hid it chose.
+	/// </summary>
 	public virtual ECPoint GenerateEphemeral(SecureRandom random) {
 		// a new exchange begins, and the confirmation tags of the last one no longer answer for
 		// it: they are dropped, so that a tag asked for before this exchange's calculateKey is
@@ -113,26 +112,28 @@ public partial class Sm9KeyExchange {
 		// R = [r]Q_peer, formed without forming Q_peer - see multiplyRecipientPoint, which refuses a
 		// peer identity whose Q_peer is the point at infinity as recipientPoint does - and kept with r
 		// only once it is formed
-		ECPoint point = key.GetMasterPublicKey().MultiplyRecipientPoint(peerIdentity, key.GetHid(), r);
+		ECPoint point = key.MasterPublicKey.MultiplyRecipientPoint(peerIdentity, key.Hid, r);
 		ephemeralScalar = r;
 		ephemeralPoint = point;
 		return ephemeralPoint;
 	}
 
-	/*
-	 * Compute the shared key of {@code klenBits} bits from the peer's ephemeral
-	 * value {@code peerR}. Must be called after {@link #generateEphemeral}.
-	 * <p>
-	 * {@code peerR} must be a point of SM9's own G1 - the curve is checked, not just the
-	 * curve equation the point carries with it.
-	 * <p>
-	 * The ephemeral answers exactly one peer value. GM/T 0044.3-2016 6.1 A2 and B2
-	 * draw a fresh r for each exchange, and one r combined with two peer values
-	 * yields two shared keys the same party legitimately agrees on, so this call
-	 * discards the ephemeral once it has derived a key: another exchange has to
-	 * begin with a further {@link #generateEphemeral}. The confirmation tags of the
-	 * exchange just completed remain available.
-	 */
+	/// <summary>
+	/// Compute the shared key of <c>klenBits</c> bits from the peer's ephemeral
+	/// value <c>peerR</c>. Must be called after <see cref="Sm9KeyExchange.GenerateEphemeral"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// <c>peerR</c> must be a point of SM9's own G1 - the curve is checked, not just the
+	/// curve equation the point carries with it.
+	/// </para><para>
+	/// The ephemeral answers exactly one peer value. GM/T 0044.3-2016 6.1 A2 and B2
+	/// draw a fresh r for each exchange, and one r combined with two peer values
+	/// yields two shared keys the same party legitimately agrees on, so this call
+	/// discards the ephemeral once it has derived a key: another exchange has to
+	/// begin with a further <see cref="Sm9KeyExchange.GenerateEphemeral"/>. The confirmation tags of the
+	/// exchange just completed remain available.</para>
+	/// </remarks>
 	public virtual byte[] CalculateKey(int klenBits, ECPoint peerR) {
 		if (klenBits <= 0) {
 			// match SM9KEMGenerator: a non-positive length has no KDF output
@@ -153,13 +154,13 @@ public partial class Sm9KeyExchange {
 		// then settles membership of G1. The JCA path decodes 64 raw bytes onto G1 itself and
 		// never had the gap.
 		peerR = peerR.Normalize();
-		if (peerR.IsInfinity || !Sm9Curve.G1.Equals(peerR.Curve) || !peerR.IsValid()) {
+		if (peerR.IsInfinity || !Sm9Curve.G1.Equals(peerR.Curve) || !peerR.IsValid) {
 			throw new System.ArgumentException("invalid SM9 peer ephemeral point");
 		}
 		BigInteger r = ephemeralScalar;
-		Fp12 gPP = key.GetMasterPublicKey().PairingWithP2();
+		Fp12 gPP = key.MasterPublicKey.PairingWithP2();
 		// e(P_pub-e, P2)
-		Sm9g2Point de = key.GetPrivatePoint();
+		Sm9g2Point de = key.PrivatePoint;
 		// e(P_pub-e, P2) is public and kept with the master public key, so r raises it through the
 		// comb over the table it keeps; the pairing with the peer's point is this exchange's own,
 		// and r raises it through powSecure
@@ -181,7 +182,7 @@ public partial class Sm9KeyExchange {
 			// e(P_pub-e,P2)^rB
 			v3 = v1.PowSecure(r);
 		}
-		byte[] ownIdentity = key.GetIdentity();
+		byte[] ownIdentity = key.Identity;
 		byte[] ra = Sm9Curve.G1ToBytes(initiator ? ephemeralPoint : peerR);
 		byte[] rb = Sm9Curve.G1ToBytes(initiator ? peerR : ephemeralPoint);
 		// what the confirmation tags read is set only once all of it is formed, as they take g1
@@ -225,28 +226,34 @@ public partial class Sm9KeyExchange {
 		}
 	}
 
-	/*
-	 * S_B = Hash(0x82 || g1 || Hash(g2||g3||IDA||IDB||RA||RB)): the confirmation
-	 * the responder sends to (and the initiator checks against) the initiator.
-	 * <p>
-	 * The returned tag is a secret authenticator; a received value must be compared
-	 * against it with {@link org.bouncycastle.util.Arrays#constantTimeAreEqual(byte[], byte[])},
-	 * not {@code Arrays.equals}, to avoid a timing side channel.
-	 */
-	public virtual byte[] GetResponderConfirmation() {
-		return Confirmation(unchecked((byte)(0x82)));
+	/// <summary>
+	/// S_B = Hash(0x82 || g1 || Hash(g2||g3||IDA||IDB||RA||RB)): the confirmation
+	/// the responder sends to (and the initiator checks against) the initiator.
+	/// </summary>
+	/// <remarks>
+	/// The returned tag is a secret authenticator; a received value must be compared
+	/// against it with <see cref="Arrays.ConstantTimeAreEqual"/>,
+	/// not <c>Arrays.equals</c>, to avoid a timing side channel.
+	/// </remarks>
+	public virtual byte[] ResponderConfirmation {
+		get {
+			return Confirmation(unchecked((byte)(0x82)));
+		}
 	}
 
-	/*
-	 * S_A = Hash(0x83 || g1 || Hash(g2||g3||IDA||IDB||RA||RB)): the confirmation
-	 * the initiator sends to (and the responder checks against) the responder.
-	 * <p>
-	 * The returned tag is a secret authenticator; a received value must be compared
-	 * against it with {@link org.bouncycastle.util.Arrays#constantTimeAreEqual(byte[], byte[])},
-	 * not {@code Arrays.equals}, to avoid a timing side channel.
-	 */
-	public virtual byte[] GetInitiatorConfirmation() {
-		return Confirmation(unchecked((byte)(0x83)));
+	/// <summary>
+	/// S_A = Hash(0x83 || g1 || Hash(g2||g3||IDA||IDB||RA||RB)): the confirmation
+	/// the initiator sends to (and the responder checks against) the responder.
+	/// </summary>
+	/// <remarks>
+	/// The returned tag is a secret authenticator; a received value must be compared
+	/// against it with <see cref="Arrays.ConstantTimeAreEqual"/>,
+	/// not <c>Arrays.equals</c>, to avoid a timing side channel.
+	/// </remarks>
+	public virtual byte[] InitiatorConfirmation {
+		get {
+			return Confirmation(unchecked((byte)(0x83)));
+		}
 	}
 
 	private byte[] Confirmation(byte tag) {
@@ -277,11 +284,11 @@ public partial class Sm9KeyExchange {
 		sm3.BlockUpdate(b, 0, b.Length);
 	}
 
-	/*
-	 * Feed a pairing value to the digest. g1, g2 and g3 are the secret the shared key is derived
-	 * from, so the array it is serialised into is erased once the digest has taken it, as
-	 * calculateKey erases its copies.
-	 */
+	/// <summary>
+	/// Feed a pairing value to the digest. g1, g2 and g3 are the secret the shared key is derived
+	/// from, so the array it is serialised into is erased once the digest has taken it, as
+	/// calculateKey erases its copies.
+	/// </summary>
 	private static void Update(SM3Digest sm3, Fp12 g) {
 		byte[] b = Sm9Pairing.ToBytes(g);
 		Update(sm3, b);

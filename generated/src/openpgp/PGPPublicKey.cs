@@ -9,9 +9,9 @@ using DsaPublicBcpgKey = Org.BouncyCastle.Bcpg.DsaPublicBcpgKey;
 using ECNamedCurveTable = Org.BouncyCastle.Asn1.X9.ECNamedCurveTable;
 using ECPublicBcpgKey = Org.BouncyCastle.Bcpg.ECPublicBcpgKey;
 using Ed448PublicBcpgKey = Org.BouncyCastle.Bcpg.Ed448PublicBcpgKey;
-using EdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.EdECObjectIdentifiers;
+using IEdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.IEdECObjectIdentifiers;
 using ElGamalPublicBcpgKey = Org.BouncyCastle.Bcpg.ElGamalPublicBcpgKey;
-using GnuObjectIdentifiers = Org.BouncyCastle.Asn1.Gnu.GnuObjectIdentifiers;
+using IGnuObjectIdentifiers = Org.BouncyCastle.Asn1.Gnu.IGnuObjectIdentifiers;
 using IBcpgKey = Org.BouncyCastle.Bcpg.IBcpgKey;
 using IPublicKeyAlgorithmTags = Org.BouncyCastle.Bcpg.IPublicKeyAlgorithmTags;
 using ISignatureSubpacketTags = Org.BouncyCastle.Bcpg.ISignatureSubpacketTags;
@@ -20,6 +20,7 @@ using Integers = Org.BouncyCastle.Utilities.Integers;
 using KeyExpirationTime = Org.BouncyCastle.Bcpg.Sig.KeyExpirationTime;
 using KeyIdentifier = Org.BouncyCastle.Bcpg.KeyIdentifier;
 using OctetArrayBcpgKey = Org.BouncyCastle.Bcpg.OctetArrayBcpgKey;
+using OpenPgpCertificate = Org.BouncyCastle.Bcpg.OpenPgp.Api.OpenPgpCertificate;
 using PublicKeyUtils = Org.BouncyCastle.Bcpg.PublicKeyUtils;
 using PublicSubkeyPacket = Org.BouncyCastle.Bcpg.PublicSubkeyPacket;
 using RsaPublicBcpgKey = Org.BouncyCastle.Bcpg.RsaPublicBcpgKey;
@@ -30,9 +31,7 @@ using UserIdPacket = Org.BouncyCastle.Bcpg.UserIdPacket;
 using X448PublicBcpgKey = Org.BouncyCastle.Bcpg.X448PublicBcpgKey;
 using X9ECParametersHolder = Org.BouncyCastle.Asn1.X9.X9ECParametersHolder;
 
-/*
- * general class to handle a PGP public key object.
- */
+/// <summary>general class to handle a PGP public key object.</summary>
 public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	private static readonly int[] MASTER_KEY_CERTIFICATION_TYPES = new int[] { PgpSignature.PositiveCertification, PgpSignature.CasualCertification, PgpSignature.NoCertification, PgpSignature.DefaultCertification, PgpSignature.DirectKey };
 
@@ -76,13 +75,13 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 			}
 			else if (key is ECPublicBcpgKey) {
 				DerObjectIdentifier curveOID = ((ECPublicBcpgKey)key).CurveOid;
-				if (curveOID.Equals(GnuObjectIdentifiers.Ed25519) || curveOID.Equals(CryptlibObjectIdentifiers.curvey25519)) {
+				if (curveOID.Equals(IGnuObjectIdentifiers.Ed25519) || curveOID.Equals(CryptlibObjectIdentifiers.curvey25519)) {
 					this.keyStrength = 256;
 				}
-				else if (curveOID.Equals(EdECObjectIdentifiers.id_X448)) {
+				else if (curveOID.Equals(IEdECObjectIdentifiers.id_X448)) {
 					this.keyStrength = X448PublicBcpgKey.Length * 8;
 				}
-				else if (curveOID.Equals(EdECObjectIdentifiers.id_Ed448)) {
+				else if (curveOID.Equals(IEdECObjectIdentifiers.id_Ed448)) {
 					this.keyStrength = Ed448PublicBcpgKey.Length * 8;
 				}
 				else {
@@ -113,11 +112,11 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		case IPublicKeyAlgorithmTags.SLHDSA_SHAKE_128f:
 			return 128;
 		case IPublicKeyAlgorithmTags.MLDSA65_Ed25519:
-		case IPublicKeyAlgorithmTags.MLKEM768_X25519:
+		case IPublicKeyAlgorithmTags.Mlkem768X25519:
 			return 192;
 		case IPublicKeyAlgorithmTags.MLDSA87_Ed448:
 		case IPublicKeyAlgorithmTags.SLHDSA_SHAKE_256s:
-		case IPublicKeyAlgorithmTags.MLKEM1024_X448:
+		case IPublicKeyAlgorithmTags.Mlkem1024X448:
 			return 256;
 		default:
 			return -1;
@@ -125,14 +124,13 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		}
 	}
 
-	/*
-	 * Create a PGP public key from a packet descriptor using the passed in fingerPrintCalculator to do calculate
-	 * the fingerprint and keyID.
-	 *
-	 * @param publicKeyPacket       packet describing the public key.
-	 * @param fingerPrintCalculator calculator providing the digest support ot create the key fingerprint.
-	 * @throws PGPException if the packet is faulty, or the required calculations fail.
-	 */
+	/// <summary>
+	/// Create a PGP public key from a packet descriptor using the passed in fingerPrintCalculator to do calculate
+	/// the fingerprint and keyID.
+	/// </summary>
+	/// <param name="publicKeyPacket">packet describing the public key.</param>
+	/// <param name="fingerPrintCalculator">calculator providing the digest support ot create the key fingerprint.</param>
+	/// <exception cref="PgpException">if the packet is faulty, or the required calculations fail.</exception>
 	public PgpPublicKey(global::Org.BouncyCastle.Bcpg.PublicKeyPacket publicKeyPacket, IKeyFingerPrintCalculator fingerPrintCalculator) {
 		this.publicPk = publicKeyPacket;
 		this.ids = new ArrayList<IUserDataPacket>();
@@ -158,11 +156,8 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		this.keyIdentifier = key.keyIdentifier;
 	}
 
-	/*
-	 * Copy constructor.
-	 *
-	 * @param pubKey the public key to copy.
-	 */
+	/// <summary>Copy constructor.</summary>
+	/// <param name="pubKey">the public key to copy.</param>
 	internal PgpPublicKey(PgpPublicKey pubKey) {
 		this.publicPk = pubKey.publicPk;
 		this.keySigs = new ArrayList<PgpSignature>(pubKey.keySigs);
@@ -201,117 +196,123 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		this.idSigs = idSigs;
 	}
 
-	/*
-	 * Return a copy of this key carrying only the underlying public-key packet
-	 * &mdash; user IDs, user-attribute packets, trust packets, key certifications
-	 * and subkey-binding signatures are all dropped.
-	 * <p>
-	 * Equivalent to {@code new PGPPublicKey(this.getPublicKeyPacket(), fingerPrintCalculator)};
-	 * a one-line wrapper that makes the intent explicit and the call site less
-	 * boilerplate-heavy. Master/subkey distinction is preserved through the
-	 * underlying packet type ({@link PublicKeyPacket} vs its
-	 * {@code PublicSubkeyPacket} subclass).
-	 * <p>
-	 * Typical use cases: producing a minimal key for OpenPGP v6
-	 * revocation-certificate distribution, stripping irrelevant user IDs /
-	 * attribute packets from a key downloaded from a key server, or wire-size
-	 * reduction. Issue #1400.
-	 *
-	 * @param fingerPrintCalculator calculator providing the digest support to
-	 *                              compute the key fingerprint of the copy.
-	 * @return a new {@code PGPPublicKey} with the same key material and no
-	 *         attached user IDs, attributes, trust packets, or signatures.
-	 * @throws PGPException if the packet is faulty, or the required calculations fail.
-	 */
+	/// <summary>
+	/// Return a copy of this key carrying only the underlying public-key packet
+	/// — user IDs, user-attribute packets, trust packets, key certifications
+	/// and subkey-binding signatures are all dropped.
+	/// </summary>
+	/// <param name="fingerPrintCalculator">
+	/// calculator providing the digest support to
+	///                              compute the key fingerprint of the copy.
+	/// </param>
+	/// <returns>
+	/// a new <c>PGPPublicKey</c> with the same key material and no
+	///         attached user IDs, attributes, trust packets, or signatures.
+	/// </returns>
+	/// <exception cref="PgpException">if the packet is faulty, or the required calculations fail.</exception>
+	/// <remarks>
+	/// <para>
+	/// Equivalent to <c>new PGPPublicKey(this.getPublicKeyPacket(), fingerPrintCalculator)</c>;
+	/// a one-line wrapper that makes the intent explicit and the call site less
+	/// boilerplate-heavy. Master/subkey distinction is preserved through the
+	/// underlying packet type (<see cref="global::Org.BouncyCastle.Bcpg.PublicKeyPacket"/> vs its
+	/// <c>PublicSubkeyPacket</c> subclass).
+	/// </para><para>
+	/// Typical use cases: producing a minimal key for OpenPGP v6
+	/// revocation-certificate distribution, stripping irrelevant user IDs /
+	/// attribute packets from a key downloaded from a key server, or wire-size
+	/// reduction. Issue #1400.</para>
+	/// </remarks>
 	public virtual PgpPublicKey CopyMinimal(IKeyFingerPrintCalculator fingerPrintCalculator) {
 		return new PgpPublicKey(this.publicPk, fingerPrintCalculator);
 	}
 
-	/*
-	 * @return the version of this key.
-	 */
+	/// <returns>the version of this key.</returns>
 	public virtual int Version {
 		get {
 			return publicPk.Version;
 		}
 	}
 
-	/*
-	 * @return creation time of key.
-	 */
+	/// <returns>creation time of key.</returns>
 	public virtual System.DateTime CreationTime {
 		get {
 			return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(Org.BouncyCastle.Sharpen.NetTypes.ToDate(publicPk.GetTime()));
 		}
 	}
 
-	/*
-	 * @return number of valid days from creation time - zero means no
-	 * expiry.
-	 * @deprecated use getValidSeconds(): greater than version 3 keys may be valid for less than a day.
-	 */
-	public virtual int GetValidDays() {
-		if (publicPk.Version > global::Org.BouncyCastle.Bcpg.PublicKeyPacket.Version3) {
-			long delta = this.GetValidSeconds() % (24 * 60 * 60);
-			int days = (int)(this.GetValidSeconds() / (24 * 60 * 60));
-			if (delta > 0 && days == 0) {
-				return 1;
+	/// <value>
+	/// number of valid days from creation time - zero means no
+	/// expiry.
+	/// </value>
+	/// <remarks>
+	/// Deprecated. use getValidSeconds(): greater than version 3 keys may be valid for less than a day.
+	/// </remarks>
+	public virtual int ValidDays {
+		get {
+			if (publicPk.Version > global::Org.BouncyCastle.Bcpg.PublicKeyPacket.Version3) {
+				long delta = this.ValidSeconds % (24 * 60 * 60);
+				int days = (int)(this.ValidSeconds / (24 * 60 * 60));
+				if (delta > 0 && days == 0) {
+					return 1;
+				}
+				else {
+					return days;
+				}
 			}
 			else {
-				return days;
+				return publicPk.ValidDays;
 			}
 		}
-		else {
-			return publicPk.ValidDays;
+	}
+
+	/// <summary>Return the trust data associated with the public key, if present.</summary>
+	/// <value>a byte array with trust data, null otherwise.</value>
+	public virtual byte[] TrustData {
+		get {
+			if (trustPk == null) {
+				return null;
+			}
+			return Arrays.Clone(trustPk.LevelAndTrustAmount);
 		}
 	}
 
-	/*
-	 * Return the trust data associated with the public key, if present.
-	 *
-	 * @return a byte array with trust data, null otherwise.
-	 */
-	public virtual byte[] GetTrustData() {
-		if (trustPk == null) {
-			return null;
-		}
-		return Arrays.Clone(trustPk.GetLevelAndTrustAmount());
-	}
-
-	/*
-	 * @return number of valid seconds from creation time - zero means no
-	 * expiry.
-	 * <p>
-	 * <b>Security note:</b> the returned value is taken from key/binding signatures
-	 * that are <em>not</em> cryptographically verified by this class, so a tampered
-	 * transferable key can misreport expiry. For trust decisions use
-	 * {@link org.bouncycastle.openpgp.api.OpenPGPCertificate#getExpirationTime()},
-	 * which derives expiry from a verified self-signature.
-	 */
-	public virtual long GetValidSeconds() {
-		if (publicPk.Version > global::Org.BouncyCastle.Bcpg.PublicKeyPacket.Version3) {
-			if (this.IsMasterKey) {
-				for (int i = 0; i != MASTER_KEY_CERTIFICATION_TYPES.Length; i++) {
-					long seconds = GetExpirationTimeFromSig(true, MASTER_KEY_CERTIFICATION_TYPES[i]);
+	/// <value>
+	/// number of valid seconds from creation time - zero means no
+	/// expiry.
+	/// <para>
+	/// Security note: the returned value is taken from key/binding signatures
+	/// that are not cryptographically verified by this class, so a tampered
+	/// transferable key can misreport expiry. For trust decisions use
+	/// <see cref="OpenPgpCertificate.ExpirationTime"/>,
+	/// which derives expiry from a verified self-signature.</para>
+	/// </value>
+	public virtual long ValidSeconds {
+		get {
+			if (publicPk.Version > global::Org.BouncyCastle.Bcpg.PublicKeyPacket.Version3) {
+				if (this.IsMasterKey) {
+					for (int i = 0; i != MASTER_KEY_CERTIFICATION_TYPES.Length; i++) {
+						long seconds = GetExpirationTimeFromSig(true, MASTER_KEY_CERTIFICATION_TYPES[i]);
+						if (seconds >= 0) {
+							return seconds;
+						}
+					}
+				}
+				else {
+					long seconds = GetExpirationTimeFromSig(false, PgpSignature.SubkeyBinding);
+					if (seconds >= 0) {
+						return seconds;
+					}
+					seconds = GetExpirationTimeFromSig(false, PgpSignature.DirectKey);
 					if (seconds >= 0) {
 						return seconds;
 					}
 				}
+				return 0;
 			}
 			else {
-				long seconds = GetExpirationTimeFromSig(false, PgpSignature.SubkeyBinding);
-				if (seconds >= 0) {
-					return seconds;
-				}
-				seconds = GetExpirationTimeFromSig(false, PgpSignature.DirectKey);
-				if (seconds >= 0) {
-					return seconds;
-				}
+				return (long)publicPk.ValidDays * 24 * 60 * 60;
 			}
-			return 0;
-		}
-		else {
-			return (long)publicPk.ValidDays * 24 * 60 * 60;
 		}
 	}
 
@@ -329,14 +330,14 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 				long thisDate = Org.BouncyCastle.Sharpen.NetTypes.ToDate(sig.CreationTime).GetTime();
 				if (thisDate > lastDate) {
 					lastDate = thisDate;
-					PgpSignatureSubpacketVector hashed = sig.GetHashedSubPackets();
-					expiryTime = hashed == null ? 0L : hashed.GetKeyExpirationTime();
+					PgpSignatureSubpacketVector hashed = sig.HashedSubPackets;
+					expiryTime = hashed == null ? 0L : hashed.KeyExpirationTime;
 				}
 			}
 			else if (!selfSigned) {
-				PgpSignatureSubpacketVector hashed = sig.GetHashedSubPackets();
+				PgpSignatureSubpacketVector hashed = sig.HashedSubPackets;
 				if (hashed != null) {
-					SignatureSubpacket keyExpireTime = hashed.GetSubpacket((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.KEY_EXPIRE_TIME));
+					SignatureSubpacket keyExpireTime = hashed.GetSubpacket((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.KeyExpireTime));
 					if (keyExpireTime != null) {
 						long current = ((KeyExpirationTime)keyExpireTime).Time;
 						if (current == 0 || current > expiryTime) {
@@ -349,171 +350,145 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return expiryTime;
 	}
 
-	/*
-	 * Return the keyID associated with the public key.
-	 *
-	 * @return long
-	 */
+	/// <summary>Return the keyID associated with the public key.</summary>
+	/// <returns>long</returns>
 	public virtual long KeyId {
 		get {
-			return keyIdentifier.GetKeyId();
+			return keyIdentifier.KeyId;
 		}
 	}
 
-	/*
-	 * Return a {@link KeyIdentifier} identifying this key.
-	 *
-	 * @return key identifier
-	 */
+	/// <summary>Return a <see cref="KeyIdentifier"/> identifying this key.</summary>
+	/// <returns>key identifier</returns>
 	public virtual KeyIdentifier GetKeyIdentifier() {
 		return keyIdentifier;
 	}
 
-	/*
-	 * Return the fingerprint of the public key.
-	 *
-	 * @return key fingerprint.
-	 */
-	public virtual byte[] GetFingerprint() {
-		return keyIdentifier.GetFingerprint();
+	/// <summary>Return the fingerprint of the public key.</summary>
+	/// <value>key fingerprint.</value>
+	public virtual byte[] Fingerprint {
+		get {
+			return keyIdentifier.Fingerprint;
+		}
 	}
 
 	public virtual bool HasFingerprint(byte[] fingerprint) {
 		return keyIdentifier.HasFingerprint(fingerprint);
 	}
 
-	/*
-	 * Return true if this key has an algorithm type that makes it suitable to use for encryption.
-	 * <p>
-	 * Note: with version 4 keys KeyFlags subpackets should also be considered when present for
-	 * determining the preferred use of the key.
-	 *
-	 * @return true if the key algorithm is suitable for encryption.
-	 */
+	/// <summary>Return true if this key has an algorithm type that makes it suitable to use for encryption.</summary>
+	/// <returns>true if the key algorithm is suitable for encryption.</returns>
+	/// <remarks>
+	/// Note: with version 4 keys KeyFlags subpackets should also be considered when present for
+	/// determining the preferred use of the key.
+	/// </remarks>
 	public virtual bool IsEncryptionKey {
 		get {
 			int algorithm = ((int)publicPk.Algorithm);
-			return ((algorithm == IPublicKeyAlgorithmTags.RSA_GENERAL) || (algorithm == IPublicKeyAlgorithmTags.RSA_ENCRYPT) || (algorithm == IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT) || (algorithm == IPublicKeyAlgorithmTags.ELGAMAL_GENERAL) || (algorithm == IPublicKeyAlgorithmTags.DIFFIE_HELLMAN) || (algorithm == IPublicKeyAlgorithmTags.ECDH) || (algorithm == IPublicKeyAlgorithmTags.X448) || (algorithm == IPublicKeyAlgorithmTags.X25519) || (algorithm == IPublicKeyAlgorithmTags.MLKEM768_X25519) || (algorithm == IPublicKeyAlgorithmTags.MLKEM1024_X448));
+			return ((algorithm == IPublicKeyAlgorithmTags.RsaGeneral) || (algorithm == IPublicKeyAlgorithmTags.RsaEncrypt) || (algorithm == IPublicKeyAlgorithmTags.ElgamalEncrypt) || (algorithm == IPublicKeyAlgorithmTags.ElgamalGeneral) || (algorithm == IPublicKeyAlgorithmTags.DiffieHellman) || (algorithm == IPublicKeyAlgorithmTags.Ecdh) || (algorithm == IPublicKeyAlgorithmTags.X448) || (algorithm == IPublicKeyAlgorithmTags.X25519) || (algorithm == IPublicKeyAlgorithmTags.Mlkem768X25519) || (algorithm == IPublicKeyAlgorithmTags.Mlkem1024X448));
 		}
 	}
 
-	/*
-	 * Return true if this could be a master key.
-	 *
-	 * @return true if a master key.
-	 */
+	/// <summary>Return true if this could be a master key.</summary>
+	/// <returns>true if a master key.</returns>
 	public virtual bool IsMasterKey {
 		get {
 			// this might seem a bit excessive, but we're also trying to flag something can't be a master key.
-			return !(publicPk is PublicSubkeyPacket) && !(this.IsEncryptionKey && ((int)publicPk.Algorithm) != IPublicKeyAlgorithmTags.RSA_GENERAL);
+			return !(publicPk is PublicSubkeyPacket) && !(this.IsEncryptionKey && ((int)publicPk.Algorithm) != IPublicKeyAlgorithmTags.RsaGeneral);
 		}
 	}
 
-	/*
-	 * Return the algorithm code associated with the public key.
-	 *
-	 * @return int
-	 */
+	/// <summary>Return the algorithm code associated with the public key.</summary>
+	/// <returns>int</returns>
 	public virtual global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag Algorithm {
 		get {
 			return (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)publicPk.Algorithm));
 		}
 	}
 
-	/*
-	 * Return the strength of the key in bits: the modulus size for RSA, DSA and ElGamal, the field size for
-	 * an EC curve, the key length for X25519/X448 and Ed25519/Ed448. The RFC 9980 PQ(/T) algorithms have no
-	 * single key length, so for them the classical security strength of the parameter set is reported
-	 * instead - 128, 192 or 256 for NIST security category 1, 3 or 5.
-	 *
-	 * @return bit strength of key.
-	 */
+	/// <summary>
+	/// Return the strength of the key in bits: the modulus size for RSA, DSA and ElGamal, the field size for
+	/// an EC curve, the key length for X25519/X448 and Ed25519/Ed448. The RFC 9980 PQ(/T) algorithms have no
+	/// single key length, so for them the classical security strength of the parameter set is reported
+	/// instead - 128, 192 or 256 for NIST security category 1, 3 or 5.
+	/// </summary>
+	/// <returns>bit strength of key.</returns>
 	public virtual int BitStrength {
 		get {
 			return keyStrength;
 		}
 	}
 
-	/*
-	 * Return any userIDs associated with the key.
-	 *
-	 * @return an iterator of Strings.
-	 */
-	public virtual System.Collections.Generic.IEnumerable<System.String> GetUserIds() {
-		List<string> temp = new ArrayList<string>();
-		for (int i = 0; i != ids.Size(); i++) {
-			if (ids.Get(i) is UserIdPacket) {
-				try {
-					temp.Add(((UserIdPacket)ids.Get(i)).GetId());
+	/// <summary>Return any userIDs associated with the key.</summary>
+	/// <value>an iterator of Strings.</value>
+	public virtual System.Collections.Generic.IEnumerable<System.String> UserIds {
+		get {
+			List<string> temp = new ArrayList<string>();
+			for (int i = 0; i != ids.Size(); i++) {
+				if (ids.Get(i) is UserIdPacket) {
+					try {
+						temp.Add(((UserIdPacket)ids.Get(i)).GetId());
+					}
+					catch (System.ArgumentException e) {
+						// Skip non-UTF8 user-ids
+					}
 				}
-				catch (System.ArgumentException e) {
-					// Skip non-UTF8 user-ids
+			}
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String, string>(temp.Iterator());
+		}
+	}
+
+	/// <summary>
+	/// Return any userIDs associated with the key in raw byte form. No attempt is made
+	/// to convert the IDs into Strings.
+	/// </summary>
+	/// <value>an iterator of byte[].</value>
+	public virtual System.Collections.Generic.IEnumerable<System.Byte[]> RawUserIds {
+		get {
+			List<byte[]> temp = new ArrayList<byte[]>();
+			for (int i = 0; i != ids.Size(); i++) {
+				if (ids.Get(i) is UserIdPacket) {
+					temp.Add(((UserIdPacket)ids.Get(i)).RawId);
 				}
 			}
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Byte[], byte[]>(temp.Iterator());
 		}
-		return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String, string>(temp.Iterator());
 	}
 
-	/*
-	 * Return any userIDs associated with the key in raw byte form. No attempt is made
-	 * to convert the IDs into Strings.
-	 *
-	 * @return an iterator of byte[].
-	 */
-	public virtual System.Collections.Generic.IEnumerable<System.Byte[]> GetRawUserIds() {
-		List<byte[]> temp = new ArrayList<byte[]>();
-		for (int i = 0; i != ids.Size(); i++) {
-			if (ids.Get(i) is UserIdPacket) {
-				temp.Add(((UserIdPacket)ids.Get(i)).GetRawId());
+	/// <summary>Return any user attribute vectors associated with the key.</summary>
+	/// <value>an iterator of PGPUserAttributeSubpacketVector objects.</value>
+	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector> UserAttributes {
+		get {
+			List<PgpUserAttributeSubpacketVector> temp = new ArrayList<PgpUserAttributeSubpacketVector>();
+			for (int i = 0; i != ids.Size(); i++) {
+				if (ids.Get(i) is PgpUserAttributeSubpacketVector) {
+					temp.Add((PgpUserAttributeSubpacketVector)ids.Get(i));
+				}
 			}
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector, PgpUserAttributeSubpacketVector>(temp.Iterator());
 		}
-		return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.Byte[], byte[]>(temp.Iterator());
 	}
 
-	/*
-	 * Return any user attribute vectors associated with the key.
-	 *
-	 * @return an iterator of PGPUserAttributeSubpacketVector objects.
-	 */
-	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector> GetUserAttributes() {
-		List<PgpUserAttributeSubpacketVector> temp = new ArrayList<PgpUserAttributeSubpacketVector>();
-		for (int i = 0; i != ids.Size(); i++) {
-			if (ids.Get(i) is PgpUserAttributeSubpacketVector) {
-				temp.Add((PgpUserAttributeSubpacketVector)ids.Get(i));
-			}
-		}
-		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector, PgpUserAttributeSubpacketVector>(temp.Iterator());
-	}
-
-	/*
-	 * Return any signatures associated with the passed in id.
-	 *
-	 * @param id the id to be matched.
-	 * @return an iterator of PGPSignature objects.
-	 */
+	/// <summary>Return any signatures associated with the passed in id.</summary>
+	/// <param name="id">the id to be matched.</param>
+	/// <returns>an iterator of PGPSignature objects.</returns>
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetSignaturesForId(string id) {
 		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(GetSignaturesForId(new UserIdPacket(id)));
 	}
 
-	/*
-	 * Return any signatures associated with the passed in id.
-	 *
-	 * @param rawID the id to be matched in raw byte form.
-	 * @return an iterator of PGPSignature objects.
-	 */
+	/// <summary>Return any signatures associated with the passed in id.</summary>
+	/// <param name="rawID">the id to be matched in raw byte form.</param>
+	/// <returns>an iterator of PGPSignature objects.</returns>
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetSignaturesForId(byte[] rawID) {
 		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(GetSignaturesForId(new UserIdPacket(rawID)));
 	}
 
-	/*
-	 * Return any signatures associated with the passed in key identifier keyID.
-	 *
-	 * @param keyID the key id to be matched.
-	 * @return an iterator of PGPSignature objects issued by the key with keyID.
-	 */
+	/// <summary>Return any signatures associated with the passed in key identifier keyID.</summary>
+	/// <param name="keyID">the key id to be matched.</param>
+	/// <returns>an iterator of PGPSignature objects issued by the key with keyID.</returns>
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetSignaturesForKeyID(long keyID) {
 		List<PgpSignature> sigs = new ArrayList<PgpSignature>();
-		for (Iterator<PgpSignature> it = Org.BouncyCastle.Sharpen.NetCollections.From(GetSignatures(), (Iterator<PgpSignature>)null); it.HasNext(); ) {
+		for (Iterator<PgpSignature> it = Org.BouncyCastle.Sharpen.NetCollections.From(Signatures, (Iterator<PgpSignature>)null); it.HasNext(); ) {
 			PgpSignature sig = (PgpSignature)it.Next();
 			if (sig.KeyId == keyID) {
 				sigs.Add(sig);
@@ -524,9 +499,9 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 
 	public virtual Iterator<PgpSignature> GetSignaturesForKey(KeyIdentifier identifier) {
 		List<PgpSignature> sigs = new ArrayList<PgpSignature>();
-		for (Iterator<PgpSignature> it = Org.BouncyCastle.Sharpen.NetCollections.From(GetSignatures(), (Iterator<PgpSignature>)null); it.HasNext(); ) {
+		for (Iterator<PgpSignature> it = Org.BouncyCastle.Sharpen.NetCollections.From(Signatures, (Iterator<PgpSignature>)null); it.HasNext(); ) {
 			PgpSignature sig = (PgpSignature)it.Next();
-			if (identifier.IsPresentIn(sig.GetKeyIdentifiers())) {
+			if (identifier.IsPresentIn(sig.KeyIdentifiers)) {
 				sigs.Add(sig);
 			}
 		}
@@ -545,12 +520,9 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return userIdFound ? signatures.Iterator() : null;
 	}
 
-	/*
-	 * Return an iterator of signatures associated with the passed in user attributes.
-	 *
-	 * @param userAttributes the vector of user attributes to be matched.
-	 * @return an iterator of PGPSignature objects.
-	 */
+	/// <summary>Return an iterator of signatures associated with the passed in user attributes.</summary>
+	/// <param name="userAttributes">the vector of user attributes to be matched.</param>
+	/// <returns>an iterator of PGPSignature objects.</returns>
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetSignaturesForUserAttribute(PgpUserAttributeSubpacketVector userAttributes) {
 		List<PgpSignature> signatures = new ArrayList<PgpSignature>();
 		bool attributeFound = false;
@@ -563,15 +535,12 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(attributeFound ? signatures.Iterator() : null);
 	}
 
-	/*
-	 * Return signatures of the passed in type that are on this key.
-	 *
-	 * @param signatureType the type of the signature to be returned.
-	 * @return an iterator (possibly empty) of signatures of the given type.
-	 */
+	/// <summary>Return signatures of the passed in type that are on this key.</summary>
+	/// <param name="signatureType">the type of the signature to be returned.</param>
+	/// <returns>an iterator (possibly empty) of signatures of the given type.</returns>
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetSignaturesOfType(int signatureType) {
 		List<PgpSignature> l = new ArrayList<PgpSignature>();
-		Iterator<PgpSignature> it = Org.BouncyCastle.Sharpen.NetCollections.From(this.GetSignatures(), (Iterator<PgpSignature>)null);
+		Iterator<PgpSignature> it = Org.BouncyCastle.Sharpen.NetCollections.From(this.Signatures, (Iterator<PgpSignature>)null);
 		while (it.HasNext()) {
 			PgpSignature sig = (PgpSignature)it.Next();
 			if (sig.SignatureType == signatureType) {
@@ -581,36 +550,36 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(l.Iterator());
 	}
 
-	/*
-	 * Return all signatures/certifications associated with this key.
-	 *
-	 * @return an iterator (possibly empty) with all signatures/certifications.
-	 */
-	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetSignatures() {
-		if (subSigs == null) {
-			List<PgpSignature> sigs = new ArrayList<PgpSignature>(keySigs);
-			for (int i = 0; i != idSigs.Size(); i++) {
-				sigs.AddAll((List<PgpSignature>)idSigs.Get(i));
+	/// <summary>Return all signatures/certifications associated with this key.</summary>
+	/// <value>an iterator (possibly empty) with all signatures/certifications.</value>
+	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> Signatures {
+		get {
+			if (subSigs == null) {
+				List<PgpSignature> sigs = new ArrayList<PgpSignature>(keySigs);
+				for (int i = 0; i != idSigs.Size(); i++) {
+					sigs.AddAll((List<PgpSignature>)idSigs.Get(i));
+				}
+				return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(sigs.Iterator());
 			}
-			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(sigs.Iterator());
-		}
-		else {
-			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(subSigs.Iterator());
+			else {
+				return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(subSigs.Iterator());
+			}
 		}
 	}
 
-	/*
-	 * Return all signatures/certifications directly associated with this key (ie, not to a user id).
-	 *
-	 * @return an iterator (possibly empty) with all signatures/certifications.
-	 */
-	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> GetKeySignatures() {
-		if (subSigs == null) {
-			List<PgpSignature> sigs = new ArrayList<PgpSignature>(keySigs);
-			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(sigs.Iterator());
-		}
-		else {
-			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(subSigs.Iterator());
+	/// <summary>
+	/// Return all signatures/certifications directly associated with this key (ie, not to a user id).
+	/// </summary>
+	/// <value>an iterator (possibly empty) with all signatures/certifications.</value>
+	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature> KeySignatures {
+		get {
+			if (subSigs == null) {
+				List<PgpSignature> sigs = new ArrayList<PgpSignature>(keySigs);
+				return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(sigs.Iterator());
+			}
+			else {
+				return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpSignature, PgpSignature>(subSigs.Iterator());
+			}
 		}
 	}
 
@@ -626,13 +595,10 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Return an encoding of the key, with trust packets stripped out if forTransfer is true.
-	 *
-	 * @param forTransfer if the purpose of encoding is to send key to other users.
-	 * @return a encoded byte array representing the key.
-	 * @throws IOException in case of encoding error.
-	 */
+	/// <summary>Return an encoding of the key, with trust packets stripped out if forTransfer is true.</summary>
+	/// <param name="forTransfer">if the purpose of encoding is to send key to other users.</param>
+	/// <returns>a encoded byte array representing the key.</returns>
+	/// <remarks>Throws <c>IOException</c> in case of encoding error.</remarks>
 	public virtual byte[] GetEncoded(bool forTransfer) {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		this.Encode(bOut, forTransfer);
@@ -644,13 +610,10 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		Encode(outStream_, false);
 	}
 
-	/*
-	 * Encode the key to outStream, with trust packets stripped out if forTransfer is true.
-	 *
-	 * @param outStream   stream to write the key encoding to.
-	 * @param forTransfer if the purpose of encoding is to send key to other users.
-	 * @throws IOException in case of encoding error.
-	 */
+	/// <summary>Encode the key to outStream, with trust packets stripped out if forTransfer is true.</summary>
+	/// <param name="outStream">stream to write the key encoding to.</param>
+	/// <param name="forTransfer">if the purpose of encoding is to send key to other users.</param>
+	/// <remarks>Throws <c>IOException</c> in case of encoding error.</remarks>
 	public virtual void Encode(System.IO.Stream outStream, bool forTransfer) {
 		OutputStream outStream_ = Org.BouncyCastle.Sharpen.OutputStream.From(outStream);
 		BcpgOutputStream @out = BcpgOutputStream.Wrap(outStream_);
@@ -681,21 +644,17 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		}
 	}
 
-	/*
-	 * Check whether this (sub)key has a revocation signature on it.
-	 *
-	 * @return boolean indicating whether this (sub)key has been revoked.
-	 * @deprecated this method is poorly named, use hasRevocation().
-	 */
-	public virtual bool IsRevoked() {
-		return HasRevocation();
+	/// <summary>Check whether this (sub)key has a revocation signature on it.</summary>
+	/// <value>boolean indicating whether this (sub)key has been revoked.</value>
+	/// <remarks>Deprecated. this method is poorly named, use hasRevocation().</remarks>
+	public virtual bool IsRevoked {
+		get {
+			return HasRevocation();
+		}
 	}
 
-	/*
-	 * Check whether this (sub)key has a revocation signature on it.
-	 *
-	 * @return boolean indicating whether this (sub)key has had a (possibly invalid) revocation attached.
-	 */
+	/// <summary>Check whether this (sub)key has a revocation signature on it.</summary>
+	/// <returns>boolean indicating whether this (sub)key has had a (possibly invalid) revocation attached.</returns>
 	public virtual bool HasRevocation() {
 		int ns = 0;
 		bool revoked = false;
@@ -719,38 +678,29 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return revoked;
 	}
 
-	/*
-	 * Add a certification for an id to the given public key.
-	 *
-	 * @param key           the key the certification is to be added to.
-	 * @param rawID         the raw bytes making up the user id..
-	 * @param certification the new certification.
-	 * @return the re-certified key.
-	 */
+	/// <summary>Add a certification for an id to the given public key.</summary>
+	/// <param name="key">the key the certification is to be added to.</param>
+	/// <param name="rawID">the raw bytes making up the user id..</param>
+	/// <param name="certification">the new certification.</param>
+	/// <returns>the re-certified key.</returns>
 	public static PgpPublicKey AddCertification(PgpPublicKey key, byte[] rawID, PgpSignature certification) {
 		return AddCert(key, new UserIdPacket(rawID), certification);
 	}
 
-	/*
-	 * Add a certification for an id to the given public key.
-	 *
-	 * @param key           the key the certification is to be added to.
-	 * @param id            the id the certification is associated with.
-	 * @param certification the new certification.
-	 * @return the re-certified key.
-	 */
+	/// <summary>Add a certification for an id to the given public key.</summary>
+	/// <param name="key">the key the certification is to be added to.</param>
+	/// <param name="id">the id the certification is associated with.</param>
+	/// <param name="certification">the new certification.</param>
+	/// <returns>the re-certified key.</returns>
 	public static PgpPublicKey AddCertification(PgpPublicKey key, string id, PgpSignature certification) {
 		return AddCert(key, new UserIdPacket(id), certification);
 	}
 
-	/*
-	 * Add a certification for the given UserAttributeSubpackets to the given public key.
-	 *
-	 * @param key            the key the certification is to be added to.
-	 * @param userAttributes the attributes the certification is associated with.
-	 * @param certification  the new certification.
-	 * @return the re-certified key.
-	 */
+	/// <summary>Add a certification for the given UserAttributeSubpackets to the given public key.</summary>
+	/// <param name="key">the key the certification is to be added to.</param>
+	/// <param name="userAttributes">the attributes the certification is associated with.</param>
+	/// <param name="certification">the new certification.</param>
+	/// <returns>the re-certified key.</returns>
 	public static PgpPublicKey AddCertification(PgpPublicKey key, PgpUserAttributeSubpacketVector userAttributes, PgpSignature certification) {
 		return AddCert(key, userAttributes, certification);
 	}
@@ -776,36 +726,29 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return returnKey;
 	}
 
-	/*
-	 * Remove any certifications associated with a given user attribute subpacket
-	 * on a key.
-	 *
-	 * @param key            the key the certifications are to be removed from.
-	 * @param userAttributes the attributes to be removed.
-	 * @return the re-certified key, null if the user attribute subpacket was not found on the key.
-	 */
+	/// <summary>
+	/// Remove any certifications associated with a given user attribute subpacket
+	/// on a key.
+	/// </summary>
+	/// <param name="key">the key the certifications are to be removed from.</param>
+	/// <param name="userAttributes">the attributes to be removed.</param>
+	/// <returns>the re-certified key, null if the user attribute subpacket was not found on the key.</returns>
 	public static PgpPublicKey RemoveCertification(PgpPublicKey key, PgpUserAttributeSubpacketVector userAttributes) {
 		return RemoveCert(key, userAttributes);
 	}
 
-	/*
-	 * Remove any certifications associated with a given id on a key.
-	 *
-	 * @param key the key the certifications are to be removed from.
-	 * @param id  the id that is to be removed.
-	 * @return the re-certified key, null if the id was not found on the key.
-	 */
+	/// <summary>Remove any certifications associated with a given id on a key.</summary>
+	/// <param name="key">the key the certifications are to be removed from.</param>
+	/// <param name="id">the id that is to be removed.</param>
+	/// <returns>the re-certified key, null if the id was not found on the key.</returns>
 	public static PgpPublicKey RemoveCertification(PgpPublicKey key, string id) {
 		return RemoveCert(key, new UserIdPacket(id));
 	}
 
-	/*
-	 * Remove any certifications associated with a given id on a key.
-	 *
-	 * @param key   the key the certifications are to be removed from.
-	 * @param rawID the id that is to be removed in raw byte form.
-	 * @return the re-certified key, null if the id was not found on the key.
-	 */
+	/// <summary>Remove any certifications associated with a given id on a key.</summary>
+	/// <param name="key">the key the certifications are to be removed from.</param>
+	/// <param name="rawID">the id that is to be removed in raw byte form.</param>
+	/// <returns>the re-certified key, null if the id was not found on the key.</returns>
 	public static PgpPublicKey RemoveCertification(PgpPublicKey key, byte[] rawID) {
 		return RemoveCert(key, new UserIdPacket(rawID));
 	}
@@ -824,38 +767,29 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return found ? returnKey : null;
 	}
 
-	/*
-	 * Remove a certification associated with a given id on a key.
-	 *
-	 * @param key           the key the certifications are to be removed from.
-	 * @param id            the id that the certification is to be removed from (in its raw byte form)
-	 * @param certification the certification to be removed.
-	 * @return the re-certified key, null if the certification was not found.
-	 */
+	/// <summary>Remove a certification associated with a given id on a key.</summary>
+	/// <param name="key">the key the certifications are to be removed from.</param>
+	/// <param name="id">the id that the certification is to be removed from (in its raw byte form)</param>
+	/// <param name="certification">the certification to be removed.</param>
+	/// <returns>the re-certified key, null if the certification was not found.</returns>
 	public static PgpPublicKey RemoveCertification(PgpPublicKey key, byte[] id, PgpSignature certification) {
 		return RemoveCert(key, new UserIdPacket(id), certification);
 	}
 
-	/*
-	 * Remove a certification associated with a given id on a key.
-	 *
-	 * @param key           the key the certifications are to be removed from.
-	 * @param id            the id that the certification is to be removed from.
-	 * @param certification the certification to be removed.
-	 * @return the re-certified key, null if the certification was not found.
-	 */
+	/// <summary>Remove a certification associated with a given id on a key.</summary>
+	/// <param name="key">the key the certifications are to be removed from.</param>
+	/// <param name="id">the id that the certification is to be removed from.</param>
+	/// <param name="certification">the certification to be removed.</param>
+	/// <returns>the re-certified key, null if the certification was not found.</returns>
 	public static PgpPublicKey RemoveCertification(PgpPublicKey key, string id, PgpSignature certification) {
 		return RemoveCert(key, new UserIdPacket(id), certification);
 	}
 
-	/*
-	 * Remove a certification associated with a given user attributes on a key.
-	 *
-	 * @param key            the key the certifications are to be removed from.
-	 * @param userAttributes the user attributes that the certification is to be removed from.
-	 * @param certification  the certification to be removed.
-	 * @return the re-certified key, null if the certification was not found.
-	 */
+	/// <summary>Remove a certification associated with a given user attributes on a key.</summary>
+	/// <param name="key">the key the certifications are to be removed from.</param>
+	/// <param name="userAttributes">the user attributes that the certification is to be removed from.</param>
+	/// <param name="certification">the certification to be removed.</param>
+	/// <returns>the re-certified key, null if the certification was not found.</returns>
 	public static PgpPublicKey RemoveCertification(PgpPublicKey key, PgpUserAttributeSubpacketVector userAttributes, PgpSignature certification) {
 		return RemoveCert(key, userAttributes, certification);
 	}
@@ -871,13 +805,10 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return found ? returnKey : null;
 	}
 
-	/*
-	 * Add a revocation or some other key certification to a key.
-	 *
-	 * @param key           the key the revocation is to be added to.
-	 * @param certification the key signature to be added.
-	 * @return the new changed public key object.
-	 */
+	/// <summary>Add a revocation or some other key certification to a key.</summary>
+	/// <param name="key">the key the revocation is to be added to.</param>
+	/// <param name="certification">the key signature to be added.</param>
+	/// <returns>the new changed public key object.</returns>
 	public static PgpPublicKey AddCertification(PgpPublicKey key, PgpSignature certification) {
 		if (key.IsMasterKey) {
 			if (certification.SignatureType == PgpSignature.SubkeyRevocation) {
@@ -895,13 +826,10 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return returnKey;
 	}
 
-	/*
-	 * Remove a certification from the key.
-	 *
-	 * @param key           the key the certifications are to be removed from.
-	 * @param certification the certification to be removed.
-	 * @return the modified key, null if the certification was not found.
-	 */
+	/// <summary>Remove a certification from the key.</summary>
+	/// <param name="key">the key the certifications are to be removed from.</param>
+	/// <param name="certification">the certification to be removed.</param>
+	/// <returns>the modified key, null if the certification was not found.</returns>
 	public static PgpPublicKey RemoveCertification(PgpPublicKey key, PgpSignature certification) {
 		PgpPublicKey returnKey = new PgpPublicKey(key);
 		List<PgpSignature> sigs = returnKey.subSigs != null ? returnKey.subSigs : returnKey.keySigs;
@@ -913,21 +841,23 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		return found ? returnKey : null;
 	}
 
-	/*
-	 * Merge this the given local public key with another, potentially fresher copy.
-	 * The resulting {@link PGPPublicKey} contains the sum of both keys user-ids and signatures.
-	 * <p>
-	 * If joinTrustPackets is set to true and the copy carries a trust packet,
-	 * the joined key will copy the trust-packet from the copy.
-	 * Otherwise, it will carry the trust packet of the local key.
-	 *
-	 * @param key                        local public key
-	 * @param copy                       copy of the public key (e.g. from a key server)
-	 * @param joinTrustPackets           if true, trust packets from the copy are copied over into the resulting key
-	 * @param allowSubkeySigsOnNonSubkey if true, subkey signatures on the copy will be present in the merged key, even if key was not a subkey before.
-	 * @return joined key
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Merge this the given local public key with another, potentially fresher copy.
+	/// The resulting <see cref="PgpPublicKey"/> contains the sum of both keys user-ids and signatures.
+	/// </summary>
+	/// <param name="key">local public key</param>
+	/// <param name="copy">copy of the public key (e.g. from a key server)</param>
+	/// <param name="joinTrustPackets">if true, trust packets from the copy are copied over into the resulting key</param>
+	/// <param name="allowSubkeySigsOnNonSubkey">
+	/// if true, subkey signatures on the copy will be present in the merged key, even if key was not a subkey before.
+	/// </param>
+	/// <returns>joined key</returns>
+	/// <exception cref="PgpException"></exception>
+	/// <remarks>
+	/// If joinTrustPackets is set to true and the copy carries a trust packet,
+	/// the joined key will copy the trust-packet from the copy.
+	/// Otherwise, it will carry the trust packet of the local key.
+	/// </remarks>
 	public static PgpPublicKey Join(PgpPublicKey key, PgpPublicKey copy, bool joinTrustPackets, bool allowSubkeySigsOnNonSubkey) {
 		if (key.KeyId != copy.KeyId) {
 			throw new System.ArgumentException("Key-ID mismatch.");
@@ -975,7 +905,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 			int existingIdIndex = existingIdIndexValue.IntValue();
 			if (joinTrustPackets && copyTrust != null) {
 				TrustPacket existingTrust = (TrustPacket)idTrusts.Get(existingIdIndex);
-				if (existingTrust == null || Arrays.AreEqual(copyTrust.GetLevelAndTrustAmount(), existingTrust.GetLevelAndTrustAmount())) {
+				if (existingTrust == null || Arrays.AreEqual(copyTrust.LevelAndTrustAmount, existingTrust.LevelAndTrustAmount)) {
 					idTrusts.Set(existingIdIndex, copyTrust);
 				}
 			}

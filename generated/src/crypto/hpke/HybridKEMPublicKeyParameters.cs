@@ -4,12 +4,12 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
-/*
- * Public (encapsulation) key of one of the ML-KEM / NIST curve hybrid KEMs of
- * draft-irtf-cfrg-concrete-hybrid-kems used with HPKE ({@link HPKE#kem_MLKEM768_P256},
- * {@link HPKE#kem_MLKEM1024_P384}): the ML-KEM encapsulation key followed by the
- * uncompressed curve point, which is also its serialized form.
- */
+/// <summary>
+/// Public (encapsulation) key of one of the ML-KEM / NIST curve hybrid KEMs of
+/// draft-irtf-cfrg-concrete-hybrid-kems used with HPKE (<see cref="Hpke.kem_MLKEM768_P256"/>,
+/// <see cref="Hpke.kem_MLKEM1024_P384"/>): the ML-KEM encapsulation key followed by the
+/// uncompressed curve point, which is also its serialized form.
+/// </summary>
 public partial class HybridKemPublicKeyParameters : AsymmetricKeyParameter {
 	private readonly short kemId;
 

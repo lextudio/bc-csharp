@@ -7,7 +7,7 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 public partial class MqomKeyGenerationParameters : KeyGenerationParameters {
 	private readonly MqomParameters @params;
 
-	public MqomKeyGenerationParameters(SecureRandom random, MqomParameters mqomParameters) : base(random, mqomParameters.GetSecurityBits()) {
+	public MqomKeyGenerationParameters(SecureRandom random, MqomParameters mqomParameters) : base(random, mqomParameters.SecurityBits) {
 		this.@params = mqomParameters;
 	}
 

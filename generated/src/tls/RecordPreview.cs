@@ -20,9 +20,11 @@ public sealed partial class RecordPreview {
 		this.contentLimit = contentLimit;
 	}
 
-	/* @deprecated Use {@link #getContentLimit} instead */
-	public int GetApplicationDataLimit() {
-		return contentLimit;
+	/// <remarks>Deprecated. Use <see cref="RecordPreview.ContentLimit"/> instead</remarks>
+	public int ApplicationDataLimit {
+		get {
+			return contentLimit;
+		}
 	}
 
 	public int ContentLimit {

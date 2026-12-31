@@ -22,11 +22,11 @@ namespace Org.BouncyCastle.Crypto.Utilities
         /// </remarks>
         internal static bool IsKeyAlgorithmOid(DerObjectIdentifier algOid)
         {
-            return CryptoProObjectIdentifiers.GostR3410x2001.Equals(algOid)
-                || RosstandartObjectIdentifiers.id_tc26_gost_3410_12_256.Equals(algOid)
-                || RosstandartObjectIdentifiers.id_tc26_gost_3410_12_512.Equals(algOid)
-                || RosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_256.Equals(algOid)
-                || RosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_512.Equals(algOid);
+            return ICryptoProObjectIdentifiers.GostR3410x2001.Equals(algOid)
+                || IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256.Equals(algOid)
+                || IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_512.Equals(algOid)
+                || IRosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_256.Equals(algOid)
+                || IRosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_512.Equals(algOid);
         }
 
         /// <summary>
@@ -74,7 +74,7 @@ namespace Org.BouncyCastle.Crypto.Utilities
             Asn1Object paramsObject = algID.Parameters?.ToAsn1Object()
                 ?? throw new ArgumentException("Missing algorithm parameters for ECGOST3410 key", nameof(algID));
 
-            bool gost2012PerAlg = !CryptoProObjectIdentifiers.GostR3410x2001.Equals(algOid);
+            bool gost2012PerAlg = !ICryptoProObjectIdentifiers.GostR3410x2001.Equals(algOid);
 
             // Handle X962Parameters.namedCurve shape
             if (paramsObject is DerObjectIdentifier namedCurve)
@@ -115,7 +115,7 @@ namespace Org.BouncyCastle.Crypto.Utilities
             string paramName)
         {
             // GOST R 34.10-2001 (RFC 4491) defines no TC26 parameter sets
-            if (CryptoProObjectIdentifiers.GostR3410x2001.Equals(algOid) &&
+            if (ICryptoProObjectIdentifiers.GostR3410x2001.Equals(algOid) &&
                 IsTc26ParamSet(parameters.PublicKeyParamSet) &&
                 IsStrict())
             {
@@ -124,13 +124,13 @@ namespace Org.BouncyCastle.Crypto.Utilities
 
             // The encoder only uses the signature OIDs, so an agreement OID must match the corresponding one
             DerObjectIdentifier expectedOid = algOid;
-            if (RosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_256.Equals(algOid))
+            if (IRosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_256.Equals(algOid))
             {
-                expectedOid = RosstandartObjectIdentifiers.id_tc26_gost_3410_12_256;
+                expectedOid = IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256;
             }
-            else if (RosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_512.Equals(algOid))
+            else if (IRosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_512.Equals(algOid))
             {
-                expectedOid = RosstandartObjectIdentifiers.id_tc26_gost_3410_12_512;
+                expectedOid = IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_512;
             }
 
             DerObjectIdentifier keyAlgorithmOid = TryGetKeyAlgorithmOid(parameters);
@@ -170,7 +170,7 @@ namespace Org.BouncyCastle.Crypto.Utilities
             var algOid = GetKeyAlgorithmOid(parameters);
 
             Asn1Encodable algParams;
-            if (CryptoProObjectIdentifiers.GostR3410x2001.Equals(algOid))
+            if (ICryptoProObjectIdentifiers.GostR3410x2001.Equals(algOid))
             {
                 algParams = new GostR3410x2001PublicKeyParameters(parameters.PublicKeyParamSet,
                     parameters.DigestParamSet, parameters.EncryptionParamSet);
@@ -204,18 +204,18 @@ namespace Org.BouncyCastle.Crypto.Utilities
             DerObjectIdentifier digestParamSet = parameters.DigestParamSet;
 
             if (digestParamSet == null ||
-                RosstandartObjectIdentifiers.id_tc26_gost_3411_12_256.Equals(digestParamSet) ||
-                RosstandartObjectIdentifiers.id_tc26_gost_3411_12_512.Equals(digestParamSet))
+                IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_256.Equals(digestParamSet) ||
+                IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_512.Equals(digestParamSet))
             {
                 return parameters.Curve.FieldElementEncodingLength > 32
-                    ? RosstandartObjectIdentifiers.id_tc26_gost_3410_12_512
-                    : RosstandartObjectIdentifiers.id_tc26_gost_3410_12_256;
+                    ? IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_512
+                    : IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256;
             }
 
-            if (CryptoProObjectIdentifiers.GostR3411x94CryptoProParamSet.Equals(digestParamSet) ||
-                CryptoProObjectIdentifiers.GostR3411x94TestParamSet.Equals(digestParamSet))
+            if (ICryptoProObjectIdentifiers.GostR3411x94CryptoProParamSet.Equals(digestParamSet) ||
+                ICryptoProObjectIdentifiers.GostR3411x94TestParamSet.Equals(digestParamSet))
             {
-                return CryptoProObjectIdentifiers.GostR3410x2001;
+                return ICryptoProObjectIdentifiers.GostR3410x2001;
             }
 
             return null;
@@ -238,7 +238,7 @@ namespace Org.BouncyCastle.Crypto.Utilities
         {
             var keyAlgorithmOid = TryGetKeyAlgorithmOid(parameters) ?? algOid;
 
-            return CryptoProObjectIdentifiers.GostR3410x2001.Equals(keyAlgorithmOid)
+            return ICryptoProObjectIdentifiers.GostR3410x2001.Equals(keyAlgorithmOid)
                 ?  "ECGOST3410"
                 :  "ECGOST3410-2012";
         }
@@ -352,12 +352,12 @@ namespace Org.BouncyCastle.Crypto.Utilities
             DerObjectIdentifier publicKeyParamSet)
         {
             if (!isGost2012)
-                return CryptoProObjectIdentifiers.GostR3411x94CryptoProParamSet;
+                return ICryptoProObjectIdentifiers.GostR3411x94CryptoProParamSet;
 
-            return IsTc26ParamSet(publicKeyParamSet) ? null : RosstandartObjectIdentifiers.id_tc26_gost_3411_12_256;
+            return IsTc26ParamSet(publicKeyParamSet) ? null : IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_256;
         }
 
         private static bool IsTc26ParamSet(DerObjectIdentifier publicKeyParamSet) =>
-            publicKeyParamSet.On(RosstandartObjectIdentifiers.id_tc26);
+            publicKeyParamSet.On(IRosstandartObjectIdentifiers.id_tc26);
     }
 }

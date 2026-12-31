@@ -24,19 +24,19 @@ namespace Org.BouncyCastle.Ocsp
         public int Version => m_data.Version.IntValueExact + 1;
 
         /// <summary>Return the identifier of the responder that produced this data.</summary>
-        public RespID GetResponderId() => new RespID(m_data.ResponderID);
+        public RespID ResponderId => new RespID(m_data.ResponderID);
 
         /// <summary>Gets the time at which the responder signed this data.</summary>
         public DateTime ProducedAt => m_data.ProducedAt.ToDateTime();
 
         /// <summary>Return the individual certificate status responses.</summary>
-        public SingleResp[] GetResponses() =>
+        public SingleResp[] Responses =>
             m_data.Responses.MapElements(element => new SingleResp(SingleResponse.GetInstance(element)));
 
         /// <summary>Gets the extensions that apply to the response as a whole, or null if there are none.</summary>
         public X509Extensions ResponseExtensions => m_data.ResponseExtensions;
 
         /// <inheritdoc/>
-        protected override X509Extensions GetX509Extensions() => ResponseExtensions;
+        protected override X509Extensions X509Extensions => ResponseExtensions;
     }
 }

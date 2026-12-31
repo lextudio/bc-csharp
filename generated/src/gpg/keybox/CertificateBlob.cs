@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Gpg.Keybox;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A PGP blob holds key material.
- */
+/// <summary>A PGP blob holds key material.</summary>
 public partial class CertificateBlob : KeyBlob {
 	private CertificateBlob(int @base, long length, BlobType type, int version, KeyBlob.KeyBlobContent content) : base(@base, length, type, version, content) {
 	}
@@ -14,20 +12,20 @@ public partial class CertificateBlob : KeyBlob {
 		return new CertificateBlob(@base, length, type, version, content);
 	}
 
-	/*
-	 * Return the encoded certificate.
-	 * <p>
-	 * This is the raw certificate data, if you are using the JCA then you can
-	 * convert it back to an X509 Certificate using.
-	 * <p>
-	 * Example:
-	 * byte[] certData = keyBlob.getEncodedCertificate();
-	 * CertificateFactory factory = CertificateFactory.getInstance("X509");
-	 * certificate = factory.generateCertificate(new ByteArrayInputStream(certData));
-	 *
-	 * @return
-	 */
-	public virtual byte[] GetEncodedCertificate() {
-		return GetKeyBytes();
+	/// <summary>Return the encoded certificate.</summary>
+	/// <remarks>
+	/// <para>
+	/// This is the raw certificate data, if you are using the JCA then you can
+	/// convert it back to an X509 Certificate using.
+	/// </para><para>
+	/// Example:
+	/// byte[] certData = keyBlob.getEncodedCertificate();
+	/// CertificateFactory factory = CertificateFactory.getInstance("X509");
+	/// certificate = factory.generateCertificate(new ByteArrayInputStream(certData));</para>
+	/// </remarks>
+	public virtual byte[] EncodedCertificate {
+		get {
+			return KeyBytes;
+		}
 	}
 }

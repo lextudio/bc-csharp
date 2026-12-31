@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 5705
- */
+/// <summary>RFC 5705</summary>
 public partial class ExporterLabel {
 	/*
 	 * RFC 5246

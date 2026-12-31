@@ -11,16 +11,16 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 
-/*
- * <pre>
- *     Extensions        ::=   SEQUENCE SIZE (1..MAX) OF Extension
- *
- *     Extension         ::=   SEQUENCE {
- *        extnId            EXTENSION.&amp;id ({ExtensionSet}),
- *        critical          BOOLEAN DEFAULT FALSE,
- *        extnValue         OCTET STRING }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     Extensions        ::=   SEQUENCE SIZE (1..MAX) OF Extension
+///
+///     Extension         ::=   SEQUENCE {
+///        extnId            EXTENSION.&amp;id ({ExtensionSet}),
+///        critical          BOOLEAN DEFAULT FALSE,
+///        extnValue         OCTET STRING }
+/// </code>
+/// </summary>
 public partial class Extensions : Asn1Encodable {
 	// keyed on the OID's string form: an ordered map keeps a block of extensions whose OIDs share a hash code linear to index
 	private Map<object, object> extensions = new TreeMap<object, object>();
@@ -53,12 +53,10 @@ public partial class Extensions : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Constructor from ASN1Sequence.
-	 * <p>
-	 * The extensions are a list of constructed sequences, either with (OID, OctetString) or (OID, Boolean, OctetString)
-	 * </p>
-	 */
+	/// <summary>Constructor from ASN1Sequence.</summary>
+	/// <remarks>
+	/// The extensions are a list of constructed sequences, either with (OID, OctetString) or (OID, Boolean, OctetString)
+	/// </remarks>
 	private Extensions() {
 		// used by reviewStructure() to drive parse() in collect-all mode;
 		// the resulting instance is never published.
@@ -68,21 +66,15 @@ public partial class Extensions : Asn1Encodable {
 		Parse(seq, null);
 	}
 
-	/*
-	 * Base Constructor
-	 *
-	 * @param extension a single extension.
-	 */
+	/// <summary>Base Constructor</summary>
+	/// <param name="extension">a single extension.</param>
 	public Extensions(Extension extension) {
 		this.ordering.AddElement(extension.ExtnID);
 		this.extensions.Put(extension.ExtnID.Id, extension);
 	}
 
-	/*
-	 * Base Constructor
-	 *
-	 * @param extensions an array of extensions.
-	 */
+	/// <summary>Base Constructor</summary>
+	/// <param name="extensions">an array of extensions.</param>
 	public Extensions(Extension[] extensions) {
 		if (extensions == null || extensions.Length == 0) {
 			throw new System.ArgumentException("extension array cannot be null or empty");
@@ -94,19 +86,20 @@ public partial class Extensions : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Re-run the parse of a candidate Extensions SEQUENCE collecting every problem the strict
-	 * {@code getInstance(...)} path would have thrown (e.g. repeated extensions), instead of
-	 * stopping at the first. The strict path and this share one parse method (see
-	 * {@link #parse}); only the error sink differs. Intended for diagnostic/reporting tooling
-	 * (github #1508); it does not relax the repeated-extension rule (the
-	 * "org.bouncycastle.x509.ignore_repeated_extensions" property still governs whether a
-	 * repeat is a problem at all).
-	 *
-	 * @param seq the candidate Extensions SEQUENCE.
-	 * @return the exceptions the strict path would have thrown, one per problem, in parse
-	 *         order (empty if none).
-	 */
+	/// <summary>
+	/// Re-run the parse of a candidate Extensions SEQUENCE collecting every problem the strict
+	/// <c>getInstance(...)</c> path would have thrown (e.g. repeated extensions), instead of
+	/// stopping at the first. The strict path and this share one parse method (see
+	/// <c>parse</c>); only the error sink differs. Intended for diagnostic/reporting tooling
+	/// (github #1508); it does not relax the repeated-extension rule (the
+	/// "org.bouncycastle.x509.ignore_repeated_extensions" property still governs whether a
+	/// repeat is a problem at all).
+	/// </summary>
+	/// <param name="seq">the candidate Extensions SEQUENCE.</param>
+	/// <returns>
+	/// the exceptions the strict path would have thrown, one per problem, in parse
+	///         order (empty if none).
+	/// </returns>
 	public static List<object> ReviewStructure(Asn1Sequence seq) {
 		List<object> errors = new ArrayList<object>();
 		try {
@@ -121,7 +114,7 @@ public partial class Extensions : Asn1Encodable {
 	private void Parse(Asn1Sequence seq, List<object> errors) {
 		// it's tempting to check there's at least one entry in the sequence. Don't!
 		// It turns out there's quite a few empty extension blocks out there...
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		while (e.HasMoreElements()) {
 			Extension ext = Extension.GetInstance(e.NextElement());
 			if (extensions.ContainsKey(ext.ExtnID.Id)) {
@@ -144,54 +137,47 @@ public partial class Extensions : Asn1Encodable {
 		errors.Add(problem);
 	}
 
-	/*
-	 * return an Enumeration of the extension field's object ids.
-	 */
+	/// <summary>return an Enumeration of the extension field's object ids.</summary>
 	public virtual Enumeration<object> Oids() {
 		return ordering.Elements();
 	}
 
-	/*
-	 * return the extension represented by the object identifier
-	 * passed in.
-	 *
-	 * @return the extension if it's present, null otherwise.
-	 */
+	/// <summary>
+	/// return the extension represented by the object identifier
+	/// passed in.
+	/// </summary>
+	/// <returns>the extension if it's present, null otherwise.</returns>
 	public virtual Extension GetExtension(DerObjectIdentifier oid) {
 		return (Extension)extensions.Get(oid.Id);
 	}
 
-	/*
-	 * return the parsed value of the extension represented by the object identifier
-	 * passed in.
-	 *
-	 * @return the parsed value of the extension if it's present, null otherwise.
-	 */
+	/// <summary>
+	/// return the parsed value of the extension represented by the object identifier
+	/// passed in.
+	/// </summary>
+	/// <returns>the parsed value of the extension if it's present, null otherwise.</returns>
 	public virtual global::Org.BouncyCastle.Asn1.Asn1Object GetExtensionParsedValue(DerObjectIdentifier oid) {
 		Extension ext = GetExtension(oid);
-		return (global::Org.BouncyCastle.Asn1.Asn1Object)(ext == null ? null : ext.GetParsedValue());
+		return (global::Org.BouncyCastle.Asn1.Asn1Object)(ext == null ? null : ext.ParsedValue);
 	}
 
-	/*
-	 * return the value of the extension represented by the object identifier passed in.
-	 *
-	 * @return the value of the extension if it's present, null otherwise.
-	 */
+	/// <summary>return the value of the extension represented by the object identifier passed in.</summary>
+	/// <returns>the value of the extension if it's present, null otherwise.</returns>
 	public virtual Asn1OctetString GetExtensionValue(DerObjectIdentifier oid) {
 		Extension ext = GetExtension(oid);
 		return ext == null ? null : ext.ExtnValue;
 	}
 
-	/*
-	 * <pre>
-	 *     Extensions        ::=   SEQUENCE SIZE (1..MAX) OF Extension
-	 *
-	 *     Extension         ::=   SEQUENCE {
-	 *        extnId            EXTENSION.&amp;id ({ExtensionSet}),
-	 *        critical          BOOLEAN DEFAULT FALSE,
-	 *        extnValue         OCTET STRING }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	///     Extensions        ::=   SEQUENCE SIZE (1..MAX) OF Extension
+	///
+	///     Extension         ::=   SEQUENCE {
+	///        extnId            EXTENSION.&amp;id ({ExtensionSet}),
+	///        critical          BOOLEAN DEFAULT FALSE,
+	///        extnValue         OCTET STRING }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector vec = new Asn1EncodableVector(ordering.Size());
 		Enumeration<object> e = ordering.Elements();
@@ -223,12 +209,16 @@ public partial class Extensions : Asn1Encodable {
 		}
 	}
 
-	public virtual DerObjectIdentifier[] GetNonCriticalExtensionOids() {
-		return GetExtensionOids(false);
+	public virtual DerObjectIdentifier[] NonCriticalExtensionOids {
+		get {
+			return GetExtensionOids(false);
+		}
 	}
 
-	public virtual DerObjectIdentifier[] GetCriticalExtensionOids() {
-		return GetExtensionOids(true);
+	public virtual DerObjectIdentifier[] CriticalExtensionOids {
+		get {
+			return GetExtensionOids(true);
+		}
 	}
 
 	public virtual bool HasAnyCriticalExtensions() {

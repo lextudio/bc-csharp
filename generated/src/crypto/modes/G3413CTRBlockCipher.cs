@@ -2,14 +2,13 @@ namespace Org.BouncyCastle.Crypto.Modes;
 
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
+using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using StreamBlockCipher = Org.BouncyCastle.Crypto.StreamBlockCipher;
 
-/*
- * implements the GOST 3412 2015 CTR counter mode (GCTR).
- */
+/// <summary>implements the GOST 3412 2015 CTR counter mode (GCTR).</summary>
 public partial class G3413ctrBlockCipher : StreamBlockCipher {
 	private readonly int s;
 
@@ -27,22 +26,20 @@ public partial class G3413ctrBlockCipher : StreamBlockCipher {
 
 	private bool initialized;
 
-	/*
-	 * Basic constructor.
-	 *
-	 * @param cipher the block cipher to be used as the basis of the
-	 *               counter mode (must have a 64 bit block size).
-	 */
+	/// <summary>Basic constructor.</summary>
+	/// <param name="cipher">
+	/// the block cipher to be used as the basis of the
+	///               counter mode (must have a 64 bit block size).
+	/// </param>
 	public G3413ctrBlockCipher(IBlockCipher cipher) : this(cipher, cipher.GetBlockSize() * 8) {
 	}
 
-	/*
-	 * Basic constructor.
-	 *
-	 * @param cipher       the block cipher to be used as the basis of the
-	 *                     counter mode (must have a 64 bit block size).
-	 * @param bitBlockSize basic unit (defined as s)
-	 */
+	/// <summary>Basic constructor.</summary>
+	/// <param name="cipher">
+	/// the block cipher to be used as the basis of the
+	///                     counter mode (must have a 64 bit block size).
+	/// </param>
+	/// <param name="bitBlockSize">basic unit (defined as s)</param>
 	public G3413ctrBlockCipher(IBlockCipher cipher, int bitBlockSize) : base(cipher) {
 		if (bitBlockSize < 0 || bitBlockSize > cipher.GetBlockSize() * 8) {
 			throw new System.ArgumentException("Parameter bitBlockSize must be in range 0 < bitBlockSize <= " + cipher.GetBlockSize() * 8);
@@ -53,22 +50,25 @@ public partial class G3413ctrBlockCipher : StreamBlockCipher {
 		CTR = new byte[blockSize];
 	}
 
-	/*
-	 * Initialise the cipher and, possibly, the initialisation vector (IV).
-	 * If an IV isn't passed as part of the parameter, the IV will be all zeros.
-	 * An IV which is too short is handled in FIPS compliant fashion.
-	 *
-	 * @param encrypting if true the cipher is initialised for
-	 *                   encryption, if false for decryption.
-	 * @param params     the key and other data required by the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>
+	/// Initialise the cipher and, possibly, the initialisation vector (IV).
+	/// If an IV isn't passed as part of the parameter, the IV will be all zeros.
+	/// An IV which is too short is handled in FIPS compliant fashion.
+	/// </summary>
+	/// <param name="encrypting">
+	/// if true the cipher is initialised for
+	///                   encryption, if false for decryption.
+	/// </param>
+	/// <param name="params">the key and other data required by the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public override void Init(bool encrypting, ICipherParameters @params) {
 		if (@params is ParametersWithIV) {
 			ParametersWithIV ivParam = (ParametersWithIV)@params;
 			InitArrays();
-			IV = Arrays.Clone(ivParam.GetIV());
+			IV = Arrays.Clone(ivParam.IV);
 			if (IV.Length != blockSize / 2) {
 				throw new System.ArgumentException("Parameter IV length must be == blockSize/2");
 			}
@@ -97,40 +97,37 @@ public partial class G3413ctrBlockCipher : StreamBlockCipher {
 		buf = new byte[s];
 	}
 
-	/*
-	 * return the algorithm name and mode.
-	 *
-	 * @return the name of the underlying algorithm followed by "/GCTR"
-	 * and the block size in bits
-	 */
+	/// <summary>return the algorithm name and mode.</summary>
+	/// <returns>
+	/// the name of the underlying algorithm followed by "/GCTR"
+	/// and the block size in bits
+	/// </returns>
 	public override string AlgorithmName {
 		get {
 			return cipher.AlgorithmName + "/GCTR";
 		}
 	}
 
-	/*
-	 * return the block size we are operating at (in bytes).
-	 *
-	 * @return the block size we are operating at (in bytes).
-	 */
+	/// <summary>return the block size we are operating at (in bytes).</summary>
+	/// <returns>the block size we are operating at (in bytes).</returns>
 	public override int GetBlockSize() {
 		return s;
 	}
 
-	/*
-	 * Process one block of input from the array in and write it to
-	 * the out array.
-	 *
-	 * @param in     the array containing the input data.
-	 * @param inOff  offset into the in array the data starts at.
-	 * @param out    the array the output data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 * @return the number of bytes processed and produced.
-	 * @throws DataLengthException if there isn't enough data in in, or
-	 * space in out.
-	 * @throws IllegalStateException if the cipher isn't initialised.
-	 */
+	/// <summary>
+	/// Process one block of input from the array in and write it to
+	/// the out array.
+	/// </summary>
+	/// <param name="in">the array containing the input data.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="out">the array the output data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
+	/// <returns>the number of bytes processed and produced.</returns>
+	/// <exception cref="DataLengthException">
+	/// if there isn't enough data in in, or
+	/// space in out.
+	/// </exception>
+	/// <remarks>Throws <c>IllegalStateException</c> if the cipher isn't initialised.</remarks>
 	public override int ProcessBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		ProcessBytes(@in, inOff, s, @out, outOff);
 		return s;
@@ -165,10 +162,10 @@ public partial class G3413ctrBlockCipher : StreamBlockCipher {
 		return Gost3413CipherUtil.MSB(encryptedCTR, s);
 	}
 
-	/*
-	 * reset the feedback vector back to the IV and reset the underlying
-	 * cipher.
-	 */
+	/// <summary>
+	/// reset the feedback vector back to the IV and reset the underlying
+	/// cipher.
+	/// </summary>
 	public override void Reset() {
 		if (initialized) {
 			JavaSystem.Arraycopy(IV, 0, CTR, 0, IV.Length);

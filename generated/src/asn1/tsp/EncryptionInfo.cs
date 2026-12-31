@@ -8,43 +8,37 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DLSequence = Org.BouncyCastle.Asn1.DLSequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
-/*
- * Implementation of the EncryptionInfo element defined in RFC 4998:
- * <p>
- * 1988 ASN.1 EncryptionInfo
- * <p>
- * EncryptionInfo       ::=     SEQUENCE {
- * encryptionInfoType     OBJECT IDENTIFIER,
- * encryptionInfoValue    ANY DEFINED BY encryptionInfoType
- * }
- * <p>
- * 1997-ASN.1 EncryptionInfo
- * <p>
- * EncryptionInfo       ::=     SEQUENCE {
- * encryptionInfoType   ENCINFO-TYPE.&amp;id
- * ({SupportedEncryptionAlgorithms}),
- * encryptionInfoValue  ENCINFO-TYPE.&amp;Type
- * ({SupportedEncryptionAlgorithms}{&#064;encryptionInfoType})
- * }
- * <p>
- * ENCINFO-TYPE ::= TYPE-IDENTIFIER
- * <p>
- * SupportedEncryptionAlgorithms ENCINFO-TYPE ::= {...}
- */
+/// <summary>Implementation of the EncryptionInfo element defined in RFC 4998:</summary>
+/// <remarks>
+/// <para>
+/// 1988 ASN.1 EncryptionInfo
+/// </para><para>
+/// EncryptionInfo       ::=     SEQUENCE {
+/// encryptionInfoType     OBJECT IDENTIFIER,
+/// encryptionInfoValue    ANY DEFINED BY encryptionInfoType
+/// }
+/// </para><para>
+/// 1997-ASN.1 EncryptionInfo
+/// </para><para>
+/// EncryptionInfo       ::=     SEQUENCE {
+/// encryptionInfoType   ENCINFO-TYPE.&amp;id
+/// ({SupportedEncryptionAlgorithms}),
+/// encryptionInfoValue  ENCINFO-TYPE.&amp;Type
+/// ({SupportedEncryptionAlgorithms}{&#064;encryptionInfoType})
+/// }
+/// </para><para>
+/// ENCINFO-TYPE ::= TYPE-IDENTIFIER
+/// </para><para>
+/// SupportedEncryptionAlgorithms ENCINFO-TYPE ::= {...}</para>
+/// </remarks>
 public partial class EncryptionInfo : Asn1Encodable {
-	/*
-	 * The OID for EncryptionInfo type.
-	 */
+	/// <summary>The OID for EncryptionInfo type.</summary>
 	private DerObjectIdentifier encryptionInfoType;
 
-	/*
-	 * The value of EncryptionInfo
-	 */
+	/// <summary>The value of EncryptionInfo</summary>
 	private Asn1Encodable encryptionInfoValue;
 
-	/*
-	 * @deprecated Use {@link EncryptionInfo#getInstance(Object)} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="EncryptionInfo.GetInstance"/> instead.</remarks>
 	public static EncryptionInfo GetInstance(Asn1Encodable obj) {
 		return GetInstance((object)obj);
 	}

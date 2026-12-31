@@ -3,27 +3,25 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using TlsCertificateRole = Org.BouncyCastle.Tls.Crypto.TlsCertificateRole;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
-using TlsEncryptor = Org.BouncyCastle.Tls.Crypto.TlsEncryptor;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsEncryptor = Org.BouncyCastle.Tls.Crypto.ITlsEncryptor;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * (D)TLS RSA key exchange.
- */
+/// <summary>(D)TLS RSA key exchange.</summary>
 public partial class TlsRsaKeyExchange : AbstractTlsKeyExchange {
 	private static int CheckKeyExchange(int keyExchange) {
 		switch (keyExchange) {
-		case KeyExchangeAlgorithm.RSA:
+		case KeyExchangeAlgorithm.Rsa:
 			return keyExchange;
 		default:
 			throw new System.ArgumentException("unsupported key exchange algorithm");
 		}
 	}
 
-	protected TlsCredentialedDecryptor m_serverCredentials = null;
+	protected ITlsCredentialedDecryptor m_serverCredentials = null;
 
-	protected TlsEncryptor m_serverEncryptor;
+	protected ITlsEncryptor m_serverEncryptor;
 
-	protected TlsSecret m_preMasterSecret;
+	protected ITlsSecret m_preMasterSecret;
 
 	public TlsRsaKeyExchange(int keyExchange) : base(CheckKeyExchange(keyExchange)) {
 	}
@@ -32,7 +30,7 @@ public partial class TlsRsaKeyExchange : AbstractTlsKeyExchange {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public override void ProcessServerCredentials(TlsCredentials serverCredentials) {
+	public override void ProcessServerCredentials(ITlsCredentials serverCredentials) {
 		this.m_serverCredentials = TlsUtilities.RequireDecryptorCredentials(serverCredentials);
 	}
 
@@ -40,11 +38,13 @@ public partial class TlsRsaKeyExchange : AbstractTlsKeyExchange {
 		this.m_serverEncryptor = serverCertificate.GetCertificateAt(0).CreateEncryptor(TlsCertificateRole.RsaEncryption);
 	}
 
-	public override short[] GetClientCertificateTypes() {
-		return new short[] { ClientCertificateType.rsa_sign, ClientCertificateType.dss_sign, ClientCertificateType.ecdsa_sign };
+	public override short[] ClientCertificateTypes {
+		get {
+			return new short[] { ClientCertificateType.rsa_sign, ClientCertificateType.dss_sign, ClientCertificateType.ecdsa_sign };
+		}
 	}
 
-	public override void ProcessClientCredentials(TlsCredentials clientCredentials) {
+	public override void ProcessClientCredentials(ITlsCredentials clientCredentials) {
 		TlsUtilities.RequireSignerCredentials(clientCredentials);
 	}
 
@@ -59,8 +59,8 @@ public partial class TlsRsaKeyExchange : AbstractTlsKeyExchange {
 		this.m_preMasterSecret = m_serverCredentials.Decrypt(new TlsCryptoParameters(m_context), encryptedPreMasterSecret);
 	}
 
-	public override TlsSecret GeneratePreMasterSecret() {
-		TlsSecret tmp = this.m_preMasterSecret;
+	public override ITlsSecret GeneratePreMasterSecret() {
+		ITlsSecret tmp = this.m_preMasterSecret;
 		this.m_preMasterSecret = null;
 		return tmp;
 	}

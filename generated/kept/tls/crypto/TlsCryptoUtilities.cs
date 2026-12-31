@@ -16,7 +16,7 @@ namespace Org.BouncyCastle.Tls.Crypto
         private static readonly byte[] Tls13Prefix = new byte[] { 0x74, 0x6c, 0x73, 0x31, 0x33, 0x20 };
 
         /// <exception cref="IOException"/>
-        public static TlsSecret HkdfExpandLabel(TlsSecret secret, int cryptoHashAlgorithm, ReadOnlySpan<char> label,
+        public static ITlsSecret HkdfExpandLabel(ITlsSecret secret, int cryptoHashAlgorithm, ReadOnlySpan<char> label,
             ReadOnlySpan<byte> context, int length)
         {
             int labelLength = label.Length;

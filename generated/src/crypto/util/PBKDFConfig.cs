@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Crypto.Utilities;
 using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
-/*
- * Base class for PBKDF configs.
- */
+/// <summary>Base class for PBKDF configs.</summary>
 public abstract partial class PbkdfConfig {
 	private readonly DerObjectIdentifier algorithm;
 
@@ -13,7 +11,9 @@ public abstract partial class PbkdfConfig {
 		this.algorithm = algorithm;
 	}
 
-	public virtual DerObjectIdentifier GetAlgorithm() {
-		return algorithm;
+	public virtual DerObjectIdentifier Algorithm {
+		get {
+			return algorithm;
+		}
 	}
 }

@@ -6,9 +6,7 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IEntropySource = Org.BouncyCastle.Crypto.IEntropySource;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
-/*
- * A SP800-90A Hash DRBG.
- */
+/// <summary>A SP800-90A Hash DRBG.</summary>
 public partial class HashSP800Drbg : ISP80090Drbg {
 	private static readonly byte[] ONE;
 
@@ -32,22 +30,20 @@ public partial class HashSP800Drbg : ISP80090Drbg {
 
 	private int _seedLength;
 
-	/*
-	 * Construct a SP800-90A Hash DRBG.
-	 * <p>
-	 * Minimum entropy requirement is the security strength requested.
-	 * </p>
-	 * @param digest  source digest to use for DRB stream.
-	 * @param securityStrength security strength required (in bits)
-	 * @param entropySource source of entropy to use for seeding/reseeding.
-	 * @param personalizationString personalization string to distinguish this DRBG (may be null).
-	 * @param nonce nonce to further distinguish this DRBG. SP 800-90A Rev. 1 sec. 8.6.7 requires either a
-	 * value with at least (securityStrength / 2) bits of entropy, or a value expected to repeat no more often
-	 * than a (securityStrength / 2)-bit random string would. The nonce may be null if the entropy source
-	 * supplies the nonce's entropy along with the entropy input, that is, at least (3 * securityStrength / 2)
-	 * bits on each request (SP 800-90A Rev. 1 sec. 8.6.7 and 9.1). A null nonce with an entropy source
-	 * supplying less is still accepted, but the DRBG is then not compliant; this is not checked.
-	 */
+	/// <summary>Construct a SP800-90A Hash DRBG.</summary>
+	/// <param name="digest">source digest to use for DRB stream.</param>
+	/// <param name="securityStrength">security strength required (in bits)</param>
+	/// <param name="entropySource">source of entropy to use for seeding/reseeding.</param>
+	/// <param name="personalizationString">personalization string to distinguish this DRBG (may be null).</param>
+	/// <param name="nonce">
+	/// nonce to further distinguish this DRBG. SP 800-90A Rev. 1 sec. 8.6.7 requires either a
+	/// value with at least (securityStrength / 2) bits of entropy, or a value expected to repeat no more often
+	/// than a (securityStrength / 2)-bit random string would. The nonce may be null if the entropy source
+	/// supplies the nonce's entropy along with the entropy input, that is, at least (3 * securityStrength / 2)
+	/// bits on each request (SP 800-90A Rev. 1 sec. 8.6.7 and 9.1). A null nonce with an entropy source
+	/// supplying less is still accepted, but the DRBG is then not compliant; this is not checked.
+	/// </param>
+	/// <remarks>Minimum entropy requirement is the security strength requested.</remarks>
 	public HashSP800Drbg(IDigest digest, int securityStrength, IEntropySource entropySource, byte[] personalizationString, byte[] nonce) {
 		if (securityStrength > Utils.GetMaxSecurityStrength(digest)) {
 			throw new System.ArgumentException("Requested security strength is not supported by the derivation function");
@@ -76,26 +72,19 @@ public partial class HashSP800Drbg : ISP80090Drbg {
 		_reseedCounter = 1;
 	}
 
-	/*
-	 * Return the block size (in bits) of the DRBG.
-	 *
-	 * @return the number of bits produced on each internal round of the DRBG.
-	 */
+	/// <summary>Return the block size (in bits) of the DRBG.</summary>
+	/// <returns>the number of bits produced on each internal round of the DRBG.</returns>
 	public virtual int BlockSize {
 		get {
 			return _digest.GetDigestSize() * 8;
 		}
 	}
 
-	/*
-	 * Populate a passed in array with random data.
-	 *
-	 * @param output output array for generated bits.
-	 * @param additionalInput additional input to be added to the DRBG in this step.
-	 * @param predictionResistant true if a reseed should be forced, false otherwise.
-	 *
-	 * @return number of bits generated, -1 if a reseed required.
-	 */
+	/// <summary>Populate a passed in array with random data.</summary>
+	/// <param name="output">output array for generated bits.</param>
+	/// <param name="additionalInput">additional input to be added to the DRBG in this step.</param>
+	/// <param name="predictionResistant">true if a reseed should be forced, false otherwise.</param>
+	/// <returns>number of bits generated, -1 if a reseed required.</returns>
 	public virtual int Generate(byte[] output, int outputOff, int outputLen, byte[] additionalInput, bool predictionResistant) {
 		Arrays.ValidateSegment(output, outputOff, outputLen);
 		if (outputOff == 0 && outputLen == output.Length) {
@@ -192,11 +181,8 @@ public partial class HashSP800Drbg : ISP80090Drbg {
 		}
 	}
 
-	/*
-	 * Reseed the DRBG.
-	 *
-	 * @param additionalInput additional input to be added to the DRBG in this step.
-	 */
+	/// <summary>Reseed the DRBG.</summary>
+	/// <param name="additionalInput">additional input to be added to the DRBG in this step.</param>
 	public virtual void Reseed(byte[] additionalInput) {
 		// 1. seed_material = 0x01 || V || entropy_input || additional_input.
 		//

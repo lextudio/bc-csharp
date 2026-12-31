@@ -6,36 +6,37 @@ using Asn1EncodableVector = Org.BouncyCastle.Asn1.Asn1EncodableVector;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
-using BCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.BCObjectIdentifiers;
+using IBCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.IBCObjectIdentifiers;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * Descriptor for a related certificate, as defined by
- * draft-ietf-lamps-certdiscovery-04 (A Mechanism for X.509 Certificate Discovery).
- * Carried as the value of an {@link OtherName} (type-id
- * {@link BCObjectIdentifiers#id_on_relatedCertificateDescriptor}) inside the
- * {@code accessLocation} GeneralName of an {@link AccessDescription} whose
- * {@code accessMethod} is
- * {@link BCObjectIdentifiers#id_ad_certDiscovery}, sitting in turn inside
- * the SubjectInfoAccess extension ({@link Extension#subjectInfoAccess}).
- *
- * <pre>
- *     RelatedCertificateDescriptor ::= SEQUENCE {
- *         method               CertDiscoveryMethod,
- *         signatureAlgorithm   [0] AlgorithmIdentifier{SIGNATURE-ALGORITHM, {...}} OPTIONAL,
- *         publicKeyAlgorithm   [1] AlgorithmIdentifier{PUBLIC-KEY, {...}} OPTIONAL,
- *         certHash             [2] RelatedCertificate OPTIONAL
- *     }
- * </pre>
- *
- * The module is defined with EXPLICIT TAGS, so the three optional fields are
- * explicitly tagged. {@code certHash} is the RFC 9763 {@link RelatedCertificate}
- * structure, a hash over the entire Referenced Certificate. The draft requires
- * that none of the optional fields is present when the method is
- * {@code byInclusion}; this class carries what it is given and leaves that
- * rule to the caller.
- */
+/// <summary>
+/// Descriptor for a related certificate, as defined by
+/// draft-ietf-lamps-certdiscovery-04 (A Mechanism for X.509 Certificate Discovery).
+/// Carried as the value of an <see cref="OtherName"/> (type-id
+/// <see cref="IBCObjectIdentifiers.id_on_relatedCertificateDescriptor"/>) inside the
+/// <c>accessLocation</c> GeneralName of an <see cref="AccessDescription"/> whose
+/// <c>accessMethod</c> is
+/// <see cref="IBCObjectIdentifiers.id_ad_certDiscovery"/>, sitting in turn inside
+/// the SubjectInfoAccess extension (<see cref="Extension.subjectInfoAccess"/>).
+/// </summary>
+/// <remarks>
+/// <code>
+///     RelatedCertificateDescriptor ::= SEQUENCE {
+///         method               CertDiscoveryMethod,
+///         signatureAlgorithm   [0] AlgorithmIdentifier{SIGNATURE-ALGORITHM, {...}} OPTIONAL,
+///         publicKeyAlgorithm   [1] AlgorithmIdentifier{PUBLIC-KEY, {...}} OPTIONAL,
+///         certHash             [2] RelatedCertificate OPTIONAL
+///     }
+/// </code>
+///
+/// The module is defined with EXPLICIT TAGS, so the three optional fields are
+/// explicitly tagged. <c>certHash</c> is the RFC 9763 <see cref="RelatedCertificate"/>
+/// structure, a hash over the entire Referenced Certificate. The draft requires
+/// that none of the optional fields is present when the method is
+/// <c>byInclusion</c>; this class carries what it is given and leaves that
+/// rule to the caller.
+/// </remarks>
 public partial class RelatedCertificateDescriptor : Asn1Encodable {
 	private readonly CertDiscoveryMethod method;
 
@@ -104,27 +105,28 @@ public partial class RelatedCertificateDescriptor : Asn1Encodable {
 		return new RelatedCertificateDescriptor(Asn1Sequence.GetInstance(obj));
 	}
 
-	/*
-	 * Walk the SubjectInfoAccess extension of the supplied {@link Extensions}
-	 * and return every {@link RelatedCertificateDescriptor} it carries (each
-	 * AccessDescription whose accessMethod is
-	 * {@link BCObjectIdentifiers#id_ad_certDiscovery} and whose accessLocation
-	 * is an OtherName of type
-	 * {@link BCObjectIdentifiers#id_on_relatedCertificateDescriptor}).
-	 *
-	 * @return an array, never {@code null}; empty when the extension is
-	 *         absent or carries no certificate-discovery descriptors.
-	 */
+	/// <summary>
+	/// Walk the SubjectInfoAccess extension of the supplied <see cref="Extensions"/>
+	/// and return every <see cref="RelatedCertificateDescriptor"/> it carries (each
+	/// AccessDescription whose accessMethod is
+	/// <see cref="IBCObjectIdentifiers.id_ad_certDiscovery"/> and whose accessLocation
+	/// is an OtherName of type
+	/// <see cref="IBCObjectIdentifiers.id_on_relatedCertificateDescriptor"/>).
+	/// </summary>
+	/// <returns>
+	/// an array, never <c>null</c>; empty when the extension is
+	///         absent or carries no certificate-discovery descriptors.
+	/// </returns>
 	public static RelatedCertificateDescriptor[] FromExtensions(Extensions extensions) {
 		Asn1Encodable extValue = Extensions.GetExtensionParsedValue(extensions, Extension.subjectInfoAccess);
 		if (extValue == null) {
 			return new RelatedCertificateDescriptor[0];
 		}
-		AccessDescription[] descriptions = AuthorityInformationAccess.GetInstance(extValue).GetAccessDescriptions();
+		AccessDescription[] descriptions = AuthorityInformationAccess.GetInstance(extValue).AccessDescriptions;
 		List<object> collected = new ArrayList<object>();
 		for (int i = 0; i != descriptions.Length; i++) {
 			AccessDescription ad = descriptions[i];
-			if (!BCObjectIdentifiers.id_ad_certDiscovery.Equals(ad.AccessMethod)) {
+			if (!IBCObjectIdentifiers.id_ad_certDiscovery.Equals(ad.AccessMethod)) {
 				continue;
 			}
 			GeneralName accessLocation = ad.AccessLocation;
@@ -132,7 +134,7 @@ public partial class RelatedCertificateDescriptor : Asn1Encodable {
 				continue;
 			}
 			OtherName otherName = OtherName.GetInstance(accessLocation.Name);
-			if (!BCObjectIdentifiers.id_on_relatedCertificateDescriptor.Equals(otherName.TypeID)) {
+			if (!IBCObjectIdentifiers.id_on_relatedCertificateDescriptor.Equals(otherName.TypeID)) {
 				continue;
 			}
 			collected.Add(GetInstance(otherName.Value));
@@ -140,24 +142,30 @@ public partial class RelatedCertificateDescriptor : Asn1Encodable {
 		return (RelatedCertificateDescriptor[])collected.ToArray(new RelatedCertificateDescriptor[collected.Size()]);
 	}
 
-	public virtual CertDiscoveryMethod GetMethod() {
-		return method;
+	public virtual CertDiscoveryMethod Method {
+		get {
+			return method;
+		}
 	}
 
 	public virtual AlgorithmIdentifier GetSignatureAlgorithm() {
 		return signatureAlgorithm;
 	}
 
-	public virtual AlgorithmIdentifier GetPublicKeyAlgorithm() {
-		return publicKeyAlgorithm;
+	public virtual AlgorithmIdentifier PublicKeyAlgorithm {
+		get {
+			return publicKeyAlgorithm;
+		}
 	}
 
-	/*
-	 * Return the RFC 9763 hash of the Referenced Certificate, or {@code null}
-	 * if absent.
-	 */
-	public virtual RelatedCertificate GetCertHash() {
-		return certHash;
+	/// <summary>
+	/// Return the RFC 9763 hash of the Referenced Certificate, or <c>null</c>
+	/// if absent.
+	/// </summary>
+	public virtual RelatedCertificate CertHash {
+		get {
+			return certHash;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

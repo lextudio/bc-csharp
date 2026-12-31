@@ -21,11 +21,11 @@ public partial class RsaesoaePparams : Asn1Encodable {
 
 	private AlgorithmIdentifier pSourceAlgorithm;
 
-	public static readonly AlgorithmIdentifier DEFAULT_HASH_ALGORITHM = new AlgorithmIdentifier(IOiwObjectIdentifiers.idSHA1, DerNull.Instance);
+	public static readonly AlgorithmIdentifier DefaultHashAlgorithm = new AlgorithmIdentifier(IOiwObjectIdentifiers.idSHA1, DerNull.Instance);
 
-	public static readonly AlgorithmIdentifier DEFAULT_MASK_GEN_FUNCTION = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdMgf1, DEFAULT_HASH_ALGORITHM);
+	public static readonly AlgorithmIdentifier DefaultMaskGenFunction = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, DefaultHashAlgorithm);
 
-	public static readonly AlgorithmIdentifier DEFAULT_P_SOURCE_ALGORITHM = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdPSpecified, new DerOctetString(new byte[0]));
+	public static readonly AlgorithmIdentifier DefaultPSourceAlgorithm = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdPSpecified, new DerOctetString(new byte[0]));
 
 	public static RsaesoaePparams GetInstance(object obj) {
 		if (obj is RsaesoaePparams) {
@@ -37,13 +37,11 @@ public partial class RsaesoaePparams : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * The default version
-	 */
+	/// <summary>The default version</summary>
 	public RsaesoaePparams() {
-		hashAlgorithm = DEFAULT_HASH_ALGORITHM;
-		maskGenAlgorithm = DEFAULT_MASK_GEN_FUNCTION;
-		pSourceAlgorithm = DEFAULT_P_SOURCE_ALGORITHM;
+		hashAlgorithm = DefaultHashAlgorithm;
+		maskGenAlgorithm = DefaultMaskGenFunction;
+		pSourceAlgorithm = DefaultPSourceAlgorithm;
 	}
 
 	public RsaesoaePparams(AlgorithmIdentifier hashAlgorithm, AlgorithmIdentifier maskGenAlgorithm, AlgorithmIdentifier pSourceAlgorithm) {
@@ -53,12 +51,12 @@ public partial class RsaesoaePparams : Asn1Encodable {
 	}
 
 	private RsaesoaePparams(Asn1Sequence seq) {
-		hashAlgorithm = DEFAULT_HASH_ALGORITHM;
-		maskGenAlgorithm = DEFAULT_MASK_GEN_FUNCTION;
-		pSourceAlgorithm = DEFAULT_P_SOURCE_ALGORITHM;
+		hashAlgorithm = DefaultHashAlgorithm;
+		maskGenAlgorithm = DefaultMaskGenFunction;
+		pSourceAlgorithm = DefaultPSourceAlgorithm;
 		int lastTagNo = -1;
 		for (int i = 0; i != seq.Count; i++) {
-			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 			if (o.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + o.TagNo + "] repeated or out of order");
 			}
@@ -83,56 +81,60 @@ public partial class RsaesoaePparams : Asn1Encodable {
 		return hashAlgorithm;
 	}
 
-	public virtual AlgorithmIdentifier GetMaskGenAlgorithm() {
-		return maskGenAlgorithm;
+	public virtual AlgorithmIdentifier MaskGenAlgorithm {
+		get {
+			return maskGenAlgorithm;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetPSourceAlgorithm() {
-		return pSourceAlgorithm;
+	public virtual AlgorithmIdentifier PSourceAlgorithm {
+		get {
+			return pSourceAlgorithm;
+		}
 	}
 
 	public virtual RsaesoaePparams WithDefaultPSource() {
-		if (DEFAULT_P_SOURCE_ALGORITHM == pSourceAlgorithm) {
+		if (DefaultPSourceAlgorithm == pSourceAlgorithm) {
 			return this;
 		}
-		return new RsaesoaePparams(hashAlgorithm, maskGenAlgorithm, DEFAULT_P_SOURCE_ALGORITHM);
+		return new RsaesoaePparams(hashAlgorithm, maskGenAlgorithm, DefaultPSourceAlgorithm);
 	}
 
-	/*
-	 * <pre>
-	 *  RSAES-OAEP-params ::= SEQUENCE {
-	 *     hashAlgorithm      [0] OAEP-PSSDigestAlgorithms     DEFAULT sha1,
-	 *     maskGenAlgorithm   [1] PKCS1MGFAlgorithms  DEFAULT mgf1SHA1,
-	 *     pSourceAlgorithm   [2] PKCS1PSourceAlgorithms  DEFAULT pSpecifiedEmpty
-	 *   }
-	 *
-	 *   OAEP-PSSDigestAlgorithms    ALGORITHM-IDENTIFIER ::= {
-	 *     { OID id-sha1 PARAMETERS NULL   }|
-	 *     { OID id-sha256 PARAMETERS NULL }|
-	 *     { OID id-sha384 PARAMETERS NULL }|
-	 *     { OID id-sha512 PARAMETERS NULL },
-	 *     ...  -- Allows for future expansion --
-	 *   }
-	 *   PKCS1MGFAlgorithms    ALGORITHM-IDENTIFIER ::= {
-	 *     { OID id-mgf1 PARAMETERS OAEP-PSSDigestAlgorithms },
-	 *    ...  -- Allows for future expansion --
-	 *   }
-	 *   PKCS1PSourceAlgorithms    ALGORITHM-IDENTIFIER ::= {
-	 *     { OID id-pSpecified PARAMETERS OCTET STRING },
-	 *     ...  -- Allows for future expansion --
-	 *  }
-	 * </pre>
-	 * @return the asn1 primitive representing the parameters.
-	 */
+	/// <summary>
+	/// <code>
+	///  RSAES-OAEP-params ::= SEQUENCE {
+	///     hashAlgorithm      [0] OAEP-PSSDigestAlgorithms     DEFAULT sha1,
+	///     maskGenAlgorithm   [1] PKCS1MGFAlgorithms  DEFAULT mgf1SHA1,
+	///     pSourceAlgorithm   [2] PKCS1PSourceAlgorithms  DEFAULT pSpecifiedEmpty
+	///   }
+	///
+	///   OAEP-PSSDigestAlgorithms    ALGORITHM-IDENTIFIER ::= {
+	///     { OID id-sha1 PARAMETERS NULL   }|
+	///     { OID id-sha256 PARAMETERS NULL }|
+	///     { OID id-sha384 PARAMETERS NULL }|
+	///     { OID id-sha512 PARAMETERS NULL },
+	///     ...  -- Allows for future expansion --
+	///   }
+	///   PKCS1MGFAlgorithms    ALGORITHM-IDENTIFIER ::= {
+	///     { OID id-mgf1 PARAMETERS OAEP-PSSDigestAlgorithms },
+	///    ...  -- Allows for future expansion --
+	///   }
+	///   PKCS1PSourceAlgorithms    ALGORITHM-IDENTIFIER ::= {
+	///     { OID id-pSpecified PARAMETERS OCTET STRING },
+	///     ...  -- Allows for future expansion --
+	///  }
+	/// </code>
+	/// </summary>
+	/// <returns>the asn1 primitive representing the parameters.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
-		if (!hashAlgorithm.Equals(DEFAULT_HASH_ALGORITHM)) {
+		if (!hashAlgorithm.Equals(DefaultHashAlgorithm)) {
 			v.Add(new DerTaggedObject(true, 0, hashAlgorithm));
 		}
-		if (!maskGenAlgorithm.Equals(DEFAULT_MASK_GEN_FUNCTION)) {
+		if (!maskGenAlgorithm.Equals(DefaultMaskGenFunction)) {
 			v.Add(new DerTaggedObject(true, 1, maskGenAlgorithm));
 		}
-		if (!pSourceAlgorithm.Equals(DEFAULT_P_SOURCE_ALGORITHM)) {
+		if (!pSourceAlgorithm.Equals(DefaultPSourceAlgorithm)) {
 			v.Add(new DerTaggedObject(true, 2, pSourceAlgorithm));
 		}
 		return new DerSequence(v);

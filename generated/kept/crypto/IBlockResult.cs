@@ -34,6 +34,6 @@ namespace Org.BouncyCastle.Crypto
          * This method should be obsoleted and documented as actually returning the exact value.
          */
         /// <summary>Return an upper limit for the size of the result.</summary>
-        int GetMaxResultLength();
+        int MaxResultLength { get; }
     }
 }

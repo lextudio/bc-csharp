@@ -40,21 +40,22 @@ public partial class SP800SecureRandom : SecureRandom {
 		}
 	}
 
-	public override string GetAlgorithm() {
-		return drbgProvider.GetAlgorithm();
+	public override string Algorithm {
+		get {
+			return drbgProvider.GetAlgorithm();
+		}
 	}
 
 	public override void NextBytes(byte[] bytes) {
 		NextBytes(bytes, (byte[])(null));
 	}
 
-	/*
-	 * Generate a user-specified number of random bytes, passing additional input to the DRBG.
-	 *
-	 * @param bytes the array to be filled in with random bytes.
-	 * @param additionalInput optional additional input for the DRBG, may be null (cast a literal null to byte[], as
-	 *                        Java 9 and later also have SecureRandom.nextBytes(byte[], SecureRandomParameters)).
-	 */
+	/// <summary>Generate a user-specified number of random bytes, passing additional input to the DRBG.</summary>
+	/// <param name="bytes">the array to be filled in with random bytes.</param>
+	/// <param name="additionalInput">
+	/// optional additional input for the DRBG, may be null (cast a literal null to byte[], as
+	///                        Java 9 and later also have SecureRandom.nextBytes(byte[], SecureRandomParameters)).
+	/// </param>
 	public virtual void NextBytes(byte[] bytes, byte[] additionalInput) {
 		lock (this) {
 			if (drbg == null) {
@@ -72,11 +73,8 @@ public partial class SP800SecureRandom : SecureRandom {
 		return EntropyUtilities.GenerateSeed(entropySource, numBytes);
 	}
 
-	/*
-	 * Force a reseed of the DRBG
-	 *
-	 * @param additionalInput optional additional input
-	 */
+	/// <summary>Force a reseed of the DRBG</summary>
+	/// <param name="additionalInput">optional additional input</param>
 	public virtual void Reseed(byte[] additionalInput) {
 		lock (this) {
 			if (drbg == null) {

@@ -21,7 +21,7 @@ public partial class SlhDsaKeyPairGenerator : IAsymmetricCipherKeyPairGenerator 
 	public virtual void Init(KeyGenerationParameters param) {
 		random = param.Random;
 		parameters = ((SlhDsaKeyGenerationParameters)param).Parameters;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("SLH-DSAKeyGen", parameters.GetClassicalSecurityStrength(), parameters, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("SLH-DSAKeyGen", parameters.ClassicalSecurityStrength, parameters, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair InternalGenerateKeyPair(byte[] skSeed, byte[] skPrf, byte[] pkSeed) {
@@ -29,9 +29,9 @@ public partial class SlhDsaKeyPairGenerator : IAsymmetricCipherKeyPairGenerator 
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
-		byte[] skSeed = Sec_rand(parameters.GetN());
-		byte[] skPrf = Sec_rand(parameters.GetN());
-		byte[] pkSeed = Sec_rand(parameters.GetN());
+		byte[] skSeed = Sec_rand(parameters.N);
+		byte[] skPrf = Sec_rand(parameters.N);
+		byte[] pkSeed = Sec_rand(parameters.N);
 		// the private key holds its own copies of the seeds
 		AsymmetricCipherKeyPair kp = SlhDsaEngine.ImplGenerateKeyPair(parameters, skSeed, skPrf, pkSeed);
 		Arrays.Clear(skSeed);

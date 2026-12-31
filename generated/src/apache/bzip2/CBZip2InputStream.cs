@@ -25,16 +25,11 @@ namespace Org.BouncyCastle.Utilities.Bzip2;
 using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
-/*
- * An input stream that decompresses from the BZip2 format (with the file
- * header chars) to be read as any other stream.
- *
- * @author <a href="mailto:keiron@aftexsw.com">Keiron Liddle</a>
- *
- * <b>NB:</b> note this class has been modified to read the leading BZ from the
- * start of the BZIP2 stream to make it compatible with other PGP programs.
- */
-public partial class CBZip2InputStream : InputStream, BZip2Constants {
+/// <summary>
+/// An input stream that decompresses from the BZip2 format (with the file
+/// header chars) to be read as any other stream.
+/// </summary>
+public partial class CBZip2InputStream : InputStream, IBZip2Constants {
 	/*
 	index of the last char in the block, so
 	the block size == last + 1.
@@ -62,7 +57,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 
 	private byte[] seqToUnseq = new byte[256];
 
-	private byte[] selectors = new byte[BZip2Constants.MAX_SELECTORS];
+	private byte[] selectors = new byte[IBZip2Constants.MaxSelectors];
 
 	private int[] tt;
 
@@ -74,13 +69,13 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 	 */
 	private int[] unzftab = new int[256];
 
-	private int[][] limit = Arrays.New<int>(BZip2Constants.N_GROUPS, BZip2Constants.MAX_CODE_LEN + 1);
+	private int[][] limit = Arrays.New<int>(IBZip2Constants.NGroups, IBZip2Constants.MaxCodeLen + 1);
 
-	private int[][] @base = Arrays.New<int>(BZip2Constants.N_GROUPS, BZip2Constants.MAX_CODE_LEN + 1);
+	private int[][] @base = Arrays.New<int>(IBZip2Constants.NGroups, IBZip2Constants.MaxCodeLen + 1);
 
-	private int[][] perm = Arrays.New<int>(BZip2Constants.N_GROUPS, BZip2Constants.MAX_ALPHA_SIZE);
+	private int[][] perm = Arrays.New<int>(IBZip2Constants.NGroups, IBZip2Constants.MaxAlphaSize);
 
-	private int[] minLens = new int[BZip2Constants.N_GROUPS];
+	private int[] minLens = new int[IBZip2Constants.NGroups];
 
 	private InputStream bsStream;
 
@@ -142,7 +137,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 			throw new System.IO.IOException("Invalid stream header");
 		}
 		blockSize100k = level - '0';
-		int n = BZip2Constants.baseBlockSize * blockSize100k;
+		int n = IBZip2Constants.baseBlockSize * blockSize100k;
 		ll8 = new byte[n];
 		tt = new int[n];
 		streamCRC = 0;
@@ -323,7 +318,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 		int alphaSize = nInUse + 2;
 		/* Now the selectors */
 		int nGroups = BsGetBitsSmall(3);
-		if (nGroups < 2 || nGroups > BZip2Constants.N_GROUPS) {
+		if (nGroups < 2 || nGroups > IBZip2Constants.NGroups) {
 			throw new System.InvalidOperationException();
 		}
 		int nSelectors = BsGetBits(15);
@@ -339,7 +334,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 				}
 			}
 			// Ignore declared selectors in excess of the maximum usable number
-			if (i >= BZip2Constants.MAX_SELECTORS) {
+			if (i >= IBZip2Constants.MaxSelectors) {
 				continue;
 			}
 			// Undo the MTF values for the selector.
@@ -372,7 +367,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 			int maxLen = 0;
 			int minLen = 32;
 			int curr = BsGetBitsSmall(5);
-			if ((curr < 1) | (curr > BZip2Constants.MAX_CODE_LEN)) {
+			if ((curr < 1) | (curr > IBZip2Constants.MaxCodeLen)) {
 				throw new System.InvalidOperationException();
 			}
 			for (i = 0; i < alphaSize; i++) {
@@ -380,7 +375,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 				while (markerBit != 0) {
 					int nextTwoBits = BsGetBitsSmall(2);
 					curr += 1 - (nextTwoBits & 2);
-					if ((curr < 1) | (curr > BZip2Constants.MAX_CODE_LEN)) {
+					if ((curr < 1) | (curr > IBZip2Constants.MaxCodeLen)) {
 						throw new System.InvalidOperationException();
 					}
 					markerBit = nextTwoBits & 1;
@@ -400,7 +395,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 		int i;
 		int j;
 		int nextSym;
-		int limitLast = BZip2Constants.baseBlockSize * blockSize100k;
+		int limitLast = IBZip2Constants.baseBlockSize * blockSize100k;
 		origPtr = BsGetBits(24);
 		if (origPtr > 10 + limitLast) {
 			throw new System.InvalidOperationException();
@@ -423,7 +418,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 		}
 		last = -1;
 		int groupNo = 0;
-		int groupPos = BZip2Constants.G_SIZE - 1;
+		int groupPos = IBZip2Constants.GSize - 1;
 		int groupSel = selectors[groupNo] & 0xFF;
 		int groupMinLen = minLens[groupSel];
 		int[] groupLimits = limit[groupSel];
@@ -433,7 +428,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 			int zn = groupMinLen;
 			int zvec = BsGetBits(groupMinLen);
 			while (zvec >= groupLimits[zn]) {
-				if (++zn > BZip2Constants.MAX_CODE_LEN) {
+				if (++zn > IBZip2Constants.MaxCodeLen) {
 					throw new System.InvalidOperationException();
 				}
 				zvec = (zvec << 1) | BsGetBit();
@@ -446,7 +441,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 		}
 		while (nextSym != EOB) {
 			//            if (nextSym == RUNA || nextSym == RUNB)
-			if (nextSym <= BZip2Constants.RUNB) {
+			if (nextSym <= IBZip2Constants.Runb) {
 				int n = 1;
 				int s = 0;
 				do {
@@ -460,7 +455,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 							if (++groupNo >= nSelectors) {
 								throw new System.InvalidOperationException();
 							}
-							groupPos = BZip2Constants.G_SIZE;
+							groupPos = IBZip2Constants.GSize;
 							groupSel = selectors[groupNo] & 0xFF;
 							groupMinLen = minLens[groupSel];
 							groupLimits = limit[groupSel];
@@ -471,7 +466,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 						int zn = groupMinLen;
 						int zvec = BsGetBits(groupMinLen);
 						while (zvec >= groupLimits[zn]) {
-							if (++zn > BZip2Constants.MAX_CODE_LEN) {
+							if (++zn > IBZip2Constants.MaxCodeLen) {
 								throw new System.InvalidOperationException();
 							}
 							zvec = (zvec << 1) | BsGetBit();
@@ -482,7 +477,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 						}
 						nextSym = groupPerm[permIndex];
 					}
-				} while (nextSym <= BZip2Constants.RUNB);
+				} while (nextSym <= IBZip2Constants.Runb);
 				byte ch = yy[0];
 				unzftab[ch & 0xFF] += s;
 				if (last >= limitLast - s) {
@@ -518,7 +513,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 						if (++groupNo >= nSelectors) {
 							throw new System.InvalidOperationException();
 						}
-						groupPos = BZip2Constants.G_SIZE;
+						groupPos = IBZip2Constants.GSize;
 						groupSel = selectors[groupNo] & 0xFF;
 						groupMinLen = minLens[groupSel];
 						groupLimits = limit[groupSel];
@@ -529,7 +524,7 @@ public partial class CBZip2InputStream : InputStream, BZip2Constants {
 					int zn = groupMinLen;
 					int zvec = BsGetBits(groupMinLen);
 					while (zvec >= groupLimits[zn]) {
-						if (++zn > BZip2Constants.MAX_CODE_LEN) {
+						if (++zn > IBZip2Constants.MaxCodeLen) {
 							throw new System.InvalidOperationException();
 						}
 						zvec = (zvec << 1) | BsGetBit();

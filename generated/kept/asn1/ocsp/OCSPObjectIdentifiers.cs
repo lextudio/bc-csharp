@@ -7,7 +7,7 @@ namespace Org.BouncyCastle.Asn1.Ocsp
     public abstract class OcspObjectIdentifiers
     {
         /// <summary>The object identifier <c>1.3.6.1.5.5.7.48.1</c>.</summary>
-        public static readonly DerObjectIdentifier PkixOcsp = X509ObjectIdentifiers.IdADOcsp;
+        public static readonly DerObjectIdentifier PkixOcsp = IX509ObjectIdentifiers.IdADOcsp;
 
         /// <summary>The object identifier <c>1.3.6.1.5.5.7.48.1.1</c>.</summary>
         public static readonly DerObjectIdentifier PkixOcspBasic = PkixOcsp.Branch("1");

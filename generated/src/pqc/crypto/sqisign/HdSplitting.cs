@@ -2,15 +2,15 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The splitting, the last stage of a chain of (2, 2)-isogenies, from the codomain in theta coordinates back to a
- * product of Montgomery curves: port of {@code src/hd/ref/lvlx/splitting.c}.
- * <p>
- * It applies one fixed change of coordinates (x + z, y + t, y - t, x - z), checks that the result is a product theta
- * point, and puts each factor into the Montgomery normal form ({@link EcIsogeny#thetaToMontgomery}), which is
- * deterministic.
- * </p>
- */
+/// <summary>
+/// The splitting, the last stage of a chain of (2, 2)-isogenies, from the codomain in theta coordinates back to a
+/// product of Montgomery curves: port of <c>src/hd/ref/lvlx/splitting.c</c>.
+/// </summary>
+/// <remarks>
+/// It applies one fixed change of coordinates (x + z, y + t, y - t, x - z), checks that the result is a product theta
+/// point, and puts each factor into the Montgomery normal form (<c>EcIsogeny.thetaToMontgomery</c>), which is
+/// deterministic.
+/// </remarks>
 internal sealed partial class HdSplitting {
 	private readonly Fp2Field gf;
 
@@ -24,7 +24,7 @@ internal sealed partial class HdSplitting {
 		this.theta = theta;
 	}
 
-	/* {@code splitting_change_coord_to_product_theta_struct}: P = (x + z, y + t, y - t, x - z). */
+	/// <summary><c>splitting_change_coord_to_product_theta_struct</c>: P = (x + z, y + t, y - t, x - z).</summary>
 	internal void ChangeCoordToProductThetaStruct(ThetaPoint P) {
 		Fp2 t1 = new Fp2();
 		Fp2 t2 = new Fp2();
@@ -44,10 +44,10 @@ internal sealed partial class HdSplitting {
 		gf.Fp2Copy(P.t, t4);
 	}
 
-	/*
-	 * {@code splitting_tensor_product_to_couple_point}: for a product theta point P = (x : y : z : t), the couple
-	 * res = ((x : z), (x : y)); returns false, leaving res alone, if P is not a product.
-	 */
+	/// <summary>
+	/// <c>splitting_tensor_product_to_couple_point</c>: for a product theta point P = (x : y : z : t), the couple
+	/// res = ((x : z), (x : y)); returns false, leaving res alone, if P is not a product.
+	/// </summary>
 	internal bool TensorProductToCouplePoint(ThetaCouplePoint res, ThetaPoint P) {
 		// Sanity check
 		if (!theta.IsProductThetaPoint(P)) {
@@ -60,7 +60,9 @@ internal sealed partial class HdSplitting {
 		return true;
 	}
 
-	/* {@code splitting_check_valid_theta_null_point}: whether x != 0, z != 0 and x^4 != z^4 for th = (x : z). */
+	/// <summary>
+	/// <c>splitting_check_valid_theta_null_point</c>: whether x != 0, z != 0 and x^4 != z^4 for th = (x : z).
+	/// </summary>
 	internal bool CheckValidThetaNullPoint(EcPoint th) {
 		Fp2 xx = new Fp2();
 		Fp2 zz = new Fp2();
@@ -73,14 +75,14 @@ internal sealed partial class HdSplitting {
 		return gf.Fp2IsZero(th.x) == 0 && gf.Fp2IsZero(th.z) == 0 && gf.Fp2IsEqual(xx, zz) == 0;
 	}
 
-	/*
-	 * {@code splitting_to_elliptic_product}: splits the codomain of dual theta null point dualNullPoint into
-	 * E12 = E1 x E2 and the theta points pts[0..numP) into couples P12[0..numP), each curve in normal form and its
-	 * points moved by the same isomorphism. index is the chain's mode: {@link HdChain#MODE_BOTH} computes both curves,
-	 * {@link HdChain#MODE_FIRST} only E1, {@link HdChain#MODE_SECOND} only E2 and {@link HdChain#MODE_VERIFY} E1 after
-	 * checking that the null point of E2 is valid too. dualNullPoint and pts are overwritten. Returns false if the
-	 * codomain or a point is not a product, or a null point is not valid.
-	 */
+	/// <summary>
+	/// <c>splitting_to_elliptic_product</c>: splits the codomain of dual theta null point dualNullPoint into
+	/// E12 = E1 x E2 and the theta points pts[0..numP) into couples P12[0..numP), each curve in normal form and its
+	/// points moved by the same isomorphism. index is the chain's mode: <c>HdChain.MODE_BOTH</c> computes both curves,
+	/// <c>HdChain.MODE_FIRST</c> only E1, <c>HdChain.MODE_SECOND</c> only E2 and <c>HdChain.MODE_VERIFY</c> E1 after
+	/// checking that the null point of E2 is valid too. dualNullPoint and pts are overwritten. Returns false if the
+	/// codomain or a point is not a product, or a null point is not valid.
+	/// </summary>
 	internal bool ToEllipticProduct(ThetaCoupleCurve E12, ThetaCouplePoint[] P12, ThetaPoint dualNullPoint, ThetaPoint[] pts, int numP, int index) {
 		ChangeCoordToProductThetaStruct(dualNullPoint);
 		// A valid elliptic theta null point has no zero coordinate

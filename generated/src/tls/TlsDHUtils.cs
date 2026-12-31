@@ -9,7 +9,7 @@ using DHStandardGroups = Org.BouncyCastle.Tls.Crypto.DHStandardGroups;
 using TlsDHConfig = Org.BouncyCastle.Tls.Crypto.TlsDHConfig;
 
 public partial class TlsDHUtilities {
-	public static TlsDHConfig CreateNamedDHConfig(TlsContext context, int namedGroup) {
+	public static TlsDHConfig CreateNamedDHConfig(ITlsContext context, int namedGroup) {
 		if (namedGroup < 0 || NamedGroup.GetFiniteFieldBits(namedGroup) < 1) {
 			return null;
 		}
@@ -54,11 +54,11 @@ public partial class TlsDHUtilities {
 	public static bool IsDHCipherSuite(int cipherSuite) {
 		switch (TlsUtilities.GetKeyExchangeAlgorithm(cipherSuite)) {
 		case KeyExchangeAlgorithm.DH_anon:
-		case KeyExchangeAlgorithm.DH_DSS:
-		case KeyExchangeAlgorithm.DH_RSA:
-		case KeyExchangeAlgorithm.DHE_DSS:
-		case KeyExchangeAlgorithm.DHE_PSK:
-		case KeyExchangeAlgorithm.DHE_RSA:
+		case KeyExchangeAlgorithm.DhDss:
+		case KeyExchangeAlgorithm.DhRsa:
+		case KeyExchangeAlgorithm.DheDss:
+		case KeyExchangeAlgorithm.DhePsk:
+		case KeyExchangeAlgorithm.DheRsa:
 			return true;
 		default:
 			return false;
@@ -88,7 +88,7 @@ public partial class TlsDHUtilities {
 		return null;
 	}
 
-	public static TlsDHConfig ReceiveDHConfig(TlsContext context, TlsDHGroupVerifier dhGroupVerifier, System.IO.Stream input) {
+	public static TlsDHConfig ReceiveDHConfig(ITlsContext context, ITlsDHGroupVerifier dhGroupVerifier, System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		BigInteger p = ReadDHParameter(input_);
 		BigInteger g = ReadDHParameter(input_);
@@ -103,7 +103,7 @@ public partial class TlsDHUtilities {
 			}
 			return new TlsDHConfig(dhGroup);
 		}
-		int[] clientSupportedGroups = context.GetSecurityParametersHandshake().ClientSupportedGroups;
+		int[] clientSupportedGroups = context.SecurityParametersHandshake.ClientSupportedGroups;
 		if (null == clientSupportedGroups || Arrays.Contains(clientSupportedGroups, namedGroup)) {
 			return new TlsDHConfig(namedGroup, false);
 		}

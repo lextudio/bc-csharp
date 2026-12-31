@@ -4,30 +4,20 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * Blake3 Parameters.
- */
+/// <summary>Blake3 Parameters.</summary>
 public partial class Blake3Parameters : ICipherParameters {
-	/*
-	 * The key length.
-	 */
+	/// <summary>The key length.</summary>
 	private const int KEYLEN = 32;
 
-	/*
-	 * The key.
-	 */
+	/// <summary>The key.</summary>
 	private byte[] theKey;
 
-	/*
-	 * The context.
-	 */
+	/// <summary>The context.</summary>
 	private byte[] theContext;
 
-	/*
-	 * Create a key parameter.
-	 * @param pContext the context
-	 * @return the parameter
-	 */
+	/// <summary>Create a key parameter.</summary>
+	/// <param name="pContext">the context</param>
+	/// <returns>the parameter</returns>
 	public static Blake3Parameters Context(byte[] pContext) {
 		if (pContext == null) {
 			throw new System.ArgumentException("Invalid context");
@@ -37,11 +27,9 @@ public partial class Blake3Parameters : ICipherParameters {
 		return myParams;
 	}
 
-	/*
-	 * Create a key parameter.
-	 * @param pKey the key
-	 * @return the parameter
-	 */
+	/// <summary>Create a key parameter.</summary>
+	/// <param name="pKey">the key</param>
+	/// <returns>the parameter</returns>
 	public static Blake3Parameters Key(byte[] pKey) {
 		if (pKey == null || pKey.Length != KEYLEN) {
 			throw new System.ArgumentException("Invalid keyLength");
@@ -51,25 +39,19 @@ public partial class Blake3Parameters : ICipherParameters {
 		return myParams;
 	}
 
-	/*
-	 * Obtain the key.
-	 * @return the key
-	 */
+	/// <summary>Obtain the key.</summary>
+	/// <returns>the key</returns>
 	public virtual byte[] GetKey() {
 		return Arrays.Clone(theKey);
 	}
 
-	/*
-	 * Clear the key bytes.
-	 */
+	/// <summary>Clear the key bytes.</summary>
 	public virtual void ClearKey() {
 		Arrays.Fill(theKey, unchecked((byte)(0)));
 	}
 
-	/*
-	 * Obtain the salt.
-	 * @return the salt
-	 */
+	/// <summary>Obtain the salt.</summary>
+	/// <returns>the salt</returns>
 	public virtual byte[] GetContext() {
 		return Arrays.Clone(theContext);
 	}

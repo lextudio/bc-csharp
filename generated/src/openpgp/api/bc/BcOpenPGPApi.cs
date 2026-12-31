@@ -6,9 +6,9 @@ using OpenPgpApi = Org.BouncyCastle.Bcpg.OpenPgp.Api.OpenPgpApi;
 using OpenPgpImplementation = Org.BouncyCastle.Bcpg.OpenPgp.Api.OpenPgpImplementation;
 using OpenPgpKeyGenerator = Org.BouncyCastle.Bcpg.OpenPgp.Api.OpenPgpKeyGenerator;
 
-/*
- * Implementation of {@link OpenPGPApi} using Bouncy Castles implementation of OpenPGP classes.
- */
+/// <summary>
+/// Implementation of <see cref="OpenPgpApi"/> using Bouncy Castles implementation of OpenPGP classes.
+/// </summary>
 public partial class BcOpenPgpApi : OpenPgpApi {
 	public BcOpenPgpApi() : this(new BcOpenPgpImplementation()) {
 	}

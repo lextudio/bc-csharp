@@ -50,6 +50,6 @@ namespace Org.BouncyCastle.Crypto
         }
 
         /// <inheritdoc/>
-        public int GetMaxResultLength() => result.Length;
+        public int MaxResultLength => result.Length;
     }
 }

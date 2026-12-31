@@ -4,12 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
 internal partial class Utilities {
-	/*
-	 * Convert the given boolean value into a one-entry byte array, where true is represented by a 1 and false is a 0.
-	 * mentioned in https://github.com/bcgit/bc-java/pull/1575/
-	 * @param  value
-	 * @return byte array
-	 */
+	/// <summary>
+	/// Convert the given boolean value into a one-entry byte array, where true is represented by a 1 and false is a 0.
+	/// mentioned in https://github.com/bcgit/bc-java/pull/1575/
+	/// </summary>
+	/// <returns>byte array</returns>
 	internal static byte[] BooleanToByteArray(bool value) {
 		byte[] data = new byte[1];
 		if (value) {
@@ -18,15 +17,14 @@ internal partial class Utilities {
 		return data;
 	}
 
-	/*
-	 * Convert a one-entry byte array into a boolean.
-	 * If the byte array doesn't have one entry, or if this entry is neither a 0 nor 1, this method throws an
-	 * {@link IllegalArgumentException}.
-	 * A 1 is translated into true, a 0 into false.
-	 *
-	 * @param bytes byte array
-	 * @return boolean
-	 */
+	/// <summary>
+	/// Convert a one-entry byte array into a boolean.
+	/// If the byte array doesn't have one entry, or if this entry is neither a 0 nor 1, this method throws an
+	/// <c>IllegalArgumentException</c>.
+	/// A 1 is translated into true, a 0 into false.
+	/// </summary>
+	/// <param name="bytes">byte array</param>
+	/// <returns>boolean</returns>
 	internal static bool BooleanFromByteArray(byte[] bytes) {
 		if (bytes.Length != 1) {
 			throw new System.InvalidOperationException("Byte array has unexpected length. Expected length 1, got " + bytes.Length);
@@ -42,13 +40,12 @@ internal partial class Utilities {
 		}
 	}
 
-	/*
-	 * Check that the given subpacket body is the four octets RFC 9580 defines a time field as, so that
-	 * {@link #timeFromBytes(byte[])} cannot fail once the subpacket has been constructed.
-	 *
-	 * @param data subpacket body
-	 * @return data
-	 */
+	/// <summary>
+	/// Check that the given subpacket body is the four octets RFC 9580 defines a time field as, so that
+	/// <c>timeFromBytes(byte[])</c> cannot fail once the subpacket has been constructed.
+	/// </summary>
+	/// <param name="data">subpacket body</param>
+	/// <returns>data</returns>
 	internal static byte[] CheckTimeData(byte[] data) {
 		if (data.Length != 4) {
 			throw new System.InvalidOperationException("Malformed data length. Expected 4, got " + data.Length);
@@ -56,13 +53,12 @@ internal partial class Utilities {
 		return data;
 	}
 
-	/*
-	 * Check that the given subpacket body is the single "zero or one" octet RFC 9580 defines a flag
-	 * field as, so that {@link #booleanFromByteArray(byte[])} cannot fail once the subpacket has been constructed.
-	 *
-	 * @param data subpacket body
-	 * @return data
-	 */
+	/// <summary>
+	/// Check that the given subpacket body is the single "zero or one" octet RFC 9580 defines a flag
+	/// field as, so that <c>booleanFromByteArray(byte[])</c> cannot fail once the subpacket has been constructed.
+	/// </summary>
+	/// <param name="data">subpacket body</param>
+	/// <returns>data</returns>
 	internal static byte[] CheckBooleanData(byte[] data) {
 		if (data.Length != 1) {
 			throw new System.InvalidOperationException("Malformed data length. Expected 1, got " + data.Length);

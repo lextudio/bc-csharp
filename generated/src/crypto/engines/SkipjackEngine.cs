@@ -10,9 +10,7 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * a class that provides a basic SKIPJACK engine.
- */
+/// <summary>a class that provides a basic SKIPJACK engine.</summary>
 public partial class SkipjackEngine : IBlockCipher {
 	internal const int BLOCK_SIZE = 8;
 
@@ -32,19 +30,18 @@ public partial class SkipjackEngine : IBlockCipher {
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, 80));
 	}
 
-	/*
-	 * initialise a SKIPJACK cipher.
-	 *
-	 * @param encrypting whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a SKIPJACK cipher.</summary>
+	/// <param name="encrypting">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool encrypting, ICipherParameters @params) {
 		if (!(@params is KeyParameter)) {
 			throw new System.ArgumentException("invalid parameter passed to SKIPJACK init - " + @params.GetType().GetName());
 		}
-		byte[] keyBytes = ((KeyParameter)@params).GetKey();
+		byte[] keyBytes = ((KeyParameter)@params).Key;
 		this.encrypting = encrypting;
 		this.key0 = new int[32];
 		this.key1 = new int[32];
@@ -95,9 +92,7 @@ public partial class SkipjackEngine : IBlockCipher {
 	public virtual void Reset() {
 	}
 
-	/*
-	 * The G permutation
-	 */
+	/// <summary>The G permutation</summary>
 	private int G(int k, int w) {
 		int g1;
 		int g2;
@@ -149,9 +144,7 @@ public partial class SkipjackEngine : IBlockCipher {
 		return BLOCK_SIZE;
 	}
 
-	/*
-	 * the inverse of the G permutation.
-	 */
+	/// <summary>the inverse of the G permutation.</summary>
 	private int H(int k, int w) {
 		int h1;
 		int h2;
@@ -205,8 +198,8 @@ public partial class SkipjackEngine : IBlockCipher {
 
 	private CryptoServicePurpose GetPurpose() {
 		if (key0 == null) {
-			return CryptoServicePurpose.ANY;
+			return CryptoServicePurpose.Any;
 		}
-		return encrypting ? CryptoServicePurpose.ENCRYPTION : CryptoServicePurpose.DECRYPTION;
+		return encrypting ? CryptoServicePurpose.Encryption : CryptoServicePurpose.Decryption;
 	}
 }

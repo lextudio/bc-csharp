@@ -7,7 +7,7 @@ namespace Org.BouncyCastle.Cms
 {
     /// <summary>Typed CMS content backed by an ASN.1 object, written as the DER encoding of its contents.</summary>
     public class Pkcs7ProcessableObject
-        : CmsTypedData
+        : ICmsTypedData
     {
         private readonly DerObjectIdentifier m_contentType;
         private readonly Asn1Encodable m_content;

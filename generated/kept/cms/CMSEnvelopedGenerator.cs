@@ -27,13 +27,13 @@ namespace Org.BouncyCastle.Cms
     public abstract class CmsEnvelopedGenerator
     {
         /// <summary>The object identifier (as a string) of the DES in CBC mode content encryption algorithm.</summary>
-        public static readonly string DesCbc = OiwObjectIdentifiers.DesCbc.Id;
+        public static readonly string DesCbc = IOiwObjectIdentifiers.DesCbc.Id;
         /// <summary>
         /// The object identifier (as a string) of the triple DES in CBC mode content encryption algorithm.
         /// </summary>
-        public static readonly string DesEde3Cbc = PkcsObjectIdentifiers.DesEde3Cbc.Id;
+        public static readonly string DesEde3Cbc = IPkcsObjectIdentifiers.DesEde3Cbc.Id;
         /// <summary>The object identifier (as a string) of the RC2 in CBC mode content encryption algorithm.</summary>
-        public static readonly string RC2Cbc = PkcsObjectIdentifiers.RC2Cbc.Id;
+        public static readonly string RC2Cbc = IPkcsObjectIdentifiers.RC2Cbc.Id;
         // TODO[api] Change to static readonly
         /// <summary>The object identifier (as a string) of the IDEA in CBC mode content encryption algorithm.</summary>
         public const string IdeaCbc = "1.3.6.1.4.1.188.7.1.1.2";
@@ -47,134 +47,134 @@ namespace Org.BouncyCastle.Cms
         /// <summary>
         /// The object identifier (as a string) of the AES-128 in CBC mode content encryption algorithm.
         /// </summary>
-        public static readonly string Aes128Cbc = NistObjectIdentifiers.IdAes128Cbc.Id;
+        public static readonly string Aes128Cbc = INistObjectIdentifiers.IdAes128Cbc.Id;
         /// <summary>
         /// The object identifier (as a string) of the AES-192 in CBC mode content encryption algorithm.
         /// </summary>
-        public static readonly string Aes192Cbc = NistObjectIdentifiers.IdAes192Cbc.Id;
+        public static readonly string Aes192Cbc = INistObjectIdentifiers.IdAes192Cbc.Id;
         /// <summary>
         /// The object identifier (as a string) of the AES-256 in CBC mode content encryption algorithm.
         /// </summary>
-        public static readonly string Aes256Cbc = NistObjectIdentifiers.IdAes256Cbc.Id;
+        public static readonly string Aes256Cbc = INistObjectIdentifiers.IdAes256Cbc.Id;
         /// <summary>
         /// The object identifier (as a string) of the AES-128 in CCM mode content encryption algorithm.
         /// </summary>
-        public static readonly string Aes128Ccm = NistObjectIdentifiers.IdAes128Ccm.Id;
+        public static readonly string Aes128Ccm = INistObjectIdentifiers.IdAes128Ccm.Id;
         /// <summary>
         /// The object identifier (as a string) of the AES-192 in CCM mode content encryption algorithm.
         /// </summary>
-        public static readonly string Aes192Ccm = NistObjectIdentifiers.IdAes192Ccm.Id;
+        public static readonly string Aes192Ccm = INistObjectIdentifiers.IdAes192Ccm.Id;
         /// <summary>
         /// The object identifier (as a string) of the AES-256 in CCM mode content encryption algorithm.
         /// </summary>
-        public static readonly string Aes256Ccm = NistObjectIdentifiers.IdAes256Ccm.Id;
+        public static readonly string Aes256Ccm = INistObjectIdentifiers.IdAes256Ccm.Id;
         /// <summary>
         /// The object identifier (as a string) of the AES-128 in GCM mode content encryption algorithm.
         /// </summary>
-        public static readonly string Aes128Gcm = NistObjectIdentifiers.IdAes128Gcm.Id;
+        public static readonly string Aes128Gcm = INistObjectIdentifiers.IdAes128Gcm.Id;
         /// <summary>
         /// The object identifier (as a string) of the AES-192 in GCM mode content encryption algorithm.
         /// </summary>
-        public static readonly string Aes192Gcm = NistObjectIdentifiers.IdAes192Gcm.Id;
+        public static readonly string Aes192Gcm = INistObjectIdentifiers.IdAes192Gcm.Id;
         /// <summary>
         /// The object identifier (as a string) of the AES-256 in GCM mode content encryption algorithm.
         /// </summary>
-        public static readonly string Aes256Gcm = NistObjectIdentifiers.IdAes256Gcm.Id;
+        public static readonly string Aes256Gcm = INistObjectIdentifiers.IdAes256Gcm.Id;
         /// <summary>
         /// The object identifier (as a string) of the Camellia-128 in CBC mode content encryption algorithm.
         /// </summary>
-        public static readonly string Camellia128Cbc = NttObjectIdentifiers.IdCamellia128Cbc.Id;
+        public static readonly string Camellia128Cbc = INttObjectIdentifiers.IdCamellia128Cbc.Id;
         /// <summary>
         /// The object identifier (as a string) of the Camellia-192 in CBC mode content encryption algorithm.
         /// </summary>
-        public static readonly string Camellia192Cbc = NttObjectIdentifiers.IdCamellia192Cbc.Id;
+        public static readonly string Camellia192Cbc = INttObjectIdentifiers.IdCamellia192Cbc.Id;
         /// <summary>
         /// The object identifier (as a string) of the Camellia-256 in CBC mode content encryption algorithm.
         /// </summary>
-        public static readonly string Camellia256Cbc = NttObjectIdentifiers.IdCamellia256Cbc.Id;
+        public static readonly string Camellia256Cbc = INttObjectIdentifiers.IdCamellia256Cbc.Id;
         /// <summary>The object identifier (as a string) of the SEED in CBC mode content encryption algorithm.</summary>
-        public static readonly string SeedCbc = KisaObjectIdentifiers.IdSeedCbc.Id;
+        public static readonly string SeedCbc = IKisaObjectIdentifiers.IdSeedCbc.Id;
 
         /// <summary>The object identifier (as a string) of the triple DES key wrap algorithm.</summary>
-        public static readonly string DesEde3Wrap = PkcsObjectIdentifiers.IdAlgCms3DesWrap.Id;
+        public static readonly string DesEde3Wrap = IPkcsObjectIdentifiers.IdAlgCms3DesWrap.Id;
         /// <summary>The object identifier (as a string) of the AES-128 key wrap algorithm.</summary>
-        public static readonly string Aes128Wrap = NistObjectIdentifiers.IdAes128Wrap.Id;
+        public static readonly string Aes128Wrap = INistObjectIdentifiers.IdAes128Wrap.Id;
         /// <summary>The object identifier (as a string) of the AES-192 key wrap algorithm.</summary>
-        public static readonly string Aes192Wrap = NistObjectIdentifiers.IdAes192Wrap.Id;
+        public static readonly string Aes192Wrap = INistObjectIdentifiers.IdAes192Wrap.Id;
         /// <summary>The object identifier (as a string) of the AES-256 key wrap algorithm.</summary>
-        public static readonly string Aes256Wrap = NistObjectIdentifiers.IdAes256Wrap.Id;
+        public static readonly string Aes256Wrap = INistObjectIdentifiers.IdAes256Wrap.Id;
         /// <summary>The object identifier (as a string) of the Camellia-128 key wrap algorithm.</summary>
-        public static readonly string Camellia128Wrap = NttObjectIdentifiers.IdCamellia128Wrap.Id;
+        public static readonly string Camellia128Wrap = INttObjectIdentifiers.IdCamellia128Wrap.Id;
         /// <summary>The object identifier (as a string) of the Camellia-192 key wrap algorithm.</summary>
-        public static readonly string Camellia192Wrap = NttObjectIdentifiers.IdCamellia192Wrap.Id;
+        public static readonly string Camellia192Wrap = INttObjectIdentifiers.IdCamellia192Wrap.Id;
         /// <summary>The object identifier (as a string) of the Camellia-256 key wrap algorithm.</summary>
-        public static readonly string Camellia256Wrap = NttObjectIdentifiers.IdCamellia256Wrap.Id;
+        public static readonly string Camellia256Wrap = INttObjectIdentifiers.IdCamellia256Wrap.Id;
         /// <summary>The object identifier (as a string) of the SEED key wrap algorithm.</summary>
-        public static readonly string SeedWrap = KisaObjectIdentifiers.IdNpkiAppCmsSeedWrap.Id;
+        public static readonly string SeedWrap = IKisaObjectIdentifiers.IdNpkiAppCmsSeedWrap.Id;
 
         /// <summary>The object identifier (as a string) of the GOST 28147-89 key wrap algorithm.</summary>
-        public static readonly string Gost28147Wrap = CryptoProObjectIdentifiers.id_Gost28147_89_None_KeyWrap.Id;
+        public static readonly string Gost28147Wrap = ICryptoProObjectIdentifiers.id_Gost28147_89_None_KeyWrap.Id;
         /// <summary>The object identifier (as a string) of the GOST 28147-89 CryptoPro key wrap algorithm.</summary>
-        public static readonly string Gost28147CryptoProWrap = CryptoProObjectIdentifiers.id_Gost28147_89_CryptoPro_KeyWrap.Id;
+        public static readonly string Gost28147CryptoProWrap = ICryptoProObjectIdentifiers.id_Gost28147_89_CryptoPro_KeyWrap.Id;
 
         /// <summary>
         /// The object identifier (as a string) of the ephemeral-static ECDH with a SHA-1 KDF key agreement scheme.
         /// </summary>
-        public static readonly string ECDHSha1Kdf = X9ObjectIdentifiers.DHSinglePassStdDHSha1KdfScheme.Id;
+        public static readonly string ECDHSha1Kdf = IX9ObjectIdentifiers.DHSinglePassStdDHSha1KdfScheme.Id;
         /// <summary>
         /// The object identifier (as a string) of the cofactor ECDH with a SHA-1 KDF key agreement scheme.
         /// </summary>
-        public static readonly string ECCDHSha1Kdf = X9ObjectIdentifiers.DHSinglePassCofactorDHSha1KdfScheme.Id;
+        public static readonly string ECCDHSha1Kdf = IX9ObjectIdentifiers.DHSinglePassCofactorDHSha1KdfScheme.Id;
         /// <summary>The object identifier (as a string) of the ECMQV with a SHA-1 KDF key agreement scheme.</summary>
-        public static readonly string ECMqvSha1Kdf = X9ObjectIdentifiers.MqvSinglePassSha1KdfScheme.Id;
+        public static readonly string ECMqvSha1Kdf = IX9ObjectIdentifiers.MqvSinglePassSha1KdfScheme.Id;
 
         /// <summary>The object identifier (as a string) of the ECDH with a SHA-224 KDF key agreement scheme.</summary>
-        public static readonly string ECDHSha224Kdf = SecObjectIdentifiers.dhSinglePass_stdDH_sha224kdf_scheme.Id;
+        public static readonly string ECDHSha224Kdf = ISecObjectIdentifiers.dhSinglePass_stdDH_sha224kdf_scheme.Id;
         /// <summary>
         /// The object identifier (as a string) of the cofactor ECDH with a SHA-224 KDF key agreement scheme.
         /// </summary>
-        public static readonly string ECCDHSha224Kdf = SecObjectIdentifiers.dhSinglePass_cofactorDH_sha224kdf_scheme.Id;
+        public static readonly string ECCDHSha224Kdf = ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha224kdf_scheme.Id;
         /// <summary>The object identifier (as a string) of the ECMQV with a SHA-224 KDF key agreement scheme.</summary>
-        public static readonly string ECMqvSha224Kdf = SecObjectIdentifiers.mqvSinglePass_sha224kdf_scheme.Id;
+        public static readonly string ECMqvSha224Kdf = ISecObjectIdentifiers.mqvSinglePass_sha224kdf_scheme.Id;
 
         /// <summary>The object identifier (as a string) of the ECDH with a SHA-256 KDF key agreement scheme.</summary>
-        public static readonly string ECDHSha256Kdf = SecObjectIdentifiers.dhSinglePass_stdDH_sha256kdf_scheme.Id;
+        public static readonly string ECDHSha256Kdf = ISecObjectIdentifiers.dhSinglePass_stdDH_sha256kdf_scheme.Id;
         /// <summary>
         /// The object identifier (as a string) of the cofactor ECDH with a SHA-256 KDF key agreement scheme.
         /// </summary>
-        public static readonly string ECCDHSha256Kdf = SecObjectIdentifiers.dhSinglePass_cofactorDH_sha256kdf_scheme.Id;
+        public static readonly string ECCDHSha256Kdf = ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha256kdf_scheme.Id;
         /// <summary>The object identifier (as a string) of the ECMQV with a SHA-256 KDF key agreement scheme.</summary>
-        public static readonly string ECMqvSha256Kdf = SecObjectIdentifiers.mqvSinglePass_sha256kdf_scheme.Id;
+        public static readonly string ECMqvSha256Kdf = ISecObjectIdentifiers.mqvSinglePass_sha256kdf_scheme.Id;
 
         /// <summary>The object identifier (as a string) of the ECDH with a SHA-384 KDF key agreement scheme.</summary>
-        public static readonly string ECDHSha384Kdf = SecObjectIdentifiers.dhSinglePass_stdDH_sha384kdf_scheme.Id;
+        public static readonly string ECDHSha384Kdf = ISecObjectIdentifiers.dhSinglePass_stdDH_sha384kdf_scheme.Id;
         /// <summary>
         /// The object identifier (as a string) of the cofactor ECDH with a SHA-384 KDF key agreement scheme.
         /// </summary>
-        public static readonly string ECCDHSha384Kdf = SecObjectIdentifiers.dhSinglePass_cofactorDH_sha384kdf_scheme.Id;
+        public static readonly string ECCDHSha384Kdf = ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha384kdf_scheme.Id;
         /// <summary>The object identifier (as a string) of the ECMQV with a SHA-384 KDF key agreement scheme.</summary>
-        public static readonly string ECMqvSha384Kdf = SecObjectIdentifiers.mqvSinglePass_sha384kdf_scheme.Id;
+        public static readonly string ECMqvSha384Kdf = ISecObjectIdentifiers.mqvSinglePass_sha384kdf_scheme.Id;
 
         /// <summary>The object identifier (as a string) of the ECDH with a SHA-512 KDF key agreement scheme.</summary>
-        public static readonly string ECDHSha512Kdf = SecObjectIdentifiers.dhSinglePass_stdDH_sha512kdf_scheme.Id;
+        public static readonly string ECDHSha512Kdf = ISecObjectIdentifiers.dhSinglePass_stdDH_sha512kdf_scheme.Id;
         /// <summary>
         /// The object identifier (as a string) of the cofactor ECDH with a SHA-512 KDF key agreement scheme.
         /// </summary>
-        public static readonly string ECCDHSha512Kdf = SecObjectIdentifiers.dhSinglePass_cofactorDH_sha512kdf_scheme.Id;
+        public static readonly string ECCDHSha512Kdf = ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha512kdf_scheme.Id;
         /// <summary>The object identifier (as a string) of the ECMQV with a SHA-512 KDF key agreement scheme.</summary>
-        public static readonly string ECMqvSha512Kdf = SecObjectIdentifiers.mqvSinglePass_sha512kdf_scheme.Id;
+        public static readonly string ECMqvSha512Kdf = ISecObjectIdentifiers.mqvSinglePass_sha512kdf_scheme.Id;
 
-        internal readonly List<RecipientInfoGenerator> recipientInfoGenerators = new List<RecipientInfoGenerator>();
+        internal readonly List<IRecipientInfoGenerator> recipientInfoGenerators = new List<IRecipientInfoGenerator>();
         internal readonly SecureRandom m_random;
 
-        internal CmsAttributeTableGenerator unprotectedAttributeGenerator = null;
+        internal ICmsAttributeTableGenerator unprotectedAttributeGenerator = null;
 
         internal OriginatorInformation m_originatorInformation = null;
 
         // TODO[api] Restrict to internal
         /// <summary>Create a generator using the default source of randomness.</summary>
         protected CmsEnvelopedGenerator()
-            : this(CryptoServicesRegistrar.GetSecureRandom())
+            : this(CryptoServicesRegistrar.SecureRandom)
         {
         }
 
@@ -190,7 +190,7 @@ namespace Org.BouncyCastle.Cms
         }
 
         /// <summary>Gets or sets the generator for the unprotected attributes.</summary>
-        public CmsAttributeTableGenerator UnprotectedAttributeGenerator
+        public ICmsAttributeTableGenerator UnprotectedAttributeGenerator
         {
             get { return this.unprotectedAttributeGenerator; }
             set { this.unprotectedAttributeGenerator = value; }
@@ -293,7 +293,7 @@ namespace Org.BouncyCastle.Cms
             Pbkdf2Params p = new Pbkdf2Params(pbeKey.Salt, pbeKey.IterationCount);
 
             PasswordRecipientInfoGenerator prig = new PasswordRecipientInfoGenerator();
-            prig.KeyDerivationAlgorithm = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdPbkdf2, p);
+            prig.KeyDerivationAlgorithm = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdPbkdf2, p);
             prig.KeyEncryptionKeyOID = kekAlgorithmOid;
             prig.KeyEncryptionKey = pbeKey.GetEncoded(kekAlgOid);
 
@@ -391,7 +391,7 @@ namespace Org.BouncyCastle.Cms
         /// Add a generator to produce the recipient info required.
         /// </summary>
         /// <param name="recipientInfoGenerator">a generator of a recipient info object.</param>
-        public void AddRecipientInfoGenerator(RecipientInfoGenerator recipientInfoGenerator)
+        public void AddRecipientInfoGenerator(IRecipientInfoGenerator recipientInfoGenerator)
         {
             recipientInfoGenerators.Add(recipientInfoGenerator);
         }

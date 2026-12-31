@@ -15,15 +15,15 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * CertStatus ::= SEQUENCE {
- * certHash    OCTET STRING,
- * certReqId   INTEGER,
- * statusInfo  PKIStatusInfo OPTIONAL,
- * hashAlg [0] AlgorithmIdentifier{DIGEST-ALGORITHM, {...}}
- * OPTIONAL
- * }
- */
+/// <summary>
+/// CertStatus ::= SEQUENCE {
+/// certHash    OCTET STRING,
+/// certReqId   INTEGER,
+/// statusInfo  PKIStatusInfo OPTIONAL,
+/// hashAlg [0] AlgorithmIdentifier{DIGEST-ALGORITHM, {...}}
+/// OPTIONAL
+/// }
+/// </summary>
 public partial class CertStatus : Asn1Encodable {
 	private readonly Asn1OctetString certHash;
 
@@ -48,7 +48,7 @@ public partial class CertStatus : Asn1Encodable {
 		}
 		AlgorithmIdentifier hashAlg = null;
 		if (pos < count) {
-			hashAlg = AlgorithmIdentifier.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(pos++), IBerTags.CONTEXT_SPECIFIC, 0), true);
+			hashAlg = AlgorithmIdentifier.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(pos++), IBerTags.ContextSpecific, 0), true);
 		}
 		if (pos != count) {
 			throw new System.ArgumentException("unexpected element at position " + pos);
@@ -115,20 +115,17 @@ public partial class CertStatus : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 *
-	 *  CertStatus ::= SEQUENCE {
-	 *     certHash    OCTET STRING,
-	 *     certReqId   INTEGER,
-	 *     statusInfo  PKIStatusInfo OPTIONAL,
-	 *     hashAlg [0] AlgorithmIdentifier{DIGEST-ALGORITHM, {...}} OPTIONAL
-	 *   }
-	 *
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	///  CertStatus ::= SEQUENCE {
+	///     certHash    OCTET STRING,
+	///     certReqId   INTEGER,
+	///     statusInfo  PKIStatusInfo OPTIONAL,
+	///     hashAlg [0] AlgorithmIdentifier{DIGEST-ALGORITHM, {...}} OPTIONAL
+	///   }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
 		v.Add(certHash);

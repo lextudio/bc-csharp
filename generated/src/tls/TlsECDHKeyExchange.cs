@@ -1,27 +1,25 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
+using ITlsCertificate = Org.BouncyCastle.Tls.Crypto.ITlsCertificate;
 using TlsCertificateRole = Org.BouncyCastle.Tls.Crypto.TlsCertificateRole;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * (D)TLS ECDH key exchange (see RFC 4492).
- */
+/// <summary>(D)TLS ECDH key exchange (see RFC 4492).</summary>
 public partial class TlsECDHKeyExchange : AbstractTlsKeyExchange {
 	private static int CheckKeyExchange(int keyExchange) {
 		switch (keyExchange) {
-		case KeyExchangeAlgorithm.ECDH_ECDSA:
-		case KeyExchangeAlgorithm.ECDH_RSA:
+		case KeyExchangeAlgorithm.EcdhEcdsa:
+		case KeyExchangeAlgorithm.EcdhRsa:
 			return keyExchange;
 		default:
 			throw new System.ArgumentException("unsupported key exchange algorithm");
 		}
 	}
 
-	protected TlsCredentialedAgreement m_agreementCredentials;
+	protected ITlsCredentialedAgreement m_agreementCredentials;
 
-	protected TlsCertificate m_ecdhPeerCertificate;
+	protected ITlsCertificate m_ecdhPeerCertificate;
 
 	public TlsECDHKeyExchange(int keyExchange) : base(CheckKeyExchange(keyExchange)) {
 	}
@@ -30,29 +28,31 @@ public partial class TlsECDHKeyExchange : AbstractTlsKeyExchange {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public override void ProcessServerCredentials(TlsCredentials serverCredentials) {
+	public override void ProcessServerCredentials(ITlsCredentials serverCredentials) {
 		this.m_agreementCredentials = TlsUtilities.RequireAgreementCredentials(serverCredentials);
 	}
 
 	public override void ProcessServerCertificate(Certificate serverCertificate) {
-		this.m_ecdhPeerCertificate = serverCertificate.GetCertificateAt(0).CheckUsageInRole(TlsCertificateRole.ECDH);
+		this.m_ecdhPeerCertificate = serverCertificate.GetCertificateAt(0).CheckUsageInRole(TlsCertificateRole.Ecdh);
 	}
 
-	public override short[] GetClientCertificateTypes() {
-		/*
-		 * RFC 4492 3. [...] The ECDSA_fixed_ECDH and RSA_fixed_ECDH mechanisms are usable with
-		 * ECDH_ECDSA and ECDH_RSA. Their use with ECDHE_ECDSA and ECDHE_RSA is prohibited because
-		 * the use of a long-term ECDH client key would jeopardize the forward secrecy property of
-		 * these algorithms.
-		 */
-		return new short[] { ClientCertificateType.ecdsa_fixed_ecdh, ClientCertificateType.rsa_fixed_ecdh };
+	public override short[] ClientCertificateTypes {
+		get {
+			/*
+			 * RFC 4492 3. [...] The ECDSA_fixed_ECDH and RSA_fixed_ECDH mechanisms are usable with
+			 * ECDH_ECDSA and ECDH_RSA. Their use with ECDHE_ECDSA and ECDHE_RSA is prohibited because
+			 * the use of a long-term ECDH client key would jeopardize the forward secrecy property of
+			 * these algorithms.
+			 */
+			return new short[] { ClientCertificateType.ecdsa_fixed_ecdh, ClientCertificateType.rsa_fixed_ecdh };
+		}
 	}
 
 	public override void SkipClientCredentials() {
 		throw new TlsFatalAlert(AlertDescription.unexpected_message);
 	}
 
-	public override void ProcessClientCredentials(TlsCredentials clientCredentials) {
+	public override void ProcessClientCredentials(ITlsCredentials clientCredentials) {
 		this.m_agreementCredentials = TlsUtilities.RequireAgreementCredentials(clientCredentials);
 	}
 
@@ -62,7 +62,7 @@ public partial class TlsECDHKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessClientCertificate(Certificate clientCertificate) {
-		this.m_ecdhPeerCertificate = clientCertificate.GetCertificateAt(0).CheckUsageInRole(TlsCertificateRole.ECDH);
+		this.m_ecdhPeerCertificate = clientCertificate.GetCertificateAt(0).CheckUsageInRole(TlsCertificateRole.Ecdh);
 	}
 
 	public override void ProcessClientKeyExchange(System.IO.Stream input) {
@@ -76,7 +76,7 @@ public partial class TlsECDHKeyExchange : AbstractTlsKeyExchange {
 		}
 	}
 
-	public override TlsSecret GeneratePreMasterSecret() {
+	public override ITlsSecret GeneratePreMasterSecret() {
 		return m_agreementCredentials.GenerateAgreement(m_ecdhPeerCertificate);
 	}
 }

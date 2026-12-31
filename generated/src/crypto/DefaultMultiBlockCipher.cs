@@ -6,8 +6,10 @@ public abstract partial class DefaultMultiBlockCipher : IMultiBlockCipher {
 	protected DefaultMultiBlockCipher() {
 	}
 
-	public virtual int GetMultiBlockSize() {
-		return this.GetBlockSize();
+	public virtual int MultiBlockSize {
+		get {
+			return this.GetBlockSize();
+		}
 	}
 
 	public virtual int ProcessBlocks(byte[] @in, int inOff, int blockCount, byte[] @out, int outOff) {

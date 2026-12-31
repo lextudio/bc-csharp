@@ -7,12 +7,12 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Generation of the public matrix A for the standardised FrodoKEM parameter sets
- * (ISO/IEC 18033-2:2006/Amd 2:2026, Clause 14). Two variants are defined: the SHAKE128 variant
- * (Clause 14.5.8.3, OIDs {@code id-kem-frodokem*-shake}) and the AES-128 variant
- * (OIDs {@code id-kem-frodokem*-aes}, {@code 1.0.18033.2.2.7.5}-{@code .8}).
- */
+/// <summary>
+/// Generation of the public matrix A for the standardised FrodoKEM parameter sets
+/// (ISO/IEC 18033-2:2006/Amd 2:2026, Clause 14). Two variants are defined: the SHAKE128 variant
+/// (Clause 14.5.8.3, OIDs <c>id-kem-frodokem*-shake</c>) and the AES-128 variant
+/// (OIDs <c>id-kem-frodokem*-aes</c>, <c>1.0.18033.2.2.7.5</c>-<c>.8</c>).
+/// </summary>
 internal abstract partial class FrodoMatrixGenerator {
 	internal readonly int n;
 

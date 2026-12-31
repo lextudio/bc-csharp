@@ -2,35 +2,22 @@ namespace Org.BouncyCastle.Tls.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Interface for message digest, or hash, services.
- */
-public partial interface TlsHash {
-	/*
-	 * Update the hash with the passed in input.
-	 *
-	 * @param input input array containing the data.
-	 * @param inOff offset into the input array the input starts at.
-	 * @param length the length of the input data.
-	 */
+/// <summary>Interface for message digest, or hash, services.</summary>
+public partial interface ITlsHash {
+	/// <summary>Update the hash with the passed in input.</summary>
+	/// <param name="input">input array containing the data.</param>
+	/// <param name="inOff">offset into the input array the input starts at.</param>
+	/// <param name="length">the length of the input data.</param>
 	void Update(byte[] input, int inOff, int length);
 
-	/*
-	 * Return calculated hash for any input passed in.
-	 *
-	 * @return the hash value.
-	 */
+	/// <summary>Return calculated hash for any input passed in.</summary>
+	/// <returns>the hash value.</returns>
 	byte[] CalculateHash();
 
-	/*
-	 * Return a clone of this hash object representing its current state.
-	 *
-	 * @return a clone of the current hash.
-	 */
-	TlsHash CloneHash();
+	/// <summary>Return a clone of this hash object representing its current state.</summary>
+	/// <returns>a clone of the current hash.</returns>
+	ITlsHash CloneHash();
 
-	/*
-	 * Reset the hash underlying this service.
-	 */
+	/// <summary>Reset the hash underlying this service.</summary>
 	void Reset();
 }

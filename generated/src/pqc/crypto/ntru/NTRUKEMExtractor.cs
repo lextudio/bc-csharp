@@ -6,18 +6,15 @@ using IEncapsulatedSecretExtractor = Org.BouncyCastle.Crypto.IEncapsulatedSecret
 using NtruParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruParameterSet;
 using Sha3Digest = Org.BouncyCastle.Crypto.Digests.Sha3Digest;
 
-/*
- * NTRU secret encapsulation extractor.
- */
+/// <summary>NTRU secret encapsulation extractor.</summary>
 public partial class NtruKemExtractor : IEncapsulatedSecretExtractor {
 	private readonly NtruPrivateKeyParameters ntruPrivateKey;
 
-	/*
-	 * Constructor.
-	 * an NTRU parameter
-	 *
-	 * @param ntruPrivateKey private key used to encapsulate the secret
-	 */
+	/// <summary>
+	/// Constructor.
+	/// an NTRU parameter
+	/// </summary>
+	/// <param name="ntruPrivateKey">private key used to encapsulate the secret</param>
 	public NtruKemExtractor(NtruPrivateKeyParameters ntruPrivateKey) {
 		if (ntruPrivateKey == null) {
 			throw new System.ArgumentNullException(null, "'ntruPrivateKey' cannot be null");

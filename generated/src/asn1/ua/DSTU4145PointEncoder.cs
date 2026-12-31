@@ -7,10 +7,10 @@ using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using IECConstants = Org.BouncyCastle.Math.EC.IECConstants;
 
-/*
- * DSTU4145 encodes points somewhat differently than X9.62
- * It compresses the point to the size of the field element
- */
+/// <summary>
+/// DSTU4145 encodes points somewhat differently than X9.62
+/// It compresses the point to the size of the field element
+/// </summary>
 public abstract partial class Dstu4145PointEncoder {
 	private static ECFieldElement Trace(ECFieldElement fe) {
 		ECFieldElement t = fe;
@@ -20,19 +20,20 @@ public abstract partial class Dstu4145PointEncoder {
 		return t;
 	}
 
-	/*
-	 * Solves a quadratic equation <code>z<sup>2</sup> + z = beta</code>(X9.62
-	 * D.1.6) The other solution is <code>z + 1</code>.
-	 *
-	 * @param beta The value to solve the quadratic equation for.
-	 * @return the solution for <code>z<sup>2</sup> + z = beta</code> or
-	 *         <code>null</code> if no solution exists.
-	 */
+	/// <summary>
+	/// Solves a quadratic equation <c>z2 + z = beta</c>(X9.62
+	/// D.1.6) The other solution is <c>z + 1</c>.
+	/// </summary>
+	/// <param name="beta">The value to solve the quadratic equation for.</param>
+	/// <returns>
+	/// the solution for <c>z2 + z = beta</c> or
+	///         <c>null</c> if no solution exists.
+	/// </returns>
 	private static ECFieldElement SolveQuadraticEquation(ECCurve curve, ECFieldElement beta) {
 		if (beta.IsZero) {
 			return beta;
 		}
-		ECFieldElement zeroElement = curve.FromBigInteger(IECConstants.ZERO);
+		ECFieldElement zeroElement = curve.FromBigInteger(IECConstants.Zero);
 		ECFieldElement z = null;
 		ECFieldElement gamma = null;
 		System.Random rand = new System.Random();
@@ -68,7 +69,7 @@ public abstract partial class Dstu4145PointEncoder {
 		return Arrays.copyOfRange(bytes, 1, bytes.length);*/
 		Q = Q.Normalize();
 		ECFieldElement x = Q.AffineXCoord;
-		byte[] bytes = x.GetEncoded();
+		byte[] bytes = x.Encoded;
 		if (!x.IsZero) {
 			ECFieldElement z = Q.AffineYCoord.Divide(x);
 			if (Trace(z).IsOne) {

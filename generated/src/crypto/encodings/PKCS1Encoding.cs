@@ -11,25 +11,23 @@ using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRa
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * this does your basic PKCS 1 v1.5 padding - whether or not you should be using this
- * depends on your application - see PKCS1 Version 2 for details.
- */
+/// <summary>
+/// this does your basic PKCS 1 v1.5 padding - whether or not you should be using this
+/// depends on your application - see PKCS1 Version 2 for details.
+/// </summary>
 public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
-	/*
-	 * @deprecated use NOT_STRICT_LENGTH_ENABLED_PROPERTY
-	 */
+	/// <remarks>Deprecated. use NOT_STRICT_LENGTH_ENABLED_PROPERTY</remarks>
 	public const string StrictLengthEnabledProperty = "org.bouncycastle.pkcs1.strict";
 
-	/*
-	 * some providers fail to include the leading zero in PKCS1 encoded blocks. If you need to
-	 * work with one of these set the system property org.bouncycastle.pkcs1.not_strict to true.
-	 * <p>
-	 * The system property is checked during construction of the encoding object, it is set to
-	 * false by default.
-	 * </p>
-	 */
-	public const string NOT_STRICT_LENGTH_ENABLED_PROPERTY = "org.bouncycastle.pkcs1.not_strict";
+	/// <summary>
+	/// some providers fail to include the leading zero in PKCS1 encoded blocks. If you need to
+	/// work with one of these set the system property org.bouncycastle.pkcs1.not_strict to true.
+	/// </summary>
+	/// <remarks>
+	/// The system property is checked during construction of the encoding object, it is set to
+	/// false by default.
+	/// </remarks>
+	public const string NotStrictLengthEnabledProperty = "org.bouncycastle.pkcs1.not_strict";
 
 	private const int HEADER_LENGTH = 10;
 
@@ -49,35 +47,27 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 
 	private byte[] blockBuffer;
 
-	/*
-	 * Basic constructor.
-	 *
-	 * @param cipher
-	 */
+	/// <summary>Basic constructor.</summary>
 	public Pkcs1Encoding(IAsymmetricBlockCipher cipher) {
 		this.engine = cipher;
 		this.useStrictLength = UseStrict();
 	}
 
-	/*
-	 * Constructor for decryption with a fixed plaintext length.
-	 *
-	 * @param cipher The cipher to use for cryptographic operation.
-	 * @param pLen   Length of the expected plaintext.
-	 */
+	/// <summary>Constructor for decryption with a fixed plaintext length.</summary>
+	/// <param name="cipher">The cipher to use for cryptographic operation.</param>
+	/// <param name="pLen">Length of the expected plaintext.</param>
 	public Pkcs1Encoding(IAsymmetricBlockCipher cipher, int pLen) {
 		this.engine = cipher;
 		this.useStrictLength = UseStrict();
 		this.pLen = pLen;
 	}
 
-	/*
-	 * Constructor for decryption with a fixed plaintext length and a fallback
-	 * value that is returned, if the padding is incorrect.
-	 *
-	 * @param cipher   The cipher to use for cryptographic operation.
-	 * @param fallback The fallback value, we don't do an arraycopy here.
-	 */
+	/// <summary>
+	/// Constructor for decryption with a fixed plaintext length and a fallback
+	/// value that is returned, if the padding is incorrect.
+	/// </summary>
+	/// <param name="cipher">The cipher to use for cryptographic operation.</param>
+	/// <param name="fallback">The fallback value, we don't do an arraycopy here.</param>
 	public Pkcs1Encoding(IAsymmetricBlockCipher cipher, byte[] fallback) {
 		this.engine = cipher;
 		this.useStrictLength = UseStrict();
@@ -89,7 +79,7 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 	// for J2ME compatibility
 	//
 	private bool UseStrict() {
-		if (Properties.IsOverrideSetTo(NOT_STRICT_LENGTH_ENABLED_PROPERTY, true)) {
+		if (Properties.IsOverrideSetTo(NotStrictLengthEnabledProperty, true)) {
 			return false;
 		}
 		return !Properties.IsOverrideSetTo(StrictLengthEnabledProperty, false);
@@ -111,35 +101,39 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 		else {
 			kParam = (AsymmetricKeyParameter)param;
 			if (!kParam.IsPrivate && forEncryption) {
-				this.random = CryptoServicesRegistrar.GetSecureRandom();
+				this.random = CryptoServicesRegistrar.SecureRandom;
 			}
 		}
 		engine.Init(forEncryption, param);
 		this.forPrivateKey = kParam.IsPrivate;
 		this.forEncryption = forEncryption;
-		this.blockBuffer = new byte[engine.GetOutputBlockSize()];
+		this.blockBuffer = new byte[engine.OutputBlockSize];
 		if (pLen > 0 && fallback == null && random == null) {
 			throw new System.ArgumentException("encoder requires random");
 		}
 	}
 
-	public virtual int GetInputBlockSize() {
-		int baseBlockSize = engine.GetInputBlockSize();
-		if (forEncryption) {
-			return baseBlockSize - HEADER_LENGTH;
-		}
-		else {
-			return baseBlockSize;
+	public virtual int InputBlockSize {
+		get {
+			int baseBlockSize = engine.InputBlockSize;
+			if (forEncryption) {
+				return baseBlockSize - HEADER_LENGTH;
+			}
+			else {
+				return baseBlockSize;
+			}
 		}
 	}
 
-	public virtual int GetOutputBlockSize() {
-		int baseBlockSize = engine.GetOutputBlockSize();
-		if (forEncryption) {
-			return baseBlockSize;
-		}
-		else {
-			return baseBlockSize - HEADER_LENGTH;
+	public virtual int OutputBlockSize {
+		get {
+			int baseBlockSize = engine.OutputBlockSize;
+			if (forEncryption) {
+				return baseBlockSize;
+			}
+			else {
+				return baseBlockSize - HEADER_LENGTH;
+			}
 		}
 	}
 
@@ -153,10 +147,10 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 	}
 
 	private byte[] EncodeBlock(byte[] @in, int inOff, int inLen) {
-		if (inLen > GetInputBlockSize()) {
+		if (inLen > InputBlockSize) {
 			throw new System.ArgumentException("input data too large");
 		}
-		byte[] block = new byte[engine.GetInputBlockSize()];
+		byte[] block = new byte[engine.InputBlockSize];
 		if (forPrivateKey) {
 			block[0] = 0x01;
 			// type code 1
@@ -185,9 +179,9 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 		return engine.ProcessBlock(block, 0, block.Length);
 	}
 
-	/*
-	 * Check the argument is a valid encoding with type 1. Returns the plaintext length if valid, or -1 if invalid.
-	 */
+	/// <summary>
+	/// Check the argument is a valid encoding with type 1. Returns the plaintext length if valid, or -1 if invalid.
+	/// </summary>
 	private static int CheckPkcs1Encoding1(byte[] buf) {
 		int foundZeroMask = 0;
 		int lastPadPos = 0;
@@ -208,9 +202,9 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 		return plaintextLength | badPadSign >> 31;
 	}
 
-	/*
-	 * Check the argument is a valid encoding with type 2. Returns the plaintext length if valid, or -1 if invalid.
-	 */
+	/// <summary>
+	/// Check the argument is a valid encoding with type 2. Returns the plaintext length if valid, or -1 if invalid.
+	/// </summary>
 	private static int CheckPkcs1Encoding2(byte[] buf) {
 		int foundZeroMask = 0;
 		int lastPadPos = 0;
@@ -229,10 +223,10 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 		return plaintextLength | badPadSign >> 31;
 	}
 
-	/*
-	 * Check the argument is a valid encoding with type 2 of a plaintext with the given length. Returns 0 if
-	 * valid, or -1 if invalid.
-	 */
+	/// <summary>
+	/// Check the argument is a valid encoding with type 2 of a plaintext with the given length. Returns 0 if
+	/// valid, or -1 if invalid.
+	/// </summary>
 	private static int CheckPkcs1Encoding2(byte[] buf, int plaintextLength) {
 		// The first byte should be 0x02
 		int badPadSign = -((buf[0] & 0xFF) ^ 0x02);
@@ -248,16 +242,15 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 		return badPadSign >> 31;
 	}
 
-	/*
-	 * Decode PKCS#1.5 encoding, and return a random value if the padding is not correct.
-	 *
-	 * @param in    The encrypted block.
-	 * @param inOff Offset in the encrypted block.
-	 * @param inLen Length of the encrypted block.
-	 *              //@param pLen Length of the desired output.
-	 * @return The plaintext without padding, or a random value if the padding was incorrect.
-	 * @throws InvalidCipherTextException
-	 */
+	/// <summary>Decode PKCS#1.5 encoding, and return a random value if the padding is not correct.</summary>
+	/// <param name="in">The encrypted block.</param>
+	/// <param name="inOff">Offset in the encrypted block.</param>
+	/// <param name="inLen">
+	/// Length of the encrypted block.
+	///              //@param pLen Length of the desired output.
+	/// </param>
+	/// <returns>The plaintext without padding, or a random value if the padding was incorrect.</returns>
+	/// <exception cref="InvalidCipherTextException"></exception>
 	private byte[] DecodeBlockOrRandom(byte[] @in, int inOff, int inLen) {
 		if (!forPrivateKey) {
 			throw new InvalidCipherTextException("sorry, this method is only for decryption, not for signing");
@@ -269,7 +262,7 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 			this.random.NextBytes(random);
 		}
 		int badPadMask = 0;
-		int strictBlockSize = engine.GetOutputBlockSize();
+		int strictBlockSize = engine.OutputBlockSize;
 		byte[] block = engine.ProcessBlock(@in, inOff, inLen);
 		byte[] data = block;
 		if (block.Length != strictBlockSize) {
@@ -292,9 +285,7 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 		return result;
 	}
 
-	/*
-	 * @throws InvalidCipherTextException if the decrypted block is not in PKCS1 format.
-	 */
+	/// <exception cref="InvalidCipherTextException">if the decrypted block is not in PKCS1 format.</exception>
 	private byte[] DecodeBlock(byte[] @in, int inOff, int inLen) {
 		/*
 		 * If the length of the expected plaintext is known, we use a constant-time decryption.
@@ -303,7 +294,7 @@ public partial class Pkcs1Encoding : IAsymmetricBlockCipher {
 		if (forPrivateKey && this.pLen != -1) {
 			return this.DecodeBlockOrRandom(@in, inOff, inLen);
 		}
-		int strictBlockSize = engine.GetOutputBlockSize();
+		int strictBlockSize = engine.OutputBlockSize;
 		byte[] block = engine.ProcessBlock(@in, inOff, inLen);
 		bool incorrectLength = useStrictLength & (block.Length != strictBlockSize);
 		byte[] data = block;

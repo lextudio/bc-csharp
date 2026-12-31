@@ -112,27 +112,29 @@ namespace Org.BouncyCastle.Tsp
         public int Status => StatusInfo.StatusObject.IntValueExact;
 
         /// <summary>Return the status strings concatenated, or null if there are none.</summary>
-        public string GetStatusString()
-        {
-            if (m_resp.Status.StatusString == null)
-                return null;
+        public string StatusString {
+        	get {
+	            if (m_resp.Status.StatusString == null)
+	                return null;
 
-            StringBuilder sb = new StringBuilder();
-            PkiFreeText text = m_resp.Status.StatusString;
-            for (int i = 0; i < text.Count; ++i)
-            {
-                sb.Append(text[i].GetString());
-            }
-            return sb.ToString();
+	            StringBuilder sb = new StringBuilder();
+	            PkiFreeText text = m_resp.Status.StatusString;
+	            for (int i = 0; i < text.Count; ++i)
+	            {
+	                sb.Append(text[i].String);
+	            }
+	            return sb.ToString();
+	        }
         }
 
         /// <summary>Return the failure information, or null if the response does not carry any.</summary>
-        public PkiFailureInfo GetFailInfo()
-        {
-            if (m_resp.Status.FailInfo == null)
-                return null;
+        public PkiFailureInfo FailInfo {
+        	get {
+	            if (m_resp.Status.FailInfo == null)
+	                return null;
 
-            return new PkiFailureInfo(m_resp.Status.FailInfo);
+	            return new PkiFailureInfo(m_resp.Status.FailInfo);
+	        }
         }
 
         /// <summary>Return the underlying ASN.1 structure.</summary>
@@ -170,8 +172,8 @@ namespace Org.BouncyCastle.Tsp
                 if (!Arrays.FixedTimeEquals(request.MessageImprintDigest.GetOctets(), tstInfo.MessageImprintDigest.GetOctets()))
                     throw new TspValidationException("response for different message imprint digest.");
 
-                Asn1.Cms.Attribute scV1 = tsToken.SignedAttributes[PkcsObjectIdentifiers.IdAASigningCertificate];
-                Asn1.Cms.Attribute scV2 = tsToken.SignedAttributes[PkcsObjectIdentifiers.IdAASigningCertificateV2];
+                Asn1.Cms.Attribute scV1 = tsToken.SignedAttributes[IPkcsObjectIdentifiers.IdAASigningCertificate];
+                Asn1.Cms.Attribute scV2 = tsToken.SignedAttributes[IPkcsObjectIdentifiers.IdAASigningCertificateV2];
 
                 if (scV1 == null && scV2 == null)
                     throw new TspValidationException("no signing certificate attribute present.");
@@ -192,14 +194,14 @@ namespace Org.BouncyCastle.Tsp
         }
 
         /// <summary>Return the ASN.1 encoded representation of this object.</summary>
-        public byte[] GetEncoded() => m_resp.GetEncoded();
+        public byte[] Encoded => m_resp.GetEncoded();
 
         /// <summary>Return the ASN.1 encoded representation of this object for the specific encoding type.</summary>
         /// <param name="encoding">Encoding style ("DER", "DL", "BER").</param>
         public byte[] GetEncoded(string encoding)
         {
             Asn1Encodable asn1Encodable = m_resp;
-            if (Asn1Encodable.DL.Equals(encoding))
+            if (Asn1Encodable.Dl.Equals(encoding))
             {
                 asn1Encodable = m_timeStampToken == null
                     ? new DLSequence(m_resp.Status)

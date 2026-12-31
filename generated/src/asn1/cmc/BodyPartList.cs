@@ -7,11 +7,11 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *   BodyPartList ::= SEQUENCE SIZE (1..MAX) OF BodyPartID
- * </pre>
- */
+/// <summary>
+/// <code>
+///   BodyPartList ::= SEQUENCE SIZE (1..MAX) OF BodyPartID
+/// </code>
+/// </summary>
 public partial class BodyPartList : Asn1Encodable {
 	private readonly BodyPartID[] bodyPartIDs;
 
@@ -29,11 +29,8 @@ public partial class BodyPartList : Asn1Encodable {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Construct a BodyPartList object containing one BodyPartID.
-	 *
-	 * @param bodyPartID the BodyPartID to be contained.
-	 */
+	/// <summary>Construct a BodyPartList object containing one BodyPartID.</summary>
+	/// <param name="bodyPartID">the BodyPartID to be contained.</param>
 	public BodyPartList(BodyPartID bodyPartID) {
 		this.bodyPartIDs = new BodyPartID[] { bodyPartID };
 	}
@@ -46,8 +43,10 @@ public partial class BodyPartList : Asn1Encodable {
 		this.bodyPartIDs = Utils.ToBodyPartIDArray(seq);
 	}
 
-	public virtual BodyPartID[] GetBodyPartIDs() {
-		return Utils.Clone(bodyPartIDs);
+	public virtual BodyPartID[] BodyPartIDs {
+		get {
+			return Utils.Clone(bodyPartIDs);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

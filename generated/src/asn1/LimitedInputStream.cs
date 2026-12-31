@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Internal use stream that allows reading of a limited number of bytes from a wrapped stream.
- */
+/// <summary>Internal use stream that allows reading of a limited number of bytes from a wrapped stream.</summary>
 internal abstract partial class LimitedInputStream : InputStream {
 	protected readonly InputStream m_in;
 

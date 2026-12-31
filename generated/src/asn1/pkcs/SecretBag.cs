@@ -10,16 +10,18 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * RFC 7292 - SecretBag carrier for arbitrary secret values stored in a
- * PKCS#12 SafeBag of type {@code secretBag} ({@link PKCSObjectIdentifiers#secretBag}).
- * <pre>
- *   SecretBag ::= SEQUENCE {
- *       secretTypeId BAG-TYPE.&amp;id ({SecretTypes}),
- *       secretValue  [0] EXPLICIT BAG-TYPE.&amp;Type ({SecretTypes}{&#64;secretTypeId})
- *   }
- * </pre>
- */
+/// <summary>
+/// RFC 7292 - SecretBag carrier for arbitrary secret values stored in a
+/// PKCS#12 SafeBag of type <c>secretBag</c> (<see cref="IPkcsObjectIdentifiers.SecretBag"/>).
+/// </summary>
+/// <remarks>
+/// <code>
+///   SecretBag ::= SEQUENCE {
+///       secretTypeId BAG-TYPE.&amp;id ({SecretTypes}),
+///       secretValue  [0] EXPLICIT BAG-TYPE.&amp;Type ({SecretTypes}{&#64;secretTypeId})
+///   }
+/// </code>
+/// </remarks>
 public partial class SecretBag : Asn1Encodable {
 	private DerObjectIdentifier secretTypeId;
 
@@ -30,7 +32,7 @@ public partial class SecretBag : Asn1Encodable {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		this.secretTypeId = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
-		this.secretValue = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0).GetExplicitBaseObject();
+		this.secretValue = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0).ExplicitBaseObject;
 	}
 
 	public SecretBag(DerObjectIdentifier secretTypeId, Asn1Encodable secretValue) {
@@ -48,12 +50,16 @@ public partial class SecretBag : Asn1Encodable {
 		return null;
 	}
 
-	public virtual DerObjectIdentifier GetSecretTypeId() {
-		return secretTypeId;
+	public virtual DerObjectIdentifier SecretTypeId {
+		get {
+			return secretTypeId;
+		}
 	}
 
-	public virtual Asn1Encodable GetSecretValue() {
-		return secretValue;
+	public virtual Asn1Encodable SecretValue {
+		get {
+			return secretValue;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

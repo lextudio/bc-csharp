@@ -2,14 +2,9 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * base interface for general purpose Mac based byte derivation functions.
- */
+/// <summary>base interface for general purpose Mac based byte derivation functions.</summary>
 public partial interface IMacDerivationFunction : IDerivationFunction {
-	/*
-	 * return the MAC used as the basis for the function
-	 *
-	 * @return the Mac.
-	 */
+	/// <summary>return the MAC used as the basis for the function</summary>
+	/// <returns>the Mac.</returns>
 	IMac Mac { get; }
 }

@@ -272,7 +272,7 @@ namespace Org.BouncyCastle.X509.Store
         }
 
         /// <summary>Returns a hash code derived from the subject key identifier criterion.</summary>
-        protected internal int GetHashCodeOfSubjectKeyIdentifier() => Arrays.GetHashCode(m_subjectKeyIdentifier);
+        protected internal int HashCodeOfSubjectKeyIdentifier => Arrays.GetHashCode(m_subjectKeyIdentifier);
 
         /// <summary>Returns whether the issuer criteria of the two selectors are the same.</summary>
         protected internal bool MatchesIssuer(X509CertStoreSelector other) => IssuersMatch(m_issuer, other.m_issuer);
@@ -287,7 +287,7 @@ namespace Org.BouncyCastle.X509.Store
 
         private bool MatchBasicConstraints(X509Certificate c)
         {
-            int maxPathLen = c.GetBasicConstraints();
+            int maxPathLen = c.BasicConstraints;
 
             if (m_basicConstraints == -2)
                 return maxPathLen == -1;
@@ -297,7 +297,7 @@ namespace Org.BouncyCastle.X509.Store
 
         private bool MatchExtendedKeyUsage(X509Certificate c)
         {
-            IList<DerObjectIdentifier> eku = c.GetExtendedKeyUsage();
+            IList<DerObjectIdentifier> eku = c.ExtendedKeyUsage;
             if (eku != null && !eku.Contains(KeyPurposeID.AnyExtendedKeyUsage.ToOID()))
             {
                 foreach (DerObjectIdentifier oid in m_extendedKeyUsage)
@@ -311,7 +311,7 @@ namespace Org.BouncyCastle.X509.Store
 
         private bool MatchKeyUsage(X509Certificate c)
         {
-            bool[] ku = c.GetKeyUsage();
+            bool[] ku = c.KeyUsage;
             if (ku != null)
             {
                 for (int i = 0; i < m_keyUsage.Length; ++i)
@@ -368,11 +368,11 @@ namespace Org.BouncyCastle.X509.Store
 
         private bool MatchSubjectAlternativeNames(X509Certificate c)
         {
-            var generalNames = c.GetSubjectAlternativeNameExtension();
+            var generalNames = c.SubjectAlternativeNameExtension;
             if (generalNames == null)
                 return false;
 
-            GeneralName[] names = generalNames.GetNames();
+            GeneralName[] names = generalNames.Names;
 
             foreach (var name in m_subjectAlternativeNames)
             {

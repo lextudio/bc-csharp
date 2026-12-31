@@ -6,6 +6,6 @@ public partial class ReservedPacket : InputStreamPacket {
 	public ReservedPacket(BcpgInputStream @in) : this(@in, false) {
 	}
 
-	public ReservedPacket(BcpgInputStream @in, bool newPacketFormat) : base(@in, IPacketTags.RESERVED, newPacketFormat) {
+	public ReservedPacket(BcpgInputStream @in, bool newPacketFormat) : base(@in, IPacketTags.Reserved, newPacketFormat) {
 	}
 }

@@ -33,9 +33,9 @@ using PgpPublicKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey;
 using PgpSessionKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpSessionKey;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 
-/*
- * Implementation of {@link OpenPGPImplementation} using Bouncy Castles implementation of OpenPGP classes.
- */
+/// <summary>
+/// Implementation of <see cref="OpenPgpImplementation"/> using Bouncy Castles implementation of OpenPGP classes.
+/// </summary>
 public partial class BcOpenPgpImplementation : OpenPgpImplementation {
 	public override global::Org.BouncyCastle.Bcpg.OpenPgp.PgpObjectFactory PgpObjectFactory(InputStream packetInputStream) {
 		return (new BcPgpObjectFactory(packetInputStream)).SetThrowForUnknownCriticalPackets(true);
@@ -98,7 +98,7 @@ public partial class BcOpenPgpImplementation : OpenPgpImplementation {
 	}
 
 	public override IPbeSecretKeyEncryptorFactory PbeSecretKeyEncryptorFactory(bool aead) {
-		return PbeSecretKeyEncryptorFactory(aead, ISymmetricKeyAlgorithmTags.AES_128, 0x60);
+		return PbeSecretKeyEncryptorFactory(aead, ISymmetricKeyAlgorithmTags.Aes128, 0x60);
 	}
 
 	public override IPbeSecretKeyEncryptorFactory PbeSecretKeyEncryptorFactory(bool aead, int symmetricKeyAlgorithm, int iterationCount) {

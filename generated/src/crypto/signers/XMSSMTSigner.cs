@@ -12,9 +12,7 @@ using XmssmtParameters = Org.BouncyCastle.Crypto.Parameters.XmssmtParameters;
 using XmssmtPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.XmssmtPrivateKeyParameters;
 using XmssmtPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.XmssmtPublicKeyParameters;
 
-/*
- * XMSS^MT Signer class.
- */
+/// <summary>XMSS^MT Signer class.</summary>
 public partial class XmssmtSigner : ISigner {
 	private readonly ByteArrayOutputStream buffer = new ByteArrayOutputStream();
 
@@ -36,20 +34,19 @@ public partial class XmssmtSigner : ISigner {
 	// the rest of the key is already in the caller's hands. Cleared only by init().
 	private bool collectedRemainder;
 
-	/*
-	 * Initialise for signing or verification. A {@link ParametersWithRandom} wrapper is accepted
-	 * and unwrapped before either branch is entered, the way LMSSigner.init accepts it, so a
-	 * caller that wraps its key once and drives both sides is not refused by the verification
-	 * one; the random the wrapper carries is not used. The randomizer r is derived from the key
-	 * itself - r = PRF(SK_PRF, toByte(idx, 32)), RFC 8391 sec. 4.2.7 - so a SecureRandom supplied
-	 * here has nothing to drive and is discarded, the way SPHINCS256Signer discards it. On the
-	 * signing side accepting the wrapper is what BC itself needs:
-	 * XMSSMTSignatureSpi.engineInitSign(PrivateKey, SecureRandom) wraps the key whenever a random
-	 * is supplied, so initSign(key, random) used to fail on the cast.
-	 *
-	 * @param forSigning true for signing, false for verification.
-	 * @param param the key, optionally wrapped in {@link ParametersWithRandom}.
-	 */
+	/// <summary>
+	/// Initialise for signing or verification. A <see cref="ParametersWithRandom"/> wrapper is accepted
+	/// and unwrapped before either branch is entered, the way LMSSigner.init accepts it, so a
+	/// caller that wraps its key once and drives both sides is not refused by the verification
+	/// one; the random the wrapper carries is not used. The randomizer r is derived from the key
+	/// itself - r = PRF(SK_PRF, toByte(idx, 32)), RFC 8391 sec. 4.2.7 - so a SecureRandom supplied
+	/// here has nothing to drive and is discarded, the way SPHINCS256Signer discards it. On the
+	/// signing side accepting the wrapper is what BC itself needs:
+	/// XMSSMTSignatureSpi.engineInitSign(PrivateKey, SecureRandom) wraps the key whenever a random
+	/// is supplied, so initSign(key, random) used to fail on the cast.
+	/// </summary>
+	/// <param name="forSigning">true for signing, false for verification.</param>
+	/// <param name="param">the key, optionally wrapped in <see cref="ParametersWithRandom"/>.</param>
 	public virtual void Init(bool forSigning, ICipherParameters param) {
 		if (param is ParametersWithRandom) {
 			param = ((ParametersWithRandom)param).Parameters;
@@ -75,7 +72,7 @@ public partial class XmssmtSigner : ISigner {
 				publicKey = (XmssmtPublicKeyParameters)param;
 			}
 			XmssmtParameters @params = forSigning ? privateKey.GetParameters() : publicKey.GetParameters();
-			CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("XMSSMT", @params.GetClassicalSecurityStrength(), param, forSigning));
+			CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("XMSSMT", @params.ClassicalSecurityStrength, param, forSigning));
 			// a message absorbed before this call belongs to the operation that has just ended:
 			// carrying it into the new one would sign or verify bytes the caller never presented
 			// for it, and on the signing side would spend a one-time key doing so. Ed25519Signer,
@@ -138,20 +135,18 @@ public partial class XmssmtSigner : ISigner {
 		}
 	}
 
-	/*
-	 * Verify the buffered message against the passed in signature.
-	 * <p>
-	 * No monitor is taken here, the way the legacy signer and {@code LMSSigner} take none. This
-	 * reads the public key and the mode flag, spends no one-time key and advances no traversal
-	 * state, so there is nothing for a lock to serialize; and it could not serialize the message
-	 * in any case, since {@link #update(byte)} and {@link #reset()} write the buffer without one,
-	 * so a monitor held over the read alone excludes nothing a caller sharing one signer across
-	 * threads is doing. What the signing side takes this monitor for is the private key field,
-	 * which {@link #getUpdatedPrivateKey()} reassigns; nothing reassigns the public key but
-	 * {@link #init(boolean, CipherParameters)}, and re-initialising a signer under a running
-	 * operation is the caller error it is in every other signer here.
-	 * </p>
-	 */
+	/// <summary>Verify the buffered message against the passed in signature.</summary>
+	/// <remarks>
+	/// No monitor is taken here, the way the legacy signer and <c>LMSSigner</c> take none. This
+	/// reads the public key and the mode flag, spends no one-time key and advances no traversal
+	/// state, so there is nothing for a lock to serialize; and it could not serialize the message
+	/// in any case, since <see cref="XmssmtSigner.Update"/> and <see cref="XmssmtSigner.Reset"/> write the buffer without one,
+	/// so a monitor held over the read alone excludes nothing a caller sharing one signer across
+	/// threads is doing. What the signing side takes this monitor for is the private key field,
+	/// which <see cref="XmssmtSigner.GetUpdatedPrivateKey"/> reassigns; nothing reassigns the public key but
+	/// <see cref="XmssmtSigner.Init"/>, and re-initialising a signer under a running
+	/// operation is the caller error it is in every other signer here.
+	/// </remarks>
 	public virtual bool VerifySignature(byte[] signature) {
 		byte[] message = buffer.ToByteArray();
 		// consumed whatever the outcome, so a failed verification cannot poison the next one
@@ -166,26 +161,28 @@ public partial class XmssmtSigner : ISigner {
 		return XmssEngine.VerifyMTSignature(publicKey, message, signature);
 	}
 
-	/*
-	 * Return the number of signatures the key this signer holds can still produce. A signer that
-	 * has never been initialised for signing, or one whose key has already been handed back by
-	 * {@link #getUpdatedPrivateKey()}, holds no key and so reports zero - reading the absent key
-	 * would otherwise raise a NullPointerException.
-	 * <p>
-	 * Initialising for verification is not one of those cases: {@link #init(boolean,
-	 * org.bouncycastle.crypto.CipherParameters)} deliberately leaves the private key in place, so
-	 * that sign then verify then collect stays a legitimate sequence, and a signer that has signed
-	 * and then been re-initialised to verify goes on reporting that key's count. What this answers
-	 * is what the key it holds has left, not whether the signer is currently able to sign.
-	 * </p><p>
-	 * No monitor is taken, the way the legacy signer takes none and the two key parameter classes
-	 * LMS was promoted as leave their own getUsagesRemaining() unsynchronized. What this returns
-	 * is a count and not a reservation: it is out of date the moment any monitor held over it is
-	 * dropped, because the next signature made on that key - by this signer or by another holding
-	 * it - moves it. The field read is of a reference and so cannot tear, and the key's own
-	 * accessor takes the key's monitor for the traversal state the count is derived from.
-	 * </p>
-	 */
+	/// <summary>
+	/// Return the number of signatures the key this signer holds can still produce. A signer that
+	/// has never been initialised for signing, or one whose key has already been handed back by
+	/// <see cref="XmssmtSigner.GetUpdatedPrivateKey"/>, holds no key and so reports zero - reading the absent key
+	/// would otherwise raise a NullPointerException.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Initialising for verification is not one of those cases: <c>init(boolean,
+	/// org.bouncycastle.crypto.CipherParameters)</c> deliberately leaves the private key in place, so
+	/// that sign then verify then collect stays a legitimate sequence, and a signer that has signed
+	/// and then been re-initialised to verify goes on reporting that key's count. What this answers
+	/// is what the key it holds has left, not whether the signer is currently able to sign.
+	/// </para><para>
+	/// No monitor is taken, the way the legacy signer takes none and the two key parameter classes
+	/// LMS was promoted as leave their own getUsagesRemaining() unsynchronized. What this returns
+	/// is a count and not a reservation: it is out of date the moment any monitor held over it is
+	/// dropped, because the next signature made on that key - by this signer or by another holding
+	/// it - moves it. The field read is of a reference and so cannot tear, and the key's own
+	/// accessor takes the key's monitor for the traversal state the count is derived from.
+	/// </para>
+	/// </remarks>
 	public virtual long GetUsagesRemaining() {
 		XmssmtPrivateKeyParameters privKey = privateKey;
 		if (privKey == null) {
@@ -194,10 +191,10 @@ public partial class XmssmtSigner : ISigner {
 		return privKey.GetUsagesRemaining();
 	}
 
-	/*
-	 * Absorb a byte of the message to be signed or verified. The buffered message is consumed by
-	 * {@link #generateSignature()} / {@link #verifySignature(byte[])}, which reset the buffer.
-	 */
+	/// <summary>
+	/// Absorb a byte of the message to be signed or verified. The buffered message is consumed by
+	/// <see cref="XmssmtSigner.GenerateSignature"/> / <see cref="XmssmtSigner.VerifySignature"/>, which reset the buffer.
+	/// </summary>
 	public virtual void Update(byte b) {
 		buffer.Write((sbyte)b);
 	}

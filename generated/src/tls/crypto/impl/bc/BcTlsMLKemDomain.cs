@@ -11,21 +11,21 @@ using MLKemParameters = Org.BouncyCastle.Crypto.Parameters.MLKemParameters;
 using MLKemPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPrivateKeyParameters;
 using MLKemPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPublicKeyParameters;
 using NamedGroup = Org.BouncyCastle.Tls.NamedGroup;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
 using TlsKemConfig = Org.BouncyCastle.Tls.Crypto.TlsKemConfig;
-using TlsKemDomain = Org.BouncyCastle.Tls.Crypto.TlsKemDomain;
+using ITlsKemDomain = Org.BouncyCastle.Tls.Crypto.ITlsKemDomain;
 
-public partial class BcTlsMLKemDomain : TlsKemDomain {
+public partial class BcTlsMLKemDomain : ITlsKemDomain {
 	public static MLKemParameters GetDomainParameters(TlsKemConfig kemConfig) {
 		switch (kemConfig.NamedGroup) {
 		case NamedGroup.OQS_mlkem512:
-		case NamedGroup.MLKEM512:
+		case NamedGroup.Mlkem512:
 			return MLKemParameters.ml_kem_512;
 		case NamedGroup.OQS_mlkem768:
-		case NamedGroup.MLKEM768:
+		case NamedGroup.Mlkem768:
 			return MLKemParameters.ml_kem_768;
 		case NamedGroup.OQS_mlkem1024:
-		case NamedGroup.MLKEM1024:
+		case NamedGroup.Mlkem1024:
 			return MLKemParameters.ml_kem_1024;
 		default:
 			throw new System.ArgumentException("No ML-KEM configuration provided");
@@ -48,7 +48,7 @@ public partial class BcTlsMLKemDomain : TlsKemDomain {
 		return m_crypto.AdoptLocalSecret(secret);
 	}
 
-	public virtual TlsAgreement CreateKem() {
+	public virtual ITlsAgreement CreateKem() {
 		return new BcTlsMLKem(this);
 	}
 

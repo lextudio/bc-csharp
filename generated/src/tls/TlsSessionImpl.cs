@@ -3,7 +3,7 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-internal partial class TlsSessionImpl : TlsSession {
+internal partial class TlsSessionImpl : ITlsSession {
 	internal readonly byte[] m_sessionID;
 
 	internal readonly SessionParameters m_sessionParameters;

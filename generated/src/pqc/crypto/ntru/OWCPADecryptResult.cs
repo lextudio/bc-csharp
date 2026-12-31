@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Ntru;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Class for return values of {@link NTRUOWCPA#decrypt}.
- */
+/// <summary>Class for return values of <see cref="Ntruowcpa.Decrypt"/>.</summary>
 internal partial class OwcpaDecryptResult {
 	internal readonly byte[] rm;
 

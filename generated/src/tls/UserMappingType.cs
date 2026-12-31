@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 4681
- */
+/// <summary>RFC 4681</summary>
 public partial class UserMappingType {
 	/*
 	 * RFC 4681

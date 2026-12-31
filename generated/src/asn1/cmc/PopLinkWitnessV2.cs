@@ -11,16 +11,16 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *      id-cmc-popLinkWitnessV2 OBJECT IDENTIFIER ::= { id-cmc 33 }
- *      PopLinkWitnessV2 ::= SEQUENCE {
- *           keyGenAlgorithm   AlgorithmIdentifier,
- *           macAlgorithm      AlgorithmIdentifier,
- *           witness           OCTET STRING
- *      }
- * </pre>
- */
+/// <summary>
+/// <code>
+///      id-cmc-popLinkWitnessV2 OBJECT IDENTIFIER ::= { id-cmc 33 }
+///      PopLinkWitnessV2 ::= SEQUENCE {
+///           keyGenAlgorithm   AlgorithmIdentifier,
+///           macAlgorithm      AlgorithmIdentifier,
+///           witness           OCTET STRING
+///      }
+/// </code>
+/// </summary>
 public partial class PopLinkWitnessV2 : Asn1Encodable {
 	private readonly AlgorithmIdentifier keyGenAlgorithm;
 
@@ -53,8 +53,10 @@ public partial class PopLinkWitnessV2 : Asn1Encodable {
 		return null;
 	}
 
-	public virtual AlgorithmIdentifier GetKeyGenAlgorithm() {
-		return keyGenAlgorithm;
+	public virtual AlgorithmIdentifier KeyGenAlgorithm {
+		get {
+			return keyGenAlgorithm;
+		}
 	}
 
 	public virtual AlgorithmIdentifier GetMacAlgorithm() {

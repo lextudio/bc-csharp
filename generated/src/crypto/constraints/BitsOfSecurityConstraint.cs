@@ -4,10 +4,10 @@ using Org.BouncyCastle.Sharpen;
 using CryptoServiceConstraintsException = Org.BouncyCastle.Crypto.CryptoServiceConstraintsException;
 using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServiceProperties;
 
-/*
- * Basic bits of security constraint. Anything not of the required bits of security and
- * not in the exception list will be rejected.
- */
+/// <summary>
+/// Basic bits of security constraint. Anything not of the required bits of security and
+/// not in the exception list will be rejected.
+/// </summary>
 public partial class BitsOfSecurityConstraint : ServicesConstraint {
 	private readonly int requiredBitsOfSecurity;
 
@@ -20,7 +20,7 @@ public partial class BitsOfSecurityConstraint : ServicesConstraint {
 	}
 
 	public override void Check(ICryptoServiceProperties service) {
-		if (IsException(service.GetServiceName())) {
+		if (IsException(service.ServiceName)) {
 			return;
 		}
 		if (service.BitsOfSecurity() < requiredBitsOfSecurity) {

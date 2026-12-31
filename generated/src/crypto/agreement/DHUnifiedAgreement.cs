@@ -8,9 +8,7 @@ using DhuPrivateParameters = Org.BouncyCastle.Crypto.Parameters.DhuPrivateParame
 using DhuPublicParameters = Org.BouncyCastle.Crypto.Parameters.DhuPublicParameters;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * FFC Unified static/ephemeral agreement as described in NIST SP 800-56A.
- */
+/// <summary>FFC Unified static/ephemeral agreement as described in NIST SP 800-56A.</summary>
 public partial class DHUnifiedAgreement {
 	private DhuPrivateParameters privParams;
 
@@ -19,8 +17,10 @@ public partial class DHUnifiedAgreement {
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("DHU", this.privParams.GetStaticPrivateKey()));
 	}
 
-	public virtual int GetFieldSize() {
-		return (privParams.GetStaticPrivateKey().Parameters.P.BitLength() + 7) / 8;
+	public virtual int FieldSize {
+		get {
+			return (privParams.GetStaticPrivateKey().Parameters.P.BitLength() + 7) / 8;
+		}
 	}
 
 	public virtual byte[] CalculateAgreement(ICipherParameters pubKey) {
@@ -31,7 +31,7 @@ public partial class DHUnifiedAgreement {
 		BigInteger sComp = sAgree.CalculateAgreement(pubParams.GetStaticPublicKey());
 		eAgree.Init(privParams.GetEphemeralPrivateKey());
 		BigInteger eComp = eAgree.CalculateAgreement(pubParams.GetEphemeralPublicKey());
-		int fieldSize = GetFieldSize();
+		int fieldSize = FieldSize;
 		byte[] result = new byte[fieldSize * 2];
 		BigIntegers.AsUnsignedByteArray(eComp, result, 0, fieldSize);
 		BigIntegers.AsUnsignedByteArray(sComp, result, fieldSize, fieldSize);

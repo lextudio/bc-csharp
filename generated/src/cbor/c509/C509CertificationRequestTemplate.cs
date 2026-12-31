@@ -8,34 +8,36 @@ using CborType = Org.BouncyCastle.Cbor.CborType;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using Longs = Org.BouncyCastle.Utilities.Longs;
 
-/*
- * A C509 certification request template (Section 4.4 of
- * draft-ietf-cose-cbor-encoded-cert-21), returned by an EST server in response to a
- * GET /csrattrs request to tell the client what its certification request should
- * contain:
- * <pre>
- * C509CertificationRequestTemplate = [
- *    c509CertificationRequestTemplateType: int,
- *    c509CertificationRequestType: [+ int] / undefined,
- *    subjectSignatureAlgorithm: [+ AlgorithmIdentifier] / undefined,
- *    subject: NameTemplate / undefined,
- *    subjectPublicKeyAlgorithm: [+ AlgorithmIdentifier] / undefined,
- *    subjectPublicKey: undefined,
- *    extensionsRequest: ExtensionsTemplate / undefined,
- * ]
- * </pre>
- * The CBOR simple value undefined marks the fields the client is expected to fill
- * in - represented here as null returns from the accessors.
- */
+/// <summary>
+/// A C509 certification request template (Section 4.4 of
+/// draft-ietf-cose-cbor-encoded-cert-21), returned by an EST server in response to a
+/// GET /csrattrs request to tell the client what its certification request should
+/// contain:
+/// </summary>
+/// <remarks>
+/// <code>
+/// C509CertificationRequestTemplate = [
+///    c509CertificationRequestTemplateType: int,
+///    c509CertificationRequestType: [+ int] / undefined,
+///    subjectSignatureAlgorithm: [+ AlgorithmIdentifier] / undefined,
+///    subject: NameTemplate / undefined,
+///    subjectPublicKeyAlgorithm: [+ AlgorithmIdentifier] / undefined,
+///    subjectPublicKey: undefined,
+///    extensionsRequest: ExtensionsTemplate / undefined,
+/// ]
+/// </code>
+/// The CBOR simple value undefined marks the fields the client is expected to fill
+/// in - represented here as null returns from the accessors.
+/// </remarks>
 public partial class C509CertificationRequestTemplate {
-	/* Simple C509 Certification Request Template (Section 8.5). */
-	public const int TYPE_SIMPLE = 0;
+	/// <summary>Simple C509 Certification Request Template (Section 8.5).</summary>
+	public const int TypeSimple = 0;
 
-	/*
-	 * An RDNAttributeTemplate group (Section 4.4): an attribute type with its minimum
-	 * and maximum number of occurrences and an optional prescribed value. A null
-	 * value encoding stands for the CBOR undefined - the client provides the value.
-	 */
+	/// <summary>
+	/// An RDNAttributeTemplate group (Section 4.4): an attribute type with its minimum
+	/// and maximum number of occurrences and an optional prescribed value. A null
+	/// value encoding stands for the CBOR undefined - the client provides the value.
+	/// </summary>
 	public partial class RdnAttributeTemplate {
 		internal readonly long? registryValue;
 
@@ -67,38 +69,48 @@ public partial class C509CertificationRequestTemplate {
 			this.valueEncoding = valueEncoding;
 		}
 
-		/* Return the registered attribute value, or null for the ~oid form. */
-		public virtual long? GetRegistryValue() {
-			return registryValue;
+		/// <summary>Return the registered attribute value, or null for the ~oid form.</summary>
+		public virtual long? RegistryValue {
+			get {
+				return registryValue;
+			}
 		}
 
-		/* Return the attribute type OID for the ~oid form, or null for the int form. */
-		public virtual DerObjectIdentifier GetAttrType() {
-			return oid;
+		/// <summary>Return the attribute type OID for the ~oid form, or null for the int form.</summary>
+		public virtual DerObjectIdentifier AttrType {
+			get {
+				return oid;
+			}
 		}
 
-		public virtual long GetMinOccurs() {
-			return minOccurs;
+		public virtual long MinOccurs {
+			get {
+				return minOccurs;
+			}
 		}
 
-		public virtual long GetMaxOccurs() {
-			return maxOccurs;
+		public virtual long MaxOccurs {
+			get {
+				return maxOccurs;
+			}
 		}
 
-		/*
-		 * Return the CBOR encoding of the prescribed attribute value, or null when
-		 * the template leaves it undefined for the client to fill in.
-		 */
-		public virtual byte[] GetValueEncoding() {
-			return valueEncoding == null ? null : Arrays.Clone(valueEncoding);
+		/// <summary>
+		/// Return the CBOR encoding of the prescribed attribute value, or null when
+		/// the template leaves it undefined for the client to fill in.
+		/// </summary>
+		public virtual byte[] ValueEncoding {
+			get {
+				return valueEncoding == null ? null : Arrays.Clone(valueEncoding);
+			}
 		}
 	}
 
-	/*
-	 * An ExtensionTemplate group (Section 4.4): an extension with an "optional" flag
-	 * and a prescribed or partial value. A null value encoding stands for the CBOR
-	 * undefined.
-	 */
+	/// <summary>
+	/// An ExtensionTemplate group (Section 4.4): an extension with an "optional" flag
+	/// and a prescribed or partial value. A null value encoding stands for the CBOR
+	/// undefined.
+	/// </summary>
 	public partial class ExtensionTemplate {
 		internal readonly long? registryValue;
 
@@ -123,26 +135,34 @@ public partial class C509CertificationRequestTemplate {
 			this.valueEncoding = valueEncoding;
 		}
 
-		/* Return the registered extension value, or null for the ~oid form. */
-		public virtual long? GetRegistryValue() {
-			return registryValue;
+		/// <summary>Return the registered extension value, or null for the ~oid form.</summary>
+		public virtual long? RegistryValue {
+			get {
+				return registryValue;
+			}
 		}
 
-		/* Return the extension OID for the ~oid form, or null for the int form. */
-		public virtual DerObjectIdentifier GetExtnId() {
-			return oid;
+		/// <summary>Return the extension OID for the ~oid form, or null for the int form.</summary>
+		public virtual DerObjectIdentifier ExtnId {
+			get {
+				return oid;
+			}
 		}
 
-		public virtual bool IsOptional() {
-			return optional;
+		public virtual bool IsOptional {
+			get {
+				return optional;
+			}
 		}
 
-		/*
-		 * Return the CBOR encoding of the prescribed extension value, or null when
-		 * the template leaves it undefined.
-		 */
-		public virtual byte[] GetValueEncoding() {
-			return valueEncoding == null ? null : Arrays.Clone(valueEncoding);
+		/// <summary>
+		/// Return the CBOR encoding of the prescribed extension value, or null when
+		/// the template leaves it undefined.
+		/// </summary>
+		public virtual byte[] ValueEncoding {
+			get {
+				return valueEncoding == null ? null : Arrays.Clone(valueEncoding);
+			}
 		}
 	}
 
@@ -158,10 +178,10 @@ public partial class C509CertificationRequestTemplate {
 
 	private readonly C509CertificationRequestTemplate.ExtensionTemplate[] extensionsTemplate;
 
-	/*
-	 * Base constructor. Null array arguments stand for the CBOR undefined - fields
-	 * the client is expected to provide.
-	 */
+	/// <summary>
+	/// Base constructor. Null array arguments stand for the CBOR undefined - fields
+	/// the client is expected to provide.
+	/// </summary>
 	public C509CertificationRequestTemplate(int templateType, int[] requestTypes, C509AlgorithmIdentifier[] signatureAlgorithms, C509CertificationRequestTemplate.RdnAttributeTemplate[] subjectTemplate, C509AlgorithmIdentifier[] publicKeyAlgorithms, C509CertificationRequestTemplate.ExtensionTemplate[] extensionsTemplate) {
 		this.templateType = templateType;
 		this.requestTypes = requestTypes == null ? null : (int[])((int[])requestTypes.Clone());
@@ -171,9 +191,7 @@ public partial class C509CertificationRequestTemplate {
 		this.extensionsTemplate = extensionsTemplate == null ? null : (C509CertificationRequestTemplate.ExtensionTemplate[])((C509CertificationRequestTemplate.ExtensionTemplate[])extensionsTemplate.Clone());
 	}
 
-	/*
-	 * Parse a C509 certification request template from its CBOR encoding.
-	 */
+	/// <summary>Parse a C509 certification request template from its CBOR encoding.</summary>
 	public static C509CertificationRequestTemplate GetInstance(byte[] encoding) {
 		CborDecoder @in = new CborDecoder(encoding);
 		int count = @in.ReadArrayHeader();
@@ -181,7 +199,7 @@ public partial class C509CertificationRequestTemplate {
 			throw new System.IO.IOException("C509CertificationRequestTemplate array must have 7 elements");
 		}
 		int templateType = @in.ReadInt();
-		if (templateType != TYPE_SIMPLE) {
+		if (templateType != TypeSimple) {
 			throw new System.IO.IOException("unsupported c509CertificationRequestTemplateType: " + templateType);
 		}
 		int[] requestTypes = null;
@@ -254,7 +272,7 @@ public partial class C509CertificationRequestTemplate {
 		for (int i = 0; i != attributes.Length; i++) {
 			long? registryValue = null;
 			DerObjectIdentifier oid = null;
-			if (@in.PeekMajorType() == CborType.BYTE_STRING) {
+			if (@in.PeekMajorType() == CborType.ByteString) {
 				oid = C509Oids.FromContents(@in.ReadByteString());
 			}
 			else {
@@ -286,7 +304,7 @@ public partial class C509CertificationRequestTemplate {
 		for (int i = 0; i != extensions.Length; i++) {
 			long? registryValue = null;
 			DerObjectIdentifier oid = null;
-			if (@in.PeekMajorType() == CborType.BYTE_STRING) {
+			if (@in.PeekMajorType() == CborType.ByteString) {
 				oid = C509Oids.FromContents(@in.ReadByteString());
 			}
 			else {
@@ -313,72 +331,72 @@ public partial class C509CertificationRequestTemplate {
 		return extensions;
 	}
 
-	/*
-	 * Return the complete CBOR encoding of this template.
-	 */
-	public virtual byte[] GetEncoded() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		CborEncoder @out = new CborEncoder(bOut);
-		@out.WriteArrayHeader(7);
-		@out.WriteInteger(templateType);
-		if (requestTypes == null) {
-			@out.WriteUndefined();
-		}
-		else {
-			@out.WriteArrayHeader(requestTypes.Length);
-			for (int i = 0; i != requestTypes.Length; i++) {
-				@out.WriteInteger(requestTypes[i]);
+	/// <summary>Return the complete CBOR encoding of this template.</summary>
+	public virtual byte[] Encoded {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			CborEncoder @out = new CborEncoder(bOut);
+			@out.WriteArrayHeader(7);
+			@out.WriteInteger(templateType);
+			if (requestTypes == null) {
+				@out.WriteUndefined();
 			}
-		}
-		WriteAlgorithms(@out, signatureAlgorithms);
-		if (subjectTemplate == null) {
-			@out.WriteUndefined();
-		}
-		else {
-			@out.WriteArrayHeader(4 * subjectTemplate.Length);
-			for (int i = 0; i != subjectTemplate.Length; i++) {
-				C509CertificationRequestTemplate.RdnAttributeTemplate attribute = subjectTemplate[i];
-				if (attribute.registryValue != null) {
-					@out.WriteInteger(attribute.registryValue.LongValue());
-				}
-				else {
-					@out.WriteByteString(C509Oids.ToContents(attribute.oid));
-				}
-				@out.WriteUnsignedInteger(attribute.minOccurs);
-				@out.WriteUnsignedInteger(attribute.maxOccurs);
-				if (attribute.valueEncoding == null) {
-					@out.WriteUndefined();
-				}
-				else {
-					@out.WriteEncoded(attribute.valueEncoding);
+			else {
+				@out.WriteArrayHeader(requestTypes.Length);
+				for (int i = 0; i != requestTypes.Length; i++) {
+					@out.WriteInteger(requestTypes[i]);
 				}
 			}
-		}
-		WriteAlgorithms(@out, publicKeyAlgorithms);
-		@out.WriteUndefined();
-		if (extensionsTemplate == null) {
-			@out.WriteUndefined();
-		}
-		else {
-			@out.WriteArrayHeader(3 * extensionsTemplate.Length);
-			for (int i = 0; i != extensionsTemplate.Length; i++) {
-				C509CertificationRequestTemplate.ExtensionTemplate extension = extensionsTemplate[i];
-				if (extension.registryValue != null) {
-					@out.WriteInteger(extension.registryValue.LongValue());
-				}
-				else {
-					@out.WriteByteString(C509Oids.ToContents(extension.oid));
-				}
-				@out.WriteBoolean(extension.optional);
-				if (extension.valueEncoding == null) {
-					@out.WriteUndefined();
-				}
-				else {
-					@out.WriteEncoded(extension.valueEncoding);
+			WriteAlgorithms(@out, signatureAlgorithms);
+			if (subjectTemplate == null) {
+				@out.WriteUndefined();
+			}
+			else {
+				@out.WriteArrayHeader(4 * subjectTemplate.Length);
+				for (int i = 0; i != subjectTemplate.Length; i++) {
+					C509CertificationRequestTemplate.RdnAttributeTemplate attribute = subjectTemplate[i];
+					if (attribute.registryValue != null) {
+						@out.WriteInteger(attribute.registryValue.LongValue());
+					}
+					else {
+						@out.WriteByteString(C509Oids.ToContents(attribute.oid));
+					}
+					@out.WriteUnsignedInteger(attribute.minOccurs);
+					@out.WriteUnsignedInteger(attribute.maxOccurs);
+					if (attribute.valueEncoding == null) {
+						@out.WriteUndefined();
+					}
+					else {
+						@out.WriteEncoded(attribute.valueEncoding);
+					}
 				}
 			}
+			WriteAlgorithms(@out, publicKeyAlgorithms);
+			@out.WriteUndefined();
+			if (extensionsTemplate == null) {
+				@out.WriteUndefined();
+			}
+			else {
+				@out.WriteArrayHeader(3 * extensionsTemplate.Length);
+				for (int i = 0; i != extensionsTemplate.Length; i++) {
+					C509CertificationRequestTemplate.ExtensionTemplate extension = extensionsTemplate[i];
+					if (extension.registryValue != null) {
+						@out.WriteInteger(extension.registryValue.LongValue());
+					}
+					else {
+						@out.WriteByteString(C509Oids.ToContents(extension.oid));
+					}
+					@out.WriteBoolean(extension.optional);
+					if (extension.valueEncoding == null) {
+						@out.WriteUndefined();
+					}
+					else {
+						@out.WriteEncoded(extension.valueEncoding);
+					}
+				}
+			}
+			return bOut.ToByteArray();
 		}
-		return bOut.ToByteArray();
 	}
 
 	private static void WriteAlgorithms(CborEncoder @out, C509AlgorithmIdentifier[] algorithms) {
@@ -392,46 +410,56 @@ public partial class C509CertificationRequestTemplate {
 		}
 	}
 
-	public virtual int GetTemplateType() {
-		return templateType;
+	public virtual int TemplateType {
+		get {
+			return templateType;
+		}
 	}
 
-	/*
-	 * Return the certification request types the server accepts, or null when the
-	 * client chooses.
-	 */
-	public virtual int[] GetCertificationRequestTypes() {
-		return requestTypes == null ? null : (int[])((int[])requestTypes.Clone());
+	/// <summary>
+	/// Return the certification request types the server accepts, or null when the
+	/// client chooses.
+	/// </summary>
+	public virtual int[] CertificationRequestTypes {
+		get {
+			return requestTypes == null ? null : (int[])((int[])requestTypes.Clone());
+		}
 	}
 
-	/*
-	 * Return the subject signature algorithms the server accepts, or null when the
-	 * client chooses.
-	 */
-	public virtual C509AlgorithmIdentifier[] GetSubjectSignatureAlgorithms() {
-		return signatureAlgorithms == null ? null : (C509AlgorithmIdentifier[])((C509AlgorithmIdentifier[])signatureAlgorithms.Clone());
+	/// <summary>
+	/// Return the subject signature algorithms the server accepts, or null when the
+	/// client chooses.
+	/// </summary>
+	public virtual C509AlgorithmIdentifier[] SubjectSignatureAlgorithms {
+		get {
+			return signatureAlgorithms == null ? null : (C509AlgorithmIdentifier[])((C509AlgorithmIdentifier[])signatureAlgorithms.Clone());
+		}
 	}
 
-	/*
-	 * Return the subject name template, or null when the client provides the subject.
-	 */
-	public virtual C509CertificationRequestTemplate.RdnAttributeTemplate[] GetSubjectTemplate() {
-		return subjectTemplate == null ? null : (C509CertificationRequestTemplate.RdnAttributeTemplate[])((C509CertificationRequestTemplate.RdnAttributeTemplate[])subjectTemplate.Clone());
+	/// <summary>Return the subject name template, or null when the client provides the subject.</summary>
+	public virtual C509CertificationRequestTemplate.RdnAttributeTemplate[] SubjectTemplate {
+		get {
+			return subjectTemplate == null ? null : (C509CertificationRequestTemplate.RdnAttributeTemplate[])((C509CertificationRequestTemplate.RdnAttributeTemplate[])subjectTemplate.Clone());
+		}
 	}
 
-	/*
-	 * Return the subject public key algorithms the server accepts, or null when the
-	 * client chooses.
-	 */
-	public virtual C509AlgorithmIdentifier[] GetSubjectPublicKeyAlgorithms() {
-		return publicKeyAlgorithms == null ? null : (C509AlgorithmIdentifier[])((C509AlgorithmIdentifier[])publicKeyAlgorithms.Clone());
+	/// <summary>
+	/// Return the subject public key algorithms the server accepts, or null when the
+	/// client chooses.
+	/// </summary>
+	public virtual C509AlgorithmIdentifier[] SubjectPublicKeyAlgorithms {
+		get {
+			return publicKeyAlgorithms == null ? null : (C509AlgorithmIdentifier[])((C509AlgorithmIdentifier[])publicKeyAlgorithms.Clone());
+		}
 	}
 
-	/*
-	 * Return the extensions template, or null when the client chooses the extension
-	 * request.
-	 */
-	public virtual C509CertificationRequestTemplate.ExtensionTemplate[] GetExtensionsTemplate() {
-		return extensionsTemplate == null ? null : (C509CertificationRequestTemplate.ExtensionTemplate[])((C509CertificationRequestTemplate.ExtensionTemplate[])extensionsTemplate.Clone());
+	/// <summary>
+	/// Return the extensions template, or null when the client chooses the extension
+	/// request.
+	/// </summary>
+	public virtual C509CertificationRequestTemplate.ExtensionTemplate[] ExtensionsTemplate {
+		get {
+			return extensionsTemplate == null ? null : (C509CertificationRequestTemplate.ExtensionTemplate[])((C509CertificationRequestTemplate.ExtensionTemplate[])extensionsTemplate.Clone());
+		}
 	}
 }

@@ -7,172 +7,108 @@ using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using DerBoolean = Org.BouncyCastle.Asn1.DerBoolean;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
-/*
- * an object for the elements in the X.509 V3 extension block.
- * @deprecated use Extension
- */
+/// <summary>an object for the elements in the X.509 V3 extension block.</summary>
+/// <remarks>Deprecated. use Extension</remarks>
 public partial class X509Extension {
-	/*
-	 * Subject Directory Attributes
-	 */
+	/// <summary>Subject Directory Attributes</summary>
 	public static readonly DerObjectIdentifier subjectDirectoryAttributes = new DerObjectIdentifier("2.5.29.9");
 
-	/*
-	 * Subject Key Identifier
-	 */
+	/// <summary>Subject Key Identifier</summary>
 	public static readonly DerObjectIdentifier subjectKeyIdentifier = new DerObjectIdentifier("2.5.29.14");
 
-	/*
-	 * Key Usage
-	 */
+	/// <summary>Key Usage</summary>
 	public static readonly DerObjectIdentifier keyUsage = new DerObjectIdentifier("2.5.29.15");
 
-	/*
-	 * Private Key Usage Period
-	 */
+	/// <summary>Private Key Usage Period</summary>
 	public static readonly DerObjectIdentifier privateKeyUsagePeriod = new DerObjectIdentifier("2.5.29.16");
 
-	/*
-	 * Subject Alternative Name
-	 */
+	/// <summary>Subject Alternative Name</summary>
 	public static readonly DerObjectIdentifier subjectAlternativeName = new DerObjectIdentifier("2.5.29.17");
 
-	/*
-	 * Issuer Alternative Name
-	 */
+	/// <summary>Issuer Alternative Name</summary>
 	public static readonly DerObjectIdentifier issuerAlternativeName = new DerObjectIdentifier("2.5.29.18");
 
-	/*
-	 * Basic Constraints
-	 */
+	/// <summary>Basic Constraints</summary>
 	public static readonly DerObjectIdentifier basicConstraints = new DerObjectIdentifier("2.5.29.19");
 
-	/*
-	 * CRL Number
-	 */
+	/// <summary>CRL Number</summary>
 	public static readonly DerObjectIdentifier cRLNumber = new DerObjectIdentifier("2.5.29.20");
 
-	/*
-	 * Reason code
-	 */
+	/// <summary>Reason code</summary>
 	public static readonly DerObjectIdentifier reasonCode = new DerObjectIdentifier("2.5.29.21");
 
-	/*
-	 * Hold Instruction Code
-	 */
+	/// <summary>Hold Instruction Code</summary>
 	public static readonly DerObjectIdentifier instructionCode = new DerObjectIdentifier("2.5.29.23");
 
-	/*
-	 * Invalidity Date
-	 */
+	/// <summary>Invalidity Date</summary>
 	public static readonly DerObjectIdentifier invalidityDate = new DerObjectIdentifier("2.5.29.24");
 
-	/*
-	 * Delta CRL indicator
-	 */
+	/// <summary>Delta CRL indicator</summary>
 	public static readonly DerObjectIdentifier deltaCRLIndicator = new DerObjectIdentifier("2.5.29.27");
 
-	/*
-	 * Issuing Distribution Point
-	 */
+	/// <summary>Issuing Distribution Point</summary>
 	public static readonly DerObjectIdentifier issuingDistributionPoint = new DerObjectIdentifier("2.5.29.28");
 
-	/*
-	 * Certificate Issuer
-	 */
+	/// <summary>Certificate Issuer</summary>
 	public static readonly DerObjectIdentifier certificateIssuer = new DerObjectIdentifier("2.5.29.29");
 
-	/*
-	 * Name Constraints
-	 */
+	/// <summary>Name Constraints</summary>
 	public static readonly DerObjectIdentifier nameConstraints = new DerObjectIdentifier("2.5.29.30");
 
-	/*
-	 * CRL Distribution Points
-	 */
+	/// <summary>CRL Distribution Points</summary>
 	public static readonly DerObjectIdentifier cRLDistributionPoints = new DerObjectIdentifier("2.5.29.31");
 
-	/*
-	 * Certificate Policies
-	 */
+	/// <summary>Certificate Policies</summary>
 	public static readonly DerObjectIdentifier certificatePolicies = new DerObjectIdentifier("2.5.29.32");
 
-	/*
-	 * Policy Mappings
-	 */
+	/// <summary>Policy Mappings</summary>
 	public static readonly DerObjectIdentifier policyMappings = new DerObjectIdentifier("2.5.29.33");
 
-	/*
-	 * Authority Key Identifier
-	 */
+	/// <summary>Authority Key Identifier</summary>
 	public static readonly DerObjectIdentifier authorityKeyIdentifier = new DerObjectIdentifier("2.5.29.35");
 
-	/*
-	 * Policy Constraints
-	 */
+	/// <summary>Policy Constraints</summary>
 	public static readonly DerObjectIdentifier policyConstraints = new DerObjectIdentifier("2.5.29.36");
 
-	/*
-	 * Extended Key Usage
-	 */
+	/// <summary>Extended Key Usage</summary>
 	public static readonly DerObjectIdentifier extendedKeyUsage = new DerObjectIdentifier("2.5.29.37");
 
-	/*
-	 * Freshest CRL
-	 */
+	/// <summary>Freshest CRL</summary>
 	public static readonly DerObjectIdentifier freshestCRL = new DerObjectIdentifier("2.5.29.46");
 
-	/*
-	 * Inhibit Any Policy
-	 */
+	/// <summary>Inhibit Any Policy</summary>
 	public static readonly DerObjectIdentifier inhibitAnyPolicy = new DerObjectIdentifier("2.5.29.54");
 
-	/*
-	 * Authority Info Access
-	 */
+	/// <summary>Authority Info Access</summary>
 	public static readonly DerObjectIdentifier authorityInfoAccess = new DerObjectIdentifier("1.3.6.1.5.5.7.1.1");
 
-	/*
-	 * Subject Info Access
-	 */
+	/// <summary>Subject Info Access</summary>
 	public static readonly DerObjectIdentifier subjectInfoAccess = new DerObjectIdentifier("1.3.6.1.5.5.7.1.11");
 
-	/*
-	 * Logo Type
-	 */
+	/// <summary>Logo Type</summary>
 	public static readonly DerObjectIdentifier logoType = new DerObjectIdentifier("1.3.6.1.5.5.7.1.12");
 
-	/*
-	 * BiometricInfo
-	 */
+	/// <summary>BiometricInfo</summary>
 	public static readonly DerObjectIdentifier biometricInfo = new DerObjectIdentifier("1.3.6.1.5.5.7.1.2");
 
-	/*
-	 * QCStatements
-	 */
+	/// <summary>QCStatements</summary>
 	public static readonly DerObjectIdentifier qCStatements = new DerObjectIdentifier("1.3.6.1.5.5.7.1.3");
 
-	/*
-	 * Audit identity extension in attribute certificates.
-	 */
+	/// <summary>Audit identity extension in attribute certificates.</summary>
 	public static readonly DerObjectIdentifier auditIdentity = new DerObjectIdentifier("1.3.6.1.5.5.7.1.4");
 
-	/*
-	 * id-rdna-trustAnchorID, the RDN attribute carrying a trust anchor ID, defined by Section 4.1 of
-	 * <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-trust-anchor-ids/">draft-ietf-tls-trust-anchor-ids</a> and used by
-	 * <a href="https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/">Merkle Tree Certificates</a>:
-	 * 1.3.6.1.5.5.7.25.3
-	 */
+	/// <summary>
+	/// id-rdna-trustAnchorID, the RDN attribute carrying a trust anchor ID, defined by Section 4.1 of
+	/// <see href="https://datatracker.ietf.org/doc/draft-ietf-tls-trust-anchor-ids/">draft-ietf-tls-trust-anchor-ids</see> and used by
+	/// <see href="https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/">Merkle Tree Certificates</see>:
+	/// 1.3.6.1.5.5.7.25.3
+	/// </summary>
 	public static readonly DerObjectIdentifier id_rdna_trustAnchorID = new DerObjectIdentifier("1.3.6.1.5.5.7.25.3");
 
-	/*
-	 * NoRevAvail extension in attribute certificates.
-	 */
+	/// <summary>NoRevAvail extension in attribute certificates.</summary>
 	public static readonly DerObjectIdentifier noRevAvail = new DerObjectIdentifier("2.5.29.56");
 
-	/*
-	 * TargetInformation extension in attribute certificates.
-	 */
+	/// <summary>TargetInformation extension in attribute certificates.</summary>
 	public static readonly DerObjectIdentifier targetInformation = new DerObjectIdentifier("2.5.29.55");
 
 	internal bool critical;
@@ -201,8 +137,10 @@ public partial class X509Extension {
 		}
 	}
 
-	public virtual global::Org.BouncyCastle.Asn1.Asn1Object GetParsedValue() {
-		return (global::Org.BouncyCastle.Asn1.Asn1Object)(ConvertValueToObject(this));
+	public virtual global::Org.BouncyCastle.Asn1.Asn1Object ParsedValue {
+		get {
+			return (global::Org.BouncyCastle.Asn1.Asn1Object)(ConvertValueToObject(this));
+		}
 	}
 
 	public override int GetHashCode() {
@@ -220,12 +158,10 @@ public partial class X509Extension {
 		return other.Value.Equals(this.Value) && (other.IsCritical == this.IsCritical);
 	}
 
-	/*
-	 * Convert the value of the passed in extension to an object
-	 * @param ext the extension to parse
-	 * @return the object the value string contains
-	 * @throws IllegalArgumentException if conversion is not possible
-	 */
+	/// <summary>Convert the value of the passed in extension to an object</summary>
+	/// <param name="ext">the extension to parse</param>
+	/// <returns>the object the value string contains</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if conversion is not possible</remarks>
 	public static Asn1Object ConvertValueToObject(X509Extension ext) {
 		try {
 			return Asn1Object.FromByteArray(ext.Value.GetOctets());

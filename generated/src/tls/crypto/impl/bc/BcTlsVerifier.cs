@@ -3,10 +3,10 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using DigitallySigned = Org.BouncyCastle.Tls.DigitallySigned;
-using TlsStreamVerifier = Org.BouncyCastle.Tls.Crypto.TlsStreamVerifier;
-using TlsVerifier = Org.BouncyCastle.Tls.Crypto.TlsVerifier;
+using ITlsStreamVerifier = Org.BouncyCastle.Tls.Crypto.ITlsStreamVerifier;
+using ITlsVerifier = Org.BouncyCastle.Tls.Crypto.ITlsVerifier;
 
-public abstract partial class BcTlsVerifier : TlsVerifier {
+public abstract partial class BcTlsVerifier : ITlsVerifier {
 	protected readonly BcTlsCrypto m_crypto;
 
 	protected readonly AsymmetricKeyParameter m_publicKey;
@@ -25,7 +25,7 @@ public abstract partial class BcTlsVerifier : TlsVerifier {
 		this.m_publicKey = publicKey;
 	}
 
-	public virtual TlsStreamVerifier GetStreamVerifier(DigitallySigned digitallySigned) {
+	public virtual ITlsStreamVerifier GetStreamVerifier(DigitallySigned digitallySigned) {
 		return null;
 	}
 

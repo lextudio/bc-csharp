@@ -2,9 +2,9 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl.BC;
 
 using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
-using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
+using ITlsHash = Org.BouncyCastle.Tls.Crypto.ITlsHash;
 
-internal sealed partial class BcTlsHash : TlsHash {
+internal sealed partial class BcTlsHash : ITlsHash {
 	private readonly BcTlsCrypto m_crypto;
 
 	private readonly int m_cryptoHashAlgorithm;
@@ -30,7 +30,7 @@ internal sealed partial class BcTlsHash : TlsHash {
 		return rv;
 	}
 
-	public TlsHash CloneHash() {
+	public ITlsHash CloneHash() {
 		return new BcTlsHash(m_crypto, m_cryptoHashAlgorithm, m_crypto.CloneDigest(m_cryptoHashAlgorithm, m_digest));
 	}
 

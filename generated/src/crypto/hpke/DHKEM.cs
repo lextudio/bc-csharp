@@ -35,12 +35,12 @@ using X448KeyPairGenerator = Org.BouncyCastle.Crypto.Generators.X448KeyPairGener
 using X448PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PrivateKeyParameters;
 using X448PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PublicKeyParameters;
 
-/*
- * The Diffie-Hellman-based KEMs registered by RFC 9180 &sect;7.1: DHKEM(P-256, HKDF-SHA256),
- * DHKEM(P-384, HKDF-SHA384), DHKEM(P-521, HKDF-SHA512), DHKEM(X25519, HKDF-SHA256),
- * DHKEM(X448, HKDF-SHA512). Concrete {@link KEM} subclass selected by the {@code kemId}
- * passed to the {@link HPKE} constructor.
- */
+/// <summary>
+/// The Diffie-Hellman-based KEMs registered by RFC 9180 &amp;sect;7.1: DHKEM(P-256, HKDF-SHA256),
+/// DHKEM(P-384, HKDF-SHA384), DHKEM(P-521, HKDF-SHA512), DHKEM(X25519, HKDF-SHA256),
+/// DHKEM(X448, HKDF-SHA512). Concrete <see cref="Kem"/> subclass selected by the <c>kemId</c>
+/// passed to the <see cref="Hpke"/> constructor.
+/// </summary>
 internal partial class Dhkem : Kem {
 	private IAsymmetricCipherKeyPairGenerator kpGen;
 
@@ -407,6 +407,6 @@ internal partial class Dhkem : Kem {
 	}
 
 	private static SecureRandom GetSecureRandom() {
-		return CryptoServicesRegistrar.GetSecureRandom();
+		return CryptoServicesRegistrar.SecureRandom;
 	}
 }

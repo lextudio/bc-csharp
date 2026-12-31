@@ -254,7 +254,7 @@ namespace Org.BouncyCastle.OpenSsl
                 if (pFinder == null)
                     throw new PasswordException("No password finder specified, but a password is required");
 
-                char[] password = pFinder.GetPassword();
+                char[] password = pFinder.Password;
                 if (password == null)
                     throw new PasswordException("Password is null, but a password is required");
 
@@ -319,7 +319,7 @@ namespace Org.BouncyCastle.OpenSsl
                 {
                     ECPrivateKeyStructure pKey = ECPrivateKeyStructure.GetInstance(seq);
                     AlgorithmIdentifier algId = new AlgorithmIdentifier(
-                        X9ObjectIdentifiers.IdECPublicKey, pKey.Parameters);
+                        IX9ObjectIdentifiers.IdECPublicKey, pKey.Parameters);
 
                     PrivateKeyInfo privInfo = new PrivateKeyInfo(algId, pKey.ToAsn1Object());
 
@@ -348,7 +348,7 @@ namespace Org.BouncyCastle.OpenSsl
                     if (pFinder == null)
                         throw new PasswordException("No password finder specified, but a password is required");
 
-                    char[] password = pFinder.GetPassword();
+                    char[] password = pFinder.Password;
 
                     if (password == null)
                         throw new PasswordException("Password is null, but a password is required");

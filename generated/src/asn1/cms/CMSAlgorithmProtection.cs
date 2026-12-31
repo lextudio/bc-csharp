@@ -10,21 +10,21 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * From RFC 6211
- * <pre>
- * CMSAlgorithmProtection ::= SEQUENCE {
- *    digestAlgorithm         DigestAlgorithmIdentifier,
- *    signatureAlgorithm  [1] SignatureAlgorithmIdentifier OPTIONAL,
- *    macAlgorithm        [2] MessageAuthenticationCodeAlgorithm
- *                                     OPTIONAL
- * }
- * (WITH COMPONENTS { signatureAlgorithm PRESENT,
- *                    macAlgorithm ABSENT } |
- *  WITH COMPONENTS { signatureAlgorithm ABSENT,
- *                    macAlgorithm PRESENT })
- * </pre>
- */
+/// <summary>From RFC 6211</summary>
+/// <remarks>
+/// <code>
+/// CMSAlgorithmProtection ::= SEQUENCE {
+///    digestAlgorithm         DigestAlgorithmIdentifier,
+///    signatureAlgorithm  [1] SignatureAlgorithmIdentifier OPTIONAL,
+///    macAlgorithm        [2] MessageAuthenticationCodeAlgorithm
+///                                     OPTIONAL
+/// }
+/// (WITH COMPONENTS { signatureAlgorithm PRESENT,
+///                    macAlgorithm ABSENT } |
+///  WITH COMPONENTS { signatureAlgorithm ABSENT,
+///                    macAlgorithm PRESENT })
+/// </code>
+/// </remarks>
 public partial class CmsAlgorithmProtection : Asn1Encodable {
 	public static readonly int Signature = 1;
 

@@ -3,15 +3,15 @@ namespace Org.BouncyCastle.Crypto.Modes.Kgcm;
 using Org.BouncyCastle.Sharpen;
 using Interleave = Org.BouncyCastle.Math.Raw.Interleave;
 
-/*
- * Utilities for the GF(2^m) field with corresponding extension polynomial:
- * <pre>
- * GF (2^128) -&gt; x^128 + x^7 + x^2 + x + 1
- * </pre>
- * The representation is little-endian arrays of 64-bit words
- */
+/// <summary>Utilities for the GF(2^m) field with corresponding extension polynomial:</summary>
+/// <remarks>
+/// <code>
+/// GF (2^128) -&gt; x^128 + x^7 + x^2 + x + 1
+/// </code>
+/// The representation is little-endian arrays of 64-bit words
+/// </remarks>
 public partial class KgcmUtil_128 {
-	public const int SIZE = 2;
+	public const int Size = 2;
 
 	public static void Add(long[] x, long[] y, long[] z) {
 		z[0] = x[0] ^ y[0];

@@ -11,7 +11,7 @@ namespace Org.BouncyCastle.Cmp
 {
     /// <summary>Carrier class for a <see cref="CmpCertificate"/> over CMS.</summary>
     public sealed class CmsProcessableCmpCertificate
-        : CmsTypedData
+        : ICmsTypedData
     {
         private readonly CmpCertificate m_cmpCertificate;
 
@@ -38,6 +38,6 @@ namespace Org.BouncyCastle.Cmp
         }
 
         /// <summary>Gets the content type, which is always <c>data</c>.</summary>
-        public DerObjectIdentifier ContentType => PkcsObjectIdentifiers.Data;
+        public DerObjectIdentifier ContentType => IPkcsObjectIdentifiers.Data;
     }
 }

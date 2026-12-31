@@ -9,11 +9,11 @@ using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 
-/*
- * HMAC implementation based on RFC2104
- *
- * H(K XOR opad, H(K XOR ipad, text))
- */
+/// <summary>
+/// HMAC implementation based on RFC2104
+///
+/// H(K XOR opad, H(K XOR ipad, text))
+/// </summary>
 public partial class HMac : IMac {
 	private const byte IPAD = unchecked((byte)(0x36));
 
@@ -37,7 +37,7 @@ public partial class HMac : IMac {
 
 	private static int GetByteLength(IDigest digest) {
 		if (digest is IExtendedDigest) {
-			return ((IExtendedDigest)digest).GetByteLength();
+			return ((IExtendedDigest)digest).ByteLength;
 		}
 		int? b = (int?)blockLengths.Get(digest.AlgorithmName);
 		if (b == null) {
@@ -46,40 +46,40 @@ public partial class HMac : IMac {
 		return b.IntValue();
 	}
 
-	/*
-	 * Base constructor for one of the standard digest algorithms that the byteLength of the algorithm is known for.
-	 * <p>
-	 * HMAC's block length B is taken to be {@link ExtendedDigest#getByteLength()}, the size of the input block the
-	 * digest itself processes. That size is not defined as an HMAC parameter; it agrees with the B specified for
-	 * the Merkle-Damgard hashes and SHA-3, but other instantiations may specify a different B, and for a
-	 * small-rate sponge (e.g. Ascon-Hash256) it is shorter than the digest output, which is rejected here. Use
-	 * {@link #HMac(Digest, int)} with the B the instantiation specifies.
-	 * </p>
-	 *
-	 * @param digest the digest.
-	 * @throws IllegalArgumentException if no block length is known for the digest, or it is less than the digest
-	 * output size.
-	 */
+	/// <summary>
+	/// Base constructor for one of the standard digest algorithms that the byteLength of the algorithm is known for.
+	/// </summary>
+	/// <param name="digest">the digest.</param>
+	/// <remarks>
+	/// <para>
+	/// HMAC's block length B is taken to be <see cref="IExtendedDigest.ByteLength"/>, the size of the input block the
+	/// digest itself processes. That size is not defined as an HMAC parameter; it agrees with the B specified for
+	/// the Merkle-Damgard hashes and SHA-3, but other instantiations may specify a different B, and for a
+	/// small-rate sponge (e.g. Ascon-Hash256) it is shorter than the digest output, which is rejected here. Use
+	/// <see cref="HMac"/> with the B the instantiation specifies.
+	/// </para><para>Throws <c>IllegalArgumentException</c> if no block length is known for the digest, or it is less than the digest
+	/// output size.</para>
+	/// </remarks>
 	public HMac(IDigest digest) : this(digest, GetByteLength(digest)) {
 	}
 
-	/*
-	 * Constructor with an explicit block length B (in bytes), as specified by the HMAC instantiation in use. B is
-	 * an HMAC parameter, chosen by that specification; it need not equal any block size the digest reports.
-	 * <p>
-	 * RFC 2104 assumes B is at least the digest's output size L: a key longer than B is replaced by its L-byte hash,
-	 * which must fit in the B-byte key block. A block length less than L is therefore rejected.
-	 * </p>
-	 * <p>
-	 * This is only a structural check: passing it does not make the pairing of digest and block length a secure or
-	 * standardised HMAC. That depends on the analysis of the digest in that role, which the specification defining
-	 * the instantiation is relied on to provide.
-	 * </p>
-	 *
-	 * @param digest the digest.
-	 * @param blockLength the block length B in bytes.
-	 * @throws IllegalArgumentException if blockLength is less than the digest's output size.
-	 */
+	/// <summary>
+	/// Constructor with an explicit block length B (in bytes), as specified by the HMAC instantiation in use. B is
+	/// an HMAC parameter, chosen by that specification; it need not equal any block size the digest reports.
+	/// </summary>
+	/// <param name="digest">the digest.</param>
+	/// <param name="blockLength">the block length B in bytes.</param>
+	/// <remarks>
+	/// <para>
+	/// RFC 2104 assumes B is at least the digest's output size L: a key longer than B is replaced by its L-byte hash,
+	/// which must fit in the B-byte key block. A block length less than L is therefore rejected.
+	/// </para>
+	/// <para>
+	/// This is only a structural check: passing it does not make the pairing of digest and block length a secure or
+	/// standardised HMAC. That depends on the analysis of the digest in that role, which the specification defining
+	/// the instantiation is relied on to provide.
+	/// </para><para>Throws <c>IllegalArgumentException</c> if blockLength is less than the digest's output size.</para>
+	/// </remarks>
 	public HMac(IDigest digest, int blockLength) {
 		int digestSize = digest.GetDigestSize();
 		if (blockLength < digestSize) {
@@ -98,13 +98,15 @@ public partial class HMac : IMac {
 		}
 	}
 
-	public virtual IDigest GetUnderlyingDigest() {
-		return digest;
+	public virtual IDigest UnderlyingDigest {
+		get {
+			return digest;
+		}
 	}
 
 	public virtual void Init(ICipherParameters @params) {
 		digest.Reset();
-		byte[] key = ((KeyParameter)@params).GetKey();
+		byte[] key = ((KeyParameter)@params).Key;
 		int keyLength = key.Length;
 		if (keyLength > blockLength) {
 			digest.BlockUpdate(key, 0, keyLength);
@@ -164,9 +166,7 @@ public partial class HMac : IMac {
 		return len;
 	}
 
-	/*
-	 * Reset the mac generator.
-	 */
+	/// <summary>Reset the mac generator.</summary>
 	public virtual void Reset() {
 		if (ipadState != null) {
 			((IMemoable)digest).Reset(ipadState);

@@ -157,7 +157,7 @@ public partial class IetfUtilities {
 		}
 		Vector<object> oids = new Vector<object>();
 		Vector<object> values = new Vector<object>();
-		IX500NameStyle style = builder.GetStyle();
+		IX500NameStyle style = builder.Style;
 		do {
 			CollectAttributeTypeAndValue(style, oids, values, token);
 			token = tokenizer.NextToken();
@@ -172,7 +172,7 @@ public partial class IetfUtilities {
 			throw new System.ArgumentException("badly formatted directory string");
 		}
 		string valueToken = CollectValueToken(tokenizer);
-		DerObjectIdentifier oid = builder.GetStyle().AttrNameToOID(typeToken.TrimAscii());
+		DerObjectIdentifier oid = builder.Style.AttrNameToOID(typeToken.TrimAscii());
 		string value = Unescape(valueToken);
 		builder.AddRDN(oid, value);
 	}
@@ -190,11 +190,11 @@ public partial class IetfUtilities {
 		values.AddElement(value);
 	}
 
-	/*
-	 * Consume the remaining input from an '='-separated tokenizer as the
-	 * attributeValue. RFC 4514 sec. 3 allows unescaped '=' in stringchar, so
-	 * only the FIRST '=' separates the attributeType from the attributeValue.
-	 */
+	/// <summary>
+	/// Consume the remaining input from an '='-separated tokenizer as the
+	/// attributeValue. RFC 4514 sec. 3 allows unescaped '=' in stringchar, so
+	/// only the FIRST '=' separates the attributeType from the attributeValue.
+	/// </summary>
 	private static string CollectValueToken(X500NameTokenizer tokenizer) {
 		return tokenizer.Remaining();
 	}
@@ -260,7 +260,7 @@ public partial class IetfUtilities {
 
 	public static void AppendRDN(StringBuilder buf, Rdn rdn, Hashtable<object, object> oidSymbols) {
 		if (rdn.IsMultiValued) {
-			AttributeTypeAndValue[] atv = rdn.GetTypesAndValues();
+			AttributeTypeAndValue[] atv = rdn.TypesAndValues;
 			bool firstAtv = true;
 			for (int j = 0; j != atv.Length; j++) {
 				if (firstAtv) {
@@ -273,7 +273,7 @@ public partial class IetfUtilities {
 			}
 		}
 		else {
-			AttributeTypeAndValue first = rdn.GetFirst();
+			AttributeTypeAndValue first = rdn.First;
 			if (first != null) {
 				AppendTypeAndValue(buf, first, oidSymbols);
 			}
@@ -282,7 +282,7 @@ public partial class IetfUtilities {
 
 	public static void AppendRDN(StringBuffer buf, Rdn rdn, Hashtable<object, object> oidSymbols) {
 		if (rdn.IsMultiValued) {
-			AttributeTypeAndValue[] atv = rdn.GetTypesAndValues();
+			AttributeTypeAndValue[] atv = rdn.TypesAndValues;
 			bool firstAtv = true;
 			for (int j = 0; j != atv.Length; j++) {
 				if (firstAtv) {
@@ -295,7 +295,7 @@ public partial class IetfUtilities {
 			}
 		}
 		else {
-			AttributeTypeAndValue first = rdn.GetFirst();
+			AttributeTypeAndValue first = rdn.First;
 			if (first != null) {
 				AppendTypeAndValue(buf, first, oidSymbols);
 			}
@@ -329,7 +329,7 @@ public partial class IetfUtilities {
 	public static string ValueToString(Asn1Encodable value) {
 		StringBuilder vBuf = new StringBuilder();
 		if (value is IAsn1String && !(value is Asn1UniversalString)) {
-			string v = ((IAsn1String)value).GetString();
+			string v = ((IAsn1String)value).String;
 			if (v.Length > 0 && v[0] == '#') {
 				vBuf.Append('\\');
 			}
@@ -339,7 +339,7 @@ public partial class IetfUtilities {
 			try {
 				vBuf.Append('#');
 				// -DM Hex.toHexString
-				vBuf.Append(Hex.ToHexString(value.ToAsn1Object().GetEncoded(IAsn1Encoding.DER)));
+				vBuf.Append(Hex.ToHexString(value.ToAsn1Object().GetEncoded(IAsn1Encoding.Der)));
 			}
 			catch (System.IO.IOException e) {
 				throw new System.ArgumentException("Other value has no encoded form");
@@ -402,7 +402,7 @@ public partial class IetfUtilities {
 		if (s.Length > 0 && s[0] == '#') {
 			Asn1Object obj = DecodeObject(s);
 			if (obj is IAsn1String) {
-				s = ((IAsn1String)obj).GetString();
+				s = ((IAsn1String)obj).String;
 			}
 		}
 		s = Strings.ToLowerCase(s);
@@ -460,8 +460,8 @@ public partial class IetfUtilities {
 		if (rdn1.Count != rdn2.Count) {
 			return false;
 		}
-		AttributeTypeAndValue[] atvs1 = rdn1.GetTypesAndValues();
-		AttributeTypeAndValue[] atvs2 = rdn2.GetTypesAndValues();
+		AttributeTypeAndValue[] atvs1 = rdn1.TypesAndValues;
+		AttributeTypeAndValue[] atvs2 = rdn2.TypesAndValues;
 		if (atvs1.Length != atvs2.Length) {
 			return false;
 		}

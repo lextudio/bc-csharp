@@ -9,9 +9,7 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * An TEA engine.
- */
+/// <summary>An TEA engine.</summary>
 public partial class TeaEngine : IBlockCipher {
 	private const int rounds = 32;
 
@@ -37,10 +35,10 @@ public partial class TeaEngine : IBlockCipher {
 
 	private bool _forEncryption;
 
-	/*
-	 * Create an instance of the TEA encryption algorithm
-	 * and set some defaults
-	 */
+	/// <summary>
+	/// Create an instance of the TEA encryption algorithm
+	/// and set some defaults
+	/// </summary>
 	public TeaEngine() {
 		_initialised = false;
 	}
@@ -55,14 +53,13 @@ public partial class TeaEngine : IBlockCipher {
 		return block_size;
 	}
 
-	/*
-	 * initialise
-	 *
-	 * @param forEncryption whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise</summary>
+	/// <param name="forEncryption">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
 		if (!(@params is KeyParameter)) {
 			throw new System.ArgumentException("invalid parameter passed to TEA init - " + @params.GetType().GetName());
@@ -70,7 +67,7 @@ public partial class TeaEngine : IBlockCipher {
 		_forEncryption = forEncryption;
 		_initialised = true;
 		KeyParameter p = (KeyParameter)@params;
-		SetKey(p.GetKey());
+		SetKey(p.Key);
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(this.AlgorithmName, 128, @params, Utils.GetPurpose(forEncryption)));
 	}
 
@@ -90,11 +87,8 @@ public partial class TeaEngine : IBlockCipher {
 	public virtual void Reset() {
 	}
 
-	/*
-	 * Re-key the cipher.
-	 * <p>
-	 * @param  key  the key to be used
-	 */
+	/// <summary>Re-key the cipher.</summary>
+	/// <param name="key">the key to be used</param>
 	private void SetKey(byte[] key) {
 		if (key.Length != 16) {
 			throw new System.ArgumentException("Key size must be 128 bits.");

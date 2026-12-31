@@ -18,12 +18,12 @@ public partial class NtruLPRimeKemExtractor : IEncapsulatedSecretExtractor {
 		NtruLPRimeParameters @params = privateKey.Parameters;
 		int p = @params.P;
 		int q = @params.Q;
-		int w = @params.GetW();
-		int roundedPolynomialBytes = @params.GetRoundedPolynomialBytes();
-		int tau0 = @params.GetTau0();
-		int tau1 = @params.GetTau1();
-		int tau2 = @params.GetTau2();
-		int tau3 = @params.GetTau3();
+		int w = @params.W;
+		int roundedPolynomialBytes = @params.RoundedPolynomialBytes;
+		int tau0 = @params.Tau0;
+		int tau1 = @params.Tau1;
+		int tau2 = @params.Tau2;
+		int tau3 = @params.Tau3;
 		/*
 		 * a = Decode(pk)
 		 */
@@ -58,7 +58,7 @@ public partial class NtruLPRimeKemExtractor : IEncapsulatedSecretExtractor {
 		/*
 		 * A = Decode(encA)
 		 */
-		byte[] encA = new byte[@params.GetPublicKeyBytes() - 32];
+		byte[] encA = new byte[@params.PublicKeyBytes - 32];
 		JavaSystem.Arraycopy(privateKey.GetPk(), 32, encA, 0, encA.Length);
 		short[] A = new short[p];
 		Utils.GetRoundedDecodedPolynomial(A, encA, p, q);
@@ -106,9 +106,9 @@ public partial class NtruLPRimeKemExtractor : IEncapsulatedSecretExtractor {
 		/*
 		 * hc = SHA-512(2 | encR | cache[0:32])
 		 */
-		byte[] hcInput = new byte[encR.Length + (privateKey.GetHash().Length)];
+		byte[] hcInput = new byte[encR.Length + (privateKey.Hash.Length)];
 		JavaSystem.Arraycopy(encR, 0, hcInput, 0, encR.Length);
-		JavaSystem.Arraycopy(privateKey.GetHash(), 0, hcInput, encR.Length, privateKey.GetHash().Length);
+		JavaSystem.Arraycopy(privateKey.Hash, 0, hcInput, encR.Length, privateKey.Hash.Length);
 		byte[] hcPrefix = new byte[] { 2 };
 		byte[] hc = Utils.GetHashWithPrefix(hcPrefix, hcInput);
 		/*

@@ -8,9 +8,7 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using AttributeCertificate = Org.BouncyCastle.Asn1.X509.AttributeCertificate;
 using X509CertificateStructure = Org.BouncyCastle.Asn1.X509.X509CertificateStructure;
 
-/*
- * OOBCert ::= CMPCertificate
- */
+/// <summary>OOBCert ::= CMPCertificate</summary>
 public partial class OobCert : CmpCertificate {
 	public OobCert(AttributeCertificate x509v2AttrCert) : base(1, x509v2AttrCert) {
 	}
@@ -24,7 +22,7 @@ public partial class OobCert : CmpCertificate {
 	public static OobCert GetInstance(Asn1TaggedObject ato, bool isExplicit) {
 		if (ato != null) {
 			if (isExplicit) {
-				return GetInstance(ato.GetExplicitBaseObject());
+				return GetInstance(ato.ExplicitBaseObject);
 			}
 			else {
 				throw new System.ArgumentException("tag must be explicit");
@@ -58,7 +56,7 @@ public partial class OobCert : CmpCertificate {
 		}
 		if (o is Asn1TaggedObject) {
 			Asn1TaggedObject taggedObject = Asn1TaggedObject.GetContextInstance(o);
-			return new OobCert(taggedObject.TagNo, taggedObject.GetExplicitBaseObject());
+			return new OobCert(taggedObject.TagNo, taggedObject.ExplicitBaseObject);
 		}
 		throw new System.ArgumentException("Invalid object: " + o.GetType().GetName());
 	}

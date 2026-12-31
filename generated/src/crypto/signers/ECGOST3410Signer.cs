@@ -8,7 +8,7 @@ using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECDomainParameters;
 using ECKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECKeyParameters;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPrivateKeyParameters;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
@@ -19,9 +19,7 @@ using IECConstants = Org.BouncyCastle.Math.EC.IECConstants;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * GOST R 34.10-2001 and GOST R 34.10-2012 Signature Algorithm
- */
+/// <summary>GOST R 34.10-2001 and GOST R 34.10-2012 Signature Algorithm</summary>
 public partial class ECGost3410Signer : IDsaExt {
 	internal ECKeyParameters key;
 
@@ -51,13 +49,12 @@ public partial class ECGost3410Signer : IDsaExt {
 		}
 	}
 
-	/*
-	 * generate a signature for the given message using the key we were
-	 * initialised with. For conventional GOST3410 the message should be a GOST3411
-	 * hash of the message of interest.
-	 *
-	 * @param message the message that will be verified later.
-	 */
+	/// <summary>
+	/// generate a signature for the given message using the key we were
+	/// initialised with. For conventional GOST3410 the message should be a GOST3411
+	/// hash of the message of interest.
+	/// </summary>
+	/// <param name="message">the message that will be verified later.</param>
 	public virtual BigInteger[] GenerateSignature(byte[] message) {
 		byte[] mRev = Arrays.Reverse(message);
 		// conversion is little-endian
@@ -67,32 +64,32 @@ public partial class ECGost3410Signer : IDsaExt {
 		BigInteger e = (new BigInteger(1, mRev)).Mod(n);
 		// RFC 7091 / RFC 5832 sec. 6.1 step 2: e = 0 becomes 1, otherwise s = d * r and the key is s * r^-1
 		if (e.Signum() == 0) {
-			e = IECConstants.ONE;
+			e = IECConstants.One;
 		}
 		BigInteger d = ((ECPrivateKeyParameters)key).D;
 		BigInteger r;
 		BigInteger s;
-		ECMultiplier basePointMultiplier = CreateBasePointMultiplier();
+		IECMultiplier basePointMultiplier = CreateBasePointMultiplier();
 		do {
 			BigInteger k;
 			do {
 				do {
 					k = BigIntegers.CreateRandomBigInteger(n.BitLength(), random);
-				} while (k.Equals(IECConstants.ZERO) || k.CompareTo(n) >= 0);
+				} while (k.Equals(IECConstants.Zero) || k.CompareTo(n) >= 0);
 				ECPoint p = basePointMultiplier.Multiply(ec.G, k).Normalize();
 				r = p.AffineXCoord.ToBigInteger().Mod(n);
-			} while (r.Equals(IECConstants.ZERO));
+			} while (r.Equals(IECConstants.Zero));
 			// the secret d and nonce k are kept off BigInteger.mod, whose cost follows the quotient; d is in [1, n-1] by validatePrivateScalar, k is now redrawn until it is below n, r is reduced, and n is odd
 			s = BigIntegers.ModAdd(n, BigIntegers.ModMult(n, k, e), BigIntegers.ModMult(n, d, r));
-		} while (s.Equals(IECConstants.ZERO));
+		} while (s.Equals(IECConstants.Zero));
 		return new BigInteger[] { r, s };
 	}
 
-	/*
-	 * return true if the value r and s represent a GOST3410 signature for
-	 * the passed in message (for standard GOST3410 the message should be
-	 * a GOST3411 hash of the real message to be verified).
-	 */
+	/// <summary>
+	/// return true if the value r and s represent a GOST3410 signature for
+	/// the passed in message (for standard GOST3410 the message should be
+	/// a GOST3411 hash of the real message to be verified).
+	/// </summary>
 	public virtual bool VerifySignature(byte[] message, BigInteger r, BigInteger s) {
 		byte[] mRev = Arrays.Reverse(message);
 		// conversion is little-endian
@@ -100,14 +97,14 @@ public partial class ECGost3410Signer : IDsaExt {
 		// RFC 7091 / RFC 5832 sec. 6.2 step 3: as on signing, e is reduced and e = 0 becomes 1
 		BigInteger e = (new BigInteger(1, mRev)).Mod(n);
 		if (e.Signum() == 0) {
-			e = IECConstants.ONE;
+			e = IECConstants.One;
 		}
 		// r in the range [1,n-1]
-		if (r.CompareTo(IECConstants.ONE) < 0 || r.CompareTo(n) >= 0) {
+		if (r.CompareTo(IECConstants.One) < 0 || r.CompareTo(n) >= 0) {
 			return false;
 		}
 		// s in the range [1,n-1]
-		if (s.CompareTo(IECConstants.ONE) < 0 || s.CompareTo(n) >= 0) {
+		if (s.CompareTo(IECConstants.One) < 0 || s.CompareTo(n) >= 0) {
 			return false;
 		}
 		BigInteger v = BigIntegers.ModOddInverseVar(n, e);
@@ -125,7 +122,7 @@ public partial class ECGost3410Signer : IDsaExt {
 		return R.Equals(r);
 	}
 
-	protected virtual ECMultiplier CreateBasePointMultiplier() {
+	protected virtual IECMultiplier CreateBasePointMultiplier() {
 		return new FixedPointCombMultiplier();
 	}
 }

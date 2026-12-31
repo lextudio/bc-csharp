@@ -2,15 +2,15 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Theta points and structures, and points of a product of two curves: port of
- * {@code src/hd/ref/lvlx/theta_structure.h}, {@code theta_structure.c} and {@code hd.c}.
- * <p>
- * As in the elliptic-curve layer each method follows its C function step for step, so that the projective
- * representatives agree with C, and outputs may alias inputs exactly where the C function allows it (all the
- * transforms here do).
- * </p>
- */
+/// <summary>
+/// Theta points and structures, and points of a product of two curves: port of
+/// <c>src/hd/ref/lvlx/theta_structure.h</c>, <c>theta_structure.c</c> and <c>hd.c</c>.
+/// </summary>
+/// <remarks>
+/// As in the elliptic-curve layer each method follows its C function step for step, so that the projective
+/// representatives agree with C, and outputs may alias inputs exactly where the C function allows it (all the
+/// transforms here do).
+/// </remarks>
 internal sealed partial class HdTheta {
 	private readonly Fp2Field gf;
 
@@ -22,10 +22,10 @@ internal sealed partial class HdTheta {
 	}
 
 	// ---- theta_structure.h -------------------------------------------------------------------------------------
-	/*
-	 * {@code theta_hadamard}: out = (x + y + z + t, x - y + z - t, x + y - z - t, x - y - z + t) for
-	 * in = (x, y, z, t).
-	 */
+	/// <summary>
+	/// <c>theta_hadamard</c>: out = (x + y + z + t, x - y + z - t, x + y - z - t, x - y - z + t) for
+	/// in = (x, y, z, t).
+	/// </summary>
 	internal void Hadamard(ThetaPoint @out, ThetaPoint @in) {
 		Fp2 t1 = new Fp2();
 		Fp2 t2 = new Fp2();
@@ -41,7 +41,9 @@ internal sealed partial class HdTheta {
 		gf.Fp2Sub(@out.t, t2, t4);
 	}
 
-	/* {@code theta_invert_point}: inv = (yzt, xzt, xyt, xyz), the projective inverse when no coordinate is zero. */
+	/// <summary>
+	/// <c>theta_invert_point</c>: inv = (yzt, xzt, xyt, xyz), the projective inverse when no coordinate is zero.
+	/// </summary>
 	internal void InvertPoint(ThetaPoint inv, ThetaPoint @in) {
 		Fp2 a = new Fp2();
 		Fp2 b = new Fp2();
@@ -57,7 +59,7 @@ internal sealed partial class HdTheta {
 		gf.Fp2Mul(inv.t, c, a);
 	}
 
-	/* {@code pointwise_square}: out = (x^2, y^2, z^2, t^2). */
+	/// <summary><c>pointwise_square</c>: out = (x^2, y^2, z^2, t^2).</summary>
 	internal void PointwiseSquare(ThetaPoint @out, ThetaPoint @in) {
 		gf.Fp2Sqr(@out.x, @in.x);
 		gf.Fp2Sqr(@out.y, @in.y);
@@ -65,7 +67,7 @@ internal sealed partial class HdTheta {
 		gf.Fp2Sqr(@out.t, @in.t);
 	}
 
-	/* {@code pointwise_product}: out = (xa, yb, zc, td) for P = (x, y, z, t) and Q = (a, b, c, d). */
+	/// <summary><c>pointwise_product</c>: out = (xa, yb, zc, td) for P = (x, y, z, t) and Q = (a, b, c, d).</summary>
 	internal void PointwiseProduct(ThetaPoint @out, ThetaPoint P, ThetaPoint Q) {
 		gf.Fp2Mul(@out.x, P.x, Q.x);
 		gf.Fp2Mul(@out.y, P.y, Q.y);
@@ -73,17 +75,17 @@ internal sealed partial class HdTheta {
 		gf.Fp2Mul(@out.t, P.t, Q.t);
 	}
 
-	/* {@code to_squared_theta}: the Hadamard transform of the pointwise square. */
+	/// <summary><c>to_squared_theta</c>: the Hadamard transform of the pointwise square.</summary>
 	internal void ToSquaredTheta(ThetaPoint @out, ThetaPoint @in) {
 		PointwiseSquare(@out, @in);
 		Hadamard(@out, @out);
 	}
 
 	// ---- theta_structure.c -------------------------------------------------------------------------------------
-	/*
-	 * {@code theta_extract_dual_null_point}: the dual theta null point of A, rebuilt from its inverse and the
-	 * products in {@code dbl_data} without an inversion.
-	 */
+	/// <summary>
+	/// <c>theta_extract_dual_null_point</c>: the dual theta null point of A, rebuilt from its inverse and the
+	/// products in <c>dbl_data</c> without an inversion.
+	/// </summary>
 	internal void ExtractDualNullPoint(ThetaPoint dualNullPoint, ThetaStructure A) {
 		// Reminder, inv_dual_null_point is
 		// A^{-1} = CzBxDw = (BCD)(xzw)
@@ -103,10 +105,10 @@ internal sealed partial class HdTheta {
 		gf.Fp2Mul(dualNullPoint.y, tmp, A.dblData.z);
 	}
 
-	/*
-	 * {@code theta_precomputation}: unless done already, sets the inverse of the squared theta null point, the
-	 * inverse of to_squared_theta of the dual theta null point.
-	 */
+	/// <summary>
+	/// <c>theta_precomputation</c>: unless done already, sets the inverse of the squared theta null point, the
+	/// inverse of to_squared_theta of the dual theta null point.
+	/// </summary>
 	internal void Precomputation(ThetaStructure A) {
 		if (A.precomputation) {
 			return;
@@ -118,7 +120,7 @@ internal sealed partial class HdTheta {
 		A.precomputation = true;
 	}
 
-	/* {@code theta_DBL}: out = [2]in on A; assumes no coordinate of A's null points is zero. */
+	/// <summary><c>theta_DBL</c>: out = [2]in on A; assumes no coordinate of A's null points is zero.</summary>
 	internal void Dbl(ThetaPoint @out, ThetaStructure A, ThetaPoint @in) {
 		if (!A.precomputation) {
 			Precomputation(A);
@@ -130,7 +132,7 @@ internal sealed partial class HdTheta {
 		PointwiseProduct(@out, @out, A.invDualNullPoint);
 	}
 
-	/* {@code theta_DBL_iter}: out = [2^exp]in on A. */
+	/// <summary><c>theta_DBL_iter</c>: out = [2^exp]in on A.</summary>
 	internal void DblIter(ThetaPoint @out, ThetaStructure A, ThetaPoint @in, int exp) {
 		if (exp == 0) {
 			ThetaPoint.Copy(@out, @in);
@@ -143,7 +145,7 @@ internal sealed partial class HdTheta {
 		}
 	}
 
-	/* {@code theta_is_product_theta_point}: whether xt = yz. */
+	/// <summary><c>theta_is_product_theta_point</c>: whether xt = yz.</summary>
 	internal bool IsProductThetaPoint(ThetaPoint P) {
 		Fp2 t1 = new Fp2();
 		Fp2 t2 = new Fp2();
@@ -153,13 +155,13 @@ internal sealed partial class HdTheta {
 	}
 
 	// ---- hd.c --------------------------------------------------------------------------------------------------
-	/* {@code theta_DBL_couple_point}: out = [2]in on E1 x E2. */
+	/// <summary><c>theta_DBL_couple_point</c>: out = [2]in on E1 x E2.</summary>
 	internal void DblCouplePoint(ThetaCouplePoint @out, ThetaCouplePoint @in, ThetaCoupleCurve E1E2) {
 		ec.Dbl(@out.P1, @in.P1, E1E2.E1);
 		ec.Dbl(@out.P2, @in.P2, E1E2.E2);
 	}
 
-	/* {@code theta_DBL_couple_point_iter}: out = [2^n]in on E1 x E2. */
+	/// <summary><c>theta_DBL_couple_point_iter</c>: out = [2^n]in on E1 x E2.</summary>
 	internal void DblCouplePointIter(ThetaCouplePoint @out, int n, ThetaCouplePoint @in, ThetaCoupleCurve E1E2) {
 		if (n == 0) {
 			ThetaCouplePoint.Copy(@out, @in);
@@ -172,10 +174,10 @@ internal sealed partial class HdTheta {
 		}
 	}
 
-	/*
-	 * {@code theta_copy_bases_to_kernel}: the kernel T1 = (B1.P, B2.P), T2 = (B1.Q, B2.Q) on E1 x E2 for bases
-	 * B1 of E1 and B2 of E2.
-	 */
+	/// <summary>
+	/// <c>theta_copy_bases_to_kernel</c>: the kernel T1 = (B1.P, B2.P), T2 = (B1.Q, B2.Q) on E1 x E2 for bases
+	/// B1 of E1 and B2 of E2.
+	/// </summary>
 	internal static void CopyBasesToKernel(ThetaKernelCouplePoints ker, EcBasis B1, EcBasis B2) {
 		// Copy the basis on E1 to (P, _) on T1, T2
 		EcPoint.Copy(ker.T1.P1, B1.P);

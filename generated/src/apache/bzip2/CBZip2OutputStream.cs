@@ -25,28 +25,22 @@ namespace Org.BouncyCastle.Utilities.Bzip2;
 using Org.BouncyCastle.Sharpen;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
-/*
- * An output stream that compresses into the BZip2 format (with the file
- * header chars) into another stream.
- *
- * @author <a href="mailto:keiron@aftexsw.com">Keiron Liddle</a>
- * <p>
- * TODO:    Update to BZip2 1.0.1
- * <b>NB:</b> note this class has been modified to add a leading BZ to the
- * start of the BZIP2 stream to make it compatible with other PGP programs.
- */
-public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
-	protected const int SETMASK = 1 << 21;
+/// <summary>
+/// An output stream that compresses into the BZip2 format (with the file
+/// header chars) into another stream.
+/// </summary>
+public partial class CBZip2OutputStream : OutputStream, IBZip2Constants {
+	protected const int Setmask = 1 << 21;
 
-	protected const int CLEARMASK = ~SETMASK;
+	protected const int Clearmask = ~Setmask;
 
-	protected const int GREATER_ICOST = 15;
+	protected const int GreaterIcost = 15;
 
-	protected const int LESSER_ICOST = 0;
+	protected const int LesserIcost = 0;
 
-	protected const int SMALL_THRESH = 20;
+	protected const int SmallThresh = 20;
 
-	protected const int DEPTH_THRESH = 10;
+	protected const int DepthThresh = 10;
 
 	internal static readonly short[] R_NUMS = new short[] { 619, 720, 127, 481, 931, 816, 813, 233, 566, 247, 985, 724, 205, 454, 863, 491, 741, 242, 949, 214, 733, 859, 335, 708, 621, 574, 73, 654, 730, 472, 419, 436, 278, 496, 867, 210, 399, 680, 480, 51, 878, 465, 811, 169, 869, 675, 611, 697, 867, 561, 862, 687, 507, 283, 482, 129, 807, 591, 733, 623, 150, 238, 59, 379, 684, 877, 625, 169, 643, 105, 170, 607, 520, 932, 727, 476, 693, 425, 174, 647, 73, 122, 335, 530, 442, 853, 695, 249, 445, 515, 909, 545, 703, 919, 874, 474, 882, 500, 594, 612, 641, 801, 220, 162, 819, 984, 589, 513, 495, 799, 161, 604, 958, 533, 221, 400, 386, 867, 600, 782, 382, 596, 414, 171, 516, 375, 682, 485, 911, 276, 98, 553, 163, 354, 666, 933, 424, 341, 533, 870, 227, 730, 475, 186, 263, 647, 537, 686, 600, 224, 469, 68, 770, 919, 190, 373, 294, 822, 808, 206, 184, 943, 795, 384, 383, 461, 404, 758, 839, 887, 715, 67, 618, 276, 204, 918, 873, 777, 604, 560, 951, 160, 578, 722, 79, 804, 96, 409, 713, 940, 652, 934, 970, 447, 318, 353, 859, 672, 112, 785, 645, 863, 803, 350, 139, 93, 354, 99, 820, 908, 609, 772, 154, 274, 580, 184, 79, 626, 630, 742, 653, 282, 762, 623, 680, 81, 927, 626, 789, 125, 411, 521, 938, 300, 821, 78, 343, 175, 128, 250, 170, 774, 972, 275, 999, 639, 495, 78, 352, 126, 857, 956, 358, 619, 580, 124, 737, 594, 701, 612, 669, 112, 134, 694, 363, 992, 809, 743, 168, 974, 944, 375, 748, 52, 600, 747, 642, 182, 862, 81, 344, 805, 988, 739, 511, 655, 814, 334, 249, 515, 897, 955, 664, 981, 649, 113, 974, 459, 893, 228, 433, 837, 553, 268, 926, 240, 102, 654, 459, 51, 686, 754, 806, 760, 493, 403, 415, 394, 687, 700, 946, 670, 656, 610, 738, 392, 760, 799, 887, 653, 978, 321, 576, 617, 626, 502, 894, 679, 243, 440, 680, 879, 194, 572, 640, 724, 926, 56, 204, 700, 707, 151, 457, 449, 797, 195, 791, 558, 945, 679, 297, 59, 87, 824, 713, 663, 412, 693, 342, 606, 134, 108, 571, 364, 631, 212, 174, 643, 304, 329, 343, 97, 430, 751, 497, 314, 983, 374, 822, 928, 140, 206, 73, 263, 980, 736, 876, 478, 430, 305, 170, 514, 364, 692, 829, 82, 855, 953, 676, 246, 369, 970, 294, 750, 807, 827, 150, 790, 288, 923, 804, 378, 215, 828, 592, 281, 565, 555, 710, 82, 896, 831, 547, 261, 524, 462, 293, 465, 502, 56, 661, 821, 976, 991, 658, 869, 905, 758, 745, 193, 768, 550, 608, 933, 378, 286, 215, 979, 792, 961, 61, 688, 793, 644, 986, 403, 106, 366, 905, 644, 372, 567, 466, 434, 645, 210, 389, 550, 919, 135, 780, 773, 635, 389, 707, 100, 626, 958, 165, 504, 920, 176, 193, 713, 857, 265, 203, 50, 668, 108, 645, 990, 626, 197, 510, 357, 358, 850, 858, 364, 936, 638 };
 
@@ -70,9 +64,9 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 		int i;
 		int j;
 		int k;
-		int[] heap = new int[BZip2Constants.MAX_ALPHA_SIZE + 2];
-		int[] weight = new int[BZip2Constants.MAX_ALPHA_SIZE * 2];
-		int[] parent = new int[BZip2Constants.MAX_ALPHA_SIZE * 2];
+		int[] heap = new int[IBZip2Constants.MaxAlphaSize + 2];
+		int[] weight = new int[IBZip2Constants.MaxAlphaSize * 2];
+		int[] parent = new int[IBZip2Constants.MaxAlphaSize * 2];
 		for (i = 0; i < alphaSize; i++) {
 			weight[i + 1] = (freq[i] == 0 ? 1 : freq[i]) << 8;
 		}
@@ -98,7 +92,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 					heap[zz] = tmp;
 				}
 			}
-			if (!(nHeap < (BZip2Constants.MAX_ALPHA_SIZE + 2))) {
+			if (!(nHeap < (IBZip2Constants.MaxAlphaSize + 2))) {
 				throw new System.InvalidOperationException();
 			}
 			while (nHeap > 1) {
@@ -170,7 +164,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 					heap[zz] = tmp;
 				}
 			}
-			if (!(nNodes < (BZip2Constants.MAX_ALPHA_SIZE * 2))) {
+			if (!(nNodes < (IBZip2Constants.MaxAlphaSize * 2))) {
 				throw new System.InvalidOperationException();
 			}
 			//            boolean tooLong = false;
@@ -230,7 +224,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 
 	private int nInUse;
 
-	private byte[] selectors = new byte[BZip2Constants.MAX_SELECTORS];
+	private byte[] selectors = new byte[IBZip2Constants.MaxSelectors];
 
 	private byte[] blockBytes;
 
@@ -244,7 +238,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 
 	private int nMTF;
 
-	private int[] mtfFreq = new int[BZip2Constants.MAX_ALPHA_SIZE];
+	private int[] mtfFreq = new int[IBZip2Constants.MaxAlphaSize];
 
 	/*
 	 * Used when sorting.  If too many long comparisons
@@ -289,10 +283,10 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 		}
 		blockSize100k = blockSize;
 		/* 20 is just a paranoia constant */
-		allowableBlockSize = BZip2Constants.baseBlockSize * blockSize100k - 20;
-		int n = BZip2Constants.baseBlockSize * blockSize100k;
-		blockBytes = new byte[(n + 1 + BZip2Constants.NUM_OVERSHOOT_BYTES)];
-		quadrantShorts = new short[(n + 1 + BZip2Constants.NUM_OVERSHOOT_BYTES)];
+		allowableBlockSize = IBZip2Constants.baseBlockSize * blockSize100k - 20;
+		int n = IBZip2Constants.baseBlockSize * blockSize100k;
+		blockBytes = new byte[(n + 1 + IBZip2Constants.NumOvershootBytes)];
+		quadrantShorts = new short[(n + 1 + IBZip2Constants.NumOvershootBytes)];
 		zptr = new int[n];
 		ftab = new int[65537];
 		/*
@@ -314,9 +308,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 		InitBlock();
 	}
 
-	/*
-	 * modified by Oliver Merkel, 010128
-	 */
+	/// <summary>modified by Oliver Merkel, 010128</summary>
 	public override void Write(int bv) {
 		int b = bv & 0xFF;
 		if (currentByte == b) {
@@ -552,7 +544,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 		}
 		byte[][] len = Arrays.New<byte>(nGroups, alphaSize);
 		for (t = 0; t < nGroups; t++) {
-			global::Org.BouncyCastle.Utilities.Arrays.Fill(len[t], unchecked((byte)GREATER_ICOST));
+			global::Org.BouncyCastle.Utilities.Arrays.Fill(len[t], unchecked((byte)GreaterIcost));
 		}
 		/* Generate an initial set of coding tables */
 		{
@@ -574,22 +566,22 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 				byte[] len_np = len[nPart - 1];
 				for (v = 0; v < alphaSize; v++) {
 					if (v >= gs && v <= ge) {
-						len_np[v] = unchecked((byte)(LESSER_ICOST));
+						len_np[v] = unchecked((byte)(LesserIcost));
 					}
 					else {
-						len_np[v] = unchecked((byte)(GREATER_ICOST));
+						len_np[v] = unchecked((byte)(GreaterIcost));
 					}
 				}
 				nPart--;
 				remF -= aFreq;
 			}
 		}
-		int[][] rfreq = Arrays.New<int>(BZip2Constants.N_GROUPS, BZip2Constants.MAX_ALPHA_SIZE);
-		int[] fave = new int[BZip2Constants.N_GROUPS];
-		short[] cost = new short[BZip2Constants.N_GROUPS];
+		int[][] rfreq = Arrays.New<int>(IBZip2Constants.NGroups, IBZip2Constants.MaxAlphaSize);
+		int[] fave = new int[IBZip2Constants.NGroups];
+		short[] cost = new short[IBZip2Constants.NGroups];
 		// Iterate up to N_ITERS times to improve the tables.
 		int nSelectors = 0;
-		for (iter = 0; iter < BZip2Constants.N_ITERS; iter++) {
+		for (iter = 0; iter < IBZip2Constants.NIters; iter++) {
 			for (t = 0; t < nGroups; t++) {
 				fave[t] = 0;
 				int[] rfreq_t = rfreq[t];
@@ -604,7 +596,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 				/*
 				 * Calculate the cost of this group as coded by each of the coding tables.
 				 */
-				int ge = JavaMath.Min(gs + BZip2Constants.G_SIZE - 1, nMTF - 1);
+				int ge = JavaMath.Min(gs + IBZip2Constants.GSize - 1, nMTF - 1);
 				if (nGroups == 6) {
 					byte[] len_0 = len[0];
 					byte[] len_1 = len[1];
@@ -674,13 +666,13 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 			Recompute the tables based on the accumulated frequencies.
 			 */
 			for (t = 0; t < nGroups; t++) {
-				HbMakeCodeLengths(len[t], rfreq[t], alphaSize, BZip2Constants.MAX_CODE_LEN_GEN);
+				HbMakeCodeLengths(len[t], rfreq[t], alphaSize, IBZip2Constants.MaxCodeLenGen);
 			}
 		}
-		if (nGroups >= 8 || nGroups > BZip2Constants.N_GROUPS) {
+		if (nGroups >= 8 || nGroups > IBZip2Constants.NGroups) {
 			throw new System.InvalidOperationException();
 		}
-		if (nSelectors >= 32768 || nSelectors > BZip2Constants.MAX_SELECTORS) {
+		if (nSelectors >= 32768 || nSelectors > IBZip2Constants.MaxSelectors) {
 			throw new System.InvalidOperationException();
 		}
 		int[][] code = Arrays.New<int>(nGroups, alphaSize);
@@ -694,7 +686,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 				maxLen = JavaMath.Max(maxLen, lti);
 				minLen = JavaMath.Min(minLen, lti);
 			}
-			if (minLen < 1 | maxLen > BZip2Constants.MAX_CODE_LEN_GEN) {
+			if (minLen < 1 | maxLen > IBZip2Constants.MaxCodeLenGen) {
 				throw new System.InvalidOperationException();
 			}
 			HbAssignCodes(code[t], len_t, minLen, maxLen, alphaSize);
@@ -766,7 +758,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 			int selCtr = 0;
 			int gs = 0;
 			while (gs < nMTF) {
-				int ge = JavaMath.Min(gs + BZip2Constants.G_SIZE - 1, nMTF - 1);
+				int ge = JavaMath.Min(gs + IBZip2Constants.GSize - 1, nMTF - 1);
 				int selector_selCtr = selectors[selCtr] & 0xFF;
 				byte[] len_selCtr = len[selector_selCtr];
 				int[] code_selCtr = code[selector_selCtr];
@@ -912,7 +904,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 		int hi = hiSt;
 		int d = dSt;
 		for (; ; ) {
-			if (hi - lo < SMALL_THRESH || d > DEPTH_THRESH) {
+			if (hi - lo < SmallThresh || d > DepthThresh) {
 				SimpleSort(lo, hi, d);
 				if (stackCount < 1 || (workDone > workLimit && firstAttempt)) {
 					return;
@@ -990,10 +982,10 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 		from 0 to last+NUM_OVERSHOOT_BYTES inclusive.  First,
 		set up the overshoot area for block.
 		 */
-		for (i = 0; i < BZip2Constants.NUM_OVERSHOOT_BYTES; i++) {
+		for (i = 0; i < IBZip2Constants.NumOvershootBytes; i++) {
 			blockBytes[count + i + 1] = blockBytes[(i % count) + 1];
 		}
-		for (i = 0; i <= count + BZip2Constants.NUM_OVERSHOOT_BYTES; i++) {
+		for (i = 0; i <= count + IBZip2Constants.NumOvershootBytes; i++) {
 			quadrantShorts[i] = 0;
 		}
 		blockBytes[0] = blockBytes[count];
@@ -1083,16 +1075,16 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 				 */
 				for (j = 0; j <= 255; j++) {
 					sb = (ss << 8) + j;
-					if (!((ftab[sb] & SETMASK) == SETMASK)) {
-						int lo = ftab[sb] & CLEARMASK;
-						int hi = (ftab[sb + 1] & CLEARMASK) - 1;
+					if (!((ftab[sb] & Setmask) == Setmask)) {
+						int lo = ftab[sb] & Clearmask;
+						int hi = (ftab[sb + 1] & Clearmask) - 1;
 						if (hi > lo) {
 							QSort3(lo, hi, 2);
 							if (workDone > workLimit && firstAttempt) {
 								return;
 							}
 						}
-						ftab[sb] |= SETMASK;
+						ftab[sb] |= Setmask;
 					}
 				}
 				/*
@@ -1105,8 +1097,8 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 				 */
 				bigDone[ss] = true;
 				if (i < 255) {
-					int bbStart = ftab[ss << 8] & CLEARMASK;
-					int bbSize = (ftab[(ss + 1) << 8] & CLEARMASK) - bbStart;
+					int bbStart = ftab[ss << 8] & Clearmask;
+					int bbSize = (ftab[(ss + 1) << 8] & Clearmask) - bbStart;
 					int shifts = 0;
 					while ((bbSize >> shifts) > 65534) {
 						shifts++;
@@ -1115,7 +1107,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 						int a2update = zptr[bbStart + j] + 1;
 						short qVal = (short)(j >> shifts);
 						quadrantShorts[a2update] = qVal;
-						if (a2update <= BZip2Constants.NUM_OVERSHOOT_BYTES) {
+						if (a2update <= IBZip2Constants.NumOvershootBytes) {
 							quadrantShorts[a2update + count] = qVal;
 						}
 					}
@@ -1128,9 +1120,9 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 				sorted order for small buckets [t, ss] for all t != ss.
 				 */
 				for (j = 0; j <= 255; j++) {
-					copy[j] = ftab[(j << 8) + ss] & CLEARMASK;
+					copy[j] = ftab[(j << 8) + ss] & Clearmask;
 				}
-				for (j = ftab[ss << 8] & CLEARMASK; j < (ftab[(ss + 1) << 8] & CLEARMASK); j++) {
+				for (j = ftab[ss << 8] & Clearmask; j < (ftab[(ss + 1) << 8] & Clearmask); j++) {
 					c1 = blockBytes[zptr[j]] & 0xFF;
 					if (!bigDone[c1]) {
 						zptr[copy[c1]] = (zptr[j] == 0 ? count : zptr[j]) - 1;
@@ -1138,7 +1130,7 @@ public partial class CBZip2OutputStream : OutputStream, BZip2Constants {
 					}
 				}
 				for (j = 0; j <= 255; j++) {
-					ftab[(j << 8) + ss] |= SETMASK;
+					ftab[(j << 8) + ss] |= Setmask;
 				}
 			}
 		}

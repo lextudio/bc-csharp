@@ -28,7 +28,7 @@ public partial class LmsUtilities {
 		if (lmsParameters == null) {
 			throw new System.ArgumentNullException(null, "lmsParameters cannot be null");
 		}
-		LMSigParameters sigParameters = lmsParameters.GetLMSigParam();
+		LMSigParameters sigParameters = lmsParameters.LMSigParam;
 		return (1 << sigParameters.H) * sigParameters.M;
 	}
 }

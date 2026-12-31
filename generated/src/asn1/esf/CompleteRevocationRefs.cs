@@ -6,11 +6,11 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * CompleteRevocationRefs ::= SEQUENCE OF CrlOcspRef
- * </pre>
- */
+/// <summary>
+/// <code>
+/// CompleteRevocationRefs ::= SEQUENCE OF CrlOcspRef
+/// </code>
+/// </summary>
 public partial class CompleteRevocationRefs : Asn1Encodable {
 	private Asn1Sequence crlOcspRefs;
 
@@ -25,7 +25,7 @@ public partial class CompleteRevocationRefs : Asn1Encodable {
 	}
 
 	private CompleteRevocationRefs(Asn1Sequence seq) {
-		Enumeration<object> seqEnum = seq.GetObjects();
+		Enumeration<object> seqEnum = seq.Objects;
 		while (seqEnum.HasMoreElements()) {
 			CrlOcspRef.GetInstance(seqEnum.NextElement());
 		}
@@ -36,12 +36,14 @@ public partial class CompleteRevocationRefs : Asn1Encodable {
 		this.crlOcspRefs = new DerSequence(crlOcspRefs);
 	}
 
-	public virtual CrlOcspRef[] GetCrlOcspRefs() {
-		CrlOcspRef[] result = new CrlOcspRef[this.crlOcspRefs.Count];
-		for (int idx = 0; idx < result.Length; idx++) {
-			result[idx] = CrlOcspRef.GetInstance(this.crlOcspRefs.GetObjectAt(idx));
+	public virtual CrlOcspRef[] CrlOcspRefs {
+		get {
+			CrlOcspRef[] result = new CrlOcspRef[this.crlOcspRefs.Count];
+			for (int idx = 0; idx < result.Length; idx++) {
+				result[idx] = CrlOcspRef.GetInstance(this.crlOcspRefs.GetObjectAt(idx));
+			}
+			return result;
 		}
-		return result;
 	}
 
 	public override Asn1Object ToAsn1Object() {

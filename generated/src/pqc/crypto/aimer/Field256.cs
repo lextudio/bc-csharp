@@ -38,10 +38,10 @@ internal partial class Field256 : Field {
 		c[0] = Field.Reduce_low_word_256(temp[0], red);
 	}
 
-	/*
-	 * GF multiplication with addition: c += a * b (schoolbook method)
-	 * This uses poly64_mul_s (schoolbook 64-bit multiplication)
-	 */
+	/// <summary>
+	/// GF multiplication with addition: c += a * b (schoolbook method)
+	/// This uses poly64_mul_s (schoolbook 64-bit multiplication)
+	/// </summary>
 	public override void GF_mul_add_s(long[] c, long[] a, long[] b) {
 		long red = GF_mul(a, b);
 		c[3] ^= Field.Reduce_high_word_256(temp[3], temp[7], temp[6]);
@@ -219,9 +219,7 @@ internal partial class Field256 : Field {
 		GF_mul_s(@out, t1, table_5);
 	}
 
-	/*
-	 * Inverse Mersenne S-box with e2 = 91
-	 */
+	/// <summary>Inverse Mersenne S-box with e2 = 91</summary>
 	public override void GF_exp_invmer_e_2(long[] @out, long[] @in) {
 		int words = AIM2_NUM_WORDS_FIELD;
 		long[] t1 = new long[words];
@@ -349,10 +347,10 @@ internal partial class Field256 : Field {
 		GF_mul_s(@out, t1, t3);
 	}
 
-	/*
-	 * Mersenne exponentiation with e_star = 3
-	 * out = in^(2^3 - 1) = in^7
-	 */
+	/// <summary>
+	/// Mersenne exponentiation with e_star = 3
+	/// out = in^(2^3 - 1) = in^7
+	/// </summary>
 	public override void GF_exp_mer_e_star(long[] @out, long[] @in) {
 		long[] t1 = new long[AIM2_NUM_WORDS_FIELD];
 		GF_sqr_s(t1, @in);

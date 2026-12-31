@@ -7,25 +7,19 @@ public partial class PgpaeadUtil {
 	protected PgpaeadUtil() {
 	}
 
-	/*
-	 * Generate a nonce by xor-ing the given iv with the chunk index.
-	 *
-	 * @param iv         initialization vector
-	 * @param chunkIndex chunk index
-	 * @return nonce
-	 */
+	/// <summary>Generate a nonce by xor-ing the given iv with the chunk index.</summary>
+	/// <param name="iv">initialization vector</param>
+	/// <param name="chunkIndex">chunk index</param>
+	/// <returns>nonce</returns>
 	protected static byte[] GetNonce(byte[] iv, long chunkIndex) {
 		byte[] nonce = Arrays.Clone(iv);
 		XorChunkId(nonce, chunkIndex);
 		return nonce;
 	}
 
-	/*
-	 * XOR the byte array with the chunk index in-place.
-	 *
-	 * @param nonce      byte array
-	 * @param chunkIndex chunk index
-	 */
+	/// <summary>XOR the byte array with the chunk index in-place.</summary>
+	/// <param name="nonce">byte array</param>
+	/// <param name="chunkIndex">chunk index</param>
 	protected static void XorChunkId(byte[] nonce, long chunkIndex) {
 		int index = nonce.Length - 8;
 		nonce[index++] ^= (byte)(chunkIndex >> 56);
@@ -38,12 +32,9 @@ public partial class PgpaeadUtil {
 		nonce[index] ^= (byte)chunkIndex;
 	}
 
-	/*
-	 * Calculate an actual chunk length from the encoded chunk size.
-	 *
-	 * @param chunkSize encoded chunk size
-	 * @return decoded length
-	 */
+	/// <summary>Calculate an actual chunk length from the encoded chunk size.</summary>
+	/// <param name="chunkSize">encoded chunk size</param>
+	/// <returns>decoded length</returns>
 	protected static long GetChunkLength(int chunkSize) {
 		// RFC 9580 - 5.13.2
 		if (chunkSize < 0 || chunkSize > 16) {

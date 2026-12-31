@@ -26,8 +26,8 @@ namespace Org.BouncyCastle.Asn1.Cmp
                 return new CertAnnContent(x509v3PKCert);
 
             Asn1TaggedObject taggedObject = Asn1TaggedObject.GetOptional(element);
-            if (taggedObject != null && taggedObject.HasContextTag() && taggedObject.IsExplicit())
-                return new CertAnnContent(taggedObject.TagNo, taggedObject.GetBaseObject());
+            if (taggedObject != null && taggedObject.HasContextTag() && taggedObject.IsExplicit)
+                return new CertAnnContent(taggedObject.TagNo, taggedObject.BaseObject);
 
             return null;
         }

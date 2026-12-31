@@ -65,10 +65,10 @@ namespace Org.BouncyCastle.Tsp
         {
             m_tsToken = signedData;
 
-            if (!PkcsObjectIdentifiers.IdCTTstInfo.Equals(m_tsToken.SignedContentType))
+            if (!IPkcsObjectIdentifiers.IdCTTstInfo.Equals(m_tsToken.SignedContentType))
                 throw new TspValidationException("ContentInfo object not for a time stamp.");
 
-            var signers = m_tsToken.GetSignerInfos().GetSigners();
+            var signers = m_tsToken.SignerInfos.Signers;
             if (signers.Count != 1)
             {
                 throw new TspValidationException(
@@ -85,7 +85,7 @@ namespace Org.BouncyCastle.Tsp
                 var signedAttr = m_tsaSignerInfo.SignedAttributes
                     ?? throw new TspValidationException("no signing certificate attribute found, time stamp invalid.");
 
-                if (signedAttr.TryGetFirst(PkcsObjectIdentifiers.IdAASigningCertificateV2, out var attrV2))
+                if (signedAttr.TryGetFirst(IPkcsObjectIdentifiers.IdAASigningCertificateV2, out var attrV2))
                 {
                     var attrV2Values = attrV2.AttrValues;
                     if (attrV2Values.Count < 1)
@@ -99,7 +99,7 @@ namespace Org.BouncyCastle.Tsp
 
                     m_certID = EssCertIDv2.GetInstance(signCertV2Certs[0]);
                 }
-                else if (signedAttr.TryGetFirst(PkcsObjectIdentifiers.IdAASigningCertificate, out var attr))
+                else if (signedAttr.TryGetFirst(IPkcsObjectIdentifiers.IdAASigningCertificate, out var attr))
                 {
                     var attrValues = attr.AttrValues;
                     if (attrValues.Count < 1)
@@ -141,13 +141,13 @@ namespace Org.BouncyCastle.Tsp
         public Asn1.Cms.AttributeTable UnsignedAttributes => m_tsaSignerInfo.UnsignedAttributes;
 
         /// <summary>Return the attribute certificates carried in the token.</summary>
-        public IStore<X509V2AttributeCertificate> GetAttributeCertificates() => m_tsToken.GetAttributeCertificates();
+        public IStore<X509V2AttributeCertificate> AttributeCertificates => m_tsToken.AttributeCertificates;
 
         /// <summary>Return the certificates carried in the token.</summary>
-        public IStore<X509Certificate> GetCertificates() => m_tsToken.GetCertificates();
+        public IStore<X509Certificate> Certificates => m_tsToken.Certificates;
 
         /// <summary>Return the CRLs carried in the token.</summary>
-        public IStore<X509Crl> GetCrls() => m_tsToken.GetCrls();
+        public IStore<X509Crl> Crls => m_tsToken.Crls;
 
         /// <summary>Validate the time stamp token.</summary>
         /// <remarks>
@@ -281,7 +281,7 @@ namespace Org.BouncyCastle.Tsp
         public CmsSignedData ToCmsSignedData() => m_tsToken;
 
         /// <summary>Return the ASN.1 encoded representation of this object.</summary>
-        public byte[] GetEncoded() => m_tsToken.GetEncoded(Asn1Encodable.DL);
+        public byte[] Encoded => m_tsToken.GetEncoded(Asn1Encodable.Dl);
 
         /// <summary>Return the ASN.1 encoded representation of this object using the specified encoding.</summary>
         /// <param name="encoding">The ASN.1 encoding format to use ("BER" or "DER").</param>
@@ -295,7 +295,7 @@ namespace Org.BouncyCastle.Tsp
         /// <exception cref="TspValidationException"/>
         private void CheckSigningTime()
         {
-            if (m_tsaSignerInfo.SignedAttributes.TryGetFirst(CmsAttributes.SigningTime, out var attr) &&
+            if (m_tsaSignerInfo.SignedAttributes.TryGetFirst(ICmsAttributes.SigningTime, out var attr) &&
                 !Properties.GetBoolean(Properties.TspAllowInconsistentSigningTime, false))
             {
                 var attrValues = attr.AttrValues;
@@ -356,7 +356,7 @@ namespace Org.BouncyCastle.Tsp
 
         private static bool ValidateIssuer(GeneralNames issuerNames, X509Name issuer)
         {
-            foreach (GeneralName issuerName in issuerNames.GetNames())
+            foreach (GeneralName issuerName in issuerNames.Names)
             {
                 if (GeneralName.DirectoryName == issuerName.TagNo &&
                     X509Name.GetInstance(issuerName.Name).Equivalent(issuer))

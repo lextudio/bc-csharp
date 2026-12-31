@@ -10,15 +10,16 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using StreamBlockCipher = Org.BouncyCastle.Crypto.StreamBlockCipher;
 
-/*
- * Implements the Segmented Integer Counter (SIC) mode on top of a simple
- * block cipher. This mode is also known as CTR mode.
- * <p>
- * With an IV shorter than the block size, the counter occupies the remaining low bytes and
- * running past its range throws an IllegalStateException. With a full-block IV the whole block
- * is the counter; the advance since init is bounded at 2^64 blocks (the widest range
- * getPosition()/skip arithmetic can represent), past which the same exception is thrown.
- */
+/// <summary>
+/// Implements the Segmented Integer Counter (SIC) mode on top of a simple
+/// block cipher. This mode is also known as CTR mode.
+/// </summary>
+/// <remarks>
+/// With an IV shorter than the block size, the counter occupies the remaining low bytes and
+/// running past its range throws an IllegalStateException. With a full-block IV the whole block
+/// is the counter; the advance since init is bounded at 2^64 blocks (the widest range
+/// getPosition()/skip arithmetic can represent), past which the same exception is thrown.
+/// </remarks>
 public partial class SicBlockCipher : StreamBlockCipher, ICtrModeCipher {
 	private readonly IBlockCipher cipher;
 
@@ -49,21 +50,15 @@ public partial class SicBlockCipher : StreamBlockCipher, ICtrModeCipher {
 	// scratch for populateDelta in the range checks
 	private byte[] delta;
 
-	/*
-	 * Return a new SIC/CTR mode cipher based on the passed in base cipher
-	 *
-	 * @param cipher the base cipher for the SIC/CTR mode.
-	 */
+	/// <summary>Return a new SIC/CTR mode cipher based on the passed in base cipher</summary>
+	/// <param name="cipher">the base cipher for the SIC/CTR mode.</param>
 	public static ICtrModeCipher NewInstance(IBlockCipher cipher) {
 		return new SicBlockCipher(cipher);
 	}
 
-	/*
-	 * Basic constructor.
-	 *
-	 * @param c the block cipher to be used.
-	 * @deprecated use newInstance() method.
-	 */
+	/// <summary>Basic constructor.</summary>
+	/// <param name="c">the block cipher to be used.</param>
+	/// <remarks>Deprecated. use newInstance() method.</remarks>
 	public SicBlockCipher(IBlockCipher c) : base(c) {
 		this.cipher = c;
 		this.blockSize = cipher.GetBlockSize();
@@ -78,7 +73,7 @@ public partial class SicBlockCipher : StreamBlockCipher, ICtrModeCipher {
 	public override void Init(bool forEncryption, ICipherParameters @params) {
 		if (@params is ParametersWithIV) {
 			ParametersWithIV ivParam = (ParametersWithIV)@params;
-			this.IV = Arrays.Clone(ivParam.GetIV());
+			this.IV = Arrays.Clone(ivParam.IV);
 			if (blockSize < IV.Length) {
 				throw new System.ArgumentException("CTR/SIC mode requires IV no greater than: " + blockSize + " bytes.");
 			}
@@ -310,14 +305,15 @@ public partial class SicBlockCipher : StreamBlockCipher, ICtrModeCipher {
 		return Skip(position);
 	}
 
-	/*
-	 * Big-endian modular subtraction of the initial counter (the IV, zero-padded on the right) from
-	 * the current counter into res, carrying the borrow explicitly across every byte - a raw byte
-	 * decrement drops the borrow when the decremented byte wraps 0x00 -&gt; 0xFF.
-	 *
-	 * @return true when the difference has a non-zero byte above the low 8 - the counter has
-	 *         advanced 2^64 or more blocks since init, or moved below its starting value.
-	 */
+	/// <summary>
+	/// Big-endian modular subtraction of the initial counter (the IV, zero-padded on the right) from
+	/// the current counter into res, carrying the borrow explicitly across every byte - a raw byte
+	/// decrement drops the borrow when the decremented byte wraps 0x00 -&gt; 0xFF.
+	/// </summary>
+	/// <returns>
+	/// true when the difference has a non-zero byte above the low 8 - the counter has
+	///         advanced 2^64 or more blocks since init, or moved below its starting value.
+	/// </returns>
 	private bool PopulateDelta(byte[] res) {
 		int borrow = 0;
 		for (int i = res.Length - 1; i >= 0; i--) {
@@ -342,8 +338,10 @@ public partial class SicBlockCipher : StreamBlockCipher, ICtrModeCipher {
 		return false;
 	}
 
-	public virtual long GetPosition() {
-		PopulateDelta(delta);
-		return Pack.BigEndianToLong(delta, delta.Length - 8) * blockSize + byteCount;
+	public virtual long Position {
+		get {
+			PopulateDelta(delta);
+			return Pack.BigEndianToLong(delta, delta.Length - 8) * blockSize + byteCount;
+		}
 	}
 }

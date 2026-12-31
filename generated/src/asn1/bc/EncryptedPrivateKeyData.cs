@@ -8,14 +8,14 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using EncryptedPrivateKeyInfo = Org.BouncyCastle.Asn1.Pkcs.EncryptedPrivateKeyInfo;
 using X509CertificateStructure = Org.BouncyCastle.Asn1.X509.X509CertificateStructure;
 
-/*
- * <pre>
- *     EncryptedPrivateKeyObjectData ::= SEQUENCE {
- *         encryptedPrivateKeyInfo EncryptedPrivateKeyInfo,
- *         certificates SEQUENCE OF Certificate
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     EncryptedPrivateKeyObjectData ::= SEQUENCE {
+///         encryptedPrivateKeyInfo EncryptedPrivateKeyInfo,
+///         certificates SEQUENCE OF Certificate
+///     }
+/// </code>
+/// </summary>
 public partial class EncryptedPrivateKeyData : Asn1Encodable {
 	private readonly EncryptedPrivateKeyInfo encryptedPrivateKeyInfo;
 
@@ -49,14 +49,18 @@ public partial class EncryptedPrivateKeyData : Asn1Encodable {
 		return null;
 	}
 
-	public virtual X509CertificateStructure[] GetCertificateChain() {
-		X509CertificateStructure[] tmp = new X509CertificateStructure[certificateChain.Length];
-		JavaSystem.Arraycopy(certificateChain, 0, tmp, 0, certificateChain.Length);
-		return tmp;
+	public virtual X509CertificateStructure[] CertificateChain {
+		get {
+			X509CertificateStructure[] tmp = new X509CertificateStructure[certificateChain.Length];
+			JavaSystem.Arraycopy(certificateChain, 0, tmp, 0, certificateChain.Length);
+			return tmp;
+		}
 	}
 
-	public virtual EncryptedPrivateKeyInfo GetEncryptedPrivateKeyInfo() {
-		return encryptedPrivateKeyInfo;
+	public virtual EncryptedPrivateKeyInfo EncryptedPrivateKeyInfo {
+		get {
+			return encryptedPrivateKeyInfo;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

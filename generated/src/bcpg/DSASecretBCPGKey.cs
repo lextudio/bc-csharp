@@ -3,45 +3,29 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * base class for a DSA Secret Key.
- */
+/// <summary>base class for a DSA Secret Key.</summary>
 public partial class DsaSecretBcpgKey : BcpgObject, IBcpgKey {
 	internal MPInteger x;
 
-	/*
-	 *
-	 * @param in
-	 * @throws IOException
-	 */
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public DsaSecretBcpgKey(BcpgInputStream @in) {
 		this.x = new MPInteger(@in);
 	}
 
-	/*
-	 *
-	 * @param x
-	 */
 	public DsaSecretBcpgKey(BigInteger x) {
 		this.x = new MPInteger(x);
 	}
 
-	/*
-	 *  return "PGP"
-	 *
-	 * @see org.bouncycastle.bcpg.BCPGKey#getFormat()
-	 */
+	/// <summary>return "PGP"</summary>
+	/// <seealso cref="IBcpgKey.Format"/>
 	public virtual string Format {
 		get {
 			return "PGP";
 		}
 	}
 
-	/*
-	 * return the standard PGP encoding of the key.
-	 *
-	 * @see org.bouncycastle.bcpg.BCPGKey#getEncoded()
-	 */
+	/// <summary>return the standard PGP encoding of the key.</summary>
+	/// <seealso cref="IBcpgKey.GetEncoded"/>
 	public override byte[] GetEncoded() {
 		return BcpgOutputStream.GetEncodedOrNull(this);
 	}
@@ -50,9 +34,7 @@ public partial class DsaSecretBcpgKey : BcpgObject, IBcpgKey {
 		@out.WriteObject(x);
 	}
 
-	/*
-	 * @return x
-	 */
+	/// <returns>x</returns>
 	public virtual BigInteger X {
 		get {
 			return x.Value;

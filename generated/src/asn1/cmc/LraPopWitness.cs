@@ -6,16 +6,16 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * id-cmc-lraPOPWitness OBJECT IDENTIFIER ::= {id-cmc 11}
- *
- * LraPopWitness ::= SEQUENCE {
- *     pkiDataBodyid   BodyPartID,
- *     bodyIds         SEQUENCE OF BodyPartID
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// id-cmc-lraPOPWitness OBJECT IDENTIFIER ::= {id-cmc 11}
+///
+/// LraPopWitness ::= SEQUENCE {
+///     pkiDataBodyid   BodyPartID,
+///     bodyIds         SEQUENCE OF BodyPartID
+/// }
+/// </code>
+/// </summary>
 public partial class LraPopWitness : Asn1Encodable {
 	private readonly BodyPartID pkiDataBodyid;
 
@@ -44,16 +44,20 @@ public partial class LraPopWitness : Asn1Encodable {
 		return null;
 	}
 
-	public virtual BodyPartID GetPkiDataBodyid() {
-		return pkiDataBodyid;
+	public virtual BodyPartID PkiDataBodyid {
+		get {
+			return pkiDataBodyid;
+		}
 	}
 
-	public virtual BodyPartID[] GetBodyIds() {
-		BodyPartID[] rv = new BodyPartID[bodyIds.Count];
-		for (int i = 0; i != bodyIds.Count; i++) {
-			rv[i] = BodyPartID.GetInstance(bodyIds.GetObjectAt(i));
+	public virtual BodyPartID[] BodyIds {
+		get {
+			BodyPartID[] rv = new BodyPartID[bodyIds.Count];
+			for (int i = 0; i != bodyIds.Count; i++) {
+				rv[i] = BodyPartID.GetInstance(bodyIds.GetObjectAt(i));
+			}
+			return rv;
 		}
-		return rv;
 	}
 
 	public override Asn1Object ToAsn1Object() {

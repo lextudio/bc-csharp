@@ -61,50 +61,50 @@ namespace Org.BouncyCastle.Security
             // Signal to obfuscation tools not to change enum constants
             Enums.GetArbitraryValue<DigestAlgorithm>().ToString();
 
-            AlgorithmOidMap[PkcsObjectIdentifiers.MD2] = "MD2";
-            AlgorithmOidMap[PkcsObjectIdentifiers.MD4] = "MD4";
-            AlgorithmOidMap[PkcsObjectIdentifiers.MD5] = "MD5";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.Md2] = "MD2";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.Md4] = "MD4";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.Md5] = "MD5";
 
             AlgorithmMap["SHA1"] = "SHA-1";
-            AlgorithmOidMap[OiwObjectIdentifiers.IdSha1] = "SHA-1";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha1] = "SHA-1";
-            AlgorithmOidMap[MiscObjectIdentifiers.HMAC_SHA1] = "SHA-1";
+            AlgorithmOidMap[IOiwObjectIdentifiers.IdSha1] = "SHA-1";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha1] = "SHA-1";
+            AlgorithmOidMap[MiscObjectIdentifiers.HmacSha1] = "SHA-1";
             AlgorithmMap["SHA224"] = "SHA-224";
-            AlgorithmOidMap[NistObjectIdentifiers.IdSha224] = "SHA-224";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha224] = "SHA-224";
+            AlgorithmOidMap[INistObjectIdentifiers.IdSha224] = "SHA-224";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha224] = "SHA-224";
             AlgorithmMap["SHA256"] = "SHA-256";
-            AlgorithmOidMap[NistObjectIdentifiers.IdSha256] = "SHA-256";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha256] = "SHA-256";
+            AlgorithmOidMap[INistObjectIdentifiers.IdSha256] = "SHA-256";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha256] = "SHA-256";
             AlgorithmMap["SHA384"] = "SHA-384";
-            AlgorithmOidMap[NistObjectIdentifiers.IdSha384] = "SHA-384";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha384] = "SHA-384";
+            AlgorithmOidMap[INistObjectIdentifiers.IdSha384] = "SHA-384";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha384] = "SHA-384";
             AlgorithmMap["SHA512"] = "SHA-512";
-            AlgorithmOidMap[NistObjectIdentifiers.IdSha512] = "SHA-512";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha512] = "SHA-512";
+            AlgorithmOidMap[INistObjectIdentifiers.IdSha512] = "SHA-512";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha512] = "SHA-512";
 
             AlgorithmMap["SHA512/224"] = "SHA-512/224";
             AlgorithmMap["SHA512-224"] = "SHA-512/224";
             AlgorithmMap["SHA512(224)"] = "SHA-512/224";
             AlgorithmMap["SHA-512(224)"] = "SHA-512/224";
-            AlgorithmOidMap[NistObjectIdentifiers.IdSha512_224] = "SHA-512/224";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha512_224] = "SHA-512/224";
+            AlgorithmOidMap[INistObjectIdentifiers.IdSha512_224] = "SHA-512/224";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha512_224] = "SHA-512/224";
             AlgorithmMap["SHA512/256"] = "SHA-512/256";
             AlgorithmMap["SHA512-256"] = "SHA-512/256";
             AlgorithmMap["SHA512(256)"] = "SHA-512/256";
             AlgorithmMap["SHA-512(256)"] = "SHA-512/256";
-            AlgorithmOidMap[NistObjectIdentifiers.IdSha512_256] = "SHA-512/256";
-            AlgorithmOidMap[PkcsObjectIdentifiers.IdHmacWithSha512_256] = "SHA-512/256";
+            AlgorithmOidMap[INistObjectIdentifiers.IdSha512_256] = "SHA-512/256";
+            AlgorithmOidMap[IPkcsObjectIdentifiers.IdHmacWithSha512_256] = "SHA-512/256";
 
             AlgorithmMap["RIPEMD-128"] = "RIPEMD128";
-            AlgorithmOidMap[TeleTrusTObjectIdentifiers.RipeMD128] = "RIPEMD128";
+            AlgorithmOidMap[ITeleTrusTObjectIdentifiers.RipeMD128] = "RIPEMD128";
             AlgorithmMap["RIPEMD-160"] = "RIPEMD160";
-            AlgorithmOidMap[TeleTrusTObjectIdentifiers.RipeMD160] = "RIPEMD160";
+            AlgorithmOidMap[ITeleTrusTObjectIdentifiers.RipeMD160] = "RIPEMD160";
             AlgorithmMap["RIPEMD-256"] = "RIPEMD256";
-            AlgorithmOidMap[TeleTrusTObjectIdentifiers.RipeMD256] = "RIPEMD256";
+            AlgorithmOidMap[ITeleTrusTObjectIdentifiers.RipeMD256] = "RIPEMD256";
             AlgorithmMap["RIPEMD-320"] = "RIPEMD320";
             //AlgorithmOidMap[TeleTrusTObjectIdentifiers.RipeMD320] = "RIPEMD320";
 
-            AlgorithmOidMap[CryptoProObjectIdentifiers.GostR3411] = "GOST3411";
+            AlgorithmOidMap[ICryptoProObjectIdentifiers.GostR3411] = "GOST3411";
 
             AlgorithmMap["KECCAK224"] = "KECCAK-224";
             AlgorithmMap["KECCAK256"] = "KECCAK-256";
@@ -112,22 +112,22 @@ namespace Org.BouncyCastle.Security
             AlgorithmMap["KECCAK384"] = "KECCAK-384";
             AlgorithmMap["KECCAK512"] = "KECCAK-512";
 
-            AlgorithmOidMap[NistObjectIdentifiers.IdSha3_224] = "SHA3-224";
-            AlgorithmOidMap[NistObjectIdentifiers.IdHMacWithSha3_224] = "SHA3-224";
-            AlgorithmOidMap[NistObjectIdentifiers.IdSha3_256] = "SHA3-256";
-            AlgorithmOidMap[NistObjectIdentifiers.IdHMacWithSha3_256] = "SHA3-256";
-            AlgorithmOidMap[NistObjectIdentifiers.IdSha3_384] = "SHA3-384";
-            AlgorithmOidMap[NistObjectIdentifiers.IdHMacWithSha3_384] = "SHA3-384";
-            AlgorithmOidMap[NistObjectIdentifiers.IdSha3_512] = "SHA3-512";
-            AlgorithmOidMap[NistObjectIdentifiers.IdHMacWithSha3_512] = "SHA3-512";
+            AlgorithmOidMap[INistObjectIdentifiers.IdSha3_224] = "SHA3-224";
+            AlgorithmOidMap[INistObjectIdentifiers.IdHMacWithSha3_224] = "SHA3-224";
+            AlgorithmOidMap[INistObjectIdentifiers.IdSha3_256] = "SHA3-256";
+            AlgorithmOidMap[INistObjectIdentifiers.IdHMacWithSha3_256] = "SHA3-256";
+            AlgorithmOidMap[INistObjectIdentifiers.IdSha3_384] = "SHA3-384";
+            AlgorithmOidMap[INistObjectIdentifiers.IdHMacWithSha3_384] = "SHA3-384";
+            AlgorithmOidMap[INistObjectIdentifiers.IdSha3_512] = "SHA3-512";
+            AlgorithmOidMap[INistObjectIdentifiers.IdHMacWithSha3_512] = "SHA3-512";
             AlgorithmMap["SHAKE128"] = "SHAKE128-256";
             AlgorithmMap["SHAKE-128"] = "SHAKE128-256";
-            AlgorithmOidMap[NistObjectIdentifiers.IdShake128] = "SHAKE128-256";
+            AlgorithmOidMap[INistObjectIdentifiers.IdShake128] = "SHAKE128-256";
             AlgorithmMap["SHAKE256"] = "SHAKE256-512";
             AlgorithmMap["SHAKE-256"] = "SHAKE256-512";
-            AlgorithmOidMap[NistObjectIdentifiers.IdShake256] = "SHAKE256-512";
+            AlgorithmOidMap[INistObjectIdentifiers.IdShake256] = "SHAKE256-512";
 
-            AlgorithmOidMap[GMObjectIdentifiers.sm3] = "SM3";
+            AlgorithmOidMap[IGMObjectIdentifiers.sm3] = "SM3";
 
             AlgorithmOidMap[MiscObjectIdentifiers.id_blake2b160] = "BLAKE2B-160";
             AlgorithmOidMap[MiscObjectIdentifiers.id_blake2b256] = "BLAKE2B-256";
@@ -139,34 +139,34 @@ namespace Org.BouncyCastle.Security
             AlgorithmOidMap[MiscObjectIdentifiers.id_blake2s256] = "BLAKE2S-256";
             AlgorithmOidMap[MiscObjectIdentifiers.blake3_256] = "BLAKE3-256";
 
-            AlgorithmOidMap[RosstandartObjectIdentifiers.id_tc26_gost_3411_12_256] = "GOST3411-2012-256";
-            AlgorithmOidMap[RosstandartObjectIdentifiers.id_tc26_gost_3411_12_512] = "GOST3411-2012-512";
+            AlgorithmOidMap[IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_256] = "GOST3411-2012-256";
+            AlgorithmOidMap[IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_512] = "GOST3411-2012-512";
 
-            AlgorithmOidMap[UAObjectIdentifiers.dstu7564digest_256] = "DSTU7564-256";
-            AlgorithmOidMap[UAObjectIdentifiers.dstu7564digest_384] = "DSTU7564-384";
-            AlgorithmOidMap[UAObjectIdentifiers.dstu7564digest_512] = "DSTU7564-512";
+            AlgorithmOidMap[IUAObjectIdentifiers.dstu7564digest_256] = "DSTU7564-256";
+            AlgorithmOidMap[IUAObjectIdentifiers.dstu7564digest_384] = "DSTU7564-384";
+            AlgorithmOidMap[IUAObjectIdentifiers.dstu7564digest_512] = "DSTU7564-512";
 
-            Oids["MD2"] = PkcsObjectIdentifiers.MD2;
-            Oids["MD4"] = PkcsObjectIdentifiers.MD4;
-            Oids["MD5"] = PkcsObjectIdentifiers.MD5;
-            Oids["SHA-1"] = OiwObjectIdentifiers.IdSha1;
-            Oids["SHA-224"] = NistObjectIdentifiers.IdSha224;
-            Oids["SHA-256"] = NistObjectIdentifiers.IdSha256;
-            Oids["SHA-384"] = NistObjectIdentifiers.IdSha384;
-            Oids["SHA-512"] = NistObjectIdentifiers.IdSha512;
-            Oids["SHA-512/224"] = NistObjectIdentifiers.IdSha512_224;
-            Oids["SHA-512/256"] = NistObjectIdentifiers.IdSha512_256;
-            Oids["SHA3-224"] = NistObjectIdentifiers.IdSha3_224;
-            Oids["SHA3-256"] = NistObjectIdentifiers.IdSha3_256;
-            Oids["SHA3-384"] = NistObjectIdentifiers.IdSha3_384;
-            Oids["SHA3-512"] = NistObjectIdentifiers.IdSha3_512;
-            Oids["SHAKE128-256"] = NistObjectIdentifiers.IdShake128;
-            Oids["SHAKE256-512"] = NistObjectIdentifiers.IdShake256;
-            Oids["RIPEMD128"] = TeleTrusTObjectIdentifiers.RipeMD128;
-            Oids["RIPEMD160"] = TeleTrusTObjectIdentifiers.RipeMD160;
-            Oids["RIPEMD256"] = TeleTrusTObjectIdentifiers.RipeMD256;
-            Oids["GOST3411"] = CryptoProObjectIdentifiers.GostR3411;
-            Oids["SM3"] = GMObjectIdentifiers.sm3;
+            Oids["MD2"] = IPkcsObjectIdentifiers.Md2;
+            Oids["MD4"] = IPkcsObjectIdentifiers.Md4;
+            Oids["MD5"] = IPkcsObjectIdentifiers.Md5;
+            Oids["SHA-1"] = IOiwObjectIdentifiers.IdSha1;
+            Oids["SHA-224"] = INistObjectIdentifiers.IdSha224;
+            Oids["SHA-256"] = INistObjectIdentifiers.IdSha256;
+            Oids["SHA-384"] = INistObjectIdentifiers.IdSha384;
+            Oids["SHA-512"] = INistObjectIdentifiers.IdSha512;
+            Oids["SHA-512/224"] = INistObjectIdentifiers.IdSha512_224;
+            Oids["SHA-512/256"] = INistObjectIdentifiers.IdSha512_256;
+            Oids["SHA3-224"] = INistObjectIdentifiers.IdSha3_224;
+            Oids["SHA3-256"] = INistObjectIdentifiers.IdSha3_256;
+            Oids["SHA3-384"] = INistObjectIdentifiers.IdSha3_384;
+            Oids["SHA3-512"] = INistObjectIdentifiers.IdSha3_512;
+            Oids["SHAKE128-256"] = INistObjectIdentifiers.IdShake128;
+            Oids["SHAKE256-512"] = INistObjectIdentifiers.IdShake256;
+            Oids["RIPEMD128"] = ITeleTrusTObjectIdentifiers.RipeMD128;
+            Oids["RIPEMD160"] = ITeleTrusTObjectIdentifiers.RipeMD160;
+            Oids["RIPEMD256"] = ITeleTrusTObjectIdentifiers.RipeMD256;
+            Oids["GOST3411"] = ICryptoProObjectIdentifiers.GostR3411;
+            Oids["SM3"] = IGMObjectIdentifiers.sm3;
             Oids["BLAKE2B-160"] = MiscObjectIdentifiers.id_blake2b160;
             Oids["BLAKE2B-256"] = MiscObjectIdentifiers.id_blake2b256;
             Oids["BLAKE2B-384"] = MiscObjectIdentifiers.id_blake2b384;
@@ -176,11 +176,11 @@ namespace Org.BouncyCastle.Security
             Oids["BLAKE2S-224"] = MiscObjectIdentifiers.id_blake2s224;
             Oids["BLAKE2S-256"] = MiscObjectIdentifiers.id_blake2s256;
             Oids["BLAKE3-256"] = MiscObjectIdentifiers.blake3_256;
-            Oids["GOST3411-2012-256"] = RosstandartObjectIdentifiers.id_tc26_gost_3411_12_256;
-            Oids["GOST3411-2012-512"] = RosstandartObjectIdentifiers.id_tc26_gost_3411_12_512;
-            Oids["DSTU7564-256"] = UAObjectIdentifiers.dstu7564digest_256;
-            Oids["DSTU7564-384"] = UAObjectIdentifiers.dstu7564digest_384;
-            Oids["DSTU7564-512"] = UAObjectIdentifiers.dstu7564digest_512;
+            Oids["GOST3411-2012-256"] = IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_256;
+            Oids["GOST3411-2012-512"] = IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_512;
+            Oids["DSTU7564-256"] = IUAObjectIdentifiers.dstu7564digest_256;
+            Oids["DSTU7564-384"] = IUAObjectIdentifiers.dstu7564digest_384;
+            Oids["DSTU7564-512"] = IUAObjectIdentifiers.dstu7564digest_512;
 
         }
 

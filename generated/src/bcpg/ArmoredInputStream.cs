@@ -5,47 +5,44 @@ using IStringList = Org.BouncyCastle.Utilities.IStringList;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * reader for Base64 armored objects - read the headers and then start returning
- * bytes when the data is reached. An IOException is thrown if the CRC check
- * is detected and fails.
- * <p>
- * By default a missing CRC will not cause an exception. To force CRC detection use:
- * <pre>
- *     ArmoredInputStream aIn = ...
- *
- *     aIn.setDetectMissingCRC(true);
- * </pre>
- * </p>
- * <p>
- * In the clear text of a cleartext signed message (see {@link #isClearText()}) a line ends with LF or
- * CR LF; a CR not followed by LF is part of the text, as RFC 9580 sec. 7 and GnuPG treat it, so a
- * dash after one is neither un-escaped nor taken as the start of the signature armor. A caller
- * splitting the text into lines for the signature should therefore split on LF only. The exception
- * is a message whose armor lines themselves end in a bare CR (a classic Mac text file), where a bare
- * CR is the line ending and is returned as LF; setting
- * {@link org.bouncycastle.util.Properties#OPENPGP_CSF_BARE_CR_LINE_ENDING} to "true" treats every
- * message that way, as releases before 1.87 did.
- * </p>
- * <p>
- * By default a cleartext-signed (CSF) message whose payload contains a malformed
- * dash-prefixed line (a leading dash that is neither a "-----" armor header nor a
- * "- " dash-escape, contrary to RFC 4880 7.1) is rejected with an
- * {@link ArmoredInputException}. Use
- * {@link Builder#setRejectPrefixedDashesInCSFMessages(boolean)} to relax this.
- * </p>
- */
+/// <summary>
+/// reader for Base64 armored objects - read the headers and then start returning
+/// bytes when the data is reached. An IOException is thrown if the CRC check
+/// is detected and fails.
+/// </summary>
+/// <remarks>
+/// <para>
+/// By default a missing CRC will not cause an exception. To force CRC detection use:
+/// <code>
+///     ArmoredInputStream aIn = ...
+///
+///     aIn.setDetectMissingCRC(true);
+/// </code>
+/// </para>
+/// <para>
+/// In the clear text of a cleartext signed message (see <see cref="ArmoredInputStream.IsClearText"/>) a line ends with LF or
+/// CR LF; a CR not followed by LF is part of the text, as RFC 9580 sec. 7 and GnuPG treat it, so a
+/// dash after one is neither un-escaped nor taken as the start of the signature armor. A caller
+/// splitting the text into lines for the signature should therefore split on LF only. The exception
+/// is a message whose armor lines themselves end in a bare CR (a classic Mac text file), where a bare
+/// CR is the line ending and is returned as LF; setting
+/// <see cref="Properties.OpenpgpCsfBareCrLineEnding"/> to "true" treats every
+/// message that way, as releases before 1.87 did.
+/// </para>
+/// <para>
+/// By default a cleartext-signed (CSF) message whose payload contains a malformed
+/// dash-prefixed line (a leading dash that is neither a "-----" armor header nor a
+/// "- " dash-escape, contrary to RFC 4880 7.1) is rejected with an
+/// <see cref="ArmoredInputException"/>. Use
+/// <see cref="ArmoredInputStream.Builder.SetRejectPrefixedDashesInCsfMessages"/> to relax this.
+/// </para>
+/// </remarks>
 public partial class ArmoredInputStream : InputStream {
-	/*
-	 * set up the decoding table.
-	 */
+	/// <summary>set up the decoding table.</summary>
 	private static readonly byte[] decodingTable;
 
-	/*
-	 * decode the base 64 encoded input data.
-	 *
-	 * @return the offset the data starts in out.
-	 */
+	/// <summary>decode the base 64 encoded input data.</summary>
+	/// <returns>the offset the data starts in out.</returns>
 	private static int Decode(int in0, int in1, int in2, int in3, byte[] @out) {
 		int b1;
 		int b2;
@@ -139,24 +136,20 @@ public partial class ArmoredInputStream : InputStream {
 
 	private readonly List<string> allowedHeaders;
 
-	/*
-	 * Create a stream for reading a PGP armoured message, parsing up to a header
-	 * and then reading the data that follows.
-	 *
-	 * @param in
-	 */
+	/// <summary>
+	/// Create a stream for reading a PGP armoured message, parsing up to a header
+	/// and then reading the data that follows.
+	/// </summary>
 	public ArmoredInputStream(System.IO.Stream @in) : this(Org.BouncyCastle.Sharpen.InputStream.From(@in), true) {
 		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 	}
 
-	/*
-	 * Create an armoured input stream which will assume the data starts
-	 * straight away, or parse for headers first depending on the value of
-	 * hasHeaders.
-	 *
-	 * @param in
-	 * @param hasHeaders true if headers are to be looked for, false otherwise.
-	 */
+	/// <summary>
+	/// Create an armoured input stream which will assume the data starts
+	/// straight away, or parse for headers first depending on the value of
+	/// hasHeaders.
+	/// </summary>
+	/// <param name="hasHeaders">true if headers are to be looked for, false otherwise.</param>
 	public ArmoredInputStream(System.IO.Stream @in, bool hasHeaders) {
 		InputStream in_ = Org.BouncyCastle.Sharpen.InputStream.From(@in);
 		this.@in = in_;
@@ -220,10 +213,10 @@ public partial class ArmoredInputStream : InputStream {
 
 	private const int DEFAULT_MAX_ARMOR_HEADERS = 64;
 
-	/*
-	 * A configured limit that cannot be one leaves the default in place, so a mistyped value
-	 * cannot turn the limit off.
-	 */
+	/// <summary>
+	/// A configured limit that cannot be one leaves the default in place, so a mistyped value
+	/// cannot turn the limit off.
+	/// </summary>
 	private static int ArmorLimit(string propertyName, int defaultValue) {
 		int value = Properties.AsInteger(propertyName, defaultValue);
 		return value > 0 ? value : defaultValue;
@@ -260,8 +253,8 @@ public partial class ArmoredInputStream : InputStream {
 			 * untrusted stream can allocate before the caller has read a byte: a "header line" that
 			 * never reaches a terminator, and header lines that never stop arriving.
 			 */
-			int maxHeaderLength = ArmorLimit(Properties.OPENPGP_MAX_ARMOR_HEADER_LENGTH, DEFAULT_MAX_ARMOR_HEADER_LENGTH);
-			int maxHeaders = ArmorLimit(Properties.OPENPGP_MAX_ARMOR_HEADERS, DEFAULT_MAX_ARMOR_HEADERS);
+			int maxHeaderLength = ArmorLimit(Properties.OpenpgpMaxArmorHeaderLength, DEFAULT_MAX_ARMOR_HEADER_LENGTH);
+			int maxHeaders = ArmorLimit(Properties.OpenpgpMaxArmorHeaders, DEFAULT_MAX_ARMOR_HEADERS);
 			ByteArrayOutputStream buf = new ByteArrayOutputStream();
 			buf.Write('-');
 			if (restart) {
@@ -298,14 +291,14 @@ public partial class ArmoredInputStream : InputStream {
 						throw new ArmoredInputException("invalid armor header");
 					}
 					if (headerList.Size() >= maxHeaders) {
-						throw new ArmoredInputException("more than " + maxHeaders + " armor headers (see " + Properties.OPENPGP_MAX_ARMOR_HEADERS + ")");
+						throw new ArmoredInputException("more than " + maxHeaders + " armor headers (see " + Properties.OpenpgpMaxArmorHeaders + ")");
 					}
 					headerList.Add(line);
 					buf.Reset();
 				}
 				if (c != '\n' && c != '\r') {
 					if (buf.Size() >= maxHeaderLength) {
-						throw new ArmoredInputException("armor header line exceeds " + maxHeaderLength + " bytes (see " + Properties.OPENPGP_MAX_ARMOR_HEADER_LENGTH + ")");
+						throw new ArmoredInputException("armor header line exceeds " + maxHeaderLength + " bytes (see " + Properties.OpenpgpMaxArmorHeaderLength + ")");
 					}
 					buf.Write(c);
 					eolReached = false;
@@ -334,45 +327,45 @@ public partial class ArmoredInputStream : InputStream {
 			// An armor whose own lines end in a bare CR - no LF anywhere in its headers - is a
 			// classic Mac (CR-only) text file, so a bare CR is its line ending; in any other
 			// message it is ordinary text (github #2553).
-			bareCRLineEndings = (crSeen && !lfSeen) || Properties.IsOverrideSet(Properties.OPENPGP_CSF_BARE_CR_LINE_ENDING);
+			bareCRLineEndings = (crSeen && !lfSeen) || Properties.IsOverrideSet(Properties.OpenpgpCsfBareCrLineEnding);
 		}
 		return headerFound;
 	}
 
-	/*
-	 * @return true if we are inside the clear text section of a PGP
-	 * signed message.
-	 */
-	public virtual bool IsClearText() {
-		return clearText;
-	}
-
-	/*
-	 * @return true if the stream is actually at end of file.
-	 */
-	public virtual bool IsEndOfStream() {
-		return isEndOfStream;
-	}
-
-	/*
-	 * Return the armor header line (if there is one)
-	 *
-	 * @return the armor header line, null if none present.
-	 */
-	public virtual string GetArmorHeaderLine() {
-		return header;
-	}
-
-	/*
-	 * Return the armor headers (the lines after the armor header line),
-	 *
-	 * @return an array of armor headers, null if there aren't any.
-	 */
-	public virtual string[] GetArmorHeaders() {
-		if (headerList.Size() <= 1) {
-			return null;
+	/// <value>
+	/// true if we are inside the clear text section of a PGP
+	/// signed message.
+	/// </value>
+	public virtual bool IsClearText {
+		get {
+			return clearText;
 		}
-		return headerList.ToStringArray(1, headerList.Size());
+	}
+
+	/// <value>true if the stream is actually at end of file.</value>
+	public virtual bool IsEndOfStream {
+		get {
+			return isEndOfStream;
+		}
+	}
+
+	/// <summary>Return the armor header line (if there is one)</summary>
+	/// <value>the armor header line, null if none present.</value>
+	public virtual string ArmorHeaderLine {
+		get {
+			return header;
+		}
+	}
+
+	/// <summary>Return the armor headers (the lines after the armor header line),</summary>
+	/// <value>an array of armor headers, null if there aren't any.</value>
+	public virtual string[] ArmorHeaders {
+		get {
+			if (headerList.Size() <= 1) {
+				return null;
+			}
+			return headerList.ToStringArray(1, headerList.Size());
+		}
 	}
 
 	private int ReadIgnoreSpace() {
@@ -529,27 +522,27 @@ public partial class ArmoredInputStream : InputStream {
 		return outBuf[bufPtr++] & 0xFF;
 	}
 
-	/*
-	 * Reads up to <code>len</code> bytes of data from the input stream into
-	 * an array of bytes.  An attempt is made to read as many as
-	 * <code>len</code> bytes, but a smaller number may be read.
-	 * The number of bytes actually read is returned as an integer.
-	 * <p>
-	 * The first byte read is stored into element <code>b[off]</code>, the
-	 * next one into <code>b[off+1]</code>, and so on. The number of bytes read
-	 * is, at most, equal to <code>len</code>.
-	 * <p>
-	 * NOTE: We need to override the custom behavior of Java's {@link InputStream#read(byte[], int, int)},
-	 * as the upstream method silently swallows {@link IOException IOExceptions}.
-	 * This would cause CRC checksum errors to go unnoticed.
-	 *
-	 * @param b   byte array
-	 * @param off offset at which we start writing data to the array
-	 * @param len number of bytes we write into the array
-	 * @return total number of bytes read into the buffer
-	 * @throws IOException if an exception happens AT ANY POINT
-	 * @see <a href="https://github.com/bcgit/bc-java/issues/998">Related BC bug report</a>
-	 */
+	/// <summary>
+	/// Reads up to <c>len</c> bytes of data from the input stream into
+	/// an array of bytes.  An attempt is made to read as many as
+	/// <c>len</c> bytes, but a smaller number may be read.
+	/// The number of bytes actually read is returned as an integer.
+	/// </summary>
+	/// <param name="b">byte array</param>
+	/// <param name="off">offset at which we start writing data to the array</param>
+	/// <param name="len">number of bytes we write into the array</param>
+	/// <returns>total number of bytes read into the buffer</returns>
+	/// <seealso href="https://github.com/bcgit/bc-java/issues/998"/>
+	/// <remarks>
+	/// <para>
+	/// The first byte read is stored into element <c>b[off]</c>, the
+	/// next one into <c>b[off+1]</c>, and so on. The number of bytes read
+	/// is, at most, equal to <c>len</c>.
+	/// </para><para>
+	/// NOTE: We need to override the custom behavior of Java's <c>InputStream.read(byte[], int, int)</c>,
+	/// as the upstream method silently swallows <c>IOExceptions</c>.
+	/// This would cause CRC checksum errors to go unnoticed.</para><para>Throws <c>IOException</c> if an exception happens AT ANY POINT</para>
+	/// </remarks>
 	public override int ReadInto(byte[] b, int off, int len) {
 		CheckIndexSize(b.Length, off, len);
 		if (len == 0) {
@@ -584,25 +577,24 @@ public partial class ArmoredInputStream : InputStream {
 		@in.Close();
 	}
 
-	/*
-	 * Change how the stream should react if it encounters missing CRC checksum.
-	 * The default value is false (ignore missing CRC checksums). If the behavior is set to true,
-	 * an {@link IOException} will be thrown if a missing CRC checksum is encountered.
-	 *
-	 * @param detectMissing false if ignore missing CRC sums, true for exception
-	 * @deprecated use Builder class for configuring this.
-	 */
+	/// <summary>
+	/// Change how the stream should react if it encounters missing CRC checksum.
+	/// The default value is false (ignore missing CRC checksums). If the behavior is set to true,
+	/// an <c>IOException</c> will be thrown if a missing CRC checksum is encountered.
+	/// </summary>
+	/// <param name="detectMissing">false if ignore missing CRC sums, true for exception</param>
+	/// <remarks>Deprecated. use Builder class for configuring this.</remarks>
 	public virtual void SetDetectMissingCrc(bool detectMissing) {
 		this.detectMissingChecksum = detectMissing;
 	}
 
 	private static List<string> DefaultAllowedHeaders() {
 		List<string> allowedHeaders = new ArrayList<string>();
-		allowedHeaders.Add(ArmoredOutputStream.COMMENT_HDR);
-		allowedHeaders.Add(ArmoredOutputStream.VERSION_HDR);
-		allowedHeaders.Add(ArmoredOutputStream.CHARSET_HDR);
-		allowedHeaders.Add(ArmoredOutputStream.HASH_HDR);
-		allowedHeaders.Add(ArmoredOutputStream.MESSAGE_ID_HDR);
+		allowedHeaders.Add(ArmoredOutputStream.CommentHdr);
+		allowedHeaders.Add(ArmoredOutputStream.VersionHdr);
+		allowedHeaders.Add(ArmoredOutputStream.CharsetHdr);
+		allowedHeaders.Add(ArmoredOutputStream.HashHdr);
+		allowedHeaders.Add(ArmoredOutputStream.MessageIdHdr);
 		return allowedHeaders;
 	}
 
@@ -626,12 +618,9 @@ public partial class ArmoredInputStream : InputStream {
 		internal Builder() {
 		}
 
-		/*
-		 * Enable or disable header parsing (default value true).
-		 *
-		 * @param hasHeaders true if headers should be expected, false otherwise.
-		 * @return the current builder instance.
-		 */
+		/// <summary>Enable or disable header parsing (default value true).</summary>
+		/// <param name="hasHeaders">true if headers should be expected, false otherwise.</param>
+		/// <returns>the current builder instance.</returns>
 		public virtual ArmoredInputStream.Builder SetParseForHeaders(bool hasHeaders) {
 			this.hasHeaders = hasHeaders;
 			return this;
@@ -642,26 +631,27 @@ public partial class ArmoredInputStream : InputStream {
 			return this;
 		}
 
-		/*
-		 * Configure how a cleartext-signed (CSF) message is handled when a payload line
-		 * begins with a dash that is neither a "-----" armor header nor a "- " dash-escape.
-		 * RFC 4880 7.1 requires every cleartext line beginning with a dash to be prefixed
-		 * with "- " (dash, space), so a leading dash not followed by a space signals a
-		 * malformed message. Historically the two leading characters were dropped
-		 * unconditionally, so a signature over "payload" also verified against a tampered
-		 * "-Xpayload" line.
-		 * <p>
-		 * Defaults to {@code true} (reject with an {@link ArmoredInputException}).
-		 * RFC-conformant messages - including everything written by
-		 * {@link ArmoredOutputStream} - never trigger this. When set to {@code false} the
-		 * offending bytes are returned verbatim instead of being dropped, so a signature
-		 * check over the recovered text fails rather than silently succeeding.
-		 * </p>
-		 *
-		 * @param rejectDashes true to reject malformed dash-prefixed CSF messages,
-		 *                     false to surface their bytes verbatim.
-		 * @return the current builder instance.
-		 */
+		/// <summary>
+		/// Configure how a cleartext-signed (CSF) message is handled when a payload line
+		/// begins with a dash that is neither a "-----" armor header nor a "- " dash-escape.
+		/// RFC 4880 7.1 requires every cleartext line beginning with a dash to be prefixed
+		/// with "- " (dash, space), so a leading dash not followed by a space signals a
+		/// malformed message. Historically the two leading characters were dropped
+		/// unconditionally, so a signature over "payload" also verified against a tampered
+		/// "-Xpayload" line.
+		/// </summary>
+		/// <param name="rejectDashes">
+		/// true to reject malformed dash-prefixed CSF messages,
+		///                     false to surface their bytes verbatim.
+		/// </param>
+		/// <returns>the current builder instance.</returns>
+		/// <remarks>
+		/// Defaults to <c>true</c> (reject with an <see cref="ArmoredInputException"/>).
+		/// RFC-conformant messages - including everything written by
+		/// <see cref="ArmoredOutputStream"/> - never trigger this. When set to <c>false</c> the
+		/// offending bytes are returned verbatim instead of being dropped, so a signature
+		/// check over the recovered text fails rather than silently succeeding.
+		/// </remarks>
 		public virtual ArmoredInputStream.Builder SetRejectPrefixedDashesInCsfMessages(bool rejectDashes) {
 			this.csfRejectPrefixedDashes = rejectDashes;
 			return this;
@@ -672,24 +662,20 @@ public partial class ArmoredInputStream : InputStream {
 			return this;
 		}
 
-		/*
-		 * Change how the stream should react if it encounters missing CRC checksum.
-		 * The default value is false (ignore missing CRC checksums). If the behavior is set to true,
-		 * an {@link IOException} will be thrown if a missing CRC checksum is encountered.
-		 *
-		 * @param detectMissingCRC false if ignore missing CRC sums, true for exception
-		 */
+		/// <summary>
+		/// Change how the stream should react if it encounters missing CRC checksum.
+		/// The default value is false (ignore missing CRC checksums). If the behavior is set to true,
+		/// an <c>IOException</c> will be thrown if a missing CRC checksum is encountered.
+		/// </summary>
+		/// <param name="detectMissingCRC">false if ignore missing CRC sums, true for exception</param>
 		public virtual ArmoredInputStream.Builder SetDetectMissingCrc(bool detectMissingCRC) {
 			this.detectMissingCRC = detectMissingCRC;
 			return this;
 		}
 
-		/*
-		 * Specifically ignore the CRC if in place (this will also avoid the cost of calculation).
-		 *
-		 * @param ignoreCRC true if CRC should be ignored, false otherwise.
-		 * @return the current builder instance.
-		 */
+		/// <summary>Specifically ignore the CRC if in place (this will also avoid the cost of calculation).</summary>
+		/// <param name="ignoreCRC">true if CRC should be ignored, false otherwise.</param>
+		/// <returns>the current builder instance.</returns>
 		public virtual ArmoredInputStream.Builder setIgnoreCrc(bool ignoreCRC) {
 			this.ignoreCRC = ignoreCRC;
 			return this;

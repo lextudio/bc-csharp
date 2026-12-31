@@ -13,8 +13,8 @@ public partial class LmsKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	public virtual void Init(KeyGenerationParameters param) {
 		this.param = (LmsKeyGenerationParameters)param;
-		LMSigParameters sigParams = this.param.GetParameters().GetLMSigParam();
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("LMSKeyGen", sigParams.GetClassicalSecurityStrength(), sigParams, CryptoServicePurpose.KEYGEN));
+		LMSigParameters sigParams = this.param.GetParameters().LMSigParam;
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("LMSKeyGen", sigParams.ClassicalSecurityStrength, sigParams, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {

@@ -22,14 +22,14 @@ public partial class FrodoKemExtractor : IEncapsulatedSecretExtractor {
 		if (encapsulation.Length != EncapsulationLength) {
 			throw new System.ArgumentException("encapsulation wrong length");
 		}
-		byte[] session_key = new byte[engine.GetSessionKeySize()];
+		byte[] session_key = new byte[engine.SessionKeySize];
 		engine.Kem_dec(session_key, encapsulation, key.GetEncoded());
 		return session_key;
 	}
 
 	public virtual int EncapsulationLength {
 		get {
-			return engine.GetCipherTextSize();
+			return engine.CipherTextSize;
 		}
 	}
 }

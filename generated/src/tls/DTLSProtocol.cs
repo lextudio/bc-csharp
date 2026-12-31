@@ -26,14 +26,12 @@ public abstract partial class DtlsProtocol {
 		}
 	}
 
-	/*
-	 * @deprecated Will be removed.
-	 */
+	/// <remarks>Deprecated. Will be removed.</remarks>
 	protected static short EvaluateMaxFragmentLengthExtension(bool resumedSession, Hashtable<object, object> clientExtensions, Hashtable<object, object> serverExtensions, short alertDescription) {
 		return TlsUtilities.ProcessMaxFragmentLengthExtension(resumedSession ? null : clientExtensions, serverExtensions, alertDescription);
 	}
 
-	protected static byte[] GenerateCertificate(TlsContext context, Certificate certificate, OutputStream endPointHash) {
+	protected static byte[] GenerateCertificate(ITlsContext context, Certificate certificate, OutputStream endPointHash) {
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
 		certificate.Encode(context, buf, endPointHash);
 		return buf.ToByteArray();
@@ -45,8 +43,8 @@ public abstract partial class DtlsProtocol {
 		return buf.ToByteArray();
 	}
 
-	protected static void SendCertificateMessage(TlsContext context, DtlsReliableHandshake handshake, Certificate certificate, OutputStream endPointHash) {
-		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
+	protected static void SendCertificateMessage(ITlsContext context, DtlsReliableHandshake handshake, Certificate certificate, OutputStream endPointHash) {
+		SecurityParameters securityParameters = context.SecurityParametersHandshake;
 		if (null != securityParameters.LocalCertificate) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -60,7 +58,7 @@ public abstract partial class DtlsProtocol {
 
 	protected static int ValidateSelectedCipherSuite(int selectedCipherSuite, short alertDescription) {
 		int encryptionAlgorithm = TlsUtilities.GetEncryptionAlgorithm(selectedCipherSuite);
-		if (EncryptionAlgorithm.NULL != encryptionAlgorithm) {
+		if (EncryptionAlgorithm.Null != encryptionAlgorithm) {
 			int cipherType = TlsUtilities.GetEncryptionAlgorithmType(encryptionAlgorithm);
 			if (cipherType < 0 || CipherType.stream == cipherType) {
 				throw new TlsFatalAlert(alertDescription);

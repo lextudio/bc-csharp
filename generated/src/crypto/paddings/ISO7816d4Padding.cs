@@ -4,35 +4,29 @@ using Org.BouncyCastle.Sharpen;
 using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextException;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * A padder that adds the padding according to the scheme referenced in
- * ISO 7816-4 - scheme 2 from ISO 9797-1. The first byte is 0x80, rest is 0x00
- */
+/// <summary>
+/// A padder that adds the padding according to the scheme referenced in
+/// ISO 7816-4 - scheme 2 from ISO 9797-1. The first byte is 0x80, rest is 0x00
+/// </summary>
 public partial class ISO7816d4Padding : IBlockCipherPadding {
-	/*
-	 * Initialise the padder.
-	 *
-	 * @param random - a SecureRandom if available.
-	 */
+	/// <summary>Initialise the padder.</summary>
+	/// <param name="random">- a SecureRandom if available.</param>
 	public virtual void Init(SecureRandom random) {
 		// nothing to do.
 	}
 
-	/*
-	 * Return the name of the algorithm the padder implements.
-	 *
-	 * @return the name of the algorithm the padder implements.
-	 */
+	/// <summary>Return the name of the algorithm the padder implements.</summary>
+	/// <returns>the name of the algorithm the padder implements.</returns>
 	public virtual string PaddingName {
 		get {
 			return "ISO7816-4";
 		}
 	}
 
-	/*
-	 * add the pad bytes to the passed in block, returning the
-	 * number of bytes added.
-	 */
+	/// <summary>
+	/// add the pad bytes to the passed in block, returning the
+	/// number of bytes added.
+	/// </summary>
 	public virtual int AddPadding(byte[] @in, int inOff) {
 		int added = (@in.Length - inOff);
 		@in[inOff] = unchecked((byte)(0x80));
@@ -44,9 +38,7 @@ public partial class ISO7816d4Padding : IBlockCipherPadding {
 		return added;
 	}
 
-	/*
-	 * return the number of pad bytes present in the block.
-	 */
+	/// <summary>return the number of pad bytes present in the block.</summary>
 	public virtual int PadCount(byte[] @in) {
 		int position = -1;
 		int still00Mask = -1;

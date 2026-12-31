@@ -6,10 +6,10 @@ using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * An implementation of the CBC mode for GOST 3412 2015 cipher.
- * See  <a href="https://www.tc26.ru/standard/gost/GOST_R_3413-2015.pdf">GOST R 3413 2015</a>
- */
+/// <summary>
+/// An implementation of the CBC mode for GOST 3412 2015 cipher.
+/// See  <see href="https://www.tc26.ru/standard/gost/GOST_R_3413-2015.pdf">GOST R 3413 2015</see>
+/// </summary>
 public partial class G3413cbcBlockCipher : IBlockCipher {
 	private int m;
 
@@ -25,9 +25,7 @@ public partial class G3413cbcBlockCipher : IBlockCipher {
 
 	private bool forEncryption;
 
-	/*
-	 * @param cipher base cipher
-	 */
+	/// <param name="cipher">base cipher</param>
 	public G3413cbcBlockCipher(IBlockCipher cipher) {
 		this.blockSize = cipher.GetBlockSize();
 		this.cipher = cipher;
@@ -37,7 +35,7 @@ public partial class G3413cbcBlockCipher : IBlockCipher {
 		this.forEncryption = forEncryption;
 		if (@params is ParametersWithIV) {
 			ParametersWithIV ivParam = (ParametersWithIV)@params;
-			byte[] iv = ivParam.GetIV();
+			byte[] iv = ivParam.IV;
 			if (iv.Length < blockSize) {
 				throw new System.ArgumentException("Parameter m must blockSize <= m");
 			}
@@ -62,18 +60,16 @@ public partial class G3413cbcBlockCipher : IBlockCipher {
 		initialized = true;
 	}
 
-	/*
-	 * allocate memory for R and R_init arrays
-	 */
+	/// <summary>allocate memory for R and R_init arrays</summary>
 	private void InitArrays() {
 		R = new byte[m];
 		R_init = new byte[m];
 	}
 
-	/*
-	 * this method sets default values to <b>m</b> parameter:<br>
-	 * m = <b>blockSize</b>
-	 */
+	/// <summary>
+	/// this method sets default values to m parameter:
+	/// m = blockSize
+	/// </summary>
 	private void SetupDefaultParams() {
 		this.m = blockSize;
 	}
@@ -118,11 +114,8 @@ public partial class G3413cbcBlockCipher : IBlockCipher {
 		return sum.Length;
 	}
 
-	/*
-	 * generate new R value
-	 *
-	 * @param C processed block
-	 */
+	/// <summary>generate new R value</summary>
+	/// <param name="C">processed block</param>
 	private void GenerateR(byte[] C) {
 		byte[] buf = Gost3413CipherUtil.LSB(R, m - blockSize);
 		JavaSystem.Arraycopy(buf, 0, R, 0, buf.Length);

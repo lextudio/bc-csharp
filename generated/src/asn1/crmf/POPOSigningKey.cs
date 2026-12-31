@@ -23,7 +23,7 @@ public partial class PopoSigningKey : Asn1Encodable {
 		int index = 0;
 		if (seq.GetObjectAt(index) is Asn1TaggedObject) {
 			Asn1TaggedObject tagObj = (Asn1TaggedObject)seq.GetObjectAt(index++);
-			poposkInput = PopoSigningKeyInput.GetInstance(Asn1Utilities.GetContextBaseUniversal(tagObj, 0, false, IBerTags.SEQUENCE));
+			poposkInput = PopoSigningKeyInput.GetInstance(Asn1Utilities.GetContextBaseUniversal(tagObj, 0, false, IBerTags.Sequence));
 		}
 		algorithmIdentifier = global::Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier.GetInstance(seq.GetObjectAt(index++));
 		signature = DerBitString.GetInstance(seq.GetObjectAt(index++));
@@ -35,15 +35,16 @@ public partial class PopoSigningKey : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Creates a new Proof of Possession object for a signing key.
-	 *
-	 * @param poposkIn  the POPOSigningKeyInput structure, or null if the
-	 *                  CertTemplate includes both subject and publicKey values.
-	 * @param aid       the AlgorithmIdentifier used to sign the proof of possession.
-	 * @param signature a signature over the DER-encoded value of poposkIn,
-	 *                  or the DER-encoded value of certReq if poposkIn is null.
-	 */
+	/// <summary>Creates a new Proof of Possession object for a signing key.</summary>
+	/// <param name="poposkIn">
+	/// the POPOSigningKeyInput structure, or null if the
+	///                  CertTemplate includes both subject and publicKey values.
+	/// </param>
+	/// <param name="aid">the AlgorithmIdentifier used to sign the proof of possession.</param>
+	/// <param name="signature">
+	/// a signature over the DER-encoded value of poposkIn,
+	///                  or the DER-encoded value of certReq if poposkIn is null.
+	/// </param>
 	public PopoSigningKey(PopoSigningKeyInput poposkIn, global::Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier aid, DerBitString signature) {
 		this.poposkInput = poposkIn;
 		this.algorithmIdentifier = aid;
@@ -82,26 +83,25 @@ public partial class PopoSigningKey : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * POPOSigningKey ::= SEQUENCE {
-	 *                      poposkInput           [0] POPOSigningKeyInput OPTIONAL,
-	 *                      algorithmIdentifier   AlgorithmIdentifier,
-	 *                      signature             BIT STRING }
-	 *  -- The signature (using "algorithmIdentifier") is on the
-	 *  -- DER-encoded value of poposkInput.  NOTE: If the CertReqMsg
-	 *  -- certReq CertTemplate contains the subject and publicKey values,
-	 *  -- then poposkInput MUST be omitted and the signature MUST be
-	 *  -- computed on the DER-encoded value of CertReqMsg certReq.  If
-	 *  -- the CertReqMsg certReq CertTemplate does not contain the public
-	 *  -- key and subject values, then poposkInput MUST be present and
-	 *  -- MUST be signed.  This strategy ensures that the public key is
-	 *  -- not present in both the poposkInput and CertReqMsg certReq
-	 *  -- CertTemplate fields.
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// POPOSigningKey ::= SEQUENCE {
+	///                      poposkInput           [0] POPOSigningKeyInput OPTIONAL,
+	///                      algorithmIdentifier   AlgorithmIdentifier,
+	///                      signature             BIT STRING }
+	///  -- The signature (using "algorithmIdentifier") is on the
+	///  -- DER-encoded value of poposkInput.  NOTE: If the CertReqMsg
+	///  -- certReq CertTemplate contains the subject and publicKey values,
+	///  -- then poposkInput MUST be omitted and the signature MUST be
+	///  -- computed on the DER-encoded value of CertReqMsg certReq.  If
+	///  -- the CertReqMsg certReq CertTemplate does not contain the public
+	///  -- key and subject values, then poposkInput MUST be present and
+	///  -- MUST be signed.  This strategy ensures that the public key is
+	///  -- not present in both the poposkInput and CertReqMsg certReq
+	///  -- CertTemplate fields.
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		if (poposkInput != null) {

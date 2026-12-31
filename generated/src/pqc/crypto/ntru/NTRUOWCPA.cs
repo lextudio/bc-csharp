@@ -8,11 +8,8 @@ using NtruhpsParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruhpsPar
 using NtruhrssParameterSet = Org.BouncyCastle.Pqc.Math.Ntru.Parameters.NtruhrssParameterSet;
 using Polynomial = Org.BouncyCastle.Pqc.Math.Ntru.Polynomial;
 
-/*
- * An OW-CPA secure deterministic public key encryption scheme (DPKE).
- *
- * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.11
- */
+/// <summary>An OW-CPA secure deterministic public key encryption scheme (DPKE).</summary>
+/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 internal partial class Ntruowcpa {
 	private readonly NtruParameterSet @params;
 
@@ -23,13 +20,10 @@ internal partial class Ntruowcpa {
 		this.sampling = new NtruSampling(@params);
 	}
 
-	/*
-	 * Generate a DPKE key pair.
-	 *
-	 * @param seed a random byte array
-	 * @return DPKE key pair
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.11.1
-	 */
+	/// <summary>Generate a DPKE key pair.</summary>
+	/// <param name="seed">a random byte array</param>
+	/// <returns>DPKE key pair</returns>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	public virtual OwcpaKeyPair Keypair(byte[] seed) {
 		byte[] publicKey;
 		byte[] privateKey = new byte[this.@params.OwcpaSecretKeyBytes()];
@@ -83,15 +77,9 @@ internal partial class Ntruowcpa {
 		return new OwcpaKeyPair(publicKey, privateKey);
 	}
 
-	/*
-	 * DPKE encryption.
-	 *
-	 * @param r
-	 * @param m
-	 * @param publicKey
-	 * @return DPKE ciphertext
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.11.3
-	 */
+	/// <summary>DPKE encryption.</summary>
+	/// <returns>DPKE ciphertext</returns>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	public virtual byte[] Encrypt(Polynomial r, Polynomial m, byte[] publicKey) {
 		int i;
 		Polynomial x1 = @params.CreatePolynomial();
@@ -108,14 +96,9 @@ internal partial class Ntruowcpa {
 		return ct.RqSumZeroToBytes(@params.NtruCiphertextBytes());
 	}
 
-	/*
-	 * DPKE decryption.
-	 *
-	 * @param ciphertext
-	 * @param privateKey
-	 * @return an instance of {@link OWCPADecryptResult} containing {@code packed_rm} and fail flag
-	 * @see <a href="https://ntru.org/f/ntru-20190330.pdf">NTRU specification</a> section 1.11.4
-	 */
+	/// <summary>DPKE decryption.</summary>
+	/// <returns>an instance of <see cref="OwcpaDecryptResult"/> containing <c>packed_rm</c> and fail flag</returns>
+	/// <seealso href="https://ntru.org/f/ntru-20190330.pdf"/>
 	public virtual OwcpaDecryptResult Decrypt(byte[] ciphertext, byte[] privateKey) {
 		byte[] sk = privateKey;
 		byte[] rm = new byte[@params.OwcpaMsgBytes()];
@@ -210,15 +193,13 @@ internal partial class Ntruowcpa {
 		return (1 & ((~t + 1) >>> 31));
 	}
 
-	/*
-	 * Check that m is in message space, i.e.
-	 * (1)  |{i : m[i] = 1}| = |{i : m[i] = 2}|, and
-	 * (2)  |{i : m[i] != 0}| = NTRU_WEIGHT.
-	 * Note: We may assume that m has coefficients in {0,1,2}.
-	 *
-	 * @param m
-	 * @return 0 on success (t=0), 1 on failure
-	 */
+	/// <summary>
+	/// Check that m is in message space, i.e.
+	/// (1)  |{i : m[i] = 1}| = |{i : m[i] = 2}|, and
+	/// (2)  |{i : m[i] != 0}| = NTRU_WEIGHT.
+	/// Note: We may assume that m has coefficients in {0,1,2}.
+	/// </summary>
+	/// <returns>0 on success (t=0), 1 on failure</returns>
 	private int CheckM(HpsPolynomial m) {
 		int i;
 		int t = 0;

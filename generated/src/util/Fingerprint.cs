@@ -4,40 +4,33 @@ using Org.BouncyCastle.Sharpen;
 using Sha512tDigest = Org.BouncyCastle.Crypto.Digests.Sha512tDigest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Basic 20 byte finger print class.
- */
+/// <summary>Basic 20 byte finger print class.</summary>
 public partial class Fingerprint {
 	private static char[] encodingTable = new char[] { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
 
 	private readonly byte[] fingerprint;
 
-	/*
-	 * Base constructor - use SHAKE-256 (160 bits). This is the recommended one as it is also
-	 * produced by the FIPS API.
-	 *
-	 * @param source original data to calculate the fingerprint from.
-	 */
+	/// <summary>
+	/// Base constructor - use SHAKE-256 (160 bits). This is the recommended one as it is also
+	/// produced by the FIPS API.
+	/// </summary>
+	/// <param name="source">original data to calculate the fingerprint from.</param>
 	public Fingerprint(byte[] source) : this(source, 160) {
 	}
 
-	/*
-	 * Constructor with length - use SHAKE-256 (bitLength bits). This is the recommended one as it is also
-	 * produced by the FIPS API.
-	 *
-	 * @param source original data to calculate the fingerprint from.
-	 */
+	/// <summary>
+	/// Constructor with length - use SHAKE-256 (bitLength bits). This is the recommended one as it is also
+	/// produced by the FIPS API.
+	/// </summary>
+	/// <param name="source">original data to calculate the fingerprint from.</param>
 	public Fingerprint(byte[] source, int bitLength) {
 		this.fingerprint = CalculateFingerprint(source, bitLength);
 	}
 
-	/*
-	 * Base constructor - for backwards compatibility.
-	 *
-	 * @param source original data to calculate the fingerprint from.
-	 * @param useSHA512t use the old SHA512/160 calculation.
-	 * @deprecated use the SHAKE only version.
-	 */
+	/// <summary>Base constructor - for backwards compatibility.</summary>
+	/// <param name="source">original data to calculate the fingerprint from.</param>
+	/// <param name="useSHA512t">use the old SHA512/160 calculation.</param>
+	/// <remarks>Deprecated. use the SHAKE only version.</remarks>
 	public Fingerprint(byte[] source, bool useSHA512t) {
 		if (useSHA512t) {
 			this.fingerprint = CalculateFingerprintSHA512_160(source);
@@ -77,25 +70,23 @@ public partial class Fingerprint {
 		return Arrays.HashCode(fingerprint);
 	}
 
-	/*
-	 * Return a byte array containing a calculated fingerprint for the passed in input data.
-	 * This calculation is compatible with the BC FIPS API.
-	 *
-	 * @param input data to base the fingerprint on.
-	 * @return a byte array containing a 160 bit fingerprint.
-	 */
+	/// <summary>
+	/// Return a byte array containing a calculated fingerprint for the passed in input data.
+	/// This calculation is compatible with the BC FIPS API.
+	/// </summary>
+	/// <param name="input">data to base the fingerprint on.</param>
+	/// <returns>a byte array containing a 160 bit fingerprint.</returns>
 	public static byte[] CalculateFingerprint(byte[] input) {
 		return CalculateFingerprint(input, 160);
 	}
 
-	/*
-	 * Return a byte array containing a calculated fingerprint for the passed in input data.
-	 * This calculation is compatible with the BC FIPS API.
-	 *
-	 * @param input data to base the fingerprint on.
-	 * @param bitLength bit length of finger print to be produced.
-	 * @return a byte array containing a 20 byte fingerprint.
-	 */
+	/// <summary>
+	/// Return a byte array containing a calculated fingerprint for the passed in input data.
+	/// This calculation is compatible with the BC FIPS API.
+	/// </summary>
+	/// <param name="input">data to base the fingerprint on.</param>
+	/// <param name="bitLength">bit length of finger print to be produced.</param>
+	/// <returns>a byte array containing a 20 byte fingerprint.</returns>
 	public static byte[] CalculateFingerprint(byte[] input, int bitLength) {
 		if (bitLength % 8 != 0) {
 			throw new System.ArgumentException("bitLength must be a multiple of 8");
@@ -107,14 +98,13 @@ public partial class Fingerprint {
 		return rv;
 	}
 
-	/*
-	 * Return a byte array containing a calculated fingerprint for the passed in input data.
-	 * The fingerprint is based on SHA512/160.
-	 *
-	 * @param input data to base the fingerprint on.
-	 * @return a byte array containing a 20 byte fingerprint.
-	 * @deprecated use the SHAKE based version.
-	 */
+	/// <summary>
+	/// Return a byte array containing a calculated fingerprint for the passed in input data.
+	/// The fingerprint is based on SHA512/160.
+	/// </summary>
+	/// <param name="input">data to base the fingerprint on.</param>
+	/// <returns>a byte array containing a 20 byte fingerprint.</returns>
+	/// <remarks>Deprecated. use the SHAKE based version.</remarks>
 	public static byte[] CalculateFingerprintSHA512_160(byte[] input) {
 		Sha512tDigest digest = new Sha512tDigest(160);
 		digest.BlockUpdate(input, 0, input.Length);

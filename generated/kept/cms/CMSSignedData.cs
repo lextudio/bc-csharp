@@ -35,13 +35,13 @@ namespace Org.BouncyCastle.Cms
     {
         private readonly ContentInfo m_contentInfo;
         private readonly SignedData m_signedData;
-        private readonly CmsProcessable m_signedContent;
+        private readonly ICmsProcessable m_signedContent;
         private readonly IDictionary<string, byte[]> m_hashes;
 
         // Lazily constructed
         private SignerInformationStore m_signerInfoStore;
 
-        private CmsSignedData(DerObjectIdentifier contentType, SignedData signedData, CmsProcessable signedContent,
+        private CmsSignedData(DerObjectIdentifier contentType, SignedData signedData, ICmsProcessable signedContent,
             SignerInformationStore signerInfoStore)
         {
             m_contentInfo = new ContentInfo(contentType, signedData);
@@ -62,7 +62,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="signedContent">The detached content that was signed.</param>
         /// <param name="sigBlock">The encoded ContentInfo.</param>
         [Obsolete("Use 'CmsSignedData(CmsTypedData, byte[])' instead")]
-        public CmsSignedData(CmsProcessable signedContent, byte[] sigBlock)
+        public CmsSignedData(ICmsProcessable signedContent, byte[] sigBlock)
             : this(signedContent, CmsUtilities.ReadContentInfo(sigBlock))
         {
         }
@@ -70,7 +70,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>Create a signed data object for detached content from its encoding.</summary>
         /// <param name="signedContent">The detached content that was signed.</param>
         /// <param name="sigBlock">The encoded ContentInfo.</param>
-        public CmsSignedData(CmsTypedData signedContent, byte[] sigBlock)
+        public CmsSignedData(ICmsTypedData signedContent, byte[] sigBlock)
             : this(signedContent, CmsUtilities.ReadContentInfo(sigBlock))
         {
         }
@@ -89,7 +89,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="signedContent">The detached content that was signed.</param>
         /// <param name="sigData">A stream containing the encoded ContentInfo.</param>
         [Obsolete("Use 'CmsSignedData(CmsTypedData, Stream)' instead")]
-        public CmsSignedData(CmsProcessable signedContent, Stream sigData)
+        public CmsSignedData(ICmsProcessable signedContent, Stream sigData)
             : this(signedContent, CmsUtilities.ReadContentInfo(sigData))
         {
         }
@@ -97,7 +97,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>Create a signed data object for detached content, reading the encoding from a stream.</summary>
         /// <param name="signedContent">The detached content that was signed.</param>
         /// <param name="sigData">A stream containing the encoded ContentInfo.</param>
-        public CmsSignedData(CmsTypedData signedContent, Stream sigData)
+        public CmsSignedData(ICmsTypedData signedContent, Stream sigData)
             : this(signedContent, CmsUtilities.ReadContentInfo(sigData))
         {
         }
@@ -114,7 +114,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="sigData">The ContentInfo carrying the signed data.</param>
         /// <exception cref="ArgumentNullException"><paramref name="sigData"/> is null.</exception>
         [Obsolete("Use 'CmsSignedData(CmsTypedData, ContentInfo)' instead")]
-        public CmsSignedData(CmsProcessable signedContent, ContentInfo sigData)
+        public CmsSignedData(ICmsProcessable signedContent, ContentInfo sigData)
         {
             m_contentInfo = sigData ?? throw new ArgumentNullException(nameof(sigData));
             m_signedData = GetSignedData(sigData);
@@ -128,7 +128,7 @@ namespace Org.BouncyCastle.Cms
         /// <exception cref="ArgumentNullException">
         /// <paramref name="signedContent"/> or <paramref name="sigData"/> is null.
         /// </exception>
-        public CmsSignedData(CmsTypedData signedContent, ContentInfo sigData)
+        public CmsSignedData(ICmsTypedData signedContent, ContentInfo sigData)
         {
             // Restriction follows bc-java behaviour
             if (signedContent == null)
@@ -205,38 +205,39 @@ namespace Org.BouncyCastle.Cms
         public ContentInfo ContentInfo => m_contentInfo;
 
         /// <summary>Return a store containing the attribute certificates, if any, contained in this message.</summary>
-        /// <returns>A store of attribute certificates.</returns>
-        public IStore<X509V2AttributeCertificate> GetAttributeCertificates() =>
+        /// <value>A store of attribute certificates.</value>
+        public IStore<X509V2AttributeCertificate> AttributeCertificates =>
             CmsSignedHelper.GetAttributeCertificates(SignedData.Certificates);
 
         /// <summary>Return a store containing the public key certificates, if any, contained in this message.</summary>
-        /// <returns>A store of public key certificates.</returns>
-        public IStore<X509Certificate> GetCertificates() => CmsSignedHelper.GetCertificates(SignedData.Certificates);
+        /// <value>A store of public key certificates.</value>
+        public IStore<X509Certificate> Certificates => CmsSignedHelper.GetCertificates(SignedData.Certificates);
 
         /// <summary>Return a store containing the CRLs, if any, contained in this message.</summary>
-        /// <returns>A store of CRLs.</returns>
-        public IStore<X509Crl> GetCrls() => CmsSignedHelper.GetCrls(SignedData.CRLs);
+        /// <value>A store of CRLs.</value>
+        public IStore<X509Crl> Crls => CmsSignedHelper.GetCrls(SignedData.CRLs);
 
         /// <remarks>Does not preserve the original order in SignedData.DigestAlgorithms.</remarks>
         [Obsolete("Use 'GetDigestAlgorithms' instead")]
-        public ISet<AlgorithmIdentifier> GetDigestAlgorithmIDs()
-        {
-            HashSet<AlgorithmIdentifier> result = new HashSet<AlgorithmIdentifier>();
+        public ISet<AlgorithmIdentifier> DigestAlgorithmIDs {
+        	get {
+	            HashSet<AlgorithmIdentifier> result = new HashSet<AlgorithmIdentifier>();
 
-            foreach (var entry in SignedData.DigestAlgorithms)
-            {
-                result.Add(AlgorithmIdentifier.GetInstance(entry));
-            }
+	            foreach (var entry in SignedData.DigestAlgorithms)
+	            {
+	                result.Add(AlgorithmIdentifier.GetInstance(entry));
+	            }
 
-            return CollectionUtilities.ReadOnly(result);
+	            return CollectionUtilities.ReadOnly(result);
+	        }
         }
 
         /// <summary>Return the digest algorithms used by the signers, as listed in the signed data.</summary>
-        public IEnumerable<AlgorithmIdentifier> GetDigestAlgorithms() =>
+        public IEnumerable<AlgorithmIdentifier> DigestAlgorithms =>
             CollectionUtilities.Select(SignedData.DigestAlgorithms, AlgorithmIdentifier.GetInstance);
 
         /// <summary>Return the ASN.1 encoded representation of this object.</summary>
-        public byte[] GetEncoded() => m_contentInfo.GetEncoded();
+        public byte[] Encoded => m_contentInfo.GetEncoded();
 
         /// <summary>Return the ASN.1 encoded representation of this object using the specified encoding.</summary>
         /// <param name="encoding">The ASN.1 encoding format to use ("BER" or "DER").</param>
@@ -250,35 +251,36 @@ namespace Org.BouncyCastle.Cms
             CmsSignedHelper.GetOtherRevInfos(m_signedData.CRLs, otherRevInfoFormat);
 
         /// <summary>Return the collection of signers that are associated with the signatures for the message.</summary>
-        public SignerInformationStore GetSignerInfos()
-        {
-            if (m_signerInfoStore == null)
-            {
-                var signerInfos = new List<SignerInformation>();
+        public SignerInformationStore SignerInfos {
+        	get {
+	            if (m_signerInfoStore == null)
+	            {
+	                var signerInfos = new List<SignerInformation>();
 
-                foreach (object element in SignedData.SignerInfos)
-                {
-                    SignerInfo signerInfo = SignerInfo.GetInstance(element);
-                    DerObjectIdentifier contentType = SignedData.EncapContentInfo.ContentType;
+	                foreach (object element in SignedData.SignerInfos)
+	                {
+	                    SignerInfo signerInfo = SignerInfo.GetInstance(element);
+	                    DerObjectIdentifier contentType = SignedData.EncapContentInfo.ContentType;
 
-                    if (m_hashes == null)
-                    {
-                        signerInfos.Add(new SignerInformation(signerInfo, contentType, SignedContent, null));
-                    }
-                    else if (m_hashes.TryGetValue(signerInfo.DigestAlgorithm.Algorithm.GetID(), out var hash))
-                    {
-                        signerInfos.Add(new SignerInformation(signerInfo, contentType, null, hash));
-                    }
-                    else
-                    {
-                        throw new InvalidOperationException();
-                    }
-                }
+	                    if (m_hashes == null)
+	                    {
+	                        signerInfos.Add(new SignerInformation(signerInfo, contentType, SignedContent, null));
+	                    }
+	                    else if (m_hashes.TryGetValue(signerInfo.DigestAlgorithm.Algorithm.GetID(), out var hash))
+	                    {
+	                        signerInfos.Add(new SignerInformation(signerInfo, contentType, null, hash));
+	                    }
+	                    else
+	                    {
+	                        throw new InvalidOperationException();
+	                    }
+	                }
 
-                m_signerInfoStore = new SignerInformationStore(signerInfos);
-            }
+	                m_signerInfoStore = new SignerInformationStore(signerInfos);
+	            }
 
-            return m_signerInfoStore;
+	            return m_signerInfoStore;
+	        }
         }
 
         /// <summary>Whether this is a certificate management message (no content and no signers).</summary>
@@ -291,7 +293,7 @@ namespace Org.BouncyCastle.Cms
 
         // TODO[api] Change return type to CmsTypedData (only when dropping CmsProcessable constructors too)
         /// <summary>Gets the signed content, or null if it is neither encapsulated nor supplied.</summary>
-        public CmsProcessable SignedContent => m_signedContent;
+        public ICmsProcessable SignedContent => m_signedContent;
 
         /// <summary>
         /// Return the <c>DerObjectIdentifier</c> associated with the encapsulated
@@ -327,7 +329,7 @@ namespace Org.BouncyCastle.Cms
             IDigestAlgorithmFinder digestAlgorithmFinder)
         {
             var digestAlgorithmsBuilder = new DigestAlgorithmsBuilder(digestAlgorithmFinder);
-            digestAlgorithmsBuilder.AddExisting(signedData.GetDigestAlgorithms());
+            digestAlgorithmsBuilder.AddExisting(signedData.DigestAlgorithms);
 
             // If the algorithm is already present, there is nothing to do.
             if (!digestAlgorithmsBuilder.Add(digestAlgorithm))
@@ -377,7 +379,7 @@ namespace Org.BouncyCastle.Cms
         {
             // Preserve the absent parameter format for any existing digest algorithms that are used.
             digestAlgorithmFinder = new PreserveAbsentParameters(digestAlgorithmFinder,
-                signedData.GetDigestAlgorithms());
+                signedData.DigestAlgorithms);
 
             var digestAlgorithmsBuilder = new DigestAlgorithmsBuilder(digestAlgorithmFinder);
 

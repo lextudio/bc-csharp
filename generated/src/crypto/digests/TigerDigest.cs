@@ -8,11 +8,11 @@ using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * implementation of Tiger based on:
- * <a href="https://www.cs.technion.ac.il/~biham/Reports/Tiger">
- *  https://www.cs.technion.ac.il/~biham/Reports/Tiger</a>
- */
+/// <summary>
+/// implementation of Tiger based on:
+/// <see href="https://www.cs.technion.ac.il/~biham/Reports/Tiger">
+///  https://www.cs.technion.ac.il/~biham/Reports/Tiger</see>
+/// </summary>
 public partial class TigerDigest : IExtendedDigest, IMemoable {
 	private const int BYTE_LENGTH = 64;
 
@@ -53,25 +53,21 @@ public partial class TigerDigest : IExtendedDigest, IMemoable {
 
 	private int xOff = 0;
 
-	/*
-	 * Standard constructor
-	 */
-	public TigerDigest() : this(CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	public TigerDigest() : this(CryptoServicePurpose.Any) {
 	}
 
-	/*
-	 * Standard constructor, with Purpose
-	 */
+	/// <summary>Standard constructor, with Purpose</summary>
 	public TigerDigest(CryptoServicePurpose purpose) {
 		this.purpose = purpose;
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 		Reset();
 	}
 
-	/*
-	 * Copy constructor.  This will copy the state of the provided
-	 * message digest.
-	 */
+	/// <summary>
+	/// Copy constructor.  This will copy the state of the provided
+	/// message digest.
+	/// </summary>
 	public TigerDigest(TigerDigest t) {
 		this.purpose = t.purpose;
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
@@ -246,9 +242,7 @@ public partial class TigerDigest : IExtendedDigest, IMemoable {
 		return DIGEST_LENGTH;
 	}
 
-	/*
-	 * reset the chaining variables
-	 */
+	/// <summary>reset the chaining variables</summary>
 	public virtual void Reset() {
 		a = 0x0123456789ABCDEFL;
 		b = unchecked((long)0xFEDCBA9876543210UL);
@@ -264,8 +258,10 @@ public partial class TigerDigest : IExtendedDigest, IMemoable {
 		byteCount = 0;
 	}
 
-	public virtual int GetByteLength() {
-		return BYTE_LENGTH;
+	public virtual int ByteLength {
+		get {
+			return BYTE_LENGTH;
+		}
 	}
 
 	public virtual IMemoable Copy() {

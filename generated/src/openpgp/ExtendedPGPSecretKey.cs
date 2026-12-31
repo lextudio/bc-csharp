@@ -43,11 +43,15 @@ public partial class ExtendedPgpSecretKey : PgpSecretKey {
 		this.attributes = Collections.UnmodifiableList(attributes);
 	}
 
-	public virtual List<PgpExtendedKeyHeader> GetHeaders() {
-		return headers;
+	public virtual List<PgpExtendedKeyHeader> Headers {
+		get {
+			return headers;
+		}
 	}
 
-	public virtual List<PgpExtendedKeyAttribute> GetAttributes() {
-		return attributes;
+	public virtual List<PgpExtendedKeyAttribute> Attributes {
+		get {
+			return attributes;
+		}
 	}
 }

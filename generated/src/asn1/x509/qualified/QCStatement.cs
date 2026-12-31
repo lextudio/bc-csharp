@@ -8,15 +8,15 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The QCStatement object.
- * <pre>
- * QCStatement ::= SEQUENCE {
- *   statementId        OBJECT IDENTIFIER,
- *   statementInfo      ANY DEFINED BY statementId OPTIONAL}
- * </pre>
- */
-public partial class QCStatement : Asn1Encodable, EtsiQCObjectIdentifiers, Rfc3739QCObjectIdentifiers {
+/// <summary>The QCStatement object.</summary>
+/// <remarks>
+/// <code>
+/// QCStatement ::= SEQUENCE {
+///   statementId        OBJECT IDENTIFIER,
+///   statementInfo      ANY DEFINED BY statementId OPTIONAL}
+/// </code>
+/// </remarks>
+public partial class QCStatement : Asn1Encodable, IEtsiQCObjectIdentifiers, IRfc3739QCObjectIdentifiers {
 	internal DerObjectIdentifier qcStatementId;
 
 	internal Asn1Encodable qcStatementInfo;
@@ -35,7 +35,7 @@ public partial class QCStatement : Asn1Encodable, EtsiQCObjectIdentifiers, Rfc37
 		if (seq.Count < 1 || seq.Count > 2) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		// qcStatementId
 		qcStatementId = DerObjectIdentifier.GetInstance(e.NextElement());
 		// qcstatementInfo

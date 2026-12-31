@@ -93,24 +93,25 @@ namespace Org.BouncyCastle.X509
         public virtual DateTime NotAfter => m_notAfter;
 
         /// <summary>Return the issuer unique ID as an array of bits, or null if there is none.</summary>
-        public virtual bool[] GetIssuerUniqueID()
-        {
-            DerBitString id = m_cert.ACInfo.IssuerUniqueID;
+        public virtual bool[] IssuerUniqueID {
+        	get {
+	            DerBitString id = m_cert.ACInfo.IssuerUniqueID;
 
-            if (id != null)
-            {
-                byte[] bytes = id.GetBytes();
-                bool[] boolId = new bool[bytes.Length * 8 - id.PadBits];
+	            if (id != null)
+	            {
+	                byte[] bytes = id.Bytes;
+	                bool[] boolId = new bool[bytes.Length * 8 - id.PadBits];
 
-                for (int i = 0; i != boolId.Length; i++)
-                {
-                    boolId[i] = (bytes[i / 8] & (0x80 >> (i % 8))) != 0;
-                }
+	                for (int i = 0; i != boolId.Length; i++)
+	                {
+	                    boolId[i] = (bytes[i / 8] & (0x80 >> (i % 8))) != 0;
+	                }
 
-                return boolId;
-            }
+	                return boolId;
+	            }
 
-            return null;
+	            return null;
+	        }
         }
 
         /// <summary>Gets whether the certificate is valid at the current time.</summary>
@@ -205,10 +206,10 @@ namespace Org.BouncyCastle.X509
         public virtual byte[] GetEncoded() => m_cert.GetEncoded();
 
         /// <summary>Returns the extensions of the attribute certificate.</summary>
-        protected override X509Extensions GetX509Extensions() => m_cert.ACInfo.Extensions;
+        protected override X509Extensions X509Extensions => m_cert.ACInfo.Extensions;
 
         /// <summary>Return all the attributes in the certificate.</summary>
-        public virtual X509Attribute[] GetAttributes() =>
+        public virtual X509Attribute[] Attributes =>
             m_cert.ACInfo.Attributes.MapElements(element => new X509Attribute(element));
 
         /// <summary>Return the attributes in the certificate with the given type.</summary>

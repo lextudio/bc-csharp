@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Stream that outputs encoding based on definite length.
- */
+/// <summary>Stream that outputs encoding based on definite length.</summary>
 internal partial class DLOutputStream : Asn1OutputStream {
 	internal DLOutputStream(OutputStream os) : base(os) {
 	}

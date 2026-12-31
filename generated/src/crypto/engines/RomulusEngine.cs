@@ -5,11 +5,11 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using RomulusDigest = Org.BouncyCastle.Crypto.Digests.RomulusDigest;
 
-/*
- * Romulus v1.3, based on the current round 3 submission, https://romulusae.github.io/romulus/
- * Reference C implementation: https://github.com/romulusae/romulus
- * Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/romulus-spec-final.pdf
- */
+/// <summary>
+/// Romulus v1.3, based on the current round 3 submission, https://romulusae.github.io/romulus/
+/// Reference C implementation: https://github.com/romulusae/romulus
+/// Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/romulus-spec-final.pdf
+/// </summary>
 public partial class RomulusEngine : AeadBaseEngine {
 	public partial class RomulusParameters {
 		public const int ROMULUS_M = 0;
@@ -107,9 +107,9 @@ public partial class RomulusEngine : AeadBaseEngine {
 
 		public virtual void ProcessFinalBlock(byte[] output, int outOff) {
 			byte w = 48;
-			int adlen = outer_.aadOperator.GetLen();
-			int mlen = outer_.dataOperator.GetLen() - (outer_.forEncryption ? 0 : outer_.MAC_SIZE);
-			byte[] m = ((AeadBaseEngine.StreamDataOperator)outer_.dataOperator).GetBytes();
+			int adlen = outer_.aadOperator.Len;
+			int mlen = outer_.dataOperator.Len - (outer_.forEncryption ? 0 : outer_.MAC_SIZE);
+			byte[] m = ((AeadBaseEngine.StreamDataOperator)outer_.dataOperator).Bytes;
 			int xlen;
 			int mOff = 0;
 			xlen = mlen;
@@ -196,7 +196,7 @@ public partial class RomulusEngine : AeadBaseEngine {
 				outer_.Block_cipher(mac_s, outer_.k, outer_.npub, 0, mac_CNT, w);
 				// Tag generation
 				outer_.G8A(mac_s, outer_.mac, 0, outer_.MAC_SIZE);
-				JavaSystem.Arraycopy(m, outer_.dataOperator.GetLen() - outer_.MAC_SIZE, outer_.m_buf, 0, outer_.MAC_SIZE);
+				JavaSystem.Arraycopy(m, outer_.dataOperator.Len - outer_.MAC_SIZE, outer_.m_buf, 0, outer_.MAC_SIZE);
 				outer_.m_bufPos = 0;
 				if (Arrays.ConstantTimeAreEqual(outer_.MAC_SIZE, outer_.mac, 0, outer_.m_buf, 0)) {
 					JavaSystem.Arraycopy(dst, 0, output, outOff, dst.Length);
@@ -240,7 +240,7 @@ public partial class RomulusEngine : AeadBaseEngine {
 		}
 
 		public virtual void ProcessFinalAAD() {
-			if (outer_.aadOperator.GetLen() == 0) {
+			if (outer_.aadOperator.Len == 0) {
 				// AD is an empty string
 				outer_.Lfsr_gf56(mac_CNT);
 			}
@@ -256,7 +256,7 @@ public partial class RomulusEngine : AeadBaseEngine {
 				outer_.Lfsr_gf56(mac_CNT);
 			}
 			outer_.m_aadPos = 0;
-			outer_.m_bufPos = outer_.dataOperator.GetLen();
+			outer_.m_bufPos = outer_.dataOperator.Len;
 		}
 
 		public virtual void ProcessBufferEncrypt(byte[] input, int inOff, byte[] output, int outOff) {
@@ -287,7 +287,7 @@ public partial class RomulusEngine : AeadBaseEngine {
 		}
 
 		public virtual void ProcessFinalBlock(byte[] output, int outOff) {
-			int messegeLen = outer_.dataOperator.GetLen() - (outer_.forEncryption ? 0 : outer_.MAC_SIZE);
+			int messegeLen = outer_.dataOperator.Len - (outer_.forEncryption ? 0 : outer_.MAC_SIZE);
 			if (messegeLen == 0) {
 				outer_.Lfsr_gf56(outer_.CNT);
 				outer_.Block_cipher(s, outer_.k, outer_.npub, 0, outer_.CNT, unchecked((byte)(0x15)));
@@ -325,7 +325,7 @@ public partial class RomulusEngine : AeadBaseEngine {
 				}
 				outer_.Lfsr_gf56(outer_.CNT);
 			}
-			if (outer_.aadOperator.GetLen() == 0) {
+			if (outer_.aadOperator.Len == 0) {
 				outer_.Lfsr_gf56(outer_.CNT);
 				outer_.Block_cipher(s, outer_.k, outer_.npub, 0, outer_.CNT, unchecked((byte)(0x1a)));
 			}
@@ -385,7 +385,7 @@ public partial class RomulusEngine : AeadBaseEngine {
 
 		public virtual void ProcessFinalBlock(byte[] output, int outOff) {
 			int n = 16;
-			int messegeLen = outer_.dataOperator.GetLen() - (outer_.forEncryption ? 0 : outer_.MAC_SIZE);
+			int messegeLen = outer_.dataOperator.Len - (outer_.forEncryption ? 0 : outer_.MAC_SIZE);
 			if (outer_.m_bufPos != 0) {
 				int len8 = JavaMath.Min(outer_.m_bufPos, 16);
 				JavaSystem.Arraycopy(outer_.npub, 0, S, 0, 16);
@@ -417,7 +417,7 @@ public partial class RomulusEngine : AeadBaseEngine {
 				if (messegeLen > 0) {
 					Arrays.Fill(outer_.m_aad, outer_.BlockSize, outer_.AADBufferSize, unchecked((byte)(0)));
 				}
-				else if (outer_.aadOperator.GetLen() != 0) {
+				else if (outer_.aadOperator.Len != 0) {
 					JavaSystem.Arraycopy(outer_.npub, 0, outer_.m_aad, outer_.m_aadPos, 16);
 					n = 0;
 					outer_.m_aadPos = 0;
@@ -464,7 +464,7 @@ public partial class RomulusEngine : AeadBaseEngine {
 				RomulusEngine.Hirose_128_128_256(h, g, outer_.m_aad, 0);
 				outer_.m_aadPos = 0;
 			}
-			else if ((outer_.m_aadPos >= 0) && (outer_.aadOperator.GetLen() != 0)) {
+			else if ((outer_.m_aadPos >= 0) && (outer_.aadOperator.Len != 0)) {
 				outer_.m_aad[outer_.BlockSize - 1] = (byte)(outer_.m_aadPos & 0xf);
 				outer_.m_aadPos = outer_.BlockSize;
 			}

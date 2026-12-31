@@ -57,23 +57,25 @@ internal partial class NtruPlusEngine {
 
 	public NtruPlusEngine(NtruPlusParameters @params) {
 		this.@params = @params;
-		this.n = @params.GetN();
+		this.n = @params.N;
 		this.halfN = this.n >> 1;
 		this.quarterN = this.n >> 2;
 		this.eighthN = this.n >> 3;
 		this.blockSize = n == 864 ? 3 : 4;
 		this.doubleBlockSize = blockSize << 1;
 		this.zetaOffset = @params.GetZetasOffset();
-		this.polyBytes = (short)@params.GetPublicKeyBytes();
-		this.zetas = @params.GetZetas();
+		this.polyBytes = (short)@params.PublicKeyBytes;
+		this.zetas = @params.Zetas;
 	}
 
-	/************************************************
-	 * Name:        genf_derand
-	 * Description: Deterministically generates a secret polynomial f and its
-	 *              multiplicative inverse finv in the NTT domain.
-	 * Returns 0 on success; non-zero if f is not invertible in the NTT domain.
-	 **************************************************/
+	/// <summary>
+	/// ***********************************************
+	/// Name:        genf_derand
+	/// Description: Deterministically generates a secret polynomial f and its
+	///              multiplicative inverse finv in the NTT domain.
+	/// Returns 0 on success; non-zero if f is not invertible in the NTT domain.
+	///      *************************************************
+	/// </summary>
 	public virtual int Genf_derand(short[] f, short[] finv, byte[] coins) {
 		byte[] buf = new byte[quarterN];
 		Shake256(buf, 0, buf.Length, coins, 32);
@@ -84,11 +86,13 @@ internal partial class NtruPlusEngine {
 		return Poly_baseinv(finv, f);
 	}
 
-	/************************************************
-	 * Name:        poly_cbd1
-	 * Description: Sample a polynomial deterministically from a random,
-	 *              with output polynomial close to centered binomial distribution
-	 **************************************************/
+	/// <summary>
+	/// ***********************************************
+	/// Name:        poly_cbd1
+	/// Description: Sample a polynomial deterministically from a random,
+	///              with output polynomial close to centered binomial distribution
+	///      *************************************************
+	/// </summary>
 	private void Poly_cbd1(short[] r, byte[] buf, int bufPos) {
 		for (int i = 0, pos = 0; i < eighthN; i++, pos += 8) {
 			int t1 = buf[bufPos + i] & 0xFF;
@@ -102,25 +106,27 @@ internal partial class NtruPlusEngine {
 		}
 	}
 
-	/************************************************
-	 * Name:        poly_triple
-	 * Description: Multiply polynomial by 3; no modular reduction is performed
-	 **************************************************/
+	/// <summary>
+	/// ***********************************************
+	/// Name:        poly_triple
+	/// Description: Multiply polynomial by 3; no modular reduction is performed
+	///      *************************************************
+	/// </summary>
 	public virtual void Poly_triple(short[] r, short[] a) {
 		for (int i = 0; i < n; ++i) {
 			r[i] = (short)(3 * a[i]);
 		}
 	}
 
-	/*
-	 * Number-theoretic transform (NTT) in R_q.
-	 * Transforms the coefficient representation into NTT representation.
-	 * <p>
-	 * This merged function supports N=768 (4-coefficient blocks),
-	 * N=864 (3-coefficient blocks), and N=1152 (4-coefficient blocks).
-	 *
-	 * @param r Output vector in NTT representation
-	 */
+	/// <summary>
+	/// Number-theoretic transform (NTT) in R_q.
+	/// Transforms the coefficient representation into NTT representation.
+	/// </summary>
+	/// <param name="r">Output vector in NTT representation</param>
+	/// <remarks>
+	/// This merged function supports N=768 (4-coefficient blocks),
+	/// N=864 (3-coefficient blocks), and N=1152 (4-coefficient blocks).
+	/// </remarks>
 	private void Poly_ntt(short[] r) {
 		short t1;
 		short t2;
@@ -165,38 +171,46 @@ internal partial class NtruPlusEngine {
 		}
 	}
 
-	/************************************************
-	 * Name:        fqmul
-	 * Description: Multiplication followed by Montgomery reduction.
-	 * Returns:     16-bit integer congruent to a*b*R^-1 mod q.
-	 **************************************************/
+	/// <summary>
+	/// ***********************************************
+	/// Name:        fqmul
+	/// Description: Multiplication followed by Montgomery reduction.
+	/// Returns:     16-bit integer congruent to a*b*R^-1 mod q.
+	///      *************************************************
+	/// </summary>
 	private static short Fqmul(short a, short b) {
 		return Montgomery_reduce((int)a * b);
 	}
 
-	/************************************************
-	 * Name:        montgomery_reduce
-	 * Description: Montgomery reduction; given a 32-bit integer a, computes
-	 *              a 16-bit integer congruent to a * R^-1 mod q,
-	 *              where R = 2^16.
-	 **************************************************/
+	/// <summary>
+	/// ***********************************************
+	/// Name:        montgomery_reduce
+	/// Description: Montgomery reduction; given a 32-bit integer a, computes
+	///              a 16-bit integer congruent to a * R^-1 mod q,
+	///              where R = 2^16.
+	///      *************************************************
+	/// </summary>
 	private static short Montgomery_reduce(int a) {
 		return (short)((a - (short)(a * QINV) * Q) >> 16);
 	}
 
-	/************************************************
-	 * Name:        barrett_reduce
-	 * Description: Barrett reduction; given a 16-bit integer a, computes a
-	 *              centered representative congruent to a mod q.
-	 **************************************************/
+	/// <summary>
+	/// ***********************************************
+	/// Name:        barrett_reduce
+	/// Description: Barrett reduction; given a 16-bit integer a, computes a
+	///              centered representative congruent to a mod q.
+	///      *************************************************
+	/// </summary>
 	private static short Barrett_reduce(short a) {
 		return (short)(a - ((V * a + (1 << 25)) >> 26) * Q);
 	}
 
-	/************************************************
-	 * Name:        poly_baseinv
-	 * Description: Inversion of polynomial in NTT domain
-	 **************************************************/
+	/// <summary>
+	/// ***********************************************
+	/// Name:        poly_baseinv
+	/// Description: Inversion of polynomial in NTT domain
+	///      *************************************************
+	/// </summary>
 	private int Poly_baseinv(short[] r, short[] a) {
 		if (n == 864) {
 			// Special handling for N=864 with 3-coefficient blocks
@@ -228,18 +242,17 @@ internal partial class NtruPlusEngine {
 		return 0;
 	}
 
-	/*
-	 * Inversion of a polynomial in Zq[X]/(X^3 - zeta), used as
-	 * a building block for inversion of elements in R_q in the NTT domain.
-	 * This version is specifically for N=864 with 3-coefficient blocks.
-	 *
-	 * @param r    Output polynomial array (3 elements)
-	 * @param rPos Starting position in r array
-	 * @param a    Input polynomial array (3 elements)
-	 * @param aPos Starting position in a array
-	 * @param zeta Parameter defining X^3 - zeta
-	 * @return 0 if a is invertible, 1 otherwise
-	 */
+	/// <summary>
+	/// Inversion of a polynomial in Zq[X]/(X^3 - zeta), used as
+	/// a building block for inversion of elements in R_q in the NTT domain.
+	/// This version is specifically for N=864 with 3-coefficient blocks.
+	/// </summary>
+	/// <param name="r">Output polynomial array (3 elements)</param>
+	/// <param name="rPos">Starting position in r array</param>
+	/// <param name="a">Input polynomial array (3 elements)</param>
+	/// <param name="aPos">Starting position in a array</param>
+	/// <param name="zeta">Parameter defining X^3 - zeta</param>
+	/// <returns>0 if a is invertible, 1 otherwise</returns>
 	private int Baseinv3(short[] r, int rPos, short[] a, int aPos, short zeta) {
 		short a0 = a[aPos];
 		short a1 = a[aPos + 1];
@@ -264,11 +277,13 @@ internal partial class NtruPlusEngine {
 		// Success
 	}
 
-	/************************************************
-	 * Name:        baseinv
-	 * Description: Inversion of a polynomial in Zq[X]/(X^4 - zeta)
-	 * Returns:     0 if a is invertible, 1 otherwise.
-	 **************************************************/
+	/// <summary>
+	/// ***********************************************
+	/// Name:        baseinv
+	/// Description: Inversion of a polynomial in Zq[X]/(X^4 - zeta)
+	/// Returns:     0 if a is invertible, 1 otherwise.
+	///      *************************************************
+	/// </summary>
 	public virtual int Baseinv(short[] r, int rOff, short[] a, int aOff, short zeta) {
 		short a0 = a[aOff];
 		short a1 = a[aOff + 1];
@@ -308,16 +323,16 @@ internal partial class NtruPlusEngine {
 		shakeDigest.OutputFinal(output, outOff, outLen);
 	}
 
-	/*
-	 * Computes the multiplicative inverse of a value in the finite field Z_q,
-	 * using Montgomery arithmetic.
-	 * <p>
-	 * The input is an ordinary field element x (no scaling), and the function
-	 * returns x^{-1} scaled by R^2 modulo q, where R = 2^16 is the Montgomery radix.
-	 *
-	 * @param a The input value a = x mod q, as a signed 16-bit integer.
-	 * @return A 16-bit integer congruent to x^{-1} * R^2 mod q.
-	 */
+	/// <summary>
+	/// Computes the multiplicative inverse of a value in the finite field Z_q,
+	/// using Montgomery arithmetic.
+	/// </summary>
+	/// <param name="a">The input value a = x mod q, as a signed 16-bit integer.</param>
+	/// <returns>A 16-bit integer congruent to x^{-1} * R^2 mod q.</returns>
+	/// <remarks>
+	/// The input is an ordinary field element x (no scaling), and the function
+	/// returns x^{-1} scaled by R^2 modulo q, where R = 2^16 is the Montgomery radix.
+	/// </remarks>
 	public virtual short Fqinv(short a) {
 		short t1;
 		short t2;
@@ -359,19 +374,17 @@ internal partial class NtruPlusEngine {
 		return t2;
 	}
 
-	/*
-	 * Multiplication of two polynomials in NTT domain.
-	 * This merged function supports all three parameter sets:
-	 * - N=768: 8-coefficient blocks, zeta offset 96
-	 * - N=864: 6-coefficient blocks, zeta offset 144
-	 * - N=1152: 8-coefficient blocks, zeta offset 144
-	 * <p>
-	 * All cases perform: r = a * b (in NTT domain)
-	 *
-	 * @param r Output polynomial
-	 * @param a First input polynomial
-	 * @param b Second input polynomial
-	 */
+	/// <summary>
+	/// Multiplication of two polynomials in NTT domain.
+	/// This merged function supports all three parameter sets:
+	/// - N=768: 8-coefficient blocks, zeta offset 96
+	/// - N=864: 6-coefficient blocks, zeta offset 144
+	/// - N=1152: 8-coefficient blocks, zeta offset 144
+	/// </summary>
+	/// <param name="r">Output polynomial</param>
+	/// <param name="a">First input polynomial</param>
+	/// <param name="b">Second input polynomial</param>
+	/// <remarks>All cases perform: r = a * b (in NTT domain)</remarks>
 	private void Poly_basemul(short[] r, short[] a, short[] b) {
 		for (int i = 0; i < n / doubleBlockSize; ++i) {
 			Basemul(r, doubleBlockSize * i, a, doubleBlockSize * i, b, doubleBlockSize * i, zetas[zetaOffset + i]);
@@ -379,12 +392,9 @@ internal partial class NtruPlusEngine {
 		}
 	}
 
-	/*
-	 * Serialization of a polynomial
-	 *
-	 * @param r Output byte array (must have space for NTRUPLUS_POLYBYTES bytes)
-	 * @param a Input polynomial
-	 */
+	/// <summary>Serialization of a polynomial</summary>
+	/// <param name="r">Output byte array (must have space for NTRUPLUS_POLYBYTES bytes)</param>
+	/// <param name="a">Input polynomial</param>
 	public virtual void Poly_tobytes(byte[] r, int rOff, short[] a) {
 		int t0;
 		int t1;
@@ -403,15 +413,14 @@ internal partial class NtruPlusEngine {
 		}
 	}
 
-	/*
-	 * Deterministically generates a secret polynomial g and its
-	 * multiplicative inverse ginv in the NTT domain.
-	 *
-	 * @param g     Output polynomial g (in NTT domain)
-	 * @param ginv  Output multiplicative inverse of g in the NTT domain
-	 * @param coins 32-byte deterministic seed
-	 * @return 0 on success; non-zero if g is not invertible in the NTT domain
-	 */
+	/// <summary>
+	/// Deterministically generates a secret polynomial g and its
+	/// multiplicative inverse ginv in the NTT domain.
+	/// </summary>
+	/// <param name="g">Output polynomial g (in NTT domain)</param>
+	/// <param name="ginv">Output multiplicative inverse of g in the NTT domain</param>
+	/// <param name="coins">32-byte deterministic seed</param>
+	/// <returns>0 on success; non-zero if g is not invertible in the NTT domain</returns>
 	public virtual int Geng_derand(short[] g, short[] ginv, byte[] coins) {
 		byte[] buf = new byte[quarterN];
 		Shake256(buf, 0, buf.Length, coins, 32);
@@ -421,18 +430,17 @@ internal partial class NtruPlusEngine {
 		return Poly_baseinv(ginv, g);
 	}
 
-	/*
-	 * Computes the deterministic public and secret key pair from
-	 * the secret polynomials f and g and their multiplicative
-	 * inverses finv and ginv in the NTT domain.
-	 *
-	 * @param pk   Output public key (must have length params.getPublicKeyBytes())
-	 * @param sk   Output secret key (must have length params.getSecretKeyBytes())
-	 * @param f    Secret polynomial f (in NTT domain)
-	 * @param finv Multiplicative inverse of f (in NTT domain)
-	 * @param g    Secret polynomial g (in NTT domain)
-	 * @param ginv Multiplicative inverse of g (in NTT domain)
-	 */
+	/// <summary>
+	/// Computes the deterministic public and secret key pair from
+	/// the secret polynomials f and g and their multiplicative
+	/// inverses finv and ginv in the NTT domain.
+	/// </summary>
+	/// <param name="pk">Output public key (must have length params.getPublicKeyBytes())</param>
+	/// <param name="sk">Output secret key (must have length params.getSecretKeyBytes())</param>
+	/// <param name="f">Secret polynomial f (in NTT domain)</param>
+	/// <param name="finv">Multiplicative inverse of f (in NTT domain)</param>
+	/// <param name="g">Secret polynomial g (in NTT domain)</param>
+	/// <param name="ginv">Multiplicative inverse of g (in NTT domain)</param>
 	public virtual void Crypto_kem_keypair_derand(byte[] pk, byte[] sk, short[] f, short[] finv, short[] g, short[] ginv) {
 		short[] h = new short[n];
 		short[] hinv = new short[n];
@@ -450,20 +458,17 @@ internal partial class NtruPlusEngine {
 		Shake256(sk, polyBytes << 1, 32, hash_f_domain, pk, 0, polyBytes);
 	}
 
-	/*
-	 * SOTP encoding
-	 */
+	/// <summary>SOTP encoding</summary>
 	private void Poly_sotp_encode(short[] r, byte[] msg, byte[] buf) {
 		Bytes.XorTo(eighthN, msg, buf);
 		Poly_cbd1(r, buf, 0);
 	}
 
-	/*
-	 * Deserialization of a polynomial from bytes.
-	 *
-	 * @return 0 if every coefficient is canonical (less than q), 1 otherwise, as the reference
-	 * poly_frombytes returns.
-	 */
+	/// <summary>Deserialization of a polynomial from bytes.</summary>
+	/// <returns>
+	/// 0 if every coefficient is canonical (less than q), 1 otherwise, as the reference
+	/// poly_frombytes returns.
+	/// </returns>
 	private int Poly_frombytes(short[] r, byte[] a, int aPos) {
 		int fail = 0;
 		for (int i = 0, inOff = aPos, outOff = 0; i < halfN; i++, inOff += 3) {
@@ -477,20 +482,18 @@ internal partial class NtruPlusEngine {
 		return fail >>> 31;
 	}
 
-	/*
-	 * Multiplication then addition of three polynomials in NTT domain.
-	 * This merged function supports all three parameter sets:
-	 * - N=768: 8-coefficient blocks, zeta offset 96
-	 * - N=864: 6-coefficient blocks, zeta offset 144
-	 * - N=1152: 8-coefficient blocks, zeta offset 144
-	 * <p>
-	 * All cases perform: r = a * b + c (in NTT domain)
-	 *
-	 * @param r Output polynomial
-	 * @param a First input polynomial
-	 * @param b Second input polynomial
-	 * @param c Third input polynomial to add
-	 */
+	/// <summary>
+	/// Multiplication then addition of three polynomials in NTT domain.
+	/// This merged function supports all three parameter sets:
+	/// - N=768: 8-coefficient blocks, zeta offset 96
+	/// - N=864: 6-coefficient blocks, zeta offset 144
+	/// - N=1152: 8-coefficient blocks, zeta offset 144
+	/// </summary>
+	/// <param name="r">Output polynomial</param>
+	/// <param name="a">First input polynomial</param>
+	/// <param name="b">Second input polynomial</param>
+	/// <param name="c">Third input polynomial to add</param>
+	/// <remarks>All cases perform: r = a * b + c (in NTT domain)</remarks>
 	private void Poly_basemul_add(short[] r, short[] a, short[] b, short[] c) {
 		for (int i = 0, pos = 0, zetaOff = zetaOffset; i < n / doubleBlockSize; ++i, zetaOff++) {
 			Basemul_add(r, pos, a, pos, b, pos, c, pos, zetas[zetaOff], blockSize);
@@ -500,14 +503,15 @@ internal partial class NtruPlusEngine {
 		}
 	}
 
-	/*
-	 * Multiplication then addition of polynomials in Zq[X]/(X^d - zeta),
-	 * used for multiplication of elements in R_q in the NTT domain.
-	 * <p>
-	 * Supports:
-	 * - 4-coefficient blocks (d=4) for N=768, 1152
-	 * - 3-coefficient blocks (d=3) for N=864
-	 */
+	/// <summary>
+	/// Multiplication then addition of polynomials in Zq[X]/(X^d - zeta),
+	/// used for multiplication of elements in R_q in the NTT domain.
+	/// </summary>
+	/// <remarks>
+	/// Supports:
+	/// - 4-coefficient blocks (d=4) for N=768, 1152
+	/// - 3-coefficient blocks (d=3) for N=864
+	/// </remarks>
 	private void Basemul_add(short[] r, int rPos, short[] a, int aPos, short[] b, int bPos, short[] c, int cPos, short zeta, int blockSize) {
 		// Common multiplication core
 		MultiplyCore(r, rPos, a, aPos, b, bPos, zeta, blockSize);
@@ -515,9 +519,7 @@ internal partial class NtruPlusEngine {
 		FinalizeWithAddition(r, rPos, c, cPos, blockSize);
 	}
 
-	/*
-	 * Multiplication of polynomials in Zq[X]/(X^d - zeta)
-	 */
+	/// <summary>Multiplication of polynomials in Zq[X]/(X^d - zeta)</summary>
 	private void Basemul(short[] r, int rPos, short[] a, int aPos, short[] b, int bPos, short zeta) {
 		// Common multiplication core
 		MultiplyCore(r, rPos, a, aPos, b, bPos, zeta, blockSize);
@@ -525,9 +527,7 @@ internal partial class NtruPlusEngine {
 		FinalizeMultiplication(r, rPos, blockSize);
 	}
 
-	/*
-	 * Core multiplication logic shared by both basemul and basemul_add
-	 */
+	/// <summary>Core multiplication logic shared by both basemul and basemul_add</summary>
 	private void MultiplyCore(short[] r, int rPos, short[] a, int aPos, short[] b, int bPos, short zeta, int blockSize) {
 		// Extract common coefficients (a0, a1, a2, b0, b1, b2)
 		short a0 = a[aPos];
@@ -568,9 +568,7 @@ internal partial class NtruPlusEngine {
 		r[rPos + 1] = Montgomery_reduce((int)r1 * zeta + (int)a0 * b1 + (int)a1 * b0);
 	}
 
-	/*
-	 * Final scaling for multiplication with addition (basemul_add)
-	 */
+	/// <summary>Final scaling for multiplication with addition (basemul_add)</summary>
 	private void FinalizeWithAddition(short[] r, int rPos, short[] c, int cPos, int blockSize) {
 		// Multiply the addend c[cPos] by R *reduced mod q* (the constant R = -147), exactly as the
 		// reference does (NTRUPLUS_R). Using the unreduced literal 2^16 here is congruent mod q -- so
@@ -586,21 +584,18 @@ internal partial class NtruPlusEngine {
 		}
 	}
 
-	/*
-	 * Final scaling for multiplication only (basemul)
-	 */
+	/// <summary>Final scaling for multiplication only (basemul)</summary>
 	private void FinalizeMultiplication(short[] r, int rPos, int blockSize) {
 		for (int i = 0; i < blockSize; i++) {
 			r[rPos] = Montgomery_reduce((int)r[rPos++] * RSQ);
 		}
 	}
 
-	/*
-	 * Deterministic KEM encapsulation.
-	 *
-	 * @return 0 on success, 1 if the public key is not a canonical encoding, in which case nothing
-	 * is written to ct or ss.
-	 */
+	/// <summary>Deterministic KEM encapsulation.</summary>
+	/// <returns>
+	/// 0 on success, 1 if the public key is not a canonical encoding, in which case nothing
+	/// is written to ct or ss.
+	/// </returns>
 	public virtual int Crypto_kem_enc_derand(byte[] ct, int ctPos, byte[] ss, int ssPos, byte[] pk, int pkPos, byte[] coins, int coinsPos) {
 		byte[] msg = new byte[eighthN + SSBytes];
 		byte[] buf1 = new byte[SSBytes + quarterN];
@@ -637,9 +632,7 @@ internal partial class NtruPlusEngine {
 		return 0;
 	}
 
-	/*
-	 * Updated SHAKE256 with offsets
-	 */
+	/// <summary>Updated SHAKE256 with offsets</summary>
 	private void Shake256(byte[] output, int outOff, int outLen, byte domainSeperation, byte[] input, int inOff, int inLen) {
 		// a SHAKE instance is mutable state, so it is built per call rather than shared -
 		// an engine may be reached concurrently through a cached extractor
@@ -649,17 +642,17 @@ internal partial class NtruPlusEngine {
 		shakeDigest.OutputFinal(output, outOff, outLen);
 	}
 
-	/*
-	 * Inverse number-theoretic transform (NTT) in R_q.
-	 * Transforms the NTT representation back to the coefficient representation in R_q.
-	 * <p>
-	 * Supports:
-	 * - N=768: 4-coefficient blocks, step 4-64, 384-block processing
-	 * - N=864: 3-coefficient blocks, step 3-24, multiplication by 3 in second loop
-	 * - N=1152: 4-coefficient blocks, step 4-32, multiplication by 3 in second loop
-	 *
-	 * @param r Output vector (coefficient representation)
-	 */
+	/// <summary>
+	/// Inverse number-theoretic transform (NTT) in R_q.
+	/// Transforms the NTT representation back to the coefficient representation in R_q.
+	/// </summary>
+	/// <param name="r">Output vector (coefficient representation)</param>
+	/// <remarks>
+	/// Supports:
+	/// - N=768: 4-coefficient blocks, step 4-64, 384-block processing
+	/// - N=864: 3-coefficient blocks, step 3-24, multiplication by 3 in second loop
+	/// - N=1152: 4-coefficient blocks, step 4-32, multiplication by 3 in second loop
+	/// </remarks>
 	private void Poly_invntt(short[] r) {
 		short t1;
 		short t2;
@@ -714,18 +707,14 @@ internal partial class NtruPlusEngine {
 		}
 	}
 
-	/*
-	 * Compute modulus 3 operation to polynomial
-	 */
+	/// <summary>Compute modulus 3 operation to polynomial</summary>
 	private void Poly_crepmod3(short[] r, short[] a) {
 		for (int i = 0; i < n; i++) {
 			r[i] = Crepmod3(a[i]);
 		}
 	}
 
-	/*
-	 * Compute modulus 3 operation
-	 */
+	/// <summary>Compute modulus 3 operation</summary>
 	private short Crepmod3(short a) {
 		short t;
 		short v = unchecked((short)(((1 << 15) + 1) / 3));
@@ -741,18 +730,14 @@ internal partial class NtruPlusEngine {
 		return (short)(a - t);
 	}
 
-	/*
-	 * Subtract two polynomials; no modular reduction is performed
-	 */
+	/// <summary>Subtract two polynomials; no modular reduction is performed</summary>
 	private void Poly_sub(short[] r, short[] a, short[] b) {
 		for (int i = 0; i < n; ++i) {
 			r[i] = (short)(a[i] - b[i]);
 		}
 	}
 
-	/*
-	 * Decode a message using SOTP_INV and a random
-	 */
+	/// <summary>Decode a message using SOTP_INV and a random</summary>
 	private int Poly_sotp_decode(byte[] msg, short[] a, byte[] buf) {
 		int r = 0;
 		byte mask;
@@ -782,9 +767,7 @@ internal partial class NtruPlusEngine {
 		return r;
 	}
 
-	/*
-	 * Compares two byte arrays for equality in constant time
-	 */
+	/// <summary>Compares two byte arrays for equality in constant time</summary>
 	private int Verify(byte[] a, byte[] b, int len) {
 		int acc = 0;
 		for (int i = 0; i < len; i++) {
@@ -800,13 +783,14 @@ internal partial class NtruPlusEngine {
 	/*
 	 * Performs NTRU+ KEM decapsulation
 	 */
-	/*
-	 * KEM decapsulation. NTRU+ rejects explicitly: on failure ss is set to zero and 1 is returned,
-	 * and the caller must not use ss - every rejected ciphertext gives the same zero value.
-	 *
-	 * @return 0 on success, 1 if the ciphertext or secret key is not a canonical encoding or the
-	 * ciphertext does not re-encrypt.
-	 */
+	/// <summary>
+	/// KEM decapsulation. NTRU+ rejects explicitly: on failure ss is set to zero and 1 is returned,
+	/// and the caller must not use ss - every rejected ciphertext gives the same zero value.
+	/// </summary>
+	/// <returns>
+	/// 0 on success, 1 if the ciphertext or secret key is not a canonical encoding or the
+	/// ciphertext does not re-encrypt.
+	/// </returns>
 	public virtual int Crypto_kem_dec(byte[] ss, int ssPos, byte[] ct, int ctPos, byte[] sk, int skPos) {
 		byte[] msg = new byte[eighthN + SSBytes];
 		byte[] buf1 = new byte[polyBytes];

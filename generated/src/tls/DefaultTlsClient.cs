@@ -1,15 +1,17 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
 
 public abstract partial class DefaultTlsClient : AbstractTlsClient {
-	private static readonly int[] DEFAULT_CIPHER_SUITES = new int[] { CipherSuite.TLS_CHACHA20_POLY1305_SHA256, CipherSuite.TLS_AES_128_GCM_SHA256, CipherSuite.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256, CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256, CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA, CipherSuite.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256, CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, CipherSuite.TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256, CipherSuite.TLS_DHE_RSA_WITH_AES_128_GCM_SHA256, CipherSuite.TLS_DHE_RSA_WITH_AES_128_CBC_SHA256, CipherSuite.TLS_DHE_RSA_WITH_AES_128_CBC_SHA };
+	private static readonly int[] DEFAULT_CIPHER_SUITES = new int[] { CipherSuite.TlsChacha20Poly1305Sha256, CipherSuite.TlsAes128GcmSha256, CipherSuite.TlsEcdheEcdsaWithChacha20Poly1305Sha256, CipherSuite.TlsEcdheEcdsaWithAes128GcmSha256, CipherSuite.TlsEcdheEcdsaWithAes128CbcSha256, CipherSuite.TlsEcdheEcdsaWithAes128CbcSha, CipherSuite.TlsEcdheRsaWithChacha20Poly1305Sha256, CipherSuite.TlsEcdheRsaWithAes128GcmSha256, CipherSuite.TlsEcdheRsaWithAes128CbcSha256, CipherSuite.TlsEcdheRsaWithAes128CbcSha, CipherSuite.TlsDheRsaWithChacha20Poly1305Sha256, CipherSuite.TlsDheRsaWithAes128GcmSha256, CipherSuite.TlsDheRsaWithAes128CbcSha256, CipherSuite.TlsDheRsaWithAes128CbcSha };
 
-	public DefaultTlsClient(TlsCrypto crypto) : base(crypto) {
+	public DefaultTlsClient(ITlsCrypto crypto) : base(crypto) {
 	}
 
-	protected override int[] GetSupportedCipherSuites() {
-		return TlsUtilities.GetSupportedCipherSuites(Crypto, DEFAULT_CIPHER_SUITES);
+	protected override int[] SupportedCipherSuites {
+		get {
+			return TlsUtilities.GetSupportedCipherSuites(Crypto, DEFAULT_CIPHER_SUITES);
+		}
 	}
 }

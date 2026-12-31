@@ -8,82 +8,83 @@ using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using FpCurve = Org.BouncyCastle.Math.EC.FpCurve;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 
-/*
- * Curve parameters for BLS12-381 G1, the prime-order subgroup of {@code E(Fp)}
- * defined by {@code y^2 = x^3 + 4} over {@code Fp}, as standardised in
- * draft-irtf-cfrg-bls-signature and RFC 9380 sec. 8.8.1.
- * <p>
- * The curve is exposed via the standard {@link ECCurve.Fp} (BigInteger-backed)
- * so that hash-to-curve and other G1-only consumers can be built on top
- * without depending on a custom limb-array representation.
- */
+/// <summary>
+/// Curve parameters for BLS12-381 G1, the prime-order subgroup of <c>E(Fp)</c>
+/// defined by <c>y^2 = x^3 + 4</c> over <c>Fp</c>, as standardised in
+/// draft-irtf-cfrg-bls-signature and RFC 9380 sec. 8.8.1.
+/// </summary>
+/// <remarks>
+/// The curve is exposed via the standard <see cref="FpCurve"/> (BigInteger-backed)
+/// so that hash-to-curve and other G1-only consumers can be built on top
+/// without depending on a custom limb-array representation.
+/// </remarks>
 public partial class Bls12_381G1 {
-	/* Base field characteristic p. 381 bits. */
+	/// <summary>Base field characteristic p. 381 bits.</summary>
 	public static readonly BigInteger Q = new BigInteger("1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab", 16);
 
-	/* G1 prime-order subgroup order r. 255 bits. */
-	public static readonly BigInteger ORDER = new BigInteger("73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001", 16);
+	/// <summary>G1 prime-order subgroup order r. 255 bits.</summary>
+	public static readonly BigInteger Order = new BigInteger("73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001", 16);
 
-	/* G1 cofactor h. */
-	public static readonly BigInteger COFACTOR = new BigInteger("396c8c005555e1568c00aaab0000aaab", 16);
+	/// <summary>G1 cofactor h.</summary>
+	public static readonly BigInteger Cofactor = new BigInteger("396c8c005555e1568c00aaab0000aaab", 16);
 
-	/* Curve equation coefficient b in {@code y^2 = x^3 + b}; a is 0. */
+	/// <summary>Curve equation coefficient b in <c>y^2 = x^3 + b</c>; a is 0.</summary>
 	private static readonly BigInteger B = BigInteger.ValueOf(4);
 
-	/*
-	 * Effective cofactor for hash-to-curve (RFC 9380 sec. 8.8.1):
-	 * {@code h_eff = 1 - x} where {@code x = -0xd201000000010000} is the
-	 * BLS12-381 trace parameter, so {@code h_eff = 0xd201000000010001}.
-	 * Multiplying any point on E(Fp) by h_eff lands in the prime-order
-	 * subgroup; this is faster than the full cofactor multiplication and is
-	 * the form mandated by the hash-to-curve suite.
-	 */
-	public static readonly BigInteger H_EFF = new BigInteger("d201000000010001", 16);
+	/// <summary>
+	/// Effective cofactor for hash-to-curve (RFC 9380 sec. 8.8.1):
+	/// <c>h_eff = 1 - x</c> where <c>x = -0xd201000000010000</c> is the
+	/// BLS12-381 trace parameter, so <c>h_eff = 0xd201000000010001</c>.
+	/// Multiplying any point on E(Fp) by h_eff lands in the prime-order
+	/// subgroup; this is faster than the full cofactor multiplication and is
+	/// the form mandated by the hash-to-curve suite.
+	/// </summary>
+	public static readonly BigInteger HEff = new BigInteger("d201000000010001", 16);
 
-	/* Generator x-coordinate. */
+	/// <summary>Generator x-coordinate.</summary>
 	private static readonly BigInteger GX = new BigInteger("17f1d3a73197d7942695638c4fa9ac0fc3688c4f9774b905a14e3a3f171bac586c55e83ff97a1aeffb3af00adb22c6bb", 16);
 
-	/* Generator y-coordinate. */
+	/// <summary>Generator y-coordinate.</summary>
 	private static readonly BigInteger GY = new BigInteger("08b3f481e3aaa0f1a09e30ed741d8ae4fcf5e095d5d00af600db18cb2c04b3edd03cc744a2888ae40caa232946c5e7e1", 16);
 
 	private Bls12_381G1() {
 	}
 
-	/*
-	 * @return a fresh {@link ECCurve} instance for BLS12-381 G1
-	 * ({@code y^2 = x^3 + 4} over Fp). Each call returns an independent
-	 * curve; consumers that build derived structures (auxiliary isogeny
-	 * curves, lookup tables, etc.) should reuse one instance.
-	 */
+	/// <returns>
+	/// a fresh <see cref="ECCurve"/> instance for BLS12-381 G1
+	/// (<c>y^2 = x^3 + 4</c> over Fp). Each call returns an independent
+	/// curve; consumers that build derived structures (auxiliary isogeny
+	/// curves, lookup tables, etc.) should reuse one instance.
+	/// </returns>
 	public static ECCurve CreateCurve() {
-		return new FpCurve(Q, BigInteger.ZERO, B, ORDER, COFACTOR);
+		return new FpCurve(Q, BigInteger.ZERO, B, Order, Cofactor);
 	}
 
-	/*
-	 * @return true iff {@code curve} carries exactly the canonical BLS12-381 G1
-	 * field, curve equation, order, and cofactor. A point's own curve object is
-	 * caller-suppliable data (e.g. via {@link ECCurve.Fp#createPoint}) and so
-	 * cannot itself be trusted to name the right curve - callers relying on a
-	 * point being on G1 (subgroup checks in particular, which trust a
-	 * cofactor of 1 on the point's own curve) must check this first.
-	 */
+	/// <returns>
+	/// true iff <c>curve</c> carries exactly the canonical BLS12-381 G1
+	/// field, curve equation, order, and cofactor. A point's own curve object is
+	/// caller-suppliable data (e.g. via <see cref="ECCurve.CreatePoint"/>) and so
+	/// cannot itself be trusted to name the right curve - callers relying on a
+	/// point being on G1 (subgroup checks in particular, which trust a
+	/// cofactor of 1 on the point's own curve) must check this first.
+	/// </returns>
 	public static bool IsCanonicalCurve(ECCurve curve) {
-		return curve != null && Q.Equals(curve.Field.Characteristic) && BigInteger.ZERO.Equals(curve.A.ToBigInteger()) && B.Equals(curve.B.ToBigInteger()) && ORDER.Equals(curve.Order) && COFACTOR.Equals(curve.Cofactor);
+		return curve != null && Q.Equals(curve.Field.Characteristic) && BigInteger.ZERO.Equals(curve.A.ToBigInteger()) && B.Equals(curve.B.ToBigInteger()) && Order.Equals(curve.Order) && Cofactor.Equals(curve.Cofactor);
 	}
 
-	/*
-	 * @return the standard generator G1 of the prime-order subgroup, on the
-	 * given curve instance (must be an instance returned by
-	 * {@link #createCurve()}).
-	 */
+	/// <returns>
+	/// the standard generator G1 of the prime-order subgroup, on the
+	/// given curve instance (must be an instance returned by
+	/// <see cref="Bls12_381G1.CreateCurve"/>).
+	/// </returns>
 	public static ECPoint GetGenerator(ECCurve curve) {
 		return curve.CreatePoint(GX, GY);
 	}
 
-	/*
-	 * @return true iff the finite point {@code p} satisfies {@code y^2 = x^3 + 4}
-	 * over Fp. Only the curve equation: no curve-identity or subgroup check.
-	 */
+	/// <returns>
+	/// true iff the finite point <c>p</c> satisfies <c>y^2 = x^3 + 4</c>
+	/// over Fp. Only the curve equation: no curve-identity or subgroup check.
+	/// </returns>
 	internal static bool IsOnCurve(ECPoint p) {
 		ECPoint n = p.Normalize();
 		BigInteger x = n.AffineXCoord.ToBigInteger();
@@ -91,21 +92,22 @@ public partial class Bls12_381G1 {
 		return y.Multiply(y).Mod(Q).Equals(x.Multiply(x).Multiply(x).Add(B).Mod(Q));
 	}
 
-	/*
-	 * Constant-time scalar multiplication on G1, suitable for secret
-	 * scalars (e.g. {@code sk * G1_gen} in {@code skToPk}).
-	 * <p>
-	 * On the canonical curve (see {@link #isCanonicalCurve}) this is a
-	 * fixed-iteration "double, add, select" ladder over the low 256 bits of
-	 * the scalar, as for the points outside G2 in
-	 * {@link BLS12_381G2Point#constantTimeMultiply}, whose notes apply: the
-	 * field arithmetic is the constant-time {@link Fp}, the addition and
-	 * doubling are the complete formulas of Renes, Costello and Batina (no
-	 * exceptional cases on E(Fp), whose order is odd), and the sum or the
-	 * double is kept by a masked select. On any other curve object it falls
-	 * back to the same ladder on the curve's own {@link ECPoint} arithmetic,
-	 * which is not constant time.
-	 */
+	/// <summary>
+	/// Constant-time scalar multiplication on G1, suitable for secret
+	/// scalars (e.g. <c>sk * G1_gen</c> in <c>skToPk</c>).
+	/// </summary>
+	/// <remarks>
+	/// On the canonical curve (see <see cref="Bls12_381G1.IsCanonicalCurve"/>) this is a
+	/// fixed-iteration "double, add, select" ladder over the low 256 bits of
+	/// the scalar, as for the points outside G2 in
+	/// <see cref="Bls12_381G2Point.ConstantTimeMultiply"/>, whose notes apply: the
+	/// field arithmetic is the constant-time <see cref="Fp"/>, the addition and
+	/// doubling are the complete formulas of Renes, Costello and Batina (no
+	/// exceptional cases on E(Fp), whose order is odd), and the sum or the
+	/// double is kept by a masked select. On any other curve object it falls
+	/// back to the same ladder on the curve's own <see cref="ECPoint"/> arithmetic,
+	/// which is not constant time.
+	/// </remarks>
 	public static ECPoint ConstantTimeMultiply(ECPoint p, BigInteger scalar) {
 		if (scalar == null) {
 			throw new System.ArgumentException("scalar must not be null");
@@ -128,16 +130,15 @@ public partial class Bls12_381G1 {
 		return GenericLadder(p, scalar);
 	}
 
-	/*
-	 * Constant-time scalar multiplication on G1 by the unsigned big-endian
-	 * scalar of at most 32 bytes, such as
-	 * {@code BLSPrivateKeyParameters.getEncoded()}: as
-	 * {@link #constantTimeMultiply(ECPoint, BigInteger)}, but on the canonical
-	 * curve the scalar is converted to fixed-width limbs directly, never held
-	 * as a {@link BigInteger}.
-	 *
-	 * @throws IllegalArgumentException if the scalar is null or longer than 32 bytes.
-	 */
+	/// <summary>
+	/// Constant-time scalar multiplication on G1 by the unsigned big-endian
+	/// scalar of at most 32 bytes, such as
+	/// <c>BLSPrivateKeyParameters.getEncoded()</c>: as
+	/// <see cref="Bls12_381G1.ConstantTimeMultiply"/>, but on the canonical
+	/// curve the scalar is converted to fixed-width limbs directly, never held
+	/// as a <c>BigInteger</c>.
+	/// </summary>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the scalar is null or longer than 32 bytes.</remarks>
 	public static ECPoint ConstantTimeMultiply(ECPoint p, byte[] scalar) {
 		int[] k = Bls12_381Scalar.FromBytes(scalar);
 		try {
@@ -171,11 +172,11 @@ public partial class Bls12_381G1 {
 
 	private const int S = Fp.SIZE;
 
-	/*
-	 * The ladder of {@link #constantTimeMultiply} on {@link Fp}, over all 256
-	 * bits of k, given as limbs, points held as projective (X : Y : Z) in one
-	 * array, X, Y and Z at 0, S and 2S.
-	 */
+	/// <summary>
+	/// The ladder of <see cref="Bls12_381G1.ConstantTimeMultiply"/> on <see cref="Fp"/>, over all 256
+	/// bits of k, given as limbs, points held as projective (X : Y : Z) in one
+	/// array, X, Y and Z at 0, S and 2S.
+	/// </summary>
 	private static ECPoint ConstantTimeMultiplyFp(ECPoint p, int[] k) {
 		ECPoint n = p.Normalize();
 		int[] q = new int[3 * S];
@@ -207,7 +208,7 @@ public partial class Bls12_381G1 {
 		}
 	}
 
-	/* z = 12 z, that is 3b for b = 4. */
+	/// <summary>z = 12 z, that is 3b for b = 4.</summary>
 	private static void MulB3(int[] z) {
 		int[] t4 = new int[S];
 		Fp.Add(z, 0, z, 0, t4, 0);
@@ -216,12 +217,12 @@ public partial class Bls12_381G1 {
 		Fp.Add(z, 0, t4, 0, z, 0);
 	}
 
-	/*
-	 * z = p + q, complete addition in homogeneous projective coordinates for
-	 * a = 0: Algorithm 7 of Renes, Costello and Batina, "Complete addition
-	 * formulas for prime order elliptic curves" (EUROCRYPT 2016). z may be p
-	 * or q.
-	 */
+	/// <summary>
+	/// z = p + q, complete addition in homogeneous projective coordinates for
+	/// a = 0: Algorithm 7 of Renes, Costello and Batina, "Complete addition
+	/// formulas for prime order elliptic curves" (EUROCRYPT 2016). z may be p
+	/// or q.
+	/// </summary>
 	private static void CompleteAdd(int[] p, int[] q, int[] z) {
 		int[] t0 = new int[S];
 		int[] t1 = new int[S];
@@ -269,10 +270,10 @@ public partial class Bls12_381G1 {
 		JavaSystem.Arraycopy(z3, 0, z, 2 * S, S);
 	}
 
-	/*
-	 * z = 2p, doubling in homogeneous projective coordinates for a = 0:
-	 * Algorithm 9 of Renes, Costello and Batina. z may be p.
-	 */
+	/// <summary>
+	/// z = 2p, doubling in homogeneous projective coordinates for a = 0:
+	/// Algorithm 9 of Renes, Costello and Batina. z may be p.
+	/// </summary>
 	private static void CompleteDouble(int[] p, int[] z) {
 		int[] t0 = new int[S];
 		int[] t1 = new int[S];

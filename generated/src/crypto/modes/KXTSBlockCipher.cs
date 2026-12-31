@@ -10,9 +10,7 @@ using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * Implementation of DSTU7624 XTS mode
- */
+/// <summary>Implementation of DSTU7624 XTS mode</summary>
 public partial class KxtsBlockCipher : DefaultBufferedBlockCipher {
 	/*
 	 * Constants for GF(2^m) operations
@@ -86,7 +84,7 @@ public partial class KxtsBlockCipher : DefaultBufferedBlockCipher {
 		else {
 			lastKey = parameters;
 		}
-		byte[] iv = ivParam.GetIV();
+		byte[] iv = ivParam.IV;
 		/*
 		 * TODO We need to check what the rule is supposed to be for IVs that aren't exactly one block.
 		 *

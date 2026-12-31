@@ -3,17 +3,17 @@ namespace Org.BouncyCastle.Crypto.Agreement.JPake;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * A pre-computed prime order group for use during a J-PAKE exchange.
- * <p>
- * Typically a Schnorr group is used.  In general, J-PAKE can use any prime order group
- * that is suitable for public key cryptography, including elliptic curve cryptography.
- * <p>
- * See {@link JPAKEPrimeOrderGroups} for convenient standard groups.
- * <p>
- * NIST <a href="https://csrc.nist.gov/groups/ST/toolkit/documents/Examples/DSA2_All.pdf">publishes</a>
- * many groups that can be used for the desired level of security.
- */
+/// <summary>A pre-computed prime order group for use during a J-PAKE exchange.</summary>
+/// <remarks>
+/// <para>
+/// Typically a Schnorr group is used.  In general, J-PAKE can use any prime order group
+/// that is suitable for public key cryptography, including elliptic curve cryptography.
+/// </para><para>
+/// See <see cref="JPakePrimeOrderGroups"/> for convenient standard groups.
+/// </para><para>
+/// NIST <see href="https://csrc.nist.gov/groups/ST/toolkit/documents/Examples/DSA2_All.pdf">publishes</see>
+/// many groups that can be used for the desired level of security.</para>
+/// </remarks>
 public partial class JPakePrimeOrderGroup {
 	private readonly BigInteger p;
 
@@ -21,43 +21,40 @@ public partial class JPakePrimeOrderGroup {
 
 	private readonly BigInteger g;
 
-	/*
-	 * Constructs a new {@link JPAKEPrimeOrderGroup}.
-	 * <p>
-	 * In general, you should use one of the pre-approved groups from
-	 * {@link JPAKEPrimeOrderGroups}, rather than manually constructing one.
-	 * <p>
-	 * The following basic checks are performed:
-	 * <ul>
-	 * <li>p-1 must be evenly divisible by q</li>
-	 * <li>g must be in [2, p-1]</li>
-	 * <li>g^q mod p must equal 1</li>
-	 * <li>p must be prime (within reasonably certainty)</li>
-	 * <li>q must be prime (within reasonably certainty)</li>
-	 * </ul>
-	 * <p>
-	 * The prime checks are performed using {@link BigInteger#isProbablePrime(int)},
-	 * and are therefore subject to the same probability guarantees.
-	 * <p>
-	 * These checks prevent trivial mistakes.
-	 * However, due to the small uncertainties if p and q are not prime,
-	 * advanced attacks are not prevented.
-	 * Use it at your own risk.
-	 *
-	 * @throws NullPointerException if any argument is null
-	 * @throws IllegalArgumentException if any of the above validations fail
-	 */
+	/// <summary>Constructs a new <see cref="JPakePrimeOrderGroup"/>.</summary>
+	/// <remarks>
+	/// <para>
+	/// In general, you should use one of the pre-approved groups from
+	/// <see cref="JPakePrimeOrderGroups"/>, rather than manually constructing one.
+	/// </para><para>
+	/// The following basic checks are performed:
+	/// </para><list type="bullet">
+	/// <item><description>p-1 must be evenly divisible by q</description></item>
+	/// <item><description>g must be in [2, p-1]</description></item>
+	/// <item><description>g^q mod p must equal 1</description></item>
+	/// <item><description>p must be prime (within reasonably certainty)</description></item>
+	/// <item><description>q must be prime (within reasonably certainty)</description></item>
+	/// </list>
+	/// <para>
+	/// The prime checks are performed using <c>BigInteger.isProbablePrime(int)</c>,
+	/// and are therefore subject to the same probability guarantees.
+	/// </para><para>
+	/// These checks prevent trivial mistakes.
+	/// However, due to the small uncertainties if p and q are not prime,
+	/// advanced attacks are not prevented.
+	/// Use it at your own risk.</para><para>Throws <c>NullPointerException</c> if any argument is null</para><para>Throws <c>IllegalArgumentException</c> if any of the above validations fail</para>
+	/// </remarks>
 	public JPakePrimeOrderGroup(BigInteger p, BigInteger q, BigInteger g) : this(p, q, g, false) {
 		/*
 		 * Don't skip the checks on user-specified groups.
 		 */
 	}
 
-	/*
-	 * Internal package-private constructor used by the pre-approved
-	 * groups in {@link JPAKEPrimeOrderGroups}.
-	 * These pre-approved groups can avoid the expensive checks.
-	 */
+	/// <summary>
+	/// Internal package-private constructor used by the pre-approved
+	/// groups in <see cref="JPakePrimeOrderGroups"/>.
+	/// These pre-approved groups can avoid the expensive checks.
+	/// </summary>
 	internal JPakePrimeOrderGroup(BigInteger p, BigInteger q, BigInteger g, bool skipChecks) {
 		JPakeUtilities.ValidateNotNull(p, "p");
 		JPakeUtilities.ValidateNotNull(q, "q");

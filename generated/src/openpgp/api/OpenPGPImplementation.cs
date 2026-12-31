@@ -8,49 +8,50 @@ using IPbeSecretKeyEncryptorFactory = Org.BouncyCastle.Bcpg.OpenPgp.IPbeSecretKe
 using IPgpContentSignerBuilder = Org.BouncyCastle.Bcpg.OpenPgp.IPgpContentSignerBuilder;
 using IPgpContentVerifierBuilderProvider = Org.BouncyCastle.Bcpg.OpenPgp.IPgpContentVerifierBuilderProvider;
 using IPgpDataEncryptorBuilder = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDataEncryptorBuilder;
+using IPgpDigestCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDigestCalculator;
 using IPgpDigestCalculatorProvider = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDigestCalculatorProvider;
 using IPublicKeyDataDecryptorFactory = Org.BouncyCastle.Bcpg.OpenPgp.IPublicKeyDataDecryptorFactory;
 using ISessionKeyDataDecryptorFactory = Org.BouncyCastle.Bcpg.OpenPgp.ISessionKeyDataDecryptorFactory;
+using PgpException = Org.BouncyCastle.Bcpg.OpenPgp.PgpException;
 using PgpPrivateKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpPrivateKey;
 using PgpPublicKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey;
 using PgpSessionKey = Org.BouncyCastle.Bcpg.OpenPgp.PgpSessionKey;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 
-/*
- * Bouncy Castle provides two implementations of OpenPGP operators.
- * The <pre>JCA/JCE</pre> implementation makes use of Java Cryptography Architecture and the
- * Java Cryptography Extension, while <pre>Bc</pre> uses Bouncy Castles Lightweight Cryptography API.
- * The purpose of {@link OpenPGPImplementation} is to define a shared interface for instantiating concrete
- * objects of either API.
- * It is advised to define the desired implementation by calling {@link #setInstance(OpenPGPImplementation)} and
- * acquiring it via {@link #getInstance()}, as swapping out the entire implementation can then be done by
- * replacing the instance in one single place.
- * This pattern was successfully explored by PGPainless.
- */
+/// <summary>
+/// Bouncy Castle provides two implementations of OpenPGP operators.
+/// The
+/// </summary>
+/// <remarks>
+/// <code>JCA/JCE</code> implementation makes use of Java Cryptography Architecture and the
+/// Java Cryptography Extension, while <code>Bc</code> uses Bouncy Castles Lightweight Cryptography API.
+/// The purpose of <see cref="OpenPgpImplementation"/> is to define a shared interface for instantiating concrete
+/// objects of either API.
+/// It is advised to define the desired implementation by calling <see cref="OpenPgpImplementation.Instance"/> and
+/// acquiring it via <see cref="OpenPgpImplementation.Instance"/>, as swapping out the entire implementation can then be done by
+/// replacing the instance in one single place.
+/// This pattern was successfully explored by PGPainless.
+/// </remarks>
 public abstract partial class OpenPgpImplementation {
 	private static OpenPgpImplementation INSTANCE;
 
 	private IOpenPgpPolicy policy = new OpenPgpDefaultPolicy();
 
-	/*
-	 * Replace the {@link OpenPGPImplementation} instance that is returned by {@link #getInstance()}.
-	 * @param implementation instance
-	 */
-	public static void SetInstance(OpenPgpImplementation implementation) {
-		INSTANCE = implementation;
-	}
-
-	/*
-	 * Return the currently set {@link OpenPGPImplementation} instance.
-	 * The default is {@link BcOpenPGPImplementation}.
-	 *
-	 * @return instance
-	 */
-	public static OpenPgpImplementation GetInstance() {
-		if (INSTANCE == null) {
-			SetInstance(new BcOpenPgpImplementation());
+	/// <summary>
+	/// Return the currently set <see cref="OpenPgpImplementation"/> instance.
+	/// The default is <see cref="BcOpenPgpImplementation"/>.
+	/// </summary>
+	/// <value>instance</value>
+	public static OpenPgpImplementation Instance {
+		get {
+			if (INSTANCE == null) {
+				Instance = new BcOpenPgpImplementation();
+			}
+			return INSTANCE;
 		}
-		return INSTANCE;
+		set {
+			INSTANCE = value;
+		}
 	}
 
 	public virtual IOpenPgpPolicy Policy() {
@@ -62,115 +63,103 @@ public abstract partial class OpenPgpImplementation {
 		return this;
 	}
 
-	/*
-	 * Return an instance of {@link PGPObjectFactory} based on the given {@link InputStream}.
-	 *
-	 * @param packetInputStream packet input stream
-	 * @return object factory
-	 */
+	/// <summary>
+	/// Return an instance of <see cref="global::Org.BouncyCastle.Bcpg.OpenPgp.PgpObjectFactory"/> based on the given <c>InputStream</c>.
+	/// </summary>
+	/// <param name="packetInputStream">packet input stream</param>
+	/// <returns>object factory</returns>
 	public abstract global::Org.BouncyCastle.Bcpg.OpenPgp.PgpObjectFactory PgpObjectFactory(InputStream packetInputStream);
 
-	/*
-	 * Return an instance of {@link PGPContentVerifierBuilderProvider} which is responsible for providing
-	 * implementations needed for signature verification.
-	 *
-	 * @return content verifier builder provider
-	 */
+	/// <summary>
+	/// Return an instance of <see cref="IPgpContentVerifierBuilderProvider"/> which is responsible for providing
+	/// implementations needed for signature verification.
+	/// </summary>
+	/// <returns>content verifier builder provider</returns>
 	public abstract IPgpContentVerifierBuilderProvider PgpContentVerifierBuilderProvider();
 
-	/*
-	 * Return an instance of {@link PBESecretKeyDecryptorBuilderProvider} which is responsible for providing
-	 * implementations needed for secret key unlocking.
-	 *
-	 * @return secret key decryptor builder provider
-	 */
+	/// <summary>
+	/// Return an instance of <see cref="IPbeSecretKeyDecryptorBuilderProvider"/> which is responsible for providing
+	/// implementations needed for secret key unlocking.
+	/// </summary>
+	/// <returns>secret key decryptor builder provider</returns>
 	public abstract IPbeSecretKeyDecryptorBuilderProvider PbeSecretKeyDecryptorBuilderProvider();
 
-	/*
-	 * Return an instance of {@link PGPDataEncryptorBuilder} which is responsible for providing implementations
-	 * needed for creating encrypted data packets.
-	 *
-	 * @param symmetricKeyAlgorithm symmetric encryption algorithm
-	 * @return data encryptor builder
-	 */
+	/// <summary>
+	/// Return an instance of <see cref="IPgpDataEncryptorBuilder"/> which is responsible for providing implementations
+	/// needed for creating encrypted data packets.
+	/// </summary>
+	/// <param name="symmetricKeyAlgorithm">symmetric encryption algorithm</param>
+	/// <returns>data encryptor builder</returns>
 	public abstract IPgpDataEncryptorBuilder PgpDataEncryptorBuilder(int symmetricKeyAlgorithm);
 
-	/*
-	 * Return an instance of {@link PublicKeyKeyEncryptionMethodGenerator} which is responsible for
-	 * creating public-key-based encryptors for OpenPGP messages.
-	 * Public-key-based encryptors are used when a message is encrypted for a recipients public key.
-	 *
-	 * @param encryptionSubkey subkey for which a message shall be encrypted
-	 * @return public-key key-encryption method generator
-	 */
+	/// <summary>
+	/// Return an instance of <see cref="global::Org.BouncyCastle.Bcpg.OpenPgp.PublicKeyKeyEncryptionMethodGenerator"/> which is responsible for
+	/// creating public-key-based encryptors for OpenPGP messages.
+	/// Public-key-based encryptors are used when a message is encrypted for a recipients public key.
+	/// </summary>
+	/// <param name="encryptionSubkey">subkey for which a message shall be encrypted</param>
+	/// <returns>public-key key-encryption method generator</returns>
 	public abstract global::Org.BouncyCastle.Bcpg.OpenPgp.PublicKeyKeyEncryptionMethodGenerator PublicKeyKeyEncryptionMethodGenerator(PgpPublicKey encryptionSubkey);
 
-	/*
-	 * Return an instance of {@link PBEKeyEncryptionMethodGenerator} which is responsible for creating
-	 * symmetric-key-based encryptors for OpenPGP messages, using {@link S2K#SALTED_AND_ITERATED} mode.
-	 * Symmetric-key-based encryptors are used when a message is encrypted using a passphrase.
-	 *
-	 * @param messagePassphrase passphrase to encrypt the message with
-	 * @return pbe key encryption method generator
-	 */
+	/// <summary>
+	/// Return an instance of <see cref="global::Org.BouncyCastle.Bcpg.OpenPgp.PbeKeyEncryptionMethodGenerator"/> which is responsible for creating
+	/// symmetric-key-based encryptors for OpenPGP messages, using <see cref="S2k.SaltedAndIterated"/> mode.
+	/// Symmetric-key-based encryptors are used when a message is encrypted using a passphrase.
+	/// </summary>
+	/// <param name="messagePassphrase">passphrase to encrypt the message with</param>
+	/// <returns>pbe key encryption method generator</returns>
 	public abstract global::Org.BouncyCastle.Bcpg.OpenPgp.PbeKeyEncryptionMethodGenerator PbeKeyEncryptionMethodGenerator(char[] messagePassphrase);
 
-	/*
-	 * Return an instance of {@link PBEKeyEncryptionMethodGenerator} which is responsible for creating
-	 * symmetric-key-based encryptors for OpenPGP messages, using {@link S2K#ARGON_2} mode.
-	 * Symmetric-key-based encryptors are used when a message is encrypted using a passphrase.
-	 *
-	 * @param messagePassphrase passphrase to encrypt the message with
-	 * @param argon2Params parameters for the Argon2 hash function
-	 * @return pbe key encryption method generator
-	 */
+	/// <summary>
+	/// Return an instance of <see cref="global::Org.BouncyCastle.Bcpg.OpenPgp.PbeKeyEncryptionMethodGenerator"/> which is responsible for creating
+	/// symmetric-key-based encryptors for OpenPGP messages, using <see cref="S2k.Argon2"/> mode.
+	/// Symmetric-key-based encryptors are used when a message is encrypted using a passphrase.
+	/// </summary>
+	/// <param name="messagePassphrase">passphrase to encrypt the message with</param>
+	/// <param name="argon2Params">parameters for the Argon2 hash function</param>
+	/// <returns>pbe key encryption method generator</returns>
 	public abstract global::Org.BouncyCastle.Bcpg.OpenPgp.PbeKeyEncryptionMethodGenerator PbeKeyEncryptionMethodGenerator(char[] messagePassphrase, S2k.Argon2Params argon2Params);
 
-	/*
-	 * Return an instance of {@link PGPContentSignerBuilder}, which is responsible for providing concrete
-	 * implementations needed for signature creation.
-	 *
-	 * @param publicKeyAlgorithm the signing-keys public-key algorithm
-	 * @param hashAlgorithm signature hash algorithm
-	 * @return content signer builder
-	 */
+	/// <summary>
+	/// Return an instance of <see cref="IPgpContentSignerBuilder"/>, which is responsible for providing concrete
+	/// implementations needed for signature creation.
+	/// </summary>
+	/// <param name="publicKeyAlgorithm">the signing-keys public-key algorithm</param>
+	/// <param name="hashAlgorithm">signature hash algorithm</param>
+	/// <returns>content signer builder</returns>
 	public abstract IPgpContentSignerBuilder PgpContentSignerBuilder(int publicKeyAlgorithm, int hashAlgorithm);
 
-	/*
-	 * Return an instance of the {@link PBEDataDecryptorFactory}, which is responsible for providing concrete
-	 * implementations needed to decrypt OpenPGP messages that were encrypted symmetrically with a passphrase.
-	 *
-	 * @param messagePassphrase message passphrase
-	 * @return pbe data decryptor factory
-	 * @throws PGPException if the factory cannot be instantiated
-	 */
+	/// <summary>
+	/// Return an instance of the <see cref="global::Org.BouncyCastle.Bcpg.OpenPgp.PbeDataDecryptorFactory"/>, which is responsible for providing concrete
+	/// implementations needed to decrypt OpenPGP messages that were encrypted symmetrically with a passphrase.
+	/// </summary>
+	/// <param name="messagePassphrase">message passphrase</param>
+	/// <returns>pbe data decryptor factory</returns>
+	/// <exception cref="PgpException">if the factory cannot be instantiated</exception>
 	public abstract global::Org.BouncyCastle.Bcpg.OpenPgp.PbeDataDecryptorFactory PbeDataDecryptorFactory(char[] messagePassphrase);
 
-	/*
-	 * Return an instance of the {@link SessionKeyDataDecryptorFactory}, which is responsible for providing
-	 * concrete implementations needed to decrypt OpenPGP messages using a {@link PGPSessionKey}.
-	 *
-	 * @param sessionKey session key
-	 * @return session-key data decryptor factory
-	 */
+	/// <summary>
+	/// Return an instance of the <see cref="ISessionKeyDataDecryptorFactory"/>, which is responsible for providing
+	/// concrete implementations needed to decrypt OpenPGP messages using a <see cref="PgpSessionKey"/>.
+	/// </summary>
+	/// <param name="sessionKey">session key</param>
+	/// <returns>session-key data decryptor factory</returns>
 	public abstract ISessionKeyDataDecryptorFactory SessionKeyDataDecryptorFactory(PgpSessionKey sessionKey);
 
-	/*
-	 * Return an instance of the {@link PublicKeyDataDecryptorFactory}, which is responsible for providing
-	 * concrete implementations needed to decrypt OpenPGP messages using a {@link PGPPrivateKey}.
-	 *
-	 * @param decryptionKey private decryption key
-	 * @return public-key data decryptor factory
-	 */
+	/// <summary>
+	/// Return an instance of the <see cref="IPublicKeyDataDecryptorFactory"/>, which is responsible for providing
+	/// concrete implementations needed to decrypt OpenPGP messages using a <see cref="PgpPrivateKey"/>.
+	/// </summary>
+	/// <param name="decryptionKey">private decryption key</param>
+	/// <returns>public-key data decryptor factory</returns>
 	public abstract IPublicKeyDataDecryptorFactory PublicKeyDataDecryptorFactory(PgpPrivateKey decryptionKey);
 
-	/*
-	 * Return an instance of the {@link PGPDigestCalculatorProvider}, which is responsible for providing
-	 * concrete {@link org.bouncycastle.openpgp.operator.PGPDigestCalculator} implementations.
-	 *
-	 * @return pgp digest calculator provider
-	 * @throws PGPException if the provider cannot be instantiated
-	 */
+	/// <summary>
+	/// Return an instance of the <see cref="IPgpDigestCalculatorProvider"/>, which is responsible for providing
+	/// concrete <see cref="IPgpDigestCalculator"/> implementations.
+	/// </summary>
+	/// <returns>pgp digest calculator provider</returns>
+	/// <exception cref="PgpException">if the provider cannot be instantiated</exception>
 	public abstract IPgpDigestCalculatorProvider PgpDigestCalculatorProvider();
 
 	public abstract global::Org.BouncyCastle.Bcpg.OpenPgp.PgpKeyPairGeneratorProvider PgpKeyPairGeneratorProvider();

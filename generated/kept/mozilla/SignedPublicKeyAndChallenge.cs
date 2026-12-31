@@ -21,7 +21,7 @@ namespace Org.BouncyCastle.Mozilla
             m_spkac = spkac ?? throw new ArgumentNullException(nameof(spkac));
         }
 
-        public AsymmetricKeyParameter GetPublicKey() => PublicKeyFactory.CreateKey(m_spkac.PublicKeyAndChallenge.Spki);
+        public AsymmetricKeyParameter PublicKey => PublicKeyFactory.CreateKey(m_spkac.PublicKeyAndChallenge.Spki);
 
         /// <summary>Determine whether the signature is valid for the given public key.</summary>
         /// <param name="publicKey">The public key to verify with.</param>

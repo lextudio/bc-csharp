@@ -8,29 +8,31 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * X.509 Section 9.8.2.
- * <br/>
- * This public-key certificate extension, when present, shall contain the subject's alternative public key information
- * <pre>
- * subjectAltPublicKeyInfo EXTENSION ::= {
- *      SYNTAX SubjectAltPublicKeyInfo
- *      IDENTIFIED BY id-ce-subjectAltPublicKeyInfo }
- *
- * SubjectAltPublicKeyInfo ::= SEQUENCE {
- *     algorithm AlgorithmIdentifier{{SupportedAlgorithms}},
- *     subjectAltPublicKey BIT STRING }
- * </pre>
- * The SubjectAltPublicKeyInfo data type has the following components:
- * <ul>
- * <li>the algorithm subcomponent, which shall hold the algorithm that this public key is an instance of</li>
- * <li>the subjectAltPublicKey subcomponent, which shall hold the alternative public key</li>
- * </ul>
- * This extension may be flagged as critical or as non-critical.
- * <br/>
- * NOTE – It is recommended that it be flagged as non-critical. Flagging it as critical would require relying parties to understand this
- * extension and the alternative public-key algorithm.
- */
+/// <summary>
+/// X.509 Section 9.8.2.
+///
+/// This public-key certificate extension, when present, shall contain the subject's alternative public key information
+/// </summary>
+/// <remarks>
+/// <code>
+/// subjectAltPublicKeyInfo EXTENSION ::= {
+///      SYNTAX SubjectAltPublicKeyInfo
+///      IDENTIFIED BY id-ce-subjectAltPublicKeyInfo }
+///
+/// SubjectAltPublicKeyInfo ::= SEQUENCE {
+///     algorithm AlgorithmIdentifier{{SupportedAlgorithms}},
+///     subjectAltPublicKey BIT STRING }
+/// </code>
+/// The SubjectAltPublicKeyInfo data type has the following components:
+/// <list type="bullet">
+/// <item><description>the algorithm subcomponent, which shall hold the algorithm that this public key is an instance of</description></item>
+/// <item><description>the subjectAltPublicKey subcomponent, which shall hold the alternative public key</description></item>
+/// </list>
+/// This extension may be flagged as critical or as non-critical.
+///
+/// NOTE – It is recommended that it be flagged as non-critical. Flagging it as critical would require relying parties to understand this
+/// extension and the alternative public-key algorithm.
+/// </remarks>
 public partial class SubjectAltPublicKeyInfo : Asn1Encodable {
 	private AlgorithmIdentifier algorithm;
 

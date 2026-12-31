@@ -18,8 +18,8 @@ public partial class HaetaeKeyPairGenerator : IAsymmetricCipherKeyPairGenerator 
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
 		HaetaeEngine engine = new HaetaeEngine(p);
-		byte[] pk = new byte[p.GetPublicKeyBytes()];
-		byte[] sk = new byte[p.GetSecretKeyBytes()];
+		byte[] pk = new byte[p.PublicKeyBytes];
+		byte[] sk = new byte[p.SecretKeyBytes];
 		byte[] seed = new byte[32];
 		random.NextBytes(seed);
 		engine.CryptoSignKeypairInternal(pk, sk, seed);

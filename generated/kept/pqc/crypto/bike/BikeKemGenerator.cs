@@ -23,17 +23,19 @@ namespace Org.BouncyCastle.Pqc.Crypto.Bike
                 this.cipher_text = cipher_text;
             }
 
-            public byte[] GetSecret()
-            {
-                CheckDestroyed();
-                return Arrays.Clone(sessionKey);
+            public byte[] Secret {
+            	get {
+	                CheckDestroyed();
+	                return Arrays.Clone(sessionKey);
+	            }
             }
 
-            public byte[] GetEncapsulation()
-            {
-                CheckDestroyed();
+            public byte[] Encapsulation {
+            	get {
+	                CheckDestroyed();
 
-                return Arrays.Clone(cipher_text);
+	                return Arrays.Clone(cipher_text);
+	            }
             }
 
             public void Dispose()

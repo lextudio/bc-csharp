@@ -51,9 +51,10 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <inheritdoc/>
-        public override Stream GetRawOutputStream()
-        {
-            return OutStream;
+        public override Stream RawOutputStream {
+        	get {
+	            return OutStream;
+	        }
         }
 
         private void WriteHdr(int tag)

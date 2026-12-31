@@ -15,116 +15,76 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * Professions, specializations, disciplines, fields of activity, etc.
- *
- * <pre>
- *               ProfessionInfo ::= SEQUENCE
- *               {
- *                 namingAuthority [0] EXPLICIT NamingAuthority OPTIONAL,
- *                 professionItems SEQUENCE OF DirectoryString (SIZE(1..128)),
- *                 professionOIDs SEQUENCE OF OBJECT IDENTIFIER OPTIONAL,
- *                 registrationNumber PrintableString(SIZE(1..128)) OPTIONAL,
- *                 addProfessionInfo OCTET STRING OPTIONAL
- *               }
- * </pre>
- *
- * @see org.bouncycastle.asn1.isismtt.x509.AdmissionSyntax
- */
+/// <summary>Professions, specializations, disciplines, fields of activity, etc.</summary>
+/// <seealso cref="AdmissionSyntax"/>
+/// <remarks>
+/// <code>
+///               ProfessionInfo ::= SEQUENCE
+///               {
+///                 namingAuthority [0] EXPLICIT NamingAuthority OPTIONAL,
+///                 professionItems SEQUENCE OF DirectoryString (SIZE(1..128)),
+///                 professionOIDs SEQUENCE OF OBJECT IDENTIFIER OPTIONAL,
+///                 registrationNumber PrintableString(SIZE(1..128)) OPTIONAL,
+///                 addProfessionInfo OCTET STRING OPTIONAL
+///               }
+/// </code>
+/// </remarks>
 public partial class ProfessionInfo : Asn1Encodable {
-	/*
-	 * Rechtsanw�ltin
-	 */
+	/// <summary>Rechtsanw�ltin</summary>
 	public static readonly DerObjectIdentifier Rechtsanwltin = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".1");
 
-	/*
-	 * Rechtsanwalt
-	 */
+	/// <summary>Rechtsanwalt</summary>
 	public static readonly DerObjectIdentifier Rechtsanwalt = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".2");
 
-	/*
-	 * Rechtsbeistand
-	 */
+	/// <summary>Rechtsbeistand</summary>
 	public static readonly DerObjectIdentifier Rechtsbeistand = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".3");
 
-	/*
-	 * Steuerberaterin
-	 */
+	/// <summary>Steuerberaterin</summary>
 	public static readonly DerObjectIdentifier Steuerberaterin = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".4");
 
-	/*
-	 * Steuerberater
-	 */
+	/// <summary>Steuerberater</summary>
 	public static readonly DerObjectIdentifier Steuerberater = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".5");
 
-	/*
-	 * Steuerbevollm�chtigte
-	 */
+	/// <summary>Steuerbevollm�chtigte</summary>
 	public static readonly DerObjectIdentifier Steuerbevollmchtigte = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".6");
 
-	/*
-	 * Steuerbevollm�chtigter
-	 */
+	/// <summary>Steuerbevollm�chtigter</summary>
 	public static readonly DerObjectIdentifier Steuerbevollmchtigter = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".7");
 
-	/*
-	 * Notarin
-	 */
+	/// <summary>Notarin</summary>
 	public static readonly DerObjectIdentifier Notarin = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".8");
 
-	/*
-	 * Notar
-	 */
+	/// <summary>Notar</summary>
 	public static readonly DerObjectIdentifier Notar = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".9");
 
-	/*
-	 * Notarvertreterin
-	 */
+	/// <summary>Notarvertreterin</summary>
 	public static readonly DerObjectIdentifier Notarvertreterin = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".10");
 
-	/*
-	 * Notarvertreter
-	 */
+	/// <summary>Notarvertreter</summary>
 	public static readonly DerObjectIdentifier Notarvertreter = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".11");
 
-	/*
-	 * Notariatsverwalterin
-	 */
+	/// <summary>Notariatsverwalterin</summary>
 	public static readonly DerObjectIdentifier Notariatsverwalterin = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".12");
 
-	/*
-	 * Notariatsverwalter
-	 */
+	/// <summary>Notariatsverwalter</summary>
 	public static readonly DerObjectIdentifier Notariatsverwalter = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".13");
 
-	/*
-	 * Wirtschaftspr�ferin
-	 */
+	/// <summary>Wirtschaftspr�ferin</summary>
 	public static readonly DerObjectIdentifier Wirtschaftsprferin = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".14");
 
-	/*
-	 * Wirtschaftspr�fer
-	 */
+	/// <summary>Wirtschaftspr�fer</summary>
 	public static readonly DerObjectIdentifier Wirtschaftsprfer = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".15");
 
-	/*
-	 * Vereidigte Buchpr�ferin
-	 */
+	/// <summary>Vereidigte Buchpr�ferin</summary>
 	public static readonly DerObjectIdentifier VereidigteBuchprferin = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".16");
 
-	/*
-	 * Vereidigter Buchpr�fer
-	 */
+	/// <summary>Vereidigter Buchpr�fer</summary>
 	public static readonly DerObjectIdentifier VereidigterBuchprfer = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".17");
 
-	/*
-	 * Patentanw�ltin
-	 */
+	/// <summary>Patentanw�ltin</summary>
 	public static readonly DerObjectIdentifier Patentanwltin = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".18");
 
-	/*
-	 * Patentanwalt
-	 */
+	/// <summary>Patentanwalt</summary>
 	public static readonly DerObjectIdentifier Patentanwalt = new DerObjectIdentifier(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.IdIsisMttATNamingAuthoritiesRechtWirtschaftSteuern + ".19");
 
 	private global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority namingAuthority;
@@ -147,21 +107,20 @@ public partial class ProfessionInfo : Asn1Encodable {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Constructor from ASN1Sequence.
-	 * <pre>
-	 *               ProfessionInfo ::= SEQUENCE
-	 *               {
-	 *                 namingAuthority [0] EXPLICIT NamingAuthority OPTIONAL,
-	 *                 professionItems SEQUENCE OF DirectoryString (SIZE(1..128)),
-	 *                 professionOIDs SEQUENCE OF OBJECT IDENTIFIER OPTIONAL,
-	 *                 registrationNumber PrintableString(SIZE(1..128)) OPTIONAL,
-	 *                 addProfessionInfo OCTET STRING OPTIONAL
-	 *               }
-	 * </pre>
-	 *
-	 * @param seq The ASN.1 sequence.
-	 */
+	/// <summary>Constructor from ASN1Sequence.</summary>
+	/// <param name="seq">The ASN.1 sequence.</param>
+	/// <remarks>
+	/// <code>
+	///               ProfessionInfo ::= SEQUENCE
+	///               {
+	///                 namingAuthority [0] EXPLICIT NamingAuthority OPTIONAL,
+	///                 professionItems SEQUENCE OF DirectoryString (SIZE(1..128)),
+	///                 professionOIDs SEQUENCE OF OBJECT IDENTIFIER OPTIONAL,
+	///                 registrationNumber PrintableString(SIZE(1..128)) OPTIONAL,
+	///                 addProfessionInfo OCTET STRING OPTIONAL
+	///               }
+	/// </code>
+	/// </remarks>
 	private ProfessionInfo(Asn1Sequence seq) {
 		int count = seq.Count;
 		if (count < 1 || count > 5) {
@@ -175,7 +134,7 @@ public partial class ProfessionInfo : Asn1Encodable {
 			if (((Asn1TaggedObject)o).TagNo != 0) {
 				throw new System.ArgumentException("Bad tag number: " + ((Asn1TaggedObject)o).TagNo);
 			}
-			namingAuthority = global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.GetInstance(Asn1TaggedObject.GetInstance(o, IBerTags.CONTEXT_SPECIFIC, 0), true);
+			namingAuthority = global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority.GetInstance(Asn1TaggedObject.GetInstance(o, IBerTags.ContextSpecific, 0), true);
 			i++;
 		}
 		if (i >= count) {
@@ -186,7 +145,7 @@ public partial class ProfessionInfo : Asn1Encodable {
 			professionOIDs = Asn1Sequence.GetInstance(seq.GetObjectAt(i++));
 		}
 		if (i < count && seq.GetObjectAt(i) is Asn1PrintableString) {
-			registrationNumber = Asn1PrintableString.GetInstance(seq.GetObjectAt(i++)).GetString();
+			registrationNumber = Asn1PrintableString.GetInstance(seq.GetObjectAt(i++)).String;
 		}
 		if (i < count && seq.GetObjectAt(i) is Asn1OctetString) {
 			addProfessionInfo = Asn1OctetString.GetInstance(seq.GetObjectAt(i++));
@@ -196,19 +155,19 @@ public partial class ProfessionInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Constructor from given details.
-	 * <p>
-	 * <code>professionItems</code> is mandatory, all other parameters are
-	 * optional.
-	 *
-	 * @param namingAuthority    The naming authority.
-	 * @param professionItems    Directory strings of the profession.
-	 * @param professionOIDs     DERObjectIdentfier objects for the
-	 *                           profession.
-	 * @param registrationNumber Registration number.
-	 * @param addProfessionInfo  Additional infos in encoded form.
-	 */
+	/// <summary>Constructor from given details.</summary>
+	/// <param name="namingAuthority">The naming authority.</param>
+	/// <param name="professionItems">Directory strings of the profession.</param>
+	/// <param name="professionOIDs">
+	/// DERObjectIdentfier objects for the
+	///                           profession.
+	/// </param>
+	/// <param name="registrationNumber">Registration number.</param>
+	/// <param name="addProfessionInfo">Additional infos in encoded form.</param>
+	/// <remarks>
+	/// <c>professionItems</c> is mandatory, all other parameters are
+	/// optional.
+	/// </remarks>
 	public ProfessionInfo(global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority namingAuthority, DirectoryString[] professionItems, DerObjectIdentifier[] professionOIDs, string registrationNumber, Asn1OctetString addProfessionInfo) {
 		this.namingAuthority = namingAuthority;
 		this.professionItems = new DerSequence(professionItems);
@@ -219,23 +178,21 @@ public partial class ProfessionInfo : Asn1Encodable {
 		this.addProfessionInfo = addProfessionInfo;
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * Returns:
-	 * <pre>
-	 *               ProfessionInfo ::= SEQUENCE
-	 *               {
-	 *                 namingAuthority [0] EXPLICIT NamingAuthority OPTIONAL,
-	 *                 professionItems SEQUENCE OF DirectoryString (SIZE(1..128)),
-	 *                 professionOIDs SEQUENCE OF OBJECT IDENTIFIER OPTIONAL,
-	 *                 registrationNumber PrintableString(SIZE(1..128)) OPTIONAL,
-	 *                 addProfessionInfo OCTET STRING OPTIONAL
-	 *               }
-	 * </pre>
-	 *
-	 * @return a DERObject
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <returns>a DERObject</returns>
+	/// <remarks>
+	/// Returns:
+	/// <code>
+	///               ProfessionInfo ::= SEQUENCE
+	///               {
+	///                 namingAuthority [0] EXPLICIT NamingAuthority OPTIONAL,
+	///                 professionItems SEQUENCE OF DirectoryString (SIZE(1..128)),
+	///                 professionOIDs SEQUENCE OF OBJECT IDENTIFIER OPTIONAL,
+	///                 registrationNumber PrintableString(SIZE(1..128)) OPTIONAL,
+	///                 addProfessionInfo OCTET STRING OPTIONAL
+	///               }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector vec = new Asn1EncodableVector(5);
 		if (namingAuthority != null) {
@@ -254,54 +211,48 @@ public partial class ProfessionInfo : Asn1Encodable {
 		return new DerSequence(vec);
 	}
 
-	/*
-	 * @return Returns the addProfessionInfo.
-	 */
+	/// <returns>Returns the addProfessionInfo.</returns>
 	public virtual Asn1OctetString AddProfessionInfo {
 		get {
 			return addProfessionInfo;
 		}
 	}
 
-	/*
-	 * @return Returns the namingAuthority.
-	 */
+	/// <returns>Returns the namingAuthority.</returns>
 	public virtual global::Org.BouncyCastle.Asn1.IsisMtt.X509.NamingAuthority NamingAuthority {
 		get {
 			return namingAuthority;
 		}
 	}
 
-	/*
-	 * @return Returns the professionItems.
-	 */
-	public virtual DirectoryString[] GetProfessionItems() {
-		DirectoryString[] items = new DirectoryString[professionItems.Count];
-		int count = 0;
-		for (Enumeration<object> e = professionItems.GetObjects(); e.HasMoreElements(); ) {
-			items[count++] = DirectoryString.GetInstance(e.NextElement());
+	/// <value>Returns the professionItems.</value>
+	public virtual DirectoryString[] ProfessionItems {
+		get {
+			DirectoryString[] items = new DirectoryString[professionItems.Count];
+			int count = 0;
+			for (Enumeration<object> e = professionItems.Objects; e.HasMoreElements(); ) {
+				items[count++] = DirectoryString.GetInstance(e.NextElement());
+			}
+			return items;
 		}
-		return items;
 	}
 
-	/*
-	 * @return Returns the professionOIDs.
-	 */
-	public virtual DerObjectIdentifier[] GetProfessionOids() {
-		if (professionOIDs == null) {
-			return new DerObjectIdentifier[0];
+	/// <value>Returns the professionOIDs.</value>
+	public virtual DerObjectIdentifier[] ProfessionOids {
+		get {
+			if (professionOIDs == null) {
+				return new DerObjectIdentifier[0];
+			}
+			DerObjectIdentifier[] oids = new DerObjectIdentifier[professionOIDs.Count];
+			int count = 0;
+			for (Enumeration<object> e = professionOIDs.Objects; e.HasMoreElements(); ) {
+				oids[count++] = DerObjectIdentifier.GetInstance(e.NextElement());
+			}
+			return oids;
 		}
-		DerObjectIdentifier[] oids = new DerObjectIdentifier[professionOIDs.Count];
-		int count = 0;
-		for (Enumeration<object> e = professionOIDs.GetObjects(); e.HasMoreElements(); ) {
-			oids[count++] = DerObjectIdentifier.GetInstance(e.NextElement());
-		}
-		return oids;
 	}
 
-	/*
-	 * @return Returns the registrationNumber.
-	 */
+	/// <returns>Returns the registrationNumber.</returns>
 	public virtual string RegistrationNumber {
 		get {
 			return registrationNumber;

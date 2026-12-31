@@ -16,7 +16,7 @@ public partial class HqcKemExtractor : IEncapsulatedSecretExtractor {
 		if (privateKey == null) {
 			throw new System.ArgumentNullException(null, "'privateKey' cannot be null");
 		}
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("HQC", privateKey.Parameters.GetClassicalSecurityStrength(), privateKey, CryptoServicePurpose.DECRYPTION));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("HQC", privateKey.Parameters.ClassicalSecurityStrength, privateKey, CryptoServicePurpose.Decryption));
 		this.privateKey = privateKey;
 		this.engine = privateKey.Parameters.GetEngine();
 	}

@@ -6,8 +6,10 @@ using SExpression = Org.BouncyCastle.Gpg.SExpression;
 public partial class PgpExtendedKeyAttribute {
 	private readonly List<object> values;
 
-	public virtual List<object> GetValues() {
-		return values;
+	public virtual List<object> Values {
+		get {
+			return values;
+		}
 	}
 
 	private PgpExtendedKeyAttribute(List<object> values) {
@@ -30,7 +32,7 @@ public partial class PgpExtendedKeyAttribute {
 			}
 			else if (value is SExpression) {
 				PgpExtendedKeyAttribute.Builder b = new PgpExtendedKeyAttribute.Builder();
-				for (Iterator<object> it = ((SExpression)value).GetValues().Iterator(); it.HasNext(); ) {
+				for (Iterator<object> it = ((SExpression)value).Values.Iterator(); it.HasNext(); ) {
 					b.AddAttribute(it.Next());
 				}
 				this.values.Add(b.Build());

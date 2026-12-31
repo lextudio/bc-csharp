@@ -20,9 +20,9 @@ public partial class SaberKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	}
 
 	private AsymmetricCipherKeyPair GenKeyPair() {
-		SaberEngine engine = saberParams.Parameters.GetEngine();
-		byte[] sk = new byte[engine.GetPrivateKeySize()];
-		byte[] pk = new byte[engine.GetPublicKeySize()];
+		SaberEngine engine = saberParams.Parameters.Engine;
+		byte[] sk = new byte[engine.PrivateKeySize];
+		byte[] pk = new byte[engine.PublicKeySize];
 		engine.crypto_kem_keypair(pk, sk, random);
 		SaberPublicKeyParameters pubKey = new SaberPublicKeyParameters(saberParams.Parameters, pk);
 		SaberPrivateKeyParameters privKey = new SaberPrivateKeyParameters(saberParams.Parameters, sk);

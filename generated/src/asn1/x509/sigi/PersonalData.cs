@@ -16,24 +16,24 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * Contains personal data for the otherName field in the subjectAltNames
- * extension.
- *
- * <pre>
- *     PersonalData ::= SEQUENCE {
- *       nameOrPseudonym NameOrPseudonym,
- *       nameDistinguisher [0] INTEGER OPTIONAL,
- *       dateOfBirth [1] GeneralizedTime OPTIONAL,
- *       placeOfBirth [2] DirectoryString OPTIONAL,
- *       gender [3] PrintableString OPTIONAL,
- *       postalAddress [4] DirectoryString OPTIONAL
- *       }
- * </pre>
- *
- * @see org.bouncycastle.asn1.x509.sigi.NameOrPseudonym
- * @see org.bouncycastle.asn1.x509.sigi.SigIObjectIdentifiers
- */
+/// <summary>
+/// Contains personal data for the otherName field in the subjectAltNames
+/// extension.
+/// </summary>
+/// <seealso cref="NameOrPseudonym"/>
+/// <seealso cref="ISigIObjectIdentifiers"/>
+/// <remarks>
+/// <code>
+///     PersonalData ::= SEQUENCE {
+///       nameOrPseudonym NameOrPseudonym,
+///       nameDistinguisher [0] INTEGER OPTIONAL,
+///       dateOfBirth [1] GeneralizedTime OPTIONAL,
+///       placeOfBirth [2] DirectoryString OPTIONAL,
+///       gender [3] PrintableString OPTIONAL,
+///       postalAddress [4] DirectoryString OPTIONAL
+///       }
+/// </code>
+/// </remarks>
 public partial class PersonalData : Asn1Encodable {
 	private global::Org.BouncyCastle.Asn1.X509.SigI.NameOrPseudonym nameOrPseudonym;
 
@@ -57,33 +57,31 @@ public partial class PersonalData : Asn1Encodable {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Constructor from ASN1Sequence.
-	 * <p>
-	 * The sequence is of type NameOrPseudonym:
-	 * <pre>
-	 *     PersonalData ::= SEQUENCE {
-	 *       nameOrPseudonym NameOrPseudonym,
-	 *       nameDistinguisher [0] INTEGER OPTIONAL,
-	 *       dateOfBirth [1] GeneralizedTime OPTIONAL,
-	 *       placeOfBirth [2] DirectoryString OPTIONAL,
-	 *       gender [3] PrintableString OPTIONAL,
-	 *       postalAddress [4] DirectoryString OPTIONAL
-	 *       }
-	 * </pre>
-	 * </p>
-	 * @param seq The ASN.1 sequence.
-	 */
+	/// <summary>Constructor from ASN1Sequence.</summary>
+	/// <param name="seq">The ASN.1 sequence.</param>
+	/// <remarks>
+	/// The sequence is of type NameOrPseudonym:
+	/// <code>
+	///     PersonalData ::= SEQUENCE {
+	///       nameOrPseudonym NameOrPseudonym,
+	///       nameDistinguisher [0] INTEGER OPTIONAL,
+	///       dateOfBirth [1] GeneralizedTime OPTIONAL,
+	///       placeOfBirth [2] DirectoryString OPTIONAL,
+	///       gender [3] PrintableString OPTIONAL,
+	///       postalAddress [4] DirectoryString OPTIONAL
+	///       }
+	/// </code>
+	/// </remarks>
 	private PersonalData(Asn1Sequence seq) {
 		if (seq.Count < 1) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		nameOrPseudonym = global::Org.BouncyCastle.Asn1.X509.SigI.NameOrPseudonym.GetInstance(e.NextElement());
 		// nameDistinguisher [0] .. postalAddress [4], each optional, in that order
 		int lastTagNo = -1;
 		while (e.HasMoreElements()) {
-			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(e.NextElement(), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject o = Asn1TaggedObject.GetInstance(e.NextElement(), IBerTags.ContextSpecific);
 			int tag = o.TagNo;
 			if (tag <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tag + "] repeated or out of order");
@@ -100,7 +98,7 @@ public partial class PersonalData : Asn1Encodable {
 				placeOfBirth = DirectoryString.GetInstance(o, true);
 				break;
 			case 3:
-				gender = Asn1PrintableString.GetInstance(o, false).GetString();
+				gender = Asn1PrintableString.GetInstance(o, false).String;
 				break;
 			case 4:
 				postalAddress = DirectoryString.GetInstance(o, true);
@@ -111,16 +109,13 @@ public partial class PersonalData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Constructor from a given details.
-	 *
-	 * @param nameOrPseudonym   Name or pseudonym.
-	 * @param nameDistinguisher Name distinguisher.
-	 * @param dateOfBirth       Date of birth.
-	 * @param placeOfBirth      Place of birth.
-	 * @param gender            Gender.
-	 * @param postalAddress     Postal Address.
-	 */
+	/// <summary>Constructor from a given details.</summary>
+	/// <param name="nameOrPseudonym">Name or pseudonym.</param>
+	/// <param name="nameDistinguisher">Name distinguisher.</param>
+	/// <param name="dateOfBirth">Date of birth.</param>
+	/// <param name="placeOfBirth">Place of birth.</param>
+	/// <param name="gender">Gender.</param>
+	/// <param name="postalAddress">Postal Address.</param>
 	public PersonalData(global::Org.BouncyCastle.Asn1.X509.SigI.NameOrPseudonym nameOrPseudonym, BigInteger nameDistinguisher, Asn1GeneralizedTime dateOfBirth, DirectoryString placeOfBirth, string gender, DirectoryString postalAddress) {
 		this.nameOrPseudonym = nameOrPseudonym;
 		this.dateOfBirth = dateOfBirth;
@@ -166,23 +161,21 @@ public partial class PersonalData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * Returns:
-	 * <pre>
-	 *     PersonalData ::= SEQUENCE {
-	 *       nameOrPseudonym NameOrPseudonym,
-	 *       nameDistinguisher [0] INTEGER OPTIONAL,
-	 *       dateOfBirth [1] GeneralizedTime OPTIONAL,
-	 *       placeOfBirth [2] DirectoryString OPTIONAL,
-	 *       gender [3] PrintableString OPTIONAL,
-	 *       postalAddress [4] DirectoryString OPTIONAL
-	 *       }
-	 * </pre>
-	 *
-	 * @return a DERObject
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <returns>a DERObject</returns>
+	/// <remarks>
+	/// Returns:
+	/// <code>
+	///     PersonalData ::= SEQUENCE {
+	///       nameOrPseudonym NameOrPseudonym,
+	///       nameDistinguisher [0] INTEGER OPTIONAL,
+	///       dateOfBirth [1] GeneralizedTime OPTIONAL,
+	///       placeOfBirth [2] DirectoryString OPTIONAL,
+	///       gender [3] PrintableString OPTIONAL,
+	///       postalAddress [4] DirectoryString OPTIONAL
+	///       }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector vec = new Asn1EncodableVector(6);
 		vec.Add(nameOrPseudonym);

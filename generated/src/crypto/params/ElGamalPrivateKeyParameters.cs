@@ -58,15 +58,14 @@ public partial class ElGamalPrivateKeyParameters : ElGamalKeyParameters, Destroy
 		}
 	}
 
-	/*
-	 * Destroy this object, dropping its reference to the private value.
-	 * <p>
-	 * As {@link BigInteger} is immutable the private value cannot be zeroized in place;
-	 * destruction drops the internal reference so the value becomes unreachable (cleared on
-	 * garbage collection). The (public) domain parameters are retained. After destruction
-	 * {@link #getX()} throws {@link IllegalStateException}, {@link #hashCode()} retains its
-	 * pre-destruction value and the object is equal only to itself.
-	 */
+	/// <summary>Destroy this object, dropping its reference to the private value.</summary>
+	/// <remarks>
+	/// As <c>BigInteger</c> is immutable the private value cannot be zeroized in place;
+	/// destruction drops the internal reference so the value becomes unreachable (cleared on
+	/// garbage collection). The (public) domain parameters are retained. After destruction
+	/// <see cref="ElGamalPrivateKeyParameters.X"/> throws <c>IllegalStateException</c>, <see cref="ElGamalPrivateKeyParameters.GetHashCode"/> retains its
+	/// pre-destruction value and the object is equal only to itself.
+	/// </remarks>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {

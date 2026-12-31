@@ -12,7 +12,7 @@ namespace Org.BouncyCastle.Crypto.Generators
         /// <inheritdoc/>
         public IDigest Digest
         {
-            get { return (prf as HMac)?.GetUnderlyingDigest(); }
+            get { return (prf as HMac)?.UnderlyingDigest; }
         }
 
                 public int GenerateBytes(Span<byte> output)

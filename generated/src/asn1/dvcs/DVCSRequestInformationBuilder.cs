@@ -13,21 +13,21 @@ using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 using GeneralNames = Org.BouncyCastle.Asn1.X509.GeneralNames;
 using PolicyInformation = Org.BouncyCastle.Asn1.X509.PolicyInformation;
 
-/*
- * <pre>
- *     DVCSRequestInformation ::= SEQUENCE  {
- *         version                      INTEGER DEFAULT 1 ,
- *         service                      ServiceType,
- *         nonce                        Nonce OPTIONAL,
- *         requestTime                  DVCSTime OPTIONAL,
- *         requester                    [0] GeneralNames OPTIONAL,
- *         requestPolicy                [1] PolicyInformation OPTIONAL,
- *         dvcs                         [2] GeneralNames OPTIONAL,
- *         dataLocations                [3] GeneralNames OPTIONAL,
- *         extensions                   [4] IMPLICIT Extensions OPTIONAL
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     DVCSRequestInformation ::= SEQUENCE  {
+///         version                      INTEGER DEFAULT 1 ,
+///         service                      ServiceType,
+///         nonce                        Nonce OPTIONAL,
+///         requestTime                  DVCSTime OPTIONAL,
+///         requester                    [0] GeneralNames OPTIONAL,
+///         requestPolicy                [1] PolicyInformation OPTIONAL,
+///         dvcs                         [2] GeneralNames OPTIONAL,
+///         dataLocations                [3] GeneralNames OPTIONAL,
+///         extensions                   [4] IMPLICIT Extensions OPTIONAL
+///     }
+/// </code>
+/// </summary>
 public partial class DvcsRequestInformationBuilder {
 	private int version = DEFAULT_VERSION;
 
@@ -67,14 +67,14 @@ public partial class DvcsRequestInformationBuilder {
 
 	public DvcsRequestInformationBuilder(DvcsRequestInformation initialInfo) {
 		this.initialInfo = initialInfo;
-		this.service = initialInfo.GetService();
+		this.service = initialInfo.Service;
 		this.version = initialInfo.GetVersion();
 		this.nonce = initialInfo.GetNonce();
 		this.requestTime = initialInfo.GetRequestTime();
-		this.requester = initialInfo.GetRequester();
-		this.requestPolicy = initialInfo.GetRequestPolicy();
-		this.dvcs = initialInfo.GetDVCS();
-		this.dataLocations = initialInfo.GetDataLocations();
+		this.requester = initialInfo.Requester;
+		this.requestPolicy = initialInfo.RequestPolicy;
+		this.dvcs = initialInfo.DVCS;
+		this.dataLocations = initialInfo.DataLocations;
 		this.extensions = initialInfo.GetExtensions();
 	}
 

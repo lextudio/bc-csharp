@@ -11,16 +11,16 @@ using Asn1ia5String = Org.BouncyCastle.Asn1.Asn1ia5String;
 using DerIA5String = Org.BouncyCastle.Asn1.DerIA5String;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The BiometricData object.
- * <pre>
- * BiometricData  ::=  SEQUENCE {
- *       typeOfBiometricData  TypeOfBiometricData,
- *       hashAlgorithm        AlgorithmIdentifier,
- *       biometricDataHash    OCTET STRING,
- *       sourceDataUri        IA5String OPTIONAL  }
- * </pre>
- */
+/// <summary>The BiometricData object.</summary>
+/// <remarks>
+/// <code>
+/// BiometricData  ::=  SEQUENCE {
+///       typeOfBiometricData  TypeOfBiometricData,
+///       hashAlgorithm        AlgorithmIdentifier,
+///       biometricDataHash    OCTET STRING,
+///       sourceDataUri        IA5String OPTIONAL  }
+/// </code>
+/// </remarks>
 public partial class BiometricData : Asn1Encodable {
 	private global::Org.BouncyCastle.Asn1.X509.Qualified.TypeOfBiometricData typeOfBiometricData;
 
@@ -44,7 +44,7 @@ public partial class BiometricData : Asn1Encodable {
 		if (seq.Count < 3 || seq.Count > 4) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		// typeOfBiometricData
 		typeOfBiometricData = global::Org.BouncyCastle.Asn1.X509.Qualified.TypeOfBiometricData.GetInstance(e.NextElement());
 		// hashAlgorithm
@@ -89,17 +89,17 @@ public partial class BiometricData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @deprecated Use {@link #getSourceDataUriIA5()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="BiometricData.SourceDataUriIA5"/> instead.</remarks>
 	public virtual DerIA5String SourceDataUri {
 		get {
-			return null == sourceDataUri || sourceDataUri is DerIA5String ? (DerIA5String)sourceDataUri : new DerIA5String(sourceDataUri.GetString(), false);
+			return null == sourceDataUri || sourceDataUri is DerIA5String ? (DerIA5String)sourceDataUri : new DerIA5String(sourceDataUri.String, false);
 		}
 	}
 
-	public virtual Asn1ia5String GetSourceDataUriIA5() {
-		return sourceDataUri;
+	public virtual Asn1ia5String SourceDataUriIA5 {
+		get {
+			return sourceDataUri;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

@@ -62,14 +62,11 @@ public partial class SExpression {
 		return Parse(new ByteArrayInputStream(src), maxDepth);
 	}
 
-	/*
-	 * Parser for canonical and normal S-Expressions
-	 *
-	 * @param _src     Input
-	 * @param maxDepth maximum recursion depth before failing
-	 * @return An SExpression
-	 * @throws IOException
-	 */
+	/// <summary>Parser for canonical and normal S-Expressions</summary>
+	/// <param name="_src">Input</param>
+	/// <param name="maxDepth">maximum recursion depth before failing</param>
+	/// <returns>An SExpression</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static SExpression Parse(InputStream _src, int maxDepth) {
 		return ParseExpression(new PushbackInputStream(_src, 2), null, new ByteArrayOutputStream(), maxDepth);
 	}
@@ -179,10 +176,10 @@ public partial class SExpression {
 		return expr;
 	}
 
-	/*
-	 * Read one canonical expression, leaving what follows it unread: a decrypted protected key is
-	 * followed by random padding, which must not be parsed.
-	 */
+	/// <summary>
+	/// Read one canonical expression, leaving what follows it unread: a decrypted protected key is
+	/// followed by random padding, which must not be parsed.
+	/// </summary>
 	internal static SExpression ParseCanonical(InputStream _src, int maxDepth) {
 		int c;
 		do {
@@ -196,12 +193,12 @@ public partial class SExpression {
 		return ParseExpression(new PushbackInputStream(_src, 2), expr, new ByteArrayOutputStream(), maxDepth - 1);
 	}
 
-	/*
-	 * Read a quoted string, the opening quote having been consumed, up to its closing quote, decoding
-	 * the escapes libgcrypt writes in advanced format: the C style single letter ones, \xHH and up to
-	 * three octal digits. The result is the byte sequence the string stands for, as libgcrypt prints
-	 * any byte value (a salt, a nonce, a point) this way when its bytes look like text.
-	 */
+	/// <summary>
+	/// Read a quoted string, the opening quote having been consumed, up to its closing quote, decoding
+	/// the escapes libgcrypt writes in advanced format: the C style single letter ones, \xHH and up to
+	/// three octal digits. The result is the byte sequence the string stands for, as libgcrypt prints
+	/// any byte value (a salt, a nonce, a point) this way when its bytes look like text.
+	/// </summary>
 	private static byte[] ReadQuotedString(PushbackInputStream src) {
 		ByteArrayOutputStream @out = new ByteArrayOutputStream();
 		int c;
@@ -281,11 +278,11 @@ public partial class SExpression {
 		throw new System.IO.IOException("unterminated quoted string in S-Expression");
 	}
 
-	/*
-	 * Read a byte with GnuPG's line folding undone: a long line of a key file is broken by a line end and
-	 * one space, which can fall anywhere, including inside a string or an escape. A line end that is part
-	 * of a string's value is always written as an escape.
-	 */
+	/// <summary>
+	/// Read a byte with GnuPG's line folding undone: a long line of a key file is broken by a line end and
+	/// one space, which can fall anywhere, including inside a string or an escape. A line end that is part
+	/// of a string's value is always written as an escape.
+	/// </summary>
 	private static int ReadUnfolded(PushbackInputStream src) {
 		int c = src.Read();
 		while (c == '\n' || c == '\r') {
@@ -389,12 +386,16 @@ public partial class SExpression {
 		return (SExpression)values.Get(i);
 	}
 
-	public virtual List<object> GetValues() {
-		return values;
+	public virtual List<object> Values {
+		get {
+			return values;
+		}
 	}
 
-	public virtual bool IsCanonical() {
-		return canonical;
+	public virtual bool IsCanonical {
+		get {
+			return canonical;
+		}
 	}
 
 	private void SetCanonical(bool canonical) {
@@ -434,9 +435,7 @@ public partial class SExpression {
 		return expr;
 	}
 
-	/*
-	 * This function expects the labels is in order
-	 */
+	/// <summary>This function expects the labels is in order</summary>
 	internal static SExpression BuildExpression(SExpression expression, string[] labels) {
 		SExpression rlt = new SExpression();
 		rlt.AddValue(labels[0]);
@@ -536,13 +535,12 @@ public partial class SExpression {
 		@out.Flush();
 	}
 
-	/*
-	 * Return true if this expression's first value is the passed in label.
-	 *
-	 * @param label the label to look for.
-	 * @return true if the first value is a string, quoted string or octet string equal to label, false otherwise,
-	 * including when the expression is empty or starts with a nested expression.
-	 */
+	/// <summary>Return true if this expression's first value is the passed in label.</summary>
+	/// <param name="label">the label to look for.</param>
+	/// <returns>
+	/// true if the first value is a string, quoted string or octet string equal to label, false otherwise,
+	/// including when the expression is empty or starts with a nested expression.
+	/// </returns>
 	public virtual bool HasLabel(string label) {
 		if (values.IsEmpty()) {
 			return false;

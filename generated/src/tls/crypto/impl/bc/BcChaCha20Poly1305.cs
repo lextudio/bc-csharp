@@ -8,11 +8,11 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using Poly1305 = Org.BouncyCastle.Crypto.Macs.Poly1305;
-using TlsAeadCipherImpl = Org.BouncyCastle.Tls.Crypto.Impl.TlsAeadCipherImpl;
+using ITlsAeadCipherImpl = Org.BouncyCastle.Tls.Crypto.Impl.ITlsAeadCipherImpl;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-public partial class BcChaCha20Poly1305 : TlsAeadCipherImpl {
+public partial class BcChaCha20Poly1305 : ITlsAeadCipherImpl {
 	private static readonly byte[] ZEROES = new byte[15];
 
 	protected readonly ChaCha7539Engine cipher = new ChaCha7539Engine();

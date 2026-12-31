@@ -11,12 +11,12 @@ using Sha512Digest = Org.BouncyCastle.Crypto.Digests.Sha512Digest;
 using SicBlockCipher = Org.BouncyCastle.Crypto.Modes.SicBlockCipher;
 
 internal partial class Utils {
-	/*
-	 * Fill L with uniform random 32-bit words, drawn in a single call and decoded little-endian. The reference draws
-	 * each word by its own 4-byte call (urandom32), so with a deterministic generator such as the KATs', which
-	 * discards the rest of its last block on every call, its words differ from this single call's; the KAT tests split
-	 * this request to match.
-	 */
+	/// <summary>
+	/// Fill L with uniform random 32-bit words, drawn in a single call and decoded little-endian. The reference draws
+	/// each word by its own 4-byte call (urandom32), so with a deterministic generator such as the KATs', which
+	/// discards the rest of its last block on every call, its words differ from this single call's; the KAT tests split
+	/// this request to match.
+	/// </summary>
 	private static void GetRandomUnsignedIntegers(SecureRandom random, int[] L) {
 		byte[] bytes = new byte[L.Length * 4];
 		random.NextBytes(bytes);
@@ -31,26 +31,23 @@ internal partial class Utils {
 		}
 	}
 
-	/*
-	 * floor(2^32 / 3), the factor getModFreeze() takes for reductions modulo 3.
-	 */
+	/// <summary>floor(2^32 / 3), the factor getModFreeze() takes for reductions modulo 3.</summary>
 	internal const long BARRETT_3 = 0x100000000L / 3;
 
-	/*
-	 * Return floor(2^32 / n), the factor getModFreeze() takes for modulus n. The modulus is public, so dividing by
-	 * it here is safe; callers compute the factor once, outside their loops.
-	 */
+	/// <summary>
+	/// Return floor(2^32 / n), the factor getModFreeze() takes for modulus n. The modulus is public, so dividing by
+	/// it here is safe; callers compute the factor once, outside their loops.
+	/// </summary>
 	protected static long GetBarrettFactor(int n) {
 		return 0x100000000L / n;
 	}
 
-	/*
-	 * Return x mod n in [-(n - 1) / 2, (n - 1) / 2], for n = 3 or q and any x with x + (n - 1) / 2 in the int range,
-	 * without branches, divisions or allocation. The multiply-shift estimate of the quotient is the true quotient or
-	 * one off it either way, leaving a remainder in [-n, 2n) that two masked corrections bring into [0, n).
-	 *
-	 * @param barrett getBarrettFactor(n).
-	 */
+	/// <summary>
+	/// Return x mod n in [-(n - 1) / 2, (n - 1) / 2], for n = 3 or q and any x with x + (n - 1) / 2 in the int range,
+	/// without branches, divisions or allocation. The multiply-shift estimate of the quotient is the true quotient or
+	/// one off it either way, leaving a remainder in [-n, 2n) that two masked corrections bring into [0, n).
+	/// </summary>
+	/// <param name="barrett">getBarrettFactor(n).</param>
 	protected static int GetModFreeze(int x, int n, long barrett) {
 		int y = x + ((n - 1) / 2);
 		int r = y - n * (int)((y * barrett) >> 32);
@@ -60,9 +57,7 @@ internal partial class Utils {
 		return r - ((n - 1) / 2);
 	}
 
-	/*
-	 * Return x mod 3 in {-1, 0, 1} for x in [-2, 2], without branches.
-	 */
+	/// <summary>Return x mod 3 in {-1, 0, 1} for x in [-2, 2], without branches.</summary>
 	private static int GetSmallModFreeze3(int x) {
 		return x + 3 * (((1 - x) >> 31) - ((x + 1) >> 31));
 	}
@@ -257,10 +252,10 @@ internal partial class Utils {
 
 	private const int KARATSUBA_THRESHOLD = 32;
 
-	/*
-	 * Return the length the Karatsuba recursion runs at for degree p: the smallest c * 2^k >= p with
-	 * c <= KARATSUBA_THRESHOLD, so that every level splits evenly. The operands are padded with zeros to it.
-	 */
+	/// <summary>
+	/// Return the length the Karatsuba recursion runs at for degree p: the smallest c * 2^k &gt;= p with
+	/// c &lt;= KARATSUBA_THRESHOLD, so that every level splits evenly. The operands are padded with zeros to it.
+	/// </summary>
 	private static int GetKaratsubaLength(int p) {
 		int k = 0;
 		while (((p - 1) >> k) + 1 > KARATSUBA_THRESHOLD) {
@@ -269,11 +264,11 @@ internal partial class Utils {
 		return (((p - 1) >> k) + 1) << k;
 	}
 
-	/*
-	 * r[rOff .. rOff + 2n - 2] = a * b for operands of length n = c * 2^k, using 4n words of t from tOff as scratch.
-	 * The control flow depends on n alone. Each level at most doubles the bounds on the operands' coefficients, so
-	 * for |a| <= A and |b| <= B every intermediate value is at most n * 2^k * A * B in magnitude.
-	 */
+	/// <summary>
+	/// r[rOff .. rOff + 2n - 2] = a * b for operands of length n = c * 2^k, using 4n words of t from tOff as scratch.
+	/// The control flow depends on n alone. Each level at most doubles the bounds on the operands' coefficients, so
+	/// for |a| &lt;= A and |b| &lt;= B every intermediate value is at most n * 2^k * A * B in magnitude.
+	/// </summary>
 	private static void Karatsuba(int[] a, int aOff, int[] b, int bOff, int n, int[] r, int rOff, int[] t, int tOff) {
 		if (n <= KARATSUBA_THRESHOLD) {
 			for (int i = 0; i < 2 * n - 1; i++) {
@@ -309,15 +304,16 @@ internal partial class Utils {
 		}
 	}
 
-	/*
-	 * Return the exact product of a and b, both of degree < p and zero-padded to getKaratsubaLength(p), reduced
-	 * modulo x^p - x - 1, in its first p words.
-	 * <p>
-	 * One factor is always reduced, |coefficients| <= (q - 1) / 2, and the other small: in {-1, 0, 1}, or up to 2
-	 * from a decoded small polynomial. The recursion's intermediates are then below n * 2^k * ((q - 1) / 2) * 2,
-	 * at most 1280 * 64 * 3939 * 2 < 2^30 (sntrup1277), and the reduced coefficients below 3 * p * ((q - 1) / 2) * 2,
-	 * so int arithmetic is exact for every parameter set and each coefficient is reduced modulo q (or 3) only once.
-	 */
+	/// <summary>
+	/// Return the exact product of a and b, both of degree &lt; p and zero-padded to getKaratsubaLength(p), reduced
+	/// modulo x^p - x - 1, in its first p words.
+	/// </summary>
+	/// <remarks>
+	/// One factor is always reduced, |coefficients| &lt;= (q - 1) / 2, and the other small: in {-1, 0, 1}, or up to 2
+	/// from a decoded small polynomial. The recursion's intermediates are then below n * 2^k * ((q - 1) / 2) * 2,
+	/// at most 1280 * 64 * 3939 * 2 &lt; 2^30 (sntrup1277), and the reduced coefficients below 3 * p * ((q - 1) / 2) * 2,
+	/// so int arithmetic is exact for every parameter set and each coefficient is reduced modulo q (or 3) only once.
+	/// </remarks>
 	private static int[] GetProductModXpX1(int[] a, int[] b, int p) {
 		int n = a.Length;
 		int[] fg = new int[2 * n - 1];
@@ -353,9 +349,9 @@ internal partial class Utils {
 	 * (only the last pair, or the unpaired last value, involves it), so a level is described by its count n, the
 	 * common modulus m and the last value's modulus mLast.
 	 */
-	/*
-	 * Return the number of bytes taken from the bottom of a pair's combined value, for combined modulus mm.
-	 */
+	/// <summary>
+	/// Return the number of bytes taken from the bottom of a pair's combined value, for combined modulus mm.
+	/// </summary>
 	private static int GetPairBytes(int mm) {
 		int bytes = 0;
 		while (mm >= 16384) {
@@ -365,9 +361,9 @@ internal partial class Utils {
 		return bytes;
 	}
 
-	/*
-	 * Return the modulus of what remains of a pair's combined value once getPairBytes(mm) bytes are taken from it.
-	 */
+	/// <summary>
+	/// Return the modulus of what remains of a pair's combined value once getPairBytes(mm) bytes are taken from it.
+	/// </summary>
 	private static int GetPairModulus(int mm) {
 		while (mm >= 16384) {
 			mm = (mm + 255) >>> 8;
@@ -375,10 +371,10 @@ internal partial class Utils {
 		return mm;
 	}
 
-	/*
-	 * Encode n values from R into out: the last below mLast, the others below m. Overwrites R. The sequence of
-	 * operations depends only on n, m and mLast.
-	 */
+	/// <summary>
+	/// Encode n values from R into out: the last below mLast, the others below m. Overwrites R. The sequence of
+	/// operations depends only on n, m and mLast.
+	/// </summary>
 	private static void Encode(byte[] @out, short[] R, int n, int m, int mLast) {
 		int pos = 0;
 		while (n > 1) {
@@ -489,11 +485,11 @@ internal partial class Utils {
 		return hash;
 	}
 
-	/*
-	 * Decode n values from s at sOff into out[0 .. n - 1]: the last below mLast, the others below m. The input is
-	 * public (a public key or ciphertext), so the divisions are fine. A truncated input fails with an
-	 * ArrayIndexOutOfBoundsException, since the last byte of an encoding is always read.
-	 */
+	/// <summary>
+	/// Decode n values from s at sOff into out[0 .. n - 1]: the last below mLast, the others below m. The input is
+	/// public (a public key or ciphertext), so the divisions are fine. A truncated input fails with an
+	/// ArrayIndexOutOfBoundsException, since the last byte of an encoding is always read.
+	/// </summary>
 	private static void Decode(short[] @out, byte[] s, int sOff, int n, int m, int mLast) {
 		if (n == 1) {
 			if (mLast == 1) {
@@ -640,9 +636,7 @@ internal partial class Utils {
 		}
 	}
 
-	/*
-	 * Return 0 if a and b are equal and -1 otherwise, without branching on their contents.
-	 */
+	/// <summary>Return 0 if a and b are equal and -1 otherwise, without branching on their contents.</summary>
 	protected internal static int GetCiphertextDiffMask(byte[] a, byte[] b) {
 		int diff = a.Length ^ b.Length;
 		for (int i = 0; i < a.Length && i < b.Length; i++) {

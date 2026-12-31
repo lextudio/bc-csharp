@@ -17,29 +17,31 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Sha512Digest = Org.BouncyCastle.Crypto.Digests.Sha512Digest;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Pre-hash ("HashML-DSA" / "ExtHash") ML-DSA (FIPS 204) signer/verifier.
- * <p>
- * As with {@link MLDSASigner}, {@link #verifySignature(byte[])} (and the externally-hashed
- * {@link #verifySignature(byte[], byte[])}) return <code>false</code> both for a
- * cryptographically wrong signature and for one that is structurally malformed per FIPS 204
- * Algorithm 8; only an incorrectly sized externally-supplied hash (the {@code hash} argument to
- * the two-argument overload) throws {@link IllegalArgumentException}. See
- * <a href="https://github.com/bcgit/bc-java/issues/2367">github #2367</a>.
- * </p>
- * <p>
- * By default the pre-hash function is the one named by the key's parameter set (SHA-512, the only
- * one with a HashML-DSA object identifier). {@link #HashMLDSASigner(Digest)} allows any of the
- * other pre-hash functions FIPS 204 sec. 5.4 permits and ACVP tests; there are no object
- * identifiers for those signatures, so identifying them to a verifier is up to the caller.
- * </p>
- */
+/// <summary>Pre-hash ("HashML-DSA" / "ExtHash") ML-DSA (FIPS 204) signer/verifier.</summary>
+/// <remarks>
+/// <para>
+/// As with <see cref="MLDsaSigner"/>, <see cref="HashMLDsaSigner.VerifySignature"/> (and the externally-hashed
+/// <see cref="HashMLDsaSigner.VerifySignature"/>) return <c>false</c> both for a
+/// cryptographically wrong signature and for one that is structurally malformed per FIPS 204
+/// Algorithm 8; only an incorrectly sized externally-supplied hash (the <c>hash</c> argument to
+/// the two-argument overload) throws <c>IllegalArgumentException</c>. See
+/// <see href="https://github.com/bcgit/bc-java/issues/2367">github #2367</see>.
+/// </para>
+/// <para>
+/// By default the pre-hash function is the one named by the key's parameter set (SHA-512, the only
+/// one with a HashML-DSA object identifier). <see cref="HashMLDsaSigner"/> allows any of the
+/// other pre-hash functions FIPS 204 sec. 5.4 permits and ACVP tests; there are no object
+/// identifiers for those signatures, so identifying them to a verifier is up to the caller.
+/// </para>
+/// </remarks>
 public partial class HashMLDsaSigner : ISigner {
 	private readonly MLDsaParameters expected;
 
 	private readonly bool deterministic;
 
-	/* A signer for one parameter set: signs with a fresh random value, or, deterministic, without one. */
+	/// <summary>
+	/// A signer for one parameter set: signs with a fresh random value, or, deterministic, without one.
+	/// </summary>
 	public HashMLDsaSigner(MLDsaParameters parameters, bool deterministic) {
 		if (parameters == null) {
 			throw new System.ArgumentNullException(null, "parameters cannot be null");
@@ -53,10 +55,10 @@ public partial class HashMLDsaSigner : ISigner {
 		this.preHashOIDEncoding = null;
 	}
 
-	/*
-	 * Create a signer whose pre-hash function is the one named by the parameter set of the
-	 * key it is initialised with (SHA-512).
-	 */
+	/// <summary>
+	/// Create a signer whose pre-hash function is the one named by the parameter set of the
+	/// key it is initialised with (SHA-512).
+	/// </summary>
 	public HashMLDsaSigner() {
 		this.expected = null;
 		this.deterministic = true;
@@ -64,25 +66,25 @@ public partial class HashMLDsaSigner : ISigner {
 		this.preHashOIDEncoding = null;
 	}
 
-	/*
-	 * Create a signer using the passed in pre-hash function, whatever the parameter set of the
-	 * key it is initialised with. The digest must be one of SHA-224, SHA-256, SHA-384, SHA-512,
-	 * SHA-512/224, SHA-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE128 (256 bit output)
-	 * or SHAKE256 (512 bit output). Its object identifier is absorbed into the signature as FIPS 204
-	 * Algorithm 4 requires.
-	 * <p>
-	 * FIPS 204 sec. 5.4 requires the pre-hash function to provide at least the parameter set's
-	 * classical security strength (128, 192 or 256 bits for ML-DSA-44, -65 and -87) against
-	 * collision and second preimage attacks, so, for example, SHA-256 is only suitable with
-	 * ML-DSA-44. This is not enforced here, as ACVP tests other pairings as well.
-	 * </p>
-	 * <p>
-	 * The digest is used directly, not copied, so must not be shared with another user.
-	 * </p>
-	 *
-	 * @param preHashDigest the digest to pre-hash the message with.
-	 * @throws IllegalArgumentException if the digest is not one of the above.
-	 */
+	/// <summary>
+	/// Create a signer using the passed in pre-hash function, whatever the parameter set of the
+	/// key it is initialised with. The digest must be one of SHA-224, SHA-256, SHA-384, SHA-512,
+	/// SHA-512/224, SHA-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE128 (256 bit output)
+	/// or SHAKE256 (512 bit output). Its object identifier is absorbed into the signature as FIPS 204
+	/// Algorithm 4 requires.
+	/// </summary>
+	/// <param name="preHashDigest">the digest to pre-hash the message with.</param>
+	/// <remarks>
+	/// <para>
+	/// FIPS 204 sec. 5.4 requires the pre-hash function to provide at least the parameter set's
+	/// classical security strength (128, 192 or 256 bits for ML-DSA-44, -65 and -87) against
+	/// collision and second preimage attacks, so, for example, SHA-256 is only suitable with
+	/// ML-DSA-44. This is not enforced here, as ACVP tests other pairings as well.
+	/// </para>
+	/// <para>
+	/// The digest is used directly, not copied, so must not be shared with another user.
+	/// </para><para>Throws <c>IllegalArgumentException</c> if the digest is not one of the above.</para>
+	/// </remarks>
 	public HashMLDsaSigner(IDigest preHashDigest) {
 		this.expected = null;
 		this.deterministic = true;
@@ -138,7 +140,7 @@ public partial class HashMLDsaSigner : ISigner {
 		this.rho = this.k = this.t0 = this.t1 = this.s1 = this.s2 = null;
 		if (param is ParametersWithContext) {
 			ParametersWithContext withContext = (ParametersWithContext)param;
-			ctx = withContext.GetContext();
+			ctx = withContext.Context;
 			param = withContext.Parameters;
 			if (ctx.Length > 255) {
 				throw new System.ArgumentException("context too long");
@@ -159,12 +161,12 @@ public partial class HashMLDsaSigner : ISigner {
 			parameters = privKey.Parameters;
 			random = Choose(parameters, random);
 			engine = MLDsaEngine.GetInstance(parameters, random);
-			this.rho = privKey.GetRho();
-			this.t0 = privKey.GetT0();
-			this.k = privKey.GetK();
-			this.s1 = privKey.GetS1();
-			this.s2 = privKey.GetS2();
-			engine.InitSign(privKey.GetTr(), true, ctx);
+			this.rho = privKey.Rho;
+			this.t0 = privKey.T0;
+			this.k = privKey.K;
+			this.s1 = privKey.S1;
+			this.s2 = privKey.S2;
+			engine.InitSign(privKey.Tr, true, ctx);
 		}
 		else {
 			pubKey = (MLDsaPublicKeyParameters)param;
@@ -177,7 +179,7 @@ public partial class HashMLDsaSigner : ISigner {
 			this.t1 = pubKey.GetT1();
 			engine.InitVerify(rho, t1, true, ctx);
 		}
-		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ML-DSA", parameters.GetClassicalSecurityStrength(), forSigning ? (ICipherParameters)privKey : (ICipherParameters)pubKey, forSigning));
+		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ML-DSA", parameters.ClassicalSecurityStrength, forSigning ? (ICipherParameters)privKey : (ICipherParameters)pubKey, forSigning));
 		InitDigest(parameters);
 	}
 
@@ -210,18 +212,17 @@ public partial class HashMLDsaSigner : ISigner {
 		return engine.VerifyInternal(signature, signature.Length, msgDigest, rho, t1);
 	}
 
-	/*
-	 * Sign a message that has already been hashed externally. See FIPS 204 sec. 5.4
-	 * (HashML-DSA): the caller supplies the digest of the message and the signer
-	 * absorbs it together with the DER encoding of the digest algorithm's OID
-	 * (the digest passed to the constructor, or else the one derived from the parameter
-	 * set this signer was initialised with) into the mu computation, just as the
-	 * streaming form would. The supplied hash must have been produced with that
-	 * digest algorithm.
-	 *
-	 * @param hash the digest of the message.
-	 * @return the ML-DSA signature.
-	 */
+	/// <summary>
+	/// Sign a message that has already been hashed externally. See FIPS 204 sec. 5.4
+	/// (HashML-DSA): the caller supplies the digest of the message and the signer
+	/// absorbs it together with the DER encoding of the digest algorithm's OID
+	/// (the digest passed to the constructor, or else the one derived from the parameter
+	/// set this signer was initialised with) into the mu computation, just as the
+	/// streaming form would. The supplied hash must have been produced with that
+	/// digest algorithm.
+	/// </summary>
+	/// <param name="hash">the digest of the message.</param>
+	/// <returns>the ML-DSA signature.</returns>
 	public virtual byte[] GenerateSignature(byte[] hash) {
 		if (privKey == null) {
 			throw new System.InvalidOperationException("HashMLDSASigner not initialised for signing");
@@ -233,14 +234,13 @@ public partial class HashMLDsaSigner : ISigner {
 		return GenerateSignatureFromMsgDigest(BuildExternalMsgDigest(digestOIDEncoding, hash));
 	}
 
-	/*
-	 * Verify a signature over a message that has already been hashed externally;
-	 * companion to {@link #generateSignature(byte[])}.
-	 *
-	 * @param hash the digest of the message.
-	 * @param signature the candidate signature.
-	 * @return true if the signature is valid.
-	 */
+	/// <summary>
+	/// Verify a signature over a message that has already been hashed externally;
+	/// companion to <see cref="HashMLDsaSigner.GenerateSignature"/>.
+	/// </summary>
+	/// <param name="hash">the digest of the message.</param>
+	/// <param name="signature">the candidate signature.</param>
+	/// <returns>true if the signature is valid.</returns>
 	public virtual bool VerifySignature(byte[] hash, byte[] signature) {
 		if (pubKey == null) {
 			throw new System.InvalidOperationException("HashMLDSASigner not initialised for verification");
@@ -260,9 +260,7 @@ public partial class HashMLDsaSigner : ISigner {
 		}
 	}
 
-	/*
-	 * reset the internal state
-	 */
+	/// <summary>reset the internal state</summary>
 	public virtual void Reset() {
 		digest.Reset();
 	}
@@ -283,7 +281,7 @@ public partial class HashMLDsaSigner : ISigner {
 	}
 
 	private ShakeDigest BuildExternalMsgDigest(byte[] hashOidEncoding, byte[] hash) {
-		ShakeDigest msgDigest = engine.GetShake256Digest();
+		ShakeDigest msgDigest = engine.Shake256Digest;
 		msgDigest.BlockUpdate(hashOidEncoding, 0, hashOidEncoding.Length);
 		msgDigest.BlockUpdate(hash, 0, hash.Length);
 		return msgDigest;
@@ -311,8 +309,8 @@ public partial class HashMLDsaSigner : ISigner {
 	//    }
 	private static IDigest CreateDigest(MLDsaParameters parameters) {
 		switch (parameters.GetType()) {
-		case MLDsaParameters.TYPE_PURE:
-		case MLDsaParameters.TYPE_SHA2_512:
+		case MLDsaParameters.TypePure:
+		case MLDsaParameters.TypeSha2_512:
 			return new Sha512Digest();
 		default:
 			throw new System.ArgumentException("unknown parameters type");

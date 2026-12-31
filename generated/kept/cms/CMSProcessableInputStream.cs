@@ -8,7 +8,7 @@ namespace Org.BouncyCastle.Cms
 {
     /// <summary>Content read from a stream, which can only be used once.</summary>
     public class CmsProcessableInputStream
-        : CmsProcessable, CmsReadable
+        : ICmsProcessable, ICmsReadable
     {
         private readonly Stream m_input;
 
@@ -23,11 +23,12 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Return the stream; this can only be done once.</summary>
         /// <exception cref="InvalidOperationException">The content has already been used.</exception>
-        public virtual Stream GetInputStream()
-        {
-            CheckSingleUsage();
+        public virtual Stream InputStream {
+        	get {
+	            CheckSingleUsage();
 
-            return m_input;
+	            return m_input;
+	        }
         }
 
         /// <summary>Copy the content to the stream, then dispose of the input stream; this can only be done once.

@@ -214,7 +214,7 @@ namespace Org.BouncyCastle.Crypto.Parameters
             if (q.IsInfinity)
                 throw new ArgumentException("Point at infinity", nameof(q));
 
-            if (!q.IsValid())
+            if (!q.IsValid)
                 throw new ArgumentException("Point not on curve", nameof(q));
 
             return q;

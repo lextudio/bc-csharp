@@ -3,32 +3,27 @@ namespace Org.BouncyCastle.Crypto.Constraints;
 using Org.BouncyCastle.Sharpen;
 using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServiceProperties;
 
-/*
- * A constraint that refuses nothing and logs every service checked against it, at level INFO,
- * with its name, bits of security and purpose. The log is written through the
- * {@link java.util.logging.Logger} named for {@link ServicesConstraint}.
- */
+/// <summary>
+/// A constraint that refuses nothing and logs every service checked against it, at level INFO,
+/// with its name, bits of security and purpose. The log is written through the
+/// <c>java.util.logging.Logger</c> named for <see cref="ServicesConstraint"/>.
+/// </summary>
 public partial class LoggingConstraint : ServicesConstraint {
-	/*
-	 * Log every service.
-	 */
+	/// <summary>Log every service.</summary>
 	public LoggingConstraint() : this(Collections.EmptySet<string>()) {
 	}
 
-	/*
-	 * Log every service other than those named in the exceptions set.
-	 *
-	 * @param exceptions set of service names which are not logged.
-	 */
+	/// <summary>Log every service other than those named in the exceptions set.</summary>
+	/// <param name="exceptions">set of service names which are not logged.</param>
 	public LoggingConstraint(Set<string> exceptions) : base(exceptions) {
 	}
 
 	public override void Check(ICryptoServiceProperties service) {
-		if (IsException(service.GetServiceName())) {
+		if (IsException(service.ServiceName)) {
 			return;
 		}
-		if (ServicesConstraint.LOG.IsLoggable(Level.INFO)) {
-			ServicesConstraint.LOG.Info("service " + service.GetServiceName() + " referenced [" + service.GetServiceName() + ", " + service.BitsOfSecurity() + ", " + service.GetPurpose() + "]");
+		if (ServicesConstraint.Log.IsLoggable(Level.INFO)) {
+			ServicesConstraint.Log.Info("service " + service.ServiceName + " referenced [" + service.ServiceName + ", " + service.BitsOfSecurity() + ", " + service.Purpose + "]");
 		}
 	}
 }

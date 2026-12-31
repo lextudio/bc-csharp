@@ -2,11 +2,8 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * An ASN.1 DER NULL object.
- * <p>
- * Preferably use the constant:  DERNull.INSTANCE.
- */
+/// <summary>An ASN.1 DER NULL object.</summary>
+/// <remarks>Preferably use the constant:  DERNull.INSTANCE.</remarks>
 public partial class DerNull : Asn1Null {
 	public static readonly DerNull Instance = new DerNull();
 

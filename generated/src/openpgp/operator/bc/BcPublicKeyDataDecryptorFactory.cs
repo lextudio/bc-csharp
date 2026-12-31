@@ -15,7 +15,7 @@ using ECNamedDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECNamedDomain
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPublicBcpgKey = Org.BouncyCastle.Bcpg.ECPublicBcpgKey;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
-using EdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.EdECObjectIdentifiers;
+using IEdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.IEdECObjectIdentifiers;
 using ElGamalPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.ElGamalPrivateKeyParameters;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
@@ -47,9 +47,7 @@ using X448PublicBcpgKey = Org.BouncyCastle.Bcpg.X448PublicBcpgKey;
 using X448PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PublicKeyParameters;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 
-/*
- * A decryptor factory for handling public key decryption operations.
- */
+/// <summary>A decryptor factory for handling public key decryption operations.</summary>
 public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecryptorFactory {
 	private static readonly BcPgpKeyConverter KEY_CONVERTER = new BcPgpKeyConverter();
 
@@ -57,11 +55,8 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 
 	private readonly PgpPublicKey pgpPubKey;
 
-	/*
-	 * Deprecated constructor.
-	 * @deprecated in favor of constructor taking {@link PGPKeyPair}.
-	 * @param pgpPrivKey
-	 */
+	/// <summary>Deprecated constructor.</summary>
+	/// <remarks>Deprecated. in favor of constructor taking <see cref="PgpKeyPair"/>.</remarks>
 	public BcPublicKeyDataDecryptorFactory(PgpPrivateKey pgpPrivKey) {
 		this.pgpPrivKey = pgpPrivKey;
 		this.pgpPubKey = null;
@@ -85,13 +80,13 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 			else if (keyAlgorithm == IPublicKeyAlgorithmTags.X448) {
 				return RecoverX448SessionData(secKeyData, pkeskVersion, privKey);
 			}
-			else if (keyAlgorithm == IPublicKeyAlgorithmTags.ECDH) {
+			else if (keyAlgorithm == IPublicKeyAlgorithmTags.Ecdh) {
 				return RecoverECDHSessionData(secKeyData, privKey);
 			}
 			else if (PublicKeyUtils.IsMLKEMCompositeAlgorithm(keyAlgorithm)) {
 				return RecoverMLKEMCompositeSessionData(keyAlgorithm, secKeyData, pkeskVersion, privKey);
 			}
-			else if (keyAlgorithm == IPublicKeyAlgorithmTags.RSA_ENCRYPT || keyAlgorithm == IPublicKeyAlgorithmTags.RSA_GENERAL) {
+			else if (keyAlgorithm == IPublicKeyAlgorithmTags.RsaEncrypt || keyAlgorithm == IPublicKeyAlgorithmTags.RsaGeneral) {
 				return RecoverRSASessionData(keyAlgorithm, secKeyData, privKey);
 			}
 			else {
@@ -131,15 +126,13 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 		}
 	}
 
-	/*
-	 * Return the public key packet of the key this factory decrypts for.
-	 * <p>
-	 * An externally-backed factory is constructed from a {@link PGPKeyPair} carrying only the public half
-	 * (there is no private key packet to unlock), so the packet has to be taken from the public key when
-	 * one is available and only then from the private key.
-	 *
-	 * @return public key packet
-	 */
+	/// <summary>Return the public key packet of the key this factory decrypts for.</summary>
+	/// <returns>public key packet</returns>
+	/// <remarks>
+	/// An externally-backed factory is constructed from a <see cref="PgpKeyPair"/> carrying only the public half
+	/// (there is no private key packet to unlock), so the packet has to be taken from the public key when
+	/// one is available and only then from the private key.
+	/// </remarks>
 	private PublicKeyPacket GetPublicKeyPacket() {
 		if (pgpPubKey != null) {
 			return pgpPubKey.PublicKeyPacket;
@@ -167,7 +160,7 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 			X25519PublicKeyParameters peerKey = new X25519PublicKeyParameters(pEnc, 1);
 			secret = GetCryptoCallback(privKey).Decrypt(IPublicKeyAlgorithmTags.X25519, peerKey);
 		}
-		else if (ecPubKey.CurveOid.Equals(EdECObjectIdentifiers.id_X448)) {
+		else if (ecPubKey.CurveOid.Equals(IEdECObjectIdentifiers.id_X448)) {
 			if (pEnc.Length != 1 + X448PublicKeyParameters.KeySize || 0x40 != pEnc[0]) {
 				throw new System.ArgumentException("Invalid Curve448 public key");
 			}
@@ -177,7 +170,7 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 		}
 		else {
 			ECPublicKeyParameters peerKey = DecodePeerKey(ecPubKey, pEnc);
-			secret = GetCryptoCallback(privKey).Decrypt(IPublicKeyAlgorithmTags.ECDH, peerKey);
+			secret = GetCryptoCallback(privKey).Decrypt(IPublicKeyAlgorithmTags.Ecdh, peerKey);
 		}
 		hashAlgorithm = (sbyte)ecPubKey.HashAlgorithm;
 		symmetricKeyAlgorithm = (sbyte)ecPubKey.SymmetricKeyAlgorithm;
@@ -201,8 +194,8 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 		byte[] ephemeralKey = ephemeralKeyAndKeyEnc[0];
 		byte[] keyEnc = ephemeralKeyAndKeyEnc[1];
 		byte[] secret = GetCryptoCallback(privKey).Decrypt(IPublicKeyAlgorithmTags.X448, new X448PublicKeyParameters(ephemeralKey));
-		byte[] hkdfOut = Rfc6637kdfCalculator.CreateKey(IHashAlgorithmTags.SHA512, ISymmetricKeyAlgorithmTags.AES_256, Arrays.Concatenate(ephemeralKey, GetPublicKeyPacket().Key.GetEncoded(), secret), "OpenPGP X448");
-		return UnwrapSessionData(keyEnc, ISymmetricKeyAlgorithmTags.AES_128, new KeyParameter(hkdfOut));
+		byte[] hkdfOut = Rfc6637kdfCalculator.CreateKey(IHashAlgorithmTags.Sha512, ISymmetricKeyAlgorithmTags.Aes256, Arrays.Concatenate(ephemeralKey, GetPublicKeyPacket().Key.GetEncoded(), secret), "OpenPGP X448");
+		return UnwrapSessionData(keyEnc, ISymmetricKeyAlgorithmTags.Aes128, new KeyParameter(hkdfOut));
 	}
 
 	private byte[] RecoverX25519SessionData(byte[][] secKeyData, int pkeskVersion, AsymmetricKeyParameter privKey) {
@@ -210,16 +203,16 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 		byte[] ephemeralKey = ephemeralKeyAndKeyEnc[0];
 		byte[] keyEnc = ephemeralKeyAndKeyEnc[1];
 		byte[] secret = GetCryptoCallback(privKey).Decrypt(IPublicKeyAlgorithmTags.X25519, new X25519PublicKeyParameters(ephemeralKey));
-		byte[] hkdfOut = Rfc6637kdfCalculator.CreateKey(IHashAlgorithmTags.SHA256, ISymmetricKeyAlgorithmTags.AES_128, Arrays.Concatenate(ephemeralKey, GetPublicKeyPacket().Key.GetEncoded(), secret), "OpenPGP X25519");
-		return UnwrapSessionData(keyEnc, ISymmetricKeyAlgorithmTags.AES_128, new KeyParameter(hkdfOut));
+		byte[] hkdfOut = Rfc6637kdfCalculator.CreateKey(IHashAlgorithmTags.Sha256, ISymmetricKeyAlgorithmTags.Aes128, Arrays.Concatenate(ephemeralKey, GetPublicKeyPacket().Key.GetEncoded(), secret), "OpenPGP X25519");
+		return UnwrapSessionData(keyEnc, ISymmetricKeyAlgorithmTags.Aes128, new KeyParameter(hkdfOut));
 	}
 
-	/*
-	 * The decryption procedure of RFC 9980 sec. 4.2.4: parse ecdhCipherText || mlkemCipherText || len ||
-	 * [symAlgId] || C, decapsulate both components, recombine the key shares into the KEK (sec. 4.2.1) and
-	 * unwrap the session key with AES-256 key wrap. For a v3 packet the symmetric algorithm MUST be AES and
-	 * the unwrapped key length MUST match it (sec. 4.3.1).
-	 */
+	/// <summary>
+	/// The decryption procedure of RFC 9980 sec. 4.2.4: parse ecdhCipherText || mlkemCipherText || len ||
+	/// [symAlgId] || C, decapsulate both components, recombine the key shares into the KEK (sec. 4.2.1) and
+	/// unwrap the session key with AES-256 key wrap. For a v3 packet the symmetric algorithm MUST be AES and
+	/// the unwrapped key length MUST match it (sec. 4.3.1).
+	/// </summary>
 	private byte[] RecoverMLKEMCompositeSessionData(int keyAlgorithm, byte[][] secKeyData, int pkeskVersion, AsymmetricKeyParameter privKey) {
 		PublicKeyPacket pubKeyPacket = GetPublicKeyPacket();
 		if (((int)pubKeyPacket.Algorithm) != keyAlgorithm) {
@@ -235,7 +228,7 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 		BcPublicKeyCryptoCallback callback = GetCryptoCallback(privKey);
 		// ECDH-KEM.Decaps (sec. 4.1.1)
 		byte[] ecdhKeyShare;
-		if (keyAlgorithm == IPublicKeyAlgorithmTags.MLKEM768_X25519) {
+		if (keyAlgorithm == IPublicKeyAlgorithmTags.Mlkem768X25519) {
 			ecdhKeyShare = callback.Decrypt(IPublicKeyAlgorithmTags.X25519, new X25519PublicKeyParameters(ecdhCipherText));
 		}
 		else {
@@ -244,8 +237,8 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 		// ML-KEM.Decaps (sec. 4.1.2)
 		byte[] mlkemKeyShare = callback.Decrypt(keyAlgorithm, new byte[][] { mlkemCipherText });
 		// multiKeyCombine (sec. 4.2.1)
-		byte[] kek = Rfc9980Utils.DeriveKEK((new BcPgpDigestCalculatorProvider()).Get(IHashAlgorithmTags.SHA3_256), mlkemKeyShare, ecdhKeyShare, ecdhCipherText, compositeKey.GetECDHPublicKey(), keyAlgorithm);
-		byte[] sessionKey = UnwrapSessionData(wrapped, Rfc9980Utils.KEY_WRAP_ALGORITHM, new KeyParameter(kek));
+		byte[] kek = Rfc9980Utils.DeriveKEK((new BcPgpDigestCalculatorProvider()).Get(IHashAlgorithmTags.Sha3_256), mlkemKeyShare, ecdhKeyShare, ecdhCipherText, compositeKey.ECDHPublicKey, keyAlgorithm);
+		byte[] sessionKey = UnwrapSessionData(wrapped, Rfc9980Utils.KeyWrapAlgorithm, new KeyParameter(kek));
 		if (containsSKAlg) {
 			Rfc9980Utils.CheckV3SessionKey(parts[3][0] & 0xff, sessionKey);
 		}
@@ -268,27 +261,27 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 		return BcAeadUtil.CreateOpenPgpV6DataDecryptor(seipd, sessionKey);
 	}
 
-	/*
-	 * Return the callback used for the raw private-key operations. Subclasses backing the key with a
-	 * hardware device override this to route those operations to the device.
-	 *
-	 * @deprecated use {@link #getCryptoCallback(AsymmetricKeyParameter)} instead
-	 * @return crypto callback
-	 * @throws PGPException if the crypto callback cannot be instantiated
-	 */
-	protected virtual BcPublicKeyCryptoCallback GetCryptoCallback() {
-		if (pgpPrivKey == null) {
-			throw new PgpException("External private key material. Overwrite this method to delegate public-key crypto operation.");
+	/// <summary>
+	/// Return the callback used for the raw private-key operations. Subclasses backing the key with a
+	/// hardware device override this to route those operations to the device.
+	/// </summary>
+	/// <value>crypto callback</value>
+	/// <exception cref="PgpException">if the crypto callback cannot be instantiated</exception>
+	/// <remarks>Deprecated. use <see cref="BcPublicKeyDataDecryptorFactory.CryptoCallback"/> instead</remarks>
+	protected virtual BcPublicKeyCryptoCallback CryptoCallback {
+		get {
+			if (pgpPrivKey == null) {
+				throw new PgpException("External private key material. Overwrite this method to delegate public-key crypto operation.");
+			}
+			return new BcPublicKeyDataDecryptorFactory.DefaultBcPublicKeyCryptoCallback(KEY_CONVERTER.GetPrivateKey(pgpPrivKey));
 		}
-		return new BcPublicKeyDataDecryptorFactory.DefaultBcPublicKeyCryptoCallback(KEY_CONVERTER.GetPrivateKey(pgpPrivKey));
 	}
 
-	/*
-	 * Return the callback used for the raw private-key operations. Subclasses backing the key with a
-	 * hardware device override this to route those operations to the device.
-	 *
-	 * @return crypto callback
-	 */
+	/// <summary>
+	/// Return the callback used for the raw private-key operations. Subclasses backing the key with a
+	/// hardware device override this to route those operations to the device.
+	/// </summary>
+	/// <returns>crypto callback</returns>
 	protected virtual BcPublicKeyCryptoCallback GetCryptoCallback(AsymmetricKeyParameter privKey) {
 		return new BcPublicKeyDataDecryptorFactory.DefaultBcPublicKeyCryptoCallback(privKey);
 	}
@@ -302,14 +295,14 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 
 		public override byte[] Decrypt(int keyAlgorithm, byte[][] pEnc) {
 			switch (keyAlgorithm) {
-			case IPublicKeyAlgorithmTags.RSA_GENERAL:
-			case IPublicKeyAlgorithmTags.RSA_ENCRYPT:
+			case IPublicKeyAlgorithmTags.RsaGeneral:
+			case IPublicKeyAlgorithmTags.RsaEncrypt:
 				return DecryptRSA(keyAlgorithm, pEnc[0]);
-			case IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT:
-			case IPublicKeyAlgorithmTags.ELGAMAL_GENERAL:
+			case IPublicKeyAlgorithmTags.ElgamalEncrypt:
+			case IPublicKeyAlgorithmTags.ElgamalGeneral:
 				return DecryptElGamal(keyAlgorithm, pEnc);
-			case IPublicKeyAlgorithmTags.MLKEM768_X25519:
-			case IPublicKeyAlgorithmTags.MLKEM1024_X448:
+			case IPublicKeyAlgorithmTags.Mlkem768X25519:
+			case IPublicKeyAlgorithmTags.Mlkem1024X448:
 				// ML-KEM.Decaps of the composite's post-quantum component: pEnc[0] is the ML-KEM
 				// ciphertext, the result the ML-KEM key share (RFC 9980 sec. 4.1.2)
 				return (new MLKemExtractor((MLKemPrivateKeyParameters)ComponentKey(true))).ExtractSecret(pEnc[0]);
@@ -319,7 +312,7 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 
 		public override byte[] Decrypt(int keyAlgorithm, AsymmetricKeyParameter peerKey) {
 			switch (keyAlgorithm) {
-			case IPublicKeyAlgorithmTags.ECDH:
+			case IPublicKeyAlgorithmTags.Ecdh:
 				return BcUtil.GetSecret(new ECDHRawAgreement(), privKey, peerKey);
 			case IPublicKeyAlgorithmTags.X25519:
 				return BcUtil.GetSecret(new X25519Agreement(), ComponentKey(false), peerKey);
@@ -329,14 +322,14 @@ public partial class BcPublicKeyDataDecryptorFactory : AbstractPublicKeyDataDecr
 			throw new PgpException("Unsupported key algorithm: " + keyAlgorithm);
 		}
 
-		/*
-		 * Return the private key to operate with: the requested component of an RFC 9980 composite key, or
-		 * the key itself when it is not composite.
-		 */
+		/// <summary>
+		/// Return the private key to operate with: the requested component of an RFC 9980 composite key, or
+		/// the key itself when it is not composite.
+		/// </summary>
 		internal AsymmetricKeyParameter ComponentKey(bool postQuantum) {
 			if (privKey is BcPgpCompositeKeyParameters) {
 				BcPgpCompositeKeyParameters comp = (BcPgpCompositeKeyParameters)privKey;
-				return postQuantum ? comp.GetPostQuantumKey() : comp.GetTraditionalKey();
+				return postQuantum ? comp.PostQuantumKey : comp.TraditionalKey;
 			}
 			if (postQuantum) {
 				throw new PgpException("ML-KEM decapsulation requires an RFC 9980 composite private key");

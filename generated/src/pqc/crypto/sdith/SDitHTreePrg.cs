@@ -3,15 +3,17 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sdith;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Tree-PRG used by SDitH-Hypercube to expand a root seed into a full binary
- * tree of seeds (see reference treeprg.c). Each child seed is derived as
- * <pre>
- *     out[i] = SHA3(prefix=HASH_TREE || salt || iteration_le16 || node_idx_le16 || parent_seed)
- * </pre>
- * truncated to seed_size bytes. The leaf-expand path expands a leaf seed plus
- * salt into (out_seed, out_rho); both are PARAM_seed_size bytes.
- */
+/// <summary>
+/// Tree-PRG used by SDitH-Hypercube to expand a root seed into a full binary
+/// tree of seeds (see reference treeprg.c). Each child seed is derived as
+/// </summary>
+/// <remarks>
+/// <code>
+///     out[i] = SHA3(prefix=HASH_TREE || salt || iteration_le16 || node_idx_le16 || parent_seed)
+/// </code>
+/// truncated to seed_size bytes. The leaf-expand path expands a leaf seed plus
+/// salt into (out_seed, out_rho); both are PARAM_seed_size bytes.
+/// </remarks>
 internal sealed partial class SDitHTreePrg {
 	private readonly int hashBits;
 
@@ -25,11 +27,11 @@ internal sealed partial class SDitHTreePrg {
 		this.salt = salt;
 	}
 
-	/*
-	 * Expands n/2 input seeds into n output seeds. Each SHA3 call emits
-	 * 2 * seedSize bytes (= the SHA3 digest size for the parameter set);
-	 * those bytes are the two children of the input seed at the same index.
-	 */
+	/// <summary>
+	/// Expands n/2 input seeds into n output seeds. Each SHA3 call emits
+	/// 2 * seedSize bytes (= the SHA3 digest size for the parameter set);
+	/// those bytes are the two children of the input seed at the same index.
+	/// </summary>
 	internal void SeedExpand(byte[] outLevel, int outOff, byte[] inLevel, int inOff, int firstTweak, int iteration, int n) {
 		if ((n & 1) != 0) {
 			throw new System.ArgumentException("n must be even");
@@ -48,11 +50,11 @@ internal sealed partial class SDitHTreePrg {
 		}
 	}
 
-	/*
-	 * Expand a leaf seed into (out_seed || out_rho). Matches sdith_tree_prg_leaf_expand.
-	 * Not used by the hypercube cat1 sign path (which absorbs leaves directly via
-	 * the engine's commitLeaf), but the reference exposes it so we keep it.
-	 */
+	/// <summary>
+	/// Expand a leaf seed into (out_seed || out_rho). Matches sdith_tree_prg_leaf_expand.
+	/// Not used by the hypercube cat1 sign path (which absorbs leaves directly via
+	/// the engine's commitLeaf), but the reference exposes it so we keep it.
+	/// </summary>
 	internal void LeafExpand(byte[] inSeed, int inSeedOff, byte[] outSeed, int outSeedOff, byte[] outRho, int outRhoOff, int rhoSize) {
 		byte[] @in = new byte[seedSize + salt.Length];
 		JavaSystem.Arraycopy(inSeed, inSeedOff, @in, 0, seedSize);

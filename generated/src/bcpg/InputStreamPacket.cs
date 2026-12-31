@@ -2,15 +2,13 @@ namespace Org.BouncyCastle.Bcpg;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A block of data associated with other packets in a PGP object stream.
- */
+/// <summary>A block of data associated with other packets in a PGP object stream.</summary>
 public partial class InputStreamPacket : Packet {
 	private BcpgInputStream @in;
 
 	// it's unlikely this is being used, but just in case we'll mark
 	// unknown inputs as reserved.
-	public InputStreamPacket(BcpgInputStream @in) : base(IPacketTags.RESERVED) {
+	public InputStreamPacket(BcpgInputStream @in) : base(IPacketTags.Reserved) {
 		this.@in = @in;
 	}
 
@@ -21,12 +19,11 @@ public partial class InputStreamPacket : Packet {
 		this.@in = @in;
 	}
 
-	/*
-	 * Obtains an input stream to read the contents of the packet.
-	 *
-	 * @return the data in this packet.
-	 */
-	public virtual BcpgInputStream GetInputStream() {
-		return @in;
+	/// <summary>Obtains an input stream to read the contents of the packet.</summary>
+	/// <value>the data in this packet.</value>
+	public virtual BcpgInputStream InputStream {
+		get {
+			return @in;
+		}
 	}
 }

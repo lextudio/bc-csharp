@@ -39,13 +39,12 @@ public partial class CertReqMessages : Asn1Encodable {
 		return result;
 	}
 
-	/*
-	 * <pre>
-	 * CertReqMessages ::= SEQUENCE SIZE (1..MAX) OF CertReqMsg
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// CertReqMessages ::= SEQUENCE SIZE (1..MAX) OF CertReqMsg
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return content;
 	}

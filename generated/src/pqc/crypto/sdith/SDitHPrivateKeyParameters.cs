@@ -4,18 +4,19 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
-/*
- * SDitH private key, in the same expanded form that the reference KAT files
- * write out (sdith_full_key_t).
- * <p>
- * Layout:
- * <pre>
- *   H_a_seed (seedSize)  ||  y (m-k)  ||  s_A (k)  ||  q_poly (d * w/d)  ||  p_poly (d * w/d)
- * </pre>
- * The {@code mSeed} is held alongside the expanded key whenever it is known
- * (after keygen); when reconstructed from a flat encoded blob we have only the
- * expanded data and {@link #getSeed()} returns {@code null}.
- */
+/// <summary>
+/// SDitH private key, in the same expanded form that the reference KAT files
+/// write out (sdith_full_key_t).
+/// </summary>
+/// <remarks>
+/// Layout:
+/// <code>
+///   H_a_seed (seedSize)  ||  y (m-k)  ||  s_A (k)  ||  q_poly (d * w/d)  ||  p_poly (d * w/d)
+/// </code>
+/// The <c>mSeed</c> is held alongside the expanded key whenever it is known
+/// (after keygen); when reconstructed from a flat encoded blob we have only the
+/// expanded data and <see cref="SDitHPrivateKeyParameters.GetSeed"/> returns <c>null</c>.
+/// </remarks>
 public partial class SDitHPrivateKeyParameters : AsymmetricKeyParameter {
 	private readonly SDitHParameters parameters;
 
@@ -32,10 +33,10 @@ public partial class SDitHPrivateKeyParameters : AsymmetricKeyParameter {
 	private readonly byte[] pPoly;
 
 	public SDitHPrivateKeyParameters(SDitHParameters parameters, byte[] mSeed, byte[] hASeed, byte[] y, byte[] sA, byte[] qPoly, byte[] pPoly) : base(true) {
-		int k = parameters.GetK();
-		int ySize = parameters.GetYSize();
-		int qpSize = parameters.GetD() * parameters.GetWd();
-		if (hASeed.Length != parameters.GetSeedSize() || y.Length != ySize) {
+		int k = parameters.K;
+		int ySize = parameters.YSize;
+		int qpSize = parameters.D * parameters.Wd;
+		if (hASeed.Length != parameters.SeedSize || y.Length != ySize) {
 			throw new System.ArgumentException("compressed pubkey component length mismatch");
 		}
 		if (sA.Length != k || qPoly.Length != qpSize || pPoly.Length != qpSize) {
@@ -51,11 +52,11 @@ public partial class SDitHPrivateKeyParameters : AsymmetricKeyParameter {
 	}
 
 	public SDitHPrivateKeyParameters(SDitHParameters parameters, byte[] encoded) : base(true) {
-		int seedSize = parameters.GetSeedSize();
-		int ySize = parameters.GetYSize();
-		int k = parameters.GetK();
-		int d = parameters.GetD();
-		int wd = parameters.GetWd();
+		int seedSize = parameters.SeedSize;
+		int ySize = parameters.YSize;
+		int k = parameters.K;
+		int d = parameters.D;
+		int wd = parameters.Wd;
 		int qpSize = d * wd;
 		int expected = seedSize + ySize + k + qpSize + qpSize;
 		if (encoded.Length != expected) {
@@ -74,7 +75,7 @@ public partial class SDitHPrivateKeyParameters : AsymmetricKeyParameter {
 		// C struct's row-major sdith_full_key_t layout).
 		// Threshold reference packs (q[0] || p[0] || q[1] || p[1] || ...) per
 		// chunk (matches serialize_instance_solution in witness.c).
-		if (parameters.GetVariant() == SDitHParameters.VARIANT_THRESHOLD) {
+		if (parameters.Variant == SDitHParameters.VariantThreshold) {
 			this.qPoly = new byte[qpSize];
 			this.pPoly = new byte[qpSize];
 			for (int chunk = 0; chunk < d; ++chunk) {
@@ -96,9 +97,9 @@ public partial class SDitHPrivateKeyParameters : AsymmetricKeyParameter {
 	}
 
 	public virtual byte[] GetEncoded() {
-		if (parameters.GetVariant() == SDitHParameters.VARIANT_THRESHOLD) {
-			int d = parameters.GetD();
-			int wd = parameters.GetWd();
+		if (parameters.Variant == SDitHParameters.VariantThreshold) {
+			int d = parameters.D;
+			int wd = parameters.Wd;
 			byte[][] parts = new byte[3 + 2 * d][];
 			parts[0] = hASeed;
 			parts[1] = y;
@@ -117,24 +118,32 @@ public partial class SDitHPrivateKeyParameters : AsymmetricKeyParameter {
 		return Arrays.Clone(mSeed);
 	}
 
-	public virtual byte[] GetHASeed() {
-		return Arrays.Clone(hASeed);
+	public virtual byte[] HASeed {
+		get {
+			return Arrays.Clone(hASeed);
+		}
 	}
 
 	public virtual byte[] GetY() {
 		return Arrays.Clone(y);
 	}
 
-	public virtual byte[] GetSA() {
-		return Arrays.Clone(sA);
+	public virtual byte[] SA {
+		get {
+			return Arrays.Clone(sA);
+		}
 	}
 
-	public virtual byte[] GetQPoly() {
-		return Arrays.Clone(qPoly);
+	public virtual byte[] QPoly {
+		get {
+			return Arrays.Clone(qPoly);
+		}
 	}
 
-	public virtual byte[] GetPPoly() {
-		return Arrays.Clone(pPoly);
+	public virtual byte[] PPoly {
+		get {
+			return Arrays.Clone(pPoly);
+		}
 	}
 
 	public virtual SDitHPublicKeyParameters GetPublicKeyParameters() {

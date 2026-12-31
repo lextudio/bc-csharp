@@ -9,18 +9,19 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using EvidenceRecord = Org.BouncyCastle.Asn1.Tsp.EvidenceRecord;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5544">RFC 5544</a>:
- * Binding Documents with Time-Stamps; Evidence object.
- * <p>
- * <pre>
- * Evidence ::= CHOICE {
- *     tstEvidence    [0] TimeStampTokenEvidence,   -- see RFC 3161
- *     ersEvidence    [1] EvidenceRecord,           -- see RFC 4998
- *     otherEvidence  [2] OtherEvidence
- * }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5544">RFC 5544</see>:
+/// Binding Documents with Time-Stamps; Evidence object.
+/// </summary>
+/// <remarks>
+/// <code>
+/// Evidence ::= CHOICE {
+///     tstEvidence    [0] TimeStampTokenEvidence,   -- see RFC 3161
+///     ersEvidence    [1] EvidenceRecord,           -- see RFC 4998
+///     otherEvidence  [2] OtherEvidence
+/// }
+/// </code>
+/// </remarks>
 public partial class Evidence : Asn1Encodable, IAsn1Choice {
 	private TimeStampTokenEvidence tstEvidence;
 
@@ -51,18 +52,16 @@ public partial class Evidence : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Return an Evidence object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> {@link Evidence} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1TaggedObject#getInstance(java.lang.Object) ASN1TaggedObject} input formats with Evidence data inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an Evidence object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> <see cref="Evidence"/> object
+	/// </description></item><item><description> <see cref="Asn1TaggedObject.GetInstance">ASN1TaggedObject</see> input formats with Evidence data inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static Evidence GetInstance(object obj) {
 		if (obj == null || obj is Evidence) {
 			return (Evidence)obj;
@@ -77,7 +76,7 @@ public partial class Evidence : Asn1Encodable, IAsn1Choice {
 		if (!@explicit) {
 			throw new System.ArgumentException("choice item must be explicitly tagged");
 		}
-		return GetInstance(obj.GetExplicitBaseObject());
+		return GetInstance(obj.ExplicitBaseObject);
 	}
 
 	public virtual TimeStampTokenEvidence TstEvidence {

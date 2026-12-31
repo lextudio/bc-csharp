@@ -3,17 +3,14 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Basic output stream.
- */
+/// <summary>Basic output stream.</summary>
 public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionAlgorithmTags {
-	/*
-	 * If the argument is a {@link BCPGOutputStream}, return it.
-	 * Otherwise wrap it in a {@link BCPGOutputStream} and then return the result.
-	 *
-	 * @param out output stream
-	 * @return BCPGOutputStream
-	 */
+	/// <summary>
+	/// If the argument is a <see cref="BcpgOutputStream"/>, return it.
+	/// Otherwise wrap it in a <see cref="BcpgOutputStream"/> and then return the result.
+	/// </summary>
+	/// <param name="out">output stream</param>
+	/// <returns>BCPGOutputStream</returns>
 	public static BcpgOutputStream Wrap(OutputStream @out) {
 		if (@out is BcpgOutputStream) {
 			return (BcpgOutputStream)@out;
@@ -39,23 +36,21 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 	private const int MIN_PARTIAL_BUFFER_SIZE = 512;
 
 	// RFC 9580 sec. 4.2.1.4: first partial length at least 512 octets
-	/*
-	 * Base constructor - generate a PGP protocol encoding with old-style packets whenever
-	 * there is an alternative for backwards compatibility.
-	 *
-	 * @param out output stream to write encoded data to.
-	 */
+	/// <summary>
+	/// Base constructor - generate a PGP protocol encoding with old-style packets whenever
+	/// there is an alternative for backwards compatibility.
+	/// </summary>
+	/// <param name="out">output stream to write encoded data to.</param>
 	public BcpgOutputStream(System.IO.Stream @out) : this(Org.BouncyCastle.Sharpen.OutputStream.From(@out), PacketFormat.Roundtrip) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 	}
 
-	/*
-	 * Base constructor specifying whether to use packets in the new format
-	 * wherever possible.
-	 *
-	 * @param out           output stream to write encoded data to.
-	 * @param newFormatOnly true if use new format packets, false if backwards compatible preferred.
-	 */
+	/// <summary>
+	/// Base constructor specifying whether to use packets in the new format
+	/// wherever possible.
+	/// </summary>
+	/// <param name="out">output stream to write encoded data to.</param>
+	/// <param name="newFormatOnly">true if use new format packets, false if backwards compatible preferred.</param>
 	public BcpgOutputStream(System.IO.Stream @out, bool newFormatOnly) : this(Org.BouncyCastle.Sharpen.OutputStream.From(@out), newFormatOnly ? PacketFormat.Current : PacketFormat.Roundtrip) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 	}
@@ -66,11 +61,8 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 		this.packetFormat = packetFormat;
 	}
 
-	/*
-	 * Create a stream representing an old style partial object.
-	 *
-	 * @param tag the packet tag for the object.
-	 */
+	/// <summary>Create a stream representing an old style partial object.</summary>
+	/// <param name="tag">the packet tag for the object.</param>
 	public BcpgOutputStream(System.IO.Stream @out, global::Org.BouncyCastle.Bcpg.PacketTag tag) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		int tag_ = ((int)tag);
@@ -79,15 +71,8 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 		this.WriteHeader(tag_, true, true, 0);
 	}
 
-	/*
-	 * Create a stream representing a general packet.
-	 *
-	 * @param out
-	 * @param tag
-	 * @param length
-	 * @param oldFormat
-	 * @throws IOException
-	 */
+	/// <summary>Create a stream representing a general packet.</summary>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public BcpgOutputStream(System.IO.Stream @out, global::Org.BouncyCastle.Bcpg.PacketTag tag, long length, bool oldFormat) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		int tag_ = ((int)tag);
@@ -105,11 +90,7 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 		}
 	}
 
-	/*
-	 * @param tag
-	 * @param length
-	 * @throws IOException
-	 */
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public BcpgOutputStream(System.IO.Stream @out, global::Org.BouncyCastle.Bcpg.PacketTag tag, long length) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		int tag_ = ((int)tag);
@@ -118,18 +99,16 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 		this.WriteHeader(tag_, false, false, length);
 	}
 
-	/*
-	 * Create a new style partial input stream buffered into chunks.
-	 * <p>
-	 * RFC 9580 sec. 4.2.1.4 requires the first partial body length to be at least 512 octets, so a buffer shorter than
-	 * that is not used and a 512 byte one is allocated in its place.
-	 * </p>
-	 *
-	 * @param out    output stream to write to.
-	 * @param tag    packet tag.
-	 * @param buffer size of chunks making up the packet.
-	 * @throws IOException
-	 */
+	/// <summary>Create a new style partial input stream buffered into chunks.</summary>
+	/// <param name="out">output stream to write to.</param>
+	/// <param name="tag">packet tag.</param>
+	/// <param name="buffer">size of chunks making up the packet.</param>
+	/// <remarks>
+	/// <para>
+	/// RFC 9580 sec. 4.2.1.4 requires the first partial body length to be at least 512 octets, so a buffer shorter than
+	/// that is not used and a 512 byte one is allocated in its place.
+	/// </para><para>Throws <c>IOException</c> </para>
+	/// </remarks>
 	public BcpgOutputStream(System.IO.Stream @out, global::Org.BouncyCastle.Bcpg.PacketTag tag, byte[] buffer) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		int tag_ = ((int)tag);
@@ -247,40 +226,35 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 		}
 	}
 
-	/*
-	 * Write a packet to the stream.
-	 * @param p packet
-	 * @throws IOException
-	 */
+	/// <summary>Write a packet to the stream.</summary>
+	/// <param name="p">packet</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void WritePacket(ContainedPacket p) {
 		p.Encode(this);
 	}
 
-	/*
-	 * Write a packet.
-	 * The packet format will be chosen primarily based on {@link #packetFormat}.
-	 * If {@link #packetFormat} is {@link PacketFormat#CURRENT}, the packet will be encoded using the new format.
-	 * If it is {@link PacketFormat#LEGACY}, the packet will use the old encoding format.
-	 * If it is {@link PacketFormat#ROUNDTRIP}, then the format will be determined by objectPrefersNewPacketFormat.
-	 *
-	 * @param objectPrefersNewPacketFormat whether the packet prefers to be encoded using the new packet format
-	 * @param tag packet tag
-	 * @param body packet body
-	 * @throws IOException
-	 */
+	/// <summary>
+	/// Write a packet.
+	/// The packet format will be chosen primarily based on <c>packetFormat</c>.
+	/// If <c>packetFormat</c> is <see cref="PacketFormat.Current"/>, the packet will be encoded using the new format.
+	/// If it is <see cref="PacketFormat.Legacy"/>, the packet will use the old encoding format.
+	/// If it is <see cref="PacketFormat.Roundtrip"/>, then the format will be determined by objectPrefersNewPacketFormat.
+	/// </summary>
+	/// <param name="objectPrefersNewPacketFormat">whether the packet prefers to be encoded using the new packet format</param>
+	/// <param name="tag">packet tag</param>
+	/// <param name="body">packet body</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	internal virtual void WritePacket(bool objectPrefersNewPacketFormat, int tag, byte[] body) {
 		bool oldPacketFormat = packetFormat == PacketFormat.Legacy || (packetFormat == PacketFormat.Roundtrip && !objectPrefersNewPacketFormat);
 		this.WriteHeader(tag, oldPacketFormat, false, body.Length);
 		this.Write(body);
 	}
 
-	/*
-	 * Write a packet, forcing the packet format to be either old or new.
-	 * @param tag packet tag
-	 * @param body packet body
-	 * @param oldFormat if true, old format is forced, else force new format
-	 * @throws IOException
-	 */
+	/// <summary>Write a packet, forcing the packet format to be either old or new.</summary>
+	/// <param name="tag">packet tag</param>
+	/// <param name="body">packet body</param>
+	/// <param name="oldFormat">if true, old format is forced, else force new format</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	internal virtual void WritePacket(int tag, byte[] body, bool oldFormat) {
 		this.WriteHeader(tag, oldFormat, false, body.Length);
 		this.Write(body);
@@ -290,16 +264,12 @@ public partial class BcpgOutputStream : OutputStream, IPacketTags, ICompressionA
 		o.Encode(this);
 	}
 
-	/*
-	 * Flush the underlying stream.
-	 */
+	/// <summary>Flush the underlying stream.</summary>
 	public override void Flush() {
 		@out.Flush();
 	}
 
-	/*
-	 * Finish writing out the current packet without closing the underlying stream.
-	 */
+	/// <summary>Finish writing out the current packet without closing the underlying stream.</summary>
 	public virtual void Finish() {
 		if (partialBuffer != null) {
 			PartialFlush(true);

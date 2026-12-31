@@ -6,19 +6,20 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 
-/*
- * Element of F_p12 = F_p4[w]/(w^3 - v), i.e. w^3 = v, for SM9 (GM/T 0044.5-2016,
- * 1-2-4-12 tower). This is the pairing target group G_T. Written a + b*w + c*w^2
- * with a the low and c the high (w^2-coefficient) dimension, a, b, c in
- * {@link Fp4}. Immutable: its ninety-six limbs, a's, b's and then c's, are not changed once it is
- * made.
- * <p>
- * The arithmetic is {@link Fp}'s, on fixed-width limbs, and runs the same instructions whatever the
- * values it is given; the static methods compute on elements held in int arrays, as {@link Fp4}'s
- * do. The products and squares form the products in F_q their formulas call for in full, as wide
- * values - see {@link Fp#WIDE} - add and subtract them into each of the twelve coefficients of their
- * result unreduced, and reduce each coefficient once.
- */
+/// <summary>
+/// Element of F_p12 = F_p4[w]/(w^3 - v), i.e. w^3 = v, for SM9 (GM/T 0044.5-2016,
+/// 1-2-4-12 tower). This is the pairing target group G_T. Written a + b*w + c*w^2
+/// with a the low and c the high (w^2-coefficient) dimension, a, b, c in
+/// <see cref="Fp4"/>. Immutable: its ninety-six limbs, a's, b's and then c's, are not changed once it is
+/// made.
+/// </summary>
+/// <remarks>
+/// The arithmetic is <see cref="Fp"/>'s, on fixed-width limbs, and runs the same instructions whatever the
+/// values it is given; the static methods compute on elements held in int arrays, as <see cref="Fp4"/>'s
+/// do. The products and squares form the products in F_q their formulas call for in full, as wide
+/// values - see <c>Fp.WIDE</c> - add and subtract them into each of the twelve coefficients of their
+/// result unreduced, and reduce each coefficient once.
+/// </remarks>
 public partial class Fp12 {
 	internal const int SIZE = 3 * Fp4.SIZE;
 
@@ -108,17 +109,17 @@ public partial class Fp12 {
 	//        sqr(limbs, 0, z, 0, new int[SQR_SCRATCH], 0);
 	//        return new Fp12(z);
 	//    }
-	/*
-	 * The square of an element of the cyclotomic subgroup, the subgroup of F_p12^* of order
-	 * q^4 - q^2 + 1, which holds G_T and the (q^6 - 1)(q^2 + 1)-th power of every non-zero element -
-	 * so every value the final exponentiation goes on to exponentiate. There, by Granger and Scott's
-	 * formula,
-	 * (a + b w + c w^2)^2 = (3a^2 - 2 conj(a)) + (3c^2 v + 2 conj(b)) w + (3b^2 - 2 conj(c)) w^2,
-	 * where conj(x + y v) = x - y v is the q^2-power Frobenius of F_p4: three F_p4 squarings where
-	 * {@link #sqr} takes two F_p4 products and three squarings. For any other element - one of
-	 * order dividing q^6 + 1, as f^(q^6 - 1) is, included - the result is not its square, so
-	 * {@link #sqr} stays the general squaring the Miller loop needs.
-	 */
+	/// <summary>
+	/// The square of an element of the cyclotomic subgroup, the subgroup of F_p12^* of order
+	/// q^4 - q^2 + 1, which holds G_T and the (q^6 - 1)(q^2 + 1)-th power of every non-zero element -
+	/// so every value the final exponentiation goes on to exponentiate. There, by Granger and Scott's
+	/// formula,
+	/// (a + b w + c w^2)^2 = (3a^2 - 2 conj(a)) + (3c^2 v + 2 conj(b)) w + (3b^2 - 2 conj(c)) w^2,
+	/// where conj(x + y v) = x - y v is the q^2-power Frobenius of F_p4: three F_p4 squarings where
+	/// <c>sqr</c> takes two F_p4 products and three squarings. For any other element - one of
+	/// order dividing q^6 + 1, as f^(q^6 - 1) is, included - the result is not its square, so
+	/// <c>sqr</c> stays the general squaring the Miller loop needs.
+	/// </summary>
 	internal virtual Fp12 CyclotomicSquare() {
 		return CyclotomicSquare(new int[CYCLOTOMIC_SQR_SCRATCH]);
 	}
@@ -158,9 +159,7 @@ public partial class Fp12 {
 	//        }
 	//        return new Fp12(z);
 	//    }
-	/*
-	 * The coefficient of w^i, i being 0, 1 or 2.
-	 */
+	/// <summary>The coefficient of w^i, i being 0, 1 or 2.</summary>
 	internal virtual Fp4 Coefficient(int i) {
 		return new Fp4(Arrays.CopyOfRange(limbs, i * Fp4.SIZE, (i + 1) * Fp4.SIZE));
 	}
@@ -180,13 +179,13 @@ public partial class Fp12 {
 		return new Fp12(t0.Multiply(ni), t1.Multiply(ni), t2.Multiply(ni));
 	}
 
-	/*
-	 * Variable-time exponentiation, for PUBLIC exponents only; the pairing's final exponentiation
-	 * does not call it, raising to the BN parameter t through a chain of its own. For secret
-	 * exponents use {@link #powSecure}. The base must lie in the cyclotomic subgroup, as G_T and
-	 * every value the final exponentiation exponentiates do, since the squaring is
-	 * {@link #cyclotomicSquare}.
-	 */
+	/// <summary>
+	/// Variable-time exponentiation, for PUBLIC exponents only; the pairing's final exponentiation
+	/// does not call it, raising to the BN parameter t through a chain of its own. For secret
+	/// exponents use <see cref="Fp12.PowSecure"/>. The base must lie in the cyclotomic subgroup, as G_T and
+	/// every value the final exponentiation exponentiates do, since the squaring is
+	/// <c>cyclotomicSquare</c>.
+	/// </summary>
 	public virtual Fp12 Pow(BigInteger e) {
 		if (e.Signum() < 0) {
 			// the loop reads e's bits and so took a negative exponent as its magnitude, returning
@@ -208,56 +207,58 @@ public partial class Fp12 {
 		return r;
 	}
 
-	/*
-	 * Exponentiation by a SECRET exponent, a signing nonce or an ephemeral secret, as in w = g^r,
-	 * of a base that can change from call to call - for SM9, the pairing value each key exchange
-	 * forms with its peer's value and raises to its ephemeral. The exponent is split into four,
-	 * whose bits are read together, a column at a time from the top: each column squares the
-	 * running value once and multiplies in an entry of a table of sixteen, the same steps whatever
-	 * the bits are, and each entry is read out of the table in full, so that neither the operations
-	 * nor the memory they read depend on the exponent - eighty-one squarings and eighty-one
-	 * products, and seven more products for the table, where windows of four bits over the exponent
-	 * blinded into 320 bits would take 316 squarings and ninety-four products. Unlike {@link #pow},
-	 * it does not leak the exponent's Hamming weight or individual bits. The exponent must satisfy
-	 * 0 &lt;= e &lt; N (every SM9 secret exponent is reduced mod the group order N), and <b>the
-	 * base must lie in the order-N subgroup of G_T</b>, which every value SM9 raises to a secret
-	 * power does - each is an R-ate pairing result, and the final exponentiation puts it there.
-	 * <p>
-	 * The split is Galbraith and Scott's. Raising to q is a Frobenius map, a handful of products in
-	 * F_q, and on the order-N subgroup it is raising to LAMBDA = q mod N = 6t^2, so g^e is the
-	 * product of g^k0, (g^q)^k1, (g^(q^2))^k2 and (g^(q^3))^k3 for any four exponents with
-	 * k0 + k1 LAMBDA + k2 LAMBDA^2 + k3 LAMBDA^3 = e mod N; {@code decompose} forms four below 2^82
-	 * from e and a random draw. They are read in Faz-Hernandez, Longa and Sanchez's sign-aligned
-	 * columns: k0 is odd and its digits are 1 or -1, the top one 1, and the digits of the other
-	 * three are 0 or the digit of k0 in the same column - see {@code recode}. So entry v + 8s of the
-	 * table, for v = v1 + 2v2 + 4v3 and s = 0 or 1, is (g g^(q v1) g^(q^2 v2) g^(q^3 v3))^(1 - 2s),
-	 * and each column reads the entry its digits of k1, k2 and k3 pick out, with s = 1 where its
-	 * digit of k0 is -1: the inverse of an element of the subgroup is its conjugate, so the last
-	 * eight entries are the conjugates of the first eight. Every entry carries g or its inverse, so
-	 * none is 1, an element all but one of whose twelve coefficients are 0.
-	 * <p>
-	 * A random multiple of N added to e, as the other secret exponentiations and multiplications
-	 * blind their secret, would not change the four exponents - the split of e + rN is the split of
-	 * e - so decompose blinds the split itself, with random multiples of four vectors that stand for
-	 * 0 mod N: sixty-three random bits, as many as {@code SM9Curve.blind} draws for its multiple of N,
-	 * and the columns differ from call to call whatever e is. They take the same steps whatever e is
-	 * as well, from a top column whose digit of k0 is 1, so that no column spends its steps on the
-	 * running value 1.
-	 * <p>
-	 * The blinding leaves each running value a power of the base fixed by the columns already taken,
-	 * so anyone who knows the base could work out, column by column, the value each step is given.
-	 * So the table's entries carry a random non-zero m in F_q drawn for the call - the Frobenius
-	 * fixes m, so the conjugates carry it too - and the running value carries a factor f of F_q,
-	 * starting at m: the square {@link #cyclotomicSqr} forms of f y carries f^2, and a product with an
-	 * entry carries f m, so f is updated with each step and divided out once at the end. Every value
-	 * the exponentiation works on carries a factor no two calls share, as the Miller loop's values do.
-	 * <p>
-	 * Reading the table in full still leaves one step of each column's scan depending on the
-	 * column's bits: the one that moves its entry into place, the only step that moves any words. So
-	 * each column's scan starts at an entry drawn at random for it, one byte each of an
-	 * eighty-two-byte draw the call makes, and wraps round, and the value it reads into is cleared
-	 * first - see {@link #lookup}.
-	 */
+	/// <summary>
+	/// Exponentiation by a SECRET exponent, a signing nonce or an ephemeral secret, as in w = g^r,
+	/// of a base that can change from call to call - for SM9, the pairing value each key exchange
+	/// forms with its peer's value and raises to its ephemeral. The exponent is split into four,
+	/// whose bits are read together, a column at a time from the top: each column squares the
+	/// running value once and multiplies in an entry of a table of sixteen, the same steps whatever
+	/// the bits are, and each entry is read out of the table in full, so that neither the operations
+	/// nor the memory they read depend on the exponent - eighty-one squarings and eighty-one
+	/// products, and seven more products for the table, where windows of four bits over the exponent
+	/// blinded into 320 bits would take 316 squarings and ninety-four products. Unlike <see cref="Fp12.Pow"/>,
+	/// it does not leak the exponent's Hamming weight or individual bits. The exponent must satisfy
+	/// 0 &lt;= e &lt; N (every SM9 secret exponent is reduced mod the group order N), and the
+	/// base must lie in the order-N subgroup of G_T, which every value SM9 raises to a secret
+	/// power does - each is an R-ate pairing result, and the final exponentiation puts it there.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The split is Galbraith and Scott's. Raising to q is a Frobenius map, a handful of products in
+	/// F_q, and on the order-N subgroup it is raising to LAMBDA = q mod N = 6t^2, so g^e is the
+	/// product of g^k0, (g^q)^k1, (g^(q^2))^k2 and (g^(q^3))^k3 for any four exponents with
+	/// k0 + k1 LAMBDA + k2 LAMBDA^2 + k3 LAMBDA^3 = e mod N; <c>decompose</c> forms four below 2^82
+	/// from e and a random draw. They are read in Faz-Hernandez, Longa and Sanchez's sign-aligned
+	/// columns: k0 is odd and its digits are 1 or -1, the top one 1, and the digits of the other
+	/// three are 0 or the digit of k0 in the same column - see <c>recode</c>. So entry v + 8s of the
+	/// table, for v = v1 + 2v2 + 4v3 and s = 0 or 1, is (g g^(q v1) g^(q^2 v2) g^(q^3 v3))^(1 - 2s),
+	/// and each column reads the entry its digits of k1, k2 and k3 pick out, with s = 1 where its
+	/// digit of k0 is -1: the inverse of an element of the subgroup is its conjugate, so the last
+	/// eight entries are the conjugates of the first eight. Every entry carries g or its inverse, so
+	/// none is 1, an element all but one of whose twelve coefficients are 0.
+	/// </para><para>
+	/// A random multiple of N added to e, as the other secret exponentiations and multiplications
+	/// blind their secret, would not change the four exponents - the split of e + rN is the split of
+	/// e - so decompose blinds the split itself, with random multiples of four vectors that stand for
+	/// 0 mod N: sixty-three random bits, as many as <c>SM9Curve.blind</c> draws for its multiple of N,
+	/// and the columns differ from call to call whatever e is. They take the same steps whatever e is
+	/// as well, from a top column whose digit of k0 is 1, so that no column spends its steps on the
+	/// running value 1.
+	/// </para><para>
+	/// The blinding leaves each running value a power of the base fixed by the columns already taken,
+	/// so anyone who knows the base could work out, column by column, the value each step is given.
+	/// So the table's entries carry a random non-zero m in F_q drawn for the call - the Frobenius
+	/// fixes m, so the conjugates carry it too - and the running value carries a factor f of F_q,
+	/// starting at m: the square <c>cyclotomicSqr</c> forms of f y carries f^2, and a product with an
+	/// entry carries f m, so f is updated with each step and divided out once at the end. Every value
+	/// the exponentiation works on carries a factor no two calls share, as the Miller loop's values do.
+	/// </para><para>
+	/// Reading the table in full still leaves one step of each column's scan depending on the
+	/// column's bits: the one that moves its entry into place, the only step that moves any words. So
+	/// each column's scan starts at an entry drawn at random for it, one byte each of an
+	/// eighty-two-byte draw the call makes, and wraps round, and the value it reads into is cleared
+	/// first - see <c>lookup</c>.</para>
+	/// </remarks>
 	public virtual Fp12 PowSecure(BigInteger e) {
 		if (e.Signum() < 0 || e.CompareTo(Sm9Curve.N) >= 0) {
 			// the javadoc's 0 <= e < N was a precondition nothing enforced: a wider exponent was
@@ -269,7 +270,7 @@ public partial class Fp12 {
 		int[] m = new int[Fp.SIZE];
 		int[] table = null;
 		try {
-			Fp.RandomNonZero(CryptoServicesRegistrar.GetSecureRandom(), m, 0);
+			Fp.RandomNonZero(CryptoServicesRegistrar.SecureRandom, m, 0);
 			table = SplitTable(m);
 			return SplitPower(table, m, k);
 		}
@@ -313,31 +314,33 @@ public partial class Fp12 {
 
 	private const long M = 0xFFFFFFFFL;
 
-	/*
-	 * Four exponents k0, k1, k2 and k3 with k0 + k1 LAMBDA + k2 LAMBDA^2 + k3 LAMBDA^3 = e mod N,
-	 * for LAMBDA = q mod N, k0 odd and below 2^82 and the others non-negative and below 2^81, each
-	 * as three 32-bit words, least significant first - those {@link #powSecure} reads - formed from
-	 * e, below N, and a random draw, in the same steps whatever e and the draw are.
-	 * <p>
-	 * The rows of SPLIT_BASIS stand for 0 mod N: b_i0 + b_i1 LAMBDA + b_i2 LAMBDA^2 + b_i3 LAMBDA^3
-	 * = 0 mod N, and they form a basis of the lattice of all such vectors, whose entries are at most
-	 * 2t + 1 in magnitude. (e, 0, 0, 0) is sum_i y_i b_i for y_i = e a_i / N, a_i as for
-	 * SPLIT_ROUNDING, and, taking c_i as floor((e G_i + 2^319) / 2^320) for G_i = round(2^320 a_i / N),
-	 * within 1/2 + 2^-65 of y_i, (e, 0, 0, 0) - sum_i c_i b_i stands for e and has coordinates no
-	 * larger in magnitude than 1/2 + 2^-65 times the sum of the magnitudes in their column of the
-	 * basis: 3.5t + 2, 1.5t + 1, 2.5t + 1 and 2t + 1 (Babai's rounding).
-	 * <p>
-	 * To that, (SPLIT_OFFSETS[i] + r_i) b_i is added for each row, for sixteen bits r_i drawn for
-	 * the row, which leaves what the exponents stand for as it is, the rows standing for 0 mod N: the
-	 * offsets make every coordinate non-negative, whatever e and r are, with k0 below 2^82 and the
-	 * others below 2^81. The lowest bit of r_0 is not drawn but set where k0 would otherwise be even,
-	 * b0's first coordinate being odd: sixty-three random bits in all, and the map from the r_i to the
-	 * four exponents is one to one, the rows being independent. The coordinates are formed mod 2^96,
-	 * three words, which holds them exactly, and c_i mod 2^96 is words 10 to 12 of e G_i + 2^319.
-	 */
+	/// <summary>
+	/// Four exponents k0, k1, k2 and k3 with k0 + k1 LAMBDA + k2 LAMBDA^2 + k3 LAMBDA^3 = e mod N,
+	/// for LAMBDA = q mod N, k0 odd and below 2^82 and the others non-negative and below 2^81, each
+	/// as three 32-bit words, least significant first - those <see cref="Fp12.PowSecure"/> reads - formed from
+	/// e, below N, and a random draw, in the same steps whatever e and the draw are.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The rows of SPLIT_BASIS stand for 0 mod N: b_i0 + b_i1 LAMBDA + b_i2 LAMBDA^2 + b_i3 LAMBDA^3
+	/// = 0 mod N, and they form a basis of the lattice of all such vectors, whose entries are at most
+	/// 2t + 1 in magnitude. (e, 0, 0, 0) is sum_i y_i b_i for y_i = e a_i / N, a_i as for
+	/// SPLIT_ROUNDING, and, taking c_i as floor((e G_i + 2^319) / 2^320) for G_i = round(2^320 a_i / N),
+	/// within 1/2 + 2^-65 of y_i, (e, 0, 0, 0) - sum_i c_i b_i stands for e and has coordinates no
+	/// larger in magnitude than 1/2 + 2^-65 times the sum of the magnitudes in their column of the
+	/// basis: 3.5t + 2, 1.5t + 1, 2.5t + 1 and 2t + 1 (Babai's rounding).
+	/// </para><para>
+	/// To that, (SPLIT_OFFSETS[i] + r_i) b_i is added for each row, for sixteen bits r_i drawn for
+	/// the row, which leaves what the exponents stand for as it is, the rows standing for 0 mod N: the
+	/// offsets make every coordinate non-negative, whatever e and r are, with k0 below 2^82 and the
+	/// others below 2^81. The lowest bit of r_0 is not drawn but set where k0 would otherwise be even,
+	/// b0's first coordinate being odd: sixty-three random bits in all, and the map from the r_i to the
+	/// four exponents is one to one, the rows being independent. The coordinates are formed mod 2^96,
+	/// three words, which holds them exactly, and c_i mod 2^96 is words 10 to 12 of e G_i + 2^319.</para>
+	/// </remarks>
 	private static int[][] Decompose(BigInteger e) {
 		byte[] draw = new byte[8];
-		CryptoServicesRegistrar.GetSecureRandom().NextBytes(draw);
+		CryptoServicesRegistrar.SecureRandom.NextBytes(draw);
 		int[] x = ((int[])(object)Nat.FromBigInteger(256, e));
 		int[] zz = new int[16];
 		int[] d = new int[SPLIT_WORDS];
@@ -379,18 +382,19 @@ public partial class Fp12 {
 		return k;
 	}
 
-	/*
-	 * Rewrites the exponents {@link #decompose} forms, in place, as the digits of their
-	 * sign-aligned columns: k0 as S, whose bit c is set for each column c below the top one in which
-	 * the digit of k0 is -1, and each other k_j as D_j = (k_j + S) xor S, whose bit c is set where
-	 * the digit of k_j in column c is not 0, and so is the digit of k0.
-	 * <p>
-	 * The digit of k0 in the top column is 1, and in each column c below it 2 b_(c + 1) - 1, for bit
-	 * b_(c + 1) of k0: the digits add up to k0 - b_0 + 1 = k0, k0 being odd, which is P - S for P the
-	 * columns whose digit is 1. And for 0 &lt;= k_j &lt;= P, as every k_j below 2^81 is, P being at
-	 * least 2^81, k_j + S lies below 2^82, D_j agrees with it on P and with its complement on S, and
-	 * (D_j and P) - (D_j and S) = ((k_j + S) and P) - S + ((k_j + S) and S) = k_j.
-	 */
+	/// <summary>
+	/// Rewrites the exponents <c>decompose</c> forms, in place, as the digits of their
+	/// sign-aligned columns: k0 as S, whose bit c is set for each column c below the top one in which
+	/// the digit of k0 is -1, and each other k_j as D_j = (k_j + S) xor S, whose bit c is set where
+	/// the digit of k_j in column c is not 0, and so is the digit of k0.
+	/// </summary>
+	/// <remarks>
+	/// The digit of k0 in the top column is 1, and in each column c below it 2 b_(c + 1) - 1, for bit
+	/// b_(c + 1) of k0: the digits add up to k0 - b_0 + 1 = k0, k0 being odd, which is P - S for P the
+	/// columns whose digit is 1. And for 0 &lt;= k_j &lt;= P, as every k_j below 2^81 is, P being at
+	/// least 2^81, k_j + S lies below 2^82, D_j agrees with it on P and with its complement on S, and
+	/// (D_j and P) - (D_j and S) = ((k_j + S) and P) - S + ((k_j + S) and S) = k_j.
+	/// </remarks>
 	private static void Recode(int[][] k) {
 		int[] s = k[0];
 		Nat.ShiftDownBit(SPLIT_WORDS, (uint[])(object)(s), unchecked((uint)(0)));
@@ -413,10 +417,10 @@ public partial class Fp12 {
 		return (((k[0][w] >>> b) & 1) << 3) | (((k[3][w] >>> b) & 1) << 2) | (((k[2][w] >>> b) & 1) << 1) | ((k[1][w] >>> b) & 1);
 	}
 
-	/*
-	 * The table {@link #powSecure} reads: entry v + 8s, for v = v1 + 2v2 + 4v3 from 0 to 7 and s = 0
-	 * or 1, is m (g g^(q v1) g^(q^2 v2) g^(q^3 v3))^(1 - 2s), g being this element.
-	 */
+	/// <summary>
+	/// The table <see cref="Fp12.PowSecure"/> reads: entry v + 8s, for v = v1 + 2v2 + 4v3 from 0 to 7 and s = 0
+	/// or 1, is m (g g^(q v1) g^(q^2 v2) g^(q^3 v3))^(1 - 2s), g being this element.
+	/// </summary>
 	private int[] SplitTable(int[] m) {
 		int[] table = new int[SPLIT_ENTRIES * SIZE];
 		int[] t = new int[MUL_SCRATCH];
@@ -447,16 +451,16 @@ public partial class Fp12 {
 		return table;
 	}
 
-	/*
-	 * g^(k0 + k1 q + k2 q^2 + k3 q^3), for g the element {@link #splitTable} made the given table from
-	 * with the given m and four exponents as {@link #decompose} forms them, which it rewrites, by the
-	 * sign-aligned columns {@link #powSecure} describes.
-	 */
+	/// <summary>
+	/// g^(k0 + k1 q + k2 q^2 + k3 q^3), for g the element <c>splitTable</c> made the given table from
+	/// with the given m and four exponents as <c>decompose</c> forms them, which it rewrites, by the
+	/// sign-aligned columns <see cref="Fp12.PowSecure"/> describes.
+	/// </summary>
 	private static Fp12 SplitPower(int[] table, int[] m, int[][] k) {
 		Recode(k);
 		// the entry each column's lookup starts its scan at, a byte drawn for it
 		byte[] starts = new byte[SPLIT_COLUMNS];
-		CryptoServicesRegistrar.GetSecureRandom().NextBytes(starts);
+		CryptoServicesRegistrar.SecureRandom.NextBytes(starts);
 		// the running value r = f y, from the top column, whose entry carries m
 		int[] r = new int[SIZE];
 		int[] x = new int[SIZE];
@@ -483,49 +487,51 @@ public partial class Fp12 {
 		return new Fp12(r);
 	}
 
-	/*
-	 * Exponentiation by a SECRET exponent, as {@link #powSecure}, of a PUBLIC base that is raised to
-	 * one exponent after another - for SM9, the pairing value a master public key fixes, which
-	 * signing, encryption, encapsulation and the key exchange raise to their nonce or ephemeral: by
-	 * Lim and Lee's comb, over two tables of thirty-two powers of this element each that the first
-	 * call makes and this element keeps, 24 KB of values anyone who knows the base can compute. Each
-	 * call takes thirty-one squarings and sixty-three products, where {@link #powSecure}, which makes
-	 * its table for the call, takes eighty-one squarings and eighty-eight products, seven of them for
-	 * its table; the first also makes the tables, in 288 squarings and sixty-two products. The result
-	 * is powSecure's, and so are the preconditions: 0 &lt;= e &lt; N, and <b>the base must lie in
-	 * the order-N subgroup of G_T</b>.
-	 * <p>
-	 * The exponent is blinded with a random multiple of N into exactly 320 bits, as the secret
-	 * multiplications in G1 and G2 blind their scalars - see {@code SM9Curve.blind} - and its bits
-	 * fall into sixty-four columns of five, column c holding bits c, c + 64, c + 128, c + 192 and
-	 * c + 256.
-	 * Entry d of the first table, for d = d0 + 2d1 + 4d2 + 8d3 + 16d4, is this element g raised to
-	 * 1 + d0 + d1 2^64 + d2 2^128 + d3 2^192 + d4 2^256, and entry d of the second is that raised to
-	 * 2^32. The columns are read in pairs, c and c + 32, from the top pair down: each pair multiplies
-	 * into the running value the entry column c's bits pick out of the first table and the one column
-	 * c + 32's bits pick out of the second, the same steps whatever the bits are, and the running
-	 * value is squared once between one pair and the next - thirty-one times, where a comb over the
-	 * first table alone squares it between one column and the next, sixty-three times; and each entry
-	 * is read out of its table in full, through {@link #lookup}, so that neither the operations nor
-	 * the memory they read depend on the exponent. The 1 in each entry's exponent makes entry 0 of
-	 * the first table g rather than 1, an element all but one of whose twelve coefficients are 0,
-	 * which a column whose bits are all 0 would otherwise multiply in, and entry 0 of the second
-	 * g^(2^32). The product of the entries the columns read then carries g^(2^64 - 1) as well, so
-	 * the comb is run over the blinded exponent less 2^64 - 1, which the blinding leaves positive.
-	 * <p>
-	 * As in {@link #powSecure}, every call multiplies the tables' entries by a random non-zero m in
-	 * F_q, drawn for it, before it reads any of them, and the running value carries a factor f of
-	 * F_q that starts at m, is squared with each squaring and multiplied by m with each product,
-	 * and is divided out at the end: every value the exponentiation works on carries a factor no
-	 * two calls share. The copies of the tables the factor is applied to are erased when the call
-	 * ends; the tables themselves hold only powers of the base. Two threads that make the first
-	 * call together may both make the tables, and get equal tables.
-	 * <p>
-	 * And as in {@link #powSecure}, each column's scan of its table starts at an entry drawn at
-	 * random for it, one byte each of a sixty-four-byte draw the call makes, and wraps round, and the
-	 * value it reads into is cleared first, so that the step of the scan that moves the column's
-	 * entry into place does not give the column's bits away - see {@link #lookup}.
-	 */
+	/// <summary>
+	/// Exponentiation by a SECRET exponent, as <see cref="Fp12.PowSecure"/>, of a PUBLIC base that is raised to
+	/// one exponent after another - for SM9, the pairing value a master public key fixes, which
+	/// signing, encryption, encapsulation and the key exchange raise to their nonce or ephemeral: by
+	/// Lim and Lee's comb, over two tables of thirty-two powers of this element each that the first
+	/// call makes and this element keeps, 24 KB of values anyone who knows the base can compute. Each
+	/// call takes thirty-one squarings and sixty-three products, where <see cref="Fp12.PowSecure"/>, which makes
+	/// its table for the call, takes eighty-one squarings and eighty-eight products, seven of them for
+	/// its table; the first also makes the tables, in 288 squarings and sixty-two products. The result
+	/// is powSecure's, and so are the preconditions: 0 &lt;= e &lt; N, and the base must lie in
+	/// the order-N subgroup of G_T.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The exponent is blinded with a random multiple of N into exactly 320 bits, as the secret
+	/// multiplications in G1 and G2 blind their scalars - see <c>SM9Curve.blind</c> - and its bits
+	/// fall into sixty-four columns of five, column c holding bits c, c + 64, c + 128, c + 192 and
+	/// c + 256.
+	/// Entry d of the first table, for d = d0 + 2d1 + 4d2 + 8d3 + 16d4, is this element g raised to
+	/// 1 + d0 + d1 2^64 + d2 2^128 + d3 2^192 + d4 2^256, and entry d of the second is that raised to
+	/// 2^32. The columns are read in pairs, c and c + 32, from the top pair down: each pair multiplies
+	/// into the running value the entry column c's bits pick out of the first table and the one column
+	/// c + 32's bits pick out of the second, the same steps whatever the bits are, and the running
+	/// value is squared once between one pair and the next - thirty-one times, where a comb over the
+	/// first table alone squares it between one column and the next, sixty-three times; and each entry
+	/// is read out of its table in full, through <c>lookup</c>, so that neither the operations nor
+	/// the memory they read depend on the exponent. The 1 in each entry's exponent makes entry 0 of
+	/// the first table g rather than 1, an element all but one of whose twelve coefficients are 0,
+	/// which a column whose bits are all 0 would otherwise multiply in, and entry 0 of the second
+	/// g^(2^32). The product of the entries the columns read then carries g^(2^64 - 1) as well, so
+	/// the comb is run over the blinded exponent less 2^64 - 1, which the blinding leaves positive.
+	/// </para><para>
+	/// As in <see cref="Fp12.PowSecure"/>, every call multiplies the tables' entries by a random non-zero m in
+	/// F_q, drawn for it, before it reads any of them, and the running value carries a factor f of
+	/// F_q that starts at m, is squared with each squaring and multiplied by m with each product,
+	/// and is divided out at the end: every value the exponentiation works on carries a factor no
+	/// two calls share. The copies of the tables the factor is applied to are erased when the call
+	/// ends; the tables themselves hold only powers of the base. Two threads that make the first
+	/// call together may both make the tables, and get equal tables.
+	/// </para><para>
+	/// And as in <see cref="Fp12.PowSecure"/>, each column's scan of its table starts at an entry drawn at
+	/// random for it, one byte each of a sixty-four-byte draw the call makes, and wraps round, and the
+	/// value it reads into is cleared first, so that the step of the scan that moves the column's
+	/// entry into place does not give the column's bits away - see <c>lookup</c>.</para>
+	/// </remarks>
 	public virtual Fp12 PowSecureFixedBase(BigInteger e) {
 		if (e.Signum() < 0 || e.CompareTo(Sm9Curve.N) >= 0) {
 			throw new System.ArgumentException("exponent must be in the range [0, N)");
@@ -548,12 +554,12 @@ public partial class Fp12 {
 
 	private const int COMB_STEPS = Sm9Curve.COMB_SPACING / COMB_TABLES;
 
-	/*
-	 * The tables {@link #powSecureFixedBase} reads: the first holds the thirty-two elements
-	 * g^(1 + d0 + d1 2^64 + d2 2^128 + d3 2^192 + d4 2^256) for d = d0 + 2d1 + 4d2 + 8d3 + 16d4 from
-	 * 0 to 31, g being this element, and the second the first's raised to 2^32, made on the first
-	 * call and kept.
-	 */
+	/// <summary>
+	/// The tables <see cref="Fp12.PowSecureFixedBase"/> reads: the first holds the thirty-two elements
+	/// g^(1 + d0 + d1 2^64 + d2 2^128 + d3 2^192 + d4 2^256) for d = d0 + 2d1 + 4d2 + 8d3 + 16d4 from
+	/// 0 to 31, g being this element, and the second the first's raised to 2^32, made on the first
+	/// call and kept.
+	/// </summary>
 	private int[][] CombTables() {
 		int[][] tables = combTables;
 		if (tables == null) {
@@ -583,13 +589,13 @@ public partial class Fp12 {
 		return tables;
 	}
 
-	/*
-	 * g^(k + 2^64 - 1) for the base g of the given tables and k the 320 bits of ten 32-bit words,
-	 * least significant first, by the comb {@link #powSecureFixedBase} describes.
-	 */
+	/// <summary>
+	/// g^(k + 2^64 - 1) for the base g of the given tables and k the 320 bits of ten 32-bit words,
+	/// least significant first, by the comb <see cref="Fp12.PowSecureFixedBase"/> describes.
+	/// </summary>
 	private static Fp12 CombPower(int[][] tables, int[] k) {
 		int[] m = new int[Fp.SIZE];
-		Fp.RandomNonZero(CryptoServicesRegistrar.GetSecureRandom(), m, 0);
+		Fp.RandomNonZero(CryptoServicesRegistrar.SecureRandom, m, 0);
 		// the tables' entries times m, for this call
 		int[][] tm = new int[tables.Length][];
 		for (int j = 0; j < tm.Length; ++j) {
@@ -600,7 +606,7 @@ public partial class Fp12 {
 		}
 		// the entry each column's lookup starts its scan at, a byte drawn for it
 		byte[] starts = new byte[Sm9Curve.COMB_SPACING];
-		CryptoServicesRegistrar.GetSecureRandom().NextBytes(starts);
+		CryptoServicesRegistrar.SecureRandom.NextBytes(starts);
 		// the running value r = f y, from the top pair of columns, whose entries carry m each: table
 		// j is read over the columns from j COMB_STEPS on
 		int[] r = new int[SIZE];
@@ -641,19 +647,20 @@ public partial class Fp12 {
 		return new Fp12(r);
 	}
 
-	/*
-	 * z = the entry at d of a table of the given number of elements, a power of 2, one after another,
-	 * read by moving every entry into z under a mask that is set for the entry at d alone, so that
-	 * which memory is read does not depend on d.
-	 * <p>
-	 * Of the steps of the scan, only the one that reaches the entry at d moves any words into z -
-	 * none, if z already held that entry - so the step at which words move, and whether any do,
-	 * would give d away to whoever can observe the moves. The scan therefore starts at the entry at
-	 * start, taken mod the number of entries, and wraps round, reaching the entry at d at step
-	 * (d - start) mod the number of entries, and z is cleared first: for a start drawn at random, the
-	 * step that moves words is uniform whatever d is, and it moves the whole entry, whichever entry
-	 * z held.
-	 */
+	/// <summary>
+	/// z = the entry at d of a table of the given number of elements, a power of 2, one after another,
+	/// read by moving every entry into z under a mask that is set for the entry at d alone, so that
+	/// which memory is read does not depend on d.
+	/// </summary>
+	/// <remarks>
+	/// Of the steps of the scan, only the one that reaches the entry at d moves any words into z -
+	/// none, if z already held that entry - so the step at which words move, and whether any do,
+	/// would give d away to whoever can observe the moves. The scan therefore starts at the entry at
+	/// start, taken mod the number of entries, and wraps round, reaching the entry at d at step
+	/// (d - start) mod the number of entries, and z is cleared first: for a start drawn at random, the
+	/// step that moves words is uniform whatever d is, and it moves the whole entry, whichever entry
+	/// z held.
+	/// </remarks>
 	internal static void Lookup(int[] table, int entries, int d, int start, int[] z) {
 		Nat.Zero(SIZE, (uint[])(object)(z));
 		for (int j = 0; j < entries; ++j) {
@@ -662,13 +669,13 @@ public partial class Fp12 {
 		}
 	}
 
-	/*
-	 * z = x y, by Karatsuba's form in w with the reduction w^3 = v, w^4 = v w: six F_p4 products
-	 * where the schoolbook form takes nine, formed as {@link Fp4#mulWide} forms them, and each of the
-	 * twelve coefficients of the result formed from them unreduced and reduced once - twelve
-	 * reductions for the fifty-four products in F_q. Every wide value lies between -30q^2 and 33q^2.
-	 * z may be x or y.
-	 */
+	/// <summary>
+	/// z = x y, by Karatsuba's form in w with the reduction w^3 = v, w^4 = v w: six F_p4 products
+	/// where the schoolbook form takes nine, formed as <c>Fp4.mulWide</c> forms them, and each of the
+	/// twelve coefficients of the result formed from them unreduced and reduced once - twelve
+	/// reductions for the fifty-four products in F_q. Every wide value lies between -30q^2 and 33q^2.
+	/// z may be x or y.
+	/// </summary>
 	internal static void Mul(int[] x, int xOff, int[] y, int yOff, int[] z, int zOff, int[] t, int tOff) {
 		int n = Fp4.SIZE;
 		int w = Fp.WIDE;
@@ -727,13 +734,13 @@ public partial class Fp12 {
 		}
 	}
 
-	/*
-	 * z = x^2, by Chung and Hasan's SQR2: (a + b w + c w^2)^2 = (a^2 + 2bc v) + (2ab + c^2 v) w
-	 * + (b^2 + 2ac) w^2, with b^2 + 2ac = (a - b + c)^2 - a^2 - c^2 + 2ab + 2bc: two F_p4 products and
-	 * three squarings, formed as {@link Fp4#mulWide} and {@link Fp4#sqrWide} form them, and each
-	 * coefficient of the result formed from them unreduced and reduced once. Every wide value lies
-	 * between -30q^2 and 33q^2. z may be x.
-	 */
+	/// <summary>
+	/// z = x^2, by Chung and Hasan's SQR2: (a + b w + c w^2)^2 = (a^2 + 2bc v) + (2ab + c^2 v) w
+	/// + (b^2 + 2ac) w^2, with b^2 + 2ac = (a - b + c)^2 - a^2 - c^2 + 2ab + 2bc: two F_p4 products and
+	/// three squarings, formed as <c>Fp4.mulWide</c> and <c>Fp4.sqrWide</c> form them, and each
+	/// coefficient of the result formed from them unreduced and reduced once. Every wide value lies
+	/// between -30q^2 and 33q^2. z may be x.
+	/// </summary>
 	internal static void Sqr(int[] x, int xOff, int[] z, int zOff, int[] t, int tOff) {
 		int n = Fp4.SIZE;
 		int w = Fp.WIDE;
@@ -783,22 +790,23 @@ public partial class Fp12 {
 		}
 	}
 
-	/*
-	 * z = x^2 by Granger and Scott's formula, for x in the cyclotomic subgroup - see
-	 * {@link #cyclotomicSquare()} - or, when m is not null, for x = m y with y in that subgroup and
-	 * m a non-zero element of F_q, the form in which {@link #powSecure} carries its running values.
-	 * x^2 is then m^2 y^2, and the formula for y^2 gives it in the coefficients a, b and c of m y as
-	 * (3a^2 - 2m conj(a)) + (3c^2 v + 2m conj(b)) w + (3b^2 - 2m conj(c)) w^2, conj being F_q-linear:
-	 * the same three F_p4 squarings and twelve products by m. The formula without the m would not
-	 * give it, since m y is not in the subgroup. z may be x.
-	 * <p>
-	 * The squares are formed as {@link Fp4#sqrWide} forms them, and so are the products by m, or,
-	 * where m is null, the coefficients of x themselves - see {@link Fp#toWide} - and each coefficient
-	 * of the result is formed from them unreduced and reduced once. conj(x + y v) = x - y v adds or
-	 * subtracts each coefficient of its argument, and c^2 v enters by the coefficients of c^2 that
-	 * the product by v moves, so that no operand is the constant 0, as a negation's is. Every wide
-	 * value lies between -21q^2 and 27q^2.
-	 */
+	/// <summary>
+	/// z = x^2 by Granger and Scott's formula, for x in the cyclotomic subgroup - see
+	/// <c>cyclotomicSquare()</c> - or, when m is not null, for x = m y with y in that subgroup and
+	/// m a non-zero element of F_q, the form in which <see cref="Fp12.PowSecure"/> carries its running values.
+	/// x^2 is then m^2 y^2, and the formula for y^2 gives it in the coefficients a, b and c of m y as
+	/// (3a^2 - 2m conj(a)) + (3c^2 v + 2m conj(b)) w + (3b^2 - 2m conj(c)) w^2, conj being F_q-linear:
+	/// the same three F_p4 squarings and twelve products by m. The formula without the m would not
+	/// give it, since m y is not in the subgroup. z may be x.
+	/// </summary>
+	/// <remarks>
+	/// The squares are formed as <c>Fp4.sqrWide</c> forms them, and so are the products by m, or,
+	/// where m is null, the coefficients of x themselves - see <c>Fp.toWide</c> - and each coefficient
+	/// of the result is formed from them unreduced and reduced once. conj(x + y v) = x - y v adds or
+	/// subtracts each coefficient of its argument, and c^2 v enters by the coefficients of c^2 that
+	/// the product by v moves, so that no operand is the constant 0, as a negation's is. Every wide
+	/// value lies between -21q^2 and 27q^2.
+	/// </remarks>
 	internal static void CyclotomicSqr(int[] x, int xOff, int[] m, int mOff, int[] z, int zOff, int[] t, int tOff) {
 		int n = Fp4.SIZE;
 		int w = Fp.WIDE;
@@ -854,19 +862,19 @@ public partial class Fp12 {
 		Fp.ReduceWide(t, o, z, zOff + 2 * n + 3 * Fp.SIZE);
 	}
 
-	/*
-	 * z = the compressed form of x^2, for x in the cyclotomic subgroup given by its compressed form c:
-	 * written, as Karabina writes F_p12 = F_p4[w]/(w^3 - v) over F_p4 = F_p2[v]/(v^2 - u), as
-	 * (g0 + g1 v) + (g2 + g3 v) w + (g4 + g5 v) w^2, x is fixed by g2, g3, g4 and g5, the last four
-	 * F_p2 coefficients of its limbs - see {@link #decompress} - and by Karabina's formulas
-	 * h2 = 2(g2 + 3u B45), h3 = 3(A45 - (u + 1) B45) - 2g3, h4 = 3(A23 - (u + 1) B23) - 2g4 and
-	 * h5 = 2(g5 + 3B23), for A_ij = (g_i + g_j)(g_i + u g_j) and B_ij = g_i g_j, x^2 is fixed by
-	 * h2, h3, h4 and h5: four F_p2 products where {@link #cyclotomicSqr} takes nine F_p2 squares.
-	 * The products are formed as {@link Fp2#mulWide} forms them, and so are the g_i themselves - see
-	 * {@link Fp#toWide} - and each coefficient of h2 to h5 is formed from them unreduced and reduced
-	 * once: for B in F_p2, u B = -2 B_1 + B_0 u and (u + 1) B = (B_0 - 2 B_1) + (B_0 + B_1) u. Every
-	 * wide value lies between -24q^2 and 27q^2. z may be c.
-	 */
+	/// <summary>
+	/// z = the compressed form of x^2, for x in the cyclotomic subgroup given by its compressed form c:
+	/// written, as Karabina writes F_p12 = F_p4[w]/(w^3 - v) over F_p4 = F_p2[v]/(v^2 - u), as
+	/// (g0 + g1 v) + (g2 + g3 v) w + (g4 + g5 v) w^2, x is fixed by g2, g3, g4 and g5, the last four
+	/// F_p2 coefficients of its limbs - see <c>decompress</c> - and by Karabina's formulas
+	/// h2 = 2(g2 + 3u B45), h3 = 3(A45 - (u + 1) B45) - 2g3, h4 = 3(A23 - (u + 1) B23) - 2g4 and
+	/// h5 = 2(g5 + 3B23), for A_ij = (g_i + g_j)(g_i + u g_j) and B_ij = g_i g_j, x^2 is fixed by
+	/// h2, h3, h4 and h5: four F_p2 products where <c>cyclotomicSqr</c> takes nine F_p2 squares.
+	/// The products are formed as <c>Fp2.mulWide</c> forms them, and so are the g_i themselves - see
+	/// <c>Fp.toWide</c> - and each coefficient of h2 to h5 is formed from them unreduced and reduced
+	/// once: for B in F_p2, u B = -2 B_1 + B_0 u and (u + 1) B = (B_0 - 2 B_1) + (B_0 + B_1) u. Every
+	/// wide value lies between -24q^2 and 27q^2. z may be c.
+	/// </summary>
 	internal static void CompressedSqr(int[] c, int cOff, int[] z, int zOff, int[] t, int tOff) {
 		int n = Fp2.SIZE;
 		int w = Fp.WIDE;
@@ -921,20 +929,21 @@ public partial class Fp12 {
 		Fp.ReduceWide(t, o, z, zOff + 3 * n + Fp.SIZE);
 	}
 
-	/*
-	 * The elements of the cyclotomic subgroup whose compressed forms - see {@link #compressedSqr} -
-	 * are the first count in c, one after another. Karabina gives each element's g1 as
-	 * (u g5^2 + 3g4^2 - 2g3) / 4g2, or as 2g4 g5 / g3 where g2 is 0, and its g0 as
-	 * u(2g1^2 + g2 g5 - 3g3 g4) + 1. Both quotients are formed and one is kept under a mask, and the
-	 * denominators are inverted together - one inversion, and three F_p2 products for each other
-	 * denominator (Montgomery's trick). None is 0: where g3 is 0 as well, the denominator is taken
-	 * as 1, over a numerator of 0.
-	 * <p>
-	 * The squares and products in the numerators and in g0 are formed as {@link Fp2#sqrWide} and
-	 * {@link Fp2#mulWide} form them, and so are g3 and 1 - see {@link Fp#toWide} - and each
-	 * coefficient of the numerators, of 2g4 g5 and of g0 is formed from them unreduced and reduced
-	 * once: for B in F_p2, u B = -2 B_1 + B_0 u. Every wide value lies between -22q^2 and 12q^2.
-	 */
+	/// <summary>
+	/// The elements of the cyclotomic subgroup whose compressed forms - see <c>compressedSqr</c> -
+	/// are the first count in c, one after another. Karabina gives each element's g1 as
+	/// (u g5^2 + 3g4^2 - 2g3) / 4g2, or as 2g4 g5 / g3 where g2 is 0, and its g0 as
+	/// u(2g1^2 + g2 g5 - 3g3 g4) + 1. Both quotients are formed and one is kept under a mask, and the
+	/// denominators are inverted together - one inversion, and three F_p2 products for each other
+	/// denominator (Montgomery's trick). None is 0: where g3 is 0 as well, the denominator is taken
+	/// as 1, over a numerator of 0.
+	/// </summary>
+	/// <remarks>
+	/// The squares and products in the numerators and in g0 are formed as <c>Fp2.sqrWide</c> and
+	/// <c>Fp2.mulWide</c> form them, and so are g3 and 1 - see <c>Fp.toWide</c> - and each
+	/// coefficient of the numerators, of 2g4 g5 and of g0 is formed from them unreduced and reduced
+	/// once: for B in F_p2, u B = -2 B_1 + B_0 u. Every wide value lies between -22q^2 and 12q^2.
+	/// </remarks>
 	internal static Fp12[] Decompress(int[] c, int count) {
 		int n = Fp2.SIZE;
 		int w = Fp.WIDE;
@@ -1027,17 +1036,17 @@ public partial class Fp12 {
 		return r;
 	}
 
-	/*
-	 * z = x (l0 + l2 w^2) for l0 in F_p4 and l2 in F_p2, the shape of the Miller loop's line
-	 * values, which have neither a w term nor a v w^2 term:
-	 * (a + b w + c w^2)(l0 + l2 w^2) = (a l0 + b l2 v) + (b l0 + c l2 v) w + (c l0 + a l2) w^2, with
-	 * c l0 + a l2 = (a + c)(l0 + l2) - a l0 - c l2. It takes five F_p4 products - a l0, b l0, c l2,
-	 * b l2 and (a + c)(l0 + l2) - of which the two by l2 cost two F_p2 products each rather than
-	 * three: thirteen F_p2 products in all, where {@link #mul} takes eighteen. They are formed as
-	 * {@link Fp4#mulWide} and {@link Fp4#mulFp2Wide} form them, and each coefficient of the result
-	 * is formed from them unreduced and reduced once. Every wide value lies between -10q^2 and
-	 * 11q^2. z may be x.
-	 */
+	/// <summary>
+	/// z = x (l0 + l2 w^2) for l0 in F_p4 and l2 in F_p2, the shape of the Miller loop's line
+	/// values, which have neither a w term nor a v w^2 term:
+	/// (a + b w + c w^2)(l0 + l2 w^2) = (a l0 + b l2 v) + (b l0 + c l2 v) w + (c l0 + a l2) w^2, with
+	/// c l0 + a l2 = (a + c)(l0 + l2) - a l0 - c l2. It takes five F_p4 products - a l0, b l0, c l2,
+	/// b l2 and (a + c)(l0 + l2) - of which the two by l2 cost two F_p2 products each rather than
+	/// three: thirteen F_p2 products in all, where <c>mul</c> takes eighteen. They are formed as
+	/// <c>Fp4.mulWide</c> and <c>Fp4.mulFp2Wide</c> form them, and each coefficient of the result
+	/// is formed from them unreduced and reduced once. Every wide value lies between -10q^2 and
+	/// 11q^2. z may be x.
+	/// </summary>
 	internal static void MulSparse(int[] x, int xOff, int[] l0, int l0Off, int[] l2, int l2Off, int[] z, int zOff, int[] t, int tOff) {
 		int n = Fp4.SIZE;
 		int w = Fp.WIDE;

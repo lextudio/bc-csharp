@@ -8,9 +8,7 @@ using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using IEntropySource = Org.BouncyCastle.Crypto.IEntropySource;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 
-/*
- * A SP800-90A CTR DRBG.
- */
+/// <summary>A SP800-90A CTR DRBG.</summary>
 public partial class CtrSP800Drbg : ISP80090Drbg {
 	private const long TDEA_RESEED_MAX = 1L << (32 - 1);
 
@@ -39,23 +37,21 @@ public partial class CtrSP800Drbg : ISP80090Drbg {
 
 	private bool _isTDEA = false;
 
-	/*
-	 * Construct a SP800-90A CTR DRBG.
-	 * <p>
-	 * Minimum entropy requirement is the security strength requested.
-	 * </p>
-	 * @param engine underlying block cipher to use to support DRBG
-	 * @param keySizeInBits size of the key to use with the block cipher.
-	 * @param securityStrength security strength required (in bits)
-	 * @param entropySource source of entropy to use for seeding/reseeding.
-	 * @param personalizationString personalization string to distinguish this DRBG (may be null).
-	 * @param nonce nonce to further distinguish this DRBG. SP 800-90A Rev. 1 sec. 8.6.7 requires either a
-	 * value with at least (securityStrength / 2) bits of entropy, or a value expected to repeat no more often
-	 * than a (securityStrength / 2)-bit random string would. The nonce may be null if the entropy source
-	 * supplies the nonce's entropy along with the entropy input, that is, at least (3 * securityStrength / 2)
-	 * bits on each request (SP 800-90A Rev. 1 sec. 8.6.7 and 9.1). A null nonce with an entropy source
-	 * supplying less is still accepted, but the DRBG is then not compliant; this is not checked.
-	 */
+	/// <summary>Construct a SP800-90A CTR DRBG.</summary>
+	/// <param name="engine">underlying block cipher to use to support DRBG</param>
+	/// <param name="keySizeInBits">size of the key to use with the block cipher.</param>
+	/// <param name="securityStrength">security strength required (in bits)</param>
+	/// <param name="entropySource">source of entropy to use for seeding/reseeding.</param>
+	/// <param name="personalizationString">personalization string to distinguish this DRBG (may be null).</param>
+	/// <param name="nonce">
+	/// nonce to further distinguish this DRBG. SP 800-90A Rev. 1 sec. 8.6.7 requires either a
+	/// value with at least (securityStrength / 2) bits of entropy, or a value expected to repeat no more often
+	/// than a (securityStrength / 2)-bit random string would. The nonce may be null if the entropy source
+	/// supplies the nonce's entropy along with the entropy input, that is, at least (3 * securityStrength / 2)
+	/// bits on each request (SP 800-90A Rev. 1 sec. 8.6.7 and 9.1). A null nonce with an entropy source
+	/// supplying less is still accepted, but the DRBG is then not compliant; this is not checked.
+	/// </param>
+	/// <remarks>Minimum entropy requirement is the security strength requested.</remarks>
 	public CtrSP800Drbg(IBlockCipher engine, int keySizeInBits, int securityStrength, IEntropySource entropySource, byte[] personalizationString, byte[] nonce) {
 		_entropySource = entropySource;
 		_engine = engine;
@@ -269,26 +265,19 @@ public partial class CtrSP800Drbg : ISP80090Drbg {
 		buf[offSet + 3] = ((byte)value);
 	}
 
-	/*
-	 * Return the block size (in bits) of the DRBG.
-	 *
-	 * @return the number of bits produced on each internal round of the DRBG.
-	 */
+	/// <summary>Return the block size (in bits) of the DRBG.</summary>
+	/// <returns>the number of bits produced on each internal round of the DRBG.</returns>
 	public virtual int BlockSize {
 		get {
 			return _V.Length * 8;
 		}
 	}
 
-	/*
-	 * Populate a passed in array with random data.
-	 *
-	 * @param output output array for generated bits.
-	 * @param additionalInput additional input to be added to the DRBG in this step.
-	 * @param predictionResistant true if a reseed should be forced, false otherwise.
-	 *
-	 * @return number of bits generated, -1 if a reseed required.
-	 */
+	/// <summary>Populate a passed in array with random data.</summary>
+	/// <param name="output">output array for generated bits.</param>
+	/// <param name="additionalInput">additional input to be added to the DRBG in this step.</param>
+	/// <param name="predictionResistant">true if a reseed should be forced, false otherwise.</param>
+	/// <returns>number of bits generated, -1 if a reseed required.</returns>
 	public virtual int Generate(byte[] output, int outputOff, int outputLen, byte[] additionalInput, bool predictionResistant) {
 		Arrays.ValidateSegment(output, outputOff, outputLen);
 		if (outputOff == 0 && outputLen == output.Length) {
@@ -347,11 +336,8 @@ public partial class CtrSP800Drbg : ISP80090Drbg {
 		return output.Length * 8;
 	}
 
-	/*
-	 * Reseed the DRBG.
-	 *
-	 * @param additionalInput additional input to be added to the DRBG in this step.
-	 */
+	/// <summary>Reseed the DRBG.</summary>
+	/// <param name="additionalInput">additional input to be added to the DRBG in this step.</param>
 	public virtual void Reseed(byte[] additionalInput) {
 		CTR_DRBG_Reseed_algorithm(additionalInput);
 	}
@@ -384,14 +370,7 @@ public partial class CtrSP800Drbg : ISP80090Drbg {
 		}
 	}
 
-	/*
-	 * Pad out a key for TDEA, setting odd parity for each byte.
-	 *
-	 * @param keyMaster
-	 * @param keyOff
-	 * @param tmp
-	 * @param tmpOff
-	 */
+	/// <summary>Pad out a key for TDEA, setting odd parity for each byte.</summary>
 	private void PadKey(byte[] keyMaster, int keyOff, byte[] tmp, int tmpOff) {
 		tmp[tmpOff + 0] = (byte)(keyMaster[keyOff + 0] & 0xfe);
 		tmp[tmpOff + 1] = (byte)(((sbyte)keyMaster[keyOff + 0] << 7) | ((keyMaster[keyOff + 1] & 0xfc) >>> 1));

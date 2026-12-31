@@ -19,7 +19,7 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 		if (!@explicit) {
 			throw new System.ArgumentException("choice item must be explicitly tagged");
 		}
-		return GetInstance(obj.GetExplicitBaseObject());
+		return GetInstance(obj.ExplicitBaseObject);
 	}
 
 	public Time(Asn1Object time) {
@@ -29,13 +29,12 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 		this.time = time;
 	}
 
-	/*
-	 * Creates a time object from a given date - if the date is between 1950
-	 * and 2049 a UTCTime object is generated, otherwise a GeneralizedTime
-	 * is used.
-	 *
-	 * @param time a date object representing the time of interest.
-	 */
+	/// <summary>
+	/// Creates a time object from a given date - if the date is between 1950
+	/// and 2049 a UTCTime object is generated, otherwise a GeneralizedTime
+	/// is used.
+	/// </summary>
+	/// <param name="time">a date object representing the time of interest.</param>
 	public Time(System.DateTime time) {
 		Date time_ = Org.BouncyCastle.Sharpen.NetTypes.ToDate(time);
 		SimpleTimeZone tz = new SimpleTimeZone(0, "Z");
@@ -51,20 +50,19 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Creates a time object from a given date and locale - if the date is between 1950
-	 * and 2049 a UTCTime object is generated, otherwise a GeneralizedTime is used. The
-	 * {@code locale} selects the calendar used by the underlying {@link SimpleDateFormat}.
-	 * Most callers should prefer the simple {@link #Time(Date)} form, which always formats
-	 * under an English Gregorian locale (so the encoded year is the spec-mandated Gregorian
-	 * one regardless of {@link Locale#getDefault()}, including on JVMs whose default uses
-	 * a non-Gregorian calendar such as Thai Buddhist {@code th_TH_TH_#u-nu-thai} or
-	 * Japanese Imperial {@code ja_JP_JP_#u-ca-japanese}). Reach for this {@code (Date, Locale)}
-	 * form only when you need explicit control over the formatter's calendar.
-	 *
-	 * @param time a date object representing the time of interest.
-	 * @param locale the Locale whose calendar the underlying SimpleDateFormat should use.
-	 */
+	/// <summary>
+	/// Creates a time object from a given date and locale - if the date is between 1950
+	/// and 2049 a UTCTime object is generated, otherwise a GeneralizedTime is used. The
+	/// <c>locale</c> selects the calendar used by the underlying <c>SimpleDateFormat</c>.
+	/// Most callers should prefer the simple <see cref="Time"/> form, which always formats
+	/// under an English Gregorian locale (so the encoded year is the spec-mandated Gregorian
+	/// one regardless of <c>Locale.getDefault()</c>, including on JVMs whose default uses
+	/// a non-Gregorian calendar such as Thai Buddhist <c>th_TH_TH_#u-nu-thai</c> or
+	/// Japanese Imperial <c>ja_JP_JP_#u-ca-japanese</c>). Reach for this <c>(Date, Locale)</c>
+	/// form only when you need explicit control over the formatter's calendar.
+	/// </summary>
+	/// <param name="time">a date object representing the time of interest.</param>
+	/// <param name="locale">the Locale whose calendar the underlying SimpleDateFormat should use.</param>
 	public Time(Date time, Locale locale) {
 		SimpleTimeZone tz = new SimpleTimeZone(0, "Z");
 		SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMddHHmmss", locale);
@@ -94,20 +92,20 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 
 	public virtual string GetTime() {
 		if (time is Asn1UtcTime) {
-			return ((Asn1UtcTime)time).GetAdjustedTime();
+			return ((Asn1UtcTime)time).AdjustedTime;
 		}
 		else {
-			return ((Asn1GeneralizedTime)time).GetTime();
+			return ((Asn1GeneralizedTime)time).Time;
 		}
 	}
 
 	public virtual Date GetDate() {
 		try {
 			if (time is Asn1UtcTime) {
-				return ((Asn1UtcTime)time).GetAdjustedDate();
+				return ((Asn1UtcTime)time).AdjustedDate;
 			}
 			else {
-				return ((Asn1GeneralizedTime)time).GetDate();
+				return ((Asn1GeneralizedTime)time).Date;
 			}
 		}
 		catch (ParseException e) {
@@ -116,14 +114,14 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * Time ::= CHOICE {
-	 *             utcTime        UTCTime,
-	 *             generalTime    GeneralizedTime }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// Time ::= CHOICE {
+	///             utcTime        UTCTime,
+	///             generalTime    GeneralizedTime }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return time;
 	}

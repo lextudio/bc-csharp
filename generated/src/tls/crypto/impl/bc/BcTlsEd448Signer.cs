@@ -5,14 +5,14 @@ using Ed448PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.Ed448Privat
 using Ed448Signer = Org.BouncyCastle.Crypto.Signers.Ed448Signer;
 using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm;
 using SignatureScheme = Org.BouncyCastle.Tls.SignatureScheme;
-using TlsStreamSigner = Org.BouncyCastle.Tls.Crypto.TlsStreamSigner;
+using ITlsStreamSigner = Org.BouncyCastle.Tls.Crypto.ITlsStreamSigner;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
 public partial class BcTlsEd448Signer : BcTlsSigner {
 	public BcTlsEd448Signer(BcTlsCrypto crypto, Ed448PrivateKeyParameters privateKey) : base(crypto, privateKey) {
 	}
 
-	public override TlsStreamSigner GetStreamSigner(SignatureAndHashAlgorithm algorithm) {
+	public override ITlsStreamSigner GetStreamSigner(SignatureAndHashAlgorithm algorithm) {
 		if (algorithm == null || SignatureScheme.From(algorithm) != SignatureScheme.ed448) {
 			throw new System.InvalidOperationException("Invalid algorithm: " + algorithm);
 		}

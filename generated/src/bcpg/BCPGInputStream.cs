@@ -4,17 +4,14 @@ using Org.BouncyCastle.Sharpen;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-/*
- * Stream reader for PGP objects
- */
+/// <summary>Stream reader for PGP objects</summary>
 public partial class BcpgInputStream : InputStream, IPacketTags {
-	/*
-	 * If the argument is a {@link BCPGInputStream}, return it.
-	 * Otherwise wrap it in a {@link BCPGInputStream} and then return the result.
-	 *
-	 * @param in input stream
-	 * @return BCPGInputStream
-	 */
+	/// <summary>
+	/// If the argument is a <see cref="BcpgInputStream"/>, return it.
+	/// Otherwise wrap it in a <see cref="BcpgInputStream"/> and then return the result.
+	/// </summary>
+	/// <param name="in">input stream</param>
+	/// <returns>BCPGInputStream</returns>
 	public static BcpgInputStream Wrap(InputStream @in) {
 		if (@in is BcpgInputStream) {
 			return (BcpgInputStream)@in;
@@ -104,12 +101,9 @@ public partial class BcpgInputStream : InputStream, IPacketTags {
 		ReadFully(buf, 0, buf.Length);
 	}
 
-	/*
-	 * Obtains the tag of the next packet in the stream.
-	 *
-	 * @return the {@link PacketTags tag number}.
-	 * @throws IOException if an error occurs reading the tag from the stream.
-	 */
+	/// <summary>Obtains the tag of the next packet in the stream.</summary>
+	/// <returns>the <see cref="IPacketTags">tag number</see>.</returns>
+	/// <remarks>Throws <c>IOException</c> if an error occurs reading the tag from the stream.</remarks>
 	public virtual global::Org.BouncyCastle.Bcpg.PacketTag NextPacketTag() {
 		if (!next) {
 			try {
@@ -130,11 +124,8 @@ public partial class BcpgInputStream : InputStream, IPacketTags {
 		return (global::Org.BouncyCastle.Bcpg.PacketTag)(maskB);
 	}
 
-	/*
-	 * Reads the next packet from the stream.
-	 *
-	 * @throws IOException
-	 */
+	/// <summary>Reads the next packet from the stream.</summary>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual Packet ReadPacket() {
 		int hdr = this.Read();
 		if (hdr < 0) {
@@ -186,74 +177,70 @@ public partial class BcpgInputStream : InputStream, IPacketTags {
 			objStream = new BcpgInputStream(new BufferedInputStream(pis));
 		}
 		switch (tag) {
-		case IPacketTags.RESERVED:
+		case IPacketTags.Reserved:
 			return new ReservedPacket(objStream, newPacket);
-		case IPacketTags.PUBLIC_KEY_ENC_SESSION:
+		case IPacketTags.PublicKeyEncSession:
 			return new PublicKeyEncSessionPacket(objStream, newPacket);
 		case IPacketTags.SIGNATURE:
 			return new SignaturePacket(objStream, newPacket);
-		case IPacketTags.SYMMETRIC_KEY_ENC_SESSION:
+		case IPacketTags.SymmetricKeyEncSession:
 			return new SymmetricKeyEncSessionPacket(objStream, newPacket);
-		case IPacketTags.ONE_PASS_SIGNATURE:
+		case IPacketTags.OnePassSignature:
 			return new OnePassSignaturePacket(objStream, newPacket);
-		case IPacketTags.SECRET_KEY:
+		case IPacketTags.SecretKey:
 			return new SecretKeyPacket(objStream, newPacket);
 		case IPacketTags.PUBLIC_KEY:
 			return new PublicKeyPacket(objStream, newPacket);
-		case IPacketTags.SECRET_SUBKEY:
+		case IPacketTags.SecretSubkey:
 			return new SecretSubkeyPacket(objStream, newPacket);
-		case IPacketTags.COMPRESSED_DATA:
+		case IPacketTags.CompressedData:
 			return new CompressedDataPacket(objStream, newPacket);
-		case IPacketTags.SYMMETRIC_KEY_ENC:
+		case IPacketTags.SymmetricKeyEnc:
 			return new SymmetricEncDataPacket(objStream, newPacket);
-		case IPacketTags.MARKER:
+		case IPacketTags.Marker:
 			return new MarkerPacket(objStream, newPacket);
-		case IPacketTags.LITERAL_DATA:
+		case IPacketTags.LiteralData:
 			return new LiteralDataPacket(objStream, newPacket);
-		case IPacketTags.TRUST:
+		case IPacketTags.Trust:
 			return new TrustPacket(objStream, newPacket);
-		case IPacketTags.USER_ID:
+		case IPacketTags.UserId:
 			return new UserIdPacket(objStream, newPacket);
-		case IPacketTags.USER_ATTRIBUTE:
+		case IPacketTags.UserAttribute:
 			return new UserAttributePacket(objStream, newPacket);
-		case IPacketTags.PUBLIC_SUBKEY:
+		case IPacketTags.PublicSubkey:
 			return new PublicSubkeyPacket(objStream, newPacket);
-		case IPacketTags.SYM_ENC_INTEGRITY_PRO:
+		case IPacketTags.SymEncIntegrityPro:
 			return new SymmetricEncIntegrityPacket(objStream, newPacket);
-		case IPacketTags.MOD_DETECTION_CODE:
+		case IPacketTags.ModDetectionCode:
 			return new ModDetectionCodePacket(objStream, newPacket);
-		case IPacketTags.AEAD_ENC_DATA:
+		case IPacketTags.AeadEncData:
 			return new AeadEncDataPacket(objStream, newPacket);
 		case IPacketTags.PADDING:
 			return new PaddingPacket(objStream, newPacket);
-		case IPacketTags.EXPERIMENTAL_1:
-		case IPacketTags.EXPERIMENTAL_2:
-		case IPacketTags.EXPERIMENTAL_3:
-		case IPacketTags.EXPERIMENTAL_4:
+		case IPacketTags.Experimental1:
+		case IPacketTags.Experimental2:
+		case IPacketTags.Experimental3:
+		case IPacketTags.Experimental4:
 			return new ExperimentalPacket(tag, objStream, newPacket);
 		default:
 			return new UnknownPacket((global::Org.BouncyCastle.Bcpg.PacketTag)(tag), objStream, newPacket);
 		}
 	}
 
-	/*
-	 * @return the tag for the next non-marker/padding packet
-	 * @throws IOException on a parsing issue.
-	 * @deprecated use skipMarkerAndPaddingPackets
-	 */
+	/// <returns>the tag for the next non-marker/padding packet</returns>
+	/// <remarks>
+	/// <para>Throws <c>IOException</c> on a parsing issue.</para><para>Deprecated. use skipMarkerAndPaddingPackets</para>
+	/// </remarks>
 	public virtual global::Org.BouncyCastle.Bcpg.PacketTag SkipMarkerPackets() {
 		return (global::Org.BouncyCastle.Bcpg.PacketTag)(SkipMarkerAndPaddingPackets());
 	}
 
-	/*
-	 * skip any marker and padding packets found in the stream.
-	 *
-	 * @return the tag for the next non-marker/padding packet
-	 * @throws IOException on a parsing issue.
-	 */
+	/// <summary>skip any marker and padding packets found in the stream.</summary>
+	/// <returns>the tag for the next non-marker/padding packet</returns>
+	/// <remarks>Throws <c>IOException</c> on a parsing issue.</remarks>
 	public virtual int SkipMarkerAndPaddingPackets() {
 		int tag;
-		while ((tag = ((int)NextPacketTag())) == IPacketTags.MARKER || tag == IPacketTags.PADDING) {
+		while ((tag = ((int)NextPacketTag())) == IPacketTags.Marker || tag == IPacketTags.PADDING) {
 			ReadPacket();
 		}
 		return tag;
@@ -263,11 +250,8 @@ public partial class BcpgInputStream : InputStream, IPacketTags {
 		@in.Close();
 	}
 
-	/*
-	 * a stream that overlays our input stream, allowing the user to only read a segment of it.
-	 * <p>
-	 * NB: dataLength will be negative if the segment length is in the upper range above 2**31.
-	 */
+	/// <summary>a stream that overlays our input stream, allowing the user to only read a segment of it.</summary>
+	/// <remarks>NB: dataLength will be negative if the segment length is in the upper range above 2**31.</remarks>
 	internal partial class PartialInputStream : InputStream {
 		internal readonly InputStream m_in;
 

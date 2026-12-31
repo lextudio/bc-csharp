@@ -7,18 +7,19 @@ using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServicePropertie
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Implementation of Chinese SM3 digest as described at
- * https://tools.ietf.org/html/draft-shen-sm3-hash-01
- * and at .... ( Chinese PDF )
- * <p>
- * The specification says "process a bit stream",
- * but this is written to process bytes in blocks of 4,
- * meaning this will process 32-bit word groups.
- * But so do also most other digest specifications,
- * including the SHA-256 which was a origin for
- * this specification.
- */
+/// <summary>
+/// Implementation of Chinese SM3 digest as described at
+/// https://tools.ietf.org/html/draft-shen-sm3-hash-01
+/// and at .... ( Chinese PDF )
+/// </summary>
+/// <remarks>
+/// The specification says "process a bit stream",
+/// but this is written to process bytes in blocks of 4,
+/// meaning this will process 32-bit word groups.
+/// But so do also most other digest specifications,
+/// including the SHA-256 which was a origin for
+/// this specification.
+/// </remarks>
 public partial class SM3Digest : GeneralDigest {
 	private const int DIGEST_LENGTH = 32;
 
@@ -39,24 +40,20 @@ public partial class SM3Digest : GeneralDigest {
 	// Round constant T for processBlock() which is 32 bit integer rolled left up to (63 MOD 32) bit positions.
 	private static readonly int[] T;
 
-	/*
-	 * Standard constructor
-	 */
-	public SM3Digest() : this(CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	public SM3Digest() : this(CryptoServicePurpose.Any) {
 	}
 
-	/*
-	 * Standard constructor, with Purpose
-	 */
+	/// <summary>Standard constructor, with Purpose</summary>
 	public SM3Digest(CryptoServicePurpose purpose) : base(purpose) {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 		Reset();
 	}
 
-	/*
-	 * Copy constructor.  This will copy the state of the provided
-	 * message digest.
-	 */
+	/// <summary>
+	/// Copy constructor.  This will copy the state of the provided
+	/// message digest.
+	/// </summary>
 	public SM3Digest(SM3Digest t) : base(t) {
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
 		CopyIn(t);
@@ -88,9 +85,7 @@ public partial class SM3Digest : GeneralDigest {
 		CopyIn(d);
 	}
 
-	/*
-	 * reset the chaining variables
-	 */
+	/// <summary>reset the chaining variables</summary>
 	public override void Reset() {
 		base.Reset();
 		this.V[0] = 0x7380166F;

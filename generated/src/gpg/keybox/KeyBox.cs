@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Gpg.Keybox;
 using Org.BouncyCastle.Sharpen;
 using IKeyFingerPrintCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IKeyFingerPrintCalculator;
 
-/*
- * KeyBox provides an implementation of the PGP keybox.
- */
+/// <summary>KeyBox provides an implementation of the PGP keybox.</summary>
 public partial class KeyBox {
 	private readonly FirstBlob firstBlob;
 
@@ -28,7 +26,7 @@ public partial class KeyBox {
 		FirstBlob firstBlob = (FirstBlob)blob;
 		ArrayList<KeyBlob> keyBoxEntries = new ArrayList<KeyBlob>();
 		for (Blob materialBlob = Blob.GetInstance(buffer, keyFingerPrintCalculator, blobVerifier); materialBlob != null; materialBlob = Blob.GetInstance(buffer, keyFingerPrintCalculator, blobVerifier)) {
-			if (materialBlob.GetType() == BlobType.FIRST_BLOB) {
+			if (materialBlob.GetType() == BlobType.FirstBlob) {
 				throw new System.IO.IOException("Unexpected second 'FirstBlob', there should only be one FirstBlob at the start of the file.");
 			}
 			keyBoxEntries.Add((KeyBlob)materialBlob);
@@ -37,11 +35,15 @@ public partial class KeyBox {
 		this.keyBlobs = Collections.UnmodifiableList(keyBoxEntries);
 	}
 
-	public virtual FirstBlob GetFirstBlob() {
-		return firstBlob;
+	public virtual FirstBlob FirstBlob {
+		get {
+			return firstBlob;
+		}
 	}
 
-	public virtual List<KeyBlob> GetKeyBlobs() {
-		return keyBlobs;
+	public virtual List<KeyBlob> KeyBlobs {
+		get {
+			return keyBlobs;
+		}
 	}
 }

@@ -10,7 +10,9 @@ public partial class Dstu4145Parameters : ECDomainParameters {
 		this.dke = Arrays.Clone(dke);
 	}
 
-	public virtual byte[] GetDke() {
-		return Arrays.Clone(dke);
+	public virtual byte[] Dke {
+		get {
+			return Arrays.Clone(dke);
+		}
 	}
 }

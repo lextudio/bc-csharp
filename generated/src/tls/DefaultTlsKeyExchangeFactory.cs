@@ -5,63 +5,63 @@ using TlsDHConfig = Org.BouncyCastle.Tls.Crypto.TlsDHConfig;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
 
 public partial class DefaultTlsKeyExchangeFactory : AbstractTlsKeyExchangeFactory {
-	public override TlsKeyExchange CreateDHKeyExchange(int keyExchange) {
+	public override ITlsKeyExchange CreateDHKeyExchange(int keyExchange) {
 		return new TlsDHKeyExchange(keyExchange);
 	}
 
-	public override TlsKeyExchange CreateDHanonKeyExchangeClient(int keyExchange, TlsDHGroupVerifier dhGroupVerifier) {
+	public override ITlsKeyExchange CreateDHanonKeyExchangeClient(int keyExchange, ITlsDHGroupVerifier dhGroupVerifier) {
 		return new TlsDHanonKeyExchange(keyExchange, dhGroupVerifier);
 	}
 
-	public override TlsKeyExchange CreateDHanonKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig) {
+	public override ITlsKeyExchange CreateDHanonKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig) {
 		return new TlsDHanonKeyExchange(keyExchange, dhConfig);
 	}
 
-	public override TlsKeyExchange CreateDheKeyExchangeClient(int keyExchange, TlsDHGroupVerifier dhGroupVerifier) {
+	public override ITlsKeyExchange CreateDheKeyExchangeClient(int keyExchange, ITlsDHGroupVerifier dhGroupVerifier) {
 		return new TlsDheKeyExchange(keyExchange, dhGroupVerifier);
 	}
 
-	public override TlsKeyExchange CreateDheKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig) {
+	public override ITlsKeyExchange CreateDheKeyExchangeServer(int keyExchange, TlsDHConfig dhConfig) {
 		return new TlsDheKeyExchange(keyExchange, dhConfig);
 	}
 
-	public override TlsKeyExchange CreateECDHKeyExchange(int keyExchange) {
+	public override ITlsKeyExchange CreateECDHKeyExchange(int keyExchange) {
 		return new TlsECDHKeyExchange(keyExchange);
 	}
 
-	public override TlsKeyExchange CreateECDHanonKeyExchangeClient(int keyExchange) {
+	public override ITlsKeyExchange CreateECDHanonKeyExchangeClient(int keyExchange) {
 		return new TlsECDHanonKeyExchange(keyExchange);
 	}
 
-	public override TlsKeyExchange CreateECDHanonKeyExchangeServer(int keyExchange, TlsECConfig ecConfig) {
+	public override ITlsKeyExchange CreateECDHanonKeyExchangeServer(int keyExchange, TlsECConfig ecConfig) {
 		return new TlsECDHanonKeyExchange(keyExchange, ecConfig);
 	}
 
-	public override TlsKeyExchange CreateECDheKeyExchangeClient(int keyExchange) {
+	public override ITlsKeyExchange CreateECDheKeyExchangeClient(int keyExchange) {
 		return new TlsECDheKeyExchange(keyExchange);
 	}
 
-	public override TlsKeyExchange CreateECDheKeyExchangeServer(int keyExchange, TlsECConfig ecConfig) {
+	public override ITlsKeyExchange CreateECDheKeyExchangeServer(int keyExchange, TlsECConfig ecConfig) {
 		return new TlsECDheKeyExchange(keyExchange, ecConfig);
 	}
 
-	public override TlsKeyExchange CreatePskKeyExchangeClient(int keyExchange, TlsPskIdentity pskIdentity, TlsDHGroupVerifier dhGroupVerifier) {
+	public override ITlsKeyExchange CreatePskKeyExchangeClient(int keyExchange, ITlsPskIdentity pskIdentity, ITlsDHGroupVerifier dhGroupVerifier) {
 		return new TlsPskKeyExchange(keyExchange, pskIdentity, dhGroupVerifier);
 	}
 
-	public override TlsKeyExchange CreatePskKeyExchangeServer(int keyExchange, TlsPskIdentityManager pskIdentityManager, TlsDHConfig dhConfig, TlsECConfig ecConfig) {
+	public override ITlsKeyExchange CreatePskKeyExchangeServer(int keyExchange, ITlsPskIdentityManager pskIdentityManager, TlsDHConfig dhConfig, TlsECConfig ecConfig) {
 		return new TlsPskKeyExchange(keyExchange, pskIdentityManager, dhConfig, ecConfig);
 	}
 
-	public override TlsKeyExchange CreateRsaKeyExchange(int keyExchange) {
+	public override ITlsKeyExchange CreateRsaKeyExchange(int keyExchange) {
 		return new TlsRsaKeyExchange(keyExchange);
 	}
 
-	public override TlsKeyExchange CreateSrpKeyExchangeClient(int keyExchange, TlsSrpIdentity srpIdentity, TlsSrpConfigVerifier srpConfigVerifier) {
+	public override ITlsKeyExchange CreateSrpKeyExchangeClient(int keyExchange, ITlsSrpIdentity srpIdentity, ITlsSrpConfigVerifier srpConfigVerifier) {
 		return new TlsSrpKeyExchange(keyExchange, srpIdentity, srpConfigVerifier);
 	}
 
-	public override TlsKeyExchange CreateSrpKeyExchangeServer(int keyExchange, TlsSrpLoginParameters loginParameters) {
+	public override ITlsKeyExchange CreateSrpKeyExchangeServer(int keyExchange, TlsSrpLoginParameters loginParameters) {
 		return new TlsSrpKeyExchange(keyExchange, loginParameters);
 	}
 }

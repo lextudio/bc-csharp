@@ -15,9 +15,7 @@ public partial class CertStatus : Asn1Encodable, IAsn1Choice {
 
 	private Asn1Encodable value;
 
-	/*
-	 * create a CertStatus object with a tag of zero.
-	 */
+	/// <summary>create a CertStatus object with a tag of zero.</summary>
 	public CertStatus() {
 		tagNo = 0;
 		value = DerNull.Instance;
@@ -63,7 +61,7 @@ public partial class CertStatus : Asn1Encodable, IAsn1Choice {
 	}
 
 	public static CertStatus GetInstance(Asn1TaggedObject obj, bool @explicit) {
-		return GetInstance(obj.GetExplicitBaseTagged());
+		return GetInstance(obj.ExplicitBaseTagged);
 		// must be explicitly tagged
 	}
 
@@ -79,17 +77,17 @@ public partial class CertStatus : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  CertStatus ::= CHOICE {
-	 *                  good        [0]     IMPLICIT NULL,
-	 *                  revoked     [1]     IMPLICIT RevokedInfo,
-	 *                  unknown     [2]     IMPLICIT UnknownInfo }
-	 *
-	 * UnknownInfo ::= NULL
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  CertStatus ::= CHOICE {
+	///                  good        [0]     IMPLICIT NULL,
+	///                  revoked     [1]     IMPLICIT RevokedInfo,
+	///                  unknown     [2]     IMPLICIT UnknownInfo }
+	///
+	/// UnknownInfo ::= NULL
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return new DerTaggedObject(false, tagNo, value);
 	}

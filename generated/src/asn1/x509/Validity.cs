@@ -58,13 +58,13 @@ public partial class Validity : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * Validity ::= SEQUENCE {
-	 *   notBefore      Time,
-	 *   notAfter       Time  }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// Validity ::= SEQUENCE {
+	///   notBefore      Time,
+	///   notAfter       Time  }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(notBefore, notAfter);
 	}

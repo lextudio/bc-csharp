@@ -114,8 +114,10 @@ public abstract partial class BufferBaseDigest : IExtendedDigest {
 		return DigestSize;
 	}
 
-	public virtual int GetByteLength() {
-		return BlockSize;
+	public virtual int ByteLength {
+		get {
+			return BlockSize;
+		}
 	}
 
 	public virtual void Update(byte @in) {

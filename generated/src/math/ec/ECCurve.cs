@@ -4,54 +4,54 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using BigIntegers = Org.BouncyCastle.Utilities.BigIntegers;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
-using ECEndomorphism = Org.BouncyCastle.Math.EC.Endo.ECEndomorphism;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECEndomorphism = Org.BouncyCastle.Math.EC.Endo.IECEndomorphism;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using FiniteFields = Org.BouncyCastle.Math.Field.FiniteFields;
-using GlvEndomorphism = Org.BouncyCastle.Math.EC.Endo.GlvEndomorphism;
+using IGlvEndomorphism = Org.BouncyCastle.Math.EC.Endo.IGlvEndomorphism;
 using GlvMultiplier = Org.BouncyCastle.Math.EC.Multiplier.GlvMultiplier;
 using IFiniteField = Org.BouncyCastle.Math.Field.IFiniteField;
 using IPreCompCallback = Org.BouncyCastle.Math.EC.Multiplier.IPreCompCallback;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
-using PreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.PreCompInfo;
+using IPreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.IPreCompInfo;
 using Primes = Org.BouncyCastle.Math.Primes;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using WNafL2RMultiplier = Org.BouncyCastle.Math.EC.Multiplier.WNafL2RMultiplier;
 using WTauNafMultiplier = Org.BouncyCastle.Math.EC.Multiplier.WTauNafMultiplier;
 
-/*
- * base class for an elliptic curve
- */
+/// <summary>base class for an elliptic curve</summary>
 public abstract partial class ECCurve {
-	public const int COORD_AFFINE = 0;
+	public const int CoordAffine = 0;
 
-	public const int COORD_HOMOGENEOUS = 1;
+	public const int CoordHomogeneous = 1;
 
-	public const int COORD_JACOBIAN = 2;
+	public const int CoordJacobian = 2;
 
-	public const int COORD_JACOBIAN_CHUDNOVSKY = 3;
+	public const int CoordJacobianChudnovsky = 3;
 
-	public const int COORD_JACOBIAN_MODIFIED = 4;
+	public const int CoordJacobianModified = 4;
 
-	public const int COORD_LAMBDA_AFFINE = 5;
+	public const int CoordLambdaAffine = 5;
 
-	public const int COORD_LAMBDA_PROJECTIVE = 6;
+	public const int CoordLambdaProjective = 6;
 
-	public const int COORD_SKEWED = 7;
+	public const int CoordSkewed = 7;
 
-	public static int[] GetAllCoordinateSystems() {
-		return new int[] { COORD_AFFINE, COORD_HOMOGENEOUS, COORD_JACOBIAN, COORD_JACOBIAN_CHUDNOVSKY, COORD_JACOBIAN_MODIFIED, COORD_LAMBDA_AFFINE, COORD_LAMBDA_PROJECTIVE, COORD_SKEWED };
+	public static int[] AllCoordinateSystems {
+		get {
+			return new int[] { CoordAffine, CoordHomogeneous, CoordJacobian, CoordJacobianChudnovsky, CoordJacobianModified, CoordLambdaAffine, CoordLambdaProjective, CoordSkewed };
+		}
 	}
 
 	public partial class Config {
 		protected int coord;
 
-		protected ECEndomorphism endomorphism;
+		protected IECEndomorphism endomorphism;
 
-		protected ECMultiplier multiplier;
+		protected IECMultiplier multiplier;
 
-		internal Config(ECCurve outer_, int coord, ECEndomorphism endomorphism, ECMultiplier multiplier) {
+		internal Config(ECCurve outer_, int coord, IECEndomorphism endomorphism, IECMultiplier multiplier) {
 			this.outer_ = outer_;
 			this.coord = coord;
 			this.endomorphism = endomorphism;
@@ -63,12 +63,12 @@ public abstract partial class ECCurve {
 			return this;
 		}
 
-		public virtual ECCurve.Config SetEndomorphism(ECEndomorphism endomorphism) {
+		public virtual ECCurve.Config SetEndomorphism(IECEndomorphism endomorphism) {
 			this.endomorphism = endomorphism;
 			return this;
 		}
 
-		public virtual ECCurve.Config SetMultiplier(ECMultiplier multiplier) {
+		public virtual ECCurve.Config SetMultiplier(IECMultiplier multiplier) {
 			this.multiplier = multiplier;
 			return this;
 		}
@@ -103,11 +103,11 @@ public abstract partial class ECCurve {
 
 	protected BigInteger m_cofactor;
 
-	protected int m_coord = COORD_AFFINE;
+	protected int m_coord = CoordAffine;
 
-	protected ECEndomorphism m_endomorphism = null;
+	protected IECEndomorphism m_endomorphism = null;
 
-	protected ECMultiplier m_multiplier = null;
+	protected IECMultiplier m_multiplier = null;
 
 	protected ECCurve(IFiniteField @field) {
 		this.m_field = @field;
@@ -115,11 +115,11 @@ public abstract partial class ECCurve {
 
 	public abstract int FieldSize { get; }
 
-	/*
-	 * Bound a declared subgroup order and cofactor by the field size. By Hasse's theorem the group has at most
-	 * q + 1 + 2 * sqrt(q) points, so neither value can exceed the bit length of q plus one, which is fieldSize + 2
-	 * bits for F2m (q = 2^m); larger values are rejected before any point arithmetic uses them.
-	 */
+	/// <summary>
+	/// Bound a declared subgroup order and cofactor by the field size. By Hasse's theorem the group has at most
+	/// q + 1 + 2 * sqrt(q) points, so neither value can exceed the bit length of q plus one, which is fieldSize + 2
+	/// bits for F2m (q = 2^m); larger values are rejected before any point arithmetic uses them.
+	/// </summary>
 	internal static void CheckOrderAndCofactor(int fieldSize, BigInteger order, BigInteger cofactor) {
 		int maxBitLength = fieldSize + 2;
 		if (order != null && order.BitLength() > maxBitLength) {
@@ -157,7 +157,7 @@ public abstract partial class ECCurve {
 
 	public virtual ECPoint ValidatePoint(BigInteger x, BigInteger y) {
 		ECPoint p = CreatePoint(x, y);
-		if (!p.IsValid()) {
+		if (!p.IsValid) {
 			throw new System.ArgumentException("Invalid point coordinates");
 		}
 		return p;
@@ -173,18 +173,18 @@ public abstract partial class ECCurve {
 
 	protected internal abstract ECPoint CreateRawPoint(ECFieldElement x, ECFieldElement y, ECFieldElement[] zs);
 
-	protected virtual ECMultiplier CreateDefaultMultiplier() {
-		if (m_endomorphism is GlvEndomorphism) {
-			return new GlvMultiplier(this, (GlvEndomorphism)m_endomorphism);
+	protected virtual IECMultiplier CreateDefaultMultiplier() {
+		if (m_endomorphism is IGlvEndomorphism) {
+			return new GlvMultiplier(this, (IGlvEndomorphism)m_endomorphism);
 		}
 		return new WNafL2RMultiplier();
 	}
 
 	public virtual bool SupportsCoordinateSystem(int coord) {
-		return coord == COORD_AFFINE;
+		return coord == CoordAffine;
 	}
 
-	public virtual PreCompInfo GetPreCompInfo(ECPoint point, string name) {
+	public virtual IPreCompInfo GetPreCompInfo(ECPoint point, string name) {
 		CheckPoint(point);
 		Hashtable<object, object> table;
 		lock (point) {
@@ -194,23 +194,19 @@ public abstract partial class ECCurve {
 			return null;
 		}
 		lock (table) {
-			return (PreCompInfo)table.Get(name);
+			return (IPreCompInfo)table.Get(name);
 		}
 	}
 
-	/*
-	 * Compute a <code>PreCompInfo</code> for a point on this curve, under a given name. Used by
-	 * <code>ECMultiplier</code>s to save the precomputation for this <code>ECPoint</code> for use
-	 * by subsequent multiplication.
-	 *
-	 * @param point
-	 *            The <code>ECPoint</code> to store precomputations for.
-	 * @param name
-	 *            A <code>String</code> used to index precomputations of different types.
-	 * @param callback
-	 *            Called to calculate the <code>PreCompInfo</code>.
-	 */
-	public virtual PreCompInfo Precompute(ECPoint point, string name, IPreCompCallback callback) {
+	/// <summary>
+	/// Compute a <c>PreCompInfo</c> for a point on this curve, under a given name. Used by
+	/// <c>ECMultiplier</c>s to save the precomputation for this <c>ECPoint</c> for use
+	/// by subsequent multiplication.
+	/// </summary>
+	/// <param name="point">The <c>ECPoint</c> to store precomputations for.</param>
+	/// <param name="name">A <c>String</c> used to index precomputations of different types.</param>
+	/// <param name="callback">Called to calculate the <c>PreCompInfo</c>.</param>
+	public virtual IPreCompInfo Precompute(ECPoint point, string name, IPreCompCallback callback) {
 		CheckPoint(point);
 		Hashtable<object, object> table;
 		lock (point) {
@@ -220,8 +216,8 @@ public abstract partial class ECCurve {
 			}
 		}
 		lock (table) {
-			PreCompInfo existing = (PreCompInfo)table.Get(name);
-			PreCompInfo result = callback.Precompute(existing);
+			IPreCompInfo existing = (IPreCompInfo)table.Get(name);
+			IPreCompInfo result = callback.Precompute(existing);
 			if (result != existing) {
 				table.Put(name, result);
 			}
@@ -241,43 +237,40 @@ public abstract partial class ECCurve {
 		return CreatePoint(p.XCoord.ToBigInteger(), p.YCoord.ToBigInteger());
 	}
 
-	/*
-	 * Normalization ensures that any projective coordinate is 1, and therefore that the x, y
-	 * coordinates reflect those of the equivalent point in an affine coordinate system. Where more
-	 * than one point is to be normalized, this method will generally be more efficient than
-	 * normalizing each point separately.
-	 *
-	 * @param points
-	 *            An array of points that will be updated in place with their normalized versions,
-	 *            where necessary
-	 */
+	/// <summary>
+	/// Normalization ensures that any projective coordinate is 1, and therefore that the x, y
+	/// coordinates reflect those of the equivalent point in an affine coordinate system. Where more
+	/// than one point is to be normalized, this method will generally be more efficient than
+	/// normalizing each point separately.
+	/// </summary>
+	/// <param name="points">
+	/// An array of points that will be updated in place with their normalized versions,
+	///            where necessary
+	/// </param>
 	public virtual void NormalizeAll(ECPoint[] points) {
 		NormalizeAll(points, 0, points.Length, null);
 	}
 
-	/*
-	 * Normalization ensures that any projective coordinate is 1, and therefore that the x, y
-	 * coordinates reflect those of the equivalent point in an affine coordinate system. Where more
-	 * than one point is to be normalized, this method will generally be more efficient than
-	 * normalizing each point separately. An (optional) z-scaling factor can be applied; effectively
-	 * each z coordinate is scaled by this value prior to normalization (but only one
-	 * actual multiplication is needed).
-	 *
-	 * @param points
-	 *            An array of points that will be updated in place with their normalized versions,
-	 *            where necessary
-	 * @param off
-	 *            The start of the range of points to normalize
-	 * @param len
-	 *            The length of the range of points to normalize
-	 * @param iso
-	 *            The (optional) z-scaling factor - can be null
-	 */
+	/// <summary>
+	/// Normalization ensures that any projective coordinate is 1, and therefore that the x, y
+	/// coordinates reflect those of the equivalent point in an affine coordinate system. Where more
+	/// than one point is to be normalized, this method will generally be more efficient than
+	/// normalizing each point separately. An (optional) z-scaling factor can be applied; effectively
+	/// each z coordinate is scaled by this value prior to normalization (but only one
+	/// actual multiplication is needed).
+	/// </summary>
+	/// <param name="points">
+	/// An array of points that will be updated in place with their normalized versions,
+	///            where necessary
+	/// </param>
+	/// <param name="off">The start of the range of points to normalize</param>
+	/// <param name="len">The length of the range of points to normalize</param>
+	/// <param name="iso">The (optional) z-scaling factor - can be null</param>
 	public virtual void NormalizeAll(ECPoint[] points, int off, int len, ECFieldElement iso) {
 		CheckPoints(points, off, len);
 		switch (this.CoordinateSystem) {
-		case COORD_AFFINE:
-		case COORD_LAMBDA_AFFINE:
+		case CoordAffine:
+		case CoordLambdaAffine:
 			{
 				if (iso != null) {
 					throw new System.ArgumentException("'iso' not valid for affine coordinates");
@@ -294,7 +287,7 @@ public abstract partial class ECCurve {
 		for (int i = 0; i < len; ++i) {
 			ECPoint p = points[off + i];
 			// Infinity has no Z coordinate to invert; with an iso it would otherwise be included.
-			if (null != p && !p.IsInfinity && (iso != null || !p.IsNormalized())) {
+			if (null != p && !p.IsInfinity && (iso != null || !p.IsNormalized)) {
 				zs[count] = p.GetZCoord(0);
 				indices[count++] = off + i;
 			}
@@ -349,28 +342,32 @@ public abstract partial class ECCurve {
 
 	protected abstract ECPoint DecompressPoint(int yTilde, BigInteger X1);
 
-	public virtual ECEndomorphism GetEndomorphism() {
-		return m_endomorphism;
-	}
-
-	/*
-	 * Sets the default <code>ECMultiplier</code>, unless already set.
-	 *
-	 * We avoid synchronizing for performance reasons, so there is no uniqueness guarantee.
-	 */
-	public virtual ECMultiplier GetMultiplier() {
-		if (this.m_multiplier == null) {
-			this.m_multiplier = CreateDefaultMultiplier();
+	public virtual IECEndomorphism Endomorphism {
+		get {
+			return m_endomorphism;
 		}
-		return this.m_multiplier;
 	}
 
-	/*
-	 * Decode a point on this curve from its ASN.1 encoding. The different
-	 * encodings are taken account of, including point compression for
-	 * <code>F<sub>p</sub></code> (X9.62 s 4.2.1 pg 17).
-	 * @return The decoded point.
-	 */
+	/// <summary>
+	/// Sets the default <c>ECMultiplier</c>, unless already set.
+	///
+	/// We avoid synchronizing for performance reasons, so there is no uniqueness guarantee.
+	/// </summary>
+	public virtual IECMultiplier Multiplier {
+		get {
+			if (this.m_multiplier == null) {
+				this.m_multiplier = CreateDefaultMultiplier();
+			}
+			return this.m_multiplier;
+		}
+	}
+
+	/// <summary>
+	/// Decode a point on this curve from its ASN.1 encoding. The different
+	/// encodings are taken account of, including point compression for
+	/// <c>Fp</c> (X9.62 s 4.2.1 pg 17).
+	/// </summary>
+	/// <returns>The decoded point.</returns>
 	public virtual ECPoint DecodePoint(byte[] encoded) {
 		ECPoint p = null;
 		int expectedLength = FieldElementEncodingLength;
@@ -496,11 +493,11 @@ public abstract partial class ECCurve {
 		internal readonly ECCurve outer_;
 	}
 
-	/*
-	 * Create a cache-safe lookup table for the specified sequence of points. All the points MUST
-	 * belong to this {@link ECCurve} instance, and MUST already be normalized.
-	 */
-	public virtual ECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
+	/// <summary>
+	/// Create a cache-safe lookup table for the specified sequence of points. All the points MUST
+	/// belong to this <see cref="ECCurve"/> instance, and MUST already be normalized.
+	/// </summary>
+	public virtual IECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
 		int FE_BYTES = FieldElementEncodingLength;
 		byte[] table = new byte[len * FE_BYTES * 2];
 		int pos = 0;
@@ -642,11 +639,9 @@ public abstract partial class AbstractFpCurve : ECCurve {
 	}
 }
 
-/*
- * Elliptic curve over Fp
- */
+/// <summary>Elliptic curve over Fp</summary>
 public partial class FpCurve : global::Org.BouncyCastle.Math.EC.AbstractFpCurve {
-	internal const int FP_DEFAULT_COORDS = COORD_JACOBIAN_MODIFIED;
+	internal const int FP_DEFAULT_COORDS = CoordJacobianModified;
 
 	internal static readonly Set<BigInteger> knownQs = Collections.SynchronizedSet<BigInteger>(new HashSet<BigInteger>());
 
@@ -658,9 +653,7 @@ public partial class FpCurve : global::Org.BouncyCastle.Math.EC.AbstractFpCurve 
 
 	internal FpPoint m_infinity;
 
-	/*
-	 * @deprecated use constructor taking order/cofactor
-	 */
+	/// <remarks>Deprecated. use constructor taking order/cofactor</remarks>
 	public FpCurve(BigInteger q, BigInteger a, BigInteger b) : this(q, a, b, null, null) {
 	}
 
@@ -682,7 +675,7 @@ public partial class FpCurve : global::Org.BouncyCastle.Math.EC.AbstractFpCurve 
 			if (maxBitLength < qBitLength) {
 				throw new System.ArgumentException("Fp q value out of range");
 			}
-			if (Primes.HasAnySmallFactors(q) || !Primes.IsMRProbablePrime(q, CryptoServicesRegistrar.GetSecureRandom(), ECCurve.GetNumberOfIterations(qBitLength, certainty))) {
+			if (Primes.HasAnySmallFactors(q) || !Primes.IsMRProbablePrime(q, CryptoServicesRegistrar.SecureRandom, ECCurve.GetNumberOfIterations(qBitLength, certainty))) {
 				throw new System.ArgumentException("Fp q value not prime");
 			}
 			validatedQs.Add(q);
@@ -715,10 +708,10 @@ public partial class FpCurve : global::Org.BouncyCastle.Math.EC.AbstractFpCurve 
 
 	public override bool SupportsCoordinateSystem(int coord) {
 		switch (coord) {
-		case COORD_AFFINE:
-		case COORD_HOMOGENEOUS:
-		case COORD_JACOBIAN:
-		case COORD_JACOBIAN_MODIFIED:
+		case CoordAffine:
+		case CoordHomogeneous:
+		case CoordJacobian:
+		case CoordJacobianModified:
 			return true;
 		default:
 			return false;
@@ -753,11 +746,11 @@ public partial class FpCurve : global::Org.BouncyCastle.Math.EC.AbstractFpCurve 
 	}
 
 	public override ECPoint ImportPoint(ECPoint p) {
-		if ((object)this != (object)p.Curve && this.CoordinateSystem == COORD_JACOBIAN && !p.IsInfinity) {
+		if ((object)this != (object)p.Curve && this.CoordinateSystem == CoordJacobian && !p.IsInfinity) {
 			switch (p.Curve.CoordinateSystem) {
-			case COORD_JACOBIAN:
-			case COORD_JACOBIAN_CHUDNOVSKY:
-			case COORD_JACOBIAN_MODIFIED:
+			case CoordJacobian:
+			case CoordJacobianChudnovsky:
+			case CoordJacobianModified:
 				return new FpPoint(this, FromBigInteger(p.m_x.ToBigInteger()), FromBigInteger(p.m_y.ToBigInteger()), new ECFieldElement[] { FromBigInteger(p.m_zs[0].ToBigInteger()) });
 			default:
 				break;
@@ -778,15 +771,15 @@ public abstract partial class AbstractF2mCurve : ECCurve {
 		return (new LongArray(x)).ModInverse(m, ks).ToBigInteger();
 	}
 
-	/*
-	 * The auxiliary values <code>s<sub>0</sub></code> and
-	 * <code>s<sub>1</sub></code> used for partial modular reduction for
-	 * Koblitz curves.
-	 */
+	/// <summary>
+	/// The auxiliary values <c>s0</c> and
+	/// <c>s1</c> used for partial modular reduction for
+	/// Koblitz curves.
+	/// </summary>
 	internal BigInteger[] si = null;
 
 	internal static IFiniteField BuildField(int m, int k1, int k2, int k3) {
-		if (m > Properties.AsInteger(Properties.EC_MAX_F2M_FIELD_SIZE, 1142)) {
+		if (m > Properties.AsInteger(Properties.EcMaxF2mFieldSize, 1142)) {
 			throw new System.ArgumentException("F2m m value out of range: " + m);
 		}
 		int[] exponents = (k2 | k3) == 0 ? new int[] { 0, k1, m } : new int[] { 0, k1, k2, k3, m };
@@ -807,8 +800,8 @@ public abstract partial class AbstractF2mCurve : ECCurve {
 		ECFieldElement Y = this.FromBigInteger(y);
 		int coord = this.CoordinateSystem;
 		switch (coord) {
-		case COORD_LAMBDA_AFFINE:
-		case COORD_LAMBDA_PROJECTIVE:
+		case CoordLambdaAffine:
+		case CoordLambdaProjective:
 			{
 				if (X.IsZero) {
 					if (!Y.Square().Equals(this.B)) {
@@ -849,15 +842,10 @@ public abstract partial class AbstractF2mCurve : ECCurve {
 		return fe1.Multiply(fe2);
 	}
 
-	/*
-	 * Decompresses a compressed point P = (xp, yp) (X9.62 s 4.2.2).
-	 *
-	 * @param yTilde
-	 *            ~yp, an indication bit for the decompression of yp.
-	 * @param X1
-	 *            The field element xp.
-	 * @return the decompressed point.
-	 */
+	/// <summary>Decompresses a compressed point P = (xp, yp) (X9.62 s 4.2.2).</summary>
+	/// <param name="yTilde">~yp, an indication bit for the decompression of yp.</param>
+	/// <param name="X1">The field element xp.</param>
+	/// <returns>the decompressed point.</returns>
 	protected override ECPoint DecompressPoint(int yTilde, BigInteger X1) {
 		ECFieldElement x = this.FromBigInteger(X1);
 		ECFieldElement y = null;
@@ -872,8 +860,8 @@ public abstract partial class AbstractF2mCurve : ECCurve {
 					z = z.AddOne();
 				}
 				switch (this.CoordinateSystem) {
-				case COORD_LAMBDA_AFFINE:
-				case COORD_LAMBDA_PROJECTIVE:
+				case CoordLambdaAffine:
+				case CoordLambdaProjective:
 					{
 						y = z.Add(x);
 						break;
@@ -892,15 +880,15 @@ public abstract partial class AbstractF2mCurve : ECCurve {
 		return this.CreateRawPoint(x, y);
 	}
 
-	/*
-	 * Solves a quadratic equation <code>z<sup>2</sup> + z = beta</code>(X9.62
-	 * D.1.6) The other solution is <code>z + 1</code>.
-	 *
-	 * @param beta
-	 *            The value to solve the quadratic equation for.
-	 * @return the solution for <code>z<sup>2</sup> + z = beta</code> or
-	 *         <code>null</code> if no solution exists.
-	 */
+	/// <summary>
+	/// Solves a quadratic equation <c>z2 + z = beta</c>(X9.62
+	/// D.1.6) The other solution is <c>z + 1</c>.
+	/// </summary>
+	/// <param name="beta">The value to solve the quadratic equation for.</param>
+	/// <returns>
+	/// the solution for <c>z2 + z = beta</c> or
+	///         <c>null</c> if no solution exists.
+	/// </returns>
 	protected internal virtual ECFieldElement SolveQuadraticEquation(ECFieldElement beta) {
 		AbstractF2mFieldElement betaF2m = (AbstractF2mFieldElement)beta;
 		bool fastTrace = betaF2m.HasFastTrace;
@@ -921,7 +909,7 @@ public abstract partial class AbstractF2mCurve : ECCurve {
 		}
 		ECFieldElement gamma;
 		ECFieldElement z;
-		ECFieldElement zeroElement = this.FromBigInteger(IECConstants.ZERO);
+		ECFieldElement zeroElement = this.FromBigInteger(IECConstants.Zero);
 		System.Random rand = new System.Random();
 		do {
 			ECFieldElement t = this.FromBigInteger(new BigInteger(m, rand));
@@ -940,11 +928,11 @@ public abstract partial class AbstractF2mCurve : ECCurve {
 		return z;
 	}
 
-	/*
-	 * @return the auxiliary values <code>s<sub>0</sub></code> and
-	 * <code>s<sub>1</sub></code> used for partial modular reduction for
-	 * Koblitz curves.
-	 */
+	/// <returns>
+	/// the auxiliary values <c>s0</c> and
+	/// <c>s1</c> used for partial modular reduction for
+	/// Koblitz curves.
+	/// </returns>
 	internal virtual BigInteger[] GetSi() {
 		lock (this) {
 			if (si == null) {
@@ -954,10 +942,8 @@ public abstract partial class AbstractF2mCurve : ECCurve {
 		}
 	}
 
-	/*
-	 * Returns true if this is a Koblitz curve (ABC curve).
-	 * @return true if this is a Koblitz curve (ABC curve), false otherwise
-	 */
+	/// <summary>Returns true if this is a Koblitz curve (ABC curve).</summary>
+	/// <returns>true if this is a Koblitz curve (ABC curve), false otherwise</returns>
 	public virtual bool IsKoblitz {
 		get {
 			return this.m_order != null && this.m_cofactor != null && this.m_b.IsOne && (this.m_a.IsZero || this.m_a.IsOne);
@@ -973,139 +959,171 @@ public abstract partial class AbstractF2mCurve : ECCurve {
 	}
 }
 
-/*
- * Elliptic curves over F2m. The Weierstrass equation is given by
- * <code>y<sup>2</sup> + xy = x<sup>3</sup> + ax<sup>2</sup> + b</code>.
- */
+/// <summary>
+/// Elliptic curves over F2m. The Weierstrass equation is given by
+/// <c>y2 + xy = x3 + ax2 + b</c>.
+/// </summary>
 public partial class F2mCurve : global::Org.BouncyCastle.Math.EC.AbstractF2mCurve {
-	internal const int F2M_DEFAULT_COORDS = COORD_LAMBDA_PROJECTIVE;
+	internal const int F2M_DEFAULT_COORDS = CoordLambdaProjective;
 
-	/*
-	 * The exponent <code>m</code> of <code>F<sub>2<sup>m</sup></sub></code>.
-	 */
+	/// <summary>The exponent <c>m</c> of <c>F2m</c>.</summary>
 	internal int m;
 
 	// can't be final - JDK 1.1
-	/*
-	 * TPB: The integer <code>k</code> where <code>x<sup>m</sup> +
-	 * x<sup>k</sup> + 1</code> represents the reduction polynomial
-	 * <code>f(z)</code>.<br>
-	 * PPB: The integer <code>k1</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.<br>
-	 */
+	/// <summary>
+	/// TPB: The integer <c>k</c> where <c>xm +
+	/// xk + 1</c> represents the reduction polynomial
+	/// <c>f(z)</c>.
+	/// PPB: The integer <c>k1</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </summary>
 	internal int k1;
 
 	// can't be final - JDK 1.1
-	/*
-	 * TPB: Always set to <code>0</code><br>
-	 * PPB: The integer <code>k2</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.<br>
-	 */
+	/// <summary>
+	/// TPB: Always set to <c>0</c>
+	/// PPB: The integer <c>k2</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </summary>
 	internal int k2;
 
 	// can't be final - JDK 1.1
-	/*
-	 * TPB: Always set to <code>0</code><br>
-	 * PPB: The integer <code>k3</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.<br>
-	 */
+	/// <summary>
+	/// TPB: Always set to <c>0</c>
+	/// PPB: The integer <c>k3</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </summary>
 	internal int k3;
 
 	// can't be final - JDK 1.1
-	/*
-	 * The point at infinity on this curve.
-	 */
+	/// <summary>The point at infinity on this curve.</summary>
 	internal F2mPoint m_infinity;
 
 	// can't be final - JDK 1.1
-	/*
-	 * Constructor for Trinomial Polynomial Basis (TPB).
-	 * @param m  The exponent <code>m</code> of
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param k The integer <code>k</code> where <code>x<sup>m</sup> +
-	 * x<sup>k</sup> + 1</code> represents the reduction
-	 * polynomial <code>f(z)</code>.
-	 * @param a The coefficient <code>a</code> in the Weierstrass equation
-	 * for non-supersingular elliptic curves over
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param b The coefficient <code>b</code> in the Weierstrass equation
-	 * for non-supersingular elliptic curves over
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @deprecated use constructor taking order/cofactor
-	 */
+	/// <summary>Constructor for Trinomial Polynomial Basis (TPB).</summary>
+	/// <param name="m">
+	/// The exponent <c>m</c> of
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="k">
+	/// The integer <c>k</c> where <c>xm +
+	/// xk + 1</c> represents the reduction
+	/// polynomial <c>f(z)</c>.
+	/// </param>
+	/// <param name="a">
+	/// The coefficient <c>a</c> in the Weierstrass equation
+	/// for non-supersingular elliptic curves over
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="b">
+	/// The coefficient <c>b</c> in the Weierstrass equation
+	/// for non-supersingular elliptic curves over
+	/// <c>F2m</c>.
+	/// </param>
+	/// <remarks>Deprecated. use constructor taking order/cofactor</remarks>
 	public F2mCurve(int m, int k, BigInteger a, BigInteger b) : this(m, k, 0, 0, a, b, null, null) {
 	}
 
-	/*
-	 * Constructor for Trinomial Polynomial Basis (TPB).
-	 * @param m  The exponent <code>m</code> of
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param k The integer <code>k</code> where <code>x<sup>m</sup> +
-	 * x<sup>k</sup> + 1</code> represents the reduction
-	 * polynomial <code>f(z)</code>.
-	 * @param a The coefficient <code>a</code> in the Weierstrass equation
-	 * for non-supersingular elliptic curves over
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param b The coefficient <code>b</code> in the Weierstrass equation
-	 * for non-supersingular elliptic curves over
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param order The order of the main subgroup of the elliptic curve.
-	 * @param cofactor The cofactor of the elliptic curve, i.e.
-	 * <code>#E<sub>a</sub>(F<sub>2<sup>m</sup></sub>) = h * n</code>.
-	 */
+	/// <summary>Constructor for Trinomial Polynomial Basis (TPB).</summary>
+	/// <param name="m">
+	/// The exponent <c>m</c> of
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="k">
+	/// The integer <c>k</c> where <c>xm +
+	/// xk + 1</c> represents the reduction
+	/// polynomial <c>f(z)</c>.
+	/// </param>
+	/// <param name="a">
+	/// The coefficient <c>a</c> in the Weierstrass equation
+	/// for non-supersingular elliptic curves over
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="b">
+	/// The coefficient <c>b</c> in the Weierstrass equation
+	/// for non-supersingular elliptic curves over
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="order">The order of the main subgroup of the elliptic curve.</param>
+	/// <param name="cofactor">
+	/// The cofactor of the elliptic curve, i.e.
+	/// <c>#Ea(F2m) = h * n</c>.
+	/// </param>
 	public F2mCurve(int m, int k, BigInteger a, BigInteger b, BigInteger order, BigInteger cofactor) : this(m, k, 0, 0, a, b, order, cofactor) {
 	}
 
-	/*
-	 * Constructor for Pentanomial Polynomial Basis (PPB).
-	 * @param m  The exponent <code>m</code> of
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param k1 The integer <code>k1</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.
-	 * @param k2 The integer <code>k2</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.
-	 * @param k3 The integer <code>k3</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.
-	 * @param a The coefficient <code>a</code> in the Weierstrass equation
-	 * for non-supersingular elliptic curves over
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param b The coefficient <code>b</code> in the Weierstrass equation
-	 * for non-supersingular elliptic curves over
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @deprecated use constructor taking order/cofactor
-	 */
+	/// <summary>Constructor for Pentanomial Polynomial Basis (PPB).</summary>
+	/// <param name="m">
+	/// The exponent <c>m</c> of
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="k1">
+	/// The integer <c>k1</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </param>
+	/// <param name="k2">
+	/// The integer <c>k2</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </param>
+	/// <param name="k3">
+	/// The integer <c>k3</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </param>
+	/// <param name="a">
+	/// The coefficient <c>a</c> in the Weierstrass equation
+	/// for non-supersingular elliptic curves over
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="b">
+	/// The coefficient <c>b</c> in the Weierstrass equation
+	/// for non-supersingular elliptic curves over
+	/// <c>F2m</c>.
+	/// </param>
+	/// <remarks>Deprecated. use constructor taking order/cofactor</remarks>
 	public F2mCurve(int m, int k1, int k2, int k3, BigInteger a, BigInteger b) : this(m, k1, k2, k3, a, b, null, null) {
 	}
 
-	/*
-	 * Constructor for Pentanomial Polynomial Basis (PPB).
-	 * @param m  The exponent <code>m</code> of
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param k1 The integer <code>k1</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.
-	 * @param k2 The integer <code>k2</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.
-	 * @param k3 The integer <code>k3</code> where <code>x<sup>m</sup> +
-	 * x<sup>k3</sup> + x<sup>k2</sup> + x<sup>k1</sup> + 1</code>
-	 * represents the reduction polynomial <code>f(z)</code>.
-	 * @param a The coefficient <code>a</code> in the Weierstrass equation
-	 * for non-supersingular elliptic curves over
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param b The coefficient <code>b</code> in the Weierstrass equation
-	 * for non-supersingular elliptic curves over
-	 * <code>F<sub>2<sup>m</sup></sub></code>.
-	 * @param order The order of the main subgroup of the elliptic curve.
-	 * @param cofactor The cofactor of the elliptic curve, i.e.
-	 * <code>#E<sub>a</sub>(F<sub>2<sup>m</sup></sub>) = h * n</code>.
-	 */
+	/// <summary>Constructor for Pentanomial Polynomial Basis (PPB).</summary>
+	/// <param name="m">
+	/// The exponent <c>m</c> of
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="k1">
+	/// The integer <c>k1</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </param>
+	/// <param name="k2">
+	/// The integer <c>k2</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </param>
+	/// <param name="k3">
+	/// The integer <c>k3</c> where <c>xm +
+	/// xk3 + xk2 + xk1 + 1</c>
+	/// represents the reduction polynomial <c>f(z)</c>.
+	/// </param>
+	/// <param name="a">
+	/// The coefficient <c>a</c> in the Weierstrass equation
+	/// for non-supersingular elliptic curves over
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="b">
+	/// The coefficient <c>b</c> in the Weierstrass equation
+	/// for non-supersingular elliptic curves over
+	/// <c>F2m</c>.
+	/// </param>
+	/// <param name="order">The order of the main subgroup of the elliptic curve.</param>
+	/// <param name="cofactor">
+	/// The cofactor of the elliptic curve, i.e.
+	/// <c>#Ea(F2m) = h * n</c>.
+	/// </param>
 	public F2mCurve(int m, int k1, int k2, int k3, BigInteger a, BigInteger b, BigInteger order, BigInteger cofactor) : base(m, k1, k2, k3) {
 		ECCurve.CheckOrderAndCofactor(m, order, cofactor);
 		this.m = m;
@@ -1139,16 +1157,16 @@ public partial class F2mCurve : global::Org.BouncyCastle.Math.EC.AbstractF2mCurv
 
 	public override bool SupportsCoordinateSystem(int coord) {
 		switch (coord) {
-		case COORD_AFFINE:
-		case COORD_HOMOGENEOUS:
-		case COORD_LAMBDA_PROJECTIVE:
+		case CoordAffine:
+		case CoordHomogeneous:
+		case CoordLambdaProjective:
 			return true;
 		default:
 			return false;
 		}
 	}
 
-	protected override ECMultiplier CreateDefaultMultiplier() {
+	protected override IECMultiplier CreateDefaultMultiplier() {
 		if (IsKoblitz) {
 			return new WTauNafMultiplier();
 		}
@@ -1189,13 +1207,12 @@ public partial class F2mCurve : global::Org.BouncyCastle.Math.EC.AbstractF2mCurv
 		}
 	}
 
-	/*
-	 * Return true if curve uses a Trinomial basis.
-	 *
-	 * @return true if curve Trinomial, false otherwise.
-	 */
-	public virtual bool IsTrinomial() {
-		return k2 == 0 && k3 == 0;
+	/// <summary>Return true if curve uses a Trinomial basis.</summary>
+	/// <value>true if curve Trinomial, false otherwise.</value>
+	public virtual bool IsTrinomial {
+		get {
+			return k2 == 0 && k3 == 0;
+		}
 	}
 
 	public virtual int K1 {
@@ -1274,9 +1291,9 @@ public partial class F2mCurve : global::Org.BouncyCastle.Math.EC.AbstractF2mCurv
 		internal readonly global::Org.BouncyCastle.Math.EC.F2mCurve outer_;
 	}
 
-	public override ECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
+	public override IECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
 		int FE_LONGS = (m + 63) >>> 6;
-		int[] ks = IsTrinomial() ? new int[] { k1 } : new int[] { k1, k2, k3 };
+		int[] ks = this.IsTrinomial ? new int[] { k1 } : new int[] { k1, k2, k3 };
 		long[] table = new long[len * FE_LONGS * 2];
 		{
 			int pos = 0;

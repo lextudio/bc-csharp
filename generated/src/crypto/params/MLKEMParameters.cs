@@ -37,33 +37,37 @@ public partial class MLKemParameters : IKemParameters, IPqcParameters {
 		}
 	}
 
-	/*
-	 * Return the NIST security category of this parameter set: 1 for ML-KEM-512, 3 for
-	 * ML-KEM-768 and 5 for ML-KEM-1024 (NIST IR 8547, Table 5).
-	 */
-	public virtual int GetSecurityCategory() {
-		switch (k) {
-		case 2:
-			return 1;
-		case 3:
-			return 3;
-		default:
-			return 5;
+	/// <summary>
+	/// Return the NIST security category of this parameter set: 1 for ML-KEM-512, 3 for
+	/// ML-KEM-768 and 5 for ML-KEM-1024 (NIST IR 8547, Table 5).
+	/// </summary>
+	public virtual int SecurityCategory {
+		get {
+			switch (k) {
+			case 2:
+				return 1;
+			case 3:
+				return 3;
+			default:
+				return 5;
+			}
 		}
 	}
 
-	/*
-	 * Return the classical security strength of this parameter set: 128 bits for ML-KEM-512,
-	 * 192 for ML-KEM-768 and 256 for ML-KEM-1024 (NIST IR 8547, Table 5).
-	 */
-	public virtual int GetClassicalSecurityStrength() {
-		switch (k) {
-		case 2:
-			return 128;
-		case 3:
-			return 192;
-		default:
-			return 256;
+	/// <summary>
+	/// Return the classical security strength of this parameter set: 128 bits for ML-KEM-512,
+	/// 192 for ML-KEM-768 and 256 for ML-KEM-1024 (NIST IR 8547, Table 5).
+	/// </summary>
+	public virtual int ClassicalSecurityStrength {
+		get {
+			switch (k) {
+			case 2:
+				return 128;
+			case 3:
+				return 192;
+			default:
+				return 256;
+			}
 		}
 	}
 

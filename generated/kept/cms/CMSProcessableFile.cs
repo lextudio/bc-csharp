@@ -9,7 +9,7 @@ namespace Org.BouncyCastle.Cms
 {
     /// <summary>A holding class for a file of data to be processed.</summary>
     public class CmsProcessableFile
-        : CmsTypedData, CmsReadable
+        : ICmsTypedData, ICmsReadable
     {
         private const int DefaultBufSize = 32 * 1024;
 
@@ -28,7 +28,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="file">The file.</param>
         /// <param name="bufSize">The size of the buffer used when reading.</param>
         public CmsProcessableFile(FileInfo file, int bufSize)
-            : this(CmsObjectIdentifiers.Data, file, bufSize)
+            : this(ICmsObjectIdentifiers.Data, file, bufSize)
         {
         }
 
@@ -45,7 +45,7 @@ namespace Org.BouncyCastle.Cms
         }
 
         /// <summary>Return a new read-only stream over the file.</summary>
-        public virtual Stream GetInputStream() =>
+        public virtual Stream InputStream =>
             new FileStream(m_file.FullName, FileMode.Open, FileAccess.Read, FileShare.Read, m_bufSize);
 
         /// <summary>Write the contents of the file to the stream.</summary>

@@ -2,39 +2,30 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * General holding class for a commitment.
- */
+/// <summary>General holding class for a commitment.</summary>
 public partial class Commitment {
 	private readonly byte[] secret;
 
 	private readonly byte[] commitment;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param secret  an encoding of the secret required to reveal the commitment.
-	 * @param commitment  an encoding of the sealed commitment.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="secret">an encoding of the secret required to reveal the commitment.</param>
+	/// <param name="commitment">an encoding of the sealed commitment.</param>
 	public Commitment(byte[] secret, byte[] commitment) {
 		this.secret = secret;
 		this.commitment = commitment;
 	}
 
-	/*
-	 * The secret required to reveal the commitment.
-	 *
-	 * @return an encoding of the secret associated with the commitment.
-	 */
-	public virtual byte[] GetSecret() {
-		return secret;
+	/// <summary>The secret required to reveal the commitment.</summary>
+	/// <value>an encoding of the secret associated with the commitment.</value>
+	public virtual byte[] Secret {
+		get {
+			return secret;
+		}
 	}
 
-	/*
-	 * The sealed commitment.
-	 *
-	 * @return an encoding of the sealed commitment.
-	 */
+	/// <summary>The sealed commitment.</summary>
+	/// <returns>an encoding of the sealed commitment.</returns>
 	public virtual byte[] GetCommitment() {
 		return commitment;
 	}

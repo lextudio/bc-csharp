@@ -2,20 +2,20 @@ namespace Org.BouncyCastle.Math.EC.Endo;
 
 using Org.BouncyCastle.Sharpen;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
-using PreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.PreCompInfo;
+using IPreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.IPreCompInfo;
 
-public partial class EndoPreCompInfo : PreCompInfo {
-	protected ECEndomorphism m_endomorphism;
+public partial class EndoPreCompInfo : IPreCompInfo {
+	protected IECEndomorphism m_endomorphism;
 
 	protected ECPoint m_mappedPoint;
 
-	public virtual ECEndomorphism Endomorphism {
+	public virtual IECEndomorphism Endomorphism {
 		get {
 			return m_endomorphism;
 		}
 	}
 
-	public virtual void SetEndomorphism(ECEndomorphism endomorphism) {
+	public virtual void SetEndomorphism(IECEndomorphism endomorphism) {
 		this.m_endomorphism = endomorphism;
 	}
 

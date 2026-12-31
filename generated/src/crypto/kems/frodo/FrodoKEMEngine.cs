@@ -9,14 +9,14 @@ using Nat = Org.BouncyCastle.Math.Raw.Nat;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * FrodoKEM as standardised in ISO/IEC 18033-2:2006/Amd 2:2026, Clause 14, for the SHAKE parameter
- * sets at security levels 976 and 1344. A single engine implements both the salted "FrodoKEM"
- * (Salted Fujisaki-Okamoto transform) and the ephemeral "eFrodoKEM" (no salt) variants, selected by
- * the {@code salted} flag: when salted, the seed seedSE is enlarged to 2*len_mu bits and a salt of
- * 2*len_mu bits is folded into the G_2 hash and the shared secret and carried in the ciphertext;
- * when not salted, len_salt is zero and every salt operation below is a no-op.
- */
+/// <summary>
+/// FrodoKEM as standardised in ISO/IEC 18033-2:2006/Amd 2:2026, Clause 14, for the SHAKE parameter
+/// sets at security levels 976 and 1344. A single engine implements both the salted "FrodoKEM"
+/// (Salted Fujisaki-Okamoto transform) and the ephemeral "eFrodoKEM" (no salt) variants, selected by
+/// the <c>salted</c> flag: when salted, the seed seedSE is enlarged to 2*len_mu bits and a salt of
+/// 2*len_mu bits is folded into the G_2 hash and the shared secret and carried in the ciphertext;
+/// when not salted, len_salt is zero and every salt operation below is a no-op.
+/// </summary>
 public partial class FrodoKemEngine {
 	// constant parameters
 	public const int nbar = 8;
@@ -75,23 +75,31 @@ public partial class FrodoKemEngine {
 	private readonly FrodoMatrixGenerator gen;
 
 	public static FrodoKemEngine GetInstance(FrodoKemParameters @params) {
-		return new FrodoKemEngine(@params.IsAes(), @params.GetN(), @params.GetD(), @params.GetB(), @params.IsSalted());
+		return new FrodoKemEngine(@params.IsAes, @params.GetN(), @params.GetD(), @params.GetB(), @params.IsSalted);
 	}
 
-	public virtual int GetCipherTextSize() {
-		return len_ct_bytes;
+	public virtual int CipherTextSize {
+		get {
+			return len_ct_bytes;
+		}
 	}
 
-	public virtual int GetSessionKeySize() {
-		return len_ss_bytes;
+	public virtual int SessionKeySize {
+		get {
+			return len_ss_bytes;
+		}
 	}
 
-	public virtual int GetPrivateKeySize() {
-		return len_sk_bytes;
+	public virtual int PrivateKeySize {
+		get {
+			return len_sk_bytes;
+		}
 	}
 
-	public virtual int GetPublicKeySize() {
-		return len_pk_bytes;
+	public virtual int PublicKeySize {
+		get {
+			return len_pk_bytes;
+		}
 	}
 
 	internal FrodoKemEngine(bool useAes, int n, int D, int B, bool salted) {

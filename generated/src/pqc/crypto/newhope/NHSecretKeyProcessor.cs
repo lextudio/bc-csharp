@@ -9,14 +9,12 @@ using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * A processor with associated builders for doing secret key transformation using
- * the New Hope algorithm.
- */
+/// <summary>
+/// A processor with associated builders for doing secret key transformation using
+/// the New Hope algorithm.
+/// </summary>
 public partial class NHSecretKeyProcessor {
-	/*
-	 * Party U (initiator) processor builder.
-	 */
+	/// <summary>Party U (initiator) processor builder.</summary>
 	public partial class PartyUBuilder {
 		internal readonly AsymmetricCipherKeyPair aKp;
 
@@ -38,8 +36,10 @@ public partial class NHSecretKeyProcessor {
 			return this;
 		}
 
-		public virtual byte[] GetPartA() {
-			return ((NHPublicKeyParameters)aKp.Public).GetPubData();
+		public virtual byte[] PartA {
+			get {
+				return ((NHPublicKeyParameters)aKp.Public).PubData;
+			}
 		}
 
 		public virtual NHSecretKeyProcessor Build(byte[] partB) {
@@ -51,9 +51,7 @@ public partial class NHSecretKeyProcessor {
 		}
 	}
 
-	/*
-	 * Party V (responder) processor builder.
-	 */
+	/// <summary>Party V (responder) processor builder.</summary>
 	public partial class PartyVBuilder {
 		protected readonly SecureRandom random;
 
@@ -75,8 +73,8 @@ public partial class NHSecretKeyProcessor {
 		public virtual byte[] GetPartB(byte[] partUContribution) {
 			NHExchangePairGenerator exchGen = new NHExchangePairGenerator(random);
 			ExchangePair bEp = exchGen.GenerateExchange(new NHPublicKeyParameters(partUContribution));
-			sharedSecret = bEp.GetSharedValue();
-			return ((NHPublicKeyParameters)bEp.GetPublicKey()).GetPubData();
+			sharedSecret = bEp.SharedValue;
+			return ((NHPublicKeyParameters)bEp.PublicKey).PubData;
 		}
 
 		public virtual NHSecretKeyProcessor Build() {

@@ -9,7 +9,7 @@ namespace Org.BouncyCastle.Cms
 {
     /// <summary>A holding class for a byte array of data to be processed.</summary>
     public class CmsProcessableByteArray
-        : CmsTypedData, CmsReadable
+        : ICmsTypedData, ICmsReadable
     {
         private readonly DerObjectIdentifier m_type;
         private readonly byte[] m_bytes;
@@ -17,7 +17,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>Create content of type <c>data</c> from a byte array.</summary>
         /// <param name="bytes">The content.</param>
         public CmsProcessableByteArray(byte[] bytes)
-            : this(CmsObjectIdentifiers.Data, bytes)
+            : this(ICmsObjectIdentifiers.Data, bytes)
         {
         }
 
@@ -31,14 +31,14 @@ namespace Org.BouncyCastle.Cms
         }
 
         /// <summary>Return a copy of the content.</summary>
-        public byte[] GetByteArray() => Arrays.Clone(m_bytes);
+        public byte[] ByteArray => Arrays.Clone(m_bytes);
 
         /// <summary>Gets the content type.</summary>
         [Obsolete("Use 'ContentType' instead")]
         public DerObjectIdentifier Type => m_type;
 
         /// <summary>Return a read-only stream over the content.</summary>
-        public virtual Stream GetInputStream() => new MemoryStream(m_bytes, writable: false);
+        public virtual Stream InputStream => new MemoryStream(m_bytes, writable: false);
 
         /// <summary>Write the content to the stream.</summary>
         /// <param name="zOut">The stream to write to.</param>

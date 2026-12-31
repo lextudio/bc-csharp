@@ -4,13 +4,12 @@ using Org.BouncyCastle.Sharpen;
 using GF256Aes = Org.BouncyCastle.Math.Raw.GF256Aes;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * GF(256) arithmetic helpers for SDitH, port of the reference gf256.c.
- * <p>
- * The generator polynomial is 0x11b = x^8 + x^4 + x^3 + x + 1 (AES polynomial),
- * the multiplicative generator is 0x41 — matching the reference and the f_poly
- * / Lagrangian-coefficient precomputed tables in the submission package.
- */
+/// <summary>GF(256) arithmetic helpers for SDitH, port of the reference gf256.c.</summary>
+/// <remarks>
+/// The generator polynomial is 0x11b = x^8 + x^4 + x^3 + x + 1 (AES polynomial),
+/// the multiplicative generator is 0x41 — matching the reference and the f_poly
+/// / Lagrangian-coefficient precomputed tables in the submission package.
+/// </remarks>
 internal sealed partial class SDitHgf256 {
 	internal const int GEN = 0x41;
 
@@ -21,27 +20,23 @@ internal sealed partial class SDitHgf256 {
 	private SDitHgf256() {
 	}
 
-	/*
-	 * Discrete log in GF(256). log(0) = 0xff by convention.
-	 */
+	/// <summary>Discrete log in GF(256). log(0) = 0xff by convention.</summary>
 	internal static int Dlog(int x) {
 		return DLOG[x & 0xff] & 0xff;
 	}
 
-	/*
-	 * Discrete exp in GF(256).
-	 */
+	/// <summary>Discrete exp in GF(256).</summary>
 	internal static int Dexp(int x) {
 		return DEXP[x & 0xff] & 0xff;
 	}
 
-	/*
-	 * Performs vz[16] += vx[m] * my[m][16] over GF(256); byte-identical to the
-	 * naive per-element form (gf256_vec_mat16cols_muladd_ref_ct) but accumulates
-	 * the two 8-byte halves in registers and multiplies via the word-parallel
-	 * {@link GF256AES#mulFx8(int, long)} rather than per-element {@link GF256AES#mul(int, int)}. The
-	 * matrix is a flat byte array laid out row-major.
-	 */
+	/// <summary>
+	/// Performs vz[16] += vx[m] * my[m][16] over GF(256); byte-identical to the
+	/// naive per-element form (gf256_vec_mat16cols_muladd_ref_ct) but accumulates
+	/// the two 8-byte halves in registers and multiplies via the word-parallel
+	/// <see cref="GF256Aes.MulFx8"/> rather than per-element <see cref="GF256Aes.Mul"/>. The
+	/// matrix is a flat byte array laid out row-major.
+	/// </summary>
 	internal static void VecMat16ColsMulAdd(byte[] vz, int vzOff, byte[] vx, int vxOff, byte[] my, int myOff, int m) {
 		long z0 = Pack.LittleEndianToLong(vz, vzOff);
 		long z1 = Pack.LittleEndianToLong(vz, vzOff + 8);
@@ -55,17 +50,17 @@ internal sealed partial class SDitHgf256 {
 		Pack.LongToLittleEndian(z1, vz, vzOff + 8);
 	}
 
-	/*
-	 * Performs vz[N] += vx[m] * my[m][N] over GF(256); byte-identical to the
-	 * naive per-element form (gf256_vec_mat128cols_muladd_ref_ct, which
-	 * hard-codes N = 128) but processes each 8-column block in a register via
-	 * the word-parallel {@link GF256AES#mulFx8(int, long)}, with a scalar tail for any
-	 * columns past the last full block. For SDitH-cat1 the syndrome length 116
-	 * is &lt; 128 and only one slice of width N is used; for higher categories
-	 * the matrix is sliced 128 columns at a time and this helper is invoked per
-	 * slice. The C reference always zero-pads the slice to 128 columns
-	 * regardless of how many y bytes are live.
-	 */
+	/// <summary>
+	/// Performs vz[N] += vx[m] * my[m][N] over GF(256); byte-identical to the
+	/// naive per-element form (gf256_vec_mat128cols_muladd_ref_ct, which
+	/// hard-codes N = 128) but processes each 8-column block in a register via
+	/// the word-parallel <see cref="GF256Aes.MulFx8"/>, with a scalar tail for any
+	/// columns past the last full block. For SDitH-cat1 the syndrome length 116
+	/// is &lt; 128 and only one slice of width N is used; for higher categories
+	/// the matrix is sliced 128 columns at a time and this helper is invoked per
+	/// slice. The C reference always zero-pads the slice to 128 columns
+	/// regardless of how many y bytes are live.
+	/// </summary>
 	internal static void VecMatNColsMulAdd(byte[] vz, int vzOff, byte[] vx, int vxOff, byte[] my, int myOff, int m, int n) {
 		// Word-parallel over each 8-column block: hold the block accumulator in
 		// a register across all m rows (no per-call scratch allocation), then a

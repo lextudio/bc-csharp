@@ -6,11 +6,11 @@ using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IMac = Org.BouncyCastle.Crypto.IMac;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 
-/*
- * HMAC implementation based on RFC2104
- *
- * H(K XOR opad, H(K XOR ipad, text))
- */
+/// <summary>
+/// HMAC implementation based on RFC2104
+///
+/// H(K XOR opad, H(K XOR ipad, text))
+/// </summary>
 public partial class OldHMac : IMac {
 	private const int BLOCK_LENGTH = 64;
 
@@ -26,9 +26,7 @@ public partial class OldHMac : IMac {
 
 	private byte[] outputPad = new byte[BLOCK_LENGTH];
 
-	/*
-	 * @deprecated uses incorrect pad for SHA-512 and SHA-384 use HMac.
-	 */
+	/// <remarks>Deprecated. uses incorrect pad for SHA-512 and SHA-384 use HMac.</remarks>
 	public OldHMac(IDigest digest) {
 		this.digest = digest;
 		digestSize = digest.GetDigestSize();
@@ -46,7 +44,7 @@ public partial class OldHMac : IMac {
 
 	public virtual void Init(ICipherParameters @params) {
 		digest.Reset();
-		byte[] key = ((KeyParameter)@params).GetKey();
+		byte[] key = ((KeyParameter)@params).Key;
 		if (key.Length > BLOCK_LENGTH) {
 			digest.BlockUpdate(key, 0, key.Length);
 			digest.DoFinal(inputPad, 0);
@@ -93,9 +91,7 @@ public partial class OldHMac : IMac {
 		return len;
 	}
 
-	/*
-	 * Reset the mac generator.
-	 */
+	/// <summary>Reset the mac generator.</summary>
 	public virtual void Reset() {
 		/*
 		 * reset the underlying digest.

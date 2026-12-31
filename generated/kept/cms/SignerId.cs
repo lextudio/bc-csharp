@@ -59,7 +59,7 @@ namespace Org.BouncyCastle.Cms
         /// <inheritdoc/>
         public override int GetHashCode()
         {
-            return GetHashCodeOfSubjectKeyIdentifier()
+            return HashCodeOfSubjectKeyIdentifier
                 ^  Objects.GetHashCode(SerialNumber)
                 ^  Objects.GetHashCode(Issuer);
         }

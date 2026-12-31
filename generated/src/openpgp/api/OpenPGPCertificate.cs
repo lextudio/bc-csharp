@@ -5,9 +5,11 @@ using ArmoredOutputStream = Org.BouncyCastle.Bcpg.ArmoredOutputStream;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BcpgInputStream = Org.BouncyCastle.Bcpg.BcpgInputStream;
 using BcpgOutputStream = Org.BouncyCastle.Bcpg.BcpgOutputStream;
+using EmbeddedSignature = Org.BouncyCastle.Bcpg.Sig.EmbeddedSignature;
 using Features = Org.BouncyCastle.Bcpg.Sig.Features;
 using FingerprintUtilities = Org.BouncyCastle.Bcpg.FingerprintUtilities;
 using IPgpContentVerifierBuilderProvider = Org.BouncyCastle.Bcpg.OpenPgp.IPgpContentVerifierBuilderProvider;
+using IPublicKeyAlgorithmTags = Org.BouncyCastle.Bcpg.IPublicKeyAlgorithmTags;
 using ISignatureSubpacketTags = Org.BouncyCastle.Bcpg.ISignatureSubpacketTags;
 using IncorrectOpenPgpSignatureException = Org.BouncyCastle.Bcpg.OpenPgp.Api.Exception.IncorrectOpenPgpSignatureException;
 using KeyExpirationTime = Org.BouncyCastle.Bcpg.Sig.KeyExpirationTime;
@@ -36,21 +38,20 @@ using PublicKeyUtils = Org.BouncyCastle.Bcpg.PublicKeyUtils;
 using SignatureSubpacket = Org.BouncyCastle.Bcpg.SignatureSubpacket;
 using UtcUtil = Org.BouncyCastle.Bcpg.OpenPgp.Api.Util.UtcUtil;
 
-/*
- * OpenPGP certificates (TPKs - transferable public keys) are long-living structures that may change during
- * their lifetime. A key-holder may add new components like subkeys or identities, along with associated
- * binding self-signatures to the certificate and old components may expire / get revoked at some point.
- * Since any such changes may have an influence on whether a data signature is valid at a given time, or what subkey
- * should be used when generating an encrypted / signed message, an API is needed that provides a view on the
- * certificate that takes into consideration a relevant window in time.
- * <p>
- * Compared to a {@link PGPPublicKeyRing}, an {@link OpenPGPCertificate} has been evaluated at (or rather for)
- * a given evaluation time. It offers a clean API for accessing the key-holder's preferences at a specific
- * point in time and makes sure, that relevant self-signatures on certificate components are validated and verified.
- *
- * @see <a href="https://openpgp.dev/book/certificates.html#">OpenPGP for Application Developers - Chapter 4</a>
- * for background information on the terminology used in this class.
- */
+/// <summary>
+/// OpenPGP certificates (TPKs - transferable public keys) are long-living structures that may change during
+/// their lifetime. A key-holder may add new components like subkeys or identities, along with associated
+/// binding self-signatures to the certificate and old components may expire / get revoked at some point.
+/// Since any such changes may have an influence on whether a data signature is valid at a given time, or what subkey
+/// should be used when generating an encrypted / signed message, an API is needed that provides a view on the
+/// certificate that takes into consideration a relevant window in time.
+/// </summary>
+/// <seealso href="https://openpgp.dev/book/certificates.html#"/>
+/// <remarks>
+/// Compared to a <see cref="PgpPublicKeyRing"/>, an <see cref="OpenPgpCertificate"/> has been evaluated at (or rather for)
+/// a given evaluation time. It offers a clean API for accessing the key-holder's preferences at a specific
+/// point in time and makes sure, that relevant self-signatures on certificate components are validated and verified.
+/// </remarks>
 public partial class OpenPgpCertificate {
 	internal readonly OpenPgpImplementation implementation;
 
@@ -69,40 +70,37 @@ public partial class OpenPgpCertificate {
 	// the most signature chains of an issuing key that are combined with each signature it made on another key
 	private const int MAX_ISSUER_CHAINS = 32;
 
-	/*
-	 * Instantiate an {@link OpenPGPCertificate} from a passed {@link PGPKeyRing} using the default
-	 * {@link OpenPGPImplementation} and its {@link OpenPGPPolicy}.
-	 *
-	 * @param keyRing key ring
-	 */
-	public OpenPgpCertificate(PgpKeyRing keyRing) : this(keyRing, OpenPgpImplementation.GetInstance()) {
+	/// <summary>
+	/// Instantiate an <see cref="OpenPgpCertificate"/> from a passed <see cref="PgpKeyRing"/> using the default
+	/// <see cref="OpenPgpImplementation"/> and its <see cref="IOpenPgpPolicy"/>.
+	/// </summary>
+	/// <param name="keyRing">key ring</param>
+	public OpenPgpCertificate(PgpKeyRing keyRing) : this(keyRing, OpenPgpImplementation.Instance) {
 	}
 
-	/*
-	 * Instantiate an {@link OpenPGPCertificate} from a parsed {@link PGPKeyRing}
-	 * using the provided {@link OpenPGPImplementation} and its {@link OpenPGPPolicy}.
-	 *
-	 * @param keyRing        public key ring
-	 * @param implementation OpenPGP implementation
-	 */
+	/// <summary>
+	/// Instantiate an <see cref="OpenPgpCertificate"/> from a parsed <see cref="PgpKeyRing"/>
+	/// using the provided <see cref="OpenPgpImplementation"/> and its <see cref="IOpenPgpPolicy"/>.
+	/// </summary>
+	/// <param name="keyRing">public key ring</param>
+	/// <param name="implementation">OpenPGP implementation</param>
 	public OpenPgpCertificate(PgpKeyRing keyRing, OpenPgpImplementation implementation) : this(keyRing, implementation, implementation.Policy()) {
 	}
 
-	/*
-	 * Instantiate an {@link OpenPGPCertificate} from a parsed {@link PGPKeyRing}
-	 * using the provided {@link OpenPGPImplementation} and provided {@link OpenPGPPolicy}.
-	 *
-	 * @param keyRing        public key ring
-	 * @param implementation OpenPGP implementation
-	 * @param policy         OpenPGP policy
-	 */
+	/// <summary>
+	/// Instantiate an <see cref="OpenPgpCertificate"/> from a parsed <see cref="PgpKeyRing"/>
+	/// using the provided <see cref="OpenPgpImplementation"/> and provided <see cref="IOpenPgpPolicy"/>.
+	/// </summary>
+	/// <param name="keyRing">public key ring</param>
+	/// <param name="implementation">OpenPGP implementation</param>
+	/// <param name="policy">OpenPGP policy</param>
 	public OpenPgpCertificate(PgpKeyRing keyRing, OpenPgpImplementation implementation, IOpenPgpPolicy policy) {
 		this.implementation = implementation;
 		this.policy = policy;
 		this.keyRing = keyRing;
 		this.subkeys = new LinkedHashMap<KeyIdentifier, OpenPgpCertificate.OpenPgpSubkey>();
 		this.componentSignatureChains = new LinkedHashMap<OpenPgpCertificate.OpenPgpCertificateComponent, OpenPgpCertificate.OpenPgpSignatureChains>();
-		Iterator<PgpPublicKey> rawKeys = Org.BouncyCastle.Sharpen.NetCollections.From(keyRing.GetPublicKeys(), (Iterator<PgpPublicKey>)null);
+		Iterator<PgpPublicKey> rawKeys = Org.BouncyCastle.Sharpen.NetCollections.From(keyRing.PublicKeys, (Iterator<PgpPublicKey>)null);
 		PgpPublicKey rawPrimaryKey = rawKeys.Next();
 		this.primaryKey = new OpenPgpCertificate.OpenPgpPrimaryKey(rawPrimaryKey, this);
 		ProcessPrimaryKey(primaryKey);
@@ -114,74 +112,75 @@ public partial class OpenPgpCertificate {
 		}
 	}
 
-	/*
-	 * Return true, if this object is an {@link OpenPGPKey}, false otherwise.
-	 *
-	 * @return true if this is a secret key
-	 */
-	public virtual bool IsSecretKey() {
-		return false;
+	/// <summary>Return true, if this object is an <see cref="OpenPgpKey"/>, false otherwise.</summary>
+	/// <value>true if this is a secret key</value>
+	public virtual bool IsSecretKey {
+		get {
+			return false;
+		}
 	}
 
-	/*
-	 * Return a {@link List} of all {@link OpenPGPUserId OpenPGPUserIds} on the certificate, regardless of their
-	 * validity.
-	 *
-	 * @return all user ids
-	 */
-	public virtual List<OpenPgpCertificate.OpenPgpUserId> GetAllUserIds() {
-		return GetPrimaryKey().GetUserIDs();
+	/// <summary>
+	/// Return a <c>List</c> of all <see cref="OpenPgpCertificate.OpenPgpUserId">OpenPGPUserIds</see> on the certificate, regardless of their
+	/// validity.
+	/// </summary>
+	/// <value>all user ids</value>
+	public virtual List<OpenPgpCertificate.OpenPgpUserId> AllUserIds {
+		get {
+			return PrimaryKey.UserIDs;
+		}
 	}
 
-	/*
-	 * Return a {@link List} of all valid {@link OpenPGPUserId OpenPGPUserIds} on the certificate.
-	 *
-	 * @return valid user ids
-	 */
-	public virtual List<OpenPgpCertificate.OpenPgpUserId> GetValidUserIds() {
-		return GetValidUserIds(new Date());
+	/// <summary>
+	/// Return a <c>List</c> of all valid <see cref="OpenPgpCertificate.OpenPgpUserId">OpenPGPUserIds</see> on the certificate.
+	/// </summary>
+	/// <value>valid user ids</value>
+	public virtual List<OpenPgpCertificate.OpenPgpUserId> ValidUserIds {
+		get {
+			return GetValidUserIds(new Date());
+		}
 	}
 
-	/*
-	 * Return a {@link List} containing all {@link OpenPGPUserId OpenPGPUserIds} that are valid at the given
-	 * evaluation time.
-	 *
-	 * @param evaluationTime reference time
-	 * @return user ids that are valid at the given evaluation time
-	 */
+	/// <summary>
+	/// Return a <c>List</c> containing all <see cref="OpenPgpCertificate.OpenPgpUserId">OpenPGPUserIds</see> that are valid at the given
+	/// evaluation time.
+	/// </summary>
+	/// <param name="evaluationTime">reference time</param>
+	/// <returns>user ids that are valid at the given evaluation time</returns>
 	public virtual List<OpenPgpCertificate.OpenPgpUserId> GetValidUserIds(Date evaluationTime) {
-		return GetPrimaryKey().GetValidUserIDs(evaluationTime);
+		return PrimaryKey.GetValidUserIDs(evaluationTime);
 	}
 
-	/*
-	 * Get a {@link Map} of all public {@link OpenPGPComponentKey component keys} keyed by their {@link KeyIdentifier}.
-	 *
-	 * @return all public keys
-	 */
-	public virtual Map<KeyIdentifier, OpenPgpCertificate.OpenPgpComponentKey> GetPublicKeys() {
-		Map<KeyIdentifier, OpenPgpCertificate.OpenPgpComponentKey> keys = new LinkedHashMap<KeyIdentifier, OpenPgpCertificate.OpenPgpComponentKey>();
-		keys.Put(primaryKey.GetKeyIdentifier(), primaryKey);
-		keys.PutAll(subkeys);
-		return keys;
+	/// <summary>
+	/// Get a <c>Map</c> of all public <see cref="OpenPgpCertificate.OpenPgpComponentKey">component keys</see> keyed by their <see cref="KeyIdentifier"/>.
+	/// </summary>
+	/// <value>all public keys</value>
+	public virtual Map<KeyIdentifier, OpenPgpCertificate.OpenPgpComponentKey> PublicKeys {
+		get {
+			Map<KeyIdentifier, OpenPgpCertificate.OpenPgpComponentKey> keys = new LinkedHashMap<KeyIdentifier, OpenPgpCertificate.OpenPgpComponentKey>();
+			keys.Put(primaryKey.KeyIdentifier, primaryKey);
+			keys.PutAll(subkeys);
+			return keys;
+		}
 	}
 
-	/*
-	 * Return the primary key of the certificate.
-	 *
-	 * @return primary key
-	 */
-	public virtual OpenPgpCertificate.OpenPgpPrimaryKey GetPrimaryKey() {
-		return primaryKey;
+	/// <summary>Return the primary key of the certificate.</summary>
+	/// <value>primary key</value>
+	public virtual OpenPgpCertificate.OpenPgpPrimaryKey PrimaryKey {
+		get {
+			return primaryKey;
+		}
 	}
 
-	/*
-	 * Return a {@link Map} containing the subkeys of this certificate, keyed by their {@link KeyIdentifier}.
-	 * Note: This map does NOT contain the primary key ({@link #getPrimaryKey()}).
-	 *
-	 * @return subkeys
-	 */
-	public virtual Map<KeyIdentifier, OpenPgpCertificate.OpenPgpSubkey> GetSubkeys() {
-		return new LinkedHashMap<KeyIdentifier, OpenPgpCertificate.OpenPgpSubkey>(subkeys);
+	/// <summary>
+	/// Return a <c>Map</c> containing the subkeys of this certificate, keyed by their <see cref="KeyIdentifier"/>.
+	/// Note: This map does NOT contain the primary key (<see cref="OpenPgpCertificate.PrimaryKey"/>).
+	/// </summary>
+	/// <value>subkeys</value>
+	public virtual Map<KeyIdentifier, OpenPgpCertificate.OpenPgpSubkey> Subkeys {
+		get {
+			return new LinkedHashMap<KeyIdentifier, OpenPgpCertificate.OpenPgpSubkey>(subkeys);
+		}
 	}
 
 	internal sealed class IKeyFilter_1 : OpenPgpCertificate.IKeyFilter {
@@ -199,59 +198,63 @@ public partial class OpenPgpCertificate {
 		internal readonly OpenPgpCertificate outer_;
 	}
 
-	/*
-	 * Return a {@link List} containing all {@link OpenPGPComponentKey component keys} that carry any of the
-	 * given key flags at evaluation time.
-	 * <b>
-	 * Note: To get all component keys that have EITHER {@link KeyFlags#ENCRYPT_COMMS} OR {@link KeyFlags#ENCRYPT_STORAGE},
-	 * call this method like this:
-	 * <pre>
-	 * keys = getComponentKeysWithFlag(date, KeyFlags.ENCRYPT_COMMS, KeyFlags.ENCRYPT_STORAGE);
-	 * </pre>
-	 * If you instead want to access all keys, that have BOTH flags, you need to <pre>|</pre> both flags:
-	 * <pre>
-	 * keys = getComponentKeysWithFlag(date, KeyFlags.ENCRYPT_COMMS | KeyFlags.ENCRYPT_STORAGE);
-	 * </pre>
-	 *
-	 * @param evaluationTime reference time
-	 * @param keyFlags       key flags
-	 * @return list of keys that carry any of the given key flags at evaluation time
-	 */
+	/// <summary>
+	/// Return a <c>List</c> containing all <see cref="OpenPgpCertificate.OpenPgpComponentKey">component keys</see> that carry any of the
+	/// given key flags at evaluation time.
+	///
+	/// Note: To get all component keys that have EITHER <see cref="KeyFlags.EncryptComms"/> OR <see cref="KeyFlags.EncryptStorage"/>,
+	/// call this method like this:
+	/// </summary>
+	/// <param name="evaluationTime">reference time</param>
+	/// <param name="keyFlags">key flags</param>
+	/// <returns>list of keys that carry any of the given key flags at evaluation time</returns>
+	/// <remarks>
+	/// <code>
+	/// keys = getComponentKeysWithFlag(date, KeyFlags.ENCRYPT_COMMS, KeyFlags.ENCRYPT_STORAGE);
+	/// </code>
+	/// If you instead want to access all keys, that have BOTH flags, you need to <code>|</code> both flags:
+	/// <code>
+	/// keys = getComponentKeysWithFlag(date, KeyFlags.ENCRYPT_COMMS | KeyFlags.ENCRYPT_STORAGE);
+	/// </code>
+	/// </remarks>
 	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetComponentKeysWithFlag(Date evaluationTime, params int[] keyFlags) {
 		return FilterKeys(evaluationTime, new IKeyFilter_1(this, keyFlags));
 	}
 
-	/*
-	 * Return a {@link List} containing all {@link OpenPGPCertificateComponent components} of the certificate.
-	 * Components are primary key, subkeys and identities (user-ids, user attributes).
-	 *
-	 * @return list of components
-	 */
-	public virtual List<OpenPgpCertificate.OpenPgpCertificateComponent> GetComponents() {
-		return new ArrayList<OpenPgpCertificate.OpenPgpCertificateComponent>(componentSignatureChains.KeySet());
+	/// <summary>
+	/// Return a <c>List</c> containing all <see cref="OpenPgpCertificate.OpenPgpCertificateComponent">components</see> of the certificate.
+	/// Components are primary key, subkeys and identities (user-ids, user attributes).
+	/// </summary>
+	/// <value>list of components</value>
+	public virtual List<OpenPgpCertificate.OpenPgpCertificateComponent> Components {
+		get {
+			return new ArrayList<OpenPgpCertificate.OpenPgpCertificateComponent>(componentSignatureChains.KeySet());
+		}
 	}
 
-	/*
-	 * Return all {@link OpenPGPComponentKey OpenPGPComponentKeys} in the certificate.
-	 * The return value is a {@link List} containing the {@link OpenPGPPrimaryKey} and all
-	 * {@link OpenPGPSubkey OpenPGPSubkeys}.
-	 *
-	 * @return list of all component keys
-	 */
-	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetKeys() {
-		List<OpenPgpCertificate.OpenPgpComponentKey> keys = new ArrayList<OpenPgpCertificate.OpenPgpComponentKey>();
-		keys.Add(primaryKey);
-		keys.AddAll(subkeys.Values());
-		return keys;
+	/// <summary>
+	/// Return all <see cref="OpenPgpCertificate.OpenPgpComponentKey">OpenPGPComponentKeys</see> in the certificate.
+	/// The return value is a <c>List</c> containing the <see cref="OpenPgpCertificate.OpenPgpPrimaryKey"/> and all
+	/// <see cref="OpenPgpCertificate.OpenPgpSubkey">OpenPGPSubkeys</see>.
+	/// </summary>
+	/// <value>list of all component keys</value>
+	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> Keys {
+		get {
+			List<OpenPgpCertificate.OpenPgpComponentKey> keys = new ArrayList<OpenPgpCertificate.OpenPgpComponentKey>();
+			keys.Add(primaryKey);
+			keys.AddAll(subkeys.Values());
+			return keys;
+		}
 	}
 
-	/*
-	 * Return a {@link List} of all {@link OpenPGPComponentKey component keys} that are valid right now.
-	 *
-	 * @return all valid keys
-	 */
-	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetValidKeys() {
-		return GetValidKeys(new Date());
+	/// <summary>
+	/// Return a <c>List</c> of all <see cref="OpenPgpCertificate.OpenPgpComponentKey">component keys</see> that are valid right now.
+	/// </summary>
+	/// <value>all valid keys</value>
+	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> ValidKeys {
+		get {
+			return GetValidKeys(new Date());
+		}
 	}
 
 	internal sealed class IKeyFilter_2 : OpenPgpCertificate.IKeyFilter {
@@ -266,45 +269,42 @@ public partial class OpenPgpCertificate {
 		internal readonly OpenPgpCertificate outer_;
 	}
 
-	/*
-	 * Return a {@link List} of all {@link OpenPGPComponentKey component keys} that are valid at the given
-	 * evaluation time.
-	 *
-	 * @param evaluationTime reference time
-	 * @return all keys that are valid at evaluation time
-	 */
+	/// <summary>
+	/// Return a <c>List</c> of all <see cref="OpenPgpCertificate.OpenPgpComponentKey">component keys</see> that are valid at the given
+	/// evaluation time.
+	/// </summary>
+	/// <param name="evaluationTime">reference time</param>
+	/// <returns>all keys that are valid at evaluation time</returns>
 	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetValidKeys(Date evaluationTime) {
 		return FilterKeys(evaluationTime, new IKeyFilter_2(this));
 	}
 
-	/*
-	 * Return the {@link OpenPGPComponentKey} identified by the passed in {@link KeyIdentifier}.
-	 *
-	 * @param identifier key identifier
-	 * @return component key
-	 */
+	/// <summary>
+	/// Return the <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> identified by the passed in <see cref="KeyIdentifier"/>.
+	/// </summary>
+	/// <param name="identifier">key identifier</param>
+	/// <returns>component key</returns>
 	public virtual OpenPgpCertificate.OpenPgpComponentKey GetKey(KeyIdentifier identifier) {
-		if (identifier.MatchesExplicit(GetPrimaryKey().GetPGPPublicKey().GetKeyIdentifier())) {
+		if (identifier.MatchesExplicit(PrimaryKey.PGPPublicKey.GetKeyIdentifier())) {
 			return primaryKey;
 		}
 		return subkeys.Get(identifier);
 	}
 
-	/*
-	 * Return the {@link OpenPGPComponentKey} that likely issued the passed in {@link PGPSignature}.
-	 *
-	 * @param signature signature
-	 * @return issuer (sub-)key
-	 */
+	/// <summary>
+	/// Return the <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> that likely issued the passed in <see cref="PgpSignature"/>.
+	/// </summary>
+	/// <param name="signature">signature</param>
+	/// <returns>issuer (sub-)key</returns>
 	public virtual OpenPgpCertificate.OpenPgpComponentKey GetSigningKeyFor(PgpSignature signature) {
-		List<KeyIdentifier> keyIdentifiers = signature.GetKeyIdentifiers();
+		List<KeyIdentifier> keyIdentifiers = signature.KeyIdentifiers;
 		// Subkey binding signatures do not require issuer
 		int type = signature.SignatureType;
 		if (type == PgpSignature.SubkeyBinding || type == PgpSignature.SubkeyRevocation) {
 			return primaryKey;
 		}
 		// issuer is primary key
-		if (KeyIdentifier.Matches(keyIdentifiers, GetPrimaryKey().GetKeyIdentifier(), true)) {
+		if (KeyIdentifier.Matches(keyIdentifiers, PrimaryKey.KeyIdentifier, true)) {
 			return primaryKey;
 		}
 		for (Iterator<KeyIdentifier> it = subkeys.KeySet().Iterator(); it.HasNext(); ) {
@@ -317,120 +317,116 @@ public partial class OpenPgpCertificate {
 		// external issuer
 	}
 
-	/*
-	 * Return the {@link PGPKeyRing} that this certificate is based on.
-	 *
-	 * @return underlying key ring
-	 */
-	public virtual PgpKeyRing GetPGPKeyRing() {
-		return keyRing;
-	}
-
-	/*
-	 * Return the underlying {@link PGPPublicKeyRing}.
-	 *
-	 * @return public keys
-	 */
-	public virtual PgpPublicKeyRing GetPGPPublicKeyRing() {
-		if (keyRing is PgpPublicKeyRing) {
-			return (PgpPublicKeyRing)keyRing;
+	/// <summary>Return the <see cref="PgpKeyRing"/> that this certificate is based on.</summary>
+	/// <value>underlying key ring</value>
+	public virtual PgpKeyRing PGPKeyRing {
+		get {
+			return keyRing;
 		}
-		List<PgpPublicKey> list = new ArrayList<PgpPublicKey>();
-		for (Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(keyRing.GetPublicKeys(), (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
-			list.Add(it.Next());
+	}
+
+	/// <summary>Return the underlying <see cref="PgpPublicKeyRing"/>.</summary>
+	/// <value>public keys</value>
+	public virtual PgpPublicKeyRing PGPPublicKeyRing {
+		get {
+			if (keyRing is PgpPublicKeyRing) {
+				return (PgpPublicKeyRing)keyRing;
+			}
+			List<PgpPublicKey> list = new ArrayList<PgpPublicKey>();
+			for (Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(keyRing.PublicKeys, (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
+				list.Add(it.Next());
+			}
+			return new PgpPublicKeyRing(list);
 		}
-		return new PgpPublicKeyRing(list);
 	}
 
-	/*
-	 * Return the {@link KeyIdentifier} of the certificates primary key.
-	 *
-	 * @return primary key identifier
-	 */
-	public virtual KeyIdentifier GetKeyIdentifier() {
-		return primaryKey.GetKeyIdentifier();
-	}
-
-	/*
-	 * Return a list of ALL (sub-)key's identifiers, including those of expired / revoked / unbound keys.
-	 *
-	 * @return all keys identifiers
-	 */
-	public virtual List<KeyIdentifier> GetAllKeyIdentifiers() {
-		List<KeyIdentifier> identifiers = new ArrayList<KeyIdentifier>();
-		for (Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(keyRing.GetPublicKeys(), (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
-			PgpPublicKey key = it.Next();
-			identifiers.Add(key.GetKeyIdentifier());
+	/// <summary>Return the <see cref="KeyIdentifier"/> of the certificates primary key.</summary>
+	/// <value>primary key identifier</value>
+	public virtual KeyIdentifier KeyIdentifier {
+		get {
+			return primaryKey.KeyIdentifier;
 		}
-		return identifiers;
 	}
 
-	/*
-	 * Return the current self-certification signature.
-	 * This is either a DirectKey signature on the primary key, or the latest self-certification on
-	 * a {@link OpenPGPUserId}.
-	 *
-	 * @return latest certification signature
-	 */
-	public virtual OpenPgpCertificate.OpenPgpComponentSignature GetCertification() {
-		return GetCertification(new Date());
+	/// <summary>
+	/// Return a list of ALL (sub-)key's identifiers, including those of expired / revoked / unbound keys.
+	/// </summary>
+	/// <value>all keys identifiers</value>
+	public virtual List<KeyIdentifier> AllKeyIdentifiers {
+		get {
+			List<KeyIdentifier> identifiers = new ArrayList<KeyIdentifier>();
+			for (Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(keyRing.PublicKeys, (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
+				PgpPublicKey key = it.Next();
+				identifiers.Add(key.GetKeyIdentifier());
+			}
+			return identifiers;
+		}
 	}
 
-	/*
-	 * Return the most recent self-certification signature at evaluation time.
-	 * This is either a DirectKey signature on the primary key, or the (at evaluation time) latest
-	 * self-certification on an {@link OpenPGPUserId}.
-	 *
-	 * @param evaluationTime reference time
-	 * @return latest certification signature
-	 */
+	/// <summary>
+	/// Return the current self-certification signature.
+	/// This is either a DirectKey signature on the primary key, or the latest self-certification on
+	/// a <see cref="OpenPgpCertificate.OpenPgpUserId"/>.
+	/// </summary>
+	/// <value>latest certification signature</value>
+	public virtual OpenPgpCertificate.OpenPgpComponentSignature Certification {
+		get {
+			return GetCertification(new Date());
+		}
+	}
+
+	/// <summary>
+	/// Return the most recent self-certification signature at evaluation time.
+	/// This is either a DirectKey signature on the primary key, or the (at evaluation time) latest
+	/// self-certification on an <see cref="OpenPgpCertificate.OpenPgpUserId"/>.
+	/// </summary>
+	/// <param name="evaluationTime">reference time</param>
+	/// <returns>latest certification signature</returns>
 	public virtual OpenPgpCertificate.OpenPgpComponentSignature GetCertification(Date evaluationTime) {
 		return primaryKey.GetCertification(evaluationTime);
 	}
 
-	/*
-	 * Return the most recent revocation signature on the certificate.
-	 * This is either a KeyRevocation signature on the primary key, or the latest certification revocation
-	 * signature on an {@link OpenPGPUserId}.
-	 *
-	 * @return latest certification revocation
-	 */
-	public virtual OpenPgpCertificate.OpenPgpComponentSignature GetRevocation() {
-		return GetRevocation(new Date());
+	/// <summary>
+	/// Return the most recent revocation signature on the certificate.
+	/// This is either a KeyRevocation signature on the primary key, or the latest certification revocation
+	/// signature on an <see cref="OpenPgpCertificate.OpenPgpUserId"/>.
+	/// </summary>
+	/// <value>latest certification revocation</value>
+	public virtual OpenPgpCertificate.OpenPgpComponentSignature Revocation {
+		get {
+			return GetRevocation(new Date());
+		}
 	}
 
-	/*
-	 * Return the (at evaluation time) most recent revocation signature on the certificate.
-	 * This is either a KeyRevocation signature on the primary key, or the latest certification revocation
-	 * signature on an {@link OpenPGPUserId}.
-	 *
-	 * @param evaluationTime reference time
-	 * @return latest certification revocation
-	 */
+	/// <summary>
+	/// Return the (at evaluation time) most recent revocation signature on the certificate.
+	/// This is either a KeyRevocation signature on the primary key, or the latest certification revocation
+	/// signature on an <see cref="OpenPgpCertificate.OpenPgpUserId"/>.
+	/// </summary>
+	/// <param name="evaluationTime">reference time</param>
+	/// <returns>latest certification revocation</returns>
 	public virtual OpenPgpCertificate.OpenPgpComponentSignature GetRevocation(Date evaluationTime) {
 		return primaryKey.GetRevocation(evaluationTime);
 	}
 
-	/*
-	 * Return the last time, the key was modified (before right now).
-	 * A modification is the addition of a new subkey, or key signature.
-	 *
-	 * @return last modification time
-	 */
-	public virtual Date GetLastModificationDate() {
-		return GetLastModificationDateAt(new Date());
+	/// <summary>
+	/// Return the last time, the key was modified (before right now).
+	/// A modification is the addition of a new subkey, or key signature.
+	/// </summary>
+	/// <value>last modification time</value>
+	public virtual Date LastModificationDate {
+		get {
+			return GetLastModificationDateAt(new Date());
+		}
 	}
 
-	/*
-	 * Return the last time, the key was modified before or at the given evaluation time.
-	 *
-	 * @param evaluationTime evaluation time
-	 * @return last modification time before or at evaluation time
-	 */
+	/// <summary>Return the last time, the key was modified before or at the given evaluation time.</summary>
+	/// <param name="evaluationTime">evaluation time</param>
+	/// <returns>last modification time before or at evaluation time</returns>
 	public virtual Date GetLastModificationDateAt(Date evaluationTime) {
 		Date latestModification = null;
 		// Signature creation times
-		for (Iterator<OpenPgpCertificate.OpenPgpCertificateComponent> it = GetComponents().Iterator(); it.HasNext(); ) {
+		for (Iterator<OpenPgpCertificate.OpenPgpCertificateComponent> it = Components.Iterator(); it.HasNext(); ) {
 			OpenPgpCertificate.OpenPgpSignatureChains componentChains = GetAllSignatureChainsFor(it.Next());
 			componentChains = componentChains.GetChainsAt(evaluationTime);
 			for (Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it2 = componentChains.Iterator(); it2.HasNext(); ) {
@@ -446,31 +442,32 @@ public partial class OpenPgpCertificate {
 			return latestModification;
 		}
 		// Key creation times
-		for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = GetKeys().Iterator(); it.HasNext(); ) {
+		for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = Keys.Iterator(); it.HasNext(); ) {
 			OpenPgpCertificate.OpenPgpComponentKey key = it.Next();
-			if (key.GetCreationTime().After(evaluationTime)) {
+			if (key.CreationTime.After(evaluationTime)) {
 				continue;
 			}
-			if (latestModification == null || key.GetCreationTime().After(latestModification)) {
-				latestModification = key.GetCreationTime();
+			if (latestModification == null || key.CreationTime.After(latestModification)) {
+				latestModification = key.CreationTime;
 			}
 		}
 		return latestModification;
 	}
 
-	/*
-	 * Join two copies of the same {@link OpenPGPCertificate}, merging its {@link OpenPGPCertificateComponent components}
-	 * into a single instance.
-	 * The ASCII armored {@link String} might contain more than one {@link OpenPGPCertificate}.
-	 * Items that are not a copy of the base certificate are silently ignored.
-	 *
-	 * @param certificate base certificate
-	 * @param armored     ASCII armored {@link String} containing one or more copies of the same certificate,
-	 *                    possibly containing a different set of components
-	 * @return merged certificate
-	 * @throws IOException  if the armored data cannot be processed
-	 * @throws PGPException if a protocol level error occurs
-	 */
+	/// <summary>
+	/// Join two copies of the same <see cref="OpenPgpCertificate"/>, merging its <see cref="OpenPgpCertificate.OpenPgpCertificateComponent">components</see>
+	/// into a single instance.
+	/// The ASCII armored <c>String</c> might contain more than one <see cref="OpenPgpCertificate"/>.
+	/// Items that are not a copy of the base certificate are silently ignored.
+	/// </summary>
+	/// <param name="certificate">base certificate</param>
+	/// <param name="armored">
+	/// ASCII armored <c>String</c> containing one or more copies of the same certificate,
+	///                    possibly containing a different set of components
+	/// </param>
+	/// <returns>merged certificate</returns>
+	/// <exception cref="PgpException">if a protocol level error occurs</exception>
+	/// <remarks>Throws <c>IOException</c> if the armored data cannot be processed</remarks>
 	public static OpenPgpCertificate Join(OpenPgpCertificate certificate, string armored) {
 		ByteArrayInputStream bIn = new ByteArrayInputStream(armored.GetBytes());
 		InputStream decoderStream = PgpUtil.GetDecoderStream(bIn);
@@ -496,8 +493,8 @@ public partial class OpenPgpCertificate {
 				// those are signatures of type DIRECT_KEY or KEY_REVOCATION issued either by the primary key itself
 				// (self-signatures) or by a 3rd party (delegations / delegation revocations)
 				PgpSignatureList signatures = (PgpSignatureList)next;
-				PgpPublicKeyRing publicKeys = certificate.GetPGPPublicKeyRing();
-				PgpPublicKey primaryKey = publicKeys.GetPublicKey();
+				PgpPublicKeyRing publicKeys = certificate.PGPPublicKeyRing;
+				PgpPublicKey primaryKey = publicKeys.PublicKey;
 				for (Iterator<PgpSignature> it = signatures.Iterator(); it.HasNext(); ) {
 					primaryKey = PgpPublicKey.AddCertification(primaryKey, it.Next());
 				}
@@ -508,75 +505,65 @@ public partial class OpenPgpCertificate {
 		return null;
 	}
 
-	/*
-	 * Join two copies of the same {@link OpenPGPCertificate}, merging its {@link OpenPGPCertificateComponent components}
-	 * into a single instance.
-	 *
-	 * @param certificate base certificate
-	 * @param other       copy of the same certificate, potentially carrying a different set of components
-	 * @return merged certificate
-	 * @throws PGPException if a protocol level error occurs
-	 */
+	/// <summary>
+	/// Join two copies of the same <see cref="OpenPgpCertificate"/>, merging its <see cref="OpenPgpCertificate.OpenPgpCertificateComponent">components</see>
+	/// into a single instance.
+	/// </summary>
+	/// <param name="certificate">base certificate</param>
+	/// <param name="other">copy of the same certificate, potentially carrying a different set of components</param>
+	/// <returns>merged certificate</returns>
+	/// <exception cref="PgpException">if a protocol level error occurs</exception>
 	public static OpenPgpCertificate Join(OpenPgpCertificate certificate, OpenPgpCertificate other) {
-		PgpPublicKeyRing joined = PgpPublicKeyRing.Join(certificate.GetPGPPublicKeyRing(), other.GetPGPPublicKeyRing());
+		PgpPublicKeyRing joined = PgpPublicKeyRing.Join(certificate.PGPPublicKeyRing, other.PGPPublicKeyRing);
 		return new OpenPgpCertificate(joined, certificate.implementation);
 	}
 
-	/*
-	 * Return the primary keys fingerprint in binary format.
-	 *
-	 * @return primary key fingerprint
-	 */
-	public virtual byte[] GetFingerprint() {
-		return primaryKey.GetPGPPublicKey().GetFingerprint();
+	/// <summary>Return the primary keys fingerprint in binary format.</summary>
+	/// <value>primary key fingerprint</value>
+	public virtual byte[] Fingerprint {
+		get {
+			return primaryKey.PGPPublicKey.Fingerprint;
+		}
 	}
 
-	/*
-	 * Return the primary keys fingerprint as a pretty-printed {@link String}.
-	 *
-	 * @return pretty-printed primary key fingerprint
-	 */
-	public virtual string GetPrettyFingerprint() {
-		return FingerprintUtilities.PrettifyFingerprint(GetFingerprint());
+	/// <summary>Return the primary keys fingerprint as a pretty-printed <c>String</c>.</summary>
+	/// <value>pretty-printed primary key fingerprint</value>
+	public virtual string PrettyFingerprint {
+		get {
+			return FingerprintUtilities.PrettifyFingerprint(Fingerprint);
+		}
 	}
 
-	/*
-	 * Return an ASCII armored {@link String} containing the certificate.
-	 *
-	 * @return armored certificate
-	 * @throws IOException if the cert cannot be encoded
-	 */
+	/// <summary>Return an ASCII armored <c>String</c> containing the certificate.</summary>
+	/// <returns>armored certificate</returns>
+	/// <remarks>Throws <c>IOException</c> if the cert cannot be encoded</remarks>
 	public virtual string ToAsciiArmoredString() {
 		return ToAsciiArmoredString(PacketFormat.Roundtrip);
 	}
 
-	/*
-	 * Return an ASCII armored {@link String} containing the certificate.
-	 *
-	 * @param packetFormat packet length encoding format
-	 * @return armored certificate
-	 * @throws IOException if the cert cannot be encoded
-	 */
+	/// <summary>Return an ASCII armored <c>String</c> containing the certificate.</summary>
+	/// <param name="packetFormat">packet length encoding format</param>
+	/// <returns>armored certificate</returns>
+	/// <remarks>Throws <c>IOException</c> if the cert cannot be encoded</remarks>
 	public virtual string ToAsciiArmoredString(PacketFormat packetFormat) {
 		ArmoredOutputStream.Builder armorBuilder = ArmoredOutputStream.DoBuilder().ClearHeaders();
 		// Add fingerprint comment
-		armorBuilder.AddSplitMultilineComment(GetPrettyFingerprint());
+		armorBuilder.AddSplitMultilineComment(PrettyFingerprint);
 		// Add user-id comments
-		for (Iterator<OpenPgpCertificate.OpenPgpUserId> it = GetPrimaryKey().GetUserIDs().Iterator(); it.HasNext(); ) {
-			armorBuilder.AddEllipsizedComment(it.Next().GetUserId());
+		for (Iterator<OpenPgpCertificate.OpenPgpUserId> it = PrimaryKey.UserIDs.Iterator(); it.HasNext(); ) {
+			armorBuilder.AddEllipsizedComment(it.Next().UserId);
 		}
 		return ToAsciiArmoredString(packetFormat, armorBuilder);
 	}
 
-	/*
-	 * Return an ASCII armored {@link String} containing the certificate.
-	 * The {@link ArmoredOutputStream.Builder} can be used to customize the ASCII armor (headers, CRC etc.).
-	 *
-	 * @param packetFormat packet length encoding format
-	 * @param armorBuilder builder for the ASCII armored output stream
-	 * @return armored certificate
-	 * @throws IOException if the cert cannot be encoded
-	 */
+	/// <summary>
+	/// Return an ASCII armored <c>String</c> containing the certificate.
+	/// The <see cref="ArmoredOutputStream.Builder"/> can be used to customize the ASCII armor (headers, CRC etc.).
+	/// </summary>
+	/// <param name="packetFormat">packet length encoding format</param>
+	/// <param name="armorBuilder">builder for the ASCII armored output stream</param>
+	/// <returns>armored certificate</returns>
+	/// <remarks>Throws <c>IOException</c> if the cert cannot be encoded</remarks>
 	public virtual string ToAsciiArmoredString(PacketFormat packetFormat, ArmoredOutputStream.Builder armorBuilder) {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		ArmoredOutputStream aOut = armorBuilder.Build(bOut);
@@ -585,30 +572,28 @@ public partial class OpenPgpCertificate {
 		return bOut.ToString();
 	}
 
-	/*
-	 * Return a byte array containing the binary representation of the certificate.
-	 *
-	 * @return binary encoded certificate
-	 * @throws IOException if the certificate cannot be encoded
-	 */
-	public virtual byte[] GetEncoded() {
-		return GetEncoded(PacketFormat.Roundtrip);
+	/// <summary>Return a byte array containing the binary representation of the certificate.</summary>
+	/// <value>binary encoded certificate</value>
+	/// <remarks>Throws <c>IOException</c> if the certificate cannot be encoded</remarks>
+	public virtual byte[] Encoded {
+		get {
+			return GetEncoded(PacketFormat.Roundtrip);
+		}
 	}
 
-	/*
-	 * Return a byte array containing the binary representation of the certificate, encoded using the
-	 * given packet length encoding format.
-	 *
-	 * @param format packet length encoding format
-	 * @return binary encoded certificate
-	 * @throws IOException if the certificate cannot be encoded
-	 */
+	/// <summary>
+	/// Return a byte array containing the binary representation of the certificate, encoded using the
+	/// given packet length encoding format.
+	/// </summary>
+	/// <param name="format">packet length encoding format</param>
+	/// <returns>binary encoded certificate</returns>
+	/// <remarks>Throws <c>IOException</c> if the certificate cannot be encoded</remarks>
 	public virtual byte[] GetEncoded(PacketFormat format) {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		BcpgOutputStream pOut = new BcpgOutputStream(bOut, format);
 		// Make sure we export a TPK
 		List<PgpPublicKey> list = new ArrayList<PgpPublicKey>();
-		for (Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(GetPGPKeyRing().GetPublicKeys(), (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
+		for (Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(PGPKeyRing.PublicKeys, (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
 			list.Add(it.Next());
 		}
 		PgpPublicKeyRing publicKeys = new PgpPublicKeyRing(list);
@@ -620,7 +605,7 @@ public partial class OpenPgpCertificate {
 	private OpenPgpCertificate.OpenPgpSignatureChain GetSignatureChainFor(OpenPgpCertificate.OpenPgpCertificateComponent component, OpenPgpCertificate.OpenPgpComponentKey origin, Date evaluationDate) {
 		// Check if there are signatures at all for the component
 		OpenPgpCertificate.OpenPgpSignatureChains chainsForComponent = GetAllSignatureChainsFor(component).FromOrigin(origin);
-		bool isPrimaryKey = (object)component.GetPublicComponent() == (object)GetPrimaryKey();
+		bool isPrimaryKey = (object)component.PublicComponent == (object)PrimaryKey;
 		if (isPrimaryKey && chainsForComponent.GetCertificationAt(evaluationDate) == null) {
 			// If cert has no direct-key signatures, consider primary UID bindings instead.
 			// A version 6 key never reaches this fallback: isBoundBy() refuses the certificate
@@ -638,30 +623,28 @@ public partial class OpenPgpCertificate {
 	}
 
 	private OpenPgpCertificate.OpenPgpSignatureChains GetSelfSignatureChainsFor(OpenPgpCertificate.OpenPgpCertificateComponent component) {
-		return GetAllSignatureChainsFor(component).FromOrigin(GetPrimaryKey());
+		return GetAllSignatureChainsFor(component).FromOrigin(PrimaryKey);
 	}
 
-	/*
-	 * Return all {@link OpenPGPSignatureChain OpenPGPSignatureChains} binding the given
-	 * {@link OpenPGPCertificateComponent}.
-	 *
-	 * @param component certificate component
-	 * @return all chains of the component
-	 */
+	/// <summary>
+	/// Return all <see cref="OpenPgpCertificate.OpenPgpSignatureChain">OpenPGPSignatureChains</see> binding the given
+	/// <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/>.
+	/// </summary>
+	/// <param name="component">certificate component</param>
+	/// <returns>all chains of the component</returns>
 	private OpenPgpCertificate.OpenPgpSignatureChains GetAllSignatureChainsFor(OpenPgpCertificate.OpenPgpCertificateComponent component) {
-		OpenPgpCertificate.OpenPgpSignatureChains chains = new OpenPgpCertificate.OpenPgpSignatureChains(component.GetPublicComponent());
-		chains.AddAll(componentSignatureChains.Get(component.GetPublicComponent()));
+		OpenPgpCertificate.OpenPgpSignatureChains chains = new OpenPgpCertificate.OpenPgpSignatureChains(component.PublicComponent);
+		chains.AddAll(componentSignatureChains.Get(component.PublicComponent));
 		return chains;
 	}
 
-	/*
-	 * Process the given {@link OpenPGPPrimaryKey}, parsing all its signatures and identities.
-	 *
-	 * @param primaryKey primary key
-	 */
+	/// <summary>
+	/// Process the given <see cref="OpenPgpCertificate.OpenPgpPrimaryKey"/>, parsing all its signatures and identities.
+	/// </summary>
+	/// <param name="primaryKey">primary key</param>
 	private void ProcessPrimaryKey(OpenPgpCertificate.OpenPgpPrimaryKey primaryKey) {
 		OpenPgpCertificate.OpenPgpSignatureChains keySignatureChains = new OpenPgpCertificate.OpenPgpSignatureChains(primaryKey);
-		List<OpenPgpCertificate.OpenPgpComponentSignature> keySignatures = primaryKey.GetKeySignatures();
+		List<OpenPgpCertificate.OpenPgpComponentSignature> keySignatures = primaryKey.KeySignatures;
 		// Key Signatures
 		AddSignaturesToChains(keySignatures, keySignatureChains);
 		componentSignatureChains.Put(primaryKey, keySignatureChains.RemoveBrokenSelfSigs(implementation.PgpContentVerifierBuilderProvider(), policy));
@@ -681,17 +664,16 @@ public partial class OpenPgpCertificate {
 		}
 	}
 
-	/*
-	 * Process the given {@link OpenPGPSubkey}, parsing all its binding signatures.
-	 *
-	 * @param subkey subkey
-	 */
+	/// <summary>
+	/// Process the given <see cref="OpenPgpCertificate.OpenPgpSubkey"/>, parsing all its binding signatures.
+	/// </summary>
+	/// <param name="subkey">subkey</param>
 	private void ProcessSubkey(OpenPgpCertificate.OpenPgpSubkey subkey) {
 		List<OpenPgpCertificate.OpenPgpComponentSignature> bindingSignatures = subkey.GetKeySignatures();
 		OpenPgpCertificate.OpenPgpSignatureChains subkeyChains = new OpenPgpCertificate.OpenPgpSignatureChains(subkey);
 		for (Iterator<OpenPgpCertificate.OpenPgpComponentSignature> it = bindingSignatures.Iterator(); it.HasNext(); ) {
 			OpenPgpCertificate.OpenPgpComponentSignature sig = it.Next();
-			OpenPgpCertificate.OpenPgpComponentKey issuer = subkey.GetCertificate().GetSigningKeyFor(sig.GetSignature());
+			OpenPgpCertificate.OpenPgpComponentKey issuer = subkey.Certificate.GetSigningKeyFor(sig.Signature);
 			if (issuer == null) {
 				continue;
 				// external key
@@ -709,20 +691,20 @@ public partial class OpenPgpCertificate {
 		this.componentSignatureChains.Put(subkey, subkeyChains.RemoveBrokenSelfSigs(implementation.PgpContentVerifierBuilderProvider(), policy));
 	}
 
-	/*
-	 * Return the signature chains of the issuer which a signature it made on another key is combined with.
-	 * <p>
-	 * Every chain of the issuer is a prefix of a chain of the key it signed, so the number of chains is the
-	 * product of the two signature counts. No more than {@link #MAX_ISSUER_CHAINS} of the issuer's chains are
-	 * used: those which take precedence (hard revocations, then the most recent) and the oldest one, so that
-	 * the key stays bound for a time before the most recent chains were made.
-	 *
-	 * @param issuer issuing key
-	 * @return the issuer's chains, in order of precedence
-	 */
+	/// <summary>
+	/// Return the signature chains of the issuer which a signature it made on another key is combined with.
+	/// </summary>
+	/// <param name="issuer">issuing key</param>
+	/// <returns>the issuer's chains, in order of precedence</returns>
+	/// <remarks>
+	/// Every chain of the issuer is a prefix of a chain of the key it signed, so the number of chains is the
+	/// product of the two signature counts. No more than <c>MAX_ISSUER_CHAINS</c> of the issuer's chains are
+	/// used: those which take precedence (hard revocations, then the most recent) and the oldest one, so that
+	/// the key stays bound for a time before the most recent chains were made.
+	/// </remarks>
 	private List<OpenPgpCertificate.OpenPgpSignatureChain> GetIssuerChainsFor(OpenPgpCertificate.OpenPgpComponentKey issuer) {
 		List<OpenPgpCertificate.OpenPgpSignatureChain> issuerChains = new ArrayList<OpenPgpCertificate.OpenPgpSignatureChain>();
-		OpenPgpCertificate.OpenPgpSignatureChains allChains = componentSignatureChains.Get(issuer.GetPublicComponent());
+		OpenPgpCertificate.OpenPgpSignatureChains allChains = componentSignatureChains.Get(issuer.PublicComponent);
 		if (allChains == null || allChains.chains.IsEmpty()) {
 			return issuerChains;
 		}
@@ -737,26 +719,24 @@ public partial class OpenPgpCertificate {
 		return issuerChains;
 	}
 
-	/*
-	 * Return true, if the passed in component is - at evaluation time - properly bound to the certificate.
-	 *
-	 * @param component      OpenPGP certificate component
-	 * @param evaluationTime evaluation time
-	 * @return true if component is bound at evaluation time, false otherwise
-	 */
+	/// <summary>
+	/// Return true, if the passed in component is - at evaluation time - properly bound to the certificate.
+	/// </summary>
+	/// <param name="component">OpenPGP certificate component</param>
+	/// <param name="evaluationTime">evaluation time</param>
+	/// <returns>true if component is bound at evaluation time, false otherwise</returns>
 	private bool IsBound(OpenPgpCertificate.OpenPgpCertificateComponent component, Date evaluationTime) {
-		return IsBoundBy(component, GetPrimaryKey(), evaluationTime);
+		return IsBoundBy(component, PrimaryKey, evaluationTime);
 	}
 
-	/*
-	 * Return true, if the passed in component is - at evaluation time - properly bound to the certificate with
-	 * a signature chain originating at the passed in root component.
-	 *
-	 * @param component      OpenPGP certificate component
-	 * @param root           root certificate component
-	 * @param evaluationTime evaluation time
-	 * @return true if component is bound at evaluation time, originating at root, false otherwise
-	 */
+	/// <summary>
+	/// Return true, if the passed in component is - at evaluation time - properly bound to the certificate with
+	/// a signature chain originating at the passed in root component.
+	/// </summary>
+	/// <param name="component">OpenPGP certificate component</param>
+	/// <param name="root">root certificate component</param>
+	/// <param name="evaluationTime">evaluation time</param>
+	/// <returns>true if component is bound at evaluation time, originating at root, false otherwise</returns>
 	private bool IsBoundBy(OpenPgpCertificate.OpenPgpCertificateComponent component, OpenPgpCertificate.OpenPgpComponentKey root, Date evaluationTime) {
 		// RFC 9580, section 5.2.3.10: "An implementation MUST ensure that a valid Direct Key signature is
 		// present before using a version 6 key. This prevents certain attacks where an adversary strips a
@@ -775,8 +755,8 @@ public partial class OpenPgpCertificate {
 			return false;
 		}
 		// An expired primary key can no longer certify, so a longer-lived subkey it bound is not usable either.
-		OpenPgpCertificate.OpenPgpComponentKey primaryKey = GetPrimaryKey();
-		if ((object)component.GetPublicComponent() != (object)primaryKey && IsExpired(primaryKey, evaluationTime)) {
+		OpenPgpCertificate.OpenPgpComponentKey primaryKey = PrimaryKey;
+		if ((object)component.PublicComponent != (object)primaryKey && IsExpired(primaryKey, evaluationTime)) {
 			return false;
 		}
 		try {
@@ -788,7 +768,7 @@ public partial class OpenPgpCertificate {
 			// Chain needs to be valid (signatures correct)
 			if (chain.IsValid(implementation.PgpContentVerifierBuilderProvider(), policy)) {
 				// Chain needs to not contain a revocation signature, otherwise the component is considered revoked
-				return !chain.IsRevocation();
+				return !chain.IsRevocation;
 			}
 			// Signature is not correct
 			return false;
@@ -799,59 +779,57 @@ public partial class OpenPgpCertificate {
 		}
 	}
 
-	/*
-	 * Return true, if the {@link KeyExpirationTime} which - at evaluation time - applies to the key of the
-	 * given component has passed.
-	 * <p>
-	 * RFC 9580, section 5.2.3.13 counts the validity period from the creation time of the key the carrying
-	 * self-signature is made on: the primary key for a direct-key or certification self-signature, the subkey
-	 * for a Subkey Binding signature. A subkey therefore never inherits the primary key's validity period -
-	 * re-basing it on the subkey's own creation time would move the expiration date - and
-	 * {@link OpenPGPCertificateComponent#getApplyingSubpacket(Date, int)} accordingly does not let a
-	 * {@link KeyExpirationTime} shadow down onto a subkey. The primary key's expiration is instead applied to
-	 * the whole certificate by {@link #isBoundBy(OpenPGPCertificateComponent, OpenPGPComponentKey, Date)},
-	 * which is also what GnuPG and Sequoia do: an expired primary key can no longer certify, so the subkeys it
-	 * bound cease to be usable with it.
-	 *
-	 * @param component      certificate component
-	 * @param evaluationTime evaluation time
-	 * @return true if the component's key is expired at evaluation time
-	 */
+	/// <summary>
+	/// Return true, if the <see cref="KeyExpirationTime"/> which - at evaluation time - applies to the key of the
+	/// given component has passed.
+	/// </summary>
+	/// <param name="component">certificate component</param>
+	/// <param name="evaluationTime">evaluation time</param>
+	/// <returns>true if the component's key is expired at evaluation time</returns>
+	/// <remarks>
+	/// RFC 9580, section 5.2.3.13 counts the validity period from the creation time of the key the carrying
+	/// self-signature is made on: the primary key for a direct-key or certification self-signature, the subkey
+	/// for a Subkey Binding signature. A subkey therefore never inherits the primary key's validity period -
+	/// re-basing it on the subkey's own creation time would move the expiration date - and
+	/// <see cref="OpenPgpCertificate.OpenPgpCertificateComponent.GetApplyingSubpacket"/> accordingly does not let a
+	/// <see cref="KeyExpirationTime"/> shadow down onto a subkey. The primary key's expiration is instead applied to
+	/// the whole certificate by <c>isBoundBy(OpenPGPCertificateComponent, OpenPGPComponentKey, Date)</c>,
+	/// which is also what GnuPG and Sequoia do: an expired primary key can no longer certify, so the subkeys it
+	/// bound cease to be usable with it.
+	/// </remarks>
 	private bool IsExpired(OpenPgpCertificate.OpenPgpCertificateComponent component, Date evaluationTime) {
-		OpenPgpSignature.OpenPgpSignatureSubpacket keyExpiration = component.GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.KEY_EXPIRE_TIME);
+		OpenPgpSignature.OpenPgpSignatureSubpacket keyExpiration = component.GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.KeyExpireTime);
 		if (keyExpiration == null) {
 			return false;
 		}
-		KeyExpirationTime kexp = (KeyExpirationTime)keyExpiration.GetSubpacket();
+		KeyExpirationTime kexp = (KeyExpirationTime)keyExpiration.Subpacket;
 		if (kexp.Time == 0) {
 			// Key does not expire.
 			return false;
 		}
-		OpenPgpCertificate.OpenPgpComponentKey key = component.GetKeyComponent();
-		return (new Date(1000 * kexp.Time + key.GetCreationTime().GetTime())).Before(evaluationTime);
+		OpenPgpCertificate.OpenPgpComponentKey key = component.KeyComponent;
+		return (new Date(1000 * kexp.Time + key.CreationTime.GetTime())).Before(evaluationTime);
 	}
 
-	/*
-	 * Return true, if RFC 9580 requires the primary key of this certificate to carry a valid Direct Key
-	 * self-signature before any of its components may be used (section 5.2.3.10). This is the case for
-	 * version 6 keys.
-	 *
-	 * @return true if a Direct Key self-signature is mandatory for this certificate
-	 */
+	/// <summary>
+	/// Return true, if RFC 9580 requires the primary key of this certificate to carry a valid Direct Key
+	/// self-signature before any of its components may be used (section 5.2.3.10). This is the case for
+	/// version 6 keys.
+	/// </summary>
+	/// <returns>true if a Direct Key self-signature is mandatory for this certificate</returns>
 	private bool RequiresDirectKeySignature() {
-		return GetPrimaryKey().GetVersion() == PublicKeyPacket.Version6;
+		return PrimaryKey.Version == PublicKeyPacket.Version6;
 	}
 
-	/*
-	 * Return true, if the primary key carries a Direct Key self-signature which is - at evaluation time -
-	 * both effective and cryptographically valid.
-	 * A Direct Key revocation does not satisfy this, since it is not a certification.
-	 *
-	 * @param evaluationTime evaluation time
-	 * @return true if a valid Direct Key self-signature is present at evaluation time
-	 */
+	/// <summary>
+	/// Return true, if the primary key carries a Direct Key self-signature which is - at evaluation time -
+	/// both effective and cryptographically valid.
+	/// A Direct Key revocation does not satisfy this, since it is not a certification.
+	/// </summary>
+	/// <param name="evaluationTime">evaluation time</param>
+	/// <returns>true if a valid Direct Key self-signature is present at evaluation time</returns>
 	private bool HasValidDirectKeySignature(Date evaluationTime) {
-		OpenPgpCertificate.OpenPgpSignatureChain directKeyChain = GetSelfSignatureChainsFor(GetPrimaryKey()).GetCertificationAt(evaluationTime);
+		OpenPgpCertificate.OpenPgpSignatureChain directKeyChain = GetSelfSignatureChainsFor(PrimaryKey).GetCertificationAt(evaluationTime);
 		if (directKeyChain == null) {
 			return false;
 		}
@@ -864,21 +842,17 @@ public partial class OpenPgpCertificate {
 		}
 	}
 
-	/*
-	 * Return a {@link List} containing all currently marked, valid encryption keys.
-	 *
-	 * @return encryption keys
-	 */
-	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetEncryptionKeys() {
-		return GetEncryptionKeys(new Date());
+	/// <summary>Return a <c>List</c> containing all currently marked, valid encryption keys.</summary>
+	/// <value>encryption keys</value>
+	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> EncryptionKeys {
+		get {
+			return GetEncryptionKeys(new Date());
+		}
 	}
 
-	/*
-	 * Return a list of all keys that are - at evaluation time - valid encryption keys.
-	 *
-	 * @param evaluationTime evaluation time
-	 * @return encryption keys
-	 */
+	/// <summary>Return a list of all keys that are - at evaluation time - valid encryption keys.</summary>
+	/// <param name="evaluationTime">evaluation time</param>
+	/// <returns>encryption keys</returns>
 	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetEncryptionKeys(Date evaluationTime) {
 		return GetEncryptionKeys(evaluationTime, KeyFlags.EncryptComms, KeyFlags.EncryptStorage);
 	}
@@ -898,29 +872,30 @@ public partial class OpenPgpCertificate {
 		internal readonly OpenPgpCertificate outer_;
 	}
 
-	/*
-	 * Return a list of all keys that are - at evaluation time - valid encryption keys and carry any of the given
-	 * key flags.
-	 * <b>
-	 * Note: To get all keys that have EITHER flag A or B, call <pre>getEncryptionKeys(evalTime, A, B)</pre>.
-	 * To instead get all keys that have BOTH flags A AND B, call <pre>getEncryptionKeys(evalTime, A | B)</pre>.
-	 *
-	 * @param evaluationTime evaluation time
-	 * @param keyFlags       key flags
-	 * @return keys with the given flags
-	 * @see KeyFlags
-	 */
+	/// <summary>
+	/// Return a list of all keys that are - at evaluation time - valid encryption keys and carry any of the given
+	/// key flags.
+	///
+	/// Note: To get all keys that have EITHER flag A or B, call
+	/// </summary>
+	/// <param name="evaluationTime">evaluation time</param>
+	/// <param name="keyFlags">key flags</param>
+	/// <returns>keys with the given flags</returns>
+	/// <seealso cref="KeyFlags"/>
+	/// <remarks>
+	/// <code>getEncryptionKeys(evalTime, A, B)</code>.
+	/// To instead get all keys that have BOTH flags A AND B, call <code>getEncryptionKeys(evalTime, A | B)</code>.
+	/// </remarks>
 	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetEncryptionKeys(Date evaluationTime, params int[] keyFlags) {
 		return FilterKeys(evaluationTime, new IKeyFilter_3(this, keyFlags));
 	}
 
-	/*
-	 * Return a {@link List} containing all currently valid marked signing keys.
-	 *
-	 * @return list of signing keys
-	 */
-	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetSigningKeys() {
-		return GetSigningKeys(new Date());
+	/// <summary>Return a <c>List</c> containing all currently valid marked signing keys.</summary>
+	/// <value>list of signing keys</value>
+	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> SigningKeys {
+		get {
+			return GetSigningKeys(new Date());
+		}
 	}
 
 	internal sealed class IKeyFilter_4 : OpenPgpCertificate.IKeyFilter {
@@ -935,23 +910,19 @@ public partial class OpenPgpCertificate {
 		internal readonly OpenPgpCertificate outer_;
 	}
 
-	/*
-	 * Return a list of all keys that - at evaluation time - are validly marked as signing keys.
-	 *
-	 * @param evaluationTime evaluation time
-	 * @return list of signing keys
-	 */
+	/// <summary>Return a list of all keys that - at evaluation time - are validly marked as signing keys.</summary>
+	/// <param name="evaluationTime">evaluation time</param>
+	/// <returns>list of signing keys</returns>
 	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetSigningKeys(Date evaluationTime) {
 		return FilterKeys(evaluationTime, new IKeyFilter_4(this));
 	}
 
-	/*
-	 * Return a {@link List} containing all currently valid marked certification keys.
-	 *
-	 * @return list of certification keys
-	 */
-	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetCertificationKeys() {
-		return GetCertificationKeys(new Date());
+	/// <summary>Return a <c>List</c> containing all currently valid marked certification keys.</summary>
+	/// <value>list of certification keys</value>
+	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> CertificationKeys {
+		get {
+			return GetCertificationKeys(new Date());
+		}
 	}
 
 	internal sealed class IKeyFilter_5 : OpenPgpCertificate.IKeyFilter {
@@ -966,12 +937,11 @@ public partial class OpenPgpCertificate {
 		internal readonly OpenPgpCertificate outer_;
 	}
 
-	/*
-	 * Return a list of all keys that - at evaluation time - are validly marked as certification keys.
-	 *
-	 * @param evaluationTime evaluation time
-	 * @return list of certification keys
-	 */
+	/// <summary>
+	/// Return a list of all keys that - at evaluation time - are validly marked as certification keys.
+	/// </summary>
+	/// <param name="evaluationTime">evaluation time</param>
+	/// <returns>list of certification keys</returns>
 	public virtual List<OpenPgpCertificate.OpenPgpComponentKey> GetCertificationKeys(Date evaluationTime) {
 		return FilterKeys(evaluationTime, new IKeyFilter_5(this));
 	}
@@ -983,24 +953,23 @@ public partial class OpenPgpCertificate {
 
 		public int Compare(OpenPgpCertificate.OpenPgpSignatureChain o1, OpenPgpCertificate.OpenPgpSignatureChain o2) {
 			// Reverse comparison for descending order (mimics .reversed())
-			return o2.GetSince().CompareTo(o1.GetSince());
+			return o2.Since.CompareTo(o1.Since);
 		}
 
 		internal readonly OpenPgpCertificate outer_;
 	}
 
-	/*
-	 * Return {@link OpenPGPSignatureChains} that contain preference information.
-	 *
-	 * @return signature chain containing certificate-wide preferences (typically DK signature)
-	 */
+	/// <summary>
+	/// Return <see cref="OpenPgpCertificate.OpenPgpSignatureChains"/> that contain preference information.
+	/// </summary>
+	/// <returns>signature chain containing certificate-wide preferences (typically DK signature)</returns>
 	private OpenPgpCertificate.OpenPgpSignatureChain GetPreferenceSignature(Date evaluationTime) {
-		OpenPgpCertificate.OpenPgpSignatureChain directKeyBinding = GetPrimaryKey().GetSelfSignatureChains().KeySignatures().GetCertificationAt(evaluationTime);
+		OpenPgpCertificate.OpenPgpSignatureChain directKeyBinding = PrimaryKey.SelfSignatureChains.KeySignatures().GetCertificationAt(evaluationTime);
 		if (directKeyBinding != null) {
 			return directKeyBinding;
 		}
 		List<OpenPgpCertificate.OpenPgpSignatureChain> uidBindings = new ArrayList<OpenPgpCertificate.OpenPgpSignatureChain>();
-		for (Iterator<OpenPgpCertificate.OpenPgpUserId> it = GetPrimaryKey().GetUserIDs().Iterator(); it.HasNext(); ) {
+		for (Iterator<OpenPgpCertificate.OpenPgpUserId> it = PrimaryKey.UserIDs.Iterator(); it.HasNext(); ) {
 			OpenPgpCertificate.OpenPgpSignatureChain uidBinding = GetSelfSignatureChainsFor(it.Next()).GetCertificationAt(evaluationTime);
 			if (uidBinding != null) {
 				uidBindings.Add(uidBinding);
@@ -1010,193 +979,196 @@ public partial class OpenPgpCertificate {
 		uidBindings.Sort(new Comparator_6(this));
 		for (Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = uidBindings.Iterator(); it.HasNext(); ) {
 			OpenPgpCertificate.OpenPgpSignatureChain binding = it.Next();
-			PgpSignature sig = binding.GetSignature().GetSignature();
-			if (sig.GetHashedSubPackets() != null && sig.GetHashedSubPackets().IsPrimaryUserId()) {
+			PgpSignature sig = binding.Signature.Signature;
+			if (sig.HashedSubPackets != null && sig.HashedSubPackets.IsPrimaryUserId) {
 				return binding;
 			}
 		}
 		return uidBindings.IsEmpty() ? null : uidBindings.Get(0);
 	}
 
-	/*
-	 * Return all identities ({@link OpenPGPUserId User IDs}, {@link OpenPGPUserAttribute User Attributes}
-	 * of the certificate.
-	 *
-	 * @return identities
-	 */
-	public virtual List<OpenPgpCertificate.OpenPgpIdentityComponent> GetIdentities() {
-		return new ArrayList<OpenPgpCertificate.OpenPgpIdentityComponent>(primaryKey.identityComponents);
+	/// <summary>
+	/// Return all identities (<see cref="OpenPgpCertificate.OpenPgpUserId">User IDs</see>, <see cref="OpenPgpCertificate.OpenPgpUserAttribute">User Attributes</see>
+	/// of the certificate.
+	/// </summary>
+	/// <value>identities</value>
+	public virtual List<OpenPgpCertificate.OpenPgpIdentityComponent> Identities {
+		get {
+			return new ArrayList<OpenPgpCertificate.OpenPgpIdentityComponent>(primaryKey.identityComponents);
+		}
 	}
 
-	/*
-	 * Return the current primary {@link OpenPGPUserId} of the certificate.
-	 *
-	 * @return primary user id
-	 */
-	public virtual OpenPgpCertificate.OpenPgpUserId GetPrimaryUserId() {
-		return GetPrimaryUserId(new Date());
+	/// <summary>
+	/// Return the current primary <see cref="OpenPgpCertificate.OpenPgpUserId"/> of the certificate.
+	/// </summary>
+	/// <value>primary user id</value>
+	public virtual OpenPgpCertificate.OpenPgpUserId PrimaryUserId {
+		get {
+			return GetPrimaryUserId(new Date());
+		}
 	}
 
-	/*
-	 * Return the {@link OpenPGPUserId} that is considered primary at the given evaluation time.
-	 *
-	 * @param evaluationTime evaluation time
-	 * @return primary user-id at evaluation time
-	 */
+	/// <summary>
+	/// Return the <see cref="OpenPgpCertificate.OpenPgpUserId"/> that is considered primary at the given evaluation time.
+	/// </summary>
+	/// <param name="evaluationTime">evaluation time</param>
+	/// <returns>primary user-id at evaluation time</returns>
 	public virtual OpenPgpCertificate.OpenPgpUserId GetPrimaryUserId(Date evaluationTime) {
 		return primaryKey.GetExplicitOrImplicitPrimaryUserId(evaluationTime);
 	}
 
-	/*
-	 * Return the {@link OpenPGPUserId} object matching the given user-id {@link String}.
-	 *
-	 * @param userId user-id
-	 * @return user-id
-	 */
+	/// <summary>
+	/// Return the <see cref="OpenPgpCertificate.OpenPgpUserId"/> object matching the given user-id <c>String</c>.
+	/// </summary>
+	/// <param name="userId">user-id</param>
+	/// <returns>user-id</returns>
 	public virtual OpenPgpCertificate.OpenPgpUserId GetUserId(string userId) {
-		for (Iterator<object> it = primaryKey.GetUserIDs().Iterator(); it.HasNext(); ) {
+		for (Iterator<object> it = primaryKey.UserIDs.Iterator(); it.HasNext(); ) {
 			OpenPgpCertificate.OpenPgpUserId uid = (OpenPgpCertificate.OpenPgpUserId)(object)it.Next();
-			if (uid.GetUserId().Equals(userId)) {
+			if (uid.UserId.Equals(userId)) {
 				return uid;
 			}
 		}
 		return null;
 	}
 
-	/*
-	 * Return the time at which the certificate expires.
-	 *
-	 * @return expiration time of the certificate
-	 */
-	public virtual Date GetExpirationTime() {
-		return GetExpirationTime(new Date());
+	/// <summary>Return the time at which the certificate expires.</summary>
+	/// <value>expiration time of the certificate</value>
+	public virtual Date ExpirationTime {
+		get {
+			return GetExpirationTime(new Date());
+		}
 	}
 
-	/*
-	 * Return the time at which the certificate is expected to expire, considering the given evaluation time.
-	 *
-	 * @param evaluationTime reference time
-	 * @return expiration time at evaluation time
-	 */
+	/// <summary>
+	/// Return the time at which the certificate is expected to expire, considering the given evaluation time.
+	/// </summary>
+	/// <param name="evaluationTime">reference time</param>
+	/// <returns>expiration time at evaluation time</returns>
 	public virtual Date GetExpirationTime(Date evaluationTime) {
-		return GetPrimaryKey().GetKeyExpirationDateAt(evaluationTime);
+		return PrimaryKey.GetKeyExpirationDateAt(evaluationTime);
 	}
 
-	/*
-	 * Return a list containing all third-party issued key signatures on the primary key (delegations
-	 * and revocations).
-	 * Note: This list DOES NOT contain third-party certifications over user-ids.
-	 *
-	 * @return third-party key signatures
-	 */
-	public virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetAllThirdPartyKeySignatures() {
-		List<OpenPgpCertificate.OpenPgpComponentSignature> signatures = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
-		signatures.AddAll(GetPrimaryKey().GetThirdPartyCertifications());
-		signatures.AddAll(GetPrimaryKey().GetThirdPartyRevocations());
-		return signatures;
+	/// <summary>
+	/// Return a list containing all third-party issued key signatures on the primary key (delegations
+	/// and revocations).
+	/// Note: This list DOES NOT contain third-party certifications over user-ids.
+	/// </summary>
+	/// <value>third-party key signatures</value>
+	public virtual List<OpenPgpCertificate.OpenPgpComponentSignature> AllThirdPartyKeySignatures {
+		get {
+			List<OpenPgpCertificate.OpenPgpComponentSignature> signatures = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
+			signatures.AddAll(PrimaryKey.ThirdPartyCertifications);
+			signatures.AddAll(PrimaryKey.ThirdPartyRevocations);
+			return signatures;
+		}
 	}
 
-	/*
-	 * Return all {@link OpenPGPSignatureChains} that represent delegations by the given
-	 * third-party {@link OpenPGPCertificate} on this certificates primary key.
-	 * A delegation is a signature of type {@link PGPSignature#DIRECT_KEY}, which represents a
-	 * delegation of trust and can be used to mark the certificate as a trusted introducer.
-	 * Each delegation is returned as an {@link OpenPGPSignatureChain} where the delegation
-	 * is the leaf link prepended by the binding signature chain of the issuing third-party
-	 * certificate component at delegation signature creation time.
-	 *
-	 * @param thirdPartyCertificate third-party certificate which issued the delegation signatures
-	 * @return full signature chains of all delegations by the third-party certificate over this
-	 * certificate
-	 */
+	/// <summary>
+	/// Return all <see cref="OpenPgpCertificate.OpenPgpSignatureChains"/> that represent delegations by the given
+	/// third-party <see cref="OpenPgpCertificate"/> on this certificates primary key.
+	/// A delegation is a signature of type <see cref="PgpSignature.DirectKey"/>, which represents a
+	/// delegation of trust and can be used to mark the certificate as a trusted introducer.
+	/// Each delegation is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the delegation
+	/// is the leaf link prepended by the binding signature chain of the issuing third-party
+	/// certificate component at delegation signature creation time.
+	/// </summary>
+	/// <param name="thirdPartyCertificate">third-party certificate which issued the delegation signatures</param>
+	/// <returns>
+	/// full signature chains of all delegations by the third-party certificate over this
+	/// certificate
+	/// </returns>
 	public virtual OpenPgpCertificate.OpenPgpSignatureChains GetDelegationsBy(OpenPgpCertificate thirdPartyCertificate) {
-		return GetPrimaryKey().GetThirdPartySignatureChainsBy(thirdPartyCertificate).GetCertifications();
+		return PrimaryKey.GetThirdPartySignatureChainsBy(thirdPartyCertificate).Certifications;
 	}
 
-	/*
-	 * Return an {@link OpenPGPSignatureChain} from the given 3rd-party certificate to this certificate,
-	 * which represents a delegation of trust.
-	 * The delegation is returned as an {@link OpenPGPSignatureChain} where the delegation
-	 * is the leaf link prepended by the binding signature chain of the issuing third-party
-	 * certificate component at delegation signature creation time.
-	 * If no delegation signature is found, return null.
-	 *
-	 * @param thirdPartyCertificate {@link OpenPGPCertificate} of a 3rd party.
-	 * @return full signature chain of the latest delegation issued by the 3rd-party certificate
-	 */
+	/// <summary>
+	/// Return an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> from the given 3rd-party certificate to this certificate,
+	/// which represents a delegation of trust.
+	/// The delegation is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the delegation
+	/// is the leaf link prepended by the binding signature chain of the issuing third-party
+	/// certificate component at delegation signature creation time.
+	/// If no delegation signature is found, return null.
+	/// </summary>
+	/// <param name="thirdPartyCertificate"><see cref="OpenPgpCertificate"/> of a 3rd party.</param>
+	/// <returns>full signature chain of the latest delegation issued by the 3rd-party certificate</returns>
 	public virtual OpenPgpCertificate.OpenPgpSignatureChain GetDelegationBy(OpenPgpCertificate thirdPartyCertificate) {
 		return GetDelegationBy(thirdPartyCertificate, new Date());
 	}
 
-	/*
-	 * Return an {@link OpenPGPSignatureChain} from the given 3rd-party certificate to this certificate,
-	 * which represents a delegation of trust at evaluation time.
-	 * The delegation is returned as an {@link OpenPGPSignatureChain} where the delegation
-	 * is the leaf link prepended by the binding signature chain of the issuing third-party
-	 * certificate component at delegation signature creation time.
-	 * If no delegation signature is found, return null.
-	 *
-	 * @param thirdPartyCertificate {@link OpenPGPCertificate} of a 3rd party.
-	 * @param evaluationTime        reference time
-	 * @return full signature chain of the (at evaluation time) latest delegation issued by the
-	 * 3rd-party certificate
-	 */
+	/// <summary>
+	/// Return an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> from the given 3rd-party certificate to this certificate,
+	/// which represents a delegation of trust at evaluation time.
+	/// The delegation is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the delegation
+	/// is the leaf link prepended by the binding signature chain of the issuing third-party
+	/// certificate component at delegation signature creation time.
+	/// If no delegation signature is found, return null.
+	/// </summary>
+	/// <param name="thirdPartyCertificate"><see cref="OpenPgpCertificate"/> of a 3rd party.</param>
+	/// <param name="evaluationTime">reference time</param>
+	/// <returns>
+	/// full signature chain of the (at evaluation time) latest delegation issued by the
+	/// 3rd-party certificate
+	/// </returns>
 	public virtual OpenPgpCertificate.OpenPgpSignatureChain GetDelegationBy(OpenPgpCertificate thirdPartyCertificate, Date evaluationTime) {
 		return GetDelegationsBy(thirdPartyCertificate).GetCertificationAt(evaluationTime);
 	}
 
-	/*
-	 * Return all {@link OpenPGPSignatureChains} that represent revocations of delegations by the given
-	 * third-party {@link OpenPGPCertificate} on this certificates primary key.
-	 * A delegation revocation is a signature of type {@link PGPSignature#KEY_REVOCATION}, which revokes an earlier
-	 * delegation of trust.
-	 * Each revocation is returned as an {@link OpenPGPSignatureChain} where the revocation
-	 * is the leaf link prepended by the binding signature chain of the issuing third-party
-	 * certificate component at revocation signature creation time.
-	 *
-	 * @param thirdPartyCertificate third-party certificate which issued the revocation signatures
-	 * @return full signature chains for all revocations by the third-party certificate over this
-	 * certificate
-	 */
+	/// <summary>
+	/// Return all <see cref="OpenPgpCertificate.OpenPgpSignatureChains"/> that represent revocations of delegations by the given
+	/// third-party <see cref="OpenPgpCertificate"/> on this certificates primary key.
+	/// A delegation revocation is a signature of type <see cref="PgpSignature.KeyRevocation"/>, which revokes an earlier
+	/// delegation of trust.
+	/// Each revocation is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the revocation
+	/// is the leaf link prepended by the binding signature chain of the issuing third-party
+	/// certificate component at revocation signature creation time.
+	/// </summary>
+	/// <param name="thirdPartyCertificate">third-party certificate which issued the revocation signatures</param>
+	/// <returns>
+	/// full signature chains for all revocations by the third-party certificate over this
+	/// certificate
+	/// </returns>
 	public virtual OpenPgpCertificate.OpenPgpSignatureChains GetRevocationsBy(OpenPgpCertificate thirdPartyCertificate) {
-		return GetPrimaryKey().GetThirdPartySignatureChainsBy(thirdPartyCertificate).GetRevocations();
+		return PrimaryKey.GetThirdPartySignatureChainsBy(thirdPartyCertificate).Revocations;
 	}
 
-	/*
-	 * Return an {@link OpenPGPSignatureChain} from the given 3rd-party certificate to this certificate,
-	 * which represents a revocation of trust.
-	 * The revocation is returned as an {@link OpenPGPSignatureChain} where the revocation
-	 * is the leaf link prepended by the binding signature chain of the issuing third-party
-	 * certificate component at revocation signature creation time.
-	 *
-	 * @param thirdPartyCertificate {@link OpenPGPCertificate} of a 3rd party.
-	 * @return full signature chain containing the latest revocation issued by the 3rd party
-	 * certificate
-	 */
+	/// <summary>
+	/// Return an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> from the given 3rd-party certificate to this certificate,
+	/// which represents a revocation of trust.
+	/// The revocation is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the revocation
+	/// is the leaf link prepended by the binding signature chain of the issuing third-party
+	/// certificate component at revocation signature creation time.
+	/// </summary>
+	/// <param name="thirdPartyCertificate"><see cref="OpenPgpCertificate"/> of a 3rd party.</param>
+	/// <returns>
+	/// full signature chain containing the latest revocation issued by the 3rd party
+	/// certificate
+	/// </returns>
 	public virtual OpenPgpCertificate.OpenPgpSignatureChain GetRevocationBy(OpenPgpCertificate thirdPartyCertificate) {
 		return GetRevocationBy(thirdPartyCertificate, new Date());
 	}
 
-	/*
-	 * Return an {@link OpenPGPSignatureChain} from the given 3rd-party certificate to this certificate,
-	 * which (at evaluation time) represents a revocation of trust.
-	 * The revocation is returned as an {@link OpenPGPSignatureChain} where the revocation
-	 * is the leaf link prepended by the binding signature chain of the issuing third-party
-	 * certificate component at revocation signature creation time.
-	 *
-	 * @param thirdPartyCertificate {@link OpenPGPCertificate} of a 3rd party.
-	 * @param evaluationTime        reference time
-	 * @return full signature chain containing the (at evaluation time) latest revocation issued
-	 * by the 3rd party certificate
-	 */
+	/// <summary>
+	/// Return an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> from the given 3rd-party certificate to this certificate,
+	/// which (at evaluation time) represents a revocation of trust.
+	/// The revocation is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the revocation
+	/// is the leaf link prepended by the binding signature chain of the issuing third-party
+	/// certificate component at revocation signature creation time.
+	/// </summary>
+	/// <param name="thirdPartyCertificate"><see cref="OpenPgpCertificate"/> of a 3rd party.</param>
+	/// <param name="evaluationTime">reference time</param>
+	/// <returns>
+	/// full signature chain containing the (at evaluation time) latest revocation issued
+	/// by the 3rd party certificate
+	/// </returns>
 	public virtual OpenPgpCertificate.OpenPgpSignatureChain GetRevocationBy(OpenPgpCertificate thirdPartyCertificate, Date evaluationTime) {
 		return GetRevocationsBy(thirdPartyCertificate).GetRevocationAt(evaluationTime);
 	}
 
-	/*
-	 * Component on an OpenPGP certificate.
-	 * Components can either be {@link OpenPGPComponentKey keys} or {@link OpenPGPIdentityComponent identities}.
-	 */
+	/// <summary>
+	/// Component on an OpenPGP certificate.
+	/// Components can either be <see cref="OpenPgpCertificate.OpenPgpComponentKey">keys</see> or <see cref="OpenPgpCertificate.OpenPgpIdentityComponent">identities</see>.
+	/// </summary>
 	public abstract partial class OpenPgpCertificateComponent {
 		internal readonly OpenPgpCertificate certificate;
 
@@ -1204,232 +1176,220 @@ public partial class OpenPgpCertificate {
 			this.certificate = certificate;
 		}
 
-		/*
-		 * Return this components {@link OpenPGPCertificate}.
-		 *
-		 * @return certificate
-		 */
-		public virtual OpenPgpCertificate GetCertificate() {
-			return certificate;
+		/// <summary>Return this components <see cref="OpenPgpCertificate"/>.</summary>
+		/// <value>certificate</value>
+		public virtual OpenPgpCertificate Certificate {
+			get {
+				return certificate;
+			}
 		}
 
-		/*
-		 * Return a detailed String representation of this component.
-		 *
-		 * @return detailed String representation
-		 */
+		/// <summary>Return a detailed String representation of this component.</summary>
+		/// <returns>detailed String representation</returns>
 		public abstract string ToDetailString();
 
-		/*
-		 * Return true, if the component is currently validly bound to the certificate.
-		 *
-		 * @return true if bound
-		 */
-		public virtual bool IsBound() {
-			return IsBoundAt(new Date());
-		}
-
-		/*
-		 * Return true, if this component is - at evaluation time - properly bound to its certificate.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return true if bound, false otherwise
-		 */
-		public virtual bool IsBoundAt(Date evaluationTime) {
-			return GetCertificate().IsBound(this, evaluationTime);
-		}
-
-		/*
-		 * Return all {@link OpenPGPSignatureChains} that bind this component.
-		 *
-		 * @return signature chains
-		 */
-		public virtual OpenPgpCertificate.OpenPgpSignatureChains GetSignatureChains() {
-			OpenPgpCertificate.OpenPgpSignatureChains chains = GetCertificate().GetAllSignatureChainsFor(this);
-			if (GetPublicComponent() is OpenPgpCertificate.OpenPgpPrimaryKey) {
-				OpenPgpCertificate.OpenPgpPrimaryKey pk = (OpenPgpCertificate.OpenPgpPrimaryKey)GetPublicComponent();
-				if (!pk.GetUserIDs().IsEmpty()) {
-					chains.AddAll(GetCertificate().GetAllSignatureChainsFor(pk.GetUserIDs().Get(0)));
-				}
+		/// <summary>Return true, if the component is currently validly bound to the certificate.</summary>
+		/// <value>true if bound</value>
+		public virtual bool IsBound {
+			get {
+				return IsBoundAt(new Date());
 			}
-			return chains;
 		}
 
-		/*
-		 * Return all self-signature chains on components of this certificate.
-		 *
-		 * @return self-signature chains
-		 */
-		protected internal virtual OpenPgpCertificate.OpenPgpSignatureChains GetSelfSignatureChains() {
-			return GetSignatureChains().FromOrigin(GetCertificate().GetPrimaryKey());
+		/// <summary>Return true, if this component is - at evaluation time - properly bound to its certificate.</summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>true if bound, false otherwise</returns>
+		public virtual bool IsBoundAt(Date evaluationTime) {
+			return Certificate.IsBound(this, evaluationTime);
 		}
 
-		/*
-		 * Return all third-party signature chains originating from the given certificate on this certificate.
-		 *
-		 * @param thirdPartyCertificate third-party certificate
-		 * @return all signature chains over this component which originate at the given third-party certificate.
-		 */
+		/// <summary>Return all <see cref="OpenPgpCertificate.OpenPgpSignatureChains"/> that bind this component.</summary>
+		/// <value>signature chains</value>
+		public virtual OpenPgpCertificate.OpenPgpSignatureChains SignatureChains {
+			get {
+				OpenPgpCertificate.OpenPgpSignatureChains chains = Certificate.GetAllSignatureChainsFor(this);
+				if (PublicComponent is OpenPgpCertificate.OpenPgpPrimaryKey) {
+					OpenPgpCertificate.OpenPgpPrimaryKey pk = (OpenPgpCertificate.OpenPgpPrimaryKey)PublicComponent;
+					if (!pk.UserIDs.IsEmpty()) {
+						chains.AddAll(Certificate.GetAllSignatureChainsFor(pk.UserIDs.Get(0)));
+					}
+				}
+				return chains;
+			}
+		}
+
+		/// <summary>Return all self-signature chains on components of this certificate.</summary>
+		/// <value>self-signature chains</value>
+		protected internal virtual OpenPgpCertificate.OpenPgpSignatureChains SelfSignatureChains {
+			get {
+				return SignatureChains.FromOrigin(Certificate.PrimaryKey);
+			}
+		}
+
+		/// <summary>
+		/// Return all third-party signature chains originating from the given certificate on this certificate.
+		/// </summary>
+		/// <param name="thirdPartyCertificate">third-party certificate</param>
+		/// <returns>
+		/// all signature chains over this component which originate at the given third-party certificate.
+		/// </returns>
 		protected internal virtual OpenPgpCertificate.OpenPgpSignatureChains GetThirdPartySignatureChainsBy(OpenPgpCertificate thirdPartyCertificate) {
 			return GetMergedDanglingExternalSignatureChainEndsFrom(thirdPartyCertificate);
 		}
 
-		/*
-		 * Return the latest self-signature certification binding this component.
-		 *
-		 * @return latest component certification signature
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetCertification() {
-			return GetCertification(new Date());
+		/// <summary>Return the latest self-signature certification binding this component.</summary>
+		/// <value>latest component certification signature</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentSignature Certification {
+			get {
+				return GetCertification(new Date());
+			}
 		}
 
-		/*
-		 * Return the (at evaluation time) latest self certification signature binding this component.
-		 *
-		 * @param evaluationTime reference time
-		 * @return latest component certification signature
-		 */
+		/// <summary>Return the (at evaluation time) latest self certification signature binding this component.</summary>
+		/// <param name="evaluationTime">reference time</param>
+		/// <returns>latest component certification signature</returns>
 		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetCertification(Date evaluationTime) {
-			OpenPgpCertificate.OpenPgpSignatureChain certification = GetSelfSignatureChains().GetCertificationAt(evaluationTime);
+			OpenPgpCertificate.OpenPgpSignatureChain certification = SelfSignatureChains.GetCertificationAt(evaluationTime);
 			if (certification != null) {
-				return certification.GetSignature();
+				return certification.Signature;
 			}
 			return null;
 		}
 
-		/*
-		 * Return the latest revocation signature on this component.
-		 *
-		 * @return latest revocation
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetRevocation() {
-			return GetRevocation(new Date());
+		/// <summary>Return the latest revocation signature on this component.</summary>
+		/// <value>latest revocation</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentSignature Revocation {
+			get {
+				return GetRevocation(new Date());
+			}
 		}
 
-		/*
-		 * Return the (at evaluation time) latest self revocation signature revoking this component.
-		 *
-		 * @param evaluationTime reference time
-		 * @return latest component revocation signature
-		 */
+		/// <summary>Return the (at evaluation time) latest self revocation signature revoking this component.</summary>
+		/// <param name="evaluationTime">reference time</param>
+		/// <returns>latest component revocation signature</returns>
 		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetRevocation(Date evaluationTime) {
-			OpenPgpCertificate.OpenPgpSignatureChain revocation = GetSelfSignatureChains().GetRevocationAt(evaluationTime);
+			OpenPgpCertificate.OpenPgpSignatureChain revocation = SelfSignatureChains.GetRevocationAt(evaluationTime);
 			if (revocation != null) {
-				return revocation.GetSignature();
+				return revocation.Signature;
 			}
 			return null;
 		}
 
-		/*
-		 * Return a list of all third-party-issued certifying
-		 * {@link OpenPGPComponentSignature OpenPGPComponentSignatures} on this component.
-		 *
-		 * @return all third-party issued certification signatures on this component.
-		 */
-		public virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetThirdPartyCertifications() {
-			OpenPgpCertificate.OpenPgpSignatureChains allChains = GetSignatureChains();
-			List<OpenPgpCertificate.OpenPgpComponentSignature> thirdPartyCertifications = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
-			foreach (OpenPgpCertificate.OpenPgpSignatureChain chain in allChains) {
-				if (chain.IsCertification() && chain.GetRootLinkIssuer() == null) {
-					thirdPartyCertifications.Add(chain.GetSignature());
+		/// <summary>
+		/// Return a list of all third-party-issued certifying
+		/// <see cref="OpenPgpCertificate.OpenPgpComponentSignature">OpenPGPComponentSignatures</see> on this component.
+		/// </summary>
+		/// <value>all third-party issued certification signatures on this component.</value>
+		public virtual List<OpenPgpCertificate.OpenPgpComponentSignature> ThirdPartyCertifications {
+			get {
+				OpenPgpCertificate.OpenPgpSignatureChains allChains = SignatureChains;
+				List<OpenPgpCertificate.OpenPgpComponentSignature> thirdPartyCertifications = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
+				foreach (OpenPgpCertificate.OpenPgpSignatureChain chain in allChains) {
+					if (chain.IsCertification && chain.RootLinkIssuer == null) {
+						thirdPartyCertifications.Add(chain.Signature);
+					}
 				}
+				return thirdPartyCertifications;
 			}
-			return thirdPartyCertifications;
 		}
 
-		/*
-		 * Return a list of all third-party-issued revoking
-		 * {@link OpenPGPComponentSignature OpenPGPComponentSignatures} on this component.
-		 *
-		 * @return all third-party issued revocation signatures on this component.
-		 */
-		public virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetThirdPartyRevocations() {
-			OpenPgpCertificate.OpenPgpSignatureChains allChains = GetSignatureChains();
-			List<OpenPgpCertificate.OpenPgpComponentSignature> thirdPartyRevocations = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
-			foreach (OpenPgpCertificate.OpenPgpSignatureChain chain in allChains) {
-				if (chain.IsRevocation() && chain.GetRootLinkIssuer() == null) {
-					thirdPartyRevocations.Add(chain.GetSignature());
+		/// <summary>
+		/// Return a list of all third-party-issued revoking
+		/// <see cref="OpenPgpCertificate.OpenPgpComponentSignature">OpenPGPComponentSignatures</see> on this component.
+		/// </summary>
+		/// <value>all third-party issued revocation signatures on this component.</value>
+		public virtual List<OpenPgpCertificate.OpenPgpComponentSignature> ThirdPartyRevocations {
+			get {
+				OpenPgpCertificate.OpenPgpSignatureChains allChains = SignatureChains;
+				List<OpenPgpCertificate.OpenPgpComponentSignature> thirdPartyRevocations = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
+				foreach (OpenPgpCertificate.OpenPgpSignatureChain chain in allChains) {
+					if (chain.IsRevocation && chain.RootLinkIssuer == null) {
+						thirdPartyRevocations.Add(chain.Signature);
+					}
 				}
+				return thirdPartyRevocations;
 			}
-			return thirdPartyRevocations;
 		}
 
-		/*
-		 * Return the latest self-signature on the component.
-		 * That might either be a certification signature, or a revocation.
-		 *
-		 * @return latest self signature
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetLatestSelfSignature() {
-			return GetLatestSelfSignature(new Date());
+		/// <summary>
+		/// Return the latest self-signature on the component.
+		/// That might either be a certification signature, or a revocation.
+		/// </summary>
+		/// <value>latest self signature</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentSignature LatestSelfSignature {
+			get {
+				return GetLatestSelfSignature(new Date());
+			}
 		}
 
-		/*
-		 * Return the (at evaluation time) latest self-signature on the component.
-		 * That might either be a certification signature, or a revocation.
-		 *
-		 * @param evaluationTime reference time
-		 * @return latest self signature
-		 */
+		/// <summary>
+		/// Return the (at evaluation time) latest self-signature on the component.
+		/// That might either be a certification signature, or a revocation.
+		/// </summary>
+		/// <param name="evaluationTime">reference time</param>
+		/// <returns>latest self signature</returns>
 		public abstract OpenPgpCertificate.OpenPgpComponentSignature GetLatestSelfSignature(Date evaluationTime);
 
-		/*
-		 * Return the public {@link OpenPGPCertificateComponent} that belongs to this component.
-		 * For public components (pubkeys, identities...), that's simply this, while secret components
-		 * return their corresponding public component.
-		 * This is used to properly map secret key and public key components in {@link Map Maps} that use
-		 * {@link OpenPGPCertificateComponent components} as map keys.
-		 *
-		 * @return public certificate component
-		 */
-		protected internal virtual OpenPgpCertificate.OpenPgpCertificateComponent GetPublicComponent() {
-			return this;
+		/// <summary>
+		/// Return the public <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/> that belongs to this component.
+		/// For public components (pubkeys, identities...), that's simply this, while secret components
+		/// return their corresponding public component.
+		/// This is used to properly map secret key and public key components in <c>Maps</c> that use
+		/// <see cref="OpenPgpCertificate.OpenPgpCertificateComponent">components</see> as map keys.
+		/// </summary>
+		/// <value>public certificate component</value>
+		protected internal virtual OpenPgpCertificate.OpenPgpCertificateComponent PublicComponent {
+			get {
+				return this;
+			}
 		}
 
-		/*
-		 * Return the {@link OpenPGPComponentKey} belonging to this {@link OpenPGPCertificateComponent}.
-		 * If this {@link OpenPGPCertificateComponent} is an instance of {@link OpenPGPComponentKey},
-		 * the method simply returns <pre>this</pre>.
-		 * If instead, the {@link OpenPGPCertificateComponent} is an {@link OpenPGPIdentityComponent},
-		 * the primary key it is bound to is returned.
-		 *
-		 * @return {@link OpenPGPComponentKey} of this {@link OpenPGPCertificateComponent}.
-		 */
-		protected internal abstract OpenPgpCertificate.OpenPgpComponentKey GetKeyComponent();
+		/// <summary>
+		/// Return the <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> belonging to this <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/>.
+		/// If this <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/> is an instance of <see cref="OpenPgpCertificate.OpenPgpComponentKey"/>,
+		/// the method simply returns
+		/// </summary>
+		/// <value>
+		/// <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> of this <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/>.
+		/// </value>
+		/// <remarks>
+		/// <code>this</code>.
+		/// If instead, the <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/> is an <see cref="OpenPgpCertificate.OpenPgpIdentityComponent"/>,
+		/// the primary key it is bound to is returned.
+		/// </remarks>
+		protected internal abstract OpenPgpCertificate.OpenPgpComponentKey KeyComponent { get; }
 
-		/*
-		 * Return the {@link KeyFlags} signature subpacket that currently applies to the key.
-		 *
-		 * @return key flags subpacket
-		 */
-		public virtual KeyFlags GetKeyFlags() {
-			return GetKeyFlags(new Date());
+		/// <summary>Return the <see cref="KeyFlags"/> signature subpacket that currently applies to the key.</summary>
+		/// <value>key flags subpacket</value>
+		public virtual KeyFlags KeyFlags {
+			get {
+				return GetKeyFlags(new Date());
+			}
 		}
 
-		/*
-		 * Return the {@link KeyFlags} signature subpacket that - at evaluation time - applies to the key.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return key flags subpacket
-		 */
+		/// <summary>
+		/// Return the <see cref="KeyFlags"/> signature subpacket that - at evaluation time - applies to the key.
+		/// </summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>key flags subpacket</returns>
 		public virtual KeyFlags GetKeyFlags(Date evaluationTime) {
-			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.KEY_FLAGS);
+			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.KeyFlags);
 			if (subpacket != null) {
-				return (KeyFlags)subpacket.GetSubpacket();
+				return (KeyFlags)subpacket.Subpacket;
 			}
 			return null;
 		}
 
-		/*
-		 * Return <pre>true</pre>, if the key has any of the given key flags.
-		 * <p>
-		 * Note: To check if the key has EITHER flag A or B, call <pre>hasKeyFlags(evalTime, A, B)</pre>.
-		 * To instead check, if the key has BOTH flags A AND B, call <pre>hasKeyFlags(evalTime, A | B)</pre>.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @param flags          key flags (see {@link KeyFlags} for possible values)
-		 * @return true if the key has ANY of the provided flags
-		 */
+		/// <summary>Return</summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <param name="flags">key flags (see <see cref="KeyFlags"/> for possible values)</param>
+		/// <returns>true if the key has ANY of the provided flags</returns>
+		/// <remarks>
+		/// <code>true</code>, if the key has any of the given key flags.
+		/// <para>
+		/// Note: To check if the key has EITHER flag A or B, call <code>hasKeyFlags(evalTime, A, B)</code>.
+		/// To instead check, if the key has BOTH flags A AND B, call <code>hasKeyFlags(evalTime, A | B)</code>.</para>
+		/// </remarks>
 		public virtual bool HasKeyFlags(Date evaluationTime, params int[] flags) {
 			KeyFlags keyFlags = GetKeyFlags(evaluationTime);
 			if (keyFlags == null) {
@@ -1445,153 +1405,135 @@ public partial class OpenPgpCertificate {
 			return false;
 		}
 
-		/*
-		 * Return the {@link Features} signature subpacket that currently applies to the key.
-		 *
-		 * @return feature signature subpacket
-		 */
-		public virtual Features GetFeatures() {
-			return GetFeatures(new Date());
+		/// <summary>Return the <see cref="Features"/> signature subpacket that currently applies to the key.</summary>
+		/// <value>feature signature subpacket</value>
+		public virtual Features Features {
+			get {
+				return GetFeatures(new Date());
+			}
 		}
 
-		/*
-		 * Return the {@link Features} signature subpacket that - at evaluation time - applies to the key.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return features subpacket
-		 */
+		/// <summary>
+		/// Return the <see cref="Features"/> signature subpacket that - at evaluation time - applies to the key.
+		/// </summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>features subpacket</returns>
 		public virtual Features GetFeatures(Date evaluationTime) {
-			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.FEATURES);
+			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.Features);
 			if (subpacket != null) {
-				return (Features)subpacket.GetSubpacket();
+				return (Features)subpacket.Subpacket;
 			}
 			return null;
 		}
 
-		/*
-		 * Return the {@link PreferredAEADCiphersuites} that apply to this (sub-)key.
-		 * Note: This refers to AEAD preferences as defined in rfc9580, NOT LibrePGP AEAD algorithms.
-		 *
-		 * @return AEAD algorithm preferences
-		 */
-		public virtual PreferredAeadCiphersuites GetAEADCipherSuitePreferences() {
-			return GetAEADCipherSuitePreferences(new Date());
+		/// <summary>
+		/// Return the <see cref="PreferredAeadCiphersuites"/> that apply to this (sub-)key.
+		/// Note: This refers to AEAD preferences as defined in rfc9580, NOT LibrePGP AEAD algorithms.
+		/// </summary>
+		/// <value>AEAD algorithm preferences</value>
+		public virtual PreferredAeadCiphersuites AEADCipherSuitePreferences {
+			get {
+				return GetAEADCipherSuitePreferences(new Date());
+			}
 		}
 
-		/*
-		 * Return the {@link PreferredAEADCiphersuites} that - at evaluation time - apply to this (sub-)key.
-		 * Note: This refers to AEAD preferences as defined in rfc9580, NOT LibrePGP AEAD algorithms.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return AEAD algorithm preferences at evaluation time
-		 */
+		/// <summary>
+		/// Return the <see cref="PreferredAeadCiphersuites"/> that - at evaluation time - apply to this (sub-)key.
+		/// Note: This refers to AEAD preferences as defined in rfc9580, NOT LibrePGP AEAD algorithms.
+		/// </summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>AEAD algorithm preferences at evaluation time</returns>
 		public virtual PreferredAeadCiphersuites GetAEADCipherSuitePreferences(Date evaluationTime) {
-			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.PREFERRED_AEAD_ALGORITHMS);
+			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.PreferredAeadAlgorithms);
 			if (subpacket != null) {
-				return (PreferredAeadCiphersuites)subpacket.GetSubpacket();
+				return (PreferredAeadCiphersuites)subpacket.Subpacket;
 			}
 			return null;
 		}
 
-		/*
-		 * Return the current symmetric encryption algorithm preferences of this (sub-)key.
-		 *
-		 * @return current preferred symmetric-key algorithm preferences
-		 */
-		public virtual PreferredAlgorithms GetSymmetricCipherPreferences() {
-			return GetSymmetricCipherPreferences(new Date());
+		/// <summary>Return the current symmetric encryption algorithm preferences of this (sub-)key.</summary>
+		/// <value>current preferred symmetric-key algorithm preferences</value>
+		public virtual PreferredAlgorithms SymmetricCipherPreferences {
+			get {
+				return GetSymmetricCipherPreferences(new Date());
+			}
 		}
 
-		/*
-		 * Return the symmetric encryption algorithm preferences of this (sub-)key at evaluation time.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return current preferred symmetric-key algorithm preferences
-		 */
+		/// <summary>Return the symmetric encryption algorithm preferences of this (sub-)key at evaluation time.</summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>current preferred symmetric-key algorithm preferences</returns>
 		public virtual PreferredAlgorithms GetSymmetricCipherPreferences(Date evaluationTime) {
-			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.PREFERRED_SYM_ALGS);
+			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.PreferredSymAlgs);
 			if (subpacket != null) {
-				return (PreferredAlgorithms)subpacket.GetSubpacket();
+				return (PreferredAlgorithms)subpacket.Subpacket;
 			}
 			return null;
 		}
 
-		/*
-		 * Return the current signature hash algorithm preferences of this (sub-)key.
-		 *
-		 * @return hash algorithm preferences
-		 */
-		public virtual PreferredAlgorithms GetHashAlgorithmPreferences() {
-			return GetHashAlgorithmPreferences(new Date());
+		/// <summary>Return the current signature hash algorithm preferences of this (sub-)key.</summary>
+		/// <value>hash algorithm preferences</value>
+		public virtual PreferredAlgorithms HashAlgorithmPreferences {
+			get {
+				return GetHashAlgorithmPreferences(new Date());
+			}
 		}
 
-		/*
-		 * Return the signature hash algorithm preferences of this (sub-)key at evaluation time.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return hash algorithm preferences
-		 */
+		/// <summary>Return the signature hash algorithm preferences of this (sub-)key at evaluation time.</summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>hash algorithm preferences</returns>
 		public virtual PreferredAlgorithms GetHashAlgorithmPreferences(Date evaluationTime) {
-			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.PREFERRED_HASH_ALGS);
+			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.PreferredHashAlgs);
 			if (subpacket != null) {
-				return (PreferredAlgorithms)subpacket.GetSubpacket();
+				return (PreferredAlgorithms)subpacket.Subpacket;
 			}
 			return null;
 		}
 
-		/*
-		 * Return the compression algorithm preferences of this (sub-)key.
-		 *
-		 * @return compression algorithm preferences
-		 */
-		public virtual PreferredAlgorithms GetCompressionAlgorithmPreferences() {
-			return GetCompressionAlgorithmPreferences(new Date());
+		/// <summary>Return the compression algorithm preferences of this (sub-)key.</summary>
+		/// <value>compression algorithm preferences</value>
+		public virtual PreferredAlgorithms CompressionAlgorithmPreferences {
+			get {
+				return GetCompressionAlgorithmPreferences(new Date());
+			}
 		}
 
-		/*
-		 * Return the compression algorithm preferences of this (sub-)key at evaluation time.
-		 *
-		 * @param evaluationTime reference time
-		 * @return compression algorithm preferences
-		 */
+		/// <summary>Return the compression algorithm preferences of this (sub-)key at evaluation time.</summary>
+		/// <param name="evaluationTime">reference time</param>
+		/// <returns>compression algorithm preferences</returns>
 		public virtual PreferredAlgorithms GetCompressionAlgorithmPreferences(Date evaluationTime) {
-			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.PREFERRED_COMP_ALGS);
+			OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.PreferredCompAlgs);
 			if (subpacket != null) {
-				return (PreferredAlgorithms)subpacket.GetSubpacket();
+				return (PreferredAlgorithms)subpacket.Subpacket;
 			}
 			return null;
 		}
 
-		/*
-		 * Return the {@link Date}, at which the key expires.
-		 *
-		 * @return key expiration time
-		 */
-		public virtual Date GetKeyExpirationDate() {
-			return GetKeyExpirationDateAt(new Date());
+		/// <summary>Return the <c>Date</c>, at which the key expires.</summary>
+		/// <value>key expiration time</value>
+		public virtual Date KeyExpirationDate {
+			get {
+				return GetKeyExpirationDateAt(new Date());
+			}
 		}
 
-		/*
-		 * Return the {@link Date}, at which the key - at evaluation time - expires.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return key expiration time
-		 */
+		/// <summary>Return the <c>Date</c>, at which the key - at evaluation time - expires.</summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>key expiration time</returns>
 		public virtual Date GetKeyExpirationDateAt(Date evaluationTime) {
 			// Derive key expiration only from a cryptographically valid self-signature /
 			// binding, not merely the most recent packet present: an attacker can append
 			// an unverified binding signature advertising "never expires" (KeyExpirationTime
 			// = 0), and selecting the latest *effective* chain without verifying it - as
 			// getLatestSelfSignature() does - would trust that packet.
-			OpenPgpCertificate.OpenPgpSignatureChains effective = GetSelfSignatureChains().GetChainsAt(evaluationTime);
+			OpenPgpCertificate.OpenPgpSignatureChains effective = SelfSignatureChains.GetChainsAt(evaluationTime);
 			for (Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = effective.chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
-				if (!chain.IsCertification()) {
+				if (!chain.IsCertification) {
 					continue;
 				}
 				try {
 					if (chain.IsValid()) {
-						return chain.GetSignature().GetKeyExpirationTime();
+						return chain.Signature.KeyExpirationTime;
 					}
 				}
 				catch (PgpSignatureException e) {
@@ -1601,22 +1543,20 @@ public partial class OpenPgpCertificate {
 			return null;
 		}
 
-		/*
-		 * Return the {@link SignatureSubpacket} instance of the given subpacketType, which currently applies to
-		 * the key. Since subpackets from the Direct-Key signature apply to all subkeys of a certificate,
-		 * this method first inspects the signature that immediately applies to this key (e.g. a subkey-binding
-		 * signature), and - if the queried subpacket is found in there, returns that instance.
-		 * Otherwise, indirectly applying signatures (e.g. Direct-Key signatures) are queried.
-		 * That way, preferences from the direct-key signature are considered, but per-key overwrites take precedence.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @param subpacketType  subpacket type that is being searched for
-		 * @return subpacket from directly or indirectly applying signature
-		 * @see <a href="https://openpgp.dev/book/adv/verification.html#attribute-shadowing">
-		 * OpenPGP for application developers - Attribute Shadowing</a>
-		 */
+		/// <summary>
+		/// Return the <see cref="SignatureSubpacket"/> instance of the given subpacketType, which currently applies to
+		/// the key. Since subpackets from the Direct-Key signature apply to all subkeys of a certificate,
+		/// this method first inspects the signature that immediately applies to this key (e.g. a subkey-binding
+		/// signature), and - if the queried subpacket is found in there, returns that instance.
+		/// Otherwise, indirectly applying signatures (e.g. Direct-Key signatures) are queried.
+		/// That way, preferences from the direct-key signature are considered, but per-key overwrites take precedence.
+		/// </summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <param name="subpacketType">subpacket type that is being searched for</param>
+		/// <returns>subpacket from directly or indirectly applying signature</returns>
+		/// <seealso href="https://openpgp.dev/book/adv/verification.html#attribute-shadowing"/>
 		protected internal virtual OpenPgpSignature.OpenPgpSignatureSubpacket GetApplyingSubpacket(Date evaluationTime, int subpacketType) {
-			OpenPgpCertificate.OpenPgpSignatureChain binding = GetSelfSignatureChains().GetCertificationAt(evaluationTime);
+			OpenPgpCertificate.OpenPgpSignatureChain binding = SelfSignatureChains.GetCertificationAt(evaluationTime);
 			if (binding == null) {
 				// is not bound
 				return null;
@@ -1633,26 +1573,26 @@ public partial class OpenPgpCertificate {
 				return null;
 			}
 			// find signature "closest to the key", e.g. subkey binding signature
-			OpenPgpCertificate.OpenPgpComponentSignature keySignature = binding.GetSignature();
-			PgpSignatureSubpacketVector hashedSubpackets = keySignature.GetSignature().GetHashedSubPackets();
+			OpenPgpCertificate.OpenPgpComponentSignature keySignature = binding.Signature;
+			PgpSignatureSubpacketVector hashedSubpackets = keySignature.Signature.HashedSubPackets;
 			if (hashedSubpackets == null || !hashedSubpackets.HasSubpacket((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(subpacketType))) {
-				if (subpacketType == ISignatureSubpacketTags.KEY_FLAGS && GetPublicComponent() is OpenPgpCertificate.OpenPgpSubkey) {
+				if (subpacketType == ISignatureSubpacketTags.KeyFlags && PublicComponent is OpenPgpCertificate.OpenPgpSubkey) {
 					// Key Flags apply to the key their signature refers to (RFC9580, section 5.2.3.29) - not inherited
 					return null;
 				}
-				if (subpacketType == ISignatureSubpacketTags.KEY_EXPIRE_TIME && GetPublicComponent() is OpenPgpCertificate.OpenPgpSubkey) {
+				if (subpacketType == ISignatureSubpacketTags.KeyExpireTime && PublicComponent is OpenPgpCertificate.OpenPgpSubkey) {
 					// Key Expiration Time is counted from the creation time of the key it is on (RFC9580, section 5.2.3.13) - not inherited
 					return null;
 				}
 				// If the subkey binding signature doesn't carry the desired subpacket,
 				//  check direct-key or primary uid sig instead
-				OpenPgpCertificate.OpenPgpSignatureChain preferenceBinding = GetCertificate().GetPreferenceSignature(evaluationTime);
+				OpenPgpCertificate.OpenPgpSignatureChain preferenceBinding = Certificate.GetPreferenceSignature(evaluationTime);
 				if (preferenceBinding == null) {
 					// No direct-key / primary uid sig found -> No subpacket
 					return null;
 				}
-				keySignature = preferenceBinding.GetSignature();
-				hashedSubpackets = keySignature.GetSignature().GetHashedSubPackets();
+				keySignature = preferenceBinding.Signature;
+				hashedSubpackets = keySignature.Signature.HashedSubPackets;
 			}
 			// else -> attribute from DK sig is shadowed by SB sig
 			// Extract subpacket from hashed area
@@ -1663,29 +1603,28 @@ public partial class OpenPgpCertificate {
 			return OpenPgpSignature.OpenPgpSignatureSubpacket.Hashed(subpacket, keySignature);
 		}
 
-		/*
-		 * Find all third-party {@link OpenPGPComponentSignature component signatures} on this component, which
-		 * were issued by the given third-party certificate. Find the {@link OpenPGPSignatureChains} binding the
-		 * issuing component key and append the third-party signatures as leaf links. Return all such chains.
-		 * This is a utility method for third-party signature chain evaluation.
-		 *
-		 * @param thirdPartyCertificate third-party certificate
-		 * @return dangling external signatures with issuer signature chains prepended
-		 */
+		/// <summary>
+		/// Find all third-party <see cref="OpenPgpCertificate.OpenPgpComponentSignature">component signatures</see> on this component, which
+		/// were issued by the given third-party certificate. Find the <see cref="OpenPgpCertificate.OpenPgpSignatureChains"/> binding the
+		/// issuing component key and append the third-party signatures as leaf links. Return all such chains.
+		/// This is a utility method for third-party signature chain evaluation.
+		/// </summary>
+		/// <param name="thirdPartyCertificate">third-party certificate</param>
+		/// <returns>dangling external signatures with issuer signature chains prepended</returns>
 		protected virtual OpenPgpCertificate.OpenPgpSignatureChains GetMergedDanglingExternalSignatureChainEndsFrom(OpenPgpCertificate thirdPartyCertificate) {
 			OpenPgpCertificate.OpenPgpSignatureChains chainsBy = new OpenPgpCertificate.OpenPgpSignatureChains(this);
-			OpenPgpCertificate.OpenPgpSignatureChains allChains = GetCertificate().GetAllSignatureChainsFor(this);
+			OpenPgpCertificate.OpenPgpSignatureChains allChains = Certificate.GetAllSignatureChainsFor(this);
 			for (Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = allChains.Iterator(); it.HasNext(); ) {
-				OpenPgpCertificate.OpenPgpSignatureChain.Link rootLink = it.Next().GetRootLink();
-				for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> thirdPartyKeys = thirdPartyCertificate.GetKeys().Iterator(); thirdPartyKeys.HasNext(); ) {
+				OpenPgpCertificate.OpenPgpSignatureChain.Link rootLink = it.Next().RootLink;
+				for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> thirdPartyKeys = thirdPartyCertificate.Keys.Iterator(); thirdPartyKeys.HasNext(); ) {
 					OpenPgpCertificate.OpenPgpComponentKey issuerKey = thirdPartyKeys.Next();
-					if (KeyIdentifier.Matches(rootLink.GetSignature().GetKeyIdentifiers(), issuerKey.GetKeyIdentifier(), true) && MayHaveIssued(issuerKey, rootLink.GetSignature())) {
-						OpenPgpCertificate.OpenPgpSignatureChain externalChain = issuerKey.GetSelfSignatureChains().GetChainAt(rootLink.GetSignature().GetCreationTime());
+					if (KeyIdentifier.Matches(rootLink.Signature.KeyIdentifiers, issuerKey.KeyIdentifier, true) && MayHaveIssued(issuerKey, rootLink.Signature)) {
+						OpenPgpCertificate.OpenPgpSignatureChain externalChain = issuerKey.SelfSignatureChains.GetChainAt(rootLink.Signature.CreationTime);
 						if (externalChain == null) {
 							// issuing key not validly bound at signature creation time
 							continue;
 						}
-						externalChain = externalChain.Plus(new OpenPgpCertificate.OpenPgpComponentSignature(rootLink.signature.GetSignature(), issuerKey, this));
+						externalChain = externalChain.Plus(new OpenPgpCertificate.OpenPgpComponentSignature(rootLink.signature.Signature, issuerKey, this));
 						chainsBy.Add(externalChain);
 					}
 				}
@@ -1693,148 +1632,139 @@ public partial class OpenPgpCertificate {
 			return chainsBy;
 		}
 
-		/*
-		 * Return true if the given component key of a third-party certificate is permitted to have
-		 * issued the given signature over a component of this certificate.
-		 * <p>
-		 * A key identifier only says which component key made a signature, not whether that
-		 * component was granted the authority to make it. RFC 9580 Section 5.2.3.29 gives the
-		 * certification flag ({@link KeyFlags#CERTIFY_OTHER}, "This key may be used to certify
-		 * other keys") separately from the data-signing flag ({@link KeyFlags#SIGN_DATA}), which
-		 * is what lets a certificate keep an offline certification primary key alongside online
-		 * subkeys. Honouring a third-party certification or trust delegation from a subkey that
-		 * was never granted the certification flag would hand that subkey the primary key's
-		 * authority to bind identities and delegate introducer trust, so such a signature is not
-		 * treated as issued by the certificate at all.
-		 * <p>
-		 * A primary key is accepted whatever its key flags say: it is certification-capable by
-		 * construction - it binds the certificate's own user-ids and subkeys - and certificates
-		 * that carry no key flags subpacket at all are common, where
-		 * {@link OpenPGPComponentKey#isCertificationKey(Date)} answers false for want of a
-		 * subpacket to read rather than because authority was withheld.
-		 * <p>
-		 * Revocations are deliberately outside this rule: declining to honour a third-party
-		 * revocation keeps trust alive rather than withdrawing it, which is the more dangerous way
-		 * to be wrong.
-		 *
-		 * @param issuerKey component key of the third-party certificate matching the signature's issuer
-		 * @param signature third-party signature over a component of this certificate
-		 * @return true if the signature may be attributed to the third-party certificate
-		 */
+		/// <summary>
+		/// Return true if the given component key of a third-party certificate is permitted to have
+		/// issued the given signature over a component of this certificate.
+		/// </summary>
+		/// <param name="issuerKey">component key of the third-party certificate matching the signature's issuer</param>
+		/// <param name="signature">third-party signature over a component of this certificate</param>
+		/// <returns>true if the signature may be attributed to the third-party certificate</returns>
+		/// <remarks>
+		/// <para>
+		/// A key identifier only says which component key made a signature, not whether that
+		/// component was granted the authority to make it. RFC 9580 Section 5.2.3.29 gives the
+		/// certification flag (<see cref="KeyFlags.CertifyOther"/>, "This key may be used to certify
+		/// other keys") separately from the data-signing flag (<see cref="KeyFlags.SignData"/>), which
+		/// is what lets a certificate keep an offline certification primary key alongside online
+		/// subkeys. Honouring a third-party certification or trust delegation from a subkey that
+		/// was never granted the certification flag would hand that subkey the primary key's
+		/// authority to bind identities and delegate introducer trust, so such a signature is not
+		/// treated as issued by the certificate at all.
+		/// </para><para>
+		/// A primary key is accepted whatever its key flags say: it is certification-capable by
+		/// construction - it binds the certificate's own user-ids and subkeys - and certificates
+		/// that carry no key flags subpacket at all are common, where
+		/// <see cref="OpenPgpCertificate.OpenPgpComponentKey.IsCertificationKey"/> answers false for want of a
+		/// subpacket to read rather than because authority was withheld.
+		/// </para><para>
+		/// Revocations are deliberately outside this rule: declining to honour a third-party
+		/// revocation keeps trust alive rather than withdrawing it, which is the more dangerous way
+		/// to be wrong.</para>
+		/// </remarks>
 		internal bool MayHaveIssued(OpenPgpCertificate.OpenPgpComponentKey issuerKey, OpenPgpCertificate.OpenPgpComponentSignature signature) {
-			if (issuerKey.IsPrimaryKey() || signature.IsRevocation()) {
+			if (issuerKey.IsPrimaryKey || signature.IsRevocation) {
 				return true;
 			}
-			return issuerKey.IsCertificationKey(signature.GetCreationTime());
+			return issuerKey.IsCertificationKey(signature.CreationTime);
 		}
 	}
 
-	/*
-	 * OpenPGP Signature made over some {@link OpenPGPCertificateComponent} on a {@link OpenPGPCertificate}.
-	 */
+	/// <summary>
+	/// OpenPGP Signature made over some <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/> on a <see cref="OpenPgpCertificate"/>.
+	/// </summary>
 	public partial class OpenPgpComponentSignature : OpenPgpSignature {
 		internal readonly OpenPgpCertificate.OpenPgpCertificateComponent target;
 
-		/*
-		 * Component signature.
-		 *
-		 * @param signature signature
-		 * @param issuer    key that issued the signature.
-		 *                  Is nullable (e.g. for 3rd party sigs where the certificate is not available).
-		 * @param target    signed certificate component
-		 */
+		/// <summary>Component signature.</summary>
+		/// <param name="signature">signature</param>
+		/// <param name="issuer">
+		/// key that issued the signature.
+		///                  Is nullable (e.g. for 3rd party sigs where the certificate is not available).
+		/// </param>
+		/// <param name="target">signed certificate component</param>
 		public OpenPgpComponentSignature(PgpSignature signature, OpenPgpCertificate.OpenPgpComponentKey issuer, OpenPgpCertificate.OpenPgpCertificateComponent target) : base(signature, issuer) {
 			this.target = target;
 		}
 
-		/*
-		 * Return the {@link OpenPGPComponentKey} that issued this signature.
-		 *
-		 * @return issuer
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentKey GetIssuerComponent() {
-			return GetIssuer();
+		/// <summary>Return the <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> that issued this signature.</summary>
+		/// <value>issuer</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentKey IssuerComponent {
+			get {
+				return Issuer;
+			}
 		}
 
-		/*
-		 * Return the {@link OpenPGPCertificateComponent} that this signature was calculated over.
-		 *
-		 * @return target
-		 */
-		public virtual OpenPgpCertificate.OpenPgpCertificateComponent GetTargetComponent() {
-			return target;
+		/// <summary>
+		/// Return the <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/> that this signature was calculated over.
+		/// </summary>
+		/// <value>target</value>
+		public virtual OpenPgpCertificate.OpenPgpCertificateComponent TargetComponent {
+			get {
+				return target;
+			}
 		}
 
-		/*
-		 * Return the {@link OpenPGPComponentKey} that this signature is calculated over.
-		 * Contrary to {@link #getTargetComponent()}, which returns the actual target, this method returns the
-		 * {@link OpenPGPComponentKey} "closest" to the target.
-		 * For a subkey-binding signature, this is the target subkey, while for an identity-binding signature
-		 * (binding for a user-id or attribute) the return value is the {@link OpenPGPComponentKey} which
-		 * carries the identity.
-		 *
-		 * @return target key component of the signature
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentKey GetTargetKeyComponent() {
-			if (GetTargetComponent() is OpenPgpCertificate.OpenPgpIdentityComponent) {
-				// Identity signatures indirectly authenticate the primary key
-				return ((OpenPgpCertificate.OpenPgpIdentityComponent)GetTargetComponent()).GetPrimaryKey();
+		/// <summary>
+		/// Return the <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> that this signature is calculated over.
+		/// Contrary to <see cref="OpenPgpCertificate.OpenPgpComponentSignature.TargetComponent"/>, which returns the actual target, this method returns the
+		/// <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> "closest" to the target.
+		/// For a subkey-binding signature, this is the target subkey, while for an identity-binding signature
+		/// (binding for a user-id or attribute) the return value is the <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> which
+		/// carries the identity.
+		/// </summary>
+		/// <value>target key component of the signature</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentKey TargetKeyComponent {
+			get {
+				if (TargetComponent is OpenPgpCertificate.OpenPgpIdentityComponent) {
+					// Identity signatures indirectly authenticate the primary key
+					return ((OpenPgpCertificate.OpenPgpIdentityComponent)TargetComponent).PrimaryKey;
+				}
+				if (TargetComponent is OpenPgpCertificate.OpenPgpComponentKey) {
+					// Key signatures authenticate the target key
+					return (OpenPgpCertificate.OpenPgpComponentKey)TargetComponent;
+				}
+				throw new System.ArgumentException("Unknown target type.");
 			}
-			if (GetTargetComponent() is OpenPgpCertificate.OpenPgpComponentKey) {
-				// Key signatures authenticate the target key
-				return (OpenPgpCertificate.OpenPgpComponentKey)GetTargetComponent();
-			}
-			throw new System.ArgumentException("Unknown target type.");
 		}
 
-		/*
-		 * Return the key expiration time stored in the signature.
-		 *
-		 * @return key expiration time
-		 */
-		public virtual Date GetKeyExpirationTime() {
-			PgpSignatureSubpacketVector hashed = signature.GetHashedSubPackets();
-			if (hashed == null) {
-				// v3 sigs have no expiration
-				return null;
+		/// <summary>Return the key expiration time stored in the signature.</summary>
+		/// <value>key expiration time</value>
+		public virtual Date KeyExpirationTime {
+			get {
+				PgpSignatureSubpacketVector hashed = signature.HashedSubPackets;
+				if (hashed == null) {
+					// v3 sigs have no expiration
+					return null;
+				}
+				long exp = hashed.KeyExpirationTime;
+				if (exp < 0) {
+					throw new Org.BouncyCastle.Sharpen.RuntimeException("Negative key expiration time");
+				}
+				if (exp == 0L) {
+					// Explicit or implicit no expiration
+					return null;
+				}
+				return new Date(TargetKeyComponent.CreationTime.GetTime() + 1000 * exp);
 			}
-			long exp = hashed.GetKeyExpirationTime();
-			if (exp < 0) {
-				throw new Org.BouncyCastle.Sharpen.RuntimeException("Negative key expiration time");
-			}
-			if (exp == 0L) {
-				// Explicit or implicit no expiration
-				return null;
-			}
-			return new Date(GetTargetKeyComponent().GetCreationTime().GetTime() + 1000 * exp);
 		}
 
-		/*
-		 * Verify this signature.
-		 *
-		 * @throws PGPSignatureException if the signature cannot be verified successfully
-		 */
+		/// <summary>Verify this signature.</summary>
+		/// <exception cref="PgpSignatureException">if the signature cannot be verified successfully</exception>
 		public virtual void Verify() {
-			Verify(GetIssuerCertificate().implementation);
+			Verify(IssuerCertificate.implementation);
 		}
 
-		/*
-		 * Verify this signature.
-		 *
-		 * @param implementation OpenPGP implementation
-		 * @throws PGPSignatureException if the signature cannot be verified successfully
-		 */
+		/// <summary>Verify this signature.</summary>
+		/// <param name="implementation">OpenPGP implementation</param>
+		/// <exception cref="PgpSignatureException">if the signature cannot be verified successfully</exception>
 		public virtual void Verify(OpenPgpImplementation implementation) {
 			Verify(implementation.PgpContentVerifierBuilderProvider(), implementation.Policy());
 		}
 
-		/*
-		 * Verify this signature.
-		 *
-		 * @param contentVerifierBuilderProvider provider for verifiers
-		 * @param policy                         algorithm policy
-		 * @throws PGPSignatureException if the signature cannot be verified successfully
-		 */
+		/// <summary>Verify this signature.</summary>
+		/// <param name="contentVerifierBuilderProvider">provider for verifiers</param>
+		/// <param name="policy">algorithm policy</param>
+		/// <exception cref="PgpSignatureException">if the signature cannot be verified successfully</exception>
 		public virtual void Verify(IPgpContentVerifierBuilderProvider contentVerifierBuilderProvider, IOpenPgpPolicy policy) {
 			if (issuer == null) {
 				// No issuer available
@@ -1843,13 +1773,13 @@ public partial class OpenPgpCertificate {
 			Sanitize(issuer, policy);
 			// Direct-Key signature
 			if (signature.SignatureType == PgpSignature.DirectKey || signature.SignatureType == PgpSignature.KeyRevocation) {
-				VerifyKeySignature(issuer, target.GetKeyComponent(), contentVerifierBuilderProvider);
+				VerifyKeySignature(issuer, target.KeyComponent, contentVerifierBuilderProvider);
 			}
 			else if (signature.SignatureType == PgpSignature.SubkeyBinding) {
 				// For signing-capable subkeys, check the embedded primary key binding signature
-				VerifyEmbeddedPrimaryKeyBinding(contentVerifierBuilderProvider, policy, GetCreationTime());
+				VerifyEmbeddedPrimaryKeyBinding(contentVerifierBuilderProvider, policy, CreationTime);
 				// Binding signature MUST NOT predate the subkey itself
-				if (((OpenPgpCertificate.OpenPgpSubkey)target).GetCreationTime().After(Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime))) {
+				if (((OpenPgpCertificate.OpenPgpSubkey)target).CreationTime.After(Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime))) {
 					isCorrect = false;
 					throw new MalformedOpenPgpSignatureException(this, "Subkey binding signature predates subkey creation time.");
 				}
@@ -1857,7 +1787,7 @@ public partial class OpenPgpCertificate {
 			}
 			else if (signature.SignatureType == PgpSignature.SubkeyRevocation) {
 				// Binding signature MUST NOT predate the subkey itself
-				if (((OpenPgpCertificate.OpenPgpSubkey)target).GetCreationTime().After(Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime))) {
+				if (((OpenPgpCertificate.OpenPgpSubkey)target).CreationTime.After(Org.BouncyCastle.Sharpen.NetTypes.ToDate(signature.CreationTime))) {
 					isCorrect = false;
 					throw new MalformedOpenPgpSignatureException(this, "Subkey revocation signature predates subkey creation time.");
 				}
@@ -1874,32 +1804,31 @@ public partial class OpenPgpCertificate {
 			}
 		}
 
-		/*
-		 * Verify a signature of type {@link PGPSignature#PRIMARYKEY_BINDING}, which is typically embedded as
-		 * {@link org.bouncycastle.bcpg.sig.EmbeddedSignature} inside a signature of type
-		 * {@link PGPSignature#SUBKEY_BINDING} for a signing capable subkey.
-		 *
-		 * @param contentVerifierBuilderProvider provider for content verifier builders
-		 * @param policy                         algorithm policy
-		 * @param signatureCreationTime          creation time of the signature
-		 * @throws PGPSignatureException if an exception happens during signature verification
-		 */
+		/// <summary>
+		/// Verify a signature of type <see cref="PgpSignature.PrimaryKeyBinding"/>, which is typically embedded as
+		/// <see cref="EmbeddedSignature"/> inside a signature of type
+		/// <see cref="PgpSignature.SubkeyBinding"/> for a signing capable subkey.
+		/// </summary>
+		/// <param name="contentVerifierBuilderProvider">provider for content verifier builders</param>
+		/// <param name="policy">algorithm policy</param>
+		/// <param name="signatureCreationTime">creation time of the signature</param>
+		/// <exception cref="PgpSignatureException">if an exception happens during signature verification</exception>
 		internal void VerifyEmbeddedPrimaryKeyBinding(IPgpContentVerifierBuilderProvider contentVerifierBuilderProvider, IOpenPgpPolicy policy, Date signatureCreationTime) {
-			if (signature.GetHashedSubPackets() == null) {
+			if (signature.HashedSubPackets == null) {
 				return;
 			}
-			int keyFlags = signature.GetHashedSubPackets().GetKeyFlags();
+			int keyFlags = signature.HashedSubPackets.KeyFlags;
 			if ((keyFlags & KeyFlags.SignData) != KeyFlags.SignData) {
 				// Non-signing key - no embedded primary key binding sig required
 				return;
 			}
-			OpenPgpCertificate.OpenPgpComponentKey subkey = GetTargetKeyComponent();
+			OpenPgpCertificate.OpenPgpComponentKey subkey = TargetKeyComponent;
 			// Signing subkey needs embedded primary key binding signature
 			List<PgpSignature> embeddedSignatures = new ArrayList<PgpSignature>();
 			try {
-				PgpSignatureList sigList = signature.GetHashedSubPackets().GetEmbeddedSignatures();
+				PgpSignatureList sigList = signature.HashedSubPackets.EmbeddedSignatures;
 				AddSignatures(embeddedSignatures, sigList);
-				sigList = signature.GetUnhashedSubPackets().GetEmbeddedSignatures();
+				sigList = signature.UnhashedSubPackets.EmbeddedSignatures;
 				AddSignatures(embeddedSignatures, sigList);
 			}
 			catch (PgpException e) {
@@ -1941,29 +1870,28 @@ public partial class OpenPgpCertificate {
 			}
 		}
 
-		/*
-		 * Verify a signature of type {@link PGPSignature#DIRECT_KEY}, {@link PGPSignature#KEY_REVOCATION},
-		 * {@link PGPSignature#SUBKEY_BINDING} or {@link PGPSignature#SUBKEY_REVOCATION}.
-		 *
-		 * @param issuer                         issuing component key
-		 * @param target                         targeted component key
-		 * @param contentVerifierBuilderProvider provider for content verifier builders
-		 * @throws PGPSignatureException if an exception happens during signature verification
-		 */
+		/// <summary>
+		/// Verify a signature of type <see cref="PgpSignature.DirectKey"/>, <see cref="PgpSignature.KeyRevocation"/>,
+		/// <see cref="PgpSignature.SubkeyBinding"/> or <see cref="PgpSignature.SubkeyRevocation"/>.
+		/// </summary>
+		/// <param name="issuer">issuing component key</param>
+		/// <param name="target">targeted component key</param>
+		/// <param name="contentVerifierBuilderProvider">provider for content verifier builders</param>
+		/// <exception cref="PgpSignatureException">if an exception happens during signature verification</exception>
 		protected virtual void VerifyKeySignature(OpenPgpCertificate.OpenPgpComponentKey issuer, OpenPgpCertificate.OpenPgpComponentKey target, IPgpContentVerifierBuilderProvider contentVerifierBuilderProvider) {
 			this.isTested = true;
 			try {
-				signature.Init(contentVerifierBuilderProvider, issuer.GetPGPPublicKey());
+				signature.Init(contentVerifierBuilderProvider, issuer.PGPPublicKey);
 				if (signature.SignatureType == PgpSignature.DirectKey || signature.SignatureType == PgpSignature.KeyRevocation) {
 					// Direct-Key Signature
-					isCorrect = signature.VerifyCertification(target.GetPGPPublicKey());
+					isCorrect = signature.VerifyCertification(target.PGPPublicKey);
 				}
 				else if (signature.SignatureType == PgpSignature.PrimaryKeyBinding) {
-					isCorrect = signature.VerifyCertification(target.GetPGPPublicKey(), issuer.GetPGPPublicKey());
+					isCorrect = signature.VerifyCertification(target.PGPPublicKey, issuer.PGPPublicKey);
 				}
 				else {
 					// Subkey Binding Signature
-					isCorrect = signature.VerifyCertification(issuer.GetPGPPublicKey(), target.GetPGPPublicKey());
+					isCorrect = signature.VerifyCertification(issuer.PGPPublicKey, target.PGPPublicKey);
 				}
 				if (!isCorrect) {
 					throw new IncorrectOpenPgpSignatureException(this, "Key Signature is not correct.");
@@ -1979,22 +1907,21 @@ public partial class OpenPgpCertificate {
 			}
 		}
 
-		/*
-		 * Verify a certification signature over an {@link OpenPGPUserId}.
-		 * The signature is of type {@link PGPSignature#DEFAULT_CERTIFICATION}, {@link PGPSignature#NO_CERTIFICATION},
-		 * {@link PGPSignature#CASUAL_CERTIFICATION}, {@link PGPSignature#POSITIVE_CERTIFICATION} or
-		 * {@link PGPSignature#CERTIFICATION_REVOCATION}.
-		 *
-		 * @param issuer                         issuing component key
-		 * @param target                         targeted userid
-		 * @param contentVerifierBuilderProvider provider for content verifier builders
-		 * @throws PGPSignatureException if an exception happens during signature verification
-		 */
+		/// <summary>
+		/// Verify a certification signature over an <see cref="OpenPgpCertificate.OpenPgpUserId"/>.
+		/// The signature is of type <see cref="PgpSignature.DefaultCertification"/>, <see cref="PgpSignature.NoCertification"/>,
+		/// <see cref="PgpSignature.CasualCertification"/>, <see cref="PgpSignature.PositiveCertification"/> or
+		/// <see cref="PgpSignature.CertificationRevocation"/>.
+		/// </summary>
+		/// <param name="issuer">issuing component key</param>
+		/// <param name="target">targeted userid</param>
+		/// <param name="contentVerifierBuilderProvider">provider for content verifier builders</param>
+		/// <exception cref="PgpSignatureException">if an exception happens during signature verification</exception>
 		protected virtual void VerifyUserIdSignature(OpenPgpCertificate.OpenPgpComponentKey issuer, OpenPgpCertificate.OpenPgpUserId target, IPgpContentVerifierBuilderProvider contentVerifierBuilderProvider) {
 			this.isTested = true;
 			try {
-				signature.Init(contentVerifierBuilderProvider, issuer.GetPGPPublicKey());
-				isCorrect = signature.VerifyCertification(target.GetRawUserId(), target.GetPrimaryKey().GetPGPPublicKey());
+				signature.Init(contentVerifierBuilderProvider, issuer.PGPPublicKey);
+				isCorrect = signature.VerifyCertification(target.RawUserId, target.PrimaryKey.PGPPublicKey);
 				if (!isCorrect) {
 					throw new IncorrectOpenPgpSignatureException(this, "UserID Signature is not correct.");
 				}
@@ -2009,22 +1936,21 @@ public partial class OpenPgpCertificate {
 			}
 		}
 
-		/*
-		 * Verify a certification signature over an {@link OpenPGPUserAttribute}.
-		 * The signature is of type {@link PGPSignature#DEFAULT_CERTIFICATION}, {@link PGPSignature#NO_CERTIFICATION},
-		 * {@link PGPSignature#CASUAL_CERTIFICATION}, {@link PGPSignature#POSITIVE_CERTIFICATION} or
-		 * {@link PGPSignature#CERTIFICATION_REVOCATION}.
-		 *
-		 * @param issuer                         issuing component key
-		 * @param target                         targeted userid
-		 * @param contentVerifierBuilderProvider provider for content verifier builders
-		 * @throws PGPSignatureException if an exception happens during signature verification
-		 */
+		/// <summary>
+		/// Verify a certification signature over an <see cref="OpenPgpCertificate.OpenPgpUserAttribute"/>.
+		/// The signature is of type <see cref="PgpSignature.DefaultCertification"/>, <see cref="PgpSignature.NoCertification"/>,
+		/// <see cref="PgpSignature.CasualCertification"/>, <see cref="PgpSignature.PositiveCertification"/> or
+		/// <see cref="PgpSignature.CertificationRevocation"/>.
+		/// </summary>
+		/// <param name="issuer">issuing component key</param>
+		/// <param name="target">targeted userid</param>
+		/// <param name="contentVerifierBuilderProvider">provider for content verifier builders</param>
+		/// <exception cref="PgpSignatureException">if an exception happens during signature verification</exception>
 		protected virtual void VerifyUserAttributeSignature(OpenPgpCertificate.OpenPgpComponentKey issuer, OpenPgpCertificate.OpenPgpUserAttribute target, IPgpContentVerifierBuilderProvider contentVerifierBuilderProvider) {
 			this.isTested = true;
 			try {
-				signature.Init(contentVerifierBuilderProvider, issuer.GetPGPPublicKey());
-				isCorrect = signature.VerifyCertification(target.GetUserAttribute(), target.GetPrimaryKey().GetPGPPublicKey());
+				signature.Init(contentVerifierBuilderProvider, issuer.PGPPublicKey);
+				isCorrect = signature.VerifyCertification(target.UserAttribute, target.PrimaryKey.PGPPublicKey);
 				if (!isCorrect) {
 					throw new IncorrectOpenPgpSignatureException(this, "UserAttribute Signature is not correct.");
 				}
@@ -2039,121 +1965,110 @@ public partial class OpenPgpCertificate {
 			}
 		}
 
-		protected override string GetTargetDisplay() {
-			return target.ToString();
+		protected override string TargetDisplay {
+			get {
+				return target.ToString();
+			}
 		}
 	}
 
-	/*
-	 * A component key is either an {@link OpenPGPPrimaryKey}, or an {@link OpenPGPSubkey}.
-	 *
-	 * @see <a href="https://openpgp.dev/book/certificates.html#layers-of-keys-in-openpgp">
-	 * OpenPGP for Application Developers - Layers of keys in OpenPGP</a>
-	 */
+	/// <summary>
+	/// A component key is either an <see cref="OpenPgpCertificate.OpenPgpPrimaryKey"/>, or an <see cref="OpenPgpCertificate.OpenPgpSubkey"/>.
+	/// </summary>
+	/// <seealso href="https://openpgp.dev/book/certificates.html#layers-of-keys-in-openpgp"/>
 	public abstract partial class OpenPgpComponentKey : OpenPgpCertificate.OpenPgpCertificateComponent {
 		protected readonly PgpPublicKey rawPubkey;
 
-		/*
-		 * Constructor.
-		 *
-		 * @param rawPubkey   public key
-		 * @param certificate certificate
-		 */
+		/// <summary>Constructor.</summary>
+		/// <param name="rawPubkey">public key</param>
+		/// <param name="certificate">certificate</param>
 		public OpenPgpComponentKey(PgpPublicKey rawPubkey, OpenPgpCertificate certificate) : base(certificate) {
 			this.rawPubkey = rawPubkey;
 		}
 
-		/*
-		 * Return the underlying {@link PGPPublicKey} of this {@link OpenPGPComponentKey}.
-		 *
-		 * @return public key
-		 */
-		public virtual PgpPublicKey GetPGPPublicKey() {
-			return rawPubkey;
+		/// <summary>
+		/// Return the underlying <see cref="PgpPublicKey"/> of this <see cref="OpenPgpCertificate.OpenPgpComponentKey"/>.
+		/// </summary>
+		/// <value>public key</value>
+		public virtual PgpPublicKey PGPPublicKey {
+			get {
+				return rawPubkey;
+			}
 		}
 
-		/*
-		 * Return the {@link KeyIdentifier} of this key.
-		 *
-		 * @return key identifier
-		 */
-		public virtual KeyIdentifier GetKeyIdentifier() {
-			return rawPubkey.GetKeyIdentifier();
+		/// <summary>Return the <see cref="KeyIdentifier"/> of this key.</summary>
+		/// <value>key identifier</value>
+		public virtual KeyIdentifier KeyIdentifier {
+			get {
+				return rawPubkey.GetKeyIdentifier();
+			}
 		}
 
-		/*
-		 * Return the public key algorithm.
-		 *
-		 * @return public key algorithm id
-		 * @see org.bouncycastle.bcpg.PublicKeyAlgorithmTags
-		 */
-		public virtual int GetAlgorithm() {
-			return ((int)GetPGPPublicKey().Algorithm);
+		/// <summary>Return the public key algorithm.</summary>
+		/// <value>public key algorithm id</value>
+		/// <seealso cref="IPublicKeyAlgorithmTags"/>
+		public virtual int Algorithm {
+			get {
+				return ((int)PGPPublicKey.Algorithm);
+			}
 		}
 
-		/*
-		 * Return the public key version.
-		 *
-		 * @return key version
-		 */
-		public virtual int GetVersion() {
-			return GetPGPPublicKey().Version;
+		/// <summary>Return the public key version.</summary>
+		/// <value>key version</value>
+		public virtual int Version {
+			get {
+				return PGPPublicKey.Version;
+			}
 		}
 
-		/*
-		 * Return the creation time of this key.
-		 *
-		 * @return creation time
-		 */
-		public virtual Date GetCreationTime() {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToDate(rawPubkey.CreationTime);
+		/// <summary>Return the creation time of this key.</summary>
+		/// <value>creation time</value>
+		public virtual Date CreationTime {
+			get {
+				return Org.BouncyCastle.Sharpen.NetTypes.ToDate(rawPubkey.CreationTime);
+			}
 		}
 
-		/*
-		 * Return true, if this {@link OpenPGPComponentKey} represents the primary key of an {@link OpenPGPCertificate}.
-		 *
-		 * @return true if primary, false if subkey
-		 */
-		public abstract bool IsPrimaryKey();
+		/// <summary>
+		/// Return true, if this <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> represents the primary key of an <see cref="OpenPgpCertificate"/>.
+		/// </summary>
+		/// <value>true if primary, false if subkey</value>
+		public abstract bool IsPrimaryKey { get; }
 
 		public override OpenPgpCertificate.OpenPgpComponentSignature GetLatestSelfSignature(Date evaluationTime) {
-			OpenPgpCertificate.OpenPgpSignatureChain currentDKChain = GetSelfSignatureChains().GetChainAt(evaluationTime);
+			OpenPgpCertificate.OpenPgpSignatureChain currentDKChain = SelfSignatureChains.GetChainAt(evaluationTime);
 			if (currentDKChain != null && !currentDKChain.chainLinks.IsEmpty()) {
-				return currentDKChain.GetSignature();
+				return currentDKChain.Signature;
 			}
 			return null;
 		}
 
-		/*
-		 * Return true, if the key is currently marked as encryption key.
-		 *
-		 * @return true if the key is an encryption key, false otherwise
-		 */
+		/// <summary>Return true, if the key is currently marked as encryption key.</summary>
+		/// <returns>true if the key is an encryption key, false otherwise</returns>
 		public virtual bool IsEncryptionKey() {
 			return IsEncryptionKey(new Date());
 		}
 
-		/*
-		 * Return true, if the key is - at evaluation time - marked as an encryption key.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return true if key is an encryption key at evaluation time, false otherwise
-		 */
+		/// <summary>Return true, if the key is - at evaluation time - marked as an encryption key.</summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>true if key is an encryption key at evaluation time, false otherwise</returns>
 		public virtual bool IsEncryptionKey(Date evaluationTime) {
 			return IsEncryptionKey(evaluationTime, KeyFlags.EncryptComms, KeyFlags.EncryptStorage);
 		}
 
-		/*
-		 * Return true, if the key is - at evaluation time - marked as an encryption key and carries any of the given
-		 * key flags.
-		 * <b>
-		 * Note: To check if the key has EITHER flag A or B, call <pre>isEncryptionKey(evalTime, A, B)</pre>.
-		 * To instead check, if the key has BOTH flags A AND B, call <pre>isEncryptionKey(evalTime, A | B)</pre>.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @param keyFlags       key flags
-		 * @return true if the key is an encryption key for any of the given key flags
-		 */
+		/// <summary>
+		/// Return true, if the key is - at evaluation time - marked as an encryption key and carries any of the given
+		/// key flags.
+		///
+		/// Note: To check if the key has EITHER flag A or B, call
+		/// </summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <param name="keyFlags">key flags</param>
+		/// <returns>true if the key is an encryption key for any of the given key flags</returns>
+		/// <remarks>
+		/// <code>isEncryptionKey(evalTime, A, B)</code>.
+		/// To instead check, if the key has BOTH flags A AND B, call <code>isEncryptionKey(evalTime, A | B)</code>.
+		/// </remarks>
 		public virtual bool IsEncryptionKey(Date evaluationTime, params int[] keyFlags) {
 			if (!rawPubkey.IsEncryptionKey) {
 				// Skip keys that are not encryption-capable by algorithm
@@ -2162,21 +2077,15 @@ public partial class OpenPgpCertificate {
 			return HasKeyFlags(evaluationTime, keyFlags);
 		}
 
-		/*
-		 * Return true, if the key is currently marked as a signing key for message signing.
-		 *
-		 * @return true, if key is currently signing key
-		 */
+		/// <summary>Return true, if the key is currently marked as a signing key for message signing.</summary>
+		/// <returns>true, if key is currently signing key</returns>
 		public virtual bool IsSigningKey() {
 			return IsSigningKey(new Date());
 		}
 
-		/*
-		 * Return true, if the key is - at evaluation time - marked as signing key for message signing.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return true if key is signing key at evaluation time
-		 */
+		/// <summary>Return true, if the key is - at evaluation time - marked as signing key for message signing.</summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>true if key is signing key at evaluation time</returns>
 		public virtual bool IsSigningKey(Date evaluationTime) {
 			if (!PublicKeyUtils.IsSigningAlgorithm(((int)rawPubkey.Algorithm))) {
 				// Key is not signing-capable by algorithm
@@ -2185,22 +2094,20 @@ public partial class OpenPgpCertificate {
 			return HasKeyFlags(evaluationTime, KeyFlags.SignData);
 		}
 
-		/*
-		 * Return true, if the key is currently marked as certification key that can sign 3rd-party certificates.
-		 *
-		 * @return true, if key is certification key
-		 */
+		/// <summary>
+		/// Return true, if the key is currently marked as certification key that can sign 3rd-party certificates.
+		/// </summary>
+		/// <returns>true, if key is certification key</returns>
 		public virtual bool IsCertificationKey() {
 			return IsCertificationKey(new Date());
 		}
 
-		/*
-		 * Return true, if the key is - at evaluation time - marked as certification key that can sign 3rd-party
-		 * certificates.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return true if key is certification key at evaluation time
-		 */
+		/// <summary>
+		/// Return true, if the key is - at evaluation time - marked as certification key that can sign 3rd-party
+		/// certificates.
+		/// </summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>true if key is certification key at evaluation time</returns>
 		public virtual bool IsCertificationKey(Date evaluationTime) {
 			if (!PublicKeyUtils.IsSigningAlgorithm(((int)rawPubkey.Algorithm))) {
 				// Key is not signing-capable by algorithm
@@ -2209,13 +2116,15 @@ public partial class OpenPgpCertificate {
 			return HasKeyFlags(evaluationTime, KeyFlags.CertifyOther);
 		}
 
-		protected internal override OpenPgpCertificate.OpenPgpComponentKey GetKeyComponent() {
-			// This already IS a component key
-			return this;
+		protected internal override OpenPgpCertificate.OpenPgpComponentKey KeyComponent {
+			get {
+				// This already IS a component key
+				return this;
+			}
 		}
 
 		public override int GetHashCode() {
-			return GetPGPPublicKey().GetHashCode();
+			return PGPPublicKey.GetHashCode();
 		}
 
 		public override bool Equals(object obj) {
@@ -2229,82 +2138,74 @@ public partial class OpenPgpCertificate {
 				return false;
 			}
 			OpenPgpCertificate.OpenPgpComponentKey other = (OpenPgpCertificate.OpenPgpComponentKey)obj;
-			return GetPGPPublicKey().Equals(other.GetPGPPublicKey());
+			return PGPPublicKey.Equals(other.PGPPublicKey);
 		}
 	}
 
-	/*
-	 * The primary key of a {@link OpenPGPCertificate}.
-	 */
+	/// <summary>The primary key of a <see cref="OpenPgpCertificate"/>.</summary>
 	public partial class OpenPgpPrimaryKey : OpenPgpCertificate.OpenPgpComponentKey {
 		public override string ToString() {
-			return "PrimaryKey[" + Long.ToHexString(GetKeyIdentifier().GetKeyId()).ToUpperCase(Locale.GetDefault()) + "]";
+			return "PrimaryKey[" + Long.ToHexString(this.KeyIdentifier.KeyId).ToUpperCase(Locale.GetDefault()) + "]";
 		}
 
 		public override string ToDetailString() {
-			return "PrimaryKey[" + GetKeyIdentifier() + "] (" + UtcUtil.Format(GetCreationTime()) + ")";
+			return "PrimaryKey[" + this.KeyIdentifier + "] (" + UtcUtil.Format(CreationTime) + ")";
 		}
 
 		protected internal readonly List<OpenPgpCertificate.OpenPgpIdentityComponent> identityComponents;
 
 		public OpenPgpPrimaryKey(PgpPublicKey rawPubkey, OpenPgpCertificate certificate) : base(rawPubkey, certificate) {
 			this.identityComponents = new ArrayList<OpenPgpCertificate.OpenPgpIdentityComponent>();
-			Iterator<byte[]> userIds = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetRawUserIds(), (Iterator<byte[]>)null);
+			Iterator<byte[]> userIds = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.RawUserIds, (Iterator<byte[]>)null);
 			while (userIds.HasNext()) {
 				identityComponents.Add(new OpenPgpCertificate.OpenPgpUserId(userIds.Next(), this));
 			}
-			Iterator<PgpUserAttributeSubpacketVector> userAttributes = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetUserAttributes(), (Iterator<PgpUserAttributeSubpacketVector>)null);
+			Iterator<PgpUserAttributeSubpacketVector> userAttributes = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.UserAttributes, (Iterator<PgpUserAttributeSubpacketVector>)null);
 			while (userAttributes.HasNext()) {
 				identityComponents.Add(new OpenPgpCertificate.OpenPgpUserAttribute(userAttributes.Next(), this));
 			}
 		}
 
-		public override bool IsPrimaryKey() {
-			return true;
+		public override bool IsPrimaryKey {
+			get {
+				return true;
+			}
 		}
 
-		/*
-		 * Return the latest DirectKey self-signature on this primary key.
-		 *
-		 * @return latest direct key self-signature.
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetLatestDirectKeySelfSignature() {
-			return GetLatestDirectKeySelfSignature(new Date());
+		/// <summary>Return the latest DirectKey self-signature on this primary key.</summary>
+		/// <value>latest direct key self-signature.</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentSignature LatestDirectKeySelfSignature {
+			get {
+				return GetLatestDirectKeySelfSignature(new Date());
+			}
 		}
 
-		/*
-		 * Return the (at evaluation time) latest DirectKey self-signature on this primary key.
-		 *
-		 * @param evaluationTime reference time
-		 * @return latest (at evaluation time) direct key self-signature
-		 */
+		/// <summary>Return the (at evaluation time) latest DirectKey self-signature on this primary key.</summary>
+		/// <param name="evaluationTime">reference time</param>
+		/// <returns>latest (at evaluation time) direct key self-signature</returns>
 		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetLatestDirectKeySelfSignature(Date evaluationTime) {
-			OpenPgpCertificate.OpenPgpSignatureChain currentDKChain = GetCertificate().GetSelfSignatureChainsFor(this).GetCertificationAt(evaluationTime);
+			OpenPgpCertificate.OpenPgpSignatureChain currentDKChain = Certificate.GetSelfSignatureChainsFor(this).GetCertificationAt(evaluationTime);
 			if (currentDKChain != null && !currentDKChain.chainLinks.IsEmpty()) {
-				return currentDKChain.GetSignature();
+				return currentDKChain.Signature;
 			}
 			return null;
 		}
 
-		/*
-		 * Return the latest KeyRevocation self-signature on this primary key.
-		 *
-		 * @return latest key revocation self-signature
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetLatestKeyRevocationSelfSignature() {
-			return GetLatestKeyRevocationSelfSignature(new Date());
+		/// <summary>Return the latest KeyRevocation self-signature on this primary key.</summary>
+		/// <value>latest key revocation self-signature</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentSignature LatestKeyRevocationSelfSignature {
+			get {
+				return GetLatestKeyRevocationSelfSignature(new Date());
+			}
 		}
 
-		/*
-		 * Return the (at evaluation time) latest KeyRevocation self-signature on this primary key.
-		 *
-		 * @param evaluationTime reference time
-		 * @return latest (at evaluation time) key revocation self-signature
-		 */
+		/// <summary>Return the (at evaluation time) latest KeyRevocation self-signature on this primary key.</summary>
+		/// <param name="evaluationTime">reference time</param>
+		/// <returns>latest (at evaluation time) key revocation self-signature</returns>
 		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetLatestKeyRevocationSelfSignature(Date evaluationTime) {
-			OpenPgpCertificate.OpenPgpSignatureChain currentRevocationChain = GetCertificate().GetSelfSignatureChainsFor(this).GetRevocationAt(evaluationTime);
+			OpenPgpCertificate.OpenPgpSignatureChain currentRevocationChain = Certificate.GetSelfSignatureChainsFor(this).GetRevocationAt(evaluationTime);
 			if (currentRevocationChain != null && !currentRevocationChain.chainLinks.IsEmpty()) {
-				return currentRevocationChain.GetSignature();
+				return currentRevocationChain.Signature;
 			}
 			return null;
 		}
@@ -2319,7 +2220,7 @@ public partial class OpenPgpCertificate {
 			if (keyRevocation != null) {
 				signatures.Add(keyRevocation);
 			}
-			for (Iterator<OpenPgpCertificate.OpenPgpIdentityComponent> it = GetCertificate().GetIdentities().Iterator(); it.HasNext(); ) {
+			for (Iterator<OpenPgpCertificate.OpenPgpIdentityComponent> it = Certificate.Identities.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpComponentSignature identitySig = it.Next().GetLatestSelfSignature(evaluationTime);
 				if (identitySig != null) {
 					signatures.Add(identitySig);
@@ -2328,46 +2229,45 @@ public partial class OpenPgpCertificate {
 			OpenPgpCertificate.OpenPgpComponentSignature latest = null;
 			for (Iterator<OpenPgpCertificate.OpenPgpComponentSignature> it = signatures.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpComponentSignature signature = it.Next();
-				if (latest == null || signature.GetCreationTime().After(latest.GetCreationTime())) {
+				if (latest == null || signature.CreationTime.After(latest.CreationTime)) {
 					latest = signature;
 				}
 			}
 			return latest;
 		}
 
-		/*
-		 * Return all {@link OpenPGPUserId OpenPGPUserIds} on this key.
-		 *
-		 * @return user ids
-		 */
-		public virtual List<OpenPgpCertificate.OpenPgpUserId> GetUserIDs() {
-			List<OpenPgpCertificate.OpenPgpUserId> userIds = new ArrayList<OpenPgpCertificate.OpenPgpUserId>();
-			for (Iterator<OpenPgpCertificate.OpenPgpIdentityComponent> it = identityComponents.Iterator(); it.HasNext(); ) {
-				OpenPgpCertificate.OpenPgpIdentityComponent identity = it.Next();
-				if (identity is OpenPgpCertificate.OpenPgpUserId) {
-					userIds.Add((OpenPgpCertificate.OpenPgpUserId)identity);
+		/// <summary>Return all <see cref="OpenPgpCertificate.OpenPgpUserId">OpenPGPUserIds</see> on this key.</summary>
+		/// <value>user ids</value>
+		public virtual List<OpenPgpCertificate.OpenPgpUserId> UserIDs {
+			get {
+				List<OpenPgpCertificate.OpenPgpUserId> userIds = new ArrayList<OpenPgpCertificate.OpenPgpUserId>();
+				for (Iterator<OpenPgpCertificate.OpenPgpIdentityComponent> it = identityComponents.Iterator(); it.HasNext(); ) {
+					OpenPgpCertificate.OpenPgpIdentityComponent identity = it.Next();
+					if (identity is OpenPgpCertificate.OpenPgpUserId) {
+						userIds.Add((OpenPgpCertificate.OpenPgpUserId)identity);
+					}
 				}
+				return userIds;
 			}
-			return userIds;
 		}
 
-		/*
-		 * Return a {@link List} containing all currently valid {@link OpenPGPUserId OpenPGPUserIds} on this
-		 * primary key.
-		 *
-		 * @return valid userids
-		 */
-		public virtual List<OpenPgpCertificate.OpenPgpUserId> GetValidUserIds() {
-			return GetValidUserIDs(new Date());
+		/// <summary>
+		/// Return a <c>List</c> containing all currently valid <see cref="OpenPgpCertificate.OpenPgpUserId">OpenPGPUserIds</see> on this
+		/// primary key.
+		/// </summary>
+		/// <value>valid userids</value>
+		public virtual List<OpenPgpCertificate.OpenPgpUserId> ValidUserIds {
+			get {
+				return GetValidUserIDs(new Date());
+			}
 		}
 
-		/*
-		 * Return a {@link List} containing all valid (at evaluation time) {@link OpenPGPUserId OpenPGPUserIds}
-		 * on this primary key.
-		 *
-		 * @param evaluationTime reference time
-		 * @return valid (at evaluation time) userids
-		 */
+		/// <summary>
+		/// Return a <c>List</c> containing all valid (at evaluation time) <see cref="OpenPgpCertificate.OpenPgpUserId">OpenPGPUserIds</see>
+		/// on this primary key.
+		/// </summary>
+		/// <param name="evaluationTime">reference time</param>
+		/// <returns>valid (at evaluation time) userids</returns>
 		public virtual List<OpenPgpCertificate.OpenPgpUserId> GetValidUserIDs(Date evaluationTime) {
 			List<OpenPgpCertificate.OpenPgpUserId> userIds = new ArrayList<OpenPgpCertificate.OpenPgpUserId>();
 			for (Iterator<OpenPgpCertificate.OpenPgpIdentityComponent> it = identityComponents.Iterator(); it.HasNext(); ) {
@@ -2379,44 +2279,42 @@ public partial class OpenPgpCertificate {
 			return userIds;
 		}
 
-		/*
-		 * Return the {@link OpenPGPUserId}, which is - at evaluation time - explicitly marked as primary.
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return explicit primary userid
-		 */
+		/// <summary>
+		/// Return the <see cref="OpenPgpCertificate.OpenPgpUserId"/>, which is - at evaluation time - explicitly marked as primary.
+		/// </summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>explicit primary userid</returns>
 		public virtual OpenPgpCertificate.OpenPgpUserId GetExplicitPrimaryUserId(Date evaluationTime) {
 			// Return the latest, valid, explicitly marked as primary UserID
 			OpenPgpSignature latestBinding = null;
 			OpenPgpCertificate.OpenPgpUserId latestUid = null;
-			for (Iterator<OpenPgpCertificate.OpenPgpUserId> it = GetUserIDs().Iterator(); it.HasNext(); ) {
+			for (Iterator<OpenPgpCertificate.OpenPgpUserId> it = UserIDs.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpUserId userId = it.Next();
-				OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = userId.GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.PRIMARY_USER_ID);
+				OpenPgpSignature.OpenPgpSignatureSubpacket subpacket = userId.GetApplyingSubpacket(evaluationTime, ISignatureSubpacketTags.PrimaryUserId);
 				if (subpacket == null) {
 					// Not bound at this time, or not explicit
 					continue;
 				}
-				PrimaryUserId primaryUserId = (PrimaryUserId)subpacket.GetSubpacket();
-				if (!primaryUserId.IsPrimaryUserId()) {
+				PrimaryUserId primaryUserId = (PrimaryUserId)subpacket.Subpacket;
+				if (!primaryUserId.IsPrimaryUserId) {
 					// explicitly marked as not primary
 					continue;
 				}
-				if (latestBinding == null || subpacket.GetSignature().GetCreationTime().After(latestBinding.GetCreationTime())) {
-					latestBinding = subpacket.GetSignature();
+				if (latestBinding == null || subpacket.Signature.CreationTime.After(latestBinding.CreationTime)) {
+					latestBinding = subpacket.Signature;
 					latestUid = userId;
 				}
 			}
 			return latestUid;
 		}
 
-		/*
-		 * Return the {@link OpenPGPUserId}, which is - at evaluation time - considered primary,
-		 * either because it is explicitly marked as primary userid, or because it is implicitly primary
-		 * (e.g. because it is the sole user-id on the key).
-		 *
-		 * @param evaluationTime evaluation time
-		 * @return primary user-id
-		 */
+		/// <summary>
+		/// Return the <see cref="OpenPgpCertificate.OpenPgpUserId"/>, which is - at evaluation time - considered primary,
+		/// either because it is explicitly marked as primary userid, or because it is implicitly primary
+		/// (e.g. because it is the sole user-id on the key).
+		/// </summary>
+		/// <param name="evaluationTime">evaluation time</param>
+		/// <returns>primary user-id</returns>
 		public virtual OpenPgpCertificate.OpenPgpUserId GetExplicitOrImplicitPrimaryUserId(Date evaluationTime) {
 			OpenPgpCertificate.OpenPgpUserId explicitPrimaryUserId = GetExplicitPrimaryUserId(evaluationTime);
 			if (explicitPrimaryUserId != null) {
@@ -2425,15 +2323,15 @@ public partial class OpenPgpCertificate {
 			// If no explicitly marked, valid primary UserID is found, return the oldest, valid UserId instead.
 			OpenPgpSignature oldestBinding = null;
 			OpenPgpCertificate.OpenPgpUserId oldestUid = null;
-			for (Iterator<OpenPgpCertificate.OpenPgpUserId> it = GetUserIDs().Iterator(); it.HasNext(); ) {
+			for (Iterator<OpenPgpCertificate.OpenPgpUserId> it = UserIDs.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpUserId userId = it.Next();
-				OpenPgpCertificate.OpenPgpSignatureChain chain = userId.GetSignatureChains().GetCertificationAt(evaluationTime);
+				OpenPgpCertificate.OpenPgpSignatureChain chain = userId.SignatureChains.GetCertificationAt(evaluationTime);
 				if (chain == null) {
 					// Not valid at this time
 					continue;
 				}
-				OpenPgpSignature binding = chain.GetSignature();
-				if (oldestBinding == null || binding.GetCreationTime().Before(oldestBinding.GetCreationTime())) {
+				OpenPgpSignature binding = chain.Signature;
+				if (oldestBinding == null || binding.CreationTime.Before(oldestBinding.CreationTime)) {
 					oldestBinding = binding;
 					oldestUid = userId;
 				}
@@ -2441,62 +2339,56 @@ public partial class OpenPgpCertificate {
 			return oldestUid;
 		}
 
-		/*
-		 * Return all {@link OpenPGPUserAttribute OpenPGPUserAttributes} on this key.
-		 *
-		 * @return user attributes
-		 */
-		public virtual List<OpenPgpCertificate.OpenPgpUserAttribute> GetUserAttributes() {
-			List<OpenPgpCertificate.OpenPgpUserAttribute> userAttributes = new ArrayList<OpenPgpCertificate.OpenPgpUserAttribute>();
-			for (Iterator<OpenPgpCertificate.OpenPgpIdentityComponent> it = identityComponents.Iterator(); it.HasNext(); ) {
-				OpenPgpCertificate.OpenPgpIdentityComponent identity = it.Next();
-				if (identity is OpenPgpCertificate.OpenPgpUserAttribute) {
-					userAttributes.Add((OpenPgpCertificate.OpenPgpUserAttribute)identity);
+		/// <summary>
+		/// Return all <see cref="OpenPgpCertificate.OpenPgpUserAttribute">OpenPGPUserAttributes</see> on this key.
+		/// </summary>
+		/// <value>user attributes</value>
+		public virtual List<OpenPgpCertificate.OpenPgpUserAttribute> UserAttributes {
+			get {
+				List<OpenPgpCertificate.OpenPgpUserAttribute> userAttributes = new ArrayList<OpenPgpCertificate.OpenPgpUserAttribute>();
+				for (Iterator<OpenPgpCertificate.OpenPgpIdentityComponent> it = identityComponents.Iterator(); it.HasNext(); ) {
+					OpenPgpCertificate.OpenPgpIdentityComponent identity = it.Next();
+					if (identity is OpenPgpCertificate.OpenPgpUserAttribute) {
+						userAttributes.Add((OpenPgpCertificate.OpenPgpUserAttribute)identity);
+					}
 				}
+				return userAttributes;
 			}
-			return userAttributes;
 		}
 
-		/*
-		 * Return all direct-key and key-revocation signatures on the primary key.
-		 *
-		 * @return key signatures
-		 */
-		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetKeySignatures() {
-			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetSignatures(), (Iterator<PgpSignature>)null);
-			List<OpenPgpCertificate.OpenPgpComponentSignature> list = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
-			while (iterator.HasNext()) {
-				PgpSignature sig = iterator.Next();
-				int type = sig.SignatureType;
-				if (type != PgpSignature.DirectKey && type != PgpSignature.KeyRevocation) {
-					continue;
+		/// <summary>Return all direct-key and key-revocation signatures on the primary key.</summary>
+		/// <value>key signatures</value>
+		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> KeySignatures {
+			get {
+				Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.Signatures, (Iterator<PgpSignature>)null);
+				List<OpenPgpCertificate.OpenPgpComponentSignature> list = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
+				while (iterator.HasNext()) {
+					PgpSignature sig = iterator.Next();
+					int type = sig.SignatureType;
+					if (type != PgpSignature.DirectKey && type != PgpSignature.KeyRevocation) {
+						continue;
+					}
+					// try to find issuer for self-signature
+					OpenPgpCertificate.OpenPgpComponentKey issuer = Certificate.GetSigningKeyFor(sig);
+					list.Add(new OpenPgpCertificate.OpenPgpComponentSignature(sig, issuer, this));
 				}
-				// try to find issuer for self-signature
-				OpenPgpCertificate.OpenPgpComponentKey issuer = GetCertificate().GetSigningKeyFor(sig);
-				list.Add(new OpenPgpCertificate.OpenPgpComponentSignature(sig, issuer, this));
+				return list;
 			}
-			return list;
 		}
 
-		/*
-		 * Return all signatures on the given {@link OpenPGPUserId}.
-		 *
-		 * @param identity user-id
-		 * @return list of user-id signatures
-		 */
+		/// <summary>Return all signatures on the given <see cref="OpenPgpCertificate.OpenPgpUserId"/>.</summary>
+		/// <param name="identity">user-id</param>
+		/// <returns>list of user-id signatures</returns>
 		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetUserIdSignatures(OpenPgpCertificate.OpenPgpUserId identity) {
-			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetSignaturesForId(identity.GetRawUserId()), (Iterator<PgpSignature>)null);
+			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetSignaturesForId(identity.RawUserId), (Iterator<PgpSignature>)null);
 			return SignIterToList(identity, iterator);
 		}
 
-		/*
-		 * Return all signatures on the given {@link OpenPGPUserAttribute}.
-		 *
-		 * @param identity user-attribute
-		 * @return list of user-attribute signatures
-		 */
+		/// <summary>Return all signatures on the given <see cref="OpenPgpCertificate.OpenPgpUserAttribute"/>.</summary>
+		/// <param name="identity">user-attribute</param>
+		/// <returns>list of user-attribute signatures</returns>
 		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetUserAttributeSignatures(OpenPgpCertificate.OpenPgpUserAttribute identity) {
-			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetSignaturesForUserAttribute(identity.GetUserAttribute()), (Iterator<PgpSignature>)null);
+			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetSignaturesForUserAttribute(identity.UserAttribute), (Iterator<PgpSignature>)null);
 			return SignIterToList(identity, iterator);
 		}
 
@@ -2505,39 +2397,36 @@ public partial class OpenPgpCertificate {
 			while (iterator.HasNext()) {
 				PgpSignature sig = iterator.Next();
 				// try to find issuer for self-signature
-				OpenPgpCertificate.OpenPgpComponentKey issuer = GetCertificate().GetSigningKeyFor(sig);
+				OpenPgpCertificate.OpenPgpComponentKey issuer = Certificate.GetSigningKeyFor(sig);
 				list.Add(new OpenPgpCertificate.OpenPgpComponentSignature(sig, issuer, identity));
 			}
 			return list;
 		}
 	}
 
-	/*
-	 * A subkey on a {@link OpenPGPCertificate}.
-	 */
+	/// <summary>A subkey on a <see cref="OpenPgpCertificate"/>.</summary>
 	public partial class OpenPgpSubkey : OpenPgpCertificate.OpenPgpComponentKey {
 		public OpenPgpSubkey(PgpPublicKey rawPubkey, OpenPgpCertificate certificate) : base(rawPubkey, certificate) {
 		}
 
-		public override bool IsPrimaryKey() {
-			return false;
+		public override bool IsPrimaryKey {
+			get {
+				return false;
+			}
 		}
 
 		public override string ToString() {
-			return "Subkey[" + Long.ToHexString(GetKeyIdentifier().GetKeyId()).ToUpperCase(Locale.GetDefault()) + "]";
+			return "Subkey[" + Long.ToHexString(this.KeyIdentifier.KeyId).ToUpperCase(Locale.GetDefault()) + "]";
 		}
 
 		public override string ToDetailString() {
-			return "Subkey[" + GetKeyIdentifier() + "] (" + UtcUtil.Format(GetCreationTime()) + ")";
+			return "Subkey[" + this.KeyIdentifier + "] (" + UtcUtil.Format(CreationTime) + ")";
 		}
 
-		/*
-		 * Return all subkey-binding and -revocation signatures on the subkey.
-		 *
-		 * @return subkey signatures
-		 */
+		/// <summary>Return all subkey-binding and -revocation signatures on the subkey.</summary>
+		/// <returns>subkey signatures</returns>
 		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetKeySignatures() {
-			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.GetSignatures(), (Iterator<PgpSignature>)null);
+			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.Signatures, (Iterator<PgpSignature>)null);
 			List<OpenPgpCertificate.OpenPgpComponentSignature> list = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
 			while (iterator.HasNext()) {
 				PgpSignature sig = iterator.Next();
@@ -2546,127 +2435,122 @@ public partial class OpenPgpCertificate {
 					continue;
 				}
 				// try to find issuer for self-signature
-				OpenPgpCertificate.OpenPgpComponentKey issuer = GetCertificate().GetSigningKeyFor(sig);
+				OpenPgpCertificate.OpenPgpComponentKey issuer = Certificate.GetSigningKeyFor(sig);
 				list.Add(new OpenPgpCertificate.OpenPgpComponentSignature(sig, issuer, this));
 			}
 			return list;
 		}
 	}
 
-	/*
-	 * An identity bound to the {@link OpenPGPPrimaryKey} of a {@link OpenPGPCertificate}.
-	 * An identity may either be a {@link OpenPGPUserId} or (deprecated) {@link OpenPGPUserAttribute}.
-	 */
+	/// <summary>
+	/// An identity bound to the <see cref="OpenPgpCertificate.OpenPgpPrimaryKey"/> of a <see cref="OpenPgpCertificate"/>.
+	/// An identity may either be a <see cref="OpenPgpCertificate.OpenPgpUserId"/> or (deprecated) <see cref="OpenPgpCertificate.OpenPgpUserAttribute"/>.
+	/// </summary>
 	public abstract partial class OpenPgpIdentityComponent : OpenPgpCertificate.OpenPgpCertificateComponent {
 		internal readonly OpenPgpCertificate.OpenPgpPrimaryKey primaryKey;
 
-		public OpenPgpIdentityComponent(OpenPgpCertificate.OpenPgpPrimaryKey primaryKey) : base(primaryKey.GetCertificate()) {
+		public OpenPgpIdentityComponent(OpenPgpCertificate.OpenPgpPrimaryKey primaryKey) : base(primaryKey.Certificate) {
 			this.primaryKey = primaryKey;
 		}
 
-		/*
-		 * Return the primary key, which this identity belongs to.
-		 *
-		 * @return primary key
-		 */
-		public virtual OpenPgpCertificate.OpenPgpPrimaryKey GetPrimaryKey() {
-			return primaryKey;
+		/// <summary>Return the primary key, which this identity belongs to.</summary>
+		/// <value>primary key</value>
+		public virtual OpenPgpCertificate.OpenPgpPrimaryKey PrimaryKey {
+			get {
+				return primaryKey;
+			}
 		}
 
 		public override OpenPgpCertificate.OpenPgpComponentSignature GetLatestSelfSignature(Date evaluationTime) {
-			OpenPgpCertificate.OpenPgpSignatureChain currentChain = GetSelfSignatureChains().GetChainAt(evaluationTime);
+			OpenPgpCertificate.OpenPgpSignatureChain currentChain = SelfSignatureChains.GetChainAt(evaluationTime);
 			if (currentChain != null && !currentChain.chainLinks.IsEmpty()) {
-				return currentChain.GetSignature();
+				return currentChain.Signature;
 			}
 			return null;
 		}
 
-		protected internal override OpenPgpCertificate.OpenPgpComponentKey GetKeyComponent() {
-			return primaryKey;
+		protected internal override OpenPgpCertificate.OpenPgpComponentKey KeyComponent {
+			get {
+				return primaryKey;
+			}
 		}
 
-		/*
-		 * Return all third-party certification signatures issued by the third-party certificate over
-		 * this component.
-		 * Each certification is returned as an {@link OpenPGPSignatureChain} where the certification
-		 * is the leaf link prepended by the binding signature chain of the issuing third-party
-		 * certificate component at certification signature creation time.
-		 *
-		 * @param thirdPartyCertificate third-party certificate
-		 * @return all certifications by the third-party cert as full signature chains
-		 */
+		/// <summary>
+		/// Return all third-party certification signatures issued by the third-party certificate over
+		/// this component.
+		/// Each certification is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the certification
+		/// is the leaf link prepended by the binding signature chain of the issuing third-party
+		/// certificate component at certification signature creation time.
+		/// </summary>
+		/// <param name="thirdPartyCertificate">third-party certificate</param>
+		/// <returns>all certifications by the third-party cert as full signature chains</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChains GetCertificationsBy(OpenPgpCertificate thirdPartyCertificate) {
-			return GetThirdPartySignatureChainsBy(thirdPartyCertificate).GetCertifications();
+			return GetThirdPartySignatureChainsBy(thirdPartyCertificate).Certifications;
 		}
 
-		/*
-		 * Return the latest third-party certification signature issued by the third-party certificate
-		 * over this component.
-		 * The certification is returned as an {@link OpenPGPSignatureChain} where the certification
-		 * is the leaf link prepended by the binding signature chain of the issuing third-party
-		 * certificate component at certification signature creation time.
-		 *
-		 * @param thirdPartyCertificate third-party certificate
-		 * @return latest certification by the third-party cert as full signature chain
-		 */
+		/// <summary>
+		/// Return the latest third-party certification signature issued by the third-party certificate
+		/// over this component.
+		/// The certification is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the certification
+		/// is the leaf link prepended by the binding signature chain of the issuing third-party
+		/// certificate component at certification signature creation time.
+		/// </summary>
+		/// <param name="thirdPartyCertificate">third-party certificate</param>
+		/// <returns>latest certification by the third-party cert as full signature chain</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain GetCertificationBy(OpenPgpCertificate thirdPartyCertificate) {
 			return GetCertificationBy(thirdPartyCertificate, new Date());
 		}
 
-		/*
-		 * Return the - at evaluation time - latest third-party certification signature issued by the
-		 * third-party certificate over this component.
-		 * The certification is returned as an {@link OpenPGPSignatureChain} where the certification
-		 * is the leaf link prepended by the binding signature chain of the issuing third-party
-		 * certificate component at certification signature creation time.
-		 *
-		 * @param thirdPartyCertificate third-party certificate
-		 * @param evaluationTime        reference time
-		 * @return at reference time latest certification by the third-party cert as full signature chain
-		 */
+		/// <summary>
+		/// Return the - at evaluation time - latest third-party certification signature issued by the
+		/// third-party certificate over this component.
+		/// The certification is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the certification
+		/// is the leaf link prepended by the binding signature chain of the issuing third-party
+		/// certificate component at certification signature creation time.
+		/// </summary>
+		/// <param name="thirdPartyCertificate">third-party certificate</param>
+		/// <param name="evaluationTime">reference time</param>
+		/// <returns>at reference time latest certification by the third-party cert as full signature chain</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain GetCertificationBy(OpenPgpCertificate thirdPartyCertificate, Date evaluationTime) {
 			return GetCertificationsBy(thirdPartyCertificate).GetCertificationAt(evaluationTime);
 		}
 
-		/*
-		 * Return all third-party revocation signatures issued by the third-party certificate over
-		 * this component.
-		 * Each revocation is returned as an {@link OpenPGPSignatureChain} where the revocation is the
-		 * leaf link prepended by the binding signature chain of the issuing third-party certificate
-		 * component at revocation signature creation time.
-		 *
-		 * @param thirdPartyCertificate third-party certificate
-		 * @return all revocations by the third-party cert as full signature chains
-		 */
+		/// <summary>
+		/// Return all third-party revocation signatures issued by the third-party certificate over
+		/// this component.
+		/// Each revocation is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the revocation is the
+		/// leaf link prepended by the binding signature chain of the issuing third-party certificate
+		/// component at revocation signature creation time.
+		/// </summary>
+		/// <param name="thirdPartyCertificate">third-party certificate</param>
+		/// <returns>all revocations by the third-party cert as full signature chains</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChains GetRevocationsBy(OpenPgpCertificate thirdPartyCertificate) {
-			return GetMergedDanglingExternalSignatureChainEndsFrom(thirdPartyCertificate).GetRevocations();
+			return GetMergedDanglingExternalSignatureChainEndsFrom(thirdPartyCertificate).Revocations;
 		}
 
-		/*
-		 * Return the latest third-party revocation signature issued by the third-party certificate
-		 * over this component.
-		 * The revocation is returned as an {@link OpenPGPSignatureChain} where the revocation is the
-		 * leaf link prepended by the binding signature chain of the issuing third-party certificate
-		 * component at revocation signature creation time.
-		 *
-		 * @param thirdPartyCertificate third-party certificate
-		 * @return latest revocation by the third-party cert as full signature chain
-		 */
+		/// <summary>
+		/// Return the latest third-party revocation signature issued by the third-party certificate
+		/// over this component.
+		/// The revocation is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the revocation is the
+		/// leaf link prepended by the binding signature chain of the issuing third-party certificate
+		/// component at revocation signature creation time.
+		/// </summary>
+		/// <param name="thirdPartyCertificate">third-party certificate</param>
+		/// <returns>latest revocation by the third-party cert as full signature chain</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain GetRevocationBy(OpenPgpCertificate thirdPartyCertificate) {
 			return GetRevocationBy(thirdPartyCertificate, new Date());
 		}
 
-		/*
-		 * Return the - at evaluation time - latest third-party revocation signature issued by the
-		 * third-party certificate over this component.
-		 * The revocation is returned as an {@link OpenPGPSignatureChain} where the revocation is the
-		 * leaf link prepended by the binding signature chain of the issuing third-party certificate
-		 * component at revocation signature creation time.
-		 *
-		 * @param thirdPartyCertificate third-party certificate
-		 * @param evaluationTime        reference time
-		 * @return at reference time latest revocation by the third-party cert as full signature chain
-		 */
+		/// <summary>
+		/// Return the - at evaluation time - latest third-party revocation signature issued by the
+		/// third-party certificate over this component.
+		/// The revocation is returned as an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> where the revocation is the
+		/// leaf link prepended by the binding signature chain of the issuing third-party certificate
+		/// component at revocation signature creation time.
+		/// </summary>
+		/// <param name="thirdPartyCertificate">third-party certificate</param>
+		/// <param name="evaluationTime">reference time</param>
+		/// <returns>at reference time latest revocation by the third-party cert as full signature chain</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain GetRevocationBy(OpenPgpCertificate thirdPartyCertificate, Date evaluationTime) {
 			return GetRevocationsBy(thirdPartyCertificate).GetRevocationAt(evaluationTime);
 		}
@@ -2676,9 +2560,7 @@ public partial class OpenPgpCertificate {
 		}
 	}
 
-	/*
-	 * A UserId.
-	 */
+	/// <summary>A UserId.</summary>
 	public partial class OpenPgpUserId : OpenPgpCertificate.OpenPgpIdentityComponent {
 		internal readonly byte[] rawUserId;
 
@@ -2687,37 +2569,36 @@ public partial class OpenPgpCertificate {
 		public OpenPgpUserId(string userId, OpenPgpCertificate.OpenPgpPrimaryKey primaryKey) : this(global::Org.BouncyCastle.Utilities.Strings.ToUtf8ByteArray(userId), primaryKey) {
 		}
 
-		/*
-		 * Create a user-id component from the bytes of its user-id packet. RFC 9580 only
-		 * recommends UTF-8 for user-ids, so the bytes are kept as they are: certifications over
-		 * the user-id are found and verified over these bytes, whatever their encoding.
-		 *
-		 * @param rawUserId user-id packet content
-		 * @param primaryKey primary key the user-id belongs to
-		 */
+		/// <summary>
+		/// Create a user-id component from the bytes of its user-id packet. RFC 9580 only
+		/// recommends UTF-8 for user-ids, so the bytes are kept as they are: certifications over
+		/// the user-id are found and verified over these bytes, whatever their encoding.
+		/// </summary>
+		/// <param name="rawUserId">user-id packet content</param>
+		/// <param name="primaryKey">primary key the user-id belongs to</param>
 		public OpenPgpUserId(byte[] rawUserId, OpenPgpCertificate.OpenPgpPrimaryKey primaryKey) : base(primaryKey) {
 			this.rawUserId = Arrays.Clone(rawUserId);
 			this.userId = global::Org.BouncyCastle.Utilities.Strings.FromUtf8ByteArray(rawUserId, true);
 		}
 
-		/*
-		 * Return the {@link String} representation of the {@link OpenPGPUserId}. A user-id that is
-		 * not valid UTF-8 is decoded leniently, malformed input replaced, so the returned string is
-		 * for display; {@link #getRawUserId()} returns the bytes certifications are made over.
-		 *
-		 * @return user-id
-		 */
-		public virtual string GetUserId() {
-			return userId;
+		/// <summary>
+		/// Return the <c>String</c> representation of the <see cref="OpenPgpCertificate.OpenPgpUserId"/>. A user-id that is
+		/// not valid UTF-8 is decoded leniently, malformed input replaced, so the returned string is
+		/// for display; <see cref="OpenPgpCertificate.OpenPgpUserId.RawUserId"/> returns the bytes certifications are made over.
+		/// </summary>
+		/// <value>user-id</value>
+		public virtual string UserId {
+			get {
+				return userId;
+			}
 		}
 
-		/*
-		 * Return the user-id as the bytes of its user-id packet.
-		 *
-		 * @return user-id bytes
-		 */
-		public virtual byte[] GetRawUserId() {
-			return Arrays.Clone(rawUserId);
+		/// <summary>Return the user-id as the bytes of its user-id packet.</summary>
+		/// <value>user-id bytes</value>
+		public virtual byte[] RawUserId {
+			get {
+				return Arrays.Clone(rawUserId);
+			}
 		}
 
 		public override string ToString() {
@@ -2742,10 +2623,10 @@ public partial class OpenPgpCertificate {
 		}
 	}
 
-	/*
-	 * A UserAttribute.
-	 * Use of UserAttributes is deprecated in RFC9580.
-	 */
+	/// <summary>
+	/// A UserAttribute.
+	/// Use of UserAttributes is deprecated in RFC9580.
+	/// </summary>
 	public partial class OpenPgpUserAttribute : OpenPgpCertificate.OpenPgpIdentityComponent {
 		internal readonly PgpUserAttributeSubpacketVector userAttribute;
 
@@ -2753,13 +2634,14 @@ public partial class OpenPgpCertificate {
 			this.userAttribute = userAttribute;
 		}
 
-		/*
-		 * Return the underlying {@link PGPUserAttributeSubpacketVector} representing this {@link OpenPGPUserAttribute}.
-		 *
-		 * @return user attribute subpacket vector
-		 */
-		public virtual PgpUserAttributeSubpacketVector GetUserAttribute() {
-			return userAttribute;
+		/// <summary>
+		/// Return the underlying <see cref="PgpUserAttributeSubpacketVector"/> representing this <see cref="OpenPgpCertificate.OpenPgpUserAttribute"/>.
+		/// </summary>
+		/// <value>user attribute subpacket vector</value>
+		public virtual PgpUserAttributeSubpacketVector UserAttribute {
+			get {
+				return userAttribute;
+			}
 		}
 
 		public override string ToString() {
@@ -2767,67 +2649,69 @@ public partial class OpenPgpCertificate {
 		}
 	}
 
-	/*
-	 * Chain of {@link OpenPGPSignature signatures}.
-	 * Such a chain originates from a certificates primary key and points towards some certificate component that
-	 * is bound to a certificate.
-	 * As for example a subkey can only be bound by a primary key that holds either at least one
-	 * direct-key self-signature or at least one user-id binding signature, multiple signatures may form
-	 * a validity chain.
-	 * Another example is a third-party certification over a user-id or certificates primary key. Here, the chain
-	 * originates from the certifiers primary key and ends at the user-id or primary key of the signee.
-	 * An {@link OpenPGPSignatureChain} can either be a certification
-	 * ({@link #isCertification()}), e.g. it represents a positive binding,
-	 * or it can be a revocation ({@link #isRevocation()}) which invalidates a positive binding.
-	 * <p>
-	 * Example:
-	 * <pre>
-	 *                           v-----------\
-	 *           [PRIMARY KEY 0xAAAA]         \
-	 *            /         \       \         |
-	 *           /           \       \__(DIRECT KEY SIG #0)
-	 *   (USERID BINDING #1) |
-	 *          |    (SUBKEY BINDING #2)
-	 *          v           |
-	 *  [USERID Alice]      v
-	 *                  [SUBKEY 0xAABB]
-	 * </pre>
-	 * Here, the certificates components are bound like follows:
-	 * <ul>
-	 *     <li>Primary Key {@code 0xAAAA}: {@code [0xAAAA->#0->0xAAAA]}</li>
-	 *     <li>UserID {@code Alice}: {@code [0xAAAA->#0->#1->Alice]}</li>
-	 *     <li>Subkey {@code 0xAABB}: {@code [0xAAAA->#0->#2->0xAABB]}</li>
-	 * </ul>
-	 * Note: If the certificate does not carry a direct-key self-signature, the primary user-id
-	 * binding would be used as root link in its place.
-	 * A binding can also be a revocation. In such case, the whole chain represents a revocation.
-	 * <p>
-	 * In Web-of-Trust scenarios, signature chains can span multiple certificates.
-	 * <p>
-	 * Example:
-	 * <pre>
-	 *                               ________________
-	 *                              v               |
-	 *               [PRIMARY KEY 0xAAAA]---(DIRECT KEY SIG #0)
-	 *               /         |     \
-	 *  (USERID BINDING #1)    |      \
-	 *        |                |  (DELEGATION #2)-->[PRIMARY KEY 0xBBBB]
-	 *        |                \                            |
-	 *        v                 \                  (USERID BINDING #3)
-	 * [USERID Alice]      (CERTIFICATION #4)               |
-	 *                             \                        v
-	 *                              \________________>[USERID Bob]
-	 * </pre>
-	 * Here, Alice delegated trust to Bob by issuing a direct key delegation signature ({@code #0})
-	 * over Bobs primary key, as well as a 3rd-party certification signature for UserID Bob.
-	 * Now there are the following paths of trust from Alice's certificate down to Bobs certificate:
-	 * <ul>
-	 *     <li>Bobs Certificate (primary key {@code 0xBBBB}): {@code [0xAAAA->#0->#2->0xBBBB}</li>
-	 *     <li>Bobs UserID {@code Bob}: {@code [0xAAAA->#0->#4->Bob}</li>
-	 * </ul>
-	 * Note, that certificate {@code 0xAAAA} holds signatures {@code #0,#1}, while
-	 * certificate {@code 0xBBBB} holds signatures {@code #2,#3,#4}.
-	 */
+	/// <summary>
+	/// Chain of <see cref="OpenPgpSignature">signatures</see>.
+	/// Such a chain originates from a certificates primary key and points towards some certificate component that
+	/// is bound to a certificate.
+	/// As for example a subkey can only be bound by a primary key that holds either at least one
+	/// direct-key self-signature or at least one user-id binding signature, multiple signatures may form
+	/// a validity chain.
+	/// Another example is a third-party certification over a user-id or certificates primary key. Here, the chain
+	/// originates from the certifiers primary key and ends at the user-id or primary key of the signee.
+	/// An <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> can either be a certification
+	/// (<see cref="OpenPgpCertificate.OpenPgpSignatureChain.IsCertification"/>), e.g. it represents a positive binding,
+	/// or it can be a revocation (<see cref="OpenPgpCertificate.OpenPgpSignatureChain.IsRevocation"/>) which invalidates a positive binding.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Example:
+	/// <code>
+	///                           v-----------\
+	///           [PRIMARY KEY 0xAAAA]         \
+	///            /         \       \         |
+	///           /           \       \__(DIRECT KEY SIG #0)
+	///   (USERID BINDING #1) |
+	///          |    (SUBKEY BINDING #2)
+	///          v           |
+	///  [USERID Alice]      v
+	///                  [SUBKEY 0xAABB]
+	/// </code>
+	/// Here, the certificates components are bound like follows:
+	/// </para><list type="bullet">
+	///     <item><description>Primary Key <c>0xAAAA</c>: <c>[0xAAAA-&gt;#0-&gt;0xAAAA]</c></description></item>
+	///     <item><description>UserID <c>Alice</c>: <c>[0xAAAA-&gt;#0-&gt;#1-&gt;Alice]</c></description></item>
+	///     <item><description>Subkey <c>0xAABB</c>: <c>[0xAAAA-&gt;#0-&gt;#2-&gt;0xAABB]</c></description></item>
+	/// </list>
+	/// Note: If the certificate does not carry a direct-key self-signature, the primary user-id
+	/// binding would be used as root link in its place.
+	/// A binding can also be a revocation. In such case, the whole chain represents a revocation.
+	/// <para>
+	/// In Web-of-Trust scenarios, signature chains can span multiple certificates.
+	/// </para><para>
+	/// Example:
+	/// <code>
+	///                               ________________
+	///                              v               |
+	///               [PRIMARY KEY 0xAAAA]---(DIRECT KEY SIG #0)
+	///               /         |     \
+	///  (USERID BINDING #1)    |      \
+	///        |                |  (DELEGATION #2)--&gt;[PRIMARY KEY 0xBBBB]
+	///        |                \                            |
+	///        v                 \                  (USERID BINDING #3)
+	/// [USERID Alice]      (CERTIFICATION #4)               |
+	///                             \                        v
+	///                              \________________&gt;[USERID Bob]
+	/// </code>
+	/// Here, Alice delegated trust to Bob by issuing a direct key delegation signature (<c>#0</c>)
+	/// over Bobs primary key, as well as a 3rd-party certification signature for UserID Bob.
+	/// Now there are the following paths of trust from Alice's certificate down to Bobs certificate:
+	/// </para><list type="bullet">
+	///     <item><description>Bobs Certificate (primary key <c>0xBBBB</c>): <c>[0xAAAA-&gt;#0-&gt;#2-&gt;0xBBBB</c></description></item>
+	///     <item><description>Bobs UserID <c>Bob</c>: <c>[0xAAAA-&gt;#0-&gt;#4-&gt;Bob</c></description></item>
+	/// </list>
+	/// Note, that certificate <c>0xAAAA</c> holds signatures <c>#0,#1</c>, while
+	/// certificate <c>0xBBBB</c> holds signatures <c>#2,#3,#4</c>.
+	/// </remarks>
 	public partial class OpenPgpSignatureChain : Comparable<OpenPgpCertificate.OpenPgpSignatureChain>, Iterable<OpenPgpCertificate.OpenPgpSignatureChain.Link> {
 		internal readonly List<OpenPgpCertificate.OpenPgpSignatureChain.Link> chainLinks = new ArrayList<OpenPgpCertificate.OpenPgpSignatureChain.Link>();
 
@@ -2843,51 +2727,49 @@ public partial class OpenPgpCertificate {
 		internal OpenPgpSignatureChain(OpenPgpCertificate.OpenPgpSignatureChain copy) : this(copy.chainLinks) {
 		}
 
-		/*
-		 * Return the signature from the leaf of the chain, which directly applies to the
-		 * {@link OpenPGPCertificateComponent}.
-		 *
-		 * @return signature
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetSignature() {
-			return GetLeafLink().GetSignature();
+		/// <summary>
+		/// Return the signature from the leaf of the chain, which directly applies to the
+		/// <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/>.
+		/// </summary>
+		/// <value>signature</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentSignature Signature {
+			get {
+				return LeafLink.Signature;
+			}
 		}
 
-		/*
-		 * Return the first revocation signature in the chain, or null if the chain does not contain any revocations.
-		 *
-		 * @return first revocation signature
-		 */
+		/// <summary>
+		/// Return the first revocation signature in the chain, or null if the chain does not contain any revocations.
+		/// </summary>
+		/// <returns>first revocation signature</returns>
 		public virtual OpenPgpCertificate.OpenPgpComponentSignature GetRevocation() {
-			foreach (OpenPgpCertificate.OpenPgpComponentSignature signature in GetSignatures()) {
-				if (signature.IsRevocation()) {
+			foreach (OpenPgpCertificate.OpenPgpComponentSignature signature in Signatures) {
+				if (signature.IsRevocation) {
 					return signature;
 				}
 			}
 			return null;
 		}
 
-		/*
-		 * Return a List of all signatures in the chain.
-		 *
-		 * @return list of signatures
-		 */
-		public virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetSignatures() {
-			List<OpenPgpCertificate.OpenPgpComponentSignature> signatures = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
-			foreach (OpenPgpCertificate.OpenPgpSignatureChain.Link link in chainLinks) {
-				signatures.Add(link.GetSignature());
+		/// <summary>Return a List of all signatures in the chain.</summary>
+		/// <value>list of signatures</value>
+		public virtual List<OpenPgpCertificate.OpenPgpComponentSignature> Signatures {
+			get {
+				List<OpenPgpCertificate.OpenPgpComponentSignature> signatures = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
+				foreach (OpenPgpCertificate.OpenPgpSignatureChain.Link link in chainLinks) {
+					signatures.Add(link.Signature);
+				}
+				return signatures;
 			}
-			return signatures;
 		}
 
-		/*
-		 * Return an NEW instance of the {@link OpenPGPSignatureChain} with the new link appended.
-		 *
-		 * @param sig signature
-		 * @return new instance
-		 */
+		/// <summary>
+		/// Return an NEW instance of the <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> with the new link appended.
+		/// </summary>
+		/// <param name="sig">signature</param>
+		/// <returns>new instance</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain Plus(OpenPgpCertificate.OpenPgpComponentSignature sig) {
-			if (GetLeafLinkTargetKey() != sig.GetIssuerComponent()) {
+			if (LeafLinkTargetKey != sig.IssuerComponent) {
 				throw new System.ArgumentException("Chain head is not equal to link issuer.");
 			}
 			OpenPgpCertificate.OpenPgpSignatureChain chain = new OpenPgpCertificate.OpenPgpSignatureChain(this);
@@ -2895,114 +2777,113 @@ public partial class OpenPgpCertificate {
 			return chain;
 		}
 
-		/*
-		 * Factory method for creating an {@link OpenPGPSignatureChain} with only a single link.
-		 *
-		 * @param sig signature
-		 * @return chain
-		 */
+		/// <summary>
+		/// Factory method for creating an <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> with only a single link.
+		/// </summary>
+		/// <param name="sig">signature</param>
+		/// <returns>chain</returns>
 		public static OpenPgpCertificate.OpenPgpSignatureChain Direct(OpenPgpCertificate.OpenPgpComponentSignature sig) {
 			return new OpenPgpCertificate.OpenPgpSignatureChain(OpenPgpCertificate.OpenPgpSignatureChain.Link.Create(sig));
 		}
 
-		/*
-		 * Return the very first link in the chain.
-		 * This is typically a link that originates from the issuing certificates primary key.
-		 *
-		 * @return root link
-		 */
-		public virtual OpenPgpCertificate.OpenPgpSignatureChain.Link GetRootLink() {
-			return chainLinks.Get(0);
-		}
-
-		/*
-		 * Return the issuer of the root link. This is typically the issuing certificates primary key.
-		 *
-		 * @return root links issuer
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentKey GetRootLinkIssuer() {
-			return GetRootLink().GetSignature().GetIssuer();
-		}
-
-		/*
-		 * Return the last link in the chain, which applies to the chains target component.
-		 *
-		 * @return leaf link
-		 */
-		public virtual OpenPgpCertificate.OpenPgpSignatureChain.Link GetLeafLink() {
-			return chainLinks.Get(chainLinks.Size() - 1);
-		}
-
-		/*
-		 * Return the {@link OpenPGPComponentKey} to which the leaf link applies to.
-		 * For subkey binding signatures, this is the subkey.
-		 * For user-id certification signatures, it is the primary key.
-		 *
-		 * @return target key component of the leaf link
-		 */
-		public virtual OpenPgpCertificate.OpenPgpComponentKey GetLeafLinkTargetKey() {
-			return GetSignature().GetTargetKeyComponent();
-		}
-
-		/*
-		 * Return true, if the chain only consists of non-revocation signatures and is therefore a certification chain.
-		 *
-		 * @return true if the chain is a certification, false if it contains a revocation link.
-		 */
-		public virtual bool IsCertification() {
-			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
-				if (it.Next() is OpenPgpCertificate.OpenPgpSignatureChain.Revocation) {
-					return false;
-				}
+		/// <summary>
+		/// Return the very first link in the chain.
+		/// This is typically a link that originates from the issuing certificates primary key.
+		/// </summary>
+		/// <value>root link</value>
+		public virtual OpenPgpCertificate.OpenPgpSignatureChain.Link RootLink {
+			get {
+				return chainLinks.Get(0);
 			}
-			return true;
 		}
 
-		/*
-		 * Return true, if the chain contains at least one revocation signature.
-		 *
-		 * @return true if the chain is a revocation.
-		 */
-		public virtual bool IsRevocation() {
-			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
-				if (it.Next() is OpenPgpCertificate.OpenPgpSignatureChain.Revocation) {
-					return true;
-				}
+		/// <summary>Return the issuer of the root link. This is typically the issuing certificates primary key.</summary>
+		/// <value>root links issuer</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentKey RootLinkIssuer {
+			get {
+				return RootLink.Signature.Issuer;
 			}
-			return false;
 		}
 
-		/*
-		 * Return true, if the chain contains at least one link that represents a hard revocation.
-		 *
-		 * @return true if chain is hard revocation, false if it is a certification or soft revocation
-		 */
-		public virtual bool IsHardRevocation() {
-			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
-				if (it.Next().signature.signature.IsHardRevocation()) {
-					return true;
-				}
+		/// <summary>Return the last link in the chain, which applies to the chains target component.</summary>
+		/// <value>leaf link</value>
+		public virtual OpenPgpCertificate.OpenPgpSignatureChain.Link LeafLink {
+			get {
+				return chainLinks.Get(chainLinks.Size() - 1);
 			}
-			return false;
 		}
 
-		/*
-		 * Return the date since which this signature chain is valid.
-		 * This is the creation time of the most recent link in the chain.
-		 *
-		 * @return most recent signature creation time
-		 */
-		public virtual Date GetSince() {
-			Date latestDate = null;
-			for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = chainLinks.Iterator(); it.HasNext(); ) {
-				OpenPgpCertificate.OpenPgpSignatureChain.Link link = (OpenPgpCertificate.OpenPgpSignatureChain.Link)it.Next();
-				OpenPgpCertificate.OpenPgpComponentSignature signature = link.GetSignature();
-				Date currentDate = signature.GetCreationTime();
-				if (latestDate == null || currentDate.After(latestDate)) {
-					latestDate = currentDate;
-				}
+		/// <summary>
+		/// Return the <see cref="OpenPgpCertificate.OpenPgpComponentKey"/> to which the leaf link applies to.
+		/// For subkey binding signatures, this is the subkey.
+		/// For user-id certification signatures, it is the primary key.
+		/// </summary>
+		/// <value>target key component of the leaf link</value>
+		public virtual OpenPgpCertificate.OpenPgpComponentKey LeafLinkTargetKey {
+			get {
+				return Signature.TargetKeyComponent;
 			}
-			return latestDate;
+		}
+
+		/// <summary>
+		/// Return true, if the chain only consists of non-revocation signatures and is therefore a certification chain.
+		/// </summary>
+		/// <value>true if the chain is a certification, false if it contains a revocation link.</value>
+		public virtual bool IsCertification {
+			get {
+				for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
+					if (it.Next() is OpenPgpCertificate.OpenPgpSignatureChain.Revocation) {
+						return false;
+					}
+				}
+				return true;
+			}
+		}
+
+		/// <summary>Return true, if the chain contains at least one revocation signature.</summary>
+		/// <value>true if the chain is a revocation.</value>
+		public virtual bool IsRevocation {
+			get {
+				for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
+					if (it.Next() is OpenPgpCertificate.OpenPgpSignatureChain.Revocation) {
+						return true;
+					}
+				}
+				return false;
+			}
+		}
+
+		/// <summary>Return true, if the chain contains at least one link that represents a hard revocation.</summary>
+		/// <value>true if chain is hard revocation, false if it is a certification or soft revocation</value>
+		public virtual bool IsHardRevocation {
+			get {
+				for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
+					if (it.Next().signature.signature.IsHardRevocation) {
+						return true;
+					}
+				}
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Return the date since which this signature chain is valid.
+		/// This is the creation time of the most recent link in the chain.
+		/// </summary>
+		/// <value>most recent signature creation time</value>
+		public virtual Date Since {
+			get {
+				Date latestDate = null;
+				for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = chainLinks.Iterator(); it.HasNext(); ) {
+					OpenPgpCertificate.OpenPgpSignatureChain.Link link = (OpenPgpCertificate.OpenPgpSignatureChain.Link)it.Next();
+					OpenPgpCertificate.OpenPgpComponentSignature signature = link.Signature;
+					Date currentDate = signature.CreationTime;
+					if (latestDate == null || currentDate.After(latestDate)) {
+						latestDate = currentDate;
+					}
+				}
+				return latestDate;
+			}
 		}
 
 		//        public Date getSince()
@@ -3042,64 +2923,58 @@ public partial class OpenPgpCertificate {
 		//                })
 		//                .orElse(null);
 		//        }
-		/*
-		 * Return the date until which the chain link is valid.
-		 * This is the earliest expiration time of any signature in the chain.
-		 *
-		 * @return earliest expiration time
-		 */
-		public virtual Date GetUntil() {
-			Date soonestExpiration = null;
-			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
-				OpenPgpCertificate.OpenPgpSignatureChain.Link link = it.Next();
-				Date until = link.Until();
-				if (until != null) {
-					soonestExpiration = (soonestExpiration == null) ? until : (until.Before(soonestExpiration) ? until : soonestExpiration);
+		/// <summary>
+		/// Return the date until which the chain link is valid.
+		/// This is the earliest expiration time of any signature in the chain.
+		/// </summary>
+		/// <value>earliest expiration time</value>
+		public virtual Date Until {
+			get {
+				Date soonestExpiration = null;
+				for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
+					OpenPgpCertificate.OpenPgpSignatureChain.Link link = it.Next();
+					Date until = link.Until();
+					if (until != null) {
+						soonestExpiration = (soonestExpiration == null) ? until : (until.Before(soonestExpiration) ? until : soonestExpiration);
+					}
 				}
+				return soonestExpiration;
 			}
-			return soonestExpiration;
 		}
 
-		/*
-		 * Return true if the chain is effective at the given evaluation date, meaning all link signatures have
-		 * been created before the evaluation time, and none signature expires before the evaluation time.
-		 *
-		 * @param evaluationDate reference time
-		 * @return true if chain is effective at evaluation date
-		 */
+		/// <summary>
+		/// Return true if the chain is effective at the given evaluation date, meaning all link signatures have
+		/// been created before the evaluation time, and none signature expires before the evaluation time.
+		/// </summary>
+		/// <param name="evaluationDate">reference time</param>
+		/// <returns>true if chain is effective at evaluation date</returns>
 		public virtual bool IsEffectiveAt(Date evaluationDate) {
-			if (IsHardRevocation()) {
+			if (this.IsHardRevocation) {
 				return true;
 			}
-			Date since = GetSince();
-			Date until = GetUntil();
+			Date since = Since;
+			Date until = Until;
 			// since <= eval <= until
 			return !evaluationDate.Before(since) && (until == null || !evaluationDate.After(until));
 		}
 
-		/*
-		 * Return true if the signature chain is valid, meaning all its chain links are valid.
-		 *
-		 * @return true if chain is valid
-		 * @throws PGPSignatureException if an exception occurs during signature verification
-		 */
+		/// <summary>Return true if the signature chain is valid, meaning all its chain links are valid.</summary>
+		/// <returns>true if chain is valid</returns>
+		/// <exception cref="PgpSignatureException">if an exception occurs during signature verification</exception>
 		public virtual bool IsValid() {
-			OpenPgpCertificate.OpenPgpComponentKey rootKey = GetRootLinkIssuer();
+			OpenPgpCertificate.OpenPgpComponentKey rootKey = RootLinkIssuer;
 			if (rootKey == null) {
-				throw new MissingIssuerCertException(GetRootLink().signature, "Missing issuer certificate.");
+				throw new MissingIssuerCertException(RootLink.signature, "Missing issuer certificate.");
 			}
-			OpenPgpCertificate cert = rootKey.GetCertificate();
+			OpenPgpCertificate cert = rootKey.Certificate;
 			return IsValid(cert.implementation.PgpContentVerifierBuilderProvider(), cert.policy);
 		}
 
-		/*
-		 * Return true if the signature chain is valid, meaning all its chain links are valid.
-		 *
-		 * @param contentVerifierBuilderProvider provider for content verifier builders
-		 * @param policy                         algorithm policy
-		 * @return true if chain is valid
-		 * @throws PGPSignatureException if an exception occurs during signature verification
-		 */
+		/// <summary>Return true if the signature chain is valid, meaning all its chain links are valid.</summary>
+		/// <param name="contentVerifierBuilderProvider">provider for content verifier builders</param>
+		/// <param name="policy">algorithm policy</param>
+		/// <returns>true if chain is valid</returns>
+		/// <exception cref="PgpSignatureException">if an exception occurs during signature verification</exception>
 		public virtual bool IsValid(IPgpContentVerifierBuilderProvider contentVerifierBuilderProvider, IOpenPgpPolicy policy) {
 			bool correct = true;
 			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
@@ -3116,8 +2991,8 @@ public partial class OpenPgpCertificate {
 
 		public override string ToString() {
 			StringBuilder b = new StringBuilder();
-			string until = GetUntil() == null ? "EndOfTime" : UtcUtil.Format(GetUntil());
-			b.Append("From ").Append(UtcUtil.Format(GetSince())).Append(" until ").Append(until).Append("\n");
+			string until = Until == null ? "EndOfTime" : UtcUtil.Format(Until);
+			b.Append("From ").Append(UtcUtil.Format(Since)).Append(" until ").Append(until).Append("\n");
 			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain.Link> it = chainLinks.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain.Link link = it.Next();
 				b.Append("  ").Append(link.ToString()).Append("\n");
@@ -3129,21 +3004,21 @@ public partial class OpenPgpCertificate {
 			if (this == other) {
 				return 0;
 			}
-			if (IsHardRevocation()) {
+			if (this.IsHardRevocation) {
 				return -1;
 			}
-			if (other.IsHardRevocation()) {
+			if (other.IsHardRevocation) {
 				return 1;
 			}
-			int compare = -GetRootLink().Since().CompareTo(other.GetRootLink().Since());
+			int compare = -RootLink.Since().CompareTo(other.RootLink.Since());
 			if (compare != 0) {
 				return compare;
 			}
-			compare = -GetLeafLink().Since().CompareTo(other.GetLeafLink().Since());
+			compare = -LeafLink.Since().CompareTo(other.LeafLink.Since());
 			if (compare != 0) {
 				return compare;
 			}
-			if (IsRevocation()) {
+			if (this.IsRevocation) {
 				return 1;
 			}
 			return -1;
@@ -3153,9 +3028,7 @@ public partial class OpenPgpCertificate {
 			return chainLinks.Iterator();
 		}
 
-		/*
-		 * Link in a {@link OpenPGPSignatureChain}.
-		 */
+		/// <summary>Link in a <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/>.</summary>
 		public abstract partial class Link {
 			protected internal readonly OpenPgpCertificate.OpenPgpComponentSignature signature;
 
@@ -3163,26 +3036,24 @@ public partial class OpenPgpCertificate {
 				this.signature = signature;
 			}
 
-			/*
-			 * Return the {@link Date} since when the link is effective.
-			 * This is the creation time of the signature.
-			 *
-			 * @return signature creation time
-			 */
+			/// <summary>
+			/// Return the <c>Date</c> since when the link is effective.
+			/// This is the creation time of the signature.
+			/// </summary>
+			/// <returns>signature creation time</returns>
 			public virtual Date Since() {
-				return signature.GetCreationTime();
+				return signature.CreationTime;
 			}
 
-			/*
-			 * Return the {@link Date} until the signature is effective.
-			 * This is, depending on which event is earlier in time, either the signature expiration time,
-			 * or the key expiration time.
-			 *
-			 * @return time until the link is valid
-			 */
+			/// <summary>
+			/// Return the <c>Date</c> until the signature is effective.
+			/// This is, depending on which event is earlier in time, either the signature expiration time,
+			/// or the key expiration time.
+			/// </summary>
+			/// <returns>time until the link is valid</returns>
 			public virtual Date Until() {
 				Date backSigExpiration = GetBackSigExpirationTime();
-				Date expirationTime = signature.GetExpirationTime();
+				Date expirationTime = signature.ExpirationTime;
 				if (expirationTime == null) {
 					return backSigExpiration;
 				}
@@ -3192,28 +3063,25 @@ public partial class OpenPgpCertificate {
 				return backSigExpiration;
 			}
 
-			/*
-			 * Return the expiration time of the primary key binding signature.
-			 *
-			 * @return primary key binding signature expiration time
-			 */
+			/// <summary>Return the expiration time of the primary key binding signature.</summary>
+			/// <returns>primary key binding signature expiration time</returns>
 			internal Date GetBackSigExpirationTime() {
-				if (signature.GetSignature().SignatureType != PgpSignature.SubkeyBinding) {
+				if (signature.Signature.SignatureType != PgpSignature.SubkeyBinding) {
 					return null;
 				}
-				PgpSignatureSubpacketVector hashedSubpackets = signature.GetSignature().GetHashedSubPackets();
+				PgpSignatureSubpacketVector hashedSubpackets = signature.Signature.HashedSubPackets;
 				if (hashedSubpackets == null) {
 					return null;
 				}
-				int keyFlags = signature.GetSignature().GetHashedSubPackets().GetKeyFlags();
+				int keyFlags = signature.Signature.HashedSubPackets.KeyFlags;
 				if ((keyFlags & KeyFlags.SignData) != KeyFlags.SignData) {
 					return null;
 				}
 				try {
-					PgpSignatureList embeddedSigs = hashedSubpackets.GetEmbeddedSignatures();
+					PgpSignatureList embeddedSigs = hashedSubpackets.EmbeddedSignatures;
 					if (!embeddedSigs.IsEmpty) {
-						OpenPgpCertificate.OpenPgpComponentSignature backSig = new OpenPgpCertificate.OpenPgpComponentSignature(embeddedSigs.Get(0), GetSignature().GetTargetKeyComponent(), GetSignature().GetIssuer());
-						return backSig.GetExpirationTime();
+						OpenPgpCertificate.OpenPgpComponentSignature backSig = new OpenPgpCertificate.OpenPgpComponentSignature(embeddedSigs.Get(0), Signature.TargetKeyComponent, Signature.Issuer);
+						return backSig.ExpirationTime;
 					}
 					return null;
 				}
@@ -3222,14 +3090,11 @@ public partial class OpenPgpCertificate {
 				}
 			}
 
-			/*
-			 * Verify the link signature.
-			 *
-			 * @param contentVerifierBuilderProvider provider for content verifier builders
-			 * @param policy                         algorithm policy
-			 * @return true if the signature is valid, false otherwise
-			 * @throws PGPSignatureException if an exception occurs during signature verification
-			 */
+			/// <summary>Verify the link signature.</summary>
+			/// <param name="contentVerifierBuilderProvider">provider for content verifier builders</param>
+			/// <param name="policy">algorithm policy</param>
+			/// <returns>true if the signature is valid, false otherwise</returns>
+			/// <exception cref="PgpSignatureException">if an exception occurs during signature verification</exception>
 			public virtual bool Verify(IPgpContentVerifierBuilderProvider contentVerifierBuilderProvider, IOpenPgpPolicy policy) {
 				signature.Verify(contentVerifierBuilderProvider, policy);
 				// throws if invalid
@@ -3240,16 +3105,15 @@ public partial class OpenPgpCertificate {
 				return signature.ToString();
 			}
 
-			/*
-			 * Factory method for creating Links from component signatures.
-			 * Returns either a {@link Certification} in case the signature is a binding,
-			 * or a {@link Revocation} in case the signature is a revocation signature.
-			 *
-			 * @param signature component signature
-			 * @return link
-			 */
+			/// <summary>
+			/// Factory method for creating Links from component signatures.
+			/// Returns either a <see cref="OpenPgpCertificate.OpenPgpSignatureChain.Certification"/> in case the signature is a binding,
+			/// or a <see cref="OpenPgpCertificate.OpenPgpSignatureChain.Revocation"/> in case the signature is a revocation signature.
+			/// </summary>
+			/// <param name="signature">component signature</param>
+			/// <returns>link</returns>
 			public static OpenPgpCertificate.OpenPgpSignatureChain.Link Create(OpenPgpCertificate.OpenPgpComponentSignature signature) {
-				if (signature.IsRevocation()) {
+				if (signature.IsRevocation) {
 					return new OpenPgpCertificate.OpenPgpSignatureChain.Revocation(signature);
 				}
 				else {
@@ -3257,43 +3121,32 @@ public partial class OpenPgpCertificate {
 				}
 			}
 
-			/*
-			 * Return the signature of the link.
-			 *
-			 * @return signature
-			 */
-			public virtual OpenPgpCertificate.OpenPgpComponentSignature GetSignature() {
-				return signature;
+			/// <summary>Return the signature of the link.</summary>
+			/// <value>signature</value>
+			public virtual OpenPgpCertificate.OpenPgpComponentSignature Signature {
+				get {
+					return signature;
+				}
 			}
 		}
 
-		/*
-		 * "Positive" signature chain link.
-		 */
+		/// <summary>"Positive" signature chain link.</summary>
 		public partial class Certification : OpenPgpCertificate.OpenPgpSignatureChain.Link {
-			/*
-			 * Positive certification.
-			 *
-			 * @param signature signature
-			 */
+			/// <summary>Positive certification.</summary>
+			/// <param name="signature">signature</param>
 			public Certification(OpenPgpCertificate.OpenPgpComponentSignature signature) : base(signature) {
 			}
 		}
 
-		/*
-		 * "Negative" signature chain link.
-		 */
+		/// <summary>"Negative" signature chain link.</summary>
 		public partial class Revocation : OpenPgpCertificate.OpenPgpSignatureChain.Link {
-			/*
-			 * Revocation.
-			 *
-			 * @param signature signature
-			 */
+			/// <summary>Revocation.</summary>
+			/// <param name="signature">signature</param>
 			public Revocation(OpenPgpCertificate.OpenPgpComponentSignature signature) : base(signature) {
 			}
 
 			public override Date Since() {
-				if (signature.signature.IsHardRevocation()) {
+				if (signature.signature.IsHardRevocation) {
 					// hard revocations are valid retroactively, so we return the beginning of time here
 					return new Date(0L);
 				}
@@ -3301,7 +3154,7 @@ public partial class OpenPgpCertificate {
 			}
 
 			public override Date Until() {
-				if (signature.signature.IsHardRevocation()) {
+				if (signature.signature.IsHardRevocation) {
 					// hard revocations do not expire, so they are effective indefinitely
 					return new Date(Long.MAX_VALUE);
 				}
@@ -3310,9 +3163,7 @@ public partial class OpenPgpCertificate {
 		}
 	}
 
-	/*
-	 * Collection of multiple {@link OpenPGPSignatureChain} objects.
-	 */
+	/// <summary>Collection of multiple <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> objects.</summary>
 	public partial class OpenPgpSignatureChains : Iterable<OpenPgpCertificate.OpenPgpSignatureChain> {
 		internal readonly OpenPgpCertificate.OpenPgpCertificateComponent targetComponent;
 
@@ -3322,44 +3173,36 @@ public partial class OpenPgpCertificate {
 			this.targetComponent = component;
 		}
 
-		/*
-		 * Add a single chain to the collection.
-		 *
-		 * @param chain chain
-		 */
+		/// <summary>Add a single chain to the collection.</summary>
+		/// <param name="chain">chain</param>
 		public virtual void Add(OpenPgpCertificate.OpenPgpSignatureChain chain) {
 			this.chains.Add(chain);
 		}
 
-		/*
-		 * Add all chains to the collection.
-		 *
-		 * @param otherChains other chains
-		 */
+		/// <summary>Add all chains to the collection.</summary>
+		/// <param name="otherChains">other chains</param>
 		public virtual void AddAll(OpenPgpCertificate.OpenPgpSignatureChains otherChains) {
 			this.chains.AddAll(otherChains.chains);
 		}
 
-		/*
-		 * Return true if the collection is empty.
-		 *
-		 * @return true if empty
-		 */
-		public virtual bool IsEmpty() {
-			return chains.IsEmpty();
+		/// <summary>Return true if the collection is empty.</summary>
+		/// <value>true if empty</value>
+		public virtual bool IsEmpty {
+			get {
+				return chains.IsEmpty();
+			}
 		}
 
-		/*
-		 * Filter for the chains whose signature is made over the key alone: direct-key signatures and
-		 * key revocations, leaving out the certifications of user IDs.
-		 *
-		 * @return direct-key and key revocation signature chains
-		 */
+		/// <summary>
+		/// Filter for the chains whose signature is made over the key alone: direct-key signatures and
+		/// key revocations, leaving out the certifications of user IDs.
+		/// </summary>
+		/// <returns>direct-key and key revocation signature chains</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChains KeySignatures() {
 			OpenPgpCertificate.OpenPgpSignatureChains keySigChains = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
 			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
-				int sigType = chain.GetSignature().GetSignature().SignatureType;
+				int sigType = chain.Signature.Signature.SignatureType;
 				if (sigType == PgpSignature.DirectKey || sigType == PgpSignature.KeyRevocation) {
 					keySigChains.Add(chain);
 				}
@@ -3367,55 +3210,55 @@ public partial class OpenPgpCertificate {
 			return keySigChains;
 		}
 
-		/*
-		 * Filter for certifications.
-		 *
-		 * @return certification signature chains
-		 */
-		public virtual OpenPgpCertificate.OpenPgpSignatureChains GetCertifications() {
-			OpenPgpCertificate.OpenPgpSignatureChains certifications = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
-			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
-				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
-				if (chain.IsCertification()) {
-					certifications.Add(chain);
+		/// <summary>Filter for certifications.</summary>
+		/// <value>certification signature chains</value>
+		public virtual OpenPgpCertificate.OpenPgpSignatureChains Certifications {
+			get {
+				OpenPgpCertificate.OpenPgpSignatureChains certifications = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
+				for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+					OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
+					if (chain.IsCertification) {
+						certifications.Add(chain);
+					}
 				}
+				return certifications;
 			}
-			return certifications;
 		}
 
-		/*
-		 * Filter for revocations.
-		 *
-		 * @return revocation signature chains
-		 */
-		public virtual OpenPgpCertificate.OpenPgpSignatureChains GetRevocations() {
-			OpenPgpCertificate.OpenPgpSignatureChains revocations = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
-			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
-				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
-				if (chain.IsRevocation()) {
-					revocations.Add(chain);
+		/// <summary>Filter for revocations.</summary>
+		/// <value>revocation signature chains</value>
+		public virtual OpenPgpCertificate.OpenPgpSignatureChains Revocations {
+			get {
+				OpenPgpCertificate.OpenPgpSignatureChains revocations = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
+				for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
+					OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
+					if (chain.IsRevocation) {
+						revocations.Add(chain);
+					}
 				}
+				return revocations;
 			}
-			return revocations;
 		}
 
-		/*
-		 * Return the latest positive certification chain for the component which is effective at the given
-		 * evaluationTime and cryptographically valid.
-		 * <p>
-		 * RFC 9580, section 5.2.3.10: "An implementation that encounters multiple self-signatures on the same
-		 * object MUST select the most recent valid self-signature and ignore all other self-signatures."
-		 * A chain which does not verify is therefore skipped rather than returned, so that an appended
-		 * signature which does not verify can neither shadow nor displace an older one which does.
-		 *
-		 * @param evaluationTime time for which validity of the {@link OpenPGPCertificateComponent} is checked.
-		 * @return positive certification chain or null
-		 */
+		/// <summary>
+		/// Return the latest positive certification chain for the component which is effective at the given
+		/// evaluationTime and cryptographically valid.
+		/// </summary>
+		/// <param name="evaluationTime">
+		/// time for which validity of the <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/> is checked.
+		/// </param>
+		/// <returns>positive certification chain or null</returns>
+		/// <remarks>
+		/// RFC 9580, section 5.2.3.10: "An implementation that encounters multiple self-signatures on the same
+		/// object MUST select the most recent valid self-signature and ignore all other self-signatures."
+		/// A chain which does not verify is therefore skipped rather than returned, so that an appended
+		/// signature which does not verify can neither shadow nor displace an older one which does.
+		/// </remarks>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain GetCertificationAt(Date evaluationTime) {
 			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
 				bool isEffective = chain.IsEffectiveAt(evaluationTime);
-				bool isCertification = chain.IsCertification();
+				bool isCertification = chain.IsCertification;
 				if (isEffective && isCertification && IsValidChain(chain)) {
 					return chain;
 				}
@@ -3423,12 +3266,9 @@ public partial class OpenPgpCertificate {
 			return null;
 		}
 
-		/*
-		 * Return true if the given chain verifies, false if it does not or cannot be verified.
-		 *
-		 * @param chain signature chain
-		 * @return true if the chain is valid
-		 */
+		/// <summary>Return true if the given chain verifies, false if it does not or cannot be verified.</summary>
+		/// <param name="chain">signature chain</param>
+		/// <returns>true if the chain is valid</returns>
 		internal static bool IsValidChain(OpenPgpCertificate.OpenPgpSignatureChain chain) {
 			try {
 				return chain.IsValid();
@@ -3439,12 +3279,11 @@ public partial class OpenPgpCertificate {
 			}
 		}
 
-		/*
-		 * Return all {@link OpenPGPSignatureChain} objects, which are valid at the given evaluation time.
-		 *
-		 * @param evaluationTime reference time
-		 * @return valid chains at reference time
-		 */
+		/// <summary>
+		/// Return all <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> objects, which are valid at the given evaluation time.
+		/// </summary>
+		/// <param name="evaluationTime">reference time</param>
+		/// <returns>valid chains at reference time</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChains GetChainsAt(Date evaluationTime) {
 			OpenPgpCertificate.OpenPgpSignatureChains effectiveChains = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
 			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
@@ -3456,39 +3295,39 @@ public partial class OpenPgpCertificate {
 			return effectiveChains;
 		}
 
-		/*
-		 * Return the latest negative certification chain for the component which is effective at the given
-		 * evaluationTime and cryptographically valid. A revocation which does not verify is skipped.
-		 *
-		 * @param evaluationTime time for which revocation-ness of the {@link OpenPGPCertificateComponent} is checked.
-		 * @return negative certification chain or null
-		 */
+		/// <summary>
+		/// Return the latest negative certification chain for the component which is effective at the given
+		/// evaluationTime and cryptographically valid. A revocation which does not verify is skipped.
+		/// </summary>
+		/// <param name="evaluationTime">
+		/// time for which revocation-ness of the <see cref="OpenPgpCertificate.OpenPgpCertificateComponent"/> is checked.
+		/// </param>
+		/// <returns>negative certification chain or null</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain GetRevocationAt(Date evaluationTime) {
 			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
-				if (chain.IsRevocation() && chain.IsEffectiveAt(evaluationTime) && IsValidChain(chain)) {
+				if (chain.IsRevocation && chain.IsEffectiveAt(evaluationTime) && IsValidChain(chain)) {
 					return chain;
 				}
 			}
 			return null;
 		}
 
-		/*
-		 * Return an {@link OpenPGPSignatureChains} instance with chains with broken self-signatures removed.
-		 * This is done by attempting to verify signature chains where possible.
-		 * Signatures by third-party keys cannot be verified, so their chains are left as-is.
-		 * However, malformed, broken signatures are filtered out by this method, so broken signatures do not
-		 * invalidate certificate components.
-		 *
-		 * @param verifier verifier builder provider
-		 * @param policy policy
-		 * @return signature chains with broken self-sigs filtered out
-		 */
+		/// <summary>
+		/// Return an <see cref="OpenPgpCertificate.OpenPgpSignatureChains"/> instance with chains with broken self-signatures removed.
+		/// This is done by attempting to verify signature chains where possible.
+		/// Signatures by third-party keys cannot be verified, so their chains are left as-is.
+		/// However, malformed, broken signatures are filtered out by this method, so broken signatures do not
+		/// invalidate certificate components.
+		/// </summary>
+		/// <param name="verifier">verifier builder provider</param>
+		/// <param name="policy">policy</param>
+		/// <returns>signature chains with broken self-sigs filtered out</returns>
 		internal OpenPgpCertificate.OpenPgpSignatureChains RemoveBrokenSelfSigs(IPgpContentVerifierBuilderProvider verifier, IOpenPgpPolicy policy) {
 			OpenPgpCertificate.OpenPgpSignatureChains retain = new OpenPgpCertificate.OpenPgpSignatureChains(targetComponent);
 			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
-				bool isSelfSig = chain.GetRootLinkIssuer() != null;
+				bool isSelfSig = chain.RootLinkIssuer != null;
 				if (!isSelfSig) {
 					retain.Add(chain);
 					continue;
@@ -3515,31 +3354,29 @@ public partial class OpenPgpCertificate {
 			return b.ToString();
 		}
 
-		/*
-		 * Return all {@link OpenPGPSignatureChain} items which originate from the root {@link OpenPGPComponentKey}.
-		 *
-		 * @param root root key
-		 * @return all chains with root key as origin
-		 */
+		/// <summary>
+		/// Return all <see cref="OpenPgpCertificate.OpenPgpSignatureChain"/> items which originate from the root <see cref="OpenPgpCertificate.OpenPgpComponentKey"/>.
+		/// </summary>
+		/// <param name="root">root key</param>
+		/// <returns>all chains with root key as origin</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChains FromOrigin(OpenPgpCertificate.OpenPgpComponentKey root) {
 			OpenPgpCertificate.OpenPgpSignatureChains chainsFromRoot = new OpenPgpCertificate.OpenPgpSignatureChains(root);
 			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = chains.Iterator(); it.HasNext(); ) {
 				OpenPgpCertificate.OpenPgpSignatureChain chain = it.Next();
-				if (chain.GetRootLinkIssuer() == root) {
+				if (chain.RootLinkIssuer == root) {
 					chainsFromRoot.Add(chain);
 				}
 			}
 			return chainsFromRoot;
 		}
 
-		/*
-		 * Return the latest chain, certification or revocation, which is effective at the given evaluation
-		 * time and cryptographically valid. A chain which does not verify is skipped, so that an appended
-		 * signature which does not verify - a revocation included - cannot displace one which does.
-		 *
-		 * @param evaluationDate reference time
-		 * @return latest valid chain
-		 */
+		/// <summary>
+		/// Return the latest chain, certification or revocation, which is effective at the given evaluation
+		/// time and cryptographically valid. A chain which does not verify is skipped, so that an appended
+		/// signature which does not verify - a revocation included - cannot displace one which does.
+		/// </summary>
+		/// <param name="evaluationDate">reference time</param>
+		/// <returns>latest valid chain</returns>
 		public virtual OpenPgpCertificate.OpenPgpSignatureChain GetChainAt(Date evaluationDate) {
 			OpenPgpCertificate.OpenPgpSignatureChains atDate = GetChainsAt(evaluationDate);
 			for (global::Org.BouncyCastle.Sharpen.Iterator<OpenPgpCertificate.OpenPgpSignatureChain> it = atDate.chains.Iterator(); it.HasNext(); ) {
@@ -3568,7 +3405,7 @@ public partial class OpenPgpCertificate {
 
 	private List<OpenPgpCertificate.OpenPgpComponentKey> FilterKeys(Date evaluationTime, OpenPgpCertificate.IKeyFilter filter) {
 		List<OpenPgpCertificate.OpenPgpComponentKey> result = new ArrayList<OpenPgpCertificate.OpenPgpComponentKey>();
-		for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = GetKeys().Iterator(); it.HasNext(); ) {
+		for (Iterator<OpenPgpCertificate.OpenPgpComponentKey> it = Keys.Iterator(); it.HasNext(); ) {
 			OpenPgpCertificate.OpenPgpComponentKey key = it.Next();
 			if (IsBound(key, evaluationTime) && filter.Test(key, evaluationTime)) {
 				result.Add(key);

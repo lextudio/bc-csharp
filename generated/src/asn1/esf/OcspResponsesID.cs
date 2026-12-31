@@ -7,14 +7,14 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * OcspResponsesID ::= SEQUENCE {
- *    ocspIdentifier OcspIdentifier,
- *    ocspRepHash OtherHash OPTIONAL
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// OcspResponsesID ::= SEQUENCE {
+///    ocspIdentifier OcspIdentifier,
+///    ocspRepHash OtherHash OPTIONAL
+/// }
+/// </code>
+/// </summary>
 public partial class OcspResponsesID : Asn1Encodable {
 	private global::Org.BouncyCastle.Asn1.Esf.OcspIdentifier ocspIdentifier;
 

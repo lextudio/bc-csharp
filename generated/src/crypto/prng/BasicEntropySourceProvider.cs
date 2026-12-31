@@ -5,20 +5,19 @@ using IEntropySource = Org.BouncyCastle.Crypto.IEntropySource;
 using IEntropySourceProvider = Org.BouncyCastle.Crypto.IEntropySourceProvider;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * An EntropySourceProvider where entropy generation is based on a SecureRandom output using SecureRandom.generateSeed().
- */
+/// <summary>
+/// An EntropySourceProvider where entropy generation is based on a SecureRandom output using SecureRandom.generateSeed().
+/// </summary>
 public partial class BasicEntropySourceProvider : IEntropySourceProvider {
 	private readonly SecureRandom _sr;
 
 	private readonly bool _predictionResistant;
 
-	/*
-	 * Create a entropy source provider based on the passed in SecureRandom.
-	 *
-	 * @param random the SecureRandom to base EntropySource construction on.
-	 * @param isPredictionResistant boolean indicating if the SecureRandom is based on prediction resistant entropy or not (true if it is).
-	 */
+	/// <summary>Create a entropy source provider based on the passed in SecureRandom.</summary>
+	/// <param name="random">the SecureRandom to base EntropySource construction on.</param>
+	/// <param name="isPredictionResistant">
+	/// boolean indicating if the SecureRandom is based on prediction resistant entropy or not (true if it is).
+	/// </param>
 	public BasicEntropySourceProvider(SecureRandom random, bool isPredictionResistant) {
 		_sr = random;
 		_predictionResistant = isPredictionResistant;
@@ -57,13 +56,14 @@ public partial class BasicEntropySourceProvider : IEntropySourceProvider {
 		internal readonly BasicEntropySourceProvider outer_;
 	}
 
-	/*
-	 * Return an entropy source that will create bitsRequired bits of entropy on
-	 * each invocation of getEntropy().
-	 *
-	 * @param bitsRequired size (in bits) of entropy to be created by the provided source.
-	 * @return an EntropySource that generates bitsRequired bits of entropy on each call to its getEntropy() method.
-	 */
+	/// <summary>
+	/// Return an entropy source that will create bitsRequired bits of entropy on
+	/// each invocation of getEntropy().
+	/// </summary>
+	/// <param name="bitsRequired">size (in bits) of entropy to be created by the provided source.</param>
+	/// <returns>
+	/// an EntropySource that generates bitsRequired bits of entropy on each call to its getEntropy() method.
+	/// </returns>
 	public virtual IEntropySource Get(int bitsRequired) {
 		return new IEntropySource_1(this, bitsRequired);
 	}

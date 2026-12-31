@@ -2,21 +2,13 @@ namespace Org.BouncyCastle.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * interface that a public/private key pair generator should conform to.
- */
+/// <summary>interface that a public/private key pair generator should conform to.</summary>
 public partial interface IAsymmetricCipherKeyPairGenerator {
-	/*
-	 * intialise the key pair generator.
-	 *
-	 * @param param the parameters the key pair is to be initialised with.
-	 */
+	/// <summary>intialise the key pair generator.</summary>
+	/// <param name="param">the parameters the key pair is to be initialised with.</param>
 	void Init(KeyGenerationParameters param);
 
-	/*
-	 * return an AsymmetricCipherKeyPair containing the generated keys.
-	 *
-	 * @return an AsymmetricCipherKeyPair containing the generated keys.
-	 */
+	/// <summary>return an AsymmetricCipherKeyPair containing the generated keys.</summary>
+	/// <returns>an AsymmetricCipherKeyPair containing the generated keys.</returns>
 	AsymmetricCipherKeyPair GenerateKeyPair();
 }

@@ -32,6 +32,6 @@ namespace Org.BouncyCastle.Crypto.Signers
         }
 
         /// <inheritdoc/>
-        public virtual int GetMaxSignatureSize() => cipher.GetOutputBlockSize();
+        public virtual int MaxSignatureSize => cipher.OutputBlockSize;
     }
 }

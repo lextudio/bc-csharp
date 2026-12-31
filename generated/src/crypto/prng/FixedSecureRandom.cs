@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Crypto.Prng;
 using Org.BouncyCastle.Sharpen;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * A secure random that returns pre-seeded data to calls of nextBytes() or generateSeed().
- */
+/// <summary>A secure random that returns pre-seeded data to calls of nextBytes() or generateSeed().</summary>
 public partial class FixedSecureRandom : SecureRandom {
 	private byte[] _data;
 
@@ -19,17 +17,17 @@ public partial class FixedSecureRandom : SecureRandom {
 	public FixedSecureRandom(byte[][] values) : this(false, values) {
 	}
 
-	/*
-	 * Pad the data on integer boundaries. This is necessary for the classpath project's BigInteger
-	 * implementation.
-	 */
+	/// <summary>
+	/// Pad the data on integer boundaries. This is necessary for the classpath project's BigInteger
+	/// implementation.
+	/// </summary>
 	public FixedSecureRandom(bool intPad, byte[] value) : this(intPad, new byte[][] { value }) {
 	}
 
-	/*
-	 * Pad the data on integer boundaries. This is necessary for the classpath project's BigInteger
-	 * implementation.
-	 */
+	/// <summary>
+	/// Pad the data on integer boundaries. This is necessary for the classpath project's BigInteger
+	/// implementation.
+	/// </summary>
 	public FixedSecureRandom(bool intPad, byte[][] values) {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		for (int i = 0; i != values.Length; i++) {
@@ -97,8 +95,10 @@ public partial class FixedSecureRandom : SecureRandom {
 		return val;
 	}
 
-	public virtual bool IsExhausted() {
-		return _index == _data.Length;
+	public virtual bool IsExhausted {
+		get {
+			return _index == _data.Length;
+		}
 	}
 
 	private int NextValue() {

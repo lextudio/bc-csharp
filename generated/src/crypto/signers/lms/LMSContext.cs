@@ -4,14 +4,14 @@ using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * The digest an LMS or HSS message is absorbed into before it is signed or verified, carrying the
- * one-time key or signature the operation will use. Obtain one from
- * {@link org.bouncycastle.crypto.signers.LMSContextBasedSigner#generateLMSContext()} or
- * {@link org.bouncycastle.crypto.signers.LMSContextBasedVerifier#generateLMSContext(byte[])},
- * feed it the message through the {@link Digest} methods, then hand it back to the key. Its
- * contents are read by {@link LMSEngine} only.
- */
+/// <summary>
+/// The digest an LMS or HSS message is absorbed into before it is signed or verified, carrying the
+/// one-time key or signature the operation will use. Obtain one from
+/// <see cref="ILmsContextBasedSigner.GenerateLmsContext"/> or
+/// <see cref="ILmsContextBasedVerifier.GenerateLmsContext"/>,
+/// feed it the message through the <see cref="IDigest"/> methods, then hand it back to the key. Its
+/// contents are read by <see cref="LmsEngine"/> only.
+/// </summary>
 public partial class LmsContext : IDigest {
 	private readonly byte[] C_;
 
@@ -55,16 +55,13 @@ public partial class LmsContext : IDigest {
 		}
 	}
 
-	/*
-	 * Write Q, the message hash, to the given buffer. The context cannot be used afterwards.
-	 * <p>
-	 * A caller that goes on to append the LM-OTS checksum needs two bytes beyond the value written here.
-	 * </p>
-	 *
-	 * @param output the byte array Q is to be copied into.
-	 * @param outOff the offset into the byte array Q is to start at.
-	 * @return the number of bytes written.
-	 */
+	/// <summary>Write Q, the message hash, to the given buffer. The context cannot be used afterwards.</summary>
+	/// <param name="output">the byte array Q is to be copied into.</param>
+	/// <param name="outOff">the offset into the byte array Q is to start at.</param>
+	/// <returns>the number of bytes written.</returns>
+	/// <remarks>
+	/// A caller that goes on to append the LM-OTS checksum needs two bytes beyond the value written here.
+	/// </remarks>
 	public virtual int OutputQ(byte[] output, int outOff) {
 		IDigest digest = Digest;
 		int qLen = digest.GetDigestSize();
@@ -76,31 +73,31 @@ public partial class LmsContext : IDigest {
 		return qLen;
 	}
 
-	/*
-	 * Take Q, the message hash, in the buffer shape the LM-OTS chaining expects: the N bytes of Q,
-	 * followed by room for the two bytes of {@link LM_OTS#cksm(byte[], int, LMOtsParameters)} that the
-	 * caller appends (RFC 8554 sec. 4.5). The context cannot be used afterwards.
-	 */
+	/// <summary>
+	/// Take Q, the message hash, in the buffer shape the LM-OTS chaining expects: the N bytes of Q,
+	/// followed by room for the two bytes of <c>LM_OTS.cksm(byte[], int, LMOtsParameters)</c> that the
+	/// caller appends (RFC 8554 sec. 4.5). The context cannot be used afterwards.
+	/// </summary>
 	internal virtual byte[] CollectQ(LMOtsParameters otsParameters) {
 		byte[] Q = new byte[otsParameters.N + 2];
 		OutputQ(Q, 0);
 		return Q;
 	}
 
-	/*
-	 * Kc, the LM-OTS public key the signature this context carries computes for itself over the
-	 * message absorbed into it. The context cannot be used afterwards.
-	 */
+	/// <summary>
+	/// Kc, the LM-OTS public key the signature this context carries computes for itself over the
+	/// message absorbed into it. The context cannot be used afterwards.
+	/// </summary>
 	internal virtual byte[] CalculateKc() {
 		// Either an LMS signature, whose LM-OTS part this verifies, or a bare LM-OTS one
 		LMOtsSignature otsSignature = (signature is LmsSignature) ? ((LmsSignature)signature).OtsSignature : (LMOtsSignature)signature;
-		return LMOts.CalculateKc(publicKey, otsSignature, CollectQ(publicKey.GetParameter()));
+		return LMOts.CalculateKc(publicKey, otsSignature, CollectQ(publicKey.Parameter));
 	}
 
-	/*
-	 * Complete the LMS signature of the one-time key this context was opened on, over the message
-	 * absorbed into it (RFC 8554 sec. 5.4.1). The context cannot be used afterwards.
-	 */
+	/// <summary>
+	/// Complete the LMS signature of the one-time key this context was opened on, over the message
+	/// absorbed into it (RFC 8554 sec. 5.4.1). The context cannot be used afterwards.
+	/// </summary>
 	internal virtual LmsSignature GenerateSignature() {
 		byte[] Q = CollectQ(key.GetParameter());
 		LMOtsSignature otsSignature = LMOts.LMOtsGenerateSignature(key, Q, C_);

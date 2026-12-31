@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using XmssParameters = Org.BouncyCastle.Crypto.Parameters.XmssParameters;
 
-/*
- * Reduced XMSS Signature.
- */
+/// <summary>Reduced XMSS Signature.</summary>
 internal partial class XmssReducedSignature {
 	private readonly XmssParameters @params;
 
@@ -14,23 +12,23 @@ internal partial class XmssReducedSignature {
 
 	private readonly List<XmssNode> authPath;
 
-	/*
-	 * The size of the encoding {@link #toByteArray()} produces for a parameter set: the len n-byte
-	 * WOTS+ blocks followed by the h authentication path nodes. Read as well as written through
-	 * here, so the layout the constructor takes an encoding apart on is the one toByteArray() and
-	 * {@link #encodeTo} lay down, rather than the same product written out a second time beside
-	 * it. XMSSSignature puts its own head in front of this size and XMSSMTSignature takes it once
-	 * per layer, both from here.
-	 */
+	/// <summary>
+	/// The size of the encoding <see cref="XmssReducedSignature.ToByteArray"/> produces for a parameter set: the len n-byte
+	/// WOTS+ blocks followed by the h authentication path nodes. Read as well as written through
+	/// here, so the layout the constructor takes an encoding apart on is the one toByteArray() and
+	/// <c>encodeTo</c> lay down, rather than the same product written out a second time beside
+	/// it. XMSSSignature puts its own head in front of this size and XMSSMTSignature takes it once
+	/// per layer, both from here.
+	/// </summary>
 	internal static int SizeOf(XmssParameters @params) {
-		return (@params.GetLen() + @params.GetHeight()) * @params.GetTreeDigestSize();
+		return (@params.Len + @params.Height) * @params.TreeDigestSize;
 	}
 
 	public XmssReducedSignature(XmssReducedSignature.Builder builder) {
 		@params = builder.@params;
-		int n = @params.GetTreeDigestSize();
-		int len = @params.GetLen();
-		int height = @params.GetHeight();
+		int n = @params.TreeDigestSize;
+		int len = @params.Len;
+		int height = @params.Height;
 		byte[] reducedSignature = builder.reducedSignature;
 		if (reducedSignature != null) {
 			/* import */
@@ -100,25 +98,26 @@ internal partial class XmssReducedSignature {
 			return this;
 		}
 
-		/*
-		 * Read signature || authentication path out of {@code in} starting at {@code position},
-		 * the read side of {@link #encodeTo}.
-		 * <p>
-		 * At an offset, rather than out of an array of its own, because that is the shape both
-		 * callers are in: an XMSS signature encoding puts index || random in front of one of
-		 * these and an XMSS^MT encoding lays down one per layer, so each of them had been cutting
-		 * the region out with copyOfRange and handing it over to be cloned again - two copies of
-		 * the whole payload, len WOTS+ blocks and h authentication path nodes, before the
-		 * constructor copied it a third time into the blocks and nodes it keeps. Only that third
-		 * copy is a copy of anything the built object holds.
-		 * </p><p>
-		 * Nothing of {@code in} is retained, so the caller keeps it; but it is read at
-		 * {@link #build()} rather than here, so a builder must not be held across a write to it.
-		 * </p>
-		 *
-		 * @param in       the encoding to read from.
-		 * @param position where in it this reduced signature starts.
-		 */
+		/// <summary>
+		/// Read signature || authentication path out of <c>in</c> starting at <c>position</c>,
+		/// the read side of <c>encodeTo</c>.
+		/// </summary>
+		/// <param name="in">the encoding to read from.</param>
+		/// <param name="position">where in it this reduced signature starts.</param>
+		/// <remarks>
+		/// <para>
+		/// At an offset, rather than out of an array of its own, because that is the shape both
+		/// callers are in: an XMSS signature encoding puts index || random in front of one of
+		/// these and an XMSS^MT encoding lays down one per layer, so each of them had been cutting
+		/// the region out with copyOfRange and handing it over to be cloned again - two copies of
+		/// the whole payload, len WOTS+ blocks and h authentication path nodes, before the
+		/// constructor copied it a third time into the blocks and nodes it keeps. Only that third
+		/// copy is a copy of anything the built object holds.
+		/// </para><para>
+		/// Nothing of <c>in</c> is retained, so the caller keeps it; but it is read at
+		/// <see cref="XmssReducedSignature.Builder.Build"/> rather than here, so a builder must not be held across a write to it.
+		/// </para>
+		/// </remarks>
 		public virtual XmssReducedSignature.Builder WithReducedSignature(byte[] @in, int position) {
 			reducedSignature = @in;
 			reducedSignatureOff = position;
@@ -137,18 +136,16 @@ internal partial class XmssReducedSignature {
 		return @out;
 	}
 
-	/*
-	 * Write signature || authentication path into {@code out} at {@code position}.
-	 * <p>
-	 * The encodings that carry one of these are filling a buffer of their own - XMSSSignature puts
-	 * index || random in front of it, XMSSMTSignature lays one down per layer - so writing into the
-	 * caller's buffer is what keeps a per-signature array out of the encoding: XMSSMTSignature had
-	 * been building one per layer and copying it in, and both had been taking the defensive copies
-	 * of the WOTS+ blocks and of every authentication path node on the way past.
-	 * </p>
-	 */
+	/// <summary>Write signature || authentication path into <c>out</c> at <c>position</c>.</summary>
+	/// <remarks>
+	/// The encodings that carry one of these are filling a buffer of their own - XMSSSignature puts
+	/// index || random in front of it, XMSSMTSignature lays one down per layer - so writing into the
+	/// caller's buffer is what keeps a per-signature array out of the encoding: XMSSMTSignature had
+	/// been building one per layer and copying it in, and both had been taking the defensive copies
+	/// of the WOTS+ blocks and of every authentication path node on the way past.
+	/// </remarks>
 	internal virtual void EncodeTo(byte[] @out, int position) {
-		int n = @params.GetTreeDigestSize();
+		int n = @params.TreeDigestSize;
 		/* copy signature */
 		for (int i = 0; i < wotsPlusSignature.Length; i++) {
 			JavaSystem.Arraycopy(wotsPlusSignature[i], 0, @out, position, n);
@@ -165,11 +162,11 @@ internal partial class XmssReducedSignature {
 		return @params;
 	}
 
-	/*
-	 * This signature's len n-byte WOTS+ blocks, by reference. The one caller chains from them and
-	 * writes to neither the array nor a block of it, so handing them over lets nothing escape -
-	 * the same terms {@link #encodeTo} reads them on.
-	 */
+	/// <summary>
+	/// This signature's len n-byte WOTS+ blocks, by reference. The one caller chains from them and
+	/// writes to neither the array nor a block of it, so handing them over lets nothing escape -
+	/// the same terms <c>encodeTo</c> reads them on.
+	/// </summary>
 	public virtual byte[][] GetWOTSPlusSignature() {
 		return wotsPlusSignature;
 	}

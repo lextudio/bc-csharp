@@ -24,9 +24,7 @@ using PublicKeyUtils = Org.BouncyCastle.Bcpg.PublicKeyUtils;
 using PublicSubkeyPacket = Org.BouncyCastle.Bcpg.PublicSubkeyPacket;
 using S2k = Org.BouncyCastle.Bcpg.S2k;
 
-/*
- * High-level generator class for OpenPGP v6 keys.
- */
+/// <summary>High-level generator class for OpenPGP v6 keys.</summary>
 public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<OpenPgpKeyGenerator> {
 	// SECONDS
 	private const long SECONDS_PER_MINUTE = 60;
@@ -50,15 +48,12 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 	public OpenPgpKeyGenerator(OpenPgpImplementation implementationProvider, int version, bool aead, Date creationTime) : this(implementationProvider, version, implementationProvider.PgpKeyPairGeneratorProvider(), implementationProvider.PgpDigestCalculatorProvider(), implementationProvider.PbeSecretKeyEncryptorFactory(aead), implementationProvider.KeyFingerPrintCalculator(), creationTime) {
 	}
 
-	/*
-	 * Generate a new OpenPGP key generator for v6 keys.
-	 *
-	 * @param kpGenProvider                key pair generator provider
-	 * @param digestCalculatorProvider     digest calculator provider
-	 * @param keyEncryptionBuilderProvider secret key encryption builder provider (AEAD)
-	 * @param keyFingerPrintCalculator     calculator for key fingerprints
-	 * @param creationTime                 key creation time
-	 */
+	/// <summary>Generate a new OpenPGP key generator for v6 keys.</summary>
+	/// <param name="kpGenProvider">key pair generator provider</param>
+	/// <param name="digestCalculatorProvider">digest calculator provider</param>
+	/// <param name="keyEncryptionBuilderProvider">secret key encryption builder provider (AEAD)</param>
+	/// <param name="keyFingerPrintCalculator">calculator for key fingerprints</param>
+	/// <param name="creationTime">key creation time</param>
 	public OpenPgpKeyGenerator(OpenPgpImplementation implementationProvider, int keyVersion, PgpKeyPairGeneratorProvider kpGenProvider, IPgpDigestCalculatorProvider digestCalculatorProvider, IPbeSecretKeyEncryptorFactory keyEncryptionBuilderProvider, IKeyFingerPrintCalculator keyFingerPrintCalculator, Date creationTime) : base(implementationProvider, implementationProvider.Policy()) {
 		if (keyVersion != PublicKeyPacket.Version4 && keyVersion != PublicKeyPacket.LibrePgp5 && keyVersion != PublicKeyPacket.Version6) {
 			throw new System.ArgumentException("Generating keys of version " + keyVersion + " is not supported.");
@@ -68,18 +63,17 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		this.configuration = new OpenPgpKeyGenerator.Configuration(creationTime, kpGenProvider, digestCalculatorProvider, keyEncryptionBuilderProvider, keyFingerPrintCalculator);
 	}
 
-	/*
-	 * Generate an OpenPGP key consisting of a certify-only primary key,
-	 * a dedicated signing-subkey and dedicated encryption-subkey.
-	 * The key will optionally carry the provided user-id.
-	 * See {@link PGPKeyPairGenerator#generatePrimaryKey()} for the primary key type,
-	 * {@link PGPKeyPairGenerator#generateSigningSubkey()} for the signing-subkey type and
-	 * {@link PGPKeyPairGenerator#generateEncryptionSubkey()} for the encryption-subkey key type.
-	 *
-	 * @param userId nullable user id
-	 * @return OpenPGP key
-	 * @throws PGPException if the key cannot be prepared
-	 */
+	/// <summary>
+	/// Generate an OpenPGP key consisting of a certify-only primary key,
+	/// a dedicated signing-subkey and dedicated encryption-subkey.
+	/// The key will optionally carry the provided user-id.
+	/// See <see cref="PgpKeyPairGenerator.GeneratePrimaryKey"/> for the primary key type,
+	/// <see cref="PgpKeyPairGenerator.GenerateSigningSubkey"/> for the signing-subkey type and
+	/// <see cref="PgpKeyPairGenerator.GenerateEncryptionSubkey"/> for the encryption-subkey key type.
+	/// </summary>
+	/// <param name="userId">nullable user id</param>
+	/// <returns>OpenPGP key</returns>
+	/// <exception cref="PgpException">if the key cannot be prepared</exception>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey ClassicKey(string userId) {
 		OpenPgpKeyGenerator.WithPrimaryKey builder = DoWithPrimaryKey().AddSigningSubkey().AddEncryptionSubkey();
 		if (userId != null) {
@@ -124,15 +118,14 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate an OpenPGP key consisting of an Ed25519 certify-only primary key,
-	 * a dedicated Ed25519 sign-only subkey and dedicated X25519 encryption-only subkey.
-	 * The key will optionally carry the provided user-id.
-	 *
-	 * @param userId nullable user id
-	 * @return OpenPGP key
-	 * @throws PGPException if the key cannot be generated
-	 */
+	/// <summary>
+	/// Generate an OpenPGP key consisting of an Ed25519 certify-only primary key,
+	/// a dedicated Ed25519 sign-only subkey and dedicated X25519 encryption-only subkey.
+	/// The key will optionally carry the provided user-id.
+	/// </summary>
+	/// <param name="userId">nullable user id</param>
+	/// <returns>OpenPGP key</returns>
+	/// <exception cref="PgpException">if the key cannot be generated</exception>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey Ed25519x25519Key(string userId) {
 		OpenPgpKeyGenerator.WithPrimaryKey builder = DoWithPrimaryKey(new IKeyPairGeneratorCallback_3(this)).AddSigningSubkey(new IKeyPairGeneratorCallback_2(this)).AddEncryptionSubkey(new IKeyPairGeneratorCallback_1(this));
 		if (userId != null) {
@@ -177,15 +170,14 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate an OpenPGP key consisting of an Ed448 certify-only primary key,
-	 * a dedicated Ed448 sign-only subkey and dedicated X448 encryption-only subkey.
-	 * The key will optionally carry the provided user-id.
-	 *
-	 * @param userId nullable user id
-	 * @return OpenPGP key
-	 * @throws PGPException if the key cannot be generated
-	 */
+	/// <summary>
+	/// Generate an OpenPGP key consisting of an Ed448 certify-only primary key,
+	/// a dedicated Ed448 sign-only subkey and dedicated X448 encryption-only subkey.
+	/// The key will optionally carry the provided user-id.
+	/// </summary>
+	/// <param name="userId">nullable user id</param>
+	/// <returns>OpenPGP key</returns>
+	/// <exception cref="PgpException">if the key cannot be generated</exception>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey Ed448x448Key(string userId) {
 		OpenPgpKeyGenerator.WithPrimaryKey builder = DoWithPrimaryKey(new IKeyPairGeneratorCallback_6(this)).AddSigningSubkey(new IKeyPairGeneratorCallback_5(this)).AddEncryptionSubkey(new IKeyPairGeneratorCallback_4(this));
 		if (userId != null) {
@@ -218,18 +210,16 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate a post-quantum/traditional OpenPGP key as RFC 9980 specifies it: an ML-DSA-65 + Ed25519
-	 * certify-only primary key, a dedicated ML-DSA-65 + Ed25519 sign-only subkey and a dedicated
-	 * ML-KEM-768 + X25519 encryption-only subkey - the two algorithms a conformant implementation MUST support.
-	 * The key will optionally carry the provided user-id. Only version 6 keys may use these algorithms.
-	 *
-	 * @param userId nullable user id
-	 * @return OpenPGP key
-	 * @throws PGPException if the key cannot be generated, in particular for a key version other than 6
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9980.html#section-2.1">
-	 *     RFC 9980 - Algorithm Specifications</a>
-	 */
+	/// <summary>
+	/// Generate a post-quantum/traditional OpenPGP key as RFC 9980 specifies it: an ML-DSA-65 + Ed25519
+	/// certify-only primary key, a dedicated ML-DSA-65 + Ed25519 sign-only subkey and a dedicated
+	/// ML-KEM-768 + X25519 encryption-only subkey - the two algorithms a conformant implementation MUST support.
+	/// The key will optionally carry the provided user-id. Only version 6 keys may use these algorithms.
+	/// </summary>
+	/// <param name="userId">nullable user id</param>
+	/// <returns>OpenPGP key</returns>
+	/// <exception cref="PgpException">if the key cannot be generated, in particular for a key version other than 6</exception>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9980.html#section-2.1"/>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey MlDsa65Ed25519MlKem768X25519Key(string userId) {
 		return PqcKey(userId, new IKeyPairGeneratorCallback_7(this), new IKeyPairGeneratorCallback_8(this));
 	}
@@ -258,18 +248,16 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate a post-quantum/traditional OpenPGP key at the higher RFC 9980 security level: an
-	 * ML-DSA-87 + Ed448 certify-only primary key, a dedicated ML-DSA-87 + Ed448 sign-only subkey and a
-	 * dedicated ML-KEM-1024 + X448 encryption-only subkey.
-	 * The key will optionally carry the provided user-id. Only version 6 keys may use these algorithms.
-	 *
-	 * @param userId nullable user id
-	 * @return OpenPGP key
-	 * @throws PGPException if the key cannot be generated, in particular for a key version other than 6
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9980.html#section-2.1">
-	 *     RFC 9980 - Algorithm Specifications</a>
-	 */
+	/// <summary>
+	/// Generate a post-quantum/traditional OpenPGP key at the higher RFC 9980 security level: an
+	/// ML-DSA-87 + Ed448 certify-only primary key, a dedicated ML-DSA-87 + Ed448 sign-only subkey and a
+	/// dedicated ML-KEM-1024 + X448 encryption-only subkey.
+	/// The key will optionally carry the provided user-id. Only version 6 keys may use these algorithms.
+	/// </summary>
+	/// <param name="userId">nullable user id</param>
+	/// <returns>OpenPGP key</returns>
+	/// <exception cref="PgpException">if the key cannot be generated, in particular for a key version other than 6</exception>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9980.html#section-2.1"/>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey MlDsa87Ed448MlKem1024X448Key(string userId) {
 		return PqcKey(userId, new IKeyPairGeneratorCallback_9(this), new IKeyPairGeneratorCallback_10(this));
 	}
@@ -298,19 +286,17 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate a post-quantum OpenPGP key with hash-based signatures: an SLH-DSA-SHAKE-128s certify-only
-	 * primary key, a dedicated SLH-DSA-SHAKE-128s sign-only subkey and a dedicated ML-KEM-768 + X25519
-	 * encryption-only subkey (the combination of RFC 9980 Appendix A.5). SLH-DSA signing is slow and its
-	 * signatures are large; see RFC 9980 sec. 10.1 before choosing it.
-	 * The key will optionally carry the provided user-id. Only version 6 keys may use these algorithms.
-	 *
-	 * @param userId nullable user id
-	 * @return OpenPGP key
-	 * @throws PGPException if the key cannot be generated, in particular for a key version other than 6
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9980.html#section-10.1">
-	 *     RFC 9980 - Performance Considerations for SLH-DSA</a>
-	 */
+	/// <summary>
+	/// Generate a post-quantum OpenPGP key with hash-based signatures: an SLH-DSA-SHAKE-128s certify-only
+	/// primary key, a dedicated SLH-DSA-SHAKE-128s sign-only subkey and a dedicated ML-KEM-768 + X25519
+	/// encryption-only subkey (the combination of RFC 9980 Appendix A.5). SLH-DSA signing is slow and its
+	/// signatures are large; see RFC 9980 sec. 10.1 before choosing it.
+	/// The key will optionally carry the provided user-id. Only version 6 keys may use these algorithms.
+	/// </summary>
+	/// <param name="userId">nullable user id</param>
+	/// <returns>OpenPGP key</returns>
+	/// <exception cref="PgpException">if the key cannot be generated, in particular for a key version other than 6</exception>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9980.html#section-10.1"/>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey SlhDsaShake128sMlKem768X25519Key(string userId) {
 		return PqcKey(userId, new IKeyPairGeneratorCallback_11(this), new IKeyPairGeneratorCallback_12(this));
 	}
@@ -339,19 +325,17 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate a post-quantum OpenPGP key with fast hash-based signatures: an SLH-DSA-SHAKE-128f certify-only
-	 * primary key, a dedicated SLH-DSA-SHAKE-128f sign-only subkey and a dedicated ML-KEM-768 + X25519
-	 * encryption-only subkey (the combination of RFC 9980 Appendix A.6). The "f" parameter set signs faster
-	 * than "s" at the price of a larger signature; see RFC 9980 sec. 10.1.
-	 * The key will optionally carry the provided user-id. Only version 6 keys may use these algorithms.
-	 *
-	 * @param userId nullable user id
-	 * @return OpenPGP key
-	 * @throws PGPException if the key cannot be generated, in particular for a key version other than 6
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9980.html#section-10.1">
-	 *     RFC 9980 - Performance Considerations for SLH-DSA</a>
-	 */
+	/// <summary>
+	/// Generate a post-quantum OpenPGP key with fast hash-based signatures: an SLH-DSA-SHAKE-128f certify-only
+	/// primary key, a dedicated SLH-DSA-SHAKE-128f sign-only subkey and a dedicated ML-KEM-768 + X25519
+	/// encryption-only subkey (the combination of RFC 9980 Appendix A.6). The "f" parameter set signs faster
+	/// than "s" at the price of a larger signature; see RFC 9980 sec. 10.1.
+	/// The key will optionally carry the provided user-id. Only version 6 keys may use these algorithms.
+	/// </summary>
+	/// <param name="userId">nullable user id</param>
+	/// <returns>OpenPGP key</returns>
+	/// <exception cref="PgpException">if the key cannot be generated, in particular for a key version other than 6</exception>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9980.html#section-10.1"/>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey SlhDsaShake128fMlKem768X25519Key(string userId) {
 		return PqcKey(userId, new IKeyPairGeneratorCallback_13(this), new IKeyPairGeneratorCallback_14(this));
 	}
@@ -380,27 +364,25 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate a post-quantum OpenPGP key with hash-based signatures at the higher security level: an
-	 * SLH-DSA-SHAKE-256s certify-only primary key, a dedicated SLH-DSA-SHAKE-256s sign-only subkey and a
-	 * dedicated ML-KEM-1024 + X448 encryption-only subkey (the combination of RFC 9980 Appendix A.7).
-	 * The key will optionally carry the provided user-id. Only version 6 keys may use these algorithms.
-	 *
-	 * @param userId nullable user id
-	 * @return OpenPGP key
-	 * @throws PGPException if the key cannot be generated, in particular for a key version other than 6
-	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9980.html#section-10.1">
-	 *     RFC 9980 - Performance Considerations for SLH-DSA</a>
-	 */
+	/// <summary>
+	/// Generate a post-quantum OpenPGP key with hash-based signatures at the higher security level: an
+	/// SLH-DSA-SHAKE-256s certify-only primary key, a dedicated SLH-DSA-SHAKE-256s sign-only subkey and a
+	/// dedicated ML-KEM-1024 + X448 encryption-only subkey (the combination of RFC 9980 Appendix A.7).
+	/// The key will optionally carry the provided user-id. Only version 6 keys may use these algorithms.
+	/// </summary>
+	/// <param name="userId">nullable user id</param>
+	/// <returns>OpenPGP key</returns>
+	/// <exception cref="PgpException">if the key cannot be generated, in particular for a key version other than 6</exception>
+	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9980.html#section-10.1"/>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey SlhDsaShake256sMlKem1024X448Key(string userId) {
 		return PqcKey(userId, new IKeyPairGeneratorCallback_15(this), new IKeyPairGeneratorCallback_16(this));
 	}
 
-	/*
-	 * Build an RFC 9980 key: the signing algorithm for the certify-only primary key and the sign-only subkey,
-	 * the KEM algorithm for the encryption-only subkey. RFC 9980 sec. 7.1 wants a certificate containing a
-	 * PQ(/T) key to list AES-256 explicitly, which the default preferences of this generator already do.
-	 */
+	/// <summary>
+	/// Build an RFC 9980 key: the signing algorithm for the certify-only primary key and the sign-only subkey,
+	/// the KEM algorithm for the encryption-only subkey. RFC 9980 sec. 7.1 wants a certificate containing a
+	/// PQ(/T) key to list AES-256 explicitly, which the default preferences of this generator already do.
+	/// </summary>
 	private OpenPgpKeyGenerator.WithPrimaryKey PqcKey(string userId, IKeyPairGeneratorCallback signingKey, IKeyPairGeneratorCallback encryptionKey) {
 		OpenPgpKeyGenerator.WithPrimaryKey builder = DoWithPrimaryKey(signingKey).AddSigningSubkey(signingKey).AddEncryptionSubkey(encryptionKey);
 		if (userId != null) {
@@ -422,14 +404,13 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate a sign-only OpenPGP key.
-	 * The key consists of a single, user-id-less primary key, which is capable of signing and certifying.
-	 * See {@link PGPKeyPairGenerator#generatePrimaryKey()} for the key type.
-	 *
-	 * @return sign-only (+certify) OpenPGP key
-	 * @throws PGPException if the key cannot be generated
-	 */
+	/// <summary>
+	/// Generate a sign-only OpenPGP key.
+	/// The key consists of a single, user-id-less primary key, which is capable of signing and certifying.
+	/// See <see cref="PgpKeyPairGenerator.GeneratePrimaryKey"/> for the key type.
+	/// </summary>
+	/// <returns>sign-only (+certify) OpenPGP key</returns>
+	/// <exception cref="PgpException">if the key cannot be generated</exception>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey SignOnlyKey() {
 		return DoWithPrimaryKey(IKeyPairGeneratorCallback.Util.PrimaryKey(), SignatureParameters.ICallback.Util.ModifyHashedSubpackets(new ISignatureSubpacketsFunction_17(this)));
 	}
@@ -455,7 +436,7 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		}
 
 		public PgpSignatureSubpacketGenerator Apply(PgpSignatureSubpacketGenerator subpackets) {
-			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.KEY_FLAGS);
+			subpackets.RemovePacketsOfType(ISignatureSubpacketTags.KeyFlags);
 			subpackets.SetKeyFlags(KeyFlags.CertifyOther | KeyFlags.SignData | KeyFlags.EncryptStorage | KeyFlags.EncryptComms);
 			return subpackets;
 		}
@@ -463,16 +444,15 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate an OpenPGP key based on a single, multipurpose RSA key of the given strength.
-	 * The key will carry a direct-key signature containing default preferences and flags.
-	 * If the passed in userId is non-null, it will be added to the key.
-	 *
-	 * @param bitStrength strength of the RSA key in bits (recommended values: 3072 and above).
-	 * @param userId optional user-id
-	 * @return builder
-	 * @throws PGPException if the key cannot be generated.
-	 */
+	/// <summary>
+	/// Generate an OpenPGP key based on a single, multipurpose RSA key of the given strength.
+	/// The key will carry a direct-key signature containing default preferences and flags.
+	/// If the passed in userId is non-null, it will be added to the key.
+	/// </summary>
+	/// <param name="bitStrength">strength of the RSA key in bits (recommended values: 3072 and above).</param>
+	/// <param name="userId">optional user-id</param>
+	/// <returns>builder</returns>
+	/// <exception cref="PgpException">if the key cannot be generated.</exception>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey SingletonRSAKey(int bitStrength, string userId) {
 		OpenPgpKeyGenerator.WithPrimaryKey builder = DoWithPrimaryKey(new IKeyPairGeneratorCallback_18(this, bitStrength), SignatureParameters.ICallback.Util.ModifyHashedSubpackets(new ISignatureSubpacketsFunction_19(this)));
 		if (userId != null) {
@@ -496,20 +476,19 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate an OpenPGP key composed of 3 individual component keys based on RSA of the given strength in bits.
-	 * The primary key will be used to certify third-party keys.
-	 * A subkey is used for signing and a third subkey is used for encryption of messages both for storage and
-	 * communications.
-	 * The primary key will carry a direct-key signature containing default preferences and flags.
-	 * The subkeys will be bound with subkey binding signatures.
-	 * If the passed in userId is non-null, it will be added to the key.
-	 *
-	 * @param bitStrength strength of the keys in bits (recommended values: 3072 and above)
-	 * @param userId optional user-id
-	 * @return builder
-	 * @throws PGPException if the key cannot be generated
-	 */
+	/// <summary>
+	/// Generate an OpenPGP key composed of 3 individual component keys based on RSA of the given strength in bits.
+	/// The primary key will be used to certify third-party keys.
+	/// A subkey is used for signing and a third subkey is used for encryption of messages both for storage and
+	/// communications.
+	/// The primary key will carry a direct-key signature containing default preferences and flags.
+	/// The subkeys will be bound with subkey binding signatures.
+	/// If the passed in userId is non-null, it will be added to the key.
+	/// </summary>
+	/// <param name="bitStrength">strength of the keys in bits (recommended values: 3072 and above)</param>
+	/// <param name="userId">optional user-id</param>
+	/// <returns>builder</returns>
+	/// <exception cref="PgpException">if the key cannot be generated</exception>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey CompositeRSAKey(int bitStrength, string userId) {
 		IKeyPairGeneratorCallback generatorCallback = new IKeyPairGeneratorCallback_20(this, bitStrength);
 		OpenPgpKeyGenerator.WithPrimaryKey builder = DoWithPrimaryKey(generatorCallback).AddSigningSubkey(generatorCallback).AddEncryptionSubkey(generatorCallback);
@@ -519,25 +498,23 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		return builder;
 	}
 
-	/*
-	 * Generate an OpenPGP key with a certification-capable primary key.
-	 * See {@link PGPKeyPairGenerator#generatePrimaryKey()} for the primary key type
-	 *
-	 * @return builder
-	 * @throws PGPException if the key cannot be generated
-	 */
+	/// <summary>
+	/// Generate an OpenPGP key with a certification-capable primary key.
+	/// See <see cref="PgpKeyPairGenerator.GeneratePrimaryKey"/> for the primary key type
+	/// </summary>
+	/// <returns>builder</returns>
+	/// <exception cref="PgpException">if the key cannot be generated</exception>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey DoWithPrimaryKey() {
 		return DoWithPrimaryKey(IKeyPairGeneratorCallback.Util.PrimaryKey());
 	}
 
-	/*
-	 * Generate an OpenPGP key with a certification-capable primary key.
-	 * The primary key type can be decided using the {@link KeyPairGeneratorCallback}.
-	 *
-	 * @param keyGenCallback callback to decide the key type
-	 * @return builder
-	 * @throws PGPException if the key cannot be generated
-	 */
+	/// <summary>
+	/// Generate an OpenPGP key with a certification-capable primary key.
+	/// The primary key type can be decided using the <see cref="IKeyPairGeneratorCallback"/>.
+	/// </summary>
+	/// <param name="keyGenCallback">callback to decide the key type</param>
+	/// <returns>builder</returns>
+	/// <exception cref="PgpException">if the key cannot be generated</exception>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey DoWithPrimaryKey(IKeyPairGeneratorCallback keyGenCallback) {
 		return DoWithPrimaryKey(keyGenCallback, null);
 	}
@@ -556,19 +533,18 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Generate an OpenPGP key with a certification-capable primary key.
-	 * The primary key type can be decided using the {@link KeyPairGeneratorCallback}.
-	 * The {@link SignatureParameters.Callback} can be used to modify the preferences in the direct-key self signature.
-	 * If the callback itself is null, the generator will create a default direct-key signature.
-	 * If the result of {@link SignatureParameters.Callback#apply(SignatureParameters)} is null, no direct-key
-	 * signature will be generated for the key.
-	 *
-	 * @param keyGenCallback              callback to decide the key type
-	 * @param preferenceSignatureCallback callback to modify the direct-key signature
-	 * @return builder
-	 * @throws PGPException if the key cannot be generated
-	 */
+	/// <summary>
+	/// Generate an OpenPGP key with a certification-capable primary key.
+	/// The primary key type can be decided using the <see cref="IKeyPairGeneratorCallback"/>.
+	/// The <see cref="SignatureParameters.ICallback"/> can be used to modify the preferences in the direct-key self signature.
+	/// If the callback itself is null, the generator will create a default direct-key signature.
+	/// If the result of <see cref="SignatureParameters.ICallback.Apply"/> is null, no direct-key
+	/// signature will be generated for the key.
+	/// </summary>
+	/// <param name="keyGenCallback">callback to decide the key type</param>
+	/// <param name="preferenceSignatureCallback">callback to modify the direct-key signature</param>
+	/// <returns>builder</returns>
+	/// <exception cref="PgpException">if the key cannot be generated</exception>
 	public virtual OpenPgpKeyGenerator.WithPrimaryKey DoWithPrimaryKey(IKeyPairGeneratorCallback keyGenCallback, SignatureParameters.ICallback preferenceSignatureCallback) {
 		PgpKeyPair primaryKeyPair = keyGenCallback.GenerateFrom(configuration.kpGenProvider.Get(keyVersion, configuration.keyCreationTime));
 		if (primaryKeyPair.PublicKey.PublicKeyPacket is PublicSubkeyPacket) {
@@ -585,10 +561,10 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		return new OpenPgpKeyGenerator.WithPrimaryKey(this, implementationProvider, configuration, primaryKeyPair);
 	}
 
-	/*
-	 * Intermediate builder class.
-	 * Constructs an OpenPGP key from a specified primary key.
-	 */
+	/// <summary>
+	/// Intermediate builder class.
+	/// Constructs an OpenPGP key from a specified primary key.
+	/// </summary>
 	public partial class WithPrimaryKey {
 		internal readonly OpenPgpImplementation implementation;
 
@@ -598,12 +574,9 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 
 		internal readonly List<PgpKeyPair> subkeys = new ArrayList<PgpKeyPair>();
 
-		/*
-		 * Builder.
-		 *
-		 * @param implementation cryptographic implementation
-		 * @param primaryKey     specified primary key
-		 */
+		/// <summary>Builder.</summary>
+		/// <param name="implementation">cryptographic implementation</param>
+		/// <param name="primaryKey">specified primary key</param>
 		internal WithPrimaryKey(OpenPgpKeyGenerator outer_, OpenPgpImplementation implementation, OpenPgpKeyGenerator.Configuration configuration, PgpKeyPair primaryKey) {
 			this.outer_ = outer_;
 			this.implementation = implementation;
@@ -611,26 +584,22 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 			this.primaryKey = primaryKey;
 		}
 
-		/*
-		 * Attach a User-ID with a positive certification to the key.
-		 *
-		 * @param userId user-id
-		 * @return builder
-		 * @throws PGPException if the user-id cannot be added
-		 */
+		/// <summary>Attach a User-ID with a positive certification to the key.</summary>
+		/// <param name="userId">user-id</param>
+		/// <returns>builder</returns>
+		/// <exception cref="PgpException">if the user-id cannot be added</exception>
 		public virtual OpenPgpKeyGenerator.WithPrimaryKey AddUserId(string userId) {
 			return AddUserId(userId, null);
 		}
 
-		/*
-		 * Attach a User-ID with a positive certification to the key.
-		 * The subpackets of the user-id certification can be modified using the userIdSubpackets callback.
-		 *
-		 * @param userId              user-id
-		 * @param signatureParameters signature parameters
-		 * @return builder
-		 * @throws PGPException if the user-id cannot be added
-		 */
+		/// <summary>
+		/// Attach a User-ID with a positive certification to the key.
+		/// The subpackets of the user-id certification can be modified using the userIdSubpackets callback.
+		/// </summary>
+		/// <param name="userId">user-id</param>
+		/// <param name="signatureParameters">signature parameters</param>
+		/// <returns>builder</returns>
+		/// <exception cref="PgpException">if the user-id cannot be added</exception>
 		public virtual OpenPgpKeyGenerator.WithPrimaryKey AddUserId(string userId, SignatureParameters.ICallback signatureParameters) {
 			// care - needs to run with Java 5.
 			if (userId == null || userId.TrimAscii().Length == 0) {
@@ -644,39 +613,36 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 			return this;
 		}
 
-		/*
-		 * Add an encryption-capable subkey to the OpenPGP key.
-		 * See {@link PGPKeyPairGenerator#generateEncryptionSubkey()} for the key type.
-		 *
-		 * @return builder
-		 * @throws PGPException if the key cannot be generated
-		 */
+		/// <summary>
+		/// Add an encryption-capable subkey to the OpenPGP key.
+		/// See <see cref="PgpKeyPairGenerator.GenerateEncryptionSubkey"/> for the key type.
+		/// </summary>
+		/// <returns>builder</returns>
+		/// <exception cref="PgpException">if the key cannot be generated</exception>
 		public virtual OpenPgpKeyGenerator.WithPrimaryKey AddEncryptionSubkey() {
 			return AddEncryptionSubkey(IKeyPairGeneratorCallback.Util.EncryptionKey());
 		}
 
-		/*
-		 * Add an encryption-capable subkey to the OpenPGP key.
-		 * The type of the subkey can be decided by implementing the {@link KeyPairGeneratorCallback}.
-		 *
-		 * @param keyGenCallback callback to decide the encryption subkey type
-		 * @return builder
-		 * @throws PGPException if the key cannot be generated
-		 */
+		/// <summary>
+		/// Add an encryption-capable subkey to the OpenPGP key.
+		/// The type of the subkey can be decided by implementing the <see cref="IKeyPairGeneratorCallback"/>.
+		/// </summary>
+		/// <param name="keyGenCallback">callback to decide the encryption subkey type</param>
+		/// <returns>builder</returns>
+		/// <exception cref="PgpException">if the key cannot be generated</exception>
 		public virtual OpenPgpKeyGenerator.WithPrimaryKey AddEncryptionSubkey(IKeyPairGeneratorCallback keyGenCallback) {
 			return AddEncryptionSubkey(keyGenCallback, null);
 		}
 
-		/*
-		 * Add an encryption-capable subkey to the OpenPGP key.
-		 * The type of the subkey can be decided by implementing the {@link KeyPairGeneratorCallback}.
-		 * The binding signature can be modified by implementing the {@link SignatureSubpacketsFunction}.
-		 *
-		 * @param generatorCallback         callback to specify the encryption key type.
-		 * @param bindingSubpacketsCallback nullable callback to modify the binding signature subpackets
-		 * @return builder
-		 * @throws PGPException if the key cannot be generated
-		 */
+		/// <summary>
+		/// Add an encryption-capable subkey to the OpenPGP key.
+		/// The type of the subkey can be decided by implementing the <see cref="IKeyPairGeneratorCallback"/>.
+		/// The binding signature can be modified by implementing the <see cref="ISignatureSubpacketsFunction"/>.
+		/// </summary>
+		/// <param name="generatorCallback">callback to specify the encryption key type.</param>
+		/// <param name="bindingSubpacketsCallback">nullable callback to modify the binding signature subpackets</param>
+		/// <returns>builder</returns>
+		/// <exception cref="PgpException">if the key cannot be generated</exception>
 		public virtual OpenPgpKeyGenerator.WithPrimaryKey AddEncryptionSubkey(IKeyPairGeneratorCallback generatorCallback, SignatureParameters.ICallback bindingSubpacketsCallback) {
 			PgpKeyPairGenerator generator = configuration.kpGenProvider.Get(outer_.keyVersion, configuration.keyCreationTime);
 			PgpKeyPair subkey = generatorCallback.GenerateFrom(generator);
@@ -696,18 +662,17 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 			internal readonly OpenPgpKeyGenerator.WithPrimaryKey outer_;
 		}
 
-		/*
-		 * Add an encryption-capable subkey to the OpenPGP key.
-		 * IMPORTANT: The custom key encryptor will only be used, if in the final step the key is retrieved
-		 * using {@link #build()}.
-		 * If instead {@link #build(char[])} is used, the key-specific encryptor is overwritten with an encryptor
-		 * built from the argument passed into {@link #build(char[])}.
-		 *
-		 * @param encryptionSubkey          encryption subkey
-		 * @param bindingSubpacketsCallback nullable callback to modify the subkey binding signature subpackets
-		 * @return builder
-		 * @throws PGPException if the key cannot be generated
-		 */
+		/// <summary>
+		/// Add an encryption-capable subkey to the OpenPGP key.
+		/// IMPORTANT: The custom key encryptor will only be used, if in the final step the key is retrieved
+		/// using <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/>.
+		/// If instead <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/> is used, the key-specific encryptor is overwritten with an encryptor
+		/// built from the argument passed into <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/>.
+		/// </summary>
+		/// <param name="encryptionSubkey">encryption subkey</param>
+		/// <param name="bindingSubpacketsCallback">nullable callback to modify the subkey binding signature subpackets</param>
+		/// <returns>builder</returns>
+		/// <exception cref="PgpException">if the key cannot be generated</exception>
 		public virtual OpenPgpKeyGenerator.WithPrimaryKey AddEncryptionSubkey(PgpKeyPair encryptionSubkey, SignatureParameters.ICallback bindingSubpacketsCallback) {
 			if (!(encryptionSubkey.PublicKey.PublicKeyPacket is PublicSubkeyPacket)) {
 				throw new System.ArgumentException("Encryption subkey MUST NOT consist of a primary key packet.");
@@ -720,52 +685,49 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 			return this;
 		}
 
-		/*
-		 * Add a signing-capable subkey to the OpenPGP key.
-		 * The binding signature will contain a primary-key back-signature.
-		 * See {@link PGPKeyPairGenerator#generateSigningSubkey()} for the key type.
-		 *
-		 * @return builder
-		 * @throws PGPException if the key cannot be generated
-		 */
+		/// <summary>
+		/// Add a signing-capable subkey to the OpenPGP key.
+		/// The binding signature will contain a primary-key back-signature.
+		/// See <see cref="PgpKeyPairGenerator.GenerateSigningSubkey"/> for the key type.
+		/// </summary>
+		/// <returns>builder</returns>
+		/// <exception cref="PgpException">if the key cannot be generated</exception>
 		public virtual OpenPgpKeyGenerator.WithPrimaryKey AddSigningSubkey() {
 			return AddSigningSubkey(IKeyPairGeneratorCallback.Util.SigningKey());
 		}
 
-		/*
-		 * Add a signing-capable subkey to the OpenPGP key.
-		 * The signing-key type can be specified by overriding the {@link KeyPairGeneratorCallback}.
-		 * The binding signature will contain a primary-key back-signature.
-		 * IMPORTANT: The custom subkey passphrase will only be used, if in the final step the key is retrieved
-		 * using {@link #build()}.
-		 * If instead {@link #build(char[])} is used, the key-specific passphrase is overwritten with the argument
-		 * passed into {@link #build(char[])}.
-		 *
-		 * @param keyGenCallback callback to specify the signing-key type
-		 * @return builder
-		 * @throws PGPException if the key cannot be generated
-		 */
+		/// <summary>
+		/// Add a signing-capable subkey to the OpenPGP key.
+		/// The signing-key type can be specified by overriding the <see cref="IKeyPairGeneratorCallback"/>.
+		/// The binding signature will contain a primary-key back-signature.
+		/// IMPORTANT: The custom subkey passphrase will only be used, if in the final step the key is retrieved
+		/// using <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/>.
+		/// If instead <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/> is used, the key-specific passphrase is overwritten with the argument
+		/// passed into <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/>.
+		/// </summary>
+		/// <param name="keyGenCallback">callback to specify the signing-key type</param>
+		/// <returns>builder</returns>
+		/// <exception cref="PgpException">if the key cannot be generated</exception>
 		public virtual OpenPgpKeyGenerator.WithPrimaryKey AddSigningSubkey(IKeyPairGeneratorCallback keyGenCallback) {
 			return AddSigningSubkey(keyGenCallback, null, null);
 		}
 
-		/*
-		 * Add a signing-capable subkey to the OpenPGP key.
-		 * The signing-key type can be specified by overriding the {@link KeyPairGeneratorCallback}.
-		 * The binding signature will contain a primary-key back-signature.
-		 * The contents of the binding signature(s) can be modified by overriding the respective
-		 * {@link SignatureSubpacketsFunction} instances.
-		 * IMPORTANT: The custom subkey passphrase will only be used, if in the final step the key is retrieved
-		 * using {@link #build()}.
-		 * If instead {@link #build(char[])} is used, the key-specific passphrase is overwritten with the argument
-		 * passed into {@link #build(char[])}.
-		 *
-		 * @param keyGenCallback           callback to specify the signing-key type
-		 * @param bindingSignatureCallback callback to modify the contents of the signing subkey binding signature
-		 * @param backSignatureCallback    callback to modify the contents of the embedded primary key binding signature
-		 * @return builder
-		 * @throws PGPException if the key cannot be generated
-		 */
+		/// <summary>
+		/// Add a signing-capable subkey to the OpenPGP key.
+		/// The signing-key type can be specified by overriding the <see cref="IKeyPairGeneratorCallback"/>.
+		/// The binding signature will contain a primary-key back-signature.
+		/// The contents of the binding signature(s) can be modified by overriding the respective
+		/// <see cref="ISignatureSubpacketsFunction"/> instances.
+		/// IMPORTANT: The custom subkey passphrase will only be used, if in the final step the key is retrieved
+		/// using <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/>.
+		/// If instead <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/> is used, the key-specific passphrase is overwritten with the argument
+		/// passed into <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/>.
+		/// </summary>
+		/// <param name="keyGenCallback">callback to specify the signing-key type</param>
+		/// <param name="bindingSignatureCallback">callback to modify the contents of the signing subkey binding signature</param>
+		/// <param name="backSignatureCallback">callback to modify the contents of the embedded primary key binding signature</param>
+		/// <returns>builder</returns>
+		/// <exception cref="PgpException">if the key cannot be generated</exception>
 		public virtual OpenPgpKeyGenerator.WithPrimaryKey AddSigningSubkey(IKeyPairGeneratorCallback keyGenCallback, SignatureParameters.ICallback bindingSignatureCallback, SignatureParameters.ICallback backSignatureCallback) {
 			PgpKeyPair subkey = keyGenCallback.GenerateFrom(configuration.kpGenProvider.Get(outer_.keyVersion, configuration.keyCreationTime));
 			subkey = subkey.AsSubkey(configuration.keyFingerprintCalculator);
@@ -788,23 +750,22 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 			internal readonly OpenPgpKeyGenerator.WithPrimaryKey outer_;
 		}
 
-		/*
-		 * Add a signing-capable subkey to the OpenPGP key.
-		 * The signing-key type can be specified by overriding the {@link KeyPairGeneratorCallback}.
-		 * The binding signature will contain a primary-key back-signature.
-		 * The contents of the binding signature(s) can be modified by overriding the respective
-		 * {@link SignatureSubpacketsFunction} instances.
-		 * IMPORTANT: The custom key encryptor will only be used, if in the final step the key is retrieved
-		 * using {@link #build()}.
-		 * If instead {@link #build(char[])} is used, the key-specific encryptor is overwritten with an encryptor
-		 * built from the argument passed into {@link #build(char[])}.
-		 *
-		 * @param signingSubkey            signing subkey
-		 * @param bindingSignatureCallback callback to modify the contents of the signing subkey binding signature
-		 * @param backSignatureCallback    callback to modify the contents of the embedded primary key binding signature
-		 * @return builder
-		 * @throws PGPException if the key cannot be generated
-		 */
+		/// <summary>
+		/// Add a signing-capable subkey to the OpenPGP key.
+		/// The signing-key type can be specified by overriding the <see cref="IKeyPairGeneratorCallback"/>.
+		/// The binding signature will contain a primary-key back-signature.
+		/// The contents of the binding signature(s) can be modified by overriding the respective
+		/// <see cref="ISignatureSubpacketsFunction"/> instances.
+		/// IMPORTANT: The custom key encryptor will only be used, if in the final step the key is retrieved
+		/// using <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/>.
+		/// If instead <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/> is used, the key-specific encryptor is overwritten with an encryptor
+		/// built from the argument passed into <see cref="OpenPgpKeyGenerator.WithPrimaryKey.Build"/>.
+		/// </summary>
+		/// <param name="signingSubkey">signing subkey</param>
+		/// <param name="bindingSignatureCallback">callback to modify the contents of the signing subkey binding signature</param>
+		/// <param name="backSignatureCallback">callback to modify the contents of the embedded primary key binding signature</param>
+		/// <returns>builder</returns>
+		/// <exception cref="PgpException">if the key cannot be generated</exception>
 		public virtual OpenPgpKeyGenerator.WithPrimaryKey AddSigningSubkey(PgpKeyPair signingSubkey, SignatureParameters.ICallback bindingSignatureCallback, SignatureParameters.ICallback backSignatureCallback) {
 			if (!(signingSubkey.PublicKey.PublicKeyPacket is PublicSubkeyPacket)) {
 				throw new System.ArgumentException("Signing subkey MUST NOT consist of primary key packet.");
@@ -820,39 +781,36 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 			return this;
 		}
 
-		/*
-		 * Build the {@link PGPSecretKeyRing OpenPGP key} without protecting the secret keys.
-		 *
-		 * @return OpenPGP key
-		 * @throws PGPException if the key cannot be generated
-		 */
+		/// <summary>Build the <see cref="PgpSecretKeyRing">OpenPGP key</see> without protecting the secret keys.</summary>
+		/// <returns>OpenPGP key</returns>
+		/// <exception cref="PgpException">if the key cannot be generated</exception>
 		public virtual OpenPgpKey Build() {
 			return Build(null);
 		}
 
-		/*
-		 * Build the {@link PGPSecretKeyRing OpenPGP key} using a single passphrase used to protect all subkeys.
-		 * The passphrase will override whichever key protectors were specified in previous builder steps.
-		 * <p>
-		 * The array passed in is zeroized once the key has been generated, so a caller that needs to keep
-		 * the passphrase - to generate a second key with it, say - must pass a clone. This is the one place
-		 * in the API that clears a caller's array; a {@code KeyPassphraseProvider} keeps ownership of what
-		 * it hands out (see {@link KeyPassphraseProvider#getKeyPassword}).
-		 *
-		 * @param passphrase nullable passphrase, zeroized before this method returns
-		 * @return OpenPGP key
-		 * @throws PGPException if the key cannot be generated
-		 */
+		/// <summary>
+		/// Build the <see cref="PgpSecretKeyRing">OpenPGP key</see> using a single passphrase used to protect all subkeys.
+		/// The passphrase will override whichever key protectors were specified in previous builder steps.
+		/// </summary>
+		/// <param name="passphrase">nullable passphrase, zeroized before this method returns</param>
+		/// <returns>OpenPGP key</returns>
+		/// <exception cref="PgpException">if the key cannot be generated</exception>
+		/// <remarks>
+		/// The array passed in is zeroized once the key has been generated, so a caller that needs to keep
+		/// the passphrase - to generate a second key with it, say - must pass a clone. This is the one place
+		/// in the API that clears a caller's array; a <c>KeyPassphraseProvider</c> keeps ownership of what
+		/// it hands out (see <see cref="IKeyPassphraseProvider.GetKeyPassword"/>).
+		/// </remarks>
 		public virtual OpenPgpKey Build(char[] passphrase) {
 			PbeSecretKeyEncryptor primaryKeyEncryptor = configuration.keyEncryptorBuilderProvider.Build(passphrase, primaryKey.PublicKey.PublicKeyPacket);
-			PgpSecretKey primarySecretKey = new PgpSecretKey(primaryKey.PrivateKey, primaryKey.PublicKey, configuration.digestCalculatorProvider.Get(IHashAlgorithmTags.SHA1), true, primaryKeyEncryptor);
+			PgpSecretKey primarySecretKey = new PgpSecretKey(primaryKey.PrivateKey, primaryKey.PublicKey, configuration.digestCalculatorProvider.Get(IHashAlgorithmTags.Sha1), true, primaryKeyEncryptor);
 			SanitizeKeyEncryptor(primaryKeyEncryptor);
 			List<PgpSecretKey> keys = new ArrayList<PgpSecretKey>();
 			keys.Add(primarySecretKey);
 			for (Iterator<object> it = subkeys.Iterator(); it.HasNext(); ) {
 				PgpKeyPair key = (PgpKeyPair)it.Next();
 				PbeSecretKeyEncryptor subkeyEncryptor = configuration.keyEncryptorBuilderProvider.Build(passphrase, key.PublicKey.PublicKeyPacket);
-				PgpSecretKey subkey = new PgpSecretKey(key.PrivateKey, key.PublicKey, configuration.digestCalculatorProvider.Get(IHashAlgorithmTags.SHA1), false, subkeyEncryptor);
+				PgpSecretKey subkey = new PgpSecretKey(key.PrivateKey, key.PublicKey, configuration.digestCalculatorProvider.Get(IHashAlgorithmTags.Sha1), false, subkeyEncryptor);
 				SanitizeKeyEncryptor(subkeyEncryptor);
 				keys.Add(subkey);
 			}
@@ -868,12 +826,12 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 				// Unprotected is okay
 				return;
 			}
-			S2k s2k = keyEncryptor.GetS2K();
+			S2k s2k = keyEncryptor.S2K;
 			if (s2k.Type == S2k.Simple || s2k.Type == S2k.Salted) {
 				throw new System.ArgumentException("S2K specifiers SIMPLE and SALTED are not allowed for secret key encryption.");
 			}
 			else if (s2k.Type == S2k.Argon2) {
-				if (keyEncryptor.GetAeadAlgorithm() == 0) {
+				if (keyEncryptor.AeadAlgorithm == 0) {
 					throw new System.ArgumentException("Argon2 MUST be used with AEAD.");
 				}
 			}
@@ -882,7 +840,7 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal PgpKeyPair UpdateSubkey(PgpKeyPair subkey, SignatureParameters.ICallback bindingSubpacketsCallback, Utils.IHashedSubpacketsOperation operation) {
 			SignatureParameters parameters = Utils.ApplySignatureParameters(bindingSubpacketsCallback, SignatureParameters.SubkeyBinding(implementation.Policy()).SetSignatureCreationTime(configuration.keyCreationTime));
 			if (parameters != null) {
-				PgpSignatureGenerator bindingSigGen = Utils.GetPgpSignatureGenerator(implementation, primaryKey.PublicKey, primaryKey.PrivateKey, parameters, parameters.GetSignatureCreationTime(), operation);
+				PgpSignatureGenerator bindingSigGen = Utils.GetPgpSignatureGenerator(implementation, primaryKey.PublicKey, primaryKey.PrivateKey, parameters, parameters.SignatureCreationTime, operation);
 				PgpPublicKey publicSubkey = Utils.InjectCertification(subkey.PublicKey, bindingSigGen, primaryKey.PublicKey);
 				subkey = new PgpKeyPair(publicSubkey, subkey.PrivateKey);
 			}
@@ -892,9 +850,7 @@ public partial class OpenPgpKeyGenerator : AbstractOpenPgpKeySignatureGenerator<
 		internal readonly OpenPgpKeyGenerator outer_;
 	}
 
-	/*
-	 * Bundle implementation-specific provider classes.
-	 */
+	/// <summary>Bundle implementation-specific provider classes.</summary>
 	internal partial class Configuration {
 		internal readonly Date keyCreationTime;
 

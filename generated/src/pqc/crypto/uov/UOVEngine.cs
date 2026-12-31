@@ -10,24 +10,26 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Reference-style engine for the classic UOV signature scheme, ported from the
- * pqov reference C implementation (src/ref/blas_matrix_ref.c, src/ov.c,
- * src/ov_keypair.c, src/parallel_matrix_op.c).
- * <p>
- * <strong>Variant:</strong> classic only — uncompressed public and secret keys.
- * The PKC and PKC-SKC compressed forms will be added in follow-up changes.
- * <p>
- * <strong>Public key layout (classic):</strong> P1 || P2 || P3, where P1 is a
- * batched upper-triangular V×V matrix, P2 is a V×O rectangular matrix and P3
- * is a batched upper-triangular O×O matrix. Each batched cell holds m=O
- * coefficients (one per equation) packed as either m bytes (GF256) or m/2
- * bytes (GF16).
- * <p>
- * <strong>Secret key layout (classic):</strong> sk_seed (32 bytes) || O
- * (V×O matrix, column-major) || P1 (same bytes as in pk) || S (= F2, the
- * linear-system matrix used during signing).
- */
+/// <summary>
+/// Reference-style engine for the classic UOV signature scheme, ported from the
+/// pqov reference C implementation (src/ref/blas_matrix_ref.c, src/ov.c,
+/// src/ov_keypair.c, src/parallel_matrix_op.c).
+/// </summary>
+/// <remarks>
+/// <para>
+/// Variant: classic only — uncompressed public and secret keys.
+/// The PKC and PKC-SKC compressed forms will be added in follow-up changes.
+/// </para><para>
+/// Public key layout (classic): P1 || P2 || P3, where P1 is a
+/// batched upper-triangular V×V matrix, P2 is a V×O rectangular matrix and P3
+/// is a batched upper-triangular O×O matrix. Each batched cell holds m=O
+/// coefficients (one per equation) packed as either m bytes (GF256) or m/2
+/// bytes (GF16).
+/// </para><para>
+/// Secret key layout (classic): sk_seed (32 bytes) || O
+/// (V×O matrix, column-major) || P1 (same bytes as in pk) || S (= F2, the
+/// linear-system matrix used during signing).</para>
+/// </remarks>
 internal sealed partial class UovEngine {
 	private readonly UovParameters @params;
 
@@ -57,18 +59,18 @@ internal sealed partial class UovEngine {
 
 	public UovEngine(UovParameters @params) {
 		this.@params = @params;
-		this.gf16 = @params.IsGF16();
-		this.v = @params.GetV();
-		this.m = @params.GetM();
-		this.n = @params.GetN();
-		this.vByte = @params.GetVByte();
-		this.oByte = @params.GetOByte();
-		this.nByte = @params.GetNByte();
-		this.mByte = @params.GetMByte();
-		this.pkP1Bytes = @params.GetPkP1Bytes();
-		this.pkP2Bytes = @params.GetPkP2Bytes();
-		this.pkP3Bytes = @params.GetPkP3Bytes();
-		this.oMapBytes = @params.GetOMapBytes();
+		this.gf16 = @params.IsGF16;
+		this.v = @params.V;
+		this.m = @params.M;
+		this.n = @params.N;
+		this.vByte = @params.VByte;
+		this.oByte = @params.OByte;
+		this.nByte = @params.NByte;
+		this.mByte = @params.MByte;
+		this.pkP1Bytes = @params.PkP1Bytes;
+		this.pkP2Bytes = @params.PkP2Bytes;
+		this.pkP3Bytes = @params.PkP3Bytes;
+		this.oMapBytes = @params.OMapBytes;
 	}
 
 	public UovParameters GetParameters() {
@@ -76,55 +78,55 @@ internal sealed partial class UovEngine {
 	}
 
 	public byte[][] GenerateKeyPair(SecureRandom random) {
-		byte[] skSeed = new byte[UovParameters.SK_SEED_BYTES];
+		byte[] skSeed = new byte[UovParameters.SkSeedBytes];
 		random.NextBytes(skSeed);
 		return GenerateKeyPair(skSeed);
 	}
 
-	/*
-	 * UOV key generation from a fixed 32-byte seed. The returned pk/sk
-	 * encoding follows the parameter set's variant — classic emits the full
-	 * pk/sk; PKC emits (pk_seed||P3) and full sk; PKC-SKC emits (pk_seed||P3)
-	 * and seed-only sk. Returns {pk, sk}.
-	 */
+	/// <summary>
+	/// UOV key generation from a fixed 32-byte seed. The returned pk/sk
+	/// encoding follows the parameter set's variant — classic emits the full
+	/// pk/sk; PKC emits (pk_seed||P3) and full sk; PKC-SKC emits (pk_seed||P3)
+	/// and seed-only sk. Returns {pk, sk}.
+	/// </summary>
 	public byte[][] GenerateKeyPair(byte[] skSeed) {
-		if (skSeed == null || skSeed.Length != UovParameters.SK_SEED_BYTES) {
-			throw new System.ArgumentException("sk_seed must be " + UovParameters.SK_SEED_BYTES + " bytes");
+		if (skSeed == null || skSeed.Length != UovParameters.SkSeedBytes) {
+			throw new System.ArgumentException("sk_seed must be " + UovParameters.SkSeedBytes + " bytes");
 		}
 		// Always run the classic key-expansion path internally to obtain P1, P2,
 		// P3 and F2 — variant only affects which subset is serialised.
-		byte[] expanded = Shake256(skSeed, UovParameters.PK_SEED_BYTES + oMapBytes);
+		byte[] expanded = Shake256(skSeed, UovParameters.PkSeedBytes + oMapBytes);
 		byte[] classicSk = null;
 		try {
 			// pkSeed lives at expanded[0..PK_SEED_BYTES); oMap (secret) lives at
 			// expanded[PK_SEED_BYTES..]. Read pkSeed in place from `expanded`
 			// (16 bytes, public) and oMap in place too — avoids duplicating
 			// the multi-MB secret buffer.
-			int oMapInExp = UovParameters.PK_SEED_BYTES;
+			int oMapInExp = UovParameters.PkSeedBytes;
 			byte[] p1p2 = AesCtrPrng(expanded, 0, pkP1Bytes + pkP2Bytes);
 			// Build full classic pk so we can compute P3 in place (all public).
 			byte[] classicPk = new byte[pkP1Bytes + pkP2Bytes + pkP3Bytes];
 			JavaSystem.Arraycopy(p1p2, 0, classicPk, 0, pkP1Bytes + pkP2Bytes);
 			// Build full classic sk so we can compute F2 in place (SECRET).
-			int classicSkBytes = UovParameters.SK_SEED_BYTES + oMapBytes + pkP1Bytes + pkP2Bytes;
+			int classicSkBytes = UovParameters.SkSeedBytes + oMapBytes + pkP1Bytes + pkP2Bytes;
 			classicSk = new byte[classicSkBytes];
-			JavaSystem.Arraycopy(skSeed, 0, classicSk, 0, UovParameters.SK_SEED_BYTES);
-			JavaSystem.Arraycopy(expanded, oMapInExp, classicSk, UovParameters.SK_SEED_BYTES, oMapBytes);
-			JavaSystem.Arraycopy(p1p2, 0, classicSk, UovParameters.SK_SEED_BYTES + oMapBytes, pkP1Bytes);
-			int skSOff = UovParameters.SK_SEED_BYTES + oMapBytes + pkP1Bytes;
+			JavaSystem.Arraycopy(skSeed, 0, classicSk, 0, UovParameters.SkSeedBytes);
+			JavaSystem.Arraycopy(expanded, oMapInExp, classicSk, UovParameters.SkSeedBytes, oMapBytes);
+			JavaSystem.Arraycopy(p1p2, 0, classicSk, UovParameters.SkSeedBytes + oMapBytes, pkP1Bytes);
+			int skSOff = UovParameters.SkSeedBytes + oMapBytes + pkP1Bytes;
 			int pkP3Off = pkP1Bytes + pkP2Bytes;
 			CalculateF2P3(classicSk, skSOff, classicPk, pkP3Off, classicPk, 0, p1p2, pkP1Bytes, expanded, oMapInExp);
 			byte[] pk;
-			if (@params.IsCompressedPublicKey()) {
-				pk = new byte[UovParameters.PK_SEED_BYTES + pkP3Bytes];
-				JavaSystem.Arraycopy(expanded, 0, pk, 0, UovParameters.PK_SEED_BYTES);
-				JavaSystem.Arraycopy(classicPk, pkP3Off, pk, UovParameters.PK_SEED_BYTES, pkP3Bytes);
+			if (@params.IsCompressedPublicKey) {
+				pk = new byte[UovParameters.PkSeedBytes + pkP3Bytes];
+				JavaSystem.Arraycopy(expanded, 0, pk, 0, UovParameters.PkSeedBytes);
+				JavaSystem.Arraycopy(classicPk, pkP3Off, pk, UovParameters.PkSeedBytes, pkP3Bytes);
 			}
 			else {
 				pk = classicPk;
 			}
 			byte[] sk;
-			if (@params.IsCompressedSecretKey()) {
+			if (@params.IsCompressedSecretKey) {
 				sk = Arrays.Clone(skSeed);
 				// classicSk is discarded — let the finally scrub it.
 			}
@@ -146,46 +148,44 @@ internal sealed partial class UovEngine {
 		}
 	}
 
-	/*
-	 * Re-derive the classic public-key encoding (P1 || P2 || P3) from a
-	 * compressed (pk_seed || P3) input.
-	 */
+	/// <summary>
+	/// Re-derive the classic public-key encoding (P1 || P2 || P3) from a
+	/// compressed (pk_seed || P3) input.
+	/// </summary>
 	public byte[] ExpandPublicKey(byte[] compressedPk) {
-		if (compressedPk == null || compressedPk.Length != UovParameters.PK_SEED_BYTES + pkP3Bytes) {
-			throw new System.ArgumentException("compressed pk wrong length for " + @params.GetName());
+		if (compressedPk == null || compressedPk.Length != UovParameters.PkSeedBytes + pkP3Bytes) {
+			throw new System.ArgumentException("compressed pk wrong length for " + @params.Name);
 		}
 		// Read pk_seed in place from compressedPk (16 bytes, public).
 		byte[] p1p2 = AesCtrPrng(compressedPk, 0, pkP1Bytes + pkP2Bytes);
 		byte[] classicPk = new byte[pkP1Bytes + pkP2Bytes + pkP3Bytes];
 		JavaSystem.Arraycopy(p1p2, 0, classicPk, 0, pkP1Bytes + pkP2Bytes);
-		JavaSystem.Arraycopy(compressedPk, UovParameters.PK_SEED_BYTES, classicPk, pkP1Bytes + pkP2Bytes, pkP3Bytes);
+		JavaSystem.Arraycopy(compressedPk, UovParameters.PkSeedBytes, classicPk, pkP1Bytes + pkP2Bytes, pkP3Bytes);
 		return classicPk;
 	}
 
-	/*
-	 * Re-derive the full classic secret-key encoding from a 32-byte seed.
-	 */
+	/// <summary>Re-derive the full classic secret-key encoding from a 32-byte seed.</summary>
 	public byte[] ExpandSecretKey(byte[] skSeed) {
-		if (skSeed == null || skSeed.Length != UovParameters.SK_SEED_BYTES) {
-			throw new System.ArgumentException("sk_seed must be " + UovParameters.SK_SEED_BYTES + " bytes");
+		if (skSeed == null || skSeed.Length != UovParameters.SkSeedBytes) {
+			throw new System.ArgumentException("sk_seed must be " + UovParameters.SkSeedBytes + " bytes");
 		}
-		byte[] expanded = Shake256(skSeed, UovParameters.PK_SEED_BYTES + oMapBytes);
+		byte[] expanded = Shake256(skSeed, UovParameters.PkSeedBytes + oMapBytes);
 		// pk_seed lives at expanded[0..PK_SEED_BYTES) (public); oMap lives at
 		// expanded[PK_SEED_BYTES..] (secret). Read pk_seed in place — no
 		// copyOfRange needed.
-		int oMapInExp = UovParameters.PK_SEED_BYTES;
+		int oMapInExp = UovParameters.PkSeedBytes;
 		byte[] p1p2 = AesCtrPrng(expanded, 0, pkP1Bytes + pkP2Bytes);
-		int classicSkBytes = UovParameters.SK_SEED_BYTES + oMapBytes + pkP1Bytes + pkP2Bytes;
+		int classicSkBytes = UovParameters.SkSeedBytes + oMapBytes + pkP1Bytes + pkP2Bytes;
 		byte[] classicSk = new byte[classicSkBytes];
-		JavaSystem.Arraycopy(skSeed, 0, classicSk, 0, UovParameters.SK_SEED_BYTES);
-		JavaSystem.Arraycopy(expanded, oMapInExp, classicSk, UovParameters.SK_SEED_BYTES, oMapBytes);
-		JavaSystem.Arraycopy(p1p2, 0, classicSk, UovParameters.SK_SEED_BYTES + oMapBytes, pkP1Bytes);
+		JavaSystem.Arraycopy(skSeed, 0, classicSk, 0, UovParameters.SkSeedBytes);
+		JavaSystem.Arraycopy(expanded, oMapInExp, classicSk, UovParameters.SkSeedBytes, oMapBytes);
+		JavaSystem.Arraycopy(p1p2, 0, classicSk, UovParameters.SkSeedBytes + oMapBytes, pkP1Bytes);
 		// calculate_F2 in reference: S = P2; S += (P1 + P1^T) * O.
 		// (P1 + P1^T) has zero diagonal in char 2, so executing trimat and
 		// trimat-transpose sequentially cancels the diagonal duplication
 		// automatically (this is what batch_2trimat_madd_gf{16,256} encodes
 		// explicitly via the diagonal-memset in the reference C).
-		int sOff = UovParameters.SK_SEED_BYTES + oMapBytes + pkP1Bytes;
+		int sOff = UovParameters.SkSeedBytes + oMapBytes + pkP1Bytes;
 		JavaSystem.Arraycopy(p1p2, pkP1Bytes, classicSk, sOff, pkP2Bytes);
 		BatchTrimatMadd(classicSk, sOff, p1p2, 0, expanded, oMapInExp, v, vByte, m, oByte);
 		BatchTrimatTrMadd(classicSk, sOff, p1p2, 0, expanded, oMapInExp, v, vByte, m, oByte);
@@ -195,25 +195,25 @@ internal sealed partial class UovEngine {
 		return classicSk;
 	}
 
-	/*
-	 * UOV sign: produces a signature of {@code params.getSignatureBytes()}
-	 * bytes (n bytes packed || 16-byte salt). If the parameter set is the
-	 * PKC-SKC variant (sk = sk_seed only), the full secret key is first
-	 * expanded internally.
-	 */
+	/// <summary>
+	/// UOV sign: produces a signature of <c>params.getSignatureBytes()</c>
+	/// bytes (n bytes packed || 16-byte salt). If the parameter set is the
+	/// PKC-SKC variant (sk = sk_seed only), the full secret key is first
+	/// expanded internally.
+	/// </summary>
 	public byte[] Sign(byte[] sk, byte[] message, SecureRandom random) {
 		if (sk == null) {
 			throw new System.ArgumentException("sk cannot be null");
 		}
 		byte[] owned = null;
 		try {
-			if (@params.IsCompressedSecretKey()) {
+			if (@params.IsCompressedSecretKey) {
 				// expandSecretKey validates sk.length == SK_SEED_BYTES.
 				owned = ExpandSecretKey(sk);
 				sk = owned;
 			}
-			else if (sk.Length != @params.GetClassicSecretKeyBytes()) {
-				throw new System.ArgumentException("sk wrong length for " + @params.GetName());
+			else if (sk.Length != @params.ClassicSecretKeyBytes) {
+				throw new System.ArgumentException("sk wrong length for " + @params.Name);
 			}
 			return SignInternal(sk, message, random);
 		}
@@ -226,23 +226,23 @@ internal sealed partial class UovEngine {
 		}
 	}
 
-	/*
-	 * Variant of {@link #sign(byte[], byte[], SecureRandom)} that reads the
-	 * caller-supplied secret-key parameters' internal bytes directly without
-	 * cloning. Saves multi-MB allocations per sign for the classic / PKC
-	 * variants (where the full sk is held in the params object).
-	 */
+	/// <summary>
+	/// Variant of <see cref="UovEngine.Sign"/> that reads the
+	/// caller-supplied secret-key parameters' internal bytes directly without
+	/// cloning. Saves multi-MB allocations per sign for the classic / PKC
+	/// variants (where the full sk is held in the params object).
+	/// </summary>
 	public byte[] Sign(UovPrivateKeyParameters privKey, byte[] message, SecureRandom random) {
 		if (privKey == null) {
 			throw new System.ArgumentException("privKey cannot be null");
 		}
-		if (privKey.GetParameters() != @params && !privKey.GetParameters().GetName().Equals(@params.GetName())) {
-			throw new System.ArgumentException("private key parameter set " + privKey.GetParameters().GetName() + " does not match engine " + @params.GetName());
+		if (privKey.GetParameters() != @params && !privKey.GetParameters().Name.Equals(@params.Name)) {
+			throw new System.ArgumentException("private key parameter set " + privKey.GetParameters().Name + " does not match engine " + @params.Name);
 		}
 		byte[] sk = privKey.BorrowEncoded();
 		byte[] owned = null;
 		try {
-			if (@params.IsCompressedSecretKey()) {
+			if (@params.IsCompressedSecretKey) {
 				// expandSecretKey allocates a fresh full sk from the borrowed
 				// seed; no clone of the caller's array is needed.
 				owned = ExpandSecretKey(sk);
@@ -260,16 +260,16 @@ internal sealed partial class UovEngine {
 
 	private byte[] SignInternal(byte[] sk, byte[] message, SecureRandom random) {
 		int skSeedOff = 0;
-		int oMapOff = UovParameters.SK_SEED_BYTES;
+		int oMapOff = UovParameters.SkSeedBytes;
 		int p1Off = oMapOff + oMapBytes;
 		int sOff = p1Off + pkP1Bytes;
-		byte[] salt = new byte[UovParameters.SALT_BYTES];
+		byte[] salt = new byte[UovParameters.SaltBytes];
 		random.NextBytes(salt);
 		ShakeDigest msgSalt = new ShakeDigest(256);
 		msgSalt.BlockUpdate(message, 0, message.Length);
-		msgSalt.BlockUpdate(salt, 0, UovParameters.SALT_BYTES);
+		msgSalt.BlockUpdate(salt, 0, UovParameters.SaltBytes);
 		ShakeDigest withSecret = new ShakeDigest(msgSalt);
-		withSecret.BlockUpdate(sk, skSeedOff, UovParameters.SK_SEED_BYTES);
+		withSecret.BlockUpdate(sk, skSeedOff, UovParameters.SkSeedBytes);
 		byte[] y = new byte[mByte];
 		msgSalt.OutputFinal(y, 0, mByte);
 		// Secret intermediate buffers. y, salt, w, sig stay public (they end
@@ -307,7 +307,7 @@ internal sealed partial class UovEngine {
 			// intermediate `w` buffer from the previous version was just an
 			// alias for sig[0..nByte] before the salt was appended; folding
 			// it into sig avoids one nByte allocation + copy per sign.
-			byte[] sig = new byte[@params.GetSignatureBytes()];
+			byte[] sig = new byte[@params.SignatureBytes];
 			JavaSystem.Arraycopy(vinegar, 0, sig, 0, vByte);
 			JavaSystem.Arraycopy(xOil, 0, sig, vByte, oByte);
 			oTimesX = new byte[vByte];
@@ -315,7 +315,7 @@ internal sealed partial class UovEngine {
 			for (int i = 0; i < vByte; i++) {
 				sig[i] ^= oTimesX[i];
 			}
-			JavaSystem.Arraycopy(salt, 0, sig, nByte, UovParameters.SALT_BYTES);
+			JavaSystem.Arraycopy(salt, 0, sig, nByte, UovParameters.SaltBytes);
 			return sig;
 		}
 		finally {
@@ -333,46 +333,46 @@ internal sealed partial class UovEngine {
 		}
 	}
 
-	/*
-	 * UOV verify. Accepts either the classic public key or the compressed
-	 * (pk_seed || P3) form, depending on the parameter set's variant — the
-	 * compressed form is expanded to classic before evaluation.
-	 */
+	/// <summary>
+	/// UOV verify. Accepts either the classic public key or the compressed
+	/// (pk_seed || P3) form, depending on the parameter set's variant — the
+	/// compressed form is expanded to classic before evaluation.
+	/// </summary>
 	public bool Verify(byte[] pk, byte[] message, byte[] sig) {
-		if (sig == null || sig.Length != @params.GetSignatureBytes()) {
+		if (sig == null || sig.Length != @params.SignatureBytes) {
 			return false;
 		}
 		if (pk == null) {
 			throw new System.ArgumentException("pk cannot be null");
 		}
-		if (@params.IsCompressedPublicKey()) {
+		if (@params.IsCompressedPublicKey) {
 			// expandPublicKey validates pk.length == PK_SEED_BYTES + pkP3Bytes.
 			pk = ExpandPublicKey(pk);
 		}
-		else if (pk.Length != @params.GetClassicPublicKeyBytes()) {
-			throw new System.ArgumentException("pk wrong length for " + @params.GetName());
+		else if (pk.Length != @params.ClassicPublicKeyBytes) {
+			throw new System.ArgumentException("pk wrong length for " + @params.Name);
 		}
 		return VerifyInternal(pk, message, sig);
 	}
 
-	/*
-	 * Variant of {@link #verify(byte[], byte[], byte[])} that reads the
-	 * caller-supplied public-key parameters' internal bytes directly without
-	 * cloning. Saves multi-MB allocations per verify for the classic
-	 * variant.
-	 */
+	/// <summary>
+	/// Variant of <see cref="UovEngine.Verify"/> that reads the
+	/// caller-supplied public-key parameters' internal bytes directly without
+	/// cloning. Saves multi-MB allocations per verify for the classic
+	/// variant.
+	/// </summary>
 	public bool Verify(UovPublicKeyParameters pubKey, byte[] message, byte[] sig) {
-		if (sig == null || sig.Length != @params.GetSignatureBytes()) {
+		if (sig == null || sig.Length != @params.SignatureBytes) {
 			return false;
 		}
 		if (pubKey == null) {
 			throw new System.ArgumentException("pubKey cannot be null");
 		}
-		if (pubKey.GetParameters() != @params && !pubKey.GetParameters().GetName().Equals(@params.GetName())) {
-			throw new System.ArgumentException("public key parameter set " + pubKey.GetParameters().GetName() + " does not match engine " + @params.GetName());
+		if (pubKey.GetParameters() != @params && !pubKey.GetParameters().Name.Equals(@params.Name)) {
+			throw new System.ArgumentException("public key parameter set " + pubKey.GetParameters().Name + " does not match engine " + @params.Name);
 		}
 		byte[] pk = pubKey.BorrowEncoded();
-		if (@params.IsCompressedPublicKey()) {
+		if (@params.IsCompressedPublicKey) {
 			// expandPublicKey allocates a fresh full pk; no clone needed.
 			pk = ExpandPublicKey(pk);
 		}
@@ -383,7 +383,7 @@ internal sealed partial class UovEngine {
 		byte[] expected = new byte[mByte];
 		ShakeDigest h = new ShakeDigest(256);
 		h.BlockUpdate(message, 0, message.Length);
-		h.BlockUpdate(sig, nByte, UovParameters.SALT_BYTES);
+		h.BlockUpdate(sig, nByte, UovParameters.SaltBytes);
 		h.OutputFinal(expected, 0, mByte);
 		byte[] computed = new byte[mByte];
 		PublicMap(computed, pk, sig);
@@ -854,15 +854,15 @@ internal sealed partial class UovEngine {
 		return AesCtrPrng(key16, 0, outLen);
 	}
 
-	/*
-	 * AES-128-CTR PRNG matching pqov's <code>prng_publicinputs_t</code>.
-	 * Key, nonce (zero), and output are all public ("public inputs") — the
-	 * key {@code pk_seed} is part of the compressed public key and the
-	 * output is {@code P1 || P2}, the public coefficients of the
-	 * public-key polynomial. No secret data flows through this function, so
-	 * encrypting in place into {@code out} is safe (no need to scrub a
-	 * scratch buffer).
-	 */
+	/// <summary>
+	/// AES-128-CTR PRNG matching pqov's <c>prng_publicinputs_t</c>.
+	/// Key, nonce (zero), and output are all public ("public inputs") — the
+	/// key <c>pk_seed</c> is part of the compressed public key and the
+	/// output is <c>P1 || P2</c>, the public coefficients of the
+	/// public-key polynomial. No secret data flows through this function, so
+	/// encrypting in place into <c>out</c> is safe (no need to scrub a
+	/// scratch buffer).
+	/// </summary>
 	private static byte[] AesCtrPrng(byte[] keySrc, int keyOff, int outLen) {
 		AesEngine aes = new AesEngine();
 		byte[] key16;

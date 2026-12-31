@@ -4,10 +4,8 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * A basic PSK Identity holder.
- */
-public partial class BasicTlsPskIdentity : TlsPskIdentity {
+/// <summary>A basic PSK Identity holder.</summary>
+public partial class BasicTlsPskIdentity : ITlsPskIdentity {
 	protected byte[] m_identity;
 
 	protected byte[] m_psk;
@@ -28,11 +26,15 @@ public partial class BasicTlsPskIdentity : TlsPskIdentity {
 	public virtual void NotifyIdentityHint(byte[] psk_identity_hint) {
 	}
 
-	public virtual byte[] GetPskIdentity() {
-		return m_identity;
+	public virtual byte[] PskIdentity {
+		get {
+			return m_identity;
+		}
 	}
 
-	public virtual byte[] GetPsk() {
-		return Arrays.Clone(m_psk);
+	public virtual byte[] Psk {
+		get {
+			return Arrays.Clone(m_psk);
+		}
 	}
 }

@@ -9,23 +9,25 @@ using Nat256 = Org.BouncyCastle.Math.Raw.Nat256;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Prime-field arithmetic for the SM9 256-bit Barreto-Naehrig base field F_q
- * (GM/T 0044.5-2016), used by the G1 curve {@link SM9P256V1Curve}.
- * <p>
- * Unlike {@link SM2P256V1Field} (whose sparse prime admits a fast Solinas
- * reduction and stores elements in the ordinary residue representation), the SM9
- * BN prime is a general 256-bit prime, so this field keeps elements in
- * <b>Montgomery form</b> (a&middot;R mod q, R = 2^256), always fully reduced, below q, and
- * multiplies by Koc, Acar and Kaliski's CIOS method.
- * <p>
- * Addition, subtraction, negation, multiplication, squaring and inversion run the same
- * instructions whatever values they are given: no branch, early exit or array index depends on
- * them, a result is brought below q by a subtraction of q that is always made, its difference kept
- * or discarded through a mask, and the inverse is BouncyCastle's constant-time
- * {@link Mod#modOddInverse}. This is the arithmetic of the F_q the SM9 pairing computes in,
- * org.bouncycastle.math.ec.sm9.Fp, whose elements have the same form.
- */
+/// <summary>
+/// Prime-field arithmetic for the SM9 256-bit Barreto-Naehrig base field F_q
+/// (GM/T 0044.5-2016), used by the G1 curve <see cref="Sm9p256v1Curve"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Unlike <see cref="SM2P256V1Field"/> (whose sparse prime admits a fast Solinas
+/// reduction and stores elements in the ordinary residue representation), the SM9
+/// BN prime is a general 256-bit prime, so this field keeps elements in
+/// Montgomery form (a&amp;middot;R mod q, R = 2^256), always fully reduced, below q, and
+/// multiplies by Koc, Acar and Kaliski's CIOS method.
+/// </para><para>
+/// Addition, subtraction, negation, multiplication, squaring and inversion run the same
+/// instructions whatever values they are given: no branch, early exit or array index depends on
+/// them, a result is brought below q by a subtraction of q that is always made, its difference kept
+/// or discarded through a mask, and the inverse is BouncyCastle's constant-time
+/// <see cref="Mod.ModOddInverse"/>. This is the arithmetic of the F_q the SM9 pairing computes in,
+/// org.bouncycastle.math.ec.sm9.Fp, whose elements have the same form.</para>
+/// </remarks>
 public partial class Sm9p256v1Field {
 	private const long M = 0xFFFFFFFFL;
 
@@ -150,21 +152,21 @@ public partial class Sm9p256v1Field {
 		Subtract(ZERO, x, z);
 	}
 
-	/*
-	 * @deprecated Nothing in the library calls this method. Use {@link #add(int[], int[], int[])}
-	 * with x as both operands instead.
-	 */
+	/// <remarks>
+	/// Deprecated. Nothing in the library calls this method. Use <see cref="Sm9p256v1Field.Add"/>
+	/// with x as both operands instead.
+	/// </remarks>
 	public static void Twice(int[] x, int[] z) {
 		Add(x, x, z);
 	}
 
 	// ---- Montgomery multiply / square ----
-	/*
-	 * z = x y R^-1 mod q, the Montgomery product, which for x and y in Montgomery form is their
-	 * product in that form: for each limb x_i of x, a running sum takes x_i y, then the multiple of q
-	 * that makes its low limb 0, and is shifted down a limb. The sum stays below 2q, so one
-	 * subtraction of q leaves the result below q. z may be x or y.
-	 */
+	/// <summary>
+	/// z = x y R^-1 mod q, the Montgomery product, which for x and y in Montgomery form is their
+	/// product in that form: for each limb x_i of x, a running sum takes x_i y, then the multiple of q
+	/// that makes its low limb 0, and is shifted down a limb. The sum stays below 2q, so one
+	/// subtraction of q leaves the result below q. z may be x or y.
+	/// </summary>
 	public static void Multiply(int[] x, int[] y, int[] z) {
 		long y0 = y[0] & M;
 		long y1 = y[1] & M;
@@ -246,10 +248,10 @@ public partial class Sm9p256v1Field {
 		Multiply(x, x, z);
 	}
 
-	/*
-	 * @deprecated Nothing in the library calls this method. Use {@link #square(int[], int[])} n
-	 * times instead.
-	 */
+	/// <remarks>
+	/// Deprecated. Nothing in the library calls this method. Use <see cref="Sm9p256v1Field.Square"/> n
+	/// times instead.
+	/// </remarks>
 	public static void SquareN(int[] x, int n, int[] z) {
 		Square(x, z);
 		while (--n > 0) {
@@ -310,20 +312,20 @@ public partial class Sm9p256v1Field {
 		return Nat256.ToBigInteger((uint[])(object)(z));
 	}
 
-	/*
-	 * z = x^-1. For x in Montgomery form, x R, {@link Mod#checkedModOddInverse} gives the integer
-	 * (x R)^-1 = x^-1 R^-1 mod q, and its Montgomery product with R^3 is x^-1 R. Zero has no
-	 * inverse, and is refused with an ArithmeticException, as the other fields refuse it.
-	 */
+	/// <summary>
+	/// z = x^-1. For x in Montgomery form, x R, <see cref="Mod.CheckedModOddInverse"/> gives the integer
+	/// (x R)^-1 = x^-1 R^-1 mod q, and its Montgomery product with R^3 is x^-1 R. Zero has no
+	/// inverse, and is refused with an ArithmeticException, as the other fields refuse it.
+	/// </summary>
 	public static void Inv(int[] x, int[] z) {
 		Mod.CheckedModOddInverse(P, x, z);
 		Multiply(z, R3, z);
 	}
 
-	/*
-	 * @deprecated Nothing in the library calls this method. Use {@link Nat256#isZero(int[])}
-	 * instead: an element is 0 exactly when its Montgomery form is.
-	 */
+	/// <remarks>
+	/// Deprecated. Nothing in the library calls this method. Use <see cref="Nat256.IsZero"/>
+	/// instead: an element is 0 exactly when its Montgomery form is.
+	/// </remarks>
 	public static bool IsZero(int[] x) {
 		return Nat256.IsZero(x);
 	}
@@ -334,12 +336,12 @@ public partial class Sm9p256v1Field {
 	// factor it blinds an inversion with from the default source, whatever source its caller had
 	private const int MAX_DRAWS = 1000;
 
-	/*
-	 * A uniformly random element, drawn as its Montgomery-form limbs: the form is a bijection on
-	 * [0, q), so a uniform representation is a uniform element. The same rejection sampling
-	 * {@link SM2P256V1Field#random} uses; q is a little over 2^255.5, so under 1.5 draws on
-	 * average, and if none of a thousand draws is below q it throws IllegalStateException.
-	 */
+	/// <summary>
+	/// A uniformly random element, drawn as its Montgomery-form limbs: the form is a bijection on
+	/// [0, q), so a uniform representation is a uniform element. The same rejection sampling
+	/// <see cref="SM2P256V1Field.Random"/> uses; q is a little over 2^255.5, so under 1.5 draws on
+	/// average, and if none of a thousand draws is below q it throws IllegalStateException.
+	/// </summary>
 	public static void Random(SecureRandom r, int[] z) {
 		byte[] bb = new byte[8 * 4];
 		for (int i = 0; i < MAX_DRAWS; ++i) {
@@ -355,10 +357,10 @@ public partial class Sm9p256v1Field {
 		throw new System.InvalidOperationException("SM9 arithmetic could not draw a usable random element");
 	}
 
-	/*
-	 * A uniformly random non-zero element, as {@link #random} draws them; if none of a thousand of
-	 * them is other than 0, it throws IllegalStateException.
-	 */
+	/// <summary>
+	/// A uniformly random non-zero element, as <see cref="Sm9p256v1Field.Random"/> draws them; if none of a thousand of
+	/// them is other than 0, it throws IllegalStateException.
+	/// </summary>
 	public static void RandomMult(SecureRandom r, int[] z) {
 		for (int i = 0; i < MAX_DRAWS; ++i) {
 			Random(r, z);

@@ -10,9 +10,7 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * CRL Bag for PKCS#12
- */
+/// <summary>CRL Bag for PKCS#12</summary>
 public partial class CrlBag : Asn1Encodable {
 	private DerObjectIdentifier crlId;
 
@@ -23,7 +21,7 @@ public partial class CrlBag : Asn1Encodable {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		this.crlId = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
-		this.crlValue = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0).GetExplicitBaseObject();
+		this.crlValue = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0).ExplicitBaseObject;
 	}
 
 	public CrlBag(DerObjectIdentifier crlId, Asn1Encodable crlValue) {
@@ -53,22 +51,22 @@ public partial class CrlBag : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * CRLBag ::= SEQUENCE {
-	 * crlId  BAG-TYPE.&amp;id ({CRLTypes}),
-	 * crlValue  [0] EXPLICIT BAG-TYPE.&amp;Type ({CRLTypes}{&#64;crlId})
-	 * }
-	 *
-	 * x509CRL BAG-TYPE ::= {OCTET STRING IDENTIFIED BY {certTypes 1}
-	 * -- DER-encoded X.509 CRL stored in OCTET STRING
-	 *
-	 * CRLTypes BAG-TYPE ::= {
-	 * x509CRL,
-	 * ... -- For future extensions
-	 * }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// CRLBag ::= SEQUENCE {
+	/// crlId  BAG-TYPE.&amp;id ({CRLTypes}),
+	/// crlValue  [0] EXPLICIT BAG-TYPE.&amp;Type ({CRLTypes}{&#64;crlId})
+	/// }
+	///
+	/// x509CRL BAG-TYPE ::= {OCTET STRING IDENTIFIED BY {certTypes 1}
+	/// -- DER-encoded X.509 CRL stored in OCTET STRING
+	///
+	/// CRLTypes BAG-TYPE ::= {
+	/// x509CRL,
+	/// ... -- For future extensions
+	/// }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(crlId, new DerTaggedObject(0, crlValue));
 	}

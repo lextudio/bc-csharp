@@ -2,48 +2,36 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Interface for block cipher services.
- */
-public partial interface TlsBlockCipherImpl {
-	/*
-	 * Set the key to be used by the block cipher implementation supporting this service.
-	 *
-	 * @param key array holding the block cipher key.
-	 * @param keyOff offset into the array the key starts at.
-	 * @param keyLen length of the key in the array.
-	 */
+/// <summary>Interface for block cipher services.</summary>
+public partial interface ITlsBlockCipherImpl {
+	/// <summary>Set the key to be used by the block cipher implementation supporting this service.</summary>
+	/// <param name="key">array holding the block cipher key.</param>
+	/// <param name="keyOff">offset into the array the key starts at.</param>
+	/// <param name="keyLen">length of the key in the array.</param>
 	void SetKey(byte[] key, int keyOff, int keyLen);
 
-	/*
-	 * Initialise the parameters for operator.
-	 *
-	 * @param iv array holding the initialization vector (IV).
-	 * @param ivOff offset into the array the IV starts at.
-	 * @param ivLen length of the IV in the array.
-	 * @throws IOException if the parameters are inappropriate.
-	 */
+	/// <summary>Initialise the parameters for operator.</summary>
+	/// <param name="iv">array holding the initialization vector (IV).</param>
+	/// <param name="ivOff">offset into the array the IV starts at.</param>
+	/// <param name="ivLen">length of the IV in the array.</param>
+	/// <remarks>Throws <c>IOException</c> if the parameters are inappropriate.</remarks>
 	void Init(byte[] iv, int ivOff, int ivLen);
 
-	/*
-	 * Perform the cipher encryption/decryption returning the output in output.
-	 * <p>
-	 * Note: we have to use doFinal() here as it is the only way to guarantee output from the underlying cipher.
-	 * </p>
-	 * @param input array holding input data to the cipher.
-	 * @param inputOffset offset into input array data starts at.
-	 * @param inputLength length of the input data in the array.
-	 * @param output array to hold the cipher output.
-	 * @param outputOffset offset into output array to start saving output.
-	 * @return the amount of data written to output.
-	 * @throws IOException in case of failure.
-	 */
+	/// <summary>Perform the cipher encryption/decryption returning the output in output.</summary>
+	/// <param name="input">array holding input data to the cipher.</param>
+	/// <param name="inputOffset">offset into input array data starts at.</param>
+	/// <param name="inputLength">length of the input data in the array.</param>
+	/// <param name="output">array to hold the cipher output.</param>
+	/// <param name="outputOffset">offset into output array to start saving output.</param>
+	/// <returns>the amount of data written to output.</returns>
+	/// <remarks>
+	/// <para>
+	/// Note: we have to use doFinal() here as it is the only way to guarantee output from the underlying cipher.
+	/// </para><para>Throws <c>IOException</c> in case of failure.</para>
+	/// </remarks>
 	int DoFinal(byte[] input, int inputOffset, int inputLength, byte[] output, int outputOffset);
 
-	/*
-	 * Return the blocksize (in bytes) of the underlying block cipher.
-	 *
-	 * @return the cipher's blocksize.
-	 */
-	int GetBlockSize();
+	/// <summary>Return the blocksize (in bytes) of the underlying block cipher.</summary>
+	/// <value>the cipher's blocksize.</value>
+	int BlockSize { get; }
 }

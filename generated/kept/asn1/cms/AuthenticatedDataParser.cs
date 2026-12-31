@@ -17,7 +17,7 @@ namespace Org.BouncyCastle.Asn1.Cms
 
             if (nextObject != null)
             {
-                Asn1SequenceParser o = (Asn1SequenceParser)nextObject;
+                IAsn1SequenceParser o = (IAsn1SequenceParser)nextObject;
                 nextObject = null;
                 return new ContentInfoParser(o);
             }

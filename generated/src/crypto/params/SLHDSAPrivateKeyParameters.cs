@@ -11,7 +11,7 @@ public partial class SlhDsaPrivateKeyParameters : SlhDsaKeyParameters, Destroyab
 	private volatile bool destroyed;
 
 	public SlhDsaPrivateKeyParameters(SlhDsaParameters parameters, byte[] skpkEncoded) : base(true, parameters) {
-		int n = parameters.GetN();
+		int n = parameters.N;
 		if (skpkEncoded.Length != 4 * n) {
 			throw new System.ArgumentException("private key encoding does not match parameters");
 		}
@@ -20,7 +20,7 @@ public partial class SlhDsaPrivateKeyParameters : SlhDsaKeyParameters, Destroyab
 	}
 
 	public SlhDsaPrivateKeyParameters(SlhDsaParameters parameters, byte[] skSeed, byte[] prf, byte[] pkSeed, byte[] pkRoot) : base(true, parameters) {
-		int n = parameters.GetN();
+		int n = parameters.N;
 		CheckLength(skSeed, n, "skSeed");
 		CheckLength(prf, n, "prf");
 		CheckLength(pkSeed, n, "pkSeed");
@@ -38,16 +38,22 @@ public partial class SlhDsaPrivateKeyParameters : SlhDsaKeyParameters, Destroyab
 		return CloneWithCheck(sk.seed);
 	}
 
-	public virtual byte[] GetPrf() {
-		return CloneWithCheck(sk.prf);
+	public virtual byte[] Prf {
+		get {
+			return CloneWithCheck(sk.prf);
+		}
 	}
 
-	public virtual byte[] GetPublicSeed() {
-		return CloneWithCheck(pk.seed);
+	public virtual byte[] PublicSeed {
+		get {
+			return CloneWithCheck(pk.seed);
+		}
 	}
 
-	public virtual byte[] GetRoot() {
-		return CloneWithCheck(pk.root);
+	public virtual byte[] Root {
+		get {
+			return CloneWithCheck(pk.root);
+		}
 	}
 
 	public virtual byte[] GetPublicKeyEncoded() {
@@ -58,13 +64,13 @@ public partial class SlhDsaPrivateKeyParameters : SlhDsaKeyParameters, Destroyab
 		return CloneWithCheck(Arrays.Concatenate(new byte[][] { sk.seed, sk.prf, pk.seed, pk.root }));
 	}
 
-	public virtual byte[] GetEncodedPublicKey() {
-		return CloneWithCheck(Arrays.Concatenate(pk.seed, pk.root));
+	public virtual byte[] EncodedPublicKey {
+		get {
+			return CloneWithCheck(Arrays.Concatenate(pk.seed, pk.root));
+		}
 	}
 
-	/*
-	 * Zeroize the secret key material held by this object.
-	 */
+	/// <summary>Zeroize the secret key material held by this object.</summary>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {

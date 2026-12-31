@@ -120,7 +120,7 @@ internal partial class FalconSign {
 	//
 	//        fft.poly_split_fft(srctmp, tmp, srctmp, tmp + hn, srctmp, d00, logn);
 	//        fft.poly_split_fft(srctmp, d00, srctmp, d00 + hn, srctmp, d11, logn);
-	////        memcpy(d11, tmp, n * sizeof *tmp);
+	/// <summary>/        memcpy(d11, tmp, n * sizeof *tmp)</summary>
 	//        System.arraycopy(srctmp, tmp, srctmp, d11, n);
 	//        ffLDL_fft_inner(srctree, tree + n,
 	//            srctmp, d11, srctmp, d11 + hn, logn - 1, srctmp, tmp);
@@ -277,7 +277,7 @@ internal partial class FalconSign {
 	////        memcpy(g11, b10, n * sizeof *b10);
 	//        System.arraycopy(srcexpanded_key, b10, srctmp, g11, n);
 	//        fft.poly_mulselfadj_fft(srctmp, g11, logn);
-	////        memcpy(gxx, b11, n * sizeof *b11);
+	/// <summary>/        memcpy(gxx, b11, n * sizeof *b11)</summary>
 	//        System.arraycopy(srcexpanded_key, b11, srctmp, gxx, n);
 	//        fft.poly_mulselfadj_fft(srctmp, gxx, logn);
 	//        fft.poly_add(srctmp, g11, srctmp, gxx, logn);
@@ -731,7 +731,7 @@ internal partial class FalconSign {
 	//        {
 	////            memcpy(s2, s2tmp, n * sizeof *s2);
 	//            System.arraycopy(s2tmp, 0, srcs2, s2, n);
-	////            memcpy(tmp, s1tmp, n * sizeof *s1tmp);
+	/// <summary>/            memcpy(tmp, s1tmp, n * sizeof *s1tmp)</summary>
 	//            System.arraycopy(s1tmp, 0, srctmp, tmp, n);
 	//            return 1;
 	//        }

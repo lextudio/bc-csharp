@@ -31,13 +31,12 @@ public partial class PopoDecKeyRespContent : Asn1Encodable {
 		return result;
 	}
 
-	/*
-	 * <pre>
-	 * POPODecKeyRespContent ::= SEQUENCE OF INTEGER
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// POPODecKeyRespContent ::= SEQUENCE OF INTEGER
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return content;
 	}

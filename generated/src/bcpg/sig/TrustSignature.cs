@@ -4,14 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using ISignatureSubpacketTags = Org.BouncyCastle.Bcpg.ISignatureSubpacketTags;
 using SignatureSubpacket = Org.BouncyCastle.Bcpg.SignatureSubpacket;
 
-/*
- * Signature Subpacket encoding the level and amount of trust the issuer places into the certified key or identity.
- *
- * @see <a href="https://datatracker.ietf.org/doc/html/rfc4880#section-5.10">
- *     RFC4880 - Trust Packet</a>
- * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-trust-signature">
- *     RFC9580 - Trust Signature</a>
- */
+/// <summary>
+/// Signature Subpacket encoding the level and amount of trust the issuer places into the certified key or identity.
+/// </summary>
+/// <seealso href="https://datatracker.ietf.org/doc/html/rfc4880#section-5.10"/>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-trust-signature"/>
 public partial class TrustSignature : SignatureSubpacket {
 	private static byte[] IntToByteArray(int v1, int v2) {
 		byte[] data = new byte[2];
@@ -20,10 +17,10 @@ public partial class TrustSignature : SignatureSubpacket {
 		return data;
 	}
 
-	public TrustSignature(bool critical, bool isLongLength, byte[] data) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.TRUST_SIG), critical, isLongLength, VerifyData(data)) {
+	public TrustSignature(bool critical, bool isLongLength, byte[] data) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.TrustSig), critical, isLongLength, VerifyData(data)) {
 	}
 
-	public TrustSignature(bool critical, int depth, int trustAmount) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.TRUST_SIG), critical, false, IntToByteArray(depth, trustAmount)) {
+	public TrustSignature(bool critical, int depth, int trustAmount) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.TrustSig), critical, false, IntToByteArray(depth, trustAmount)) {
 	}
 
 	// RFC 9580 5.2.3.21: the Trust Signature body is 1 octet of depth followed by 1 octet

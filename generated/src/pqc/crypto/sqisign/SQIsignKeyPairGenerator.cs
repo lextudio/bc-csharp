@@ -7,22 +7,22 @@ using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCip
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * SQIsign key-pair generator.
- * <p>
- * Each key pair takes 48 bytes from the random source; every random choice of the key generation is derived from
- * them, as in the reference implementation, so the NIST KAT generator's random source reproduces its key pairs.
- * </p>
- * <p>
- * {@link #generateKeyPair()} throws an {@link IllegalStateException}, with negligible probability, when the
- * ideal-to-isogeny translation finds no solution, where the reference implementation aborts, or when the search for a
- * point of the torsion basis of the public key's curve gives up. Its other failures it retries from the same 48 bytes,
- * as the reference implementation does.
- * </p>
- * <p>
- * Key generation is constant time only in part, as in the reference implementation; see the package documentation.
- * </p>
- */
+/// <summary>SQIsign key-pair generator.</summary>
+/// <remarks>
+/// <para>
+/// Each key pair takes 48 bytes from the random source; every random choice of the key generation is derived from
+/// them, as in the reference implementation, so the NIST KAT generator's random source reproduces its key pairs.
+/// </para>
+/// <para>
+/// <see cref="SQIsignKeyPairGenerator.GenerateKeyPair"/> throws an <c>IllegalStateException</c>, with negligible probability, when the
+/// ideal-to-isogeny translation finds no solution, where the reference implementation aborts, or when the search for a
+/// point of the torsion basis of the public key's curve gives up. Its other failures it retries from the same 48 bytes,
+/// as the reference implementation does.
+/// </para>
+/// <para>
+/// Key generation is constant time only in part, as in the reference implementation; see the package documentation.
+/// </para>
+/// </remarks>
 public partial class SQIsignKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private SQIsignParameters @params;
 

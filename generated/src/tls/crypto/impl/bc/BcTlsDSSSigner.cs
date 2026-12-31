@@ -14,9 +14,9 @@ using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 
-/*
- * BC light-weight base class for the signers implementing the two DSA style algorithms from FIPS PUB 186-4: DSA and ECDSA.
- */
+/// <summary>
+/// BC light-weight base class for the signers implementing the two DSA style algorithms from FIPS PUB 186-4: DSA and ECDSA.
+/// </summary>
 public abstract partial class BcTlsDssSigner : BcTlsSigner {
 	protected BcTlsDssSigner(BcTlsCrypto crypto, AsymmetricKeyParameter privateKey) : base(crypto, privateKey) {
 	}

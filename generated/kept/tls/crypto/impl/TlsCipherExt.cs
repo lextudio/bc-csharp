@@ -1,10 +1,10 @@
 namespace Org.BouncyCastle.Tls.Crypto
 {
     /// <summary>
-    /// Extension of <see cref="TlsCipher"/> that reports the plaintext limits for a given ciphertext limit.
+    /// Extension of <see cref="ITlsCipher"/> that reports the plaintext limits for a given ciphertext limit.
     /// </summary>
     // TODO[api] Merge into TlsCipher
-    public interface TlsCipherExt
+    public interface ITlsCipherExt
     {
         /// <summary>
         /// Get the maximum length of plaintext that a ciphertext of at most the given length can decode to.

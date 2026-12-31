@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * InputStream based on a ByteQueue implementation.
- */
+/// <summary>InputStream based on a ByteQueue implementation.</summary>
 public partial class ByteQueueInputStream : InputStream {
 	private ByteQueue buffer;
 

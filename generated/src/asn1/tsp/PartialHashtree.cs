@@ -10,26 +10,21 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * Implementation of PartialHashtree, as defined in RFC 4998.
- * <p>
- * The ASN.1 notation for a PartialHashTree is:
- * <p>
- * PartialHashtree ::= SEQUENCE OF OCTET STRING
- */
+/// <summary>Implementation of PartialHashtree, as defined in RFC 4998.</summary>
+/// <remarks>
+/// <para>
+/// The ASN.1 notation for a PartialHashTree is:
+/// </para><para>
+/// PartialHashtree ::= SEQUENCE OF OCTET STRING</para>
+/// </remarks>
 public partial class PartialHashtree : Asn1Encodable {
-	/*
-	 * Hash values that constitute the hash tree, as ASN.1 Octet Strings.
-	 */
+	/// <summary>Hash values that constitute the hash tree, as ASN.1 Octet Strings.</summary>
 	private readonly Asn1Sequence values;
 
-	/*
-	 * Return a PartialHashtree from the given object.
-	 *
-	 * @param obj the object we want converted.
-	 * @return a PartialHashtree instance, or null.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a PartialHashtree from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <returns>a PartialHashtree instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static PartialHashtree GetInstance(object obj) {
 		if (obj is PartialHashtree) {
 			return (PartialHashtree)obj;
@@ -75,7 +70,7 @@ public partial class PartialHashtree : Asn1Encodable {
 	}
 
 	public virtual bool ContainsHash(byte[] hash) {
-		Enumeration<object> hashes = values.GetObjects();
+		Enumeration<object> hashes = values.Objects;
 		while (hashes.HasMoreElements()) {
 			byte[] currentHash = Asn1OctetString.GetInstance(hashes.NextElement()).GetOctets();
 			if (Arrays.ConstantTimeAreEqual(hash, currentHash)) {

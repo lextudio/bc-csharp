@@ -17,16 +17,22 @@ public partial class CramerShoupPublicKeyParameters : CramerShoupKeyParameters {
 		this.h = h;
 	}
 
-	public virtual BigInteger GetC() {
-		return c;
+	public virtual BigInteger C {
+		get {
+			return c;
+		}
 	}
 
-	public virtual BigInteger GetD() {
-		return d;
+	public virtual BigInteger D {
+		get {
+			return d;
+		}
 	}
 
-	public virtual BigInteger GetH() {
-		return h;
+	public virtual BigInteger H {
+		get {
+			return h;
+		}
 	}
 
 	public override int GetHashCode() {
@@ -38,6 +44,6 @@ public partial class CramerShoupPublicKeyParameters : CramerShoupKeyParameters {
 			return false;
 		}
 		CramerShoupPublicKeyParameters other = (CramerShoupPublicKeyParameters)obj;
-		return other.GetC().Equals(c) && other.GetD().Equals(d) && other.GetH().Equals(h) && base.Equals(obj);
+		return other.C.Equals(c) && other.D.Equals(d) && other.H.Equals(h) && base.Equals(obj);
 	}
 }

@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 5246 7.4.1.4.1
- */
+/// <summary>RFC 5246 7.4.1.4.1</summary>
 public partial class HashAlgorithm {
 	public const short none = 0;
 

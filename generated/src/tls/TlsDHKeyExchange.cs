@@ -1,27 +1,25 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
+using ITlsCertificate = Org.BouncyCastle.Tls.Crypto.ITlsCertificate;
 using TlsCertificateRole = Org.BouncyCastle.Tls.Crypto.TlsCertificateRole;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * (D)TLS DH key exchange.
- */
+/// <summary>(D)TLS DH key exchange.</summary>
 public partial class TlsDHKeyExchange : AbstractTlsKeyExchange {
 	private static int CheckKeyExchange(int keyExchange) {
 		switch (keyExchange) {
-		case KeyExchangeAlgorithm.DH_DSS:
-		case KeyExchangeAlgorithm.DH_RSA:
+		case KeyExchangeAlgorithm.DhDss:
+		case KeyExchangeAlgorithm.DhRsa:
 			return keyExchange;
 		default:
 			throw new System.ArgumentException("unsupported key exchange algorithm");
 		}
 	}
 
-	protected TlsCredentialedAgreement m_agreementCredentials;
+	protected ITlsCredentialedAgreement m_agreementCredentials;
 
-	protected TlsCertificate m_dhPeerCertificate;
+	protected ITlsCertificate m_dhPeerCertificate;
 
 	public TlsDHKeyExchange(int keyExchange) : base(CheckKeyExchange(keyExchange)) {
 	}
@@ -30,23 +28,25 @@ public partial class TlsDHKeyExchange : AbstractTlsKeyExchange {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
-	public override void ProcessServerCredentials(TlsCredentials serverCredentials) {
+	public override void ProcessServerCredentials(ITlsCredentials serverCredentials) {
 		this.m_agreementCredentials = TlsUtilities.RequireAgreementCredentials(serverCredentials);
 	}
 
 	public override void ProcessServerCertificate(Certificate serverCertificate) {
-		this.m_dhPeerCertificate = serverCertificate.GetCertificateAt(0).CheckUsageInRole(TlsCertificateRole.DH);
+		this.m_dhPeerCertificate = serverCertificate.GetCertificateAt(0).CheckUsageInRole(TlsCertificateRole.Dh);
 	}
 
-	public override short[] GetClientCertificateTypes() {
-		return new short[] { ClientCertificateType.dss_fixed_dh, ClientCertificateType.rsa_fixed_dh };
+	public override short[] ClientCertificateTypes {
+		get {
+			return new short[] { ClientCertificateType.dss_fixed_dh, ClientCertificateType.rsa_fixed_dh };
+		}
 	}
 
 	public override void SkipClientCredentials() {
 		throw new TlsFatalAlert(AlertDescription.unexpected_message);
 	}
 
-	public override void ProcessClientCredentials(TlsCredentials clientCredentials) {
+	public override void ProcessClientCredentials(ITlsCredentials clientCredentials) {
 		this.m_agreementCredentials = TlsUtilities.RequireAgreementCredentials(clientCredentials);
 	}
 
@@ -60,7 +60,7 @@ public partial class TlsDHKeyExchange : AbstractTlsKeyExchange {
 	}
 
 	public override void ProcessClientCertificate(Certificate clientCertificate) {
-		this.m_dhPeerCertificate = clientCertificate.GetCertificateAt(0).CheckUsageInRole(TlsCertificateRole.DH);
+		this.m_dhPeerCertificate = clientCertificate.GetCertificateAt(0).CheckUsageInRole(TlsCertificateRole.Dh);
 	}
 
 	public override void ProcessClientKeyExchange(System.IO.Stream input) {
@@ -74,7 +74,7 @@ public partial class TlsDHKeyExchange : AbstractTlsKeyExchange {
 		}
 	}
 
-	public override TlsSecret GeneratePreMasterSecret() {
+	public override ITlsSecret GeneratePreMasterSecret() {
 		return m_agreementCredentials.GenerateAgreement(m_dhPeerCertificate);
 	}
 }

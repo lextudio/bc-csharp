@@ -13,16 +13,16 @@ using EncryptedValue = Org.BouncyCastle.Asn1.Crmf.EncryptedValue;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using PkiPublicationInfo = Org.BouncyCastle.Asn1.Crmf.PkiPublicationInfo;
 
-/*
- * <pre>
- * CertifiedKeyPair ::= SEQUENCE {
- *                                  certOrEncCert       CertOrEncCert,
- *                                  privateKey      [0] EncryptedKey      OPTIONAL,
- *                                  -- see [CRMF] for comment on encoding
- *                                  publicationInfo [1] PKIPublicationInfo  OPTIONAL
- *       }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// CertifiedKeyPair ::= SEQUENCE {
+///                                  certOrEncCert       CertOrEncCert,
+///                                  privateKey      [0] EncryptedKey      OPTIONAL,
+///                                  -- see [CRMF] for comment on encoding
+///                                  publicationInfo [1] PKIPublicationInfo  OPTIONAL
+///       }
+/// </code>
+/// </summary>
 public partial class CertifiedKeyPair : Asn1Encodable {
 	private readonly global::Org.BouncyCastle.Asn1.Cmp.CertOrEncCert certOrEncCert;
 
@@ -38,16 +38,16 @@ public partial class CertifiedKeyPair : Asn1Encodable {
 		// privateKey [0] and publicationInfo [1], each optional, in that order
 		int lastTagNo = -1;
 		for (int i = 1; i < seq.Count; i++) {
-			Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(seq.GetObjectAt(i), IBerTags.ContextSpecific);
 			if (tagged.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tagged.TagNo + "] repeated or out of order");
 			}
 			lastTagNo = tagged.TagNo;
 			if (tagged.TagNo == 0) {
-				privateKey = EncryptedKey.GetInstance(tagged.GetExplicitBaseObject());
+				privateKey = EncryptedKey.GetInstance(tagged.ExplicitBaseObject);
 			}
 			else if (tagged.TagNo == 1) {
-				publicationInfo = PkiPublicationInfo.GetInstance(tagged.GetExplicitBaseObject());
+				publicationInfo = PkiPublicationInfo.GetInstance(tagged.ExplicitBaseObject);
 			}
 			else {
 				throw new System.ArgumentException("unknown tag: " + tagged.TagNo);
@@ -104,11 +104,8 @@ public partial class CertifiedKeyPair : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return the primitive representation of PKIPublicationInfo.
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>Return the primitive representation of PKIPublicationInfo.</summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(certOrEncCert);

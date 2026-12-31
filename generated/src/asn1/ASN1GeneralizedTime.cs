@@ -5,36 +5,36 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 
-/*
- * Base class representing the ASN.1 GeneralizedTime type.
- * <p>
- * The main difference between these and UTC time is a 4 digit year.
- * </p>
- * <p>
- * One second resolution date+time on UTC timezone (Z)
- * with 4 digit year (valid from 0001 to 9999).
- * </p><p>
- * Timestamp format is:  yyyymmddHHMMSS'Z'
- * </p><p>
- * <h2>X.690</h2>
- * This is what is called "restricted string",
- * and it uses ASCII characters to encode digits and supplemental data.
- *
- * <h3>11: Restrictions on BER employed by both CER and DER</h3>
- * <h4>11.7 GeneralizedTime </h4>
- * <p>
- * <b>11.7.1</b> The encoding shall terminate with a "Z",
- * as described in the ITU-T Rec. X.680 | ISO/IEC 8824-1 clause on
- * GeneralizedTime.
- * </p><p>
- * <b>11.7.2</b> The seconds element shall always be present.
- * </p>
- * <p>
- * <b>11.7.3</b> The fractional-seconds elements, if present,
- * shall omit all trailing zeros; if the elements correspond to 0,
- * they shall be wholly omitted, and the decimal point element also
- * shall be omitted.
- */
+/// <summary>Base class representing the ASN.1 GeneralizedTime type.</summary>
+/// <remarks>
+/// <para>
+/// The main difference between these and UTC time is a 4 digit year.
+/// </para>
+/// <para>
+/// One second resolution date+time on UTC timezone (Z)
+/// with 4 digit year (valid from 0001 to 9999).
+/// </para><para>
+/// Timestamp format is:  yyyymmddHHMMSS'Z'
+/// </para><para>
+/// X.690
+/// This is what is called "restricted string",
+/// and it uses ASCII characters to encode digits and supplemental data.
+///
+/// 11: Restrictions on BER employed by both CER and DER
+/// 11.7 GeneralizedTime
+/// </para><para>
+/// 11.7.1 The encoding shall terminate with a "Z",
+/// as described in the ITU-T Rec. X.680 | ISO/IEC 8824-1 clause on
+/// GeneralizedTime.
+/// </para><para>
+/// 11.7.2 The seconds element shall always be present.
+/// </para>
+/// <para>
+/// 11.7.3 The fractional-seconds elements, if present,
+/// shall omit all trailing zeros; if the elements correspond to 0,
+/// they shall be wholly omitted, and the decimal point element also
+/// shall be omitted.</para>
+/// </remarks>
 public partial class Asn1GeneralizedTime : Asn1Object {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -45,15 +45,12 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1GeneralizedTime), IBerTags.GENERALIZED_TIME);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1GeneralizedTime), IBerTags.GeneralizedTime);
 
-	/*
-	 * return a generalized time from the passed in object
-	 *
-	 * @param obj an ASN1GeneralizedTime or an object that can be converted into one.
-	 * @return an ASN1GeneralizedTime instance, or null.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>return a generalized time from the passed in object</summary>
+	/// <param name="obj">an ASN1GeneralizedTime or an object that can be converted into one.</param>
+	/// <returns>an ASN1GeneralizedTime instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1GeneralizedTime GetInstance(object obj) {
 		if (obj == null || obj is Asn1GeneralizedTime) {
 			return (Asn1GeneralizedTime)obj;
@@ -75,15 +72,14 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * return a Generalized Time object from a tagged object.
-	 *
-	 * @param taggedObject the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly tagged false
-	 *                     otherwise.
-	 * @return an ASN1GeneralizedTime instance.
-	 * @throws IllegalArgumentException if the tagged object cannot be converted.
-	 */
+	/// <summary>return a Generalized Time object from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly tagged false
+	///                     otherwise.
+	/// </param>
+	/// <returns>an ASN1GeneralizedTime instance.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the tagged object cannot be converted.</remarks>
 	public static Asn1GeneralizedTime GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1GeneralizedTime)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -94,15 +90,14 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 
 	internal readonly byte[] contents;
 
-	/*
-	 * The correct format for this is YYYYMMDDHHMMSS[.f]Z, or without the Z
-	 * for local time, or Z+-HHMM on the end, for difference between local
-	 * time and UTC time. The fractional second amount f must consist of at
-	 * least one number with trailing zeroes removed.
-	 *
-	 * @param time the time string.
-	 * @throws IllegalArgumentException if String is an illegal format.
-	 */
+	/// <summary>
+	/// The correct format for this is YYYYMMDDHHMMSS[.f]Z, or without the Z
+	/// for local time, or Z+-HHMM on the end, for difference between local
+	/// time and UTC time. The fractional second amount f must consist of at
+	/// least one number with trailing zeroes removed.
+	/// </summary>
+	/// <param name="time">the time string.</param>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if String is an illegal format.</remarks>
 	public Asn1GeneralizedTime(string time) {
 		this.contents = global::Org.BouncyCastle.Utilities.Strings.ToByteArray(time);
 		try {
@@ -113,28 +108,24 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 		}
 	}
 
-	/*
-	 * Base constructor from a java.util.date object
-	 *
-	 * @param time a date object representing the time of interest.
-	 */
+	/// <summary>Base constructor from a java.util.date object</summary>
+	/// <param name="time">a date object representing the time of interest.</param>
 	public Asn1GeneralizedTime(System.DateTime time) {
 		this.contents = System.Text.Encoding.ASCII.GetBytes(time.ToUniversalTime().ToString("yyyyMMddHHmmss.FFFFFFFK", System.Globalization.CultureInfo.InvariantCulture));
 	}
 
-	/*
-	 * Base constructor from a {@link Date} and an explicit {@link Locale}. The {@code locale}
-	 * selects the calendar used by the underlying {@link SimpleDateFormat}. Most callers
-	 * should prefer the simple {@link #ASN1GeneralizedTime(Date)} form, which always formats
-	 * under an English Gregorian locale (so the encoded year is the spec-mandated Gregorian
-	 * one regardless of {@link Locale#getDefault()}, including on JVMs whose default uses a
-	 * non-Gregorian calendar such as Thai Buddhist {@code th_TH_TH_#u-nu-thai} or Japanese
-	 * Imperial {@code ja_JP_JP_#u-ca-japanese}). Reach for this {@code (Date, Locale)} form
-	 * only when you need explicit control over the formatter's calendar.
-	 *
-	 * @param time a date object representing the time of interest.
-	 * @param locale the Locale whose calendar the underlying SimpleDateFormat should use.
-	 */
+	/// <summary>
+	/// Base constructor from a <c>Date</c> and an explicit <c>Locale</c>. The <c>locale</c>
+	/// selects the calendar used by the underlying <c>SimpleDateFormat</c>. Most callers
+	/// should prefer the simple <see cref="Asn1GeneralizedTime"/> form, which always formats
+	/// under an English Gregorian locale (so the encoded year is the spec-mandated Gregorian
+	/// one regardless of <c>Locale.getDefault()</c>, including on JVMs whose default uses a
+	/// non-Gregorian calendar such as Thai Buddhist <c>th_TH_TH_#u-nu-thai</c> or Japanese
+	/// Imperial <c>ja_JP_JP_#u-ca-japanese</c>). Reach for this <c>(Date, Locale)</c> form
+	/// only when you need explicit control over the formatter's calendar.
+	/// </summary>
+	/// <param name="time">a date object representing the time of interest.</param>
+	/// <param name="locale">the Locale whose calendar the underlying SimpleDateFormat should use.</param>
 	public Asn1GeneralizedTime(Date time, Locale locale) {
 		SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMddHHmmss'Z'", locale);
 		dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
@@ -151,57 +142,57 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 		}
 	}
 
-	/*
-	 * Return the time.
-	 *
-	 * @return The time string as it appeared in the encoded object.
-	 */
+	/// <summary>Return the time.</summary>
+	/// <returns>The time string as it appeared in the encoded object.</returns>
 	public virtual string TimeString {
 		get {
 			return global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
 		}
 	}
 
-	/*
-	 * return the time - always in the form of
-	 * YYYYMMDDhhmmssGMT(+hh:mm|-hh:mm).
-	 * <p>
-	 * Normally in a certificate we would expect "Z" rather than "GMT",
-	 * however adding the "GMT" means we can just use:
-	 * <pre>
-	 *     dateF = new SimpleDateFormat("yyyyMMddHHmmssz");
-	 * </pre>
-	 * To read in the time and get a date which is compatible with our local
-	 * time zone.
-	 * @return a String representation of the time.
-	 */
-	public virtual string GetTime() {
-		string stime = global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
-		//
-		// standardise the format.
-		//
-		if (stime[stime.Length - 1] == 'Z') {
-			return stime.SubstringTo(0, stime.Length - 1) + "GMT+00:00";
+	/// <summary>
+	/// return the time - always in the form of
+	/// YYYYMMDDhhmmssGMT(+hh:mm|-hh:mm).
+	/// </summary>
+	/// <value>a String representation of the time.</value>
+	/// <remarks>
+	/// Normally in a certificate we would expect "Z" rather than "GMT",
+	/// however adding the "GMT" means we can just use:
+	/// <code>
+	///     dateF = new SimpleDateFormat("yyyyMMddHHmmssz");
+	/// </code>
+	/// To read in the time and get a date which is compatible with our local
+	/// time zone.
+	/// </remarks>
+	public virtual string Time {
+		get {
+			string stime = global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
+			//
+			// standardise the format.
+			//
+			if (stime[stime.Length - 1] == 'Z') {
+				return stime.SubstringTo(0, stime.Length - 1) + "GMT+00:00";
+			}
+			else {
+				int signPos = stime.Length - 6;
+				char sign = stime[signPos];
+				if ((sign == '-' || sign == '+') && stime.IndexOfOrdinal("GMT") == signPos - 3) {
+					// already a GMT string!
+					return stime;
+				}
+				signPos = stime.Length - 5;
+				sign = stime[signPos];
+				if (sign == '-' || sign == '+') {
+					return stime.SubstringTo(0, signPos) + "GMT" + stime.SubstringTo(signPos, signPos + 3) + ":" + stime.Substring(signPos + 3);
+				}
+				signPos = stime.Length - 3;
+				sign = stime[signPos];
+				if (sign == '-' || sign == '+') {
+					return stime.SubstringTo(0, signPos) + "GMT" + stime.Substring(signPos) + ":00";
+				}
+			}
+			return stime + CalculateGMTOffset(stime);
 		}
-		else {
-			int signPos = stime.Length - 6;
-			char sign = stime[signPos];
-			if ((sign == '-' || sign == '+') && stime.IndexOfOrdinal("GMT") == signPos - 3) {
-				// already a GMT string!
-				return stime;
-			}
-			signPos = stime.Length - 5;
-			sign = stime[signPos];
-			if (sign == '-' || sign == '+') {
-				return stime.SubstringTo(0, signPos) + "GMT" + stime.SubstringTo(signPos, signPos + 3) + ":" + stime.Substring(signPos + 3);
-			}
-			signPos = stime.Length - 3;
-			sign = stime[signPos];
-			if (sign == '-' || sign == '+') {
-				return stime.SubstringTo(0, signPos) + "GMT" + stime.Substring(signPos) + ":00";
-			}
-		}
-		return stime + CalculateGMTOffset(stime);
 	}
 
 	private string CalculateGMTOffset(string stime) {
@@ -281,48 +272,50 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 		return Integer.ToString(time);
 	}
 
-	public virtual Date GetDate() {
-		SimpleDateFormat dateF;
-		string stime = global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
-		string d = stime;
-		if (stime.EndsWithOrdinal("Z")) {
-			if (HasFractionalSeconds()) {
-				dateF = new SimpleDateFormat("yyyyMMddHHmmss.SSS'Z'", LocaleUtil.EN_Locale);
+	public virtual Date Date {
+		get {
+			SimpleDateFormat dateF;
+			string stime = global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
+			string d = stime;
+			if (stime.EndsWithOrdinal("Z")) {
+				if (HasFractionalSeconds()) {
+					dateF = new SimpleDateFormat("yyyyMMddHHmmss.SSS'Z'", LocaleUtil.EN_Locale);
+				}
+				else if (HasSeconds()) {
+					dateF = new SimpleDateFormat("yyyyMMddHHmmss'Z'", LocaleUtil.EN_Locale);
+				}
+				else if (HasMinutes()) {
+					dateF = new SimpleDateFormat("yyyyMMddHHmm'Z'", LocaleUtil.EN_Locale);
+				}
+				else {
+					dateF = new SimpleDateFormat("yyyyMMddHH'Z'", LocaleUtil.EN_Locale);
+				}
+				dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
 			}
-			else if (HasSeconds()) {
-				dateF = new SimpleDateFormat("yyyyMMddHHmmss'Z'", LocaleUtil.EN_Locale);
-			}
-			else if (HasMinutes()) {
-				dateF = new SimpleDateFormat("yyyyMMddHHmm'Z'", LocaleUtil.EN_Locale);
-			}
-			else {
-				dateF = new SimpleDateFormat("yyyyMMddHH'Z'", LocaleUtil.EN_Locale);
-			}
-			dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
-		}
-		else if (stime.IndexOfOrdinal('-') > 0 || stime.IndexOfOrdinal('+') > 0) {
-			d = this.GetTime();
-			dateF = CalculateGMTDateFormat();
-		}
-		else {
-			if (HasFractionalSeconds()) {
-				dateF = new SimpleDateFormat("yyyyMMddHHmmss.SSS", LocaleUtil.EN_Locale);
-			}
-			else if (HasSeconds()) {
-				dateF = new SimpleDateFormat("yyyyMMddHHmmss", LocaleUtil.EN_Locale);
-			}
-			else if (HasMinutes()) {
-				dateF = new SimpleDateFormat("yyyyMMddHHmm", LocaleUtil.EN_Locale);
+			else if (stime.IndexOfOrdinal('-') > 0 || stime.IndexOfOrdinal('+') > 0) {
+				d = this.Time;
+				dateF = CalculateGMTDateFormat();
 			}
 			else {
-				dateF = new SimpleDateFormat("yyyyMMddHH", LocaleUtil.EN_Locale);
+				if (HasFractionalSeconds()) {
+					dateF = new SimpleDateFormat("yyyyMMddHHmmss.SSS", LocaleUtil.EN_Locale);
+				}
+				else if (HasSeconds()) {
+					dateF = new SimpleDateFormat("yyyyMMddHHmmss", LocaleUtil.EN_Locale);
+				}
+				else if (HasMinutes()) {
+					dateF = new SimpleDateFormat("yyyyMMddHHmm", LocaleUtil.EN_Locale);
+				}
+				else {
+					dateF = new SimpleDateFormat("yyyyMMddHH", LocaleUtil.EN_Locale);
+				}
+				dateF.SetTimeZone(new SimpleTimeZone(0, TimeZone.GetDefault().GetID()));
 			}
-			dateF.SetTimeZone(new SimpleTimeZone(0, TimeZone.GetDefault().GetID()));
+			if (HasFractionalSeconds()) {
+				d = PruneFractionalSeconds(d);
+			}
+			return dateF.Parse(d);
 		}
-		if (HasFractionalSeconds()) {
-			d = PruneFractionalSeconds(d);
-		}
-		return dateF.Parse(d);
 	}
 
 	protected virtual bool HasFractionalSeconds() {
@@ -357,7 +350,7 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.GENERALIZED_TIME, contents);
+		@out.WriteEncodingDL(withTag, IBerTags.GeneralizedTime, contents);
 	}
 
 	internal override Asn1Object ToDERObject() {
@@ -367,7 +360,7 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 		// / RFC 5280 sec. 4.1.2.5.2. Setting Properties.ASN1_ALLOW_NON_DER_TIME to "false"
 		// enforces that on write to a DEROutputStream (default "true"/unset preserves the
 		// historical pass-through).
-		if (!Properties.IsOverrideSet(Properties.ASN1_ALLOW_NON_DER_TIME, true) && !IsDERGeneralizedTime(contents)) {
+		if (!Properties.IsOverrideSet(Properties.Asn1AllowNonDerTime, true) && !IsDERGeneralizedTime(contents)) {
 			throw new DerEncodingException("cannot emit GeneralizedTime as DER: not in DER format (see Properties.ASN1_ALLOW_NON_DER_TIME)");
 		}
 		return new DerGeneralizedTime(contents);
@@ -397,11 +390,11 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 		return new Asn1GeneralizedTime(contents);
 	}
 
-	/*
-	 * DER GeneralizedTime (X.690 sec. 11.7): the seconds element is always present, the value
-	 * is terminated by "Z", and any fractional-seconds component uses a "." separator with no
-	 * trailing zeros, i.e. "YYYYMMDDHHMMSSZ" or "YYYYMMDDHHMMSS.f...Z".
-	 */
+	/// <summary>
+	/// DER GeneralizedTime (X.690 sec. 11.7): the seconds element is always present, the value
+	/// is terminated by "Z", and any fractional-seconds component uses a "." separator with no
+	/// trailing zeros, i.e. "YYYYMMDDHHMMSSZ" or "YYYYMMDDHHMMSS.f...Z".
+	/// </summary>
 	private static bool IsDERGeneralizedTime(byte[] contents) {
 		int len = contents.Length;
 		if (len < 15 || contents[len - 1] != 'Z') {

@@ -6,23 +6,18 @@ using Srp6Group = Org.BouncyCastle.Tls.Crypto.Srp6Group;
 using Srp6StandardGroups = Org.BouncyCastle.Tls.Crypto.Srp6StandardGroups;
 using TlsSrpConfig = Org.BouncyCastle.Tls.Crypto.TlsSrpConfig;
 
-public partial class DefaultTlsSrpConfigVerifier : TlsSrpConfigVerifier {
+public partial class DefaultTlsSrpConfigVerifier : ITlsSrpConfigVerifier {
 	private static readonly Vector<object> DEFAULT_GROUPS;
 
 	// Vector is (SRP6Group)
 	protected readonly Vector<object> m_groups;
 
-	/*
-	 * Accept only the group parameters specified in RFC 5054 Appendix A.
-	 */
+	/// <summary>Accept only the group parameters specified in RFC 5054 Appendix A.</summary>
 	public DefaultTlsSrpConfigVerifier() : this(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.Crypto.Srp6Group>(DEFAULT_GROUPS)) {
 	}
 
-	/*
-	 * Specify a custom set of acceptable group parameters.
-	 *
-	 * @param groups a {@link Vector} of acceptable {@link SRP6Group}.
-	 */
+	/// <summary>Specify a custom set of acceptable group parameters.</summary>
+	/// <param name="groups">a <c>Vector</c> of acceptable <see cref="Srp6Group"/>.</param>
 	public DefaultTlsSrpConfigVerifier(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.Crypto.Srp6Group> groups) {
 		Vector<object> groups_ = Org.BouncyCastle.Sharpen.NetCollections.From(groups, (Vector<object>)null);
 		this.m_groups = new Vector<object>(groups_);
@@ -38,7 +33,7 @@ public partial class DefaultTlsSrpConfigVerifier : TlsSrpConfigVerifier {
 	}
 
 	protected virtual bool AreGroupsEqual(TlsSrpConfig a, Srp6Group b) {
-		BigInteger[] ng = a.GetExplicitNG();
+		BigInteger[] ng = a.ExplicitNG;
 		return AreParametersEqual(ng[0], b.N) && AreParametersEqual(ng[1], b.G);
 	}
 

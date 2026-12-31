@@ -155,8 +155,8 @@ namespace Org.BouncyCastle.Math.EC
         {
             switch (CoordinateSystem)
             {
-            case COORD_LAMBDA_AFFINE:
-            case COORD_LAMBDA_PROJECTIVE:
+            case CoordLambdaAffine:
+            case CoordLambdaProjective:
                 return z.Add(xp);
             default:
                 return z.Multiply(xp);

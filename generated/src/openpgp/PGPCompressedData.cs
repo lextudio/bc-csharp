@@ -9,37 +9,28 @@ using IPacketTags = Org.BouncyCastle.Bcpg.IPacketTags;
 using Packet = Org.BouncyCastle.Bcpg.Packet;
 using StreamOverflowException = Org.BouncyCastle.Utilities.IO.StreamOverflowException;
 
-/*
- * A PGP compressed data object.
- */
+/// <summary>A PGP compressed data object.</summary>
 public partial class PgpCompressedData : ICompressionAlgorithmTags {
 	internal CompressedDataPacket data;
 
-	/*
-	 * Construct a PGP compressed data object from the passed in byte array.
-	 *
-	 * @param encData an encoding of PGP compressed data.
-	 * @throws IOException if an error occurs reading from the PGP input.
-	 */
-	public PgpCompressedData(byte[] encData) : this(Utilities.CreateBcpgInputStream(new ByteArrayInputStream(encData), (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.COMPRESSED_DATA))) {
+	/// <summary>Construct a PGP compressed data object from the passed in byte array.</summary>
+	/// <param name="encData">an encoding of PGP compressed data.</param>
+	/// <remarks>Throws <c>IOException</c> if an error occurs reading from the PGP input.</remarks>
+	public PgpCompressedData(byte[] encData) : this(Utilities.CreateBcpgInputStream(new ByteArrayInputStream(encData), (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.CompressedData))) {
 	}
 
-	/*
-	 * Construct a PGP compressed data object from the passed in input stream.
-	 *
-	 * @param inStream an input stream containing an encoding of PGP compressed data.
-	 * @throws IOException if an error occurs reading from the PGP input.
-	 */
-	public PgpCompressedData(InputStream inStream) : this(Utilities.CreateBcpgInputStream(inStream, (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.COMPRESSED_DATA))) {
+	/// <summary>Construct a PGP compressed data object from the passed in input stream.</summary>
+	/// <param name="inStream">an input stream containing an encoding of PGP compressed data.</param>
+	/// <remarks>Throws <c>IOException</c> if an error occurs reading from the PGP input.</remarks>
+	public PgpCompressedData(InputStream inStream) : this(Utilities.CreateBcpgInputStream(inStream, (global::Org.BouncyCastle.Bcpg.PacketTag)(IPacketTags.CompressedData))) {
 	}
 
-	/*
-	 * Construct a compressed data object, reading a single {@link PacketTags#COMPRESSED_DATA}
-	 * packet from the stream.
-	 *
-	 * @param pIn a PGP input stream, with a compressed data packet as the current packet.
-	 * @throws IOException if an error occurs reading the packet from the stream.
-	 */
+	/// <summary>
+	/// Construct a compressed data object, reading a single <see cref="IPacketTags.CompressedData"/>
+	/// packet from the stream.
+	/// </summary>
+	/// <param name="pIn">a PGP input stream, with a compressed data packet as the current packet.</param>
+	/// <remarks>Throws <c>IOException</c> if an error occurs reading the packet from the stream.</remarks>
 	public PgpCompressedData(BcpgInputStream pIn) {
 		Packet packet = pIn.ReadPacket();
 		if (!(packet is CompressedDataPacket)) {
@@ -48,63 +39,62 @@ public partial class PgpCompressedData : ICompressionAlgorithmTags {
 		data = (CompressedDataPacket)packet;
 	}
 
-	/*
-	 * Return the {@link CompressionAlgorithmTags compression algorithm} used for this packet.
-	 *
-	 * @return the compression algorithm code
-	 */
+	/// <summary>
+	/// Return the <see cref="ICompressionAlgorithmTags">compression algorithm</see> used for this packet.
+	/// </summary>
+	/// <returns>the compression algorithm code</returns>
 	public virtual global::Org.BouncyCastle.Bcpg.CompressionAlgorithmTag Algorithm {
 		get {
 			return (global::Org.BouncyCastle.Bcpg.CompressionAlgorithmTag)(((int)data.Algorithm));
 		}
 	}
 
-	/*
-	 * Return the raw input stream contained in the object.
-	 * <p>
-	 * Note that this stream is shared with the decompression stream, so consuming the returned
-	 * stream will affect decompression.
-	 * </p>
-	 * @return the raw data in the compressed data packet.
-	 */
-	public virtual System.IO.Stream GetInputStream() {
-		return data.GetInputStream();
+	/// <summary>Return the raw input stream contained in the object.</summary>
+	/// <value>the raw data in the compressed data packet.</value>
+	/// <remarks>
+	/// Note that this stream is shared with the decompression stream, so consuming the returned
+	/// stream will affect decompression.
+	/// </remarks>
+	public virtual System.IO.Stream InputStream {
+		get {
+			return data.InputStream;
+		}
 	}
 
-	/*
-	 * Return an input stream that decompresses and returns data in the compressed packet.
-	 * <p>
-	 * The OpenPGP compressed data packet carries no decompressed-length field, so the returned
-	 * stream is unbounded: a small compressed packet can expand into an arbitrarily large amount
-	 * of data (a "decompression bomb"). When processing untrusted input, a caller that buffers
-	 * the full decompressed output should bound it &mdash; by reading incrementally, or by using
-	 * {@link #getDataStream(long)} to cap the number of decompressed bytes.
-	 * </p>
-	 *
-	 * @return a stream over the uncompressed data.
-	 * @throws PGPException if an error occurs constructing the decompression stream.
-	 */
-	public virtual System.IO.Stream GetDataStream() {
-		return CreateDataStream();
+	/// <summary>Return an input stream that decompresses and returns data in the compressed packet.</summary>
+	/// <value>a stream over the uncompressed data.</value>
+	/// <exception cref="PgpException">if an error occurs constructing the decompression stream.</exception>
+	/// <remarks>
+	/// The OpenPGP compressed data packet carries no decompressed-length field, so the returned
+	/// stream is unbounded: a small compressed packet can expand into an arbitrarily large amount
+	/// of data (a "decompression bomb"). When processing untrusted input, a caller that buffers
+	/// the full decompressed output should bound it — by reading incrementally, or by using
+	/// <see cref="PgpCompressedData.DataStream"/> to cap the number of decompressed bytes.
+	/// </remarks>
+	public virtual System.IO.Stream DataStream {
+		get {
+			return CreateDataStream();
+		}
 	}
 
-	/*
-	 * Return an input stream that decompresses and returns data in the compressed packet,
-	 * failing with a {@link StreamOverflowException} (an {@link IOException}) once more than
-	 * {@code limit} decompressed bytes have been read. This caps the "decompression bomb"
-	 * amplification of an untrusted compressed packet for callers that buffer the decompressed
-	 * output.
-	 * <p>
-	 * The limit applies to the decompressed byte count. For BZIP2 the underlying decompressor
-	 * still allocates its fixed working buffers &mdash; sized by the packet's block-size header,
-	 * up to ~4.5MB &mdash; when the stream is constructed, independently of this limit.
-	 * </p>
-	 *
-	 * @param limit the maximum number of decompressed bytes that may be read, or a negative
-	 *              value for no limit (equivalent to {@link #getDataStream()}).
-	 * @return a stream over the uncompressed data, bounded to {@code limit} bytes.
-	 * @throws PGPException if an error occurs constructing the decompression stream.
-	 */
+	/// <summary>
+	/// Return an input stream that decompresses and returns data in the compressed packet,
+	/// failing with a <see cref="StreamOverflowException"/> (an <c>IOException</c>) once more than
+	/// <c>limit</c> decompressed bytes have been read. This caps the "decompression bomb"
+	/// amplification of an untrusted compressed packet for callers that buffer the decompressed
+	/// output.
+	/// </summary>
+	/// <param name="limit">
+	/// the maximum number of decompressed bytes that may be read, or a negative
+	///              value for no limit (equivalent to <see cref="PgpCompressedData.DataStream"/>).
+	/// </param>
+	/// <returns>a stream over the uncompressed data, bounded to <c>limit</c> bytes.</returns>
+	/// <exception cref="PgpException">if an error occurs constructing the decompression stream.</exception>
+	/// <remarks>
+	/// The limit applies to the decompressed byte count. For BZIP2 the underlying decompressor
+	/// still allocates its fixed working buffers — sized by the packet's block-size header,
+	/// up to ~4.5MB — when the stream is constructed, independently of this limit.
+	/// </remarks>
 	public virtual System.IO.Stream GetDataStream(long limit) {
 		InputStream dataIn = CreateDataStream();
 		if (limit < 0) {
@@ -184,18 +174,18 @@ public partial class PgpCompressedData : ICompressionAlgorithmTags {
 	}
 
 	private InputStream CreateDataStream() {
-		if (((int)this.Algorithm) == ICompressionAlgorithmTags.UNCOMPRESSED) {
-			return Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream());
+		if (((int)this.Algorithm) == ICompressionAlgorithmTags.Uncompressed) {
+			return Org.BouncyCastle.Sharpen.InputStream.From(this.InputStream);
 		}
-		if (((int)this.Algorithm) == ICompressionAlgorithmTags.ZIP) {
-			return new InflaterInputStream_1(this, Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream()), new Inflater(true));
+		if (((int)this.Algorithm) == ICompressionAlgorithmTags.Zip) {
+			return new InflaterInputStream_1(this, Org.BouncyCastle.Sharpen.InputStream.From(this.InputStream), new Inflater(true));
 		}
-		if (((int)this.Algorithm) == ICompressionAlgorithmTags.ZLIB) {
-			return new InflaterInputStream_2(this, Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream()));
+		if (((int)this.Algorithm) == ICompressionAlgorithmTags.Zlib) {
+			return new InflaterInputStream_2(this, Org.BouncyCastle.Sharpen.InputStream.From(this.InputStream));
 		}
-		if (((int)this.Algorithm) == ICompressionAlgorithmTags.BZIP2) {
+		if (((int)this.Algorithm) == ICompressionAlgorithmTags.Bzip2) {
 			try {
-				return new CBZip2InputStream(Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream()));
+				return new CBZip2InputStream(Org.BouncyCastle.Sharpen.InputStream.From(this.InputStream));
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("I/O problem with stream: " + Strings.Of(e), e);

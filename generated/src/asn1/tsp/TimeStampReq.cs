@@ -120,20 +120,20 @@ public partial class TimeStampReq : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * TimeStampReq ::= SEQUENCE  {
-	 *  version                      INTEGER  { v1(1) },
-	 *  messageImprint               MessageImprint,
-	 *    --a hash algorithm OID and the hash value of the data to be
-	 *    --time-stamped
-	 *  reqPolicy             TSAPolicyId              OPTIONAL,
-	 *  nonce                 INTEGER                  OPTIONAL,
-	 *  certReq               BOOLEAN                  DEFAULT FALSE,
-	 *  extensions            [0] IMPLICIT Extensions  OPTIONAL
-	 * }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// TimeStampReq ::= SEQUENCE  {
+	///  version                      INTEGER  { v1(1) },
+	///  messageImprint               MessageImprint,
+	///    --a hash algorithm OID and the hash value of the data to be
+	///    --time-stamped
+	///  reqPolicy             TSAPolicyId              OPTIONAL,
+	///  nonce                 INTEGER                  OPTIONAL,
+	///  certReq               BOOLEAN                  DEFAULT FALSE,
+	///  extensions            [0] IMPLICIT Extensions  OPTIONAL
+	/// }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(6);
 		v.Add(version);

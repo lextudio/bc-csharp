@@ -25,7 +25,7 @@ using NtruLPRimePrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.NtruPrime.Ntr
 using NtruPlusPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Ntruplus.NtruPlusPrivateKeyParameters;
 using NtruPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Ntru.NtruPrivateKeyParameters;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
-using PqcObjectIdentifiers = Org.BouncyCastle.Pqc.Asn1.PqcObjectIdentifiers;
+using IPqcObjectIdentifiers = Org.BouncyCastle.Pqc.Asn1.IPqcObjectIdentifiers;
 using PrivateKeyInfo = Org.BouncyCastle.Asn1.Pkcs.PrivateKeyInfo;
 using QruovPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Qruov.QruovPrivateKeyParameters;
 using SDitHPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Sdith.SDitHPrivateKeyParameters;
@@ -39,42 +39,34 @@ using SphincsPlusPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.SphincsPlus.
 using SphincsPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Sphincs.SphincsPrivateKeyParameters;
 using UovPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Uov.UovPrivateKeyParameters;
 
-/*
- * Factory to create ASN.1 private key info objects from lightweight private keys.
- */
+/// <summary>Factory to create ASN.1 private key info objects from lightweight private keys.</summary>
 public partial class PrivateKeyInfoFactory {
 	private PrivateKeyInfoFactory() {
 	}
 
-	/*
-	 * Create a PrivateKeyInfo representation of a private key.
-	 *
-	 * @param privateKey the key to be encoded into the info object.
-	 * @return the appropriate PrivateKeyInfo
-	 * @throws java.io.IOException on an error encoding the key
-	 */
+	/// <summary>Create a PrivateKeyInfo representation of a private key.</summary>
+	/// <param name="privateKey">the key to be encoded into the info object.</param>
+	/// <returns>the appropriate PrivateKeyInfo</returns>
+	/// <remarks>Throws <c>java.io.IOException</c> on an error encoding the key</remarks>
 	public static PrivateKeyInfo CreatePrivateKeyInfo(AsymmetricKeyParameter privateKey) {
 		return CreatePrivateKeyInfo(privateKey, null);
 	}
 
-	/*
-	 * Create a PrivateKeyInfo representation of a private key with attributes.
-	 *
-	 * @param privateKey the key to be encoded into the info object.
-	 * @param attributes the set of attributes to be included.
-	 * @return the appropriate PrivateKeyInfo
-	 * @throws java.io.IOException on an error encoding the key
-	 */
+	/// <summary>Create a PrivateKeyInfo representation of a private key with attributes.</summary>
+	/// <param name="privateKey">the key to be encoded into the info object.</param>
+	/// <param name="attributes">the set of attributes to be included.</param>
+	/// <returns>the appropriate PrivateKeyInfo</returns>
+	/// <remarks>Throws <c>java.io.IOException</c> on an error encoding the key</remarks>
 	public static PrivateKeyInfo CreatePrivateKeyInfo(AsymmetricKeyParameter privateKey, Asn1Set attributes) {
 		if (privateKey is SphincsPrivateKeyParameters) {
 			SphincsPrivateKeyParameters @params = (SphincsPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(PqcObjectIdentifiers.sphincs256, new Sphincs256KeyParams(Utils.Sphincs256LookupTreeAlgID(@params.GetTreeDigest())));
-			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.GetKeyData()));
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPqcObjectIdentifiers.sphincs256, new Sphincs256KeyParams(Utils.Sphincs256LookupTreeAlgID(@params.GetTreeDigest())));
+			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.KeyData));
 		}
 		else if (privateKey is NHPrivateKeyParameters) {
 			NHPrivateKeyParameters @params = (NHPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(PqcObjectIdentifiers.newHope);
-			short[] privateKeyData = @params.GetSecData();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPqcObjectIdentifiers.newHope);
+			short[] privateKeyData = @params.SecData;
 			byte[] octets = new byte[privateKeyData.Length * 2];
 			for (int i = 0; i != privateKeyData.Length; i++) {
 				Pack.ShortToLittleEndian(privateKeyData[i], octets, i * 2);
@@ -102,24 +94,24 @@ public partial class PrivateKeyInfoFactory {
 			FalconPrivateKeyParameters @params = (FalconPrivateKeyParameters)privateKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.FalconOidLookup(@params.Parameters));
 			FalconPublicKey falconPub = new FalconPublicKey(@params.GetPublicKey());
-			FalconPrivateKey falconPriv = new FalconPrivateKey(0, @params.GetSpolyLittleF(), @params.GetG(), @params.GetSpolyBigF(), falconPub);
+			FalconPrivateKey falconPriv = new FalconPrivateKey(0, @params.SpolyLittleF, @params.GetG(), @params.SpolyBigF, falconPub);
 			return new PrivateKeyInfo(algorithmIdentifier, falconPriv, attributes);
 		}
 		else if (privateKey is NtruLPRimePrivateKeyParameters) {
 			NtruLPRimePrivateKeyParameters @params = (NtruLPRimePrivateKeyParameters)privateKey;
 			Asn1EncodableVector v = new Asn1EncodableVector();
-			v.Add(new DerOctetString(@params.GetEnca()));
+			v.Add(new DerOctetString(@params.Enca));
 			v.Add(new DerOctetString(@params.GetPk()));
 			v.Add(new DerOctetString(@params.GetRho()));
-			v.Add(new DerOctetString(@params.GetHash()));
+			v.Add(new DerOctetString(@params.Hash));
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.NtrulprimeOidLookup(@params.Parameters));
 			return new PrivateKeyInfo(algorithmIdentifier, new DerSequence(v), attributes);
 		}
 		else if (privateKey is SNtruPrimePrivateKeyParameters) {
 			SNtruPrimePrivateKeyParameters @params = (SNtruPrimePrivateKeyParameters)privateKey;
 			Asn1EncodableVector v = new Asn1EncodableVector();
-			v.Add(new DerOctetString(@params.GetF()));
-			v.Add(new DerOctetString(@params.GetGinv()));
+			v.Add(new DerOctetString(@params.F));
+			v.Add(new DerOctetString(@params.Ginv));
 			v.Add(new DerOctetString(@params.GetPk()));
 			v.Add(new DerOctetString(@params.GetRho()));
 			v.Add(new DerOctetString(@params.GetHash()));

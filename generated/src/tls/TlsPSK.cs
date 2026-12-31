@@ -1,12 +1,12 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-public partial interface TlsPsk {
+public partial interface ITlsPsk {
 	byte[] Identity { get; }
 
-	TlsSecret Key { get; }
+	ITlsSecret Key { get; }
 
 	int PrfAlgorithm { get; }
 }

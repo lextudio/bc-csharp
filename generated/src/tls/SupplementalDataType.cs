@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 4680
- */
+/// <summary>RFC 4680</summary>
 public partial class SupplementalDataType {
 	/*
 	 * RFC 4681

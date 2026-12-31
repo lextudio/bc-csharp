@@ -121,7 +121,7 @@ namespace Org.BouncyCastle.Pkix
 
                 if (dpName.Type == DistributionPointName.FullName)
                 {
-                    GeneralName[] genNames = GeneralNames.GetInstance(dpName.Name).GetNames();
+                    GeneralName[] genNames = GeneralNames.GetInstance(dpName.Name).Names;
                     for (int j = 0; j < genNames.Length; j++)
                     {
                         names.Add(genNames[j]);
@@ -154,13 +154,13 @@ namespace Org.BouncyCastle.Pkix
                     GeneralName[] genNames = null;
                     if (dpName.Type == DistributionPointName.FullName)
                     {
-                        genNames = GeneralNames.GetInstance(dpName.Name).GetNames();
+                        genNames = GeneralNames.GetInstance(dpName.Name).Names;
                     }
                     if (dpName.Type == DistributionPointName.NameRelativeToCrlIssuer)
                     {
                         if (dp.CrlIssuer != null)
                         {
-                            genNames = dp.CrlIssuer.GetNames();
+                            genNames = dp.CrlIssuer.Names;
                         }
                         else
                         {
@@ -219,7 +219,7 @@ namespace Org.BouncyCastle.Pkix
                         throw new Exception("Either the cRLIssuer or the distributionPoint field must "
                             + "be contained in DistributionPoint.");
                     }
-                    GeneralName[] genNames = dp.CrlIssuer.GetNames();
+                    GeneralName[] genNames = dp.CrlIssuer.Names;
                     for (int j = 0; j < genNames.Length; j++)
                     {
                         if (names.Contains(genNames[j]))
@@ -252,7 +252,7 @@ namespace Org.BouncyCastle.Pkix
 
             if (cert is X509Certificate)
             {
-                if (bc != null && bc.IsCA())
+                if (bc != null && bc.IsCA)
                 {
                     // (b) (2) (ii)
                     if (idp.OnlyContainsUserCerts)
@@ -335,7 +335,7 @@ namespace Org.BouncyCastle.Pkix
             GeneralNames altName;
             try
             {
-                altName = cert.GetSubjectAlternativeNameExtension();
+                altName = cert.SubjectAlternativeNameExtension;
             }
             catch (Exception e)
             {
@@ -362,7 +362,7 @@ namespace Org.BouncyCastle.Pkix
                 GeneralName[] genNames;
                 try
                 {
-                    genNames = altName.GetNames();
+                    genNames = altName.Names;
                 }
                 catch (Exception e)
                 {
@@ -612,7 +612,7 @@ namespace Org.BouncyCastle.Pkix
             bool matchIssuer = false;
             if (dp.CrlIssuer != null)
             {
-                GeneralName[] genNames = dp.CrlIssuer.GetNames();
+                GeneralName[] genNames = dp.CrlIssuer.Names;
                 for (int j = 0; j < genNames.Length; j++)
                 {
                     if (genNames[j].TagNo == GeneralName.DirectoryName)
@@ -722,7 +722,7 @@ namespace Org.BouncyCastle.Pkix
 
             try
             {
-                CollectionUtilities.CollectMatches(signingCerts, certSelector, pkixParams.GetStoresCert());
+                CollectionUtilities.CollectMatches(signingCerts, certSelector, pkixParams.StoresCert);
             }
             catch (Exception e)
             {
@@ -758,7 +758,7 @@ namespace Org.BouncyCastle.Pkix
                 if (!CrlSignerEnter(signingCert))
                 {
                     validCerts.Add(signingCert);
-                    validKeys.Add(signingCert.GetPublicKey());
+                    validKeys.Add(signingCert.PublicKey);
                     continue;
                 }
 
@@ -770,7 +770,7 @@ namespace Org.BouncyCastle.Pkix
                     certSelector.Certificate = signingCert;
 
                     PkixBuilderParameters parameters = PkixBuilderParameters.GetInstance(pkixParams);
-                    parameters.SetTargetConstraintsCert(certSelector);
+                    parameters.TargetConstraintsCert = certSelector;
 
                     /*
                      * if signingCert is placed not higher on the cert path a
@@ -819,7 +819,7 @@ namespace Org.BouncyCastle.Pkix
             for (int i = 0; i < validCerts.Count; i++)
             {
                 X509Certificate signCert = validCerts[i];
-                bool[] keyUsage = signCert.GetKeyUsage();
+                bool[] keyUsage = signCert.KeyUsage;
 
                 if (keyUsage != null && (keyUsage.Length <= CRL_SIGN || !keyUsage[CRL_SIGN]))
                 {
@@ -1079,7 +1079,7 @@ namespace Org.BouncyCastle.Pkix
                 DistributionPoint[] dps;
                 try
                 {
-                    dps = crlDP.GetDistributionPoints();
+                    dps = crlDP.DistributionPoints;
                 }
                 catch (Exception e)
                 {
@@ -1620,7 +1620,7 @@ namespace Org.BouncyCastle.Pkix
                     PkixCertPathValidatorReason.NotCACertificate);
             }
 
-            if (!bc.IsCA())
+            if (!bc.IsCA)
             {
                 throw new PkixCertPathValidatorException("Not a CA certificate", null, index,
                     PkixCertPathValidatorReason.NotCACertificate);
@@ -1653,7 +1653,7 @@ namespace Org.BouncyCastle.Pkix
         internal static int PrepareNextCertM(PkixCertPath certPath, int index, int maxPathLength,
             BasicConstraints caBasicConstraints)
         {
-            Debug.Assert(caBasicConstraints != null && caBasicConstraints.IsCA());
+            Debug.Assert(caBasicConstraints != null && caBasicConstraints.IsCA);
 
             //
             // (m)
@@ -1670,7 +1670,7 @@ namespace Org.BouncyCastle.Pkix
             //
             // (n)
             //
-            bool[] keyUsage = cert.GetKeyUsage();
+            bool[] keyUsage = cert.KeyUsage;
 
             if (keyUsage != null && (keyUsage.Length <= KEY_CERT_SIGN || !keyUsage[KEY_CERT_SIGN]))
             {
@@ -2108,14 +2108,14 @@ namespace Org.BouncyCastle.Pkix
                 //if (!rdn.ContainsAttributeType(X509Name.EmailAddress))
                 //    continue;
 
-                foreach (AttributeTypeAndValue tv in rdn.GetTypesAndValues())
+                foreach (AttributeTypeAndValue tv in rdn.TypesAndValues)
                 {
                     if (!X509Name.EmailAddress.Equals(tv.Type))
                         continue;
 
                     if (tv.Value.ToAsn1Object() is IAsn1String asn1String)
                     {
-                        result.Add(asn1String.GetString());
+                        result.Add(asn1String.String);
                     }
                 }
             }

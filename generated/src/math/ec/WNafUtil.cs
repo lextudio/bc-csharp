@@ -6,10 +6,10 @@ using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
-using ECPointMap = Org.BouncyCastle.Math.EC.ECPointMap;
+using IECPointMap = Org.BouncyCastle.Math.EC.IECPointMap;
 
 public abstract partial class WNafUtilities {
-	public static readonly string PRECOMP_NAME = "bc_wnaf";
+	public static readonly string PrecompName = "bc_wnaf";
 
 	private static readonly int[] DEFAULT_WINDOW_SIZE_CUTOFFS = new int[] { 13, 41, 121, 337, 897, 2305 };
 
@@ -26,7 +26,7 @@ public abstract partial class WNafUtilities {
 			this.val_confWidth = val_confWidth;
 		}
 
-		public PreCompInfo Precompute(PreCompInfo existing) {
+		public IPreCompInfo Precompute(IPreCompInfo existing) {
 			WNafPreCompInfo existingWNaf = (existing is WNafPreCompInfo) ? (WNafPreCompInfo)existing : null;
 			if (null != existingWNaf && existingWNaf.ConfWidth == val_confWidth) {
 				existingWNaf.SetPromotionCountdown(0);
@@ -55,7 +55,7 @@ public abstract partial class WNafUtilities {
 		BigInteger n = c.Order;
 		int bits = (null == n) ? c.FieldSize + 1 : n.BitLength();
 		int confWidth = JavaMath.Min(MAX_WIDTH, GetWindowSize(bits) + 3);
-		c.Precompute(p, PRECOMP_NAME, new IPreCompCallback_1(confWidth));
+		c.Precompute(p, PrecompName, new IPreCompCallback_1(confWidth));
 	}
 
 	public static int[] GenerateCompactNaf(BigInteger k) {
@@ -199,18 +199,20 @@ public abstract partial class WNafUtilities {
 		return naf;
 	}
 
-	/*
-	 * Computes the Window NAF (non-adjacent Form) of an integer.
-	 * @param width The width <code>w</code> of the Window NAF. The width is
-	 * defined as the minimal number <code>w</code>, such that for any
-	 * <code>w</code> consecutive digits in the resulting representation, at
-	 * most one is non-zero.
-	 * @param k The integer of which the Window NAF is computed.
-	 * @return The Window NAF of the given width, such that the following holds:
-	 * <code>k = &sum;<sub>i=0</sub><sup>l-1</sup> k<sub>i</sub>2<sup>i</sup>
-	 * </code>, where the <code>k<sub>i</sub></code> denote the elements of the
-	 * returned <code>byte[]</code>.
-	 */
+	/// <summary>Computes the Window NAF (non-adjacent Form) of an integer.</summary>
+	/// <param name="width">
+	/// The width <c>w</c> of the Window NAF. The width is
+	/// defined as the minimal number <c>w</c>, such that for any
+	/// <c>w</c> consecutive digits in the resulting representation, at
+	/// most one is non-zero.
+	/// </param>
+	/// <param name="k">The integer of which the Window NAF is computed.</param>
+	/// <returns>
+	/// The Window NAF of the given width, such that the following holds:
+	/// <c>k = &amp;sum;i=0l-1 ki2i
+	/// </c>, where the <c>ki</c> denote the elements of the
+	/// returned <c>byte[]</c>.
+	/// </returns>
 	public static byte[] GenerateWindowNaf(int width, BigInteger k) {
 		if (width == 2) {
 			return GenerateNaf(k);
@@ -264,53 +266,41 @@ public abstract partial class WNafUtilities {
 	}
 
 	public static WNafPreCompInfo GetWNafPreCompInfo(ECPoint p) {
-		return GetWNafPreCompInfo(p.Curve.GetPreCompInfo(p, PRECOMP_NAME));
+		return GetWNafPreCompInfo(p.Curve.GetPreCompInfo(p, PrecompName));
 	}
 
-	public static WNafPreCompInfo GetWNafPreCompInfo(PreCompInfo preCompInfo) {
+	public static WNafPreCompInfo GetWNafPreCompInfo(IPreCompInfo preCompInfo) {
 		return (preCompInfo is WNafPreCompInfo) ? (WNafPreCompInfo)preCompInfo : null;
 	}
 
-	/*
-	 * Determine window width to use for a scalar multiplication of the given size.
-	 *
-	 * @param bits the bit-length of the scalar to multiply by
-	 * @return the window size to use
-	 */
+	/// <summary>Determine window width to use for a scalar multiplication of the given size.</summary>
+	/// <param name="bits">the bit-length of the scalar to multiply by</param>
+	/// <returns>the window size to use</returns>
 	public static int GetWindowSize(int bits) {
 		return GetWindowSize(bits, DEFAULT_WINDOW_SIZE_CUTOFFS, MAX_WIDTH);
 	}
 
-	/*
-	 * Determine window width to use for a scalar multiplication of the given size.
-	 *
-	 * @param bits the bit-length of the scalar to multiply by
-	 * @param maxWidth the maximum window width to return
-	 * @return the window size to use
-	 */
+	/// <summary>Determine window width to use for a scalar multiplication of the given size.</summary>
+	/// <param name="bits">the bit-length of the scalar to multiply by</param>
+	/// <param name="maxWidth">the maximum window width to return</param>
+	/// <returns>the window size to use</returns>
 	public static int GetWindowSize(int bits, int maxWidth) {
 		return GetWindowSize(bits, DEFAULT_WINDOW_SIZE_CUTOFFS, maxWidth);
 	}
 
-	/*
-	 * Determine window width to use for a scalar multiplication of the given size.
-	 *
-	 * @param bits the bit-length of the scalar to multiply by
-	 * @param windowSizeCutoffs a monotonically increasing list of bit sizes at which to increment the window width
-	 * @return the window size to use
-	 */
+	/// <summary>Determine window width to use for a scalar multiplication of the given size.</summary>
+	/// <param name="bits">the bit-length of the scalar to multiply by</param>
+	/// <param name="windowSizeCutoffs">a monotonically increasing list of bit sizes at which to increment the window width</param>
+	/// <returns>the window size to use</returns>
 	public static int GetWindowSize(int bits, int[] windowSizeCutoffs) {
 		return GetWindowSize(bits, windowSizeCutoffs, MAX_WIDTH);
 	}
 
-	/*
-	 * Determine window width to use for a scalar multiplication of the given size.
-	 *
-	 * @param bits the bit-length of the scalar to multiply by
-	 * @param windowSizeCutoffs a monotonically increasing list of bit sizes at which to increment the window width
-	 * @param maxWidth the maximum window width to return
-	 * @return the window size to use
-	 */
+	/// <summary>Determine window width to use for a scalar multiplication of the given size.</summary>
+	/// <param name="bits">the bit-length of the scalar to multiply by</param>
+	/// <param name="windowSizeCutoffs">a monotonically increasing list of bit sizes at which to increment the window width</param>
+	/// <param name="maxWidth">the maximum window width to return</param>
+	/// <returns>the window size to use</returns>
 	public static int GetWindowSize(int bits, int[] windowSizeCutoffs, int maxWidth) {
 		int w = 0;
 		for (; w < windowSizeCutoffs.Length; ++w) {
@@ -329,7 +319,7 @@ public abstract partial class WNafUtilities {
 			this.val_c = val_c;
 		}
 
-		public PreCompInfo Precompute(PreCompInfo existing) {
+		public IPreCompInfo Precompute(IPreCompInfo existing) {
 			WNafPreCompInfo existingWNaf = (existing is WNafPreCompInfo) ? (WNafPreCompInfo)existing : null;
 			int width = JavaMath.Max(2, JavaMath.Min(MAX_WIDTH, val_minWidth));
 			int reqPreCompLen = 1 << (width - 2);
@@ -392,9 +382,9 @@ public abstract partial class WNafUtilities {
 							 */
 							if (!twiceP.IsInfinity && ECAlgorithms.IsFpCurve(val_c) && val_c.FieldSize >= 64) {
 								switch (val_c.CoordinateSystem) {
-								case ECCurve.COORD_JACOBIAN:
-								case ECCurve.COORD_JACOBIAN_CHUDNOVSKY:
-								case ECCurve.COORD_JACOBIAN_MODIFIED:
+								case ECCurve.CoordJacobian:
+								case ECCurve.CoordJacobianChudnovsky:
+								case ECCurve.CoordJacobianModified:
 									{
 										iso = twiceP.GetZCoord(0);
 										// TODO Perhaps a method that replaces Z with one would be better
@@ -483,17 +473,17 @@ public abstract partial class WNafUtilities {
 
 	public static WNafPreCompInfo Precompute(ECPoint p, int minWidth, bool includeNegated) {
 		ECCurve c = p.Curve;
-		return (WNafPreCompInfo)c.Precompute(p, PRECOMP_NAME, new IPreCompCallback_2(minWidth, includeNegated, p, c));
+		return (WNafPreCompInfo)c.Precompute(p, PrecompName, new IPreCompCallback_2(minWidth, includeNegated, p, c));
 	}
 
 	internal sealed class IPreCompCallback_3 : IPreCompCallback {
-		internal IPreCompCallback_3(WNafPreCompInfo val_fromWNaf, bool val_includeNegated, ECPointMap val_pointMap) {
+		internal IPreCompCallback_3(WNafPreCompInfo val_fromWNaf, bool val_includeNegated, IECPointMap val_pointMap) {
 			this.val_fromWNaf = val_fromWNaf;
 			this.val_includeNegated = val_includeNegated;
 			this.val_pointMap = val_pointMap;
 		}
 
-		public PreCompInfo Precompute(PreCompInfo existing) {
+		public IPreCompInfo Precompute(IPreCompInfo existing) {
 			WNafPreCompInfo existingWNaf = (existing is WNafPreCompInfo) ? (WNafPreCompInfo)existing : null;
 			int width = val_fromWNaf.Width;
 			int reqPreCompLen = val_fromWNaf.PreComp.Length;
@@ -541,12 +531,12 @@ public abstract partial class WNafUtilities {
 
 		internal readonly bool val_includeNegated;
 
-		internal readonly ECPointMap val_pointMap;
+		internal readonly IECPointMap val_pointMap;
 	}
 
-	public static WNafPreCompInfo PrecomputeWithPointMap(ECPoint p, ECPointMap pointMap, WNafPreCompInfo fromWNaf, bool includeNegated) {
+	public static WNafPreCompInfo PrecomputeWithPointMap(ECPoint p, IECPointMap pointMap, WNafPreCompInfo fromWNaf, bool includeNegated) {
 		ECCurve c = p.Curve;
-		return (WNafPreCompInfo)c.Precompute(p, PRECOMP_NAME, new IPreCompCallback_3(fromWNaf, includeNegated, pointMap));
+		return (WNafPreCompInfo)c.Precompute(p, PrecompName, new IPreCompCallback_3(fromWNaf, includeNegated, pointMap));
 	}
 
 	private static byte[] Trim(byte[] a, int length) {

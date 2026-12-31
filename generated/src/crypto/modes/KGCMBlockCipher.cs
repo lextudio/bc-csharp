@@ -17,24 +17,24 @@ using Tables16kKgcmMultiplier_512 = Org.BouncyCastle.Crypto.Modes.Kgcm.Tables16k
 using Tables4kKgcmMultiplier_128 = Org.BouncyCastle.Crypto.Modes.Kgcm.Tables4kKgcmMultiplier_128;
 using Tables8kKgcmMultiplier_256 = Org.BouncyCastle.Crypto.Modes.Kgcm.Tables8kKgcmMultiplier_256;
 
-/*
- * Implementation of DSTU7624 GCM mode.
- * <p>
- * <b>Partial-block / interop caveat:</b> associated data and payload whose length is not a multiple
- * of the underlying block size are authenticated following the generic GCM/GMAC construction
- * (NIST SP 800-38D): the trailing partial block is zero-padded for the GF(2^n) multiplication, and
- * the true bit-length is bound by the trailing lambda field. DSTU 7624:2014 does not publish a
- * partial-block GCM/GMAC test vector, so this behaviour is verified by round-trip self-consistency
- * only and has <b>not</b> been confirmed against an independent conformant DSTU 7624 implementation.
- * See github #287.
- * </p>
- * <p>
- * As DSTU 7624:2014 sec. 12.1 requires, at least one of the associated text and the data must be
- * non-empty: with both empty the tag would be E_K(0), which is the GHASH key. doFinal rejects that
- * case with a {@link DataLengthException} when encrypting and an {@link InvalidCipherTextException}
- * when decrypting.
- * </p>
- */
+/// <summary>Implementation of DSTU7624 GCM mode.</summary>
+/// <remarks>
+/// <para>
+/// Partial-block / interop caveat: associated data and payload whose length is not a multiple
+/// of the underlying block size are authenticated following the generic GCM/GMAC construction
+/// (NIST SP 800-38D): the trailing partial block is zero-padded for the GF(2^n) multiplication, and
+/// the true bit-length is bound by the trailing lambda field. DSTU 7624:2014 does not publish a
+/// partial-block GCM/GMAC test vector, so this behaviour is verified by round-trip self-consistency
+/// only and has not been confirmed against an independent conformant DSTU 7624 implementation.
+/// See github #287.
+/// </para>
+/// <para>
+/// As DSTU 7624:2014 sec. 12.1 requires, at least one of the associated text and the data must be
+/// non-empty: with both empty the tag would be E_K(0), which is the GHASH key. doFinal rejects that
+/// case with a <see cref="DataLengthException"/> when encrypting and an <see cref="InvalidCipherTextException"/>
+/// when decrypting.
+/// </para>
+/// </remarks>
 public partial class KgcmBlockCipher : IAeadBlockCipher {
 	private const int MIN_MAC_BITS = 64;
 
@@ -107,8 +107,8 @@ public partial class KgcmBlockCipher : IAeadBlockCipher {
 			if (macSizeInBits < MIN_MAC_BITS || macSizeInBits > (blockSize << 3) || (macSizeInBits & 7) != 0) {
 				throw new System.ArgumentException("Invalid value for MAC size: " + macSizeInBits);
 			}
-			newNonce = aeadParameters.GetNonce();
-			initialAssociatedText = aeadParameters.GetAssociatedText();
+			newNonce = aeadParameters.Nonce;
+			initialAssociatedText = aeadParameters.AssociatedText;
 			macSize = macSizeInBits / 8;
 			keyParameter = aeadParameters.Key;
 			if (initialAssociatedText != null) {
@@ -117,7 +117,7 @@ public partial class KgcmBlockCipher : IAeadBlockCipher {
 		}
 		else if (@params is ParametersWithIV) {
 			ParametersWithIV withIV = (ParametersWithIV)@params;
-			newNonce = withIV.GetIV();
+			newNonce = withIV.IV;
 			initialAssociatedText = null;
 			macSize = blockSize;
 			// Set default mac size
@@ -150,14 +150,14 @@ public partial class KgcmBlockCipher : IAeadBlockCipher {
 				if (keyParameter == null) {
 					throw new System.ArgumentException("cannot reuse nonce for KGCM encryption");
 				}
-				if (lastKey != null && Arrays.ConstantTimeAreEqual(lastKey, keyParameter.GetKey())) {
+				if (lastKey != null && Arrays.ConstantTimeAreEqual(lastKey, keyParameter.Key)) {
 					throw new System.ArgumentException("cannot reuse nonce for KGCM encryption");
 				}
 			}
 		}
 		JavaSystem.Arraycopy(newNonce, 0, nonce, 0, blockSize);
 		if (keyParameter != null) {
-			lastKey = keyParameter.GetKey();
+			lastKey = keyParameter.Key;
 		}
 		this.macBlock = new byte[blockSize];
 		// A null key re-uses the key from the previous init; the CTR engine keys the shared block
@@ -302,10 +302,12 @@ public partial class KgcmBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	public virtual byte[] GetMac() {
-		byte[] mac = new byte[macSize];
-		JavaSystem.Arraycopy(macBlock, 0, mac, 0, macSize);
-		return mac;
+	public virtual byte[] Mac {
+		get {
+			byte[] mac = new byte[macSize];
+			JavaSystem.Arraycopy(macBlock, 0, mac, 0, macSize);
+			return mac;
+		}
 	}
 
 	public virtual int GetUpdateOutputSize(int len) {

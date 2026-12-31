@@ -11,13 +11,14 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 
-/*
- * an implementation of the AES Key Wrapper from the NIST Key Wrap
- * Specification as described in RFC 3394.
- * <p>
- * For further details see: <a href="https://www.ietf.org/rfc/rfc3394.txt">https://www.ietf.org/rfc/rfc3394.txt</a>
- * and  <a href="https://csrc.nist.gov/encryption/kms/key-wrap.pdf">https://csrc.nist.gov/encryption/kms/key-wrap.pdf</a>.
- */
+/// <summary>
+/// an implementation of the AES Key Wrapper from the NIST Key Wrap
+/// Specification as described in RFC 3394.
+/// </summary>
+/// <remarks>
+/// For further details see: <see href="https://www.ietf.org/rfc/rfc3394.txt">https://www.ietf.org/rfc/rfc3394.txt</see>
+/// and  <see href="https://csrc.nist.gov/encryption/kms/key-wrap.pdf">https://csrc.nist.gov/encryption/kms/key-wrap.pdf</see>.
+/// </remarks>
 public partial class Rfc3394WrapEngine : IWrapper {
 	private static readonly byte[] DEFAULT_IV = new byte[] { unchecked((byte)(0xa6)), unchecked((byte)(0xa6)), unchecked((byte)(0xa6)), unchecked((byte)(0xa6)), unchecked((byte)(0xa6)), unchecked((byte)(0xa6)), unchecked((byte)(0xa6)), unchecked((byte)(0xa6)) };
 
@@ -31,20 +32,14 @@ public partial class Rfc3394WrapEngine : IWrapper {
 
 	private bool forWrapping = true;
 
-	/*
-	 * Create a RFC 3394 WrapEngine specifying the encrypt for wrapping, decrypt for unwrapping.
-	 *
-	 * @param engine the block cipher to be used for wrapping.
-	 */
+	/// <summary>Create a RFC 3394 WrapEngine specifying the encrypt for wrapping, decrypt for unwrapping.</summary>
+	/// <param name="engine">the block cipher to be used for wrapping.</param>
 	public Rfc3394WrapEngine(IBlockCipher engine) : this(engine, false) {
 	}
 
-	/*
-	 * Create a RFC 3394 WrapEngine specifying the direction for wrapping and unwrapping..
-	 *
-	 * @param engine the block cipher to be used for wrapping.
-	 * @param useReverseDirection true if engine should be used in decryption mode for wrapping, false otherwise.
-	 */
+	/// <summary>Create a RFC 3394 WrapEngine specifying the direction for wrapping and unwrapping..</summary>
+	/// <param name="engine">the block cipher to be used for wrapping.</param>
+	/// <param name="useReverseDirection">true if engine should be used in decryption mode for wrapping, false otherwise.</param>
 	public Rfc3394WrapEngine(IBlockCipher engine, bool useReverseDirection) {
 		this.engine = engine;
 		this.wrapCipherMode = !useReverseDirection;
@@ -61,7 +56,7 @@ public partial class Rfc3394WrapEngine : IWrapper {
 		}
 		else if (param is ParametersWithIV) {
 			ParametersWithIV withIV = (ParametersWithIV)param;
-			byte[] iv = withIV.GetIV();
+			byte[] iv = withIV.IV;
 			if (iv.Length != 8) {
 				throw new System.ArgumentException("IV not equal to 8");
 			}

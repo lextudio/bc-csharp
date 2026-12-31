@@ -4,15 +4,15 @@ using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
-using TlsCredentialedDecryptor = Org.BouncyCastle.Tls.TlsCredentialedDecryptor;
+using ITlsCredentialedDecryptor = Org.BouncyCastle.Tls.ITlsCredentialedDecryptor;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
 using TlsRsaKeyExchange = Org.BouncyCastle.Crypto.Tls.TlsRsaKeyExchange;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * Credentialed class decrypting RSA encrypted secrets sent from a peer for our end of the TLS connection using the BC light-weight API.
- */
-public partial class BcDefaultTlsCredentialedDecryptor : TlsCredentialedDecryptor {
+/// <summary>
+/// Credentialed class decrypting RSA encrypted secrets sent from a peer for our end of the TLS connection using the BC light-weight API.
+/// </summary>
+public partial class BcDefaultTlsCredentialedDecryptor : ITlsCredentialedDecryptor {
 	protected BcTlsCrypto m_crypto;
 
 	protected global::Org.BouncyCastle.Tls.Certificate m_certificate;
@@ -51,7 +51,7 @@ public partial class BcDefaultTlsCredentialedDecryptor : TlsCredentialedDecrypto
 		}
 	}
 
-	public virtual TlsSecret Decrypt(TlsCryptoParameters cryptoParams, byte[] ciphertext) {
+	public virtual ITlsSecret Decrypt(TlsCryptoParameters cryptoParams, byte[] ciphertext) {
 		// TODO Keep only the decryption itself here - move error handling outside
 		return SafeDecryptPreMasterSecret(cryptoParams, (RsaKeyParameters)m_privateKey, ciphertext);
 	}
@@ -60,7 +60,7 @@ public partial class BcDefaultTlsCredentialedDecryptor : TlsCredentialedDecrypto
 	 * TODO[tls-ops] Probably need to make RSA encryption/decryption into TlsCrypto functions so that users
 	 * can implement "generic" encryption credentials externally
 	 */
-	protected virtual TlsSecret SafeDecryptPreMasterSecret(TlsCryptoParameters cryptoParams, RsaKeyParameters rsaServerPrivateKey, byte[] encryptedPreMasterSecret) {
+	protected virtual ITlsSecret SafeDecryptPreMasterSecret(TlsCryptoParameters cryptoParams, RsaKeyParameters rsaServerPrivateKey, byte[] encryptedPreMasterSecret) {
 		ProtocolVersion expectedVersion = cryptoParams.RsaPreMasterSecretVersion;
 		byte[] preMasterSecret = TlsRsaKeyExchange.DecryptPreMasterSecret(encryptedPreMasterSecret, 0, encryptedPreMasterSecret.Length, rsaServerPrivateKey, expectedVersion.FullVersion, m_crypto.SecureRandom);
 		return m_crypto.CreateSecret(preMasterSecret);

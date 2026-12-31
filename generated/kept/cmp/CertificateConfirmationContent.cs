@@ -33,7 +33,7 @@ namespace Org.BouncyCastle.Cmp
 
         /// <summary>Return whether the given PKIBody type is the certificate confirmation type.</summary>
         /// <param name="bodyType">The PKIBody type.</param>
-        public static bool IsCertificateConfirmationContent(int bodyType) => PkiBody.TYPE_CERT_CONFIRM == bodyType;
+        public static bool IsCertificateConfirmationContent(int bodyType) => PkiBody.TypeCertConfirm == bodyType;
 
         private readonly CertConfirmContent m_content;
         private readonly IDigestAlgorithmFinder m_digestAlgorithmFinder;
@@ -68,7 +68,7 @@ namespace Org.BouncyCastle.Cmp
         public CertConfirmContent ToAsn1Structure() => m_content;
 
         /// <summary>Return the status of each certificate being confirmed.</summary>
-        public CertificateStatus[] GetStatusMessages() => Array.ConvertAll(m_content.ToCertStatusArray(),
+        public CertificateStatus[] StatusMessages => Array.ConvertAll(m_content.ToCertStatusArray(),
             element => new CertificateStatus(m_digestAlgorithmFinder, element));
     }
 }

@@ -3,50 +3,36 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * Base class for an Edwards Curve (EdDSA) Secret Key.
- * This class is used with {@link PublicKeyAlgorithmTags#EDDSA_LEGACY} only and MUST NOT be used with v6 keys.
- * Modern OpenPGP uses dedicated key types:
- * For {@link PublicKeyAlgorithmTags#Ed25519} see {@link Ed25519SecretBCPGKey} instead.
- * For {@link PublicKeyAlgorithmTags#Ed448} see {@link Ed448SecretBCPGKey} instead.
- *
- * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-algorithm-specific-part-for-ed">
- *     OpenPGP - Algorithm-Specific Parts for EdDSALegacy Keys (deprecated)</a>
- */
+/// <summary>
+/// Base class for an Edwards Curve (EdDSA) Secret Key.
+/// This class is used with <see cref="IPublicKeyAlgorithmTags.EddsaLegacy"/> only and MUST NOT be used with v6 keys.
+/// Modern OpenPGP uses dedicated key types:
+/// For <see cref="IPublicKeyAlgorithmTags.Ed25519"/> see <see cref="Ed25519SecretBcpgKey"/> instead.
+/// For <see cref="IPublicKeyAlgorithmTags.Ed448"/> see <see cref="Ed448SecretBcpgKey"/> instead.
+/// </summary>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-algorithm-specific-part-for-ed"/>
 public partial class EdSecretBcpgKey : BcpgObject, IBcpgKey {
 	internal MPInteger x;
 
-	/*
-	 * @param in
-	 * @throws IOException
-	 */
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public EdSecretBcpgKey(BcpgInputStream @in) {
 		this.x = new MPInteger(@in);
 	}
 
-	/*
-	 * @param x
-	 */
 	public EdSecretBcpgKey(BigInteger x) {
 		this.x = new MPInteger(x);
 	}
 
-	/*
-	 * return "PGP"
-	 *
-	 * @see BCPGKey#getFormat()
-	 */
+	/// <summary>return "PGP"</summary>
+	/// <seealso cref="IBcpgKey.Format"/>
 	public virtual string Format {
 		get {
 			return "PGP";
 		}
 	}
 
-	/*
-	 * return the standard PGP encoding of the key.
-	 *
-	 * @see BCPGKey#getEncoded()
-	 */
+	/// <summary>return the standard PGP encoding of the key.</summary>
+	/// <seealso cref="IBcpgKey.GetEncoded"/>
 	public override byte[] GetEncoded() {
 		return BcpgOutputStream.GetEncodedOrNull(this);
 	}
@@ -55,9 +41,7 @@ public partial class EdSecretBcpgKey : BcpgObject, IBcpgKey {
 		@out.WriteObject(x);
 	}
 
-	/*
-	 * @return x
-	 */
+	/// <returns>x</returns>
 	public virtual BigInteger X {
 		get {
 			return x.Value;

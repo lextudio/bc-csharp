@@ -3,9 +3,9 @@ namespace Org.BouncyCastle.Tls.Crypto;
 using Org.BouncyCastle.Sharpen;
 
 public partial class TlsMacOutputStream : OutputStream {
-	protected TlsMac mac;
+	protected ITlsMac mac;
 
-	public TlsMacOutputStream(TlsMac mac) {
+	public TlsMacOutputStream(ITlsMac mac) {
 		this.mac = mac;
 	}
 

@@ -9,18 +9,18 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * RFC 5990 RSA KEM parameters class.
- * <pre>
- *  RsaKemParameters ::= SEQUENCE {
- *     keyDerivationFunction  KeyDerivationFunction,
- *     keyLength              KeyLength
- *   }
- *
- *   KeyDerivationFunction ::= AlgorithmIdentifier
- *   KeyLength ::= INTEGER (1..MAX)
- * </pre>
- */
+/// <summary>RFC 5990 RSA KEM parameters class.</summary>
+/// <remarks>
+/// <code>
+///  RsaKemParameters ::= SEQUENCE {
+///     keyDerivationFunction  KeyDerivationFunction,
+///     keyLength              KeyLength
+///   }
+///
+///   KeyDerivationFunction ::= AlgorithmIdentifier
+///   KeyLength ::= INTEGER (1..MAX)
+/// </code>
+/// </remarks>
 public partial class RsaKemParameters : Asn1Encodable {
 	private readonly AlgorithmIdentifier keyDerivationFunction;
 
@@ -34,12 +34,9 @@ public partial class RsaKemParameters : Asn1Encodable {
 		this.keyLength = DerInteger.GetInstance(sequence.GetObjectAt(1)).Value;
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param keyDerivationFunction algorithm ID describing the key derivation function.
-	 * @param keyLength length of key to be derived (in bytes).
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="keyDerivationFunction">algorithm ID describing the key derivation function.</param>
+	/// <param name="keyLength">length of key to be derived (in bytes).</param>
 	public RsaKemParameters(AlgorithmIdentifier keyDerivationFunction, int keyLength) {
 		this.keyDerivationFunction = keyDerivationFunction;
 		this.keyLength = BigInteger.ValueOf(keyLength);
@@ -55,12 +52,16 @@ public partial class RsaKemParameters : Asn1Encodable {
 		return null;
 	}
 
-	public virtual AlgorithmIdentifier GetKeyDerivationFunction() {
-		return keyDerivationFunction;
+	public virtual AlgorithmIdentifier KeyDerivationFunction {
+		get {
+			return keyDerivationFunction;
+		}
 	}
 
-	public virtual BigInteger GetKeyLength() {
-		return keyLength;
+	public virtual BigInteger KeyLength {
+		get {
+			return keyLength;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

@@ -50,11 +50,11 @@ public partial class Gost3410ParamSetParameters : Asn1Encodable {
 		a = DerInteger.GetInstance(seq.GetObjectAt(3));
 	}
 
-	/*
-	 * @deprecated use getKeySize
-	 */
-	public virtual int GetLKeySize() {
-		return keySize;
+	/// <remarks>Deprecated. use getKeySize</remarks>
+	public virtual int LKeySize {
+		get {
+			return keySize;
+		}
 	}
 
 	public virtual int KeySize {

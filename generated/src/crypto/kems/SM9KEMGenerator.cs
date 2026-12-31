@@ -15,34 +15,36 @@ using Sm9Curve = Org.BouncyCastle.Math.EC.Sm9.Sm9Curve;
 using Sm9EncMasterPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.Sm9EncMasterPrivateKeyParameters;
 using Sm9EncMasterPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.Sm9EncMasterPublicKeyParameters;
 using Sm9EncPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.Sm9EncPublicKeyParameters;
+using Sm9Engine = Org.BouncyCastle.Crypto.Engines.Sm9Engine;
 using Sm9Pairing = Org.BouncyCastle.Math.EC.Sm9.Sm9Pairing;
 using Sm9Sm3 = Org.BouncyCastle.Crypto.Generators.Sm9Sm3;
 
-/*
- * SM9 key encapsulation mechanism - encapsulation side (GM/T 0044.4-2016, clause 6).
- * Given a recipient identity and the encryption master public key, produces a
- * shared key K and its encapsulation C = [r]Q_B (a G1 point, encoded x||y).
- * <p>
- * <b>Usage warning:</b> an identity's encryption key should be used for this mechanism
- * or for public-key encryption ({@link org.bouncycastle.crypto.engines.SM9Engine}), but
- * not for both. A deployment needing both has its KGC publish a separate hid for each
- * function, as it already does for the key exchange, so that the two keys are distinct.
- */
+/// <summary>
+/// SM9 key encapsulation mechanism - encapsulation side (GM/T 0044.4-2016, clause 6).
+/// Given a recipient identity and the encryption master public key, produces a
+/// shared key K and its encapsulation C = [r]Q_B (a G1 point, encoded x||y).
+/// </summary>
+/// <remarks>
+/// Usage warning: an identity's encryption key should be used for this mechanism
+/// or for public-key encryption (<see cref="Sm9Engine"/>), but
+/// not for both. A deployment needing both has its KGC publish a separate hid for each
+/// function, as it already does for the key exchange, so that the two keys are distinct.
+/// </remarks>
 public partial class Sm9kemGenerator : IEncapsulatedSecretGenerator {
-	/*
-	 * Draws of r allowed for one encapsulation. A draw is discarded when it falls outside [1, N-1],
-	 * which a draw of N's bit length does with probability under 0.29, or when the derived key comes
-	 * out all zero, the standard's own retry, with probability 2^-klen. Needing this many draws in a
-	 * row has a probability below 2^-220, so reaching it means the random source is not producing
-	 * usable values rather than that the draws were unlucky.
-	 */
+	/// <summary>
+	/// Draws of r allowed for one encapsulation. A draw is discarded when it falls outside [1, N-1],
+	/// which a draw of N's bit length does with probability under 0.29, or when the derived key comes
+	/// out all zero, the standard's own retry, with probability 2^-klen. Needing this many draws in a
+	/// row has a probability below 2^-220, so reaching it means the random source is not producing
+	/// usable values rather than that the draws were unlucky.
+	/// </summary>
 	private const int MAX_REDRAWS = 128;
 
-	/*
-	 * The length in bytes of an SM9 KEM encapsulation: C = [r]Q_B, a G1 point written as x || y.
-	 * The one value both the generator's and the extractor's sides report, so the two cannot drift.
-	 */
-	public const int ENCAPSULATION_LENGTH = 64;
+	/// <summary>
+	/// The length in bytes of an SM9 KEM encapsulation: C = [r]Q_B, a G1 point written as x || y.
+	/// The one value both the generator's and the extractor's sides report, so the two cannot drift.
+	/// </summary>
+	public const int EncapsulationLength = 64;
 
 	private readonly int keyLenBits;
 
@@ -69,7 +71,7 @@ public partial class Sm9kemGenerator : IEncapsulatedSecretGenerator {
 			throw new System.ArgumentException("SM9 KEM encapsulation requires an SM9EncPublicKeyParameters recipient key");
 		}
 		Sm9EncPublicKeyParameters rk = (Sm9EncPublicKeyParameters)recipientKey;
-		if (rk.GetHid() == Sm9EncMasterPrivateKeyParameters.HID_EXCHANGE) {
+		if (rk.GetHid() == Sm9EncMasterPrivateKeyParameters.HidExchange) {
 			// the extractor's refusal of a key-exchange key, made where the sender can see it: no
 			// decapsulation key can be derived under the exchange's hid, so a key encapsulated to
 			// a recipient key formed under it could never be recovered, and the mistake only

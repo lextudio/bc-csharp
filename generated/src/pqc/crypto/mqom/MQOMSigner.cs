@@ -7,18 +7,19 @@ using IMessageSigner = Org.BouncyCastle.Pqc.Crypto.IMessageSigner;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * MQOM v2.1 lightweight signer. Implements the BCPQC one-shot
- * {@link MessageSigner} contract: {@link #generateSignature(byte[])} takes the
- * whole message and {@link #verifySignature(byte[], byte[])} takes the message
- * plus the candidate signature. Messages are hashed internally per the spec
- * (Hash2 in algorithm 3).
- *
- * <p>Per-call randomness (mseed, salt) is drawn from the {@code SecureRandom}
- * supplied via {@link ParametersWithRandom}; pass an explicit
- * {@code ParametersWithRandom} to make signing deterministic or to inject a
- * KAT-style fixed RNG.
- */
+/// <summary>
+/// MQOM v2.1 lightweight signer. Implements the BCPQC one-shot
+/// <see cref="IMessageSigner"/> contract: <see cref="MqomSigner.GenerateSignature"/> takes the
+/// whole message and <see cref="MqomSigner.VerifySignature"/> takes the message
+/// plus the candidate signature. Messages are hashed internally per the spec
+/// (Hash2 in algorithm 3).
+/// </summary>
+/// <remarks>
+/// Per-call randomness (mseed, salt) is drawn from the <c>SecureRandom</c>
+/// supplied via <see cref="ParametersWithRandom"/>; pass an explicit
+/// <c>ParametersWithRandom</c> to make signing deterministic or to inject a
+/// KAT-style fixed RNG.
+/// </remarks>
 public partial class MqomSigner : IMessageSigner {
 	private MqomPublicKeyParameters pubKey;
 
@@ -41,7 +42,7 @@ public partial class MqomSigner : IMessageSigner {
 			}
 			else {
 				privKey = (MqomPrivateKeyParameters)param;
-				random = CryptoServicesRegistrar.GetSecureRandom();
+				random = CryptoServicesRegistrar.SecureRandom;
 			}
 			engine = MqomEngine.GetInstance(privKey.GetParameters());
 		}
@@ -58,8 +59,8 @@ public partial class MqomSigner : IMessageSigner {
 			throw new System.InvalidOperationException("MQOMSigner not initialised for signing");
 		}
 		MqomParameters @params = privKey.GetParameters();
-		byte[] mseed = new byte[@params.GetSeedSize()];
-		byte[] salt = new byte[@params.GetSaltSize()];
+		byte[] mseed = new byte[@params.SeedSize];
+		byte[] salt = new byte[@params.SaltSize];
 		random.NextBytes(mseed);
 		random.NextBytes(salt);
 		return engine.Sign(privKey.GetEncoded(), message, salt, mseed);

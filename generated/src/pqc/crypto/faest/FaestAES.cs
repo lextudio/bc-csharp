@@ -2,35 +2,35 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Compute-S-box AES / Rijndael for FAEST v2.0.
- * <p>
- * Handles three block sizes:
- * <ul>
- *   <li>4 words (16 bytes): standard AES &mdash; key sizes 128, 192, 256 bits.</li>
- *   <li>6 words (24 bytes): Rijndael-192 &mdash; FAEST-EM-192 OWF.</li>
- *   <li>8 words (32 bytes): Rijndael-256 &mdash; FAEST-EM-256 OWF.</li>
- * </ul>
- * The number of rounds follows the spec: 10 for 128-bit, 12 for 192-bit,
- * 14 for 256-bit (where the parameter is the larger of key bits and block bits).
- * <p>
- * Implementation is bit-serial constant-time: the S-box uses {@link BF8#inv}
- * plus an affine combination of {@link BF8#parity} terms rather than a
- * lookup table. The MixColumns multiplies use {@link BF8#mul} for the
- * {@code ×02} / {@code ×03} fixed constants. No data-dependent
- * memory access on any secret-influenced value.
- * <p>
- * State layout (matching the C reference): byte array of length
- * {@code blockWords * 4}, indexed as {@code state[c * 4 + r]} (column-major,
- * each AES column is four consecutive bytes).
- * <p>
- * faest-ref source of truth: {@code aes.c}.
- */
+/// <summary>Compute-S-box AES / Rijndael for FAEST v2.0.</summary>
+/// <remarks>
+/// <para>
+/// Handles three block sizes:
+/// </para><list type="bullet">
+///   <item><description>4 words (16 bytes): standard AES — key sizes 128, 192, 256 bits.</description></item>
+///   <item><description>6 words (24 bytes): Rijndael-192 — FAEST-EM-192 OWF.</description></item>
+///   <item><description>8 words (32 bytes): Rijndael-256 — FAEST-EM-256 OWF.</description></item>
+/// </list>
+/// The number of rounds follows the spec: 10 for 128-bit, 12 for 192-bit,
+/// 14 for 256-bit (where the parameter is the larger of key bits and block bits).
+/// <para>
+/// Implementation is bit-serial constant-time: the S-box uses <c>BF8.inv</c>
+/// plus an affine combination of <c>BF8.parity</c> terms rather than a
+/// lookup table. The MixColumns multiplies use <c>BF8.mul</c> for the
+/// <c>×02</c> / <c>×03</c> fixed constants. No data-dependent
+/// memory access on any secret-influenced value.
+/// </para><para>
+/// State layout (matching the C reference): byte array of length
+/// <c>blockWords * 4</c>, indexed as <c>state[c * 4 + r]</c> (column-major,
+/// each AES column is four consecutive bytes).
+/// </para><para>
+/// faest-ref source of truth: <c>aes.c</c>.</para>
+/// </remarks>
 internal sealed partial class FaestAes {
-	/* AES round constants. faest-ref: aes.c:32. */
+	/// <summary>AES round constants. faest-ref: aes.c:32.</summary>
 	private static readonly int[] ROUND_CONSTANTS = new int[] { 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36, 0x6c, 0xd8, 0xab, 0x4d, 0x9a, 0x2f, 0x5e, 0xbc, 0x63, 0xc6, 0x97, 0x35, 0x6a, 0xd4, 0xb3, 0x7d, 0xfa, 0xef, 0xc5, 0x91 };
 
-	/* Bytes per AES word (one column). */
+	/// <summary>Bytes per AES word (one column).</summary>
 	internal const int AES_NR = 4;
 
 	internal const int AES_BLOCK_WORDS = 4;
@@ -56,10 +56,10 @@ internal sealed partial class FaestAes {
 	private FaestAes() {
 	}
 
-	/*
-	 * Compute one AES S-box value: {@code SubBytes(x) = A * inv(x) + b}.
-	 * faest-ref: {@code compute_sbox}, aes.c:37.
-	 */
+	/// <summary>
+	/// Compute one AES S-box value: <c>SubBytes(x) = A * inv(x) + b</c>.
+	/// faest-ref: <c>compute_sbox</c>, aes.c:37.
+	/// </summary>
 	internal static int Sbox(int @in) {
 		int t = Bf8.Inv(@in);
 		int t0 = 0;
@@ -82,12 +82,12 @@ internal sealed partial class FaestAes {
 		return (t0 ^ 0x63) & 0xff;
 	}
 
-	/*
-	 * Expand {@code key[keyOff..keyOff + keyWords*4]} into {@code (numRounds+1)*blockWords*4}
-	 * round-key bytes. {@code roundKeys[r*blockWords*4 + c*4 + i]} is byte {@code i}
-	 * of column {@code c} in round {@code r}'s key.
-	 * faest-ref: {@code expand_key}, aes.c:139.
-	 */
+	/// <summary>
+	/// Expand <c>key[keyOff..keyOff + keyWords*4]</c> into <c>(numRounds+1)*blockWords*4</c>
+	/// round-key bytes. <c>roundKeys[r*blockWords*4 + c*4 + i]</c> is byte <c>i</c>
+	/// of column <c>c</c> in round <c>r</c>'s key.
+	/// faest-ref: <c>expand_key</c>, aes.c:139.
+	/// </summary>
 	internal static void ExpandKey(byte[] roundKeys, byte[] key, int keyOff, int keyWords, int blockWords, int numRounds) {
 		// Step 1: copy the key into the first keyWords columns of the schedule.
 		for (int k = 0; k < keyWords; k++) {
@@ -136,9 +136,11 @@ internal sealed partial class FaestAes {
 		}
 	}
 
-	/* AES round: SubBytes + ShiftRows + MixColumns + AddRoundKey for rounds 1..numRounds-1,
-	 *  then SubBytes + ShiftRows + AddRoundKey for the final round.
-	 *  faest-ref: {@code aes_encrypt}, aes.c:242. */
+	/// <summary>
+	/// AES round: SubBytes + ShiftRows + MixColumns + AddRoundKey for rounds 1..numRounds-1,
+	///  then SubBytes + ShiftRows + AddRoundKey for the final round.
+	///  faest-ref: <c>aes_encrypt</c>, aes.c:242.
+	/// </summary>
 	internal static void Encrypt(byte[] state, byte[] roundKeys, int blockWords, int numRounds) {
 		AddRoundKey(state, roundKeys, 0, blockWords);
 		for (int round = 1; round < numRounds; ++round) {
@@ -165,10 +167,10 @@ internal sealed partial class FaestAes {
 		}
 	}
 
-	/*
-	 * ShiftRows with the block-size-dependent offsets per Rijndael spec.
-	 * faest-ref: {@code shift_row}, aes.c:79.
-	 */
+	/// <summary>
+	/// ShiftRows with the block-size-dependent offsets per Rijndael spec.
+	/// faest-ref: <c>shift_row</c>, aes.c:79.
+	/// </summary>
 	internal static void ShiftRow(byte[] state, int blockWords) {
 		byte[] next = new byte[blockWords * 4];
 		if (blockWords == 4 || blockWords == 6) {
@@ -190,7 +192,7 @@ internal sealed partial class FaestAes {
 		JavaSystem.Arraycopy(next, 0, state, 0, blockWords * 4);
 	}
 
-	/* MixColumns. faest-ref: {@code mix_column}, aes.c:106. */
+	/// <summary>MixColumns. faest-ref: <c>mix_column</c>, aes.c:106.</summary>
 	internal static void MixColumn(byte[] state, int blockWords) {
 		for (int c = 0; c < blockWords; c++) {
 			int s0 = state[c * 4] & 0xff;
@@ -208,11 +210,11 @@ internal sealed partial class FaestAes {
 		}
 	}
 
-	/*
-	 * Compute the FAEST {@code invnorm} of one byte: extract bits 0, 6, 7, 2 of
-	 * {@code inv(x)^17} and pack them into a 4-bit nibble. Used by the witness
-	 * extension's odd-round saves. faest-ref: {@code invnorm}, aes.c:207.
-	 */
+	/// <summary>
+	/// Compute the FAEST <c>invnorm</c> of one byte: extract bits 0, 6, 7, 2 of
+	/// <c>inv(x)^17</c> and pack them into a 4-bit nibble. Used by the witness
+	/// extension's odd-round saves. faest-ref: <c>invnorm</c>, aes.c:207.
+	/// </summary>
 	internal static int Invnorm(int @in) {
 		int xInv = Bf8.Inv(@in);
 		int x17 = xInv;
@@ -228,11 +230,11 @@ internal sealed partial class FaestAes {
 		return y;
 	}
 
-	/*
-	 * Pack {@code invnorm} nibbles of consecutive byte pairs of {@code state}
-	 * into {@code dst}, returning the byte count written ({@code blockWords * 2}).
-	 * faest-ref: {@code store_invnorm_state}, aes.c:226.
-	 */
+	/// <summary>
+	/// Pack <c>invnorm</c> nibbles of consecutive byte pairs of <c>state</c>
+	/// into <c>dst</c>, returning the byte count written (<c>blockWords * 2</c>).
+	/// faest-ref: <c>store_invnorm_state</c>, aes.c:226.
+	/// </summary>
 	internal static int StoreInvnormState(byte[] dst, int dstOff, byte[] state, int blockWords) {
 		int written = 0;
 		for (int i = 0; i < blockWords * 4; i += 2, ++written) {
@@ -243,7 +245,7 @@ internal sealed partial class FaestAes {
 		return written;
 	}
 
-	/* Copy the raw state bytes into {@code dst}, returning bytes written. */
+	/// <summary>Copy the raw state bytes into <c>dst</c>, returning bytes written.</summary>
 	internal static int StoreState(byte[] dst, int dstOff, byte[] state, int blockWords) {
 		int len = blockWords * 4;
 		JavaSystem.Arraycopy(state, 0, dst, dstOff, len);
@@ -251,7 +253,7 @@ internal sealed partial class FaestAes {
 	}
 
 	// ----- Convenience wrappers matching the upstream aesX_encrypt_block / rijndaelX_encrypt_block. -----
-	/* Encrypt a 16-byte block under an AES-128 key. */
+	/// <summary>Encrypt a 16-byte block under an AES-128 key.</summary>
 	internal static void Aes128EncryptBlock(byte[] key, int keyOff, byte[] @in, int inOff, byte[] @out, int outOff) {
 		byte[] rk = new byte[(ROUNDS_128 + 1) * AES_BLOCK_WORDS * 4];
 		ExpandKey(rk, key, keyOff, KEY_WORDS_128, AES_BLOCK_WORDS, ROUNDS_128);
@@ -261,7 +263,7 @@ internal sealed partial class FaestAes {
 		JavaSystem.Arraycopy(state, 0, @out, outOff, AES_BLOCK_WORDS * 4);
 	}
 
-	/* Encrypt a 16-byte block under an AES-192 key. */
+	/// <summary>Encrypt a 16-byte block under an AES-192 key.</summary>
 	internal static void Aes192EncryptBlock(byte[] key, int keyOff, byte[] @in, int inOff, byte[] @out, int outOff) {
 		byte[] rk = new byte[(ROUNDS_192 + 1) * AES_BLOCK_WORDS * 4];
 		ExpandKey(rk, key, keyOff, KEY_WORDS_192, AES_BLOCK_WORDS, ROUNDS_192);
@@ -271,7 +273,7 @@ internal sealed partial class FaestAes {
 		JavaSystem.Arraycopy(state, 0, @out, outOff, AES_BLOCK_WORDS * 4);
 	}
 
-	/* Encrypt a 16-byte block under an AES-256 key. */
+	/// <summary>Encrypt a 16-byte block under an AES-256 key.</summary>
 	internal static void Aes256EncryptBlock(byte[] key, int keyOff, byte[] @in, int inOff, byte[] @out, int outOff) {
 		byte[] rk = new byte[(ROUNDS_256 + 1) * AES_BLOCK_WORDS * 4];
 		ExpandKey(rk, key, keyOff, KEY_WORDS_256, AES_BLOCK_WORDS, ROUNDS_256);
@@ -281,7 +283,7 @@ internal sealed partial class FaestAes {
 		JavaSystem.Arraycopy(state, 0, @out, outOff, AES_BLOCK_WORDS * 4);
 	}
 
-	/* Encrypt a 24-byte Rijndael-192 block under a 192-bit key. */
+	/// <summary>Encrypt a 24-byte Rijndael-192 block under a 192-bit key.</summary>
 	internal static void Rijndael192EncryptBlock(byte[] key, int keyOff, byte[] @in, int inOff, byte[] @out, int outOff) {
 		byte[] rk = new byte[(ROUNDS_192 + 1) * RIJNDAEL_BLOCK_WORDS_192 * 4];
 		ExpandKey(rk, key, keyOff, KEY_WORDS_192, RIJNDAEL_BLOCK_WORDS_192, ROUNDS_192);
@@ -291,7 +293,7 @@ internal sealed partial class FaestAes {
 		JavaSystem.Arraycopy(state, 0, @out, outOff, RIJNDAEL_BLOCK_WORDS_192 * 4);
 	}
 
-	/* Encrypt a 32-byte Rijndael-256 block under a 256-bit key. */
+	/// <summary>Encrypt a 32-byte Rijndael-256 block under a 256-bit key.</summary>
 	internal static void Rijndael256EncryptBlock(byte[] key, int keyOff, byte[] @in, int inOff, byte[] @out, int outOff) {
 		byte[] rk = new byte[(ROUNDS_256 + 1) * RIJNDAEL_BLOCK_WORDS_256 * 4];
 		ExpandKey(rk, key, keyOff, KEY_WORDS_256, RIJNDAEL_BLOCK_WORDS_256, ROUNDS_256);

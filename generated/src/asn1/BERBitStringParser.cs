@@ -3,10 +3,8 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-/*
- * A parser for indefinite-length BIT STRINGs.
- */
-public partial class BerBitStringParser : Asn1BitStringParser {
+/// <summary>A parser for indefinite-length BIT STRINGs.</summary>
+public partial class BerBitStringParser : IAsn1BitStringParser {
 	private readonly Asn1StreamParser m_parser;
 
 	private ConstructedBitStream m_bitStream;

@@ -35,7 +35,7 @@ public abstract partial class TlsRsaKeyExchange {
 			throw new System.ArgumentException("'privateKey' must be at least 512 bits");
 		}
 		int bitsOfSecurity = ConstraintUtils.BitsOfSecurityFor(modulus);
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("RSA", bitsOfSecurity, privateKey, CryptoServicePurpose.DECRYPTION));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("RSA", bitsOfSecurity, privateKey, CryptoServicePurpose.Decryption));
 		if ((protocolVersion & 0xFFFF) != protocolVersion) {
 			throw new System.ArgumentException("'protocolVersion' must be a 16 bit value");
 		}
@@ -86,10 +86,10 @@ public abstract partial class TlsRsaKeyExchange {
 		return c;
 	}
 
-	/*
-	 * Check the argument is a valid encoding with type 2 of a plaintext with the given length. Returns 0 if
-	 * valid, or -1 if invalid.
-	 */
+	/// <summary>
+	/// Check the argument is a valid encoding with type 2 of a plaintext with the given length. Returns 0 if
+	/// valid, or -1 if invalid.
+	/// </summary>
 	private static int CheckPkcs1Encoding2(byte[] buf, int pkcs1Length, int plaintextLength) {
 		// The header should be at least 10 bytes
 		int errorSign = pkcs1Length - plaintextLength - 10;

@@ -1,9 +1,9 @@
 namespace Org.BouncyCastle.Math.EC;
 
 using Org.BouncyCastle.Sharpen;
-using PreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.PreCompInfo;
+using IPreCompInfo = Org.BouncyCastle.Math.EC.Multiplier.IPreCompInfo;
 
-internal partial class ValidityPrecompInfo : PreCompInfo {
+internal partial class ValidityPrecompInfo : IPreCompInfo {
 	internal const string PRECOMP_NAME = "bc_validity";
 
 	private bool failed = false;

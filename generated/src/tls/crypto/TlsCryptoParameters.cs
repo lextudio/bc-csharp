@@ -2,44 +2,42 @@ namespace Org.BouncyCastle.Tls.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
-using TlsContext = Org.BouncyCastle.Tls.TlsContext;
+using ITlsContext = Org.BouncyCastle.Tls.ITlsContext;
 
-/*
- * Carrier class for context-related parameters needed for creating secrets and ciphers.
- */
+/// <summary>Carrier class for context-related parameters needed for creating secrets and ciphers.</summary>
 public partial class TlsCryptoParameters {
-	private readonly TlsContext context;
+	private readonly ITlsContext context;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param context the context for this parameters object.
-	 */
-	public TlsCryptoParameters(TlsContext context) {
+	/// <summary>Base constructor.</summary>
+	/// <param name="context">the context for this parameters object.</param>
+	public TlsCryptoParameters(ITlsContext context) {
 		this.context = context;
 	}
 
-	/*
-	 * Return the security parameters currently in force: the handshake parameters while a handshake is in
-	 * progress, the connection parameters once it has completed. This mirrors
-	 * {@link org.bouncycastle.tls.TlsContext#getSecurityParameters()}, and lets a cipher be built after the
-	 * handshake has completed (RFC 9147 4.6.3 key update), when the handshake parameters no longer exist.
-	 *
-	 * @return the security parameters in force, or null before any handshake has begun.
-	 */
+	/// <summary>
+	/// Return the security parameters currently in force: the handshake parameters while a handshake is in
+	/// progress, the connection parameters once it has completed. This mirrors
+	/// <see cref="ITlsContext.SecurityParameters"/>, and lets a cipher be built after the
+	/// handshake has completed (RFC 9147 4.6.3 key update), when the handshake parameters no longer exist.
+	/// </summary>
+	/// <returns>the security parameters in force, or null before any handshake has begun.</returns>
 	public virtual global::Org.BouncyCastle.Tls.SecurityParameters SecurityParameters {
 		get {
-			global::Org.BouncyCastle.Tls.SecurityParameters securityParameters = GetSecurityParametersHandshake();
-			return null != securityParameters ? securityParameters : GetSecurityParametersConnection();
+			global::Org.BouncyCastle.Tls.SecurityParameters securityParameters = SecurityParametersHandshake;
+			return null != securityParameters ? securityParameters : SecurityParametersConnection;
 		}
 	}
 
-	public virtual global::Org.BouncyCastle.Tls.SecurityParameters GetSecurityParametersConnection() {
-		return context.GetSecurityParametersConnection();
+	public virtual global::Org.BouncyCastle.Tls.SecurityParameters SecurityParametersConnection {
+		get {
+			return context.SecurityParametersConnection;
+		}
 	}
 
-	public virtual global::Org.BouncyCastle.Tls.SecurityParameters GetSecurityParametersHandshake() {
-		return context.GetSecurityParametersHandshake();
+	public virtual global::Org.BouncyCastle.Tls.SecurityParameters SecurityParametersHandshake {
+		get {
+			return context.SecurityParametersHandshake;
+		}
 	}
 
 	public virtual ProtocolVersion ClientVersion {
@@ -66,7 +64,7 @@ public partial class TlsCryptoParameters {
 		}
 	}
 
-	public virtual TlsNonceGenerator NonceGenerator {
+	public virtual ITlsNonceGenerator NonceGenerator {
 		get {
 			return context.NonceGenerator;
 		}

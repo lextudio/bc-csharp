@@ -16,12 +16,16 @@ public partial class PgpSessionKey {
 		this.sessionKey = sessionKey;
 	}
 
-	public virtual int GetAlgorithm() {
-		return algorithm;
+	public virtual int Algorithm {
+		get {
+			return algorithm;
+		}
 	}
 
-	public virtual byte[] GetKey() {
-		return Arrays.Clone(sessionKey);
+	public virtual byte[] Key {
+		get {
+			return Arrays.Clone(sessionKey);
+		}
 	}
 
 	public override string ToString() {

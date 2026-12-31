@@ -10,91 +10,91 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * PKIBody ::= CHOICE {       -- message-specific body elements
- *          ir       [0]  CertReqMessages,        --Initialization Request
- *          ip       [1]  CertRepMessage,         --Initialization Response
- *          cr       [2]  CertReqMessages,        --Certification Request
- *          cp       [3]  CertRepMessage,         --Certification Response
- *          p10cr    [4]  CertificationRequest,   --imported from [PKCS10]
- *          popdecc  [5]  POPODecKeyChallContent, --pop Challenge
- *          popdecr  [6]  POPODecKeyRespContent,  --pop Response
- *          kur      [7]  CertReqMessages,        --Key Update Request
- *          kup      [8]  CertRepMessage,         --Key Update Response
- *          krr      [9]  CertReqMessages,        --Key Recovery Request
- *          krp      [10] KeyRecRepContent,       --Key Recovery Response
- *          rr       [11] RevReqContent,          --Revocation Request
- *          rp       [12] RevRepContent,          --Revocation Response
- *          ccr      [13] CertReqMessages,        --Cross-Cert. Request
- *          ccp      [14] CertRepMessage,         --Cross-Cert. Response
- *          ckuann   [15] CAKeyUpdAnnContent,     --CA Key Update Ann.
- *          cann     [16] CertAnnContent,         --Certificate Ann.
- *          rann     [17] RevAnnContent,          --Revocation Ann.
- *          crlann   [18] CRLAnnContent,          --CRL Announcement
- *          pkiconf  [19] PKIConfirmContent,      --Confirmation
- *          nested   [20] NestedMessageContent,   --Nested Message
- *          genm     [21] GenMsgContent,          --General Message
- *          genp     [22] GenRepContent,          --General Response
- *          error    [23] ErrorMsgContent,        --Error Message
- *          certConf [24] CertConfirmContent,     --Certificate confirm
- *          pollReq  [25] PollReqContent,         --Polling request
- *          pollRep  [26] PollRepContent          --Polling response
- *      }
- */
+/// <summary>
+/// PKIBody ::= CHOICE {       -- message-specific body elements
+///          ir       [0]  CertReqMessages,        --Initialization Request
+///          ip       [1]  CertRepMessage,         --Initialization Response
+///          cr       [2]  CertReqMessages,        --Certification Request
+///          cp       [3]  CertRepMessage,         --Certification Response
+///          p10cr    [4]  CertificationRequest,   --imported from [PKCS10]
+///          popdecc  [5]  POPODecKeyChallContent, --pop Challenge
+///          popdecr  [6]  POPODecKeyRespContent,  --pop Response
+///          kur      [7]  CertReqMessages,        --Key Update Request
+///          kup      [8]  CertRepMessage,         --Key Update Response
+///          krr      [9]  CertReqMessages,        --Key Recovery Request
+///          krp      [10] KeyRecRepContent,       --Key Recovery Response
+///          rr       [11] RevReqContent,          --Revocation Request
+///          rp       [12] RevRepContent,          --Revocation Response
+///          ccr      [13] CertReqMessages,        --Cross-Cert. Request
+///          ccp      [14] CertRepMessage,         --Cross-Cert. Response
+///          ckuann   [15] CAKeyUpdAnnContent,     --CA Key Update Ann.
+///          cann     [16] CertAnnContent,         --Certificate Ann.
+///          rann     [17] RevAnnContent,          --Revocation Ann.
+///          crlann   [18] CRLAnnContent,          --CRL Announcement
+///          pkiconf  [19] PKIConfirmContent,      --Confirmation
+///          nested   [20] NestedMessageContent,   --Nested Message
+///          genm     [21] GenMsgContent,          --General Message
+///          genp     [22] GenRepContent,          --General Response
+///          error    [23] ErrorMsgContent,        --Error Message
+///          certConf [24] CertConfirmContent,     --Certificate confirm
+///          pollReq  [25] PollReqContent,         --Polling request
+///          pollRep  [26] PollRepContent          --Polling response
+///      }
+/// </summary>
 public partial class PkiBody : Asn1Encodable, IAsn1Choice {
-	public const int TYPE_INIT_REQ = 0;
+	public const int TypeInitReq = 0;
 
-	public const int TYPE_INIT_REP = 1;
+	public const int TypeInitRep = 1;
 
-	public const int TYPE_CERT_REQ = 2;
+	public const int TypeCertReq = 2;
 
-	public const int TYPE_CERT_REP = 3;
+	public const int TypeCertRep = 3;
 
-	public const int TYPE_P10_CERT_REQ = 4;
+	public const int TypeP10CertReq = 4;
 
-	public const int TYPE_POPO_CHALL = 5;
+	public const int TypePopoChall = 5;
 
-	public const int TYPE_POPO_REP = 6;
+	public const int TypePopoRep = 6;
 
-	public const int TYPE_KEY_UPDATE_REQ = 7;
+	public const int TypeKeyUpdateReq = 7;
 
-	public const int TYPE_KEY_UPDATE_REP = 8;
+	public const int TypeKeyUpdateRep = 8;
 
-	public const int TYPE_KEY_RECOVERY_REQ = 9;
+	public const int TypeKeyRecoveryReq = 9;
 
-	public const int TYPE_KEY_RECOVERY_REP = 10;
+	public const int TypeKeyRecoveryRep = 10;
 
-	public const int TYPE_REVOCATION_REQ = 11;
+	public const int TypeRevocationReq = 11;
 
-	public const int TYPE_REVOCATION_REP = 12;
+	public const int TypeRevocationRep = 12;
 
-	public const int TYPE_CROSS_CERT_REQ = 13;
+	public const int TypeCrossCertReq = 13;
 
-	public const int TYPE_CROSS_CERT_REP = 14;
+	public const int TypeCrossCertRep = 14;
 
-	public const int TYPE_CA_KEY_UPDATE_ANN = 15;
+	public const int TypeCaKeyUpdateAnn = 15;
 
-	public const int TYPE_CERT_ANN = 16;
+	public const int TypeCertAnn = 16;
 
-	public const int TYPE_REVOCATION_ANN = 17;
+	public const int TypeRevocationAnn = 17;
 
-	public const int TYPE_CRL_ANN = 18;
+	public const int TypeCrlAnn = 18;
 
-	public const int TYPE_CONFIRM = 19;
+	public const int TypeConfirm = 19;
 
-	public const int TYPE_NESTED = 20;
+	public const int TypeNested = 20;
 
-	public const int TYPE_GEN_MSG = 21;
+	public const int TypeGenMsg = 21;
 
-	public const int TYPE_GEN_REP = 22;
+	public const int TypeGenRep = 22;
 
-	public const int TYPE_ERROR = 23;
+	public const int TypeError = 23;
 
-	public const int TYPE_CERT_CONFIRM = 24;
+	public const int TypeCertConfirm = 24;
 
-	public const int TYPE_POLL_REQ = 25;
+	public const int TypePollReq = 25;
 
-	public const int TYPE_POLL_REP = 26;
+	public const int TypePollRep = 26;
 
 	private readonly int tagNo;
 
@@ -103,7 +103,7 @@ public partial class PkiBody : Asn1Encodable, IAsn1Choice {
 	private PkiBody(Asn1TaggedObject tagged) {
 		tagNo = tagged.TagNo;
 		try {
-			body = GetBodyForType(tagNo, tagged.GetExplicitBaseObject());
+			body = GetBodyForType(tagNo, tagged.ExplicitBaseObject);
 		}
 		catch (System.InvalidCastException e) {
 			throw Exceptions.IllegalArgumentException("malformed body found: " + e.Message, e);
@@ -113,12 +113,9 @@ public partial class PkiBody : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Creates a new PKIBody.
-	 *
-	 * @param type    one of the TYPE_* constants
-	 * @param content message content
-	 */
+	/// <summary>Creates a new PKIBody.</summary>
+	/// <param name="type">one of the TYPE_* constants</param>
+	/// <param name="content">message content</param>
 	public PkiBody(int type, Asn1Encodable content) {
 		tagNo = type;
 		body = GetBodyForType(type, content);
@@ -137,59 +134,59 @@ public partial class PkiBody : Asn1Encodable, IAsn1Choice {
 	private static Asn1Encodable GetBodyForType(int type, Asn1Encodable o) {
 		try {
 			switch (type) {
-			case TYPE_INIT_REQ:
+			case TypeInitReq:
 				return CertReqMessages.GetInstance(o);
-			case TYPE_INIT_REP:
+			case TypeInitRep:
 				return CertRepMessage.GetInstance(o);
-			case TYPE_CERT_REQ:
+			case TypeCertReq:
 				return CertReqMessages.GetInstance(o);
-			case TYPE_CERT_REP:
+			case TypeCertRep:
 				return CertRepMessage.GetInstance(o);
-			case TYPE_P10_CERT_REQ:
+			case TypeP10CertReq:
 				return CertificationRequest.GetInstance(o);
-			case TYPE_POPO_CHALL:
+			case TypePopoChall:
 				return PopoDecKeyChallContent.GetInstance(o);
-			case TYPE_POPO_REP:
+			case TypePopoRep:
 				return PopoDecKeyRespContent.GetInstance(o);
-			case TYPE_KEY_UPDATE_REQ:
+			case TypeKeyUpdateReq:
 				return CertReqMessages.GetInstance(o);
-			case TYPE_KEY_UPDATE_REP:
+			case TypeKeyUpdateRep:
 				return CertRepMessage.GetInstance(o);
-			case TYPE_KEY_RECOVERY_REQ:
+			case TypeKeyRecoveryReq:
 				return CertReqMessages.GetInstance(o);
-			case TYPE_KEY_RECOVERY_REP:
+			case TypeKeyRecoveryRep:
 				return KeyRecRepContent.GetInstance(o);
-			case TYPE_REVOCATION_REQ:
+			case TypeRevocationReq:
 				return RevReqContent.GetInstance(o);
-			case TYPE_REVOCATION_REP:
+			case TypeRevocationRep:
 				return RevRepContent.GetInstance(o);
-			case TYPE_CROSS_CERT_REQ:
+			case TypeCrossCertReq:
 				return CertReqMessages.GetInstance(o);
-			case TYPE_CROSS_CERT_REP:
+			case TypeCrossCertRep:
 				return CertRepMessage.GetInstance(o);
-			case TYPE_CA_KEY_UPDATE_ANN:
+			case TypeCaKeyUpdateAnn:
 				return CAKeyUpdAnnContent.GetInstance(o);
-			case TYPE_CERT_ANN:
+			case TypeCertAnn:
 				return CmpCertificate.GetInstance(o);
-			case TYPE_REVOCATION_ANN:
+			case TypeRevocationAnn:
 				return RevAnnContent.GetInstance(o);
-			case TYPE_CRL_ANN:
+			case TypeCrlAnn:
 				return CrlAnnContent.GetInstance(o);
-			case TYPE_CONFIRM:
+			case TypeConfirm:
 				return PkiConfirmContent.GetInstance(o);
-			case TYPE_NESTED:
+			case TypeNested:
 				return PkiMessages.GetInstance(o);
-			case TYPE_GEN_MSG:
+			case TypeGenMsg:
 				return GenMsgContent.GetInstance(o);
-			case TYPE_GEN_REP:
+			case TypeGenRep:
 				return GenRepContent.GetInstance(o);
-			case TYPE_ERROR:
+			case TypeError:
 				return ErrorMsgContent.GetInstance(o);
-			case TYPE_CERT_CONFIRM:
+			case TypeCertConfirm:
 				return CertConfirmContent.GetInstance(o);
-			case TYPE_POLL_REQ:
+			case TypePollReq:
 				return PollReqContent.GetInstance(o);
-			case TYPE_POLL_REP:
+			case TypePollRep:
 				return PollRepContent.GetInstance(o);
 			default:
 				throw new System.ArgumentException("unknown tag number: " + type);
@@ -215,41 +212,40 @@ public partial class PkiBody : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * PKIBody ::= CHOICE {       -- message-specific body elements
-	 *        ir       [0]  CertReqMessages,        --Initialization Request
-	 *        ip       [1]  CertRepMessage,         --Initialization Response
-	 *        cr       [2]  CertReqMessages,        --Certification Request
-	 *        cp       [3]  CertRepMessage,         --Certification Response
-	 *        p10cr    [4]  CertificationRequest,   --imported from [PKCS10]
-	 *        popdecc  [5]  POPODecKeyChallContent, --pop Challenge
-	 *        popdecr  [6]  POPODecKeyRespContent,  --pop Response
-	 *        kur      [7]  CertReqMessages,        --Key Update Request
-	 *        kup      [8]  CertRepMessage,         --Key Update Response
-	 *        krr      [9]  CertReqMessages,        --Key Recovery Request
-	 *        krp      [10] KeyRecRepContent,       --Key Recovery Response
-	 *        rr       [11] RevReqContent,          --Revocation Request
-	 *        rp       [12] RevRepContent,          --Revocation Response
-	 *        ccr      [13] CertReqMessages,        --Cross-Cert. Request
-	 *        ccp      [14] CertRepMessage,         --Cross-Cert. Response
-	 *        ckuann   [15] CAKeyUpdAnnContent,     --CA Key Update Ann.
-	 *        cann     [16] CertAnnContent,         --Certificate Ann.
-	 *        rann     [17] RevAnnContent,          --Revocation Ann.
-	 *        crlann   [18] CRLAnnContent,          --CRL Announcement
-	 *        pkiconf  [19] PKIConfirmContent,      --Confirmation
-	 *        nested   [20] NestedMessageContent,   --Nested Message
-	 *        genm     [21] GenMsgContent,          --General Message
-	 *        genp     [22] GenRepContent,          --General Response
-	 *        error    [23] ErrorMsgContent,        --Error Message
-	 *        certConf [24] CertConfirmContent,     --Certificate confirm
-	 *        pollReq  [25] PollReqContent,         --Polling request
-	 *        pollRep  [26] PollRepContent          --Polling response
-	 * }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// PKIBody ::= CHOICE {       -- message-specific body elements
+	///        ir       [0]  CertReqMessages,        --Initialization Request
+	///        ip       [1]  CertRepMessage,         --Initialization Response
+	///        cr       [2]  CertReqMessages,        --Certification Request
+	///        cp       [3]  CertRepMessage,         --Certification Response
+	///        p10cr    [4]  CertificationRequest,   --imported from [PKCS10]
+	///        popdecc  [5]  POPODecKeyChallContent, --pop Challenge
+	///        popdecr  [6]  POPODecKeyRespContent,  --pop Response
+	///        kur      [7]  CertReqMessages,        --Key Update Request
+	///        kup      [8]  CertRepMessage,         --Key Update Response
+	///        krr      [9]  CertReqMessages,        --Key Recovery Request
+	///        krp      [10] KeyRecRepContent,       --Key Recovery Response
+	///        rr       [11] RevReqContent,          --Revocation Request
+	///        rp       [12] RevRepContent,          --Revocation Response
+	///        ccr      [13] CertReqMessages,        --Cross-Cert. Request
+	///        ccp      [14] CertRepMessage,         --Cross-Cert. Response
+	///        ckuann   [15] CAKeyUpdAnnContent,     --CA Key Update Ann.
+	///        cann     [16] CertAnnContent,         --Certificate Ann.
+	///        rann     [17] RevAnnContent,          --Revocation Ann.
+	///        crlann   [18] CRLAnnContent,          --CRL Announcement
+	///        pkiconf  [19] PKIConfirmContent,      --Confirmation
+	///        nested   [20] NestedMessageContent,   --Nested Message
+	///        genm     [21] GenMsgContent,          --General Message
+	///        genp     [22] GenRepContent,          --General Response
+	///        error    [23] ErrorMsgContent,        --Error Message
+	///        certConf [24] CertConfirmContent,     --Certificate confirm
+	///        pollReq  [25] PollReqContent,         --Polling request
+	///        pollRep  [26] PollRepContent          --Polling response
+	/// }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerTaggedObject(true, tagNo, body);
 	}

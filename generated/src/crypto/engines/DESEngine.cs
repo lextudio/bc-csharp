@@ -11,9 +11,7 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * a class that provides a basic DES engine.
- */
+/// <summary>a class that provides a basic DES engine.</summary>
 public partial class DesEngine : DesBase, IBlockCipher {
 	protected const int BLOCK_SIZE = 8;
 
@@ -21,28 +19,25 @@ public partial class DesEngine : DesBase, IBlockCipher {
 
 	private int[] workingKey = null;
 
-	/*
-	 * standard constructor.
-	 */
+	/// <summary>standard constructor.</summary>
 	public DesEngine() {
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties(AlgorithmName, 56));
 	}
 
-	/*
-	 * initialise a DES cipher.
-	 *
-	 * @param encrypting whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a DES cipher.</summary>
+	/// <param name="encrypting">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool encrypting, ICipherParameters @params) {
 		if (@params is KeyParameter) {
 			if (((KeyParameter)@params).KeyLength > 8) {
 				throw new System.ArgumentException("DES key too long - should be 8 bytes");
 			}
 			forEncryption = encrypting;
-			int[] newWorkingKey = GenerateWorkingKey(encrypting, ((KeyParameter)@params).GetKey());
+			int[] newWorkingKey = GenerateWorkingKey(encrypting, ((KeyParameter)@params).Key);
 			// clear the previous key schedule when re-keyed, rather than leaving it for the collector
 			Arrays.Clear(workingKey);
 			workingKey = newWorkingKey;
@@ -79,11 +74,11 @@ public partial class DesEngine : DesBase, IBlockCipher {
 	public virtual void Reset() {
 	}
 
-	/*
-	 * what follows is mainly taken from "Applied Cryptography", by
-	 * Bruce Schneier, however it also bears great resemblance to Richard
-	 * Outerbridge's D3DES...
-	 */
+	/// <summary>
+	/// what follows is mainly taken from "Applied Cryptography", by
+	/// Bruce Schneier, however it also bears great resemblance to Richard
+	/// Outerbridge's D3DES...
+	/// </summary>
 	//    private static final short[]    Df_Key =
 	//        {
 	//            0x01,0x23,0x45,0x67,0x89,0xab,0xcd,0xef,
@@ -119,13 +114,13 @@ public partial class DesEngine : DesBase, IBlockCipher {
 
 	private static readonly int[] SP8 = new int[] { 0x10001040, 0x00001000, 0x00040000, 0x10041040, 0x10000000, 0x10001040, 0x00000040, 0x10000000, 0x00040040, 0x10040000, 0x10041040, 0x00041000, 0x10041000, 0x00041040, 0x00001000, 0x00000040, 0x10040000, 0x10000040, 0x10001000, 0x00001040, 0x00041000, 0x00040040, 0x10040040, 0x10041000, 0x00001040, 0x00000000, 0x00000000, 0x10040040, 0x10000040, 0x10001000, 0x00041040, 0x00040000, 0x00041040, 0x00040000, 0x10041000, 0x00001000, 0x00000040, 0x10040040, 0x00001000, 0x00041040, 0x10001000, 0x00000040, 0x10000040, 0x10040000, 0x10040040, 0x10000000, 0x00040000, 0x10001040, 0x00000000, 0x10041040, 0x00040040, 0x10000040, 0x10040000, 0x10001000, 0x10001040, 0x00000000, 0x10041040, 0x00041000, 0x00041000, 0x00001040, 0x00001040, 0x00040040, 0x10000000, 0x10041000 };
 
-	/*
-	 * generate an integer based working key based on our secret key
-	 * and what we processing we are planning to do.
-	 *
-	 * Acknowledgements for this routine go to James Gillogly &amp; Phil Karn.
-	 *         (whoever, and wherever they are!).
-	 */
+	/// <summary>
+	/// generate an integer based working key based on our secret key
+	/// and what we processing we are planning to do.
+	///
+	/// Acknowledgements for this routine go to James Gillogly &amp; Phil Karn.
+	///         (whoever, and wherever they are!).
+	/// </summary>
 	protected override int[] GenerateWorkingKey(bool encrypting, byte[] key) {
 		int[] newKey = new int[32];
 		bool[] pc1m = new bool[56];
@@ -187,9 +182,7 @@ public partial class DesEngine : DesBase, IBlockCipher {
 		return newKey;
 	}
 
-	/*
-	 * the DES engine.
-	 */
+	/// <summary>the DES engine.</summary>
 	protected override void DesFunc(int[] wKey, byte[] @in, int inOff, byte[] @out, int outOff) {
 		int work;
 		int right;

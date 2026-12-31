@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 
-/*
- * Stream that outputs encoding based on distinguished encoding rules.
- */
+/// <summary>Stream that outputs encoding based on distinguished encoding rules.</summary>
 internal partial class DerOutputStream : DLOutputStream {
 	internal DerOutputStream(OutputStream os) : base(os) {
 	}

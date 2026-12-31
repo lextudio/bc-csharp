@@ -1,21 +1,19 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * Base class for supporting a TLS key exchange implementation.
- */
-public abstract partial class AbstractTlsKeyExchange : TlsKeyExchange {
+/// <summary>Base class for supporting a TLS key exchange implementation.</summary>
+public abstract partial class AbstractTlsKeyExchange : ITlsKeyExchange {
 	protected int m_keyExchange;
 
-	protected TlsContext m_context;
+	protected ITlsContext m_context;
 
 	protected AbstractTlsKeyExchange(int keyExchange) {
 		this.m_keyExchange = keyExchange;
 	}
 
-	public virtual void Init(TlsContext context) {
+	public virtual void Init(ITlsContext context) {
 		this.m_context = context;
 	}
 
@@ -49,8 +47,10 @@ public abstract partial class AbstractTlsKeyExchange : TlsKeyExchange {
 		}
 	}
 
-	public virtual short[] GetClientCertificateTypes() {
-		return null;
+	public virtual short[] ClientCertificateTypes {
+		get {
+			return null;
+		}
 	}
 
 	public virtual void SkipClientCredentials() {
@@ -73,11 +73,11 @@ public abstract partial class AbstractTlsKeyExchange : TlsKeyExchange {
 
 	public abstract void GenerateClientKeyExchange(System.IO.Stream a0);
 
-	public abstract TlsSecret GeneratePreMasterSecret();
+	public abstract ITlsSecret GeneratePreMasterSecret();
 
-	public abstract void ProcessClientCredentials(TlsCredentials a0);
+	public abstract void ProcessClientCredentials(ITlsCredentials a0);
 
-	public abstract void ProcessServerCredentials(TlsCredentials a0);
+	public abstract void ProcessServerCredentials(ITlsCredentials a0);
 
 	public abstract void SkipServerCredentials();
 }

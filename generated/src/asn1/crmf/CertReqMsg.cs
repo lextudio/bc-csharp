@@ -34,12 +34,10 @@ public partial class CertReqMsg : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Creates a new CertReqMsg.
-	 * @param certReq CertRequest
-	 * @param pop may be null
-	 * @param regInfo may be null
-	 */
+	/// <summary>Creates a new CertReqMsg.</summary>
+	/// <param name="certReq">CertRequest</param>
+	/// <param name="pop">may be null</param>
+	/// <param name="regInfo">may be null</param>
 	public CertReqMsg(CertRequest certReq, ProofOfPossession pop, AttributeTypeAndValue[] regInfo) {
 		if (certReq == null) {
 			throw new System.ArgumentException("'certReq' cannot be null");
@@ -77,36 +75,36 @@ public partial class CertReqMsg : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * @deprecated use getPop
-	 */
+	/// <remarks>Deprecated. use getPop</remarks>
 	public virtual ProofOfPossession Popo {
 		get {
 			return pop;
 		}
 	}
 
-	public virtual AttributeTypeAndValue[] GetRegInfo() {
-		if (regInfo == null) {
-			return null;
+	public virtual AttributeTypeAndValue[] RegInfo {
+		get {
+			if (regInfo == null) {
+				return null;
+			}
+			AttributeTypeAndValue[] results = new AttributeTypeAndValue[regInfo.Count];
+			for (int i = 0; i != results.Length; i++) {
+				results[i] = AttributeTypeAndValue.GetInstance(regInfo.GetObjectAt(i));
+			}
+			return results;
 		}
-		AttributeTypeAndValue[] results = new AttributeTypeAndValue[regInfo.Count];
-		for (int i = 0; i != results.Length; i++) {
-			results[i] = AttributeTypeAndValue.GetInstance(regInfo.GetObjectAt(i));
-		}
-		return results;
 	}
 
-	/*
-	 * <pre>
-	 * CertReqMsg ::= SEQUENCE {
-	 *                    certReq   CertRequest,
-	 *                    popo       ProofOfPossession  OPTIONAL,
-	 *                    -- content depends upon key type
-	 *                    regInfo   SEQUENCE SIZE(1..MAX) OF AttributeTypeAndValue OPTIONAL }
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// CertReqMsg ::= SEQUENCE {
+	///                    certReq   CertRequest,
+	///                    popo       ProofOfPossession  OPTIONAL,
+	///                    -- content depends upon key type
+	///                    regInfo   SEQUENCE SIZE(1..MAX) OF AttributeTypeAndValue OPTIONAL }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(certReq);

@@ -2,12 +2,11 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Definite length SEQUENCE, encoding tells explicit number of bytes
- * that the content of this sequence occupies.
- * <p>
- * For X.690 syntax rules, see {@link ASN1Sequence}.
- */
+/// <summary>
+/// Definite length SEQUENCE, encoding tells explicit number of bytes
+/// that the content of this sequence occupies.
+/// </summary>
+/// <remarks>For X.690 syntax rules, see <see cref="Asn1Sequence"/>.</remarks>
 public partial class DerSequence : Asn1Sequence {
 	public static readonly DerSequence Empty = new DerSequence();
 
@@ -24,38 +23,28 @@ public partial class DerSequence : Asn1Sequence {
 
 	private int contentsLength = -1;
 
-	/*
-	 * Create an empty sequence.
-	 */
+	/// <summary>Create an empty sequence.</summary>
 	public DerSequence() {
 	}
 
-	/*
-	 * Create a sequence containing one object.
-	 * @param element the object to go in the sequence.
-	 */
+	/// <summary>Create a sequence containing one object.</summary>
+	/// <param name="element">the object to go in the sequence.</param>
 	public DerSequence(Asn1Encodable element) : base(element) {
 	}
 
-	/*
-	 * Create a sequence containing two objects.
-	 * @param element1 the first object to go in the sequence.
-	 * @param element2 the second object to go in the sequence.
-	 */
+	/// <summary>Create a sequence containing two objects.</summary>
+	/// <param name="element1">the first object to go in the sequence.</param>
+	/// <param name="element2">the second object to go in the sequence.</param>
 	public DerSequence(Asn1Encodable element1, Asn1Encodable element2) : base(element1, element2) {
 	}
 
-	/*
-	 * Create a sequence containing a vector of objects.
-	 * @param elementVector the vector of objects to make up the sequence.
-	 */
+	/// <summary>Create a sequence containing a vector of objects.</summary>
+	/// <param name="elementVector">the vector of objects to make up the sequence.</param>
 	public DerSequence(Asn1EncodableVector elementVector) : base(elementVector) {
 	}
 
-	/*
-	 * Create a sequence containing an array of objects.
-	 * @param elements the array of objects to make up the sequence.
-	 */
+	/// <summary>Create a sequence containing an array of objects.</summary>
+	/// <param name="elements">the array of objects to make up the sequence.</param>
 	public DerSequence(params Asn1Encodable[] elements) : base(elements) {
 	}
 
@@ -88,7 +77,7 @@ public partial class DerSequence : Asn1Sequence {
 	 * we also have to specify CONSTRUCTED, and the objects length.
 	 */
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteIdentifier(withTag, IBerTags.CONSTRUCTED | IBerTags.SEQUENCE);
+		@out.WriteIdentifier(withTag, IBerTags.Constructed | IBerTags.Sequence);
 		DerOutputStream derOut = @out.GetDERSubStream();
 		int count = elements.Length;
 		if (contentsLength >= 0 || count > 16) {

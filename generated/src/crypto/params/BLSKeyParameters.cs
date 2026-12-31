@@ -10,7 +10,9 @@ public partial class BlsKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual BlsParameters GetParameters() {
-		return @params;
+	public virtual BlsParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

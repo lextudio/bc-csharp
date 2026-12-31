@@ -7,9 +7,7 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using CertificateList = Org.BouncyCastle.Asn1.X509.CertificateList;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- *  CRLAnnContent ::= SEQUENCE OF CertificateList
- */
+/// <summary>CRLAnnContent ::= SEQUENCE OF CertificateList</summary>
 public partial class CrlAnnContent : Asn1Encodable {
 	private readonly Asn1Sequence content;
 
@@ -31,21 +29,22 @@ public partial class CrlAnnContent : Asn1Encodable {
 		return null;
 	}
 
-	public virtual CertificateList[] GetCertificateLists() {
-		CertificateList[] result = new CertificateList[content.Count];
-		for (int i = 0; i != result.Length; i++) {
-			result[i] = CertificateList.GetInstance(content.GetObjectAt(i));
+	public virtual CertificateList[] CertificateLists {
+		get {
+			CertificateList[] result = new CertificateList[content.Count];
+			for (int i = 0; i != result.Length; i++) {
+				result[i] = CertificateList.GetInstance(content.GetObjectAt(i));
+			}
+			return result;
 		}
-		return result;
 	}
 
-	/*
-	 * <pre>
-	 * CRLAnnContent ::= SEQUENCE OF CertificateList
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// CRLAnnContent ::= SEQUENCE OF CertificateList
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return content;
 	}

@@ -14,7 +14,7 @@ namespace Org.BouncyCastle.Cms
     /// generators.
     /// </summary>
     public class DefaultAuthenticatedAttributeTableGenerator
-        : CmsAttributeTableGenerator
+        : ICmsAttributeTableGenerator
     {
         private readonly IDictionary<DerObjectIdentifier, object> m_table;
 
@@ -68,18 +68,18 @@ namespace Org.BouncyCastle.Cms
         private static void AddStandardAttributes(IDictionary<CmsAttributeTableParameter, object> parameters,
             IDictionary<DerObjectIdentifier, object> std)
         {
-            if (!std.ContainsKey(CmsAttributes.ContentType))
+            if (!std.ContainsKey(ICmsAttributes.ContentType))
             {
                 DerObjectIdentifier contentType = (DerObjectIdentifier)
                     parameters[CmsAttributeTableParameter.ContentType];
-                Attribute attr = new Attribute(CmsAttributes.ContentType, new DerSet(contentType));
+                Attribute attr = new Attribute(ICmsAttributes.ContentType, new DerSet(contentType));
                 std[attr.AttrType] = attr;
             }
 
-            if (!std.ContainsKey(CmsAttributes.MessageDigest))
+            if (!std.ContainsKey(ICmsAttributes.MessageDigest))
             {
                 byte[] messageDigest = (byte[])parameters[CmsAttributeTableParameter.Digest];
-                Attribute attr = new Attribute(CmsAttributes.MessageDigest,
+                Attribute attr = new Attribute(ICmsAttributes.MessageDigest,
                     new DerSet(new DerOctetString(messageDigest)));
                 std[attr.AttrType] = attr;
             }
@@ -89,7 +89,7 @@ namespace Org.BouncyCastle.Cms
                 var digestAlgID = (AlgorithmIdentifier)parameters[CmsAttributeTableParameter.DigestAlgorithmIdentifier];
                 var macAlgID = (AlgorithmIdentifier)parameters[CmsAttributeTableParameter.MacAlgorithmIdentifier];
                 var algorithmProtection = new CmsAlgorithmProtection(digestAlgID, CmsAlgorithmProtection.Mac, macAlgID);
-                Attribute attr = new Attribute(CmsAttributes.CmsAlgorithmProtect, new DerSet(algorithmProtection));
+                Attribute attr = new Attribute(ICmsAttributes.CmsAlgorithmProtect, new DerSet(algorithmProtection));
                 std[attr.AttrType] = attr;
             }
         }

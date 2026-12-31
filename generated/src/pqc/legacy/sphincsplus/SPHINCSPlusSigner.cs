@@ -7,16 +7,14 @@ using IMessageSigner = Org.BouncyCastle.Pqc.Crypto.IMessageSigner;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * SPHINCS+ signer.
- * <p>
- *     This version is based on the 3rd submission with deference to the updated reference
- *     implementation on github as at November 9th 2021. This version includes the changes
- *     for the countermeasure for the long-message second preimage attack - see
- *     "https://github.com/sphincs/sphincsplus/commit/61cd2695c6f984b4f4d6ed675378ed9a486cbede"
- *     for further details.
- * </p>
- */
+/// <summary>SPHINCS+ signer.</summary>
+/// <remarks>
+/// This version is based on the 3rd submission with deference to the updated reference
+///     implementation on github as at November 9th 2021. This version includes the changes
+///     for the countermeasure for the long-message second preimage attack - see
+///     "https://github.com/sphincs/sphincsplus/commit/61cd2695c6f984b4f4d6ed675378ed9a486cbede"
+///     for further details.
+/// </remarks>
 public partial class SphincsPlusSigner : IMessageSigner {
 	private SphincsPlusPrivateKeyParameters privKey;
 
@@ -24,9 +22,7 @@ public partial class SphincsPlusSigner : IMessageSigner {
 
 	private SecureRandom random;
 
-	/*
-	 * Base constructor.
-	 */
+	/// <summary>Base constructor.</summary>
 	public SphincsPlusSigner() {
 	}
 

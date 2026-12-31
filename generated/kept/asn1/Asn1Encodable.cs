@@ -9,20 +9,21 @@ namespace Org.BouncyCastle.Asn1
         /// <summary>The <c>Der</c> constant, with the value <c>DER</c>.</summary>
         public const string Der = "DER";
         /// <summary>The <c>DL</c> constant, with the value <c>DL</c>.</summary>
-        public const string DL = "DL";
+        public const string Dl = "DL";
 
         /// <summary>Return the DER encoding of the object, null if the DER encoding can not be made.</summary>
-        /// <returns>a DER byte array, null otherwise.</returns>
-        public byte[] GetDerEncoded()
-        {
-            try
-            {
-                return GetEncoded(Der);
-            }
-            catch (IOException)
-            {
-                return null;
-            }
+        /// <value>a DER byte array, null otherwise.</value>
+        public byte[] DerEncoded {
+        	get {
+	            try
+	            {
+	                return GetEncoded(Der);
+	            }
+	            catch (IOException)
+	            {
+	                return null;
+	            }
+	        }
         }
     }
 }

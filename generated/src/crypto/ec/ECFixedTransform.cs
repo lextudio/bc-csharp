@@ -4,15 +4,13 @@ using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECAlgorithms = Org.BouncyCastle.Math.EC.ECAlgorithms;
 using ECDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECDomainParameters;
-using ECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.ECMultiplier;
+using IECMultiplier = Org.BouncyCastle.Math.EC.Multiplier.IECMultiplier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using ECPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ECPublicKeyParameters;
 using FixedPointCombMultiplier = Org.BouncyCastle.Math.EC.Multiplier.FixedPointCombMultiplier;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * this transforms the original randomness used for an ElGamal encryption by a fixed value.
- */
+/// <summary>this transforms the original randomness used for an ElGamal encryption by a fixed value.</summary>
 public partial class ECFixedTransform : IECPairFactorTransform {
 	private ECPublicKeyParameters key;
 
@@ -22,11 +20,8 @@ public partial class ECFixedTransform : IECPairFactorTransform {
 		this.k = k;
 	}
 
-	/*
-	 * initialise the underlying EC ElGamal engine.
-	 *
-	 * @param param the necessary EC key parameters.
-	 */
+	/// <summary>initialise the underlying EC ElGamal engine.</summary>
+	/// <param name="param">the necessary EC key parameters.</param>
 	public virtual void Init(ICipherParameters param) {
 		if (!(param is ECPublicKeyParameters)) {
 			throw new System.ArgumentException("ECPublicKeyParameters are required for fixed transform.");
@@ -34,37 +29,35 @@ public partial class ECFixedTransform : IECPairFactorTransform {
 		this.key = (ECPublicKeyParameters)param;
 	}
 
-	/*
-	 * Transform an existing cipher text pair using the ElGamal algorithm. Note: it is assumed this
-	 * transform has been initialised with the same public key that was used to create the original
-	 * cipher text.
-	 *
-	 * @param cipherText the EC point to process.
-	 * @return returns a new ECPair representing the result of the process.
-	 */
+	/// <summary>
+	/// Transform an existing cipher text pair using the ElGamal algorithm. Note: it is assumed this
+	/// transform has been initialised with the same public key that was used to create the original
+	/// cipher text.
+	/// </summary>
+	/// <param name="cipherText">the EC point to process.</param>
+	/// <returns>returns a new ECPair representing the result of the process.</returns>
 	public virtual ECPair Transform(ECPair cipherText) {
 		if (key == null) {
 			throw new System.InvalidOperationException("ECFixedTransform not initialised");
 		}
 		ECDomainParameters ec = key.Parameters;
 		BigInteger n = ec.N;
-		ECMultiplier basePointMultiplier = CreateBasePointMultiplier();
+		IECMultiplier basePointMultiplier = CreateBasePointMultiplier();
 		BigInteger k = this.k.Mod(n);
-		ECPoint[] gamma_phi = new ECPoint[] { basePointMultiplier.Multiply(ec.G, k).Add(ECAlgorithms.CleanPoint(ec.Curve, cipherText.GetX())), ECAlgorithms.MultiplySecret(key.Q, k, n).Add(ECAlgorithms.CleanPoint(ec.Curve, cipherText.GetY())) };
+		ECPoint[] gamma_phi = new ECPoint[] { basePointMultiplier.Multiply(ec.G, k).Add(ECAlgorithms.CleanPoint(ec.Curve, cipherText.X)), ECAlgorithms.MultiplySecret(key.Q, k, n).Add(ECAlgorithms.CleanPoint(ec.Curve, cipherText.Y)) };
 		ec.Curve.NormalizeAll(gamma_phi);
 		return new ECPair(gamma_phi[0], gamma_phi[1]);
 	}
 
-	/*
-	 * Return the last transform value used by the transform
-	 *
-	 * @return a BigInteger representing k value.
-	 */
-	public virtual BigInteger GetTransformValue() {
-		return k;
+	/// <summary>Return the last transform value used by the transform</summary>
+	/// <value>a BigInteger representing k value.</value>
+	public virtual BigInteger TransformValue {
+		get {
+			return k;
+		}
 	}
 
-	protected virtual ECMultiplier CreateBasePointMultiplier() {
+	protected virtual IECMultiplier CreateBasePointMultiplier() {
 		return new FixedPointCombMultiplier();
 	}
 }

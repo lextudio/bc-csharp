@@ -9,16 +9,16 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * XMSSKeyParams
- * <pre>
- *     XMSSKeyParams ::= SEQUENCE {
- *     version INTEGER -- 0
- *     height INTEGER
- *     treeDigest AlgorithmIdentifier
- * }
- * </pre>
- */
+/// <summary>XMSSKeyParams</summary>
+/// <remarks>
+/// <code>
+///     XMSSKeyParams ::= SEQUENCE {
+///     version INTEGER -- 0
+///     height INTEGER
+///     treeDigest AlgorithmIdentifier
+/// }
+/// </code>
+/// </remarks>
 public partial class XmssKeyParams : Asn1Encodable {
 	private readonly DerInteger version;
 
@@ -48,8 +48,10 @@ public partial class XmssKeyParams : Asn1Encodable {
 		return null;
 	}
 
-	public virtual int GetHeight() {
-		return height;
+	public virtual int Height {
+		get {
+			return height;
+		}
 	}
 
 	public virtual AlgorithmIdentifier GetTreeDigest() {

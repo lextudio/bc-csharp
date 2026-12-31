@@ -2,18 +2,18 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 6066 3. Server Name Indication
- *
- * Current implementation uses this guidance: "For backward compatibility, all future data
- * structures associated with new NameTypes MUST begin with a 16-bit length field. TLS MAY treat
- * provided server names as opaque data and pass the names and types to the application."
- *
- * RFC 6066 specifies ASCII encoding for host_name (possibly using A-labels for IDNs), but note that
- * the previous version (RFC 4366) specified UTF-8 encoding (see RFC 6066 Appendix A). For maximum
- * compatibility, it is recommended that client code tolerate receiving UTF-8 from the peer, but
- * only generate ASCII itself.
- */
+/// <summary>
+/// RFC 6066 3. Server Name Indication
+///
+/// Current implementation uses this guidance: "For backward compatibility, all future data
+/// structures associated with new NameTypes MUST begin with a 16-bit length field. TLS MAY treat
+/// provided server names as opaque data and pass the names and types to the application."
+///
+/// RFC 6066 specifies ASCII encoding for host_name (possibly using A-labels for IDNs), but note that
+/// the previous version (RFC 4366) specified UTF-8 encoding (see RFC 6066 Appendix A). For maximum
+/// compatibility, it is recommended that client code tolerate receiving UTF-8 from the peer, but
+/// only generate ASCII itself.
+/// </summary>
 public sealed partial class ServerName {
 	private readonly short nameType;
 
@@ -45,27 +45,19 @@ public sealed partial class ServerName {
 		}
 	}
 
-	/*
-	 * Encode this {@link ServerName} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="ServerName"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint8(nameType, output_);
 		TlsUtilities.WriteOpaque16(nameData, output_);
 	}
 
-	/*
-	 * Parse a {@link ServerName} from an {@link InputStream}.
-	 *
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link ServerName} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse a <see cref="ServerName"/> from an <c>InputStream</c>.</summary>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="ServerName"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static ServerName Parse(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		short name_type = TlsUtilities.ReadUint8(input_);

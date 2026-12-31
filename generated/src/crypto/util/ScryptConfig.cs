@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Crypto.Utilities;
 using Org.BouncyCastle.Sharpen;
 using IMiscObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Misc.IMiscObjectIdentifiers;
 
-/*
- * Configuration class for a PBKDF based around scrypt.
- */
+/// <summary>Configuration class for a PBKDF based around scrypt.</summary>
 public partial class ScryptConfig : PbkdfConfig {
 	public partial class Builder {
 		internal readonly int costParameter;
@@ -16,13 +14,10 @@ public partial class ScryptConfig : PbkdfConfig {
 
 		internal int saltLength = 16;
 
-		/*
-		 * Base constructor.
-		 *
-		 * @param costParameter cost parameter (must be a power of 2)
-		 * @param blockSize block size
-		 * @param parallelizationParameter parallelization parameter
-		 */
+		/// <summary>Base constructor.</summary>
+		/// <param name="costParameter">cost parameter (must be a power of 2)</param>
+		/// <param name="blockSize">block size</param>
+		/// <param name="parallelizationParameter">parallelization parameter</param>
 		public Builder(int costParameter, int blockSize, int parallelizationParameter) {
 			if (costParameter <= 1 || !IsPowerOf2(costParameter)) {
 				throw new System.ArgumentException("Cost parameter N must be > 1 and a power of 2");
@@ -32,12 +27,9 @@ public partial class ScryptConfig : PbkdfConfig {
 			this.parallelizationParameter = parallelizationParameter;
 		}
 
-		/*
-		 * Set the length of the salt to use.
-		 *
-		 * @param saltLength the length of the salt (in octets) to use.
-		 * @return the current builder.
-		 */
+		/// <summary>Set the length of the salt to use.</summary>
+		/// <param name="saltLength">the length of the salt (in octets) to use.</param>
+		/// <returns>the current builder.</returns>
 		public virtual ScryptConfig.Builder WithSaltLength(int saltLength) {
 			this.saltLength = saltLength;
 			return this;
@@ -68,16 +60,22 @@ public partial class ScryptConfig : PbkdfConfig {
 		this.saltLength = builder.saltLength;
 	}
 
-	public virtual int GetCostParameter() {
-		return costParameter;
+	public virtual int CostParameter {
+		get {
+			return costParameter;
+		}
 	}
 
-	public virtual int GetBlockSize() {
-		return blockSize;
+	public virtual int BlockSize {
+		get {
+			return blockSize;
+		}
 	}
 
-	public virtual int GetParallelizationParameter() {
-		return parallelizationParameter;
+	public virtual int ParallelizationParameter {
+		get {
+			return parallelizationParameter;
+		}
 	}
 
 	public virtual int GetSaltLength() {

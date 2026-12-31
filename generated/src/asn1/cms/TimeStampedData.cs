@@ -11,20 +11,21 @@ using BerSequence = Org.BouncyCastle.Asn1.BerSequence;
 using DerIA5String = Org.BouncyCastle.Asn1.DerIA5String;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5544">RFC 5544</a>:
- * Binding Documents with Time-Stamps; TimeStampedData object.
- * <p>
- * <pre>
- * TimeStampedData ::= SEQUENCE {
- *   version              INTEGER { v1(1) },
- *   dataUri              IA5String OPTIONAL,
- *   metaData             MetaData OPTIONAL,
- *   content              OCTET STRING OPTIONAL,
- *   temporalEvidence     Evidence
- * }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5544">RFC 5544</see>:
+/// Binding Documents with Time-Stamps; TimeStampedData object.
+/// </summary>
+/// <remarks>
+/// <code>
+/// TimeStampedData ::= SEQUENCE {
+///   version              INTEGER { v1(1) },
+///   dataUri              IA5String OPTIONAL,
+///   metaData             MetaData OPTIONAL,
+///   content              OCTET STRING OPTIONAL,
+///   temporalEvidence     Evidence
+/// }
+/// </code>
+/// </remarks>
 public partial class TimeStampedData : Asn1Encodable {
 	private DerInteger version;
 
@@ -62,19 +63,17 @@ public partial class TimeStampedData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return a TimeStampedData object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link RecipientKeyIdentifier} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with TimeStampedData structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a TimeStampedData object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="RecipientKeyIdentifier"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with TimeStampedData structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static TimeStampedData GetInstance(object obj) {
 		if (obj == null || obj is TimeStampedData) {
 			return (TimeStampedData)obj;
@@ -82,17 +81,17 @@ public partial class TimeStampedData : Asn1Encodable {
 		return new TimeStampedData(Asn1Sequence.GetInstance(obj));
 	}
 
-	/*
-	 * @deprecated Use {@link #getDataUriIA5()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="TimeStampedData.DataUriIA5"/> instead.</remarks>
 	public virtual DerIA5String DataUri {
 		get {
-			return null == dataUri || dataUri is DerIA5String ? (DerIA5String)dataUri : new DerIA5String(dataUri.GetString(), false);
+			return null == dataUri || dataUri is DerIA5String ? (DerIA5String)dataUri : new DerIA5String(dataUri.String, false);
 		}
 	}
 
-	public virtual Asn1ia5String GetDataUriIA5() {
-		return dataUri;
+	public virtual Asn1ia5String DataUriIA5 {
+		get {
+			return dataUri;
+		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.Cms.MetaData MetaData {

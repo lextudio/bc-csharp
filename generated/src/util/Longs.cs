@@ -3,20 +3,18 @@ namespace Org.BouncyCastle.Utilities;
 using Org.BouncyCastle.Sharpen;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 
-/*
- * Utility methods and constants for longs.
- */
+/// <summary>Utility methods and constants for longs.</summary>
 public partial class Longs {
-	public const int BYTES = 8;
+	public const int Bytes = 8;
 
-	public const int SIZE = Long.SIZE;
+	public const int Size = Long.SIZE;
 
 	public static int BitCount(long i) {
 		return Long.BitCount(i);
 	}
 
 	public static int BitLength(long i) {
-		return SIZE - NumberOfLeadingZeros(i);
+		return Size - NumberOfLeadingZeros(i);
 	}
 
 	public static int Compare(long x, long y) {
@@ -67,11 +65,11 @@ public partial class Longs {
 		return Long.RotateRight(i, distance);
 	}
 
-	/*
-	 * Return the big-endian encoding of {@code i} taken as an unsigned 64-bit value, in the fewest
-	 * octets that hold its significant bits: 0 is the empty array, 255 is {@code FF}, 256 is
-	 * {@code 01 00}, and a negative argument takes all eight.
-	 */
+	/// <summary>
+	/// Return the big-endian encoding of <c>i</c> taken as an unsigned 64-bit value, in the fewest
+	/// octets that hold its significant bits: 0 is the empty array, 255 is <c>FF</c>, 256 is
+	/// <c>01 00</c>, and a negative argument takes all eight.
+	/// </summary>
 	public static byte[] ToUnsignedByteArray(long i) {
 		int len = (BitLength(i) + 7) >>> 3;
 		byte[] bs = new byte[len];
@@ -86,9 +84,7 @@ public partial class Longs {
 		return Long.ValueOf(value);
 	}
 
-	/*
-	 * @deprecated Use {@link Nat#xorTo64(int, long[], int, long[], int)} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="Nat.XorTo64"/> instead.</remarks>
 	public static void XorTo(int len, long[] x, int xOff, long[] z, int zOff) {
 		Nat.XorTo64(len, (ulong[])(object)(x), xOff, (ulong[])(object)(z), zOff);
 	}

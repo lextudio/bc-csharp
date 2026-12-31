@@ -5,16 +5,16 @@ using AbstractECLookupTable = Org.BouncyCastle.Math.EC.AbstractECLookupTable;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
-using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
+using IECLookupTable = Org.BouncyCastle.Math.EC.IECLookupTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using IECConstants = Org.BouncyCastle.Math.EC.IECConstants;
 using Nat192 = Org.BouncyCastle.Math.Raw.Nat192;
 
 public partial class SecT131R1Curve : global::Org.BouncyCastle.Math.EC.AbstractF2mCurve {
-	private const int SECT131R1_DEFAULT_COORDS = ECCurve.COORD_LAMBDA_PROJECTIVE;
+	private const int SECT131R1_DEFAULT_COORDS = ECCurve.CoordLambdaProjective;
 
-	private static readonly ECFieldElement[] SECT131R1_AFFINE_ZS = new ECFieldElement[] { new SecT131FieldElement(IECConstants.ONE) };
+	private static readonly ECFieldElement[] SECT131R1_AFFINE_ZS = new ECFieldElement[] { new SecT131FieldElement(IECConstants.One) };
 
 	protected SecT131R1Point m_infinity;
 
@@ -33,7 +33,7 @@ public partial class SecT131R1Curve : global::Org.BouncyCastle.Math.EC.AbstractF
 
 	public override bool SupportsCoordinateSystem(int coord) {
 		switch (coord) {
-		case ECCurve.COORD_LAMBDA_PROJECTIVE:
+		case ECCurve.CoordLambdaProjective:
 			return true;
 		default:
 			return false;
@@ -153,7 +153,7 @@ public partial class SecT131R1Curve : global::Org.BouncyCastle.Math.EC.AbstractF
 		internal readonly SecT131R1Curve outer_;
 	}
 
-	public override ECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
+	public override IECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
 		int FE_LONGS = 3;
 		long[] table = new long[len * FE_LONGS * 2];
 		{

@@ -2,27 +2,27 @@ namespace Org.BouncyCastle.Pqc.Crypto.Faest;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Batched All-but-One Vector Commitment (BAVC) for FAEST v2.0.
- * <p>
- * A binary tree of {@code 2L-1} nodes is grown from a single root seed by an
- * AES-CTR PRG (see {@link FaestPrg}). The leaves are then committed via
- * {@code leaf_commit}; the per-repetition commitments are hashed together
- * with {@code H_1} to produce the BAVC root hash {@code h}.
- * <p>
- * {@link #open(Commitment, int[], FaestParameters)} produces a decommitment
- * that reveals all leaves except those indexed by {@code i_delta} (one per
- * repetition). {@link #reconstruct(byte[], int[], byte[], FaestParameters)}
- * recomputes {@code h} from the decommitment without ever learning the
- * challenged leaves &mdash; this is the all-but-one binding/hiding property.
- * <p>
- * Source of truth: {@code bavc.c}.
- */
+/// <summary>Batched All-but-One Vector Commitment (BAVC) for FAEST v2.0.</summary>
+/// <remarks>
+/// <para>
+/// A binary tree of <c>2L-1</c> nodes is grown from a single root seed by an
+/// AES-CTR PRG (see <see cref="FaestPrg"/>). The leaves are then committed via
+/// <c>leaf_commit</c>; the per-repetition commitments are hashed together
+/// with <c>H_1</c> to produce the BAVC root hash <c>h</c>.
+/// </para><para>
+/// <c>open(Commitment, int[], FaestParameters)</c> produces a decommitment
+/// that reveals all leaves except those indexed by <c>i_delta</c> (one per
+/// repetition). <c>reconstruct(byte[], int[], byte[], FaestParameters)</c>
+/// recomputes <c>h</c> from the decommitment without ever learning the
+/// challenged leaves — this is the all-but-one binding/hiding property.
+/// </para><para>
+/// Source of truth: <c>bavc.c</c>.</para>
+/// </remarks>
 internal sealed partial class Bavc {
 	private Bavc() {
 	}
 
-	/* Output of {@link #commit}: root hash, root seed, per-leaf commitments and leaf seeds. */
+	/// <summary>Output of <c>commit</c>: root hash, root seed, per-leaf commitments and leaf seeds.</summary>
 	internal sealed partial class Commitment {
 		internal readonly byte[] h;
 
@@ -49,7 +49,9 @@ internal sealed partial class Bavc {
 		}
 	}
 
-	/* Output of {@link #reconstruct}: re-derived root hash and per-leaf seeds for non-challenged leaves. */
+	/// <summary>
+	/// Output of <c>reconstruct</c>: re-derived root hash and per-leaf seeds for non-challenged leaves.
+	/// </summary>
 	internal sealed partial class Reconstruction {
 		internal readonly byte[] h;
 
@@ -64,25 +66,25 @@ internal sealed partial class Bavc {
 	}
 
 	internal static int ComSize(FaestParameters @params) {
-		return @params.IsEm() ? 2 * @params.GetLambdaBytes() : 3 * @params.GetLambdaBytes();
+		return @params.IsEm ? 2 * @params.LambdaBytes : 3 * @params.LambdaBytes;
 	}
 
-	/* {@code bavc_max_node_depth} in bavc.h. */
+	/// <summary><c>bavc_max_node_depth</c> in bavc.h.</summary>
 	internal static int MaxNodeDepth(int i, int tau1, int k) {
 		return i < tau1 ? k : (k - 1);
 	}
 
-	/* {@code bavc_max_node_index} in bavc.h. */
+	/// <summary><c>bavc_max_node_index</c> in bavc.h.</summary>
 	internal static int MaxNodeIndex(int i, int tau1, int k) {
 		return 1 << MaxNodeDepth(i, tau1, k);
 	}
 
-	/* {@code BAVC.PosInTree} in bavc.c:79. */
+	/// <summary><c>BAVC.PosInTree</c> in bavc.c:79.</summary>
 	internal static int PosInTree(int i, int j, FaestParameters @params) {
 		int L = @params.GetL();
-		int tau = @params.GetTau();
-		int tau1 = @params.GetTau1();
-		int k = @params.GetK();
+		int tau = @params.Tau;
+		int tau1 = @params.Tau1;
+		int k = @params.K;
 		int tmp = 1 << (k - 1);
 		if (j < tmp) {
 			return (L - 1) + tau * j + i;
@@ -92,18 +94,18 @@ internal sealed partial class Bavc {
 	}
 
 	// ----- commit -----
-	/* faest-ref: {@code bavc_commit}, bavc.c:196. */
+	/// <summary>faest-ref: <c>bavc_commit</c>, bavc.c:196.</summary>
 	internal static Bavc.Commitment Commit(byte[] rootKey, byte[] iv, FaestParameters @params) {
-		return @params.IsEm() ? CommitEm(rootKey, iv, @params) : CommitFaest(rootKey, iv, @params);
+		return @params.IsEm ? CommitEm(rootKey, iv, @params) : CommitFaest(rootKey, iv, @params);
 	}
 
 	private static Bavc.Commitment CommitFaest(byte[] rootKey, byte[] iv, FaestParameters @params) {
-		int lambda = @params.GetLambda();
-		int lambdaBytes = @params.GetLambdaBytes();
+		int lambda = @params.Lambda;
+		int lambdaBytes = @params.LambdaBytes;
 		int L = @params.GetL();
-		int tau = @params.GetTau();
-		int tau1 = @params.GetTau1();
-		int k = @params.GetK();
+		int tau = @params.Tau;
+		int tau1 = @params.Tau1;
+		int k = @params.K;
 		int comSize = 3 * lambdaBytes;
 		byte[] nodes = GenerateSeeds(rootKey, iv, @params);
 		// H_0 over IV, then finalize for incremental squeeze.
@@ -137,12 +139,12 @@ internal sealed partial class Bavc {
 	}
 
 	private static Bavc.Commitment CommitEm(byte[] rootKey, byte[] iv, FaestParameters @params) {
-		int lambda = @params.GetLambda();
-		int lambdaBytes = @params.GetLambdaBytes();
+		int lambda = @params.Lambda;
+		int lambdaBytes = @params.LambdaBytes;
 		int L = @params.GetL();
-		int tau = @params.GetTau();
-		int tau1 = @params.GetTau1();
-		int k = @params.GetK();
+		int tau = @params.Tau;
+		int tau1 = @params.Tau1;
+		int k = @params.K;
 		int comSize = 2 * lambdaBytes;
 		byte[] nodes = GenerateSeeds(rootKey, iv, @params);
 		RandomOracle h1ComCtx = new RandomOracle(lambda);
@@ -168,9 +170,11 @@ internal sealed partial class Bavc {
 		return new Bavc.Commitment(h, nodes, com, sd, lambdaBytes);
 	}
 
-	/* Allocate the 2L-1 tree and expand from the root. faest-ref: {@code generate_seeds}, bavc.c:36. */
+	/// <summary>
+	/// Allocate the 2L-1 tree and expand from the root. faest-ref: <c>generate_seeds</c>, bavc.c:36.
+	/// </summary>
 	private static byte[] GenerateSeeds(byte[] rootSeed, byte[] iv, FaestParameters @params) {
-		int lambdaBytes = @params.GetLambdaBytes();
+		int lambdaBytes = @params.LambdaBytes;
 		int L = @params.GetL();
 		byte[] nodes = new byte[(2 * L - 1) * lambdaBytes];
 		JavaSystem.Arraycopy(rootSeed, 0, nodes, 0, lambdaBytes);
@@ -178,17 +182,19 @@ internal sealed partial class Bavc {
 		return nodes;
 	}
 
-	/* Walk each internal node and PRG into its two children. faest-ref: {@code expand_seeds}, bavc.c:26. */
+	/// <summary>
+	/// Walk each internal node and PRG into its two children. faest-ref: <c>expand_seeds</c>, bavc.c:26.
+	/// </summary>
 	private static void ExpandSeeds(byte[] nodes, byte[] iv, FaestParameters @params) {
-		int lambdaBytes = @params.GetLambdaBytes();
+		int lambdaBytes = @params.LambdaBytes;
 		int L = @params.GetL();
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		for (int alpha = 0; alpha < L - 1; ++alpha) {
 			FaestPrg.Prg(nodes, alpha * lambdaBytes, iv, 0, alpha, lambda, nodes, (2 * alpha + 1) * lambdaBytes, lambdaBytes * 2);
 		}
 	}
 
-	/* faest-ref: {@code faest_leaf_commit}, bavc.c:48. */
+	/// <summary>faest-ref: <c>faest_leaf_commit</c>, bavc.c:48.</summary>
 	private static void FaestLeafCommit(byte[] sd, int sdOff, byte[] com, int comOff, byte[] key, int keyOff, byte[] iv, long tweak, byte[] uhash, int uhashOff, int lambda) {
 		int lambdaBytes = lambda / 8;
 		byte[] buffer = new byte[lambdaBytes * 4];
@@ -197,7 +203,7 @@ internal sealed partial class Bavc {
 		JavaSystem.Arraycopy(buffer, 0, sd, sdOff, lambdaBytes);
 	}
 
-	/* faest-ref: {@code faest_em_leaf_commit}, bavc.c:59. */
+	/// <summary>faest-ref: <c>faest_em_leaf_commit</c>, bavc.c:59.</summary>
 	private static void FaestEmLeafCommit(byte[] sd, int sdOff, byte[] com, int comOff, byte[] key, int keyOff, byte[] iv, long tweak, int lambda) {
 		int lambdaBytes = lambda / 8;
 		JavaSystem.Arraycopy(key, keyOff, sd, sdOff, lambdaBytes);
@@ -205,42 +211,44 @@ internal sealed partial class Bavc {
 	}
 
 	// ----- open -----
-	/*
-	 * Produce a decommitment for the challenge indices {@code iDelta} (one per
-	 * repetition, value &lt; {@code maxNodeIndex(i, tau1, k)}). Returns {@code null}
-	 * if the number of co-path seeds needed exceeds {@code T_open} &mdash; the
-	 * caller is expected to retry with a different challenge in that case.
-	 * faest-ref: {@code bavc_open}, bavc.c:205.
-	 * <p>
-	 * <b>Constant-time note.</b> This method is deliberately <i>not</i> oblivious to
-	 * {@code iDelta} (the hidden leaf index &Delta;): it branches on &Delta; via
-	 * {@link #posInTree}, uses &Delta;-derived write indices in {@link #ptrSetBit},
-	 * climbs a &Delta;-dependent number of ancestors, returns early on a
-	 * &Delta;-derived node count, and reads {@code vc.com} at a &Delta;-scaled offset.
-	 * That is safe here rather than a key-timing channel, because &Delta; is
-	 * <i>public in the finished signature</i>: it is
-	 * {@code decodeAllChall3(chall_3)}, {@code chall_3} is itself a field of the
-	 * signature, and the {@code decom} returned here encodes &Delta;'s co-path
-	 * directly. So the access pattern reveals only a value any verifier can already
-	 * read off the signature. Note also what is <i>not</i> touched: this method never
-	 * reads the hidden seed {@code sd[}&Delta;{@code ]}, and neither the witness nor
-	 * the private key influences its control flow &mdash; those surfaces are
-	 * constant-time by design (computed S-box, masked field operations,
-	 * data-oblivious constraint prover).
-	 * <p>
-	 * The same applies to the verify-side {@code reconstruct} path below, where
-	 * &Delta; is public by construction. Making this method &Delta;-oblivious would be
-	 * defence-in-depth only, and is worthwhile solely under a strict "no
-	 * secret-dependent memory access, even on values that become public in
-	 * hindsight" policy. Tracked as audit finding F20 (LOW).
-	 */
+	/// <summary>
+	/// Produce a decommitment for the challenge indices <c>iDelta</c> (one per
+	/// repetition, value &lt; <c>maxNodeIndex(i, tau1, k)</c>). Returns <c>null</c>
+	/// if the number of co-path seeds needed exceeds <c>T_open</c> — the
+	/// caller is expected to retry with a different challenge in that case.
+	/// faest-ref: <c>bavc_open</c>, bavc.c:205.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Constant-time note. This method is deliberately not oblivious to
+	/// <c>iDelta</c> (the hidden leaf index &amp;Delta;): it branches on &amp;Delta; via
+	/// <c>posInTree</c>, uses &amp;Delta;-derived write indices in <c>ptrSetBit</c>,
+	/// climbs a &amp;Delta;-dependent number of ancestors, returns early on a
+	/// &amp;Delta;-derived node count, and reads <c>vc.com</c> at a &amp;Delta;-scaled offset.
+	/// That is safe here rather than a key-timing channel, because &amp;Delta; is
+	/// public in the finished signature: it is
+	/// <c>decodeAllChall3(chall_3)</c>, <c>chall_3</c> is itself a field of the
+	/// signature, and the <c>decom</c> returned here encodes &amp;Delta;'s co-path
+	/// directly. So the access pattern reveals only a value any verifier can already
+	/// read off the signature. Note also what is not touched: this method never
+	/// reads the hidden seed <c>sd[</c>&amp;Delta;<c>]</c>, and neither the witness nor
+	/// the private key influences its control flow — those surfaces are
+	/// constant-time by design (computed S-box, masked field operations,
+	/// data-oblivious constraint prover).
+	/// </para><para>
+	/// The same applies to the verify-side <c>reconstruct</c> path below, where
+	/// &amp;Delta; is public by construction. Making this method &amp;Delta;-oblivious would be
+	/// defence-in-depth only, and is worthwhile solely under a strict "no
+	/// secret-dependent memory access, even on values that become public in
+	/// hindsight" policy. Tracked as audit finding F20 (LOW).</para>
+	/// </remarks>
 	internal static byte[] Open(Bavc.Commitment vc, int[] iDelta, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int lambdaBytes = lambda / 8;
 		int L = @params.GetL();
-		int tau = @params.GetTau();
-		int tau1 = @params.GetTau1();
-		int k = @params.GetK();
+		int tau = @params.Tau;
+		int tau1 = @params.Tau1;
+		int k = @params.K;
 		int tOpen = @params.GetTOpen();
 		int comSize = ComSize(@params);
 		int decomLen = comSize * tau + tOpen * lambdaBytes;
@@ -285,24 +293,24 @@ internal sealed partial class Bavc {
 	}
 
 	// ----- reconstruct -----
-	/*
-	 * Inverse of {@link #open}: given a decommitment and the challenge indices,
-	 * recompute the BAVC root hash {@code h} plus the seeds of every non-
-	 * challenged leaf. Returns {@code null} if the decommitment is malformed
-	 * (too few co-path seeds, or non-zero padding after the genuine seeds).
-	 * faest-ref: {@code bavc_reconstruct}, bavc.c:432.
-	 */
+	/// <summary>
+	/// Inverse of <c>open</c>: given a decommitment and the challenge indices,
+	/// recompute the BAVC root hash <c>h</c> plus the seeds of every non-
+	/// challenged leaf. Returns <c>null</c> if the decommitment is malformed
+	/// (too few co-path seeds, or non-zero padding after the genuine seeds).
+	/// faest-ref: <c>bavc_reconstruct</c>, bavc.c:432.
+	/// </summary>
 	internal static Bavc.Reconstruction Reconstruct(byte[] decom, int[] iDelta, byte[] iv, FaestParameters @params) {
-		return @params.IsEm() ? ReconstructEm(decom, iDelta, iv, @params) : ReconstructFaest(decom, iDelta, iv, @params);
+		return @params.IsEm ? ReconstructEm(decom, iDelta, iv, @params) : ReconstructFaest(decom, iDelta, iv, @params);
 	}
 
 	private static Bavc.Reconstruction ReconstructFaest(byte[] decom, int[] iDelta, byte[] iv, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int lambdaBytes = lambda / 8;
 		int L = @params.GetL();
-		int tau = @params.GetTau();
-		int tau1 = @params.GetTau1();
-		int k = @params.GetK();
+		int tau = @params.Tau;
+		int tau1 = @params.Tau1;
+		int k = @params.K;
 		int comSize = 3 * lambdaBytes;
 		byte[] s = new byte[(2 * L - 1 + 7) >>> 3];
 		byte[] keys = new byte[(2 * L - 1) * lambdaBytes];
@@ -344,12 +352,12 @@ internal sealed partial class Bavc {
 	}
 
 	private static Bavc.Reconstruction ReconstructEm(byte[] decom, int[] iDelta, byte[] iv, FaestParameters @params) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int lambdaBytes = lambda / 8;
 		int L = @params.GetL();
-		int tau = @params.GetTau();
-		int tau1 = @params.GetTau1();
-		int k = @params.GetK();
+		int tau = @params.Tau;
+		int tau1 = @params.Tau1;
+		int k = @params.K;
 		int comSize = 2 * lambdaBytes;
 		byte[] s = new byte[(2 * L - 1 + 7) >>> 3];
 		byte[] keys = new byte[(2 * L - 1) * lambdaBytes];
@@ -385,16 +393,16 @@ internal sealed partial class Bavc {
 		return new Bavc.Reconstruction(h, reconSd);
 	}
 
-	/*
-	 * Rebuild the seed tree from the co-path seeds in {@code decom} and the
-	 * challenge indices. Returns false on malformed input. faest-ref:
-	 * {@code reconstruct_keys}, bavc.c:265.
-	 */
+	/// <summary>
+	/// Rebuild the seed tree from the co-path seeds in <c>decom</c> and the
+	/// challenge indices. Returns false on malformed input. faest-ref:
+	/// <c>reconstruct_keys</c>, bavc.c:265.
+	/// </summary>
 	private static bool ReconstructKeys(byte[] s, byte[] keys, byte[] decom, int[] iDelta, byte[] iv, FaestParameters @params, int comSize) {
-		int lambda = @params.GetLambda();
+		int lambda = @params.Lambda;
 		int lambdaBytes = lambda / 8;
 		int L = @params.GetL();
-		int tau = @params.GetTau();
+		int tau = @params.Tau;
 		int tOpen = @params.GetTOpen();
 		int seedsOff = tau * comSize;
 		int end = seedsOff + tOpen * lambdaBytes;

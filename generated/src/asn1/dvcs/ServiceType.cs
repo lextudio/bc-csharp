@@ -7,29 +7,19 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerEnumerated = Org.BouncyCastle.Asn1.DerEnumerated;
 
-/*
- * ServiceType ::= ENUMERATED { cpd(1), vsd(2), cpkc(3), ccpd(4) }
- */
+/// <summary>ServiceType ::= ENUMERATED { cpd(1), vsd(2), cpkc(3), ccpd(4) }</summary>
 public partial class ServiceType : Asn1Encodable {
-	/*
-	 * Identifier of CPD service (Certify Possession of Data).
-	 */
-	public static readonly ServiceType CPD = new ServiceType(1);
+	/// <summary>Identifier of CPD service (Certify Possession of Data).</summary>
+	public static readonly ServiceType Cpd = new ServiceType(1);
 
-	/*
-	 * Identifier of VSD service (Verify Signed Document).
-	 */
-	public static readonly ServiceType VSD = new ServiceType(2);
+	/// <summary>Identifier of VSD service (Verify Signed Document).</summary>
+	public static readonly ServiceType Vsd = new ServiceType(2);
 
-	/*
-	 * Identifier of VPKC service (Verify Public Key Certificates (also referred to as CPKC)).
-	 */
-	public static readonly ServiceType VPKC = new ServiceType(3);
+	/// <summary>Identifier of VPKC service (Verify Public Key Certificates (also referred to as CPKC)).</summary>
+	public static readonly ServiceType Vpkc = new ServiceType(3);
 
-	/*
-	 * Identifier of CCPD service (Certify Claim of Possession of Data).
-	 */
-	public static readonly ServiceType CCPD = new ServiceType(4);
+	/// <summary>Identifier of CCPD service (Certify Claim of Possession of Data).</summary>
+	public static readonly ServiceType Ccpd = new ServiceType(4);
 
 	private DerEnumerated value;
 
@@ -65,6 +55,6 @@ public partial class ServiceType : Asn1Encodable {
 
 	public override string ToString() {
 		int num = value.IntValueExact;
-		return "" + num + (num == CPD.value.IntValueExact ? "(CPD)" : (num == VSD.value.IntValueExact ? "(VSD)" : (num == VPKC.value.IntValueExact ? "(VPKC)" : (num == CCPD.value.IntValueExact ? "(CCPD)" : "?"))));
+		return "" + num + (num == Cpd.value.IntValueExact ? "(CPD)" : (num == Vsd.value.IntValueExact ? "(VSD)" : (num == Vpkc.value.IntValueExact ? "(VPKC)" : (num == Ccpd.value.IntValueExact ? "(CCPD)" : "?"))));
 	}
 }

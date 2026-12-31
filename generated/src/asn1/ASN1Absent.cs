@@ -2,11 +2,11 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * An ASN1 class that encodes to nothing, used in the OER library to deal with the Optional type.
- */
+/// <summary>
+/// An ASN1 class that encodes to nothing, used in the OER library to deal with the Optional type.
+/// </summary>
 public partial class Asn1Absent : Asn1Object {
-	public static readonly Asn1Absent INSTANCE = new Asn1Absent();
+	public static readonly Asn1Absent Instance = new Asn1Absent();
 
 	private Asn1Absent() {
 	}

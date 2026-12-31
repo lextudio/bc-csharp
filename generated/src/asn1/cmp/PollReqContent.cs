@@ -8,10 +8,10 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * PollReqContent ::= SEQUENCE OF SEQUENCE {
- * certReqId    INTEGER }
- */
+/// <summary>
+/// PollReqContent ::= SEQUENCE OF SEQUENCE {
+/// certReqId    INTEGER }
+/// </summary>
 public partial class PollReqContent : Asn1Encodable {
 	private readonly Asn1Sequence content;
 
@@ -19,35 +19,23 @@ public partial class PollReqContent : Asn1Encodable {
 		content = seq;
 	}
 
-	/*
-	 * Create a pollReqContent for a single certReqId.
-	 *
-	 * @param certReqId the certificate request ID.
-	 */
+	/// <summary>Create a pollReqContent for a single certReqId.</summary>
+	/// <param name="certReqId">the certificate request ID.</param>
 	public PollReqContent(DerInteger certReqId) : this(new DerSequence(new DerSequence(certReqId))) {
 	}
 
-	/*
-	 * Create a pollReqContent for a multiple certReqIds.
-	 *
-	 * @param certReqIds the certificate request IDs.
-	 */
+	/// <summary>Create a pollReqContent for a multiple certReqIds.</summary>
+	/// <param name="certReqIds">the certificate request IDs.</param>
 	public PollReqContent(DerInteger[] certReqIds) : this(new DerSequence(IntsToSequence(certReqIds))) {
 	}
 
-	/*
-	 * Create a pollReqContent for a single certReqId.
-	 *
-	 * @param certReqId the certificate request ID.
-	 */
+	/// <summary>Create a pollReqContent for a single certReqId.</summary>
+	/// <param name="certReqId">the certificate request ID.</param>
 	public PollReqContent(BigInteger certReqId) : this(new DerInteger(certReqId)) {
 	}
 
-	/*
-	 * Create a pollReqContent for a multiple certReqIds.
-	 *
-	 * @param certReqIds the certificate request IDs.
-	 */
+	/// <summary>Create a pollReqContent for a multiple certReqIds.</summary>
+	/// <param name="certReqIds">the certificate request IDs.</param>
 	public PollReqContent(BigInteger[] certReqIds) : this(IntsToASN1(certReqIds)) {
 	}
 
@@ -85,31 +73,34 @@ public partial class PollReqContent : Asn1Encodable {
 		return result;
 	}
 
-	public virtual DerInteger[][] GetCertReqIDs() {
-		DerInteger[][] result = new DerInteger[content.Count][];
-		for (int i = 0; i != result.Length; i++) {
-			result[i] = SequenceToASN1IntegerArray((Asn1Sequence)content.GetObjectAt(i));
+	public virtual DerInteger[][] CertReqIDs {
+		get {
+			DerInteger[][] result = new DerInteger[content.Count][];
+			for (int i = 0; i != result.Length; i++) {
+				result[i] = SequenceToASN1IntegerArray((Asn1Sequence)content.GetObjectAt(i));
+			}
+			return result;
 		}
-		return result;
 	}
 
-	public virtual BigInteger[] GetCertReqIDValues() {
-		BigInteger[] result = new BigInteger[content.Count];
-		for (int i = 0; i != result.Length; i++) {
-			result[i] = DerInteger.GetInstance(Asn1Sequence.GetInstance(content.GetObjectAt(i)).GetObjectAt(0)).Value;
+	public virtual BigInteger[] CertReqIDValues {
+		get {
+			BigInteger[] result = new BigInteger[content.Count];
+			for (int i = 0; i != result.Length; i++) {
+				result[i] = DerInteger.GetInstance(Asn1Sequence.GetInstance(content.GetObjectAt(i)).GetObjectAt(0)).Value;
+			}
+			return result;
 		}
-		return result;
 	}
 
-	/*
-	 * <pre>
-	 * PollReqContent ::= SEQUENCE OF SEQUENCE {
-	 *                        certReqId              INTEGER
-	 * }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// PollReqContent ::= SEQUENCE OF SEQUENCE {
+	///                        certReqId              INTEGER
+	/// }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return content;
 	}

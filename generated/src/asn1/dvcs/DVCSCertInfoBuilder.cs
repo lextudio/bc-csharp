@@ -12,23 +12,23 @@ using Extensions = Org.BouncyCastle.Asn1.X509.Extensions;
 using PkiStatusInfo = Org.BouncyCastle.Asn1.Cmp.PkiStatusInfo;
 using PolicyInformation = Org.BouncyCastle.Asn1.X509.PolicyInformation;
 
-/*
- * <pre>
- *     DVCSCertInfo::= SEQUENCE  {
- *         version             Integer DEFAULT 1 ,
- *         dvReqInfo           DVCSRequestInformation,
- *         messageImprint      DigestInfo,
- *         serialNumber        Integer,
- *         responseTime        DVCSTime,
- *         dvStatus            [0] PKIStatusInfo OPTIONAL,
- *         policy              [1] PolicyInformation OPTIONAL,
- *         reqSignature        [2] SignerInfos  OPTIONAL,
- *         certs               [3] SEQUENCE SIZE (1..MAX) OF
- *                                 TargetEtcChain OPTIONAL,
- *         extensions          Extensions OPTIONAL
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     DVCSCertInfo::= SEQUENCE  {
+///         version             Integer DEFAULT 1 ,
+///         dvReqInfo           DVCSRequestInformation,
+///         messageImprint      DigestInfo,
+///         serialNumber        Integer,
+///         responseTime        DVCSTime,
+///         dvStatus            [0] PKIStatusInfo OPTIONAL,
+///         policy              [1] PolicyInformation OPTIONAL,
+///         reqSignature        [2] SignerInfos  OPTIONAL,
+///         certs               [3] SEQUENCE SIZE (1..MAX) OF
+///                                 TargetEtcChain OPTIONAL,
+///         extensions          Extensions OPTIONAL
+///     }
+/// </code>
+/// </summary>
 public partial class DvcsCertInfoBuilder {
 	private int version = DEFAULT_VERSION;
 

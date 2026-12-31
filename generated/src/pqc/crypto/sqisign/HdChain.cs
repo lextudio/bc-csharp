@@ -2,29 +2,31 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Chains of (2, 2)-isogenies between products of elliptic curves, in the theta model: port of
- * {@code src/hd/ref/lvlx/theta_isogenies.c}.
- * <p>
- * A chain of length n takes a kernel &lt;T1, T2&gt; of order 2^(n + 2) on E1 x E2 and computes the isogeny of
- * kernel [4]&lt;T1, T2&gt;, of degree 2^(2n): a gluing ({@link HdGluing}), n - 1 generic steps, and a splitting
- * ({@link HdSplitting}) into a product E3 x E4 of curves in Montgomery normal form, evaluating on the way couples of
- * points with one zero component. The kernel multiples each step needs are scheduled by the usual balanced strategy
- * (halve the remaining count; the gluing, being expensive to push points through, switches to doubling all the way
- * below 16). The four entry points differ in the mode passed down to the splitting: both curves (signing), only E3
- * or only E4 (the ideal-to-isogeny translation uses E4), and verification, which computes E3 and also runs the checks
- * a malformed signature fails.
- * </p>
- * <p>
- * A chain stops and returns false as soon as its gluing fails. Chains of length 1 are not supported: the protocol
- * only builds chains of length RESPONSE_BITS and QUAT_qlapoty_used_power_of_two.
- * </p>
- */
+/// <summary>
+/// Chains of (2, 2)-isogenies between products of elliptic curves, in the theta model: port of
+/// <c>src/hd/ref/lvlx/theta_isogenies.c</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A chain of length n takes a kernel &lt;T1, T2&gt; of order 2^(n + 2) on E1 x E2 and computes the isogeny of
+/// kernel [4]&lt;T1, T2&gt;, of degree 2^(2n): a gluing (<see cref="HdGluing"/>), n - 1 generic steps, and a splitting
+/// (<see cref="HdSplitting"/>) into a product E3 x E4 of curves in Montgomery normal form, evaluating on the way couples of
+/// points with one zero component. The kernel multiples each step needs are scheduled by the usual balanced strategy
+/// (halve the remaining count; the gluing, being expensive to push points through, switches to doubling all the way
+/// below 16). The four entry points differ in the mode passed down to the splitting: both curves (signing), only E3
+/// or only E4 (the ideal-to-isogeny translation uses E4), and verification, which computes E3 and also runs the checks
+/// a malformed signature fails.
+/// </para>
+/// <para>
+/// A chain stops and returns false as soon as its gluing fails. Chains of length 1 are not supported: the protocol
+/// only builds chains of length RESPONSE_BITS and QUAT_qlapoty_used_power_of_two.
+/// </para>
+/// </remarks>
 internal sealed partial class HdChain {
-	/*
-	 * The modes of a chain, which the gluing and the splitting see too: compute both codomain curves, only the first
-	 * or only the second, or the first with the checks of verification.
-	 */
+	/// <summary>
+	/// The modes of a chain, which the gluing and the splitting see too: compute both codomain curves, only the first
+	/// or only the second, or the first with the checks of verification.
+	/// </summary>
 	internal const int MODE_BOTH = 0;
 
 	internal const int MODE_FIRST = 1;
@@ -51,12 +53,12 @@ internal sealed partial class HdChain {
 		this.splitting = splitting;
 	}
 
-	/*
-	 * {@code theta_isogeny_compute}: the (2, 2)-isogeny of kernel [4]&lt;T1_8, T2_8&gt; for points of order 8, whose
-	 * domain is in dual coordinates when dualDomain is set; sets codomain (C's {@code theta_isogeny_t} holds nothing
-	 * else) and leaves its precomputation to be done. With verify set, returns false when the codomain would have a
-	 * zero coordinate or [2]T1_8 and [2]T2_8 are not isotropic.
-	 */
+	/// <summary>
+	/// <c>theta_isogeny_compute</c>: the (2, 2)-isogeny of kernel [4]&lt;T1_8, T2_8&gt; for points of order 8, whose
+	/// domain is in dual coordinates when dualDomain is set; sets codomain (C's <c>theta_isogeny_t</c> holds nothing
+	/// else) and leaves its precomputation to be done. With verify set, returns false when the codomain would have a
+	/// zero coordinate or [2]T1_8 and [2]T2_8 are not isotropic.
+	/// </summary>
 	internal bool IsogenyCompute(ThetaStructure codomain, ThetaPoint T1_8, ThetaPoint T2_8, bool dualDomain, bool verify) {
 		codomain.precomputation = false;
 		ThetaPoint TT1 = new ThetaPoint();
@@ -116,7 +118,7 @@ internal sealed partial class HdChain {
 		return true;
 	}
 
-	/* {@code theta_isogeny_eval}: out = the image of P under the step of codomain {@code codomain}. */
+	/// <summary><c>theta_isogeny_eval</c>: out = the image of P under the step of codomain <c>codomain</c>.</summary>
 	internal void IsogenyEval(ThetaPoint @out, ThetaStructure codomain, ThetaPoint P, bool dualDomain) {
 		if (dualDomain) {
 			theta.Hadamard(@out, P);
@@ -131,7 +133,7 @@ internal sealed partial class HdChain {
 		gf.Fp2Mul(@out.t, @out.t, codomain.invDualNullPoint.t);
 	}
 
-	/* {@code theta_chain_compute_impl}; see the class comment for where the port departs from it. */
+	/// <summary><c>theta_chain_compute_impl</c>; see the class comment for where the port departs from it.</summary>
 	private bool ChainComputeImpl(int n, ThetaCoupleCurve E12, ThetaKernelCouplePoints ker, ThetaCoupleCurve E34, ThetaCouplePoint[] P12, int numP, int mode) {
 		ec.CurveNormalizeA24(E12.E1);
 		ec.CurveNormalizeA24(E12.E2);
@@ -201,30 +203,34 @@ internal sealed partial class HdChain {
 		return splitting.ToEllipticProduct(E34, P12, dualNullPt, pts, numP, mode);
 	}
 
-	/*
-	 * {@code theta_chain_compute_and_eval}: the chain of length n with kernel ker on E12 (whose A24 it normalises),
-	 * setting E34 to both codomain curves and moving the couples P12[0..numP), each with a zero component, to their
-	 * images. Returns false if the codomain does not split (or a computation shows the input is not as assumed).
-	 */
+	/// <summary>
+	/// <c>theta_chain_compute_and_eval</c>: the chain of length n with kernel ker on E12 (whose A24 it normalises),
+	/// setting E34 to both codomain curves and moving the couples P12[0..numP), each with a zero component, to their
+	/// images. Returns false if the codomain does not split (or a computation shows the input is not as assumed).
+	/// </summary>
 	internal bool ComputeAndEval(int n, ThetaCoupleCurve E12, ThetaKernelCouplePoints ker, ThetaCoupleCurve E34, ThetaCouplePoint[] P12, int numP) {
 		return ChainComputeImpl(n, E12, ker, E34, P12, numP, MODE_BOTH);
 	}
 
-	/* {@code theta_chain_compute_and_eval_E1}: as {@link #computeAndEval}, computing only E3 and the P1 images. */
+	/// <summary>
+	/// <c>theta_chain_compute_and_eval_E1</c>: as <c>computeAndEval</c>, computing only E3 and the P1 images.
+	/// </summary>
 	internal bool ComputeAndEvalE1(int n, ThetaCoupleCurve E12, ThetaKernelCouplePoints ker, ThetaCoupleCurve E34, ThetaCouplePoint[] P12, int numP) {
 		return ChainComputeImpl(n, E12, ker, E34, P12, numP, MODE_FIRST);
 	}
 
-	/* {@code theta_chain_compute_and_eval_E2}: as {@link #computeAndEval}, computing only E4 and the P2 images. */
+	/// <summary>
+	/// <c>theta_chain_compute_and_eval_E2</c>: as <c>computeAndEval</c>, computing only E4 and the P2 images.
+	/// </summary>
 	internal bool ComputeAndEvalE2(int n, ThetaCoupleCurve E12, ThetaKernelCouplePoints ker, ThetaCoupleCurve E34, ThetaCouplePoint[] P12, int numP) {
 		return ChainComputeImpl(n, E12, ker, E34, P12, numP, MODE_SECOND);
 	}
 
-	/*
-	 * {@code theta_chain_compute_and_eval_verify}: as {@link #computeAndEvalE1}, adding the checks a malformed
-	 * signature fails: that the kernel's 2-torsion is as it must be at the gluing, that every step but the last finds
-	 * no zero coordinate and an isotropic kernel, and that the null point of E4 is valid too.
-	 */
+	/// <summary>
+	/// <c>theta_chain_compute_and_eval_verify</c>: as <c>computeAndEvalE1</c>, adding the checks a malformed
+	/// signature fails: that the kernel's 2-torsion is as it must be at the gluing, that every step but the last finds
+	/// no zero coordinate and an isotropic kernel, and that the null point of E4 is valid too.
+	/// </summary>
 	internal bool ComputeAndEvalVerify(int n, ThetaCoupleCurve E12, ThetaKernelCouplePoints ker, ThetaCoupleCurve E34, ThetaCouplePoint[] P12, int numP) {
 		return ChainComputeImpl(n, E12, ker, E34, P12, numP, MODE_VERIFY);
 	}

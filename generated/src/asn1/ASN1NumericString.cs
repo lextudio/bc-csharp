@@ -3,16 +3,18 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * NumericString object - this is an ascii string of characters {0,1,2,3,4,5,6,7,8,9, }.
- * ASN.1 NUMERIC-STRING object.
- * <p>
- * This is an ASCII string of characters {0,1,2,3,4,5,6,7,8,9} + space.
- * <p>
- * See X.680 section 37.2.
- * <p>
- * Explicit character set escape sequences are not allowed.
- */
+/// <summary>
+/// NumericString object - this is an ascii string of characters {0,1,2,3,4,5,6,7,8,9, }.
+/// ASN.1 NUMERIC-STRING object.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This is an ASCII string of characters {0,1,2,3,4,5,6,7,8,9} + space.
+/// </para><para>
+/// See X.680 section 37.2.
+/// </para><para>
+/// Explicit character set escape sequences are not allowed.</para>
+/// </remarks>
 public abstract partial class Asn1NumericString : DerStringBase, IAsn1String {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -23,15 +25,12 @@ public abstract partial class Asn1NumericString : DerStringBase, IAsn1String {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1NumericString), IBerTags.NUMERIC_STRING);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1NumericString), IBerTags.NumericString);
 
-	/*
-	 * Return a Numeric string from the passed in object
-	 *
-	 * @param obj an ASN1NumericString or an object that can be converted into one.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1NumericString instance, or null
-	 */
+	/// <summary>Return a Numeric string from the passed in object</summary>
+	/// <param name="obj">an ASN1NumericString or an object that can be converted into one.</param>
+	/// <returns>an ASN1NumericString instance, or null</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1NumericString GetInstance(object obj) {
 		if (obj == null || obj is Asn1NumericString) {
 			return (Asn1NumericString)obj;
@@ -53,15 +52,14 @@ public abstract partial class Asn1NumericString : DerStringBase, IAsn1String {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return an Numeric String from a tagged object.
-	 *
-	 * @param taggedObject the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly tagged false
-	 *                     otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot be converted.
-	 * @return an ASN1NumericString instance, or null.
-	 */
+	/// <summary>Return an Numeric String from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly tagged false
+	///                     otherwise.
+	/// </param>
+	/// <returns>an ASN1NumericString instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the tagged object cannot be converted.</remarks>
 	public static Asn1NumericString GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1NumericString)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -72,14 +70,13 @@ public abstract partial class Asn1NumericString : DerStringBase, IAsn1String {
 
 	internal readonly byte[] contents;
 
-	/*
-	 * Constructor with optional validation.
-	 *
-	 * @param string the base string to wrap.
-	 * @param validate whether or not to check the string.
-	 * @throws IllegalArgumentException if validate is true and the string
-	 * contains characters that should not be in a NumericString.
-	 */
+	/// <summary>Constructor with optional validation.</summary>
+	/// <param name="string">the base string to wrap.</param>
+	/// <param name="validate">whether or not to check the string.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if validate is true and the string
+	/// contains characters that should not be in a NumericString.
+	/// </remarks>
 	internal Asn1NumericString(string @string, bool validate) {
 		if (validate && !IsNumericString(@string)) {
 			throw new System.ArgumentException("string contains illegal characters");
@@ -91,12 +88,14 @@ public abstract partial class Asn1NumericString : DerStringBase, IAsn1String {
 		this.contents = clone ? Arrays.Clone(contents) : contents;
 	}
 
-	public override string GetString() {
-		return global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
+	public override string String {
+		get {
+			return global::Org.BouncyCastle.Utilities.Strings.FromByteArray(contents);
+		}
 	}
 
 	public override string ToString() {
-		return GetString();
+		return String;
 	}
 
 	public byte[] GetOctets() {
@@ -112,7 +111,7 @@ public abstract partial class Asn1NumericString : DerStringBase, IAsn1String {
 	}
 
 	internal sealed override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.NUMERIC_STRING, contents);
+		@out.WriteEncodingDL(withTag, IBerTags.NumericString, contents);
 	}
 
 	public sealed override int GetHashCode() {
@@ -127,12 +126,9 @@ public abstract partial class Asn1NumericString : DerStringBase, IAsn1String {
 		return Arrays.AreEqual(this.contents, that.contents);
 	}
 
-	/*
-	 * Return true if the string can be represented as a NumericString ('0'..'9', ' ')
-	 *
-	 * @param str string to validate.
-	 * @return true if numeric, false otherwise.
-	 */
+	/// <summary>Return true if the string can be represented as a NumericString ('0'..'9', ' ')</summary>
+	/// <param name="str">string to validate.</param>
+	/// <returns>true if numeric, false otherwise.</returns>
 	public static bool IsNumericString(string str) {
 		for (int i = str.Length - 1; i >= 0; i--) {
 			char ch = str[i];

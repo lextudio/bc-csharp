@@ -8,14 +8,16 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5544">RFC 5544</a>
- * Binding Documents with Time-Stamps; TimeStampTokenEvidence object.
- * <pre>
- * TimeStampTokenEvidence ::=
- *    SEQUENCE SIZE(1..MAX) OF TimeStampAndCRL
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5544">RFC 5544</see>
+/// Binding Documents with Time-Stamps; TimeStampTokenEvidence object.
+/// </summary>
+/// <remarks>
+/// <code>
+/// TimeStampTokenEvidence ::=
+///    SEQUENCE SIZE(1..MAX) OF TimeStampAndCRL
+/// </code>
+/// </remarks>
 public partial class TimeStampTokenEvidence : Asn1Encodable {
 	private TimeStampAndCrl[] timeStampAndCRLs;
 
@@ -31,7 +33,7 @@ public partial class TimeStampTokenEvidence : Asn1Encodable {
 	private TimeStampTokenEvidence(Asn1Sequence seq) {
 		this.timeStampAndCRLs = new TimeStampAndCrl[seq.Count];
 		int count = 0;
-		for (Enumeration<object> en = seq.GetObjects(); en.HasMoreElements(); ) {
+		for (Enumeration<object> en = seq.Objects; en.HasMoreElements(); ) {
 			timeStampAndCRLs[count++] = TimeStampAndCrl.GetInstance(en.NextElement());
 		}
 	}
@@ -40,19 +42,17 @@ public partial class TimeStampTokenEvidence : Asn1Encodable {
 		return GetInstance(Asn1Sequence.GetInstance(tagged, @explicit));
 	}
 
-	/*
-	 * Return a TimeStampTokenEvidence object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link TimeStampTokenEvidence} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with TimeStampTokenEvidence structure inside
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a TimeStampTokenEvidence object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="TimeStampTokenEvidence"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with TimeStampTokenEvidence structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static TimeStampTokenEvidence GetInstance(object obj) {
 		if (obj is TimeStampTokenEvidence) {
 			return (TimeStampTokenEvidence)obj;

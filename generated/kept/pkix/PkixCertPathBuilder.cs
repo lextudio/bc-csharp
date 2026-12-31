@@ -121,7 +121,7 @@ namespace Org.BouncyCastle.Pkix
             try
             {
                 // check whether the issuer of <tbvCert> is a TrustAnchor
-                if (PkixCertPathValidatorUtilities.IsIssuerTrustAnchor(tbvCert, pkixParams.GetTrustAnchors()))
+                if (PkixCertPathValidatorUtilities.IsIssuerTrustAnchor(tbvCert, pkixParams.TrustAnchors))
                 {
                     PkixCertPathValidator validator = new PkixCertPathValidator(m_isForCrlCheck);
                     PkixCertPath certPath = new PkixCertPath(tbvPath);

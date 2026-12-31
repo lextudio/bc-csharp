@@ -14,7 +14,7 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl.BC
         /// <param name="publicKey">The public key.</param>
         /// <param name="secret">On return, the shared secret.</param>
         /// <returns>The ciphertext.</returns>
-        public virtual byte[] Encapsulate(MLKemPublicKeyParameters publicKey, out TlsSecret secret)
+        public virtual byte[] Encapsulate(MLKemPublicKeyParameters publicKey, out ITlsSecret secret)
         {
             var encapsulator = KemUtilities.GetEncapsulator(m_domainParameters.Oid);
             encapsulator.Init(new ParametersWithRandom(publicKey, m_crypto.SecureRandom));

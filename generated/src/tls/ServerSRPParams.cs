@@ -40,13 +40,9 @@ public partial class ServerSrpParams {
 		}
 	}
 
-	/*
-	 * Encode this {@link ServerSRPParams} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="ServerSrpParams"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsSrpUtilities.WriteSrpParameter(N, output_);
@@ -55,14 +51,10 @@ public partial class ServerSrpParams {
 		TlsSrpUtilities.WriteSrpParameter(B, output_);
 	}
 
-	/*
-	 * Parse a {@link ServerSRPParams} from an {@link InputStream}.
-	 *
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link ServerSRPParams} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse a <see cref="ServerSrpParams"/> from an <c>InputStream</c>.</summary>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="ServerSrpParams"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static ServerSrpParams Parse(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		BigInteger N = TlsSrpUtilities.ReadSrpParameter(input_);

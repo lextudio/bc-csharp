@@ -13,12 +13,12 @@ namespace Org.BouncyCastle.Cms
     {
         private readonly SignerIdentifier m_sigID;
         private readonly ISignatureFactory m_signatureFactory;
-        private readonly CmsAttributeTableGenerator m_signedGen;
-        private readonly CmsAttributeTableGenerator m_unsignedGen;
+        private readonly ICmsAttributeTableGenerator m_signedGen;
+        private readonly ICmsAttributeTableGenerator m_unsignedGen;
         private readonly X509Certificate m_certificate;
 
         internal SignerInfoGenerator(SignerIdentifier sigID, ISignatureFactory signatureFactory,
-            CmsAttributeTableGenerator signedGen, CmsAttributeTableGenerator unsignedGen, X509Certificate certificate)
+            ICmsAttributeTableGenerator signedGen, ICmsAttributeTableGenerator unsignedGen, X509Certificate certificate)
         {
             m_sigID = sigID;
             m_signatureFactory = signatureFactory;
@@ -48,13 +48,13 @@ namespace Org.BouncyCastle.Cms
         public ISignatureFactory SignatureFactory => m_signatureFactory;
 
         /// <summary>Gets the signed-attribute generator, or null for a direct signature over the content.</summary>
-        public CmsAttributeTableGenerator SignedAttributeTableGenerator => m_signedGen;
+        public ICmsAttributeTableGenerator SignedAttributeTableGenerator => m_signedGen;
 
         /// <summary>Gets the signer identifier (issuer/serial or subject key identifier).</summary>
         public SignerIdentifier SignerID => m_sigID;
 
         /// <summary>Gets the unsigned-attribute generator, if any.</summary>
-        public CmsAttributeTableGenerator UnsignedAttributeTableGenerator => m_unsignedGen;
+        public ICmsAttributeTableGenerator UnsignedAttributeTableGenerator => m_unsignedGen;
     }
 
     /// <summary>Builds <see cref="SignerInfoGenerator"/> instances for CMS SignedData creation.</summary>
@@ -65,8 +65,8 @@ namespace Org.BouncyCastle.Cms
     public class SignerInfoGeneratorBuilder
     {
         private bool m_directSignature;
-        private CmsAttributeTableGenerator m_signedGen;
-        private CmsAttributeTableGenerator m_unsignedGen;
+        private ICmsAttributeTableGenerator m_signedGen;
+        private ICmsAttributeTableGenerator m_unsignedGen;
 
         /// <summary>Initialises a builder with default signed-attribute generation.</summary>
         public SignerInfoGeneratorBuilder()
@@ -88,7 +88,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>Sets a custom generator for signed attributes.</summary>
         /// <param name="signedGen">The signed-attribute generator, or null to use the default.</param>
         /// <returns>This builder.</returns>
-        public SignerInfoGeneratorBuilder WithSignedAttributeGenerator(CmsAttributeTableGenerator signedGen)
+        public SignerInfoGeneratorBuilder WithSignedAttributeGenerator(ICmsAttributeTableGenerator signedGen)
         {
             m_signedGen = signedGen;
             return this;
@@ -97,7 +97,7 @@ namespace Org.BouncyCastle.Cms
         /// <summary>Sets a generator for unsigned attributes.</summary>
         /// <param name="unsignedGen">The unsigned-attribute generator.</param>
         /// <returns>This builder.</returns>
-        public SignerInfoGeneratorBuilder WithUnsignedAttributeGenerator(CmsAttributeTableGenerator unsignedGen)
+        public SignerInfoGeneratorBuilder WithUnsignedAttributeGenerator(ICmsAttributeTableGenerator unsignedGen)
         {
             m_unsignedGen = unsignedGen;
             return this;
@@ -136,8 +136,8 @@ namespace Org.BouncyCastle.Cms
         private SignerInfoGenerator CreateGenerator(ISignatureFactory signatureFactory, SignerIdentifier sigID,
             X509Certificate certificate)
         {
-            CmsAttributeTableGenerator signedGen = m_signedGen;
-            CmsAttributeTableGenerator unsignedGen = m_unsignedGen;
+            ICmsAttributeTableGenerator signedGen = m_signedGen;
+            ICmsAttributeTableGenerator unsignedGen = m_unsignedGen;
 
             if (m_directSignature)
             {

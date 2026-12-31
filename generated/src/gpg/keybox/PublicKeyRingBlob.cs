@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using IKeyFingerPrintCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IKeyFingerPrintCalculator;
 using PgpPublicKeyRing = Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKeyRing;
 
-/*
- * A PGP blob holds key material.
- */
+/// <summary>A PGP blob holds key material.</summary>
 public partial class PublicKeyRingBlob : KeyBlob {
 	private readonly IKeyFingerPrintCalculator fingerPrintCalculator;
 
@@ -19,17 +17,17 @@ public partial class PublicKeyRingBlob : KeyBlob {
 		return new PublicKeyRingBlob(@base, length, type, version, content, fingerPrintCalculator);
 	}
 
-	/*
-	 * Return the gpg public key ring from the key box blob.
-	 *
-	 * @return A new PGPPublicKeyRing based on the blobs raw data.
-	 * @throws IOException if the data cannot be parsed.
-	 * @throws IllegalStateException if the blob is not BlobType.OPEN_PGP_BLOB
-	 */
-	public virtual PgpPublicKeyRing GetPGPPublicKeyRing() {
-		if (this.type == BlobType.OPEN_PGP_BLOB) {
-			return new PgpPublicKeyRing(GetKeyBytes(), fingerPrintCalculator);
+	/// <summary>Return the gpg public key ring from the key box blob.</summary>
+	/// <value>A new PGPPublicKeyRing based on the blobs raw data.</value>
+	/// <remarks>
+	/// <para>Throws <c>IOException</c> if the data cannot be parsed.</para><para>Throws <c>IllegalStateException</c> if the blob is not BlobType.OPEN_PGP_BLOB</para>
+	/// </remarks>
+	public virtual PgpPublicKeyRing PGPPublicKeyRing {
+		get {
+			if (this.type == BlobType.OpenPgpBlob) {
+				return new PgpPublicKeyRing(KeyBytes, fingerPrintCalculator);
+			}
+			throw new System.InvalidOperationException("Blob is not PGP blob, it is " + type.Name());
 		}
-		throw new System.InvalidOperationException("Blob is not PGP blob, it is " + type.Name());
 	}
 }

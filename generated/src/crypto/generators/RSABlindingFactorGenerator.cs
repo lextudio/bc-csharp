@@ -10,11 +10,11 @@ using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using RsaPrivateCrtKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaPrivateCrtKeyParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * Generate a random factor suitable for use with RSA blind signatures
- * as outlined in Chaum's blinding and unblinding as outlined in
- * "Handbook of Applied Cryptography", page 475.
- */
+/// <summary>
+/// Generate a random factor suitable for use with RSA blind signatures
+/// as outlined in Chaum's blinding and unblinding as outlined in
+/// "Handbook of Applied Cryptography", page 475.
+/// </summary>
 public partial class RsaBlindingFactorGenerator {
 	private static BigInteger TWO = BigInteger.ValueOf(2);
 
@@ -22,11 +22,8 @@ public partial class RsaBlindingFactorGenerator {
 
 	private SecureRandom random;
 
-	/*
-	 * Initialise the factor generator
-	 *
-	 * @param param the necessary RSA key parameters.
-	 */
+	/// <summary>Initialise the factor generator</summary>
+	/// <param name="param">the necessary RSA key parameters.</param>
 	public virtual void Init(ICipherParameters param) {
 		if (param is ParametersWithRandom) {
 			ParametersWithRandom rParam = (ParametersWithRandom)param;
@@ -35,18 +32,15 @@ public partial class RsaBlindingFactorGenerator {
 		}
 		else {
 			key = (RsaKeyParameters)param;
-			random = CryptoServicesRegistrar.GetSecureRandom();
+			random = CryptoServicesRegistrar.SecureRandom;
 		}
 		if (key is RsaPrivateCrtKeyParameters) {
 			throw new System.ArgumentException("generator requires RSA public key");
 		}
 	}
 
-	/*
-	 * Generate a suitable blind factor for the public key the generator was initialised with.
-	 *
-	 * @return a random blind factor
-	 */
+	/// <summary>Generate a suitable blind factor for the public key the generator was initialised with.</summary>
+	/// <returns>a random blind factor</returns>
 	public virtual BigInteger GenerateBlindingFactor() {
 		if (key == null) {
 			throw new System.InvalidOperationException("generator not initialised");

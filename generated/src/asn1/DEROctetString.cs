@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Carrier class for a DER encoding OCTET STRING
- */
+/// <summary>Carrier class for a DER encoding OCTET STRING</summary>
 public partial class DerOctetString : Asn1OctetString {
 	public static readonly DerOctetString Empty = new DerOctetString(Asn1OctetString.EMPTY_OCTETS);
 
@@ -39,20 +37,14 @@ public partial class DerOctetString : Asn1OctetString {
 		return contents.Length < 1 ? Empty : new DerOctetString(contents);
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param string the octets making up the octet string.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="string">the octets making up the octet string.</param>
 	public DerOctetString(byte[] @string) : base(@string) {
 	}
 
-	/*
-	 * Constructor from the encoding of an ASN.1 object.
-	 *
-	 * @param obj the object to be encoded.
-	 */
-	public DerOctetString(Asn1Encodable obj) : base(obj.ToAsn1Object().GetEncoded(IAsn1Encoding.DER)) {
+	/// <summary>Constructor from the encoding of an ASN.1 object.</summary>
+	/// <param name="obj">the object to be encoded.</param>
+	public DerOctetString(Asn1Encodable obj) : base(obj.ToAsn1Object().GetEncoded(IAsn1Encoding.Der)) {
 	}
 
 	internal override bool EncodeConstructed() {
@@ -64,7 +56,7 @@ public partial class DerOctetString : Asn1OctetString {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.OCTET_STRING, @string);
+		@out.WriteEncodingDL(withTag, IBerTags.OctetString, @string);
 	}
 
 	internal override Asn1Object ToDERObject() {
@@ -76,7 +68,7 @@ public partial class DerOctetString : Asn1OctetString {
 	}
 
 	internal static void Encode(Asn1OutputStream @out, bool withTag, byte[] buf, int off, int len) {
-		@out.WriteEncodingDL(withTag, IBerTags.OCTET_STRING, buf, off, len);
+		@out.WriteEncodingDL(withTag, IBerTags.OctetString, buf, off, len);
 	}
 
 	internal static int EncodedLength(bool withTag, int contentsLength) {

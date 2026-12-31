@@ -8,9 +8,7 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Base class for format-preserving encryption.
- */
+/// <summary>Base class for format-preserving encryption.</summary>
 public abstract partial class FpeEngine {
 	protected readonly IBlockCipher baseCipher;
 
@@ -22,16 +20,13 @@ public abstract partial class FpeEngine {
 		this.baseCipher = baseCipher;
 	}
 
-	/*
-	 * Process length bytes from inBuf, writing the output to outBuf.
-	 *
-	 * @param inBuf  input data.
-	 * @param inOff  offset in input data to start at.
-	 * @param length number of bytes to process.
-	 * @param outBuf destination buffer.
-	 * @param outOff offset to start writing at in destination buffer.
-	 * @return number of bytes output.
-	 */
+	/// <summary>Process length bytes from inBuf, writing the output to outBuf.</summary>
+	/// <param name="inBuf">input data.</param>
+	/// <param name="inOff">offset in input data to start at.</param>
+	/// <param name="length">number of bytes to process.</param>
+	/// <param name="outBuf">destination buffer.</param>
+	/// <param name="outOff">offset to start writing at in destination buffer.</param>
+	/// <returns>number of bytes output.</returns>
 	public virtual int ProcessBlock(byte[] inBuf, int inOff, int length, byte[] outBuf, int outOff) {
 		if (fpeParameters == null) {
 			throw new System.InvalidOperationException("FPE engine not initialized");
@@ -75,20 +70,14 @@ public abstract partial class FpeEngine {
 		return rv;
 	}
 
-	/*
-	 * Initialize the FPE engine for encryption/decryption.
-	 *
-	 * @param forEncryption true if initialising for encryption, false otherwise.
-	 * @param parameters    the key and other parameters to use to set the engine up.
-	 */
+	/// <summary>Initialize the FPE engine for encryption/decryption.</summary>
+	/// <param name="forEncryption">true if initialising for encryption, false otherwise.</param>
+	/// <param name="parameters">the key and other parameters to use to set the engine up.</param>
 	public abstract void Init(bool forEncryption, ICipherParameters parameters);
 
-	/*
-	 * Return the name of the algorithm the cipher implements.
-	 *
-	 * @return the name of the algorithm the cipher implements.
-	 */
-	public abstract string GetAlgorithmName();
+	/// <summary>Return the name of the algorithm the cipher implements.</summary>
+	/// <value>the name of the algorithm the cipher implements.</value>
+	public abstract string AlgorithmName { get; }
 
 	protected abstract int EncryptBlock(byte[] inBuf, int inOff, int length, byte[] outBuf, int outOff);
 

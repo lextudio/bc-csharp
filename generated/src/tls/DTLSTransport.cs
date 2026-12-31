@@ -2,39 +2,41 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-public partial class DtlsTransport : DatagramTransport {
+public partial class DtlsTransport : IDatagramTransport {
 	private readonly DtlsRecordLayer recordLayer;
 
 	internal DtlsTransport(DtlsRecordLayer recordLayer) {
 		this.recordLayer = recordLayer;
 	}
 
-	/*
-	 * Package-private access to the record layer behind this transport. There is no application-facing
-	 * contract here, and none is implied: this widens no published API, and nothing outside this package can
-	 * reach it. It exists because the package-private DTLS 1.3 machinery - a post-handshake key update, for
-	 * one - has no application-facing entry point, any more than {@link TlsProtocol} has one for TLS.
-	 */
+	/// <summary>
+	/// Package-private access to the record layer behind this transport. There is no application-facing
+	/// contract here, and none is implied: this widens no published API, and nothing outside this package can
+	/// reach it. It exists because the package-private DTLS 1.3 machinery - a post-handshake key update, for
+	/// one - has no application-facing entry point, any more than <see cref="TlsProtocol"/> has one for TLS.
+	/// </summary>
 	internal virtual DtlsRecordLayer GetRecordLayer() {
 		return recordLayer;
 	}
 
-	public virtual int GetReceiveLimit() {
-		return recordLayer.GetReceiveLimit();
+	public virtual int ReceiveLimit {
+		get {
+			return recordLayer.ReceiveLimit;
+		}
 	}
 
-	public virtual int GetSendLimit() {
-		return recordLayer.GetSendLimit();
+	public virtual int SendLimit {
+		get {
+			return recordLayer.SendLimit;
+		}
 	}
 
 	public virtual int Receive(byte[] buf, int off, int len, int waitMillis) {
 		return Receive(buf, off, len, waitMillis, null);
 	}
 
-	/*
-	 * A waitMillis of zero is interpreted as an infinite timeout.
-	 */
-	public virtual int Receive(byte[] buf, int off, int len, int waitMillis, DtlsRecordCallback recordCallback) {
+	/// <summary>A waitMillis of zero is interpreted as an infinite timeout.</summary>
+	public virtual int Receive(byte[] buf, int off, int len, int waitMillis, IDtlsRecordCallback recordCallback) {
 		if (null == buf) {
 			throw new System.ArgumentNullException(null, "'buf' cannot be null");
 		}
@@ -75,7 +77,7 @@ public partial class DtlsTransport : DatagramTransport {
 		return ReceivePending(buf, off, len, null);
 	}
 
-	public virtual int ReceivePending(byte[] buf, int off, int len, DtlsRecordCallback recordCallback) {
+	public virtual int ReceivePending(byte[] buf, int off, int len, IDtlsRecordCallback recordCallback) {
 		if (null == buf) {
 			throw new System.ArgumentNullException(null, "'buf' cannot be null");
 		}

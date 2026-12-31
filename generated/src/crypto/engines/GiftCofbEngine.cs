@@ -3,11 +3,11 @@ namespace Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Sharpen;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 
-/*
- * GIFT-COFB v1.1, based on the current round 3 submission, https://www.isical.ac.in/~lightweight/COFB/
- * Reference C implementation: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-submissions/elephant.zip
- * Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/gift-cofb-spec-final.pdf
- */
+/// <summary>
+/// GIFT-COFB v1.1, based on the current round 3 submission, https://www.isical.ac.in/~lightweight/COFB/
+/// Reference C implementation: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-submissions/elephant.zip
+/// Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/gift-cofb-spec-final.pdf
+/// </summary>
 public partial class GiftCofbEngine : AeadBaseEngine {
 	private byte[] npub;
 
@@ -183,7 +183,7 @@ public partial class GiftCofbEngine : AeadBaseEngine {
 	}
 
 	protected override void ProcessFinalAAD() {
-		int len = dataOperator.GetLen() - (forEncryption ? 0 : MAC_SIZE);
+		int len = dataOperator.Len - (forEncryption ? 0 : MAC_SIZE);
 		/* last byte[] */
 		/* full byte[]: offset = 3*offset */
 		/* partial byte[]: offset = 3^2*offset */
@@ -216,7 +216,7 @@ public partial class GiftCofbEngine : AeadBaseEngine {
 	}
 
 	protected override void ProcessFinalBlock(byte[] output, int outOff) {
-		int len = dataOperator.GetLen() - (forEncryption ? 0 : MAC_SIZE);
+		int len = dataOperator.Len - (forEncryption ? 0 : MAC_SIZE);
 		if (len != 0) {
 			/* full block: offset = 3*offset */
 			/* empty data / partial block: offset = 3^2*offset */

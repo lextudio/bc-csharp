@@ -32,7 +32,7 @@ public partial class RevokedInfo : Asn1Encodable {
 		}
 		this.revocationTime = Asn1GeneralizedTime.GetInstance(seq.GetObjectAt(0));
 		if (seq.Count > 1) {
-			this.revocationReason = CrlReason.GetInstance(DerEnumerated.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0), true));
+			this.revocationReason = CrlReason.GetInstance(DerEnumerated.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), true));
 		}
 	}
 
@@ -62,14 +62,14 @@ public partial class RevokedInfo : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * RevokedInfo ::= SEQUENCE {
-	 *      revocationTime              GeneralizedTime,
-	 *      revocationReason    [0]     EXPLICIT CRLReason OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// RevokedInfo ::= SEQUENCE {
+	///      revocationTime              GeneralizedTime,
+	///      revocationReason    [0]     EXPLICIT CRLReason OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(revocationTime);

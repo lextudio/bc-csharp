@@ -7,9 +7,7 @@ using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using IEncodable = Org.BouncyCastle.Utilities.IEncodable;
 using XmssEngine = Org.BouncyCastle.Crypto.Signers.Xmss.XmssEngine;
 
-/*
- * XMSS^MT Private Key.
- */
+/// <summary>XMSS^MT Private Key.</summary>
 public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IEncodable, Destroyable {
 	private readonly XmssmtParameters @params;
 
@@ -45,7 +43,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 				// a state map written before the maximum index was recorded marks it with a value
 				// no state map can carry, having no tree height of its own to resolve it against;
 				// here the parameter set is known
-				long stateMaxIndex = (bdsImport.GetMaxIndex() < 0) ? (1L << totalHeight) - 1 : bdsImport.GetMaxIndex();
+				long stateMaxIndex = (bdsImport.MaxIndex < 0) ? (1L << totalHeight) - 1 : bdsImport.MaxIndex;
 				// the stored state map says how the key's trees were built, as on the XMSS side: a
 				// key whose map does not record that it was generated the SP 800-208 way was
 				// written by BC 1.87 and earlier and goes on deriving and hashing the way they did
@@ -58,8 +56,8 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 				// expression and guarded above by a null check that nothing could reach - the field
 				// is written where the branch is chosen, so being inside the branch is already the
 				// proof it was written.
-				XmssParameters xmss = @params.GetXMSSParameters();
-				bdsState = bdsImport.WithMaxIndex(stateMaxIndex, xmss.GetTreeDigestOID(), xmss.GetTreeDigestSize());
+				XmssParameters xmss = @params.XMSSParameters;
+				bdsState = bdsImport.WithMaxIndex(stateMaxIndex, xmss.TreeDigestOID, xmss.TreeDigestSize);
 				bdsState.Validate(@params, index);
 				bdsState.ValidateRoot(@params, root);
 			}
@@ -106,7 +104,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 				bdsState = XmssEngine.CreateBDSStateMap(keyParams, tmpPublicSeed, tmpSecretKeySeed, builder.index);
 			}
 			@params = keyParams;
-			if (builder.maxIndex >= 0 && builder.maxIndex != bdsState.GetMaxIndex()) {
+			if (builder.maxIndex >= 0 && builder.maxIndex != bdsState.MaxIndex) {
 				throw new System.ArgumentException("maxIndex set but not reflected in state");
 			}
 			try {
@@ -209,36 +207,38 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 			return this;
 		}
 
-		/*
-		 * As {@link #withBDSState(BDSStateMap)}, for a state map the caller has just built and
-		 * shares with nothing: it is adopted rather than copied a second time.
-		 * <p>
-		 * Package private, and deliberately: the copy the public setter makes is what stops a
-		 * caller keeping the map it handed over, and a way of asking the key to adopt one is the
-		 * same defect offered as an option. The callers that can use this are the ones inside the
-		 * class, where the map being handed over was built by the expression handing it over and
-		 * is provably shared with nothing. Key generation and the two key decode factories build
-		 * an exclusive map too, but they are in other packages and so go on paying for the copy -
-		 * once per key pair and once per key read, against a shard that can be taken once per
-		 * signature.
-		 * </p><p>
-		 * The maximum index arrives with the map rather than being resolved here the way the
-		 * public setter resolves a legacy one: a caller that built the map built it with the
-		 * maximum index it is to have.
-		 * </p>
-		 */
+		/// <summary>
+		/// As <see cref="XmssmtPrivateKeyParameters.Builder.WithBDSState"/>, for a state map the caller has just built and
+		/// shares with nothing: it is adopted rather than copied a second time.
+		/// </summary>
+		/// <remarks>
+		/// <para>
+		/// Package private, and deliberately: the copy the public setter makes is what stops a
+		/// caller keeping the map it handed over, and a way of asking the key to adopt one is the
+		/// same defect offered as an option. The callers that can use this are the ones inside the
+		/// class, where the map being handed over was built by the expression handing it over and
+		/// is provably shared with nothing. Key generation and the two key decode factories build
+		/// an exclusive map too, but they are in other packages and so go on paying for the copy -
+		/// once per key pair and once per key read, against a shard that can be taken once per
+		/// signature.
+		/// </para><para>
+		/// The maximum index arrives with the map rather than being resolved here the way the
+		/// public setter resolves a legacy one: a caller that built the map built it with the
+		/// maximum index it is to have.
+		/// </para>
+		/// </remarks>
 		internal virtual XmssmtPrivateKeyParameters.Builder WithOwnedBDSState(BdsStateMap val) {
 			bdsState = val;
 			return this;
 		}
 
-		/*
-		 * The maximum index a state map handed to this builder should end up with: its own, or -
-		 * for one written before the maximum index was recorded, which marks itself with a
-		 * negative value it cannot resolve for itself - the last leaf of the key's own tree.
-		 */
+		/// <summary>
+		/// The maximum index a state map handed to this builder should end up with: its own, or -
+		/// for one written before the maximum index was recorded, which marks itself with a
+		/// negative value it cannot resolve for itself - the last leaf of the key's own tree.
+		/// </summary>
 		internal long MaxIndexFor(BdsStateMap val) {
-			return (val.GetMaxIndex() < 0) ? (1L << @params.GetHeight()) - 1 : val.GetMaxIndex();
+			return (val.MaxIndex < 0) ? (1L << @params.GetHeight()) - 1 : val.MaxIndex;
 		}
 
 		public virtual XmssmtPrivateKeyParameters.Builder WithPrivateKey(byte[] privateKeyVal) {
@@ -254,9 +254,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 		}
 	}
 
-	/*
-	 * @deprecated use getEncoded() - this method will become private.
-	 */
+	/// <remarks>Deprecated. use getEncoded() - this method will become private.</remarks>
 	public byte[] ToByteArray() {
 		lock (this) {
 			CheckDestroyed();
@@ -275,7 +273,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 
 	public long GetUsagesRemaining() {
 		lock (this) {
-			return this.bdsState.GetMaxIndex() - this.GetIndex() + 1;
+			return this.bdsState.MaxIndex - this.GetIndex() + 1;
 		}
 	}
 
@@ -312,7 +310,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 	public XmssmtPrivateKeyParameters RollKey() {
 		lock (this) {
 			CheckDestroyed();
-			if (this.GetIndex() < bdsState.GetMaxIndex()) {
+			if (this.GetIndex() < bdsState.MaxIndex) {
 				// the advanced state comes back rather than being applied to the one held, so the
 				// index and the state move together: nothing is assigned unless the walk completed,
 				// where advancing in place left a state part way to the next leaf under an index
@@ -321,8 +319,8 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 				index = index + 1;
 			}
 			else {
-				index = bdsState.GetMaxIndex() + 1;
-				bdsState = new BdsStateMap(@params, bdsState.GetMaxIndex());
+				index = bdsState.MaxIndex + 1;
+				bdsState = new BdsStateMap(@params, bdsState.MaxIndex);
 			}
 			//
 			// The key's position is recorded twice - here and in each layer's traversal state - and
@@ -338,14 +336,10 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 		}
 	}
 
-	/*
-	 * Return a key that can be used usageCount times.
-	 * <p>
-	 * Note: this will use the range [index...index + usageCount) for the current key.
-	 * </p>
-	 * @param usageCount the number of usages the key should have.
-	 * @return a key based on the current key that can be used usageCount times.
-	 */
+	/// <summary>Return a key that can be used usageCount times.</summary>
+	/// <param name="usageCount">the number of usages the key should have.</param>
+	/// <returns>a key based on the current key that can be used usageCount times.</returns>
+	/// <remarks>Note: this will use the range [index...index + usageCount) for the current key.</remarks>
 	public XmssmtPrivateKeyParameters ExtractKeyShard(int usageCount) {
 		lock (this) {
 			CheckDestroyed();
@@ -361,30 +355,32 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 		}
 	}
 
-	/*
-	 * Whether these are the same key at the same position, which for a stateful key means the same
-	 * traversal state too.
-	 * <p>
-	 * Both halves of that are {@code XMSSPrivateKeyCodec}'s, beside the layout they are over:
-	 * {@code Fields} is the seven things decided ahead of the state and {@code State} is the
-	 * state, each taken from one key under that key's own monitor and never both at once, and
-	 * {@code fieldsEqual} and {@code stateEqual} compare them. {@code XMSSPrivateKeyParameters}
-	 * held a line for line copy of all of it. What is left here is a snapshot per key and the two
-	 * calls over them, joined with {@code &&} because what the fields decide is whether the state
-	 * is compared at all - the codec says why the short circuit goes there and nowhere inside.
-	 * </p><p>
-	 * The comparison belongs on this class rather than on the provider key that wraps it because
-	 * every part of it does: the monitor a signature is taken under is this object's, the fields
-	 * are this object's, and a caller reaching in through the accessors gets a clone of each array
-	 * and no way to hold any two of them still. {@code HSSPrivateKeyParameters} does the same for
-	 * the other stateful family in this package, leaving {@code BCLMSPrivateKey.equals()} a single
-	 * delegating line, and {@code BCXMSSMTPrivateKey} is now that line as well. It carries the
-	 * tree digest a second time, as the OID it was constructed with, and no longer compares it:
-	 * that OID is {@code params.getTreeDigestOID()} at every route a key is built by - generation,
-	 * a PKCS#8 round trip, extractKeyShard, and the key a signature hands back - so the first
-	 * comparison the codec makes is the comparison it was making.
-	 * </p>
-	 */
+	/// <summary>
+	/// Whether these are the same key at the same position, which for a stateful key means the same
+	/// traversal state too.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Both halves of that are <c>XMSSPrivateKeyCodec</c>'s, beside the layout they are over:
+	/// <c>Fields</c> is the seven things decided ahead of the state and <c>State</c> is the
+	/// state, each taken from one key under that key's own monitor and never both at once, and
+	/// <c>fieldsEqual</c> and <c>stateEqual</c> compare them. <c>XMSSPrivateKeyParameters</c>
+	/// held a line for line copy of all of it. What is left here is a snapshot per key and the two
+	/// calls over them, joined with <c>&amp;&amp;</c> because what the fields decide is whether the state
+	/// is compared at all - the codec says why the short circuit goes there and nowhere inside.
+	/// </para><para>
+	/// The comparison belongs on this class rather than on the provider key that wraps it because
+	/// every part of it does: the monitor a signature is taken under is this object's, the fields
+	/// are this object's, and a caller reaching in through the accessors gets a clone of each array
+	/// and no way to hold any two of them still. <c>HSSPrivateKeyParameters</c> does the same for
+	/// the other stateful family in this package, leaving <c>BCLMSPrivateKey.equals()</c> a single
+	/// delegating line, and <c>BCXMSSMTPrivateKey</c> is now that line as well. It carries the
+	/// tree digest a second time, as the OID it was constructed with, and no longer compares it:
+	/// that OID is <c>params.getTreeDigestOID()</c> at every route a key is built by - generation,
+	/// a PKCS#8 round trip, extractKeyShard, and the key a signature hands back - so the first
+	/// comparison the codec makes is the comparison it was making.
+	/// </para>
+	/// </remarks>
 	public override bool Equals(object o) {
 		if ((object)this == (object)o) {
 			return true;
@@ -396,29 +392,29 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 		return XmssPrivateKeyCodec.FieldsEqual(this.Fields(), that.Fields()) && XmssPrivateKeyCodec.StateEqual(this.State(), that.State());
 	}
 
-	/*
-	 * The values {@code XMSSPrivateKeyCodec.fieldsEqual} decides on, read from this key under its
-	 * own monitor. The index and the usages remaining are both taken from state a signature
-	 * replaces - the index field and the state map beside it - so they are read in one block; the
-	 * four arrays are final and are never written after construction, so the references are as
-	 * good as the values.
-	 */
+	/// <summary>
+	/// The values <c>XMSSPrivateKeyCodec.fieldsEqual</c> decides on, read from this key under its
+	/// own monitor. The index and the usages remaining are both taken from state a signature
+	/// replaces - the index field and the state map beside it - so they are read in one block; the
+	/// four arrays are final and are never written after construction, so the references are as
+	/// good as the values.
+	/// </summary>
 	private XmssPrivateKeyCodec.Fields Fields() {
 		lock (this) {
 			return new XmssPrivateKeyCodec.Fields(@params.GetTreeDigestOID(), this.GetIndex(), this.GetUsagesRemaining(), publicSeed, root, secretKeySeed, secretKeyPRF);
 		}
 	}
 
-	/*
-	 * This key's traversal state, encoded, beside the index it is the state for - the pair
-	 * {@code toByteArray()} writes out and the pair equals() ends on.
-	 * <p>
-	 * This is where the two families genuinely differ: the type each holds decides which
-	 * {@code XMSSEngine.getEncodedBDSState} it reaches, a BDSStateMap against a BDS, and which of
-	 * the two messages a failure to encode carries. {@code XMSSPrivateKeyCodec.State} says what
-	 * the pair is for and why this family is the one that needs the index in it.
-	 * </p>
-	 */
+	/// <summary>
+	/// This key's traversal state, encoded, beside the index it is the state for - the pair
+	/// <c>toByteArray()</c> writes out and the pair equals() ends on.
+	/// </summary>
+	/// <remarks>
+	/// This is where the two families genuinely differ: the type each holds decides which
+	/// <c>XMSSEngine.getEncodedBDSState</c> it reaches, a BDSStateMap against a BDS, and which of
+	/// the two messages a failure to encode carries. <c>XMSSPrivateKeyCodec.State</c> says what
+	/// the pair is for and why this family is the one that needs the index in it.
+	/// </remarks>
 	private XmssPrivateKeyCodec.State State() {
 		lock (this) {
 			try {
@@ -430,27 +426,28 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 		}
 	}
 
-	/*
-	 * The fields that do not move as this key signs, hashed as
-	 * {@code XMSSPrivateKeyCodec.hashCode} hashes them: the tree digest, the root and the public
-	 * seed.
-	 */
+	/// <summary>
+	/// The fields that do not move as this key signs, hashed as
+	/// <c>XMSSPrivateKeyCodec.hashCode</c> hashes them: the tree digest, the root and the public
+	/// seed.
+	/// </summary>
 	public override int GetHashCode() {
 		return XmssPrivateKeyCodec.HashCode(@params.GetTreeDigestOID(), root, publicSeed);
 	}
 
-	/*
-	 * Destroy this key, zeroizing the secret key material it holds: the seed the WOTS+ secret
-	 * keys are derived from, the PRF key that randomizes message digests, and the WOTS+ secret
-	 * keys the per-layer BDS traversal states retain for the leaves they last processed.
-	 * <p>
-	 * The public seed, the root, the index and the traversal states' tree nodes are retained -
-	 * none of them is secret. After destruction {@link #isDestroyed()} returns true and
-	 * {@link #getSecretKeySeed()}, {@link #getSecretKeyPRF()}, {@link #getEncoded()},
-	 * {@link #getNextKey()} and {@link #extractKeyShard(int)} throw
-	 * {@link IllegalStateException}; a signature attempt fails before the index is advanced.
-	 * Keys previously split off this one hold their own copies of the seeds and are unaffected.
-	 */
+	/// <summary>
+	/// Destroy this key, zeroizing the secret key material it holds: the seed the WOTS+ secret
+	/// keys are derived from, the PRF key that randomizes message digests, and the WOTS+ secret
+	/// keys the per-layer BDS traversal states retain for the leaves they last processed.
+	/// </summary>
+	/// <remarks>
+	/// The public seed, the root, the index and the traversal states' tree nodes are retained -
+	/// none of them is secret. After destruction <see cref="XmssmtPrivateKeyParameters.IsDestroyed"/> returns true and
+	/// <see cref="XmssmtPrivateKeyParameters.GetSecretKeySeed"/>, <see cref="XmssmtPrivateKeyParameters.GetSecretKeyPRF"/>, <see cref="XmssmtPrivateKeyParameters.GetEncoded"/>,
+	/// <see cref="XmssmtPrivateKeyParameters.GetNextKey"/> and <see cref="XmssmtPrivateKeyParameters.ExtractKeyShard"/> throw
+	/// <c>IllegalStateException</c>; a signature attempt fails before the index is advanced.
+	/// Keys previously split off this one hold their own copies of the seeds and are unaffected.
+	/// </remarks>
 	public void Destroy() {
 		lock (this) {
 			if (!destroyed) {

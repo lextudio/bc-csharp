@@ -3,10 +3,10 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Integers = Org.BouncyCastle.Utilities.Integers;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-public abstract partial class TlsProtocol : TlsCloseable {
+public abstract partial class TlsProtocol : ITlsCloseable {
 	protected internal static readonly int? EXT_RenegotiationInfo = Integers.ValueOf(ExtensionType.renegotiation_info);
 
 	protected internal static readonly int? EXT_SessionTicket = Integers.ValueOf(ExtensionType.session_ticket);
@@ -17,107 +17,111 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	 * NOTE: Redirection of handshake messages to TLS 1.3 handlers assumes CS_START, CS_CLIENT_HELLO
 	 * are lower than any of the other values.
 	 */
-	protected const short CS_START = 0;
+	protected const short CsStart = 0;
 
-	protected const short CS_CLIENT_HELLO = 1;
+	protected const short CsClientHello = 1;
 
-	protected const short CS_SERVER_HELLO_RETRY_REQUEST = 2;
+	protected const short CsServerHelloRetryRequest = 2;
 
-	protected const short CS_CLIENT_HELLO_RETRY = 3;
+	protected const short CsClientHelloRetry = 3;
 
-	protected const short CS_SERVER_HELLO = 4;
+	protected const short CsServerHello = 4;
 
-	protected const short CS_SERVER_ENCRYPTED_EXTENSIONS = 5;
+	protected const short CsServerEncryptedExtensions = 5;
 
-	protected const short CS_SERVER_SUPPLEMENTAL_DATA = 6;
+	protected const short CsServerSupplementalData = 6;
 
-	protected const short CS_SERVER_CERTIFICATE = 7;
+	protected const short CsServerCertificate = 7;
 
-	protected const short CS_SERVER_CERTIFICATE_STATUS = 8;
+	protected const short CsServerCertificateStatus = 8;
 
-	protected const short CS_SERVER_CERTIFICATE_VERIFY = 9;
+	protected const short CsServerCertificateVerify = 9;
 
-	protected const short CS_SERVER_KEY_EXCHANGE = 10;
+	protected const short CsServerKeyExchange = 10;
 
-	protected const short CS_SERVER_CERTIFICATE_REQUEST = 11;
+	protected const short CsServerCertificateRequest = 11;
 
-	protected const short CS_SERVER_HELLO_DONE = 12;
+	protected const short CsServerHelloDone = 12;
 
-	protected const short CS_CLIENT_END_OF_EARLY_DATA = 13;
+	protected const short CsClientEndOfEarlyData = 13;
 
-	protected const short CS_CLIENT_SUPPLEMENTAL_DATA = 14;
+	protected const short CsClientSupplementalData = 14;
 
-	protected const short CS_CLIENT_CERTIFICATE = 15;
+	protected const short CsClientCertificate = 15;
 
-	protected const short CS_CLIENT_KEY_EXCHANGE = 16;
+	protected const short CsClientKeyExchange = 16;
 
-	protected const short CS_CLIENT_CERTIFICATE_VERIFY = 17;
+	protected const short CsClientCertificateVerify = 17;
 
-	protected const short CS_CLIENT_FINISHED = 18;
+	protected const short CsClientFinished = 18;
 
-	protected const short CS_SERVER_SESSION_TICKET = 19;
+	protected const short CsServerSessionTicket = 19;
 
-	protected const short CS_SERVER_FINISHED = 20;
+	protected const short CsServerFinished = 20;
 
-	protected const short CS_END = 21;
+	protected const short CsEnd = 21;
 
-	protected virtual bool IsLegacyConnectionState() {
-		switch (connection_state) {
-		case CS_START:
-		case CS_CLIENT_HELLO:
-		case CS_SERVER_HELLO:
-		case CS_SERVER_SUPPLEMENTAL_DATA:
-		case CS_SERVER_CERTIFICATE:
-		case CS_SERVER_CERTIFICATE_STATUS:
-		case CS_SERVER_KEY_EXCHANGE:
-		case CS_SERVER_CERTIFICATE_REQUEST:
-		case CS_SERVER_HELLO_DONE:
-		case CS_CLIENT_SUPPLEMENTAL_DATA:
-		case CS_CLIENT_CERTIFICATE:
-		case CS_CLIENT_KEY_EXCHANGE:
-		case CS_CLIENT_CERTIFICATE_VERIFY:
-		case CS_CLIENT_FINISHED:
-		case CS_SERVER_SESSION_TICKET:
-		case CS_SERVER_FINISHED:
-		case CS_END:
-			return true;
-		case CS_SERVER_HELLO_RETRY_REQUEST:
-		case CS_CLIENT_HELLO_RETRY:
-		case CS_SERVER_ENCRYPTED_EXTENSIONS:
-		case CS_SERVER_CERTIFICATE_VERIFY:
-		case CS_CLIENT_END_OF_EARLY_DATA:
-		default:
-			return false;
+	protected virtual bool IsLegacyConnectionState {
+		get {
+			switch (connection_state) {
+			case CsStart:
+			case CsClientHello:
+			case CsServerHello:
+			case CsServerSupplementalData:
+			case CsServerCertificate:
+			case CsServerCertificateStatus:
+			case CsServerKeyExchange:
+			case CsServerCertificateRequest:
+			case CsServerHelloDone:
+			case CsClientSupplementalData:
+			case CsClientCertificate:
+			case CsClientKeyExchange:
+			case CsClientCertificateVerify:
+			case CsClientFinished:
+			case CsServerSessionTicket:
+			case CsServerFinished:
+			case CsEnd:
+				return true;
+			case CsServerHelloRetryRequest:
+			case CsClientHelloRetry:
+			case CsServerEncryptedExtensions:
+			case CsServerCertificateVerify:
+			case CsClientEndOfEarlyData:
+			default:
+				return false;
+			}
 		}
 	}
 
-	protected virtual bool IsTlsV13ConnectionState() {
-		switch (connection_state) {
-		case CS_START:
-		case CS_CLIENT_HELLO:
-		case CS_SERVER_HELLO_RETRY_REQUEST:
-		case CS_CLIENT_HELLO_RETRY:
-		case CS_SERVER_HELLO:
-		case CS_SERVER_ENCRYPTED_EXTENSIONS:
-		case CS_SERVER_CERTIFICATE_REQUEST:
-		case CS_SERVER_CERTIFICATE:
-		case CS_SERVER_CERTIFICATE_VERIFY:
-		case CS_SERVER_FINISHED:
-		case CS_CLIENT_END_OF_EARLY_DATA:
-		case CS_CLIENT_CERTIFICATE:
-		case CS_CLIENT_CERTIFICATE_VERIFY:
-		case CS_CLIENT_FINISHED:
-		case CS_END:
-			return true;
-		case CS_SERVER_SUPPLEMENTAL_DATA:
-		case CS_SERVER_CERTIFICATE_STATUS:
-		case CS_SERVER_KEY_EXCHANGE:
-		case CS_SERVER_HELLO_DONE:
-		case CS_CLIENT_SUPPLEMENTAL_DATA:
-		case CS_CLIENT_KEY_EXCHANGE:
-		case CS_SERVER_SESSION_TICKET:
-		default:
-			return false;
+	protected virtual bool IsTlsV13ConnectionState {
+		get {
+			switch (connection_state) {
+			case CsStart:
+			case CsClientHello:
+			case CsServerHelloRetryRequest:
+			case CsClientHelloRetry:
+			case CsServerHello:
+			case CsServerEncryptedExtensions:
+			case CsServerCertificateRequest:
+			case CsServerCertificate:
+			case CsServerCertificateVerify:
+			case CsServerFinished:
+			case CsClientEndOfEarlyData:
+			case CsClientCertificate:
+			case CsClientCertificateVerify:
+			case CsClientFinished:
+			case CsEnd:
+				return true;
+			case CsServerSupplementalData:
+			case CsServerCertificateStatus:
+			case CsServerKeyExchange:
+			case CsServerHelloDone:
+			case CsClientSupplementalData:
+			case CsClientKeyExchange:
+			case CsServerSessionTicket:
+			default:
+				return false;
+			}
 		}
 	}
 
@@ -127,10 +131,10 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	protected const short ADS_MODE_1_Nsub1 = 0;
 
 	// 1/n-1 record splitting
-	protected const short ADS_MODE_0_N = 1;
+	protected const short AdsMode0N = 1;
 
 	// 0/n record splitting
-	protected const short ADS_MODE_0_N_FIRSTONLY = 2;
+	protected const short AdsMode0NFirstonly = 2;
 
 	// 0/n record splitting on first data fragment only
 	/*
@@ -159,7 +163,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 
 	private Timeout handshakeTimeout = null;
 
-	internal TlsHandshakeHash handshakeHash;
+	internal ITlsHandshakeHash handshakeHash;
 
 	private TlsInputStream tlsInputStream = null;
 
@@ -182,11 +186,11 @@ public abstract partial class TlsProtocol : TlsCloseable {
 
 	private volatile int appDataSplitMode = ADS_MODE_1_Nsub1;
 
-	protected TlsSession m_tlsSession = null;
+	protected ITlsSession m_tlsSession = null;
 
 	protected SessionParameters m_sessionParameters = null;
 
-	protected TlsSecret m_sessionMasterSecret = null;
+	protected ITlsSecret m_sessionMasterSecret = null;
 
 	protected byte[] m_retryCookie = null;
 
@@ -197,7 +201,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 
 	protected Hashtable<object, object> m_serverExtensions = null;
 
-	protected short connection_state = CS_START;
+	protected short connection_state = CsStart;
 
 	protected bool selectedPSK13 = false;
 
@@ -252,14 +256,16 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		recordStream.Close();
 	}
 
-	protected abstract TlsContext Context { get; }
+	protected abstract ITlsContext Context { get; }
 
 	internal abstract AbstractTlsContext GetContextAdmin();
 
-	protected abstract TlsPeer Peer { get; }
+	protected abstract ITlsPeer Peer { get; }
 
-	protected virtual int GetRenegotiationPolicy() {
-		return RenegotiationPolicy.DENY;
+	protected virtual int RenegotiationPolicy {
+		get {
+			return global::Org.BouncyCastle.Tls.RenegotiationPolicy.Deny;
+		}
 	}
 
 	protected virtual void HandleAlertMessage(short alertLevel, short alertDescription) {
@@ -346,31 +352,31 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	protected abstract void HandleHandshakeMessage(short type, HandshakeMessageInput buf);
 
 	protected virtual bool HandleRenegotiation() {
-		int renegotiationPolicy = RenegotiationPolicy.DENY;
+		int renegotiationPolicy = global::Org.BouncyCastle.Tls.RenegotiationPolicy.Deny;
 		/*
 		 * Never renegotiate without secure renegotiation and server certificate authentication. Also, per RFC
 		 * 7627 5.4, renegotiation MUST be disabled for session resumption without extended_master_secret.
 		 */
 		{
-			SecurityParameters securityParameters = Context.GetSecurityParametersConnection();
+			SecurityParameters securityParameters = Context.SecurityParametersConnection;
 			if (null != securityParameters && securityParameters.IsSecureRenegotiation && (!securityParameters.IsResumedSession || securityParameters.IsExtendedMasterSecret)) {
 				Certificate serverCertificate = ConnectionEnd.server == securityParameters.Entity ? securityParameters.LocalCertificate : securityParameters.PeerCertificate;
 				if (null != serverCertificate && !serverCertificate.IsEmpty) {
-					renegotiationPolicy = GetRenegotiationPolicy();
+					renegotiationPolicy = this.RenegotiationPolicy;
 				}
 			}
 		}
 		switch (renegotiationPolicy) {
-		case RenegotiationPolicy.ACCEPT:
+		case global::Org.BouncyCastle.Tls.RenegotiationPolicy.Accept:
 			{
 				BeginHandshake(true);
 				return true;
 			}
-		case RenegotiationPolicy.IGNORE:
+		case global::Org.BouncyCastle.Tls.RenegotiationPolicy.Ignore:
 			{
 				return false;
 			}
-		case RenegotiationPolicy.DENY:
+		case global::Org.BouncyCastle.Tls.RenegotiationPolicy.Deny:
 		default:
 			{
 				RefuseRenegotiation();
@@ -396,7 +402,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	}
 
 	protected virtual void BlockForHandshake() {
-		while (this.connection_state != CS_END) {
+		while (this.connection_state != CsEnd) {
 			if (IsClosed) {
 				// NOTE: Any close during the handshake should have raised an exception.
 				throw new TlsFatalAlert(AlertDescription.internal_error);
@@ -406,15 +412,16 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		}
 	}
 
-	/*
-	 * Abandon the handshake once {@link TlsPeer#getHandshakeTimeoutMillis()} has elapsed since
-	 * {@link #beginHandshake(boolean)}.
-	 * <p>
-	 * NOTE: this bounds the handshake at record boundaries only. A plain {@link InputStream} has no
-	 * timed read, so a peer that stalls part way through a record blocks in the read itself, where
-	 * only the transport's own read timeout can intervene (the (BC)JSSE provider supplies one for
-	 * blocking sockets, shrinking SO_TIMEOUT to the remaining handshake budget).
-	 */
+	/// <summary>
+	/// Abandon the handshake once <see cref="ITlsPeer.GetHandshakeTimeoutMillis"/> has elapsed since
+	/// <see cref="TlsProtocol.BeginHandshake"/>.
+	/// </summary>
+	/// <remarks>
+	/// NOTE: this bounds the handshake at record boundaries only. A plain <c>InputStream</c> has no
+	/// timed read, so a peer that stalls part way through a record blocks in the read itself, where
+	/// only the transport's own read timeout can intervene (the (BC)JSSE provider supplies one for
+	/// blocking sockets, shrinking SO_TIMEOUT to the remaining handshake budget).
+	/// </remarks>
 	private void CheckHandshakeTimeout() {
 		if (Timeout.HasExpired(handshakeTimeout, JavaSystem.CurrentTimeMillis())) {
 			TlsTimeoutException cause = new TlsTimeoutException("Handshake timed out");
@@ -425,22 +432,22 @@ public abstract partial class TlsProtocol : TlsCloseable {
 
 	protected virtual void BeginHandshake(bool renegotiation) {
 		AbstractTlsContext context = GetContextAdmin();
-		TlsPeer peer = Peer;
+		ITlsPeer peer = Peer;
 		this.maxHandshakeMessageSize = TlsUtilities.GetMaxHandshakeMessageSize(peer);
 		this.handshakeTimeout = Timeout.ForWaitMillis(peer.GetHandshakeTimeoutMillis(), JavaSystem.CurrentTimeMillis());
 		this.handshakeHash = new DeferredHash(context);
-		this.connection_state = CS_START;
+		this.connection_state = CsStart;
 		this.selectedPSK13 = false;
 		context.HandshakeBeginning(peer);
-		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
-		if (renegotiation != securityParameters.IsRenegotiating()) {
+		SecurityParameters securityParameters = context.SecurityParametersHandshake;
+		if (renegotiation != securityParameters.IsRenegotiating) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 		securityParameters.extendedPadding = peer.ShouldUseExtendedPadding();
 	}
 
 	protected virtual void CleanupHandshake() {
-		TlsContext context = Context;
+		ITlsContext context = Context;
 		if (null != context) {
 			SecurityParameters securityParameters = context.SecurityParameters;
 			if (null != securityParameters) {
@@ -465,12 +472,12 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	protected virtual void CompleteHandshake() {
 		try {
 			AbstractTlsContext context = GetContextAdmin();
-			SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
+			SecurityParameters securityParameters = context.SecurityParametersHandshake;
 			if (!context.IsHandshaking || null == securityParameters.LocalVerifyData || null == securityParameters.PeerVerifyData) {
 				throw new TlsFatalAlert(AlertDescription.internal_error);
 			}
 			this.recordStream.FinaliseHandshake();
-			this.connection_state = CS_END;
+			this.connection_state = CsEnd;
 			// TODO Prefer to set to null, but would need guards elsewhere
 			this.handshakeHash = new DeferredHash(context);
 			this.alertQueue.Shrink();
@@ -660,12 +667,11 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		}
 	}
 
-	/*
-	 * This method is called, when a change cipher spec message is received.
-	 *
-	 * @throws IOException If the message has an invalid content or the handshake is not in the correct
-	 * state.
-	 */
+	/// <summary>This method is called, when a change cipher spec message is received.</summary>
+	/// <remarks>
+	/// Throws <c>IOException</c> If the message has an invalid content or the handshake is not in the correct
+	/// state.
+	/// </remarks>
 	private void ProcessChangeCipherSpec(byte[] buf, int off, int len) {
 		ProtocolVersion negotiatedVersion = Context.ServerVersion;
 		if (null == negotiatedVersion || TlsUtilities.IsTlsV13(negotiatedVersion)) {
@@ -692,16 +698,15 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		}
 	}
 
-	/*
-	 * Read data from the network. The method will return immediately, if there is still some data left in the
-	 * buffer, or block until some application data has been read from the network.
-	 *
-	 * @param buf The buffer where the data will be copied to.
-	 * @param off The position where the data will be placed in the buffer.
-	 * @param len The maximum number of bytes to read.
-	 * @return The number of bytes read.
-	 * @throws IOException If something goes wrong during reading data.
-	 */
+	/// <summary>
+	/// Read data from the network. The method will return immediately, if there is still some data left in the
+	/// buffer, or block until some application data has been read from the network.
+	/// </summary>
+	/// <param name="buf">The buffer where the data will be copied to.</param>
+	/// <param name="off">The position where the data will be placed in the buffer.</param>
+	/// <param name="len">The maximum number of bytes to read.</param>
+	/// <returns>The number of bytes read.</returns>
+	/// <remarks>Throws <c>IOException</c> If something goes wrong during reading data.</remarks>
 	public virtual int ReadApplicationData(byte[] buf, int off, int len) {
 		// TODO Use method once available in bc-fips-java
 		//        Streams.validateBufferArguments(buf, off, len);
@@ -838,23 +843,23 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		recordStream.WriteRecord(type, buf, off, len);
 	}
 
-	/*
-	 * Write some application data. Fragmentation is handled internally. Usable in both blocking/non-blocking
-	 * modes.<br>
-	 * <br>
-	 * In blocking mode, the output will be automatically sent via the underlying transport. In non-blocking
-	 * mode, call {@link #readOutput(byte[], int, int)} to get the output bytes to send to the peer.<br>
-	 * <br>
-	 * This method must not be called until after the initial handshake is complete. Attempting to call it
-	 * earlier will result in an {@link IllegalStateException}, unless the connection has already closed or
-	 * failed, which results in an {@link IOException}.
-	 *
-	 * @param buf The buffer containing application data to send
-	 * @param off The offset at which the application data begins
-	 * @param len The number of bytes of application data
-	 * @throws IllegalStateException If called before the initial handshake has completed, on an open connection.
-	 * @throws IOException           If connection is already closed, or for encryption or transport errors.
-	 */
+	/// <summary>
+	/// Write some application data. Fragmentation is handled internally. Usable in both blocking/non-blocking
+	/// modes.
+	///
+	/// In blocking mode, the output will be automatically sent via the underlying transport. In non-blocking
+	/// mode, call <see cref="TlsProtocol.ReadOutput"/> to get the output bytes to send to the peer.
+	///
+	/// This method must not be called until after the initial handshake is complete. Attempting to call it
+	/// earlier will result in an <c>IllegalStateException</c>, unless the connection has already closed or
+	/// failed, which results in an <c>IOException</c>.
+	/// </summary>
+	/// <param name="buf">The buffer containing application data to send</param>
+	/// <param name="off">The offset at which the application data begins</param>
+	/// <param name="len">The number of bytes of application data</param>
+	/// <remarks>
+	/// <para>Throws <c>IllegalStateException</c> If called before the initial handshake has completed, on an open connection.</para><para>Throws <c>IOException</c> If connection is already closed, or for encryption or transport errors.</para>
+	/// </remarks>
 	public virtual void WriteApplicationData(byte[] buf, int off, int len) {
 		// TODO Use method once available in bc-fips-java
 		//      Streams.validateBufferArguments(buf, off, len);
@@ -893,13 +898,13 @@ public abstract partial class TlsProtocol : TlsCloseable {
 					 * DO NOT REMOVE THIS CODE, EXCEPT YOU KNOW EXACTLY WHAT YOU ARE DOING HERE.
 					 */
 					switch (appDataSplitMode) {
-					case ADS_MODE_0_N_FIRSTONLY:
+					case AdsMode0NFirstonly:
 						{
 							this.appDataSplitEnabled = false;
 							// NB: Fall through to next case label
 						}
-						goto case ADS_MODE_0_N;
-					case ADS_MODE_0_N:
+						goto case AdsMode0N;
+					case AdsMode0N:
 						{
 							SafeWriteRecord(ContentType.application_data, TlsUtilities.EmptyBytes, 0, 0);
 							break;
@@ -940,7 +945,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	}
 
 	public virtual void SetAppDataSplitMode(int appDataSplitMode) {
-		if (appDataSplitMode < ADS_MODE_1_Nsub1 || appDataSplitMode > ADS_MODE_0_N_FIRSTONLY) {
+		if (appDataSplitMode < ADS_MODE_1_Nsub1 || appDataSplitMode > AdsMode0NFirstonly) {
 			throw new System.ArgumentException("Illegal appDataSplitMode mode: " + appDataSplitMode);
 		}
 		this.appDataSplitMode = appDataSplitMode;
@@ -1002,29 +1007,27 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		} while (total < len);
 	}
 
-	/*
-	 * @return An OutputStream which can be used to send data. Only allowed in blocking mode.
-	 */
-	public virtual OutputStream GetOutputStream() {
-		if (!m_blocking) {
-			throw new System.InvalidOperationException("Cannot use OutputStream in non-blocking mode! Use offerOutput() instead.");
+	/// <value>An OutputStream which can be used to send data. Only allowed in blocking mode.</value>
+	public virtual OutputStream OutputStream {
+		get {
+			if (!m_blocking) {
+				throw new System.InvalidOperationException("Cannot use OutputStream in non-blocking mode! Use offerOutput() instead.");
+			}
+			return this.tlsOutputStream;
 		}
-		return this.tlsOutputStream;
 	}
 
-	/*
-	 * @return An InputStream which can be used to read data. Only allowed in blocking mode.
-	 */
-	public virtual InputStream GetInputStream() {
-		if (!m_blocking) {
-			throw new System.InvalidOperationException("Cannot use InputStream in non-blocking mode! Use offerInput() instead.");
+	/// <value>An InputStream which can be used to read data. Only allowed in blocking mode.</value>
+	public virtual InputStream InputStream {
+		get {
+			if (!m_blocking) {
+				throw new System.InvalidOperationException("Cannot use InputStream in non-blocking mode! Use offerInput() instead.");
+			}
+			return this.tlsInputStream;
 		}
-		return this.tlsInputStream;
 	}
 
-	/*
-	 * Should be called in non-blocking mode when the input data reaches EOF.
-	 */
+	/// <summary>Should be called in non-blocking mode when the input data reaches EOF.</summary>
 	public virtual void CloseInput() {
 		if (m_blocking) {
 			throw new System.InvalidOperationException("Cannot use closeInput() in blocking mode!");
@@ -1096,8 +1099,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		}
 		if (appDataSplitEnabled) {
 			switch (appDataSplitMode) {
-			case ADS_MODE_0_N_FIRSTONLY:
-			case ADS_MODE_0_N:
+			case AdsMode0NFirstonly:
+			case AdsMode0N:
 				{
 					RecordPreview a = recordStream.PreviewOutputRecord(0);
 					RecordPreview b = recordStream.PreviewOutputRecord(applicationDataSize);
@@ -1126,33 +1129,31 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		}
 	}
 
-	/*
-	 * Equivalent to <code>offerInput(input, 0, input.length)</code>
-	 * @see TlsProtocol#offerInput(byte[], int, int)
-	 * @param input The input buffer to offer
-	 * @throws IOException If an error occurs while decrypting or processing a record
-	 */
+	/// <summary>Equivalent to <c>offerInput(input, 0, input.length)</c></summary>
+	/// <seealso cref="TlsProtocol.OfferInput"/>
+	/// <param name="input">The input buffer to offer</param>
+	/// <remarks>Throws <c>IOException</c> If an error occurs while decrypting or processing a record</remarks>
 	public virtual void OfferInput(byte[] input) {
 		OfferInput(input, 0, input.Length);
 	}
 
-	/*
-	 * Offer input from an arbitrary source. Only allowed in non-blocking mode.<br>
-	 * <br>
-	 * This method will decrypt and process all records that are fully available.
-	 * If only part of a record is available, the buffer will be retained until the
-	 * remainder of the record is offered.<br>
-	 * <br>
-	 * If any records containing application data were processed, the decrypted data
-	 * can be obtained using {@link #readInput(byte[], int, int)}. If any records
-	 * containing protocol data were processed, a response may have been generated.
-	 * You should always check to see if there is any available output after calling
-	 * this method by calling {@link #getAvailableOutputBytes()}.
-	 * @param input The input buffer to offer
-	 * @param inputOff The offset within the input buffer that input begins
-	 * @param inputLen The number of bytes of input being offered
-	 * @throws IOException If an error occurs while decrypting or processing a record
-	 */
+	/// <summary>
+	/// Offer input from an arbitrary source. Only allowed in non-blocking mode.
+	///
+	/// This method will decrypt and process all records that are fully available.
+	/// If only part of a record is available, the buffer will be retained until the
+	/// remainder of the record is offered.
+	///
+	/// If any records containing application data were processed, the decrypted data
+	/// can be obtained using <see cref="TlsProtocol.ReadInput"/>. If any records
+	/// containing protocol data were processed, a response may have been generated.
+	/// You should always check to see if there is any available output after calling
+	/// this method by calling <see cref="TlsProtocol.AvailableOutputBytes"/>.
+	/// </summary>
+	/// <param name="input">The input buffer to offer</param>
+	/// <param name="inputOff">The offset within the input buffer that input begins</param>
+	/// <param name="inputLen">The number of bytes of input being offered</param>
+	/// <remarks>Throws <c>IOException</c> If an error occurs while decrypting or processing a record</remarks>
 	public virtual void OfferInput(byte[] input, int inputOff, int inputLen) {
 		if (m_blocking) {
 			throw new System.InvalidOperationException("Cannot use offerInput() in blocking mode! Use getInputStream() instead.");
@@ -1205,43 +1206,44 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		}
 	}
 
-	/*
-	 * Non-blocking mode only. Whether the dispatch of an inbound handshake message of the given type should
-	 * be deferred. A deferred message is held, and no further input is accepted, until
-	 * {@link #processDeferredHandshake()} dispatches it; that lets the handshake work for the message -
-	 * typically the expensive part: certificate validation, signature generation or verification, key
-	 * agreement, and the response flight - run on a thread of the caller's choosing (as for
-	 * <code>SSLEngine.getDelegatedTask()</code>). The default is never to defer.
-	 *
-	 * @param handshakeType the {@link HandshakeType} of the message about to be dispatched.
-	 * @return true to defer the message, false to dispatch it immediately.
-	 */
+	/// <summary>
+	/// Non-blocking mode only. Whether the dispatch of an inbound handshake message of the given type should
+	/// be deferred. A deferred message is held, and no further input is accepted, until
+	/// <see cref="TlsProtocol.ProcessDeferredHandshake"/> dispatches it; that lets the handshake work for the message -
+	/// typically the expensive part: certificate validation, signature generation or verification, key
+	/// agreement, and the response flight - run on a thread of the caller's choosing (as for
+	/// <c>SSLEngine.getDelegatedTask()</c>). The default is never to defer.
+	/// </summary>
+	/// <param name="handshakeType">the <see cref="HandshakeType"/> of the message about to be dispatched.</param>
+	/// <returns>true to defer the message, false to dispatch it immediately.</returns>
 	protected virtual bool ShouldDeferHandshakeMessage(short handshakeType) {
 		return false;
 	}
 
-	/*
-	 * Non-blocking mode only. Whether a deferred handshake step is pending; while one is, {@link #offerInput}
-	 * refuses further input until {@link #processDeferredHandshake()} has been called.
-	 */
+	/// <summary>
+	/// Non-blocking mode only. Whether a deferred handshake step is pending; while one is, <see cref="TlsProtocol.OfferInput"/>
+	/// refuses further input until <see cref="TlsProtocol.ProcessDeferredHandshake"/> has been called.
+	/// </summary>
 	public virtual bool HasDeferredHandshake() {
-		return !closed && IsDeferredHandshakePending();
+		return !closed && this.IsDeferredHandshakePending;
 	}
 
-	protected virtual bool IsDeferredHandshakePending() {
-		return null != deferredHandshakeMessage;
+	protected virtual bool IsDeferredHandshakePending {
+		get {
+			return null != deferredHandshakeMessage;
+		}
 	}
 
-	/*
-	 * Non-blocking mode only. Perform the pending deferred handshake step (see
-	 * {@link #shouldDeferHandshakeMessage(short)}), including any handshake messages that it generates, then
-	 * continue processing any input already buffered. May be called from any thread, but never concurrently
-	 * with any other method of this protocol.
-	 *
-	 * @throws IOException if the handshake fails (as for {@link #offerInput}, any alert has already been
-	 *         queued for output).
-	 * @throws IllegalStateException if in blocking mode, or no deferred handshake step is pending.
-	 */
+	/// <summary>
+	/// Non-blocking mode only. Perform the pending deferred handshake step (see
+	/// <see cref="TlsProtocol.ShouldDeferHandshakeMessage"/>), including any handshake messages that it generates, then
+	/// continue processing any input already buffered. May be called from any thread, but never concurrently
+	/// with any other method of this protocol.
+	/// </summary>
+	/// <remarks>
+	/// <para>Throws <c>IOException</c> if the handshake fails (as for <see cref="TlsProtocol.OfferInput"/>, any alert has already been
+	///         queued for output).</para><para>Throws <c>IllegalStateException</c> if in blocking mode, or no deferred handshake step is pending.</para>
+	/// </remarks>
 	public virtual void ProcessDeferredHandshake() {
 		if (m_blocking) {
 			throw new System.InvalidOperationException("Cannot use processDeferredHandshake() in blocking mode!");
@@ -1299,33 +1301,37 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		}
 	}
 
-	/*
-	 * Gets the amount of received application data. A call to {@link #readInput(byte[], int, int)}
-	 * is guaranteed to be able to return at least this much data.<br>
-	 * <br>
-	 * Only allowed in non-blocking mode.
-	 * @return The number of bytes of available application data
-	 */
-	public virtual int GetAvailableInputBytes() {
-		if (m_blocking) {
-			throw new System.InvalidOperationException("Cannot use getAvailableInputBytes() in blocking mode! Use getInputStream().available() instead.");
+	/// <summary>
+	/// Gets the amount of received application data. A call to <see cref="TlsProtocol.ReadInput"/>
+	/// is guaranteed to be able to return at least this much data.
+	///
+	/// Only allowed in non-blocking mode.
+	/// </summary>
+	/// <value>The number of bytes of available application data</value>
+	public virtual int AvailableInputBytes {
+		get {
+			if (m_blocking) {
+				throw new System.InvalidOperationException("Cannot use getAvailableInputBytes() in blocking mode! Use getInputStream().available() instead.");
+			}
+			return ApplicationDataAvailable;
 		}
-		return ApplicationDataAvailable;
 	}
 
-	/*
-	 * Retrieves received application data. Use {@link #getAvailableInputBytes()} to check
-	 * how much application data is currently available. This method functions similarly to
-	 * {@link InputStream#read(byte[], int, int)}, except that it never blocks. If no data
-	 * is available, nothing will be copied and zero will be returned.<br>
-	 * <br>
-	 * Only allowed in non-blocking mode.
-	 * @param buffer The buffer to hold the application data
-	 * @param offset The start offset in the buffer at which the data is written
-	 * @param length The maximum number of bytes to read
-	 * @return The total number of bytes copied to the buffer. May be less than the
-	 *          length specified if the length was greater than the amount of available data.
-	 */
+	/// <summary>
+	/// Retrieves received application data. Use <see cref="TlsProtocol.AvailableInputBytes"/> to check
+	/// how much application data is currently available. This method functions similarly to
+	/// <c>InputStream.read(byte[], int, int)</c>, except that it never blocks. If no data
+	/// is available, nothing will be copied and zero will be returned.
+	///
+	/// Only allowed in non-blocking mode.
+	/// </summary>
+	/// <param name="buffer">The buffer to hold the application data</param>
+	/// <param name="offset">The start offset in the buffer at which the data is written</param>
+	/// <param name="length">The maximum number of bytes to read</param>
+	/// <returns>
+	/// The total number of bytes copied to the buffer. May be less than the
+	///          length specified if the length was greater than the amount of available data.
+	/// </returns>
 	public virtual int ReadInput(byte[] buffer, int offset, int length) {
 		if (m_blocking) {
 			throw new System.InvalidOperationException("Cannot use readInput() in blocking mode! Use getInputStream() instead.");
@@ -1338,19 +1344,20 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		return length;
 	}
 
-	/*
-	 * Retrieves received application data into a {@link ByteBuffer}. Use {@link #getAvailableInputBytes()} to
-	 * check how much application data is currently available. This method functions similarly to
-	 * {@link InputStream#read(byte[], int, int)}, except that it never blocks. If no data is available,
-	 * nothing will be copied and zero will be returned.<br>
-	 * <br>
-	 * Only allowed in non-blocking mode.
-	 *
-	 * @param buffer The {@link ByteBuffer} to hold the application data
-	 * @param length The maximum number of bytes to read
-	 * @return The total number of bytes copied to the buffer. May be less than the length specified if the
-	 *         length was greater than the amount of available data.
-	 */
+	/// <summary>
+	/// Retrieves received application data into a <c>ByteBuffer</c>. Use <see cref="TlsProtocol.AvailableInputBytes"/> to
+	/// check how much application data is currently available. This method functions similarly to
+	/// <c>InputStream.read(byte[], int, int)</c>, except that it never blocks. If no data is available,
+	/// nothing will be copied and zero will be returned.
+	///
+	/// Only allowed in non-blocking mode.
+	/// </summary>
+	/// <param name="buffer">The <c>ByteBuffer</c> to hold the application data</param>
+	/// <param name="length">The maximum number of bytes to read</param>
+	/// <returns>
+	/// The total number of bytes copied to the buffer. May be less than the length specified if the
+	///         length was greater than the amount of available data.
+	/// </returns>
 	public virtual int ReadInput(ByteBuffer buffer, int length) {
 		if (m_blocking) {
 			throw new System.InvalidOperationException("Cannot use readInput() in blocking mode! Use getInputStream() instead.");
@@ -1363,65 +1370,71 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		return length;
 	}
 
-	/*
-	 * Gets the amount of encrypted data available to be sent. A call to
-	 * {@link #readOutput(byte[], int, int)} is guaranteed to be able to return at
-	 * least this much data.<br>
-	 * <br>
-	 * Only allowed in non-blocking mode.
-	 * @return The number of bytes of available encrypted data
-	 */
-	public virtual int GetAvailableOutputBytes() {
-		if (m_blocking) {
-			throw new System.InvalidOperationException("Cannot use getAvailableOutputBytes() in blocking mode! Use getOutputStream() instead.");
+	/// <summary>
+	/// Gets the amount of encrypted data available to be sent. A call to
+	/// <see cref="TlsProtocol.ReadOutput"/> is guaranteed to be able to return at
+	/// least this much data.
+	///
+	/// Only allowed in non-blocking mode.
+	/// </summary>
+	/// <value>The number of bytes of available encrypted data</value>
+	public virtual int AvailableOutputBytes {
+		get {
+			if (m_blocking) {
+				throw new System.InvalidOperationException("Cannot use getAvailableOutputBytes() in blocking mode! Use getOutputStream() instead.");
+			}
+			return m_outputBuffer.Buffer.Available;
 		}
-		return m_outputBuffer.Buffer.Available;
 	}
 
-	/*
-	 * Retrieves encrypted data to be sent. Use {@link #getAvailableOutputBytes()} to check
-	 * how much encrypted data is currently available. This method functions similarly to
-	 * {@link InputStream#read(byte[], int, int)}, except that it never blocks. If no data
-	 * is available, nothing will be copied and zero will be returned.<br>
-	 * <br>
-	 * Only allowed in non-blocking mode.
-	 * @param buffer The buffer to hold the encrypted data
-	 * @param offset The start offset in the buffer at which the data is written
-	 * @param length The maximum number of bytes to read
-	 * @return The total number of bytes copied to the buffer. May be less than the
-	 *          length specified if the length was greater than the amount of available data.
-	 */
+	/// <summary>
+	/// Retrieves encrypted data to be sent. Use <see cref="TlsProtocol.AvailableOutputBytes"/> to check
+	/// how much encrypted data is currently available. This method functions similarly to
+	/// <c>InputStream.read(byte[], int, int)</c>, except that it never blocks. If no data
+	/// is available, nothing will be copied and zero will be returned.
+	///
+	/// Only allowed in non-blocking mode.
+	/// </summary>
+	/// <param name="buffer">The buffer to hold the encrypted data</param>
+	/// <param name="offset">The start offset in the buffer at which the data is written</param>
+	/// <param name="length">The maximum number of bytes to read</param>
+	/// <returns>
+	/// The total number of bytes copied to the buffer. May be less than the
+	///          length specified if the length was greater than the amount of available data.
+	/// </returns>
 	public virtual int ReadOutput(byte[] buffer, int offset, int length) {
 		if (m_blocking) {
 			throw new System.InvalidOperationException("Cannot use readOutput() in blocking mode! Use getOutputStream() instead.");
 		}
-		int bytesToRead = JavaMath.Min(GetAvailableOutputBytes(), length);
+		int bytesToRead = JavaMath.Min(AvailableOutputBytes, length);
 		m_outputBuffer.Buffer.RemoveData(buffer, offset, bytesToRead, 0);
 		return bytesToRead;
 	}
 
-	/*
-	 * Retrieves encrypted data to be sent. Use {@link #getAvailableOutputBytes()} to check
-	 * how much encrypted data is currently available. This method functions similarly to
-	 * {@link InputStream#read(byte[], int, int)}, except that it never blocks. If no data
-	 * is available, nothing will be copied and zero will be returned.<br>
-	 * <br>
-	 * Only allowed in non-blocking mode.
-	 * @param buffer The {@link ByteBuffer} to hold the encrypted data
-	 * @param length The maximum number of bytes to read
-	 * @return The total number of bytes copied to the buffer. May be less than the
-	 *          length specified if the length was greater than the amount of available data.
-	 */
+	/// <summary>
+	/// Retrieves encrypted data to be sent. Use <see cref="TlsProtocol.AvailableOutputBytes"/> to check
+	/// how much encrypted data is currently available. This method functions similarly to
+	/// <c>InputStream.read(byte[], int, int)</c>, except that it never blocks. If no data
+	/// is available, nothing will be copied and zero will be returned.
+	///
+	/// Only allowed in non-blocking mode.
+	/// </summary>
+	/// <param name="buffer">The <c>ByteBuffer</c> to hold the encrypted data</param>
+	/// <param name="length">The maximum number of bytes to read</param>
+	/// <returns>
+	/// The total number of bytes copied to the buffer. May be less than the
+	///          length specified if the length was greater than the amount of available data.
+	/// </returns>
 	public virtual int ReadOutput(ByteBuffer buffer, int length) {
 		if (m_blocking) {
 			throw new System.InvalidOperationException("Cannot use readOutput() in blocking mode! Use getOutputStream() instead.");
 		}
-		int bytesToRead = JavaMath.Min(GetAvailableOutputBytes(), length);
+		int bytesToRead = JavaMath.Min(AvailableOutputBytes, length);
 		m_outputBuffer.Buffer.RemoveData(buffer, bytesToRead, 0);
 		return bytesToRead;
 	}
 
-	protected virtual bool EstablishSession(TlsSession sessionToResume) {
+	protected virtual bool EstablishSession(ITlsSession sessionToResume) {
 		this.m_tlsSession = null;
 		this.m_sessionParameters = null;
 		this.m_sessionMasterSecret = null;
@@ -1441,8 +1454,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 				return false;
 			}
 		}
-		TlsCrypto crypto = Context.Crypto;
-		TlsSecret sessionMasterSecret = TlsUtilities.GetSessionMasterSecret(crypto, sessionParameters.MasterSecret);
+		ITlsCrypto crypto = Context.Crypto;
+		ITlsSecret sessionMasterSecret = TlsUtilities.GetSessionMasterSecret(crypto, sessionParameters.MasterSecret);
 		if (null == sessionMasterSecret) {
 			return false;
 		}
@@ -1472,8 +1485,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	}
 
 	protected virtual void ProcessFinishedMessage(ByteArrayInputStream buf) {
-		TlsContext context = Context;
-		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
+		ITlsContext context = Context;
+		SecurityParameters securityParameters = context.SecurityParametersHandshake;
 		bool isServerContext = context.IsServer;
 		byte[] verify_data = TlsUtilities.ReadFully(securityParameters.VerifyDataLength, buf);
 		AssertEmpty(buf);
@@ -1496,8 +1509,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	}
 
 	protected virtual void Process13FinishedMessage(ByteArrayInputStream buf) {
-		TlsContext context = Context;
-		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
+		ITlsContext context = Context;
+		SecurityParameters securityParameters = context.SecurityParametersHandshake;
 		bool isServerContext = context.IsServer;
 		byte[] verify_data = TlsUtilities.ReadFully(securityParameters.VerifyDataLength, buf);
 		AssertEmpty(buf);
@@ -1551,8 +1564,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 
 	protected virtual void SendCertificateMessage(Certificate certificate, System.IO.Stream endPointHash) {
 		OutputStream endPointHash_ = Org.BouncyCastle.Sharpen.OutputStream.From(endPointHash);
-		TlsContext context = Context;
-		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
+		ITlsContext context = Context;
+		SecurityParameters securityParameters = context.SecurityParametersHandshake;
 		if (null != securityParameters.LocalCertificate) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -1575,8 +1588,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		if (null == certificate) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
-		TlsContext context = Context;
-		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
+		ITlsContext context = Context;
+		SecurityParameters securityParameters = context.SecurityParametersHandshake;
 		if (null != securityParameters.LocalCertificate) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
@@ -1603,8 +1616,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	}
 
 	protected virtual void SendFinishedMessage() {
-		TlsContext context = Context;
-		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
+		ITlsContext context = Context;
+		SecurityParameters securityParameters = context.SecurityParametersHandshake;
 		bool isServerContext = context.IsServer;
 		byte[] verify_data = TlsUtilities.CalculateVerifyData(context, handshakeHash, isServerContext);
 		securityParameters.localVerifyData = verify_data;
@@ -1617,8 +1630,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 	}
 
 	protected virtual void Send13FinishedMessage() {
-		TlsContext context = Context;
-		SecurityParameters securityParameters = context.GetSecurityParametersHandshake();
+		ITlsContext context = Context;
+		SecurityParameters securityParameters = context.SecurityParametersHandshake;
 		bool isServerContext = context.IsServer;
 		byte[] verify_data = TlsUtilities.CalculateVerifyData(context, handshakeHash, isServerContext);
 		securityParameters.localVerifyData = verify_data;
@@ -1646,11 +1659,8 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		message.Send(this);
 	}
 
-	/*
-	 * Closes this connection.
-	 *
-	 * @throws IOException If something goes wrong during closing.
-	 */
+	/// <summary>Closes this connection.</summary>
+	/// <remarks>Throws <c>IOException</c> If something goes wrong during closing.</remarks>
 	public virtual void Close() {
 		HandleClose(true);
 	}
@@ -1694,9 +1704,7 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		}
 	}
 
-	/*
-	 * @deprecated Will be removed.
-	 */
+	/// <remarks>Deprecated. Will be removed.</remarks>
 	protected virtual short ProcessMaxFragmentLengthExtension(System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> clientExtensions, System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> serverExtensions, short alertDescription) {
 		Hashtable<object, object> clientExtensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(clientExtensions, (Hashtable<object, object>)null);
 		Hashtable<object, object> serverExtensions_ = Org.BouncyCastle.Sharpen.NetCollections.From(serverExtensions, (Hashtable<object, object>)null);
@@ -1713,19 +1721,16 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		RaiseAlertWarning(AlertDescription.no_renegotiation, "Renegotiation not supported");
 	}
 
-	/*
-	 * Make sure the InputStream 'buf' now empty. Fail otherwise.
-	 *
-	 * @param buf The InputStream to check.
-	 * @throws IOException If 'buf' is not empty.
-	 */
+	/// <summary>Make sure the InputStream 'buf' now empty. Fail otherwise.</summary>
+	/// <param name="buf">The InputStream to check.</param>
+	/// <remarks>Throws <c>IOException</c> If 'buf' is not empty.</remarks>
 	protected internal static void AssertEmpty(ByteArrayInputStream buf) {
 		if (buf.Available() > 0) {
 			throw new TlsFatalAlert(AlertDescription.decode_error);
 		}
 	}
 
-	protected internal static byte[] CreateRandomBlock(bool useGMTUnixTime, TlsContext context) {
+	protected internal static byte[] CreateRandomBlock(bool useGMTUnixTime, ITlsContext context) {
 		byte[] result = context.NonceGenerator.GenerateNonce(32);
 		if (useGMTUnixTime) {
 			TlsUtilities.WriteGmtUnixTime(result, 0);
@@ -1737,13 +1742,13 @@ public abstract partial class TlsProtocol : TlsCloseable {
 		return TlsUtilities.EncodeOpaque8(renegotiated_connection);
 	}
 
-	protected internal static void EstablishMasterSecret(TlsContext context, TlsKeyExchange keyExchange) {
-		TlsSecret preMasterSecret = keyExchange.GeneratePreMasterSecret();
+	protected internal static void EstablishMasterSecret(ITlsContext context, ITlsKeyExchange keyExchange) {
+		ITlsSecret preMasterSecret = keyExchange.GeneratePreMasterSecret();
 		if (preMasterSecret == null) {
 			throw new TlsFatalAlert(AlertDescription.internal_error);
 		}
 		try {
-			context.GetSecurityParametersHandshake().masterSecret = TlsUtilities.CalculateMasterSecret(context, preMasterSecret);
+			context.SecurityParametersHandshake.masterSecret = TlsUtilities.CalculateMasterSecret(context, preMasterSecret);
 		}
 		finally {
 			/*

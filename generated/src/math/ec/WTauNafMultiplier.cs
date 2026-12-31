@@ -8,22 +8,22 @@ using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Tnaf = Org.BouncyCastle.Math.EC.Tnaf;
 using ZTauElement = Org.BouncyCastle.Math.EC.ZTauElement;
 
-/*
- * Class implementing the WTNAF (Window
- * <code>&tau;</code>-adic Non-Adjacent Form) algorithm.
- */
+/// <summary>
+/// Class implementing the WTNAF (Window
+/// <c>&amp;tau;</c>-adic Non-Adjacent Form) algorithm.
+/// </summary>
 public partial class WTauNafMultiplier : AbstractECMultiplier {
 	// TODO Create WTauNafUtil class and move various functionality into it
 	internal const string PRECOMP_NAME = "bc_wtnaf";
 
-	/*
-	 * Multiplies a {@link org.bouncycastle.math.ec.ECPoint.AbstractF2m ECPoint.AbstractF2m}
-	 * by <code>k</code> using the reduced <code>&tau;</code>-adic NAF (RTNAF)
-	 * method.
-	 * @param point The ECPoint.AbstractF2m to multiply.
-	 * @param k The integer by which to multiply <code>k</code>.
-	 * @return <code>p</code> multiplied by <code>k</code>.
-	 */
+	/// <summary>
+	/// Multiplies a <see cref="AbstractF2mPoint">ECPoint.AbstractF2m</see>
+	/// by <c>k</c> using the reduced <c>&amp;tau;</c>-adic NAF (RTNAF)
+	/// method.
+	/// </summary>
+	/// <param name="point">The ECPoint.AbstractF2m to multiply.</param>
+	/// <param name="k">The integer by which to multiply <c>k</c>.</param>
+	/// <returns><c>p</c> multiplied by <c>k</c>.</returns>
 	protected override ECPoint MultiplyPositive(ECPoint point, BigInteger k) {
 		if (!(point is AbstractF2mPoint)) {
 			throw new System.ArgumentException("Only ECPoint.AbstractF2m can be " + "used in WTauNafMultiplier");
@@ -36,16 +36,18 @@ public partial class WTauNafMultiplier : AbstractECMultiplier {
 		return MultiplyWTnaf(p, rho, a, mu);
 	}
 
-	/*
-	 * Multiplies a {@link org.bouncycastle.math.ec.ECPoint.AbstractF2m ECPoint.AbstractF2m}
-	 * by an element <code>&lambda;</code> of <code><b>Z</b>[&tau;]</code> using
-	 * the <code>&tau;</code>-adic NAF (TNAF) method.
-	 * @param p The ECPoint.AbstractF2m to multiply.
-	 * @param lambda The element <code>&lambda;</code> of
-	 * <code><b>Z</b>[&tau;]</code> of which to compute the
-	 * <code>[&tau;]</code>-adic NAF.
-	 * @return <code>p</code> multiplied by <code>&lambda;</code>.
-	 */
+	/// <summary>
+	/// Multiplies a <see cref="AbstractF2mPoint">ECPoint.AbstractF2m</see>
+	/// by an element <c>&amp;lambda;</c> of <c>Z[&amp;tau;]</c> using
+	/// the <c>&amp;tau;</c>-adic NAF (TNAF) method.
+	/// </summary>
+	/// <param name="p">The ECPoint.AbstractF2m to multiply.</param>
+	/// <param name="lambda">
+	/// The element <c>&amp;lambda;</c> of
+	/// <c>Z[&amp;tau;]</c> of which to compute the
+	/// <c>[&amp;tau;]</c>-adic NAF.
+	/// </param>
+	/// <returns><c>p</c> multiplied by <c>&amp;lambda;</c>.</returns>
 	private AbstractF2mPoint MultiplyWTnaf(AbstractF2mPoint p, ZTauElement lambda, byte a, byte mu) {
 		ZTauElement[] alpha = (a == 0) ? Tnaf.alpha0 : Tnaf.alpha1;
 		BigInteger tw = Tnaf.GetTw(mu, (sbyte)Tnaf.WIDTH);
@@ -59,7 +61,7 @@ public partial class WTauNafMultiplier : AbstractECMultiplier {
 			this.val_a = val_a;
 		}
 
-		public PreCompInfo Precompute(PreCompInfo existing) {
+		public IPreCompInfo Precompute(IPreCompInfo existing) {
 			if (existing is WTauNafPreCompInfo) {
 				return existing;
 			}
@@ -73,15 +75,15 @@ public partial class WTauNafMultiplier : AbstractECMultiplier {
 		internal readonly byte val_a;
 	}
 
-	/*
-	 * Multiplies a {@link org.bouncycastle.math.ec.ECPoint.AbstractF2m ECPoint.AbstractF2m}
-	 * by an element <code>&lambda;</code> of <code><b>Z</b>[&tau;]</code>
-	 * using the window <code>&tau;</code>-adic NAF (TNAF) method, given the
-	 * WTNAF of <code>&lambda;</code>.
-	 * @param p The ECPoint.AbstractF2m to multiply.
-	 * @param u The the WTNAF of <code>&lambda;</code>..
-	 * @return <code>&lambda; * p</code>
-	 */
+	/// <summary>
+	/// Multiplies a <see cref="AbstractF2mPoint">ECPoint.AbstractF2m</see>
+	/// by an element <c>&amp;lambda;</c> of <c>Z[&amp;tau;]</c>
+	/// using the window <c>&amp;tau;</c>-adic NAF (TNAF) method, given the
+	/// WTNAF of <c>&amp;lambda;</c>.
+	/// </summary>
+	/// <param name="p">The ECPoint.AbstractF2m to multiply.</param>
+	/// <param name="u">The the WTNAF of <c>&amp;lambda;</c>..</param>
+	/// <returns><c>&amp;lambda; * p</c></returns>
 	private static AbstractF2mPoint MultiplyFromWTnaf(AbstractF2mPoint p, byte[] u) {
 		AbstractF2mCurve curve = (AbstractF2mCurve)p.Curve;
 		byte a = Number.ByteValue(curve.A.ToBigInteger());

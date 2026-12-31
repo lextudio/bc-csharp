@@ -15,19 +15,18 @@ using ElGamalPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.ElGamalPub
 using IAsymmetricCipherKeyPairGenerator = Org.BouncyCastle.Crypto.IAsymmetricCipherKeyPairGenerator;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 
-/*
- * a ElGamal key pair generator.
- * <p>
- * This generates keys consistent for use with ElGamal as described in
- * page 164 of "Handbook of Applied Cryptography".
- */
+/// <summary>a ElGamal key pair generator.</summary>
+/// <remarks>
+/// This generates keys consistent for use with ElGamal as described in
+/// page 164 of "Handbook of Applied Cryptography".
+/// </remarks>
 public partial class ElGamalKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private ElGamalKeyGenerationParameters param;
 
 	public virtual void Init(KeyGenerationParameters param) {
 		this.param = (ElGamalKeyGenerationParameters)param;
 		DHKeyGeneratorHelper.CheckPrivateValueLength(this.param.Parameters.P, this.param.Parameters.L);
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ElGamalKeyGen", ConstraintUtils.BitsOfSecurityFor(this.param.Parameters.P), this.param.Parameters, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ElGamalKeyGen", ConstraintUtils.BitsOfSecurityFor(this.param.Parameters.P), this.param.Parameters, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {

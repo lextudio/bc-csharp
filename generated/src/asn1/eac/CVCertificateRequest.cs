@@ -26,17 +26,17 @@ public partial class CVCertificateRequest : Asn1Encodable {
 
 	private CVCertificateRequest(Asn1TaggedObject request) {
 		this.original = request;
-		if (request.HasTag(IBerTags.APPLICATION, EacTags.AUTHENTIFICATION_DATA)) {
-			Asn1Sequence seq = Asn1Sequence.GetInstance(request.GetBaseUniversal(false, IBerTags.SEQUENCE));
+		if (request.HasTag(IBerTags.Application, EacTags.AuthentificationData)) {
+			Asn1Sequence seq = Asn1Sequence.GetInstance(request.GetBaseUniversal(false, IBerTags.Sequence));
 			// the inner request, an optional certification authority reference, then the outer signature
 			if (seq.Count < 2 || seq.Count > 3) {
 				throw new System.IO.IOException("Bad sequence size: " + seq.Count);
 			}
-			InitCertBody(Asn1TaggedObject.GetInstance(seq.GetObjectAt(0), IBerTags.APPLICATION));
+			InitCertBody(Asn1TaggedObject.GetInstance(seq.GetObjectAt(0), IBerTags.Application));
 			if (seq.Count == 3) {
-				Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.APPLICATION, EacTags.ISSUER_IDENTIFICATION_NUMBER);
+				Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.Application, EacTags.IssuerIdentificationNumber);
 			}
-			outerSignature = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(seq.Count - 1), IBerTags.APPLICATION, EacTags.STATIC_INTERNAL_AUTHENTIFICATION_ONE_STEP).GetBaseUniversal(false, IBerTags.OCTET_STRING)).GetOctets();
+			outerSignature = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(seq.Count - 1), IBerTags.Application, EacTags.StaticInternalAuthentificationOneStep).GetBaseUniversal(false, IBerTags.OctetString)).GetOctets();
 		}
 		else {
 			InitCertBody(request);
@@ -44,24 +44,24 @@ public partial class CVCertificateRequest : Asn1Encodable {
 	}
 
 	private void InitCertBody(Asn1TaggedObject request) {
-		if (request.HasTag(IBerTags.APPLICATION, EacTags.CARDHOLDER_CERTIFICATE)) {
+		if (request.HasTag(IBerTags.Application, EacTags.CardholderCertificate)) {
 			int valid = 0;
-			Asn1Sequence seq = Asn1Sequence.GetInstance(request.GetBaseUniversal(false, IBerTags.SEQUENCE));
-			for (Enumeration<object> en = seq.GetObjects(); en.HasMoreElements(); ) {
-				Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.APPLICATION);
+			Asn1Sequence seq = Asn1Sequence.GetInstance(request.GetBaseUniversal(false, IBerTags.Sequence));
+			for (Enumeration<object> en = seq.Objects; en.HasMoreElements(); ) {
+				Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.Application);
 				switch (tObj.TagNo) {
-				case EacTags.CERTIFICATE_CONTENT_TEMPLATE:
+				case EacTags.CertificateContentTemplate:
 					if (valid != 0) {
 						throw new System.IO.IOException("certificate body repeated or out of order");
 					}
 					certificateBody = CertificateBody.GetInstance(tObj);
 					valid |= bodyValid;
 					break;
-				case EacTags.STATIC_INTERNAL_AUTHENTIFICATION_ONE_STEP:
+				case EacTags.StaticInternalAuthentificationOneStep:
 					if ((valid & signValid) != 0) {
 						throw new System.IO.IOException("signature repeated");
 					}
-					innerSignature = Asn1OctetString.GetInstance(tObj.GetBaseUniversal(false, IBerTags.OCTET_STRING)).GetOctets();
+					innerSignature = Asn1OctetString.GetInstance(tObj.GetBaseUniversal(false, IBerTags.OctetString)).GetOctets();
 					valid |= signValid;
 					break;
 				default:
@@ -83,7 +83,7 @@ public partial class CVCertificateRequest : Asn1Encodable {
 		}
 		else if (obj != null) {
 			try {
-				return new CVCertificateRequest(Asn1TaggedObject.GetInstance(obj, IBerTags.APPLICATION));
+				return new CVCertificateRequest(Asn1TaggedObject.GetInstance(obj, IBerTags.Application));
 			}
 			catch (System.IO.IOException e) {
 				throw new Asn1ParsingException("unable to parse data: " + e.Message, e);
@@ -92,29 +92,32 @@ public partial class CVCertificateRequest : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Returns the body of the certificate template
-	 *
-	 * @return the body.
-	 */
-	public virtual CertificateBody GetCertificateBody() {
-		return certificateBody;
+	/// <summary>Returns the body of the certificate template</summary>
+	/// <value>the body.</value>
+	public virtual CertificateBody CertificateBody {
+		get {
+			return certificateBody;
+		}
 	}
 
-	/*
-	 * Return the public key data object carried in the request
-	 * @return  the public key
-	 */
-	public virtual PublicKeyDataObject GetPublicKey() {
-		return certificateBody.GetPublicKey();
+	/// <summary>Return the public key data object carried in the request</summary>
+	/// <value>the public key</value>
+	public virtual PublicKeyDataObject PublicKey {
+		get {
+			return certificateBody.GetPublicKey();
+		}
 	}
 
-	public virtual byte[] GetInnerSignature() {
-		return Arrays.Clone(innerSignature);
+	public virtual byte[] InnerSignature {
+		get {
+			return Arrays.Clone(innerSignature);
+		}
 	}
 
-	public virtual byte[] GetOuterSignature() {
-		return Arrays.Clone(outerSignature);
+	public virtual byte[] OuterSignature {
+		get {
+			return Arrays.Clone(outerSignature);
+		}
 	}
 
 	public virtual bool HasOuterSignature() {
@@ -126,8 +129,8 @@ public partial class CVCertificateRequest : Asn1Encodable {
 			return original;
 		}
 		else {
-			DerSequence seq = new DerSequence(certificateBody, EacTagged.Create(EacTags.STATIC_INTERNAL_AUTHENTIFICATION_ONE_STEP, innerSignature));
-			return EacTagged.Create(EacTags.CARDHOLDER_CERTIFICATE, seq);
+			DerSequence seq = new DerSequence(certificateBody, EacTagged.Create(EacTags.StaticInternalAuthentificationOneStep, innerSignature));
+			return EacTagged.Create(EacTags.CardholderCertificate, seq);
 		}
 	}
 }

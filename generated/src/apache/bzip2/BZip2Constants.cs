@@ -24,32 +24,30 @@ namespace Org.BouncyCastle.Utilities.Bzip2;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Base class for both the compress and decompress classes.
- * Holds common arrays, and static data.
- *
- * @author <a href="mailto:keiron@aftexsw.com">Keiron Liddle</a>
- */
-public partial interface BZip2Constants {
+/// <summary>
+/// Base class for both the compress and decompress classes.
+/// Holds common arrays, and static data.
+/// </summary>
+public partial interface IBZip2Constants {
 	public const int baseBlockSize = 100000;
 
-	public const int MAX_ALPHA_SIZE = 258;
+	public const int MaxAlphaSize = 258;
 
-	public const int MAX_CODE_LEN = 20;
+	public const int MaxCodeLen = 20;
 
-	public const int MAX_CODE_LEN_GEN = 17;
+	public const int MaxCodeLenGen = 17;
 
-	public const int RUNA = 0;
+	public const int Runa = 0;
 
-	public const int RUNB = 1;
+	public const int Runb = 1;
 
-	public const int N_GROUPS = 6;
+	public const int NGroups = 6;
 
-	public const int G_SIZE = 50;
+	public const int GSize = 50;
 
-	public const int N_ITERS = 4;
+	public const int NIters = 4;
 
-	public const int MAX_SELECTORS = (2 + (900000 / BZip2Constants.G_SIZE));
+	public const int MaxSelectors = (2 + (900000 / IBZip2Constants.GSize));
 
-	public const int NUM_OVERSHOOT_BYTES = 20;
+	public const int NumOvershootBytes = 20;
 }

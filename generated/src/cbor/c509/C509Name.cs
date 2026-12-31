@@ -21,30 +21,30 @@ using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
 using Rdn = Org.BouncyCastle.Asn1.X500.Rdn;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * A C509 Name (Section 3.1.4 of draft-ietf-cose-cbor-encoded-cert-21):
- * <pre>
- * Name = [ * RDNAttribute ] / SpecialText
- * RDNAttribute = ( ( attributeType: int, attributeValue: SpecialText ) //
- *                  ( attributeType: ~oid, attributeValue: bytes ) )
- * SpecialText = text / bytes / tag
- * </pre>
- * For an int-coded attribute the absolute value of the int is the C509 RDN Attributes
- * Registry value and the sign carries the DER string type (positive for utf8String,
- * negative for printableString; attributes that are always IA5String use a
- * non-negative int). Text values are compacted: a string of even length holding only
- * the symbols '0'-'9' and 'a'-'f' becomes a CBOR byte string, and an EUI-64 of the
- * form "HH-HH-HH-HH-HH-HH-HH-HH" (with "HH-HH-HH-FF-FE-HH-HH-HH" reduced to its
- * EUI-48 form) becomes a CBOR tag 48 item. A Name consisting of a single common name
- * attribute of type utf8String is encoded as just the attribute value.
- * <p>
- * Instances always hold both the CBOR encoding and the equivalent {@link X500Name},
- * so conversion failures surface at construction rather than at use. A
- * RelativeDistinguishedName with more than one AttributeTypeAndValue has no C509
- * encoding and is rejected.
- */
+/// <summary>A C509 Name (Section 3.1.4 of draft-ietf-cose-cbor-encoded-cert-21):</summary>
+/// <remarks>
+/// <code>
+/// Name = [ * RDNAttribute ] / SpecialText
+/// RDNAttribute = ( ( attributeType: int, attributeValue: SpecialText ) //
+///                  ( attributeType: ~oid, attributeValue: bytes ) )
+/// SpecialText = text / bytes / tag
+/// </code>
+/// For an int-coded attribute the absolute value of the int is the C509 RDN Attributes
+/// Registry value and the sign carries the DER string type (positive for utf8String,
+/// negative for printableString; attributes that are always IA5String use a
+/// non-negative int). Text values are compacted: a string of even length holding only
+/// the symbols '0'-'9' and 'a'-'f' becomes a CBOR byte string, and an EUI-64 of the
+/// form "HH-HH-HH-HH-HH-HH-HH-HH" (with "HH-HH-HH-FF-FE-HH-HH-HH" reduced to its
+/// EUI-48 form) becomes a CBOR tag 48 item. A Name consisting of a single common name
+/// attribute of type utf8String is encoded as just the attribute value.
+/// <para>
+/// Instances always hold both the CBOR encoding and the equivalent <see cref="X500Name"/>,
+/// so conversion failures surface at construction rather than at use. A
+/// RelativeDistinguishedName with more than one AttributeTypeAndValue has no C509
+/// encoding and is rejected.</para>
+/// </remarks>
 public partial class C509Name {
-	/* CBOR tag for a MAC address, RFC 9542 Section 2.4. */
+	/// <summary>CBOR tag for a MAC address, RFC 9542 Section 2.4.</summary>
 	private const long TAG_MAC_ADDRESS = 48;
 
 	private readonly byte[] encoded;
@@ -56,9 +56,7 @@ public partial class C509Name {
 		this.x500Name = x500Name;
 	}
 
-	/*
-	 * Parse a C509 Name from its complete CBOR encoding.
-	 */
+	/// <summary>Parse a C509 Name from its complete CBOR encoding.</summary>
 	public static C509Name GetInstance(byte[] cborEncoding) {
 		CborDecoder @in = new CborDecoder(cborEncoding);
 		C509Name name = Parse(false, @in);
@@ -66,33 +64,33 @@ public partial class C509Name {
 		return name;
 	}
 
-	/*
-	 * Parse a C509 Name from a decoder, validating it fully and materializing the
-	 * X.500 view.
-	 *
-	 * @param nativeForm true if the name is part of a natively signed structure, where
-	 *        an unregistered attribute type is read as its stand-in (see
-	 *        {@link C509UnregisteredCodes}).
-	 */
+	/// <summary>
+	/// Parse a C509 Name from a decoder, validating it fully and materializing the
+	/// X.500 view.
+	/// </summary>
+	/// <param name="nativeForm">
+	/// true if the name is part of a natively signed structure, where
+	///        an unregistered attribute type is read as its stand-in (see
+	///        <see cref="C509UnregisteredCodes"/>).
+	/// </param>
 	internal static C509Name Parse(bool nativeForm, CborDecoder @in) {
 		byte[] encoded = @in.ReadEncodedItem();
 		return new C509Name(encoded, ToX500Name(nativeForm, encoded));
 	}
 
-	/*
-	 * Build the C509 form of an X.500 name.
-	 *
-	 * @throws IllegalArgumentException if the name cannot be represented in C509 -
-	 *         only names whose RDNs are all single-valued can be.
-	 */
+	/// <summary>Build the C509 form of an X.500 name.</summary>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the name cannot be represented in C509 -
+	///         only names whose RDNs are all single-valued can be.
+	/// </remarks>
 	public static C509Name FromX500Name(X500Name name) {
 		return FromX500Name(false, name);
 	}
 
-	/*
-	 * Build the C509 form of an X.500 name, writing a stand-in attribute type as the
-	 * unregistered int it represents when the name is for a natively signed structure.
-	 */
+	/// <summary>
+	/// Build the C509 form of an X.500 name, writing a stand-in attribute type as the
+	/// unregistered int it represents when the name is for a natively signed structure.
+	/// </summary>
 	internal static C509Name FromX500Name(bool nativeForm, X500Name name) {
 		try {
 			byte[] encoded = EncodeX500Name(nativeForm, name);
@@ -103,18 +101,16 @@ public partial class C509Name {
 		}
 	}
 
-	/*
-	 * Return the X.500 view of this name.
-	 */
+	/// <summary>Return the X.500 view of this name.</summary>
 	public virtual X500Name ToX500Name() {
 		return x500Name;
 	}
 
-	/*
-	 * Return the CBOR encoding of this name.
-	 */
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(encoded);
+	/// <summary>Return the CBOR encoding of this name.</summary>
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(encoded);
+		}
 	}
 
 	internal virtual void EncodeTo(CborEncoder @out) {
@@ -139,15 +135,15 @@ public partial class C509Name {
 	 * X500Name -> CBOR
 	 */
 	private static byte[] EncodeX500Name(bool nativeForm, X500Name name) {
-		Rdn[] rdns = name.GetRDNs();
+		Rdn[] rdns = name.RDNs;
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		CborEncoder @out = new CborEncoder(bOut);
 		// single common name attribute of type utf8String collapses to its value
 		if (rdns.Length == 1 && !rdns[0].IsMultiValued) {
-			AttributeTypeAndValue atv = rdns[0].GetFirst();
+			AttributeTypeAndValue atv = rdns[0].First;
 			long? code = C509AttributeType.GetValue(atv.Type);
-			if (code != null && code.LongValue() == C509AttributeType.COMMON_NAME && atv.Value is Asn1utf8String) {
-				WriteSpecialText(@out, ((Asn1utf8String)atv.Value).GetString());
+			if (code != null && code.LongValue() == C509AttributeType.CommonName && atv.Value is Asn1utf8String) {
+				WriteSpecialText(@out, ((Asn1utf8String)atv.Value).String);
 				return bOut.ToByteArray();
 			}
 		}
@@ -160,7 +156,7 @@ public partial class C509Name {
 		}
 		@out.WriteArrayHeader(count);
 		for (int i = 0; i != rdns.Length; i++) {
-			AttributeTypeAndValue atv = rdns[i].GetFirst();
+			AttributeTypeAndValue atv = rdns[i].First;
 			WriteAttribute(nativeForm, @out, atv);
 		}
 		return bOut.ToByteArray();
@@ -186,24 +182,24 @@ public partial class C509Name {
 			if (C509AttributeType.IsAlwaysIA5String(c)) {
 				if (value is Asn1ia5String) {
 					@out.WriteInteger(c);
-					WriteSpecialText(@out, ((Asn1ia5String)value).GetString());
+					WriteSpecialText(@out, ((Asn1ia5String)value).String);
 					return;
 				}
 			}
 			else if (value is Asn1utf8String) {
 				@out.WriteInteger(c);
-				WriteSpecialText(@out, ((Asn1utf8String)value).GetString());
+				WriteSpecialText(@out, ((Asn1utf8String)value).String);
 				return;
 			}
 			else if (value is Asn1PrintableString && c > 0) {
 				@out.WriteInteger(-c);
-				WriteSpecialText(@out, ((Asn1PrintableString)value).GetString());
+				WriteSpecialText(@out, ((Asn1PrintableString)value).String);
 				return;
 			}
 		}
 		// generic form: (attributeType: ~oid, attributeValue: bytes)
 		@out.WriteByteString(C509Oids.ToContents(atv.Type));
-		@out.WriteByteString(value.ToAsn1Object().GetEncoded(IAsn1Encoding.DER));
+		@out.WriteByteString(value.ToAsn1Object().GetEncoded(IAsn1Encoding.Der));
 	}
 
 	internal static void WriteSpecialText(CborEncoder @out, string text) {
@@ -234,12 +230,12 @@ public partial class C509Name {
 		return true;
 	}
 
-	/*
-	 * Return the tag 48 content for a text string holding an EUI-64 of the form
-	 * "HH-HH-HH-HH-HH-HH-HH-HH" where each H is one of '0'-'9' or 'A'-'F': 6 octets
-	 * when the middle octets are FF-FE (an encapsulated EUI-48), 8 octets otherwise,
-	 * or null when the text is not of that form.
-	 */
+	/// <summary>
+	/// Return the tag 48 content for a text string holding an EUI-64 of the form
+	/// "HH-HH-HH-HH-HH-HH-HH-HH" where each H is one of '0'-'9' or 'A'-'F': 6 octets
+	/// when the middle octets are FF-FE (an encapsulated EUI-48), 8 octets otherwise,
+	/// or null when the text is not of that form.
+	/// </summary>
 	private static byte[] ParseEUI64(string s) {
 		if (s.Length != 23) {
 			return null;
@@ -282,11 +278,11 @@ public partial class C509Name {
 	private static X500Name ToX500Name(bool nativeForm, byte[] encoded) {
 		CborDecoder @in = new CborDecoder(encoded);
 		int major = @in.PeekMajorType();
-		if (major != CborType.ARRAY) {
+		if (major != CborType.Array) {
 			// single common name attribute of type utf8String
 			string cn = ReadSpecialText(@in);
 			@in.ExpectEnd();
-			return BuildX500Name(new AttributeTypeAndValue[] { new AttributeTypeAndValue(C509AttributeType.GetOID(C509AttributeType.COMMON_NAME), new DerUtf8String(cn)) });
+			return BuildX500Name(new AttributeTypeAndValue[] { new AttributeTypeAndValue(C509AttributeType.GetOID(C509AttributeType.CommonName), new DerUtf8String(cn)) });
 		}
 		int count = @in.ReadArrayHeader();
 		if ((count & 1) != 0) {
@@ -302,7 +298,7 @@ public partial class C509Name {
 
 	private static AttributeTypeAndValue ReadAttribute(bool nativeForm, CborDecoder @in) {
 		int major = @in.PeekMajorType();
-		if (major == CborType.UNSIGNED_INTEGER || major == CborType.NEGATIVE_INTEGER) {
+		if (major == CborType.UnsignedInteger || major == CborType.NegativeInteger) {
 			long typeValue = @in.ReadInteger();
 			long code = typeValue < 0 ? -typeValue : typeValue;
 			if (code < 0) {
@@ -332,7 +328,7 @@ public partial class C509Name {
 			}
 			return new AttributeTypeAndValue(oid, value);
 		}
-		if (major == CborType.BYTE_STRING) {
+		if (major == CborType.ByteString) {
 			DerObjectIdentifier oid = C509Oids.FromContents(@in.ReadByteString());
 			C509UnregisteredCodes.CheckNotStandIn(nativeForm, oid);
 			byte[] valueEncoding = @in.ReadByteString();
@@ -348,17 +344,17 @@ public partial class C509Name {
 		throw new System.IO.IOException("C509 RDN attribute type expected, found major type " + major);
 	}
 
-	/*
-	 * Read a SpecialText item, returning the text it stands for: a byte string is
-	 * lowercase hex, a tag 48 MAC address is its EUI-64 text form, and a text string
-	 * is itself.
-	 */
+	/// <summary>
+	/// Read a SpecialText item, returning the text it stands for: a byte string is
+	/// lowercase hex, a tag 48 MAC address is its EUI-64 text form, and a text string
+	/// is itself.
+	/// </summary>
 	internal static string ReadSpecialText(CborDecoder @in) {
 		int major = @in.PeekMajorType();
-		if (major == CborType.TEXT_STRING) {
+		if (major == CborType.TextString) {
 			return @in.ReadTextString();
 		}
-		if (major == CborType.BYTE_STRING) {
+		if (major == CborType.ByteString) {
 			byte[] contents = @in.ReadByteString();
 			if (contents.Length == 0) {
 				throw new System.IO.IOException("C509 SpecialText byte string cannot be empty");
@@ -366,7 +362,7 @@ public partial class C509Name {
 			// -DM Hex.toHexString
 			return Hex.ToHexString(contents);
 		}
-		if (major == CborType.TAG) {
+		if (major == CborType.Tag) {
 			long tag = @in.ReadTag();
 			if (tag != TAG_MAC_ADDRESS) {
 				throw new System.IO.IOException("C509 SpecialText with unsupported tag " + tag);

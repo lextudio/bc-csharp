@@ -14,9 +14,7 @@ using DerUtf8String = Org.BouncyCastle.Asn1.DerUtf8String;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 using IAsn1String = Org.BouncyCastle.Asn1.IAsn1String;
 
-/*
- * The DirectoryString CHOICE object.
- */
+/// <summary>The DirectoryString CHOICE object.</summary>
 public partial class DirectoryString : Asn1Encodable, IAsn1Choice, IAsn1String {
 	private IAsn1String @string;
 
@@ -74,24 +72,26 @@ public partial class DirectoryString : Asn1Encodable, IAsn1Choice, IAsn1String {
 		this.@string = new DerUtf8String(@string);
 	}
 
-	public virtual string GetString() {
-		return @string.GetString();
+	public virtual string String {
+		get {
+			return @string.String;
+		}
 	}
 
 	public override string ToString() {
-		return @string.GetString();
+		return @string.String;
 	}
 
-	/*
-	 * <pre>
-	 *  DirectoryString ::= CHOICE {
-	 *    teletexString               TeletexString (SIZE (1..MAX)),
-	 *    printableString             PrintableString (SIZE (1..MAX)),
-	 *    universalString             UniversalString (SIZE (1..MAX)),
-	 *    utf8String                  UTF8String (SIZE (1..MAX)),
-	 *    bmpString                   BMPString (SIZE (1..MAX))  }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	///  DirectoryString ::= CHOICE {
+	///    teletexString               TeletexString (SIZE (1..MAX)),
+	///    printableString             PrintableString (SIZE (1..MAX)),
+	///    universalString             UniversalString (SIZE (1..MAX)),
+	///    utf8String                  UTF8String (SIZE (1..MAX)),
+	///    bmpString                   BMPString (SIZE (1..MAX))  }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		return ((Asn1Encodable)@string).ToAsn1Object();
 	}

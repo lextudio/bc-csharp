@@ -5,17 +5,13 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 
-/*
- * Base class for an ECDSA Public Key.
- * This type is used with {@link PublicKeyAlgorithmTags#ECDSA} and the curve is identified by providing an OID.
- *
- * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-algorithm-specific-part-for-ec">
- *     OpenPGP - Algorithm-Specific Parts for ECDSA Keys</a>
- */
+/// <summary>
+/// Base class for an ECDSA Public Key.
+/// This type is used with <see cref="IPublicKeyAlgorithmTags.Ecdsa"/> and the curve is identified by providing an OID.
+/// </summary>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-algorithm-specific-part-for-ec"/>
 public partial class ECDsaPublicBcpgKey : ECPublicBcpgKey {
-	/*
-	 * @param in the stream to read the packet from.
-	 */
+	/// <param name="in">the stream to read the packet from.</param>
 	protected internal ECDsaPublicBcpgKey(BcpgInputStream @in) : base(@in) {
 	}
 

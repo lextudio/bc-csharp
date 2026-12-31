@@ -27,12 +27,12 @@ public partial class SNtruPrimeKemExtractor : IEncapsulatedSecretExtractor {
 		 * Decode(f)
 		 */
 		byte[] f = new byte[p];
-		Utils.GetDecodedSmallPolynomial(f, privateKey.GetF(), p);
+		Utils.GetDecodedSmallPolynomial(f, privateKey.F, p);
 		/*
 		 * Decode(ginv)
 		 */
 		byte[] ginv = new byte[p];
-		Utils.GetDecodedSmallPolynomial(ginv, privateKey.GetGinv(), p);
+		Utils.GetDecodedSmallPolynomial(ginv, privateKey.Ginv, p);
 		/*
 		 * c = Decode(ct)
 		 */

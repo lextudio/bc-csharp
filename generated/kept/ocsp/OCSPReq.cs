@@ -90,16 +90,17 @@ namespace Org.BouncyCastle.Ocsp
 
         /// <summary>Return the DER encoding of the tbsRequest field.</summary>
         /// <exception cref="OcspException">The tbsRequest could not be encoded.</exception>
-        public byte[] GetTbsRequest()
-        {
-            try
-            {
-                return req.TbsRequest.GetEncoded(Asn1Encodable.Der);
-            }
-            catch (IOException e)
-            {
-                throw new OcspException("problem encoding tbsRequest", e);
-            }
+        public byte[] TbsRequest {
+        	get {
+	            try
+	            {
+	                return req.TbsRequest.GetEncoded(Asn1Encodable.Der);
+	            }
+	            catch (IOException e)
+	            {
+	                throw new OcspException("problem encoding tbsRequest", e);
+	            }
+	        }
         }
 
         /// <summary>Gets the version of the request, as a one-based number (1 for v1).</summary>
@@ -109,14 +110,14 @@ namespace Org.BouncyCastle.Ocsp
         public GeneralName RequestorName => GeneralName.GetInstance(req.TbsRequest.RequestorName);
 
         /// <summary>Return the individual certificate requests contained in this request.</summary>
-        public Req[] GetRequestList() =>
+        public Req[] RequestList =>
             req.TbsRequest.RequestList.MapElements(element => new Req(Request.GetInstance(element)));
 
         /// <summary>Gets the extensions that apply to the request as a whole, or null if there are none.</summary>
         public X509Extensions RequestExtensions => X509Extensions.GetInstance(req.TbsRequest.RequestExtensions);
 
         /// <inheritdoc/>
-        protected override X509Extensions GetX509Extensions() => RequestExtensions;
+        protected override X509Extensions X509Extensions => RequestExtensions;
 
         /// <summary>Gets the signature algorithm, or null if the request is not signed.</summary>
         public AlgorithmIdentifier SignatureAlgorithm => req.OptionalSignature?.SignatureAlgorithm;

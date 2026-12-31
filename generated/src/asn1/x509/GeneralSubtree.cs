@@ -11,23 +11,21 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * Class for containing a restriction object subtrees in NameConstraints. See
- * RFC 3280.
- *
- * <pre>
- *
- *       GeneralSubtree ::= SEQUENCE
- *       {
- *         base                    GeneralName,
- *         minimum         [0]     BaseDistance DEFAULT 0,
- *         maximum         [1]     BaseDistance OPTIONAL
- *       }
- * </pre>
- *
- * @see org.bouncycastle.asn1.x509.NameConstraints
- *
- */
+/// <summary>
+/// Class for containing a restriction object subtrees in NameConstraints. See
+/// RFC 3280.
+/// </summary>
+/// <seealso cref="NameConstraints"/>
+/// <remarks>
+/// <code>
+///       GeneralSubtree ::= SEQUENCE
+///       {
+///         base                    GeneralName,
+///         minimum         [0]     BaseDistance DEFAULT 0,
+///         maximum         [1]     BaseDistance OPTIONAL
+///       }
+/// </code>
+/// </remarks>
 public partial class GeneralSubtree : Asn1Encodable {
 	private static readonly BigInteger ZERO = BigInteger.ValueOf(0);
 
@@ -82,23 +80,19 @@ public partial class GeneralSubtree : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Constructor from a given details.
-	 *
-	 * According RFC 3280, the minimum and maximum fields are not used with any
-	 * name forms, thus minimum MUST be zero, and maximum MUST be absent.
-	 * <p>
-	 * If minimum is <code>null</code>, zero is assumed, if
-	 * maximum is <code>null</code>, maximum is absent.
-	 *
-	 * @param base
-	 *            A restriction.
-	 * @param minimum
-	 *            Minimum
-	 *
-	 * @param maximum
-	 *            Maximum
-	 */
+	/// <summary>
+	/// Constructor from a given details.
+	///
+	/// According RFC 3280, the minimum and maximum fields are not used with any
+	/// name forms, thus minimum MUST be zero, and maximum MUST be absent.
+	/// </summary>
+	/// <param name="base">A restriction.</param>
+	/// <param name="minimum">Minimum</param>
+	/// <param name="maximum">Maximum</param>
+	/// <remarks>
+	/// If minimum is <c>null</c>, zero is assumed, if
+	/// maximum is <c>null</c>, maximum is absent.
+	/// </remarks>
 	public GeneralSubtree(GeneralName @base, BigInteger minimum, BigInteger maximum) {
 		this.@base = @base;
 		if (maximum != null) {
@@ -153,22 +147,22 @@ public partial class GeneralSubtree : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 *
-	 * Returns:
-	 *
-	 * <pre>
-	 *       GeneralSubtree ::= SEQUENCE
-	 *       {
-	 *         base                    GeneralName,
-	 *         minimum         [0]     BaseDistance DEFAULT 0,
-	 *         maximum         [1]     BaseDistance OPTIONAL
-	 *       }
-	 * </pre>
-	 *
-	 * @return a ASN1Primitive
-	 */
+	/// <summary>
+	/// Produce an object suitable for an ASN1OutputStream.
+	///
+	/// Returns:
+	/// </summary>
+	/// <returns>a ASN1Primitive</returns>
+	/// <remarks>
+	/// <code>
+	///       GeneralSubtree ::= SEQUENCE
+	///       {
+	///         base                    GeneralName,
+	///         minimum         [0]     BaseDistance DEFAULT 0,
+	///         maximum         [1]     BaseDistance OPTIONAL
+	///       }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(@base);

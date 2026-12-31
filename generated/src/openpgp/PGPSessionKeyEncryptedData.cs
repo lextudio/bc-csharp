@@ -5,9 +5,7 @@ using AeadEncDataPacket = Org.BouncyCastle.Bcpg.AeadEncDataPacket;
 using InputStreamPacket = Org.BouncyCastle.Bcpg.InputStreamPacket;
 using SymmetricEncIntegrityPacket = Org.BouncyCastle.Bcpg.SymmetricEncIntegrityPacket;
 
-/*
- * The basis of PGP encrypted data - encrypted data encrypted using a symmetric session key.
- */
+/// <summary>The basis of PGP encrypted data - encrypted data encrypted using a symmetric session key.</summary>
 public partial class PgpSessionKeyEncryptedData : PgpSymmetricKeyEncryptedData {
 	private readonly bool passwordDerivedSessionKey;
 
@@ -49,7 +47,7 @@ public partial class PgpSessionKeyEncryptedData : PgpSymmetricKeyEncryptedData {
 	}
 
 	public virtual InputStream GetDataStream(ISessionKeyDataDecryptorFactory dataDecryptorFactory) {
-		encStream = CreateDecryptionStream(dataDecryptorFactory, dataDecryptorFactory.GetSessionKey());
+		encStream = CreateDecryptionStream(dataDecryptorFactory, dataDecryptorFactory.SessionKey);
 		return encStream;
 	}
 

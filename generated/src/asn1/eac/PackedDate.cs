@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Asn1.Eac;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * EAC encoding date object
- */
+/// <summary>EAC encoding date object</summary>
 public partial class PackedDate {
 	private byte[] time;
 
@@ -13,24 +11,20 @@ public partial class PackedDate {
 		this.time = Convert(time);
 	}
 
-	/*
-	 * Base constructor from a java.util.date object.
-	 *
-	 * @param time a date object representing the time of interest.
-	 */
+	/// <summary>Base constructor from a java.util.date object.</summary>
+	/// <param name="time">a date object representing the time of interest.</param>
 	public PackedDate(Date time) {
 		SimpleDateFormat dateF = new SimpleDateFormat("yyMMdd'Z'");
 		dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
 		this.time = Convert(dateF.Format(time));
 	}
 
-	/*
-	 * Base constructor from a java.util.date object. You may need to use this constructor if the default locale
-	 * doesn't use a Gregorian calender so that the PackedDate produced is compatible with other ASN.1 implementations.
-	 *
-	 * @param time a date object representing the time of interest.
-	 * @param locale an appropriate Locale for producing an ASN.1 GeneralizedTime value.
-	 */
+	/// <summary>
+	/// Base constructor from a java.util.date object. You may need to use this constructor if the default locale
+	/// doesn't use a Gregorian calender so that the PackedDate produced is compatible with other ASN.1 implementations.
+	/// </summary>
+	/// <param name="time">a date object representing the time of interest.</param>
+	/// <param name="locale">an appropriate Locale for producing an ASN.1 GeneralizedTime value.</param>
 	public PackedDate(Date time, Locale locale) {
 		SimpleDateFormat dateF = new SimpleDateFormat("yyMMdd'Z'", locale);
 		dateF.SetTimeZone(new SimpleTimeZone(0, "Z"));
@@ -50,16 +44,17 @@ public partial class PackedDate {
 		return date;
 	}
 
-	/*
-	 * return the time as a date based on whatever a 2 digit year will return. For
-	 * standardised processing use getAdjustedDate().
-	 *
-	 * @return the resulting date
-	 * @throws java.text.ParseException if the date string cannot be parsed.
-	 */
-	public virtual Date GetDate() {
-		SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMdd");
-		return dateF.Parse("20" + ToString());
+	/// <summary>
+	/// return the time as a date based on whatever a 2 digit year will return. For
+	/// standardised processing use getAdjustedDate().
+	/// </summary>
+	/// <value>the resulting date</value>
+	/// <remarks>Throws <c>java.text.ParseException</c> if the date string cannot be parsed.</remarks>
+	public virtual Date Date {
+		get {
+			SimpleDateFormat dateF = new SimpleDateFormat("yyyyMMdd");
+			return dateF.Parse("20" + ToString());
+		}
 	}
 
 	public override int GetHashCode() {
@@ -82,7 +77,9 @@ public partial class PackedDate {
 		return Strings.New(dateC);
 	}
 
-	public virtual byte[] GetEncoding() {
-		return Arrays.Clone(time);
+	public virtual byte[] Encoding {
+		get {
+			return Arrays.Clone(time);
+		}
 	}
 }

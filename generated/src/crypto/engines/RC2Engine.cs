@@ -10,10 +10,10 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using RC2Parameters = Org.BouncyCastle.Crypto.Parameters.RC2Parameters;
 
-/*
- * an implementation of RC2 as described in RFC 2268
- *      "A Description of the RC2(r) Encryption Algorithm" R. Rivest.
- */
+/// <summary>
+/// an implementation of RC2 as described in RFC 2268
+///      "A Description of the RC2(r) Encryption Algorithm" R. Rivest.
+/// </summary>
 public partial class RC2Engine : IBlockCipher {
 	//
 	// the values we use for key expansion (based on the digits of PI)
@@ -58,24 +58,23 @@ public partial class RC2Engine : IBlockCipher {
 		return newKey;
 	}
 
-	/*
-	 * initialise a RC2 cipher.
-	 *
-	 * @param encrypting whether or not we are for encryption.
-	 * @param params the parameters required to set up the cipher.
-	 * @throws IllegalArgumentException if the params argument is
-	 * inappropriate.
-	 */
+	/// <summary>initialise a RC2 cipher.</summary>
+	/// <param name="encrypting">whether or not we are for encryption.</param>
+	/// <param name="params">the parameters required to set up the cipher.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the params argument is
+	/// inappropriate.
+	/// </remarks>
 	public virtual void Init(bool encrypting, ICipherParameters @params) {
 		this.encrypting = encrypting;
 		byte[] key;
 		if (@params is RC2Parameters) {
 			RC2Parameters param = (RC2Parameters)@params;
-			workingKey = GenerateWorkingKey(param.GetKey(), param.EffectiveKeyBits);
-			key = param.GetKey();
+			workingKey = GenerateWorkingKey(param.Key, param.EffectiveKeyBits);
+			key = param.Key;
 		}
 		else if (@params is KeyParameter) {
-			key = ((KeyParameter)@params).GetKey();
+			key = ((KeyParameter)@params).Key;
 			workingKey = GenerateWorkingKey(key, key.Length * 8);
 		}
 		else {
@@ -116,9 +115,7 @@ public partial class RC2Engine : IBlockCipher {
 		return BLOCK_SIZE;
 	}
 
-	/*
-	 * return the result rotating the 16 bit number in x left by y
-	 */
+	/// <summary>return the result rotating the 16 bit number in x left by y</summary>
 	private int RotateWordLeft(int x, int y) {
 		x &= 0xffff;
 		return (x << y) | (x >> (16 - y));

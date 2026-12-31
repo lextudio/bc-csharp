@@ -4,13 +4,13 @@ using Org.BouncyCastle.Sharpen;
 using AsconPermutationFriend = Org.BouncyCastle.Crypto.Engines.AsconPermutationFriend;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * ISAP Hash v2, https://isap.iaik.tugraz.at/
- * https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/isap-spec-final.pdf
- * <p>
- * ISAP Hash v2 with reference to C Reference Impl from: https://github.com/isap-lwc/isap-code-package
- * </p>
- */
+/// <summary>
+/// ISAP Hash v2, https://isap.iaik.tugraz.at/
+/// https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/isap-spec-final.pdf
+/// </summary>
+/// <remarks>
+/// ISAP Hash v2 with reference to C Reference Impl from: https://github.com/isap-lwc/isap-code-package
+/// </remarks>
 public partial class IsapDigest : BufferBaseDigest {
 	public partial class Friend {
 		internal static readonly IsapDigest.Friend INSTANCE = new IsapDigest.Friend();

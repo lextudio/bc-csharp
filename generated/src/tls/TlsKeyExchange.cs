@@ -1,17 +1,15 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * A generic interface for key exchange implementations in (D)TLS.
- */
-public partial interface TlsKeyExchange {
-	void Init(TlsContext context);
+/// <summary>A generic interface for key exchange implementations in (D)TLS.</summary>
+public partial interface ITlsKeyExchange {
+	void Init(ITlsContext context);
 
 	void SkipServerCredentials();
 
-	void ProcessServerCredentials(TlsCredentials serverCredentials);
+	void ProcessServerCredentials(ITlsCredentials serverCredentials);
 
 	void ProcessServerCertificate(Certificate serverCertificate);
 
@@ -23,11 +21,11 @@ public partial interface TlsKeyExchange {
 
 	void ProcessServerKeyExchange(System.IO.Stream input);
 
-	short[] GetClientCertificateTypes();
+	short[] ClientCertificateTypes { get; }
 
 	void SkipClientCredentials();
 
-	void ProcessClientCredentials(TlsCredentials clientCredentials);
+	void ProcessClientCredentials(ITlsCredentials clientCredentials);
 
 	void ProcessClientCertificate(Certificate clientCertificate);
 
@@ -37,5 +35,5 @@ public partial interface TlsKeyExchange {
 
 	bool RequiresCertificateVerify { get; }
 
-	TlsSecret GeneratePreMasterSecret();
+	ITlsSecret GeneratePreMasterSecret();
 }

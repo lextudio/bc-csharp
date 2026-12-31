@@ -26,9 +26,7 @@ using SignerUserId = Org.BouncyCastle.Bcpg.Sig.SignerUserId;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 using TrustSignature = Org.BouncyCastle.Bcpg.Sig.TrustSignature;
 
-/*
- * reader for signature sub-packets
- */
+/// <summary>reader for signature sub-packets</summary>
 public partial class SignatureSubpacketInputStream : InputStream, ISignatureSubpacketTags {
 	private readonly InputStream @in;
 
@@ -71,8 +69,8 @@ public partial class SignatureSubpacketInputStream : InputStream, ISignatureSubp
 		// Absolute cap on the up-front allocation, mirroring UserAttributeSubpacketInputStream and the
 		// enclosing SignaturePacket area check: the limit-based guard above degrades when limit reports
 		// Integer.MAX_VALUE (a non-seekable stream), so bound the declared length here regardless.
-		if (bodyLen > SignaturePacket.MAX_SUBPACKET_LEN) {
-			throw new System.IO.EndOfStreamException("signature sub packet length (" + bodyLen + ") exceeds max limit (" + SignaturePacket.MAX_SUBPACKET_LEN + ")");
+		if (bodyLen > SignaturePacket.MaxSubpacketLen) {
+			throw new System.IO.EndOfStreamException("signature sub packet length (" + bodyLen + ") exceeds max limit (" + SignaturePacket.MaxSubpacketLen + ")");
 		}
 		byte[] data = new byte[bodyLen - 1];
 		//
@@ -85,16 +83,16 @@ public partial class SignatureSubpacketInputStream : InputStream, ISignatureSubp
 		int type = tag & 0x7f;
 		if (bytesRead != data.Length) {
 			switch (type) {
-			case ISignatureSubpacketTags.CREATION_TIME:
+			case ISignatureSubpacketTags.CreationTime:
 				data = CheckData(data, 4, bytesRead, "Signature Creation Time");
 				break;
-			case ISignatureSubpacketTags.ISSUER_KEY_ID:
+			case ISignatureSubpacketTags.IssuerKeyId:
 				data = CheckData(data, 8, bytesRead, "Issuer");
 				break;
-			case ISignatureSubpacketTags.KEY_EXPIRE_TIME:
+			case ISignatureSubpacketTags.KeyExpireTime:
 				data = CheckData(data, 4, bytesRead, "Signature Key Expiration Time");
 				break;
-			case ISignatureSubpacketTags.EXPIRE_TIME:
+			case ISignatureSubpacketTags.ExpireTime:
 				data = CheckData(data, 4, bytesRead, "Signature Expiration Time");
 				break;
 			default:
@@ -103,55 +101,55 @@ public partial class SignatureSubpacketInputStream : InputStream, ISignatureSubp
 		}
 		try {
 			switch (type) {
-			case ISignatureSubpacketTags.CREATION_TIME:
+			case ISignatureSubpacketTags.CreationTime:
 				return new SignatureCreationTime(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.EMBEDDED_SIGNATURE:
+			case ISignatureSubpacketTags.EmbeddedSignature:
 				return new EmbeddedSignature(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.KEY_EXPIRE_TIME:
+			case ISignatureSubpacketTags.KeyExpireTime:
 				return new KeyExpirationTime(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.EXPIRE_TIME:
+			case ISignatureSubpacketTags.ExpireTime:
 				return new SignatureExpirationTime(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.REVOCABLE:
+			case ISignatureSubpacketTags.Revocable:
 				return new Revocable(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.EXPORTABLE:
+			case ISignatureSubpacketTags.Exportable:
 				return new Exportable(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.FEATURES:
+			case ISignatureSubpacketTags.Features:
 				return new Features(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.ISSUER_KEY_ID:
+			case ISignatureSubpacketTags.IssuerKeyId:
 				return new IssuerKeyId(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.TRUST_SIG:
+			case ISignatureSubpacketTags.TrustSig:
 				return new TrustSignature(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.PREFERRED_COMP_ALGS:
-			case ISignatureSubpacketTags.PREFERRED_HASH_ALGS:
-			case ISignatureSubpacketTags.PREFERRED_SYM_ALGS:
+			case ISignatureSubpacketTags.PreferredCompAlgs:
+			case ISignatureSubpacketTags.PreferredHashAlgs:
+			case ISignatureSubpacketTags.PreferredSymAlgs:
 				return new PreferredAlgorithms((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(type), isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.LIBREPGP_PREFERRED_ENCRYPTION_MODES:
+			case ISignatureSubpacketTags.LibrepgpPreferredEncryptionModes:
 				return new LibrePgpPreferredEncryptionModes(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.PREFERRED_AEAD_ALGORITHMS:
+			case ISignatureSubpacketTags.PreferredAeadAlgorithms:
 				return new PreferredAeadCiphersuites(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.PREFERRED_KEY_SERV:
+			case ISignatureSubpacketTags.PreferredKeyServ:
 				return new PreferredKeyServer(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.KEY_FLAGS:
+			case ISignatureSubpacketTags.KeyFlags:
 				return new KeyFlags(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.POLICY_URL:
+			case ISignatureSubpacketTags.PolicyUrl:
 				return new PolicyUri(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.PRIMARY_USER_ID:
+			case ISignatureSubpacketTags.PrimaryUserId:
 				return new PrimaryUserId(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.SIGNER_USER_ID:
+			case ISignatureSubpacketTags.SignerUserId:
 				return new SignerUserId(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.NOTATION_DATA:
+			case ISignatureSubpacketTags.NotationData:
 				return new NotationData(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.REG_EXP:
+			case ISignatureSubpacketTags.RegExp:
 				return new RegularExpression(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.REVOCATION_REASON:
+			case ISignatureSubpacketTags.RevocationReason:
 				return new RevocationReason(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.REVOCATION_KEY:
+			case ISignatureSubpacketTags.RevocationKey:
 				return new RevocationKey(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.SIGNATURE_TARGET:
+			case ISignatureSubpacketTags.SignatureTarget:
 				return new SignatureTarget(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.ISSUER_FINGERPRINT:
+			case ISignatureSubpacketTags.IssuerFingerprint:
 				return new IssuerFingerprint(isCritical, isLongLength, data);
-			case ISignatureSubpacketTags.INTENDED_RECIPIENT_FINGERPRINT:
+			case ISignatureSubpacketTags.IntendedRecipientFingerprint:
 				return new IntendedRecipientFingerprint(isCritical, isLongLength, data);
 			}
 		}

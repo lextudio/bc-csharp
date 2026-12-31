@@ -2,18 +2,18 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The gluing isogeny, the first step of a chain of (2, 2)-isogenies, from a product E1 x E2 to an abelian surface in
- * theta coordinates: port of {@code src/hd/ref/lvlx/gluing.c}.
- * <p>
- * The kernel points are doubled with x-only ladders that keep ([2^k]P, [2^k - 1]P), the change of theta coordinates
- * comes from the "symmetric elements" of the 4-torsion, and the kernel points of higher order are pushed through the
- * gluing from barycentric coordinates. The later steps depend on the projective representatives this produces, so
- * they follow the C code exactly.
- * </p>
- */
+/// <summary>
+/// The gluing isogeny, the first step of a chain of (2, 2)-isogenies, from a product E1 x E2 to an abelian surface in
+/// theta coordinates: port of <c>src/hd/ref/lvlx/gluing.c</c>.
+/// </summary>
+/// <remarks>
+/// The kernel points are doubled with x-only ladders that keep ([2^k]P, [2^k - 1]P), the change of theta coordinates
+/// comes from the "symmetric elements" of the 4-torsion, and the kernel points of higher order are pushed through the
+/// gluing from barycentric coordinates. The later steps depend on the projective representatives this produces, so
+/// they follow the C code exactly.
+/// </remarks>
 internal sealed partial class HdGluing {
-	/* What {@link #startChain} returns when the gluing fails; {@link HdChain} then stops. */
+	/// <summary>What <c>startChain</c> returns when the gluing fails; <see cref="HdChain"/> then stops.</summary>
 	internal const int FAILED = -2;
 
 	private readonly Fp2Field gf;
@@ -28,7 +28,7 @@ internal sealed partial class HdGluing {
 		this.theta = theta;
 	}
 
-	/* {@code gluing_symmetric_element_t}: the entries 00, 01 and 10 of a 2 x 2 matrix. */
+	/// <summary><c>gluing_symmetric_element_t</c>: the entries 00, 01 and 10 of a 2 x 2 matrix.</summary>
 	internal sealed partial class SymmetricElement {
 		internal readonly Fp2 s00 = new Fp2();
 
@@ -37,7 +37,9 @@ internal sealed partial class HdGluing {
 		internal readonly Fp2 s10 = new Fp2();
 	}
 
-	/* {@code gluing_symmetric_element_basis_t}: three symmetric elements and their common determinant delta. */
+	/// <summary>
+	/// <c>gluing_symmetric_element_basis_t</c>: three symmetric elements and their common determinant delta.
+	/// </summary>
 	internal sealed partial class SymmetricElementBasis {
 		internal readonly Fp2 delta = new Fp2();
 
@@ -48,10 +50,10 @@ internal sealed partial class HdGluing {
 		internal readonly HdGluing.SymmetricElement g3 = new HdGluing.SymmetricElement();
 	}
 
-	/*
-	 * {@code verify_two_torsion}: whether K1_2 and K2_2 are of order exactly 2 in each component and independent in
-	 * each component. Only a malformed signature fails it.
-	 */
+	/// <summary>
+	/// <c>verify_two_torsion</c>: whether K1_2 and K2_2 are of order exactly 2 in each component and independent in
+	/// each component. Only a malformed signature fails it.
+	/// </summary>
 	private bool VerifyTwoTorsion(ThetaCouplePoint K1_2, ThetaCouplePoint K2_2, ThetaCoupleCurve E12) {
 		// First check if all points in K1_2 or K2_2 are exactly two torsion
 		// if they are not then the points did not have order 8 when we started gluing
@@ -66,10 +68,10 @@ internal sealed partial class HdGluing {
 		return true;
 	}
 
-	/*
-	 * {@code gluing_special_xDBLADD}: R = [2]P and S = P + Q for PQ = P - Q = (XPQ : 1) and the normalised A24 =
-	 * ((A + 2C) / 4C : 1); only the x-coordinates of PQ and A24 are read.
-	 */
+	/// <summary>
+	/// <c>gluing_special_xDBLADD</c>: R = [2]P and S = P + Q for PQ = P - Q = (XPQ : 1) and the normalised A24 =
+	/// ((A + 2C) / 4C : 1); only the x-coordinates of PQ and A24 are read.
+	/// </summary>
 	private void SpecialXDBLADD(EcPoint R, EcPoint S, EcPoint P, EcPoint Q, EcPoint PQ, EcPoint A24) {
 		Fp2 t0 = new Fp2();
 		Fp2 t1 = new Fp2();
@@ -94,10 +96,10 @@ internal sealed partial class HdGluing {
 		gf.Fp2Mul(S.z, S.z, PQ.x);
 	}
 
-	/*
-	 * {@code batch_ec_normalise_points}: (X : Z) -> (X/Z : 1) for pts[0..len) with one inversion. As in C, a point
-	 * with Z = 0 makes every point (0 : 1).
-	 */
+	/// <summary>
+	/// <c>batch_ec_normalise_points</c>: (X : Z) -&gt; (X/Z : 1) for pts[0..len) with one inversion. As in C, a point
+	/// with Z = 0 makes every point (0 : 1).
+	/// </summary>
 	private void BatchEcNormalisePoints(EcPoint[] pts, int len) {
 		Fp2[] mem = new Fp2[len];
 		for (int i = 0; i < len; i++) {
@@ -111,11 +113,11 @@ internal sealed partial class HdGluing {
 		}
 	}
 
-	/*
-	 * {@code gluing_ladder}: for P = [2^k]D, Q = [2^k - 1]D and PmQ = D = (X : 1), sets Reven = [2^(k + pow2)]D and
-	 * Rodd = [2^(k + pow2) - 1]D, by pow2 doublings each combined with a differential addition. The curve's A24 must
-	 * be normalised.
-	 */
+	/// <summary>
+	/// <c>gluing_ladder</c>: for P = [2^k]D, Q = [2^k - 1]D and PmQ = D = (X : 1), sets Reven = [2^(k + pow2)]D and
+	/// Rodd = [2^(k + pow2) - 1]D, by pow2 doublings each combined with a differential addition. The curve's A24 must
+	/// be normalised.
+	/// </summary>
 	internal void Ladder(EcPoint Reven, EcPoint Rodd, EcPoint P, EcPoint Q, EcPoint PmQ, int pow2, EcCurve curve) {
 		EcPoint R0 = new EcPoint(gf);
 		EcPoint R1 = new EcPoint(gf);
@@ -134,18 +136,18 @@ internal sealed partial class HdGluing {
 		gf.Fp2Copy(Rodd.z, R0.z);
 	}
 
-	/*
-	 * {@code gluing_double_kernel_couple_points}: for in = ([2^k]P, [2^k - 1]P) and diff = P,
-	 * out = ([2^(k + pow2)]P, [2^(k + pow2) - 1]P).
-	 */
+	/// <summary>
+	/// <c>gluing_double_kernel_couple_points</c>: for in = ([2^k]P, [2^k - 1]P) and diff = P,
+	/// out = ([2^(k + pow2)]P, [2^(k + pow2) - 1]P).
+	/// </summary>
 	private void DoubleKernelCouplePoints(ThetaCouplePoint @out, ThetaCouplePoint @in, EcPoint diff, int pow2, EcCurve E) {
 		Ladder(@out.P1, @out.P2, @in.P1, @in.P2, diff, pow2, E);
 	}
 
-	/*
-	 * {@code gluing_apply_change_coord}: res = M P; the last column is skipped when ptNotZero is false (P.t is known
-	 * to be zero). res may alias P.
-	 */
+	/// <summary>
+	/// <c>gluing_apply_change_coord</c>: res = M P; the last column is skipped when ptNotZero is false (P.t is known
+	/// to be zero). res may alias P.
+	/// </summary>
 	private void ApplyChangeCoord(ThetaPoint res, Fp2[][] M, ThetaPoint P, bool ptNotZero) {
 		Fp2 x1 = new Fp2();
 		ThetaPoint temp = new ThetaPoint();
@@ -182,10 +184,10 @@ internal sealed partial class HdGluing {
 		ThetaPoint.Copy(res, temp);
 	}
 
-	/*
-	 * {@code gluing_couple_point_to_theta}: the theta point of the couple T = ((x1 : z1), (x2 : z2)), the product
-	 * theta point (x1 x2 : x1 z2 : z1 x2 : z1 z2) moved by M.
-	 */
+	/// <summary>
+	/// <c>gluing_couple_point_to_theta</c>: the theta point of the couple T = ((x1 : z1), (x2 : z2)), the product
+	/// theta point (x1 x2 : x1 z2 : z1 x2 : z1 z2) moved by M.
+	/// </summary>
 	internal void CouplePointToTheta(ThetaPoint @out, Fp2[][] M, ThetaCouplePoint T) {
 		ThetaPoint nullPoint = new ThetaPoint();
 		// null_point = (a : b : c : d)
@@ -198,21 +200,21 @@ internal sealed partial class HdGluing {
 		ApplyChangeCoord(@out, M, nullPoint, true);
 	}
 
-	/* {@code ct_eq_mask}: all ones if a == b, else 0, by bit arithmetic as in C. */
+	/// <summary><c>ct_eq_mask</c>: all ones if a == b, else 0, by bit arithmetic as in C.</summary>
 	private static int CtEqMask(int a, int b) {
 		int d = a ^ b;
 		return ((d | -d) >>> 31) - 1;
 	}
 
-	/*
-	 * {@code compute_symmetric_element}: for a basis T1_4, T2_4 of E[4], the symmetric elements above T1_4, T2_4 and
-	 * their sum, from which the theta structure induced by them is built.
-	 * <p>
-	 * Exactly one of T1_4, T2_4 and T1_4 + T2_4 lies above (0, 0), with x = 1 or x = -1; the case is recorded in pos
-	 * (0/1: T1_4 with x = 1/-1, 2/3: T2_4, 4/5: the sum, 255 if none) and selects how the three elements are laid
-	 * out. The method returns pos, which C keeps local, so that the tests can check every case is reached.
-	 * </p>
-	 */
+	/// <summary>
+	/// <c>compute_symmetric_element</c>: for a basis T1_4, T2_4 of E[4], the symmetric elements above T1_4, T2_4 and
+	/// their sum, from which the theta structure induced by them is built.
+	/// </summary>
+	/// <remarks>
+	/// Exactly one of T1_4, T2_4 and T1_4 + T2_4 lies above (0, 0), with x = 1 or x = -1; the case is recorded in pos
+	/// (0/1: T1_4 with x = 1/-1, 2/3: T2_4, 4/5: the sum, 255 if none) and selects how the three elements are laid
+	/// out. The method returns pos, which C keeps local, so that the tests can check every case is reached.
+	/// </remarks>
 	internal int ComputeSymmetricElement(HdGluing.SymmetricElementBasis basis, EcPoint T1_4, EcPoint T2_4) {
 		Fp2 r1 = new Fp2();
 		Fp2 r2 = new Fp2();
@@ -285,10 +287,10 @@ internal sealed partial class HdGluing {
 		return pos;
 	}
 
-	/*
-	 * {@code gluing_basis_compute}: the change of theta coordinates M for the gluing whose kernel lies above the
-	 * 4-torsion K1_4, K2_4 of E1 x E2.
-	 */
+	/// <summary>
+	/// <c>gluing_basis_compute</c>: the change of theta coordinates M for the gluing whose kernel lies above the
+	/// 4-torsion K1_4, K2_4 of E1 x E2.
+	/// </summary>
 	internal void BasisCompute(Fp2[][] M, ThetaCouplePoint K1_4, ThetaCouplePoint K2_4) {
 		// Compute the four 2x2 matrices for the action by translation on the four points:
 		HdGluing.SymmetricElementBasis basis1 = new HdGluing.SymmetricElementBasis();
@@ -368,11 +370,11 @@ internal sealed partial class HdGluing {
 		}
 	}
 
-	/*
-	 * {@code gluing_compute}: the gluing out : E1 x E2 -> A of kernel [4]&lt;K1_8, K2_8&gt; for couples of points of
-	 * order 8. With verify set it first checks that [4]K1_8 and [4]K2_8 are independent points of order 2. Returns
-	 * false when a check fails, or when the theta coordinates show the kernel is not one a gluing can have.
-	 */
+	/// <summary>
+	/// <c>gluing_compute</c>: the gluing out : E1 x E2 -&gt; A of kernel [4]&lt;K1_8, K2_8&gt; for couples of points of
+	/// order 8. With verify set it first checks that [4]K1_8 and [4]K2_8 are independent points of order 2. Returns
+	/// false when a check fails, or when the theta coordinates show the kernel is not one a gluing can have.
+	/// </summary>
 	internal bool Compute(ThetaGluing @out, ThetaCoupleCurve E12, ThetaCouplePoint K1_8, ThetaCouplePoint K2_8, bool dualCodomain, bool verify) {
 		// Given points in E[8] x E[8] we need the four torsion below
 		ThetaCouplePoint K1_4 = new ThetaCouplePoint(gf);
@@ -436,10 +438,10 @@ internal sealed partial class HdGluing {
 		return true;
 	}
 
-	/*
-	 * {@code gluing_eval_point_bary}: the image under phi of the couple (P1, P2) given by the barycentric coordinates
-	 * addComp1 of (P1, Q1) and addComp2 of (P2, Q2), where auxPointInv is the inverse of the image of (Q1, Q2).
-	 */
+	/// <summary>
+	/// <c>gluing_eval_point_bary</c>: the image under phi of the couple (P1, P2) given by the barycentric coordinates
+	/// addComp1 of (P1, Q1) and addComp2 of (P2, Q2), where auxPointInv is the inverse of the image of (Q1, Q2).
+	/// </summary>
 	internal void EvalPointBary(ThetaPoint image, EcBaryCoordinates addComp1, EcBaryCoordinates addComp2, ThetaGluing phi, ThetaPoint auxPointInv, bool dualCodomain) {
 		ThetaPoint T1 = new ThetaPoint();
 		ThetaPoint T2 = new ThetaPoint();
@@ -494,11 +496,11 @@ internal sealed partial class HdGluing {
 		}
 	}
 
-	/*
-	 * {@code gluing_eval_point_special_case}: the image under phi of a couple P with one component zero, where the
-	 * zero coordinate of the dual theta null point does not get in the way. Returns false if the image does not have
-	 * the zero coordinate it must have.
-	 */
+	/// <summary>
+	/// <c>gluing_eval_point_special_case</c>: the image under phi of a couple P with one component zero, where the
+	/// zero coordinate of the dual theta null point does not get in the way. Returns false if the image does not have
+	/// the zero coordinate it must have.
+	/// </summary>
 	internal bool EvalPointSpecialCase(ThetaPoint image, ThetaCouplePoint P, ThetaGluing phi, bool dualCodomain) {
 		ThetaPoint T = new ThetaPoint();
 		// Apply the basis change
@@ -521,12 +523,12 @@ internal sealed partial class HdGluing {
 		return true;
 	}
 
-	/*
-	 * {@code gluing_start_chain}: computes the gluing firstStep from the kernel ker of order 2^(todo[0] + 2) on E12
-	 * (whose A24 must be normalised), the images pts of the couples P12[0..numP) (each with a zero component), and
-	 * the images thetaQ1, thetaQ2 of the multiples of the kernel generators the strategy keeps for the later steps,
-	 * updating the strategy counts todo. Returns the index of the last kept multiple, -1 if none, or {@link #FAILED}.
-	 */
+	/// <summary>
+	/// <c>gluing_start_chain</c>: computes the gluing firstStep from the kernel ker of order 2^(todo[0] + 2) on E12
+	/// (whose A24 must be normalised), the images pts of the couples P12[0..numP) (each with a zero component), and
+	/// the images thetaQ1, thetaQ2 of the multiples of the kernel generators the strategy keeps for the later steps,
+	/// updating the strategy counts todo. Returns the index of the last kept multiple, -1 if none, or <c>FAILED</c>.
+	/// </summary>
 	internal int StartChain(ThetaGluing firstStep, ThetaPoint[] thetaQ1, ThetaPoint[] thetaQ2, ThetaPoint[] pts, int[] todo, int space, int numP, ThetaCoupleCurve E12, ThetaCouplePoint[] P12, ThetaKernelCouplePoints ker, int mode) {
 		int current = 0;
 		// T_11, T_21 are both over E1, T_12, T_22 are over E2

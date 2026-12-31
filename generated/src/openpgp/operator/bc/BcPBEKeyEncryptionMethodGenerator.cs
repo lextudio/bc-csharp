@@ -10,56 +10,47 @@ using S2k = Org.BouncyCastle.Bcpg.S2k;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using SymmetricKeyUtilities = Org.BouncyCastle.Bcpg.SymmetricKeyUtilities;
 
-/*
- * A BC lightweight method generator for supporting PBE based encryption operations.
- */
+/// <summary>A BC lightweight method generator for supporting PBE based encryption operations.</summary>
 public partial class BcPbeKeyEncryptionMethodGenerator : PbeKeyEncryptionMethodGenerator {
-	/*
-	 * Create a PBE encryption method generator using the provided digest and the default S2K count
-	 * for key generation.
-	 *
-	 * @param passPhrase          the passphrase to use as the primary source of key material.
-	 * @param s2kDigestCalculator the digest calculator to use for key calculation.
-	 */
+	/// <summary>
+	/// Create a PBE encryption method generator using the provided digest and the default S2K count
+	/// for key generation.
+	/// </summary>
+	/// <param name="passPhrase">the passphrase to use as the primary source of key material.</param>
+	/// <param name="s2kDigestCalculator">the digest calculator to use for key calculation.</param>
 	public BcPbeKeyEncryptionMethodGenerator(char[] passPhrase, IPgpDigestCalculator s2kDigestCalculator) : base(passPhrase, s2kDigestCalculator) {
 	}
 
-	/*
-	 * Create a PBE encryption method generator using the default SHA-1 digest and the default S2K
-	 * count for key generation.
-	 *
-	 * @param passPhrase the passphrase to use as the primary source of key material.
-	 */
+	/// <summary>
+	/// Create a PBE encryption method generator using the default SHA-1 digest and the default S2K
+	/// count for key generation.
+	/// </summary>
+	/// <param name="passPhrase">the passphrase to use as the primary source of key material.</param>
 	public BcPbeKeyEncryptionMethodGenerator(char[] passPhrase) : this(passPhrase, new Sha1pgpDigestCalculator()) {
 	}
 
-	/*
-	 * Create a PBE encryption method generator using Argon2 for S2K key generation.
-	 *
-	 * @param passPhrase   passphrase
-	 * @param argon2Params parameters for argon2
-	 */
+	/// <summary>Create a PBE encryption method generator using Argon2 for S2K key generation.</summary>
+	/// <param name="passPhrase">passphrase</param>
+	/// <param name="argon2Params">parameters for argon2</param>
 	public BcPbeKeyEncryptionMethodGenerator(char[] passPhrase, S2k.Argon2Params argon2Params) : base(passPhrase, argon2Params, new BcPgps2kCalculator()) {
 	}
 
-	/*
-	 * Create a PBE encryption method generator using the provided calculator and S2K count for key
-	 * generation.
-	 *
-	 * @param passPhrase          the passphrase to use as the primary source of key material.
-	 * @param s2kDigestCalculator the digest calculator to use for key calculation.
-	 * @param s2kCount            the single byte {@link S2K} count to use.
-	 */
+	/// <summary>
+	/// Create a PBE encryption method generator using the provided calculator and S2K count for key
+	/// generation.
+	/// </summary>
+	/// <param name="passPhrase">the passphrase to use as the primary source of key material.</param>
+	/// <param name="s2kDigestCalculator">the digest calculator to use for key calculation.</param>
+	/// <param name="s2kCount">the single byte <see cref="S2k"/> count to use.</param>
 	public BcPbeKeyEncryptionMethodGenerator(char[] passPhrase, IPgpDigestCalculator s2kDigestCalculator, int s2kCount) : base(passPhrase, s2kDigestCalculator, s2kCount) {
 	}
 
-	/*
-	 * Create a PBE encryption method generator using the default SHA-1 digest calculator and a S2K
-	 * count other than the default for key generation.
-	 *
-	 * @param passPhrase the passphrase to use as the primary source of key material.
-	 * @param s2kCount   the single byte {@link S2K} count to use.
-	 */
+	/// <summary>
+	/// Create a PBE encryption method generator using the default SHA-1 digest calculator and a S2K
+	/// count other than the default for key generation.
+	/// </summary>
+	/// <param name="passPhrase">the passphrase to use as the primary source of key material.</param>
+	/// <param name="s2kCount">the single byte <see cref="S2k"/> count to use.</param>
 	public BcPbeKeyEncryptionMethodGenerator(char[] passPhrase, int s2kCount) : base(passPhrase, new Sha1pgpDigestCalculator(), s2kCount) {
 	}
 

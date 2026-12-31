@@ -12,14 +12,16 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using OriginatorPublicKey = Org.BouncyCastle.Asn1.Cms.OriginatorPublicKey;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5753">RFC 5753/3278</a>: MQVuserKeyingMaterial object.
- * <pre>
- * MQVuserKeyingMaterial ::= SEQUENCE {
- *   ephemeralPublicKey OriginatorPublicKey,
- *   addedukm [0] EXPLICIT UserKeyingMaterial OPTIONAL  }
- * </pre>
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc5753">RFC 5753/3278</see>: MQVuserKeyingMaterial object.
+/// </summary>
+/// <remarks>
+/// <code>
+/// MQVuserKeyingMaterial ::= SEQUENCE {
+///   ephemeralPublicKey OriginatorPublicKey,
+///   addedukm [0] EXPLICIT UserKeyingMaterial OPTIONAL  }
+/// </code>
+/// </remarks>
 public partial class MQVuserKeyingMaterial : Asn1Encodable {
 	private OriginatorPublicKey ephemeralPublicKey;
 
@@ -39,36 +41,35 @@ public partial class MQVuserKeyingMaterial : Asn1Encodable {
 		}
 		this.ephemeralPublicKey = OriginatorPublicKey.GetInstance(seq.GetObjectAt(0));
 		if (seq.Count > 1) {
-			this.addedukm = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0), true);
+			this.addedukm = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), true);
 		}
 	}
 
-	/*
-	 * Return an MQVuserKeyingMaterial object from a tagged object.
-	 *
-	 * @param obj      the tagged object holding the object we want.
-	 * @param explicit true if the object is meant to be explicitly
-	 *                 tagged false otherwise.
-	 * @throws IllegalArgumentException if the object held by the
-	 *                                  tagged object cannot be converted.
-	 */
+	/// <summary>Return an MQVuserKeyingMaterial object from a tagged object.</summary>
+	/// <param name="obj">the tagged object holding the object we want.</param>
+	/// <param name="explicit">
+	/// true if the object is meant to be explicitly
+	///                 tagged false otherwise.
+	/// </param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the object held by the
+	///                                  tagged object cannot be converted.
+	/// </remarks>
 	public static MQVuserKeyingMaterial GetInstance(Asn1TaggedObject obj, bool @explicit) {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	/*
-	 * Return an MQVuserKeyingMaterial object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link MQVuserKeyingMaterial} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence ASN1Sequence} with MQVuserKeyingMaterial inside it.
-	 * </ul>
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an MQVuserKeyingMaterial object from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="MQVuserKeyingMaterial"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence">ASN1Sequence</see> with MQVuserKeyingMaterial inside it.
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static MQVuserKeyingMaterial GetInstance(object obj) {
 		if (obj is MQVuserKeyingMaterial) {
 			return (MQVuserKeyingMaterial)obj;
@@ -91,9 +92,7 @@ public partial class MQVuserKeyingMaterial : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(ephemeralPublicKey);

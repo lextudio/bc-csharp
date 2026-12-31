@@ -39,16 +39,15 @@ internal partial class BdsTreeHash {
 		finished = false;
 	}
 
-	/*
-	 * Take this tree hash instance one leaf further (RFC 8391 sec. 4.1.6 algorithm 10).
-	 *
-	 * @param otsAddress the 32-byte encoding of the OTS hash address the tree starts at. This
-	 *                   writes the OTS address word of it, naming the leaf below, and WOTSPlus the
-	 *                   three words after that; the only caller is the walk in
-	 *                   {@link BDS#nextAuthenticationPath}, over the copy it owns, and it calls
-	 *                   this several times running - each of which names its own leaf here before
-	 *                   anything is derived from the encoding.
-	 */
+	/// <summary>Take this tree hash instance one leaf further (RFC 8391 sec. 4.1.6 algorithm 10).</summary>
+	/// <param name="otsAddress">
+	/// the 32-byte encoding of the OTS hash address the tree starts at. This
+	///                   writes the OTS address word of it, naming the leaf below, and WOTSPlus the
+	///                   three words after that; the only caller is the walk in
+	///                   <c>BDS.nextAuthenticationPath</c>, over the copy it owns, and it calls
+	///                   this several times running - each of which names its own leaf here before
+	///                   anything is derived from the encoding.
+	/// </param>
 	internal virtual void Update(Stack<XmssNode> stack, WotsPlus wotsPlus, byte[] publicSeed, byte[] secretSeed, byte[] otsAddress) {
 		if (finished || !initialized) {
 			throw new System.InvalidOperationException("finished or not initialized");

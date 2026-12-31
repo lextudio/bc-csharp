@@ -91,7 +91,7 @@ namespace Org.BouncyCastle.Cms
 
             Asn1EncodableVector recipientInfos = new Asn1EncodableVector(recipientInfoGenerators.Count);
 
-            foreach (RecipientInfoGenerator rig in recipientInfoGenerators)
+            foreach (IRecipientInfoGenerator rig in recipientInfoGenerators)
             {
                 try
                 {
@@ -127,29 +127,29 @@ namespace Org.BouncyCastle.Cms
             Asn1EncodableVector recipientInfos)
         {
             // TODO[cms] New method (through to API) taking this as a parameter
-            var dataType = CmsObjectIdentifiers.Data;
+            var dataType = ICmsObjectIdentifiers.Data;
 
             try
             {
                 // ContentInfo
                 BerSequenceGenerator cGen = new BerSequenceGenerator(outStr);
-                cGen.AddObject(CmsObjectIdentifiers.AuthenticatedData);
+                cGen.AddObject(ICmsObjectIdentifiers.AuthenticatedData);
 
                 var originatorInfo = m_originatorInformation?.ToAsn1Structure();
 
                 // AuthenticatedData
-                BerSequenceGenerator authGen = new BerSequenceGenerator(cGen.GetRawOutputStream(), 0, true);
+                BerSequenceGenerator authGen = new BerSequenceGenerator(cGen.RawOutputStream, 0, true);
                 authGen.AddObject(DerInteger.ValueOf(AuthenticatedData.CalculateVersion(originatorInfo)));
                 CmsUtilities.AddOriginatorInfoToGenerator(authGen, originatorInfo);
                 CmsUtilities.AddRecipientInfosToGenerator(authGen, recipientInfos, m_berEncodeRecipientSet);
                 authGen.AddObject(macAlgId);
 
                 // EncapsulatedContentInfo
-                BerSequenceGenerator eciGen = new BerSequenceGenerator(authGen.GetRawOutputStream());
+                BerSequenceGenerator eciGen = new BerSequenceGenerator(authGen.RawOutputStream);
                 eciGen.AddObject(dataType);
 
                 // eContent [0] EXPLICIT OCTET STRING OPTIONAL
-                BerOctetStringGenerator ecGen = new BerOctetStringGenerator(eciGen.GetRawOutputStream(), 0, true);
+                BerOctetStringGenerator ecGen = new BerOctetStringGenerator(eciGen.RawOutputStream, 0, true);
                 Stream ecStream = ecGen.GetOctetOutputStream(m_bufferSize);
 
                 // TODO[cms] bc-java appears to support some sort of digest-only authentication here

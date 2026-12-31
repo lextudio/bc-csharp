@@ -4,19 +4,14 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Signature Subpacket for encoding the reason why a key was revoked.
- *
- * @see <a href="https://datatracker.ietf.org/doc/html/rfc4880#section-5.2.3.23">
- *     RFC4880 - Reason for Revocation</a>
- * @see <a href="https://www.rfc-editor.org/rfc/rfc9580.html#name-reason-for-revocation">
- *     RFC9580 - Reason for Revocation</a>
- */
+/// <summary>Signature Subpacket for encoding the reason why a key was revoked.</summary>
+/// <seealso href="https://datatracker.ietf.org/doc/html/rfc4880#section-5.2.3.23"/>
+/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-reason-for-revocation"/>
 public partial class RevocationReason : SignatureSubpacket {
-	public RevocationReason(bool isCritical, bool isLongLength, byte[] data) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.REVOCATION_REASON), isCritical, isLongLength, VerifyData(data)) {
+	public RevocationReason(bool isCritical, bool isLongLength, byte[] data) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.RevocationReason), isCritical, isLongLength, VerifyData(data)) {
 	}
 
-	public RevocationReason(bool isCritical, byte reason, string description) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.REVOCATION_REASON), isCritical, false, CreateData(reason, description)) {
+	public RevocationReason(bool isCritical, byte reason, string description) : base((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.RevocationReason), isCritical, false, CreateData(reason, description)) {
 	}
 
 	private static byte[] CreateData(byte reason, string description) {
@@ -36,10 +31,12 @@ public partial class RevocationReason : SignatureSubpacket {
 		return (RevocationReasonTag)data[0];
 	}
 
-	public virtual string GetRevocationDescription() {
-		if (data.Length == 1) {
-			return "";
+	public virtual string RevocationDescription {
+		get {
+			if (data.Length == 1) {
+				return "";
+			}
+			return Strings.FromUtf8ByteArray(data, 1, data.Length - 1);
 		}
-		return Strings.FromUtf8ByteArray(data, 1, data.Length - 1);
 	}
 }

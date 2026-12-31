@@ -1,14 +1,12 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
+using ITlsCipher = Org.BouncyCastle.Tls.Crypto.ITlsCipher;
 using TlsDecodeResult = Org.BouncyCastle.Tls.Crypto.TlsDecodeResult;
 using TlsEncodeResult = Org.BouncyCastle.Tls.Crypto.TlsEncodeResult;
 using TlsNullNullCipher = Org.BouncyCastle.Tls.Crypto.TlsNullNullCipher;
 
-/*
- * An implementation of the TLS 1.0/1.1/1.2 record layer.
- */
+/// <summary>An implementation of the TLS 1.0/1.1/1.2 record layer.</summary>
 internal partial class RecordStream {
 	private static int DefaultPlaintextLimit = (1 << 14);
 
@@ -24,13 +22,13 @@ internal partial class RecordStream {
 
 	private OutputStream m_output;
 
-	private TlsCipher m_pendingCipher = null;
+	private ITlsCipher m_pendingCipher = null;
 
-	private TlsCipher m_readCipher = TlsNullNullCipher.Instance;
+	private ITlsCipher m_readCipher = TlsNullNullCipher.Instance;
 
-	private TlsCipher m_readCipherDeferred = null;
+	private ITlsCipher m_readCipherDeferred = null;
 
-	private TlsCipher m_writeCipher = TlsNullNullCipher.Instance;
+	private ITlsCipher m_writeCipher = TlsNullNullCipher.Instance;
 
 	private ProtocolVersion m_writeVersion = null;
 
@@ -67,7 +65,7 @@ internal partial class RecordStream {
 		this.m_ignoreChangeCipherSpec = ignoreChangeCipherSpec;
 	}
 
-	internal virtual void SetPendingCipher(TlsCipher tlsCipher) {
+	internal virtual void SetPendingCipher(ITlsCipher tlsCipher) {
 		this.m_pendingCipher = tlsCipher;
 	}
 

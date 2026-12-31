@@ -5,15 +5,16 @@ using Org.BouncyCastle.Sharpen;
 public partial class KMatricesWithPointer : KMatrices {
 	private int matrixPointer;
 
-	public KMatricesWithPointer(KMatrices m) : base(m.GetNmatrices(), m.GetRows(), m.GetColumns(), (uint[])(object)(((int[])(object)m.GetData()))) {
+	public KMatricesWithPointer(KMatrices m) : base(m.Nmatrices, m.Rows, m.Columns, (uint[])(object)(((int[])(object)m.Data))) {
 		this.matrixPointer = 0;
 	}
 
-	public virtual int GetMatrixPointer() {
-		return matrixPointer;
-	}
-
-	public virtual void SetMatrixPointer(int matrixPointer) {
-		this.matrixPointer = matrixPointer;
+	public virtual int MatrixPointer {
+		get {
+			return matrixPointer;
+		}
+		set {
+			this.matrixPointer = value;
+		}
 	}
 }

@@ -12,11 +12,11 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * RFC 5794.
- *
- * ARIA is a 128-bit block cipher with 128-, 192-, and 256-bit keys.
- */
+/// <summary>
+/// RFC 5794.
+///
+/// ARIA is a 128-bit block cipher with 128-, 192-, and 256-bit keys.
+/// </summary>
 public partial class AriaEngine : IBlockCipher {
 	private static readonly byte[][] C;
 
@@ -85,7 +85,7 @@ public partial class AriaEngine : IBlockCipher {
 			throw new System.ArgumentException("invalid parameter passed to ARIA init - " + @params.GetType().GetName());
 		}
 		this.forEncryption = forEncryption;
-		this.roundKeys = KeySchedule(forEncryption, ((KeyParameter)@params).GetKey());
+		this.roundKeys = KeySchedule(forEncryption, ((KeyParameter)@params).Key);
 		int n = roundKeys.Length;
 		this.rkHi = new long[n];
 		this.rkLo = new long[n];

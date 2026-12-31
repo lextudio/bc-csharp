@@ -3,20 +3,18 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * A symmetric key encrypted packet with an associated integrity check code.
- */
+/// <summary>A symmetric key encrypted packet with an associated integrity check code.</summary>
 public partial class SymmetricEncIntegrityPacket : InputStreamPacket, IBcpgHeaderObject {
-	/*
-	 * Version 1 SEIPD packet.
-	 * Used only with {@link SymmetricKeyEncSessionPacket#VERSION_4} or {@link PublicKeyEncSessionPacket#VERSION_3}.
-	 */
+	/// <summary>
+	/// Version 1 SEIPD packet.
+	/// Used only with <see cref="SymmetricKeyEncSessionPacket.Version4"/> or <see cref="PublicKeyEncSessionPacket.Version3"/>.
+	/// </summary>
 	public const int Version1 = 1;
 
-	/*
-	 * Version 2 SEIPD packet.
-	 * Used only with {@link SymmetricKeyEncSessionPacket#VERSION_6} or {@link PublicKeyEncSessionPacket#VERSION_6}.
-	 */
+	/// <summary>
+	/// Version 2 SEIPD packet.
+	/// Used only with <see cref="SymmetricKeyEncSessionPacket.Version6"/> or <see cref="PublicKeyEncSessionPacket.Version6"/>.
+	/// </summary>
 	public const int Version2 = 2;
 
 	internal int version;
@@ -37,7 +35,7 @@ public partial class SymmetricEncIntegrityPacket : InputStreamPacket, IBcpgHeade
 	internal SymmetricEncIntegrityPacket(BcpgInputStream @in) : this(@in, false) {
 	}
 
-	internal SymmetricEncIntegrityPacket(BcpgInputStream @in, bool newPacketFormat) : base(@in, IPacketTags.SYM_ENC_INTEGRITY_PRO, newPacketFormat) {
+	internal SymmetricEncIntegrityPacket(BcpgInputStream @in, bool newPacketFormat) : base(@in, IPacketTags.SymEncIntegrityPro, newPacketFormat) {
 		version = @in.Read();
 		// V2 packet has additional fields
 		if (version == Version2) {
@@ -59,14 +57,12 @@ public partial class SymmetricEncIntegrityPacket : InputStreamPacket, IBcpgHeade
 		}
 	}
 
-	/*
-	 * @deprecated use createVersion1Packet()
-	 */
-	public SymmetricEncIntegrityPacket() : base(null, IPacketTags.SYM_ENC_INTEGRITY_PRO) {
+	/// <remarks>Deprecated. use createVersion1Packet()</remarks>
+	public SymmetricEncIntegrityPacket() : base(null, IPacketTags.SymEncIntegrityPro) {
 		version = Version1;
 	}
 
-	private SymmetricEncIntegrityPacket(int version, int algorithm, int aeadAlgorithm, int chunkSize, byte[] salt) : base(null, IPacketTags.SYM_ENC_INTEGRITY_PRO) {
+	private SymmetricEncIntegrityPacket(int version, int algorithm, int aeadAlgorithm, int chunkSize, byte[] salt) : base(null, IPacketTags.SymEncIntegrityPro) {
 		this.version = version;
 		this.cipherAlgorithm = algorithm;
 		this.aeadAlgorithm = aeadAlgorithm;
@@ -89,7 +85,7 @@ public partial class SymmetricEncIntegrityPacket : InputStreamPacket, IBcpgHeade
 	}
 
 	public virtual int GetType() {
-		return IPacketTags.SYM_ENC_INTEGRITY_PRO;
+		return IPacketTags.SymEncIntegrityPro;
 	}
 
 	public virtual void Encode(BcpgOutputStream bcpgOut) {
@@ -102,57 +98,60 @@ public partial class SymmetricEncIntegrityPacket : InputStreamPacket, IBcpgHeade
 		}
 	}
 
-	/*
-	 * Return the cipher algorithm.
-	 * V2 SEIPD packet only.
-	 *
-	 * @return cipher algorithm
-	 */
-	public virtual int GetCipherAlgorithm() {
-		return cipherAlgorithm;
+	/// <summary>
+	/// Return the cipher algorithm.
+	/// V2 SEIPD packet only.
+	/// </summary>
+	/// <value>cipher algorithm</value>
+	public virtual int CipherAlgorithm {
+		get {
+			return cipherAlgorithm;
+		}
 	}
 
-	/*
-	 * Return the AEAD algorithm.
-	 * V2 SEIPD packet only.
-	 *
-	 * @return AEAD algorithm
-	 */
-	public virtual int GetAeadAlgorithm() {
-		return aeadAlgorithm;
+	/// <summary>
+	/// Return the AEAD algorithm.
+	/// V2 SEIPD packet only.
+	/// </summary>
+	/// <value>AEAD algorithm</value>
+	public virtual int AeadAlgorithm {
+		get {
+			return aeadAlgorithm;
+		}
 	}
 
-	/*
-	 * Return the chunksize for the AEAD construction.
-	 * V2 SEIPD packet only.
-	 *
-	 * @return chunksize
-	 */
-	public virtual int GetChunkSize() {
-		return chunkSize;
+	/// <summary>
+	/// Return the chunksize for the AEAD construction.
+	/// V2 SEIPD packet only.
+	/// </summary>
+	/// <value>chunksize</value>
+	public virtual int ChunkSize {
+		get {
+			return chunkSize;
+		}
 	}
 
-	/*
-	 * Return the AEAD additional authenticated data, which is also used as HKDF info.
-	 * V2 SEIPD packet only.
-	 *
-	 * @return aadata
-	 */
+	/// <summary>
+	/// Return the AEAD additional authenticated data, which is also used as HKDF info.
+	/// V2 SEIPD packet only.
+	/// </summary>
+	/// <returns>aadata</returns>
 	public virtual byte[] GetAAData() {
-		return CreateAAData(Version, GetCipherAlgorithm(), GetAeadAlgorithm(), GetChunkSize());
+		return CreateAAData(Version, CipherAlgorithm, AeadAlgorithm, ChunkSize);
 	}
 
 	public static byte[] CreateAAData(int version, int cipherAlgorithm, int aeadAlgorithm, int chunkSize) {
-		return new byte[] { unchecked((byte)(0xC0 | IPacketTags.SYM_ENC_INTEGRITY_PRO)), (byte)(version & 0xff), (byte)(cipherAlgorithm & 0xff), (byte)(aeadAlgorithm & 0xff), (byte)(chunkSize & 0xff) };
+		return new byte[] { unchecked((byte)(0xC0 | IPacketTags.SymEncIntegrityPro)), (byte)(version & 0xff), (byte)(cipherAlgorithm & 0xff), (byte)(aeadAlgorithm & 0xff), (byte)(chunkSize & 0xff) };
 	}
 
-	/*
-	 * Return the salt used to derive the message key.
-	 * V2 SEIPD packet only.
-	 *
-	 * @return salt
-	 */
-	public virtual byte[] GetSalt() {
-		return Arrays.CopyOf(salt, salt.Length);
+	/// <summary>
+	/// Return the salt used to derive the message key.
+	/// V2 SEIPD packet only.
+	/// </summary>
+	/// <value>salt</value>
+	public virtual byte[] Salt {
+		get {
+			return Arrays.CopyOf(salt, salt.Length);
+		}
 	}
 }

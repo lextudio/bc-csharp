@@ -26,32 +26,43 @@ public partial class CramerShoupPrivateKeyParameters : CramerShoupKeyParameters 
 		this.z = z;
 	}
 
-	public virtual BigInteger GetX1() {
-		return x1;
+	public virtual BigInteger X1 {
+		get {
+			return x1;
+		}
 	}
 
-	public virtual BigInteger GetX2() {
-		return x2;
+	public virtual BigInteger X2 {
+		get {
+			return x2;
+		}
 	}
 
-	public virtual BigInteger GetY1() {
-		return y1;
+	public virtual BigInteger Y1 {
+		get {
+			return y1;
+		}
 	}
 
-	public virtual BigInteger GetY2() {
-		return y2;
+	public virtual BigInteger Y2 {
+		get {
+			return y2;
+		}
 	}
 
-	public virtual BigInteger GetZ() {
-		return z;
+	public virtual BigInteger Z {
+		get {
+			return z;
+		}
 	}
 
-	public virtual void SetPk(CramerShoupPublicKeyParameters pk) {
-		this.pk = pk;
-	}
-
-	public virtual CramerShoupPublicKeyParameters GetPk() {
-		return pk;
+	public virtual CramerShoupPublicKeyParameters Pk {
+		get {
+			return pk;
+		}
+		set {
+			this.pk = value;
+		}
 	}
 
 	public override int GetHashCode() {
@@ -63,6 +74,6 @@ public partial class CramerShoupPrivateKeyParameters : CramerShoupKeyParameters 
 			return false;
 		}
 		CramerShoupPrivateKeyParameters other = (CramerShoupPrivateKeyParameters)obj;
-		return other.GetX1().Equals(this.x1) && other.GetX2().Equals(this.x2) && other.GetY1().Equals(this.y1) && other.GetY2().Equals(this.y2) && other.GetZ().Equals(this.z) && base.Equals(obj);
+		return other.X1.Equals(this.x1) && other.X2.Equals(this.x2) && other.Y1.Equals(this.y1) && other.Y2.Equals(this.y2) && other.Z.Equals(this.z) && base.Equals(obj);
 	}
 }

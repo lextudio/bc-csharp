@@ -27,8 +27,8 @@ namespace Org.BouncyCastle.Crypto.Agreement.Kdf
             if (!(param is KdfParameters kdfParameters))
                 throw new ArgumentException("KDF parameters required for ConcatenationKdfGenerator");
 
-            byte[] sharedSecret = kdfParameters.GetSharedSecret();
-            byte[] otherInfo = kdfParameters.GetIV();
+            byte[] sharedSecret = kdfParameters.SharedSecret;
+            byte[] otherInfo = kdfParameters.IV;
 
             m_buffer = new byte[4 + sharedSecret.Length + (otherInfo == null ? 0 : otherInfo.Length) + m_hLen];
             sharedSecret.CopyTo(m_buffer, 4);

@@ -7,22 +7,18 @@ using IAsn1Encoding = Org.BouncyCastle.Asn1.IAsn1Encoding;
 using ResponderID = Org.BouncyCastle.Asn1.Ocsp.ResponderID;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-/*
- * RFC 3546 3.6
- */
+/// <summary>RFC 3546 3.6</summary>
 public partial class OcspStatusRequest {
 	protected Vector<object> responderIDList;
 
 	protected Extensions requestExtensions;
 
-	/*
-	 * @param responderIDList
-	 *            a {@link Vector} of {@link ResponderID}, specifying the list of trusted OCSP
-	 *            responders. An empty list has the special meaning that the responders are
-	 *            implicitly known to the server - e.g., by prior arrangement.
-	 * @param requestExtensions
-	 *            OCSP request extensions. A null value means that there are no extensions.
-	 */
+	/// <param name="responderIDList">
+	/// a <c>Vector</c> of <see cref="ResponderID"/>, specifying the list of trusted OCSP
+	///            responders. An empty list has the special meaning that the responders are
+	///            implicitly known to the server - e.g., by prior arrangement.
+	/// </param>
+	/// <param name="requestExtensions">OCSP request extensions. A null value means that there are no extensions.</param>
 	public OcspStatusRequest(System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.Ocsp.ResponderID> responderIDList, global::Org.BouncyCastle.Asn1.X509.X509Extensions requestExtensions) {
 		Vector<object> responderIDList_ = Org.BouncyCastle.Sharpen.NetCollections.From(responderIDList, (Vector<object>)null);
 		Extensions requestExtensions_ = Extensions.GetInstance(requestExtensions);
@@ -30,31 +26,23 @@ public partial class OcspStatusRequest {
 		this.requestExtensions = requestExtensions_;
 	}
 
-	/*
-	 * @return a {@link Vector} of {@link ResponderID}
-	 */
+	/// <returns>a <c>Vector</c> of <see cref="ResponderID"/></returns>
 	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Asn1.Ocsp.ResponderID> ResponderIDList {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Asn1.Ocsp.ResponderID>(responderIDList);
 		}
 	}
 
-	/*
-	 * @return OCSP request extensions
-	 */
+	/// <returns>OCSP request extensions</returns>
 	public virtual global::Org.BouncyCastle.Asn1.X509.X509Extensions RequestExtensions {
 		get {
 			return global::Org.BouncyCastle.Asn1.X509.X509Extensions.GetInstance(requestExtensions);
 		}
 	}
 
-	/*
-	 * Encode this {@link OCSPStatusRequest} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="OcspStatusRequest"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public virtual void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		if (responderIDList == null || responderIDList.IsEmpty()) {
@@ -64,7 +52,7 @@ public partial class OcspStatusRequest {
 			ByteArrayOutputStream buf = new ByteArrayOutputStream();
 			for (int i = 0; i < responderIDList.Size(); ++i) {
 				ResponderID responderID = (ResponderID)responderIDList.ElementAt(i);
-				byte[] derEncoding = responderID.GetEncoded(IAsn1Encoding.DER);
+				byte[] derEncoding = responderID.GetEncoded(IAsn1Encoding.Der);
 				TlsUtilities.WriteOpaque16(derEncoding, buf);
 			}
 			TlsUtilities.CheckUint16(buf.Size());
@@ -75,21 +63,17 @@ public partial class OcspStatusRequest {
 			TlsUtilities.WriteUint16(0, output_);
 		}
 		else {
-			byte[] derEncoding = requestExtensions.GetEncoded(IAsn1Encoding.DER);
+			byte[] derEncoding = requestExtensions.GetEncoded(IAsn1Encoding.Der);
 			TlsUtilities.CheckUint16(derEncoding.Length);
 			TlsUtilities.WriteUint16(derEncoding.Length, output_);
 			output_.Write(derEncoding);
 		}
 	}
 
-	/*
-	 * Parse an {@link OCSPStatusRequest} from an {@link InputStream}.
-	 *
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return an {@link OCSPStatusRequest} object.
-	 * @throws IOException
-	 */
+	/// <summary>Parse an <see cref="OcspStatusRequest"/> from an <c>InputStream</c>.</summary>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>an <see cref="OcspStatusRequest"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static OcspStatusRequest Parse(System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		Vector<object> responderIDList = new Vector<object>();

@@ -6,17 +6,15 @@ using Mod = Org.BouncyCastle.Math.Raw.Mod;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * BigInteger utilities.
- */
+/// <summary>BigInteger utilities.</summary>
 public sealed partial class BigIntegers {
 	public static readonly BigInteger Zero = BigInteger.ValueOf(0);
 
 	public static readonly BigInteger One = BigInteger.ValueOf(1);
 
-	public static readonly BigInteger TWO = BigInteger.ValueOf(2);
+	public static readonly BigInteger Two = BigInteger.ValueOf(2);
 
-	public static readonly BigInteger THREE = BigInteger.ValueOf(3);
+	public static readonly BigInteger Three = BigInteger.ValueOf(3);
 
 	private const int MAX_ITERATIONS = 1000;
 
@@ -25,12 +23,9 @@ public sealed partial class BigIntegers {
 	private static readonly BigInteger SMALL_PRIMES_PRODUCT = new BigInteger("17b15f270460ec0c572736ed1a6c0e2486bfbba511125e2b3aea2eb072d86b322" + "244d85a1b287f5ec78edba5336836bc85c4eb7751f354aec8934acad6b94d6c02" + "6bdb5b93c297f050b377d12fee9b82210a0a84d8175a1448716b55514bbf26c48" + "33eb233d324f7912b95e2238c0bf9486271161eb6cd2d655fc43093333ef4e3e1", 16);
 
 	//    private static final int SMALL_PRIMES_MAX = 751;
-	/*
-	 * Return the passed in value as an unsigned byte array.
-	 *
-	 * @param value the value to be converted.
-	 * @return a byte array without a leading zero byte if present in the signed encoding.
-	 */
+	/// <summary>Return the passed in value as an unsigned byte array.</summary>
+	/// <param name="value">the value to be converted.</param>
+	/// <returns>a byte array without a leading zero byte if present in the signed encoding.</returns>
 	public static byte[] AsUnsignedByteArray(BigInteger value) {
 		byte[] bytes = value.ToByteArray();
 		if (bytes[0] == 0 && bytes.Length != 1) {
@@ -41,14 +36,13 @@ public sealed partial class BigIntegers {
 		return bytes;
 	}
 
-	/*
-	 * Return the passed in value as an unsigned byte array of the specified length, padded with
-	 * leading zeros as necessary..
-	 *
-	 * @param length the fixed length of the result
-	 * @param value  the value to be converted.
-	 * @return a byte array padded to a fixed length with leading zeros.
-	 */
+	/// <summary>
+	/// Return the passed in value as an unsigned byte array of the specified length, padded with
+	/// leading zeros as necessary..
+	/// </summary>
+	/// <param name="length">the fixed length of the result</param>
+	/// <param name="value">the value to be converted.</param>
+	/// <returns>a byte array padded to a fixed length with leading zeros.</returns>
 	public static byte[] AsUnsignedByteArray(int length, BigInteger value) {
 		byte[] bytes = value.ToByteArray();
 		if (bytes.Length == length) {
@@ -64,15 +58,14 @@ public sealed partial class BigIntegers {
 		return tmp;
 	}
 
-	/*
-	 * Write the passed in value as unsigned bytes to the specified buffer range, padded with
-	 * leading zeros as necessary.
-	 *
-	 * @param value the value to be converted.
-	 * @param buf   the buffer to which the value is written.
-	 * @param off   the start offset in array <code>buf</code> at which the data is written.
-	 * @param len   the fixed length of data written (possibly padded with leading zeros).
-	 */
+	/// <summary>
+	/// Write the passed in value as unsigned bytes to the specified buffer range, padded with
+	/// leading zeros as necessary.
+	/// </summary>
+	/// <param name="value">the value to be converted.</param>
+	/// <param name="buf">the buffer to which the value is written.</param>
+	/// <param name="off">the start offset in array <c>buf</c> at which the data is written.</param>
+	/// <param name="len">the fixed length of data written (possibly padded with leading zeros).</param>
 	public static void AsUnsignedByteArray(BigInteger value, byte[] buf, int off, int len) {
 		byte[] bytes = value.ToByteArray();
 		if (bytes.Length == len) {
@@ -89,14 +82,11 @@ public sealed partial class BigIntegers {
 		JavaSystem.Arraycopy(bytes, start, buf, off + padLen, count);
 	}
 
-	/*
-	 * Return a random BigInteger not less than 'min' and not greater than 'max'
-	 *
-	 * @param min    the least value that may be generated
-	 * @param max    the greatest value that may be generated
-	 * @param random the source of randomness
-	 * @return a random BigInteger value in the range [min,max]
-	 */
+	/// <summary>Return a random BigInteger not less than 'min' and not greater than 'max'</summary>
+	/// <param name="min">the least value that may be generated</param>
+	/// <param name="max">the greatest value that may be generated</param>
+	/// <param name="random">the source of randomness</param>
+	/// <returns>a random BigInteger value in the range [min,max]</returns>
 	public static BigInteger CreateRandomInRange(BigInteger min, BigInteger max, SecureRandom random) {
 		int cmp = min.CompareTo(max);
 		if (cmp >= 0) {
@@ -163,32 +153,35 @@ public sealed partial class BigIntegers {
 		return x.LongValue();
 	}
 
-	/*
-	 * Compare two non-negative values for equality without an early exit. Both are laid out as
-	 * unsigned big-endian byte arrays of the fixed public length {@code maxLen} before the
-	 * comparison, so the comparison itself is length-uniform.
-	 * <p>
-	 * Fixed-width encoding drops the two's-complement sign byte that {@link BigInteger#toByteArray()}
-	 * prepends when the most-significant bit is set: without that, two values could serialise to
-	 * different lengths (e.g. 256 vs 257 bytes for a 2048-bit value) purely according to that high
-	 * bit, and the variable-time comparison would leak it. This is not perfectly constant-time -
-	 * {@code java.math.BigInteger} has no constant-time serialisation, so the underlying
-	 * {@code toByteArray()} still runs in time proportional to each value's magnitude - but the
-	 * comparison no longer differs in length on the value's high bit. Intended for secret key
-	 * material (RSA {@code d} and the CRT factors, DSA/DH/ElGamal/GOST {@code x}, EC {@code d}),
-	 * which are all non-negative; the temporary unsigned encodings holding that secret material are
-	 * zeroed before returning.
-	 * <p>
-	 * Both arguments must be non-null and non-negative; a negative value does not produce a meaningful
-	 * result (and may throw {@link IllegalArgumentException}), and a null value throws
-	 * {@link NullPointerException}.
-	 *
-	 * @param maxLen the public unsigned byte length both values are encoded to (e.g. from a group
-	 *               order or modulus).
-	 * @param a      the first value, non-null and non-negative.
-	 * @param b      the second value, non-null and non-negative.
-	 * @return true if {@code a} and {@code b} are numerically equal, false otherwise.
-	 */
+	/// <summary>
+	/// Compare two non-negative values for equality without an early exit. Both are laid out as
+	/// unsigned big-endian byte arrays of the fixed public length <c>maxLen</c> before the
+	/// comparison, so the comparison itself is length-uniform.
+	/// </summary>
+	/// <param name="maxLen">
+	/// the public unsigned byte length both values are encoded to (e.g. from a group
+	///               order or modulus).
+	/// </param>
+	/// <param name="a">the first value, non-null and non-negative.</param>
+	/// <param name="b">the second value, non-null and non-negative.</param>
+	/// <returns>true if <c>a</c> and <c>b</c> are numerically equal, false otherwise.</returns>
+	/// <remarks>
+	/// <para>
+	/// Fixed-width encoding drops the two's-complement sign byte that <c>BigInteger.toByteArray()</c>
+	/// prepends when the most-significant bit is set: without that, two values could serialise to
+	/// different lengths (e.g. 256 vs 257 bytes for a 2048-bit value) purely according to that high
+	/// bit, and the variable-time comparison would leak it. This is not perfectly constant-time -
+	/// <c>java.math.BigInteger</c> has no constant-time serialisation, so the underlying
+	/// <c>toByteArray()</c> still runs in time proportional to each value's magnitude - but the
+	/// comparison no longer differs in length on the value's high bit. Intended for secret key
+	/// material (RSA <c>d</c> and the CRT factors, DSA/DH/ElGamal/GOST <c>x</c>, EC <c>d</c>),
+	/// which are all non-negative; the temporary unsigned encodings holding that secret material are
+	/// zeroed before returning.
+	/// </para><para>
+	/// Both arguments must be non-null and non-negative; a negative value does not produce a meaningful
+	/// result (and may throw <c>IllegalArgumentException</c>), and a null value throws
+	/// <c>NullPointerException</c>.</para>
+	/// </remarks>
 	public static bool AreSecretValuesEqual(int maxLen, BigInteger a, BigInteger b) {
 		byte[] aEnc = AsUnsignedByteArray(maxLen, a);
 		byte[] bEnc = AsUnsignedByteArray(maxLen, b);
@@ -210,23 +203,22 @@ public sealed partial class BigIntegers {
 		return !ModOddIsCoprimeVar(x, y);
 	}
 
-	/*
-	 * Return (X + Y) mod M for X and Y already in the range [0, M). The sum is formed at a fixed
-	 * width and reduced by subtracting M unconditionally and then keeping or discarding the result
-	 * with a mask, so neither the running time nor the memory access pattern depends on the values.
-	 * <p>
-	 * Use this rather than {@code X.add(Y).mod(M)} when either operand is secret. A reduction
-	 * short-circuits when the value it is given is already less than the modulus, so a sum that
-	 * crosses the top of M is distinguishable from one that does not. Where the other operand is
-	 * public that difference is a threshold predicate on the secret one, and a public operand the
-	 * caller does not control turns repeated observations into a search over the secret.
-	 * </p>
-	 *
-	 * @param M the modulus, which must be positive.
-	 * @param X a value in the range [0, M).
-	 * @param Y a value in the range [0, M).
-	 * @return (X + Y) mod M.
-	 */
+	/// <summary>
+	/// Return (X + Y) mod M for X and Y already in the range [0, M). The sum is formed at a fixed
+	/// width and reduced by subtracting M unconditionally and then keeping or discarding the result
+	/// with a mask, so neither the running time nor the memory access pattern depends on the values.
+	/// </summary>
+	/// <param name="M">the modulus, which must be positive.</param>
+	/// <param name="X">a value in the range [0, M).</param>
+	/// <param name="Y">a value in the range [0, M).</param>
+	/// <returns>(X + Y) mod M.</returns>
+	/// <remarks>
+	/// Use this rather than <c>X.add(Y).mod(M)</c> when either operand is secret. A reduction
+	/// short-circuits when the value it is given is already less than the modulus, so a sum that
+	/// crosses the top of M is distinguishable from one that does not. Where the other operand is
+	/// public that difference is a threshold predicate on the secret one, and a public operand the
+	/// caller does not control turns repeated observations into a search over the secret.
+	/// </remarks>
 	public static BigInteger ModAdd(BigInteger M, BigInteger X, BigInteger Y) {
 		if (M.Signum() != 1) {
 			throw new System.ArithmeticException("BigInteger: modulus not positive");
@@ -251,23 +243,22 @@ public sealed partial class BigIntegers {
 		return Nat.ToBigInteger(len, (uint[])(object)(z));
 	}
 
-	/*
-	 * Return (X - Y) mod M for X and Y already in the range [0, M). The difference is formed at a
-	 * fixed width and brought back into range by adding M unconditionally and then keeping or
-	 * discarding the result with a mask, so neither the running time nor the memory access pattern
-	 * depends on the values.
-	 * <p>
-	 * Use this rather than {@code X.subtract(Y).mod(M)} when either operand is secret. A negative
-	 * value costs the reduction more work than a non-negative one, so whether the difference
-	 * underflowed is distinguishable, and that is a comparison between the two operands - which,
-	 * where one of them is public, is a threshold predicate on the secret one.
-	 * </p>
-	 *
-	 * @param M the modulus, which must be positive.
-	 * @param X a value in the range [0, M).
-	 * @param Y a value in the range [0, M).
-	 * @return (X - Y) mod M.
-	 */
+	/// <summary>
+	/// Return (X - Y) mod M for X and Y already in the range [0, M). The difference is formed at a
+	/// fixed width and brought back into range by adding M unconditionally and then keeping or
+	/// discarding the result with a mask, so neither the running time nor the memory access pattern
+	/// depends on the values.
+	/// </summary>
+	/// <param name="M">the modulus, which must be positive.</param>
+	/// <param name="X">a value in the range [0, M).</param>
+	/// <param name="Y">a value in the range [0, M).</param>
+	/// <returns>(X - Y) mod M.</returns>
+	/// <remarks>
+	/// Use this rather than <c>X.subtract(Y).mod(M)</c> when either operand is secret. A negative
+	/// value costs the reduction more work than a non-negative one, so whether the difference
+	/// underflowed is distinguishable, and that is a comparison between the two operands - which,
+	/// where one of them is public, is a threshold predicate on the secret one.
+	/// </remarks>
 	public static BigInteger ModSubtract(BigInteger M, BigInteger X, BigInteger Y) {
 		if (M.Signum() != 1) {
 			throw new System.ArithmeticException("BigInteger: modulus not positive");
@@ -293,28 +284,29 @@ public sealed partial class BigIntegers {
 		return Nat.ToBigInteger(len, (uint[])(object)(z));
 	}
 
-	/*
-	 * Return (X * Y) mod M for an odd M and X, Y already in the range [0, M), by Montgomery
-	 * multiplication over a fixed number of words. Every loop runs a value-independent number of
-	 * times and no index depends on the operands.
-	 * <p>
-	 * Use this rather than {@code X.multiply(Y).mod(M)} when either operand is secret. The product
-	 * is up to twice the width of M, so the reduction is a real division rather than the single
-	 * conditional subtraction {@link #modAdd(BigInteger, BigInteger, BigInteger)} needs, and how
-	 * much work it does depends on the quotient - which is to say on the operands.
-	 * </p><p>
-	 * The quantities derived from M alone (R squared mod M, where R is 2 raised to the width of M
-	 * rounded up to a word boundary, and the reduction multiplier) are computed with BigInteger,
-	 * since M is the public modulus, and retained from one call to the next - callers run whole
-	 * chains of order arithmetic against one group order. Whether a call reuses them depends only
-	 * on the modulus.
-	 * </p>
-	 *
-	 * @param M the modulus, which must be odd and positive.
-	 * @param X a value in the range [0, M).
-	 * @param Y a value in the range [0, M).
-	 * @return (X * Y) mod M.
-	 */
+	/// <summary>
+	/// Return (X * Y) mod M for an odd M and X, Y already in the range [0, M), by Montgomery
+	/// multiplication over a fixed number of words. Every loop runs a value-independent number of
+	/// times and no index depends on the operands.
+	/// </summary>
+	/// <param name="M">the modulus, which must be odd and positive.</param>
+	/// <param name="X">a value in the range [0, M).</param>
+	/// <param name="Y">a value in the range [0, M).</param>
+	/// <returns>(X * Y) mod M.</returns>
+	/// <remarks>
+	/// <para>
+	/// Use this rather than <c>X.multiply(Y).mod(M)</c> when either operand is secret. The product
+	/// is up to twice the width of M, so the reduction is a real division rather than the single
+	/// conditional subtraction <see cref="BigIntegers.ModAdd"/> needs, and how
+	/// much work it does depends on the quotient - which is to say on the operands.
+	/// </para><para>
+	/// The quantities derived from M alone (R squared mod M, where R is 2 raised to the width of M
+	/// rounded up to a word boundary, and the reduction multiplier) are computed with BigInteger,
+	/// since M is the public modulus, and retained from one call to the next - callers run whole
+	/// chains of order arithmetic against one group order. Whether a call reuses them depends only
+	/// on the modulus.
+	/// </para>
+	/// </remarks>
 	public static BigInteger ModMult(BigInteger M, BigInteger X, BigInteger Y) {
 		if (!M.TestBit(0)) {
 			throw new System.ArgumentException("'M' must be odd");
@@ -345,11 +337,11 @@ public sealed partial class BigIntegers {
 		return Nat.ToBigInteger(len, (uint[])(object)(z));
 	}
 
-	/*
-	 * The modulus-only quantities of {@link #modMult(BigInteger, BigInteger, BigInteger)}, held
-	 * behind a volatile reference as a single-entry cache. The holder is immutable, so a reader
-	 * sees either nothing or a complete entry, and a miss just recomputes.
-	 */
+	/// <summary>
+	/// The modulus-only quantities of <see cref="BigIntegers.ModMult"/>, held
+	/// behind a volatile reference as a single-entry cache. The holder is immutable, so a reader
+	/// sees either nothing or a complete entry, and a miss just recomputes.
+	/// </summary>
 	internal sealed partial class MontgomeryConstants {
 		internal readonly BigInteger m;
 
@@ -366,12 +358,12 @@ public sealed partial class BigIntegers {
 
 	private static volatile BigIntegers.MontgomeryConstants montgomeryConstants;
 
-	/*
-	 * Coarsely-integrated operand scanning: returns X * Y * R^-1 mod M in [0, M) for X, Y in
-	 * [0, M). The accumulator carries two words of headroom above M so that every carry is
-	 * absorbed by a fixed sequence of adds rather than by a ripple whose length would depend on
-	 * the values.
-	 */
+	/// <summary>
+	/// Coarsely-integrated operand scanning: returns X * Y * R^-1 mod M in [0, M) for X, Y in
+	/// [0, M). The accumulator carries two words of headroom above M so that every carry is
+	/// absorbed by a fixed sequence of adds rather than by a ripple whose length would depend on
+	/// the values.
+	/// </summary>
 	private static int[] MontgomeryMultiply(int len, int[] x, int[] y, int[] m, int mDash) {
 		int[] t = new int[len + 2];
 		for (int i = 0; i < len; ++i) {
@@ -402,27 +394,26 @@ public sealed partial class BigIntegers {
 		return t;
 	}
 
-	/*
-	 * Return X<sup>E</sup> mod M for an odd M greater than 1.
-	 * <p>
-	 * The arithmetic is done in Montgomery form on word arrays whose length is fixed by the size of
-	 * M, with a fixed 4-bit window over every bit of the exponent's word length. Each window's table
-	 * entry is selected by reading all sixteen entries, and every product ends with a masked final
-	 * subtraction, so the sequence of operations and memory accesses depends only on the sizes of
-	 * M and E, not on their values or on the value of X. The bit length of E, and so its word
-	 * length, is still visible.
-	 * </p>
-	 * <p>
-	 * X may be any non-negative value. One with fewer bits than M.bitLength() plus the word length
-	 * used for M (for example an RSA ciphertext reduced by one of the primes) is reduced within the
-	 * same arithmetic; a larger X is first reduced with {@link BigInteger#mod(BigInteger)}.
-	 * </p>
-	 *
-	 * @param M the modulus, odd and greater than 1.
-	 * @param X the base, non-negative.
-	 * @param E the exponent, non-negative.
-	 * @return X<sup>E</sup> mod M.
-	 */
+	/// <summary>Return XE mod M for an odd M greater than 1.</summary>
+	/// <param name="M">the modulus, odd and greater than 1.</param>
+	/// <param name="X">the base, non-negative.</param>
+	/// <param name="E">the exponent, non-negative.</param>
+	/// <returns>XE mod M.</returns>
+	/// <remarks>
+	/// <para>
+	/// The arithmetic is done in Montgomery form on word arrays whose length is fixed by the size of
+	/// M, with a fixed 4-bit window over every bit of the exponent's word length. Each window's table
+	/// entry is selected by reading all sixteen entries, and every product ends with a masked final
+	/// subtraction, so the sequence of operations and memory accesses depends only on the sizes of
+	/// M and E, not on their values or on the value of X. The bit length of E, and so its word
+	/// length, is still visible.
+	/// </para>
+	/// <para>
+	/// X may be any non-negative value. One with fewer bits than M.bitLength() plus the word length
+	/// used for M (for example an RSA ciphertext reduced by one of the primes) is reduced within the
+	/// same arithmetic; a larger X is first reduced with <c>BigInteger.mod(BigInteger)</c>.
+	/// </para>
+	/// </remarks>
 	public static BigInteger ModOddPow(BigInteger M, BigInteger X, BigInteger E) {
 		if (!M.TestBit(0) || M.CompareTo(One) <= 0) {
 			throw new System.ArgumentException("'M' must be odd and greater than 1");
@@ -504,10 +495,10 @@ public sealed partial class BigIntegers {
 		MontMul(len, acc, unit, m, mDash, t, z);
 	}
 
-	/*
-	 * z = x * y * R^-1 mod M in [0, M) for x, y in [0, M), with 2M < R. The words of t are the
-	 * workspace; z may be x or y.
-	 */
+	/// <summary>
+	/// z = x * y * R^-1 mod M in [0, M) for x, y in [0, M), with 2M &lt; R. The words of t are the
+	/// workspace; z may be x or y.
+	/// </summary>
 	private static void MontMul(int len, int[] x, int[] y, int[] m, int mDash, int[] t, int[] z) {
 		for (int j = 0; j <= len; ++j) {
 			t[j] = 0;
@@ -537,20 +528,20 @@ public sealed partial class BigIntegers {
 		MontFinalSub(len, t, 0, m, z);
 	}
 
-	/*
-	 * z = x * x * R^-1 mod M in [0, M) for x in [0, M), using tt (2 * len + 1 words) as workspace;
-	 * z may be x.
-	 */
+	/// <summary>
+	/// z = x * x * R^-1 mod M in [0, M) for x in [0, M), using tt (2 * len + 1 words) as workspace;
+	/// z may be x.
+	/// </summary>
 	private static void MontSquare(int len, int[] x, int[] m, int mDash, int[] tt, int[] z) {
 		Nat.Square(len, (uint[])(object)(x), (uint[])(object)(tt));
 		tt[len << 1] = 0;
 		MontReduce(len, tt, m, mDash, z);
 	}
 
-	/*
-	 * z = tt * R^-1 mod M in [0, M) for tt (2 * len + 1 words, top word zero) below M * R. The
-	 * contents of tt are overwritten.
-	 */
+	/// <summary>
+	/// z = tt * R^-1 mod M in [0, M) for tt (2 * len + 1 words, top word zero) below M * R. The
+	/// contents of tt are overwritten.
+	/// </summary>
 	private static void MontReduce(int len, int[] tt, int[] m, int mDash, int[] z) {
 		long hi = 0;
 		for (int i = 0; i < len; ++i) {
@@ -570,9 +561,7 @@ public sealed partial class BigIntegers {
 		MontFinalSub(len, tt, len, m, z);
 	}
 
-	/*
-	 * z = t - M if t >= M, else t, for the (len + 1)-word t at tOff below 2M.
-	 */
+	/// <summary>z = t - M if t &gt;= M, else t, for the (len + 1)-word t at tOff below 2M.</summary>
 	private static void MontFinalSub(int len, int[] t, int tOff, int[] m, int[] z) {
 		int top = t[tOff + len];
 		int borrow = Nat.Sub(len, (uint[])(object)(t), tOff, (uint[])(object)(m), 0, (uint[])(object)(z), 0);
@@ -680,87 +669,80 @@ public sealed partial class BigIntegers {
 		return (n.BitLength() + 7) / 8;
 	}
 
-	/*
-	 * Return a positive BigInteger in the range of 0 to 2**bitLength - 1.
-	 *
-	 * @param bitLength maximum bit length for the generated BigInteger.
-	 * @param random    a source of randomness.
-	 * @return a positive BigInteger
-	 */
+	/// <summary>Return a positive BigInteger in the range of 0 to 2**bitLength - 1.</summary>
+	/// <param name="bitLength">maximum bit length for the generated BigInteger.</param>
+	/// <param name="random">a source of randomness.</param>
+	/// <returns>a positive BigInteger</returns>
 	public static BigInteger CreateRandomBigInteger(int bitLength, SecureRandom random) {
 		return new BigInteger(1, CreateRandom(bitLength, random));
 	}
 
-	/*
-	 * Return a private exponent randomised for use in a variable-time modular exponentiation.
-	 * <p>
-	 * {@link BigInteger#modPow(BigInteger, BigInteger)} carries no constant-time guarantee and its
-	 * running time varies with the exponent, so where an exponent carries long-term secret material
-	 * and the base is chosen by a peer, the exponent should be randomised before each use. This
-	 * returns <code>exponent + c * groupOrder</code> for a small random <code>c</code>, which does
-	 * not change the result of the exponentiation because
-	 * <code>base<sup>groupOrder</sup> = 1</code>.
-	 * <p>
-	 * <b>The caller owns that premise, and it is the easy thing to get wrong.</b> The order must be
-	 * one the base <em>actually</em> has:
-	 * <ul>
-	 * <li>Pass the <b>subgroup order q</b> only when the base is known to lie in that subgroup - a
-	 * domain generator <code>g</code> chosen with <code>g<sup>q</sup> = 1</code>, or a peer value that
-	 * has been verified with <code>v<sup>q</sup> = 1</code>.</li>
-	 * <li>Pass <b>p-1</b> for a caller- or peer-supplied base that has only been range-checked. Any
-	 * value coprime to a prime p satisfies <code>base<sup>p-1</sup> = 1</code> by Fermat, so this
-	 * always holds.</li>
-	 * <li>Pass <b>phi(n)</b> for a composite modulus, which only the private-key holder can do.</li>
-	 * </ul>
-	 * Passing q for a base outside the order-q subgroup silently returns the wrong answer for an odd
-	 * multiple - for a safe prime that is roughly half of the range-valid bases - and no known-answer
-	 * test will catch it, since the randomisation is otherwise result-preserving.
-	 * <p>
-	 * <b>What this does and does not buy.</b> The multiple is small - between 128 and 255 times
-	 * groupOrder, drawn from seven random bits - so it lengthens the exponent by exactly eight bits
-	 * rather than doubling the work, and every call raises a different exponent of the same length.
-	 * That is aimed squarely at what {@link BigInteger#modPow(BigInteger, BigInteger)} leaks about
-	 * the exponent it is handed: the bit length and the bit pattern, which drive the number of
-	 * squarings and multiplications. After blinding, no single operation is performed on the private
-	 * exponent itself, so an adversary reading one trace - or a handful - no longer reads its bits.
-	 * <p>
-	 * It is not, however, a constant-time exponentiation, and it is not a substitute for one. Two
-	 * limits are worth being explicit about:
-	 * <ul>
-	 * <li>Seven bits give only 128 distinct blinded exponents for a given exponent and order. An
-	 * adversary who can measure <em>many</em> operations under the same long-term exponent can
-	 * average over that space, which is small enough to enumerate. This raises the cost of a
-	 * repeated-measurement attack; it does not remove it. Where an exponent is long lived and the
-	 * operation can be triggered and timed at will - static-static agreement, or signing on
-	 * demand - treat that as the residual risk, and prefer a primitive with a real constant-time
-	 * guarantee if one exists for the algorithm. Where the base is the peer's to choose,
-	 * {@link #modOddPow(BigInteger, BigInteger, BigInteger)} is the exponentiation to use
-	 * instead.</li>
-	 * <li>Only the exponent is randomised. The base and the modulus reach modPow unchanged, so any
-	 * leakage that depends on them - the windowing table modPow builds from the base, for one - is
-	 * unaffected. That is the right trade for the protocols this is used in, where the base is a
-	 * public or peer-supplied value and the exponent is the secret, but it is not a general
-	 * side-channel defence for the exponentiation.</li>
-	 * </ul>
-	 *
-	 * @param exponent the private exponent to randomise.
-	 * @param groupOrder an order the base is raised to giving 1 - see above.
-	 * @param random a source of randomness.
-	 * @return exponent plus a random multiple of groupOrder.
-	 */
+	/// <summary>Return a private exponent randomised for use in a variable-time modular exponentiation.</summary>
+	/// <param name="exponent">the private exponent to randomise.</param>
+	/// <param name="groupOrder">an order the base is raised to giving 1 - see above.</param>
+	/// <param name="random">a source of randomness.</param>
+	/// <returns>exponent plus a random multiple of groupOrder.</returns>
+	/// <remarks>
+	/// <para>
+	/// <c>BigInteger.modPow(BigInteger, BigInteger)</c> carries no constant-time guarantee and its
+	/// running time varies with the exponent, so where an exponent carries long-term secret material
+	/// and the base is chosen by a peer, the exponent should be randomised before each use. This
+	/// returns <c>exponent + c * groupOrder</c> for a small random <c>c</c>, which does
+	/// not change the result of the exponentiation because
+	/// <c>basegroupOrder = 1</c>.
+	/// </para><para>
+	/// The caller owns that premise, and it is the easy thing to get wrong. The order must be
+	/// one the base actually has:
+	/// </para><list type="bullet">
+	/// <item><description>Pass the subgroup order q only when the base is known to lie in that subgroup - a
+	/// domain generator <c>g</c> chosen with <c>gq = 1</c>, or a peer value that
+	/// has been verified with <c>vq = 1</c>.</description></item>
+	/// <item><description>Pass p-1 for a caller- or peer-supplied base that has only been range-checked. Any
+	/// value coprime to a prime p satisfies <c>basep-1 = 1</c> by Fermat, so this
+	/// always holds.</description></item>
+	/// <item><description>Pass phi(n) for a composite modulus, which only the private-key holder can do.</description></item>
+	/// </list>
+	/// Passing q for a base outside the order-q subgroup silently returns the wrong answer for an odd
+	/// multiple - for a safe prime that is roughly half of the range-valid bases - and no known-answer
+	/// test will catch it, since the randomisation is otherwise result-preserving.
+	/// <para>
+	/// What this does and does not buy. The multiple is small - between 128 and 255 times
+	/// groupOrder, drawn from seven random bits - so it lengthens the exponent by exactly eight bits
+	/// rather than doubling the work, and every call raises a different exponent of the same length.
+	/// That is aimed squarely at what <c>BigInteger.modPow(BigInteger, BigInteger)</c> leaks about
+	/// the exponent it is handed: the bit length and the bit pattern, which drive the number of
+	/// squarings and multiplications. After blinding, no single operation is performed on the private
+	/// exponent itself, so an adversary reading one trace - or a handful - no longer reads its bits.
+	/// </para><para>
+	/// It is not, however, a constant-time exponentiation, and it is not a substitute for one. Two
+	/// limits are worth being explicit about:
+	/// </para><list type="bullet">
+	/// <item><description>Seven bits give only 128 distinct blinded exponents for a given exponent and order. An
+	/// adversary who can measure many operations under the same long-term exponent can
+	/// average over that space, which is small enough to enumerate. This raises the cost of a
+	/// repeated-measurement attack; it does not remove it. Where an exponent is long lived and the
+	/// operation can be triggered and timed at will - static-static agreement, or signing on
+	/// demand - treat that as the residual risk, and prefer a primitive with a real constant-time
+	/// guarantee if one exists for the algorithm. Where the base is the peer's to choose,
+	/// <see cref="BigIntegers.ModOddPow"/> is the exponentiation to use
+	/// instead.</description></item>
+	/// <item><description>Only the exponent is randomised. The base and the modulus reach modPow unchanged, so any
+	/// leakage that depends on them - the windowing table modPow builds from the base, for one - is
+	/// unaffected. That is the right trade for the protocols this is used in, where the base is a
+	/// public or peer-supplied value and the exponent is the secret, but it is not a general
+	/// side-channel defence for the exponentiation.</description></item>
+	/// </list>
+	/// </remarks>
 	public static BigInteger CreateBlindedExponent(BigInteger exponent, BigInteger groupOrder, SecureRandom random) {
 		int randomBits = 7;
 		BigInteger blind = CreateRandomBigInteger(randomBits, random).SetBit(randomBits);
 		return exponent.Add(blind.Multiply(groupOrder));
 	}
 
-	/*
-	 * Return a prime number candidate of the specified bit length.
-	 *
-	 * @param bitLength bit length for the generated BigInteger.
-	 * @param random    a source of randomness.
-	 * @return a positive BigInteger of numBits length
-	 */
+	/// <summary>Return a prime number candidate of the specified bit length.</summary>
+	/// <param name="bitLength">bit length for the generated BigInteger.</param>
+	/// <param name="random">a source of randomness.</param>
+	/// <returns>a positive BigInteger of numBits length</returns>
 	public static BigInteger CreateRandomPrime(int bitLength, int certainty, SecureRandom random) {
 		// BigInteger implementations use the SecureRandom in varying ways, making testing difficult
 		//        return new BigInteger(bitLength, certainty, random);
@@ -768,7 +750,7 @@ public sealed partial class BigIntegers {
 			throw new System.ArgumentException("bitLength < 2");
 		}
 		if (bitLength == 2) {
-			return (random.NextInt() < 0) ? TWO : THREE;
+			return (random.NextInt() < 0) ? Two : Three;
 		}
 		int nBytes = (bitLength + 7) / 8;
 		int xBits = 8 * nBytes - bitLength;
@@ -787,7 +769,7 @@ public sealed partial class BigIntegers {
 					}
 					break;
 				}
-				rv = rv.Add(TWO);
+				rv = rv.Add(Two);
 			} while (++count < 256 && rv.BitLength() == bitLength);
 		}
 	}

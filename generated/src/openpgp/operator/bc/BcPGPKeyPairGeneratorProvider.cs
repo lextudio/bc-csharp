@@ -39,7 +39,7 @@ using X448KeyPairGenerator = Org.BouncyCastle.Crypto.Generators.X448KeyPairGener
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 
 public partial class BcPgpKeyPairGeneratorProvider : PgpKeyPairGeneratorProvider {
-	private SecureRandom random = CryptoServicesRegistrar.GetSecureRandom();
+	private SecureRandom random = CryptoServicesRegistrar.SecureRandom;
 
 	public override PgpKeyPairGenerator Get(int version, Date creationTime) {
 		return new BcPgpKeyPairGeneratorProvider.BcPgpKeyPairGenerator(version, creationTime, random);
@@ -58,7 +58,7 @@ public partial class BcPgpKeyPairGeneratorProvider : PgpKeyPairGeneratorProvider
 			RsaKeyPairGenerator gen = new RsaKeyPairGenerator();
 			gen.Init(new RsaKeyGenerationParameters(exponent, random, bitStrength, 100));
 			AsymmetricCipherKeyPair keyPair = gen.GenerateKeyPair();
-			return new BcPgpKeyPair(version, IPublicKeyAlgorithmTags.RSA_GENERAL, keyPair, creationTime);
+			return new BcPgpKeyPair(version, IPublicKeyAlgorithmTags.RsaGeneral, keyPair, creationTime);
 		}
 
 		public override PgpKeyPair GenerateEd25519KeyPair() {
@@ -110,16 +110,14 @@ public partial class BcPgpKeyPairGeneratorProvider : PgpKeyPairGeneratorProvider
 		}
 
 		public override PgpKeyPair GenerateMLKEM768X25519KeyPair() {
-			return GenerateMLKEMCompositeKeyPair(IPublicKeyAlgorithmTags.MLKEM768_X25519);
+			return GenerateMLKEMCompositeKeyPair(IPublicKeyAlgorithmTags.Mlkem768X25519);
 		}
 
 		public override PgpKeyPair GenerateMLKEM1024X448KeyPair() {
-			return GenerateMLKEMCompositeKeyPair(IPublicKeyAlgorithmTags.MLKEM1024_X448);
+			return GenerateMLKEMCompositeKeyPair(IPublicKeyAlgorithmTags.Mlkem1024X448);
 		}
 
-		/*
-		 * RFC 9980 sec. 5.2.1: the ML-DSA and the EdDSA component keys are generated independently.
-		 */
+		/// <summary>RFC 9980 sec. 5.2.1: the ML-DSA and the EdDSA component keys are generated independently.</summary>
 		internal PgpKeyPair GenerateMLDSACompositeKeyPair(int algorithm) {
 			CheckPQCKeyVersion(algorithm);
 			AsymmetricCipherKeyPair eddsaKp;
@@ -150,14 +148,12 @@ public partial class BcPgpKeyPairGeneratorProvider : PgpKeyPairGeneratorProvider
 			return new BcPgpKeyPair(version, algorithm, keyPair, creationTime);
 		}
 
-		/*
-		 * RFC 9980 sec. 4.2.2: the ML-KEM and the ECDH component keys are generated independently.
-		 */
+		/// <summary>RFC 9980 sec. 4.2.2: the ML-KEM and the ECDH component keys are generated independently.</summary>
 		internal PgpKeyPair GenerateMLKEMCompositeKeyPair(int algorithm) {
 			CheckPQCKeyVersion(algorithm);
 			AsymmetricCipherKeyPair ecdhKp;
 			MLKemParameters mlkemParams;
-			if (algorithm == IPublicKeyAlgorithmTags.MLKEM768_X25519) {
+			if (algorithm == IPublicKeyAlgorithmTags.Mlkem768X25519) {
 				X25519KeyPairGenerator gen = new X25519KeyPairGenerator();
 				gen.Init(new X25519KeyGenerationParameters(random));
 				ecdhKp = gen.GenerateKeyPair();
@@ -186,7 +182,7 @@ public partial class BcPgpKeyPairGeneratorProvider : PgpKeyPairGeneratorProvider
 			Ed25519KeyPairGenerator gen = new Ed25519KeyPairGenerator();
 			gen.Init(new Ed25519KeyGenerationParameters(random));
 			AsymmetricCipherKeyPair keyPair = gen.GenerateKeyPair();
-			return new BcPgpKeyPair(version, IPublicKeyAlgorithmTags.EDDSA_LEGACY, keyPair, creationTime);
+			return new BcPgpKeyPair(version, IPublicKeyAlgorithmTags.EddsaLegacy, keyPair, creationTime);
 		}
 
 		public override PgpKeyPair GenerateLegacyX25519KeyPair() {
@@ -196,21 +192,21 @@ public partial class BcPgpKeyPairGeneratorProvider : PgpKeyPairGeneratorProvider
 			X25519KeyPairGenerator gen = new X25519KeyPairGenerator();
 			gen.Init(new X25519KeyGenerationParameters(random));
 			AsymmetricCipherKeyPair keyPair = gen.GenerateKeyPair();
-			return new BcPgpKeyPair(version, IPublicKeyAlgorithmTags.ECDH, keyPair, creationTime);
+			return new BcPgpKeyPair(version, IPublicKeyAlgorithmTags.Ecdh, keyPair, creationTime);
 		}
 
 		public override PgpKeyPair GenerateECDHKeyPair(DerObjectIdentifier curveOID) {
 			ECKeyPairGenerator gen = new ECKeyPairGenerator();
-			gen.Init(new ECKeyGenerationParameters(new ECNamedDomainParameters(curveOID, BcPgpKeyPairGeneratorProvider.GetNamedCurveByOid(curveOID)), CryptoServicesRegistrar.GetSecureRandom()));
+			gen.Init(new ECKeyGenerationParameters(new ECNamedDomainParameters(curveOID, BcPgpKeyPairGeneratorProvider.GetNamedCurveByOid(curveOID)), CryptoServicesRegistrar.SecureRandom));
 			AsymmetricCipherKeyPair keyPair = gen.GenerateKeyPair();
-			return new BcPgpKeyPair(version, IPublicKeyAlgorithmTags.ECDH, keyPair, creationTime);
+			return new BcPgpKeyPair(version, IPublicKeyAlgorithmTags.Ecdh, keyPair, creationTime);
 		}
 
 		public override PgpKeyPair GenerateECDSAKeyPair(DerObjectIdentifier curveOID) {
 			ECKeyPairGenerator gen = new ECKeyPairGenerator();
-			gen.Init(new ECKeyGenerationParameters(new ECNamedDomainParameters(curveOID, BcPgpKeyPairGeneratorProvider.GetNamedCurveByOid(curveOID)), CryptoServicesRegistrar.GetSecureRandom()));
+			gen.Init(new ECKeyGenerationParameters(new ECNamedDomainParameters(curveOID, BcPgpKeyPairGeneratorProvider.GetNamedCurveByOid(curveOID)), CryptoServicesRegistrar.SecureRandom));
 			AsymmetricCipherKeyPair keyPair = gen.GenerateKeyPair();
-			return new BcPgpKeyPair(version, IPublicKeyAlgorithmTags.ECDSA, keyPair, creationTime);
+			return new BcPgpKeyPair(version, IPublicKeyAlgorithmTags.Ecdsa, keyPair, creationTime);
 		}
 	}
 

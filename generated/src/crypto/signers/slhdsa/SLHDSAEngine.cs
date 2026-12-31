@@ -118,7 +118,7 @@ public abstract partial class SlhDsaEngine {
 
 		internal readonly int bl;
 
-		internal readonly IDigest sha256 = new Sha256Digest(CryptoServicePurpose.INTERNAL);
+		internal readonly IDigest sha256 = new Sha256Digest(CryptoServicePurpose.Internal);
 
 		internal byte[] sha256Buf;
 
@@ -129,15 +129,15 @@ public abstract partial class SlhDsaEngine {
 		public Sha2Engine(int n, int w, int d, int a, int k, int h) : base(n, w, d, a, k, h) {
 			Init_();
 			if (n == 16) {
-				this.msgDigest = new Sha256Digest(CryptoServicePurpose.INTERNAL);
-				this.treeHMac = new HMac(new Sha256Digest(CryptoServicePurpose.INTERNAL));
-				this.mgf1 = new Mgf1BytesGenerator(new Sha256Digest(CryptoServicePurpose.INTERNAL));
+				this.msgDigest = new Sha256Digest(CryptoServicePurpose.Internal);
+				this.treeHMac = new HMac(new Sha256Digest(CryptoServicePurpose.Internal));
+				this.mgf1 = new Mgf1BytesGenerator(new Sha256Digest(CryptoServicePurpose.Internal));
 				this.bl = 64;
 			}
 			else {
-				this.msgDigest = new Sha512Digest(CryptoServicePurpose.INTERNAL);
-				this.treeHMac = new HMac(new Sha512Digest(CryptoServicePurpose.INTERNAL));
-				this.mgf1 = new Mgf1BytesGenerator(new Sha512Digest(CryptoServicePurpose.INTERNAL));
+				this.msgDigest = new Sha512Digest(CryptoServicePurpose.Internal);
+				this.treeHMac = new HMac(new Sha512Digest(CryptoServicePurpose.Internal));
+				this.mgf1 = new Mgf1BytesGenerator(new Sha512Digest(CryptoServicePurpose.Internal));
 				this.bl = 128;
 			}
 			this.hmacBuf = new byte[treeHMac.GetMacSize()];
@@ -235,7 +235,7 @@ public abstract partial class SlhDsaEngine {
 			treeHMac.BlockUpdate(msg, 0, msg.Length);
 			treeHMac.DoFinal(hmacBuf, 0);
 			// key holds a copy of SK.prf; re-keying overwrites the key pads the HMAC keeps
-			Arrays.Clear(key.GetKey());
+			Arrays.Clear(key.Key);
 			treeHMac.Init(key);
 			return Arrays.CopyOfRange(hmacBuf, 0, N);
 		}
@@ -273,7 +273,7 @@ public abstract partial class SlhDsaEngine {
 
 		protected virtual byte[] Bitmask256(byte[] key, byte[] m) {
 			byte[] mask = new byte[m.Length];
-			Mgf1BytesGenerator mgf1 = new Mgf1BytesGenerator(new Sha256Digest(CryptoServicePurpose.INTERNAL));
+			Mgf1BytesGenerator mgf1 = new Mgf1BytesGenerator(new Sha256Digest(CryptoServicePurpose.Internal));
 			mgf1.Init(new MgfParameters(key));
 			mgf1.GenerateBytes(mask, 0, mask.Length);
 			Bytes.XorTo(m.Length, m, mask);
@@ -291,8 +291,8 @@ public abstract partial class SlhDsaEngine {
 		internal readonly IXof maskDigest;
 
 		public Shake256Engine(int n, int w, int d, int a, int k, int h) : base(n, w, d, a, k, h) {
-			this.m_treeDigest = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
-			this.maskDigest = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+			this.m_treeDigest = new ShakeDigest(256, CryptoServicePurpose.Internal);
+			this.maskDigest = new ShakeDigest(256, CryptoServicePurpose.Internal);
 		}
 
 		internal override void Init(byte[] pkSeed) {
@@ -399,7 +399,7 @@ public abstract partial class SlhDsaEngine {
 	}
 
 	public static AsymmetricCipherKeyPair ImplGenerateKeyPair(SlhDsaParameters @params, byte[] skSeed, byte[] skPrf, byte[] pkSeed) {
-		SlhDsaEngine engine = @params.GetEngine();
+		SlhDsaEngine engine = @params.Engine;
 		engine.Init(pkSeed);
 		byte[] pkRoot = (new HT(engine, skSeed, pkSeed)).PKGen();
 		return new AsymmetricCipherKeyPair(new SlhDsaPublicKeyParameters(@params, Arrays.Concatenate(pkSeed, pkRoot)), new SlhDsaPrivateKeyParameters(@params, skSeed, skPrf, pkSeed, pkRoot));
@@ -409,7 +409,7 @@ public abstract partial class SlhDsaEngine {
 		//# Input: Message M, signature SIG, public key PK
 		//# Output: Boolean
 		// init
-		SlhDsaEngine engine = @params.GetEngine();
+		SlhDsaEngine engine = @params.Engine;
 		engine.Init(pkSeed);
 		Adrs adrs = new Adrs();
 		if (((1 + engine.K * (1 + engine.A) + engine.H + engine.D * engine.WotsLen) * engine.N) != signature.Length) {
@@ -428,19 +428,19 @@ public abstract partial class SlhDsaEngine {
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.ForsTree)));
 		adrs.SetLayerAddress(unchecked((uint)(0)));
 		adrs.SetTreeAddress(unchecked((ulong)(idx_tree)));
-		adrs.SetKeyPairAddress(unchecked((uint)(idx_leaf)));
+		adrs.KeyPairAddress = unchecked((uint)(idx_leaf));
 		byte[] PK_FORS = (new Fors(engine)).PKFromSig(sig_fors, mHash, pkSeed, adrs);
 		// verify HT signature
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.Tree)));
 		adrs.SetLayerAddress(unchecked((uint)(0)));
 		adrs.SetTreeAddress(unchecked((ulong)(idx_tree)));
-		adrs.SetKeyPairAddress(unchecked((uint)(idx_leaf)));
+		adrs.KeyPairAddress = unchecked((uint)(idx_leaf));
 		HT ht = new HT(engine, null, pkSeed);
 		return ht.Verify(PK_FORS, SIG_HT, pkSeed, idx_tree, idx_leaf, pkRoot);
 	}
 
 	public static byte[] InternalGenerateSignature(SlhDsaParameters @params, byte[] skSeed, byte[] skPrf, byte[] pkSeed, byte[] pkRoot, byte[] msgPrefix, byte[] msg, byte[] optRand) {
-		SlhDsaEngine engine = @params.GetEngine();
+		SlhDsaEngine engine = @params.Engine;
 		engine.Init(pkSeed);
 		Fors fors = new Fors(engine);
 		byte[] R = engine.PrfMsg(skPrf, optRand, msgPrefix, msg);
@@ -452,13 +452,13 @@ public abstract partial class SlhDsaEngine {
 		Adrs adrs = new Adrs();
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.ForsTree)));
 		adrs.SetTreeAddress(unchecked((ulong)(idx_tree)));
-		adrs.SetKeyPairAddress(unchecked((uint)(idx_leaf)));
+		adrs.KeyPairAddress = unchecked((uint)(idx_leaf));
 		SIG_Fors[] sig_fors = fors.Sign(mHash, skSeed, pkSeed, adrs);
 		// get FORS public key - spec shows M?
 		adrs = new Adrs();
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.ForsTree)));
 		adrs.SetTreeAddress(unchecked((ulong)(idx_tree)));
-		adrs.SetKeyPairAddress(unchecked((uint)(idx_leaf)));
+		adrs.KeyPairAddress = unchecked((uint)(idx_leaf));
 		byte[] PK_FORS = fors.PKFromSig(sig_fors, mHash, pkSeed, adrs);
 		// sign FORS public key with HT
 		Adrs treeAdrs = new Adrs();

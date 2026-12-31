@@ -6,17 +6,17 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * ObjectStore ::= SEQUENCE {
- *     CHOICE {
- *          encryptedObjectStoreData EncryptedObjectStoreData,
- *          objectStoreData ObjectStoreData
- *     }
- *     integrityCheck ObjectStoreIntegrityCheck
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// ObjectStore ::= SEQUENCE {
+///     CHOICE {
+///          encryptedObjectStoreData EncryptedObjectStoreData,
+///          objectStoreData ObjectStoreData
+///     }
+///     integrityCheck ObjectStoreIntegrityCheck
+/// }
+/// </code>
+/// </summary>
 public partial class ObjectStore : Asn1Encodable {
 	private readonly Asn1Encodable storeData;
 
@@ -65,12 +65,16 @@ public partial class ObjectStore : Asn1Encodable {
 		return null;
 	}
 
-	public virtual ObjectStoreIntegrityCheck GetIntegrityCheck() {
-		return integrityCheck;
+	public virtual ObjectStoreIntegrityCheck IntegrityCheck {
+		get {
+			return integrityCheck;
+		}
 	}
 
-	public virtual Asn1Encodable GetStoreData() {
-		return storeData;
+	public virtual Asn1Encodable StoreData {
+		get {
+			return storeData;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

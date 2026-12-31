@@ -23,8 +23,8 @@ public partial class FrodoKemKeyPairGenerator : IAsymmetricCipherKeyPairGenerato
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
 		FrodoKemEngine engine = FrodoKemEngine.GetInstance(frodoParams);
-		byte[] sk = new byte[engine.GetPrivateKeySize()];
-		byte[] pk = new byte[engine.GetPublicKeySize()];
+		byte[] sk = new byte[engine.PrivateKeySize];
+		byte[] pk = new byte[engine.PublicKeySize];
 		engine.Kem_keypair(pk, sk, random);
 		FrodoKemPublicKeyParameters pubKey = new FrodoKemPublicKeyParameters(frodoParams, pk);
 		FrodoKemPrivateKeyParameters privKey = new FrodoKemPrivateKeyParameters(frodoParams, sk);

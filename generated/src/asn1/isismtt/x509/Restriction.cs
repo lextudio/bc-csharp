@@ -5,13 +5,12 @@ using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;
 
-/*
- * Some other restriction regarding the usage of this certificate.
- *
- * <pre>
- *  RestrictionSyntax ::= DirectoryString (SIZE(1..1024))
- * </pre>
- */
+/// <summary>Some other restriction regarding the usage of this certificate.</summary>
+/// <remarks>
+/// <code>
+///  RestrictionSyntax ::= DirectoryString (SIZE(1..1024))
+/// </code>
+/// </remarks>
 public partial class Restriction : Asn1Encodable {
 	private DirectoryString restriction;
 
@@ -25,25 +24,20 @@ public partial class Restriction : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Constructor from DirectoryString.
-	 * <p>
-	 * The DirectoryString is of type RestrictionSyntax:
-	 * <pre>
-	 *      RestrictionSyntax ::= DirectoryString (SIZE(1..1024))
-	 * </pre>
-	 * </p>
-	 * @param restriction A DirectoryString.
-	 */
+	/// <summary>Constructor from DirectoryString.</summary>
+	/// <param name="restriction">A DirectoryString.</param>
+	/// <remarks>
+	/// The DirectoryString is of type RestrictionSyntax:
+	/// <code>
+	///      RestrictionSyntax ::= DirectoryString (SIZE(1..1024))
+	/// </code>
+	/// </remarks>
 	private Restriction(DirectoryString restriction) {
 		this.restriction = restriction;
 	}
 
-	/*
-	 * Constructor from a given details.
-	 *
-	 * @param restriction The describtion of the restriction.
-	 */
+	/// <summary>Constructor from a given details.</summary>
+	/// <param name="restriction">The describtion of the restriction.</param>
 	public Restriction(string restriction) {
 		this.restriction = new DirectoryString(restriction);
 	}
@@ -52,16 +46,14 @@ public partial class Restriction : Asn1Encodable {
 		return restriction;
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * Returns:
-	 * <pre>
-	 *      RestrictionSyntax ::= DirectoryString (SIZE(1..1024))
-	 * </pre>
-	 *
-	 * @return a DERObject
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <returns>a DERObject</returns>
+	/// <remarks>
+	/// Returns:
+	/// <code>
+	///      RestrictionSyntax ::= DirectoryString (SIZE(1..1024))
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return restriction.ToAsn1Object();
 	}

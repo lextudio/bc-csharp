@@ -6,15 +6,16 @@ using IMac = Org.BouncyCastle.Crypto.IMac;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Implementation of SipHash as specified in "SipHash: a fast short-input PRF", by Jean-Philippe
- * Aumasson and Daniel J. Bernstein (https://131002.net/siphash/siphash.pdf).
- * <p>
- * "SipHash is a family of PRFs SipHash-c-d where the integer parameters c and d are the number of
- * compression rounds and the number of finalization rounds. A compression round is identical to a
- * finalization round and this round function is called SipRound. Given a 128-bit key k and a
- * (possibly empty) byte string m, SipHash-c-d returns a 64-bit value..."
- */
+/// <summary>
+/// Implementation of SipHash as specified in "SipHash: a fast short-input PRF", by Jean-Philippe
+/// Aumasson and Daniel J. Bernstein (https://131002.net/siphash/siphash.pdf).
+/// </summary>
+/// <remarks>
+/// "SipHash is a family of PRFs SipHash-c-d where the integer parameters c and d are the number of
+/// compression rounds and the number of finalization rounds. A compression round is identical to a
+/// finalization round and this round function is called SipRound. Given a 128-bit key k and a
+/// (possibly empty) byte string m, SipHash-c-d returns a 64-bit value..."
+/// </remarks>
 public partial class SipHash : IMac {
 	protected readonly int c;
 
@@ -38,21 +39,16 @@ public partial class SipHash : IMac {
 
 	protected int wordCount = 0;
 
-	/*
-	 * SipHash-2-4
-	 */
+	/// <summary>SipHash-2-4</summary>
 	public SipHash() {
 		// use of 'this' confuses the flow analyser on earlier JDKs.
 		this.c = 2;
 		this.d = 4;
 	}
 
-	/*
-	 * SipHash-c-d
-	 *
-	 * @param c the number of compression rounds
-	 * @param d the number of finalization rounds
-	 */
+	/// <summary>SipHash-c-d</summary>
+	/// <param name="c">the number of compression rounds</param>
+	/// <param name="d">the number of finalization rounds</param>
 	public SipHash(int c, int d) {
 		this.c = c;
 		this.d = d;
@@ -73,7 +69,7 @@ public partial class SipHash : IMac {
 			throw new System.ArgumentException("'params' must be an instance of KeyParameter");
 		}
 		KeyParameter keyParameter = (KeyParameter)@params;
-		byte[] key = keyParameter.GetKey();
+		byte[] key = keyParameter.Key;
 		if (key.Length != 16) {
 			throw new System.ArgumentException("'params' must be a 128-bit key");
 		}

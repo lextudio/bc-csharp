@@ -28,7 +28,7 @@ namespace Org.BouncyCastle.Cms
             {
                 Asn1StreamParser inStream = new Asn1StreamParser(data);
 
-                this.contentInfo = new ContentInfoParser((Asn1SequenceParser)inStream.ReadObject());
+                this.contentInfo = new ContentInfoParser((IAsn1SequenceParser)inStream.ReadObject());
             }
             catch (IOException e)
             {

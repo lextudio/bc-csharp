@@ -3,7 +3,7 @@ namespace Org.BouncyCastle.Math.EC.Multiplier;
 using Org.BouncyCastle.Sharpen;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
-using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
+using IECLookupTable = Org.BouncyCastle.Math.EC.IECLookupTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Nat = Org.BouncyCastle.Math.Raw.Nat;
 
@@ -21,7 +21,7 @@ public partial class FixedPointCombMultiplier : AbstractECMultiplier {
 			throw new System.InvalidOperationException("fixed-point comb doesn't support scalars larger than the curve order");
 		}
 		FixedPointPreCompInfo info = FixedPointUtilities.Precompute(p);
-		ECLookupTable lookupTable = info.LookupTable;
+		IECLookupTable lookupTable = info.LookupTable;
 		int width = info.Width;
 		int d = (size + width - 1) / width;
 		ECPoint R = c.Infinity;

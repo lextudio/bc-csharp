@@ -15,46 +15,46 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc5652#section-5.1">RFC 5652</a>:
- * <p>
- * A signed data object containing multitude of {@link SignerInfo}s.
- * <pre>
- * SignedData ::= SEQUENCE {
- *     version CMSVersion,
- *     digestAlgorithms DigestAlgorithmIdentifiers,
- *     encapContentInfo EncapsulatedContentInfo,
- *     certificates [0] IMPLICIT CertificateSet OPTIONAL,
- *     crls [1] IMPLICIT CertificateRevocationLists OPTIONAL,
- *     signerInfos SignerInfos
- *   }
- *
- * DigestAlgorithmIdentifiers ::= SET OF DigestAlgorithmIdentifier
- *
- * SignerInfos ::= SET OF SignerInfo
- * </pre>
- * <p>
- * The version calculation uses following ruleset from RFC 5652 section 5.1:
- * <pre>
- * IF ((certificates is present) AND
- *    (any certificates with a type of other are present)) OR
- *    ((crls is present) AND
- *    (any crls with a type of other are present))
- * THEN version MUST be 5
- * ELSE
- *    IF (certificates is present) AND
- *       (any version 2 attribute certificates are present)
- *    THEN version MUST be 4
- *    ELSE
- *       IF ((certificates is present) AND
- *          (any version 1 attribute certificates are present)) OR
- *          (any SignerInfo structures are version 3) OR
- *          (encapContentInfo eContentType is other than id-data)
- *       THEN version MUST be 3
- *       ELSE version MUST be 1
- * </pre>
- * <p>
- */
+/// <summary><see href="https://tools.ietf.org/html/rfc5652#section-5.1">RFC 5652</see>:</summary>
+/// <remarks>
+/// <para>
+/// A signed data object containing multitude of <see cref="SignerInfo"/>s.
+/// <code>
+/// SignedData ::= SEQUENCE {
+///     version CMSVersion,
+///     digestAlgorithms DigestAlgorithmIdentifiers,
+///     encapContentInfo EncapsulatedContentInfo,
+///     certificates [0] IMPLICIT CertificateSet OPTIONAL,
+///     crls [1] IMPLICIT CertificateRevocationLists OPTIONAL,
+///     signerInfos SignerInfos
+///   }
+///
+/// DigestAlgorithmIdentifiers ::= SET OF DigestAlgorithmIdentifier
+///
+/// SignerInfos ::= SET OF SignerInfo
+/// </code>
+/// </para><para>
+/// The version calculation uses following ruleset from RFC 5652 section 5.1:
+/// <code>
+/// IF ((certificates is present) AND
+///    (any certificates with a type of other are present)) OR
+///    ((crls is present) AND
+///    (any crls with a type of other are present))
+/// THEN version MUST be 5
+/// ELSE
+///    IF (certificates is present) AND
+///       (any version 2 attribute certificates are present)
+///    THEN version MUST be 4
+///    ELSE
+///       IF ((certificates is present) AND
+///          (any version 1 attribute certificates are present)) OR
+///          (any SignerInfo structures are version 3) OR
+///          (encapContentInfo eContentType is other than id-data)
+///       THEN version MUST be 3
+///       ELSE version MUST be 1
+/// </code>
+/// </para><para></para>
+/// </remarks>
 public partial class SignedData : Asn1Encodable {
 	private readonly DerInteger version;
 
@@ -76,20 +76,18 @@ public partial class SignedData : Asn1Encodable {
 
 	private bool crlsBer;
 
-	/*
-	 * Return a SignedData object from the given object.
-	 * <p>
-	 * Accepted inputs:
-	 * <ul>
-	 * <li> null &rarr; null
-	 * <li> {@link SignedData} object
-	 * <li> {@link org.bouncycastle.asn1.ASN1Sequence#getInstance(java.lang.Object) ASN1Sequence} input formats with SignedData structure inside
-	 * </ul>
-	 *
-	 * @param o the object we want converted.
-	 * @return a reference that can be assigned to SignedData (may be null)
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return a SignedData object from the given object.</summary>
+	/// <param name="o">the object we want converted.</param>
+	/// <returns>a reference that can be assigned to SignedData (may be null)</returns>
+	/// <remarks>
+	/// <para>
+	/// Accepted inputs:
+	/// </para><list type="bullet">
+	/// <item><description> null → null
+	/// </description></item><item><description> <see cref="SignedData"/> object
+	/// </description></item><item><description> <see cref="Asn1Sequence.GetInstance">ASN1Sequence</see> input formats with SignedData structure inside
+	/// </description></item></list><para>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</para>
+	/// </remarks>
 	public static SignedData GetInstance(object o) {
 		if (o is SignedData) {
 			return (SignedData)o;
@@ -113,13 +111,13 @@ public partial class SignedData : Asn1Encodable {
 		this.sigsBer = signerInfos is BerSet;
 	}
 
-	/*
-	 * Construct a SignedData with an explicit, caller-supplied version rather than a recomputed
-	 * one. This lets a producer pin a specific version for a profile that requires one - for
-	 * example Microsoft Authenticode signatures pin version 1 even though their eContentType is
-	 * not id-data, which {@link #calculateVersion} would otherwise map to version 3. The
-	 * higher-level entry point is {@code CMSSignedData.asVersion(int)}.
-	 */
+	/// <summary>
+	/// Construct a SignedData with an explicit, caller-supplied version rather than a recomputed
+	/// one. This lets a producer pin a specific version for a profile that requires one - for
+	/// example Microsoft Authenticode signatures pin version 1 even though their eContentType is
+	/// not id-data, which <c>calculateVersion</c> would otherwise map to version 3. The
+	/// higher-level entry point is <c>CMSSignedData.asVersion(int)</c>.
+	/// </summary>
 	public SignedData(DerInteger version, Asn1Set digestAlgorithms, ContentInfo contentInfo, Asn1Set certificates, Asn1Set crls, Asn1Set signerInfos) {
 		this.version = version;
 		this.digestAlgorithms = digestAlgorithms;
@@ -219,7 +217,7 @@ public partial class SignedData : Asn1Encodable {
 		if (CheckForVersion3(signerInfs)) {
 			return DerInteger.Three;
 		}
-		if (!CmsObjectIdentifiers.Data.Equals(contentOid)) {
+		if (!ICmsObjectIdentifiers.Data.Equals(contentOid)) {
 			return DerInteger.Three;
 		}
 		return DerInteger.One;
@@ -271,9 +269,7 @@ public partial class SignedData : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(6);
 		v.Add(version);
@@ -296,7 +292,7 @@ public partial class SignedData : Asn1Encodable {
 			}
 		}
 		v.Add(signerInfos);
-		if (!contentInfo.IsDefiniteLength() || digsBer || sigsBer || crlsBer || certsBer) {
+		if (!contentInfo.IsDefiniteLength || digsBer || sigsBer || crlsBer || certsBer) {
 			return new BerSequence(v);
 		}
 		else {

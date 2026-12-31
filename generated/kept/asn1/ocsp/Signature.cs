@@ -18,6 +18,6 @@ namespace Org.BouncyCastle.Asn1.Ocsp
         public DerBitString SignatureValue => signature;
 
         /// <summary>Return the signature octets.</summary>
-        public byte[] GetSignatureOctets() => signature.GetOctets();
+        public byte[] GetSignatureOctets() => signature.Octets;
     }
 }

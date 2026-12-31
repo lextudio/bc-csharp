@@ -40,31 +40,43 @@ public partial class UserID {
 		return new UserID(offsetToUserId, lengthOfUserId, specialUserIdFlags, validity, reserved, userID);
 	}
 
-	public virtual long GetOffsetToUserId() {
-		return offsetToUserId;
+	public virtual long OffsetToUserId {
+		get {
+			return offsetToUserId;
+		}
 	}
 
-	public virtual long GetLengthOfUserId() {
-		return lengthOfUserId;
+	public virtual long LengthOfUserId {
+		get {
+			return lengthOfUserId;
+		}
 	}
 
-	public virtual long GetUserIdFlags() {
-		return userIdFlags;
+	public virtual long UserIdFlags {
+		get {
+			return userIdFlags;
+		}
 	}
 
-	public virtual int GetValidity() {
-		return validity;
+	public virtual int Validity {
+		get {
+			return validity;
+		}
 	}
 
-	public virtual int GetReserved() {
-		return reserved;
+	public virtual int Reserved {
+		get {
+			return reserved;
+		}
 	}
 
 	public virtual byte[] GetUserID() {
 		return Arrays.Clone(userID);
 	}
 
-	public virtual string GetUserIDAsString() {
-		return Strings.FromUtf8ByteArray(userID);
+	public virtual string UserIDAsString {
+		get {
+			return Strings.FromUtf8ByteArray(userID);
+		}
 	}
 }

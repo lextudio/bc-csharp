@@ -32,9 +32,7 @@ using UserIdPacket = Org.BouncyCastle.Bcpg.UserIdPacket;
 using X25519SecretBcpgKey = Org.BouncyCastle.Bcpg.X25519SecretBcpgKey;
 using X448SecretBcpgKey = Org.BouncyCastle.Bcpg.X448SecretBcpgKey;
 
-/*
- * general class to handle and construct  a PGP secret key object.
- */
+/// <summary>general class to handle and construct  a PGP secret key object.</summary>
 public partial class PgpSecretKey {
 	internal SecretKeyPacket secret;
 
@@ -48,69 +46,66 @@ public partial class PgpSecretKey {
 	internal PgpSecretKey(PgpPrivateKey privKey, PgpPublicKey pubKey, IPgpDigestCalculator checksumCalculator, PbeSecretKeyEncryptor keyEncryptor) : this(privKey, pubKey, checksumCalculator, false, keyEncryptor) {
 	}
 
-	/*
-	 * Construct a PGPSecretKey using the passed in private key and public key. This constructor will not add any
-	 * certifications but assumes that pubKey already has what is required.
-	 *
-	 * @param privKey            the private key component.
-	 * @param pubKey             the public key component.
-	 * @param checksumCalculator a calculator for the private key checksum
-	 * @param isPrimaryKey       true if the key is a primary key, false otherwise.
-	 * @param keyEncryptor       an encryptor for the key if required (null otherwise).
-	 * @throws PGPException if there is an issue creating the secret key packet.
-	 */
+	/// <summary>
+	/// Construct a PGPSecretKey using the passed in private key and public key. This constructor will not add any
+	/// certifications but assumes that pubKey already has what is required.
+	/// </summary>
+	/// <param name="privKey">the private key component.</param>
+	/// <param name="pubKey">the public key component.</param>
+	/// <param name="checksumCalculator">a calculator for the private key checksum</param>
+	/// <param name="isPrimaryKey">true if the key is a primary key, false otherwise.</param>
+	/// <param name="keyEncryptor">an encryptor for the key if required (null otherwise).</param>
+	/// <exception cref="PgpException">if there is an issue creating the secret key packet.</exception>
 	public PgpSecretKey(PgpPrivateKey privKey, PgpPublicKey pubKey, IPgpDigestCalculator checksumCalculator, bool isPrimaryKey, PbeSecretKeyEncryptor keyEncryptor) {
 		this.pub = BuildPublicKey(isPrimaryKey, pubKey);
 		this.secret = BuildSecretKeyPacket(isPrimaryKey, privKey, pubKey, keyEncryptor, checksumCalculator);
 	}
 
-	/*
-	 * Construct a PGPSecretKey using the passed in private/public key pair and binding it to the passed in id
-	 * using a generated certification of certificationLevel. The secret key checksum is calculated using the original
-	 * non-digest based checksum.
-	 * <p>
-	 * Note: In case of a version 6 OpenPGP key, you need to manually add a direct-key self-signature on the primary
-	 * key in order for it to be considered valid.
-	 *
-	 * @param certificationLevel         the type of certification to be added.
-	 * @param keyPair                    the public/private keys to use.
-	 * @param id                         the id to bind to the key.
-	 * @param hashedPcks                 the hashed packets to be added to the certification.
-	 * @param unhashedPcks               the unhashed packets to be added to the certification.
-	 * @param certificationSignerBuilder the builder for generating the certification.
-	 * @param keyEncryptor               an encryptor for the key if required (null otherwise).
-	 * @throws PGPException if there is an issue creating the secret key packet or the certification.
-	 */
+	/// <summary>
+	/// Construct a PGPSecretKey using the passed in private/public key pair and binding it to the passed in id
+	/// using a generated certification of certificationLevel. The secret key checksum is calculated using the original
+	/// non-digest based checksum.
+	/// </summary>
+	/// <param name="certificationLevel">the type of certification to be added.</param>
+	/// <param name="keyPair">the public/private keys to use.</param>
+	/// <param name="id">the id to bind to the key.</param>
+	/// <param name="hashedPcks">the hashed packets to be added to the certification.</param>
+	/// <param name="unhashedPcks">the unhashed packets to be added to the certification.</param>
+	/// <param name="certificationSignerBuilder">the builder for generating the certification.</param>
+	/// <param name="keyEncryptor">an encryptor for the key if required (null otherwise).</param>
+	/// <exception cref="PgpException">if there is an issue creating the secret key packet or the certification.</exception>
+	/// <remarks>
+	/// Note: In case of a version 6 OpenPGP key, you need to manually add a direct-key self-signature on the primary
+	/// key in order for it to be considered valid.
+	/// </remarks>
 	public PgpSecretKey(int certificationLevel, PgpKeyPair keyPair, string id, PgpSignatureSubpacketVector hashedPcks, PgpSignatureSubpacketVector unhashedPcks, IPgpContentSignerBuilder certificationSignerBuilder, PbeSecretKeyEncryptor keyEncryptor) : this(certificationLevel, keyPair, id, null, hashedPcks, unhashedPcks, certificationSignerBuilder, keyEncryptor) {
 	}
 
-	/*
-	 * Construct a PGPSecretKey sub-key using the passed in private/public key pair and binding it to the primary key pair.
-	 * The secret key checksum is calculated using the passed in checksum calculator.
-	 *
-	 * @param primaryKeyPair             the primary public/private keys for the new subkey.
-	 * @param keyPair                    the public/private keys to use.
-	 * @param checksumCalculator         a calculator for the private key checksum
-	 * @param certificationSignerBuilder the builder for generating the certification.
-	 * @param keyEncryptor               an encryptor for the key if required (null otherwise).
-	 * @throws PGPException if there is an issue creating the secret key packet or the certification.
-	 */
+	/// <summary>
+	/// Construct a PGPSecretKey sub-key using the passed in private/public key pair and binding it to the primary key pair.
+	/// The secret key checksum is calculated using the passed in checksum calculator.
+	/// </summary>
+	/// <param name="primaryKeyPair">the primary public/private keys for the new subkey.</param>
+	/// <param name="keyPair">the public/private keys to use.</param>
+	/// <param name="checksumCalculator">a calculator for the private key checksum</param>
+	/// <param name="certificationSignerBuilder">the builder for generating the certification.</param>
+	/// <param name="keyEncryptor">an encryptor for the key if required (null otherwise).</param>
+	/// <exception cref="PgpException">if there is an issue creating the secret key packet or the certification.</exception>
 	public PgpSecretKey(PgpKeyPair primaryKeyPair, PgpKeyPair keyPair, IPgpDigestCalculator checksumCalculator, IPgpContentSignerBuilder certificationSignerBuilder, PbeSecretKeyEncryptor keyEncryptor) : this(primaryKeyPair, keyPair, checksumCalculator, null, null, certificationSignerBuilder, keyEncryptor) {
 	}
 
-	/*
-	 * Construct a PGPSecretKey sub-key using the passed in private/public key pair and binding it to the primary key pair.
-	 * The secret key checksum is calculated using the passed in checksum calculator.
-	 *
-	 * @param primaryKeyPair             the primary public/private keys for the new subkey.
-	 * @param keyPair                    the public/private keys to use.
-	 * @param checksumCalculator         calculator for PGP key checksums.
-	 * @param hashedPcks                 the hashed packets to be added to the certification.
-	 * @param unhashedPcks               the unhashed packets to be added to the certification.
-	 * @param certificationSignerBuilder the builder for generating the certification.
-	 * @param keyEncryptor               an encryptor for the key if required (null otherwise).
-	 * @throws PGPException if there is an issue creating the secret key packet or the certification.
-	 */
+	/// <summary>
+	/// Construct a PGPSecretKey sub-key using the passed in private/public key pair and binding it to the primary key pair.
+	/// The secret key checksum is calculated using the passed in checksum calculator.
+	/// </summary>
+	/// <param name="primaryKeyPair">the primary public/private keys for the new subkey.</param>
+	/// <param name="keyPair">the public/private keys to use.</param>
+	/// <param name="checksumCalculator">calculator for PGP key checksums.</param>
+	/// <param name="hashedPcks">the hashed packets to be added to the certification.</param>
+	/// <param name="unhashedPcks">the unhashed packets to be added to the certification.</param>
+	/// <param name="certificationSignerBuilder">the builder for generating the certification.</param>
+	/// <param name="keyEncryptor">an encryptor for the key if required (null otherwise).</param>
+	/// <exception cref="PgpException">if there is an issue creating the secret key packet or the certification.</exception>
 	public PgpSecretKey(PgpKeyPair primaryKeyPair, PgpKeyPair keyPair, IPgpDigestCalculator checksumCalculator, PgpSignatureSubpacketVector hashedPcks, PgpSignatureSubpacketVector unhashedPcks, IPgpContentSignerBuilder certificationSignerBuilder, PbeSecretKeyEncryptor keyEncryptor) {
 		//
 		// generate the certification
@@ -131,7 +126,7 @@ public partial class PgpSecretKey {
 					throw new PgpException(e.Message, e);
 				}
 			}
-			else if (!hashedPcks.HasSubpacket((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.EMBEDDED_SIGNATURE))) {
+			else if (!hashedPcks.HasSubpacket((global::Org.BouncyCastle.Bcpg.SignatureSubpacketTag)(ISignatureSubpacketTags.EmbeddedSignature))) {
 				throw new PgpException("signing subkey requires embedded PRIMARYKEY_BINDING signature");
 			}
 		}
@@ -146,30 +141,30 @@ public partial class PgpSecretKey {
 		this.secret = BuildSecretKeyPacket(false, keyPair.PrivateKey, keyPair.PublicKey, keyEncryptor, checksumCalculator);
 	}
 
-	/*
-	 * Construct a PGPSecretKey using the passed in private/public key pair and binding it to the passed in id
-	 * using a generated certification of certificationLevel.
-	 * <p>
-	 * Note: In case of a version 6 OpenPGP key, you need to manually add a direct-key self-signature on the primary
-	 * key in order for it to be considered valid.
-	 *
-	 * @param certificationLevel         the type of certification to be added.
-	 * @param keyPair                    the primary public/private keys to use.
-	 * @param id                         the id to bind to the key.
-	 * @param checksumCalculator         a calculator for the private key checksum.
-	 * @param hashedPcks                 the hashed packets to be added to the certification.
-	 * @param unhashedPcks               the unhashed packets to be added to the certification.
-	 * @param certificationSignerBuilder the builder for generating the certification.
-	 * @param keyEncryptor               an encryptor for the key if required (null otherwise).
-	 * @throws PGPException if there is an issue creating the secret key packet or the certification.
-	 */
+	/// <summary>
+	/// Construct a PGPSecretKey using the passed in private/public key pair and binding it to the passed in id
+	/// using a generated certification of certificationLevel.
+	/// </summary>
+	/// <param name="certificationLevel">the type of certification to be added.</param>
+	/// <param name="keyPair">the primary public/private keys to use.</param>
+	/// <param name="id">the id to bind to the key.</param>
+	/// <param name="checksumCalculator">a calculator for the private key checksum.</param>
+	/// <param name="hashedPcks">the hashed packets to be added to the certification.</param>
+	/// <param name="unhashedPcks">the unhashed packets to be added to the certification.</param>
+	/// <param name="certificationSignerBuilder">the builder for generating the certification.</param>
+	/// <param name="keyEncryptor">an encryptor for the key if required (null otherwise).</param>
+	/// <exception cref="PgpException">if there is an issue creating the secret key packet or the certification.</exception>
+	/// <remarks>
+	/// Note: In case of a version 6 OpenPGP key, you need to manually add a direct-key self-signature on the primary
+	/// key in order for it to be considered valid.
+	/// </remarks>
 	public PgpSecretKey(int certificationLevel, PgpKeyPair keyPair, string id, IPgpDigestCalculator checksumCalculator, PgpSignatureSubpacketVector hashedPcks, PgpSignatureSubpacketVector unhashedPcks, IPgpContentSignerBuilder certificationSignerBuilder, PbeSecretKeyEncryptor keyEncryptor) : this(keyPair.PrivateKey, CertifiedPublicKey(certificationLevel, keyPair, id, hashedPcks, unhashedPcks, certificationSignerBuilder), checksumCalculator, true, keyEncryptor) {
 	}
 
 	private static PgpPublicKey BuildPublicKey(bool isPrimaryKey, PgpPublicKey pubKey) {
 		PublicKeyPacket pubPacket = pubKey.publicPk;
 		// make sure we can actually do what's wanted
-		if (isPrimaryKey && !(pubKey.IsEncryptionKey && ((int)pubPacket.Algorithm) != IPublicKeyAlgorithmTags.RSA_GENERAL)) {
+		if (isPrimaryKey && !(pubKey.IsEncryptionKey && ((int)pubPacket.Algorithm) != IPublicKeyAlgorithmTags.RsaGeneral)) {
 			PgpPublicKey mstKey = new PgpPublicKey(pubKey);
 			mstKey.publicPk = new PublicKeyPacket(pubPacket.Version, ((int)pubPacket.Algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(pubPacket.GetTime()), pubPacket.Key);
 			return mstKey;
@@ -182,30 +177,30 @@ public partial class PgpSecretKey {
 	}
 
 	private static SecretKeyPacket BuildSecretKeyPacket(bool isPrimaryKey, PgpPrivateKey privKey, PgpPublicKey pubKey, PbeSecretKeyEncryptor keyEncryptor, IPgpDigestCalculator checksumCalculator) {
-		BcpgObject secKey = (BcpgObject)privKey.GetPrivateKeyDataPacket();
+		BcpgObject secKey = (BcpgObject)privKey.PrivateKeyDataPacket;
 		if (secKey == null) {
-			return GenerateSecretKeyPacket(isPrimaryKey, pubKey.publicPk, ISymmetricKeyAlgorithmTags.NULL, new byte[0]);
+			return GenerateSecretKeyPacket(isPrimaryKey, pubKey.publicPk, ISymmetricKeyAlgorithmTags.Null, new byte[0]);
 		}
 		try {
 			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 			BcpgOutputStream pOut = new BcpgOutputStream(bOut);
 			pOut.WriteObject(secKey);
 			byte[] keyData = bOut.ToByteArray();
-			int encAlgorithm = (keyEncryptor != null) ? keyEncryptor.GetAlgorithm() : ISymmetricKeyAlgorithmTags.NULL;
-			if (encAlgorithm != ISymmetricKeyAlgorithmTags.NULL) {
+			int encAlgorithm = (keyEncryptor != null) ? keyEncryptor.Algorithm : ISymmetricKeyAlgorithmTags.Null;
+			if (encAlgorithm != ISymmetricKeyAlgorithmTags.Null) {
 				pOut.Write(Checksum(checksumCalculator, keyData, keyData.Length));
 				keyData = bOut.ToByteArray();
 				// include checksum
 				byte[] encData = keyEncryptor.EncryptKeyData(keyData, 0, keyData.Length);
-				byte[] iv = keyEncryptor.GetCipherIV();
-				global::Org.BouncyCastle.Bcpg.S2k s2k = keyEncryptor.GetS2K();
+				byte[] iv = keyEncryptor.CipherIV;
+				global::Org.BouncyCastle.Bcpg.S2k s2k = keyEncryptor.S2K;
 				int s2kUsage;
-				if (keyEncryptor.GetAeadAlgorithm() != 0) {
+				if (keyEncryptor.AeadAlgorithm != 0) {
 					s2kUsage = SecretKeyPacket.UsageAead;
-					return GenerateSecretKeyPacket(isPrimaryKey, pubKey.publicPk, encAlgorithm, keyEncryptor.GetAeadAlgorithm(), s2kUsage, s2k, iv, encData);
+					return GenerateSecretKeyPacket(isPrimaryKey, pubKey.publicPk, encAlgorithm, keyEncryptor.AeadAlgorithm, s2kUsage, s2k, iv, encData);
 				}
 				if (checksumCalculator != null) {
-					if (checksumCalculator.GetAlgorithm() != IHashAlgorithmTags.SHA1) {
+					if (checksumCalculator.Algorithm != IHashAlgorithmTags.Sha1) {
 						throw new PgpException("only SHA1 supported for key checksum calculations.");
 					}
 					s2kUsage = SecretKeyPacket.UsageSha1;
@@ -281,218 +276,187 @@ public partial class PgpSecretKey {
 		}
 	}
 
-	/*
-	 * Return true if this key has an algorithm type that makes it suitable to use for signing.
-	 * <p>
-	 * Note: with version 4 keys KeyFlags subpackets should also be considered when present for
-	 * determining the preferred use of the key.
-	 *
-	 * @return true if this key algorithm is suitable for use with signing.
-	 */
+	/// <summary>Return true if this key has an algorithm type that makes it suitable to use for signing.</summary>
+	/// <returns>true if this key algorithm is suitable for use with signing.</returns>
+	/// <remarks>
+	/// Note: with version 4 keys KeyFlags subpackets should also be considered when present for
+	/// determining the preferred use of the key.
+	/// </remarks>
 	public virtual bool IsSigningKey {
 		get {
 			return PublicKeyUtils.IsSigningAlgorithm(((int)pub.Algorithm));
 		}
 	}
 
-	/*
-	 * Return true if this is a primary key.
-	 *
-	 * @return true if a primary key.
-	 */
+	/// <summary>Return true if this is a primary key.</summary>
+	/// <returns>true if a primary key.</returns>
 	public virtual bool IsMasterKey {
 		get {
 			return pub.IsMasterKey;
 		}
 	}
 
-	/*
-	 * Detect if the Secret Key's Private Key is empty or not
-	 *
-	 * @return boolean whether the private key is empty
-	 */
+	/// <summary>Detect if the Secret Key's Private Key is empty or not</summary>
+	/// <returns>boolean whether the private key is empty</returns>
 	public virtual bool IsPrivateKeyEmpty {
 		get {
-			if (IsExternalKey()) {
+			if (this.IsExternalKey) {
 				return true;
 			}
-			byte[] secKeyData = secret.GetSecretKeyData();
+			byte[] secKeyData = secret.SecretKeyData;
 			return (secKeyData == null || secKeyData.Length < 1);
 		}
 	}
 
-	/*
-	 * Return true if this key's private key material is held externally - typically on a hardware token -
-	 * rather than in the packet, i.e. if its S2K usage is {@link SecretKeyPacket#USAGE_EXTERNAL}.
-	 *
-	 * @see <a href="https://datatracker.ietf.org/doc/draft-ietf-openpgp-external-secrets/">
-	 *     OpenPGP External Secret Keys</a>
-	 * @return true if the key is externally backed
-	 */
-	public virtual bool IsExternalKey() {
-		return secret.S2kUsage == SecretKeyPacket.USAGE_EXTERNAL;
+	/// <summary>
+	/// Return true if this key's private key material is held externally - typically on a hardware token -
+	/// rather than in the packet, i.e. if its S2K usage is <see cref="SecretKeyPacket.UsageExternal"/>.
+	/// </summary>
+	/// <seealso href="https://datatracker.ietf.org/doc/draft-ietf-openpgp-external-secrets/"/>
+	/// <value>true if the key is externally backed</value>
+	public virtual bool IsExternalKey {
+		get {
+			return secret.S2kUsage == SecretKeyPacket.UsageExternal;
+		}
 	}
 
-	/*
-	 * Return true if the key is marked as external and unavailable.
-	 *
-	 * @see <a href="https://datatracker.ietf.org/doc/draft-ietf-openpgp-external-secrets/">
-	 *     OpenPGP External Secret Keys</a>
-	 * @return secret key is unavailable
-	 */
-	public virtual bool IsExternalKeyUnavailable() {
-		return IsExternalKey() && secret.GetExternalKeyLocatorHint().Length == 0;
+	/// <summary>Return true if the key is marked as external and unavailable.</summary>
+	/// <seealso href="https://datatracker.ietf.org/doc/draft-ietf-openpgp-external-secrets/"/>
+	/// <value>secret key is unavailable</value>
+	public virtual bool IsExternalKeyUnavailable {
+		get {
+			return this.IsExternalKey && secret.ExternalKeyLocatorHint.Length == 0;
+		}
 	}
 
-	/*
-	 * Return true if the key is marked as external and the locator strategy is set to "best effort".
-	 * When the locator hint is set to "best effort", or when a consuming implementation does not understand a given
-	 * locator hint, or when a given locator hint fails to point to a useful device, a consuming implementation SHOULD
-	 * use a "best effort" strategy to identify an external subsystem that provides access to a secret key that matches
-	 * the corresponding public key material.
-	 *
-	 * @see <a href="https://datatracker.ietf.org/doc/draft-ietf-openpgp-external-secrets/">
-	 *     OpenPGP External Secret Keys</a>
-	 * @return secret key locator is "best effort"
-	 */
-	public virtual bool IsExternalKeyBestEffort() {
-		return IsExternalKey() && secret.GetExternalKeyLocatorHint().Length >= 1 && secret.GetExternalKeyLocatorHint()[0] == SecretKeyPacket.EXTERNAL_KEY_BEST_EFFORT;
+	/// <summary>
+	/// Return true if the key is marked as external and the locator strategy is set to "best effort".
+	/// When the locator hint is set to "best effort", or when a consuming implementation does not understand a given
+	/// locator hint, or when a given locator hint fails to point to a useful device, a consuming implementation SHOULD
+	/// use a "best effort" strategy to identify an external subsystem that provides access to a secret key that matches
+	/// the corresponding public key material.
+	/// </summary>
+	/// <seealso href="https://datatracker.ietf.org/doc/draft-ietf-openpgp-external-secrets/"/>
+	/// <value>secret key locator is "best effort"</value>
+	public virtual bool IsExternalKeyBestEffort {
+		get {
+			return this.IsExternalKey && secret.ExternalKeyLocatorHint.Length >= 1 && secret.ExternalKeyLocatorHint[0] == SecretKeyPacket.ExternalKeyBestEffort;
+		}
 	}
 
-	/*
-	 * If this key is externally backed ({@link #isExternalKey()}), return its locator hint, otherwise
-	 * return null. An empty hint means the key is unavailable (draft-ietf-openpgp-external-secrets-01; the
-	 * earlier draft, followed by BC 1.86 and 1.87, read it as "best effort"); a non-empty hint has the hint
-	 * type in its first octet, where 0 means "best effort".
-	 *
-	 * @see SecretKeyPacket#getExternalKeyLocatorHint()
-	 * @see <a href="https://datatracker.ietf.org/doc/draft-ietf-openpgp-external-secrets/">
-	 *     OpenPGP External Secret Keys</a>
-	 * @return locator hint data, or null if the key is not externally backed
-	 */
-	public virtual byte[] GetExternalKeyLocatorHint() {
-		return secret.GetExternalKeyLocatorHint();
+	/// <summary>
+	/// If this key is externally backed (<see cref="PgpSecretKey.IsExternalKey"/>), return its locator hint, otherwise
+	/// return null. An empty hint means the key is unavailable (draft-ietf-openpgp-external-secrets-01; the
+	/// earlier draft, followed by BC 1.86 and 1.87, read it as "best effort"); a non-empty hint has the hint
+	/// type in its first octet, where 0 means "best effort".
+	/// </summary>
+	/// <seealso cref="SecretKeyPacket.ExternalKeyLocatorHint"/>
+	/// <seealso href="https://datatracker.ietf.org/doc/draft-ietf-openpgp-external-secrets/"/>
+	/// <value>locator hint data, or null if the key is not externally backed</value>
+	public virtual byte[] ExternalKeyLocatorHint {
+		get {
+			return secret.ExternalKeyLocatorHint;
+		}
 	}
 
-	/*
-	 * return the algorithm the key is encrypted with.
-	 *
-	 * @return the algorithm used to encrypt the secret key.
-	 */
+	/// <summary>return the algorithm the key is encrypted with.</summary>
+	/// <returns>the algorithm used to encrypt the secret key.</returns>
 	public virtual global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag KeyEncryptionAlgorithm {
 		get {
 			return (global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag)(((int)secret.EncAlgorithm));
 		}
 	}
 
-	/*
-	 * Return the AEAD algorithm the key is encrypted with.
-	 * Returns <pre>0</pre> if no AEAD is used.
-	 *
-	 * @return aead key encryption algorithm
-	 */
-	public virtual int GetAEADKeyEncryptionAlgorithm() {
-		return ((int)secret.AeadAlgorithm);
+	/// <summary>
+	/// Return the AEAD algorithm the key is encrypted with.
+	/// Returns
+	/// </summary>
+	/// <value>aead key encryption algorithm</value>
+	/// <remarks><code>0</code> if no AEAD is used.</remarks>
+	public virtual int AEADKeyEncryptionAlgorithm {
+		get {
+			return ((int)secret.AeadAlgorithm);
+		}
 	}
 
-	/*
-	 * Return the keyID of the public key associated with this key.
-	 *
-	 * @return the keyID associated with this key.
-	 */
+	/// <summary>Return the keyID of the public key associated with this key.</summary>
+	/// <returns>the keyID associated with this key.</returns>
 	public virtual long KeyId {
 		get {
 			return pub.KeyId;
 		}
 	}
 
-	/*
-	 * Return a {@link KeyIdentifier} for this key.
-	 *
-	 * @return identifier
-	 */
+	/// <summary>Return a <see cref="KeyIdentifier"/> for this key.</summary>
+	/// <returns>identifier</returns>
 	public virtual KeyIdentifier GetKeyIdentifier() {
 		return this.PublicKey.GetKeyIdentifier();
 	}
 
-	/*
-	 * Return the fingerprint of the public key associated with this key.
-	 *
-	 * @return key fingerprint.
-	 */
+	/// <summary>Return the fingerprint of the public key associated with this key.</summary>
+	/// <returns>key fingerprint.</returns>
 	public virtual byte[] GetFingerprint() {
-		return pub.GetFingerprint();
+		return pub.Fingerprint;
 	}
 
-	/*
-	 * Return the S2K usage associated with this key.
-	 * This value indicates, how the secret key material is protected:
-	 * <ul>
-	 *     <li>{@link SecretKeyPacket#USAGE_NONE}: Unprotected</li>
-	 *     <li>{@link SecretKeyPacket#USAGE_CHECKSUM}: Password-protected using malleable CFB (deprecated)</li>
-	 *     <li>{@link SecretKeyPacket#USAGE_SHA1}: Password-protected using CFB</li>
-	 *     <li>{@link SecretKeyPacket#USAGE_AEAD}: Password-protected using AEAD (recommended)</li>
-	 *     <li>{@link SecretKeyPacket#USAGE_EXTERNAL}: Externally-backed private key, e.g. hardware token</li>
-	 * </ul>
-	 *
-	 * @return the key's S2K usage
-	 */
+	/// <summary>
+	/// Return the S2K usage associated with this key.
+	/// This value indicates, how the secret key material is protected:
+	/// </summary>
+	/// <returns>the key's S2K usage</returns>
+	/// <remarks>
+	/// <list type="bullet">
+	///     <item><description><see cref="SecretKeyPacket.UsageNone"/>: Unprotected</description></item>
+	///     <item><description><see cref="SecretKeyPacket.UsageChecksum"/>: Password-protected using malleable CFB (deprecated)</description></item>
+	///     <item><description><see cref="SecretKeyPacket.UsageSha1"/>: Password-protected using CFB</description></item>
+	///     <item><description><see cref="SecretKeyPacket.UsageAead"/>: Password-protected using AEAD (recommended)</description></item>
+	///     <item><description><see cref="SecretKeyPacket.UsageExternal"/>: Externally-backed private key, e.g. hardware token</description></item>
+	/// </list>
+	/// </remarks>
 	public virtual int S2kUsage {
 		get {
 			return secret.S2kUsage;
 		}
 	}
 
-	/*
-	 * Return the S2K used to process this key
-	 *
-	 * @return the key's S2K, null if one is not present.
-	 */
+	/// <summary>Return the S2K used to process this key</summary>
+	/// <returns>the key's S2K, null if one is not present.</returns>
 	public virtual global::Org.BouncyCastle.Bcpg.S2k S2k {
 		get {
 			return secret.S2k;
 		}
 	}
 
-	/*
-	 * Return the public key associated with this key.
-	 *
-	 * @return the public key for this key.
-	 */
+	/// <summary>Return the public key associated with this key.</summary>
+	/// <returns>the public key for this key.</returns>
 	public virtual PgpPublicKey PublicKey {
 		get {
 			return pub;
 		}
 	}
 
-	/*
-	 * Return any userIDs associated with the key.
-	 *
-	 * @return an iterator of Strings.
-	 */
+	/// <summary>Return any userIDs associated with the key.</summary>
+	/// <returns>an iterator of Strings.</returns>
 	public virtual System.Collections.Generic.IEnumerable<System.String> UserIds {
 		get {
-			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String, string>(Org.BouncyCastle.Sharpen.NetCollections.From(pub.GetUserIds(), (Iterator<string>)null));
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String, string>(Org.BouncyCastle.Sharpen.NetCollections.From(pub.UserIds, (Iterator<string>)null));
 		}
 	}
 
-	/*
-	 * Return any user attribute vectors associated with the key.
-	 *
-	 * @return an iterator of PGPUserAttributeSubpacketVector.
-	 */
+	/// <summary>Return any user attribute vectors associated with the key.</summary>
+	/// <returns>an iterator of PGPUserAttributeSubpacketVector.</returns>
 	public virtual System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector> UserAttributes {
 		get {
-			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector, PgpUserAttributeSubpacketVector>(Org.BouncyCastle.Sharpen.NetCollections.From(pub.GetUserAttributes(), (Iterator<PgpUserAttributeSubpacketVector>)null));
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpUserAttributeSubpacketVector, PgpUserAttributeSubpacketVector>(Org.BouncyCastle.Sharpen.NetCollections.From(pub.UserAttributes, (Iterator<PgpUserAttributeSubpacketVector>)null));
 		}
 	}
 
 	private byte[] ExtractKeyData(PbeSecretKeyDecryptor decryptorFactory) {
-		if (IsExternalKey()) {
+		if (this.IsExternalKey) {
 			throw new PgpException("Key is externally-backed and key-data cannot be extracted.");
 		}
-		byte[] encData = secret.GetSecretKeyData();
-		if (((int)secret.EncAlgorithm) == ISymmetricKeyAlgorithmTags.NULL) {
+		byte[] encData = secret.SecretKeyData;
+		if (((int)secret.EncAlgorithm) == ISymmetricKeyAlgorithmTags.Null) {
 			return encData;
 		}
 		try {
@@ -501,12 +465,12 @@ public partial class PgpSecretKey {
 			if (secret.PublicKeyPacket.Version >= PublicKeyPacket.Version4) {
 				if (secret.S2kUsage == SecretKeyPacket.UsageAead) {
 					// privKey := AEAD(HKDF(S2K(passphrase), info), secrets, packetprefix)
-					return decryptorFactory.RecoverKeyData(((int)secret.EncAlgorithm), ((int)secret.AeadAlgorithm), key, secret.GetIV(), ((int)secret.PacketTag), secret.PublicKeyPacket.Version, secret.GetSecretKeyData(), secret.PublicKeyPacket.GetEncodedContents());
+					return decryptorFactory.RecoverKeyData(((int)secret.EncAlgorithm), ((int)secret.AeadAlgorithm), key, secret.GetIV(), ((int)secret.PacketTag), secret.PublicKeyPacket.Version, secret.SecretKeyData, secret.PublicKeyPacket.EncodedContents);
 				}
 				else {
 					data = decryptorFactory.RecoverKeyData(((int)secret.EncAlgorithm), key, secret.GetIV(), encData, 0, encData.Length);
 					bool useSHA1 = secret.S2kUsage == SecretKeyPacket.UsageSha1;
-					byte[] check = Checksum(useSHA1 ? decryptorFactory.GetChecksumCalculator(IHashAlgorithmTags.SHA1) : null, data, (useSHA1) ? data.Length - 20 : data.Length - 2);
+					byte[] check = Checksum(useSHA1 ? decryptorFactory.GetChecksumCalculator(IHashAlgorithmTags.Sha1) : null, data, (useSHA1) ? data.Length - 20 : data.Length - 2);
 					if (!Arrays.ConstantTimeAreEqual(check.Length, check, 0, data, data.Length - check.Length)) {
 						throw new PgpException("checksum mismatch in checksum of " + check.Length + " bytes");
 					}
@@ -559,33 +523,27 @@ public partial class PgpSecretKey {
 		}
 	}
 
-	/*
-	 * Extract a PGPPrivate key from the SecretKey's encrypted contents.
-	 *
-	 * @param decryptorFactory factory to use to generate a decryptor for the passed in secretKey.
-	 * @return PGPPrivateKey  the unencrypted private key.
-	 * @throws PGPException on failure.
-	 */
+	/// <summary>Extract a PGPPrivate key from the SecretKey's encrypted contents.</summary>
+	/// <param name="decryptorFactory">factory to use to generate a decryptor for the passed in secretKey.</param>
+	/// <returns>PGPPrivateKey  the unencrypted private key.</returns>
+	/// <exception cref="PgpException">on failure.</exception>
 	public virtual PgpKeyPair ExtractKeyPair(PbeSecretKeyDecryptor decryptorFactory) {
 		return new PgpKeyPair(this.PublicKey, this.ExtractPrivateKeyWith(decryptorFactory));
 	}
 
-	/*
-	 * Extract a PGPPrivate key from the SecretKey's encrypted contents.
-	 * <p>
-	 * Unless the key is AEAD protected (S2K usage 253), which authenticates the public key, the
-	 * decrypted secret is checked against the public key stored with it, as nothing else stops a
-	 * modified public key being used with the secret (RFC 9580 sec. 13.7).
-	 * </p>
-	 *
-	 * @param decryptorFactory factory to use to generate a decryptor for the passed in secretKey.
-	 * @return PGPPrivateKey  the unencrypted private key.
-	 * @throws PGPException on failure, including a secret key that does not match its public key.
-	 */
+	/// <summary>Extract a PGPPrivate key from the SecretKey's encrypted contents.</summary>
+	/// <param name="decryptorFactory">factory to use to generate a decryptor for the passed in secretKey.</param>
+	/// <returns>PGPPrivateKey  the unencrypted private key.</returns>
+	/// <exception cref="PgpException">on failure, including a secret key that does not match its public key.</exception>
+	/// <remarks>
+	/// Unless the key is AEAD protected (S2K usage 253), which authenticates the public key, the
+	/// decrypted secret is checked against the public key stored with it, as nothing else stops a
+	/// modified public key being used with the secret (RFC 9580 sec. 13.7).
+	/// </remarks>
 	public virtual PgpPrivateKey ExtractPrivateKeyWith(PbeSecretKeyDecryptor decryptorFactory) {
 		PgpPrivateKey privKey = DoExtractPrivateKey(decryptorFactory);
 		if (privKey != null && secret.S2kUsage != SecretKeyPacket.UsageAead) {
-			SecretKeyConsistency.Check(privKey.PublicKeyPacket, privKey.GetPrivateKeyDataPacket());
+			SecretKeyConsistency.Check(privKey.PublicKeyPacket, privKey.PrivateKeyDataPacket);
 		}
 		return privKey;
 	}
@@ -602,27 +560,27 @@ public partial class PgpSecretKey {
 		try {
 			BcpgInputStream @in = new BcpgInputStream(new ByteArrayInputStream(data));
 			switch (((int)pubPk.Algorithm)) {
-			case IPublicKeyAlgorithmTags.RSA_ENCRYPT:
-			case IPublicKeyAlgorithmTags.RSA_GENERAL:
-			case IPublicKeyAlgorithmTags.RSA_SIGN:
+			case IPublicKeyAlgorithmTags.RsaEncrypt:
+			case IPublicKeyAlgorithmTags.RsaGeneral:
+			case IPublicKeyAlgorithmTags.RsaSign:
 				RsaSecretBcpgKey rsaPriv = new RsaSecretBcpgKey(@in);
 				return new PgpPrivateKey(this.KeyId, pubPk, rsaPriv);
-			case IPublicKeyAlgorithmTags.DSA:
+			case IPublicKeyAlgorithmTags.Dsa:
 				DsaSecretBcpgKey dsaPriv = new DsaSecretBcpgKey(@in);
 				return new PgpPrivateKey(this.KeyId, pubPk, dsaPriv);
-			case IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT:
-			case IPublicKeyAlgorithmTags.ELGAMAL_GENERAL:
+			case IPublicKeyAlgorithmTags.ElgamalEncrypt:
+			case IPublicKeyAlgorithmTags.ElgamalGeneral:
 				ElGamalSecretBcpgKey elPriv = new ElGamalSecretBcpgKey(@in);
 				return new PgpPrivateKey(this.KeyId, pubPk, elPriv);
-			case IPublicKeyAlgorithmTags.ECDH:
-			case IPublicKeyAlgorithmTags.ECDSA:
+			case IPublicKeyAlgorithmTags.Ecdh:
+			case IPublicKeyAlgorithmTags.Ecdsa:
 				ECSecretBcpgKey ecPriv = new ECSecretBcpgKey(@in);
 				return new PgpPrivateKey(this.KeyId, pubPk, ecPriv);
 			case IPublicKeyAlgorithmTags.X25519:
 				return new PgpPrivateKey(this.KeyId, pubPk, new X25519SecretBcpgKey(@in));
 			case IPublicKeyAlgorithmTags.X448:
 				return new PgpPrivateKey(this.KeyId, pubPk, new X448SecretBcpgKey(@in));
-			case IPublicKeyAlgorithmTags.EDDSA_LEGACY:
+			case IPublicKeyAlgorithmTags.EddsaLegacy:
 				return new PgpPrivateKey(this.KeyId, pubPk, new EdSecretBcpgKey(@in));
 			case IPublicKeyAlgorithmTags.Ed25519:
 				return new PgpPrivateKey(this.KeyId, pubPk, new Ed25519SecretBcpgKey(@in));
@@ -635,8 +593,8 @@ public partial class PgpSecretKey {
 			case IPublicKeyAlgorithmTags.SLHDSA_SHAKE_128f:
 			case IPublicKeyAlgorithmTags.SLHDSA_SHAKE_256s:
 				return new PgpPrivateKey(this.KeyId, pubPk, new SlhDsaSecretBcpgKey(((int)pubPk.Algorithm), @in));
-			case IPublicKeyAlgorithmTags.MLKEM768_X25519:
-			case IPublicKeyAlgorithmTags.MLKEM1024_X448:
+			case IPublicKeyAlgorithmTags.Mlkem768X25519:
+			case IPublicKeyAlgorithmTags.Mlkem1024X448:
 				return new PgpPrivateKey(this.KeyId, pubPk, new MLKemCompositeSecretBcpgKey(((int)pubPk.Algorithm), @in));
 			default:
 				throw new PgpException("unknown public key algorithm encountered");
@@ -652,7 +610,7 @@ public partial class PgpSecretKey {
 
 	private static byte[] Checksum(IPgpDigestCalculator digCalc, byte[] bytes, int length) {
 		if (digCalc != null) {
-			OutputStream dOut = digCalc.GetOutputStream();
+			OutputStream dOut = digCalc.OutputStream;
 			try {
 				dOut.Write(bytes, 0, length);
 				dOut.Close();
@@ -660,7 +618,7 @@ public partial class PgpSecretKey {
 			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 				throw new PgpException("checksum digest calculation failed: " + e.Message, e);
 			}
-			return digCalc.GetDigest();
+			return digCalc.Digest;
 		}
 		else {
 			int checksum = 0;
@@ -712,27 +670,25 @@ public partial class PgpSecretKey {
 		@out.Finish();
 	}
 
-	/*
-	 * Return a copy of the passed in secret key, encrypted using a new
-	 * password and the passed in algorithm.
-	 *
-	 * @param key             the PGPSecretKey to be copied.
-	 * @param oldKeyDecryptor the current decryptor based on the current password for key.
-	 * @param newKeyEncryptor a new encryptor based on a new password for encrypting the secret key material.
-	 */
+	/// <summary>
+	/// Return a copy of the passed in secret key, encrypted using a new
+	/// password and the passed in algorithm.
+	/// </summary>
+	/// <param name="key">the PGPSecretKey to be copied.</param>
+	/// <param name="oldKeyDecryptor">the current decryptor based on the current password for key.</param>
+	/// <param name="newKeyEncryptor">a new encryptor based on a new password for encrypting the secret key material.</param>
 	public static PgpSecretKey CopyWithNewPassword(PgpSecretKey key, PbeSecretKeyDecryptor oldKeyDecryptor, PbeSecretKeyEncryptor newKeyEncryptor) {
 		return CopyWithNewPassword(key, oldKeyDecryptor, newKeyEncryptor, null);
 	}
 
-	/*
-	 * Return a copy of the passed in secret key, encrypted using a new
-	 * password and the passed in algorithm.
-	 *
-	 * @param key                the PGPSecretKey to be copied.
-	 * @param oldKeyDecryptor    the current decryptor based on the current password for key.
-	 * @param newKeyEncryptor    a new encryptor based on a new password for encrypting the secret key material.
-	 * @param checksumCalculator digest based checksum calculator for private key data.
-	 */
+	/// <summary>
+	/// Return a copy of the passed in secret key, encrypted using a new
+	/// password and the passed in algorithm.
+	/// </summary>
+	/// <param name="key">the PGPSecretKey to be copied.</param>
+	/// <param name="oldKeyDecryptor">the current decryptor based on the current password for key.</param>
+	/// <param name="newKeyEncryptor">a new encryptor based on a new password for encrypting the secret key material.</param>
+	/// <param name="checksumCalculator">digest based checksum calculator for private key data.</param>
 	public static PgpSecretKey CopyWithNewPassword(PgpSecretKey key, PbeSecretKeyDecryptor oldKeyDecryptor, PbeSecretKeyEncryptor newKeyEncryptor, IPgpDigestCalculator checksumCalculator) {
 		if (key.IsPrivateKeyEmpty) {
 			throw new PgpException("no private key in this SecretKey - public key present only.");
@@ -742,13 +698,13 @@ public partial class PgpSecretKey {
 		// the new protection may authenticate the public key, so it must be the secret's own
 		if (s2kUsage != SecretKeyPacket.UsageAead && SecretKeyConsistency.IsChecked((global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)key.PublicKey.Algorithm)))) {
 			PgpPrivateKey privKey = key.ParsePrivateKey(rawKeyData);
-			SecretKeyConsistency.Check(privKey.PublicKeyPacket, privKey.GetPrivateKeyDataPacket());
+			SecretKeyConsistency.Check(privKey.PublicKeyPacket, privKey.PrivateKeyDataPacket);
 		}
 		byte[] iv = null;
 		global::Org.BouncyCastle.Bcpg.S2k s2k = null;
 		byte[] keyData;
-		int newEncAlgorithm = ISymmetricKeyAlgorithmTags.NULL;
-		if (newKeyEncryptor == null || (newKeyEncryptor.GetAlgorithm() == ISymmetricKeyAlgorithmTags.NULL && !(newKeyEncryptor is GnuDivertToCardSecretKeyEncryptor))) {
+		int newEncAlgorithm = ISymmetricKeyAlgorithmTags.Null;
+		if (newKeyEncryptor == null || (newKeyEncryptor.Algorithm == ISymmetricKeyAlgorithmTags.Null && !(newKeyEncryptor is GnuDivertToCardSecretKeyEncryptor))) {
 			s2kUsage = SecretKeyPacket.UsageNone;
 			if (key.secret.S2kUsage == SecretKeyPacket.UsageSha1) {
 				keyData = new byte[rawKeyData.Length - 18];
@@ -767,9 +723,9 @@ public partial class PgpSecretKey {
 					s2kUsage = SecretKeyPacket.UsageChecksum;
 				}
 				// Version 2 or 3 - RSA Keys only
-				byte[] encKey = newKeyEncryptor.GetKey();
+				byte[] encKey = newKeyEncryptor.Key;
 				keyData = new byte[rawKeyData.Length];
-				if (newKeyEncryptor.GetHashAlgorithm() != IHashAlgorithmTags.MD5) {
+				if (newKeyEncryptor.HashAlgorithm != IHashAlgorithmTags.Md5) {
 					throw new PgpException("MD5 Digest Calculator required for version 3 key encryptor.");
 				}
 				//
@@ -786,7 +742,7 @@ public partial class PgpSecretKey {
 					byte[] tmp;
 					if (i == 0) {
 						tmp = newKeyEncryptor.EncryptKeyData(encKey, rawKeyData, pos + 2, encLen);
-						iv = newKeyEncryptor.GetCipherIV();
+						iv = newKeyEncryptor.CipherIV;
 					}
 					else {
 						byte[] tmpIv = new byte[iv.Length];
@@ -805,7 +761,7 @@ public partial class PgpSecretKey {
 			else {
 				if (s2kUsage == SecretKeyPacket.UsageNone) {
 					if (checksumCalculator != null) {
-						if (checksumCalculator.GetAlgorithm() != IHashAlgorithmTags.SHA1) {
+						if (checksumCalculator.Algorithm != IHashAlgorithmTags.Sha1) {
 							throw new System.ArgumentException("only SHA-1 supported for checksums");
 						}
 						s2kUsage = SecretKeyPacket.UsageSha1;
@@ -817,15 +773,15 @@ public partial class PgpSecretKey {
 					}
 				}
 				keyData = newKeyEncryptor.EncryptKeyData(rawKeyData, 0, rawKeyData.Length);
-				iv = newKeyEncryptor.GetCipherIV();
+				iv = newKeyEncryptor.CipherIV;
 			}
-			s2k = newKeyEncryptor.GetS2K();
-			newEncAlgorithm = newKeyEncryptor.GetAlgorithm();
+			s2k = newKeyEncryptor.S2K;
+			newEncAlgorithm = newKeyEncryptor.Algorithm;
 		}
 		SecretKeyPacket secret;
-		if (newKeyEncryptor != null && newKeyEncryptor.GetAeadAlgorithm() > 0) {
+		if (newKeyEncryptor != null && newKeyEncryptor.AeadAlgorithm > 0) {
 			s2kUsage = SecretKeyPacket.UsageAead;
-			secret = GenerateSecretKeyPacket(!(key.secret is SecretSubkeyPacket), key.secret.PublicKeyPacket, newEncAlgorithm, newKeyEncryptor.GetAeadAlgorithm(), s2kUsage, s2k, iv, keyData);
+			secret = GenerateSecretKeyPacket(!(key.secret is SecretSubkeyPacket), key.secret.PublicKeyPacket, newEncAlgorithm, newKeyEncryptor.AeadAlgorithm, s2kUsage, s2k, iv, keyData);
 		}
 		else {
 			secret = GenerateSecretKeyPacket(!(key.secret is SecretSubkeyPacket), key.secret.PublicKeyPacket, newEncAlgorithm, s2kUsage, s2k, iv, keyData);
@@ -833,14 +789,11 @@ public partial class PgpSecretKey {
 		return new PgpSecretKey(secret, key.pub);
 	}
 
-	/*
-	 * Replace the passed the public key on the passed in secret key.
-	 *
-	 * @param secretKey secret key to change
-	 * @param publicKey new public key.
-	 * @return a new secret key.
-	 * @throws IllegalArgumentException if keyIDs do not match.
-	 */
+	/// <summary>Replace the passed the public key on the passed in secret key.</summary>
+	/// <param name="secretKey">secret key to change</param>
+	/// <param name="publicKey">new public key.</param>
+	/// <returns>a new secret key.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if keyIDs do not match.</remarks>
 	public static PgpSecretKey ReplacePublicKey(PgpSecretKey secretKey, PgpPublicKey publicKey) {
 		if (publicKey.KeyId != secretKey.KeyId) {
 			throw new System.ArgumentException("keyIDs do not match");
@@ -848,22 +801,22 @@ public partial class PgpSecretKey {
 		return new PgpSecretKey(secretKey.secret, publicKey);
 	}
 
-	/*
-	 * Parse a secret key from one of the GPG S expression keys associating it with the passed in public key.
-	 *
-	 * @return a secret key object.
-	 * @deprecated use org.bouncycastle.gpg.SExprParser - it will also allow you to verify the protection checksum if it is available.
-	 */
+	/// <summary>
+	/// Parse a secret key from one of the GPG S expression keys associating it with the passed in public key.
+	/// </summary>
+	/// <returns>a secret key object.</returns>
+	/// <remarks>
+	/// Deprecated. use org.bouncycastle.gpg.SExprParser - it will also allow you to verify the protection checksum if it is available.
+	/// </remarks>
 	public static PgpSecretKey ParseSecretKeyFromSExpr(InputStream inputStream, IPbeProtectionRemoverFactory keyProtectionRemoverFactory, PgpPublicKey pubKey) {
 		return (new SExprParser(null)).ParseSecretKey(inputStream, keyProtectionRemoverFactory, pubKey);
 	}
 
-	/*
-	 * Parse a secret key from one of the GPG S expression keys.
-	 *
-	 * @return a secret key object.
-	 * @deprecated use org.bouncycastle.gpg.SExprParser - it will also allow you to verify the protection checksum if it is available.
-	 */
+	/// <summary>Parse a secret key from one of the GPG S expression keys.</summary>
+	/// <returns>a secret key object.</returns>
+	/// <remarks>
+	/// Deprecated. use org.bouncycastle.gpg.SExprParser - it will also allow you to verify the protection checksum if it is available.
+	/// </remarks>
 	public static PgpSecretKey ParseSecretKeyFromSExpr(InputStream inputStream, IPbeProtectionRemoverFactory keyProtectionRemoverFactory, IKeyFingerPrintCalculator fingerPrintCalculator) {
 		return (new SExprParser(null)).ParseSecretKey(inputStream, keyProtectionRemoverFactory, fingerPrintCalculator);
 	}

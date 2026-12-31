@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Note: this class is for processing DER/DL encoded sequences only.
- */
+/// <summary>Note: this class is for processing DER/DL encoded sequences only.</summary>
 internal partial class LazyEncodedSequence : Asn1Sequence {
 	private byte[] encoded;
 
@@ -24,12 +22,14 @@ internal partial class LazyEncodedSequence : Asn1Sequence {
 		return base.GetObjectAt(index);
 	}
 
-	public override Enumeration<object> GetObjects() {
-		byte[] encoded = GetContents();
-		if (null != encoded) {
-			return new LazyConstructionEnumeration(encoded, contentsDepth);
+	public override Enumeration<object> Objects {
+		get {
+			byte[] encoded = GetContents();
+			if (null != encoded) {
+				return new LazyConstructionEnumeration(encoded, contentsDepth);
+			}
+			return base.Objects;
 		}
-		return base.GetObjects();
 	}
 
 	public override int GetHashCode() {
@@ -70,7 +70,7 @@ internal partial class LazyEncodedSequence : Asn1Sequence {
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
 		byte[] encoded = GetContents();
 		if (null != encoded) {
-			@out.WriteEncodingDL(withTag, IBerTags.CONSTRUCTED | IBerTags.SEQUENCE, encoded);
+			@out.WriteEncodingDL(withTag, IBerTags.Constructed | IBerTags.Sequence, encoded);
 			return;
 		}
 		base.ToDLObject().Encode(@out, withTag);

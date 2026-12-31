@@ -4,16 +4,15 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 public partial interface IKeyPassphraseProvider {
-	/*
-	 * Return the passphrase for the given key.
-	 * This callback is only fired, if the key is locked and a passphrase is required to unlock it.
-	 * Returning null means, that the passphrase is not available.
-	 * The returned array remains owned by the provider; a caller that needs to zeroize the
-	 * passphrase after use must clone it first.
-	 *
-	 * @param key the locked (sub-)key.
-	 * @return passphrase or null
-	 */
+	/// <summary>
+	/// Return the passphrase for the given key.
+	/// This callback is only fired, if the key is locked and a passphrase is required to unlock it.
+	/// Returning null means, that the passphrase is not available.
+	/// The returned array remains owned by the provider; a caller that needs to zeroize the
+	/// passphrase after use must clone it first.
+	/// </summary>
+	/// <param name="key">the locked (sub-)key.</param>
+	/// <returns>passphrase or null</returns>
 	char[] GetKeyPassword(OpenPgpKey.OpenPgpSecretKey key);
 
 	public partial class DefaultKeyPassphraseProvider : IKeyPassphraseProvider {
@@ -28,14 +27,14 @@ public partial interface IKeyPassphraseProvider {
 
 		public DefaultKeyPassphraseProvider(OpenPgpKey key, char[] passphrase) {
 			allPassphrases.Add(passphrase);
-			for (Iterator<object> it = key.GetSecretKeys().Values().Iterator(); it.HasNext(); ) {
+			for (Iterator<object> it = key.SecretKeys.Values().Iterator(); it.HasNext(); ) {
 				OpenPgpKey.OpenPgpSecretKey subkey = (OpenPgpKey.OpenPgpSecretKey)it.Next();
 				passphraseMap.Put(subkey, passphrase);
 			}
 		}
 
 		public virtual char[] GetKeyPassword(OpenPgpKey.OpenPgpSecretKey key) {
-			if (!key.IsLocked()) {
+			if (!key.IsLocked) {
 				passphraseMap.Put(key, null);
 				return null;
 			}
@@ -69,8 +68,8 @@ public partial interface IKeyPassphraseProvider {
 		}
 
 		public virtual IKeyPassphraseProvider.DefaultKeyPassphraseProvider AddPassphrase(OpenPgpKey key, char[] passphrase) {
-			foreach (OpenPgpKey.OpenPgpSecretKey subkey in key.GetSecretKeys().Values()) {
-				if (!subkey.IsLocked()) {
+			foreach (OpenPgpKey.OpenPgpSecretKey subkey in key.SecretKeys.Values()) {
+				if (!subkey.IsLocked) {
 					passphraseMap.Put(subkey, null);
 					continue;
 				}
@@ -83,7 +82,7 @@ public partial interface IKeyPassphraseProvider {
 		}
 
 		public virtual IKeyPassphraseProvider.DefaultKeyPassphraseProvider AddPassphrase(OpenPgpKey.OpenPgpSecretKey key, char[] passphrase) {
-			if (!key.IsLocked()) {
+			if (!key.IsLocked) {
 				passphraseMap.Put(key, null);
 				return this;
 			}

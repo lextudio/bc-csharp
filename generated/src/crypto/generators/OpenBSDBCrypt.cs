@@ -5,15 +5,16 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using DataLengthException = Org.BouncyCastle.Crypto.DataLengthException;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Password hashing scheme BCrypt,
- * designed by Niels Provos and David Mazières, using the
- * String format and the Base64 encoding
- * of the reference implementation on OpenBSD.
- * <p>
- * Passwords are encoded using UTF-8 when provided as char[]. Encoded passwords longer than
- * 72 bytes are truncated and all remaining bytes are ignored.
- */
+/// <summary>
+/// Password hashing scheme BCrypt,
+/// designed by Niels Provos and David Mazières, using the
+/// String format and the Base64 encoding
+/// of the reference implementation on OpenBSD.
+/// </summary>
+/// <remarks>
+/// Passwords are encoded using UTF-8 when provided as char[]. Encoded passwords longer than
+/// 72 bytes are truncated and all remaining bytes are ignored.
+/// </remarks>
 public partial class OpenBsdBCrypt {
 	private static readonly byte[] encodingTable;
 
@@ -29,44 +30,41 @@ public partial class OpenBsdBCrypt {
 	private OpenBsdBCrypt() {
 	}
 
-	/*
-	 * Creates a 60 character Bcrypt String, including
-	 * version, cost factor, salt and hash, separated by '$' using version
-	 * '2y'.
-	 *
-	 * @param cost     the cost factor, treated as an exponent of 2
-	 * @param salt     a 16 byte salt
-	 * @param password the password
-	 * @return a 60 character Bcrypt String
-	 */
+	/// <summary>
+	/// Creates a 60 character Bcrypt String, including
+	/// version, cost factor, salt and hash, separated by '$' using version
+	/// '2y'.
+	/// </summary>
+	/// <param name="cost">the cost factor, treated as an exponent of 2</param>
+	/// <param name="salt">a 16 byte salt</param>
+	/// <param name="password">the password</param>
+	/// <returns>a 60 character Bcrypt String</returns>
 	public static string Generate(char[] password, byte[] salt, int cost) {
 		return Generate(defaultVersion, password, salt, cost);
 	}
 
-	/*
-	 * Creates a 60 character Bcrypt String, including
-	 * version, cost factor, salt and hash, separated by '$' using version
-	 * '2y'.
-	 *
-	 * @param cost     the cost factor, treated as an exponent of 2
-	 * @param salt     a 16 byte salt
-	 * @param password the password
-	 * @return a 60 character Bcrypt String
-	 */
+	/// <summary>
+	/// Creates a 60 character Bcrypt String, including
+	/// version, cost factor, salt and hash, separated by '$' using version
+	/// '2y'.
+	/// </summary>
+	/// <param name="cost">the cost factor, treated as an exponent of 2</param>
+	/// <param name="salt">a 16 byte salt</param>
+	/// <param name="password">the password</param>
+	/// <returns>a 60 character Bcrypt String</returns>
 	public static string Generate(byte[] password, byte[] salt, int cost) {
 		return Generate(defaultVersion, password, salt, cost);
 	}
 
-	/*
-	 * Creates a 60 character Bcrypt String, including
-	 * version, cost factor, salt and hash, separated by '$'
-	 *
-	 * @param version  the version, may be 2b, 2y or 2a. (2a is not backwards compatible.)
-	 * @param cost     the cost factor, treated as an exponent of 2
-	 * @param salt     a 16 byte salt
-	 * @param password the password
-	 * @return a 60 character Bcrypt String
-	 */
+	/// <summary>
+	/// Creates a 60 character Bcrypt String, including
+	/// version, cost factor, salt and hash, separated by '$'
+	/// </summary>
+	/// <param name="version">the version, may be 2b, 2y or 2a. (2a is not backwards compatible.)</param>
+	/// <param name="cost">the cost factor, treated as an exponent of 2</param>
+	/// <param name="salt">a 16 byte salt</param>
+	/// <param name="password">the password</param>
+	/// <returns>a 60 character Bcrypt String</returns>
 	public static string Generate(string version, char[] password, byte[] salt, int cost) {
 		if (password == null) {
 			throw new System.ArgumentException("Password required.");
@@ -74,16 +72,15 @@ public partial class OpenBsdBCrypt {
 		return DoGenerate(version, Strings.ToUtf8ByteArray(password), salt, cost);
 	}
 
-	/*
-	 * Creates a 60 character Bcrypt String, including
-	 * version, cost factor, salt and hash, separated by '$'
-	 *
-	 * @param version  the version, may be 2b, 2y or 2a. (2a is not backwards compatible.)
-	 * @param cost     the cost factor, treated as an exponent of 2
-	 * @param salt     a 16 byte salt
-	 * @param password the password already encoded as a byte array.
-	 * @return a 60 character Bcrypt String
-	 */
+	/// <summary>
+	/// Creates a 60 character Bcrypt String, including
+	/// version, cost factor, salt and hash, separated by '$'
+	/// </summary>
+	/// <param name="version">the version, may be 2b, 2y or 2a. (2a is not backwards compatible.)</param>
+	/// <param name="cost">the cost factor, treated as an exponent of 2</param>
+	/// <param name="salt">a 16 byte salt</param>
+	/// <param name="password">the password already encoded as a byte array.</param>
+	/// <returns>a 60 character Bcrypt String</returns>
 	public static string Generate(string version, byte[] password, byte[] salt, int cost) {
 		if (password == null) {
 			throw new System.ArgumentException("Password required.");
@@ -91,16 +88,15 @@ public partial class OpenBsdBCrypt {
 		return DoGenerate(version, Arrays.Clone(password), salt, cost);
 	}
 
-	/*
-	 * Creates a 60 character Bcrypt String, including
-	 * version, cost factor, salt and hash, separated by '$'
-	 *
-	 * @param version  the version, may be 2b, 2y or 2a. (2a is not backwards compatible.)
-	 * @param cost     the cost factor, treated as an exponent of 2
-	 * @param salt     a 16 byte salt
-	 * @param psw the password
-	 * @return a 60 character Bcrypt String
-	 */
+	/// <summary>
+	/// Creates a 60 character Bcrypt String, including
+	/// version, cost factor, salt and hash, separated by '$'
+	/// </summary>
+	/// <param name="version">the version, may be 2b, 2y or 2a. (2a is not backwards compatible.)</param>
+	/// <param name="cost">the cost factor, treated as an exponent of 2</param>
+	/// <param name="salt">a 16 byte salt</param>
+	/// <param name="psw">the password</param>
+	/// <returns>a 60 character Bcrypt String</returns>
 	private static string DoGenerate(string version, byte[] psw, byte[] salt, int cost) {
 		if (!allowedVersions.Contains(version)) {
 			throw new System.ArgumentException("Version " + version + " is not accepted by this implementation.");
@@ -123,16 +119,17 @@ public partial class OpenBsdBCrypt {
 		return rv;
 	}
 
-	/*
-	 * Checks if a password corresponds to a 60 character Bcrypt String
-	 *
-	 * @param bcryptString a 60 character Bcrypt String, including
-	 *                     version, cost factor, salt and hash,
-	 *                     separated by '$'
-	 * @param password     the password as an array of chars
-	 * @return true if the password corresponds to the
-	 * Bcrypt String, otherwise false
-	 */
+	/// <summary>Checks if a password corresponds to a 60 character Bcrypt String</summary>
+	/// <param name="bcryptString">
+	/// a 60 character Bcrypt String, including
+	///                     version, cost factor, salt and hash,
+	///                     separated by '$'
+	/// </param>
+	/// <param name="password">the password as an array of chars</param>
+	/// <returns>
+	/// true if the password corresponds to the
+	/// Bcrypt String, otherwise false
+	/// </returns>
 	public static bool CheckPassword(string bcryptString, char[] password) {
 		if (password == null) {
 			throw new System.ArgumentException("Missing password.");
@@ -140,16 +137,17 @@ public partial class OpenBsdBCrypt {
 		return DoCheckPassword(bcryptString, Strings.ToUtf8ByteArray(password));
 	}
 
-	/*
-	 * Checks if a password corresponds to a 60 character Bcrypt String
-	 *
-	 * @param bcryptString a 60 character Bcrypt String, including
-	 *                     version, cost factor, salt and hash,
-	 *                     separated by '$'
-	 * @param password     the password as an array of bytes
-	 * @return true if the password corresponds to the
-	 * Bcrypt String, otherwise false
-	 */
+	/// <summary>Checks if a password corresponds to a 60 character Bcrypt String</summary>
+	/// <param name="bcryptString">
+	/// a 60 character Bcrypt String, including
+	///                     version, cost factor, salt and hash,
+	///                     separated by '$'
+	/// </param>
+	/// <param name="password">the password as an array of bytes</param>
+	/// <returns>
+	/// true if the password corresponds to the
+	/// Bcrypt String, otherwise false
+	/// </returns>
 	public static bool CheckPassword(string bcryptString, byte[] password) {
 		if (password == null) {
 			throw new System.ArgumentException("Missing password.");
@@ -157,16 +155,17 @@ public partial class OpenBsdBCrypt {
 		return DoCheckPassword(bcryptString, Arrays.Clone(password));
 	}
 
-	/*
-	 * Checks if a password corresponds to a 60 character Bcrypt String
-	 *
-	 * @param bcryptString a 60 character Bcrypt String, including
-	 *                     version, cost factor, salt and hash,
-	 *                     separated by '$'
-	 * @param password     the password as an array of chars
-	 * @return true if the password corresponds to the
-	 * Bcrypt String, otherwise false
-	 */
+	/// <summary>Checks if a password corresponds to a 60 character Bcrypt String</summary>
+	/// <param name="bcryptString">
+	/// a 60 character Bcrypt String, including
+	///                     version, cost factor, salt and hash,
+	///                     separated by '$'
+	/// </param>
+	/// <param name="password">the password as an array of chars</param>
+	/// <returns>
+	/// true if the password corresponds to the
+	/// Bcrypt String, otherwise false
+	/// </returns>
 	private static bool DoCheckPassword(string bcryptString, byte[] password) {
 		if (bcryptString == null) {
 			throw new System.ArgumentException("Missing bcryptString.");
@@ -219,16 +218,15 @@ public partial class OpenBsdBCrypt {
 		return Strings.ConstantTimeAreEqual(bcryptString, newBcryptString);
 	}
 
-	/*
-	 * Creates a 60 character Bcrypt String, including
-	 * version, cost factor, salt and hash, separated by '$'
-	 *
-	 * @param version  the version, 2y,2b or 2a. (2a is not backwards compatible.)
-	 * @param cost     the cost factor, treated as an exponent of 2
-	 * @param salt     a 16 byte salt
-	 * @param password the password
-	 * @return a 60 character Bcrypt String
-	 */
+	/// <summary>
+	/// Creates a 60 character Bcrypt String, including
+	/// version, cost factor, salt and hash, separated by '$'
+	/// </summary>
+	/// <param name="version">the version, 2y,2b or 2a. (2a is not backwards compatible.)</param>
+	/// <param name="cost">the cost factor, treated as an exponent of 2</param>
+	/// <param name="salt">a 16 byte salt</param>
+	/// <param name="password">the password</param>
+	/// <returns>a 60 character Bcrypt String</returns>
 	private static string CreateBcryptString(string version, byte[] password, byte[] salt, int cost) {
 		if (!allowedVersions.Contains(version)) {
 			throw new System.ArgumentException("Version " + version + " is not accepted by this implementation.");

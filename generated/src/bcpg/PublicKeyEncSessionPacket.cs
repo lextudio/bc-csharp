@@ -4,20 +4,18 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-/*
- * basic packet for a PGP public key
- */
+/// <summary>basic packet for a PGP public key</summary>
 public partial class PublicKeyEncSessionPacket : ContainedPacket, IPublicKeyAlgorithmTags {
-	/*
-	 * Version 3 PKESK packet.
-	 * Used only with {@link SymmetricEncIntegrityPacket#VERSION_1 V1 SEIPD} or {@link SymmetricEncDataPacket SED} packets.
-	 */
+	/// <summary>
+	/// Version 3 PKESK packet.
+	/// Used only with <see cref="SymmetricEncIntegrityPacket.Version1">V1 SEIPD</see> or <see cref="SymmetricEncDataPacket">SED</see> packets.
+	/// </summary>
 	public const int Version3 = 3;
 
-	/*
-	 * Version 6 PKESK packet.
-	 * Used only with {@link SymmetricEncIntegrityPacket#VERSION_2 V2 SEIPD} packets.
-	 */
+	/// <summary>
+	/// Version 6 PKESK packet.
+	/// Used only with <see cref="SymmetricEncIntegrityPacket.Version2">V2 SEIPD</see> packets.
+	/// </summary>
 	public const int Version6 = 6;
 
 	private int version;
@@ -41,7 +39,7 @@ public partial class PublicKeyEncSessionPacket : ContainedPacket, IPublicKeyAlgo
 	internal PublicKeyEncSessionPacket(BcpgInputStream @in) : this(@in, false) {
 	}
 
-	internal PublicKeyEncSessionPacket(BcpgInputStream @in, bool newPacketFormat) : base(IPacketTags.PUBLIC_KEY_ENC_SESSION, newPacketFormat) {
+	internal PublicKeyEncSessionPacket(BcpgInputStream @in, bool newPacketFormat) : base(IPacketTags.PublicKeyEncSession, newPacketFormat) {
 		version = @in.Read();
 		if (version == Version3) {
 			keyID = StreamUtilities.ReadKeyID(@in);
@@ -82,22 +80,22 @@ public partial class PublicKeyEncSessionPacket : ContainedPacket, IPublicKeyAlgo
 		// common between v3 and v6
 		algorithm = @in.Read();
 		switch (algorithm) {
-		case IPublicKeyAlgorithmTags.RSA_ENCRYPT:
-		case IPublicKeyAlgorithmTags.RSA_GENERAL:
+		case IPublicKeyAlgorithmTags.RsaEncrypt:
+		case IPublicKeyAlgorithmTags.RsaGeneral:
 			data = new byte[1][];
 			data[0] = (new MPInteger(@in)).GetEncoded();
 			break;
-		case IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT:
-		case IPublicKeyAlgorithmTags.ELGAMAL_GENERAL:
+		case IPublicKeyAlgorithmTags.ElgamalEncrypt:
+		case IPublicKeyAlgorithmTags.ElgamalGeneral:
 			data = new byte[2][];
 			data[0] = (new MPInteger(@in)).GetEncoded();
 			data[1] = (new MPInteger(@in)).GetEncoded();
 			break;
-		case IPublicKeyAlgorithmTags.ECDH:
+		case IPublicKeyAlgorithmTags.Ecdh:
 		case IPublicKeyAlgorithmTags.X448:
 		case IPublicKeyAlgorithmTags.X25519:
-		case IPublicKeyAlgorithmTags.MLKEM768_X25519:
-		case IPublicKeyAlgorithmTags.MLKEM1024_X448:
+		case IPublicKeyAlgorithmTags.Mlkem768X25519:
+		case IPublicKeyAlgorithmTags.Mlkem1024X448:
 			// the ML-KEM composites (RFC 9980 sec. 4.3.1) follow the X25519/X448 layout: fixed-length
 			// ciphertexts, a one-octet length, the symmetric algorithm octet in a v3 packet, the wrapped key
 			data = new byte[1][];
@@ -108,14 +106,11 @@ public partial class PublicKeyEncSessionPacket : ContainedPacket, IPublicKeyAlgo
 		}
 	}
 
-	/*
-	 * Create a new V3 PKESK packet.
-	 *
-	 * @param keyID     ID of the recipient key, 0 for anonymous
-	 * @param algorithm public key algorithm
-	 * @param data      session data
-	 */
-	public PublicKeyEncSessionPacket(long keyID, global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag algorithm, byte[][] data) : base(IPacketTags.PUBLIC_KEY_ENC_SESSION) {
+	/// <summary>Create a new V3 PKESK packet.</summary>
+	/// <param name="keyID">ID of the recipient key, 0 for anonymous</param>
+	/// <param name="algorithm">public key algorithm</param>
+	/// <param name="data">session data</param>
+	public PublicKeyEncSessionPacket(long keyID, global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag algorithm, byte[][] data) : base(IPacketTags.PublicKeyEncSession) {
 		int algorithm_ = ((int)algorithm);
 		this.version = Version3;
 		this.keyID = keyID;
@@ -126,15 +121,12 @@ public partial class PublicKeyEncSessionPacket : ContainedPacket, IPublicKeyAlgo
 		}
 	}
 
-	/*
-	 * Create a new V6 PKESK packet.
-	 *
-	 * @param keyVersion     version of the key
-	 * @param keyFingerprint fingerprint of the key
-	 * @param algorithm      public key algorithm
-	 * @param data           session data
-	 */
-	public PublicKeyEncSessionPacket(int keyVersion, byte[] keyFingerprint, int algorithm, byte[][] data) : base(IPacketTags.PUBLIC_KEY_ENC_SESSION) {
+	/// <summary>Create a new V6 PKESK packet.</summary>
+	/// <param name="keyVersion">version of the key</param>
+	/// <param name="keyFingerprint">fingerprint of the key</param>
+	/// <param name="algorithm">public key algorithm</param>
+	/// <param name="data">session data</param>
+	public PublicKeyEncSessionPacket(int keyVersion, byte[] keyFingerprint, int algorithm, byte[][] data) : base(IPacketTags.PublicKeyEncSession) {
 		this.version = Version6;
 		this.keyVersion = keyVersion;
 		this.keyFingerprint = Arrays.Clone(keyFingerprint);
@@ -145,87 +137,78 @@ public partial class PublicKeyEncSessionPacket : ContainedPacket, IPublicKeyAlgo
 		}
 	}
 
-	/*
-	 * Create a new V3 PKESK packet.
-	 *
-	 * @param keyID     ID of the recipient key, 0 for anonymous
-	 * @param algorithm public key algorithm
-	 * @param data      session data
-	 */
+	/// <summary>Create a new V3 PKESK packet.</summary>
+	/// <param name="keyID">ID of the recipient key, 0 for anonymous</param>
+	/// <param name="algorithm">public key algorithm</param>
+	/// <param name="data">session data</param>
 	public static PublicKeyEncSessionPacket CreateV3PKESKPacket(long keyID, int algorithm, byte[][] data) {
 		return new PublicKeyEncSessionPacket(keyID, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(algorithm), data);
 	}
 
-	/*
-	 * Create a new V6 PKESK packet.
-	 *
-	 * @param keyVersion     version of the key
-	 * @param keyFingerprint fingerprint of the key
-	 * @param algorithm      public key algorithm
-	 * @param data           session data
-	 */
+	/// <summary>Create a new V6 PKESK packet.</summary>
+	/// <param name="keyVersion">version of the key</param>
+	/// <param name="keyFingerprint">fingerprint of the key</param>
+	/// <param name="algorithm">public key algorithm</param>
+	/// <param name="data">session data</param>
 	public static PublicKeyEncSessionPacket CreateV6PKESKPacket(int keyVersion, byte[] keyFingerprint, int algorithm, byte[][] data) {
 		return new PublicKeyEncSessionPacket(keyVersion, keyFingerprint, algorithm, data);
 	}
 
-	/*
-	 * Return the version of this PKESK packet.
-	 *
-	 * @return version
-	 */
+	/// <summary>Return the version of this PKESK packet.</summary>
+	/// <returns>version</returns>
 	public virtual int Version {
 		get {
 			return version;
 		}
 	}
 
-	/*
-	 * Return the id of the recipient key.
-	 * V3 PKESK only. TODO: Add conversion from fingerprint to key-id for V6 PKESK?
-	 *
-	 * @return key id
-	 */
+	/// <summary>
+	/// Return the id of the recipient key.
+	/// V3 PKESK only. TODO: Add conversion from fingerprint to key-id for V6 PKESK?
+	/// </summary>
+	/// <returns>key id</returns>
 	public virtual long KeyId {
 		get {
 			return keyID;
 		}
 	}
 
-	/*
-	 * Return the fingerprint of the recipient key.
-	 * If the recipient key is anonymous, this method returns an empty array.
-	 * V6 PKESK packet only.
-	 *
-	 * @return key fingerprint
-	 */
-	public virtual byte[] GetKeyFingerprint() {
-		return Arrays.Clone(keyFingerprint);
+	/// <summary>
+	/// Return the fingerprint of the recipient key.
+	/// If the recipient key is anonymous, this method returns an empty array.
+	/// V6 PKESK packet only.
+	/// </summary>
+	/// <value>key fingerprint</value>
+	public virtual byte[] KeyFingerprint {
+		get {
+			return Arrays.Clone(keyFingerprint);
+		}
 	}
 
-	/*
-	 * Return the version number of the recipient key.
-	 * If the recipient key is anonymous, this method returns 0.
-	 * V6 PKESK packet only.
-	 *
-	 * @return key version
-	 */
-	public virtual int GetKeyVersion() {
-		return keyVersion;
+	/// <summary>
+	/// Return the version number of the recipient key.
+	/// If the recipient key is anonymous, this method returns 0.
+	/// V6 PKESK packet only.
+	/// </summary>
+	/// <value>key version</value>
+	public virtual int KeyVersion {
+		get {
+			return keyVersion;
+		}
 	}
 
-	/*
-	 * Return the public key algorithm of the recipient key.
-	 *
-	 * @return public key algorithm
-	 */
+	/// <summary>Return the public key algorithm of the recipient key.</summary>
+	/// <returns>public key algorithm</returns>
 	public virtual global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag Algorithm {
 		get {
 			return (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(algorithm);
 		}
 	}
 
-	public virtual byte[][] GetEncSessionKey() {
-		return data;
+	public virtual byte[][] EncSessionKey {
+		get {
+			return data;
+		}
 	}
 
 	public override void Encode(BcpgOutputStream @out) {
@@ -250,6 +233,6 @@ public partial class PublicKeyEncSessionPacket : ContainedPacket, IPublicKeyAlgo
 			pOut.Write(data[i]);
 		}
 		pOut.Close();
-		@out.WritePacket(HasNewPacketFormat, IPacketTags.PUBLIC_KEY_ENC_SESSION, bOut.ToByteArray());
+		@out.WritePacket(HasNewPacketFormat, IPacketTags.PublicKeyEncSession, bOut.ToByteArray());
 	}
 }

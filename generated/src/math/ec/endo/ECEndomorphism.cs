@@ -1,10 +1,10 @@
 namespace Org.BouncyCastle.Math.EC.Endo;
 
 using Org.BouncyCastle.Sharpen;
-using ECPointMap = Org.BouncyCastle.Math.EC.ECPointMap;
+using IECPointMap = Org.BouncyCastle.Math.EC.IECPointMap;
 
-public partial interface ECEndomorphism {
-	ECPointMap PointMap { get; }
+public partial interface IECEndomorphism {
+	IECPointMap PointMap { get; }
 
 	bool HasEfficientPointMap { get; }
 }

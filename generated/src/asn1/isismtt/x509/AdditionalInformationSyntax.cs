@@ -5,14 +5,15 @@ using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;
 
-/*
- * Some other information of non-restrictive nature regarding the usage of this
- * certificate.
- *
- * <pre>
- *    AdditionalInformationSyntax ::= DirectoryString (SIZE(1..2048))
- * </pre>
- */
+/// <summary>
+/// Some other information of non-restrictive nature regarding the usage of this
+/// certificate.
+/// </summary>
+/// <remarks>
+/// <code>
+///    AdditionalInformationSyntax ::= DirectoryString (SIZE(1..2048))
+/// </code>
+/// </remarks>
 public partial class AdditionalInformationSyntax : Asn1Encodable {
 	private DirectoryString information;
 
@@ -30,11 +31,8 @@ public partial class AdditionalInformationSyntax : Asn1Encodable {
 		this.information = information;
 	}
 
-	/*
-	 * Constructor from a given details.
-	 *
-	 * @param information The description of the information.
-	 */
+	/// <summary>Constructor from a given details.</summary>
+	/// <param name="information">The description of the information.</param>
 	public AdditionalInformationSyntax(string information) : this(new DirectoryString(information)) {
 	}
 
@@ -44,16 +42,14 @@ public partial class AdditionalInformationSyntax : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * Returns:
-	 * <pre>
-	 *   AdditionalInformationSyntax ::= DirectoryString (SIZE(1..2048))
-	 * </pre>
-	 *
-	 * @return a DERObject
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <returns>a DERObject</returns>
+	/// <remarks>
+	/// Returns:
+	/// <code>
+	///   AdditionalInformationSyntax ::= DirectoryString (SIZE(1..2048))
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return information.ToAsn1Object();
 	}

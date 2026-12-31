@@ -45,15 +45,17 @@ public partial class ResponderID : Asn1Encodable, IAsn1Choice {
 		if (!@explicit) {
 			throw new System.ArgumentException("choice item must be explicitly tagged");
 		}
-		return GetInstance(obj.GetExplicitBaseObject());
+		return GetInstance(obj.ExplicitBaseObject);
 	}
 
-	public virtual byte[] GetKeyHash() {
-		if (this.value is Asn1OctetString) {
-			Asn1OctetString octetString = (Asn1OctetString)this.value;
-			return octetString.GetOctets();
+	public virtual byte[] KeyHash {
+		get {
+			if (this.value is Asn1OctetString) {
+				Asn1OctetString octetString = (Asn1OctetString)this.value;
+				return octetString.GetOctets();
+			}
+			return null;
 		}
-		return null;
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.X509.X509Name Name {
@@ -65,14 +67,14 @@ public partial class ResponderID : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * ResponderID ::= CHOICE {
-	 *      byName          [1] Name,
-	 *      byKey           [2] KeyHash }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// ResponderID ::= CHOICE {
+	///      byName          [1] Name,
+	///      byKey           [2] KeyHash }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		if (value is Asn1OctetString) {
 			return new DerTaggedObject(true, 2, value);

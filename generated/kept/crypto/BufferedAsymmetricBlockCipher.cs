@@ -28,10 +28,10 @@ namespace Org.BouncyCastle.Crypto
         public override string AlgorithmName => m_cipher.AlgorithmName;
 
         /// <inheritdoc/>
-        public override int GetBlockSize() => m_cipher.GetInputBlockSize();
+        public override int BlockSize => m_cipher.InputBlockSize;
 
         /// <inheritdoc/>
-        public override int GetOutputSize(int length) => m_cipher.GetOutputBlockSize();
+        public override int GetOutputSize(int length) => m_cipher.OutputBlockSize;
 
         /// <inheritdoc/>
         public override int GetUpdateOutputSize(int length) => 0;
@@ -53,7 +53,7 @@ namespace Org.BouncyCastle.Crypto
             // we allow for an extra byte where people are using their own padding
             // mechanisms on a raw cipher.
             //
-            this.buffer = new byte[m_cipher.GetInputBlockSize() + (forEncryption ? 1 : 0)];
+            this.buffer = new byte[m_cipher.InputBlockSize + (forEncryption ? 1 : 0)];
             this.bufOff = 0;
         }
 

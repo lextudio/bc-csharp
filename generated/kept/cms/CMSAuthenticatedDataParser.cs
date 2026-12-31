@@ -15,7 +15,7 @@ namespace Org.BouncyCastle.Cms
     /// The constructor reads only enough of the supplied stream to expose CMS structure metadata (originator
     /// info, recipient infos, MAC algorithm). Encapsulated content is drained lazily via
     /// <see cref="RecipientInformation.GetContentStream(Org.BouncyCastle.Crypto.ICipherParameters)"/>.
-    /// The MAC is available from <see cref="GetMac()"/> once the content stream has been read to end-of-file.
+    /// The MAC is available from <see cref="Mac"/> once the content stream has been read to end-of-file.
     /// <para>The supplied stream is not closed automatically. Dispose this parser to close the underlying stream,
     /// or close it yourself.</para>
     /// <para>This class does not introduce buffering. For large inputs, pass a buffered stream with a suitably
@@ -69,7 +69,7 @@ namespace Org.BouncyCastle.Cms
             this.authAttrNotRead = true;
             this.unauthAttrNotRead = true;
 
-            Asn1SequenceParser content = (Asn1SequenceParser)contentInfo.GetContent(Asn1Tags.Sequence)
+            IAsn1SequenceParser content = (IAsn1SequenceParser)contentInfo.GetContent(Asn1Tags.Sequence)
                 ?? throw new CmsException("Missing content.");
 
             this.authData = new AuthenticatedDataParser(content);
@@ -91,8 +91,8 @@ namespace Org.BouncyCastle.Cms
             // read the authenticated content info
             //
             ContentInfoParser data = authData.GetEnapsulatedContentInfo();
-            CmsReadable readable = new CmsProcessableInputStream(
-                ((Asn1OctetStringParser)data.GetContent(Asn1Tags.OctetString)).GetOctetStream());
+            ICmsReadable readable = new CmsProcessableInputStream(
+                ((IAsn1OctetStringParser)data.GetContent(Asn1Tags.OctetString)).OctetStream);
             CmsSecureReadable secureReadable = new CmsEnvelopedHelper.CmsAuthenticatedSecureReadable(
                 this.macAlg, data.ContentType, readable);
 
@@ -116,58 +116,61 @@ namespace Org.BouncyCastle.Cms
         public Asn1Object MacAlgParams => macAlg.Parameters?.ToAsn1Object();
 
         /// <summary>Returns a store of the intended recipients for this message.</summary>
-        public RecipientInformationStore GetRecipientInfos() => _recipientInfoStore;
+        public RecipientInformationStore RecipientInfos => _recipientInfoStore;
 
         /// <summary>
         /// Returns a copy of the message authentication code. Call after the encapsulated content stream has been
         /// read to end-of-file.
         /// </summary>
-        public byte[] GetMac()
-        {
-            if (mac == null)
-            {
-                GetAuthAttrs();
-                mac = authData.GetMac().GetOctets();
-            }
-            return Arrays.Clone(mac);
+        public byte[] Mac {
+        	get {
+	            if (mac == null)
+	            {
+	                _ = AuthAttrs;
+	                mac = authData.GetMac().GetOctets();
+	            }
+	            return Arrays.Clone(mac);
+	        }
         }
 
         /// <summary>Returns a table of authenticated attributes indexed by attribute OID, or null if absent.</summary>
-        public Asn1.Cms.AttributeTable GetAuthAttrs()
-        {
-            if (authAttrs == null && authAttrNotRead)
-            {
-                Asn1SetParser s = authData.GetAuthAttrs();
+        public Asn1.Cms.AttributeTable AuthAttrs {
+        	get {
+	            if (authAttrs == null && authAttrNotRead)
+	            {
+	                IAsn1SetParser s = authData.GetAuthAttrs();
 
-                authAttrNotRead = false;
+	                authAttrNotRead = false;
 
-                if (s != null)
-                {
-                    authAttrs = CmsUtilities.ParseAttributeTable(s);
-                }
-            }
+	                if (s != null)
+	                {
+	                    authAttrs = CmsUtilities.ParseAttributeTable(s);
+	                }
+	            }
 
-            return authAttrs;
+	            return authAttrs;
+	        }
         }
 
         /// <summary>
         /// Returns a table of unauthenticated attributes indexed by attribute OID, or null if absent.
         /// </summary>
-        public Asn1.Cms.AttributeTable GetUnauthAttrs()
-        {
-            if (unauthAttrs == null && unauthAttrNotRead)
-            {
-                Asn1SetParser s = authData.GetUnauthAttrs();
+        public Asn1.Cms.AttributeTable UnauthAttrs {
+        	get {
+	            if (unauthAttrs == null && unauthAttrNotRead)
+	            {
+	                IAsn1SetParser s = authData.GetUnauthAttrs();
 
-                unauthAttrNotRead = false;
+	                unauthAttrNotRead = false;
 
-                if (s != null)
-                {
-                    unauthAttrs = CmsUtilities.ParseAttributeTable(s);
-                }
-            }
+	                if (s != null)
+	                {
+	                    unauthAttrs = CmsUtilities.ParseAttributeTable(s);
+	                }
+	            }
 
-            return unauthAttrs;
+	            return unauthAttrs;
+	        }
         }
     }
 }

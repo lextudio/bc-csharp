@@ -10,12 +10,12 @@ using IMac = Org.BouncyCastle.Crypto.IMac;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * DES based CBC Block Cipher MAC according to ISO9797, algorithm 3 (ANSI X9.19 Retail MAC)
- *
- * This could as well be derived from CBCBlockCipherMac, but then the property mac in the base
- * class must be changed to protected
- */
+/// <summary>
+/// DES based CBC Block Cipher MAC according to ISO9797, algorithm 3 (ANSI X9.19 Retail MAC)
+///
+/// This could as well be derived from CBCBlockCipherMac, but then the property mac in the base
+/// class must be changed to protected
+/// </summary>
 public partial class ISO9797Alg3Mac : IMac {
 	private byte[] mac;
 
@@ -33,57 +33,57 @@ public partial class ISO9797Alg3Mac : IMac {
 
 	private KeyParameter lastKey3;
 
-	/*
-	 * create a Retail-MAC based on a CBC block cipher. This will produce an
-	 * authentication code of the length of the block size of the cipher.
-	 *
-	 * @param cipher the cipher to be used as the basis of the MAC generation. This must
-	 * be DESEngine.
-	 */
+	/// <summary>
+	/// create a Retail-MAC based on a CBC block cipher. This will produce an
+	/// authentication code of the length of the block size of the cipher.
+	/// </summary>
+	/// <param name="cipher">
+	/// the cipher to be used as the basis of the MAC generation. This must
+	/// be DESEngine.
+	/// </param>
 	public ISO9797Alg3Mac(IBlockCipher cipher) : this(cipher, cipher.GetBlockSize() * 8, null) {
 	}
 
-	/*
-	 * create a Retail-MAC based on a CBC block cipher. This will produce an
-	 * authentication code of the length of the block size of the cipher.
-	 *
-	 * @param cipher the cipher to be used as the basis of the MAC generation.
-	 * @param padding the padding to be used to complete the last block.
-	 */
+	/// <summary>
+	/// create a Retail-MAC based on a CBC block cipher. This will produce an
+	/// authentication code of the length of the block size of the cipher.
+	/// </summary>
+	/// <param name="cipher">the cipher to be used as the basis of the MAC generation.</param>
+	/// <param name="padding">the padding to be used to complete the last block.</param>
 	public ISO9797Alg3Mac(IBlockCipher cipher, IBlockCipherPadding padding) : this(cipher, cipher.GetBlockSize() * 8, padding) {
 	}
 
-	/*
-	 * create a Retail-MAC based on a block cipher with the size of the
-	 * MAC been given in bits. This class uses single DES CBC mode as the basis for the
-	 * MAC generation.
-	 * <p>
-	 * Note: the size of the MAC must be at least 24 bits (FIPS Publication 81),
-	 * or 16 bits if being used as a data authenticator (FIPS Publication 113),
-	 * and in general should be less than the size of the block cipher as it reduces
-	 * the chance of an exhaustive attack (see Handbook of Applied Cryptography).
-	 *
-	 * @param cipher the cipher to be used as the basis of the MAC generation.
-	 * @param macSizeInBits the size of the MAC in bits, must be a multiple of 8.
-	 */
+	/// <summary>
+	/// create a Retail-MAC based on a block cipher with the size of the
+	/// MAC been given in bits. This class uses single DES CBC mode as the basis for the
+	/// MAC generation.
+	/// </summary>
+	/// <param name="cipher">the cipher to be used as the basis of the MAC generation.</param>
+	/// <param name="macSizeInBits">the size of the MAC in bits, must be a multiple of 8.</param>
+	/// <remarks>
+	/// Note: the size of the MAC must be at least 24 bits (FIPS Publication 81),
+	/// or 16 bits if being used as a data authenticator (FIPS Publication 113),
+	/// and in general should be less than the size of the block cipher as it reduces
+	/// the chance of an exhaustive attack (see Handbook of Applied Cryptography).
+	/// </remarks>
 	public ISO9797Alg3Mac(IBlockCipher cipher, int macSizeInBits) : this(cipher, macSizeInBits, null) {
 	}
 
-	/*
-	 * create a standard MAC based on a block cipher with the size of the
-	 * MAC been given in bits. This class uses single DES CBC mode as the basis for the
-	 * MAC generation. The final block is decrypted and then encrypted using the
-	 * middle and right part of the key.
-	 * <p>
-	 * Note: the size of the MAC must be at least 24 bits (FIPS Publication 81),
-	 * or 16 bits if being used as a data authenticator (FIPS Publication 113),
-	 * and in general should be less than the size of the block cipher as it reduces
-	 * the chance of an exhaustive attack (see Handbook of Applied Cryptography).
-	 *
-	 * @param cipher the cipher to be used as the basis of the MAC generation.
-	 * @param macSizeInBits the size of the MAC in bits, must be a multiple of 8.
-	 * @param padding the padding to be used to complete the last block.
-	 */
+	/// <summary>
+	/// create a standard MAC based on a block cipher with the size of the
+	/// MAC been given in bits. This class uses single DES CBC mode as the basis for the
+	/// MAC generation. The final block is decrypted and then encrypted using the
+	/// middle and right part of the key.
+	/// </summary>
+	/// <param name="cipher">the cipher to be used as the basis of the MAC generation.</param>
+	/// <param name="macSizeInBits">the size of the MAC in bits, must be a multiple of 8.</param>
+	/// <param name="padding">the padding to be used to complete the last block.</param>
+	/// <remarks>
+	/// Note: the size of the MAC must be at least 24 bits (FIPS Publication 81),
+	/// or 16 bits if being used as a data authenticator (FIPS Publication 113),
+	/// and in general should be less than the size of the block cipher as it reduces
+	/// the chance of an exhaustive attack (see Handbook of Applied Cryptography).
+	/// </remarks>
 	public ISO9797Alg3Mac(IBlockCipher cipher, int macSizeInBits, IBlockCipherPadding padding) {
 		if ((macSizeInBits % 8) != 0) {
 			throw new System.ArgumentException("MAC size must be multiple of 8");
@@ -121,7 +121,7 @@ public partial class ISO9797Alg3Mac : IMac {
 			kp = (KeyParameter)((ParametersWithIV)@params).Parameters;
 		}
 		KeyParameter key1;
-		byte[] keyvalue = kp.GetKey();
+		byte[] keyvalue = kp.Key;
 		if (keyvalue.Length == 16) {
 			// Double length DES key
 			key1 = new KeyParameter(keyvalue, 0, 8);
@@ -138,7 +138,7 @@ public partial class ISO9797Alg3Mac : IMac {
 			throw new System.ArgumentException("Key must be either 112 or 168 bit long");
 		}
 		if (@params is ParametersWithIV) {
-			cipher.Init(true, new ParametersWithIV(key1, ((ParametersWithIV)@params).GetIV()));
+			cipher.Init(true, new ParametersWithIV(key1, ((ParametersWithIV)@params).IV));
 		}
 		else {
 			cipher.Init(true, key1);
@@ -211,9 +211,7 @@ public partial class ISO9797Alg3Mac : IMac {
 		return macSize;
 	}
 
-	/*
-	 * Reset the mac generator.
-	 */
+	/// <summary>Reset the mac generator.</summary>
 	public virtual void Reset() {
 		/*
 		 * clean the buffer.

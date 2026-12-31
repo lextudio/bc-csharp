@@ -84,19 +84,19 @@ public partial class PopoPrivKey : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * POPOPrivKey ::= CHOICE {
-	 *        thisMessage       [0] BIT STRING,         -- Deprecated
-	 *         -- possession is proven in this message (which contains the private
-	 *         -- key itself (encrypted for the CA))
-	 *        subsequentMessage [1] SubsequentMessage,
-	 *         -- possession will be proven in a subsequent message
-	 *        dhMAC             [2] BIT STRING,         -- Deprecated
-	 *        agreeMAC          [3] PKMACValue,
-	 *        encryptedKey      [4] EnvelopedData }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// POPOPrivKey ::= CHOICE {
+	///        thisMessage       [0] BIT STRING,         -- Deprecated
+	///         -- possession is proven in this message (which contains the private
+	///         -- key itself (encrypted for the CA))
+	///        subsequentMessage [1] SubsequentMessage,
+	///         -- possession will be proven in a subsequent message
+	///        dhMAC             [2] BIT STRING,         -- Deprecated
+	///        agreeMAC          [3] PKMACValue,
+	///        encryptedKey      [4] EnvelopedData }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		return new DerTaggedObject(false, tagNo, obj);
 	}

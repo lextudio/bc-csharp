@@ -2,43 +2,32 @@ namespace Org.BouncyCastle.Tls.Crypto.Impl;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Base interface for a generic TLS MAC implementation for use with a bulk cipher.
- */
-public partial interface TlsSuiteMac {
-	/*
-	 * Return the output length (in bytes) of this MAC.
-	 *
-	 * @return The output length of this MAC.
-	 */
+/// <summary>Base interface for a generic TLS MAC implementation for use with a bulk cipher.</summary>
+public partial interface ITlsSuiteMac {
+	/// <summary>Return the output length (in bytes) of this MAC.</summary>
+	/// <returns>The output length of this MAC.</returns>
 	int Size { get; }
 
-	/*
-	 * Calculate the MAC for some given data.
-	 *
-	 * @param seqNo The sequence number of the record.
-	 * @param type The content type of the message.
-	 * @param message A byte array containing the message.
-	 * @param offset The number of bytes to skip, before the message starts.
-	 * @param length The length of the message.
-	 * @return A new byte array containing the MAC value.
-	 */
+	/// <summary>Calculate the MAC for some given data.</summary>
+	/// <param name="seqNo">The sequence number of the record.</param>
+	/// <param name="type">The content type of the message.</param>
+	/// <param name="message">A byte array containing the message.</param>
+	/// <param name="offset">The number of bytes to skip, before the message starts.</param>
+	/// <param name="length">The length of the message.</param>
+	/// <returns>A new byte array containing the MAC value.</returns>
 	byte[] CalculateMac(long seqNo, short type, byte[] connectionID, byte[] message, int offset, int length) {
 		throw new System.NotSupportedException();
 	}
 
-	/*
-	 * Constant time calculation of the MAC for some given data with a given expected length.
-	 *
-	 * @param seqNo The sequence number of the record.
-	 * @param type The content type of the message.
-	 * @param message A byte array containing the message.
-	 * @param offset The number of bytes to skip, before the message starts.
-	 * @param length The length of the message.
-	 * @param expectedLength The expected length of the full message.
-	 * @param randomData Random data for padding out the MAC calculation if required.
-	 * @return A new byte array containing the MAC value.
-	 */
+	/// <summary>Constant time calculation of the MAC for some given data with a given expected length.</summary>
+	/// <param name="seqNo">The sequence number of the record.</param>
+	/// <param name="type">The content type of the message.</param>
+	/// <param name="message">A byte array containing the message.</param>
+	/// <param name="offset">The number of bytes to skip, before the message starts.</param>
+	/// <param name="length">The length of the message.</param>
+	/// <param name="expectedLength">The expected length of the full message.</param>
+	/// <param name="randomData">Random data for padding out the MAC calculation if required.</param>
+	/// <returns>A new byte array containing the MAC value.</returns>
 	byte[] CalculateMacConstantTime(long seqNo, short type, byte[] connectionID, byte[] message, int offset, int length, int expectedLength, byte[] randomData) {
 		throw new System.NotSupportedException();
 	}

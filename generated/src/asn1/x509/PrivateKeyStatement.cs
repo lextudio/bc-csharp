@@ -9,14 +9,14 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using IssuerAndSerialNumber = Org.BouncyCastle.Asn1.Pkcs.IssuerAndSerialNumber;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * <pre>
- * PrivateKeyStatement ::= SEQUENCE {
- *       signer  IssuerAndSerialNumber,
- *       cert    Certificate OPTIONAL }
- * </pre>
- * @deprecated use PrivateKeyPossessionStatement
- */
+/// <summary>
+/// <code>
+/// PrivateKeyStatement ::= SEQUENCE {
+///       signer  IssuerAndSerialNumber,
+///       cert    Certificate OPTIONAL }
+/// </code>
+/// </summary>
+/// <remarks>Deprecated. use PrivateKeyPossessionStatement</remarks>
 public partial class PrivateKeyStatement : Asn1Encodable {
 	private readonly IssuerAndSerialNumber signer;
 

@@ -19,12 +19,10 @@ public partial class HssSignature : IEncodable {
 		this.signature = signature;
 	}
 
-	/*
-	 * @param src byte[], InputStream or HSSSignature
-	 * @param L   The HSS depth, available from public key.
-	 * @return An HSSSignature instance.
-	 * @throws IOException
-	 */
+	/// <param name="src">byte[], InputStream or HSSSignature</param>
+	/// <param name="L">The HSS depth, available from public key.</param>
+	/// <returns>An HSSSignature instance.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public static HssSignature GetInstance(object src, int L) {
 		if (src is HssSignature) {
 			return (HssSignature)src;
@@ -74,8 +72,10 @@ public partial class HssSignature : IEncodable {
 		}
 	}
 
-	public virtual LmsSignedPubKey[] GetSignedPubKey() {
-		return signedPubKey;
+	public virtual LmsSignedPubKey[] SignedPubKey {
+		get {
+			return signedPubKey;
+		}
 	}
 
 	public virtual LmsSignature Signature {

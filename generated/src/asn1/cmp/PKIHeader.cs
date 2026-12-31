@@ -16,52 +16,50 @@ using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * PKIHeader ::= SEQUENCE {
- *          pvno                INTEGER     { cmp1999(1), cmp2000(2) },
- *          sender              GeneralName,
- *          -- identifies the sender
- *          recipient           GeneralName,
- *          -- identifies the intended recipient
- *          messageTime     [0] GeneralizedTime         OPTIONAL,
- *          -- time of production of this message (used when sender
- *          -- believes that the transport will be "suitable"; i.e.,
- *          -- that the time will still be meaningful upon receipt)
- *          protectionAlg   [1] AlgorithmIdentifier     OPTIONAL,
- *          -- algorithm used for calculation of protection bits
- *          senderKID       [2] KeyIdentifier           OPTIONAL,
- *          recipKID        [3] KeyIdentifier           OPTIONAL,
- *          -- to identify specific keys used for protection
- *          transactionID   [4] OCTET STRING            OPTIONAL,
- *          -- identifies the transaction; i.e., this will be the same in
- *          -- corresponding request, response, certConf, and PKIConf
- *          -- messages
- *          senderNonce     [5] OCTET STRING            OPTIONAL,
- *          recipNonce      [6] OCTET STRING            OPTIONAL,
- *          -- nonces used to provide replay protection, senderNonce
- *          -- is inserted by the creator of this message; recipNonce
- *          -- is a nonce previously inserted in a related message by
- *          -- the intended recipient of this message
- *          freeText        [7] PKIFreeText             OPTIONAL,
- *          -- this may be used to indicate context-specific instructions
- *          -- (this field is intended for human consumption)
- *          generalInfo     [8] SEQUENCE SIZE (1..MAX) OF
- *                                 InfoTypeAndValue     OPTIONAL
- *          -- this may be used to convey context-specific information
- *          -- (this field not primarily intended for human consumption)
- *      }
- */
+/// <summary>
+/// PKIHeader ::= SEQUENCE {
+///          pvno                INTEGER     { cmp1999(1), cmp2000(2) },
+///          sender              GeneralName,
+///          -- identifies the sender
+///          recipient           GeneralName,
+///          -- identifies the intended recipient
+///          messageTime     [0] GeneralizedTime         OPTIONAL,
+///          -- time of production of this message (used when sender
+///          -- believes that the transport will be "suitable"; i.e.,
+///          -- that the time will still be meaningful upon receipt)
+///          protectionAlg   [1] AlgorithmIdentifier     OPTIONAL,
+///          -- algorithm used for calculation of protection bits
+///          senderKID       [2] KeyIdentifier           OPTIONAL,
+///          recipKID        [3] KeyIdentifier           OPTIONAL,
+///          -- to identify specific keys used for protection
+///          transactionID   [4] OCTET STRING            OPTIONAL,
+///          -- identifies the transaction; i.e., this will be the same in
+///          -- corresponding request, response, certConf, and PKIConf
+///          -- messages
+///          senderNonce     [5] OCTET STRING            OPTIONAL,
+///          recipNonce      [6] OCTET STRING            OPTIONAL,
+///          -- nonces used to provide replay protection, senderNonce
+///          -- is inserted by the creator of this message; recipNonce
+///          -- is a nonce previously inserted in a related message by
+///          -- the intended recipient of this message
+///          freeText        [7] PKIFreeText             OPTIONAL,
+///          -- this may be used to indicate context-specific instructions
+///          -- (this field is intended for human consumption)
+///          generalInfo     [8] SEQUENCE SIZE (1..MAX) OF
+///                                 InfoTypeAndValue     OPTIONAL
+///          -- this may be used to convey context-specific information
+///          -- (this field not primarily intended for human consumption)
+///      }
+/// </summary>
 public partial class PkiHeader : Asn1Encodable {
-	/*
-	 * Value for a "null" recipient or sender.
-	 */
-	public static readonly GeneralName NULL_NAME = new GeneralName(X500Name.GetInstance(new DerSequence()));
+	/// <summary>Value for a "null" recipient or sender.</summary>
+	public static readonly GeneralName NullName = new GeneralName(X500Name.GetInstance(new DerSequence()));
 
-	public static readonly int CMP_1999 = 1;
+	public static readonly int Cmp1999 = 1;
 
-	public static readonly int CMP_2000 = 2;
+	public static readonly int Cmp2000 = 2;
 
-	public const int CMP_2021 = 3;
+	public const int Cmp2021 = 3;
 
 	private readonly DerInteger pvno;
 
@@ -94,13 +92,13 @@ public partial class PkiHeader : Asn1Encodable {
 		if (seq.Count < 3) {
 			throw new System.ArgumentException("bad sequence size: " + seq.Count);
 		}
-		Enumeration<object> en = seq.GetObjects();
+		Enumeration<object> en = seq.Objects;
 		pvno = DerInteger.GetInstance(en.NextElement());
 		sender = GeneralName.GetInstance(en.NextElement());
 		recipient = GeneralName.GetInstance(en.NextElement());
 		int lastTagNo = -1;
 		while (en.HasMoreElements()) {
-			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.ContextSpecific);
 			if (tObj.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tObj.TagNo + "] repeated or out of order");
 			}
@@ -224,56 +222,57 @@ public partial class PkiHeader : Asn1Encodable {
 		}
 	}
 
-	public virtual InfoTypeAndValue[] GetGeneralInfo() {
-		if (generalInfo == null) {
-			return null;
+	public virtual InfoTypeAndValue[] GeneralInfo {
+		get {
+			if (generalInfo == null) {
+				return null;
+			}
+			InfoTypeAndValue[] results = new InfoTypeAndValue[generalInfo.Count];
+			for (int i = 0; i < results.Length; i++) {
+				results[i] = InfoTypeAndValue.GetInstance(generalInfo.GetObjectAt(i));
+			}
+			return results;
 		}
-		InfoTypeAndValue[] results = new InfoTypeAndValue[generalInfo.Count];
-		for (int i = 0; i < results.Length; i++) {
-			results[i] = InfoTypeAndValue.GetInstance(generalInfo.GetObjectAt(i));
-		}
-		return results;
 	}
 
-	/*
-	 * <pre>
-	 *  PKIHeader ::= SEQUENCE {
-	 *            pvno                INTEGER     { cmp1999(1), cmp2000(2) },
-	 *            sender              GeneralName,
-	 *            -- identifies the sender
-	 *            recipient           GeneralName,
-	 *            -- identifies the intended recipient
-	 *            messageTime     [0] GeneralizedTime         OPTIONAL,
-	 *            -- time of production of this message (used when sender
-	 *            -- believes that the transport will be "suitable"; i.e.,
-	 *            -- that the time will still be meaningful upon receipt)
-	 *            protectionAlg   [1] AlgorithmIdentifier     OPTIONAL,
-	 *            -- algorithm used for calculation of protection bits
-	 *            senderKID       [2] KeyIdentifier           OPTIONAL,
-	 *            recipKID        [3] KeyIdentifier           OPTIONAL,
-	 *            -- to identify specific keys used for protection
-	 *            transactionID   [4] OCTET STRING            OPTIONAL,
-	 *            -- identifies the transaction; i.e., this will be the same in
-	 *            -- corresponding request, response, certConf, and PKIConf
-	 *            -- messages
-	 *            senderNonce     [5] OCTET STRING            OPTIONAL,
-	 *            recipNonce      [6] OCTET STRING            OPTIONAL,
-	 *            -- nonces used to provide replay protection, senderNonce
-	 *            -- is inserted by the creator of this message; recipNonce
-	 *            -- is a nonce previously inserted in a related message by
-	 *            -- the intended recipient of this message
-	 *            freeText        [7] PKIFreeText             OPTIONAL,
-	 *            -- this may be used to indicate context-specific instructions
-	 *            -- (this field is intended for human consumption)
-	 *            generalInfo     [8] SEQUENCE SIZE (1..MAX) OF
-	 *                                 InfoTypeAndValue     OPTIONAL
-	 *            -- this may be used to convey context-specific information
-	 *            -- (this field not primarily intended for human consumption)
-	 * }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	///  PKIHeader ::= SEQUENCE {
+	///            pvno                INTEGER     { cmp1999(1), cmp2000(2) },
+	///            sender              GeneralName,
+	///            -- identifies the sender
+	///            recipient           GeneralName,
+	///            -- identifies the intended recipient
+	///            messageTime     [0] GeneralizedTime         OPTIONAL,
+	///            -- time of production of this message (used when sender
+	///            -- believes that the transport will be "suitable"; i.e.,
+	///            -- that the time will still be meaningful upon receipt)
+	///            protectionAlg   [1] AlgorithmIdentifier     OPTIONAL,
+	///            -- algorithm used for calculation of protection bits
+	///            senderKID       [2] KeyIdentifier           OPTIONAL,
+	///            recipKID        [3] KeyIdentifier           OPTIONAL,
+	///            -- to identify specific keys used for protection
+	///            transactionID   [4] OCTET STRING            OPTIONAL,
+	///            -- identifies the transaction; i.e., this will be the same in
+	///            -- corresponding request, response, certConf, and PKIConf
+	///            -- messages
+	///            senderNonce     [5] OCTET STRING            OPTIONAL,
+	///            recipNonce      [6] OCTET STRING            OPTIONAL,
+	///            -- nonces used to provide replay protection, senderNonce
+	///            -- is inserted by the creator of this message; recipNonce
+	///            -- is a nonce previously inserted in a related message by
+	///            -- the intended recipient of this message
+	///            freeText        [7] PKIFreeText             OPTIONAL,
+	///            -- this may be used to indicate context-specific instructions
+	///            -- (this field is intended for human consumption)
+	///            generalInfo     [8] SEQUENCE SIZE (1..MAX) OF
+	///                                 InfoTypeAndValue     OPTIONAL
+	///            -- this may be used to convey context-specific information
+	///            -- (this field not primarily intended for human consumption)
+	/// }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(12);
 		v.Add(pvno);

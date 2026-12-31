@@ -18,7 +18,7 @@ public partial class HqcKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	public virtual void Init(KeyGenerationParameters @params) {
 		this.random = @params.Random;
 		this.parameters = ((HqcKeyGenerationParameters)@params).Parameters;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("HQCKeyGen", parameters.GetClassicalSecurityStrength(), parameters, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("HQCKeyGen", parameters.ClassicalSecurityStrength, parameters, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {

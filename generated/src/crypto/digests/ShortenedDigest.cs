@@ -3,22 +3,21 @@ namespace Org.BouncyCastle.Crypto.Digests;
 using Org.BouncyCastle.Sharpen;
 using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 
-/*
- * Wrapper class that reduces the output length of a particular digest to
- * only the first n bytes of the digest function.
- */
+/// <summary>
+/// Wrapper class that reduces the output length of a particular digest to
+/// only the first n bytes of the digest function.
+/// </summary>
 public partial class ShortenedDigest : IExtendedDigest {
 	private IExtendedDigest baseDigest;
 
 	private int length;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param baseDigest underlying digest to use.
-	 * @param length length in bytes of the output of doFinal.
-	 * @throws IllegalArgumentException if baseDigest is null, or length is greater than baseDigest.getDigestSize().
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="baseDigest">underlying digest to use.</param>
+	/// <param name="length">length in bytes of the output of doFinal.</param>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if baseDigest is null, or length is greater than baseDigest.getDigestSize().
+	/// </remarks>
 	public ShortenedDigest(IExtendedDigest baseDigest, int length) {
 		if (baseDigest == null) {
 			throw new System.ArgumentException("baseDigest must not be null");
@@ -62,7 +61,9 @@ public partial class ShortenedDigest : IExtendedDigest {
 		baseDigest.Reset();
 	}
 
-	public virtual int GetByteLength() {
-		return baseDigest.GetByteLength();
+	public virtual int ByteLength {
+		get {
+			return baseDigest.ByteLength;
+		}
 	}
 }

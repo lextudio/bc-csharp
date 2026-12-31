@@ -11,14 +11,14 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 
-/*
- * An implementation of the AES Key Wrap with Padding specification
- * as described in RFC 5649.
- * <p>
- * For details on the specification see:
- * <a href="https://tools.ietf.org/html/rfc5649">https://tools.ietf.org/html/rfc5649</a>
- * </p>
- */
+/// <summary>
+/// An implementation of the AES Key Wrap with Padding specification
+/// as described in RFC 5649.
+/// </summary>
+/// <remarks>
+/// For details on the specification see:
+/// <see href="https://tools.ietf.org/html/rfc5649">https://tools.ietf.org/html/rfc5649</see>
+/// </remarks>
 public partial class Rfc5649WrapEngine : IWrapper {
 	// The AIV as defined in the RFC
 	private static readonly byte[] DEFAULT_IV = new byte[] { unchecked((byte)(0xa6)), unchecked((byte)(0x59)), unchecked((byte)(0x59)), unchecked((byte)(0xa6)) };
@@ -46,7 +46,7 @@ public partial class Rfc5649WrapEngine : IWrapper {
 		}
 		else if (param is ParametersWithIV) {
 			ParametersWithIV withIV = (ParametersWithIV)param;
-			byte[] iv = withIV.GetIV();
+			byte[] iv = withIV.IV;
 			if (iv.Length != 4) {
 				throw new System.ArgumentException("IV length not equal to 4");
 			}
@@ -64,13 +64,12 @@ public partial class Rfc5649WrapEngine : IWrapper {
 		}
 	}
 
-	/*
-	 * Pads the plaintext (i.e., the key to be wrapped)
-	 * as per section 4.1 of RFC 5649.
-	 *
-	 * @param plaintext The key being wrapped.
-	 * @return The padded key.
-	 */
+	/// <summary>
+	/// Pads the plaintext (i.e., the key to be wrapped)
+	/// as per section 4.1 of RFC 5649.
+	/// </summary>
+	/// <param name="plaintext">The key being wrapped.</param>
+	/// <returns>The padded key.</returns>
 	private byte[] PadPlaintext(byte[] plaintext) {
 		int plaintextLength = plaintext.Length;
 		int numOfZerosToAppend = (8 - (plaintextLength % 8)) % 8;
@@ -193,16 +192,12 @@ public partial class Rfc5649WrapEngine : IWrapper {
 		return plaintext;
 	}
 
-	/*
-	 * Performs steps 1 and 2 of the unwrap process defined in RFC 3394.
-	 * This code is duplicated from RFC3394WrapEngine because that class
-	 * will throw an error during unwrap because the IV won't match up.
-	 *
-	 * @param in
-	 * @param inOff
-	 * @param inLen
-	 * @return Unwrapped data.
-	 */
+	/// <summary>
+	/// Performs steps 1 and 2 of the unwrap process defined in RFC 3394.
+	/// This code is duplicated from RFC3394WrapEngine because that class
+	/// will throw an error during unwrap because the IV won't match up.
+	/// </summary>
+	/// <returns>Unwrapped data.</returns>
 	private byte[] Rfc3394UnwrapNoIvCheck(byte[] @in, int inOff, int inLen, byte[] extractedAIV) {
 		byte[] block = new byte[inLen - 8];
 		byte[] buf = new byte[16];

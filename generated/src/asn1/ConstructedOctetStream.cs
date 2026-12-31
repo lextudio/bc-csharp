@@ -18,12 +18,12 @@ internal partial class ConstructedOctetStream : InputStream {
 			if (!m_first) {
 				return -1;
 			}
-			Asn1OctetStringParser next = GetNextParser();
+			IAsn1OctetStringParser next = GetNextParser();
 			if (next == null) {
 				return -1;
 			}
 			m_first = false;
-			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.GetOctetStream());
+			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.OctetStream);
 		}
 		int totalRead = 0;
 		for (; ; ) {
@@ -35,12 +35,12 @@ internal partial class ConstructedOctetStream : InputStream {
 				}
 			}
 			else {
-				Asn1OctetStringParser next = GetNextParser();
+				IAsn1OctetStringParser next = GetNextParser();
 				if (next == null) {
 					m_currentStream = null;
 					return totalRead < 1 ? -1 : totalRead;
 				}
-				m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.GetOctetStream());
+				m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.OctetStream);
 			}
 		}
 	}
@@ -50,34 +50,34 @@ internal partial class ConstructedOctetStream : InputStream {
 			if (!m_first) {
 				return -1;
 			}
-			Asn1OctetStringParser next = GetNextParser();
+			IAsn1OctetStringParser next = GetNextParser();
 			if (next == null) {
 				return -1;
 			}
 			m_first = false;
-			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.GetOctetStream());
+			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.OctetStream);
 		}
 		for (; ; ) {
 			int b = m_currentStream.Read();
 			if (b >= 0) {
 				return b;
 			}
-			Asn1OctetStringParser next = GetNextParser();
+			IAsn1OctetStringParser next = GetNextParser();
 			if (next == null) {
 				m_currentStream = null;
 				return -1;
 			}
-			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.GetOctetStream());
+			m_currentStream = Org.BouncyCastle.Sharpen.InputStream.From(next.OctetStream);
 		}
 	}
 
-	private Asn1OctetStringParser GetNextParser() {
+	private IAsn1OctetStringParser GetNextParser() {
 		IAsn1Convertible asn1Obj = m_parser.ReadObject();
 		if (asn1Obj == null) {
 			return null;
 		}
-		if (asn1Obj is Asn1OctetStringParser) {
-			return (Asn1OctetStringParser)asn1Obj;
+		if (asn1Obj is IAsn1OctetStringParser) {
+			return (IAsn1OctetStringParser)asn1Obj;
 		}
 		throw new System.IO.IOException("unknown object encountered: " + asn1Obj.GetType());
 	}

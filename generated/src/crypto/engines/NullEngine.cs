@@ -6,28 +6,23 @@ using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 
-/*
- * The no-op engine that just copies bytes through, irrespective of whether encrypting and decrypting.
- * Provided for the sake of completeness.
- */
+/// <summary>
+/// The no-op engine that just copies bytes through, irrespective of whether encrypting and decrypting.
+/// Provided for the sake of completeness.
+/// </summary>
 public partial class NullEngine : IBlockCipher {
 	private bool initialised;
 
-	protected const int DEFAULT_BLOCK_SIZE = 1;
+	protected const int DefaultBlockSize = 1;
 
 	private readonly int blockSize;
 
-	/*
-	 * Constructs a null engine with a block size of 1 byte.
-	 */
-	public NullEngine() : this(DEFAULT_BLOCK_SIZE) {
+	/// <summary>Constructs a null engine with a block size of 1 byte.</summary>
+	public NullEngine() : this(DefaultBlockSize) {
 	}
 
-	/*
-	 * Constructs a null engine with a specific block size.
-	 *
-	 * @param blockSize the block size in bytes.
-	 */
+	/// <summary>Constructs a null engine with a specific block size.</summary>
+	/// <param name="blockSize">the block size in bytes.</param>
 	public NullEngine(int blockSize) {
 		this.blockSize = blockSize;
 	}

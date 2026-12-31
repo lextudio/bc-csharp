@@ -28,7 +28,7 @@ internal partial class Poly {
 		this.N_RES = (SABER_N << 1);
 		this.N_SB = (SABER_N >> 2);
 		this.N_SB_RES = (2 * N_SB - 1);
-		this.utils = engine.GetUtils();
+		this.utils = engine.Utils;
 	}
 
 	public virtual void GenMatrix(short[][][] A, byte[] seed) {

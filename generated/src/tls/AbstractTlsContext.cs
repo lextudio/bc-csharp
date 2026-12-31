@@ -4,13 +4,13 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using Times = Org.BouncyCastle.Utilities.Times;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
 using TlsCryptoUtilities = Org.BouncyCastle.Tls.Crypto.TlsCryptoUtilities;
-using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
-using TlsNonceGenerator = Org.BouncyCastle.Tls.Crypto.TlsNonceGenerator;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsHash = Org.BouncyCastle.Tls.Crypto.ITlsHash;
+using ITlsNonceGenerator = Org.BouncyCastle.Tls.Crypto.ITlsNonceGenerator;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-internal abstract partial class AbstractTlsContext : TlsContext {
+internal abstract partial class AbstractTlsContext : ITlsContext {
 	private static long counter = Times.NanoTime();
 
 	private static long NextCounterValue() {
@@ -19,7 +19,7 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		}
 	}
 
-	private static TlsNonceGenerator CreateNonceGenerator(TlsCrypto crypto, int connectionEnd) {
+	private static ITlsNonceGenerator CreateNonceGenerator(ITlsCrypto crypto, int connectionEnd) {
 		byte[] additionalSeedMaterial = new byte[16];
 		Pack.LongToBigEndian(NextCounterValue(), additionalSeedMaterial, 0);
 		Pack.LongToBigEndian(Times.NanoTime(), additionalSeedMaterial, 8);
@@ -28,11 +28,11 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		return crypto.CreateNonceGenerator(additionalSeedMaterial);
 	}
 
-	private TlsCrypto m_crypto;
+	private ITlsCrypto m_crypto;
 
 	private int m_connectionEnd;
 
-	private TlsNonceGenerator m_nonceGenerator;
+	private ITlsNonceGenerator m_nonceGenerator;
 
 	private global::Org.BouncyCastle.Tls.SecurityParameters securityParametersHandshake = null;
 
@@ -44,17 +44,17 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 
 	private ProtocolVersion m_rsaPreMasterSecretVersion = null;
 
-	private TlsSession m_session = null;
+	private ITlsSession m_session = null;
 
 	private object m_userObject = null;
 
-	internal AbstractTlsContext(TlsCrypto crypto, int connectionEnd) {
+	internal AbstractTlsContext(ITlsCrypto crypto, int connectionEnd) {
 		this.m_crypto = crypto;
 		this.m_connectionEnd = connectionEnd;
 		this.m_nonceGenerator = CreateNonceGenerator(crypto, connectionEnd);
 	}
 
-	internal virtual void HandshakeBeginning(TlsPeer peer) {
+	internal virtual void HandshakeBeginning(ITlsPeer peer) {
 		lock (this) {
 			if (null != securityParametersHandshake) {
 				throw new TlsFatalAlert(AlertDescription.internal_error, "Handshake already started");
@@ -70,7 +70,7 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		peer.NotifyHandshakeBeginning();
 	}
 
-	internal virtual void HandshakeComplete(TlsPeer peer, TlsSession session) {
+	internal virtual void HandshakeComplete(ITlsPeer peer, ITlsSession session) {
 		lock (this) {
 			if (null == securityParametersHandshake) {
 				throw new TlsFatalAlert(AlertDescription.internal_error);
@@ -98,13 +98,13 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		}
 	}
 
-	public virtual TlsCrypto Crypto {
+	public virtual ITlsCrypto Crypto {
 		get {
 			return m_crypto;
 		}
 	}
 
-	public virtual TlsNonceGenerator NonceGenerator {
+	public virtual ITlsNonceGenerator NonceGenerator {
 		get {
 			return m_nonceGenerator;
 		}
@@ -118,15 +118,19 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		}
 	}
 
-	public virtual global::Org.BouncyCastle.Tls.SecurityParameters GetSecurityParametersConnection() {
-		lock (this) {
-			return securityParametersConnection;
+	public virtual global::Org.BouncyCastle.Tls.SecurityParameters SecurityParametersConnection {
+		get {
+			lock (this) {
+				return securityParametersConnection;
+			}
 		}
 	}
 
-	public virtual global::Org.BouncyCastle.Tls.SecurityParameters GetSecurityParametersHandshake() {
-		lock (this) {
-			return securityParametersHandshake;
+	public virtual global::Org.BouncyCastle.Tls.SecurityParameters SecurityParametersHandshake {
+		get {
+			lock (this) {
+				return securityParametersHandshake;
+			}
 		}
 	}
 
@@ -166,9 +170,9 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		}
 	}
 
-	public virtual TlsSession ResumableSession {
+	public virtual ITlsSession ResumableSession {
 		get {
-			TlsSession session = Session;
+			ITlsSession session = Session;
 			if (session == null || !session.IsResumable) {
 				return null;
 			}
@@ -176,7 +180,7 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		}
 	}
 
-	public virtual TlsSession Session {
+	public virtual ITlsSession Session {
 		get {
 			return m_session;
 		}
@@ -193,7 +197,7 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 	}
 
 	public virtual byte[] ExportChannelBinding(int channelBinding) {
-		global::Org.BouncyCastle.Tls.SecurityParameters securityParameters = GetSecurityParametersConnection();
+		global::Org.BouncyCastle.Tls.SecurityParameters securityParameters = SecurityParametersConnection;
 		if (null == securityParameters) {
 			throw new System.InvalidOperationException("Export of channel bindings unavailable before handshake completion");
 		}
@@ -221,7 +225,7 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 
 	public virtual byte[] ExportEarlyKeyingMaterial(string asciiLabel, byte[] context, int length) {
 		// TODO[tls13] Ensure early_exporter_master_secret is available suitably early!
-		global::Org.BouncyCastle.Tls.SecurityParameters sp = GetSecurityParametersHandshake();
+		global::Org.BouncyCastle.Tls.SecurityParameters sp = SecurityParametersHandshake;
 		if (null == sp) {
 			throw new System.InvalidOperationException("Export of early key material only available during handshake");
 		}
@@ -233,7 +237,7 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		 * TODO[tls13] Introduce a TlsExporter interface? Avoid calculating (early) exporter
 		 * secret(s) unless the peer actually uses it.
 		 */
-		global::Org.BouncyCastle.Tls.SecurityParameters sp = GetSecurityParametersConnection();
+		global::Org.BouncyCastle.Tls.SecurityParameters sp = SecurityParametersConnection;
 		if (null == sp) {
 			throw new System.InvalidOperationException("Export of key material unavailable before handshake completion");
 		}
@@ -253,7 +257,7 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		return TlsUtilities.Prf(sp, CheckExportSecret(sp.MasterSecret), asciiLabel, seed, length).Extract();
 	}
 
-	protected virtual byte[] ExportKeyingMaterial13(TlsSecret secret, int cryptoHashAlgorithm, string asciiLabel, byte[] context, int length) {
+	protected virtual byte[] ExportKeyingMaterial13(ITlsSecret secret, int cryptoHashAlgorithm, string asciiLabel, byte[] context, int length) {
 		if (null == context) {
 			context = TlsUtilities.EmptyBytes;
 		}
@@ -261,10 +265,10 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 			throw new System.ArgumentException("'context' must have length less than 2^16 (or be null)");
 		}
 		try {
-			TlsHash exporterHash = Crypto.CreateHash(cryptoHashAlgorithm);
+			ITlsHash exporterHash = Crypto.CreateHash(cryptoHashAlgorithm);
 			byte[] emptyTranscriptHash = exporterHash.CalculateHash();
-			global::Org.BouncyCastle.Tls.SecurityParameters sp = GetSecurityParametersConnection();
-			TlsSecret exporterSecret = TlsUtilities.DeriveSecret(sp, secret, asciiLabel, emptyTranscriptHash);
+			global::Org.BouncyCastle.Tls.SecurityParameters sp = SecurityParametersConnection;
+			ITlsSecret exporterSecret = TlsUtilities.DeriveSecret(sp, secret, asciiLabel, emptyTranscriptHash);
 			byte[] exporterContext = emptyTranscriptHash;
 			if (context.Length > 0) {
 				exporterHash.Update(context, 0, context.Length);
@@ -280,7 +284,7 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		}
 	}
 
-	protected virtual TlsSecret CheckEarlyExportSecret(TlsSecret secret) {
+	protected virtual ITlsSecret CheckEarlyExportSecret(ITlsSecret secret) {
 		if (null == secret) {
 			// TODO[tls13] For symmetry with normal export, ideally available for notifyHandshakeBeginning() only
 			//            throw new IllegalStateException("Export of early key material only available from notifyHandshakeBeginning()");
@@ -289,7 +293,7 @@ internal abstract partial class AbstractTlsContext : TlsContext {
 		return secret;
 	}
 
-	protected virtual TlsSecret CheckExportSecret(TlsSecret secret) {
+	protected virtual ITlsSecret CheckExportSecret(ITlsSecret secret) {
 		if (null == secret) {
 			throw new System.InvalidOperationException("Export of key material only available from notifyHandshakeComplete()");
 		}

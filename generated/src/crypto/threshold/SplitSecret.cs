@@ -5,10 +5,7 @@ using Org.BouncyCastle.Sharpen;
 public partial interface ISplitSecret {
 	ISecretShare[] GetSecretShares();
 
-	/*
-	 * Recombines secret shares to reconstruct the original secret.
-	 *
-	 * @return A byte array containing the reconstructed secret.
-	 */
-	byte[] GetSecret();
+	/// <summary>Recombines secret shares to reconstruct the original secret.</summary>
+	/// <value>A byte array containing the reconstructed secret.</value>
+	byte[] Secret { get; }
 }

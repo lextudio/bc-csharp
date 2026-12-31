@@ -3,27 +3,27 @@ namespace Org.BouncyCastle.Pqc.Crypto.Snova;
 using Org.BouncyCastle.Sharpen;
 using Gf16 = Org.BouncyCastle.Math.Raw.Gf16;
 
-/*
- * GF(16) matrix products for SNOVA. Every product is table-free and branch-free, so the products
- * are constant time in their operands, which the signer relies on for its secret matrices.
- * Matrices are flat arrays of GF(16) elements, one per byte, stored row-major from an offset.
- * <p>
- * The packed products hold up to eight GF(16) elements in the byte lanes of a long, element j in
- * lane j. {@link #mulLanes(int, long)} multiplies the lanes by one element as carryless products
- * that are not yet reduced: each lane then holds a polynomial of degree at most 6, which still fits
- * its byte, so any number of products can be added (XORed) before one {@link #reduce(long)}. The
- * reduction is GF(2)-linear, so reducing the sum is the same as summing the reduced products.
- * </p>
- */
+/// <summary>
+/// GF(16) matrix products for SNOVA. Every product is table-free and branch-free, so the products
+/// are constant time in their operands, which the signer relies on for its secret matrices.
+/// Matrices are flat arrays of GF(16) elements, one per byte, stored row-major from an offset.
+/// </summary>
+/// <remarks>
+/// The packed products hold up to eight GF(16) elements in the byte lanes of a long, element j in
+/// lane j. <c>mulLanes(int, long)</c> multiplies the lanes by one element as carryless products
+/// that are not yet reduced: each lane then holds a polynomial of degree at most 6, which still fits
+/// its byte, so any number of products can be added (XORed) before one <c>reduce(long)</c>. The
+/// reduction is GF(2)-linear, so reducing the sum is the same as summing the reduced products.
+/// </remarks>
 internal partial class Gf16Utils {
 	private const long LANE_LOW = 0x0F0F0F0F0F0F0F0FL;
 
 	private const long LANE_HIGH = unchecked((long)0xF0F0F0F0F0F0F0F0UL);
 
-	/*
-	 * Pack the cols (at most eight) GF(16) elements a[off], a[off + 1], ... into the byte lanes of
-	 * a long.
-	 */
+	/// <summary>
+	/// Pack the cols (at most eight) GF(16) elements a[off], a[off + 1], ... into the byte lanes of
+	/// a long.
+	/// </summary>
 	internal static long Pack(byte[] a, int off, int cols) {
 		long v = 0;
 		for (int j = cols - 1; j >= 0; j--) {
@@ -32,10 +32,10 @@ internal partial class Gf16Utils {
 		return v;
 	}
 
-	/*
-	 * Pack the cols (at most eight) GF(16) elements a[off], a[off + stride], a[off + 2 * stride],
-	 * ... into the byte lanes of a long.
-	 */
+	/// <summary>
+	/// Pack the cols (at most eight) GF(16) elements a[off], a[off + stride], a[off + 2 * stride],
+	/// ... into the byte lanes of a long.
+	/// </summary>
 	internal static long PackStrided(byte[] a, int off, int stride, int cols) {
 		long v = 0;
 		for (int j = cols - 1; j >= 0; j--) {
@@ -44,19 +44,17 @@ internal partial class Gf16Utils {
 		return v;
 	}
 
-	/*
-	 * c[off + j] ^= lane j of the reduced packed row v, for j below cols.
-	 */
+	/// <summary>c[off + j] ^= lane j of the reduced packed row v, for j below cols.</summary>
 	internal static void UnpackXor(long v, byte[] c, int off, int cols) {
 		for (int j = 0; j < cols; j++, v >>>= 8) {
 			c[off + j] ^= (byte)(v & 0x0F);
 		}
 	}
 
-	/*
-	 * XOR the cols (at most eight) lanes of row into lanes first, first + 1, ... of the packed
-	 * vector starting at v[vOff], whose lane e is lane e % 8 of v[vOff + e / 8].
-	 */
+	/// <summary>
+	/// XOR the cols (at most eight) lanes of row into lanes first, first + 1, ... of the packed
+	/// vector starting at v[vOff], whose lane e is lane e % 8 of v[vOff + e / 8].
+	/// </summary>
 	internal static void XorLanes(long[] v, int vOff, int first, long row, int cols) {
 		int idx = vOff + (first >>> 3);
 		int shift = (first & 7) << 3;
@@ -66,10 +64,10 @@ internal partial class Gf16Utils {
 		}
 	}
 
-	/*
-	 * The cols (at most eight) lanes first, first + 1, ... of the packed vector starting at
-	 * v[vOff], as a packed row.
-	 */
+	/// <summary>
+	/// The cols (at most eight) lanes first, first + 1, ... of the packed vector starting at
+	/// v[vOff], as a packed row.
+	/// </summary>
 	internal static long GetLanes(long[] v, int vOff, int first, int cols) {
 		int idx = vOff + (first >>> 3);
 		int shift = (first & 7) << 3;
@@ -80,21 +78,21 @@ internal partial class Gf16Utils {
 		return cols == 8 ? row : row & ((1L << (cols << 3)) - 1);
 	}
 
-	/*
-	 * The products of the GF(16) element s with the GF(16) elements in the byte lanes of w, not
-	 * reduced. Masks taken from the bits of s select the shifted copies of w, so there is no table
-	 * and no branch on either operand.
-	 */
+	/// <summary>
+	/// The products of the GF(16) element s with the GF(16) elements in the byte lanes of w, not
+	/// reduced. Masks taken from the bits of s select the shifted copies of w, so there is no table
+	/// and no branch on either operand.
+	/// </summary>
 	internal static long MulLanes(int s, long w) {
 		long ls = s;
 		return (w & ((ls << 63) >> 63)) ^ ((w << 1) & ((ls << 62) >> 63)) ^ ((w << 2) & ((ls << 61) >> 63)) ^ ((w << 3) & ((ls << 60) >> 63));
 	}
 
-	/*
-	 * acc[accOff + t * accStride] ^= the product, not reduced, of the GF(16) element s with the
-	 * packed row w[wOff + t], for t below count, the masks taken from the bits of s shared by all
-	 * of them.
-	 */
+	/// <summary>
+	/// acc[accOff + t * accStride] ^= the product, not reduced, of the GF(16) element s with the
+	/// packed row w[wOff + t], for t below count, the masks taken from the bits of s shared by all
+	/// of them.
+	/// </summary>
 	internal static void MulAddScalar(int s, long[] w, int wOff, int count, long[] acc, int accOff, int accStride) {
 		long ls = s;
 		long m0 = (ls << 63) >> 63;
@@ -107,31 +105,31 @@ internal partial class Gf16Utils {
 		}
 	}
 
-	/*
-	 * Reduce every lane of a sum of {@link #mulLanes(int, long)} products modulo x^4 + x + 1: the
-	 * high part h of a lane is folded back as h * (x + 1).
-	 */
+	/// <summary>
+	/// Reduce every lane of a sum of <c>mulLanes(int, long)</c> products modulo x^4 + x + 1: the
+	/// high part h of a lane is folded back as h * (x + 1).
+	/// </summary>
 	internal static long Reduce(long p) {
 		long h = p & LANE_HIGH;
 		return (p ^ (h >>> 4) ^ (h >>> 3)) & LANE_LOW;
 	}
 
-	/*
-	 * The reduced value of the lane at the given bit shift of a word whose lanes may hold sums of
-	 * {@link #mulLanes(int, long)} products, as {@link #reduce(long)} reduces it.
-	 */
+	/// <summary>
+	/// The reduced value of the lane at the given bit shift of a word whose lanes may hold sums of
+	/// <c>mulLanes(int, long)</c> products, as <c>reduce(long)</c> reduces it.
+	/// </summary>
 	internal static byte ReducedLane(long word, int shift) {
 		return (byte)(Reduce(word >>> shift) & 0x0F);
 	}
 
-	/*
-	 * acc[t] ^= the sum, over blocks j below count and positions k below kCount, of the GF(16)
-	 * element a[aOff + j * aBlockStride + k * aColStride] times the packed vector element
-	 * w[wOff + (j * kCount + k) * fan + t], for every t below fan, the products not reduced. Each
-	 * element of a thus multiplies a packed vector of fan longs, the masks taken from its bits being
-	 * shared by all of them. Every index and loop bound is a function of the arguments alone, never
-	 * of the elements.
-	 */
+	/// <summary>
+	/// acc[t] ^= the sum, over blocks j below count and positions k below kCount, of the GF(16)
+	/// element a[aOff + j * aBlockStride + k * aColStride] times the packed vector element
+	/// w[wOff + (j * kCount + k) * fan + t], for every t below fan, the products not reduced. Each
+	/// element of a thus multiplies a packed vector of fan longs, the masks taken from its bits being
+	/// shared by all of them. Every index and loop bound is a function of the arguments alone, never
+	/// of the elements.
+	/// </summary>
 	internal static void MulAddRun(byte[] a, int aOff, int aBlockStride, int aColStride, int count, int kCount, long[] w, int wOff, int fan, long[] acc) {
 		switch (fan) {
 		case 2:
@@ -272,9 +270,7 @@ internal partial class Gf16Utils {
 		acc[4] = c4;
 	}
 
-	/*
-	 * c ^= a * b, where a is rows x inner, b is inner x cols and c is rows x cols.
-	 */
+	/// <summary>c ^= a * b, where a is rows x inner, b is inner x cols and c is rows x cols.</summary>
 	internal static void MulAdd(byte[] a, int aOff, byte[] b, int bOff, byte[] c, int cOff, int rows, int inner, int cols) {
 		for (int i = 0; i < rows; i++, aOff += inner, cOff += cols) {
 			for (int j = 0; j < cols; j++) {
@@ -287,9 +283,7 @@ internal partial class Gf16Utils {
 		}
 	}
 
-	/*
-	 * Constant-time GF16 != 0 check: 1 if val is non-zero, else 0.
-	 */
+	/// <summary>Constant-time GF16 != 0 check: 1 if val is non-zero, else 0.</summary>
 	internal static int CtGF16IsNotZero(byte val) {
 		int v = val & 0xFF;
 		return (v | (v >>> 1) | (v >>> 2) | (v >>> 3)) & 1;

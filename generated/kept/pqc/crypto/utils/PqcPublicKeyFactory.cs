@@ -34,124 +34,124 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
 
         static PqcPublicKeyFactory()
         {
-            Converters[PkcsObjectIdentifiers.IdAlgHssLmsHashsig] = LmsConverter;
+            Converters[IPkcsObjectIdentifiers.IdAlgHssLmsHashsig] = LmsConverter;
 
-            Converters[BCObjectIdentifiers.mceliece348864_r3] = CmceConverter;
-            Converters[BCObjectIdentifiers.mceliece348864f_r3] = CmceConverter;
-            Converters[BCObjectIdentifiers.mceliece460896_r3] = CmceConverter;
-            Converters[BCObjectIdentifiers.mceliece460896f_r3] = CmceConverter;
-            Converters[BCObjectIdentifiers.mceliece6688128_r3] = CmceConverter;
-            Converters[BCObjectIdentifiers.mceliece6688128f_r3] = CmceConverter;
-            Converters[BCObjectIdentifiers.mceliece6960119_r3] = CmceConverter;
-            Converters[BCObjectIdentifiers.mceliece6960119f_r3] = CmceConverter;
-            Converters[BCObjectIdentifiers.mceliece8192128_r3] = CmceConverter;
-            Converters[BCObjectIdentifiers.mceliece8192128f_r3] = CmceConverter;
+            Converters[IBCObjectIdentifiers.mceliece348864_r3] = CmceConverter;
+            Converters[IBCObjectIdentifiers.mceliece348864f_r3] = CmceConverter;
+            Converters[IBCObjectIdentifiers.mceliece460896_r3] = CmceConverter;
+            Converters[IBCObjectIdentifiers.mceliece460896f_r3] = CmceConverter;
+            Converters[IBCObjectIdentifiers.mceliece6688128_r3] = CmceConverter;
+            Converters[IBCObjectIdentifiers.mceliece6688128f_r3] = CmceConverter;
+            Converters[IBCObjectIdentifiers.mceliece6960119_r3] = CmceConverter;
+            Converters[IBCObjectIdentifiers.mceliece6960119f_r3] = CmceConverter;
+            Converters[IBCObjectIdentifiers.mceliece8192128_r3] = CmceConverter;
+            Converters[IBCObjectIdentifiers.mceliece8192128f_r3] = CmceConverter;
 
-            Converters[BCObjectIdentifiers.frodokem640aes] = FrodoConverter;
-            Converters[BCObjectIdentifiers.frodokem640shake] = FrodoConverter;
-            Converters[BCObjectIdentifiers.frodokem976aes] = FrodoConverter;
-            Converters[BCObjectIdentifiers.frodokem976shake] = FrodoConverter;
-            Converters[BCObjectIdentifiers.frodokem1344aes] = FrodoConverter;
-            Converters[BCObjectIdentifiers.frodokem1344shake] = FrodoConverter;
+            Converters[IBCObjectIdentifiers.frodokem640aes] = FrodoConverter;
+            Converters[IBCObjectIdentifiers.frodokem640shake] = FrodoConverter;
+            Converters[IBCObjectIdentifiers.frodokem976aes] = FrodoConverter;
+            Converters[IBCObjectIdentifiers.frodokem976shake] = FrodoConverter;
+            Converters[IBCObjectIdentifiers.frodokem1344aes] = FrodoConverter;
+            Converters[IBCObjectIdentifiers.frodokem1344shake] = FrodoConverter;
 
-            Converters[BCObjectIdentifiers.lightsaberkem128r3] = SaberConverter;
-            Converters[BCObjectIdentifiers.saberkem128r3] = SaberConverter;
-            Converters[BCObjectIdentifiers.firesaberkem128r3] = SaberConverter;
-            Converters[BCObjectIdentifiers.lightsaberkem192r3] = SaberConverter;
-            Converters[BCObjectIdentifiers.saberkem192r3] = SaberConverter;
-            Converters[BCObjectIdentifiers.firesaberkem192r3] = SaberConverter;
-            Converters[BCObjectIdentifiers.lightsaberkem256r3] = SaberConverter;
-            Converters[BCObjectIdentifiers.saberkem256r3] = SaberConverter;
-            Converters[BCObjectIdentifiers.firesaberkem256r3] = SaberConverter;
-            Converters[BCObjectIdentifiers.ulightsaberkemr3] = SaberConverter;
-            Converters[BCObjectIdentifiers.usaberkemr3] = SaberConverter;
-            Converters[BCObjectIdentifiers.ufiresaberkemr3] = SaberConverter;
-            Converters[BCObjectIdentifiers.lightsaberkem90sr3] = SaberConverter;
-            Converters[BCObjectIdentifiers.saberkem90sr3] = SaberConverter;
-            Converters[BCObjectIdentifiers.firesaberkem90sr3] = SaberConverter;
-            Converters[BCObjectIdentifiers.ulightsaberkem90sr3] = SaberConverter;
-            Converters[BCObjectIdentifiers.usaberkem90sr3] = SaberConverter;
-            Converters[BCObjectIdentifiers.ufiresaberkem90sr3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.lightsaberkem128r3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.saberkem128r3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.firesaberkem128r3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.lightsaberkem192r3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.saberkem192r3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.firesaberkem192r3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.lightsaberkem256r3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.saberkem256r3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.firesaberkem256r3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.ulightsaberkemr3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.usaberkemr3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.ufiresaberkemr3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.lightsaberkem90sr3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.saberkem90sr3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.firesaberkem90sr3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.ulightsaberkem90sr3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.usaberkem90sr3] = SaberConverter;
+            Converters[IBCObjectIdentifiers.ufiresaberkem90sr3] = SaberConverter;
 
-            Converters[BCObjectIdentifiers.picnic] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnicl1fs] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnicl1ur] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnicl3fs] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnicl3ur] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnicl5fs] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnicl5ur] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnic3l1] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnic3l3] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnic3l5] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnicl1full] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnicl3full] = PicnicConverter;
-            Converters[BCObjectIdentifiers.picnicl5full] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnic] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnicl1fs] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnicl1ur] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnicl3fs] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnicl3ur] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnicl5fs] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnicl5ur] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnic3l1] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnic3l3] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnic3l5] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnicl1full] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnicl3full] = PicnicConverter;
+            Converters[IBCObjectIdentifiers.picnicl5full] = PicnicConverter;
 
-            Converters.Add(BCObjectIdentifiers.ntruhps2048509, NtruConverter);
-            Converters.Add(BCObjectIdentifiers.ntruhps2048677, NtruConverter);
-            Converters.Add(BCObjectIdentifiers.ntruhps4096821, NtruConverter);
-            Converters.Add(BCObjectIdentifiers.ntruhps40961229, NtruConverter);
-            Converters.Add(BCObjectIdentifiers.ntruhrss701, NtruConverter);
-            Converters.Add(BCObjectIdentifiers.ntruhrss1373, NtruConverter);
+            Converters.Add(IBCObjectIdentifiers.ntruhps2048509, NtruConverter);
+            Converters.Add(IBCObjectIdentifiers.ntruhps2048677, NtruConverter);
+            Converters.Add(IBCObjectIdentifiers.ntruhps4096821, NtruConverter);
+            Converters.Add(IBCObjectIdentifiers.ntruhps40961229, NtruConverter);
+            Converters.Add(IBCObjectIdentifiers.ntruhrss701, NtruConverter);
+            Converters.Add(IBCObjectIdentifiers.ntruhrss1373, NtruConverter);
 
-            Converters[BCObjectIdentifiers.dilithium2] = DilithiumConverter;
-            Converters[BCObjectIdentifiers.dilithium3] = DilithiumConverter;
-            Converters[BCObjectIdentifiers.dilithium5] = DilithiumConverter;
-            Converters[BCObjectIdentifiers.dilithium2_aes] = DilithiumConverter;
-            Converters[BCObjectIdentifiers.dilithium3_aes] = DilithiumConverter;
-            Converters[BCObjectIdentifiers.dilithium5_aes] = DilithiumConverter;
+            Converters[IBCObjectIdentifiers.dilithium2] = DilithiumConverter;
+            Converters[IBCObjectIdentifiers.dilithium3] = DilithiumConverter;
+            Converters[IBCObjectIdentifiers.dilithium5] = DilithiumConverter;
+            Converters[IBCObjectIdentifiers.dilithium2_aes] = DilithiumConverter;
+            Converters[IBCObjectIdentifiers.dilithium3_aes] = DilithiumConverter;
+            Converters[IBCObjectIdentifiers.dilithium5_aes] = DilithiumConverter;
 
-            Converters[BCObjectIdentifiers.falcon_512] = FalconConverter;
-            Converters[BCObjectIdentifiers.falcon_1024] = FalconConverter;
+            Converters[IBCObjectIdentifiers.falcon_512] = FalconConverter;
+            Converters[IBCObjectIdentifiers.falcon_1024] = FalconConverter;
 
-            Converters[BCObjectIdentifiers.bike128] = BikeConverter;
-            Converters[BCObjectIdentifiers.bike192] = BikeConverter;
-            Converters[BCObjectIdentifiers.bike256] = BikeConverter;
+            Converters[IBCObjectIdentifiers.bike128] = BikeConverter;
+            Converters[IBCObjectIdentifiers.bike192] = BikeConverter;
+            Converters[IBCObjectIdentifiers.bike256] = BikeConverter;
 
-            Converters[BCObjectIdentifiers.hqc128] = HqcConverter;
-            Converters[BCObjectIdentifiers.hqc192] = HqcConverter;
-            Converters[BCObjectIdentifiers.hqc256] = HqcConverter;
+            Converters[IBCObjectIdentifiers.hqc128] = HqcConverter;
+            Converters[IBCObjectIdentifiers.hqc192] = HqcConverter;
+            Converters[IBCObjectIdentifiers.hqc256] = HqcConverter;
 
 
-            Converters[BCObjectIdentifiers.sphincsPlus] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_128s_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_128f_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_128s_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_128f_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_128s_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_128f_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_192s_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_192f_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_192s_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_192f_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_192s_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_192f_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_256s_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_256f_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_256s_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_256f_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_256s_r3] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_256f_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_128s_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_128f_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_128s_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_128f_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_128s_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_128f_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_192s_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_192f_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_192s_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_192f_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_192s_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_192f_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_256s_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_256f_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_256s_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_256f_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_256s_r3] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_256f_r3] = SphincsPlusConverter;
 
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_128f_r3_simple] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_128s_r3_simple] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_192f_r3_simple] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_192s_r3_simple] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_256f_r3_simple] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_haraka_256s_r3_simple] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_128f_r3_simple] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_128s_r3_simple] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_192f_r3_simple] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_192s_r3_simple] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_256f_r3_simple] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_haraka_256s_r3_simple] = SphincsPlusConverter;
 
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_128s] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_128f] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_128s] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_128f] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_192s] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_192f] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_192s] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_192f] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_256s] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_sha2_256f] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_256s] = SphincsPlusConverter;
-            Converters[BCObjectIdentifiers.sphincsPlus_shake_256f] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_128s] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_128f] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_128s] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_128f] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_192s] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_192f] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_192s] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_192f] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_256s] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_sha2_256f] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_256s] = SphincsPlusConverter;
+            Converters[IBCObjectIdentifiers.sphincsPlus_shake_256f] = SphincsPlusConverter;
         }
 
         /// <summary> Create a public key from a SubjectPublicKeyInfo encoding</summary>
@@ -194,7 +194,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
         internal static DilithiumPublicKeyParameters GetDilithiumPublicKey(DilithiumParameters dilithiumParameters,
             DerBitString publicKeyData)
         {
-            byte[] publicKeyOctets = publicKeyData.GetOctets();
+            byte[] publicKeyOctets = publicKeyData.Octets;
             try
             {
                 Asn1Object obj = Asn1Object.FromByteArray(publicKeyOctets);
@@ -222,7 +222,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
         {
             DerBitString publicKey = keyInfo.PublicKey;
 
-            if (publicKey.IsOctetAligned())
+            if (publicKey.IsOctetAligned)
             {
                 //int expectedLength = ???;
 
@@ -249,7 +249,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                     }
                 }
 
-                return GetLmsKeyParameters(publicKey.GetOctets());
+                return GetLmsKeyParameters(publicKey.Octets);
             }
 
             throw new ArgumentException($"invalid LMS public key");
@@ -275,7 +275,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             catch (Exception)
             {
-                byte[] keyEnc = keyInfo.PublicKey.GetOctets();
+                byte[] keyEnc = keyInfo.PublicKey.Octets;
 
                 SphincsPlusParameters spParams = PqcUtilities.SphincsPlusParamsLookup(keyInfo.Algorithm.Algorithm);
 
@@ -336,14 +336,14 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
 
         private static NtruPublicKeyParameters GetNtruPublicKey(NtruParameters ntruParameters, DerBitString publicKey)
         {
-            if (publicKey.IsOctetAligned())
+            if (publicKey.IsOctetAligned)
             {
                 int expectedLength = ntruParameters.GetPublicKeyLength();
 
-                int bytesLength = publicKey.GetBytesLength();
+                int bytesLength = publicKey.BytesLength;
                 if (bytesLength == expectedLength)
                     // TODO[pqc] Avoid redundant copies?
-                    return NtruPublicKeyParameters.FromEncoding(ntruParameters, encoding: publicKey.GetOctets());
+                    return NtruPublicKeyParameters.FromEncoding(ntruParameters, encoding: publicKey.Octets);
 
                 // TODO[pqc] Remove support for legacy/prototype formats?
                 if (bytesLength > expectedLength)
@@ -351,7 +351,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                     try
                     {
                         Asn1Object obj = Asn1Object.FromMemoryStream(publicKey.GetOctetMemoryStream());
-                        if (obj is Asn1OctetString oct && oct.GetOctetsLength() == expectedLength)
+                        if (obj is Asn1OctetString oct && oct.OctetsLength == expectedLength)
                             return NtruPublicKeyParameters.FromEncoding(ntruParameters, encoding: oct.GetOctets());
                     }
                     catch (Exception)
@@ -391,7 +391,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             catch (Exception)
             {
                 // raw encoding
-                byte[] keyEnc = keyInfo.PublicKey.GetOctets();
+                byte[] keyEnc = keyInfo.PublicKey.Octets;
 
                 if (keyEnc[0] != (byte)(0x00 + falconParams.LogN))
                 {
@@ -413,7 +413,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             catch (Exception)
             {
-                byte[] keyEnc = keyInfo.PublicKey.GetOctets();
+                byte[] keyEnc = keyInfo.PublicKey.Octets;
 
                 BikeParameters bikeParams = PqcUtilities.BikeParamsLookup(keyInfo.Algorithm.Algorithm);
 
@@ -434,7 +434,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             catch (Exception)
             {
                 // raw encoding
-                byte[] keyEnc = keyInfo.PublicKey.GetOctets();
+                byte[] keyEnc = keyInfo.PublicKey.Octets;
 
                 HqcParameters hqcParams = PqcUtilities.HqcParamsLookup(keyInfo.Algorithm.Algorithm);
 

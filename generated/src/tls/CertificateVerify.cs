@@ -18,10 +18,8 @@ public sealed partial class CertificateVerify {
 		this.signature = signature;
 	}
 
-	/*
-	 * @return the algorithm (a signature scheme)
-	 * @see SignatureScheme
-	 */
+	/// <returns>the algorithm (a signature scheme)</returns>
+	/// <seealso cref="SignatureScheme"/>
 	public int Algorithm {
 		get {
 			return algorithm;
@@ -34,30 +32,21 @@ public sealed partial class CertificateVerify {
 		}
 	}
 
-	/*
-	 * Encode this {@link CertificateVerify} to an {@link OutputStream}.
-	 *
-	 * @param output
-	 *            the {@link OutputStream} to encode to.
-	 * @throws IOException
-	 */
+	/// <summary>Encode this <see cref="CertificateVerify"/> to an <c>OutputStream</c>.</summary>
+	/// <param name="output">the <c>OutputStream</c> to encode to.</param>
+	/// <remarks>Throws <c>IOException</c></remarks>
 	public void Encode(System.IO.Stream output) {
 		OutputStream output_ = Org.BouncyCastle.Sharpen.OutputStream.From(output);
 		TlsUtilities.WriteUint16(algorithm, output_);
 		TlsUtilities.WriteOpaque16(signature, output_);
 	}
 
-	/*
-	 * Parse a {@link CertificateVerify} from an {@link InputStream}.
-	 *
-	 * @param context
-	 *            the {@link TlsContext} of the current connection.
-	 * @param input
-	 *            the {@link InputStream} to parse from.
-	 * @return a {@link CertificateVerify} object.
-	 * @throws IOException
-	 */
-	public static CertificateVerify Parse(TlsContext context, System.IO.Stream input) {
+	/// <summary>Parse a <see cref="CertificateVerify"/> from an <c>InputStream</c>.</summary>
+	/// <param name="context">the <see cref="ITlsContext"/> of the current connection.</param>
+	/// <param name="input">the <c>InputStream</c> to parse from.</param>
+	/// <returns>a <see cref="CertificateVerify"/> object.</returns>
+	/// <remarks>Throws <c>IOException</c></remarks>
+	public static CertificateVerify Parse(ITlsContext context, System.IO.Stream input) {
 		InputStream input_ = Org.BouncyCastle.Sharpen.InputStream.From(input);
 		if (!TlsUtilities.IsTlsV13(context)) {
 			throw new System.InvalidOperationException();

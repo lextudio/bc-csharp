@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * @deprecated Now believed unsafe to use - will be removed in a future release.
- */
+/// <remarks>Deprecated. Now believed unsafe to use - will be removed in a future release.</remarks>
 public partial class CmceKeyGenerationParameters : KeyGenerationParameters {
 	private readonly CmceParameters @params;
 

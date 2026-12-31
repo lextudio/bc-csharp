@@ -85,17 +85,16 @@ internal partial class BikeEngine {
 		JavaSystem.Arraycopy(hashRes, 0, result, 0, L_BYTE);
 	}
 
-	/*
-	 * Generate key pairs
-	 * - Secret key : (h0, h1, sigma)
-	 * - Public key: h
-	 *
-	 * @param h0     h0
-	 * @param h1     h1
-	 * @param sigma  sigma
-	 * @param h      h
-	 * @param random Secure Random
-	 **/
+	/// <summary>
+	/// Generate key pairs
+	/// - Secret key : (h0, h1, sigma)
+	/// - Public key: h
+	/// </summary>
+	/// <param name="h0">h0</param>
+	/// <param name="h1">h1</param>
+	/// <param name="sigma">sigma</param>
+	/// <param name="h">h</param>
+	/// <param name="random">Secure Random</param>
 	public virtual void GenKeyPair(byte[] h0, byte[] h1, byte[] sigma, byte[] h, SecureRandom random) {
 		//         Randomly generate seeds
 		byte[] seeds = new byte[64];
@@ -118,17 +117,16 @@ internal partial class BikeEngine {
 		JavaSystem.Arraycopy(seeds, L_BYTE, sigma, 0, sigma.Length);
 	}
 
-	/*
-	 * KEM Encapsulation
-	 * - Input: h
-	 * - Output: (c0,c1,k)
-	 *
-	 * @param c0     ciphertext
-	 * @param c1     ciphertext
-	 * @param k      session key
-	 * @param h      public key
-	 * @param random Secure Random
-	 **/
+	/// <summary>
+	/// KEM Encapsulation
+	/// - Input: h
+	/// - Output: (c0,c1,k)
+	/// </summary>
+	/// <param name="c0">ciphertext</param>
+	/// <param name="c1">ciphertext</param>
+	/// <param name="k">session key</param>
+	/// <param name="h">public key</param>
+	/// <param name="random">Secure Random</param>
 	public virtual void Encaps(byte[] c0, byte[] c1, byte[] k, byte[] h, SecureRandom random) {
 		// 1. Randomly generate m by using seed1
 		byte[] m = new byte[L_BYTE];
@@ -155,18 +153,17 @@ internal partial class BikeEngine {
 		FunctionK(m, c0, c1, k);
 	}
 
-	/*
-	 * KEM Decapsulation
-	 * - Input: (h0, h1, sigma), (c0, c1)
-	 * - Output: k
-	 *
-	 * @param h0    private key
-	 * @param h1    private key
-	 * @param sigma private key
-	 * @param c0    ciphertext
-	 * @param c1    ciphertext
-	 * @param k     session key
-	 **/
+	/// <summary>
+	/// KEM Decapsulation
+	/// - Input: (h0, h1, sigma), (c0, c1)
+	/// - Output: k
+	/// </summary>
+	/// <param name="h0">private key</param>
+	/// <param name="h1">private key</param>
+	/// <param name="sigma">private key</param>
+	/// <param name="c0">ciphertext</param>
+	/// <param name="c1">ciphertext</param>
+	/// <param name="k">session key</param>
 	public virtual void Decaps(byte[] k, byte[] h0, byte[] h1, byte[] sigma, byte[] c0, byte[] c1) {
 		// Get compact version of h0, h1
 		int[] h0Compact = new int[hw];
@@ -198,10 +195,10 @@ internal partial class BikeEngine {
 		FunctionK(mPrime, c0, c1, k);
 	}
 
-	/*
-	 * Constant-time comparison of the first R2_BYTE bytes of {@code a} and {@code b}: returns an
-	 * all-ones mask (-1) when they are equal and 0 otherwise, with no input-dependent branch.
-	 */
+	/// <summary>
+	/// Constant-time comparison of the first R2_BYTE bytes of <c>a</c> and <c>b</c>: returns an
+	/// all-ones mask (-1) when they are equal and 0 otherwise, with no input-dependent branch.
+	/// </summary>
 	private int CtVerify(byte[] a, byte[] b) {
 		int v = 0;
 		for (int i = 0; i < R2_BYTE; i++) {

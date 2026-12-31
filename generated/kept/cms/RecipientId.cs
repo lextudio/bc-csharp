@@ -72,7 +72,7 @@ namespace Org.BouncyCastle.Cms
         public override int GetHashCode()
         {
             return Arrays.GetHashCode(m_keyIdentifier)
-                ^  GetHashCodeOfSubjectKeyIdentifier()
+                ^  HashCodeOfSubjectKeyIdentifier
                 ^  Objects.GetHashCode(SerialNumber)
                 ^  Objects.GetHashCode(Issuer);
         }

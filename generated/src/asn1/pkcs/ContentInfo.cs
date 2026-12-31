@@ -12,7 +12,7 @@ using DLSequence = Org.BouncyCastle.Asn1.DLSequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-public partial class ContentInfo : Asn1Encodable, PkcsObjectIdentifiers {
+public partial class ContentInfo : Asn1Encodable, IPkcsObjectIdentifiers {
 	private DerObjectIdentifier contentType;
 
 	private Asn1Encodable content;
@@ -35,7 +35,7 @@ public partial class ContentInfo : Asn1Encodable, PkcsObjectIdentifiers {
 		}
 		contentType = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
 		if (seq.Count > 1) {
-			content = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0).GetExplicitBaseObject();
+			content = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0).ExplicitBaseObject;
 		}
 		isBer = seq is BerSequence;
 	}
@@ -57,15 +57,15 @@ public partial class ContentInfo : Asn1Encodable, PkcsObjectIdentifiers {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * ContentInfo ::= SEQUENCE {
-	 *          contentType ContentType,
-	 *          content
-	 *          [0] EXPLICIT ANY DEFINED BY contentType OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// ContentInfo ::= SEQUENCE {
+	///          contentType ContentType,
+	///          content
+	///          [0] EXPLICIT ANY DEFINED BY contentType OPTIONAL }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(contentType);

@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Stream that produces output based on the default encoding for the passed in objects.
- */
+/// <summary>Stream that produces output based on the default encoding for the passed in objects.</summary>
 public partial class Asn1OutputStream {
 	public static Asn1OutputStream Create(System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
@@ -13,10 +11,10 @@ public partial class Asn1OutputStream {
 
 	public static Asn1OutputStream Create(System.IO.Stream @out, string encoding) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
-		if (encoding.Equals(IAsn1Encoding.DER)) {
+		if (encoding.Equals(IAsn1Encoding.Der)) {
 			return new DerOutputStream(out_);
 		}
-		else if (encoding.Equals(IAsn1Encoding.DL)) {
+		else if (encoding.Equals(IAsn1Encoding.Dl)) {
 			return new DLOutputStream(out_);
 		}
 		else {

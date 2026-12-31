@@ -5,30 +5,30 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CertificateType = Org.BouncyCastle.Tls.CertificateType;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 using SignatureAndHashAlgorithm = Org.BouncyCastle.Tls.SignatureAndHashAlgorithm;
-using TlsCertificate = Org.BouncyCastle.Tls.Crypto.TlsCertificate;
-using TlsCipher = Org.BouncyCastle.Tls.Crypto.TlsCipher;
-using TlsCrypto = Org.BouncyCastle.Tls.Crypto.TlsCrypto;
+using ITlsCertificate = Org.BouncyCastle.Tls.Crypto.ITlsCertificate;
+using ITlsCipher = Org.BouncyCastle.Tls.Crypto.ITlsCipher;
+using ITlsCrypto = Org.BouncyCastle.Tls.Crypto.ITlsCrypto;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
 using TlsDHConfig = Org.BouncyCastle.Tls.Crypto.TlsDHConfig;
-using TlsDHDomain = Org.BouncyCastle.Tls.Crypto.TlsDHDomain;
+using ITlsDHDomain = Org.BouncyCastle.Tls.Crypto.ITlsDHDomain;
 using TlsECConfig = Org.BouncyCastle.Tls.Crypto.TlsECConfig;
-using TlsECDomain = Org.BouncyCastle.Tls.Crypto.TlsECDomain;
-using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
-using TlsHmac = Org.BouncyCastle.Tls.Crypto.TlsHmac;
+using ITlsECDomain = Org.BouncyCastle.Tls.Crypto.ITlsECDomain;
+using ITlsHash = Org.BouncyCastle.Tls.Crypto.ITlsHash;
+using ITlsHmac = Org.BouncyCastle.Tls.Crypto.ITlsHmac;
 using TlsKemConfig = Org.BouncyCastle.Tls.Crypto.TlsKemConfig;
-using TlsKemDomain = Org.BouncyCastle.Tls.Crypto.TlsKemDomain;
-using TlsNonceGenerator = Org.BouncyCastle.Tls.Crypto.TlsNonceGenerator;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
-using TlsSrp6Client = Org.BouncyCastle.Tls.Crypto.TlsSrp6Client;
-using TlsSrp6Server = Org.BouncyCastle.Tls.Crypto.TlsSrp6Server;
-using TlsSrp6VerifierGenerator = Org.BouncyCastle.Tls.Crypto.TlsSrp6VerifierGenerator;
+using ITlsKemDomain = Org.BouncyCastle.Tls.Crypto.ITlsKemDomain;
+using ITlsNonceGenerator = Org.BouncyCastle.Tls.Crypto.ITlsNonceGenerator;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
+using ITlsSrp6Client = Org.BouncyCastle.Tls.Crypto.ITlsSrp6Client;
+using ITlsSrp6Server = Org.BouncyCastle.Tls.Crypto.ITlsSrp6Server;
+using ITlsSrp6VerifierGenerator = Org.BouncyCastle.Tls.Crypto.ITlsSrp6VerifierGenerator;
 using TlsSrpConfig = Org.BouncyCastle.Tls.Crypto.TlsSrpConfig;
 
-/*
- * Base class for a TlsCrypto implementation that provides some needed methods from elsewhere in the impl package.
- */
-public abstract partial class AbstractTlsCrypto : TlsCrypto {
-	public virtual TlsSecret AdoptSecret(TlsSecret secret) {
+/// <summary>
+/// Base class for a TlsCrypto implementation that provides some needed methods from elsewhere in the impl package.
+/// </summary>
+public abstract partial class AbstractTlsCrypto : ITlsCrypto {
+	public virtual ITlsSecret AdoptSecret(ITlsSecret secret) {
 		// TODO[tls] Need an alternative that doesn't require AbstractTlsSecret (which holds literal data)
 		if (secret is AbstractTlsSecret) {
 			AbstractTlsSecret sec = (AbstractTlsSecret)secret;
@@ -41,37 +41,37 @@ public abstract partial class AbstractTlsCrypto : TlsCrypto {
 		return CertificateType.IsValid(certificateType);
 	}
 
-	public abstract TlsCertificate CreateCertificate(byte[] a0);
+	public abstract ITlsCertificate CreateCertificate(byte[] a0);
 
-	public abstract TlsCertificate CreateCertificate(short a0, byte[] a1);
+	public abstract ITlsCertificate CreateCertificate(short a0, byte[] a1);
 
-	public abstract TlsCipher CreateCipher(TlsCryptoParameters a0, int a1, int a2);
+	public abstract ITlsCipher CreateCipher(TlsCryptoParameters a0, int a1, int a2);
 
-	public abstract TlsDHDomain CreateDHDomain(TlsDHConfig a0);
+	public abstract ITlsDHDomain CreateDHDomain(TlsDHConfig a0);
 
-	public abstract TlsECDomain CreateECDomain(TlsECConfig a0);
+	public abstract ITlsECDomain CreateECDomain(TlsECConfig a0);
 
-	public abstract TlsHmac CreateHmac(int a0);
+	public abstract ITlsHmac CreateHmac(int a0);
 
-	public abstract TlsHmac CreateHmacForHash(int a0);
+	public abstract ITlsHmac CreateHmacForHash(int a0);
 
-	public abstract TlsHash CreateHash(int a0);
+	public abstract ITlsHash CreateHash(int a0);
 
-	public abstract TlsSecret CreateHybridSecret(TlsSecret a0, TlsSecret a1);
+	public abstract ITlsSecret CreateHybridSecret(ITlsSecret a0, ITlsSecret a1);
 
-	public abstract TlsKemDomain CreateKemDomain(TlsKemConfig a0);
+	public abstract ITlsKemDomain CreateKemDomain(TlsKemConfig a0);
 
-	public abstract TlsNonceGenerator CreateNonceGenerator(byte[] a0);
+	public abstract ITlsNonceGenerator CreateNonceGenerator(byte[] a0);
 
-	public abstract TlsSrp6Client CreateSrp6Client(TlsSrpConfig a0);
+	public abstract ITlsSrp6Client CreateSrp6Client(TlsSrpConfig a0);
 
-	public abstract TlsSrp6Server CreateSrp6Server(TlsSrpConfig a0, BigInteger a1);
+	public abstract ITlsSrp6Server CreateSrp6Server(TlsSrpConfig a0, BigInteger a1);
 
-	public abstract TlsSrp6VerifierGenerator CreateSrp6VerifierGenerator(TlsSrpConfig a0);
+	public abstract ITlsSrp6VerifierGenerator CreateSrp6VerifierGenerator(TlsSrpConfig a0);
 
-	public abstract TlsSecret CreateSecret(byte[] a0);
+	public abstract ITlsSecret CreateSecret(byte[] a0);
 
-	public abstract TlsSecret GenerateRsaPreMasterSecret(ProtocolVersion a0);
+	public abstract ITlsSecret GenerateRsaPreMasterSecret(ProtocolVersion a0);
 
 	public abstract global::Org.BouncyCastle.Security.SecureRandom SecureRandom { get; }
 
@@ -107,5 +107,5 @@ public abstract partial class AbstractTlsCrypto : TlsCrypto {
 
 	public abstract bool HasSignatureScheme(int a0);
 
-	public abstract TlsSecret HkdfInit(int a0);
+	public abstract ITlsSecret HkdfInit(int a0);
 }

@@ -17,25 +17,27 @@ using SlhDsaParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaParameters;
 using SlhDsaPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaPrivateKeyParameters;
 using SlhDsaPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaPublicKeyParameters;
 
-/*
- * Pre-hash ("HashSLH-DSA") SLH-DSA (FIPS 205) signer/verifier.
- * <p>
- * By default the pre-hash function is the one named by the key's parameter set (SHA-256, SHA-512,
- * SHAKE128 or SHAKE256, the ones with HashSLH-DSA object identifiers). {@link #HashSLHDSASigner(Digest)}
- * allows any of the other pre-hash functions FIPS 205 sec. 10.2 permits and ACVP tests; there are no
- * object identifiers for those signatures, so identifying them to a verifier is up to the caller.
- * </p>
- * <p>
- * As well as the streaming {@link Signer} API, {@link #generateSignature(byte[])} and
- * {@link #verifySignature(byte[], byte[])} accept a hash of the message computed elsewhere.
- * </p>
- */
+/// <summary>Pre-hash ("HashSLH-DSA") SLH-DSA (FIPS 205) signer/verifier.</summary>
+/// <remarks>
+/// <para>
+/// By default the pre-hash function is the one named by the key's parameter set (SHA-256, SHA-512,
+/// SHAKE128 or SHAKE256, the ones with HashSLH-DSA object identifiers). <see cref="HashSlhDsaSigner"/>
+/// allows any of the other pre-hash functions FIPS 205 sec. 10.2 permits and ACVP tests; there are no
+/// object identifiers for those signatures, so identifying them to a verifier is up to the caller.
+/// </para>
+/// <para>
+/// As well as the streaming <see cref="ISigner"/> API, <see cref="HashSlhDsaSigner.GenerateSignature"/> and
+/// <see cref="HashSlhDsaSigner.VerifySignature"/> accept a hash of the message computed elsewhere.
+/// </para>
+/// </remarks>
 public partial class HashSlhDsaSigner : ISigner {
 	private readonly SlhDsaParameters expected;
 
 	private readonly bool deterministic;
 
-	/* A signer for one parameter set: signs with a fresh random value, or, deterministic, without one. */
+	/// <summary>
+	/// A signer for one parameter set: signs with a fresh random value, or, deterministic, without one.
+	/// </summary>
 	public HashSlhDsaSigner(SlhDsaParameters parameters, bool deterministic) {
 		if (parameters == null) {
 			throw new System.ArgumentNullException(null, "parameters cannot be null");
@@ -49,10 +51,10 @@ public partial class HashSlhDsaSigner : ISigner {
 		this.preHashOIDEncoding = null;
 	}
 
-	/*
-	 * Create a signer whose pre-hash function is the one named by the parameter set of the
-	 * key it is initialised with.
-	 */
+	/// <summary>
+	/// Create a signer whose pre-hash function is the one named by the parameter set of the
+	/// key it is initialised with.
+	/// </summary>
 	public HashSlhDsaSigner() {
 		this.expected = null;
 		this.deterministic = true;
@@ -60,25 +62,25 @@ public partial class HashSlhDsaSigner : ISigner {
 		this.preHashOIDEncoding = null;
 	}
 
-	/*
-	 * Create a signer using the passed in pre-hash function, whatever the parameter set of the
-	 * key it is initialised with. The digest must be one of SHA-224, SHA-256, SHA-384, SHA-512,
-	 * SHA-512/224, SHA-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE128 (256 bit output)
-	 * or SHAKE256 (512 bit output). Its object identifier is absorbed into the signature as FIPS 205
-	 * Algorithm 23 requires.
-	 * <p>
-	 * FIPS 205 sec. 10.2 requires the pre-hash function to provide at least 8n bits of classical
-	 * security strength (128, 192 or 256 bits for the 128, 192 and 256 parameter sets) against
-	 * collision and second preimage attacks, so, for example, SHA-256 is only suitable with the
-	 * 128 bit parameter sets. This is not enforced here, as ACVP tests other pairings as well.
-	 * </p>
-	 * <p>
-	 * The digest is used directly, not copied, so must not be shared with another user.
-	 * </p>
-	 *
-	 * @param preHashDigest the digest to pre-hash the message with.
-	 * @throws IllegalArgumentException if the digest is not one of the above.
-	 */
+	/// <summary>
+	/// Create a signer using the passed in pre-hash function, whatever the parameter set of the
+	/// key it is initialised with. The digest must be one of SHA-224, SHA-256, SHA-384, SHA-512,
+	/// SHA-512/224, SHA-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE128 (256 bit output)
+	/// or SHAKE256 (512 bit output). Its object identifier is absorbed into the signature as FIPS 205
+	/// Algorithm 23 requires.
+	/// </summary>
+	/// <param name="preHashDigest">the digest to pre-hash the message with.</param>
+	/// <remarks>
+	/// <para>
+	/// FIPS 205 sec. 10.2 requires the pre-hash function to provide at least 8n bits of classical
+	/// security strength (128, 192 or 256 bits for the 128, 192 and 256 parameter sets) against
+	/// collision and second preimage attacks, so, for example, SHA-256 is only suitable with the
+	/// 128 bit parameter sets. This is not enforced here, as ACVP tests other pairings as well.
+	/// </para>
+	/// <para>
+	/// The digest is used directly, not copied, so must not be shared with another user.
+	/// </para><para>Throws <c>IllegalArgumentException</c> if the digest is not one of the above.</para>
+	/// </remarks>
 	public HashSlhDsaSigner(IDigest preHashDigest) {
 		this.expected = null;
 		this.deterministic = true;
@@ -141,10 +143,10 @@ public partial class HashSlhDsaSigner : ISigner {
 			}
 			parameters = privKey.Parameters;
 			random = Choose(parameters, random);
-			pkSeed = privKey.GetPublicSeed();
-			pkRoot = privKey.GetRoot();
+			pkSeed = privKey.PublicSeed;
+			pkRoot = privKey.Root;
 			// generate randomizer
-			optRand = new byte[parameters.GetN()];
+			optRand = new byte[parameters.N];
 		}
 		else {
 			pubKey = (SlhDsaPublicKeyParameters)param;
@@ -155,7 +157,7 @@ public partial class HashSlhDsaSigner : ISigner {
 			parameters = pubKey.Parameters;
 			Choose(parameters, null);
 		}
-		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("SLH-DSA", parameters.GetClassicalSecurityStrength(), forSigning ? (ICipherParameters)privKey : (ICipherParameters)pubKey, forSigning));
+		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("SLH-DSA", parameters.ClassicalSecurityStrength, forSigning ? (ICipherParameters)privKey : (ICipherParameters)pubKey, forSigning));
 		InitDigest(parameters, withContext);
 	}
 
@@ -202,16 +204,17 @@ public partial class HashSlhDsaSigner : ISigner {
 		return VerifySignatureFromHash(FinishPreHash(), signature);
 	}
 
-	/*
-	 * Sign a message that has already been hashed externally (FIPS 205 Algorithm 23 with PH_M
-	 * supplied by the caller). The hash must have been produced with the pre-hash function this
-	 * signer uses: the digest passed to the constructor, or else the one named by the parameter
-	 * set of the key it was initialised with.
-	 *
-	 * @param hash the digest of the message.
-	 * @return the SLH-DSA signature.
-	 * @throws IllegalArgumentException if the hash is the wrong length for the pre-hash function.
-	 */
+	/// <summary>
+	/// Sign a message that has already been hashed externally (FIPS 205 Algorithm 23 with PH_M
+	/// supplied by the caller). The hash must have been produced with the pre-hash function this
+	/// signer uses: the digest passed to the constructor, or else the one named by the parameter
+	/// set of the key it was initialised with.
+	/// </summary>
+	/// <param name="hash">the digest of the message.</param>
+	/// <returns>the SLH-DSA signature.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the hash is the wrong length for the pre-hash function.
+	/// </remarks>
 	public virtual byte[] GenerateSignature(byte[] hash) {
 		if (privKey == null) {
 			throw new System.InvalidOperationException("HashSLHDSASigner not initialised for signature generation.");
@@ -223,15 +226,16 @@ public partial class HashSlhDsaSigner : ISigner {
 		return GenerateSignatureFromHash(hash);
 	}
 
-	/*
-	 * Verify a signature over a message that has already been hashed externally; companion to
-	 * {@link #generateSignature(byte[])}.
-	 *
-	 * @param hash the digest of the message.
-	 * @param signature the candidate signature.
-	 * @return true if the signature is valid.
-	 * @throws IllegalArgumentException if the hash is the wrong length for the pre-hash function.
-	 */
+	/// <summary>
+	/// Verify a signature over a message that has already been hashed externally; companion to
+	/// <see cref="HashSlhDsaSigner.GenerateSignature"/>.
+	/// </summary>
+	/// <param name="hash">the digest of the message.</param>
+	/// <param name="signature">the candidate signature.</param>
+	/// <returns>true if the signature is valid.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the hash is the wrong length for the pre-hash function.
+	/// </remarks>
 	public virtual bool VerifySignature(byte[] hash, byte[] signature) {
 		if (pubKey == null) {
 			throw new System.InvalidOperationException("HashSLHDSASigner not initialised for verification");
@@ -261,7 +265,7 @@ public partial class HashSlhDsaSigner : ISigner {
 			random.NextBytes(optRand);
 		}
 		else {
-			JavaSystem.Arraycopy(privKey.GetPublicSeed(), 0, optRand, 0, optRand.Length);
+			JavaSystem.Arraycopy(privKey.PublicSeed, 0, optRand, 0, optRand.Length);
 		}
 		byte[] sig = ImplGenerateSignature(msgPrefix, hash, optRand);
 		Arrays.Clear(optRand);
@@ -282,7 +286,7 @@ public partial class HashSlhDsaSigner : ISigner {
 
 	private byte[] ImplGenerateSignature(byte[] prefix, byte[] message, byte[] optRand) {
 		byte[] skSeed = privKey.GetSeed();
-		byte[] skPrf = privKey.GetPrf();
+		byte[] skPrf = privKey.Prf;
 		try {
 			return SlhDsaEngine.InternalGenerateSignature(privKey.Parameters, skSeed, skPrf, pkSeed, pkRoot, prefix, message, optRand);
 		}
@@ -316,13 +320,13 @@ public partial class HashSlhDsaSigner : ISigner {
 					return new ShakeDigest(256);
 				}
 			}
-		case SlhDsaParameters.TYPE_SHA2_256:
+		case SlhDsaParameters.TypeSha2_256:
 			return Sha256Digest.NewInstance();
 		case SlhDsaParameters.TYPE_SHA2_512:
 			return new Sha512Digest();
-		case SlhDsaParameters.TYPE_SHAKE128:
+		case SlhDsaParameters.TypeShake128:
 			return new ShakeDigest(128);
-		case SlhDsaParameters.TYPE_SHAKE256:
+		case SlhDsaParameters.TypeShake256:
 			return new ShakeDigest(256);
 		default:
 			throw new System.ArgumentException("unknown parameters type");

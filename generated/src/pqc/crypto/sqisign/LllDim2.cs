@@ -2,25 +2,27 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * The rank-2 lattice reductions: port of {@code src/quaternion/ref/lvlx/lll/lehmer_xgcd.c} (over Z: the short basis of
- * qlapoty's 2-dimensional lattice and Cornacchia's sum of two squares) and {@code lll/gaussian_xgcd.c} (over Z[i]:
- * the reduced basis of an O0-ideal).
- * <p>
- * Both are Lehmer-style: a window of the leading bits of the entries is reduced with machine words, and the resulting
- * small unimodular transform is applied to the full-size entries, for a number of rounds fixed by the bounds of
- * {@link LllConfig}. Which reduced basis comes out depends on every detail of the windows and of the word arithmetic,
- * so both are ported operation by operation: 64-bit words are {@code long}, unsigned where the C type is unsigned,
- * and 32-bit words {@code int}, wrapping as in C (shift counts too: Java masks them as the hardware does).
- * </p>
- * <p>
- * As in C the reductions run in constant time: the integers are {@link IbzCt} cells under {@link MpCt}, whose sizes
- * are fixed by public bounds; the window offsets and shifts derived from the bit sizes of secret entries go through
- * the masked extraction and shifts of {@link MpCt}; and every decision on a secret word - a swap, a stop, a choice of
- * shift - is a mask, never a branch. The entry points convert from and to {@link Ibz}, which is not constant time:
- * the conversion takes time that depends on the size of the values.
- * </p>
- */
+/// <summary>
+/// The rank-2 lattice reductions: port of <c>src/quaternion/ref/lvlx/lll/lehmer_xgcd.c</c> (over Z: the short basis of
+/// qlapoty's 2-dimensional lattice and Cornacchia's sum of two squares) and <c>lll/gaussian_xgcd.c</c> (over Z[i]:
+/// the reduced basis of an O0-ideal).
+/// </summary>
+/// <remarks>
+/// <para>
+/// Both are Lehmer-style: a window of the leading bits of the entries is reduced with machine words, and the resulting
+/// small unimodular transform is applied to the full-size entries, for a number of rounds fixed by the bounds of
+/// <see cref="LllConfig"/>. Which reduced basis comes out depends on every detail of the windows and of the word arithmetic,
+/// so both are ported operation by operation: 64-bit words are <c>long</c>, unsigned where the C type is unsigned,
+/// and 32-bit words <c>int</c>, wrapping as in C (shift counts too: Java masks them as the hardware does).
+/// </para>
+/// <para>
+/// As in C the reductions run in constant time: the integers are <see cref="IbzCt"/> cells under <see cref="MpCt"/>, whose sizes
+/// are fixed by public bounds; the window offsets and shifts derived from the bit sizes of secret entries go through
+/// the masked extraction and shifts of <see cref="MpCt"/>; and every decision on a secret word - a swap, a stop, a choice of
+/// shift - is a mask, never a branch. The entry points convert from and to <see cref="Ibz"/>, which is not constant time:
+/// the conversion takes time that depends on the size of the values.
+/// </para>
+/// </remarks>
 internal sealed partial class LllDim2 {
 	private const int DIM2_THRESHOLD = LllConfig.DIM2_THRESHOLD;
 
@@ -38,10 +40,10 @@ internal sealed partial class LllDim2 {
 
 	private readonly LllConfig cfg;
 
-	/* {@code QUATALG_PINFTY.p}. */
+	/// <summary><c>QUATALG_PINFTY.p</c>.</summary>
 	private readonly IbzCt p;
 
-	/* floor(sqrt(p)) with its table bound, the weight of the second Z[i] coordinate. */
+	/// <summary>floor(sqrt(p)) with its table bound, the weight of the second Z[i] coordinate.</summary>
 	private readonly IbzCt sqrtP;
 
 	internal LllDim2(int maxBits, LllConfig cfg, Ibz p, Ibz sqrtP) {
@@ -52,19 +54,19 @@ internal sealed partial class LllDim2 {
 	}
 
 	// ---- machine-word helpers (mp_ct.h) ------------------------------------------------------------------------
-	/* 1 if x == 0, else 0. */
+	/// <summary>1 if x == 0, else 0.</summary>
 	private static long IsZero(long x) {
 		return MpCt.NonZero64(x) ^ 1;
 	}
 
-	/* ct_swap_u64 / ct_swap_i64 on a two-element array: swaps v[i] and v[j] when mask is all ones. */
+	/// <summary>ct_swap_u64 / ct_swap_i64 on a two-element array: swaps v[i] and v[j] when mask is all ones.</summary>
 	private static void SwapWords(long mask, long[] v, int i, int j) {
 		long t = (v[i] ^ v[j]) & mask;
 		v[i] ^= t;
 		v[j] ^= t;
 	}
 
-	/* ct_swap_i32: swaps v[i] and v[j] when mask is all ones. */
+	/// <summary>ct_swap_i32: swaps v[i] and v[j] when mask is all ones.</summary>
 	private static void SwapInts(int mask, int[] v, int i, int j) {
 		int t = (v[i] ^ v[j]) & mask;
 		v[i] ^= t;
@@ -72,7 +74,9 @@ internal sealed partial class LllDim2 {
 	}
 
 	// ---- lehmer_xgcd.c -----------------------------------------------------------------------------------------
-	/* {@code partial_xgcd_msb}: the Euclid steps on the leading words a, b, into M = {m00, m01, m10, m11}. */
+	/// <summary>
+	/// <c>partial_xgcd_msb</c>: the Euclid steps on the leading words a, b, into M = {m00, m01, m10, m11}.
+	/// </summary>
 	private static void PartialXgcdMsb(long a, long b, long sqrta, int[] M, long swap) {
 		int u00 = 1;
 		int u01 = 0;
@@ -119,17 +123,19 @@ internal sealed partial class LllDim2 {
 		M[3] = u11;
 	}
 
-	/* {@code lg_window_u64}: x / 2^off as a word, for off of either sign. */
+	/// <summary><c>lg_window_u64</c>: x / 2^off as a word, for off of either sign.</summary>
 	private static long WindowU64(IbzCt x, int off) {
 		return MpCt.ExtractU64(x, MpCt.Max0(off)) << MpCt.Max0(-off);
 	}
 
-	/* {@code lg_window_i64}. */
+	/// <summary><c>lg_window_i64</c>.</summary>
 	private static long WindowI64(IbzCt x, int off) {
 		return MpCt.ExtractI64(x, MpCt.Max0(off)) << MpCt.Max0(-off);
 	}
 
-	/* {@code ct_apply_matrix}: (A, B) = (m00 A + m01 (B &lt;&lt; extra), m11 B + m10 A); extra is secret. */
+	/// <summary>
+	/// <c>ct_apply_matrix</c>: (A, B) = (m00 A + m01 (B &lt;&lt; extra), m11 B + m10 A); extra is secret.
+	/// </summary>
 	private void ApplyMatrix(IbzCt A, IbzCt B, int[] M, int extraShift, IbzCt T1, IbzCt T2, int detBits) {
 		int wbits = LllConfig.Dim2WorkBits(detBits);
 		int vbits = LllConfig.Dim2ValBits(detBits);
@@ -142,14 +148,14 @@ internal sealed partial class LllDim2 {
 		ct.AddAndSetBound(B, B, T1, vbits);
 	}
 
-	/* {@code ct_size_reduce}: A += mu (B &lt;&lt; extra). */
+	/// <summary><c>ct_size_reduce</c>: A += mu (B &lt;&lt; extra).</summary>
 	private void SizeReduce(IbzCt A, IbzCt B, int mu, int extraShift, IbzCt T1, int detBits) {
 		ct.CtShl(T1, B, extraShift, LllConfig.Dim2ShiftMax(detBits), LllConfig.Dim2WorkBits(detBits));
 		ct.MulByIntAndSetBound(T1, T1, mu, LllConfig.Dim2WorkBits(detBits));
 		ct.AddAndSetBound(A, A, T1, LllConfig.Dim2ValBits(detBits));
 	}
 
-	/* A, C negated when A &lt; 0, then B, D when B &lt; 0: back to A &gt;= 0, B &gt;= 0. */
+	/// <summary>A, C negated when A &lt; 0, then B, D when B &lt; 0: back to A &gt;= 0, B &gt;= 0.</summary>
 	private static void NormaliseSigns(IbzCt AA, IbzCt BB, IbzCt CC, IbzCt DD) {
 		long negA = ~MpCt.IsPositive(AA);
 		MpCt.Cneg(AA, AA, negA);
@@ -159,10 +165,10 @@ internal sealed partial class LllDim2 {
 		MpCt.Cneg(DD, DD, negB);
 	}
 
-	/*
-	 * {@code partial_xgcd_lehmer}: on [[A, B], [C, D]] in HNF shape, A, B &gt;= 0, C = 0, D &gt; 0, det &lt;=
-	 * 2^det_bits.
-	 */
+	/// <summary>
+	/// <c>partial_xgcd_lehmer</c>: on [[A, B], [C, D]] in HNF shape, A, B &gt;= 0, C = 0, D &gt; 0, det &lt;=
+	/// 2^det_bits.
+	/// </summary>
 	private void PartialXgcdLehmer(IbzCt AA, IbzCt BB, IbzCt CC, IbzCt DD, int outerIters, int detBits) {
 		int[] M = new int[4];
 		IbzCt TT1 = ct.NewIbz();
@@ -212,7 +218,9 @@ internal sealed partial class LllDim2 {
 		}
 	}
 
-	/* {@code sizered_msb}: k with v2 - k v1 size-reduced, from the leading words of v2 = (a, c) and v1 = (b, d). */
+	/// <summary>
+	/// <c>sizered_msb</c>: k with v2 - k v1 size-reduced, from the leading words of v2 = (a, c) and v1 = (b, d).
+	/// </summary>
 	private static int SizeredMsb(long a, long b, long c, long d) {
 		int v1Shift = MpCt.Min32(MpCt.Clz64(b | 1) - 1, MpCt.Clrsb64(d | 1));
 		long bShifted = b << v1Shift;
@@ -227,7 +235,7 @@ internal sealed partial class LllDim2 {
 		return -(int)k;
 	}
 
-	/* {@code sizered_lehmer}: size-reduce v2 = (A, C) by v1 = (B, D), in outer_iters rounds. */
+	/// <summary><c>sizered_lehmer</c>: size-reduce v2 = (A, C) by v1 = (B, D), in outer_iters rounds.</summary>
 	private void SizeredLehmer(IbzCt AA, IbzCt BB, IbzCt CC, IbzCt DD, int outerIters, int detBits) {
 		IbzCt TT1 = ct.NewIbz();
 		for (int i = 0; i < outerIters; i++) {
@@ -254,10 +262,10 @@ internal sealed partial class LllDim2 {
 		}
 	}
 
-	/*
-	 * {@code quat_lll_dim2_short_basis}: a Lagrange-Gauss reduced basis (columns, the shorter first) of the lattice
-	 * with basis [[A/g, 0], [B, g]] of determinant at most 2^det_bits. reduced may be basis.
-	 */
+	/// <summary>
+	/// <c>quat_lll_dim2_short_basis</c>: a Lagrange-Gauss reduced basis (columns, the shorter first) of the lattice
+	/// with basis [[A/g, 0], [B, g]] of determinant at most 2^det_bits. reduced may be basis.
+	/// </summary>
 	internal void ShortBasis(Ibz[][] reduced, Ibz[][] basis, int detBits) {
 		object enclosing = MpCt.OpenArena();
 		try {
@@ -310,10 +318,10 @@ internal sealed partial class LllDim2 {
 		}
 	}
 
-	/*
-	 * {@code quat_lll_dim2_sumofsquares}: x^2 + y^2 = p for a prime p and r^2 = -1 mod p, 0 &lt; r &lt; p, from the
-	 * reduction of [[p, r], [0, 1]].
-	 */
+	/// <summary>
+	/// <c>quat_lll_dim2_sumofsquares</c>: x^2 + y^2 = p for a prime p and r^2 = -1 mod p, 0 &lt; r &lt; p, from the
+	/// reduction of [[p, r], [0, 1]].
+	/// </summary>
 	internal void SumOfSquares(Ibz x, Ibz y, Ibz pr, Ibz r) {
 		object enclosing = MpCt.OpenArena();
 		try {
@@ -346,7 +354,9 @@ internal sealed partial class LllDim2 {
 	}
 
 	// ---- gaussian_xgcd.c ---------------------------------------------------------------------------------------
-	/* {@code ct_complex_mul_si}: res = A * (sre + i sim), each part truncated to wbits. res may be A. */
+	/// <summary>
+	/// <c>ct_complex_mul_si</c>: res = A * (sre + i sim), each part truncated to wbits. res may be A.
+	/// </summary>
 	private void ComplexMulSi(IbzCt[] res, IbzCt[] A, int sre, int sim, int wbits) {
 		IbzCt t1 = ct.NewIbz();
 		IbzCt t2 = ct.NewIbz();
@@ -360,35 +370,35 @@ internal sealed partial class LllDim2 {
 		MpCt.Copy(res[0], resRe);
 	}
 
-	/* {@code ct_complex_shift_left}: by a secret shift. */
+	/// <summary><c>ct_complex_shift_left</c>: by a secret shift.</summary>
 	private void ComplexShiftLeft(IbzCt[] res, IbzCt[] A, int extraShift, int maxShift, int wbits) {
 		ct.CtShl(res[0], A[0], extraShift, maxShift, wbits);
 		ct.CtShl(res[1], A[1], extraShift, maxShift, wbits);
 	}
 
-	/* {@code ct_complex_add}. */
+	/// <summary><c>ct_complex_add</c>.</summary>
 	private void ComplexAdd(IbzCt[] res, IbzCt[] A, IbzCt[] B, int vbits) {
 		ct.AddAndSetBound(res[0], A[0], B[0], vbits);
 		ct.AddAndSetBound(res[1], A[1], B[1], vbits);
 	}
 
-	/* {@code ct_complex_sizeinbase_2}. */
+	/// <summary><c>ct_complex_sizeinbase_2</c>.</summary>
 	private static int ComplexSizeInBase2(IbzCt[] A) {
 		return MpCt.Max32(MpCt.BitsizeCt(A[0]), MpCt.BitsizeCt(A[1]));
 	}
 
-	/* {@code ct_complex_cond_swap}: swaps A and B when mask is all ones. */
+	/// <summary><c>ct_complex_cond_swap</c>: swaps A and B when mask is all ones.</summary>
 	private void ComplexCondSwap(long mask, IbzCt[] A, IbzCt[] B) {
 		ct.Cswap(A[0], B[0], mask);
 		ct.Cswap(A[1], B[1], mask);
 	}
 
-	/* {@code ct_norm64_approx}: N(a) / 2^64. */
+	/// <summary><c>ct_norm64_approx</c>: N(a) / 2^64.</summary>
 	private static long Norm64Approx(long re, long im) {
 		return MpCt.SqrHigh(re) + MpCt.SqrHigh(im);
 	}
 
-	/* {@code ceil_log2_diff_u64}: ceil(log2(a) - log2(b)) for unsigned a, b (0 counts as 1). */
+	/// <summary><c>ceil_log2_diff_u64</c>: ceil(log2(a) - log2(b)) for unsigned a, b (0 counts as 1).</summary>
 	private static int CeilLog2DiffU64(long a, long b) {
 		int clzA = MpCt.Clz64(a | 1);
 		int clzB = MpCt.Clz64(b | 1);
@@ -402,7 +412,7 @@ internal sealed partial class LllDim2 {
 		return d + cond;
 	}
 
-	/* {@code round_ratio_62bit_ct}: round(A / B) for A / B in [-2, 2], halves towards zero. */
+	/// <summary><c>round_ratio_62bit_ct</c>: round(A / B) for A / B in [-2, 2], halves towards zero.</summary>
 	private static int RoundRatio62(long A, long B) {
 		long maxAbs = MpCt.Abs64(A);
 		long T1 = B >>> 1;
@@ -414,10 +424,10 @@ internal sealed partial class LllDim2 {
 		return (resAbs ^ signMask) - signMask;
 	}
 
-	/*
-	 * {@code LG_gaussian_inner}: Lagrange-Gauss steps over Z[i] on the leading words of v1 = (a, c), v2 = (b, d),
-	 * into the Z[i] transform M = {m00re, m00im, m01re, m01im, m10re, m10im, m11re, m11im}.
-	 */
+	/// <summary>
+	/// <c>LG_gaussian_inner</c>: Lagrange-Gauss steps over Z[i] on the leading words of v1 = (a, c), v2 = (b, d),
+	/// into the Z[i] transform M = {m00re, m00im, m01re, m01im, m10re, m10im, m11re, m11im}.
+	/// </summary>
 	private static void LgGaussianInner(long[] @in, int[] M, long swap, int bitsFromV1In, int bitsFromV2In) {
 		// a = (w[0], w[1]), b = (w[2], w[3]), c = (w[4], w[5]), d = (w[6], w[7])
 		long[] w = new long[8];
@@ -529,7 +539,9 @@ internal sealed partial class LllDim2 {
 		JavaSystem.Arraycopy(u, 0, M, 0, 8);
 	}
 
-	/* {@code ct_apply_matrix_gaussian} with the Z[i] transform of {@link #lgGaussianInner}; extra is secret. */
+	/// <summary>
+	/// <c>ct_apply_matrix_gaussian</c> with the Z[i] transform of <c>lgGaussianInner</c>; extra is secret.
+	/// </summary>
 	private void ApplyMatrixGaussian(IbzCt[] A, IbzCt[] B, int[] M, int extraShift, IbzCt[] T1, IbzCt[] T2, int inBits) {
 		int wbits = LllConfig.Dim2WorkBits(inBits);
 		int vbits = LllConfig.Dim2ValBits(inBits);
@@ -542,10 +554,10 @@ internal sealed partial class LllDim2 {
 		ComplexAdd(B, B, T1, vbits);
 	}
 
-	/*
-	 * {@code orient_canonical}: multiply key and the optional X, Y, Z by the unit of Z[i] (1, -1, i or -i) that makes
-	 * Re(key), Im(key) >= 0. Which of X, Y, Z are present is public.
-	 */
+	/// <summary>
+	/// <c>orient_canonical</c>: multiply key and the optional X, Y, Z by the unit of Z[i] (1, -1, i or -i) that makes
+	/// Re(key), Im(key) &gt;= 0. Which of X, Y, Z are present is public.
+	/// </summary>
 	internal void OrientCanonical(IbzCt[] key, IbzCt[] X, IbzCt[] Y, IbzCt[] Z) {
 		IbzCt[][] tgt = new IbzCt[][] { key, X, Y, Z };
 		long negRe = ~MpCt.IsPositive(key[0]);
@@ -568,10 +580,10 @@ internal sealed partial class LllDim2 {
 		}
 	}
 
-	/*
-	 * {@code lehmer_gaussian}: Lagrange-Gauss reduce ((AA, CC), (BB, DD)) over Z[i] in place, (EE, FF) riding along
-	 * when present (a public choice); the result is ordered by norm with Re, Im of AA and BB non-negative.
-	 */
+	/// <summary>
+	/// <c>lehmer_gaussian</c>: Lagrange-Gauss reduce ((AA, CC), (BB, DD)) over Z[i] in place, (EE, FF) riding along
+	/// when present (a public choice); the result is ordered by norm with Re, Im of AA and BB non-negative.
+	/// </summary>
 	private void LehmerGaussian(IbzCt[] AA, IbzCt[] BB, IbzCt[] CC, IbzCt[] DD, IbzCt[] EE, IbzCt[] FF, int outerIters, int inBits) {
 		int[] M = new int[8];
 		long[] words = new long[8];
@@ -628,7 +640,9 @@ internal sealed partial class LllDim2 {
 		OrientCanonical(BB, DD, FF, null);
 	}
 
-	/* {@code ct_zi_hermitian}: h = conj(v1) w1 + p conj(v2) w2, every intermediate truncated to hbits. */
+	/// <summary>
+	/// <c>ct_zi_hermitian</c>: h = conj(v1) w1 + p conj(v2) w2, every intermediate truncated to hbits.
+	/// </summary>
 	private void ZiHermitian(IbzCt[] h, IbzCt[] v1, IbzCt[] v2, IbzCt[] w1, IbzCt[] w2, int hbits) {
 		IbzCt t1 = ct.NewIbz();
 		IbzCt t2 = ct.NewIbz();
@@ -664,7 +678,7 @@ internal sealed partial class LllDim2 {
 		ct.AddAndSetBound(h[1], t3, acc, hbits);
 	}
 
-	/* {@code ct_complex_from_rows}. */
+	/// <summary><c>ct_complex_from_rows</c>.</summary>
 	private void ComplexFromRows(IbzCt[] @out, Ibz re, Ibz im, int wbits) {
 		@out[0].Set(re);
 		ct.SetBoundCt(@out[0], wbits);
@@ -672,13 +686,13 @@ internal sealed partial class LllDim2 {
 		ct.SetBoundCt(@out[1], wbits);
 	}
 
-	/* {@code ct_complex_set_bound}. */
+	/// <summary><c>ct_complex_set_bound</c>.</summary>
 	private void ComplexSetBound(IbzCt[] a, int wbits) {
 		ct.SetBoundCt(a[0], wbits);
 		ct.SetBoundCt(a[1], wbits);
 	}
 
-	/* {@code quat_write_zi_column_pair}: column c = (z1, z2), column c + 1 = i (z1, z2). */
+	/// <summary><c>quat_write_zi_column_pair</c>: column c = (z1, z2), column c + 1 = i (z1, z2).</summary>
 	private void WriteZiColumnPair(IbzCt[][] basis, int c, IbzCt[] z1, IbzCt[] z2, int wbits) {
 		MpCt.Copy(basis[0][c], z1[0]);
 		MpCt.Copy(basis[1][c], z1[1]);
@@ -694,11 +708,11 @@ internal sealed partial class LllDim2 {
 		}
 	}
 
-	/*
-	 * {@code quat_lll_reduce_O0_ideal}: the reduced basis v1, i v1, v2, i v2 of an O0-ideal in inert HNF (denominator
-	 * 2) whose entries are below 2^bound, by a Lagrange-Gauss reduction over Z[i] of the norm |z1|^2 + s^2 |z2|^2,
-	 * s = floor(sqrt(p)), with v2 oriented by its Hermitian product with v1.
-	 */
+	/// <summary>
+	/// <c>quat_lll_reduce_O0_ideal</c>: the reduced basis v1, i v1, v2, i v2 of an O0-ideal in inert HNF (denominator
+	/// 2) whose entries are below 2^bound, by a Lagrange-Gauss reduction over Z[i] of the norm |z1|^2 + s^2 |z2|^2,
+	/// s = floor(sqrt(p)), with v2 oriented by its Hermitian product with v1.
+	/// </summary>
 	internal void ReduceO0Ideal(QuatLattice reduced, QuatLattice hnf, int bound) {
 		object enclosing = MpCt.OpenArena();
 		try {

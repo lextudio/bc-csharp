@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Utilities.Encoders;
 using Org.BouncyCastle.Sharpen;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Utility class for converting Base64 data to bytes and back again.
- */
+/// <summary>Utility class for converting Base64 data to bytes and back again.</summary>
 public partial class Base64 {
 	private static readonly IEncoder encoder = new Base64Encoder();
 
@@ -18,20 +16,14 @@ public partial class Base64 {
 		return Strings.FromByteArray(encoded);
 	}
 
-	/*
-	 * encode the input data producing a base 64 encoded byte array.
-	 *
-	 * @return a byte array containing the base 64 encoded data.
-	 */
+	/// <summary>encode the input data producing a base 64 encoded byte array.</summary>
+	/// <returns>a byte array containing the base 64 encoded data.</returns>
 	public static byte[] Encode(byte[] data) {
 		return Encode(data, 0, data.Length);
 	}
 
-	/*
-	 * encode the input data producing a base 64 encoded byte array.
-	 *
-	 * @return a byte array containing the base 64 encoded data.
-	 */
+	/// <summary>encode the input data producing a base 64 encoded byte array.</summary>
+	/// <returns>a byte array containing the base 64 encoded data.</returns>
 	public static byte[] Encode(byte[] data, int off, int length) {
 		int len = encoder.GetEncodedLength(length);
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream(len);
@@ -44,40 +36,28 @@ public partial class Base64 {
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Encode the byte data to base 64 writing it to the given output stream.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>Encode the byte data to base 64 writing it to the given output stream.</summary>
+	/// <returns>the number of bytes produced.</returns>
 	public static int Encode(byte[] data, System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return encoder.Encode(data, 0, data.Length, out_);
 	}
 
-	/*
-	 * Encode the byte data to base 64 writing it to the given output stream.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>Encode the byte data to base 64 writing it to the given output stream.</summary>
+	/// <returns>the number of bytes produced.</returns>
 	public static int Encode(byte[] data, int off, int length, System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return encoder.Encode(data, off, length, out_);
 	}
 
-	/*
-	 * decode the base 64 encoded input data. It is assumed the input data is valid.
-	 *
-	 * @return a byte array representing the decoded data.
-	 */
+	/// <summary>decode the base 64 encoded input data. It is assumed the input data is valid.</summary>
+	/// <returns>a byte array representing the decoded data.</returns>
 	public static byte[] Decode(byte[] data) {
 		return Decode(data, 0, data.Length);
 	}
 
-	/*
-	 * decode the base 64 encoded input data. It is assumed the input data is valid.
-	 *
-	 * @return a byte array representing the decoded data.
-	 */
+	/// <summary>decode the base 64 encoded input data. It is assumed the input data is valid.</summary>
+	/// <returns>a byte array representing the decoded data.</returns>
 	public static byte[] Decode(byte[] data, int off, int length) {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream(length / 4 * 3);
 		try {
@@ -89,11 +69,8 @@ public partial class Base64 {
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * decode the base 64 encoded String data - whitespace will be ignored.
-	 *
-	 * @return a byte array representing the decoded data.
-	 */
+	/// <summary>decode the base 64 encoded String data - whitespace will be ignored.</summary>
+	/// <returns>a byte array representing the decoded data.</returns>
 	public static byte[] Decode(string data) {
 		int len = data.Length / 4 * 3;
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream(len);
@@ -106,25 +83,21 @@ public partial class Base64 {
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * decode the base 64 encoded String data writing it to the given output stream,
-	 * whitespace characters will be ignored.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>
+	/// decode the base 64 encoded String data writing it to the given output stream,
+	/// whitespace characters will be ignored.
+	/// </summary>
+	/// <returns>the number of bytes produced.</returns>
 	public static int Decode(string data, System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		return encoder.Decode(data, out_);
 	}
 
-	/*
-	 * Decode to an output stream;
-	 *
-	 * @param base64Data       The source data.
-	 * @param start            Start position.
-	 * @param length           the length.
-	 * @param out The output stream to write to.
-	 */
+	/// <summary>Decode to an output stream;</summary>
+	/// <param name="base64Data">The source data.</param>
+	/// <param name="start">Start position.</param>
+	/// <param name="length">the length.</param>
+	/// <param name="out">The output stream to write to.</param>
 	public static int Decode(byte[] base64Data, int start, int length, OutputStream @out) {
 		try {
 			return encoder.Decode(base64Data, start, length, @out);

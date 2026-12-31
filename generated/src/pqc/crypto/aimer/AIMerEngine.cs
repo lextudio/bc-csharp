@@ -57,22 +57,22 @@ internal partial class AIMerEngine {
 	private readonly Field @field;
 
 	public AIMerEngine(AIMerParameters @params) {
-		AIM2_NUM_WORDS_FIELD = @params.GetAim2NumWordsField();
-		AIM2_NUM_BYTES_FIELD = @params.GetAim2NumBytesField();
-		AIM2_NUM_INPUT_SBOX = @params.GetAim2NumInputSbox();
-		AIM2_NUM_BITS_FIELD = @params.GetAim2NumBitsField();
-		AIM2_IV_SIZE = @params.GetAim2IVSize();
-		AIMER_COMMIT_SIZE = @params.GetAimerCommitSize();
+		AIM2_NUM_WORDS_FIELD = @params.Aim2NumWordsField;
+		AIM2_NUM_BYTES_FIELD = @params.Aim2NumBytesField;
+		AIM2_NUM_INPUT_SBOX = @params.Aim2NumInputSbox;
+		AIM2_NUM_BITS_FIELD = @params.Aim2NumBitsField;
+		AIM2_IV_SIZE = @params.Aim2IVSize;
+		AIMER_COMMIT_SIZE = @params.AimerCommitSize;
 		aim2_constants = @params.aim2_constants;
 		aim2_e1_power_matrix = @params.aim2_e1_power_matrix;
 		aim2_e2_power_matrix = @params.aim2_e2_power_matrix;
-		L = @params.GetAimerL();
-		T = @params.GetAimerT();
-		N = @params.GetAimerN();
-		logN = @params.GetAimerLogN();
+		L = @params.AimerL;
+		T = @params.AimerT;
+		N = @params.AimerN;
+		logN = @params.AimerLogN;
 		logNMask = (1 << logN) - 1;
-		seedSize = @params.GetAimerSeedSize();
-		saltSize = @params.GetAimerSaltSize();
+		seedSize = @params.AimerSeedSize;
+		saltSize = @params.AimerSaltSize;
 		switch (AIM2_NUM_WORDS_FIELD) {
 		case 2:
 			@field = new Field128();
@@ -125,12 +125,12 @@ internal partial class AIMerEngine {
 		shake.Reset();
 	}
 
-	/*
-	 * inverse Mersenne S-box with e3 = 7
-	 * (2 ^ 7 - 1) ^ (-1) mod (2 ^ 256 - 1)
-	 * = 0xddbb76eddbb76eddbb76eddbb76eddbb76eddbb76eddbb76eddbb76eddbb76ed
-	 * ddbb76e ddbb76e ddbb76e ddbb76e ddbb76e ddbb76e ddbb76e ddbb76e ddbb76e d
-	 */
+	/// <summary>
+	/// inverse Mersenne S-box with e3 = 7
+	/// (2 ^ 7 - 1) ^ (-1) mod (2 ^ 256 - 1)
+	/// = 0xddbb76eddbb76eddbb76eddbb76eddbb76eddbb76eddbb76eddbb76eddbb76ed
+	/// ddbb76e ddbb76e ddbb76e ddbb76e ddbb76e ddbb76e ddbb76e ddbb76e ddbb76e d
+	/// </summary>
 	public virtual void GF_exp_invmer_e_3(long[] @out, long[] @in) {
 		long[] t1 = new long[AIM2_NUM_WORDS_FIELD];
 		long[] table_6 = new long[AIM2_NUM_WORDS_FIELD];
@@ -216,12 +216,12 @@ internal partial class AIMerEngine {
 		Transposed_matmul(c, a, b, false);
 	}
 
-	/*
-	 * Transposed GF(2)-linear matrix-vector product: c = sum over set bits i of a, of row b[i].
-	 * Constant-time in the bits of {@code a} (mask-select, no data-dependent branch) because {@code a}
-	 * carries secret MPC shares. The per-word accumulators stay in registers across the whole bit scan
-	 * and the result is stored once at the end; specialised per field width to keep them scalar.
-	 */
+	/// <summary>
+	/// Transposed GF(2)-linear matrix-vector product: c = sum over set bits i of a, of row b[i].
+	/// Constant-time in the bits of <c>a</c> (mask-select, no data-dependent branch) because <c>a</c>
+	/// carries secret MPC shares. The per-word accumulators stay in registers across the whole bit scan
+	/// and the result is stored once at the end; specialised per field width to keep them scalar.
+	/// </summary>
 	private void Transposed_matmul(long[] c, long[] a, long[][] b, bool add) {
 		switch (AIM2_NUM_WORDS_FIELD) {
 		case 2:
@@ -356,18 +356,16 @@ internal partial class AIMerEngine {
 		Pack.LongToLittleEndian(ct_GF, ct, 0);
 	}
 
-	/*
-	 * Expand trees for parallel repetitions
-	 * <p>
-	 * Example of tree for [N = 8]
-	 * x
-	 * d = 0: 1
-	 * d = 1: 2         3
-	 * d = 2: 4   5     6     7
-	 * d = 3: 8 9 10 11 12 13 14 15
-	 *
-	 * @param salt The salt used for hashing
-	 */
+	/// <summary>Expand trees for parallel repetitions</summary>
+	/// <param name="salt">The salt used for hashing</param>
+	/// <remarks>
+	/// Example of tree for [N = 8]
+	/// x
+	/// d = 0: 1
+	/// d = 1: 2         3
+	/// d = 2: 4   5     6     7
+	/// d = 3: 8 9 10 11 12 13 14 15
+	/// </remarks>
 	public virtual void ExpandTrees(byte[][][] nodes, byte[] salt, ShakeDigest ctx, ShakeDigest ctxPre) {
 		ctxPre.Update(HASH_PREFIX_4);
 		ctxPre.BlockUpdate(salt, 0, salt.Length);
@@ -398,22 +396,23 @@ internal partial class AIMerEngine {
 		}
 	}
 
-	/*
-	 * c += sum_i a[i] * b[i]
-	 * Transposed matrix multiplication with accumulation
-	 */
+	/// <summary>
+	/// c += sum_i a[i] * b[i]
+	/// Transposed matrix multiplication with accumulation
+	/// </summary>
 	public virtual void GF_transposed_matmul_add(long[] c, long[] a, long[][] b) {
 		Transposed_matmul(c, a, b, true);
 	}
 
-	/*
-	 * AIM2 MPC computation for a single party
-	 * Computes: z = x * pt for the MPC check equation
-	 * <p>
-	 * Equation: pt + c = t^{2^e - 1}
-	 * Which becomes: t^{2^e} + t * c = t * pt
-	 * So: z = x * pt (where x = t)
-	 */
+	/// <summary>
+	/// AIM2 MPC computation for a single party
+	/// Computes: z = x * pt for the MPC check equation
+	/// </summary>
+	/// <remarks>
+	/// Equation: pt + c = t^{2^e - 1}
+	/// Which becomes: t^{2^e} + t * c = t * pt
+	/// So: z = x * pt (where x = t)
+	/// </remarks>
 	internal virtual void Aim2_mpc(MultChk mult_chk, long[][][] matrix_A, long[] ct_GF) {
 		if (AIM2_NUM_WORDS_FIELD != 4) {
 			// First S-box (e1 = 49)
@@ -462,16 +461,14 @@ internal partial class AIMerEngine {
 		@field.GF_mul_add_s(mult_chk.zShares[L], mult_chk.xShares[L], ct_GF);
 	}
 
-	/*
-	 * committing to the seeds and the execution views of the parties
-	 */
+	/// <summary>committing to the seeds and the execution views of the parties</summary>
 	internal virtual void Run_phase_1(AIMerSignature signature, byte[][][] commits, byte[][][] nodes, MultChk[][] mult_chk, long[][][][] alpha_v_shares, byte[] sk, byte[] m, int mlen, AIMerParameters @params, SecureRandom random) {
 		long[] pt_GF = new long[AIM2_NUM_WORDS_FIELD];
 		long[] ct_GF = new long[AIM2_NUM_WORDS_FIELD];
 		long[][] sbox_outputs = Arrays.New<long>(L, AIM2_NUM_WORDS_FIELD);
 		byte[] mu = new byte[AIMER_COMMIT_SIZE];
 		byte[] iv = new byte[AIM2_IV_SIZE];
-		byte[] randomBytes = new byte[@params.GetSecurityBytes()];
+		byte[] randomBytes = new byte[@params.SecurityBytes];
 		long[][][] matrix_A = Arrays.New<long>(L, AIM2_NUM_BITS_FIELD, AIM2_NUM_WORDS_FIELD);
 		long[] vector_b = new long[AIM2_NUM_WORDS_FIELD];
 		Tape tape = new Tape(@params);
@@ -620,16 +617,13 @@ internal partial class AIMerEngine {
 		ctx.Output(sign.h_2, 0, AIMER_COMMIT_SIZE);
 	}
 
-	/*
-	 * Generate an AIMER signature
-	 *
-	 * @param sig    Output signature (will be filled), exactly getSignatureBytes() long
-	 * @param m      Message to sign
-	 * @param mlen   Message length
-	 * @param sk     Secret key
-	 * @param params AIMER parameters
-	 * @return 0 on success, -1 on error
-	 */
+	/// <summary>Generate an AIMER signature</summary>
+	/// <param name="sig">Output signature (will be filled), exactly getSignatureBytes() long</param>
+	/// <param name="m">Message to sign</param>
+	/// <param name="mlen">Message length</param>
+	/// <param name="sk">Secret key</param>
+	/// <param name="params">AIMER parameters</param>
+	/// <returns>0 on success, -1 on error</returns>
 	public virtual int Crypto_sign_signature(byte[] sig, byte[] m, int mlen, byte[] sk, AIMerParameters @params, SecureRandom random) {
 		if (sig == null || m == null || sk == null) {
 			return -1;
@@ -710,14 +704,11 @@ internal partial class AIMerEngine {
 		return 0;
 	}
 
-	/*
-	 * Reconstruct the Merkle tree nodes from the reveal path.
-	 *
-	 * @param salt       the salt (AIMER_SALT_SIZE)
-	 * @param revealPath the reveal path (AIMER_LOGN x AIMER_SEED_SIZE)
-	 * @param repIndex   repetition index (used in hash)
-	 * @param coverIndex the leaf index that is not revealed
-	 */
+	/// <summary>Reconstruct the Merkle tree nodes from the reveal path.</summary>
+	/// <param name="salt">the salt (AIMER_SALT_SIZE)</param>
+	/// <param name="revealPath">the reveal path (AIMER_LOGN x AIMER_SEED_SIZE)</param>
+	/// <param name="repIndex">repetition index (used in hash)</param>
+	/// <param name="coverIndex">the leaf index that is not revealed</param>
 	public virtual void ReconstructTree(byte[][] nodes, byte[] salt, byte[][] revealPath, int repIndex, int coverIndex) {
 		ShakeDigest ctxPre = new ShakeDigest(shakeBitStrength);
 		ctxPre.Update(HASH_PREFIX_4);
@@ -740,19 +731,16 @@ internal partial class AIMerEngine {
 		JavaSystem.Arraycopy(revealPath[logN - depth], 0, nodes[path_1 - 2], 0, seedSize);
 	}
 
-	/*
-	 * Verify an AIMER signature.
-	 *
-	 * @param sig    the signature bytes
-	 * @param siglen length of the signature (must equal CRYPTO_BYTES)
-	 * @param m      the message
-	 * @param mlen   message length
-	 * @param pk     the public key (IV || ciphertext)
-	 * @param params AIMER parameters
-	 * @return 0 on success, -1 on failure
-	 */
+	/// <summary>Verify an AIMER signature.</summary>
+	/// <param name="sig">the signature bytes</param>
+	/// <param name="siglen">length of the signature (must equal CRYPTO_BYTES)</param>
+	/// <param name="m">the message</param>
+	/// <param name="mlen">message length</param>
+	/// <param name="pk">the public key (IV || ciphertext)</param>
+	/// <param name="params">AIMER parameters</param>
+	/// <returns>0 on success, -1 on failure</returns>
 	public virtual int Crypto_sign_verify(byte[] sig, int siglen, byte[] m, int mlen, byte[] pk, AIMerParameters @params) {
-		int expectedSigLen = @params.GetSignatureBytes();
+		int expectedSigLen = @params.SignatureBytes;
 		if (siglen != expectedSigLen) {
 			return -1;
 		}

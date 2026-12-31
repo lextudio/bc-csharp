@@ -3,24 +3,22 @@ namespace Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Sharpen;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * Output stream that writes data in ASCII Armored format.
- * <p>
- * Note 1: close() needs to be called on an ArmoredOutputStream to write the final checksum. flush() will not do this as
- * other classes assume it is always fine to call flush() - it is not though if the checksum gets output.
- * Note 2: as multiple PGP blobs are often written to the same stream, close() does not close the underlying stream.
- * </p>
- */
+/// <summary>Output stream that writes data in ASCII Armored format.</summary>
+/// <remarks>
+/// Note 1: close() needs to be called on an ArmoredOutputStream to write the final checksum. flush() will not do this as
+/// other classes assume it is always fine to call flush() - it is not though if the checksum gets output.
+/// Note 2: as multiple PGP blobs are often written to the same stream, close() does not close the underlying stream.
+/// </remarks>
 public partial class ArmoredOutputStream : OutputStream {
-	public const string VERSION_HDR = "Version";
+	public const string VersionHdr = "Version";
 
-	public const string COMMENT_HDR = "Comment";
+	public const string CommentHdr = "Comment";
 
-	public const string MESSAGE_ID_HDR = "MessageID";
+	public const string MessageIdHdr = "MessageID";
 
-	public const string HASH_HDR = "Hash";
+	public const string HashHdr = "Hash";
 
-	public const string CHARSET_HDR = "Charset";
+	public const string CharsetHdr = "Charset";
 
 	private const string headerStart = "-----BEGIN PGP ";
 
@@ -30,13 +28,11 @@ public partial class ArmoredOutputStream : OutputStream {
 
 	private const string footerTail = "-----";
 
-	public const string DEFAULT_VERSION = "BCPG v1.88-SNAPSHOT";
+	public const string DefaultVersion = "BCPG v1.88-SNAPSHOT";
 
 	private static readonly byte[] encodingTable = new byte[] { unchecked((byte)('A')), unchecked((byte)('B')), unchecked((byte)('C')), unchecked((byte)('D')), unchecked((byte)('E')), unchecked((byte)('F')), unchecked((byte)('G')), unchecked((byte)('H')), unchecked((byte)('I')), unchecked((byte)('J')), unchecked((byte)('K')), unchecked((byte)('L')), unchecked((byte)('M')), unchecked((byte)('N')), unchecked((byte)('O')), unchecked((byte)('P')), unchecked((byte)('Q')), unchecked((byte)('R')), unchecked((byte)('S')), unchecked((byte)('T')), unchecked((byte)('U')), unchecked((byte)('V')), unchecked((byte)('W')), unchecked((byte)('X')), unchecked((byte)('Y')), unchecked((byte)('Z')), unchecked((byte)('a')), unchecked((byte)('b')), unchecked((byte)('c')), unchecked((byte)('d')), unchecked((byte)('e')), unchecked((byte)('f')), unchecked((byte)('g')), unchecked((byte)('h')), unchecked((byte)('i')), unchecked((byte)('j')), unchecked((byte)('k')), unchecked((byte)('l')), unchecked((byte)('m')), unchecked((byte)('n')), unchecked((byte)('o')), unchecked((byte)('p')), unchecked((byte)('q')), unchecked((byte)('r')), unchecked((byte)('s')), unchecked((byte)('t')), unchecked((byte)('u')), unchecked((byte)('v')), unchecked((byte)('w')), unchecked((byte)('x')), unchecked((byte)('y')), unchecked((byte)('z')), unchecked((byte)('0')), unchecked((byte)('1')), unchecked((byte)('2')), unchecked((byte)('3')), unchecked((byte)('4')), unchecked((byte)('5')), unchecked((byte)('6')), unchecked((byte)('7')), unchecked((byte)('8')), unchecked((byte)('9')), unchecked((byte)('+')), unchecked((byte)('/')) };
 
-	/*
-	 * encode the input data producing a base 64 encoded byte array.
-	 */
+	/// <summary>encode the input data producing a base 64 encoded byte array.</summary>
 	private static void Encode(OutputStream @out, byte[] data, int len) {
 		int d1;
 		int d2;
@@ -71,9 +67,7 @@ public partial class ArmoredOutputStream : OutputStream {
 		}
 	}
 
-	/*
-	 * encode the input data producing a base 64 encoded byte array.
-	 */
+	/// <summary>encode the input data producing a base 64 encoded byte array.</summary>
 	private static void Encode3(OutputStream @out, byte[] data) {
 		int d1 = data[0] & 0xFF;
 		int d2 = data[1] & 0xFF;
@@ -111,27 +105,24 @@ public partial class ArmoredOutputStream : OutputStream {
 
 	internal readonly Hashtable<string, List<string>> headers = new Hashtable<string, List<string>>();
 
-	/*
-	 * Constructs an armored output stream with {@link #resetHeaders() default headers}.
-	 *
-	 * @param out the OutputStream to wrap.
-	 */
+	/// <summary>
+	/// Constructs an armored output stream with <see cref="ArmoredOutputStream.ResetHeaders">default headers</see>.
+	/// </summary>
+	/// <param name="out">the OutputStream to wrap.</param>
 	public ArmoredOutputStream(System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		this.@out = out_;
 		if (nl == null) {
 			nl = "\r\n";
 		}
-		SetHeader(VERSION_HDR, DEFAULT_VERSION);
+		SetHeader(VersionHdr, DefaultVersion);
 	}
 
-	/*
-	 * Constructs an armored output stream with default and custom headers.
-	 *
-	 * @param out     the OutputStream to wrap.
-	 * @param headers additional headers that add to or override the {@link #resetHeaders() default
-	 *                headers}.
-	 */
+	/// <summary>Constructs an armored output stream with default and custom headers.</summary>
+	/// <param name="out">the OutputStream to wrap.</param>
+	/// <param name="headers">
+	/// additional headers that add to or override the <see cref="ArmoredOutputStream.ResetHeaders">default headers</see>.
+	/// </param>
 	public ArmoredOutputStream(System.IO.Stream @out, System.Collections.Generic.IDictionary<System.String,System.String> headers) : this(Org.BouncyCastle.Sharpen.OutputStream.From(@out)) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		Hashtable<string, string> headers_ = Org.BouncyCastle.Sharpen.NetCollections.From(headers, (Hashtable<string, string>)null);
@@ -155,14 +146,13 @@ public partial class ArmoredOutputStream : OutputStream {
 		}
 	}
 
-	/*
-	 * Set an additional header entry. Any current value(s) under the same name will be
-	 * replaced by the new one. A null value will clear the entry for name.
-	 *
-	 * @param name  the name of the header entry.
-	 * @param value the value of the header entry.
-	 * @deprecated use appropriate methods in {@link Builder} instead.
-	 */
+	/// <summary>
+	/// Set an additional header entry. Any current value(s) under the same name will be
+	/// replaced by the new one. A null value will clear the entry for name.
+	/// </summary>
+	/// <param name="name">the name of the header entry.</param>
+	/// <param name="value">the value of the header entry.</param>
+	/// <remarks>Deprecated. use appropriate methods in <see cref="ArmoredOutputStream.Builder"/> instead.</remarks>
 	public virtual void SetHeader(string name, string value) {
 		if (value == null) {
 			this.headers.Remove(name);
@@ -180,23 +170,19 @@ public partial class ArmoredOutputStream : OutputStream {
 		}
 	}
 
-	/*
-	 * Remove all headers.
-	 *
-	 * @deprecated use appropriate methods in {@link Builder} instead.
-	 */
+	/// <summary>Remove all headers.</summary>
+	/// <remarks>Deprecated. use appropriate methods in <see cref="ArmoredOutputStream.Builder"/> instead.</remarks>
 	public virtual void ClearHeaders() {
 		headers.Clear();
 	}
 
-	/*
-	 * Set an additional header entry. The current value(s) will continue to exist together
-	 * with the new one. Adding a null value has no effect.
-	 *
-	 * @param name  the name of the header entry.
-	 * @param value the value of the header entry.
-	 * @deprecated use appropriate methods in {@link Builder} instead
-	 */
+	/// <summary>
+	/// Set an additional header entry. The current value(s) will continue to exist together
+	/// with the new one. Adding a null value has no effect.
+	/// </summary>
+	/// <param name="name">the name of the header entry.</param>
+	/// <param name="value">the value of the header entry.</param>
+	/// <remarks>Deprecated. use appropriate methods in <see cref="ArmoredOutputStream.Builder"/> instead</remarks>
 	public virtual void AddHeader(string name, string value) {
 		if (value == null || name == null) {
 			return;
@@ -209,88 +195,79 @@ public partial class ArmoredOutputStream : OutputStream {
 		valueList.Add(value);
 	}
 
-	/*
-	 * Reset the headers to only contain a Version string (if one is present)
-	 *
-	 * @deprecated use {@link Builder#clearHeaders()} instead.
-	 */
+	/// <summary>Reset the headers to only contain a Version string (if one is present)</summary>
+	/// <remarks>Deprecated. use <see cref="ArmoredOutputStream.Builder.ClearHeaders"/> instead.</remarks>
 	public virtual void ResetHeaders() {
-		List<string> versions = headers.Get(VERSION_HDR);
+		List<string> versions = headers.Get(VersionHdr);
 		headers.Clear();
 		if (versions != null) {
-			headers.Put(VERSION_HDR, versions);
+			headers.Put(VersionHdr, versions);
 		}
 	}
 
-	/*
-	 * Start a clear text signed message - backwards compatibility.
-	 *
-	 * @param hashAlgorithm hash algorithm
-	 */
+	/// <summary>Start a clear text signed message - backwards compatibility.</summary>
+	/// <param name="hashAlgorithm">hash algorithm</param>
 	public virtual void BeginClearText(global::Org.BouncyCastle.Bcpg.HashAlgorithmTag hashAlgorithm) {
 		int hashAlgorithm_ = ((int)hashAlgorithm);
 		BeginClearText(new int[] { hashAlgorithm_ });
 	}
 
-	/*
-	 * Start a clear text signed message.
-	 * <p>
-	 * The text written afterwards is dash-escaped line by line. Only a LF (or CR LF) ends a line;
-	 * a CR not followed by a LF is part of the text, as in RFC 9580 sec. 7, so when calculating the
-	 * signature split the text into lines on LF only and strip trailing white space, CR included.
-	 * </p>
-	 *
-	 * @param hashAlgorithms hash algorithms
-	 */
+	/// <summary>Start a clear text signed message.</summary>
+	/// <param name="hashAlgorithms">hash algorithms</param>
+	/// <remarks>
+	/// The text written afterwards is dash-escaped line by line. Only a LF (or CR LF) ends a line;
+	/// a CR not followed by a LF is part of the text, as in RFC 9580 sec. 7, so when calculating the
+	/// signature split the text into lines on LF only and strip trailing white space, CR included.
+	/// </remarks>
 	public virtual void BeginClearText(params int[] hashAlgorithms) {
 		StringBuilder sb = new StringBuilder("-----BEGIN PGP SIGNED MESSAGE-----");
 		sb.Append(nl);
 		foreach (int hashAlgorithm in hashAlgorithms) {
 			string hash;
 			switch (hashAlgorithm) {
-			case IHashAlgorithmTags.MD5:
+			case IHashAlgorithmTags.Md5:
 				hash = "MD5";
 				break;
-			case IHashAlgorithmTags.SHA1:
+			case IHashAlgorithmTags.Sha1:
 				hash = "SHA1";
 				break;
-			case IHashAlgorithmTags.RIPEMD160:
+			case IHashAlgorithmTags.Ripemd160:
 				hash = "RIPEMD160";
 				break;
-			case IHashAlgorithmTags.MD2:
+			case IHashAlgorithmTags.Md2:
 				hash = "MD2";
 				break;
-			case IHashAlgorithmTags.SHA256:
+			case IHashAlgorithmTags.Sha256:
 				hash = "SHA256";
 				break;
-			case IHashAlgorithmTags.SHA384:
+			case IHashAlgorithmTags.Sha384:
 				hash = "SHA384";
 				break;
-			case IHashAlgorithmTags.SHA512:
+			case IHashAlgorithmTags.Sha512:
 				hash = "SHA512";
 				break;
-			case IHashAlgorithmTags.SHA224:
+			case IHashAlgorithmTags.Sha224:
 				hash = "SHA224";
 				break;
-			case IHashAlgorithmTags.SHA3_256:
-			case IHashAlgorithmTags.SHA3_256_OLD:
+			case IHashAlgorithmTags.Sha3_256:
+			case IHashAlgorithmTags.Sha3_256Old:
 				hash = "SHA3-256";
 				break;
-			case IHashAlgorithmTags.SHA3_384:
+			case IHashAlgorithmTags.Sha3_384:
 				// OLD
 				hash = "SHA3-384";
 				break;
-			case IHashAlgorithmTags.SHA3_512:
-			case IHashAlgorithmTags.SHA3_512_OLD:
+			case IHashAlgorithmTags.Sha3_512:
+			case IHashAlgorithmTags.Sha3_512Old:
 				hash = "SHA3-512";
 				break;
-			case IHashAlgorithmTags.SHA3_224:
+			case IHashAlgorithmTags.Sha3_224:
 				hash = "SHA3-224";
 				break;
 			default:
 				throw new System.IO.IOException("unknown hash algorithm tag in beginClearText: " + hashAlgorithm);
 			}
-			sb.Append(HASH_HDR).Append(": ").Append(hash).Append(nl);
+			sb.Append(HashHdr).Append(": ").Append(hash).Append(nl);
 		}
 		sb.Append(nl);
 		Write(sb.ToString());
@@ -300,11 +277,11 @@ public partial class ArmoredOutputStream : OutputStream {
 		clearTextUnterminated = false;
 	}
 
-	/*
-	 * End the clear text of a cleartext signed message. If the text written did not end with a
-	 * LF, a line ending is written before the signature armor that follows, as the signature
-	 * armor must start a line (a CR not followed by a LF does not end one, see beginClearText).
-	 */
+	/// <summary>
+	/// End the clear text of a cleartext signed message. If the text written did not end with a
+	/// LF, a line ending is written before the signature armor that follows, as the signature
+	/// armor must start a line (a CR not followed by a LF does not end one, see beginClearText).
+	/// </summary>
 	public virtual void EndClearText() {
 		clearText = false;
 	}
@@ -361,7 +338,7 @@ public partial class ArmoredOutputStream : OutputStream {
 			case IPacketTags.PUBLIC_KEY:
 				type = "PUBLIC KEY BLOCK";
 				break;
-			case IPacketTags.SECRET_KEY:
+			case IPacketTags.SecretKey:
 				type = "PRIVATE KEY BLOCK";
 				break;
 			case IPacketTags.SIGNATURE:
@@ -375,13 +352,13 @@ public partial class ArmoredOutputStream : OutputStream {
 			Write(type);
 			Write(headerTail);
 			Write(nl);
-			if (headers.ContainsKey(VERSION_HDR)) {
-				WriteHeaderEntry(VERSION_HDR, headers.Get(VERSION_HDR).Get(0));
+			if (headers.ContainsKey(VersionHdr)) {
+				WriteHeaderEntry(VersionHdr, headers.Get(VersionHdr).Get(0));
 			}
 			Enumeration<string> e = headers.Keys();
 			while (e.HasMoreElements()) {
 				string key = e.NextElement();
-				if (!key.Equals(VERSION_HDR)) {
+				if (!key.Equals(VersionHdr)) {
 					List<string> values = headers.Get(key);
 					for (Iterator<string> it = values.Iterator(); it.HasNext(); ) {
 						WriteHeaderEntry(key, it.Next());
@@ -407,10 +384,10 @@ public partial class ArmoredOutputStream : OutputStream {
 	public override void Flush() {
 	}
 
-	/*
-	 * <b>Note</b>: close() does not close the underlying stream. So it is possible to write
-	 * multiple objects using armoring to a single stream.
-	 */
+	/// <summary>
+	/// Note: close() does not close the underlying stream. So it is possible to write
+	/// multiple objects using armoring to a single stream.
+	/// </summary>
 	public override void Close() {
 		if (type != null) {
 			if (bufPtr > 0) {
@@ -462,63 +439,59 @@ public partial class ArmoredOutputStream : OutputStream {
 			return new ArmoredOutputStream(outputStream_, this);
 		}
 
-		/*
-		 * Set a <pre>Version:</pre> header.
-		 * Note: Adding version headers to ASCII armored output is discouraged to minimize metadata.
-		 *
-		 * @param version version
-		 * @return builder
-		 */
+		/// <summary>Set a</summary>
+		/// <param name="version">version</param>
+		/// <returns>builder</returns>
+		/// <remarks>
+		/// <code>Version:</code> header.
+		/// Note: Adding version headers to ASCII armored output is discouraged to minimize metadata.
+		/// </remarks>
 		public virtual ArmoredOutputStream.Builder SetVersion(string version) {
-			return SetSingletonHeader(VERSION_HDR, version);
+			return SetSingletonHeader(VersionHdr, version);
 		}
 
-		/*
-		 * Replace the <pre>Comment:</pre> header field with the given comment.
-		 * If the comment contains newlines, multiple headers will be added, one for each newline.
-		 * If the comment is <pre>null</pre>, then the output will contain no comments.
-		 *
-		 * @param comment comment
-		 * @return builder
-		 */
+		/// <summary>Replace the</summary>
+		/// <param name="comment">comment</param>
+		/// <returns>builder</returns>
+		/// <remarks>
+		/// <code>Comment:</code> header field with the given comment.
+		/// If the comment contains newlines, multiple headers will be added, one for each newline.
+		/// If the comment is <code>null</code>, then the output will contain no comments.
+		/// </remarks>
 		public virtual ArmoredOutputStream.Builder SetComment(string comment) {
-			return ReplaceHeader(COMMENT_HDR, comment);
+			return ReplaceHeader(CommentHdr, comment);
 		}
 
-		/*
-		 * Replace the <pre>MessageID:</pre> header field with the given messageId.
-		 *
-		 * @param messageId message ID
-		 * @return builder
-		 */
+		/// <summary>Replace the</summary>
+		/// <param name="messageId">message ID</param>
+		/// <returns>builder</returns>
+		/// <remarks><code>MessageID:</code> header field with the given messageId.</remarks>
 		public virtual ArmoredOutputStream.Builder SetMessageID(string messageId) {
-			return ReplaceHeader(MESSAGE_ID_HDR, messageId);
+			return ReplaceHeader(MessageIdHdr, messageId);
 		}
 
-		/*
-		 * Replace the <pre>Charset:</pre> header with the given value.
-		 *
-		 * @param charset charset
-		 * @return builder
-		 */
+		/// <summary>Replace the</summary>
+		/// <param name="charset">charset</param>
+		/// <returns>builder</returns>
+		/// <remarks><code>Charset:</code> header with the given value.</remarks>
 		public virtual ArmoredOutputStream.Builder SetCharset(string charset) {
-			return ReplaceHeader(CHARSET_HDR, charset);
+			return ReplaceHeader(CharsetHdr, charset);
 		}
 
-		/*
-		 * Add the given value as one or more additional <pre>Comment:</pre> headers to the already present comments.
-		 * If the comment contains newlines, multiple headers will be added, one for each newline.
-		 * If the comment is <pre>null</pre>, this method does nothing.
-		 *
-		 * @param comment comment
-		 * @return builder
-		 */
+		/// <summary>Add the given value as one or more additional</summary>
+		/// <param name="comment">comment</param>
+		/// <returns>builder</returns>
+		/// <remarks>
+		/// <code>Comment:</code> headers to the already present comments.
+		/// If the comment contains newlines, multiple headers will be added, one for each newline.
+		/// If the comment is <code>null</code>, this method does nothing.
+		/// </remarks>
 		public virtual ArmoredOutputStream.Builder AddComment(string comment) {
-			return AddHeader(COMMENT_HDR, comment);
+			return AddHeader(CommentHdr, comment);
 		}
 
 		public virtual ArmoredOutputStream.Builder AddEllipsizedComment(string comment) {
-			int availableCommentCharsPerLine = 64 - (COMMENT_HDR.Length + 2);
+			int availableCommentCharsPerLine = 64 - (CommentHdr.Length + 2);
 			// ASCII armor width - header len
 			comment = comment.TrimAscii();
 			if (comment.Length > availableCommentCharsPerLine) {
@@ -528,7 +501,7 @@ public partial class ArmoredOutputStream : OutputStream {
 		}
 
 		public virtual ArmoredOutputStream.Builder AddSplitMultilineComment(string comment) {
-			int availableCommentCharsPerLine = 64 - (COMMENT_HDR.Length + 2);
+			int availableCommentCharsPerLine = 64 - (CommentHdr.Length + 2);
 			// ASCII armor width - header len
 			comment = comment.TrimAscii();
 			foreach (string line_each in comment.SplitRegex("\n")) {
@@ -545,14 +518,14 @@ public partial class ArmoredOutputStream : OutputStream {
 			return this;
 		}
 
-		/*
-		 * Set and replace the given header value with a single-line header.
-		 * If the value is <pre>null</pre>, this method will remove the header entirely.
-		 *
-		 * @param key   header key
-		 * @param value header value
-		 * @return builder
-		 */
+		/// <summary>
+		/// Set and replace the given header value with a single-line header.
+		/// If the value is
+		/// </summary>
+		/// <param name="key">header key</param>
+		/// <param name="value">header value</param>
+		/// <returns>builder</returns>
+		/// <remarks><code>null</code>, this method will remove the header entirely.</remarks>
 		internal ArmoredOutputStream.Builder SetSingletonHeader(string key, string value) {
 			if (value == null || value.TrimAscii().Length == 0) {
 				this.headers.Remove(key);
@@ -567,13 +540,10 @@ public partial class ArmoredOutputStream : OutputStream {
 			return this;
 		}
 
-		/*
-		 * Add a header, splitting it into multiple headers if required (newlines).
-		 *
-		 * @param key   key
-		 * @param value value
-		 * @return builder
-		 */
+		/// <summary>Add a header, splitting it into multiple headers if required (newlines).</summary>
+		/// <param name="key">key</param>
+		/// <param name="value">value</param>
+		/// <returns>builder</returns>
 		internal ArmoredOutputStream.Builder AddHeader(string key, string value) {
 			if (value == null || value.TrimAscii().Length == 0) {
 				return this;
@@ -596,15 +566,17 @@ public partial class ArmoredOutputStream : OutputStream {
 			return this;
 		}
 
-		/*
-		 * Replace all header values for the given key with the given value.
-		 * If the value is <pre>null</pre>, existing headers for the given key are removed.
-		 * The value is split into multiple headers if it contains newlines.
-		 *
-		 * @param key   key
-		 * @param value value
-		 * @return builder
-		 */
+		/// <summary>
+		/// Replace all header values for the given key with the given value.
+		/// If the value is
+		/// </summary>
+		/// <param name="key">key</param>
+		/// <param name="value">value</param>
+		/// <returns>builder</returns>
+		/// <remarks>
+		/// <code>null</code>, existing headers for the given key are removed.
+		/// The value is split into multiple headers if it contains newlines.
+		/// </remarks>
 		internal ArmoredOutputStream.Builder ReplaceHeader(string key, string value) {
 			if (value == null || value.TrimAscii().Length == 0) {
 				return this;
@@ -629,11 +601,9 @@ public partial class ArmoredOutputStream : OutputStream {
 			return this;
 		}
 
-		/*
-		 * Enable calculation and inclusion of the CRC check sum (default is true).
-		 * @param doComputeCRC true if CRC to be included, false otherwise.
-		 * @return the current builder instance.
-		 */
+		/// <summary>Enable calculation and inclusion of the CRC check sum (default is true).</summary>
+		/// <param name="doComputeCRC">true if CRC to be included, false otherwise.</param>
+		/// <returns>the current builder instance.</returns>
 		public virtual ArmoredOutputStream.Builder EnableCrc(bool doComputeCRC) {
 			this.computeCRCSum = doComputeCRC;
 			return this;

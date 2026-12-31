@@ -10,21 +10,22 @@ using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRa
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Implementation of the SNOVA digital signature scheme, following the round 3 specification
- * (SNOVA v3.0). This class provides functionality for both signature generation and verification.
- *
- * <p>SNOVA is a candidate in the <b>NIST Post-Quantum Cryptography: Additional Digital Signature Schemes</b> project,
- * currently in Round 3 of evaluations. For more details about the NIST standardization process, see:
- * <a href="https://csrc.nist.gov/Projects/pqc-dig-sig">NIST PQC Additional Digital Signatures</a>.</p>
- *
- * <p>References:</p>
- * <ul>
- *   <li><a href="https://snova.pqclab.org/">SNOVA Official Website</a></li>
- *   <li><a href="https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/SNOVA_specifications.pdf">SNOVA Specification, version 3.0</a></li>
- *   <li><a href="https://github.com/PQCLAB-SNOVA/SNOVA">SNOVA Reference Implementation</a></li>
- * </ul>
- */
+/// <summary>
+/// Implementation of the SNOVA digital signature scheme, following the round 3 specification
+/// (SNOVA v3.0). This class provides functionality for both signature generation and verification.
+/// </summary>
+/// <remarks>
+/// <para>SNOVA is a candidate in the NIST Post-Quantum Cryptography: Additional Digital Signature Schemes project,
+/// currently in Round 3 of evaluations. For more details about the NIST standardization process, see:
+/// <see href="https://csrc.nist.gov/Projects/pqc-dig-sig">NIST PQC Additional Digital Signatures</see>.</para>
+///
+/// <para>References:</para>
+/// <list type="bullet">
+///   <item><description><see href="https://snova.pqclab.org/">SNOVA Official Website</see></description></item>
+///   <item><description><see href="https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/SNOVA_specifications.pdf">SNOVA Specification, version 3.0</see></description></item>
+///   <item><description><see href="https://github.com/PQCLAB-SNOVA/SNOVA">SNOVA Reference Implementation</see></description></item>
+/// </list>
+/// </remarks>
 public partial class SnovaSigner : IMessageSigner {
 	private const int digestLength = 64;
 
@@ -60,7 +61,7 @@ public partial class SnovaSigner : IMessageSigner {
 			}
 			else {
 				privKey = (SnovaPrivateKeyParameters)param;
-				random = CryptoServicesRegistrar.GetSecureRandom();
+				random = CryptoServicesRegistrar.SecureRandom;
 			}
 			@params = privKey.GetParameters();
 		}
@@ -81,7 +82,7 @@ public partial class SnovaSigner : IMessageSigner {
 			throw new System.InvalidOperationException("SNOVA signer not initialised for signing");
 		}
 		byte[] digest = GetMessageHash(message);
-		byte[] salt = new byte[@params.GetSaltLength()];
+		byte[] salt = new byte[@params.SaltLength];
 		random.NextBytes(salt);
 		byte[] signature = new byte[@params.GetSignatureLength()];
 		byte[] sk = privKey.GetPrivateKey();
@@ -106,14 +107,14 @@ public partial class SnovaSigner : IMessageSigner {
 		if (signature.Length != @params.GetSignatureLength()) {
 			return false;
 		}
-		int m1 = @params.GetM1();
-		int o = @params.GetO();
-		int n = @params.GetN();
-		int l = @params.GetL();
-		int lsq = @params.GetLsq();
-		int lr = l * @params.GetR();
+		int m1 = @params.M1;
+		int o = @params.O;
+		int n = @params.N;
+		int l = @params.L;
+		int lsq = @params.Lsq;
+		int lr = l * @params.R;
 		int olr = o * lr;
-		int saltLength = @params.GetSaltLength();
+		int saltLength = @params.SaltLength;
 		byte[] digest = GetMessageHash(message);
 		byte[] pk = pubKey.GetEncoded();
 		// the signed hash absorbs a hash of the whole public key
@@ -140,32 +141,30 @@ public partial class SnovaSigner : IMessageSigner {
 		return Arrays.ConstantTimeAreEqual(hashInGF16, computed);
 	}
 
-	/*
-	 * The signed hash: SHAKE256 of the public key hash, the message digest and the salt.
-	 */
+	/// <summary>The signed hash: SHAKE256 of the public key hash, the message digest and the salt.</summary>
 	private void CreateSignedHash(byte[] pkHash, int pkHashOff, byte[] digest, byte[] salt, int saltOff, byte[] signedHashOut) {
 		shake.BlockUpdate(pkHash, pkHashOff, SnovaKeyPairGenerator.publicKeyHashLength);
 		shake.BlockUpdate(digest, 0, digestLength);
-		shake.BlockUpdate(salt, saltOff, @params.GetSaltLength());
+		shake.BlockUpdate(salt, saltOff, @params.SaltLength);
 		shake.OutputFinal(signedHashOut, 0, signedHashOut.Length);
 	}
 
-	/*
-	 * Sign a message digest (Algorithm 17): solve the whipped central map, with fresh vinegar
-	 * variables for as long as the linear system for the oil variables is singular, and map the
-	 * solution back through T12.
-	 */
+	/// <summary>
+	/// Sign a message digest (Algorithm 17): solve the whipped central map, with fresh vinegar
+	/// variables for as long as the linear system for the oil variables is singular, and map the
+	/// solution back through T12.
+	/// </summary>
 	private void SignDigestCore(byte[] signature, byte[] digest, byte[] salt, byte[] sk) {
-		int m1 = @params.GetM1();
-		int o = @params.GetO();
-		int v = @params.GetV();
-		int n = @params.GetN();
-		int l = @params.GetL();
-		int r = @params.GetR();
-		int lsq = @params.GetLsq();
+		int m1 = @params.M1;
+		int o = @params.O;
+		int v = @params.V;
+		int n = @params.N;
+		int l = @params.L;
+		int r = @params.R;
+		int lsq = @params.Lsq;
 		int lr = l * r;
 		int olr = o * lr;
-		int saltLength = @params.GetSaltLength();
+		int saltLength = @params.SaltLength;
 		int publicSeedLength = SnovaKeyPairGenerator.publicSeedLength;
 		int privateSeedLength = SnovaKeyPairGenerator.privateSeedLength;
 		byte[] t12 = new byte[v * o * lsq];
@@ -258,25 +257,27 @@ public partial class SnovaSigner : IMessageSigner {
 		}
 	}
 
-	/*
-	 * Solve the size x size system whose augmented rows are packed in gauss, words longs a row
-	 * (see {@link GF16Utils}), row i holding its coefficients in lanes 0 to size - 1 and its
-	 * right-hand side in lane size, by Gauss-Jordan elimination: 0 with the solution in solution,
-	 * or 1 if the system is singular.
-	 * <p>
-	 * A row operation multiplies whole words of the pivot row by one element at a time. The rows
-	 * below a pivot are left unreduced, each lane holding a sum of carryless products that still
-	 * fits its byte (see {@link GF16Utils}); a pivot row is reduced before it is normalised, and an
-	 * element read as a pivot or a factor is reduced when it is read. The lanes before a pivot that
-	 * a whole-word operation also touches hold, in a solvable system, elements already eliminated,
-	 * whose reduced value is zero, so the solution is the one the element-wise elimination gives.
-	 * </p>
-	 * <p>
-	 * The matrix comes from the private key and the vinegar variables of the signature, so nothing
-	 * here branches on it: there is no search for a pivot, no row swap and no skipped row operation,
-	 * and a singular system is reported only once every row has been worked through.
-	 * </p>
-	 */
+	/// <summary>
+	/// Solve the size x size system whose augmented rows are packed in gauss, words longs a row
+	/// (see <see cref="Gf16Utils"/>), row i holding its coefficients in lanes 0 to size - 1 and its
+	/// right-hand side in lane size, by Gauss-Jordan elimination: 0 with the solution in solution,
+	/// or 1 if the system is singular.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A row operation multiplies whole words of the pivot row by one element at a time. The rows
+	/// below a pivot are left unreduced, each lane holding a sum of carryless products that still
+	/// fits its byte (see <see cref="Gf16Utils"/>); a pivot row is reduced before it is normalised, and an
+	/// element read as a pivot or a factor is reduced when it is read. The lanes before a pivot that
+	/// a whole-word operation also touches hold, in a solvable system, elements already eliminated,
+	/// whose reduced value is zero, so the solution is the one the element-wise elimination gives.
+	/// </para>
+	/// <para>
+	/// The matrix comes from the private key and the vinegar variables of the signature, so nothing
+	/// here branches on it: there is no search for a pivot, no row swap and no skipped row operation,
+	/// and a singular system is reported only once every row has been worked through.
+	/// </para>
+	/// </remarks>
 	private static int PerformGaussianElimination(long[] gauss, int words, byte[] solution, int size) {
 		int flagRedo = 0;
 		for (int i = 0; i < size; i++) {

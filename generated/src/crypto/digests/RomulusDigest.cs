@@ -4,11 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using RomulusEngine = Org.BouncyCastle.Crypto.Engines.RomulusEngine;
 
-/*
- * Romulus v1.3, based on the current round 3 submission, https://romulusae.github.io/romulus/
- * Reference C implementation: https://github.com/romulusae/romulus
- * Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/romulus-spec-final.pdf
- */
+/// <summary>
+/// Romulus v1.3, based on the current round 3 submission, https://romulusae.github.io/romulus/
+/// Reference C implementation: https://github.com/romulusae/romulus
+/// Specification: https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/romulus-spec-final.pdf
+/// </summary>
 public partial class RomulusDigest : BufferBaseDigest {
 	public partial class Friend {
 		internal static readonly RomulusDigest.Friend INSTANCE = new RomulusDigest.Friend();

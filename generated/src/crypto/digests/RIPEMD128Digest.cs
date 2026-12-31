@@ -7,9 +7,7 @@ using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServicePropertie
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * implementation of RIPEMD128
- */
+/// <summary>implementation of RIPEMD128</summary>
 public partial class RipeMD128Digest : GeneralDigest {
 	private const int DIGEST_LENGTH = 16;
 
@@ -26,10 +24,8 @@ public partial class RipeMD128Digest : GeneralDigest {
 
 	private int xOff;
 
-	/*
-	 * Standard constructor
-	 */
-	public RipeMD128Digest() : this(CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	public RipeMD128Digest() : this(CryptoServicePurpose.Any) {
 	}
 
 	public RipeMD128Digest(CryptoServicePurpose purpose) : base(purpose) {
@@ -37,10 +33,10 @@ public partial class RipeMD128Digest : GeneralDigest {
 		Reset();
 	}
 
-	/*
-	 * Copy constructor.  This will copy the state of the provided
-	 * message digest.
-	 */
+	/// <summary>
+	/// Copy constructor.  This will copy the state of the provided
+	/// message digest.
+	/// </summary>
 	public RipeMD128Digest(RipeMD128Digest t) : base(t.purpose) {
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties(this, 128, purpose));
 		CopyIn(t);
@@ -91,9 +87,7 @@ public partial class RipeMD128Digest : GeneralDigest {
 		return DIGEST_LENGTH;
 	}
 
-	/*
-	 * reset the chaining variables to the IV values.
-	 */
+	/// <summary>reset the chaining variables to the IV values.</summary>
 	public override void Reset() {
 		base.Reset();
 		H0 = 0x67452301;

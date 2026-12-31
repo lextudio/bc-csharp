@@ -6,14 +6,12 @@ using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
-using CmpObjectIdentifiers = Org.BouncyCastle.Asn1.Cmp.CmpObjectIdentifiers;
+using ICmpObjectIdentifiers = Org.BouncyCastle.Asn1.Cmp.ICmpObjectIdentifiers;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using PbmParameter = Org.BouncyCastle.Asn1.Cmp.PbmParameter;
 
-/*
- * Password-based MAC value for use with POPOSigningKeyInput.
- */
+/// <summary>Password-based MAC value for use with POPOSigningKeyInput.</summary>
 public partial class PKMacValue : Asn1Encodable {
 	private AlgorithmIdentifier algId;
 
@@ -27,19 +25,15 @@ public partial class PKMacValue : Asn1Encodable {
 		value = DerBitString.GetInstance(seq.GetObjectAt(1));
 	}
 
-	/*
-	 * Creates a new PKMACValue.
-	 * @param params parameters for password-based MAC
-	 * @param value MAC of the DER-encoded SubjectPublicKeyInfo
-	 */
-	public PKMacValue(PbmParameter @params, DerBitString value) : this(new AlgorithmIdentifier(CmpObjectIdentifiers.passwordBasedMac, @params), value) {
+	/// <summary>Creates a new PKMACValue.</summary>
+	/// <param name="params">parameters for password-based MAC</param>
+	/// <param name="value">MAC of the DER-encoded SubjectPublicKeyInfo</param>
+	public PKMacValue(PbmParameter @params, DerBitString value) : this(new AlgorithmIdentifier(ICmpObjectIdentifiers.passwordBasedMac, @params), value) {
 	}
 
-	/*
-	 * Creates a new PKMACValue.
-	 * @param aid CMPObjectIdentifiers.passwordBasedMAC, with PBMParameter
-	 * @param value MAC of the DER-encoded SubjectPublicKeyInfo
-	 */
+	/// <summary>Creates a new PKMACValue.</summary>
+	/// <param name="aid">CMPObjectIdentifiers.passwordBasedMAC, with PBMParameter</param>
+	/// <param name="value">MAC of the DER-encoded SubjectPublicKeyInfo</param>
 	public PKMacValue(AlgorithmIdentifier aid, DerBitString value) {
 		this.algId = aid;
 		this.value = value;
@@ -69,16 +63,16 @@ public partial class PKMacValue : Asn1Encodable {
 		return value;
 	}
 
-	/*
-	 * <pre>
-	 * PKMACValue ::= SEQUENCE {
-	 *      algId  AlgorithmIdentifier,
-	 *      -- algorithm value shall be PasswordBasedMac 1.2.840.113533.7.66.13
-	 *      -- parameter value is PBMParameter
-	 *      value  BIT STRING }
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// PKMACValue ::= SEQUENCE {
+	///      algId  AlgorithmIdentifier,
+	///      -- algorithm value shall be PasswordBasedMac 1.2.840.113533.7.66.13
+	///      -- parameter value is PBMParameter
+	///      value  BIT STRING }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(algId, value);
 	}

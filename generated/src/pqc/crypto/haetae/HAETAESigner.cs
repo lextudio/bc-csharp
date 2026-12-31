@@ -25,7 +25,7 @@ public partial class HaetaeSigner : IMessageSigner {
 		pre = EMPTY_CONTEXT;
 		if (param is ParametersWithContext) {
 			ParametersWithContext withContext = (ParametersWithContext)param;
-			pre = withContext.GetContext();
+			pre = withContext.Context;
 			param = withContext.Parameters;
 			if (pre.Length > 256) {
 				throw new System.ArgumentException("context too long");
@@ -40,7 +40,7 @@ public partial class HaetaeSigner : IMessageSigner {
 			}
 			else {
 				privKey = (HaetaePrivateKeyParameters)param;
-				random = CryptoServicesRegistrar.GetSecureRandom();
+				random = CryptoServicesRegistrar.SecureRandom;
 			}
 			@params = privKey.GetParameters();
 		}
@@ -54,7 +54,7 @@ public partial class HaetaeSigner : IMessageSigner {
 
 	public virtual byte[] GenerateSignature(byte[] message) {
 		byte[] rnd = new byte[32];
-		byte[] sig = new byte[@params.GetCryptoBytes()];
+		byte[] sig = new byte[@params.CryptoBytes];
 		random.NextBytes(rnd);
 		HaetaeEngine engine = new HaetaeEngine(@params);
 		engine.CryptoSignSignatureInternal(sig, message, pre, rnd, privKey.GetEncoded());

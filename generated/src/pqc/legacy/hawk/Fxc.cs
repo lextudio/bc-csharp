@@ -2,12 +2,12 @@ namespace Org.BouncyCastle.Pqc.Legacy.Hawk;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Immutable fixed-point complex value (Q32.32 real and imaginary parts) used to
- * hold the precomputed FFT twiddle factors in {@link Utils#GM_TAB}. The FFT
- * butterflies in {@link HawkEngine} read the {@code re}/{@code im} fields
- * directly and do the arithmetic inline, so no instance methods are needed here.
- */
+/// <summary>
+/// Immutable fixed-point complex value (Q32.32 real and imaginary parts) used to
+/// hold the precomputed FFT twiddle factors in <c>Utils.GM_TAB</c>. The FFT
+/// butterflies in <see cref="HawkEngine"/> read the <c>re</c>/<c>im</c> fields
+/// directly and do the arithmetic inline, so no instance methods are needed here.
+/// </summary>
 internal partial class Fxc {
 	internal long re;
 

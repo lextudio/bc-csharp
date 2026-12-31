@@ -29,48 +29,41 @@ using X448PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PrivateK
 using X448PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PublicKeyParameters;
 
 public partial class ConstraintUtils {
-	/*
-	 * The service names under which the quantum-vulnerable public-key algorithms report to the
-	 * constraints framework (upper-cased).
-	 */
+	/// <summary>
+	/// The service names under which the quantum-vulnerable public-key algorithms report to the
+	/// constraints framework (upper-cased).
+	/// </summary>
 	private static readonly Set<string> QUANTUM_VULNERABLE_SERVICES;
 
-	/*
-	 * Return true if the service is one of the quantum-vulnerable public-key algorithms: the
-	 * integer factorisation and discrete logarithm schemes NIST IR 8547 deprecates after 2030 and
-	 * disallows after 2035 (RSA, DSA, DH/MQV, ECDSA/ECDH and their variants, EdDSA, X25519/X448,
-	 * ElGamal, Cramer-Shoup, Naccache-Stern and the KEMs and key agreements built on them). The decision is made on the key or
-	 * domain parameters the service reports where it reports any, and otherwise on its name. The
-	 * post-quantum algorithms and symmetric services are never quantum-vulnerable.
-	 *
-	 * @param service the service properties passed to the constraint.
-	 * @return true if the service relies on a quantum-vulnerable public-key algorithm, false otherwise.
-	 */
+	/// <summary>
+	/// Return true if the service is one of the quantum-vulnerable public-key algorithms: the
+	/// integer factorisation and discrete logarithm schemes NIST IR 8547 deprecates after 2030 and
+	/// disallows after 2035 (RSA, DSA, DH/MQV, ECDSA/ECDH and their variants, EdDSA, X25519/X448,
+	/// ElGamal, Cramer-Shoup, Naccache-Stern and the KEMs and key agreements built on them). The decision is made on the key or
+	/// domain parameters the service reports where it reports any, and otherwise on its name. The
+	/// post-quantum algorithms and symmetric services are never quantum-vulnerable.
+	/// </summary>
+	/// <param name="service">the service properties passed to the constraint.</param>
+	/// <returns>true if the service relies on a quantum-vulnerable public-key algorithm, false otherwise.</returns>
 	public static bool IsQuantumVulnerable(ICryptoServiceProperties service) {
-		object @params = service.GetParams();
+		object @params = service.Params;
 		if (@params is RsaKeyParameters || @params is DsaKeyParameters || @params is DsaParameters || @params is DHKeyParameters || @params is DHParameters || @params is ECKeyParameters || @params is ECDomainParameters || @params is ElGamalKeyParameters || @params is ElGamalParameters || @params is Gost3410KeyParameters || @params is Gost3410Parameters || @params is CramerShoupKeyParameters || @params is CramerShoupParameters || @params is NaccacheSternKeyParameters || @params is X25519PrivateKeyParameters || @params is X25519PublicKeyParameters || @params is X448PrivateKeyParameters || @params is X448PublicKeyParameters || @params is Ed25519PrivateKeyParameters || @params is Ed25519PublicKeyParameters || @params is Ed448PrivateKeyParameters || @params is Ed448PublicKeyParameters) {
 			return true;
 		}
-		string name = service.GetServiceName();
+		string name = service.ServiceName;
 		return name != null && QUANTUM_VULNERABLE_SERVICES.Contains(Strings.ToUpperCase(name));
 	}
 
-	/*
-	 * Return the bits of security for the passed in RSA modulus or DH/DSA group value.
-	 *
-	 * @param p a modulus or group value
-	 * @return the security strength in bits.
-	 */
+	/// <summary>Return the bits of security for the passed in RSA modulus or DH/DSA group value.</summary>
+	/// <param name="p">a modulus or group value</param>
+	/// <returns>the security strength in bits.</returns>
 	public static int BitsOfSecurityFor(BigInteger p) {
 		return BitsOfSecurityForFF(p.BitLength());
 	}
 
-	/*
-	 * Return the bits of security for the passed in Elliptic Curve.
-	 *
-	 * @param curve the ECCurve of interest.
-	 * @return the security strength in bits.
-	 */
+	/// <summary>Return the bits of security for the passed in Elliptic Curve.</summary>
+	/// <param name="curve">the ECCurve of interest.</param>
+	/// <returns>the security strength in bits.</returns>
 	public static int BitsOfSecurityFor(ECCurve curve) {
 		int sBits = (curve.FieldSize + 1) / 2;
 		return (sBits > 256) ? 256 : sBits;

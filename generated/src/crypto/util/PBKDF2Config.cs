@@ -2,43 +2,31 @@ namespace Org.BouncyCastle.Crypto.Utilities;
 
 using Org.BouncyCastle.Sharpen;
 using AlgorithmIdentifier = Org.BouncyCastle.Asn1.X509.AlgorithmIdentifier;
-using CryptoProObjectIdentifiers = Org.BouncyCastle.Asn1.CryptoPro.CryptoProObjectIdentifiers;
+using ICryptoProObjectIdentifiers = Org.BouncyCastle.Asn1.CryptoPro.ICryptoProObjectIdentifiers;
 using DerNull = Org.BouncyCastle.Asn1.DerNull;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
-using GMObjectIdentifiers = Org.BouncyCastle.Asn1.GM.GMObjectIdentifiers;
+using IGMObjectIdentifiers = Org.BouncyCastle.Asn1.GM.IGMObjectIdentifiers;
 using IRosstandartObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Rosstandart.IRosstandartObjectIdentifiers;
 using Integers = Org.BouncyCastle.Utilities.Integers;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 
-/*
- * Configuration class for a PBKDF using PKCS#5 Scheme 2.
- */
+/// <summary>Configuration class for a PBKDF using PKCS#5 Scheme 2.</summary>
 public partial class Pbkdf2Config : PbkdfConfig {
-	/*
-	 * AlgorithmIdentifier for a PRF using HMac with SHA-1
-	 */
-	public static readonly AlgorithmIdentifier PRF_SHA1;
+	/// <summary>AlgorithmIdentifier for a PRF using HMac with SHA-1</summary>
+	public static readonly AlgorithmIdentifier PrfSha1;
 
-	/*
-	 * AlgorithmIdentifier for a PRF using HMac with SHA-256
-	 */
-	public static readonly AlgorithmIdentifier PRF_SHA256;
+	/// <summary>AlgorithmIdentifier for a PRF using HMac with SHA-256</summary>
+	public static readonly AlgorithmIdentifier PrfSha256;
 
-	/*
-	 * AlgorithmIdentifier for a PRF using HMac with SHA-512
-	 */
-	public static readonly AlgorithmIdentifier PRF_SHA512;
+	/// <summary>AlgorithmIdentifier for a PRF using HMac with SHA-512</summary>
+	public static readonly AlgorithmIdentifier PrfSha512;
 
-	/*
-	 * AlgorithmIdentifier for a PRF using HMac with SHA3-256
-	 */
-	public static readonly AlgorithmIdentifier PRF_SHA3_256;
+	/// <summary>AlgorithmIdentifier for a PRF using HMac with SHA3-256</summary>
+	public static readonly AlgorithmIdentifier PrfSha3_256;
 
-	/*
-	 * AlgorithmIdentifier for a PRF using SHA3-512
-	 */
-	public static readonly AlgorithmIdentifier PRF_SHA3_512;
+	/// <summary>AlgorithmIdentifier for a PRF using SHA3-512</summary>
+	public static readonly AlgorithmIdentifier PrfSha3_512;
 
 	private static readonly Map<object, object> PRFS_SALT;
 
@@ -54,44 +42,35 @@ public partial class Pbkdf2Config : PbkdfConfig {
 
 		internal int saltLength = -1;
 
-		internal AlgorithmIdentifier prf = PRF_SHA1;
+		internal AlgorithmIdentifier prf = PrfSha1;
 
-		/*
-		 * Base constructor.
-		 *
-		 * This configures the builder to use an iteration count of 1024, and the HMacSHA1 PRF.
-		 */
+		/// <summary>
+		/// Base constructor.
+		///
+		/// This configures the builder to use an iteration count of 1024, and the HMacSHA1 PRF.
+		/// </summary>
 		public Builder() {
 		}
 
-		/*
-		 * Set the iteration count for the PBE calculation.
-		 *
-		 * @param iterationCount the iteration count to apply to the key creation.
-		 * @return the current builder.
-		 */
+		/// <summary>Set the iteration count for the PBE calculation.</summary>
+		/// <param name="iterationCount">the iteration count to apply to the key creation.</param>
+		/// <returns>the current builder.</returns>
 		public virtual Pbkdf2Config.Builder WithIterationCount(int iterationCount) {
 			this.iterationCount = iterationCount;
 			return this;
 		}
 
-		/*
-		 * Set the PRF to use for key generation. By default this is HmacSHA1.
-		 *
-		 * @param prf algorithm id for PRF.
-		 * @return the current builder.
-		 */
+		/// <summary>Set the PRF to use for key generation. By default this is HmacSHA1.</summary>
+		/// <param name="prf">algorithm id for PRF.</param>
+		/// <returns>the current builder.</returns>
 		public virtual Pbkdf2Config.Builder WithPRF(AlgorithmIdentifier prf) {
 			this.prf = prf;
 			return this;
 		}
 
-		/*
-		 * Set the length of the salt to use.
-		 *
-		 * @param saltLength the length of the salt (in octets) to use.
-		 * @return the current builder.
-		 */
+		/// <summary>Set the length of the salt to use.</summary>
+		/// <param name="saltLength">the length of the salt (in octets) to use.</param>
+		/// <returns>the current builder.</returns>
 		public virtual Pbkdf2Config.Builder WithSaltLength(int saltLength) {
 			this.saltLength = saltLength;
 			return this;
@@ -108,7 +87,7 @@ public partial class Pbkdf2Config : PbkdfConfig {
 
 	private readonly AlgorithmIdentifier prf;
 
-	private Pbkdf2Config(Pbkdf2Config.Builder builder) : base(PkcsObjectIdentifiers.IdPbkdf2) {
+	private Pbkdf2Config(Pbkdf2Config.Builder builder) : base(IPkcsObjectIdentifiers.IdPbkdf2) {
 		this.iterationCount = builder.iterationCount;
 		this.prf = builder.prf;
 		if (builder.saltLength < 0) {
@@ -119,39 +98,45 @@ public partial class Pbkdf2Config : PbkdfConfig {
 		}
 	}
 
-	public virtual int GetIterationCount() {
-		return iterationCount;
+	public virtual int IterationCount {
+		get {
+			return iterationCount;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetPRF() {
-		return prf;
+	public virtual AlgorithmIdentifier PRF {
+		get {
+			return prf;
+		}
 	}
 
-	public virtual int GetSaltLength() {
-		return saltLength;
+	public virtual int SaltLength {
+		get {
+			return saltLength;
+		}
 	}
 
 	static Pbkdf2Config() {
-		PRF_SHA1 = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdHmacWithSha1, DerNull.Instance);
-		PRF_SHA256 = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdHmacWithSha256, DerNull.Instance);
-		PRF_SHA512 = new AlgorithmIdentifier(PkcsObjectIdentifiers.IdHmacWithSha512, DerNull.Instance);
-		PRF_SHA3_256 = new AlgorithmIdentifier(NistObjectIdentifiers.IdHMacWithSha3_256, DerNull.Instance);
-		PRF_SHA3_512 = new AlgorithmIdentifier(NistObjectIdentifiers.IdHMacWithSha3_512, DerNull.Instance);
+		PrfSha1 = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdHmacWithSha1, DerNull.Instance);
+		PrfSha256 = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdHmacWithSha256, DerNull.Instance);
+		PrfSha512 = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdHmacWithSha512, DerNull.Instance);
+		PrfSha3_256 = new AlgorithmIdentifier(INistObjectIdentifiers.IdHMacWithSha3_256, DerNull.Instance);
+		PrfSha3_512 = new AlgorithmIdentifier(INistObjectIdentifiers.IdHMacWithSha3_512, DerNull.Instance);
 		PRFS_SALT = new HashMap<object, object>();
 		{
-			PRFS_SALT.Put(PkcsObjectIdentifiers.IdHmacWithSha1, Integers.ValueOf(20));
-			PRFS_SALT.Put(PkcsObjectIdentifiers.IdHmacWithSha256, Integers.ValueOf(32));
-			PRFS_SALT.Put(PkcsObjectIdentifiers.IdHmacWithSha512, Integers.ValueOf(64));
-			PRFS_SALT.Put(PkcsObjectIdentifiers.IdHmacWithSha224, Integers.ValueOf(28));
-			PRFS_SALT.Put(PkcsObjectIdentifiers.IdHmacWithSha384, Integers.ValueOf(48));
-			PRFS_SALT.Put(NistObjectIdentifiers.IdHMacWithSha3_224, Integers.ValueOf(28));
-			PRFS_SALT.Put(NistObjectIdentifiers.IdHMacWithSha3_256, Integers.ValueOf(32));
-			PRFS_SALT.Put(NistObjectIdentifiers.IdHMacWithSha3_384, Integers.ValueOf(48));
-			PRFS_SALT.Put(NistObjectIdentifiers.IdHMacWithSha3_512, Integers.ValueOf(64));
-			PRFS_SALT.Put(CryptoProObjectIdentifiers.GostR3411Hmac, Integers.ValueOf(32));
+			PRFS_SALT.Put(IPkcsObjectIdentifiers.IdHmacWithSha1, Integers.ValueOf(20));
+			PRFS_SALT.Put(IPkcsObjectIdentifiers.IdHmacWithSha256, Integers.ValueOf(32));
+			PRFS_SALT.Put(IPkcsObjectIdentifiers.IdHmacWithSha512, Integers.ValueOf(64));
+			PRFS_SALT.Put(IPkcsObjectIdentifiers.IdHmacWithSha224, Integers.ValueOf(28));
+			PRFS_SALT.Put(IPkcsObjectIdentifiers.IdHmacWithSha384, Integers.ValueOf(48));
+			PRFS_SALT.Put(INistObjectIdentifiers.IdHMacWithSha3_224, Integers.ValueOf(28));
+			PRFS_SALT.Put(INistObjectIdentifiers.IdHMacWithSha3_256, Integers.ValueOf(32));
+			PRFS_SALT.Put(INistObjectIdentifiers.IdHMacWithSha3_384, Integers.ValueOf(48));
+			PRFS_SALT.Put(INistObjectIdentifiers.IdHMacWithSha3_512, Integers.ValueOf(64));
+			PRFS_SALT.Put(ICryptoProObjectIdentifiers.GostR3411Hmac, Integers.ValueOf(32));
 			PRFS_SALT.Put(IRosstandartObjectIdentifiers.id_tc26_hmac_gost_3411_12_256, Integers.ValueOf(32));
 			PRFS_SALT.Put(IRosstandartObjectIdentifiers.id_tc26_hmac_gost_3411_12_512, Integers.ValueOf(64));
-			PRFS_SALT.Put(GMObjectIdentifiers.hmac_sm3, Integers.ValueOf(32));
+			PRFS_SALT.Put(IGMObjectIdentifiers.hmac_sm3, Integers.ValueOf(32));
 		}
 	}
 }

@@ -5,9 +5,7 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using Properties = Org.BouncyCastle.Utilities.Properties;
 
-/*
- * Class representing the ASN.1 INTEGER type.
- */
+/// <summary>Class representing the ASN.1 INTEGER type.</summary>
 public partial class DerInteger : Asn1Object {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -42,13 +40,10 @@ public partial class DerInteger : Asn1Object {
 
 	private readonly int start;
 
-	/*
-	 * Return an integer from the passed in object.
-	 *
-	 * @param obj an ASN1Integer or an object that can be converted into one.
-	 * @return an ASN1Integer instance.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an integer from the passed in object.</summary>
+	/// <param name="obj">an ASN1Integer or an object that can be converted into one.</param>
+	/// <returns>an ASN1Integer instance.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static DerInteger GetInstance(object obj) {
 		if (obj == null || obj is DerInteger) {
 			return (DerInteger)obj;
@@ -64,16 +59,17 @@ public partial class DerInteger : Asn1Object {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return an Integer from a tagged object.
-	 *
-	 * @param taggedObject the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly
-	 *                 tagged false otherwise.
-	 * @return an ASN1Integer instance.
-	 * @throws IllegalArgumentException if the tagged object cannot
-	 * be converted.
-	 */
+	/// <summary>Return an Integer from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly
+	///                 tagged false otherwise.
+	/// </param>
+	/// <returns>an ASN1Integer instance.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the tagged object cannot
+	/// be converted.
+	/// </remarks>
 	public static DerInteger GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (DerInteger)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -96,58 +92,47 @@ public partial class DerInteger : Asn1Object {
 		return new DerInteger(value);
 	}
 
-	/*
-	 * Construct an INTEGER from the passed in int value.
-	 *
-	 * @param value the int representing the value desired.
-	 */
+	/// <summary>Construct an INTEGER from the passed in int value.</summary>
+	/// <param name="value">the int representing the value desired.</param>
 	public DerInteger(int value) {
 		this.bytes = BigInteger.ValueOf(value).ToByteArray();
 		this.start = 0;
 	}
 
-	/*
-	 * Construct an INTEGER from the passed in long value.
-	 *
-	 * @param value the long representing the value desired.
-	 */
+	/// <summary>Construct an INTEGER from the passed in long value.</summary>
+	/// <param name="value">the long representing the value desired.</param>
 	public DerInteger(long value) {
 		this.bytes = BigInteger.ValueOf(value).ToByteArray();
 		this.start = 0;
 	}
 
-	/*
-	 * Construct an INTEGER from the passed in BigInteger value.
-	 *
-	 * @param value the BigInteger representing the value desired.
-	 */
+	/// <summary>Construct an INTEGER from the passed in BigInteger value.</summary>
+	/// <param name="value">the BigInteger representing the value desired.</param>
 	public DerInteger(BigInteger value) {
 		this.bytes = value.ToByteArray();
 		this.start = 0;
 	}
 
-	/*
-	 * Construct an INTEGER from the passed in byte array.
-	 *
-	 * <p>
-	 * <b>NB: Strict Validation applied by default.</b>
-	 * </p>
-	 * <p>
-	 * It has turned out that there are still a few applications that struggle with
-	 * the ASN.1 BER encoding rules for an INTEGER as described in:
-	 *
-	 * https://www.itu.int/ITU-T/studygroups/com17/languages/X.690-0207.pdf
-	 * Section 8.3.2.
-	 * </p>
-	 * <p>
-	 * Users can set the 'org.bouncycastle.asn1.allow_unsafe_integer' to 'true'
-	 * and a looser validation will be applied. Users must recognise that this is
-	 * not ideal and may pave the way for an exploit based around a faulty encoding
-	 * in the future.
-	 * </p>
-	 *
-	 * @param bytes the byte array representing a 2's complement encoding of a BigInteger.
-	 */
+	/// <summary>Construct an INTEGER from the passed in byte array.</summary>
+	/// <param name="bytes">the byte array representing a 2's complement encoding of a BigInteger.</param>
+	/// <remarks>
+	/// <para>
+	/// NB: Strict Validation applied by default.
+	/// </para>
+	/// <para>
+	/// It has turned out that there are still a few applications that struggle with
+	/// the ASN.1 BER encoding rules for an INTEGER as described in:
+	///
+	/// https://www.itu.int/ITU-T/studygroups/com17/languages/X.690-0207.pdf
+	/// Section 8.3.2.
+	/// </para>
+	/// <para>
+	/// Users can set the 'org.bouncycastle.asn1.allow_unsafe_integer' to 'true'
+	/// and a looser validation will be applied. Users must recognise that this is
+	/// not ideal and may pave the way for an exploit based around a faulty encoding
+	/// in the future.
+	/// </para>
+	/// </remarks>
 	public DerInteger(byte[] bytes) : this(bytes, true) {
 	}
 
@@ -159,12 +144,11 @@ public partial class DerInteger : Asn1Object {
 		this.start = SignBytesToSkip(bytes);
 	}
 
-	/*
-	 * Force the ASN.1 INTEGER encoding to be interpreted as unsigned; in some cases positive values get
-	 * crammed into a space that's not quite big enough...)
-	 *
-	 * @return the BigInteger that results from treating this ASN.1 INTEGER as unsigned.
-	 */
+	/// <summary>
+	/// Force the ASN.1 INTEGER encoding to be interpreted as unsigned; in some cases positive values get
+	/// crammed into a space that's not quite big enough...)
+	/// </summary>
+	/// <returns>the BigInteger that results from treating this ASN.1 INTEGER as unsigned.</returns>
 	public virtual BigInteger PositiveValue {
 		get {
 			return new BigInteger(1, bytes);
@@ -189,12 +173,11 @@ public partial class DerInteger : Asn1Object {
 		return null != x && IntValue(bytes, start, SIGN_EXT_SIGNED) == x.IntValue() && Value.Equals(x);
 	}
 
-	/*
-	 * Force the ASN.1 INTEGER encoding to be interpreted as unsigned; in some cases positive values get
-	 * crammed into a space that's not quite big enough...)
-	 *
-	 * @return the int that results from treating this ASN.1 INTEGER as unsigned.
-	 */
+	/// <summary>
+	/// Force the ASN.1 INTEGER encoding to be interpreted as unsigned; in some cases positive values get
+	/// crammed into a space that's not quite big enough...)
+	/// </summary>
+	/// <returns>the int that results from treating this ASN.1 INTEGER as unsigned.</returns>
 	public virtual int IntPositiveValueExact {
 		get {
 			int count = bytes.Length - start;
@@ -240,7 +223,7 @@ public partial class DerInteger : Asn1Object {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.INTEGER, bytes);
+		@out.WriteEncodingDL(withTag, IBerTags.Integer, bytes);
 	}
 
 	public override int GetHashCode() {
@@ -300,12 +283,9 @@ public partial class DerInteger : Asn1Object {
 		return val;
 	}
 
-	/*
-	 * Apply the correct validation for an INTEGER primitive following the BER rules.
-	 *
-	 * @param bytes The raw encoding of the integer.
-	 * @return true if the (in)put fails this validation.
-	 */
+	/// <summary>Apply the correct validation for an INTEGER primitive following the BER rules.</summary>
+	/// <param name="bytes">The raw encoding of the integer.</param>
+	/// <returns>true if the (in)put fails this validation.</returns>
 	internal static bool IsMalformed(byte[] bytes) {
 		switch (bytes.Length) {
 		case 0:
@@ -327,7 +307,7 @@ public partial class DerInteger : Asn1Object {
 	}
 
 	static DerInteger() {
-		TYPE = new Asn1UniversalType_1(typeof(DerInteger), IBerTags.INTEGER);
+		TYPE = new Asn1UniversalType_1(typeof(DerInteger), IBerTags.Integer);
 		SMALL_CONSTANTS = new DerInteger[64];
 		{
 			for (int i = 0; i < SMALL_CONSTANTS.Length; ++i) {

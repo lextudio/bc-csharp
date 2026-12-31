@@ -12,9 +12,7 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 using ParametersWithSBox = Org.BouncyCastle.Crypto.Parameters.ParametersWithSBox;
 
-/*
- * implementation of GOST R 34.11-94
- */
+/// <summary>implementation of GOST R 34.11-94</summary>
 public partial class Gost3411Digest : IExtendedDigest, IMemoable {
 	private const int DIGEST_LENGTH = 32;
 
@@ -40,10 +38,8 @@ public partial class Gost3411Digest : IExtendedDigest, IMemoable {
 
 	private byte[] sBox;
 
-	/*
-	 * Standard constructor
-	 */
-	public Gost3411Digest() : this(CryptoServicePurpose.ANY) {
+	/// <summary>Standard constructor</summary>
+	public Gost3411Digest() : this(CryptoServicePurpose.Any) {
 	}
 
 	public Gost3411Digest(CryptoServicePurpose purpose) {
@@ -54,17 +50,13 @@ public partial class Gost3411Digest : IExtendedDigest, IMemoable {
 		Reset();
 	}
 
-	/*
-	 * Constructor to allow use of a particular sbox with GOST28147
-	 * @see GOST28147Engine#getSBox(String)
-	 */
-	public Gost3411Digest(byte[] sBoxParam) : this(sBoxParam, CryptoServicePurpose.ANY) {
+	/// <summary>Constructor to allow use of a particular sbox with GOST28147</summary>
+	/// <seealso cref="Gost28147Engine.GetSBox"/>
+	public Gost3411Digest(byte[] sBoxParam) : this(sBoxParam, CryptoServicePurpose.Any) {
 	}
 
-	/*
-	 * Constructor to allow use of a particular sbox with GOST28147
-	 * @see GOST28147Engine#getSBox(String)
-	 */
+	/// <summary>Constructor to allow use of a particular sbox with GOST28147</summary>
+	/// <seealso cref="Gost28147Engine.GetSBox"/>
 	public Gost3411Digest(byte[] sBoxParam, CryptoServicePurpose purpose) {
 		this.purpose = purpose;
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
@@ -73,10 +65,10 @@ public partial class Gost3411Digest : IExtendedDigest, IMemoable {
 		Reset();
 	}
 
-	/*
-	 * Copy constructor.  This will copy the state of the provided
-	 * message digest.
-	 */
+	/// <summary>
+	/// Copy constructor.  This will copy the state of the provided
+	/// message digest.
+	/// </summary>
 	public Gost3411Digest(Gost3411Digest t) {
 		this.purpose = t.purpose;
 		CryptoServicesRegistrar.CheckConstraints(CryptoServiceProperties());
@@ -240,9 +232,7 @@ public partial class Gost3411Digest : IExtendedDigest, IMemoable {
 		return DIGEST_LENGTH;
 	}
 
-	/*
-	 * reset the chaining variables to the IV values.
-	 */
+	/// <summary>reset the chaining variables to the IV values.</summary>
 	private static readonly byte[] C2 = new byte[] { 0x00, unchecked((byte)(0xFF)), 0x00, unchecked((byte)(0xFF)), 0x00, unchecked((byte)(0xFF)), 0x00, unchecked((byte)(0xFF)), unchecked((byte)(0xFF)), 0x00, unchecked((byte)(0xFF)), 0x00, unchecked((byte)(0xFF)), 0x00, unchecked((byte)(0xFF)), 0x00, 0x00, unchecked((byte)(0xFF)), unchecked((byte)(0xFF)), 0x00, unchecked((byte)(0xFF)), 0x00, 0x00, unchecked((byte)(0xFF)), unchecked((byte)(0xFF)), 0x00, 0x00, 0x00, unchecked((byte)(0xFF)), unchecked((byte)(0xFF)), 0x00, unchecked((byte)(0xFF)) };
 
 	public virtual void Reset() {
@@ -297,8 +287,10 @@ public partial class Gost3411Digest : IExtendedDigest, IMemoable {
 		}
 	}
 
-	public virtual int GetByteLength() {
-		return 32;
+	public virtual int ByteLength {
+		get {
+			return 32;
+		}
 	}
 
 	public virtual IMemoable Copy() {

@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * A streaming Base32 encoder.
- */
+/// <summary>A streaming Base32 encoder.</summary>
 public partial class Base32Encoder : IEncoder {
 	private static readonly byte[] DEAULT_ENCODING_TABLE = new byte[] { unchecked((byte)('A')), unchecked((byte)('B')), unchecked((byte)('C')), unchecked((byte)('D')), unchecked((byte)('E')), unchecked((byte)('F')), unchecked((byte)('G')), unchecked((byte)('H')), unchecked((byte)('I')), unchecked((byte)('J')), unchecked((byte)('K')), unchecked((byte)('L')), unchecked((byte)('M')), unchecked((byte)('N')), unchecked((byte)('O')), unchecked((byte)('P')), unchecked((byte)('Q')), unchecked((byte)('R')), unchecked((byte)('S')), unchecked((byte)('T')), unchecked((byte)('U')), unchecked((byte)('V')), unchecked((byte)('W')), unchecked((byte)('X')), unchecked((byte)('Y')), unchecked((byte)('Z')), unchecked((byte)('2')), unchecked((byte)('3')), unchecked((byte)('4')), unchecked((byte)('5')), unchecked((byte)('6')), unchecked((byte)('7')) };
 
@@ -30,21 +28,16 @@ public partial class Base32Encoder : IEncoder {
 		}
 	}
 
-	/*
-	 * Base constructor for RFC 4648, Section 6.
-	 */
+	/// <summary>Base constructor for RFC 4648, Section 6.</summary>
 	public Base32Encoder() {
 		this.encodingTable = DEAULT_ENCODING_TABLE;
 		this.padding = DEFAULT_PADDING;
 		InitialiseDecodingTable();
 	}
 
-	/*
-	 * Constructor allowing the setting of an alternative alphabet.
-	 *
-	 * @param encodingTable a 32 entry encoding table to do the mapping.
-	 * @param padding the padding value to use.
-	 */
+	/// <summary>Constructor allowing the setting of an alternative alphabet.</summary>
+	/// <param name="encodingTable">a 32 entry encoding table to do the mapping.</param>
+	/// <param name="padding">the padding value to use.</param>
 	public Base32Encoder(byte[] encodingTable, byte padding) {
 		if (encodingTable.Length != 32) {
 			throw new System.ArgumentException("encoding table needs to be length 32");
@@ -121,11 +114,8 @@ public partial class Base32Encoder : IEncoder {
 		return inputLength / 8 * 5;
 	}
 
-	/*
-	 * encode the input data producing a base 32 output stream.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>encode the input data producing a base 32 output stream.</summary>
+	/// <returns>the number of bytes produced.</returns>
 	public virtual int Encode(byte[] buf, int off, int len, System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		if (len < 0) {
@@ -147,12 +137,11 @@ public partial class Base32Encoder : IEncoder {
 		return (c == '\n' || c == '\r' || c == '\t' || c == ' ');
 	}
 
-	/*
-	 * decode the base 32 encoded byte data writing it to the given output stream,
-	 * whitespace characters will be ignored.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>
+	/// decode the base 32 encoded byte data writing it to the given output stream,
+	/// whitespace characters will be ignored.
+	/// </summary>
+	/// <returns>the number of bytes produced.</returns>
 	public virtual int Decode(byte[] data, int off, int length, System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		byte b1;
@@ -242,12 +231,11 @@ public partial class Base32Encoder : IEncoder {
 		return i;
 	}
 
-	/*
-	 * decode the base 32 encoded String data writing it to the given output stream,
-	 * whitespace characters will be ignored.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>
+	/// decode the base 32 encoded String data writing it to the given output stream,
+	/// whitespace characters will be ignored.
+	/// </summary>
+	/// <returns>the number of bytes produced.</returns>
 	public virtual int Decode(string data, OutputStream @out) {
 		byte[] bytes = Strings.ToByteArray(data);
 		return Decode(bytes, 0, bytes.Length, @out);

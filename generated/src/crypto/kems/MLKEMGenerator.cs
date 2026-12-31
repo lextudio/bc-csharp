@@ -21,7 +21,7 @@ public partial class MLKemGenerator : IEncapsulatedSecretGenerator {
 
 	public virtual ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey) {
 		MLKemPublicKeyParameters key = (MLKemPublicKeyParameters)recipientKey;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ML-KEM", key.Parameters.GetClassicalSecurityStrength(), key, CryptoServicePurpose.ENCRYPTION));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("ML-KEM", key.Parameters.ClassicalSecurityStrength, key, CryptoServicePurpose.Encryption));
 		byte[] randBytes = new byte[MLKemEngine.SymBytes];
 		random.NextBytes(randBytes);
 		ISecretWithEncapsulation secretWithEncapsulation = InternalGenerateEncapsulated(key, randBytes);
@@ -30,7 +30,7 @@ public partial class MLKemGenerator : IEncapsulatedSecretGenerator {
 		return secretWithEncapsulation;
 	}
 
-	/* @deprecated Use {@link #internalGenerateEncapsulated(MLKEMPublicKeyParameters, byte[])} instead. */
+	/// <remarks>Deprecated. Use <see cref="MLKemGenerator.InternalGenerateEncapsulated"/> instead.</remarks>
 	public virtual ISecretWithEncapsulation InternalGenerateEncapsulated(AsymmetricKeyParameter recipientKey, byte[] randBytes) {
 		return InternalGenerateEncapsulated((MLKemPublicKeyParameters)recipientKey, randBytes);
 	}

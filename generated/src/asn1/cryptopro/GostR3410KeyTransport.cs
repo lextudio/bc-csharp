@@ -10,15 +10,15 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * <pre>
- *     GostR3410-KeyTransport ::= SEQUENCE {
- *       sessionEncryptedKey   Gost28147-89-EncryptedKey,
- *       transportParameters
- *          [0] IMPLICIT GostR3410-TransportParameters OPTIONAL
- *    }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     GostR3410-KeyTransport ::= SEQUENCE {
+///       sessionEncryptedKey   Gost28147-89-EncryptedKey,
+///       transportParameters
+///          [0] IMPLICIT GostR3410-TransportParameters OPTIONAL
+///    }
+/// </code>
+/// </summary>
 public partial class GostR3410KeyTransport : Asn1Encodable {
 	private readonly Gost2814789EncryptedKey sessionEncryptedKey;
 
@@ -29,7 +29,7 @@ public partial class GostR3410KeyTransport : Asn1Encodable {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		this.sessionEncryptedKey = Gost2814789EncryptedKey.GetInstance(seq.GetObjectAt(0));
-		this.transportParameters = GostR3410TransportParameters.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0), false);
+		this.transportParameters = GostR3410TransportParameters.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), false);
 	}
 
 	public GostR3410KeyTransport(Gost2814789EncryptedKey sessionEncryptedKey, GostR3410TransportParameters transportParameters) {
@@ -47,12 +47,16 @@ public partial class GostR3410KeyTransport : Asn1Encodable {
 		return null;
 	}
 
-	public virtual Gost2814789EncryptedKey GetSessionEncryptedKey() {
-		return sessionEncryptedKey;
+	public virtual Gost2814789EncryptedKey SessionEncryptedKey {
+		get {
+			return sessionEncryptedKey;
+		}
 	}
 
-	public virtual GostR3410TransportParameters GetTransportParameters() {
-		return transportParameters;
+	public virtual GostR3410TransportParameters TransportParameters {
+		get {
+			return transportParameters;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * Holder for a list of PGPOnePassSignatures
- */
+/// <summary>Holder for a list of PGPOnePassSignatures</summary>
 public partial class PgpOnePassSignatureList : global::Org.BouncyCastle.Utilities.IIterable<PgpOnePassSignature> {
 	internal PgpOnePassSignature[] sigs;
 
@@ -35,9 +33,7 @@ public partial class PgpOnePassSignatureList : global::Org.BouncyCastle.Utilitie
 		}
 	}
 
-	/*
-	 * Support method for Iterable where available.
-	 */
+	/// <summary>Support method for Iterable where available.</summary>
 	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpOnePassSignature> Iterator() {
 		return new Arrays.Iterator<PgpOnePassSignature>(sigs);
 	}

@@ -66,7 +66,7 @@ namespace Org.BouncyCastle.Pkix
             // get complete CRL(s)
             try
             {
-                return ImplFindCrls(crlSelector, pkixParams.GetStoresCrl());
+                return ImplFindCrls(crlSelector, pkixParams.StoresCrl);
             }
             catch (Exception e)
             {

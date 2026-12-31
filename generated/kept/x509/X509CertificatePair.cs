@@ -42,21 +42,22 @@ namespace Org.BouncyCastle.X509
         }
 
         /// <summary>Return the ASN.1 CertificatePair structure for the pair.</summary>
-        public CertificatePair GetCertificatePair() =>
+        public CertificatePair CertificatePair =>
             new CertificatePair(m_forward?.CertificateStructure, m_reverse?.CertificateStructure);
 
         /// <summary>Return the DER encoding of the pair.</summary>
         /// <exception cref="CertificateEncodingException">The pair could not be encoded.</exception>
-        public byte[] GetEncoded()
-        {
-            try
-            {
-                return GetCertificatePair().GetEncoded(Asn1Encodable.Der);
-            }
-            catch (Exception e)
-            {
-                throw new CertificateEncodingException(e.Message, e);
-            }
+        public byte[] Encoded {
+        	get {
+	            try
+	            {
+	                return this.CertificatePair.GetEncoded(Asn1Encodable.Der);
+	            }
+	            catch (Exception e)
+	            {
+	                throw new CertificateEncodingException(e.Message, e);
+	            }
+	        }
         }
 
         /// <summary>Returns the certificate from the other CA to this CA.</summary>

@@ -9,10 +9,10 @@ using PublicKeyPacket = Org.BouncyCastle.Bcpg.PublicKeyPacket;
 using PublicSubkeyPacket = Org.BouncyCastle.Bcpg.PublicSubkeyPacket;
 using SignatureSubpacket = Org.BouncyCastle.Bcpg.SignatureSubpacket;
 
-/*
- * Generator for a PGP primary and subkey ring. This class will generate
- * both the secret and public key rings
- */
+/// <summary>
+/// Generator for a PGP primary and subkey ring. This class will generate
+/// both the secret and public key rings
+/// </summary>
 public partial class PgpKeyRingGenerator {
 	private readonly List<PgpSecretKey> keys = new ArrayList<PgpSecretKey>();
 
@@ -28,19 +28,16 @@ public partial class PgpKeyRingGenerator {
 
 	private readonly IPgpContentSignerBuilder keySignerBuilder;
 
-	/*
-	 * Create a new key ring generator.
-	 *
-	 * @param certificationLevel certification level for user-ids
-	 * @param primaryKey         primary key
-	 * @param id                 id to associate with the key.
-	 * @param checksumCalculator key checksum calculator
-	 * @param hashedPcks         hashed signature subpackets
-	 * @param unhashedPcks       unhashed signature subpackets
-	 * @param keySignerBuilder   builder for key certifications - will be initialised with primary secret key.
-	 * @param keyEncryptor       encryptor for secret subkeys.
-	 * @throws PGPException error during signature generation
-	 */
+	/// <summary>Create a new key ring generator.</summary>
+	/// <param name="certificationLevel">certification level for user-ids</param>
+	/// <param name="primaryKey">primary key</param>
+	/// <param name="id">id to associate with the key.</param>
+	/// <param name="checksumCalculator">key checksum calculator</param>
+	/// <param name="hashedPcks">hashed signature subpackets</param>
+	/// <param name="unhashedPcks">unhashed signature subpackets</param>
+	/// <param name="keySignerBuilder">builder for key certifications - will be initialised with primary secret key.</param>
+	/// <param name="keyEncryptor">encryptor for secret subkeys.</param>
+	/// <exception cref="PgpException">error during signature generation</exception>
 	public PgpKeyRingGenerator(int certificationLevel, PgpKeyPair primaryKey, string id, IPgpDigestCalculator checksumCalculator, PgpSignatureSubpacketVector hashedPcks, PgpSignatureSubpacketVector unhashedPcks, IPgpContentSignerBuilder keySignerBuilder, PbeSecretKeyEncryptor keyEncryptor) {
 		this.primaryKey = SanitizeKeyPair(primaryKey);
 		this.keyEncryptor = keyEncryptor;
@@ -51,17 +48,16 @@ public partial class PgpKeyRingGenerator {
 		keys.Add(new PgpSecretKey(certificationLevel, primaryKey, id, checksumCalculator, hashedPcks, unhashedPcks, keySignerBuilder, keyEncryptor));
 	}
 
-	/*
-	 * Create a new key ring generator without a user-id, but instead with a primary key carrying a direct-key signature.
-	 *
-	 * @param primaryKey         primary key
-	 * @param checksumCalculator checksum calculator
-	 * @param hashedPcks         hashed signature subpackets
-	 * @param unhashedPcks       unhashed signature subpackets
-	 * @param keySignerBuilder   signer builder
-	 * @param keyEncryptor       key encryptor
-	 * @throws PGPException error during signature generation
-	 */
+	/// <summary>
+	/// Create a new key ring generator without a user-id, but instead with a primary key carrying a direct-key signature.
+	/// </summary>
+	/// <param name="primaryKey">primary key</param>
+	/// <param name="checksumCalculator">checksum calculator</param>
+	/// <param name="hashedPcks">hashed signature subpackets</param>
+	/// <param name="unhashedPcks">unhashed signature subpackets</param>
+	/// <param name="keySignerBuilder">signer builder</param>
+	/// <param name="keyEncryptor">key encryptor</param>
+	/// <exception cref="PgpException">error during signature generation</exception>
 	public PgpKeyRingGenerator(PgpKeyPair primaryKey, IPgpDigestCalculator checksumCalculator, PgpSignatureSubpacketVector hashedPcks, PgpSignatureSubpacketVector unhashedPcks, IPgpContentSignerBuilder keySignerBuilder, PbeSecretKeyEncryptor keyEncryptor) {
 		this.primaryKey = SanitizeKeyPair(primaryKey);
 		this.keyEncryptor = keyEncryptor;
@@ -93,121 +89,116 @@ public partial class PgpKeyRingGenerator {
 		keys.Add(secretKey);
 	}
 
-	/*
-	 * Create a new key ring generator based on an original secret key ring. The default hashed/unhashed sub-packets
-	 * for subkey signatures will be inherited from the first signature on the primary key (other than CREATION-TIME
-	 * which will be ignored).
-	 *
-	 * @param originalSecretRing the secret key ring we want to add a subkeyto,
-	 * @param secretKeyDecryptor a decryptor for the signing primary key.
-	 * @param checksumCalculator key checksum calculator
-	 * @param keySignerBuilder   builder for key certifications - will be initialised with primary secret key.
-	 * @param keyEncryptor       encryptor for secret subkeys.
-	 * @throws PGPException error during signature generation
-	 */
+	/// <summary>
+	/// Create a new key ring generator based on an original secret key ring. The default hashed/unhashed sub-packets
+	/// for subkey signatures will be inherited from the first signature on the primary key (other than CREATION-TIME
+	/// which will be ignored).
+	/// </summary>
+	/// <param name="originalSecretRing">the secret key ring we want to add a subkeyto,</param>
+	/// <param name="secretKeyDecryptor">a decryptor for the signing primary key.</param>
+	/// <param name="checksumCalculator">key checksum calculator</param>
+	/// <param name="keySignerBuilder">builder for key certifications - will be initialised with primary secret key.</param>
+	/// <param name="keyEncryptor">encryptor for secret subkeys.</param>
+	/// <exception cref="PgpException">error during signature generation</exception>
 	public PgpKeyRingGenerator(PgpSecretKeyRing originalSecretRing, PbeSecretKeyDecryptor secretKeyDecryptor, IPgpDigestCalculator checksumCalculator, IPgpContentSignerBuilder keySignerBuilder, PbeSecretKeyEncryptor keyEncryptor) {
-		this.primaryKey = SanitizeKeyPair(new PgpKeyPair(originalSecretRing.GetPublicKey(), originalSecretRing.GetSecretKey().ExtractPrivateKeyWith(secretKeyDecryptor)));
+		this.primaryKey = SanitizeKeyPair(new PgpKeyPair(originalSecretRing.PublicKey, originalSecretRing.SecretKey.ExtractPrivateKeyWith(secretKeyDecryptor)));
 		this.keyEncryptor = keyEncryptor;
 		this.checksumCalculator = checksumCalculator;
 		this.keySignerBuilder = keySignerBuilder;
-		PgpSignature certSig = (PgpSignature)Org.BouncyCastle.Sharpen.NetCollections.From(originalSecretRing.GetPublicKey().GetSignatures(), (Iterator<PgpSignature>)null).Next();
+		PgpSignature certSig = (PgpSignature)Org.BouncyCastle.Sharpen.NetCollections.From(originalSecretRing.PublicKey.Signatures, (Iterator<PgpSignature>)null).Next();
 		List<object> hashedVec = new ArrayList<object>();
-		PgpSignatureSubpacketVector existing = certSig.GetHashedSubPackets();
+		PgpSignatureSubpacketVector existing = certSig.HashedSubPackets;
 		for (int i = 0; i != existing.Count; i++) {
-			if (existing.packets[i].GetType() == ISignatureSubpacketTags.CREATION_TIME) {
+			if (existing.packets[i].GetType() == ISignatureSubpacketTags.CreationTime) {
 				continue;
 			}
 			hashedVec.Add(existing.packets[i]);
 		}
 		this.hashedPcks = new PgpSignatureSubpacketVector((SignatureSubpacket[])hashedVec.ToArray(new SignatureSubpacket[hashedVec.Size()]));
-		this.unhashedPcks = certSig.GetUnhashedSubPackets();
+		this.unhashedPcks = certSig.UnhashedSubPackets;
 		keys.AddAll(originalSecretRing.keys);
 	}
 
 	private PgpKeyPair SanitizeKeyPair(PgpKeyPair keyPair) {
 		PgpPublicKey pubKey = keyPair.PublicKey;
 		if (pubKey.Version == PublicKeyPacket.Version6) {
-			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.ELGAMAL_ENCRYPT || ((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.ELGAMAL_GENERAL) {
+			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.ElgamalEncrypt || ((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.ElgamalGeneral) {
 				// https://www.rfc-editor.org/rfc/rfc9580.html#name-elgamal
 				throw new PgpException("An implementation MUST NOT generate v6 ElGamal keys");
 			}
-			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.RSA_GENERAL) {
+			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.RsaGeneral) {
 				// https://www.rfc-editor.org/rfc/rfc9580.html#name-rsa
 				if (pubKey.BitStrength < 3072) {
 					throw new PgpException("An implementation MUST NOT generate v6 RSA keys of a size less than 3072 bits.");
 				}
 			}
-			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.RSA_ENCRYPT || ((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.RSA_SIGN) {
+			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.RsaEncrypt || ((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.RsaSign) {
 				throw new PgpException("An implementation MUST NOT generate v6 RSA keys of type RSA_ENCRYPT/RSA_SIGN");
 			}
-			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.DSA) {
+			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.Dsa) {
 				// https://www.rfc-editor.org/rfc/rfc9580.html#name-dsa
 				throw new PgpException("An implementation MUST NOT generate v6 DSA keys.");
 			}
-			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.EDDSA_LEGACY) {
+			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.EddsaLegacy) {
 				throw new PgpException("An implementation MUST NOT generate v6 EDDSA_LEGACY keys.");
 			}
-			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.ECDH) {
+			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.Ecdh) {
 				ECPublicBcpgKey ecKey = (ECPublicBcpgKey)pubKey.publicPk.Key;
 				if (ecKey.CurveOid.Equals(CryptlibObjectIdentifiers.curvey25519)) {
 					throw new PgpException("An implementation MUST NOT generate v6 ECDH keys over Curve25519Legacy.");
 				}
 			}
-			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.DIFFIE_HELLMAN) {
+			if (((int)pubKey.Algorithm) == IPublicKeyAlgorithmTags.DiffieHellman) {
 				throw new PgpException("An implementation MUST NOT generate v6 Diffie-Hellman keys.");
 			}
 		}
 		return keyPair;
 	}
 
-	/*
-	 * Add a sub key to the key ring to be generated with default certification and inheriting
-	 * the hashed/unhashed packets of the primary key.
-	 *
-	 * @param keyPair the key pair to add.
-	 * @throws PGPException error during signature generation
-	 */
+	/// <summary>
+	/// Add a sub key to the key ring to be generated with default certification and inheriting
+	/// the hashed/unhashed packets of the primary key.
+	/// </summary>
+	/// <param name="keyPair">the key pair to add.</param>
+	/// <exception cref="PgpException">error during signature generation</exception>
 	public virtual void AddSubKey(PgpKeyPair keyPair) {
 		AddSubKey(SanitizeKeyPair(keyPair), hashedPcks, unhashedPcks);
 	}
 
-	/*
-	 * Add a sub key to the key ring to be generated with default certification and inheriting
-	 * the hashed/unhashed packets of the primary key.  If bindingSignerBldr is not null it will be used to add a Primary Key Binding
-	 * signature (type 0x19) into the hashedPcks for the key (required for signing subkeys).
-	 *
-	 * @param keyPair           the key pair to add.
-	 * @param bindingSignerBldr provide a signing builder to create the Primary Key signature.
-	 * @throws PGPException error during signature generation
-	 */
+	/// <summary>
+	/// Add a sub key to the key ring to be generated with default certification and inheriting
+	/// the hashed/unhashed packets of the primary key.  If bindingSignerBldr is not null it will be used to add a Primary Key Binding
+	/// signature (type 0x19) into the hashedPcks for the key (required for signing subkeys).
+	/// </summary>
+	/// <param name="keyPair">the key pair to add.</param>
+	/// <param name="bindingSignerBldr">provide a signing builder to create the Primary Key signature.</param>
+	/// <exception cref="PgpException">error during signature generation</exception>
 	public virtual void AddSubKey(PgpKeyPair keyPair, IPgpContentSignerBuilder bindingSignerBldr) {
 		AddSubKey(SanitizeKeyPair(keyPair), hashedPcks, unhashedPcks, bindingSignerBldr);
 	}
 
-	/*
-	 * Add a subkey with specific hashed and unhashed packets associated with it and default
-	 * certification.
-	 *
-	 * @param keyPair      public/private key pair.
-	 * @param hashedPcks   hashed packet values to be included in certification.
-	 * @param unhashedPcks unhashed packets values to be included in certification.
-	 * @throws PGPException error during signature generation
-	 */
+	/// <summary>
+	/// Add a subkey with specific hashed and unhashed packets associated with it and default
+	/// certification.
+	/// </summary>
+	/// <param name="keyPair">public/private key pair.</param>
+	/// <param name="hashedPcks">hashed packet values to be included in certification.</param>
+	/// <param name="unhashedPcks">unhashed packets values to be included in certification.</param>
+	/// <exception cref="PgpException">error during signature generation</exception>
 	public virtual void AddSubKey(PgpKeyPair keyPair, PgpSignatureSubpacketVector hashedPcks, PgpSignatureSubpacketVector unhashedPcks) {
 		AddSubKey(SanitizeKeyPair(keyPair), hashedPcks, unhashedPcks, null);
 	}
 
-	/*
-	 * Add a subkey with specific hashed and unhashed packets associated with it and default
-	 * certification. If bindingSignerBldr is not null it will be used to add a Primary Key Binding
-	 * signature (type 0x19) into the hashedPcks for the key (required for signing subkeys).
-	 *
-	 * @param keyPair           public/private key pair.
-	 * @param hashedPcks        hashed packet values to be included in certification.
-	 * @param unhashedPcks      unhashed packets values to be included in certification.
-	 * @param bindingSignerBldr provide a signing builder to create the Primary Key signature.
-	 * @throws PGPException error during signature generation
-	 */
+	/// <summary>
+	/// Add a subkey with specific hashed and unhashed packets associated with it and default
+	/// certification. If bindingSignerBldr is not null it will be used to add a Primary Key Binding
+	/// signature (type 0x19) into the hashedPcks for the key (required for signing subkeys).
+	/// </summary>
+	/// <param name="keyPair">public/private key pair.</param>
+	/// <param name="hashedPcks">hashed packet values to be included in certification.</param>
+	/// <param name="unhashedPcks">unhashed packets values to be included in certification.</param>
+	/// <param name="bindingSignerBldr">provide a signing builder to create the Primary Key signature.</param>
+	/// <exception cref="PgpException">error during signature generation</exception>
 	public virtual void AddSubKey(PgpKeyPair keyPair, PgpSignatureSubpacketVector hashedPcks, PgpSignatureSubpacketVector unhashedPcks, IPgpContentSignerBuilder bindingSignerBldr) {
 		SanitizeKeyPair(keyPair);
 		try {
@@ -243,20 +234,14 @@ public partial class PgpKeyRingGenerator {
 		}
 	}
 
-	/*
-	 * Return the secret key ring.
-	 *
-	 * @return a secret key ring.
-	 */
+	/// <summary>Return the secret key ring.</summary>
+	/// <returns>a secret key ring.</returns>
 	public virtual PgpSecretKeyRing GenerateSecretKeyRing() {
 		return new PgpSecretKeyRing(keys);
 	}
 
-	/*
-	 * Return the public key ring that corresponds to the secret key ring.
-	 *
-	 * @return a public key ring.
-	 */
+	/// <summary>Return the public key ring that corresponds to the secret key ring.</summary>
+	/// <returns>a public key ring.</returns>
 	public virtual PgpPublicKeyRing GeneratePublicKeyRing() {
 		Iterator<object> it = keys.Iterator();
 		List<PgpPublicKey> pubKeys = new ArrayList<PgpPublicKey>();

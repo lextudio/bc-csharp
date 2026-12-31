@@ -9,10 +9,11 @@ namespace Org.BouncyCastle.Crypto.Digests
     {
 
         /// <inheritdoc/>
-        public int GetByteLength()
-        {
-            // TODO Is this okay?
-            return 0;
+        public int ByteLength {
+        	get {
+	            // TODO Is this okay?
+	            return 0;
+	        }
         }
 
         /// <inheritdoc/>

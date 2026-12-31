@@ -23,6 +23,6 @@ namespace Org.BouncyCastle.Crypto.Signers
         }
 
         /// <inheritdoc/>
-        public virtual int GetMaxSignatureSize() => BigIntegers.GetUnsignedByteLength(kParam.Modulus);
+        public virtual int MaxSignatureSize => BigIntegers.GetUnsignedByteLength(kParam.Modulus);
     }
 }

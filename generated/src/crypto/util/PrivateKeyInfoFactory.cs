@@ -6,7 +6,7 @@ using Asn1Encodable = Org.BouncyCastle.Asn1.Asn1Encodable;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1Set = Org.BouncyCastle.Asn1.Asn1Set;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
-using BCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.BCObjectIdentifiers;
+using IBCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.IBCObjectIdentifiers;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CmcePrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.CmcePrivateKeyParameters;
 using DerBitString = Org.BouncyCastle.Asn1.DerBitString;
@@ -31,7 +31,7 @@ using FrodoKemPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.FrodoKem
 using IEdECObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Edec.IEdECObjectIdentifiers;
 using MLDsaPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaPrivateKeyParameters;
 using MLKemPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPrivateKeyParameters;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 using PrivateKeyInfo = Org.BouncyCastle.Asn1.Pkcs.PrivateKeyInfo;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using RsaPrivateCrtKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaPrivateCrtKeyParameters;
@@ -42,35 +42,27 @@ using X448PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PrivateK
 using X962Parameters = Org.BouncyCastle.Asn1.X9.X962Parameters;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 using X9ECPoint = Org.BouncyCastle.Asn1.X9.X9ECPoint;
-using X9ObjectIdentifiers = Org.BouncyCastle.Asn1.X9.X9ObjectIdentifiers;
+using IX9ObjectIdentifiers = Org.BouncyCastle.Asn1.X9.IX9ObjectIdentifiers;
 using XWingPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Xwing.XWingPrivateKeyParameters;
 
-/*
- * Factory to create ASN.1 private key info objects from lightweight private keys.
- */
+/// <summary>Factory to create ASN.1 private key info objects from lightweight private keys.</summary>
 public partial class PrivateKeyInfoFactory {
 	private PrivateKeyInfoFactory() {
 	}
 
-	/*
-	 * Create a PrivateKeyInfo representation of a private key.
-	 *
-	 * @param privateKey the key to be encoded into the info object.
-	 * @return the appropriate PrivateKeyInfo
-	 * @throws java.io.IOException on an error encoding the key
-	 */
+	/// <summary>Create a PrivateKeyInfo representation of a private key.</summary>
+	/// <param name="privateKey">the key to be encoded into the info object.</param>
+	/// <returns>the appropriate PrivateKeyInfo</returns>
+	/// <remarks>Throws <c>java.io.IOException</c> on an error encoding the key</remarks>
 	public static PrivateKeyInfo CreatePrivateKeyInfo(AsymmetricKeyParameter privateKey) {
 		return CreatePrivateKeyInfo(privateKey, null);
 	}
 
-	/*
-	 * Create a PrivateKeyInfo representation of a private key with attributes.
-	 *
-	 * @param privateKey the key to be encoded into the info object.
-	 * @param attributes the set of attributes to be included.
-	 * @return the appropriate PrivateKeyInfo
-	 * @throws java.io.IOException on an error encoding the key
-	 */
+	/// <summary>Create a PrivateKeyInfo representation of a private key with attributes.</summary>
+	/// <param name="privateKey">the key to be encoded into the info object.</param>
+	/// <param name="attributes">the set of attributes to be included.</param>
+	/// <returns>the appropriate PrivateKeyInfo</returns>
+	/// <remarks>Throws <c>java.io.IOException</c> on an error encoding the key</remarks>
 	public static PrivateKeyInfo CreatePrivateKeyInfo(AsymmetricKeyParameter privateKey, Asn1Set attributes) {
 		// the two helpers below answer null for anything they do not handle, so they are asked
 		// rather than tested for - encoding a key is the work this method exists to do, and doing
@@ -78,12 +70,12 @@ public partial class PrivateKeyInfoFactory {
 		PrivateKeyInfo keyInfo;
 		if (privateKey is RsaKeyParameters) {
 			RsaPrivateCrtKeyParameters priv = (RsaPrivateCrtKeyParameters)privateKey;
-			return new PrivateKeyInfo(new AlgorithmIdentifier(PkcsObjectIdentifiers.RsaEncryption, DerNull.Instance), new RsaPrivateKey(priv.Modulus, priv.PublicExponent, priv.Exponent, priv.P, priv.Q, priv.DP, priv.DQ, priv.QInv), attributes);
+			return new PrivateKeyInfo(new AlgorithmIdentifier(IPkcsObjectIdentifiers.RsaEncryption, DerNull.Instance), new RsaPrivateKey(priv.Modulus, priv.PublicExponent, priv.Exponent, priv.P, priv.Q, priv.DP, priv.DQ, priv.QInv), attributes);
 		}
 		else if (privateKey is DsaPrivateKeyParameters) {
 			DsaPrivateKeyParameters priv = (DsaPrivateKeyParameters)privateKey;
 			DsaParameters @params = priv.Parameters;
-			return new PrivateKeyInfo(new AlgorithmIdentifier(X9ObjectIdentifiers.IdDsa, new DsaParameter(@params.P, @params.Q, @params.G)), new DerInteger(priv.X), attributes);
+			return new PrivateKeyInfo(new AlgorithmIdentifier(IX9ObjectIdentifiers.IdDsa, new DsaParameter(@params.P, @params.Q, @params.G)), new DerInteger(priv.X), attributes);
 		}
 		else if (privateKey is ECPrivateKeyParameters) {
 			ECPrivateKeyParameters priv = (ECPrivateKeyParameters)privateKey;
@@ -116,15 +108,15 @@ public partial class PrivateKeyInfoFactory {
 			ECPoint q = (new FixedPointCombMultiplier()).Multiply(domainParams.G, priv.D);
 			// TODO Support point compression
 			DerBitString publicKey = new DerBitString(q.GetEncoded(false));
-			return new PrivateKeyInfo(new AlgorithmIdentifier(X9ObjectIdentifiers.IdECPublicKey, @params), new ECPrivateKey(orderBitLength, priv.D, publicKey, @params), attributes);
+			return new PrivateKeyInfo(new AlgorithmIdentifier(IX9ObjectIdentifiers.IdECPublicKey, @params), new ECPrivateKey(orderBitLength, priv.D, publicKey, @params), attributes);
 		}
 		else if (privateKey is MLDsaPrivateKeyParameters) {
 			MLDsaPrivateKeyParameters @params = (MLDsaPrivateKeyParameters)privateKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.MldsaOidLookup(@params.Parameters));
-			if (((int)@params.PreferredFormat) == MLDsaPrivateKeyParameters.SEED_ONLY) {
+			if (((int)@params.PreferredFormat) == MLDsaPrivateKeyParameters.SeedOnly) {
 				return new PrivateKeyInfo(algorithmIdentifier, new DerTaggedObject(false, 0, new DerOctetString(@params.GetSeed())), attributes);
 			}
-			else if (((int)@params.PreferredFormat) == MLDsaPrivateKeyParameters.EXPANDED_KEY) {
+			else if (((int)@params.PreferredFormat) == MLDsaPrivateKeyParameters.ExpandedKey) {
 				return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.GetEncoded()), attributes);
 			}
 			return new PrivateKeyInfo(algorithmIdentifier, GetBasicPQCEncoding(@params.GetSeed(), @params.GetEncoded()), attributes);
@@ -159,7 +151,7 @@ public partial class PrivateKeyInfoFactory {
 		else if (privateKey is XWingPrivateKeyParameters) {
 			XWingPrivateKeyParameters @params = (XWingPrivateKeyParameters)privateKey;
 			// draft-connolly-cfrg-xwing-kem 5.8.2: the raw seed, publicKey absent
-			return new PrivateKeyInfo(new AlgorithmIdentifier(BCObjectIdentifiers.xwing), @params.GetSeed(), attributes);
+			return new PrivateKeyInfo(new AlgorithmIdentifier(IBCObjectIdentifiers.xwing), @params.GetSeed(), attributes);
 		}
 		else if (privateKey is SlhDsaPrivateKeyParameters) {
 			SlhDsaPrivateKeyParameters @params = (SlhDsaPrivateKeyParameters)privateKey;

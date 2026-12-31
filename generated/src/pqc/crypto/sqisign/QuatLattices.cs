@@ -2,16 +2,16 @@ namespace Org.BouncyCastle.Pqc.Crypto.Sqisign;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Lattices of O0-ideals, sampling from them, and norm equations in O0: port of
- * {@code src/quaternion/ref/lvlx/stdorder.c}, {@code lll_applications.c}, {@code quat_lattice_sample_from_ball} of
- * {@code lattice.c}, and {@code quat_to_lattice} and {@code quat_ideal_product_gram_matrix} of {@code ideal.c}.
- * <p>
- * O0 is the maximal order with basis (1, i, (i+j)/2, (1+ij)/2). The response of a signature is sampled from a box
- * around the ball of a product of two ideals, the box being read off a dual-reduced basis ({@link LllDim4}); keys and
- * commitments use the reduced basis of an O0-ideal ({@link LllDim2}).
- * </p>
- */
+/// <summary>
+/// Lattices of O0-ideals, sampling from them, and norm equations in O0: port of
+/// <c>src/quaternion/ref/lvlx/stdorder.c</c>, <c>lll_applications.c</c>, <c>quat_lattice_sample_from_ball</c> of
+/// <c>lattice.c</c>, and <c>quat_to_lattice</c> and <c>quat_ideal_product_gram_matrix</c> of <c>ideal.c</c>.
+/// </summary>
+/// <remarks>
+/// O0 is the maximal order with basis (1, i, (i+j)/2, (1+ij)/2). The response of a signature is sampled from a box
+/// around the ball of a product of two ideals, the box being read off a dual-reduced basis (<see cref="LllDim4"/>); keys and
+/// commitments use the reduced basis of an O0-ideal (<see cref="LllDim2"/>).
+/// </remarks>
 internal sealed partial class QuatLattices {
 	private readonly Mp mp;
 
@@ -21,13 +21,13 @@ internal sealed partial class QuatLattices {
 
 	private readonly LllDim4 lllDim4;
 
-	/* {@code QUATALG_PINFTY.p}. */
+	/// <summary><c>QUATALG_PINFTY.p</c>.</summary>
 	private readonly Ibz p;
 
-	/* {@code MAXORD_O0}: read only. */
+	/// <summary><c>MAXORD_O0</c>: read only.</summary>
 	internal readonly QuatLattice maxordO0;
 
-	/* {@code QUAT_primality_num_iter}. */
+	/// <summary><c>QUAT_primality_num_iter</c>.</summary>
 	private readonly int primalityNumIter;
 
 	internal QuatLattices(Mp mp, QuatArith arith, LllDim2 lllDim2, LllDim4 lllDim4, Ibz p, int primalityNumIter) {
@@ -42,7 +42,7 @@ internal sealed partial class QuatLattices {
 	}
 
 	// ---- stdorder.c --------------------------------------------------------------------------------------------
-	/* {@code quat_lattice_O0_set}: O0 = (1, i, (i+j)/2, (1+ij)/2). */
+	/// <summary><c>quat_lattice_O0_set</c>: O0 = (1, i, (i+j)/2, (1+ij)/2).</summary>
 	internal void O0Set(QuatLattice o0) {
 		for (int i = 0; i < 4; i++) {
 			for (int j = 0; j < 4; j++) {
@@ -58,7 +58,7 @@ internal sealed partial class QuatLattices {
 		mp.Set(o0.basis[0][3], 1, 2);
 	}
 
-	/* {@code quat_mod_O0}: x reduced modulo mod O0 (x must lie in O0); red may be x. */
+	/// <summary><c>quat_mod_O0</c>: x reduced modulo mod O0 (x must lie in O0); red may be x.</summary>
 	internal void ModO0(QuatAlgElem red, QuatAlgElem x, Ibz mod) {
 		Ibz[] coords = Ibz.Vec(4);
 		ChangeToO0Basis(coords, x);
@@ -75,11 +75,11 @@ internal sealed partial class QuatLattices {
 		mp.SetBound(red.coord[3], lenN + 2);
 	}
 
-	/*
-	 * {@code quat_represent_integer}: a primitive gamma in O0 of the odd norm n_gamma, as x + yi + zj + tij with z, t
-	 * drawn from domain and x^2 + y^2 = n_gamma - p (z^2 + t^2) solved by Cornacchia when that is a prime; returns
-	 * whether one was found within about n_gamma / p tries.
-	 */
+	/// <summary>
+	/// <c>quat_represent_integer</c>: a primitive gamma in O0 of the odd norm n_gamma, as x + yi + zj + tij with z, t
+	/// drawn from domain and x^2 + y^2 = n_gamma - p (z^2 + t^2) solved by Cornacchia when that is a prime; returns
+	/// whether one was found within about n_gamma / p tries.
+	/// </summary>
 	internal bool RepresentInteger(QuatAlgElem gamma, Ibz nGamma, SQIsignPrng.Domain domain) {
 		bool found = false;
 		Ibz cornacchiaTarget = new Ibz();
@@ -138,7 +138,7 @@ internal sealed partial class QuatLattices {
 		return found;
 	}
 
-	/* {@code quat_change_to_O0_basis}: the coordinates of el (in O0) on (1, i, (i+j)/2, (1+ij)/2). */
+	/// <summary><c>quat_change_to_O0_basis</c>: the coordinates of el (in O0) on (1, i, (i+j)/2, (1+ij)/2).</summary>
 	internal void ChangeToO0Basis(Ibz[] vec, QuatAlgElem el) {
 		Ibz tmp = new Ibz();
 		mp.Copy(vec[2], el.coord[2]);
@@ -154,7 +154,7 @@ internal sealed partial class QuatLattices {
 	}
 
 	// ---- ideal.c: the lattice of an ideal and the Gram matrix of a product ---------------------------------------
-	/* {@code quat_to_lattice}: the inert-HNF basis (over the denominator 2) of the ideal. */
+	/// <summary><c>quat_to_lattice</c>: the inert-HNF basis (over the denominator 2) of the ideal.</summary>
 	internal void ToLattice(QuatLattice lattice, QuatIdeal ideal) {
 		O0Set(lattice);
 		mp.Mul2exp(lattice.basis[0][0], ideal.norm, 1);
@@ -171,10 +171,10 @@ internal sealed partial class QuatLattices {
 		mp.SetBound(lattice.basis[0][3], ideal.norm.bitlen + 1);
 	}
 
-	/*
-	 * {@code quat_ideal_product_gram_matrix}: the Gram matrix, divided by the norm, of a lattice exactly as
-	 * {@link QuatIdeals#mulO0} outputs it.
-	 */
+	/// <summary>
+	/// <c>quat_ideal_product_gram_matrix</c>: the Gram matrix, divided by the norm, of a lattice exactly as
+	/// <c>QuatIdeals.mulO0</c> outputs it.
+	/// </summary>
 	internal void ProductGramMatrix(Ibz[][] gram, QuatLattice lat) {
 		Ibz tmp = new Ibz();
 		Ibz r = new Ibz();
@@ -237,10 +237,10 @@ internal sealed partial class QuatLattices {
 	}
 
 	// ---- lll_applications.c ------------------------------------------------------------------------------------
-	/*
-	 * {@code quat_ideal_reduce_basis}: the reduced basis (v1, i v1, v2, i v2 over the denominator 2) of the ideal's
-	 * lattice, with the bounds the C code sets.
-	 */
+	/// <summary>
+	/// <c>quat_ideal_reduce_basis</c>: the reduced basis (v1, i v1, v2, i v2 over the denominator 2) of the ideal's
+	/// lattice, with the bounds the C code sets.
+	/// </summary>
 	internal void IdealReduceBasis(QuatLattice reduced, QuatIdeal ideal) {
 		QuatLattice ipt = new QuatLattice();
 		ToLattice(ipt, ideal);
@@ -268,11 +268,11 @@ internal sealed partial class QuatLattices {
 		}
 	}
 
-	/*
-	 * {@code quat_lattice_bound_parallelogram}: the parallelogram x U with |x_i| &lt;= box_i around the ball of the
-	 * given radius of the product lattice lat (radius relative to its Gram matrix divided by 2N); returns false when
-	 * the box holds only the origin.
-	 */
+	/// <summary>
+	/// <c>quat_lattice_bound_parallelogram</c>: the parallelogram x U with |x_i| &lt;= box_i around the ball of the
+	/// given radius of the product lattice lat (radius relative to its Gram matrix divided by 2N); returns false when
+	/// the box holds only the origin.
+	/// </summary>
 	internal bool BoundParallelogram(Ibz[] box, Ibz[][] U, QuatLattice lat, Ibz radius) {
 		QuatLattice reduced = new QuatLattice();
 		Ibz[][] ainv = Ibz.Mat(4, 4);
@@ -306,20 +306,20 @@ internal sealed partial class QuatLattices {
 	}
 
 	// ---- lattice.c: sampling -----------------------------------------------------------------------------------
-	/*
-	 * How many candidates {@link #sampleFromBall} draws before it gives up. For a key from key generation about one
-	 * candidate in ten is accepted, so this is far more than it needs; a private key that did not come from key
-	 * generation can leave none inside the ball.
-	 */
+	/// <summary>
+	/// How many candidates <c>sampleFromBall</c> draws before it gives up. For a key from key generation about one
+	/// candidate in ten is accepted, so this is far more than it needs; a private key that did not come from key
+	/// generation can leave none inside the ball.
+	/// </summary>
 	private const int MAX_BALL_SAMPLES = 1 << 12;
 
-	/*
-	 * {@code quat_lattice_sample_from_ball}: a non-zero element of the product lattice (as {@link QuatIdeals#mulO0}
-	 * outputs it) of norm at most radius times its norm, uniform by rejection from the bounding parallelogram, the
-	 * rejection also discarding elements whose norm quotient is even; res_ideal_norm (may be null) receives that
-	 * quotient. Returns false when the ball holds only 0, and throws an {@link IllegalStateException} when
-	 * {@link #MAX_BALL_SAMPLES} candidates in a row are rejected.
-	 */
+	/// <summary>
+	/// <c>quat_lattice_sample_from_ball</c>: a non-zero element of the product lattice (as <c>QuatIdeals.mulO0</c>
+	/// outputs it) of norm at most radius times its norm, uniform by rejection from the bounding parallelogram, the
+	/// rejection also discarding elements whose norm quotient is even; res_ideal_norm (may be null) receives that
+	/// quotient. Returns false when the ball holds only 0, and throws an <c>IllegalStateException</c> when
+	/// <c>MAX_BALL_SAMPLES</c> candidates in a row are rejected.
+	/// </summary>
 	internal bool SampleFromBall(QuatAlgElem res, Ibz resIdealNorm, QuatLattice lattice, Ibz radius, SQIsignPrng.Domain domain) {
 		Ibz[] box = Ibz.Vec(4);
 		QuatLattice lat = new QuatLattice();

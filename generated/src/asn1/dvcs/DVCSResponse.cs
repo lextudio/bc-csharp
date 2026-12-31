@@ -9,15 +9,15 @@ using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <pre>
- *     DVCSResponse ::= CHOICE
- *     {
- *         dvCertInfo         DVCSCertInfo ,
- *         dvErrorNote        [0] DVCSErrorNotice
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     DVCSResponse ::= CHOICE
+///     {
+///         dvCertInfo         DVCSCertInfo ,
+///         dvErrorNote        [0] DVCSErrorNotice
+///     }
+/// </code>
+/// </summary>
 public partial class DvcsResponse : Asn1Encodable, IAsn1Choice {
 	private DvcsCertInfo dvCertInfo;
 
@@ -61,12 +61,16 @@ public partial class DvcsResponse : Asn1Encodable, IAsn1Choice {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	public virtual DvcsCertInfo GetCertInfo() {
-		return dvCertInfo;
+	public virtual DvcsCertInfo CertInfo {
+		get {
+			return dvCertInfo;
+		}
 	}
 
-	public virtual DvcsErrorNotice GetErrorNotice() {
-		return dvErrorNote;
+	public virtual DvcsErrorNotice ErrorNotice {
+		get {
+			return dvErrorNote;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

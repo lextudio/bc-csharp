@@ -4,9 +4,9 @@ using Org.BouncyCastle.Sharpen;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Sha3Digest = Org.BouncyCastle.Crypto.Digests.Sha3Digest;
 
-/*
- * This implementation is based heavily on the C reference implementation from https://cryptojedi.org/crypto/index.shtml.
- */
+/// <summary>
+/// This implementation is based heavily on the C reference implementation from https://cryptojedi.org/crypto/index.shtml.
+/// </summary>
 internal partial class NewHope {
 	private const bool STATISTICAL_TEST = false;
 

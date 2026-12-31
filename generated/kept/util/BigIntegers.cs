@@ -21,7 +21,7 @@ namespace Org.BouncyCastle.Utilities
         [CLSCompliant(false)]
         public static void AsUint32ArrayLittleEndian(BigInteger n, Span<uint> buf)
         {
-            int uintsLength = n.GetLengthofUInt32Array();
+            int uintsLength = n.LengthofUInt32Array;
 
             if (uintsLength > buf.Length)
                 throw new ArgumentException("standard length exceeded", nameof(n));
@@ -43,7 +43,7 @@ namespace Org.BouncyCastle.Utilities
         /// </exception>
         public static void AsUnsignedByteArray(BigInteger n, Span<byte> buf)
         {
-            int bytesLength = n.GetLengthofByteArrayUnsigned();
+            int bytesLength = n.LengthofByteArrayUnsigned;
 
             if (bytesLength > buf.Length)
                 throw new ArgumentException("standard length exceeded", nameof(n));
@@ -59,7 +59,7 @@ namespace Org.BouncyCastle.Utilities
         /// <returns>The number of bytes required.</returns>
         public static int GetByteLength(BigInteger n)
         {
-            return n.GetLengthofByteArray();
+            return n.LengthofByteArray;
         }
 
         /// <summary>

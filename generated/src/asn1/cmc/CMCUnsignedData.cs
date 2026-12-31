@@ -8,17 +8,17 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *      id-aa-cmc-unsignedData OBJECT IDENTIFIER ::= {id-aa 34}
- *
- *      CMCUnsignedData ::= SEQUENCE {
- *             bodyPartPath        BodyPartPath,
- *             identifier          OBJECT IDENTIFIER,
- *             content             ANY DEFINED BY identifier
- *      }
- * </pre>
- */
+/// <summary>
+/// <code>
+///      id-aa-cmc-unsignedData OBJECT IDENTIFIER ::= {id-aa 34}
+///
+///      CMCUnsignedData ::= SEQUENCE {
+///             bodyPartPath        BodyPartPath,
+///             identifier          OBJECT IDENTIFIER,
+///             content             ANY DEFINED BY identifier
+///      }
+/// </code>
+/// </summary>
 public partial class CmcUnsignedData : Asn1Encodable {
 	private readonly BodyPartPath bodyPartPath;
 
@@ -67,7 +67,9 @@ public partial class CmcUnsignedData : Asn1Encodable {
 		return identifier;
 	}
 
-	public virtual Asn1Encodable GetContent() {
-		return content;
+	public virtual Asn1Encodable Content {
+		get {
+			return content;
+		}
 	}
 }

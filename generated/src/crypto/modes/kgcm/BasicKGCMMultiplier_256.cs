@@ -3,7 +3,7 @@ namespace Org.BouncyCastle.Crypto.Modes.Kgcm;
 using Org.BouncyCastle.Sharpen;
 
 public partial class BasicKgcmMultiplier_256 : IKgcmMultiplier {
-	private readonly long[] H = new long[KgcmUtil_256.SIZE];
+	private readonly long[] H = new long[KgcmUtil_256.Size];
 
 	public virtual void Init(long[] H) {
 		KgcmUtil_256.Copy(H, this.H);

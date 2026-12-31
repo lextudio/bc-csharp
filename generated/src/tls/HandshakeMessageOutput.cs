@@ -32,7 +32,7 @@ internal partial class HandshakeMessageOutput : ByteArrayOutputStream {
 		buf = null;
 	}
 
-	internal virtual void PrepareClientHello(TlsHandshakeHash handshakeHash, int bindersSize) {
+	internal virtual void PrepareClientHello(ITlsHandshakeHash handshakeHash, int bindersSize) {
 		// Patch actual length back in
 		int bodyLength = count - 4 + bindersSize;
 		TlsUtilities.CheckUint24(bodyLength);
@@ -40,7 +40,7 @@ internal partial class HandshakeMessageOutput : ByteArrayOutputStream {
 		handshakeHash.Update(buf, 0, count);
 	}
 
-	internal virtual void SendClientHello(TlsClientProtocol clientProtocol, TlsHandshakeHash handshakeHash, int bindersSize) {
+	internal virtual void SendClientHello(TlsClientProtocol clientProtocol, ITlsHandshakeHash handshakeHash, int bindersSize) {
 		if (bindersSize > 0) {
 			handshakeHash.Update(buf, count - bindersSize, bindersSize);
 		}

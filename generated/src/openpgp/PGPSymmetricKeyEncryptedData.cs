@@ -14,7 +14,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 		// OpenPGP v5
 		if (encData is AeadEncDataPacket) {
 			AeadEncDataPacket aeadData = (AeadEncDataPacket)encData;
-			if ((sbyte)aeadData.Algorithm != sessionKey.GetAlgorithm()) {
+			if ((sbyte)aeadData.Algorithm != sessionKey.Algorithm) {
 				throw new PgpException("session key and AEAD algorithm mismatch");
 			}
 			IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(aeadData, sessionKey);
@@ -25,7 +25,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 			SymmetricEncIntegrityPacket seipd = (SymmetricEncIntegrityPacket)encData;
 			// OpenPGP v4 (SEIPD v1 with integrity protection)
 			if (seipd.Version == SymmetricEncIntegrityPacket.Version1) {
-				IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(true, sessionKey.GetAlgorithm(), sessionKey.GetKey());
+				IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(true, sessionKey.Algorithm, sessionKey.Key);
 				return GetDataStream(true, dataDecryptor);
 			}
 			else if (seipd.Version == SymmetricEncIntegrityPacket.Version2) {
@@ -37,7 +37,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 			}
 		}
 		else {
-			IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(false, sessionKey.GetAlgorithm(), sessionKey.GetKey());
+			IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(false, sessionKey.Algorithm, sessionKey.Key);
 			return GetDataStream(false, dataDecryptor);
 		}
 	}
@@ -45,7 +45,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 	private InputStream GetDataStream(bool withIntegrityPacket, IPgpDataDecryptor dataDecryptor) {
 		try {
 			InputStream encIn = Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream());
-			encIn.Mark(dataDecryptor.GetBlockSize() + 2);
+			encIn.Mark(dataDecryptor.BlockSize + 2);
 			// iv + 2 octets checksum
 			if (ProcessSymmetricEncIntegrityPacketDataStream(withIntegrityPacket, dataDecryptor, encIn, UseQuickCheck())) {
 				encIn.Reset();
@@ -61,17 +61,16 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 		}
 	}
 
-	/*
-	 * Whether the legacy CFB "quick check" on the two repeated prefix bytes of a SEIPD v1 (or SED)
-	 * packet is applied when this data is decrypted. Reporting a mismatch is what lets a wrong
-	 * passphrase be detected - and the stream rewound to try the next SKESK packet - so the
-	 * password-based path keeps it, while a session key recovered from a public key operation
-	 * suppresses it: there the report is the Mister-Zuccherato oracle on the CFB prefix and the MDC
-	 * is the integrity check. Overridden by {@link PGPSessionKeyEncryptedData}, where the caller
-	 * states which kind of session key it holds.
-	 *
-	 * @return true if a quick check mismatch should be reported, false if it should be ignored.
-	 */
+	/// <summary>
+	/// Whether the legacy CFB "quick check" on the two repeated prefix bytes of a SEIPD v1 (or SED)
+	/// packet is applied when this data is decrypted. Reporting a mismatch is what lets a wrong
+	/// passphrase be detected - and the stream rewound to try the next SKESK packet - so the
+	/// password-based path keeps it, while a session key recovered from a public key operation
+	/// suppresses it: there the report is the Mister-Zuccherato oracle on the CFB prefix and the MDC
+	/// is the integrity check. Overridden by <see cref="PgpSessionKeyEncryptedData"/>, where the caller
+	/// states which kind of session key it holds.
+	/// </summary>
+	/// <returns>true if a quick check mismatch should be reported, false if it should be ignored.</returns>
 	protected virtual bool UseQuickCheck() {
 		return true;
 	}

@@ -6,11 +6,11 @@ using Asn1Object = Org.BouncyCastle.Asn1.Asn1Object;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * POPODecKeyChallContent ::= SEQUENCE OF Challenge
- * -- One Challenge per encryption key certification request (in the
- * -- same order as these requests appear in CertReqMessages).
- */
+/// <summary>
+/// POPODecKeyChallContent ::= SEQUENCE OF Challenge
+/// -- One Challenge per encryption key certification request (in the
+/// -- same order as these requests appear in CertReqMessages).
+/// </summary>
 public partial class PopoDecKeyChallContent : Asn1Encodable {
 	private readonly Asn1Sequence content;
 

@@ -10,20 +10,22 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * GenMsg:    {id-it 20}, RootCaCertValue | &lt; absent &gt;
- * GenRep:    {id-it 18}, RootCaKeyUpdateContent | &lt; absent &gt;
- * <p>
- * RootCaCertValue ::= CMPCertificate
- * <p>
- * RootCaKeyUpdateValue ::= RootCaKeyUpdateContent
- * <p>
- * RootCaKeyUpdateContent ::= SEQUENCE {
- * newWithNew       CMPCertificate,
- * newWithOld   [0] CMPCertificate OPTIONAL,
- * oldWithNew   [1] CMPCertificate OPTIONAL
- * }
- */
+/// <summary>
+/// GenMsg:    {id-it 20}, RootCaCertValue | &lt; absent &gt;
+/// GenRep:    {id-it 18}, RootCaKeyUpdateContent | &lt; absent &gt;
+/// </summary>
+/// <remarks>
+/// <para>
+/// RootCaCertValue ::= CMPCertificate
+/// </para><para>
+/// RootCaKeyUpdateValue ::= RootCaKeyUpdateContent
+/// </para><para>
+/// RootCaKeyUpdateContent ::= SEQUENCE {
+/// newWithNew       CMPCertificate,
+/// newWithOld   [0] CMPCertificate OPTIONAL,
+/// oldWithNew   [1] CMPCertificate OPTIONAL
+/// }</para>
+/// </remarks>
 public partial class RootCaKeyUpdateContent : Asn1Encodable {
 	private readonly CmpCertificate newWithNew;
 
@@ -51,7 +53,7 @@ public partial class RootCaKeyUpdateContent : Asn1Encodable {
 		newWithNew = CmpCertificate.GetInstance(encodable.Next());
 		int lastTagNo = -1;
 		while (encodable.HasNext()) {
-			Asn1TaggedObject ato = Asn1TaggedObject.GetInstance(encodable.Next(), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject ato = Asn1TaggedObject.GetInstance(encodable.Next(), IBerTags.ContextSpecific);
 			if (ato.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + ato.TagNo + "] repeated or out of order");
 			}

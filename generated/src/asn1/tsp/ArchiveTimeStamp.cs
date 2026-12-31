@@ -9,37 +9,20 @@ using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using Attributes = Org.BouncyCastle.Asn1.Cms.Attributes;
-using CmsObjectIdentifiers = Org.BouncyCastle.Asn1.Cms.CmsObjectIdentifiers;
+using ICmsObjectIdentifiers = Org.BouncyCastle.Asn1.Cms.ICmsObjectIdentifiers;
 using ContentInfo = Org.BouncyCastle.Asn1.Cms.ContentInfo;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 using SignedData = Org.BouncyCastle.Asn1.Cms.SignedData;
 
-/*
- * Implementation of the Archive Timestamp type defined in RFC4998.
- * @see <a href="https://tools.ietf.org/html/rfc4998">RFC 4998</a>
- * <p>
- * ASN.1 Archive Timestamp
- * <p>
- * ArchiveTimeStamp ::= SEQUENCE {
- * digestAlgorithm [Ø] AlgorithmIdentifier OPTIONAL,
- * attributes      [1] Attributes OPTIONAL,
- * reducedHashtree [2] SEQUENCE OF PartialHashtree OPTIONAL,
- * timeStamp       ContentInfo}
- * <p>
- * PartialHashtree ::= SEQUENCE OF OCTET STRING
- * <p>
- * Attributes ::= SET SIZE (1..MAX) OF Attribute
- */
+/// <summary>Implementation of the Archive Timestamp type defined in RFC4998.</summary>
+/// <seealso href="https://tools.ietf.org/html/rfc4998"/>
 public partial class ArchiveTimeStamp : Asn1Encodable {
-	/*
-	 * Return an ArchiveTimestamp from the given object.
-	 *
-	 * @param obj the object we want converted.
-	 * @return an ArchiveTimestamp instance, or null.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 */
+	/// <summary>Return an ArchiveTimestamp from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <returns>an ArchiveTimestamp instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static ArchiveTimeStamp GetInstance(object obj) {
 		if (obj is ArchiveTimeStamp) {
 			return (ArchiveTimeStamp)obj;
@@ -125,60 +108,62 @@ public partial class ArchiveTimeStamp : Asn1Encodable {
 		}
 	}
 
-	public virtual AlgorithmIdentifier GetDigestAlgorithmIdentifier() {
-		if (digestAlgorithm != null) {
-			return digestAlgorithm;
+	public virtual AlgorithmIdentifier DigestAlgorithmIdentifier {
+		get {
+			if (digestAlgorithm != null) {
+				return digestAlgorithm;
+			}
+			return GetTimeStampInfo().MessageImprint.HashAlgorithm;
 		}
-		return GetTimeStampInfo().MessageImprint.HashAlgorithm;
 	}
 
-	public virtual byte[] GetTimeStampDigestValue() {
-		return Org.BouncyCastle.Sharpen.NetTypes.ToBytes(GetTimeStampInfo().MessageImprint.HashedMessage);
+	public virtual byte[] TimeStampDigestValue {
+		get {
+			return Org.BouncyCastle.Sharpen.NetTypes.ToBytes(GetTimeStampInfo().MessageImprint.HashedMessage);
+		}
 	}
 
 	private TstInfo GetTimeStampInfo() {
-		if (!CmsObjectIdentifiers.SignedData.Equals(timeStamp.ContentType)) {
+		if (!ICmsObjectIdentifiers.SignedData.Equals(timeStamp.ContentType)) {
 			throw new System.InvalidOperationException("cannot identify algorithm identifier for digest");
 		}
 		SignedData tsData = SignedData.GetInstance(timeStamp.Content);
 		ContentInfo encapContentInfo = tsData.EncapContentInfo;
-		if (!PkcsObjectIdentifiers.IdCTTstInfo.Equals(encapContentInfo.ContentType)) {
+		if (!IPkcsObjectIdentifiers.IdCTTstInfo.Equals(encapContentInfo.ContentType)) {
 			throw new System.InvalidOperationException("cannot parse time stamp");
 		}
 		Asn1OctetString encapContent = Asn1OctetString.GetInstance(encapContentInfo.Content);
 		return TstInfo.GetInstance(encapContent.GetOctets());
 	}
 
-	/*
-	 * Return the contents of the digestAlgorithm field - null if not set.
-	 *
-	 * @return the contents of the digestAlgorithm field, or null if not set.
-	 */
+	/// <summary>Return the contents of the digestAlgorithm field - null if not set.</summary>
+	/// <returns>the contents of the digestAlgorithm field, or null if not set.</returns>
 	public virtual AlgorithmIdentifier GetDigestAlgorithm() {
 		return digestAlgorithm;
 	}
 
-	/*
-	 * Return the first node in the reduced hash tree which contains the leaf node.
-	 *
-	 * @return the node containing the data hashes, null if no reduced hash tree is present.
-	 */
-	public virtual PartialHashtree GetHashTreeLeaf() {
-		if (reducedHashTree == null) {
-			return null;
+	/// <summary>Return the first node in the reduced hash tree which contains the leaf node.</summary>
+	/// <value>the node containing the data hashes, null if no reduced hash tree is present.</value>
+	public virtual PartialHashtree HashTreeLeaf {
+		get {
+			if (reducedHashTree == null) {
+				return null;
+			}
+			return PartialHashtree.GetInstance(reducedHashTree.GetObjectAt(0));
 		}
-		return PartialHashtree.GetInstance(reducedHashTree.GetObjectAt(0));
 	}
 
-	public virtual PartialHashtree[] GetReducedHashTree() {
-		if (reducedHashTree == null) {
-			return null;
+	public virtual PartialHashtree[] ReducedHashTree {
+		get {
+			if (reducedHashTree == null) {
+				return null;
+			}
+			PartialHashtree[] rv = new PartialHashtree[reducedHashTree.Count];
+			for (int i = 0; i != rv.Length; i++) {
+				rv[i] = PartialHashtree.GetInstance(reducedHashTree.GetObjectAt(i));
+			}
+			return rv;
 		}
-		PartialHashtree[] rv = new PartialHashtree[reducedHashTree.Count];
-		for (int i = 0; i != rv.Length; i++) {
-			rv[i] = PartialHashtree.GetInstance(reducedHashTree.GetObjectAt(i));
-		}
-		return rv;
 	}
 
 	public virtual ContentInfo TimeStamp {

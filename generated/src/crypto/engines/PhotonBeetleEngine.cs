@@ -4,13 +4,13 @@ using Org.BouncyCastle.Sharpen;
 using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using PhotonBeetleDigest = Org.BouncyCastle.Crypto.Digests.PhotonBeetleDigest;
 
-/*
- * Photon-Beetle, <a href="https://www.isical.ac.in/~lightweight/beetle/"></a>
- * https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/photon-beetle-spec-final.pdf
- * <p>
- * Photon-Beetle with reference to C Reference Impl from: https://github.com/PHOTON-Beetle/Software
- * </p>
- */
+/// <summary>
+/// Photon-Beetle, <see href="https://www.isical.ac.in/~lightweight/beetle/"></see>
+/// https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/photon-beetle-spec-final.pdf
+/// </summary>
+/// <remarks>
+/// Photon-Beetle with reference to C Reference Impl from: https://github.com/PHOTON-Beetle/Software
+/// </remarks>
 public partial class PhotonBeetleEngine : AeadBaseEngine {
 	public partial class PhotonBeetleParameters : Org.BouncyCastle.Sharpen.Enum {
 		public static readonly PhotonBeetleParameters pb32 = (PhotonBeetleParameters)new PhotonBeetleParameters().Init("pb32", 0);
@@ -105,7 +105,7 @@ public partial class PhotonBeetleEngine : AeadBaseEngine {
 	}
 
 	protected override void ProcessFinalAAD() {
-		int aadLen = aadOperator.GetLen();
+		int aadLen = aadOperator.Len;
 		if (aadLen != 0) {
 			if (m_aadPos != 0) {
 				PhotonPermutation(state);
@@ -115,7 +115,7 @@ public partial class PhotonBeetleEngine : AeadBaseEngine {
 					// ozs
 				}
 			}
-			state[STATE_INBYTES - 1] = unchecked((byte)(state[STATE_INBYTES - 1] ^ ((sbyte)Select(dataOperator.GetLen() - (forEncryption ? 0 : MAC_SIZE) > 0, ((aadLen % BlockSize) == 0), unchecked((byte)(3)), unchecked((byte)(4))) << LAST_THREE_BITS_OFFSET)));
+			state[STATE_INBYTES - 1] = unchecked((byte)(state[STATE_INBYTES - 1] ^ ((sbyte)Select(dataOperator.Len - (forEncryption ? 0 : MAC_SIZE) > 0, ((aadLen % BlockSize) == 0), unchecked((byte)(3)), unchecked((byte)(4))) << LAST_THREE_BITS_OFFSET)));
 		}
 	}
 
@@ -130,10 +130,10 @@ public partial class PhotonBeetleEngine : AeadBaseEngine {
 	}
 
 	protected override void ProcessFinalBlock(byte[] output, int outOff) {
-		int len = dataOperator.GetLen() - (forEncryption ? 0 : MAC_SIZE);
+		int len = dataOperator.Len - (forEncryption ? 0 : MAC_SIZE);
 		int bufferLen = m_bufPos;
 		// - (forEncryption ? 0 : MAC_SIZE);
-		int aadLen = aadOperator.GetLen();
+		int aadLen = aadOperator.Len;
 		if (aadLen != 0 || len != 0) {
 			input_empty = false;
 		}

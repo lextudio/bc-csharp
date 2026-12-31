@@ -12,19 +12,19 @@ using ContentInfo = Org.BouncyCastle.Asn1.Cms.ContentInfo;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *      id-cmc-encryptedPOP OBJECT IDENTIFIER ::= {id-cmc 9}
- *
- *      EncryptedPOP ::= SEQUENCE {
- *              request       TaggedRequest,
- *              cms             ContentInfo,
- *              thePOPAlgID     AlgorithmIdentifier,
- *              witnessAlgID    AlgorithmIdentifier,
- *              witness         OCTET STRING
- *      }
- * </pre>
- */
+/// <summary>
+/// <code>
+///      id-cmc-encryptedPOP OBJECT IDENTIFIER ::= {id-cmc 9}
+///
+///      EncryptedPOP ::= SEQUENCE {
+///              request       TaggedRequest,
+///              cms             ContentInfo,
+///              thePOPAlgID     AlgorithmIdentifier,
+///              witnessAlgID    AlgorithmIdentifier,
+///              witness         OCTET STRING
+///      }
+/// </code>
+/// </summary>
 public partial class EncryptedPop : Asn1Encodable {
 	private readonly TaggedRequest request;
 
@@ -65,24 +65,32 @@ public partial class EncryptedPop : Asn1Encodable {
 		return null;
 	}
 
-	public virtual TaggedRequest GetRequest() {
-		return request;
+	public virtual TaggedRequest Request {
+		get {
+			return request;
+		}
 	}
 
-	public virtual ContentInfo GetCms() {
-		return cms;
+	public virtual ContentInfo Cms {
+		get {
+			return cms;
+		}
 	}
 
 	public virtual AlgorithmIdentifier GetThePOPAlgID() {
 		return thePOPAlgID;
 	}
 
-	public virtual AlgorithmIdentifier GetWitnessAlgID() {
-		return witnessAlgID;
+	public virtual AlgorithmIdentifier WitnessAlgID {
+		get {
+			return witnessAlgID;
+		}
 	}
 
-	public virtual byte[] GetWitness() {
-		return Arrays.Clone(witness);
+	public virtual byte[] Witness {
+		get {
+			return Arrays.Clone(witness);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

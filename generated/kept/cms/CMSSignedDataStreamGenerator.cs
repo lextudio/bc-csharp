@@ -55,8 +55,8 @@ namespace Org.BouncyCastle.Cms
             private readonly SignerIdentifier m_signerID;
             private readonly AlgorithmIdentifier m_digAlgID;
             private readonly DerObjectIdentifier m_sigAlgOid;
-            private readonly CmsAttributeTableGenerator m_sAttrGen;
-            private readonly CmsAttributeTableGenerator m_unsAttrGen;
+            private readonly ICmsAttributeTableGenerator m_sAttrGen;
+            private readonly ICmsAttributeTableGenerator m_unsAttrGen;
             private readonly string m_encName;
             private readonly ISigner m_signer;
 
@@ -66,8 +66,8 @@ namespace Org.BouncyCastle.Cms
                 SignerIdentifier signerID,
                 DerObjectIdentifier digAlgOid,
                 DerObjectIdentifier sigAlgOid,
-                CmsAttributeTableGenerator sAttrGen,
-                CmsAttributeTableGenerator unsAttrGen)
+                ICmsAttributeTableGenerator sAttrGen,
+                ICmsAttributeTableGenerator unsAttrGen)
             {
                 var encName = CmsSignedHelper.GetEncryptionAlgName(sigAlgOid);
                 string digestName = CmsSignedHelper.GetDigestAlgName(digAlgOid);
@@ -161,7 +161,7 @@ namespace Org.BouncyCastle.Cms
 
                         if (contentType == null) //counter signature
                         {
-                            signed = signed?.Remove(CmsAttributes.ContentType);
+                            signed = signed?.Remove(ICmsAttributes.ContentType);
                         }
 
                         signedAttrs = m_outer.GetAttributeSet(signed);
@@ -197,9 +197,9 @@ namespace Org.BouncyCastle.Cms
                     if (m_sAttrGen == null)
                     {
                         // RFC 8419, Section 3.2 - needs to be shake-256, not shake-256-len
-                        if (EdECObjectIdentifiers.id_Ed448.Equals(sigAlgID.Algorithm))
+                        if (IEdECObjectIdentifiers.id_Ed448.Equals(sigAlgID.Algorithm))
                         {
-                            digAlgID = new AlgorithmIdentifier(NistObjectIdentifiers.IdShake256);
+                            digAlgID = new AlgorithmIdentifier(INistObjectIdentifiers.IdShake256);
                         }
                     }
 
@@ -326,7 +326,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="signedAttrGenerator">Generator producing the signed attribute table.</param>
         /// <param name="unsignedAttrGenerator">Generator producing the unsigned attribute table.</param>
         public void AddSigner(AsymmetricKeyParameter privateKey, X509Certificate cert, string digestOid,
-            CmsAttributeTableGenerator signedAttrGenerator, CmsAttributeTableGenerator unsignedAttrGenerator)
+            ICmsAttributeTableGenerator signedAttrGenerator, ICmsAttributeTableGenerator unsignedAttrGenerator)
         {
             AddSigner(privateKey, cert, CmsSignedHelper.GetEncOid(privateKey, digestOid)?.GetID(), digestOid,
                 signedAttrGenerator, unsignedAttrGenerator);
@@ -342,8 +342,8 @@ namespace Org.BouncyCastle.Cms
         /// <param name="signedAttrGenerator">Generator producing the signed attribute table.</param>
         /// <param name="unsignedAttrGenerator">Generator producing the unsigned attribute table.</param>
         public void AddSigner(AsymmetricKeyParameter privateKey, X509Certificate cert, string encryptionOid,
-            string digestOid, CmsAttributeTableGenerator signedAttrGenerator,
-            CmsAttributeTableGenerator unsignedAttrGenerator)
+            string digestOid, ICmsAttributeTableGenerator signedAttrGenerator,
+            ICmsAttributeTableGenerator unsignedAttrGenerator)
         {
             DoAddSigner(privateKey, GetSignerIdentifier(cert), new DerObjectIdentifier(encryptionOid),
                 new DerObjectIdentifier(digestOid), signedAttrGenerator, unsignedAttrGenerator);
@@ -399,7 +399,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="signedAttrGenerator">Generator producing the signed attribute table.</param>
         /// <param name="unsignedAttrGenerator">Generator producing the unsigned attribute table.</param>
         public void AddSigner(AsymmetricKeyParameter privateKey, byte[] subjectKeyID, string digestOid,
-            CmsAttributeTableGenerator signedAttrGenerator, CmsAttributeTableGenerator unsignedAttrGenerator)
+            ICmsAttributeTableGenerator signedAttrGenerator, ICmsAttributeTableGenerator unsignedAttrGenerator)
         {
             AddSigner(privateKey, subjectKeyID, CmsSignedHelper.GetEncOid(privateKey, digestOid)?.GetID(), digestOid,
                 signedAttrGenerator, unsignedAttrGenerator);
@@ -415,8 +415,8 @@ namespace Org.BouncyCastle.Cms
         /// <param name="signedAttrGenerator">Generator producing the signed attribute table.</param>
         /// <param name="unsignedAttrGenerator">Generator producing the unsigned attribute table.</param>
         public void AddSigner(AsymmetricKeyParameter privateKey, byte[] subjectKeyID, string encryptionOid,
-            string digestOid, CmsAttributeTableGenerator signedAttrGenerator,
-            CmsAttributeTableGenerator unsignedAttrGenerator)
+            string digestOid, ICmsAttributeTableGenerator signedAttrGenerator,
+            ICmsAttributeTableGenerator unsignedAttrGenerator)
         {
             DoAddSigner(privateKey, GetSignerIdentifier(subjectKeyID), new DerObjectIdentifier(encryptionOid),
                 new DerObjectIdentifier(digestOid), signedAttrGenerator, unsignedAttrGenerator);
@@ -424,7 +424,7 @@ namespace Org.BouncyCastle.Cms
 
         private void DoAddSigner(AsymmetricKeyParameter privateKey, SignerIdentifier signerIdentifier,
             DerObjectIdentifier encryptionOid, DerObjectIdentifier digestOid,
-            CmsAttributeTableGenerator signedAttrGenerator, CmsAttributeTableGenerator unsignedAttrGenerator)
+            ICmsAttributeTableGenerator signedAttrGenerator, ICmsAttributeTableGenerator unsignedAttrGenerator)
         {
             ConfigureDigest(digestOid);
 
@@ -457,7 +457,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="encapsulate">If <c>true</c>, a copy of the content is encapsulated in the signature.</param>
         /// <returns>A stream the content being signed is written to; close it to finalize the structure.</returns>
         public Stream Open(Stream outStream, bool encapsulate) =>
-            Open(outStream, contentType: CmsObjectIdentifiers.Data, encapsulate);
+            Open(outStream, contentType: ICmsObjectIdentifiers.Data, encapsulate);
 
         /// <summary>
         /// Opens a stream for generating a CMS SignedData object using the default content type "data", optionally
@@ -468,7 +468,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="dataOutputStream">An optional stream to copy the content being signed to; may be null.</param>
         /// <returns>A stream the content being signed is written to; close it to finalize the structure.</returns>
         public Stream Open(Stream outStream, bool encapsulate, Stream dataOutputStream) =>
-            Open(outStream, contentType: CmsObjectIdentifiers.Data, encapsulate, dataOutputStream);
+            Open(outStream, contentType: ICmsObjectIdentifiers.Data, encapsulate, dataOutputStream);
 
         /// <summary>
         /// Opens a stream for generating a CMS SignedData object with the given encapsulated content type.
@@ -530,15 +530,15 @@ namespace Org.BouncyCastle.Cms
 
             // ContentInfo
             BerSequenceGenerator sGen = new BerSequenceGenerator(outStream);
-            sGen.AddObject(CmsObjectIdentifiers.SignedData);
+            sGen.AddObject(ICmsObjectIdentifiers.SignedData);
 
             // SignedData
-            BerSequenceGenerator sigGen = new BerSequenceGenerator(sGen.GetRawOutputStream(), 0, true);
+            BerSequenceGenerator sigGen = new BerSequenceGenerator(sGen.RawOutputStream, 0, true);
             sigGen.AddObject(CalculateVersion(contentType));
             sigGen.AddObject(DerSet.Map(m_messageDigestOids, DigestAlgorithmFinder.Find));
 
             // EncapsulatedContentInfo
-            BerSequenceGenerator eciGen = new BerSequenceGenerator(sigGen.GetRawOutputStream());
+            BerSequenceGenerator eciGen = new BerSequenceGenerator(sigGen.RawOutputStream);
             eciGen.AddObject(contentType);
 
             // eContent [0] EXPLICIT OCTET STRING OPTIONAL
@@ -547,7 +547,7 @@ namespace Org.BouncyCastle.Cms
 
             if (encapsulate)
             {
-                ecGen = new BerOctetStringGenerator(eciGen.GetRawOutputStream(), 0, true);
+                ecGen = new BerOctetStringGenerator(eciGen.RawOutputStream, 0, true);
                 ecStream = ecGen.GetOctetOutputStream(_bufferSize);
             }
 
@@ -644,7 +644,7 @@ namespace Org.BouncyCastle.Cms
             if (attrCertV2Found)
                 return DerInteger.Four;
 
-            if (attrCertV1Found || !CmsObjectIdentifiers.Data.Equals(contentOid) ||
+            if (attrCertV1Found || !ICmsObjectIdentifiers.Data.Equals(contentOid) ||
                 CheckForVersion3(_signers, m_signerInfoGens))
             {
                 return DerInteger.Three;

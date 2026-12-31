@@ -28,43 +28,43 @@ namespace Org.BouncyCastle.Cms
 
         static CmsUtilities()
         {
-            DesAlgorithms.Add(OiwObjectIdentifiers.DesCbc);
-            DesAlgorithms.Add(Asn1.Pkcs.PkcsObjectIdentifiers.DesEde3Cbc);
-            DesAlgorithms.Add(Asn1.Pkcs.PkcsObjectIdentifiers.IdAlgCms3DesWrap);
+            DesAlgorithms.Add(IOiwObjectIdentifiers.DesCbc);
+            DesAlgorithms.Add(Asn1.Pkcs.IPkcsObjectIdentifiers.DesEde3Cbc);
+            DesAlgorithms.Add(Asn1.Pkcs.IPkcsObjectIdentifiers.IdAlgCms3DesWrap);
 
-            ECAlgorithms.Add(X9ObjectIdentifiers.DHSinglePassStdDHSha1KdfScheme);
-            ECAlgorithms.Add(SecObjectIdentifiers.dhSinglePass_stdDH_sha224kdf_scheme);
-            ECAlgorithms.Add(SecObjectIdentifiers.dhSinglePass_stdDH_sha256kdf_scheme);
-            ECAlgorithms.Add(SecObjectIdentifiers.dhSinglePass_stdDH_sha384kdf_scheme);
-            ECAlgorithms.Add(SecObjectIdentifiers.dhSinglePass_stdDH_sha512kdf_scheme);
-            ECAlgorithms.Add(X9ObjectIdentifiers.DHSinglePassCofactorDHSha1KdfScheme);
-            ECAlgorithms.Add(SecObjectIdentifiers.dhSinglePass_cofactorDH_sha224kdf_scheme);
-            ECAlgorithms.Add(SecObjectIdentifiers.dhSinglePass_cofactorDH_sha256kdf_scheme);
-            ECAlgorithms.Add(SecObjectIdentifiers.dhSinglePass_cofactorDH_sha384kdf_scheme);
-            ECAlgorithms.Add(SecObjectIdentifiers.dhSinglePass_cofactorDH_sha512kdf_scheme);
+            ECAlgorithms.Add(IX9ObjectIdentifiers.DHSinglePassStdDHSha1KdfScheme);
+            ECAlgorithms.Add(ISecObjectIdentifiers.dhSinglePass_stdDH_sha224kdf_scheme);
+            ECAlgorithms.Add(ISecObjectIdentifiers.dhSinglePass_stdDH_sha256kdf_scheme);
+            ECAlgorithms.Add(ISecObjectIdentifiers.dhSinglePass_stdDH_sha384kdf_scheme);
+            ECAlgorithms.Add(ISecObjectIdentifiers.dhSinglePass_stdDH_sha512kdf_scheme);
+            ECAlgorithms.Add(IX9ObjectIdentifiers.DHSinglePassCofactorDHSha1KdfScheme);
+            ECAlgorithms.Add(ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha224kdf_scheme);
+            ECAlgorithms.Add(ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha256kdf_scheme);
+            ECAlgorithms.Add(ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha384kdf_scheme);
+            ECAlgorithms.Add(ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha512kdf_scheme);
 
-            GostAlgorithms.Add(CryptoProObjectIdentifiers.GostR3410x2001CryptoProESDH);
-            GostAlgorithms.Add(RosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_256);
-            GostAlgorithms.Add(RosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_512);
+            GostAlgorithms.Add(ICryptoProObjectIdentifiers.GostR3410x2001CryptoProESDH);
+            GostAlgorithms.Add(IRosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_256);
+            GostAlgorithms.Add(IRosstandartObjectIdentifiers.id_tc26_agreement_gost_3410_12_512);
 
-            HkdfAlgorithms.Add(Asn1.Pkcs.PkcsObjectIdentifiers.dhSinglePass_stdDH_hkdf_sha256_scheme);
-            HkdfAlgorithms.Add(Asn1.Pkcs.PkcsObjectIdentifiers.dhSinglePass_stdDH_hkdf_sha384_scheme);
-            HkdfAlgorithms.Add(Asn1.Pkcs.PkcsObjectIdentifiers.dhSinglePass_stdDH_hkdf_sha512_scheme);
+            HkdfAlgorithms.Add(Asn1.Pkcs.IPkcsObjectIdentifiers.dhSinglePass_stdDH_hkdf_sha256_scheme);
+            HkdfAlgorithms.Add(Asn1.Pkcs.IPkcsObjectIdentifiers.dhSinglePass_stdDH_hkdf_sha384_scheme);
+            HkdfAlgorithms.Add(Asn1.Pkcs.IPkcsObjectIdentifiers.dhSinglePass_stdDH_hkdf_sha512_scheme);
 
-            MqvAlgorithms.Add(X9ObjectIdentifiers.MqvSinglePassSha1KdfScheme);
-            MqvAlgorithms.Add(SecObjectIdentifiers.mqvSinglePass_sha224kdf_scheme);
-            MqvAlgorithms.Add(SecObjectIdentifiers.mqvSinglePass_sha256kdf_scheme);
-            MqvAlgorithms.Add(SecObjectIdentifiers.mqvSinglePass_sha384kdf_scheme);
-            MqvAlgorithms.Add(SecObjectIdentifiers.mqvSinglePass_sha512kdf_scheme);
+            MqvAlgorithms.Add(IX9ObjectIdentifiers.MqvSinglePassSha1KdfScheme);
+            MqvAlgorithms.Add(ISecObjectIdentifiers.mqvSinglePass_sha224kdf_scheme);
+            MqvAlgorithms.Add(ISecObjectIdentifiers.mqvSinglePass_sha256kdf_scheme);
+            MqvAlgorithms.Add(ISecObjectIdentifiers.mqvSinglePass_sha384kdf_scheme);
+            MqvAlgorithms.Add(ISecObjectIdentifiers.mqvSinglePass_sha512kdf_scheme);
         }
 
-        internal static byte[] GetByteArray(CmsProcessable content)
+        internal static byte[] GetByteArray(ICmsProcessable content)
         {
             if (content == null)
                 return Array.Empty<byte>();
 
             if (content is CmsProcessableByteArray byteArray)
-                return byteArray.GetByteArray();
+                return byteArray.ByteArray;
 
             using (var buf = new MemoryStream())
             {
@@ -111,7 +111,7 @@ namespace Org.BouncyCastle.Cms
         {
             builder.Add(signer.DigestAlgorithmID);
 
-            foreach (var counterSigner in signer.GetCounterSignatures())
+            foreach (var counterSigner in signer.CounterSignatures)
             {
                 builder.Add(counterSigner.DigestAlgorithmID);
             }
@@ -129,14 +129,14 @@ namespace Org.BouncyCastle.Cms
         internal static SignerIdentifier GetSignerIdentifier(byte[] subjectKeyIdentifier) =>
             new SignerIdentifier(new SubjectKeyIdentifier(subjectKeyIdentifier));
 
-        internal static Asn1.Cms.AttributeTable ParseAttributeTable(Asn1SetParser parser)
+        internal static Asn1.Cms.AttributeTable ParseAttributeTable(IAsn1SetParser parser)
         {
             Asn1EncodableVector v = new Asn1EncodableVector();
 
             IAsn1Convertible o;
             while ((o = parser.ReadObject()) != null)
             {
-                Asn1SequenceParser seq = (Asn1SequenceParser)o;
+                IAsn1SequenceParser seq = (IAsn1SequenceParser)o;
 
                 v.Add(seq.ToAsn1Object());
             }
@@ -258,7 +258,7 @@ namespace Org.BouncyCastle.Cms
 
         internal static void ValidateOtherRevocationInfo(OtherRevocationInfoFormat otherRevocationInfo)
         {
-            if (CmsObjectIdentifiers.id_ri_ocsp_response.Equals(otherRevocationInfo.InfoFormat))
+            if (ICmsObjectIdentifiers.id_ri_ocsp_response.Equals(otherRevocationInfo.InfoFormat))
             {
                 OcspResponse ocspResponse = OcspResponse.GetInstance(otherRevocationInfo.Info);
 
@@ -267,26 +267,26 @@ namespace Org.BouncyCastle.Cms
             }
         }
 
-        internal static CmsTypedData BindTypedData(DerObjectIdentifier contentType, CmsProcessable processable)
+        internal static ICmsTypedData BindTypedData(DerObjectIdentifier contentType, ICmsProcessable processable)
         {
             if (processable == null)
                 return new CmsAbsentContent(contentType);
 
-            if (processable is CmsTypedData cmsTypedData && cmsTypedData.ContentType.Equals(contentType))
+            if (processable is ICmsTypedData cmsTypedData && cmsTypedData.ContentType.Equals(contentType))
                 return cmsTypedData;
 
             return new CmsTypedProcessable(contentType, processable);
         }
 
-        internal static CmsTypedData GetTypedData(CmsProcessable processable) =>
-            GetTypedData(processable, CmsObjectIdentifiers.Data);
+        internal static ICmsTypedData GetTypedData(ICmsProcessable processable) =>
+            GetTypedData(processable, ICmsObjectIdentifiers.Data);
 
-        internal static CmsTypedData GetTypedData(CmsProcessable processable, DerObjectIdentifier defaultContentType)
+        internal static ICmsTypedData GetTypedData(ICmsProcessable processable, DerObjectIdentifier defaultContentType)
         {
             if (processable == null)
                 return new CmsAbsentContent(defaultContentType);
 
-            if (processable is CmsTypedData cmsTypedData)
+            if (processable is ICmsTypedData cmsTypedData)
                 return cmsTypedData;
 
             return new CmsTypedProcessable(defaultContentType, processable);
@@ -304,7 +304,7 @@ namespace Org.BouncyCastle.Cms
             Asn1EncodableVector recipientInfos, bool berEncodeRecipientSet)
         {
             recipientInfos.ToAsn1Set(useDer: !berEncodeRecipientSet, useDL: false)
-                .EncodeTo(authGen.GetRawOutputStream());
+                .EncodeTo(authGen.RawOutputStream);
         }
 
         internal static Asn1Object SafeAsn1FromByteArray(byte[] input)
@@ -383,7 +383,7 @@ namespace Org.BouncyCastle.Cms
             return new CmsProcessableByteArray(encryptedContentInfo.ContentType, content.GetOctets());
         }
 
-        internal static void AddAttributesToGenerator(BerSequenceGenerator seqGen, CmsAttributeTableGenerator attrGen,
+        internal static void AddAttributesToGenerator(BerSequenceGenerator seqGen, ICmsAttributeTableGenerator attrGen,
             int tagNo, Dictionary<CmsAttributeTableParameter, object> parameters)
         {
             if (attrGen != null)

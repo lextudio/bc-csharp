@@ -5,11 +5,11 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using MLDsaEngine = Org.BouncyCastle.Crypto.Signers.MLDsa.MLDsaEngine;
 
 public partial class MLDsaPrivateKeyParameters : MLDsaKeyParameters, Destroyable {
-	public const int BOTH = 2;
+	public const int Both = 2;
 
-	public const int SEED_ONLY = 0;
+	public const int SeedOnly = 0;
 
-	public const int EXPANDED_KEY = 1;
+	public const int ExpandedKey = 1;
 
 	internal readonly byte[] rho;
 
@@ -61,7 +61,7 @@ public partial class MLDsaPrivateKeyParameters : MLDsaKeyParameters, Destroyable
 		this.t0 = Arrays.Clone(t0);
 		this.t1 = Arrays.Clone(t1);
 		this.seed = Arrays.Clone(seed);
-		this.prefFormat = (seed != null) ? BOTH : EXPANDED_KEY;
+		this.prefFormat = (seed != null) ? Both : ExpandedKey;
 		this.hashCode = MLDsaPublicKeyParameters.HashCode(@params, this.rho);
 	}
 
@@ -111,7 +111,7 @@ public partial class MLDsaPrivateKeyParameters : MLDsaKeyParameters, Destroyable
 				throw new System.ArgumentException("passed in public key does not match private values");
 			}
 		}
-		this.prefFormat = (seed != null) ? BOTH : EXPANDED_KEY;
+		this.prefFormat = (seed != null) ? Both : ExpandedKey;
 		this.hashCode = MLDsaPublicKeyParameters.HashCode(@params, this.rho);
 	}
 
@@ -128,34 +128,37 @@ public partial class MLDsaPrivateKeyParameters : MLDsaKeyParameters, Destroyable
 		this.hashCode = @params.hashCode;
 	}
 
-	/* @deprecated Use {@link #withPreferredFormat(int)} instead. */
+	/// <remarks>Deprecated. Use <see cref="MLDsaPrivateKeyParameters.WithPreferredFormat"/> instead.</remarks>
 	public virtual MLDsaPrivateKeyParameters GetParametersWithFormat(int format) {
 		return WithPreferredFormat((global::Org.BouncyCastle.Crypto.Parameters.MLDsaPrivateKeyParameters.Format)(format));
 	}
 
-	/*
-	 * Return a copy of this key with the given preferred encoding format. The copy holds its own copy of the
-	 * key material, so destroying either object leaves the other usable.
-	 *
-	 * @param format the preferred format: {@link #BOTH}, {@link #SEED_ONLY} or {@link #EXPANDED_KEY}.
-	 * @return a new key object with the given preferred format.
-	 * @throws IllegalStateException if this key has been destroyed, or a seed format is asked for and there is no seed.
-	 */
+	/// <summary>
+	/// Return a copy of this key with the given preferred encoding format. The copy holds its own copy of the
+	/// key material, so destroying either object leaves the other usable.
+	/// </summary>
+	/// <param name="format">
+	/// the preferred format: <see cref="MLDsaPrivateKeyParameters.Both"/>, <see cref="MLDsaPrivateKeyParameters.SeedOnly"/> or <see cref="MLDsaPrivateKeyParameters.ExpandedKey"/>.
+	/// </param>
+	/// <returns>a new key object with the given preferred format.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalStateException</c> if this key has been destroyed, or a seed format is asked for and there is no seed.
+	/// </remarks>
 	public virtual MLDsaPrivateKeyParameters WithPreferredFormat(global::Org.BouncyCastle.Crypto.Parameters.MLDsaPrivateKeyParameters.Format format) {
 		int format_ = ((int)format);
 		if (destroyed) {
 			throw new System.InvalidOperationException("key destroyed");
 		}
 		switch (format_) {
-		case BOTH:
-		case SEED_ONLY:
+		case Both:
+		case SeedOnly:
 			{
 				if (this.seed == null) {
 					throw new System.InvalidOperationException("no seed available");
 				}
 				break;
 			}
-		case EXPANDED_KEY:
+		case ExpandedKey:
 			break;
 		default:
 			throw new System.ArgumentException("unknown format");
@@ -173,13 +176,14 @@ public partial class MLDsaPrivateKeyParameters : MLDsaKeyParameters, Destroyable
 		return CloneWithCheck(Arrays.Concatenate(new byte[][] { rho, k, tr, s1, s2, t0 }));
 	}
 
-	/*
-	 * Compare this key with another, in constant time over the expanded key. A destroyed key is only equal to
-	 * itself, and the preferred format and the presence of a seed are not compared.
-	 *
-	 * @param o the other object.
-	 * @return true if o is an ML-DSA private key with the same parameter set and expanded key, false otherwise.
-	 */
+	/// <summary>
+	/// Compare this key with another, in constant time over the expanded key. A destroyed key is only equal to
+	/// itself, and the preferred format and the presence of a seed are not compared.
+	/// </summary>
+	/// <param name="o">the other object.</param>
+	/// <returns>
+	/// true if o is an ML-DSA private key with the same parameter set and expanded key, false otherwise.
+	/// </returns>
 	public override bool Equals(object o) {
 		if ((object)o == (object)this) {
 			return true;
@@ -195,68 +199,84 @@ public partial class MLDsaPrivateKeyParameters : MLDsaKeyParameters, Destroyable
 		return false;
 	}
 
-	/*
-	 * Return a hash code from the public seed rho, matching the hash code of the corresponding public key. It is
-	 * fixed at construction, so it does not change when the key is destroyed.
-	 */
+	/// <summary>
+	/// Return a hash code from the public seed rho, matching the hash code of the corresponding public key. It is
+	/// fixed at construction, so it does not change when the key is destroyed.
+	/// </summary>
 	public override int GetHashCode() {
 		return hashCode;
 	}
 
-	public virtual byte[] GetK() {
-		return CloneWithCheck(k);
+	public virtual byte[] K {
+		get {
+			return CloneWithCheck(k);
+		}
 	}
 
-	/*
-	 * @deprecated Use {@link #getEncoded()} instead.
-	 */
+	/// <remarks>Deprecated. Use <see cref="MLDsaPrivateKeyParameters.GetEncoded"/> instead.</remarks>
 	public virtual byte[] GetPrivateKey() {
 		return GetEncoded();
 	}
 
-	public virtual byte[] GetPublicKeyEncoded() {
-		return CloneWithCheck(MLDsaPublicKeyParameters.GetEncoded(rho, t1));
+	public virtual byte[] PublicKeyEncoded {
+		get {
+			return CloneWithCheck(MLDsaPublicKeyParameters.GetEncoded(rho, t1));
+		}
 	}
 
 	public virtual byte[] GetSeed() {
 		return CloneWithCheck(seed);
 	}
 
-	public virtual MLDsaPublicKeyParameters GetPublicKey() {
-		if (this.t1 == null) {
-			return null;
+	public virtual MLDsaPublicKeyParameters PublicKey {
+		get {
+			if (this.t1 == null) {
+				return null;
+			}
+			return new MLDsaPublicKeyParameters(Parameters, rho, t1);
 		}
-		return new MLDsaPublicKeyParameters(Parameters, rho, t1);
 	}
 
-	public virtual byte[] GetRho() {
-		return CloneWithCheck(rho);
+	public virtual byte[] Rho {
+		get {
+			return CloneWithCheck(rho);
+		}
 	}
 
-	public virtual byte[] GetS1() {
-		return CloneWithCheck(s1);
+	public virtual byte[] S1 {
+		get {
+			return CloneWithCheck(s1);
+		}
 	}
 
-	public virtual byte[] GetS2() {
-		return CloneWithCheck(s2);
+	public virtual byte[] S2 {
+		get {
+			return CloneWithCheck(s2);
+		}
 	}
 
-	public virtual byte[] GetT0() {
-		return CloneWithCheck(t0);
+	public virtual byte[] T0 {
+		get {
+			return CloneWithCheck(t0);
+		}
 	}
 
-	public virtual byte[] GetT1() {
-		return CloneWithCheck(t1);
+	public virtual byte[] T1 {
+		get {
+			return CloneWithCheck(t1);
+		}
 	}
 
-	public virtual byte[] GetTr() {
-		return CloneWithCheck(tr);
+	public virtual byte[] Tr {
+		get {
+			return CloneWithCheck(tr);
+		}
 	}
 
-	/*
-	 * Zeroize the secret key material held by this object. Objects derived from this one, for example
-	 * through {@link #withPreferredFormat(int)}, hold their own copies and are not affected.
-	 */
+	/// <summary>
+	/// Zeroize the secret key material held by this object. Objects derived from this one, for example
+	/// through <see cref="MLDsaPrivateKeyParameters.WithPreferredFormat"/>, hold their own copies and are not affected.
+	/// </summary>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {

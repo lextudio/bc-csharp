@@ -10,30 +10,34 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 
-/*
- * The OtherName object.
- * <pre>
- * OtherName ::= SEQUENCE {
- *      type-id    OBJECT IDENTIFIER,
- *      value      [0] EXPLICIT ANY DEFINED BY type-id }
- * </pre>
- */
+/// <summary>The OtherName object.</summary>
+/// <remarks>
+/// <code>
+/// OtherName ::= SEQUENCE {
+///      type-id    OBJECT IDENTIFIER,
+///      value      [0] EXPLICIT ANY DEFINED BY type-id }
+/// </code>
+/// </remarks>
 public partial class OtherName : Asn1Encodable {
 	private readonly DerObjectIdentifier typeID;
 
 	private readonly Asn1Encodable value;
 
-	/*
-	 * OtherName factory method.
-	 * @param obj the object used to construct an instance of <code>
-	 * OtherName</code>. It must be an instance of <code>OtherName
-	 * </code> or <code>ASN1Sequence</code>.
-	 * @return the instance of <code>OtherName</code> built from the
-	 * supplied object.
-	 * @throws java.lang.IllegalArgumentException if the object passed
-	 * to the factory is not an instance of <code>OtherName</code> or something that
-	 * can be converted into an appropriate <code>ASN1Sequence</code>.
-	 */
+	/// <summary>OtherName factory method.</summary>
+	/// <param name="obj">
+	/// the object used to construct an instance of <c>
+	/// OtherName</c>. It must be an instance of <c>OtherName
+	/// </c> or <c>ASN1Sequence</c>.
+	/// </param>
+	/// <returns>
+	/// the instance of <c>OtherName</c> built from the
+	/// supplied object.
+	/// </returns>
+	/// <remarks>
+	/// Throws <c>java.lang.IllegalArgumentException</c> if the object passed
+	/// to the factory is not an instance of <c>OtherName</c> or something that
+	/// can be converted into an appropriate <c>ASN1Sequence</c>.
+	/// </remarks>
 	public static OtherName GetInstance(object obj) {
 		if (obj is OtherName) {
 			return (OtherName)obj;
@@ -44,11 +48,9 @@ public partial class OtherName : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Base constructor.
-	 * @param typeID the type of the other name.
-	 * @param value the ANY object that represents the value.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="typeID">the type of the other name.</param>
+	/// <param name="value">the ANY object that represents the value.</param>
 	public OtherName(DerObjectIdentifier typeID, Asn1Encodable value) {
 		this.typeID = typeID;
 		this.value = value;
@@ -59,7 +61,7 @@ public partial class OtherName : Asn1Encodable {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		this.typeID = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
-		this.value = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.CONTEXT_SPECIFIC, 0).GetExplicitBaseObject();
+		this.value = Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0).ExplicitBaseObject;
 	}
 
 	public virtual DerObjectIdentifier TypeID {

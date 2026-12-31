@@ -184,11 +184,11 @@ public partial class MLKemEngine {
 	}
 
 	internal static void Hash_G(byte[] input, byte[] output) {
-		ImplDigest(new Sha3Digest(512, CryptoServicePurpose.INTERNAL), input, 0, input.Length, output, 0);
+		ImplDigest(new Sha3Digest(512, CryptoServicePurpose.Internal), input, 0, input.Length, output, 0);
 	}
 
 	private static void Hash_H(byte[] inBuf, int inOff, int inLen, byte[] outBuf, int outOff) {
-		ImplDigest(new Sha3Digest(256, CryptoServicePurpose.INTERNAL), inBuf, inOff, inLen, outBuf, outOff);
+		ImplDigest(new Sha3Digest(256, CryptoServicePurpose.Internal), inBuf, inOff, inLen, outBuf, outOff);
 	}
 
 	private static void ImplDigest(Sha3Digest digest, byte[] inBuf, int inOff, int inLen, byte[] outBuf, int outOff) {
@@ -232,7 +232,7 @@ public partial class MLKemEngine {
 		{
 			byte[] implicit_rejection = new byte[SharedSecretBytes];
 			// J(z||c)
-			ShakeDigest xof = new ShakeDigest(256, CryptoServicePurpose.INTERNAL);
+			ShakeDigest xof = new ShakeDigest(256, CryptoServicePurpose.Internal);
 			xof.BlockUpdate(decapKey, SecretKeyBytes_ - SymBytes, SymBytes);
 			xof.BlockUpdate(cipherText, 0, CipherTextBytes_);
 			xof.OutputFinal(implicit_rejection, 0, SharedSecretBytes);

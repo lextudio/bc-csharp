@@ -5,12 +5,8 @@ using Bytes = Org.BouncyCastle.Utilities.Bytes;
 using CryptoServicePurpose = Org.BouncyCastle.Crypto.CryptoServicePurpose;
 using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 
-/*
- * Haraka-256 v2, https://eprint.iacr.org/2016/098.pdf
- * <p>
- * Haraka256-256 with reference to Python Reference Impl from: https://github.com/kste/haraka
- * </p>
- */
+/// <summary>Haraka-256 v2, https://eprint.iacr.org/2016/098.pdf</summary>
+/// <remarks>Haraka256-256 with reference to Python Reference Impl from: https://github.com/kste/haraka</remarks>
 public partial class Haraka256Digest : HarakaBase {
 	private void Mix256(byte[][] s1, byte[][] s2) {
 		JavaSystem.Arraycopy(s1[0], 0, s2[0], 0, 4);
@@ -55,7 +51,7 @@ public partial class Haraka256Digest : HarakaBase {
 		Mix256(s1, s2);
 		Bytes.Xor(16, s2[0], 0, msg, 0, @out, outOff);
 		Bytes.Xor(16, s2[1], 0, msg, 16, @out, outOff + 16);
-		return HarakaBase.DIGEST_SIZE;
+		return HarakaBase.DigestSize;
 	}
 
 	private readonly byte[] buffer;
@@ -64,7 +60,7 @@ public partial class Haraka256Digest : HarakaBase {
 
 	private readonly CryptoServicePurpose purpose;
 
-	public Haraka256Digest() : this(CryptoServicePurpose.ANY) {
+	public Haraka256Digest() : this(CryptoServicePurpose.Any) {
 	}
 
 	public Haraka256Digest(CryptoServicePurpose purpose) {

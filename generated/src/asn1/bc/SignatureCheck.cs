@@ -13,17 +13,17 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using X509CertificateStructure = Org.BouncyCastle.Asn1.X509.X509CertificateStructure;
 
-/*
- * <pre>
- * SignatureCheck ::= SEQUENCE {
- *        signatureAlgorithm   AlgorithmIdentifier,
- *        certificates         [0] EXPLICIT Certificates OPTIONAL,
- *        signatureValue       BIT STRING
- * }
- *
- * Certificates ::= SEQUENCE OF Certificate
- * </pre>
- */
+/// <summary>
+/// <code>
+/// SignatureCheck ::= SEQUENCE {
+///        signatureAlgorithm   AlgorithmIdentifier,
+///        certificates         [0] EXPLICIT Certificates OPTIONAL,
+///        signatureValue       BIT STRING
+/// }
+///
+/// Certificates ::= SEQUENCE OF Certificate
+/// </code>
+/// </summary>
 public partial class SignatureCheck : Asn1Encodable {
 	private readonly AlgorithmIdentifier signatureAlgorithm;
 
@@ -78,8 +78,10 @@ public partial class SignatureCheck : Asn1Encodable {
 		return null;
 	}
 
-	public virtual DerBitString GetSignature() {
-		return new DerBitString(signatureValue.GetBytes(), signatureValue.PadBits);
+	public virtual DerBitString Signature {
+		get {
+			return new DerBitString(signatureValue.Bytes, signatureValue.PadBits);
+		}
 	}
 
 	public virtual AlgorithmIdentifier GetSignatureAlgorithm() {

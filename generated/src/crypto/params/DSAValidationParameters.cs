@@ -25,8 +25,10 @@ public partial class DsaValidationParameters {
 		}
 	}
 
-	public virtual byte[] GetSeed() {
-		return Arrays.Clone(seed);
+	public virtual byte[] Seed {
+		get {
+			return Arrays.Clone(seed);
+		}
 	}
 
 	public virtual int UsageIndex {

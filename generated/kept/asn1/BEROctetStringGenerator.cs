@@ -29,9 +29,10 @@ namespace Org.BouncyCastle.Asn1
 
         /// <remarks>The caller is responsible for disposing the returned <see cref="Stream"/> before disposing
         /// this generator.</remarks>
-        public Stream GetOctetOutputStream()
-        {
-            return GetOctetOutputStream(new byte[1000]); // limit for CER encoding.
+        public Stream OctetOutputStream {
+        	get {
+	            return GetOctetOutputStream(new byte[1000]); // limit for CER encoding.
+	        }
         }
 
         /// <remarks>The caller is responsible for disposing the returned <see cref="Stream"/> before disposing
@@ -39,7 +40,7 @@ namespace Org.BouncyCastle.Asn1
         public Stream GetOctetOutputStream(int bufSize)
         {
             return bufSize < 1
-                ? GetOctetOutputStream()
+                ? OctetOutputStream
                 : GetOctetOutputStream(new byte[bufSize]);
         }
 
@@ -47,7 +48,7 @@ namespace Org.BouncyCastle.Asn1
         /// this generator.</remarks>
         public Stream GetOctetOutputStream(byte[] buf)
         {
-            return new BufferedBerOctetStream(GetRawOutputStream(), buf);
+            return new BufferedBerOctetStream(RawOutputStream, buf);
         }
 
         private class BufferedBerOctetStream

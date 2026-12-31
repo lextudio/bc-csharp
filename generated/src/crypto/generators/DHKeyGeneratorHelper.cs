@@ -19,12 +19,12 @@ internal partial class DHKeyGeneratorHelper {
 	private DHKeyGeneratorHelper() {
 	}
 
-	/*
-	 * Refuse a private value length l below twice the security strength of p (SP 800-56A Rev3 sec. 5.6.1.1's 2s
-	 * floor), unless {@link Properties#DH_ALLOW_SHORT_PRIVATE_VALUE} is set. l may come with parameters chosen by
-	 * someone else, and an l-bit private value can be recovered with about 2^(l/2) work. See
-	 * {@link #securityStrengthFor(BigInteger)} for the strength used.
-	 */
+	/// <summary>
+	/// Refuse a private value length l below twice the security strength of p (SP 800-56A Rev3 sec. 5.6.1.1's 2s
+	/// floor), unless <see cref="Properties.DHAllowShortPrivateValue"/> is set. l may come with parameters chosen by
+	/// someone else, and an l-bit private value can be recovered with about 2^(l/2) work. See
+	/// <c>securityStrengthFor(BigInteger)</c> for the strength used.
+	/// </summary>
 	internal static void CheckPrivateValueLength(BigInteger p, int l) {
 		if (l != 0) {
 			int minL = 2 * SecurityStrengthFor(p);
@@ -34,12 +34,12 @@ internal partial class DHKeyGeneratorHelper {
 		}
 	}
 
-	/*
-	 * The security strength s of p, in bits. From 4096 bits up this follows the strengths SP 800-56A Rev3 Appendix D
-	 * assigns the safe-prime groups (152, 176 and 200 bits for 4096, 6144 and 8192-bit p, the values DHStandardGroups
-	 * uses for l), applied as steps to any p of at least that size, which is BC's extension of the table; otherwise,
-	 * and where it is higher, the SP 800-57 strength.
-	 */
+	/// <summary>
+	/// The security strength s of p, in bits. From 4096 bits up this follows the strengths SP 800-56A Rev3 Appendix D
+	/// assigns the safe-prime groups (152, 176 and 200 bits for 4096, 6144 and 8192-bit p, the values DHStandardGroups
+	/// uses for l), applied as steps to any p of at least that size, which is BC's extension of the table; otherwise,
+	/// and where it is higher, the SP 800-57 strength.
+	/// </summary>
 	internal static int SecurityStrengthFor(BigInteger p) {
 		int pBits = p.BitLength();
 		int s = ConstraintUtils.BitsOfSecurityFor(p);
@@ -82,12 +82,11 @@ internal partial class DHKeyGeneratorHelper {
 		}
 	}
 
-	/*
-	 * Generate a private value x and public value y, redrawing x while y falls outside [2, p - 2] (an x that is a
-	 * multiple of ord(g), or ord(g)/2). The redraw is skipped for a g itself outside [2, p - 2], where no x helps.
-	 *
-	 * @return {x, y}
-	 */
+	/// <summary>
+	/// Generate a private value x and public value y, redrawing x while y falls outside [2, p - 2] (an x that is a
+	/// multiple of ord(g), or ord(g)/2). The redraw is skipped for a g itself outside [2, p - 2], where no x helps.
+	/// </summary>
+	/// <returns>{x, y}</returns>
 	internal virtual BigInteger[] CalculateKeyPair(DHParameters dhParams, SecureRandom random) {
 		BigInteger p = dhParams.P;
 		BigInteger pSub2 = p.Subtract(TWO);

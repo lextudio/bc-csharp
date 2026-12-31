@@ -15,6 +15,6 @@ namespace Org.BouncyCastle.Asn1.Ocsp
             new BasicOcspResponse(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
 
         /// <summary>Return the signature octets.</summary>
-        public byte[] GetSignatureOctets() => signature.GetOctets();
+        public byte[] SignatureOctets => signature.Octets;
     }
 }

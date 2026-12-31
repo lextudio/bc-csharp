@@ -4,12 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using IKeyFingerPrintCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IKeyFingerPrintCalculator;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 
-/*
- * GnuPG keybox blob.
- * Based on:
- *
- * @see <a href="https://git.gnupg.org/cgi-bin/gitweb.cgi?p=gnupg.git;a=blob;f=kbx/keybox-blob.c;hb=HEAD"></a>
- */
+/// <summary>
+/// GnuPG keybox blob.
+/// Based on:
+/// </summary>
+/// <seealso href="https://git.gnupg.org/cgi-bin/gitweb.cgi?p=gnupg.git;a=blob;f=kbx/keybox-blob.c;hb=HEAD"/>
 public partial class Blob {
 	protected static readonly byte[] magicBytes = Strings.ToByteArray("KBXf");
 
@@ -29,14 +28,12 @@ public partial class Blob {
 		this.version = version;
 	}
 
-	/*
-	 * Return an instance of a blob from the source.
-	 * Will return null if no more blobs exist.
-	 *
-	 * @param source The source, KeyBoxByteBuffer, ByteBuffer, byte[], InputStream or File.
-	 * @return
-	 * @throws Exception
-	 */
+	/// <summary>
+	/// Return an instance of a blob from the source.
+	/// Will return null if no more blobs exist.
+	/// </summary>
+	/// <param name="source">The source, KeyBoxByteBuffer, ByteBuffer, byte[], InputStream or File.</param>
+	/// <remarks>Throws <c>Exception</c></remarks>
 	internal static Blob GetInstance(object source, IKeyFingerPrintCalculator keyFingerPrintCalculator, IBlobVerifier blobVerifier) {
 		if (source == null) {
 			throw new System.ArgumentException("Cannot take get instance of null");
@@ -81,7 +78,9 @@ public partial class Blob {
 		return type;
 	}
 
-	public virtual int GetVersion() {
-		return version;
+	public virtual int Version {
+		get {
+			return version;
+		}
 	}
 }

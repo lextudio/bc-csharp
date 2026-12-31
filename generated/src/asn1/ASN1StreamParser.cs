@@ -2,9 +2,9 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A parser for ASN.1 streams which also returns, where possible, parsers for the objects it encounters.
- */
+/// <summary>
+/// A parser for ASN.1 streams which also returns, where possible, parsers for the objects it encounters.
+/// </summary>
 public partial class Asn1StreamParser {
 	internal static Asn1StreamParser CreateSubParser(InputStream sub, int parentDepth, int limit, byte[] tmp) {
 		return new Asn1StreamParser(sub, StreamUtil.DecrementDepth(parentDepth), limit, tmp);
@@ -52,12 +52,12 @@ public partial class Asn1StreamParser {
 		int tagNo = Asn1InputStream.ReadTagNumber(_in, tagHdr);
 		long length = Asn1InputStream.ReadLongLength(_in);
 		if (length < 0) {
-			if (0 == (tagHdr & IBerTags.CONSTRUCTED)) {
+			if (0 == (tagHdr & IBerTags.Constructed)) {
 				throw new System.IO.IOException("indefinite-length primitive encoding encountered");
 			}
 			IndefiniteLengthInputStream indIn = new IndefiniteLengthInputStream(_in, _limit);
 			Asn1StreamParser sp = CreateSubParser(indIn, _depth, _limit, tmp);
-			int tagClass = tagHdr & IBerTags.PRIVATE;
+			int tagClass = tagHdr & IBerTags.Private;
 			if (0 != tagClass) {
 				return new BerTaggedObjectParser(tagClass, tagNo, sp);
 			}
@@ -68,13 +68,13 @@ public partial class Asn1StreamParser {
 			// the limit only bounds materialization, so the cast below cannot lose magnitude.
 			int subLimit = (int)JavaMath.Min(_limit, length);
 			DefiniteLengthInputStream defIn = new DefiniteLengthInputStream(_in, length, subLimit);
-			if (0 == (tagHdr & IBerTags.FLAGS)) {
+			if (0 == (tagHdr & IBerTags.Flags)) {
 				return ParseImplicitPrimitive(tagNo, defIn);
 			}
 			Asn1StreamParser sp = CreateSubParser(defIn, _depth, subLimit, tmp);
-			int tagClass = tagHdr & IBerTags.PRIVATE;
+			int tagClass = tagHdr & IBerTags.Private;
 			if (0 != tagClass) {
-				bool isConstructed = (tagHdr & IBerTags.CONSTRUCTED) != 0;
+				bool isConstructed = (tagHdr & IBerTags.Constructed) != 0;
 				return new DLTaggedObjectParser(tagClass, tagNo, isConstructed, sp);
 			}
 			return sp.ParseImplicitConstructedDL(tagNo);
@@ -97,18 +97,18 @@ public partial class Asn1StreamParser {
 
 	internal virtual IAsn1Convertible ParseImplicitConstructedDL(int univTagNo) {
 		switch (univTagNo) {
-		case IBerTags.BIT_STRING:
+		case IBerTags.BitString:
 			// TODO[asn1] DLConstructedBitStringParser
 			return new BerBitStringParser(this);
-		case IBerTags.EXTERNAL:
+		case IBerTags.External:
 			// TODO[asn1] DLExternalParser
 			return new DerExternalParser(this);
-		case IBerTags.OCTET_STRING:
+		case IBerTags.OctetString:
 			// TODO[asn1] DLConstructedOctetStringParser
 			return new BerOctetStringParser(this);
-		case IBerTags.SET:
+		case IBerTags.Set:
 			return new DLSetParser(this);
-		case IBerTags.SEQUENCE:
+		case IBerTags.Sequence:
 			return new DLSequenceParser(this);
 		default:
 			// -DM toHexString
@@ -118,16 +118,16 @@ public partial class Asn1StreamParser {
 
 	internal virtual IAsn1Convertible ParseImplicitConstructedIL(int univTagNo) {
 		switch (univTagNo) {
-		case IBerTags.BIT_STRING:
+		case IBerTags.BitString:
 			return new BerBitStringParser(this);
-		case IBerTags.OCTET_STRING:
+		case IBerTags.OctetString:
 			return new BerOctetStringParser(this);
-		case IBerTags.EXTERNAL:
+		case IBerTags.External:
 			// TODO[asn1] BERExternalParser
 			return new DerExternalParser(this);
-		case IBerTags.SEQUENCE:
+		case IBerTags.Sequence:
 			return new BerSequenceParser(this);
-		case IBerTags.SET:
+		case IBerTags.Set:
 			return new BerSetParser(this);
 		default:
 			throw new Asn1Exception("unknown BER object encountered: 0x" + Integer.ToHexString(univTagNo));
@@ -141,15 +141,15 @@ public partial class Asn1StreamParser {
 	internal virtual IAsn1Convertible ParseImplicitPrimitive(int univTagNo, DefiniteLengthInputStream defIn) {
 		// Some primitive encodings can be handled by parsers too...
 		switch (univTagNo) {
-		case IBerTags.BIT_STRING:
+		case IBerTags.BitString:
 			return new DLBitStringParser(defIn);
-		case IBerTags.EXTERNAL:
+		case IBerTags.External:
 			throw new Asn1Exception("externals must use constructed encoding (see X.690 8.18)");
-		case IBerTags.OCTET_STRING:
+		case IBerTags.OctetString:
 			return new DerOctetStringParser(defIn);
-		case IBerTags.SET:
+		case IBerTags.Set:
 			throw new Asn1Exception("sequences must use constructed encoding (see X.690 8.9.1/8.10.1)");
-		case IBerTags.SEQUENCE:
+		case IBerTags.Sequence:
 			throw new Asn1Exception("sets must use constructed encoding (see X.690 8.11.1/8.12.1)");
 		}
 		StreamUtil.CheckLength(defIn.GetLongRemaining(), (long)defIn.Limit);
@@ -169,22 +169,22 @@ public partial class Asn1StreamParser {
 		if (tagHdr < 0) {
 			return null;
 		}
-		if ((tagHdr & ~IBerTags.CONSTRUCTED) != univTagNo) {
+		if ((tagHdr & ~IBerTags.Constructed) != univTagNo) {
 			throw new System.IO.IOException("unexpected identifier encountered: " + tagHdr);
 		}
 		return ImplParseObject(tagHdr);
 	}
 
-	internal virtual Asn1TaggedObjectParser ParseTaggedObject() {
+	internal virtual IAsn1TaggedObjectParser ParseTaggedObject() {
 		int tagHdr = _in.Read();
 		if (tagHdr < 0) {
 			return null;
 		}
-		int tagClass = tagHdr & IBerTags.PRIVATE;
+		int tagClass = tagHdr & IBerTags.Private;
 		if (0 == tagClass) {
 			throw new Asn1Exception("no tagged object found");
 		}
-		return (Asn1TaggedObjectParser)ImplParseObject(tagHdr);
+		return (IAsn1TaggedObjectParser)ImplParseObject(tagHdr);
 	}
 
 	// TODO[asn1] Prefer 'loadVector'

@@ -20,9 +20,9 @@ internal partial class Fors {
 		Adrs adrs = new Adrs(adrsParam);
 		for (int idx = 0; idx < (1 << z); idx++) {
 			adrs.SetTypeAndClear(unchecked((uint)(Adrs.ForsPrf)));
-			adrs.SetKeyPairAddress(unchecked((uint)(unchecked((int)(adrsParam.GetKeyPairAddress())))));
+			adrs.KeyPairAddress = unchecked((uint)(unchecked((int)(adrsParam.KeyPairAddress))));
 			adrs.SetTreeHeight(unchecked((uint)(0)));
-			adrs.SetTreeIndex(unchecked((uint)(s + idx)));
+			adrs.TreeIndex = unchecked((uint)(s + idx));
 			byte[] sk = engine.Prf(pkSeed, skSeed, adrs);
 			adrs.ChangeType(Adrs.ForsTree);
 			byte[] node = engine.F(pkSeed, adrs, sk);
@@ -33,7 +33,7 @@ internal partial class Fors {
 			// while ( Top node on Stack has same height as node )
 			while (!stack.IsEmpty() && ((NodeEntry)stack.Get(0)).m_nodeHeight == adrsTreeHeight) {
 				adrsTreeIndex = (adrsTreeIndex - 1) / 2;
-				adrs.SetTreeIndex(unchecked((uint)(adrsTreeIndex)));
+				adrs.TreeIndex = unchecked((uint)(adrsTreeIndex));
 				NodeEntry current = ((NodeEntry)stack.Remove(0));
 				node = engine.DoH(pkSeed, adrs, current.m_nodeValue, node);
 				// topmost node is now one layer higher
@@ -54,9 +54,9 @@ internal partial class Fors {
 			int idx = indexGenerator.NextIndex();
 			// pick private key element
 			adrs.SetTypeAndClear(unchecked((uint)(Adrs.ForsPrf)));
-			adrs.SetKeyPairAddress(unchecked((uint)(unchecked((int)(paramAdrs.GetKeyPairAddress())))));
+			adrs.KeyPairAddress = unchecked((uint)(unchecked((int)(paramAdrs.KeyPairAddress))));
 			adrs.SetTreeHeight(unchecked((uint)(0)));
-			adrs.SetTreeIndex(unchecked((uint)((i << engine.A) + idx)));
+			adrs.TreeIndex = unchecked((uint)((i << engine.A) + idx));
 			byte[] sk = engine.Prf(pkSeed, skSeed, adrs);
 			adrs.ChangeType(Adrs.ForsTree);
 			byte[][] authPath = new byte[engine.A][];
@@ -81,19 +81,19 @@ internal partial class Fors {
 			// compute leaf
 			byte[] sk = sig_fors[i].GetSK();
 			adrs.SetTreeHeight(unchecked((uint)(0)));
-			adrs.SetTreeIndex(unchecked((uint)((i << engine.A) + idx)));
+			adrs.TreeIndex = unchecked((uint)((i << engine.A) + idx));
 			node[0] = engine.F(pkSeed, adrs, sk);
 			// compute root from leaf and AUTH
 			byte[][] authPath = sig_fors[i].GetAuthPath();
-			adrs.SetTreeIndex(unchecked((uint)((i << engine.A) + idx)));
+			adrs.TreeIndex = unchecked((uint)((i << engine.A) + idx));
 			for (int j = 0; j < engine.A; j++) {
 				adrs.SetTreeHeight(unchecked((uint)(j + 1)));
 				if ((idx & (1 << j)) == 0) {
-					adrs.SetTreeIndex(unchecked((uint)(unchecked((int)(adrs.GetTreeIndex())) / 2)));
+					adrs.TreeIndex = unchecked((uint)(unchecked((int)(adrs.TreeIndex)) / 2));
 					node[1] = engine.DoH(pkSeed, adrs, node[0], authPath[j]);
 				}
 				else {
-					adrs.SetTreeIndex(unchecked((uint)((unchecked((int)(adrs.GetTreeIndex())) - 1) / 2)));
+					adrs.TreeIndex = unchecked((uint)((unchecked((int)(adrs.TreeIndex)) - 1) / 2));
 					node[1] = engine.DoH(pkSeed, adrs, authPath[j], node[0]);
 				}
 				node[0] = node[1];
@@ -103,15 +103,15 @@ internal partial class Fors {
 		Adrs forspkADRS = new Adrs(adrs);
 		// copy address to create FTS public key address
 		forspkADRS.SetTypeAndClear(unchecked((uint)(Adrs.ForsPK)));
-		forspkADRS.SetKeyPairAddress(unchecked((uint)(unchecked((int)(adrs.GetKeyPairAddress())))));
+		forspkADRS.KeyPairAddress = unchecked((uint)(unchecked((int)(adrs.KeyPairAddress))));
 		return engine.T_l(pkSeed, forspkADRS, Arrays.Concatenate(root));
 	}
 
-	/*
-	 * Yields the FORS tree indices of a message digest one at a time: successive big-endian
-	 * {@code bitsPerIndex}-bit values, as base_2b(md, a, k) (FIPS 205, Algorithm 4) computes them all at once.
-	 * Only the last few bits read are kept, which suffices for bitsPerIndex up to 24 (FIPS 205 has a &lt;= 14).
-	 */
+	/// <summary>
+	/// Yields the FORS tree indices of a message digest one at a time: successive big-endian
+	/// <c>bitsPerIndex</c>-bit values, as base_2b(md, a, k) (FIPS 205, Algorithm 4) computes them all at once.
+	/// Only the last few bits read are kept, which suffices for bitsPerIndex up to 24 (FIPS 205 has a &lt;= 14).
+	/// </summary>
 	internal sealed partial class IndexGenerator {
 		internal readonly byte[] message;
 

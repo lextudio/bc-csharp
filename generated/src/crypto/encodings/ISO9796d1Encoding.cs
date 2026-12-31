@@ -8,13 +8,13 @@ using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextExce
 using ParametersWithRandom = Org.BouncyCastle.Crypto.Parameters.ParametersWithRandom;
 using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 
-/*
- * ISO 9796-1 padding. Note in the light of recent results you should
- * only use this with RSA (rather than the "simpler" Rabin keys) and you
- * should never use it with anything other than a hash (ie. even if the
- * message is small don't sign the message, sign it's hash) or some "random"
- * value. See your favorite search engine for details.
- */
+/// <summary>
+/// ISO 9796-1 padding. Note in the light of recent results you should
+/// only use this with RSA (rather than the "simpler" Rabin keys) and you
+/// should never use it with anything other than a hash (ie. even if the
+/// message is small don't sign the message, sign it's hash) or some "random"
+/// value. See your favorite search engine for details.
+/// </summary>
 public partial class ISO9796d1Encoding : IAsymmetricBlockCipher {
 	private static readonly BigInteger SIXTEEN = BigInteger.ValueOf(16L);
 
@@ -59,50 +59,47 @@ public partial class ISO9796d1Encoding : IAsymmetricBlockCipher {
 		this.forEncryption = forEncryption;
 	}
 
-	/*
-	 * return the input block size. The largest message we can process
-	 * is (key_size_in_bits + 3)/16, which in our world comes to
-	 * key_size_in_bytes / 2.
-	 */
-	public virtual int GetInputBlockSize() {
-		int baseBlockSize = engine.GetInputBlockSize();
-		if (forEncryption) {
-			return (baseBlockSize + 1) / 2;
-		}
-		else {
-			return baseBlockSize;
-		}
-	}
-
-	/*
-	 * return the maximum possible size for the output.
-	 */
-	public virtual int GetOutputBlockSize() {
-		int baseBlockSize = engine.GetOutputBlockSize();
-		if (forEncryption) {
-			return baseBlockSize;
-		}
-		else {
-			return (baseBlockSize + 1) / 2;
+	/// <summary>
+	/// return the input block size. The largest message we can process
+	/// is (key_size_in_bits + 3)/16, which in our world comes to
+	/// key_size_in_bytes / 2.
+	/// </summary>
+	public virtual int InputBlockSize {
+		get {
+			int baseBlockSize = engine.InputBlockSize;
+			if (forEncryption) {
+				return (baseBlockSize + 1) / 2;
+			}
+			else {
+				return baseBlockSize;
+			}
 		}
 	}
 
-	/*
-	 * set the number of bits in the next message to be treated as
-	 * pad bits.
-	 */
-	public virtual void SetPadBits(int padBits) {
-		if (padBits > 7) {
-			throw new System.ArgumentException("padBits > 7");
+	/// <summary>return the maximum possible size for the output.</summary>
+	public virtual int OutputBlockSize {
+		get {
+			int baseBlockSize = engine.OutputBlockSize;
+			if (forEncryption) {
+				return baseBlockSize;
+			}
+			else {
+				return (baseBlockSize + 1) / 2;
+			}
 		}
-		this.padBits = padBits;
 	}
 
-	/*
-	 * retrieve the number of pad bits in the last decoded message.
-	 */
-	public virtual int GetPadBits() {
-		return padBits;
+	/// <summary>retrieve the number of pad bits in the last decoded message.</summary>
+	public virtual int PadBits {
+		get {
+			return padBits;
+		}
+		set {
+			if (value > 7) {
+				throw new System.ArgumentException("padBits > 7");
+			}
+			this.padBits = value;
+		}
 	}
 
 	public virtual byte[] ProcessBlock(byte[] @in, int inOff, int inLen) {
@@ -148,9 +145,7 @@ public partial class ISO9796d1Encoding : IAsymmetricBlockCipher {
 		return engine.ProcessBlock(block, offSet, block.Length - offSet);
 	}
 
-	/*
-	 * @throws InvalidCipherTextException if the decrypted block is not a valid ISO 9796 bit string
-	 */
+	/// <exception cref="InvalidCipherTextException">if the decrypted block is not a valid ISO 9796 bit string</exception>
 	private byte[] DecodeBlock(byte[] @in, int inOff, int inLen) {
 		byte[] block = engine.ProcessBlock(@in, inOff, inLen);
 		int r = 1;

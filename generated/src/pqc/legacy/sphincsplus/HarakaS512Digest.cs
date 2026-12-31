@@ -3,12 +3,10 @@ namespace Org.BouncyCastle.Pqc.Crypto.SphincsPlus;
 using Org.BouncyCastle.Sharpen;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 
-/*
- * Haraka-512 v2, https://eprint.iacr.org/2016/098.pdf
- * <p>
- * Haraka512-256 with reference to Python Reference Impl from: https://github.com/sphincs/sphincsplus
- * </p>
- */
+/// <summary>Haraka-512 v2, https://eprint.iacr.org/2016/098.pdf</summary>
+/// <remarks>
+/// Haraka512-256 with reference to Python Reference Impl from: https://github.com/sphincs/sphincsplus
+/// </remarks>
 internal partial class HarakaS512Digest : HarakaSBase, IDigest {
 	public HarakaS512Digest(HarakaSXof @base) {
 		haraka512_rc = @base.haraka512_rc;

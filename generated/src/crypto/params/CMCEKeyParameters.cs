@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Sharpen;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 
-/*
- * @deprecated Now believed unsafe to use - will be removed in a future release.
- */
+/// <remarks>Deprecated. Now believed unsafe to use - will be removed in a future release.</remarks>
 public partial class CmceKeyParameters : AsymmetricKeyParameter {
 	private readonly CmceParameters @params;
 

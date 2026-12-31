@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Utilities.Encoders;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * A streaming Base64 encoder.
- */
+/// <summary>A streaming Base64 encoder.</summary>
 public partial class Base64Encoder : IEncoder {
 	protected readonly byte[] encodingTable = new byte[] { unchecked((byte)('A')), unchecked((byte)('B')), unchecked((byte)('C')), unchecked((byte)('D')), unchecked((byte)('E')), unchecked((byte)('F')), unchecked((byte)('G')), unchecked((byte)('H')), unchecked((byte)('I')), unchecked((byte)('J')), unchecked((byte)('K')), unchecked((byte)('L')), unchecked((byte)('M')), unchecked((byte)('N')), unchecked((byte)('O')), unchecked((byte)('P')), unchecked((byte)('Q')), unchecked((byte)('R')), unchecked((byte)('S')), unchecked((byte)('T')), unchecked((byte)('U')), unchecked((byte)('V')), unchecked((byte)('W')), unchecked((byte)('X')), unchecked((byte)('Y')), unchecked((byte)('Z')), unchecked((byte)('a')), unchecked((byte)('b')), unchecked((byte)('c')), unchecked((byte)('d')), unchecked((byte)('e')), unchecked((byte)('f')), unchecked((byte)('g')), unchecked((byte)('h')), unchecked((byte)('i')), unchecked((byte)('j')), unchecked((byte)('k')), unchecked((byte)('l')), unchecked((byte)('m')), unchecked((byte)('n')), unchecked((byte)('o')), unchecked((byte)('p')), unchecked((byte)('q')), unchecked((byte)('r')), unchecked((byte)('s')), unchecked((byte)('t')), unchecked((byte)('u')), unchecked((byte)('v')), unchecked((byte)('w')), unchecked((byte)('x')), unchecked((byte)('y')), unchecked((byte)('z')), unchecked((byte)('0')), unchecked((byte)('1')), unchecked((byte)('2')), unchecked((byte)('3')), unchecked((byte)('4')), unchecked((byte)('5')), unchecked((byte)('6')), unchecked((byte)('7')), unchecked((byte)('8')), unchecked((byte)('9')), unchecked((byte)('+')), unchecked((byte)('/')) };
 
@@ -73,11 +71,8 @@ public partial class Base64Encoder : IEncoder {
 		return inputLength / 4 * 3;
 	}
 
-	/*
-	 * encode the input data producing a base 64 output stream.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>encode the input data producing a base 64 output stream.</summary>
+	/// <returns>the number of bytes produced.</returns>
 	public virtual int Encode(byte[] buf, int off, int len, System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		if (len < 0) {
@@ -99,12 +94,11 @@ public partial class Base64Encoder : IEncoder {
 		return (c == '\n' || c == '\r' || c == '\t' || c == ' ');
 	}
 
-	/*
-	 * decode the base 64 encoded byte data writing it to the given output stream,
-	 * whitespace characters will be ignored.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>
+	/// decode the base 64 encoded byte data writing it to the given output stream,
+	/// whitespace characters will be ignored.
+	/// </summary>
+	/// <returns>the number of bytes produced.</returns>
 	public virtual int Decode(byte[] data, int off, int length, System.IO.Stream @out) {
 		OutputStream out_ = Org.BouncyCastle.Sharpen.OutputStream.From(@out);
 		byte b1;
@@ -177,12 +171,11 @@ public partial class Base64Encoder : IEncoder {
 		return i;
 	}
 
-	/*
-	 * decode the base 64 encoded String data writing it to the given output stream,
-	 * whitespace characters will be ignored.
-	 *
-	 * @return the number of bytes produced.
-	 */
+	/// <summary>
+	/// decode the base 64 encoded String data writing it to the given output stream,
+	/// whitespace characters will be ignored.
+	/// </summary>
+	/// <returns>the number of bytes produced.</returns>
 	public virtual int Decode(string data, OutputStream @out) {
 		byte b1;
 		byte b2;

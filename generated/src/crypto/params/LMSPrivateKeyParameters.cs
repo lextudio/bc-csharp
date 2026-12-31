@@ -11,17 +11,17 @@ using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBasedSigner, Destroyable {
-	/*
-	 * The number of tree nodes eligible for the cache (nodes 1 .. CACHE_TOP_LIMIT - 1: the top six levels
-	 * of the tree), in memory and in the persisted trailer alike. It defines the interchange format's
-	 * cache-count limit, shared with bc-csharp.
-	 */
+	/// <summary>
+	/// The number of tree nodes eligible for the cache (nodes 1 .. CACHE_TOP_LIMIT - 1: the top six levels
+	/// of the tree), in memory and in the persisted trailer alike. It defines the interchange format's
+	/// cache-count limit, shared with bc-csharp.
+	/// </summary>
 	private const int CACHE_TOP_LIMIT = 64;
 
-	/*
-	 * The default ceiling on SEED, overridden by Properties.LMS_MAX_SEED_LENGTH. SP 800-208 sec. 6.1 makes SEED
-	 * n bytes, so anything beyond the parameter set's m is interchange slack and 1KiB is generous.
-	 */
+	/// <summary>
+	/// The default ceiling on SEED, overridden by Properties.LMS_MAX_SEED_LENGTH. SP 800-208 sec. 6.1 makes SEED
+	/// n bytes, so anything beyond the parameter set's m is interchange slack and 1KiB is generous.
+	/// </summary>
 	private const int DEFAULT_MAX_SEED_LENGTH = 1024;
 
 	private readonly byte[] I;
@@ -59,11 +59,11 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 
 	private LmsPrivateKeyParameters.RetainedPath retained;
 
-	/*
-	 * The authentication path of one-time key q with the ancestors of its leaf, indexed by level from
-	 * the leaf (0) up to just below the root (h - 1). Immutable: a key replaces it wholesale under its
-	 * lock, and a shard or repositioned key inherits the parent's current instance by reference.
-	 */
+	/// <summary>
+	/// The authentication path of one-time key q with the ancestors of its leaf, indexed by level from
+	/// the leaf (0) up to just below the root (h - 1). Immutable: a key replaces it wholesale under its
+	/// lock, and a shard or repositioned key inherits the parent's current instance by reference.
+	/// </summary>
 	internal sealed partial class RetainedPath {
 		internal readonly int q;
 
@@ -90,16 +90,16 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	//
 	private volatile LmsPublicKeyParameters publicKey;
 
-	/*
-	 * A fresh LMS private key (RFC 8554 sec. 5.2, Algorithm 5): the SEED (m bytes) and then the identifier I
-	 * (16 bytes) are drawn from the random, in that order, and the key starts at q = 0 with all 2^h one-time
-	 * keys available.
-	 */
+	/// <summary>
+	/// A fresh LMS private key (RFC 8554 sec. 5.2, Algorithm 5): the SEED (m bytes) and then the identifier I
+	/// (16 bytes) are drawn from the random, in that order, and the key starts at q = 0 with all 2^h one-time
+	/// keys available.
+	/// </summary>
 	public static LmsPrivateKeyParameters Generate(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters, SecureRandom random) {
 		if (lmsParameters == null) {
 			throw new System.ArgumentNullException(null, "lmsParameters cannot be null");
 		}
-		LMSigParameters sigParameters = lmsParameters.GetLMSigParam();
+		LMSigParameters sigParameters = lmsParameters.LMSigParam;
 		byte[] masterSecret = new byte[sigParameters.M];
 		random.NextBytes(masterSecret);
 		byte[] I = new byte[16];
@@ -107,39 +107,40 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return new LmsPrivateKeyParameters(lmsParameters, 0, I, 1 << sigParameters.H, masterSecret);
 	}
 
-	/*
-	 * The stand-in an HSS hierarchy holds for a level below the root while a fresh key is built: it carries
-	 * the level's parameter set and size so that resetKeyToIndex can replace it, and refuses to act as a key.
-	 */
+	/// <summary>
+	/// The stand-in an HSS hierarchy holds for a level below the root while a fresh key is built: it carries
+	/// the level's parameter set and size so that resetKeyToIndex can replace it, and refuses to act as a key.
+	/// </summary>
 	internal static LmsPrivateKeyParameters CreatePlaceholder(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters, int maxQ) {
 		return new LmsPrivateKeyParameters(lmsParameters, maxQ);
 	}
 
-	/*
-	 * The node cache for a tree of the given height: room for nodes 1 .. length - 1, where length is
-	 * the whole tree (2^(h + 1) nodes) or CACHE_TOP_LIMIT, whichever is smaller.
-	 */
+	/// <summary>
+	/// The node cache for a tree of the given height: room for nodes 1 .. length - 1, where length is
+	/// the whole tree (2^(h + 1) nodes) or CACHE_TOP_LIMIT, whichever is smaller.
+	/// </summary>
 	private static byte[][] CreateCache(LMSigParameters sigParameters) {
 		int length = JavaMath.Min(CACHE_TOP_LIMIT, 1 << (sigParameters.H + 1));
 		return new byte[length][];
 	}
 
-	/*
-	 * An LMS private key positioned at one-time key q of the tree named by I (RFC 8554 sec. 5.2, Algorithm 5).
-	 * The identifier and master secret are copied, so the caller keeps its arrays.
-	 */
+	/// <summary>
+	/// An LMS private key positioned at one-time key q of the tree named by I (RFC 8554 sec. 5.2, Algorithm 5).
+	/// The identifier and master secret are copied, so the caller keeps its arrays.
+	/// </summary>
 	public LmsPrivateKeyParameters(LMSigParameters sigParameters, LMOtsParameters otsParameters, int q, byte[] I, int maxQ, byte[] masterSecret) : this(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters.Create(sigParameters, otsParameters), q, Arrays.Clone(I), maxQ, Arrays.Clone(masterSecret)) {
 	}
 
-	/*
-	 * An LMS private key positioned at one-time key q of the tree named by I (RFC 8554 sec. 5.2, Algorithm 5).
-	 * <p>
-	 * Takes ownership of I and masterSecret: they become the key's own arrays, so a caller must pass arrays it
-	 * neither retains nor reuses. The public constructors clone or draw on the caller's behalf; the callers here
-	 * pass bytes freshly decoded or derived from a parent key.
-	 */
+	/// <summary>
+	/// An LMS private key positioned at one-time key q of the tree named by I (RFC 8554 sec. 5.2, Algorithm 5).
+	/// </summary>
+	/// <remarks>
+	/// Takes ownership of I and masterSecret: they become the key's own arrays, so a caller must pass arrays it
+	/// neither retains nor reuses. The public constructors clone or draw on the caller's behalf; the callers here
+	/// pass bytes freshly decoded or derived from a parent key.
+	/// </remarks>
 	internal LmsPrivateKeyParameters(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters, int q, byte[] I, int maxQ, byte[] masterSecret) : base(true) {
-		LMSigParameters sigParameters = lmsParameters.GetLMSigParam();
+		LMSigParameters sigParameters = lmsParameters.LMSigParam;
 		// the checks the decoder applies, so a key built directly is not one it would refuse
 		if (I == null || I.Length != 16) {
 			throw new System.ArgumentException("LMS key identifier I must be 16 bytes");
@@ -159,21 +160,18 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		this.tCache = CreateCache(sigParameters);
 	}
 
-	/*
-	 * A key with no position, identifier or seed of its own - the placeholder an HSS hierarchy is
-	 * built with for the levels below the root, each of which resetKeyToIndex replaces from the
-	 * level above before the key is used. The sentinel values are deliberately ones the public
-	 * constructor refuses, so a placeholder can never be mistaken for a key that was merely built
-	 * carelessly, and the key itself refuses to sign, publish, encode or derive from itself.
-	 *
-	 * @deprecated This class is not intended to be subclassed; the constructor will be removed.
-	 */
+	/// <summary>
+	/// A key with no position, identifier or seed of its own - the placeholder an HSS hierarchy is
+	/// built with for the levels below the root, each of which resetKeyToIndex replaces from the
+	/// level above before the key is used. The sentinel values are deliberately ones the public
+	/// constructor refuses, so a placeholder can never be mistaken for a key that was merely built
+	/// carelessly, and the key itself refuses to sign, publish, encode or derive from itself.
+	/// </summary>
+	/// <remarks>Deprecated. This class is not intended to be subclassed; the constructor will be removed.</remarks>
 	protected LmsPrivateKeyParameters(LMSigParameters sigParameters, LMOtsParameters otsParameters, int maxQ) : this(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters.Create(sigParameters, otsParameters), maxQ) {
 	}
 
-	/*
-	 * The placeholder constructor above, taking the parameter sets already bundled.
-	 */
+	/// <summary>The placeholder constructor above, taking the parameter sets already bundled.</summary>
 	private LmsPrivateKeyParameters(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters lmsParameters, int maxQ) : base(true) {
 		this.lmsParameters = lmsParameters;
 		this.q = -1;
@@ -203,23 +201,22 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		this.publicKey = parent.publicKey;
 	}
 
-	/*
-	 * This key's tree at a different one-time key. A Merkle tree is a function of the key
-	 * identifier, the master secret and the parameter sets and not of q, so a key repositioned
-	 * within its own tree has exactly the nodes this one has: it shares the node cache and the
-	 * public key rather than rebuilding a tree that has already been built. HSS repositioning uses
-	 * this in place of regenerating a component key whose identifier and seed have not changed,
-	 * which otherwise costs about as much as key generation (github #2414).
-	 * <p>
-	 * The result is what regeneration produced in every respect but the work done to get it - the
-	 * tree's full range of one-time keys, and the same cache bound - so it encodes identically.
-	 * </p>
-	 *
-	 * @param q the one-time key to position at.
-	 */
+	/// <summary>
+	/// This key's tree at a different one-time key. A Merkle tree is a function of the key
+	/// identifier, the master secret and the parameter sets and not of q, so a key repositioned
+	/// within its own tree has exactly the nodes this one has: it shares the node cache and the
+	/// public key rather than rebuilding a tree that has already been built. HSS repositioning uses
+	/// this in place of regenerating a component key whose identifier and seed have not changed,
+	/// which otherwise costs about as much as key generation (github #2414).
+	/// </summary>
+	/// <param name="q">the one-time key to position at.</param>
+	/// <remarks>
+	/// The result is what regeneration produced in every respect but the work done to get it - the
+	/// tree's full range of one-time keys, and the same cache bound - so it encodes identically.
+	/// </remarks>
 	internal virtual LmsPrivateKeyParameters RepositionTo(int q) {
 		lock (this) {
-			int twoToH = 1 << lmsParameters.GetLMSigParam().H;
+			int twoToH = 1 << lmsParameters.LMSigParam.H;
 			if (q < 0 || q > twoToH) {
 				throw new System.ArgumentException("LMS private key q out of range: q=" + q + " 2^h=" + twoToH);
 			}
@@ -287,12 +284,12 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		throw new System.ArgumentException("cannot parse " + src);
 	}
 
-	/*
-	 * Read a component key from a stream shared with the other keys and signatures of an HSS
-	 * private key. Unlike the public getInstance entry point, whether the tree-cache field is
-	 * present is dictated by the caller - from the enclosing HSS encoding's version - rather
-	 * than inferred from the stream having more data, which is meaningless mid-stream.
-	 */
+	/// <summary>
+	/// Read a component key from a stream shared with the other keys and signatures of an HSS
+	/// private key. Unlike the public getInstance entry point, whether the tree-cache field is
+	/// present is dictated by the caller - from the enclosing HSS encoding's version - rather
+	/// than inferred from the stream having more data, which is meaningless mid-stream.
+	/// </summary>
 	internal static LmsPrivateKeyParameters ReadComponentKey(DataInputStream dIn, int maxSeedLength, bool withCache) {
 		LmsPrivateKeyParameters key = ReadCoreKey(dIn, maxSeedLength);
 		if (withCache) {
@@ -355,14 +352,15 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return new LmsPrivateKeyParameters(global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsParameters.Create(sigParameters, otsParameters), q, I, maxQ, masterSecret);
 	}
 
-	/*
-	 * The ceiling on SEED length the decoder holds every key in one encoding to: the configured
-	 * Properties.LMS_MAX_SEED_LENGTH, or DEFAULT_MAX_SEED_LENGTH when none is set.
-	 * <p>
-	 * Read once by the top-level parse of the structure - a standalone key, or an HSS key with its component
-	 * keys - and passed down, so the limit cannot shift between the keys of one encoding.
-	 * </remarks>
-	 */
+	/// <summary>
+	/// The ceiling on SEED length the decoder holds every key in one encoding to: the configured
+	/// Properties.LMS_MAX_SEED_LENGTH, or DEFAULT_MAX_SEED_LENGTH when none is set.
+	/// </summary>
+	/// <remarks>
+	/// Read once by the top-level parse of the structure - a standalone key, or an HSS key with its component
+	/// keys - and passed down, so the limit cannot shift between the keys of one encoding.
+	/// &lt;/remarks&gt;
+	/// </remarks>
 	internal static int GetMaxSeedLength() {
 		return Properties.AsInteger(Properties.LmsMaxSeedLength, DEFAULT_MAX_SEED_LENGTH);
 	}
@@ -391,29 +389,31 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		key.PrimeTreeCache(cachedT);
 	}
 
-	/*
-	 * Check the cached nodes are consistent with one another before they are trusted. Every node is
-	 * a deterministic function of I, the master secret and the parameters, so a corrupt cache is
-	 * detectable without rebuilding the tree: each cached interior node must be the hash of its two
-	 * children, and for every node up to cacheCount / 2 both children are themselves cached. A
-	 * single altered node therefore always fails its own parent's recomputation - including node 1,
-	 * the root, whose children 2 and 3 are cached - so bit rot or a partial write in the stored key
-	 * is refused here rather than primed into the tree, where it would change the public key the
-	 * key reports or yield a signature that does not verify (github #2414).
-	 * <p>
-	 * That every node is covered holds only because the caller has already refused any node count
-	 * that is not a complete top of tree - 2^k - 1 nodes, k at least 2. A node with no cached
-	 * sibling pair above it is read but never recomputed: at a count of 1 or 2 that is the root
-	 * itself, and at any even count it is the last node, whose parent would need the sibling the
-	 * count stops one short of. Every node of a complete top of tree is either recomputed from its
-	 * two children or is an input to its own parent's recomputation, so the guarantee above is
-	 * exact. This writer emits 63, or 31 for a height-5 shard, so the restriction refuses nothing
-	 * it produces.
-	 * <p>
-	 * Only interior nodes are recomputed. A cached node at or beyond 2^h is a leaf, and deriving one
-	 * costs an LM-OTS public key - which is the work the cache exists to avoid; a corrupt leaf is
-	 * still caught, by its cached parent. The check is (cacheCount - 1) / 2 hashes, independent of h.
-	 */
+	/// <summary>
+	/// Check the cached nodes are consistent with one another before they are trusted. Every node is
+	/// a deterministic function of I, the master secret and the parameters, so a corrupt cache is
+	/// detectable without rebuilding the tree: each cached interior node must be the hash of its two
+	/// children, and for every node up to cacheCount / 2 both children are themselves cached. A
+	/// single altered node therefore always fails its own parent's recomputation - including node 1,
+	/// the root, whose children 2 and 3 are cached - so bit rot or a partial write in the stored key
+	/// is refused here rather than primed into the tree, where it would change the public key the
+	/// key reports or yield a signature that does not verify (github #2414).
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// That every node is covered holds only because the caller has already refused any node count
+	/// that is not a complete top of tree - 2^k - 1 nodes, k at least 2. A node with no cached
+	/// sibling pair above it is read but never recomputed: at a count of 1 or 2 that is the root
+	/// itself, and at any even count it is the last node, whose parent would need the sibling the
+	/// count stops one short of. Every node of a complete top of tree is either recomputed from its
+	/// two children or is an input to its own parent's recomputation, so the guarantee above is
+	/// exact. This writer emits 63, or 31 for a height-5 shard, so the restriction refuses nothing
+	/// it produces.
+	/// </para><para>
+	/// Only interior nodes are recomputed. A cached node at or beyond 2^h is a leaf, and deriving one
+	/// costs an LM-OTS public key - which is the work the cache exists to avoid; a corrupt leaf is
+	/// still caught, by its cached parent. The check is (cacheCount - 1) / 2 hashes, independent of h.</para>
+	/// </remarks>
 	private static void ValidateTreeCache(LmsPrivateKeyParameters key, byte[][] cachedT, int cacheCount) {
 		int twoToH = 1 << key.SigParameters.H;
 		IDigest H = LmsEngine.CreateDigest(key.SigParameters);
@@ -425,31 +425,29 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * Derive the identifier and master seed of the tree below the current one-time key of this
-	 * key (RFC 8554 sec. 6.1) - the child an HSS hierarchy hangs off leaf q. The index is not
-	 * advanced.
-	 *
-	 * @return { I of the child tree, master seed of the child tree }.
-	 */
+	/// <summary>
+	/// Derive the identifier and master seed of the tree below the current one-time key of this
+	/// key (RFC 8554 sec. 6.1) - the child an HSS hierarchy hangs off leaf q. The index is not
+	/// advanced.
+	/// </summary>
+	/// <returns>{ I of the child tree, master seed of the child tree }.</returns>
 	internal virtual System.Tuple<byte[], byte[]> DeriveChildKey() {
 		lock (this) {
 			CheckUsable();
 			if (q >= maxQ) {
 				throw new ExhaustedPrivateKeyException("ots private key exhausted");
 			}
-			byte[][] child = LmsEngine.DeriveChildKey(lmsParameters.GetLMOTSParam(), I, masterSecret, q);
+			byte[][] child = LmsEngine.DeriveChildKey(lmsParameters.LMOTSParam, I, masterSecret, q);
 			return System.Tuple.Create(child[0], child[1]);
 		}
 	}
 
-	/*
-	 * Derive the identifier and master seed of the tree below one-time key q of this key, which need
-	 * not be the current one: HSS repositioning asks for the child at the leaf its index names. The
-	 * index is not advanced. The derivation runs under the lock so that the secret is read whole.
-	 *
-	 * @return { I of the child tree, master seed of the child tree }.
-	 */
+	/// <summary>
+	/// Derive the identifier and master seed of the tree below one-time key q of this key, which need
+	/// not be the current one: HSS repositioning asks for the child at the leaf its index names. The
+	/// index is not advanced. The derivation runs under the lock so that the secret is read whole.
+	/// </summary>
+	/// <returns>{ I of the child tree, master seed of the child tree }.</returns>
 	internal virtual System.Tuple<byte[], byte[]> DeriveChildKey(int q) {
 		// maxQ rather than 2^h: the two coincide for a whole key, but a leaf beyond a shard's usage limit
 		// belongs to some other holder's range, and deriving its child is a misconfiguration to refuse.
@@ -458,16 +456,16 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 		lock (this) {
 			CheckUsable();
-			byte[][] child = LmsEngine.DeriveChildKey(lmsParameters.GetLMOTSParam(), I, masterSecret, q);
+			byte[][] child = LmsEngine.DeriveChildKey(lmsParameters.LMOTSParam, I, masterSecret, q);
 			return System.Tuple.Create(child[0], child[1]);
 		}
 	}
 
-	/*
-	 * Whether this key is the tree with the given identifier and master seed. A Merkle tree is a
-	 * function of those and the parameter sets, so two keys agreeing on them are the same tree at
-	 * (possibly) different one-time keys.
-	 */
+	/// <summary>
+	/// Whether this key is the tree with the given identifier and master seed. A Merkle tree is a
+	/// function of those and the parameter sets, so two keys agreeing on them are the same tree at
+	/// (possibly) different one-time keys.
+	/// </summary>
 	internal virtual bool HasIdentity(byte[] I, byte[] masterSecret) {
 		lock (this) {
 			// not checkUsable: resetKeyToIndex asks a placeholder this, and its empty I answers no
@@ -476,11 +474,8 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * Return the key index (the q value).
-	 *
-	 * @return private key index number.
-	 */
+	/// <summary>Return the key index (the q value).</summary>
+	/// <returns>private key index number.</returns>
 	public virtual int GetIndex() {
 		lock (this) {
 			return q;
@@ -521,15 +516,10 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * Return a key that can be used usageCount times.
-	 * <p>
-	 * Note: this will use the range [index...index + usageCount) for the current key.
-	 * </p>
-	 *
-	 * @param usageCount the number of usages the key should have.
-	 * @return a key based on the current key that can be used usageCount times.
-	 */
+	/// <summary>Return a key that can be used usageCount times.</summary>
+	/// <param name="usageCount">the number of usages the key should have.</param>
+	/// <returns>a key based on the current key that can be used usageCount times.</returns>
+	/// <remarks>Note: this will use the range [index...index + usageCount) for the current key.</remarks>
 	public virtual LmsPrivateKeyParameters ExtractKeyShard(int usageCount) {
 		lock (this) {
 			if (usageCount < 0) {
@@ -554,13 +544,13 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 
 	public virtual LMSigParameters SigParameters {
 		get {
-			return lmsParameters.GetLMSigParam();
+			return lmsParameters.LMSigParam;
 		}
 	}
 
 	public virtual LMOtsParameters OtsParameters {
 		get {
-			return lmsParameters.GetLMOTSParam();
+			return lmsParameters.LMOTSParam;
 		}
 	}
 
@@ -568,13 +558,12 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return Arrays.Clone(I);
 	}
 
-	/*
-	 * Return a copy of the master seed of this tree.
-	 *
-	 * @deprecated use {@link #getEncoded()} instead. A seed handed out alone is a second copy of the
-	 * key with no index attached - the state duplication SP 800-208 rules out - whereas the encoding
-	 * carries the index, usage limit and tree cache with it.
-	 */
+	/// <summary>Return a copy of the master seed of this tree.</summary>
+	/// <remarks>
+	/// Deprecated. use <see cref="LmsPrivateKeyParameters.GetEncoded"/> instead. A seed handed out alone is a second copy of the
+	/// key with no index attached - the state duplication SP 800-208 rules out - whereas the encoding
+	/// carries the index, usage limit and tree cache with it.
+	/// </remarks>
 	public virtual byte[] GetMasterSecret() {
 		byte[] rv = Arrays.Clone(masterSecret);
 		// clone first, check second: a destroy() that lands in between has set the flag before
@@ -583,18 +572,17 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return rv;
 	}
 
-	/*
-	 * Destroy this key, zeroizing the master secret it holds.
-	 * <p>
-	 * The key identifier I, the parameter sets, the index and the cached Merkle tree nodes are
-	 * retained - none of them is secret, and the public key stays derivable where the tree's
-	 * root is already cached. After destruction {@link #isDestroyed()} returns true and
-	 * {@link #getMasterSecret()}, {@link #getEncoded()}, {@link #generateLMSContext()} and the
-	 * derivation of child trees throw {@link IllegalStateException}; a signature attempt fails
-	 * before its one-time index is claimed. Note: keys repositioned within this tree or split
-	 * off it with {@link #extractKeyShard(int)} share its master secret array, so destroying
-	 * this key invalidates them too.
-	 */
+	/// <summary>Destroy this key, zeroizing the master secret it holds.</summary>
+	/// <remarks>
+	/// The key identifier I, the parameter sets, the index and the cached Merkle tree nodes are
+	/// retained - none of them is secret, and the public key stays derivable where the tree's
+	/// root is already cached. After destruction <see cref="LmsPrivateKeyParameters.IsDestroyed"/> returns true and
+	/// <see cref="LmsPrivateKeyParameters.GetMasterSecret"/>, <see cref="LmsPrivateKeyParameters.GetEncoded"/>, <see cref="LmsPrivateKeyParameters.GenerateLmsContext"/> and the
+	/// derivation of child trees throw <c>IllegalStateException</c>; a signature attempt fails
+	/// before its one-time index is claimed. Note: keys repositioned within this tree or split
+	/// off it with <see cref="LmsPrivateKeyParameters.ExtractKeyShard"/> share its master secret array, so destroying
+	/// this key invalidates them too.
+	/// </remarks>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {
@@ -608,10 +596,10 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return destroyed;
 	}
 
-	/*
-	 * Refuses a key that cannot act as one: a destroyed key, or the placeholder an HSS hierarchy holds for
-	 * a level not yet built (marked by having no node cache).
-	 */
+	/// <summary>
+	/// Refuses a key that cannot act as one: a destroyed key, or the placeholder an HSS hierarchy holds for
+	/// a level not yet built (marked by having no node cache).
+	/// </summary>
 	private void CheckUsable() {
 		CheckDestroyed();
 		CheckNotPlaceholder();
@@ -640,17 +628,15 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return IndexLimit - GetIndex();
 	}
 
-	/*
-	 * The public key of this tree, derived on first use and kept thereafter.
-	 * <p>
-	 * Deliberately not taken under the key's monitor: the root node is a function of the identifier,
-	 * the master secret and the parameter sets and not of q, so nothing the monitor guards takes part
-	 * in deriving it, and holding the monitor for a tree build (up to 2^h leaf derivations) would stall
-	 * every one-time key claim on the key for its duration. Concurrent callers race harmlessly -
-	 * {@link #findT(int)} already dedupes the expensive per-node work, so a second caller finds the
-	 * tree built - and they publish equal keys.
-	 * </p>
-	 */
+	/// <summary>The public key of this tree, derived on first use and kept thereafter.</summary>
+	/// <remarks>
+	/// Deliberately not taken under the key's monitor: the root node is a function of the identifier,
+	/// the master secret and the parameter sets and not of q, so nothing the monitor guards takes part
+	/// in deriving it, and holding the monitor for a tree build (up to 2^h leaf derivations) would stall
+	/// every one-time key claim on the key for its duration. Concurrent callers race harmlessly -
+	/// <c>findT(int)</c> already dedupes the expensive per-node work, so a second caller finds the
+	/// tree built - and they publish equal keys.
+	/// </remarks>
 	public virtual LmsPublicKeyParameters GetPublicKey() {
 		LmsPublicKeyParameters pk = publicKey;
 		if (pk == null) {
@@ -664,19 +650,19 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return pk;
 	}
 
-	/*
-	 * Build the tree as the authentication path of the current one-time key, when it has to be built
-	 * from nothing. It costs exactly the same - every leaf and interior node once - but leaves that
-	 * path retained, so the first signature does not rebuild the 2^(h - 5) leaves below the cached top
-	 * that the build has just computed and dropped.
-	 * <p>
-	 * Unlike the rest of {@link #getPublicKey()} this does take the key's monitor, since the retained
-	 * path is the monitor's to advance. It does so only in the case where the first one-time key claim
-	 * would take it for the same build anyway, and by the time that claim arrives the path is there
-	 * for it: a key with the root cached, or one that has signed, returns here without contending for
-	 * anything.
-	 * </p>
-	 */
+	/// <summary>
+	/// Build the tree as the authentication path of the current one-time key, when it has to be built
+	/// from nothing. It costs exactly the same - every leaf and interior node once - but leaves that
+	/// path retained, so the first signature does not rebuild the 2^(h - 5) leaves below the cached top
+	/// that the build has just computed and dropped.
+	/// </summary>
+	/// <remarks>
+	/// Unlike the rest of <see cref="LmsPrivateKeyParameters.GetPublicKey"/> this does take the key's monitor, since the retained
+	/// path is the monitor's to advance. It does so only in the case where the first one-time key claim
+	/// would take it for the same build anyway, and by the time that claim arrives the path is there
+	/// for it: a key with the root cached, or one that has signed, returns here without contending for
+	/// anything.
+	/// </remarks>
 	private void RetainFirstPath() {
 		// retained is only ever set, never cleared, so a racy non-null read is a reliable "yes"
 		if (retained != null || PeekRootT() != null) {
@@ -687,16 +673,16 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				return;
 			}
 			// Not an exhausted key, whose q is one past the last leaf and names no path
-			if (q < (1 << lmsParameters.GetLMSigParam().H)) {
+			if (q < (1 << lmsParameters.LMSigParam.H)) {
 				AdvanceRetainedPath(q);
 			}
 		}
 	}
 
-	/*
-	 * Whether an authentication path is currently retained. Used by the regression tests that check
-	 * that a key keeps the path produced by building its tree or by signing.
-	 */
+	/// <summary>
+	/// Whether an authentication path is currently retained. Used by the regression tests that check
+	/// that a key keeps the path produced by building its tree or by signing.
+	/// </summary>
 	internal virtual bool IsPathRetained() {
 		lock (this) {
 			return retained != null;
@@ -719,12 +705,12 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * Build the authentication path of one-time key q, reusing whatever it shares with the path of the
-	 * last one-time key signed with, and retain the result in its place. Called under the key's lock.
-	 */
+	/// <summary>
+	/// Build the authentication path of one-time key q, reusing whatever it shares with the path of the
+	/// last one-time key signed with, and retain the result in its place. Called under the key's lock.
+	/// </summary>
 	private byte[][] AdvanceRetainedPath(int q) {
-		int h = lmsParameters.GetLMSigParam().H;
+		int h = lmsParameters.LMSigParam.H;
 		int r = (1 << h) + q;
 		byte[][] path = new byte[h][];
 		byte[][] anc = new byte[h][];
@@ -755,7 +741,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 		if (fresh > 0) {
 			anc[0] = FindT(r);
-			IDigest tDigest = LmsEngine.CreateDigest(lmsParameters.GetLMSigParam());
+			IDigest tDigest = LmsEngine.CreateDigest(lmsParameters.LMSigParam);
 			for (int i = 1; i < fresh; ++i) {
 				byte[] child = anc[i - 1];
 				byte[] sibling = path[i - 1];
@@ -804,13 +790,12 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return LmsEngine.ComputeNode(tDigest, I, r, t2r, t2rPlus1);
 	}
 
-	/*
-	 * Populate the node cache with the top-of-tree nodes recovered from the optional trailing
-	 * cache in a version 0 encoding, matching the state a freshly generated key reaches after its
-	 * public key has been derived.
-	 *
-	 * @param cachedT nodes indexed by tree node number; index 0 is unused, entries 1..n are cached.
-	 */
+	/// <summary>
+	/// Populate the node cache with the top-of-tree nodes recovered from the optional trailing
+	/// cache in a version 0 encoding, matching the state a freshly generated key reaches after its
+	/// public key has been derived.
+	/// </summary>
+	/// <param name="cachedT">nodes indexed by tree node number; index 0 is unused, entries 1..n are cached.</param>
 	internal virtual void PrimeTreeCache(byte[][] cachedT) {
 		lock (tCache) {
 			int limit = JavaMath.Min(cachedT.Length, tCache.Length);
@@ -822,23 +807,23 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * The root node if it is already in the cache, otherwise null. Unlike getPublicKey() this never
-	 * computes it, so a caller can cross-check the root against an authoritative public key without
-	 * paying for a tree rebuild when there is nothing cached (github #2414).
-	 */
+	/// <summary>
+	/// The root node if it is already in the cache, otherwise null. Unlike getPublicKey() this never
+	/// computes it, so a caller can cross-check the root against an authoritative public key without
+	/// paying for a tree rebuild when there is nothing cached (github #2414).
+	/// </summary>
 	internal virtual byte[] PeekRootT() {
 		lock (tCache) {
 			return tCache[1];
 		}
 	}
 
-	/*
-	 * Return true if the top of the Merkle tree is present in the node cache - either because
-	 * this key has been used/queried, or because it was decoded from the optional trailing data in
-	 * a version 0 encoding (see getEncoded). Used by the regression tests that verify tree-cache
-	 * persistence.
-	 */
+	/// <summary>
+	/// Return true if the top of the Merkle tree is present in the node cache - either because
+	/// this key has been used/queried, or because it was decoded from the optional trailing data in
+	/// a version 0 encoding (see getEncoded). Used by the regression tests that verify tree-cache
+	/// persistence.
+	/// </summary>
 	internal virtual bool IsTreeCachePrimed() {
 		return PeekRootT() != null;
 	}
@@ -907,9 +892,9 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		LmsKeyParameters.U32str(0, bOut);
 		// version
-		LmsKeyParameters.U32str(lmsParameters.GetLMSigParam().GetType(), bOut);
+		LmsKeyParameters.U32str(lmsParameters.LMSigParam.GetType(), bOut);
 		// type
-		LmsKeyParameters.U32str(lmsParameters.GetLMOTSParam().GetType(), bOut);
+		LmsKeyParameters.U32str(lmsParameters.LMOTSParam.GetType(), bOut);
 		// ots type
 		LmsKeyParameters.Bytes(I, bOut);
 		// I at 16 bytes

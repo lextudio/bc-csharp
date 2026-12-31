@@ -4,19 +4,20 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IDigest = Org.BouncyCastle.Crypto.IDigest;
 using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
-using TlsHmac = Org.BouncyCastle.Tls.Crypto.TlsHmac;
+using ITlsHmac = Org.BouncyCastle.Tls.Crypto.ITlsHmac;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-/*
- * HMAC implementation based on original internet draft for HMAC (RFC 2104).
- * <br />
- * The difference is that padding is concatenated versus XORed with the key, e.g:
- * <pre>
- *   H(K + opad, H(K + ipad, text))
- * </pre>
- *
- */
-internal partial class BcSsl3Hmac : TlsHmac {
+/// <summary>
+/// HMAC implementation based on original internet draft for HMAC (RFC 2104).
+///
+/// The difference is that padding is concatenated versus XORed with the key, e.g:
+/// </summary>
+/// <remarks>
+/// <code>
+///   H(K + opad, H(K + ipad, text))
+/// </code>
+/// </remarks>
+internal partial class BcSsl3Hmac : ITlsHmac {
 	private const byte IPAD_BYTE = unchecked((byte)(0x36));
 
 	private const byte OPAD_BYTE = unchecked((byte)(0x5C));
@@ -31,12 +32,11 @@ internal partial class BcSsl3Hmac : TlsHmac {
 
 	private byte[] m_secret;
 
-	/*
-	 * Base constructor for one of the standard digest algorithms for which the byteLength is known. Behaviour is
-	 * undefined for digests other than MD5 or SHA1.
-	 *
-	 * @param digest the digest.
-	 */
+	/// <summary>
+	/// Base constructor for one of the standard digest algorithms for which the byteLength is known. Behaviour is
+	/// undefined for digests other than MD5 or SHA1.
+	/// </summary>
+	/// <param name="digest">the digest.</param>
 	internal BcSsl3Hmac(IDigest digest) {
 		this.m_digest = digest;
 		if (digest.GetDigestSize() == 20) {
@@ -68,7 +68,7 @@ internal partial class BcSsl3Hmac : TlsHmac {
 
 	public virtual int InternalBlockSize {
 		get {
-			return ((IExtendedDigest)m_digest).GetByteLength();
+			return ((IExtendedDigest)m_digest).ByteLength;
 		}
 	}
 
@@ -78,9 +78,7 @@ internal partial class BcSsl3Hmac : TlsHmac {
 		}
 	}
 
-	/*
-	 * Reset the mac generator.
-	 */
+	/// <summary>Reset the mac generator.</summary>
 	public virtual void Reset() {
 		m_digest.Reset();
 		m_digest.BlockUpdate(m_secret, 0, m_secret.Length);

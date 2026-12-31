@@ -16,8 +16,10 @@ internal partial class GF2Polynomial : IPolynomial {
 		}
 	}
 
-	public virtual int[] GetExponentsPresent() {
-		return Arrays.Clone(exponents);
+	public virtual int[] ExponentsPresent {
+		get {
+			return Arrays.Clone(exponents);
+		}
 	}
 
 	public override bool Equals(object obj) {

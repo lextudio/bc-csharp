@@ -5,75 +5,52 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IMac = Org.BouncyCastle.Crypto.IMac;
 using Zuc128CoreEngine = Org.BouncyCastle.Crypto.Engines.Zuc128CoreEngine;
 
-/*
- * Zuc128 Mac implementation.
- * Based on https://www.qtc.jp/3GPP/Specs/eea3eia3specificationv16.pdf
- */
+/// <summary>
+/// Zuc128 Mac implementation.
+/// Based on https://www.qtc.jp/3GPP/Specs/eea3eia3specificationv16.pdf
+/// </summary>
 public sealed partial class Zuc128Mac : IMac {
-	/*
-	 * The Zuc128 Engine.
-	 */
+	/// <summary>The Zuc128 Engine.</summary>
 	private readonly Zuc128Mac.InternalZuc128Engine theEngine;
 
-	/*
-	 * The calculated Mac in words.
-	 */
+	/// <summary>The calculated Mac in words.</summary>
 	private int theMac;
 
-	/*
-	 * The active keyStream.
-	 */
+	/// <summary>The active keyStream.</summary>
 	private readonly int[] theKeyStream;
 
-	/*
-	 * The initialised state.
-	 */
+	/// <summary>The initialised state.</summary>
 	private Zuc128CoreEngine theState;
 
-	/*
-	 * The current word index.
-	 */
+	/// <summary>The current word index.</summary>
 	private int theWordIndex;
 
-	/*
-	 * The current byte index.
-	 */
+	/// <summary>The current byte index.</summary>
 	private int theByteIndex;
 
-	/*
-	 * Constructor.
-	 */
+	/// <summary>Constructor.</summary>
 	public Zuc128Mac() {
 		theEngine = new Zuc128Mac.InternalZuc128Engine();
 		theKeyStream = new int[2];
 	}
 
-	/*
-	 * Obtain Algorithm Name.
-	 *
-	 * @return the name
-	 */
+	/// <summary>Obtain Algorithm Name.</summary>
+	/// <returns>the name</returns>
 	public string AlgorithmName {
 		get {
 			return "Zuc128Mac";
 		}
 	}
 
-	/*
-	 * Obtain Mac Size.
-	 *
-	 * @return the size in Bytes
-	 */
+	/// <summary>Obtain Mac Size.</summary>
+	/// <returns>the size in Bytes</returns>
 	public int GetMacSize() {
 		return 4;
 		// Integer.Bytes
 	}
 
-	/*
-	 * Initialise the Mac.
-	 *
-	 * @param pParams the parameters
-	 */
+	/// <summary>Initialise the Mac.</summary>
+	/// <param name="pParams">the parameters</param>
 	public void Init(ICipherParameters pParams) {
 		/* Initialise the engine */
 		theEngine.Init(true, pParams);
@@ -81,9 +58,7 @@ public sealed partial class Zuc128Mac : IMac {
 		InitKeyStream();
 	}
 
-	/*
-	 * Initialise the keyStream.
-	 */
+	/// <summary>Initialise the keyStream.</summary>
 	private void InitKeyStream() {
 		/* Initialise the Mac */
 		theMac = 0;
@@ -96,11 +71,8 @@ public sealed partial class Zuc128Mac : IMac {
 		//Integer.BYTES - 1;
 	}
 
-	/*
-	 * Update the mac with a single byte.
-	 *
-	 * @param in the byte to update with
-	 */
+	/// <summary>Update the mac with a single byte.</summary>
+	/// <param name="in">the byte to update with</param>
 	public void Update(byte @in) {
 		/* shift for next byte */
 		Shift4NextByte();
@@ -121,9 +93,7 @@ public sealed partial class Zuc128Mac : IMac {
 		theMac ^= acc;
 	}
 
-	/*
-	 * Shift for next byte.
-	 */
+	/// <summary>Shift for next byte.</summary>
 	private void Shift4NextByte() {
 		/* Adjust the byte index */
 		theByteIndex = (theByteIndex + 1) % 4;
@@ -135,12 +105,9 @@ public sealed partial class Zuc128Mac : IMac {
 		}
 	}
 
-	/*
-	 * Obtain the keyStreamWord.
-	 *
-	 * @param bitNo the bitNumber
-	 * @return the word
-	 */
+	/// <summary>Obtain the keyStreamWord.</summary>
+	/// <param name="bitNo">the bitNumber</param>
+	/// <returns>the word</returns>
 	private int GetKeyStreamWord(int bitNo) {
 		/* Access the first word and return it if this is bit 0 */
 		int myFirst = theKeyStream[theWordIndex];
@@ -153,24 +120,18 @@ public sealed partial class Zuc128Mac : IMac {
 		// Integer.SIZE - bitNo
 	}
 
-	/*
-	 * Update the mac.
-	 *
-	 * @param in    the input buffer
-	 * @param inOff the starting offset in the input buffer
-	 * @param len   the length of data to process
-	 */
+	/// <summary>Update the mac.</summary>
+	/// <param name="in">the input buffer</param>
+	/// <param name="inOff">the starting offset in the input buffer</param>
+	/// <param name="len">the length of data to process</param>
 	public void BlockUpdate(byte[] @in, int inOff, int len) {
 		for (int byteNo = 0; byteNo < len; byteNo++) {
 			Update(@in[inOff + byteNo]);
 		}
 	}
 
-	/*
-	 * Obtain the final word.
-	 *
-	 * @return the final word
-	 */
+	/// <summary>Obtain the final word.</summary>
+	/// <returns>the final word</returns>
 	private int GetFinalWord() {
 		if (theByteIndex != 0) {
 			return theEngine.CreateKeyStreamWord();
@@ -179,13 +140,10 @@ public sealed partial class Zuc128Mac : IMac {
 		return theKeyStream[theWordIndex];
 	}
 
-	/*
-	 * Finalize the mac.
-	 *
-	 * @param out    the output buffer
-	 * @param outOff the starting offset in the input buffer
-	 * @return the size of the mac
-	 */
+	/// <summary>Finalize the mac.</summary>
+	/// <param name="out">the output buffer</param>
+	/// <param name="outOff">the starting offset in the input buffer</param>
+	/// <returns>the size of the mac</returns>
 	public int DoFinal(byte[] @out, int outOff) {
 		/* Finish the Mac and output it */
 		Shift4NextByte();

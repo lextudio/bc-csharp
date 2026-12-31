@@ -5,7 +5,7 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using DHGroup = Org.BouncyCastle.Tls.Crypto.DHGroup;
 using DHStandardGroups = Org.BouncyCastle.Tls.Crypto.DHStandardGroups;
 
-public partial class DefaultTlsDHGroupVerifier : TlsDHGroupVerifier {
+public partial class DefaultTlsDHGroupVerifier : ITlsDHGroupVerifier {
 	public static readonly int DefaultMinimumPrimeBits = 2048;
 
 	private static readonly Vector<object> DEFAULT_GROUPS;
@@ -19,23 +19,22 @@ public partial class DefaultTlsDHGroupVerifier : TlsDHGroupVerifier {
 
 	protected int m_minimumPrimeBits;
 
-	/*
-	 * Accept named groups and various standard DH groups with 'P' at least {@link #DEFAULT_MINIMUM_PRIME_BITS} bits.
-	 */
+	/// <summary>
+	/// Accept named groups and various standard DH groups with 'P' at least <see cref="DefaultTlsDHGroupVerifier.DefaultMinimumPrimeBits"/> bits.
+	/// </summary>
 	public DefaultTlsDHGroupVerifier() : this(DefaultMinimumPrimeBits) {
 	}
 
-	/*
-	 * Accept named groups and various standard DH groups with 'P' at least the specified number of bits.
-	 */
+	/// <summary>
+	/// Accept named groups and various standard DH groups with 'P' at least the specified number of bits.
+	/// </summary>
 	public DefaultTlsDHGroupVerifier(int minimumPrimeBits) : this(Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Tls.Crypto.DHGroup>(DEFAULT_GROUPS), minimumPrimeBits) {
 	}
 
-	/*
-	 * Accept named groups and a custom set of group parameters, subject to a minimum bitlength for 'P'.
-	 *
-	 * @param groups a {@link Vector} of acceptable {@link DHGroup}s.
-	 */
+	/// <summary>
+	/// Accept named groups and a custom set of group parameters, subject to a minimum bitlength for 'P'.
+	/// </summary>
+	/// <param name="groups">a <c>Vector</c> of acceptable <see cref="DHGroup"/>s.</param>
 	public DefaultTlsDHGroupVerifier(System.Collections.Generic.IList<global::Org.BouncyCastle.Tls.Crypto.DHGroup> groups, int minimumPrimeBits) {
 		Vector<object> groups_ = Org.BouncyCastle.Sharpen.NetCollections.From(groups, (Vector<object>)null);
 		this.m_groups = new Vector<object>(groups_);

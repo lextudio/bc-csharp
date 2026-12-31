@@ -3,14 +3,14 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-/*
- * ASN.1 BMPString object encodes BMP (<i>Basic Multilingual Plane</i>) subset
- * (aka UCS-2) of UNICODE (ISO 10646) characters in codepoints 0 to 65535.
- * <p>
- * At ISO-10646:2011 the term "BMP" has been withdrawn, and replaced by
- * term "UCS-2".
- * </p>
- */
+/// <summary>
+/// ASN.1 BMPString object encodes BMP (Basic Multilingual Plane) subset
+/// (aka UCS-2) of UNICODE (ISO 10646) characters in codepoints 0 to 65535.
+/// </summary>
+/// <remarks>
+/// At ISO-10646:2011 the term "BMP" has been withdrawn, and replaced by
+/// term "UCS-2".
+/// </remarks>
 public abstract partial class Asn1bmpString : DerStringBase, IAsn1String {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -21,15 +21,12 @@ public abstract partial class Asn1bmpString : DerStringBase, IAsn1String {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1bmpString), IBerTags.BMP_STRING);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1bmpString), IBerTags.BmpString);
 
-	/*
-	 * Return a BMP String from the given object.
-	 *
-	 * @param obj the object we want converted.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1BMPString instance, or null.
-	 */
+	/// <summary>Return a BMP String from the given object.</summary>
+	/// <param name="obj">the object we want converted.</param>
+	/// <returns>an ASN1BMPString instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1bmpString GetInstance(object obj) {
 		if (obj == null || obj is Asn1bmpString) {
 			return (Asn1bmpString)obj;
@@ -51,15 +48,14 @@ public abstract partial class Asn1bmpString : DerStringBase, IAsn1String {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return a BMP String from a tagged object.
-	 *
-	 * @param taggedObject      the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly tagged false
-	 *                 otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot be converted.
-	 * @return an ASN1BMPString instance.
-	 */
+	/// <summary>Return a BMP String from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly tagged false
+	///                 otherwise.
+	/// </param>
+	/// <returns>an ASN1BMPString instance.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the tagged object cannot be converted.</remarks>
 	public static Asn1bmpString GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1bmpString)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -100,12 +96,14 @@ public abstract partial class Asn1bmpString : DerStringBase, IAsn1String {
 		this.@string = @string;
 	}
 
-	public override string GetString() {
-		return Strings.New(@string);
+	public override string String {
+		get {
+			return Strings.New(@string);
+		}
 	}
 
 	public override string ToString() {
-		return GetString();
+		return String;
 	}
 
 	public sealed override bool Asn1Equals(Asn1Object other) {
@@ -130,7 +128,7 @@ public abstract partial class Asn1bmpString : DerStringBase, IAsn1String {
 
 	internal sealed override void Encode(Asn1OutputStream @out, bool withTag) {
 		int count = @string.Length;
-		@out.WriteIdentifier(withTag, IBerTags.BMP_STRING);
+		@out.WriteIdentifier(withTag, IBerTags.BmpString);
 		@out.WriteDL(count * 2);
 		byte[] buf = new byte[8];
 		int i = 0;

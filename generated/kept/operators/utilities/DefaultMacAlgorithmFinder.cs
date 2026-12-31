@@ -21,17 +21,17 @@ namespace Org.BouncyCastle.Operators.Utilities
 
         static DefaultMacAlgorithmFinder()
         {
-            AddMacAlgorithm("HMACSHA1", PkcsObjectIdentifiers.IdHmacWithSha1, true);
-            AddMacAlgorithm("HMACSHA224", PkcsObjectIdentifiers.IdHmacWithSha224, true);
-            AddMacAlgorithm("HMACSHA256", PkcsObjectIdentifiers.IdHmacWithSha256, true);
-            AddMacAlgorithm("HMACSHA384", PkcsObjectIdentifiers.IdHmacWithSha384, true);
-            AddMacAlgorithm("HMACSHA512", PkcsObjectIdentifiers.IdHmacWithSha512, true);
-            AddMacAlgorithm("HMACSHA512-224", PkcsObjectIdentifiers.IdHmacWithSha512_224, true);
-            AddMacAlgorithm("HMACSHA512-256", PkcsObjectIdentifiers.IdHmacWithSha512_256, true);
-            AddMacAlgorithm("HMACSHA3-224", NistObjectIdentifiers.IdHMacWithSha3_224, false);
-            AddMacAlgorithm("HMACSHA3-256", NistObjectIdentifiers.IdHMacWithSha3_256, false);
-            AddMacAlgorithm("HMACSHA3-384", NistObjectIdentifiers.IdHMacWithSha3_384, false);
-            AddMacAlgorithm("HMACSHA3-512", NistObjectIdentifiers.IdHMacWithSha3_512, false);
+            AddMacAlgorithm("HMACSHA1", IPkcsObjectIdentifiers.IdHmacWithSha1, true);
+            AddMacAlgorithm("HMACSHA224", IPkcsObjectIdentifiers.IdHmacWithSha224, true);
+            AddMacAlgorithm("HMACSHA256", IPkcsObjectIdentifiers.IdHmacWithSha256, true);
+            AddMacAlgorithm("HMACSHA384", IPkcsObjectIdentifiers.IdHmacWithSha384, true);
+            AddMacAlgorithm("HMACSHA512", IPkcsObjectIdentifiers.IdHmacWithSha512, true);
+            AddMacAlgorithm("HMACSHA512-224", IPkcsObjectIdentifiers.IdHmacWithSha512_224, true);
+            AddMacAlgorithm("HMACSHA512-256", IPkcsObjectIdentifiers.IdHmacWithSha512_256, true);
+            AddMacAlgorithm("HMACSHA3-224", INistObjectIdentifiers.IdHMacWithSha3_224, false);
+            AddMacAlgorithm("HMACSHA3-256", INistObjectIdentifiers.IdHMacWithSha3_256, false);
+            AddMacAlgorithm("HMACSHA3-384", INistObjectIdentifiers.IdHMacWithSha3_384, false);
+            AddMacAlgorithm("HMACSHA3-512", INistObjectIdentifiers.IdHMacWithSha3_512, false);
         }
 
         private static void AddMacAlgorithm(string name, DerObjectIdentifier oid, bool withNullParams)

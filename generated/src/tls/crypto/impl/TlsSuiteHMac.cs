@@ -5,19 +5,17 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ContentType = Org.BouncyCastle.Tls.ContentType;
 using ProtocolVersion = Org.BouncyCastle.Tls.ProtocolVersion;
 using TlsCryptoParameters = Org.BouncyCastle.Tls.Crypto.TlsCryptoParameters;
-using TlsHmac = Org.BouncyCastle.Tls.Crypto.TlsHmac;
-using TlsMac = Org.BouncyCastle.Tls.Crypto.TlsMac;
+using ITlsHmac = Org.BouncyCastle.Tls.Crypto.ITlsHmac;
+using ITlsMac = Org.BouncyCastle.Tls.Crypto.ITlsMac;
 using TlsUtilities = Org.BouncyCastle.Tls.TlsUtilities;
 
-/*
- * A generic TLS MAC implementation, acting as an HMAC based on some underlying Digest.
- */
-public sealed partial class TlsSuiteHmac : TlsSuiteMac {
+/// <summary>A generic TLS MAC implementation, acting as an HMAC based on some underlying Digest.</summary>
+public sealed partial class TlsSuiteHmac : ITlsSuiteMac {
 	private const long SEQUENCE_NUMBER_PLACEHOLDER = -1L;
 
-	private static int GetMacSize(TlsCryptoParameters cryptoParams, TlsMac mac) {
+	private static int GetMacSize(TlsCryptoParameters cryptoParams, ITlsMac mac) {
 		int macSize = mac.MacLength;
-		if (cryptoParams.GetSecurityParametersHandshake().IsTruncatedHmac) {
+		if (cryptoParams.SecurityParametersHandshake.IsTruncatedHmac) {
 			macSize = JavaMath.Min(macSize, 10);
 		}
 		return macSize;
@@ -25,7 +23,7 @@ public sealed partial class TlsSuiteHmac : TlsSuiteMac {
 
 	private readonly TlsCryptoParameters m_cryptoParams;
 
-	private readonly TlsHmac m_mac;
+	private readonly ITlsHmac m_mac;
 
 	private readonly int m_digestBlockSize;
 
@@ -33,13 +31,10 @@ public sealed partial class TlsSuiteHmac : TlsSuiteMac {
 
 	private readonly int m_macSize;
 
-	/*
-	 * Generate a new instance of a TlsMac.
-	 *
-	 * @param cryptoParams the TLS client context specific crypto parameters.
-	 * @param mac  The MAC to use.
-	 */
-	public TlsSuiteHmac(TlsCryptoParameters cryptoParams, TlsHmac mac) {
+	/// <summary>Generate a new instance of a TlsMac.</summary>
+	/// <param name="cryptoParams">the TLS client context specific crypto parameters.</param>
+	/// <param name="mac">The MAC to use.</param>
+	public TlsSuiteHmac(TlsCryptoParameters cryptoParams, ITlsHmac mac) {
 		this.m_cryptoParams = cryptoParams;
 		this.m_mac = mac;
 		this.m_macSize = GetMacSize(cryptoParams, mac);

@@ -17,11 +17,11 @@ using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using F2mCurve = Org.BouncyCastle.Math.EC.F2mCurve;
 using FpCurve = Org.BouncyCastle.Math.EC.FpCurve;
 
-/*
- * ASN.1 def for Elliptic-Curve Curve structure. See
- * X9.62, for further details.
- */
-public partial class X9Curve : Asn1Encodable, X9ObjectIdentifiers {
+/// <summary>
+/// ASN.1 def for Elliptic-Curve Curve structure. See
+/// X9.62, for further details.
+/// </summary>
+public partial class X9Curve : Asn1Encodable, IX9ObjectIdentifiers {
 	private ECCurve curve;
 
 	private byte[] seed;
@@ -42,13 +42,13 @@ public partial class X9Curve : Asn1Encodable, X9ObjectIdentifiers {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		fieldIdentifier = fieldID.Identifier;
-		if (fieldIdentifier.Equals(X9ObjectIdentifiers.PrimeField)) {
+		if (fieldIdentifier.Equals(IX9ObjectIdentifiers.PrimeField)) {
 			BigInteger p = ((DerInteger)fieldID.Parameters).Value;
 			BigInteger A = new BigInteger(1, Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
 			BigInteger B = new BigInteger(1, Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
 			curve = new FpCurve(p, A, B, order, cofactor);
 		}
-		else if (fieldIdentifier.Equals(X9ObjectIdentifiers.CharacteristicTwoField)) {
+		else if (fieldIdentifier.Equals(IX9ObjectIdentifiers.CharacteristicTwoField)) {
 			// Characteristic two field
 			Asn1Sequence parameters = Asn1Sequence.GetInstance(fieldID.Parameters);
 			int m = ((DerInteger)parameters.GetObjectAt(0)).IntValueExact;
@@ -56,11 +56,11 @@ public partial class X9Curve : Asn1Encodable, X9ObjectIdentifiers {
 			int k1 = 0;
 			int k2 = 0;
 			int k3 = 0;
-			if (representation.Equals(X9ObjectIdentifiers.TPBasis)) {
+			if (representation.Equals(IX9ObjectIdentifiers.TPBasis)) {
 				// Trinomial basis representation
 				k1 = DerInteger.GetInstance(parameters.GetObjectAt(2)).IntValueExact;
 			}
-			else if (representation.Equals(X9ObjectIdentifiers.PPBasis)) {
+			else if (representation.Equals(IX9ObjectIdentifiers.PPBasis)) {
 				// Pentanomial basis representation
 				Asn1Sequence pentanomial = Asn1Sequence.GetInstance(parameters.GetObjectAt(2));
 				k1 = DerInteger.GetInstance(pentanomial.GetObjectAt(0)).IntValueExact;
@@ -78,16 +78,16 @@ public partial class X9Curve : Asn1Encodable, X9ObjectIdentifiers {
 			throw new System.ArgumentException("This type of ECCurve is not implemented");
 		}
 		if (seq.Count == 3) {
-			seed = DerBitString.GetInstance(seq.GetObjectAt(2)).GetBytes();
+			seed = DerBitString.GetInstance(seq.GetObjectAt(2)).Bytes;
 		}
 	}
 
 	private void SetFieldIdentifier() {
 		if (ECAlgorithms.IsFpCurve(curve)) {
-			fieldIdentifier = X9ObjectIdentifiers.PrimeField;
+			fieldIdentifier = IX9ObjectIdentifiers.PrimeField;
 		}
 		else if (ECAlgorithms.IsF2mCurve(curve)) {
-			fieldIdentifier = X9ObjectIdentifiers.CharacteristicTwoField;
+			fieldIdentifier = IX9ObjectIdentifiers.CharacteristicTwoField;
 		}
 		else {
 			throw new System.ArgumentException("This type of ECCurve is not implemented");
@@ -100,31 +100,33 @@ public partial class X9Curve : Asn1Encodable, X9ObjectIdentifiers {
 		}
 	}
 
-	public virtual byte[] GetSeed() {
-		return Arrays.Clone(seed);
+	public virtual byte[] Seed {
+		get {
+			return Arrays.Clone(seed);
+		}
 	}
 
 	public virtual bool HasSeed() {
 		return seed != null;
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 *  Curve ::= SEQUENCE {
-	 *      a               FieldElement,
-	 *      b               FieldElement,
-	 *      seed            BIT STRING      OPTIONAL
-	 *  }
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	///  Curve ::= SEQUENCE {
+	///      a               FieldElement,
+	///      b               FieldElement,
+	///      seed            BIT STRING      OPTIONAL
+	///  }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
-		if (fieldIdentifier.Equals(X9ObjectIdentifiers.PrimeField)) {
+		if (fieldIdentifier.Equals(IX9ObjectIdentifiers.PrimeField)) {
 			v.Add((new X9FieldElement(curve.A)).ToAsn1Object());
 			v.Add((new X9FieldElement(curve.B)).ToAsn1Object());
 		}
-		else if (fieldIdentifier.Equals(X9ObjectIdentifiers.CharacteristicTwoField)) {
+		else if (fieldIdentifier.Equals(IX9ObjectIdentifiers.CharacteristicTwoField)) {
 			v.Add((new X9FieldElement(curve.A)).ToAsn1Object());
 			v.Add((new X9FieldElement(curve.B)).ToAsn1Object());
 		}

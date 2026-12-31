@@ -8,9 +8,7 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSet = Org.BouncyCastle.Asn1.DerSet;
 
-/*
- * Holding class for a single Relative Distinguished Name (RDN).
- */
+/// <summary>Holding class for a single Relative Distinguished Name (RDN).</summary>
 public partial class Rdn : Asn1Encodable {
 	private Asn1Set values;
 
@@ -19,12 +17,9 @@ public partial class Rdn : Asn1Encodable {
 		this.values = values;
 	}
 
-	/*
-	 * Create a single valued RDN.
-	 *
-	 * @param oid RDN type.
-	 * @param value RDN value.
-	 */
+	/// <summary>Create a single valued RDN.</summary>
+	/// <param name="oid">RDN type.</param>
+	/// <param name="value">RDN value.</param>
 	public Rdn(DerObjectIdentifier oid, Asn1Encodable value) : this(new AttributeTypeAndValue(oid, value)) {
 	}
 
@@ -32,11 +27,8 @@ public partial class Rdn : Asn1Encodable {
 		this.values = new DerSet(attrTAndV);
 	}
 
-	/*
-	 * Create a multi-valued RDN.
-	 *
-	 * @param aAndVs attribute type/value pairs making up the RDN
-	 */
+	/// <summary>Create a multi-valued RDN.</summary>
+	/// <param name="aAndVs">attribute type/value pairs making up the RDN</param>
 	public Rdn(AttributeTypeAndValue[] aAndVs) {
 		this.values = new DerSet(aAndVs);
 	}
@@ -61,30 +53,31 @@ public partial class Rdn : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Return the number of AttributeTypeAndValue objects in this RDN,
-	 *
-	 * @return size of RDN, greater than 1 if multi-valued.
-	 */
+	/// <summary>Return the number of AttributeTypeAndValue objects in this RDN,</summary>
+	/// <returns>size of RDN, greater than 1 if multi-valued.</returns>
 	public virtual int Count {
 		get {
 			return this.values.Count;
 		}
 	}
 
-	public virtual AttributeTypeAndValue GetFirst() {
-		if (this.values.Count == 0) {
-			return null;
+	public virtual AttributeTypeAndValue First {
+		get {
+			if (this.values.Count == 0) {
+				return null;
+			}
+			return AttributeTypeAndValue.GetInstance(this.values.GetObjectAt(0));
 		}
-		return AttributeTypeAndValue.GetInstance(this.values.GetObjectAt(0));
 	}
 
-	public virtual AttributeTypeAndValue[] GetTypesAndValues() {
-		AttributeTypeAndValue[] tmp = new AttributeTypeAndValue[values.Count];
-		for (int i = 0; i != tmp.Length; i++) {
-			tmp[i] = AttributeTypeAndValue.GetInstance(values.GetObjectAt(i));
+	public virtual AttributeTypeAndValue[] TypesAndValues {
+		get {
+			AttributeTypeAndValue[] tmp = new AttributeTypeAndValue[values.Count];
+			for (int i = 0; i != tmp.Length; i++) {
+				tmp[i] = AttributeTypeAndValue.GetInstance(values.GetObjectAt(i));
+			}
+			return tmp;
 		}
-		return tmp;
 	}
 
 	internal virtual int CollectAttributeTypes(DerObjectIdentifier[] oids, int oidsOff) {
@@ -107,17 +100,17 @@ public partial class Rdn : Asn1Encodable {
 		return false;
 	}
 
-	/*
-	 * <pre>
-	 * RelativeDistinguishedName ::=
-	 *                     SET OF AttributeTypeAndValue
-
-	 * AttributeTypeAndValue ::= SEQUENCE {
-	 *        type     AttributeType,
-	 *        value    AttributeValue }
-	 * </pre>
-	 * @return this object as its ASN1Primitive type
-	 */
+	/// <summary>
+	/// <code>
+	/// RelativeDistinguishedName ::=
+	///                     SET OF AttributeTypeAndValue
+	///
+	/// AttributeTypeAndValue ::= SEQUENCE {
+	///        type     AttributeType,
+	///        value    AttributeValue }
+	/// </code>
+	/// </summary>
+	/// <returns>this object as its ASN1Primitive type</returns>
 	public override Asn1Object ToAsn1Object() {
 		return values;
 	}

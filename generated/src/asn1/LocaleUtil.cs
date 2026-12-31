@@ -3,10 +3,10 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Longs = Org.BouncyCastle.Utilities.Longs;
 
-/*
- * ASN.1 uses an EN locale for its internal formatting. This class finds the nearest equivalent in the
- * current JVM to ensure date formats are always respected.
- */
+/// <summary>
+/// ASN.1 uses an EN locale for its internal formatting. This class finds the nearest equivalent in the
+/// current JVM to ensure date formats are always respected.
+/// </summary>
 public partial class LocaleUtil {
 	private static readonly Map<object, object> localeCache = new HashMap<object, object>();
 

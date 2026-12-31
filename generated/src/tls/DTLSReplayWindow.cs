@@ -2,12 +2,8 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 4347 4.1.2.5 Anti-replay
- * <p>
- * Support fast rejection of duplicate records by maintaining a sliding receive window
- * </p>
- */
+/// <summary>RFC 4347 4.1.2.5 Anti-replay</summary>
+/// <remarks>Support fast rejection of duplicate records by maintaining a sliding receive window</remarks>
 internal partial class DtlsReplayWindow {
 	private const long ValidSeqMask = 0x0000FFFFFFFFFFFFL;
 
@@ -17,12 +13,11 @@ internal partial class DtlsReplayWindow {
 
 	private long m_bitmap = 0;
 
-	/*
-	 * Check whether a received record with the given sequence number should be rejected as a duplicate.
-	 *
-	 * @param seq the 48-bit DTLSPlainText.sequence_number field of a received record.
-	 * @return true if the record should be discarded without further processing.
-	 */
+	/// <summary>
+	/// Check whether a received record with the given sequence number should be rejected as a duplicate.
+	/// </summary>
+	/// <param name="seq">the 48-bit DTLSPlainText.sequence_number field of a received record.</param>
+	/// <returns>true if the record should be discarded without further processing.</returns>
 	internal virtual bool ShouldDiscard(long seq) {
 		if ((seq & ValidSeqMask) != seq) {
 			return true;
@@ -39,11 +34,8 @@ internal partial class DtlsReplayWindow {
 		return false;
 	}
 
-	/*
-	 * Report that a received record with the given sequence number passed authentication checks.
-	 *
-	 * @param seq the 48-bit DTLSPlainText.sequence_number field of an authenticated record.
-	 */
+	/// <summary>Report that a received record with the given sequence number passed authentication checks.</summary>
+	/// <param name="seq">the 48-bit DTLSPlainText.sequence_number field of an authenticated record.</param>
 	internal virtual bool ReportAuthenticated(long seq) {
 		if ((seq & ValidSeqMask) != seq) {
 			throw new System.ArgumentException("'seq' out of range");
@@ -70,9 +62,7 @@ internal partial class DtlsReplayWindow {
 		}
 	}
 
-	/*
-	 * @return the highest sequence number reported authenticated so far, or -1 if none.
-	 */
+	/// <returns>the highest sequence number reported authenticated so far, or -1 if none.</returns>
 	internal virtual long GetLatestConfirmedSeq() {
 		return m_latestConfirmedSeq;
 	}

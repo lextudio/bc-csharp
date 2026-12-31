@@ -11,16 +11,16 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *      id-cmc-identityProofV2 OBJECT IDENTIFIER ::= { id-cmc 34 }
- *      identityProofV2 ::= SEQUENCE {
- *          proofAlgID       AlgorithmIdentifier,
- *          macAlgId         AlgorithmIdentifier,
- *          witness          OCTET STRING
- *      }
- * </pre>
- */
+/// <summary>
+/// <code>
+///      id-cmc-identityProofV2 OBJECT IDENTIFIER ::= { id-cmc 34 }
+///      identityProofV2 ::= SEQUENCE {
+///          proofAlgID       AlgorithmIdentifier,
+///          macAlgId         AlgorithmIdentifier,
+///          witness          OCTET STRING
+///      }
+/// </code>
+/// </summary>
 public partial class IdentityProofV2 : Asn1Encodable {
 	private readonly AlgorithmIdentifier proofAlgID;
 
@@ -53,12 +53,16 @@ public partial class IdentityProofV2 : Asn1Encodable {
 		return null;
 	}
 
-	public virtual AlgorithmIdentifier GetProofAlgID() {
-		return proofAlgID;
+	public virtual AlgorithmIdentifier ProofAlgID {
+		get {
+			return proofAlgID;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetMacAlgId() {
-		return macAlgId;
+	public virtual AlgorithmIdentifier MacAlgId {
+		get {
+			return macAlgId;
+		}
 	}
 
 	public virtual byte[] GetWitness() {

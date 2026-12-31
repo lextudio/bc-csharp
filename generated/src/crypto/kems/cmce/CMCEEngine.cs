@@ -7,15 +7,15 @@ using IXof = Org.BouncyCastle.Crypto.IXof;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * The Classic McEliece KEM as standardised in ISO/IEC 18033-2:2006/Amd 2:2026, Clause 13. A single
- * engine implements both the non-pc construction (Encapsulation 13.12.2 / Decapsulation 13.13.2) and
- * the pc ("plaintext confirmation") construction (13.12.3 / 13.13.3), selected by the {@code pc}
- * flag: when pc, a 32-byte confirmation C1 = Hash(2, e) is appended to the ciphertext and the
- * session key is hashed over the full C0 || C1. The semi-systematic "f" key-generation variant is
- * selected by the {@code usePivots} flag.
- * @deprecated Now believed unsafe to use - will be removed in a future release.
- */
+/// <summary>
+/// The Classic McEliece KEM as standardised in ISO/IEC 18033-2:2006/Amd 2:2026, Clause 13. A single
+/// engine implements both the non-pc construction (Encapsulation 13.12.2 / Decapsulation 13.13.2) and
+/// the pc ("plaintext confirmation") construction (13.12.3 / 13.13.3), selected by the <c>pc</c>
+/// flag: when pc, a 32-byte confirmation C1 = Hash(2, e) is appended to the ciphertext and the
+/// session key is hashed over the full C0 || C1. The semi-systematic "f" key-generation variant is
+/// selected by the <c>usePivots</c> flag.
+/// </summary>
+/// <remarks>Deprecated. Now believed unsafe to use - will be removed in a future release.</remarks>
 public partial class CmceEngine {
 	private readonly int SYS_N;
 
@@ -66,25 +66,31 @@ public partial class CmceEngine {
 	private readonly bool pc;
 
 	// plaintext confirmation (ISO/IEC 18033-2 Clause 13 pc parameter sets)
-	public virtual int GetPrivateKeySize() {
-		return COND_BYTES + IRR_BYTES + SYS_N / 8 + 40;
+	public virtual int PrivateKeySize {
+		get {
+			return COND_BYTES + IRR_BYTES + SYS_N / 8 + 40;
+		}
 	}
 
-	public virtual int GetPublicKeySize() {
-		if (usePadding) {
-			return PK_NROWS * ((SYS_N / 8 - ((PK_NROWS - 1) / 8)));
+	public virtual int PublicKeySize {
+		get {
+			if (usePadding) {
+				return PK_NROWS * ((SYS_N / 8 - ((PK_NROWS - 1) / 8)));
+			}
+			return PK_NROWS * PK_NCOLS / 8;
 		}
-		return PK_NROWS * PK_NCOLS / 8;
 	}
 
 	//    public int getPublicKeySize(){ return PK_NCOLS*PK_NROWS/8; }
-	public virtual int GetCipherTextSize() {
-		// pc parameter sets append a 32-byte confirmation C1 = Hash(2, e) (ISO 13.15.4)
-		return pc ? SYND_BYTES + 32 : SYND_BYTES;
+	public virtual int CipherTextSize {
+		get {
+			// pc parameter sets append a 32-byte confirmation C1 = Hash(2, e) (ISO 13.15.4)
+			return pc ? SYND_BYTES + 32 : SYND_BYTES;
+		}
 	}
 
 	public static CmceEngine GetInstance(CmceParameters @params) {
-		return new CmceEngine(@params.GetM(), @params.GetN(), @params.GetT(), @params.GetPoly(), @params.IsUsePivots(), @params.IsPc(), @params.GetSessionKeySize());
+		return new CmceEngine(@params.M, @params.N, @params.T, @params.Poly, @params.IsUsePivots, @params.IsPc, @params.SessionKeySize);
 	}
 
 	internal CmceEngine(int m, int n, int t, int[] p, bool usePivots, bool pc, int defaultKeySize) {
@@ -1478,8 +1484,10 @@ public partial class CmceEngine {
 	}
 
 	// session key size in bytes (l/8 = 32 for every standardised parameter set)
-	public virtual int GetSessionKeySize() {
-		return defaultKeySize / 8;
+	public virtual int SessionKeySize {
+		get {
+			return defaultKeySize / 8;
+		}
 	}
 
 	private static void Sort32(int[] temp, int from, int to) {

@@ -12,7 +12,7 @@ namespace Org.BouncyCastle.Math.EC
     {
 
         /// <summary>Return the encoded.</summary>
-        public virtual byte[] GetEncoded() => GetEncoded(false);
+        public virtual byte[] Encoded => GetEncoded(false);
     }
 
     /// <summary>Base class for elliptic curve points.</summary>
@@ -59,9 +59,9 @@ namespace Org.BouncyCastle.Math.EC
                 return 1;
 
             if (compressed)
-                return 1 + XCoord.GetEncodedLength();
+                return 1 + XCoord.EncodedLength;
 
-            return 1 + XCoord.GetEncodedLength() + YCoord.GetEncodedLength();
+            return 1 + XCoord.EncodedLength + YCoord.EncodedLength;
         }
 
         /// <inheritdoc/>
@@ -91,10 +91,10 @@ namespace Org.BouncyCastle.Math.EC
 
             buf[0] = 0x04;
             X.EncodeTo(buf[1..]);
-            Y.EncodeTo(buf[(1 + X.GetEncodedLength())..]);
+            Y.EncodeTo(buf[(1 + X.EncodedLength)..]);
         }
 
         /// <summary>Multiplies this <see cref="ECPoint"/> by the given scalar.</summary>
-        public override ECPoint Multiply(BigInteger k) => Curve.GetMultiplier().Multiply(this, k);
+        public override ECPoint Multiply(BigInteger k) => Curve.Multiplier.Multiply(this, k);
     }
 }

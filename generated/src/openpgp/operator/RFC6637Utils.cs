@@ -3,12 +3,12 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using ECDHPublicBcpgKey = Org.BouncyCastle.Bcpg.ECDHPublicBcpgKey;
-using EdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.EdECObjectIdentifiers;
+using IEdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.IEdECObjectIdentifiers;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using IHashAlgorithmTags = Org.BouncyCastle.Bcpg.IHashAlgorithmTags;
 using ISymmetricKeyAlgorithmTags = Org.BouncyCastle.Bcpg.ISymmetricKeyAlgorithmTags;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
-using NttObjectIdentifiers = Org.BouncyCastle.Asn1.Ntt.NttObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
+using INttObjectIdentifiers = Org.BouncyCastle.Asn1.Ntt.INttObjectIdentifiers;
 using PublicKeyPacket = Org.BouncyCastle.Bcpg.PublicKeyPacket;
 using X25519PublicBcpgKey = Org.BouncyCastle.Bcpg.X25519PublicBcpgKey;
 using X448PublicBcpgKey = Org.BouncyCastle.Bcpg.X448PublicBcpgKey;
@@ -28,13 +28,13 @@ public partial class Rfc6637Utilities {
 			return "X448withSHA512CKDF";
 		}
 		ECDHPublicBcpgKey ecKey = (ECDHPublicBcpgKey)pubKeyData.Key;
-		string curve = ecKey.CurveOid.Equals(EdECObjectIdentifiers.id_X448) ? "X448" : "X25519";
+		string curve = ecKey.CurveOid.Equals(IEdECObjectIdentifiers.id_X448) ? "X448" : "X25519";
 		switch (ecKey.HashAlgorithm) {
-		case unchecked((byte)(IHashAlgorithmTags.SHA256)):
+		case unchecked((byte)(IHashAlgorithmTags.Sha256)):
 			return curve + "withSHA256CKDF";
-		case unchecked((byte)(IHashAlgorithmTags.SHA384)):
+		case unchecked((byte)(IHashAlgorithmTags.Sha384)):
 			return curve + "withSHA384CKDF";
-		case unchecked((byte)(IHashAlgorithmTags.SHA512)):
+		case unchecked((byte)(IHashAlgorithmTags.Sha512)):
 			return curve + "withSHA512CKDF";
 		default:
 			throw new System.ArgumentException("Unknown hash algorithm specified: " + (sbyte)ecKey.HashAlgorithm);
@@ -44,11 +44,11 @@ public partial class Rfc6637Utilities {
 	public static string GetAgreementAlgorithm(PublicKeyPacket pubKeyData) {
 		ECDHPublicBcpgKey ecKey = (ECDHPublicBcpgKey)pubKeyData.Key;
 		switch (ecKey.HashAlgorithm) {
-		case unchecked((byte)(IHashAlgorithmTags.SHA256)):
+		case unchecked((byte)(IHashAlgorithmTags.Sha256)):
 			return "ECCDHwithSHA256CKDF";
-		case unchecked((byte)(IHashAlgorithmTags.SHA384)):
+		case unchecked((byte)(IHashAlgorithmTags.Sha384)):
 			return "ECCDHwithSHA384CKDF";
-		case unchecked((byte)(IHashAlgorithmTags.SHA512)):
+		case unchecked((byte)(IHashAlgorithmTags.Sha512)):
 			return "ECCDHwithSHA512CKDF";
 		default:
 			throw new System.ArgumentException("Unknown hash algorithm specified: " + (sbyte)ecKey.HashAlgorithm);
@@ -58,19 +58,19 @@ public partial class Rfc6637Utilities {
 	public static DerObjectIdentifier GetKeyEncryptionOID(global::Org.BouncyCastle.Bcpg.SymmetricKeyAlgorithmTag algID) {
 		int algID_ = ((int)algID);
 		switch (algID_) {
-		case ISymmetricKeyAlgorithmTags.AES_128:
-			return NistObjectIdentifiers.IdAes128Wrap;
-		case ISymmetricKeyAlgorithmTags.AES_192:
-			return NistObjectIdentifiers.IdAes192Wrap;
-		case ISymmetricKeyAlgorithmTags.AES_256:
-			return NistObjectIdentifiers.IdAes256Wrap;
+		case ISymmetricKeyAlgorithmTags.Aes128:
+			return INistObjectIdentifiers.IdAes128Wrap;
+		case ISymmetricKeyAlgorithmTags.Aes192:
+			return INistObjectIdentifiers.IdAes192Wrap;
+		case ISymmetricKeyAlgorithmTags.Aes256:
+			return INistObjectIdentifiers.IdAes256Wrap;
 		//RFC3657
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_128:
-			return NttObjectIdentifiers.IdCamellia128Wrap;
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_192:
-			return NttObjectIdentifiers.IdCamellia192Wrap;
-		case ISymmetricKeyAlgorithmTags.CAMELLIA_256:
-			return NttObjectIdentifiers.IdCamellia256Wrap;
+		case ISymmetricKeyAlgorithmTags.Camellia128:
+			return INttObjectIdentifiers.IdCamellia128Wrap;
+		case ISymmetricKeyAlgorithmTags.Camellia192:
+			return INttObjectIdentifiers.IdCamellia192Wrap;
+		case ISymmetricKeyAlgorithmTags.Camellia256:
+			return INttObjectIdentifiers.IdCamellia256Wrap;
 		default:
 			throw new PgpException("unknown symmetric algorithm ID: " + algID_);
 		}

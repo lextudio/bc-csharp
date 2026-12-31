@@ -2,41 +2,43 @@ namespace Org.BouncyCastle.Math.Raw;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Constant-time GF(2^8) primitives over the AES reduction polynomial
- * x^8 + x^4 + x^3 + x + 1 (0x11b), with elements in the polynomial basis as
- * integers 0..255.
- * <p>
- * Every operation is safe on secret values, and callers depend on that (e.g.
- * HQC's Reed-Solomon code runs on secret-derived syndromes and error locators).
- * Nothing here may index a table by a field element, branch on one, or exit
- * early: lookup tables leak through cache-line selection, as AES T-tables do.
- * <p>
- * Only the low 8 bits of each argument are used; results are in 0..255.
- * <p>
- * The {@code AES} suffix names that specific irreducible polynomial: GF(2^8) is a
- * single field up to isomorphism but admits many representations, and the AES
- * choice is by far the most common (also used by SM4, GHASH's sibling fields,
- * etc.). The polynomial alone pins down the arithmetic — e.g. Rainbow's GF(2^8)
- * uses a tower basis whose products differ, so it deliberately does not share
- * this class. Callers relying on the AES element encoding should depend on the
- * name, not just "GF(256)".
- * <p>
- * Shared home for the word-parallel bitsliced scalar-times-vector multiply used
- * by the multivariate / MPC-in-the-head schemes (SDitH, UOV, ...). Companion to
- * {@link GF16} for the GF(2^4) nibble field.
- */
+/// <summary>
+/// Constant-time GF(2^8) primitives over the AES reduction polynomial
+/// x^8 + x^4 + x^3 + x + 1 (0x11b), with elements in the polynomial basis as
+/// integers 0..255.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Every operation is safe on secret values, and callers depend on that (e.g.
+/// HQC's Reed-Solomon code runs on secret-derived syndromes and error locators).
+/// Nothing here may index a table by a field element, branch on one, or exit
+/// early: lookup tables leak through cache-line selection, as AES T-tables do.
+/// </para><para>
+/// Only the low 8 bits of each argument are used; results are in 0..255.
+/// </para><para>
+/// The <c>AES</c> suffix names that specific irreducible polynomial: GF(2^8) is a
+/// single field up to isomorphism but admits many representations, and the AES
+/// choice is by far the most common (also used by SM4, GHASH's sibling fields,
+/// etc.). The polynomial alone pins down the arithmetic — e.g. Rainbow's GF(2^8)
+/// uses a tower basis whose products differ, so it deliberately does not share
+/// this class. Callers relying on the AES element encoding should depend on the
+/// name, not just "GF(256)".
+/// </para><para>
+/// Shared home for the word-parallel bitsliced scalar-times-vector multiply used
+/// by the multivariate / MPC-in-the-head schemes (SDitH, UOV, ...). Companion to
+/// <see cref="Gf16"/> for the GF(2^4) nibble field.</para>
+/// </remarks>
 public partial class GF256Aes {
 	private GF256Aes() {
 	}
 
-	/*
-	 * Constant-time GF(256) scalar multiply over the AES polynomial 0x11b:
-	 * returns {@code a * b}. There is no table lookup and no data-dependent branch
-	 *  — safe to feed secret operands. This is the scalar companion of
-	 * {@link #mulFx8(int, long)} and is byte-identical to the per-scheme forms it
-	 *  replaces (UOV's mul256, SDitH's mulNaive, MQOM's gf256Mult).
-	 */
+	/// <summary>
+	/// Constant-time GF(256) scalar multiply over the AES polynomial 0x11b:
+	/// returns <c>a * b</c>. There is no table lookup and no data-dependent branch
+	///  — safe to feed secret operands. This is the scalar companion of
+	/// <see cref="GF256Aes.MulFx8"/> and is byte-identical to the per-scheme forms it
+	///  replaces (UOV's mul256, SDitH's mulNaive, MQOM's gf256Mult).
+	/// </summary>
 	public static int Mul(int a, int b) {
 		b &= 0xff;
 		// Carryless multiply: each bit of a selects, by mask, a shifted copy of b,
@@ -62,11 +64,11 @@ public partial class GF256Aes {
 		return c;
 	}
 
-	/*
-	 * Constant-time GF(256) squaring over 0x11b. Squaring is GF(2)-linear, so
-	 * {@code a^2} is just the bit-spread of {@code a} (interleave a zero between
-	 * each bit), reduced mod 0x11b.
-	 */
+	/// <summary>
+	/// Constant-time GF(256) squaring over 0x11b. Squaring is GF(2)-linear, so
+	/// <c>a^2</c> is just the bit-spread of <c>a</c> (interleave a zero between
+	/// each bit), reduced mod 0x11b.
+	/// </summary>
 	public static int Sqr(int a) {
 		// Spread the low nibble to the even bit positions.
 		int c = Interleave.Expand4to8(a);
@@ -78,15 +80,15 @@ public partial class GF256Aes {
 		return c ^ (hi >>> 8);
 	}
 
-	/*
-	 * Constant-time GF(256) multiplicative inverse over 0x11b via the Fermat
-	 * addition chain {@code a^254 = a^-1} (since {@code a^255 = 1} for nonzero
-	 * {@code a}). The chain maps {@code 0 -> 0}, so no data-dependent zero check
-	 * is needed and none is done: branching on zero-ness would leak whether a
-	 * (secret-derived) value was singular. No table is used. The seven squarings
-	 * go through the dedicated {@link #sqr(int)}; the four genuine products
-	 * through {@link #mul(int, int)}.
-	 */
+	/// <summary>
+	/// Constant-time GF(256) multiplicative inverse over 0x11b via the Fermat
+	/// addition chain <c>a^254 = a^-1</c> (since <c>a^255 = 1</c> for nonzero
+	/// <c>a</c>). The chain maps <c>0 -&gt; 0</c>, so no data-dependent zero check
+	/// is needed and none is done: branching on zero-ness would leak whether a
+	/// (secret-derived) value was singular. No table is used. The seven squarings
+	/// go through the dedicated <see cref="GF256Aes.Sqr"/>; the four genuine products
+	/// through <see cref="GF256Aes.Mul"/>.
+	/// </summary>
 	public static int Inv(int a) {
 		// Addition chain 2, 4, 8, 6, 14, 28, 56, 112, 126, 252, 254.
 		a &= 0xff;
@@ -114,21 +116,22 @@ public partial class GF256Aes {
 		// a^254 = a^-1
 	}
 
-	/*
-	 * Word-parallel constant-time GF(256) scalar-times-vector multiply: returns
-	 * {@code s * v} where {@code v} packs eight GF(256) elements, one per byte
-	 * lane, and the result packs the eight products in the same lanes.
-	 * <p>
-	 * Algorithm: {@code s*v = XOR_k v_k (s . x^k)} over the 8 bits {@code v_k}
-	 * of each lane. The reduced multiples {@code s . x^k} are scalars, computed
-	 * once per call; bit {@code k} of every lane is isolated as a 0/1 byte and
-	 * multiplied by {@code s . x^k}, which places that multiple in each lane
-	 * whose bit is set (0 or 1 times a value below 256 cannot carry into the
-	 * next lane). The eight selections are independent of one another, where
-	 * doubling {@code v} k times was a serial chain, and for a scalar fixed
-	 * across a loop the multiples are loop-invariant. No table and no
-	 * data-dependent branch, so it is safe to feed secret scalars and vectors.
-	 */
+	/// <summary>
+	/// Word-parallel constant-time GF(256) scalar-times-vector multiply: returns
+	/// <c>s * v</c> where <c>v</c> packs eight GF(256) elements, one per byte
+	/// lane, and the result packs the eight products in the same lanes.
+	/// </summary>
+	/// <remarks>
+	/// Algorithm: <c>s*v = XOR_k v_k (s . x^k)</c> over the 8 bits <c>v_k</c>
+	/// of each lane. The reduced multiples <c>s . x^k</c> are scalars, computed
+	/// once per call; bit <c>k</c> of every lane is isolated as a 0/1 byte and
+	/// multiplied by <c>s . x^k</c>, which places that multiple in each lane
+	/// whose bit is set (0 or 1 times a value below 256 cannot carry into the
+	/// next lane). The eight selections are independent of one another, where
+	/// doubling <c>v</c> k times was a serial chain, and for a scalar fixed
+	/// across a loop the multiples are loop-invariant. No table and no
+	/// data-dependent branch, so it is safe to feed secret scalars and vectors.
+	/// </remarks>
 	public static long MulFx8(int s, long v) {
 		long L = 0x0101010101010101L;
 		int s0 = s & 0xff;
@@ -142,10 +145,10 @@ public partial class GF256Aes {
 		return (v & L) * s0 ^ ((v >>> 1) & L) * s1 ^ ((v >>> 2) & L) * s2 ^ ((v >>> 3) & L) * s3 ^ ((v >>> 4) & L) * s4 ^ ((v >>> 5) & L) * s5 ^ ((v >>> 6) & L) * s6 ^ ((v >>> 7) & L) * s7;
 	}
 
-	/*
-	 * {@code a . x} for {@code a} in 0..255: shift, and add the polynomial back
-	 * in (by mask, not branch) when bit 7 shifts out.
-	 */
+	/// <summary>
+	/// <c>a . x</c> for <c>a</c> in 0..255: shift, and add the polynomial back
+	/// in (by mask, not branch) when bit 7 shifts out.
+	/// </summary>
 	private static int Xtime(int a) {
 		return (a << 1) ^ (-(a >>> 7) & 0x11b);
 	}

@@ -27,7 +27,7 @@ public partial class SignerAttribute : Asn1Encodable {
 	private SignerAttribute(Asn1Sequence seq) {
 		int index = 0;
 		values = new object[seq.Count];
-		for (Enumeration<object> e = seq.GetObjects(); e.HasMoreElements(); ) {
+		for (Enumeration<object> e = seq.Objects; e.HasMoreElements(); ) {
 			Asn1TaggedObject taggedObject = Asn1TaggedObject.GetInstance(e.NextElement());
 			if (taggedObject.TagNo == 0) {
 				Asn1Sequence attrs = Asn1Sequence.GetInstance(taggedObject, true);
@@ -57,29 +57,29 @@ public partial class SignerAttribute : Asn1Encodable {
 		this.values[0] = certifiedAttributes;
 	}
 
-	/*
-	 * Return the sequence of choices - the array elements will either be of
-	 * type Attribute[] or AttributeCertificate depending on what tag was used.
-	 *
-	 * @return array of choices.
-	 */
-	public virtual object[] GetValues() {
-		object[] rv = new object[values.Length];
-		JavaSystem.Arraycopy(values, 0, rv, 0, rv.Length);
-		return rv;
+	/// <summary>
+	/// Return the sequence of choices - the array elements will either be of
+	/// type Attribute[] or AttributeCertificate depending on what tag was used.
+	/// </summary>
+	/// <value>array of choices.</value>
+	public virtual object[] Values {
+		get {
+			object[] rv = new object[values.Length];
+			JavaSystem.Arraycopy(values, 0, rv, 0, rv.Length);
+			return rv;
+		}
 	}
 
-	/*
-	 *
-	 * <pre>
-	 *  SignerAttribute ::= SEQUENCE OF CHOICE {
-	 *      claimedAttributes   [0] ClaimedAttributes,
-	 *      certifiedAttributes [1] CertifiedAttributes }
-	 *
-	 *  ClaimedAttributes ::= SEQUENCE OF Attribute
-	 *  CertifiedAttributes ::= AttributeCertificate -- as defined in RFC 3281: see clause 4.1.
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	///  SignerAttribute ::= SEQUENCE OF CHOICE {
+	///      claimedAttributes   [0] ClaimedAttributes,
+	///      certifiedAttributes [1] CertifiedAttributes }
+	///
+	///  ClaimedAttributes ::= SEQUENCE OF Attribute
+	///  CertifiedAttributes ::= AttributeCertificate -- as defined in RFC 3281: see clause 4.1.
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(values.Length);
 		for (int i = 0; i != values.Length; i++) {

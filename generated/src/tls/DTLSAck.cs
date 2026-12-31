@@ -2,22 +2,24 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 9147 7. The ACK message, carried in its own content type rather than as a handshake message so
- * that it is not added to the handshake transcript.
- * <pre>
- * struct {
- *     RecordNumber record_numbers&lt;0..2^16-1&gt;;
- * } ACK;
- * </pre>
- */
+/// <summary>
+/// RFC 9147 7. The ACK message, carried in its own content type rather than as a handshake message so
+/// that it is not added to the handshake transcript.
+/// </summary>
+/// <remarks>
+/// <code>
+/// struct {
+///     RecordNumber record_numbers&lt;0..2^16-1&gt;;
+/// } ACK;
+/// </code>
+/// </remarks>
 internal partial class DtlsAck {
-	/* The wire size of one RecordNumber: two uint64. */
+	/// <summary>The wire size of one RecordNumber: two uint64.</summary>
 	internal const int RECORD_NUMBER_LENGTH = 16;
 
-	/*
-	 * Encode a list of {@link DTLSRecordNumber} as an ACK body. An empty list is valid (RFC 9147 7.1).
-	 */
+	/// <summary>
+	/// Encode a list of <see cref="DtlsRecordNumber"/> as an ACK body. An empty list is valid (RFC 9147 7.1).
+	/// </summary>
 	internal static byte[] Encode(Vector<object> recordNumbers) {
 		int count = recordNumbers.Size();
 		int bodyLength = count * RECORD_NUMBER_LENGTH;
@@ -34,13 +36,12 @@ internal partial class DtlsAck {
 		return buf;
 	}
 
-	/*
-	 * RFC 9147 7. The record numbers of an ACK are listed "in numerically increasing order", epoch first and
-	 * then sequence number, and each at most once. The accumulated list is in arrival order, which a
-	 * reordered flight leaves unsorted, so the list is put in order here before it is encoded.
-	 *
-	 * @return a new Vector of the same record numbers, sorted and without duplicates.
-	 */
+	/// <summary>
+	/// RFC 9147 7. The record numbers of an ACK are listed "in numerically increasing order", epoch first and
+	/// then sequence number, and each at most once. The accumulated list is in arrival order, which a
+	/// reordered flight leaves unsorted, so the list is put in order here before it is encoded.
+	/// </summary>
+	/// <returns>a new Vector of the same record numbers, sorted and without duplicates.</returns>
 	internal static Vector<object> Sort(Vector<object> recordNumbers) {
 		int count = recordNumbers.Size();
 		Vector<object> sorted = new Vector<object>(count);
@@ -83,12 +84,11 @@ internal partial class DtlsAck {
 		return 0;
 	}
 
-	/*
-	 * Decode an ACK body.
-	 *
-	 * @return the record numbers in wire order, or null if the body is malformed. A malformed ACK is
-	 *         discarded rather than failing the connection (RFC 9147 4.5.2).
-	 */
+	/// <summary>Decode an ACK body.</summary>
+	/// <returns>
+	/// the record numbers in wire order, or null if the body is malformed. A malformed ACK is
+	///         discarded rather than failing the connection (RFC 9147 4.5.2).
+	/// </returns>
 	internal static Vector<object> Decode(byte[] buf, int off, int len) {
 		if (len < 2) {
 			return null;

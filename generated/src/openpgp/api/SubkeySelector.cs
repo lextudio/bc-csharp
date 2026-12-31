@@ -1,21 +1,22 @@
 namespace Org.BouncyCastle.Bcpg.OpenPgp.Api;
 
 using Org.BouncyCastle.Sharpen;
+using KeyIdentifier = Org.BouncyCastle.Bcpg.KeyIdentifier;
+using PgpKeyRing = Org.BouncyCastle.Bcpg.OpenPgp.PgpKeyRing;
 
-/*
- * Interface for selecting a subset of keys from a {@link PGPKeyRing}.
- * This is useful e.g. for selecting a signing key from an OpenPGP key, or a for selecting all
- * encryption capable subkeys of a certificate.
- */
+/// <summary>
+/// Interface for selecting a subset of keys from a <see cref="PgpKeyRing"/>.
+/// This is useful e.g. for selecting a signing key from an OpenPGP key, or a for selecting all
+/// encryption capable subkeys of a certificate.
+/// </summary>
 public partial interface ISubkeySelector {
-	/*
-	 * Given a {@link PGPKeyRing}, select a subset of the key rings (sub-)keys and return their
-	 * {@link KeyIdentifier KeyIdentifiers}.
-	 *
-	 * @param certificate OpenPGP key or certificate
-	 * @param policy      OpenPGP algorithm policy
-	 * @return non-null list of identifiers
-	 */
+	/// <summary>
+	/// Given a <see cref="PgpKeyRing"/>, select a subset of the key rings (sub-)keys and return their
+	/// <see cref="KeyIdentifier">KeyIdentifiers</see>.
+	/// </summary>
+	/// <param name="certificate">OpenPGP key or certificate</param>
+	/// <param name="policy">OpenPGP algorithm policy</param>
+	/// <returns>non-null list of identifiers</returns>
 	List<OpenPgpCertificate.OpenPgpComponentKey> Select(OpenPgpCertificate certificate, IOpenPgpPolicy policy);
 }
 

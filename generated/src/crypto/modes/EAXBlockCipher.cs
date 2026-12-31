@@ -13,19 +13,19 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using ParametersWithIV = Org.BouncyCastle.Crypto.Parameters.ParametersWithIV;
 
-/*
- * A Two-Pass Authenticated-Encryption Scheme Optimized for Simplicity and
- * Efficiency - by M. Bellare, P. Rogaway, D. Wagner.
- *
- * https://www.cs.ucdavis.edu/~rogaway/papers/eax.pdf
- *
- * EAX is an AEAD scheme based on CTR and OMAC1/CMAC, that uses a single block
- * cipher to encrypt and authenticate data. It's on-line (the length of a
- * message isn't needed to begin processing it), has good performances, it's
- * simple and provably secure (provided the underlying block cipher is secure).
- *
- * Of course, this implementations is NOT thread-safe.
- */
+/// <summary>
+/// A Two-Pass Authenticated-Encryption Scheme Optimized for Simplicity and
+/// Efficiency - by M. Bellare, P. Rogaway, D. Wagner.
+///
+/// https://www.cs.ucdavis.edu/~rogaway/papers/eax.pdf
+///
+/// EAX is an AEAD scheme based on CTR and OMAC1/CMAC, that uses a single block
+/// cipher to encrypt and authenticate data. It's on-line (the length of a
+/// message isn't needed to begin processing it), has good performances, it's
+/// simple and provably secure (provided the underlying block cipher is secure).
+///
+/// Of course, this implementations is NOT thread-safe.
+/// </summary>
 public partial class EaxBlockCipher : IAeadBlockCipher {
 	private const byte nTAG = 0x0;
 
@@ -65,11 +65,8 @@ public partial class EaxBlockCipher : IAeadBlockCipher {
 
 	private byte[] lastKey;
 
-	/*
-	 * Constructor that accepts an instance of a block cipher engine.
-	 *
-	 * @param cipher the engine to use
-	 */
+	/// <summary>Constructor that accepts an instance of a block cipher engine.</summary>
+	/// <param name="cipher">the engine to use</param>
 	public EaxBlockCipher(IBlockCipher cipher) {
 		blockSize = cipher.GetBlockSize();
 		mac = new CMac(cipher);
@@ -101,14 +98,14 @@ public partial class EaxBlockCipher : IAeadBlockCipher {
 		ICipherParameters keyParam;
 		if (@params is AeadParameters) {
 			AeadParameters param = (AeadParameters)@params;
-			nonce = param.GetNonce();
-			initialAssociatedText = param.GetAssociatedText();
+			nonce = param.Nonce;
+			initialAssociatedText = param.AssociatedText;
 			macSize = GetMacSize(param.MacSize, blockSize);
 			keyParam = param.Key;
 		}
 		else if (@params is ParametersWithIV) {
 			ParametersWithIV param = (ParametersWithIV)@params;
-			nonce = param.GetIV();
+			nonce = param.IV;
 			initialAssociatedText = null;
 			macSize = GetMacSize((mac.GetMacSize() / 2) * 8, blockSize);
 			keyParam = param.Parameters;
@@ -127,13 +124,13 @@ public partial class EaxBlockCipher : IAeadBlockCipher {
 			if (keyParam == null) {
 				throw new System.ArgumentException("cannot reuse nonce for EAX encryption");
 			}
-			if (keyParam is KeyParameter && Arrays.AreEqual(lastKey, ((KeyParameter)keyParam).GetKey())) {
+			if (keyParam is KeyParameter && Arrays.AreEqual(lastKey, ((KeyParameter)keyParam).Key)) {
 				throw new System.ArgumentException("cannot reuse nonce for EAX encryption");
 			}
 		}
 		lastNonce = nonce;
 		if (keyParam is KeyParameter) {
-			lastKey = ((KeyParameter)keyParam).GetKey();
+			lastKey = ((KeyParameter)keyParam).Key;
 		}
 		bufBlock = new byte[forEncryption ? blockSize : (blockSize + macSize)];
 		byte[] tag = new byte[blockSize];
@@ -285,10 +282,12 @@ public partial class EaxBlockCipher : IAeadBlockCipher {
 		}
 	}
 
-	public virtual byte[] GetMac() {
-		byte[] mac = new byte[macSize];
-		JavaSystem.Arraycopy(macBlock, 0, mac, 0, macSize);
-		return mac;
+	public virtual byte[] Mac {
+		get {
+			byte[] mac = new byte[macSize];
+			JavaSystem.Arraycopy(macBlock, 0, mac, 0, macSize);
+			return mac;
+		}
 	}
 
 	public virtual int GetUpdateOutputSize(int len) {

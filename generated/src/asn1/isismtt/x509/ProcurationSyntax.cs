@@ -14,39 +14,40 @@ using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;
 using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 using IssuerSerial = Org.BouncyCastle.Asn1.X509.IssuerSerial;
 
-/*
- * Attribute to indicate that the certificate holder may sign in the name of a
- * third person.
- * <p>
- * ISIS-MTT PROFILE: The corresponding ProcurationSyntax contains either the
- * name of the person who is represented (subcomponent thirdPerson) or a
- * reference to his/her base certificate (in the component signingFor,
- * subcomponent certRef), furthermore the optional components country and
- * typeSubstitution to indicate the country whose laws apply, and respectively
- * the type of procuration (e.g. manager, procuration, custody).
- * <p>
- * ISIS-MTT PROFILE: The GeneralName MUST be of type directoryName and MAY only
- * contain: - RFC3039 attributes, except pseudonym (countryName, commonName,
- * surname, givenName, serialNumber, organizationName, organizationalUnitName,
- * stateOrProvincename, localityName, postalAddress) and - SubjectDirectoryName
- * attributes (title, dateOfBirth, placeOfBirth, gender, countryOfCitizenship,
- * countryOfResidence and NameAtBirth).
- *
- * <pre>
- *               ProcurationSyntax ::= SEQUENCE {
- *                 country [1] EXPLICIT PrintableString(SIZE(2)) OPTIONAL,
- *                 typeOfSubstitution [2] EXPLICIT DirectoryString (SIZE(1..128)) OPTIONAL,
- *                 signingFor [3] EXPLICIT SigningFor
- *               }
- *
- *               SigningFor ::= CHOICE
- *               {
- *                 thirdPerson GeneralName,
- *                 certRef IssuerSerial
- *               }
- * </pre>
- *
- */
+/// <summary>
+/// Attribute to indicate that the certificate holder may sign in the name of a
+/// third person.
+/// </summary>
+/// <remarks>
+/// <para>
+/// ISIS-MTT PROFILE: The corresponding ProcurationSyntax contains either the
+/// name of the person who is represented (subcomponent thirdPerson) or a
+/// reference to his/her base certificate (in the component signingFor,
+/// subcomponent certRef), furthermore the optional components country and
+/// typeSubstitution to indicate the country whose laws apply, and respectively
+/// the type of procuration (e.g. manager, procuration, custody).
+/// </para><para>
+/// ISIS-MTT PROFILE: The GeneralName MUST be of type directoryName and MAY only
+/// contain: - RFC3039 attributes, except pseudonym (countryName, commonName,
+/// surname, givenName, serialNumber, organizationName, organizationalUnitName,
+/// stateOrProvincename, localityName, postalAddress) and - SubjectDirectoryName
+/// attributes (title, dateOfBirth, placeOfBirth, gender, countryOfCitizenship,
+/// countryOfResidence and NameAtBirth).
+///
+/// <code>
+///               ProcurationSyntax ::= SEQUENCE {
+///                 country [1] EXPLICIT PrintableString(SIZE(2)) OPTIONAL,
+///                 typeOfSubstitution [2] EXPLICIT DirectoryString (SIZE(1..128)) OPTIONAL,
+///                 signingFor [3] EXPLICIT SigningFor
+///               }
+///
+///               SigningFor ::= CHOICE
+///               {
+///                 thirdPerson GeneralName,
+///                 certRef IssuerSerial
+///               }
+/// </code></para>
+/// </remarks>
 public partial class ProcurationSyntax : Asn1Encodable {
 	private string country;
 
@@ -66,33 +67,31 @@ public partial class ProcurationSyntax : Asn1Encodable {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Constructor from ASN1Sequence.
-	 * <p>
-	 * The sequence is of type ProcurationSyntax:
-	 * <pre>
-	 *               ProcurationSyntax ::= SEQUENCE {
-	 *                 country [1] EXPLICIT PrintableString(SIZE(2)) OPTIONAL,
-	 *                 typeOfSubstitution [2] EXPLICIT DirectoryString (SIZE(1..128)) OPTIONAL,
-	 *                 signingFor [3] EXPLICIT SigningFor
-	 *               }
-	 *
-	 *               SigningFor ::= CHOICE
-	 *               {
-	 *                 thirdPerson GeneralName,
-	 *                 certRef IssuerSerial
-	 *               }
-	 * </pre>
-	 * </p>
-	 * @param seq The ASN.1 sequence.
-	 */
+	/// <summary>Constructor from ASN1Sequence.</summary>
+	/// <param name="seq">The ASN.1 sequence.</param>
+	/// <remarks>
+	/// The sequence is of type ProcurationSyntax:
+	/// <code>
+	///               ProcurationSyntax ::= SEQUENCE {
+	///                 country [1] EXPLICIT PrintableString(SIZE(2)) OPTIONAL,
+	///                 typeOfSubstitution [2] EXPLICIT DirectoryString (SIZE(1..128)) OPTIONAL,
+	///                 signingFor [3] EXPLICIT SigningFor
+	///               }
+	///
+	///               SigningFor ::= CHOICE
+	///               {
+	///                 thirdPerson GeneralName,
+	///                 certRef IssuerSerial
+	///               }
+	/// </code>
+	/// </remarks>
 	private ProcurationSyntax(Asn1Sequence seq) {
 		if (seq.Count < 1 || seq.Count > 3) {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		// country [1] and typeOfSubstitution [2], each optional, then signingFor [3], in that order
 		int lastTagNo = -1;
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		while (e.HasMoreElements()) {
 			Asn1TaggedObject o = Asn1TaggedObject.GetContextInstance(e.NextElement());
 			int tagNo = o.TagNo;
@@ -102,13 +101,13 @@ public partial class ProcurationSyntax : Asn1Encodable {
 			lastTagNo = tagNo;
 			switch (tagNo) {
 			case 1:
-				country = Asn1PrintableString.GetInstance(o, true).GetString();
+				country = Asn1PrintableString.GetInstance(o, true).String;
 				break;
 			case 2:
 				typeOfSubstitution = DirectoryString.GetInstance(o, true);
 				break;
 			case 3:
-				Asn1Encodable signingFor = o.GetExplicitBaseObject();
+				Asn1Encodable signingFor = o.ExplicitBaseObject;
 				if (signingFor is Asn1TaggedObject) {
 					thirdPerson = GeneralName.GetInstance(signingFor);
 				}
@@ -125,16 +124,14 @@ public partial class ProcurationSyntax : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Constructor from a given details.
-	 * <p>
-	 * Either <code>generalName</code> or <code>certRef</code> MUST be
-	 * <code>null</code>.
-	 *
-	 * @param country            The country code whose laws apply.
-	 * @param typeOfSubstitution The type of procuration.
-	 * @param certRef            Reference to certificate of the person who is represented.
-	 */
+	/// <summary>Constructor from a given details.</summary>
+	/// <param name="country">The country code whose laws apply.</param>
+	/// <param name="typeOfSubstitution">The type of procuration.</param>
+	/// <param name="certRef">Reference to certificate of the person who is represented.</param>
+	/// <remarks>
+	/// Either <c>generalName</c> or <c>certRef</c> MUST be
+	/// <c>null</c>.
+	/// </remarks>
 	public ProcurationSyntax(string country, DirectoryString typeOfSubstitution, IssuerSerial certRef) {
 		this.country = country;
 		this.typeOfSubstitution = typeOfSubstitution;
@@ -142,16 +139,14 @@ public partial class ProcurationSyntax : Asn1Encodable {
 		this.certRef = certRef;
 	}
 
-	/*
-	 * Constructor from a given details.
-	 * <p>
-	 * Either <code>generalName</code> or <code>certRef</code> MUST be
-	 * <code>null</code>.
-	 *
-	 * @param country            The country code whose laws apply.
-	 * @param typeOfSubstitution The type of procuration.
-	 * @param thirdPerson        The GeneralName of the person who is represented.
-	 */
+	/// <summary>Constructor from a given details.</summary>
+	/// <param name="country">The country code whose laws apply.</param>
+	/// <param name="typeOfSubstitution">The type of procuration.</param>
+	/// <param name="thirdPerson">The GeneralName of the person who is represented.</param>
+	/// <remarks>
+	/// Either <c>generalName</c> or <c>certRef</c> MUST be
+	/// <c>null</c>.
+	/// </remarks>
 	public ProcurationSyntax(string country, DirectoryString typeOfSubstitution, GeneralName thirdPerson) {
 		this.country = country;
 		this.typeOfSubstitution = typeOfSubstitution;
@@ -183,26 +178,24 @@ public partial class ProcurationSyntax : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * Returns:
-	 * <pre>
-	 *               ProcurationSyntax ::= SEQUENCE {
-	 *                 country [1] EXPLICIT PrintableString(SIZE(2)) OPTIONAL,
-	 *                 typeOfSubstitution [2] EXPLICIT DirectoryString (SIZE(1..128)) OPTIONAL,
-	 *                 signingFor [3] EXPLICIT SigningFor
-	 *               }
-	 *
-	 *               SigningFor ::= CHOICE
-	 *               {
-	 *                 thirdPerson GeneralName,
-	 *                 certRef IssuerSerial
-	 *               }
-	 * </pre>
-	 *
-	 * @return a DERObject
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <returns>a DERObject</returns>
+	/// <remarks>
+	/// Returns:
+	/// <code>
+	///               ProcurationSyntax ::= SEQUENCE {
+	///                 country [1] EXPLICIT PrintableString(SIZE(2)) OPTIONAL,
+	///                 typeOfSubstitution [2] EXPLICIT DirectoryString (SIZE(1..128)) OPTIONAL,
+	///                 signingFor [3] EXPLICIT SigningFor
+	///               }
+	///
+	///               SigningFor ::= CHOICE
+	///               {
+	///                 thirdPerson GeneralName,
+	///                 certRef IssuerSerial
+	///               }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector vec = new Asn1EncodableVector(3);
 		if (country != null) {

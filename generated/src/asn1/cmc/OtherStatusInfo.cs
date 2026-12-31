@@ -9,15 +9,14 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using Exceptions = Org.BouncyCastle.Utilities.Exceptions;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * Other info implements the choice component of CMCStatusInfoV2.
- * <p>
- * OtherStatusInfo ::= CHOICE {
- * failInfo              CMCFailInfo,
- * pendInfo              PendInfo,
- * extendedFailInfo      ExtendedFailInfo
- * }
- */
+/// <summary>Other info implements the choice component of CMCStatusInfoV2.</summary>
+/// <remarks>
+/// OtherStatusInfo ::= CHOICE {
+/// failInfo              CMCFailInfo,
+/// pendInfo              PendInfo,
+/// extendedFailInfo      ExtendedFailInfo
+/// }
+/// </remarks>
 public partial class OtherStatusInfo : Asn1Encodable, IAsn1Choice {
 	private readonly CmcFailInfo failInfo;
 
@@ -67,16 +66,20 @@ public partial class OtherStatusInfo : Asn1Encodable, IAsn1Choice {
 		this.extendedFailInfo = extendedFailInfo;
 	}
 
-	public virtual bool IsPendingInfo() {
-		return pendInfo != null;
+	public virtual bool IsPendingInfo {
+		get {
+			return pendInfo != null;
+		}
 	}
 
 	public virtual bool IsFailInfo() {
 		return failInfo != null;
 	}
 
-	public virtual bool IsExtendedFailInfo() {
-		return extendedFailInfo != null;
+	public virtual bool IsExtendedFailInfo {
+		get {
+			return extendedFailInfo != null;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

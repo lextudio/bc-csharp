@@ -47,7 +47,7 @@ public abstract partial class LowmcConstants {
 	/* Return a pointer to the r-th matrix. The caller must know the dimensions */
 	private KMatricesWithPointer GET_MAT(KMatrices m, int r) {
 		KMatricesWithPointer mwp = new KMatricesWithPointer(m);
-		mwp.SetMatrixPointer(r * mwp.GetSize());
+		mwp.MatrixPointer = r * mwp.Size;
 		return mwp;
 	}
 

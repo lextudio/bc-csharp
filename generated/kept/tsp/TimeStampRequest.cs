@@ -160,7 +160,7 @@ namespace Org.BouncyCastle.Tsp
 
             int digestLength = TspUtil.GetDigestLength(messageImprintAlgOid);
 
-            if (digestLength != messageImprint.HashedMessage.GetOctetsLength())
+            if (digestLength != messageImprint.HashedMessage.OctetsLength)
                 throw new TspValidationException("imprint digest the wrong length", PkiFailureInfo.BadDataFormat);
         }
 
@@ -173,9 +173,9 @@ namespace Org.BouncyCastle.Tsp
         public virtual bool HasExtensions => Extensions != null;
 
         /// <summary>Return the object identifiers of the extensions in the request.</summary>
-        public virtual IList<DerObjectIdentifier> GetExtensionOids() => TspUtil.GetExtensionOids(Extensions);
+        public virtual IList<DerObjectIdentifier> ExtensionOids => TspUtil.GetExtensionOids(Extensions);
 
         /// <inheritdoc/>
-        protected override X509Extensions GetX509Extensions() => Extensions;
+        protected override X509Extensions X509Extensions => Extensions;
     }
 }

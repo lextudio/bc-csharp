@@ -5,7 +5,7 @@ using AbstractECLookupTable = Org.BouncyCastle.Math.EC.AbstractECLookupTable;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
-using ECLookupTable = Org.BouncyCastle.Math.EC.ECLookupTable;
+using IECLookupTable = Org.BouncyCastle.Math.EC.IECLookupTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using IECConstants = Org.BouncyCastle.Math.EC.IECConstants;
@@ -19,9 +19,9 @@ public partial class Curve25519 : global::Org.BouncyCastle.Math.EC.AbstractFpCur
 
 	private static readonly BigInteger C_b = new BigInteger(1, Hex.DecodeStrict("7B425ED097B425ED097B425ED097B425ED097B425ED097B4260B5E9C7710C864"));
 
-	private const int CURVE25519_DEFAULT_COORDS = ECCurve.COORD_JACOBIAN_MODIFIED;
+	private const int CURVE25519_DEFAULT_COORDS = ECCurve.CoordJacobianModified;
 
-	private static readonly ECFieldElement[] CURVE25519_AFFINE_ZS = new ECFieldElement[] { new Curve25519FieldElement(IECConstants.ONE), new Curve25519FieldElement(C_a) };
+	private static readonly ECFieldElement[] CURVE25519_AFFINE_ZS = new ECFieldElement[] { new Curve25519FieldElement(IECConstants.One), new Curve25519FieldElement(C_a) };
 
 	protected Curve25519Point infinity;
 
@@ -40,7 +40,7 @@ public partial class Curve25519 : global::Org.BouncyCastle.Math.EC.AbstractFpCur
 
 	public override bool SupportsCoordinateSystem(int coord) {
 		switch (coord) {
-		case ECCurve.COORD_JACOBIAN_MODIFIED:
+		case ECCurve.CoordJacobianModified:
 			return true;
 		default:
 			return false;
@@ -130,7 +130,7 @@ public partial class Curve25519 : global::Org.BouncyCastle.Math.EC.AbstractFpCur
 		internal readonly Curve25519 outer_;
 	}
 
-	public override ECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
+	public override IECLookupTable CreateCacheSafeLookupTable(ECPoint[] points, int off, int len) {
 		int FE_INTS = 8;
 		int[] table = new int[len * FE_INTS * 2];
 		{

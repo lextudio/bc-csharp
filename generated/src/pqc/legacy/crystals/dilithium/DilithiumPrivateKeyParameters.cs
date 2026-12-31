@@ -67,7 +67,7 @@ public partial class DilithiumPrivateKeyParameters : DilithiumKeyParameters {
 		}
 	}
 
-	/* @deprecated Use {@link #getEncoded()} instead. */
+	/// <remarks>Deprecated. Use <see cref="DilithiumPrivateKeyParameters.GetEncoded"/> instead.</remarks>
 	public virtual byte[] GetPrivateKey() {
 		return GetEncoded();
 	}

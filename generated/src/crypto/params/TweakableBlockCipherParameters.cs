@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * Parameters for tweakable block ciphers.
- */
+/// <summary>Parameters for tweakable block ciphers.</summary>
 public partial class TweakableBlockCipherParameters : ICipherParameters {
 	private readonly byte[] tweak;
 
@@ -17,22 +15,16 @@ public partial class TweakableBlockCipherParameters : ICipherParameters {
 		this.tweak = Arrays.Clone(tweak);
 	}
 
-	/*
-	 * Gets the key.
-	 *
-	 * @return the key to use, or <code>null</code> to use the current key.
-	 */
+	/// <summary>Gets the key.</summary>
+	/// <returns>the key to use, or <c>null</c> to use the current key.</returns>
 	public virtual KeyParameter Key {
 		get {
 			return key;
 		}
 	}
 
-	/*
-	 * Gets the tweak value.
-	 *
-	 * @return the tweak to use, or <code>null</code> to use the current tweak.
-	 */
+	/// <summary>Gets the tweak value.</summary>
+	/// <returns>the tweak to use, or <c>null</c> to use the current tweak.</returns>
 	public virtual byte[] Tweak {
 		get {
 			return tweak;

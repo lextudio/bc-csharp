@@ -4,19 +4,20 @@ using Org.BouncyCastle.Sharpen;
 using Longs = Org.BouncyCastle.Utilities.Longs;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Verification side of the Hawk PQC signature scheme. This is a faithful port
- * of the C reference implementation's {@code verify_inner} (hawk_vrfy.c).
- * <p>
- * The verifier:
- * 1. Decodes the signature into salt and s1.
- * 2. Reconstructs hm = SHAKE256(message || hpub) and h = SHAKE256(hm || salt).
- * 3. Computes t1 = h1 - 2*s1 and checks the symmetry break.
- * 4. Decodes q00, q01 from the public key.
- * 5. Performs FFT-based fixed-point arithmetic to compute t0 = h0 - 2*s0.
- * 6. Computes the squared norm modulo two primes P1 and P2 in NTT representation.
- * 7. Compares the norm to the per-degree bound max_tnorm.
- */
+/// <summary>
+/// Verification side of the Hawk PQC signature scheme. This is a faithful port
+/// of the C reference implementation's <c>verify_inner</c> (hawk_vrfy.c).
+/// </summary>
+/// <remarks>
+/// The verifier:
+/// 1. Decodes the signature into salt and s1.
+/// 2. Reconstructs hm = SHAKE256(message || hpub) and h = SHAKE256(hm || salt).
+/// 3. Computes t1 = h1 - 2*s1 and checks the symmetry break.
+/// 4. Decodes q00, q01 from the public key.
+/// 5. Performs FFT-based fixed-point arithmetic to compute t0 = h0 - 2*s0.
+/// 6. Computes the squared norm modulo two primes P1 and P2 in NTT representation.
+/// 7. Compares the norm to the per-degree bound max_tnorm.
+/// </remarks>
 internal sealed partial class HawkVerifier {
 	private HawkVerifier() {
 	}
@@ -269,10 +270,10 @@ internal sealed partial class HawkVerifier {
 
 	private static readonly object GM_LOCK = new object();
 
-	/*
-	 * Build the GM table for prime p with primitive 1024-th root g (Montgomery rep),
-	 * matching the layout of C's GM_p1 / GM_p2: gm[i] = R * g^rev10(i) mod p (1024 entries).
-	 */
+	/// <summary>
+	/// Build the GM table for prime p with primitive 1024-th root g (Montgomery rep),
+	/// matching the layout of C's GM_p1 / GM_p2: gm[i] = R * g^rev10(i) mod p (1024 entries).
+	/// </summary>
 	internal static int[] BuildGmTable(int p, int p0i, int R2, int g) {
 		// Layout matches HawkEngine.mpMkgm but always for logn=10 (1024 entries).
 		int n = 1024;
@@ -328,11 +329,11 @@ internal sealed partial class HawkVerifier {
 	// ============================================================
 	private static readonly int[] NTZ = new int[] { 8, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 5, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 6, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 5, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 7, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 5, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 6, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 5, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0 };
 
-	/*
-	 * Golomb-Rice decoder, exact port of decode_gr().
-	 * Returns the consumed buffer length (in bytes), or 0 on error.
-	 * On success, niOut[0] contains the number of unused trailing bits in the last byte.
-	 */
+	/// <summary>
+	/// Golomb-Rice decoder, exact port of decode_gr().
+	/// Returns the consumed buffer length (in bytes), or 0 on error.
+	/// On success, niOut[0] contains the number of unused trailing bits in the last byte.
+	/// </summary>
 	internal static int DecodeGR(int logn, short[] d, byte[] buf, int bufOff, int bufLen, int low, int limBits, int[] niOut) {
 		int n = 1 << logn;
 		long minLen = ((long)(low + 1)) << (logn - 3);
@@ -558,11 +559,11 @@ internal sealed partial class HawkVerifier {
 		return r >> sh;
 	}
 
-	/*
-	 * fx32_FFT: forward FFT over real polynomial, length n = 2^logn.
-	 * Coefficients are stored as int (treated as int32). Output places real parts
-	 * in indices [0..hn-1] and imaginary in [hn..n-1]. Assumption: logn >= 3.
-	 */
+	/// <summary>
+	/// fx32_FFT: forward FFT over real polynomial, length n = 2^logn.
+	/// Coefficients are stored as int (treated as int32). Output places real parts
+	/// in indices [0..hn-1] and imaginary in [hn..n-1]. Assumption: logn &gt;= 3.
+	/// </summary>
 	internal static void Fx32FFT(int logn, int[] a) {
 		int hn = 1 << (logn - 1);
 		int t = hn;
@@ -629,14 +630,12 @@ internal sealed partial class HawkVerifier {
 	// ============================================================
 	// Main verify_inner port
 	// ============================================================
-	/*
-	 * @param logn   polynomial degree exponent (8, 9, or 10)
-	 * @param sig    signature bytes (decoded, hawkSigSize bytes)
-	 * @param sigOff offset within sig
-	 * @param scData pre-fed SHAKE256 instance containing the message digest
-	 * @param pub    public-key bytes
-	 * @return true if signature verifies, false otherwise
-	 */
+	/// <param name="logn">polynomial degree exponent (8, 9, or 10)</param>
+	/// <param name="sig">signature bytes (decoded, hawkSigSize bytes)</param>
+	/// <param name="sigOff">offset within sig</param>
+	/// <param name="scData">pre-fed SHAKE256 instance containing the message digest</param>
+	/// <param name="pub">public-key bytes</param>
+	/// <returns>true if signature verifies, false otherwise</returns>
 	internal static bool VerifyInner(int logn, byte[] sig, int sigOff, ShakeDigest scData, byte[] pub) {
 		if (logn < 8 || logn > 10) {
 			return false;

@@ -9,15 +9,15 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using GeneralName = Org.BouncyCastle.Asn1.X509.GeneralName;
 
-/*
- * <pre>
- *     DVCSRequest ::= SEQUENCE  {
- *         requestInformation         DVCSRequestInformation,
- *         data                       Data,
- *         transactionIdentifier      GeneralName OPTIONAL
- *     }
- * </pre>
- */
+/// <summary>
+/// <code>
+///     DVCSRequest ::= SEQUENCE  {
+///         requestInformation         DVCSRequestInformation,
+///         data                       Data,
+///         transactionIdentifier      GeneralName OPTIONAL
+///     }
+/// </code>
+/// </summary>
 public partial class DvcsRequest : Asn1Encodable {
 	private DvcsRequestInformation requestInformation;
 
@@ -77,8 +77,10 @@ public partial class DvcsRequest : Asn1Encodable {
 		return data;
 	}
 
-	public virtual DvcsRequestInformation GetRequestInformation() {
-		return requestInformation;
+	public virtual DvcsRequestInformation RequestInformation {
+		get {
+			return requestInformation;
+		}
 	}
 
 	public virtual GeneralName GetTransactionIdentifier() {

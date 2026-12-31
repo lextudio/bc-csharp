@@ -10,11 +10,11 @@ using Asn1OctetString = Org.BouncyCastle.Asn1.Asn1OctetString;
 using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
-using BCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.BCObjectIdentifiers;
+using IBCObjectIdentifiers = Org.BouncyCastle.Asn1.BC.IBCObjectIdentifiers;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using CmceParameters = Org.BouncyCastle.Crypto.Parameters.CmceParameters;
 using CmcePrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.CmcePrivateKeyParameters;
-using CryptoProObjectIdentifiers = Org.BouncyCastle.Asn1.CryptoPro.CryptoProObjectIdentifiers;
+using ICryptoProObjectIdentifiers = Org.BouncyCastle.Asn1.CryptoPro.ICryptoProObjectIdentifiers;
 using DHParameter = Org.BouncyCastle.Asn1.Pkcs.DHParameter;
 using DHParameters = Org.BouncyCastle.Crypto.Parameters.DHParameters;
 using DHPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.DHPrivateKeyParameters;
@@ -44,7 +44,7 @@ using IIsaraObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Isara.IIsaraObjec
 using IIsoiecObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Iso.IIsoiecObjectIdentifiers;
 using IOiwObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Oiw.IOiwObjectIdentifiers;
 using IRosstandartObjectIdentifiers = Org.BouncyCastle.Internal.Asn1.Rosstandart.IRosstandartObjectIdentifiers;
-using IanaObjectIdentifiers = Org.BouncyCastle.Asn1.Iana.IanaObjectIdentifiers;
+using IIanaObjectIdentifiers = Org.BouncyCastle.Asn1.Iana.IIanaObjectIdentifiers;
 using MLDsaEngine = Org.BouncyCastle.Crypto.Signers.MLDsa.MLDsaEngine;
 using MLDsaParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaParameters;
 using MLDsaPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLDsaPrivateKeyParameters;
@@ -53,9 +53,9 @@ using MLKemEngine = Org.BouncyCastle.Crypto.Kems.MLKem.MLKemEngine;
 using MLKemParameters = Org.BouncyCastle.Crypto.Parameters.MLKemParameters;
 using MLKemPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPrivateKeyParameters;
 using MLKemPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.MLKemPublicKeyParameters;
-using NistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.NistObjectIdentifiers;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
-using PqcObjectIdentifiers = Org.BouncyCastle.Pqc.Asn1.PqcObjectIdentifiers;
+using INistObjectIdentifiers = Org.BouncyCastle.Asn1.Nist.INistObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
+using IPqcObjectIdentifiers = Org.BouncyCastle.Pqc.Asn1.IPqcObjectIdentifiers;
 using PrivateKeyInfo = Org.BouncyCastle.Asn1.Pkcs.PrivateKeyInfo;
 using RsaPrivateCrtKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaPrivateCrtKeyParameters;
 using RsaPrivateKey = Org.BouncyCastle.Asn1.Pkcs.RsaPrivateKey;
@@ -63,23 +63,18 @@ using SlhDsaParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaParameters;
 using SlhDsaPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.SlhDsaPrivateKeyParameters;
 using X25519PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.X25519PrivateKeyParameters;
 using X448PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.X448PrivateKeyParameters;
-using X509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.X509ObjectIdentifiers;
+using IX509ObjectIdentifiers = Org.BouncyCastle.Asn1.X509.IX509ObjectIdentifiers;
 using X962Parameters = Org.BouncyCastle.Asn1.X9.X962Parameters;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
-using X9ObjectIdentifiers = Org.BouncyCastle.Asn1.X9.X9ObjectIdentifiers;
+using IX9ObjectIdentifiers = Org.BouncyCastle.Asn1.X9.IX9ObjectIdentifiers;
 using XWingPrivateKeyParameters = Org.BouncyCastle.Pqc.Crypto.Xwing.XWingPrivateKeyParameters;
 
-/*
- * Factory for creating private key objects from PKCS8 PrivateKeyInfo objects.
- */
+/// <summary>Factory for creating private key objects from PKCS8 PrivateKeyInfo objects.</summary>
 public partial class PrivateKeyReader {
-	/*
-	 * Create a private key parameter from a PKCS8 PrivateKeyInfo encoding.
-	 *
-	 * @param privateKeyInfoData the PrivateKeyInfo encoding
-	 * @return a suitable private key parameter
-	 * @throws IOException on an error decoding the key
-	 */
+	/// <summary>Create a private key parameter from a PKCS8 PrivateKeyInfo encoding.</summary>
+	/// <param name="privateKeyInfoData">the PrivateKeyInfo encoding</param>
+	/// <returns>a suitable private key parameter</returns>
+	/// <remarks>Throws <c>IOException</c> on an error decoding the key</remarks>
 	public static AsymmetricKeyParameter CreateKey(byte[] privateKeyInfoData) {
 		if (privateKeyInfoData == null) {
 			throw new System.ArgumentException("privateKeyInfoData array null");
@@ -90,36 +85,32 @@ public partial class PrivateKeyReader {
 		return CreateKey(PrivateKeyInfo.GetInstance(Asn1Object.FromByteArray(privateKeyInfoData)));
 	}
 
-	/*
-	 * Create a private key parameter from a PKCS8 PrivateKeyInfo encoding read from a
-	 * stream.
-	 *
-	 * @param inStr the stream to read the PrivateKeyInfo encoding from
-	 * @return a suitable private key parameter
-	 * @throws IOException on an error decoding the key
-	 */
+	/// <summary>
+	/// Create a private key parameter from a PKCS8 PrivateKeyInfo encoding read from a
+	/// stream.
+	/// </summary>
+	/// <param name="inStr">the stream to read the PrivateKeyInfo encoding from</param>
+	/// <returns>a suitable private key parameter</returns>
+	/// <remarks>Throws <c>IOException</c> on an error decoding the key</remarks>
 	public static AsymmetricKeyParameter CreateKey(InputStream inStr) {
 		return CreateKey(PrivateKeyInfo.GetInstance((new Asn1InputStream(inStr)).ReadObject()));
 	}
 
-	/*
-	 * Create a private key parameter from the passed in PKCS8 PrivateKeyInfo object.
-	 *
-	 * @param keyInfo the PrivateKeyInfo object containing the key material
-	 * @return a suitable private key parameter
-	 * @throws IOException on an error decoding the key
-	 */
+	/// <summary>Create a private key parameter from the passed in PKCS8 PrivateKeyInfo object.</summary>
+	/// <param name="keyInfo">the PrivateKeyInfo object containing the key material</param>
+	/// <returns>a suitable private key parameter</returns>
+	/// <remarks>Throws <c>IOException</c> on an error decoding the key</remarks>
 	public static AsymmetricKeyParameter CreateKey(PrivateKeyInfo keyInfo) {
 		if (keyInfo == null) {
 			throw new System.ArgumentException("keyInfo argument null");
 		}
 		AlgorithmIdentifier algId = keyInfo.PrivateKeyAlgorithm;
 		DerObjectIdentifier algOID = algId.Algorithm;
-		if (algOID.Equals(PkcsObjectIdentifiers.RsaEncryption) || algOID.Equals(PkcsObjectIdentifiers.IdRsassaPss) || algOID.Equals(X509ObjectIdentifiers.IdEARsa)) {
+		if (algOID.Equals(IPkcsObjectIdentifiers.RsaEncryption) || algOID.Equals(IPkcsObjectIdentifiers.IdRsassaPss) || algOID.Equals(IX509ObjectIdentifiers.IdEARsa)) {
 			RsaPrivateKey keyStructure = RsaPrivateKey.GetInstance(keyInfo.ParsePrivateKey());
-			return new RsaPrivateCrtKeyParameters(keyStructure.GetModulus(), keyStructure.GetPublicExponent(), keyStructure.GetPrivateExponent(), keyStructure.GetPrime1(), keyStructure.GetPrime2(), keyStructure.GetExponent1(), keyStructure.GetExponent2(), keyStructure.GetCoefficient());
+			return new RsaPrivateCrtKeyParameters(keyStructure.GetModulus(), keyStructure.GetPublicExponent(), keyStructure.PrivateExponent, keyStructure.Prime1, keyStructure.Prime2, keyStructure.Exponent1, keyStructure.Exponent2, keyStructure.Coefficient);
 		}
-		else if (algOID.Equals(PkcsObjectIdentifiers.DhKeyAgreement)) {
+		else if (algOID.Equals(IPkcsObjectIdentifiers.DhKeyAgreement)) {
 			DHParameter @params = DHParameter.GetInstance(RequiredParameters(algId, "DH"));
 			DerInteger derX = DerInteger.GetInstance(keyInfo.ParsePrivateKey());
 			BigInteger lVal = @params.L;
@@ -130,9 +121,9 @@ public partial class PrivateKeyReader {
 		else if (algOID.Equals(IOiwObjectIdentifiers.elGamalAlgorithm)) {
 			ElGamalParameter @params = ElGamalParameter.GetInstance(RequiredParameters(algId, "ElGamal"));
 			DerInteger derX = DerInteger.GetInstance(keyInfo.ParsePrivateKey());
-			return new ElGamalPrivateKeyParameters(derX.Value, new ElGamalParameters(@params.GetP(), @params.GetG()));
+			return new ElGamalPrivateKeyParameters(derX.Value, new ElGamalParameters(@params.P, @params.GetG()));
 		}
-		else if (algOID.Equals(X9ObjectIdentifiers.IdDsa)) {
+		else if (algOID.Equals(IX9ObjectIdentifiers.IdDsa)) {
 			DerInteger derX = DerInteger.GetInstance(keyInfo.ParsePrivateKey());
 			Asn1Encodable algParameters = algId.Parameters;
 			DsaParameters parameters = null;
@@ -142,7 +133,7 @@ public partial class PrivateKeyReader {
 			}
 			return new DsaPrivateKeyParameters(derX.Value, parameters);
 		}
-		else if (algOID.Equals(X9ObjectIdentifiers.IdECPublicKey)) {
+		else if (algOID.Equals(IX9ObjectIdentifiers.IdECPublicKey)) {
 			/*
 			 * TODO Consistency checks in case parameters and/or public key are specified at both the
 			 * PrivateKeyInfo and ECPrivateKey levels?
@@ -152,7 +143,7 @@ public partial class PrivateKeyReader {
 			// ECPrivateKey, which is used when the algorithm carries none
 			Asn1Encodable curve = algId.Parameters;
 			if (curve == null) {
-				curve = ecPrivateKey.GetParametersObject();
+				curve = ecPrivateKey.ParametersObject;
 			}
 			if (curve == null) {
 				throw new System.ArgumentException("EC private key requires curve parameters");
@@ -167,7 +158,7 @@ public partial class PrivateKeyReader {
 				X9ECParameters x9 = X9ECParameters.GetInstance(parameters.Parameters);
 				domainParams = new ECDomainParameters(x9);
 			}
-			BigInteger d = ecPrivateKey.GetKey();
+			BigInteger d = ecPrivateKey.Key;
 			return new ECPrivateKeyParameters(d, domainParams);
 		}
 		else if (algOID.Equals(IEdECObjectIdentifiers.id_X25519)) {
@@ -233,10 +224,10 @@ public partial class PrivateKeyReader {
 			}
 			throw new System.ArgumentException("invalid " + mldsaParams.Name + " private key");
 		}
-		else if (algOID.Equals(PkcsObjectIdentifiers.IdAlgHssLmsHashsig)) {
+		else if (algOID.Equals(IPkcsObjectIdentifiers.IdAlgHssLmsHashsig)) {
 			return LmsKeyUtil.CreatePrivateKey(keyInfo);
 		}
-		else if (algOID.Equals(PqcObjectIdentifiers.xmss) || algOID.Equals(PqcObjectIdentifiers.xmss_mt) || algOID.Equals(IIsaraObjectIdentifiers.id_alg_xmss) || algOID.Equals(IIsaraObjectIdentifiers.id_alg_xmssmt) || algOID.Equals(IanaObjectIdentifiers.id_alg_xmss_hashsig) || algOID.Equals(IanaObjectIdentifiers.id_alg_xmssmt_hashsig)) {
+		else if (algOID.Equals(IPqcObjectIdentifiers.xmss) || algOID.Equals(IPqcObjectIdentifiers.xmss_mt) || algOID.Equals(IIsaraObjectIdentifiers.id_alg_xmss) || algOID.Equals(IIsaraObjectIdentifiers.id_alg_xmssmt) || algOID.Equals(IIanaObjectIdentifiers.id_alg_xmss_hashsig) || algOID.Equals(IIanaObjectIdentifiers.id_alg_xmssmt_hashsig)) {
 			AsymmetricKeyParameter key = XmssKeyUtil.CreatePrivateKey(keyInfo);
 			// the helper answers null for a key it does not handle, and in the legacy Ant
 			// distributions that excludes XMSS it is a stub that answers null for every key. Say so
@@ -253,7 +244,7 @@ public partial class PrivateKeyReader {
 			FrodoKemParameters fParams = Utils.FrodoKemParamsLookup(algOID);
 			return new FrodoKemPrivateKeyParameters(fParams, keyEnc);
 		}
-		else if (algOID.Equals(BCObjectIdentifiers.xwing)) {
+		else if (algOID.Equals(IBCObjectIdentifiers.xwing)) {
 			// draft-connolly-cfrg-xwing-kem 5.8.2: the privateKey OCTET STRING holds the raw 32-byte seed
 			byte[] seed = keyInfo.PrivateKey.GetOctets();
 			if (seed.Length != 32) {
@@ -261,7 +252,7 @@ public partial class PrivateKeyReader {
 			}
 			return new XWingPrivateKeyParameters(seed);
 		}
-		else if (algOID.Equals(NistObjectIdentifiers.id_alg_ml_kem_512) || algOID.Equals(NistObjectIdentifiers.id_alg_ml_kem_768) || algOID.Equals(NistObjectIdentifiers.id_alg_ml_kem_1024)) {
+		else if (algOID.Equals(INistObjectIdentifiers.id_alg_ml_kem_512) || algOID.Equals(INistObjectIdentifiers.id_alg_ml_kem_768) || algOID.Equals(INistObjectIdentifiers.id_alg_ml_kem_1024)) {
 			MLKemParameters mlkemParams = Utils.MlkemParamsLookup(algOID);
 			Asn1Object mlkemKey = ParsePrivateKeyChoice(keyInfo.PrivateKey, 64, MlkemExpandedKeyLength(mlkemParams), mlkemParams.Name);
 			MLKemPublicKeyParameters pubParams = null;
@@ -307,7 +298,7 @@ public partial class PrivateKeyReader {
 		}
 		else if (Utils.slhdsaParams.ContainsKey(algOID)) {
 			SlhDsaParameters spParams = Utils.SlhdsaParamsLookup(algOID);
-			Asn1OctetString slhdsaKey = Utils.ParseOctetString(keyInfo.PrivateKey, spParams.GetN() * 4);
+			Asn1OctetString slhdsaKey = Utils.ParseOctetString(keyInfo.PrivateKey, spParams.N * 4);
 			return new SlhDsaPrivateKeyParameters(spParams, slhdsaKey.GetOctets());
 		}
 		else if (algOID.On(IIsoiecObjectIdentifiers.id_kem_cm)) {
@@ -315,7 +306,7 @@ public partial class PrivateKeyReader {
 			CmceParameters cmceParams = Utils.CmceParamsLookup(algOID);
 			return new CmcePrivateKeyParameters(cmceParams, keyEnc);
 		}
-		else if (algOID.Equals(CryptoProObjectIdentifiers.GostR3410x2001) || algOID.Equals(IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_512) || algOID.Equals(IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256)) {
+		else if (algOID.Equals(ICryptoProObjectIdentifiers.GostR3410x2001) || algOID.Equals(IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_512) || algOID.Equals(IRosstandartObjectIdentifiers.id_tc26_gost_3410_12_256)) {
 			Asn1Encodable algParameters = RequiredParameters(algId, "GOST R 34.10");
 			// TODO[ecgost] The X962Parameters branch below is unreachable: this getInstance throws on a bare curve
 			// OID before the size check runs, and any SEQUENCE that reaches the check is now 1..3 elements (the
@@ -366,7 +357,7 @@ public partial class PrivateKeyReader {
 				}
 				else {
 					ECPrivateKey ec = ECPrivateKey.GetInstance(privKey);
-					d = ec.GetKey();
+					d = ec.Key;
 				}
 			}
 			return new ECPrivateKeyParameters(d, new ECGost3410Parameters(ecSpec, gostParams.PublicKeyParamSet, gostParams.DigestParamSet, gostParams.EncryptionParamSet));
@@ -376,24 +367,26 @@ public partial class PrivateKeyReader {
 		}
 	}
 
-	/*
-	 * Parse the privateKey OCTET STRING of an ML-DSA (RFC 9881 sec. 6) or ML-KEM (RFC 9935 sec. 6) PrivateKeyInfo,
-	 * whose content is the DER of
-	 * <pre>
-	 *   CHOICE { seed [0] OCTET STRING (SIZE (seedLength)), expandedKey OCTET STRING (SIZE (n)),
-	 *            both SEQUENCE { seed OCTET STRING (SIZE (seedLength)), expandedKey OCTET STRING (SIZE (n)) } }
-	 * </pre>
-	 * The tag says which arm is present, so the seed arm is returned as the {@link ASN1TaggedObject} for the
-	 * caller to check its length against, the expandedKey arm as an {@link ASN1OctetString} and both as an
-	 * {@link ASN1Sequence}. Three pre-RFC forms, which the drafts this library followed before the RFCs were
-	 * published produced, are still read and come back as an {@link ASN1OctetString} too: the raw seed as the
-	 * OCTET STRING's content, the raw expanded key as its content, and the seed in an untagged inner OCTET STRING.
-	 * <p>
-	 * The raw forms are recognised by their length before anything is parsed. Their content is random, so it can
-	 * begin with bytes that read as a tag and a length exactly covering the rest - about once in 2^24 for an
-	 * expanded key - and only the length tells them apart reliably: no DER encoding of a CHOICE arm is as long as
-	 * the raw seed or the raw expanded key.
-	 */
+	/// <summary>
+	/// Parse the privateKey OCTET STRING of an ML-DSA (RFC 9881 sec. 6) or ML-KEM (RFC 9935 sec. 6) PrivateKeyInfo,
+	/// whose content is the DER of
+	/// </summary>
+	/// <remarks>
+	/// <code>
+	///   CHOICE { seed [0] OCTET STRING (SIZE (seedLength)), expandedKey OCTET STRING (SIZE (n)),
+	///            both SEQUENCE { seed OCTET STRING (SIZE (seedLength)), expandedKey OCTET STRING (SIZE (n)) } }
+	/// </code>
+	/// The tag says which arm is present, so the seed arm is returned as the <see cref="Asn1TaggedObject"/> for the
+	/// caller to check its length against, the expandedKey arm as an <see cref="Asn1OctetString"/> and both as an
+	/// <see cref="Asn1Sequence"/>. Three pre-RFC forms, which the drafts this library followed before the RFCs were
+	/// published produced, are still read and come back as an <see cref="Asn1OctetString"/> too: the raw seed as the
+	/// OCTET STRING's content, the raw expanded key as its content, and the seed in an untagged inner OCTET STRING.
+	/// <para>
+	/// The raw forms are recognised by their length before anything is parsed. Their content is random, so it can
+	/// begin with bytes that read as a tag and a length exactly covering the rest - about once in 2^24 for an
+	/// expanded key - and only the length tells them apart reliably: no DER encoding of a CHOICE arm is as long as
+	/// the raw seed or the raw expanded key.</para>
+	/// </remarks>
 	private static Asn1Object ParsePrivateKeyChoice(Asn1OctetString octStr, int seedLength, int expandedKeyLength, string algorithmName) {
 		byte[] data = octStr.GetOctets();
 		// pre-RFC: the raw seed or the raw expanded key as the content of the OCTET STRING
@@ -406,7 +399,7 @@ public partial class PrivateKeyReader {
 		}
 		// RFC form: the tag of the CHOICE arm, and nothing else, says which arm this is; any context-specific
 		// tag is examined so that one other than [0] is reported as such
-		if ((data[0] & 0xC0) == IBerTags.CONTEXT_SPECIFIC) {
+		if ((data[0] & 0xC0) == IBerTags.ContextSpecific) {
 			Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(data);
 			if (!tagged.HasContextTag(0)) {
 				throw new System.ArgumentException("invalid " + algorithmName + " private key: unexpected tag");

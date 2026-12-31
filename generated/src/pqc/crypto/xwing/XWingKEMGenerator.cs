@@ -18,18 +18,17 @@ using X25519KeyPairGenerator = Org.BouncyCastle.Crypto.Generators.X25519KeyPairG
 using X25519PrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.X25519PrivateKeyParameters;
 using X25519PublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.X25519PublicKeyParameters;
 
-/*
- * Implements the encapsulation process of the X-Wing hybrid Key Encapsulation Mechanism (KEM).
- * <p>
- * X-Wing is a general-purpose hybrid post-quantum/traditional KEM that combines X25519 and ML-KEM-768,
- * as specified in the IETF draft: draft-connolly-cfrg-xwing-kem-07.
- * </p>
- * <p>
- * This class facilitates the generation of ciphertexts and shared secrets using a recipient's public key.
- * </p>
- *
- * @see <a href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/07/">X-Wing KEM Draft</a>
- */
+/// <summary>Implements the encapsulation process of the X-Wing hybrid Key Encapsulation Mechanism (KEM).</summary>
+/// <seealso href="https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/07/"/>
+/// <remarks>
+/// <para>
+/// X-Wing is a general-purpose hybrid post-quantum/traditional KEM that combines X25519 and ML-KEM-768,
+/// as specified in the IETF draft: draft-connolly-cfrg-xwing-kem-07.
+/// </para>
+/// <para>
+/// This class facilitates the generation of ciphertexts and shared secrets using a recipient's public key.
+/// </para>
+/// </remarks>
 public partial class XWingKemGenerator : IEncapsulatedSecretGenerator {
 	private readonly SecureRandom random;
 
@@ -47,7 +46,7 @@ public partial class XWingKemGenerator : IEncapsulatedSecretGenerator {
 		// 1. Perform ML-KEM encapsulation
 		MLKemGenerator mlkemGen = new MLKemGenerator(random);
 		ISecretWithEncapsulation mlkemSec = mlkemGen.GenerateEncapsulated(kyberPub);
-		byte[] ctM = mlkemSec.GetEncapsulation();
+		byte[] ctM = mlkemSec.Encapsulation;
 		// 2. Generate ephemeral X25519 key pair
 		X25519KeyPairGenerator xdhGen = new X25519KeyPairGenerator();
 		xdhGen.Init(new X25519KeyGenerationParameters(random));
@@ -56,7 +55,7 @@ public partial class XWingKemGenerator : IEncapsulatedSecretGenerator {
 		// 3. Perform X25519 agreement
 		byte[] ssX = ComputeSSX(xdhPub, (X25519PrivateKeyParameters)ephXdhKp.Private);
 		// 4. Compute shared secret: SHA3-256(ssM || ssX || ctX || pkX || label)
-		byte[] ss = ComputeSharedSecret(xdhPubBytes, mlkemSec.GetSecret(), ctX, ssX);
+		byte[] ss = ComputeSharedSecret(xdhPubBytes, mlkemSec.Secret, ctX, ssX);
 		// 5. Cleanup intermediate values
 		Arrays.Clear(ssX);
 		// 6. Return shared secret and encapsulation (ctM || ctX)

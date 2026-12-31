@@ -4,12 +4,10 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using XoodyakEngine = Org.BouncyCastle.Crypto.Engines.XoodyakEngine;
 
-/*
- * Xoodyak v1, https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/xoodyak-spec-final.pdf
- * <p>
- * Xoodyak with reference to C Reference Impl from: https://github.com/XKCP/XKCP
- * </p>
- */
+/// <summary>
+/// Xoodyak v1, https://csrc.nist.gov/CSRC/media/Projects/lightweight-cryptography/documents/finalist-round/updated-spec-doc/xoodyak-spec-final.pdf
+/// </summary>
+/// <remarks>Xoodyak with reference to C Reference Impl from: https://github.com/XKCP/XKCP</remarks>
 public partial class XoodyakDigest : BufferBaseDigest {
 	public partial class Friend {
 		internal static readonly XoodyakDigest.Friend INSTANCE = new XoodyakDigest.Friend();

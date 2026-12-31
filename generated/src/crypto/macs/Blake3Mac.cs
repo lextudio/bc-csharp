@@ -7,20 +7,13 @@ using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 using IMac = Org.BouncyCastle.Crypto.IMac;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 
-/*
- * Bouncy implementation of Blake3Mac.
- */
+/// <summary>Bouncy implementation of Blake3Mac.</summary>
 public partial class Blake3Mac : IMac {
-	/*
-	 * Digest.
-	 */
+	/// <summary>Digest.</summary>
 	private readonly Blake3Digest theDigest;
 
-	/*
-	 * Create a blake3Mac with the specified digest.
-	 *
-	 * @param pDigest the base digest.
-	 */
+	/// <summary>Create a blake3Mac with the specified digest.</summary>
+	/// <param name="pDigest">the base digest.</param>
 	public Blake3Mac(Blake3Digest pDigest) {
 		/* Store the digest */
 		theDigest = pDigest;
@@ -35,7 +28,7 @@ public partial class Blake3Mac : IMac {
 	public virtual void Init(ICipherParameters pParams) {
 		ICipherParameters myParams = pParams;
 		if (myParams is KeyParameter) {
-			myParams = Blake3Parameters.Key(((KeyParameter)myParams).GetKey());
+			myParams = Blake3Parameters.Key(((KeyParameter)myParams).Key);
 		}
 		if (!(myParams is Blake3Parameters)) {
 			throw new System.ArgumentException("Invalid parameter passed to Blake3Mac init - " + pParams.GetType().GetName());

@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Asn1;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Parser for definite-length tagged objects.
- */
+/// <summary>Parser for definite-length tagged objects.</summary>
 internal partial class DLTaggedObjectParser : BerTaggedObjectParser {
 	private readonly bool m_constructed;
 
@@ -12,12 +10,9 @@ internal partial class DLTaggedObjectParser : BerTaggedObjectParser {
 		m_constructed = constructed;
 	}
 
-	/*
-	 * Return an in-memory, encodable, representation of the tagged object.
-	 *
-	 * @return an ASN1TaggedObject.
-	 * @throws IOException if there is an issue loading the data.
-	 */
+	/// <summary>Return an in-memory, encodable, representation of the tagged object.</summary>
+	/// <returns>an ASN1TaggedObject.</returns>
+	/// <remarks>Throws <c>IOException</c> if there is an issue loading the data.</remarks>
 	public override Asn1Object GetLoadedObject() {
 		return m_parser.LoadTaggedDL(m_tagClass, m_tagNo, m_constructed);
 	}
@@ -33,11 +28,11 @@ internal partial class DLTaggedObjectParser : BerTaggedObjectParser {
 		return CheckConstructed().ReadObject();
 	}
 
-	public override Asn1TaggedObjectParser ParseExplicitBaseTagged() {
+	public override IAsn1TaggedObjectParser ParseExplicitBaseTagged() {
 		return CheckConstructed().ParseTaggedObject();
 	}
 
-	public override Asn1TaggedObjectParser ParseImplicitBaseTagged(int baseTagClass, int baseTagNo) {
+	public override IAsn1TaggedObjectParser ParseImplicitBaseTagged(int baseTagClass, int baseTagNo) {
 		return new DLTaggedObjectParser(baseTagClass, baseTagNo, m_constructed, m_parser);
 	}
 

@@ -9,23 +9,22 @@ using Asn1TaggedObject = Org.BouncyCastle.Asn1.Asn1TaggedObject;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * ASN.1 def for Diffie-Hellman key exchange KeySpecificInfo structure. See
- * RFC 2631, or X9.42, for further details.
- * <pre>
- *  KeySpecificInfo ::= SEQUENCE {
- *      algorithm OBJECT IDENTIFIER,
- *      counter OCTET STRING SIZE (4..4)
- *  }
- * </pre>
- */
+/// <summary>
+/// ASN.1 def for Diffie-Hellman key exchange KeySpecificInfo structure. See
+/// RFC 2631, or X9.42, for further details.
+/// </summary>
+/// <remarks>
+/// <code>
+///  KeySpecificInfo ::= SEQUENCE {
+///      algorithm OBJECT IDENTIFIER,
+///      counter OCTET STRING SIZE (4..4)
+///  }
+/// </code>
+/// </remarks>
 public partial class KeySpecificInfo : Asn1Encodable {
-	/*
-	 * Return a KeySpecificInfo object from the passed in object.
-	 *
-	 * @param obj an object for conversion or a byte[].
-	 * @return a KeySpecificInfo
-	 */
+	/// <summary>Return a KeySpecificInfo object from the passed in object.</summary>
+	/// <param name="obj">an object for conversion or a byte[].</param>
+	/// <returns>a KeySpecificInfo</returns>
 	public static KeySpecificInfo GetInstance(object obj) {
 		if (obj is KeySpecificInfo) {
 			return (KeySpecificInfo)obj;
@@ -57,12 +56,9 @@ public partial class KeySpecificInfo : Asn1Encodable {
 		this.counter = Asn1OctetString.GetInstance(seq.GetObjectAt(1));
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param algorithm  algorithm identifier for the CEK.
-	 * @param counter initial counter value for key derivation.
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="algorithm">algorithm identifier for the CEK.</param>
+	/// <param name="counter">initial counter value for key derivation.</param>
 	public KeySpecificInfo(DerObjectIdentifier algorithm, Asn1OctetString counter) {
 		if (algorithm == null) {
 			throw new System.ArgumentNullException(null, "'algorithm' cannot be null");
@@ -74,33 +70,24 @@ public partial class KeySpecificInfo : Asn1Encodable {
 		this.counter = counter;
 	}
 
-	/*
-	 * The object identifier for the CEK wrapping algorithm.
-	 *
-	 * @return CEK wrapping algorithm OID.
-	 */
+	/// <summary>The object identifier for the CEK wrapping algorithm.</summary>
+	/// <returns>CEK wrapping algorithm OID.</returns>
 	public virtual DerObjectIdentifier Algorithm {
 		get {
 			return algorithm;
 		}
 	}
 
-	/*
-	 * The initial counter value for key derivation.
-	 *
-	 * @return initial counter value as a 4 byte octet string (big endian).
-	 */
+	/// <summary>The initial counter value for key derivation.</summary>
+	/// <returns>initial counter value as a 4 byte octet string (big endian).</returns>
 	public virtual Asn1OctetString Counter {
 		get {
 			return counter;
 		}
 	}
 
-	/*
-	 * Return an ASN.1 primitive representation of this object.
-	 *
-	 * @return a DERSequence containing the KeySpecificInfo values.
-	 */
+	/// <summary>Return an ASN.1 primitive representation of this object.</summary>
+	/// <returns>a DERSequence containing the KeySpecificInfo values.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(algorithm, counter);
 	}

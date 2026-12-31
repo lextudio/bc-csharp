@@ -40,13 +40,6 @@ internal partial class Packing {
 		return @out;
 	}
 
-	/*
-	 * @param t0
-	 * @param s1
-	 * @param s2
-	 * @param engine
-	 * @return Byte matrix where byte[0] = rho, byte[1] = tr, byte[2] = key
-	 */
 	internal static void UnpackSecretKey(PolyVec t0, PolyVec s1, PolyVec s2, byte[] t0Enc, byte[] s1Enc, byte[] s2Enc, MLDsaEngine engine) {
 		for (int i = 0; i < engine.GetDilithiumL(); ++i) {
 			s1.GetVectorIndex(i).PolyEtaUnpack(s1Enc, i * engine.GetDilithiumPolyEtaPackedBytes());

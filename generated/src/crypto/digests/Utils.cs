@@ -32,22 +32,28 @@ internal partial class Utils {
 		}
 
 		public virtual int BitsOfSecurity() {
-			if (purpose == CryptoServicePurpose.PRF) {
+			if (purpose == CryptoServicePurpose.Prf) {
 				return prfBitsOfSecurity;
 			}
 			return bitsOfSecurity;
 		}
 
-		public virtual string GetServiceName() {
-			return algorithmName;
+		public virtual string ServiceName {
+			get {
+				return algorithmName;
+			}
 		}
 
-		public virtual CryptoServicePurpose GetPurpose() {
-			return purpose;
+		public virtual CryptoServicePurpose Purpose {
+			get {
+				return purpose;
+			}
 		}
 
-		public virtual object GetParams() {
-			return null;
+		public virtual object Params {
+			get {
+				return null;
+			}
 		}
 	}
 
@@ -69,16 +75,22 @@ internal partial class Utils {
 			return bitsOfSecurity;
 		}
 
-		public virtual string GetServiceName() {
-			return algorithmName;
+		public virtual string ServiceName {
+			get {
+				return algorithmName;
+			}
 		}
 
-		public virtual CryptoServicePurpose GetPurpose() {
-			return purpose;
+		public virtual CryptoServicePurpose Purpose {
+			get {
+				return purpose;
+			}
 		}
 
-		public virtual object GetParams() {
-			return null;
+		public virtual object Params {
+			get {
+				return null;
+			}
 		}
 	}
 }

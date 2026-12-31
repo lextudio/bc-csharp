@@ -3,17 +3,11 @@ namespace Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Sharpen;
 
 public partial interface IEncapsulatedSecretExtractor {
-	/*
-	 * Extract the secret based on the recipient private key.
-	 *
-	 * @param encapsulation the encapsulated secret.
-	 */
+	/// <summary>Extract the secret based on the recipient private key.</summary>
+	/// <param name="encapsulation">the encapsulated secret.</param>
 	byte[] ExtractSecret(byte[] encapsulation);
 
-	/*
-	 * Return the length in bytes of the encapsulation.
-	 *
-	 * @return length in bytes of an encapsulation for this parameter set.
-	 */
+	/// <summary>Return the length in bytes of the encapsulation.</summary>
+	/// <returns>length in bytes of an encapsulation for this parameter set.</returns>
 	int EncapsulationLength { get; }
 }

@@ -9,26 +9,26 @@ using Asn1Utilities = Org.BouncyCastle.Asn1.Asn1Utilities;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * The DistributionPointName object.
- * <pre>
- * DistributionPointName ::= CHOICE {
- *     fullName                 [0] GeneralNames,
- *     nameRelativeToCRLIssuer  [1] RelativeDistinguishedName
- * }
- *
- * RelativeDistinguishedName ::= SET SIZE (1..MAX) OF AttributeTypeAndValue
- * </pre>
- * Per RFC 5280 sec. 4.2.1.13, {@code nameRelativeToCRLIssuer} is a single
- * RelativeDistinguishedName (a SET of one or more attribute-type-and-value
- * pairs) — never a sequence of RDNs. When two attributes need to be carried
- * here they share one multi-valued RDN (e.g. {@code O=Bouncy+OU=Test}), not
- * two adjacent RDNs (e.g. {@code O=Bouncy,OU=Test}); the CHOICE branch is
- * decoded as an {@link org.bouncycastle.asn1.ASN1Set} and a sequence-shaped
- * input is rejected. The full DN of the distribution point is formed by
- * appending this single RDN to the CRL issuer's RDNSequence (RFC 5280
- * sec. 5.2.5).
- */
+/// <summary>The DistributionPointName object.</summary>
+/// <remarks>
+/// <code>
+/// DistributionPointName ::= CHOICE {
+///     fullName                 [0] GeneralNames,
+///     nameRelativeToCRLIssuer  [1] RelativeDistinguishedName
+/// }
+///
+/// RelativeDistinguishedName ::= SET SIZE (1..MAX) OF AttributeTypeAndValue
+/// </code>
+/// Per RFC 5280 sec. 4.2.1.13, <c>nameRelativeToCRLIssuer</c> is a single
+/// RelativeDistinguishedName (a SET of one or more attribute-type-and-value
+/// pairs) — never a sequence of RDNs. When two attributes need to be carried
+/// here they share one multi-valued RDN (e.g. <c>O=Bouncy+OU=Test</c>), not
+/// two adjacent RDNs (e.g. <c>O=Bouncy,OU=Test</c>); the CHOICE branch is
+/// decoded as an <see cref="Asn1Set"/> and a sequence-shaped
+/// input is rejected. The full DN of the distribution point is formed by
+/// appending this single RDN to the CRL issuer's RDNSequence (RFC 5280
+/// sec. 5.2.5).
+/// </remarks>
 public partial class DistributionPointName : Asn1Encodable, IAsn1Choice {
 	public const int FullName = 0;
 
@@ -77,22 +77,16 @@ public partial class DistributionPointName : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * Return the tag number applying to the underlying choice.
-	 *
-	 * @return the tag number for this point name.
-	 */
+	/// <summary>Return the tag number applying to the underlying choice.</summary>
+	/// <returns>the tag number for this point name.</returns>
 	public virtual int Type {
 		get {
 			return this.type;
 		}
 	}
 
-	/*
-	 * Return the tagged object inside the distribution point name.
-	 *
-	 * @return the underlying choice item.
-	 */
+	/// <summary>Return the tagged object inside the distribution point name.</summary>
+	/// <returns>the underlying choice item.</returns>
 	public virtual Asn1Encodable Name {
 		get {
 			return (Asn1Encodable)name;

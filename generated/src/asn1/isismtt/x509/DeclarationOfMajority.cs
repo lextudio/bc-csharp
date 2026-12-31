@@ -13,25 +13,24 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * A declaration of majority.
- *
- * <pre>
- *           DeclarationOfMajoritySyntax ::= CHOICE
- *           {
- *             notYoungerThan [0] IMPLICIT INTEGER,
- *             fullAgeAtCountry [1] IMPLICIT SEQUENCE
- *             {
- *               fullAge BOOLEAN DEFAULT TRUE,
- *               country PrintableString (SIZE(2))
- *             }
- *             dateOfBirth [2] IMPLICIT GeneralizedTime
- *           }
- * </pre>
- * <p>
- * fullAgeAtCountry indicates the majority of the owner with respect to the laws
- * of a specific country.
- */
+/// <summary>A declaration of majority.</summary>
+/// <remarks>
+/// <code>
+///           DeclarationOfMajoritySyntax ::= CHOICE
+///           {
+///             notYoungerThan [0] IMPLICIT INTEGER,
+///             fullAgeAtCountry [1] IMPLICIT SEQUENCE
+///             {
+///               fullAge BOOLEAN DEFAULT TRUE,
+///               country PrintableString (SIZE(2))
+///             }
+///             dateOfBirth [2] IMPLICIT GeneralizedTime
+///           }
+/// </code>
+/// <para>
+/// fullAgeAtCountry indicates the majority of the owner with respect to the laws
+/// of a specific country.</para>
+/// </remarks>
 public partial class DeclarationOfMajority : Asn1Encodable, IAsn1Choice {
 	public const int notYoungerThan = 0;
 
@@ -78,25 +77,23 @@ public partial class DeclarationOfMajority : Asn1Encodable, IAsn1Choice {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <p>
-	 * Returns:
-	 * <pre>
-	 *           DeclarationOfMajoritySyntax ::= CHOICE
-	 *           {
-	 *             notYoungerThan [0] IMPLICIT INTEGER,
-	 *             fullAgeAtCountry [1] IMPLICIT SEQUENCE
-	 *             {
-	 *               fullAge BOOLEAN DEFAULT TRUE,
-	 *               country PrintableString (SIZE(2))
-	 *             }
-	 *             dateOfBirth [2] IMPLICIT GeneralizedTime
-	 *           }
-	 * </pre>
-	 *
-	 * @return a DERObject
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <returns>a DERObject</returns>
+	/// <remarks>
+	/// Returns:
+	/// <code>
+	///           DeclarationOfMajoritySyntax ::= CHOICE
+	///           {
+	///             notYoungerThan [0] IMPLICIT INTEGER,
+	///             fullAgeAtCountry [1] IMPLICIT SEQUENCE
+	///             {
+	///               fullAge BOOLEAN DEFAULT TRUE,
+	///               country PrintableString (SIZE(2))
+	///             }
+	///             dateOfBirth [2] IMPLICIT GeneralizedTime
+	///           }
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		return declaration;
 	}
@@ -107,9 +104,7 @@ public partial class DeclarationOfMajority : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	/*
-	 * @return notYoungerThan if that's what we are, -1 otherwise
-	 */
+	/// <returns>notYoungerThan if that's what we are, -1 otherwise</returns>
 	public virtual int NotYoungerThan {
 		get {
 			if (declaration.TagNo != 0) {

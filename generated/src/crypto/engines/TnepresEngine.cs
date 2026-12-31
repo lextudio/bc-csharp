@@ -3,18 +3,20 @@ namespace Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Sharpen;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * Tnepres is a 128-bit 32-round block cipher with variable key lengths,
- * including 128, 192 and 256 bit keys conjectured to be at least as
- * secure as three-key triple-DES.
- * <p>
- * Tnepres is based on Serpent which was designed by Ross Anderson, Eli Biham and Lars Knudsen as a
- * candidate algorithm for the NIST AES Quest. Unfortunately there was an endianness issue
- * with test vectors in the AES submission and the resulting confusion lead to the Tnepres cipher
- * as well, which is a byte swapped version of Serpent.
- * <p>
- * For full details see <a href="https://www.cl.cam.ac.uk/~rja14/serpent.html">The Serpent home page</a>
- */
+/// <summary>
+/// Tnepres is a 128-bit 32-round block cipher with variable key lengths,
+/// including 128, 192 and 256 bit keys conjectured to be at least as
+/// secure as three-key triple-DES.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Tnepres is based on Serpent which was designed by Ross Anderson, Eli Biham and Lars Knudsen as a
+/// candidate algorithm for the NIST AES Quest. Unfortunately there was an endianness issue
+/// with test vectors in the AES submission and the resulting confusion lead to the Tnepres cipher
+/// as well, which is a byte swapped version of Serpent.
+/// </para><para>
+/// For full details see <see href="https://www.cl.cam.ac.uk/~rja14/serpent.html">The Serpent home page</see></para>
+/// </remarks>
 public sealed partial class TnepresEngine : SerpentEngineBase {
 	public override string AlgorithmName {
 		get {
@@ -22,12 +24,9 @@ public sealed partial class TnepresEngine : SerpentEngineBase {
 		}
 	}
 
-	/*
-	 * Expand a user-supplied key material into a session key.
-	 *
-	 * @param key  The user-key bytes (multiples of 4) to use.
-	 * @throws IllegalArgumentException
-	 */
+	/// <summary>Expand a user-supplied key material into a session key.</summary>
+	/// <param name="key">The user-key bytes (multiples of 4) to use.</param>
+	/// <remarks>Throws <c>IllegalArgumentException</c></remarks>
 	protected override int[] MakeWorkingKey(byte[] key) {
 		//
 		// pad key to 256 bits
@@ -237,14 +236,11 @@ public sealed partial class TnepresEngine : SerpentEngineBase {
 		return w;
 	}
 
-	/*
-	 * Encrypt one block of plaintext.
-	 *
-	 * @param input the array containing the input data.
-	 * @param inOff offset into the in array the data starts at.
-	 * @param output the array the output data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 */
+	/// <summary>Encrypt one block of plaintext.</summary>
+	/// <param name="input">the array containing the input data.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="output">the array the output data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
 	protected override void EncryptBlock(byte[] input, int inOff, byte[] output, int outOff) {
 		int[] X = new int[4];
 		X[3] = Pack.BigEndianToInt(input, inOff);
@@ -320,14 +316,11 @@ public sealed partial class TnepresEngine : SerpentEngineBase {
 		Pack.IntToBigEndian(wKey[128] ^ X[0], output, outOff + 12);
 	}
 
-	/*
-	 * Decrypt one block of ciphertext.
-	 *
-	 * @param input the array containing the input data.
-	 * @param inOff offset into the in array the data starts at.
-	 * @param output the array the output data will be copied into.
-	 * @param outOff the offset into the out array the output will start at.
-	 */
+	/// <summary>Decrypt one block of ciphertext.</summary>
+	/// <param name="input">the array containing the input data.</param>
+	/// <param name="inOff">offset into the in array the data starts at.</param>
+	/// <param name="output">the array the output data will be copied into.</param>
+	/// <param name="outOff">the offset into the out array the output will start at.</param>
 	protected override void DecryptBlock(byte[] input, int inOff, byte[] output, int outOff) {
 		int[] X = new int[4];
 		X[3] = wKey[131] ^ Pack.BigEndianToInt(input, inOff);

@@ -4,24 +4,26 @@ using Org.BouncyCastle.Sharpen;
 using Attribute = Org.BouncyCastle.Asn1.Pkcs.Attribute;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;
-using PkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.PkcsObjectIdentifiers;
+using IPkcsObjectIdentifiers = Org.BouncyCastle.Asn1.Pkcs.IPkcsObjectIdentifiers;
 
-/*
- * <a href="https://tools.ietf.org/html/rfc7894#section-3.2">RFC 7894 §3.2</a>
- * {@code revocationChallenge} attribute: an unambiguous replacement for the
- * overloaded PKCS#9 {@code challengePassword} attribute when its semantic is
- * the original RFC 2985 certificate-revocation password.
- * <pre>
- * revocationChallenge ATTRIBUTE ::= {
- *     WITH SYNTAX DirectoryString {ub-aa-revocationChallenge}
- *     EQUALITY MATCHING RULE caseExactMatch
- *     SINGLE VALUE TRUE
- *     ID id-aa-revocationChallenge
- * }
- * ub-aa-revocationChallenge INTEGER ::= 255
- * </pre>
- * Identified by {@link PKCSObjectIdentifiers#id_aa_revocationChallenge}.
- */
+/// <summary>
+/// <see href="https://tools.ietf.org/html/rfc7894#section-3.2">RFC 7894 §3.2</see>
+/// <c>revocationChallenge</c> attribute: an unambiguous replacement for the
+/// overloaded PKCS#9 <c>challengePassword</c> attribute when its semantic is
+/// the original RFC 2985 certificate-revocation password.
+/// </summary>
+/// <remarks>
+/// <code>
+/// revocationChallenge ATTRIBUTE ::= {
+///     WITH SYNTAX DirectoryString {ub-aa-revocationChallenge}
+///     EQUALITY MATCHING RULE caseExactMatch
+///     SINGLE VALUE TRUE
+///     ID id-aa-revocationChallenge
+/// }
+/// ub-aa-revocationChallenge INTEGER ::= 255
+/// </code>
+/// Identified by <see cref="IPkcsObjectIdentifiers.id_aa_revocationChallenge"/>.
+/// </remarks>
 public partial class RevocationChallenge : CsrChallengeAttribute {
 	public RevocationChallenge(string value) : base(value) {
 	}
@@ -36,18 +38,17 @@ public partial class RevocationChallenge : CsrChallengeAttribute {
 		return new RevocationChallenge(DirectoryString.GetInstance(obj));
 	}
 
-	/*
-	 * Extract the {@code revocationChallenge} value carried by a PKCS#9 {@link Attribute}.
-	 *
-	 * @throws IllegalArgumentException if the attribute is not
-	 *         {@link PKCSObjectIdentifiers#id_aa_revocationChallenge} or does not
-	 *         carry exactly one value.
-	 */
+	/// <summary>Extract the <c>revocationChallenge</c> value carried by a PKCS#9 <see cref="Attribute"/>.</summary>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the attribute is not
+	///         <see cref="IPkcsObjectIdentifiers.id_aa_revocationChallenge"/> or does not
+	///         carry exactly one value.
+	/// </remarks>
 	public static RevocationChallenge FromAttribute(Attribute attribute) {
-		return GetInstance(CsrChallengeAttribute.ExtractValue(attribute, PkcsObjectIdentifiers.id_aa_revocationChallenge));
+		return GetInstance(CsrChallengeAttribute.ExtractValue(attribute, IPkcsObjectIdentifiers.id_aa_revocationChallenge));
 	}
 
 	protected override DerObjectIdentifier GetAttrType() {
-		return PkcsObjectIdentifiers.id_aa_revocationChallenge;
+		return IPkcsObjectIdentifiers.id_aa_revocationChallenge;
 	}
 }

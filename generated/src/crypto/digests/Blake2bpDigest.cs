@@ -140,8 +140,10 @@ public partial class Blake2bpDigest : IExtendedDigest {
 		}
 	}
 
-	public virtual int GetByteLength() {
-		return BLAKE2B_BLOCKBYTES;
+	public virtual int ByteLength {
+		get {
+			return BLAKE2B_BLOCKBYTES;
+		}
 	}
 
 	private void Init(byte[] key) {

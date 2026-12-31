@@ -14,7 +14,7 @@ using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECNamedCurveTable = Org.BouncyCastle.Asn1.X9.ECNamedCurveTable;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
-using EdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.EdECObjectIdentifiers;
+using IEdECObjectIdentifiers = Org.BouncyCastle.Asn1.EdEC.IEdECObjectIdentifiers;
 using IBlockCipher = Org.BouncyCastle.Crypto.IBlockCipher;
 using IPgpDataDecryptor = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDataDecryptor;
 using IPgpDigestCalculator = Org.BouncyCastle.Bcpg.OpenPgp.IPgpDigestCalculator;
@@ -52,30 +52,35 @@ public partial class BcUtil {
 			return new CipherInputStream(@in, val_c);
 		}
 
-		public int GetBlockSize() {
-			return val_c.GetBlockSize();
+		public int BlockSize {
+			get {
+				return val_c.BlockSize;
+			}
 		}
 
-		public IPgpDigestCalculator GetIntegrityCalculator() {
-			return new Sha1pgpDigestCalculator();
+		public IPgpDigestCalculator IntegrityCalculator {
+			get {
+				return new Sha1pgpDigestCalculator();
+			}
 		}
 
 		internal readonly BufferedBlockCipher val_c;
 	}
 
-	/*
-	 * Create a new OpenPGP v4 data decryptor.
-	 * This decryptor can handle Symmetrically Encrypted Data (SED) and v1 Symmetrically Encrypted Integrity-Protected
-	 * Data (SEIPD) packets.
-	 * For AEAD packets, see {@link BcAEADUtil#createOpenPgpV5DataDecryptor(AEADEncDataPacket, PGPSessionKey)} and
-	 * {@link BcAEADUtil#createOpenPgpV6DataDecryptor(SymmetricEncIntegrityPacket, PGPSessionKey)}.
-	 *
-	 * @param withIntegrityPacket if true, the data is contained in a SEIPD v1 packet, if false it is contained in a
-	 *                            SED packet.
-	 * @param engine              decryption engine
-	 * @param key                 decryption key
-	 * @return decryptor
-	 */
+	/// <summary>
+	/// Create a new OpenPGP v4 data decryptor.
+	/// This decryptor can handle Symmetrically Encrypted Data (SED) and v1 Symmetrically Encrypted Integrity-Protected
+	/// Data (SEIPD) packets.
+	/// For AEAD packets, see <c>BcAEADUtil.createOpenPgpV5DataDecryptor(AEADEncDataPacket, PGPSessionKey)</c> and
+	/// <c>BcAEADUtil.createOpenPgpV6DataDecryptor(SymmetricEncIntegrityPacket, PGPSessionKey)</c>.
+	/// </summary>
+	/// <param name="withIntegrityPacket">
+	/// if true, the data is contained in a SEIPD v1 packet, if false it is contained in a
+	///                            SED packet.
+	/// </param>
+	/// <param name="engine">decryption engine</param>
+	/// <param name="key">decryption key</param>
+	/// <returns>decryptor</returns>
 	public static IPgpDataDecryptor CreateDataDecryptor(bool withIntegrityPacket, IBlockCipher engine, byte[] key) {
 		BufferedBlockCipher c = CreateStreamCipher(false, engine, withIntegrityPacket, key);
 		return new IPgpDataDecryptor_1(c);
@@ -115,6 +120,6 @@ public partial class BcUtil {
 	}
 
 	internal static bool IsX25519(DerObjectIdentifier curveID) {
-		return curveID.Equals(CryptlibObjectIdentifiers.curvey25519) || curveID.Equals(EdECObjectIdentifiers.id_X25519);
+		return curveID.Equals(CryptlibObjectIdentifiers.curvey25519) || curveID.Equals(IEdECObjectIdentifiers.id_X25519);
 	}
 }

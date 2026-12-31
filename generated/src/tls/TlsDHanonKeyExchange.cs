@@ -1,13 +1,11 @@
 namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
 using TlsDHConfig = Org.BouncyCastle.Tls.Crypto.TlsDHConfig;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * (D)TLS DH_anon key exchange.
- */
+/// <summary>(D)TLS DH_anon key exchange.</summary>
 public partial class TlsDHanonKeyExchange : AbstractTlsKeyExchange {
 	private static int CheckKeyExchange(int keyExchange) {
 		switch (keyExchange) {
@@ -18,19 +16,19 @@ public partial class TlsDHanonKeyExchange : AbstractTlsKeyExchange {
 		}
 	}
 
-	protected TlsDHGroupVerifier m_dhGroupVerifier;
+	protected ITlsDHGroupVerifier m_dhGroupVerifier;
 
 	protected TlsDHConfig m_dhConfig;
 
-	protected TlsAgreement m_agreement;
+	protected ITlsAgreement m_agreement;
 
-	public TlsDHanonKeyExchange(int keyExchange, TlsDHGroupVerifier dhGroupVerifier) : this(keyExchange, dhGroupVerifier, null) {
+	public TlsDHanonKeyExchange(int keyExchange, ITlsDHGroupVerifier dhGroupVerifier) : this(keyExchange, dhGroupVerifier, null) {
 	}
 
 	public TlsDHanonKeyExchange(int keyExchange, TlsDHConfig dhConfig) : this(keyExchange, null, dhConfig) {
 	}
 
-	private TlsDHanonKeyExchange(int keyExchange, TlsDHGroupVerifier dhGroupVerifier, TlsDHConfig dhConfig) : base(CheckKeyExchange(keyExchange)) {
+	private TlsDHanonKeyExchange(int keyExchange, ITlsDHGroupVerifier dhGroupVerifier, TlsDHConfig dhConfig) : base(CheckKeyExchange(keyExchange)) {
 		this.m_dhGroupVerifier = dhGroupVerifier;
 		this.m_dhConfig = dhConfig;
 	}
@@ -38,7 +36,7 @@ public partial class TlsDHanonKeyExchange : AbstractTlsKeyExchange {
 	public override void SkipServerCredentials() {
 	}
 
-	public override void ProcessServerCredentials(TlsCredentials serverCredentials) {
+	public override void ProcessServerCredentials(ITlsCredentials serverCredentials) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
@@ -69,11 +67,13 @@ public partial class TlsDHanonKeyExchange : AbstractTlsKeyExchange {
 		m_agreement.ReceivePeerValue(y);
 	}
 
-	public override short[] GetClientCertificateTypes() {
-		return null;
+	public override short[] ClientCertificateTypes {
+		get {
+			return null;
+		}
 	}
 
-	public override void ProcessClientCredentials(TlsCredentials clientCredentials) {
+	public override void ProcessClientCredentials(ITlsCredentials clientCredentials) {
 		throw new TlsFatalAlert(AlertDescription.internal_error);
 	}
 
@@ -93,7 +93,7 @@ public partial class TlsDHanonKeyExchange : AbstractTlsKeyExchange {
 		m_agreement.ReceivePeerValue(y);
 	}
 
-	public override TlsSecret GeneratePreMasterSecret() {
+	public override ITlsSecret GeneratePreMasterSecret() {
 		return m_agreement.CalculateSecret();
 	}
 }

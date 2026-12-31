@@ -5,9 +5,9 @@ using DsaPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.DsaPublicKeyPa
 using DsaSigner = Org.BouncyCastle.Crypto.Signers.DsaSigner;
 using IDsa = Org.BouncyCastle.Crypto.IDsa;
 
-/*
- * Implementation class for the verification of the raw DSA signature type using the BC light-weight API.
- */
+/// <summary>
+/// Implementation class for the verification of the raw DSA signature type using the BC light-weight API.
+/// </summary>
 public partial class BcTlsDsaVerifier : BcTlsDssVerifier {
 	public BcTlsDsaVerifier(BcTlsCrypto crypto, DsaPublicKeyParameters publicKey) : base(crypto, publicKey) {
 	}

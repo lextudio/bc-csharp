@@ -13,16 +13,15 @@ using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerOctetString = Org.BouncyCastle.Asn1.DerOctetString;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- *
- * PublishTrustAnchors ::= SEQUENCE {
- *     seqNumber      INTEGER,
- *     hashAlgorithm  AlgorithmIdentifier,
- *     anchorHashes     SEQUENCE OF OCTET STRING
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// PublishTrustAnchors ::= SEQUENCE {
+///     seqNumber      INTEGER,
+///     hashAlgorithm  AlgorithmIdentifier,
+///     anchorHashes     SEQUENCE OF OCTET STRING
+/// }
+/// </code>
+/// </summary>
 public partial class PublishTrustAnchors : Asn1Encodable {
 	private readonly DerInteger seqNumber;
 
@@ -59,20 +58,26 @@ public partial class PublishTrustAnchors : Asn1Encodable {
 		return null;
 	}
 
-	public virtual BigInteger GetSeqNumber() {
-		return seqNumber.Value;
-	}
-
-	public virtual AlgorithmIdentifier GetHashAlgorithm() {
-		return hashAlgorithm;
-	}
-
-	public virtual byte[][] GetAnchorHashes() {
-		byte[][] hashes = new byte[anchorHashes.Count][];
-		for (int i = 0; i != hashes.Length; i++) {
-			hashes[i] = Arrays.Clone(Asn1OctetString.GetInstance(anchorHashes.GetObjectAt(i)).GetOctets());
+	public virtual BigInteger SeqNumber {
+		get {
+			return seqNumber.Value;
 		}
-		return hashes;
+	}
+
+	public virtual AlgorithmIdentifier HashAlgorithm {
+		get {
+			return hashAlgorithm;
+		}
+	}
+
+	public virtual byte[][] AnchorHashes {
+		get {
+			byte[][] hashes = new byte[anchorHashes.Count][];
+			for (int i = 0; i != hashes.Length; i++) {
+				hashes[i] = Arrays.Clone(Asn1OctetString.GetInstance(anchorHashes.GetObjectAt(i)).GetOctets());
+			}
+			return hashes;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

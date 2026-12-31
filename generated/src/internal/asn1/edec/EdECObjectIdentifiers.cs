@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Internal.Asn1.Edec;
 using Org.BouncyCastle.Sharpen;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 
-/*
- * Edwards Elliptic Curve Object Identifiers (RFC 8410)
- */
+/// <summary>Edwards Elliptic Curve Object Identifiers (RFC 8410)</summary>
 public partial interface IEdECObjectIdentifiers {
 	public static readonly DerObjectIdentifier id_edwards_curve_algs = new DerObjectIdentifier("1.3.101");
 

@@ -9,22 +9,22 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerInteger = Org.BouncyCastle.Asn1.DerInteger;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The LDSSecurityObject object (V1.8).
- * <pre>
- * LDSSecurityObject ::= SEQUENCE {
- *   version                LDSSecurityObjectVersion,
- *   hashAlgorithm          DigestAlgorithmIdentifier,
- *   dataGroupHashValues    SEQUENCE SIZE (2..ub-DataGroups) OF DataHashGroup,
- *   ldsVersionInfo         LDSVersionInfo OPTIONAL
- *   -- if present, version MUST be v1 }
- *
- * DigestAlgorithmIdentifier ::= AlgorithmIdentifier,
- *
- * LDSSecurityObjectVersion :: INTEGER {V0(0)}
- * </pre>
- */
-public partial class LdsSecurityObject : Asn1Encodable, IcaoObjectIdentifiers {
+/// <summary>The LDSSecurityObject object (V1.8).</summary>
+/// <remarks>
+/// <code>
+/// LDSSecurityObject ::= SEQUENCE {
+///   version                LDSSecurityObjectVersion,
+///   hashAlgorithm          DigestAlgorithmIdentifier,
+///   dataGroupHashValues    SEQUENCE SIZE (2..ub-DataGroups) OF DataHashGroup,
+///   ldsVersionInfo         LDSVersionInfo OPTIONAL
+///   -- if present, version MUST be v1 }
+///
+/// DigestAlgorithmIdentifier ::= AlgorithmIdentifier,
+///
+/// LDSSecurityObjectVersion :: INTEGER {V0(0)}
+/// </code>
+/// </remarks>
+public partial class LdsSecurityObject : Asn1Encodable, IIcaoObjectIdentifiers {
 	public const int UBDataGroups = 16;
 
 	private DerInteger version = DerInteger.Zero;
@@ -49,7 +49,7 @@ public partial class LdsSecurityObject : Asn1Encodable, IcaoObjectIdentifiers {
 		if (seq == null || seq.Count == 0) {
 			throw new System.ArgumentException("null or empty sequence passed.");
 		}
-		Enumeration<object> e = seq.GetObjects();
+		Enumeration<object> e = seq.Objects;
 		// version
 		version = DerInteger.GetInstance(e.NextElement());
 		// digestAlgorithmIdentifier
@@ -98,8 +98,10 @@ public partial class LdsSecurityObject : Asn1Encodable, IcaoObjectIdentifiers {
 		}
 	}
 
-	public virtual DataGroupHash[] GetDatagroupHash() {
-		return Copy(datagroupHash);
+	public virtual DataGroupHash[] DatagroupHash {
+		get {
+			return Copy(datagroupHash);
+		}
 	}
 
 	public virtual LdsVersionInfo VersionInfo {

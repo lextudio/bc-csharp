@@ -4,9 +4,9 @@ using Org.BouncyCastle.Sharpen;
 using HMac = Org.BouncyCastle.Crypto.Macs.HMac;
 using IExtendedDigest = Org.BouncyCastle.Crypto.IExtendedDigest;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
-using TlsHmac = Org.BouncyCastle.Tls.Crypto.TlsHmac;
+using ITlsHmac = Org.BouncyCastle.Tls.Crypto.ITlsHmac;
 
-internal sealed partial class BcTlsHmac : TlsHmac {
+internal sealed partial class BcTlsHmac : ITlsHmac {
 	private readonly HMac m_hmac;
 
 	internal BcTlsHmac(HMac hmac) {
@@ -33,7 +33,7 @@ internal sealed partial class BcTlsHmac : TlsHmac {
 
 	public int InternalBlockSize {
 		get {
-			return ((IExtendedDigest)m_hmac.GetUnderlyingDigest()).GetByteLength();
+			return ((IExtendedDigest)m_hmac.UnderlyingDigest).ByteLength;
 		}
 	}
 

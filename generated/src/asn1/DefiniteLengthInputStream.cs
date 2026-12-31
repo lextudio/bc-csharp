@@ -3,9 +3,7 @@ namespace Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Sharpen;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
-/*
- * Parse data stream of expected ASN.1 data expecting definite-length encoding..
- */
+/// <summary>Parse data stream of expected ASN.1 data expecting definite-length encoding..</summary>
 internal partial class DefiniteLengthInputStream : LimitedInputStream {
 	private static readonly byte[] EmptyBytes = new byte[0];
 
@@ -24,11 +22,11 @@ internal partial class DefiniteLengthInputStream : LimitedInputStream {
 		this.m_remaining = length;
 	}
 
-	/*
-	 * Only valid on the materialization path, where lengths are bounded by
-	 * what a Java array can hold; the streaming path uses
-	 * {@link #getLongRemaining()}.
-	 */
+	/// <summary>
+	/// Only valid on the materialization path, where lengths are bounded by
+	/// what a Java array can hold; the streaming path uses
+	/// <c>getLongRemaining()</c>.
+	/// </summary>
 	internal virtual int Remaining {
 		get {
 			if (m_remaining > Integer.MAX_VALUE) {

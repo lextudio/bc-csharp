@@ -2,10 +2,10 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-public abstract partial class ServerOnlyTlsAuthentication : TlsAuthentication {
-	public TlsCredentials GetClientCredentials(CertificateRequest certificateRequest) {
+public abstract partial class ServerOnlyTlsAuthentication : ITlsAuthentication {
+	public ITlsCredentials GetClientCredentials(CertificateRequest certificateRequest) {
 		return null;
 	}
 
-	public abstract void NotifyServerCertificate(TlsServerCertificate a0);
+	public abstract void NotifyServerCertificate(ITlsServerCertificate a0);
 }

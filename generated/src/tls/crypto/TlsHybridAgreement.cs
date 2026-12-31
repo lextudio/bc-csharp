@@ -3,16 +3,16 @@ namespace Org.BouncyCastle.Tls.Crypto;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
-public partial class TlsHybridAgreement : TlsAgreement {
-	private readonly TlsCrypto crypto;
+public partial class TlsHybridAgreement : ITlsAgreement {
+	private readonly ITlsCrypto crypto;
 
-	private readonly TlsAgreement firstAgreement;
+	private readonly ITlsAgreement firstAgreement;
 
-	private readonly TlsAgreement secondAgreement;
+	private readonly ITlsAgreement secondAgreement;
 
 	private readonly int peerValueSplit;
 
-	public TlsHybridAgreement(TlsCrypto crypto, TlsAgreement firstAgreement, TlsAgreement secondAgreement, int peerValueSplit) {
+	public TlsHybridAgreement(ITlsCrypto crypto, ITlsAgreement firstAgreement, ITlsAgreement secondAgreement, int peerValueSplit) {
 		this.crypto = crypto;
 		this.firstAgreement = firstAgreement;
 		this.secondAgreement = secondAgreement;
@@ -33,9 +33,9 @@ public partial class TlsHybridAgreement : TlsAgreement {
 		this.secondAgreement.ReceivePeerValue(Arrays.CopyOfRange(peerValue, peerValueSplit, peerValue.Length));
 	}
 
-	public virtual TlsSecret CalculateSecret() {
-		TlsSecret firstSecret = firstAgreement.CalculateSecret();
-		TlsSecret secondSecret = secondAgreement.CalculateSecret();
+	public virtual ITlsSecret CalculateSecret() {
+		ITlsSecret firstSecret = firstAgreement.CalculateSecret();
+		ITlsSecret secondSecret = secondAgreement.CalculateSecret();
 		return crypto.CreateHybridSecret(firstSecret, secondSecret);
 	}
 }

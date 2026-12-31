@@ -111,10 +111,10 @@ namespace Org.BouncyCastle.Asn1.X509
         public bool HasKeyPurposeId(KeyPurposeID keyPurposeId) => m_usageTable.Contains(keyPurposeId);
 
         /// <summary>Returns all extended key usages.</summary>
-        public IList<DerObjectIdentifier> GetAllUsages() => new List<DerObjectIdentifier>(m_usageTable);
+        public IList<DerObjectIdentifier> AllUsages => new List<DerObjectIdentifier>(m_usageTable);
 
         /// <summary>Return the all usages array.</summary>
-        public DerObjectIdentifier[] GetAllUsagesArray() => m_elements.MapElements(DerObjectIdentifier.GetInstance);
+        public DerObjectIdentifier[] AllUsagesArray => m_elements.MapElements(DerObjectIdentifier.GetInstance);
 
         /// <summary>Gets the count.</summary>
         public int Count => m_usageTable.Count;

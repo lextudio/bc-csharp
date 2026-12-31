@@ -17,29 +17,26 @@ public partial class CramerShoupParametersGenerator {
 
 	private SecureRandom random;
 
-	/*
-	 * Initialise the parameters generator.
-	 *
-	 * @param size      bit length for the prime p
-	 * @param certainty a measure of the uncertainty that the caller is willing to tolerate:
-	 *                  the probability that the generated modulus is prime exceeds (1 - 1/2^certainty).
-	 *                  The execution time of this method is proportional to the value of this parameter.
-	 * @param random    a source of randomness
-	 */
+	/// <summary>Initialise the parameters generator.</summary>
+	/// <param name="size">bit length for the prime p</param>
+	/// <param name="certainty">
+	/// a measure of the uncertainty that the caller is willing to tolerate:
+	///                  the probability that the generated modulus is prime exceeds (1 - 1/2^certainty).
+	///                  The execution time of this method is proportional to the value of this parameter.
+	/// </param>
+	/// <param name="random">a source of randomness</param>
 	public virtual void Init(int size, int certainty, SecureRandom random) {
 		this.size = size;
 		this.certainty = certainty;
 		this.random = random;
 	}
 
-	/*
-	 * which generates the p and g values from the given parameters, returning
-	 * the CramerShoupParameters object.
-	 * <p>
-	 * Note: can take a while...
-	 * </p>
-	 * @return a generated CramerShoupParameters object.
-	 */
+	/// <summary>
+	/// which generates the p and g values from the given parameters, returning
+	/// the CramerShoupParameters object.
+	/// </summary>
+	/// <returns>a generated CramerShoupParameters object.</returns>
+	/// <remarks>Note: can take a while...</remarks>
 	public virtual CramerShoupParameters GenerateParameters() {
 		//
 		// find a safe prime p where p = 2*q + 1, where p and q are prime.

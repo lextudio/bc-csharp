@@ -4,13 +4,13 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 
 public partial class FalconPublicKeyParameters : FalconKeyParameters {
-	/* How much of the encoded public polynomial goes into the hash code. */
+	/// <summary>How much of the encoded public polynomial goes into the hash code.</summary>
 	private const int HASH_BYTES = 32;
 
-	/*
-	 * Hash code for a Falcon key: h is pseudo-random, so a prefix of its encoding stands for the whole key. Shared
-	 * with {@link FalconPrivateKeyParameters} so a key pair hashes alike.
-	 */
+	/// <summary>
+	/// Hash code for a Falcon key: h is pseudo-random, so a prefix of its encoding stands for the whole key. Shared
+	/// with <see cref="FalconPrivateKeyParameters"/> so a key pair hashes alike.
+	/// </summary>
 	internal static int HashCode(FalconParameters parameters, byte[] H) {
 		return 31 * parameters.Name.GetHashCode() + Arrays.HashCode(H, 0, JavaMath.Min(HASH_BYTES, H.Length));
 	}

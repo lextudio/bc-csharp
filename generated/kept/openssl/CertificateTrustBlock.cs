@@ -54,11 +54,11 @@ namespace Org.BouncyCastle.OpenSsl
             m_alias = alias;
         }
 
-        public string GetAlias() => m_alias.GetString();
+        public string Alias => m_alias.String;
 
-        public ISet<DerObjectIdentifier> GetUses() => ToSet(m_uses);
+        public ISet<DerObjectIdentifier> Uses => ToSet(m_uses);
 
-        public ISet<DerObjectIdentifier> GetProhibitions() => ToSet(m_prohibitions);
+        public ISet<DerObjectIdentifier> Prohibitions => ToSet(m_prohibitions);
 
         internal Asn1Sequence ToAsn1Sequence()
         {

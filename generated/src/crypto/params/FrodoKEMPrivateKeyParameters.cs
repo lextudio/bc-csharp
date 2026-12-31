@@ -12,7 +12,7 @@ public partial class FrodoKemPrivateKeyParameters : FrodoKemKeyParameters, Destr
 	private volatile bool destroyed;
 
 	public FrodoKemPrivateKeyParameters(FrodoKemParameters @params, byte[] privateKey) : base(true, @params) {
-		if (privateKey.Length != FrodoKemEngine.GetInstance(@params).GetPrivateKeySize()) {
+		if (privateKey.Length != FrodoKemEngine.GetInstance(@params).PrivateKeySize) {
 			throw new System.ArgumentException("'privateKey' has invalid length");
 		}
 		this.privateKey = Arrays.Clone(privateKey);
@@ -20,12 +20,11 @@ public partial class FrodoKemPrivateKeyParameters : FrodoKemKeyParameters, Destr
 		this.hashCode = FrodoKemPublicKeyParameters.HashCode(@params, this.privateKey, @params.GetSessionKeySize() / 8);
 	}
 
-	/*
-	 * Compare this key with another in constant time. A destroyed key is only equal to itself.
-	 *
-	 * @param o the other object.
-	 * @return true if o is a FrodoKEM private key with the same parameter set and encoding, false otherwise.
-	 */
+	/// <summary>Compare this key with another in constant time. A destroyed key is only equal to itself.</summary>
+	/// <param name="o">the other object.</param>
+	/// <returns>
+	/// true if o is a FrodoKEM private key with the same parameter set and encoding, false otherwise.
+	/// </returns>
 	public override bool Equals(object o) {
 		if ((object)o == (object)this) {
 			return true;
@@ -40,10 +39,10 @@ public partial class FrodoKemPrivateKeyParameters : FrodoKemKeyParameters, Destr
 		return false;
 	}
 
-	/*
-	 * Return a hash code from the public seedA embedded in the key, matching the hash code of the corresponding
-	 * public key. It is fixed at construction, so it does not change when the key is destroyed.
-	 */
+	/// <summary>
+	/// Return a hash code from the public seedA embedded in the key, matching the hash code of the corresponding
+	/// public key. It is fixed at construction, so it does not change when the key is destroyed.
+	/// </summary>
 	public override int GetHashCode() {
 		return hashCode;
 	}
@@ -52,9 +51,7 @@ public partial class FrodoKemPrivateKeyParameters : FrodoKemKeyParameters, Destr
 		return CloneWithCheck(privateKey);
 	}
 
-	/*
-	 * Zeroize the secret key material held by this object.
-	 */
+	/// <summary>Zeroize the secret key material held by this object.</summary>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {

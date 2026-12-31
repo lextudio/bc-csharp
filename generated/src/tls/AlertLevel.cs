@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * RFC 5246 7.2
- */
+/// <summary>RFC 5246 7.2</summary>
 public partial class AlertLevel {
 	public const short warning = 1;
 

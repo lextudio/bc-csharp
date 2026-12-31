@@ -10,6 +10,6 @@ public partial class SM2KeyPairGenerator : ECKeyPairGenerator {
 	}
 
 	protected override bool IsOutOfRangeD(BigInteger d, BigInteger n) {
-		return d.CompareTo(IECConstants.ONE) < 0 || (d.CompareTo(n.Subtract(BigIntegers.One)) >= 0);
+		return d.CompareTo(IECConstants.One) < 0 || (d.CompareTo(n.Subtract(BigIntegers.One)) >= 0);
 	}
 }

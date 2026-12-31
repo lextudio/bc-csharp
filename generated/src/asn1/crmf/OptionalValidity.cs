@@ -35,10 +35,10 @@ public partial class OptionalValidity : Asn1Encodable {
 	private Time notAfter;
 
 	private OptionalValidity(Asn1Sequence seq) {
-		Enumeration<object> en = seq.GetObjects();
+		Enumeration<object> en = seq.Objects;
 		int lastTagNo = -1;
 		while (en.HasMoreElements()) {
-			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.CONTEXT_SPECIFIC);
+			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(en.NextElement(), IBerTags.ContextSpecific);
 			if (tObj.TagNo <= lastTagNo) {
 				throw new System.ArgumentException("tag [" + tObj.TagNo + "] repeated or out of order");
 			}
@@ -80,17 +80,16 @@ public partial class OptionalValidity : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * OptionalValidity ::= SEQUENCE {
-	 *     notBefore    [0] Time OPTIONAL,
-	 *     notAfter     [1] Time OPTIONAL } --at least one MUST be present
-	 *
-	 * Time ::= CHOICE { ... }
-	 * </pre>
-	 *
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// OptionalValidity ::= SEQUENCE {
+	///     notBefore    [0] Time OPTIONAL,
+	///     notAfter     [1] Time OPTIONAL } --at least one MUST be present
+	///
+	/// Time ::= CHOICE { ... }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		if (notBefore != null) {

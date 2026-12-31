@@ -45,21 +45,25 @@ public partial class SPUserNotice : Asn1Encodable {
 		this.explicitText = explicitText;
 	}
 
-	public virtual NoticeReference GetNoticeRef() {
-		return noticeRef;
+	public virtual NoticeReference NoticeRef {
+		get {
+			return noticeRef;
+		}
 	}
 
-	public virtual DisplayText GetExplicitText() {
-		return explicitText;
+	public virtual DisplayText ExplicitText {
+		get {
+			return explicitText;
+		}
 	}
 
-	/*
-	 * <pre>
-	 * SPUserNotice ::= SEQUENCE {
-	 *     noticeRef NoticeReference OPTIONAL,
-	 *     explicitText DisplayText OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// SPUserNotice ::= SEQUENCE {
+	///     noticeRef NoticeReference OPTIONAL,
+	///     explicitText DisplayText OPTIONAL }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		if (noticeRef != null) {

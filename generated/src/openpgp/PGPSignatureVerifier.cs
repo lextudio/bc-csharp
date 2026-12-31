@@ -2,22 +2,14 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Base interface for thread safe signature verified objects.
- */
+/// <summary>Base interface for thread safe signature verified objects.</summary>
 public partial interface IPgpSignatureVerifier {
-	/*
-	 * Return the signature type.
-	 *
-	 * @return signature type.
-	 */
-	int GetSignatureType();
+	/// <summary>Return the signature type.</summary>
+	/// <value>signature type.</value>
+	int SignatureType { get; }
 
-	/*
-	 * Return if the signature verifies or not.
-	 *
-	 * @return true if verifies, false otherwise.
-	 * @throws PGPException on signature processing failure.
-	 */
-	bool IsVerified();
+	/// <summary>Return if the signature verifies or not.</summary>
+	/// <value>true if verifies, false otherwise.</value>
+	/// <exception cref="PgpException">on signature processing failure.</exception>
+	bool IsVerified { get; }
 }

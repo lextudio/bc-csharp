@@ -44,7 +44,7 @@ namespace Org.BouncyCastle.Ocsp
                 Asn1OctetString octs;
                 try
                 {
-                    octs = new DerOctetString(basicOcspResp.GetEncoded());
+                    octs = new DerOctetString(basicOcspResp.Encoded);
                 }
                 catch (Exception e)
                 {

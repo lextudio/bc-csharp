@@ -7,13 +7,14 @@ using ICryptoServiceProperties = Org.BouncyCastle.Crypto.ICryptoServicePropertie
 using IMemoable = Org.BouncyCastle.Utilities.IMemoable;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * implementation of MD4 as RFC 1320 by R. Rivest, MIT Laboratory for
- * Computer Science and RSA Data Security, Inc.
- * <p>
- * <b>NOTE</b>: This algorithm is only included for backwards compatability
- * with legacy applications, it's not secure, don't use it for anything new!
- */
+/// <summary>
+/// implementation of MD4 as RFC 1320 by R. Rivest, MIT Laboratory for
+/// Computer Science and RSA Data Security, Inc.
+/// </summary>
+/// <remarks>
+/// NOTE: This algorithm is only included for backwards compatability
+/// with legacy applications, it's not secure, don't use it for anything new!
+/// </remarks>
 public partial class MD4Digest : GeneralDigest {
 	private const int DIGEST_LENGTH = 16;
 
@@ -30,7 +31,7 @@ public partial class MD4Digest : GeneralDigest {
 
 	private int xOff;
 
-	public MD4Digest() : this(CryptoServicePurpose.ANY) {
+	public MD4Digest() : this(CryptoServicePurpose.Any) {
 	}
 
 	public MD4Digest(CryptoServicePurpose purpose) : base(purpose) {
@@ -88,9 +89,7 @@ public partial class MD4Digest : GeneralDigest {
 		return DIGEST_LENGTH;
 	}
 
-	/*
-	 * reset the chaining variables to the IV values.
-	 */
+	/// <summary>reset the chaining variables to the IV values.</summary>
 	public override void Reset() {
 		base.Reset();
 		H1 = 0x67452301;

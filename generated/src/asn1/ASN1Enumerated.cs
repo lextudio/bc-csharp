@@ -4,9 +4,7 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using BigInteger = Org.BouncyCastle.Math.BigInteger;
 
-/*
- * Class representing the ASN.1 ENUMERATED type.
- */
+/// <summary>Class representing the ASN.1 ENUMERATED type.</summary>
 public partial class DerEnumerated : Asn1Object {
 	internal sealed class Asn1UniversalType_1 : Asn1UniversalType {
 		internal Asn1UniversalType_1(System.Type base0_, int base1_) : base(base0_, base1_) {
@@ -21,13 +19,10 @@ public partial class DerEnumerated : Asn1Object {
 
 	private static readonly DerEnumerated[] SMALL_CONSTANTS;
 
-	/*
-	 * return an enumerated from the passed in object
-	 *
-	 * @param obj an ASN1Enumerated or an object that can be converted into one.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1Enumerated instance, or null.
-	 */
+	/// <summary>return an enumerated from the passed in object</summary>
+	/// <param name="obj">an ASN1Enumerated or an object that can be converted into one.</param>
+	/// <returns>an ASN1Enumerated instance, or null.</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static DerEnumerated GetInstance(object obj) {
 		if (obj == null || obj is DerEnumerated) {
 			return (DerEnumerated)obj;
@@ -43,16 +38,17 @@ public partial class DerEnumerated : Asn1Object {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * return an Enumerated from a tagged object.
-	 *
-	 * @param taggedObject the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly
-	 *              tagged false otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot
-	 *               be converted.
-	 * @return an ASN1Enumerated instance, or null.
-	 */
+	/// <summary>return an Enumerated from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly
+	///              tagged false otherwise.
+	/// </param>
+	/// <returns>an ASN1Enumerated instance, or null.</returns>
+	/// <remarks>
+	/// Throws <c>IllegalArgumentException</c> if the tagged object cannot
+	///               be converted.
+	/// </remarks>
 	public static DerEnumerated GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (DerEnumerated)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -79,31 +75,22 @@ public partial class DerEnumerated : Asn1Object {
 
 	private readonly int start;
 
-	/*
-	 * Constructor from int.
-	 *
-	 * @param value the value of this enumerated.
-	 */
+	/// <summary>Constructor from int.</summary>
+	/// <param name="value">the value of this enumerated.</param>
 	public DerEnumerated(int value) {
 		this.contents = BigInteger.ValueOf(value).ToByteArray();
 		this.start = 0;
 	}
 
-	/*
-	 * Constructor from BigInteger
-	 *
-	 * @param value the value of this enumerated.
-	 */
+	/// <summary>Constructor from BigInteger</summary>
+	/// <param name="value">the value of this enumerated.</param>
 	public DerEnumerated(BigInteger value) {
 		this.contents = value.ToByteArray();
 		this.start = 0;
 	}
 
-	/*
-	 * Constructor from encoded BigInteger.
-	 *
-	 * @param contents the value of this enumerated as an encoded BigInteger (signed).
-	 */
+	/// <summary>Constructor from encoded BigInteger.</summary>
+	/// <param name="contents">the value of this enumerated as an encoded BigInteger (signed).</param>
 	public DerEnumerated(byte[] contents) : this(contents, true) {
 	}
 
@@ -164,7 +151,7 @@ public partial class DerEnumerated : Asn1Object {
 	}
 
 	internal override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.ENUMERATED, contents);
+		@out.WriteEncodingDL(withTag, IBerTags.Enumerated, contents);
 	}
 
 	public override bool Asn1Equals(Asn1Object o) {
@@ -201,7 +188,7 @@ public partial class DerEnumerated : Asn1Object {
 	}
 
 	static DerEnumerated() {
-		TYPE = new Asn1UniversalType_1(typeof(DerEnumerated), IBerTags.ENUMERATED);
+		TYPE = new Asn1UniversalType_1(typeof(DerEnumerated), IBerTags.Enumerated);
 		SMALL_CONSTANTS = new DerEnumerated[16];
 		{
 			for (int i = 0; i < SMALL_CONSTANTS.Length; ++i) {

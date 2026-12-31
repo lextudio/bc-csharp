@@ -4,13 +4,11 @@ using Org.BouncyCastle.Sharpen;
 using AsymmetricCipherKeyPair = Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair;
 using DHPrivateKeyParameters = Org.BouncyCastle.Crypto.Parameters.DHPrivateKeyParameters;
 using DHPublicKeyParameters = Org.BouncyCastle.Crypto.Parameters.DHPublicKeyParameters;
-using TlsAgreement = Org.BouncyCastle.Tls.Crypto.TlsAgreement;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsAgreement = Org.BouncyCastle.Tls.Crypto.ITlsAgreement;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
-/*
- * Support class for ephemeral Diffie-Hellman using the BC light-weight library.
- */
-public partial class BcTlsDH : TlsAgreement {
+/// <summary>Support class for ephemeral Diffie-Hellman using the BC light-weight library.</summary>
+public partial class BcTlsDH : ITlsAgreement {
 	protected readonly BcTlsDHDomain m_domain;
 
 	protected AsymmetricCipherKeyPair m_localKeyPair;
@@ -30,7 +28,7 @@ public partial class BcTlsDH : TlsAgreement {
 		this.m_peerPublicKey = m_domain.DecodePublicKey(peerValue);
 	}
 
-	public virtual TlsSecret CalculateSecret() {
+	public virtual ITlsSecret CalculateSecret() {
 		return m_domain.CalculateDHAgreement((DHPrivateKeyParameters)m_localKeyPair.Private, m_peerPublicKey);
 	}
 }

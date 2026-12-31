@@ -10,18 +10,19 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerSet = Org.BouncyCastle.Asn1.DerSet;
 using X509CertificateStructure = Org.BouncyCastle.Asn1.X509.X509CertificateStructure;
 
-/*
- * The CscaMasterList object. This object can be wrapped in a
- * CMSSignedData to be published in LDAP.
- *
- * <pre>
- * CscaMasterList ::= SEQUENCE {
- *   version                CscaMasterListVersion,
- *   certList               SET OF Certificate }
- *
- * CscaMasterListVersion :: INTEGER {v0(0)}
- * </pre>
- */
+/// <summary>
+/// The CscaMasterList object. This object can be wrapped in a
+/// CMSSignedData to be published in LDAP.
+/// </summary>
+/// <remarks>
+/// <code>
+/// CscaMasterList ::= SEQUENCE {
+///   version                CscaMasterListVersion,
+///   certList               SET OF Certificate }
+///
+/// CscaMasterListVersion :: INTEGER {v0(0)}
+/// </code>
+/// </remarks>
 public partial class CscaMasterList : Asn1Encodable {
 	private DerInteger version = DerInteger.Zero;
 
@@ -62,8 +63,10 @@ public partial class CscaMasterList : Asn1Encodable {
 		}
 	}
 
-	public virtual X509CertificateStructure[] GetCertStructs() {
-		return CopyCertList(certList);
+	public virtual X509CertificateStructure[] CertStructs {
+		get {
+			return CopyCertList(certList);
+		}
 	}
 
 	private X509CertificateStructure[] CopyCertList(X509CertificateStructure[] orig) {

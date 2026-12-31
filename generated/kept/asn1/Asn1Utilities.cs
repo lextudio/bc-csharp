@@ -97,7 +97,7 @@ namespace Org.BouncyCastle.Asn1
             if (taggedObject == null)
                 throw new ArgumentNullException(nameof(taggedObject));
 
-            return constructor(taggedObject.GetExplicitBaseObject());
+            return constructor(taggedObject.ExplicitBaseObject);
         }
 
         /// <summary>Try to get the base object of an explicitly tagged object with the expected tag.</summary>
@@ -112,7 +112,7 @@ namespace Org.BouncyCastle.Asn1
             out Asn1Encodable baseObject)
         {
             bool result = taggedObject.HasTagClass(tagClass);
-            baseObject = result ? taggedObject.GetExplicitBaseObject() : null;
+            baseObject = result ? taggedObject.ExplicitBaseObject : null;
             return result;
         }
 
@@ -129,7 +129,7 @@ namespace Org.BouncyCastle.Asn1
             out Asn1Encodable baseObject)
         {
             bool result = taggedObject.HasTag(tagClass, tagNo);
-            baseObject = result ? taggedObject.GetExplicitBaseObject() : null;
+            baseObject = result ? taggedObject.ExplicitBaseObject : null;
             return result;
         }
 
@@ -246,7 +246,7 @@ namespace Org.BouncyCastle.Asn1
             out Asn1TaggedObject baseTagged)
         {
             bool result = taggedObject.HasTagClass(tagClass);
-            baseTagged = result ? taggedObject.GetExplicitBaseTagged() : null;
+            baseTagged = result ? taggedObject.ExplicitBaseTagged : null;
             return result;
         }
 
@@ -265,7 +265,7 @@ namespace Org.BouncyCastle.Asn1
             out Asn1TaggedObject baseTagged)
         {
             bool result = taggedObject.HasTag(tagClass, tagNo);
-            baseTagged = result ? taggedObject.GetExplicitBaseTagged() : null;
+            baseTagged = result ? taggedObject.ExplicitBaseTagged : null;
             return result;
         }
 
@@ -395,8 +395,8 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <exception cref="IOException"/>
-        public static bool TryParseExplicitBaseTagged(Asn1TaggedObjectParser taggedObjectParser, int tagClass,
-            out Asn1TaggedObjectParser baseTagged)
+        public static bool TryParseExplicitBaseTagged(IAsn1TaggedObjectParser taggedObjectParser, int tagClass,
+            out IAsn1TaggedObjectParser baseTagged)
         {
             bool result = taggedObjectParser.TagClass == tagClass;
             baseTagged = result ? taggedObjectParser.ParseExplicitBaseTagged() : null;
@@ -404,8 +404,8 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <exception cref="IOException"/>
-        public static bool TryParseExplicitBaseTagged(Asn1TaggedObjectParser taggedObjectParser, int tagClass,
-            int tagNo, out Asn1TaggedObjectParser baseTagged)
+        public static bool TryParseExplicitBaseTagged(IAsn1TaggedObjectParser taggedObjectParser, int tagClass,
+            int tagNo, out IAsn1TaggedObjectParser baseTagged)
         {
             bool result = taggedObjectParser.HasTag(tagClass, tagNo);
             baseTagged = result ? taggedObjectParser.ParseExplicitBaseTagged() : null;
@@ -413,22 +413,22 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <exception cref="IOException"/>
-        public static bool TryParseExplicitContextBaseTagged(Asn1TaggedObjectParser taggedObjectParser,
-            out Asn1TaggedObjectParser baseTagged)
+        public static bool TryParseExplicitContextBaseTagged(IAsn1TaggedObjectParser taggedObjectParser,
+            out IAsn1TaggedObjectParser baseTagged)
         {
             return TryParseExplicitBaseTagged(taggedObjectParser, Asn1Tags.ContextSpecific, out baseTagged);
         }
 
         /// <exception cref="IOException"/>
-        public static bool TryParseExplicitContextBaseTagged(Asn1TaggedObjectParser taggedObjectParser, int tagNo,
-            out Asn1TaggedObjectParser baseTagged)
+        public static bool TryParseExplicitContextBaseTagged(IAsn1TaggedObjectParser taggedObjectParser, int tagNo,
+            out IAsn1TaggedObjectParser baseTagged)
         {
             return TryParseExplicitBaseTagged(taggedObjectParser, Asn1Tags.ContextSpecific, tagNo, out baseTagged);
         }
 
         /// <exception cref="IOException"/>
-        public static bool TryParseImplicitBaseTagged(Asn1TaggedObjectParser taggedObjectParser, int tagClass,
-            int tagNo, int baseTagClass, int baseTagNo, out Asn1TaggedObjectParser baseTagged)
+        public static bool TryParseImplicitBaseTagged(IAsn1TaggedObjectParser taggedObjectParser, int tagClass,
+            int tagNo, int baseTagClass, int baseTagNo, out IAsn1TaggedObjectParser baseTagged)
         {
             bool result = taggedObjectParser.HasTag(tagClass, tagNo);
             baseTagged = result ? taggedObjectParser.ParseImplicitBaseTagged(baseTagClass, baseTagNo) : null;
@@ -436,15 +436,15 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <exception cref="IOException"/>
-        public static bool TryParseImplicitContextBaseTagged(Asn1TaggedObjectParser taggedObjectParser, int tagNo,
-            int baseTagClass, int baseTagNo, out Asn1TaggedObjectParser baseTagged)
+        public static bool TryParseImplicitContextBaseTagged(IAsn1TaggedObjectParser taggedObjectParser, int tagNo,
+            int baseTagClass, int baseTagNo, out IAsn1TaggedObjectParser baseTagged)
         {
             return TryParseImplicitBaseTagged(taggedObjectParser, Asn1Tags.ContextSpecific, tagNo, baseTagClass,
                 baseTagNo, out baseTagged);
         }
 
         /// <exception cref="IOException"/>
-        public static bool TryParseBaseUniversal(Asn1TaggedObjectParser taggedObjectParser, int tagClass, int tagNo,
+        public static bool TryParseBaseUniversal(IAsn1TaggedObjectParser taggedObjectParser, int tagClass, int tagNo,
             bool declaredExplicit, int baseTagNo, out IAsn1Convertible baseUniversal)
         {
             bool result = taggedObjectParser.HasTag(tagClass, tagNo);
@@ -453,7 +453,7 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <exception cref="IOException"/>
-        public static bool TryParseContextBaseUniversal(Asn1TaggedObjectParser taggedObjectParser, int tagNo,
+        public static bool TryParseContextBaseUniversal(IAsn1TaggedObjectParser taggedObjectParser, int tagNo,
             bool declaredExplicit, int baseTagNo, out IAsn1Convertible baseUniversal)
         {
             return TryParseBaseUniversal(taggedObjectParser, Asn1Tags.ContextSpecific, tagNo, declaredExplicit,
@@ -461,7 +461,7 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <exception cref="IOException"/>
-        public static bool TryParseExplicitBaseObject(Asn1TaggedObjectParser taggedObjectParser, int tagClass,
+        public static bool TryParseExplicitBaseObject(IAsn1TaggedObjectParser taggedObjectParser, int tagClass,
             int tagNo, out IAsn1Convertible baseObject)
         {
             bool result = taggedObjectParser.HasTag(tagClass, tagNo);
@@ -470,7 +470,7 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <exception cref="IOException"/>
-        public static bool TryParseExplicitContextBaseObject(Asn1TaggedObjectParser taggedObjectParser, int tagNo,
+        public static bool TryParseExplicitContextBaseObject(IAsn1TaggedObjectParser taggedObjectParser, int tagNo,
             out IAsn1Convertible baseObject)
         {
             return TryParseExplicitBaseObject(taggedObjectParser, Asn1Tags.ContextSpecific, tagNo, out baseObject);

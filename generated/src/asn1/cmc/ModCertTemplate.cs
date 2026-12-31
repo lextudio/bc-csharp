@@ -9,18 +9,18 @@ using CertTemplate = Org.BouncyCastle.Asn1.Crmf.CertTemplate;
 using DerBoolean = Org.BouncyCastle.Asn1.DerBoolean;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * <pre>
- * id-cmc-modCertTemplate OBJECT IDENTIFIER ::= {id-cmc 31}
- *
- * ModCertTemplate ::= SEQUENCE {
- *    pkiDataReference             BodyPartPath,
- *    certReferences               BodyPartList,
- *    replace                      BOOLEAN DEFAULT TRUE,
- *    certTemplate                 CertTemplate
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// id-cmc-modCertTemplate OBJECT IDENTIFIER ::= {id-cmc 31}
+///
+/// ModCertTemplate ::= SEQUENCE {
+///    pkiDataReference             BodyPartPath,
+///    certReferences               BodyPartList,
+///    replace                      BOOLEAN DEFAULT TRUE,
+///    certTemplate                 CertTemplate
+/// }
+/// </code>
+/// </summary>
 public partial class ModCertTemplate : Asn1Encodable {
 	private readonly BodyPartPath pkiDataReference;
 
@@ -63,20 +63,28 @@ public partial class ModCertTemplate : Asn1Encodable {
 		return null;
 	}
 
-	public virtual BodyPartPath GetPkiDataReference() {
-		return pkiDataReference;
+	public virtual BodyPartPath PkiDataReference {
+		get {
+			return pkiDataReference;
+		}
 	}
 
-	public virtual BodyPartList GetCertReferences() {
-		return certReferences;
+	public virtual BodyPartList CertReferences {
+		get {
+			return certReferences;
+		}
 	}
 
-	public virtual bool IsReplacingFields() {
-		return replace;
+	public virtual bool IsReplacingFields {
+		get {
+			return replace;
+		}
 	}
 
-	public virtual CertTemplate GetCertTemplate() {
-		return certTemplate;
+	public virtual CertTemplate CertTemplate {
+		get {
+			return certTemplate;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

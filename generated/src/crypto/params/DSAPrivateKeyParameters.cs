@@ -35,14 +35,13 @@ public partial class DsaPrivateKeyParameters : DsaKeyParameters, Destroyable {
 		}
 	}
 
-	/*
-	 * Destroy this object, dropping its reference to the private value.
-	 * <p>
-	 * As {@link BigInteger} is immutable the private value cannot be zeroized in place;
-	 * destruction drops the internal reference so the value becomes unreachable (cleared on
-	 * garbage collection). The (public) domain parameters are retained. After destruction
-	 * {@link #getX()} throws {@link IllegalStateException}.
-	 */
+	/// <summary>Destroy this object, dropping its reference to the private value.</summary>
+	/// <remarks>
+	/// As <c>BigInteger</c> is immutable the private value cannot be zeroized in place;
+	/// destruction drops the internal reference so the value becomes unreachable (cleared on
+	/// garbage collection). The (public) domain parameters are retained. After destruction
+	/// <see cref="DsaPrivateKeyParameters.X"/> throws <c>IllegalStateException</c>.
+	/// </remarks>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {

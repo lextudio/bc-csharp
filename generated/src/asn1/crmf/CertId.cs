@@ -57,14 +57,14 @@ public partial class CertId : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * CertId ::= SEQUENCE {
-	 *                 issuer           GeneralName,
-	 *                 serialNumber     INTEGER }
-	 * </pre>
-	 * @return a basic ASN.1 object representation.
-	 */
+	/// <summary>
+	/// <code>
+	/// CertId ::= SEQUENCE {
+	///                 issuer           GeneralName,
+	///                 serialNumber     INTEGER }
+	/// </code>
+	/// </summary>
+	/// <returns>a basic ASN.1 object representation.</returns>
 	public override Asn1Object ToAsn1Object() {
 		return new DerSequence(issuer, serialNumber);
 	}

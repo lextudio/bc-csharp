@@ -16,9 +16,7 @@ using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 using RsaPrivateCrtKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaPrivateCrtKeyParameters;
 using WNafUtilities = Org.BouncyCastle.Math.EC.Multiplier.WNafUtilities;
 
-/*
- * an RSA key pair generator.
- */
+/// <summary>an RSA key pair generator.</summary>
 public partial class RsaKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private static readonly BigInteger One = BigInteger.ValueOf(1);
 
@@ -26,7 +24,7 @@ public partial class RsaKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	public virtual void Init(KeyGenerationParameters param) {
 		this.parameters = param as RsaKeyGenerationParameters ?? new RsaKeyGenerationParameters(BigInteger.ValueOf(0x10001), param.Random, param.Strength, 100);
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("RSAKeyGen", ConstraintUtils.BitsOfSecurityForFF(param.Strength), null, CryptoServicePurpose.KEYGEN));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("RSAKeyGen", ConstraintUtils.BitsOfSecurityForFF(param.Strength), null, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
@@ -128,13 +126,10 @@ public partial class RsaKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 		return result;
 	}
 
-	/*
-	 * Choose a random prime value for use with RSA
-	 *
-	 * @param bitlength the bit-length of the returned prime
-	 * @param e         the RSA public exponent
-	 * @return A prime p, with (p-1) relatively prime to e
-	 */
+	/// <summary>Choose a random prime value for use with RSA</summary>
+	/// <param name="bitlength">the bit-length of the returned prime</param>
+	/// <param name="e">the RSA public exponent</param>
+	/// <returns>A prime p, with (p-1) relatively prime to e</returns>
 	protected virtual BigInteger ChooseRandomPrime(int bitlength, BigInteger e, BigInteger sqrdBound) {
 		for (int i = 0; i != 5 * bitlength; i++) {
 			BigInteger p = BigIntegers.CreateRandomPrime(bitlength, 1, parameters.Random);

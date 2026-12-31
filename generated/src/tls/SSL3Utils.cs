@@ -3,8 +3,8 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
-using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
-using TlsSecret = Org.BouncyCastle.Tls.Crypto.TlsSecret;
+using ITlsHash = Org.BouncyCastle.Tls.Crypto.ITlsHash;
+using ITlsSecret = Org.BouncyCastle.Tls.Crypto.ITlsSecret;
 
 internal partial class Ssl3Utilities {
 	private static readonly byte[] SSL_CLIENT = new byte[] { 0x43, 0x4C, 0x4E, 0x54 };
@@ -19,21 +19,21 @@ internal partial class Ssl3Utilities {
 
 	private static readonly byte[] OPAD = GenPad(OPAD_BYTE, 48);
 
-	internal static byte[] CalculateVerifyData(TlsHandshakeHash handshakeHash, bool isServer) {
-		TlsHash prf = handshakeHash.ForkPrfHash();
+	internal static byte[] CalculateVerifyData(ITlsHandshakeHash handshakeHash, bool isServer) {
+		ITlsHash prf = handshakeHash.ForkPrfHash();
 		byte[] sslSender = isServer ? SSL_SERVER : SSL_CLIENT;
 		prf.Update(sslSender, 0, sslSender.Length);
 		return prf.CalculateHash();
 	}
 
-	internal static void CompleteCombinedHash(TlsContext context, TlsHash md5, TlsHash sha1) {
-		TlsSecret masterSecret = context.GetSecurityParametersHandshake().MasterSecret;
+	internal static void CompleteCombinedHash(ITlsContext context, ITlsHash md5, ITlsHash sha1) {
+		ITlsSecret masterSecret = context.SecurityParametersHandshake.MasterSecret;
 		byte[] master_secret = context.Crypto.AdoptSecret(masterSecret).Extract();
 		CompleteHash(master_secret, md5, 48);
 		CompleteHash(master_secret, sha1, 40);
 	}
 
-	private static void CompleteHash(byte[] master_secret, TlsHash hash, int padLength) {
+	private static void CompleteHash(byte[] master_secret, ITlsHash hash, int padLength) {
 		hash.Update(master_secret, 0, master_secret.Length);
 		hash.Update(IPAD, 0, padLength);
 		byte[] tmp = hash.CalculateHash();

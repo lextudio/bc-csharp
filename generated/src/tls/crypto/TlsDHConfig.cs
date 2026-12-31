@@ -2,9 +2,7 @@ namespace Org.BouncyCastle.Tls.Crypto;
 
 using Org.BouncyCastle.Sharpen;
 
-/*
- * Basic config for Diffie-Hellman.
- */
+/// <summary>Basic config for Diffie-Hellman.</summary>
 public partial class TlsDHConfig {
 	protected readonly DHGroup m_explicitGroup;
 

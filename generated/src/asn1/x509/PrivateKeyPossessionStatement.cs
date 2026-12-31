@@ -9,13 +9,13 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using IssuerAndSerialNumber = Org.BouncyCastle.Asn1.Pkcs.IssuerAndSerialNumber;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 
-/*
- * <pre>
- * PrivateKeyPossessionStatement ::= SEQUENCE {
- *       signer  IssuerAndSerialNumber,
- *       cert    Certificate OPTIONAL }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// PrivateKeyPossessionStatement ::= SEQUENCE {
+///       signer  IssuerAndSerialNumber,
+///       cert    Certificate OPTIONAL }
+/// </code>
+/// </summary>
 public partial class PrivateKeyPossessionStatement : Asn1Encodable {
 	private readonly IssuerAndSerialNumber signer;
 
@@ -55,24 +55,27 @@ public partial class PrivateKeyPossessionStatement : Asn1Encodable {
 		this.cert = cert;
 	}
 
-	/*
-	 * Construct a statement naming the signer explicitly, with or without the
-	 * signature certificate itself.
-	 *
-	 * @param signer the issuer name and serial number of the signature certificate.
-	 * @param cert the signature certificate, or null to omit it.
-	 */
+	/// <summary>
+	/// Construct a statement naming the signer explicitly, with or without the
+	/// signature certificate itself.
+	/// </summary>
+	/// <param name="signer">the issuer name and serial number of the signature certificate.</param>
+	/// <param name="cert">the signature certificate, or null to omit it.</param>
 	public PrivateKeyPossessionStatement(IssuerAndSerialNumber signer, X509CertificateStructure cert) {
 		this.signer = signer;
 		this.cert = cert;
 	}
 
-	public virtual IssuerAndSerialNumber GetSigner() {
-		return signer;
+	public virtual IssuerAndSerialNumber Signer {
+		get {
+			return signer;
+		}
 	}
 
-	public virtual X509CertificateStructure GetCert() {
-		return cert;
+	public virtual X509CertificateStructure Cert {
+		get {
+			return cert;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

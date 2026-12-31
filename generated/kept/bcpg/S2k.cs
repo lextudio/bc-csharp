@@ -39,7 +39,7 @@ namespace Org.BouncyCastle.Bcpg
         {
             /// <summary>Get the default source of randomness.</summary>
             /// <returns>The source of randomness.</returns>
-            public static SecureRandom DefaultSecureRandom() => CryptoServicesRegistrar.GetSecureRandom();
+            public static SecureRandom DefaultSecureRandom() => CryptoServicesRegistrar.SecureRandom;
 
             /// <summary>
             /// Get the recommended parameters for memory-constrained environments (RFC 9106 section 4, second

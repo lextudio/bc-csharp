@@ -34,6 +34,6 @@ namespace Org.BouncyCastle.Bcpg.Sig
         public string Url => Strings.FromUtf8ByteArray(Data);
 
         /// <summary>Return the raw url.</summary>
-        public byte[] GetRawUrl() => GetData();
+        public byte[] RawUrl => GetData();
     }
 }

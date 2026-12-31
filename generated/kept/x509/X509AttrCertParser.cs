@@ -25,7 +25,7 @@ namespace Org.BouncyCastle.X509
 
             if (seq.Count > 1 && seq[0] is DerObjectIdentifier contentType)
             {
-                if (PkcsObjectIdentifiers.SignedData.Equals(contentType))
+                if (IPkcsObjectIdentifiers.SignedData.Equals(contentType))
                 {
                     if (Asn1Utilities.TryGetOptionalContextTagged(seq[1], 0, true, out var signedData,
                         SignedData.GetTagged))

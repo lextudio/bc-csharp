@@ -13,15 +13,12 @@ public abstract partial class Asn1utf8String : DerStringBase, IAsn1String {
 		}
 	}
 
-	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1utf8String), IBerTags.UTF8_STRING);
+	internal static readonly Asn1UniversalType TYPE = new Asn1UniversalType_1(typeof(Asn1utf8String), IBerTags.Utf8String);
 
-	/*
-	 * Return a UTF8 string from the passed in object.
-	 *
-	 * @param obj an ASN1UTF8String or an object that can be converted into one.
-	 * @throws IllegalArgumentException if the object cannot be converted.
-	 * @return an ASN1UTF8String instance, or null
-	 */
+	/// <summary>Return a UTF8 string from the passed in object.</summary>
+	/// <param name="obj">an ASN1UTF8String or an object that can be converted into one.</param>
+	/// <returns>an ASN1UTF8String instance, or null</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the object cannot be converted.</remarks>
 	public static Asn1utf8String GetInstance(object obj) {
 		if (obj == null || obj is Asn1utf8String) {
 			return (Asn1utf8String)obj;
@@ -43,15 +40,14 @@ public abstract partial class Asn1utf8String : DerStringBase, IAsn1String {
 		throw new System.ArgumentException("illegal object in getInstance: " + obj.GetType().GetName());
 	}
 
-	/*
-	 * Return an UTF8 String from a tagged object.
-	 *
-	 * @param taggedObject the tagged object holding the object we want
-	 * @param declaredExplicit true if the object is meant to be explicitly tagged false
-	 *                     otherwise.
-	 * @throws IllegalArgumentException if the tagged object cannot be converted.
-	 * @return a DERUTF8String instance, or null
-	 */
+	/// <summary>Return an UTF8 String from a tagged object.</summary>
+	/// <param name="taggedObject">the tagged object holding the object we want</param>
+	/// <param name="declaredExplicit">
+	/// true if the object is meant to be explicitly tagged false
+	///                     otherwise.
+	/// </param>
+	/// <returns>a DERUTF8String instance, or null</returns>
+	/// <remarks>Throws <c>IllegalArgumentException</c> if the tagged object cannot be converted.</remarks>
 	public static Asn1utf8String GetInstance(Asn1TaggedObject taggedObject, bool declaredExplicit) {
 		return (Asn1utf8String)TYPE.GetContextTagged(taggedObject, declaredExplicit);
 	}
@@ -69,13 +65,15 @@ public abstract partial class Asn1utf8String : DerStringBase, IAsn1String {
 		this.contents = clone ? Arrays.Clone(contents) : contents;
 	}
 
-	public override string GetString() {
-		return global::Org.BouncyCastle.Utilities.Strings.FromUtf8ByteArray(contents);
+	public override string String {
+		get {
+			return global::Org.BouncyCastle.Utilities.Strings.FromUtf8ByteArray(contents);
+		}
 	}
 
 	// TODO Not sure this is useful unless all ASN.1 types have a meaningful one
 	public override string ToString() {
-		return GetString();
+		return String;
 	}
 
 	public sealed override int GetHashCode() {
@@ -99,7 +97,7 @@ public abstract partial class Asn1utf8String : DerStringBase, IAsn1String {
 	}
 
 	internal sealed override void Encode(Asn1OutputStream @out, bool withTag) {
-		@out.WriteEncodingDL(withTag, IBerTags.UTF8_STRING, contents);
+		@out.WriteEncodingDL(withTag, IBerTags.Utf8String, contents);
 	}
 
 	internal static Asn1utf8String CreatePrimitive(byte[] contents) {

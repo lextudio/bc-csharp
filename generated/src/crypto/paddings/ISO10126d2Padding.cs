@@ -5,36 +5,28 @@ using CryptoServicesRegistrar = Org.BouncyCastle.Crypto.CryptoServicesRegistrar;
 using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextException;
 using SecureRandom = Org.BouncyCastle.Security.SecureRandom;
 
-/*
- * A padder that adds ISO10126-2 padding to a block.
- */
+/// <summary>A padder that adds ISO10126-2 padding to a block.</summary>
 public partial class ISO10126d2Padding : IBlockCipherPadding {
 	internal SecureRandom random;
 
-	/*
-	 * Initialise the padder.
-	 *
-	 * @param random a SecureRandom if available.
-	 */
+	/// <summary>Initialise the padder.</summary>
+	/// <param name="random">a SecureRandom if available.</param>
 	public virtual void Init(SecureRandom random) {
 		this.random = CryptoServicesRegistrar.GetSecureRandom(random);
 	}
 
-	/*
-	 * Return the name of the algorithm the padder implements.
-	 *
-	 * @return the name of the algorithm the padder implements.
-	 */
+	/// <summary>Return the name of the algorithm the padder implements.</summary>
+	/// <returns>the name of the algorithm the padder implements.</returns>
 	public virtual string PaddingName {
 		get {
 			return "ISO10126-2";
 		}
 	}
 
-	/*
-	 * add the pad bytes to the passed in block, returning the
-	 * number of bytes added.
-	 */
+	/// <summary>
+	/// add the pad bytes to the passed in block, returning the
+	/// number of bytes added.
+	/// </summary>
 	public virtual int AddPadding(byte[] @in, int inOff) {
 		byte code = (byte)(@in.Length - inOff);
 		if (code > 1) {
@@ -44,9 +36,7 @@ public partial class ISO10126d2Padding : IBlockCipherPadding {
 		return (sbyte)code;
 	}
 
-	/*
-	 * return the number of pad bytes present in the block.
-	 */
+	/// <summary>return the number of pad bytes present in the block.</summary>
 	public virtual int PadCount(byte[] @in) {
 		int count = @in[@in.Length - 1] & 0xFF;
 		int position = @in.Length - count;

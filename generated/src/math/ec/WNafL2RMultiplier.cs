@@ -5,18 +5,20 @@ using BigInteger = Org.BouncyCastle.Math.BigInteger;
 using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Integers = Org.BouncyCastle.Utilities.Integers;
 
-/*
- * Class implementing the WNAF (Window Non-Adjacent Form) multiplication
- * algorithm.
- */
+/// <summary>
+/// Class implementing the WNAF (Window Non-Adjacent Form) multiplication
+/// algorithm.
+/// </summary>
 public partial class WNafL2RMultiplier : AbstractECMultiplier {
-	/*
-	 * Multiplies <code>this</code> by an integer <code>k</code> using the
-	 * Window NAF method.
-	 * @param k The integer by which <code>this</code> is multiplied.
-	 * @return A new <code>ECPoint</code> which equals <code>this</code>
-	 * multiplied by <code>k</code>.
-	 */
+	/// <summary>
+	/// Multiplies <c>this</c> by an integer <c>k</c> using the
+	/// Window NAF method.
+	/// </summary>
+	/// <param name="k">The integer by which <c>this</c> is multiplied.</param>
+	/// <returns>
+	/// A new <c>ECPoint</c> which equals <c>this</c>
+	/// multiplied by <c>k</c>.
+	/// </returns>
 	protected override ECPoint MultiplyPositive(ECPoint p, BigInteger k) {
 		int minWidth = WNafUtilities.GetWindowSize(k.BitLength());
 		WNafPreCompInfo info = WNafUtilities.Precompute(p, minWidth, true);

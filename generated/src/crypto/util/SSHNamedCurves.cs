@@ -7,7 +7,7 @@ using ECCurve = Org.BouncyCastle.Math.EC.ECCurve;
 using ECDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECDomainParameters;
 using ECNamedDomainParameters = Org.BouncyCastle.Crypto.Parameters.ECNamedDomainParameters;
 using NistNamedCurves = Org.BouncyCastle.Asn1.Nist.NistNamedCurves;
-using SecObjectIdentifiers = Org.BouncyCastle.Asn1.Sec.SecObjectIdentifiers;
+using ISecObjectIdentifiers = Org.BouncyCastle.Asn1.Sec.ISecObjectIdentifiers;
 using Strings = Org.BouncyCastle.Utilities.Strings;
 using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 
@@ -21,18 +21,18 @@ public partial class SshNamedCurves {
 
 		private void Init_() {
 			{
-				Put("nistp256", SecObjectIdentifiers.SecP256r1);
-				Put("nistp384", SecObjectIdentifiers.SecP384r1);
-				Put("nistp521", SecObjectIdentifiers.SecP521r1);
-				Put("nistk163", SecObjectIdentifiers.SecT163k1);
-				Put("nistp192", SecObjectIdentifiers.SecP192r1);
-				Put("nistp224", SecObjectIdentifiers.SecP224r1);
-				Put("nistk233", SecObjectIdentifiers.SecT233k1);
-				Put("nistb233", SecObjectIdentifiers.SecT233r1);
-				Put("nistk283", SecObjectIdentifiers.SecT283k1);
-				Put("nistk409", SecObjectIdentifiers.SecT409k1);
-				Put("nistb409", SecObjectIdentifiers.SecT409r1);
-				Put("nistt571", SecObjectIdentifiers.SecT571k1);
+				Put("nistp256", ISecObjectIdentifiers.SecP256r1);
+				Put("nistp384", ISecObjectIdentifiers.SecP384r1);
+				Put("nistp521", ISecObjectIdentifiers.SecP521r1);
+				Put("nistk163", ISecObjectIdentifiers.SecT163k1);
+				Put("nistp192", ISecObjectIdentifiers.SecP192r1);
+				Put("nistp224", ISecObjectIdentifiers.SecP224r1);
+				Put("nistk233", ISecObjectIdentifiers.SecT233k1);
+				Put("nistb233", ISecObjectIdentifiers.SecT233r1);
+				Put("nistk283", ISecObjectIdentifiers.SecT283k1);
+				Put("nistk409", ISecObjectIdentifiers.SecT409k1);
+				Put("nistb409", ISecObjectIdentifiers.SecT409r1);
+				Put("nistt571", ISecObjectIdentifiers.SecT571k1);
 			}
 		}
 	}

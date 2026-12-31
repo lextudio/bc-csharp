@@ -13,24 +13,18 @@ public partial class AeadParameters : ICipherParameters {
 
 	private int macSize;
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param key key to be used by underlying cipher
-	 * @param macSize macSize in bits
-	 * @param nonce nonce to be used
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="key">key to be used by underlying cipher</param>
+	/// <param name="macSize">macSize in bits</param>
+	/// <param name="nonce">nonce to be used</param>
 	public AeadParameters(KeyParameter key, int macSize, byte[] nonce) : this(key, macSize, nonce, null) {
 	}
 
-	/*
-	 * Base constructor.
-	 *
-	 * @param key key to be used by underlying cipher
-	 * @param macSize macSize in bits
-	 * @param nonce nonce to be used
-	 * @param associatedText initial associated text, if any
-	 */
+	/// <summary>Base constructor.</summary>
+	/// <param name="key">key to be used by underlying cipher</param>
+	/// <param name="macSize">macSize in bits</param>
+	/// <param name="nonce">nonce to be used</param>
+	/// <param name="associatedText">initial associated text, if any</param>
 	public AeadParameters(KeyParameter key, int macSize, byte[] nonce, byte[] associatedText) {
 		this.key = key;
 		this.nonce = Arrays.Clone(nonce);
@@ -50,11 +44,15 @@ public partial class AeadParameters : ICipherParameters {
 		}
 	}
 
-	public virtual byte[] GetAssociatedText() {
-		return Arrays.Clone(associatedText);
+	public virtual byte[] AssociatedText {
+		get {
+			return Arrays.Clone(associatedText);
+		}
 	}
 
-	public virtual byte[] GetNonce() {
-		return Arrays.Clone(nonce);
+	public virtual byte[] Nonce {
+		get {
+			return Arrays.Clone(nonce);
+		}
 	}
 }

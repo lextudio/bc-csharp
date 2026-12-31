@@ -14,12 +14,11 @@ using PacketFormat = Org.BouncyCastle.Bcpg.PacketFormat;
 using PublicKeyPacket = Org.BouncyCastle.Bcpg.PublicKeyPacket;
 using TrustPacket = Org.BouncyCastle.Bcpg.TrustPacket;
 
-/*
- * Class to hold a single master public key and its subkeys.
- * <p>
- * Often PGP keyring files consist of multiple master keys, if you are trying to process
- * or construct one of these you should use the PGPPublicKeyRingCollection class.
- */
+/// <summary>Class to hold a single master public key and its subkeys.</summary>
+/// <remarks>
+/// Often PGP keyring files consist of multiple master keys, if you are trying to process
+/// or construct one of these you should use the PGPPublicKeyRingCollection class.
+/// </remarks>
 public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Utilities.IIterable<PgpPublicKey> {
 	private static readonly Logger LOG = Logger.GetLogger((typeof(PgpPublicKeyRing)).GetName());
 
@@ -28,12 +27,11 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	public PgpPublicKeyRing(byte[] encoding, IKeyFingerPrintCalculator fingerPrintCalculator) : this(new ByteArrayInputStream(encoding), fingerPrintCalculator) {
 	}
 
-	/*
-	 * Base constructor from a list of keys representing a public key ring (a master key and its
-	 * associated sub-keys).
-	 *
-	 * @param pubKeys the list of keys making up the ring.
-	 */
+	/// <summary>
+	/// Base constructor from a list of keys representing a public key ring (a master key and its
+	/// associated sub-keys).
+	/// </summary>
+	/// <param name="pubKeys">the list of keys making up the ring.</param>
 	public PgpPublicKeyRing(List<PgpPublicKey> pubKeys) {
 		this.keys = CheckKeys(pubKeys);
 	}
@@ -42,7 +40,7 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		this.keys = new ArrayList<PgpPublicKey>();
 		BcpgInputStream pIn = BcpgInputStream.Wrap(@in);
 		int initialTag = pIn.SkipMarkerAndPaddingPackets();
-		if (initialTag != IPacketTags.PUBLIC_KEY && initialTag != IPacketTags.PUBLIC_SUBKEY) {
+		if (initialTag != IPacketTags.PUBLIC_KEY && initialTag != IPacketTags.PublicSubkey) {
 			throw new System.IO.IOException("public key ring doesn't start with public key tag: " + "tag 0x" + Integer.ToHexString(initialTag));
 		}
 		PublicKeyPacket pubPk = ReadPublicKeyPacket(pIn);
@@ -56,7 +54,7 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		try {
 			keys.Add(new PgpPublicKey(pubPk, trustPk, keySigs, ids, idTrusts, idSigs, fingerPrintCalculator));
 			// Read subkeys
-			while (((int)pIn.NextPacketTag()) == IPacketTags.PUBLIC_SUBKEY) {
+			while (((int)pIn.NextPacketTag()) == IPacketTags.PublicSubkey) {
 				// unrecognizable subkeys, where the packet can be loaded, will be ignored.
 				PgpPublicKey publicKey = ReadSubkey(pIn, fingerPrintCalculator);
 				if (publicKey != null) {
@@ -88,22 +86,20 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return rv;
 	}
 
-	/*
-	 * Return the first public key in the ring.
-	 *
-	 * @return PGPPublicKey
-	 */
-	public override PgpPublicKey GetPublicKey() {
-		return (PgpPublicKey)keys.Get(0);
+	/// <summary>Return the first public key in the ring.</summary>
+	/// <value>PGPPublicKey</value>
+	public override PgpPublicKey PublicKey {
+		get {
+			return (PgpPublicKey)keys.Get(0);
+		}
 	}
 
-	/*
-	 * Return the public key referred to by the passed in keyID if it
-	 * is present.
-	 *
-	 * @param keyID the full keyID of the key of interest.
-	 * @return PGPPublicKey with matching keyID, null if it is not present.
-	 */
+	/// <summary>
+	/// Return the public key referred to by the passed in keyID if it
+	/// is present.
+	/// </summary>
+	/// <param name="keyID">the full keyID of the key of interest.</param>
+	/// <returns>PGPPublicKey with matching keyID, null if it is not present.</returns>
 	public override PgpPublicKey GetPublicKey(long keyID) {
 		for (int i = 0; i != keys.Size(); i++) {
 			PgpPublicKey k = (PgpPublicKey)keys.Get(i);
@@ -114,13 +110,12 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return null;
 	}
 
-	/*
-	 * Return the public key with the passed in fingerprint if it
-	 * is present.
-	 *
-	 * @param fingerprint the full fingerprint of the key of interest.
-	 * @return PGPPublicKey with the matching fingerprint, null if it is not present.
-	 */
+	/// <summary>
+	/// Return the public key with the passed in fingerprint if it
+	/// is present.
+	/// </summary>
+	/// <param name="fingerprint">the full fingerprint of the key of interest.</param>
+	/// <returns>PGPPublicKey with the matching fingerprint, null if it is not present.</returns>
 	public override PgpPublicKey GetPublicKey(byte[] fingerprint) {
 		for (int i = 0; i != keys.Size(); i++) {
 			PgpPublicKey k = (PgpPublicKey)keys.Get(i);
@@ -152,12 +147,9 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return matches.Iterator();
 	}
 
-	/*
-	 * Return any keys carrying a signature issued by the key represented by keyID.
-	 *
-	 * @param keyID the key id to be matched against.
-	 * @return an iterator (possibly empty) of PGPPublicKey objects carrying signatures from keyID.
-	 */
+	/// <summary>Return any keys carrying a signature issued by the key represented by keyID.</summary>
+	/// <param name="keyID">the key id to be matched against.</param>
+	/// <returns>an iterator (possibly empty) of PGPPublicKey objects carrying signatures from keyID.</returns>
 	public override System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> GetKeysWithSignaturesBy(long keyID) {
 		List<PgpPublicKey> keysWithSigs = new ArrayList<PgpPublicKey>();
 		for (int i = 0; i != keys.Size(); i++) {
@@ -182,20 +174,17 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return keysWithSigs.Iterator();
 	}
 
-	/*
-	 * Return an iterator containing all the public keys.
-	 *
-	 * @return Iterator
-	 */
-	public override System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> GetPublicKeys() {
-		return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(Collections.UnmodifiableList(keys).Iterator());
+	/// <summary>Return an iterator containing all the public keys.</summary>
+	/// <value>Iterator</value>
+	public override System.Collections.Generic.IEnumerable<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey> PublicKeys {
+		get {
+			return Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Bcpg.OpenPgp.PgpPublicKey, PgpPublicKey>(Collections.UnmodifiableList(keys).Iterator());
+		}
 	}
 
-	/*
-	 * Support method for Iterable where available.
-	 */
+	/// <summary>Support method for Iterable where available.</summary>
 	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey> Iterator() {
-		return Org.BouncyCastle.Sharpen.NetCollections.From(GetPublicKeys(), (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null);
+		return Org.BouncyCastle.Sharpen.NetCollections.From(PublicKeys, (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null);
 	}
 
 	public override byte[] GetEncoded() {
@@ -210,24 +199,18 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Return an encoding of the key ring, with trust packets stripped out if forTransfer is true.
-	 *
-	 * @param forTransfer if the purpose of encoding is to send key to other users.
-	 * @return a encoded byte array representing the key.
-	 * @throws IOException in case of encoding error.
-	 */
+	/// <summary>Return an encoding of the key ring, with trust packets stripped out if forTransfer is true.</summary>
+	/// <param name="forTransfer">if the purpose of encoding is to send key to other users.</param>
+	/// <returns>a encoded byte array representing the key.</returns>
+	/// <remarks>Throws <c>IOException</c> in case of encoding error.</remarks>
 	public virtual byte[] GetEncoded(bool forTransfer) {
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		this.Encode(bOut, forTransfer);
 		return bOut.ToByteArray();
 	}
 
-	/*
-	 * Return the number of keys in the key ring.
-	 *
-	 * @return number of keys (master key + subkey).
-	 */
+	/// <summary>Return the number of keys in the key ring.</summary>
+	/// <returns>number of keys (master key + subkey).</returns>
 	public override int Count {
 		get {
 			return keys.Size();
@@ -239,13 +222,10 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		Encode(outStream_, false);
 	}
 
-	/*
-	 * Encode the key ring to outStream, with trust packets stripped out if forTransfer is true.
-	 *
-	 * @param outStream   stream to write the key encoding to.
-	 * @param forTransfer if the purpose of encoding is to send key to other users.
-	 * @throws IOException in case of encoding error.
-	 */
+	/// <summary>Encode the key ring to outStream, with trust packets stripped out if forTransfer is true.</summary>
+	/// <param name="outStream">stream to write the key encoding to.</param>
+	/// <param name="forTransfer">if the purpose of encoding is to send key to other users.</param>
+	/// <remarks>Throws <c>IOException</c> in case of encoding error.</remarks>
 	public virtual void Encode(OutputStream outStream, bool forTransfer) {
 		for (int i = 0; i != keys.Size(); i++) {
 			PgpPublicKey k = (PgpPublicKey)keys.Get(i);
@@ -253,25 +233,29 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		}
 	}
 
-	/*
-	 * Return a copy of this key ring carrying only the underlying public-key
-	 * packets &mdash; user IDs, user-attribute packets, trust packets, key
-	 * certifications and subkey-binding signatures are all dropped from every
-	 * key in the ring.
-	 * <p>
-	 * Convenience wrapper that walks the ring and calls
-	 * {@link PGPPublicKey#copyMinimal} on each entry. Typical use cases:
-	 * producing a minimal key ring for OpenPGP v6 revocation-certificate
-	 * distribution, stripping irrelevant data from a key downloaded from a
-	 * key server, GDPR-style stripping of user identity data, or wire-size
-	 * reduction. Issue #1400.
-	 *
-	 * @param fingerPrintCalculator calculator providing the digest support to
-	 *                              compute the key fingerprints of the copies.
-	 * @return a new {@code PGPPublicKeyRing} containing minimal copies of every
-	 *         key in the original ring, in the same order.
-	 * @throws PGPException if any packet is faulty, or the required calculations fail.
-	 */
+	/// <summary>
+	/// Return a copy of this key ring carrying only the underlying public-key
+	/// packets — user IDs, user-attribute packets, trust packets, key
+	/// certifications and subkey-binding signatures are all dropped from every
+	/// key in the ring.
+	/// </summary>
+	/// <param name="fingerPrintCalculator">
+	/// calculator providing the digest support to
+	///                              compute the key fingerprints of the copies.
+	/// </param>
+	/// <returns>
+	/// a new <c>PGPPublicKeyRing</c> containing minimal copies of every
+	///         key in the original ring, in the same order.
+	/// </returns>
+	/// <exception cref="PgpException">if any packet is faulty, or the required calculations fail.</exception>
+	/// <remarks>
+	/// Convenience wrapper that walks the ring and calls
+	/// <see cref="PgpPublicKey.CopyMinimal"/> on each entry. Typical use cases:
+	/// producing a minimal key ring for OpenPGP v6 revocation-certificate
+	/// distribution, stripping irrelevant data from a key downloaded from a
+	/// key server, GDPR-style stripping of user identity data, or wire-size
+	/// reduction. Issue #1400.
+	/// </remarks>
 	public virtual PgpPublicKeyRing CopyMinimal(IKeyFingerPrintCalculator fingerPrintCalculator) {
 		List<PgpPublicKey> minimal = new ArrayList<PgpPublicKey>(this.keys.Size());
 		for (int i = 0; i != this.keys.Size(); i++) {
@@ -280,14 +264,13 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return new PgpPublicKeyRing(minimal);
 	}
 
-	/*
-	 * Returns a new key ring with the public key passed in
-	 * either added or replacing an existing one.
-	 *
-	 * @param pubRing the public key ring to be modified
-	 * @param pubKey  the public key to be inserted.
-	 * @return a new keyRing
-	 */
+	/// <summary>
+	/// Returns a new key ring with the public key passed in
+	/// either added or replacing an existing one.
+	/// </summary>
+	/// <param name="pubRing">the public key ring to be modified</param>
+	/// <param name="pubKey">the public key to be inserted.</param>
+	/// <returns>a new keyRing</returns>
 	public static PgpPublicKeyRing InsertPublicKey(PgpPublicKeyRing pubRing, PgpPublicKey pubKey) {
 		List<PgpPublicKey> keys = new ArrayList<PgpPublicKey>(pubRing.keys);
 		bool found = false;
@@ -316,14 +299,13 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return new PgpPublicKeyRing(keys);
 	}
 
-	/*
-	 * Returns a new key ring with the public key passed in
-	 * removed from the key ring.
-	 *
-	 * @param pubRing the public key ring to be modified
-	 * @param pubKey  the public key to be removed.
-	 * @return a new keyRing, null if pubKey is not found.
-	 */
+	/// <summary>
+	/// Returns a new key ring with the public key passed in
+	/// removed from the key ring.
+	/// </summary>
+	/// <param name="pubRing">the public key ring to be modified</param>
+	/// <param name="pubKey">the public key to be removed.</param>
+	/// <returns>a new keyRing, null if pubKey is not found.</returns>
 	public static PgpPublicKeyRing RemovePublicKey(PgpPublicKeyRing pubRing, PgpPublicKey pubKey) {
 		int count = pubRing.keys.Size();
 		long keyID = pubKey.KeyId;
@@ -374,41 +356,43 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		}
 	}
 
-	/*
-	 * Join two copies of the same certificate.
-	 * The certificates must have the same primary key, but may carry different subkeys, user-ids and signatures.
-	 * The resulting certificate will carry the sum of both certificates subkeys, user-ids and signatures.
-	 * <p>
-	 * This method will ignore trust packets on the second copy of the certificate and instead
-	 * copy the local certificate's trust packets to the joined certificate.
-	 *
-	 * @param first  local copy of the certificate
-	 * @param second remote copy of the certificate (e.g. from a key server)
-	 * @return joined key ring
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Join two copies of the same certificate.
+	/// The certificates must have the same primary key, but may carry different subkeys, user-ids and signatures.
+	/// The resulting certificate will carry the sum of both certificates subkeys, user-ids and signatures.
+	/// </summary>
+	/// <param name="first">local copy of the certificate</param>
+	/// <param name="second">remote copy of the certificate (e.g. from a key server)</param>
+	/// <returns>joined key ring</returns>
+	/// <exception cref="PgpException"></exception>
+	/// <remarks>
+	/// This method will ignore trust packets on the second copy of the certificate and instead
+	/// copy the local certificate's trust packets to the joined certificate.
+	/// </remarks>
 	public static PgpPublicKeyRing Join(PgpPublicKeyRing first, PgpPublicKeyRing second) {
 		return Join(first, second, false, false);
 	}
 
-	/*
-	 * Join two copies of the same certificate.
-	 * The certificates must have the same primary key, but may carry different subkeys, user-ids and signatures.
-	 * The resulting certificate will carry the sum of both certificates subkeys, user-ids and signatures.
-	 * <p>
-	 * For each subkey holds: If joinTrustPackets is set to true and the second key is carrying a trust packet,
-	 * the trust packet will be copied to the joined key.
-	 * Otherwise, the joined key will carry the trust packet of the local copy.
-	 *
-	 * @param first                      local copy of the certificate
-	 * @param second                     remote copy of the certificate (e.g. from a key server)
-	 * @param joinTrustPackets           if true, trust packets from the second certificate copy will be carried over into the joined certificate
-	 * @param allowSubkeySigsOnNonSubkey if true, the resulting joined certificate may carry subkey signatures on its primary key
-	 * @return joined certificate
-	 * @throws PGPException
-	 */
+	/// <summary>
+	/// Join two copies of the same certificate.
+	/// The certificates must have the same primary key, but may carry different subkeys, user-ids and signatures.
+	/// The resulting certificate will carry the sum of both certificates subkeys, user-ids and signatures.
+	/// </summary>
+	/// <param name="first">local copy of the certificate</param>
+	/// <param name="second">remote copy of the certificate (e.g. from a key server)</param>
+	/// <param name="joinTrustPackets">
+	/// if true, trust packets from the second certificate copy will be carried over into the joined certificate
+	/// </param>
+	/// <param name="allowSubkeySigsOnNonSubkey">if true, the resulting joined certificate may carry subkey signatures on its primary key</param>
+	/// <returns>joined certificate</returns>
+	/// <exception cref="PgpException"></exception>
+	/// <remarks>
+	/// For each subkey holds: If joinTrustPackets is set to true and the second key is carrying a trust packet,
+	/// the trust packet will be copied to the joined key.
+	/// Otherwise, the joined key will carry the trust packet of the local copy.
+	/// </remarks>
 	public static PgpPublicKeyRing Join(PgpPublicKeyRing first, PgpPublicKeyRing second, bool joinTrustPackets, bool allowSubkeySigsOnNonSubkey) {
-		if (!second.GetPublicKey().HasFingerprint(first.GetPublicKey().GetFingerprint())) {
+		if (!second.PublicKey.HasFingerprint(first.PublicKey.Fingerprint)) {
 			throw new System.ArgumentException("Cannot merge certificates with differing primary keys.");
 		}
 		// second's keys by ID, in second's order, the first carrying an ID kept as getPublicKey(long) would return it

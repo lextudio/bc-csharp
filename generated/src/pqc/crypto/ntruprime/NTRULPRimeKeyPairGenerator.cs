@@ -9,28 +9,24 @@ using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 public partial class NtruLPRimeKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private NtruLPRimeKeyGenerationParameters @params;
 
-	public virtual NtruLPRimeKeyGenerationParameters GetParams() {
-		return @params;
+	public virtual NtruLPRimeKeyGenerationParameters Params {
+		get {
+			return @params;
+		}
 	}
 
-	/*
-	 * intialise the key pair generator.
-	 *
-	 * @param param the parameters the key pair is to be initialised with.
-	 */
+	/// <summary>intialise the key pair generator.</summary>
+	/// <param name="param">the parameters the key pair is to be initialised with.</param>
 	public virtual void Init(KeyGenerationParameters param) {
 		this.@params = (NtruLPRimeKeyGenerationParameters)param;
 	}
 
-	/*
-	 * return an AsymmetricCipherKeyPair containing the generated keys.
-	 *
-	 * @return an AsymmetricCipherKeyPair containing the generated keys.
-	 */
+	/// <summary>return an AsymmetricCipherKeyPair containing the generated keys.</summary>
+	/// <returns>an AsymmetricCipherKeyPair containing the generated keys.</returns>
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
-		int p = @params.GetNtrulprParams().P;
-		int q = @params.GetNtrulprParams().Q;
-		int w = @params.GetNtrulprParams().GetW();
+		int p = @params.NtrulprParams.P;
+		int q = @params.NtrulprParams.Q;
+		int w = @params.NtrulprParams.W;
 		/*
 		 * Generate uniform Random seed
 		 * Generate G = Generate(seeds) which is in R/q
@@ -53,9 +49,9 @@ public partial class NtruLPRimeKeyPairGenerator : IAsymmetricCipherKeyPairGenera
 		/*
 		 * Public Key = seed | Encode(A)
 		 */
-		byte[] roundEncA = new byte[@params.GetNtrulprParams().GetPublicKeyBytes() - 32];
+		byte[] roundEncA = new byte[@params.NtrulprParams.PublicKeyBytes - 32];
 		Utils.GetRoundedEncodedPolynomial(roundEncA, A, p, q);
-		NtruLPRimePublicKeyParameters publicKey = new NtruLPRimePublicKeyParameters(@params.GetNtrulprParams(), seed, roundEncA);
+		NtruLPRimePublicKeyParameters publicKey = new NtruLPRimePublicKeyParameters(@params.NtrulprParams, seed, roundEncA);
 		/*
 		 * Private Key = Encode(a) | pk | Random rho | SHA-512(4|pk)
 		 */
@@ -65,7 +61,7 @@ public partial class NtruLPRimeKeyPairGenerator : IAsymmetricCipherKeyPairGenera
 		@params.Random.NextBytes(rho);
 		byte[] prefix = new byte[] { 4 };
 		byte[] hash = Utils.GetHashWithPrefix(prefix, publicKey.GetEncoded());
-		NtruLPRimePrivateKeyParameters privateKey = new NtruLPRimePrivateKeyParameters(@params.GetNtrulprParams(), enca, publicKey.GetEncoded(), rho, Arrays.CopyOfRange(hash, 0, hash.Length / 2));
+		NtruLPRimePrivateKeyParameters privateKey = new NtruLPRimePrivateKeyParameters(@params.NtrulprParams, enca, publicKey.GetEncoded(), rho, Arrays.CopyOfRange(hash, 0, hash.Length / 2));
 		return new AsymmetricCipherKeyPair(publicKey, privateKey);
 	}
 }

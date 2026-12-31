@@ -99,7 +99,7 @@ namespace Org.BouncyCastle.Asn1.Pkcs
         public DigestInfo Mac => m_mac;
 
         /// <summary>Return the salt.</summary>
-        public byte[] GetSalt() => (byte[])m_macSalt.GetOctets().Clone();
+        public byte[] Salt => (byte[])m_macSalt.GetOctets().Clone();
 
         /// <summary>Gets the iteration count.</summary>
         public BigInteger IterationCount => m_iterations.Value;

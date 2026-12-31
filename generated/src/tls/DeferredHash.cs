@@ -3,15 +3,13 @@ namespace Org.BouncyCastle.Tls;
 using Org.BouncyCastle.Sharpen;
 using CryptoHashAlgorithm = Org.BouncyCastle.Tls.Crypto.CryptoHashAlgorithm;
 using Integers = Org.BouncyCastle.Utilities.Integers;
-using TlsHash = Org.BouncyCastle.Tls.Crypto.TlsHash;
+using ITlsHash = Org.BouncyCastle.Tls.Crypto.ITlsHash;
 
-/*
- * Buffers input until the hash algorithm is determined.
- */
-internal partial class DeferredHash : TlsHandshakeHash {
+/// <summary>Buffers input until the hash algorithm is determined.</summary>
+internal partial class DeferredHash : ITlsHandshakeHash {
 	protected const int BufferingHashLimit = 4;
 
-	protected TlsContext m_context;
+	protected ITlsContext m_context;
 
 	private DigestInputBuffer m_buf;
 
@@ -21,7 +19,7 @@ internal partial class DeferredHash : TlsHandshakeHash {
 
 	private bool m_sealed;
 
-	internal DeferredHash(TlsContext context) {
+	internal DeferredHash(ITlsContext context) {
 		this.m_context = context;
 		this.m_buf = new DigestInputBuffer();
 		this.m_hashes = new Hashtable<object, object>();
@@ -46,8 +44,8 @@ internal partial class DeferredHash : TlsHandshakeHash {
 	}
 
 	public virtual void NotifyPrfDetermined() {
-		SecurityParameters securityParameters = m_context.GetSecurityParametersHandshake();
-		switch (securityParameters.GetPRFAlgorithm()) {
+		SecurityParameters securityParameters = m_context.SecurityParametersHandshake;
+		switch (securityParameters.PRFAlgorithm) {
 		case PrfAlgorithm.ssl_prf_legacy:
 		case PrfAlgorithm.tls_prf_legacy:
 			{
@@ -79,19 +77,19 @@ internal partial class DeferredHash : TlsHandshakeHash {
 	}
 
 	public virtual void StopTracking() {
-		SecurityParameters securityParameters = m_context.GetSecurityParametersHandshake();
+		SecurityParameters securityParameters = m_context.SecurityParametersHandshake;
 		Hashtable<object, object> newHashes = new Hashtable<object, object>();
-		switch (securityParameters.GetPRFAlgorithm()) {
+		switch (securityParameters.PRFAlgorithm) {
 		case PrfAlgorithm.ssl_prf_legacy:
 		case PrfAlgorithm.tls_prf_legacy:
 			{
-				CloneHash(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash>(newHashes), CryptoHashAlgorithm.md5);
-				CloneHash(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash>(newHashes), CryptoHashAlgorithm.sha1);
+				CloneHash(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.ITlsHash>(newHashes), CryptoHashAlgorithm.md5);
+				CloneHash(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.ITlsHash>(newHashes), CryptoHashAlgorithm.sha1);
 				break;
 			}
 		default:
 			{
-				CloneHash(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash>(newHashes), securityParameters.PrfCryptoHashAlgorithm);
+				CloneHash(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.ITlsHash>(newHashes), securityParameters.PrfCryptoHashAlgorithm);
 				break;
 			}
 		}
@@ -101,16 +99,16 @@ internal partial class DeferredHash : TlsHandshakeHash {
 		this.m_sealed = true;
 	}
 
-	public virtual TlsHash ForkPrfHash() {
+	public virtual ITlsHash ForkPrfHash() {
 		CheckStopBuffering();
-		SecurityParameters securityParameters = m_context.GetSecurityParametersHandshake();
-		TlsHash prfHash;
-		switch (securityParameters.GetPRFAlgorithm()) {
+		SecurityParameters securityParameters = m_context.SecurityParametersHandshake;
+		ITlsHash prfHash;
+		switch (securityParameters.PRFAlgorithm) {
 		case PrfAlgorithm.ssl_prf_legacy:
 		case PrfAlgorithm.tls_prf_legacy:
 			{
-				TlsHash md5Hash = CloneHash(CryptoHashAlgorithm.md5);
-				TlsHash sha1Hash = CloneHash(CryptoHashAlgorithm.sha1);
+				ITlsHash md5Hash = CloneHash(CryptoHashAlgorithm.md5);
+				ITlsHash sha1Hash = CloneHash(CryptoHashAlgorithm.sha1);
 				prfHash = new CombinedHash(m_context, md5Hash, sha1Hash);
 				break;
 			}
@@ -127,7 +125,7 @@ internal partial class DeferredHash : TlsHandshakeHash {
 	}
 
 	public virtual byte[] GetFinalHash(int cryptoHashAlgorithm) {
-		TlsHash hash = (TlsHash)m_hashes.Get(Box(cryptoHashAlgorithm));
+		ITlsHash hash = (ITlsHash)m_hashes.Get(Box(cryptoHashAlgorithm));
 		if (hash == null) {
 			throw new System.InvalidOperationException("CryptoHashAlgorithm." + cryptoHashAlgorithm + " is not being tracked");
 		}
@@ -146,7 +144,7 @@ internal partial class DeferredHash : TlsHandshakeHash {
 		}
 		Enumeration<object> e = m_hashes.Elements();
 		while (e.HasMoreElements()) {
-			TlsHash hash = (TlsHash)e.NextElement();
+			ITlsHash hash = (ITlsHash)e.NextElement();
 			hash.Update(input, inOff, len);
 		}
 	}
@@ -155,7 +153,7 @@ internal partial class DeferredHash : TlsHandshakeHash {
 		throw new System.InvalidOperationException("Use 'forkPRFHash' to get a definite hash");
 	}
 
-	public virtual TlsHash CloneHash() {
+	public virtual ITlsHash CloneHash() {
 		throw new System.InvalidOperationException("attempt to clone a DeferredHash");
 	}
 
@@ -166,7 +164,7 @@ internal partial class DeferredHash : TlsHandshakeHash {
 		}
 		Enumeration<object> e = m_hashes.Elements();
 		while (e.HasMoreElements()) {
-			TlsHash hash = (TlsHash)e.NextElement();
+			ITlsHash hash = (ITlsHash)e.NextElement();
 			hash.Reset();
 		}
 	}
@@ -179,7 +177,7 @@ internal partial class DeferredHash : TlsHandshakeHash {
 		if (!m_forceBuffering && m_sealed && m_buf != null && m_hashes.Size() <= BufferingHashLimit) {
 			Enumeration<object> e = m_hashes.Elements();
 			while (e.HasMoreElements()) {
-				TlsHash hash = (TlsHash)e.NextElement();
+				ITlsHash hash = (ITlsHash)e.NextElement();
 				m_buf.UpdateDigest(hash);
 			}
 			this.m_buf = null;
@@ -192,26 +190,26 @@ internal partial class DeferredHash : TlsHandshakeHash {
 
 	protected virtual void CheckTrackingHash(int? cryptoHashAlgorithm) {
 		if (!m_hashes.ContainsKey(cryptoHashAlgorithm)) {
-			TlsHash hash = m_context.Crypto.CreateHash(cryptoHashAlgorithm.IntValue());
+			ITlsHash hash = m_context.Crypto.CreateHash(cryptoHashAlgorithm.IntValue());
 			m_hashes.Put(cryptoHashAlgorithm, hash);
 		}
 	}
 
-	protected virtual TlsHash CloneHash(int cryptoHashAlgorithm) {
+	protected virtual ITlsHash CloneHash(int cryptoHashAlgorithm) {
 		return CloneHash(Box(cryptoHashAlgorithm));
 	}
 
-	protected virtual TlsHash CloneHash(int? cryptoHashAlgorithm) {
-		return ((TlsHash)m_hashes.Get(cryptoHashAlgorithm)).CloneHash();
+	protected virtual ITlsHash CloneHash(int? cryptoHashAlgorithm) {
+		return ((ITlsHash)m_hashes.Get(cryptoHashAlgorithm)).CloneHash();
 	}
 
-	protected virtual void CloneHash(System.Collections.Generic.IDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.TlsHash> newHashes, int cryptoHashAlgorithm) {
+	protected virtual void CloneHash(System.Collections.Generic.IDictionary<System.Int32,global::Org.BouncyCastle.Tls.Crypto.ITlsHash> newHashes, int cryptoHashAlgorithm) {
 		Hashtable<object, object> newHashes_ = Org.BouncyCastle.Sharpen.NetCollections.From(newHashes, (Hashtable<object, object>)null);
 		CloneHash(newHashes_, Box(cryptoHashAlgorithm));
 	}
 
 	protected virtual void CloneHash(Hashtable<object, object> newHashes, int? cryptoHashAlgorithm) {
-		TlsHash hash = CloneHash(cryptoHashAlgorithm);
+		ITlsHash hash = CloneHash(cryptoHashAlgorithm);
 		if (m_buf != null) {
 			m_buf.UpdateDigest(hash);
 		}

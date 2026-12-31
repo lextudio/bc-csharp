@@ -7,10 +7,10 @@ using ECFieldElement = Org.BouncyCastle.Math.EC.ECFieldElement;
 using Hex = Org.BouncyCastle.Utilities.Encoders.Hex;
 using Nat256 = Org.BouncyCastle.Math.Raw.Nat256;
 
-/*
- * Element of the SM9 G1 base field F_q, held in Montgomery form (see
- * {@link SM9P256V1Field}).
- */
+/// <summary>
+/// Element of the SM9 G1 base field F_q, held in Montgomery form (see
+/// <see cref="Sm9p256v1Field"/>).
+/// </summary>
 public partial class Sm9p256v1FieldElement : global::Org.BouncyCastle.Math.EC.AbstractFpFieldElement {
 	public static readonly BigInteger Q = new BigInteger(1, Hex.DecodeStrict("B640000002A3A6F1D603AB4FF58EC74521F2934B1A7AEEDBE56F9B27E351457D"));
 
@@ -116,14 +116,14 @@ public partial class Sm9p256v1FieldElement : global::Org.BouncyCastle.Math.EC.Ab
 		return new Sm9p256v1FieldElement(z);
 	}
 
-	/*
-	 * SM9 G1 uses only the uncompressed point encoding (0x04 || x || y), so square
-	 * roots (needed only for compressed-point decoding) are not implemented for this
-	 * internal curve, and {@link SM9P256V1Point} refuses to write the compressed form the
-	 * curve could not read back. The SM9 prime is q = 5 mod 8, so a root would take a single
-	 * exponentiation by Atkin's method rather than the simple exponent SM2 uses for its
-	 * q = 3 mod 4 prime. Returns null (no root available).
-	 */
+	/// <summary>
+	/// SM9 G1 uses only the uncompressed point encoding (0x04 || x || y), so square
+	/// roots (needed only for compressed-point decoding) are not implemented for this
+	/// internal curve, and <see cref="Sm9p256v1Point"/> refuses to write the compressed form the
+	/// curve could not read back. The SM9 prime is q = 5 mod 8, so a root would take a single
+	/// exponentiation by Atkin's method rather than the simple exponent SM2 uses for its
+	/// q = 3 mod 4 prime. Returns null (no root available).
+	/// </summary>
 	public override ECFieldElement Sqrt() {
 		return null;
 	}

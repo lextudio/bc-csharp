@@ -27,9 +27,9 @@ public partial class BikeKemExtractor : IEncapsulatedSecretExtractor {
 		// Extract c0, c1 from encapsulation c
 		byte[] c0 = Arrays.CopyOfRange(encapsulation, 0, secretKey.Parameters.RByte);
 		byte[] c1 = Arrays.CopyOfRange(encapsulation, secretKey.Parameters.RByte, encapsulation.Length);
-		byte[] h0 = secretKey.GetH0();
-		byte[] h1 = secretKey.GetH1();
-		byte[] sigma = secretKey.GetSigma();
+		byte[] h0 = secretKey.H0;
+		byte[] h1 = secretKey.H1;
+		byte[] sigma = secretKey.Sigma;
 		engine.Decaps(session_key, h0, h1, sigma, c0, c1);
 		return Arrays.CopyOfRange(session_key, 0, key.Parameters.GetSessionKeySize() / 8);
 	}

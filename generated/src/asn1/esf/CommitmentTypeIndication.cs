@@ -51,14 +51,14 @@ public partial class CommitmentTypeIndication : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * <pre>
-	 * CommitmentTypeIndication ::= SEQUENCE {
-	 *      commitmentTypeId   CommitmentTypeIdentifier,
-	 *      commitmentTypeQualifier   SEQUENCE SIZE (1..MAX) OF
-	 *              CommitmentTypeQualifier OPTIONAL }
-	 * </pre>
-	 */
+	/// <summary>
+	/// <code>
+	/// CommitmentTypeIndication ::= SEQUENCE {
+	///      commitmentTypeId   CommitmentTypeIdentifier,
+	///      commitmentTypeQualifier   SEQUENCE SIZE (1..MAX) OF
+	///              CommitmentTypeQualifier OPTIONAL }
+	/// </code>
+	/// </summary>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(2);
 		v.Add(commitmentTypeId);

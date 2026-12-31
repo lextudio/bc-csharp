@@ -12,9 +12,7 @@ using X9ECParameters = Org.BouncyCastle.Asn1.X9.X9ECParameters;
 using X9ECParametersHolder = Org.BouncyCastle.Asn1.X9.X9ECParametersHolder;
 using X9ECPoint = Org.BouncyCastle.Asn1.X9.X9ECPoint;
 
-/*
- * Chinese standard GM named curves.
- */
+/// <summary>Chinese standard GM named curves.</summary>
 public partial class GMNamedCurves {
 	private static X9ECPoint ConfigureBasepoint(ECCurve curve, string encoding) {
 		X9ECPoint G = new X9ECPoint(curve, Hex.DecodeStrict(encoding));
@@ -101,12 +99,11 @@ public partial class GMNamedCurves {
 		return oid == null ? null : GetByOidLazy(oid);
 	}
 
-	/*
-	 * return the X9ECParameters object for the named curve represented by
-	 * the passed in object identifier. Null if the curve isn't present.
-	 *
-	 * @param oid an object identifier representing a named curve, if present.
-	 */
+	/// <summary>
+	/// return the X9ECParameters object for the named curve represented by
+	/// the passed in object identifier. Null if the curve isn't present.
+	/// </summary>
+	/// <param name="oid">an object identifier representing a named curve, if present.</param>
 	public static X9ECParameters GetByOid(DerObjectIdentifier oid) {
 		X9ECParametersHolder holder = GetByOidLazy(oid);
 		return holder == null ? null : holder.Parameters;
@@ -116,27 +113,24 @@ public partial class GMNamedCurves {
 		return (X9ECParametersHolder)curves.Get(oid);
 	}
 
-	/*
-	 * return the object identifier signified by the passed in name. Null
-	 * if there is no object identifier associated with name.
-	 *
-	 * @return the object identifier associated with name, if present.
-	 */
+	/// <summary>
+	/// return the object identifier signified by the passed in name. Null
+	/// if there is no object identifier associated with name.
+	/// </summary>
+	/// <returns>the object identifier associated with name, if present.</returns>
 	public static DerObjectIdentifier GetOid(string name) {
 		return (DerObjectIdentifier)objIds.Get(Strings.ToLowerCase(name));
 	}
 
-	/*
-	 * return the named curve name represented by the given object identifier.
-	 */
+	/// <summary>return the named curve name represented by the given object identifier.</summary>
 	public static string GetName(DerObjectIdentifier oid) {
 		return (string)names.Get(oid);
 	}
 
-	/*
-	 * returns an enumeration containing the name strings for curves
-	 * contained in this structure.
-	 */
+	/// <summary>
+	/// returns an enumeration containing the name strings for curves
+	/// contained in this structure.
+	/// </summary>
 	public static System.Collections.Generic.IEnumerable<System.String> Names {
 		get {
 			return Org.BouncyCastle.Sharpen.NetCollections.ToList<System.String>(names.Elements());
@@ -150,9 +144,9 @@ public partial class GMNamedCurves {
 		curves = new Hashtable<object, object>();
 		names = new Hashtable<object, object>();
 		{
-			DefineCurve("wapip192v1", GMObjectIdentifiers.wapip192v1, wapip192v1);
-			DefineCurve("wapi192v1", GMObjectIdentifiers.wapi192v1, wapip192v1);
-			DefineCurve("sm2p256v1", GMObjectIdentifiers.sm2p256v1, sm2p256v1);
+			DefineCurve("wapip192v1", IGMObjectIdentifiers.wapip192v1, wapip192v1);
+			DefineCurve("wapi192v1", IGMObjectIdentifiers.wapi192v1, wapip192v1);
+			DefineCurve("sm2p256v1", IGMObjectIdentifiers.sm2p256v1, sm2p256v1);
 		}
 	}
 }

@@ -6,62 +6,61 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using ShakeDigest = Org.BouncyCastle.Crypto.Digests.ShakeDigest;
 
-/*
- * Port of the QR-UOV Round 2 reference implementation.
- * <p>
- * The original C code (file {@code qruov-round2-main/src/ref/qruov.c}) implements
- * the algorithm in terms of fixed-size C arrays driven by macro parameters; this
- * Java port carries the same dimensions inside a {@link QRUOVParameters} instance
- * so a single engine implementation covers every parameter set.
- * <p>
- * Element-level field ops are over F_q with q in {7, 31, 127} (each Fq fits in
- * a byte). F_q^L = F_q[X] / (x^L - fc * x^fe - fc0) is represented as an L-byte
- * array. Matrices follow the C indexing conventions: {@code MATRIX_VxV[i][k][j]}
- * is V rows, each row holds an L-tuple of length-V vectors.
- * <p>
- * <b>Constant-time properties.</b> Field arithmetic on secret-derived values
- * ({@link #fqAdd}, {@link #fqSub}, {@link #fqInv}) is implemented branchlessly
- * with mask-select / linear-scan idioms so it is L1 (no data-dependent branch)
- * and L3 (no data-dependent memory access) safe. {@link #fqMul} and the final
- * {@code % q} reductions in the polynomial-multiply kernels delegate to the
- * JVM's integer division, which is constant-latency on all modern x86-64 /
- * Arm64 microarchitectures (the same assumption the QR-UOV reference C makes).
- * <p>
- * The following code paths inherit the QR-UOV reference's variable-time
- * behaviour and are <i>not</i> constant-time, matching what the reference C
- * implementation does:
- * <ul>
- *   <li>Rejection sampling in {@link #rejSampPostProcess} — its iteration count
- *       depends on PRG output bytes. The PRG output is mixed from a secret
- *       seed in some call sites (e.g. {@link #expandSk}), so timing of these
- *       expansions leaks rejection statistics. Making this constant-time would
- *       require touching every byte of the auxiliary buffer unconditionally;
- *       neither the reference C nor the published AVX2 variant do so.</li>
- *   <li>{@code luDecompose} / {@code consistent} / {@code sampleASolution} —
- *       the linear-algebra step that solves for the oil part of the signature
- *       uses a Gaussian-elimination-with-row-pivoting on a matrix
- *       ({@code eqn}) derived from the per-signature secret {@code y} and the
- *       secret {@code Sd}. Pivot positions and zero-tests therefore depend on
- *       secret data, and the access pattern through the row-permutation index
- *       {@code ef.eqnIdx} is secret-derived (an L3 cache-line leak). The
- *       linear system is a fresh random object per signature, so the leaked
- *       structure is per-signature rather than long-term key material; the
- *       same trade-off is made in the QR-UOV reference C. Note it is not shared
- *       by the sibling UOV-family schemes in this tree: MAYO's {@code
- *       MayoSigner.ef} follows the reference's constant-time echelon form and
- *       Snova's {@code performGaussianElimination} was made branchless, so
- *       QR-UOV is the one left with a secret-dependent pivot search.</li>
- *   <li>The {@code do { … } while (!consistent(…))} rejection loop in
- *       {@link #sign} retries on rank-deficient systems. The number of
- *       iterations leaks via timing; for the standard parameter sets the
- *       linear system has full rank with overwhelming probability so the loop
- *       runs once in practice.</li>
- * </ul>
- */
+/// <summary>Port of the QR-UOV Round 2 reference implementation.</summary>
+/// <remarks>
+/// <para>
+/// The original C code (file <c>qruov-round2-main/src/ref/qruov.c</c>) implements
+/// the algorithm in terms of fixed-size C arrays driven by macro parameters; this
+/// Java port carries the same dimensions inside a <see cref="QruovParameters"/> instance
+/// so a single engine implementation covers every parameter set.
+/// </para><para>
+/// Element-level field ops are over F_q with q in {7, 31, 127} (each Fq fits in
+/// a byte). F_q^L = F_q[X] / (x^L - fc * x^fe - fc0) is represented as an L-byte
+/// array. Matrices follow the C indexing conventions: <c>MATRIX_VxV[i][k][j]</c>
+/// is V rows, each row holds an L-tuple of length-V vectors.
+/// </para><para>
+/// Constant-time properties. Field arithmetic on secret-derived values
+/// (<c>fqAdd</c>, <c>fqSub</c>, <c>fqInv</c>) is implemented branchlessly
+/// with mask-select / linear-scan idioms so it is L1 (no data-dependent branch)
+/// and L3 (no data-dependent memory access) safe. <c>fqMul</c> and the final
+/// <c>% q</c> reductions in the polynomial-multiply kernels delegate to the
+/// JVM's integer division, which is constant-latency on all modern x86-64 /
+/// Arm64 microarchitectures (the same assumption the QR-UOV reference C makes).
+/// </para><para>
+/// The following code paths inherit the QR-UOV reference's variable-time
+/// behaviour and are not constant-time, matching what the reference C
+/// implementation does:
+/// </para><list type="bullet">
+///   <item><description>Rejection sampling in <c>rejSampPostProcess</c> — its iteration count
+///       depends on PRG output bytes. The PRG output is mixed from a secret
+///       seed in some call sites (e.g. <c>expandSk</c>), so timing of these
+///       expansions leaks rejection statistics. Making this constant-time would
+///       require touching every byte of the auxiliary buffer unconditionally;
+///       neither the reference C nor the published AVX2 variant do so.</description></item>
+///   <item><description><c>luDecompose</c> / <c>consistent</c> / <c>sampleASolution</c> —
+///       the linear-algebra step that solves for the oil part of the signature
+///       uses a Gaussian-elimination-with-row-pivoting on a matrix
+///       (<c>eqn</c>) derived from the per-signature secret <c>y</c> and the
+///       secret <c>Sd</c>. Pivot positions and zero-tests therefore depend on
+///       secret data, and the access pattern through the row-permutation index
+///       <c>ef.eqnIdx</c> is secret-derived (an L3 cache-line leak). The
+///       linear system is a fresh random object per signature, so the leaked
+///       structure is per-signature rather than long-term key material; the
+///       same trade-off is made in the QR-UOV reference C. Note it is not shared
+///       by the sibling UOV-family schemes in this tree: MAYO's <c>MayoSigner.ef</c> follows the reference's constant-time echelon form and
+///       Snova's <c>performGaussianElimination</c> was made branchless, so
+///       QR-UOV is the one left with a secret-dependent pivot search.</description></item>
+///   <item><description>The <c>do { … } while (!consistent(…))</c> rejection loop in
+///       <c>sign</c> retries on rank-deficient systems. The number of
+///       iterations leaks via timing; for the standard parameter sets the
+///       linear system has full rank with overwhelming probability so the loop
+///       runs once in practice.</description></item>
+/// </list>
+/// </remarks>
 internal partial class QruovEngine {
-	private const int PRG_AES = QruovParameters.PRG_AES;
+	private const int PRG_AES = QruovParameters.PrgAes;
 
-	private const int PRG_SHAKE = QruovParameters.PRG_SHAKE;
+	private const int PRG_SHAKE = QruovParameters.PrgShake;
 
 	private readonly QruovParameters @params;
 
@@ -133,25 +132,25 @@ internal partial class QruovEngine {
 
 	internal QruovEngine(QruovParameters @params) {
 		this.@params = @params;
-		this.q = @params.GetQ();
+		this.q = @params.Q;
 		this.L = @params.GetL();
 		this.v = @params.GetV();
 		this.m = @params.GetM();
-		this.fc = @params.GetFc();
-		this.fe = @params.GetFe();
-		this.fc0 = @params.GetFc0();
-		this.V = @params.GetBigV();
-		this.M = @params.GetBigM();
-		this.N = @params.GetBigN();
-		this.seedLen = @params.GetSeedLen();
-		this.saltLen = @params.GetSaltLen();
-		this.muLen = @params.GetMuLen();
-		this.ceilLog2Q = @params.GetCeilLog2Q();
-		this.tau1 = @params.GetTau1();
-		this.tau2 = @params.GetTau2();
-		this.tau3 = @params.GetTau3();
-		this.tau4 = @params.GetTau4();
-		this.prgType = @params.GetPrgType();
+		this.fc = @params.Fc;
+		this.fe = @params.Fe;
+		this.fc0 = @params.Fc0;
+		this.V = @params.BigV;
+		this.M = @params.BigM;
+		this.N = @params.BigN;
+		this.seedLen = @params.SeedLen;
+		this.saltLen = @params.SaltLen;
+		this.muLen = @params.MuLen;
+		this.ceilLog2Q = @params.CeilLog2Q;
+		this.tau1 = @params.Tau1;
+		this.tau2 = @params.Tau2;
+		this.tau3 = @params.Tau3;
+		this.tau4 = @params.Tau4;
+		this.prgType = @params.PrgType;
 		this.fqInv = BuildInverseTable(q);
 		this.dotScratchV = new long[2 * L - 1];
 		this.dotScratchM = new long[2 * L - 1];
@@ -291,11 +290,11 @@ internal partial class QruovEngine {
 			return c;
 		}
 
-		/*
-		 * Stateful XOF yield for the salt-PRG path. Successive calls must produce
-		 * fresh bytes (the {@code do/while} in {@link #sign} relies on it to find
-		 * a salt whose hashed message yields a consistent linear system).
-		 */
+		/// <summary>
+		/// Stateful XOF yield for the salt-PRG path. Successive calls must produce
+		/// fresh bytes (the <c>do/while</c> in <c>sign</c> relies on it to find
+		/// a salt whose hashed message yields a consistent linear system).
+		/// </summary>
 		internal void YieldBytes(int length, byte[] dst, int dstOff) {
 			if (useShake) {
 				shake.Output(dst, dstOff, length);
@@ -306,11 +305,11 @@ internal partial class QruovEngine {
 			}
 		}
 
-		/*
-		 * Rejection sampling driven by this PRG, indexed by {@code index}.
-		 * For AES-CTR this re-keys the IV to {@code save64(index, iv)}; for
-		 * SHAKE it absorbs a 16-bit little-endian index then squeezes.
-		 */
+		/// <summary>
+		/// Rejection sampling driven by this PRG, indexed by <c>index</c>.
+		/// For AES-CTR this re-keys the IV to <c>save64(index, iv)</c>; for
+		/// SHAKE it absorbs a 16-bit little-endian index then squeezes.
+		/// </summary>
 		internal void RejSamp(long index, int length, int tau, byte[] dst, int dstOff) {
 			if (useShake) {
 				// append 2-byte big-endian counter (C save16 writes hi byte first), then squeeze tau bytes
@@ -332,12 +331,12 @@ internal partial class QruovEngine {
 			AesCounterStream(dst, dstOff, length, ctr);
 		}
 
-		/*
-		 * Byte-aligned AES-CTR keystream yield. Mirrors OpenSSL's
-		 * {@code EVP_EncryptUpdate} on an AES-CTR context: partial-block bytes
-		 * are preserved across calls so a 24-byte yield (cat-3 salt) doesn't
-		 * waste the tail of the second block.
-		 */
+		/// <summary>
+		/// Byte-aligned AES-CTR keystream yield. Mirrors OpenSSL's
+		/// <c>EVP_EncryptUpdate</c> on an AES-CTR context: partial-block bytes
+		/// are preserved across calls so a 24-byte yield (cat-3 salt) doesn't
+		/// waste the tail of the second block.
+		/// </summary>
 		internal void AesYieldFromCounter(byte[] dst, int dstOff, int length) {
 			int pos = 0;
 			// First, drain any bytes left over from the previous yield's last block.
@@ -407,12 +406,12 @@ internal partial class QruovEngine {
 		dst[off + 7] = (byte)(v & 0xFF);
 	}
 
-	/*
-	 * The C {@code RejSamp(length, tau, dst)} routine:
-	 * mask each byte with {@code q} (which is one of {7, 31, 127} so the
-	 * mask is the field upper bound; values equal to q are rejected), then
-	 * replace any rejected slots from the auxiliary tail.
-	 */
+	/// <summary>
+	/// The C <c>RejSamp(length, tau, dst)</c> routine:
+	/// mask each byte with <c>q</c> (which is one of {7, 31, 127} so the
+	/// mask is the field upper bound; values equal to q are rejected), then
+	/// replace any rejected slots from the auxiliary tail.
+	/// </summary>
 	private void RejSampPostProcess(int length, int tau, byte[] dst, int dstOff) {
 		int qMask = q;
 		for (int i = 0; i < tau; i++) {
@@ -678,19 +677,17 @@ internal partial class QruovEngine {
 		}
 	}
 
-	/*
-	 * Decode a signature, rejecting a non-canonical encoding.
-	 * <p>
-	 * An F_q element is stored in {@code ceilLog2Q} bits, one more bit pattern than the field has
-	 * elements: {@code q} itself is representable and is arithmetically congruent to zero, so
-	 * accepting it would give every zero element of a signature a second encoding that verifies
-	 * just as well. The bits that pad the last element out to the byte boundary are likewise never
-	 * read. Both are the non-unique encoding github #2403 closed for trailing bytes, applied inside
-	 * the signature: for the q = 7 parameter sets roughly one element in seven is zero, so a single
-	 * signature would otherwise have astronomically many equivalent byte strings.
-	 *
-	 * @return false if any element is outside {@code [0, q)} or any padding bit is set.
-	 */
+	/// <summary>Decode a signature, rejecting a non-canonical encoding.</summary>
+	/// <returns>false if any element is outside <c>[0, q)</c> or any padding bit is set.</returns>
+	/// <remarks>
+	/// An F_q element is stored in <c>ceilLog2Q</c> bits, one more bit pattern than the field has
+	/// elements: <c>q</c> itself is representable and is arithmetically congruent to zero, so
+	/// accepting it would give every zero element of a signature a second encoding that verifies
+	/// just as well. The bits that pad the last element out to the byte boundary are likewise never
+	/// read. Both are the non-unique encoding github #2403 closed for trailing bytes, applied inside
+	/// the signature: for the q = 7 parameter sets roughly one element in seven is zero, so a single
+	/// signature would otherwise have astronomically many equivalent byte strings.
+	/// </remarks>
 	internal virtual bool RestoreSignature(byte[] pool, byte[] rOut, byte[][] sOut) {
 		long[] pb = new long[] { 0L };
 		RestoreSalt(pool, pb, rOut);

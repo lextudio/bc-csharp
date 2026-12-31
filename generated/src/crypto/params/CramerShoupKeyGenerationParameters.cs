@@ -16,6 +16,6 @@ public partial class CramerShoupKeyGenerationParameters : KeyGenerationParameter
 	}
 
 	internal static int GetStrength(CramerShoupParameters @params) {
-		return @params.GetP().BitLength();
+		return @params.P.BitLength();
 	}
 }

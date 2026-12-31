@@ -6,17 +6,17 @@ using ExhaustedPrivateKeyException = Org.BouncyCastle.Pqc.Crypto.ExhaustedPrivat
 using Streams = Org.BouncyCastle.Utilities.IO.Streams;
 
 public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBasedSigner, Destroyable {
-	/*
-	 * The component keys of an HSS hierarchy together with the chaining signatures that bind them:
-	 * the public key of level i is signed by the key of level i - 1, and that signature is
-	 * sig[i - 1].
-	 * <p>
-	 * The two move together - replacing an exhausted tree replaces both its key and the signature
-	 * above it - so they are held as one immutable object and published by a single volatile
-	 * write. A reader that has the reference has a coherent pair of them without taking the key's
-	 * monitor, and without a window in which one has been replaced and the other has not.
-	 * </p>
-	 */
+	/// <summary>
+	/// The component keys of an HSS hierarchy together with the chaining signatures that bind them:
+	/// the public key of level i is signed by the key of level i - 1, and that signature is
+	/// sig[i - 1].
+	/// </summary>
+	/// <remarks>
+	/// The two move together - replacing an exhausted tree replaces both its key and the signature
+	/// above it - so they are held as one immutable object and published by a single volatile
+	/// write. A reader that has the reference has a coherent pair of them without taking the key's
+	/// monitor, and without a window in which one has been replaced and the other has not.
+	/// </remarks>
 	internal sealed partial class Hierarchy {
 		internal static HssPrivateKeyParameters.Hierarchy Copy(List<LmsPrivateKeyParameters> keys, List<LmsSignature> sig) {
 			return new HssPrivateKeyParameters.Hierarchy(keys.ToArray<LmsPrivateKeyParameters>(new LmsPrivateKeyParameters[keys.Size()]), sig.ToArray<LmsSignature>(new LmsSignature[sig.Size()]));
@@ -31,9 +31,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 
 		internal readonly List<LmsSignature> sigList;
 
-		/*
-		 * Takes ownership of the arrays, which must not be modified afterwards.
-		 */
+		/// <summary>Takes ownership of the arrays, which must not be modified afterwards.</summary>
 		internal Hierarchy(LmsPrivateKeyParameters[] keys, LmsSignature[] sig) {
 			this.keys = keys;
 			this.sig = sig;
@@ -81,10 +79,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 			return keyList.Contains(null) || sigList.Contains(null);
 		}
 
-		/*
-		 * The component keys, each as a length-prefixed encoding, followed by the chaining
-		 * signatures the same way.
-		 */
+		/// <summary>
+		/// The component keys, each as a length-prefixed encoding, followed by the chaining
+		/// signatures the same way.
+		/// </summary>
 		internal void EncodeTo(ByteArrayOutputStream @out) {
 			for (int i = 0; i < keys.Length; i++) {
 				LmsKeyParameters.Bytes(keys[i].GetEncoded(), @out);
@@ -108,10 +106,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 
 	private volatile bool destroyed;
 
-	/*
-	 * Generate an HSS private key: a root LMS key drawn from the parameters' random source, with
-	 * the lower trees derived from it when the key is first positioned at index 0.
-	 */
+	/// <summary>
+	/// Generate an HSS private key: a root LMS key drawn from the parameters' random source, with
+	/// the lower trees derived from it when the key is first positioned at index 0.
+	/// </summary>
 	public static HssPrivateKeyParameters Generate(HssKeyGenerationParameters parameters) {
 		//
 		// LmsPrivateKey can derive and hold the public key so we just use an array of those.
@@ -125,10 +123,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		// index of zero. Rather than repeat the same reset-to-index logic in this static method.
 		//
 		keys[0] = LmsPrivateKeyParameters.Generate(rootLms, parameters.Random);
-		long hssKeyMaxIndex = 1L << rootLms.GetLMSigParam().H;
+		long hssKeyMaxIndex = 1L << rootLms.LMSigParam.H;
 		for (int t = 1; t < keys.Length; t++) {
 			LmsParameters lms = parameters.GetLmsParameters(t);
-			int h = lms.GetLMSigParam().H;
+			int h = lms.LMSigParam.H;
 			keys[t] = LmsPrivateKeyParameters.CreatePlaceholder(lms, 1 << h);
 			hssKeyMaxIndex <<= h;
 		}
@@ -183,10 +181,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * Takes the hierarchy as it stands, which is immutable and so may be shared with the key it was
-	 * taken from.
-	 */
+	/// <summary>
+	/// Takes the hierarchy as it stands, which is immutable and so may be shared with the key it was
+	/// taken from.
+	/// </summary>
 	private HssPrivateKeyParameters(int l, HssPrivateKeyParameters.Hierarchy hierarchy, long index, long indexLimit, bool isShard) : base(true) {
 		this.l = l;
 		this.hierarchy = hierarchy;
@@ -216,22 +214,23 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return pKey;
 	}
 
-	/*
-	 * The HSS index and the component keys' one-time indices are two records of the same position in
-	 * the key, and a decoded key whose records disagree is refused. RFC 8554 sec. 1 requires each
-	 * one-time key to be used once; a stored key whose index has been rolled back while its
-	 * component keys stayed advanced - a partial write, a restore from backup, a buggy storage layer
-	 * - would otherwise sign a second message under a one-time key already used, and that signature
-	 * would verify, so nothing would surface it. The check is the identity the two records satisfy:
-	 * a level below the last contributes (q - 1) leaves of the levels beneath it, because its q has
-	 * already advanced past the subtree it signed, and the last level contributes its q directly.
-	 * Verified against every index of a two-level key and across a level boundary of a three-level
-	 * one (github #2414).
-	 * <p>
-	 * Applied at decode only. The constructor is also reached from the hierarchy update, which
-	 * rebuilds lower levels and is momentarily inconsistent by design; corrupt stored state can only
-	 * arrive here.
-	 */
+	/// <summary>
+	/// The HSS index and the component keys' one-time indices are two records of the same position in
+	/// the key, and a decoded key whose records disagree is refused. RFC 8554 sec. 1 requires each
+	/// one-time key to be used once; a stored key whose index has been rolled back while its
+	/// component keys stayed advanced - a partial write, a restore from backup, a buggy storage layer
+	/// - would otherwise sign a second message under a one-time key already used, and that signature
+	/// would verify, so nothing would surface it. The check is the identity the two records satisfy:
+	/// a level below the last contributes (q - 1) leaves of the levels beneath it, because its q has
+	/// already advanced past the subtree it signed, and the last level contributes its q directly.
+	/// Verified against every index of a two-level key and across a level boundary of a three-level
+	/// one (github #2414).
+	/// </summary>
+	/// <remarks>
+	/// Applied at decode only. The constructor is also reached from the hierarchy update, which
+	/// rebuilds lower levels and is momentarily inconsistent by design; corrupt stored state can only
+	/// arrive here.
+	/// </remarks>
 	private static void CheckIndexAgainstKeys(int d, LmsPrivateKeyParameters[] keys, long index) {
 		long implied = keys[d - 1].GetIndex();
 		int shift = 0;
@@ -346,8 +345,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	public virtual LmsParameters[] GetLmsParameters() {
-		return hierarchy.GetLMSParameters();
+	public virtual LmsParameters[] LmsParameters {
+		get {
+			return hierarchy.GetLMSParameters();
+		}
 	}
 
 	internal virtual void IncIndex() {
@@ -356,10 +357,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * Advance the key past its current index without signing with it, replacing exhausted lower
-	 * trees as a signature would. Used by the tests to walk a key through the RFC 8554 vectors.
-	 */
+	/// <summary>
+	/// Advance the key past its current index without signing with it, replacing exhausted lower
+	/// trees as a signature would. Used by the tests to walk a key through the RFC 8554 vectors.
+	/// </summary>
 	internal virtual void IncrementIndex() {
 		lock (this) {
 			RangeTestKeys();
@@ -377,17 +378,17 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * Return true if this key was split off another with {@link #extractKeyShard(int)} and so
-	 * covers a sub-range of that key's indexes.
-	 */
-	public virtual bool IsShard() {
-		return isShard;
+	/// <summary>
+	/// Return true if this key was split off another with <see cref="HssPrivateKeyParameters.ExtractKeyShard"/> and so
+	/// covers a sub-range of that key's indexes.
+	/// </summary>
+	public virtual bool IsShard {
+		get {
+			return isShard;
+		}
 	}
 
-	/*
-	 * Return the index one past the last this key may sign with.
-	 */
+	/// <summary>Return the index one past the last this key may sign with.</summary>
 	public virtual long IndexLimit {
 		get {
 			return indexLimit;
@@ -402,15 +403,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return hierarchy.GetKey(0);
 	}
 
-	/*
-	 * Return a key that can be used usageCount times.
-	 * <p>
-	 * Note: this will use the range [index...index + usageCount) for the current key.
-	 * </p>
-	 *
-	 * @param usageCount the number of usages the key should have.
-	 * @return a key based on the current key that can be used usageCount times.
-	 */
+	/// <summary>Return a key that can be used usageCount times.</summary>
+	/// <param name="usageCount">the number of usages the key should have.</param>
+	/// <returns>a key based on the current key that can be used usageCount times.</returns>
+	/// <remarks>Note: this will use the range [index...index + usageCount) for the current key.</remarks>
 	public virtual HssPrivateKeyParameters ExtractKeyShard(int usageCount) {
 		lock (this) {
 			CheckDestroyed();
@@ -432,9 +428,11 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters> GetKeys() {
-		var now = hierarchy;
-		return now.NetKeys ??= Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(now.GetKeyList());
+	public virtual System.Collections.Generic.IList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters> Keys {
+		get {
+			var now = hierarchy;
+			return now.NetKeys ??= Org.BouncyCastle.Sharpen.NetCollections.ToList<global::Org.BouncyCastle.Pqc.Crypto.Lms.LmsPrivateKeyParameters>(now.GetKeyList());
+		}
 	}
 
 	internal virtual System.Collections.Generic.IList<LmsSignature> GetSig() {
@@ -442,15 +440,15 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return now.NetSig ??= Org.BouncyCastle.Sharpen.NetCollections.ToList<LmsSignature>(now.GetSigList());
 	}
 
-	/*
-	 * Reset to index will ensure that all LMS keys are correct for a given HSS index value.
-	 * Normally LMS keys are updated in sync with their parent HSS key but in cases of sharding
-	 * the normal monotonic updating does not apply and the state of the LMS keys needs to be
-	 * reset to match the current HSS index.
-	 * <p>
-	 * Should only be called under the monitor (lock) or during construction before the instance escapes.
-	 * </p>
-	 */
+	/// <summary>
+	/// Reset to index will ensure that all LMS keys are correct for a given HSS index value.
+	/// Normally LMS keys are updated in sync with their parent HSS key but in cases of sharding
+	/// the normal monotonic updating does not apply and the state of the LMS keys needs to be
+	/// reset to match the current HSS index.
+	/// </summary>
+	/// <remarks>
+	/// Should only be called under the monitor (lock) or during construction before the instance escapes.
+	/// </remarks>
 	private void ResetKeyToIndex() {
 		// Extract the original keys
 		HssPrivateKeyParameters.Hierarchy oldHierarchy = hierarchy;
@@ -524,19 +522,20 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * A component key whose identifier and seed are unchanged is the same tree, and moving it back
-	 * within that tree would hand out one-time keys it has already used; a signature made with one
-	 * verifies, so nothing later would surface it. Every route here that the key controls moves
-	 * forward or stays put - extractKeyShard advances the index, and a decoded key's index already
-	 * agrees with its component keys - so a position behind the key can only be a stale index
-	 * supplied to the public constructor, and it is refused rather than acted on.
-	 *
-	 * @param level    the level being repositioned, for the message.
-	 * @param currentQ the one-time key the level has advanced to (its q, less the post-increment of a
-	 *                 level that has signed the one beneath it).
-	 * @param targetQ  the one-time key the index asks for.
-	 */
+	/// <summary>
+	/// A component key whose identifier and seed are unchanged is the same tree, and moving it back
+	/// within that tree would hand out one-time keys it has already used; a signature made with one
+	/// verifies, so nothing later would surface it. Every route here that the key controls moves
+	/// forward or stays put - extractKeyShard advances the index, and a decoded key's index already
+	/// agrees with its component keys - so a position behind the key can only be a stale index
+	/// supplied to the public constructor, and it is refused rather than acted on.
+	/// </summary>
+	/// <param name="level">the level being repositioned, for the message.</param>
+	/// <param name="currentQ">
+	/// the one-time key the level has advanced to (its q, less the post-increment of a
+	///                 level that has signed the one beneath it).
+	/// </param>
+	/// <param name="targetQ">the one-time key the index asks for.</param>
 	private static void CheckNotRewound(int level, long currentQ, long targetQ) {
 		if (targetQ < currentQ) {
 			throw new System.ArgumentException("HSS private key index would move level " + level + " back from one-time key " + currentQ + " to " + targetQ);
@@ -549,10 +548,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * Check the key has an index left to sign with, and replace every lower tree that has used
-	 * all of its one-time keys with the next one its parent derives (RFC 8554 sec. 6.1).
-	 */
+	/// <summary>
+	/// Check the key has an index left to sign with, and replace every lower tree that has used
+	/// all of its one-time keys with the next one its parent derives (RFC 8554 sec. 6.1).
+	/// </summary>
 	internal void RangeTestKeys() {
 		lock (this) {
 			if (index >= indexLimit) {
@@ -583,16 +582,16 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	/*
-	 * Replace the exhausted trees, at levels d and below, with fresh ones. Each is derived from the
-	 * current one-time key of the level above it, and has its public key signed by that key.
-	 * <p>
-	 * Should only be called under the monitor (lock): the new trees are derived from the hierarchy
-	 * this reads, so the read and the write have to be one step. The rebuilt levels are published
-	 * as a single hierarchy, since one rebuilt only as far as level i pairs the fresh tree at
-	 * level i with the signature over the exhausted one it replaced.
-	 * </p>
-	 */
+	/// <summary>
+	/// Replace the exhausted trees, at levels d and below, with fresh ones. Each is derived from the
+	/// current one-time key of the level above it, and has its public key signed by that key.
+	/// </summary>
+	/// <remarks>
+	/// Should only be called under the monitor (lock): the new trees are derived from the hierarchy
+	/// this reads, so the read and the write have to be one step. The rebuilt levels are published
+	/// as a single hierarchy, since one rebuilt only as far as level i pairs the fresh tree at
+	/// level i with the signature over the exhausted one it replaced.
+	/// </remarks>
 	private void ReplaceExhaustedKeys(int d) {
 		HssPrivateKeyParameters.Hierarchy oldHierarchy = hierarchy;
 		LmsPrivateKeyParameters[] newKeys = oldHierarchy.CopyKeys();
@@ -610,18 +609,18 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		hierarchy = new HssPrivateKeyParameters.Hierarchy(newKeys, newSig);
 	}
 
-	/*
-	 * Replace level d of a hierarchy: an LMS private key positioned at index q (RFC 8554 sec. 5.2, Algorithm 5)
-	 * built from the identifier and seed the level above derived for it, together with the chaining signature
-	 * over its public key, which the level above makes by consuming one of its one-time keys (sec. 6.1).
-	 * Writes keys[d] and sig[d - 1]; keys[d - 1] must already be the level above.
-	 */
+	/// <summary>
+	/// Replace level d of a hierarchy: an LMS private key positioned at index q (RFC 8554 sec. 5.2, Algorithm 5)
+	/// built from the identifier and seed the level above derived for it, together with the chaining signature
+	/// over its public key, which the level above makes by consuming one of its one-time keys (sec. 6.1).
+	/// Writes keys[d] and sig[d - 1]; keys[d - 1] must already be the level above.
+	/// </summary>
 	private static void ReplaceLevel(LmsPrivateKeyParameters[] keys, LmsSignature[] sig, int d, LmsParameters lmsParameters, int q, byte[] I, byte[] masterSecret) {
 		//
 		// RFC 8554 recommends the digest used in LMS and LMOTS be of the same strength to protect against
 		// attackers going after the weaker of the two digests. This is not enforced here!
 		//
-		LmsPrivateKeyParameters key = new LmsPrivateKeyParameters(lmsParameters, q, I, 1 << lmsParameters.GetLMSigParam().H, masterSecret);
+		LmsPrivateKeyParameters key = new LmsPrivateKeyParameters(lmsParameters, q, I, 1 << lmsParameters.LMSigParam.H, masterSecret);
 		LmsContext context = keys[d - 1].GenerateLmsContext();
 		byte[] encoded = key.GetPublicKey().ToByteArray();
 		context.BlockUpdate(encoded, 0, encoded.Length);
@@ -745,17 +744,16 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		return LmsEngine.GenerateHssSignature(L, context);
 	}
 
-	/*
-	 * Destroy this key, zeroizing the master secret of every tree in the hierarchy.
-	 * <p>
-	 * The chaining signatures, the indexes and the component keys' identifiers and cached tree
-	 * nodes are retained - none of them is secret, and the public key stays derivable where the
-	 * root tree's root node is already cached. After destruction {@link #isDestroyed()} returns
-	 * true and {@link #getEncoded()}, {@link #generateLMSContext()} and
-	 * {@link #extractKeyShard(int)} throw {@link IllegalStateException}; a signature attempt
-	 * fails before its index is claimed. Shards split off this key before it was destroyed are
-	 * independent copies and are unaffected.
-	 */
+	/// <summary>Destroy this key, zeroizing the master secret of every tree in the hierarchy.</summary>
+	/// <remarks>
+	/// The chaining signatures, the indexes and the component keys' identifiers and cached tree
+	/// nodes are retained - none of them is secret, and the public key stays derivable where the
+	/// root tree's root node is already cached. After destruction <see cref="HssPrivateKeyParameters.IsDestroyed"/> returns
+	/// true and <see cref="HssPrivateKeyParameters.GetEncoded"/>, <see cref="HssPrivateKeyParameters.GenerateLmsContext"/> and
+	/// <see cref="HssPrivateKeyParameters.ExtractKeyShard"/> throw <c>IllegalStateException</c>; a signature attempt
+	/// fails before its index is claimed. Shards split off this key before it was destroyed are
+	/// independent copies and are unaffected.
+	/// </remarks>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {

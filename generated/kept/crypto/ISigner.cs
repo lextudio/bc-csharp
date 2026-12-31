@@ -8,6 +8,6 @@ namespace Org.BouncyCastle.Crypto
         string AlgorithmName  => throw new System.NotSupportedException();
 
         /// <summary>Return the max signature size.</summary>
-        int GetMaxSignatureSize() => throw new System.NotSupportedException();
+        int MaxSignatureSize => throw new System.NotSupportedException();
     }
 }

@@ -10,13 +10,13 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerTaggedObject = Org.BouncyCastle.Asn1.DerTaggedObject;
 using DirectoryString = Org.BouncyCastle.Asn1.X500.DirectoryString;
 
-/*
- * <pre>
- * EDIPartyName ::= Sequence {
- *      nameAssigner            [0]     DirectoryString OPTIONAL,
- *      partyName               [1]     DirectoryString }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// EDIPartyName ::= Sequence {
+///      nameAssigner            [0]     DirectoryString OPTIONAL,
+///      partyName               [1]     DirectoryString }
+/// </code>
+/// </summary>
 public partial class EdiPartyName : Asn1Encodable {
 	public static EdiPartyName GetInstance(object obj) {
 		if (obj is EdiPartyName) {

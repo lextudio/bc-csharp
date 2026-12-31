@@ -26,7 +26,9 @@ public partial class SignerInputStream : FilterInputStream {
 		return n;
 	}
 
-	public virtual ISigner GetSigner() {
-		return signer;
+	public virtual ISigner Signer {
+		get {
+			return signer;
+		}
 	}
 }

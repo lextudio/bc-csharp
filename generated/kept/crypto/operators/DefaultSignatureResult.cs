@@ -35,6 +35,6 @@ namespace Org.BouncyCastle.Crypto.Operators
         }
 
         /// <inheritdoc/>
-        public int GetMaxResultLength() => m_signer.GetMaxSignatureSize();
+        public int MaxResultLength => m_signer.MaxSignatureSize;
     }
 }

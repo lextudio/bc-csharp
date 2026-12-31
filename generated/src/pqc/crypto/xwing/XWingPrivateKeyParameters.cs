@@ -41,11 +41,8 @@ public partial class XWingPrivateKeyParameters : XWingKeyParameters, Destroyable
 		return CloneSeed();
 	}
 
-	/*
-	 * Return the encapsulation key this decapsulation key expands to.
-	 *
-	 * @return the matching public key parameters.
-	 */
+	/// <summary>Return the encapsulation key this decapsulation key expands to.</summary>
+	/// <returns>the matching public key parameters.</returns>
 	public virtual XWingPublicKeyParameters GetPublicKeyParameters() {
 		return new XWingPublicKeyParameters(kyberPublicKey, xdhPublicKey);
 	}
@@ -70,10 +67,10 @@ public partial class XWingPrivateKeyParameters : XWingKeyParameters, Destroyable
 		return CloneSeed();
 	}
 
-	/*
-	 * Zeroize the seed and destroy the ML-KEM and X25519 component keys. The public key remains
-	 * available; the seed accessors and decapsulation throw {@link IllegalStateException} afterwards.
-	 */
+	/// <summary>
+	/// Zeroize the seed and destroy the ML-KEM and X25519 component keys. The public key remains
+	/// available; the seed accessors and decapsulation throw <c>IllegalStateException</c> afterwards.
+	/// </summary>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {

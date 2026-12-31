@@ -40,7 +40,7 @@ public partial class Signature : Asn1Encodable {
 			throw new System.ArgumentException("signature BIT STRING not octet aligned");
 		}
 		if (seq.Count == 3) {
-			certs = Asn1Sequence.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(2), IBerTags.CONTEXT_SPECIFIC, 0), true);
+			certs = Asn1Sequence.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(2), IBerTags.ContextSpecific, 0), true);
 		}
 	}
 
@@ -74,15 +74,15 @@ public partial class Signature : Asn1Encodable {
 		}
 	}
 
-	/*
-	 * Produce an object suitable for an ASN1OutputStream.
-	 * <pre>
-	 * Signature       ::=     SEQUENCE {
-	 *     signatureAlgorithm      AlgorithmIdentifier,
-	 *     signature               BIT STRING,
-	 *     certs               [0] EXPLICIT SEQUENCE OF Certificate OPTIONAL}
-	 * </pre>
-	 */
+	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>
+	/// <remarks>
+	/// <code>
+	/// Signature       ::=     SEQUENCE {
+	///     signatureAlgorithm      AlgorithmIdentifier,
+	///     signature               BIT STRING,
+	///     certs               [0] EXPLICIT SEQUENCE OF Certificate OPTIONAL}
+	/// </code>
+	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(signatureAlgorithm);

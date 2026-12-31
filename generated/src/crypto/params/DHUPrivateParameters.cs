@@ -3,9 +3,9 @@ namespace Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Sharpen;
 using ICipherParameters = Org.BouncyCastle.Crypto.ICipherParameters;
 
-/*
- * Parameters holder for private unified static/ephemeral agreement as described in NIST SP 800-56A.
- */
+/// <summary>
+/// Parameters holder for private unified static/ephemeral agreement as described in NIST SP 800-56A.
+/// </summary>
 public partial class DhuPrivateParameters : ICipherParameters {
 	private DHPrivateKeyParameters staticPrivateKey;
 

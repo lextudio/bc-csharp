@@ -52,8 +52,10 @@ public partial class Dstu4145Params : Asn1Encodable {
 		}
 	}
 
-	public static global::Org.BouncyCastle.Asn1.Asn1OctetString GetDefaultDke() {
-		return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(DEFAULT_DKE));
+	public static global::Org.BouncyCastle.Asn1.Asn1OctetString DefaultDke {
+		get {
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(DEFAULT_DKE));
+		}
 	}
 
 	public virtual DerObjectIdentifier NamedCurve {

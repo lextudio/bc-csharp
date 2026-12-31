@@ -68,34 +68,34 @@ namespace Org.BouncyCastle.Security
                 "AESWRAP");
             AddKgAlgorithm("AES128",
                 SecurityUtilities.WrongAes128,
-                NistObjectIdentifiers.IdAes128Cbc,
-                NistObjectIdentifiers.IdAes128Ccm,
-                NistObjectIdentifiers.IdAes128Cfb,
-                NistObjectIdentifiers.IdAes128Ecb,
-                NistObjectIdentifiers.IdAes128Gcm,
-                NistObjectIdentifiers.IdAes128Ofb,
-                NistObjectIdentifiers.IdAes128Wrap,
-                NistObjectIdentifiers.IdAes128WrapPad);
+                INistObjectIdentifiers.IdAes128Cbc,
+                INistObjectIdentifiers.IdAes128Ccm,
+                INistObjectIdentifiers.IdAes128Cfb,
+                INistObjectIdentifiers.IdAes128Ecb,
+                INistObjectIdentifiers.IdAes128Gcm,
+                INistObjectIdentifiers.IdAes128Ofb,
+                INistObjectIdentifiers.IdAes128Wrap,
+                INistObjectIdentifiers.IdAes128WrapPad);
             AddKgAlgorithm("AES192",
                 SecurityUtilities.WrongAes192,
-                NistObjectIdentifiers.IdAes192Cbc,
-                NistObjectIdentifiers.IdAes192Ccm,
-                NistObjectIdentifiers.IdAes192Cfb,
-                NistObjectIdentifiers.IdAes192Ecb,
-                NistObjectIdentifiers.IdAes192Gcm,
-                NistObjectIdentifiers.IdAes192Ofb,
-                NistObjectIdentifiers.IdAes192Wrap,
-                NistObjectIdentifiers.IdAes192WrapPad);
+                INistObjectIdentifiers.IdAes192Cbc,
+                INistObjectIdentifiers.IdAes192Ccm,
+                INistObjectIdentifiers.IdAes192Cfb,
+                INistObjectIdentifiers.IdAes192Ecb,
+                INistObjectIdentifiers.IdAes192Gcm,
+                INistObjectIdentifiers.IdAes192Ofb,
+                INistObjectIdentifiers.IdAes192Wrap,
+                INistObjectIdentifiers.IdAes192WrapPad);
             AddKgAlgorithm("AES256",
                 SecurityUtilities.WrongAes256,
-                NistObjectIdentifiers.IdAes256Cbc,
-                NistObjectIdentifiers.IdAes256Ccm,
-                NistObjectIdentifiers.IdAes256Cfb,
-                NistObjectIdentifiers.IdAes256Ecb,
-                NistObjectIdentifiers.IdAes256Gcm,
-                NistObjectIdentifiers.IdAes256Ofb,
-                NistObjectIdentifiers.IdAes256Wrap,
-                NistObjectIdentifiers.IdAes256WrapPad);
+                INistObjectIdentifiers.IdAes256Cbc,
+                INistObjectIdentifiers.IdAes256Ccm,
+                INistObjectIdentifiers.IdAes256Cfb,
+                INistObjectIdentifiers.IdAes256Ecb,
+                INistObjectIdentifiers.IdAes256Gcm,
+                INistObjectIdentifiers.IdAes256Ofb,
+                INistObjectIdentifiers.IdAes256Wrap,
+                INistObjectIdentifiers.IdAes256WrapPad);
             AddKgAlgorithm("BLOWFISH",
                 MiscObjectIdentifiers.cryptlib_algorithm_blowfish_CBC,
                 // Keep the legacy OID: OpenSSL wrote bf-cbc with it, and still reads it (openssl/openssl#25289)
@@ -104,47 +104,47 @@ namespace Org.BouncyCastle.Security
                 "CAMELLIAWRAP");
             AddKgAlgorithm("ARIA");
             AddKgAlgorithm("ARIA128",
-                NsriObjectIdentifiers.id_aria128_cbc,
-                NsriObjectIdentifiers.id_aria128_ccm,
-                NsriObjectIdentifiers.id_aria128_cfb,
-                NsriObjectIdentifiers.id_aria128_ctr,
-                NsriObjectIdentifiers.id_aria128_ecb,
-                NsriObjectIdentifiers.id_aria128_gcm,
-                NsriObjectIdentifiers.id_aria128_kw,
-                NsriObjectIdentifiers.id_aria128_kwp,
-                NsriObjectIdentifiers.id_aria128_ocb2,
-                NsriObjectIdentifiers.id_aria128_ofb);
+                INsriObjectIdentifiers.id_aria128_cbc,
+                INsriObjectIdentifiers.id_aria128_ccm,
+                INsriObjectIdentifiers.id_aria128_cfb,
+                INsriObjectIdentifiers.id_aria128_ctr,
+                INsriObjectIdentifiers.id_aria128_ecb,
+                INsriObjectIdentifiers.id_aria128_gcm,
+                INsriObjectIdentifiers.id_aria128_kw,
+                INsriObjectIdentifiers.id_aria128_kwp,
+                INsriObjectIdentifiers.id_aria128_ocb2,
+                INsriObjectIdentifiers.id_aria128_ofb);
             AddKgAlgorithm("ARIA192",
-                NsriObjectIdentifiers.id_aria192_cbc,
-                NsriObjectIdentifiers.id_aria192_ccm,
-                NsriObjectIdentifiers.id_aria192_cfb,
-                NsriObjectIdentifiers.id_aria192_ctr,
-                NsriObjectIdentifiers.id_aria192_ecb,
-                NsriObjectIdentifiers.id_aria192_gcm,
-                NsriObjectIdentifiers.id_aria192_kw,
-                NsriObjectIdentifiers.id_aria192_kwp,
-                NsriObjectIdentifiers.id_aria192_ocb2,
-                NsriObjectIdentifiers.id_aria192_ofb);
+                INsriObjectIdentifiers.id_aria192_cbc,
+                INsriObjectIdentifiers.id_aria192_ccm,
+                INsriObjectIdentifiers.id_aria192_cfb,
+                INsriObjectIdentifiers.id_aria192_ctr,
+                INsriObjectIdentifiers.id_aria192_ecb,
+                INsriObjectIdentifiers.id_aria192_gcm,
+                INsriObjectIdentifiers.id_aria192_kw,
+                INsriObjectIdentifiers.id_aria192_kwp,
+                INsriObjectIdentifiers.id_aria192_ocb2,
+                INsriObjectIdentifiers.id_aria192_ofb);
             AddKgAlgorithm("ARIA256",
-                NsriObjectIdentifiers.id_aria256_cbc,
-                NsriObjectIdentifiers.id_aria256_ccm,
-                NsriObjectIdentifiers.id_aria256_cfb,
-                NsriObjectIdentifiers.id_aria256_ctr,
-                NsriObjectIdentifiers.id_aria256_ecb,
-                NsriObjectIdentifiers.id_aria256_gcm,
-                NsriObjectIdentifiers.id_aria256_kw,
-                NsriObjectIdentifiers.id_aria256_kwp,
-                NsriObjectIdentifiers.id_aria256_ocb2,
-                NsriObjectIdentifiers.id_aria256_ofb);
+                INsriObjectIdentifiers.id_aria256_cbc,
+                INsriObjectIdentifiers.id_aria256_ccm,
+                INsriObjectIdentifiers.id_aria256_cfb,
+                INsriObjectIdentifiers.id_aria256_ctr,
+                INsriObjectIdentifiers.id_aria256_ecb,
+                INsriObjectIdentifiers.id_aria256_gcm,
+                INsriObjectIdentifiers.id_aria256_kw,
+                INsriObjectIdentifiers.id_aria256_kwp,
+                INsriObjectIdentifiers.id_aria256_ocb2,
+                INsriObjectIdentifiers.id_aria256_ofb);
             AddKgAlgorithm("CAMELLIA128",
-                NttObjectIdentifiers.IdCamellia128Cbc,
-                NttObjectIdentifiers.IdCamellia128Wrap);
+                INttObjectIdentifiers.IdCamellia128Cbc,
+                INttObjectIdentifiers.IdCamellia128Wrap);
             AddKgAlgorithm("CAMELLIA192",
-                NttObjectIdentifiers.IdCamellia192Cbc,
-                NttObjectIdentifiers.IdCamellia192Wrap);
+                INttObjectIdentifiers.IdCamellia192Cbc,
+                INttObjectIdentifiers.IdCamellia192Wrap);
             AddKgAlgorithm("CAMELLIA256",
-                NttObjectIdentifiers.IdCamellia256Cbc,
-                NttObjectIdentifiers.IdCamellia256Wrap);
+                INttObjectIdentifiers.IdCamellia256Cbc,
+                INttObjectIdentifiers.IdCamellia256Wrap);
             AddKgAlgorithm("CAST5",
                 MiscObjectIdentifiers.cast5CBC);
             AddKgAlgorithm("CAST6");
@@ -152,36 +152,36 @@ namespace Org.BouncyCastle.Security
             AddKgAlgorithm("CHACHA7539",
                 "CHACHA20",
                 "CHACHA20-POLY1305",
-                PkcsObjectIdentifiers.IdAlgAeadChaCha20Poly1305);
+                IPkcsObjectIdentifiers.IdAlgAeadChaCha20Poly1305);
             AddKgAlgorithm("XCHACHA20",
                 "XCHACHA20-POLY1305");
             AddKgAlgorithm("DES",
-                OiwObjectIdentifiers.DesCbc,
-                OiwObjectIdentifiers.DesCfb,
-                OiwObjectIdentifiers.DesEcb,
-                OiwObjectIdentifiers.DesOfb);
+                IOiwObjectIdentifiers.DesCbc,
+                IOiwObjectIdentifiers.DesCfb,
+                IOiwObjectIdentifiers.DesEcb,
+                IOiwObjectIdentifiers.DesOfb);
             AddKgAlgorithm("DESEDE",
                 "DESEDEWRAP",
                 "TDEA",
-                OiwObjectIdentifiers.DesEde);
+                IOiwObjectIdentifiers.DesEde);
             AddKgAlgorithm("DESEDE3",
-                PkcsObjectIdentifiers.DesEde3Cbc,
-                PkcsObjectIdentifiers.IdAlgCms3DesWrap);
+                IPkcsObjectIdentifiers.DesEde3Cbc,
+                IPkcsObjectIdentifiers.IdAlgCms3DesWrap);
             AddKgAlgorithm("GOST28147",
                 "GOST",
                 "GOST-28147",
-                CryptoProObjectIdentifiers.GostR28147Gcfb);
+                ICryptoProObjectIdentifiers.GostR28147Gcfb);
             AddKgAlgorithm("HC128");
             AddKgAlgorithm("HC256");
             AddKgAlgorithm("IDEA",
                 MiscObjectIdentifiers.as_sys_sec_alg_ideaCBC);
             AddKgAlgorithm("NOEKEON");
             AddKgAlgorithm("RC2",
-                PkcsObjectIdentifiers.RC2Cbc,
-                PkcsObjectIdentifiers.IdAlgCmsRC2Wrap);
+                IPkcsObjectIdentifiers.RC2Cbc,
+                IPkcsObjectIdentifiers.IdAlgCmsRC2Wrap);
             AddKgAlgorithm("RC4",
                 "ARC4",
-                PkcsObjectIdentifiers.rc4);
+                IPkcsObjectIdentifiers.rc4);
             AddKgAlgorithm("RC5",
                 "RC5-32");
             AddKgAlgorithm("RC5-64");
@@ -189,8 +189,8 @@ namespace Org.BouncyCastle.Security
             AddKgAlgorithm("RIJNDAEL");
             AddKgAlgorithm("SALSA20");
             AddKgAlgorithm("SEED",
-                KisaObjectIdentifiers.IdNpkiAppCmsSeedWrap,
-                KisaObjectIdentifiers.IdSeedCbc);
+                IKisaObjectIdentifiers.IdNpkiAppCmsSeedWrap,
+                IKisaObjectIdentifiers.IdSeedCbc);
             AddKgAlgorithm("SERPENT");
             AddKgAlgorithm("SKIPJACK");
             AddKgAlgorithm("SM4");
@@ -210,23 +210,23 @@ namespace Org.BouncyCastle.Security
             AddHMacKeyGenerator("MD2");
             AddHMacKeyGenerator("MD4");
             AddHMacKeyGenerator("MD5",
-                IanaObjectIdentifiers.HmacMD5);
+                IIanaObjectIdentifiers.HmacMD5);
             AddHMacKeyGenerator("SHA1",
-                PkcsObjectIdentifiers.IdHmacWithSha1,
-                IanaObjectIdentifiers.HmacSha1);
+                IPkcsObjectIdentifiers.IdHmacWithSha1,
+                IIanaObjectIdentifiers.HmacSha1);
             AddHMacKeyGenerator("SHA224",
-                PkcsObjectIdentifiers.IdHmacWithSha224);
+                IPkcsObjectIdentifiers.IdHmacWithSha224);
             AddHMacKeyGenerator("SHA256",
-                PkcsObjectIdentifiers.IdHmacWithSha256);
+                IPkcsObjectIdentifiers.IdHmacWithSha256);
             AddHMacKeyGenerator("SHA384",
-                PkcsObjectIdentifiers.IdHmacWithSha384);
+                IPkcsObjectIdentifiers.IdHmacWithSha384);
             AddHMacKeyGenerator("SHA512",
-                PkcsObjectIdentifiers.IdHmacWithSha512);
+                IPkcsObjectIdentifiers.IdHmacWithSha512);
             AddHMacKeyGenerator("SHA512/224",
-                PkcsObjectIdentifiers.IdHmacWithSha512_224);
+                IPkcsObjectIdentifiers.IdHmacWithSha512_224);
             AddHMacKeyGenerator("SHA512-224");
             AddHMacKeyGenerator("SHA512/256",
-                PkcsObjectIdentifiers.IdHmacWithSha512_256);
+                IPkcsObjectIdentifiers.IdHmacWithSha512_256);
             AddHMacKeyGenerator("SHA512-256");
             AddHMacKeyGenerator("KECCAK224");
             AddHMacKeyGenerator("KECCAK256");
@@ -234,22 +234,22 @@ namespace Org.BouncyCastle.Security
             AddHMacKeyGenerator("KECCAK384");
             AddHMacKeyGenerator("KECCAK512");
             AddHMacKeyGenerator("SHA3-224",
-                NistObjectIdentifiers.IdHMacWithSha3_224);
+                INistObjectIdentifiers.IdHMacWithSha3_224);
             AddHMacKeyGenerator("SHA3-256",
-                NistObjectIdentifiers.IdHMacWithSha3_256);
+                INistObjectIdentifiers.IdHMacWithSha3_256);
             AddHMacKeyGenerator("SHA3-384",
-                NistObjectIdentifiers.IdHMacWithSha3_384);
+                INistObjectIdentifiers.IdHMacWithSha3_384);
             AddHMacKeyGenerator("SHA3-512",
-                NistObjectIdentifiers.IdHMacWithSha3_512);
+                INistObjectIdentifiers.IdHMacWithSha3_512);
             AddHMacKeyGenerator("RIPEMD128");
             AddHMacKeyGenerator("RIPEMD160",
-                IanaObjectIdentifiers.HmacRipeMD160);
+                IIanaObjectIdentifiers.HmacRipeMD160);
             AddHMacKeyGenerator("TIGER",
-                IanaObjectIdentifiers.HmacTiger);
+                IIanaObjectIdentifiers.HmacTiger);
             AddHMacKeyGenerator("GOST3411-2012-256",
-                RosstandartObjectIdentifiers.id_tc26_hmac_gost_3411_12_256);
+                IRosstandartObjectIdentifiers.id_tc26_hmac_gost_3411_12_256);
             AddHMacKeyGenerator("GOST3411-2012-512",
-                RosstandartObjectIdentifiers.id_tc26_hmac_gost_3411_12_512);
+                IRosstandartObjectIdentifiers.id_tc26_hmac_gost_3411_12_512);
 
             //
             // key pair generators.
@@ -258,25 +258,25 @@ namespace Org.BouncyCastle.Security
                 "DIFFIEHELLMAN");
             AddKpgAlgorithm("DSA");
             AddKpgAlgorithm("EC",
-                X9ObjectIdentifiers.DHSinglePassStdDHSha1KdfScheme,
-                SecObjectIdentifiers.dhSinglePass_stdDH_sha224kdf_scheme,
-                SecObjectIdentifiers.dhSinglePass_stdDH_sha256kdf_scheme,
-                SecObjectIdentifiers.dhSinglePass_stdDH_sha384kdf_scheme,
-                SecObjectIdentifiers.dhSinglePass_stdDH_sha512kdf_scheme,
-                X9ObjectIdentifiers.DHSinglePassCofactorDHSha1KdfScheme,
-                SecObjectIdentifiers.dhSinglePass_cofactorDH_sha224kdf_scheme,
-                SecObjectIdentifiers.dhSinglePass_cofactorDH_sha256kdf_scheme,
-                SecObjectIdentifiers.dhSinglePass_cofactorDH_sha384kdf_scheme,
-                SecObjectIdentifiers.dhSinglePass_cofactorDH_sha512kdf_scheme);
+                IX9ObjectIdentifiers.DHSinglePassStdDHSha1KdfScheme,
+                ISecObjectIdentifiers.dhSinglePass_stdDH_sha224kdf_scheme,
+                ISecObjectIdentifiers.dhSinglePass_stdDH_sha256kdf_scheme,
+                ISecObjectIdentifiers.dhSinglePass_stdDH_sha384kdf_scheme,
+                ISecObjectIdentifiers.dhSinglePass_stdDH_sha512kdf_scheme,
+                IX9ObjectIdentifiers.DHSinglePassCofactorDHSha1KdfScheme,
+                ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha224kdf_scheme,
+                ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha256kdf_scheme,
+                ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha384kdf_scheme,
+                ISecObjectIdentifiers.dhSinglePass_cofactorDH_sha512kdf_scheme);
             AddKpgAlgorithm("ECDH",
                 "ECIES");
             AddKpgAlgorithm("ECDHC");
             AddKpgAlgorithm("ECMQV",
-                X9ObjectIdentifiers.MqvSinglePassSha1KdfScheme,
-                SecObjectIdentifiers.mqvSinglePass_sha224kdf_scheme,
-                SecObjectIdentifiers.mqvSinglePass_sha256kdf_scheme,
-                SecObjectIdentifiers.mqvSinglePass_sha384kdf_scheme,
-                SecObjectIdentifiers.mqvSinglePass_sha512kdf_scheme);
+                IX9ObjectIdentifiers.MqvSinglePassSha1KdfScheme,
+                ISecObjectIdentifiers.mqvSinglePass_sha224kdf_scheme,
+                ISecObjectIdentifiers.mqvSinglePass_sha256kdf_scheme,
+                ISecObjectIdentifiers.mqvSinglePass_sha384kdf_scheme,
+                ISecObjectIdentifiers.mqvSinglePass_sha512kdf_scheme);
             AddKpgAlgorithm("ECDSA");
             AddKpgAlgorithm("ECGOST3410",
                 "ECGOST-3410",
@@ -286,10 +286,10 @@ namespace Org.BouncyCastle.Security
             AddKpgAlgorithm("Ed25519",
                 "Ed25519ctx",
                 "Ed25519ph",
-                EdECObjectIdentifiers.id_Ed25519);
+                IEdECObjectIdentifiers.id_Ed25519);
             AddKpgAlgorithm("Ed448",
                 "Ed448ph",
-                EdECObjectIdentifiers.id_Ed448);
+                IEdECObjectIdentifiers.id_Ed448);
             AddKpgAlgorithm("ELGAMAL");
             AddKpgAlgorithm("GOST3410",
                 "GOST-3410",
@@ -297,13 +297,13 @@ namespace Org.BouncyCastle.Security
             AddKpgAlgorithm("ML-DSA");
             AddKpgAlgorithm("ML-KEM");
             AddKpgAlgorithm("RSA",
-                PkcsObjectIdentifiers.RsaEncryption);
+                IPkcsObjectIdentifiers.RsaEncryption);
             AddKpgAlgorithm("RSASSA-PSS");
             AddKpgAlgorithm("SLH-DSA");
             AddKpgAlgorithm("X25519",
-                EdECObjectIdentifiers.id_X25519);
+                IEdECObjectIdentifiers.id_X25519);
             AddKpgAlgorithm("X448",
-                EdECObjectIdentifiers.id_X448);
+                IEdECObjectIdentifiers.id_X448);
 
             /*
              * Composite ML-DSA: each combination is its own algorithm, with its own OID.

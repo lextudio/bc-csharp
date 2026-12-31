@@ -11,22 +11,22 @@ using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 using DerUtf8String = Org.BouncyCastle.Asn1.DerUtf8String;
 using IAsn1Choice = Org.BouncyCastle.Asn1.IAsn1Choice;
 
-/*
- * <pre>
- * -- Used to return status state in a response
- *
- * id-cmc-statusInfo OBJECT IDENTIFIER ::= {id-cmc 1}
- *
- * CMCStatusInfo ::= SEQUENCE {
- *     cMCStatus       CMCStatus,
- *     bodyList        SEQUENCE SIZE (1..MAX) OF BodyPartID,
- *     statusString    UTF8String OPTIONAL,
- *     otherInfo        CHOICE {
- *       failInfo         CMCFailInfo,
- *       pendInfo         PendInfo } OPTIONAL
- * }
- * </pre>
- */
+/// <summary>
+/// <code>
+/// -- Used to return status state in a response
+///
+/// id-cmc-statusInfo OBJECT IDENTIFIER ::= {id-cmc 1}
+///
+/// CMCStatusInfo ::= SEQUENCE {
+///     cMCStatus       CMCStatus,
+///     bodyList        SEQUENCE SIZE (1..MAX) OF BodyPartID,
+///     statusString    UTF8String OPTIONAL,
+///     otherInfo        CHOICE {
+///       failInfo         CMCFailInfo,
+///       pendInfo         PendInfo } OPTIONAL
+/// }
+/// </code>
+/// </summary>
 public partial class CmcStatusInfo : Asn1Encodable {
 	private readonly CmcStatus cMCStatus;
 
@@ -92,23 +92,29 @@ public partial class CmcStatusInfo : Asn1Encodable {
 		return new DerSequence(v);
 	}
 
-	public virtual CmcStatus GetCMCStatus() {
-		return cMCStatus;
+	public virtual CmcStatus CMCStatus {
+		get {
+			return cMCStatus;
+		}
 	}
 
-	public virtual BodyPartID[] GetBodyList() {
-		return Utils.ToBodyPartIDArray(bodyList);
+	public virtual BodyPartID[] BodyList {
+		get {
+			return Utils.ToBodyPartIDArray(bodyList);
+		}
 	}
 
-	/*
-	 * @deprecated Use {@link #getStatusStringUTF8()} instead.
-	 */
-	public virtual DerUtf8String GetStatusString() {
-		return null == statusString || statusString is DerUtf8String ? (DerUtf8String)statusString : new DerUtf8String(statusString.GetString());
+	/// <remarks>Deprecated. Use <see cref="CmcStatusInfo.StatusStringUTF8"/> instead.</remarks>
+	public virtual DerUtf8String StatusString {
+		get {
+			return null == statusString || statusString is DerUtf8String ? (DerUtf8String)statusString : new DerUtf8String(statusString.String);
+		}
 	}
 
-	public virtual Asn1utf8String GetStatusStringUTF8() {
-		return statusString;
+	public virtual Asn1utf8String StatusStringUTF8 {
+		get {
+			return statusString;
+		}
 	}
 
 	public virtual bool HasOtherInfo() {
@@ -119,9 +125,7 @@ public partial class CmcStatusInfo : Asn1Encodable {
 		return otherInfo;
 	}
 
-	/*
-	 * Other info implements the choice component of CMCStatusInfo.
-	 */
+	/// <summary>Other info implements the choice component of CMCStatusInfo.</summary>
 	public partial class OtherInfo : Asn1Encodable, IAsn1Choice {
 		internal readonly CmcFailInfo failInfo;
 
@@ -154,8 +158,10 @@ public partial class CmcStatusInfo : Asn1Encodable {
 			this.pendInfo = pendInfo;
 		}
 
-		public virtual bool IsFailInfo() {
-			return failInfo != null;
+		public virtual bool IsFailInfo {
+			get {
+				return failInfo != null;
+			}
 		}
 
 		public override Asn1Object ToAsn1Object() {

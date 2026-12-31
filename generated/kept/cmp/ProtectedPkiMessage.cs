@@ -62,7 +62,7 @@ namespace Org.BouncyCastle.Cmp
         /// </summary>
         /// <returns>true if protection MAC PBE based, false otherwise.</returns>
         public virtual bool HasPasswordBasedMacProtected =>
-            CmpObjectIdentifiers.passwordBasedMac.Equals(ProtectionAlgorithm.Algorithm);
+            ICmpObjectIdentifiers.passwordBasedMac.Equals(ProtectionAlgorithm.Algorithm);
 
         /// <summary>Gets the algorithm ID for the message's protection algorithm.</summary>
         public virtual AlgorithmIdentifier ProtectionAlgorithm => m_pkiMessage.Header.ProtectionAlg;
@@ -70,14 +70,15 @@ namespace Org.BouncyCastle.Cmp
         /// <summary>
         /// Return the extra certificates associated with this message.
         /// </summary>
-        /// <returns>an array of extra certificates, zero length if none present.</returns>
-        public virtual X509Certificate[] GetCertificates()
-        {
-            CmpCertificate[] certs = m_pkiMessage.GetExtraCerts();
-            if (null == certs)
-                return new X509Certificate[0];
+        /// <value>an array of extra certificates, zero length if none present.</value>
+        public virtual X509Certificate[] Certificates {
+        	get {
+	            CmpCertificate[] certs = m_pkiMessage.ExtraCerts;
+	            if (null == certs)
+	                return new X509Certificate[0];
 
-            return Array.ConvertAll(certs, cmpCertificate => new X509Certificate(cmpCertificate.X509v3PKCert));
+	            return Array.ConvertAll(certs, cmpCertificate => new X509Certificate(cmpCertificate.X509v3PKCert));
+	        }
         }
 
         /// <summary>Verify a message with a public key based signature attached.</summary>
@@ -125,7 +126,7 @@ namespace Org.BouncyCastle.Cmp
         {
             var protectionAlgorithm = ProtectionAlgorithm;
 
-            if (!CmpObjectIdentifiers.passwordBasedMac.Equals(protectionAlgorithm.Algorithm))
+            if (!ICmpObjectIdentifiers.passwordBasedMac.Equals(protectionAlgorithm.Algorithm))
                 throw new InvalidOperationException("protection algorithm is not mac based");
 
             PbmParameter parameter = PbmParameter.GetInstance(protectionAlgorithm.Parameters);

@@ -55,8 +55,8 @@ namespace Org.BouncyCastle.Cms
         /// <summary>The number of signers in the collection.</summary>
         public int Count => m_all.Count;
 
-        /// <returns>A list of all signers in the collection</returns>
-        public IList<SignerInformation> GetSigners() => new List<SignerInformation>(m_all);
+        /// <value>A list of all signers in the collection</value>
+        public IList<SignerInformation> Signers => new List<SignerInformation>(m_all);
 
         /// <summary>
         /// Return a possibly empty list of signers matching the passed in <see cref="SignerID"/>.

@@ -4,16 +4,14 @@ using Org.BouncyCastle.Sharpen;
 using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using CmceEngine = Org.BouncyCastle.Crypto.Kems.Cmce.CmceEngine;
 
-/*
- * @deprecated Now believed unsafe to use - will be removed in a future release.
- */
+/// <remarks>Deprecated. Now believed unsafe to use - will be removed in a future release.</remarks>
 public partial class CmcePrivateKeyParameters : CmceKeyParameters, Destroyable {
 	internal readonly byte[] privateKey;
 
 	private volatile bool destroyed;
 
 	public CmcePrivateKeyParameters(CmceParameters @params, byte[] privateKey) : base(true, @params) {
-		if (privateKey.Length != CmceEngine.GetInstance(@params).GetPrivateKeySize()) {
+		if (privateKey.Length != CmceEngine.GetInstance(@params).PrivateKeySize) {
 			throw new System.ArgumentException("'privateKey' has invalid length");
 		}
 		this.privateKey = Arrays.Clone(privateKey);
@@ -23,9 +21,7 @@ public partial class CmcePrivateKeyParameters : CmceKeyParameters, Destroyable {
 		return CloneWithCheck(privateKey);
 	}
 
-	/*
-	 * Zeroize the secret key material held by this object.
-	 */
+	/// <summary>Zeroize the secret key material held by this object.</summary>
 	public virtual void Destroy() {
 		lock (this) {
 			if (!destroyed) {

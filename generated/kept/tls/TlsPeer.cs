@@ -5,7 +5,7 @@ using Org.BouncyCastle.Tls.Crypto;
 
 namespace Org.BouncyCastle.Tls
 {
-    partial interface TlsPeer
+    partial interface ITlsPeer
     {
 
         // TODO[api] Remove this; the DTLS record layer now unconditionally discards invalid records

@@ -7,22 +7,22 @@ using Asn1Sequence = Org.BouncyCastle.Asn1.Asn1Sequence;
 using DerObjectIdentifier = Org.BouncyCastle.Asn1.DerObjectIdentifier;
 using DerSequence = Org.BouncyCastle.Asn1.DerSequence;
 
-/*
- * The AuthorityInformationAccess object.
- * <pre>
- * id-pe-authorityInfoAccess OBJECT IDENTIFIER ::= { id-pe 1 }
- *
- * AuthorityInfoAccessSyntax  ::=
- *      SEQUENCE SIZE (1..MAX) OF AccessDescription
- * AccessDescription  ::=  SEQUENCE {
- *       accessMethod          OBJECT IDENTIFIER,
- *       accessLocation        GeneralName  }
- *
- * id-ad OBJECT IDENTIFIER ::= { id-pkix 48 }
- * id-ad-caIssuers OBJECT IDENTIFIER ::= { id-ad 2 }
- * id-ad-ocsp OBJECT IDENTIFIER ::= { id-ad 1 }
- * </pre>
- */
+/// <summary>The AuthorityInformationAccess object.</summary>
+/// <remarks>
+/// <code>
+/// id-pe-authorityInfoAccess OBJECT IDENTIFIER ::= { id-pe 1 }
+///
+/// AuthorityInfoAccessSyntax  ::=
+///      SEQUENCE SIZE (1..MAX) OF AccessDescription
+/// AccessDescription  ::=  SEQUENCE {
+///       accessMethod          OBJECT IDENTIFIER,
+///       accessLocation        GeneralName  }
+///
+/// id-ad OBJECT IDENTIFIER ::= { id-pkix 48 }
+/// id-ad-caIssuers OBJECT IDENTIFIER ::= { id-ad 2 }
+/// id-ad-ocsp OBJECT IDENTIFIER ::= { id-ad 1 }
+/// </code>
+/// </remarks>
 public partial class AuthorityInformationAccess : Asn1Encodable {
 	private AccessDescription[] descriptions;
 
@@ -65,18 +65,15 @@ public partial class AuthorityInformationAccess : Asn1Encodable {
 		this.descriptions = Copy(descriptions);
 	}
 
-	/*
-	 * create an AuthorityInformationAccess with the oid and location provided.
-	 */
+	/// <summary>create an AuthorityInformationAccess with the oid and location provided.</summary>
 	public AuthorityInformationAccess(DerObjectIdentifier oid, GeneralName location) : this(new AccessDescription(oid, location)) {
 	}
 
-	/*
-	 *
-	 * @return the access descriptions contained in this object.
-	 */
-	public virtual AccessDescription[] GetAccessDescriptions() {
-		return Copy(descriptions);
+	/// <value>the access descriptions contained in this object.</value>
+	public virtual AccessDescription[] AccessDescriptions {
+		get {
+			return Copy(descriptions);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

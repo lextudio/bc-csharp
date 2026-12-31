@@ -6,9 +6,7 @@ using IUserDataPacket = Org.BouncyCastle.Bcpg.IUserDataPacket;
 using ImageAttribute = Org.BouncyCastle.Bcpg.Attr.ImageAttribute;
 using UserAttributeSubpacket = Org.BouncyCastle.Bcpg.UserAttributeSubpacket;
 
-/*
- * Container for a list of user attribute subpackets.
- */
+/// <summary>Container for a list of user attribute subpackets.</summary>
 public partial class PgpUserAttributeSubpacketVector : IUserDataPacket {
 	public static PgpUserAttributeSubpacketVector FromSubpackets(UserAttributeSubpacket[] packets) {
 		if (packets == null) {
@@ -33,12 +31,14 @@ public partial class PgpUserAttributeSubpacketVector : IUserDataPacket {
 		return null;
 	}
 
-	public virtual ImageAttribute GetImageAttribute() {
-		UserAttributeSubpacket p = this.GetSubpacket((global::Org.BouncyCastle.Bcpg.UserAttributeSubpacketTag)(IUserAttributeSubpacketTags.IMAGE_ATTRIBUTE));
-		if (p == null) {
-			return null;
+	public virtual ImageAttribute ImageAttribute {
+		get {
+			UserAttributeSubpacket p = this.GetSubpacket((global::Org.BouncyCastle.Bcpg.UserAttributeSubpacketTag)(IUserAttributeSubpacketTags.ImageAttribute));
+			if (p == null) {
+				return null;
+			}
+			return (ImageAttribute)p;
 		}
-		return (ImageAttribute)p;
 	}
 
 	internal virtual UserAttributeSubpacket[] ToSubpacketArray() {

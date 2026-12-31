@@ -7,10 +7,10 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using IAeadBlockCipher = Org.BouncyCastle.Crypto.Modes.IAeadBlockCipher;
 using InvalidCipherTextException = Org.BouncyCastle.Crypto.InvalidCipherTextException;
 using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
-using TlsAeadCipherImpl = Org.BouncyCastle.Tls.Crypto.Impl.TlsAeadCipherImpl;
+using ITlsAeadCipherImpl = Org.BouncyCastle.Tls.Crypto.Impl.ITlsAeadCipherImpl;
 using TlsFatalAlert = Org.BouncyCastle.Tls.TlsFatalAlert;
 
-internal sealed partial class BcTlsAeadCipherImpl : TlsAeadCipherImpl {
+internal sealed partial class BcTlsAeadCipherImpl : ITlsAeadCipherImpl {
 	private readonly bool m_isEncrypting;
 
 	private readonly IAeadBlockCipher m_cipher;

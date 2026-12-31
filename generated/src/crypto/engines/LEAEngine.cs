@@ -11,148 +11,90 @@ using KeyParameter = Org.BouncyCastle.Crypto.Parameters.KeyParameter;
 using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
-/*
- * LEA Cipher engine.
- */
+/// <summary>LEA Cipher engine.</summary>
 public partial class LeaEngine : IBlockCipher {
-	/*
-	 * Base number of rounds.
-	 */
+	/// <summary>Base number of rounds.</summary>
 	private const int BASEROUNDS = 16;
 
-	/*
-	 * Number of words in state.
-	 */
+	/// <summary>Number of words in state.</summary>
 	private const int NUMWORDS = 4;
 
-	/*
-	 * Number of words in 128-bit key.
-	 */
+	/// <summary>Number of words in 128-bit key.</summary>
 	private const int NUMWORDS128 = 4;
 
-	/*
-	 * Mask for mod 4.
-	 */
+	/// <summary>Mask for mod 4.</summary>
 	private const int MASK128 = NUMWORDS128 - 1;
 
-	/*
-	 * Number of words in 192-bit key.
-	 */
+	/// <summary>Number of words in 192-bit key.</summary>
 	private const int NUMWORDS192 = 6;
 
-	/*
-	 * Number of words in 256-bit key.
-	 */
+	/// <summary>Number of words in 256-bit key.</summary>
 	private const int NUMWORDS256 = 8;
 
-	/*
-	 * Mask for mod 8.
-	 */
+	/// <summary>Mask for mod 8.</summary>
 	private const int MASK256 = NUMWORDS256 - 1;
 
-	/*
-	 * BlockSize.
-	 */
-	private const int BLOCKSIZE = NUMWORDS * Integers.BYTES;
+	/// <summary>BlockSize.</summary>
+	private const int BLOCKSIZE = NUMWORDS * Integers.Bytes;
 
-	/*
-	 * keyIndex0.
-	 */
+	/// <summary>keyIndex0.</summary>
 	private const int KEY0 = 0;
 
-	/*
-	 * keyIndex1.
-	 */
+	/// <summary>keyIndex1.</summary>
 	private const int KEY1 = 1;
 
-	/*
-	 * keyIndex2.
-	 */
+	/// <summary>keyIndex2.</summary>
 	private const int KEY2 = 2;
 
-	/*
-	 * keyIndex3.
-	 */
+	/// <summary>keyIndex3.</summary>
 	private const int KEY3 = 3;
 
-	/*
-	 * keyIndex4.
-	 */
+	/// <summary>keyIndex4.</summary>
 	private const int KEY4 = 4;
 
-	/*
-	 * keyIndex5.
-	 */
+	/// <summary>keyIndex5.</summary>
 	private const int KEY5 = 5;
 
-	/*
-	 * Rotate1.
-	 */
+	/// <summary>Rotate1.</summary>
 	private const int ROT1 = 1;
 
-	/*
-	 * Rotate3.
-	 */
+	/// <summary>Rotate3.</summary>
 	private const int ROT3 = 3;
 
-	/*
-	 * Rotate5.
-	 */
+	/// <summary>Rotate5.</summary>
 	private const int ROT5 = 5;
 
-	/*
-	 * Rotate6.
-	 */
+	/// <summary>Rotate6.</summary>
 	private const int ROT6 = 6;
 
-	/*
-	 * Rotate9.
-	 */
+	/// <summary>Rotate9.</summary>
 	private const int ROT9 = 9;
 
-	/*
-	 * Rotate11.
-	 */
+	/// <summary>Rotate11.</summary>
 	private const int ROT11 = 11;
 
-	/*
-	 * Rotate13.
-	 */
+	/// <summary>Rotate13.</summary>
 	private const int ROT13 = 13;
 
-	/*
-	 * Rotate17.
-	 */
+	/// <summary>Rotate17.</summary>
 	private const int ROT17 = 17;
 
-	/*
-	 * Delta values.
-	 */
+	/// <summary>Delta values.</summary>
 	private static readonly int[] DELTA = new int[] { unchecked((int)0xc3efe9db), 0x44626b02, 0x79e27c8a, 0x78df30ec, 0x715ea49e, unchecked((int)0xc785da0a), unchecked((int)0xe04ef22a), unchecked((int)0xe5c40957) };
 
-	/*
-	 * The work buffer.
-	 */
+	/// <summary>The work buffer.</summary>
 	private readonly int[] theBlock;
 
-	/*
-	 * The # of rounds.
-	 */
+	/// <summary>The # of rounds.</summary>
 	private int theRounds;
 
-	/*
-	 * The round keys.
-	 */
+	/// <summary>The round keys.</summary>
 	private int[][] theRoundKeys;
 
-	/*
-	 * Are we encrypting?
-	 */
+	/// <summary>Are we encrypting?</summary>
 	private bool forEncryption;
 
-	/*
-	 * Constructor.
-	 */
+	/// <summary>Constructor.</summary>
 	public LeaEngine() {
 		theBlock = new int[NUMWORDS];
 	}
@@ -163,7 +105,7 @@ public partial class LeaEngine : IBlockCipher {
 			throw new System.ArgumentException("Invalid parameter passed to LEA init - " + pParams.GetType().GetName());
 		}
 		/* Validate keyLength */
-		byte[] myKey = ((KeyParameter)pParams).GetKey();
+		byte[] myKey = ((KeyParameter)pParams).Key;
 		int myKeyLen = myKey.Length;
 		if ((((myKeyLen << 1) % BLOCKSIZE) != 0) || myKeyLen < BLOCKSIZE || myKeyLen > (BLOCKSIZE << 1)) {
 			throw new System.ArgumentException("KeyBitSize must be 128, 192 or 256");
@@ -196,23 +138,17 @@ public partial class LeaEngine : IBlockCipher {
 		return forEncryption ? EncryptBlock(pInput, pInOff, pOutput, pOutOff) : DecryptBlock(pInput, pInOff, pOutput, pOutOff);
 	}
 
-	/*
-	 * Obtain buffer length (allowing for null).
-	 *
-	 * @param pBuffer the buffer
-	 * @return the length
-	 */
+	/// <summary>Obtain buffer length (allowing for null).</summary>
+	/// <param name="pBuffer">the buffer</param>
+	/// <returns>the length</returns>
 	private static int BufLength(byte[] pBuffer) {
 		return pBuffer == null ? 0 : pBuffer.Length;
 	}
 
-	/*
-	 * Check buffer.
-	 *
-	 * @param pBuffer the buffer
-	 * @param pOffset the offset
-	 * @param pOutput is this an output buffer?
-	 */
+	/// <summary>Check buffer.</summary>
+	/// <param name="pBuffer">the buffer</param>
+	/// <param name="pOffset">the offset</param>
+	/// <param name="pOutput">is this an output buffer?</param>
 	private static void CheckBuffer(byte[] pBuffer, int pOffset, bool pOutput) {
 		/* Access lengths */
 		int myBufLen = BufLength(pBuffer);
@@ -224,15 +160,12 @@ public partial class LeaEngine : IBlockCipher {
 		}
 	}
 
-	/*
-	 * Encrypt a block.
-	 *
-	 * @param pInput  the input buffer
-	 * @param pInOff  the input offset
-	 * @param pOutput the output offset
-	 * @param pOutOff the output offset
-	 * @return the bytes processed
-	 */
+	/// <summary>Encrypt a block.</summary>
+	/// <param name="pInput">the input buffer</param>
+	/// <param name="pInOff">the input offset</param>
+	/// <param name="pOutput">the output offset</param>
+	/// <param name="pOutOff">the output offset</param>
+	/// <returns>the bytes processed</returns>
 	private int EncryptBlock(byte[] pInput, int pInOff, byte[] pOutput, int pOutOff) {
 		/* Load the bytes into the block */
 		Pack.LittleEndianToInt(pInput, pInOff, theBlock, 0, NUMWORDS);
@@ -246,11 +179,8 @@ public partial class LeaEngine : IBlockCipher {
 		return BLOCKSIZE;
 	}
 
-	/*
-	 * Encrypt a round.
-	 *
-	 * @param pRound the round#
-	 */
+	/// <summary>Encrypt a round.</summary>
+	/// <param name="pRound">the round#</param>
 	private void EncryptRound(int pRound) {
 		int[] myKeys = theRoundKeys[pRound];
 		int myIndex = (NUMWORDS - 1 + pRound) % NUMWORDS;
@@ -264,25 +194,19 @@ public partial class LeaEngine : IBlockCipher {
 		theBlock[myIndex] = Rol32((theBlock[myNextIndex] ^ myKeys[KEY0]) + (theBlock[myIndex] ^ myKeys[KEY1]), ROT9);
 	}
 
-	/*
-	 * Return the left of an index.
-	 *
-	 * @param pIndex the index
-	 * @return the left of an index
-	 */
+	/// <summary>Return the left of an index.</summary>
+	/// <param name="pIndex">the index</param>
+	/// <returns>the left of an index</returns>
 	private static int LeftIndex(int pIndex) {
 		return pIndex == 0 ? NUMWORDS - 1 : pIndex - 1;
 	}
 
-	/*
-	 * Decrypt a block.
-	 *
-	 * @param pInput  the input buffer
-	 * @param pInOff  the input offset
-	 * @param pOutput the output offset
-	 * @param pOutOff the output offset
-	 * @return the bytes processed
-	 */
+	/// <summary>Decrypt a block.</summary>
+	/// <param name="pInput">the input buffer</param>
+	/// <param name="pInOff">the input offset</param>
+	/// <param name="pOutput">the output offset</param>
+	/// <param name="pOutOff">the output offset</param>
+	/// <returns>the bytes processed</returns>
 	private int DecryptBlock(byte[] pInput, int pInOff, byte[] pOutput, int pOutOff) {
 		/* Load the bytes into the block */
 		Pack.LittleEndianToInt(pInput, pInOff, theBlock, 0, NUMWORDS);
@@ -296,11 +220,8 @@ public partial class LeaEngine : IBlockCipher {
 		return BLOCKSIZE;
 	}
 
-	/*
-	 * Decrypt a round.
-	 *
-	 * @param pRound the round#
-	 */
+	/// <summary>Decrypt a round.</summary>
+	/// <param name="pRound">the round#</param>
 	private void DecryptRound(int pRound) {
 		int[] myKeys = theRoundKeys[pRound];
 		int myPrevIndex = pRound % NUMWORDS;
@@ -314,26 +235,20 @@ public partial class LeaEngine : IBlockCipher {
 		theBlock[myIndex] = (Rol32(theBlock[myIndex], ROT3) - (theBlock[myPrevIndex] ^ myKeys[KEY4])) ^ myKeys[KEY5];
 	}
 
-	/*
-	 * Return the left of an index.
-	 *
-	 * @param pIndex the index
-	 * @return the left of an index
-	 */
+	/// <summary>Return the left of an index.</summary>
+	/// <param name="pIndex">the index</param>
+	/// <returns>the left of an index</returns>
 	private static int RightIndex(int pIndex) {
 		return pIndex == NUMWORDS - 1 ? 0 : pIndex + 1;
 	}
 
-	/*
-	 * Generate the round keys.
-	 *
-	 * @param pKey the key
-	 */
+	/// <summary>Generate the round keys.</summary>
+	/// <param name="pKey">the key</param>
 	private void GenerateRoundKeys(byte[] pKey) {
 		/* Determine the rounds and allocate round keys */
 		theRounds = (pKey.Length >> 1) + BASEROUNDS;
 		theRoundKeys = Arrays.New<int>(theRounds, NUMWORDS192);
-		int numWords = pKey.Length / Integers.BYTES;
+		int numWords = pKey.Length / Integers.Bytes;
 		/* Create and initialise working array */
 		int[] myT = new int[numWords];
 		Pack.LittleEndianToInt(pKey, 0, myT, 0, numWords);
@@ -352,11 +267,8 @@ public partial class LeaEngine : IBlockCipher {
 		}
 	}
 
-	/*
-	 * Generate the round keys from 128-bit key.
-	 *
-	 * @param pWork the working keys
-	 */
+	/// <summary>Generate the round keys from 128-bit key.</summary>
+	/// <param name="pWork">the working keys</param>
 	private void Generate128RoundKeys(int[] pWork) {
 		for (int i = 0; i < theRounds; ++i) {
 			int myDelta = Rol32(DELTA[i & MASK128], i);
@@ -375,11 +287,8 @@ public partial class LeaEngine : IBlockCipher {
 		}
 	}
 
-	/*
-	 * Generate the round keys from 192-bit key.
-	 *
-	 * @param pWork the working keys
-	 */
+	/// <summary>Generate the round keys from 192-bit key.</summary>
+	/// <param name="pWork">the working keys</param>
 	private void Generate192RoundKeys(int[] pWork) {
 		for (int i = 0; i < theRounds; ++i) {
 			int myDelta = Rol32(DELTA[i % NUMWORDS192], i);
@@ -394,11 +303,8 @@ public partial class LeaEngine : IBlockCipher {
 		}
 	}
 
-	/*
-	 * Generate the round keys from 256-bit key.
-	 *
-	 * @param pWork the working keys
-	 */
+	/// <summary>Generate the round keys from 256-bit key.</summary>
+	/// <param name="pWork">the working keys</param>
 	private void Generate256RoundKeys(int[] pWork) {
 		int index = 0;
 		for (int i = 0; i < theRounds; ++i) {
@@ -420,25 +326,19 @@ public partial class LeaEngine : IBlockCipher {
 		}
 	}
 
-	/*
-	 * rotate left.
-	 *
-	 * @param pValue the value to rotate
-	 * @param pBits  the # of bits to rotate
-	 * @return the rotated value
-	 */
+	/// <summary>rotate left.</summary>
+	/// <param name="pValue">the value to rotate</param>
+	/// <param name="pBits">the # of bits to rotate</param>
+	/// <returns>the rotated value</returns>
 	private static int Rol32(int pValue, int pBits) {
-		return (pValue << pBits) | (pValue >>> (Integers.SIZE - pBits));
+		return (pValue << pBits) | (pValue >>> (Integers.Size - pBits));
 	}
 
-	/*
-	 * rotate right.
-	 *
-	 * @param pValue the value to rotate
-	 * @param pBits  the # of bits to rotate
-	 * @return the rotated value
-	 */
+	/// <summary>rotate right.</summary>
+	/// <param name="pValue">the value to rotate</param>
+	/// <param name="pBits">the # of bits to rotate</param>
+	/// <returns>the rotated value</returns>
 	private static int Ror32(int pValue, int pBits) {
-		return (pValue >>> pBits) | (pValue << (Integers.SIZE - pBits));
+		return (pValue >>> pBits) | (pValue << (Integers.Size - pBits));
 	}
 }

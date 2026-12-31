@@ -14,24 +14,24 @@ using IBerTags = Org.BouncyCastle.Asn1.IBerTags;
 using X500Name = Org.BouncyCastle.Asn1.X500.X500Name;
 using X509Name = Org.BouncyCastle.Asn1.X509.X509Name;
 
-/*
- * PKCS10 CertificationRequestInfo object.
- * <pre>
- *  CertificationRequestInfo ::= SEQUENCE {
- *   version             INTEGER { v1(0) } (v1,...),
- *   subject             Name,
- *   subjectPKInfo   SubjectPublicKeyInfo{{ PKInfoAlgorithms }},
- *   attributes          [0] Attributes{{ CRIAttributes }}
- *  }
- *
- *  Attributes { ATTRIBUTE:IOSet } ::= SET OF Attribute{{ IOSet }}
- *
- *  Attribute { ATTRIBUTE:IOSet } ::= SEQUENCE {
- *    type    ATTRIBUTE.&amp;id({IOSet}),
- *    values  SET SIZE(1..MAX) OF ATTRIBUTE.&amp;Type({IOSet}{\@type})
- *  }
- * </pre>
- */
+/// <summary>PKCS10 CertificationRequestInfo object.</summary>
+/// <remarks>
+/// <code>
+///  CertificationRequestInfo ::= SEQUENCE {
+///   version             INTEGER { v1(0) } (v1,...),
+///   subject             Name,
+///   subjectPKInfo   SubjectPublicKeyInfo{{ PKInfoAlgorithms }},
+///   attributes          [0] Attributes{{ CRIAttributes }}
+///  }
+///
+///  Attributes { ATTRIBUTE:IOSet } ::= SET OF Attribute{{ IOSet }}
+///
+///  Attribute { ATTRIBUTE:IOSet } ::= SEQUENCE {
+///    type    ATTRIBUTE.&amp;id({IOSet}),
+///    values  SET SIZE(1..MAX) OF ATTRIBUTE.&amp;Type({IOSet}{\@type})
+///  }
+/// </code>
+/// </remarks>
 public partial class CertificationRequestInfo : Asn1Encodable {
 	internal DerInteger version = DerInteger.Zero;
 
@@ -51,19 +51,16 @@ public partial class CertificationRequestInfo : Asn1Encodable {
 		return null;
 	}
 
-	/*
-	 * Basic constructor.
-	 * <p>
-	 * Note: Early on a lot of CAs would only accept messages with attributes missing. As the ASN.1 def shows
-	 * the attributes field is not optional so should always at least contain an empty set. If a fully compliant
-	 * request is required, pass in an empty set, the class will otherwise interpret a null as it should
-	 * encode the request with the field missing.
-	 * </p>
-	 *
-	 * @param subject subject to be associated with the public key
-	 * @param pkInfo public key to be associated with subject
-	 * @param attributes any attributes to be associated with the request.
-	 */
+	/// <summary>Basic constructor.</summary>
+	/// <param name="subject">subject to be associated with the public key</param>
+	/// <param name="pkInfo">public key to be associated with subject</param>
+	/// <param name="attributes">any attributes to be associated with the request.</param>
+	/// <remarks>
+	/// Note: Early on a lot of CAs would only accept messages with attributes missing. As the ASN.1 def shows
+	/// the attributes field is not optional so should always at least contain an empty set. If a fully compliant
+	/// request is required, pass in an empty set, the class will otherwise interpret a null as it should
+	/// encode the request with the field missing.
+	/// </remarks>
 	public CertificationRequestInfo(X500Name subject, global::Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo pkInfo, Asn1Set attributes) {
 		if ((subject == null) || (pkInfo == null)) {
 			throw new System.ArgumentException("Not all mandatory fields set in CertificationRequestInfo generator.");
@@ -74,9 +71,7 @@ public partial class CertificationRequestInfo : Asn1Encodable {
 		this.attributes = attributes;
 	}
 
-	/*
-	 * @deprecated use X500Name method.
-	 */
+	/// <remarks>Deprecated. use X500Name method.</remarks>
 	public CertificationRequestInfo(X509Name subject, global::Org.BouncyCastle.Asn1.X509.SubjectPublicKeyInfo pkInfo, Asn1Set attributes) : this(X500Name.GetInstance(subject.ToAsn1Object()), pkInfo, attributes) {
 	}
 
@@ -92,7 +87,7 @@ public partial class CertificationRequestInfo : Asn1Encodable {
 		// as optional.
 		//
 		if (seq.Count > 3) {
-			Asn1TaggedObject tagobj = Asn1TaggedObject.GetInstance(seq.GetObjectAt(3), IBerTags.CONTEXT_SPECIFIC, 0);
+			Asn1TaggedObject tagobj = Asn1TaggedObject.GetInstance(seq.GetObjectAt(3), IBerTags.ContextSpecific, 0);
 			attributes = Asn1Set.GetInstance(tagobj, false);
 		}
 		ValidateAttributes(attributes);
@@ -142,7 +137,7 @@ public partial class CertificationRequestInfo : Asn1Encodable {
 		}
 		for (Enumeration<object> en = attributes.GetObjects(); en.HasMoreElements(); ) {
 			Attribute attr = Attribute.GetInstance(en.NextElement());
-			if (attr.GetAttrType().Equals(PkcsObjectIdentifiers.Pkcs9AtChallengePassword)) {
+			if (attr.GetAttrType().Equals(IPkcsObjectIdentifiers.Pkcs9AtChallengePassword)) {
 				if (attr.GetAttrValues().Count != 1) {
 					throw new System.ArgumentException("challengePassword attribute must have one value");
 				}

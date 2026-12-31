@@ -8,13 +8,13 @@ namespace Org.BouncyCastle.Cms
 {
     /// <summary>A class representing null or absent content.</summary>
     public sealed class CmsAbsentContent
-        : CmsTypedData, CmsReadable
+        : ICmsTypedData, ICmsReadable
     {
         private readonly DerObjectIdentifier m_contentType;
 
         /// <summary>Create absent content of type <c>data</c>.</summary>
         public CmsAbsentContent()
-            : this(CmsObjectIdentifiers.Data)
+            : this(ICmsObjectIdentifiers.Data)
         {
         }
 
@@ -27,7 +27,7 @@ namespace Org.BouncyCastle.Cms
         }
 
         /// <summary>Return null, as there is no content.</summary>
-        public Stream GetInputStream() => null;
+        public Stream InputStream => null;
 
         /// <summary>Do nothing, as there is no content.</summary>
         /// <param name="outStream">The stream, which is not written to.</param>
