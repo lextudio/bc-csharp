@@ -14,21 +14,25 @@
     <Tests>$(MSBuildThisFileDirectory)../../crypto/test/</Tests>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(Tests)src/**/*.cs" Exclude="$(Tests)src/**/examples/**/*.cs" />
     <EmbeddedResource Include="$(Tests)data/**/*.*" Exclude="$(Tests)data/**/README.txt" LinkBase="data" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="5.2.0" />
   </ItemGroup>
+  <!-- Tests of the C# library that the generated one does not take as they are; convert.ps1 and gen/keep read this list -->
+  <ItemGroup>
+    <!-- These look into classes that are other ones here, or not here -->
+    <LeftOut Include="$(Tests)src/crypto/signers/slhdsa/test/SlhDsaEngineTest.cs;$(Tests)src/crypto/signers/slhdsa/test/WotsPlusTest.cs;$(Tests)src/crypto/test/ChaCha7539CounterLimitTest.cs;$(Tests)src/math/raw/test/InterleaveTest.cs;$(Tests)src/math/binpoly/test/BinPolyTest.cs" />
+    <!-- With small changes, which README.md explains -->
+    <LeftOut Include="$(Tests)src/tls/crypto/test/BcTlsCryptoTest.cs;$(Tests)src/tls/test/AbstractTlsServerResetTest.cs;$(Tests)src/openssl/test/ReaderTest.cs;$(Tests)src/openpgp/test/PGPSignatureTest.cs" />
+  </ItemGroup>
   <ItemGroup Condition="'$(Library)' == 'published'">
+    <Compile Include="$(Tests)src/**/*.cs" Exclude="$(Tests)src/**/examples/**/*.cs" />
     <ProjectReference Include="../gen/published/published.csproj" />
   </ItemGroup>
+  <!-- The tests in the ways of C#, from convert.ps1: those of the C# library, some with small changes, and our own -->
   <ItemGroup Condition="'$(Library)' != 'published'">
-    <!-- These look into classes that are other ones here, or not here -->
-    <Compile Remove="$(Tests)src/crypto/signers/slhdsa/test/SlhDsaEngineTest.cs;$(Tests)src/crypto/signers/slhdsa/test/WotsPlusTest.cs;$(Tests)src/crypto/test/ChaCha7539CounterLimitTest.cs;$(Tests)src/math/raw/test/InterleaveTest.cs;$(Tests)src/math/binpoly/test/BinPolyTest.cs" />
-    <!-- With small changes, which README.md explains -->
-    <Compile Remove="$(Tests)src/tls/crypto/test/BcTlsCryptoTest.cs;$(Tests)src/tls/test/AbstractTlsServerResetTest.cs;$(Tests)src/openssl/test/ReaderTest.cs;$(Tests)src/openpgp/test/PGPSignatureTest.cs" />
-    <Compile Include="*.cs" />
+    <Compile Include="../styled/test/**/*.cs" />
     <ProjectReference Include="../BouncyCastle.Cryptography.csproj" />
   </ItemGroup>
 </Project>

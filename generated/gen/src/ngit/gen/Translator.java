@@ -24,6 +24,9 @@ public final class Translator {
 			+ "finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref return sbyte sealed "
 			+ "short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using virtual void volatile while").split(" "));
 
+	/** Whether Javadoc becomes the XML documentation of C#; -Dstyle.off=XmlDocs leaves it as a comment. */
+	private static final boolean XML_DOCS = !System.getProperty("style.off", "").contains("XmlDocs");
+
 	static {
 		String[] types = {"java.lang.Object", "object", "java.lang.Void", "object", "java.lang.String", "string", "java.lang.Class", "System.Type", "java.lang.Throwable", "System.Exception",
 				"java.lang.Exception", "System.Exception", "java.lang.RuntimeException", "System.Exception", "java.lang.Error", "System.Exception", "java.lang.OutOfMemoryError", "System.OutOfMemoryException",
@@ -78,6 +81,7 @@ public final class Translator {
 		ASTParser parser = ASTParser.newParser(AST.getJLSLatest());
 		Map<String, String> options = JavaCore.getOptions();
 		JavaCore.setComplianceOptions(JavaCore.VERSION_25, options);
+		options.put(JavaCore.COMPILER_DOC_COMMENT_SUPPORT, JavaCore.ENABLED);
 		parser.setCompilerOptions(options);
 		parser.setEnvironment(classPath, new String[] {source.toString()}, new String[] {"UTF-8"}, true);
 		parser.setResolveBindings(true);
@@ -665,11 +669,51 @@ public final class Translator {
 			for (Iterator<Comment> i = comments.subMap(from, true, to, false).values().iterator(); i.hasNext(); ) {
 				Comment comment = i.next();
 				String text = source.substring(comment.getStartPosition(), comment.getStartPosition() + comment.getLength());
+				i.remove();
+				if (XML_DOCS && comment instanceof Javadoc doc && doc.getParent() instanceof BodyDeclaration declaration) {
+					all.append(documentation(text, declaration));
+					continue;
+				}
 				if (text.startsWith("/**") && text.length() > 4) text = "/*" + text.substring(3);
 				all.append(text.lines().map(l -> l.strip()).map(l -> l.startsWith("*") ? " " + l : l).collect(Collectors.joining("\n"))).append("\n");
-				i.remove();
 			}
 			return all.toString();
+		}
+
+		private String documentation(String text, BodyDeclaration declaration) {
+			Map<String, IBinding> named = new HashMap<>();
+			if (declaration.getJavadoc() != null) declaration.getJavadoc().accept(new ASTVisitor(true) {
+				@Override
+				public void preVisit(ASTNode node) {
+					IBinding binding = node instanceof Name name ? name.resolveBinding() : node instanceof MethodRef ref ? ref.resolveBinding() : node instanceof MemberRef member ? member.resolveBinding() : null;
+					if (binding != null) named.putIfAbsent(source.substring(node.getStartPosition(), node.getStartPosition() + node.getLength()).replaceAll("\\s*\n\\s*\\*?\\s*", " "), binding);
+				}
+			});
+			List<String> parameters = new ArrayList<>(), typeParameters = new ArrayList<>();
+			boolean returns = false;
+			if (declaration instanceof MethodDeclaration m) {
+				for (Object p : m.parameters()) parameters.add(((SingleVariableDeclaration) p).getName().getIdentifier());
+				for (Object p : m.typeParameters()) typeParameters.add(((TypeParameter) p).getName().getIdentifier());
+				returns = !m.isConstructor() && m.getReturnType2() != null && !m.getReturnType2().toString().equals("void");
+			} else if (declaration instanceof TypeDeclaration type) {
+				for (Object p : type.typeParameters()) typeParameters.add(((TypeParameter) p).getName().getIdentifier());
+			}
+			return XmlDocs.render(text, new XmlDocs.Member(parameters, typeParameters, returns, false, reference -> cref(named.get(reference))));
+		}
+
+		/** What a cref of C# names the thing by, or null if it is not one of ours that others see. */
+		private String cref(IBinding binding) {
+			ITypeBinding type = binding instanceof ITypeBinding t ? t : binding instanceof IMethodBinding m ? m.getDeclaringClass() : binding instanceof IVariableBinding v && v.isField() ? v.getDeclaringClass() : null;
+			if (type == null || type.isTypeVariable() || type.isArray() || type.isPrimitive() || type.isLocal() || type.isAnonymous() || type.isRecovered()) return null;
+			ITypeBinding declaration = type.getTypeDeclaration();
+			if (!declaration.isFromSource() || Modifier.isPrivate(declaration.getModifiers()) || Modifier.isPrivate(binding.getModifiers())) return null;
+			if (!(binding instanceof ITypeBinding) && !Modifier.isPublic(binding.getModifiers()) && !Modifier.isProtected(binding.getModifiers()) && !declaration.isInterface()) return null;
+			String name = type(declaration.getErasure()).replaceAll("<.*?>+", "");
+			// The static members of a generic type are in a class without type parameters.
+			if (declaration.getTypeParameters().length > 0 && (binding instanceof ITypeBinding || !Modifier.isStatic(binding.getModifiers()))) name += "{" + Arrays.stream(declaration.getTypeParameters()).map(ITypeBinding::getName).collect(Collectors.joining(",")) + "}";
+			if (binding instanceof IMethodBinding method) return method.isConstructor() ? name : name + "." + methodName(method.getMethodDeclaration());
+			if (binding instanceof IVariableBinding field) return name + "." + identifier(fieldName(field));
+			return name;
 		}
 
 		private RuntimeException unknown(ASTNode node) {

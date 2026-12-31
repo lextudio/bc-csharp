@@ -1,14 +1,16 @@
 #!/usr/bin/env pwsh
-# Generates src/ and kept/: the Java library as C#, with the names and types of the C# library in crypto/src, and what only that one has.
+# Generates src/ and kept/: the Java library as C#, with the names and types of the C# library in crypto/src, and what only that one has. The last
+# step gives these, and in styled/ the code written by hand and the tests, the ways of C#.
 # Needs git, a JDK 25 and the .NET SDK 11.
 #
 #   generated/convert.ps1              everything
 #   generated/convert.ps1 -From net    only the last steps, after a change of gen/edits-net.txt, gen/edits-kept.txt or own/
 #   generated/convert.ps1 -Test        also runs the converted tests of the Java library
+#   generated/convert.ps1 -NoStyle Properties,Constants,Interfaces     leaves these styles out; all are on by default
 #
 # gen/sources.json names the commit of the Java library, its folders, what is left out, and the Java parser of Eclipse, from Maven Central.
 # gen/bc-java.patch holds the changes of the Java sources. The work is done in gen/work. README.md has the rest.
-param([ValidateSet('java', 'net')][string]$From = 'java', [switch]$Test)
+param([ValidateSet('java', 'net')][string]$From = 'java', [switch]$Test, [ValidateSet('XmlDocs', 'Properties', 'Constants', 'Interfaces')][string[]]$NoStyle = @())
 $ErrorActionPreference = 'Stop'
 $gen = "$PSScriptRoot/gen"
 $work = "$gen/work"
@@ -38,6 +40,7 @@ function Invoke-Tool([string]$tool) { Invoke-Program dotnet "$gen/$tool/bin/Rele
 [void][IO.Directory]::CreateDirectory($work)
 Build-Project "$gen/tool"
 Build-Project "$gen/keep"
+Build-Project "$gen/style"
 
 if ($From -eq 'java') {
     Write-Host 'The C# library'
@@ -94,7 +97,7 @@ if ($From -eq 'java') {
         if ([IO.File]::ReadAllText("$work/names.tsv") -ceq $before) { break }
     }
     Clear-Folder "$work/cs"
-    Invoke-Program java '-Xmx8g' "-Dnames=$work/names.tsv" '-cp' $classPath ngit.gen.Translator $java "$work/cs"
+    Invoke-Program java '-Xmx8g' "-Dnames=$work/names.tsv" "-Dstyle.off=$($NoStyle -join ',')" '-cp' $classPath ngit.gen.Translator $java "$work/cs"
     Invoke-Tool tool edit "$gen/edits-java.txt" "$work/cs/org/bouncycastle"
 }
 
@@ -106,8 +109,11 @@ if ($Test) {
     Get-Content "$work/javatest.txt" | Where-Object { $_ -notlike 'ok *' } | Out-Host
 }
 
-$src = "$PSScriptRoot/src"
+# Up to the last step everything has the names of the published C# library.
+$plain = "$work/plain"
+$src = "$plain/src"
 Clear-Folder $src
+Clear-Folder "$plain/kept"
 $converted = "$work/cs/org/bouncycastle"
 foreach ($file in Get-Files $converted '*.cs') {
     $path = [IO.Path]::GetRelativePath($converted, $file).Replace('\', '/')
@@ -119,12 +125,37 @@ Invoke-Tool tool causes $src
 Invoke-Tool tool constants "$work/published.txt" $src
 
 Write-Host 'What only the C# library has'
-Invoke-Tool keep "$PSScriptRoot/../crypto/src" "$PSScriptRoot/kept" $gen $work $src "$PSScriptRoot/own" "$PSScriptRoot/sharpen"
+Invoke-Tool keep "$PSScriptRoot/../crypto/src" "$plain/kept" $gen $work $src "$PSScriptRoot/own" "$PSScriptRoot/sharpen"
 $open = [IO.File]::ReadAllLines("$work/kept.open.txt")
 if ($open) { $open | Select-Object -First 40 | Out-Host; throw "$($open.Length) errors are left, see $work/kept.open.txt." }
 # Of these the C# library has the better one
 foreach ($file in [IO.File]::ReadAllLines("$work/kept.left.txt")) { [IO.File]::Delete($file) }
 
-Build-Project "$PSScriptRoot/BouncyCastle.Cryptography.csproj"
-Invoke-Tool tool surface "$PSScriptRoot/bin/Release/net11.0/BouncyCastle.Cryptography.dll" "$work/made.txt"
+# The interface is compared with that of the C# library before the names change.
+Invoke-Program dotnet build "$PSScriptRoot/BouncyCastle.Cryptography.csproj" '-c' 'Release' '-nologo' '-v:q' '-clp:NoSummary' "-p:Code=$plain/" '-p:Own=own/' "-p:OutDir=$plain/bin/"
+Invoke-Tool tool surface "$plain/bin/BouncyCastle.Cryptography.dll" "$work/made.txt"
 Invoke-Tool tool compare "$work/published.txt" "$work/made.txt" "$work/differences.txt"
+
+Write-Host 'The ways of C#'
+foreach ($folder in "$PSScriptRoot/src", "$PSScriptRoot/kept", "$PSScriptRoot/styled") { Clear-Folder $folder }
+function Copy-Sources([string]$from, [string]$to, [string[]]$without = @()) {
+    foreach ($file in Get-Files $from '*.cs') {
+        $path = [IO.Path]::GetRelativePath($from, $file).Replace('\', '/')
+        if ($path -notin $without -and $path -notmatch '(^|/)examples/') { Copy-File $file "$to/$path" }
+    }
+}
+Copy-Sources $src "$PSScriptRoot/src"
+Copy-Sources "$plain/kept" "$PSScriptRoot/kept"
+Copy-Sources "$PSScriptRoot/own" "$PSScriptRoot/styled/own"
+# The tests of the C# library, without those that the test project leaves out
+$tests = "$PSScriptRoot/test/BouncyCastle.Crypto.Tests.csproj"
+$project = [xml][IO.File]::ReadAllText($tests)
+$without = $project.SelectNodes('//LeftOut').ForEach({ $_.Include -split ';' }) -replace '^\$\(Tests\)src/'
+Copy-Sources "$PSScriptRoot/../crypto/test/src" "$PSScriptRoot/styled/test/src" $without
+foreach ($file in [IO.Directory]::GetFiles("$PSScriptRoot/test", '*.cs')) { Copy-File $file "$PSScriptRoot/styled/test/$([IO.Path]::GetFileName($file))" }
+# The tests are renamed with the library, and for that their test framework is needed.
+Invoke-Program dotnet restore $tests '-v:q'
+$version = $project.SelectSingleNode("//PackageReference[@Include='NUnit']").Version
+$nunit = "$((dotnet msbuild $tests '-getProperty:NuGetPackageRoot').Trim())/nunit/$version/lib/netstandard2.0/nunit.framework.dll"
+Invoke-Tool style "$PSScriptRoot/src" "$PSScriptRoot/kept" "$PSScriptRoot/styled/own" "$PSScriptRoot/sharpen" '-t' "$PSScriptRoot/styled/test" '-off' ($NoStyle -join ',') '-r' $nunit
+Build-Project "$PSScriptRoot/BouncyCastle.Cryptography.csproj"

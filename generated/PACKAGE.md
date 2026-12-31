@@ -1,7 +1,8 @@
 # LeXtudio.BouncyCastle.Cryptography
 
 An unofficial build of [Bouncy Castle for .NET](https://github.com/bcgit/bc-csharp) for .NET 11. A program converts most of its code from
-[bc-java](https://github.com/bcgit/bc-java); the names and types are those of `BouncyCastle.Cryptography`. LeXtudio makes it for
+[bc-java](https://github.com/bcgit/bc-java); the types are those of `BouncyCastle.Cryptography`, with the ways of C#: `publicKey.Algorithm` instead of
+`publicKey.GetAlgorithm()`, `SignatureScheme.RsaPkcs1Sha256`, and interfaces that begin with `I`. LeXtudio makes it for
 [NGit](https://github.com/lextudio/ngit). The Legion of the Bouncy Castle neither makes nor supports it: for anything else take their package,
 and report problems with this one at <https://github.com/lextudio/bc-csharp>.
 
@@ -9,16 +10,13 @@ This is a preview, and nobody has audited it.
 
 ## Use it
 
-The assembly has the name, the version and the key of `BouncyCastle.Cryptography`, so libraries compiled against that one, SSH.NET among others,
-run with this one. When such a library brings the original package along, the build takes the file with the higher version, which is this one up to
-version 2.8.0 of the original. To be sure, leave the files of the original out:
-
 ```xml
-<PackageReference Include="LeXtudio.BouncyCastle.Cryptography" Version="2.8.0-preview.1" />
-<PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" ExcludeAssets="all" />
+<PackageReference Include="LeXtudio.BouncyCastle.Cryptography" Version="2.8.0-preview.2" />
 ```
 
-Not all of the interface is the same.
+It does not stand in for `BouncyCastle.Cryptography`. A library compiled against that one, SSH.NET among others, does not run with this one, although
+the assembly has the same name: do not use both in one program.
+
 [The README of the generator](https://github.com/lextudio/bc-csharp/blob/generated/generated/README.md) says what differs, which tests pass, and which algorithms are slower.
 
 ## Licence

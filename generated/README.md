@@ -1,16 +1,18 @@
 # Bouncy Castle for .NET, generated from the Java library
 
 This folder holds a version of `BouncyCastle.Cryptography` whose code is converted from
-[bc-java](https://github.com/bcgit/bc-java) by a program, with the names and types that the C# library in `crypto/src` has.
+[bc-java](https://github.com/bcgit/bc-java) by a program. It first has the names and types of the C# library in `crypto/src`, and is then given the
+[ways of C#](#the-ways-of-c): properties, `Sha256`-style constants and `I` before interfaces.
 It is an experiment. `crypto/src` stays as it is: the generator reads it.
 
 | Folder | What it is |
 |---|---|
 | `src` | Converted from Java. Never edited by hand. |
 | `kept` | What only the C# library has, taken from `crypto/src`: whole types, and members of converted types. Never edited by hand. |
-| `own` | Written by hand: the parts of the C# interface that neither of the two gives. |
+| `own` | Written by hand: the parts of the C# interface that neither of the two gives. It has the names of the C# library; what is compiled is in `styled`. |
+| `styled` | `own` and the tests with the names that `src` and `kept` have. Never edited by hand. |
 | `sharpen` | The part of the Java class library that the converted code uses, in C#, as `Org.BouncyCastle.Sharpen`. |
-| `gen` | The generator: the converter in Java, two tools in C#, and the lists of names and corrections. |
+| `gen` | The generator: the converter in Java, three tools in C#, and the lists of names and corrections. |
 | `test` | Runs the tests in `crypto/test` on the generated library. |
 
 ## Generate it
@@ -30,7 +32,23 @@ The steps:
 4. `gen/edits-net.txt` makes the exceptions and checks those of the C# library, and a tool turns constants into fields where that one has fields.
 5. Another tool takes from `crypto/src` what the converted code lacks, compiles both together, and takes out again what does not compile
    and what nobody uses.
-   `gen/edits-kept.txt` corrects it. At the end the interface is compared with that of the C# library; `gen/work/differences.txt` lists what differs.
+   `gen/edits-kept.txt` corrects it. Then the interface is compared with that of the C# library; `gen/work/differences.txt` lists what differs.
+6. A last tool gives the library and its tests the ways of C#.
+
+## The ways of C#
+
+Each is on by default; `convert.ps1 -NoStyle Properties,Constants` leaves some out.
+
+| Style | What it does |
+|---|---|
+| `XmlDocs` | Javadoc becomes the XML documentation that editors show (step 3). |
+| `Properties` | `GetX()`, `IsX()` and `SetX(v)` become the property `X`, unless a call moves something on or the name is taken. |
+| `Constants` | `MAX_VALUE` becomes `MaxValue`. |
+| `Interfaces` | The names of interfaces begin with `I`. |
+
+The last three are one tool, `gen/style`, which renames what others see in the compiled code of the library, the tests and the code written by hand
+together. A name that does not compile keeps the old one, and a name that stands alone must mean what it meant before. The support library in `sharpen`
+keeps its names. Text in comments keeps the old names too, except for what documentation refers to.
 
 ## What is converted
 
@@ -85,17 +103,16 @@ they ask for something that only Java has, while the tests of the C# library for
 
     pwsh generated/pack.ps1
 
-makes `LeXtudio.BouncyCastle.Cryptography`. Its assembly has the name, the version and the key of the C# library, so that what was compiled against that one
-runs with it. `PACKAGE.md` is its description. The workflow `generated.yml` tests this branch on Linux, and publishes the package to GitHub Packages when a tag
+makes `LeXtudio.BouncyCastle.Cryptography`. Its assembly has the name, the version and the key of the C# library, but with the ways of C# the names of
+many members are others, so that what was compiled against that one does **not** run with it. `PACKAGE.md` is its description. The workflow `generated.yml` tests this branch on Linux, and publishes the package to GitHub Packages when a tag
 `v<version>` is pushed.
 
 ## Limits
 
-- 93 % of the constructors, 95 % of the methods, 98 % of the properties and 96 % of the fields are the same as in the C# library.
+- Before the ways of C#, 93 % of the constructors, 95 % of the methods, 98 % of the properties and 96 % of the fields are the same as in the C# library.
 - .NET 11 only. The converted interfaces have methods with a body, so .NET Framework and .NET Standard 2.0 are not possible.
 - `Org.BouncyCastle.Sharpen.InputStream` and `Org.BouncyCastle.Sharpen.OutputStream` are base classes of public streams. They are streams of .NET as well.
-- A program compiled against the C# library finds only the members that are the same. All that SSH.NET 2026.0.1 uses are there. Twelve constants of
-  `Tls.SignatureScheme` whose names begin with `DRAFT_slhdsa` are fields in the C# library, which such a program does not find.
+- A program or library compiled against the C# library, SSH.NET among them, needs that library.
 - The support library looks into types at run time, so the package does not say that it can be trimmed, as the C# library does.
 - `own/Interfaces.cs` connects methods that only one of the libraries has in an interface. A class of your own has to implement one of each pair, such as
   `Stream` or `GetOutputStream()` of `TlsStreamVerifier`; the compiler does not ask for it, and with neither the call never ends. `BcChaCha20Poly1305` (internal)

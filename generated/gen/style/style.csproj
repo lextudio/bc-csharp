@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>preview</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <NoWarn>$(NoWarn);CS8632</NoWarn>
+    <!-- The compiler of the SDK itself, so that no package is needed -->
+    <CompilerFolder>$(NetCoreTargetingPackRoot)/../sdk/$(NETCoreSdkVersion)/Roslyn/bincore</CompilerFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(CompilerFolder)/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="$(CompilerFolder)/Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+</Project>
