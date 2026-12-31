@@ -44,7 +44,7 @@ public partial class Sm9EncMasterPublicKeyParameters : AsymmetricKeyParameter {
 	/// <summary>
 	/// The public key of the user identified by <c>identity</c> under an explicit hid -
 	/// use when the KGC's published hid differs from the encryption default
-	/// <see cref="Sm9EncMasterPrivateKeyParameters.HID"/>. Any one byte is a legal hid;
+	/// <see cref="Sm9EncMasterPrivateKeyParameters.Hid"/>. Any one byte is a legal hid;
 	/// <c>0x03</c> and <c>0x02</c> are the values the GM/T 0044 worked examples
 	/// publish for the encryption and key-exchange functions.
 	/// </summary>
@@ -63,7 +63,7 @@ public partial class Sm9EncMasterPublicKeyParameters : AsymmetricKeyParameter {
 	/// using the encryption hid (0x03).
 	/// </summary>
 	public virtual ECPoint RecipientPoint(byte[] identity) {
-		return RecipientPoint(identity, Sm9EncMasterPrivateKeyParameters.HID);
+		return RecipientPoint(identity, Sm9EncMasterPrivateKeyParameters.Hid);
 	}
 
 	/// <summary>
@@ -157,8 +157,10 @@ public partial class Sm9EncMasterPublicKeyParameters : AsymmetricKeyParameter {
 	/// The master public key point P_pub-e of G1 in uncompressed form
 	/// (0x04 || x || y, 65 bytes).
 	/// </summary>
-	public virtual byte[] GetEncoded() {
-		return pPube.GetEncoded(false);
+	public virtual byte[] Encoded {
+		get {
+			return pPube.GetEncoded(false);
+		}
 	}
 
 	public static Sm9EncMasterPublicKeyParameters FromEncoded(byte[] enc) {

@@ -81,8 +81,10 @@ public partial class ParSet : Asn1Encodable {
 		}
 	}
 
-	public virtual int[] GetH() {
-		return Arrays.Clone(h);
+	public virtual int[] H {
+		get {
+			return Arrays.Clone(h);
+		}
 	}
 
 	public virtual int[] W {

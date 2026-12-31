@@ -64,44 +64,64 @@ public partial class X509CertificateStructure_ : Asn1Encodable, IX509ObjectIdent
 		}
 	}
 
-	public virtual int GetVersion() {
-		return tbsCert.GetVersion();
+	public virtual int Version {
+		get {
+			return tbsCert.Version;
+		}
 	}
 
-	public virtual DerInteger GetSerialNumber() {
-		return tbsCert.GetSerialNumber();
+	public virtual DerInteger SerialNumber {
+		get {
+			return tbsCert.SerialNumber;
+		}
 	}
 
-	public virtual X500Name GetIssuer() {
-		return tbsCert.GetIssuer();
+	public virtual X500Name Issuer {
+		get {
+			return tbsCert.Issuer;
+		}
 	}
 
-	public virtual Validity GetValidity() {
-		return tbsCert.GetValidity();
+	public virtual Validity Validity {
+		get {
+			return tbsCert.Validity;
+		}
 	}
 
-	public virtual Time GetStartDate() {
-		return tbsCert.StartDate;
+	public virtual Time StartDate {
+		get {
+			return tbsCert.StartDate;
+		}
 	}
 
-	public virtual Time GetEndDate() {
-		return tbsCert.EndDate;
+	public virtual Time EndDate {
+		get {
+			return tbsCert.EndDate;
+		}
 	}
 
-	public virtual X500Name GetSubject() {
-		return tbsCert.GetSubject();
+	public virtual X500Name Subject {
+		get {
+			return tbsCert.Subject;
+		}
 	}
 
-	public virtual SubjectPublicKeyInfo GetSubjectPublicKeyInfo() {
-		return tbsCert.SubjectPublicKeyInfo;
+	public virtual SubjectPublicKeyInfo SubjectPublicKeyInfo {
+		get {
+			return tbsCert.SubjectPublicKeyInfo;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetSignatureAlgorithm() {
-		return sigAlgId;
+	public virtual AlgorithmIdentifier SignatureAlgorithm {
+		get {
+			return sigAlgId;
+		}
 	}
 
-	public virtual DerBitString GetSignature() {
-		return sig;
+	public virtual DerBitString Signature {
+		get {
+			return sig;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

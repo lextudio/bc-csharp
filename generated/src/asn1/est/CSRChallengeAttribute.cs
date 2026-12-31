@@ -56,23 +56,27 @@ public abstract partial class CsrChallengeAttribute : Asn1Encodable {
 	}
 
 	/// <summary>Return the value as a <see cref="DirectoryString"/>.</summary>
-	public virtual DirectoryString GetValue() {
-		return value;
+	public virtual DirectoryString Value {
+		get {
+			return value;
+		}
 	}
 
 	/// <summary>
 	/// Return the value as a Java <c>String</c>, decoded from whichever
 	/// underlying <c>DirectoryString</c> encoding was used.
 	/// </summary>
-	public virtual string GetString() {
-		return value.String;
+	public virtual string String {
+		get {
+			return value.String;
+		}
 	}
 
 	/// <summary>
 	/// The attribute-type OID for this RFC 7894 attribute. Used by
 	/// <see cref="CsrChallengeAttribute.ToAttribute"/> to wrap the value in a PKCS#9 <see cref="Attribute"/>.
 	/// </summary>
-	protected abstract DerObjectIdentifier GetAttrType();
+	protected abstract DerObjectIdentifier AttrType { get; }
 
 	/// <summary>
 	/// Wrap this value in a PKCS#9 <see cref="Attribute"/> carrying the RFC 7894 OID,
@@ -81,7 +85,7 @@ public abstract partial class CsrChallengeAttribute : Asn1Encodable {
 	/// </summary>
 	/// <returns>an <c>Attribute</c> of the form <c>(oid, {value})</c>.</returns>
 	public virtual Attribute ToAttribute() {
-		return new Attribute(GetAttrType(), new DerSet(value));
+		return new Attribute(AttrType, new DerSet(value));
 	}
 
 	/// <summary>
@@ -94,13 +98,13 @@ public abstract partial class CsrChallengeAttribute : Asn1Encodable {
 	///         the expected OID, or the attribute does not carry exactly one value.
 	/// </remarks>
 	internal static Asn1Encodable ExtractValue(Attribute attribute, DerObjectIdentifier expected) {
-		if (!expected.Equals(attribute.GetAttrType())) {
-			throw new System.ArgumentException("attribute is not " + expected + ", got " + attribute.GetAttrType());
+		if (!expected.Equals(attribute.AttrType)) {
+			throw new System.ArgumentException("attribute is not " + expected + ", got " + attribute.AttrType);
 		}
-		if (attribute.GetAttrValues().Count != 1) {
-			throw new System.ArgumentException("RFC 7894 attribute must have exactly one value, got " + attribute.GetAttrValues().Count);
+		if (attribute.AttrValues.Count != 1) {
+			throw new System.ArgumentException("RFC 7894 attribute must have exactly one value, got " + attribute.AttrValues.Count);
 		}
-		return attribute.GetAttrValues().GetObjectAt(0);
+		return attribute.AttrValues.GetObjectAt(0);
 	}
 
 	public override Asn1Object ToAsn1Object() {

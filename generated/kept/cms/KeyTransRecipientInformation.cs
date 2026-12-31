@@ -68,12 +68,12 @@ namespace Org.BouncyCastle.Cms
                 return "RSA//OAEPWITH" + digestName + "ANDMGF1Padding";
             }
 
-            return algOid.GetID();
+            return algOid.ID;
         }
 
         internal KeyParameter UnwrapKey(ICipherParameters key)
         {
-            byte[] encryptedKey = m_info.EncryptedKey.GetOctets();
+            byte[] encryptedKey = m_info.EncryptedKey.Octets;
 
             try
             {

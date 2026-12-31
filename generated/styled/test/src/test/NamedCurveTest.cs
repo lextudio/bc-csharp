@@ -48,7 +48,7 @@ namespace Org.BouncyCastle.Tests
             if (ecP == null)
                 throw new Exception("unknown curve name: " + name);
 
-            return new ECDomainParameters(ecP.Curve, ecP.G, ecP.N, ecP.H, ecP.GetSeed());
+            return new ECDomainParameters(ecP.Curve, ecP.G, ecP.N, ecP.H, ecP.Seed);
         }
 
         public void doTestCurve(

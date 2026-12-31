@@ -17,10 +17,10 @@ public partial class SmaugTkemGenerator : IEncapsulatedSecretGenerator {
 
 	public virtual ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey) {
 		SmaugTPublicKeyParameters key = (SmaugTPublicKeyParameters)recipientKey;
-		SmaugTEngine engine = key.GetParameters().GetEngine();
+		SmaugTEngine engine = key.Parameters.GetEngine();
 		byte[] cipherText = new byte[engine.GetCipherTextBytes()];
 		byte[] sessionKey = new byte[engine.GetSharedSecretBytes()];
-		engine.CryptoKemEnc(cipherText, sessionKey, key.GetPublicKey(), sr);
+		engine.CryptoKemEnc(cipherText, sessionKey, key.PublicKey, sr);
 		return new SecretWithEncapsulationImpl(sessionKey, cipherText);
 	}
 }

@@ -36,12 +36,14 @@ public partial class IdeaCbcPar : Asn1Encodable {
 		}
 	}
 
-	public virtual byte[] GetIV() {
-		if (iv != null) {
-			return Arrays.Clone(iv.GetOctets());
-		}
-		else {
-			return null;
+	public virtual byte[] IV {
+		get {
+			if (iv != null) {
+				return Arrays.Clone(iv.Octets);
+			}
+			else {
+				return null;
+			}
 		}
 	}
 

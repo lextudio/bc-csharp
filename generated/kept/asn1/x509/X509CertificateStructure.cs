@@ -34,6 +34,6 @@ namespace Org.BouncyCastle.Asn1.X509
             new X509CertificateStructure(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
 
         /// <summary>Return the signature octets.</summary>
-        public byte[] GetSignatureOctets() => sig.Octets;
+        public byte[] SignatureOctets => sig.Octets;
     }
 }

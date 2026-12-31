@@ -84,7 +84,7 @@ namespace Org.BouncyCastle.Tsp
                             byte[] expectedDigest = DigestUtilities.CalculateDigest(tstInfo.HashAlgorithm,
                                 signerInfo.Signature);
 
-                            if (!Arrays.FixedTimeEquals(expectedDigest, tstInfo.MessageImprintDigest.GetOctets()))
+                            if (!Arrays.FixedTimeEquals(expectedDigest, tstInfo.MessageImprintDigest.Octets))
                                 throw new TspValidationException("Incorrect digest in message imprint");
 
                             timestamps.Add(timeStampToken);

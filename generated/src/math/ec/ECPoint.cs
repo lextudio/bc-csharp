@@ -567,7 +567,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 
 	public override ECFieldElement GetZCoord(int index) {
 		if (index == 1 && ECCurve.CoordJacobianModified == this.CurveCoordinateSystem) {
-			return GetJacobianModifiedW();
+			return JacobianModifiedW;
 		}
 		return base.GetZCoord(index);
 	}
@@ -982,7 +982,7 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 				W1 = CalculateJacobianModifiedW(Z1, null);
 				break;
 			case ECCurve.CoordJacobianModified:
-				W1 = GetJacobianModifiedW();
+				W1 = JacobianModifiedW;
 				break;
 			default:
 				throw new System.InvalidOperationException("unsupported coordinate system");
@@ -1081,20 +1081,22 @@ public partial class FpPoint : global::Org.BouncyCastle.Math.EC.AbstractFpPoint 
 		return W;
 	}
 
-	protected virtual ECFieldElement GetJacobianModifiedW() {
-		ECFieldElement W = this.m_zs[1];
-		if (W == null) {
-			// NOTE: Rarely, twicePlus will result in the need for a lazy W1 calculation here
-			this.m_zs[1] = W = CalculateJacobianModifiedW(this.m_zs[0], null);
+	protected virtual ECFieldElement JacobianModifiedW {
+		get {
+			ECFieldElement W = this.m_zs[1];
+			if (W == null) {
+				// NOTE: Rarely, twicePlus will result in the need for a lazy W1 calculation here
+				this.m_zs[1] = W = CalculateJacobianModifiedW(this.m_zs[0], null);
+			}
+			return W;
 		}
-		return W;
 	}
 
 	protected virtual global::Org.BouncyCastle.Math.EC.FpPoint TwiceJacobianModified(bool calculateW) {
 		ECFieldElement X1 = this.m_x;
 		ECFieldElement Y1 = this.m_y;
 		ECFieldElement Z1 = this.m_zs[0];
-		ECFieldElement W1 = GetJacobianModifiedW();
+		ECFieldElement W1 = JacobianModifiedW;
 		ECFieldElement X1Squared = X1.Square();
 		ECFieldElement M = Three(X1Squared).Add(W1);
 		ECFieldElement _2Y1 = Two(Y1);

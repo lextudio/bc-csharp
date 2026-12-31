@@ -35,12 +35,16 @@ public partial class Sm9SigPrivateKeyParameters : AsymmetricKeyParameter, Destro
 		this.identity = Arrays.Clone(identity);
 	}
 
-	public virtual ECPoint GetPrivatePoint() {
-		return CheckedDs();
+	public virtual ECPoint PrivatePoint {
+		get {
+			return CheckedDs();
+		}
 	}
 
-	public virtual Sm9SigMasterPublicKeyParameters GetMasterPublicKey() {
-		return masterPublicKey;
+	public virtual Sm9SigMasterPublicKeyParameters MasterPublicKey {
+		get {
+			return masterPublicKey;
+		}
 	}
 
 	/// <summary>
@@ -49,12 +53,14 @@ public partial class Sm9SigPrivateKeyParameters : AsymmetricKeyParameter, Destro
 	/// already written does not order the reader after the flag, so an unsynchronized copy could
 	/// return a partly zeroed identity with the flag still reading false.
 	/// </summary>
-	public virtual byte[] GetIdentity() {
-		lock (this) {
-			if (destroyed) {
-				throw new System.InvalidOperationException("key destroyed");
+	public virtual byte[] Identity {
+		get {
+			lock (this) {
+				if (destroyed) {
+					throw new System.InvalidOperationException("key destroyed");
+				}
+				return Arrays.Clone(identity);
 			}
-			return Arrays.Clone(identity);
 		}
 	}
 
@@ -64,8 +70,10 @@ public partial class Sm9SigPrivateKeyParameters : AsymmetricKeyParameter, Destro
 	/// part of this encoding; supply them via <see cref="Sm9SigPrivateKeyParameters.FromEncoded"/> to rebuild
 	/// a usable key.
 	/// </summary>
-	public virtual byte[] GetEncoded() {
-		return CheckedDs().GetEncoded(false);
+	public virtual byte[] Encoded {
+		get {
+			return CheckedDs().GetEncoded(false);
+		}
 	}
 
 	/// <summary>
@@ -73,7 +81,7 @@ public partial class Sm9SigPrivateKeyParameters : AsymmetricKeyParameter, Destro
 	/// and identity it was derived for, which the encoding does not carry. The point is refused
 	/// unless it is a point of G1 other than the point at infinity.
 	/// </summary>
-	/// <param name="enc">the encoding <see cref="Sm9SigPrivateKeyParameters.GetEncoded"/> writes.</param>
+	/// <param name="enc">the encoding <see cref="Sm9SigPrivateKeyParameters.Encoded"/> writes.</param>
 	/// <param name="masterPublicKey">the signature master public key the key was derived under.</param>
 	/// <param name="identity">the identity the key was derived for.</param>
 	/// <returns>the rebuilt key.</returns>
@@ -103,7 +111,7 @@ public partial class Sm9SigPrivateKeyParameters : AsymmetricKeyParameter, Destro
 	// which takes its G1 point to be public, works on a uniformly random point rather than on ds
 	private static Sm9SigPrivateKeyParameters Checked(ECPoint ds, Sm9SigMasterPublicKeyParameters masterPublicKey, byte[] identity) {
 		BigInteger n = Sm9Curve.N;
-		BigInteger h1 = Sm9Sm3.H1(Arrays.Append(identity, Sm9SigMasterPrivateKeyParameters.HID), n);
+		BigInteger h1 = Sm9Sm3.H1(Arrays.Append(identity, Sm9SigMasterPrivateKeyParameters.Hid), n);
 		Sm9g2Point q = Sm9Curve.P2.Multiply(h1).Add(masterPublicKey.PointG2);
 		BigInteger r = BigIntegers.CreateRandomInRange(BigIntegers.One, n.Subtract(BigIntegers.One), CryptoServicesRegistrar.SecureRandom);
 		// q at infinity is the identity no user key can be derived for under this master key
@@ -139,7 +147,7 @@ public partial class Sm9SigPrivateKeyParameters : AsymmetricKeyParameter, Destro
 	/// <remarks>
 	/// As the point's coordinates are immutable they cannot be zeroized in place;
 	/// destruction drops the reference and marks the key destroyed, after which
-	/// <see cref="Sm9SigPrivateKeyParameters.GetPrivatePoint"/>, <see cref="Sm9SigPrivateKeyParameters.GetEncoded"/> and <see cref="Sm9SigPrivateKeyParameters.GetIdentity"/>
+	/// <see cref="Sm9SigPrivateKeyParameters.PrivatePoint"/>, <see cref="Sm9SigPrivateKeyParameters.Encoded"/> and <see cref="Sm9SigPrivateKeyParameters.Identity"/>
 	/// throw <c>IllegalStateException</c>. The master public key remains available.
 	/// </remarks>
 	public virtual void Destroy() {

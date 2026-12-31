@@ -167,29 +167,29 @@ namespace Org.BouncyCastle.Pkcs
             if (privateKey is X448PrivateKeyParameters x448Key)
             {
                 var algID = new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X448);
-                return new PrivateKeyInfo(algID, new DerOctetString(x448Key.GetEncoded()), attributes,
-                    x448Key.GeneratePublicKey().GetEncoded());
+                return new PrivateKeyInfo(algID, new DerOctetString(x448Key.Encoded), attributes,
+                    x448Key.GeneratePublicKey().Encoded);
             }
 
             if (privateKey is X25519PrivateKeyParameters x25519Key)
             {
                 var algID = new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X25519);
-                return new PrivateKeyInfo(algID, new DerOctetString(x25519Key.GetEncoded()), attributes,
-                    x25519Key.GeneratePublicKey().GetEncoded());
+                return new PrivateKeyInfo(algID, new DerOctetString(x25519Key.Encoded), attributes,
+                    x25519Key.GeneratePublicKey().Encoded);
             }
 
             if (privateKey is Ed448PrivateKeyParameters ed448Key)
             {
                 var algID = new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed448);
-                return new PrivateKeyInfo(algID, new DerOctetString(ed448Key.GetEncoded()), attributes,
-                    ed448Key.GeneratePublicKey().GetEncoded());
+                return new PrivateKeyInfo(algID, new DerOctetString(ed448Key.Encoded), attributes,
+                    ed448Key.GeneratePublicKey().Encoded);
             }
 
             if (privateKey is Ed25519PrivateKeyParameters ed25519Key)
             {
                 var algID = new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed25519);
-                return new PrivateKeyInfo(algID, new DerOctetString(ed25519Key.GetEncoded()), attributes,
-                    ed25519Key.GeneratePublicKey().GetEncoded());
+                return new PrivateKeyInfo(algID, new DerOctetString(ed25519Key.Encoded), attributes,
+                    ed25519Key.GeneratePublicKey().Encoded);
             }
 
             if (privateKey is MLDsaPrivateKeyParameters mlDsaKey)
@@ -234,7 +234,7 @@ namespace Org.BouncyCastle.Pkcs
                 // NOTE: The private key already includes the public key
                 DerBitString publicKey = null;
 
-                return PrivateKeyInfo.Create(algID, new DerOctetString(slhDsaKey.GetEncoded()), attributes, publicKey);
+                return PrivateKeyInfo.Create(algID, new DerOctetString(slhDsaKey.Encoded), attributes, publicKey);
             }
 
             throw new ArgumentException("Class provided is not convertible: " + Platform.GetTypeName(privateKey));
@@ -279,12 +279,12 @@ namespace Org.BouncyCastle.Pkcs
             switch (key.PreferredFormat)
             {
             case MLDsaPrivateKeyParameters.Format.EncodingOnly:
-                return new DerOctetString(key.GetEncoded());
+                return new DerOctetString(key.Encoded);
             case MLDsaPrivateKeyParameters.Format.SeedOnly:
                 return new DerTaggedObject(false, 0, new DerOctetString(key.GetSeed()));
             case MLDsaPrivateKeyParameters.Format.SeedAndEncoding:
             default:
-                return new DerSequence(new DerOctetString(key.GetSeed()), new DerOctetString(key.GetEncoded()));
+                return new DerSequence(new DerOctetString(key.GetSeed()), new DerOctetString(key.Encoded));
             }
         }
 
@@ -293,12 +293,12 @@ namespace Org.BouncyCastle.Pkcs
             switch (key.PreferredFormat)
             {
             case MLKemPrivateKeyParameters.Format.EncodingOnly:
-                return new DerOctetString(key.GetEncoded());
+                return new DerOctetString(key.Encoded);
             case MLKemPrivateKeyParameters.Format.SeedOnly:
                 return new DerTaggedObject(false, 0, new DerOctetString(key.GetSeed()));
             case MLKemPrivateKeyParameters.Format.SeedAndEncoding:
             default:
-                return new DerSequence(new DerOctetString(key.GetSeed()), new DerOctetString(key.GetEncoded()));
+                return new DerSequence(new DerOctetString(key.GetSeed()), new DerOctetString(key.Encoded));
             }
         }
     }

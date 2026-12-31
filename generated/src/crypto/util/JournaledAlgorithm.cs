@@ -71,7 +71,7 @@ public partial class JournaledAlgorithm : IEncodable {
 	private void InitFromEncoding(byte[] encoding, SecureRandom random) {
 		Asn1Sequence seq = Asn1Sequence.GetInstance(encoding);
 		this.algID = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(0));
-		this.journaling = new JournalingSecureRandom(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets(), random);
+		this.journaling = new JournalingSecureRandom(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets, random);
 	}
 
 	public virtual JournalingSecureRandom JournalingSecureRandom {

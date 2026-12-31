@@ -44,13 +44,13 @@ public partial class MqomSigner : IMessageSigner {
 				privKey = (MqomPrivateKeyParameters)param;
 				random = CryptoServicesRegistrar.SecureRandom;
 			}
-			engine = MqomEngine.GetInstance(privKey.GetParameters());
+			engine = MqomEngine.GetInstance(privKey.Parameters);
 		}
 		else {
 			pubKey = (MqomPublicKeyParameters)param;
 			privKey = null;
 			random = null;
-			engine = MqomEngine.GetInstance(pubKey.GetParameters());
+			engine = MqomEngine.GetInstance(pubKey.Parameters);
 		}
 	}
 
@@ -58,18 +58,18 @@ public partial class MqomSigner : IMessageSigner {
 		if (privKey == null) {
 			throw new System.InvalidOperationException("MQOMSigner not initialised for signing");
 		}
-		MqomParameters @params = privKey.GetParameters();
+		MqomParameters @params = privKey.Parameters;
 		byte[] mseed = new byte[@params.SeedSize];
 		byte[] salt = new byte[@params.SaltSize];
 		random.NextBytes(mseed);
 		random.NextBytes(salt);
-		return engine.Sign(privKey.GetEncoded(), message, salt, mseed);
+		return engine.Sign(privKey.Encoded, message, salt, mseed);
 	}
 
 	public virtual bool VerifySignature(byte[] message, byte[] signature) {
 		if (pubKey == null) {
 			throw new System.InvalidOperationException("MQOMSigner not initialised for verification");
 		}
-		return engine.Verify(pubKey.GetEncoded(), message, signature);
+		return engine.Verify(pubKey.Encoded, message, signature);
 	}
 }

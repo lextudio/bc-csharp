@@ -284,7 +284,7 @@ namespace Org.BouncyCastle.Cms
 	            var result = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 	            foreach (var entry in m_digests)
 	            {
-	                result.Add(entry.Key.GetID(), entry.Value);
+	                result.Add(entry.Key.ID, entry.Value);
 	            }
 	            return result;
 	        }

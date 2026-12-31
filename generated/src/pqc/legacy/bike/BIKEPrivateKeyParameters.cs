@@ -41,7 +41,9 @@ public partial class BikePrivateKeyParameters : BikeKeyParameters {
 		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Concatenate(h0, h1, sigma);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Concatenate(h0, h1, sigma);
+		}
 	}
 }

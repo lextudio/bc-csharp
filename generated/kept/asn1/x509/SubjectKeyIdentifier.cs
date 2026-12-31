@@ -70,7 +70,7 @@ namespace Org.BouncyCastle.Asn1.X509
         /// <param name="keyID">The key ID.</param>
         // TODO[api] Rename parameter
         public SubjectKeyIdentifier(Asn1OctetString keyID)
-            : this(keyID.GetOctets())
+            : this(keyID.Octets)
         {
         }
 

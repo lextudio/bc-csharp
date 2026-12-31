@@ -734,13 +734,13 @@ namespace Org.BouncyCastle.Cms.Tests
                 // check content digest
                 //
 
-                Assert.True(gen.GeneratedDigests.TryGetValue(signer.DigestAlgorithmID.Algorithm.GetID(),
+                Assert.True(gen.GeneratedDigests.TryGetValue(signer.DigestAlgorithmID.Algorithm.ID,
                     out var contentDigest));
 
                 AttributeTable table = signer.SignedAttributes;
                 Attribute hash = table[ICmsAttributes.MessageDigest];
 
-                Assert.True(Arrays.AreEqual(contentDigest, ((Asn1OctetString)hash.AttrValues[0]).GetOctets()));
+                Assert.True(Arrays.AreEqual(contentDigest, ((Asn1OctetString)hash.AttrValues[0]).Octets));
             }
 
             c = signers.GetSigners(sid);
@@ -829,13 +829,13 @@ namespace Org.BouncyCastle.Cms.Tests
                 // check content digest
                 //
 
-                Assert.True(gen.GeneratedDigests.TryGetValue(signer.DigestAlgorithmID.Algorithm.GetID(),
+                Assert.True(gen.GeneratedDigests.TryGetValue(signer.DigestAlgorithmID.Algorithm.ID,
                     out var contentDigest));
 
                 AttributeTable table = signer.SignedAttributes;
                 Attribute hash = table[ICmsAttributes.MessageDigest];
 
-                Assert.True(Arrays.AreEqual(contentDigest, ((Asn1OctetString)hash.AttrValues[0]).GetOctets()));
+                Assert.True(Arrays.AreEqual(contentDigest, ((Asn1OctetString)hash.AttrValues[0]).Octets));
             }
 
             c = signers.GetSigners(sid);
@@ -2090,7 +2090,7 @@ namespace Org.BouncyCastle.Cms.Tests
                 certEnum.MoveNext();
                 X509Certificate cert = certEnum.Current;
 
-                Assert.AreEqual(digestAlgorithm, signer.DigestAlgorithmID.Algorithm.GetID());
+                Assert.AreEqual(digestAlgorithm, signer.DigestAlgorithmID.Algorithm.ID);
 
                 Assert.True(signer.Verify(cert));
             }
@@ -2783,7 +2783,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
         private static void VerifySignatures(CmsSignedDataParser sp)
         {
-            var x509Certs = sp.GetCertificates();
+            var x509Certs = sp.Certificates;
             var signers = sp.SignerInfos;
 
             foreach (var signer in signers)
@@ -2863,7 +2863,7 @@ namespace Org.BouncyCastle.Cms.Tests
                 if (table[Asn1.Pkcs.IPkcsObjectIdentifiers.IdAASigningCertificateV2] != null)
                     return table;
 
-                byte[] certHash256 = DigestUtilities.CalculateDigest("SHA256", m_certificate.GetEncoded());
+                byte[] certHash256 = DigestUtilities.CalculateDigest("SHA256", m_certificate.Encoded);
 
                 var c = m_certificate.CertificateStructure;
                 var essCertIDv2 = new EssCertIDv2(certHash256, new IssuerSerial(c.Issuer, c.SerialNumber));

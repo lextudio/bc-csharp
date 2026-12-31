@@ -78,7 +78,7 @@ namespace Org.BouncyCastle.Asn1.Tests
 			IssuerSerial		issuerSerial)
 		{
 			checkMandatoryField("hashAlgorithm", algId, certID.OtherCertHash.HashAlgorithm);
-			checkMandatoryField("hashValue", digest, certID.OtherCertHash.GetHashValue());
+			checkMandatoryField("hashValue", digest, certID.OtherCertHash.HashValue);
 
 			checkOptionalField("issuerSerial", issuerSerial, certID.IssuerSerial);
 		}

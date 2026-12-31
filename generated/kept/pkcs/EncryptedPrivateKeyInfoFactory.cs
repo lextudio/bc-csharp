@@ -28,7 +28,7 @@ namespace Org.BouncyCastle.Pkcs
         public static EncryptedPrivateKeyInfo CreateEncryptedPrivateKeyInfo(DerObjectIdentifier algorithm,
             char[] passPhrase, byte[] salt, int iterationCount, AsymmetricKeyParameter key)
         {
-            return CreateEncryptedPrivateKeyInfo(algorithm.GetID(), passPhrase, salt, iterationCount,
+            return CreateEncryptedPrivateKeyInfo(algorithm.ID, passPhrase, salt, iterationCount,
                 PrivateKeyInfoFactory.CreatePrivateKeyInfo(key));
         }
 

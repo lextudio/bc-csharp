@@ -84,7 +84,7 @@ namespace Org.BouncyCastle.Ocsp
 	            {
 	                try
 	                {
-	                    return new BasicOcspResp(BasicOcspResponse.GetInstance(rb.Response.GetOctets()));
+	                    return new BasicOcspResp(BasicOcspResponse.GetInstance(rb.Response.Octets));
 	                }
 	                catch (Exception e)
 	                {

@@ -42,7 +42,7 @@ public partial class BcAeadSecretKeyEncryptorBuilder : IAeadSecretKeyEncryptorBu
 
 		public override byte[] EncryptKeyData(byte[] key, byte[] keyData, int keyOff, int keyLen) {
 			try {
-				return BcAeadUtil.ProcessAeadKeyData(true, encAlgorithm, aeadAlgorithm, this.Key, CipherIV, ((int)val_pubKey.PacketTag) == IPacketTags.PUBLIC_KEY ? IPacketTags.SecretKey : IPacketTags.SecretSubkey, val_pubKey.Version, keyData, keyOff, keyLen, val_pubKey.EncodedContents);
+				return BcAeadUtil.ProcessAeadKeyData(true, encAlgorithm, aeadAlgorithm, this.Key, CipherIV, ((int)val_pubKey.PacketTag) == IPacketTags.PublicKey ? IPacketTags.SecretKey : IPacketTags.SecretSubkey, val_pubKey.Version, keyData, keyOff, keyLen, val_pubKey.EncodedContents);
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("Exception AEAD protecting private key material", e);

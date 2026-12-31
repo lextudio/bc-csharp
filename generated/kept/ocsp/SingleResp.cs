@@ -21,7 +21,7 @@ namespace Org.BouncyCastle.Ocsp
         }
 
         /// <summary>Return the identifier of the certificate this response is about.</summary>
-        public CertificateID GetCertID() => new CertificateID(m_resp.CertId);
+        public CertificateID CertID => new CertificateID(m_resp.CertId);
 
         /// <summary>Return the status object for the response - null indicates good.</summary>
         /// <value>

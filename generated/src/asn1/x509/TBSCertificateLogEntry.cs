@@ -130,8 +130,10 @@ public partial class TbsCertificateLogEntry : Asn1Encodable {
 		this.extensions = extensions;
 	}
 
-	public virtual DerInteger GetVersion() {
-		return version;
+	public virtual DerInteger Version {
+		get {
+			return version;
+		}
 	}
 
 	public virtual X500Name Issuer {
@@ -146,12 +148,16 @@ public partial class TbsCertificateLogEntry : Asn1Encodable {
 		}
 	}
 
-	public virtual X500Name GetSubject() {
-		return subject;
+	public virtual X500Name Subject {
+		get {
+			return subject;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetSubjectPublicKeyAlgorithm() {
-		return subjectPublicKeyAlgorithm;
+	public virtual AlgorithmIdentifier SubjectPublicKeyAlgorithm {
+		get {
+			return subjectPublicKeyAlgorithm;
+		}
 	}
 
 	public virtual Asn1OctetString SubjectPublicKeyInfoHash {

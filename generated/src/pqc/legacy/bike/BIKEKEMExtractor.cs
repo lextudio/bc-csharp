@@ -31,7 +31,7 @@ public partial class BikeKemExtractor : IEncapsulatedSecretExtractor {
 		byte[] h1 = secretKey.H1;
 		byte[] sigma = secretKey.Sigma;
 		engine.Decaps(session_key, h0, h1, sigma, c0, c1);
-		return Arrays.CopyOfRange(session_key, 0, key.Parameters.GetSessionKeySize() / 8);
+		return Arrays.CopyOfRange(session_key, 0, key.Parameters.SessionKeySize / 8);
 	}
 
 	public virtual int EncapsulationLength {

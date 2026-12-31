@@ -76,15 +76,21 @@ public partial class PkiResponse : Asn1Encodable {
 		return new DerSequence(v);
 	}
 
-	public virtual Asn1Sequence GetControlSequence() {
-		return controlSequence;
+	public virtual Asn1Sequence ControlSequence {
+		get {
+			return controlSequence;
+		}
 	}
 
-	public virtual Asn1Sequence GetCmsSequence() {
-		return cmsSequence;
+	public virtual Asn1Sequence CmsSequence {
+		get {
+			return cmsSequence;
+		}
 	}
 
-	public virtual Asn1Sequence GetOtherMsgSequence() {
-		return otherMsgSequence;
+	public virtual Asn1Sequence OtherMsgSequence {
+		get {
+			return otherMsgSequence;
+		}
 	}
 }

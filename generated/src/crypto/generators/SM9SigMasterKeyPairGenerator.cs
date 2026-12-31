@@ -45,6 +45,6 @@ public partial class Sm9SigMasterKeyPairGenerator : IAsymmetricCipherKeyPairGene
 			ks = BigIntegers.CreateRandomBigInteger(n.BitLength(), rand);
 		} while (ks.Signum() == 0 || ks.CompareTo(n) >= 0);
 		Sm9SigMasterPrivateKeyParameters priv = new Sm9SigMasterPrivateKeyParameters(ks);
-		return new AsymmetricCipherKeyPair(priv.GetPublicKeyParameters(), priv);
+		return new AsymmetricCipherKeyPair(priv.PublicKeyParameters, priv);
 	}
 }

@@ -306,7 +306,7 @@ namespace Org.BouncyCastle.X509
         }
 
         /// <summary>Return the signature octets.</summary>
-        public virtual byte[] GetSignature() => m_certificateList.GetSignatureOctets();
+        public virtual byte[] Signature => m_certificateList.SignatureOctets;
 
         /// <summary>
         /// A meaningful version of the Signature Algorithm. (e.g. SHA1WITHRSA)
@@ -316,11 +316,11 @@ namespace Org.BouncyCastle.X509
             X509SignatureUtilities.GetSignatureName);
 
         /// <summary>Gets the object identifier of the signature algorithm.</summary>
-        public virtual string SigAlgOid => m_certificateList.SignatureAlgorithm.Algorithm.GetID();
+        public virtual string SigAlgOid => m_certificateList.SignatureAlgorithm.Algorithm.ID;
 
         /// <summary>Return a copy of the DER encoding of the signature algorithm parameters, or null if there are none.
         /// </summary>
-        public virtual byte[] GetSigAlgParams() => Arrays.Clone(m_sigAlgParams);
+        public virtual byte[] SigAlgParams => Arrays.Clone(m_sigAlgParams);
 
         /// <summary>Gets the signature algorithm identifier.</summary>
         public virtual AlgorithmIdentifier SignatureAlgorithm => m_certificateList.SignatureAlgorithm;
@@ -328,9 +328,9 @@ namespace Org.BouncyCastle.X509
         /// <summary>
         /// Return the DER encoding of this CRL.
         /// </summary>
-        /// <returns>A byte array containing the DER encoding of this CRL.</returns>
+        /// <value>A byte array containing the DER encoding of this CRL.</value>
         /// <exception cref="CrlException">If there is an error encoding the CRL.</exception>
-        public virtual byte[] GetEncoded() => Arrays.Clone(GetCachedEncoding().GetEncoded());
+        public virtual byte[] Encoded => Arrays.Clone(GetCachedEncoding().GetEncoded());
 
         /// <summary>Two CRLs are equal if their DER encodings are equal.</summary>
         public override bool Equals(object other)
@@ -446,14 +446,14 @@ namespace Org.BouncyCastle.X509
                             }
                             else
                             {
-                                buf.Append(oid.GetID());
+                                buf.Append(oid.ID);
                                 buf.Append(" value = ");
                                 Asn1Dump.AppendAsString(buf, obj);
                             }
                         }
                         catch (Exception)
                         {
-                            buf.Append(oid.GetID());
+                            buf.Append(oid.ID);
                             buf.Append(" value = ").Append("*****");
                         }
                     }

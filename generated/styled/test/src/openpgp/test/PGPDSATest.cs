@@ -341,7 +341,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 				Fail("Modification time not preserved");
 			}
 
-			Stream dIn = p2.GetInputStream();
+			Stream dIn = p2.InputStream;
 
             ops.InitVerify(pgpPubKey);
 
@@ -391,7 +391,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpLiteralData p2 = (PgpLiteralData)pgpFact.NextPgpObject();
 
-            Stream dIn = p2.GetInputStream();
+            Stream dIn = p2.InputStream;
 
             ops.InitVerify(pubKey);
 
@@ -477,7 +477,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 				Fail("Modification time not preserved");
 			}
 
-            dIn = p2.GetInputStream();
+            dIn = p2.InputStream;
 
             ops.InitVerify(pubKey);
 
@@ -528,7 +528,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
                 Fail("Failed user attributes check");
             }
 
-            byte[]  pgpPubBytes = pgpPub.GetEncoded();
+            byte[]  pgpPubBytes = pgpPub.Encoded;
             pgpPub = new PgpPublicKeyRing(pgpPubBytes);
             pubKey = pgpPub.PublicKey;
             count = 0;

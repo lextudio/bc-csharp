@@ -35,11 +35,11 @@ public partial class QruovSigner : IMessageSigner {
 				privKey = (QruovPrivateKeyParameters)param;
 				random = CryptoServicesRegistrar.SecureRandom;
 			}
-			@params = privKey.GetParameters();
+			@params = privKey.Parameters;
 		}
 		else {
 			pubKey = (QruovPublicKeyParameters)param;
-			@params = pubKey.GetParameters();
+			@params = pubKey.Parameters;
 			privKey = null;
 			random = null;
 		}
@@ -51,7 +51,7 @@ public partial class QruovSigner : IMessageSigner {
 		int L = @params.GetL();
 		int N = @params.BigN;
 		QruovEngine engine = new QruovEngine(@params);
-		byte[] sk = privKey.GetEncoded();
+		byte[] sk = privKey.Encoded;
 		long[] pb = new long[] { 0L };
 		byte[] seedSk = new byte[seedLen];
 		byte[] seedPk = new byte[seedLen];
@@ -86,7 +86,7 @@ public partial class QruovSigner : IMessageSigner {
 		int m = @params.GetM();
 		int M = @params.BigM;
 		QruovEngine engine = new QruovEngine(@params);
-		byte[] pkBytes = pubKey.GetEncoded();
+		byte[] pkBytes = pubKey.Encoded;
 		long[] pb = new long[] { 0L };
 		byte[] seedPk = new byte[seedLen];
 		engine.RestoreSeed(pkBytes, pb, seedPk);

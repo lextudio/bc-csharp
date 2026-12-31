@@ -42,7 +42,7 @@ public partial class XWingKemGenerator : IEncapsulatedSecretGenerator {
 		XWingPublicKeyParameters key = (XWingPublicKeyParameters)recipientKey;
 		MLKemPublicKeyParameters kyberPub = key.GetKyberPublicKey();
 		X25519PublicKeyParameters xdhPub = key.GetXDHPublicKey();
-		byte[] xdhPubBytes = xdhPub.GetEncoded();
+		byte[] xdhPubBytes = xdhPub.Encoded;
 		// 1. Perform ML-KEM encapsulation
 		MLKemGenerator mlkemGen = new MLKemGenerator(random);
 		ISecretWithEncapsulation mlkemSec = mlkemGen.GenerateEncapsulated(kyberPub);
@@ -51,7 +51,7 @@ public partial class XWingKemGenerator : IEncapsulatedSecretGenerator {
 		X25519KeyPairGenerator xdhGen = new X25519KeyPairGenerator();
 		xdhGen.Init(new X25519KeyGenerationParameters(random));
 		AsymmetricCipherKeyPair ephXdhKp = xdhGen.GenerateKeyPair();
-		byte[] ctX = ((X25519PublicKeyParameters)ephXdhKp.Public).GetEncoded();
+		byte[] ctX = ((X25519PublicKeyParameters)ephXdhKp.Public).Encoded;
 		// 3. Perform X25519 agreement
 		byte[] ssX = ComputeSSX(xdhPub, (X25519PrivateKeyParameters)ephXdhKp.Private);
 		// 4. Compute shared secret: SHA3-256(ssM || ssX || ctX || pkX || label)

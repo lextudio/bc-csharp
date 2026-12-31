@@ -10,7 +10,9 @@ public partial class UovKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual UovParameters GetParameters() {
-		return @params;
+	public virtual UovParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

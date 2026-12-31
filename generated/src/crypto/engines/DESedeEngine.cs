@@ -19,7 +19,7 @@ using OutputLengthException = Org.BouncyCastle.Crypto.OutputLengthException;
 /// refuses both.
 /// </remarks>
 public partial class DesEdeEngine : DesBase, IBlockCipher {
-	protected const int BLOCK_SIZE = 8;
+	protected const int BlockSize = 8;
 
 	private int[] workingKey1 = null;
 
@@ -85,20 +85,20 @@ public partial class DesEdeEngine : DesBase, IBlockCipher {
 	}
 
 	public virtual int GetBlockSize() {
-		return BLOCK_SIZE;
+		return BlockSize;
 	}
 
 	public virtual int ProcessBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		if (workingKey1 == null) {
 			throw new System.InvalidOperationException("DESede engine not initialised");
 		}
-		if ((inOff + BLOCK_SIZE) > @in.Length) {
+		if ((inOff + BlockSize) > @in.Length) {
 			throw new DataLengthException("input buffer too short");
 		}
-		if ((outOff + BLOCK_SIZE) > @out.Length) {
+		if ((outOff + BlockSize) > @out.Length) {
 			throw new OutputLengthException("output buffer too short");
 		}
-		byte[] temp = new byte[BLOCK_SIZE];
+		byte[] temp = new byte[BlockSize];
 		if (forEncryption) {
 			DesFunc(workingKey1, @in, inOff, temp, 0);
 			DesFunc(workingKey2, temp, 0, temp, 0);
@@ -109,7 +109,7 @@ public partial class DesEdeEngine : DesBase, IBlockCipher {
 			DesFunc(workingKey2, temp, 0, temp, 0);
 			DesFunc(workingKey1, temp, 0, @out, outOff);
 		}
-		return BLOCK_SIZE;
+		return BlockSize;
 	}
 
 	public virtual void Reset() {

@@ -40,8 +40,10 @@ public partial class ElGamalParameter : Asn1Encodable {
 		}
 	}
 
-	public virtual BigInteger GetG() {
-		return g.PositiveValue;
+	public virtual BigInteger G {
+		get {
+			return g.PositiveValue;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

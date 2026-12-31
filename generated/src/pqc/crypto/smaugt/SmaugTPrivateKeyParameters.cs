@@ -18,11 +18,15 @@ public partial class SmaugTPrivateKeyParameters : SmaugTKeyParameters {
 		this.privateKey = Arrays.Clone(privateKey);
 	}
 
-	public virtual byte[] GetPrivateKey() {
-		return Arrays.Clone(privateKey);
+	public virtual byte[] PrivateKey {
+		get {
+			return Arrays.Clone(privateKey);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(privateKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(privateKey);
+		}
 	}
 }

@@ -16,8 +16,10 @@ public partial class NtruKeyGenerationParameters : KeyGenerationParameters {
 		this.ntruParameters = @params;
 	}
 
-	/// <returns>the NTRU parameter set used for this key generation</returns>
-	public virtual NtruParameters GetParameters() {
-		return ntruParameters;
+	/// <value>the NTRU parameter set used for this key generation</value>
+	public virtual NtruParameters Parameters {
+		get {
+			return ntruParameters;
+		}
 	}
 }

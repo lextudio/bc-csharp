@@ -106,7 +106,7 @@ public partial class Rfc4519Style : AbstractX500NameStyle {
 	private static readonly Hashtable<object, object> DefaultLookUp;
 
 	/// <summary>Singleton instance.</summary>
-	public static readonly IX500NameStyle INSTANCE;
+	public static readonly IX500NameStyle Instance;
 
 	protected readonly Hashtable<object, object> defaultLookUp;
 
@@ -323,6 +323,6 @@ public partial class Rfc4519Style : AbstractX500NameStyle {
 			DefaultLookUp.Put("x500uniqueidentifier", x500UniqueIdentifier);
 			// TODO: need to add correct matching for equality comparisons.
 		}
-		INSTANCE = new Rfc4519Style();
+		Instance = new Rfc4519Style();
 	}
 }

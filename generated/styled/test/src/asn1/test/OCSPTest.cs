@@ -119,7 +119,7 @@ namespace Org.BouncyCastle.Asn1.Tests
 				ResponseBytes rBytes = ResponseBytes.GetInstance(resp.ResponseBytes);
 
 				BasicOcspResponse bResp = BasicOcspResponse.GetInstance(
-					Asn1Object.FromByteArray(rBytes.Response.GetOctets()));
+					Asn1Object.FromByteArray(rBytes.Response.Octets));
 
 				resp = new OcspResponse(
 					resp.ResponseStatus,

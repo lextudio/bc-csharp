@@ -131,8 +131,10 @@ public partial class RequesterCertificate : Asn1Encodable {
 		}
 	}
 
-	public virtual DerBitString GetSignature() {
-		return signature;
+	public virtual DerBitString Signature {
+		get {
+			return signature;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

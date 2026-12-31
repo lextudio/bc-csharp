@@ -129,7 +129,7 @@ namespace Org.BouncyCastle.Tls.Tests
         {
             Assert.AreEqual(CertificateStatusType.ocsp, certificateStatus.StatusType);
 
-            return Strings.FromByteArray(certificateStatus.OcspResponse.ResponseBytes.Response.GetOctets());
+            return Strings.FromByteArray(certificateStatus.OcspResponse.ResponseBytes.Response.Octets);
         }
 
         private static Certificate CreateCertificate(int count)

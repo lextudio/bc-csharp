@@ -936,7 +936,7 @@ namespace Org.BouncyCastle.Pkix
         internal static bool ProcessCertD1i(int index, IList<PkixPolicyNode>[] policyNodes, DerObjectIdentifier pOid,
             HashSet<PolicyQualifierInfo> pq)
         {
-            var policy = pOid.GetID();
+            var policy = pOid.ID;
 
             foreach (var node in policyNodes[index - 1])
             {
@@ -962,7 +962,7 @@ namespace Org.BouncyCastle.Pkix
             var anyPolicyNode = FindValidPolicy(policyNodes[index - 1], ANY_POLICY);
             if (anyPolicyNode != null)
             {
-                var policy = _poid.GetID();
+                var policy = _poid.ID;
 
                 var _childExpectedPolicies = new HashSet<string>();
                 _childExpectedPolicies.Add(policy);

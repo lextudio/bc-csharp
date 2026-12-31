@@ -31,10 +31,12 @@ public partial class HqcPrivateKeyParameters : HqcKeyParameters {
 	}
 
 	/// <summary>Return the encapsulation key this decapsulation key pairs with, derived from the seed.</summary>
-	/// <returns>the matching public key parameters.</returns>
-	public virtual HqcPublicKeyParameters GetPublicKeyParameters() {
-		byte[] expanded = GetExpandedKey();
-		return new HqcPublicKeyParameters(Parameters, Arrays.CopyOfRange(expanded, 0, Parameters.PublicKeyBytes));
+	/// <value>the matching public key parameters.</value>
+	public virtual HqcPublicKeyParameters PublicKeyParameters {
+		get {
+			byte[] expanded = GetExpandedKey();
+			return new HqcPublicKeyParameters(Parameters, Arrays.CopyOfRange(expanded, 0, Parameters.PublicKeyBytes));
+		}
 	}
 
 	/// <returns>a copy of the 32-byte seedKEM.</returns>
@@ -44,9 +46,11 @@ public partial class HqcPrivateKeyParameters : HqcKeyParameters {
 		}
 	}
 
-	/// <returns>the key's encoding, the 32-byte seedKEM.</returns>
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(this.seed);
+	/// <value>the key's encoding, the 32-byte seedKEM.</value>
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(this.seed);
+		}
 	}
 
 	/// <summary>

@@ -252,7 +252,7 @@ public partial class BcAeadUtil : PgpaeadUtil {
 		int cipherAlgo = seipd.CipherAlgorithm;
 		int aeadAlgo = seipd.AeadAlgorithm;
 		int chunkSize = seipd.ChunkSize;
-		byte[] aaData = seipd.GetAAData();
+		byte[] aaData = seipd.AAData;
 		byte[][] messageKeyAndIv = DeriveMessageKeyAndIv(aeadAlgo, cipherAlgo, sessionKey.Key, seipd.Salt, aaData);
 		byte[] messageKey = messageKeyAndIv[0];
 		byte[] iv = messageKeyAndIv[1];

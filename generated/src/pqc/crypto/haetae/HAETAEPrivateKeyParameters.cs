@@ -18,8 +18,10 @@ public partial class HaetaePrivateKeyParameters : HaetaeKeyParameters {
 		this.seed_sk = Arrays.Clone(seed_sk);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(seed_sk);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(seed_sk);
+		}
 	}
 
 	public virtual byte[] SeedSk {

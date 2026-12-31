@@ -105,7 +105,7 @@ public partial class Dstu4145ECBinary : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString B {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(b.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(b.Octets));
 		}
 	}
 
@@ -117,7 +117,7 @@ public partial class Dstu4145ECBinary : Asn1Encodable {
 
 	public virtual byte[] G {
 		get {
-			return Arrays.Clone(bp.GetOctets());
+			return Arrays.Clone(bp.Octets);
 		}
 	}
 

@@ -135,9 +135,11 @@ public partial class SymmetricEncIntegrityPacket : InputStreamPacket, IBcpgHeade
 	/// Return the AEAD additional authenticated data, which is also used as HKDF info.
 	/// V2 SEIPD packet only.
 	/// </summary>
-	/// <returns>aadata</returns>
-	public virtual byte[] GetAAData() {
-		return CreateAAData(Version, CipherAlgorithm, AeadAlgorithm, ChunkSize);
+	/// <value>aadata</value>
+	public virtual byte[] AAData {
+		get {
+			return CreateAAData(Version, CipherAlgorithm, AeadAlgorithm, ChunkSize);
+		}
 	}
 
 	public static byte[] CreateAAData(int version, int cipherAlgorithm, int aeadAlgorithm, int chunkSize) {

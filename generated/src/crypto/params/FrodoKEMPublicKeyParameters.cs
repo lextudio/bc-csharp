@@ -13,7 +13,7 @@ public partial class FrodoKemPublicKeyParameters : FrodoKemKeyParameters {
 	/// key. Shared with <see cref="FrodoKemPrivateKeyParameters"/>, where the public key starts at offset pkOff.
 	/// </summary>
 	internal static int HashCode(FrodoKemParameters parameters, byte[] key, int pkOff) {
-		return 31 * parameters.GetName().GetHashCode() + Arrays.HashCode(key, pkOff, SEED_A_BYTES);
+		return 31 * parameters.Name.GetHashCode() + Arrays.HashCode(key, pkOff, SEED_A_BYTES);
 	}
 
 	internal readonly byte[] publicKey;
@@ -34,7 +34,7 @@ public partial class FrodoKemPublicKeyParameters : FrodoKemKeyParameters {
 		}
 		if (o is FrodoKemPublicKeyParameters) {
 			FrodoKemPublicKeyParameters other = (FrodoKemPublicKeyParameters)o;
-			return GetParameters() == other.GetParameters() && Arrays.AreEqual(publicKey, other.publicKey);
+			return this.Parameters == other.Parameters && Arrays.AreEqual(publicKey, other.publicKey);
 		}
 		return false;
 	}
@@ -43,7 +43,9 @@ public partial class FrodoKemPublicKeyParameters : FrodoKemKeyParameters {
 		return hashCode;
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(publicKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(publicKey);
+		}
 	}
 }

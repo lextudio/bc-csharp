@@ -21,16 +21,22 @@ public partial class FaestPublicKeyParameters : AsymmetricKeyParameter {
 		this.publicKey = Arrays.Clone(publicKey);
 	}
 
-	public virtual byte[] GetPublicKey() {
-		return Arrays.Clone(publicKey);
+	public virtual byte[] PublicKey {
+		get {
+			return Arrays.Clone(publicKey);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(publicKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(publicKey);
+		}
 	}
 
-	public virtual FaestParameters GetParameters() {
-		return parameters;
+	public virtual FaestParameters Parameters {
+		get {
+			return parameters;
+		}
 	}
 
 	/// <summary>OWF input (the public OWF argument): first <c>owfInputSize</c> bytes.</summary>

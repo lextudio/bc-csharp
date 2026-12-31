@@ -129,7 +129,7 @@ namespace Org.BouncyCastle.X509.Extension
         /// <summary>Parse the value of an extension.</summary>
         /// <param name="extensionValue">The octet string holding the extension value.</param>
         public static Asn1Object FromExtensionValue(Asn1OctetString extensionValue) =>
-            Asn1Object.FromByteArray(extensionValue.GetOctets());
+            Asn1Object.FromByteArray(extensionValue.Octets);
 
         /// <summary>
         /// Extract the value of the given extension, if it exists.
@@ -162,7 +162,7 @@ namespace Org.BouncyCastle.X509.Extension
             where TExtension : class
         {
             Asn1OctetString extensionValue = extension?.GetExtensionValue(oid);
-            return extensionValue == null ? null : constructor(extensionValue.GetOctets());
+            return extensionValue == null ? null : constructor(extensionValue.Octets);
         }
 
         internal static TExtension GetExtension<TExtension>(this X509Extensions extensions,
@@ -170,7 +170,7 @@ namespace Org.BouncyCastle.X509.Extension
             where TExtension : class
         {
             Asn1OctetString extensionValue = extensions?.GetExtensionValue(oid);
-            return extensionValue == null ? null : constructor(extensionValue.GetOctets());
+            return extensionValue == null ? null : constructor(extensionValue.Octets);
         }
     }
 }

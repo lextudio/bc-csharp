@@ -274,7 +274,7 @@ public partial class PgpUtil : IHashAlgorithmTags {
 	public static bool IsKeyRing(byte[] blob) {
 		BcpgInputStream bIn = new BcpgInputStream(new ByteArrayInputStream(blob));
 		int tag = ((int)bIn.NextPacketTag());
-		return tag == IPacketTags.PUBLIC_KEY || tag == IPacketTags.PublicSubkey || tag == IPacketTags.SecretKey || tag == IPacketTags.SecretSubkey;
+		return tag == IPacketTags.PublicKey || tag == IPacketTags.PublicSubkey || tag == IPacketTags.SecretKey || tag == IPacketTags.SecretSubkey;
 	}
 
 	/// <summary>Return true if the byte[] blob probably represents key box data.</summary>

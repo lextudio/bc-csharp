@@ -218,8 +218,8 @@ namespace Org.BouncyCastle.X509
         /// <summary>
         /// The signature.
         /// </summary>
-        /// <returns>A byte array containg the signature of the certificate.</returns>
-        public virtual byte[] GetSignature() => c.GetSignatureOctets();
+        /// <value>A byte array containg the signature of the certificate.</value>
+        public virtual byte[] Signature => c.SignatureOctets;
 
         /// <summary>
         /// A meaningful version of the Signature Algorithm. (e.g. SHA1WITHRSA)
@@ -358,7 +358,7 @@ namespace Org.BouncyCastle.X509
                     entry.Add(DerObjectIdentifier.GetInstance(gn.Name).Id);
                     break;
                 case GeneralName.IPAddress:
-                    byte[] addrBytes = Asn1OctetString.GetInstance(gn.Name).GetOctets();
+                    byte[] addrBytes = Asn1OctetString.GetInstance(gn.Name).Octets;
                     IPAddress ipAddress = new IPAddress(addrBytes);
                     entry.Add(ipAddress.ToString());
                     break;
@@ -393,11 +393,12 @@ namespace Org.BouncyCastle.X509
         /// <summary>
         /// Return the DER encoding of this certificate.
         /// </summary>
-        /// <returns>A byte array containing the DER encoding of this certificate.</returns>
+        /// <value>A byte array containing the DER encoding of this certificate.</value>
         /// <exception cref="CertificateEncodingException">If there is an error encoding the certificate.</exception>
-        public virtual byte[] GetEncoded()
-        {
-            return Arrays.Clone(GetCachedEncoding().GetEncoded());
+        public virtual byte[] Encoded {
+        	get {
+	            return Arrays.Clone(GetCachedEncoding().GetEncoded());
+	        }
         }
 
         /// <summary>Two certificates are equal if their DER encodings are equal.</summary>
@@ -515,14 +516,14 @@ namespace Org.BouncyCastle.X509
                             }
                             else
                             {
-                                buf.Append(oid.GetID());
+                                buf.Append(oid.ID);
                                 buf.Append(" value = ");
                                 Asn1Dump.AppendAsString(buf, obj);
                             }
                         }
                         catch (Exception)
                         {
-                            buf.Append(oid.GetID());
+                            buf.Append(oid.ID);
                             buf.Append(" value = ").Append("*****");
                         }
                     }

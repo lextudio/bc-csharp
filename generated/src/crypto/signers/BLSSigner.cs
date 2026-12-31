@@ -104,7 +104,7 @@ public partial class BlsSigner : ISigner {
 			throw new System.InvalidOperationException("BLSSigner not initialised for signing");
 		}
 		byte[] msg = buffer.Snapshot();
-		byte[] sk = privateKey.GetEncoded();
+		byte[] sk = privateKey.Encoded;
 		try {
 			Bls12_381G2HashToCurve h = new Bls12_381G2HashToCurve(dst);
 			Bls12_381G2Point q = h.HashToCurve(msg);

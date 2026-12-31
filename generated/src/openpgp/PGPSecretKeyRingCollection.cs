@@ -61,8 +61,10 @@ public partial class PgpSecretKeyRingCollection : global::Org.BouncyCastle.Utili
 	}
 
 	/// <summary>return the secret key rings making up this collection.</summary>
-	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKeyRing> GetKeyRings() {
-		return secretRings.Values().Iterator();
+	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKeyRing> KeyRings {
+		get {
+			return secretRings.Values().Iterator();
+		}
 	}
 
 	/// <summary>Return an iterator of the key rings associated with the passed in userID.</summary>
@@ -86,7 +88,7 @@ public partial class PgpSecretKeyRingCollection : global::Org.BouncyCastle.Utili
 	/// <param name="ignoreCase">if true case is ignored in user ID comparisons.</param>
 	/// <returns>an iterator (possibly empty) of key rings which matched.</returns>
 	public virtual global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKeyRing> GetKeyRings(string userID, bool matchPartial, bool ignoreCase) {
-		global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKeyRing> it = this.GetKeyRings();
+		global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKeyRing> it = this.KeyRings;
 		List<PgpSecretKeyRing> rings = new ArrayList<PgpSecretKeyRing>();
 		if (ignoreCase) {
 			userID = Strings.ToLowerCase(userID);
@@ -118,7 +120,7 @@ public partial class PgpSecretKeyRingCollection : global::Org.BouncyCastle.Utili
 	/// <param name="keyID">id of the secret key</param>
 	/// <returns>the secret key</returns>
 	public virtual PgpSecretKey GetSecretKey(long keyID) {
-		global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKeyRing> it = this.GetKeyRings();
+		global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKeyRing> it = this.KeyRings;
 		while (it.HasNext()) {
 			PgpSecretKeyRing secRing = (PgpSecretKeyRing)it.Next();
 			PgpSecretKey sec = secRing.GetSecretKey(keyID);
@@ -137,7 +139,7 @@ public partial class PgpSecretKeyRingCollection : global::Org.BouncyCastle.Utili
 		if (secretRings.ContainsKey(id)) {
 			return (PgpSecretKeyRing)secretRings.Get(id);
 		}
-		global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKeyRing> it = this.GetKeyRings();
+		global::Org.BouncyCastle.Sharpen.Iterator<PgpSecretKeyRing> it = this.KeyRings;
 		while (it.HasNext()) {
 			PgpSecretKeyRing secretRing = (PgpSecretKeyRing)it.Next();
 			PgpSecretKey secret = secretRing.GetSecretKey(keyID);
@@ -155,10 +157,12 @@ public partial class PgpSecretKeyRingCollection : global::Org.BouncyCastle.Utili
 		return GetSecretKey(keyID) != null;
 	}
 
-	public virtual byte[] GetEncoded() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		this.Encode(bOut);
-		return bOut.ToByteArray();
+	public virtual byte[] Encoded {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			this.Encode(bOut);
+			return bOut.ToByteArray();
+		}
 	}
 
 	public virtual void Encode(OutputStream outStream) {

@@ -82,7 +82,7 @@ public partial class SakkekemExtractor : IEncapsulatedSecretExtractor {
 		// so the RSK is the same value this computed before modAdd was introduced. Note b is still
 		// used unreduced everywhere else, since the hash and the encoding are over its bytes.
 		this.K_bs = ECAlgorithms.MultiplySecret(P, BigIntegers.ModOddInverse(q, BigIntegers.ModAdd(q, this.identifier.Mod(q), privateKey.MasterSecret)), q).Normalize();
-		this.n = publicKey.GetN();
+		this.n = publicKey.N;
 		this.digest = publicKey.Digest;
 	}
 

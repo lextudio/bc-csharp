@@ -39,7 +39,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 PgpLiteralData data = (PgpLiteralData)fact.NextPgpObject();
 
-                Stream inputStream = data.GetInputStream();
+                Stream inputStream = data.InputStream;
 
                 for (int count = 0; count != i; count++)
                 {

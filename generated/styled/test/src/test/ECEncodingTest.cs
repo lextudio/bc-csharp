@@ -98,7 +98,7 @@ namespace Org.BouncyCastle.Tests
 				IAsymmetricCipherKeyPairGenerator kpg = GeneratorUtilities.GetKeyPairGenerator("ECDSA");
 //				kpg.Init(new ECParameterSpec(x9.Curve, x9.G, x9.N, x9.H, x9.GetSeed()));
 				ECDomainParameters ecParams = new ECDomainParameters(
-					x9.Curve, x9.G, x9.N, x9.H, x9.GetSeed());
+					x9.Curve, x9.G, x9.N, x9.H, x9.Seed);
 				kpg.Init(new ECKeyGenerationParameters(ecParams, new SecureRandom()));
 				kp = kpg.GenerateKeyPair();
 				// The very old Problem... we need a certificate chain to

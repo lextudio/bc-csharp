@@ -126,7 +126,7 @@ namespace Org.BouncyCastle.Crypto.Tests
         private void DoSignerTest(string curveName, IDigest d, string ident, string msg, string x, string nonce, string r, string s)
         {
             X9ECParameters x9 = ECNamedCurveTable.GetByName(curveName);
-            ECDomainParameters domainParams = new ECDomainParameters(x9.Curve, x9.G, x9.N, x9.H, x9.GetSeed());
+            ECDomainParameters domainParams = new ECDomainParameters(x9.Curve, x9.G, x9.N, x9.H, x9.Seed);
 
             DoSignerTest(domainParams, d, ident, msg, x, nonce, r, s);
         }

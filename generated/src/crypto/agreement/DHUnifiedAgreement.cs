@@ -14,12 +14,12 @@ public partial class DHUnifiedAgreement {
 
 	public virtual void Init(ICipherParameters key) {
 		this.privParams = (DhuPrivateParameters)key;
-		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("DHU", this.privParams.GetStaticPrivateKey()));
+		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("DHU", this.privParams.StaticPrivateKey));
 	}
 
 	public virtual int FieldSize {
 		get {
-			return (privParams.GetStaticPrivateKey().Parameters.P.BitLength() + 7) / 8;
+			return (privParams.StaticPrivateKey.Parameters.P.BitLength() + 7) / 8;
 		}
 	}
 
@@ -27,10 +27,10 @@ public partial class DHUnifiedAgreement {
 		DhuPublicParameters pubParams = (DhuPublicParameters)pubKey;
 		DHBasicAgreement sAgree = new DHBasicAgreement();
 		DHBasicAgreement eAgree = new DHBasicAgreement();
-		sAgree.Init(privParams.GetStaticPrivateKey());
-		BigInteger sComp = sAgree.CalculateAgreement(pubParams.GetStaticPublicKey());
-		eAgree.Init(privParams.GetEphemeralPrivateKey());
-		BigInteger eComp = eAgree.CalculateAgreement(pubParams.GetEphemeralPublicKey());
+		sAgree.Init(privParams.StaticPrivateKey);
+		BigInteger sComp = sAgree.CalculateAgreement(pubParams.StaticPublicKey);
+		eAgree.Init(privParams.EphemeralPrivateKey);
+		BigInteger eComp = eAgree.CalculateAgreement(pubParams.EphemeralPublicKey);
 		int fieldSize = FieldSize;
 		byte[] result = new byte[fieldSize * 2];
 		BigIntegers.AsUnsignedByteArray(eComp, result, 0, fieldSize);

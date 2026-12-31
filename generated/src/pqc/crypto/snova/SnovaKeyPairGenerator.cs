@@ -44,7 +44,7 @@ public partial class SnovaKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	public virtual void Init(KeyGenerationParameters param) {
 		SnovaKeyGenerationParameters snovaParams = (SnovaKeyGenerationParameters)param;
-		this.@params = snovaParams.GetParameters();
+		this.@params = snovaParams.Parameters;
 		this.random = snovaParams.Random;
 		this.initialized = true;
 	}

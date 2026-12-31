@@ -16,12 +16,16 @@ public partial class SrpTlsServer : AbstractTlsServer {
 		this.m_srpIdentityManager = srpIdentityManager;
 	}
 
-	protected virtual ITlsCredentialedSigner GetDsaSignerCredentials() {
-		throw new TlsFatalAlert(AlertDescription.internal_error);
+	protected virtual ITlsCredentialedSigner DsaSignerCredentials {
+		get {
+			throw new TlsFatalAlert(AlertDescription.internal_error);
+		}
 	}
 
-	protected virtual ITlsCredentialedSigner GetRsaSignerCredentials() {
-		throw new TlsFatalAlert(AlertDescription.internal_error);
+	protected virtual ITlsCredentialedSigner RsaSignerCredentials {
+		get {
+			throw new TlsFatalAlert(AlertDescription.internal_error);
+		}
 	}
 
 	protected override ProtocolVersion[] GetSupportedVersions() {
@@ -62,9 +66,9 @@ public partial class SrpTlsServer : AbstractTlsServer {
 			case KeyExchangeAlgorithm.Srp:
 				return null;
 			case KeyExchangeAlgorithm.SrpDss:
-				return GetDsaSignerCredentials();
+				return DsaSignerCredentials;
 			case KeyExchangeAlgorithm.SrpRsa:
-				return GetRsaSignerCredentials();
+				return RsaSignerCredentials;
 			default:
 				/* Note: internal error here; selected a key exchange we don't implement! */
 				throw new TlsFatalAlert(AlertDescription.internal_error);

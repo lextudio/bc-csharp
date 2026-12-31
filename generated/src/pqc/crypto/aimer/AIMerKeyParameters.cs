@@ -14,7 +14,9 @@ public partial class AIMerKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual AIMerParameters GetParameters() {
-		return @params;
+	public virtual AIMerParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

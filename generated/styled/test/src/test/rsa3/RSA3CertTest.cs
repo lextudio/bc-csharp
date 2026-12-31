@@ -95,7 +95,7 @@ namespace Org.BouncyCastle.Tests.Rsa3
 
 			sig.BlockUpdate(tbs, 0, tbs.Length);
 
-			Assert.IsFalse(sig.VerifySignature(cert.GetSignature()));
+			Assert.IsFalse(sig.VerifySignature(cert.Signature));
 		}
 
 		private X509Certificate loadCert(

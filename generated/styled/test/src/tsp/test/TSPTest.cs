@@ -609,7 +609,7 @@ namespace Org.BouncyCastle.Tsp.Tests
             Asn1Set set = r.AttrValues;
             SigningCertificateV2 sCert = SigningCertificateV2.GetInstance(set[0]);
 
-            Asn1.X509.IssuerSerial issSerNum = sCert.GetCerts()[0].IssuerSerial;
+            Asn1.X509.IssuerSerial issSerNum = sCert.Certs[0].IssuerSerial;
 
             Assert.AreEqual(cert.SerialNumber, issSerNum.Serial.Value);
         }

@@ -29,7 +29,7 @@ public partial class PgpOnePassSignature : PgpDefaultSignatureGenerator {
 	public PgpOnePassSignature(BcpgInputStream pIn) : this(Cast(pIn.ReadPacket())) {
 	}
 
-	internal PgpOnePassSignature(OnePassSignaturePacket sigPack) : base(sigPack.GetVersion() == OnePassSignaturePacket.Version3 ? SignaturePacket.Version4 : sigPack.GetVersion()) {
+	internal PgpOnePassSignature(OnePassSignaturePacket sigPack) : base(sigPack.Version == OnePassSignaturePacket.Version3 ? SignaturePacket.Version4 : sigPack.Version) {
 		// v3 OPSs are typically used with v4 sigs
 		this.sigPack = sigPack;
 		this.sigType = sigPack.SignatureType;
@@ -113,7 +113,7 @@ public partial class PgpOnePassSignature : PgpDefaultSignatureGenerator {
 	/// <value>packet version</value>
 	public virtual int Version {
 		get {
-			return sigPack.GetVersion();
+			return sigPack.Version;
 		}
 	}
 
@@ -154,7 +154,7 @@ public partial class PgpOnePassSignature : PgpDefaultSignatureGenerator {
 	/// <value>salt</value>
 	public virtual byte[] Salt {
 		get {
-			return sigPack.GetSalt();
+			return sigPack.Salt;
 		}
 	}
 

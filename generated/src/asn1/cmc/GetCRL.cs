@@ -70,16 +70,20 @@ public partial class GetCrl : Asn1Encodable {
 		return null;
 	}
 
-	public virtual X500Name GetIssuerName() {
-		return issuerName;
+	public virtual X500Name IssuerName {
+		get {
+			return issuerName;
+		}
 	}
 
 	public virtual GeneralName GetcRLName() {
 		return cRLName;
 	}
 
-	public virtual Asn1GeneralizedTime GetTime() {
-		return time;
+	public virtual Asn1GeneralizedTime Time {
+		get {
+			return time;
+		}
 	}
 
 	public virtual ReasonFlags Reasons {

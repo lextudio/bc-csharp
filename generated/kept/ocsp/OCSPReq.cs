@@ -125,10 +125,10 @@ namespace Org.BouncyCastle.Ocsp
         /// <summary>
         /// The object identifier representing the signature algorithm, or null if the request is not signed.
         /// </summary>
-        public string SignatureAlgOid => req.OptionalSignature?.SignatureAlgorithm.Algorithm.GetID();
+        public string SignatureAlgOid => req.OptionalSignature?.SignatureAlgorithm.Algorithm.ID;
 
         /// <summary>Return the signature octets, or null if the request is not signed.</summary>
-        public byte[] GetSignature() => req.OptionalSignature?.GetSignatureOctets();
+        public byte[] Signature => req.OptionalSignature?.SignatureOctets;
 
         private List<X509Certificate> GetCertList()
         {
@@ -152,24 +152,26 @@ namespace Org.BouncyCastle.Ocsp
         /// If the request is signed return the certificates it carries (possibly an empty array), otherwise return
         /// null.
         /// </summary>
-        public X509Certificate[] GetCerts()
-        {
-            if (!IsSigned)
-                return null;
+        public X509Certificate[] Certs {
+        	get {
+	            if (!IsSigned)
+	                return null;
 
-            return GetCertList().ToArray();
+	            return GetCertList().ToArray();
+	        }
         }
 
         /// <summary>
         /// If the request is signed return a possibly empty CertStore containing the certificates in the
         /// request. If the request is not signed the method returns null.
         /// </summary>
-        public IStore<X509Certificate> GetCertificates()
-        {
-            if (!IsSigned)
-                return null;
+        public IStore<X509Certificate> Certificates {
+        	get {
+	            if (!IsSigned)
+	                return null;
 
-            return CollectionUtilities.CreateStore(GetCertList());
+	            return CollectionUtilities.CreateStore(GetCertList());
+	        }
         }
 
         /// <summary>Return whether or not this request is signed.</summary>
@@ -201,6 +203,6 @@ namespace Org.BouncyCastle.Ocsp
         }
 
         /// <summary>Return the ASN.1 encoded representation of this object.</summary>
-        public byte[] GetEncoded() => req.GetEncoded();
+        public byte[] Encoded => req.GetEncoded();
     }
 }

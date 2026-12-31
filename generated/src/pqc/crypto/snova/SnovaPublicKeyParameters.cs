@@ -17,15 +17,21 @@ public partial class SnovaPublicKeyParameters : AsymmetricKeyParameter {
 		this.parameters = parameters;
 	}
 
-	public virtual byte[] GetPublicKey() {
-		return Arrays.Clone(publicKey);
+	public virtual byte[] PublicKey {
+		get {
+			return Arrays.Clone(publicKey);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(publicKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(publicKey);
+		}
 	}
 
-	public virtual SnovaParameters GetParameters() {
-		return parameters;
+	public virtual SnovaParameters Parameters {
+		get {
+			return parameters;
+		}
 	}
 }

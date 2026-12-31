@@ -61,8 +61,10 @@ public partial class CrlStatus : Asn1Encodable {
 	}
 
 	/// <remarks>Deprecated. Use <see cref="CrlStatus.ThisUpdate"/> instead.</remarks>
-	public virtual Time GetTime() {
-		return thisUpdate;
+	public virtual Time Time {
+		get {
+			return thisUpdate;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

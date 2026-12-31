@@ -475,10 +475,12 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	}
 
 	/// <summary>Return the key index (the q value).</summary>
-	/// <returns>private key index number.</returns>
-	public virtual int GetIndex() {
-		lock (this) {
-			return q;
+	/// <value>private key index number.</value>
+	public virtual int Index {
+		get {
+			lock (this) {
+				return q;
+			}
 		}
 	}
 
@@ -564,12 +566,14 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	/// key with no index attached - the state duplication SP 800-208 rules out - whereas the encoding
 	/// carries the index, usage limit and tree cache with it.
 	/// </remarks>
-	public virtual byte[] GetMasterSecret() {
-		byte[] rv = Arrays.Clone(masterSecret);
-		// clone first, check second: a destroy() that lands in between has set the flag before
-		// it clears the array, so a stale copy is never handed out.
-		CheckUsable();
-		return rv;
+	public virtual byte[] MasterSecret {
+		get {
+			byte[] rv = Arrays.Clone(masterSecret);
+			// clone first, check second: a destroy() that lands in between has set the flag before
+			// it clears the array, so a stale copy is never handed out.
+			CheckUsable();
+			return rv;
+		}
 	}
 
 	/// <summary>Destroy this key, zeroizing the master secret it holds.</summary>
@@ -577,7 +581,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	/// The key identifier I, the parameter sets, the index and the cached Merkle tree nodes are
 	/// retained - none of them is secret, and the public key stays derivable where the tree's
 	/// root is already cached. After destruction <see cref="LmsPrivateKeyParameters.IsDestroyed"/> returns true and
-	/// <see cref="LmsPrivateKeyParameters.GetMasterSecret"/>, <see cref="LmsPrivateKeyParameters.GetEncoded"/>, <see cref="LmsPrivateKeyParameters.GenerateLmsContext"/> and the
+	/// <see cref="LmsPrivateKeyParameters.MasterSecret"/>, <see cref="LmsPrivateKeyParameters.GetEncoded"/>, <see cref="LmsPrivateKeyParameters.GenerateLmsContext"/> and the
 	/// derivation of child trees throw <c>IllegalStateException</c>; a signature attempt fails
 	/// before its one-time index is claimed. Note: keys repositioned within this tree or split
 	/// off it with <see cref="LmsPrivateKeyParameters.ExtractKeyShard"/> share its master secret array, so destroying
@@ -624,8 +628,10 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	}
 
 	// TODO Only needs 'int'
-	public virtual long GetUsagesRemaining() {
-		return IndexLimit - GetIndex();
+	public virtual long UsagesRemaining {
+		get {
+			return IndexLimit - Index;
+		}
 	}
 
 	/// <summary>The public key of this tree, derived on first use and kept thereafter.</summary>
@@ -637,17 +643,19 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	/// <c>findT(int)</c> already dedupes the expensive per-node work, so a second caller finds the
 	/// tree built - and they publish equal keys.
 	/// </remarks>
-	public virtual LmsPublicKeyParameters GetPublicKey() {
-		LmsPublicKeyParameters pk = publicKey;
-		if (pk == null) {
-			// not checkUsable: a destroyed key still publishes its root where it is cached
-			CheckNotPlaceholder();
-			RetainFirstPath();
-			// Tree nodes and I are immutable once published, so the public key shares them rather than copying.
-			pk = new LmsPublicKeyParameters(lmsParameters, FindT(1), I);
-			publicKey = pk;
+	public virtual LmsPublicKeyParameters PublicKey {
+		get {
+			LmsPublicKeyParameters pk = publicKey;
+			if (pk == null) {
+				// not checkUsable: a destroyed key still publishes its root where it is cached
+				CheckNotPlaceholder();
+				RetainFirstPath();
+				// Tree nodes and I are immutable once published, so the public key shares them rather than copying.
+				pk = new LmsPublicKeyParameters(lmsParameters, FindT(1), I);
+				publicKey = pk;
+			}
+			return pk;
 		}
-		return pk;
 	}
 
 	/// <summary>
@@ -657,7 +665,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	/// that the build has just computed and dropped.
 	/// </summary>
 	/// <remarks>
-	/// Unlike the rest of <see cref="LmsPrivateKeyParameters.GetPublicKey"/> this does take the key's monitor, since the retained
+	/// Unlike the rest of <see cref="LmsPrivateKeyParameters.PublicKey"/> this does take the key's monitor, since the retained
 	/// path is the monitor's to advance. It does so only in the case where the first one-time key claim
 	/// would take it for the same build anyway, and by the time that claim arrives the path is there
 	/// for it: a key with the root cached, or one that has signed, returns here without contending for
@@ -840,7 +848,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		if (this.destroyed || that.destroyed) {
 			return false;
 		}
-		return this.GetIndex() == that.GetIndex() && this.maxQ == that.maxQ && Arrays.AreEqual(this.I, that.I) && this.lmsParameters.Equals(that.lmsParameters) && Arrays.ConstantTimeAreEqual(this.masterSecret, that.masterSecret);
+		return this.Index == that.Index && this.maxQ == that.maxQ && Arrays.AreEqual(this.I, that.I) && this.lmsParameters.Equals(that.lmsParameters) && Arrays.ConstantTimeAreEqual(this.masterSecret, that.masterSecret);
 	}
 
 	public override int GetHashCode() {
@@ -860,7 +868,7 @@ public partial class LmsPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 
 	public override byte[] GetEncoded() {
 		CheckUsable();
-		int q = GetIndex();
+		int q = Index;
 		//
 		// NB there is no formal specification for the encoding of private keys.
 		// It is implementation dependent.

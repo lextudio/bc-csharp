@@ -28,7 +28,9 @@ public partial class DhmqvPublicParameters : ICipherParameters {
 		}
 	}
 
-	public virtual DHPublicKeyParameters GetEphemeralPublicKey() {
-		return ephemeralPublicKey;
+	public virtual DHPublicKeyParameters EphemeralPublicKey {
+		get {
+			return ephemeralPublicKey;
+		}
 	}
 }

@@ -46,9 +46,9 @@ namespace Org.BouncyCastle.Pqc.Tests
             Assert.True(Arrays.AreEqual(pubSeq.Octets, pubK));
 
             PrivateKeyInfo privInfo = PrivateKeyInfoFactory.CreatePrivateKeyInfo(kp.Private);
-            var seedAndEncodingSeq = Asn1Sequence.GetInstance(privInfo.PrivateKey.GetOctets());
+            var seedAndEncodingSeq = Asn1Sequence.GetInstance(privInfo.PrivateKey.Octets);
             var seedOctetString = Asn1OctetString.GetInstance(seedAndEncodingSeq[0]);
-            Assert.True(Arrays.AreEqual(seedOctetString.GetOctets(), seed));
+            Assert.True(Arrays.AreEqual(seedOctetString.Octets, seed));
 
             // TODO[pqc] Can't create deterministic signers via SignerUtilities yet
             ISigner sigDet = new HashMLDsaSigner(MLDsaParameters.ml_dsa_44_with_sha512, deterministic: true);
@@ -120,9 +120,9 @@ namespace Org.BouncyCastle.Pqc.Tests
             Assert.True(Arrays.AreEqual(pubSeq.Octets, pubK));
 
             PrivateKeyInfo privInfo = PrivateKeyInfoFactory.CreatePrivateKeyInfo(kp.Private);
-            var seedAndEncodingSeq = Asn1Sequence.GetInstance(privInfo.PrivateKey.GetOctets());
+            var seedAndEncodingSeq = Asn1Sequence.GetInstance(privInfo.PrivateKey.Octets);
             var seedOctetString = Asn1OctetString.GetInstance(seedAndEncodingSeq[0]);
-            Assert.True(Arrays.AreEqual(seedOctetString.GetOctets(), seed));
+            Assert.True(Arrays.AreEqual(seedOctetString.Octets, seed));
 
             // TODO[pqc] Can't create deterministic signers via SignerUtilities yet
             ISigner sigDet = new HashMLDsaSigner(MLDsaParameters.ml_dsa_44_with_sha512, deterministic: true);
@@ -195,9 +195,9 @@ namespace Org.BouncyCastle.Pqc.Tests
             Assert.True(Arrays.AreEqual(pubSeq.Octets, pubK));
 
             PrivateKeyInfo privInfo = PrivateKeyInfoFactory.CreatePrivateKeyInfo(kp.Private);
-            var seedAndEncodingSeq = Asn1Sequence.GetInstance(privInfo.PrivateKey.GetOctets());
+            var seedAndEncodingSeq = Asn1Sequence.GetInstance(privInfo.PrivateKey.Octets);
             var seedOctetString = Asn1OctetString.GetInstance(seedAndEncodingSeq[0]);
-            Assert.True(Arrays.AreEqual(seedOctetString.GetOctets(), seed));
+            Assert.True(Arrays.AreEqual(seedOctetString.Octets, seed));
 
             // TODO[pqc] Can't create deterministic signers via SignerUtilities yet
             ISigner sigDet = new MLDsaSigner(MLDsaParameters.ml_dsa_44, deterministic: true);
@@ -251,9 +251,9 @@ namespace Org.BouncyCastle.Pqc.Tests
             Assert.True(Arrays.AreEqual(pubSeq.Octets, pubK));
 
             PrivateKeyInfo privInfo = PrivateKeyInfoFactory.CreatePrivateKeyInfo(kp.Private);
-            var seedAndEncodingSeq = Asn1Sequence.GetInstance(privInfo.PrivateKey.GetOctets());
+            var seedAndEncodingSeq = Asn1Sequence.GetInstance(privInfo.PrivateKey.Octets);
             var seedOctetString = Asn1OctetString.GetInstance(seedAndEncodingSeq[0]);
-            Assert.True(Arrays.AreEqual(seedOctetString.GetOctets(), seed));
+            Assert.True(Arrays.AreEqual(seedOctetString.Octets, seed));
 
             // TODO[pqc] Can't create deterministic signers via SignerUtilities yet
             ISigner sigDet = new MLDsaSigner(MLDsaParameters.ml_dsa_44, deterministic: true);

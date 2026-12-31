@@ -80,11 +80,11 @@ public partial class SQIsignSigner : IMessageSigner {
 				privKey = (SQIsignPrivateKeyParameters)param;
 				random = CryptoServicesRegistrar.SecureRandom;
 			}
-			@params = privKey.GetParameters();
+			@params = privKey.Parameters;
 		}
 		else {
 			pubKey = (SQIsignPublicKeyParameters)param;
-			@params = pubKey.GetParameters();
+			@params = pubKey.Parameters;
 			privKey = null;
 			random = null;
 		}
@@ -101,7 +101,7 @@ public partial class SQIsignSigner : IMessageSigner {
 		SQIsignEngine engine = @params.GetEngine();
 		SQIsignPublicKeyData pk = new SQIsignPublicKeyData(engine.gf);
 		SQIsignSecretKeyData sk = new SQIsignSecretKeyData(engine.gf);
-		byte[] skEnc = privKey.GetPrivateKey();
+		byte[] skEnc = privKey.PrivateKey;
 		try {
 			if (!engine.encode.SecretKeyFromBytes(sk, pk, skEnc, 0)) {
 				throw new System.ArgumentException("SQIsign private key out of range");
@@ -141,6 +141,6 @@ public partial class SQIsignSigner : IMessageSigner {
 			// a null message is refused here, before the isogeny chain, rather than by the hash that follows it
 			return false;
 		}
-		return @params.GetEngine().verify.VerifySignature(pubKey.GetPublicKey(), message, signature);
+		return @params.GetEngine().verify.VerifySignature(pubKey.PublicKey, message, signature);
 	}
 }

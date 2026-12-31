@@ -88,9 +88,10 @@ namespace Org.BouncyCastle.Asn1
         }
 
         /// <summary>Return the ID.</summary>
-        public string GetID()
-        {
-            return Objects.EnsureSingletonInitialized(ref identifier, contents, ParseContents);
+        public string ID {
+        	get {
+	            return Objects.EnsureSingletonInitialized(ref identifier, contents, ParseContents);
+	        }
         }
     }
 }

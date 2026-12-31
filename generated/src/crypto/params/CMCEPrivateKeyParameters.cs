@@ -17,8 +17,10 @@ public partial class CmcePrivateKeyParameters : CmceKeyParameters, Destroyable {
 		this.privateKey = Arrays.Clone(privateKey);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return CloneWithCheck(privateKey);
+	public virtual byte[] Encoded {
+		get {
+			return CloneWithCheck(privateKey);
+		}
 	}
 
 	/// <summary>Zeroize the secret key material held by this object.</summary>

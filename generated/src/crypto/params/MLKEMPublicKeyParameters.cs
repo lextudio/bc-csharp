@@ -52,8 +52,10 @@ public partial class MLKemPublicKeyParameters : MLKemKeyParameters {
 		this.hashCode = HashCode(@params, this.rho);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return GetEncoded(t, rho);
+	public virtual byte[] Encoded {
+		get {
+			return GetEncoded(t, rho);
+		}
 	}
 
 	public override bool Equals(object o) {
@@ -71,11 +73,15 @@ public partial class MLKemPublicKeyParameters : MLKemKeyParameters {
 		return hashCode;
 	}
 
-	public virtual byte[] GetRho() {
-		return Arrays.Clone(rho);
+	public virtual byte[] Rho {
+		get {
+			return Arrays.Clone(rho);
+		}
 	}
 
-	public virtual byte[] GetT() {
-		return Arrays.Clone(t);
+	public virtual byte[] T {
+		get {
+			return Arrays.Clone(t);
+		}
 	}
 }

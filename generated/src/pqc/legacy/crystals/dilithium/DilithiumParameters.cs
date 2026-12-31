@@ -28,7 +28,9 @@ public partial class DilithiumParameters {
 		return new DilithiumEngine(k, random, usingAES);
 	}
 
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 }

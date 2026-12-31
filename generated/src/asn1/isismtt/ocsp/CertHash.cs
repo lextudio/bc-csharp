@@ -61,7 +61,7 @@ public partial class CertHash : Asn1Encodable {
 			throw new System.ArgumentException("Bad sequence size: " + seq.Count);
 		}
 		hashAlgorithm = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(0));
-		certificateHash = Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets();
+		certificateHash = Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets;
 	}
 
 	/// <summary>Constructor from a given details.</summary>

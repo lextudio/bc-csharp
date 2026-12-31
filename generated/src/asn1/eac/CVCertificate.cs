@@ -57,7 +57,7 @@ public partial class CVCertificate : Asn1Encodable {
 						if (valid != bodyValid) {
 							throw new System.IO.IOException("signature repeated or out of order");
 						}
-						signature = Asn1OctetString.GetInstance(aSpe.GetBaseUniversal(false, IBerTags.OctetString)).GetOctets();
+						signature = Asn1OctetString.GetInstance(aSpe.GetBaseUniversal(false, IBerTags.OctetString)).Octets;
 						valid |= signValid;
 						break;
 					default:
@@ -137,9 +137,11 @@ public partial class CVCertificate : Asn1Encodable {
 	/// Gives the signature of the whole body. Type of signature is given in
 	/// the Iso7816CertificateBody.Iso7816PublicKey.ASN1ObjectIdentifier
 	/// </summary>
-	/// <returns>the signature of the body.</returns>
-	public virtual byte[] GetSignature() {
-		return Arrays.Clone(signature);
+	/// <value>the signature of the body.</value>
+	public virtual byte[] Signature {
+		get {
+			return Arrays.Clone(signature);
+		}
 	}
 
 	/// <summary>Gives the body of the certificate.</summary>
@@ -179,7 +181,7 @@ public partial class CVCertificate : Asn1Encodable {
 	/// </value>
 	public virtual int CertificateType {
 		get {
-			return this.certificateBody.GetCertificateType();
+			return this.certificateBody.CertificateType;
 		}
 	}
 

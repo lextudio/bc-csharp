@@ -97,7 +97,7 @@ namespace Org.BouncyCastle.Asn1.X509
             foreach (var oid in extensions.GetExtensionOids())
             {
                 var extension = extensions.GetExtension(oid);
-                AddExtension(oid, extension.IsCritical, extension.Value.GetOctets());
+                AddExtension(oid, extension.IsCritical, extension.Value.Octets);
             }
         }
 
@@ -193,7 +193,7 @@ namespace Org.BouncyCastle.Asn1.X509
             if (!m_dupsAllowed.Contains(oid))
                 throw new ArgumentException("extension " + oid + " already added");
 
-            Asn1Sequence seq1 = Asn1Sequence.GetInstance(existingExtension.Value.GetOctets());
+            Asn1Sequence seq1 = Asn1Sequence.GetInstance(existingExtension.Value.Octets);
             Asn1Sequence seq2 = Asn1Sequence.GetInstance(extValue);
 
             var concat = DerSequence.Concatenate(seq1, seq2);

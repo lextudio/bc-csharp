@@ -22,6 +22,6 @@ namespace Org.BouncyCastle.Asn1.Misc
             new Cast5CbcParameters(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
 
         /// <summary>Return the IV.</summary>
-        public byte[] GetIV() => Arrays.Clone(iv.GetOctets());
+        public byte[] GetIV() => Arrays.Clone(iv.Octets);
     }
 }

@@ -28,7 +28,7 @@ namespace Org.BouncyCastle.Asn1
 
         internal ReadOnlySpan<byte> GetOctetsSpan()
         {
-            return GetOctets().AsSpan();
+            return Octets.AsSpan();
         }
     }
 }

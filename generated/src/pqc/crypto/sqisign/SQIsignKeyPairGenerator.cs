@@ -32,7 +32,7 @@ public partial class SQIsignKeyPairGenerator : IAsymmetricCipherKeyPairGenerator
 
 	public virtual void Init(KeyGenerationParameters param) {
 		SQIsignKeyGenerationParameters p = (SQIsignKeyGenerationParameters)param;
-		this.@params = p.GetParameters();
+		this.@params = p.Parameters;
 		this.random = p.Random;
 		this.initialized = true;
 	}

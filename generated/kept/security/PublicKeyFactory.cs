@@ -218,7 +218,7 @@ namespace Org.BouncyCastle.Security
             int fieldSize = ECGost3410Utilities.GetFieldElementEncodingLength(ecGost3410Parameters);
             int keySize = 2 * fieldSize;
 
-            byte[] keyEnc = key.GetOctets();
+            byte[] keyEnc = key.Octets;
             if (keyEnc.Length != keySize)
                 throw new ArgumentException("invalid length for ECGOST3410 public key");
 
@@ -252,7 +252,7 @@ namespace Org.BouncyCastle.Security
                 throw new ArgumentException("error recovering GOST3410_94 public key", e);
             }
 
-            byte[] keyBytes = key.GetOctets();
+            byte[] keyBytes = key.Octets;
 
             BigInteger y = new BigInteger(1, keyBytes, bigEndian: false);
 
@@ -287,7 +287,7 @@ namespace Org.BouncyCastle.Security
 
             ECDomainParameters ecDomain = Dstu4145Utilities.CreateDomainParameters(dstuParams, bigEndian);
 
-            ECPoint q = Dstu4145PointEncoder.DecodePoint(ecDomain.Curve, key.GetOctets(), bigEndian);
+            ECPoint q = Dstu4145PointEncoder.DecodePoint(ecDomain.Curve, key.Octets, bigEndian);
 
             return new ECPublicKeyParameters(q, ecDomain);
         }
@@ -316,7 +316,7 @@ namespace Org.BouncyCastle.Security
                         {
                             if (octetString.OctetsLength == publicKeyLength)
                             {
-                                var encoding = octetString.GetOctets();
+                                var encoding = octetString.Octets;
                                 return MLDsaPublicKeyParameters.FromEncoding(parameters, encoding);
                             }
                         }
@@ -390,7 +390,7 @@ namespace Org.BouncyCastle.Security
                         {
                             if (oct.OctetsLength == 4 + publicKeyLength)
                             {
-                                byte[] octets = oct.GetOctets();
+                                byte[] octets = oct.Octets;
                                 byte[] encoding = Arrays.CopyOfRange(octets, 4, octets.Length);
                                 return SlhDsaPublicKeyParameters.FromEncoding(parameters, encoding);
                             }

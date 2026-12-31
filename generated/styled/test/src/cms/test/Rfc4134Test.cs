@@ -178,7 +178,7 @@ namespace Org.BouncyCastle.Cms.Tests
             Assert.IsTrue(privKey.IsPrivate);
             Assert.IsTrue(privKey is RsaKeyParameters);
 
-            RecipientInformationStore recipients = envelopedParser.GetRecipientInfos();
+            RecipientInformationStore recipients = envelopedParser.RecipientInfos;
 
             Assert.AreEqual(envelopedParser.EncryptionAlgOid, symAlgorithmOID);
 
@@ -278,7 +278,7 @@ namespace Org.BouncyCastle.Cms.Tests
                 sc.Drain();
             }
 
-            var x509Certs = sp.GetCertificates();
+            var x509Certs = sp.Certificates;
             SignerInformationStore signers = sp.SignerInfos;
 
             foreach (SignerInformation signer in signers.Signers)

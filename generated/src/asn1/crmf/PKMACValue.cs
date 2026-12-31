@@ -59,8 +59,10 @@ public partial class PKMacValue : Asn1Encodable {
 		}
 	}
 
-	public virtual DerBitString GetValue() {
-		return value;
+	public virtual DerBitString Value {
+		get {
+			return value;
+		}
 	}
 
 	/// <summary>

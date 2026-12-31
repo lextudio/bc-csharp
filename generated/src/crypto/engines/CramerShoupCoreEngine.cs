@@ -56,7 +56,7 @@ public partial class CramerShoupCoreEngine {
 		// randomness is needed on both paths now: decryption blinds its private exponents
 		this.random = InitSecureRandom(true, providedRandom);
 		this.forEncryption = forEncryption;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("CramerShoup", ConstraintUtils.BitsOfSecurityFor(key.GetParameters().P), key, Utils.GetPurpose(forEncryption)));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("CramerShoup", ConstraintUtils.BitsOfSecurityFor(key.Parameters.P), key, Utils.GetPurpose(forEncryption)));
 	}
 
 	/// <summary>
@@ -68,7 +68,7 @@ public partial class CramerShoupCoreEngine {
 	/// <value>maximum size for an input block.</value>
 	public virtual int InputBlockSize {
 		get {
-			int bitSize = key.GetParameters().P.BitLength();
+			int bitSize = key.Parameters.P.BitLength();
 			if (forEncryption) {
 				return (bitSize + 7) / 8 - 1;
 			}
@@ -87,7 +87,7 @@ public partial class CramerShoupCoreEngine {
 	/// <value>maximum size for an output block.</value>
 	public virtual int OutputBlockSize {
 		get {
-			int bitSize = key.GetParameters().P.BitLength();
+			int bitSize = key.Parameters.P.BitLength();
 			if (forEncryption) {
 				return (bitSize + 7) / 8;
 			}
@@ -113,7 +113,7 @@ public partial class CramerShoupCoreEngine {
 			block = @in;
 		}
 		BigInteger res = new BigInteger(1, block);
-		if (res.CompareTo(key.GetParameters().P) >= 0) {
+		if (res.CompareTo(key.Parameters.P) >= 0) {
 			throw new DataLengthException("input too large for Cramer Shoup cipher.");
 		}
 		return res;
@@ -150,9 +150,9 @@ public partial class CramerShoupCoreEngine {
 		CramerShoupCiphertext result = null;
 		if (!key.IsPrivate && this.forEncryption && key is CramerShoupPublicKeyParameters) {
 			CramerShoupPublicKeyParameters pk = (CramerShoupPublicKeyParameters)key;
-			BigInteger p = pk.GetParameters().P;
-			BigInteger g1 = pk.GetParameters().G1;
-			BigInteger g2 = pk.GetParameters().G2;
+			BigInteger p = pk.Parameters.P;
+			BigInteger g1 = pk.Parameters.G1;
+			BigInteger g2 = pk.Parameters.G2;
 			BigInteger h = pk.H;
 			if (!IsValidMessage(input, p)) {
 				return result;
@@ -166,7 +166,7 @@ public partial class CramerShoupCoreEngine {
 			u1 = g1.ModPow(r, p);
 			u2 = g2.ModPow(r, p);
 			e = h.ModPow(r, p).Multiply(input).Mod(p);
-			IDigest digest = pk.GetParameters().GetH();
+			IDigest digest = pk.Parameters.GetH();
 			byte[] u1Bytes = u1.ToByteArray();
 			digest.BlockUpdate(u1Bytes, 0, u1Bytes.Length);
 			byte[] u2Bytes = u2.ToByteArray();
@@ -190,8 +190,8 @@ public partial class CramerShoupCoreEngine {
 		BigInteger result = null;
 		if (key.IsPrivate && !this.forEncryption && key is CramerShoupPrivateKeyParameters) {
 			CramerShoupPrivateKeyParameters sk = (CramerShoupPrivateKeyParameters)key;
-			BigInteger p = sk.GetParameters().P;
-			IDigest digest = sk.GetParameters().GetH();
+			BigInteger p = sk.Parameters.P;
+			IDigest digest = sk.Parameters.GetH();
 			byte[] u1Bytes = input.U1.ToByteArray();
 			digest.BlockUpdate(u1Bytes, 0, u1Bytes.Length);
 			byte[] u2Bytes = input.U2.ToByteArray();

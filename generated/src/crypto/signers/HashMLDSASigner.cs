@@ -175,8 +175,8 @@ public partial class HashMLDsaSigner : ISigner {
 			parameters = pubKey.Parameters;
 			Choose(parameters, null);
 			engine = MLDsaEngine.GetInstance(parameters, null);
-			this.rho = pubKey.GetRho();
-			this.t1 = pubKey.GetT1();
+			this.rho = pubKey.Rho;
+			this.t1 = pubKey.T1;
 			engine.InitVerify(rho, t1, true, ctx);
 		}
 		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ML-DSA", parameters.ClassicalSecurityStrength, forSigning ? (ICipherParameters)privKey : (ICipherParameters)pubKey, forSigning));

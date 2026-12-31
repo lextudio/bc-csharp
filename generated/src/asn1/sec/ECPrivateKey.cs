@@ -99,7 +99,7 @@ public partial class ECPrivateKey : Asn1Encodable {
 
 	public virtual BigInteger Key {
 		get {
-			return new BigInteger(1, PrivateKey.GetOctets());
+			return new BigInteger(1, PrivateKey.Octets);
 		}
 	}
 
@@ -109,8 +109,10 @@ public partial class ECPrivateKey : Asn1Encodable {
 		}
 	}
 
-	public virtual DerBitString GetPublicKey() {
-		return (DerBitString)GetObjectInTag(1, IBerTags.BitString);
+	public virtual DerBitString PublicKey {
+		get {
+			return (DerBitString)GetObjectInTag(1, IBerTags.BitString);
+		}
 	}
 
 	public virtual Asn1Encodable ParametersObject {

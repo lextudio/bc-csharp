@@ -57,15 +57,17 @@ public partial class CmcPublicationInfo : Asn1Encodable {
 		return null;
 	}
 
-	public virtual AlgorithmIdentifier GetHashAlg() {
-		return hashAlg;
+	public virtual AlgorithmIdentifier HashAlg {
+		get {
+			return hashAlg;
+		}
 	}
 
 	public virtual byte[][] CertHashes {
 		get {
 			byte[][] hashes = new byte[certHashes.Count][];
 			for (int i = 0; i != hashes.Length; i++) {
-				hashes[i] = Arrays.Clone(Asn1OctetString.GetInstance(certHashes.GetObjectAt(i)).GetOctets());
+				hashes[i] = Arrays.Clone(Asn1OctetString.GetInstance(certHashes.GetObjectAt(i)).Octets);
 			}
 			return hashes;
 		}

@@ -100,8 +100,8 @@ public partial class Sm9Cipher : Asn1Encodable {
 		}
 		this.enType = found;
 		this.c1 = Octets(DerBitString.GetInstance(seq.GetObjectAt(1)));
-		this.c3 = Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets();
-		this.c2 = Asn1OctetString.GetInstance(seq.GetObjectAt(3)).GetOctets();
+		this.c3 = Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets;
+		this.c2 = Asn1OctetString.GetInstance(seq.GetObjectAt(3)).Octets;
 		CheckLengths(c1, c3);
 	}
 

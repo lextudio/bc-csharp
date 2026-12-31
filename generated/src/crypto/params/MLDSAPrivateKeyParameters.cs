@@ -107,7 +107,7 @@ public partial class MLDsaPrivateKeyParameters : MLDsaKeyParameters, Destroyable
 			}
 		}
 		if (pubKey != null) {
-			if (!Arrays.ConstantTimeAreEqual(this.t1, pubKey.GetT1()) || !Arrays.ConstantTimeAreEqual(this.rho, pubKey.GetRho())) {
+			if (!Arrays.ConstantTimeAreEqual(this.t1, pubKey.T1) || !Arrays.ConstantTimeAreEqual(this.rho, pubKey.Rho)) {
 				throw new System.ArgumentException("passed in public key does not match private values");
 			}
 		}
@@ -172,8 +172,10 @@ public partial class MLDsaPrivateKeyParameters : MLDsaKeyParameters, Destroyable
 		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return CloneWithCheck(Arrays.Concatenate(new byte[][] { rho, k, tr, s1, s2, t0 }));
+	public virtual byte[] Encoded {
+		get {
+			return CloneWithCheck(Arrays.Concatenate(new byte[][] { rho, k, tr, s1, s2, t0 }));
+		}
 	}
 
 	/// <summary>
@@ -213,9 +215,11 @@ public partial class MLDsaPrivateKeyParameters : MLDsaKeyParameters, Destroyable
 		}
 	}
 
-	/// <remarks>Deprecated. Use <see cref="MLDsaPrivateKeyParameters.GetEncoded"/> instead.</remarks>
-	public virtual byte[] GetPrivateKey() {
-		return GetEncoded();
+	/// <remarks>Deprecated. Use <see cref="MLDsaPrivateKeyParameters.Encoded"/> instead.</remarks>
+	public virtual byte[] PrivateKey {
+		get {
+			return Encoded;
+		}
 	}
 
 	public virtual byte[] PublicKeyEncoded {

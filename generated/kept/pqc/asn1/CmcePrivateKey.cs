@@ -103,19 +103,19 @@ namespace Org.BouncyCastle.Pqc.Asn1
         public int Version => 0;
 
         /// <summary>Gets the delta.</summary>
-        public byte[] Delta => Arrays.Clone(m_delta.GetOctets());
+        public byte[] Delta => Arrays.Clone(m_delta.Octets);
 
         /// <summary>Gets the c.</summary>
-        public byte[] C => Arrays.Clone(m_c.GetOctets());
+        public byte[] C => Arrays.Clone(m_c.Octets);
 
         /// <summary>Gets the g.</summary>
-        public byte[] G => Arrays.Clone(m_g.GetOctets());
+        public byte[] G => Arrays.Clone(m_g.Octets);
 
         /// <summary>Gets the alpha.</summary>
-        public byte[] Alpha => Arrays.Clone(m_alpha.GetOctets());
+        public byte[] Alpha => Arrays.Clone(m_alpha.Octets);
 
         /// <summary>Gets the s.</summary>
-        public byte[] S => Arrays.Clone(m_s.GetOctets());
+        public byte[] S => Arrays.Clone(m_s.Octets);
 
         /// <summary>Gets the public key.</summary>
         public CmcePublicKey PublicKey => m_publicKey;

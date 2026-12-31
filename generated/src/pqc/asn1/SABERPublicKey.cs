@@ -28,8 +28,8 @@ public partial class SaberPublicKey : Asn1Encodable {
 	}
 
 	private SaberPublicKey(Asn1Sequence seq) {
-		seed_A = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
-		b = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
+		seed_A = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
+		b = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets);
 	}
 
 	public virtual byte[] Seed_A {

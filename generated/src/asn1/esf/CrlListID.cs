@@ -40,12 +40,14 @@ public partial class CrlListID : Asn1Encodable {
 		this.crls = new DerSequence(crls);
 	}
 
-	public virtual CrlValidatedID[] GetCrls() {
-		CrlValidatedID[] result = new CrlValidatedID[this.crls.Count];
-		for (int idx = 0; idx < result.Length; idx++) {
-			result[idx] = CrlValidatedID.GetInstance(this.crls.GetObjectAt(idx));
+	public virtual CrlValidatedID[] Crls {
+		get {
+			CrlValidatedID[] result = new CrlValidatedID[this.crls.Count];
+			for (int idx = 0; idx < result.Length; idx++) {
+				result[idx] = CrlValidatedID.GetInstance(this.crls.GetObjectAt(idx));
+			}
+			return result;
 		}
-		return result;
 	}
 
 	public override Asn1Object ToAsn1Object() {

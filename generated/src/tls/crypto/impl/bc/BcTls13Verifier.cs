@@ -22,6 +22,6 @@ internal sealed partial class BcTls13Verifier : ITls13Verifier {
 	}
 
 	public bool VerifySignature(byte[] signature) {
-		return m_output.GetSigner().VerifySignature(signature);
+		return m_output.Signer.VerifySignature(signature);
 	}
 }

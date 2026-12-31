@@ -14,7 +14,7 @@ public partial class SDitHKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	public virtual void Init(KeyGenerationParameters param) {
 		SDitHKeyGenerationParameters p = (SDitHKeyGenerationParameters)param;
-		this.parameters = p.GetParameters();
+		this.parameters = p.Parameters;
 		this.random = p.Random;
 	}
 

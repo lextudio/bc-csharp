@@ -36,7 +36,7 @@ namespace Org.BouncyCastle.Cms
             {
                 Issuer = certificate.IssuerDN,
                 SerialNumber = certificate.SerialNumber,
-                SubjectKeyIdentifier = certificate.GetExtensionValue(X509Extensions.SubjectKeyIdentifier)?.GetOctets(),
+                SubjectKeyIdentifier = certificate.GetExtensionValue(X509Extensions.SubjectKeyIdentifier)?.Octets,
             };
         }
 

@@ -180,19 +180,21 @@ public abstract partial class Asn1OctetString : Asn1Object, IAsn1OctetStringPars
 	}
 
 	/// <summary>Return the content of the OCTET STRING as a byte array.</summary>
-	/// <returns>the byte[] representing the OCTET STRING's content.</returns>
-	public virtual byte[] GetOctets() {
-		return @string;
+	/// <value>the byte[] representing the OCTET STRING's content.</value>
+	public virtual byte[] Octets {
+		get {
+			return @string;
+		}
 	}
 
 	public virtual int OctetsLength {
 		get {
-			return GetOctets().Length;
+			return Octets.Length;
 		}
 	}
 
 	public override int GetHashCode() {
-		return Arrays.HashCode(this.GetOctets());
+		return Arrays.HashCode(this.Octets);
 	}
 
 	public override bool Asn1Equals(Asn1Object o) {

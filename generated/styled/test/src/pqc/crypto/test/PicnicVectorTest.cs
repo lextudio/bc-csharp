@@ -95,8 +95,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             PicnicPrivateKeyParameters privParams = (PicnicPrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(
                 PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo(kp.Private));
 
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetEncoded()), path + " " + count + ": public key");
-            Assert.True(Arrays.AreEqual(sk, privParams.GetEncoded()), path + " " + count + ": secret key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.Encoded), path + " " + count + ": public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.Encoded), path + " " + count + ": secret key");
 
             //
             // Signature test

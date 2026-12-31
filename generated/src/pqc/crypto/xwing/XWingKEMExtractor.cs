@@ -31,7 +31,7 @@ public partial class XWingKemExtractor : IEncapsulatedSecretExtractor {
 		// 2. Compute X25519 shared secret
 		byte[] ssX = XWingKemGenerator.ComputeSSX(new X25519PublicKeyParameters(ctX, 0), key.GetXDHPrivateKey());
 		// 3. Compute combiner: SHA3-256(ssM || ssX || ctX || pkX || XWING_LABEL)
-		byte[] kemSecret = XWingKemGenerator.ComputeSharedSecret(key.GetXDHPublicKey().GetEncoded(), mlkemExtractor.ExtractSecret(ctM), ctX, ssX);
+		byte[] kemSecret = XWingKemGenerator.ComputeSharedSecret(key.GetXDHPublicKey().Encoded, mlkemExtractor.ExtractSecret(ctM), ctX, ssX);
 		// 4. Cleanup intermediate values
 		Arrays.Clear(ssX);
 		return kemSecret;

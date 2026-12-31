@@ -131,9 +131,9 @@ internal partial class Dhkem : Kem {
 			 */
 			return ((ECPublicKeyParameters)key).Q.GetEncoded(false);
 		case Hpke.kem_X448_SHA512:
-			return ((X448PublicKeyParameters)key).GetEncoded();
+			return ((X448PublicKeyParameters)key).Encoded;
 		case Hpke.kem_X25519_SHA256:
-			return ((X25519PublicKeyParameters)key).GetEncoded();
+			return ((X25519PublicKeyParameters)key).Encoded;
 		default:
 			throw new System.InvalidOperationException("invalid kem id");
 		}
@@ -160,7 +160,7 @@ internal partial class Dhkem : Kem {
 				 * NOTE: Our X448 implementation clamps generated keys, but de-serialized keys are preserved as is
 				 * (clamping applied only during usage).
 				 */
-				byte[] encoded = ((X448PrivateKeyParameters)key).GetEncoded();
+				byte[] encoded = ((X448PrivateKeyParameters)key).Encoded;
 				X448.ClampPrivateKey(encoded);
 				return encoded;
 			}
@@ -172,7 +172,7 @@ internal partial class Dhkem : Kem {
 				 * NOTE: Our X25519 implementation clamps generated keys, but de-serialized keys are preserved as
 				 * is (clamping applied only during usage).
 				 */
-				byte[] encoded = ((X25519PrivateKeyParameters)key).GetEncoded();
+				byte[] encoded = ((X25519PrivateKeyParameters)key).Encoded;
 				X25519.ClampPrivateKey(encoded);
 				return encoded;
 			}

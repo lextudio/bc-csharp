@@ -13,7 +13,7 @@ using Pack = Org.BouncyCastle.Crypto.Utilities.Pack;
 
 /// <summary>a class that provides a basic DES engine.</summary>
 public partial class DesEngine : DesBase, IBlockCipher {
-	protected const int BLOCK_SIZE = 8;
+	protected const int BlockSize = 8;
 
 	private bool forEncryption;
 
@@ -54,21 +54,21 @@ public partial class DesEngine : DesBase, IBlockCipher {
 	}
 
 	public virtual int GetBlockSize() {
-		return BLOCK_SIZE;
+		return BlockSize;
 	}
 
 	public virtual int ProcessBlock(byte[] @in, int inOff, byte[] @out, int outOff) {
 		if (workingKey == null) {
 			throw new System.InvalidOperationException("DES engine not initialised");
 		}
-		if ((inOff + BLOCK_SIZE) > @in.Length) {
+		if ((inOff + BlockSize) > @in.Length) {
 			throw new DataLengthException("input buffer too short");
 		}
-		if ((outOff + BLOCK_SIZE) > @out.Length) {
+		if ((outOff + BlockSize) > @out.Length) {
 			throw new OutputLengthException("output buffer too short");
 		}
 		DesFunc(workingKey, @in, inOff, @out, outOff);
-		return BLOCK_SIZE;
+		return BlockSize;
 	}
 
 	public virtual void Reset() {

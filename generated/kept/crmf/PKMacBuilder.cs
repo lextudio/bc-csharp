@@ -251,7 +251,7 @@ namespace Org.BouncyCastle.Crmf
             //       MAC = HASH( K XOR opad, HASH( K XOR ipad, data) )
             //
             //       Where opad and ipad are defined in [HMAC].
-            byte[] salt = parameters.Salt.GetOctets();
+            byte[] salt = parameters.Salt.Octets;
             byte[] K = new byte[pw.Length + salt.Length];
 
             Array.Copy(pw, 0, K, 0, pw.Length);

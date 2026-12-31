@@ -10,7 +10,9 @@ public partial class XmssmtKeyParameters : AsymmetricKeyParameter {
 		this.treeDigest = treeDigest;
 	}
 
-	public virtual string GetTreeDigest() {
-		return treeDigest;
+	public virtual string TreeDigest {
+		get {
+			return treeDigest;
+		}
 	}
 }

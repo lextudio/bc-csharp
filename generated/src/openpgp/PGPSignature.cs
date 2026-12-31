@@ -214,7 +214,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 	/// <value>digest prefix</value>
 	public virtual byte[] DigestPrefix {
 		get {
-			return sigPck.GetFingerprint();
+			return sigPck.Fingerprint;
 		}
 	}
 
@@ -271,15 +271,15 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 			return;
 		}
 		int expectedSaltSize = HashUtilities.GetV6SignatureSaltSizeInBytes((global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)HashAlgorithm)));
-		if (expectedSaltSize != sigPck.GetSalt().Length) {
-			throw new PgpException("RFC9580 defines the salt size for " + PgpUtil.GetDigestName(((int)HashAlgorithm)) + " as " + expectedSaltSize + " octets, but signature has " + sigPck.GetSalt().Length + " octets.");
+		if (expectedSaltSize != sigPck.Salt.Length) {
+			throw new PgpException("RFC9580 defines the salt size for " + PgpUtil.GetDigestName(((int)HashAlgorithm)) + " as " + expectedSaltSize + " octets, but signature has " + sigPck.Salt.Length + " octets.");
 		}
 	}
 
 	private void UpdateWithSalt(OutputStream @out) {
 		if (Version == SignaturePacket.Version6) {
 			try {
-				@out.Write(sigPck.GetSalt());
+				@out.Write(sigPck.Salt);
 			}
 			catch (System.IO.IOException e) {
 				throw new PgpException("Could not update with salt.", e);
@@ -524,7 +524,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 			SignatureSubpacket s = subpackets[idx];
 			if (s is IssuerFingerprint) {
 				IssuerFingerprint issuer = (IssuerFingerprint)s;
-				identifiers.Add(new KeyIdentifier(issuer.GetFingerprint()));
+				identifiers.Add(new KeyIdentifier(issuer.Fingerprint));
 			}
 			if (s is IssuerKeyId) {
 				IssuerKeyId issuer = (IssuerKeyId)s;
@@ -593,7 +593,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 	/// <summary>Return the salt of a v6 signature.</summary>
 	/// <returns>salt</returns>
 	internal virtual byte[] GetSalt() {
-		return sigPck.GetSalt();
+		return sigPck.Salt;
 	}
 
 	/// <summary>
@@ -604,7 +604,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 	/// <exception cref="PgpException"></exception>
 	public virtual byte[] Signature {
 		get {
-			MPInteger[] sigValues = sigPck.GetSignature();
+			MPInteger[] sigValues = sigPck.Signature;
 			byte[] signature;
 			if (sigValues != null) {
 				if (sigValues.Length == 1) {
@@ -650,12 +650,14 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 	}
 
 	/// <summary>Return the OpenPGP packet encoding of the signature.</summary>
-	/// <returns>OpenPGP packet encoding</returns>
+	/// <value>OpenPGP packet encoding</value>
 	/// <remarks>Throws <c>IOException</c></remarks>
-	public virtual byte[] GetEncoded() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		this.Encode(bOut);
-		return bOut.ToByteArray();
+	public virtual byte[] Encoded {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			this.Encode(bOut);
+			return bOut.ToByteArray();
+		}
 	}
 
 	/// <summary>Return an encoding of the signature, with trust packets stripped out if forTransfer is true.</summary>
@@ -780,7 +782,7 @@ public partial class PgpSignature : PgpDefaultSignatureGenerator {
 		internal Identity(PgpSignature signature) {
 			this.m_packet = signature.sigPck;
 			this.m_trailer = m_packet.SignatureTrailer;
-			this.salt = m_packet.GetSalt();
+			this.salt = m_packet.Salt;
 			this.m_signatureBytes = m_packet.SignatureBytes;
 		}
 

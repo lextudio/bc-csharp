@@ -37,7 +37,7 @@ public partial class PgpKeyPair {
 	/// <value>key identifier</value>
 	public virtual KeyIdentifier KeyIdentifier {
 		get {
-			return PublicKey.GetKeyIdentifier();
+			return PublicKey.KeyIdentifier;
 		}
 	}
 

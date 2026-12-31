@@ -123,7 +123,7 @@ namespace Org.BouncyCastle.Pkcs.Tests
                 Assert.Fail(sigName + ": Failed Verify check.");
             }
 
-            if (!req2.GetPublicKey().Equals(req1.GetPublicKey()))
+            if (!req2.PublicKey.Equals(req1.PublicKey))
             {
                 Assert.Fail(keyName + ": Failed public key check.");
             }
@@ -180,7 +180,7 @@ namespace Org.BouncyCastle.Pkcs.Tests
             var subject = request.CertificationRequestInfo.Subject.ToString();
             Assert.NotNull(subject);
 
-            var publicKey = request.GetPublicKey();
+            var publicKey = request.PublicKey;
             Assert.That(publicKey is ECPublicKeyParameters);
         }
 
@@ -221,7 +221,7 @@ namespace Org.BouncyCastle.Pkcs.Tests
                 Assert.Fail("Failed verify check.");
             }
 
-            if (!req2.GetPublicKey().Equals(req1.GetPublicKey()))
+            if (!req2.PublicKey.Equals(req1.PublicKey))
             {
                 Assert.Fail("Failed public key check.");
             }

@@ -227,9 +227,11 @@ public partial class SymmetricKeyEncSessionPacket : ContainedPacket {
 	/// Return the IV for the AEAD mode. This is also called nonce.
 	/// V5 packet only.
 	/// </summary>
-	/// <returns>iv</returns>
-	public virtual byte[] GetIV() {
-		return iv;
+	/// <value>iv</value>
+	public virtual byte[] IV {
+		get {
+			return iv;
+		}
 	}
 
 	/// <summary>
@@ -243,8 +245,10 @@ public partial class SymmetricKeyEncSessionPacket : ContainedPacket {
 		}
 	}
 
-	public virtual byte[] GetAAData() {
-		return CreateAAData(Version, ((int)EncAlgorithm), ((int)AeadAlgorithm));
+	public virtual byte[] AAData {
+		get {
+			return CreateAAData(Version, ((int)EncAlgorithm), ((int)AeadAlgorithm));
+		}
 	}
 
 	public static byte[] CreateAAData(int version, int encAlgorithm, int aeadAlgorithm) {

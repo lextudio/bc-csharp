@@ -60,7 +60,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpSecretKeyRing key = GenerateKey(version);
             PgpPublicKeyRing trusted = key.ToCertificate();
-            byte[] trustedEncoding = trusted.GetEncoded();
+            byte[] trustedEncoding = trusted.Encoded;
 
             PgpSignature genuine = Revocation(key, target);
             PgpSignature relabelled = Relabel(genuine);
@@ -93,7 +93,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             Assert.True(IsRevoked(oneUpdate, target),
                 "genuine " + label + " must take effect behind a relabelled copy in the same update");
 
-            Assert.True(Arrays.AreEqual(trustedEncoding, trusted.GetEncoded()),
+            Assert.True(Arrays.AreEqual(trustedEncoding, trusted.Encoded),
                 "merging must leave the " + label + " test's original ring unchanged");
         }
 
@@ -196,7 +196,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
         private PgpSignature Relabel(PgpSignature signature)
         {
             SignaturePacket p = (SignaturePacket)BcpgInputStream.Wrap(
-                new MemoryStream(signature.GetEncoded(), writable: false)).ReadPacket();
+                new MemoryStream(signature.Encoded, writable: false)).ReadPacket();
 
             int type = p.SignatureType == PgpSignature.KeyRevocation ? PgpSignature.DirectKey
                 : p.SignatureType == PgpSignature.SubkeyRevocation ? PgpSignature.SubkeyBinding
@@ -218,16 +218,16 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             }
 
             SignaturePacket copy;
-            if (p.GetSignature() == null)
+            if (p.Signature == null)
             {
                 // native signature encoding (e.g. Ed25519), with the salt for a version 6 signature
                 copy = new SignaturePacket(p.Version, type, p.KeyId, p.KeyAlgorithm, p.HashAlgorithm,
-                    relabelled, p.UnhashedSubPackets, p.GetFingerprint(), p.SignatureBytes, p.GetSalt());
+                    relabelled, p.UnhashedSubPackets, p.Fingerprint, p.SignatureBytes, p.Salt);
             }
             else
             {
                 copy = new SignaturePacket(p.Version, p.HasNewPacketFormat, type, p.KeyId, p.KeyAlgorithm,
-                    p.HashAlgorithm, relabelled, p.UnhashedSubPackets, p.GetFingerprint(), p.GetSignature());
+                    p.HashAlgorithm, relabelled, p.UnhashedSubPackets, p.Fingerprint, p.Signature);
             }
 
             MemoryStream bOut = new MemoryStream();
@@ -280,11 +280,11 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
         {
             IEnumerable<PgpSignature> it = Signatures(ring, target);
 
-            byte[] encoding = signature.GetEncoded();
+            byte[] encoding = signature.Encoded;
             int count = 0;
             foreach (PgpSignature sig in it)
             {
-                if (Arrays.AreEqual(encoding, sig.GetEncoded()))
+                if (Arrays.AreEqual(encoding, sig.Encoded))
                 {
                     count++;
                 }
@@ -308,7 +308,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
         private bool IsRevoked(PgpPublicKeyRing ring, int target)
         {
             // re-parse from the wire, as a relying party would
-            PgpPublicKeyRing parsed = new PgpPublicKeyRing(ring.GetEncoded());
+            PgpPublicKeyRing parsed = new PgpPublicKeyRing(ring.Encoded);
             int type = RevocationType(target);
             foreach (PgpSignature signature in Signatures(parsed, target))
             {

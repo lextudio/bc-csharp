@@ -125,14 +125,14 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpSecretKeyRing secRing = keyRingGen.GenerateSecretKeyRing();
 
-            PgpPublicKeyRing pubRingEnc = new PgpPublicKeyRing(pubRing.GetEncoded());
-            if (!Arrays.AreEqual(pubRing.GetEncoded(), pubRingEnc.GetEncoded()))
+            PgpPublicKeyRing pubRingEnc = new PgpPublicKeyRing(pubRing.Encoded);
+            if (!Arrays.AreEqual(pubRing.Encoded, pubRingEnc.Encoded))
             {
                 Fail("public key ring encoding failed");
             }
 
-            PgpSecretKeyRing secRingEnc = new PgpSecretKeyRing(secRing.GetEncoded());
-            if (!Arrays.AreEqual(secRing.GetEncoded(), secRingEnc.GetEncoded()))
+            PgpSecretKeyRing secRingEnc = new PgpSecretKeyRing(secRing.Encoded);
+            if (!Arrays.AreEqual(secRing.Encoded, secRingEnc.Encoded))
             {
                 Fail("secret key ring encoding failed");
             }
@@ -158,7 +158,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpLiteralData ld = (PgpLiteralData)new PgpObjectFactory(cd.DataStream).NextPgpObject();
 
-            clear = ld.GetInputStream();
+            clear = ld.InputStream;
             MemoryStream bOut = new MemoryStream();
 
             int ch;
@@ -250,7 +250,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpLiteralData ld = (PgpLiteralData)pgpF.NextPgpObject();
 
-            clear = ld.GetInputStream();
+            clear = ld.InputStream;
             MemoryStream bOut = new MemoryStream();
 
             int ch;

@@ -76,8 +76,10 @@ public partial class OtherRecipientInfo : Asn1Encodable {
 		return oriType;
 	}
 
-	public virtual Asn1Encodable GetValue() {
-		return oriValue;
+	public virtual Asn1Encodable Value {
+		get {
+			return oriValue;
+		}
 	}
 
 	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>

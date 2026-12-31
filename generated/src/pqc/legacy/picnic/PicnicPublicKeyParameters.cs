@@ -11,7 +11,9 @@ public partial class PicnicPublicKeyParameters : PicnicKeyParameters {
 		publicKey = Arrays.Clone(pkEncoded);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(publicKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(publicKey);
+		}
 	}
 }

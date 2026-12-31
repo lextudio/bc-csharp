@@ -18,11 +18,15 @@ public partial class SmaugTPublicKeyParameters : SmaugTKeyParameters {
 		this.publicKey = Arrays.Clone(publicKey);
 	}
 
-	public virtual byte[] GetPublicKey() {
-		return Arrays.Clone(publicKey);
+	public virtual byte[] PublicKey {
+		get {
+			return Arrays.Clone(publicKey);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return GetPublicKey();
+	public virtual byte[] Encoded {
+		get {
+			return PublicKey;
+		}
 	}
 }

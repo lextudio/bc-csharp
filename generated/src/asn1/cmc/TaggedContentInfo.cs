@@ -52,8 +52,10 @@ public partial class TaggedContentInfo : Asn1Encodable {
 		return new DerSequence(bodyPartID, contentInfo);
 	}
 
-	public virtual BodyPartID GetBodyPartID() {
-		return bodyPartID;
+	public virtual BodyPartID BodyPartID {
+		get {
+			return bodyPartID;
+		}
 	}
 
 	public virtual ContentInfo ContentInfo {

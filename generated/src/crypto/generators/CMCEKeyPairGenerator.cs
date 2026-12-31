@@ -18,7 +18,7 @@ public partial class CmceKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private SecureRandom random;
 
 	private void Initialize(KeyGenerationParameters param) {
-		this.cmceParams = ((CmceKeyGenerationParameters)param).GetParameters();
+		this.cmceParams = ((CmceKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
 	}
 

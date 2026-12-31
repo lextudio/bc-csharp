@@ -81,7 +81,7 @@ namespace Org.BouncyCastle.Crypto.Parameters
         public AsymmetricKeyParameter TraditionalPublicKey => m_traditionalPublicKey;
 
         /// <summary>The concatenated component encoding (see the class remarks).</summary>
-        public byte[] GetEncoded() => Arrays.Concatenate(m_mlDsaPublicKey.GetEncoded(),
+        public byte[] GetEncoded() => Arrays.Concatenate(m_mlDsaPublicKey.Encoded,
             EncodeTraditionalKey(Parameters, m_traditionalPublicKey));
 
         private static AsymmetricKeyParameter DecodeTraditionalKey(CompositeMLDsaParameters parameters,
@@ -131,9 +131,9 @@ namespace Org.BouncyCastle.Crypto.Parameters
             switch (parameters.KeyType)
             {
             case CompositeMLDsaParameters.TraditionalKeyType.Ed25519:
-                return ((Ed25519PublicKeyParameters)key).GetEncoded();
+                return ((Ed25519PublicKeyParameters)key).Encoded;
             case CompositeMLDsaParameters.TraditionalKeyType.Ed448:
-                return ((Ed448PublicKeyParameters)key).GetEncoded();
+                return ((Ed448PublicKeyParameters)key).Encoded;
             case CompositeMLDsaParameters.TraditionalKeyType.ECDsa:
                 return ((ECPublicKeyParameters)key).Q.GetEncoded(compressed: false);
             case CompositeMLDsaParameters.TraditionalKeyType.Rsa:

@@ -52,18 +52,20 @@ public partial class C509pem : Destroyable {
 	}
 
 	/// <summary>Return the complete CBOR encoding of this structure.</summary>
-	public virtual byte[] GetEncoded() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		CborEncoder @out = new CborEncoder(bOut);
-		@out.WriteArrayHeader(2);
-		privateKey.EncodeTo(@out);
-		if (certificates == null) {
-			@out.WriteNull();
+	public virtual byte[] Encoded {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			CborEncoder @out = new CborEncoder(bOut);
+			@out.WriteArrayHeader(2);
+			privateKey.EncodeTo(@out);
+			if (certificates == null) {
+				@out.WriteNull();
+			}
+			else {
+				Cosec509.EncodeTo(@out, certificates);
+			}
+			return bOut.ToByteArray();
 		}
-		else {
-			Cosec509.EncodeTo(@out, certificates);
-		}
-		return bOut.ToByteArray();
 	}
 
 	/// <summary>Return the private key.</summary>

@@ -11,7 +11,9 @@ public partial class MayoKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = mayoParameters;
 	}
 
-	public virtual MayoParameters GetParameters() {
-		return @params;
+	public virtual MayoParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

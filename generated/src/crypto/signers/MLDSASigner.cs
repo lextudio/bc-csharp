@@ -125,8 +125,8 @@ public partial class MLDsaSigner : ISigner {
 			parameters = pubKey.Parameters;
 			Choose(parameters, null);
 			engine = MLDsaEngine.GetInstance(parameters, null);
-			this.t1 = pubKey.GetT1();
-			this.rho = pubKey.GetRho();
+			this.t1 = pubKey.T1;
+			this.rho = pubKey.Rho;
 			engine.InitVerify(rho, t1, false, ctx);
 		}
 		if (parameters.IsPreHash) {

@@ -533,7 +533,7 @@ public partial class OpenPgpMessageInputStream : InputStream {
 		public override void Handle(object packet) {
 			PgpLiteralData literalData = (PgpLiteralData)packet;
 			outer_.resultBuilder.LiteralData(literalData.FileName, (char)literalData.Format, Org.BouncyCastle.Sharpen.NetTypes.ToDate(literalData.ModificationTime));
-			outer_.@in = Org.BouncyCastle.Sharpen.InputStream.From(literalData.GetDataStream());
+			outer_.@in = Org.BouncyCastle.Sharpen.InputStream.From(literalData.DataStream);
 			outer_.resultBuilder.InitSignatures(outer_.processor);
 		}
 

@@ -88,7 +88,7 @@ public partial class BdsStateMap {
 		this.sp800208 = stateMap.sp800208;
 	}
 
-	public BdsStateMap(XmssmtParameters @params, long globalIndex, byte[] publicSeed, byte[] secretKeySeed) : this(@params, (1L << @params.GetHeight()) - 1) {
+	public BdsStateMap(XmssmtParameters @params, long globalIndex, byte[] publicSeed, byte[] secretKeySeed) : this(@params, (1L << @params.Height) - 1) {
 		for (long index = 0; index < globalIndex; index++) {
 			UpdateState(@params, index, publicSeed, secretKeySeed);
 		}
@@ -194,7 +194,7 @@ public partial class BdsStateMap {
 
 	public virtual void Validate(XmssmtParameters @params) {
 		lock (this) {
-			long maxIndexLimit = (1L << @params.GetHeight()) - 1;
+			long maxIndexLimit = (1L << @params.Height) - 1;
 			XmssParameters xmssParams = @params.XMSSParameters;
 			// whether the key is a legacy one as well, for a map with no layers to say it: see
 			// BDS.validate(XMSSParameters), which asks each layer the same of itself below

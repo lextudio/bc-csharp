@@ -88,7 +88,7 @@ namespace Org.BouncyCastle.Cms
             this.signedAttributeSet = info.SignedAttrs;
             this.unsignedAttributeSet = info.UnsignedAttrs;
             this.encryptionAlgorithm = info.SignatureAlgorithm;
-            this.signature = Arrays.Clone(info.Signature.GetOctets());
+            this.signature = Arrays.Clone(info.Signature.Octets);
 
             this.content = content;
             this.calculatedDigest = calculatedDigest;
@@ -110,7 +110,7 @@ namespace Org.BouncyCastle.Cms
             this.signedAttributeSet = info.SignedAttrs;
             this.unsignedAttributeSet = info.UnsignedAttrs;
             this.encryptionAlgorithm = info.SignatureAlgorithm;
-            this.signature = Arrays.Clone(info.Signature.GetOctets());
+            this.signature = Arrays.Clone(info.Signature.Octets);
 
             this.calculatedDigest = baseInfo.calculatedDigest;
             m_signedAttributeTable = baseInfo.m_signedAttributeTable;
@@ -135,7 +135,7 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Gets the digest algorithm OID. Use <see cref="DigestAlgorithmID"/> instead.</summary>
         [Obsolete("Use 'DigestAlgorithmID' instead")]
-        public string DigestAlgOid => digestAlgorithm.Algorithm.GetID();
+        public string DigestAlgOid => digestAlgorithm.Algorithm.ID;
 
         /// <summary>
         /// Gets the digest algorithm parameters, or null if absent. Use <see cref="DigestAlgorithmID"/> instead.
@@ -468,7 +468,7 @@ namespace Org.BouncyCastle.Cms
                     throw new CmsException("unrecognised signature parameters provided");
 
                 digestName = CmsSignedHelper.GetDigestAlgName(sigAlgOid);
-                if (digestName.Equals(sigAlgOid.GetID()))
+                if (digestName.Equals(sigAlgOid.ID))
                 {
                     digestName = CmsSignedHelper.GetDigestAlgName(digAlgOid);
                 }
@@ -612,7 +612,7 @@ namespace Org.BouncyCastle.Cms
                 if (!(validMessageDigest is Asn1OctetString signedMessageDigest))
                     throw new CmsException("message-digest attribute value not of ASN.1 type 'OCTET STRING'");
 
-                if (!Arrays.FixedTimeEquals(resultDigest, signedMessageDigest.GetOctets()))
+                if (!Arrays.FixedTimeEquals(resultDigest, signedMessageDigest.Octets))
                     throw new CmsException("message-digest attribute value does not match calculated value");
             }
         }

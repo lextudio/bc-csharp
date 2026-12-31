@@ -171,7 +171,7 @@ namespace Org.BouncyCastle.Cms
             }
             else if (encapContent is Asn1OctetString octetString)
             {
-                m_signedContent = new CmsProcessableByteArray(encapContentInfo.ContentType, octetString.GetOctets());
+                m_signedContent = new CmsProcessableByteArray(encapContentInfo.ContentType, octetString.Octets);
             }
             else
             {
@@ -266,7 +266,7 @@ namespace Org.BouncyCastle.Cms
 	                    {
 	                        signerInfos.Add(new SignerInformation(signerInfo, contentType, SignedContent, null));
 	                    }
-	                    else if (m_hashes.TryGetValue(signerInfo.DigestAlgorithm.Algorithm.GetID(), out var hash))
+	                    else if (m_hashes.TryGetValue(signerInfo.DigestAlgorithm.Algorithm.ID, out var hash))
 	                    {
 	                        signerInfos.Add(new SignerInformation(signerInfo, contentType, null, hash));
 	                    }

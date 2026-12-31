@@ -71,9 +71,9 @@ namespace Org.BouncyCastle.Cms
             try
             {
                 var calculated = DigestUtilities.CalculateDigest(m_digestedData.DigestAlgorithm.Algorithm,
-                    encapContent.GetOctets());
+                    encapContent.Octets);
 
-                return Arrays.AreEqual(m_digestedData.Digest.GetOctets(), calculated);
+                return Arrays.AreEqual(m_digestedData.Digest.Octets, calculated);
             }
             catch (CmsException)
             {

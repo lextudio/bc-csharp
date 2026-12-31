@@ -129,8 +129,8 @@ namespace Org.BouncyCastle.Asn1.Tests
 			MacData macData = pfx.MacData;
 
             Asn1OctetString content = Asn1OctetString.GetInstance(info.Content);
-			AuthenticatedSafe authSafe = AuthenticatedSafe.GetInstance(content.GetOctets());
-			ContentInfo[] c = authSafe.GetContentInfo();
+			AuthenticatedSafe authSafe = AuthenticatedSafe.GetInstance(content.Octets);
+			ContentInfo[] c = authSafe.ContentInfo;
 
 			//
 			// private key section
@@ -141,7 +141,7 @@ namespace Org.BouncyCastle.Asn1.Tests
 			}
 
             Asn1OctetString authSafeContent = Asn1OctetString.GetInstance(c[0].Content);
-            Asn1Sequence seq = Asn1Sequence.GetInstance(authSafeContent.GetOctets());
+            Asn1Sequence seq = Asn1Sequence.GetInstance(authSafeContent.Octets);
 
             SafeBag b = SafeBag.GetInstance(seq[0]);
 			if (!b.BagID.Equals(IPkcsObjectIdentifiers.Pkcs8ShroudedKeyBag))

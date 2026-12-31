@@ -27,31 +27,45 @@ public partial class SphincsPlusPrivateKeyParameters : SphincsPlusKeyParameters 
 		this.pk = pk;
 	}
 
-	public virtual byte[] GetSeed() {
-		return Arrays.Clone(sk.seed);
+	public virtual byte[] Seed {
+		get {
+			return Arrays.Clone(sk.seed);
+		}
 	}
 
-	public virtual byte[] GetPrf() {
-		return Arrays.Clone(sk.prf);
+	public virtual byte[] Prf {
+		get {
+			return Arrays.Clone(sk.prf);
+		}
 	}
 
-	public virtual byte[] GetPublicSeed() {
-		return Arrays.Clone(pk.seed);
+	public virtual byte[] PublicSeed {
+		get {
+			return Arrays.Clone(pk.seed);
+		}
 	}
 
-	public virtual byte[] GetRoot() {
-		return Arrays.Clone(pk.root);
+	public virtual byte[] Root {
+		get {
+			return Arrays.Clone(pk.root);
+		}
 	}
 
-	public virtual byte[] GetPublicKey() {
-		return Arrays.Concatenate(pk.seed, pk.root);
+	public virtual byte[] PublicKey {
+		get {
+			return Arrays.Concatenate(pk.seed, pk.root);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Concatenate(new byte[][] { sk.seed, sk.prf, pk.seed, pk.root });
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Concatenate(new byte[][] { sk.seed, sk.prf, pk.seed, pk.root });
+		}
 	}
 
-	public virtual byte[] GetEncodedPublicKey() {
-		return Arrays.Concatenate(pk.seed, pk.root);
+	public virtual byte[] EncodedPublicKey {
+		get {
+			return Arrays.Concatenate(pk.seed, pk.root);
+		}
 	}
 }

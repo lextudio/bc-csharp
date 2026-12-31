@@ -235,7 +235,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 				Fail("signed but shouldn't be");
 			}
 
-			X509Certificate[] certs = req.GetCerts();
+			X509Certificate[] certs = req.Certs;
 
 			if (certs != null)
 			{
@@ -279,7 +279,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 				Fail("Failed isFor test");
 			}
 
-			certs = req.GetCerts();
+			certs = req.Certs;
 
 			if (certs == null)
 			{
@@ -294,7 +294,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 			//
 			// encoding test
 			//
-			byte[] reqEnc = req.GetEncoded();
+			byte[] reqEnc = req.Encoded;
 
 			OcspReq newReq = new OcspReq(reqEnc);
 
@@ -356,7 +356,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 				Fail("nonce extension not found.");
 			}
 
-			if (!AreEqual(nonce.GetOctets(), sampleNonce))
+			if (!AreEqual(nonce.Octets, sampleNonce))
 			{
 				Fail("wrong nonce value found.");
 			}
@@ -409,7 +409,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 				Fail("signed but shouldn't be");
 			}
 
-			X509Certificate[] certs = req.GetCerts();
+			X509Certificate[] certs = req.Certs;
 
 			if (certs != null)
 			{
@@ -453,7 +453,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 				Fail("Failed isFor test");
 			}
 
-			certs = req.GetCerts();
+			certs = req.Certs;
 
 			if (certs == null)
 			{
@@ -468,7 +468,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 			//
 			// encoding test
 			//
-			byte[] reqEnc = req.GetEncoded();
+			byte[] reqEnc = req.Encoded;
 
 			OcspReq newReq = new OcspReq(reqEnc);
 
@@ -530,7 +530,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 				Fail("nonce extension not found.");
 			}
 
-			if (!AreEqual(nonce.GetOctets(), sampleNonce))
+			if (!AreEqual(nonce.Octets, sampleNonce))
 			{
 				Fail("wrong nonce value found.");
 			}
@@ -561,7 +561,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 		private void DoTestIrregularVersionReq()
 		{
 			OcspReq ocspRequest = new OcspReq(irregReq);
-			X509Certificate cert = ocspRequest.GetCerts()[0];
+			X509Certificate cert = ocspRequest.Certs[0];
 			if (!ocspRequest.Verify(cert.PublicKey))
 			{
 				Fail("extra version encoding test failed");
@@ -596,7 +596,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 				Fail("signed but shouldn't be");
 			}
 
-			X509Certificate[] certs = req.GetCerts();
+			X509Certificate[] certs = req.Certs;
 
 			if (certs != null)
 			{
@@ -640,7 +640,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 				Fail("Failed isFor test");
 			}
 
-			certs = req.GetCerts();
+			certs = req.Certs;
 
 			if (certs == null)
 			{
@@ -655,7 +655,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 			//
 			// encoding test
 			//
-			byte[] reqEnc = req.GetEncoded();
+			byte[] reqEnc = req.Encoded;
 
 			OcspReq newReq = new OcspReq(reqEnc);
 
@@ -717,7 +717,7 @@ namespace Org.BouncyCastle.Ocsp.Tests
 				Fail("nonce extension not found.");
 			}
 
-			if (!AreEqual(nonce.GetOctets(), sampleNonce))
+			if (!AreEqual(nonce.Octets, sampleNonce))
 			{
 				Fail("wrong nonce value found.");
 			}

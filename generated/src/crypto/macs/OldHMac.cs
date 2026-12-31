@@ -38,8 +38,10 @@ public partial class OldHMac : IMac {
 		}
 	}
 
-	public virtual IDigest GetUnderlyingDigest() {
-		return digest;
+	public virtual IDigest UnderlyingDigest {
+		get {
+			return digest;
+		}
 	}
 
 	public virtual void Init(ICipherParameters @params) {

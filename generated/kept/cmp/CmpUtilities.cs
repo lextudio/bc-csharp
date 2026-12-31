@@ -102,7 +102,7 @@ namespace Org.BouncyCastle.Cmp
 
             if (HashAlgRequired.Contains(signatureOid))
             {
-                throw new CmpException("certHash for signature algorithm " + signatureOid.GetID() +
+                throw new CmpException("certHash for signature algorithm " + signatureOid.ID +
                     " requires an explicit hashAlg");
             }
 

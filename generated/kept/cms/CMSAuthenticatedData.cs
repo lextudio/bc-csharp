@@ -96,14 +96,14 @@ namespace Org.BouncyCastle.Cms
         public OriginatorInformation OriginatorInformation => m_originatorInformation;
 
         /// <summary>Returns a copy of the message authentication code (MAC) value.</summary>
-        public byte[] Mac => Arrays.Clone(m_authenticatedData.Mac.GetOctets());
+        public byte[] Mac => Arrays.Clone(m_authenticatedData.Mac.Octets);
 
         /// <summary>Gets the MAC algorithm identifier.</summary>
         public AlgorithmIdentifier MacAlgorithmID => m_authenticatedData.MacAlgorithm;
 
         /// <summary>Return the object identifier for the MAC algorithm.</summary>
         // TODO[api] Return the OID itself
-        public string MacAlgOid => MacAlgorithmID.Algorithm.GetID();
+        public string MacAlgOid => MacAlgorithmID.Algorithm.ID;
 
         /// <summary>Returns a store of the intended recipients for this message.</summary>
         public RecipientInformationStore RecipientInfos => m_recipientInfoStore;
@@ -170,7 +170,7 @@ namespace Org.BouncyCastle.Cms
 	                if (!(validMessageDigest is  Asn1OctetString authMessageDigest))
 	                    throw new CmsException("message-digest attribute value not of ASN.1 type 'OCTET STRING'");
 
-	                return Arrays.Clone(authMessageDigest.GetOctets());
+	                return Arrays.Clone(authMessageDigest.Octets);
 	            }
 
 	            return null;

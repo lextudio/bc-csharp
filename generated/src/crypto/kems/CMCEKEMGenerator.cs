@@ -20,10 +20,10 @@ public partial class CmceKemGenerator : IEncapsulatedSecretGenerator {
 
 	public virtual ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey) {
 		CmcePublicKeyParameters key = (CmcePublicKeyParameters)recipientKey;
-		CmceEngine engine = CmceEngine.GetInstance(key.GetParameters());
+		CmceEngine engine = CmceEngine.GetInstance(key.Parameters);
 		byte[] cipher_text = new byte[engine.CipherTextSize];
 		byte[] sessionKey = new byte[engine.SessionKeySize];
-		engine.Kem_enc(cipher_text, sessionKey, key.GetEncoded(), sr);
+		engine.Kem_enc(cipher_text, sessionKey, key.Encoded, sr);
 		return new global::Org.BouncyCastle.Pqc.Crypto.Utilities.SecretWithEncapsulationImpl(sessionKey, cipher_text);
 	}
 }

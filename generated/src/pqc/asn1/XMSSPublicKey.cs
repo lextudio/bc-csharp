@@ -35,8 +35,8 @@ public partial class XmssPublicKey : Asn1Encodable {
 		if (!DerInteger.GetInstance(seq.GetObjectAt(0)).HasValue(0)) {
 			throw new System.ArgumentException("unknown version of sequence");
 		}
-		this.publicSeed = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
-		this.root = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets());
+		this.publicSeed = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets);
+		this.root = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets);
 	}
 
 	public static XmssPublicKey GetInstance(object o) {
@@ -49,12 +49,16 @@ public partial class XmssPublicKey : Asn1Encodable {
 		return null;
 	}
 
-	public virtual byte[] GetPublicSeed() {
-		return Arrays.Clone(publicSeed);
+	public virtual byte[] PublicSeed {
+		get {
+			return Arrays.Clone(publicSeed);
+		}
 	}
 
-	public virtual byte[] GetRoot() {
-		return Arrays.Clone(root);
+	public virtual byte[] Root {
+		get {
+			return Arrays.Clone(root);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

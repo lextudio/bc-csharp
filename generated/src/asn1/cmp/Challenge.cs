@@ -62,7 +62,7 @@ public partial class Challenge : Asn1Encodable {
 		witness = Asn1OctetString.GetInstance(seq.GetObjectAt(index++));
 		challenge = Asn1OctetString.GetInstance(seq.GetObjectAt(index++));
 		if (seq.Count > index) {
-			if (challenge.GetOctets().Length != 0) {
+			if (challenge.Octets.Length != 0) {
 				throw new System.ArgumentException("ambigous challenge");
 			}
 			encryptedRand = EnvelopedData.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(index++), IBerTags.ContextSpecific, 0), true);
@@ -113,7 +113,7 @@ public partial class Challenge : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Witness {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(witness.GetOctets());
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(witness.Octets);
 		}
 	}
 
@@ -124,7 +124,7 @@ public partial class Challenge : Asn1Encodable {
 	}
 
 	public virtual byte[] GetChallenge() {
-		return challenge.GetOctets();
+		return challenge.Octets;
 	}
 
 	public virtual EnvelopedData EncryptedRand {

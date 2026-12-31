@@ -72,7 +72,7 @@ public partial class Gost28147Parameters : Asn1Encodable {
 	/// <returns>the IV.</returns>
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString IV {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.Octets));
 		}
 	}
 }

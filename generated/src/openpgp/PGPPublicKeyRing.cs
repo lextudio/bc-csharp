@@ -40,7 +40,7 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		this.keys = new ArrayList<PgpPublicKey>();
 		BcpgInputStream pIn = BcpgInputStream.Wrap(@in);
 		int initialTag = pIn.SkipMarkerAndPaddingPackets();
-		if (initialTag != IPacketTags.PUBLIC_KEY && initialTag != IPacketTags.PublicSubkey) {
+		if (initialTag != IPacketTags.PublicKey && initialTag != IPacketTags.PublicSubkey) {
 			throw new System.IO.IOException("public key ring doesn't start with public key tag: " + "tag 0x" + Integer.ToHexString(initialTag));
 		}
 		PublicKeyPacket pubPk = ReadPublicKeyPacket(pIn);
@@ -129,7 +129,7 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 	public override PgpPublicKey GetPublicKey(KeyIdentifier identifier) {
 		for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
 			PgpPublicKey k = (PgpPublicKey)it.Next();
-			if (identifier.MatchesExplicit(k.GetKeyIdentifier())) {
+			if (identifier.MatchesExplicit(k.KeyIdentifier)) {
 				return k;
 			}
 		}
@@ -140,7 +140,7 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		List<PgpPublicKey> matches = new ArrayList<PgpPublicKey>();
 		for (global::Org.BouncyCastle.Sharpen.Iterator<object> it = keys.Iterator(); it.HasNext(); ) {
 			PgpPublicKey k = (PgpPublicKey)it.Next();
-			if (identifier.MatchesExplicit(k.GetKeyIdentifier())) {
+			if (identifier.MatchesExplicit(k.KeyIdentifier)) {
 				matches.Add(k);
 			}
 		}
@@ -187,8 +187,10 @@ public partial class PgpPublicKeyRing : PgpKeyRing, global::Org.BouncyCastle.Uti
 		return Org.BouncyCastle.Sharpen.NetCollections.From(PublicKeys, (global::Org.BouncyCastle.Sharpen.Iterator<PgpPublicKey>)null);
 	}
 
-	public override byte[] GetEncoded() {
-		return GetEncoded(PacketFormat.Roundtrip);
+	public override byte[] Encoded {
+		get {
+			return GetEncoded(PacketFormat.Roundtrip);
+		}
 	}
 
 	public override byte[] GetEncoded(PacketFormat format) {

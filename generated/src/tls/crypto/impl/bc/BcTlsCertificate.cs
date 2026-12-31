@@ -61,7 +61,7 @@ public partial class BcTlsCertificate : BcTlsRawKeyCertificate {
 		if (extensions != null) {
 			Extension extension = extensions.GetExtension(extensionOID);
 			if (extension != null) {
-				return Arrays.Clone(extension.ExtnValue.GetOctets());
+				return Arrays.Clone(extension.ExtnValue.Octets);
 			}
 		}
 		return null;

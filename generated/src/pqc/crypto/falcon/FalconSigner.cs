@@ -19,14 +19,14 @@ public partial class FalconSigner : IMessageSigner {
 		if (forSigning) {
 			if (param is ParametersWithRandom) {
 				FalconPrivateKeyParameters skparam = ((FalconPrivateKeyParameters)((ParametersWithRandom)param).Parameters);
-				encodedkey = skparam.GetEncoded();
+				encodedkey = skparam.Encoded;
 				nist = new FalconNist(skparam.Parameters.LogN, skparam.Parameters.NonceLength, ((ParametersWithRandom)param).Random);
 				falconParams = skparam.Parameters;
 				key = skparam;
 			}
 			else {
 				FalconPrivateKeyParameters skparam = (FalconPrivateKeyParameters)param;
-				encodedkey = ((FalconPrivateKeyParameters)param).GetEncoded();
+				encodedkey = ((FalconPrivateKeyParameters)param).Encoded;
 				nist = new FalconNist(skparam.Parameters.LogN, skparam.Parameters.NonceLength, CryptoServicesRegistrar.SecureRandom);
 				falconParams = skparam.Parameters;
 				key = skparam;

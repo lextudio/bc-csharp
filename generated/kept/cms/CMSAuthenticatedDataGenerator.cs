@@ -80,9 +80,9 @@ namespace Org.BouncyCastle.Cms
             byte[] encKeyBytes = keyGen.GenerateKey();
             KeyParameter encKey = ParameterUtilities.CreateKeyParameter(macOid, encKeyBytes);
 
-            Asn1Encodable asn1Params = GenerateAsn1Parameters(macOid.GetID(), encKeyBytes);
+            Asn1Encodable asn1Params = GenerateAsn1Parameters(macOid.ID, encKeyBytes);
 
-            AlgorithmIdentifier macAlgID = GetAlgorithmIdentifier(macOid.GetID(), encKey, asn1Params, out var cipherParameters);
+            AlgorithmIdentifier macAlgID = GetAlgorithmIdentifier(macOid.ID, encKey, asn1Params, out var cipherParameters);
 
             IMac mac = MacUtilities.GetMac(macOid);
             // TODO Confirm no ParametersWithRandom needed

@@ -189,11 +189,11 @@ namespace Org.BouncyCastle.Asn1.X509
 
         /// <summary>Return the revoked certificates.</summary>
         // TODO[api] Don't convert null to empty array
-        public CrlEntry[] GetRevokedCertificates() =>
+        public CrlEntry[] RevokedCertificates =>
             m_revokedCertificates?.MapElements(CrlEntry.GetInstance) ?? Array.Empty<CrlEntry>();
 
         /// <summary>Return the revoked certificate enumeration.</summary>
-        public IEnumerable<CrlEntry> GetRevokedCertificateEnumeration() =>
+        public IEnumerable<CrlEntry> RevokedCertificateEnumeration =>
             CollectionUtilities.Select(m_revokedCertificates ?? DerSequence.Empty, CrlEntry.GetInstance);
 
         /// <summary>Gets the extensions.</summary>

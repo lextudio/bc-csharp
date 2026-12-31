@@ -41,7 +41,9 @@ public partial class IssuerKeyId : SignatureSubpacket {
 		}
 	}
 
-	public virtual KeyIdentifier GetKeyIdentifier() {
-		return new KeyIdentifier(KeyId);
+	public virtual KeyIdentifier KeyIdentifier {
+		get {
+			return new KeyIdentifier(KeyId);
+		}
 	}
 }

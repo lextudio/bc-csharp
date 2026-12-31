@@ -169,7 +169,7 @@ namespace Org.BouncyCastle.Tsp
                 if (!X509Utilities.AreEquivalentAlgorithms(tstInfo.HashAlgorithm, request.MessageImprintAlgID))
                     throw new TspValidationException("response for different message imprint algorithm.");
 
-                if (!Arrays.FixedTimeEquals(request.MessageImprintDigest.GetOctets(), tstInfo.MessageImprintDigest.GetOctets()))
+                if (!Arrays.FixedTimeEquals(request.MessageImprintDigest.Octets, tstInfo.MessageImprintDigest.Octets))
                     throw new TspValidationException("response for different message imprint digest.");
 
                 Asn1.Cms.Attribute scV1 = tsToken.SignedAttributes[IPkcsObjectIdentifiers.IdAASigningCertificate];

@@ -21,7 +21,7 @@ public partial class UnsignedInteger : Asn1Encodable {
 
 	private UnsignedInteger(Asn1TaggedObject obj) {
 		this.tagNo = obj.TagNo;
-		this.value = new BigInteger(1, Asn1OctetString.GetInstance(obj, false).GetOctets());
+		this.value = new BigInteger(1, Asn1OctetString.GetInstance(obj, false).Octets);
 	}
 
 	public static UnsignedInteger GetInstance(object obj) {
@@ -44,12 +44,16 @@ public partial class UnsignedInteger : Asn1Encodable {
 		return v;
 	}
 
-	public virtual int GetTagNo() {
-		return tagNo;
+	public virtual int TagNo {
+		get {
+			return tagNo;
+		}
 	}
 
-	public virtual BigInteger GetValue() {
-		return value;
+	public virtual BigInteger Value {
+		get {
+			return value;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

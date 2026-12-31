@@ -27,7 +27,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
         private static readonly IEnumerable<string> TestVectorFiles = Parameters.Keys;
 
         /// <summary>
-        /// <see cref="FalconPrivateKeyParameters.GetPublicKeyParameters"/> should return a
+        /// <see cref="FalconPrivateKeyParameters.PublicKeyParameters"/> should return a
         /// <see cref="FalconPublicKeyParameters"/> whose encoded form matches the original public key, and a signature
         /// produced under the private key must verify under the recovered public key.
         /// </summary>
@@ -45,10 +45,10 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             FalconPrivateKeyParameters priv = (FalconPrivateKeyParameters)kp.Private;
             FalconPublicKeyParameters pubFromKpg = (FalconPublicKeyParameters)kp.Public;
 
-            FalconPublicKeyParameters recovered = priv.GetPublicKeyParameters();
+            FalconPublicKeyParameters recovered = priv.PublicKeyParameters;
 
             Assert.AreEqual(priv.Parameters, recovered.Parameters, "parameter set mismatch on recovered public key");
-            Assert.That(Arrays.AreEqual(pubFromKpg.GetEncoded(), recovered.GetEncoded()),
+            Assert.That(Arrays.AreEqual(pubFromKpg.Encoded, recovered.Encoded),
                 "recovered public-key bytes don't match keypair output for " + parameters.Name);
 
             FalconSigner signer = new FalconSigner();
@@ -64,7 +64,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
         /// <summary>
         /// When only the private encoding (f &#8214; g &#8214; F) was persisted — no public key bytes, no
         /// key-generation seed — the public key h must be recomputed from the private polynomials
-        /// (h = g * f ^ -1 mod q) /// by the <see cref="FalconPrivateKeyParameters.GetPublicKeyParameters"/> fall-back.
+        /// (h = g * f ^ -1 mod q) /// by the <see cref="FalconPrivateKeyParameters.PublicKeyParameters"/> fall-back.
         /// The recovered h must match the keypair's original public key and verify a signature made under the
         /// reconstructed private key.
         /// </summary>
@@ -85,15 +85,15 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             // Rebuild the private key from only its private encoding, as a
             // consumer that stored f || g || F and nothing else would.
             FalconPrivateKeyParameters stripped = new FalconPrivateKeyParameters(parameters, orig.SpolyLittleF,
-                orig.GetG(), orig.SpolyBigF, Array.Empty<byte>());
+                orig.G, orig.SpolyBigF, Array.Empty<byte>());
 
             // GetPublicKey() recomputes h from (f, g) when no public bytes are present
-            Assert.That(Arrays.AreEqual(pubFromKpg.GetEncoded(), stripped.GetPublicKey()),
+            Assert.That(Arrays.AreEqual(pubFromKpg.Encoded, stripped.PublicKey),
                 "GetPublicKey() did not recompute h for " + parameters.Name);
 
             // GetPublicKeyParameters() exposes the same recovered key
-            FalconPublicKeyParameters recovered = stripped.GetPublicKeyParameters();
-            Assert.That(Arrays.AreEqual(pubFromKpg.GetEncoded(), recovered.GetEncoded()),
+            FalconPublicKeyParameters recovered = stripped.PublicKeyParameters;
+            Assert.That(Arrays.AreEqual(pubFromKpg.Encoded, recovered.Encoded),
                 "GetPublicKeyParameters() did not recompute h for " + parameters.Name);
 
             // The reconstructed private key still signs, and the recomputed public key verifies that signature
@@ -183,8 +183,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             FalconPrivateKeyParameters privParams = (FalconPrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(
                 PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo((FalconPrivateKeyParameters)kp.Private));
 
-            byte[] respk = pubParams.GetEncoded();
-            byte[] ressk = privParams.GetEncoded();
+            byte[] respk = pubParams.Encoded;
+            byte[] ressk = privParams.Encoded;
 
             Assert.True(Arrays.AreEqual(respk, 0, respk.Length, pk, 1, pk.Length), path + " " + count + " public key");
             Assert.True(Arrays.AreEqual(ressk, 0, ressk.Length, sk, 1, sk.Length), path + " " + count + " private key");

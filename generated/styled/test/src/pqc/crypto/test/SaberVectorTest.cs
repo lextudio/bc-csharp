@@ -78,8 +78,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             SaberPrivateKeyParameters privParams = (SaberPrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(
                 PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo((SaberPrivateKeyParameters)kp.Private));
 
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetPublicKey()), path + " " + count + ": public key");
-            Assert.True(Arrays.AreEqual(sk, privParams.GetPrivateKey()), path + " " + count + ": secret key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.PublicKey), path + " " + count + ": public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.PrivateKey), path + " " + count + ": secret key");
 
             // KEM Enc
             SaberKemGenerator SABEREncCipher = new SaberKemGenerator(random);

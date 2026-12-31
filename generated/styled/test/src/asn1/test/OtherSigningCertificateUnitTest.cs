@@ -70,11 +70,11 @@ namespace Org.BouncyCastle.Asn1.Tests
 			OtherSigningCertificate	otherCert,
 			OtherCertID				otherCertID)
 		{
-			if (otherCert.GetCerts().Length != 1)
+			if (otherCert.Certs.Length != 1)
 			{
 				Fail("GetCerts() length wrong");
 			}
-			checkMandatoryField("GetCerts()[0]", otherCertID, otherCert.GetCerts()[0]);
+			checkMandatoryField("GetCerts()[0]", otherCertID, otherCert.Certs[0]);
 		}
 
 		[Test]

@@ -92,7 +92,7 @@ public partial class C509PrivateKey : Destroyable {
 		C509AlgorithmIdentifier algorithm = C509AlgorithmIdentifier.ForPublicKeyAlgorithm(privateKeyInfo.PrivateKeyAlgorithm);
 		// getOctets() hands back the live array inside the PrivateKeyInfo - do not
 		// modify it, only copy it into the CBOR item
-		byte[] keyOctets = privateKeyInfo.PrivateKey.GetOctets();
+		byte[] keyOctets = privateKeyInfo.PrivateKey.Octets;
 		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
 		(new CborEncoder(bOut)).WriteByteString(keyOctets);
 		return new C509PrivateKey(TypeAsymmetricKeyPackage, algorithm, bOut.ToByteArray());

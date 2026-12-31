@@ -112,8 +112,10 @@ public partial class TbsCertificateStructure_ : Asn1Encodable, IX509ObjectIdenti
 		}
 	}
 
-	public virtual int GetVersion() {
-		return version.IntValueExact + 1;
+	public virtual int Version {
+		get {
+			return version.IntValueExact + 1;
+		}
 	}
 
 	public virtual DerInteger VersionNumber {
@@ -122,20 +124,28 @@ public partial class TbsCertificateStructure_ : Asn1Encodable, IX509ObjectIdenti
 		}
 	}
 
-	public virtual DerInteger GetSerialNumber() {
-		return serialNumber;
+	public virtual DerInteger SerialNumber {
+		get {
+			return serialNumber;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetSignature() {
-		return signature;
+	public virtual AlgorithmIdentifier Signature {
+		get {
+			return signature;
+		}
 	}
 
-	public virtual X500Name GetIssuer() {
-		return issuer;
+	public virtual X500Name Issuer {
+		get {
+			return issuer;
+		}
 	}
 
-	public virtual Validity GetValidity() {
-		return validity;
+	public virtual Validity Validity {
+		get {
+			return validity;
+		}
 	}
 
 	public virtual Time StartDate {
@@ -150,8 +160,10 @@ public partial class TbsCertificateStructure_ : Asn1Encodable, IX509ObjectIdenti
 		}
 	}
 
-	public virtual X500Name GetSubject() {
-		return subject;
+	public virtual X500Name Subject {
+		get {
+			return subject;
+		}
 	}
 
 	public virtual SubjectPublicKeyInfo SubjectPublicKeyInfo {

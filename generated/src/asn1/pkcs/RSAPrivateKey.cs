@@ -80,16 +80,22 @@ public partial class RsaPrivateKey : Asn1Encodable {
 		}
 	}
 
-	public virtual BigInteger GetVersion() {
-		return version;
+	public virtual BigInteger Version {
+		get {
+			return version;
+		}
 	}
 
-	public virtual BigInteger GetModulus() {
-		return modulus;
+	public virtual BigInteger Modulus {
+		get {
+			return modulus;
+		}
 	}
 
-	public virtual BigInteger GetPublicExponent() {
-		return publicExponent;
+	public virtual BigInteger PublicExponent {
+		get {
+			return publicExponent;
+		}
 	}
 
 	public virtual BigInteger PrivateExponent {
@@ -154,8 +160,8 @@ public partial class RsaPrivateKey : Asn1Encodable {
 		Asn1EncodableVector v = new Asn1EncodableVector(10);
 		v.Add(new DerInteger(version));
 		// version
-		v.Add(new DerInteger(GetModulus()));
-		v.Add(new DerInteger(GetPublicExponent()));
+		v.Add(new DerInteger(Modulus));
+		v.Add(new DerInteger(PublicExponent));
 		v.Add(new DerInteger(PrivateExponent));
 		v.Add(new DerInteger(Prime1));
 		v.Add(new DerInteger(Prime2));

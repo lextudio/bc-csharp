@@ -12,7 +12,7 @@ public abstract partial class Asn1BitString : DerStringBase, IAsn1String, IAsn1B
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return Asn1BitString.CreatePrimitive(octetString.GetOctets());
+			return Asn1BitString.CreatePrimitive(octetString.Octets);
 		}
 
 		internal override Asn1Object FromImplicitConstructed(Asn1Sequence sequence) {

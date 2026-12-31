@@ -45,7 +45,7 @@ namespace Org.BouncyCastle.Tests.Nist
             byte[] nameConstraints = null;
             if (extensionValue != null)
             {
-                nameConstraints = NameConstraints.GetInstance(extensionValue.GetOctets()).GetEncoded(Asn1Encodable.Der);
+                nameConstraints = NameConstraints.GetInstance(extensionValue.Octets).GetEncoded(Asn1Encodable.Der);
             }
 
             return new TrustAnchor(cert, nameConstraints);

@@ -11,7 +11,9 @@ public partial class CmceKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual CmceParameters GetParameters() {
-		return @params;
+	public virtual CmceParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

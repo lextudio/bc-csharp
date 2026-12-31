@@ -11,7 +11,9 @@ public partial class NtruPlusKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = mayoParameters;
 	}
 
-	public virtual NtruPlusParameters GetParameters() {
-		return @params;
+	public virtual NtruPlusParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

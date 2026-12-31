@@ -148,7 +148,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
                 Fail("wrong file name detected");
             }
 
-            Stream dIn = lData .GetInputStream();
+            Stream dIn = lData .InputStream;
 
             ops.InitVerify(publicKeyRing.GetPublicKey(ops.KeyId));
 

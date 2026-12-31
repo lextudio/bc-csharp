@@ -15,7 +15,7 @@ using AsymmetricKeyParameter = Org.BouncyCastle.Crypto.AsymmetricKeyParameter;
 /// </code>
 /// The <c>mSeed</c> is held alongside the expanded key whenever it is known
 /// (after keygen); when reconstructed from a flat encoded blob we have only the
-/// expanded data and <see cref="SDitHPrivateKeyParameters.GetSeed"/> returns <c>null</c>.
+/// expanded data and <see cref="SDitHPrivateKeyParameters.Seed"/> returns <c>null</c>.
 /// </remarks>
 public partial class SDitHPrivateKeyParameters : AsymmetricKeyParameter {
 	private readonly SDitHParameters parameters;
@@ -92,30 +92,36 @@ public partial class SDitHPrivateKeyParameters : AsymmetricKeyParameter {
 		}
 	}
 
-	public virtual SDitHParameters GetParameters() {
-		return parameters;
-	}
-
-	public virtual byte[] GetEncoded() {
-		if (parameters.Variant == SDitHParameters.VariantThreshold) {
-			int d = parameters.D;
-			int wd = parameters.Wd;
-			byte[][] parts = new byte[3 + 2 * d][];
-			parts[0] = hASeed;
-			parts[1] = y;
-			parts[2] = sA;
-			int idx = 3;
-			for (int chunk = 0; chunk < d; ++chunk) {
-				parts[idx++] = Arrays.CopyOfRange(qPoly, chunk * wd, (chunk + 1) * wd);
-				parts[idx++] = Arrays.CopyOfRange(pPoly, chunk * wd, (chunk + 1) * wd);
-			}
-			return Arrays.Concatenate(parts);
+	public virtual SDitHParameters Parameters {
+		get {
+			return parameters;
 		}
-		return Arrays.Concatenate(new byte[][] { hASeed, y, sA, qPoly, pPoly });
 	}
 
-	public virtual byte[] GetSeed() {
-		return Arrays.Clone(mSeed);
+	public virtual byte[] Encoded {
+		get {
+			if (parameters.Variant == SDitHParameters.VariantThreshold) {
+				int d = parameters.D;
+				int wd = parameters.Wd;
+				byte[][] parts = new byte[3 + 2 * d][];
+				parts[0] = hASeed;
+				parts[1] = y;
+				parts[2] = sA;
+				int idx = 3;
+				for (int chunk = 0; chunk < d; ++chunk) {
+					parts[idx++] = Arrays.CopyOfRange(qPoly, chunk * wd, (chunk + 1) * wd);
+					parts[idx++] = Arrays.CopyOfRange(pPoly, chunk * wd, (chunk + 1) * wd);
+				}
+				return Arrays.Concatenate(parts);
+			}
+			return Arrays.Concatenate(new byte[][] { hASeed, y, sA, qPoly, pPoly });
+		}
+	}
+
+	public virtual byte[] Seed {
+		get {
+			return Arrays.Clone(mSeed);
+		}
 	}
 
 	public virtual byte[] HASeed {
@@ -124,8 +130,10 @@ public partial class SDitHPrivateKeyParameters : AsymmetricKeyParameter {
 		}
 	}
 
-	public virtual byte[] GetY() {
-		return Arrays.Clone(y);
+	public virtual byte[] Y {
+		get {
+			return Arrays.Clone(y);
+		}
 	}
 
 	public virtual byte[] SA {
@@ -146,7 +154,9 @@ public partial class SDitHPrivateKeyParameters : AsymmetricKeyParameter {
 		}
 	}
 
-	public virtual SDitHPublicKeyParameters GetPublicKeyParameters() {
-		return new SDitHPublicKeyParameters(parameters, hASeed, y);
+	public virtual SDitHPublicKeyParameters PublicKeyParameters {
+		get {
+			return new SDitHPublicKeyParameters(parameters, hASeed, y);
+		}
 	}
 }

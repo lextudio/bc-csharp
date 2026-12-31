@@ -148,8 +148,10 @@ public partial class RelatedCertificateDescriptor : Asn1Encodable {
 		}
 	}
 
-	public virtual AlgorithmIdentifier GetSignatureAlgorithm() {
-		return signatureAlgorithm;
+	public virtual AlgorithmIdentifier SignatureAlgorithm {
+		get {
+			return signatureAlgorithm;
+		}
 	}
 
 	public virtual AlgorithmIdentifier PublicKeyAlgorithm {

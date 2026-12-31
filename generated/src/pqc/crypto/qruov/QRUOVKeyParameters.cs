@@ -14,7 +14,9 @@ public partial class QruovKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual QruovParameters GetParameters() {
-		return @params;
+	public virtual QruovParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

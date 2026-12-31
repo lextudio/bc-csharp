@@ -76,7 +76,7 @@ namespace Org.BouncyCastle.Pkcs
                     var macAlgID = macData.Mac.DigestAlgorithm;
                     int iterations = ValidateIterations(macData.Iterations);
 
-                    byte[] macResult = Pkcs12Store.CalculatePbeMac(macAlgID, macData.MacSalt.GetOctets(), iterations,
+                    byte[] macResult = Pkcs12Store.CalculatePbeMac(macAlgID, macData.MacSalt.Octets, iterations,
                         passwd, wrongPkcs12Zero: false, data: contentOctets);
 
                     var digInfo = new DigestInfo(macAlgID, DerOctetString.WithContents(macResult));
@@ -102,7 +102,7 @@ namespace Org.BouncyCastle.Pkcs
             ?? throw new Asn1ParsingException("ContentInfo content missing");
 
         internal static byte[] GetContentOctets(ContentInfo contentInfo) =>
-            Asn1OctetString.GetInstance(GetContent(contentInfo)).GetOctets();
+            Asn1OctetString.GetInstance(GetContent(contentInfo)).Octets;
 
         /// <summary>
         /// The PBE iteration count to write with, <see cref="DefaultStoreIterationCount"/> unless

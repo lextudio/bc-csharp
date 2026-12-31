@@ -405,7 +405,7 @@ public partial class C509Certificate {
 		if (x509Certificate.Signature.PadBits != 0) {
 			throw new System.IO.IOException("C509 signatureValue BIT STRING must have zero unused bits");
 		}
-		byte[] tbsEncoding = CreateTBSCertificate(TypeReencodedX509, tbs.SerialNumber.Value, tbs.Signature, X500Name.GetInstance(tbs.Issuer), tbs.StartDate.GetDate(), tbs.EndDate.GetDate(), X500Name.GetInstance(tbs.Subject), tbs.SubjectPublicKeyInfo, Extensions.GetInstance(tbs.Extensions), options);
+		byte[] tbsEncoding = CreateTBSCertificate(TypeReencodedX509, tbs.SerialNumber.Value, tbs.Signature, X500Name.GetInstance(tbs.Issuer), tbs.StartDate.Date, tbs.EndDate.Date, X500Name.GetInstance(tbs.Subject), tbs.SubjectPublicKeyInfo, Extensions.GetInstance(tbs.Extensions), options);
 		C509Certificate c509 = Create(tbsEncoding, x509Certificate.Signature.Bytes, options);
 		// the invertibility gate: re-encoding must reproduce the input exactly, or the
 		// copied signature could never be verified again

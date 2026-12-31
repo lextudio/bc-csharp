@@ -14,7 +14,9 @@ public partial class SmaugTKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual SmaugTParameters GetParameters() {
-		return @params;
+	public virtual SmaugTParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

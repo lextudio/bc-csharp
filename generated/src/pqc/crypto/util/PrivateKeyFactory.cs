@@ -108,10 +108,10 @@ public partial class PrivateKeyFactory {
 		AlgorithmIdentifier algId = keyInfo.PrivateKeyAlgorithm;
 		DerObjectIdentifier algOID = algId.Algorithm;
 		if (algOID.Equals(IPqcObjectIdentifiers.sphincs256)) {
-			return new SphincsPrivateKeyParameters(Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets(), Utils.Sphincs256LookupTreeAlgName(Sphincs256KeyParams.GetInstance(algId.Parameters)));
+			return new SphincsPrivateKeyParameters(Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets, Utils.Sphincs256LookupTreeAlgName(Sphincs256KeyParams.GetInstance(algId.Parameters)));
 		}
 		else if (algOID.Equals(IPqcObjectIdentifiers.newHope)) {
-			return new NHPrivateKeyParameters(Convert(Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets()));
+			return new NHPrivateKeyParameters(Convert(Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets));
 		}
 		else if (Utils.sphincsPlusParams.ContainsKey(algOID)) {
 			SphincsPlusParameters spParams = Utils.SphincsPlusParamsLookup(algOID);
@@ -122,28 +122,28 @@ public partial class PrivateKeyFactory {
 				return new SphincsPlusPrivateKeyParameters(spParams, spKey.Skseed, spKey.Skprf, publicKey.Pkseed, publicKey.Pkroot);
 			}
 			else {
-				return new SphincsPlusPrivateKeyParameters(spParams, Asn1OctetString.GetInstance(obj).GetOctets());
+				return new SphincsPlusPrivateKeyParameters(spParams, Asn1OctetString.GetInstance(obj).Octets);
 			}
 		}
 		else if (Utils.saberParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			SaberParameters spParams = Utils.SaberParamsLookup(algOID);
 			return new SaberPrivateKeyParameters(spParams, keyEnc);
 		}
 		else if (Utils.ntruParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			NtruParameters spParams = Utils.NtruParamsLookup(algOID);
 			return new NtruPrivateKeyParameters(spParams, keyEnc);
 		}
 		else if (Utils.ntruprimeParams.ContainsKey(algOID)) {
 			Asn1Sequence keyEnc = Asn1Sequence.GetInstance(keyInfo.ParsePrivateKey());
 			NtruLPRimeParameters spParams = Utils.NtrulprimeParamsLookup(algOID);
-			return new NtruLPRimePrivateKeyParameters(spParams, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(0)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(1)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(2)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(3)).GetOctets());
+			return new NtruLPRimePrivateKeyParameters(spParams, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(0)).Octets, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(1)).Octets, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(2)).Octets, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(3)).Octets);
 		}
 		else if (Utils.sntruprimeParams.ContainsKey(algOID)) {
 			Asn1Sequence keyEnc = Asn1Sequence.GetInstance(keyInfo.ParsePrivateKey());
 			SNtruPrimeParameters spParams = Utils.SntruprimeParamsLookup(algOID);
-			return new SNtruPrimePrivateKeyParameters(spParams, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(0)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(1)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(2)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(3)).GetOctets(), Asn1OctetString.GetInstance(keyEnc.GetObjectAt(4)).GetOctets());
+			return new SNtruPrimePrivateKeyParameters(spParams, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(0)).Octets, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(1)).Octets, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(2)).Octets, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(3)).Octets, Asn1OctetString.GetInstance(keyEnc.GetObjectAt(4)).Octets);
 		}
 		else if (algOID.Equals(IBCObjectIdentifiers.dilithium2) || algOID.Equals(IBCObjectIdentifiers.dilithium3) || algOID.Equals(IBCObjectIdentifiers.dilithium5)) {
 			Asn1Encodable keyObj = keyInfo.ParsePrivateKey();
@@ -156,7 +156,7 @@ public partial class PrivateKeyFactory {
 				}
 				if (keyInfo.PublicKeyData != null) {
 					DilithiumPublicKeyParameters pubParams = PublicKeyFactory.DilithiumConverter.GetPublicKeyParams(dilParams, keyInfo.PublicKeyData);
-					return new DilithiumPrivateKeyParameters(dilParams, DerBitString.GetInstance(keyEnc.GetObjectAt(1)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(2)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(3)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(4)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(5)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(6)).Octets, pubParams.GetT1());
+					return new DilithiumPrivateKeyParameters(dilParams, DerBitString.GetInstance(keyEnc.GetObjectAt(1)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(2)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(3)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(4)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(5)).Octets, DerBitString.GetInstance(keyEnc.GetObjectAt(6)).Octets, pubParams.T1);
 					// encT1
 				}
 				else {
@@ -164,7 +164,7 @@ public partial class PrivateKeyFactory {
 				}
 			}
 			else if (keyObj is DerOctetString) {
-				byte[] data = Asn1OctetString.GetInstance(keyObj).GetOctets();
+				byte[] data = Asn1OctetString.GetInstance(keyObj).Octets;
 				if (keyInfo.PublicKeyData != null) {
 					DilithiumPublicKeyParameters pubParams = PublicKeyFactory.DilithiumConverter.GetPublicKeyParams(dilParams, keyInfo.PublicKeyData);
 					return new DilithiumPrivateKeyParameters(dilParams, data, pubParams);
@@ -178,15 +178,15 @@ public partial class PrivateKeyFactory {
 		else if (algOID.Equals(IBCObjectIdentifiers.falcon_512) || algOID.Equals(IBCObjectIdentifiers.falcon_1024)) {
 			FalconPrivateKey falconKey = FalconPrivateKey.GetInstance(keyInfo.ParsePrivateKey());
 			FalconParameters falconParams = Utils.FalconParamsLookup(algOID);
-			return new FalconPrivateKeyParameters(falconParams, falconKey.Getf(), falconKey.GetG(), falconKey.GetF(), falconKey.GetPublicKey().GetH());
+			return new FalconPrivateKeyParameters(falconParams, falconKey.Getf(), falconKey.G, falconKey.GetF(), falconKey.PublicKey.H);
 		}
 		else if (algOID.Equals(IBCObjectIdentifiers.old_falcon_512) || algOID.Equals(IBCObjectIdentifiers.old_falcon_1024)) {
 			FalconPrivateKey falconKey = FalconPrivateKey.GetInstance(keyInfo.ParsePrivateKey());
 			FalconParameters falconParams = Utils.FalconParamsLookup(algOID);
-			return new FalconPrivateKeyParameters(falconParams, falconKey.Getf(), falconKey.GetG(), falconKey.GetF(), falconKey.GetPublicKey().GetH());
+			return new FalconPrivateKeyParameters(falconParams, falconKey.Getf(), falconKey.G, falconKey.GetF(), falconKey.PublicKey.H);
 		}
 		else if (Utils.bikeParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			BikeParameters bikeParams = Utils.BikeParamsLookup(algOID);
 			// h0 and h1 of R_BYTE each, then sigma of L_BYTE
 			if (keyEnc.Length != 2 * bikeParams.RByte + bikeParams.LByte) {
@@ -198,17 +198,17 @@ public partial class PrivateKeyFactory {
 			return new BikePrivateKeyParameters(bikeParams, h0, h1, sigma);
 		}
 		else if (Utils.hqcParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			HqcParameters hqcParams = Utils.HqcParamsLookup(algOID);
 			return new HqcPrivateKeyParameters(hqcParams, keyEnc);
 		}
 		else if (IBCObjectIdentifiers.mayo_1_r3.Equals(algOID) || IBCObjectIdentifiers.mayo_2_r3.Equals(algOID) || IBCObjectIdentifiers.mayo_3_r3.Equals(algOID) || IBCObjectIdentifiers.mayo_5_r3.Equals(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			MayoParameters mayoParams = Utils.MayoParamsLookup(algOID);
 			return new MayoPrivateKeyParameters(mayoParams, keyEnc);
 		}
 		else if (Utils.snovaParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			SnovaParameters snovaParams = Utils.SnovaParamsLookup(algOID);
 			SnovaPrivateKeyParameters snovaPriv = new SnovaPrivateKeyParameters(snovaParams, keyEnc);
 			// Signing takes the private key's hash of its public key on trust, so check it against the
@@ -217,7 +217,7 @@ public partial class PrivateKeyFactory {
 			// would otherwise sign signatures that do not verify. Deriving the public key takes about as
 			// long as generating a key pair.
 			try {
-				snovaPriv.GetPublicKeyParameters();
+				_ = snovaPriv.PublicKeyParameters;
 			}
 			catch (System.InvalidOperationException e) {
 				throw Exceptions.IllegalArgumentException("inconsistent " + snovaParams.Name + " private key", e);
@@ -225,54 +225,54 @@ public partial class PrivateKeyFactory {
 			return snovaPriv;
 		}
 		else if (Utils.hawkParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			HawkParameters hawkParams = Utils.HawkParamsLookup(algOID);
 			return new HawkPrivateKeyParameters(hawkParams, keyEnc, 0, keyEnc.Length);
 		}
 		else if (Utils.mqomParams.ContainsKey(algOID)) {
 			MqomParameters mqomParameters = Utils.MqomParamsLookup(algOID);
-			return new MqomPrivateKeyParameters(mqomParameters, keyInfo.PrivateKey.GetOctets());
+			return new MqomPrivateKeyParameters(mqomParameters, keyInfo.PrivateKey.Octets);
 		}
 		else if (Utils.uovParams.ContainsKey(algOID)) {
 			UovParameters uovParameters = Utils.UovParamsLookup(algOID);
-			return new UovPrivateKeyParameters(uovParameters, keyInfo.PrivateKey.GetOctets());
+			return new UovPrivateKeyParameters(uovParameters, keyInfo.PrivateKey.Octets);
 		}
 		else if (Utils.sdithParams.ContainsKey(algOID)) {
 			SDitHParameters sdithParameters = Utils.SdithParamsLookup(algOID);
-			return new SDitHPrivateKeyParameters(sdithParameters, keyInfo.PrivateKey.GetOctets());
+			return new SDitHPrivateKeyParameters(sdithParameters, keyInfo.PrivateKey.Octets);
 		}
 		else if (Utils.ntruPlusParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			NtruPlusParameters ntruPlusParams = Utils.NtruPlusParamsLookup(algOID);
 			return new NtruPlusPrivateKeyParameters(ntruPlusParams, keyEnc);
 		}
 		else if (Utils.aimerParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			AIMerParameters aimerParams = Utils.AimerParamsLookup(algOID);
 			return new AIMerPrivateKeyParameters(aimerParams, keyEnc);
 		}
 		else if (Utils.smaugTParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			SmaugTParameters smaugTParams = Utils.SmaugTParamsLookup(algOID);
 			return new SmaugTPrivateKeyParameters(smaugTParams, keyEnc);
 		}
 		else if (Utils.faestParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			FaestParameters faestParams = Utils.FaestParamsLookup(algOID);
 			return new FaestPrivateKeyParameters(faestParams, keyEnc);
 		}
 		else if (Utils.qruovParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			QruovParameters qruovParams = Utils.QruovParamsLookup(algOID);
 			return new QruovPrivateKeyParameters(qruovParams, keyEnc);
 		}
 		else if (Utils.sqisignParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			SQIsignParameters sqisignParams = Utils.SqisignParamsLookup(algOID);
 			return new SQIsignPrivateKeyParameters(sqisignParams, keyEnc);
 		}
 		else if (Utils.haetaeParams.ContainsKey(algOID)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			HaetaeParameters haetaeParams = Utils.HaetaeParamsLookup(algOID);
 			return new HaetaePrivateKeyParameters(haetaeParams, keyEnc);
 		}
@@ -286,7 +286,7 @@ public partial class PrivateKeyFactory {
 	/// and in this case there may also be SEQUENCE.
 	/// </summary>
 	private static Asn1Object ParsePrimitiveString(Asn1OctetString octStr, int expectedLength) {
-		byte[] data = octStr.GetOctets();
+		byte[] data = octStr.Octets;
 		//
 		// it's the right length for a RAW encoding, just return it.
 		//

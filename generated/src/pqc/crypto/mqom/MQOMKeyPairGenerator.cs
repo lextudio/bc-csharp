@@ -12,7 +12,7 @@ public partial class MqomKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private SecureRandom random;
 
 	public virtual void Init(KeyGenerationParameters param) {
-		this.parameters = ((MqomKeyGenerationParameters)param).GetParameters();
+		this.parameters = ((MqomKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
 	}
 

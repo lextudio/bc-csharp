@@ -145,7 +145,7 @@ public partial class PublicKeyFactory {
 				throw new System.IO.IOException("algorithm identifier in public key not recognised: " + algOID);
 			}
 			try {
-				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 				return new SphincsPlusPublicKeyParameters(spParams, Arrays.CopyOfRange(keyEnc, 4, keyEnc.Length));
 			}
 			catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
@@ -157,7 +157,7 @@ public partial class PublicKeyFactory {
 
 	internal partial class SaberConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(Asn1Sequence.GetInstance(keyInfo.ParsePublicKey()).GetObjectAt(0)).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(Asn1Sequence.GetInstance(keyInfo.ParsePublicKey()).GetObjectAt(0)).Octets;
 			SaberParameters saberParams = Utils.SaberParamsLookup(keyInfo.Algorithm.Algorithm);
 			return new SaberPublicKeyParameters(saberParams, keyEnc);
 		}
@@ -183,7 +183,7 @@ public partial class PublicKeyFactory {
 				if (!(obj is Asn1OctetString)) {
 					throw e;
 				}
-				return new NtruPublicKeyParameters(ntruParams, Asn1OctetString.GetInstance(obj).GetOctets());
+				return new NtruPublicKeyParameters(ntruParams, Asn1OctetString.GetInstance(obj).Octets);
 			}
 		}
 	}
@@ -199,7 +199,7 @@ public partial class PublicKeyFactory {
 
 	internal partial class NtrulPrimeConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 			NtruLPRimeParameters ntruLPRimeParams = Utils.NtrulprimeParamsLookup(keyInfo.Algorithm.Algorithm);
 			return new NtruLPRimePublicKeyParameters(ntruLPRimeParams, keyEnc);
 		}
@@ -207,7 +207,7 @@ public partial class PublicKeyFactory {
 
 	internal partial class SNtruPrimeConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 			SNtruPrimeParameters ntruLPRimeParams = Utils.SntruprimeParamsLookup(keyInfo.Algorithm.Algorithm);
 			return new SNtruPrimePublicKeyParameters(ntruLPRimeParams, keyEnc);
 		}
@@ -236,9 +236,9 @@ public partial class PublicKeyFactory {
 				}
 				if (obj is Asn1Sequence) {
 					Asn1Sequence keySeq = Asn1Sequence.GetInstance(obj);
-					return new DilithiumPublicKeyParameters(dilithiumParams, Arrays.Concatenate(Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).GetOctets(), Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).GetOctets()));
+					return new DilithiumPublicKeyParameters(dilithiumParams, Arrays.Concatenate(Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).Octets, Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).Octets));
 				}
-				return new DilithiumPublicKeyParameters(dilithiumParams, Asn1OctetString.GetInstance(obj).GetOctets());
+				return new DilithiumPublicKeyParameters(dilithiumParams, Asn1OctetString.GetInstance(obj).Octets);
 			}
 		}
 	}
@@ -263,7 +263,7 @@ public partial class PublicKeyFactory {
 				if (!(obj is Asn1OctetString)) {
 					throw e;
 				}
-				return new BikePublicKeyParameters(bikeParams, Asn1OctetString.GetInstance(obj).GetOctets());
+				return new BikePublicKeyParameters(bikeParams, Asn1OctetString.GetInstance(obj).Octets);
 			}
 		}
 	}
@@ -271,7 +271,7 @@ public partial class PublicKeyFactory {
 	internal partial class HqcConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
 			try {
-				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 				HqcParameters hqcParams = Utils.HqcParamsLookup(keyInfo.Algorithm.Algorithm);
 				return new HqcPublicKeyParameters(hqcParams, keyEnc);
 			}
@@ -313,7 +313,7 @@ public partial class PublicKeyFactory {
 
 	internal partial class FaestConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 			FaestParameters faestParams = Utils.FaestParamsLookup(keyInfo.Algorithm.Algorithm);
 			return new FaestPublicKeyParameters(faestParams, keyEnc);
 		}
@@ -321,7 +321,7 @@ public partial class PublicKeyFactory {
 
 	internal partial class QruovConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 			QruovParameters qruovParams = Utils.QruovParamsLookup(keyInfo.Algorithm.Algorithm);
 			return new QruovPublicKeyParameters(qruovParams, keyEnc);
 		}
@@ -329,7 +329,7 @@ public partial class PublicKeyFactory {
 
 	internal partial class HaetaeConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 			HaetaeParameters haetaeParams = Utils.HaetaeParamsLookup(keyInfo.Algorithm.Algorithm);
 			return new HaetaePublicKeyParameters(haetaeParams, keyEnc);
 		}
@@ -337,7 +337,7 @@ public partial class PublicKeyFactory {
 
 	internal partial class NtruPlusConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 			NtruPlusParameters ntruPlusParams = Utils.NtruPlusParamsLookup(keyInfo.Algorithm.Algorithm);
 			return new NtruPlusPublicKeyParameters(ntruPlusParams, keyEnc);
 		}
@@ -345,7 +345,7 @@ public partial class PublicKeyFactory {
 
 	internal partial class AIMerConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 			AIMerParameters aimerParams = Utils.AimerParamsLookup(keyInfo.Algorithm.Algorithm);
 			return new AIMerPublicKeyParameters(aimerParams, keyEnc);
 		}
@@ -353,7 +353,7 @@ public partial class PublicKeyFactory {
 
 	internal partial class HawkConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 			HawkParameters hawkParams = Utils.HawkParamsLookup(keyInfo.Algorithm.Algorithm);
 			return new HawkPublicKeyParameters(hawkParams, keyEnc, 0, keyEnc.Length);
 		}
@@ -382,7 +382,7 @@ public partial class PublicKeyFactory {
 
 	internal partial class SmaugTConverter : PublicKeyFactory.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 			SmaugTParameters smaugTParams = Utils.SmaugTParamsLookup(keyInfo.Algorithm.Algorithm);
 			return new SmaugTPublicKeyParameters(smaugTParams, keyEnc);
 		}

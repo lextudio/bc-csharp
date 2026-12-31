@@ -170,17 +170,17 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             var pub = (HqcPublicKeyParameters)kp.Public;
             var priv = (HqcPrivateKeyParameters)kp.Private;
 
-            byte[] enc = priv.GetEncoded();
+            byte[] enc = priv.Encoded;
             Assert.AreEqual(32, parameters.SecretKeyBytes, parameters + ": secret key size");
             Assert.AreEqual(32, enc.Length, parameters + ": encoding size");
             Assert.True(Arrays.AreEqual(enc, priv.GetPrivateKey()), parameters + ": GetPrivateKey");
 
             // the generator's own copy and a key re-derived from the seed agree on the public key
-            Assert.True(Arrays.AreEqual(pub.GetEncoded(), priv.GetPublicKeyParameters().GetEncoded()),
+            Assert.True(Arrays.AreEqual(pub.Encoded, priv.PublicKeyParameters.Encoded),
                 parameters + ": public key from seed");
 
             var rebuilt = new HqcPrivateKeyParameters(parameters, enc);
-            Assert.True(Arrays.AreEqual(pub.GetEncoded(), rebuilt.GetPublicKeyParameters().GetEncoded()),
+            Assert.True(Arrays.AreEqual(pub.Encoded, rebuilt.PublicKeyParameters.Encoded),
                 parameters + ": public key from rebuilt seed");
 
             var encapsulated = new HqcKemGenerator(Random).GenerateEncapsulated(pub);
@@ -203,7 +203,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             // Encapsulation hashes the whole public key and reads it at fixed offsets, so a key of the wrong length
             // must be refused when it is constructed.
             int len = parameters.PublicKeyBytes;
-            Assert.AreEqual(len, new HqcPublicKeyParameters(parameters, new byte[len]).GetEncoded().Length,
+            Assert.AreEqual(len, new HqcPublicKeyParameters(parameters, new byte[len]).Encoded.Length,
                 parameters + ": valid length");
 
             foreach (int badLen in new int[]{ len - 1, len + 1, 0 })
@@ -319,8 +319,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             var privParams = (HqcPrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(
                 PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo(privateKey));
 
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetEncoded()), path + " " + count + ": public key");
-            Assert.True(Arrays.AreEqual(sk, privParams.GetEncoded()), path + " " + count + ": secret key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.Encoded), path + " " + count + ": public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.Encoded), path + " " + count + ": secret key");
 
             // Encapsulation
             var kemGenerator = new HqcKemGenerator(random);

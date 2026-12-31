@@ -139,13 +139,13 @@ namespace Org.BouncyCastle.Tsp
             var messageImprintAlgID = messageImprint.HashAlgorithm;
             var messageImprintAlgOid = messageImprintAlgID.Algorithm;
 
-            if (!algorithms.Contains(messageImprintAlgOid.GetID()))
+            if (!algorithms.Contains(messageImprintAlgOid.ID))
                 throw new TspValidationException("request contains unknown algorithm", PkiFailureInfo.BadAlg);
 
             if (policies != null)
             {
                 var reqPolicy = m_req.ReqPolicy;
-                if (reqPolicy != null && !policies.Contains(reqPolicy.GetID()))
+                if (reqPolicy != null && !policies.Contains(reqPolicy.ID))
                     throw new TspValidationException("request contains unknown policy", PkiFailureInfo.UnacceptedPolicy);
             }
 
@@ -153,7 +153,7 @@ namespace Org.BouncyCastle.Tsp
             {
                 foreach (var oid in Extensions.ExtensionOids)
                 {
-                    if (!extensions.Contains(oid.GetID()))
+                    if (!extensions.Contains(oid.ID))
                         throw new TspValidationException("request contains unknown extension", PkiFailureInfo.UnacceptedExtension);
                 }
             }
@@ -165,7 +165,7 @@ namespace Org.BouncyCastle.Tsp
         }
 
         /// <summary>Return the ASN.1 encoded representation of this object.</summary>
-        public byte[] GetEncoded() => m_req.GetEncoded();
+        public byte[] Encoded => m_req.GetEncoded();
 
         internal X509Extensions Extensions => m_req.Extensions;
 

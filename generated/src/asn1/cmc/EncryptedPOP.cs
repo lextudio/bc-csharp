@@ -44,7 +44,7 @@ public partial class EncryptedPop : Asn1Encodable {
 		this.cms = ContentInfo.GetInstance(seq.GetObjectAt(1));
 		this.thePOPAlgID = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(2));
 		this.witnessAlgID = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(3));
-		this.witness = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(4)).GetOctets());
+		this.witness = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(4)).Octets);
 	}
 
 	public EncryptedPop(TaggedRequest request, ContentInfo cms, AlgorithmIdentifier thePOPAlgID, AlgorithmIdentifier witnessAlgID, byte[] witness) {
@@ -77,8 +77,10 @@ public partial class EncryptedPop : Asn1Encodable {
 		}
 	}
 
-	public virtual AlgorithmIdentifier GetThePOPAlgID() {
-		return thePOPAlgID;
+	public virtual AlgorithmIdentifier ThePOPAlgID {
+		get {
+			return thePOPAlgID;
+		}
 	}
 
 	public virtual AlgorithmIdentifier WitnessAlgID {

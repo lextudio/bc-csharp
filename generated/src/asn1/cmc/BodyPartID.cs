@@ -45,8 +45,10 @@ public partial class BodyPartID : Asn1Encodable {
 		return null;
 	}
 
-	public virtual long GetID() {
-		return id;
+	public virtual long ID {
+		get {
+			return id;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

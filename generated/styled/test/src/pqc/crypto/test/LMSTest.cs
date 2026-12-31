@@ -94,19 +94,19 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
 
             LmsPrivateKeyParameters privKey = ((LmsPrivateKeyParameters)kp.Private).ExtractKeyShard(2);
 
-            Assert.AreEqual(2, ((LmsPrivateKeyParameters)kp.Private).GetIndex());
+            Assert.AreEqual(2, ((LmsPrivateKeyParameters)kp.Private).Index);
 
             LmsSigner signer = new LmsSigner();
 
-            Assert.AreEqual(2, privKey.GetUsagesRemaining());
+            Assert.AreEqual(2, privKey.UsagesRemaining);
             Assert.AreEqual(2, privKey.IndexLimit);
-            Assert.AreEqual(0, privKey.GetIndex());
+            Assert.AreEqual(0, privKey.Index);
 
             signer.Init(true, privKey);
 
             byte[] sig1 = signer.GenerateSignature(msg1);
 
-            Assert.AreEqual(1, privKey.GetIndex());
+            Assert.AreEqual(1, privKey.Index);
 
             signer.Init(false, kp.Public);
 
@@ -116,7 +116,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
 
             byte[] sig = signer.GenerateSignature(msg2);
 
-            Assert.AreEqual(2, privKey.GetIndex());
+            Assert.AreEqual(2, privKey.Index);
 
             signer.Init(false, kp.Public);
 
@@ -137,7 +137,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
 
             sig = signer.GenerateSignature(msg1);
 
-            Assert.AreEqual(3, ((LmsPrivateKeyParameters)kp.Private).GetIndex());
+            Assert.AreEqual(3, ((LmsPrivateKeyParameters)kp.Private).Index);
 
             Assert.False(Arrays.AreEqual(sig1, sig));
 
@@ -148,7 +148,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             PrivateKeyInfo pInfo = PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo(kp.Private);
             AsymmetricKeyParameter pKey = PqcPrivateKeyFactory.CreateKey(pInfo.GetEncoded());
 
-            signer.Init(false, ((LmsPrivateKeyParameters)pKey).GetPublicKey());
+            signer.Init(false, ((LmsPrivateKeyParameters)pKey).PublicKey);
 
             Assert.True(signer.VerifySignature(msg1, sig1));
 

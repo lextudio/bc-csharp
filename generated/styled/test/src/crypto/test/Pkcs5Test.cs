@@ -126,7 +126,7 @@ namespace Org.BouncyCastle.Crypto.Tests
                 }
                 else
                 {
-                    iv = ((Asn1OctetString) scheme.Asn1Object).GetOctets();
+                    iv = ((Asn1OctetString) scheme.Asn1Object).Octets;
                 }
 
                 ICipherParameters param = new ParametersWithIV(

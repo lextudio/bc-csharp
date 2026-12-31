@@ -54,14 +54,14 @@ public partial class ECC_CMS_SharedInfo : Asn1Encodable {
 		byte[] entityUInfo = null;
 		Asn1TaggedObject tag0 = Asn1TaggedObject.GetContextOptional(seq.GetObjectAt(i), 0);
 		if (tag0 != null) {
-			entityUInfo = Asn1OctetString.GetInstance(tag0, true).GetOctets();
+			entityUInfo = Asn1OctetString.GetInstance(tag0, true).Octets;
 			i++;
 		}
 		if (i >= seq.Count) {
 			throw new System.ArgumentException("suppPubInfo missing");
 		}
 		this.entityUInfo = entityUInfo;
-		this.suppPubInfo = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(i++), IBerTags.ContextSpecific, 2), true).GetOctets();
+		this.suppPubInfo = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(i++), IBerTags.ContextSpecific, 2), true).Octets;
 		if (i != seq.Count) {
 			throw new System.ArgumentException("unexpected element at position " + i);
 		}

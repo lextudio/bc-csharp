@@ -75,7 +75,7 @@ namespace Org.BouncyCastle.Sharpen {
 		public static global::Org.BouncyCastle.Asn1.Asn1OctetString ToOctets(byte[] b) => b == null ? null : new global::Org.BouncyCastle.Asn1.DerOctetString(b);
 		public static global::Org.BouncyCastle.Asn1.DerBitString ToBits(byte[] b) => b == null ? null : new global::Org.BouncyCastle.Asn1.DerBitString(b);
 		public static global::Org.BouncyCastle.Asn1.DerInteger ToInteger(global::Org.BouncyCastle.Math.BigInteger n) => n == null ? null : new global::Org.BouncyCastle.Asn1.DerInteger(n);
-		public static byte[] ToBytes(global::Org.BouncyCastle.Asn1.Asn1OctetString s) => s?.GetOctets();
+		public static byte[] ToBytes(global::Org.BouncyCastle.Asn1.Asn1OctetString s) => s?.Octets;
 		public static byte[] ToBytes(global::Org.BouncyCastle.Asn1.DerBitString s) => s?.Octets;
 		public static global::Org.BouncyCastle.Math.BigInteger ToBigInteger(global::Org.BouncyCastle.Asn1.DerInteger n) => n?.Value;
 		public static System.DateTime ToDateTime(Date d) => System.DateTime.UnixEpoch.AddMilliseconds(d.GetTime());

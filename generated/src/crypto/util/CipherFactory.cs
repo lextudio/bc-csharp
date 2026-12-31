@@ -77,7 +77,7 @@ public partial class CipherFactory {
 			if (!(encKey is KeyParameter)) {
 				throw new System.ArgumentException("key data must be accessible for GCM operation");
 			}
-			AeadParameters aeadParameters = new AeadParameters((KeyParameter)encKey, gcmParameters.GetIcvLen() * 8, gcmParameters.GetNonce());
+			AeadParameters aeadParameters = new AeadParameters((KeyParameter)encKey, gcmParameters.IcvLen * 8, gcmParameters.Nonce);
 			cipher.Init(forEncryption, aeadParameters);
 			return cipher;
 		}
@@ -87,7 +87,7 @@ public partial class CipherFactory {
 			if (!(encKey is KeyParameter)) {
 				throw new System.ArgumentException("key data must be accessible for CCM operation");
 			}
-			AeadParameters aeadParameters = new AeadParameters((KeyParameter)encKey, ccmParameters.IcvLen * 8, ccmParameters.GetNonce());
+			AeadParameters aeadParameters = new AeadParameters((KeyParameter)encKey, ccmParameters.IcvLen * 8, ccmParameters.Nonce);
 			cipher.Init(forEncryption, aeadParameters);
 			return cipher;
 		}
@@ -96,11 +96,11 @@ public partial class CipherFactory {
 			Asn1Object sParams = encryptionAlgID.Parameters.ToAsn1Object();
 			if (sParams != null && !(sParams is Asn1Null)) {
 				if (encAlg.Equals(IPkcsObjectIdentifiers.DesEde3Cbc) || encAlg.Equals(AlgorithmIdentifierFactory.IDEA_CBC) || OidCatalogue.IsCbc128(encAlg) || encAlg.Equals(IOiwObjectIdentifiers.desCBC)) {
-					cipher.Init(forEncryption, new ParametersWithIV(encKey, Asn1OctetString.GetInstance(sParams).GetOctets()));
+					cipher.Init(forEncryption, new ParametersWithIV(encKey, Asn1OctetString.GetInstance(sParams).Octets));
 				}
 				else if (encAlg.Equals(AlgorithmIdentifierFactory.CAST5_CBC)) {
 					Cast5CbcParameters cbcParams = Cast5CbcParameters.GetInstance(sParams);
-					cipher.Init(forEncryption, new ParametersWithIV(encKey, cbcParams.GetIV()));
+					cipher.Init(forEncryption, new ParametersWithIV(encKey, cbcParams.IV));
 				}
 				else if (encAlg.Equals(IPkcsObjectIdentifiers.RC2Cbc)) {
 					RC2CbcParameter rc2CBCParameter = RC2CbcParameter.GetInstance(sParams);

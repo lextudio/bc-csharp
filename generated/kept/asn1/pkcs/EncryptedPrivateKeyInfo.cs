@@ -78,7 +78,7 @@ namespace Org.BouncyCastle.Asn1.Pkcs
         public AlgorithmIdentifier EncryptionAlgorithm => m_encryptionAlgorithm;
 
         /// <summary>Return the encrypted data.</summary>
-        public byte[] GetEncryptedData() => m_encryptedData.GetOctets();
+        public byte[] GetEncryptedData() => m_encryptedData.Octets;
 
         /**
          * Produce an object suitable for an Asn1OutputStream.

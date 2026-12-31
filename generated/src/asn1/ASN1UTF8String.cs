@@ -9,7 +9,7 @@ public abstract partial class Asn1utf8String : DerStringBase, IAsn1String {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return Asn1utf8String.CreatePrimitive(octetString.GetOctets());
+			return Asn1utf8String.CreatePrimitive(octetString.Octets);
 		}
 	}
 

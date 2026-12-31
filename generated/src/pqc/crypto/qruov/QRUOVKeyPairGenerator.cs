@@ -12,7 +12,7 @@ public partial class QruovKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private SecureRandom random;
 
 	public virtual void Init(KeyGenerationParameters param) {
-		this.@params = ((QruovKeyGenerationParameters)param).GetParameters();
+		this.@params = ((QruovKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
 	}
 

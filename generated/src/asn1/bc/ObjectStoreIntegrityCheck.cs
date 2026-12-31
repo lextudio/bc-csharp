@@ -67,8 +67,10 @@ public partial class ObjectStoreIntegrityCheck : Asn1Encodable, IAsn1Choice {
 		return type;
 	}
 
-	public virtual Asn1Encodable GetIntegrityCheck() {
-		return integrityCheck;
+	public virtual Asn1Encodable IntegrityCheck {
+		get {
+			return integrityCheck;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

@@ -276,7 +276,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             Stream inputStream = encryptedData.GetDataStream(pass);
             objectFactory = new PgpObjectFactory(inputStream);
             PgpLiteralData literalData = (PgpLiteralData)objectFactory.NextPgpObject();
-            Stream decryptedIn = literalData.GetDataStream();
+            Stream decryptedIn = literalData.DataStream;
             MemoryStream decryptedOut = new MemoryStream();
             Streams.PipeAll(decryptedIn, decryptedOut);
 

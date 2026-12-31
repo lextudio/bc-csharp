@@ -271,9 +271,11 @@ public partial class CertificateBody : Asn1Encodable {
 	/// <summary>
 	/// gives the type of the certificate (value should be profileType or requestType if all data are set).
 	/// </summary>
-	/// <returns>the int representing the data already set.</returns>
-	public virtual int GetCertificateType() {
-		return certificateType;
+	/// <value>the int representing the data already set.</value>
+	public virtual int CertificateType {
+		get {
+			return certificateType;
+		}
 	}
 
 	/// <summary>Gives an instance of Iso7816CertificateBody taken from Object obj</summary>
@@ -294,7 +296,7 @@ public partial class CertificateBody : Asn1Encodable {
 	public virtual PackedDate CertificateEffectiveDate {
 		get {
 			if ((this.certificateType & CEfD) == CEfD) {
-				return new PackedDate(Asn1OctetString.GetInstance(certificateEffectiveDate.GetBaseUniversal(false, IBerTags.OctetString)).GetOctets());
+				return new PackedDate(Asn1OctetString.GetInstance(certificateEffectiveDate.GetBaseUniversal(false, IBerTags.OctetString)).Octets);
 			}
 			return null;
 		}
@@ -319,7 +321,7 @@ public partial class CertificateBody : Asn1Encodable {
 	public virtual PackedDate CertificateExpirationDate {
 		get {
 			if ((this.certificateType & CExD) == CExD) {
-				return new PackedDate(Asn1OctetString.GetInstance(certificateExpirationDate.GetBaseUniversal(false, IBerTags.OctetString)).GetOctets());
+				return new PackedDate(Asn1OctetString.GetInstance(certificateExpirationDate.GetBaseUniversal(false, IBerTags.OctetString)).Octets);
 			}
 			throw new System.IO.IOException("certificate Expiration Date not set");
 		}
@@ -369,7 +371,7 @@ public partial class CertificateBody : Asn1Encodable {
 	/// <value>the certificateHolderReference.</value>
 	public virtual CertificateHolderReference CertificateHolderReference {
 		get {
-			return new CertificateHolderReference(Asn1OctetString.GetInstance(certificateHolderReference.GetBaseUniversal(false, IBerTags.OctetString)).GetOctets());
+			return new CertificateHolderReference(Asn1OctetString.GetInstance(certificateHolderReference.GetBaseUniversal(false, IBerTags.OctetString)).Octets);
 		}
 	}
 
@@ -389,14 +391,16 @@ public partial class CertificateBody : Asn1Encodable {
 	public virtual CertificationAuthorityReference CertificationAuthorityReference {
 		get {
 			if ((this.certificateType & CAR) == CAR) {
-				return new CertificationAuthorityReference(Asn1OctetString.GetInstance(certificationAuthorityReference.GetBaseUniversal(false, IBerTags.OctetString)).GetOctets());
+				return new CertificationAuthorityReference(Asn1OctetString.GetInstance(certificationAuthorityReference.GetBaseUniversal(false, IBerTags.OctetString)).Octets);
 			}
 			throw new System.IO.IOException("Certification authority reference not set");
 		}
 	}
 
-	/// <returns>the PublicKey</returns>
-	public virtual PublicKeyDataObject GetPublicKey() {
-		return publicKey;
+	/// <value>the PublicKey</value>
+	public virtual PublicKeyDataObject PublicKey {
+		get {
+			return publicKey;
+		}
 	}
 }

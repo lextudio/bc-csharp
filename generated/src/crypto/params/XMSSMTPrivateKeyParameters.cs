@@ -25,12 +25,12 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 
 	private volatile bool destroyed;
 
-	private XmssmtPrivateKeyParameters(XmssmtPrivateKeyParameters.Builder builder) : base(true, builder.@params.GetTreeDigest()) {
-		int n = builder.@params.GetTreeDigestSize();
+	private XmssmtPrivateKeyParameters(XmssmtPrivateKeyParameters.Builder builder) : base(true, builder.@params.TreeDigest) {
+		int n = builder.@params.TreeDigestSize;
 		byte[] privateKey = builder.privateKey;
 		if (privateKey != null) {
 			/* import */
-			int totalHeight = builder.@params.GetHeight();
+			int totalHeight = builder.@params.Height;
 			XmssPrivateKeyCodec codec = XmssPrivateKeyCodec.Decode(privateKey, XmssPrivateKeyCodec.MtIndexSize(totalHeight), totalHeight, n);
 			index = codec.GetIndex();
 			secretKeySeed = codec.GetSecretKeySeed();
@@ -203,7 +203,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 			// installed in a key is always one this key's own parameter set built the WOTS+
 			// parameters for, rather than whatever the caller had named them with.
 			//
-			bdsState = val.WithMaxIndex(MaxIndexFor(val), @params.GetTreeDigestOID(), @params.GetTreeDigestSize());
+			bdsState = val.WithMaxIndex(MaxIndexFor(val), @params.TreeDigestOID, @params.TreeDigestSize);
 			return this;
 		}
 
@@ -238,7 +238,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 		/// negative value it cannot resolve for itself - the last leaf of the key's own tree.
 		/// </summary>
 		internal long MaxIndexFor(BdsStateMap val) {
-			return (val.MaxIndex < 0) ? (1L << @params.GetHeight()) - 1 : val.MaxIndex;
+			return (val.MaxIndex < 0) ? (1L << @params.Height) - 1 : val.MaxIndex;
 		}
 
 		public virtual XmssmtPrivateKeyParameters.Builder WithPrivateKey(byte[] privateKeyVal) {
@@ -263,42 +263,58 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 			// rather than persisting one that cannot be read
 			bdsState.ValidateIndex(@params, index);
 			XmssPrivateKeyCodec.State state = State();
-			return XmssPrivateKeyCodec.Encode(state.GetIndex(), XmssPrivateKeyCodec.MtIndexSize(@params.GetHeight()), secretKeySeed, secretKeyPRF, publicSeed, root, state.GetEncoded());
+			return XmssPrivateKeyCodec.Encode(state.GetIndex(), XmssPrivateKeyCodec.MtIndexSize(@params.Height), secretKeySeed, secretKeyPRF, publicSeed, root, state.GetEncoded());
 		}
 	}
 
-	public long GetIndex() {
-		return index;
-	}
-
-	public long GetUsagesRemaining() {
-		lock (this) {
-			return this.bdsState.MaxIndex - this.GetIndex() + 1;
+	public long Index {
+		get {
+			return index;
 		}
 	}
 
-	public byte[] GetSecretKeySeed() {
-		return CloneWithCheck(secretKeySeed);
+	public long UsagesRemaining {
+		get {
+			lock (this) {
+				return this.bdsState.MaxIndex - this.Index + 1;
+			}
+		}
 	}
 
-	public byte[] GetSecretKeyPRF() {
-		return CloneWithCheck(secretKeyPRF);
+	public byte[] SecretKeySeed {
+		get {
+			return CloneWithCheck(secretKeySeed);
+		}
 	}
 
-	public byte[] GetPublicSeed() {
-		return Arrays.Clone(publicSeed);
+	public byte[] SecretKeyPRF {
+		get {
+			return CloneWithCheck(secretKeyPRF);
+		}
 	}
 
-	public byte[] GetRoot() {
-		return Arrays.Clone(root);
+	public byte[] PublicSeed {
+		get {
+			return Arrays.Clone(publicSeed);
+		}
 	}
 
-	public BdsStateMap GetBDSState() {
-		return bdsState;
+	public byte[] Root {
+		get {
+			return Arrays.Clone(root);
+		}
 	}
 
-	public XmssmtParameters GetParameters() {
-		return @params;
+	public BdsStateMap BDSState {
+		get {
+			return bdsState;
+		}
+	}
+
+	public XmssmtParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 
 	public XmssmtPrivateKeyParameters GetNextKey() {
@@ -310,7 +326,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 	public XmssmtPrivateKeyParameters RollKey() {
 		lock (this) {
 			CheckDestroyed();
-			if (this.GetIndex() < bdsState.MaxIndex) {
+			if (this.Index < bdsState.MaxIndex) {
 				// the advanced state comes back rather than being applied to the one held, so the
 				// index and the state move together: nothing is assigned unless the walk completed,
 				// where advancing in place left a state part way to the next leaf under an index
@@ -345,9 +361,9 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 			CheckDestroyed();
 			// as XMSSPrivateKeyParameters.extractKeyShard: both refusals through the one check,
 			// and inside the monitor because the count is this key's.
-			XmssEngine.ValidateShardSize(usageCount, GetUsagesRemaining());
+			XmssEngine.ValidateShardSize(usageCount, UsagesRemaining);
 			/* prepare authentication path for next leaf */
-			XmssmtPrivateKeyParameters keyParams = (new XmssmtPrivateKeyParameters.Builder(@params)).WithSecretKeySeed(secretKeySeed).WithSecretKeyPRF(secretKeyPRF).WithPublicSeed(publicSeed).WithRoot(root).WithIndex(GetIndex()).WithOwnedBDSState(new BdsStateMap(this.bdsState, GetIndex() + usageCount - 1)).Build();
+			XmssmtPrivateKeyParameters keyParams = (new XmssmtPrivateKeyParameters.Builder(@params)).WithSecretKeySeed(secretKeySeed).WithSecretKeyPRF(secretKeyPRF).WithPublicSeed(publicSeed).WithRoot(root).WithIndex(Index).WithOwnedBDSState(new BdsStateMap(this.bdsState, Index + usageCount - 1)).Build();
 			for (int i = 0; i != usageCount; i++) {
 				this.RollKey();
 			}
@@ -401,7 +417,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 	/// </summary>
 	private XmssPrivateKeyCodec.Fields Fields() {
 		lock (this) {
-			return new XmssPrivateKeyCodec.Fields(@params.GetTreeDigestOID(), this.GetIndex(), this.GetUsagesRemaining(), publicSeed, root, secretKeySeed, secretKeyPRF);
+			return new XmssPrivateKeyCodec.Fields(@params.TreeDigestOID, this.Index, this.UsagesRemaining, publicSeed, root, secretKeySeed, secretKeyPRF);
 		}
 	}
 
@@ -432,7 +448,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 	/// seed.
 	/// </summary>
 	public override int GetHashCode() {
-		return XmssPrivateKeyCodec.HashCode(@params.GetTreeDigestOID(), root, publicSeed);
+		return XmssPrivateKeyCodec.HashCode(@params.TreeDigestOID, root, publicSeed);
 	}
 
 	/// <summary>
@@ -443,7 +459,7 @@ public sealed partial class XmssmtPrivateKeyParameters : XmssmtKeyParameters, IE
 	/// <remarks>
 	/// The public seed, the root, the index and the traversal states' tree nodes are retained -
 	/// none of them is secret. After destruction <see cref="XmssmtPrivateKeyParameters.IsDestroyed"/> returns true and
-	/// <see cref="XmssmtPrivateKeyParameters.GetSecretKeySeed"/>, <see cref="XmssmtPrivateKeyParameters.GetSecretKeyPRF"/>, <see cref="XmssmtPrivateKeyParameters.GetEncoded"/>,
+	/// <see cref="XmssmtPrivateKeyParameters.SecretKeySeed"/>, <see cref="XmssmtPrivateKeyParameters.SecretKeyPRF"/>, <see cref="XmssmtPrivateKeyParameters.GetEncoded"/>,
 	/// <see cref="XmssmtPrivateKeyParameters.GetNextKey"/> and <see cref="XmssmtPrivateKeyParameters.ExtractKeyShard"/> throw
 	/// <c>IllegalStateException</c>; a signature attempt fails before the index is advanced.
 	/// Keys previously split off this one hold their own copies of the seeds and are unaffected.

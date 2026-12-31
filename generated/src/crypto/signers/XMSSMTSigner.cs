@@ -71,7 +71,7 @@ public partial class XmssmtSigner : ISigner {
 				initSign = false;
 				publicKey = (XmssmtPublicKeyParameters)param;
 			}
-			XmssmtParameters @params = forSigning ? privateKey.GetParameters() : publicKey.GetParameters();
+			XmssmtParameters @params = forSigning ? privateKey.Parameters : publicKey.Parameters;
 			CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("XMSSMT", @params.ClassicalSecurityStrength, param, forSigning));
 			// a message absorbed before this call belongs to the operation that has just ended:
 			// carrying it into the new one would sign or verify bytes the caller never presented
@@ -103,7 +103,7 @@ public partial class XmssmtSigner : ISigner {
 				throw new System.InvalidOperationException("signer not initialized for signature generation");
 			}
 			lock (privKey) {
-				if (privKey.GetUsagesRemaining() <= 0) {
+				if (privKey.UsagesRemaining <= 0) {
 					throw new ExhaustedPrivateKeyException("no usages of private key remaining");
 				}
 				if (!XmssEngine.HasTraversalState(privKey)) {
@@ -121,12 +121,12 @@ public partial class XmssmtSigner : ISigner {
 				// holds the key's monitor across the call, so an index that has moved is one this
 				// signer moved. Once true it stays true until init() clears it - a later refusal
 				// cannot unsay an earlier signature.
-				long indexBefore = privKey.GetIndex();
+				long indexBefore = privKey.Index;
 				try {
 					return XmssEngine.GenerateMTSignature(privKey, message);
 				}
 				finally {
-					if (privKey.GetIndex() != indexBefore) {
+					if (privKey.Index != indexBefore) {
 						hasGenerated = true;
 						collected = null;
 					}
@@ -143,7 +143,7 @@ public partial class XmssmtSigner : ISigner {
 	/// in any case, since <see cref="XmssmtSigner.Update"/> and <see cref="XmssmtSigner.Reset"/> write the buffer without one,
 	/// so a monitor held over the read alone excludes nothing a caller sharing one signer across
 	/// threads is doing. What the signing side takes this monitor for is the private key field,
-	/// which <see cref="XmssmtSigner.GetUpdatedPrivateKey"/> reassigns; nothing reassigns the public key but
+	/// which <see cref="XmssmtSigner.UpdatedPrivateKey"/> reassigns; nothing reassigns the public key but
 	/// <see cref="XmssmtSigner.Init"/>, and re-initialising a signer under a running
 	/// operation is the caller error it is in every other signer here.
 	/// </remarks>
@@ -164,7 +164,7 @@ public partial class XmssmtSigner : ISigner {
 	/// <summary>
 	/// Return the number of signatures the key this signer holds can still produce. A signer that
 	/// has never been initialised for signing, or one whose key has already been handed back by
-	/// <see cref="XmssmtSigner.GetUpdatedPrivateKey"/>, holds no key and so reports zero - reading the absent key
+	/// <see cref="XmssmtSigner.UpdatedPrivateKey"/>, holds no key and so reports zero - reading the absent key
 	/// would otherwise raise a NullPointerException.
 	/// </summary>
 	/// <remarks>
@@ -183,12 +183,14 @@ public partial class XmssmtSigner : ISigner {
 	/// accessor takes the key's monitor for the traversal state the count is derived from.
 	/// </para>
 	/// </remarks>
-	public virtual long GetUsagesRemaining() {
-		XmssmtPrivateKeyParameters privKey = privateKey;
-		if (privKey == null) {
-			return 0;
+	public virtual long UsagesRemaining {
+		get {
+			XmssmtPrivateKeyParameters privKey = privateKey;
+			if (privKey == null) {
+				return 0;
+			}
+			return privKey.UsagesRemaining;
 		}
-		return privKey.GetUsagesRemaining();
 	}
 
 	/// <summary>
@@ -207,58 +209,60 @@ public partial class XmssmtSigner : ISigner {
 		buffer.Reset();
 	}
 
-	public virtual AsymmetricKeyParameter GetUpdatedPrivateKey() {
-		// if we've generated a signature return the last private key generated
-		// if we've only initialised leave it in place and return the next one instead.
-		//
-		// on this signer's monitor, as generateSignature() is: this call replaces the field, so one
-		// running beside a signature that had already read the old value would leave the key it
-		// hands back for storage sitting on the very index that signature is about to spend.
-		lock (this) {
-			XmssmtPrivateKeyParameters privKey = privateKey;
-			// nothing to hand back: this signer was never initialised for signing, or a previous
-			// call has already taken the key. Reported as an absent key rather than as the
-			// NullPointerException synchronizing on the field below would raise.
-			if (privKey == null) {
-				return null;
-			}
-			lock (privKey) {
-				if (hasGenerated) {
-					privateKey = null;
-					// the rest of this key is already with the caller: a collection made before
-					// the signature handed back everything but the one usage the signature has
-					// now spent, so what is left here is a spent shard that adds nothing to what
-					// was stored. Reported as an absent key - which is what the signature SPI
-					// turns back into the "signature object not in a signing state" its own
-					// collection raised for this sequence before a shard was handed back at all.
-					// Handing the shard over instead loses state rather than preserving it: a
-					// caller collecting in a finally beside an explicit collection overwrites the
-					// remainder with a key reporting nothing remaining.
-					if (collectedRemainder) {
-						return null;
+	public virtual AsymmetricKeyParameter UpdatedPrivateKey {
+		get {
+			// if we've generated a signature return the last private key generated
+			// if we've only initialised leave it in place and return the next one instead.
+			//
+			// on this signer's monitor, as generateSignature() is: this call replaces the field, so one
+			// running beside a signature that had already read the old value would leave the key it
+			// hands back for storage sitting on the very index that signature is about to spend.
+			lock (this) {
+				XmssmtPrivateKeyParameters privKey = privateKey;
+				// nothing to hand back: this signer was never initialised for signing, or a previous
+				// call has already taken the key. Reported as an absent key rather than as the
+				// NullPointerException synchronizing on the field below would raise.
+				if (privKey == null) {
+					return null;
+				}
+				lock (privKey) {
+					if (hasGenerated) {
+						privateKey = null;
+						// the rest of this key is already with the caller: a collection made before
+						// the signature handed back everything but the one usage the signature has
+						// now spent, so what is left here is a spent shard that adds nothing to what
+						// was stored. Reported as an absent key - which is what the signature SPI
+						// turns back into the "signature object not in a signing state" its own
+						// collection raised for this sequence before a shard was handed back at all.
+						// Handing the shard over instead loses state rather than preserving it: a
+						// caller collecting in a finally beside an explicit collection overwrites the
+						// remainder with a key reporting nothing remaining.
+						if (collectedRemainder) {
+							return null;
+						}
 					}
+					else if (collected != null) {
+						// asked twice with no signature between. The key handed over the first time is
+						// still the whole of what this signer is not keeping, so hand back that same
+						// object: rolling again would shard the single usage kept for signing, leaving
+						// the caller a key reporting nothing remaining while the usages it was given
+						// the first time live only in a return value it has been given no reason to
+						// think it still needs. A caller that stores the latest collection - a retry
+						// after a failed write, a collection in a finally beside an explicit one -
+						// would persist the empty one and lose the rest.
+						return collected;
+					}
+					else if (privKey.UsagesRemaining > 0) {
+						privateKey = privKey.GetNextKey();
+						collected = privKey;
+						collectedRemainder = true;
+					}
+					// else: a key with nothing left to spend has no next usage to leave behind, and
+					// asking for one reported the shard API's own "usageCount exceeds usages remaining"
+					// to a caller that never asked for a shard. Hand the spent key back so it can still
+					// be stored - and again on a second call, since nothing was consumed handing it over.
+					return privKey;
 				}
-				else if (collected != null) {
-					// asked twice with no signature between. The key handed over the first time is
-					// still the whole of what this signer is not keeping, so hand back that same
-					// object: rolling again would shard the single usage kept for signing, leaving
-					// the caller a key reporting nothing remaining while the usages it was given
-					// the first time live only in a return value it has been given no reason to
-					// think it still needs. A caller that stores the latest collection - a retry
-					// after a failed write, a collection in a finally beside an explicit one -
-					// would persist the empty one and lose the rest.
-					return collected;
-				}
-				else if (privKey.GetUsagesRemaining() > 0) {
-					privateKey = privKey.GetNextKey();
-					collected = privKey;
-					collectedRemainder = true;
-				}
-				// else: a key with nothing left to spend has no next usage to leave behind, and
-				// asking for one reported the shard API's own "usageCount exceeds usages remaining"
-				// to a caller that never asked for a shard. Hand the spent key back so it can still
-				// be stored - and again on a second call, since nothing was consumed handing it over.
-				return privKey;
 			}
 		}
 	}

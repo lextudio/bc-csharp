@@ -78,8 +78,10 @@ public partial class RsaPrivateKeyStructure : Asn1Encodable {
 		}
 	}
 
-	public virtual int GetVersion() {
-		return version;
+	public virtual int Version {
+		get {
+			return version;
+		}
 	}
 
 	public virtual BigInteger Modulus {

@@ -22,7 +22,7 @@ public partial class SaberKemExtractor : IEncapsulatedSecretExtractor {
 			throw new System.ArgumentException("encapsulation wrong length");
 		}
 		byte[] session_key = new byte[engine.SessionKeySize];
-		engine.crypto_kem_dec(session_key, encapsulation, ((SaberPrivateKeyParameters)key).GetPrivateKey());
+		engine.crypto_kem_dec(session_key, encapsulation, ((SaberPrivateKeyParameters)key).PrivateKey);
 		return session_key;
 	}
 

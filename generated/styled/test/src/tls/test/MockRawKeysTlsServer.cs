@@ -91,7 +91,7 @@ namespace Org.BouncyCastle.Tls.Tests
 	        }
         }
 
-        protected override short[] GetAllowedClientCertificateTypes() => m_allowedClientCertTypes;
+        protected override short[] AllowedClientCertificateTypes => m_allowedClientCertTypes;
 
         protected override bool AllowCertificateStatus() =>
             m_serverCertType != CertificateType.RawPublicKey && base.AllowCertificateStatus();

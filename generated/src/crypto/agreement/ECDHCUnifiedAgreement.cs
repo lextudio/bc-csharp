@@ -14,12 +14,12 @@ public partial class ECDHCUnifiedAgreement {
 
 	public virtual void Init(ICipherParameters key) {
 		this.privParams = (EcdhuPrivateParameters)key;
-		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECCDHU", this.privParams.GetStaticPrivateKey()));
+		CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("ECCDHU", this.privParams.StaticPrivateKey));
 	}
 
 	public virtual int FieldSize {
 		get {
-			return privParams.GetStaticPrivateKey().Parameters.Curve.FieldElementEncodingLength;
+			return privParams.StaticPrivateKey.Parameters.Curve.FieldElementEncodingLength;
 		}
 	}
 
@@ -28,10 +28,10 @@ public partial class ECDHCUnifiedAgreement {
 		ECDhcRawAgreement ecDHC = new ECDhcRawAgreement();
 		int fieldSize = FieldSize;
 		byte[] result = new byte[fieldSize * 2];
-		ecDHC.Init(privParams.GetStaticPrivateKey());
-		ecDHC.CalculateAgreement(pubParams.GetStaticPublicKey(), result, fieldSize);
-		ecDHC.Init(privParams.GetEphemeralPrivateKey());
-		ecDHC.CalculateAgreement(pubParams.GetEphemeralPublicKey(), result, 0);
+		ecDHC.Init(privParams.StaticPrivateKey);
+		ecDHC.CalculateAgreement(pubParams.StaticPublicKey, result, fieldSize);
+		ecDHC.Init(privParams.EphemeralPrivateKey);
+		ecDHC.CalculateAgreement(pubParams.EphemeralPublicKey, result, 0);
 		return result;
 	}
 }

@@ -11,8 +11,10 @@ public partial class CramerShoupKeyGenerationParameters : KeyGenerationParameter
 		this.@params = @params;
 	}
 
-	public virtual CramerShoupParameters GetParameters() {
-		return @params;
+	public virtual CramerShoupParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 
 	internal static int GetStrength(CramerShoupParameters @params) {

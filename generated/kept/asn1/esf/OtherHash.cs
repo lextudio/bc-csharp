@@ -103,7 +103,7 @@ namespace Org.BouncyCastle.Asn1.Esf
             m_otherHash?.HashAlgorithm ?? new AlgorithmIdentifier(IOiwObjectIdentifiers.IdSha1);
 
         /// <summary>Return the hash value.</summary>
-        public byte[] GetHashValue() => m_otherHash?.GetHashValue() ?? m_sha1Hash.GetOctets();
+        public byte[] HashValue => m_otherHash?.HashValue ?? m_sha1Hash.Octets;
 
         /// <inheritdoc/>
         public override Asn1Object ToAsn1Object() => m_otherHash?.ToAsn1Object() ?? m_sha1Hash;

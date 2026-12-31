@@ -189,7 +189,7 @@ public partial class BcpgInputStream : InputStream, IPacketTags {
 			return new OnePassSignaturePacket(objStream, newPacket);
 		case IPacketTags.SecretKey:
 			return new SecretKeyPacket(objStream, newPacket);
-		case IPacketTags.PUBLIC_KEY:
+		case IPacketTags.PublicKey:
 			return new PublicKeyPacket(objStream, newPacket);
 		case IPacketTags.SecretSubkey:
 			return new SecretSubkeyPacket(objStream, newPacket);

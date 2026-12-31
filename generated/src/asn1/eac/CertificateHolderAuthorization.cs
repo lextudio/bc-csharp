@@ -75,7 +75,7 @@ public partial class CertificateHolderAuthorization : Asn1Encodable {
 		obj = (Asn1Object)seq.GetObjectAt(1);
 		if (obj is Asn1TaggedObject) {
 			Asn1TaggedObject tObj = Asn1TaggedObject.GetInstance(obj, IBerTags.Application, EacTags.DiscretionaryData);
-			this.accessRights = Asn1OctetString.GetInstance(tObj.GetBaseUniversal(false, IBerTags.OctetString)).GetOctets()[0];
+			this.accessRights = Asn1OctetString.GetInstance(tObj.GetBaseUniversal(false, IBerTags.OctetString)).Octets[0];
 		}
 		else {
 			throw new System.ArgumentException("No access rights in CerticateHolderAuthorization");

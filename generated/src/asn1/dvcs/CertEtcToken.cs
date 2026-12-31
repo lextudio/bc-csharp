@@ -128,12 +128,16 @@ public partial class CertEtcToken : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	public virtual int GetTagNo() {
-		return tagNo;
+	public virtual int TagNo {
+		get {
+			return tagNo;
+		}
 	}
 
-	public virtual Asn1Encodable GetValue() {
-		return value;
+	public virtual Asn1Encodable Value {
+		get {
+			return value;
+		}
 	}
 
 	public virtual Extension Extension {

@@ -61,7 +61,7 @@ public partial class EssCertID : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString CertHash {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(certHash.GetOctets());
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(certHash.Octets);
 		}
 	}
 

@@ -30,7 +30,7 @@ public partial class CmceKemGenerator : IEncapsulatedSecretGenerator {
 		byte[] cipher_text = new byte[engine.GetCipherTextSize()];
 		byte[] sessionKey = new byte[sessionKeySizeInBits / 8];
 		// document as 32 - l/8  - Section 2.5.2
-		engine.Kem_enc(cipher_text, sessionKey, key.GetPublicKey(), sr);
+		engine.Kem_enc(cipher_text, sessionKey, key.PublicKey, sr);
 		return new SecretWithEncapsulationImpl(sessionKey, cipher_text);
 	}
 }

@@ -50,8 +50,10 @@ public partial class TaggedAttribute : Asn1Encodable {
 		this.attrValues = attrValues;
 	}
 
-	public virtual BodyPartID GetBodyPartID() {
-		return bodyPartID;
+	public virtual BodyPartID BodyPartID {
+		get {
+			return bodyPartID;
+		}
 	}
 
 	public virtual DerObjectIdentifier AttrType {

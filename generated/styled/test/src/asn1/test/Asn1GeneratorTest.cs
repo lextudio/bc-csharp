@@ -146,7 +146,7 @@ namespace Org.BouncyCastle.Asn1.Tests
             // Only require a valid encoding, not necessarily the same output as BerOctetString
 
             var octetString = Asn1OctetString.GetInstance(encoding);
-            Assert.That(Arrays.AreEqual(expectedOctets, octetString.GetOctets()), message);
+            Assert.That(Arrays.AreEqual(expectedOctets, octetString.Octets), message);
         }
 
         private static void CheckTaggedOctetStringEncoding(byte[] encoding, int expectedTagNo, bool declaredExplicit,
@@ -158,7 +158,7 @@ namespace Org.BouncyCastle.Asn1.Tests
             Assert.That(taggedObject.HasContextTag(expectedTagNo), "octets tagNo [" + expectedTagNo + "]");
 
             var octetString = Asn1OctetString.GetInstance(taggedObject, declaredExplicit);
-            Assert.That(Arrays.AreEqual(expectedOctets, octetString.GetOctets()),
+            Assert.That(Arrays.AreEqual(expectedOctets, octetString.Octets),
                 "octets content [" + expectedTagNo + "] explicit=" + declaredExplicit);
         }
     }

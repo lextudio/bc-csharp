@@ -51,7 +51,7 @@ public partial class Sm9Signature : Asn1Encodable {
 		if (count != 2) {
 			throw new System.ArgumentException("Bad sequence size: " + count);
 		}
-		this.h = Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets();
+		this.h = Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets;
 		this.s = Octets(DerBitString.GetInstance(seq.GetObjectAt(1)));
 		CheckLengths(h, s);
 	}

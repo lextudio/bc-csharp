@@ -14,18 +14,22 @@ public partial class MayoPublicKeyParameters : MayoKeyParameters {
 	}
 
 	/// <summary>
-	/// The encoded compact public key, the same bytes as <see cref="MayoPublicKeyParameters.GetEncoded"/>. Note the name
+	/// The encoded compact public key, the same bytes as <see cref="MayoPublicKeyParameters.Encoded"/>. Note the name
 	/// predates the encoding: this is the whole cpk - the public seed followed by packed
 	/// Upper(P3) - and not a P matrix on its own.
 	/// </summary>
 	/// <remarks>
-	/// Deprecated. use <see cref="MayoPublicKeyParameters.GetEncoded"/> - the name misdescribes what is returned.
+	/// Deprecated. use <see cref="MayoPublicKeyParameters.Encoded"/> - the name misdescribes what is returned.
 	/// </remarks>
-	public virtual byte[] GetP() {
-		return GetEncoded();
+	public virtual byte[] P {
+		get {
+			return Encoded;
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(p);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(p);
+		}
 	}
 }

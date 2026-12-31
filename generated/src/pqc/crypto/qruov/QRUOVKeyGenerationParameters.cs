@@ -11,7 +11,9 @@ public partial class QruovKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = qruovParameters;
 	}
 
-	public virtual QruovParameters GetParameters() {
-		return @params;
+	public virtual QruovParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

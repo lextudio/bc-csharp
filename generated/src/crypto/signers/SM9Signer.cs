@@ -115,7 +115,7 @@ public partial class Sm9Signer : ISigner {
 				throw new System.ArgumentException("SM9 signing requires an SM9SigPrivateKeyParameters user key");
 			}
 			key = (Sm9SigPrivateKeyParameters)@base;
-			master = key.GetMasterPublicKey();
+			master = key.MasterPublicKey;
 		}
 		else {
 			if (!(@base is Sm9SigMasterPublicKeyParameters)) {
@@ -172,7 +172,7 @@ public partial class Sm9Signer : ISigner {
 		// CryptoException generateSignature declares, not as the key's IllegalStateException
 		ECPoint ds;
 		try {
-			ds = signKey.GetPrivatePoint();
+			ds = signKey.PrivatePoint;
 		}
 		catch (System.InvalidOperationException e) {
 			throw new CryptoException("SM9 signing key destroyed", e);
@@ -266,7 +266,7 @@ public partial class Sm9Signer : ISigner {
 		if (s.IsInfinity || !s.IsValid) {
 			return false;
 		}
-		BigInteger h1 = Sm9Sm3.H1(Arrays.Append(identity, Sm9SigMasterPrivateKeyParameters.HID), n);
+		BigInteger h1 = Sm9Sm3.H1(Arrays.Append(identity, Sm9SigMasterPrivateKeyParameters.Hid), n);
 		// B5
 		// B4, B6 - B8: w' = u * t, with u = e(S, P), P = [h1]P2 + P_pub-s, and t = g^h for
 		// g = e(P1, P_pub-s). By bilinearity that is e([h1]S, P2) e(S + [h]P1, P_pub-s), two

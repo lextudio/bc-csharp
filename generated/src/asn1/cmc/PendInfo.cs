@@ -32,7 +32,7 @@ public partial class PendInfo : Asn1Encodable {
 		if (seq.Count != 2) {
 			throw new System.ArgumentException("incorrect sequence size");
 		}
-		this.pendToken = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
+		this.pendToken = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
 		this.pendTime = Asn1GeneralizedTime.GetInstance(seq.GetObjectAt(1));
 	}
 

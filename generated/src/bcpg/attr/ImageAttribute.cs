@@ -66,7 +66,9 @@ public partial class ImageAttribute : UserAttributeSubpacket {
 		}
 	}
 
-	public virtual byte[] GetImageData() {
-		return imageData;
+	public virtual byte[] ImageData {
+		get {
+			return imageData;
+		}
 	}
 }

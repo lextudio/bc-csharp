@@ -783,7 +783,7 @@ namespace Org.BouncyCastle.Crypto.Tests
 
             X9ECParameters x9 = SecNamedCurves.GetByName("secp160r1");
             ECDomainParameters p = new ECDomainParameters(
-                x9.Curve, x9.G, x9.N, x9.H, x9.GetSeed());
+                x9.Curve, x9.G, x9.N, x9.H, x9.Seed);
 
             AsymmetricCipherKeyPair U1 = new AsymmetricCipherKeyPair(
                 new ECPublicKeyParameters(
@@ -825,7 +825,7 @@ namespace Org.BouncyCastle.Crypto.Tests
 
             X9ECParameters x9 = SecNamedCurves.GetByName("sect163k1");
             ECDomainParameters p = new ECDomainParameters(
-                x9.Curve, x9.G, x9.N, x9.H, x9.GetSeed());
+                x9.Curve, x9.G, x9.N, x9.H, x9.Seed);
 
             AsymmetricCipherKeyPair U1 = new AsymmetricCipherKeyPair(
                 new ECPublicKeyParameters(

@@ -45,10 +45,12 @@ public sealed partial class X448PrivateKeyParameters : AsymmetricKeyParameter, D
 		}
 	}
 
-	public byte[] GetEncoded() {
-		byte[] rv = Arrays.Clone(data);
-		CheckNotDestroyed();
-		return rv;
+	public byte[] Encoded {
+		get {
+			byte[] rv = Arrays.Clone(data);
+			CheckNotDestroyed();
+			return rv;
+		}
 	}
 
 	public X448PublicKeyParameters GeneratePublicKey() {

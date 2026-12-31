@@ -37,10 +37,10 @@ namespace Org.BouncyCastle.X509
         }
 
         /// <summary>Gets the object identifier of the attribute type.</summary>
-        public string Oid => m_attr.AttrType.GetID();
+        public string Oid => m_attr.AttrType.ID;
 
         /// <summary>Return the values of the attribute.</summary>
-        public Asn1Encodable[] GetValues() => m_attr.AttrValues.ToArray();
+        public Asn1Encodable[] Values => m_attr.AttrValues.ToArray();
 
         /// <summary>Return the ASN.1 representation of the attribute.</summary>
         public override Asn1Object ToAsn1Object() => m_attr.ToAsn1Object();

@@ -144,7 +144,7 @@ namespace Org.BouncyCastle.Crypto.Parameters {
 	}
 	public partial class SlhDsaPublicKeyParameters {
 		internal bool VerifyInternal(byte[] msg, int msgOff, int msgLen, byte[] signature) =>
-			Signers.SlhDsa.SlhDsaEngine.InternalVerifySignature(Parameters, GetSeed(), GetRoot(), null, msg.AsSpan(msgOff, msgLen).ToArray(), signature);
+			Signers.SlhDsa.SlhDsaEngine.InternalVerifySignature(Parameters, Seed, Root, null, msg.AsSpan(msgOff, msgLen).ToArray(), signature);
 	}
 	public partial class MLKemPublicKeyParameters {
 		internal Tuple<byte[], byte[]> InternalEncapsulate(byte[] randBytes) {
@@ -223,7 +223,7 @@ namespace Org.BouncyCastle.Utilities.Bzip2 {
 }
 
 namespace Org.BouncyCastle.Pqc.Crypto.Falcon {
-	public partial class FalconPublicKeyParameters { public byte[] GetEncoded() => GetH(); }
+	public partial class FalconPublicKeyParameters { public byte[] Encoded => GetH(); }
 }
 namespace Org.BouncyCastle.Pqc.Crypto.Hqc {
 	internal partial class HqcEngine {

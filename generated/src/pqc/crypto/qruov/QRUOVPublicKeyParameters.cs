@@ -18,11 +18,15 @@ public partial class QruovPublicKeyParameters : QruovKeyParameters {
 		this.pk = Arrays.Clone(pk);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(pk);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(pk);
+		}
 	}
 
-	public virtual byte[] GetPublicKey() {
-		return Arrays.Clone(pk);
+	public virtual byte[] PublicKey {
+		get {
+			return Arrays.Clone(pk);
+		}
 	}
 }

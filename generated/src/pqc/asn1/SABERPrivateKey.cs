@@ -59,14 +59,16 @@ public partial class SaberPrivateKey : Asn1Encodable {
 		if (version != 0) {
 			throw new System.ArgumentException("unrecognized version");
 		}
-		z = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
-		s = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets());
+		z = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets);
+		s = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets);
 		PublicKey = SaberPublicKey.GetInstance(seq.GetObjectAt(3));
-		hpk = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(4)).GetOctets());
+		hpk = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(4)).Octets);
 	}
 
-	public virtual int GetVersion() {
-		return version;
+	public virtual int Version {
+		get {
+			return version;
+		}
 	}
 
 	public virtual byte[] Z {
@@ -75,8 +77,10 @@ public partial class SaberPrivateKey : Asn1Encodable {
 		}
 	}
 
-	public virtual byte[] GetS() {
-		return s;
+	public virtual byte[] S {
+		get {
+			return s;
+		}
 	}
 
 	public virtual byte[] Hpk {

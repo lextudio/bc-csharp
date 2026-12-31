@@ -100,7 +100,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             CmsEnvelopedDataParser ep = new CmsEnvelopedDataParser(envData);
 
-            RecipientInformationStore recipients = ep.GetRecipientInfos();
+            RecipientInformationStore recipients = ep.RecipientInfos;
 
             Assert.AreEqual(ep.EncryptionAlgOid, CmsEnvelopedGenerator.Aes128Cbc);
 
@@ -123,7 +123,7 @@ namespace Org.BouncyCastle.Cms.Tests
         private void VerifyData(byte[] encodedBytes, string expectedOid, byte[] expectedData)
         {
             CmsEnvelopedDataParser ep = new CmsEnvelopedDataParser(encodedBytes);
-            RecipientInformationStore recipients = ep.GetRecipientInfos();
+            RecipientInformationStore recipients = ep.RecipientInfos;
 
             Assert.AreEqual(ep.EncryptionAlgOid, expectedOid);
 
@@ -303,7 +303,7 @@ namespace Org.BouncyCastle.Cms.Tests
             }
 
             CmsEnvelopedDataParser ep = new CmsEnvelopedDataParser(bOut.ToArray());
-            RecipientInformationStore recipients = ep.GetRecipientInfos();
+            RecipientInformationStore recipients = ep.RecipientInfos;
             var c = recipients.Recipients;
             var e = c.GetEnumerator();
 
@@ -354,7 +354,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             using (var ep = new CmsEnvelopedDataParser(bOut.ToArray()))
             {
-                RecipientInformationStore recipients = ep.GetRecipientInfos();
+                RecipientInformationStore recipients = ep.RecipientInfos;
 
                 Assert.AreEqual(ep.EncryptionAlgOid, CmsEnvelopedGenerator.Aes128Cbc);
 
@@ -391,7 +391,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             using (var ep = new CmsEnvelopedDataParser(bOut.ToArray()))
             {
-                RecipientInformationStore recipients = ep.GetRecipientInfos();
+                RecipientInformationStore recipients = ep.RecipientInfos;
 
                 Assert.AreEqual(ep.EncryptionAlgOid, CmsEnvelopedGenerator.DesEde3Cbc);
 
@@ -431,7 +431,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             using (var ep = new CmsEnvelopedDataParser(bOut.ToArray()))
             {
-                RecipientInformationStore recipients = ep.GetRecipientInfos();
+                RecipientInformationStore recipients = ep.RecipientInfos;
 
                 Assert.AreEqual(ep.EncryptionAlgOid, CmsEnvelopedGenerator.DesEde3Cbc);
 
@@ -473,7 +473,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             using (var ep = new CmsEnvelopedDataParser(bOut.ToArray()))
             {
-                RecipientInformationStore recipients = ep.GetRecipientInfos();
+                RecipientInformationStore recipients = ep.RecipientInfos;
 
                 Assert.AreEqual(ep.EncryptionAlgOid, CmsEnvelopedGenerator.Aes128Cbc);
 
@@ -492,7 +492,7 @@ namespace Org.BouncyCastle.Cms.Tests
         {
             CmsEnvelopedDataParser env = new CmsEnvelopedDataParser(CmsSampleMessages.originatorMessage);
 
-            RecipientInformationStore recipients = env.GetRecipientInfos();
+            RecipientInformationStore recipients = env.RecipientInfos;
 
             var originatorCerts = new List<X509Certificate>(
                 env.OriginatorInformation.Certificates.EnumerateMatches(null));

@@ -63,20 +63,28 @@ public partial class FrodoKemParameters : IKemParameters {
 		this.defaultKeySize = B * FrodoKemEngine.nbar * FrodoKemEngine.nbar;
 	}
 
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
-	public virtual int GetSessionKeySize() {
-		return defaultKeySize;
+	public virtual int SessionKeySize {
+		get {
+			return defaultKeySize;
+		}
 	}
 
-	public virtual int GetEncapsulationLength() {
-		return FrodoKemEngine.GetInstance(this).CipherTextSize;
+	public virtual int EncapsulationLength {
+		get {
+			return FrodoKemEngine.GetInstance(this).CipherTextSize;
+		}
 	}
 
-	public virtual int GetN() {
-		return n;
+	public virtual int N {
+		get {
+			return n;
+		}
 	}
 
 	public virtual int GetD() {

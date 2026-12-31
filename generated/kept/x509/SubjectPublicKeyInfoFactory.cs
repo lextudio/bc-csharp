@@ -135,13 +135,13 @@ namespace Org.BouncyCastle.X509
             if (publicKey is Ed448PublicKeyParameters ed448Key)
             {
                 var algID = new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed448);
-                return new SubjectPublicKeyInfo(algID, ed448Key.GetEncoded());
+                return new SubjectPublicKeyInfo(algID, ed448Key.Encoded);
             }
 
             if (publicKey is Ed25519PublicKeyParameters ed25519Key)
             {
                 var algID = new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed25519);
-                return new SubjectPublicKeyInfo(algID, ed25519Key.GetEncoded());
+                return new SubjectPublicKeyInfo(algID, ed25519Key.Encoded);
             }
 
             if (publicKey is MLDsaPublicKeyParameters mlDsaKey)
@@ -149,7 +149,7 @@ namespace Org.BouncyCastle.X509
                 var algID = new AlgorithmIdentifier(mlDsaKey.Parameters.Oid);
 
                 // TODO[pqc] Avoid redundant copies?
-                return new SubjectPublicKeyInfo(algID, publicKey: mlDsaKey.GetEncoded());
+                return new SubjectPublicKeyInfo(algID, publicKey: mlDsaKey.Encoded);
             }
 
             if (publicKey is CompositeMLDsaPublicKeyParameters compositeMLDsaKey)
@@ -164,7 +164,7 @@ namespace Org.BouncyCastle.X509
                 var algID = new AlgorithmIdentifier(mlKemKey.Parameters.Oid);
 
                 // TODO[pqc] Avoid redundant copies?
-                return new SubjectPublicKeyInfo(algID, publicKey: mlKemKey.GetEncoded());
+                return new SubjectPublicKeyInfo(algID, publicKey: mlKemKey.Encoded);
             }
 
             if (publicKey is SlhDsaPublicKeyParameters slhDsaKey)
@@ -172,7 +172,7 @@ namespace Org.BouncyCastle.X509
                 var algID = new AlgorithmIdentifier(slhDsaKey.Parameters.Oid);
 
                 // TODO[pqc] Avoid redundant copies?
-                return new SubjectPublicKeyInfo(algID, publicKey: slhDsaKey.GetEncoded());
+                return new SubjectPublicKeyInfo(algID, publicKey: slhDsaKey.Encoded);
             }
 
             throw new ArgumentException("Class provided no convertible: " + Platform.GetTypeName(publicKey));

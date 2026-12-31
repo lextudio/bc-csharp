@@ -9,12 +9,16 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 public partial class FrodoPublicKeyParameters : FrodoKeyParameters {
 	public byte[] publicKey;
 
-	public virtual byte[] GetPublicKey() {
-		return Arrays.Clone(publicKey);
+	public virtual byte[] PublicKey {
+		get {
+			return Arrays.Clone(publicKey);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return GetPublicKey();
+	public virtual byte[] Encoded {
+		get {
+			return PublicKey;
+		}
 	}
 
 	public FrodoPublicKeyParameters(FrodoParameters @params, byte[] publicKey) : base(false, @params) {

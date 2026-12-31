@@ -249,7 +249,7 @@ namespace Org.BouncyCastle.Tests
             endCert = CreateEndEntityCert(pubKey, intPrivKey, intPubKey, policies);
 
             requirePolicies = new HashSet<string>();
-            requirePolicies.Add(Nist.NistCertPathTest.NistTestPolicyOid1.GetID());
+            requirePolicies.Add(Nist.NistCertPathTest.NistTestPolicyOid1.ID);
             msg = TestPolicies(1, trustCert, intCert, endCert, requirePolicies, true);
             CheckMessage(1, msg, "");
 

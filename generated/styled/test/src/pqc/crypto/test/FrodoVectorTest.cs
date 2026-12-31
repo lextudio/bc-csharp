@@ -83,8 +83,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             FrodoPrivateKeyParameters privParams = (FrodoPrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(
                 PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo((FrodoPrivateKeyParameters)kp.Private));
 
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetPublicKey()), $"{path} {count} : public key");
-            Assert.True(Arrays.AreEqual(sk, privParams.GetPrivateKey()), $"{path} {count} : secret key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.PublicKey), $"{path} {count} : public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.PrivateKey), $"{path} {count} : secret key");
 
             // kem_enc
             FrodoKEMGenerator frodoEncCipher = new FrodoKEMGenerator(random);

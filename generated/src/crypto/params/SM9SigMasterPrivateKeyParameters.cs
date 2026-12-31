@@ -19,7 +19,7 @@ public partial class Sm9SigMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 	/// signature algorithm by GM/T 0080-2020 8.1 and GB/T 41389-2022 6.3.1; GM/T 0044.2-2016
 	/// leaves it to the KGC and assigns no value.
 	/// </summary>
-	public const byte HID = unchecked((byte)(0x01));
+	public const byte Hid = unchecked((byte)(0x01));
 
 	private BigInteger ks;
 
@@ -38,13 +38,17 @@ public partial class Sm9SigMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 		this.publicParams = new Sm9SigMasterPublicKeyParameters(Sm9Curve.P2.Multiply(ks));
 	}
 
-	public virtual Sm9SigMasterPublicKeyParameters GetPublicKeyParameters() {
-		return publicParams;
+	public virtual Sm9SigMasterPublicKeyParameters PublicKeyParameters {
+		get {
+			return publicParams;
+		}
 	}
 
 	/// <summary>The master private key ks as a 32-byte big-endian scalar.</summary>
-	public virtual byte[] GetEncoded() {
-		return BigIntegers.AsUnsignedByteArray(32, CheckedKs());
+	public virtual byte[] Encoded {
+		get {
+			return BigIntegers.AsUnsignedByteArray(32, CheckedKs());
+		}
 	}
 
 	public static Sm9SigMasterPrivateKeyParameters FromEncoded(byte[] enc) {
@@ -67,7 +71,7 @@ public partial class Sm9SigMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 			throw new System.ArgumentNullException(null, "publicKey cannot be null");
 		}
 		Sm9SigMasterPrivateKeyParameters key = FromEncoded(enc);
-		if (!Arrays.AreEqual(key.GetPublicKeyParameters().GetEncoded(), publicKey.GetEncoded())) {
+		if (!Arrays.AreEqual(key.PublicKeyParameters.Encoded, publicKey.Encoded)) {
 			key.Destroy();
 			throw new System.ArgumentException("SM9 master private key does not match its master public key");
 		}
@@ -83,7 +87,7 @@ public partial class Sm9SigMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 		Sm9SigPrivateKeyParameters.CheckContext(publicParams, identity);
 		// t2 = ks * (H1(identity || hid, N) + ks)^-1 mod N, in the constant-time arithmetic the
 		// encryption derivation shares
-		BigInteger t2 = Sm9KeyDerivation.T2(CheckedKs(), identity, HID, "SM9 signature master key must be regenerated for this identity");
+		BigInteger t2 = Sm9KeyDerivation.T2(CheckedKs(), identity, Hid, "SM9 signature master key must be regenerated for this identity");
 		ECPoint ds = Sm9Curve.MultiplySecure(Sm9Curve.P1, t2).Normalize();
 		return new Sm9SigPrivateKeyParameters(ds, publicParams, identity);
 	}
@@ -92,7 +96,7 @@ public partial class Sm9SigMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 	/// <remarks>
 	/// As <c>BigInteger</c> is immutable the secret value cannot be zeroized in place;
 	/// destruction drops the reference and marks the key destroyed, after which
-	/// <see cref="Sm9SigMasterPrivateKeyParameters.GetEncoded"/> and <see cref="Sm9SigMasterPrivateKeyParameters.GenerateUserKey"/> throw
+	/// <see cref="Sm9SigMasterPrivateKeyParameters.Encoded"/> and <see cref="Sm9SigMasterPrivateKeyParameters.GenerateUserKey"/> throw
 	/// <c>IllegalStateException</c>. The public key parameters remain available.
 	/// </remarks>
 	public virtual void Destroy() {

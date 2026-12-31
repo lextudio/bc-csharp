@@ -60,7 +60,7 @@ public partial class PrivateKeyInfoFactory {
 	public static PrivateKeyInfo CreatePrivateKeyInfo(AsymmetricKeyParameter privateKey, Asn1Set attributes) {
 		if (privateKey is SphincsPrivateKeyParameters) {
 			SphincsPrivateKeyParameters @params = (SphincsPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPqcObjectIdentifiers.sphincs256, new Sphincs256KeyParams(Utils.Sphincs256LookupTreeAlgID(@params.GetTreeDigest())));
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPqcObjectIdentifiers.sphincs256, new Sphincs256KeyParams(Utils.Sphincs256LookupTreeAlgID(@params.TreeDigest)));
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.KeyData));
 		}
 		else if (privateKey is NHPrivateKeyParameters) {
@@ -76,33 +76,33 @@ public partial class PrivateKeyInfoFactory {
 		else if (privateKey is SphincsPlusPrivateKeyParameters) {
 			SphincsPlusPrivateKeyParameters @params = (SphincsPlusPrivateKeyParameters)privateKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SphincsPlusOidLookup(@params.Parameters));
-			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.GetEncoded()), attributes, @params.GetPublicKey());
+			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.Encoded), attributes, @params.PublicKey);
 		}
 		else if (privateKey is SaberPrivateKeyParameters) {
 			SaberPrivateKeyParameters @params = (SaberPrivateKeyParameters)privateKey;
-			byte[] encoding = @params.GetEncoded();
+			byte[] encoding = @params.Encoded;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SaberOidLookup(@params.Parameters));
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is NtruPrivateKeyParameters) {
 			NtruPrivateKeyParameters @params = (NtruPrivateKeyParameters)privateKey;
-			byte[] encoding = @params.GetEncoded();
+			byte[] encoding = @params.Encoded;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.NtruOidLookup(@params.Parameters));
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is FalconPrivateKeyParameters) {
 			FalconPrivateKeyParameters @params = (FalconPrivateKeyParameters)privateKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.FalconOidLookup(@params.Parameters));
-			FalconPublicKey falconPub = new FalconPublicKey(@params.GetPublicKey());
-			FalconPrivateKey falconPriv = new FalconPrivateKey(0, @params.SpolyLittleF, @params.GetG(), @params.SpolyBigF, falconPub);
+			FalconPublicKey falconPub = new FalconPublicKey(@params.PublicKey);
+			FalconPrivateKey falconPriv = new FalconPrivateKey(0, @params.SpolyLittleF, @params.G, @params.SpolyBigF, falconPub);
 			return new PrivateKeyInfo(algorithmIdentifier, falconPriv, attributes);
 		}
 		else if (privateKey is NtruLPRimePrivateKeyParameters) {
 			NtruLPRimePrivateKeyParameters @params = (NtruLPRimePrivateKeyParameters)privateKey;
 			Asn1EncodableVector v = new Asn1EncodableVector();
 			v.Add(new DerOctetString(@params.Enca));
-			v.Add(new DerOctetString(@params.GetPk()));
-			v.Add(new DerOctetString(@params.GetRho()));
+			v.Add(new DerOctetString(@params.Pk));
+			v.Add(new DerOctetString(@params.Rho));
 			v.Add(new DerOctetString(@params.Hash));
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.NtrulprimeOidLookup(@params.Parameters));
 			return new PrivateKeyInfo(algorithmIdentifier, new DerSequence(v), attributes);
@@ -112,104 +112,104 @@ public partial class PrivateKeyInfoFactory {
 			Asn1EncodableVector v = new Asn1EncodableVector();
 			v.Add(new DerOctetString(@params.F));
 			v.Add(new DerOctetString(@params.Ginv));
-			v.Add(new DerOctetString(@params.GetPk()));
-			v.Add(new DerOctetString(@params.GetRho()));
-			v.Add(new DerOctetString(@params.GetHash()));
+			v.Add(new DerOctetString(@params.Pk));
+			v.Add(new DerOctetString(@params.Rho));
+			v.Add(new DerOctetString(@params.Hash));
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SntruprimeOidLookup(@params.Parameters));
 			return new PrivateKeyInfo(algorithmIdentifier, new DerSequence(v), attributes);
 		}
 		else if (privateKey is DilithiumPrivateKeyParameters) {
 			DilithiumPrivateKeyParameters @params = (DilithiumPrivateKeyParameters)privateKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.DilithiumOidLookup(@params.Parameters));
-			DilithiumPublicKeyParameters pubParams = @params.GetPublicKeyParameters();
-			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.GetEncoded()), attributes, pubParams.GetEncoded());
+			DilithiumPublicKeyParameters pubParams = @params.PublicKeyParameters;
+			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.Encoded), attributes, pubParams.Encoded);
 		}
 		else if (privateKey is BikePrivateKeyParameters) {
 			BikePrivateKeyParameters @params = (BikePrivateKeyParameters)privateKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.BikeOidLookup(@params.Parameters));
-			byte[] encoding = @params.GetEncoded();
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is HqcPrivateKeyParameters) {
 			HqcPrivateKeyParameters @params = (HqcPrivateKeyParameters)privateKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.HqcOidLookup(@params.Parameters));
-			byte[] encoding = @params.GetEncoded();
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is MayoPrivateKeyParameters) {
 			MayoPrivateKeyParameters @params = (MayoPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.MayoOidLookup(@params.GetParameters()));
-			byte[] encoding = @params.GetEncoded();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.MayoOidLookup(@params.Parameters));
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is SnovaPrivateKeyParameters) {
 			SnovaPrivateKeyParameters @params = (SnovaPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SnovaOidLookup(@params.GetParameters()));
-			byte[] encoding = @params.GetEncoded();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SnovaOidLookup(@params.Parameters));
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is NtruPlusPrivateKeyParameters) {
 			NtruPlusPrivateKeyParameters @params = (NtruPlusPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.NtruPlusOidLookup(@params.GetParameters()));
-			byte[] encoding = @params.GetEncoded();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.NtruPlusOidLookup(@params.Parameters));
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is AIMerPrivateKeyParameters) {
 			AIMerPrivateKeyParameters @params = (AIMerPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.AimerOidLookup(@params.GetParameters()));
-			byte[] encoding = @params.GetEncoded();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.AimerOidLookup(@params.Parameters));
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is SmaugTPrivateKeyParameters) {
 			SmaugTPrivateKeyParameters @params = (SmaugTPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SmaugTOidLookup(@params.GetParameters()));
-			byte[] encoding = @params.GetEncoded();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SmaugTOidLookup(@params.Parameters));
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is FaestPrivateKeyParameters) {
 			FaestPrivateKeyParameters @params = (FaestPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.FaestOidLookup(@params.GetParameters()));
-			byte[] encoding = @params.GetEncoded();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.FaestOidLookup(@params.Parameters));
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is QruovPrivateKeyParameters) {
 			QruovPrivateKeyParameters @params = (QruovPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.QruovOidLookup(@params.GetParameters()));
-			byte[] encoding = @params.GetEncoded();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.QruovOidLookup(@params.Parameters));
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is SQIsignPrivateKeyParameters) {
 			SQIsignPrivateKeyParameters @params = (SQIsignPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SqisignOidLookup(@params.GetParameters()));
-			byte[] encoding = @params.GetEncoded();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SqisignOidLookup(@params.Parameters));
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is HaetaePrivateKeyParameters) {
 			HaetaePrivateKeyParameters @params = (HaetaePrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.HaetaeOidLookup(@params.GetParameters()));
-			byte[] encoding = @params.GetEncoded();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.HaetaeOidLookup(@params.Parameters));
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is HawkPrivateKeyParameters) {
 			HawkPrivateKeyParameters @params = (HawkPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.HawkOidLookup(@params.GetParameters()));
-			byte[] encoding = @params.GetEncoded();
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.HawkOidLookup(@params.Parameters));
+			byte[] encoding = @params.Encoded;
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
 		}
 		else if (privateKey is MqomPrivateKeyParameters) {
 			MqomPrivateKeyParameters @params = (MqomPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.MqomOidLookup(@params.GetParameters()));
-			return new PrivateKeyInfo(algorithmIdentifier, @params.GetEncoded(), attributes);
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.MqomOidLookup(@params.Parameters));
+			return new PrivateKeyInfo(algorithmIdentifier, @params.Encoded, attributes);
 		}
 		else if (privateKey is UovPrivateKeyParameters) {
 			UovPrivateKeyParameters @params = (UovPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.UovOidLookup(@params.GetParameters()));
-			return new PrivateKeyInfo(algorithmIdentifier, @params.GetEncoded(), attributes);
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.UovOidLookup(@params.Parameters));
+			return new PrivateKeyInfo(algorithmIdentifier, @params.Encoded, attributes);
 		}
 		else if (privateKey is SDitHPrivateKeyParameters) {
 			SDitHPrivateKeyParameters @params = (SDitHPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SdithOidLookup(@params.GetParameters()));
-			return new PrivateKeyInfo(algorithmIdentifier, @params.GetEncoded(), attributes);
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SdithOidLookup(@params.Parameters));
+			return new PrivateKeyInfo(algorithmIdentifier, @params.Encoded, attributes);
 		}
 		else {
 			throw new System.IO.IOException("key parameters not recognized");

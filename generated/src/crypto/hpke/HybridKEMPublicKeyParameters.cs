@@ -20,11 +20,15 @@ public partial class HybridKemPublicKeyParameters : AsymmetricKeyParameter {
 		this.encoded = Arrays.Clone(encoded);
 	}
 
-	public virtual short GetKemId() {
-		return kemId;
+	public virtual short KemId {
+		get {
+			return kemId;
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(encoded);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(encoded);
+		}
 	}
 }

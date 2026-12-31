@@ -191,9 +191,9 @@ namespace Org.BouncyCastle.Asn1.IsisMtt.Ocsp
 	            }
 
 	            if (m_publicKeyCert != null)
-	                return m_publicKeyCert.GetOctets();
+	                return m_publicKeyCert.Octets;
 
-	            return m_attributeCert.GetOctets();
+	            return m_attributeCert.Octets;
 	        }
         }
 

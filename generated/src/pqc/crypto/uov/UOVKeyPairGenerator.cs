@@ -13,7 +13,7 @@ public partial class UovKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	public virtual void Init(KeyGenerationParameters param) {
 		UovKeyGenerationParameters kgParams = (UovKeyGenerationParameters)param;
-		this.@params = kgParams.GetParameters();
+		this.@params = kgParams.Parameters;
 		this.random = kgParams.Random;
 	}
 

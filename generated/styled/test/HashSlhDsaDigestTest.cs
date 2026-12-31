@@ -34,7 +34,7 @@ namespace Org.BouncyCastle.Crypto.Tests
             byte[] signature = signer.GenerateSignature();
 
             var verifier = new HashSlhDsaSigner();
-            verifier.Init(false, SlhDsaPublicKeyParameters.FromEncoding(preHash, ((SlhDsaPublicKeyParameters)pair.Public).GetEncoded()));
+            verifier.Init(false, SlhDsaPublicKeyParameters.FromEncoding(preHash, ((SlhDsaPublicKeyParameters)pair.Public).Encoded));
             verifier.BlockUpdate(message, 0, message.Length);
             Assert.IsTrue(verifier.VerifySignature(signature));
         }

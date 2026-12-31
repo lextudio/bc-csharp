@@ -78,7 +78,7 @@ namespace Org.BouncyCastle.Asn1.Tsp
         public Asn1OctetString HashedMessage => m_hashedMessage;
 
         /// <summary>Return the hashed message.</summary>
-        public byte[] GetHashedMessage() => Arrays.Clone(m_hashedMessage.GetOctets());
+        public byte[] GetHashedMessage() => Arrays.Clone(m_hashedMessage.Octets);
 
         /// <remarks>
         /// <code>

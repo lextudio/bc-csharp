@@ -86,16 +86,18 @@ namespace Org.BouncyCastle.Tls.Tests
             base.GetServerExtensionsForConnection(serverExtensions);
         }
 
-        protected override ITlsCredentialedSigner GetDsaSignerCredentials()
-        {
-            return TlsTestUtilities.LoadSignerCredentialsServer(m_context, m_context.SecurityParameters.ClientSigAlgs,
-                SignatureAlgorithm.dsa);
+        protected override ITlsCredentialedSigner DsaSignerCredentials {
+        	get {
+	            return TlsTestUtilities.LoadSignerCredentialsServer(m_context, m_context.SecurityParameters.ClientSigAlgs,
+	                SignatureAlgorithm.dsa);
+	        }
         }
 
-        protected override ITlsCredentialedSigner GetRsaSignerCredentials()
-        {
-            return TlsTestUtilities.LoadSignerCredentialsServer(m_context, m_context.SecurityParameters.ClientSigAlgs,
-                SignatureAlgorithm.rsa);
+        protected override ITlsCredentialedSigner RsaSignerCredentials {
+        	get {
+	            return TlsTestUtilities.LoadSignerCredentialsServer(m_context, m_context.SecurityParameters.ClientSigAlgs,
+	                SignatureAlgorithm.rsa);
+	        }
         }
 
         internal class MyIdentityManager

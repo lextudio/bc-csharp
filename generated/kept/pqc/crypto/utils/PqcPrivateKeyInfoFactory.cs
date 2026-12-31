@@ -42,7 +42,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             if (privateKey is LmsPrivateKeyParameters lmsPrivateKeyParameters)
             {
                 byte[] encoding = Composer.Compose().U32Str(1).Bytes(lmsPrivateKeyParameters).Build();
-                byte[] pubEncoding = Composer.Compose().U32Str(1).Bytes(lmsPrivateKeyParameters.GetPublicKey()).Build();
+                byte[] pubEncoding = Composer.Compose().U32Str(1).Bytes(lmsPrivateKeyParameters.PublicKey).Build();
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdAlgHssLmsHashsig);
                 return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes, pubEncoding);
@@ -51,7 +51,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             {
                 int L = hssPrivateKeyParameters.Level;
                 byte[] encoding = Composer.Compose().U32Str(L).Bytes(hssPrivateKeyParameters).Build();
-                byte[] pubEncoding = Composer.Compose().U32Str(L).Bytes(hssPrivateKeyParameters.GetPublicKey().LmsPublicKey).Build();
+                byte[] pubEncoding = Composer.Compose().U32Str(L).Bytes(hssPrivateKeyParameters.PublicKey.LmsPublicKey).Build();
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdAlgHssLmsHashsig);
                 return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes, pubEncoding);
@@ -61,11 +61,11 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.SphincsPlusOidLookup(sphincsPlusPrivateKeyParameters.Parameters));
 
-                return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(sphincsPlusPrivateKeyParameters.GetEncoded()), attributes);
+                return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(sphincsPlusPrivateKeyParameters.Encoded), attributes);
             }
             if (privateKey is CmcePrivateKeyParameters cmcePrivateKeyParameters)
             {
-                byte[] encoding = cmcePrivateKeyParameters.GetEncoded();
+                byte[] encoding = cmcePrivateKeyParameters.Encoded;
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.McElieceOidLookup(cmcePrivateKeyParameters.Parameters));
 
@@ -77,7 +77,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             if (privateKey is FrodoPrivateKeyParameters frodoPrivateKeyParameters)
             {
-                byte[] encoding = frodoPrivateKeyParameters.GetEncoded();
+                byte[] encoding = frodoPrivateKeyParameters.Encoded;
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.FrodoOidLookup(frodoPrivateKeyParameters.Parameters));
@@ -86,7 +86,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             if (privateKey is SaberPrivateKeyParameters saberPrivateKeyParameters)
             {
-                byte[] encoding = saberPrivateKeyParameters.GetEncoded();
+                byte[] encoding = saberPrivateKeyParameters.Encoded;
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.SaberOidLookup(saberPrivateKeyParameters.Parameters));
@@ -95,7 +95,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             if (privateKey is PicnicPrivateKeyParameters picnicPrivateKeyParameters)
             {
-                byte[] encoding = picnicPrivateKeyParameters.GetEncoded();
+                byte[] encoding = picnicPrivateKeyParameters.Encoded;
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.PicnicOidLookup(picnicPrivateKeyParameters.Parameters));
@@ -106,27 +106,27 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                 Asn1EncodableVector v = new Asn1EncodableVector(4);
                 v.Add(DerInteger.One);
                 v.Add(new DerOctetString(falconPrivateKeyParameters.SpolyLittleF));
-                v.Add(new DerOctetString(falconPrivateKeyParameters.GetG()));
+                v.Add(new DerOctetString(falconPrivateKeyParameters.G));
                 v.Add(new DerOctetString(falconPrivateKeyParameters.SpolyBigF));
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.FalconOidLookup(falconPrivateKeyParameters.Parameters));
 
                 return new PrivateKeyInfo(algorithmIdentifier, new DerSequence(v), attributes,
-                    falconPrivateKeyParameters.GetPublicKey());
+                    falconPrivateKeyParameters.PublicKey);
             }
             if (privateKey is DilithiumPrivateKeyParameters dilithiumPrivateKeyParameters)
             {
                AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.DilithiumOidLookup(dilithiumPrivateKeyParameters.Parameters));
 
-                DilithiumPublicKeyParameters pubParams = dilithiumPrivateKeyParameters.GetPublicKeyParameters();
+                DilithiumPublicKeyParameters pubParams = dilithiumPrivateKeyParameters.PublicKeyParameters;
 
-                return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(dilithiumPrivateKeyParameters.GetEncoded()), attributes, pubParams.GetEncoded());
+                return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(dilithiumPrivateKeyParameters.Encoded), attributes, pubParams.Encoded);
             }
             if (privateKey is BikePrivateKeyParameters bikePrivateKeyParameters)
             {
-                byte[] encoding = bikePrivateKeyParameters.GetEncoded();
+                byte[] encoding = bikePrivateKeyParameters.Encoded;
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.BikeOidLookup(bikePrivateKeyParameters.Parameters));
@@ -136,14 +136,14 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             {
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.HqcOidLookup(hqcPrivateKeyParameters.Parameters));
-                byte[] encoding = hqcPrivateKeyParameters.GetEncoded();
+                byte[] encoding = hqcPrivateKeyParameters.Encoded;
                 return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
             }
             else if (privateKey is NtruPrivateKeyParameters ntruPrivateKeyParameters)
             {
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.NtruOidLookup(ntruPrivateKeyParameters.Parameters));
-                byte[] encoding = ntruPrivateKeyParameters.GetEncoded();
+                byte[] encoding = ntruPrivateKeyParameters.Encoded;
                 return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes);
             }
 

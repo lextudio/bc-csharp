@@ -40,7 +40,7 @@ public partial class Cast5CbcParameters : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString IV {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.Octets));
 		}
 	}
 

@@ -27,12 +27,12 @@ public partial class X9ECPoint : Asn1Encodable {
 		this.encoding = new DerOctetString(Arrays.Clone(encoding));
 	}
 
-	public X9ECPoint(ECCurve c, Asn1OctetString s) : this(c, s.GetOctets()) {
+	public X9ECPoint(ECCurve c, Asn1OctetString s) : this(c, s.Octets) {
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString PointEncoding {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(encoding.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(encoding.Octets));
 		}
 	}
 
@@ -40,7 +40,7 @@ public partial class X9ECPoint : Asn1Encodable {
 		get {
 			lock (this) {
 				if (p == null) {
-					p = c.DecodePoint(encoding.GetOctets()).Normalize();
+					p = c.DecodePoint(encoding.Octets).Normalize();
 				}
 				return p;
 			}
@@ -49,7 +49,7 @@ public partial class X9ECPoint : Asn1Encodable {
 
 	public virtual bool IsPointCompressed {
 		get {
-			byte[] octets = encoding.GetOctets();
+			byte[] octets = encoding.Octets;
 			return octets != null && octets.Length > 0 && (octets[0] == 2 || octets[0] == 3);
 		}
 	}

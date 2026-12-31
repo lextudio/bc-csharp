@@ -67,7 +67,7 @@ public partial class PbkdMacIntegrityCheck : Asn1Encodable {
 
 	public virtual byte[] Mac {
 		get {
-			return Arrays.Clone(mac.GetOctets());
+			return Arrays.Clone(mac.Octets);
 		}
 	}
 

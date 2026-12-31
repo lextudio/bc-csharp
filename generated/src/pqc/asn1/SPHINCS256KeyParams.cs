@@ -34,8 +34,10 @@ public partial class Sphincs256KeyParams : Asn1Encodable {
 		return null;
 	}
 
-	public virtual AlgorithmIdentifier GetTreeDigest() {
-		return treeDigest;
+	public virtual AlgorithmIdentifier TreeDigest {
+		get {
+			return treeDigest;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

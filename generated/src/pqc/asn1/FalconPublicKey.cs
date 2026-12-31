@@ -30,11 +30,13 @@ public partial class FalconPublicKey : Asn1Encodable {
 
 	/// <remarks>Deprecated. use getInstance()</remarks>
 	public FalconPublicKey(Asn1Sequence seq) {
-		h = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
+		h = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
 	}
 
-	public virtual byte[] GetH() {
-		return h;
+	public virtual byte[] H {
+		get {
+			return h;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

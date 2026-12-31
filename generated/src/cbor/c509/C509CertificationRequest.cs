@@ -388,10 +388,10 @@ public partial class C509CertificationRequest {
 		attrEnc.WriteArrayHeader(2 * attributeCount);
 		for (int i = 0; i != attributeCount; i++) {
 			Attribute attribute = Attribute.GetInstance(attributeSet.GetObjectAt(i));
-			Asn1Set values = attribute.GetAttrValues();
+			Asn1Set values = attribute.AttrValues;
 			C509Extensions extensionRequestValue = null;
 			C509PrivateKeyPossessionStatement possessionStatement = null;
-			if (pkcs_9_at_extensionRequest.Equals(attribute.GetAttrType()) && values.Count == 1) {
+			if (pkcs_9_at_extensionRequest.Equals(attribute.AttrType) && values.Count == 1) {
 				try {
 					extensionRequestValue = C509Extensions.FromX509Extensions(Extensions.GetInstance(values.GetObjectAt(0)));
 				}
@@ -399,7 +399,7 @@ public partial class C509CertificationRequest {
 					// not a well-formed Extensions value; carry it in the generic form
 				}
 			}
-			if (id_aa_privateKeyPossessionStatement.Equals(attribute.GetAttrType()) && values.Count == 1) {
+			if (id_aa_privateKeyPossessionStatement.Equals(attribute.AttrType) && values.Count == 1) {
 				try {
 					possessionStatement = C509PrivateKeyPossessionStatement.FromPrivateKeyPossessionStatement(PrivateKeyPossessionStatement.GetInstance(values.GetObjectAt(0)), options);
 				}
@@ -418,7 +418,7 @@ public partial class C509CertificationRequest {
 				attrEnc.WriteInteger(C509Attribute.PrivateKeyPossessionStatement);
 				possessionStatement.EncodeTo(false, attrEnc);
 			}
-			else if (pkcs_9_at_challengePassword.Equals(attribute.GetAttrType()) && values.Count == 1 && (values.GetObjectAt(0) is Asn1utf8String || values.GetObjectAt(0) is Asn1PrintableString)) {
+			else if (pkcs_9_at_challengePassword.Equals(attribute.AttrType) && values.Count == 1 && (values.GetObjectAt(0) is Asn1utf8String || values.GetObjectAt(0) is Asn1PrintableString)) {
 				attrEnc.WriteInteger(C509Attribute.ChallengePassword);
 				if (values.GetObjectAt(0) is Asn1PrintableString) {
 					attrEnc.WriteTag(TAG_PRINTABLE_STRING);
@@ -433,7 +433,7 @@ public partial class C509CertificationRequest {
 			}
 			else {
 				// generic form: the DER-encoded attribute values SET (Section 4.3)
-				attrEnc.WriteByteString(C509Oids.ToContents(attribute.GetAttrType()));
+				attrEnc.WriteByteString(C509Oids.ToContents(attribute.AttrType));
 				attrEnc.WriteByteString(values.GetEncoded(IAsn1Encoding.Der));
 			}
 		}

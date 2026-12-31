@@ -107,7 +107,7 @@ namespace Org.BouncyCastle.Asn1.Esf
         public AlgorithmIdentifier HashAlgorithm => m_hashAlgorithm;
 
         /// <summary>Return the hash value.</summary>
-        public byte[] GetHashValue() => m_hashValue.GetOctets();
+        public byte[] HashValue => m_hashValue.Octets;
 
         /// <inheritdoc/>
         public override Asn1Object ToAsn1Object() => new DerSequence(m_hashAlgorithm, m_hashValue);

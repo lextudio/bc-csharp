@@ -82,7 +82,7 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 			CheckPermittedURI(permittedSubtreesURI, ExtractNameAsString(nameValue));
 			break;
 		case GeneralName.IPAddress:
-			CheckPermittedIP(permittedSubtreesIP, Asn1OctetString.GetInstance(nameValue).GetOctets());
+			CheckPermittedIP(permittedSubtreesIP, Asn1OctetString.GetInstance(nameValue).Octets);
 			break;
 		default:
 			break;
@@ -121,7 +121,7 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 			CheckExcludedURI(excludedSubtreesURI, ExtractNameAsString(nameValue));
 			break;
 		case GeneralName.IPAddress:
-			CheckExcludedIP(excludedSubtreesIP, Asn1OctetString.GetInstance(nameValue).GetOctets());
+			CheckExcludedIP(excludedSubtreesIP, Asn1OctetString.GetInstance(nameValue).Octets);
 			break;
 		default:
 			break;
@@ -228,7 +228,7 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 			excludedSubtreesURI = UnionURI(excludedSubtreesURI, ExtractNameAsString(nameValue));
 			break;
 		case GeneralName.IPAddress:
-			excludedSubtreesIP = UnionIP(excludedSubtreesIP, Asn1OctetString.GetInstance(nameValue).GetOctets());
+			excludedSubtreesIP = UnionIP(excludedSubtreesIP, Asn1OctetString.GetInstance(nameValue).Octets);
 			break;
 		default:
 			throw new System.InvalidOperationException("Unknown tag encountered: " + subtreeBase.TagNo);
@@ -513,7 +513,7 @@ public partial class NameConstraintChecker : INameConstraintValidator {
 		Map<object, object> intersect = new HashMap<object, object>();
 		for (Iterator<object> it = ips.Iterator(); it.HasNext(); ) {
 			GeneralSubtree subtree = (GeneralSubtree)it.Next();
-			byte[] ip = Asn1OctetString.GetInstance(subtree.Base.Name).GetOctets();
+			byte[] ip = Asn1OctetString.GetInstance(subtree.Base.Name).Octets;
 			if (permitted == null) {
 				AddIPRange(intersect, ip, maxRanges);
 			}

@@ -204,12 +204,12 @@ public partial class BcPublicKeyKeyEncryptionMethodGenerator : PublicKeyKeyEncry
 		byte[] ecdhKeyShare;
 		if (algorithm == IPublicKeyAlgorithmTags.Mlkem768X25519) {
 			ephKp = GetAsymmetricCipherKeyPair(new X25519KeyPairGenerator(), new X25519KeyGenerationParameters(random));
-			ecdhCipherText = ((X25519PublicKeyParameters)ephKp.Public).GetEncoded();
+			ecdhCipherText = ((X25519PublicKeyParameters)ephKp.Public).Encoded;
 			ecdhKeyShare = BcUtil.GetSecret(new X25519Agreement(), ephKp.Private, recipientKey.TraditionalKey);
 		}
 		else {
 			ephKp = GetAsymmetricCipherKeyPair(new X448KeyPairGenerator(), new X448KeyGenerationParameters(random));
-			ecdhCipherText = ((X448PublicKeyParameters)ephKp.Public).GetEncoded();
+			ecdhCipherText = ((X448PublicKeyParameters)ephKp.Public).Encoded;
 			ecdhKeyShare = BcUtil.GetSecret(new X448Agreement(), ephKp.Private, recipientKey.TraditionalKey);
 		}
 		// ML-KEM.Encaps (sec. 4.1.2)

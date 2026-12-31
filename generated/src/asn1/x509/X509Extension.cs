@@ -164,7 +164,7 @@ public partial class X509Extension {
 	/// <remarks>Throws <c>IllegalArgumentException</c> if conversion is not possible</remarks>
 	public static Asn1Object ConvertValueToObject(X509Extension ext) {
 		try {
-			return Asn1Object.FromByteArray(ext.Value.GetOctets());
+			return Asn1Object.FromByteArray(ext.Value.Octets);
 		}
 		catch (System.IO.IOException e) {
 			throw new System.ArgumentException("can't convert extension: " + Strings.Of(e));

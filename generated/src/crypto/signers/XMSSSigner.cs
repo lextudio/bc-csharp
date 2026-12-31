@@ -70,7 +70,7 @@ public partial class XmssSigner : ISigner {
 				initSign = false;
 				publicKey = (XmssPublicKeyParameters)param;
 			}
-			XmssParameters @params = forSigning ? privateKey.GetParameters() : publicKey.GetParameters();
+			XmssParameters @params = forSigning ? privateKey.Parameters : publicKey.Parameters;
 			CryptoServicesRegistrar.CheckConstraints(Utils.GetDefaultProperties("XMSS", @params.ClassicalSecurityStrength, param, forSigning));
 			// a message absorbed before this call belongs to the operation that has just ended:
 			// carrying it into the new one would sign or verify bytes the caller never presented

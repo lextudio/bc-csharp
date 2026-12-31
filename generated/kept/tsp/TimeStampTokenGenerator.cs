@@ -110,7 +110,7 @@ namespace Org.BouncyCastle.Tsp
             try
             {
                 var certHash = DerOctetString.WithContents(
-                    X509.X509Utilities.CalculateDigest(digestCalculator, assocCert.GetEncoded()));
+                    X509.X509Utilities.CalculateDigest(digestCalculator, assocCert.Encoded));
 
                 var issuerSerial = isIssuerSerialIncluded ? X509.X509Utilities.CreateIssuerSerial(assocCert) : null;
 

@@ -20,12 +20,14 @@ public partial class DigestingStateAwareMessageSigner : DigestingMessageSigner {
 	}
 
 	/// <summary>Return the current version of the private key with the updated state.</summary>
-	/// <returns>an updated private key object, which can be used for later signature generation.</returns>
+	/// <value>an updated private key object, which can be used for later signature generation.</value>
 	/// <remarks>
 	/// Note: calling this method will effectively disable the Signer from being used for further
 	///  signature generation without another call to init().
 	/// </remarks>
-	public virtual AsymmetricKeyParameter GetUpdatedPrivateKey() {
-		return signer.UpdatedPrivateKey;
+	public virtual AsymmetricKeyParameter UpdatedPrivateKey {
+		get {
+			return signer.UpdatedPrivateKey;
+		}
 	}
 }

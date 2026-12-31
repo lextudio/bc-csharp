@@ -24,9 +24,9 @@ public partial class RsassapsSparams : Asn1Encodable {
 
 	private DerInteger trailerField;
 
-	public static readonly AlgorithmIdentifier DEFAULT_HASH_ALGORITHM = new AlgorithmIdentifier(IOiwObjectIdentifiers.idSHA1, DerNull.Instance);
+	public static readonly AlgorithmIdentifier DefaultHashAlgorithm = new AlgorithmIdentifier(IOiwObjectIdentifiers.idSHA1, DerNull.Instance);
 
-	public static readonly AlgorithmIdentifier DEFAULT_MASK_GEN_FUNCTION = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, DEFAULT_HASH_ALGORITHM);
+	public static readonly AlgorithmIdentifier DefaultMaskGenFunction = new AlgorithmIdentifier(IPkcsObjectIdentifiers.IdMgf1, DefaultHashAlgorithm);
 
 	public static readonly DerInteger DefaultSaltLength = DerInteger.ValueOf(20);
 
@@ -44,8 +44,8 @@ public partial class RsassapsSparams : Asn1Encodable {
 
 	/// <summary>The default version</summary>
 	public RsassapsSparams() {
-		hashAlgorithm = DEFAULT_HASH_ALGORITHM;
-		maskGenAlgorithm = DEFAULT_MASK_GEN_FUNCTION;
+		hashAlgorithm = DefaultHashAlgorithm;
+		maskGenAlgorithm = DefaultMaskGenFunction;
 		saltLength = DefaultSaltLength;
 		trailerField = DefaultTrailerField;
 	}
@@ -58,8 +58,8 @@ public partial class RsassapsSparams : Asn1Encodable {
 	}
 
 	private RsassapsSparams(Asn1Sequence seq) {
-		hashAlgorithm = DEFAULT_HASH_ALGORITHM;
-		maskGenAlgorithm = DEFAULT_MASK_GEN_FUNCTION;
+		hashAlgorithm = DefaultHashAlgorithm;
+		maskGenAlgorithm = DefaultMaskGenFunction;
 		saltLength = DefaultSaltLength;
 		trailerField = DefaultTrailerField;
 		int lastTagNo = -1;
@@ -88,12 +88,16 @@ public partial class RsassapsSparams : Asn1Encodable {
 		}
 	}
 
-	public virtual AlgorithmIdentifier GetHashAlgorithm() {
-		return hashAlgorithm;
+	public virtual AlgorithmIdentifier HashAlgorithm {
+		get {
+			return hashAlgorithm;
+		}
 	}
 
-	public virtual AlgorithmIdentifier GetMaskGenAlgorithm() {
-		return maskGenAlgorithm;
+	public virtual AlgorithmIdentifier MaskGenAlgorithm {
+		get {
+			return maskGenAlgorithm;
+		}
 	}
 
 	public virtual BigInteger SaltLength {
@@ -136,10 +140,10 @@ public partial class RsassapsSparams : Asn1Encodable {
 	/// <returns>the asn1 primitive representing the parameters.</returns>
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(4);
-		if (!hashAlgorithm.Equals(DEFAULT_HASH_ALGORITHM)) {
+		if (!hashAlgorithm.Equals(DefaultHashAlgorithm)) {
 			v.Add(new DerTaggedObject(true, 0, hashAlgorithm));
 		}
-		if (!maskGenAlgorithm.Equals(DEFAULT_MASK_GEN_FUNCTION)) {
+		if (!maskGenAlgorithm.Equals(DefaultMaskGenFunction)) {
 			v.Add(new DerTaggedObject(true, 1, maskGenAlgorithm));
 		}
 		if (!saltLength.Equals(DefaultSaltLength)) {

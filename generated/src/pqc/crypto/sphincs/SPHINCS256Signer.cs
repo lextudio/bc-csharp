@@ -48,7 +48,7 @@ public partial class Sphincs256Signer : IMessageSigner {
 			}
 		}
 		else {
-			keyData = ((SphincsPublicKeyParameters)param).GetKeyData();
+			keyData = ((SphincsPublicKeyParameters)param).KeyData;
 		}
 	}
 

@@ -92,7 +92,7 @@ public partial class OpenSshPublicKeyUtilities {
 			Ed25519PublicKeyParameters publicKey = (Ed25519PublicKeyParameters)cipherParameters;
 			SshBuilder builder = new SshBuilder();
 			builder.WriteString(ED_25519);
-			builder.WriteBlock(publicKey.GetEncoded());
+			builder.WriteBlock(publicKey.Encoded);
 			return builder.GetBytes();
 		}
 		throw new System.ArgumentException("unable to convert " + cipherParameters.GetType().GetName() + " to public key");

@@ -60,7 +60,7 @@ public partial class NtruKemExtractor : IEncapsulatedSecretExtractor {
 
 	public virtual int EncapsulationLength {
 		get {
-			return ntruPrivateKey.Parameters.GetEncapsulationLength();
+			return ntruPrivateKey.Parameters.EncapsulationLength;
 		}
 	}
 }

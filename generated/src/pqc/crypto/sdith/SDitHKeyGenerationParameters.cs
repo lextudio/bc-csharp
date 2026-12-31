@@ -11,7 +11,9 @@ public partial class SDitHKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = @params;
 	}
 
-	public virtual SDitHParameters GetParameters() {
-		return @params;
+	public virtual SDitHParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

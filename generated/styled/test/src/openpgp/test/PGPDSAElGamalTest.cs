@@ -181,7 +181,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 				Fail("Modification time not preserved");
 			}
 
-			Stream dIn = p2.GetInputStream();
+			Stream dIn = p2.InputStream;
 
 			ops.InitVerify(pubKey);
 
@@ -274,7 +274,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 				throw new Exception("wrong filename in packet");
 			}
 
-			Stream inLd = ld.GetDataStream();
+			Stream inLd = ld.DataStream;
 			byte[] bytes = Streams.ReadAll(inLd);
 
 			if (!Arrays.AreEqual(bytes, text))
@@ -312,7 +312,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 				throw new Exception("wrong filename in packet");
 			}
 
-			inLd = ld.GetDataStream();
+			inLd = ld.DataStream;
 
 			//
 			// note: we use the DSA public key here.
@@ -453,7 +453,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 			{
 				if (!pgpKey.IsMasterKey)
 				{
-					byte[] kEnc = pgpKey.GetEncoded();
+					byte[] kEnc = pgpKey.Encoded;
 
 					PgpObjectFactory objF = new PgpObjectFactory(kEnc);
 

@@ -115,7 +115,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                 LMOtsParameters.GetParametersByID(4),
                 level, Hex.Decode("215f83b7ccb9acbcd08db97b0d04dc2b"), seed);
 
-            LmsPublicKeyParameters publicKey = lmsPrivateKey.GetPublicKey();
+            LmsPublicKeyParameters publicKey = lmsPrivateKey.PublicKey;
 
             lmsPrivateKey.ExtractKeyShard(3);
 
@@ -297,7 +297,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             LMOtsParameters otsParams = LMOtsParameters.sha256_n32_w4;
 
             LmsPrivateKeyParameters privateKey = LmsTestUtilities.GenerateKey(sigParams, otsParams, 0, I, seed);
-            LmsPublicKeyParameters publicKey = privateKey.GetPublicKey();
+            LmsPublicKeyParameters publicKey = privateKey.PublicKey;
 
             int h = sigParams.H;
             int m = sigParams.M;
@@ -367,7 +367,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             LmsPrivateKeyParameters key = LmsTestUtilities.GenerateKey(sigParams, otsParams, 0, I, seed);
             Assert.False(key.IsPathRetained());
 
-            LmsPublicKeyParameters pub = key.GetPublicKey();
+            LmsPublicKeyParameters pub = key.PublicKey;
             Assert.True(key.IsPathRetained(), "tree build should leave the first path retained");
             Assert.True(key.IsTreeCachePrimed());
 
@@ -394,7 +394,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             Assert.AreEqual(2U, Pack.BE_To_UInt32(sig, 0));
             Assert.True(Verify(pub, sig, msg));
             Assert.True(legacy.IsTreeCachePrimed(), "the first path should have supplied the root");
-            Assert.AreEqual(pub, legacy.GetPublicKey());
+            Assert.AreEqual(pub, legacy.PublicKey);
         }
 
         [Test]
@@ -515,7 +515,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             LmsPrivateKeyParameters decoded = LmsPrivateKeyParameters.GetInstance(enc);
             Assert.True(decoded.IsTreeCachePrimed());
             byte[] msg = Hex.Decode("48656c6c6f");
-            Assert.True(Verify(priv.GetPublicKey(), Sign(decoded, msg), msg));
+            Assert.True(Verify(priv.PublicKey, Sign(decoded, msg), msg));
         }
 
         /// <summary>
@@ -595,7 +595,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             LmsPrivateKeyParameters expected = new LmsPrivateKeyParameters(sigParams, otsParams, 0, Arrays.Clone(I),
                 twoToH, Arrays.Clone(seed));
             byte[] expectedEncoding = expected.GetEncoded();
-            byte[] expectedPublicKey = expected.GetPublicKey().GetEncoded();
+            byte[] expectedPublicKey = expected.PublicKey.GetEncoded();
 
             LmsPrivateKeyParameters key = new LmsPrivateKeyParameters(sigParams, otsParams, 0, I, twoToH, seed);
 
@@ -607,7 +607,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             Assert.That(key.GetEncoded(), Is.EqualTo(expectedEncoding));
 
             // the tree is built after the mutation, from the key's own copies
-            Assert.That(key.GetPublicKey().GetEncoded(), Is.EqualTo(expectedPublicKey));
+            Assert.That(key.PublicKey.GetEncoded(), Is.EqualTo(expectedPublicKey));
         }
 
         /**
@@ -722,7 +722,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             {
                 LmsPrivateKeyParameters decoded = LmsPrivateKeyParameters.GetInstance(
                     WithNodeCount(enc, countOff, m, complete[i]));
-                Assert.True(Arrays.AreEqual(priv.GetPublicKey().GetEncoded(), decoded.GetPublicKey().GetEncoded()),
+                Assert.True(Arrays.AreEqual(priv.PublicKey.GetEncoded(), decoded.PublicKey.GetEncoded()),
                     "complete top of tree of " + complete[i] + " nodes was refused");
             }
 
@@ -838,15 +838,15 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             LmsPrivateKeyParameters privateKey = LmsTestUtilities.GenerateKey(
                 LMSigParameters.lms_sha256_n32_h5, LMOtsParameters.sha256_n32_w4, 0, I, seed);
-            LmsPublicKeyParameters publicKey = privateKey.GetPublicKey();
+            LmsPublicKeyParameters publicKey = privateKey.PublicKey;
 
             LmsPrivateKeyParameters shard = privateKey.ExtractKeyShard(1);
-            Assert.AreEqual(1, shard.GetUsagesRemaining());
+            Assert.AreEqual(1, shard.UsagesRemaining);
 
             // the last usage still signs correctly...
             LmsSignature signature = LmsTestUtilities.GenerateSign(shard, msg);
             Assert.True(LmsTestUtilities.VerifySignature(publicKey, signature, msg));
-            Assert.AreEqual(0, shard.GetUsagesRemaining());
+            Assert.AreEqual(0, shard.UsagesRemaining);
 
             // ...and the next attempt is refused
             Assert.Throws<ExhaustedPrivateKeyException>(() => shard.GenerateLmsContext());
@@ -876,12 +876,12 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             LmsPrivateKeyParameters keyB = LmsTestUtilities.GenerateKey(sigParams, otsParams, 0, IB, seedB);
 
             byte[] privA = keyA.GetEncoded();
-            byte[] pubA = keyA.GetPublicKey().GetEncoded();
-            byte[] pubB = keyB.GetPublicKey().GetEncoded();
+            byte[] pubA = keyA.PublicKey.GetEncoded();
+            byte[] pubB = keyB.PublicKey.GetEncoded();
 
             // matching pair: accepted, and the public key reported agrees
             LmsPrivateKeyParameters decoded = LmsPrivateKeyParameters.GetInstance(privA, pubA);
-            Assert.True(Arrays.AreEqual(pubA, decoded.GetPublicKey().GetEncoded()));
+            Assert.True(Arrays.AreEqual(pubA, decoded.PublicKey.GetEncoded()));
 
             // another key's public key: refused
             var ex = Assert.Throws<IOException>(
@@ -1000,7 +1000,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             LmsSignature parsed = LmsSignature.GetInstance(new TrickleStream(encoded));
 
             Assert.True(Arrays.AreEqual(encoded, parsed.GetEncoded()), "short reads left the signature incomplete");
-            Assert.True(LmsTestUtilities.VerifySignature(key.GetPublicKey(), parsed, msg));
+            Assert.True(LmsTestUtilities.VerifySignature(key.PublicKey, parsed, msg));
         }
 
         /*
@@ -1028,7 +1028,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             var parsed = LmsPrivateKeyParameters.GetInstance(new NonSeekableStream(encoded));
 
             Assert.True(parsed.IsTreeCachePrimed(), "the tree cache was not read back");
-            Assert.That(parsed.PeekRootT(), Is.EqualTo(key.GetPublicKey().GetT1()));
+            Assert.That(parsed.PeekRootT(), Is.EqualTo(key.PublicKey.GetT1()));
             Assert.That(parsed.GetEncoded(), Is.EqualTo(encoded));
         }
 
@@ -1158,7 +1158,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             LmsPrivateKeyParameters key = new LmsPrivateKeyParameters(sigParams, otsParams, 0, I, 1 << sigParams.H,
                 seed);
-            LmsPublicKeyParameters pub = key.GetPublicKey();
+            LmsPublicKeyParameters pub = key.PublicKey;
             LmsSignature sig = LmsTestUtilities.GenerateSign(key, msg);
             Assert.True(LmsTestUtilities.VerifySignature(pub, sig, msg));
 
@@ -1201,7 +1201,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
         private static void SignInOrderAndVerify(LMSigParameters sigParams, int count)
         {
             LmsPrivateKeyParameters key = GenerateKey(sigParams, LMOtsParameters.sha256_n32_w8);
-            LmsPublicKeyParameters pub = key.GetPublicKey();
+            LmsPublicKeyParameters pub = key.PublicKey;
             byte[] msg = Strings.ToByteArray("retained path");
 
             for (int i = 0; i < count; ++i)
@@ -1220,7 +1220,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
         public void RetainedPathSurvivesShardsAndJumps()
         {
             LmsPrivateKeyParameters key = GenerateKey(LMSigParameters.lms_sha256_n32_h10, LMOtsParameters.sha256_n32_w8);
-            LmsPublicKeyParameters pub = key.GetPublicKey();
+            LmsPublicKeyParameters pub = key.PublicKey;
             byte[] msg = Strings.ToByteArray("shards and jumps");
             var seen = new HashSet<int>();
 
@@ -1242,7 +1242,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             }
 
             LmsPrivateKeyParameters skip = key.ExtractKeyShard(500); // jump past the midpoint
-            Assert.AreEqual(512, key.GetIndex());
+            Assert.AreEqual(512, key.Index);
             for (int i = 0; i < 3; ++i)
             {
                 SignVerifyAndRecord(key, pub, msg, seen);
@@ -1258,7 +1258,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
         private static void SignVerifyAndRecord(LmsPrivateKeyParameters key, LmsPublicKeyParameters pub, byte[] msg,
             HashSet<int> seen)
         {
-            int q = key.GetIndex();
+            int q = key.Index;
             byte[] sig = Sign(key, msg);
             Assert.AreEqual(q, LmsSignature.GetInstance(sig).Q);
             Assert.True(Verify(pub, sig, msg), "signature with q = " + q + " did not verify");
@@ -1275,7 +1275,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             const int Threads = 4, PerThread = 64;
 
             LmsPrivateKeyParameters key = GenerateKey(LMSigParameters.lms_sha256_n32_h10, LMOtsParameters.sha256_n32_w8);
-            LmsPublicKeyParameters pub = key.GetPublicKey();
+            LmsPublicKeyParameters pub = key.PublicKey;
             byte[] msg = Strings.ToByteArray("parallel signers");
 
             byte[][] sigs = new byte[Threads * PerThread][];
@@ -1316,7 +1316,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             {
                 Assert.Null(failures[t], "signer " + t + " failed: " + failures[t]);
             }
-            Assert.AreEqual(Threads * PerThread, key.GetIndex());
+            Assert.AreEqual(Threads * PerThread, key.Index);
 
             var seen = new HashSet<int>();
             foreach (byte[] sig in sigs)

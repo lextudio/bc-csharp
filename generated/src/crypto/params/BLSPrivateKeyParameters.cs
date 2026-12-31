@@ -34,7 +34,7 @@ public partial class BlsPrivateKeyParameters : BlsKeyParameters {
 
 	/// <summary>
 	/// Build the key from its 32-byte big-endian encoding, as returned by
-	/// <see cref="BlsPrivateKeyParameters.GetEncoded"/> or <c>BLS12_381BasicScheme.keyGenEncoded</c>. The
+	/// <see cref="BlsPrivateKeyParameters.Encoded"/> or <c>BLS12_381BasicScheme.keyGenEncoded</c>. The
 	/// encoding is copied, and checked to be in [1, r - 1] without converting
 	/// it to a <c>BigInteger</c>.
 	/// </summary>
@@ -64,10 +64,10 @@ public partial class BlsPrivateKeyParameters : BlsKeyParameters {
 
 	/// <value>
 	/// the BLS secret scalar, as a new <c>BigInteger</c>; for use with
-	/// the constant-time multiplications prefer <see cref="BlsPrivateKeyParameters.GetEncoded"/>.
+	/// the constant-time multiplications prefer <see cref="BlsPrivateKeyParameters.Encoded"/>.
 	/// </value>
 	/// <remarks>
-	/// Deprecated. use <see cref="BlsPrivateKeyParameters.GetEncoded"/>, the 32-byte encoding the constant-time operations take.
+	/// Deprecated. use <see cref="BlsPrivateKeyParameters.Encoded"/>, the 32-byte encoding the constant-time operations take.
 	/// </remarks>
 	public virtual BigInteger Secret {
 		get {
@@ -75,13 +75,15 @@ public partial class BlsPrivateKeyParameters : BlsKeyParameters {
 		}
 	}
 
-	/// <returns>
+	/// <value>
 	/// the canonical 32-byte big-endian encoding of the secret
 	/// scalar, matching the <c>sk_to_lebytes</c>/<c>os2ip</c> convention
 	/// used by draft-irtf-cfrg-bls-signature <c>KeyGen</c>; a copy, which the
 	/// caller may clear after use.
-	/// </returns>
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(sk);
+	/// </value>
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(sk);
+		}
 	}
 }

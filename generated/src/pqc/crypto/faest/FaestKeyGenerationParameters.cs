@@ -11,7 +11,9 @@ public partial class FaestKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = @params;
 	}
 
-	public virtual FaestParameters GetParameters() {
-		return @params;
+	public virtual FaestParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

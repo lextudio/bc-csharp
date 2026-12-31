@@ -35,7 +35,7 @@ public partial class FaestKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	public virtual void Init(KeyGenerationParameters param) {
 		FaestKeyGenerationParameters fp = (FaestKeyGenerationParameters)param;
-		this.@params = fp.GetParameters();
+		this.@params = fp.Parameters;
 		this.random = fp.Random;
 		this.initialized = true;
 	}

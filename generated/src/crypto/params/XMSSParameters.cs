@@ -19,7 +19,7 @@ public sealed partial class XmssParameters : IPqcParameters {
 	/// The tallest tree whose leaves an int index can count. Shared with BDS.validate(), which
 	/// refuses a traversal state outside it.
 	/// </summary>
-	public const int MAX_HEIGHT = 30;
+	public const int MaxHeight = 30;
 
 	/// <summary>
 	/// The n of the SP 800-208 SHA-256/192 and SHAKE256/192 sets, the only ones BC 1.87 and earlier
@@ -70,8 +70,8 @@ public sealed partial class XmssParameters : IPqcParameters {
 		// and to a smaller positive for most of the rest, which is worse - the key generated is a
 		// shorter tree than the one asked for, with nothing to say so. BDS.validate() refuses a
 		// state outside the same bound on the way back in.
-		if (height > MAX_HEIGHT) {
-			throw new System.ArgumentException("height must be <= " + MAX_HEIGHT);
+		if (height > MaxHeight) {
+			throw new System.ArgumentException("height must be <= " + MaxHeight);
 		}
 		if (treeDigestOID == null) {
 			throw new System.ArgumentNullException(null, "digest == null");
@@ -254,8 +254,10 @@ public sealed partial class XmssParameters : IPqcParameters {
 		}
 	}
 
-	public int GetK() {
-		return k;
+	public int K {
+		get {
+			return k;
+		}
 	}
 
 	public static XmssParameters LookupByOID(int oid) {

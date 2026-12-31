@@ -18,11 +18,15 @@ public partial class HaetaePublicKeyParameters : HaetaeKeyParameters {
 		this.p = Arrays.Clone(p);
 	}
 
-	public virtual byte[] GetP() {
-		return Arrays.Clone(p);
+	public virtual byte[] P {
+		get {
+			return Arrays.Clone(p);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(p);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(p);
+		}
 	}
 }

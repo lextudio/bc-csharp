@@ -201,12 +201,12 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                 if (obj is Asn1Sequence keySeq)
                 {
                     return new DilithiumPublicKeyParameters(dilithiumParameters,
-                        Asn1OctetString.GetInstance(keySeq[0]).GetOctets(),
-                        Asn1OctetString.GetInstance(keySeq[1]).GetOctets());
+                        Asn1OctetString.GetInstance(keySeq[0]).Octets,
+                        Asn1OctetString.GetInstance(keySeq[1]).Octets);
                 }
                 else
                 {
-                    byte[] encKey = Asn1OctetString.GetInstance(obj).GetOctets();
+                    byte[] encKey = Asn1OctetString.GetInstance(obj).Octets;
 
                     return new DilithiumPublicKeyParameters(dilithiumParameters, encKey);
                 }
@@ -240,7 +240,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                         {
                             //if (oct.GetOctetsLength() == expectedLength)
                             {
-                                return GetLmsKeyParameters(oct.GetOctets());
+                                return GetLmsKeyParameters(oct.Octets);
                             }
                         }
                     }
@@ -267,7 +267,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
         {
             try
             {
-                byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+                byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 
                 SphincsPlusParameters spParams = PqcUtilities.SphincsPlusParamsLookup(keyInfo.Algorithm.Algorithm);
 
@@ -294,7 +294,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
 
         private static AsymmetricKeyParameter FrodoConverter(SubjectPublicKeyInfo keyInfo, object defaultParams)
         {
-            byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+            byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 
             FrodoParameters fParams = PqcUtilities.FrodoParamsLookup(keyInfo.Algorithm.Algorithm);
 
@@ -304,7 +304,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
         private static AsymmetricKeyParameter SaberConverter(SubjectPublicKeyInfo keyInfo, object defaultParams)
         {
             byte[] keyEnc = Asn1OctetString.GetInstance(
-                Asn1Sequence.GetInstance(keyInfo.ParsePublicKey())[0]).GetOctets();
+                Asn1Sequence.GetInstance(keyInfo.ParsePublicKey())[0]).Octets;
 
             SaberParameters saberParams = PqcUtilities.SaberParamsLookup(keyInfo.Algorithm.Algorithm);
 
@@ -313,7 +313,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
 
         private static AsymmetricKeyParameter PicnicConverter(SubjectPublicKeyInfo keyInfo, object defaultParams)
         {
-            byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+            byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 
             PicnicParameters picnicParams = PqcUtilities.PicnicParamsLookup(keyInfo.Algorithm.Algorithm);
 
@@ -352,7 +352,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                     {
                         Asn1Object obj = Asn1Object.FromMemoryStream(publicKey.GetOctetMemoryStream());
                         if (obj is Asn1OctetString oct && oct.OctetsLength == expectedLength)
-                            return NtruPublicKeyParameters.FromEncoding(ntruParameters, encoding: oct.GetOctets());
+                            return NtruPublicKeyParameters.FromEncoding(ntruParameters, encoding: oct.Octets);
                     }
                     catch (Exception)
                     {
@@ -372,14 +372,14 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                 Asn1Object obj = keyInfo.ParsePublicKey();
                 if (obj is Asn1Sequence)
                 {
-                    byte[] keyEnc = Asn1OctetString.GetInstance(Asn1Sequence.GetInstance(obj)[0]).GetOctets();
+                    byte[] keyEnc = Asn1OctetString.GetInstance(Asn1Sequence.GetInstance(obj)[0]).Octets;
 
                     return new FalconPublicKeyParameters(falconParams, keyEnc);
                 }
                 else
                 {
                     // header byte + h
-                    byte[] keyEnc = Asn1OctetString.GetInstance(obj).GetOctets();
+                    byte[] keyEnc = Asn1OctetString.GetInstance(obj).Octets;
 
                     if (keyEnc[0] != (byte)(0x00 + falconParams.LogN))
                     {
@@ -405,7 +405,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
         {
             try
             {
-                byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+                byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 
                 BikeParameters bikeParams = PqcUtilities.BikeParamsLookup(keyInfo.Algorithm.Algorithm);
 
@@ -425,7 +425,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
         {
             try
             {
-                byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+                byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 
                 HqcParameters hqcParams = PqcUtilities.HqcParamsLookup(keyInfo.Algorithm.Algorithm);
 

@@ -200,7 +200,7 @@ namespace Org.BouncyCastle.Pkcs.Tests
         {
             // Variable-length ciphers take their key length from the PBKDF2 parameters (RFC 8018 B.2.3 for RC2).
             ICipherParameters parameters = PbeUtilities.GenerateCipherParameters(
-                IPkcsObjectIdentifiers.IdPbeS2.GetID(), "hello".ToCharArray(), CreatePbes2(encOid, keyLength));
+                IPkcsObjectIdentifiers.IdPbeS2.ID, "hello".ToCharArray(), CreatePbes2(encOid, keyLength));
 
             KeyParameter key = (KeyParameter)((ParametersWithIV)parameters).Parameters;
             Assert.AreEqual(keyLength, key.KeyLength);
@@ -210,7 +210,7 @@ namespace Org.BouncyCastle.Pkcs.Tests
         public void Pbkdf2KeyLengthVariableOutOfRange(DerObjectIdentifier encOid, int keyLength)
         {
             ArgumentException e = Assert.Throws<ArgumentException>(() => PbeUtilities.GenerateCipherParameters(
-                IPkcsObjectIdentifiers.IdPbeS2.GetID(), "hello".ToCharArray(), CreatePbes2(encOid, keyLength)));
+                IPkcsObjectIdentifiers.IdPbeS2.ID, "hello".ToCharArray(), CreatePbes2(encOid, keyLength)));
             Assert.IsTrue(e.Message.IndexOf("PBKDF2 key length") >= 0, "unexpected message: " + e.Message);
         }
 
@@ -227,14 +227,14 @@ namespace Org.BouncyCastle.Pkcs.Tests
         {
             // Legal for the cipher, but a short key derives a prefix of a longer one: a key-recovery oracle.
             ArgumentException e = Assert.Throws<ArgumentException>(() => PbeUtilities.GenerateCipherParameters(
-                IPkcsObjectIdentifiers.IdPbeS2.GetID(), "hello".ToCharArray(), CreatePbes2(encOid, keyLength)));
+                IPkcsObjectIdentifiers.IdPbeS2.ID, "hello".ToCharArray(), CreatePbes2(encOid, keyLength)));
             Assert.IsTrue(e.Message.IndexOf("less than 5") >= 0, "unexpected message: " + e.Message);
 
             // The minimum can be lowered to read legacy files.
             Properties.WithThreadProperty(Properties.PbeMinKeyLength, "1", () =>
             {
                 ICipherParameters parameters = PbeUtilities.GenerateCipherParameters(
-                    IPkcsObjectIdentifiers.IdPbeS2.GetID(), "hello".ToCharArray(), CreatePbes2(encOid, keyLength));
+                    IPkcsObjectIdentifiers.IdPbeS2.ID, "hello".ToCharArray(), CreatePbes2(encOid, keyLength));
 
                 KeyParameter key = (KeyParameter)((ParametersWithIV)parameters).Parameters;
                 Assert.AreEqual(keyLength, key.KeyLength);
@@ -247,11 +247,11 @@ namespace Org.BouncyCastle.Pkcs.Tests
             Properties.WithThreadProperty(Properties.PbeMinKeyLength, "16", () =>
             {
                 ArgumentException e = Assert.Throws<ArgumentException>(() => PbeUtilities.GenerateCipherParameters(
-                    IPkcsObjectIdentifiers.IdPbeS2.GetID(), "hello".ToCharArray(),
+                    IPkcsObjectIdentifiers.IdPbeS2.ID, "hello".ToCharArray(),
                     CreatePbes2(IPkcsObjectIdentifiers.RC2Cbc, 8)));
                 Assert.IsTrue(e.Message.IndexOf("less than 16") >= 0, "unexpected message: " + e.Message);
 
-                PbeUtilities.GenerateCipherParameters(IPkcsObjectIdentifiers.IdPbeS2.GetID(), "hello".ToCharArray(),
+                PbeUtilities.GenerateCipherParameters(IPkcsObjectIdentifiers.IdPbeS2.ID, "hello".ToCharArray(),
                     CreatePbes2(IPkcsObjectIdentifiers.RC2Cbc, 16));
             });
         }
@@ -266,15 +266,15 @@ namespace Org.BouncyCastle.Pkcs.Tests
             Properties.WithThreadProperty(Properties.PbeMinKeyLength, "16", () =>
             {
                 ArgumentException e = Assert.Throws<ArgumentException>(() => PbeUtilities.GenerateCipherParameters(
-                    IPkcsObjectIdentifiers.IdPbeS2.GetID(), "hello".ToCharArray(),
+                    IPkcsObjectIdentifiers.IdPbeS2.ID, "hello".ToCharArray(),
                     CreatePbes2(IOiwObjectIdentifiers.DesCbc, noKeyLength)));
                 Assert.IsTrue(e.Message.IndexOf("less than 16") >= 0, "unexpected message: " + e.Message);
 
-                PbeUtilities.GenerateCipherParameters(IPkcsObjectIdentifiers.IdPbeS2.GetID(), "hello".ToCharArray(),
+                PbeUtilities.GenerateCipherParameters(IPkcsObjectIdentifiers.IdPbeS2.ID, "hello".ToCharArray(),
                     CreatePbes2(INistObjectIdentifiers.IdAes256Cbc, noKeyLength));
             });
 
-            PbeUtilities.GenerateCipherParameters(IPkcsObjectIdentifiers.IdPbeS2.GetID(), "hello".ToCharArray(),
+            PbeUtilities.GenerateCipherParameters(IPkcsObjectIdentifiers.IdPbeS2.ID, "hello".ToCharArray(),
                 CreatePbes2(IOiwObjectIdentifiers.DesCbc, noKeyLength));
         }
 

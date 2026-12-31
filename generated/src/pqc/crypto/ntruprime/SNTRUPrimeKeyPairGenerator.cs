@@ -9,8 +9,10 @@ using KeyGenerationParameters = Org.BouncyCastle.Crypto.KeyGenerationParameters;
 public partial class SNtruPrimeKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private SNtruPrimeKeyGenerationParameters @params;
 
-	public virtual SNtruPrimeKeyGenerationParameters GetParams() {
-		return @params;
+	public virtual SNtruPrimeKeyGenerationParameters Params {
+		get {
+			return @params;
+		}
 	}
 
 	/// <summary>Initialize the Key Pair Generator.</summary>
@@ -24,7 +26,7 @@ public partial class SNtruPrimeKeyPairGenerator : IAsymmetricCipherKeyPairGenera
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
 		int p = @params.SntrupParams.P;
 		int q = @params.SntrupParams.Q;
-		int w = @params.SntrupParams.GetW();
+		int w = @params.SntrupParams.W;
 		/*
 		 * Generate Random Small Polynomial g from R/3 until it is invertible in R/3
 		 * Generate Inverse of Random Small Polynomial (1/g) in R/3
@@ -50,7 +52,7 @@ public partial class SNtruPrimeKeyPairGenerator : IAsymmetricCipherKeyPairGenera
 		/*
 		 * Public Key = Encode(h)
 		 */
-		byte[] pk = new byte[@params.SntrupParams.GetPublicKeyBytes()];
+		byte[] pk = new byte[@params.SntrupParams.PublicKeyBytes];
 		Utils.GetEncodedPolynomial(pk, h, p, q);
 		SNtruPrimePublicKeyParameters publicKey = new SNtruPrimePublicKeyParameters(@params.SntrupParams, pk);
 		/*

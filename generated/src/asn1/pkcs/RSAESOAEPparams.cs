@@ -77,8 +77,10 @@ public partial class RsaesoaePparams : Asn1Encodable {
 		}
 	}
 
-	public virtual AlgorithmIdentifier GetHashAlgorithm() {
-		return hashAlgorithm;
+	public virtual AlgorithmIdentifier HashAlgorithm {
+		get {
+			return hashAlgorithm;
+		}
 	}
 
 	public virtual AlgorithmIdentifier MaskGenAlgorithm {

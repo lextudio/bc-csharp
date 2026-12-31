@@ -23,7 +23,7 @@ internal partial class BcTlsStreamVerifier : ITlsStreamVerifier {
 
 	public virtual bool IsVerified {
 		get {
-			return m_output.GetSigner().VerifySignature(m_signature);
+			return m_output.Signer.VerifySignature(m_signature);
 		}
 	}
 }

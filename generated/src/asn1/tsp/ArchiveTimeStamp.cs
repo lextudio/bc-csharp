@@ -133,7 +133,7 @@ public partial class ArchiveTimeStamp : Asn1Encodable {
 			throw new System.InvalidOperationException("cannot parse time stamp");
 		}
 		Asn1OctetString encapContent = Asn1OctetString.GetInstance(encapContentInfo.Content);
-		return TstInfo.GetInstance(encapContent.GetOctets());
+		return TstInfo.GetInstance(encapContent.Octets);
 	}
 
 	/// <summary>Return the contents of the digestAlgorithm field - null if not set.</summary>

@@ -178,8 +178,10 @@ public partial class DvcsRequestInformation : Asn1Encodable {
 		return s.ToString();
 	}
 
-	public virtual int GetVersion() {
-		return version;
+	public virtual int Version {
+		get {
+			return version;
+		}
 	}
 
 	public virtual ServiceType Service {
@@ -188,12 +190,16 @@ public partial class DvcsRequestInformation : Asn1Encodable {
 		}
 	}
 
-	public virtual BigInteger GetNonce() {
-		return nonce;
+	public virtual BigInteger Nonce {
+		get {
+			return nonce;
+		}
 	}
 
-	public virtual DvcsTime GetRequestTime() {
-		return requestTime;
+	public virtual DvcsTime RequestTime {
+		get {
+			return requestTime;
+		}
 	}
 
 	public virtual GeneralNames Requester {

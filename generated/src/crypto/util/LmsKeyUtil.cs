@@ -54,13 +54,13 @@ internal partial class LmsKeyUtil {
 		if (privateKey is LmsPrivateKeyParameters) {
 			LmsPrivateKeyParameters @params = (LmsPrivateKeyParameters)privateKey;
 			byte[] encoding = Arrays.Concatenate(Pack.IntToBigEndian(1), @params.GetEncoded());
-			byte[] pubEncoding = Arrays.Concatenate(Pack.IntToBigEndian(1), @params.GetPublicKey().GetEncoded());
+			byte[] pubEncoding = Arrays.Concatenate(Pack.IntToBigEndian(1), @params.PublicKey.GetEncoded());
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes, pubEncoding);
 		}
 		if (privateKey is HssPrivateKeyParameters) {
 			HssPrivateKeyParameters @params = (HssPrivateKeyParameters)privateKey;
 			byte[] encoding = Arrays.Concatenate(Pack.IntToBigEndian(@params.L), @params.GetEncoded());
-			byte[] pubEncoding = Arrays.Concatenate(Pack.IntToBigEndian(@params.L), @params.GetPublicKey().LmsPublicKey.GetEncoded());
+			byte[] pubEncoding = Arrays.Concatenate(Pack.IntToBigEndian(@params.L), @params.PublicKey.LmsPublicKey.GetEncoded());
 			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(encoding), attributes, pubEncoding);
 		}
 		return null;
@@ -74,7 +74,7 @@ internal partial class LmsKeyUtil {
 		byte[] keyEnc = keyInfo.PublicKey.Octets;
 		Asn1Object data = Utils.ParseData(keyEnc);
 		if (data is Asn1OctetString) {
-			return HssPublicKeyParameters.GetInstance(Asn1OctetString.GetInstance(data).GetOctets());
+			return HssPublicKeyParameters.GetInstance(Asn1OctetString.GetInstance(data).Octets);
 		}
 		return HssPublicKeyParameters.GetInstance(keyEnc);
 	}
@@ -84,7 +84,7 @@ internal partial class LmsKeyUtil {
 	/// no LMS support. The 4-byte prefix skipped here is the RFC 8554 level count.
 	/// </summary>
 	internal static AsymmetricKeyParameter CreatePrivateKey(PrivateKeyInfo keyInfo) {
-		byte[] keyEnc = Utils.ParseOctetString(keyInfo.PrivateKey, 64).GetOctets();
+		byte[] keyEnc = Utils.ParseOctetString(keyInfo.PrivateKey, 64).Octets;
 		DerBitString pubKey = keyInfo.PublicKeyData;
 		if (pubKey != null) {
 			return HssPrivateKeyParameters.GetInstance(Arrays.CopyOfRange(keyEnc, 4, keyEnc.Length), pubKey.Octets);

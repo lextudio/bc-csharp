@@ -37,7 +37,9 @@ public partial class XWingPublicKeyParameters : XWingKeyParameters {
 		return xdhPub;
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Concatenate(kybPub.GetEncoded(), xdhPub.GetEncoded());
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Concatenate(kybPub.Encoded, xdhPub.Encoded);
+		}
 	}
 }

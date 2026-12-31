@@ -231,7 +231,7 @@ namespace Org.BouncyCastle.X509
                     }
                     case ObjectDigestInfo.PublicKeyCert:
                     {
-                        byte[] b = x509Cert.GetEncoded();
+                        byte[] b = x509Cert.Encoded;
                         md.BlockUpdate(b, 0, b.Length);
                         break;
                     }

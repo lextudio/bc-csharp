@@ -66,32 +66,40 @@ public partial class SkeinParameters : ICipherParameters {
 	}
 
 	/// <summary>Obtains a map of type (Integer) to value (byte[]) for the parameters tracked in this object.</summary>
-	public virtual System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> GetParameters() {
-		return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(parameters);
+	public virtual System.Collections.Generic.IDictionary<System.Int32,System.Byte[]> Parameters {
+		get {
+			return Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(parameters);
+		}
 	}
 
 	/// <summary>
 	/// Obtains the value of the <see cref="SkeinParameters.ParamTypeKey">key parameter</see>, or <c>null</c> if not
 	/// set.
 	/// </summary>
-	public virtual byte[] GetKey() {
-		return (byte[])parameters.Get(Integers.ValueOf(ParamTypeKey));
+	public virtual byte[] Key {
+		get {
+			return (byte[])parameters.Get(Integers.ValueOf(ParamTypeKey));
+		}
 	}
 
 	/// <summary>
 	/// Obtains the value of the <see cref="SkeinParameters.ParamTypePersonalisation">personalisation parameter</see>, or
 	/// <c>null</c> if not set.
 	/// </summary>
-	public virtual byte[] GetPersonalisation() {
-		return (byte[])parameters.Get(Integers.ValueOf(ParamTypePersonalisation));
+	public virtual byte[] Personalisation {
+		get {
+			return (byte[])parameters.Get(Integers.ValueOf(ParamTypePersonalisation));
+		}
 	}
 
 	/// <summary>
 	/// Obtains the value of the <see cref="SkeinParameters.ParamTypePublicKey">public key parameter</see>, or
 	/// <c>null</c> if not set.
 	/// </summary>
-	public virtual byte[] GetPublicKey() {
-		return (byte[])parameters.Get(Integers.ValueOf(ParamTypePublicKey));
+	public virtual byte[] PublicKey {
+		get {
+			return (byte[])parameters.Get(Integers.ValueOf(ParamTypePublicKey));
+		}
 	}
 
 	/// <summary>
@@ -108,8 +116,10 @@ public partial class SkeinParameters : ICipherParameters {
 	/// Obtains the value of the <see cref="SkeinParameters.ParamTypeNonce">nonce parameter</see>, or <c>null</c> if
 	/// not set.
 	/// </summary>
-	public virtual byte[] GetNonce() {
-		return (byte[])parameters.Get(Integers.ValueOf(ParamTypeNonce));
+	public virtual byte[] Nonce {
+		get {
+			return (byte[])parameters.Get(Integers.ValueOf(ParamTypeNonce));
+		}
 	}
 
 	/// <summary>A builder for <see cref="SkeinParameters"/>.</summary>

@@ -23,8 +23,10 @@ public partial class UserIdPacket : ContainedPacket, IUserDataPacket {
 		this.idData = Arrays.Clone(rawID);
 	}
 
-	public virtual string GetId() {
-		return Strings.FromUtf8ByteArray(idData);
+	public virtual string Id {
+		get {
+			return Strings.FromUtf8ByteArray(idData);
+		}
 	}
 
 	public virtual byte[] RawId {

@@ -59,7 +59,7 @@ public partial class ScryptParams : Asn1Encodable {
 		if (seq.Count != 4 && seq.Count != 5) {
 			throw new System.ArgumentException("invalid sequence: size = " + seq.Count);
 		}
-		this.salt = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
+		this.salt = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
 		this.costParameter = DerInteger.GetInstance(seq.GetObjectAt(1)).Value;
 		this.blockSize = DerInteger.GetInstance(seq.GetObjectAt(2)).Value;
 		this.parallelizationParameter = DerInteger.GetInstance(seq.GetObjectAt(3)).Value;
@@ -81,8 +81,10 @@ public partial class ScryptParams : Asn1Encodable {
 		return null;
 	}
 
-	public virtual byte[] GetSalt() {
-		return Arrays.Clone(salt);
+	public virtual byte[] Salt {
+		get {
+			return Arrays.Clone(salt);
+		}
 	}
 
 	public virtual BigInteger CostParameter {
@@ -104,9 +106,11 @@ public partial class ScryptParams : Asn1Encodable {
 	}
 
 	/// <summary>Return the length in octets for the derived key.</summary>
-	/// <returns>length for key to be derived (in octets)</returns>
-	public virtual BigInteger GetKeyLength() {
-		return keyLength;
+	/// <value>length for key to be derived (in octets)</value>
+	public virtual BigInteger KeyLength {
+		get {
+			return keyLength;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

@@ -46,8 +46,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             HssPrivateKeyParameters reconstructedPrivateKey = HssPrivateKeyParameters.GetInstance(keyPairEnc);
             Assert.True(reconstructedPrivateKey.Equals(generatedPrivateKey));
 
-            reconstructedPrivateKey.GetPublicKey();
-            generatedPrivateKey.GetPublicKey();
+            _ = reconstructedPrivateKey.PublicKey;
+            _ = generatedPrivateKey.PublicKey;
 
             //
             // Are they still equal, public keys are only checked if they both
@@ -58,7 +58,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             //
             // Check the reconstructed key can verify a signature.
             //
-            Assert.True(LmsTestUtilities.VerifyHssSignature(reconstructedPrivateKey.GetPublicKey(),
+            Assert.True(LmsTestUtilities.VerifyHssSignature(reconstructedPrivateKey.PublicKey,
                 sigFromGeneratedPrivateKey, Hex.Decode("ABCDEF")));
         }
 
@@ -101,11 +101,11 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             HssPrivateKeyParameters decoded = HssPrivateKeyParameters.GetInstance(composer.Build());
 
             Assert.AreEqual(generated.Level, decoded.Level);
-            Assert.AreEqual(generated.GetIndex(), decoded.GetIndex());
+            Assert.AreEqual(generated.Index, decoded.Index);
             Assert.AreEqual(generated.IndexLimit, decoded.IndexLimit);
 
             HssSignature signature = LmsTestUtilities.GenerateHssSignature(decoded, Hex.Decode("ABCDEF"));
-            Assert.True(LmsTestUtilities.VerifyHssSignature(generated.GetPublicKey(), signature, Hex.Decode("ABCDEF")));
+            Assert.True(LmsTestUtilities.VerifyHssSignature(generated.PublicKey, signature, Hex.Decode("ABCDEF")));
         }
 
         /**
@@ -127,7 +127,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             Assert.True(decoded.Equals(generated));
 
             HssSignature signature = LmsTestUtilities.GenerateHssSignature(decoded, Hex.Decode("ABCDEF"));
-            Assert.True(LmsTestUtilities.VerifyHssSignature(generated.GetPublicKey(), signature, Hex.Decode("ABCDEF")));
+            Assert.True(LmsTestUtilities.VerifyHssSignature(generated.PublicKey, signature, Hex.Decode("ABCDEF")));
         }
 
         /**
@@ -168,7 +168,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             // the genuine encoding still decodes and signs verifiably
             HssPrivateKeyParameters decoded = HssPrivateKeyParameters.GetInstance(enc);
             HssSignature signature = LmsTestUtilities.GenerateHssSignature(decoded, Hex.Decode("ABCDEF"));
-            Assert.True(LmsTestUtilities.VerifyHssSignature(key.GetPublicKey(), signature, Hex.Decode("ABCDEF")));
+            Assert.True(LmsTestUtilities.VerifyHssSignature(key.PublicKey, signature, Hex.Decode("ABCDEF")));
         }
 
         /**
@@ -182,12 +182,12 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             HssPrivateKeyParameters keyB = GenHssKey();
 
             byte[] privA = keyA.GetEncoded();
-            byte[] pubA = keyA.GetPublicKey().GetEncoded();
-            byte[] pubB = keyB.GetPublicKey().GetEncoded();
+            byte[] pubA = keyA.PublicKey.GetEncoded();
+            byte[] pubB = keyB.PublicKey.GetEncoded();
 
             // matching pair: accepted, and the public key reported agrees
             HssPrivateKeyParameters decoded = HssPrivateKeyParameters.GetInstance(privA, pubA);
-            Assert.True(Arrays.AreEqual(pubA, decoded.GetPublicKey().GetEncoded()));
+            Assert.True(Arrays.AreEqual(pubA, decoded.PublicKey.GetEncoded()));
 
             // another key's public key: refused on its identifier before the cached root is consulted
             var ex = Assert.Throws<IOException>(
@@ -195,7 +195,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             Assert.True(ex.Message.StartsWith("HSS public key does not match"));
 
             // the right key at the wrong level: refused
-            LmsPublicKeyParameters lmsPubA = keyA.GetPublicKey().LmsPublicKey;
+            LmsPublicKeyParameters lmsPubA = keyA.PublicKey.LmsPublicKey;
             byte[] pubAWrongLevel = new HssPublicKeyParameters(keyA.Level + 1, lmsPubA).GetEncoded();
             ex = Assert.Throws<IOException>(
                 () => HssPrivateKeyParameters.GetInstance(privA, pubAWrongLevel));
@@ -319,7 +319,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             int q = (int)Pack.BE_To_UInt32(lmsSignature, 0);
             LmsPrivateKeyParameters privateKey = LmsKey(sigParams, otsParams, q, I, seed);
-            Assert.True(Arrays.AreEqual(lmsPub.GetEncoded(), privateKey.GetPublicKey().GetEncoded()),
+            Assert.True(Arrays.AreEqual(lmsPub.GetEncoded(), privateKey.PublicKey.GetEncoded()),
                 "public key from SEED and I");
 
             LmsSigner signer = new LmsSigner();
@@ -368,7 +368,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             int level = 0;
             LmsPrivateKeyParameters lmsPrivateKey = LmsKey(LMSigParameters.GetParametersByID(6),
                 LMOtsParameters.GetParametersByID(3), level, Hex.Decode("d08fabd4a2091ff0a8cb4ed834e74534"), seed);
-            LmsPublicKeyParameters publicKey = lmsPrivateKey.GetPublicKey();
+            LmsPublicKeyParameters publicKey = lmsPrivateKey.PublicKey;
             Assert.True(Arrays.AreEqual(publicKey.GetT1(),
                 Hex.Decode("32a58885cd9ba0431235466bff9651c6c92124404d45fa53cf161c28f1ad5a8e")));
             Assert.True(Arrays.AreEqual(publicKey.GetI(), Hex.Decode("d08fabd4a2091ff0a8cb4ed834e74534")));
@@ -385,7 +385,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             int level = 1;
             LmsPrivateKeyParameters lmsPrivateKey = LmsKey(LMSigParameters.GetParametersByID(5),
                 LMOtsParameters.GetParametersByID(4), level, Hex.Decode("215f83b7ccb9acbcd08db97b0d04dc2b"), seed);
-            LmsPublicKeyParameters publicKey = lmsPrivateKey.GetPublicKey();
+            LmsPublicKeyParameters publicKey = lmsPrivateKey.PublicKey;
             Assert.True(Arrays.AreEqual(publicKey.GetT1(),
                 Hex.Decode("a1cd035833e0e90059603f26e07ad2aad152338e7a5e5984bcd5f7bb4eba40b7")));
             Assert.True(Arrays.AreEqual(publicKey.GetI(), Hex.Decode("215f83b7ccb9acbcd08db97b0d04dc2b")));
@@ -421,14 +421,14 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             //
             string expectedPk =
                 "0000000200000005000000030101010101010101010101010101010166BF6F5816EEE4BBF33C50ACB480E09B4169EBB533372959BC4315C388E501AC";
-            byte[] pkEnc = keyPair.GetPublicKey().GetEncoded();
+            byte[] pkEnc = keyPair.PublicKey.GetEncoded();
             Assert.True(Arrays.AreEqual(Hex.Decode(expectedPk), pkEnc));
 
             //
             // Check that HSS public keys have value equality after deserialization.
             // Use external sourced pk for deserialization.
             //
-            Assert.True(keyPair.GetPublicKey().Equals(HssPublicKeyParameters.GetInstance(Hex.Decode(expectedPk))),
+            Assert.True(keyPair.PublicKey.Equals(HssPublicKeyParameters.GetInstance(Hex.Decode(expectedPk))),
                 "HSSPrivateKeyParameterss equal are deserialization");
 
             //
@@ -447,7 +447,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                     }, rand1));
 
                 Assert.True(
-                    Arrays.AreEqual(regenKeyPair.GetPublicKey().GetEncoded(), keyPair.GetPublicKey().GetEncoded()),
+                    Arrays.AreEqual(regenKeyPair.PublicKey.GetEncoded(), keyPair.PublicKey.GetEncoded()),
                     "Both generated keys are the same");
 
                 var keyPairKeys = keyPair.Keys;
@@ -493,7 +493,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                 );
 
                 Assert.False(
-                    Arrays.AreEqual(differentKey.GetPublicKey().GetEncoded(), keyPair.GetPublicKey().GetEncoded()),
+                    Arrays.AreEqual(differentKey.PublicKey.GetEncoded(), keyPair.PublicKey.GetEncoded()),
                     "Both generated keys are not the same");
 
                 var keyPairKeys = keyPair.Keys;
@@ -615,7 +615,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                         // Public Key should match vector.
 
                         // Encoded value equality.
-                        HssPublicKeyParameters generatedPubKey = keyPair.GetPublicKey();
+                        HssPublicKeyParameters generatedPubKey = keyPair.PublicKey;
                         Assert.True(Arrays.AreEqual(hssPubEnc, generatedPubKey.GetEncoded()));
 
                         // Value equality.
@@ -736,22 +736,22 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                     new HssKeyGenerationParameters(lmsParamsArray, fixRnd)
                 );
 
-                Assert.True(Arrays.AreEqual(hssPubEnc, keyPair.GetPublicKey().GetEncoded()));
+                Assert.True(Arrays.AreEqual(hssPubEnc, keyPair.PublicKey.GetEncoded()));
 
                 HssPublicKeyParameters pubKeyFromVector = HssPublicKeyParameters.GetInstance(hssPubEnc);
                 HssPublicKeyParameters pubKeyGenerated = null;
 
 
-                Assert.AreEqual(1024, keyPair.GetUsagesRemaining());
+                Assert.AreEqual(1024, keyPair.UsagesRemaining);
                 Assert.AreEqual(1024, keyPair.IndexLimit);
-                Assert.AreEqual(0, keyPair.GetIndex());
+                Assert.AreEqual(0, keyPair.Index);
 
                 //
                 // Split the space up with a shard.
                 //
 
                 HssPrivateKeyParameters shard1 = keyPair.ExtractKeyShard(500);
-                pubKeyGenerated = shard1.GetPublicKey();
+                pubKeyGenerated = shard1.PublicKey;
 
 
                 HssPrivateKeyParameters pair = shard1;
@@ -772,9 +772,9 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                         }
 
                         pair = keyPair;
-                        pubKeyGenerated = keyPair.GetPublicKey();
+                        pubKeyGenerated = keyPair.PublicKey;
 
-                        Assert.AreEqual(pubKeyGenerated, shard1.GetPublicKey());
+                        Assert.AreEqual(pubKeyGenerated, shard1.PublicKey);
                     }
 
                     if (i % 5 == 0)
@@ -828,7 +828,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             //
             // There should be a max of 32768 signatures for this key.
             //
-            Assert.True(1024 == keyPair.GetUsagesRemaining());
+            Assert.True(1024 == keyPair.UsagesRemaining);
 
             keyPair.IncrementIndex();
             keyPair.IncrementIndex();
@@ -836,18 +836,18 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             keyPair.IncrementIndex();
             keyPair.IncrementIndex();
 
-            Assert.True(5 == keyPair.GetIndex()); // Next key is at index 5!
+            Assert.True(5 == keyPair.Index); // Next key is at index 5!
 
-            Assert.True(1024 - 5 == keyPair.GetUsagesRemaining());
+            Assert.True(1024 - 5 == keyPair.UsagesRemaining);
 
             HssPrivateKeyParameters shard = keyPair.ExtractKeyShard(10);
 
-            Assert.True(10 == shard.GetUsagesRemaining());
+            Assert.True(10 == shard.UsagesRemaining);
             Assert.True(15 == shard.IndexLimit);
-            Assert.True(5 == shard.GetIndex());
+            Assert.True(5 == shard.Index);
 
             // Should not be the same.
-            Assert.False(shard.GetIndex() == keyPair.GetIndex());
+            Assert.False(shard.Index == keyPair.Index);
 
             //
             // Should be 17 left, it will throw if it has been exhausted.
@@ -858,7 +858,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             }
 
             // We have used 32 keys.
-            Assert.True(1024 - 32 == keyPair.GetUsagesRemaining());
+            Assert.True(1024 - 32 == keyPair.UsagesRemaining);
 
             LmsTestUtilities.GenerateHssSignature(keyPair, Encoding.ASCII.GetBytes("Foo"));
 
@@ -881,9 +881,9 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                 new SecureRandom())
             );
 
-            Assert.True(1024 == keyPair.GetUsagesRemaining());
+            Assert.True(1024 == keyPair.UsagesRemaining);
             Assert.True(1024 == keyPair.IndexLimit);
-            Assert.True(0 == keyPair.GetIndex());
+            Assert.True(0 == keyPair.Index);
             Assert.False(keyPair.IsShard);
             keyPair.IncrementIndex();
 
@@ -893,11 +893,11 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             //
             HssPrivateKeyParameters shard = keyPair.ExtractKeyShard(48);
             Assert.True(shard.IsShard);
-            Assert.True(48 == shard.GetUsagesRemaining());
+            Assert.True(48 == shard.UsagesRemaining);
             Assert.True(49 == shard.IndexLimit);
-            Assert.True(1 == shard.GetIndex());
+            Assert.True(1 == shard.Index);
 
-            Assert.True(49 == keyPair.GetIndex());
+            Assert.True(49 == keyPair.Index);
 
 
             int t = 47;
@@ -911,9 +911,9 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             //
             // Test it validates and nothing has gone wrong with the public keys.
             //
-            Assert.True(LmsTestUtilities.VerifyHssSignature(keyPair.GetPublicKey(), sig,
+            Assert.True(LmsTestUtilities.VerifyHssSignature(keyPair.PublicKey, sig,
                 Encoding.ASCII.GetBytes("Cats")));
-            Assert.True(LmsTestUtilities.VerifyHssSignature(shard.GetPublicKey(), sig,
+            Assert.True(LmsTestUtilities.VerifyHssSignature(shard.PublicKey, sig,
                 Encoding.ASCII.GetBytes("Cats")));
 
             // Signing again should Assert.Fail.
@@ -972,7 +972,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                 }, rand)
             );
 
-            HssPublicKeyParameters pk = keyPair.GetPublicKey();
+            HssPublicKeyParameters pk = keyPair.PublicKey;
 
 
             int ctr = 0;
@@ -982,7 +982,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             // There should be a max of 32768 signatures for this key.
             //
 
-            Assert.AreEqual(32768L, keyPair.GetUsagesRemaining());
+            Assert.AreEqual(32768L, keyPair.UsagesRemaining);
 
             int mod = 256;
             try
@@ -1003,9 +1003,9 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                         Assert.AreEqual(ctr % 1024, LeafSignatureQ(keyPair, sig));
 
                         // Check there was a post increment in the tail end LMS key.
-                        Assert.AreEqual(ctr % 1024 + 1, keyPairKeys[keyPair.Level - 1].GetIndex(), "" + ctr);
+                        Assert.AreEqual(ctr % 1024 + 1, keyPairKeys[keyPair.Level - 1].Index, "" + ctr);
 
-                        Assert.AreEqual(ctr + 1, keyPair.GetIndex());
+                        Assert.AreEqual(ctr + 1, keyPair.Index);
 
                         // Validate the heirarchial path building was correct.
 
@@ -1022,7 +1022,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
                         for (int t = 0; t < keyPairKeys.Count; t++)
                         {
-                            Assert.AreEqual(keyPairKeys[t].GetIndex() - 1, qValues[t], "" + ctr);
+                            Assert.AreEqual(keyPairKeys[t].Index - 1, qValues[t], "" + ctr);
                         }
 
                         Assert.True(Verify(pk, sig, message));
@@ -1081,7 +1081,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             }
             catch (ExhaustedPrivateKeyException ex)
             {
-                Assert.True(keyPair.GetUsagesRemaining() == 0);
+                Assert.True(keyPair.UsagesRemaining == 0);
                 Assert.True(ctr == 32768);
                 Assert.True(ex.Message.Contains("hss private key is exhausted"));
             }
@@ -1140,9 +1140,9 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             // the untouched encoding still decodes and signs verifiably
             HssPrivateKeyParameters decoded = HssPrivateKeyParameters.GetInstance(enc);
-            Assert.AreEqual(5L, decoded.GetIndex());
+            Assert.AreEqual(5L, decoded.Index);
             byte[] msg = Hex.Decode("48656c6c6f");
-            Assert.True(Verify(key.GetPublicKey(), Sign(decoded, msg), msg));
+            Assert.True(Verify(key.PublicKey, Sign(decoded, msg), msg));
         }
 
         /// <sumamry>
@@ -1155,7 +1155,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
         public void IndexRoundTripsAcrossSubtreeBoundary()
         {
             HssPrivateKeyParameters key = GenHssKey();
-            HssPublicKeyParameters pub = key.GetPublicKey();
+            HssPublicKeyParameters pub = key.PublicKey;
             HssSigner signer = new HssSigner();
             byte[] msg = Hex.Decode("48656c6c6f");
 
@@ -1163,8 +1163,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             for (int i = 0; i != 40; i++)
             {
                 HssPrivateKeyParameters decoded = HssPrivateKeyParameters.GetInstance(key.GetEncoded());
-                Assert.AreEqual(key.GetIndex(), decoded.GetIndex());
-                Assert.True(Verify(pub, Sign(decoded, msg), msg), "index " + key.GetIndex());
+                Assert.AreEqual(key.Index, decoded.Index);
+                Assert.True(Verify(pub, Sign(decoded, msg), msg), "index " + key.Index);
 
                 signer.Init(true, key);
                 signer.GenerateSignature(msg);
@@ -1172,7 +1172,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             HssPrivateKeyParameters shard = key.ExtractKeyShard(4);
             HssPrivateKeyParameters decodedShard = HssPrivateKeyParameters.GetInstance(shard.GetEncoded());
-            Assert.AreEqual(shard.GetIndex(), decodedShard.GetIndex());
+            Assert.AreEqual(shard.Index, decodedShard.Index);
         }
 
         private static HssPrivateKeyParameters GenHssKey()
@@ -1258,10 +1258,10 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                 new SecureRandom()));
             HssPrivateKeyParameters hss = (HssPrivateKeyParameters)gen.GenerateKeyPair().Private;
 
-            HssPublicKeyParameters pubKey = hss.GetPublicKey();
+            HssPublicKeyParameters pubKey = hss.PublicKey;
             List<LmsPrivateKeyParameters> keys = new List<LmsPrivateKeyParameters>(hss.Keys);
             List<LmsSignature> sigs = new List<LmsSignature>(hss.GetSig());
-            byte[] bottomT1 = keys[1].GetPublicKey().GetT1();
+            byte[] bottomT1 = keys[1].PublicKey.GetT1();
 
             // an index whose bottom level q moves while the root's does not: the branch where the
             // derived identifier and seed match and only the position is wrong
@@ -1269,12 +1269,12 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             Assert.AreSame(keys[0], moved.GetRootKey(), "the reset replaced the root key");
             Assert.AreNotSame(keys[1], moved.GetKey(1), "the reset failed to reposition the bottom key");
-            Assert.AreEqual(3, moved.GetKey(1).GetIndex());
+            Assert.AreEqual(3, moved.GetKey(1).Index);
             Assert.NotNull(moved.GetKey(1).PeekRootT(), "repositioning discarded the tree cache");
-            Assert.True(Arrays.AreEqual(bottomT1, moved.GetKey(1).GetPublicKey().GetT1()),
+            Assert.True(Arrays.AreEqual(bottomT1, moved.GetKey(1).PublicKey.GetT1()),
                 "repositioning changed the bottom public key");
             Assert.AreSame(sigs[0], moved.GetSig()[0], "repositioning re-signed a public key that had not changed");
-            Assert.True(Arrays.AreEqual(pubKey.GetEncoded(), moved.GetPublicKey().GetEncoded()),
+            Assert.True(Arrays.AreEqual(pubKey.GetEncoded(), moved.PublicKey.GetEncoded()),
                 "repositioning changed the HSS public key");
 
             byte[] msg = Hex.Decode("6162636465");
@@ -1307,15 +1307,15 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             gen.Init(new LmsKeyGenerationParameters(LmsParameters.Create(sigParams, otsParams), new SecureRandom()));
             LmsPrivateKeyParameters lms = (LmsPrivateKeyParameters)gen.GenerateKeyPair().Private;
 
-            byte[] rootT1 = lms.GetPublicKey().GetT1();
+            byte[] rootT1 = lms.PublicKey.GetT1();
             Assert.True(lms.IsTreeCachePrimed(), "expected the generator to leave the cache primed");
 
-            HssPrivateKeyParameters wrapped = new HssPrivateKeyParameters(lms, lms.GetIndex(),
-                lms.GetIndex() + lms.GetUsagesRemaining());
+            HssPrivateKeyParameters wrapped = new HssPrivateKeyParameters(lms, lms.Index,
+                lms.Index + lms.UsagesRemaining);
 
             Assert.AreSame(lms, wrapped.GetRootKey(), "the wrap regenerated the root key");
             Assert.True(wrapped.GetRootKey().IsTreeCachePrimed(), "the wrap discarded the tree cache");
-            Assert.That(Arrays.AreEqual(rootT1, wrapped.GetPublicKey().LmsPublicKey.GetT1()),
+            Assert.That(Arrays.AreEqual(rootT1, wrapped.PublicKey.LmsPublicKey.GetT1()),
                 "the wrap changed the public key");
 
             // and again from a position part way through the key
@@ -1325,20 +1325,20 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             {
                 lmsSigner.GenerateSignature(Hex.Decode("48656c6c6f"));
             }
-            Assert.AreEqual(3, lms.GetIndex());
+            Assert.AreEqual(3, lms.Index);
 
-            HssPrivateKeyParameters advanced = new HssPrivateKeyParameters(lms, lms.GetIndex(),
-                lms.GetIndex() + lms.GetUsagesRemaining());
+            HssPrivateKeyParameters advanced = new HssPrivateKeyParameters(lms, lms.Index,
+                lms.Index + lms.UsagesRemaining);
 
             Assert.AreSame(lms, advanced.GetRootKey(), "the wrap regenerated an advanced root key");
-            Assert.AreEqual(3, advanced.GetIndex(), "the wrap moved the index");
+            Assert.AreEqual(3, advanced.Index, "the wrap moved the index");
 
             // the reset itself still works: asked for a different (later - see ResetKeyToIndexRefusesToRewind)
             // position, it does reposition
             HssPrivateKeyParameters moved = new HssPrivateKeyParameters(lms, 4, 1 << sigParams.H);
 
             Assert.AreNotSame(lms, moved.GetRootKey(), "the reset failed to reposition to a different index");
-            Assert.AreEqual(4, moved.GetRootKey().GetIndex());
+            Assert.AreEqual(4, moved.GetRootKey().Index);
 
             // the Merkle tree is a function of I, the seed and the parameters and not of q, so the
             // repositioned key is entitled to the tree it was built from rather than a rebuild costing
@@ -1348,7 +1348,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             Assert.AreEqual(1 << sigParams.H, moved.GetRootKey().IndexLimit,
                 "repositioning narrowed the range of the key");
 
-            Assert.That(Arrays.AreEqual(rootT1, moved.GetPublicKey().LmsPublicKey.GetT1()),
+            Assert.That(Arrays.AreEqual(rootT1, moved.PublicKey.LmsPublicKey.GetT1()),
                 "repositioning changed the public key");
 
             // a signature from the wrapped key still verifies under the original public key
@@ -1358,7 +1358,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             byte[] sig = signer.GenerateSignature(msg);
 
             HssSigner verifier = new HssSigner();
-            verifier.Init(false, advanced.GetPublicKey());
+            verifier.Init(false, advanced.PublicKey);
             Assert.True(verifier.VerifySignature(msg, sig), "wrapped key produced a signature that does not verify");
         }
 
@@ -1384,14 +1384,14 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
                 HssPrivateKeyParameters hss = LmsTestUtilities.GenerateHssPrivateKey(
                     new HssKeyGenerationParameters(levels, new SecureRandom()));
-                HssPublicKeyParameters pub = hss.GetPublicKey();
+                HssPublicKeyParameters pub = hss.PublicKey;
 
                 ILmsContextBasedSigner signer = hss;
                 LmsContext context = signer.GenerateLmsContext();
                 context.BlockUpdate(msg, 0, msg.Length);
                 byte[] sig = signer.GenerateSignature(context);
 
-                Assert.AreEqual(1, hss.GetIndex(), "level " + level);
+                Assert.AreEqual(1, hss.Index, "level " + level);
                 Assert.AreEqual((uint)(level - 1), Pack.BE_To_UInt32(sig, 0), "Nspk at level " + level);
 
                 // verifies through the static API and through the signer
@@ -1407,7 +1407,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                 oneShot.Init(true, hss);
                 byte[] next = oneShot.GenerateSignature(msg);
                 Assert.AreEqual(sig.Length, next.Length, "level " + level);
-                Assert.AreEqual(2, hss.GetIndex(), "level " + level);
+                Assert.AreEqual(2, hss.Index, "level " + level);
             }
         }
 
@@ -1431,11 +1431,11 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             {
                 LmsTestUtilities.GenerateSign(lms, msg);
             }
-            Assert.AreEqual(3, lms.GetIndex());
+            Assert.AreEqual(3, lms.Index);
 
             Assert.Throws<ArgumentException>(() => new HssPrivateKeyParameters(lms, 2, twoToH));
-            Assert.AreEqual(3, new HssPrivateKeyParameters(lms, 3, twoToH).GetIndex());
-            Assert.AreEqual(4, new HssPrivateKeyParameters(lms, 4, twoToH).Keys[0].GetIndex());
+            Assert.AreEqual(3, new HssPrivateKeyParameters(lms, 3, twoToH).Index);
+            Assert.AreEqual(4, new HssPrivateKeyParameters(lms, 4, twoToH).Keys[0].Index);
 
             // two levels: the root is post-incremented past the child it signed, the bottom reads its q directly
             HssPrivateKeyParameters hss = LmsTestUtilities.GenerateHssPrivateKey(new HssKeyGenerationParameters(
@@ -1452,18 +1452,18 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             var keys = hss.Keys;
             var sig = hss.GetSig();
             long limit = (long)twoToH * twoToH;
-            Assert.AreEqual(2, keys[0].GetIndex());
-            Assert.AreEqual(1, keys[1].GetIndex());
+            Assert.AreEqual(2, keys[0].Index);
+            Assert.AreEqual(1, keys[1].Index);
 
             // back one leaf within the current bottom tree
             Assert.Throws<ArgumentException>(() => new HssPrivateKeyParameters(2, keys, sig, twoToH, limit));
             // back into the previous bottom tree, which the root has already signed and moved past
             Assert.Throws<ArgumentException>(() => new HssPrivateKeyParameters(2, keys, sig, 5, limit));
             // the position the keys are at, and one further on, are both fine
-            Assert.AreEqual(twoToH + 1, new HssPrivateKeyParameters(2, keys, sig, twoToH + 1, limit).GetIndex());
+            Assert.AreEqual(twoToH + 1, new HssPrivateKeyParameters(2, keys, sig, twoToH + 1, limit).Index);
             HssPrivateKeyParameters forward = new HssPrivateKeyParameters(2, keys, sig, twoToH + 8, limit);
-            Assert.AreEqual(8, forward.Keys[1].GetIndex());
-            Assert.True(LmsTestUtilities.VerifyHssSignature(hss.GetPublicKey(),
+            Assert.AreEqual(8, forward.Keys[1].Index);
+            Assert.True(LmsTestUtilities.VerifyHssSignature(hss.PublicKey,
                 LmsTestUtilities.GenerateHssSignature(forward, msg), msg));
         }
 
@@ -1482,7 +1482,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             HssPrivateKeyParameters hss = LmsTestUtilities.GenerateHssPrivateKey(new HssKeyGenerationParameters(
                 new LmsParameters[]{ LmsParameters.Create(sigParams, otsParams) }, new SecureRandom()));
-            HssPublicKeyParameters hssPub = hss.GetPublicKey();
+            HssPublicKeyParameters hssPub = hss.PublicKey;
             byte[] msg = Hex.Decode("48656c6c6f");
 
             LmsSigner lmsSigner = new LmsSigner();
@@ -1495,7 +1495,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             {
                 byte[] sig = lmsSigner.GenerateSignature(msg);
                 Assert.AreEqual(i, LmsSignature.GetInstance(sig).Q);
-                Assert.AreEqual(i + 1, hss.GetIndex(), "LmsSigner left the HSS index behind");
+                Assert.AreEqual(i + 1, hss.Index, "LmsSigner left the HSS index behind");
 
                 // an LMS signature, verifiable under either form of the public key
                 Assert.True(VerifyLms(hssPub.LmsPublicKey, sig, msg));
@@ -1513,8 +1513,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             // a shard taken now continues from the position the signatures reached
             HssPrivateKeyParameters shard = hss.ExtractKeyShard(3);
-            Assert.AreEqual(6, shard.GetIndex());
-            Assert.AreEqual(9, hss.GetIndex());
+            Assert.AreEqual(6, shard.Index);
+            Assert.AreEqual(9, hss.Index);
             Assert.AreEqual(6, LmsTestUtilities.GenerateHssSignature(shard, msg).Signature.Q);
             Assert.AreEqual(9, LmsTestUtilities.GenerateHssSignature(hss, msg).Signature.Q);
         }
@@ -1547,7 +1547,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             // the root signs the bottom key's public key, which advances the root's q to 1 - the position
             // ResetKeyToIndex expects of an intermediate level, so the key is kept as built
-            LmsSignature chain = LmsTestUtilities.GenerateSign(root, bottom.GetPublicKey().ToByteArray());
+            LmsSignature chain = LmsTestUtilities.GenerateSign(root, bottom.PublicKey.ToByteArray());
 
             HssPrivateKeyParameters hss = new HssPrivateKeyParameters(2,
                 new List<LmsPrivateKeyParameters> { root, bottom }, new List<LmsSignature> { chain }, 0,
@@ -1557,17 +1557,17 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             // the one signature the bottom key can give
             HssSignature first = LmsTestUtilities.GenerateHssSignature(hss, msg);
-            Assert.True(LmsTestUtilities.VerifyHssSignature(hss.GetPublicKey(), first, msg));
-            Assert.AreEqual(1, hss.GetIndex());
+            Assert.True(LmsTestUtilities.VerifyHssSignature(hss.PublicKey, first, msg));
+            Assert.AreEqual(1, hss.Index);
 
             // the next passes the range test but is refused by the bottom key's own claim
             Assert.Throws<ExhaustedPrivateKeyException>(() => LmsTestUtilities.GenerateHssSignature(hss, msg));
-            Assert.AreEqual(1, hss.GetIndex(), "a refused claim moved the HSS index");
-            Assert.AreEqual(1, hss.GetKey(1).GetIndex());
+            Assert.AreEqual(1, hss.Index, "a refused claim moved the HSS index");
+            Assert.AreEqual(1, hss.GetKey(1).Index);
 
             // and the key still encodes to something its own decoder accepts
             HssPrivateKeyParameters decoded = HssPrivateKeyParameters.GetInstance(hss.GetEncoded());
-            Assert.AreEqual(1, decoded.GetIndex());
+            Assert.AreEqual(1, decoded.Index);
 
             // contention sweep: signatures in flight, encodings taken and decoded throughout
             HssPrivateKeyParameters sweep = LmsTestUtilities.GenerateHssPrivateKey(new HssKeyGenerationParameters(
@@ -1577,7 +1577,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
                     LmsParameters.Create(sigParams, otsParams),
                 },
                 new SecureRandom()));
-            HssPublicKeyParameters sweepPub = sweep.GetPublicKey();
+            HssPublicKeyParameters sweepPub = sweep.PublicKey;
 
             int count = twoToH + 8; // crosses one bottom-key rotation
             HssSignature[] signatures = new HssSignature[count];
@@ -1627,7 +1627,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             Assert.Null(encoderFailure, "an encoding taken while a signature was in flight did not decode: "
                 + encoderFailure);
             Assert.That(snapshots, Is.GreaterThan(0));
-            Assert.AreEqual(count, sweep.GetIndex());
+            Assert.AreEqual(count, sweep.Index);
 
             var leavesUsed = new HashSet<string>();
             foreach (HssSignature signature in signatures)
@@ -1680,8 +1680,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             var keys = new List<LmsPrivateKeyParameters> { root, middle, bottom };
             var sig = new List<LmsSignature>
             {
-                LmsTestUtilities.GenerateSign(root, middle.GetPublicKey().ToByteArray()),
-                LmsTestUtilities.GenerateSign(middle, bottom.GetPublicKey().ToByteArray()),
+                LmsTestUtilities.GenerateSign(root, middle.PublicKey.ToByteArray()),
+                LmsTestUtilities.GenerateSign(middle, bottom.PublicKey.ToByteArray()),
             };
 
             long indexLimit = (long)topTwoToH * topTwoToH * bottomTwoToH;
@@ -1691,14 +1691,14 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             Assert.AreSame(bottom, hss.GetKey(2), "the key was built one signature short, so the bottom key is kept");
             AssertCoherent(hss.Keys, hss.GetSig());
 
-            HssPublicKeyParameters hssPub = hss.GetPublicKey();
+            HssPublicKeyParameters hssPub = hss.PublicKey;
 
             // the last signature of both lower trees; the next one has to replace them both
             HssSigner signer = new HssSigner();
             signer.Init(true, hss);
             Assert.True(Verify(hssPub, signer.GenerateSignature(msg), msg));
-            Assert.AreEqual(bottomTwoToH, bottom.GetIndex());
-            Assert.AreEqual(topTwoToH, middle.GetIndex());
+            Assert.AreEqual(bottomTwoToH, bottom.Index);
+            Assert.AreEqual(topTwoToH, middle.Index);
 
             Exception readerFailure = null;
             int checks = 0, running = 1;
@@ -1749,7 +1749,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             Assert.AreNotSame(bottom, hss.GetKey(2), "the bottom tree was not replaced");
             Assert.True(Verify(hssPub, nextSig, msg));
             AssertCoherent(hss.Keys, hss.GetSig());
-            Assert.AreEqual(index + 2, hss.GetIndex());
+            Assert.AreEqual(index + 2, hss.Index);
             Assert.AreEqual(hss, HssPrivateKeyParameters.GetInstance(hss.GetEncoded()));
         }
 
@@ -1764,8 +1764,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
             for (int i = 0; i < sig.Count; ++i)
             {
                 Assert.True(
-                    LmsTestUtilities.VerifySignature(keys[i].GetPublicKey(), sig[i],
-                        keys[i + 1].GetPublicKey().ToByteArray()),
+                    LmsTestUtilities.VerifySignature(keys[i].PublicKey, sig[i],
+                        keys[i + 1].PublicKey.ToByteArray()),
                     "chaining signature at level " + i + " does not verify under the level above");
             }
         }

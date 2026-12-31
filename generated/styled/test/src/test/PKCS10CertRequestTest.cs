@@ -112,7 +112,7 @@ namespace Org.BouncyCastle.Tests
                 Fail(sigName + ": Failed Verify check.");
             }
 
-            if (!req2.GetPublicKey().Equals(req1.GetPublicKey()))
+            if (!req2.PublicKey.Equals(req1.PublicKey))
             {
                 Fail(keyName + ": Failed public key check.");
             }
@@ -202,7 +202,7 @@ namespace Org.BouncyCastle.Tests
             byte[] b = req.CertificationRequestInfo.GetEncoded();
             sig.BlockUpdate(b, 0, b.Length);
 
-            if (!sig.VerifySignature(req.GetSignatureOctets()))
+            if (!sig.VerifySignature(req.SignatureOctets))
             {
                 Fail("signature not mapped correctly.");
             }
@@ -256,7 +256,7 @@ namespace Org.BouncyCastle.Tests
             byte[] b = req.CertificationRequestInfo.GetEncoded();
             sig.BlockUpdate(b, 0, b.Length);
 
-            if (!sig.VerifySignature(req.GetSignatureOctets()))
+            if (!sig.VerifySignature(req.SignatureOctets))
             {
                 Fail("signature not mapped correctly.");
             }
@@ -317,7 +317,7 @@ namespace Org.BouncyCastle.Tests
             byte[] encoded = req.CertificationRequestInfo.GetEncoded();
             sig.BlockUpdate(encoded, 0, encoded.Length);
 
-            if (!sig.VerifySignature(req.GetSignatureOctets()))
+            if (!sig.VerifySignature(req.SignatureOctets))
             {
                 Fail("signature not mapped correctly.");
             }

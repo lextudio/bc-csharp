@@ -24,13 +24,13 @@ using ThreefishEngine = Org.BouncyCastle.Crypto.Engines.ThreefishEngine;
 /// </remarks>
 public partial class SkeinMac : IMac {
 	/// <summary>256 bit block size - Skein MAC-256</summary>
-	public const int Skein256 = SkeinEngine.SKEIN_256;
+	public const int Skein256 = SkeinEngine.Skein256;
 
 	/// <summary>512 bit block size - Skein MAC-512</summary>
-	public const int Skein512 = SkeinEngine.SKEIN_512;
+	public const int Skein512 = SkeinEngine.Skein512;
 
 	/// <summary>1024 bit block size - Skein MAC-1024</summary>
-	public const int Skein1024 = SkeinEngine.SKEIN_1024;
+	public const int Skein1024 = SkeinEngine.Skein1024;
 
 	private SkeinEngine engine;
 
@@ -70,7 +70,7 @@ public partial class SkeinMac : IMac {
 		else {
 			throw new System.ArgumentException("Invalid parameter passed to Skein MAC init - " + @params.GetType().GetName());
 		}
-		if (skeinParameters.GetKey() == null) {
+		if (skeinParameters.Key == null) {
 			throw new System.ArgumentException("Skein MAC requires a key parameter.");
 		}
 		engine.Init(skeinParameters);

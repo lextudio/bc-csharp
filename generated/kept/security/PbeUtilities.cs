@@ -288,7 +288,7 @@ namespace Org.BouncyCastle.Security
         public static Asn1Encodable GenerateAlgorithmParameters(DerObjectIdentifier algorithmOid, byte[] salt,
             int iterationCount)
         {
-            return GenerateAlgorithmParameters(algorithmOid.GetID(), salt, iterationCount);
+            return GenerateAlgorithmParameters(algorithmOid.ID, salt, iterationCount);
         }
 
         /// <summary>Create the algorithm parameters structure for a password-based encryption algorithm.</summary>
@@ -352,7 +352,7 @@ namespace Org.BouncyCastle.Security
         public static ICipherParameters GenerateCipherParameters(DerObjectIdentifier algorithmOid, char[] password,
             Asn1Encodable pbeParameters)
         {
-            return GenerateCipherParameters(algorithmOid.GetID(), password, false, pbeParameters);
+            return GenerateCipherParameters(algorithmOid.ID, password, false, pbeParameters);
         }
 
         /// <summary>Derive the cipher parameters for a password-based encryption algorithm.</summary>
@@ -366,7 +366,7 @@ namespace Org.BouncyCastle.Security
         public static ICipherParameters GenerateCipherParameters(DerObjectIdentifier algorithmOid, char[] password,
             bool wrongPkcs12Zero, Asn1Encodable pbeParameters)
         {
-            return GenerateCipherParameters(algorithmOid.GetID(), password, wrongPkcs12Zero, pbeParameters);
+            return GenerateCipherParameters(algorithmOid.ID, password, wrongPkcs12Zero, pbeParameters);
         }
 
         /// <summary>Derive the cipher parameters for a password-based encryption algorithm.</summary>
@@ -374,7 +374,7 @@ namespace Org.BouncyCastle.Security
         /// <param name="password">The password.</param>
         /// <exception cref="SecurityUtilityException">The algorithm is not recognised.</exception>
         public static ICipherParameters GenerateCipherParameters(AlgorithmIdentifier algID, char[] password) =>
-            GenerateCipherParameters(algID.Algorithm.GetID(), password, false, algID.Parameters);
+            GenerateCipherParameters(algID.Algorithm.ID, password, false, algID.Parameters);
 
         /// <summary>Derive the cipher parameters for a password-based encryption algorithm.</summary>
         /// <param name="algID">The algorithm identifier, including its parameters.</param>
@@ -386,7 +386,7 @@ namespace Org.BouncyCastle.Security
         public static ICipherParameters GenerateCipherParameters(AlgorithmIdentifier algID, char[] password,
             bool wrongPkcs12Zero)
         {
-            return GenerateCipherParameters(algID.Algorithm.GetID(), password, wrongPkcs12Zero, algID.Parameters);
+            return GenerateCipherParameters(algID.Algorithm.ID, password, wrongPkcs12Zero, algID.Parameters);
         }
 
         /// <summary>Derive the cipher parameters for a password-based encryption algorithm.</summary>
@@ -425,7 +425,7 @@ namespace Org.BouncyCastle.Security
             if (IsPkcs12(mechanism))
             {
                 Pkcs12PbeParams pbeParams = Pkcs12PbeParams.GetInstance(pbeParameters);
-                salt = pbeParams.IV.GetOctets();
+                salt = pbeParams.IV.Octets;
                 iterationCount = Pkcs12Utilities.ValidateIterations(pbeParams.IterationsObject);
                 keyBytes = PbeParametersGenerator.Pkcs12PasswordToBytes(password, wrongPkcs12Zero);
             }
@@ -436,7 +436,7 @@ namespace Org.BouncyCastle.Security
             else
             {
                 PbeParameter pbeParams = PbeParameter.GetInstance(pbeParameters);
-                salt = pbeParams.Salt.GetOctets();
+                salt = pbeParams.Salt.Octets;
                 iterationCount = CheckPbeIterationCount(pbeParams.IterationCountObject);
                 keyBytes = PbeParametersGenerator.Pkcs5PasswordToBytes(password);
             }
@@ -468,7 +468,7 @@ namespace Org.BouncyCastle.Security
                 }
                 else
                 {
-                    iv = Asn1OctetString.GetInstance(encParams).GetOctets();
+                    iv = Asn1OctetString.GetInstance(encParams).Octets;
                 }
 
                 salt = pbeParams.GetSalt();
@@ -480,7 +480,7 @@ namespace Org.BouncyCastle.Security
                 PbeParametersGenerator gen = MakePbeGenerator(
                     AlgorithmType[mechanism], digest, keyBytes, salt, iterationCount);
 
-                parameters = gen.GenerateDerivedParameters(encOid.GetID(), keyLength);
+                parameters = gen.GenerateDerivedParameters(encOid.ID, keyLength);
 
                 if (iv != null)
                 {
@@ -625,13 +625,13 @@ namespace Org.BouncyCastle.Security
 
         /// <summary>Create the cipher or MAC engine used by a password-based encryption algorithm.</summary>
         /// <param name="algorithmOid">The algorithm's object identifier.</param>
-        public static object CreateEngine(DerObjectIdentifier algorithmOid) => CreateEngine(algorithmOid.GetID());
+        public static object CreateEngine(DerObjectIdentifier algorithmOid) => CreateEngine(algorithmOid.ID);
 
         /// <summary>Create the cipher or MAC engine used by a password-based encryption algorithm.</summary>
         /// <param name="algID">The algorithm identifier, including its parameters.</param>
         public static object CreateEngine(AlgorithmIdentifier algID)
         {
-            string algorithm = algID.Algorithm.GetID();
+            string algorithm = algID.Algorithm.ID;
 
             if (IsPkcs5Scheme2(algorithm))
             {
@@ -685,7 +685,7 @@ namespace Org.BouncyCastle.Security
         /// <param name="oid">The algorithm's object identifier.</param>
         /// <returns>The name, or null if the identifier is not recognised.</returns>
         public static string GetEncodingName(DerObjectIdentifier oid) =>
-            CollectionUtilities.GetValueOrNull(Algorithms, oid.GetID());
+            CollectionUtilities.GetValueOrNull(Algorithms, oid.ID);
 
         internal static int CheckPbeIterationCount(DerInteger iterationCountObject)
         {
@@ -734,7 +734,7 @@ namespace Org.BouncyCastle.Security
             // holds even where the engine would take other sizes (AES-256-CBC with a 16-octet key, 2-key DES-EDE3):
             // the OID names the algorithm, and a key length must not silently change it.
             bool valid;
-            switch (GeneratorUtilities.GetCanonicalKeyGeneratorAlgorithm(encOid.GetID()))
+            switch (GeneratorUtilities.GetCanonicalKeyGeneratorAlgorithm(encOid.ID))
             {
             case "BLOWFISH":
                 valid = keyLength >= 4 && keyLength <= 56;

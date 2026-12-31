@@ -18,7 +18,9 @@ public partial class LmsKeyGenerationParameters : KeyGenerationParameters {
 		this.lmsParameters = lmsParameters;
 	}
 
-	public virtual LmsParameters GetParameters() {
-		return lmsParameters;
+	public virtual LmsParameters Parameters {
+		get {
+			return lmsParameters;
+		}
 	}
 }

@@ -73,7 +73,7 @@ internal partial class MLKem : Kem {
 		}
 		byte[] seed = Kem.LabeledDeriveSHAKE256(kemId, ikm, "DeriveKeyPair", null, Nsk);
 		MLKemPrivateKeyParameters sk = new MLKemPrivateKeyParameters(parameters, seed);
-		return new AsymmetricCipherKeyPair(sk.GetPublicKey(), sk);
+		return new AsymmetricCipherKeyPair(sk.PublicKey, sk);
 	}
 
 	protected internal override byte[][] Encap(AsymmetricKeyParameter recipientPublicKey) {
@@ -114,7 +114,7 @@ internal partial class MLKem : Kem {
 	}
 
 	public override byte[] SerializePublicKey(AsymmetricKeyParameter publicKey) {
-		return CheckPublicKey(publicKey).GetEncoded();
+		return CheckPublicKey(publicKey).Encoded;
 	}
 
 	public override byte[] SerializePrivateKey(AsymmetricKeyParameter key) {
@@ -148,7 +148,7 @@ internal partial class MLKem : Kem {
 		}
 		MLKemPrivateKeyParameters sk = new MLKemPrivateKeyParameters(parameters, skEncoded, pubParam);
 		if (pubParam == null) {
-			pubParam = sk.GetPublicKey();
+			pubParam = sk.PublicKey;
 		}
 		return new AsymmetricCipherKeyPair(pubParam, sk);
 	}

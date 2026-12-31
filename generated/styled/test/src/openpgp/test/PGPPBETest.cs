@@ -71,7 +71,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 				Fail("wrong modification time in packet: " + ld.ModificationTime + " vs " + ModificationTime);
 			}
 
-			Stream unc = ld.GetInputStream();
+			Stream unc = ld.InputStream;
 			byte[] bytes = Streams.ReadAll(unc);
 
 			if (pbe.IsIntegrityProtected && !pbe.Verify())
@@ -109,7 +109,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 				Fail("wrong modification time in packet: " + ld.ModificationTime.Ticks + " " + ModificationTime.Ticks);
 			}
 
-			Stream unc = ld.GetInputStream();
+			Stream unc = ld.InputStream;
 			byte[] buf = new byte[1024];
 
 			int len;
@@ -298,7 +298,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
 			PgpLiteralData ld = (PgpLiteralData) pgpFact.NextPgpObject();
 
-			Stream unc = ld.GetInputStream();
+			Stream unc = ld.InputStream;
 			byte[] bytes = Streams.ReadAll(unc);
 
 			if (!AreEqual(bytes, Hex.Decode("5361742031302e30322e30370d0a")))

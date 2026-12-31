@@ -17,13 +17,13 @@ public partial class NtruPlusKemGenerator : IEncapsulatedSecretGenerator {
 
 	public virtual ISecretWithEncapsulation GenerateEncapsulated(AsymmetricKeyParameter recipientKey) {
 		NtruPlusPublicKeyParameters key = (NtruPlusPublicKeyParameters)recipientKey;
-		NtruPlusParameters @params = key.GetParameters();
+		NtruPlusParameters @params = key.Parameters;
 		byte[] ct = new byte[@params.CiphertextBytes];
 		byte[] ss = new byte[NtruPlusEngine.SSBytes];
 		NtruPlusEngine engine = new NtruPlusEngine(@params);
 		byte[] coins = new byte[@params.N >> 3];
 		sr.NextBytes(coins);
-		if (engine.Crypto_kem_enc_derand(ct, 0, ss, 0, key.GetEncoded(), 0, coins, 0) != 0) {
+		if (engine.Crypto_kem_enc_derand(ct, 0, ss, 0, key.Encoded, 0, coins, 0) != 0) {
 			throw new System.ArgumentException("invalid public key");
 		}
 		return new SecretWithEncapsulationImpl(ss, ct);

@@ -8,6 +8,6 @@ namespace Org.BouncyCastle.Bcpg.Sig
     {
 
         /// <summary>Return the key ID.</summary>
-        public long GetKeyID() => FingerprintUtilities.ReadKeyID(Data, 0);
+        public long KeyID => FingerprintUtilities.ReadKeyID(Data, 0);
     }
 }

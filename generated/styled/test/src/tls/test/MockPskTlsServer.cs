@@ -92,7 +92,7 @@ namespace Org.BouncyCastle.Tls.Tests
             base.GetServerExtensionsForConnection(serverExtensions);
         }
 
-        protected override ITlsCredentialedDecryptor GetRsaEncryptionCredentials() =>
+        protected override ITlsCredentialedDecryptor RsaEncryptionCredentials =>
             TlsTestUtilities.LoadServerEncryptionCredentials(m_context);
 
         /// <summary>Knows the one test client identity.</summary>

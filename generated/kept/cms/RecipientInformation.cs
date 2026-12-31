@@ -42,7 +42,7 @@ namespace Org.BouncyCastle.Cms
         public AlgorithmIdentifier KeyEncryptionAlgorithmID => keyEncAlg;
 
         /// <summary>Return the object identifier for the key encryption algorithm.</summary>
-        public string KeyEncryptionAlgOid => keyEncAlg.Algorithm.GetID();
+        public string KeyEncryptionAlgOid => keyEncAlg.Algorithm.ID;
 
         /// <summary>
         /// Return the ASN.1 encoded key encryption algorithm parameters, or null if there aren't any.

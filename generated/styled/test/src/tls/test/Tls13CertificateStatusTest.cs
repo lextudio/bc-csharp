@@ -422,7 +422,7 @@ namespace Org.BouncyCastle.Tls.Tests
 
             Assert.AreEqual(CertificateStatusType.ocsp, certificateStatus.StatusType);
 
-            return Strings.FromByteArray(certificateStatus.OcspResponse.ResponseBytes.Response.GetOctets());
+            return Strings.FromByteArray(certificateStatus.OcspResponse.ResponseBytes.Response.Octets);
         }
 
         /// <summary>
@@ -447,7 +447,7 @@ namespace Org.BouncyCastle.Tls.Tests
 
             OcspResponse ocspResponse = OcspResponse.GetInstance(Arrays.CopySegment(extensionData, 4, length));
 
-            return Strings.FromByteArray(ocspResponse.ResponseBytes.Response.GetOctets());
+            return Strings.FromByteArray(ocspResponse.ResponseBytes.Response.Octets);
         }
 
         /// <summary>
@@ -486,7 +486,7 @@ namespace Org.BouncyCastle.Tls.Tests
             AsymmetricKeyParameter caPrivateKey = TlsTestUtilities.LoadBcPrivateKeyResource(CAKeyResource);
             X509Certificate certificate = generator.Generate(new Asn1SignatureFactory("SHA256WithRSA", caPrivateKey));
 
-            return crypto.CreateCertificate(certificate.GetEncoded());
+            return crypto.CreateCertificate(certificate.Encoded);
         }
 
         private static Certificate ReplaceEndEntity(Certificate certificate, ITlsCertificate endEntity)

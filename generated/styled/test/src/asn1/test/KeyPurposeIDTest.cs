@@ -39,11 +39,11 @@ namespace Org.BouncyCastle.Asn1.Tests
         public void CheckKeyPurposeID(KeyPurposeID keyPurposeID)
         {
             var expectedID = KeyPurposeIDMap[keyPurposeID];
-            Assert.AreEqual(expectedID, keyPurposeID.GetID(), $"wrong ID for KeyPurposeID: {expectedID}");
+            Assert.AreEqual(expectedID, keyPurposeID.ID, $"wrong ID for KeyPurposeID: {expectedID}");
 
             // NOTE: Round-trip to DerObjectIdentifier because we are trying to remove subclassing KeyPurposeID
             DerObjectIdentifier recoveredOid = DerObjectIdentifier.GetInstance(keyPurposeID.GetEncoded());
-            Assert.AreEqual(expectedID, recoveredOid.GetID(), $"KeyPurposeID did not round-trip: {expectedID}");
+            Assert.AreEqual(expectedID, recoveredOid.ID, $"KeyPurposeID did not round-trip: {expectedID}");
         }
     }
 }

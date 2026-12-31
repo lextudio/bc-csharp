@@ -27,11 +27,15 @@ public partial class XdhuPublicParameters : ICipherParameters {
 		this.ephemeralPublicKey = ephemeralPublicKey;
 	}
 
-	public virtual AsymmetricKeyParameter GetStaticPublicKey() {
-		return staticPublicKey;
+	public virtual AsymmetricKeyParameter StaticPublicKey {
+		get {
+			return staticPublicKey;
+		}
 	}
 
-	public virtual AsymmetricKeyParameter GetEphemeralPublicKey() {
-		return ephemeralPublicKey;
+	public virtual AsymmetricKeyParameter EphemeralPublicKey {
+		get {
+			return ephemeralPublicKey;
+		}
 	}
 }

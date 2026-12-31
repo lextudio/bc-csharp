@@ -123,7 +123,7 @@ namespace Org.BouncyCastle.Asn1.Sec
         public DerBitString PublicKey => m_publicKey;
 
         /// <summary>Return the key.</summary>
-        public virtual BigInteger GetKey() => BigIntegers.FromUnsignedByteArray(m_privateKey.GetOctets());
+        public virtual BigInteger Key => BigIntegers.FromUnsignedByteArray(m_privateKey.Octets);
 
         /// <summary>Return the public key.</summary>
         [Obsolete("Use 'PublicKey' instead")]

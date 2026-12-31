@@ -152,7 +152,7 @@ internal partial class Utils {
 	}
 
 	internal static string Sphincs256LookupTreeAlgName(Sphincs256KeyParams keyParams) {
-		AlgorithmIdentifier treeDigest = keyParams.GetTreeDigest();
+		AlgorithmIdentifier treeDigest = keyParams.TreeDigest;
 		if (treeDigest.Algorithm.Equals(SPHINCS_SHA3_256.Algorithm)) {
 			return SphincsKeyParameters.Sha3_256;
 		}

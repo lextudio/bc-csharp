@@ -53,7 +53,7 @@ public partial class Gost3412_2015Engine : IBlockCipher {
 
 	private static readonly long[][] inverseLST1;
 
-	protected const int BLOCK_SIZE = 16;
+	protected const int BlockSize = 16;
 
 	private int KEY_LENGTH = 32;
 
@@ -102,7 +102,7 @@ public partial class Gost3412_2015Engine : IBlockCipher {
 	}
 
 	public virtual int GetBlockSize() {
-		return BLOCK_SIZE;
+		return BlockSize;
 	}
 
 	public virtual void Init(bool forEncryption, ICipherParameters @params) {
@@ -166,19 +166,19 @@ public partial class Gost3412_2015Engine : IBlockCipher {
 		if (subKeys == null) {
 			throw new System.InvalidOperationException("GOST3412_2015 engine not initialised");
 		}
-		if ((inOff + BLOCK_SIZE) > @in.Length) {
+		if ((inOff + BlockSize) > @in.Length) {
 			throw new DataLengthException("input buffer too short");
 		}
-		if ((outOff + BLOCK_SIZE) > @out.Length) {
+		if ((outOff + BlockSize) > @out.Length) {
 			throw new OutputLengthException("output buffer too short");
 		}
 		GOST3412_2015Func(@in, inOff, @out, outOff);
-		return BLOCK_SIZE;
+		return BlockSize;
 	}
 
 	private void GOST3412_2015Func(byte[] @in, int inOff, byte[] @out, int outOff) {
-		byte[] block = new byte[BLOCK_SIZE];
-		JavaSystem.Arraycopy(@in, inOff, block, 0, BLOCK_SIZE);
+		byte[] block = new byte[BlockSize];
+		JavaSystem.Arraycopy(@in, inOff, block, 0, BlockSize);
 		if (forEncryption) {
 			for (int i = 0; i < 9; i++) {
 				X(block, subKeys[i]);
@@ -199,7 +199,7 @@ public partial class Gost3412_2015Engine : IBlockCipher {
 			InverseS(block);
 			X(block, subKeys[0]);
 		}
-		JavaSystem.Arraycopy(block, 0, @out, outOff, BLOCK_SIZE);
+		JavaSystem.Arraycopy(block, 0, @out, outOff, BlockSize);
 	}
 
 	private byte[] LSX(byte[] k, byte[] a) {

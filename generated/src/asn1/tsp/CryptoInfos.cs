@@ -35,12 +35,14 @@ public partial class CryptoInfos : Asn1Encodable {
 		attributes = new DerSequence(attrs);
 	}
 
-	public virtual Attribute[] GetAttributes() {
-		Attribute[] rv = new Attribute[attributes.Count];
-		for (int i = 0; i != rv.Length; i++) {
-			rv[i] = Attribute.GetInstance(attributes.GetObjectAt(i));
+	public virtual Attribute[] Attributes {
+		get {
+			Attribute[] rv = new Attribute[attributes.Count];
+			for (int i = 0; i != rv.Length; i++) {
+				rv[i] = Attribute.GetInstance(attributes.GetObjectAt(i));
+			}
+			return rv;
 		}
-		return rv;
 	}
 
 	public override Asn1Object ToAsn1Object() {

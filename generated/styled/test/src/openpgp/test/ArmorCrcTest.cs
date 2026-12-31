@@ -67,7 +67,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpObjectFactory objectFactory = new PgpObjectFactory(armorIn);
             PgpLiteralData literalData = (PgpLiteralData)objectFactory.NextPgpObject();
-            using (Stream litIn = literalData.GetDataStream())
+            using (Stream litIn = literalData.DataStream)
             {
                 Streams.PipeAll(litIn, bOut);
             }

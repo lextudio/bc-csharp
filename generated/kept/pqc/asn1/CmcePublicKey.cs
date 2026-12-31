@@ -89,7 +89,7 @@ namespace Org.BouncyCastle.Pqc.Asn1
         }
 
         /// <summary>Gets the t.</summary>
-        public byte[] T => Arrays.Clone(m_t.GetOctets());
+        public byte[] T => Arrays.Clone(m_t.Octets);
 
         /// <summary>Convert this object to an ASN.1 primitive.</summary>
         /// <returns>The ASN.1 object.</returns>

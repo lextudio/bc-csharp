@@ -20,10 +20,10 @@ namespace Org.BouncyCastle.Cert.Tests
         [Test]
         public void OidValues()
         {
-            Assert.AreEqual("1.3.6.1.5.5.7.1.36", IX509ObjectIdentifiers.id_pe_relatedCert.GetID());
-            Assert.AreEqual("1.3.6.1.5.5.7.1.36", X509Extensions.RelatedCertificate.GetID());
+            Assert.AreEqual("1.3.6.1.5.5.7.1.36", IX509ObjectIdentifiers.id_pe_relatedCert.ID);
+            Assert.AreEqual("1.3.6.1.5.5.7.1.36", X509Extensions.RelatedCertificate.ID);
             Assert.AreEqual(IX509ObjectIdentifiers.id_pe_relatedCert, X509Extensions.RelatedCertificate);
-            Assert.AreEqual("1.2.840.113549.1.9.16.2.60", IPkcsObjectIdentifiers.IdAARelatedCertRequest.GetID());
+            Assert.AreEqual("1.2.840.113549.1.9.16.2.60", IPkcsObjectIdentifiers.IdAARelatedCertRequest.ID);
         }
 
         // =====================================================================

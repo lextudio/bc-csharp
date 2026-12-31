@@ -17,7 +17,7 @@ public partial class FrodoKemPrivateKeyParameters : FrodoKemKeyParameters, Destr
 		}
 		this.privateKey = Arrays.Clone(privateKey);
 		// the private key is s || pk || S^T || pkh, with s the length of a session key
-		this.hashCode = FrodoKemPublicKeyParameters.HashCode(@params, this.privateKey, @params.GetSessionKeySize() / 8);
+		this.hashCode = FrodoKemPublicKeyParameters.HashCode(@params, this.privateKey, @params.SessionKeySize / 8);
 	}
 
 	/// <summary>Compare this key with another in constant time. A destroyed key is only equal to itself.</summary>
@@ -31,7 +31,7 @@ public partial class FrodoKemPrivateKeyParameters : FrodoKemKeyParameters, Destr
 		}
 		if (o is FrodoKemPrivateKeyParameters) {
 			FrodoKemPrivateKeyParameters other = (FrodoKemPrivateKeyParameters)o;
-			if (destroyed || other.destroyed || GetParameters() != other.GetParameters()) {
+			if (destroyed || other.destroyed || this.Parameters != other.Parameters) {
 				return false;
 			}
 			return Arrays.ConstantTimeAreEqual(privateKey, other.privateKey);
@@ -47,8 +47,10 @@ public partial class FrodoKemPrivateKeyParameters : FrodoKemKeyParameters, Destr
 		return hashCode;
 	}
 
-	public virtual byte[] GetEncoded() {
-		return CloneWithCheck(privateKey);
+	public virtual byte[] Encoded {
+		get {
+			return CloneWithCheck(privateKey);
+		}
 	}
 
 	/// <summary>Zeroize the secret key material held by this object.</summary>

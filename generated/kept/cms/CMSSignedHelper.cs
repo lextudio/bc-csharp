@@ -265,7 +265,7 @@ namespace Org.BouncyCastle.Cms
             if (m_digestAlgs.TryGetValue(digestOid, out var name))
                 return name;
 
-            return digestOid.GetID();
+            return digestOid.ID;
         }
 
         internal static AlgorithmIdentifier GetSigAlgID(DerObjectIdentifier sigAlgOid, Asn1Encodable sigAlgParams)
@@ -286,7 +286,7 @@ namespace Org.BouncyCastle.Cms
             if (m_encryptionAlgs.TryGetValue(encryptionOid, out var name))
                 return name;
 
-            return encryptionOid.GetID();
+            return encryptionOid.ID;
         }
 
         internal static IDigest GetDigestInstance(string algorithm) => DigestUtilities.GetDigest(algorithm);

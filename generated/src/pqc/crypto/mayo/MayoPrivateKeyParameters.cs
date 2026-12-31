@@ -46,10 +46,10 @@ public partial class MayoPrivateKeyParameters : MayoKeyParameters {
 			throw new System.ArgumentException("'seed_sk' has invalid length");
 		}
 		if (publicKey != null && checkPublicKey) {
-			if (publicKey.GetParameters() != @params) {
+			if (publicKey.Parameters != @params) {
 				throw new System.ArgumentException("'publicKey' is of another parameter set");
 			}
-			if (!Arrays.ConstantTimeAreEqual(MayoKeyPairGenerator.DerivePublicKey(@params, seed_sk), publicKey.GetEncoded())) {
+			if (!Arrays.ConstantTimeAreEqual(MayoKeyPairGenerator.DerivePublicKey(@params, seed_sk), publicKey.Encoded)) {
 				throw new System.ArgumentException("'publicKey' is not the public key of 'seed_sk'");
 			}
 		}
@@ -57,27 +57,33 @@ public partial class MayoPrivateKeyParameters : MayoKeyParameters {
 		this.publicKey = publicKey;
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(seed_sk);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(seed_sk);
+		}
 	}
 
-	/// <summary>The private key's seed, the same bytes as <see cref="MayoPrivateKeyParameters.GetEncoded"/>.</summary>
-	public virtual byte[] GetSeedSk() {
-		return GetEncoded();
+	/// <summary>The private key's seed, the same bytes as <see cref="MayoPrivateKeyParameters.Encoded"/>.</summary>
+	public virtual byte[] SeedSk {
+		get {
+			return Encoded;
+		}
 	}
 
 	/// <summary>
 	/// Return the public key of this private key: the one it was constructed with, or else the one
 	/// its seed gives, which takes about as long to derive as a key pair takes to generate.
 	/// </summary>
-	/// <returns>the public key of this private key.</returns>
-	public virtual MayoPublicKeyParameters GetPublicKeyParameters() {
-		lock (this) {
-			if (publicKey == null) {
-				MayoParameters @params = GetParameters();
-				publicKey = new MayoPublicKeyParameters(@params, MayoKeyPairGenerator.DerivePublicKey(@params, seed_sk));
+	/// <value>the public key of this private key.</value>
+	public virtual MayoPublicKeyParameters PublicKeyParameters {
+		get {
+			lock (this) {
+				if (publicKey == null) {
+					MayoParameters @params = Parameters;
+					publicKey = new MayoPublicKeyParameters(@params, MayoKeyPairGenerator.DerivePublicKey(@params, seed_sk));
+				}
+				return publicKey;
 			}
-			return publicKey;
 		}
 	}
 }

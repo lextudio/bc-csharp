@@ -335,7 +335,7 @@ public partial class ArmoredOutputStream : OutputStream {
 				tag = (b & 0x3f) >> 2;
 			}
 			switch (tag) {
-			case IPacketTags.PUBLIC_KEY:
+			case IPacketTags.PublicKey:
 				type = "PUBLIC KEY BLOCK";
 				break;
 			case IPacketTags.SecretKey:

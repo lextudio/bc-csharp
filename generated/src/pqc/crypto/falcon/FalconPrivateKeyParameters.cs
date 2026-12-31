@@ -63,8 +63,10 @@ public partial class FalconPrivateKeyParameters : FalconKeyParameters {
 		return hc;
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Concatenate(f, g, F);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Concatenate(f, g, F);
+		}
 	}
 
 	/// <summary>Return the encoded public key for this private key.</summary>
@@ -76,25 +78,29 @@ public partial class FalconPrivateKeyParameters : FalconKeyParameters {
 	/// key h is recomputed from the private polynomials (h = g * f-1
 	/// mod (q, xn+1)) (github #2297).
 	/// </remarks>
-	public virtual byte[] GetPublicKey() {
-		return (pk == null || pk.Length == 0) ? DerivePublicKey() : Arrays.Clone(pk);
+	public virtual byte[] PublicKey {
+		get {
+			return (pk == null || pk.Length == 0) ? DerivePublicKey() : Arrays.Clone(pk);
+		}
 	}
 
 	/// <summary>
 	/// Return the matching <see cref="FalconPublicKeyParameters"/> for this private
 	/// key, mirroring <c>MLDSAPrivateKeyParameters.getPublicKeyParameters()</c>.
 	/// Lets wallet / HSM code recover the public key from a stored private key
-	/// without re-running keygen; see <see cref="FalconPrivateKeyParameters.GetPublicKey"/> for how the key is
+	/// without re-running keygen; see <see cref="FalconPrivateKeyParameters.PublicKey"/> for how the key is
 	/// recovered when no public key bytes were retained (github #2297).
 	/// </summary>
-	public virtual FalconPublicKeyParameters GetPublicKeyParameters() {
-		return new FalconPublicKeyParameters(Parameters, GetPublicKey());
+	public virtual FalconPublicKeyParameters PublicKeyParameters {
+		get {
+			return new FalconPublicKeyParameters(Parameters, PublicKey);
+		}
 	}
 
 	/// <summary>
 	/// Recompute the encoded public key (h = g * f^-1 mod (q, x^n+1)) from the
 	/// private polynomials, for the case where no encoded public key was
-	/// retained. The returned bytes match <see cref="FalconPrivateKeyParameters.GetPublicKey"/> of a freshly
+	/// retained. The returned bytes match <see cref="FalconPrivateKeyParameters.PublicKey"/> of a freshly
 	/// generated key.
 	/// </summary>
 	/// <remarks>
@@ -131,8 +137,10 @@ public partial class FalconPrivateKeyParameters : FalconKeyParameters {
 		}
 	}
 
-	public virtual byte[] GetG() {
-		return Arrays.Clone(g);
+	public virtual byte[] G {
+		get {
+			return Arrays.Clone(g);
+		}
 	}
 
 	public virtual byte[] SpolyBigF {

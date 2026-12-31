@@ -69,7 +69,7 @@ public partial class SakkekemsGenerator : IEncapsulatedSecretGenerator {
 		BigInteger p = keyParameters.Prime;
 		BigInteger q = keyParameters.Q;
 		BigInteger g = keyParameters.G;
-		int n = keyParameters.GetN();
+		int n = keyParameters.N;
 		ECCurve curve = keyParameters.Curve;
 		ECPoint P = keyParameters.Point;
 		IDigest digest = keyParameters.Digest;

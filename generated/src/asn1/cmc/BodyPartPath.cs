@@ -43,8 +43,10 @@ public partial class BodyPartPath : Asn1Encodable {
 		this.bodyPartIDs = Utils.ToBodyPartIDArray(seq);
 	}
 
-	public virtual BodyPartID[] GetBodyPartIDs() {
-		return Utils.Clone(bodyPartIDs);
+	public virtual BodyPartID[] BodyPartIDs {
+		get {
+			return Utils.Clone(bodyPartIDs);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

@@ -73,7 +73,7 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Return the object identifier for the content-encryption algorithm.</summary>
         // TODO[api] Return the OID itself
-        public string EncryptionAlgOid => EncryptionAlgorithmID.Algorithm.GetID();
+        public string EncryptionAlgOid => EncryptionAlgorithmID.Algorithm.ID;
 
         /// <summary>Returns a store of the intended recipients for this message.</summary>
         public RecipientInformationStore RecipientInfos => m_recipientInfoStore;

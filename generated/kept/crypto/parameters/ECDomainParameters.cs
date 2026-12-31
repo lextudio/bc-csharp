@@ -75,7 +75,7 @@ namespace Org.BouncyCastle.Crypto.Parameters
         /// <summary>Create a new <see cref="ECDomainParameters"/>.</summary>
         /// <param name="x9">The x 9.</param>
         public ECDomainParameters(X9ECParameters x9)
-            : this(x9.Curve, x9.G, x9.N, x9.H, x9.GetSeed())
+            : this(x9.Curve, x9.G, x9.N, x9.H, x9.Seed)
         {
         }
 

@@ -23,12 +23,12 @@ namespace Org.BouncyCastle.Crypto.Utilities
                 return GetNamedDomainParameters(dstuParams.NamedCurve);
 
             Dstu4145ECBinary ecBinary = dstuParams.ECBinary;
-            BigInteger b = new BigInteger(1, ecBinary.B.GetOctets(), bigEndian);
+            BigInteger b = new BigInteger(1, ecBinary.B.Octets, bigEndian);
 
             Dstu4145BinaryField field = ecBinary.Field;
             ECCurve curve = new F2mCurve(field.M, field.K, field.J, field.L, ecBinary.A.Value, b, null, null);
 
-            ECPoint g = Dstu4145PointEncoder.DecodePoint(curve, ecBinary.BP.GetOctets(), bigEndian);
+            ECPoint g = Dstu4145PointEncoder.DecodePoint(curve, ecBinary.BP.Octets, bigEndian);
             return new ECDomainParameters(curve, g, ecBinary.N.Value);
         }
 
@@ -38,7 +38,7 @@ namespace Org.BouncyCastle.Crypto.Utilities
         internal static ECDomainParameters GetNamedDomainParameters(DerObjectIdentifier namedCurve)
         {
             ECDomainParameters domainParameters = Dstu4145NamedCurves.GetByOid(namedCurve)
-                ?? throw new ArgumentException("unknown DSTU 4145 named curve: " + namedCurve.GetID());
+                ?? throw new ArgumentException("unknown DSTU 4145 named curve: " + namedCurve.ID);
 
             CheckBinaryCurve(domainParameters.Curve);
 

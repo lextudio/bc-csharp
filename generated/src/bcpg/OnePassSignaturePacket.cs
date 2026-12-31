@@ -134,9 +134,11 @@ public partial class OnePassSignaturePacket : ContainedPacket {
 	}
 
 	/// <summary>Return the packet version.</summary>
-	/// <returns>version</returns>
-	public virtual int GetVersion() {
-		return version;
+	/// <value>version</value>
+	public virtual int Version {
+		get {
+			return version;
+		}
 	}
 
 	/// <summary>Return the signature type.</summary>
@@ -186,9 +188,11 @@ public partial class OnePassSignaturePacket : ContainedPacket {
 	/// Return the salt used in the signature.
 	/// Only for version 6 packets.
 	/// </summary>
-	/// <returns>salt</returns>
-	public virtual byte[] GetSalt() {
-		return Arrays.Clone(salt);
+	/// <value>salt</value>
+	public virtual byte[] Salt {
+		get {
+			return Arrays.Clone(salt);
+		}
 	}
 
 	/// <summary>

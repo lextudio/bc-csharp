@@ -74,15 +74,21 @@ public sealed partial class XmssPublicKeyParameters : XmssKeyParameters, IEncoda
 		return XmssPublicKeyCodec.Encode(oid, root, publicSeed);
 	}
 
-	public byte[] GetRoot() {
-		return Arrays.Clone(root);
+	public byte[] Root {
+		get {
+			return Arrays.Clone(root);
+		}
 	}
 
-	public byte[] GetPublicSeed() {
-		return Arrays.Clone(publicSeed);
+	public byte[] PublicSeed {
+		get {
+			return Arrays.Clone(publicSeed);
+		}
 	}
 
-	public XmssParameters GetParameters() {
-		return @params;
+	public XmssParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

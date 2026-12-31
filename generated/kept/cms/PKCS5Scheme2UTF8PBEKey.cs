@@ -52,7 +52,7 @@ namespace Org.BouncyCastle.Cms
                 iterationCount);
 
             return (KeyParameter) gen.GenerateDerivedParameters(
-                algorithmOid.GetID(),
+                algorithmOid.ID,
                 CmsEnvelopedHelper.GetKeySize(algorithmOid));
         }
     }

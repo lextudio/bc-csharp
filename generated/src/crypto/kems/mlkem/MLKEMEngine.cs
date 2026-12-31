@@ -48,10 +48,10 @@ public partial class MLKemEngine {
 
 	private readonly int CipherTextBytes_;
 
-	private static readonly MLKemEngine[] engines = new MLKemEngine[] { new MLKemEngine(MLKemParameters.ml_kem_512.GetK()), new MLKemEngine(MLKemParameters.ml_kem_768.GetK()), new MLKemEngine(MLKemParameters.ml_kem_1024.GetK()) };
+	private static readonly MLKemEngine[] engines = new MLKemEngine[] { new MLKemEngine(MLKemParameters.ml_kem_512.K), new MLKemEngine(MLKemParameters.ml_kem_768.K), new MLKemEngine(MLKemParameters.ml_kem_1024.K) };
 
 	public static MLKemEngine GetInstance(MLKemParameters mlkemParameters) {
-		return engines[mlkemParameters.GetK() - 2];
+		return engines[mlkemParameters.K - 2];
 	}
 
 	private MLKemEngine(int k) {
@@ -197,7 +197,7 @@ public partial class MLKemEngine {
 	}
 
 	public virtual byte[][] KemEncrypt(MLKemPublicKeyParameters publicKey, byte[] randBytes) {
-		byte[] encapKey = publicKey.GetEncoded();
+		byte[] encapKey = publicKey.Encoded;
 		byte[] buf = new byte[2 * SymBytes];
 		byte[] kr = new byte[2 * SymBytes];
 		JavaSystem.Arraycopy(randBytes, 0, buf, 0, SymBytes);
@@ -219,7 +219,7 @@ public partial class MLKemEngine {
 	}
 
 	public virtual byte[] KemDecrypt(MLKemPrivateKeyParameters privateKey, byte[] cipherText) {
-		byte[] decapKey = privateKey.GetEncoded();
+		byte[] decapKey = privateKey.Encoded;
 		byte[] buf = new byte[2 * SymBytes];
 		m_indCpa.Decrypt(decapKey, cipherText, buf);
 		JavaSystem.Arraycopy(decapKey, SecretKeyBytes_ - 2 * SymBytes, buf, SymBytes, SymBytes);

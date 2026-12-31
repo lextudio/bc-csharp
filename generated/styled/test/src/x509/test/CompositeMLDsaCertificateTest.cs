@@ -182,9 +182,9 @@ namespace Org.BouncyCastle.X509.Tests
 
             // 4. Over the wire: re-parse the chain, verify each against its issuer, and use the subject's key.
             var parser = new X509CertificateParser();
-            var parsedRootCert = parser.ReadCertificate(rootCert.GetEncoded());
-            var parsedCACert = parser.ReadCertificate(caCert.GetEncoded());
-            var parsedSubjectCert = parser.ReadCertificate(subjectCert.GetEncoded());
+            var parsedRootCert = parser.ReadCertificate(rootCert.Encoded);
+            var parsedCACert = parser.ReadCertificate(caCert.Encoded);
+            var parsedSubjectCert = parser.ReadCertificate(subjectCert.Encoded);
 
             parsedRootCert.Verify(parsedRootCert.PublicKey);
             parsedCACert.Verify(parsedRootCert.PublicKey);
@@ -207,11 +207,11 @@ namespace Org.BouncyCastle.X509.Tests
              */
             var crlParser = new X509CrlParser();
 
-            var rootCrl = crlParser.ReadCrl(MakeCrl(root, rootCert, revokedCACert.SerialNumber).GetEncoded());
+            var rootCrl = crlParser.ReadCrl(MakeCrl(root, rootCert, revokedCACert.SerialNumber).Encoded);
             CheckAlgorithm(root.Algorithm, rootCrl.CertificateList.SignatureAlgorithm, "root CRL");
             rootCrl.Verify(parsedRootCert.PublicKey);
 
-            var caCrl = crlParser.ReadCrl(MakeCrl(ca, caCert, revokedCert.SerialNumber).GetEncoded());
+            var caCrl = crlParser.ReadCrl(MakeCrl(ca, caCert, revokedCert.SerialNumber).Encoded);
             CheckAlgorithm(ca.Algorithm, caCrl.CertificateList.SignatureAlgorithm, "CRL");
             caCrl.Verify(parsedCACert.PublicKey);
 

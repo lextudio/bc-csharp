@@ -97,8 +97,10 @@ public partial class BikeParameters : IKemParameters {
 		}
 	}
 
-	public virtual int GetSessionKeySize() {
-		return defaultKeySize;
+	public virtual int SessionKeySize {
+		get {
+			return defaultKeySize;
+		}
 	}
 
 	internal virtual BikeEngine GetEngine() {

@@ -12,7 +12,7 @@ public partial class Asn1RelativeOid : Asn1Object {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return Asn1RelativeOid.CreatePrimitive(octetString.GetOctets(), false);
+			return Asn1RelativeOid.CreatePrimitive(octetString.Octets, false);
 		}
 	}
 

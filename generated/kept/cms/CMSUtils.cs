@@ -373,14 +373,14 @@ namespace Org.BouncyCastle.Cms
         {
             Asn1OctetString content = SafeGetContent(contentInfo, Asn1OctetString.GetInstance);
 
-            return new CmsProcessableByteArray(contentInfo.ContentType, content.GetOctets());
+            return new CmsProcessableByteArray(contentInfo.ContentType, content.Octets);
         }
 
         internal static CmsProcessableByteArray ProcessEncryptedContent(EncryptedContentInfo encryptedContentInfo)
         {
             Asn1OctetString content = SafeGetEncryptedContent(encryptedContentInfo);
 
-            return new CmsProcessableByteArray(encryptedContentInfo.ContentType, content.GetOctets());
+            return new CmsProcessableByteArray(encryptedContentInfo.ContentType, content.Octets);
         }
 
         internal static void AddAttributesToGenerator(BerSequenceGenerator seqGen, ICmsAttributeTableGenerator attrGen,

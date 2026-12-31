@@ -27,7 +27,7 @@ public partial class Mgf1BytesGenerator : IDerivationFunction {
 			throw new System.ArgumentException("MGF parameters required for MGF1Generator");
 		}
 		MgfParameters p = (MgfParameters)param;
-		seed = p.GetSeed();
+		seed = p.Seed;
 	}
 
 	/// <summary>return the underlying digest.</summary>

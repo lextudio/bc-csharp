@@ -108,16 +108,17 @@ namespace Org.BouncyCastle.X509
 
         /// <summary>Return the DER encoding of the entry.</summary>
         /// <exception cref="CrlException">The entry could not be encoded.</exception>
-        public byte[] GetEncoded()
-        {
-            try
-            {
-                return m_crlEntry.GetEncoded(Asn1Encodable.Der);
-            }
-            catch (IOException e)
-            {
-                throw new CrlException("Encoding error", e);
-            }
+        public byte[] Encoded {
+        	get {
+	            try
+	            {
+	                return m_crlEntry.GetEncoded(Asn1Encodable.Der);
+	            }
+	            catch (IOException e)
+	            {
+	                throw new CrlException("Encoding error", e);
+	            }
+	        }
         }
 
         /// <summary>Gets the serial number of the revoked certificate.</summary>
@@ -206,14 +207,14 @@ namespace Org.BouncyCastle.X509
                                 }
                                 else
                                 {
-                                    buf.Append(oid.GetID());
+                                    buf.Append(oid.ID);
                                     buf.Append(" value = ");
                                     Asn1Dump.AppendAsString(buf, obj);
                                 }
                             }
                             catch (Exception)
                             {
-                                buf.Append(oid.GetID());
+                                buf.Append(oid.ID);
                                 buf.Append(" value = ").Append("*****");
                             }
                         }

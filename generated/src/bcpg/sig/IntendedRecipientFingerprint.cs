@@ -31,11 +31,15 @@ public partial class IntendedRecipientFingerprint : SignatureSubpacket {
 		}
 	}
 
-	public virtual byte[] GetFingerprint() {
-		return Arrays.CopyOfRange(data, 1, data.Length);
+	public virtual byte[] Fingerprint {
+		get {
+			return Arrays.CopyOfRange(data, 1, data.Length);
+		}
 	}
 
-	public virtual KeyIdentifier GetKeyIdentifier() {
-		return new KeyIdentifier(GetFingerprint());
+	public virtual KeyIdentifier KeyIdentifier {
+		get {
+			return new KeyIdentifier(Fingerprint);
+		}
 	}
 }

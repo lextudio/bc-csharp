@@ -82,8 +82,10 @@ public partial class CmcStatusInfoV2 : Asn1Encodable {
 		}
 	}
 
-	public virtual CmcStatus GetCMCStatus() {
-		return cMCStatus;
+	public virtual CmcStatus CMCStatus {
+		get {
+			return cMCStatus;
+		}
 	}
 
 	/// <remarks>Deprecated. use  getCMCStatus();</remarks>
@@ -91,17 +93,23 @@ public partial class CmcStatusInfoV2 : Asn1Encodable {
 		return cMCStatus;
 	}
 
-	public virtual BodyPartID[] GetBodyList() {
-		return Utils.ToBodyPartIDArray(bodyList);
+	public virtual BodyPartID[] BodyList {
+		get {
+			return Utils.ToBodyPartIDArray(bodyList);
+		}
 	}
 
-	/// <remarks>Deprecated. Use <see cref="CmcStatusInfoV2.GetStatusStringUTF8"/> instead.</remarks>
-	public virtual DerUtf8String GetStatusString() {
-		return null == statusString || statusString is DerUtf8String ? (DerUtf8String)statusString : new DerUtf8String(statusString.String);
+	/// <remarks>Deprecated. Use <see cref="CmcStatusInfoV2.StatusStringUTF8"/> instead.</remarks>
+	public virtual DerUtf8String StatusString {
+		get {
+			return null == statusString || statusString is DerUtf8String ? (DerUtf8String)statusString : new DerUtf8String(statusString.String);
+		}
 	}
 
-	public virtual Asn1utf8String GetStatusStringUTF8() {
-		return statusString;
+	public virtual Asn1utf8String StatusStringUTF8 {
+		get {
+			return statusString;
+		}
 	}
 
 	public virtual OtherStatusInfo OtherStatusInfo {

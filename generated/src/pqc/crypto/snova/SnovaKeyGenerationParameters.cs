@@ -12,7 +12,9 @@ public partial class SnovaKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = @params;
 	}
 
-	public virtual SnovaParameters GetParameters() {
-		return @params;
+	public virtual SnovaParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

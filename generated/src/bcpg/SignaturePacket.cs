@@ -363,10 +363,10 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 
 	public static SignaturePacket CopyOfWith(SignaturePacket packet, SignatureSubpacket[] unhashedSubpackets) {
 		if (packet.Version == Version6) {
-			return new SignaturePacket(packet.Version, packet.SignatureType, packet.KeyId, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)packet.KeyAlgorithm)), (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)packet.HashAlgorithm)), packet.HashedSubPackets, unhashedSubpackets, packet.GetFingerprint(), packet.SignatureBytes, packet.GetSalt());
+			return new SignaturePacket(packet.Version, packet.SignatureType, packet.KeyId, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)packet.KeyAlgorithm)), (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)packet.HashAlgorithm)), packet.HashedSubPackets, unhashedSubpackets, packet.Fingerprint, packet.SignatureBytes, packet.Salt);
 		}
 		else {
-			SignaturePacket copy = new SignaturePacket(packet.Version, packet.HasNewPacketFormat, packet.SignatureType, packet.KeyId, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)packet.KeyAlgorithm)), (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)packet.HashAlgorithm)), packet.HashedSubPackets, unhashedSubpackets, packet.GetFingerprint(), packet.GetSignature());
+			SignaturePacket copy = new SignaturePacket(packet.Version, packet.HasNewPacketFormat, packet.SignatureType, packet.KeyId, (global::Org.BouncyCastle.Bcpg.PublicKeyAlgorithmTag)(((int)packet.KeyAlgorithm)), (global::Org.BouncyCastle.Bcpg.HashAlgorithmTag)(((int)packet.HashAlgorithm)), packet.HashedSubPackets, unhashedSubpackets, packet.Fingerprint, packet.Signature);
 			// a version 4 signature by e.g. Ed25519 carries its value as a native encoding, not as MPIs
 			copy.signatureEncoding = Arrays.Clone(packet.signatureEncoding);
 			return copy;
@@ -396,18 +396,22 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	}
 
 	/// <summary>Return the signature's fingerprint.</summary>
-	/// <returns>fingerprint (digest prefix) of the signature</returns>
-	public virtual byte[] GetFingerprint() {
-		return Arrays.Clone(fingerPrint);
+	/// <value>fingerprint (digest prefix) of the signature</value>
+	public virtual byte[] Fingerprint {
+		get {
+			return Arrays.Clone(fingerPrint);
+		}
 	}
 
 	/// <summary>
 	/// Return the signature's salt.
 	/// Only for v6 signatures.
 	/// </summary>
-	/// <returns>salt</returns>
-	public virtual byte[] GetSalt() {
-		return salt;
+	/// <value>salt</value>
+	public virtual byte[] Salt {
+		get {
+			return salt;
+		}
 	}
 
 	/// <summary>
@@ -483,8 +487,10 @@ public partial class SignaturePacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	/// Note, that Ed25519 and Ed448 returns null, as the raw signature is stored in signatureEncoding only.
 	/// For those, use <see cref="SignaturePacket.SignatureBytes"/> instead.
 	/// </summary>
-	public virtual MPInteger[] GetSignature() {
-		return signature;
+	public virtual MPInteger[] Signature {
+		get {
+			return signature;
+		}
 	}
 
 	/// <summary>Return the byte encoding of the signature section.</summary>

@@ -118,15 +118,15 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
 
             signer.Init(true, privKey);
 
-            Assert.AreEqual(1024, privKey.GetUsagesRemaining());
+            Assert.AreEqual(1024, privKey.UsagesRemaining);
             Assert.AreEqual(2, privKey.LmsParameters.Length);
 
             for (int i = 1; i <= 1024; i++)
             {
                 signer.GenerateSignature(msg);
 
-                Assert.AreEqual(i, privKey.GetIndex());
-                Assert.AreEqual(1024 - i, privKey.GetUsagesRemaining());
+                Assert.AreEqual(i, privKey.Index);
+                Assert.AreEqual(1024 - i, privKey.UsagesRemaining);
             }
         }
 
@@ -149,17 +149,17 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
 
             HssPrivateKeyParameters privKey = ((HssPrivateKeyParameters)kp.Private).ExtractKeyShard(2);
 
-            Assert.AreEqual(2, ((HssPrivateKeyParameters)kp.Private).GetIndex());
+            Assert.AreEqual(2, ((HssPrivateKeyParameters)kp.Private).Index);
 
             HssSigner signer = new HssSigner();
 
-            Assert.AreEqual(0, privKey.GetIndex());
+            Assert.AreEqual(0, privKey.Index);
 
             signer.Init(true, privKey);
 
             byte[] sig1 = signer.GenerateSignature(msg1);
 
-            Assert.AreEqual(1, privKey.GetIndex());
+            Assert.AreEqual(1, privKey.Index);
 
             signer.Init(false, kp.Public);
 
@@ -169,7 +169,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
 
             byte[] sig = signer.GenerateSignature(msg2);
 
-            Assert.AreEqual(2, privKey.GetIndex());
+            Assert.AreEqual(2, privKey.Index);
 
             signer.Init(false, kp.Public);
 
@@ -190,7 +190,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
 
             sig = signer.GenerateSignature(msg1);
 
-            Assert.AreEqual(3, ((HssPrivateKeyParameters)kp.Private).GetIndex());
+            Assert.AreEqual(3, ((HssPrivateKeyParameters)kp.Private).Index);
 
             Assert.False(Arrays.AreEqual(sig1, sig));
 

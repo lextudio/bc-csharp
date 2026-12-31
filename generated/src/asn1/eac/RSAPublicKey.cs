@@ -38,11 +38,11 @@ public partial class RsaPublicKey : PublicKeyDataObject {
 		int lastTagNo = 0;
 		while (en.HasMoreElements()) {
 			UnsignedInteger val = UnsignedInteger.GetInstance(en.NextElement());
-			if (val.GetTagNo() <= lastTagNo) {
-				throw new System.ArgumentException("tag [" + val.GetTagNo() + "] repeated or out of order");
+			if (val.TagNo <= lastTagNo) {
+				throw new System.ArgumentException("tag [" + val.TagNo + "] repeated or out of order");
 			}
-			lastTagNo = val.GetTagNo();
-			switch (val.GetTagNo()) {
+			lastTagNo = val.TagNo;
+			switch (val.TagNo) {
 			case 0x1:
 				SetModulus(val);
 				break;
@@ -50,7 +50,7 @@ public partial class RsaPublicKey : PublicKeyDataObject {
 				SetExponent(val);
 				break;
 			default:
-				throw new System.ArgumentException("Unknown DERTaggedObject :" + val.GetTagNo() + "-> not an Iso7816RSAPublicKeyStructure");
+				throw new System.ArgumentException("Unknown DERTaggedObject :" + val.TagNo + "-> not an Iso7816RSAPublicKeyStructure");
 			}
 		}
 		if (valid != 0x3) {
@@ -85,7 +85,7 @@ public partial class RsaPublicKey : PublicKeyDataObject {
 	private void SetModulus(UnsignedInteger modulus) {
 		if ((valid & modulusValid) == 0) {
 			valid |= modulusValid;
-			this.modulus = modulus.GetValue();
+			this.modulus = modulus.Value;
 		}
 		else {
 			throw new System.ArgumentException("Modulus already set");
@@ -95,7 +95,7 @@ public partial class RsaPublicKey : PublicKeyDataObject {
 	private void SetExponent(UnsignedInteger exponent) {
 		if ((valid & exponentValid) == 0) {
 			valid |= exponentValid;
-			this.exponent = exponent.GetValue();
+			this.exponent = exponent.Value;
 		}
 		else {
 			throw new System.ArgumentException("Exponent already set");

@@ -117,20 +117,20 @@ public partial class PrivateKeyInfoFactory {
 				return new PrivateKeyInfo(algorithmIdentifier, new DerTaggedObject(false, 0, new DerOctetString(@params.GetSeed())), attributes);
 			}
 			else if (((int)@params.PreferredFormat) == MLDsaPrivateKeyParameters.ExpandedKey) {
-				return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.GetEncoded()), attributes);
+				return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.Encoded), attributes);
 			}
-			return new PrivateKeyInfo(algorithmIdentifier, GetBasicPQCEncoding(@params.GetSeed(), @params.GetEncoded()), attributes);
+			return new PrivateKeyInfo(algorithmIdentifier, GetBasicPQCEncoding(@params.GetSeed(), @params.Encoded), attributes);
 		}
 		else if (privateKey is MLKemPrivateKeyParameters) {
 			MLKemPrivateKeyParameters @params = (MLKemPrivateKeyParameters)privateKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.MlkemOidLookup(@params.Parameters));
-			if (((int)@params.PreferredFormat) == MLKemPrivateKeyParameters.SEED_ONLY) {
+			if (((int)@params.PreferredFormat) == MLKemPrivateKeyParameters.SeedOnly) {
 				return new PrivateKeyInfo(algorithmIdentifier, new DerTaggedObject(false, 0, new DerOctetString(@params.GetSeed())), attributes);
 			}
-			else if (((int)@params.PreferredFormat) == MLKemPrivateKeyParameters.EXPANDED_KEY) {
-				return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.GetEncoded()), attributes);
+			else if (((int)@params.PreferredFormat) == MLKemPrivateKeyParameters.ExpandedKey) {
+				return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.Encoded), attributes);
 			}
-			return new PrivateKeyInfo(algorithmIdentifier, GetBasicPQCEncoding(@params.GetSeed(), @params.GetEncoded()), attributes);
+			return new PrivateKeyInfo(algorithmIdentifier, GetBasicPQCEncoding(@params.GetSeed(), @params.Encoded), attributes);
 		}
 		else if ((keyInfo = LmsKeyUtil.CreatePrivateKeyInfo(privateKey, attributes)) != null) {
 			return keyInfo;
@@ -140,39 +140,39 @@ public partial class PrivateKeyInfoFactory {
 		}
 		else if (privateKey is CmcePrivateKeyParameters) {
 			CmcePrivateKeyParameters @params = (CmcePrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.CmceOidLookup(@params.GetParameters()));
-			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.GetEncoded()), attributes);
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.CmceOidLookup(@params.Parameters));
+			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.Encoded), attributes);
 		}
 		else if (privateKey is FrodoKemPrivateKeyParameters) {
 			FrodoKemPrivateKeyParameters @params = (FrodoKemPrivateKeyParameters)privateKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.FrodoKemOidLookup(@params.GetParameters()));
-			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.GetEncoded()), attributes);
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.FrodoKemOidLookup(@params.Parameters));
+			return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(@params.Encoded), attributes);
 		}
 		else if (privateKey is XWingPrivateKeyParameters) {
 			XWingPrivateKeyParameters @params = (XWingPrivateKeyParameters)privateKey;
 			// draft-connolly-cfrg-xwing-kem 5.8.2: the raw seed, publicKey absent
-			return new PrivateKeyInfo(new AlgorithmIdentifier(IBCObjectIdentifiers.xwing), @params.GetSeed(), attributes);
+			return new PrivateKeyInfo(new AlgorithmIdentifier(IBCObjectIdentifiers.xwing), @params.Seed, attributes);
 		}
 		else if (privateKey is SlhDsaPrivateKeyParameters) {
 			SlhDsaPrivateKeyParameters @params = (SlhDsaPrivateKeyParameters)privateKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SlhdsaOidLookup(@params.Parameters));
-			return new PrivateKeyInfo(algorithmIdentifier, @params.GetEncoded(), attributes);
+			return new PrivateKeyInfo(algorithmIdentifier, @params.Encoded, attributes);
 		}
 		else if (privateKey is X448PrivateKeyParameters) {
 			X448PrivateKeyParameters key = (X448PrivateKeyParameters)privateKey;
-			return new PrivateKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X448), new DerOctetString(key.GetEncoded()), attributes, key.GeneratePublicKey().GetEncoded());
+			return new PrivateKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X448), new DerOctetString(key.Encoded), attributes, key.GeneratePublicKey().Encoded);
 		}
 		else if (privateKey is X25519PrivateKeyParameters) {
 			X25519PrivateKeyParameters key = (X25519PrivateKeyParameters)privateKey;
-			return new PrivateKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X25519), new DerOctetString(key.GetEncoded()), attributes, key.GeneratePublicKey().GetEncoded());
+			return new PrivateKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X25519), new DerOctetString(key.Encoded), attributes, key.GeneratePublicKey().Encoded);
 		}
 		else if (privateKey is Ed448PrivateKeyParameters) {
 			Ed448PrivateKeyParameters key = (Ed448PrivateKeyParameters)privateKey;
-			return new PrivateKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed448), new DerOctetString(key.GetEncoded()), attributes, key.GeneratePublicKey().GetEncoded());
+			return new PrivateKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed448), new DerOctetString(key.Encoded), attributes, key.GeneratePublicKey().Encoded);
 		}
 		else if (privateKey is Ed25519PrivateKeyParameters) {
 			Ed25519PrivateKeyParameters key = (Ed25519PrivateKeyParameters)privateKey;
-			return new PrivateKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed25519), new DerOctetString(key.GetEncoded()), attributes, key.GeneratePublicKey().GetEncoded());
+			return new PrivateKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed25519), new DerOctetString(key.Encoded), attributes, key.GeneratePublicKey().Encoded);
 		}
 		else {
 			throw new System.IO.IOException("key parameters not recognized");

@@ -111,14 +111,14 @@ public sealed partial class XmssEngine {
 	public static AsymmetricCipherKeyPair GenerateMTKeyPair(XmssmtParameters @params, SecureRandom prng) {
 		CheckNotLegacy(@params.HasLegacyKeyDerivation());
 		XmssParameters xmssParams = @params.XMSSParameters;
-		int n = @params.GetTreeDigestSize();
+		int n = @params.TreeDigestSize;
 		byte[] secretKeySeed = new byte[n];
 		prng.NextBytes(secretKeySeed);
 		byte[] secretKeyPRF = new byte[n];
 		prng.NextBytes(secretKeyPRF);
 		byte[] publicSeed = new byte[n];
 		prng.NextBytes(publicSeed);
-		BdsStateMap bdsState = new BdsStateMap(@params, (1L << @params.GetHeight()) - 1);
+		BdsStateMap bdsState = new BdsStateMap(@params, (1L << @params.Height) - 1);
 		/* get root */
 		int rootLayerIndex = @params.Layers - 1;
 		byte[] otsAddress = XmssAddress.OtsHashAddress(rootLayerIndex, 0L, 0);
@@ -150,7 +150,7 @@ public sealed partial class XmssEngine {
 
 	/// <summary>Whether the key's BDS traversal state has been initialised, i.e. whether it can sign.</summary>
 	public static bool HasTraversalState(XmssmtPrivateKeyParameters privateKey) {
-		return !privateKey.GetBDSState().IsEmpty();
+		return !privateKey.BDSState.IsEmpty();
 	}
 
 	/// <summary>
@@ -175,7 +175,7 @@ public sealed partial class XmssEngine {
 	}
 
 	private static byte[] DoGenerateSignature(XmssPrivateKeyParameters privateKey, byte[] message) {
-		XmssParameters @params = privateKey.GetParameters();
+		XmssParameters @params = privateKey.Parameters;
 		WotsPlus wotsPlus = NewWOTSPlus(@params);
 		KeyedHashFunctions khf = wotsPlus.GetKhf();
 		if (privateKey.UsagesRemaining <= 0) {
@@ -210,11 +210,11 @@ public sealed partial class XmssEngine {
 			int index = privateKey.Index;
 			/* create (randomized keyed) messageDigest of message */
 			byte[] random = khf.PRF(privateKey.SecretKeyPRF, XmssUtil.ToBytesBigEndian(index, 32));
-			byte[] concatenated = HMsgKey(random, privateKey.GetRoot(), index, @params.TreeDigestSize);
+			byte[] concatenated = HMsgKey(random, privateKey.Root, index, @params.TreeDigestSize);
 			byte[] messageDigest = khf.HMsg(concatenated, message);
 			/* create signature for messageDigest */
 			byte[] otsAddress = XmssAddress.OtsHashAddress(0, 0L, index);
-			byte[][] wotsPlusSignature = WotsSign(wotsPlus, privateKey.SecretKeySeed, privateKey.GetPublicSeed(), messageDigest, otsAddress);
+			byte[][] wotsPlusSignature = WotsSign(wotsPlus, privateKey.SecretKeySeed, privateKey.PublicSeed, messageDigest, otsAddress);
 			return (new XmssSignature.Builder(@params)).WithIndex(index).WithRandom(random).WithWOTSPlusSignature(wotsPlusSignature).WithAuthPath(privateKey.BDSState.GetAuthenticationPath()).Build().ToByteArray();
 		}
 		finally {
@@ -230,7 +230,7 @@ public sealed partial class XmssEngine {
 	/// signature is the caller's mistake and is raised.
 	/// </summary>
 	public static bool VerifySignature(XmssPublicKeyParameters publicKey, byte[] message, byte[] signature) {
-		XmssParameters @params = publicKey.GetParameters();
+		XmssParameters @params = publicKey.Parameters;
 		return VerifySignature(publicKey, message, signature, @params.HasLegacyHashPrefix()) || (RetryLegacyN24(@params) && VerifySignature(publicKey, message, signature, true));
 	}
 
@@ -242,7 +242,7 @@ public sealed partial class XmssEngine {
 		if (signature == null) {
 			throw new System.ArgumentNullException(null, "signature == null");
 		}
-		XmssParameters @params = publicKey.GetParameters();
+		XmssParameters @params = publicKey.Parameters;
 		WotsPlus wotsPlus = NewVerifierWOTSPlus(@params, legacyPrefix);
 		KeyedHashFunctions khf = wotsPlus.GetKhf();
 		XmssSignature sig;
@@ -256,13 +256,13 @@ public sealed partial class XmssEngine {
 		}
 		int index = sig.GetIndex();
 		/* reinitialize WOTS+ object */
-		wotsPlus.ImportKeys(new byte[@params.TreeDigestSize], publicKey.GetPublicSeed());
+		wotsPlus.ImportKeys(new byte[@params.TreeDigestSize], publicKey.PublicSeed);
 		// read once. A verification wants the root twice - as the middle of the H_msg key, and as
 		// what the root climbed out of the signature is compared against - and getRoot() hands out
 		// a clone each time, so the second call was a second n-byte copy of a field written at
 		// construction and never after. Reading it once is also what makes the two uses provably
 		// the same bytes rather than two reads that happen not to be able to differ.
-		byte[] root = publicKey.GetRoot();
+		byte[] root = publicKey.Root;
 		/* create message digest */
 		byte[] concatenated = HMsgKey(sig.GetRandom(), root, index, @params.TreeDigestSize);
 		byte[] messageDigest = khf.HMsg(concatenated, message);
@@ -286,10 +286,10 @@ public sealed partial class XmssEngine {
 	}
 
 	private static byte[] DoGenerateMTSignature(XmssmtPrivateKeyParameters privateKey, byte[] message) {
-		XmssmtParameters @params = privateKey.GetParameters();
+		XmssmtParameters @params = privateKey.Parameters;
 		XmssParameters xmssParams = @params.XMSSParameters;
 		WotsPlus wotsPlus = NewWOTSPlus(@params);
-		if (privateKey.GetUsagesRemaining() <= 0) {
+		if (privateKey.UsagesRemaining <= 0) {
 			throw new ExhaustedPrivateKeyException("no usages of private key remaining");
 		}
 		if (!HasTraversalState(privateKey)) {
@@ -302,8 +302,8 @@ public sealed partial class XmssEngine {
 		// signer builds layer zero fresh, so the marked state carried over from the end of the
 		// previous subtree is legitimate there and is about to be thrown away.
 		//
-		if (XmssUtil.GetLeafIndex(privateKey.GetIndex(), xmssParams.Height) != 0 && privateKey.GetBDSState().IsUsed()) {
-			throw new System.InvalidOperationException("one time key at index " + privateKey.GetIndex() + " has already signed");
+		if (XmssUtil.GetLeafIndex(privateKey.Index, xmssParams.Height) != 0 && privateKey.BDSState.IsUsed()) {
+			throw new System.InvalidOperationException("one time key at index " + privateKey.Index + " has already signed");
 		}
 		//
 		// and the other half of the same question. The check above asks whether the layer zero
@@ -319,7 +319,7 @@ public sealed partial class XmssEngine {
 		// index being the BDS state's own. Ahead of the try below, as the checks above are: a
 		// refused signature must not reach the roll.
 		//
-		privateKey.GetBDSState().ValidateIndex(@params, privateKey.GetIndex());
+		privateKey.BDSState.ValidateIndex(@params, privateKey.Index);
 		//
 		// and here for the reason the single tree gives: the secret material the descent below
 		// reads is zeroized, so the signature would fail part way through it and reach the finally,
@@ -337,23 +337,23 @@ public sealed partial class XmssEngine {
 		// then map; nothing takes them the other way round, a state map holding no reference to a
 		// key.
 		//
-		BdsStateMap bdsState = privateKey.GetBDSState();
+		BdsStateMap bdsState = privateKey.BDSState;
 		lock (bdsState) {
 			try {
-				byte[] publicSeed = privateKey.GetPublicSeed();
-				byte[] secretKeySeed = privateKey.GetSecretKeySeed();
-				long globalIndex = privateKey.GetIndex();
+				byte[] publicSeed = privateKey.PublicSeed;
+				byte[] secretKeySeed = privateKey.SecretKeySeed;
+				long globalIndex = privateKey.Index;
 				int xmssHeight = xmssParams.Height;
 				/* compress message */
-				byte[] random = wotsPlus.GetKhf().PRF(privateKey.GetSecretKeyPRF(), XmssUtil.ToBytesBigEndian(globalIndex, 32));
-				byte[] concatenated = HMsgKey(random, privateKey.GetRoot(), globalIndex, @params.GetTreeDigestSize());
+				byte[] random = wotsPlus.GetKhf().PRF(privateKey.SecretKeyPRF, XmssUtil.ToBytesBigEndian(globalIndex, 32));
+				byte[] concatenated = HMsgKey(random, privateKey.Root, globalIndex, @params.TreeDigestSize);
 				byte[] messageDigest = wotsPlus.GetKhf().HMsg(concatenated, message);
 				XmssmtSignature signature = (new XmssmtSignature.Builder(@params)).WithIndex(globalIndex).WithRandom(random).Build();
 				/* layer 0 */
 				long indexTree = XmssUtil.GetTreeIndex(globalIndex, xmssHeight);
 				int indexLeaf = XmssUtil.GetLeafIndex(globalIndex, xmssHeight);
 				/* reset xmss */
-				wotsPlus.ImportKeys(new byte[@params.GetTreeDigestSize()], publicSeed);
+				wotsPlus.ImportKeys(new byte[@params.TreeDigestSize], publicSeed);
 				/* create signature with XMSS tree on layer 0 */
 				/* adjust addresses */
 				byte[] otsAddress = XmssAddress.OtsHashAddress(0, indexTree, indexLeaf);
@@ -397,7 +397,7 @@ public sealed partial class XmssEngine {
 	/// raised.
 	/// </summary>
 	public static bool VerifyMTSignature(XmssmtPublicKeyParameters publicKey, byte[] message, byte[] signature) {
-		XmssParameters xmssParams = publicKey.GetParameters().XMSSParameters;
+		XmssParameters xmssParams = publicKey.Parameters.XMSSParameters;
 		return VerifyMTSignature(publicKey, message, signature, xmssParams.HasLegacyHashPrefix()) || (RetryLegacyN24(xmssParams) && VerifyMTSignature(publicKey, message, signature, true));
 	}
 
@@ -409,7 +409,7 @@ public sealed partial class XmssEngine {
 		if (signature == null) {
 			throw new System.ArgumentNullException(null, "signature == null");
 		}
-		XmssmtParameters @params = publicKey.GetParameters();
+		XmssmtParameters @params = publicKey.Parameters;
 		XmssParameters xmssParams = @params.XMSSParameters;
 		WotsPlus wotsPlus = NewVerifierWOTSPlus(xmssParams, legacyPrefix);
 		XmssmtSignature sig;
@@ -421,15 +421,15 @@ public sealed partial class XmssEngine {
 			return false;
 		}
 		// read once, as in verifySignature above and for the same reason
-		byte[] root = publicKey.GetRoot();
-		byte[] concatenated = HMsgKey(sig.GetRandom(), root, sig.GetIndex(), @params.GetTreeDigestSize());
+		byte[] root = publicKey.Root;
+		byte[] concatenated = HMsgKey(sig.GetRandom(), root, sig.GetIndex(), @params.TreeDigestSize);
 		byte[] messageDigest = wotsPlus.GetKhf().HMsg(concatenated, message);
 		long globalIndex = sig.GetIndex();
 		int xmssHeight = xmssParams.Height;
 		long indexTree = XmssUtil.GetTreeIndex(globalIndex, xmssHeight);
 		int indexLeaf = XmssUtil.GetLeafIndex(globalIndex, xmssHeight);
 		/* adjust xmss */
-		wotsPlus.ImportKeys(new byte[@params.GetTreeDigestSize()], publicKey.GetPublicSeed());
+		wotsPlus.ImportKeys(new byte[@params.TreeDigestSize], publicKey.PublicSeed);
 		/* prepare addresses */
 		byte[] otsAddress = XmssAddress.OtsHashAddress(0, indexTree, indexLeaf);
 		/* get root node on layer 0 */
@@ -490,7 +490,7 @@ public sealed partial class XmssEngine {
 	/// </para><para>Throws <c>IllegalArgumentException</c> if <c>globalIndex</c> is out of range for the parameter set.</para>
 	/// </remarks>
 	public static BdsStateMap CreateBDSStateMap(XmssmtParameters @params, byte[] publicSeed, byte[] secretKeySeed, long globalIndex) {
-		int totalHeight = @params.GetHeight();
+		int totalHeight = @params.Height;
 		if (!IsStoredIndexValid(totalHeight, globalIndex)) {
 			throw new System.ArgumentException("index out of bounds");
 		}

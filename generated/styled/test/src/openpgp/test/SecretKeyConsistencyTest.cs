@@ -233,11 +233,11 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
         // the stored packet with its public key replaced and the encrypted secret kept byte for byte
         private static PgpSecretKey WithPublicKey(PgpSecretKey secKey, IBcpgKey newPubKey)
         {
-            SecretKeyPacket sp = (SecretKeyPacket)new BcpgInputStream(new MemoryStream(secKey.GetEncoded()))
+            SecretKeyPacket sp = (SecretKeyPacket)new BcpgInputStream(new MemoryStream(secKey.Encoded))
                 .ReadPacket();
             PublicKeyPacket pp = sp.PublicKeyPacket;
-            PublicKeyPacket newPp = new PublicKeyPacket(pp.VersionByte, pp.Algorithm, pp.GetTime(), newPubKey);
-            SecretKeyPacket newSp = new SecretKeyPacket(newPp, sp.EncAlgorithm, sp.S2kUsage, sp.S2k, sp.GetIV(),
+            PublicKeyPacket newPp = new PublicKeyPacket(pp.VersionByte, pp.Algorithm, pp.Time, newPubKey);
+            SecretKeyPacket newSp = new SecretKeyPacket(newPp, sp.EncAlgorithm, sp.S2kUsage, sp.S2k, sp.IV,
                 sp.SecretKeyData);
 
             return new PgpSecretKey(newSp, new PgpPublicKey(newPp));

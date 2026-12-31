@@ -20,6 +20,6 @@ namespace Org.BouncyCastle.Asn1.X509
             new AttributeCertificate(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
 
         /// <summary>Return the signature octets.</summary>
-        public byte[] GetSignatureOctets() => signatureValue.Octets;
+        public byte[] SignatureOctets => signatureValue.Octets;
     }
 }

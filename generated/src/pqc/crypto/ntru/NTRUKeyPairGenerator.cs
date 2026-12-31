@@ -24,7 +24,7 @@ public partial class NtruKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
-		NtruParameters parameters = @params.GetParameters();
+		NtruParameters parameters = @params.Parameters;
 		NtruParameterSet parameterSet = parameters.GetParameterSet();
 		byte[] seed = new byte[parameterSet.SampleFgBytes()];
 		random.NextBytes(seed);

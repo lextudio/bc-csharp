@@ -29,7 +29,7 @@ public partial class NtruLPRimeKemGenerator : IEncapsulatedSecretGenerator {
 		 * cache = SHA-512(4|pk)
 		 */
 		byte[] cachePrefix = new byte[] { 4 };
-		byte[] cache = Utils.GetHashWithPrefix(cachePrefix, publicKey.GetEncoded());
+		byte[] cache = Utils.GetHashWithPrefix(cachePrefix, publicKey.Encoded);
 		/*
 		 * Generate Random Inputs r
 		 * encR = Encode(r)

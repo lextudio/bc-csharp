@@ -72,7 +72,7 @@ public partial class MayoSigner : IMessageSigner {
 				key = (MayoPrivateKeyParameters)param;
 				keyRandom = CryptoServicesRegistrar.SecureRandom;
 			}
-			MayoParameters keyParams = key.GetParameters();
+			MayoParameters keyParams = key.Parameters;
 			this.pubKey = null;
 			this.privKey = key;
 			this.random = keyRandom;
@@ -80,7 +80,7 @@ public partial class MayoSigner : IMessageSigner {
 		}
 		else {
 			MayoPublicKeyParameters key = (MayoPublicKeyParameters)param;
-			MayoParameters keyParams = key.GetParameters();
+			MayoParameters keyParams = key.Parameters;
 			this.pubKey = key;
 			this.privKey = null;
 			this.random = null;
@@ -141,7 +141,7 @@ public partial class MayoSigner : IMessageSigner {
 		long[] efPacked = new long[m * ((@params.GetACols() + 15) >> 4)];
 		byte[] Ox = new byte[v];
 		// declared outside the try so the finally clears it however this method leaves
-		byte[] seed_sk = privKey.GetSeedSk();
+		byte[] seed_sk = privKey.SeedSk;
 		ShakeDigest shake = new ShakeDigest(256);
 		try {
 			// expand the secret key: O, and two streams over the public keystream, at P1 and at P2
@@ -640,7 +640,7 @@ public partial class MayoSigner : IMessageSigner {
 		byte[] s = new byte[kn];
 		long[] P3 = new long[p3Limbs];
 		byte[] tmp = new byte[digestBytes + saltBytes];
-		byte[] cpk = pubKey.GetEncoded();
+		byte[] cpk = pubKey.Encoded;
 		// expand the public key (mayo_expand_pk): P3 from cpk, P1 and P2 streamed below
 		Utils.UnpackMVecs(cpk, @params.PkSeedBytes, P3, 0, p3Limbs / mVecLimbs, m);
 		// Hash message

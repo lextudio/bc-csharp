@@ -46,7 +46,7 @@ using XmssEngine = Org.BouncyCastle.Crypto.Signers.Xmss.XmssEngine;
 internal partial class XmssPrivateKeyCodec {
 	/// <summary>The width of an XMSS index field, four bytes whatever the tree height.</summary>
 	/// <remarks>
-	/// It always suffices: <see cref="XmssParameters.MAX_HEIGHT"/> is 30, so the largest index a key can
+	/// It always suffices: <see cref="XmssParameters.MaxHeight"/> is 30, so the largest index a key can
 	/// hold - 2^h, the position an exhausted key sits at, one past its last leaf - is 2^30, and
 	/// reads back the same whether the four bytes are taken as a signed int or an unsigned long.
 	/// </remarks>

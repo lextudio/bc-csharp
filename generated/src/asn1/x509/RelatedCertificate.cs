@@ -59,12 +59,16 @@ public partial class RelatedCertificate : Asn1Encodable {
 		this.hashValue = Asn1OctetString.GetInstance(seq.GetObjectAt(1));
 	}
 
-	public virtual AlgorithmIdentifier GetHashAlgorithm() {
-		return hashAlgorithm;
+	public virtual AlgorithmIdentifier HashAlgorithm {
+		get {
+			return hashAlgorithm;
+		}
 	}
 
-	public virtual Asn1OctetString GetHashValue() {
-		return hashValue;
+	public virtual Asn1OctetString HashValue {
+		get {
+			return hashValue;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

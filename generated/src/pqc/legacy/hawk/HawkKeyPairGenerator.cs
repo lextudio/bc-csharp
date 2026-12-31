@@ -25,7 +25,7 @@ public partial class HawkKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	internal static readonly byte[] lowBitsQ01 = new byte[] { 0, 0, 0, 0, 0, 0, 0, 0, 8, 9, 10 };
 
 	public virtual void Init(KeyGenerationParameters param) {
-		this.p = ((HawkKeyGenerationParameters)param).GetParameters();
+		this.p = ((HawkKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
 	}
 

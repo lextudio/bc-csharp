@@ -31,7 +31,7 @@ public partial class MayoKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	private SecureRandom random;
 
 	public virtual void Init(KeyGenerationParameters param) {
-		this.p = ((MayoKeyGenerationParameters)param).GetParameters();
+		this.p = ((MayoKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
 	}
 

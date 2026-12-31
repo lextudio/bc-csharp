@@ -1520,12 +1520,12 @@ namespace Org.BouncyCastle.Pkcs.Tests
 
             Asn1OctetString auth = (Asn1OctetString)cInfo.Content;
 
-            Asn1Sequence s1 = Asn1Sequence.GetInstance(auth.GetOctets());
+            Asn1Sequence s1 = Asn1Sequence.GetInstance(auth.Octets);
 
             ContentInfo c1 = ContentInfo.GetInstance(s1[0]);
             ContentInfo c2 = ContentInfo.GetInstance(s1[1]);
 
-            SafeBag sb = SafeBag.GetInstance(Asn1Sequence.GetInstance(((Asn1OctetString)c1.Content).GetOctets())[0]);
+            SafeBag sb = SafeBag.GetInstance(Asn1Sequence.GetInstance(((Asn1OctetString)c1.Content).Octets)[0]);
 
             if (keyAlgorithm == null)
             {
@@ -2155,8 +2155,8 @@ namespace Org.BouncyCastle.Pkcs.Tests
         {
             Pfx pfx = Pfx.GetInstance(pfxEncoding);
             AuthenticatedSafe authSafe = AuthenticatedSafe.GetInstance(
-                Asn1OctetString.GetInstance(pfx.AuthSafe.Content).GetOctets());
-            ContentInfo[] infos = authSafe.GetContentInfo();
+                Asn1OctetString.GetInstance(pfx.AuthSafe.Content).Octets);
+            ContentInfo[] infos = authSafe.ContentInfo;
 
             for (int i = 0; i != infos.Length; i++)
             {
@@ -2166,7 +2166,7 @@ namespace Org.BouncyCastle.Pkcs.Tests
                     continue;
 
                 Asn1Sequence bags = Asn1Sequence.GetInstance(
-                    Asn1OctetString.GetInstance(infos[i].Content).GetOctets());
+                    Asn1OctetString.GetInstance(infos[i].Content).Octets);
 
                 for (int j = 0; j != bags.Count; j++)
                 {

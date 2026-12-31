@@ -152,8 +152,8 @@ public partial class HashSlhDsaSigner : ISigner {
 			pubKey = (SlhDsaPublicKeyParameters)param;
 			privKey = null;
 			random = null;
-			pkSeed = pubKey.GetSeed();
-			pkRoot = pubKey.GetRoot();
+			pkSeed = pubKey.Seed;
+			pkRoot = pubKey.Root;
 			parameters = pubKey.Parameters;
 			Choose(parameters, null);
 		}
@@ -285,7 +285,7 @@ public partial class HashSlhDsaSigner : ISigner {
 	}
 
 	private byte[] ImplGenerateSignature(byte[] prefix, byte[] message, byte[] optRand) {
-		byte[] skSeed = privKey.GetSeed();
+		byte[] skSeed = privKey.Seed;
 		byte[] skPrf = privKey.Prf;
 		try {
 			return SlhDsaEngine.InternalGenerateSignature(privKey.Parameters, skSeed, skPrf, pkSeed, pkRoot, prefix, message, optRand);
@@ -302,7 +302,7 @@ public partial class HashSlhDsaSigner : ISigner {
 
 	private static IDigest CreateDigest(SlhDsaParameters parameters) {
 		switch (parameters.GetType()) {
-		case SlhDsaParameters.TYPE_PURE:
+		case SlhDsaParameters.TypePure:
 			string name = parameters.Name;
 			if (name.StartsWithOrdinal("SLH-DSA-SHA2")) {
 				if (SlhDsaParameters.slh_dsa_sha2_128f == parameters || SlhDsaParameters.slh_dsa_sha2_128s == parameters) {
@@ -322,7 +322,7 @@ public partial class HashSlhDsaSigner : ISigner {
 			}
 		case SlhDsaParameters.TypeSha2_256:
 			return Sha256Digest.NewInstance();
-		case SlhDsaParameters.TYPE_SHA2_512:
+		case SlhDsaParameters.TypeSha2_512:
 			return new Sha512Digest();
 		case SlhDsaParameters.TypeShake128:
 			return new ShakeDigest(128);

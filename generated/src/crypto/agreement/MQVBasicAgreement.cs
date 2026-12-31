@@ -49,7 +49,7 @@ public partial class MqvBasicAgreement : IBasicAgreement {
 		if (privParams.StaticPrivateKey.Parameters.Q == null) {
 			throw new System.InvalidOperationException("MQV key domain parameters do not have Q set");
 		}
-		BigInteger agreement = CalculateDHMQVAgreement(staticPrivateKey.Parameters, staticPrivateKey, pubParams.StaticPublicKey, privParams.EphemeralPrivateKey, privParams.EphemeralPublicKey, pubParams.GetEphemeralPublicKey());
+		BigInteger agreement = CalculateDHMQVAgreement(staticPrivateKey.Parameters, staticPrivateKey, pubParams.StaticPublicKey, privParams.EphemeralPrivateKey, privParams.EphemeralPublicKey, pubParams.EphemeralPublicKey);
 		if (agreement.Equals(ONE)) {
 			throw new System.InvalidOperationException("1 is not a valid agreement value for MQV");
 		}

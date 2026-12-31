@@ -129,7 +129,7 @@ namespace Org.BouncyCastle.Crypto.Tests
                 var publicKey = new X509CertificateParser().ReadCertificate(Base64.Decode(testVector["x5c"]))
                     .PublicKey;
 
-                foreach (string algorithm in new string[]{ name, oid.GetID() })
+                foreach (string algorithm in new string[]{ name, oid.ID })
                 {
                     var signatureFactory = new Asn1SignatureFactory(algorithm, privateKey, Random);
                     var algID = (AlgorithmIdentifier)signatureFactory.AlgorithmDetails;

@@ -152,7 +152,7 @@ internal partial class C509ExtensionValueCodec {
 		case C509ExtensionType.SubjectKeyIdentifier:
 			{
 				Asn1OctetString keyId = Asn1OctetString.GetInstance(Asn1Object.FromByteArray(extnValue));
-				@out.WriteByteString(keyId.GetOctets());
+				@out.WriteByteString(keyId.Octets);
 				return true;
 			}
 		case C509ExtensionType.KeyUsage:
@@ -562,7 +562,7 @@ internal partial class C509ExtensionValueCodec {
 					@out.WriteInteger(GN_OTHER_NAME_HARDWARE_MODULE_NAME);
 					@out.WriteArrayHeader(2);
 					@out.WriteByteString(C509Oids.ToContents(DerObjectIdentifier.GetInstance(hw.GetObjectAt(0))));
-					@out.WriteByteString(Asn1OctetString.GetInstance(hw.GetObjectAt(1)).GetOctets());
+					@out.WriteByteString(Asn1OctetString.GetInstance(hw.GetObjectAt(1)).Octets);
 					return true;
 				}
 				if (id_on_SmtpUTF8Mailbox.Equals(typeId)) {
@@ -571,7 +571,7 @@ internal partial class C509ExtensionValueCodec {
 					return true;
 				}
 				if (id_on_MACAddress.Equals(typeId)) {
-					byte[] mac = Asn1OctetString.GetInstance(other.Value).GetOctets();
+					byte[] mac = Asn1OctetString.GetInstance(other.Value).Octets;
 					if (mac.Length != 6 && mac.Length != 8) {
 						return false;
 					}
@@ -612,7 +612,7 @@ internal partial class C509ExtensionValueCodec {
 			return true;
 		case GeneralName.IPAddress:
 			{
-				byte[] octets = Asn1OctetString.GetInstance(name.Name).GetOctets();
+				byte[] octets = Asn1OctetString.GetInstance(name.Name).Octets;
 				if (constraintContext) {
 					byte[] prefixForm = MaskToPrefixLength(octets);
 					if (prefixForm == null) {
@@ -994,7 +994,7 @@ internal partial class C509ExtensionValueCodec {
 						return false;
 					}
 					tmp.WriteInteger(2);
-					tmp.WriteTextString(text.GetString());
+					tmp.WriteTextString(text.String);
 				}
 				else {
 					// the qualifier value's type could not be recovered on decode
@@ -1141,7 +1141,7 @@ internal partial class C509ExtensionValueCodec {
 			if (family.Count != 2) {
 				return false;
 			}
-			byte[] addressFamily = Asn1OctetString.GetInstance(family.GetObjectAt(0)).GetOctets();
+			byte[] addressFamily = Asn1OctetString.GetInstance(family.GetObjectAt(0)).Octets;
 			if (addressFamily.Length != 2 && addressFamily.Length != 3) {
 				return false;
 			}

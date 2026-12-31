@@ -12,7 +12,9 @@ public partial class CmceKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = cmceParameters;
 	}
 
-	public virtual CmceParameters GetParameters() {
-		return @params;
+	public virtual CmceParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

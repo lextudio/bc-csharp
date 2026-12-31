@@ -24,6 +24,6 @@ public partial class BikeKemGenerator : IEncapsulatedSecretGenerator {
 		byte[] h = key.publicKey;
 		engine.Encaps(c0, c1, K, h, this.sr);
 		byte[] cipherText = Arrays.Concatenate(c0, c1);
-		return new SecretWithEncapsulationImpl(Arrays.CopyOfRange(K, 0, key.Parameters.GetSessionKeySize() / 8), cipherText);
+		return new SecretWithEncapsulationImpl(Arrays.CopyOfRange(K, 0, key.Parameters.SessionKeySize / 8), cipherText);
 	}
 }

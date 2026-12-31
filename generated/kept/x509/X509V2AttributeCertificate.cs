@@ -143,7 +143,7 @@ namespace Org.BouncyCastle.X509
         public virtual AlgorithmIdentifier SignatureAlgorithm => m_cert.SignatureAlgorithm;
 
         /// <summary>Return the signature octets.</summary>
-        public virtual byte[] GetSignature() => m_cert.GetSignatureOctets();
+        public virtual byte[] Signature => m_cert.SignatureOctets;
 
         /// <summary>Check whether the certificate signature is valid for the given public key.</summary>
         /// <param name="key">The public key of the issuer.</param>
@@ -203,7 +203,7 @@ namespace Org.BouncyCastle.X509
         }
 
         /// <summary>Return the encoded attribute certificate.</summary>
-        public virtual byte[] GetEncoded() => m_cert.GetEncoded();
+        public virtual byte[] Encoded => m_cert.GetEncoded();
 
         /// <summary>Returns the extensions of the attribute certificate.</summary>
         protected override X509Extensions X509Extensions => m_cert.ACInfo.Extensions;

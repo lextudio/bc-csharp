@@ -56,7 +56,7 @@ public partial class BcTlsECDomain : ITlsECDomain {
 			}
 		}
 		// It's a bit inefficient to do this conversion every time
-		return new ECDomainParameters(ecP.Curve, ecP.G, ecP.N, ecP.H, ecP.GetSeed());
+		return new ECDomainParameters(ecP.Curve, ecP.G, ecP.N, ecP.H, ecP.Seed);
 	}
 
 	protected readonly BcTlsCrypto m_crypto;

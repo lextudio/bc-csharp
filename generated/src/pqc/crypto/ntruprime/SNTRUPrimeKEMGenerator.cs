@@ -21,13 +21,13 @@ public partial class SNtruPrimeKemGenerator : IEncapsulatedSecretGenerator {
 		SNtruPrimeParameters @params = publicKey.Parameters;
 		int p = @params.P;
 		int q = @params.Q;
-		int w = @params.GetW();
-		int roundedPolynomialBytes = @params.GetRoundedPolynomialBytes();
+		int w = @params.W;
+		int roundedPolynomialBytes = @params.RoundedPolynomialBytes;
 		/*
 		 * cache = SHA-512(4|pk)
 		 */
 		byte[] cachePrefix = new byte[] { 4 };
-		byte[] cache = Utils.GetHashWithPrefix(cachePrefix, publicKey.GetEncoded());
+		byte[] cache = Utils.GetHashWithPrefix(cachePrefix, publicKey.Encoded);
 		/*
 		 * Generate Random Short Polynomial r
 		 * encR = Encode(r)

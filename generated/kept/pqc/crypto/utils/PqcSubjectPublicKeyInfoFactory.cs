@@ -55,7 +55,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             if (publicKey is SphincsPlusPublicKeyParameters sphincsPlusPublicKeyParameters)
             {
-                byte[] encoding = sphincsPlusPublicKeyParameters.GetEncoded();
+                byte[] encoding = sphincsPlusPublicKeyParameters.Encoded;
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.SphincsPlusOidLookup(sphincsPlusPublicKeyParameters.Parameters));
@@ -63,7 +63,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             if (publicKey is CmcePublicKeyParameters cmcePublicKeyParameters)
             {
-                byte[] encoding = cmcePublicKeyParameters.GetEncoded();
+                byte[] encoding = cmcePublicKeyParameters.Encoded;
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.McElieceOidLookup(cmcePublicKeyParameters.Parameters));
@@ -73,7 +73,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             else if (publicKey is FrodoPublicKeyParameters frodoPublicKeyParameters)
             {
-                byte[] encoding = frodoPublicKeyParameters.GetEncoded();
+                byte[] encoding = frodoPublicKeyParameters.Encoded;
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.FrodoOidLookup(frodoPublicKeyParameters.Parameters));
@@ -82,7 +82,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             if (publicKey is SaberPublicKeyParameters saberPublicKeyParameters)
             {
-                byte[] encoding = saberPublicKeyParameters.GetEncoded();
+                byte[] encoding = saberPublicKeyParameters.Encoded;
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.SaberOidLookup(saberPublicKeyParameters.Parameters));
@@ -92,7 +92,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             if (publicKey is PicnicPublicKeyParameters picnicPublicKeyParameters)
             {
-                byte[] encoding = picnicPublicKeyParameters.GetEncoded();
+                byte[] encoding = picnicPublicKeyParameters.Encoded;
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.PicnicOidLookup(picnicPublicKeyParameters.Parameters));
@@ -100,7 +100,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             if (publicKey is FalconPublicKeyParameters falconPublicKeyParameters)
             {
-                byte[] keyEnc = falconPublicKeyParameters.GetEncoded();
+                byte[] keyEnc = falconPublicKeyParameters.Encoded;
 
                 byte[] encoding = new byte[keyEnc.Length + 1];
                 encoding[0] = (byte)(0x00 + falconPublicKeyParameters.Parameters.LogN);
@@ -115,11 +115,11 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.DilithiumOidLookup(dilithiumPublicKeyParameters.Parameters));
 
-                return new SubjectPublicKeyInfo(algorithmIdentifier, dilithiumPublicKeyParameters.GetEncoded());
+                return new SubjectPublicKeyInfo(algorithmIdentifier, dilithiumPublicKeyParameters.Encoded);
             }
             if (publicKey is BikePublicKeyParameters bikePublicKeyParameters)
             { 
-                byte[] encoding = bikePublicKeyParameters.GetEncoded();
+                byte[] encoding = bikePublicKeyParameters.Encoded;
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.BikeOidLookup(bikePublicKeyParameters.Parameters));
 
@@ -134,7 +134,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Utilities
             }
             if (publicKey is NtruPublicKeyParameters ntruPublicKeyParameters)
             {
-                byte[] encoding = ntruPublicKeyParameters.GetEncoded();
+                byte[] encoding = ntruPublicKeyParameters.Encoded;
 
                 AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(
                     PqcUtilities.NtruOidLookup(ntruPublicKeyParameters.Parameters));

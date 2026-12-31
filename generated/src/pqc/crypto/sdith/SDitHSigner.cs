@@ -46,13 +46,13 @@ public partial class SDitHSigner : IMessageSigner {
 				privKey = (SDitHPrivateKeyParameters)param;
 				random = CryptoServicesRegistrar.SecureRandom;
 			}
-			parameters = privKey.GetParameters();
+			parameters = privKey.Parameters;
 		}
 		else {
 			privKey = null;
 			random = null;
 			pubKey = (SDitHPublicKeyParameters)param;
-			parameters = pubKey.GetParameters();
+			parameters = pubKey.Parameters;
 		}
 	}
 
@@ -62,11 +62,11 @@ public partial class SDitHSigner : IMessageSigner {
 		}
 		if (parameters.Variant == SDitHParameters.VariantThreshold) {
 			SDitHThresholdEngine engine = new SDitHThresholdEngine(parameters, random);
-			SDitHEngine.SDitHPrivateKeyExpanded expanded = engine.ExpandPrivateKey(privKey.HASeed, privKey.GetY(), privKey.SA, privKey.QPoly, privKey.PPoly);
+			SDitHEngine.SDitHPrivateKeyExpanded expanded = engine.ExpandPrivateKey(privKey.HASeed, privKey.Y, privKey.SA, privKey.QPoly, privKey.PPoly);
 			return engine.Sign(expanded, message, 0, message.Length);
 		}
 		SDitHEngine engine_1 = new SDitHEngine(parameters, random);
-		SDitHEngine.SDitHPrivateKeyExpanded expanded_1 = engine_1.ExpandPrivateKey(privKey.HASeed, privKey.GetY(), privKey.SA, privKey.QPoly, privKey.PPoly);
+		SDitHEngine.SDitHPrivateKeyExpanded expanded_1 = engine_1.ExpandPrivateKey(privKey.HASeed, privKey.Y, privKey.SA, privKey.QPoly, privKey.PPoly);
 		return engine_1.Sign(expanded_1, message, 0, message.Length);
 	}
 
@@ -77,11 +77,11 @@ public partial class SDitHSigner : IMessageSigner {
 		SecureRandom rng = random == null ? CryptoServicesRegistrar.SecureRandom : random;
 		if (parameters.Variant == SDitHParameters.VariantThreshold) {
 			SDitHThresholdEngine engine = new SDitHThresholdEngine(parameters, rng);
-			SDitHEngine.SDitHPublicKeyExpanded expanded = engine.ExpandPublicKey(pubKey.GetHASeed(), pubKey.GetY());
+			SDitHEngine.SDitHPublicKeyExpanded expanded = engine.ExpandPublicKey(pubKey.HASeed, pubKey.Y);
 			return engine.Verify(expanded, message, 0, message.Length, signature, 0, signature.Length);
 		}
 		SDitHEngine engine_1 = new SDitHEngine(parameters, rng);
-		SDitHEngine.SDitHPublicKeyExpanded expanded_1 = engine_1.ExpandPublicKey(pubKey.GetHASeed(), pubKey.GetY());
+		SDitHEngine.SDitHPublicKeyExpanded expanded_1 = engine_1.ExpandPublicKey(pubKey.HASeed, pubKey.Y);
 		return engine_1.Verify(expanded_1, message, 0, message.Length, signature, 0, signature.Length);
 	}
 }

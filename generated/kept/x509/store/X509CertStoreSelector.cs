@@ -409,7 +409,7 @@ namespace Org.BouncyCastle.X509.Store
             if (extVal == null)
                 return false;
 
-            return Arrays.AreEqual(b, extVal.GetOctets());
+            return Arrays.AreEqual(b, extVal.Octets);
         }
 
         private static bool PoliciesIntersect(ISet<DerObjectIdentifier> policy, Asn1Sequence certificatePolicies)

@@ -101,10 +101,10 @@ public partial class XmssPrivateKey : Asn1Encodable {
 		}
 		Asn1Sequence keySeq = Asn1Sequence.GetInstance(seq.GetObjectAt(1));
 		this.index = DerInteger.GetInstance(keySeq.GetObjectAt(0)).IntValueExact;
-		this.secretKeySeed = Arrays.Clone(Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).GetOctets());
-		this.secretKeyPRF = Arrays.Clone(Asn1OctetString.GetInstance(keySeq.GetObjectAt(2)).GetOctets());
-		this.publicSeed = Arrays.Clone(Asn1OctetString.GetInstance(keySeq.GetObjectAt(3)).GetOctets());
-		this.root = Arrays.Clone(Asn1OctetString.GetInstance(keySeq.GetObjectAt(4)).GetOctets());
+		this.secretKeySeed = Arrays.Clone(Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).Octets);
+		this.secretKeyPRF = Arrays.Clone(Asn1OctetString.GetInstance(keySeq.GetObjectAt(2)).Octets);
+		this.publicSeed = Arrays.Clone(Asn1OctetString.GetInstance(keySeq.GetObjectAt(3)).Octets);
+		this.root = Arrays.Clone(Asn1OctetString.GetInstance(keySeq.GetObjectAt(4)).Octets);
 		if (keySeq.Count == 6) {
 			Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(keySeq.GetObjectAt(5));
 			if (tagged.TagNo != 0) {
@@ -124,7 +124,7 @@ public partial class XmssPrivateKey : Asn1Encodable {
 				throw new System.ArgumentException("unknown bdsState choice in XMSSPrivateKey");
 			}
 			this.bdsStateTag = state.TagNo;
-			this.bdsState = Arrays.Clone(Asn1OctetString.GetInstance(state, true).GetOctets());
+			this.bdsState = Arrays.Clone(Asn1OctetString.GetInstance(state, true).Octets);
 		}
 		else {
 			this.bdsStateTag = LEGACY_BDS_STATE;
@@ -142,12 +142,16 @@ public partial class XmssPrivateKey : Asn1Encodable {
 		return null;
 	}
 
-	public virtual int GetVersion() {
-		return version;
+	public virtual int Version {
+		get {
+			return version;
+		}
 	}
 
-	public virtual int GetIndex() {
-		return index;
+	public virtual int Index {
+		get {
+			return index;
+		}
 	}
 
 	public virtual int MaxIndex {
@@ -156,12 +160,16 @@ public partial class XmssPrivateKey : Asn1Encodable {
 		}
 	}
 
-	public virtual byte[] GetSecretKeySeed() {
-		return Arrays.Clone(secretKeySeed);
+	public virtual byte[] SecretKeySeed {
+		get {
+			return Arrays.Clone(secretKeySeed);
+		}
 	}
 
-	public virtual byte[] GetSecretKeyPRF() {
-		return Arrays.Clone(secretKeyPRF);
+	public virtual byte[] SecretKeyPRF {
+		get {
+			return Arrays.Clone(secretKeyPRF);
+		}
 	}
 
 	public virtual byte[] PublicSeed {

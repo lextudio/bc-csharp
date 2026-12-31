@@ -11,7 +11,9 @@ public partial class UovKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = @params;
 	}
 
-	public virtual UovParameters GetParameters() {
-		return @params;
+	public virtual UovParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

@@ -57,8 +57,10 @@ public partial class Sm9SigMasterPublicKeyParameters : AsymmetricKeyParameter {
 	/// The master public key point P_pub-s of G2 in uncompressed form
 	/// (0x04 || x || y, 129 bytes).
 	/// </summary>
-	public virtual byte[] GetEncoded() {
-		return pPub.Encoded;
+	public virtual byte[] Encoded {
+		get {
+			return pPub.Encoded;
+		}
 	}
 
 	public static Sm9SigMasterPublicKeyParameters FromEncoded(byte[] enc) {

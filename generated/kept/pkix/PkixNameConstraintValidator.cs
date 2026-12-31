@@ -381,7 +381,7 @@ namespace Org.BouncyCastle.Pkix
             case GeneralName.IPAddress:
                 CheckIP(checkPermitted ? permittedSubtreesIP : null,
                     checkExcluded ? excludedSubtreesIP : null,
-                    Asn1OctetString.GetInstance(nameValue).GetOctets());
+                    Asn1OctetString.GetInstance(nameValue).Octets);
                 break;
                 // Other tags ignored
             }
@@ -519,7 +519,7 @@ namespace Org.BouncyCastle.Pkix
                 break;
             case GeneralName.IPAddress:
                 excludedSubtreesIP = NameConstraintIPRange.Union(excludedSubtreesIP,
-                    NameConstraintIPRange.CreateExcluded(Asn1OctetString.GetInstance(nameValue).GetOctets()));
+                    NameConstraintIPRange.CreateExcluded(Asn1OctetString.GetInstance(nameValue).Octets));
                 break;
             default:
                 throw new InvalidOperationException("Unknown tag encountered: " + subtreeBase.TagNo);

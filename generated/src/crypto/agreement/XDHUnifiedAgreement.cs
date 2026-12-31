@@ -17,7 +17,7 @@ public partial class XdhUnifiedAgreement : IRawAgreement {
 
 	public virtual void Init(ICipherParameters key) {
 		this.privParams = (XdhuPrivateParameters)key;
-		xAgreement.Init(privParams.GetStaticPrivateKey());
+		xAgreement.Init(privParams.StaticPrivateKey);
 		// constraint check
 	}
 
@@ -29,9 +29,9 @@ public partial class XdhUnifiedAgreement : IRawAgreement {
 
 	public virtual void CalculateAgreement(ICipherParameters publicKey, byte[] buf, int off) {
 		XdhuPublicParameters pubParams = (XdhuPublicParameters)publicKey;
-		xAgreement.Init(privParams.GetEphemeralPrivateKey());
-		xAgreement.CalculateAgreement(pubParams.GetEphemeralPublicKey(), buf, off);
-		xAgreement.Init(privParams.GetStaticPrivateKey());
-		xAgreement.CalculateAgreement(pubParams.GetStaticPublicKey(), buf, off + xAgreement.AgreementSize);
+		xAgreement.Init(privParams.EphemeralPrivateKey);
+		xAgreement.CalculateAgreement(pubParams.EphemeralPublicKey, buf, off);
+		xAgreement.Init(privParams.StaticPrivateKey);
+		xAgreement.CalculateAgreement(pubParams.StaticPublicKey, buf, off + xAgreement.AgreementSize);
 	}
 }

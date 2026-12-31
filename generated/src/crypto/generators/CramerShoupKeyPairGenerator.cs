@@ -24,11 +24,11 @@ public partial class CramerShoupKeyPairGenerator : IAsymmetricCipherKeyPairGener
 
 	public virtual void Init(KeyGenerationParameters param) {
 		this.param = (CramerShoupKeyGenerationParameters)param;
-		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("CramerShoupKeyGen", ConstraintUtils.BitsOfSecurityFor(this.param.GetParameters().P), this.param.GetParameters(), CryptoServicePurpose.Keygen));
+		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("CramerShoupKeyGen", ConstraintUtils.BitsOfSecurityFor(this.param.Parameters.P), this.param.Parameters, CryptoServicePurpose.Keygen));
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
-		CramerShoupParameters csParams = param.GetParameters();
+		CramerShoupParameters csParams = param.Parameters;
 		CramerShoupPrivateKeyParameters sk = GeneratePrivateKey(param.Random, csParams);
 		CramerShoupPublicKeyParameters pk = CalculatePublicKey(csParams, sk);
 		sk.Pk = pk;

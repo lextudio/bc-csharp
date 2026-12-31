@@ -41,7 +41,7 @@ public partial class Asn1GeneralizedTime : Asn1Object {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return Asn1GeneralizedTime.CreatePrimitive(octetString.GetOctets());
+			return Asn1GeneralizedTime.CreatePrimitive(octetString.Octets);
 		}
 	}
 

@@ -83,16 +83,16 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             NtruPublicKeyParameters pubParams = (NtruPublicKeyParameters)keyPair.Public;
             NtruPrivateKeyParameters privParams = (NtruPrivateKeyParameters)keyPair.Private;
 
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetEncoded()), $"{path} {count} : public key");
-            Assert.True(Arrays.AreEqual(sk, privParams.GetEncoded()), $"{path} {count} : private key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.Encoded), $"{path} {count} : public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.Encoded), $"{path} {count} : private key");
 
             var publicKeyRT = (NtruPublicKeyParameters)PqcPublicKeyFactory.CreateKey(
                 PqcSubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(pubParams));
             var privateKeyRT = (NtruPrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(
                 PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo(privParams));
 
-            Assert.True(Arrays.AreEqual(pk, publicKeyRT.GetEncoded()), $"{path} {count} : public key (round-trip)");
-            Assert.True(Arrays.AreEqual(sk, privateKeyRT.GetEncoded()), $"{path} {count} : private key (round-trip)");
+            Assert.True(Arrays.AreEqual(pk, publicKeyRT.Encoded), $"{path} {count} : public key (round-trip)");
+            Assert.True(Arrays.AreEqual(sk, privateKeyRT.Encoded), $"{path} {count} : private key (round-trip)");
 
             // Test encapsulate
             NtruKemGenerator encapsulator = new NtruKemGenerator(random);

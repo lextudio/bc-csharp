@@ -67,7 +67,7 @@ public partial class RC2CbcParameter : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString IV {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(iv.GetOctets());
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(iv.Octets);
 		}
 	}
 

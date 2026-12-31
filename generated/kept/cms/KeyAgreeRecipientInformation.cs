@@ -125,7 +125,7 @@ namespace Org.BouncyCastle.Cms
                 throw new NotImplementedException();
             }
 
-            byte[] kdfUkm = userKeyingMaterial?.GetOctets();
+            byte[] kdfUkm = userKeyingMaterial?.Octets;
 
             if (CmsUtilities.IsMqv(agreeAlgOid))
             {
@@ -134,10 +134,10 @@ namespace Org.BouncyCastle.Cms
                     throw new CmsException("User keying material must be present for MQV.");
 
                 // The MQVuserKeyingMaterial is received DER-encoded in KeyAgreeRecipientInfo.ukm
-                MQVuserKeyingMaterial mqvUkm = MQVuserKeyingMaterial.GetInstance(userKeyingMaterial.GetOctets());
+                MQVuserKeyingMaterial mqvUkm = MQVuserKeyingMaterial.GetInstance(userKeyingMaterial.Octets);
 
                 // RFC 5753 7.2: for ECMQV, entityUInfo is the addedukm (not the ukm field)
-                kdfUkm = mqvUkm.AddedUkm?.GetOctets();
+                kdfUkm = mqvUkm.AddedUkm?.Octets;
 
                 AsymmetricKeyParameter ephemeralKey = GetPublicKeyFromOriginatorPublicKey(
                     receiverPrivateKey, mqvUkm.EphemeralPublicKey);
@@ -167,7 +167,7 @@ namespace Org.BouncyCastle.Cms
             IWrapper unwrapper = WrapperUtilities.GetWrapper(wrapAlgOid);
             unwrapper.Init(forWrapping: false, agreedKey);
 
-            byte[] sessionKeyBytes = WrapperUtilities.Unwrap(unwrapper, m_encryptedKey.GetOctets());
+            byte[] sessionKeyBytes = WrapperUtilities.Unwrap(unwrapper, m_encryptedKey.Octets);
 
             return ParameterUtilities.CreateKeyParameter(GetContentAlgorithmName(), sessionKeyBytes);
         }

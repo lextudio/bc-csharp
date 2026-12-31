@@ -436,7 +436,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             sig = sGen.GenerateCertification(secretDSAKey.PublicKey, secretKey.PublicKey);
 
-            byte[] sigBytes = sig.GetEncoded();
+            byte[] sigBytes = sig.Encoded;
 
             PgpObjectFactory f = new PgpObjectFactory(sigBytes);
 
@@ -757,7 +757,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
                 obj = f.NextPgpObject();
                 if (obj is PgpLiteralData)
                 {
-                    Stream input = ((PgpLiteralData)obj).GetDataStream();
+                    Stream input = ((PgpLiteralData)obj).DataStream;
                     Streams.Drain(input);
                 }
             }
@@ -1013,7 +1013,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             PgpOnePassSignatureList p1 = (PgpOnePassSignatureList)pgpFact.NextPgpObject();
             PgpOnePassSignature     ops = p1[0];
             PgpLiteralData          p2 = (PgpLiteralData)pgpFact.NextPgpObject();
-            Stream					dIn = p2.GetInputStream();
+            Stream					dIn = p2.InputStream;
 
             ops.InitVerify(pubKey);
 

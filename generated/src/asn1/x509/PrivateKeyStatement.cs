@@ -56,12 +56,16 @@ public partial class PrivateKeyStatement : Asn1Encodable {
 		this.cert = cert;
 	}
 
-	public virtual IssuerAndSerialNumber GetSigner() {
-		return signer;
+	public virtual IssuerAndSerialNumber Signer {
+		get {
+			return signer;
+		}
 	}
 
-	public virtual X509CertificateStructure GetCert() {
-		return cert;
+	public virtual X509CertificateStructure Cert {
+		get {
+			return cert;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

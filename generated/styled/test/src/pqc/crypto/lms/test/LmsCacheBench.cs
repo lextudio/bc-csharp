@@ -36,7 +36,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Lms.Tests
 
             var sw = Stopwatch.StartNew();
             LmsPrivateKeyParameters key = LmsTestUtilities.GenerateKey(sigParams, otsParams, 0, I, seed);
-            LmsPublicKeyParameters pub = key.GetPublicKey();
+            LmsPublicKeyParameters pub = key.PublicKey;
             sw.Stop();
             TestContext.WriteLine($"h={h} keygen (with public key): {sw.Elapsed.TotalMilliseconds:N1} ms");
 

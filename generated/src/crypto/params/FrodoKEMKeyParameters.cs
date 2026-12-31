@@ -10,7 +10,9 @@ public partial class FrodoKemKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual FrodoKemParameters GetParameters() {
-		return @params;
+	public virtual FrodoKemParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

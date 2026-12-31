@@ -73,8 +73,10 @@ public partial class DvcsRequest : Asn1Encodable {
 		return "DVCSRequest {\n" + "requestInformation: " + requestInformation + "\n" + "data: " + data + "\n" + (transactionIdentifier != null ? "transactionIdentifier: " + transactionIdentifier + "\n" : "") + "}\n";
 	}
 
-	public virtual Data GetData() {
-		return data;
+	public virtual Data Data {
+		get {
+			return data;
+		}
 	}
 
 	public virtual DvcsRequestInformation RequestInformation {
@@ -83,7 +85,9 @@ public partial class DvcsRequest : Asn1Encodable {
 		}
 	}
 
-	public virtual GeneralName GetTransactionIdentifier() {
-		return transactionIdentifier;
+	public virtual GeneralName TransactionIdentifier {
+		get {
+			return transactionIdentifier;
+		}
 	}
 }

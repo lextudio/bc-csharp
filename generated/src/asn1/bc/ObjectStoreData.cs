@@ -68,12 +68,16 @@ public partial class ObjectStoreData : Asn1Encodable {
 		return null;
 	}
 
-	public virtual string GetComment() {
-		return comment;
+	public virtual string Comment {
+		get {
+			return comment;
+		}
 	}
 
-	public virtual Asn1GeneralizedTime GetCreationDate() {
-		return creationDate;
+	public virtual Asn1GeneralizedTime CreationDate {
+		get {
+			return creationDate;
+		}
 	}
 
 	public virtual AlgorithmIdentifier IntegrityAlgorithm {
@@ -82,8 +86,10 @@ public partial class ObjectStoreData : Asn1Encodable {
 		}
 	}
 
-	public virtual Asn1GeneralizedTime GetLastModifiedDate() {
-		return lastModifiedDate;
+	public virtual Asn1GeneralizedTime LastModifiedDate {
+		get {
+			return lastModifiedDate;
+		}
 	}
 
 	public virtual ObjectDataSequence ObjectDataSequence {

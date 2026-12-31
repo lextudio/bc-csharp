@@ -34,8 +34,10 @@ public partial class SlhDsaPrivateKeyParameters : SlhDsaKeyParameters, Destroyab
 		this.pk = pk;
 	}
 
-	public virtual byte[] GetSeed() {
-		return CloneWithCheck(sk.seed);
+	public virtual byte[] Seed {
+		get {
+			return CloneWithCheck(sk.seed);
+		}
 	}
 
 	public virtual byte[] Prf {
@@ -56,12 +58,16 @@ public partial class SlhDsaPrivateKeyParameters : SlhDsaKeyParameters, Destroyab
 		}
 	}
 
-	public virtual byte[] GetPublicKeyEncoded() {
-		return CloneWithCheck(Arrays.Concatenate(pk.seed, pk.root));
+	public virtual byte[] PublicKeyEncoded {
+		get {
+			return CloneWithCheck(Arrays.Concatenate(pk.seed, pk.root));
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return CloneWithCheck(Arrays.Concatenate(new byte[][] { sk.seed, sk.prf, pk.seed, pk.root }));
+	public virtual byte[] Encoded {
+		get {
+			return CloneWithCheck(Arrays.Concatenate(new byte[][] { sk.seed, sk.prf, pk.seed, pk.root }));
+		}
 	}
 
 	public virtual byte[] EncodedPublicKey {

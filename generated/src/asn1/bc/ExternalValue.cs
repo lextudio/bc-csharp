@@ -47,7 +47,7 @@ public partial class ExternalValue : Asn1Encodable {
 				hashValue = DerBitString.GetInstance(seq.GetObjectAt(2)).Octets;
 			}
 			else {
-				hashValue = Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets();
+				hashValue = Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets;
 			}
 		}
 		else {

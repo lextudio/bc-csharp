@@ -63,16 +63,16 @@ public partial class SnovaSigner : IMessageSigner {
 				privKey = (SnovaPrivateKeyParameters)param;
 				random = CryptoServicesRegistrar.SecureRandom;
 			}
-			@params = privKey.GetParameters();
+			@params = privKey.Parameters;
 		}
 		else {
 			SnovaPublicKeyParameters key = (SnovaPublicKeyParameters)param;
-			byte[] pk = key.GetEncoded();
+			byte[] pk = key.Encoded;
 			byte[] pkHash = new byte[SnovaKeyPairGenerator.publicKeyHashLength];
 			SnovaKeyPairGenerator.HashPublicKey(pk, pkHash, 0);
 			pubKey = key;
 			pubKeyHash = pkHash;
-			@params = key.GetParameters();
+			@params = key.Parameters;
 		}
 		engine = SnovaEngine.GetInstance(@params);
 	}
@@ -85,7 +85,7 @@ public partial class SnovaSigner : IMessageSigner {
 		byte[] salt = new byte[@params.SaltLength];
 		random.NextBytes(salt);
 		byte[] signature = new byte[@params.GetSignatureLength()];
-		byte[] sk = privKey.GetPrivateKey();
+		byte[] sk = privKey.PrivateKey;
 		try {
 			SignDigestCore(signature, digest, salt, sk);
 		}
@@ -116,7 +116,7 @@ public partial class SnovaSigner : IMessageSigner {
 		int olr = o * lr;
 		int saltLength = @params.SaltLength;
 		byte[] digest = GetMessageHash(message);
-		byte[] pk = pubKey.GetEncoded();
+		byte[] pk = pubKey.Encoded;
 		// the signed hash absorbs a hash of the whole public key
 		byte[] signedHash = new byte[(olr + 1) >>> 1];
 		CreateSignedHash(pubKeyHash, 0, digest, signature, signature.Length - saltLength, signedHash);

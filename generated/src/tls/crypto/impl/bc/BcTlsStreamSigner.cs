@@ -24,7 +24,7 @@ internal partial class BcTlsStreamSigner : ITlsStreamSigner {
 	public virtual byte[] Signature {
 		get {
 			try {
-				return m_output.GetSigner().GenerateSignature();
+				return m_output.Signer.GenerateSignature();
 			}
 			catch (CryptoException e) {
 				throw new TlsFatalAlert(AlertDescription.internal_error, e);

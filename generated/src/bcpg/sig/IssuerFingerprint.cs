@@ -32,17 +32,21 @@ public partial class IssuerFingerprint : SignatureSubpacket {
 		}
 	}
 
-	public virtual byte[] GetFingerprint() {
-		return Arrays.CopyOfRange(data, 1, data.Length);
+	public virtual byte[] Fingerprint {
+		get {
+			return Arrays.CopyOfRange(data, 1, data.Length);
+		}
 	}
 
 	public virtual long KeyID {
 		get {
-			return FingerprintUtilities.KeyIDFromFingerprint(KeyVersion, GetFingerprint());
+			return FingerprintUtilities.KeyIDFromFingerprint(KeyVersion, Fingerprint);
 		}
 	}
 
-	public virtual KeyIdentifier GetKeyIdentifier() {
-		return new KeyIdentifier(GetFingerprint());
+	public virtual KeyIdentifier KeyIdentifier {
+		get {
+			return new KeyIdentifier(Fingerprint);
+		}
 	}
 }

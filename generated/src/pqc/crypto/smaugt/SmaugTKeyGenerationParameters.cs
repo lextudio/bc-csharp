@@ -11,7 +11,9 @@ public partial class SmaugTKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = smaugTParameters;
 	}
 
-	public virtual SmaugTParameters GetParameters() {
-		return @params;
+	public virtual SmaugTParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

@@ -39,8 +39,10 @@ public partial class CmcePrivateKeyParameters : CmceKeyParameters {
 		return engine.Generate_public_key_from_private_key(privateKey);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(privateKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(privateKey);
+		}
 	}
 
 	public virtual byte[] GetDelta() {

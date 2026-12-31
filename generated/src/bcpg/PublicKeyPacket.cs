@@ -64,7 +64,7 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	/// <code>newPacketFormat</code> is true, the packet format is remembered as <see cref="PacketFormat.Current"/>,
 	/// otherwise as <see cref="PacketFormat.Legacy"/>.<para>Throws <c>IOException</c> </para>
 	/// </remarks>
-	internal PublicKeyPacket(BcpgInputStream @in, bool newPacketFormat) : this(IPacketTags.PUBLIC_KEY, @in, newPacketFormat) {
+	internal PublicKeyPacket(BcpgInputStream @in, bool newPacketFormat) : this(IPacketTags.PublicKey, @in, newPacketFormat) {
 	}
 
 	/// <summary>
@@ -79,7 +79,7 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-version-6-public-keys"/>
 	/// <seealso href="https://www.ietf.org/archive/id/draft-koch-librepgp-01.html#name-public-key-packet-formats"/>
 	/// <remarks>
-	/// <code>keyTag</code> is <see cref="IPacketTags.PUBLIC_KEY"/>, the packet is a primary key.
+	/// <code>keyTag</code> is <see cref="IPacketTags.PublicKey"/>, the packet is a primary key.
 	/// If instead it is <see cref="IPacketTags.PublicSubkey"/>, it is a subkey packet.
 	/// If <code>newPacketFormat</code> is true, the packet format is remembered as <see cref="PacketFormat.Current"/>,
 	/// otherwise as <see cref="PacketFormat.Legacy"/>.<para>Throws <c>IOException</c> if the key packet cannot be parsed</para>
@@ -120,7 +120,7 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	/// <param name="algorithm">public key algorithm id</param>
 	/// <param name="time">creation time</param>
 	/// <param name="key">key object</param>
-	public PublicKeyPacket(int version, int algorithm, Date time, IBcpgKey key) : this(IPacketTags.PUBLIC_KEY, version, algorithm, time, key) {
+	public PublicKeyPacket(int version, int algorithm, Date time, IBcpgKey key) : this(IPacketTags.PublicKey, version, algorithm, time, key) {
 	}
 
 	/// <summary>
@@ -133,7 +133,7 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	/// <param name="time">creation time</param>
 	/// <param name="key">key object</param>
 	/// <remarks>
-	/// <code>keyTag</code> is <see cref="IPacketTags.PUBLIC_KEY"/>, the packet is a primary key.
+	/// <code>keyTag</code> is <see cref="IPacketTags.PublicKey"/>, the packet is a primary key.
 	/// If instead it is <see cref="IPacketTags.PublicSubkey"/>, it is a subkey packet.
 	/// </remarks>
 	internal PublicKeyPacket(int keyTag, int version, int algorithm, Date time, IBcpgKey key) : base(keyTag) {
@@ -244,9 +244,11 @@ public partial class PublicKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	}
 
 	/// <summary>Return the keys creation time.</summary>
-	/// <returns>creation time of the key</returns>
-	public virtual System.DateTime GetTime() {
-		return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(time * 1000));
+	/// <value>creation time of the key</value>
+	public virtual System.DateTime Time {
+		get {
+			return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(new Date(time * 1000));
+		}
 	}
 
 	/// <summary>Return the key object.</summary>

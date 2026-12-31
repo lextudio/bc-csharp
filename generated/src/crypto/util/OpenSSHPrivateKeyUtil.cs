@@ -150,10 +150,10 @@ public partial class OpenSshPrivateKeyUtilities {
 				pkBuild.U32(unchecked((uint)(checkint)));
 				pkBuild.WriteString("ssh-ed25519");
 				// Public key (as part of private key pair)
-				byte[] pubKeyEncoded = publicKey.GetEncoded();
+				byte[] pubKeyEncoded = publicKey.Encoded;
 				pkBuild.WriteBlock(pubKeyEncoded);
 				// The private key in SSH is 64 bytes long and is the concatenation of the private and the public keys
-				pkBuild.WriteBlock(Arrays.Concatenate(privateKey.GetEncoded(), pubKeyEncoded));
+				pkBuild.WriteBlock(Arrays.Concatenate(privateKey.Encoded, pubKeyEncoded));
 				pkBuild.WriteString("");
 				// Comment for this private key (empty)
 				builder.WriteBlock(pkBuild.GetPaddedBytes());
@@ -217,7 +217,7 @@ public partial class OpenSshPrivateKeyUtilities {
 				if (AllIntegers(sequence) && DerInteger.GetInstance(sequence.GetObjectAt(0)).PositiveValue.Equals(BigIntegers.Zero)) {
 					// length of 8 and all Integers -- RSA
 					RsaPrivateKey rsaPrivateKey = RsaPrivateKey.GetInstance(sequence);
-					result = new RsaPrivateCrtKeyParameters(rsaPrivateKey.GetModulus(), rsaPrivateKey.GetPublicExponent(), rsaPrivateKey.PrivateExponent, rsaPrivateKey.Prime1, rsaPrivateKey.Prime2, rsaPrivateKey.Exponent1, rsaPrivateKey.Exponent2, rsaPrivateKey.Coefficient);
+					result = new RsaPrivateCrtKeyParameters(rsaPrivateKey.Modulus, rsaPrivateKey.PublicExponent, rsaPrivateKey.PrivateExponent, rsaPrivateKey.Prime1, rsaPrivateKey.Prime2, rsaPrivateKey.Exponent1, rsaPrivateKey.Exponent2, rsaPrivateKey.Coefficient);
 				}
 			}
 			else if (sequence.Count == 4) {

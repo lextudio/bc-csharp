@@ -32,7 +32,7 @@ public partial class OriginatorIdentifierOrKey : Asn1Encodable, IAsn1Choice {
 	}
 
 	/// <remarks>Deprecated. use version taking a SubjectKeyIdentifier</remarks>
-	public OriginatorIdentifierOrKey(Asn1OctetString id) : this(new global::Org.BouncyCastle.Asn1.X509.SubjectKeyIdentifier(id.GetOctets())) {
+	public OriginatorIdentifierOrKey(Asn1OctetString id) : this(new global::Org.BouncyCastle.Asn1.X509.SubjectKeyIdentifier(id.Octets)) {
 	}
 
 	public OriginatorIdentifierOrKey(global::Org.BouncyCastle.Asn1.X509.SubjectKeyIdentifier id) {

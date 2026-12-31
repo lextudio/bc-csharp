@@ -17,7 +17,7 @@ public abstract partial class Asn1bmpString : DerStringBase, IAsn1String {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return Asn1bmpString.CreatePrimitive(octetString.GetOctets());
+			return Asn1bmpString.CreatePrimitive(octetString.Octets);
 		}
 	}
 

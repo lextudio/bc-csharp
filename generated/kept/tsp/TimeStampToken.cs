@@ -93,7 +93,7 @@ namespace Org.BouncyCastle.Tsp
 
                     SigningCertificateV2 signCertV2 = SigningCertificateV2.GetInstance(attrV2Values[0]);
 
-                    var signCertV2Certs = signCertV2.GetCerts();
+                    var signCertV2Certs = signCertV2.Certs;
                     if (signCertV2Certs.Length < 1)
                         throw new TspException("signing certificate v2 attribute MUST contain at least one ESSCertIDv2");
 
@@ -107,7 +107,7 @@ namespace Org.BouncyCastle.Tsp
 
                     SigningCertificate signCert = SigningCertificate.GetInstance(attrValues[0]);
 
-                    var signCertCerts = signCert.GetCerts();
+                    var signCertCerts = signCert.Certs;
                     if (signCertCerts.Length < 1)
                         throw new TspException("signing certificate attribute MUST contain at least one ESSCertID");
 
@@ -201,9 +201,9 @@ namespace Org.BouncyCastle.Tsp
             try
             {
                 // TODO Compare digest calculation to bc-java
-                byte[] hash = DigestUtilities.CalculateDigest(m_certID.HashAlgorithm.Algorithm, cert.GetEncoded());
+                byte[] hash = DigestUtilities.CalculateDigest(m_certID.HashAlgorithm.Algorithm, cert.Encoded);
 
-                if (!Arrays.FixedTimeEquals(m_certID.CertHash.GetOctets(), hash))
+                if (!Arrays.FixedTimeEquals(m_certID.CertHash.Octets, hash))
                     throw new TspValidationException("certificate hash does not match certID hash.");
 
                 var issuerSerial = m_certID.IssuerSerial;

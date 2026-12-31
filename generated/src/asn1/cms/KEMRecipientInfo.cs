@@ -173,7 +173,7 @@ public partial class KemRecipientInfo : Asn1Encodable {
 			if (ukm == null) {
 				return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(null);
 			}
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(ukm.GetOctets());
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(ukm.Octets);
 		}
 	}
 

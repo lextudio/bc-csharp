@@ -62,8 +62,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             AsymmetricKeyParameter privDec = PqcPrivateKeyFactory.CreateKey(
                 PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo(priv));
 
-            Assert.AreEqual(((DilithiumPublicKeyParameters)pub).GetEncoded(), ((DilithiumPublicKeyParameters)pubDec).GetEncoded());
-            Assert.AreEqual(((DilithiumPrivateKeyParameters)priv).GetEncoded(), ((DilithiumPrivateKeyParameters)privDec).GetEncoded());
+            Assert.AreEqual(((DilithiumPublicKeyParameters)pub).Encoded, ((DilithiumPublicKeyParameters)pubDec).Encoded);
+            Assert.AreEqual(((DilithiumPrivateKeyParameters)priv).Encoded, ((DilithiumPrivateKeyParameters)privDec).Encoded);
         }
 
         private static void RunTestVector(string path, Dictionary<string, string> data)
@@ -95,8 +95,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             DilithiumPrivateKeyParameters privParams = (DilithiumPrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(
                 PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo((DilithiumPrivateKeyParameters)kp.Private));
 
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetEncoded()), path + " " + count + ": public key");
-            Assert.True(Arrays.AreEqual(sk, privParams.GetEncoded()), path + " " + count + ": secret key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.Encoded), path + " " + count + ": public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.Encoded), path + " " + count + ": secret key");
 
             //
             // Signature test

@@ -83,7 +83,7 @@ public partial class ObjectData : Asn1Encodable {
 
 	public virtual byte[] Data {
 		get {
-			return Arrays.Clone(data.GetOctets());
+			return Arrays.Clone(data.Octets);
 		}
 	}
 

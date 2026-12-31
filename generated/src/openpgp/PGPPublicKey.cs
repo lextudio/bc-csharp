@@ -237,7 +237,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	/// <returns>creation time of key.</returns>
 	public virtual System.DateTime CreationTime {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(Org.BouncyCastle.Sharpen.NetTypes.ToDate(publicPk.GetTime()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToDateTime(Org.BouncyCastle.Sharpen.NetTypes.ToDate(publicPk.Time));
 		}
 	}
 
@@ -359,9 +359,11 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 	}
 
 	/// <summary>Return a <see cref="KeyIdentifier"/> identifying this key.</summary>
-	/// <returns>key identifier</returns>
-	public virtual KeyIdentifier GetKeyIdentifier() {
-		return keyIdentifier;
+	/// <value>key identifier</value>
+	public virtual KeyIdentifier KeyIdentifier {
+		get {
+			return keyIdentifier;
+		}
 	}
 
 	/// <summary>Return the fingerprint of the public key.</summary>
@@ -427,7 +429,7 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 			for (int i = 0; i != ids.Size(); i++) {
 				if (ids.Get(i) is UserIdPacket) {
 					try {
-						temp.Add(((UserIdPacket)ids.Get(i)).GetId());
+						temp.Add(((UserIdPacket)ids.Get(i)).Id);
 					}
 					catch (System.ArgumentException e) {
 						// Skip non-UTF8 user-ids
@@ -589,10 +591,12 @@ public partial class PgpPublicKey : IPublicKeyAlgorithmTags {
 		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		this.Encode(bOut, false);
-		return bOut.ToByteArray();
+	public virtual byte[] Encoded {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			this.Encode(bOut, false);
+			return bOut.ToByteArray();
+		}
 	}
 
 	/// <summary>Return an encoding of the key, with trust packets stripped out if forTransfer is true.</summary>

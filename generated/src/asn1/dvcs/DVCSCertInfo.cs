@@ -194,8 +194,10 @@ public partial class DvcsCertInfo : Asn1Encodable {
 		return s.ToString();
 	}
 
-	public virtual int GetVersion() {
-		return version;
+	public virtual int Version {
+		get {
+			return version;
+		}
 	}
 
 	private void SetVersion(int version) {
@@ -212,16 +214,20 @@ public partial class DvcsCertInfo : Asn1Encodable {
 		this.dvReqInfo = dvReqInfo;
 	}
 
-	public virtual DigestInfo GetMessageImprint() {
-		return messageImprint;
+	public virtual DigestInfo MessageImprint {
+		get {
+			return messageImprint;
+		}
 	}
 
 	private void SetMessageImprint(DigestInfo messageImprint) {
 		this.messageImprint = messageImprint;
 	}
 
-	public virtual DerInteger GetSerialNumber() {
-		return serialNumber;
+	public virtual DerInteger SerialNumber {
+		get {
+			return serialNumber;
+		}
 	}
 
 	public virtual DvcsTime ResponseTime {
@@ -248,11 +254,13 @@ public partial class DvcsCertInfo : Asn1Encodable {
 		}
 	}
 
-	public virtual TargetEtcChain[] GetCerts() {
-		if (certs != null) {
-			return TargetEtcChain.ArrayFromSequence(certs);
+	public virtual TargetEtcChain[] Certs {
+		get {
+			if (certs != null) {
+				return TargetEtcChain.ArrayFromSequence(certs);
+			}
+			return null;
 		}
-		return null;
 	}
 
 	public virtual Extensions GetExtensions() {

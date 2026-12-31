@@ -18,9 +18,11 @@ public partial class MacOutputStream : OutputStream {
 		mac.BlockUpdate(b, off, len);
 	}
 
-	public virtual byte[] GetMac() {
-		byte[] res = new byte[mac.GetMacSize()];
-		mac.DoFinal(res, 0);
-		return res;
+	public virtual byte[] Mac {
+		get {
+			byte[] res = new byte[mac.GetMacSize()];
+			mac.DoFinal(res, 0);
+			return res;
+		}
 	}
 }

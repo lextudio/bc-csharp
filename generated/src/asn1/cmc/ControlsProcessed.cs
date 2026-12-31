@@ -48,12 +48,14 @@ public partial class ControlsProcessed : Asn1Encodable {
 		return null;
 	}
 
-	public virtual BodyPartReference[] GetBodyList() {
-		BodyPartReference[] tmp = new BodyPartReference[bodyPartReferences.Count];
-		for (int i = 0; i != bodyPartReferences.Count; i++) {
-			tmp[i] = BodyPartReference.GetInstance(bodyPartReferences.GetObjectAt(i));
+	public virtual BodyPartReference[] BodyList {
+		get {
+			BodyPartReference[] tmp = new BodyPartReference[bodyPartReferences.Count];
+			for (int i = 0; i != bodyPartReferences.Count; i++) {
+				tmp[i] = BodyPartReference.GetInstance(bodyPartReferences.GetObjectAt(i));
+			}
+			return tmp;
 		}
-		return tmp;
 	}
 
 	public override Asn1Object ToAsn1Object() {

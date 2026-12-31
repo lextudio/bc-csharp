@@ -28,13 +28,13 @@ public partial class Sm9EncMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 	/// publishes, the one exception being that a KEM or decryption key may not be
 	/// derived under <see cref="Sm9EncMasterPrivateKeyParameters.HidExchange"/>, which names the other function.
 	/// </remarks>
-	public const byte HID = unchecked((byte)(0x03));
+	public const byte Hid = unchecked((byte)(0x03));
 
 	/// <summary>
 	/// The key-exchange private-key generation function identifier hid, 0x02, as
 	/// used by the Chinese edition of the GM/T 0044.5-2016 Annex B worked example
 	/// (the official English edition of the same annex chose 0x03 - see the hid
-	/// note on <see cref="Sm9EncMasterPrivateKeyParameters.HID"/>; the KGC's published choice governs).
+	/// note on <see cref="Sm9EncMasterPrivateKeyParameters.Hid"/>; the KGC's published choice governs).
 	/// </summary>
 	/// <remarks>
 	/// Key exchange runs on the encryption master key: a single master key may
@@ -74,13 +74,17 @@ public partial class Sm9EncMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 		this.publicParams = new Sm9EncMasterPublicKeyParameters(Sm9Curve.MultiplySecure(Sm9Curve.P1, ke).Normalize());
 	}
 
-	public virtual Sm9EncMasterPublicKeyParameters GetPublicKeyParameters() {
-		return publicParams;
+	public virtual Sm9EncMasterPublicKeyParameters PublicKeyParameters {
+		get {
+			return publicParams;
+		}
 	}
 
 	/// <summary>The master private key ke as a 32-byte big-endian scalar.</summary>
-	public virtual byte[] GetEncoded() {
-		return BigIntegers.AsUnsignedByteArray(32, CheckedKe());
+	public virtual byte[] Encoded {
+		get {
+			return BigIntegers.AsUnsignedByteArray(32, CheckedKe());
+		}
 	}
 
 	public static Sm9EncMasterPrivateKeyParameters FromEncoded(byte[] enc) {
@@ -101,7 +105,7 @@ public partial class Sm9EncMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 			throw new System.ArgumentNullException(null, "publicKey cannot be null");
 		}
 		Sm9EncMasterPrivateKeyParameters key = FromEncoded(enc);
-		if (!Arrays.AreEqual(key.GetPublicKeyParameters().GetEncoded(), publicKey.GetEncoded())) {
+		if (!Arrays.AreEqual(key.PublicKeyParameters.Encoded, publicKey.Encoded)) {
 			key.Destroy();
 			throw new System.ArgumentException("SM9 master private key does not match its master public key");
 		}
@@ -174,7 +178,7 @@ public partial class Sm9EncMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 	/// runs the exchange under 0x03, on its own master key).
 	/// </summary>
 	/// <remarks>
-	/// A master key that issues exchange keys under <see cref="Sm9EncMasterPrivateKeyParameters.HID"/> issues them as the
+	/// A master key that issues exchange keys under <see cref="Sm9EncMasterPrivateKeyParameters.Hid"/> issues them as the
 	/// identical points as its KEM / decryption keys, so it must serve the exchange
 	/// alone - which is how the example that needs this overload is written. Where
 	/// one master key serves both functions the KGC publishes two hids, and the
@@ -214,7 +218,7 @@ public partial class Sm9EncMasterPrivateKeyParameters : AsymmetricKeyParameter, 
 	/// <remarks>
 	/// As <c>BigInteger</c> is immutable the secret value cannot be zeroized in place;
 	/// destruction drops the reference and marks the key destroyed, after which
-	/// <see cref="Sm9EncMasterPrivateKeyParameters.GetEncoded"/> and <see cref="Sm9EncMasterPrivateKeyParameters.GenerateUserKey"/> throw
+	/// <see cref="Sm9EncMasterPrivateKeyParameters.Encoded"/> and <see cref="Sm9EncMasterPrivateKeyParameters.GenerateUserKey"/> throw
 	/// <c>IllegalStateException</c>. The public key parameters remain available.
 	/// </remarks>
 	public virtual void Destroy() {

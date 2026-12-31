@@ -14,7 +14,9 @@ public partial class HaetaeKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual HaetaeParameters GetParameters() {
-		return @params;
+	public virtual HaetaeParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

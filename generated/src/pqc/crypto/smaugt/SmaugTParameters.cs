@@ -43,12 +43,16 @@ public partial class SmaugTParameters : IKemParameters {
 		this.engine = new SmaugTEngine(mode);
 	}
 
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
-	public virtual int GetSessionKeySize() {
-		return defaultKeySize;
+	public virtual int SessionKeySize {
+		get {
+			return defaultKeySize;
+		}
 	}
 
 	/// <summary>
@@ -56,8 +60,10 @@ public partial class SmaugTParameters : IKemParameters {
 	/// knows it is package private, so this is the only way the encapsulating side - which holds a
 	/// public key and no extractor - can obtain it.
 	/// </summary>
-	public virtual int GetEncapsulationLength() {
-		return engine.GetCipherTextBytes();
+	public virtual int EncapsulationLength {
+		get {
+			return engine.GetCipherTextBytes();
+		}
 	}
 
 	internal virtual int GetMode() {

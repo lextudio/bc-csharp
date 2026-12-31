@@ -13,7 +13,9 @@ public partial class NtruPlusPrivateKeyParameters : NtruPlusKeyParameters {
 		this.sk = Arrays.Clone(sk);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(sk);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(sk);
+		}
 	}
 }

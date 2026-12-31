@@ -9,7 +9,7 @@ public abstract partial class Asn1GraphicString : DerStringBase, IAsn1String {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return Asn1GraphicString.CreatePrimitive(octetString.GetOctets());
+			return Asn1GraphicString.CreatePrimitive(octetString.Octets);
 		}
 	}
 
@@ -65,8 +65,10 @@ public abstract partial class Asn1GraphicString : DerStringBase, IAsn1String {
 		this.contents = clone ? Arrays.Clone(contents) : contents;
 	}
 
-	public byte[] GetOctets() {
-		return Arrays.Clone(contents);
+	public byte[] Octets {
+		get {
+			return Arrays.Clone(contents);
+		}
 	}
 
 	internal sealed override bool EncodeConstructed() {

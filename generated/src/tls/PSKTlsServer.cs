@@ -12,8 +12,10 @@ public partial class PskTlsServer : AbstractTlsServer {
 		this.m_pskIdentityManager = pskIdentityManager;
 	}
 
-	protected virtual ITlsCredentialedDecryptor GetRsaEncryptionCredentials() {
-		throw new TlsFatalAlert(AlertDescription.internal_error);
+	protected virtual ITlsCredentialedDecryptor RsaEncryptionCredentials {
+		get {
+			throw new TlsFatalAlert(AlertDescription.internal_error);
+		}
 	}
 
 	protected override ProtocolVersion[] GetSupportedVersions() {
@@ -35,7 +37,7 @@ public partial class PskTlsServer : AbstractTlsServer {
 			case KeyExchangeAlgorithm.Psk:
 				return null;
 			case KeyExchangeAlgorithm.RsaPsk:
-				return GetRsaEncryptionCredentials();
+				return RsaEncryptionCredentials;
 			default:
 				/* Note: internal error here; selected a key exchange we don't implement! */
 				throw new TlsFatalAlert(AlertDescription.internal_error);

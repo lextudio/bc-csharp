@@ -17,7 +17,7 @@ namespace Org.BouncyCastle.Asn1
 
             internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString)
             {
-                return CreatePrimitive(octetString.GetOctets());
+                return CreatePrimitive(octetString.Octets);
             }
         }
 

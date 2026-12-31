@@ -117,7 +117,7 @@ namespace Org.BouncyCastle.Asn1.Esf
         }
 
         /// <summary>Return the certs.</summary>
-        public OtherCertID[] GetCerts() => m_certs.MapElements(OtherCertID.GetInstance);
+        public OtherCertID[] Certs => m_certs.MapElements(OtherCertID.GetInstance);
 
         /// <summary>Return the policies.</summary>
         public PolicyInformation[] Policies => m_policies?.MapElements(PolicyInformation.GetInstance);

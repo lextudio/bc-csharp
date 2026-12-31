@@ -91,7 +91,7 @@ namespace Org.BouncyCastle.Cms
         public AlgorithmIdentifier EncryptionAlgorithmID => _encAlg;
 
         /// <summary>Return the object identifier for the content-encryption algorithm.</summary>
-        public string EncryptionAlgOid => _encAlg.Algorithm.GetID();
+        public string EncryptionAlgOid => _encAlg.Algorithm.ID;
 
         /// <summary>
         /// Return the ASN.1 encoded content-encryption algorithm parameters, or null if there aren't any.
@@ -102,7 +102,7 @@ namespace Org.BouncyCastle.Cms
         public OriginatorInformation OriginatorInformation => m_originatorInformation;
 
         /// <summary>Returns a store of the intended recipients for this message.</summary>
-        public RecipientInformationStore GetRecipientInfos() => this.recipientInfoStore;
+        public RecipientInformationStore RecipientInfos => this.recipientInfoStore;
 
         /// <summary>Returns a table of unprotected attributes indexed by attribute OID, or null if absent.</summary>
         public Asn1.Cms.AttributeTable UnprotectedAttributes {

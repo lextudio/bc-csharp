@@ -59,7 +59,7 @@ public partial class C509Extensions {
 		C509Extension[] result = new C509Extension[oids.Length];
 		for (int i = 0; i != oids.Length; i++) {
 			Extension ext = x509Extensions.GetExtension(oids[i]);
-			byte[] extnValue = ext.ExtnValue.GetOctets();
+			byte[] extnValue = ext.ExtnValue.Octets;
 			bool critical = ext.Critical;
 			long? registryValue = C509ExtensionType.GetValue(oids[i]);
 			byte[] cborValue = null;

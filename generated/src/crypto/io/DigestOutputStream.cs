@@ -18,9 +18,11 @@ public partial class DigestOutputStream : OutputStream {
 		digest.BlockUpdate(b, off, len);
 	}
 
-	public virtual byte[] GetDigest() {
-		byte[] res = new byte[digest.GetDigestSize()];
-		digest.DoFinal(res, 0);
-		return res;
+	public virtual byte[] Digest {
+		get {
+			byte[] res = new byte[digest.GetDigestSize()];
+			digest.DoFinal(res, 0);
+			return res;
+		}
 	}
 }

@@ -20,7 +20,7 @@ using UnsupportedPacketVersionException = Org.BouncyCastle.Bcpg.UnsupportedPacke
 /// <list type="bullet">
 /// <item><description><see cref="IPacketTags.SIGNATURE"/> - produces a <see cref="PgpSignatureList"/></description></item>
 /// <item><description><see cref="IPacketTags.SecretKey"/> - produces a <see cref="PgpSecretKeyRing"/></description></item>
-/// <item><description><see cref="IPacketTags.PUBLIC_KEY"/> - produces a <see cref="PgpPublicKeyRing"/></description></item>
+/// <item><description><see cref="IPacketTags.PublicKey"/> - produces a <see cref="PgpPublicKeyRing"/></description></item>
 /// <item><description><see cref="IPacketTags.PublicSubkey"/> - produces a <see cref="PgpPublicKey"/></description></item>
 /// <item><description><see cref="IPacketTags.CompressedData"/> - produces a <see cref="PgpCompressedData"/></description></item>
 /// <item><description><see cref="IPacketTags.LiteralData"/> - produces a <see cref="PgpLiteralData"/></description></item>
@@ -118,7 +118,7 @@ public partial class PgpObjectFactory : global::Org.BouncyCastle.Utilities.IIter
 			catch (PgpException e) {
 				throw Exceptions.IoException("can't create secret key object: " + Strings.Of(e), e);
 			}
-		case IPacketTags.PUBLIC_KEY:
+		case IPacketTags.PublicKey:
 			return new PgpPublicKeyRing(@in, fingerPrintCalculator);
 		case IPacketTags.PublicSubkey:
 			try {

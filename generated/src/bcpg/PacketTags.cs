@@ -72,7 +72,7 @@ public partial interface IPacketTags {
 	/// Business logic: <see cref="PgpPublicKey"/>
 	/// </summary>
 	/// <seealso href="https://www.rfc-editor.org/rfc/rfc9580.html#name-public-key-packet-type-id-6"/>
-	public const int PUBLIC_KEY = 6;
+	public const int PublicKey = 6;
 
 	// Public Key Packet
 	/// <summary>

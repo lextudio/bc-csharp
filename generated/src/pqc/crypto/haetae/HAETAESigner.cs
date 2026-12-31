@@ -42,11 +42,11 @@ public partial class HaetaeSigner : IMessageSigner {
 				privKey = (HaetaePrivateKeyParameters)param;
 				random = CryptoServicesRegistrar.SecureRandom;
 			}
-			@params = privKey.GetParameters();
+			@params = privKey.Parameters;
 		}
 		else {
 			pubKey = (HaetaePublicKeyParameters)param;
-			@params = pubKey.GetParameters();
+			@params = pubKey.Parameters;
 			privKey = null;
 			random = null;
 		}
@@ -57,12 +57,12 @@ public partial class HaetaeSigner : IMessageSigner {
 		byte[] sig = new byte[@params.CryptoBytes];
 		random.NextBytes(rnd);
 		HaetaeEngine engine = new HaetaeEngine(@params);
-		engine.CryptoSignSignatureInternal(sig, message, pre, rnd, privKey.GetEncoded());
+		engine.CryptoSignSignatureInternal(sig, message, pre, rnd, privKey.Encoded);
 		return sig;
 	}
 
 	public virtual bool VerifySignature(byte[] message, byte[] signature) {
 		HaetaeEngine engine = new HaetaeEngine(@params);
-		return engine.CryptoSignVerifyInternal(signature, message, pre, pubKey.GetEncoded());
+		return engine.CryptoSignVerifyInternal(signature, message, pre, pubKey.Encoded);
 	}
 }

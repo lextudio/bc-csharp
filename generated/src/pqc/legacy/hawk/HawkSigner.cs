@@ -100,11 +100,11 @@ public partial class HawkSigner : IMessageSigner {
 				privKey = (HawkPrivateKeyParameters)param;
 				random = CryptoServicesRegistrar.SecureRandom;
 			}
-			@params = privKey.GetParameters();
+			@params = privKey.Parameters;
 		}
 		else {
 			pubKey = (HawkPublicKeyParameters)param;
-			@params = pubKey.GetParameters();
+			@params = pubKey.Parameters;
 			privKey = null;
 			random = null;
 		}
@@ -118,7 +118,7 @@ public partial class HawkSigner : IMessageSigner {
 		ShakeDigest sc = new ShakeDigest(256);
 		sc.BlockUpdate(message, 0, message.Length);
 		byte[] tmp = new byte[HawkTmpSizeSign(logn)];
-		int result = HawkSignFinish(logn, sig, sc, privKey.GetEncoded(), tmp, tmp.Length);
+		int result = HawkSignFinish(logn, sig, sc, privKey.Encoded, tmp, tmp.Length);
 		if (result == 0) {
 			throw new System.InvalidOperationException("Signing failed");
 		}
@@ -135,7 +135,7 @@ public partial class HawkSigner : IMessageSigner {
 		}
 		ShakeDigest sc = new ShakeDigest(256);
 		sc.BlockUpdate(message, 0, message.Length);
-		return HawkVerifier.VerifyInner(logn, signature, 0, sc, pubKey.GetEncoded());
+		return HawkVerifier.VerifyInner(logn, signature, 0, sc, pubKey.Encoded);
 	}
 
 	// Start signing process

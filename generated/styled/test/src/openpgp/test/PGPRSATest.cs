@@ -438,7 +438,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             if (!ld.FileName.Equals(PgpLiteralData.Console))
                 throw new Exception("wrong filename in packet");
 
-            Stream inLd = ld.GetDataStream();
+            Stream inLd = ld.DataStream;
             byte[] bytes = Streams.ReadAll(inLd);
 
             if (!AreEqual(bytes, data))
@@ -568,7 +568,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             PgpPublicKeyRing keyRing = keyRingGen.GeneratePublicKeyRing();
 
             // Encode/decode
-            keyRing = new PgpPublicKeyRing(keyRing.GetEncoded());
+            keyRing = new PgpPublicKeyRing(keyRing.Encoded);
 
             PgpPublicKey pKey = keyRing.PublicKey;
 
@@ -730,7 +730,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpLiteralData p2 = (PgpLiteralData)pgpFact.NextPgpObject();
 
-            Stream dIn = p2.GetInputStream();
+            Stream dIn = p2.InputStream;
 
             ops.InitVerify(pgpPub.GetPublicKey(ops.KeyId));
 
@@ -780,7 +780,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
                 throw new Exception("wrong filename in packet");
             }
 
-            Stream inLd = ld.GetDataStream();
+            Stream inLd = ld.DataStream;
             byte[] bytes = Streams.ReadAll(inLd);
 
             if (!Arrays.AreEqual(bytes, text))
@@ -923,11 +923,11 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
                 Fail("failed certification removal");
             }
 
-            byte[] keyEnc = key.GetEncoded();
+            byte[] keyEnc = key.Encoded;
 
             key = PgpPublicKey.AddCertification(key, uid, sig);
 
-            keyEnc = key.GetEncoded();
+            keyEnc = key.Encoded;
 
             PgpSignatureGenerator sGen = new PgpSignatureGenerator(PublicKeyAlgorithmTag.RsaGeneral, HashAlgorithmTag.Sha1);
 
@@ -937,7 +937,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             key = PgpPublicKey.AddCertification(key, sig);
 
-            keyEnc = key.GetEncoded();
+            keyEnc = key.Encoded;
 
             PgpPublicKeyRing tmpRing = new PgpPublicKeyRing(keyEnc);
 
@@ -962,7 +962,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             PgpPublicKey k1 = pgpKp.PublicKey;
             PgpPrivateKey k2 = pgpKp.PrivateKey;
 
-            k1.GetEncoded();
+            _ = k1.Encoded;
 
             MixedTest(k2, k1);
 
@@ -1072,7 +1072,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
                 Fail("Modification time not preserved");
             }
 
-            dIn = p2.GetInputStream();
+            dIn = p2.InputStream;
 
             ops.InitVerify(secretKey.PublicKey);
 
@@ -1148,7 +1148,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
                 Fail("Modification time not preserved");
             }
 
-            dIn = p2.GetInputStream();
+            dIn = p2.InputStream;
 
             ops.InitVerify(secretKey.PublicKey);
 
@@ -1252,7 +1252,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
                 Fail("Modification time not preserved");
             }
 
-            Stream dIn = p2.GetInputStream();
+            Stream dIn = p2.InputStream;
 
             ops.InitVerify(pubKey);
 

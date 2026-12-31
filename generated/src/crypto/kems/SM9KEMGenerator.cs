@@ -71,15 +71,15 @@ public partial class Sm9kemGenerator : IEncapsulatedSecretGenerator {
 			throw new System.ArgumentException("SM9 KEM encapsulation requires an SM9EncPublicKeyParameters recipient key");
 		}
 		Sm9EncPublicKeyParameters rk = (Sm9EncPublicKeyParameters)recipientKey;
-		if (rk.GetHid() == Sm9EncMasterPrivateKeyParameters.HidExchange) {
+		if (rk.Hid == Sm9EncMasterPrivateKeyParameters.HidExchange) {
 			// the extractor's refusal of a key-exchange key, made where the sender can see it: no
 			// decapsulation key can be derived under the exchange's hid, so a key encapsulated to
 			// a recipient key formed under it could never be recovered, and the mistake only
 			// showed once the recipient tried
 			throw new System.ArgumentException("SM9 KEM encapsulation requires an encryption recipient key, not a key-exchange key under HID_EXCHANGE (0x02)");
 		}
-		Sm9EncMasterPublicKeyParameters master = rk.GetMasterPublicKey();
-		byte[] identity = rk.GetIdentity();
+		Sm9EncMasterPublicKeyParameters master = rk.MasterPublicKey;
+		byte[] identity = rk.Identity;
 		Fp12 g = master.PairingWithP2();
 		SecureRandom rand = CryptoServicesRegistrar.GetSecureRandom(random);
 		BigInteger n = Sm9Curve.N;
@@ -100,7 +100,7 @@ public partial class Sm9kemGenerator : IEncapsulatedSecretGenerator {
 			}
 			// C = [r]Q_B, formed without forming Q_B - see multiplyRecipientPoint, which refuses an
 			// identity whose Q_B is the point at infinity as recipientPoint does
-			ECPoint c = master.MultiplyRecipientPoint(identity, rk.GetHid(), r);
+			ECPoint c = master.MultiplyRecipientPoint(identity, rk.Hid, r);
 			Fp12 w = g.PowSecureFixedBase(r);
 			byte[] encap = Sm9Curve.G1ToBytes(c);
 			// w is the secret K is derived from, so the array it is serialised into and the KDF input

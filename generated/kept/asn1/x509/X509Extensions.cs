@@ -479,10 +479,10 @@ namespace Org.BouncyCastle.Asn1.X509
         public DerObjectIdentifier[] GetExtensionOids() => m_ordering.ToArray();
 
         /// <summary>Return the non critical extension oids.</summary>
-        public DerObjectIdentifier[] GetNonCriticalExtensionOids() => GetExtensionOids(false);
+        public DerObjectIdentifier[] NonCriticalExtensionOids => GetExtensionOids(false);
 
         /// <summary>Return the critical extension oids.</summary>
-        public DerObjectIdentifier[] GetCriticalExtensionOids() => GetExtensionOids(true);
+        public DerObjectIdentifier[] CriticalExtensionOids => GetExtensionOids(true);
 
         /// <summary>Determine whether any extension is marked critical.</summary>
         /// <returns>true if there is a critical extension, false otherwise.</returns>

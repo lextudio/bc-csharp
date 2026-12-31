@@ -40,7 +40,7 @@ using Sm9kemExtractor = Org.BouncyCastle.Crypto.Kems.Sm9kemExtractor;
 /// imported with. Where the KGC derives an identity's exchange key and its KEM /
 /// decryption key under one hid, the two are the same point, and the usage is the
 /// one thing that check cannot tell. A declaration for the KEM or for decryption is not
-/// recorded by the encoding either: <see cref="Sm9EncPrivateKeyParameters.GetEncoded"/> writes the point alone, so the
+/// recorded by the encoding either: <see cref="Sm9EncPrivateKeyParameters.Encoded"/> writes the point alone, so the
 /// importer declares the usage again when it rebuilds the key, or the rebuilt key is
 /// declared for neither.
 /// </para><para>
@@ -267,8 +267,10 @@ public partial class Sm9EncPrivateKeyParameters : AsymmetricKeyParameter, Destro
 	/// a usable key (the identity is part of the decryption KDF input, the hid
 	/// drives the key exchange's Q-point computation).
 	/// </summary>
-	public virtual byte[] GetEncoded() {
-		return CheckedDe().Encoded;
+	public virtual byte[] Encoded {
+		get {
+			return CheckedDe().Encoded;
+		}
 	}
 
 	/// <summary>
@@ -308,7 +310,7 @@ public partial class Sm9EncPrivateKeyParameters : AsymmetricKeyParameter, Destro
 	/// for the other on every use, its first included; <see cref="Sm9EncPrivateKeyParameters.UsageUnspecified"/> declares neither -
 	/// see <see cref="Sm9EncPrivateKeyParameters.RecordUsage"/>.
 	/// </summary>
-	/// <param name="enc">the encoding <see cref="Sm9EncPrivateKeyParameters.GetEncoded"/> writes.</param>
+	/// <param name="enc">the encoding <see cref="Sm9EncPrivateKeyParameters.Encoded"/> writes.</param>
 	/// <param name="masterPublicKey">the encryption master public key the key was derived under.</param>
 	/// <param name="identity">the identity the key was derived for.</param>
 	/// <param name="hid">the hid the KGC derived the key under.</param>
@@ -380,7 +382,7 @@ public partial class Sm9EncPrivateKeyParameters : AsymmetricKeyParameter, Destro
 	/// <remarks>
 	/// As the point's coordinates are immutable they cannot be zeroized in place;
 	/// destruction drops the reference and marks the key destroyed, after which
-	/// <see cref="Sm9EncPrivateKeyParameters.PrivatePoint"/>, <see cref="Sm9EncPrivateKeyParameters.GetEncoded"/> and <see cref="Sm9EncPrivateKeyParameters.Identity"/>
+	/// <see cref="Sm9EncPrivateKeyParameters.PrivatePoint"/>, <see cref="Sm9EncPrivateKeyParameters.Encoded"/> and <see cref="Sm9EncPrivateKeyParameters.Identity"/>
 	/// throw <c>IllegalStateException</c>. The master public key remains available.
 	/// </remarks>
 	public virtual void Destroy() {

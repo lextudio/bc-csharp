@@ -5,11 +5,11 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 using MLKemEngine = Org.BouncyCastle.Crypto.Kems.MLKem.MLKemEngine;
 
 public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable {
-	public const int BOTH = 2;
+	public const int Both = 2;
 
-	public const int SEED_ONLY = 0;
+	public const int SeedOnly = 0;
 
-	public const int EXPANDED_KEY = 1;
+	public const int ExpandedKey = 1;
 
 	internal readonly byte[] s;
 
@@ -49,7 +49,7 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 		this.t = Arrays.Clone(t);
 		this.rho = Arrays.Clone(rho);
 		this.seed = Arrays.Clone(seed);
-		this.prefFormat = BOTH;
+		this.prefFormat = Both;
 		this.hashCode = MLKemPublicKeyParameters.HashCode(@params, this.rho);
 		Validate();
 	}
@@ -90,7 +90,7 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 				throw new System.ArgumentException("passed in public key does not match private values");
 			}
 		}
-		this.prefFormat = (seed == null) ? EXPANDED_KEY : BOTH;
+		this.prefFormat = (seed == null) ? ExpandedKey : Both;
 		this.hashCode = MLKemPublicKeyParameters.HashCode(@params, this.rho);
 	}
 
@@ -114,7 +114,7 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 
 	private void Validate() {
 		MLKemEngine engine = MLKemEngine.GetInstance(Parameters);
-		if (!engine.CheckPrivateKey(GetEncoded())) {
+		if (!engine.CheckPrivateKey(Encoded)) {
 			throw new System.ArgumentException("'encoding' fails hash check");
 		}
 	}
@@ -129,7 +129,7 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 	/// key material, so destroying either object leaves the other usable.
 	/// </summary>
 	/// <param name="format">
-	/// the preferred format: <see cref="MLKemPrivateKeyParameters.BOTH"/>, <see cref="MLKemPrivateKeyParameters.SEED_ONLY"/> or <see cref="MLKemPrivateKeyParameters.EXPANDED_KEY"/>.
+	/// the preferred format: <see cref="MLKemPrivateKeyParameters.Both"/>, <see cref="MLKemPrivateKeyParameters.SeedOnly"/> or <see cref="MLKemPrivateKeyParameters.ExpandedKey"/>.
 	/// </param>
 	/// <returns>a new key object with the given preferred format.</returns>
 	/// <remarks>
@@ -141,15 +141,15 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 			throw new System.InvalidOperationException("key destroyed");
 		}
 		switch (format_) {
-		case BOTH:
-		case SEED_ONLY:
+		case Both:
+		case SeedOnly:
 			{
 				if (this.seed == null) {
 					throw new System.InvalidOperationException("no seed available");
 				}
 				break;
 			}
-		case EXPANDED_KEY:
+		case ExpandedKey:
 			break;
 		default:
 			throw new System.ArgumentException("unknown format");
@@ -166,8 +166,10 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return CloneWithCheck(Arrays.Concatenate(new byte[][] { s, t, rho, hpk, nonce }));
+	public virtual byte[] Encoded {
+		get {
+			return CloneWithCheck(Arrays.Concatenate(new byte[][] { s, t, rho, hpk, nonce }));
+		}
 	}
 
 	/// <summary>
@@ -207,20 +209,28 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 		}
 	}
 
-	public virtual byte[] GetNonce() {
-		return CloneWithCheck(nonce);
+	public virtual byte[] Nonce {
+		get {
+			return CloneWithCheck(nonce);
+		}
 	}
 
-	public virtual byte[] GetPublicKeyEncoded() {
-		return CloneWithCheck(MLKemPublicKeyParameters.GetEncoded(t, rho));
+	public virtual byte[] PublicKeyEncoded {
+		get {
+			return CloneWithCheck(MLKemPublicKeyParameters.GetEncoded(t, rho));
+		}
 	}
 
-	public virtual MLKemPublicKeyParameters GetPublicKey() {
-		return new MLKemPublicKeyParameters(Parameters, t, rho);
+	public virtual MLKemPublicKeyParameters PublicKey {
+		get {
+			return new MLKemPublicKeyParameters(Parameters, t, rho);
+		}
 	}
 
-	public virtual byte[] GetRho() {
-		return CloneWithCheck(rho);
+	public virtual byte[] Rho {
+		get {
+			return CloneWithCheck(rho);
+		}
 	}
 
 	public virtual byte[] S {
@@ -229,8 +239,10 @@ public partial class MLKemPrivateKeyParameters : MLKemKeyParameters, Destroyable
 		}
 	}
 
-	public virtual byte[] GetT() {
-		return CloneWithCheck(t);
+	public virtual byte[] T {
+		get {
+			return CloneWithCheck(t);
+		}
 	}
 
 	public virtual byte[] GetSeed() {

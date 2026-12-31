@@ -60,7 +60,7 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Gets the content type as a dotted-decimal OID string.</summary>
         [Obsolete("Use 'ContentTypeOid' instead")]
-        public string ContentType => m_contentType.GetID();
+        public string ContentType => m_contentType.ID;
 
         /// <summary>Gets the content type.</summary>
         public DerObjectIdentifier ContentTypeOid => m_contentType;

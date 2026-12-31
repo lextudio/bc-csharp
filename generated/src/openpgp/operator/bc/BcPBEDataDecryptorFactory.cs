@@ -59,7 +59,7 @@ public partial class BcPbeDataDecryptorFactory : PbeDataDecryptorFactory {
 		if (keyData.Version < SymmetricKeyEncSessionPacket.Version5) {
 			throw new PgpException("SKESK packet MUST be version 5 or later.");
 		}
-		byte[] hkdfInfo = keyData.GetAAData();
+		byte[] hkdfInfo = keyData.AAData;
 		// Between v5 and v6, these bytes differ
 		byte[] kek;
 		if (keyData.Version == SymmetricKeyEncSessionPacket.Version5) {
@@ -77,7 +77,7 @@ public partial class BcPbeDataDecryptorFactory : PbeDataDecryptorFactory {
 		// AEAD
 		// sessionData := AEAD(secretKey).decrypt(encSessionKey || authTag)
 		byte[] data = Arrays.Concatenate(keyData.SecKeyData, keyData.AuthTag);
-		return BcAeadUtil.ProcessAEADData(false, ((int)keyData.EncAlgorithm), ((int)keyData.AeadAlgorithm), kek, keyData.GetIV(), keyData.GetAAData(), data, 0, data.Length, BcAeadUtil.RecoverAEADEncryptedSessionDataErrorMessage);
+		return BcAeadUtil.ProcessAEADData(false, ((int)keyData.EncAlgorithm), ((int)keyData.AeadAlgorithm), kek, keyData.IV, keyData.AAData, data, 0, data.Length, BcAeadUtil.RecoverAEADEncryptedSessionDataErrorMessage);
 	}
 
 	// OpenPGP v4

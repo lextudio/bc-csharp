@@ -34,7 +34,7 @@ public partial class NtruPlusKeyPairGenerator : IAsymmetricCipherKeyPairGenerato
 	private SecureRandom random;
 
 	public virtual void Init(KeyGenerationParameters param) {
-		this.@params = ((NtruPlusKeyGenerationParameters)param).GetParameters();
+		this.@params = ((NtruPlusKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
 	}
 

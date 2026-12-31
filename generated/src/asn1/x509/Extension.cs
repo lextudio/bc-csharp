@@ -257,7 +257,7 @@ public partial class Extension : Asn1Encodable {
 	/// <remarks>Throws <c>IllegalArgumentException</c> if conversion is not possible</remarks>
 	private static Asn1Object ConvertValueToObject(Extension ext) {
 		try {
-			return Asn1Object.FromByteArray(ext.ExtnValue.GetOctets());
+			return Asn1Object.FromByteArray(ext.ExtnValue.Octets);
 		}
 		catch (System.IO.IOException e) {
 			throw new System.ArgumentException("can't convert extension: " + Strings.Of(e));

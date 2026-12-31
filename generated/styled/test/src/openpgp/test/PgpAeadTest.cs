@@ -225,7 +225,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
                     PgpLiteralData literalData = (PgpLiteralData)innerFactory.NextPgpObject();
 
                     MemoryStream plaintextOut = new MemoryStream();
-                    Streams.PipeAll(literalData.GetDataStream(), plaintextOut);
+                    Streams.PipeAll(literalData.DataStream, plaintextOut);
                     Assert.That(Arrays.AreEqual(expectedPlaintext, plaintextOut.ToArray()));
 
                     PgpObject o = innerFactory.NextPgpObject();

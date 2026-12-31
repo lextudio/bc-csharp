@@ -90,15 +90,19 @@ public partial class PgpLiteralData {
 	}
 
 	/// <summary>Return the raw input stream for the data packet.</summary>
-	public virtual System.IO.Stream GetInputStream() {
-		return data.InputStream;
+	public virtual System.IO.Stream InputStream {
+		get {
+			return data.InputStream;
+		}
 	}
 
 	/// <summary>
 	/// Return the input stream representing the data stream.
-	/// Equivalent to <see cref="PgpLiteralData.GetInputStream"/>.
+	/// Equivalent to <see cref="PgpLiteralData.InputStream"/>.
 	/// </summary>
-	public virtual System.IO.Stream GetDataStream() {
-		return Org.BouncyCastle.Sharpen.InputStream.From(this.GetInputStream());
+	public virtual System.IO.Stream DataStream {
+		get {
+			return Org.BouncyCastle.Sharpen.InputStream.From(this.InputStream);
+		}
 	}
 }

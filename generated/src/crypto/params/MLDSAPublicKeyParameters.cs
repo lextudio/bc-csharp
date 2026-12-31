@@ -52,8 +52,10 @@ public partial class MLDsaPublicKeyParameters : MLDsaKeyParameters {
 		this.hashCode = HashCode(@params, this.rho);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return GetEncoded(rho, t1);
+	public virtual byte[] Encoded {
+		get {
+			return GetEncoded(rho, t1);
+		}
 	}
 
 	public override bool Equals(object o) {
@@ -71,11 +73,15 @@ public partial class MLDsaPublicKeyParameters : MLDsaKeyParameters {
 		return hashCode;
 	}
 
-	public virtual byte[] GetRho() {
-		return Arrays.Clone(rho);
+	public virtual byte[] Rho {
+		get {
+			return Arrays.Clone(rho);
+		}
 	}
 
-	public virtual byte[] GetT1() {
-		return Arrays.Clone(t1);
+	public virtual byte[] T1 {
+		get {
+			return Arrays.Clone(t1);
+		}
 	}
 }

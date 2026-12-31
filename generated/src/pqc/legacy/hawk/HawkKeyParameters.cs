@@ -14,7 +14,9 @@ public partial class HawkKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual HawkParameters GetParameters() {
-		return @params;
+	public virtual HawkParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

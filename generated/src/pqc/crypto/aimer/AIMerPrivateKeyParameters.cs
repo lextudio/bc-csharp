@@ -18,7 +18,9 @@ public partial class AIMerPrivateKeyParameters : AIMerKeyParameters {
 		this.keyData = Arrays.Clone(keyData);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(keyData);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(keyData);
+		}
 	}
 }

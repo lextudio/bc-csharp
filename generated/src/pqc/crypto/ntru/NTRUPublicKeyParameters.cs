@@ -23,8 +23,10 @@ public partial class NtruPublicKeyParameters : NtruKeyParameters {
 	}
 
 	/// <summary>Get the encoding of public key.</summary>
-	/// <returns>a byte array containing public key encoding</returns>
-	public virtual byte[] GetEncoded() {
-		return PublicKey;
+	/// <value>a byte array containing public key encoding</value>
+	public virtual byte[] Encoded {
+		get {
+			return PublicKey;
+		}
 	}
 }

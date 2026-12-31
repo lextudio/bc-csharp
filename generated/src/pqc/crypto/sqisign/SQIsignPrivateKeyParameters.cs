@@ -17,15 +17,21 @@ public partial class SQIsignPrivateKeyParameters : AsymmetricKeyParameter {
 		this.parameters = parameters;
 	}
 
-	public virtual byte[] GetPrivateKey() {
-		return Arrays.Clone(privateKey);
+	public virtual byte[] PrivateKey {
+		get {
+			return Arrays.Clone(privateKey);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(privateKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(privateKey);
+		}
 	}
 
-	public virtual SQIsignParameters GetParameters() {
-		return parameters;
+	public virtual SQIsignParameters Parameters {
+		get {
+			return parameters;
+		}
 	}
 }

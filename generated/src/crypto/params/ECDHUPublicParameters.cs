@@ -25,11 +25,15 @@ public partial class EcdhuPublicParameters : ICipherParameters {
 		this.ephemeralPublicKey = ephemeralPublicKey;
 	}
 
-	public virtual ECPublicKeyParameters GetStaticPublicKey() {
-		return staticPublicKey;
+	public virtual ECPublicKeyParameters StaticPublicKey {
+		get {
+			return staticPublicKey;
+		}
 	}
 
-	public virtual ECPublicKeyParameters GetEphemeralPublicKey() {
-		return ephemeralPublicKey;
+	public virtual ECPublicKeyParameters EphemeralPublicKey {
+		get {
+			return ephemeralPublicKey;
+		}
 	}
 }

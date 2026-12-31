@@ -7,5 +7,5 @@ public partial interface ILmsContextBasedSigner {
 
 	byte[] GenerateSignature(LmsContext context);
 
-	long GetUsagesRemaining();
+	long UsagesRemaining { get; }
 }

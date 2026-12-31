@@ -236,8 +236,8 @@ internal sealed partial class UovEngine {
 		if (privKey == null) {
 			throw new System.ArgumentException("privKey cannot be null");
 		}
-		if (privKey.GetParameters() != @params && !privKey.GetParameters().Name.Equals(@params.Name)) {
-			throw new System.ArgumentException("private key parameter set " + privKey.GetParameters().Name + " does not match engine " + @params.Name);
+		if (privKey.Parameters != @params && !privKey.Parameters.Name.Equals(@params.Name)) {
+			throw new System.ArgumentException("private key parameter set " + privKey.Parameters.Name + " does not match engine " + @params.Name);
 		}
 		byte[] sk = privKey.BorrowEncoded();
 		byte[] owned = null;
@@ -368,8 +368,8 @@ internal sealed partial class UovEngine {
 		if (pubKey == null) {
 			throw new System.ArgumentException("pubKey cannot be null");
 		}
-		if (pubKey.GetParameters() != @params && !pubKey.GetParameters().Name.Equals(@params.Name)) {
-			throw new System.ArgumentException("public key parameter set " + pubKey.GetParameters().Name + " does not match engine " + @params.Name);
+		if (pubKey.Parameters != @params && !pubKey.Parameters.Name.Equals(@params.Name)) {
+			throw new System.ArgumentException("public key parameter set " + pubKey.Parameters.Name + " does not match engine " + @params.Name);
 		}
 		byte[] pk = pubKey.BorrowEncoded();
 		if (@params.IsCompressedPublicKey) {

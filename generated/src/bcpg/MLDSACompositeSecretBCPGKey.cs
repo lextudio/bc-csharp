@@ -47,11 +47,13 @@ public partial class MLDsaCompositeSecretBcpgKey : OctetArrayBcpgKey {
 	}
 
 	/// <summary>Return the public key algorithm ID this key belongs to.</summary>
-	/// <returns>
+	/// <value>
 	/// <see cref="IPublicKeyAlgorithmTags.MLDSA65_Ed25519"/> or <see cref="IPublicKeyAlgorithmTags.MLDSA87_Ed448"/>
-	/// </returns>
-	public virtual int GetAlgorithm() {
-		return algorithm;
+	/// </value>
+	public virtual int Algorithm {
+		get {
+			return algorithm;
+		}
 	}
 
 	/// <summary>Return the EdDSA (Ed25519 or Ed448) secret key component.</summary>

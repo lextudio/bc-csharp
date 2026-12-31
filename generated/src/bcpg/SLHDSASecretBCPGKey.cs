@@ -32,9 +32,11 @@ public partial class SlhDsaSecretBcpgKey : OctetArrayBcpgKey {
 	}
 
 	/// <summary>Return the public key algorithm ID this key belongs to.</summary>
-	/// <returns>one of the SLH-DSA code points</returns>
-	public virtual int GetAlgorithm() {
-		return algorithm;
+	/// <value>one of the SLH-DSA code points</value>
+	public virtual int Algorithm {
+		get {
+			return algorithm;
+		}
 	}
 
 	/// <summary>Return the length of the SLH-DSA secret key (RFC 9980 Table 8).</summary>

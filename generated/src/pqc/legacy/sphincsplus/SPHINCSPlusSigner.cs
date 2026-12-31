@@ -77,7 +77,7 @@ public partial class SphincsPlusSigner : IMessageSigner {
 		// sign FORS public key with HT
 		Adrs treeAdrs = new Adrs();
 		treeAdrs.SetTypeAndClear(unchecked((uint)(Adrs.TREE)));
-		HT ht = new HT(engine, privKey.GetSeed(), privKey.GetPublicSeed());
+		HT ht = new HT(engine, privKey.Seed, privKey.PublicSeed);
 		byte[] SIG_HT = ht.Sign(PK_FORS, idx_tree, idx_leaf);
 		byte[][] sigComponents = new byte[sig_fors.Length + 2][];
 		sigComponents[0] = R;
@@ -93,14 +93,14 @@ public partial class SphincsPlusSigner : IMessageSigner {
 		//# Output: Boolean
 		// init
 		SphincsPlusEngine engine = pubKey.Parameters.GetEngine();
-		engine.Init(pubKey.GetSeed());
+		engine.Init(pubKey.Seed);
 		Adrs adrs = new Adrs();
 		SIG sig = new SIG(engine.N, engine.K, engine.A, engine.D, engine.H_PRIME, engine.WOTS_LEN, signature);
 		byte[] R = sig.R;
 		SIG_Fors[] sig_fors = sig.GetSIG_FORS();
 		SIG_Xmss[] SIG_HT = sig.GetSIG_HT();
 		// compute message digest and index
-		IndexedDigest idxDigest = engine.H_msg(R, pubKey.GetSeed(), pubKey.GetRoot(), message);
+		IndexedDigest idxDigest = engine.H_msg(R, pubKey.Seed, pubKey.Root, message);
 		byte[] mHash = idxDigest.digest;
 		long idx_tree = idxDigest.idx_tree;
 		int idx_leaf = idxDigest.idx_leaf;
@@ -109,13 +109,13 @@ public partial class SphincsPlusSigner : IMessageSigner {
 		adrs.SetLayerAddress(unchecked((uint)(0)));
 		adrs.SetTreeAddress(unchecked((ulong)(idx_tree)));
 		adrs.SetKeyPairAddress(unchecked((uint)(idx_leaf)));
-		byte[] PK_FORS = (new Fors(engine)).PKFromSig(sig_fors, mHash, pubKey.GetSeed(), adrs);
+		byte[] PK_FORS = (new Fors(engine)).PKFromSig(sig_fors, mHash, pubKey.Seed, adrs);
 		// verify HT signature
 		adrs.SetTypeAndClear(unchecked((uint)(Adrs.TREE)));
 		adrs.SetLayerAddress(unchecked((uint)(0)));
 		adrs.SetTreeAddress(unchecked((ulong)(idx_tree)));
 		adrs.SetKeyPairAddress(unchecked((uint)(idx_leaf)));
-		HT ht = new HT(engine, null, pubKey.GetSeed());
-		return ht.Verify(PK_FORS, SIG_HT, pubKey.GetSeed(), idx_tree, idx_leaf, pubKey.GetRoot());
+		HT ht = new HT(engine, null, pubKey.Seed);
+		return ht.Verify(PK_FORS, SIG_HT, pubKey.Seed, idx_tree, idx_leaf, pubKey.Root);
 	}
 }

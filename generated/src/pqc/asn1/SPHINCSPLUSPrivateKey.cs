@@ -75,8 +75,8 @@ public partial class SphincsPlusPrivateKey : Asn1Encodable {
 		if (version != 0) {
 			throw new System.ArgumentException("unrecognized version");
 		}
-		skseed = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
-		skprf = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets());
+		skseed = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets);
+		skprf = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets);
 		if (seq.Count == 4) {
 			publicKey = SphincsPlusPublicKey.GetInstance(seq.GetObjectAt(3));
 		}

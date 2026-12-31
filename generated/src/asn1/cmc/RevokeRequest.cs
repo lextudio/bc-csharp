@@ -87,8 +87,10 @@ public partial class RevokeRequest : Asn1Encodable {
 		}
 	}
 
-	public virtual BigInteger GetSerialNumber() {
-		return serialNumber.Value;
+	public virtual BigInteger SerialNumber {
+		get {
+			return serialNumber.Value;
+		}
 	}
 
 	public virtual CrlReason Reason {
@@ -116,8 +118,10 @@ public partial class RevokeRequest : Asn1Encodable {
 	}
 
 	/// <remarks>Deprecated. Use <see cref="RevokeRequest.CommentUTF8"/> instead.</remarks>
-	public virtual DerUtf8String GetComment() {
-		return null == comment || comment is DerUtf8String ? (DerUtf8String)comment : new DerUtf8String(comment.String);
+	public virtual DerUtf8String Comment {
+		get {
+			return null == comment || comment is DerUtf8String ? (DerUtf8String)comment : new DerUtf8String(comment.String);
+		}
 	}
 
 	public virtual Asn1utf8String CommentUTF8 {
@@ -133,7 +137,7 @@ public partial class RevokeRequest : Asn1Encodable {
 	public virtual byte[] PassPhrase {
 		get {
 			if (passphrase != null) {
-				return Arrays.Clone(passphrase.GetOctets());
+				return Arrays.Clone(passphrase.Octets);
 			}
 			return null;
 		}

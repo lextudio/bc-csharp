@@ -48,11 +48,13 @@ public partial class MLKemCompositeSecretBcpgKey : OctetArrayBcpgKey {
 	}
 
 	/// <summary>Return the public key algorithm ID this key belongs to.</summary>
-	/// <returns>
+	/// <value>
 	/// <see cref="IPublicKeyAlgorithmTags.Mlkem768X25519"/> or <see cref="IPublicKeyAlgorithmTags.Mlkem1024X448"/>
-	/// </returns>
-	public virtual int GetAlgorithm() {
-		return algorithm;
+	/// </value>
+	public virtual int Algorithm {
+		get {
+			return algorithm;
+		}
 	}
 
 	/// <summary>Return the ECDH (X25519 or X448) secret key component.</summary>

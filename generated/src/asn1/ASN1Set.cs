@@ -239,8 +239,10 @@ public abstract partial class Asn1Set : Asn1Object, global::Org.BouncyCastle.Uti
 		internal readonly Asn1Set outer_;
 	}
 
-	public virtual Enumeration<object> GetObjects() {
-		return new Enumeration_2(this);
+	public virtual Enumeration<object> Objects {
+		get {
+			return new Enumeration_2(this);
+		}
 	}
 
 	/// <summary>return the object at the set position indicated by index.</summary>

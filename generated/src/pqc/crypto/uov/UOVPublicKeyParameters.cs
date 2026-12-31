@@ -16,8 +16,10 @@ public partial class UovPublicKeyParameters : UovKeyParameters {
 		this.encoded = Arrays.Clone(encoded);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(encoded);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(encoded);
+		}
 	}
 
 	/// <summary>

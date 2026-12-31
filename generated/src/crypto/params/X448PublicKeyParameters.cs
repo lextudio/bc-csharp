@@ -29,8 +29,10 @@ public sealed partial class X448PublicKeyParameters : AsymmetricKeyParameter {
 		JavaSystem.Arraycopy(data, 0, buf, off, KeySize);
 	}
 
-	public byte[] GetEncoded() {
-		return Arrays.Clone(data);
+	public byte[] Encoded {
+		get {
+			return Arrays.Clone(data);
+		}
 	}
 
 	private static byte[] Validate(byte[] buf) {

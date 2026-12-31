@@ -327,7 +327,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="cert">The signer's X.509 certificate.</param>
         /// <param name="digestOID">The digest algorithm OID.</param>
         public void AddSigner(AsymmetricKeyParameter privateKey, X509Certificate cert, string digestOID) =>
-            AddSigner(privateKey, cert, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.GetID(), digestOID);
+            AddSigner(privateKey, cert, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.ID, digestOID);
 
         /// <summary>
         /// Adds a signer identified by certificate with explicit digest and signature algorithm OIDs.
@@ -352,7 +352,7 @@ namespace Org.BouncyCastle.Cms
         /// <param name="subjectKeyID">The subject key identifier octets.</param>
         /// <param name="digestOID">The digest algorithm OID.</param>
         public void AddSigner(AsymmetricKeyParameter privateKey, byte[] subjectKeyID, string digestOID) =>
-            AddSigner(privateKey, subjectKeyID, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.GetID(), digestOID);
+            AddSigner(privateKey, subjectKeyID, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.ID, digestOID);
 
         /// <summary>
         /// Adds a signer identified by subject key identifier with explicit digest and signature algorithm OIDs.
@@ -380,7 +380,7 @@ namespace Org.BouncyCastle.Cms
         public void AddSigner(AsymmetricKeyParameter privateKey, X509Certificate cert, string digestOID,
             Asn1.Cms.AttributeTable signedAttr, Asn1.Cms.AttributeTable unsignedAttr)
         {
-            AddSigner(privateKey, cert, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.GetID(), digestOID,
+            AddSigner(privateKey, cert, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.ID, digestOID,
                 signedAttr, unsignedAttr);
         }
 
@@ -412,7 +412,7 @@ namespace Org.BouncyCastle.Cms
         public void AddSigner(AsymmetricKeyParameter privateKey, byte[] subjectKeyID, string digestOID,
             Asn1.Cms.AttributeTable signedAttr, Asn1.Cms.AttributeTable unsignedAttr)
         {
-            AddSigner(privateKey, subjectKeyID, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.GetID(), digestOID,
+            AddSigner(privateKey, subjectKeyID, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.ID, digestOID,
                 signedAttr, unsignedAttr);
         }
 
@@ -444,7 +444,7 @@ namespace Org.BouncyCastle.Cms
         public void AddSigner(AsymmetricKeyParameter privateKey, X509Certificate cert, string digestOID,
             ICmsAttributeTableGenerator signedAttrGen, ICmsAttributeTableGenerator unsignedAttrGen)
         {
-            AddSigner(privateKey, cert, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.GetID(), digestOID,
+            AddSigner(privateKey, cert, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.ID, digestOID,
                 signedAttrGen, unsignedAttrGen);
         }
 
@@ -475,7 +475,7 @@ namespace Org.BouncyCastle.Cms
         public void AddSigner(AsymmetricKeyParameter privateKey, byte[] subjectKeyID, string digestOID,
             ICmsAttributeTableGenerator signedAttrGen, ICmsAttributeTableGenerator unsignedAttrGen)
         {
-            AddSigner(privateKey, subjectKeyID, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.GetID(), digestOID,
+            AddSigner(privateKey, subjectKeyID, CmsSignedHelper.GetEncOid(privateKey, digestOID)?.ID, digestOID,
                 signedAttrGen, unsignedAttrGen);
         }
 

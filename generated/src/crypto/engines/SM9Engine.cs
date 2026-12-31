@@ -161,7 +161,7 @@ public partial class Sm9Engine {
 				throw new System.ArgumentException("SM9 encryption requires an SM9EncPublicKeyParameters recipient key");
 			}
 			Sm9EncPublicKeyParameters recipientKey = (Sm9EncPublicKeyParameters)key;
-			if (recipientKey.GetHid() == Sm9EncMasterPrivateKeyParameters.HidExchange) {
+			if (recipientKey.Hid == Sm9EncMasterPrivateKeyParameters.HidExchange) {
 				// the decryption side's refusal of a key-exchange key, made where the sender can see
 				// it: no decryption key can be derived under the exchange's hid, so a ciphertext to
 				// a recipient key formed under it could never be opened, and the mistake only
@@ -252,8 +252,8 @@ public partial class Sm9Engine {
 			// refuses it too, as it does every message of fewer than 16 bytes - see below.
 			throw new InvalidCipherTextException("SM9 stream mode cannot encrypt an empty message");
 		}
-		Sm9EncMasterPublicKeyParameters master = recipient.GetMasterPublicKey();
-		byte[] identity = recipient.GetIdentity();
+		Sm9EncMasterPublicKeyParameters master = recipient.MasterPublicKey;
+		byte[] identity = recipient.Identity;
 		Fp12 g = master.PairingWithP2();
 		BigInteger n = Sm9Curve.N;
 		int k1Len = (mode == Sm9Engine.Mode.Sm4) ? SM4_K1_LEN : message.Length;
@@ -292,7 +292,7 @@ public partial class Sm9Engine {
 			// C1 = [r]Q_B, formed without forming Q_B - see multiplyRecipientPoint
 			ECPoint c1;
 			try {
-				c1 = master.MultiplyRecipientPoint(identity, recipient.GetHid(), r);
+				c1 = master.MultiplyRecipientPoint(identity, recipient.Hid, r);
 			}
 			catch (System.ArgumentException e) {
 				// Q_B at infinity: an identity the KGC could derive no user key for, so there is no

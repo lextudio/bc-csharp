@@ -399,10 +399,10 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 				// Legacy XDH on Curve25519 (legacy X25519)
 				// 1.3.6.1.4.1.3029.1.5.1 & 1.3.101.110
 				if (privKey is X25519PrivateKeyParameters) {
-					return new ECSecretBcpgKey(new BigInteger(1, Arrays.ReverseInPlace(((X25519PrivateKeyParameters)privKey).GetEncoded())));
+					return new ECSecretBcpgKey(new BigInteger(1, Arrays.ReverseInPlace(((X25519PrivateKeyParameters)privKey).Encoded)));
 				}
 				else if (privKey is X448PrivateKeyParameters) {
-					return new ECSecretBcpgKey(new BigInteger(1, Arrays.ReverseInPlace(((X448PrivateKeyParameters)privKey).GetEncoded())));
+					return new ECSecretBcpgKey(new BigInteger(1, Arrays.ReverseInPlace(((X448PrivateKeyParameters)privKey).Encoded)));
 				}
 				else {
 					ECPrivateKeyParameters ecK = (ECPrivateKeyParameters)privKey;
@@ -412,12 +412,12 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 		// Modern X25519 (1.3.6.1.4.1.3029.1.5.1 & 1.3.101.110)
 		case IPublicKeyAlgorithmTags.X25519:
 			{
-				return new X25519SecretBcpgKey(((X25519PrivateKeyParameters)privKey).GetEncoded());
+				return new X25519SecretBcpgKey(((X25519PrivateKeyParameters)privKey).Encoded);
 			}
 		// Modern X448 (1.3.101.111)
 		case IPublicKeyAlgorithmTags.X448:
 			{
-				return new X448SecretBcpgKey(((X448PrivateKeyParameters)privKey).GetEncoded());
+				return new X448SecretBcpgKey(((X448PrivateKeyParameters)privKey).Encoded);
 			}
 		case IPublicKeyAlgorithmTags.Ecdsa:
 			{
@@ -429,21 +429,21 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 			{
 				// Legacy Ed25519 (1.3.101.112 & 1.3.6.1.4.1.11591.15.1)
 				if (privKey is Ed25519PrivateKeyParameters) {
-					return new EdSecretBcpgKey(new BigInteger(1, ((Ed25519PrivateKeyParameters)privKey).GetEncoded()));
+					return new EdSecretBcpgKey(new BigInteger(1, ((Ed25519PrivateKeyParameters)privKey).Encoded));
 				}
 				else {
-					return new EdSecretBcpgKey(new BigInteger(1, ((Ed448PrivateKeyParameters)privKey).GetEncoded()));
+					return new EdSecretBcpgKey(new BigInteger(1, ((Ed448PrivateKeyParameters)privKey).Encoded));
 				}
 			}
 		// Modern Ed22519 (1.3.6.1.4.1.11591.15.1 & 1.3.101.112)
 		case IPublicKeyAlgorithmTags.Ed25519:
 			{
-				return new Ed25519SecretBcpgKey(((Ed25519PrivateKeyParameters)privKey).GetEncoded());
+				return new Ed25519SecretBcpgKey(((Ed25519PrivateKeyParameters)privKey).Encoded);
 			}
 		// Modern Ed448 (1.3.101.113)
 		case IPublicKeyAlgorithmTags.Ed448:
 			{
-				return new Ed448SecretBcpgKey(((Ed448PrivateKeyParameters)privKey).GetEncoded());
+				return new Ed448SecretBcpgKey(((Ed448PrivateKeyParameters)privKey).Encoded);
 			}
 		case IPublicKeyAlgorithmTags.ElgamalEncrypt:
 		case IPublicKeyAlgorithmTags.ElgamalGeneral:
@@ -459,10 +459,10 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 				BcPgpCompositeKeyParameters comp = GetCompositeKey(algorithm, privKey);
 				byte[] eddsaEnc;
 				if (algorithm == IPublicKeyAlgorithmTags.MLDSA65_Ed25519) {
-					eddsaEnc = ((Ed25519PrivateKeyParameters)comp.TraditionalKey).GetEncoded();
+					eddsaEnc = ((Ed25519PrivateKeyParameters)comp.TraditionalKey).Encoded;
 				}
 				else {
-					eddsaEnc = ((Ed448PrivateKeyParameters)comp.TraditionalKey).GetEncoded();
+					eddsaEnc = ((Ed448PrivateKeyParameters)comp.TraditionalKey).Encoded;
 				}
 				MLDsaPrivateKeyParameters mldsaPriv = (MLDsaPrivateKeyParameters)comp.PostQuantumKey;
 				CheckParameters(algorithm, GetMLDSAParameters(algorithm), mldsaPriv.Parameters);
@@ -480,7 +480,7 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 				int algorithm = ((int)pubKey.Algorithm);
 				SlhDsaPrivateKeyParameters slhPriv = (SlhDsaPrivateKeyParameters)privKey;
 				CheckParameters(algorithm, GetSLHDSAParameters(algorithm), slhPriv.Parameters);
-				return new SlhDsaSecretBcpgKey(algorithm, slhPriv.GetEncoded());
+				return new SlhDsaSecretBcpgKey(algorithm, slhPriv.Encoded);
 			}
 		// RFC 9980 ML-KEM + ECDH composites
 		case IPublicKeyAlgorithmTags.Mlkem768X25519:
@@ -490,10 +490,10 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 				BcPgpCompositeKeyParameters comp = GetCompositeKey(algorithm, privKey);
 				byte[] ecdhEnc;
 				if (algorithm == IPublicKeyAlgorithmTags.Mlkem768X25519) {
-					ecdhEnc = ((X25519PrivateKeyParameters)comp.TraditionalKey).GetEncoded();
+					ecdhEnc = ((X25519PrivateKeyParameters)comp.TraditionalKey).Encoded;
 				}
 				else {
-					ecdhEnc = ((X448PrivateKeyParameters)comp.TraditionalKey).GetEncoded();
+					ecdhEnc = ((X448PrivateKeyParameters)comp.TraditionalKey).Encoded;
 				}
 				MLKemPrivateKeyParameters mlkemPriv = (MLKemPrivateKeyParameters)comp.PostQuantumKey;
 				CheckParameters(algorithm, GetMLKEMParameters(algorithm), mlkemPriv.Parameters);
@@ -623,14 +623,14 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 				BcPgpCompositeKeyParameters comp = GetCompositeKey(algorithm, pubKey);
 				byte[] eddsaEnc;
 				if (algorithm == IPublicKeyAlgorithmTags.MLDSA65_Ed25519) {
-					eddsaEnc = ((Ed25519PublicKeyParameters)comp.TraditionalKey).GetEncoded();
+					eddsaEnc = ((Ed25519PublicKeyParameters)comp.TraditionalKey).Encoded;
 				}
 				else {
-					eddsaEnc = ((Ed448PublicKeyParameters)comp.TraditionalKey).GetEncoded();
+					eddsaEnc = ((Ed448PublicKeyParameters)comp.TraditionalKey).Encoded;
 				}
 				MLDsaPublicKeyParameters mldsaPub = (MLDsaPublicKeyParameters)comp.PostQuantumKey;
 				CheckParameters(algorithm, GetMLDSAParameters(algorithm), mldsaPub.Parameters);
-				return new MLDsaCompositePublicBcpgKey(algorithm, eddsaEnc, mldsaPub.GetEncoded());
+				return new MLDsaCompositePublicBcpgKey(algorithm, eddsaEnc, mldsaPub.Encoded);
 			}
 		// RFC 9980 SLH-DSA
 		case IPublicKeyAlgorithmTags.SLHDSA_SHAKE_128s:
@@ -639,7 +639,7 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 			{
 				SlhDsaPublicKeyParameters slhPub = (SlhDsaPublicKeyParameters)pubKey;
 				CheckParameters(algorithm, GetSLHDSAParameters(algorithm), slhPub.Parameters);
-				return new SlhDsaPublicBcpgKey(algorithm, slhPub.GetEncoded());
+				return new SlhDsaPublicBcpgKey(algorithm, slhPub.Encoded);
 			}
 		// RFC 9980 ML-KEM + ECDH composites
 		case IPublicKeyAlgorithmTags.Mlkem768X25519:
@@ -648,14 +648,14 @@ public partial class BcPgpKeyConverter : PgpKeyConverter {
 				BcPgpCompositeKeyParameters comp = GetCompositeKey(algorithm, pubKey);
 				byte[] ecdhEnc;
 				if (algorithm == IPublicKeyAlgorithmTags.Mlkem768X25519) {
-					ecdhEnc = ((X25519PublicKeyParameters)comp.TraditionalKey).GetEncoded();
+					ecdhEnc = ((X25519PublicKeyParameters)comp.TraditionalKey).Encoded;
 				}
 				else {
-					ecdhEnc = ((X448PublicKeyParameters)comp.TraditionalKey).GetEncoded();
+					ecdhEnc = ((X448PublicKeyParameters)comp.TraditionalKey).Encoded;
 				}
 				MLKemPublicKeyParameters mlkemPub = (MLKemPublicKeyParameters)comp.PostQuantumKey;
 				CheckParameters(algorithm, GetMLKEMParameters(algorithm), mlkemPub.Parameters);
-				return new MLKemCompositePublicBcpgKey(algorithm, ecdhEnc, mlkemPub.GetEncoded());
+				return new MLKemCompositePublicBcpgKey(algorithm, ecdhEnc, mlkemPub.Encoded);
 			}
 		default:
 			{

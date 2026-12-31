@@ -90,11 +90,11 @@ namespace Org.BouncyCastle.Asn1.X509
         public TbsCertificateList TbsCertList => m_tbsCertList;
 
         /// <summary>Return the revoked certificates.</summary>
-        public CrlEntry[] RevokedCertificates => m_tbsCertList.GetRevokedCertificates();
+        public CrlEntry[] RevokedCertificates => m_tbsCertList.RevokedCertificates;
 
         /// <summary>Return the revoked certificate enumeration.</summary>
         public IEnumerable<CrlEntry> RevokedCertificateEnumeration =>
-            m_tbsCertList.GetRevokedCertificateEnumeration();
+            m_tbsCertList.RevokedCertificateEnumeration;
 
         /// <summary>Gets the signature algorithm.</summary>
         public AlgorithmIdentifier SignatureAlgorithm => m_signatureAlgorithm;
@@ -103,7 +103,7 @@ namespace Org.BouncyCastle.Asn1.X509
         public DerBitString Signature => m_signatureValue;
 
         /// <summary>Return the signature octets.</summary>
-        public byte[] GetSignatureOctets() => m_signatureValue.Octets;
+        public byte[] SignatureOctets => m_signatureValue.Octets;
 
         /// <summary>Gets the version.</summary>
         public int Version => m_tbsCertList.Version;

@@ -39,8 +39,10 @@ public partial class NtruParameters : IKemParameters {
 		this.parameterSet = parameterSet;
 	}
 
-	public virtual int GetEncapsulationLength() {
-		return GetParameterSet().NtruCiphertextBytes();
+	public virtual int EncapsulationLength {
+		get {
+			return GetParameterSet().NtruCiphertextBytes();
+		}
 	}
 
 	public virtual string Name {

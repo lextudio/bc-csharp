@@ -35,8 +35,8 @@ public partial class SphincsPlusPublicKey : Asn1Encodable {
 
 	/// <remarks>Deprecated. use getInstance()</remarks>
 	public SphincsPlusPublicKey(Asn1Sequence seq) {
-		pkseed = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
-		pkroot = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
+		pkseed = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
+		pkroot = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets);
 	}
 
 	public virtual byte[] Pkseed {

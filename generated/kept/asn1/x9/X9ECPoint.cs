@@ -9,6 +9,6 @@ namespace Org.BouncyCastle.Asn1.X9
     {
 
         /// <summary>Return the point encoding.</summary>
-        public byte[] GetPointEncoding() => Arrays.Clone(encoding.GetOctets());
+        public byte[] GetPointEncoding() => Arrays.Clone(encoding.Octets);
     }
 }

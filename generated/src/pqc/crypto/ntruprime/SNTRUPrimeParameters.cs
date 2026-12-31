@@ -56,8 +56,10 @@ public partial class SNtruPrimeParameters : IKemParameters {
 		this.sharedKeyBytes = sharedKeyBytes;
 	}
 
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
 	public virtual int P {
@@ -72,16 +74,22 @@ public partial class SNtruPrimeParameters : IKemParameters {
 		}
 	}
 
-	public virtual int GetW() {
-		return w;
+	public virtual int W {
+		get {
+			return w;
+		}
 	}
 
-	public virtual int GetPublicKeyBytes() {
-		return publicKeyBytes;
+	public virtual int PublicKeyBytes {
+		get {
+			return publicKeyBytes;
+		}
 	}
 
-	public virtual int GetPrivateKeyBytes() {
-		return privateKeyBytes;
+	public virtual int PrivateKeyBytes {
+		get {
+			return privateKeyBytes;
+		}
 	}
 
 	public virtual int RqPolynomialBytes {
@@ -90,8 +98,10 @@ public partial class SNtruPrimeParameters : IKemParameters {
 		}
 	}
 
-	public virtual int GetRoundedPolynomialBytes() {
-		return roundedPolynomialBytes;
+	public virtual int RoundedPolynomialBytes {
+		get {
+			return roundedPolynomialBytes;
+		}
 	}
 
 	public virtual int DefaultKeySize {
@@ -105,7 +115,9 @@ public partial class SNtruPrimeParameters : IKemParameters {
 	/// encapsulating side - which holds only a public key and no extractor - reads it from the same
 	/// place SNTRUPrimeKEMExtractor does.
 	/// </summary>
-	public virtual int GetEncapsulationLength() {
-		return roundedPolynomialBytes + 32;
+	public virtual int EncapsulationLength {
+		get {
+			return roundedPolynomialBytes + 32;
+		}
 	}
 }

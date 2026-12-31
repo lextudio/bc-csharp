@@ -25,7 +25,7 @@ public sealed partial class XmssmtKeyPairGenerator : IAsymmetricCipherKeyPairGen
 	public void Init(KeyGenerationParameters param) {
 		XmssmtKeyGenerationParameters parameters = (XmssmtKeyGenerationParameters)param;
 		this.prng = parameters.Random;
-		this.@params = parameters.GetParameters();
+		this.@params = parameters.Parameters;
 		CryptoServicesRegistrar.CheckConstraints(new DefaultServiceProperties("XMSSMTKeyGen", @params.ClassicalSecurityStrength, @params, CryptoServicePurpose.Keygen));
 	}
 

@@ -18,7 +18,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 				throw new PgpException("session key and AEAD algorithm mismatch");
 			}
 			IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(aeadData, sessionKey);
-			InputStream encIn = Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream());
+			InputStream encIn = Org.BouncyCastle.Sharpen.InputStream.From(this.InputStream);
 			return dataDecryptor.GetInputStream(encIn);
 		}
 		else if (encData is SymmetricEncIntegrityPacket) {
@@ -30,7 +30,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 			}
 			else if (seipd.Version == SymmetricEncIntegrityPacket.Version2) {
 				IPgpDataDecryptor dataDecryptor = dataDecryptorFactory.CreateDataDecryptor(seipd, sessionKey);
-				return dataDecryptor.GetInputStream(Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream()));
+				return dataDecryptor.GetInputStream(Org.BouncyCastle.Sharpen.InputStream.From(this.InputStream));
 			}
 			else {
 				throw new UnsupportedPacketVersionException("Unsupported SEIPD packet version: " + seipd.Version);
@@ -44,7 +44,7 @@ public partial class PgpSymmetricKeyEncryptedData : PgpEncryptedData {
 
 	private InputStream GetDataStream(bool withIntegrityPacket, IPgpDataDecryptor dataDecryptor) {
 		try {
-			InputStream encIn = Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream());
+			InputStream encIn = Org.BouncyCastle.Sharpen.InputStream.From(this.InputStream);
 			encIn.Mark(dataDecryptor.BlockSize + 2);
 			// iv + 2 octets checksum
 			if (ProcessSymmetricEncIntegrityPacketDataStream(withIntegrityPacket, dataDecryptor, encIn, UseQuickCheck())) {

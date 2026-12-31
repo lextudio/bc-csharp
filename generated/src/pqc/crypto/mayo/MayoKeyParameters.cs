@@ -10,7 +10,9 @@ public partial class MayoKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual MayoParameters GetParameters() {
-		return @params;
+	public virtual MayoParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

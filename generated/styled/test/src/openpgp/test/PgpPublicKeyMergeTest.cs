@@ -871,7 +871,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpPublicKeyRing joined = PgpPublicKeyRing.Join(base1, base2);
 
-            Assert.That(Arrays.AreEqual(base1.GetEncoded(), joined.GetEncoded()));
+            Assert.That(Arrays.AreEqual(base1.Encoded, joined.Encoded));
         }
 
         /// <summary>ADD_ALL_UIDS has 4 user-ids, where 2 are equal, just with different binding sigs.</summary>
@@ -930,7 +930,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             PgpPublicKeyRing merge2 = PgpPublicKeyRing.Join(merge1, addUserId2);
             PgpPublicKeyRing finalMerge = PgpPublicKeyRing.Join(merge2, addUserId1);
 
-            Assert.That(Arrays.AreEqual(allUserIds.GetEncoded(), finalMerge.GetEncoded()));
+            Assert.That(Arrays.AreEqual(allUserIds.Encoded, finalMerge.Encoded));
         }
 
         [Test]
@@ -941,7 +941,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpPublicKeyRing merge = PgpPublicKeyRing.Join(base1, addUserId1);
 
-            Assert.That(Arrays.AreEqual(addUserId1.GetEncoded(), merge.GetEncoded()));
+            Assert.That(Arrays.AreEqual(addUserId1.Encoded, merge.Encoded));
         }
 
         [Test]
@@ -958,7 +958,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             PgpPublicKeyRing merge2 = PgpPublicKeyRing.Join(merge1, addSubkey2);
             PgpPublicKeyRing finalMerge = PgpPublicKeyRing.Join(merge2, addSubkey3);
 
-            Assert.That(Arrays.AreEqual(allSubkeys.GetEncoded(), finalMerge.GetEncoded()));
+            Assert.That(Arrays.AreEqual(allSubkeys.Encoded, finalMerge.Encoded));
         }
 
         //[Test]
@@ -986,7 +986,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpPublicKeyRing merge = PgpPublicKeyRing.Join(addSubkey1, base1);
 
-            Assert.That(Arrays.AreEqual(addSubkey1.GetEncoded(), merge.GetEncoded()));
+            Assert.That(Arrays.AreEqual(addSubkey1.Encoded, merge.Encoded));
         }
 
         [Test]
@@ -997,7 +997,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             PgpPublicKeyRing allSubkeysAndUserIds = ReadCert(CERT_1_ALL_SUBKEYS_AND_UIDS);
 
             PgpPublicKeyRing merged = PgpPublicKeyRing.Join(allSubkeys, allUserIds);
-            Assert.That(Arrays.AreEqual(allSubkeysAndUserIds.GetEncoded(), merged.GetEncoded()));
+            Assert.That(Arrays.AreEqual(allSubkeysAndUserIds.Encoded, merged.Encoded));
             //merged = PgpPublicKeyRing.Join(allUserIds, allSubkeys);
             //Assert.That(Arrays.AreEqual(allSubkeysAndUserIds.GetEncoded(), merged.GetEncoded()));
         }
@@ -1022,7 +1022,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             PgpPublicKeyRing merge5 = PgpPublicKeyRing.Join(merge4, addSubkey2);
             PgpPublicKeyRing finalMerge = PgpPublicKeyRing.Join(merge5, addSubkey3);
 
-            Assert.That(Arrays.AreEqual(allSubkeys.GetEncoded(), finalMerge.GetEncoded()));
+            Assert.That(Arrays.AreEqual(allSubkeys.Encoded, finalMerge.Encoded));
         }
 
         [Test]
@@ -1046,7 +1046,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpPublicKeyRing merged = PgpPublicKeyRing.Join(base1, cert2SignsBase);
 
-            Assert.That(Arrays.AreEqual(cert2SignsBase.GetEncoded(), merged.GetEncoded()));
+            Assert.That(Arrays.AreEqual(cert2SignsBase.Encoded, merged.Encoded));
         }
 
         [Test]
@@ -1057,7 +1057,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpPublicKeyRing merged = PgpPublicKeyRing.Join(cert2SignsAll, base1);
 
-            Assert.That(Arrays.AreEqual(cert2SignsAll.GetEncoded(), merged.GetEncoded()));
+            Assert.That(Arrays.AreEqual(cert2SignsAll.Encoded, merged.Encoded));
         }
 
         [Test]
@@ -1080,7 +1080,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpPublicKeyRing merged = PgpPublicKeyRing.Join(base1, cert3SignsBase);
 
-            Assert.That(Arrays.AreEqual(cert3SignsBase.GetEncoded(), merged.GetEncoded()));
+            Assert.That(Arrays.AreEqual(cert3SignsBase.Encoded, merged.Encoded));
         }
 
         [Test]
@@ -1091,7 +1091,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpPublicKeyRing merged = PgpPublicKeyRing.Join(cert3SignsAll, base1);
 
-            Assert.That(Arrays.AreEqual(cert3SignsAll.GetEncoded(), merged.GetEncoded()));
+            Assert.That(Arrays.AreEqual(cert3SignsAll.Encoded, merged.Encoded));
         }
 
         [Test]
@@ -1235,7 +1235,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             bool extraUnhashed)
         {
             MemoryStream bOut = new MemoryStream();
-            Streams.Write(bOut, base1.PublicKey.GetEncoded());
+            Streams.Write(bOut, base1.PublicKey.Encoded);
             for (int v = first; v < first + count; v++)
             {
                 SignatureSubpacket[] unhashed = extraUnhashed

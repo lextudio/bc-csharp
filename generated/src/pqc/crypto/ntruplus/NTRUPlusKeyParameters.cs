@@ -10,7 +10,9 @@ public partial class NtruPlusKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual NtruPlusParameters GetParameters() {
-		return @params;
+	public virtual NtruPlusParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

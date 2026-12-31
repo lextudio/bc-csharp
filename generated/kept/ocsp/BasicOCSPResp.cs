@@ -83,7 +83,7 @@ namespace Org.BouncyCastle.Ocsp
 
         /// <summary>Gets the signature alg oid.</summary>
         [Obsolete("Will be removed")]
-        public string SignatureAlgOid => resp.SignatureAlgorithm.Algorithm.GetID();
+        public string SignatureAlgOid => resp.SignatureAlgorithm.Algorithm.ID;
 
         /// <summary>Return the signature octets.</summary>
         public byte[] Signature => resp.SignatureOctets;

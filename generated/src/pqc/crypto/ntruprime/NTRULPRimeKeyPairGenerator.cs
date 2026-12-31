@@ -60,8 +60,8 @@ public partial class NtruLPRimeKeyPairGenerator : IAsymmetricCipherKeyPairGenera
 		byte[] rho = new byte[32];
 		@params.Random.NextBytes(rho);
 		byte[] prefix = new byte[] { 4 };
-		byte[] hash = Utils.GetHashWithPrefix(prefix, publicKey.GetEncoded());
-		NtruLPRimePrivateKeyParameters privateKey = new NtruLPRimePrivateKeyParameters(@params.NtrulprParams, enca, publicKey.GetEncoded(), rho, Arrays.CopyOfRange(hash, 0, hash.Length / 2));
+		byte[] hash = Utils.GetHashWithPrefix(prefix, publicKey.Encoded);
+		NtruLPRimePrivateKeyParameters privateKey = new NtruLPRimePrivateKeyParameters(@params.NtrulprParams, enca, publicKey.Encoded, rho, Arrays.CopyOfRange(hash, 0, hash.Length / 2));
 		return new AsymmetricCipherKeyPair(publicKey, privateKey);
 	}
 }

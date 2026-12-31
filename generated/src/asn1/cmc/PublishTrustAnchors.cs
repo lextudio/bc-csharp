@@ -74,7 +74,7 @@ public partial class PublishTrustAnchors : Asn1Encodable {
 		get {
 			byte[][] hashes = new byte[anchorHashes.Count][];
 			for (int i = 0; i != hashes.Length; i++) {
-				hashes[i] = Arrays.Clone(Asn1OctetString.GetInstance(anchorHashes.GetObjectAt(i)).GetOctets());
+				hashes[i] = Arrays.Clone(Asn1OctetString.GetInstance(anchorHashes.GetObjectAt(i)).Octets);
 			}
 			return hashes;
 		}

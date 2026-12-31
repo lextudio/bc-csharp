@@ -15,7 +15,9 @@ public partial class MgfParameters : IDerivationParameters {
 		JavaSystem.Arraycopy(seed, off, this.seed, 0, len);
 	}
 
-	public virtual byte[] GetSeed() {
-		return seed;
+	public virtual byte[] Seed {
+		get {
+			return seed;
+		}
 	}
 }

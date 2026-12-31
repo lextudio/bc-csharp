@@ -36,11 +36,11 @@ public partial class AIMerKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
-		byte[] pk = new byte[aimerKeyGenerationParameters.GetParameters().PublicKeyBytes];
-		byte[] sk = new byte[aimerKeyGenerationParameters.GetParameters().SecretKeyBytes];
-		int AIM2_IV_SIZE = aimerKeyGenerationParameters.GetParameters().Aim2IVSize;
-		int AIM2_NUM_BYTES_FIELD = aimerKeyGenerationParameters.GetParameters().Aim2NumBytesField;
-		AIMerEngine engine = new AIMerEngine(aimerKeyGenerationParameters.GetParameters());
+		byte[] pk = new byte[aimerKeyGenerationParameters.Parameters.PublicKeyBytes];
+		byte[] sk = new byte[aimerKeyGenerationParameters.Parameters.SecretKeyBytes];
+		int AIM2_IV_SIZE = aimerKeyGenerationParameters.Parameters.Aim2IVSize;
+		int AIM2_NUM_BYTES_FIELD = aimerKeyGenerationParameters.Parameters.Aim2NumBytesField;
+		AIMerEngine engine = new AIMerEngine(aimerKeyGenerationParameters.Parameters);
 		byte[] tmp = new byte[AIM2_NUM_BYTES_FIELD];
 		byte[] iv = new byte[AIM2_IV_SIZE];
 		random.NextBytes(tmp);
@@ -55,8 +55,8 @@ public partial class AIMerKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 		JavaSystem.Arraycopy(ciphertext, 0, pk, AIM2_IV_SIZE, AIM2_NUM_BYTES_FIELD);
 		JavaSystem.Arraycopy(pk, 0, sk, AIM2_NUM_BYTES_FIELD, AIM2_IV_SIZE + AIM2_NUM_BYTES_FIELD);
 		// form keys
-		AIMerPublicKeyParameters publicKey = new AIMerPublicKeyParameters(aimerKeyGenerationParameters.GetParameters(), pk);
-		AIMerPrivateKeyParameters privateKey = new AIMerPrivateKeyParameters(aimerKeyGenerationParameters.GetParameters(), sk);
+		AIMerPublicKeyParameters publicKey = new AIMerPublicKeyParameters(aimerKeyGenerationParameters.Parameters, pk);
+		AIMerPrivateKeyParameters privateKey = new AIMerPrivateKeyParameters(aimerKeyGenerationParameters.Parameters, sk);
 		return new AsymmetricCipherKeyPair(publicKey, privateKey);
 	}
 }

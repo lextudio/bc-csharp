@@ -9,8 +9,10 @@ using Arrays = Org.BouncyCastle.Utilities.Arrays;
 public partial class FrodoPrivateKeyParameters : FrodoKeyParameters {
 	private byte[] privateKey;
 
-	public virtual byte[] GetPrivateKey() {
-		return Arrays.Clone(privateKey);
+	public virtual byte[] PrivateKey {
+		get {
+			return Arrays.Clone(privateKey);
+		}
 	}
 
 	public FrodoPrivateKeyParameters(FrodoParameters @params, byte[] privateKey) : base(true, @params) {
@@ -20,7 +22,9 @@ public partial class FrodoPrivateKeyParameters : FrodoKeyParameters {
 		this.privateKey = Arrays.Clone(privateKey);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(privateKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(privateKey);
+		}
 	}
 }

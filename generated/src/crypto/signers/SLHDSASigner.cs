@@ -139,8 +139,8 @@ public partial class SlhDsaSigner : IMessageSigner, ISigner {
 			pubKey = (SlhDsaPublicKeyParameters)param;
 			privKey = null;
 			random = null;
-			pkSeed = pubKey.GetSeed();
-			pkRoot = pubKey.GetRoot();
+			pkSeed = pubKey.Seed;
+			pkRoot = pubKey.Root;
 			parameters = pubKey.Parameters;
 			Choose(parameters, null);
 		}
@@ -182,7 +182,7 @@ public partial class SlhDsaSigner : IMessageSigner, ISigner {
 	}
 
 	private byte[] ImplGenerateSignature(byte[] prefix, byte[] message, byte[] optRand) {
-		byte[] skSeed = privKey.GetSeed();
+		byte[] skSeed = privKey.Seed;
 		byte[] skPrf = privKey.Prf;
 		try {
 			return SlhDsaEngine.InternalGenerateSignature(privKey.Parameters, skSeed, skPrf, pkSeed, pkRoot, prefix, message, optRand);

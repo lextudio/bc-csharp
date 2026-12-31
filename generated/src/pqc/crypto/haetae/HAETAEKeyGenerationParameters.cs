@@ -11,7 +11,9 @@ public partial class HaetaeKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = HAETAEParameters;
 	}
 
-	public virtual HaetaeParameters GetParameters() {
-		return @params;
+	public virtual HaetaeParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

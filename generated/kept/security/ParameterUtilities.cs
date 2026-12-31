@@ -303,7 +303,7 @@ namespace Org.BouncyCastle.Security
 
                         var gcmParameters = GcmParameters.GetInstance(asn1Params);
 
-                        return new AeadParameters(keyParameter, gcmParameters.IcvLen * 8, gcmParameters.GetNonce());
+                        return new AeadParameters(keyParameter, gcmParameters.IcvLen * 8, gcmParameters.Nonce);
                     }
 
                     if (INistObjectIdentifiers.IdAes128Ccm.Equals(algOid) ||
@@ -359,7 +359,7 @@ namespace Org.BouncyCastle.Security
 
             if (iv != null)
             {
-                return new ParametersWithIV(key, iv.GetOctets());
+                return new ParametersWithIV(key, iv.Octets);
             }
 
             throw new SecurityUtilityException("Algorithm " + algorithm + " not recognised.");

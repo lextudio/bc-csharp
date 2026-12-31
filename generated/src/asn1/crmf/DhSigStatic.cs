@@ -63,8 +63,10 @@ public partial class DhSigStatic : Asn1Encodable {
 		}
 	}
 
-	public virtual byte[] GetHashValue() {
-		return Arrays.Clone(hashValue.GetOctets());
+	public virtual byte[] HashValue {
+		get {
+			return Arrays.Clone(hashValue.Octets);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

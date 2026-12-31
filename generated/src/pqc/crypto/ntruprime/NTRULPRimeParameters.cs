@@ -72,8 +72,10 @@ public partial class NtruLPRimeParameters : IKemParameters {
 		this.sharedKeyBytes = sharedKeyBytes;
 	}
 
-	public virtual string GetName() {
-		return name;
+	public virtual string Name {
+		get {
+			return name;
+		}
 	}
 
 	public virtual int P {
@@ -153,7 +155,9 @@ public partial class NtruLPRimeParameters : IKemParameters {
 	/// that a caller holding only a public key - the encapsulating side - derives it from the same
 	/// expression NTRULPRimeKEMExtractor uses, rather than repeating it.
 	/// </summary>
-	public virtual int GetEncapsulationLength() {
-		return roundedPolynomialBytes + 128 + 32;
+	public virtual int EncapsulationLength {
+		get {
+			return roundedPolynomialBytes + 128 + 32;
+		}
 	}
 }

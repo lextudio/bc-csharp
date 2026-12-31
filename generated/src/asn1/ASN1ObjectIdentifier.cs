@@ -12,7 +12,7 @@ public partial class DerObjectIdentifier : Asn1Object {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return DerObjectIdentifier.CreatePrimitive(octetString.GetOctets(), false);
+			return DerObjectIdentifier.CreatePrimitive(octetString.Octets, false);
 		}
 	}
 
@@ -81,7 +81,7 @@ public partial class DerObjectIdentifier : Asn1Object {
 		if (!declaredExplicit && !taggedObject.IsParsed() && taggedObject.HasContextTag()) {
 			Asn1Object @base = taggedObject.BaseObject.ToAsn1Object();
 			if (!(@base is DerObjectIdentifier)) {
-				return FromContents(Asn1OctetString.GetInstance(@base).GetOctets());
+				return FromContents(Asn1OctetString.GetInstance(@base).Octets);
 			}
 		}
 		return (DerObjectIdentifier)TYPE.GetContextTagged(taggedObject, declaredExplicit);

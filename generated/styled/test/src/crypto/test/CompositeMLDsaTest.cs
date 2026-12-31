@@ -567,7 +567,7 @@ namespace Org.BouncyCastle.Crypto.Tests
             GetVectorKeys(parameters, out _, out byte[] sk);
 
             byte[] seed = Arrays.CopyOfRange(sk, 0, parameters.MLDsaSeedLength);
-            var d = ECPrivateKeyStructure.GetInstance(Arrays.CopyOfRange(sk, seed.Length, sk.Length)).GetKey();
+            var d = ECPrivateKeyStructure.GetInstance(Arrays.CopyOfRange(sk, seed.Length, sk.Length)).Key;
 
             byte[] wrongCurve = Arrays.Concatenate(seed,
                 new ECPrivateKeyStructure(256, d, ISecObjectIdentifiers.SecP256k1).GetEncoded(Asn1Encodable.Der));
@@ -588,7 +588,7 @@ namespace Org.BouncyCastle.Crypto.Tests
             GetVectorKeys(parameters, out byte[] pk, out byte[] sk);
 
             byte[] seed = Arrays.CopyOfRange(sk, 0, parameters.MLDsaSeedLength);
-            var d = ECPrivateKeyStructure.GetInstance(Arrays.CopyOfRange(sk, seed.Length, sk.Length)).GetKey();
+            var d = ECPrivateKeyStructure.GetInstance(Arrays.CopyOfRange(sk, seed.Length, sk.Length)).Key;
             var publicPoint = new DerBitString(Arrays.CopyOfRange(pk, parameters.MLDsaPublicKeyLength, pk.Length));
 
             byte[] withPublicKey = Arrays.Concatenate(seed,
@@ -607,7 +607,7 @@ namespace Org.BouncyCastle.Crypto.Tests
 
             byte[] seed = Arrays.CopyOfRange(sk, 0, parameters.MLDsaSeedLength);
             byte[] d = ECPrivateKeyStructure.GetInstance(Arrays.CopyOfRange(sk, seed.Length, sk.Length))
-                .PrivateKey.GetOctets();
+                .PrivateKey.Octets;
             Assert.AreEqual(32, d.Length);
 
             // Both still denote valid scalars, so only the length check rejects them.

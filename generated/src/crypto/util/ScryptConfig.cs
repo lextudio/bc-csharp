@@ -78,7 +78,9 @@ public partial class ScryptConfig : PbkdfConfig {
 		}
 	}
 
-	public virtual int GetSaltLength() {
-		return saltLength;
+	public virtual int SaltLength {
+		get {
+			return saltLength;
+		}
 	}
 }

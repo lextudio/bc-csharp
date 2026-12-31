@@ -99,11 +99,11 @@ internal partial class XWingKem : Kem {
 	}
 
 	public override byte[] SerializePublicKey(AsymmetricKeyParameter publicKey) {
-		return ((XWingPublicKeyParameters)publicKey).GetEncoded();
+		return ((XWingPublicKeyParameters)publicKey).Encoded;
 	}
 
 	public override byte[] SerializePrivateKey(AsymmetricKeyParameter key) {
-		return ((XWingPrivateKeyParameters)key).GetSeed();
+		return ((XWingPrivateKeyParameters)key).Seed;
 	}
 
 	public override AsymmetricKeyParameter DeserializePublicKey(byte[] encodedPublicKey) {

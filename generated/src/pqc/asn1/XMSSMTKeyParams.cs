@@ -53,8 +53,10 @@ public partial class XmssmtKeyParams : Asn1Encodable {
 		return null;
 	}
 
-	public virtual int GetHeight() {
-		return height;
+	public virtual int Height {
+		get {
+			return height;
+		}
 	}
 
 	public virtual int Layers {
@@ -63,8 +65,10 @@ public partial class XmssmtKeyParams : Asn1Encodable {
 		}
 	}
 
-	public virtual AlgorithmIdentifier GetTreeDigest() {
-		return treeDigest;
+	public virtual AlgorithmIdentifier TreeDigest {
+		get {
+			return treeDigest;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

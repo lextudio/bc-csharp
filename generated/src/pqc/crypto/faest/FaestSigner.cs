@@ -45,11 +45,11 @@ public partial class FaestSigner : IMessageSigner {
 				privKey = (FaestPrivateKeyParameters)param;
 				random = CryptoServicesRegistrar.SecureRandom;
 			}
-			@params = privKey.GetParameters();
+			@params = privKey.Parameters;
 		}
 		else {
 			pubKey = (FaestPublicKeyParameters)param;
-			@params = pubKey.GetParameters();
+			@params = pubKey.Parameters;
 			privKey = null;
 			random = null;
 		}
@@ -81,7 +81,7 @@ public partial class FaestSigner : IMessageSigner {
 	///  upstream sign API needs both the secret OWF key and the public OWF output).
 	/// </summary>
 	private static byte[] PubKeyOwfOutputFromPrivate(FaestPrivateKeyParameters priv) {
-		FaestParameters p = priv.GetParameters();
+		FaestParameters p = priv.Parameters;
 		byte[] @out = new byte[p.OwfOutputSize];
 		Faest.Owf(priv.GetOwfKey(), priv.GetOwfInput(), @out, p);
 		return @out;

@@ -104,7 +104,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpLiteralData ld = (PgpLiteralData)pgpF.NextPgpObject();
 
-            clear = ld.GetInputStream();
+            clear = ld.InputStream;
             MemoryStream bOut = new MemoryStream();
 
             int ch;
@@ -288,7 +288,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpLiteralData ld = (PgpLiteralData)pgpF.NextPgpObject();
 
-            clear = ld.GetInputStream();
+            clear = ld.InputStream;
             MemoryStream bOut = new MemoryStream();
 
             int ch;

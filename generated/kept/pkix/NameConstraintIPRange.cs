@@ -185,7 +185,7 @@ namespace Org.BouncyCastle.Pkix
             var intersect = new HashSet<NameConstraintIPRange>();
             foreach (GeneralSubtree subtree in subtrees)
             {
-                var ip = CreatePermitted(Asn1OctetString.GetInstance(subtree.Base.Name).GetOctets());
+                var ip = CreatePermitted(Asn1OctetString.GetInstance(subtree.Base.Name).Octets);
 
                 if (permitted == null)
                 {

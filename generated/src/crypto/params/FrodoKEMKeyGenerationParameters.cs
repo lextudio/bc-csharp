@@ -11,7 +11,9 @@ public partial class FrodoKemKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = frodoParameters;
 	}
 
-	public virtual FrodoKemParameters GetParameters() {
-		return @params;
+	public virtual FrodoKemParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

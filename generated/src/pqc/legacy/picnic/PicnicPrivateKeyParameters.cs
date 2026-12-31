@@ -10,7 +10,9 @@ public partial class PicnicPrivateKeyParameters : PicnicKeyParameters {
 		privateKey = Arrays.Clone(skEncoded);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(privateKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(privateKey);
+		}
 	}
 }

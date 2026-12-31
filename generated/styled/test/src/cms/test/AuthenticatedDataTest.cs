@@ -229,7 +229,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             foreach (RecipientInformation recipient in c)
             {
-                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.GetID());
+                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.ID);
                 Assert.True(recipient.RecipientID.Match(ReciCert));
 
                 byte[] recData = recipient.GetContent(ReciKP.Private);
@@ -268,7 +268,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             foreach (RecipientInformation recipient in c)
             {
-                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.GetID());
+                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.ID);
                 Assert.True(recipient.RecipientID.Match(ReciCert));
 
                 byte[] recData = recipient.GetContent(ReciKP.Private);
@@ -353,7 +353,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             foreach (RecipientInformation recipient in c)
             {
-                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.GetID());
+                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.ID);
                 Assert.True(recipient.RecipientID.Match(ReciCert));
 
                 byte[] recData = recipient.GetContent(ReciKP.Private);
@@ -385,7 +385,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             foreach (RecipientInformation recipient in c)
             {
-                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.IdRsaesOaep.GetID());
+                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.IdRsaesOaep.ID);
                 Assert.True(recipient.RecipientID.Match(ReciCert));
 
                 byte[] recData = recipient.GetContent(ReciKP.Private);
@@ -404,7 +404,7 @@ namespace Org.BouncyCastle.Cms.Tests
             byte[] kekId = new byte[]{ 1, 2, 3, 4, 5 };
 
             // FIXME Will this work for macs?
-            string keyAlgorithm = ParameterUtilities.GetCanonicalAlgorithmName(algOid.GetID());
+            string keyAlgorithm = ParameterUtilities.GetCanonicalAlgorithmName(algOid.ID);
 
             adGen.AddKekRecipient(keyAlgorithm, kek, kekId);
 
@@ -422,7 +422,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             foreach (RecipientInformation recipient in c)
             {
-                Assert.AreEqual(recipient.KeyEncryptionAlgOid, algOid.GetID());
+                Assert.AreEqual(recipient.KeyEncryptionAlgOid, algOid.ID);
                 Assert.True(Arrays.AreEqual(recipient.RecipientID.KeyIdentifier, kekId));
 
                 byte[] recData = recipient.GetContent(kek);

@@ -130,10 +130,10 @@ public partial class PgpPublicKeyEncryptedData : PgpEncryptedData {
 	/// <exception cref="PgpException">if the session data cannot be recovered or the stream cannot be created.</exception>
 	private InputStream GetDataStream(IPgpDataDecryptorFactory dataDecryptorFactory, PgpSessionKey sessionKey) {
 		if (sessionKey.Algorithm == ISymmetricKeyAlgorithmTags.Null) {
-			return Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream());
+			return Org.BouncyCastle.Sharpen.InputStream.From(this.InputStream);
 		}
 		try {
-			InputStream encIn = Org.BouncyCastle.Sharpen.InputStream.From(GetInputStream());
+			InputStream encIn = Org.BouncyCastle.Sharpen.InputStream.From(this.InputStream);
 			// OpenPGP V5 style AEAD
 			if (encData is AeadEncDataPacket) {
 				AeadEncDataPacket aeadData = (AeadEncDataPacket)encData;

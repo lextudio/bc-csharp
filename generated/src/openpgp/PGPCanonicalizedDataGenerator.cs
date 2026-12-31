@@ -48,7 +48,7 @@ public partial class PgpCanonicalizedDataGenerator : IStreamGenerator {
 	/// The special time for a modification time of "now" or
 	/// the present time.
 	/// </summary>
-	public static readonly Date NOW = PgpLiteralData.NowDate;
+	public static readonly Date Now = PgpLiteralData.NowDate;
 
 	private PgpLiteralDataGenerator lGen;
 

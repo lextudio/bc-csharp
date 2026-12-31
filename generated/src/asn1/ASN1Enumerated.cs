@@ -11,7 +11,7 @@ public partial class DerEnumerated : Asn1Object {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return DerEnumerated.CreatePrimitive(octetString.GetOctets());
+			return DerEnumerated.CreatePrimitive(octetString.Octets);
 		}
 	}
 

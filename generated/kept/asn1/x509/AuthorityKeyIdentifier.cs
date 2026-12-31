@@ -177,7 +177,7 @@ namespace Org.BouncyCastle.Asn1.X509
 
         /// <summary>Return the key identifier.</summary>
         [Obsolete("Use 'KeyIdentifier' instead")]
-        public byte[] GetKeyIdentifier() => m_keyIdentifier?.GetOctets();
+        public byte[] GetKeyIdentifier() => m_keyIdentifier?.Octets;
 
         /// <summary>Gets the authority cert issuer.</summary>
         public GeneralNames AuthorityCertIssuer => m_authorityCertIssuer;
@@ -205,7 +205,7 @@ namespace Org.BouncyCastle.Asn1.X509
         {
             string keyID = m_keyIdentifier == null
                 ? "null"
-                : Hex.ToHexString(m_keyIdentifier.GetOctets());
+                : Hex.ToHexString(m_keyIdentifier.Octets);
 
             return "AuthorityKeyIdentifier: KeyID(" + keyID + ")";
         }

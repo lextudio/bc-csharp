@@ -124,7 +124,7 @@ internal partial class MlkemecHybridKem : Kem {
 		if (ier == null || ier.Length != NrandomPQ + NseedT) {
 			throw new System.ArgumentException("'ier' must be " + (NrandomPQ + NseedT) + " bytes");
 		}
-		byte[] ek = CheckPublicKey(pkR).GetEncoded();
+		byte[] ek = CheckPublicKey(pkR).Encoded;
 		MLKemPublicKeyParameters ekPQ = new MLKemPublicKeyParameters(pqParameters, Arrays.CopyOfRange(ek, 0, NekPQ));
 		byte[] ekT = Arrays.CopyOfRange(ek, NekPQ, ek.Length);
 		ECPublicKeyParameters ekTKey = new ECPublicKeyParameters(domainParams.Curve.DecodePoint(ekT), domainParams);
@@ -160,7 +160,7 @@ internal partial class MlkemecHybridKem : Kem {
 		byte[] ssPQ = (new MLKemExtractor(sk.GetPQKey())).ExtractSecret(ctPQ);
 		ECPublicKeyParameters ctTKey = new ECPublicKeyParameters(domainParams.Curve.DecodePoint(ctT), domainParams);
 		byte[] ssT = ElementToSharedSecret(sk.GetTKey(), ctTKey);
-		byte[] ek = sk.PublicKeyParameters.GetEncoded();
+		byte[] ek = sk.PublicKeyParameters.Encoded;
 		byte[] ekT = Arrays.CopyOfRange(ek, NekPQ, ek.Length);
 		return Combine(ssPQ, ssT, ctT, ekT);
 	}
@@ -170,7 +170,7 @@ internal partial class MlkemecHybridKem : Kem {
 	}
 
 	public override byte[] SerializePublicKey(AsymmetricKeyParameter publicKey) {
-		return CheckPublicKey(publicKey).GetEncoded();
+		return CheckPublicKey(publicKey).Encoded;
 	}
 
 	public override byte[] SerializePrivateKey(AsymmetricKeyParameter key) {
@@ -222,7 +222,7 @@ internal partial class MlkemecHybridKem : Kem {
 		BigInteger dkT = RandomScalar(Arrays.CopyOfRange(seedFull, NseedPQ, seedFull.Length));
 		Arrays.Clear(seedFull);
 		ECPoint ekT = domainParams.G.Multiply(dkT).Normalize();
-		byte[] ek = Arrays.Concatenate(dkPQ.GetPublicKey().GetEncoded(), ekT.GetEncoded(false));
+		byte[] ek = Arrays.Concatenate(dkPQ.PublicKey.Encoded, ekT.GetEncoded(false));
 		HybridKemPublicKeyParameters pub = new HybridKemPublicKeyParameters(kemId, ek);
 		HybridKemPrivateKeyParameters priv = new HybridKemPrivateKeyParameters(kemId, seed, dkPQ, new ECPrivateKeyParameters(dkT, domainParams), pub);
 		return new AsymmetricCipherKeyPair(pub, priv);
@@ -269,7 +269,7 @@ internal partial class MlkemecHybridKem : Kem {
 
 	private HybridKemPublicKeyParameters CheckPublicKey(AsymmetricKeyParameter publicKey) {
 		HybridKemPublicKeyParameters pk = (HybridKemPublicKeyParameters)publicKey;
-		if (pk.GetKemId() != kemId) {
+		if (pk.KemId != kemId) {
 			throw new System.ArgumentException("public key does not match KEM");
 		}
 		return pk;

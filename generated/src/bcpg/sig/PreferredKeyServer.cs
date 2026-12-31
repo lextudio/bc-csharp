@@ -23,12 +23,16 @@ public partial class PreferredKeyServer : SignatureSubpacket {
 	}
 
 	/// <summary>Return the URI of the users preferred key server.</summary>
-	/// <returns>key server uri</returns>
-	public virtual string GetURI() {
-		return Strings.FromUtf8ByteArray(data);
+	/// <value>key server uri</value>
+	public virtual string URI {
+		get {
+			return Strings.FromUtf8ByteArray(data);
+		}
 	}
 
-	public virtual byte[] GetRawURI() {
-		return Arrays.Clone(data);
+	public virtual byte[] RawURI {
+		get {
+			return Arrays.Clone(data);
+		}
 	}
 }

@@ -13,7 +13,7 @@ public abstract partial class Asn1t61String : DerStringBase, IAsn1String {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return Asn1t61String.CreatePrimitive(octetString.GetOctets());
+			return Asn1t61String.CreatePrimitive(octetString.Octets);
 		}
 	}
 
@@ -95,9 +95,11 @@ public abstract partial class Asn1t61String : DerStringBase, IAsn1String {
 	}
 
 	/// <summary>Return the encoded string as a byte array.</summary>
-	/// <returns>the actual bytes making up the encoded body of the T61 string.</returns>
-	public byte[] GetOctets() {
-		return Arrays.Clone(contents);
+	/// <value>the actual bytes making up the encoded body of the T61 string.</value>
+	public byte[] Octets {
+		get {
+			return Arrays.Clone(contents);
+		}
 	}
 
 	public sealed override bool Asn1Equals(Asn1Object other) {

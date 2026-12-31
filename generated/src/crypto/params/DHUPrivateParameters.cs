@@ -38,15 +38,21 @@ public partial class DhuPrivateParameters : ICipherParameters {
 		this.ephemeralPublicKey = ephemeralPublicKey;
 	}
 
-	public virtual DHPrivateKeyParameters GetStaticPrivateKey() {
-		return staticPrivateKey;
+	public virtual DHPrivateKeyParameters StaticPrivateKey {
+		get {
+			return staticPrivateKey;
+		}
 	}
 
-	public virtual DHPrivateKeyParameters GetEphemeralPrivateKey() {
-		return ephemeralPrivateKey;
+	public virtual DHPrivateKeyParameters EphemeralPrivateKey {
+		get {
+			return ephemeralPrivateKey;
+		}
 	}
 
-	public virtual DHPublicKeyParameters GetEphemeralPublicKey() {
-		return ephemeralPublicKey;
+	public virtual DHPublicKeyParameters EphemeralPublicKey {
+		get {
+			return ephemeralPublicKey;
+		}
 	}
 }

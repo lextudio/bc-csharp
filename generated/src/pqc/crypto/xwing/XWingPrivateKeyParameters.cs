@@ -37,14 +37,18 @@ public partial class XWingPrivateKeyParameters : XWingKeyParameters, Destroyable
 		this.xdhPublicKey = key.xdhPublicKey;
 	}
 
-	public virtual byte[] GetSeed() {
-		return CloneSeed();
+	public virtual byte[] Seed {
+		get {
+			return CloneSeed();
+		}
 	}
 
 	/// <summary>Return the encapsulation key this decapsulation key expands to.</summary>
-	/// <returns>the matching public key parameters.</returns>
-	public virtual XWingPublicKeyParameters GetPublicKeyParameters() {
-		return new XWingPublicKeyParameters(kyberPublicKey, xdhPublicKey);
+	/// <value>the matching public key parameters.</value>
+	public virtual XWingPublicKeyParameters PublicKeyParameters {
+		get {
+			return new XWingPublicKeyParameters(kyberPublicKey, xdhPublicKey);
+		}
 	}
 
 	internal virtual MLKemPrivateKeyParameters GetKyberPrivateKey() {
@@ -63,8 +67,10 @@ public partial class XWingPrivateKeyParameters : XWingKeyParameters, Destroyable
 		return xdhPublicKey;
 	}
 
-	public virtual byte[] GetEncoded() {
-		return CloneSeed();
+	public virtual byte[] Encoded {
+		get {
+			return CloneSeed();
+		}
 	}
 
 	/// <summary>

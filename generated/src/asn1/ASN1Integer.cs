@@ -12,7 +12,7 @@ public partial class DerInteger : Asn1Object {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return DerInteger.CreatePrimitive(octetString.GetOctets());
+			return DerInteger.CreatePrimitive(octetString.Octets);
 		}
 	}
 

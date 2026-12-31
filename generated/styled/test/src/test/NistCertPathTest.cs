@@ -262,7 +262,7 @@ namespace Org.BouncyCastle.Tests
 				Asn1OctetString _oct = trustedCert.GetExtensionValue(X509Extensions.NameConstraints);
 				if (_oct != null)
 				{
-					_ncBytes = _oct.GetOctets();
+					_ncBytes = _oct.Octets;
 				}
 
 				trustedSet.Add(new TrustAnchor(trustedCert, _ncBytes));

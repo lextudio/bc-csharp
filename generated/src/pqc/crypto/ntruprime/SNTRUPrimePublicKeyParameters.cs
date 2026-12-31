@@ -7,7 +7,7 @@ public partial class SNtruPrimePublicKeyParameters : SNtruPrimeKeyParameters {
 	private readonly byte[] encH;
 
 	public SNtruPrimePublicKeyParameters(SNtruPrimeParameters @params, byte[] encH) : base(false, @params) {
-		if (encH.Length != @params.GetPublicKeyBytes()) {
+		if (encH.Length != @params.PublicKeyBytes) {
 			throw new System.ArgumentException("'encH' has invalid length");
 		}
 		this.encH = Arrays.Clone(encH);
@@ -17,7 +17,9 @@ public partial class SNtruPrimePublicKeyParameters : SNtruPrimeKeyParameters {
 		return encH;
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(encH);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(encH);
+		}
 	}
 }

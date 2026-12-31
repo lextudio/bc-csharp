@@ -32,14 +32,14 @@ public partial class Gost2814789EncryptedKey : Asn1Encodable {
 
 	private Gost2814789EncryptedKey(Asn1Sequence seq) {
 		if (seq.Count == 2) {
-			encryptedKey = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
-			macKey = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
+			encryptedKey = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
+			macKey = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets);
 			maskKey = null;
 		}
 		else if (seq.Count == 3) {
-			encryptedKey = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
-			maskKey = Arrays.Clone(Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), false).GetOctets());
-			macKey = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets());
+			encryptedKey = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
+			maskKey = Arrays.Clone(Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), false).Octets);
+			macKey = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets);
 		}
 		else {
 			throw new System.ArgumentException("unknown sequence length: " + seq.Count);

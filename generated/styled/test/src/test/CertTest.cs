@@ -1188,7 +1188,7 @@ namespace Org.BouncyCastle.Tests
 
             cert.Verify(pubKey);
 
-            cert = new X509CertificateParser().ReadCertificate(cert.GetEncoded());
+            cert = new X509CertificateParser().ReadCertificate(cert.Encoded);
 
             if (!cert.KeyUsage[7])
             {
@@ -1238,7 +1238,7 @@ namespace Org.BouncyCastle.Tests
 
             cert.Verify(pubKey);
 
-            cert = new X509CertificateParser().ReadCertificate(cert.GetEncoded());
+            cert = new X509CertificateParser().ReadCertificate(cert.Encoded);
 
             // Console.WriteLine(cert);
             if (!cert.IssuerDN.Equivalent(cert.SubjectDN))
@@ -1314,7 +1314,7 @@ namespace Org.BouncyCastle.Tests
 
                 cert.Verify(pubKey);
 
-                cert = new X509CertificateParser().ReadCertificate(cert.GetEncoded());
+                cert = new X509CertificateParser().ReadCertificate(cert.Encoded);
 
                 // Console.WriteLine(cert);
             }
@@ -1343,7 +1343,7 @@ namespace Org.BouncyCastle.Tests
 
                 cert.Verify(pubKey);
 
-                cert = new X509CertificateParser().ReadCertificate(cert.GetEncoded());
+                cert = new X509CertificateParser().ReadCertificate(cert.Encoded);
 
                 //Console.WriteLine(cert);
             }
@@ -1456,7 +1456,7 @@ namespace Org.BouncyCastle.Tests
                 cert.Verify(pubKey);
 
                 X509CertificateParser fact = new X509CertificateParser();
-                cert = fact.ReadCertificate(cert.GetEncoded());
+                cert = fact.ReadCertificate(cert.Encoded);
 
                 //
                 // try with point compression turned off
@@ -1476,7 +1476,7 @@ namespace Org.BouncyCastle.Tests
 
                 cert.Verify(pubKey);
 
-                cert = fact.ReadCertificate(cert.GetEncoded());
+                cert = fact.ReadCertificate(cert.Encoded);
 
                 // Console.WriteLine(cert);
             }
@@ -1556,7 +1556,7 @@ namespace Org.BouncyCastle.Tests
             cert.Verify(pubKey);
 
             X509CertificateParser fact = new X509CertificateParser();
-            cert = fact.ReadCertificate(cert.GetEncoded());
+            cert = fact.ReadCertificate(cert.Encoded);
 
             //
             // try with point compression turned off
@@ -1576,7 +1576,7 @@ namespace Org.BouncyCastle.Tests
 
             cert.Verify(pubKey);
 
-            cert = fact.ReadCertificate(cert.GetEncoded());
+            cert = fact.ReadCertificate(cert.Encoded);
 
             if (!cert.SigAlgOid.Equals(algOid.ToString()))
             {
@@ -1595,7 +1595,7 @@ namespace Org.BouncyCastle.Tests
             byte[] b = cert.GetTbsCertificate();
             sig.BlockUpdate(b, 0, b.Length);
 
-            if (!sig.VerifySignature(cert.GetSignature()))
+            if (!sig.VerifySignature(cert.Signature))
             {
                 Fail("EC certificate signature not mapped correctly.");
             }
@@ -1924,14 +1924,14 @@ namespace Org.BouncyCastle.Tests
             //
             // check factory read back
             //
-            X509Crl readCrl = new X509CrlParser().ReadCrl(newCrl.GetEncoded());
+            X509Crl readCrl = new X509CrlParser().ReadCrl(newCrl.Encoded);
 
             if (readCrl == null)
             {
                 Fail("crl not returned!");
             }
 
-            var col = new X509CrlParser().ReadCrls(newCrl.GetEncoded());
+            var col = new X509CrlParser().ReadCrls(newCrl.Encoded);
             if (col.Count != 1)
             {
                 Fail("wrong number of CRLs found in collection");
@@ -2009,12 +2009,12 @@ namespace Org.BouncyCastle.Tests
             //
             cert.Verify(cert.PublicKey);
 
-            cert = new X509CertificateParser().ReadCertificate(cert.GetEncoded());
+            cert = new X509CertificateParser().ReadCertificate(cert.Encoded);
 
             //Console.WriteLine(cert);
 
             //check getEncoded()
-            byte[] bytesch = cert.GetEncoded();
+            byte[] bytesch = cert.Encoded;
         }
 
         internal void CheckCreation5()
@@ -2223,12 +2223,12 @@ namespace Org.BouncyCastle.Tests
             ContentInfo info = new ContentInfo(ICmsObjectIdentifiers.SignedData, sigData);
 
             X509Certificate cert = certParser.ReadCertificate(info.GetEncoded());
-            if (cert == null || !AreEqual(cert.GetEncoded(), rootCert.ToAsn1Object().GetEncoded()))
+            if (cert == null || !AreEqual(cert.Encoded, rootCert.ToAsn1Object().GetEncoded()))
             {
                 Fail("PKCS7 cert not read");
             }
             X509Crl crl = crlParser.ReadCrl(info.GetEncoded());
-            if (crl == null || !AreEqual(crl.GetEncoded(), rootCrl.ToAsn1Object().GetEncoded()))
+            if (crl == null || !AreEqual(crl.Encoded, rootCrl.ToAsn1Object().GetEncoded()))
             {
                 Fail("PKCS7 crl not read");
             }
@@ -2391,7 +2391,7 @@ namespace Org.BouncyCastle.Tests
             X509Certificate cert = certGen.Generate(new Asn1SignatureFactory("MD5WithRSAEncryption", privKey, null));
 
             X509CertificateStructure certStruct = X509CertificateStructure.GetInstance(
-                Asn1Object.FromByteArray(cert.GetEncoded()));
+                Asn1Object.FromByteArray(cert.Encoded));
 
             Asn1Encodable tbsCertificate = certStruct.TbsCertificate;
             AlgorithmIdentifier sig = certStruct.SignatureAlgorithm;
@@ -2538,7 +2538,7 @@ namespace Org.BouncyCastle.Tests
             var cert = new X509Certificate(criticalEkuCert);
 
             IsTrue("EKU not in critical OIDs",
-                cert.CriticalExtensionOids.Contains(X509Extensions.ExtendedKeyUsage.GetID()));
+                cert.CriticalExtensionOids.Contains(X509Extensions.ExtendedKeyUsage.ID));
 
             // NOTE: The bc-csharp API doesn't have an equivalent method
             //IsTrue("critical EKU must be reported as supported", !cert.HasUnsupportedCriticalExtension());

@@ -31,7 +31,7 @@ namespace Org.BouncyCastle.OpenSsl
         }
 
         public byte[] Encoded =>
-            Arrays.Concatenate(m_certificate.GetEncoded(), m_trustBlock.ToAsn1Sequence().GetEncoded());
+            Arrays.Concatenate(m_certificate.Encoded, m_trustBlock.ToAsn1Sequence().GetEncoded());
 
         public X509Certificate Certificate => m_certificate;
 

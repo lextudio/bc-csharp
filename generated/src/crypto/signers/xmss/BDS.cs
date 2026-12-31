@@ -50,7 +50,7 @@ public sealed partial class Bds {
 	/// <summary>Place holder BDS for when state is exhausted.</summary>
 	/// <param name="params">tree parameters</param>
 	/// <param name="index">the index that has been reached.</param>
-	public Bds(XmssParameters @params, int maxIndex, int index) : this(XmssEngine.NewWOTSPlus(@params), @params.Height, @params.GetK(), index) {
+	public Bds(XmssParameters @params, int maxIndex, int index) : this(XmssEngine.NewWOTSPlus(@params), @params.Height, @params.K, index) {
 		this.maxIndex = maxIndex;
 		this.index = index;
 		this.used = true;
@@ -64,7 +64,7 @@ public sealed partial class Bds {
 	/// the 32-byte encoding of the OTS hash address the tree starts at; read
 	///                   and never written, see <c>initialize</c>.
 	/// </param>
-	internal Bds(XmssParameters @params, byte[] publicSeed, byte[] secretKeySeed, byte[] otsAddress) : this(XmssEngine.NewWOTSPlus(@params), @params.Height, @params.GetK(), ((1 << @params.Height) - 1)) {
+	internal Bds(XmssParameters @params, byte[] publicSeed, byte[] secretKeySeed, byte[] otsAddress) : this(XmssEngine.NewWOTSPlus(@params), @params.Height, @params.K, ((1 << @params.Height) - 1)) {
 		this.Initialize(publicSeed, secretKeySeed, otsAddress);
 	}
 
@@ -77,7 +77,7 @@ public sealed partial class Bds {
 	///                   and never written, see <c>initialize</c>.
 	/// </param>
 	/// <param name="index">index counter for the state to be at.</param>
-	internal Bds(XmssParameters @params, byte[] publicSeed, byte[] secretKeySeed, byte[] otsAddress, int index) : this(XmssEngine.NewWOTSPlus(@params), @params.Height, @params.GetK(), ((1 << @params.Height) - 1)) {
+	internal Bds(XmssParameters @params, byte[] publicSeed, byte[] secretKeySeed, byte[] otsAddress, int index) : this(XmssEngine.NewWOTSPlus(@params), @params.Height, @params.K, ((1 << @params.Height) - 1)) {
 		this.Initialize(publicSeed, secretKeySeed, otsAddress);
 		while (this.index < index) {
 			this.NextAuthenticationPath(publicSeed, secretKeySeed, otsAddress);
@@ -496,7 +496,7 @@ public sealed partial class Bds {
 		if (keep == null) {
 			throw new System.InvalidOperationException("keep == null");
 		}
-		if (treeHeight < 2 || treeHeight > XmssParameters.MAX_HEIGHT) {
+		if (treeHeight < 2 || treeHeight > XmssParameters.MaxHeight) {
 			throw new System.InvalidOperationException("treeHeight in BDS state out of bounds");
 		}
 		if (k > treeHeight || k < 2 || ((treeHeight - k) & 1) != 0) {
@@ -527,7 +527,7 @@ public sealed partial class Bds {
 		// keys were derived, or hashed, the other way has the right heights and sizes throughout,
 		// and every authentication path it hands out is for a tree that is not the key's - each
 		// signature would fail to verify and spend a one-time key doing so
-		if (treeHeight != @params.Height || k != @params.GetK() || sp800208 == @params.HasLegacyKeyDerivation()) {
+		if (treeHeight != @params.Height || k != @params.K || sp800208 == @params.HasLegacyKeyDerivation()) {
 			throw new System.InvalidOperationException("BDS state does not match XMSS parameters");
 		}
 		int digestSize = @params.TreeDigestSize;

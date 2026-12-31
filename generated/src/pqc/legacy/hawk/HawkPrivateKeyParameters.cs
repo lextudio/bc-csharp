@@ -18,7 +18,9 @@ public partial class HawkPrivateKeyParameters : HawkKeyParameters {
 		this.priv = Arrays.CopyOfRange(input, inOff, inOff + len);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(priv);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(priv);
+		}
 	}
 }

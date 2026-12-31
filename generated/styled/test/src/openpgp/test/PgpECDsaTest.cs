@@ -95,14 +95,14 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             PgpPublicKeyRing pubRing = keyRingGen.GeneratePublicKeyRing();
             PgpSecretKeyRing secRing = keyRingGen.GenerateSecretKeyRing();
 
-            PgpPublicKeyRing pubRingEnc = new PgpPublicKeyRing(pubRing.GetEncoded());
-            if (!Arrays.AreEqual(pubRing.GetEncoded(), pubRingEnc.GetEncoded()))
+            PgpPublicKeyRing pubRingEnc = new PgpPublicKeyRing(pubRing.Encoded);
+            if (!Arrays.AreEqual(pubRing.Encoded, pubRingEnc.Encoded))
             {
                 Fail("public key ring encoding failed");
             }
 
-            PgpSecretKeyRing secRingEnc = new PgpSecretKeyRing(secRing.GetEncoded());
-            if (!Arrays.AreEqual(secRing.GetEncoded(), secRingEnc.GetEncoded()))
+            PgpSecretKeyRing secRingEnc = new PgpSecretKeyRing(secRing.Encoded);
+            if (!Arrays.AreEqual(secRing.Encoded, secRingEnc.Encoded))
             {
                 Fail("secret key ring encoding failed");
             }

@@ -86,8 +86,10 @@ public partial class X509CertificateStructure : Asn1Encodable {
 		}
 	}
 
-	public virtual DerInteger GetVersionNumber() {
-		return tbsCert.VersionNumber;
+	public virtual DerInteger VersionNumber {
+		get {
+			return tbsCert.VersionNumber;
+		}
 	}
 
 	public virtual int Version {

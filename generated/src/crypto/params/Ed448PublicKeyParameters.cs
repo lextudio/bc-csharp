@@ -37,10 +37,12 @@ public sealed partial class Ed448PublicKeyParameters : AsymmetricKeyParameter {
 		Ed448.EncodePublicPoint(publicPoint, buf, off);
 	}
 
-	public byte[] GetEncoded() {
-		byte[] data = new byte[KeySize];
-		Encode(data, 0);
-		return data;
+	public byte[] Encoded {
+		get {
+			byte[] data = new byte[KeySize];
+			Encode(data, 0);
+			return data;
+		}
 	}
 
 	public bool Verify(int algorithm, byte[] ctx, byte[] msg, int msgOff, int msgLen, byte[] sig, int sigOff) {

@@ -17,7 +17,7 @@ public partial class FrodoKemKeyPairGenerator : IAsymmetricCipherKeyPairGenerato
 	private SecureRandom random;
 
 	public virtual void Init(KeyGenerationParameters param) {
-		this.frodoParams = ((FrodoKemKeyGenerationParameters)param).GetParameters();
+		this.frodoParams = ((FrodoKemKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
 	}
 

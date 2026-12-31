@@ -44,8 +44,10 @@ public partial class HybridKemPrivateKeyParameters : AsymmetricKeyParameter {
 		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Seed;
+	public virtual byte[] Encoded {
+		get {
+			return Seed;
+		}
 	}
 
 	public virtual HybridKemPublicKeyParameters PublicKeyParameters {

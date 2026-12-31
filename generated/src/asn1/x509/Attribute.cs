@@ -45,8 +45,10 @@ public partial class AttributeX509 : Asn1Encodable {
 		}
 	}
 
-	public virtual Asn1Encodable[] GetAttributeValues() {
-		return attrValues.ToArray();
+	public virtual Asn1Encodable[] AttributeValues {
+		get {
+			return attrValues.ToArray();
+		}
 	}
 
 	public virtual Asn1Set AttrValues {

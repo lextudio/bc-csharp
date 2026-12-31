@@ -80,7 +80,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
         private void VerifySignatures(CmsSignedDataParser sp, byte[] contentDigest)
         {
-            IStore<X509Certificate> certStore = sp.GetCertificates();
+            IStore<X509Certificate> certStore = sp.Certificates;
             SignerInformationStore signers = sp.SignerInfos;
 
             foreach (SignerInformation signer in signers.Signers)
@@ -128,7 +128,7 @@ namespace Org.BouncyCastle.Cms.Tests
                     sc.Drain();
                 }
                 _ = sp.AttributeCertificates;
-                sp.GetCertificates();
+                _ = sp.Certificates;
                 _ = sp.Crls;
                 _ = sp.SignerInfos;
             }

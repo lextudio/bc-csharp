@@ -35,12 +35,16 @@ public partial class Cast5CbcParameters : Asn1Encodable {
 		keyLength = (DerInteger)seq.GetObjectAt(1);
 	}
 
-	public virtual byte[] GetIV() {
-		return Arrays.Clone(iv.GetOctets());
+	public virtual byte[] IV {
+		get {
+			return Arrays.Clone(iv.Octets);
+		}
 	}
 
-	public virtual int GetKeyLength() {
-		return keyLength.IntValueExact;
+	public virtual int KeyLength {
+		get {
+			return keyLength.IntValueExact;
+		}
 	}
 
 	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>

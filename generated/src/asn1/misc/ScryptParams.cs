@@ -64,7 +64,7 @@ public partial class ScryptParams : Asn1Encodable {
 		if (seq.Count != 4 && seq.Count != 5) {
 			throw new System.ArgumentException("invalid sequence: size = " + seq.Count);
 		}
-		this.salt = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
+		this.salt = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
 		this.costParameter = DerInteger.GetInstance(seq.GetObjectAt(1)).Value;
 		this.blockSize = DerInteger.GetInstance(seq.GetObjectAt(2)).Value;
 		this.parallelizationParameter = DerInteger.GetInstance(seq.GetObjectAt(3)).Value;

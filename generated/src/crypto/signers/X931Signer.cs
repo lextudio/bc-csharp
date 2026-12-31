@@ -20,28 +20,28 @@ using RsaKeyParameters = Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters;
 /// </remarks>
 public partial class X931Signer : ISigner {
 	/// <remarks>Deprecated. use ISOTrailers</remarks>
-	public const int TRAILER_IMPLICIT = 0xBC;
+	public const int TrailerImplicit = 0xBC;
 
 	/// <remarks>Deprecated. use ISOTrailers</remarks>
-	public const int TRAILER_RIPEMD160 = 0x31CC;
+	public const int TrailerRipemd160 = 0x31CC;
 
 	/// <remarks>Deprecated. use ISOTrailers</remarks>
-	public const int TRAILER_RIPEMD128 = 0x32CC;
+	public const int TrailerRipemd128 = 0x32CC;
 
 	/// <remarks>Deprecated. use ISOTrailers</remarks>
-	public const int TRAILER_SHA1 = 0x33CC;
+	public const int TrailerSha1 = 0x33CC;
 
 	/// <remarks>Deprecated. use ISOTrailers</remarks>
-	public const int TRAILER_SHA256 = 0x34CC;
+	public const int TrailerSha256 = 0x34CC;
 
 	/// <remarks>Deprecated. use ISOTrailers</remarks>
-	public const int TRAILER_SHA512 = 0x35CC;
+	public const int TrailerSha512 = 0x35CC;
 
 	/// <remarks>Deprecated. use ISOTrailers</remarks>
-	public const int TRAILER_SHA384 = 0x36CC;
+	public const int TrailerSha384 = 0x36CC;
 
 	/// <remarks>Deprecated. use ISOTrailers</remarks>
-	public const int TRAILER_WHIRLPOOL = 0x37CC;
+	public const int TrailerWhirlpool = 0x37CC;
 
 	/// <remarks>Deprecated. use ISOTrailers</remarks>
 	public const int TrailerSha224 = 0x38CC;

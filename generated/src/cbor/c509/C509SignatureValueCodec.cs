@@ -93,7 +93,7 @@ internal partial class C509SignatureValueCodec {
 			}
 			IssuerAndSerialNumber issuerAndSerial = dhSig.IssuerAndSerial;
 			if (issuerAndSerial == null) {
-				@out.WriteByteString(dhSig.GetHashValue());
+				@out.WriteByteString(dhSig.HashValue);
 				return bOut.ToByteArray();
 			}
 			C509Name issuer;
@@ -108,7 +108,7 @@ internal partial class C509SignatureValueCodec {
 			@out.WriteArrayHeader(3);
 			issuer.EncodeTo(@out);
 			C509Certificate.WriteSerialNumber(@out, serialNumber);
-			@out.WriteByteString(dhSig.GetHashValue());
+			@out.WriteByteString(dhSig.HashValue);
 			return bOut.ToByteArray();
 		}
 		@out.WriteByteString(signatureBytes);

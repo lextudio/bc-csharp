@@ -68,7 +68,7 @@ namespace Org.BouncyCastle.Asn1.Pkcs
         public DerInteger IterationsObject => m_iterations;
 
         /// <summary>Return the IV.</summary>
-        public byte[] GetIV() => m_iv.GetOctets();
+        public byte[] GetIV() => m_iv.Octets;
 
         /// <summary>Gets the IV.</summary>
         public Asn1OctetString IV => m_iv;

@@ -11,7 +11,9 @@ public partial class MqomKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = mqomParameters;
 	}
 
-	public virtual MqomParameters GetParameters() {
-		return @params;
+	public virtual MqomParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

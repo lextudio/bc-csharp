@@ -71,6 +71,6 @@ public partial class DerBitString : Asn1BitString {
 	}
 
 	internal static DerBitString FromOctetString(Asn1OctetString octetString) {
-		return new DerBitString(octetString.GetOctets(), true);
+		return new DerBitString(octetString.Octets, true);
 	}
 }

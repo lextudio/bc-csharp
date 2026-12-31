@@ -223,7 +223,7 @@ internal partial class Utils {
 	}
 
 	internal static Asn1OctetString ParseOctetString(Asn1OctetString octStr, int expectedLength) {
-		byte[] data = octStr.GetOctets();
+		byte[] data = octStr.Octets;
 		//
 		// it's the right length for a RAW encoding, just return it.
 		//

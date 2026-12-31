@@ -46,23 +46,27 @@ public partial class SigningCertificateV2 : Asn1Encodable {
 		}
 	}
 
-	public virtual EssCertIDv2[] GetCerts() {
-		EssCertIDv2[] cs = new EssCertIDv2[certs.Count];
-		for (int i = 0; i != certs.Count; i++) {
-			cs[i] = EssCertIDv2.GetInstance(certs.GetObjectAt(i));
+	public virtual EssCertIDv2[] Certs {
+		get {
+			EssCertIDv2[] cs = new EssCertIDv2[certs.Count];
+			for (int i = 0; i != certs.Count; i++) {
+				cs[i] = EssCertIDv2.GetInstance(certs.GetObjectAt(i));
+			}
+			return cs;
 		}
-		return cs;
 	}
 
-	public virtual PolicyInformation[] GetPolicies() {
-		if (policies == null) {
-			return null;
+	public virtual PolicyInformation[] Policies {
+		get {
+			if (policies == null) {
+				return null;
+			}
+			PolicyInformation[] ps = new PolicyInformation[policies.Count];
+			for (int i = 0; i != policies.Count; i++) {
+				ps[i] = PolicyInformation.GetInstance(policies.GetObjectAt(i));
+			}
+			return ps;
 		}
-		PolicyInformation[] ps = new PolicyInformation[policies.Count];
-		for (int i = 0; i != policies.Count; i++) {
-			ps[i] = PolicyInformation.GetInstance(policies.GetObjectAt(i));
-		}
-		return ps;
 	}
 
 	/// <summary>

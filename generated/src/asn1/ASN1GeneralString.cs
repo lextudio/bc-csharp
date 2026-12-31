@@ -14,7 +14,7 @@ public abstract partial class Asn1GeneralString : DerStringBase, IAsn1String {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return Asn1GeneralString.CreatePrimitive(octetString.GetOctets());
+			return Asn1GeneralString.CreatePrimitive(octetString.Octets);
 		}
 	}
 
@@ -84,9 +84,11 @@ public abstract partial class Asn1GeneralString : DerStringBase, IAsn1String {
 	}
 
 	/// <summary>Return a byte array representation of our contained String.</summary>
-	/// <returns>a byte array representing our contents.</returns>
-	public byte[] GetOctets() {
-		return Arrays.Clone(contents);
+	/// <value>a byte array representing our contents.</value>
+	public byte[] Octets {
+		get {
+			return Arrays.Clone(contents);
+		}
 	}
 
 	internal sealed override bool EncodeConstructed() {

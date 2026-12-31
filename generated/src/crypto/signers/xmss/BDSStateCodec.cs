@@ -197,7 +197,7 @@ internal sealed partial class BdsStateCodec {
 		int maxIndex = dataIn.ReadInt();
 		int index = dataIn.ReadInt();
 		bool used = ReadBoolean(dataIn);
-		if (treeHeight < 2 || treeHeight > XmssParameters.MAX_HEIGHT) {
+		if (treeHeight < 2 || treeHeight > XmssParameters.MaxHeight) {
 			throw new System.IO.IOException("BDS tree height out of bounds");
 		}
 		// k controls the BDS time-memory trade-off; it is not an XMSS wire parameter. The BDS traversal

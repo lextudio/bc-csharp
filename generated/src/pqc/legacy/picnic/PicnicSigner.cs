@@ -26,7 +26,7 @@ public partial class PicnicSigner : IMessageSigner {
 	public virtual byte[] GenerateSignature(byte[] message) {
 		PicnicEngine engine = privKey.Parameters.GetEngine();
 		byte[] sig = new byte[engine.GetSignatureSize(message.Length)];
-		engine.crypto_sign(sig, message, privKey.GetEncoded());
+		engine.crypto_sign(sig, message, privKey.Encoded);
 		byte[] signature = new byte[engine.TrueSignatureSize];
 		JavaSystem.Arraycopy(sig, message.Length + 4, signature, 0, engine.TrueSignatureSize);
 		return signature;
@@ -36,7 +36,7 @@ public partial class PicnicSigner : IMessageSigner {
 		PicnicEngine engine = pubKey.Parameters.GetEngine();
 		byte[] verify_message = new byte[message.Length];
 		byte[] attached_signature = Arrays.Concatenate(Pack.IntToLittleEndian(signature.Length), message, signature);
-		bool verify = engine.crypto_sign_open(verify_message, attached_signature, pubKey.GetEncoded());
+		bool verify = engine.crypto_sign_open(verify_message, attached_signature, pubKey.Encoded);
 		if (!Arrays.AreEqual(message, verify_message)) {
 			return false;
 		}

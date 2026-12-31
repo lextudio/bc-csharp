@@ -42,12 +42,16 @@ public partial class UovPrivateKeyParameters : UovKeyParameters {
 		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(encoded);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(encoded);
+		}
 	}
 
-	public virtual byte[] GetSeed() {
-		return Arrays.Clone(seed);
+	public virtual byte[] Seed {
+		get {
+			return Arrays.Clone(seed);
+		}
 	}
 
 	/// <summary>

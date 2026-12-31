@@ -78,7 +78,7 @@ public partial class ExtensionsGenerator {
 		for (int i = 0; i != oids.Length; i++) {
 			DerObjectIdentifier ident = oids[i];
 			Extension ext = extensions.GetExtension(ident);
-			AddExtension(DerObjectIdentifier.GetInstance(ident), ext.Critical, ext.ExtnValue.GetOctets());
+			AddExtension(DerObjectIdentifier.GetInstance(ident), ext.Critical, ext.ExtnValue.Octets);
 		}
 	}
 
@@ -165,7 +165,7 @@ public partial class ExtensionsGenerator {
 		if (!dupsAllowed.Contains(oid)) {
 			throw new System.ArgumentException("extension " + oid + " already added");
 		}
-		Asn1Sequence seq1 = Asn1Sequence.GetInstance(Asn1OctetString.GetInstance(existingExtension.ExtnValue).GetOctets());
+		Asn1Sequence seq1 = Asn1Sequence.GetInstance(Asn1OctetString.GetInstance(existingExtension.ExtnValue).Octets);
 		Asn1Sequence seq2 = Asn1Sequence.GetInstance(value);
 		Asn1EncodableVector items = new Asn1EncodableVector(seq1.Count + seq2.Count);
 		for (Enumeration<object> en = seq1.Objects; en.HasMoreElements(); ) {

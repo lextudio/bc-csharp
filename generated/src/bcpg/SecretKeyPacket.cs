@@ -383,9 +383,11 @@ public partial class SecretKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	}
 
 	/// <summary>Return the IV that was used to protect the secret key material.</summary>
-	/// <returns>IV</returns>
-	public virtual byte[] GetIV() {
-		return Arrays.Clone(iv);
+	/// <value>IV</value>
+	public virtual byte[] IV {
+		get {
+			return Arrays.Clone(iv);
+		}
 	}
 
 	/// <summary>
@@ -434,33 +436,35 @@ public partial class SecretKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	}
 
 	/// <summary>Return the encoded packet content without packet frame.</summary>
-	/// <returns>encoded packet contents</returns>
+	/// <value>encoded packet contents</value>
 	/// <remarks>Throws <c>IOException</c></remarks>
-	public virtual byte[] GetEncodedContents() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		BcpgOutputStream pOut = new BcpgOutputStream(bOut);
-		pOut.Write(pubKeyPacket.EncodedContents);
-		pOut.Write(s2kUsage);
-		// conditional parameters
-		byte[] conditionalParameters = EncodeConditionalParameters();
-		if (pubKeyPacket.Version == global::Org.BouncyCastle.Bcpg.PublicKeyPacket.LibrePgp5 || (pubKeyPacket.Version == global::Org.BouncyCastle.Bcpg.PublicKeyPacket.Version6 && s2kUsage != UsageNone)) {
-			pOut.Write(conditionalParameters.Length);
-		}
-		pOut.Write(conditionalParameters);
-		// encrypted secret key
-		if (secKeyData != null && secKeyData.Length > 0) {
-			if (pubKeyPacket.Version == global::Org.BouncyCastle.Bcpg.PublicKeyPacket.LibrePgp5) {
-				int keyOctetCount = secKeyData.Length;
-				// v5 keyOctetCount does not include checksum octets
-				if (s2kUsage == UsageChecksum || s2kUsage == UsageNone) {
-					keyOctetCount -= 2;
-				}
-				StreamUtilities.Write4OctetLength(pOut, keyOctetCount);
+	public virtual byte[] EncodedContents {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			BcpgOutputStream pOut = new BcpgOutputStream(bOut);
+			pOut.Write(pubKeyPacket.EncodedContents);
+			pOut.Write(s2kUsage);
+			// conditional parameters
+			byte[] conditionalParameters = EncodeConditionalParameters();
+			if (pubKeyPacket.Version == global::Org.BouncyCastle.Bcpg.PublicKeyPacket.LibrePgp5 || (pubKeyPacket.Version == global::Org.BouncyCastle.Bcpg.PublicKeyPacket.Version6 && s2kUsage != UsageNone)) {
+				pOut.Write(conditionalParameters.Length);
 			}
-			pOut.Write(secKeyData);
+			pOut.Write(conditionalParameters);
+			// encrypted secret key
+			if (secKeyData != null && secKeyData.Length > 0) {
+				if (pubKeyPacket.Version == global::Org.BouncyCastle.Bcpg.PublicKeyPacket.LibrePgp5) {
+					int keyOctetCount = secKeyData.Length;
+					// v5 keyOctetCount does not include checksum octets
+					if (s2kUsage == UsageChecksum || s2kUsage == UsageNone) {
+						keyOctetCount -= 2;
+					}
+					StreamUtilities.Write4OctetLength(pOut, keyOctetCount);
+				}
+				pOut.Write(secKeyData);
+			}
+			pOut.Close();
+			return bOut.ToByteArray();
 		}
-		pOut.Close();
-		return bOut.ToByteArray();
 	}
 
 	private byte[] EncodeConditionalParameters() {
@@ -498,6 +502,6 @@ public partial class SecretKeyPacket : ContainedPacket, IPublicKeyAlgorithmTags 
 	/// <param name="out">packet output stream</param>
 	/// <remarks>Throws <c>IOException</c></remarks>
 	public override void Encode(BcpgOutputStream @out) {
-		@out.WritePacket(HasNewPacketFormat, ((int)PacketTag), GetEncodedContents());
+		@out.WritePacket(HasNewPacketFormat, ((int)PacketTag), EncodedContents);
 	}
 }

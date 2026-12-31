@@ -42,12 +42,16 @@ public partial class RsaPublicKey : Asn1Encodable {
 		publicExponent = DerInteger.GetInstance(e.NextElement()).PositiveValue;
 	}
 
-	public virtual BigInteger GetModulus() {
-		return modulus;
+	public virtual BigInteger Modulus {
+		get {
+			return modulus;
+		}
 	}
 
-	public virtual BigInteger GetPublicExponent() {
-		return publicExponent;
+	public virtual BigInteger PublicExponent {
+		get {
+			return publicExponent;
+		}
 	}
 
 	/// <summary>This outputs the key in PKCS1v2 format.</summary>
@@ -61,6 +65,6 @@ public partial class RsaPublicKey : Asn1Encodable {
 	/// <para></para>
 	/// </remarks>
 	public override Asn1Object ToAsn1Object() {
-		return new DerSequence(new DerInteger(GetModulus()), new DerInteger(GetPublicExponent()));
+		return new DerSequence(new DerInteger(Modulus), new DerInteger(PublicExponent));
 	}
 }

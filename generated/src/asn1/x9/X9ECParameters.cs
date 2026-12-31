@@ -118,8 +118,10 @@ public partial class X9ECParameters : Asn1Encodable, IX9ObjectIdentifiers {
 		}
 	}
 
-	public virtual byte[] GetSeed() {
-		return curve.Seed;
+	public virtual byte[] Seed {
+		get {
+			return curve.Seed;
+		}
 	}
 
 	public virtual bool HasSeed() {

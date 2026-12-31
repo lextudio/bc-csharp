@@ -11,7 +11,9 @@ public partial class AIMerKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = @params;
 	}
 
-	public virtual AIMerParameters GetParameters() {
-		return @params;
+	public virtual AIMerParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

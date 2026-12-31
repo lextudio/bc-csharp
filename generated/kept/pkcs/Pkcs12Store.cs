@@ -85,7 +85,7 @@ namespace Org.BouncyCastle.Pkcs
 
             internal CertID(Asn1OctetString id)
             {
-                m_id = id.GetOctets();
+                m_id = id.Octets;
             }
 
             internal byte[] ID => m_id;
@@ -170,7 +170,7 @@ namespace Org.BouncyCastle.Pkcs
 
             if (localID != null)
             {
-                string name = Hex.ToHexString(localID.GetOctets());
+                string name = Hex.ToHexString(localID.Octets);
 
                 if (alias == null)
                 {
@@ -285,7 +285,7 @@ namespace Org.BouncyCastle.Pkcs
             if (IPkcsObjectIdentifiers.Data.Equals(info.ContentType))
             {
                 AuthenticatedSafe authSafe = AuthenticatedSafe.GetInstance(Pkcs12Utilities.GetContentOctets(info));
-                ContentInfo[] cis = authSafe.GetContentInfo();
+                ContentInfo[] cis = authSafe.ContentInfo;
 
                 foreach (ContentInfo ci in cis)
                 {
@@ -302,7 +302,7 @@ namespace Org.BouncyCastle.Pkcs
 
                         EncryptedData d = EncryptedData.GetInstance(Pkcs12Utilities.GetContent(ci));
                         octets = CryptPbeData(forEncryption: false, d.EncryptionAlgorithm, password, wrongPkcs12Zero,
-                            data: Pkcs12Utilities.GetEncryptedContent(d).GetOctets());
+                            data: Pkcs12Utilities.GetEncryptedContent(d).Octets);
                     }
                     else
                     {
@@ -355,7 +355,7 @@ namespace Org.BouncyCastle.Pkcs
                     throw new Exception("Unsupported certificate type: " + certBag.CertID);
 
                 var certValue = Asn1OctetString.GetInstance(certBag.CertValueEncodable);
-                X509Certificate cert = new X509Certificate(certValue.GetOctets());
+                X509Certificate cert = new X509Certificate(certValue.Octets);
 
                 //
                 // set the attributes
@@ -385,7 +385,7 @@ namespace Org.BouncyCastle.Pkcs
                             // we've found more than one - one might be incorrect
                             if (IPkcsObjectIdentifiers.Pkcs9AtLocalKeyID.Equals(aOid))
                             {
-                                string id = Hex.ToHexString(Asn1OctetString.GetInstance(attr).GetOctets());
+                                string id = Hex.ToHexString(Asn1OctetString.GetInstance(attr).Octets);
                                 if (!m_keys.ContainsKey(id) && !m_localIDs.ContainsKey(id))
                                     continue; // ignore this one - it's not valid
                             }
@@ -429,7 +429,7 @@ namespace Org.BouncyCastle.Pkcs
                 {
                     if (localID != null)
                     {
-                        string name = Hex.ToHexString(localID.GetOctets());
+                        string name = Hex.ToHexString(localID.Octets);
 
                         m_keyCerts[name] = certEntry;
                     }
@@ -1209,9 +1209,9 @@ namespace Org.BouncyCastle.Pkcs
             byte[] data)
         {
             DigestInfo mac = macData.Mac;
-            byte[] macResult = CalculatePbeMac(mac.DigestAlgorithm, macData.MacSalt.GetOctets(), iterations, password,
+            byte[] macResult = CalculatePbeMac(mac.DigestAlgorithm, macData.MacSalt.Octets, iterations, password,
                 wrongPkcs12Zero, data);
-            return Arrays.FixedTimeEquals(macResult, mac.Digest.GetOctets());
+            return Arrays.FixedTimeEquals(macResult, mac.Digest.Octets);
         }
 
         private static void AddLocalKeyID(Asn1EncodableVector v, X509CertificateEntry certEntry) =>
@@ -1221,7 +1221,7 @@ namespace Org.BouncyCastle.Pkcs
             v.Add(new DerSequence(IPkcsObjectIdentifiers.Pkcs9AtLocalKeyID, new DerSet(CreateLocalKeyID(c))));
 
         private static CertBag CreateCertBag(X509Certificate c) =>
-            new CertBag(IPkcsObjectIdentifiers.X509Certificate, new DerOctetString(c.GetEncoded()));
+            new CertBag(IPkcsObjectIdentifiers.X509Certificate, new DerOctetString(c.Encoded));
 
         private static Asn1OctetString CreateLocalKeyID(X509Certificate certificate) =>
             X509ExtensionUtilities.CalculateKeyIdentifier(certificate);

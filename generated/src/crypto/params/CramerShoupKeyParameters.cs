@@ -10,8 +10,10 @@ public partial class CramerShoupKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual CramerShoupParameters GetParameters() {
-		return @params;
+	public virtual CramerShoupParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 
 	public override bool Equals(object obj) {
@@ -20,10 +22,10 @@ public partial class CramerShoupKeyParameters : AsymmetricKeyParameter {
 		}
 		CramerShoupKeyParameters csKey = (CramerShoupKeyParameters)obj;
 		if (@params == null) {
-			return csKey.GetParameters() == null;
+			return csKey.Parameters == null;
 		}
 		else {
-			return @params.Equals(csKey.GetParameters());
+			return @params.Equals(csKey.Parameters);
 		}
 	}
 

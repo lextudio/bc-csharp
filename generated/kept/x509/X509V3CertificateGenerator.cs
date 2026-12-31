@@ -66,7 +66,7 @@ namespace Org.BouncyCastle.X509
                 }
 
                 var extension = extensions.GetExtension(oid);
-                m_extGenerator.AddExtension(oid, extension.IsCritical, extension.Value.GetOctets());
+                m_extGenerator.AddExtension(oid, extension.IsCritical, extension.Value.Octets);
             }
         }
 

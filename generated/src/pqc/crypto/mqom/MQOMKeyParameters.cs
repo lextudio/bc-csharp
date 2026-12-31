@@ -10,7 +10,9 @@ public partial class MqomKeyParameters : AsymmetricKeyParameter {
 		this.@params = @params;
 	}
 
-	public virtual MqomParameters GetParameters() {
-		return @params;
+	public virtual MqomParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

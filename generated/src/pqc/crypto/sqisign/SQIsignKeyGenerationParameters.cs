@@ -11,7 +11,9 @@ public partial class SQIsignKeyGenerationParameters : KeyGenerationParameters {
 		this.@params = @params;
 	}
 
-	public virtual SQIsignParameters GetParameters() {
-		return @params;
+	public virtual SQIsignParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

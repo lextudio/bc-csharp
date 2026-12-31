@@ -44,7 +44,7 @@ public partial class KMacWithShake256Params : Asn1Encodable {
 		}
 		if (seq.Count == 2) {
 			this.outputLength = DerInteger.GetInstance(seq.GetObjectAt(0)).IntValueExact;
-			this.customizationString = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
+			this.customizationString = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets);
 		}
 		else if (seq.Count == 1) {
 			if (seq.GetObjectAt(0) is DerInteger) {
@@ -53,7 +53,7 @@ public partial class KMacWithShake256Params : Asn1Encodable {
 			}
 			else {
 				this.outputLength = DEF_LENGTH;
-				this.customizationString = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
+				this.customizationString = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
 			}
 		}
 		else {

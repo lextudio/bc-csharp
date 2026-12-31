@@ -59,12 +59,16 @@ public partial class CmcUnsignedData : Asn1Encodable {
 		return new DerSequence(v);
 	}
 
-	public virtual BodyPartPath GetBodyPartPath() {
-		return bodyPartPath;
+	public virtual BodyPartPath BodyPartPath {
+		get {
+			return bodyPartPath;
+		}
 	}
 
-	public virtual DerObjectIdentifier GetIdentifier() {
-		return identifier;
+	public virtual DerObjectIdentifier Identifier {
+		get {
+			return identifier;
+		}
 	}
 
 	public virtual Asn1Encodable Content {

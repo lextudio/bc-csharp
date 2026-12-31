@@ -172,7 +172,7 @@ public partial class PublicKeyReader {
 	internal partial class RsaConverter : PublicKeyReader.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
 			RsaPublicKey pubKey = RsaPublicKey.GetInstance(keyInfo.ParsePublicKey());
-			return new RsaKeyParameters(false, pubKey.GetModulus(), pubKey.GetPublicExponent());
+			return new RsaKeyParameters(false, pubKey.Modulus, pubKey.PublicExponent);
 		}
 	}
 
@@ -209,7 +209,7 @@ public partial class PublicKeyReader {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
 			ElGamalParameter @params = ElGamalParameter.GetInstance(PublicKeyReader.RequiredParameters(keyInfo, "ElGamal"));
 			DerInteger derY = DerInteger.GetInstance(keyInfo.ParsePublicKey());
-			return new ElGamalPublicKeyParameters(derY.Value, new ElGamalParameters(@params.P, @params.GetG()));
+			return new ElGamalPublicKeyParameters(derY.Value, new ElGamalParameters(@params.P, @params.G));
 		}
 	}
 
@@ -282,7 +282,7 @@ public partial class PublicKeyReader {
 			}
 			int fieldSize = 32;
 			int keySize = 2 * fieldSize;
-			byte[] keyEnc = key.GetOctets();
+			byte[] keyEnc = key.Octets;
 			if (keyEnc.Length != keySize) {
 				throw new System.ArgumentException("invalid length for GOST3410_2001 public key");
 			}
@@ -316,7 +316,7 @@ public partial class PublicKeyReader {
 				fieldSize = 64;
 			}
 			int keySize = 2 * fieldSize;
-			byte[] keyEnc = key.GetOctets();
+			byte[] keyEnc = key.Octets;
 			if (keyEnc.Length != keySize) {
 				throw new System.ArgumentException("invalid length for GOST3410_2012 public key");
 			}
@@ -343,7 +343,7 @@ public partial class PublicKeyReader {
 			catch (System.IO.IOException ex) {
 				throw new System.ArgumentException("error recovering DSTU public key");
 			}
-			byte[] keyEnc = Arrays.Clone(key.GetOctets());
+			byte[] keyEnc = Arrays.Clone(key.Octets);
 			if (algOid.Equals(IUAObjectIdentifiers.dstu4145le)) {
 				ReverseBytes(keyEnc);
 			}
@@ -416,10 +416,10 @@ public partial class PublicKeyReader {
 				Asn1Object obj = Asn1Object.FromByteArray(publicKeyData.Octets);
 				if (obj is Asn1Sequence) {
 					Asn1Sequence keySeq = Asn1Sequence.GetInstance(obj);
-					return new MLDsaPublicKeyParameters(mlDsaParams, Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).GetOctets(), Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).GetOctets());
+					return new MLDsaPublicKeyParameters(mlDsaParams, Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).Octets, Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).Octets);
 				}
 				else {
-					byte[] encKey = Asn1OctetString.GetInstance(obj).GetOctets();
+					byte[] encKey = Asn1OctetString.GetInstance(obj).Octets;
 					return new MLDsaPublicKeyParameters(mlDsaParams, encKey);
 				}
 			}
@@ -450,10 +450,10 @@ public partial class PublicKeyReader {
 				Asn1Object obj = Asn1Object.FromByteArray(publicKeyData.Octets);
 				if (obj is Asn1Sequence) {
 					Asn1Sequence keySeq = Asn1Sequence.GetInstance(obj);
-					return new MLKemPublicKeyParameters(parameters, Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).GetOctets(), Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).GetOctets());
+					return new MLKemPublicKeyParameters(parameters, Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).Octets, Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).Octets);
 				}
 				else {
-					byte[] encKey = Asn1OctetString.GetInstance(obj).GetOctets();
+					byte[] encKey = Asn1OctetString.GetInstance(obj).Octets;
 					return new MLKemPublicKeyParameters(parameters, encKey);
 				}
 			}
@@ -484,7 +484,7 @@ public partial class PublicKeyReader {
 	internal partial class SlhDsaConverter : PublicKeyReader.SubjectPublicKeyInfoConverter {
 		internal override AsymmetricKeyParameter GetPublicKeyParameters(SubjectPublicKeyInfo keyInfo, object defaultParams) {
 			try {
-				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).GetOctets();
+				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePublicKey()).Octets;
 				SlhDsaParameters spParams = Utils.SlhdsaParamsLookup(keyInfo.Algorithm.Algorithm);
 				return new SlhDsaPublicKeyParameters(spParams, Arrays.CopyOfRange(keyEnc, 4, keyEnc.Length));
 			}

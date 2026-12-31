@@ -45,10 +45,12 @@ public sealed partial class X25519PrivateKeyParameters : AsymmetricKeyParameter,
 		}
 	}
 
-	public byte[] GetEncoded() {
-		byte[] rv = Arrays.Clone(data);
-		CheckNotDestroyed();
-		return rv;
+	public byte[] Encoded {
+		get {
+			byte[] rv = Arrays.Clone(data);
+			CheckNotDestroyed();
+			return rv;
+		}
 	}
 
 	public X25519PublicKeyParameters GeneratePublicKey() {

@@ -54,8 +54,10 @@ public partial class FrodoParameters : IKemParameters {
 		}
 	}
 
-	public virtual int GetSessionKeySize() {
-		return defaultKeySize;
+	public virtual int SessionKeySize {
+		get {
+			return defaultKeySize;
+		}
 	}
 
 	public virtual FrodoEngine Engine {

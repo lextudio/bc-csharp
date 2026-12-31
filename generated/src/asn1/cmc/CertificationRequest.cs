@@ -65,8 +65,10 @@ public partial class CertificationRequest : Asn1Encodable {
 		return null;
 	}
 
-	public virtual BigInteger GetVersion() {
-		return certificationRequestInfo.GetVersion().Value;
+	public virtual BigInteger Version {
+		get {
+			return certificationRequestInfo.GetVersion().Value;
+		}
 	}
 
 	public virtual X500Name Subject {
@@ -109,8 +111,10 @@ public partial class CertificationRequest : Asn1Encodable {
 		}
 	}
 
-	public virtual DerBitString GetSignature() {
-		return signature;
+	public virtual DerBitString Signature {
+		get {
+			return signature;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

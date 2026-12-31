@@ -100,7 +100,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
         private void VerifySignatures(CmsSignedDataParser sp, byte[] contentDigest)
         {
-            var certStore = sp.GetCertificates();
+            var certStore = sp.Certificates;
             SignerInformationStore signers = sp.SignerInfos;
 
             foreach (SignerInformation signer in signers.Signers)
@@ -147,7 +147,7 @@ namespace Org.BouncyCastle.Cms.Tests
                     sc.Drain();
                 }
                 _ = sp.AttributeCertificates;
-                sp.GetCertificates();
+                _ = sp.Certificates;
                 _ = sp.Crls;
                 _ = sp.SignerInfos;
             }
@@ -328,7 +328,7 @@ namespace Org.BouncyCastle.Cms.Tests
             //
             gen = new CmsSignedDataStreamGenerator();
             gen.AddSigners(sp.SignerInfos);
-            gen.AddCertificates(sp.GetCertificates());
+            gen.AddCertificates(sp.Certificates);
             gen.AddCrls(sp.Crls);
 
             bOut.SetLength(0);
@@ -391,7 +391,7 @@ namespace Org.BouncyCastle.Cms.Tests
             //
             gen = new CmsSignedDataStreamGenerator();
             gen.AddSigners(sp.SignerInfos);
-            gen.AddCertificates(sp.GetCertificates());
+            gen.AddCertificates(sp.Certificates);
             gen.AddCrls(sp.Crls);
 
             var spOtherRevocationInfos = sp.GetOtherRevInfos(ICmsObjectIdentifiers.id_ri_ocsp_response);
@@ -638,14 +638,14 @@ namespace Org.BouncyCastle.Cms.Tests
             AttributeTable table = signers[0].SignedAttributes;
             Attribute hash = table[ICmsAttributes.MessageDigest];
 
-            Assert.IsTrue(Arrays.AreEqual(contentDigest, ((Asn1OctetString)hash.AttrValues[0]).GetOctets()));
+            Assert.IsTrue(Arrays.AreEqual(contentDigest, ((Asn1OctetString)hash.AttrValues[0]).Octets));
 
             //
             // try using existing signer
             //
             gen = new CmsSignedDataStreamGenerator();
             gen.AddSigners(sp.SignerInfos);
-            gen.AddCertificates(sp.GetCertificates());
+            gen.AddCertificates(sp.Certificates);
             gen.AddCrls(sp.Crls);
 
             bOut.SetLength(0);
@@ -727,14 +727,14 @@ namespace Org.BouncyCastle.Cms.Tests
             AttributeTable table = ((SignerInformation) signers[0]).SignedAttributes;
             Asn1.Cms.Attribute hash = table[ICmsAttributes.MessageDigest];
 
-            Assert.IsTrue(Arrays.AreEqual(contentDigest, ((Asn1OctetString)hash.AttrValues[0]).GetOctets()));
+            Assert.IsTrue(Arrays.AreEqual(contentDigest, ((Asn1OctetString)hash.AttrValues[0]).Octets));
 
             //
             // try using existing signer
             //
             gen = new CmsSignedDataStreamGenerator();
             gen.AddSigners(sp.SignerInfos);
-            gen.AddCertificates(sp.GetCertificates());
+            gen.AddCertificates(sp.Certificates);
 
             bOut.SetLength(0);
 
@@ -1063,7 +1063,7 @@ namespace Org.BouncyCastle.Cms.Tests
             CmsSignedDataParser sp = new CmsSignedDataParser(bOut.ToArray());
 
             sp.SignedContent.Drain();
-            x509Certs = sp.GetCertificates();
+            x509Certs = sp.Certificates;
             var a = new List<X509Certificate>(x509Certs.EnumerateMatches(null));
 
             Assert.AreEqual(2, a.Count);
@@ -1092,7 +1092,7 @@ namespace Org.BouncyCastle.Cms.Tests
             CmsSignedDataParser sp = new CmsSignedDataParser(bOut.ToArray());
 
             sp.SignedContent.Drain();
-            x509Certs = sp.GetCertificates();
+            x509Certs = sp.Certificates;
             var a = new List<X509Certificate>(x509Certs.EnumerateMatches(null));
 
             Assert.AreEqual(2, a.Count);

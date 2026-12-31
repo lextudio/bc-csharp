@@ -23,7 +23,7 @@ public partial class NtruPlusKemExtractor : IEncapsulatedSecretExtractor {
 			throw new System.ArgumentNullException(null, "'privateKey' cannot be null");
 		}
 		this.privateKey = privateKey;
-		this.engine = new NtruPlusEngine(privateKey.GetParameters());
+		this.engine = new NtruPlusEngine(privateKey.Parameters);
 	}
 
 	/// <summary>Extract the shared secret from an NTRU+ encapsulation.</summary>
@@ -40,7 +40,7 @@ public partial class NtruPlusKemExtractor : IEncapsulatedSecretExtractor {
 			throw new System.ArgumentException("encapsulation wrong length");
 		}
 		byte[] ss = new byte[NtruPlusEngine.SSBytes];
-		if (engine.Crypto_kem_dec(ss, 0, encapsulation, 0, privateKey.GetEncoded(), 0) != 0) {
+		if (engine.Crypto_kem_dec(ss, 0, encapsulation, 0, privateKey.Encoded, 0) != 0) {
 			Arrays.Clear(ss);
 			throw new System.ArgumentException("invalid encapsulation");
 		}
@@ -49,7 +49,7 @@ public partial class NtruPlusKemExtractor : IEncapsulatedSecretExtractor {
 
 	public virtual int EncapsulationLength {
 		get {
-			return privateKey.GetParameters().CiphertextBytes;
+			return privateKey.Parameters.CiphertextBytes;
 		}
 	}
 }

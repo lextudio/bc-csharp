@@ -26,6 +26,6 @@ namespace Org.BouncyCastle.Asn1.Ess
             new EssCertIDv2(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
 
         /// <summary>Return the cert hash.</summary>
-        public byte[] GetCertHash() => Arrays.Clone(certHash.GetOctets());
+        public byte[] GetCertHash() => Arrays.Clone(certHash.Octets);
     }
 }

@@ -19,7 +19,7 @@ public partial class Gost2814789KeyWrapParameters : Asn1Encodable {
 	private Gost2814789KeyWrapParameters(Asn1Sequence seq) {
 		if (seq.Count == 2) {
 			this.encryptionParamSet = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
-			this.ukm = Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets();
+			this.ukm = Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets;
 		}
 		else if (seq.Count == 1) {
 			this.encryptionParamSet = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));

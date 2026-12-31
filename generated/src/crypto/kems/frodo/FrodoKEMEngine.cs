@@ -75,7 +75,7 @@ public partial class FrodoKemEngine {
 	private readonly FrodoMatrixGenerator gen;
 
 	public static FrodoKemEngine GetInstance(FrodoKemParameters @params) {
-		return new FrodoKemEngine(@params.IsAes, @params.GetN(), @params.GetD(), @params.GetB(), @params.IsSalted);
+		return new FrodoKemEngine(@params.IsAes, @params.N, @params.GetD(), @params.GetB(), @params.IsSalted);
 	}
 
 	public virtual int CipherTextSize {

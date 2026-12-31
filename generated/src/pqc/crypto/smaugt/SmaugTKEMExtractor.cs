@@ -10,7 +10,7 @@ public partial class SmaugTkemExtractor : IEncapsulatedSecretExtractor {
 
 	public SmaugTkemExtractor(SmaugTPrivateKeyParameters privParams) {
 		this.key = privParams;
-		this.engine = key.GetParameters().GetEngine();
+		this.engine = key.Parameters.GetEngine();
 	}
 
 	public virtual byte[] ExtractSecret(byte[] encapsulation) {
@@ -18,7 +18,7 @@ public partial class SmaugTkemExtractor : IEncapsulatedSecretExtractor {
 			throw new System.ArgumentException("encapsulation wrong length");
 		}
 		byte[] sessionKey = new byte[engine.GetSharedSecretBytes()];
-		engine.CryptoKemDec(sessionKey, encapsulation, key.GetPrivateKey());
+		engine.CryptoKemDec(sessionKey, encapsulation, key.PrivateKey);
 		return sessionKey;
 	}
 

@@ -20,7 +20,7 @@ public partial class DerBoolean : Asn1Object {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return DerBoolean.CreatePrimitive(octetString.GetOctets());
+			return DerBoolean.CreatePrimitive(octetString.Octets);
 		}
 	}
 

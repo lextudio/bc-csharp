@@ -312,7 +312,7 @@ namespace Org.BouncyCastle.Tests
 				Fail("attribute oid mismatch");
 			}
 
-			Asn1Encodable[] values = attr.GetValues();
+			Asn1Encodable[] values = attr.Values;
 
 			GeneralName role = GeneralNames.GetInstance(values[0]).Names[0];
 
@@ -333,7 +333,7 @@ namespace Org.BouncyCastle.Tests
 				Fail("generated holder matching wrong certificate");
 			}
 
-			equalityAndHashCodeTest(aCert, aCert.GetEncoded());
+			equalityAndHashCodeTest(aCert, aCert.Encoded);
 		}
 
 		private void doTestGenerateWithPrincipal()
@@ -412,7 +412,7 @@ namespace Org.BouncyCastle.Tests
 				Fail("principal generated holder matching wrong certificate");
 			}
 
-			equalityAndHashCodeTest(aCert, aCert.GetEncoded());
+			equalityAndHashCodeTest(aCert, aCert.Encoded);
 		}
 
 		public override void PerformTest()
@@ -448,11 +448,11 @@ namespace Org.BouncyCastle.Tests
 			//
 			// reencode test
 			//
-			aCert = new X509V2AttributeCertificate(aCert.GetEncoded());
+			aCert = new X509V2AttributeCertificate(aCert.Encoded);
 
 			aCert.Verify(sCert.PublicKey);
 
-			var saCert = new X509V2AttributeCertificate(aCert.GetEncoded());
+			var saCert = new X509V2AttributeCertificate(aCert.Encoded);
 
 			if (!aCert.NotAfter.Equals(saCert.NotAfter))
 			{
@@ -516,7 +516,7 @@ namespace Org.BouncyCastle.Tests
 			//
 			// reencode test
 			//
-			aCert = new X509V2AttributeCertificate(aCert.GetEncoded());
+			aCert = new X509V2AttributeCertificate(aCert.Encoded);
 
 			aCert.Verify(pubKey);
 

@@ -324,12 +324,16 @@ public sealed partial class XmssPrivateKeyParameters : XmssKeyParameters, IEncod
 		}
 	}
 
-	public byte[] GetPublicSeed() {
-		return Arrays.Clone(publicSeed);
+	public byte[] PublicSeed {
+		get {
+			return Arrays.Clone(publicSeed);
+		}
 	}
 
-	public byte[] GetRoot() {
-		return Arrays.Clone(root);
+	public byte[] Root {
+		get {
+			return Arrays.Clone(root);
+		}
 	}
 
 	public Bds BDSState {
@@ -338,8 +342,10 @@ public sealed partial class XmssPrivateKeyParameters : XmssKeyParameters, IEncod
 		}
 	}
 
-	public XmssParameters GetParameters() {
-		return @params;
+	public XmssParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 
 	/// <summary>

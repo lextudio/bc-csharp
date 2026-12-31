@@ -33,13 +33,13 @@ public partial class UovSigner : IMessageSigner {
 				privKey = (UovPrivateKeyParameters)param;
 				random = CryptoServicesRegistrar.SecureRandom;
 			}
-			engine = new UovEngine(privKey.GetParameters());
+			engine = new UovEngine(privKey.Parameters);
 		}
 		else {
 			privKey = null;
 			random = null;
 			pubKey = (UovPublicKeyParameters)param;
-			engine = new UovEngine(pubKey.GetParameters());
+			engine = new UovEngine(pubKey.Parameters);
 		}
 	}
 

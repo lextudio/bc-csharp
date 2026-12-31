@@ -52,7 +52,7 @@ public partial class ResponderID : Asn1Encodable, IAsn1Choice {
 		get {
 			if (this.value is Asn1OctetString) {
 				Asn1OctetString octetString = (Asn1OctetString)this.value;
-				return octetString.GetOctets();
+				return octetString.Octets;
 			}
 			return null;
 		}

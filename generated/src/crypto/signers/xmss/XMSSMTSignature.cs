@@ -22,7 +22,7 @@ internal sealed partial class XmssmtSignature : IEncodable {
 	/// XMSSPrivateKeyCodec, which is in another package and so cannot share this one.
 	/// </summary>
 	internal static int IndexSizeOf(XmssmtParameters @params) {
-		return (int)JavaMath.Ceil(@params.GetHeight() / 8.0);
+		return (int)JavaMath.Ceil(@params.Height / 8.0);
 	}
 
 	/// <summary>
@@ -34,12 +34,12 @@ internal sealed partial class XmssmtSignature : IEncodable {
 	/// is what <c>getXMSSParameters()</c> carries.
 	/// </summary>
 	internal static int EncodedSizeOf(XmssmtParameters @params) {
-		return IndexSizeOf(@params) + @params.GetTreeDigestSize() + XmssReducedSignature.SizeOf(@params.XMSSParameters) * @params.Layers;
+		return IndexSizeOf(@params) + @params.TreeDigestSize + XmssReducedSignature.SizeOf(@params.XMSSParameters) * @params.Layers;
 	}
 
 	private XmssmtSignature(XmssmtSignature.Builder builder) {
 		@params = builder.@params;
-		int n = @params.GetTreeDigestSize();
+		int n = @params.TreeDigestSize;
 		byte[] signature = builder.signature;
 		if (signature != null) {
 			/* import */
@@ -50,7 +50,7 @@ internal sealed partial class XmssmtSignature : IEncodable {
 			}
 			int position = 0;
 			index = Pack.BigEndianToLong_Low(signature, position, indexSize);
-			if (!XmssUtil.IsIndexValid(@params.GetHeight(), index)) {
+			if (!XmssUtil.IsIndexValid(@params.Height, index)) {
 				throw new System.ArgumentException("index out of bounds");
 			}
 			position += indexSize;
@@ -112,7 +112,7 @@ internal sealed partial class XmssmtSignature : IEncodable {
 
 	public byte[] ToByteArray() {
 		/* index || random || reduced signatures */
-		int n = @params.GetTreeDigestSize();
+		int n = @params.TreeDigestSize;
 		int indexSize = IndexSizeOf(@params);
 		int reducedSignatureSizeSingle = XmssReducedSignature.SizeOf(@params.XMSSParameters);
 		byte[] @out = new byte[EncodedSizeOf(@params)];

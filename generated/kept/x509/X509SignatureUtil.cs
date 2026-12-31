@@ -78,7 +78,7 @@ namespace Org.BouncyCastle.X509
             if (IRosstandartObjectIdentifiers.id_tc26_gost_3411_12_512.Equals(digestAlgOid))
                 return "GOST3411-2012-512";
 
-            return digestAlgOid.GetID();
+            return digestAlgOid.ID;
         }
 
         internal static string GetSignatureName(AlgorithmIdentifier sigAlgID)
@@ -102,7 +102,7 @@ namespace Org.BouncyCastle.X509
                 }
             }
 
-            return SignerUtilities.GetEncodingName(sigAlgOid) ?? sigAlgOid.GetID();
+            return SignerUtilities.GetEncodingName(sigAlgOid) ?? sigAlgOid.ID;
         }
     }
 }

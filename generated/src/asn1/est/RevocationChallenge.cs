@@ -48,7 +48,9 @@ public partial class RevocationChallenge : CsrChallengeAttribute {
 		return GetInstance(CsrChallengeAttribute.ExtractValue(attribute, IPkcsObjectIdentifiers.id_aa_revocationChallenge));
 	}
 
-	protected override DerObjectIdentifier GetAttrType() {
-		return IPkcsObjectIdentifiers.id_aa_revocationChallenge;
+	protected override DerObjectIdentifier AttrType {
+		get {
+			return IPkcsObjectIdentifiers.id_aa_revocationChallenge;
+		}
 	}
 }

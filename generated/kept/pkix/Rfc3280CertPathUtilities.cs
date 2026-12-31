@@ -484,7 +484,7 @@ namespace Org.BouncyCastle.Pkix
                 PolicyInformation pInfo = PolicyInformation.GetInstance(element);
                 DerObjectIdentifier pOid = pInfo.PolicyIdentifier;
 
-                pols.Add(pOid.GetID());
+                pols.Add(pOid.ID);
 
                 if (!ANY_POLICY_OID.Equals(pOid))
                 {
@@ -1205,8 +1205,8 @@ namespace Org.BouncyCastle.Pkix
                 for (int j = 0; j < mappings.Count; j++)
                 {
                     Asn1Sequence mapping = (Asn1Sequence)mappings[j];
-                    string id_p = ((DerObjectIdentifier)mapping[0]).GetID();
-                    string sd_p = ((DerObjectIdentifier)mapping[1]).GetID();
+                    string id_p = ((DerObjectIdentifier)mapping[0]).ID;
+                    string sd_p = ((DerObjectIdentifier)mapping[1]).ID;
 
                     if (!m_idp.TryGetValue(id_p, out var tmp))
                     {

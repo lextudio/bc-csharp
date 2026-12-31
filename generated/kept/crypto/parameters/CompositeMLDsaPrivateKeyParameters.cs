@@ -161,7 +161,7 @@ namespace Org.BouncyCastle.Crypto.Parameters
                 // The draft requires the curve to be carried; it must be the one the combination specifies.
                 if (!parameters.CurveOid.Equals(ecPrivateKey.Parameters as DerObjectIdentifier))
                     throw new ArgumentException("malformed composite private key: ECPrivateKey does not name "
-                        + parameters.CurveOid.GetID(), nameof(encoding));
+                        + parameters.CurveOid.ID, nameof(encoding));
 
                 // The draft also requires the optional public key to be omitted.
                 if (ecPrivateKey.PublicKey != null)
@@ -176,7 +176,7 @@ namespace Org.BouncyCastle.Crypto.Parameters
                     throw new ArgumentException("malformed composite private key: ECPrivateKey private key is not "
                         + privateKeyLength + " bytes", nameof(encoding));
 
-                return new ECPrivateKeyParameters(ecPrivateKey.GetKey(), domainParameters);
+                return new ECPrivateKeyParameters(ecPrivateKey.Key, domainParameters);
             }
             case CompositeMLDsaParameters.TraditionalKeyType.Rsa:
             {
@@ -218,9 +218,9 @@ namespace Org.BouncyCastle.Crypto.Parameters
             switch (parameters.KeyType)
             {
             case CompositeMLDsaParameters.TraditionalKeyType.Ed25519:
-                return ((Ed25519PrivateKeyParameters)key).GetEncoded();
+                return ((Ed25519PrivateKeyParameters)key).Encoded;
             case CompositeMLDsaParameters.TraditionalKeyType.Ed448:
-                return ((Ed448PrivateKeyParameters)key).GetEncoded();
+                return ((Ed448PrivateKeyParameters)key).Encoded;
             case CompositeMLDsaParameters.TraditionalKeyType.ECDsa:
             {
                 var ecKey = (ECPrivateKeyParameters)key;

@@ -207,7 +207,7 @@ namespace Org.BouncyCastle.Asn1.Pkcs
 
         /// <summary>Parse the encoded private key.</summary>
         /// <returns>The ASN.1 object that the private key decodes to.</returns>
-        public virtual Asn1Object ParsePrivateKey() => Asn1Object.FromByteArray(m_privateKey.GetOctets());
+        public virtual Asn1Object ParsePrivateKey() => Asn1Object.FromByteArray(m_privateKey.Octets);
 
         /// <summary>For when the public key is an ASN.1 encoding.</summary>
         public virtual Asn1Object ParsePublicKey()

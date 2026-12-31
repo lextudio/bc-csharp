@@ -457,10 +457,11 @@ namespace Org.BouncyCastle.Pkcs
         /// <summary>
         /// Get the public key.
         /// </summary>
-        /// <returns>The public key.</returns>
-        public AsymmetricKeyParameter GetPublicKey()
-        {
-            return PublicKeyFactory.CreateKey(reqInfo.SubjectPublicKeyInfo);
+        /// <value>The public key.</value>
+        public AsymmetricKeyParameter PublicKey {
+        	get {
+	            return PublicKeyFactory.CreateKey(reqInfo.SubjectPublicKeyInfo);
+	        }
         }
 
         /// <summary>Verify the request signature using the public key in the request.</summary>
@@ -468,7 +469,7 @@ namespace Org.BouncyCastle.Pkcs
         /// <exception cref="SignatureException">The request could not be processed.</exception>
         public bool Verify()
         {
-            return Verify(this.GetPublicKey());
+            return Verify(this.PublicKey);
         }
 
         /// <summary>Verify the request signature using the given public key.</summary>
@@ -545,12 +546,12 @@ namespace Org.BouncyCastle.Pkcs
 
 	                                if (itemSeq.Count == 2)
 	                                {
-	                                    generator.AddExtension(DerObjectIdentifier.GetInstance(itemSeq[0]), false, Asn1OctetString.GetInstance(itemSeq[1]).GetOctets());
+	                                    generator.AddExtension(DerObjectIdentifier.GetInstance(itemSeq[0]), false, Asn1OctetString.GetInstance(itemSeq[1]).Octets);
 	                                }
 	                                else if (itemSeq.Count == 3)
 	                                {
 	                                    bool critical = DerBoolean.GetInstance(itemSeq[1]).IsTrue;
-	                                    generator.AddExtension(DerObjectIdentifier.GetInstance(itemSeq[0]), critical, Asn1OctetString.GetInstance(itemSeq[2]).GetOctets());
+	                                    generator.AddExtension(DerObjectIdentifier.GetInstance(itemSeq[0]), critical, Asn1OctetString.GetInstance(itemSeq[2]).Octets);
 	                                }
 	                                else
 	                                {

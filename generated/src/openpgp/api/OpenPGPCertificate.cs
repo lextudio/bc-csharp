@@ -107,7 +107,7 @@ public partial class OpenPgpCertificate {
 		while (rawKeys.HasNext()) {
 			PgpPublicKey rawSubkey = rawKeys.Next();
 			OpenPgpCertificate.OpenPgpSubkey subkey = new OpenPgpCertificate.OpenPgpSubkey(rawSubkey, this);
-			subkeys.Put(rawSubkey.GetKeyIdentifier(), subkey);
+			subkeys.Put(rawSubkey.KeyIdentifier, subkey);
 			ProcessSubkey(subkey);
 		}
 	}
@@ -285,7 +285,7 @@ public partial class OpenPgpCertificate {
 	/// <param name="identifier">key identifier</param>
 	/// <returns>component key</returns>
 	public virtual OpenPgpCertificate.OpenPgpComponentKey GetKey(KeyIdentifier identifier) {
-		if (identifier.MatchesExplicit(PrimaryKey.PGPPublicKey.GetKeyIdentifier())) {
+		if (identifier.MatchesExplicit(PrimaryKey.PGPPublicKey.KeyIdentifier)) {
 			return primaryKey;
 		}
 		return subkeys.Get(identifier);
@@ -357,7 +357,7 @@ public partial class OpenPgpCertificate {
 			List<KeyIdentifier> identifiers = new ArrayList<KeyIdentifier>();
 			for (Iterator<PgpPublicKey> it = Org.BouncyCastle.Sharpen.NetCollections.From(keyRing.PublicKeys, (Iterator<PgpPublicKey>)null); it.HasNext(); ) {
 				PgpPublicKey key = it.Next();
-				identifiers.Add(key.GetKeyIdentifier());
+				identifiers.Add(key.KeyIdentifier);
 			}
 			return identifiers;
 		}
@@ -669,7 +669,7 @@ public partial class OpenPgpCertificate {
 	/// </summary>
 	/// <param name="subkey">subkey</param>
 	private void ProcessSubkey(OpenPgpCertificate.OpenPgpSubkey subkey) {
-		List<OpenPgpCertificate.OpenPgpComponentSignature> bindingSignatures = subkey.GetKeySignatures();
+		List<OpenPgpCertificate.OpenPgpComponentSignature> bindingSignatures = subkey.KeySignatures;
 		OpenPgpCertificate.OpenPgpSignatureChains subkeyChains = new OpenPgpCertificate.OpenPgpSignatureChains(subkey);
 		for (Iterator<OpenPgpCertificate.OpenPgpComponentSignature> it = bindingSignatures.Iterator(); it.HasNext(); ) {
 			OpenPgpCertificate.OpenPgpComponentSignature sig = it.Next();
@@ -2000,7 +2000,7 @@ public partial class OpenPgpCertificate {
 		/// <value>key identifier</value>
 		public virtual KeyIdentifier KeyIdentifier {
 			get {
-				return rawPubkey.GetKeyIdentifier();
+				return rawPubkey.KeyIdentifier;
 			}
 		}
 
@@ -2424,21 +2424,23 @@ public partial class OpenPgpCertificate {
 		}
 
 		/// <summary>Return all subkey-binding and -revocation signatures on the subkey.</summary>
-		/// <returns>subkey signatures</returns>
-		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> GetKeySignatures() {
-			Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.Signatures, (Iterator<PgpSignature>)null);
-			List<OpenPgpCertificate.OpenPgpComponentSignature> list = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
-			while (iterator.HasNext()) {
-				PgpSignature sig = iterator.Next();
-				int type = sig.SignatureType;
-				if (type != PgpSignature.SubkeyBinding && type != PgpSignature.SubkeyRevocation) {
-					continue;
+		/// <value>subkey signatures</value>
+		protected internal virtual List<OpenPgpCertificate.OpenPgpComponentSignature> KeySignatures {
+			get {
+				Iterator<PgpSignature> iterator = Org.BouncyCastle.Sharpen.NetCollections.From(rawPubkey.Signatures, (Iterator<PgpSignature>)null);
+				List<OpenPgpCertificate.OpenPgpComponentSignature> list = new ArrayList<OpenPgpCertificate.OpenPgpComponentSignature>();
+				while (iterator.HasNext()) {
+					PgpSignature sig = iterator.Next();
+					int type = sig.SignatureType;
+					if (type != PgpSignature.SubkeyBinding && type != PgpSignature.SubkeyRevocation) {
+						continue;
+					}
+					// try to find issuer for self-signature
+					OpenPgpCertificate.OpenPgpComponentKey issuer = Certificate.GetSigningKeyFor(sig);
+					list.Add(new OpenPgpCertificate.OpenPgpComponentSignature(sig, issuer, this));
 				}
-				// try to find issuer for self-signature
-				OpenPgpCertificate.OpenPgpComponentKey issuer = Certificate.GetSigningKeyFor(sig);
-				list.Add(new OpenPgpCertificate.OpenPgpComponentSignature(sig, issuer, this));
+				return list;
 			}
-			return list;
 		}
 	}
 

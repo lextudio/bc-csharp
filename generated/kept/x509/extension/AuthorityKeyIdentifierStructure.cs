@@ -14,7 +14,7 @@ namespace Org.BouncyCastle.X509.Extension
         /// <summary>Create from the value of an authority key identifier extension.</summary>
         /// <param name="encodedValue">The extension value.</param>
         public AuthorityKeyIdentifierStructure(Asn1OctetString encodedValue)
-            : base(Asn1Sequence.GetInstance(encodedValue.GetOctets()))
+            : base(Asn1Sequence.GetInstance(encodedValue.Octets))
         {
         }
 

@@ -34,25 +34,33 @@ public partial class SNtruPrimePrivateKeyParameters : SNtruPrimeKeyParameters {
 		}
 	}
 
-	public virtual byte[] GetPk() {
-		return Arrays.Clone(pk);
+	public virtual byte[] Pk {
+		get {
+			return Arrays.Clone(pk);
+		}
 	}
 
-	public virtual byte[] GetRho() {
-		return Arrays.Clone(rho);
+	public virtual byte[] Rho {
+		get {
+			return Arrays.Clone(rho);
+		}
 	}
 
-	public virtual byte[] GetHash() {
-		return Arrays.Clone(hash);
+	public virtual byte[] Hash {
+		get {
+			return Arrays.Clone(hash);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		byte[] key = new byte[Parameters.GetPrivateKeyBytes()];
-		JavaSystem.Arraycopy(f, 0, key, 0, f.Length);
-		JavaSystem.Arraycopy(ginv, 0, key, f.Length, ginv.Length);
-		JavaSystem.Arraycopy(pk, 0, key, f.Length + ginv.Length, pk.Length);
-		JavaSystem.Arraycopy(rho, 0, key, f.Length + ginv.Length + pk.Length, rho.Length);
-		JavaSystem.Arraycopy(hash, 0, key, f.Length + ginv.Length + pk.Length + rho.Length, hash.Length);
-		return key;
+	public virtual byte[] Encoded {
+		get {
+			byte[] key = new byte[Parameters.PrivateKeyBytes];
+			JavaSystem.Arraycopy(f, 0, key, 0, f.Length);
+			JavaSystem.Arraycopy(ginv, 0, key, f.Length, ginv.Length);
+			JavaSystem.Arraycopy(pk, 0, key, f.Length + ginv.Length, pk.Length);
+			JavaSystem.Arraycopy(rho, 0, key, f.Length + ginv.Length + pk.Length, rho.Length);
+			JavaSystem.Arraycopy(hash, 0, key, f.Length + ginv.Length + pk.Length + rho.Length, hash.Length);
+			return key;
+		}
 	}
 }

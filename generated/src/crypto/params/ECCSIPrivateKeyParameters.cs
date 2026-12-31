@@ -46,9 +46,11 @@ public partial class EccsiPrivateKeyParameters : AsymmetricKeyParameter {
 	}
 
 	/// <summary>Returns the public key parameters associated with this private key.</summary>
-	/// <returns>the <see cref="EccsiPublicKeyParameters"/> containing the public validation token (PVT).</returns>
-	public virtual EccsiPublicKeyParameters GetPublicKeyParameters() {
-		return pub;
+	/// <value>the <see cref="EccsiPublicKeyParameters"/> containing the public validation token (PVT).</value>
+	public virtual EccsiPublicKeyParameters PublicKeyParameters {
+		get {
+			return pub;
+		}
 	}
 
 	/// <summary>Returns the secret signing key (SSK) used in ECCSI.</summary>

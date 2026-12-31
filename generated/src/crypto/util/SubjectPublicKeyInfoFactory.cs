@@ -57,30 +57,30 @@ public partial class SubjectPublicKeyInfoFactory {
 		else if (publicKey is MLDsaPublicKeyParameters) {
 			MLDsaPublicKeyParameters @params = (MLDsaPublicKeyParameters)publicKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.MldsaOidLookup(@params.Parameters));
-			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.GetEncoded());
+			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.Encoded);
 		}
 		else if (publicKey is MLKemPublicKeyParameters) {
 			MLKemPublicKeyParameters @params = (MLKemPublicKeyParameters)publicKey;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.MlkemOidLookup(@params.Parameters));
-			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.GetEncoded());
+			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.Encoded);
 		}
 		else if (publicKey is CmcePublicKeyParameters) {
 			CmcePublicKeyParameters @params = (CmcePublicKeyParameters)publicKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.CmceOidLookup(@params.GetParameters()));
-			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.GetEncoded());
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.CmceOidLookup(@params.Parameters));
+			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.Encoded);
 		}
 		else if (publicKey is FrodoKemPublicKeyParameters) {
 			FrodoKemPublicKeyParameters @params = (FrodoKemPublicKeyParameters)publicKey;
-			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.FrodoKemOidLookup(@params.GetParameters()));
-			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.GetEncoded());
+			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.FrodoKemOidLookup(@params.Parameters));
+			return new SubjectPublicKeyInfo(algorithmIdentifier, @params.Encoded);
 		}
 		else if (publicKey is XWingPublicKeyParameters) {
 			XWingPublicKeyParameters @params = (XWingPublicKeyParameters)publicKey;
-			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IBCObjectIdentifiers.xwing), @params.GetEncoded());
+			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IBCObjectIdentifiers.xwing), @params.Encoded);
 		}
 		else if (publicKey is SlhDsaPublicKeyParameters) {
 			SlhDsaPublicKeyParameters @params = (SlhDsaPublicKeyParameters)publicKey;
-			byte[] encoding = @params.GetEncoded();
+			byte[] encoding = @params.Encoded;
 			AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(Utils.SlhdsaOidLookup(@params.Parameters));
 			return new SubjectPublicKeyInfo(algorithmIdentifier, encoding);
 		}
@@ -130,19 +130,19 @@ public partial class SubjectPublicKeyInfoFactory {
 		}
 		else if (publicKey is X448PublicKeyParameters) {
 			X448PublicKeyParameters key = (X448PublicKeyParameters)publicKey;
-			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X448), key.GetEncoded());
+			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X448), key.Encoded);
 		}
 		else if (publicKey is X25519PublicKeyParameters) {
 			X25519PublicKeyParameters key = (X25519PublicKeyParameters)publicKey;
-			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X25519), key.GetEncoded());
+			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_X25519), key.Encoded);
 		}
 		else if (publicKey is Ed448PublicKeyParameters) {
 			Ed448PublicKeyParameters key = (Ed448PublicKeyParameters)publicKey;
-			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed448), key.GetEncoded());
+			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed448), key.Encoded);
 		}
 		else if (publicKey is Ed25519PublicKeyParameters) {
 			Ed25519PublicKeyParameters key = (Ed25519PublicKeyParameters)publicKey;
-			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed25519), key.GetEncoded());
+			return new SubjectPublicKeyInfo(new AlgorithmIdentifier(IEdECObjectIdentifiers.id_Ed25519), key.Encoded);
 		}
 		else if ((keyInfo = LmsKeyUtil.CreateSubjectPublicKeyInfo(publicKey)) != null) {
 			return keyInfo;

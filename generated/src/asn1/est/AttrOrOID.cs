@@ -61,8 +61,10 @@ public partial class AttrOrOid : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	public virtual DerObjectIdentifier GetOid() {
-		return oid;
+	public virtual DerObjectIdentifier Oid {
+		get {
+			return oid;
+		}
 	}
 
 	public virtual Attribute Attribute {

@@ -61,18 +61,20 @@ public partial class PartialHashtree : Asn1Encodable {
 		}
 	}
 
-	public virtual byte[][] GetValues() {
-		byte[][] rv = new byte[values.Count][];
-		for (int i = 0; i != rv.Length; i++) {
-			rv[i] = Arrays.Clone(Asn1OctetString.GetInstance(values.GetObjectAt(i)).GetOctets());
+	public virtual byte[][] Values {
+		get {
+			byte[][] rv = new byte[values.Count][];
+			for (int i = 0; i != rv.Length; i++) {
+				rv[i] = Arrays.Clone(Asn1OctetString.GetInstance(values.GetObjectAt(i)).Octets);
+			}
+			return rv;
 		}
-		return rv;
 	}
 
 	public virtual bool ContainsHash(byte[] hash) {
 		Enumeration<object> hashes = values.Objects;
 		while (hashes.HasMoreElements()) {
-			byte[] currentHash = Asn1OctetString.GetInstance(hashes.NextElement()).GetOctets();
+			byte[] currentHash = Asn1OctetString.GetInstance(hashes.NextElement()).Octets;
 			if (Arrays.ConstantTimeAreEqual(hash, currentHash)) {
 				return true;
 			}

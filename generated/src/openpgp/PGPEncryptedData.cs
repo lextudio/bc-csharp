@@ -109,14 +109,16 @@ public abstract partial class PgpEncryptedData : ISymmetricKeyAlgorithmTags, IAe
 	}
 
 	/// <summary>Return the raw input stream for the data stream.</summary>
-	/// <returns>the encrypted data in this packet.</returns>
+	/// <value>the encrypted data in this packet.</value>
 	/// <remarks>
 	/// Note this stream is shared with all other encryption methods in the same
 	/// <see cref="PgpEncryptedDataList"/> and with any decryption methods in sub-classes, so consuming
 	/// this stream will affect decryption.
 	/// </remarks>
-	public virtual System.IO.Stream GetInputStream() {
-		return encData.InputStream;
+	public virtual System.IO.Stream InputStream {
+		get {
+			return encData.InputStream;
+		}
 	}
 
 	/// <summary>

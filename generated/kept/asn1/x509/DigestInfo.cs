@@ -88,7 +88,7 @@ namespace Org.BouncyCastle.Asn1.X509
 
         /// <summary>Return the digest.</summary>
         [Obsolete("Use 'Digest' property instead")]
-        public byte[] GetDigest() => Arrays.Clone(m_digest.GetOctets());
+        public byte[] GetDigest() => Arrays.Clone(m_digest.Octets);
 
         /// <inheritdoc/>
         public override Asn1Object ToAsn1Object() => new DerSequence(m_digestAlgorithm, m_digest);

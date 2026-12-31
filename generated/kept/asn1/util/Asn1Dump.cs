@@ -98,7 +98,7 @@ namespace Org.BouncyCastle.Asn1.Utilities
             }
             else if (obj is DerObjectIdentifier oid)
             {
-                buf.AppendLine("ObjectIdentifier(" + oid.GetID() + ")");
+                buf.AppendLine("ObjectIdentifier(" + oid.ID + ")");
             }
             else if (obj is Asn1RelativeOid relativeOid)
             {
@@ -127,7 +127,7 @@ namespace Org.BouncyCastle.Asn1.Utilities
 
                 if (verbose)
                 {
-                    DumpBinaryDataAsString(buf, indent, oct.GetOctets());
+                    DumpBinaryDataAsString(buf, indent, oct.Octets);
                 }
             }
             else if (obj is DerBitString bitString)
@@ -204,7 +204,7 @@ namespace Org.BouncyCastle.Asn1.Utilities
                 if (ext.DirectReference != null)
                 {
                     buf.Append(tab);
-                    buf.AppendLine("Direct Reference: " + ext.DirectReference.GetID());
+                    buf.AppendLine("Direct Reference: " + ext.DirectReference.ID);
                 }
                 if (ext.IndirectReference != null)
                 {

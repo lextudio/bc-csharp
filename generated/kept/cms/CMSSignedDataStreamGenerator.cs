@@ -328,7 +328,7 @@ namespace Org.BouncyCastle.Cms
         public void AddSigner(AsymmetricKeyParameter privateKey, X509Certificate cert, string digestOid,
             ICmsAttributeTableGenerator signedAttrGenerator, ICmsAttributeTableGenerator unsignedAttrGenerator)
         {
-            AddSigner(privateKey, cert, CmsSignedHelper.GetEncOid(privateKey, digestOid)?.GetID(), digestOid,
+            AddSigner(privateKey, cert, CmsSignedHelper.GetEncOid(privateKey, digestOid)?.ID, digestOid,
                 signedAttrGenerator, unsignedAttrGenerator);
         }
 
@@ -401,7 +401,7 @@ namespace Org.BouncyCastle.Cms
         public void AddSigner(AsymmetricKeyParameter privateKey, byte[] subjectKeyID, string digestOid,
             ICmsAttributeTableGenerator signedAttrGenerator, ICmsAttributeTableGenerator unsignedAttrGenerator)
         {
-            AddSigner(privateKey, subjectKeyID, CmsSignedHelper.GetEncOid(privateKey, digestOid)?.GetID(), digestOid,
+            AddSigner(privateKey, subjectKeyID, CmsSignedHelper.GetEncOid(privateKey, digestOid)?.ID, digestOid,
                 signedAttrGenerator, unsignedAttrGenerator);
         }
 

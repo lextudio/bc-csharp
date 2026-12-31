@@ -29,10 +29,12 @@ public partial class NtruLPRimePublicKeyParameters : NtruLPRimeKeyParameters {
 		return roundEncA;
 	}
 
-	public virtual byte[] GetEncoded() {
-		byte[] key = new byte[Parameters.PublicKeyBytes];
-		JavaSystem.Arraycopy(seed, 0, key, 0, seed.Length);
-		JavaSystem.Arraycopy(roundEncA, 0, key, seed.Length, roundEncA.Length);
-		return key;
+	public virtual byte[] Encoded {
+		get {
+			byte[] key = new byte[Parameters.PublicKeyBytes];
+			JavaSystem.Arraycopy(seed, 0, key, 0, seed.Length);
+			JavaSystem.Arraycopy(roundEncA, 0, key, seed.Length, roundEncA.Length);
+			return key;
+		}
 	}
 }

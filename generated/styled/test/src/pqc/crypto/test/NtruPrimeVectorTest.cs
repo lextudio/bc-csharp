@@ -88,8 +88,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             NtruLPRimePrivateKeyParameters privParams = (NtruLPRimePrivateKeyParameters)kp.Private;
 
             // Check public and private key
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetEncoded()), $"{path} {count} : public key");
-            Assert.True(Arrays.AreEqual(sk, privParams.GetEncoded()), $"{path} {count} : private key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.Encoded), $"{path} {count} : public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.Encoded), $"{path} {count} : private key");
 
             // Encapsulation
             NtruLPRimeKemGenerator ntruPEncCipher = new NtruLPRimeKemGenerator(random);
@@ -136,8 +136,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             SNtruPrimePrivateKeyParameters privParams = (SNtruPrimePrivateKeyParameters)kp.Private;
 
             // Check public and private key
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetEncoded()), $"{path} {count} : public key");
-            Assert.True(Arrays.AreEqual(sk, privParams.GetEncoded()), $"{path} {count} : private key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.Encoded), $"{path} {count} : public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.Encoded), $"{path} {count} : private key");
 
             // Encapsulation
             SNtruPrimeKemGenerator ntruPEncCipher = new SNtruPrimeKemGenerator(random);

@@ -153,7 +153,7 @@ public partial class EccsiSigner : ISigner {
 		// both forms of the inverse throw ArithmeticException for a non-invertible value, which the
 		// zero check above has already ruled out for a prime q
 		BigInteger sPrime = BigIntegers.ModMult(q, BigIntegers.ModOddInverse(q, denominator), j);
-		return Arrays.Concatenate(BigIntegers.AsUnsignedByteArray(this.N, r), BigIntegers.AsUnsignedByteArray(this.N, sPrime), @params.GetPublicKeyParameters().PVT.GetEncoded(false));
+		return Arrays.Concatenate(BigIntegers.AsUnsignedByteArray(this.N, r), BigIntegers.AsUnsignedByteArray(this.N, sPrime), @params.PublicKeyParameters.PVT.GetEncoded(false));
 	}
 
 	/// <summary>Verifies an ECCSI signature according to RFC 6507 Section 5.2.2.</summary>
@@ -198,7 +198,7 @@ public partial class EccsiSigner : ISigner {
 		ECPoint pvt;
 		if (forSigning) {
 			EccsiPrivateKeyParameters parameters = (EccsiPrivateKeyParameters)param;
-			pvt = parameters.GetPublicKeyParameters().PVT;
+			pvt = parameters.PublicKeyParameters.PVT;
 			if (parameters.SSK.Signum() <= 0 || parameters.SSK.CompareTo(q) >= 0) {
 				// RFC 6507 sec. 5.1.2 derives the SSK modulo q, so a value outside [1, q-1] is a
 				// malformed key. Checked here because generateSignature multiplies it in a form

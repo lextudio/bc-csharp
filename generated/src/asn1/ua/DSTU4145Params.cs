@@ -81,7 +81,7 @@ public partial class Dstu4145Params : Asn1Encodable {
 				@params = new Dstu4145Params(Dstu4145ECBinary.GetInstance(seq.GetObjectAt(0)));
 			}
 			if (seq.Count == 2) {
-				@params.dke = Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets();
+				@params.dke = Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets;
 				if (@params.dke.Length != DEFAULT_DKE.Length) {
 					throw new System.ArgumentException("object parse error");
 				}

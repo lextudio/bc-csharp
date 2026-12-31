@@ -72,8 +72,8 @@ namespace Org.BouncyCastle.Cmp.Tests
 
             var certStatus = content.ToAsn1Structure().ToCertStatusArray()[0];
             Assert.IsNull(certStatus.HashAlg, "hashAlg is only for when the hash cannot be derived");
-            Assert.True(Arrays.AreEqual(DigestUtilities.CalculateDigest(expectedDigestOid, certificate.GetEncoded()),
-                certStatus.CertHash.GetOctets()), "certHash");
+            Assert.True(Arrays.AreEqual(DigestUtilities.CalculateDigest(expectedDigestOid, certificate.Encoded),
+                certStatus.CertHash.Octets), "certHash");
 
             Assert.True(content.StatusMessages[0].IsVerified(certificate), "certHash verifies");
         }
@@ -82,7 +82,7 @@ namespace Org.BouncyCastle.Cmp.Tests
         public void TestHashAlgRequired(string algorithm, string keyAlgorithm, KeyGenerationParameters keyGenParameters)
         {
             var certificate = MakeCertificate(algorithm, keyAlgorithm, keyGenParameters);
-            byte[] encoding = certificate.GetEncoded();
+            byte[] encoding = certificate.Encoded;
 
             // Without a hash to derive, the confirmation cannot be built without naming one.
             var builder = new CertificateConfirmationContentBuilder()
@@ -108,7 +108,7 @@ namespace Org.BouncyCastle.Cmp.Tests
             // hashAlg, when present, names the hash used, even where one could have been derived.
             var certificate = MakeCertificate("Ed25519", "Ed25519", new KeyGenerationParameters(Random, 0));
             var hashAlg = new AlgorithmIdentifier(INistObjectIdentifiers.IdSha256);
-            byte[] certHash = DigestUtilities.CalculateDigest(hashAlg.Algorithm, certificate.GetEncoded());
+            byte[] certHash = DigestUtilities.CalculateDigest(hashAlg.Algorithm, certificate.Encoded);
 
             Assert.True(ReceiveStatus(certHash, hashAlg).IsVerified(certificate), "certHash with hashAlg");
             Assert.False(ReceiveStatus(certHash, null).IsVerified(certificate), "certHash with the derived hash");

@@ -695,7 +695,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             CmsEnvelopedData ed = edGen.Generate(
                 new CmsProcessableByteArray(data),
-                IPkcsObjectIdentifiers.rc4.GetID());
+                IPkcsObjectIdentifiers.rc4.ID);
 
             RecipientInformationStore  recipients = ed.RecipientInfos;
 
@@ -728,7 +728,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             CmsEnvelopedData ed = edGen.Generate(
                 new CmsProcessableByteArray(data),
-                IPkcsObjectIdentifiers.rc4.GetID(), 128);
+                IPkcsObjectIdentifiers.rc4.ID, 128);
 
             RecipientInformationStore recipients = ed.RecipientInfos;
 
@@ -1419,8 +1419,8 @@ namespace Org.BouncyCastle.Cms.Tests
             AlgorithmIdentifier wrapAlgID = AlgorithmIdentifier.GetInstance(
                 keyAgreeRecipientInfo.KeyEncryptionAlgorithm.Parameters);
 
-            Assert.AreEqual(agreeAlg, keyAgreeRecipientInfo.KeyEncryptionAlgorithm.Algorithm.GetID());
-            Assert.AreEqual(wrapAlg, wrapAlgID.Algorithm.GetID());
+            Assert.AreEqual(agreeAlg, keyAgreeRecipientInfo.KeyEncryptionAlgorithm.Algorithm.ID);
+            Assert.AreEqual(wrapAlg, wrapAlgID.Algorithm.ID);
             if (expectNull)
             {
                 Assert.AreEqual(DerNull.Instance, wrapAlgID.Parameters);
@@ -1437,20 +1437,20 @@ namespace Org.BouncyCastle.Cms.Tests
          * RFC 5753 sec. 7.2: the ukm (ECDH), or the addedukm of the MQVuserKeyingMaterial (1-Pass ECMQV), is the
          * entityUInfo of the ECC-CMS-SharedInfo fed to the KDF.
          */
-        public enum KeyAgreeScheme { ECDH, Eccdh, ECMqv }
+        public enum KeyAgreeScheme { Ecdh, Eccdh, ECMqv }
 
         private static IEnumerable<TestCaseData> ECKeyAgreeUkmVectors()
         {
-            yield return new TestCaseData(KeyAgreeScheme.ECDH, CmsEnvelopedGenerator.ECDHSha1Kdf, "SHA-1",
+            yield return new TestCaseData(KeyAgreeScheme.Ecdh, CmsEnvelopedGenerator.ECDHSha1Kdf, "SHA-1",
                 CmsEnvelopedGenerator.Aes128Cbc, "EnvelopedData_ECDH-SHA1KDF_AES128.pem", true)
                 .SetArgDisplayNames("ECDH-SHA1-AES128");
-            yield return new TestCaseData(KeyAgreeScheme.ECDH, CmsEnvelopedGenerator.ECDHSha256Kdf, "SHA-256",
+            yield return new TestCaseData(KeyAgreeScheme.Ecdh, CmsEnvelopedGenerator.ECDHSha256Kdf, "SHA-256",
                 CmsEnvelopedGenerator.Aes256Cbc, "EnvelopedData_ECDH-SHA256KDF_AES256.pem", true)
                 .SetArgDisplayNames("ECDH-SHA256-AES256");
             yield return new TestCaseData(KeyAgreeScheme.Eccdh, CmsEnvelopedGenerator.ECCDHSha256Kdf, "SHA-256",
                 CmsEnvelopedGenerator.Aes128Cbc, "EnvelopedData_ECCDH-SHA256KDF_AES128.pem", true)
                 .SetArgDisplayNames("ECCDH-SHA256-AES128");
-            yield return new TestCaseData(KeyAgreeScheme.ECDH, CmsEnvelopedGenerator.ECDHSha1Kdf, "SHA-1",
+            yield return new TestCaseData(KeyAgreeScheme.Ecdh, CmsEnvelopedGenerator.ECDHSha1Kdf, "SHA-1",
                 CmsEnvelopedGenerator.DesEde3Cbc, "EnvelopedData_ECDH-SHA1KDF_DESEDE3.pem", true)
                 .SetArgDisplayNames("ECDH-SHA1-DESEDE3");
             yield return new TestCaseData(KeyAgreeScheme.ECMqv, CmsEnvelopedGenerator.ECMqvSha1Kdf, "SHA-1",
@@ -1476,9 +1476,9 @@ namespace Org.BouncyCastle.Cms.Tests
             {
                 string suffix = withUkm ? "" : "-no-ukm";
 
-                yield return new TestCaseData(KeyAgreeScheme.ECDH, CmsEnvelopedGenerator.ECDHSha1Kdf, "SHA-1",
+                yield return new TestCaseData(KeyAgreeScheme.Ecdh, CmsEnvelopedGenerator.ECDHSha1Kdf, "SHA-1",
                     withUkm).SetArgDisplayNames("ECDH-SHA1" + suffix);
-                yield return new TestCaseData(KeyAgreeScheme.ECDH, CmsEnvelopedGenerator.ECDHSha256Kdf, "SHA-256",
+                yield return new TestCaseData(KeyAgreeScheme.Ecdh, CmsEnvelopedGenerator.ECDHSha256Kdf, "SHA-256",
                     withUkm).SetArgDisplayNames("ECDH-SHA256" + suffix);
                 yield return new TestCaseData(KeyAgreeScheme.Eccdh, CmsEnvelopedGenerator.ECCDHSha256Kdf, "SHA-256",
                     withUkm).SetArgDisplayNames("ECCDH-SHA256" + suffix);
@@ -1586,7 +1586,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
         private static IEnumerable<TestCaseData> ECDHKeyAgreeRawUkmSchemes()
         {
-            yield return new TestCaseData(KeyAgreeScheme.ECDH, CmsEnvelopedGenerator.ECDHSha1Kdf, "SHA-1")
+            yield return new TestCaseData(KeyAgreeScheme.Ecdh, CmsEnvelopedGenerator.ECDHSha1Kdf, "SHA-1")
                 .SetArgDisplayNames("ECDH-SHA1");
             yield return new TestCaseData(KeyAgreeScheme.Eccdh, CmsEnvelopedGenerator.ECCDHSha256Kdf, "SHA-256")
                 .SetArgDisplayNames("ECCDH-SHA256");
@@ -1616,7 +1616,7 @@ namespace Org.BouncyCastle.Cms.Tests
             var kari = GetKeyAgreeRecipientInfo(ed);
             var wrapAlgID = AlgorithmIdentifier.GetInstance(kari.KeyEncryptionAlgorithm.Parameters);
             var recipientEncryptedKey = Asn1.Cms.RecipientEncryptedKey.GetInstance(kari.RecipientEncryptedKeys[0]);
-            byte[] encryptedKey = recipientEncryptedKey.EncryptedKey.GetOctets();
+            byte[] encryptedKey = recipientEncryptedKey.EncryptedKey.Octets;
 
             byte[] z = CalculateKeyAgreeZ(kari, (ECPrivateKeyParameters)ReciECKP.Private, scheme);
             int kekLength = GeneratorUtilities.GetDefaultKeySize(wrapAlgID.Algorithm) / 8;
@@ -1666,7 +1666,7 @@ namespace Org.BouncyCastle.Cms.Tests
             var kari = GetKeyAgreeRecipientInfo(ed);
             var wrapAlgID = AlgorithmIdentifier.GetInstance(kari.KeyEncryptionAlgorithm.Parameters);
             byte[] encryptedKey = Asn1.Cms.RecipientEncryptedKey.GetInstance(
-                kari.RecipientEncryptedKeys[recipientIndex]).EncryptedKey.GetOctets();
+                kari.RecipientEncryptedKeys[recipientIndex]).EncryptedKey.Octets;
 
             byte[] entityUInfo;
             if (scheme == KeyAgreeScheme.ECMqv)
@@ -1674,12 +1674,12 @@ namespace Org.BouncyCastle.Cms.Tests
                 // RFC 5753 sec. 3.2.1: the ukm MUST be present, since it carries the ephemeral public key
                 Assert.That(kari.UserKeyingMaterial, Is.Not.Null, "MQVuserKeyingMaterial not carried in the message");
 
-                var mqvUkm = Asn1.Cms.Ecc.MQVuserKeyingMaterial.GetInstance(kari.UserKeyingMaterial.GetOctets());
-                entityUInfo = mqvUkm.AddedUkm?.GetOctets();
+                var mqvUkm = Asn1.Cms.Ecc.MQVuserKeyingMaterial.GetInstance(kari.UserKeyingMaterial.Octets);
+                entityUInfo = mqvUkm.AddedUkm?.Octets;
             }
             else
             {
-                entityUInfo = kari.UserKeyingMaterial?.GetOctets();
+                entityUInfo = kari.UserKeyingMaterial?.Octets;
             }
 
             Assert.That(entityUInfo, Is.EqualTo(ukm), "ukm not carried as expected in the message");
@@ -1710,7 +1710,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             if (scheme == KeyAgreeScheme.ECMqv)
             {
-                var mqvUkm = Asn1.Cms.Ecc.MQVuserKeyingMaterial.GetInstance(kari.UserKeyingMaterial.GetOctets());
+                var mqvUkm = Asn1.Cms.Ecc.MQVuserKeyingMaterial.GetInstance(kari.UserKeyingMaterial.Octets);
                 var ephemeralKey = DecodeOriginatorPublicKey(reciPriv, mqvUkm.EphemeralPublicKey);
 
                 // 1-Pass ECMQV: the recipient's static key is used in both roles

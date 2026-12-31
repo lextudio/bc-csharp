@@ -1375,7 +1375,7 @@ public partial class TlsUtilities {
 			if (IPkcsObjectIdentifiers.IdRsassaPss.Id.Equals(sigAlgOID)) {
 				RsassapsSparams pssParams = RsassapsSparams.GetInstance(certificate.SigAlgParams);
 				if (null != pssParams) {
-					DerObjectIdentifier hashOID = pssParams.GetHashAlgorithm().Algorithm;
+					DerObjectIdentifier hashOID = pssParams.HashAlgorithm.Algorithm;
 					if (INistObjectIdentifiers.IdSha256.Equals(hashOID)) {
 						hashAlgorithm = HashAlgorithm.sha256;
 					}
@@ -4175,7 +4175,7 @@ public partial class TlsUtilities {
 			}
 			RsassapsSparams pssParams = RsassapsSparams.GetInstance(subjectCert.SigAlgParams);
 			if (null != pssParams) {
-				DerObjectIdentifier hashOID = pssParams.GetHashAlgorithm().Algorithm;
+				DerObjectIdentifier hashOID = pssParams.HashAlgorithm.Algorithm;
 				if (INistObjectIdentifiers.IdSha256.Equals(hashOID)) {
 					if (issuerCert.SupportsSignatureAlgorithmCA(SignatureAlgorithm.rsa_pss_pss_sha256)) {
 						return SignatureAndHashAlgorithm.rsa_pss_pss_sha256;

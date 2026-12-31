@@ -45,13 +45,13 @@ using ThreefishEngine = Org.BouncyCastle.Crypto.Engines.ThreefishEngine;
 /// </remarks>
 public partial class SkeinEngine : IMemoable {
 	/// <summary>256 bit block size - Skein 256</summary>
-	public const int SKEIN_256 = ThreefishEngine.Blocksize256;
+	public const int Skein256 = ThreefishEngine.Blocksize256;
 
 	/// <summary>512 bit block size - Skein 512</summary>
-	public const int SKEIN_512 = ThreefishEngine.Blocksize512;
+	public const int Skein512 = ThreefishEngine.Blocksize512;
 
 	/// <summary>1024 bit block size - Skein 1024</summary>
-	public const int SKEIN_1024 = ThreefishEngine.Blocksize1024;
+	public const int Skein1024 = ThreefishEngine.Blocksize1024;
 
 	// Minimal at present, but more complex when tree hashing is implemented
 	internal partial class Configuration {
@@ -341,8 +341,8 @@ public partial class SkeinEngine : IMemoable {
 
 	/// <summary>Constructs a Skein engine.</summary>
 	/// <param name="blockSizeBits">
-	/// the internal state size in bits - one of <see cref="SkeinEngine.SKEIN_256"/>, <see cref="SkeinEngine.SKEIN_512"/> or
-	///                       <see cref="SkeinEngine.SKEIN_1024"/>.
+	/// the internal state size in bits - one of <see cref="SkeinEngine.Skein256"/>, <see cref="SkeinEngine.Skein512"/> or
+	///                       <see cref="SkeinEngine.Skein1024"/>.
 	/// </param>
 	/// <param name="outputSizeBits">
 	/// the output/digest size to produce in bits, which must be an integral number of
@@ -418,11 +418,11 @@ public partial class SkeinEngine : IMemoable {
 		this.preMessageParameters = null;
 		this.postMessageParameters = null;
 		if (@params != null) {
-			byte[] key = @params.GetKey();
+			byte[] key = @params.Key;
 			if (key.Length < 16) {
 				throw new System.ArgumentException("Skein key must be at least 128 bits.");
 			}
-			InitParams(Org.BouncyCastle.Sharpen.NetCollections.From(@params.GetParameters(), (Hashtable<object, object>)null));
+			InitParams(Org.BouncyCastle.Sharpen.NetCollections.From(@params.Parameters, (Hashtable<object, object>)null));
 		}
 		CreateInitialState();
 		// Initialise message block
@@ -587,15 +587,15 @@ public partial class SkeinEngine : IMemoable {
 		INITIAL_STATES = new Hashtable<object, object>();
 		{
 			// From Appendix C of the Skein 1.3 NIST submission
-			InitialState(SKEIN_256, 128, new long[] { unchecked((long)0xe1111906964d7260UL), unchecked((long)0x883daaa77c8d811cUL), 0x10080df491960f7aL, unchecked((long)0xccf7dde5b45bc1c2UL) });
-			InitialState(SKEIN_256, 160, new long[] { 0x1420231472825e98L, 0x2ac4e9a25a77e590L, unchecked((long)0xd47a58568838d63eUL), 0x2dd2e4968586ab7dL });
-			InitialState(SKEIN_256, 224, new long[] { unchecked((long)0xc6098a8c9ae5ea0bUL), unchecked((long)0x876d568608c5191cUL), unchecked((long)0x99cb88d7d7f53884UL), 0x384bddb1aeddb5deL });
-			InitialState(SKEIN_256, 256, new long[] { unchecked((long)0xfc9da860d048b449UL), 0x2fca66479fa7d833L, unchecked((long)0xb33bc3896656840fUL), 0x6a54e920fde8da69L });
-			InitialState(SKEIN_512, 128, new long[] { unchecked((long)0xa8bc7bf36fbf9f52UL), 0x1e9872cebd1af0aaL, 0x309b1790b32190d3L, unchecked((long)0xbcfbb8543f94805cUL), 0x0da61bcd6e31b11bL, 0x1a18ebead46a32e3L, unchecked((long)0xa2cc5b18ce84aa82UL), 0x6982ab289d46982dL });
-			InitialState(SKEIN_512, 160, new long[] { 0x28b81a2ae013bd91L, unchecked((long)0xc2f11668b5bdf78fUL), 0x1760d8f3f6a56f12L, 0x4fb747588239904fL, 0x21ede07f7eaf5056L, unchecked((long)0xd908922e63ed70b8UL), unchecked((long)0xb8ec76ffeccb52faUL), 0x01a47bb8a3f27a6eL });
-			InitialState(SKEIN_512, 224, new long[] { unchecked((long)0xccd0616248677224UL), unchecked((long)0xcba65cf3a92339efUL), unchecked((long)0x8ccd69d652ff4b64UL), 0x398aed7b3ab890b4L, 0x0f59d1b1457d2bd0L, 0x6776fe6575d4eb3dL, unchecked((long)0x99fbc70e997413e9UL), unchecked((long)0x9e2cfccfe1c41ef7UL) });
-			InitialState(SKEIN_512, 384, new long[] { unchecked((long)0xa3f6c6bf3a75ef5fUL), unchecked((long)0xb0fef9ccfd84faa4UL), unchecked((long)0x9d77dd663d770cfeUL), unchecked((long)0xd798cbf3b468fddaUL), 0x1bc4a6668a0e4465L, 0x7ed7d434e5807407L, 0x548fc1acd4ec44d6L, 0x266e17546aa18ff8L });
-			InitialState(SKEIN_512, 512, new long[] { 0x4903adff749c51ceL, 0x0d95de399746df03L, unchecked((long)0x8fd1934127c79bceUL), unchecked((long)0x9a255629ff352cb1UL), 0x5db62599df6ca7b0L, unchecked((long)0xeabe394ca9d5c3f4UL), unchecked((long)0x991112c71a75b523UL), unchecked((long)0xae18a40b660fcc33UL) });
+			InitialState(Skein256, 128, new long[] { unchecked((long)0xe1111906964d7260UL), unchecked((long)0x883daaa77c8d811cUL), 0x10080df491960f7aL, unchecked((long)0xccf7dde5b45bc1c2UL) });
+			InitialState(Skein256, 160, new long[] { 0x1420231472825e98L, 0x2ac4e9a25a77e590L, unchecked((long)0xd47a58568838d63eUL), 0x2dd2e4968586ab7dL });
+			InitialState(Skein256, 224, new long[] { unchecked((long)0xc6098a8c9ae5ea0bUL), unchecked((long)0x876d568608c5191cUL), unchecked((long)0x99cb88d7d7f53884UL), 0x384bddb1aeddb5deL });
+			InitialState(Skein256, 256, new long[] { unchecked((long)0xfc9da860d048b449UL), 0x2fca66479fa7d833L, unchecked((long)0xb33bc3896656840fUL), 0x6a54e920fde8da69L });
+			InitialState(Skein512, 128, new long[] { unchecked((long)0xa8bc7bf36fbf9f52UL), 0x1e9872cebd1af0aaL, 0x309b1790b32190d3L, unchecked((long)0xbcfbb8543f94805cUL), 0x0da61bcd6e31b11bL, 0x1a18ebead46a32e3L, unchecked((long)0xa2cc5b18ce84aa82UL), 0x6982ab289d46982dL });
+			InitialState(Skein512, 160, new long[] { 0x28b81a2ae013bd91L, unchecked((long)0xc2f11668b5bdf78fUL), 0x1760d8f3f6a56f12L, 0x4fb747588239904fL, 0x21ede07f7eaf5056L, unchecked((long)0xd908922e63ed70b8UL), unchecked((long)0xb8ec76ffeccb52faUL), 0x01a47bb8a3f27a6eL });
+			InitialState(Skein512, 224, new long[] { unchecked((long)0xccd0616248677224UL), unchecked((long)0xcba65cf3a92339efUL), unchecked((long)0x8ccd69d652ff4b64UL), 0x398aed7b3ab890b4L, 0x0f59d1b1457d2bd0L, 0x6776fe6575d4eb3dL, unchecked((long)0x99fbc70e997413e9UL), unchecked((long)0x9e2cfccfe1c41ef7UL) });
+			InitialState(Skein512, 384, new long[] { unchecked((long)0xa3f6c6bf3a75ef5fUL), unchecked((long)0xb0fef9ccfd84faa4UL), unchecked((long)0x9d77dd663d770cfeUL), unchecked((long)0xd798cbf3b468fddaUL), 0x1bc4a6668a0e4465L, 0x7ed7d434e5807407L, 0x548fc1acd4ec44d6L, 0x266e17546aa18ff8L });
+			InitialState(Skein512, 512, new long[] { 0x4903adff749c51ceL, 0x0d95de399746df03L, unchecked((long)0x8fd1934127c79bceUL), unchecked((long)0x9a255629ff352cb1UL), 0x5db62599df6ca7b0L, unchecked((long)0xeabe394ca9d5c3f4UL), unchecked((long)0x991112c71a75b523UL), unchecked((long)0xae18a40b660fcc33UL) });
 		}
 	}
 }

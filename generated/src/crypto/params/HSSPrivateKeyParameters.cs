@@ -232,7 +232,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 	/// arrive here.
 	/// </remarks>
 	private static void CheckIndexAgainstKeys(int d, LmsPrivateKeyParameters[] keys, long index) {
-		long implied = keys[d - 1].GetIndex();
+		long implied = keys[d - 1].Index;
 		int shift = 0;
 		for (int i = d - 2; i >= 0; i--) {
 			shift += keys[i + 1].SigParameters.H;
@@ -240,7 +240,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				// taller than the 64-bit index can address, so the two records cannot be compared
 				return;
 			}
-			implied += ((long)keys[i].GetIndex() - 1L) << shift;
+			implied += ((long)keys[i].Index - 1L) << shift;
 		}
 		if (implied != index) {
 			throw new System.IO.IOException("HSS private key index " + index + " does not match the component key indices, which imply " + implied);
@@ -301,7 +301,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				try {
 					// old style single LMS key.
 					LmsPrivateKeyParameters lmsKey = LmsPrivateKeyParameters.GetInstance(src);
-					return new HssPrivateKeyParameters(lmsKey, lmsKey.GetIndex(), lmsKey.IndexLimit);
+					return new HssPrivateKeyParameters(lmsKey, lmsKey.Index, lmsKey.IndexLimit);
 				}
 				catch (System.Exception e) when (!Org.BouncyCastle.Sharpen.Throwables.IsError(e)) {
 					//
@@ -339,9 +339,11 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	public virtual long GetIndex() {
-		lock (this) {
-			return index;
+	public virtual long Index {
+		get {
+			lock (this) {
+				return index;
+			}
 		}
 	}
 
@@ -395,8 +397,10 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	public virtual long GetUsagesRemaining() {
-		return IndexLimit - GetIndex();
+	public virtual long UsagesRemaining {
+		get {
+			return IndexLimit - Index;
+		}
 	}
 
 	internal virtual LmsPrivateKeyParameters GetRootKey() {
@@ -468,14 +472,14 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		// We need to replace the root key to a new q value; the last level reads the derived
 		// value itself, which for a single level hierarchy is the root.
 		//
-		bool rootQMatch = (qTreePath.Length > 1) ? qTreePath[0] == rootKey.GetIndex() - 1 : qTreePath[0] == rootKey.GetIndex();
+		bool rootQMatch = (qTreePath.Length > 1) ? qTreePath[0] == rootKey.Index - 1 : qTreePath[0] == rootKey.Index;
 		if (!rootQMatch) {
 			//
 			// Only the position moves - the root's identifier, seed and parameter sets are its own
 			// and cannot have changed - so this is the same tree at a different one-time key, and
 			// the repositioned key keeps the tree the root has already built.
 			//
-			CheckNotRewound(0, rootKey.GetIndex() - (qTreePath.Length > 1 ? 1 : 0), qTreePath[0]);
+			CheckNotRewound(0, rootKey.Index - (qTreePath.Length > 1 ? 1 : 0), qTreePath[0]);
 			rootKey = rootKey.RepositionTo((int)qTreePath[0]);
 			keys[0] = rootKey;
 			changed = true;
@@ -491,7 +495,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 			// For intermediate keys they will always be out by one from the derived q value (qValues[i])
 			// For the end key its value will match so no correction is required.
 			//
-			bool lmsQMatch = (i < qTreePath.Length - 1) ? qTreePath[i] == oldKey.GetIndex() - 1 : qTreePath[i] == oldKey.GetIndex();
+			bool lmsQMatch = (i < qTreePath.Length - 1) ? qTreePath[i] == oldKey.Index - 1 : qTreePath[i] == oldKey.Index;
 			//
 			// Equality is I and seed being equal and the lmsQMath.
 			// I and seed are derived from this nodes parent and will change if the parent q, I, seed changes.
@@ -511,7 +515,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				// rebuild it. The public key is unchanged either way, so the chaining signature
 				// above it still stands and does not need making again.
 				//
-				CheckNotRewound(i, oldKey.GetIndex() - (i < qTreePath.Length - 1 ? 1 : 0), qTreePath[i]);
+				CheckNotRewound(i, oldKey.Index - (i < qTreePath.Length - 1 ? 1 : 0), qTreePath[i]);
 				keys[i] = oldKey.RepositionTo((int)qTreePath[i]);
 				changed = true;
 			}
@@ -542,9 +546,11 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		}
 	}
 
-	public virtual HssPublicKeyParameters GetPublicKey() {
-		lock (this) {
-			return new HssPublicKeyParameters(l, GetRootKey().GetPublicKey());
+	public virtual HssPublicKeyParameters PublicKey {
+		get {
+			lock (this) {
+				return new HssPublicKeyParameters(l, GetRootKey().PublicKey);
+			}
 		}
 	}
 
@@ -569,7 +575,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 				int keyIndexLimit = 1 << key.SigParameters.H;
 				// < rather than !=: an index above 2^h steps straight over an equality test
 				// (github #2414). Decode now rejects such a q, so this is belt and braces.
-				if (key.GetIndex() < keyIndexLimit) {
+				if (key.Index < keyIndexLimit) {
 					break;
 				}
 				if (--d == 0) {
@@ -622,7 +628,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 		//
 		LmsPrivateKeyParameters key = new LmsPrivateKeyParameters(lmsParameters, q, I, 1 << lmsParameters.LMSigParam.H, masterSecret);
 		LmsContext context = keys[d - 1].GenerateLmsContext();
-		byte[] encoded = key.GetPublicKey().ToByteArray();
+		byte[] encoded = key.PublicKey.ToByteArray();
 		context.BlockUpdate(encoded, 0, encoded.Length);
 		keys[d] = key;
 		sig[d - 1] = LmsEngine.GenerateSign(context);
@@ -728,7 +734,7 @@ public partial class HssPrivateKeyParameters : LmsKeyParameters, ILmsContextBase
 			publicKeys = new LmsPublicKeyParameters[L - 1];
 			while (i < L - 1) {
 				signatures[i] = hierarchy.GetSig(i);
-				publicKeys[i] = hierarchy.GetKey(i + 1).GetPublicKey();
+				publicKeys[i] = hierarchy.GetKey(i + 1).PublicKey;
 				i = i + 1;
 			}
 			context = nextKey.GenerateLmsContext();

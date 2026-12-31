@@ -136,7 +136,7 @@ namespace Org.BouncyCastle.Cms.Tests
                         }
                         else
                         {
-                            aOut = adGen.Open(bOut, macAlgOid.GetID());
+                            aOut = adGen.Open(bOut, macAlgOid.ID);
                         }
                     }
 
@@ -270,7 +270,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             foreach (RecipientInformation recipient in c)
             {
-                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.GetID());
+                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.ID);
                 Assert.True(recipient.RecipientID.Match(ReciCert));
 
                 byte[] recData = recipient.GetContent(ReciKP.Private);
@@ -304,7 +304,7 @@ namespace Org.BouncyCastle.Cms.Tests
 
             foreach (RecipientInformation recipient in c)
             {
-                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.GetID());
+                Assert.AreEqual(recipient.KeyEncryptionAlgOid, Asn1.Pkcs.IPkcsObjectIdentifiers.RsaEncryption.ID);
                 Assert.True(recipient.RecipientID.Match(ReciCert));
 
                 byte[] recData = recipient.GetContent(ReciKP.Private);

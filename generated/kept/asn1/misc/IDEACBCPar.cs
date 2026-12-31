@@ -28,6 +28,6 @@ namespace Org.BouncyCastle.Asn1.Misc
         }
 
         /// <summary>Return the IV.</summary>
-        public byte[] GetIV() => Arrays.Clone(iv?.GetOctets());
+        public byte[] GetIV() => Arrays.Clone(iv?.Octets);
     }
 }

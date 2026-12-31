@@ -1226,10 +1226,10 @@ namespace Org.BouncyCastle.Crypto.Tests
                 Ed448PrivateKeyParameters priv = new Ed448PrivateKeyParameters(privBytes);
                 Ed448PublicKeyParameters pubDerived = priv.GeneratePublicKey();
 
-                if (!Arrays.AreEqual(pubDerived.GetEncoded(), pub.GetEncoded()))
+                if (!Arrays.AreEqual(pubDerived.Encoded, pub.Encoded))
                 {
-                    Fail("different derived public keys; expected=" + Hex.ToHexString(pub.GetEncoded())
-                        + " derived=" + Hex.ToHexString(pubDerived.GetEncoded()));
+                    Fail("different derived public keys; expected=" + Hex.ToHexString(pub.Encoded)
+                        + " derived=" + Hex.ToHexString(pubDerived.Encoded));
                 }
 
                 Ed448Signer signer = new Ed448Signer(Array.Empty<byte>());

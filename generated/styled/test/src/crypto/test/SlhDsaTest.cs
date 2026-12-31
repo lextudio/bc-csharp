@@ -204,9 +204,9 @@ namespace Org.BouncyCastle.Crypto.Tests
             byte[] pk = Arrays.CopyOfRange(sk, sk.Length / 2, sk.Length);
 
             var privParams = SlhDsaPrivateKeyParameters.FromEncoding(parameters, sk);
-            Assert.That(privParams.GetEncoded(), Is.EqualTo(sk));
-            Assert.That(privParams.GetPublicKeyEncoded(), Is.EqualTo(pk));
-            Assert.That(SlhDsaPublicKeyParameters.FromEncoding(parameters, pk).GetEncoded(), Is.EqualTo(pk));
+            Assert.That(privParams.Encoded, Is.EqualTo(sk));
+            Assert.That(privParams.PublicKeyEncoded, Is.EqualTo(pk));
+            Assert.That(SlhDsaPublicKeyParameters.FromEncoding(parameters, pk).Encoded, Is.EqualTo(pk));
 
             for (int delta = -1; delta <= 1; delta += 2)
             {
@@ -319,16 +319,16 @@ namespace Org.BouncyCastle.Crypto.Tests
             var publicKey = (SlhDsaPublicKeyParameters)kp.Public;
             var privateKey = (SlhDsaPrivateKeyParameters)kp.Private;
 
-            Assert.True(Arrays.AreEqual(pk, publicKey.GetEncoded()), $"{name} {count}: public key");
-            Assert.True(Arrays.AreEqual(sk, privateKey.GetEncoded()), $"{name} {count}: secret key");
+            Assert.True(Arrays.AreEqual(pk, publicKey.Encoded), $"{name} {count}: public key");
+            Assert.True(Arrays.AreEqual(sk, privateKey.Encoded), $"{name} {count}: secret key");
 
             var publicKeyRT = (SlhDsaPublicKeyParameters)PublicKeyFactory.CreateKey(
                 SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(publicKey));
             var privateKeyRT = (SlhDsaPrivateKeyParameters)PrivateKeyFactory.CreateKey(
                 PrivateKeyInfoFactory.CreatePrivateKeyInfo(privateKey));
 
-            Assert.True(Arrays.AreEqual(pk, publicKeyRT.GetEncoded()), $"{name} {count}: public key (round-trip)");
-            Assert.True(Arrays.AreEqual(sk, privateKeyRT.GetEncoded()), $"{name} {count}: secret key (round-trip)");
+            Assert.True(Arrays.AreEqual(pk, publicKeyRT.Encoded), $"{name} {count}: public key (round-trip)");
+            Assert.True(Arrays.AreEqual(sk, privateKeyRT.Encoded), $"{name} {count}: secret key (round-trip)");
 
             // Note that this is not a deterministic signature test, since we are given "optrand"
             var signer = CreateSigner(parameters, deterministic: false);
@@ -379,8 +379,8 @@ namespace Org.BouncyCastle.Crypto.Tests
             SlhDsaPrivateKeyParameters privParams = (SlhDsaPrivateKeyParameters)PrivateKeyFactory.CreateKey(
                 PrivateKeyInfoFactory.CreatePrivateKeyInfo((SlhDsaPrivateKeyParameters)kp.Private));
 
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetEncoded()), name + ": public key");
-            Assert.True(Arrays.AreEqual(sk, privParams.GetEncoded()), name + ": secret key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.Encoded), name + ": public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.Encoded), name + ": secret key");
         }
 
         private static void ImplSigGen(string name, Dictionary<string, string> data, SlhDsaParameters parameters)

@@ -53,7 +53,7 @@ public partial class GcmParameters : Asn1Encodable {
 		if (count < 1 || count > 2) {
 			throw new System.ArgumentException("Bad sequence size: " + count);
 		}
-		this.nonce = Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets();
+		this.nonce = Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets;
 		DerInteger icvLen = seq.Count < 2 ? null : DerInteger.GetInstance(seq.GetObjectAt(1));
 		this.icvLen = ValidateICVLen(icvLen == null ? DEFAULT_ICVLEN : icvLen.IntValueExact);
 	}
@@ -63,8 +63,10 @@ public partial class GcmParameters : Asn1Encodable {
 		this.icvLen = ValidateICVLen(icvLen);
 	}
 
-	public virtual byte[] GetNonce() {
-		return Arrays.Clone(nonce);
+	public virtual byte[] Nonce {
+		get {
+			return Arrays.Clone(nonce);
+		}
 	}
 
 	public virtual int IcvLen {

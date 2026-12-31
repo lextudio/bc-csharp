@@ -859,7 +859,7 @@ namespace Org.BouncyCastle.Tests
             var pubKey = new DsaPublicKeyParameters(y, dsaParams);
 
             DoDsaTest("SHA3-" + size + "withDSA", s, pubKey, priKey);
-            DoDsaTest(sigOid.GetID(), s, pubKey, priKey);
+            DoDsaTest(sigOid.ID, s, pubKey, priKey);
         }
 
         private static void DoDsaTest(string sigName, BigInteger s, DsaPublicKeyParameters pubKey,

@@ -15,8 +15,10 @@ public partial class UnknownPacket : ContainedPacket {
 		this.contents = @in.ReadAll();
 	}
 
-	public virtual byte[] GetContents() {
-		return Arrays.Clone(contents);
+	public virtual byte[] Contents {
+		get {
+			return Arrays.Clone(contents);
+		}
 	}
 
 	public override void Encode(BcpgOutputStream @out) {

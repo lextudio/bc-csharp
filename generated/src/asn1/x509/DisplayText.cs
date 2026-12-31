@@ -144,8 +144,10 @@ public partial class DisplayText : Asn1Encodable, IAsn1Choice {
 	}
 
 	/// <summary>Returns the stored <c>String</c> object.</summary>
-	/// <returns>the stored text as a <c>String</c>.</returns>
-	public virtual string GetString() {
-		return contents.String;
+	/// <value>the stored text as a <c>String</c>.</value>
+	public virtual string String {
+		get {
+			return contents.String;
+		}
 	}
 }

@@ -25,15 +25,21 @@ public partial class DilithiumPublicKeyParameters : DilithiumKeyParameters {
 		this.t1 = Arrays.Clone(t1);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return GetEncoded(rho, t1);
+	public virtual byte[] Encoded {
+		get {
+			return GetEncoded(rho, t1);
+		}
 	}
 
-	public virtual byte[] GetRho() {
-		return Arrays.Clone(rho);
+	public virtual byte[] Rho {
+		get {
+			return Arrays.Clone(rho);
+		}
 	}
 
-	public virtual byte[] GetT1() {
-		return Arrays.Clone(t1);
+	public virtual byte[] T1 {
+		get {
+			return Arrays.Clone(t1);
+		}
 	}
 }

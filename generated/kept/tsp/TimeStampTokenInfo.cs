@@ -64,7 +64,7 @@ namespace Org.BouncyCastle.Tsp
         public GenTimeAccuracy GenTimeAccuracy => Accuracy == null ? null : new GenTimeAccuracy(Accuracy);
 
         /// <summary>Gets the object identifier of the TSA policy under which the token was issued.</summary>
-        public string Policy => m_tstInfo.Policy.GetID();
+        public string Policy => m_tstInfo.Policy.ID;
 
         /// <summary>Gets the serial number of the token, unique among those issued by the TSA.</summary>
         public BigInteger SerialNumber => m_tstInfo.SerialNumber.Value;
@@ -83,7 +83,7 @@ namespace Org.BouncyCastle.Tsp
 
         /// <summary>Gets the message imprint alg oid.</summary>
         [Obsolete("Will be removed")]
-        public string MessageImprintAlgOid => HashAlgorithm.Algorithm.GetID();
+        public string MessageImprintAlgOid => HashAlgorithm.Algorithm.ID;
 
         /// <summary>Gets the digest of the message imprint.</summary>
         public Asn1OctetString MessageImprintDigest => MessageImprint.HashedMessage;

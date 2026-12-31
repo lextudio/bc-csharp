@@ -156,7 +156,7 @@ namespace Org.BouncyCastle.Cms
                 HashSet<string> result = new HashSet<string>();
                 foreach (var digestOid in m_digests.Keys)
                 {
-                    result.Add(digestOid.GetID());
+                    result.Add(digestOid.ID);
                 }
                 return result;
             }
@@ -216,11 +216,12 @@ namespace Org.BouncyCastle.Cms
 
         /// <summary>Returns a store of public-key certificates carried in the message, if any.</summary>
         /// <exception cref="CmsException">The certificate set cannot be parsed.</exception>
-        public IStore<X509Certificate> GetCertificates()
-        {
-            PopulateCertCrlSets();
+        public IStore<X509Certificate> Certificates {
+        	get {
+	            PopulateCertCrlSets();
 
-            return CmsSignedHelper.GetCertificates(_certSet);
+	            return CmsSignedHelper.GetCertificates(_certSet);
+	        }
         }
 
         /// <summary>Returns a store of CRLs carried in the message, if any.</summary>
@@ -294,7 +295,7 @@ namespace Org.BouncyCastle.Cms
             }
 
             gen.AddAttributeCertificates(parser.AttributeCertificates);
-            gen.AddCertificates(parser.GetCertificates());
+            gen.AddCertificates(parser.Certificates);
             gen.AddCrls(parser.Crls);
 
             //gen.AddSigners(parser.GetSignerInfos());

@@ -95,7 +95,7 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             CmcePrivateKeyParameters privParams = (CmcePrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(
                 PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo((CmcePrivateKeyParameters)kp.Private));
 
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetPublicKey()), path + " " + count + ": public key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.PublicKey), path + " " + count + ": public key");
             Assert.True(Arrays.AreEqual(sk, privParams.PrivateKey), path + " " + count + ": secret key");
 
             // KEM Enc

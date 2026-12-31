@@ -50,13 +50,13 @@ public partial class SnovaPrivateKeyParameters : AsymmetricKeyParameter {
 			throw new System.ArgumentException("'privateKey' has invalid length");
 		}
 		if (publicKey != null && checkPublicKey) {
-			if (publicKey.GetParameters() != parameters) {
+			if (publicKey.Parameters != parameters) {
 				throw new System.ArgumentException("'publicKey' is of another parameter set");
 			}
 			// the public key has to be the one whose hash the private key holds, and the one its seeds
 			// give, which ties the private seed to it as well as the public seed. The hash, the cheaper
 			// check, comes first.
-			byte[] pk = publicKey.GetEncoded();
+			byte[] pk = publicKey.Encoded;
 			if (!HoldsHashOf(privateKey, pk) || !Arrays.ConstantTimeAreEqual(SnovaKeyPairGenerator.DerivePublicKey(parameters, privateKey), pk)) {
 				throw new System.ArgumentException("'publicKey' is not the public key of 'privateKey'");
 			}
@@ -66,38 +66,46 @@ public partial class SnovaPrivateKeyParameters : AsymmetricKeyParameter {
 		this.publicKey = publicKey;
 	}
 
-	public virtual byte[] GetPrivateKey() {
-		return Arrays.Clone(privateKey);
+	public virtual byte[] PrivateKey {
+		get {
+			return Arrays.Clone(privateKey);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(privateKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(privateKey);
+		}
 	}
 
 	/// <summary>
 	/// Return the public key of this private key: the one it was constructed with, or else the one its
 	/// seeds give, which takes as long to derive as a key pair takes to generate.
 	/// </summary>
-	/// <returns>the public key of this private key.</returns>
+	/// <value>the public key of this private key.</value>
 	/// <remarks>
 	/// Throws <c>IllegalStateException</c> if the public key the seeds give does not hash to the private key's
 	/// hash of its public key, so that the private key is not one key generation forms.
 	/// </remarks>
-	public virtual SnovaPublicKeyParameters GetPublicKeyParameters() {
-		lock (this) {
-			if (publicKey == null) {
-				byte[] pk = SnovaKeyPairGenerator.DerivePublicKey(parameters, privateKey);
-				if (!HoldsHashOf(privateKey, pk)) {
-					throw new System.InvalidOperationException("'privateKey' does not hold the hash of the public key its seeds give");
+	public virtual SnovaPublicKeyParameters PublicKeyParameters {
+		get {
+			lock (this) {
+				if (publicKey == null) {
+					byte[] pk = SnovaKeyPairGenerator.DerivePublicKey(parameters, privateKey);
+					if (!HoldsHashOf(privateKey, pk)) {
+						throw new System.InvalidOperationException("'privateKey' does not hold the hash of the public key its seeds give");
+					}
+					publicKey = new SnovaPublicKeyParameters(parameters, pk);
 				}
-				publicKey = new SnovaPublicKeyParameters(parameters, pk);
+				return publicKey;
 			}
-			return publicKey;
 		}
 	}
 
-	public virtual SnovaParameters GetParameters() {
-		return parameters;
+	public virtual SnovaParameters Parameters {
+		get {
+			return parameters;
+		}
 	}
 
 	// whether the private key holds the hash of the public key pk, after its two seeds

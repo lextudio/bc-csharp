@@ -16,19 +16,21 @@ public partial class MqomPublicKeyParameters : MqomKeyParameters {
 		this.encoded = Arrays.Clone(encoded);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(encoded);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(encoded);
+		}
 	}
 
 	public virtual byte[] MSeedEq {
 		get {
-			return Arrays.CopyOfRange(encoded, 0, 2 * GetParameters().SeedSize);
+			return Arrays.CopyOfRange(encoded, 0, 2 * Parameters.SeedSize);
 		}
 	}
 
 	public virtual byte[] Y {
 		get {
-			MqomParameters p = GetParameters();
+			MqomParameters p = Parameters;
 			int off = 2 * p.SeedSize;
 			return Arrays.CopyOfRange(encoded, off, encoded.Length);
 		}

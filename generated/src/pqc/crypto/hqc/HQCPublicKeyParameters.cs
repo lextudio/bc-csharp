@@ -22,7 +22,9 @@ public partial class HqcPublicKeyParameters : HqcKeyParameters {
 		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return PublicKey;
+	public virtual byte[] Encoded {
+		get {
+			return PublicKey;
+		}
 	}
 }

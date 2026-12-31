@@ -14,13 +14,13 @@ public sealed partial class XmssmtPublicKeyParameters : XmssmtKeyParameters, IEn
 
 	private readonly byte[] publicSeed;
 
-	private XmssmtPublicKeyParameters(XmssmtPublicKeyParameters.Builder builder) : base(false, builder.@params.GetTreeDigest()) {
+	private XmssmtPublicKeyParameters(XmssmtPublicKeyParameters.Builder builder) : base(false, builder.@params.TreeDigest) {
 		@params = builder.@params;
 		// through the codec, which is where the encoding is: which of the two ways this builder
 		// was given its fields decides where the parameter set identifier comes from and whether
 		// the root and the seed are checked at n or read out at it, and that is the same rule for
 		// both families - it was written out once per family here.
-		XmssPublicKeyCodec fields = XmssPublicKeyCodec.Resolve(builder.publicKey, @params.GetTreeDigestSize(), @params.GetParameterSetOID(), builder.root, builder.publicSeed);
+		XmssPublicKeyCodec fields = XmssPublicKeyCodec.Resolve(builder.publicKey, @params.TreeDigestSize, @params.ParameterSetOID, builder.root, builder.publicSeed);
 		oid = fields.GetOid();
 		root = fields.GetRoot();
 		publicSeed = fields.GetPublicSeed();
@@ -73,15 +73,21 @@ public sealed partial class XmssmtPublicKeyParameters : XmssmtKeyParameters, IEn
 		return XmssPublicKeyCodec.Encode(oid, root, publicSeed);
 	}
 
-	public byte[] GetRoot() {
-		return Arrays.Clone(root);
+	public byte[] Root {
+		get {
+			return Arrays.Clone(root);
+		}
 	}
 
-	public byte[] GetPublicSeed() {
-		return Arrays.Clone(publicSeed);
+	public byte[] PublicSeed {
+		get {
+			return Arrays.Clone(publicSeed);
+		}
 	}
 
-	public XmssmtParameters GetParameters() {
-		return @params;
+	public XmssmtParameters Parameters {
+		get {
+			return @params;
+		}
 	}
 }

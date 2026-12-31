@@ -83,25 +83,25 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 				lastTagNo = to.TagNo;
 				switch (to.TagNo) {
 				case 0x1:
-					SetPrimeModulusP(UnsignedInteger.GetInstance(to).GetValue());
+					SetPrimeModulusP(UnsignedInteger.GetInstance(to).Value);
 					break;
 				case 0x2:
-					SetFirstCoefA(UnsignedInteger.GetInstance(to).GetValue());
+					SetFirstCoefA(UnsignedInteger.GetInstance(to).Value);
 					break;
 				case 0x3:
-					SetSecondCoefB(UnsignedInteger.GetInstance(to).GetValue());
+					SetSecondCoefB(UnsignedInteger.GetInstance(to).Value);
 					break;
 				case 0x4:
 					SetBasePointG(Asn1OctetString.GetInstance(to, false));
 					break;
 				case 0x5:
-					SetOrderOfBasePointR(UnsignedInteger.GetInstance(to).GetValue());
+					SetOrderOfBasePointR(UnsignedInteger.GetInstance(to).Value);
 					break;
 				case 0x6:
 					SetPublicPointY(Asn1OctetString.GetInstance(to, false));
 					break;
 				case 0x7:
-					SetCofactorF(UnsignedInteger.GetInstance(to).GetValue());
+					SetCofactorF(UnsignedInteger.GetInstance(to).Value);
 					break;
 				default:
 					options = 0;
@@ -153,7 +153,7 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 	private void SetBasePointG(Asn1OctetString basePointG) {
 		if ((options & G) == 0) {
 			options |= G;
-			this.basePointG = basePointG.GetOctets();
+			this.basePointG = basePointG.Octets;
 		}
 		else {
 			throw new System.ArgumentException("Base Point G already set");
@@ -258,7 +258,7 @@ public partial class ECDsaPublicKey : PublicKeyDataObject {
 	private void SetPublicPointY(Asn1OctetString publicPointY) {
 		if ((options & Y) == 0) {
 			options |= Y;
-			this.publicPointY = publicPointY.GetOctets();
+			this.publicPointY = publicPointY.Octets;
 		}
 		else {
 			throw new System.ArgumentException("Public Point Y already set");

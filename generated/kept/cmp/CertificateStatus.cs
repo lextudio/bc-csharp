@@ -62,7 +62,7 @@ namespace Org.BouncyCastle.Cmp
             var certHash = CmpUtilities.CalculateCertHash(cmpCertificate, signatureAlgorithm, m_certStatus.HashAlg,
                 m_digestAlgorithmFinder);
 
-            return Arrays.FixedTimeEquals(m_certStatus.CertHash.GetOctets(), certHash);
+            return Arrays.FixedTimeEquals(m_certStatus.CertHash.Octets, certHash);
         }
     }
 }

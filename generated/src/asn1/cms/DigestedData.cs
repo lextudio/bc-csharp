@@ -116,7 +116,7 @@ public partial class DigestedData : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Digest {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(digest.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(digest.Octets));
 		}
 	}
 }

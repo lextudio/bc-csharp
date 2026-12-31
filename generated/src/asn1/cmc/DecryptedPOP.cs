@@ -41,7 +41,7 @@ public partial class DecryptedPop : Asn1Encodable {
 		}
 		this.bodyPartID = BodyPartID.GetInstance(seq.GetObjectAt(0));
 		this.thePOPAlgID = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(1));
-		this.thePOP = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets());
+		this.thePOP = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets);
 	}
 
 	public static DecryptedPop GetInstance(object o) {
@@ -54,8 +54,10 @@ public partial class DecryptedPop : Asn1Encodable {
 		return null;
 	}
 
-	public virtual BodyPartID GetBodyPartID() {
-		return bodyPartID;
+	public virtual BodyPartID BodyPartID {
+		get {
+			return bodyPartID;
+		}
 	}
 
 	public virtual AlgorithmIdentifier ThePOPAlgID {

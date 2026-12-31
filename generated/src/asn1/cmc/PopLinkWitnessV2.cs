@@ -40,7 +40,7 @@ public partial class PopLinkWitnessV2 : Asn1Encodable {
 		}
 		this.keyGenAlgorithm = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(0));
 		this.macAlgorithm = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(1));
-		this.witness = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets());
+		this.witness = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets);
 	}
 
 	public static PopLinkWitnessV2 GetInstance(object o) {
@@ -59,19 +59,23 @@ public partial class PopLinkWitnessV2 : Asn1Encodable {
 		}
 	}
 
-	public virtual AlgorithmIdentifier GetMacAlgorithm() {
-		return macAlgorithm;
+	public virtual AlgorithmIdentifier MacAlgorithm {
+		get {
+			return macAlgorithm;
+		}
 	}
 
-	public virtual byte[] GetWitness() {
-		return Arrays.Clone(witness);
+	public virtual byte[] Witness {
+		get {
+			return Arrays.Clone(witness);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(keyGenAlgorithm);
 		v.Add(macAlgorithm);
-		v.Add(new DerOctetString(GetWitness()));
+		v.Add(new DerOctetString(Witness));
 		return new DerSequence(v);
 	}
 }

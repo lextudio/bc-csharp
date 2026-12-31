@@ -50,7 +50,9 @@ public partial class EstIdentityLinking : CsrChallengeAttribute {
 		return GetInstance(CsrChallengeAttribute.ExtractValue(attribute, IPkcsObjectIdentifiers.id_aa_estIdentityLinking));
 	}
 
-	protected override DerObjectIdentifier GetAttrType() {
-		return IPkcsObjectIdentifiers.id_aa_estIdentityLinking;
+	protected override DerObjectIdentifier AttrType {
+		get {
+			return IPkcsObjectIdentifiers.id_aa_estIdentityLinking;
+		}
 	}
 }

@@ -26,7 +26,9 @@ public partial class MacInputStream : FilterInputStream {
 		return n;
 	}
 
-	public virtual IMac GetMac() {
-		return mac;
+	public virtual IMac Mac {
+		get {
+			return mac;
+		}
 	}
 }

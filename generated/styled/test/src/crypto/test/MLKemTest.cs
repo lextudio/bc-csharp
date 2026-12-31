@@ -243,8 +243,8 @@ namespace Org.BouncyCastle.Crypto.Tests
             MLKemKeyPairGenerator keyGen = new MLKemKeyPairGenerator();
             keyGen.Init(new MLKemKeyGenerationParameters(random, MLKemParameters.ml_kem_1024));
             AsymmetricCipherKeyPair keyPair = keyGen.GenerateKeyPair();
-            Assert.True(Arrays.AreEqual(Hex.Decode(expectedPubKey), ((MLKemPublicKeyParameters)keyPair.Public).GetEncoded()));
-            Assert.True(Arrays.AreEqual(Hex.Decode(expectedPrivKey), ((MLKemPrivateKeyParameters)keyPair.Private).GetEncoded()));
+            Assert.True(Arrays.AreEqual(Hex.Decode(expectedPubKey), ((MLKemPublicKeyParameters)keyPair.Public).Encoded));
+            Assert.True(Arrays.AreEqual(Hex.Decode(expectedPrivKey), ((MLKemPrivateKeyParameters)keyPair.Private).Encoded));
 
             byte[] message = Hex.Decode("59C5154C04AE43AAFF32700F081700389D54BEC4C37C088B1C53F66212B12C72");
             var publicKey = (MLKemPublicKeyParameters)keyPair.Public;
@@ -341,16 +341,16 @@ namespace Org.BouncyCastle.Crypto.Tests
             var privateKey = (MLKemPrivateKeyParameters)kp.Private;
             var publicKey = (MLKemPublicKeyParameters)kp.Public;
 
-            Assert.True(Arrays.AreEqual(dk, privateKey.GetEncoded()), name + ": dk");
-            Assert.True(Arrays.AreEqual(ek, publicKey.GetEncoded()), name + ": ek");
+            Assert.True(Arrays.AreEqual(dk, privateKey.Encoded), name + ": dk");
+            Assert.True(Arrays.AreEqual(ek, publicKey.Encoded), name + ": ek");
 
             var privateKeyRT = (MLKemPrivateKeyParameters)PrivateKeyFactory.CreateKey(
                 PrivateKeyInfoFactory.CreatePrivateKeyInfo(privateKey));
             var publicKeyRT = (MLKemPublicKeyParameters)PublicKeyFactory.CreateKey(
                 SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(publicKey));
 
-            Assert.True(Arrays.AreEqual(dk, privateKeyRT.GetEncoded()), name + ": dk");
-            Assert.True(Arrays.AreEqual(ek, publicKeyRT.GetEncoded()), name + ": ek");
+            Assert.True(Arrays.AreEqual(dk, privateKeyRT.Encoded), name + ": dk");
+            Assert.True(Arrays.AreEqual(ek, publicKeyRT.Encoded), name + ": ek");
         }
 
         private static void ImplWithPreferredFormat(MLKemPrivateKeyParameters privateKey,
@@ -358,13 +358,13 @@ namespace Org.BouncyCastle.Crypto.Tests
         {
             var originalFormat = privateKey.PreferredFormat;
             var originalSeed = privateKey.GetSeed();
-            var originalEncoding = privateKey.GetEncoded();
+            var originalEncoding = privateKey.Encoded;
 
             var updatedPrivateKey = privateKey.WithPreferredFormat(format);
 
             var updatedFormat = updatedPrivateKey.PreferredFormat;
             var updatedSeed = updatedPrivateKey.GetSeed();
-            var updatedEncoding = updatedPrivateKey.GetEncoded();
+            var updatedEncoding = updatedPrivateKey.Encoded;
 
             Assert.AreEqual(format, updatedFormat);
             Assert.True(Arrays.AreEqual(originalSeed, updatedSeed));

@@ -21,8 +21,8 @@ public partial class SNtruPrimeKemExtractor : IEncapsulatedSecretExtractor {
 		SNtruPrimeParameters @params = privateKey.Parameters;
 		int p = @params.P;
 		int q = @params.Q;
-		int w = @params.GetW();
-		int roundedPolynomialBytes = @params.GetRoundedPolynomialBytes();
+		int w = @params.W;
+		int roundedPolynomialBytes = @params.RoundedPolynomialBytes;
 		/*
 		 * Decode(f)
 		 */
@@ -69,7 +69,7 @@ public partial class SNtruPrimeKemExtractor : IEncapsulatedSecretExtractor {
 		 * h = Decode(pk)
 		 */
 		short[] h = new short[p];
-		Utils.GetDecodedPolynomial(h, privateKey.GetPk(), p, q);
+		Utils.GetDecodedPolynomial(h, privateKey.Pk, p, q);
 		/*
 		 * cnew = Round(hr)
 		 */
@@ -87,9 +87,9 @@ public partial class SNtruPrimeKemExtractor : IEncapsulatedSecretExtractor {
 		 */
 		byte[] innerHCPrefix = new byte[] { 3 };
 		byte[] innerHCHash = Utils.GetHashWithPrefix(innerHCPrefix, encR);
-		byte[] hcInput = new byte[(innerHCHash.Length / 2) + privateKey.GetHash().Length];
+		byte[] hcInput = new byte[(innerHCHash.Length / 2) + privateKey.Hash.Length];
 		JavaSystem.Arraycopy(innerHCHash, 0, hcInput, 0, innerHCHash.Length / 2);
-		JavaSystem.Arraycopy(privateKey.GetHash(), 0, hcInput, innerHCHash.Length / 2, privateKey.GetHash().Length);
+		JavaSystem.Arraycopy(privateKey.Hash, 0, hcInput, innerHCHash.Length / 2, privateKey.Hash.Length);
 		byte[] hcPrefix = new byte[] { 2 };
 		byte[] hc = Utils.GetHashWithPrefix(hcPrefix, hcInput);
 		/*
@@ -106,7 +106,7 @@ public partial class SNtruPrimeKemExtractor : IEncapsulatedSecretExtractor {
 		/*
 		 * Update encR with Ciphertext diff mask
 		 */
-		Utils.UpdateDiffMask(encR, privateKey.GetRho(), mask);
+		Utils.UpdateDiffMask(encR, privateKey.Rho, mask);
 		/*
 		 * ss = SHA-512((mask + 1) | SHA-512(3|encR)[0:32] | encapsulation)[0:32]
 		 *
@@ -125,7 +125,7 @@ public partial class SNtruPrimeKemExtractor : IEncapsulatedSecretExtractor {
 
 	public virtual int EncapsulationLength {
 		get {
-			return privateKey.Parameters.GetEncapsulationLength();
+			return privateKey.Parameters.EncapsulationLength;
 		}
 	}
 }

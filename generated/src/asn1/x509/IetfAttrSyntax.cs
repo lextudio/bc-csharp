@@ -96,27 +96,29 @@ public partial class IetfAttrSyntax : Asn1Encodable {
 		}
 	}
 
-	public virtual object[] GetValues() {
-		if (this.ValueType == ValueOctets) {
-			Asn1OctetString[] tmp = new Asn1OctetString[values.Size()];
-			for (int i = 0; i != tmp.Length; i++) {
-				tmp[i] = (Asn1OctetString)values.ElementAt(i);
+	public virtual object[] Values {
+		get {
+			if (this.ValueType == ValueOctets) {
+				Asn1OctetString[] tmp = new Asn1OctetString[values.Size()];
+				for (int i = 0; i != tmp.Length; i++) {
+					tmp[i] = (Asn1OctetString)values.ElementAt(i);
+				}
+				return tmp;
 			}
-			return tmp;
-		}
-		else if (this.ValueType == ValueOid) {
-			DerObjectIdentifier[] tmp = new DerObjectIdentifier[values.Size()];
-			for (int i = 0; i != tmp.Length; i++) {
-				tmp[i] = (DerObjectIdentifier)values.ElementAt(i);
+			else if (this.ValueType == ValueOid) {
+				DerObjectIdentifier[] tmp = new DerObjectIdentifier[values.Size()];
+				for (int i = 0; i != tmp.Length; i++) {
+					tmp[i] = (DerObjectIdentifier)values.ElementAt(i);
+				}
+				return tmp;
 			}
-			return tmp;
-		}
-		else {
-			Asn1utf8String[] tmp = new Asn1utf8String[values.Size()];
-			for (int i = 0; i != tmp.Length; i++) {
-				tmp[i] = (Asn1utf8String)values.ElementAt(i);
+			else {
+				Asn1utf8String[] tmp = new Asn1utf8String[values.Size()];
+				for (int i = 0; i != tmp.Length; i++) {
+					tmp[i] = (Asn1utf8String)values.ElementAt(i);
+				}
+				return tmp;
 			}
-			return tmp;
 		}
 	}
 

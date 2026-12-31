@@ -110,7 +110,7 @@ namespace Org.BouncyCastle.Cms
         public AlgorithmIdentifier MacAlgorithmID => macAlg;
 
         /// <summary>Return the object identifier for the MAC algorithm.</summary>
-        public string MacAlgOid => macAlg.Algorithm.GetID();
+        public string MacAlgOid => macAlg.Algorithm.ID;
 
         /// <summary>Return the ASN.1 encoded MAC algorithm parameters, or null if there aren't any.</summary>
         public Asn1Object MacAlgParams => macAlg.Parameters?.ToAsn1Object();
@@ -127,7 +127,7 @@ namespace Org.BouncyCastle.Cms
 	            if (mac == null)
 	            {
 	                _ = AuthAttrs;
-	                mac = authData.GetMac().GetOctets();
+	                mac = authData.GetMac().Octets;
 	            }
 	            return Arrays.Clone(mac);
 	        }

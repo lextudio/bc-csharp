@@ -572,7 +572,7 @@ namespace Org.BouncyCastle.Math.EC.Tests
 
                     Assert.AreEqual(x9A.H, x9B.H);
                     Assert.AreEqual(x9A.N, x9B.N);
-                    AssertOptionalValuesAgree(x9A.GetSeed(), x9B.GetSeed());
+                    AssertOptionalValuesAgree(x9A.Seed, x9B.Seed);
 
                     BigInteger k = new BigInteger(x9A.N.BitLength, Random);
                     ECPoint pA = x9A.G.Multiply(k);

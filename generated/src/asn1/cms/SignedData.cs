@@ -178,7 +178,7 @@ public partial class SignedData : Asn1Encodable {
 		bool attrCertV1Found = false;
 		bool attrCertV2Found = false;
 		if (certs != null) {
-			for (Enumeration<object> en = certs.GetObjects(); en.HasMoreElements(); ) {
+			for (Enumeration<object> en = certs.Objects; en.HasMoreElements(); ) {
 				object obj = en.NextElement();
 				if (obj is Asn1TaggedObject) {
 					Asn1TaggedObject tagged = Asn1TaggedObject.GetInstance(obj);
@@ -198,7 +198,7 @@ public partial class SignedData : Asn1Encodable {
 			return DerInteger.Five;
 		}
 		if (crls != null) {
-			for (Enumeration<object> en = crls.GetObjects(); en.HasMoreElements(); ) {
+			for (Enumeration<object> en = crls.Objects; en.HasMoreElements(); ) {
 				object obj = en.NextElement();
 				if (obj is Asn1TaggedObject) {
 					otherCrl = true;
@@ -224,7 +224,7 @@ public partial class SignedData : Asn1Encodable {
 	}
 
 	private bool CheckForVersion3(Asn1Set signerInfs) {
-		for (Enumeration<object> e = signerInfs.GetObjects(); e.HasMoreElements(); ) {
+		for (Enumeration<object> e = signerInfs.Objects; e.HasMoreElements(); ) {
 			SignerInfo s = SignerInfo.GetInstance(e.NextElement());
 			if (s.Version.HasValue(3)) {
 				return true;

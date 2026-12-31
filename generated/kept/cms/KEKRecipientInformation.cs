@@ -21,7 +21,7 @@ namespace Org.BouncyCastle.Cms
 
             KekIdentifier kekId = info.KekID;
 
-            rid.KeyIdentifier = kekId.KeyIdentifier.GetOctets();
+            rid.KeyIdentifier = kekId.KeyIdentifier.Octets;
         }
 
         /// <summary>Decrypts the content using the recipient's shared key-encryption key.</summary>
@@ -35,7 +35,7 @@ namespace Org.BouncyCastle.Cms
                 IWrapper unwrapper = WrapperUtilities.GetWrapper(keyEncAlg.Algorithm);
                 unwrapper.Init(forWrapping: false, key);
 
-                byte[] sessionKeyBytes = WrapperUtilities.Unwrap(unwrapper, m_info.EncryptedKey.GetOctets());
+                byte[] sessionKeyBytes = WrapperUtilities.Unwrap(unwrapper, m_info.EncryptedKey.Octets);
 
                 KeyParameter sessionKey = ParameterUtilities.CreateKeyParameter(GetContentAlgorithmName(),
                     sessionKeyBytes);

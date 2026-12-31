@@ -210,7 +210,7 @@ namespace Org.BouncyCastle.Tests
             cert.Verify(cert.PublicKey);
 
             // check encoded works
-            cert.GetEncoded();
+            _ = cert.Encoded;
 
             Assert.True(cert.IsAlternativeSignatureValid(pubKey), "alt sig value wrong");
 

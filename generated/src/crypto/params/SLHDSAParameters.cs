@@ -10,11 +10,11 @@ public partial class SlhDsaParameters : IPqcParameters {
 		SlhDsaEngine Get();
 	}
 
-	public const int TYPE_PURE = 0;
+	public const int TypePure = 0;
 
 	public const int TypeSha2_256 = 1;
 
-	public const int TYPE_SHA2_512 = 2;
+	public const int TypeSha2_512 = 2;
 
 	public const int TypeShake128 = 3;
 
@@ -22,30 +22,30 @@ public partial class SlhDsaParameters : IPqcParameters {
 
 	// "Pure" SLH-DSA Parameters
 	// SHA-2
-	public static readonly SlhDsaParameters slh_dsa_sha2_128f = new SlhDsaParameters("SLH-DSA-SHA2-128F", new SlhDsaParameters.Sha2EngineProvider(16, 16, 22, 6, 33, 66), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_sha2_128f = new SlhDsaParameters("SLH-DSA-SHA2-128F", new SlhDsaParameters.Sha2EngineProvider(16, 16, 22, 6, 33, 66), TypePure);
 
-	public static readonly SlhDsaParameters slh_dsa_sha2_128s = new SlhDsaParameters("SLH-DSA-SHA2-128S", new SlhDsaParameters.Sha2EngineProvider(16, 16, 7, 12, 14, 63), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_sha2_128s = new SlhDsaParameters("SLH-DSA-SHA2-128S", new SlhDsaParameters.Sha2EngineProvider(16, 16, 7, 12, 14, 63), TypePure);
 
-	public static readonly SlhDsaParameters slh_dsa_sha2_192f = new SlhDsaParameters("SLH-DSA-SHA2-192F", new SlhDsaParameters.Sha2EngineProvider(24, 16, 22, 8, 33, 66), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_sha2_192f = new SlhDsaParameters("SLH-DSA-SHA2-192F", new SlhDsaParameters.Sha2EngineProvider(24, 16, 22, 8, 33, 66), TypePure);
 
-	public static readonly SlhDsaParameters slh_dsa_sha2_192s = new SlhDsaParameters("SLH-DSA-SHA2-192S", new SlhDsaParameters.Sha2EngineProvider(24, 16, 7, 14, 17, 63), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_sha2_192s = new SlhDsaParameters("SLH-DSA-SHA2-192S", new SlhDsaParameters.Sha2EngineProvider(24, 16, 7, 14, 17, 63), TypePure);
 
-	public static readonly SlhDsaParameters slh_dsa_sha2_256f = new SlhDsaParameters("SLH-DSA-SHA2-256F", new SlhDsaParameters.Sha2EngineProvider(32, 16, 17, 9, 35, 68), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_sha2_256f = new SlhDsaParameters("SLH-DSA-SHA2-256F", new SlhDsaParameters.Sha2EngineProvider(32, 16, 17, 9, 35, 68), TypePure);
 
-	public static readonly SlhDsaParameters slh_dsa_sha2_256s = new SlhDsaParameters("SLH-DSA-SHA2-256S", new SlhDsaParameters.Sha2EngineProvider(32, 16, 8, 14, 22, 64), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_sha2_256s = new SlhDsaParameters("SLH-DSA-SHA2-256S", new SlhDsaParameters.Sha2EngineProvider(32, 16, 8, 14, 22, 64), TypePure);
 
 	// SHAKE-256.
-	public static readonly SlhDsaParameters slh_dsa_shake_128f = new SlhDsaParameters("SLH-DSA-SHAKE-128F", new SlhDsaParameters.Shake256EngineProvider(16, 16, 22, 6, 33, 66), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_shake_128f = new SlhDsaParameters("SLH-DSA-SHAKE-128F", new SlhDsaParameters.Shake256EngineProvider(16, 16, 22, 6, 33, 66), TypePure);
 
-	public static readonly SlhDsaParameters slh_dsa_shake_128s = new SlhDsaParameters("SLH-DSA-SHAKE-128S", new SlhDsaParameters.Shake256EngineProvider(16, 16, 7, 12, 14, 63), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_shake_128s = new SlhDsaParameters("SLH-DSA-SHAKE-128S", new SlhDsaParameters.Shake256EngineProvider(16, 16, 7, 12, 14, 63), TypePure);
 
-	public static readonly SlhDsaParameters slh_dsa_shake_192f = new SlhDsaParameters("SLH-DSA-SHAKE-192F", new SlhDsaParameters.Shake256EngineProvider(24, 16, 22, 8, 33, 66), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_shake_192f = new SlhDsaParameters("SLH-DSA-SHAKE-192F", new SlhDsaParameters.Shake256EngineProvider(24, 16, 22, 8, 33, 66), TypePure);
 
-	public static readonly SlhDsaParameters slh_dsa_shake_192s = new SlhDsaParameters("SLH-DSA-SHAKE-192S", new SlhDsaParameters.Shake256EngineProvider(24, 16, 7, 14, 17, 63), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_shake_192s = new SlhDsaParameters("SLH-DSA-SHAKE-192S", new SlhDsaParameters.Shake256EngineProvider(24, 16, 7, 14, 17, 63), TypePure);
 
-	public static readonly SlhDsaParameters slh_dsa_shake_256f = new SlhDsaParameters("SLH-DSA-SHAKE-256F", new SlhDsaParameters.Shake256EngineProvider(32, 16, 17, 9, 35, 68), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_shake_256f = new SlhDsaParameters("SLH-DSA-SHAKE-256F", new SlhDsaParameters.Shake256EngineProvider(32, 16, 17, 9, 35, 68), TypePure);
 
-	public static readonly SlhDsaParameters slh_dsa_shake_256s = new SlhDsaParameters("SLH-DSA-SHAKE-256S", new SlhDsaParameters.Shake256EngineProvider(32, 16, 8, 14, 22, 64), TYPE_PURE);
+	public static readonly SlhDsaParameters slh_dsa_shake_256s = new SlhDsaParameters("SLH-DSA-SHAKE-256S", new SlhDsaParameters.Shake256EngineProvider(32, 16, 8, 14, 22, 64), TypePure);
 
 	// "Pre-hash" SLH-DSA Parameters
 	// SHA-2
@@ -53,13 +53,13 @@ public partial class SlhDsaParameters : IPqcParameters {
 
 	public static readonly SlhDsaParameters slh_dsa_sha2_128s_with_sha256 = new SlhDsaParameters("SLH-DSA-SHA2-128S-WITH-SHA256", new SlhDsaParameters.Sha2EngineProvider(16, 16, 7, 12, 14, 63), TypeSha2_256);
 
-	public static readonly SlhDsaParameters slh_dsa_sha2_192f_with_sha512 = new SlhDsaParameters("SLH-DSA-SHA2-192F-WITH-SHA512", new SlhDsaParameters.Sha2EngineProvider(24, 16, 22, 8, 33, 66), TYPE_SHA2_512);
+	public static readonly SlhDsaParameters slh_dsa_sha2_192f_with_sha512 = new SlhDsaParameters("SLH-DSA-SHA2-192F-WITH-SHA512", new SlhDsaParameters.Sha2EngineProvider(24, 16, 22, 8, 33, 66), TypeSha2_512);
 
-	public static readonly SlhDsaParameters slh_dsa_sha2_192s_with_sha512 = new SlhDsaParameters("SLH-DSA-SHA2-192S-WITH-SHA512", new SlhDsaParameters.Sha2EngineProvider(24, 16, 7, 14, 17, 63), TYPE_SHA2_512);
+	public static readonly SlhDsaParameters slh_dsa_sha2_192s_with_sha512 = new SlhDsaParameters("SLH-DSA-SHA2-192S-WITH-SHA512", new SlhDsaParameters.Sha2EngineProvider(24, 16, 7, 14, 17, 63), TypeSha2_512);
 
-	public static readonly SlhDsaParameters slh_dsa_sha2_256f_with_sha512 = new SlhDsaParameters("SLH-DSA-SHA2-256F-WITH-SHA512", new SlhDsaParameters.Sha2EngineProvider(32, 16, 17, 9, 35, 68), TYPE_SHA2_512);
+	public static readonly SlhDsaParameters slh_dsa_sha2_256f_with_sha512 = new SlhDsaParameters("SLH-DSA-SHA2-256F-WITH-SHA512", new SlhDsaParameters.Sha2EngineProvider(32, 16, 17, 9, 35, 68), TypeSha2_512);
 
-	public static readonly SlhDsaParameters slh_dsa_sha2_256s_with_sha512 = new SlhDsaParameters("SLH-DSA-SHA2-256S-WITH-SHA512", new SlhDsaParameters.Sha2EngineProvider(32, 16, 8, 14, 22, 64), TYPE_SHA2_512);
+	public static readonly SlhDsaParameters slh_dsa_sha2_256s_with_sha512 = new SlhDsaParameters("SLH-DSA-SHA2-256S-WITH-SHA512", new SlhDsaParameters.Sha2EngineProvider(32, 16, 8, 14, 22, 64), TypeSha2_512);
 
 	// SHAKE-256.
 	public static readonly SlhDsaParameters slh_dsa_shake_128f_with_shake128 = new SlhDsaParameters("SLH-DSA-SHAKE-128F-WITH-SHAKE128", new SlhDsaParameters.Shake256EngineProvider(16, 16, 22, 6, 33, 66), TypeShake128);
@@ -137,7 +137,7 @@ public partial class SlhDsaParameters : IPqcParameters {
 
 	public virtual bool IsPreHash {
 		get {
-			return preHashDigest != TYPE_PURE;
+			return preHashDigest != TypePure;
 		}
 	}
 

@@ -948,7 +948,7 @@ namespace Org.BouncyCastle.Asn1.X509
             }
             else
             {
-                buf.Append(attrType.GetID());
+                buf.Append(attrType.ID);
             }
 
             buf.Append('=');

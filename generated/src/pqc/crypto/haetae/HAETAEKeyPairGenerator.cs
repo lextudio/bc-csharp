@@ -12,7 +12,7 @@ public partial class HaetaeKeyPairGenerator : IAsymmetricCipherKeyPairGenerator 
 	private SecureRandom random;
 
 	public virtual void Init(KeyGenerationParameters param) {
-		this.p = ((HaetaeKeyGenerationParameters)param).GetParameters();
+		this.p = ((HaetaeKeyGenerationParameters)param).Parameters;
 		this.random = param.Random;
 	}
 

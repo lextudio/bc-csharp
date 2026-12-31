@@ -212,7 +212,7 @@ namespace Org.BouncyCastle.Cmp.Tests
                 privateKey = new EncryptedKey(envData.EnvelopedData);
             }
 
-            var certOrEncCert = new CertOrEncCert(CmpCertificate.GetInstance(cert.GetEncoded()));
+            var certOrEncCert = new CertOrEncCert(CmpCertificate.GetInstance(cert.Encoded));
             var certifiedKeyPair = new CertifiedKeyPair(certOrEncCert, privateKey, publicationInfo: null);
             var certResponse = new CertResponse(DerInteger.Two, new PkiStatusInfo((int)PkiStatus.Granted),
                 certifiedKeyPair, rspInfo: null);

@@ -42,16 +42,22 @@ public partial class Attribute : Asn1Encodable {
 		this.attrValues = attrValues;
 	}
 
-	public virtual DerObjectIdentifier GetAttrType() {
-		return attrType;
+	public virtual DerObjectIdentifier AttrType {
+		get {
+			return attrType;
+		}
 	}
 
-	public virtual Asn1Set GetAttrValues() {
-		return attrValues;
+	public virtual Asn1Set AttrValues {
+		get {
+			return attrValues;
+		}
 	}
 
-	public virtual Asn1Encodable[] GetAttributeValues() {
-		return attrValues.ToArray();
+	public virtual Asn1Encodable[] AttributeValues {
+		get {
+			return attrValues.ToArray();
+		}
 	}
 
 	/// <summary>Produce an object suitable for an ASN1OutputStream.</summary>

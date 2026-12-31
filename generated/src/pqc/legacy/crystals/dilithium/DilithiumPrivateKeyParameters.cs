@@ -50,15 +50,17 @@ public partial class DilithiumPrivateKeyParameters : DilithiumKeyParameters {
 		this.t0 = Arrays.CopyOfRange(encoding, index, index + delta);
 		index += delta;
 		if (pubKey != null) {
-			this.t1 = pubKey.GetT1();
+			this.t1 = pubKey.T1;
 		}
 		else {
 			this.t1 = null;
 		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Concatenate(new byte[][] { rho, k, tr, s1, s2, t0 });
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Concatenate(new byte[][] { rho, k, tr, s1, s2, t0 });
+		}
 	}
 
 	public virtual byte[] K {
@@ -67,17 +69,23 @@ public partial class DilithiumPrivateKeyParameters : DilithiumKeyParameters {
 		}
 	}
 
-	/// <remarks>Deprecated. Use <see cref="DilithiumPrivateKeyParameters.GetEncoded"/> instead.</remarks>
-	public virtual byte[] GetPrivateKey() {
-		return GetEncoded();
+	/// <remarks>Deprecated. Use <see cref="DilithiumPrivateKeyParameters.Encoded"/> instead.</remarks>
+	public virtual byte[] PrivateKey {
+		get {
+			return Encoded;
+		}
 	}
 
-	public virtual byte[] GetPublicKey() {
-		return DilithiumPublicKeyParameters.GetEncoded(rho, t1);
+	public virtual byte[] PublicKey {
+		get {
+			return DilithiumPublicKeyParameters.GetEncoded(rho, t1);
+		}
 	}
 
-	public virtual DilithiumPublicKeyParameters GetPublicKeyParameters() {
-		return new DilithiumPublicKeyParameters(Parameters, rho, t1);
+	public virtual DilithiumPublicKeyParameters PublicKeyParameters {
+		get {
+			return new DilithiumPublicKeyParameters(Parameters, rho, t1);
+		}
 	}
 
 	public virtual byte[] Rho {

@@ -72,8 +72,10 @@ public partial class OtherStatusInfo : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	public virtual bool IsFailInfo() {
-		return failInfo != null;
+	public virtual bool IsFailInfo {
+		get {
+			return failInfo != null;
+		}
 	}
 
 	public virtual bool IsExtendedFailInfo {

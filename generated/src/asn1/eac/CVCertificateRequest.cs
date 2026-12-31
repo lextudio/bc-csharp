@@ -36,7 +36,7 @@ public partial class CVCertificateRequest : Asn1Encodable {
 			if (seq.Count == 3) {
 				Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.Application, EacTags.IssuerIdentificationNumber);
 			}
-			outerSignature = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(seq.Count - 1), IBerTags.Application, EacTags.StaticInternalAuthentificationOneStep).GetBaseUniversal(false, IBerTags.OctetString)).GetOctets();
+			outerSignature = Asn1OctetString.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(seq.Count - 1), IBerTags.Application, EacTags.StaticInternalAuthentificationOneStep).GetBaseUniversal(false, IBerTags.OctetString)).Octets;
 		}
 		else {
 			InitCertBody(request);
@@ -61,7 +61,7 @@ public partial class CVCertificateRequest : Asn1Encodable {
 					if ((valid & signValid) != 0) {
 						throw new System.IO.IOException("signature repeated");
 					}
-					innerSignature = Asn1OctetString.GetInstance(tObj.GetBaseUniversal(false, IBerTags.OctetString)).GetOctets();
+					innerSignature = Asn1OctetString.GetInstance(tObj.GetBaseUniversal(false, IBerTags.OctetString)).Octets;
 					valid |= signValid;
 					break;
 				default:
@@ -104,7 +104,7 @@ public partial class CVCertificateRequest : Asn1Encodable {
 	/// <value>the public key</value>
 	public virtual PublicKeyDataObject PublicKey {
 		get {
-			return certificateBody.GetPublicKey();
+			return certificateBody.PublicKey;
 		}
 	}
 

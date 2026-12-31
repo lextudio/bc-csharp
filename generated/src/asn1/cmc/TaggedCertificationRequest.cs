@@ -47,8 +47,10 @@ public partial class TaggedCertificationRequest : Asn1Encodable {
 		return GetInstance(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	public virtual BodyPartID GetBodyPartID() {
-		return bodyPartID;
+	public virtual BodyPartID BodyPartID {
+		get {
+			return bodyPartID;
+		}
 	}
 
 	public virtual CertificationRequest CertificationRequest {

@@ -15,7 +15,7 @@ public partial class AuthenticatedSafe : Asn1Encodable {
 	private AuthenticatedSafe(Asn1Sequence seq) {
 		info = new ContentInfo[seq.Count];
 		for (int i = 0; i != info.Length; i++) {
-			info[i] = ContentInfo.GetInstance(seq.GetObjectAt(i));
+			info[i] = global::Org.BouncyCastle.Asn1.Pkcs.ContentInfo.GetInstance(seq.GetObjectAt(i));
 		}
 		isBer = seq is BerSequence;
 	}
@@ -34,8 +34,10 @@ public partial class AuthenticatedSafe : Asn1Encodable {
 		return null;
 	}
 
-	public virtual ContentInfo[] GetContentInfo() {
-		return Copy(info);
+	public virtual ContentInfo[] ContentInfo {
+		get {
+			return Copy(info);
+		}
 	}
 
 	private ContentInfo[] Copy(ContentInfo[] infos) {

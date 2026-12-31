@@ -54,12 +54,12 @@ namespace Org.BouncyCastle.Crypto.Parameters {
 		public static MLKemPrivateKeyParameters FromEncoding(MLKemParameters parameters, byte[] encoding) => encoding.Length != 64 ? new(parameters, encoding) : throw new ArgumentException("Invalid length", nameof(encoding));
 		public static MLKemPrivateKeyParameters FromSeed(MLKemParameters parameters, byte[] seed) => FromSeed(parameters, seed, Format.SeedOnly);
 		public static MLKemPrivateKeyParameters FromSeed(MLKemParameters parameters, byte[] seed, Format preferredFormat) => seed.Length == 64 ? new MLKemPrivateKeyParameters(parameters, seed).WithPreferredFormat(preferredFormat) : throw new ArgumentException("Invalid length", nameof(seed));
-		internal byte[] Encoding => GetEncoded();
+		internal byte[] Encoding => Encoded;
 		internal byte[] Seed => GetSeed();
 	}
 	public partial class MLKemPublicKeyParameters {
 		public static MLKemPublicKeyParameters FromEncoding(MLKemParameters parameters, byte[] encoding) => new(parameters, encoding);
-		internal byte[] Encoding => GetEncoded();
+		internal byte[] Encoding => Encoded;
 	}
 	public partial class SlhDsaParameters {
 		static class Known {
@@ -100,7 +100,7 @@ namespace Org.BouncyCastle.Crypto.Parameters {
 	}
 	public partial class SlhDsaPrivateKeyParameters {
 		public static SlhDsaPrivateKeyParameters FromEncoding(SlhDsaParameters parameters, byte[] encoding) => encoding.Length == parameters.ParameterSet.PrivateKeyLength ? new(parameters, encoding) : throw new ArgumentException("invalid encoding", nameof(encoding));
-		public SlhDsaPublicKeyParameters GetPublicKey() => new(Parameters, GetPublicKeyEncoded());
+		public SlhDsaPublicKeyParameters PublicKey => new(Parameters, PublicKeyEncoded);
 	}
 	public partial class SlhDsaPublicKeyParameters {
 		public static SlhDsaPublicKeyParameters FromEncoding(SlhDsaParameters parameters, byte[] encoding) => encoding.Length == parameters.ParameterSet.PublicKeyLength ? new(parameters, encoding) : throw new ArgumentException("invalid encoding", nameof(encoding));

@@ -62,7 +62,7 @@ namespace Org.BouncyCastle.Asn1.Pkcs
         }
 
         /// <summary>Return the salt.</summary>
-        public byte[] GetSalt() => m_salt.GetOctets();
+        public byte[] GetSalt() => m_salt.Octets;
 
         /// <summary>Gets the iteration count.</summary>
         public BigInteger IterationCount => m_iterationCount.Value;

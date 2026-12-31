@@ -166,12 +166,12 @@ public partial class PgpSecretKey {
 		// make sure we can actually do what's wanted
 		if (isPrimaryKey && !(pubKey.IsEncryptionKey && ((int)pubPacket.Algorithm) != IPublicKeyAlgorithmTags.RsaGeneral)) {
 			PgpPublicKey mstKey = new PgpPublicKey(pubKey);
-			mstKey.publicPk = new PublicKeyPacket(pubPacket.Version, ((int)pubPacket.Algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(pubPacket.GetTime()), pubPacket.Key);
+			mstKey.publicPk = new PublicKeyPacket(pubPacket.Version, ((int)pubPacket.Algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(pubPacket.Time), pubPacket.Key);
 			return mstKey;
 		}
 		else {
 			PgpPublicKey subKey = new PgpPublicKey(pubKey);
-			subKey.publicPk = new PublicSubkeyPacket(pubPacket.Version, ((int)pubPacket.Algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(pubPacket.GetTime()), pubPacket.Key);
+			subKey.publicPk = new PublicSubkeyPacket(pubPacket.Version, ((int)pubPacket.Algorithm), Org.BouncyCastle.Sharpen.NetTypes.ToDate(pubPacket.Time), pubPacket.Key);
 			return subKey;
 		}
 	}
@@ -388,15 +388,19 @@ public partial class PgpSecretKey {
 	}
 
 	/// <summary>Return a <see cref="KeyIdentifier"/> for this key.</summary>
-	/// <returns>identifier</returns>
-	public virtual KeyIdentifier GetKeyIdentifier() {
-		return this.PublicKey.GetKeyIdentifier();
+	/// <value>identifier</value>
+	public virtual KeyIdentifier KeyIdentifier {
+		get {
+			return this.PublicKey.KeyIdentifier;
+		}
 	}
 
 	/// <summary>Return the fingerprint of the public key associated with this key.</summary>
-	/// <returns>key fingerprint.</returns>
-	public virtual byte[] GetFingerprint() {
-		return pub.Fingerprint;
+	/// <value>key fingerprint.</value>
+	public virtual byte[] Fingerprint {
+		get {
+			return pub.Fingerprint;
+		}
 	}
 
 	/// <summary>
@@ -465,10 +469,10 @@ public partial class PgpSecretKey {
 			if (secret.PublicKeyPacket.Version >= PublicKeyPacket.Version4) {
 				if (secret.S2kUsage == SecretKeyPacket.UsageAead) {
 					// privKey := AEAD(HKDF(S2K(passphrase), info), secrets, packetprefix)
-					return decryptorFactory.RecoverKeyData(((int)secret.EncAlgorithm), ((int)secret.AeadAlgorithm), key, secret.GetIV(), ((int)secret.PacketTag), secret.PublicKeyPacket.Version, secret.SecretKeyData, secret.PublicKeyPacket.EncodedContents);
+					return decryptorFactory.RecoverKeyData(((int)secret.EncAlgorithm), ((int)secret.AeadAlgorithm), key, secret.IV, ((int)secret.PacketTag), secret.PublicKeyPacket.Version, secret.SecretKeyData, secret.PublicKeyPacket.EncodedContents);
 				}
 				else {
-					data = decryptorFactory.RecoverKeyData(((int)secret.EncAlgorithm), key, secret.GetIV(), encData, 0, encData.Length);
+					data = decryptorFactory.RecoverKeyData(((int)secret.EncAlgorithm), key, secret.IV, encData, 0, encData.Length);
 					bool useSHA1 = secret.S2kUsage == SecretKeyPacket.UsageSha1;
 					byte[] check = Checksum(useSHA1 ? decryptorFactory.GetChecksumCalculator(IHashAlgorithmTags.Sha1) : null, data, (useSHA1) ? data.Length - 20 : data.Length - 2);
 					if (!Arrays.ConstantTimeAreEqual(check.Length, check, 0, data, data.Length - check.Length)) {
@@ -478,8 +482,8 @@ public partial class PgpSecretKey {
 			}
 			else {
 				data = new byte[encData.Length];
-				byte[] iv = new byte[secret.GetIV().Length];
-				JavaSystem.Arraycopy(secret.GetIV(), 0, iv, 0, iv.Length);
+				byte[] iv = new byte[secret.IV.Length];
+				JavaSystem.Arraycopy(secret.IV, 0, iv, 0, iv.Length);
 				//
 				// read in the four numbers
 				//
@@ -632,10 +636,12 @@ public partial class PgpSecretKey {
 		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		ByteArrayOutputStream bOut = new ByteArrayOutputStream();
-		this.Encode(bOut);
-		return bOut.ToByteArray();
+	public virtual byte[] Encoded {
+		get {
+			ByteArrayOutputStream bOut = new ByteArrayOutputStream();
+			this.Encode(bOut);
+			return bOut.ToByteArray();
+		}
 	}
 
 	public virtual void Encode(System.IO.Stream outStream) {

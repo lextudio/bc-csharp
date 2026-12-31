@@ -18,15 +18,21 @@ public partial class SphincsPlusPublicKeyParameters : SphincsPlusKeyParameters {
 		this.pk = pk;
 	}
 
-	public virtual byte[] GetSeed() {
-		return Arrays.Clone(pk.seed);
+	public virtual byte[] Seed {
+		get {
+			return Arrays.Clone(pk.seed);
+		}
 	}
 
-	public virtual byte[] GetRoot() {
-		return Arrays.Clone(pk.root);
+	public virtual byte[] Root {
+		get {
+			return Arrays.Clone(pk.root);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Concatenate(pk.seed, pk.root);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Concatenate(pk.seed, pk.root);
+		}
 	}
 }

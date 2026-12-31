@@ -276,7 +276,7 @@ namespace Org.BouncyCastle.Asn1.Tests
 					foreach (DerObjectIdentifier oid in ext.ExtensionOids)
 					{
 						X509Extension extVal = ext.GetExtension(oid);
-						Asn1Object extObj = Asn1Object.FromByteArray(extVal.Value.GetOctets());
+						Asn1Object extObj = Asn1Object.FromByteArray(extVal.Value.Octets);
 
 						if (oid.Equals(X509Extensions.SubjectKeyIdentifier))
 						{

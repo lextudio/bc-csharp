@@ -47,11 +47,11 @@ public partial class AIMerSigner : IMessageSigner {
 				privKey = (AIMerPrivateKeyParameters)param;
 				random = CryptoServicesRegistrar.SecureRandom;
 			}
-			@params = privKey.GetParameters();
+			@params = privKey.Parameters;
 		}
 		else {
 			pubKey = (AIMerPublicKeyParameters)param;
-			@params = pubKey.GetParameters();
+			@params = pubKey.Parameters;
 			privKey = null;
 			random = null;
 		}
@@ -60,7 +60,7 @@ public partial class AIMerSigner : IMessageSigner {
 	public virtual byte[] GenerateSignature(byte[] message) {
 		byte[] sig = new byte[@params.SignatureBytes];
 		AIMerEngine engine = new AIMerEngine(@params);
-		int result = engine.Crypto_sign_signature(sig, message, message.Length, privKey.GetEncoded(), @params, random);
+		int result = engine.Crypto_sign_signature(sig, message, message.Length, privKey.Encoded, @params, random);
 		if (result != 0) {
 			// returning an empty array here would be handed on as if it were a signature
 			throw new System.InvalidOperationException("unable to generate AIMer signature");
@@ -77,6 +77,6 @@ public partial class AIMerSigner : IMessageSigner {
 			return false;
 		}
 		AIMerEngine engine = new AIMerEngine(@params);
-		return engine.Crypto_sign_verify(signature, signature.Length, message, message.Length, pubKey.GetEncoded(), @params) == 0;
+		return engine.Crypto_sign_verify(signature, signature.Length, message, message.Length, pubKey.Encoded, @params) == 0;
 	}
 }

@@ -73,10 +73,10 @@ namespace Org.BouncyCastle.Ocsp
         public string HashAlgOid => m_id.HashAlgorithm.Algorithm.Id;
 
         /// <summary>Return the hash of the issuer's distinguished name.</summary>
-        public byte[] IssuerNameHash => m_id.IssuerNameHash.GetOctets();
+        public byte[] IssuerNameHash => m_id.IssuerNameHash.Octets;
 
         /// <summary>Return the hash of the issuer's public key.</summary>
-        public byte[] IssuerKeyHash => m_id.IssuerKeyHash.GetOctets();
+        public byte[] IssuerKeyHash => m_id.IssuerKeyHash.Octets;
 
         /// <summary>Return the serial number for the certificate associated with this request.</summary>
         public BigInteger SerialNumber => m_id.SerialNumber.Value;

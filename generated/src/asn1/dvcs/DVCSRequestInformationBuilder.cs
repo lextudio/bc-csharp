@@ -68,9 +68,9 @@ public partial class DvcsRequestInformationBuilder {
 	public DvcsRequestInformationBuilder(DvcsRequestInformation initialInfo) {
 		this.initialInfo = initialInfo;
 		this.service = initialInfo.Service;
-		this.version = initialInfo.GetVersion();
-		this.nonce = initialInfo.GetNonce();
-		this.requestTime = initialInfo.GetRequestTime();
+		this.version = initialInfo.Version;
+		this.nonce = initialInfo.Nonce;
+		this.requestTime = initialInfo.RequestTime;
 		this.requester = initialInfo.Requester;
 		this.requestPolicy = initialInfo.RequestPolicy;
 		this.dvcs = initialInfo.DVCS;
@@ -117,11 +117,11 @@ public partial class DvcsRequestInformationBuilder {
 		// present, or to concatenate other data to the end (right) of an
 		// existing value.
 		if (initialInfo != null) {
-			if (initialInfo.GetNonce() == null) {
+			if (initialInfo.Nonce == null) {
 				this.nonce = nonce;
 			}
 			else {
-				byte[] initialBytes = initialInfo.GetNonce().ToByteArray();
+				byte[] initialBytes = initialInfo.Nonce.ToByteArray();
 				byte[] newBytes = BigIntegers.AsUnsignedByteArray(nonce);
 				byte[] nonceBytes = new byte[initialBytes.Length + newBytes.Length];
 				JavaSystem.Arraycopy(initialBytes, 0, nonceBytes, 0, initialBytes.Length);

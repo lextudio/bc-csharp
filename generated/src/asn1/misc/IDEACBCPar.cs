@@ -39,7 +39,7 @@ public partial class IdeaCbcPar : Asn1Encodable {
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString IV {
 		get {
 			if (iv != null) {
-				return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.GetOctets()));
+				return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(iv.Octets));
 			}
 			else {
 				return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(null);

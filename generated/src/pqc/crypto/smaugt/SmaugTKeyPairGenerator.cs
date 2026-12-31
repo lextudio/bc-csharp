@@ -17,7 +17,7 @@ public partial class SmaugTKeyPairGenerator : IAsymmetricCipherKeyPairGenerator 
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
-		SmaugTParameters parameters = smaugTParams.GetParameters();
+		SmaugTParameters parameters = smaugTParams.Parameters;
 		SmaugTEngine engine = parameters.GetEngine();
 		byte[] pk = new byte[engine.GetPublicKeyBytes()];
 		byte[] sk = new byte[engine.GetKemSecretKeyBytes()];

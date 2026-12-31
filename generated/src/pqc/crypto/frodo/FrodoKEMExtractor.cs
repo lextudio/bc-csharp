@@ -25,7 +25,7 @@ public partial class FrodoKEMExtractor : IEncapsulatedSecretExtractor {
 			throw new System.ArgumentException("encapsulation wrong length");
 		}
 		byte[] session_key = new byte[engine.SessionKeySize];
-		engine.kem_dec(session_key, encapsulation, ((FrodoPrivateKeyParameters)key).GetPrivateKey());
+		engine.kem_dec(session_key, encapsulation, ((FrodoPrivateKeyParameters)key).PrivateKey);
 		return session_key;
 	}
 

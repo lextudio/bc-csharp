@@ -135,10 +135,10 @@ public partial class CertificationRequestInfo : Asn1Encodable {
 		if (attributes == null) {
 			return;
 		}
-		for (Enumeration<object> en = attributes.GetObjects(); en.HasMoreElements(); ) {
+		for (Enumeration<object> en = attributes.Objects; en.HasMoreElements(); ) {
 			Attribute attr = Attribute.GetInstance(en.NextElement());
-			if (attr.GetAttrType().Equals(IPkcsObjectIdentifiers.Pkcs9AtChallengePassword)) {
-				if (attr.GetAttrValues().Count != 1) {
+			if (attr.AttrType.Equals(IPkcsObjectIdentifiers.Pkcs9AtChallengePassword)) {
+				if (attr.AttrValues.Count != 1) {
 					throw new System.ArgumentException("challengePassword attribute must have one value");
 				}
 			}

@@ -54,16 +54,18 @@ public partial class FalconPrivateKey : Asn1Encodable {
 		if (version != 0) {
 			throw new System.ArgumentException("unrecognized version");
 		}
-		f = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
-		g = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets());
-		F = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(3)).GetOctets());
+		f = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets);
+		g = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets);
+		F = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(3)).Octets);
 		if (seq.Count == 5) {
 			publicKey = FalconPublicKey.GetInstance(seq.GetObjectAt(4));
 		}
 	}
 
-	public virtual int GetVersion() {
-		return version;
+	public virtual int Version {
+		get {
+			return version;
+		}
 	}
 
 	public virtual byte[] Getf() {
@@ -74,12 +76,16 @@ public partial class FalconPrivateKey : Asn1Encodable {
 		return Arrays.Clone(F);
 	}
 
-	public virtual FalconPublicKey GetPublicKey() {
-		return publicKey;
+	public virtual FalconPublicKey PublicKey {
+		get {
+			return publicKey;
+		}
 	}
 
-	public virtual byte[] GetG() {
-		return Arrays.Clone(g);
+	public virtual byte[] G {
+		get {
+			return Arrays.Clone(g);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {
@@ -90,7 +96,7 @@ public partial class FalconPrivateKey : Asn1Encodable {
 		v.Add(new DerOctetString(F));
 		// todo optional publickey
 		if (publicKey != null) {
-			v.Add(new FalconPublicKey(publicKey.GetH()));
+			v.Add(new FalconPublicKey(publicKey.H));
 		}
 		return new DerSequence(v);
 	}

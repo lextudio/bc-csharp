@@ -16,7 +16,7 @@ public partial class CmceKemExtractor : IEncapsulatedSecretExtractor {
 			throw new System.ArgumentNullException(null, "'privParams' cannot be null");
 		}
 		this.key = privParams;
-		this.engine = CmceEngine.GetInstance(privParams.GetParameters());
+		this.engine = CmceEngine.GetInstance(privParams.Parameters);
 	}
 
 	public virtual byte[] ExtractSecret(byte[] encapsulation) {
@@ -24,7 +24,7 @@ public partial class CmceKemExtractor : IEncapsulatedSecretExtractor {
 			throw new System.ArgumentException("encapsulation wrong length");
 		}
 		byte[] session_key = new byte[engine.SessionKeySize];
-		engine.Kem_dec(session_key, encapsulation, key.GetEncoded());
+		engine.Kem_dec(session_key, encapsulation, key.Encoded);
 		return session_key;
 	}
 

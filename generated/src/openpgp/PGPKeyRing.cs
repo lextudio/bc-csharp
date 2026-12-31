@@ -63,7 +63,7 @@ public abstract partial class PgpKeyRing {
 	/// <value>primary key identifier</value>
 	public virtual KeyIdentifier KeyIdentifier {
 		get {
-			return PublicKey.GetKeyIdentifier();
+			return PublicKey.KeyIdentifier;
 		}
 	}
 
@@ -110,7 +110,7 @@ public abstract partial class PgpKeyRing {
 
 	public abstract void Encode(System.IO.Stream outStream);
 
-	public abstract byte[] GetEncoded();
+	public abstract byte[] Encoded { get; }
 
 	public abstract byte[] GetEncoded(PacketFormat format);
 

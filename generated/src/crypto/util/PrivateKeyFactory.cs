@@ -108,7 +108,7 @@ public partial class PrivateKeyReader {
 		DerObjectIdentifier algOID = algId.Algorithm;
 		if (algOID.Equals(IPkcsObjectIdentifiers.RsaEncryption) || algOID.Equals(IPkcsObjectIdentifiers.IdRsassaPss) || algOID.Equals(IX509ObjectIdentifiers.IdEARsa)) {
 			RsaPrivateKey keyStructure = RsaPrivateKey.GetInstance(keyInfo.ParsePrivateKey());
-			return new RsaPrivateCrtKeyParameters(keyStructure.GetModulus(), keyStructure.GetPublicExponent(), keyStructure.PrivateExponent, keyStructure.Prime1, keyStructure.Prime2, keyStructure.Exponent1, keyStructure.Exponent2, keyStructure.Coefficient);
+			return new RsaPrivateCrtKeyParameters(keyStructure.Modulus, keyStructure.PublicExponent, keyStructure.PrivateExponent, keyStructure.Prime1, keyStructure.Prime2, keyStructure.Exponent1, keyStructure.Exponent2, keyStructure.Coefficient);
 		}
 		else if (algOID.Equals(IPkcsObjectIdentifiers.DhKeyAgreement)) {
 			DHParameter @params = DHParameter.GetInstance(RequiredParameters(algId, "DH"));
@@ -121,7 +121,7 @@ public partial class PrivateKeyReader {
 		else if (algOID.Equals(IOiwObjectIdentifiers.elGamalAlgorithm)) {
 			ElGamalParameter @params = ElGamalParameter.GetInstance(RequiredParameters(algId, "ElGamal"));
 			DerInteger derX = DerInteger.GetInstance(keyInfo.ParsePrivateKey());
-			return new ElGamalPrivateKeyParameters(derX.Value, new ElGamalParameters(@params.P, @params.GetG()));
+			return new ElGamalPrivateKeyParameters(derX.Value, new ElGamalParameters(@params.P, @params.G));
 		}
 		else if (algOID.Equals(IX9ObjectIdentifiers.IdDsa)) {
 			DerInteger derX = DerInteger.GetInstance(keyInfo.ParsePrivateKey());
@@ -164,14 +164,14 @@ public partial class PrivateKeyReader {
 		else if (algOID.Equals(IEdECObjectIdentifiers.id_X25519)) {
 			// Java 11 bug: exact length of X25519/X448 secret used in Java 11
 			if (X25519PrivateKeyParameters.KeySize == keyInfo.PrivateKeyLength) {
-				return new X25519PrivateKeyParameters(keyInfo.PrivateKey.GetOctets());
+				return new X25519PrivateKeyParameters(keyInfo.PrivateKey.Octets);
 			}
 			return new X25519PrivateKeyParameters(GetRawKey(keyInfo));
 		}
 		else if (algOID.Equals(IEdECObjectIdentifiers.id_X448)) {
 			// Java 11 bug: exact length of X25519/X448 secret used in Java 11
 			if (X448PrivateKeyParameters.KeySize == keyInfo.PrivateKeyLength) {
-				return new X448PrivateKeyParameters(keyInfo.PrivateKey.GetOctets());
+				return new X448PrivateKeyParameters(keyInfo.PrivateKey.Octets);
 			}
 			return new X448PrivateKeyParameters(GetRawKey(keyInfo));
 		}
@@ -190,7 +190,7 @@ public partial class PrivateKeyReader {
 			}
 			if (mldsaKey is Asn1TaggedObject) {
 				// RFC 9881 sec. 6: seed [0] OCTET STRING (SIZE (32))
-				byte[] seed = Asn1OctetString.GetInstance((Asn1TaggedObject)mldsaKey, false).GetOctets();
+				byte[] seed = Asn1OctetString.GetInstance((Asn1TaggedObject)mldsaKey, false).Octets;
 				CheckChoiceLength(seed, 32, mldsaParams.Name, "seed");
 				return new MLDsaPrivateKeyParameters(mldsaParams, seed, pubParams);
 			}
@@ -198,7 +198,7 @@ public partial class PrivateKeyReader {
 				// RFC 9881 sec. 6: expandedKey OCTET STRING (SIZE (2560 | 4032 | 4896)); the constructor rejects any
 				// other length but the 32 bytes of a seed, which parsePrivateKeyChoice only lets through for the
 				// pre-RFC forms of the seed
-				return new MLDsaPrivateKeyParameters(mldsaParams, ((Asn1OctetString)mldsaKey).GetOctets(), pubParams);
+				return new MLDsaPrivateKeyParameters(mldsaParams, ((Asn1OctetString)mldsaKey).Octets, pubParams);
 			}
 			else if (mldsaKey is Asn1Sequence) {
 				// RFC 9881 sec. 6: both SEQUENCE { seed OCTET STRING (SIZE (32)), expandedKey OCTET STRING (SIZE (n)) }
@@ -206,8 +206,8 @@ public partial class PrivateKeyReader {
 				if (keySeq.Count != 2) {
 					throw new System.ArgumentException("invalid " + mldsaParams.Name + " private key: both must have 2 elements");
 				}
-				byte[] seed = Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).GetOctets();
-				byte[] encoding = Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).GetOctets();
+				byte[] seed = Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).Octets;
+				byte[] encoding = Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).Octets;
 				CheckChoiceLength(seed, 32, mldsaParams.Name, "seed");
 				MLDsaPrivateKeyParameters mldsaPriv = new MLDsaPrivateKeyParameters(mldsaParams, seed, pubParams);
 				/*
@@ -215,7 +215,7 @@ public partial class PrivateKeyReader {
 				 * recipient SHOULD perform a seed consistency check [..] If the check is done and the seed and the
 				 * expandedKey are not consistent, the recipient MUST reject the private key as malformed.
 				 */
-				byte[] expanded = mldsaPriv.GetEncoded();
+				byte[] expanded = mldsaPriv.Encoded;
 				CheckChoiceLength(encoding, expanded.Length, mldsaParams.Name, "expandedKey");
 				if (!Arrays.ConstantTimeAreEqual(expanded, encoding)) {
 					throw new System.ArgumentException("inconsistent " + mldsaParams.Name + " private key");
@@ -240,13 +240,13 @@ public partial class PrivateKeyReader {
 			return key;
 		}
 		else if (algOID.Equals(IIsoiecObjectIdentifiers.frodokem976_shake) || algOID.Equals(IIsoiecObjectIdentifiers.frodokem1344_shake) || algOID.Equals(IIsoiecObjectIdentifiers.efrodokem976_shake) || algOID.Equals(IIsoiecObjectIdentifiers.efrodokem1344_shake) || algOID.Equals(IIsoiecObjectIdentifiers.frodokem976_aes) || algOID.Equals(IIsoiecObjectIdentifiers.frodokem1344_aes) || algOID.Equals(IIsoiecObjectIdentifiers.efrodokem976_aes) || algOID.Equals(IIsoiecObjectIdentifiers.efrodokem1344_aes)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			FrodoKemParameters fParams = Utils.FrodoKemParamsLookup(algOID);
 			return new FrodoKemPrivateKeyParameters(fParams, keyEnc);
 		}
 		else if (algOID.Equals(IBCObjectIdentifiers.xwing)) {
 			// draft-connolly-cfrg-xwing-kem 5.8.2: the privateKey OCTET STRING holds the raw 32-byte seed
-			byte[] seed = keyInfo.PrivateKey.GetOctets();
+			byte[] seed = keyInfo.PrivateKey.Octets;
 			if (seed.Length != 32) {
 				throw new System.IO.IOException("X-Wing private key must be a 32 byte seed");
 			}
@@ -261,7 +261,7 @@ public partial class PrivateKeyReader {
 			}
 			if (mlkemKey is Asn1TaggedObject) {
 				// RFC 9935 sec. 6: seed [0] OCTET STRING (SIZE (64))
-				byte[] seed = Asn1OctetString.GetInstance((Asn1TaggedObject)mlkemKey, false).GetOctets();
+				byte[] seed = Asn1OctetString.GetInstance((Asn1TaggedObject)mlkemKey, false).Octets;
 				CheckChoiceLength(seed, 64, mlkemParams.Name, "seed");
 				return new MLKemPrivateKeyParameters(mlkemParams, seed, pubParams);
 			}
@@ -269,7 +269,7 @@ public partial class PrivateKeyReader {
 				// RFC 9935 sec. 6: expandedKey OCTET STRING (SIZE (1632 | 2400 | 3168)); the constructor rejects any
 				// other length but the 64 bytes of a seed, which parsePrivateKeyChoice only lets through for the
 				// pre-RFC forms of the seed
-				return new MLKemPrivateKeyParameters(mlkemParams, ((Asn1OctetString)mlkemKey).GetOctets(), pubParams);
+				return new MLKemPrivateKeyParameters(mlkemParams, ((Asn1OctetString)mlkemKey).Octets, pubParams);
 			}
 			else if (mlkemKey is Asn1Sequence) {
 				// RFC 9935 sec. 6: both SEQUENCE { seed OCTET STRING (SIZE (64)), expandedKey OCTET STRING (SIZE (n)) }
@@ -277,8 +277,8 @@ public partial class PrivateKeyReader {
 				if (keySeq.Count != 2) {
 					throw new System.ArgumentException("invalid " + mlkemParams.Name + " private key: both must have 2 elements");
 				}
-				byte[] seed = Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).GetOctets();
-				byte[] encoding = Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).GetOctets();
+				byte[] seed = Asn1OctetString.GetInstance(keySeq.GetObjectAt(0)).Octets;
+				byte[] encoding = Asn1OctetString.GetInstance(keySeq.GetObjectAt(1)).Octets;
 				CheckChoiceLength(seed, 64, mlkemParams.Name, "seed");
 				MLKemPrivateKeyParameters mlkemPriv = new MLKemPrivateKeyParameters(mlkemParams, seed, pubParams);
 				/*
@@ -287,7 +287,7 @@ public partial class PrivateKeyReader {
 				 * the private key. [..] If the check is done and the seed and the expandedKey are not consistent,
 				 * the recipient MUST reject the private key as malformed.
 				 */
-				byte[] expanded = mlkemPriv.GetEncoded();
+				byte[] expanded = mlkemPriv.Encoded;
 				CheckChoiceLength(encoding, expanded.Length, mlkemParams.Name, "expandedKey");
 				if (!Arrays.ConstantTimeAreEqual(expanded, encoding)) {
 					throw new System.ArgumentException("inconsistent " + mlkemParams.Name + " private key");
@@ -299,10 +299,10 @@ public partial class PrivateKeyReader {
 		else if (Utils.slhdsaParams.ContainsKey(algOID)) {
 			SlhDsaParameters spParams = Utils.SlhdsaParamsLookup(algOID);
 			Asn1OctetString slhdsaKey = Utils.ParseOctetString(keyInfo.PrivateKey, spParams.N * 4);
-			return new SlhDsaPrivateKeyParameters(spParams, slhdsaKey.GetOctets());
+			return new SlhDsaPrivateKeyParameters(spParams, slhdsaKey.Octets);
 		}
 		else if (algOID.On(IIsoiecObjectIdentifiers.id_kem_cm)) {
-			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+			byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 			CmceParameters cmceParams = Utils.CmceParamsLookup(algOID);
 			return new CmcePrivateKeyParameters(cmceParams, keyEnc);
 		}
@@ -323,7 +323,7 @@ public partial class PrivateKeyReader {
 				ecSpec = new ECGost3410Parameters(new ECNamedDomainParameters(gostParams.PublicKeyParamSet, ecP), gostParams.PublicKeyParamSet, gostParams.DigestParamSet, gostParams.EncryptionParamSet);
 				int privateKeyLength = keyInfo.PrivateKeyLength;
 				if (privateKeyLength == 32 || privateKeyLength == 64) {
-					d = new BigInteger(1, Arrays.Reverse(keyInfo.PrivateKey.GetOctets()));
+					d = new BigInteger(1, Arrays.Reverse(keyInfo.PrivateKey.Octets));
 				}
 				else {
 					Asn1Encodable privKey = keyInfo.ParsePrivateKey();
@@ -331,7 +331,7 @@ public partial class PrivateKeyReader {
 						d = DerInteger.GetInstance(privKey).PositiveValue;
 					}
 					else {
-						byte[] dVal = Arrays.Reverse(Asn1OctetString.GetInstance(privKey).GetOctets());
+						byte[] dVal = Arrays.Reverse(Asn1OctetString.GetInstance(privKey).Octets);
 						d = new BigInteger(1, dVal);
 					}
 				}
@@ -388,7 +388,7 @@ public partial class PrivateKeyReader {
 	/// the raw seed or the raw expanded key.</para>
 	/// </remarks>
 	private static Asn1Object ParsePrivateKeyChoice(Asn1OctetString octStr, int seedLength, int expandedKeyLength, string algorithmName) {
-		byte[] data = octStr.GetOctets();
+		byte[] data = octStr.Octets;
 		// pre-RFC: the raw seed or the raw expanded key as the content of the OCTET STRING
 		if (data.Length == seedLength || data.Length == expandedKeyLength) {
 			return octStr;
@@ -443,6 +443,6 @@ public partial class PrivateKeyReader {
 	}
 
 	private static byte[] GetRawKey(PrivateKeyInfo keyInfo) {
-		return Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+		return Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 	}
 }

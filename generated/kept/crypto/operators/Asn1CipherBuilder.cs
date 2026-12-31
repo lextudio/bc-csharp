@@ -38,8 +38,8 @@ namespace Org.BouncyCastle.Crypto.Operators
             byte[] cipherKeyBytes = cipherKeyGen.GenerateKey();
             m_cipherKey = ParameterUtilities.CreateKeyParameter(encryptionOID, cipherKeyBytes);
 
-            Asn1Encodable asn1Params = ImplGenerateAsn1Parameters(random, encryptionOID.GetID(), cipherKeyBytes);
-            m_cipherAlgID = ImplGetAlgorithmIdentifier(encryptionOID.GetID(), m_cipherKey, asn1Params,
+            Asn1Encodable asn1Params = ImplGenerateAsn1Parameters(random, encryptionOID.ID, cipherKeyBytes);
+            m_cipherAlgID = ImplGetAlgorithmIdentifier(encryptionOID.ID, m_cipherKey, asn1Params,
                 out var cipherParameters);
             m_cipherParameters = new ParametersWithRandom(cipherParameters, random);
         }
@@ -68,7 +68,7 @@ namespace Org.BouncyCastle.Crypto.Operators
         {
             try
             {
-                if (IPkcsObjectIdentifiers.RC2Cbc.GetID().Equals(encryptionOid))
+                if (IPkcsObjectIdentifiers.RC2Cbc.ID.Equals(encryptionOid))
                 {
                     byte[] iv = new byte[8];
                     random.NextBytes(iv);

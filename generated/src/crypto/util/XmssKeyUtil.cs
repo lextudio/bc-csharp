@@ -52,28 +52,28 @@ internal partial class XmssKeyUtil {
 	internal static SubjectPublicKeyInfo CreateSubjectPublicKeyInfo(AsymmetricKeyParameter publicKey) {
 		if (publicKey is XmssPublicKeyParameters) {
 			XmssPublicKeyParameters keyParams = (XmssPublicKeyParameters)publicKey;
-			byte[] publicSeed = keyParams.GetPublicSeed();
-			byte[] root = keyParams.GetRoot();
+			byte[] publicSeed = keyParams.PublicSeed;
+			byte[] root = keyParams.Root;
 			byte[] keyEnc = keyParams.GetEncoded();
 			if (keyEnc.Length > publicSeed.Length + root.Length) {
 				// RFC 9802: raw RFC 8391 public key, no parameters, no ASN.1 wrapping.
 				AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IIanaObjectIdentifiers.id_alg_xmss_hashsig);
 				return new SubjectPublicKeyInfo(algorithmIdentifier, keyEnc);
 			}
-			AlgorithmIdentifier algorithmIdentifier_1 = new AlgorithmIdentifier(IPqcObjectIdentifiers.xmss, new XmssKeyParams(keyParams.GetParameters().Height, LookupTreeAlgID(keyParams.TreeDigest)));
+			AlgorithmIdentifier algorithmIdentifier_1 = new AlgorithmIdentifier(IPqcObjectIdentifiers.xmss, new XmssKeyParams(keyParams.Parameters.Height, LookupTreeAlgID(keyParams.TreeDigest)));
 			return new SubjectPublicKeyInfo(algorithmIdentifier_1, new XmssPublicKey(publicSeed, root));
 		}
 		if (publicKey is XmssmtPublicKeyParameters) {
 			XmssmtPublicKeyParameters keyParams = (XmssmtPublicKeyParameters)publicKey;
-			byte[] publicSeed = keyParams.GetPublicSeed();
-			byte[] root = keyParams.GetRoot();
+			byte[] publicSeed = keyParams.PublicSeed;
+			byte[] root = keyParams.Root;
 			byte[] keyEnc = keyParams.GetEncoded();
 			if (keyEnc.Length > publicSeed.Length + root.Length) {
 				// RFC 9802: raw RFC 8391 public key, no parameters, no ASN.1 wrapping.
 				AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IIanaObjectIdentifiers.id_alg_xmssmt_hashsig);
 				return new SubjectPublicKeyInfo(algorithmIdentifier, keyEnc);
 			}
-			AlgorithmIdentifier algorithmIdentifier_1 = new AlgorithmIdentifier(IPqcObjectIdentifiers.xmss_mt, new XmssmtKeyParams(keyParams.GetParameters().GetHeight(), keyParams.GetParameters().Layers, LookupTreeAlgID(keyParams.GetTreeDigest())));
+			AlgorithmIdentifier algorithmIdentifier_1 = new AlgorithmIdentifier(IPqcObjectIdentifiers.xmss_mt, new XmssmtKeyParams(keyParams.Parameters.Height, keyParams.Parameters.Layers, LookupTreeAlgID(keyParams.TreeDigest)));
 			return new SubjectPublicKeyInfo(algorithmIdentifier_1, new XmssmtPublicKey(publicSeed, root));
 		}
 		return null;
@@ -83,7 +83,7 @@ internal partial class XmssKeyUtil {
 	internal static PrivateKeyInfo CreatePrivateKeyInfo(AsymmetricKeyParameter privateKey, Asn1Set attributes) {
 		if (privateKey is XmssPrivateKeyParameters) {
 			XmssPrivateKeyParameters keyParams = (XmssPrivateKeyParameters)privateKey;
-			XmssParameters @params = keyParams.GetParameters();
+			XmssParameters @params = keyParams.Parameters;
 			if (@params.ParameterSetOID != 0) {
 				// Encode any standard (RFC 8391 / SP 800-208) parameter set in the RFC 9802 form
 				// (id-alg-xmss-hashsig), matching the SubjectPublicKeyInfo the public half produces,
@@ -101,16 +101,16 @@ internal partial class XmssKeyUtil {
 		}
 		if (privateKey is XmssmtPrivateKeyParameters) {
 			XmssmtPrivateKeyParameters keyParams = (XmssmtPrivateKeyParameters)privateKey;
-			XmssmtParameters @params = keyParams.GetParameters();
-			if (@params.GetParameterSetOID() != 0) {
+			XmssmtParameters @params = keyParams.Parameters;
+			if (@params.ParameterSetOID != 0) {
 				// See the XMSS branch above: any standard parameter set is encoded in the RFC 9802
 				// form (id-alg-xmssmt-hashsig) with the 4-octet parameter-set OID ahead of the raw
 				// key; a non-standard tree height falls through to PQCObjectIdentifiers.xmss_mt.
-				byte[] keyEnc = Arrays.Concatenate(Pack.IntToBigEndian(@params.GetParameterSetOID()), keyParams.GetEncoded());
+				byte[] keyEnc = Arrays.Concatenate(Pack.IntToBigEndian(@params.ParameterSetOID), keyParams.GetEncoded());
 				AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(IIanaObjectIdentifiers.id_alg_xmssmt_hashsig);
 				return new PrivateKeyInfo(algorithmIdentifier, new DerOctetString(keyEnc), attributes);
 			}
-			AlgorithmIdentifier algorithmIdentifier_1 = new AlgorithmIdentifier(IPqcObjectIdentifiers.xmss_mt, new XmssmtKeyParams(@params.GetHeight(), @params.Layers, LookupTreeAlgID(keyParams.GetTreeDigest())));
+			AlgorithmIdentifier algorithmIdentifier_1 = new AlgorithmIdentifier(IPqcObjectIdentifiers.xmss_mt, new XmssmtKeyParams(@params.Height, @params.Layers, LookupTreeAlgID(keyParams.TreeDigest)));
 			return new PrivateKeyInfo(algorithmIdentifier_1, XmssmtCreateKeyStructure(keyParams), attributes);
 		}
 		return null;
@@ -130,9 +130,9 @@ internal partial class XmssKeyUtil {
 			try {
 				XmssmtKeyParams keyParams = XmssmtKeyParams.GetInstance(keyInfo.Algorithm.Parameters);
 				if (keyParams != null) {
-					DerObjectIdentifier treeDigest = keyParams.GetTreeDigest().Algorithm;
+					DerObjectIdentifier treeDigest = keyParams.TreeDigest.Algorithm;
 					XmssPublicKey xmssMtPublicKey = XmssPublicKey.GetInstance(keyInfo.ParsePublicKey());
-					return (new XmssmtPublicKeyParameters.Builder(new XmssmtParameters(keyParams.GetHeight(), keyParams.Layers, GetDigest(treeDigest)))).WithPublicSeed(xmssMtPublicKey.GetPublicSeed()).WithRoot(xmssMtPublicKey.GetRoot()).Build();
+					return (new XmssmtPublicKeyParameters.Builder(new XmssmtParameters(keyParams.Height, keyParams.Layers, GetDigest(treeDigest)))).WithPublicSeed(xmssMtPublicKey.PublicSeed).WithRoot(xmssMtPublicKey.Root).Build();
 				}
 				// RFC 9802 carries the raw RFC 8391 key; the legacy draft form wrapped it in an OCTET STRING.
 				byte[] keyEnc = RawPublicKey(keyInfo);
@@ -162,9 +162,9 @@ internal partial class XmssKeyUtil {
 			try {
 				XmssKeyParams keyParams = XmssKeyParams.GetInstance(keyInfo.Algorithm.Parameters);
 				if (keyParams != null) {
-					DerObjectIdentifier treeDigest = keyParams.GetTreeDigest().Algorithm;
+					DerObjectIdentifier treeDigest = keyParams.TreeDigest.Algorithm;
 					XmssPublicKey xmssPublicKey = XmssPublicKey.GetInstance(keyInfo.ParsePublicKey());
-					return (new XmssPublicKeyParameters.Builder(new XmssParameters(keyParams.Height, GetDigest(treeDigest)))).WithPublicSeed(xmssPublicKey.GetPublicSeed()).WithRoot(xmssPublicKey.GetRoot()).Build();
+					return (new XmssPublicKeyParameters.Builder(new XmssParameters(keyParams.Height, GetDigest(treeDigest)))).WithPublicSeed(xmssPublicKey.PublicSeed).WithRoot(xmssPublicKey.Root).Build();
 				}
 				// RFC 9802 carries the raw RFC 8391 key; the legacy draft form wrapped it in an OCTET STRING.
 				byte[] keyEnc = RawPublicKey(keyInfo);
@@ -207,10 +207,10 @@ internal partial class XmssKeyUtil {
 				if (keyParams == null) {
 					throw new System.IO.IOException("no parameters found in XMSS private key");
 				}
-				DerObjectIdentifier treeDigest = keyParams.GetTreeDigest().Algorithm;
+				DerObjectIdentifier treeDigest = keyParams.TreeDigest.Algorithm;
 				XmssPrivateKey xmssPrivateKey = XmssPrivateKey.GetInstance(keyInfo.ParsePrivateKey());
-				XmssPrivateKeyParameters.Builder keyBuilder = (new XmssPrivateKeyParameters.Builder(new XmssParameters(keyParams.Height, GetDigest(treeDigest)))).WithIndex(xmssPrivateKey.GetIndex()).WithSecretKeySeed(xmssPrivateKey.GetSecretKeySeed()).WithSecretKeyPRF(xmssPrivateKey.GetSecretKeyPRF()).WithPublicSeed(xmssPrivateKey.PublicSeed).WithRoot(xmssPrivateKey.Root);
-				if (xmssPrivateKey.GetVersion() != 0) {
+				XmssPrivateKeyParameters.Builder keyBuilder = (new XmssPrivateKeyParameters.Builder(new XmssParameters(keyParams.Height, GetDigest(treeDigest)))).WithIndex(xmssPrivateKey.Index).WithSecretKeySeed(xmssPrivateKey.SecretKeySeed).WithSecretKeyPRF(xmssPrivateKey.SecretKeyPRF).WithPublicSeed(xmssPrivateKey.PublicSeed).WithRoot(xmssPrivateKey.Root);
+				if (xmssPrivateKey.Version != 0) {
 					keyBuilder.WithMaxIndex(xmssPrivateKey.MaxIndex);
 				}
 				if (xmssPrivateKey.BdsState != null) {
@@ -246,14 +246,14 @@ internal partial class XmssKeyUtil {
 				if (keyParams == null) {
 					throw new System.IO.IOException("no parameters found in XMSS^MT private key");
 				}
-				DerObjectIdentifier treeDigest = keyParams.GetTreeDigest().Algorithm;
+				DerObjectIdentifier treeDigest = keyParams.TreeDigest.Algorithm;
 				XmssmtPrivateKey xmssMtPrivateKey = XmssmtPrivateKey.GetInstance(keyInfo.ParsePrivateKey());
-				XmssmtPrivateKeyParameters.Builder keyBuilder = (new XmssmtPrivateKeyParameters.Builder(new XmssmtParameters(keyParams.GetHeight(), keyParams.Layers, GetDigest(treeDigest)))).WithIndex(xmssMtPrivateKey.GetIndex()).WithSecretKeySeed(xmssMtPrivateKey.GetSecretKeySeed()).WithSecretKeyPRF(xmssMtPrivateKey.GetSecretKeyPRF()).WithPublicSeed(xmssMtPrivateKey.GetPublicSeed()).WithRoot(xmssMtPrivateKey.GetRoot());
-				if (xmssMtPrivateKey.GetVersion() != 0) {
-					keyBuilder.WithMaxIndex(xmssMtPrivateKey.GetMaxIndex());
+				XmssmtPrivateKeyParameters.Builder keyBuilder = (new XmssmtPrivateKeyParameters.Builder(new XmssmtParameters(keyParams.Height, keyParams.Layers, GetDigest(treeDigest)))).WithIndex(xmssMtPrivateKey.Index).WithSecretKeySeed(xmssMtPrivateKey.SecretKeySeed).WithSecretKeyPRF(xmssMtPrivateKey.SecretKeyPRF).WithPublicSeed(xmssMtPrivateKey.PublicSeed).WithRoot(xmssMtPrivateKey.Root);
+				if (xmssMtPrivateKey.Version != 0) {
+					keyBuilder.WithMaxIndex(xmssMtPrivateKey.MaxIndex);
 				}
-				if (xmssMtPrivateKey.GetBdsState() != null) {
-					BdsStateMap bdsState = XmssEngine.GetBDSStateMapFromEncoding(xmssMtPrivateKey.GetBdsState(), xmssMtPrivateKey.GetPublicSeed());
+				if (xmssMtPrivateKey.BdsState != null) {
+					BdsStateMap bdsState = XmssEngine.GetBDSStateMapFromEncoding(xmssMtPrivateKey.BdsState, xmssMtPrivateKey.PublicSeed);
 					keyBuilder.WithBDSState(bdsState.WithWOTSDigest(treeDigest));
 				}
 				return keyBuilder.Build();
@@ -282,7 +282,7 @@ internal partial class XmssKeyUtil {
 			// parameter-set OID followed by the raw XMSSPrivateKeyParameters encoding, recovered
 			// via lookupByOID so the full parameter set (including n) is restored.
 			try {
-				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 				if (keyEnc.Length < 4) {
 					throw new System.IO.IOException("XMSS private key data too short");
 				}
@@ -299,7 +299,7 @@ internal partial class XmssKeyUtil {
 		}
 		if (algOID.Equals(IIanaObjectIdentifiers.id_alg_xmssmt_hashsig)) {
 			try {
-				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).GetOctets();
+				byte[] keyEnc = Asn1OctetString.GetInstance(keyInfo.ParsePrivateKey()).Octets;
 				if (keyEnc.Length < 4) {
 					throw new System.IO.IOException("XMSS^MT private key data too short");
 				}
@@ -320,7 +320,7 @@ internal partial class XmssKeyUtil {
 	private static byte[] RawPublicKey(SubjectPublicKeyInfo keyInfo) {
 		byte[] keyEnc = keyInfo.PublicKey.Octets;
 		Asn1OctetString data = Utils.ParseOctetData(keyEnc);
-		return (data != null) ? data.GetOctets() : keyEnc;
+		return (data != null) ? data.Octets : keyEnc;
 	}
 
 	/// <summary>
@@ -369,20 +369,20 @@ internal partial class XmssKeyUtil {
 	/// </para>
 	/// </remarks>
 	private static XmssPrivateKey XmssCreateKeyStructure(XmssPrivateKeyParameters keyParams) {
-		int totalHeight = keyParams.GetParameters().Height;
+		int totalHeight = keyParams.Parameters.Height;
 		lock (keyParams) {
 			Bds bdsState = keyParams.BDSState;
 			int index = keyParams.Index;
 			if (!XmssEngine.IsStoredIndexValid(totalHeight, index)) {
 				throw new System.ArgumentException("index out of bounds");
 			}
-			byte[] publicSeed = keyParams.GetPublicSeed();
+			byte[] publicSeed = keyParams.PublicSeed;
 			byte[] bdsStateBinary = XmssEngine.GetEncodedBDSState(bdsState, publicSeed);
 			int maxIndex = bdsState.MaxIndex;
 			if (maxIndex != (1 << totalHeight) - 1) {
-				return new XmssPrivateKey(index, keyParams.SecretKeySeed, keyParams.SecretKeyPRF, publicSeed, keyParams.GetRoot(), bdsStateBinary, maxIndex);
+				return new XmssPrivateKey(index, keyParams.SecretKeySeed, keyParams.SecretKeyPRF, publicSeed, keyParams.Root, bdsStateBinary, maxIndex);
 			}
-			return new XmssPrivateKey(index, keyParams.SecretKeySeed, keyParams.SecretKeyPRF, publicSeed, keyParams.GetRoot(), bdsStateBinary);
+			return new XmssPrivateKey(index, keyParams.SecretKeySeed, keyParams.SecretKeyPRF, publicSeed, keyParams.Root, bdsStateBinary);
 		}
 	}
 
@@ -405,22 +405,22 @@ internal partial class XmssKeyUtil {
 	/// rather than persisted.
 	/// </remarks>
 	private static XmssmtPrivateKey XmssmtCreateKeyStructure(XmssmtPrivateKeyParameters keyParams) {
-		XmssmtParameters @params = keyParams.GetParameters();
-		int totalHeight = @params.GetHeight();
+		XmssmtParameters @params = keyParams.Parameters;
+		int totalHeight = @params.Height;
 		lock (keyParams) {
-			BdsStateMap bdsState = keyParams.GetBDSState();
-			long index = keyParams.GetIndex();
+			BdsStateMap bdsState = keyParams.BDSState;
+			long index = keyParams.Index;
 			if (!XmssEngine.IsStoredIndexValid(totalHeight, index)) {
 				throw new System.ArgumentException("index out of bounds");
 			}
 			bdsState.ValidateIndex(@params, index);
-			byte[] publicSeed = keyParams.GetPublicSeed();
+			byte[] publicSeed = keyParams.PublicSeed;
 			byte[] bdsStateBinary = XmssEngine.GetEncodedBDSState(bdsState, publicSeed);
 			long maxIndex = bdsState.MaxIndex;
 			if (maxIndex != (1L << totalHeight) - 1) {
-				return new XmssmtPrivateKey(index, keyParams.GetSecretKeySeed(), keyParams.GetSecretKeyPRF(), publicSeed, keyParams.GetRoot(), bdsStateBinary, maxIndex);
+				return new XmssmtPrivateKey(index, keyParams.SecretKeySeed, keyParams.SecretKeyPRF, publicSeed, keyParams.Root, bdsStateBinary, maxIndex);
 			}
-			return new XmssmtPrivateKey(index, keyParams.GetSecretKeySeed(), keyParams.GetSecretKeyPRF(), publicSeed, keyParams.GetRoot(), bdsStateBinary);
+			return new XmssmtPrivateKey(index, keyParams.SecretKeySeed, keyParams.SecretKeyPRF, publicSeed, keyParams.Root, bdsStateBinary);
 		}
 	}
 }

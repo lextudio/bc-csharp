@@ -40,13 +40,13 @@ public partial class GostR3410TransportParameters : Asn1Encodable {
 	private GostR3410TransportParameters(Asn1Sequence seq) {
 		if (seq.Count == 2) {
 			this.encryptionParamSet = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
-			this.ukm = Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets();
+			this.ukm = Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets;
 			this.ephemeralPublicKey = null;
 		}
 		else if (seq.Count == 3) {
 			this.encryptionParamSet = DerObjectIdentifier.GetInstance(seq.GetObjectAt(0));
 			this.ephemeralPublicKey = SubjectPublicKeyInfo.GetInstance(Asn1TaggedObject.GetInstance(seq.GetObjectAt(1), IBerTags.ContextSpecific, 0), false);
-			this.ukm = Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets();
+			this.ukm = Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets;
 		}
 		else {
 			throw new System.ArgumentException("unknown sequence length: " + seq.Count);
@@ -67,8 +67,10 @@ public partial class GostR3410TransportParameters : Asn1Encodable {
 		return new GostR3410TransportParameters(Asn1Sequence.GetInstance(obj, @explicit));
 	}
 
-	public virtual DerObjectIdentifier GetEncryptionParamSet() {
-		return encryptionParamSet;
+	public virtual DerObjectIdentifier EncryptionParamSet {
+		get {
+			return encryptionParamSet;
+		}
 	}
 
 	public virtual SubjectPublicKeyInfo EphemeralPublicKey {
@@ -77,8 +79,10 @@ public partial class GostR3410TransportParameters : Asn1Encodable {
 		}
 	}
 
-	public virtual byte[] GetUkm() {
-		return Arrays.Clone(ukm);
+	public virtual byte[] Ukm {
+		get {
+			return Arrays.Clone(ukm);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

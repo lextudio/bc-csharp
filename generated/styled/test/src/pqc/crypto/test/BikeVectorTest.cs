@@ -103,8 +103,8 @@ namespace Org.BouncyCastle.Pqc.Crypto.Tests
             BikePrivateKeyParameters privParams = (BikePrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(
                 PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo((BikePrivateKeyParameters) kp.Private));
 
-            Assert.True(Arrays.AreEqual(pk, pubParams.GetEncoded()), path + " " + count + ": public key");
-            Assert.True(Arrays.AreEqual(sk, privParams.GetEncoded()), path + " " + count + ": secret key");
+            Assert.True(Arrays.AreEqual(pk, pubParams.Encoded), path + " " + count + ": public key");
+            Assert.True(Arrays.AreEqual(sk, privParams.Encoded), path + " " + count + ": secret key");
 
             // KEM Enc
             BikeKemGenerator BikeEncCipher = new BikeKemGenerator(random);

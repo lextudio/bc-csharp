@@ -261,20 +261,24 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, ITlsServer {
 		return false;
 	}
 
-	protected virtual short[] GetAllowedClientCertificateTypes() {
-		return null;
+	protected virtual short[] AllowedClientCertificateTypes {
+		get {
+			return null;
+		}
 	}
 
 	/// <summary>RFC 9146 DTLS connection ID.</summary>
-	/// <returns>The connection ID to use.</returns>
+	/// <value>The connection ID to use.</value>
 	/// <remarks>
 	/// This method will be called if a connection_id extension was sent by the client.
 	/// If the return value is non-null, the server will send this connection ID to the client to use in future packets.
 	/// As future communication doesn't include the connection IDs length, this should either be fixed-length
 	/// or include the connection ID's length. (see explanation in RFC 9146 4. "cid:")
 	/// </remarks>
-	protected virtual byte[] GetNewConnectionID() {
-		return null;
+	protected virtual byte[] NewConnectionID {
+		get {
+			return null;
+		}
 	}
 
 	public virtual void Init(ITlsServerContext context) {
@@ -535,7 +539,7 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, ITlsServer {
 			// RFC 7250 4.2 for client_certificate_type
 			short[] remoteClientCertTypes = TlsExtensionsUtilities.GetClientCertificateTypeExtensionClient(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(m_clientExtensions));
 			if (remoteClientCertTypes != null) {
-				short[] localClientCertTypes = GetAllowedClientCertificateTypes();
+				short[] localClientCertTypes = AllowedClientCertificateTypes;
 				if (localClientCertTypes != null) {
 					short[] preferredTypes;
 					short[] nonPreferredTypes;
@@ -596,7 +600,7 @@ public abstract partial class AbstractTlsServer : AbstractTlsPeer, ITlsServer {
 			 * negotiated afresh.
 			 */
 			if (m_clientExtensions != null && m_clientExtensions.ContainsKey(Integers.ValueOf(ExtensionType.connection_id))) {
-				byte[] serverConnectionID = GetNewConnectionID();
+				byte[] serverConnectionID = NewConnectionID;
 				if (serverConnectionID != null) {
 					TlsExtensionsUtilities.AddConnectionIDExtension(Org.BouncyCastle.Sharpen.NetCollections.ToDictionary<System.Int32,System.Byte[]>(serverExtensions_), serverConnectionID);
 				}

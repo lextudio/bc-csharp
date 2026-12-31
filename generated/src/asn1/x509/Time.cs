@@ -99,18 +99,20 @@ public partial class Time : Asn1Encodable, IAsn1Choice {
 		}
 	}
 
-	public virtual Date GetDate() {
-		try {
-			if (time is Asn1UtcTime) {
-				return ((Asn1UtcTime)time).AdjustedDate;
+	public virtual Date Date {
+		get {
+			try {
+				if (time is Asn1UtcTime) {
+					return ((Asn1UtcTime)time).AdjustedDate;
+				}
+				else {
+					return ((Asn1GeneralizedTime)time).Date;
+				}
 			}
-			else {
-				return ((Asn1GeneralizedTime)time).Date;
+			catch (ParseException e) {
+				// this should never happen
+				throw Exceptions.IllegalStateException("invalid date string", e);
 			}
-		}
-		catch (ParseException e) {
-			// this should never happen
-			throw Exceptions.IllegalStateException("invalid date string", e);
 		}
 	}
 

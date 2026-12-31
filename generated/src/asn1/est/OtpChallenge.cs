@@ -48,7 +48,9 @@ public partial class OtpChallenge : CsrChallengeAttribute {
 		return GetInstance(CsrChallengeAttribute.ExtractValue(attribute, IPkcsObjectIdentifiers.id_aa_otpChallenge));
 	}
 
-	protected override DerObjectIdentifier GetAttrType() {
-		return IPkcsObjectIdentifiers.id_aa_otpChallenge;
+	protected override DerObjectIdentifier AttrType {
+		get {
+			return IPkcsObjectIdentifiers.id_aa_otpChallenge;
+		}
 	}
 }

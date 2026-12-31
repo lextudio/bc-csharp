@@ -417,7 +417,7 @@ namespace Org.BouncyCastle.Tsp.Tests
                 }
             }
 
-            Assert.That(Arrays.AreEqual(req.GetEncoded(), request), $"{algorithm} failed encode check.");
+            Assert.That(Arrays.AreEqual(req.Encoded, request), $"{algorithm} failed encode check.");
         }
 
         private static void ParseResponse(byte[] request, byte[] response, DerObjectIdentifier algorithm)

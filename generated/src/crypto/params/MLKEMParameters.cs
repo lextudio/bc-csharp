@@ -23,12 +23,16 @@ public partial class MLKemParameters : IKemParameters, IPqcParameters {
 		this.k = k;
 	}
 
-	public virtual int GetK() {
-		return k;
+	public virtual int K {
+		get {
+			return k;
+		}
 	}
 
-	public virtual int GetEncapsulationLength() {
-		return MLKemEngine.GetInstance(this).CipherTextBytes;
+	public virtual int EncapsulationLength {
+		get {
+			return MLKemEngine.GetInstance(this).CipherTextBytes;
+		}
 	}
 
 	public virtual string Name {
@@ -71,7 +75,9 @@ public partial class MLKemParameters : IKemParameters, IPqcParameters {
 		}
 	}
 
-	public virtual int GetSessionKeySize() {
-		return 256;
+	public virtual int SessionKeySize {
+		get {
+			return 256;
+		}
 	}
 }

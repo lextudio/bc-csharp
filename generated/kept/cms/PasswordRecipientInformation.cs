@@ -36,17 +36,17 @@ namespace Org.BouncyCastle.Cms
                 AlgorithmIdentifier kekAlg = m_info.KeyEncryptionAlgorithm;
                 Asn1Sequence kekAlgParams = (Asn1Sequence)kekAlg.Parameters;
                 var kekAlgOid = DerObjectIdentifier.GetInstance(kekAlgParams[0]);
-                string cName = CmsEnvelopedHelper.GetRfc3211WrapperName(kekAlgOid.GetID());
+                string cName = CmsEnvelopedHelper.GetRfc3211WrapperName(kekAlgOid.ID);
                 IWrapper unwrapper = WrapperUtilities.GetWrapper(cName);
 
                 var iv = Asn1OctetString.GetInstance(kekAlgParams[1]);
 
                 ICipherParameters parameters = ((CmsPbeKey)key).GetEncoded(kekAlgOid);
-                parameters = new ParametersWithIV(parameters, iv.GetOctets());
+                parameters = new ParametersWithIV(parameters, iv.Octets);
 
                 unwrapper.Init(forWrapping: false, parameters);
 
-                byte[] sessionKeyBytes = WrapperUtilities.Unwrap(unwrapper, m_info.EncryptedKey.GetOctets());
+                byte[] sessionKeyBytes = WrapperUtilities.Unwrap(unwrapper, m_info.EncryptedKey.Octets);
 
                 KeyParameter sessionKey = ParameterUtilities.CreateKeyParameter(GetContentAlgorithmName(),
                     sessionKeyBytes);

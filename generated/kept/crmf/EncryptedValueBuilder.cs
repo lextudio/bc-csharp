@@ -66,7 +66,7 @@ namespace Org.BouncyCastle.Crmf
         {
             try
             {
-                return EncryptData(PadData(holder.GetEncoded()));
+                return EncryptData(PadData(holder.Encoded));
             }
             catch (IOException e)
             {

@@ -15,7 +15,9 @@ public partial class BikePublicKeyParameters : BikeKeyParameters {
 		this.publicKey = Arrays.Clone(publicKey);
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Clone(publicKey);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Clone(publicKey);
+		}
 	}
 }

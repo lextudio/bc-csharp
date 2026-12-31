@@ -171,7 +171,7 @@ namespace Org.BouncyCastle.Crypto.Tests
         {
             Asn1OctetString ivParams = (Asn1OctetString)
                 ParameterUtilities.GenerateParameters("XCHACHA20", new SecureRandom());
-            Assert.AreEqual(24, ivParams.GetOctets().Length,
+            Assert.AreEqual(24, ivParams.Octets.Length,
                 "ParameterUtilities generated wrong IV length for XCHACHA20");
         }
 

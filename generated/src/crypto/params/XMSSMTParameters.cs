@@ -13,7 +13,7 @@ public sealed partial class XmssmtParameters : IPqcParameters {
 
 	/// <summary>
 	/// The tallest hypertree whose leaves a long index can count. The per layer trees are bounded
-	/// separately, and more tightly, by <see cref="XmssParameters.MAX_HEIGHT"/>.
+	/// separately, and more tightly, by <see cref="XmssParameters.MaxHeight"/>.
 	/// </summary>
 	public const int MaxHeight = 62;
 
@@ -48,7 +48,7 @@ public sealed partial class XmssmtParameters : IPqcParameters {
 		this.height = height;
 		this.layers = layers;
 		this.xmssParams = new XmssParameters(XmssTreeHeight(height, layers), digestOID, n);
-		parameterSetOID = XmssEngine.LookupXMSSMTOid(GetTreeDigest(), GetTreeDigestSize(), GetWinternitzParameter(), GetLen(), GetHeight(), layers);
+		parameterSetOID = XmssEngine.LookupXMSSMTOid(TreeDigest, TreeDigestSize, WinternitzParameter, Len, Height, layers);
 		/*
 		 * if (oid == null) { throw new InvalidParameterException(); }
 		 */
@@ -121,9 +121,11 @@ public sealed partial class XmssmtParameters : IPqcParameters {
 	}
 
 	/// <summary>Getter height.</summary>
-	/// <returns>XMSSMT height.</returns>
-	public int GetHeight() {
-		return height;
+	/// <value>XMSSMT height.</value>
+	public int Height {
+		get {
+			return height;
+		}
 	}
 
 	/// <summary>Getter layers.</summary>
@@ -140,14 +142,18 @@ public sealed partial class XmssmtParameters : IPqcParameters {
 		}
 	}
 
-	public string GetTreeDigest() {
-		return xmssParams.TreeDigest;
+	public string TreeDigest {
+		get {
+			return xmssParams.TreeDigest;
+		}
 	}
 
 	/// <summary>Getter digest size.</summary>
-	/// <returns>Digest size.</returns>
-	public int GetTreeDigestSize() {
-		return xmssParams.TreeDigestSize;
+	/// <value>Digest size.</value>
+	public int TreeDigestSize {
+		get {
+			return xmssParams.TreeDigestSize;
+		}
 	}
 
 	/// <summary>
@@ -171,9 +177,11 @@ public sealed partial class XmssmtParameters : IPqcParameters {
 	}
 
 	/// <summary>Return the tree digest OID.</summary>
-	/// <returns>OID for digest used to build the tree.</returns>
-	public DerObjectIdentifier GetTreeDigestOID() {
-		return xmssParams.TreeDigestOID;
+	/// <value>OID for digest used to build the tree.</value>
+	public DerObjectIdentifier TreeDigestOID {
+		get {
+			return xmssParams.TreeDigestOID;
+		}
 	}
 
 	/// <summary>
@@ -181,19 +189,25 @@ public sealed partial class XmssmtParameters : IPqcParameters {
 	/// value carried at the start of an RFC 9802 encoded key), or 0 if these parameters do not
 	/// correspond to a standard set (for example a non-standard tree height).
 	/// </summary>
-	/// <returns>the 4-octet parameter-set identifier, or 0 if none.</returns>
-	public int GetParameterSetOID() {
-		return parameterSetOID;
+	/// <value>the 4-octet parameter-set identifier, or 0 if none.</value>
+	public int ParameterSetOID {
+		get {
+			return parameterSetOID;
+		}
 	}
 
 	/// <summary>Getter Winternitz parameter.</summary>
-	/// <returns>Winternitz parameter.</returns>
-	public int GetWinternitzParameter() {
-		return xmssParams.WinternitzParameter;
+	/// <value>Winternitz parameter.</value>
+	public int WinternitzParameter {
+		get {
+			return xmssParams.WinternitzParameter;
+		}
 	}
 
-	public int GetLen() {
-		return xmssParams.Len;
+	public int Len {
+		get {
+			return xmssParams.Len;
+		}
 	}
 
 	public static XmssmtParameters LookupByOID(int oid) {

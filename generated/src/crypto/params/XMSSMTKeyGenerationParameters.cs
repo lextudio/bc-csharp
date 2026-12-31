@@ -14,7 +14,9 @@ public sealed partial class XmssmtKeyGenerationParameters : KeyGenerationParamet
 		this.xmssmtParameters = xmssmtParameters;
 	}
 
-	public XmssmtParameters GetParameters() {
-		return xmssmtParameters;
+	public XmssmtParameters Parameters {
+		get {
+			return xmssmtParameters;
+		}
 	}
 }

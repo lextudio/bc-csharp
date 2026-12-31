@@ -57,7 +57,7 @@ namespace Org.BouncyCastle.Asn1.Tests
 
             DerOctetString p = new DerOctetString(point.GetEncoded(true));
 
-            SubjectPublicKeyInfo info = new SubjectPublicKeyInfo(new AlgorithmIdentifier(IX9ObjectIdentifiers.IdECPublicKey, _params), p.GetOctets());
+            SubjectPublicKeyInfo info = new SubjectPublicKeyInfo(new AlgorithmIdentifier(IX9ObjectIdentifiers.IdECPublicKey, _params), p.Octets);
             if (!Arrays.AreEqual(info.GetEncoded(), namedPub))
             {
                 Fail("failed public named generation");
@@ -65,7 +65,7 @@ namespace Org.BouncyCastle.Asn1.Tests
 
             X9ECPoint x9P = new X9ECPoint(ecP.Curve, p);
 
-            if (!Arrays.AreEqual(p.GetOctets(), x9P.GetPointEncoding()))
+            if (!Arrays.AreEqual(p.Octets, x9P.GetPointEncoding()))
             {
                 Fail("point encoding not preserved");
             }
@@ -82,7 +82,7 @@ namespace Org.BouncyCastle.Asn1.Tests
             //
             _params = new X962Parameters(ecP);
 
-            info = new SubjectPublicKeyInfo(new AlgorithmIdentifier(IX9ObjectIdentifiers.IdECPublicKey, _params), p.GetOctets());
+            info = new SubjectPublicKeyInfo(new AlgorithmIdentifier(IX9ObjectIdentifiers.IdECPublicKey, _params), p.Octets);
 
             if (!Arrays.AreEqual(info.GetEncoded(), expPub))
             {

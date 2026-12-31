@@ -150,9 +150,11 @@ public partial class SakkePublicKeyParameters : AsymmetricKeyParameter {
 		}
 	}
 
-	/// <returns>Security parameter n (SSV bit length = 128 bits)</returns>
-	public virtual int GetN() {
-		return n;
+	/// <value>Security parameter n (SSV bit length = 128 bits)</value>
+	public virtual int N {
+		get {
+			return n;
+		}
 	}
 
 	/// <value>The hash function (SHA-256) used in SAKKE operations</value>

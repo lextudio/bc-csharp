@@ -97,8 +97,10 @@ public partial class CmceParameters : IKemParameters {
 		}
 	}
 
-	public virtual int GetSessionKeySize() {
-		return defaultKeySize;
+	public virtual int SessionKeySize {
+		get {
+			return defaultKeySize;
+		}
 	}
 
 	internal virtual CmceEngine GetEngine() {

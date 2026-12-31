@@ -34,7 +34,7 @@ public partial class Asn1UtcTime : Asn1Object {
 		}
 
 		internal override Asn1Object FromImplicitPrimitive(DerOctetString octetString) {
-			return Asn1UtcTime.CreatePrimitive(octetString.GetOctets());
+			return Asn1UtcTime.CreatePrimitive(octetString.Octets);
 		}
 	}
 
@@ -142,11 +142,13 @@ public partial class Asn1UtcTime : Asn1Object {
 	/// Return the time as a date based on whatever a 2 digit year will return. For
 	/// standardised processing use getAdjustedDate().
 	/// </summary>
-	/// <returns>the resulting date</returns>
+	/// <value>the resulting date</value>
 	/// <remarks>Throws <c>ParseException</c> if the date string cannot be parsed.</remarks>
-	public virtual Date GetDate() {
-		SimpleDateFormat dateF = new SimpleDateFormat("yyMMddHHmmssz", LocaleUtil.EN_Locale);
-		return dateF.Parse(TimeString);
+	public virtual Date Date {
+		get {
+			SimpleDateFormat dateF = new SimpleDateFormat("yyMMddHHmmssz", LocaleUtil.EN_Locale);
+			return dateF.Parse(TimeString);
+		}
 	}
 
 	/// <summary>

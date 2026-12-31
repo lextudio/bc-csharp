@@ -18,7 +18,9 @@ public partial class SignerOutputStream : OutputStream {
 		signer.BlockUpdate(b, off, len);
 	}
 
-	public virtual ISigner GetSigner() {
-		return signer;
+	public virtual ISigner Signer {
+		get {
+			return signer;
+		}
 	}
 }

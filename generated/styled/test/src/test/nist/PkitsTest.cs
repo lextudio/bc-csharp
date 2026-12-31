@@ -123,7 +123,7 @@ namespace Org.BouncyCastle.Tests.Nist
         {
             foreach (var policyOid in policyOids)
             {
-                m_policies.Add(policyOid.GetID());
+                m_policies.Add(policyOid.ID);
             }
             return this;
         }

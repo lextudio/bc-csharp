@@ -24,6 +24,6 @@ public partial class HssKeyPairGenerator : IAsymmetricCipherKeyPairGenerator {
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {
 		HssPrivateKeyParameters privKey = HssPrivateKeyParameters.Generate(param);
-		return new AsymmetricCipherKeyPair(privKey.GetPublicKey(), privKey);
+		return new AsymmetricCipherKeyPair(privKey.PublicKey, privKey);
 	}
 }

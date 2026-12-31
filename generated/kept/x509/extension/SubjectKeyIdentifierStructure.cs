@@ -14,7 +14,7 @@ namespace Org.BouncyCastle.X509.Extension
         /// <summary>Create from the value of a subject key identifier extension.</summary>
         /// <param name="encodedValue">The extension value.</param>
         public SubjectKeyIdentifierStructure(Asn1OctetString encodedValue)
-            : base(Asn1OctetString.GetInstance(encodedValue.GetOctets()))
+            : base(Asn1OctetString.GetInstance(encodedValue.Octets))
         {
         }
 

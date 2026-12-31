@@ -72,7 +72,7 @@ namespace Org.BouncyCastle.OpenSsl
                 type = "CERTIFICATE";
                 try
                 {
-                    encoding = certificate.GetEncoded();
+                    encoding = certificate.Encoded;
                 }
                 catch (CertificateEncodingException e)
                 {
@@ -84,7 +84,7 @@ namespace Org.BouncyCastle.OpenSsl
                 type = "X509 CRL";
                 try
                 {
-                    encoding = crl.GetEncoded();
+                    encoding = crl.Encoded;
                 }
                 catch (CrlException e)
                 {
@@ -118,7 +118,7 @@ namespace Org.BouncyCastle.OpenSsl
             else if (obj is X509V2AttributeCertificate attrCert)
             {
                 type = "ATTRIBUTE CERTIFICATE";
-                encoding = attrCert.GetEncoded();
+                encoding = attrCert.Encoded;
             }
             else if (obj is Pkcs8EncryptedPrivateKeyInfo pkcs8EncryptedPrivateKeyInfo)
             {

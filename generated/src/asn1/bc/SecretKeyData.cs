@@ -48,7 +48,7 @@ public partial class SecretKeyData : Asn1Encodable {
 
 	public virtual byte[] KeyBytes {
 		get {
-			return Arrays.Clone(keyBytes.GetOctets());
+			return Arrays.Clone(keyBytes.Octets);
 		}
 	}
 

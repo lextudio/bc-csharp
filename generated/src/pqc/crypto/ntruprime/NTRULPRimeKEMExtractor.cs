@@ -28,7 +28,7 @@ public partial class NtruLPRimeKemExtractor : IEncapsulatedSecretExtractor {
 		 * a = Decode(pk)
 		 */
 		byte[] a = new byte[p];
-		Utils.GetDecodedSmallPolynomial(a, privateKey.GetEncoded(), p);
+		Utils.GetDecodedSmallPolynomial(a, privateKey.Encoded, p);
 		/*
 		 * B = Decode(encB)
 		 */
@@ -59,14 +59,14 @@ public partial class NtruLPRimeKemExtractor : IEncapsulatedSecretExtractor {
 		 * A = Decode(encA)
 		 */
 		byte[] encA = new byte[@params.PublicKeyBytes - 32];
-		JavaSystem.Arraycopy(privateKey.GetPk(), 32, encA, 0, encA.Length);
+		JavaSystem.Arraycopy(privateKey.Pk, 32, encA, 0, encA.Length);
 		short[] A = new short[p];
 		Utils.GetRoundedDecodedPolynomial(A, encA, p, q);
 		/*
 		 * Generate Polynomial G in R/Q
 		 */
 		byte[] seed = new byte[32];
-		JavaSystem.Arraycopy(privateKey.GetPk(), 0, seed, 0, seed.Length);
+		JavaSystem.Arraycopy(privateKey.Pk, 0, seed, 0, seed.Length);
 		short[] G = new short[p];
 		Utils.GeneratePolynomialInRQFromSeed(G, seed, p, q);
 		/*
@@ -132,7 +132,7 @@ public partial class NtruLPRimeKemExtractor : IEncapsulatedSecretExtractor {
 		/*
 		 * Update encR with Ciphertext diff mask
 		 */
-		Utils.UpdateDiffMask(encR, privateKey.GetRho(), mask);
+		Utils.UpdateDiffMask(encR, privateKey.Rho, mask);
 		/*
 		 * ss = SHA-512((mask + 1) | encR | encapsulation)[0:32]
 		 *
@@ -149,7 +149,7 @@ public partial class NtruLPRimeKemExtractor : IEncapsulatedSecretExtractor {
 
 	public virtual int EncapsulationLength {
 		get {
-			return privateKey.Parameters.GetEncapsulationLength();
+			return privateKey.Parameters.EncapsulationLength;
 		}
 	}
 }

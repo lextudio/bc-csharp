@@ -44,8 +44,8 @@ public partial class X9Curve : Asn1Encodable, IX9ObjectIdentifiers {
 		fieldIdentifier = fieldID.Identifier;
 		if (fieldIdentifier.Equals(IX9ObjectIdentifiers.PrimeField)) {
 			BigInteger p = ((DerInteger)fieldID.Parameters).Value;
-			BigInteger A = new BigInteger(1, Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
-			BigInteger B = new BigInteger(1, Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
+			BigInteger A = new BigInteger(1, Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
+			BigInteger B = new BigInteger(1, Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets);
 			curve = new FpCurve(p, A, B, order, cofactor);
 		}
 		else if (fieldIdentifier.Equals(IX9ObjectIdentifiers.CharacteristicTwoField)) {
@@ -70,8 +70,8 @@ public partial class X9Curve : Asn1Encodable, IX9ObjectIdentifiers {
 			else {
 				throw new System.ArgumentException("This type of EC basis is not implemented");
 			}
-			BigInteger A = new BigInteger(1, Asn1OctetString.GetInstance(seq.GetObjectAt(0)).GetOctets());
-			BigInteger B = new BigInteger(1, Asn1OctetString.GetInstance(seq.GetObjectAt(1)).GetOctets());
+			BigInteger A = new BigInteger(1, Asn1OctetString.GetInstance(seq.GetObjectAt(0)).Octets);
+			BigInteger B = new BigInteger(1, Asn1OctetString.GetInstance(seq.GetObjectAt(1)).Octets);
 			curve = new F2mCurve(m, k1, k2, k3, A, B, order, cofactor);
 		}
 		else {

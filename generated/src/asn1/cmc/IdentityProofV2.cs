@@ -40,7 +40,7 @@ public partial class IdentityProofV2 : Asn1Encodable {
 		}
 		this.proofAlgID = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(0));
 		this.macAlgId = AlgorithmIdentifier.GetInstance(seq.GetObjectAt(1));
-		this.witness = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).GetOctets());
+		this.witness = Arrays.Clone(Asn1OctetString.GetInstance(seq.GetObjectAt(2)).Octets);
 	}
 
 	public static IdentityProofV2 GetInstance(object o) {
@@ -65,15 +65,17 @@ public partial class IdentityProofV2 : Asn1Encodable {
 		}
 	}
 
-	public virtual byte[] GetWitness() {
-		return Arrays.Clone(witness);
+	public virtual byte[] Witness {
+		get {
+			return Arrays.Clone(witness);
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {
 		Asn1EncodableVector v = new Asn1EncodableVector(3);
 		v.Add(proofAlgID);
 		v.Add(macAlgId);
-		v.Add(new DerOctetString(GetWitness()));
+		v.Add(new DerOctetString(Witness));
 		return new DerSequence(v);
 	}
 }

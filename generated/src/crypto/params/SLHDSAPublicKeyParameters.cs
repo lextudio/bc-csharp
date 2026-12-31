@@ -17,15 +17,21 @@ public partial class SlhDsaPublicKeyParameters : SlhDsaKeyParameters {
 		this.pkRoot = Arrays.CopyOfRange(pkValues, n, 2 * n);
 	}
 
-	public virtual byte[] GetSeed() {
-		return Arrays.Clone(pkSeed);
+	public virtual byte[] Seed {
+		get {
+			return Arrays.Clone(pkSeed);
+		}
 	}
 
-	public virtual byte[] GetRoot() {
-		return Arrays.Clone(pkRoot);
+	public virtual byte[] Root {
+		get {
+			return Arrays.Clone(pkRoot);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Concatenate(pkSeed, pkRoot);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Concatenate(pkSeed, pkRoot);
+		}
 	}
 }

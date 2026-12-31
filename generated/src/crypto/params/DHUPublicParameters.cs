@@ -23,11 +23,15 @@ public partial class DhuPublicParameters : ICipherParameters {
 		this.ephemeralPublicKey = ephemeralPublicKey;
 	}
 
-	public virtual DHPublicKeyParameters GetStaticPublicKey() {
-		return staticPublicKey;
+	public virtual DHPublicKeyParameters StaticPublicKey {
+		get {
+			return staticPublicKey;
+		}
 	}
 
-	public virtual DHPublicKeyParameters GetEphemeralPublicKey() {
-		return ephemeralPublicKey;
+	public virtual DHPublicKeyParameters EphemeralPublicKey {
+		get {
+			return ephemeralPublicKey;
+		}
 	}
 }

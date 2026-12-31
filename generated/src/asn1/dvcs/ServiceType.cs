@@ -45,8 +45,10 @@ public partial class ServiceType : Asn1Encodable {
 		return GetInstance(DerEnumerated.GetInstance(obj, @explicit));
 	}
 
-	public virtual BigInteger GetValue() {
-		return value.Value;
+	public virtual BigInteger Value {
+		get {
+			return value.Value;
+		}
 	}
 
 	public override Asn1Object ToAsn1Object() {

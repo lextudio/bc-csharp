@@ -262,10 +262,11 @@ namespace Org.BouncyCastle.Tests
                 this.encoding = encoding;
             }
 
-            public override byte[] GetEncoded()
-            {
-                // do copy to force NPE in test
-                return (byte[])encoding.Clone();
+            public override byte[] Encoded {
+            	get {
+	                // do copy to force NPE in test
+	                return (byte[])encoding.Clone();
+	            }
             }
 
             public override void Verify(AsymmetricKeyParameter publicKey)

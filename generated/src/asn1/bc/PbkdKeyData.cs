@@ -101,13 +101,13 @@ public partial class PbkdKeyData : Asn1Encodable {
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Password {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(password.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(password.Octets));
 		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString Salt {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets((salt != null) ? Arrays.Clone(salt.GetOctets()) : null);
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets((salt != null) ? Arrays.Clone(salt.Octets) : null);
 		}
 	}
 
@@ -119,7 +119,7 @@ public partial class PbkdKeyData : Asn1Encodable {
 
 	public virtual byte[] KeyEncoding {
 		get {
-			return (encoded != null) ? Arrays.Clone(encoded.GetOctets()) : null;
+			return (encoded != null) ? Arrays.Clone(encoded.Octets) : null;
 		}
 	}
 

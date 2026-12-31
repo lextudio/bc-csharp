@@ -68,7 +68,7 @@ public partial class BcTlsMLKemDomain : ITlsKemDomain {
 	}
 
 	public virtual byte[] EncodePublicKey(MLKemPublicKeyParameters publicKey) {
-		return publicKey.GetEncoded();
+		return publicKey.Encoded;
 	}
 
 	public virtual AsymmetricCipherKeyPair GenerateKeyPair() {

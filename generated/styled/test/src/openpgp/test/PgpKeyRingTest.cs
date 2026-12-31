@@ -1387,7 +1387,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
                 count++;
 
                 int keyCount = 0;
-                byte[] bytes = pgpPub1.GetEncoded();
+                byte[] bytes = pgpPub1.Encoded;
 
                 PgpPublicKeyRing pgpPub2 = new PgpPublicKeyRing(bytes);
 
@@ -1490,7 +1490,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpSec1.GetEncoded();
+                byte[] bytes = pgpSec1.Encoded;
 
                 PgpSecretKeyRing pgpSec2 = new PgpSecretKeyRing(bytes);
 
@@ -1501,7 +1501,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                     _ = pk.Signatures;
 
-                    byte[] pkBytes = pk.GetEncoded();
+                    byte[] pkBytes = pk.Encoded;
 
                     PgpPublicKeyRing pkR = new PgpPublicKeyRing(pkBytes);
                 }
@@ -1603,13 +1603,13 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpPub1.GetEncoded();
+                byte[] bytes = pgpPub1.Encoded;
 
                 PgpPublicKeyRing pgpPub2 = new PgpPublicKeyRing(bytes);
 
                 foreach (PgpPublicKey pk in pgpPub2.PublicKeys)
                 {
-                    byte[] pkBytes = pk.GetEncoded();
+                    byte[] pkBytes = pk.Encoded;
 
                     PgpPublicKeyRing pkR = new PgpPublicKeyRing(pkBytes);
 
@@ -1641,7 +1641,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpSec1.GetEncoded();
+                byte[] bytes = pgpSec1.Encoded;
 
                 PgpSecretKeyRing pgpSec2 = new PgpSecretKeyRing(bytes);
 
@@ -1713,7 +1713,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpPub1.GetEncoded();
+                byte[] bytes = pgpPub1.Encoded;
 
                 PgpPublicKeyRing pgpPub2 = new PgpPublicKeyRing(bytes);
 
@@ -1748,7 +1748,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpSec1.GetEncoded();
+                byte[] bytes = pgpSec1.Encoded;
 
                 PgpSecretKeyRing pgpSec2 = new PgpSecretKeyRing(bytes);
 
@@ -1784,7 +1784,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpSec1.GetEncoded();
+                byte[] bytes = pgpSec1.Encoded;
 
                 PgpSecretKeyRing pgpSec2 = new PgpSecretKeyRing(bytes);
 
@@ -1823,7 +1823,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpPub1.GetEncoded();
+                byte[] bytes = pgpPub1.Encoded;
 
                 PgpPublicKeyRing pgpPub2 = new PgpPublicKeyRing(bytes);
 
@@ -1860,7 +1860,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpSec1.GetEncoded();
+                byte[] bytes = pgpSec1.Encoded;
 
                 PgpSecretKeyRing pgpSec2 = new PgpSecretKeyRing(bytes);
 
@@ -2004,7 +2004,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpPub1.GetEncoded();
+                byte[] bytes = pgpPub1.Encoded;
 
                 PgpPublicKeyRing pgpPub2 = new PgpPublicKeyRing(bytes);
 
@@ -2041,7 +2041,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpSec1.GetEncoded();
+                byte[] bytes = pgpSec1.Encoded;
 
                 PgpSecretKeyRing pgpSec2 = new PgpSecretKeyRing(bytes);
 
@@ -2080,7 +2080,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
                 int keyCount = 0;
 
-                byte[] bytes = pgpSec1.GetEncoded();
+                byte[] bytes = pgpSec1.Encoded;
 
                 PgpSecretKeyRing pgpSec2 = new PgpSecretKeyRing(bytes);
 
@@ -2516,7 +2516,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
 
             PgpPublicKeyRing pubRing = new PgpPublicKeyRing(pubWithX509);
 
-            CheckPublicKeyRingWithX509(pubRing.GetEncoded());
+            CheckPublicKeyRingWithX509(pubRing.Encoded);
         }
 
         [Test]
@@ -2653,7 +2653,7 @@ namespace Org.BouncyCastle.Bcpg.OpenPgp.Tests
             keyRingGen.AddSubKey(subPair, subHashed.Generate(), null, HashAlgorithmTag.Sha256);
 
             // Encode/decode so the subkey is parsed back as a proper public-subkey packet.
-            PgpPublicKeyRing pubRing = new PgpPublicKeyRing(keyRingGen.GeneratePublicKeyRing().GetEncoded());
+            PgpPublicKeyRing pubRing = new PgpPublicKeyRing(keyRingGen.GeneratePublicKeyRing().Encoded);
 
             PgpPublicKey masterKey = null, subKey = null;
             foreach (PgpPublicKey pk in pubRing.PublicKeys)

@@ -27,7 +27,7 @@ public partial class Sm9EncPublicKeyParameters : AsymmetricKeyParameter {
 
 	private readonly byte hid;
 
-	internal Sm9EncPublicKeyParameters(Sm9EncMasterPublicKeyParameters masterPublicKey, byte[] identity) : this(masterPublicKey, identity, Sm9EncMasterPrivateKeyParameters.HID) {
+	internal Sm9EncPublicKeyParameters(Sm9EncMasterPublicKeyParameters masterPublicKey, byte[] identity) : this(masterPublicKey, identity, Sm9EncMasterPrivateKeyParameters.Hid) {
 	}
 
 	internal Sm9EncPublicKeyParameters(Sm9EncMasterPublicKeyParameters masterPublicKey, byte[] identity, byte hid) : base(false) {
@@ -37,12 +37,16 @@ public partial class Sm9EncPublicKeyParameters : AsymmetricKeyParameter {
 		this.hid = hid;
 	}
 
-	public virtual Sm9EncMasterPublicKeyParameters GetMasterPublicKey() {
-		return masterPublicKey;
+	public virtual Sm9EncMasterPublicKeyParameters MasterPublicKey {
+		get {
+			return masterPublicKey;
+		}
 	}
 
-	public virtual byte[] GetIdentity() {
-		return Arrays.Clone(identity);
+	public virtual byte[] Identity {
+		get {
+			return Arrays.Clone(identity);
+		}
 	}
 
 	/// <summary>
@@ -50,7 +54,9 @@ public partial class Sm9EncPublicKeyParameters : AsymmetricKeyParameter {
 	/// point is formed under - the KGC's published choice, <c>0x03</c> for a
 	/// KEM / encryption recipient key.
 	/// </summary>
-	public virtual byte GetHid() {
-		return hid;
+	public virtual byte Hid {
+		get {
+			return hid;
+		}
 	}
 }

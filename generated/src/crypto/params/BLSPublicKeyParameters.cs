@@ -56,12 +56,14 @@ public partial class BlsPublicKeyParameters : BlsKeyParameters {
 		}
 	}
 
-	/// <returns>
+	/// <value>
 	/// the Zcash-format compressed G1 encoding (48 bytes), matching
 	/// the <c>point_to_pubkey</c> encoding used by Eth2 and IETF
 	/// draft-irtf-cfrg-bls-signature.
-	/// </returns>
-	public virtual byte[] GetEncoded() {
-		return Bls12_381Serialization.CompressG1(publicPoint);
+	/// </value>
+	public virtual byte[] Encoded {
+		get {
+			return Bls12_381Serialization.CompressG1(publicPoint);
+		}
 	}
 }

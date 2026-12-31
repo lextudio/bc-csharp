@@ -23,6 +23,6 @@ namespace Org.BouncyCastle.Asn1.Pkcs
             new RC2CbcParameter(Asn1Sequence.GetTagged(taggedObject, declaredExplicit));
 
         /// <summary>Return the IV.</summary>
-        public byte[] GetIV() => Arrays.Clone(iv.GetOctets());
+        public byte[] GetIV() => Arrays.Clone(iv.Octets);
     }
 }

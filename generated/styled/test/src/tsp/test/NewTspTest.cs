@@ -635,7 +635,7 @@ namespace Org.BouncyCastle.Tsp.Tests
             var sha1 = Asn1DigestFactory.Get(IOiwObjectIdentifiers.IdSha1);
             var sha256 = Asn1DigestFactory.Get(INistObjectIdentifiers.IdSha256);
 
-            byte[] certEncoding = cert.GetEncoded();
+            byte[] certEncoding = cert.Encoded;
 
             var certHash = DerOctetString.WithContents(X509.X509Utilities.CalculateDigest(sha1, certEncoding));
             var certHash256 = DerOctetString.WithContents(X509.X509Utilities.CalculateDigest(sha256, certEncoding));
@@ -679,19 +679,19 @@ namespace Org.BouncyCastle.Tsp.Tests
                 table[IPkcsObjectIdentifiers.IdAASigningCertificate].AttrValues[0]);
 
             Assert.AreEqual(cert.CertificateStructure.Issuer,
-                sigCert.GetCerts()[0].IssuerSerial.Issuer.Names[0].Name);
+                sigCert.Certs[0].IssuerSerial.Issuer.Names[0].Name);
             Assert.AreEqual(cert.CertificateStructure.SerialNumber.Value,
-                sigCert.GetCerts()[0].IssuerSerial.Serial.Value);
-            Assert.That(Arrays.AreEqual(certHash.GetOctets(), sigCert.GetCerts()[0].CertHash.GetOctets()));
+                sigCert.Certs[0].IssuerSerial.Serial.Value);
+            Assert.That(Arrays.AreEqual(certHash.Octets, sigCert.Certs[0].CertHash.Octets));
 
             SigningCertificate sigCertV2 = SigningCertificate.GetInstance(
                 table[IPkcsObjectIdentifiers.IdAASigningCertificateV2].AttrValues[0]);
 
             Assert.AreEqual(cert.CertificateStructure.Issuer,
-                sigCertV2.GetCerts()[0].IssuerSerial.Issuer.Names[0].Name);
+                sigCertV2.Certs[0].IssuerSerial.Issuer.Names[0].Name);
             Assert.AreEqual(cert.CertificateStructure.SerialNumber.Value,
-                sigCertV2.GetCerts()[0].IssuerSerial.Serial.Value);
-            Assert.That(Arrays.AreEqual(certHash256.GetOctets(), sigCertV2.GetCerts()[0].CertHash.GetOctets()));
+                sigCertV2.Certs[0].IssuerSerial.Serial.Value);
+            Assert.That(Arrays.AreEqual(certHash256.Octets, sigCertV2.Certs[0].CertHash.Octets));
         }
 
         private static void BasicTestWithTsa(AsymmetricKeyParameter privateKey, X509Certificate cert,
@@ -750,12 +750,12 @@ namespace Org.BouncyCastle.Tsp.Tests
 
             Asn1DigestFactory digCalc = Asn1DigestFactory.Get(INistObjectIdentifiers.IdSha256);
 
-            byte[] certHash = X509.X509Utilities.CalculateDigest(digCalc, cert.GetEncoded());
+            byte[] certHash = X509.X509Utilities.CalculateDigest(digCalc, cert.Encoded);
 
             SigningCertificateV2 sigCertV2 = SigningCertificateV2.GetInstance(
                 table[IPkcsObjectIdentifiers.IdAASigningCertificateV2].AttrValues[0]);
 
-            Assert.That(Arrays.AreEqual(certHash, sigCertV2.GetCerts()[0].CertHash.GetOctets()));
+            Assert.That(Arrays.AreEqual(certHash, sigCertV2.Certs[0].CertHash.Octets));
         }
 
         private static void ResolutionTest(AsymmetricKeyParameter privateKey, X509Certificate cert,

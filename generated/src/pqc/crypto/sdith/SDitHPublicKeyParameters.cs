@@ -37,19 +37,27 @@ public partial class SDitHPublicKeyParameters : AsymmetricKeyParameter {
 		this.y = Arrays.CopyOfRange(encoded, seedSize, encoded.Length);
 	}
 
-	public virtual SDitHParameters GetParameters() {
-		return parameters;
+	public virtual SDitHParameters Parameters {
+		get {
+			return parameters;
+		}
 	}
 
-	public virtual byte[] GetHASeed() {
-		return Arrays.Clone(hASeed);
+	public virtual byte[] HASeed {
+		get {
+			return Arrays.Clone(hASeed);
+		}
 	}
 
-	public virtual byte[] GetY() {
-		return Arrays.Clone(y);
+	public virtual byte[] Y {
+		get {
+			return Arrays.Clone(y);
+		}
 	}
 
-	public virtual byte[] GetEncoded() {
-		return Arrays.Concatenate(hASeed, y);
+	public virtual byte[] Encoded {
+		get {
+			return Arrays.Concatenate(hASeed, y);
+		}
 	}
 }

@@ -94,13 +94,15 @@ public partial class EssCertIDv2 : Asn1Encodable {
 		}
 	}
 
-	public virtual Asn1OctetString GetCertHashObject() {
-		return certHash;
+	public virtual Asn1OctetString CertHashObject {
+		get {
+			return certHash;
+		}
 	}
 
 	public virtual global::Org.BouncyCastle.Asn1.Asn1OctetString CertHash {
 		get {
-			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(certHash.GetOctets()));
+			return Org.BouncyCastle.Sharpen.NetTypes.ToOctets(Arrays.Clone(certHash.Octets));
 		}
 	}
 

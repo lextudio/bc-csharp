@@ -287,7 +287,7 @@ namespace Org.BouncyCastle.X509.Store
                 }
                 else
                 {
-                    if (!Arrays.AreEqual(idp.GetOctets(), m_issuingDistributionPoint))
+                    if (!Arrays.AreEqual(idp.Octets, m_issuingDistributionPoint))
                         return false;
                 }
             }
